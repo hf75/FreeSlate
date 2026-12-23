@@ -106,11 +106,14 @@ public sealed partial class PivotTable
         PivotConditions.Forget(this);
         foreach (var name in new[] { "rowFields", "rowItems", "colFields", "colItems", "pageFields", "dataFields", "formats", "chartFormats", "filters" })
             Root.Element(Main + name)?.Remove();
+        // The fields forget what they said of their items, too: which were hidden or closed, and how they were sorted (measured:
+        // make p8, "the table cleared").
         foreach (var field in Root.Element(Main + "pivotFields")!.Elements())
         {
-            field.SetAttributeValue("axis", null);
-            field.SetAttributeValue("dataField", null);
-            field.Element(Main + "autoSortScope")?.Remove();
+            foreach (var name in new[] { "axis", "dataField", "sortType", "measureFilter", "multipleItemSelectionAllowed" })
+                field.SetAttributeValue(name, null);
+            foreach (var name in new[] { "items", "autoSortScope" })
+                field.Element(Main + name)?.Remove();
         }
         Root.SetAttributeValue("dataOnRows", null);
         Root.SetAttributeValue("dataPosition", null);
@@ -390,15 +393,27 @@ public sealed partial class PivotTable
         var to = CellRef.Parse(cell);
         if (!to.IsValid)
             throw new ArgumentOutOfRangeException(nameof(cell), cell, "The sheet has no such cell.");
-        Change(() =>
+        // The columns there keep their widths (measured: make p13, "a table moved").
+        KeepsWidths = true;
+        try
         {
-            var location = Location;
-            if (to.Row + location.Rows > Grid.Rows || to.Column + location.Columns > Grid.Columns)
-                throw new InvalidOperationException(Editing.Refusals.OffSheet);
-            Root.Element(Main + "location")!.SetAttributeValue("ref", new RangeRef(to.Row, to.Column, to.Row + location.Rows - 1, to.Column + location.Columns - 1).ToMarkup());
-            Changed();
-        });
+            Change(() =>
+            {
+                var location = Location;
+                if (to.Row + location.Rows > Grid.Rows || to.Column + location.Columns > Grid.Columns)
+                    throw new InvalidOperationException(Editing.Refusals.OffSheet);
+                Root.Element(Main + "location")!.SetAttributeValue("ref", new RangeRef(to.Row, to.Column, to.Row + location.Rows - 1, to.Column + location.Columns - 1).ToMarkup());
+                Changed();
+            });
+        }
+        finally
+        {
+            KeepsWidths = false;
+        }
     }
+
+    /// <summary>Whether the columns are not to be fitted while the table is laid out, though it does so otherwise.</summary>
+    internal bool KeepsWidths { get; private set; }
 
     /// <summary>Takes the table off its sheet, cells and all; its records too where no other table summarizes them.</summary>
     public void Remove()

@@ -5,6 +5,21 @@ namespace FreeSlate.Xlsx.Pivot;
 // What a field says beside its place and its items: how it is printed and named, and what a window lets be done with it.
 public sealed partial class PivotField
 {
+    /// <summary>
+    /// The number format the labels of the field's items show their numbers and dates in, "0.0", and with them that of the
+    /// grand totals where the field is the first on its axis; null for the general one. That of values is their data
+    /// field's (<see cref="PivotDataField.NumberFormat"/>).
+    /// </summary>
+    public string? NumberFormat
+    {
+        get => Definition?.NumberFormatId is { } id and not 0 ? Table.Workbook.Styles.Code(id) : null;
+        set
+        {
+            var id = value == null ? 0 : Table.Workbook.Styles.EnsureNumberFormat(value);
+            Change(e => e.SetAttributeValue("numFmtId", id == 0 ? null : PivotMarkup.Text(id)));
+        }
+    }
+
     const string FieldExtension = "{2946ED86-A175-432a-8AC1-64E0C546D7DE}";
 
     /// <summary>Has a field of a definition repeat its items' labels, or show each once.</summary>

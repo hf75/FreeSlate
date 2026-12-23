@@ -1,0 +1,1313 @@
+# Excel 16.0.20625
+== columns without rows	71887B2E89D7
+sheet 1 Values
+Values: cols A:A width=2 customWidth=1 bestFit=1
+Values: cols B:B width=23.710938 customWidth=1 bestFit=1
+Values: cols C:C width=4 customWidth=1 bestFit=1
+Values: cols D:D width=15.570312 customWidth=1 bestFit=1
+Values: cell B3 filled
+Values: cell B4 filled
+Values: cell C4 filled
+Values: cell D4 filled
+Values: cell A5 filled
+Values: cell B5 filled
+Values: cell C5 filled
+Values: cell D5 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems><s v=Cx/><s v=Cy/></sharedItems></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <s v=Ax/><s v=Bx/><x v=0/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <s v=Ax/><s v=Bx/><x v=0/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <s v=Ax/><s v=Bx/><x v=1/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <s v=Ax/><s v=Bx/><x v=1/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <s v=Ax/><s v=By/><x v=0/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <s v=Ax/><s v=By/><x v=0/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <s v=Ax/><s v=By/><x v=1/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <s v=Ax/><s v=By/><x v=1/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <s v=Ay/><s v=Bx/><x v=0/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <s v=Ay/><s v=Bx/><x v=0/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <s v=Ay/><s v=Bx/><x v=1/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <s v=Ay/><s v=Bx/><x v=1/><s v=Dy/><n v=12/><n v=89/>
+cache record 13: <s v=Ay/><s v=By/><x v=0/><s v=Dx/><n v=13/><n v=88/>
+cache record 14: <s v=Ay/><s v=By/><x v=0/><s v=Dy/><n v=14/><n v=87/>
+cache record 15: <s v=Ay/><s v=By/><x v=1/><s v=Dx/><n v=15/><n v=86/>
+cache record 16: <s v=Ay/><s v=By/><x v=1/><s v=Dy/><n v=16/><n v=85/>
+cache record 17: <s v=Az/><s v=Bx/><x v=0/><s v=Dx/><n v=17/><n v=84/>
+cache record 18: <s v=Az/><s v=Bx/><x v=0/><s v=Dy/><n v=18/><n v=83/>
+cache record 19: <s v=Az/><s v=Bx/><x v=1/><s v=Dx/><n v=19/><n v=82/>
+cache record 20: <s v=Az/><s v=Bx/><x v=1/><s v=Dy/><n v=20/><n v=81/>
+cache record 21: <s v=Az/><s v=By/><x v=0/><s v=Dx/><n v=21/><n v=80/>
+cache record 22: <s v=Az/><s v=By/><x v=0/><s v=Dy/><n v=22/><n v=79/>
+cache record 23: <s v=Az/><s v=By/><x v=1/><s v=Dx/><n v=23/><n v=78/>
+cache record 24: <s v=Az/><s v=By/><x v=1/><s v=Dy/><n v=24/><n v=77/>
+Values: values 3: "Spaltenbeschriftungen"
+Values: values 4: "Cx" | "Cy" | "Gesamtergebnis"
+Values: values 5: "T" | 138 | 162 | 300
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 showAll=0: 
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D5/>
+Values: pivot PivotTable1 <colFields><field x=2/></colFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== columns of two fields without rows	6EE35650B8B8
+sheet 1 Values
+Values: cols A:A width=2 customWidth=1 bestFit=1
+Values: cols B:B width=23.710938 customWidth=1 bestFit=1
+Values: cols C:C width=3.285156 customWidth=1 bestFit=1
+Values: cols D:D width=11.140625 customWidth=1 bestFit=1
+Values: cols E:E width=5 customWidth=1 bestFit=1
+Values: cols F:F width=3.285156 customWidth=1 bestFit=1
+Values: cols G:G width=11.140625 customWidth=1 bestFit=1
+Values: cols H:H width=15.570312 customWidth=1 bestFit=1
+Values: cell B3 filled
+Values: cell B4 filled
+Values: cell D4 filled
+Values: cell E4 filled
+Values: cell G4 filled
+Values: cell H4 filled
+Values: cell B5 filled
+Values: cell C5 filled
+Values: cell E5 filled
+Values: cell F5 filled
+Values: cell A6 filled
+Values: cell B6 filled
+Values: cell C6 filled
+Values: cell D6 filled
+Values: cell E6 filled
+Values: cell F6 filled
+Values: cell G6 filled
+Values: cell H6 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems><s v=Cx/><s v=Cy/></sharedItems></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems><s v=Dx/><s v=Dy/></sharedItems></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <s v=Ax/><s v=Bx/><x v=0/><x v=0/><n v=1/><n v=100/>
+cache record 2: <s v=Ax/><s v=Bx/><x v=0/><x v=1/><n v=2/><n v=99/>
+cache record 3: <s v=Ax/><s v=Bx/><x v=1/><x v=0/><n v=3/><n v=98/>
+cache record 4: <s v=Ax/><s v=Bx/><x v=1/><x v=1/><n v=4/><n v=97/>
+cache record 5: <s v=Ax/><s v=By/><x v=0/><x v=0/><n v=5/><n v=96/>
+cache record 6: <s v=Ax/><s v=By/><x v=0/><x v=1/><n v=6/><n v=95/>
+cache record 7: <s v=Ax/><s v=By/><x v=1/><x v=0/><n v=7/><n v=94/>
+cache record 8: <s v=Ax/><s v=By/><x v=1/><x v=1/><n v=8/><n v=93/>
+cache record 9: <s v=Ay/><s v=Bx/><x v=0/><x v=0/><n v=9/><n v=92/>
+cache record 10: <s v=Ay/><s v=Bx/><x v=0/><x v=1/><n v=10/><n v=91/>
+cache record 11: <s v=Ay/><s v=Bx/><x v=1/><x v=0/><n v=11/><n v=90/>
+cache record 12: <s v=Ay/><s v=Bx/><x v=1/><x v=1/><n v=12/><n v=89/>
+cache record 13: <s v=Ay/><s v=By/><x v=0/><x v=0/><n v=13/><n v=88/>
+cache record 14: <s v=Ay/><s v=By/><x v=0/><x v=1/><n v=14/><n v=87/>
+cache record 15: <s v=Ay/><s v=By/><x v=1/><x v=0/><n v=15/><n v=86/>
+cache record 16: <s v=Ay/><s v=By/><x v=1/><x v=1/><n v=16/><n v=85/>
+cache record 17: <s v=Az/><s v=Bx/><x v=0/><x v=0/><n v=17/><n v=84/>
+cache record 18: <s v=Az/><s v=Bx/><x v=0/><x v=1/><n v=18/><n v=83/>
+cache record 19: <s v=Az/><s v=Bx/><x v=1/><x v=0/><n v=19/><n v=82/>
+cache record 20: <s v=Az/><s v=Bx/><x v=1/><x v=1/><n v=20/><n v=81/>
+cache record 21: <s v=Az/><s v=By/><x v=0/><x v=0/><n v=21/><n v=80/>
+cache record 22: <s v=Az/><s v=By/><x v=0/><x v=1/><n v=22/><n v=79/>
+cache record 23: <s v=Az/><s v=By/><x v=1/><x v=0/><n v=23/><n v=78/>
+cache record 24: <s v=Az/><s v=By/><x v=1/><x v=1/><n v=24/><n v=77/>
+Values: values 3: "Spaltenbeschriftungen"
+Values: values 4: "Cx" | "Cx Ergebnis" | "Cy" | "Cy Ergebnis" | "Gesamtergebnis"
+Values: values 5: "Dx" | "Dy" | "Dx" | "Dy"
+Values: values 6: "T" | 66 | 72 | 138 | 78 | 84 | 162 | 300
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 showAll=0: 
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 3 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:H6/>
+Values: pivot PivotTable1 <colFields><field x=2/><field x=3/></colFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== columns and two data fields without rows	40678930D16E
+sheet 1 Values
+Values: cols A:D width=23.710938 customWidth=1 bestFit=1
+Values: cols E:E width=9.855469 customWidth=1 bestFit=1
+Values: cols F:F width=10.285156 customWidth=1 bestFit=1
+Values: cell A3 filled
+Values: cell A4 filled
+Values: cell C4 filled
+Values: cell E4 filled
+Values: cell F4 filled
+Values: cell A5 filled
+Values: cell B5 filled
+Values: cell C5 filled
+Values: cell D5 filled
+Values: cell A6 filled
+Values: cell B6 filled
+Values: cell C6 filled
+Values: cell D6 filled
+Values: cell E6 filled
+Values: cell F6 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems><s v=Cx/><s v=Cy/></sharedItems></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <s v=Ax/><s v=Bx/><x v=0/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <s v=Ax/><s v=Bx/><x v=0/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <s v=Ax/><s v=Bx/><x v=1/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <s v=Ax/><s v=Bx/><x v=1/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <s v=Ax/><s v=By/><x v=0/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <s v=Ax/><s v=By/><x v=0/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <s v=Ax/><s v=By/><x v=1/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <s v=Ax/><s v=By/><x v=1/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <s v=Ay/><s v=Bx/><x v=0/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <s v=Ay/><s v=Bx/><x v=0/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <s v=Ay/><s v=Bx/><x v=1/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <s v=Ay/><s v=Bx/><x v=1/><s v=Dy/><n v=12/><n v=89/>
+cache record 13: <s v=Ay/><s v=By/><x v=0/><s v=Dx/><n v=13/><n v=88/>
+cache record 14: <s v=Ay/><s v=By/><x v=0/><s v=Dy/><n v=14/><n v=87/>
+cache record 15: <s v=Ay/><s v=By/><x v=1/><s v=Dx/><n v=15/><n v=86/>
+cache record 16: <s v=Ay/><s v=By/><x v=1/><s v=Dy/><n v=16/><n v=85/>
+cache record 17: <s v=Az/><s v=Bx/><x v=0/><s v=Dx/><n v=17/><n v=84/>
+cache record 18: <s v=Az/><s v=Bx/><x v=0/><s v=Dy/><n v=18/><n v=83/>
+cache record 19: <s v=Az/><s v=Bx/><x v=1/><s v=Dx/><n v=19/><n v=82/>
+cache record 20: <s v=Az/><s v=Bx/><x v=1/><s v=Dy/><n v=20/><n v=81/>
+cache record 21: <s v=Az/><s v=By/><x v=0/><s v=Dx/><n v=21/><n v=80/>
+cache record 22: <s v=Az/><s v=By/><x v=0/><s v=Dy/><n v=22/><n v=79/>
+cache record 23: <s v=Az/><s v=By/><x v=1/><s v=Dx/><n v=23/><n v=78/>
+cache record 24: <s v=Az/><s v=By/><x v=1/><s v=Dy/><n v=24/><n v=77/>
+Values: values 3: "Spaltenbeschriftungen"
+Values: values 4: "Cx" | "Cy" | "Gesamt: T" | "Gesamt: U"
+Values: values 5: "T" | "U" | "T" | "U"
+Values: values 6: 138 | 1074 | 162 | 1050 | 300 | 2124
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 showAll=0: 
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 dataField=1 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=0 firstDataRow=3 firstHeaderRow=1 ref=A3:F6/>
+Values: pivot PivotTable1 <colFields><field x=2/><field x=-2/></colFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== columns and two data fields without rows, no totals	9E54D0CD31A5
+sheet 1 Values
+Values: cols A:A width=23.710938 customWidth=1 bestFit=1
+Values: cols B:B width=5 customWidth=1 bestFit=1
+Values: cols C:C width=4 customWidth=1 bestFit=1
+Values: cols D:D width=5 customWidth=1 bestFit=1
+Values: cols E:E width=9.855469 customWidth=1 bestFit=1
+Values: cols F:F width=10.285156 customWidth=1 bestFit=1
+Values: cell A3 filled
+Values: cell A4 filled
+Values: cell C4 filled
+Values: cell A5 filled
+Values: cell B5 filled
+Values: cell C5 filled
+Values: cell D5 filled
+Values: cell A6 filled
+Values: cell B6 filled
+Values: cell C6 filled
+Values: cell D6 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems><s v=Cx/><s v=Cy/></sharedItems></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <s v=Ax/><s v=Bx/><x v=0/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <s v=Ax/><s v=Bx/><x v=0/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <s v=Ax/><s v=Bx/><x v=1/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <s v=Ax/><s v=Bx/><x v=1/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <s v=Ax/><s v=By/><x v=0/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <s v=Ax/><s v=By/><x v=0/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <s v=Ax/><s v=By/><x v=1/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <s v=Ax/><s v=By/><x v=1/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <s v=Ay/><s v=Bx/><x v=0/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <s v=Ay/><s v=Bx/><x v=0/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <s v=Ay/><s v=Bx/><x v=1/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <s v=Ay/><s v=Bx/><x v=1/><s v=Dy/><n v=12/><n v=89/>
+cache record 13: <s v=Ay/><s v=By/><x v=0/><s v=Dx/><n v=13/><n v=88/>
+cache record 14: <s v=Ay/><s v=By/><x v=0/><s v=Dy/><n v=14/><n v=87/>
+cache record 15: <s v=Ay/><s v=By/><x v=1/><s v=Dx/><n v=15/><n v=86/>
+cache record 16: <s v=Ay/><s v=By/><x v=1/><s v=Dy/><n v=16/><n v=85/>
+cache record 17: <s v=Az/><s v=Bx/><x v=0/><s v=Dx/><n v=17/><n v=84/>
+cache record 18: <s v=Az/><s v=Bx/><x v=0/><s v=Dy/><n v=18/><n v=83/>
+cache record 19: <s v=Az/><s v=Bx/><x v=1/><s v=Dx/><n v=19/><n v=82/>
+cache record 20: <s v=Az/><s v=Bx/><x v=1/><s v=Dy/><n v=20/><n v=81/>
+cache record 21: <s v=Az/><s v=By/><x v=0/><s v=Dx/><n v=21/><n v=80/>
+cache record 22: <s v=Az/><s v=By/><x v=0/><s v=Dy/><n v=22/><n v=79/>
+cache record 23: <s v=Az/><s v=By/><x v=1/><s v=Dx/><n v=23/><n v=78/>
+cache record 24: <s v=Az/><s v=By/><x v=1/><s v=Dy/><n v=24/><n v=77/>
+Values: values 3: "Spaltenbeschriftungen"
+Values: values 4: "Cx" | "Cy"
+Values: values 5: "T" | "U" | "T" | "U"
+Values: values 6: 138 | 1074 | 162 | 1050
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 colGrandTotals=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 showAll=0: 
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 dataField=1 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=0 firstDataRow=3 firstHeaderRow=1 ref=A3:D6/>
+Values: pivot PivotTable1 <colFields><field x=2/><field x=-2/></colFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== tabular columns without rows	AD6144325D44
+sheet 1 Values
+Values: cols A:A width=2 customWidth=1 bestFit=1
+Values: cols B:C width=5 customWidth=1 bestFit=1
+Values: cols D:D width=11.140625 customWidth=1 bestFit=1
+Values: cols E:F width=5 customWidth=1 bestFit=1
+Values: cols G:G width=11.140625 customWidth=1 bestFit=1
+Values: cols H:H width=15.570312 customWidth=1 bestFit=1
+Values: cell B3 filled
+Values: cell C3 filled
+Values: cell B4 filled
+Values: cell D4 filled
+Values: cell E4 filled
+Values: cell G4 filled
+Values: cell H4 filled
+Values: cell B5 filled
+Values: cell C5 filled
+Values: cell E5 filled
+Values: cell F5 filled
+Values: cell A6 filled
+Values: cell B6 filled
+Values: cell C6 filled
+Values: cell D6 filled
+Values: cell E6 filled
+Values: cell F6 filled
+Values: cell G6 filled
+Values: cell H6 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems><s v=Cx/><s v=Cy/></sharedItems></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems><s v=Dx/><s v=Dy/></sharedItems></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <s v=Ax/><s v=Bx/><x v=0/><x v=0/><n v=1/><n v=100/>
+cache record 2: <s v=Ax/><s v=Bx/><x v=0/><x v=1/><n v=2/><n v=99/>
+cache record 3: <s v=Ax/><s v=Bx/><x v=1/><x v=0/><n v=3/><n v=98/>
+cache record 4: <s v=Ax/><s v=Bx/><x v=1/><x v=1/><n v=4/><n v=97/>
+cache record 5: <s v=Ax/><s v=By/><x v=0/><x v=0/><n v=5/><n v=96/>
+cache record 6: <s v=Ax/><s v=By/><x v=0/><x v=1/><n v=6/><n v=95/>
+cache record 7: <s v=Ax/><s v=By/><x v=1/><x v=0/><n v=7/><n v=94/>
+cache record 8: <s v=Ax/><s v=By/><x v=1/><x v=1/><n v=8/><n v=93/>
+cache record 9: <s v=Ay/><s v=Bx/><x v=0/><x v=0/><n v=9/><n v=92/>
+cache record 10: <s v=Ay/><s v=Bx/><x v=0/><x v=1/><n v=10/><n v=91/>
+cache record 11: <s v=Ay/><s v=Bx/><x v=1/><x v=0/><n v=11/><n v=90/>
+cache record 12: <s v=Ay/><s v=Bx/><x v=1/><x v=1/><n v=12/><n v=89/>
+cache record 13: <s v=Ay/><s v=By/><x v=0/><x v=0/><n v=13/><n v=88/>
+cache record 14: <s v=Ay/><s v=By/><x v=0/><x v=1/><n v=14/><n v=87/>
+cache record 15: <s v=Ay/><s v=By/><x v=1/><x v=0/><n v=15/><n v=86/>
+cache record 16: <s v=Ay/><s v=By/><x v=1/><x v=1/><n v=16/><n v=85/>
+cache record 17: <s v=Az/><s v=Bx/><x v=0/><x v=0/><n v=17/><n v=84/>
+cache record 18: <s v=Az/><s v=Bx/><x v=0/><x v=1/><n v=18/><n v=83/>
+cache record 19: <s v=Az/><s v=Bx/><x v=1/><x v=0/><n v=19/><n v=82/>
+cache record 20: <s v=Az/><s v=Bx/><x v=1/><x v=1/><n v=20/><n v=81/>
+cache record 21: <s v=Az/><s v=By/><x v=0/><x v=0/><n v=21/><n v=80/>
+cache record 22: <s v=Az/><s v=By/><x v=0/><x v=1/><n v=22/><n v=79/>
+cache record 23: <s v=Az/><s v=By/><x v=1/><x v=0/><n v=23/><n v=78/>
+cache record 24: <s v=Az/><s v=By/><x v=1/><x v=1/><n v=24/><n v=77/>
+Values: values 3: "C" | "D"
+Values: values 4: "Cx" | "Cx Ergebnis" | "Cy" | "Cy Ergebnis" | "Gesamtergebnis"
+Values: values 5: "Dx" | "Dy" | "Dx" | "Dy"
+Values: values 6: "T" | 66 | 72 | 138 | 78 | 84 | 162 | 300
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 compact=0 outline=0 showAll=0: 
+Values: pivot PivotTable1 field 1 compact=0 outline=0 showAll=0: 
+Values: pivot PivotTable1 field 2 axis=axisCol compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 3 axis=axisCol compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 4 compact=0 dataField=1 outline=0 showAll=0: 
+Values: pivot PivotTable1 field 5 compact=0 outline=0 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:H6/>
+Values: pivot PivotTable1 <colFields><field x=2/><field x=3/></colFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== two data fields alone, no rows	4E13D43BC02D
+sheet 1 Values
+Values: cols A:A width=4 customWidth=1 bestFit=1
+Values: cols B:B width=5 customWidth=1 bestFit=1
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell A4 filled
+Values: cell B4 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <s v=Ax/><s v=Bx/><s v=Cx/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <s v=Ax/><s v=Bx/><s v=Cx/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <s v=Ax/><s v=Bx/><s v=Cy/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <s v=Ax/><s v=Bx/><s v=Cy/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <s v=Ax/><s v=By/><s v=Cx/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <s v=Ax/><s v=By/><s v=Cx/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <s v=Ax/><s v=By/><s v=Cy/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <s v=Ax/><s v=By/><s v=Cy/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <s v=Ay/><s v=Bx/><s v=Cx/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <s v=Ay/><s v=Bx/><s v=Cx/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <s v=Ay/><s v=Bx/><s v=Cy/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <s v=Ay/><s v=Bx/><s v=Cy/><s v=Dy/><n v=12/><n v=89/>
+cache record 13: <s v=Ay/><s v=By/><s v=Cx/><s v=Dx/><n v=13/><n v=88/>
+cache record 14: <s v=Ay/><s v=By/><s v=Cx/><s v=Dy/><n v=14/><n v=87/>
+cache record 15: <s v=Ay/><s v=By/><s v=Cy/><s v=Dx/><n v=15/><n v=86/>
+cache record 16: <s v=Ay/><s v=By/><s v=Cy/><s v=Dy/><n v=16/><n v=85/>
+cache record 17: <s v=Az/><s v=Bx/><s v=Cx/><s v=Dx/><n v=17/><n v=84/>
+cache record 18: <s v=Az/><s v=Bx/><s v=Cx/><s v=Dy/><n v=18/><n v=83/>
+cache record 19: <s v=Az/><s v=Bx/><s v=Cy/><s v=Dx/><n v=19/><n v=82/>
+cache record 20: <s v=Az/><s v=Bx/><s v=Cy/><s v=Dy/><n v=20/><n v=81/>
+cache record 21: <s v=Az/><s v=By/><s v=Cx/><s v=Dx/><n v=21/><n v=80/>
+cache record 22: <s v=Az/><s v=By/><s v=Cx/><s v=Dy/><n v=22/><n v=79/>
+cache record 23: <s v=Az/><s v=By/><s v=Cy/><s v=Dx/><n v=23/><n v=78/>
+cache record 24: <s v=Az/><s v=By/><s v=Cy/><s v=Dy/><n v=24/><n v=77/>
+Values: values 3: "T" | "U"
+Values: values 4: 300 | 2124
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 showAll=0: 
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 showAll=0: 
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 dataField=1 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=0 firstDataRow=1 firstHeaderRow=0 ref=A3:B4/>
+Values: pivot PivotTable1 <colFields><field x=-2/></colFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== a filter on a number	133BB6AF9FF8
+sheet 1 Values
+Values: cols A:A width=22.425781 customWidth=1 bestFit=1
+Values: cols B:B width=4.285156 customWidth=1 bestFit=1
+Values: cell A1 filled
+Values: cell B1 filled <alignment horizontal=left/>
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell A4 filled <alignment horizontal=left/>
+Values: cell B4 filled
+Values: cell A5 filled <alignment horizontal=left/>
+Values: cell B5 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/><s v=Az/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1><n v=1/><n v=2/><n v=3/><n v=4/><n v=5/><n v=6/><n v=7/><n v=8/><n v=9/><n v=10/><n v=11/><n v=12/><n v=13/><n v=14/><n v=15/><n v=16/><n v=17/><n v=18/><n v=19/><n v=20/><n v=21/><n v=22/><n v=23/><n v=24/></sharedItems></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <x v=0/><s v=Bx/><s v=Cx/><s v=Dx/><x v=0/><n v=100/>
+cache record 2: <x v=0/><s v=Bx/><s v=Cx/><s v=Dy/><x v=1/><n v=99/>
+cache record 3: <x v=0/><s v=Bx/><s v=Cy/><s v=Dx/><x v=2/><n v=98/>
+cache record 4: <x v=0/><s v=Bx/><s v=Cy/><s v=Dy/><x v=3/><n v=97/>
+cache record 5: <x v=0/><s v=By/><s v=Cx/><s v=Dx/><x v=4/><n v=96/>
+cache record 6: <x v=0/><s v=By/><s v=Cx/><s v=Dy/><x v=5/><n v=95/>
+cache record 7: <x v=0/><s v=By/><s v=Cy/><s v=Dx/><x v=6/><n v=94/>
+cache record 8: <x v=0/><s v=By/><s v=Cy/><s v=Dy/><x v=7/><n v=93/>
+cache record 9: <x v=1/><s v=Bx/><s v=Cx/><s v=Dx/><x v=8/><n v=92/>
+cache record 10: <x v=1/><s v=Bx/><s v=Cx/><s v=Dy/><x v=9/><n v=91/>
+cache record 11: <x v=1/><s v=Bx/><s v=Cy/><s v=Dx/><x v=10/><n v=90/>
+cache record 12: <x v=1/><s v=Bx/><s v=Cy/><s v=Dy/><x v=11/><n v=89/>
+cache record 13: <x v=1/><s v=By/><s v=Cx/><s v=Dx/><x v=12/><n v=88/>
+cache record 14: <x v=1/><s v=By/><s v=Cx/><s v=Dy/><x v=13/><n v=87/>
+cache record 15: <x v=1/><s v=By/><s v=Cy/><s v=Dx/><x v=14/><n v=86/>
+cache record 16: <x v=1/><s v=By/><s v=Cy/><s v=Dy/><x v=15/><n v=85/>
+cache record 17: <x v=2/><s v=Bx/><s v=Cx/><s v=Dx/><x v=16/><n v=84/>
+cache record 18: <x v=2/><s v=Bx/><s v=Cx/><s v=Dy/><x v=17/><n v=83/>
+cache record 19: <x v=2/><s v=Bx/><s v=Cy/><s v=Dx/><x v=18/><n v=82/>
+cache record 20: <x v=2/><s v=Bx/><s v=Cy/><s v=Dy/><x v=19/><n v=81/>
+cache record 21: <x v=2/><s v=By/><s v=Cx/><s v=Dx/><x v=20/><n v=80/>
+cache record 22: <x v=2/><s v=By/><s v=Cx/><s v=Dy/><x v=21/><n v=79/>
+cache record 23: <x v=2/><s v=By/><s v=Cy/><s v=Dx/><x v=22/><n v=78/>
+cache record 24: <x v=2/><s v=By/><s v=Cy/><s v=Dy/><x v=23/><n v=77/>
+Values: values 1: "N" | 5
+Values: values 3: "Zeilenbeschriftungen" | "U"
+Values: values 4: "Ax" | 96
+Values: values 5: "Gesamtergebnis" | 96
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 showAll=0: 
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item x=2/><item x=3/><item x=4/><item x=5/><item x=6/><item x=7/><item x=8/><item x=9/><item x=10/><item x=11/><item x=12/><item x=13/><item x=14/><item x=15/><item x=16/><item x=17/><item x=18/><item x=19/><item x=20/><item x=21/><item x=22/><item x=23/><item t=default/></items>
+Values: pivot PivotTable1 field 5 dataField=1 showAll=0: 
+Values: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B5 rowPageCount=1/>
+Values: pivot PivotTable1 <rowFields><field x=0/></rowFields>
+Values: pivot PivotTable1 <pageFields><pageField fld=4 hier=-1 item=4/></pageFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== a filter on numbers, some of them hidden	08C2442D6435
+sheet 1 Values
+Values: cols A:A width=22.425781 customWidth=1 bestFit=1
+Values: cols B:B width=21.570312 customWidth=1 bestFit=1
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell A4 filled <alignment horizontal=left/>
+Values: cell B4 filled
+Values: cell A5 filled <alignment horizontal=left/>
+Values: cell B5 filled
+Values: cell A6 filled <alignment horizontal=left/>
+Values: cell B6 filled
+Values: cell A7 filled <alignment horizontal=left/>
+Values: cell B7 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/><s v=Az/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1><n v=1/><n v=2/><n v=3/><n v=4/><n v=5/><n v=6/><n v=7/><n v=8/><n v=9/><n v=10/><n v=11/><n v=12/><n v=13/><n v=14/><n v=15/><n v=16/><n v=17/><n v=18/><n v=19/><n v=20/><n v=21/><n v=22/><n v=23/><n v=24/></sharedItems></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <x v=0/><s v=Bx/><s v=Cx/><s v=Dx/><x v=0/><n v=100/>
+cache record 2: <x v=0/><s v=Bx/><s v=Cx/><s v=Dy/><x v=1/><n v=99/>
+cache record 3: <x v=0/><s v=Bx/><s v=Cy/><s v=Dx/><x v=2/><n v=98/>
+cache record 4: <x v=0/><s v=Bx/><s v=Cy/><s v=Dy/><x v=3/><n v=97/>
+cache record 5: <x v=0/><s v=By/><s v=Cx/><s v=Dx/><x v=4/><n v=96/>
+cache record 6: <x v=0/><s v=By/><s v=Cx/><s v=Dy/><x v=5/><n v=95/>
+cache record 7: <x v=0/><s v=By/><s v=Cy/><s v=Dx/><x v=6/><n v=94/>
+cache record 8: <x v=0/><s v=By/><s v=Cy/><s v=Dy/><x v=7/><n v=93/>
+cache record 9: <x v=1/><s v=Bx/><s v=Cx/><s v=Dx/><x v=8/><n v=92/>
+cache record 10: <x v=1/><s v=Bx/><s v=Cx/><s v=Dy/><x v=9/><n v=91/>
+cache record 11: <x v=1/><s v=Bx/><s v=Cy/><s v=Dx/><x v=10/><n v=90/>
+cache record 12: <x v=1/><s v=Bx/><s v=Cy/><s v=Dy/><x v=11/><n v=89/>
+cache record 13: <x v=1/><s v=By/><s v=Cx/><s v=Dx/><x v=12/><n v=88/>
+cache record 14: <x v=1/><s v=By/><s v=Cx/><s v=Dy/><x v=13/><n v=87/>
+cache record 15: <x v=1/><s v=By/><s v=Cy/><s v=Dx/><x v=14/><n v=86/>
+cache record 16: <x v=1/><s v=By/><s v=Cy/><s v=Dy/><x v=15/><n v=85/>
+cache record 17: <x v=2/><s v=Bx/><s v=Cx/><s v=Dx/><x v=16/><n v=84/>
+cache record 18: <x v=2/><s v=Bx/><s v=Cx/><s v=Dy/><x v=17/><n v=83/>
+cache record 19: <x v=2/><s v=Bx/><s v=Cy/><s v=Dx/><x v=18/><n v=82/>
+cache record 20: <x v=2/><s v=Bx/><s v=Cy/><s v=Dy/><x v=19/><n v=81/>
+cache record 21: <x v=2/><s v=By/><s v=Cx/><s v=Dx/><x v=20/><n v=80/>
+cache record 22: <x v=2/><s v=By/><s v=Cx/><s v=Dy/><x v=21/><n v=79/>
+cache record 23: <x v=2/><s v=By/><s v=Cy/><s v=Dx/><x v=22/><n v=78/>
+cache record 24: <x v=2/><s v=By/><s v=Cy/><s v=Dy/><x v=23/><n v=77/>
+Values: values 1: "N" | "(Mehrere Elemente)"
+Values: values 3: "Zeilenbeschriftungen" | "U"
+Values: values 4: "Ax" | 676
+Values: values 5: "Ay" | 708
+Values: values 6: "Az" | 644
+Values: values 7: "Gesamtergebnis" | 2028
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 showAll=0: 
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 axis=axisPage multipleItemSelectionAllowed=1 showAll=0: <items><item x=0/><item x=1/><item x=2/><item x=3/><item h=1 x=4/><item x=5/><item x=6/><item x=7/><item x=8/><item x=9/><item x=10/><item x=11/><item x=12/><item x=13/><item x=14/><item x=15/><item x=16/><item x=17/><item x=18/><item x=19/><item x=20/><item x=21/><item x=22/><item x=23/><item t=default/></items>
+Values: pivot PivotTable1 field 5 dataField=1 showAll=0: 
+Values: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7 rowPageCount=1/>
+Values: pivot PivotTable1 <rowFields><field x=0/></rowFields>
+Values: pivot PivotTable1 <pageFields><pageField fld=4 hier=-1/></pageFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== one of two tables gets another source	F535F93BBFEF
+sheet 1 Values
+Values: cols A:A width=22.425781 customWidth=1 bestFit=1
+Values: cols B:B width=4 customWidth=1 bestFit=1
+Values: cols E:E width=22.425781 customWidth=1 bestFit=1
+Values: cols F:F width=3 customWidth=1 bestFit=1
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell E3 filled
+Values: cell F3 filled
+Values: cell A4 filled <alignment horizontal=left/>
+Values: cell B4 filled
+Values: cell E4 filled <alignment horizontal=left/>
+Values: cell F4 filled
+Values: cell A5 filled <alignment horizontal=left indent=1/>
+Values: cell B5 filled
+Values: cell E5 filled <alignment horizontal=left/>
+Values: cell F5 filled
+Values: cell A6 filled <alignment horizontal=left indent=1/>
+Values: cell B6 filled
+Values: cell E6 filled <alignment horizontal=left/>
+Values: cell F6 filled
+Values: cell A7 filled <alignment horizontal=left/>
+Values: cell B7 filled
+Values: cell A8 filled <alignment horizontal=left indent=1/>
+Values: cell B8 filled
+Values: cell A9 filled <alignment horizontal=left indent=1/>
+Values: cell B9 filled
+Values: cell A10 filled <alignment horizontal=left/>
+Values: cell B10 filled
+Values: cell A11 filled <alignment horizontal=left indent=1/>
+Values: cell B11 filled
+Values: cell A12 filled <alignment horizontal=left indent=1/>
+Values: cell B12 filled
+Values: cell A13 filled <alignment horizontal=left/>
+Values: cell B13 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/><s v=Az/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems><s v=Bx/><s v=By/></sharedItems></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <x v=0/><x v=0/><s v=Cx/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <x v=0/><x v=0/><s v=Cx/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <x v=0/><x v=0/><s v=Cy/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <x v=0/><x v=0/><s v=Cy/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <x v=0/><x v=1/><s v=Cx/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <x v=0/><x v=1/><s v=Cx/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <x v=0/><x v=1/><s v=Cy/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <x v=0/><x v=1/><s v=Cy/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <x v=1/><x v=0/><s v=Cx/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <x v=1/><x v=0/><s v=Cx/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <x v=1/><x v=0/><s v=Cy/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <x v=1/><x v=0/><s v=Cy/><s v=Dy/><n v=12/><n v=89/>
+cache record 13: <x v=1/><x v=1/><s v=Cx/><s v=Dx/><n v=13/><n v=88/>
+cache record 14: <x v=1/><x v=1/><s v=Cx/><s v=Dy/><n v=14/><n v=87/>
+cache record 15: <x v=1/><x v=1/><s v=Cy/><s v=Dx/><n v=15/><n v=86/>
+cache record 16: <x v=1/><x v=1/><s v=Cy/><s v=Dy/><n v=16/><n v=85/>
+cache record 17: <x v=2/><x v=0/><s v=Cx/><s v=Dx/><n v=17/><n v=84/>
+cache record 18: <x v=2/><x v=0/><s v=Cx/><s v=Dy/><n v=18/><n v=83/>
+cache record 19: <x v=2/><x v=0/><s v=Cy/><s v=Dx/><n v=19/><n v=82/>
+cache record 20: <x v=2/><x v=0/><s v=Cy/><s v=Dy/><n v=20/><n v=81/>
+cache record 21: <x v=2/><x v=1/><s v=Cx/><s v=Dx/><n v=21/><n v=80/>
+cache record 22: <x v=2/><x v=1/><s v=Cx/><s v=Dy/><n v=22/><n v=79/>
+cache record 23: <x v=2/><x v=1/><s v=Cy/><s v=Dx/><n v=23/><n v=78/>
+cache record 24: <x v=2/><x v=1/><s v=Cy/><s v=Dy/><n v=24/><n v=77/>
+cache createdVersion=8 minRefreshableVersion=3 recordCount=12 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F13 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=12 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=89/></cacheField>
+cache record 1: <x v=0/><s v=Bx/><s v=Cx/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <x v=0/><s v=Bx/><s v=Cx/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <x v=0/><s v=Bx/><s v=Cy/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <x v=0/><s v=Bx/><s v=Cy/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <x v=0/><s v=By/><s v=Cx/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <x v=0/><s v=By/><s v=Cx/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <x v=0/><s v=By/><s v=Cy/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <x v=0/><s v=By/><s v=Cy/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <x v=1/><s v=Bx/><s v=Cx/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <x v=1/><s v=Bx/><s v=Cx/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <x v=1/><s v=Bx/><s v=Cy/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <x v=1/><s v=Bx/><s v=Cy/><s v=Dy/><n v=12/><n v=89/>
+Values: values 3: "Zeilenbeschriftungen" | "T" | "Zeilenbeschriftungen" | "T"
+Values: values 4: "Ax" | 36 | "Ax" | 36
+Values: values 5: "Bx" | 10 | "Ay" | 42
+Values: values 6: "By" | 26 | "Gesamtergebnis" | 78
+Values: values 7: "Ay" | 100
+Values: values 8: "Bx" | 42
+Values: values 9: "By" | 58
+Values: values 10: "Az" | 164
+Values: values 11: "Bx" | 74
+Values: values 12: "By" | 90
+Values: values 13: "Gesamtergebnis" | 300
+Values: pivot PivotTable2 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable2 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable2 field 1 showAll=0: 
+Values: pivot PivotTable2 field 2 showAll=0: 
+Values: pivot PivotTable2 field 3 showAll=0: 
+Values: pivot PivotTable2 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable2 field 5 showAll=0: 
+Values: pivot PivotTable2 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=E3:F6/>
+Values: pivot PivotTable2 <rowFields><field x=0/></rowFields>
+Values: pivot PivotTable2 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable2 extension <pivotTableDefinition hideValuesRow=1/>
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Values: pivot PivotTable1 field 1 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 2 showAll=0: 
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B13/>
+Values: pivot PivotTable1 <rowFields><field x=0/><field x=1/></rowFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== the only table gets another source	F436695154B2
+sheet 1 Values
+Values: cols A:A width=22.425781 customWidth=1 bestFit=1
+Values: cols B:B width=3 customWidth=1 bestFit=1
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell A4 filled <alignment horizontal=left/>
+Values: cell B4 filled
+Values: cell A5 filled <alignment horizontal=left indent=1/>
+Values: cell B5 filled
+Values: cell A6 filled <alignment horizontal=left indent=1/>
+Values: cell B6 filled
+Values: cell A7 filled <alignment horizontal=left/>
+Values: cell B7 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=12 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F13 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems><s v=Bx/><s v=By/></sharedItems></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=12 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=89/></cacheField>
+cache record 1: <x v=0/><x v=0/><s v=Cx/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <x v=0/><x v=0/><s v=Cx/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <x v=0/><x v=0/><s v=Cy/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <x v=0/><x v=0/><s v=Cy/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <x v=0/><x v=1/><s v=Cx/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <x v=0/><x v=1/><s v=Cx/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <x v=0/><x v=1/><s v=Cy/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <x v=0/><x v=1/><s v=Cy/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <x v=1/><x v=0/><s v=Cx/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <x v=1/><x v=0/><s v=Cx/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <x v=1/><x v=0/><s v=Cy/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <x v=1/><x v=0/><s v=Cy/><s v=Dy/><n v=12/><n v=89/>
+Values: values 3: "Zeilenbeschriftungen" | "T"
+Values: values 4: "Ax" | 36
+Values: values 5: "By" | 26
+Values: values 6: "Bx" | 10
+Values: values 7: "Gesamtergebnis" | 36
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 axis=axisRow name=First showAll=0: <items><item x=0/><item h=1 x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 1 axis=axisRow showAll=0 sortType=descending: <items><item x=1/><item x=0/><item t=default/></items>
+Values: pivot PivotTable1 field 2 showAll=0: 
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
+Values: pivot PivotTable1 <rowFields><field x=0/><field x=1/></rowFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== a source without some of the fields	F3342A7089A8
+sheet 1 Values
+Values: cols A:A width=22.425781 customWidth=1 bestFit=1
+Values: cols B:B width=8.285156 customWidth=1 bestFit=1
+Values: cols C:C width=5 customWidth=1 bestFit=1
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell A4 filled <alignment horizontal=left/>
+Values: cell B4 filled
+Values: cell A5 filled <alignment horizontal=left/>
+Values: cell B5 filled
+Values: cell A6 filled <alignment horizontal=left/>
+Values: cell B6 filled
+Values: cell A7 filled <alignment horizontal=left/>
+Values: cell B7 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:E25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/><s v=Az/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems><s v=Dx/><s v=Dy/></sharedItems></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache record 1: <x v=0/><s v=Bx/><s v=Cx/><x v=0/><n v=1/>
+cache record 2: <x v=0/><s v=Bx/><s v=Cx/><x v=1/><n v=2/>
+cache record 3: <x v=0/><s v=Bx/><s v=Cy/><x v=0/><n v=3/>
+cache record 4: <x v=0/><s v=Bx/><s v=Cy/><x v=1/><n v=4/>
+cache record 5: <x v=0/><s v=By/><s v=Cx/><x v=0/><n v=5/>
+cache record 6: <x v=0/><s v=By/><s v=Cx/><x v=1/><n v=6/>
+cache record 7: <x v=0/><s v=By/><s v=Cy/><x v=0/><n v=7/>
+cache record 8: <x v=0/><s v=By/><s v=Cy/><x v=1/><n v=8/>
+cache record 9: <x v=1/><s v=Bx/><s v=Cx/><x v=0/><n v=9/>
+cache record 10: <x v=1/><s v=Bx/><s v=Cx/><x v=1/><n v=10/>
+cache record 11: <x v=1/><s v=Bx/><s v=Cy/><x v=0/><n v=11/>
+cache record 12: <x v=1/><s v=Bx/><s v=Cy/><x v=1/><n v=12/>
+cache record 13: <x v=1/><s v=By/><s v=Cx/><x v=0/><n v=13/>
+cache record 14: <x v=1/><s v=By/><s v=Cx/><x v=1/><n v=14/>
+cache record 15: <x v=1/><s v=By/><s v=Cy/><x v=0/><n v=15/>
+cache record 16: <x v=1/><s v=By/><s v=Cy/><x v=1/><n v=16/>
+cache record 17: <x v=2/><s v=Bx/><s v=Cx/><x v=0/><n v=17/>
+cache record 18: <x v=2/><s v=Bx/><s v=Cx/><x v=1/><n v=18/>
+cache record 19: <x v=2/><s v=Bx/><s v=Cy/><x v=0/><n v=19/>
+cache record 20: <x v=2/><s v=Bx/><s v=Cy/><x v=1/><n v=20/>
+cache record 21: <x v=2/><s v=By/><s v=Cx/><x v=0/><n v=21/>
+cache record 22: <x v=2/><s v=By/><s v=Cx/><x v=1/><n v=22/>
+cache record 23: <x v=2/><s v=By/><s v=Cy/><x v=0/><n v=23/>
+cache record 24: <x v=2/><s v=By/><s v=Cy/><x v=1/><n v=24/>
+Values: values 1: "D" | "(Alle)"
+Values: values 3: "Zeilenbeschriftungen" | "T"
+Values: values 4: "Ax" | 36
+Values: values 5: "Ay" | 100
+Values: values 6: "Az" | 164
+Values: values 7: "Gesamtergebnis" | 300
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 showAll=0: 
+Values: pivot PivotTable1 field 3 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7 rowPageCount=1/>
+Values: pivot PivotTable1 <rowFields><field x=0/></rowFields>
+Values: pivot PivotTable1 <pageFields><pageField fld=3 hier=-1/></pageFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== a table takes the cache of another	7FD88B2D6885
+sheet 1 Values
+Values: cols A:A width=22.425781 customWidth=1 bestFit=1
+Values: cols B:B width=4 customWidth=1 bestFit=1
+Values: cols E:E width=22.425781 customWidth=1 bestFit=1
+Values: cols F:F width=23.710938 customWidth=1 bestFit=1
+Values: cols G:G width=3.140625 customWidth=1 bestFit=1
+Values: cols H:H width=15.570312 customWidth=1 bestFit=1
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell E3 filled
+Values: cell F3 filled
+Values: cell A4 filled <alignment horizontal=left/>
+Values: cell B4 filled
+Values: cell E4 filled
+Values: cell F4 filled
+Values: cell G4 filled
+Values: cell H4 filled
+Values: cell A5 filled <alignment horizontal=left/>
+Values: cell B5 filled
+Values: cell E5 filled <alignment horizontal=left/>
+Values: cell F5 filled
+Values: cell G5 filled
+Values: cell H5 filled
+Values: cell A6 filled <alignment horizontal=left/>
+Values: cell B6 filled
+Values: cell E6 filled <alignment horizontal=left/>
+Values: cell F6 filled
+Values: cell G6 filled
+Values: cell H6 filled
+Values: cell A7 filled <alignment horizontal=left/>
+Values: cell B7 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/><s v=Az/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems><s v=Bx/><s v=By/></sharedItems></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <x v=0/><x v=0/><s v=Cx/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <x v=0/><x v=0/><s v=Cx/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <x v=0/><x v=0/><s v=Cy/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <x v=0/><x v=0/><s v=Cy/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <x v=0/><x v=1/><s v=Cx/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <x v=0/><x v=1/><s v=Cx/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <x v=0/><x v=1/><s v=Cy/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <x v=0/><x v=1/><s v=Cy/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <x v=1/><x v=0/><s v=Cx/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <x v=1/><x v=0/><s v=Cx/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <x v=1/><x v=0/><s v=Cy/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <x v=1/><x v=0/><s v=Cy/><s v=Dy/><n v=12/><n v=89/>
+cache record 13: <x v=1/><x v=1/><s v=Cx/><s v=Dx/><n v=13/><n v=88/>
+cache record 14: <x v=1/><x v=1/><s v=Cx/><s v=Dy/><n v=14/><n v=87/>
+cache record 15: <x v=1/><x v=1/><s v=Cy/><s v=Dx/><n v=15/><n v=86/>
+cache record 16: <x v=1/><x v=1/><s v=Cy/><s v=Dy/><n v=16/><n v=85/>
+cache record 17: <x v=2/><x v=0/><s v=Cx/><s v=Dx/><n v=17/><n v=84/>
+cache record 18: <x v=2/><x v=0/><s v=Cx/><s v=Dy/><n v=18/><n v=83/>
+cache record 19: <x v=2/><x v=0/><s v=Cy/><s v=Dx/><n v=19/><n v=82/>
+cache record 20: <x v=2/><x v=0/><s v=Cy/><s v=Dy/><n v=20/><n v=81/>
+cache record 21: <x v=2/><x v=1/><s v=Cx/><s v=Dx/><n v=21/><n v=80/>
+cache record 22: <x v=2/><x v=1/><s v=Cx/><s v=Dy/><n v=22/><n v=79/>
+cache record 23: <x v=2/><x v=1/><s v=Cy/><s v=Dx/><n v=23/><n v=78/>
+cache record 24: <x v=2/><x v=1/><s v=Cy/><s v=Dy/><n v=24/><n v=77/>
+Values: values 3: "Zeilenbeschriftungen" | "T" | "T" | "Spaltenbeschriftungen"
+Values: values 4: "Ax" | 36 | "Zeilenbeschriftungen" | "Bx" | "By" | "Gesamtergebnis"
+Values: values 5: "Ay" | 100 | "Ax" | 10 | 26 | 36
+Values: values 6: "Az" | 164 | "Gesamtergebnis" | 10 | 26 | 36
+Values: values 7: "Gesamtergebnis" | 300
+Values: pivot PivotTable2 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable2 field 0 axis=axisRow showAll=0: <items><item x=0/><item h=1 x=1/><item h=1 x=2/><item t=default/></items>
+Values: pivot PivotTable2 field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable2 field 2 showAll=0: 
+Values: pivot PivotTable2 field 3 showAll=0: 
+Values: pivot PivotTable2 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable2 field 5 showAll=0: 
+Values: pivot PivotTable2 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=E3:H6/>
+Values: pivot PivotTable2 <rowFields><field x=0/></rowFields>
+Values: pivot PivotTable2 <colFields><field x=1/></colFields>
+Values: pivot PivotTable2 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable2 extension <pivotTableDefinition hideValuesRow=1/>
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 showAll=0: 
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 showAll=0: 
+Values: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
+Values: pivot PivotTable1 <rowFields><field x=0/></rowFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== a table moved	DBAAD89CE000
+sheet 1 Values
+Values: <sheetView><selection activeCell=D6 sqref="D6:E6 D8:E12"/><pivotSelection click=1 pane=bottomRight showHeader=1><pivotArea dataOnly=0 fieldPosition=0 outline=0 type=all/></pivotSelection></sheetView>
+Values: cols A:A width=22.425781 customWidth=1 bestFit=1
+Values: cols B:B width=8.285156 customWidth=1 bestFit=1
+Values: cell D6 filled
+Values: cell E6 filled
+Values: cell D8 filled
+Values: cell E8 filled
+Values: cell D9 filled <alignment horizontal=left/>
+Values: cell E9 filled
+Values: cell D10 filled <alignment horizontal=left/>
+Values: cell E10 filled
+Values: cell D11 filled <alignment horizontal=left/>
+Values: cell E11 filled
+Values: cell D12 filled <alignment horizontal=left/>
+Values: cell E12 filled
+cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
+cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
+cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/><s v=Az/></sharedItems></cacheField>
+cache <cacheField name=B numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=C numFmtId=0><sharedItems><s v=Cx/><s v=Cy/></sharedItems></cacheField>
+cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
+cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
+cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
+cache record 1: <x v=0/><s v=Bx/><x v=0/><s v=Dx/><n v=1/><n v=100/>
+cache record 2: <x v=0/><s v=Bx/><x v=0/><s v=Dy/><n v=2/><n v=99/>
+cache record 3: <x v=0/><s v=Bx/><x v=1/><s v=Dx/><n v=3/><n v=98/>
+cache record 4: <x v=0/><s v=Bx/><x v=1/><s v=Dy/><n v=4/><n v=97/>
+cache record 5: <x v=0/><s v=By/><x v=0/><s v=Dx/><n v=5/><n v=96/>
+cache record 6: <x v=0/><s v=By/><x v=0/><s v=Dy/><n v=6/><n v=95/>
+cache record 7: <x v=0/><s v=By/><x v=1/><s v=Dx/><n v=7/><n v=94/>
+cache record 8: <x v=0/><s v=By/><x v=1/><s v=Dy/><n v=8/><n v=93/>
+cache record 9: <x v=1/><s v=Bx/><x v=0/><s v=Dx/><n v=9/><n v=92/>
+cache record 10: <x v=1/><s v=Bx/><x v=0/><s v=Dy/><n v=10/><n v=91/>
+cache record 11: <x v=1/><s v=Bx/><x v=1/><s v=Dx/><n v=11/><n v=90/>
+cache record 12: <x v=1/><s v=Bx/><x v=1/><s v=Dy/><n v=12/><n v=89/>
+cache record 13: <x v=1/><s v=By/><x v=0/><s v=Dx/><n v=13/><n v=88/>
+cache record 14: <x v=1/><s v=By/><x v=0/><s v=Dy/><n v=14/><n v=87/>
+cache record 15: <x v=1/><s v=By/><x v=1/><s v=Dx/><n v=15/><n v=86/>
+cache record 16: <x v=1/><s v=By/><x v=1/><s v=Dy/><n v=16/><n v=85/>
+cache record 17: <x v=2/><s v=Bx/><x v=0/><s v=Dx/><n v=17/><n v=84/>
+cache record 18: <x v=2/><s v=Bx/><x v=0/><s v=Dy/><n v=18/><n v=83/>
+cache record 19: <x v=2/><s v=Bx/><x v=1/><s v=Dx/><n v=19/><n v=82/>
+cache record 20: <x v=2/><s v=Bx/><x v=1/><s v=Dy/><n v=20/><n v=81/>
+cache record 21: <x v=2/><s v=By/><x v=0/><s v=Dx/><n v=21/><n v=80/>
+cache record 22: <x v=2/><s v=By/><x v=0/><s v=Dy/><n v=22/><n v=79/>
+cache record 23: <x v=2/><s v=By/><x v=1/><s v=Dx/><n v=23/><n v=78/>
+cache record 24: <x v=2/><s v=By/><x v=1/><s v=Dy/><n v=24/><n v=77/>
+Values: values 6: "C" | "(Alle)"
+Values: values 8: "Zeilenbeschriftungen" | "T"
+Values: values 9: "Ax" | 36
+Values: values 10: "Ay" | 100
+Values: values 11: "Az" | 164
+Values: values 12: "Gesamtergebnis" | 300
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Values: pivot PivotTable1 field 1 showAll=0: 
+Values: pivot PivotTable1 field 2 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 3 showAll=0: 
+Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
+Values: pivot PivotTable1 field 5 showAll=0: 
+Values: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=D8:E12 rowPageCount=1/>
+Values: pivot PivotTable1 <rowFields><field x=0/></rowFields>
+Values: pivot PivotTable1 <pageFields><pageField fld=2 hier=-1/></pageFields>
+Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== the formulas of items listed, two fields	B7F3F451BAE2
+sheet 1 Tabelle2
+sheet 2 P
+sheet 3 Data
+Tabelle2: cols A:A width=19.855469 customWidth=1 bestFit=1
+Tabelle2: cols B:B width=8.425781 customWidth=1 bestFit=1
+Tabelle2: cols C:C width=7.570312 customWidth=1 bestFit=1
+Tabelle2: cell A1 filled font<b/><i/>
+Tabelle2: cell A2 filled font<b/> <border><bottom style=thin><color indexed=8/></bottom></border>
+Tabelle2: cell B2 filled font<b/> <border><bottom style=thin><color indexed=8/></bottom></border>
+Tabelle2: cell C2 filled font<b/> <border><bottom style=thin><color indexed=8/></bottom></border>
+Tabelle2: cell A4 filled font<b/><i/>
+Tabelle2: cell A5 filled font<b/> <border><bottom style=thin><color indexed=8/></bottom></border>
+Tabelle2: cell B5 filled font<b/> <border><bottom style=thin><color indexed=8/></bottom></border>
+Tabelle2: cell C5 filled font<b/> <border><bottom style=thin><color indexed=8/></bottom></border>
+Tabelle2: cell A6 filled
+Tabelle2: cell B6 filled
+Tabelle2: cell C6 filled
+Tabelle2: cell A7 filled
+Tabelle2: cell B7 filled
+Tabelle2: cell C7 filled
+Tabelle2: cell A8 filled
+Tabelle2: cell B8 filled
+Tabelle2: cell C8 filled
+Tabelle2: cell A11 filled font<b/><i/>
+Tabelle2: cell B11 filled
+Tabelle2: cell B12 filled
+Tabelle2: cell B14 filled
+Tabelle2: cell B15 filled
+Tabelle2: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cols D:D width=5.710938 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell D1 filled
+Data: cell E1 filled
+Data: cell F1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell D3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell D4 filled
+Data: cell E4 filled
+Data: cell F4 filled
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled
+Data: cell F5 filled
+Data: cell A6 filled
+Data: cell B6 filled
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled
+Data: cell F6 filled
+Data: cell A7 filled
+Data: cell B7 filled
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 filled
+Data: cell F7 filled
+Data: cell A8 filled
+Data: cell B8 filled
+Data: cell C8 filled
+Data: cell D8 filled
+Data: cell E8 filled
+Data: cell F8 filled
+Data: cell A9 filled
+Data: cell B9 filled
+Data: cell C9 filled
+Data: cell D9 filled
+Data: cell E9 filled
+Data: cell F9 filled
+Data: cell A10 filled
+Data: cell B10 filled
+Data: cell C10 filled
+Data: cell D10 filled
+Data: cell E10 filled
+Data: cell F10 filled
+Data: cell A11 filled
+Data: cell B11 filled
+Data: cell C11 filled
+Data: cell D11 filled
+Data: cell E11 filled
+Data: cell F11 filled
+Data: cell A12 filled
+Data: cell B12 filled
+Data: cell C12 filled
+Data: cell D12 filled
+Data: cell E12 filled
+Data: cell F12 filled
+Data: cell A13 filled
+Data: cell B13 filled
+Data: cell C13 filled
+Data: cell D13 filled
+Data: cell E13 filled
+Data: cell F13 filled
+Data: cell A14 filled
+Data: cell B14 filled
+Data: cell C14 filled
+Data: cell D14 filled
+Data: cell E14 filled
+Data: cell F14 filled
+Data: cell A15 filled
+Data: cell B15 filled
+Data: cell C15 filled
+Data: cell D15 filled
+Data: cell E15 filled
+Data: cell F15 filled
+Data: cell A16 filled
+Data: cell B16 filled
+Data: cell C16 filled
+Data: cell D16 filled
+Data: cell E16 filled
+Data: cell F16 filled
+Data: cell A17 filled
+Data: cell B17 filled
+Data: cell C17 filled
+Data: cell D17 filled
+Data: cell E17 filled
+Data: cell F17 filled
+Data: cell A18 filled
+Data: cell B18 filled
+Data: cell C18 filled
+Data: cell D18 filled
+Data: cell E18 filled
+Data: cell F18 filled
+Data: cell A19 filled
+Data: cell B19 filled
+Data: cell C19 filled
+Data: cell D19 filled
+Data: cell E19 filled
+Data: cell F19 filled
+Data: cell A20 filled
+Data: cell B20 filled
+Data: cell C20 filled
+Data: cell D20 filled
+Data: cell E20 filled
+Data: cell F20 filled
+Data: cell A21 filled
+Data: cell B21 filled
+Data: cell C21 filled
+Data: cell D21 filled
+Data: cell E21 filled
+Data: cell F21 filled
+Data: cell A22 filled
+Data: cell B22 filled
+Data: cell C22 filled
+Data: cell D22 filled
+Data: cell E22 filled
+Data: cell F22 filled
+Data: cell A23 filled
+Data: cell B23 filled
+Data: cell C23 filled
+Data: cell D23 filled
+Data: cell E23 filled
+Data: cell F23 filled
+Data: cell A24 filled
+Data: cell B24 filled
+Data: cell C24 filled
+Data: cell D24 filled
+Data: cell E24 filled
+Data: cell F24 filled
+Data: cell A25 filled
+Data: cell B25 filled
+Data: cell C25 filled
+Data: cell D25 filled
+Data: cell E25 filled
+Data: cell F25 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:E10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a calculated item of a filter	73B051A6FE39
+refused pivot cube "row A" "page B" "value N sum T" "calcitem B Bz ""=Bx-By"""
+sheet 1 P
+sheet 2 Data
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=8.285156 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell D1 filled
+Data: cell E1 filled
+Data: cell F1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell D3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell D4 filled
+Data: cell E4 filled
+Data: cell F4 filled
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled
+Data: cell F5 filled
+Data: cell A6 filled
+Data: cell B6 filled
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled
+Data: cell F6 filled
+Data: cell A7 filled
+Data: cell B7 filled
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 filled
+Data: cell F7 filled
+Data: cell A8 filled
+Data: cell B8 filled
+Data: cell C8 filled
+Data: cell D8 filled
+Data: cell E8 filled
+Data: cell F8 filled
+Data: cell A9 filled
+Data: cell B9 filled
+Data: cell C9 filled
+Data: cell D9 filled
+Data: cell E9 filled
+Data: cell F9 filled
+Data: cell A10 filled
+Data: cell B10 filled
+Data: cell C10 filled
+Data: cell D10 filled
+Data: cell E10 filled
+Data: cell F10 filled
+Data: cell A11 filled
+Data: cell B11 filled
+Data: cell C11 filled
+Data: cell D11 filled
+Data: cell E11 filled
+Data: cell F11 filled
+Data: cell A12 filled
+Data: cell B12 filled
+Data: cell C12 filled
+Data: cell D12 filled
+Data: cell E12 filled
+Data: cell F12 filled
+Data: cell A13 filled
+Data: cell B13 filled
+Data: cell C13 filled
+Data: cell D13 filled
+Data: cell E13 filled
+Data: cell F13 filled
+Data: cell A14 filled
+Data: cell B14 filled
+Data: cell C14 filled
+Data: cell D14 filled
+Data: cell E14 filled
+Data: cell F14 filled
+Data: cell A15 filled
+Data: cell B15 filled
+Data: cell C15 filled
+Data: cell D15 filled
+Data: cell E15 filled
+Data: cell F15 filled
+Data: cell A16 filled
+Data: cell B16 filled
+Data: cell C16 filled
+Data: cell D16 filled
+Data: cell E16 filled
+Data: cell F16 filled
+Data: cell A17 filled
+Data: cell B17 filled
+Data: cell C17 filled
+Data: cell D17 filled
+Data: cell E17 filled
+Data: cell F17 filled
+Data: cell A18 filled
+Data: cell B18 filled
+Data: cell C18 filled
+Data: cell D18 filled
+Data: cell E18 filled
+Data: cell F18 filled
+Data: cell A19 filled
+Data: cell B19 filled
+Data: cell C19 filled
+Data: cell D19 filled
+Data: cell E19 filled
+Data: cell F19 filled
+Data: cell A20 filled
+Data: cell B20 filled
+Data: cell C20 filled
+Data: cell D20 filled
+Data: cell E20 filled
+Data: cell F20 filled
+Data: cell A21 filled
+Data: cell B21 filled
+Data: cell C21 filled
+Data: cell D21 filled
+Data: cell E21 filled
+Data: cell F21 filled
+Data: cell A22 filled
+Data: cell B22 filled
+Data: cell C22 filled
+Data: cell D22 filled
+Data: cell E22 filled
+Data: cell F22 filled
+Data: cell A23 filled
+Data: cell B23 filled
+Data: cell C23 filled
+Data: cell D23 filled
+Data: cell E23 filled
+Data: cell F23 filled
+Data: cell A24 filled
+Data: cell B24 filled
+Data: cell C24 filled
+Data: cell D24 filled
+Data: cell E24 filled
+Data: cell F24 filled
+Data: cell A25 filled
+Data: cell B25 filled
+Data: cell C25 filled
+Data: cell D25 filled
+Data: cell E25 filled
+Data: cell F25 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

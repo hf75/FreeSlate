@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx;
@@ -121,11 +122,15 @@ public sealed partial class Workbook
         SheetsChanged();
     }
 
+    /// <summary>Whether a sheet can have a name.</summary>
+    static bool IsSheetName([NotNullWhen(true)] string? name) =>
+        name is { Length: > 0 and <= 31 } && name.AsSpan().IndexOfAny(":\\/?*[]") < 0 && name[0] != '\'' && name[^1] != '\'';
+
     /// <summary>Refuses a name no sheet can have, and one another sheet has.</summary>
     void CheckSheetName(string name, Worksheet? own)
     {
         ArgumentNullException.ThrowIfNull(name);
-        if (name.Length == 0 || name.Length > 31 || name.AsSpan().IndexOfAny(":\\/?*[]") >= 0 || name[0] == '\'' || name[^1] == '\'')
+        if (!IsSheetName(name))
             throw new InvalidOperationException($"'{name}' cannot be the name of a sheet: it has to have 1 to 31 characters, none of : \\ / ? * [ ], and no apostrophe at either end.");
         if (sheets.Any(s => s != own && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Another sheet is called {name} already.");

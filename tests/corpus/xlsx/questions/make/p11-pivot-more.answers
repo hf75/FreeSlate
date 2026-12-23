@@ -1239,12 +1239,12 @@ P: cell A5 filled <alignment horizontal=left/>
 P: cell B5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:K5 totalsRowShown=0><autoFilter ref=A1:K5/><tableColumns><tableColumn id=1 name=Kind/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=3 name=Moment/><tableColumn dataDxfId=dd/mm/yyyy id=4 name=Whole/><tableColumn dataDxfId=dd/mm/yyyy id=5 name=Gap/><tableColumn id=6 name=Price/><tableColumn id=7 name=Part/><tableColumn dataDxfId=hh:mm:ss id=8 name=Time/><tableColumn id=9 name=Mixed/><tableColumn dataDxfId=dd/mm/yyyy id=10 name=Both/><tableColumn id=11 name=N/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:K5 totalsRowShown=0><autoFilter ref=A1:K5/><tableColumns><tableColumn id=1 name=Kind/><tableColumn dataDxfId=14 id=2 name=Day/><tableColumn dataDxfId=22 id=3 name=Moment/><tableColumn dataDxfId=14 id=4 name=Whole/><tableColumn dataDxfId=14 id=5 name=Gap/><tableColumn id=6 name=Price/><tableColumn id=7 name=Part/><tableColumn dataDxfId=21 id=8 name=Time/><tableColumn id=9 name=Mixed/><tableColumn dataDxfId=14 id=10 name=Both/><tableColumn id=11 name=N/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Kind" | "Day" | "Moment" | "Whole" | "Gap" | "Price" | "Part" | "Time" | "Mixed" | "Both" | "N"
-Tabelle1: values 2: "a" | 45350 | 45350.125 | 45350 | 45350 | 1000.25 | 0.0625 | 0.041666666666666664 | 1 | 45350 | 1
-Tabelle1: values 3: "a" | 45356 | 45356.875 | 45356 | 45356 | 7001.75 | 0.4375 | 0.2916666666666667 | 45356 | 45356 | 7
+Tabelle1: values 2: "a" | 45350 | 45350.125 | 45350 | 45350 | 1000.25 | 0.0625 | 0.0416666666666667 | 1 | 45350 | 1
+Tabelle1: values 3: "a" | 45356 | 45356.875 | 45356 | 45356 | 7001.75 | 0.4375 | 0.291666666666667 | 45356 | 45356 | 7
 Tabelle1: values 4: "a" | 45352 | 45352.375 | 45352 | 3000.75 | 0.1875 | 0.125 | 3 | 45352 | 3
-Tabelle1: values 5: "a" | 45354 | 45354.625 | 45354 | 45354 | 5001.25 | 0.3125 | 0.20833333333333334 | 45354.25 | 45354 | 5
+Tabelle1: values 5: "a" | 45354 | 45354.625 | 45354 | 45354 | 5001.25 | 0.3125 | 0.208333333333333 | 45354.25 | 45354 | 5
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1319,12 +1319,12 @@ P: cell A5 filled <alignment horizontal=left/>
 P: cell B5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:K5 totalsRowShown=0><autoFilter ref=A1:K5/><tableColumns><tableColumn id=1 name=Kind/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn dataDxfId=dd/mm/yyyy id=3 name=Moment/><tableColumn dataDxfId=dd/mm/yyyy id=4 name=Whole/><tableColumn dataDxfId=dd/mm/yyyy id=5 name=Gap/><tableColumn id=6 name=Price/><tableColumn id=7 name=Part/><tableColumn dataDxfId=hh:mm:ss id=8 name=Time/><tableColumn dataDxfId=dd/mm/yyyy id=9 name=Mixed/><tableColumn dataDxfId=dd/mm/yyyy id=10 name=Both/><tableColumn id=11 name=N/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:K5 totalsRowShown=0><autoFilter ref=A1:K5/><tableColumns><tableColumn id=1 name=Kind/><tableColumn dataDxfId=14 id=2 name=Day/><tableColumn dataDxfId=14 id=3 name=Moment/><tableColumn dataDxfId=14 id=4 name=Whole/><tableColumn dataDxfId=14 id=5 name=Gap/><tableColumn id=6 name=Price/><tableColumn id=7 name=Part/><tableColumn dataDxfId=21 id=8 name=Time/><tableColumn dataDxfId=14 id=9 name=Mixed/><tableColumn dataDxfId=14 id=10 name=Both/><tableColumn id=11 name=N/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Kind" | "Day" | "Moment" | "Whole" | "Gap" | "Price" | "Part" | "Time" | "Mixed" | "Both" | "N"
-Tabelle1: values 2: "b" | 45357 | 45357 | 45357 | 45357 | 8002 | 0.5 | 0.3333333333333333 | 45357 | 45357 | 8
-Tabelle1: values 3: "b" | 45351 | 45351 | 45351 | 45351 | 2000.5 | 0.125 | 0.08333333333333333 | 2 | 45351 | 2
+Tabelle1: values 2: "b" | 45357 | 45357 | 45357 | 45357 | 8002 | 0.5 | 0.333333333333333 | 45357 | 45357 | 8
+Tabelle1: values 3: "b" | 45351 | 45351 | 45351 | 45351 | 2000.5 | 0.125 | 0.0833333333333333 | 2 | 45351 | 2
 Tabelle1: values 4: "b" | 45355 | 45355 | 45355 | 45355 | 6001.5 | 0.375 | 0.25 | 45355 | 45355 | 6
-Tabelle1: values 5: "b" | 45353 | 45353 | 45353 | 45353 | 4001 | 0.25 | 0.16666666666666666 | 45353 | 45353 | 4
+Tabelle1: values 5: "b" | 45353 | 45353 | 45353 | 45353 | 4001 | 0.25 | 0.166666666666667 | 45353 | 45353 | 4
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

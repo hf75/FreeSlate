@@ -2023,54 +2023,54 @@ P: cell A5 filled <alignment horizontal=left/>
 P: cell B5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D47 totalsRowShown=0><autoFilter ref=A1:D47/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D47 totalsRowShown=0><autoFilter ref=A1:D47/><tableColumns><tableColumn dataDxfId=22 id=1 name=When/><tableColumn dataDxfId=14 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
-Tabelle1: values 2: 45175.77569444444 | 45175 | "in" | 41
+Tabelle1: values 2: 45175.7756944444 | 45175 | "in" | 41
 Tabelle1: values 3: 45318.15625 | 45318 | "in" | 173
-Tabelle1: values 4: 44987.54513888889 | 44987 | "in" | 115
-Tabelle1: values 5: 45645.160416666666 | 45645 | "in" | 125
-Tabelle1: values 6: 45318.790972222225 | 45318 | "in" | 109
-Tabelle1: values 7: 45050.01944444444 | 45050 | "in" | 126
-Tabelle1: values 8: 44888.618055555555 | 44888 | "in" | 193
-Tabelle1: values 9: 45572.490277777775 | 45572 | "in" | 38
-Tabelle1: values 10: 45239.64791666667 | 45239 | "in" | 250
+Tabelle1: values 4: 44987.5451388889 | 44987 | "in" | 115
+Tabelle1: values 5: 45645.1604166667 | 45645 | "in" | 125
+Tabelle1: values 6: 45318.7909722222 | 45318 | "in" | 109
+Tabelle1: values 7: 45050.0194444444 | 45050 | "in" | 126
+Tabelle1: values 8: 44888.6180555556 | 44888 | "in" | 193
+Tabelle1: values 9: 45572.4902777778 | 45572 | "in" | 38
+Tabelle1: values 10: 45239.6479166667 | 45239 | "in" | 250
 Tabelle1: values 11: 45568.79375 | 45568 | "in" | 72
-Tabelle1: values 12: 45229.86597222222 | 45229 | "in" | 60
-Tabelle1: values 13: 45222.413194444445 | 45222 | "in" | 295
+Tabelle1: values 12: 45229.8659722222 | 45229 | "in" | 60
+Tabelle1: values 13: 45222.4131944444 | 45222 | "in" | 295
 Tabelle1: values 14: 44917.34375 | 44917 | "in" | 39
-Tabelle1: values 15: 45145.410416666666 | 45145 | "in" | 124
-Tabelle1: values 16: 45361.677777777775 | 45361 | "in" | 15
-Tabelle1: values 17: 45057.40972222222 | 45057 | "in" | 275
-Tabelle1: values 18: 45041.71319444444 | 45041 | "in" | 25
-Tabelle1: values 19: 45078.27569444444 | 45078 | "in" | 141
-Tabelle1: values 20: 45072.243055555555 | 45072 | "in" | 285
-Tabelle1: values 21: 44907.029861111114 | 44907 | "in" | 77
-Tabelle1: values 22: 45134.566666666666 | 45134 | "in" | 72
-Tabelle1: values 23: 45424.56458333333 | 45424 | "in" | 188
-Tabelle1: values 24: 45330.35555555556 | 45330 | "in" | 63
-Tabelle1: values 25: 45176.50555555556 | 45176 | "in" | 273
-Tabelle1: values 26: 45650.788194444445 | 45650 | "in" | 116
-Tabelle1: values 27: 44924.06041666667 | 44924 | "in" | 212
-Tabelle1: values 28: 44901.05138888889 | 44901 | "in" | 286
-Tabelle1: values 29: 45465.56180555555 | 45465 | "in" | 60
-Tabelle1: values 30: 44951.26666666667 | 44951 | "in" | 45
-Tabelle1: values 31: 45617.34652777778 | 45617 | "in" | 40
-Tabelle1: values 32: 45641.770833333336 | 45641 | "in" | 265
-Tabelle1: values 33: 45327.93194444444 | 45327 | "in" | 200
-Tabelle1: values 34: 45369.57638888889 | 45369 | "in" | 254
+Tabelle1: values 15: 45145.4104166667 | 45145 | "in" | 124
+Tabelle1: values 16: 45361.6777777778 | 45361 | "in" | 15
+Tabelle1: values 17: 45057.4097222222 | 45057 | "in" | 275
+Tabelle1: values 18: 45041.7131944444 | 45041 | "in" | 25
+Tabelle1: values 19: 45078.2756944444 | 45078 | "in" | 141
+Tabelle1: values 20: 45072.2430555556 | 45072 | "in" | 285
+Tabelle1: values 21: 44907.0298611111 | 44907 | "in" | 77
+Tabelle1: values 22: 45134.5666666667 | 45134 | "in" | 72
+Tabelle1: values 23: 45424.5645833333 | 45424 | "in" | 188
+Tabelle1: values 24: 45330.3555555556 | 45330 | "in" | 63
+Tabelle1: values 25: 45176.5055555556 | 45176 | "in" | 273
+Tabelle1: values 26: 45650.7881944444 | 45650 | "in" | 116
+Tabelle1: values 27: 44924.0604166667 | 44924 | "in" | 212
+Tabelle1: values 28: 44901.0513888889 | 44901 | "in" | 286
+Tabelle1: values 29: 45465.5618055556 | 45465 | "in" | 60
+Tabelle1: values 30: 44951.2666666667 | 44951 | "in" | 45
+Tabelle1: values 31: 45617.3465277778 | 45617 | "in" | 40
+Tabelle1: values 32: 45641.7708333333 | 45641 | "in" | 265
+Tabelle1: values 33: 45327.9319444444 | 45327 | "in" | 200
+Tabelle1: values 34: 45369.5763888889 | 45369 | "in" | 254
 Tabelle1: values 35: 45297.5625 | 45297 | "in" | 241
-Tabelle1: values 36: 45145.75555555556 | 45145 | "in" | 226
-Tabelle1: values 37: 44888.638194444444 | 44888 | "in" | 112
-Tabelle1: values 38: 45336.263194444444 | 45336 | "in" | 295
+Tabelle1: values 36: 45145.7555555556 | 45145 | "in" | 226
+Tabelle1: values 37: 44888.6381944444 | 44888 | "in" | 112
+Tabelle1: values 38: 45336.2631944444 | 45336 | "in" | 295
 Tabelle1: values 39: 44900.18125 | 44900 | "in" | 23
-Tabelle1: values 40: 44970.47361111111 | 44970 | "in" | 94
+Tabelle1: values 40: 44970.4736111111 | 44970 | "in" | 94
 Tabelle1: values 41: 44917.925 | 44917 | "in" | 107
-Tabelle1: values 42: 45626.09305555555 | 45626 | "in" | 43
-Tabelle1: values 43: 45515.291666666664 | 45515 | "in" | 268
-Tabelle1: values 44: 45206.09861111111 | 45206 | "in" | 4
-Tabelle1: values 45: 45034.376388888886 | 45034 | "in" | 104
+Tabelle1: values 42: 45626.0930555556 | 45626 | "in" | 43
+Tabelle1: values 43: 45515.2916666667 | 45515 | "in" | 268
+Tabelle1: values 44: 45206.0986111111 | 45206 | "in" | 4
+Tabelle1: values 45: 45034.3763888889 | 45034 | "in" | 104
 Tabelle1: values 46: 45287.0875 | 45287 | "in" | 155
-Tabelle1: values 47: 45127.71597222222 | 45127 | "in" | 282
+Tabelle1: values 47: 45127.7159722222 | 45127 | "in" | 282
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2148,19 +2148,19 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D13 totalsRowShown=0><autoFilter ref=A1:D13/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D13 totalsRowShown=0><autoFilter ref=A1:D13/><tableColumns><tableColumn dataDxfId=22 id=1 name=When/><tableColumn dataDxfId=14 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
-Tabelle1: values 2: 44917.35486111111 | 44917 | "out" | 114
-Tabelle1: values 3: 44911.92013888889 | 44911 | "out" | 159
-Tabelle1: values 4: 44924.06041666667 | 44924 | "in" | 212
-Tabelle1: values 5: 44908.21805555555 | 44908 | "out" | 102
+Tabelle1: values 2: 44917.3548611111 | 44917 | "out" | 114
+Tabelle1: values 3: 44911.9201388889 | 44911 | "out" | 159
+Tabelle1: values 4: 44924.0604166667 | 44924 | "in" | 212
+Tabelle1: values 5: 44908.2180555556 | 44908 | "out" | 102
 Tabelle1: values 6: 44917.925 | 44917 | "in" | 107
 Tabelle1: values 7: 44900.18125 | 44900 | "in" | 23
-Tabelle1: values 8: 44888.618055555555 | 44888 | "in" | 193
-Tabelle1: values 9: 44888.638194444444 | 44888 | "in" | 112
-Tabelle1: values 10: 44901.05138888889 | 44901 | "in" | 286
+Tabelle1: values 8: 44888.6180555556 | 44888 | "in" | 193
+Tabelle1: values 9: 44888.6381944444 | 44888 | "in" | 112
+Tabelle1: values 10: 44901.0513888889 | 44901 | "in" | 286
 Tabelle1: values 11: 44897.575 | 44897 | "out" | 248
-Tabelle1: values 12: 44907.029861111114 | 44907 | "in" | 77
+Tabelle1: values 12: 44907.0298611111 | 44907 | "in" | 77
 Tabelle1: values 13: 44917.34375 | 44917 | "in" | 39
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
@@ -2251,10 +2251,10 @@ P: cell A33 filled <alignment horizontal=left indent=1/>
 P: cell B33 filled
 P: cell A34 filled <alignment horizontal=left/>
 P: cell B34 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D3 totalsRowShown=0><autoFilter ref=A1:D3/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D3 totalsRowShown=0><autoFilter ref=A1:D3/><tableColumns><tableColumn dataDxfId=22 id=1 name=When/><tableColumn dataDxfId=14 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
-Tabelle1: values 2: 44888.638194444444 | 44888 | "in" | 112
-Tabelle1: values 3: 44888.618055555555 | 44888 | "in" | 193
+Tabelle1: values 2: 44888.6381944444 | 44888 | "in" | 112
+Tabelle1: values 3: 44888.6180555556 | 44888 | "in" | 193
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B34/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2579,7 +2579,7 @@ P: cell A10 filled <alignment horizontal=left indent=1/>
 P: cell B10 filled
 P: cell A11 filled <alignment horizontal=left/>
 P: cell B11 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=dd/mm/yyyy id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=14 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Region" | "Product" | "Rep" | "Date" | "Amount" | "Units"
 Tabelle1: values 2: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
 Tabelle1: values 3: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
@@ -4688,98 +4688,98 @@ P: cell A9 filled <alignment horizontal=left/>
 P: cell B9 filled
 P: cell C9 filled
 P: cell D9 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D91 totalsRowShown=0><autoFilter ref=A1:D91/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D91 totalsRowShown=0><autoFilter ref=A1:D91/><tableColumns><tableColumn dataDxfId=22 id=1 name=When/><tableColumn dataDxfId=14 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
-Tabelle1: values 2: 44888.618055555555 | 44888 | "in" | 193
+Tabelle1: values 2: 44888.6180555556 | 44888 | "in" | 193
 Tabelle1: values 3: 44917.34375 | 44917 | "in" | 39
-Tabelle1: values 4: 44907.029861111114 | 44907 | "in" | 77
-Tabelle1: values 5: 44901.05138888889 | 44901 | "in" | 286
-Tabelle1: values 6: 44888.638194444444 | 44888 | "in" | 112
+Tabelle1: values 4: 44907.0298611111 | 44907 | "in" | 77
+Tabelle1: values 5: 44901.0513888889 | 44901 | "in" | 286
+Tabelle1: values 6: 44888.6381944444 | 44888 | "in" | 112
 Tabelle1: values 7: 44900.18125 | 44900 | "in" | 23
 Tabelle1: values 8: 44917.925 | 44917 | "in" | 107
-Tabelle1: values 9: 44924.06041666667 | 44924 | "in" | 212
+Tabelle1: values 9: 44924.0604166667 | 44924 | "in" | 212
 Tabelle1: values 10: 44897.575 | 44897 | "out" | 248
-Tabelle1: values 11: 44908.21805555555 | 44908 | "out" | 102
-Tabelle1: values 12: 44911.92013888889 | 44911 | "out" | 159
-Tabelle1: values 13: 44917.35486111111 | 44917 | "out" | 114
-Tabelle1: values 14: 45175.77569444444 | 45175 | "in" | 41
-Tabelle1: values 15: 45050.01944444444 | 45050 | "in" | 126
-Tabelle1: values 16: 45239.64791666667 | 45239 | "in" | 250
-Tabelle1: values 17: 45072.243055555555 | 45072 | "in" | 285
-Tabelle1: values 18: 45134.566666666666 | 45134 | "in" | 72
-Tabelle1: values 19: 45176.50555555556 | 45176 | "in" | 273
-Tabelle1: values 20: 44951.26666666667 | 44951 | "in" | 45
-Tabelle1: values 21: 44970.47361111111 | 44970 | "in" | 94
-Tabelle1: values 22: 45127.71597222222 | 45127 | "in" | 282
+Tabelle1: values 11: 44908.2180555556 | 44908 | "out" | 102
+Tabelle1: values 12: 44911.9201388889 | 44911 | "out" | 159
+Tabelle1: values 13: 44917.3548611111 | 44917 | "out" | 114
+Tabelle1: values 14: 45175.7756944444 | 45175 | "in" | 41
+Tabelle1: values 15: 45050.0194444444 | 45050 | "in" | 126
+Tabelle1: values 16: 45239.6479166667 | 45239 | "in" | 250
+Tabelle1: values 17: 45072.2430555556 | 45072 | "in" | 285
+Tabelle1: values 18: 45134.5666666667 | 45134 | "in" | 72
+Tabelle1: values 19: 45176.5055555556 | 45176 | "in" | 273
+Tabelle1: values 20: 44951.2666666667 | 44951 | "in" | 45
+Tabelle1: values 21: 44970.4736111111 | 44970 | "in" | 94
+Tabelle1: values 22: 45127.7159722222 | 45127 | "in" | 282
 Tabelle1: values 23: 45287.0875 | 45287 | "in" | 155
-Tabelle1: values 24: 45034.376388888886 | 45034 | "in" | 104
-Tabelle1: values 25: 45206.09861111111 | 45206 | "in" | 4
-Tabelle1: values 26: 45145.75555555556 | 45145 | "in" | 226
-Tabelle1: values 27: 45078.27569444444 | 45078 | "in" | 141
-Tabelle1: values 28: 45041.71319444444 | 45041 | "in" | 25
-Tabelle1: values 29: 45057.40972222222 | 45057 | "in" | 275
-Tabelle1: values 30: 45145.410416666666 | 45145 | "in" | 124
-Tabelle1: values 31: 45222.413194444445 | 45222 | "in" | 295
-Tabelle1: values 32: 45229.86597222222 | 45229 | "in" | 60
-Tabelle1: values 33: 44987.54513888889 | 44987 | "in" | 115
-Tabelle1: values 34: 44983.79305555556 | 44983 | "out" | 95
-Tabelle1: values 35: 45196.245833333334 | 45196 | "out" | 220
-Tabelle1: values 36: 45116.73263888889 | 45116 | "out" | 98
-Tabelle1: values 37: 45105.268055555556 | 45105 | "out" | 38
-Tabelle1: values 38: 45039.54513888889 | 45039 | "out" | 17
-Tabelle1: values 39: 45053.115277777775 | 45053 | "out" | 97
-Tabelle1: values 40: 45034.95972222222 | 45034 | "out" | 51
-Tabelle1: values 41: 45255.52569444444 | 45255 | "out" | 259
-Tabelle1: values 42: 45091.36597222222 | 45091 | "out" | 10
-Tabelle1: values 43: 45137.14444444444 | 45137 | "out" | 284
-Tabelle1: values 44: 45043.024305555555 | 45043 | "out" | 140
-Tabelle1: values 45: 45067.115277777775 | 45067 | "out" | 189
-Tabelle1: values 46: 45073.13888888889 | 45073 | "out" | 179
-Tabelle1: values 47: 44980.80069444444 | 44980 | "out" | 273
-Tabelle1: values 48: 44944.37152777778 | 44944 | "out" | 73
-Tabelle1: values 49: 45115.501388888886 | 45115 | "out" | 106
+Tabelle1: values 24: 45034.3763888889 | 45034 | "in" | 104
+Tabelle1: values 25: 45206.0986111111 | 45206 | "in" | 4
+Tabelle1: values 26: 45145.7555555556 | 45145 | "in" | 226
+Tabelle1: values 27: 45078.2756944444 | 45078 | "in" | 141
+Tabelle1: values 28: 45041.7131944444 | 45041 | "in" | 25
+Tabelle1: values 29: 45057.4097222222 | 45057 | "in" | 275
+Tabelle1: values 30: 45145.4104166667 | 45145 | "in" | 124
+Tabelle1: values 31: 45222.4131944444 | 45222 | "in" | 295
+Tabelle1: values 32: 45229.8659722222 | 45229 | "in" | 60
+Tabelle1: values 33: 44987.5451388889 | 44987 | "in" | 115
+Tabelle1: values 34: 44983.7930555556 | 44983 | "out" | 95
+Tabelle1: values 35: 45196.2458333333 | 45196 | "out" | 220
+Tabelle1: values 36: 45116.7326388889 | 45116 | "out" | 98
+Tabelle1: values 37: 45105.2680555556 | 45105 | "out" | 38
+Tabelle1: values 38: 45039.5451388889 | 45039 | "out" | 17
+Tabelle1: values 39: 45053.1152777778 | 45053 | "out" | 97
+Tabelle1: values 40: 45034.9597222222 | 45034 | "out" | 51
+Tabelle1: values 41: 45255.5256944444 | 45255 | "out" | 259
+Tabelle1: values 42: 45091.3659722222 | 45091 | "out" | 10
+Tabelle1: values 43: 45137.1444444444 | 45137 | "out" | 284
+Tabelle1: values 44: 45043.0243055556 | 45043 | "out" | 140
+Tabelle1: values 45: 45067.1152777778 | 45067 | "out" | 189
+Tabelle1: values 46: 45073.1388888889 | 45073 | "out" | 179
+Tabelle1: values 47: 44980.8006944444 | 44980 | "out" | 273
+Tabelle1: values 48: 44944.3715277778 | 44944 | "out" | 73
+Tabelle1: values 49: 45115.5013888889 | 45115 | "out" | 106
 Tabelle1: values 50: 45277.01875 | 45277 | "out" | 298
-Tabelle1: values 51: 44956.893055555556 | 44956 | "out" | 27
-Tabelle1: values 52: 45178.38888888889 | 45178 | "out" | 240
-Tabelle1: values 53: 45248.46388888889 | 45248 | "out" | 66
+Tabelle1: values 51: 44956.8930555556 | 44956 | "out" | 27
+Tabelle1: values 52: 45178.3888888889 | 45178 | "out" | 240
+Tabelle1: values 53: 45248.4638888889 | 45248 | "out" | 66
 Tabelle1: values 54: 45318.15625 | 45318 | "in" | 173
-Tabelle1: values 55: 45465.56180555555 | 45465 | "in" | 60
-Tabelle1: values 56: 45617.34652777778 | 45617 | "in" | 40
-Tabelle1: values 57: 45327.93194444444 | 45327 | "in" | 200
-Tabelle1: values 58: 45369.57638888889 | 45369 | "in" | 254
+Tabelle1: values 55: 45465.5618055556 | 45465 | "in" | 60
+Tabelle1: values 56: 45617.3465277778 | 45617 | "in" | 40
+Tabelle1: values 57: 45327.9319444444 | 45327 | "in" | 200
+Tabelle1: values 58: 45369.5763888889 | 45369 | "in" | 254
 Tabelle1: values 59: 45297.5625 | 45297 | "in" | 241
-Tabelle1: values 60: 45626.09305555555 | 45626 | "in" | 43
-Tabelle1: values 61: 45515.291666666664 | 45515 | "in" | 268
-Tabelle1: values 62: 45336.263194444444 | 45336 | "in" | 295
-Tabelle1: values 63: 45641.770833333336 | 45641 | "in" | 265
-Tabelle1: values 64: 45650.788194444445 | 45650 | "in" | 116
-Tabelle1: values 65: 45330.35555555556 | 45330 | "in" | 63
-Tabelle1: values 66: 45424.56458333333 | 45424 | "in" | 188
-Tabelle1: values 67: 45361.677777777775 | 45361 | "in" | 15
+Tabelle1: values 60: 45626.0930555556 | 45626 | "in" | 43
+Tabelle1: values 61: 45515.2916666667 | 45515 | "in" | 268
+Tabelle1: values 62: 45336.2631944444 | 45336 | "in" | 295
+Tabelle1: values 63: 45641.7708333333 | 45641 | "in" | 265
+Tabelle1: values 64: 45650.7881944444 | 45650 | "in" | 116
+Tabelle1: values 65: 45330.3555555556 | 45330 | "in" | 63
+Tabelle1: values 66: 45424.5645833333 | 45424 | "in" | 188
+Tabelle1: values 67: 45361.6777777778 | 45361 | "in" | 15
 Tabelle1: values 68: 45568.79375 | 45568 | "in" | 72
-Tabelle1: values 69: 45572.490277777775 | 45572 | "in" | 38
-Tabelle1: values 70: 45318.790972222225 | 45318 | "in" | 109
-Tabelle1: values 71: 45645.160416666666 | 45645 | "in" | 125
-Tabelle1: values 72: 45373.59861111111 | 45373 | "out" | 231
-Tabelle1: values 73: 45357.532638888886 | 45357 | "out" | 70
-Tabelle1: values 74: 45627.419444444444 | 45627 | "out" | 179
-Tabelle1: values 75: 45484.82013888889 | 45484 | "out" | 174
-Tabelle1: values 76: 45428.34305555555 | 45428 | "out" | 263
-Tabelle1: values 77: 45579.115277777775 | 45579 | "out" | 131
-Tabelle1: values 78: 45448.270833333336 | 45448 | "out" | 160
-Tabelle1: values 79: 45606.91111111111 | 45606 | "out" | 170
-Tabelle1: values 80: 45583.11111111111 | 45583 | "out" | 258
-Tabelle1: values 81: 45374.59027777778 | 45374 | "out" | 44
-Tabelle1: values 82: 45624.677777777775 | 45624 | "out" | 187
-Tabelle1: values 83: 45317.84652777778 | 45317 | "out" | 34
-Tabelle1: values 84: 45433.55069444444 | 45433 | "out" | 13
-Tabelle1: values 85: 45298.27777777778 | 45298 | "out" | 65
-Tabelle1: values 86: 45436.59652777778 | 45436 | "out" | 276
-Tabelle1: values 87: 45340.06527777778 | 45340 | "out" | 190
-Tabelle1: values 88: 45587.67847222222 | 45587 | "out" | 125
-Tabelle1: values 89: 45549.27291666667 | 45549 | "out" | 250
-Tabelle1: values 90: 45672.15416666667 | 45672 | "out" | 195
-Tabelle1: values 91: 45665.59027777778 | 45665 | "out" | 56
+Tabelle1: values 69: 45572.4902777778 | 45572 | "in" | 38
+Tabelle1: values 70: 45318.7909722222 | 45318 | "in" | 109
+Tabelle1: values 71: 45645.1604166667 | 45645 | "in" | 125
+Tabelle1: values 72: 45373.5986111111 | 45373 | "out" | 231
+Tabelle1: values 73: 45357.5326388889 | 45357 | "out" | 70
+Tabelle1: values 74: 45627.4194444444 | 45627 | "out" | 179
+Tabelle1: values 75: 45484.8201388889 | 45484 | "out" | 174
+Tabelle1: values 76: 45428.3430555556 | 45428 | "out" | 263
+Tabelle1: values 77: 45579.1152777778 | 45579 | "out" | 131
+Tabelle1: values 78: 45448.2708333333 | 45448 | "out" | 160
+Tabelle1: values 79: 45606.9111111111 | 45606 | "out" | 170
+Tabelle1: values 80: 45583.1111111111 | 45583 | "out" | 258
+Tabelle1: values 81: 45374.5902777778 | 45374 | "out" | 44
+Tabelle1: values 82: 45624.6777777778 | 45624 | "out" | 187
+Tabelle1: values 83: 45317.8465277778 | 45317 | "out" | 34
+Tabelle1: values 84: 45433.5506944444 | 45433 | "out" | 13
+Tabelle1: values 85: 45298.2777777778 | 45298 | "out" | 65
+Tabelle1: values 86: 45436.5965277778 | 45436 | "out" | 276
+Tabelle1: values 87: 45340.0652777778 | 45340 | "out" | 190
+Tabelle1: values 88: 45587.6784722222 | 45587 | "out" | 125
+Tabelle1: values 89: 45549.2729166667 | 45549 | "out" | 250
+Tabelle1: values 90: 45672.1541666667 | 45672 | "out" | 195
+Tabelle1: values 91: 45665.5902777778 | 45665 | "out" | 56
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D9/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -5409,7 +5409,7 @@ P: cell A10 filled <alignment horizontal=left indent=1/>
 P: cell B10 filled
 P: cell A11 filled <alignment horizontal=left/>
 P: cell B11 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=dd/mm/yyyy id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=14 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Region" | "Product" | "Rep" | "Date" | "Amount" | "Units"
 Tabelle1: values 2: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
 Tabelle1: values 3: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
@@ -5701,18 +5701,18 @@ P: cols B:B width=23.710938 customWidth=1 bestFit=1
 P: cols C:E width=5.570312 customWidth=1 bestFit=1
 P: cols F:F width=15.570312 customWidth=1 bestFit=1
 P: cell B3 filled
-P: cell B4 filled number 20
-P: cell C4 filled number 20
-P: cell D4 filled number 20
-P: cell E4 filled number 20
-P: cell F4 filled number 20
+P: cell B4 filled number 'hh:mm'
+P: cell C4 filled number 'hh:mm'
+P: cell D4 filled number 'hh:mm'
+P: cell E4 filled number 'hh:mm'
+P: cell F4 filled number 'hh:mm'
 P: cell A5 filled
 P: cell B5 filled
 P: cell C5 filled
 P: cell D5 filled
 P: cell E5 filled
 P: cell F5 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D4 totalsRowShown=0><autoFilter ref=A1:D4/><tableColumns><tableColumn dataDxfId=hh:mm:ss id=1 name=Time/><tableColumn id=2 name=Span/><tableColumn dataDxfId=dd/mm/yyyy id=3 name=Early/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D4 totalsRowShown=0><autoFilter ref=A1:D4/><tableColumns><tableColumn dataDxfId=21 id=1 name=Time/><tableColumn id=2 name=Span/><tableColumn dataDxfId=14 id=3 name=Early/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Time" | "Span" | "Early" | "Amount"
 Tabelle1: values 2: 0.25 | 0.5 | 120 | 12
 Tabelle1: values 3: 0.25 | 2 | 80 | 8

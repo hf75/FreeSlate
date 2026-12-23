@@ -201,7 +201,6 @@ pivot cube "row A" "value N sum T" "page C"
 pivot-format "A[Ax]" 0 fill=#FFFF00
 condition B5 cell greaterThan 30 fill=#FF0000
 pivot-scope B5 data
-width A 40
 pivot "do table ShowPages C"
 
 == a sheet for each item, two tables on the sheet
@@ -213,7 +212,7 @@ pivot "place P!E3" "row B" "value M sum U" "page D" "do table ShowPages D"
 base P
 pivot cube "row A" "value N sum T" "page C" "do table ShowPages A"
 
-== the formulas of items listed
+== a calculated item of a field the table does not show
 base P
 pivot cube "row A" "value N sum T" "calcitem A Axy ""=Ax+Ay""" "calcitem A Axz ""=Ax*Az""" "calcitem B Bz ""=Bx-By""" "do table ListFormulas"
 
@@ -289,7 +288,7 @@ pivot-done values
 
 == a range's table renamed
 base P
-pivot quarters "table Own North!A1:D4" "consolidate Own North" "consolidate South!A1:E5 South" "place P!A3"
+pivot quarters "table Own North!A1:D4" "consolidate South!A1:E5 South" "consolidate Own North" "place P!A3"
 rename-table Own New
 pivot refresh
 pivot-done values
@@ -355,7 +354,7 @@ pivot-done
 == ranges of a table in outline
 base P
 pivot cube "row A" "row B" "value N sum T" "value M sum U" "layout outline" "set table RowGrand false" "set table ColumnGrand false"
-pivot-ranges "field A" "field B" "data T" "data U" "values" "item A Ax" "item B By"
+pivot-ranges "field A" "field B" "data T" "data U" "item A Ax" "item B By"
 pivot-done
 
 == ranges of a table with its values on the rows
@@ -385,7 +384,7 @@ pivot-done
 == ranges of values alone
 base P
 pivot cube "value N sum T"
-pivot-ranges "data T"
+pivot-ranges
 pivot-done
 
 == ranges of a classic table

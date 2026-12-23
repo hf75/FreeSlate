@@ -1328,7 +1328,7 @@ cache record 25: <x v=2/><x v=2/><x v=1/><x v=24/><n v=297.93/><x v=20/>
 cache record 26: <x v=1/><x v=4/><x v=2/><x v=25/><n v=410.99/><x v=9/>
 cache record 27: <x v=0/><x v=2/><x v=0/><x v=26/><n v=445.93/><x v=21/>
 cache record 28: <x v=3/><x v=0/><x v=2/><x v=27/><n v=161.13/><x v=22/>
-cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91000000000003/><x v=23/>
+cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91/><x v=23/>
 cache record 30: <x v=3/><x v=4/><x v=4/><x v=29/><n v=122.13/><x v=24/>
 cache record 31: <x v=0/><x v=0/><x v=2/><x v=28/><n v=952.57/><x v=25/>
 cache record 32: <x v=3/><x v=4/><x v=1/><x v=30/><n v=137.49/><x v=12/>
@@ -1344,11 +1344,11 @@ cache record 41: <x v=2/><x v=0/><x v=1/><x v=38/><n v=600.36/><x v=27/>
 cache record 42: <x v=3/><x v=3/><x v=0/><x v=18/><n v=996.79/><x v=30/>
 cache record 43: <x v=1/><x v=0/><x v=0/><x v=39/><n v=15.5/><x v=19/>
 cache record 44: <x v=0/><x v=3/><x v=1/><x v=40/><n v=66.38/><x v=14/>
-cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.92999999999995/><x v=31/>
+cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.93/><x v=31/>
 cache record 46: <x v=1/><x v=2/><x v=3/><x v=42/><n v=510.69/><x v=18/>
 cache record 47: <x v=1/><x v=1/><x v=2/><x v=43/><n v=394.02/><x v=32/>
 cache record 48: <x v=3/><x v=0/><x v=2/><x v=44/><n v=91.9/><x v=33/>
-cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.20000000000005/><x v=34/>
+cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.2/><x v=34/>
 cache record 50: <x v=2/><x v=3/><x v=5/><x v=46/><n v=387.91/><x v=35/>
 cache record 51: <x v=0/><x v=4/><x v=5/><x v=47/><n v=813.87/><x v=36/>
 cache record 52: <x v=2/><x v=4/><x v=5/><x v=48/><n v=310.99/><x v=0/>
@@ -1357,17 +1357,17 @@ cache record 54: <x v=2/><x v=0/><x v=2/><x v=50/><n v=502.39/><x v=28/>
 cache record 55: <x v=2/><x v=2/><x v=0/><x v=51/><n v=886.56/><x v=6/>
 cache record 56: <x v=3/><x v=2/><x v=2/><x v=50/><n v=601.73/><x v=25/>
 cache record 57: <x v=1/><x v=2/><x v=0/><x v=52/><n v=395.75/><x v=18/>
-cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83000000000004/><x v=25/>
+cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83/><x v=25/>
 cache record 59: <x v=2/><x v=3/><x v=4/><x v=54/><n v=753.55/><x v=38/>
 cache record 60: <x v=0/><x v=4/><x v=5/><x v=55/><n v=102.36/><x v=34/>
 Values: values 3: "Date" | "(Alle)" | "Rep" | "(Alle)"
 Values: values 4: "Units" | "(Alle)" | "Product" | "(Alle)"
 Values: values 6: "Zeilenbeschriftungen" | "T"
-Values: values 7: "East" | 7397.489999999999
-Values: values 8: "North" | 9804.499999999998
-Values: values 9: "South" | 6812.320000000001
+Values: values 7: "East" | 7397.49
+Values: values 8: "North" | 9804.5
+Values: values 9: "South" | 6812.32
 Values: values 10: "West" | 5591.82
-Values: values 11: "Gesamtergebnis" | 29606.129999999997
+Values: values 11: "Gesamtergebnis" | 29606.13
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 pageWrap=2 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=2/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisPage showAll=0: <items><item x=3/><item x=1/><item x=4/><item x=0/><item x=2/><item t=default/></items>
@@ -1442,7 +1442,7 @@ cache record 25: <x v=2/><x v=2/><x v=1/><x v=24/><n v=297.93/><x v=20/>
 cache record 26: <x v=1/><x v=4/><x v=2/><x v=25/><n v=410.99/><x v=9/>
 cache record 27: <x v=0/><x v=2/><x v=0/><x v=26/><n v=445.93/><x v=21/>
 cache record 28: <x v=3/><x v=0/><x v=2/><x v=27/><n v=161.13/><x v=22/>
-cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91000000000003/><x v=23/>
+cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91/><x v=23/>
 cache record 30: <x v=3/><x v=4/><x v=4/><x v=29/><n v=122.13/><x v=24/>
 cache record 31: <x v=0/><x v=0/><x v=2/><x v=28/><n v=952.57/><x v=25/>
 cache record 32: <x v=3/><x v=4/><x v=1/><x v=30/><n v=137.49/><x v=12/>
@@ -1458,11 +1458,11 @@ cache record 41: <x v=2/><x v=0/><x v=1/><x v=38/><n v=600.36/><x v=27/>
 cache record 42: <x v=3/><x v=3/><x v=0/><x v=18/><n v=996.79/><x v=30/>
 cache record 43: <x v=1/><x v=0/><x v=0/><x v=39/><n v=15.5/><x v=19/>
 cache record 44: <x v=0/><x v=3/><x v=1/><x v=40/><n v=66.38/><x v=14/>
-cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.92999999999995/><x v=31/>
+cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.93/><x v=31/>
 cache record 46: <x v=1/><x v=2/><x v=3/><x v=42/><n v=510.69/><x v=18/>
 cache record 47: <x v=1/><x v=1/><x v=2/><x v=43/><n v=394.02/><x v=32/>
 cache record 48: <x v=3/><x v=0/><x v=2/><x v=44/><n v=91.9/><x v=33/>
-cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.20000000000005/><x v=34/>
+cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.2/><x v=34/>
 cache record 50: <x v=2/><x v=3/><x v=5/><x v=46/><n v=387.91/><x v=35/>
 cache record 51: <x v=0/><x v=4/><x v=5/><x v=47/><n v=813.87/><x v=36/>
 cache record 52: <x v=2/><x v=4/><x v=5/><x v=48/><n v=310.99/><x v=0/>
@@ -1471,18 +1471,18 @@ cache record 54: <x v=2/><x v=0/><x v=2/><x v=50/><n v=502.39/><x v=28/>
 cache record 55: <x v=2/><x v=2/><x v=0/><x v=51/><n v=886.56/><x v=6/>
 cache record 56: <x v=3/><x v=2/><x v=2/><x v=50/><n v=601.73/><x v=25/>
 cache record 57: <x v=1/><x v=2/><x v=0/><x v=52/><n v=395.75/><x v=18/>
-cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83000000000004/><x v=25/>
+cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83/><x v=25/>
 cache record 59: <x v=2/><x v=3/><x v=4/><x v=54/><n v=753.55/><x v=38/>
 cache record 60: <x v=0/><x v=4/><x v=5/><x v=55/><n v=102.36/><x v=34/>
 Values: values 2: "Date" | "(Alle)" | "Product" | "(Alle)"
 Values: values 3: "Units" | "(Alle)"
 Values: values 4: "Rep" | "(Alle)"
 Values: values 6: "Zeilenbeschriftungen" | "T"
-Values: values 7: "East" | 7397.489999999999
-Values: values 8: "North" | 9804.499999999998
-Values: values 9: "South" | 6812.320000000001
+Values: values 7: "East" | 7397.49
+Values: values 8: "North" | 9804.5
+Values: values 9: "South" | 6812.32
 Values: values 10: "West" | 5591.82
-Values: values 11: "Gesamtergebnis" | 29606.129999999997
+Values: values 11: "Gesamtergebnis" | 29606.13
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 pageWrap=3 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=2/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisPage showAll=0: <items><item x=3/><item x=1/><item x=4/><item x=0/><item x=2/><item t=default/></items>
@@ -1561,7 +1561,7 @@ cache record 25: <x v=2/><x v=2/><x v=1/><x v=24/><n v=297.93/><x v=20/>
 cache record 26: <x v=1/><x v=4/><x v=2/><x v=25/><n v=410.99/><x v=9/>
 cache record 27: <x v=0/><x v=2/><x v=0/><x v=26/><n v=445.93/><x v=21/>
 cache record 28: <x v=3/><x v=0/><x v=2/><x v=27/><n v=161.13/><x v=22/>
-cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91000000000003/><x v=23/>
+cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91/><x v=23/>
 cache record 30: <x v=3/><x v=4/><x v=4/><x v=29/><n v=122.13/><x v=24/>
 cache record 31: <x v=0/><x v=0/><x v=2/><x v=28/><n v=952.57/><x v=25/>
 cache record 32: <x v=3/><x v=4/><x v=1/><x v=30/><n v=137.49/><x v=12/>
@@ -1577,11 +1577,11 @@ cache record 41: <x v=2/><x v=0/><x v=1/><x v=38/><n v=600.36/><x v=27/>
 cache record 42: <x v=3/><x v=3/><x v=0/><x v=18/><n v=996.79/><x v=30/>
 cache record 43: <x v=1/><x v=0/><x v=0/><x v=39/><n v=15.5/><x v=19/>
 cache record 44: <x v=0/><x v=3/><x v=1/><x v=40/><n v=66.38/><x v=14/>
-cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.92999999999995/><x v=31/>
+cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.93/><x v=31/>
 cache record 46: <x v=1/><x v=2/><x v=3/><x v=42/><n v=510.69/><x v=18/>
 cache record 47: <x v=1/><x v=1/><x v=2/><x v=43/><n v=394.02/><x v=32/>
 cache record 48: <x v=3/><x v=0/><x v=2/><x v=44/><n v=91.9/><x v=33/>
-cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.20000000000005/><x v=34/>
+cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.2/><x v=34/>
 cache record 50: <x v=2/><x v=3/><x v=5/><x v=46/><n v=387.91/><x v=35/>
 cache record 51: <x v=0/><x v=4/><x v=5/><x v=47/><n v=813.87/><x v=36/>
 cache record 52: <x v=2/><x v=4/><x v=5/><x v=48/><n v=310.99/><x v=0/>
@@ -1590,17 +1590,17 @@ cache record 54: <x v=2/><x v=0/><x v=2/><x v=50/><n v=502.39/><x v=28/>
 cache record 55: <x v=2/><x v=2/><x v=0/><x v=51/><n v=886.56/><x v=6/>
 cache record 56: <x v=3/><x v=2/><x v=2/><x v=50/><n v=601.73/><x v=25/>
 cache record 57: <x v=1/><x v=2/><x v=0/><x v=52/><n v=395.75/><x v=18/>
-cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83000000000004/><x v=25/>
+cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83/><x v=25/>
 cache record 59: <x v=2/><x v=3/><x v=4/><x v=54/><n v=753.55/><x v=38/>
 cache record 60: <x v=0/><x v=4/><x v=5/><x v=55/><n v=102.36/><x v=34/>
 Values: values 3: "Date" | "(Alle)" | "Units" | "(Alle)"
 Values: values 4: "Rep" | "(Alle)" | "Product" | "(Alle)"
 Values: values 6: "Zeilenbeschriftungen" | "T"
-Values: values 7: "East" | 7397.489999999999
-Values: values 8: "North" | 9804.499999999998
-Values: values 9: "South" | 6812.320000000001
+Values: values 7: "East" | 7397.49
+Values: values 8: "North" | 9804.5
+Values: values 9: "South" | 6812.32
 Values: values 10: "West" | 5591.82
-Values: values 11: "Gesamtergebnis" | 29606.129999999997
+Values: values 11: "Gesamtergebnis" | 29606.13
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 pageOverThenDown=1 pageWrap=2 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=2/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisPage showAll=0: <items><item x=3/><item x=1/><item x=4/><item x=0/><item x=2/><item t=default/></items>
@@ -1679,7 +1679,7 @@ cache record 25: <x v=2/><x v=2/><x v=1/><x v=24/><n v=297.93/><x v=20/>
 cache record 26: <x v=1/><x v=4/><x v=2/><x v=25/><n v=410.99/><x v=9/>
 cache record 27: <x v=0/><x v=2/><x v=0/><x v=26/><n v=445.93/><x v=21/>
 cache record 28: <x v=3/><x v=0/><x v=2/><x v=27/><n v=161.13/><x v=22/>
-cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91000000000003/><x v=23/>
+cache record 29: <x v=1/><x v=0/><x v=2/><x v=28/><n v=304.91/><x v=23/>
 cache record 30: <x v=3/><x v=4/><x v=4/><x v=29/><n v=122.13/><x v=24/>
 cache record 31: <x v=0/><x v=0/><x v=2/><x v=28/><n v=952.57/><x v=25/>
 cache record 32: <x v=3/><x v=4/><x v=1/><x v=30/><n v=137.49/><x v=12/>
@@ -1695,11 +1695,11 @@ cache record 41: <x v=2/><x v=0/><x v=1/><x v=38/><n v=600.36/><x v=27/>
 cache record 42: <x v=3/><x v=3/><x v=0/><x v=18/><n v=996.79/><x v=30/>
 cache record 43: <x v=1/><x v=0/><x v=0/><x v=39/><n v=15.5/><x v=19/>
 cache record 44: <x v=0/><x v=3/><x v=1/><x v=40/><n v=66.38/><x v=14/>
-cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.92999999999995/><x v=31/>
+cache record 45: <x v=0/><x v=1/><x v=3/><x v=41/><n v=581.93/><x v=31/>
 cache record 46: <x v=1/><x v=2/><x v=3/><x v=42/><n v=510.69/><x v=18/>
 cache record 47: <x v=1/><x v=1/><x v=2/><x v=43/><n v=394.02/><x v=32/>
 cache record 48: <x v=3/><x v=0/><x v=2/><x v=44/><n v=91.9/><x v=33/>
-cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.20000000000005/><x v=34/>
+cache record 49: <x v=1/><x v=0/><x v=1/><x v=45/><n v=520.2/><x v=34/>
 cache record 50: <x v=2/><x v=3/><x v=5/><x v=46/><n v=387.91/><x v=35/>
 cache record 51: <x v=0/><x v=4/><x v=5/><x v=47/><n v=813.87/><x v=36/>
 cache record 52: <x v=2/><x v=4/><x v=5/><x v=48/><n v=310.99/><x v=0/>
@@ -1708,17 +1708,17 @@ cache record 54: <x v=2/><x v=0/><x v=2/><x v=50/><n v=502.39/><x v=28/>
 cache record 55: <x v=2/><x v=2/><x v=0/><x v=51/><n v=886.56/><x v=6/>
 cache record 56: <x v=3/><x v=2/><x v=2/><x v=50/><n v=601.73/><x v=25/>
 cache record 57: <x v=1/><x v=2/><x v=0/><x v=52/><n v=395.75/><x v=18/>
-cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83000000000004/><x v=25/>
+cache record 58: <x v=1/><x v=1/><x v=5/><x v=53/><n v=636.83/><x v=25/>
 cache record 59: <x v=2/><x v=3/><x v=4/><x v=54/><n v=753.55/><x v=38/>
 cache record 60: <x v=0/><x v=4/><x v=5/><x v=55/><n v=102.36/><x v=34/>
 Values: values 3: "Date" | "(Alle)" | "Units" | "(Alle)" | "Rep" | "(Alle)"
 Values: values 4: "Product" | "(Alle)"
 Values: values 6: "Zeilenbeschriftungen" | "T"
-Values: values 7: "East" | 7397.489999999999
-Values: values 8: "North" | 9804.499999999998
-Values: values 9: "South" | 6812.320000000001
+Values: values 7: "East" | 7397.49
+Values: values 8: "North" | 9804.5
+Values: values 9: "South" | 6812.32
 Values: values 10: "West" | 5591.82
-Values: values 11: "Gesamtergebnis" | 29606.129999999997
+Values: values 11: "Gesamtergebnis" | 29606.13
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 pageOverThenDown=1 pageWrap=3 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=2/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisPage showAll=0: <items><item x=3/><item x=1/><item x=4/><item x=0/><item x=2/><item t=default/></items>
@@ -1793,7 +1793,7 @@ cache record 25: <x v=2/><x v=2/><x v=1/><d v=2024-03-19T00:00:00/><n v=297.93/>
 cache record 26: <x v=1/><x v=4/><x v=2/><d v=2023-04-11T00:00:00/><n v=410.99/><x v=9/>
 cache record 27: <x v=0/><x v=2/><x v=0/><d v=2023-09-04T00:00:00/><n v=445.93/><x v=21/>
 cache record 28: <x v=3/><x v=0/><x v=2/><d v=2023-10-31T00:00:00/><n v=161.13/><x v=22/>
-cache record 29: <x v=1/><x v=0/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91000000000003/><x v=23/>
+cache record 29: <x v=1/><x v=0/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91/><x v=23/>
 cache record 30: <x v=3/><x v=4/><x v=4/><d v=2024-10-12T00:00:00/><n v=122.13/><x v=24/>
 cache record 31: <x v=0/><x v=0/><x v=2/><d v=2024-11-18T00:00:00/><n v=952.57/><x v=25/>
 cache record 32: <x v=3/><x v=4/><x v=1/><d v=2023-01-06T00:00:00/><n v=137.49/><x v=12/>
@@ -1809,11 +1809,11 @@ cache record 41: <x v=2/><x v=0/><x v=1/><d v=2024-05-23T00:00:00/><n v=600.36/>
 cache record 42: <x v=3/><x v=3/><x v=0/><d v=2023-06-10T00:00:00/><n v=996.79/><x v=30/>
 cache record 43: <x v=1/><x v=0/><x v=0/><d v=2023-11-14T00:00:00/><n v=15.5/><x v=19/>
 cache record 44: <x v=0/><x v=3/><x v=1/><d v=2023-04-25T00:00:00/><n v=66.38/><x v=14/>
-cache record 45: <x v=0/><x v=1/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.92999999999995/><x v=31/>
+cache record 45: <x v=0/><x v=1/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.93/><x v=31/>
 cache record 46: <x v=1/><x v=2/><x v=3/><d v=2023-06-25T00:00:00/><n v=510.69/><x v=18/>
 cache record 47: <x v=1/><x v=1/><x v=2/><d v=2024-07-29T00:00:00/><n v=394.02/><x v=32/>
 cache record 48: <x v=3/><x v=0/><x v=2/><d v=2023-08-23T00:00:00/><n v=91.9/><x v=33/>
-cache record 49: <x v=1/><x v=0/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.20000000000005/><x v=34/>
+cache record 49: <x v=1/><x v=0/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.2/><x v=34/>
 cache record 50: <x v=2/><x v=3/><x v=5/><d v=2023-08-14T00:00:00/><n v=387.91/><x v=35/>
 cache record 51: <x v=0/><x v=4/><x v=5/><d v=2024-07-19T00:00:00/><n v=813.87/><x v=36/>
 cache record 52: <x v=2/><x v=4/><x v=5/><d v=2024-06-25T00:00:00/><n v=310.99/><x v=0/>
@@ -1822,16 +1822,16 @@ cache record 54: <x v=2/><x v=0/><x v=2/><d v=2024-07-31T00:00:00/><n v=502.39/>
 cache record 55: <x v=2/><x v=2/><x v=0/><d v=2024-02-28T00:00:00/><n v=886.56/><x v=6/>
 cache record 56: <x v=3/><x v=2/><x v=2/><d v=2024-07-31T00:00:00/><n v=601.73/><x v=25/>
 cache record 57: <x v=1/><x v=2/><x v=0/><d v=2023-01-11T00:00:00/><n v=395.75/><x v=18/>
-cache record 58: <x v=1/><x v=1/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83000000000004/><x v=25/>
+cache record 58: <x v=1/><x v=1/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83/><x v=25/>
 cache record 59: <x v=2/><x v=3/><x v=4/><d v=2024-07-11T00:00:00/><n v=753.55/><x v=38/>
 cache record 60: <x v=0/><x v=4/><x v=5/><d v=2023-11-30T00:00:00/><n v=102.36/><x v=34/>
 Values: values 3: "Units" | "(Alle)" | "Rep" | "(Alle)" | "Product" | "(Alle)"
 Values: values 5: "Zeilenbeschriftungen" | "T"
-Values: values 6: "East" | 7397.489999999999
-Values: values 7: "North" | 9804.499999999998
-Values: values 8: "South" | 6812.320000000001
+Values: values 6: "East" | 7397.49
+Values: values 7: "North" | 9804.5
+Values: values 8: "South" | 6812.32
 Values: values 9: "West" | 5591.82
-Values: values 10: "Gesamtergebnis" | 29606.129999999997
+Values: values 10: "Gesamtergebnis" | 29606.13
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 pageOverThenDown=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=2/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisPage showAll=0: <items><item x=3/><item x=1/><item x=4/><item x=0/><item x=2/><item t=default/></items>
@@ -1926,7 +1926,7 @@ cache record 25: <x v=2/><x v=2/><x v=1/><d v=2024-03-19T00:00:00/><n v=297.93/>
 cache record 26: <x v=1/><x v=4/><x v=2/><d v=2023-04-11T00:00:00/><n v=410.99/><x v=9/>
 cache record 27: <x v=0/><x v=2/><x v=0/><d v=2023-09-04T00:00:00/><n v=445.93/><x v=21/>
 cache record 28: <x v=3/><x v=0/><x v=2/><d v=2023-10-31T00:00:00/><n v=161.13/><x v=22/>
-cache record 29: <x v=1/><x v=0/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91000000000003/><x v=23/>
+cache record 29: <x v=1/><x v=0/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91/><x v=23/>
 cache record 30: <x v=3/><x v=4/><x v=4/><d v=2024-10-12T00:00:00/><n v=122.13/><x v=24/>
 cache record 31: <x v=0/><x v=0/><x v=2/><d v=2024-11-18T00:00:00/><n v=952.57/><x v=25/>
 cache record 32: <x v=3/><x v=4/><x v=1/><d v=2023-01-06T00:00:00/><n v=137.49/><x v=12/>
@@ -1942,11 +1942,11 @@ cache record 41: <x v=2/><x v=0/><x v=1/><d v=2024-05-23T00:00:00/><n v=600.36/>
 cache record 42: <x v=3/><x v=3/><x v=0/><d v=2023-06-10T00:00:00/><n v=996.79/><x v=30/>
 cache record 43: <x v=1/><x v=0/><x v=0/><d v=2023-11-14T00:00:00/><n v=15.5/><x v=19/>
 cache record 44: <x v=0/><x v=3/><x v=1/><d v=2023-04-25T00:00:00/><n v=66.38/><x v=14/>
-cache record 45: <x v=0/><x v=1/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.92999999999995/><x v=31/>
+cache record 45: <x v=0/><x v=1/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.93/><x v=31/>
 cache record 46: <x v=1/><x v=2/><x v=3/><d v=2023-06-25T00:00:00/><n v=510.69/><x v=18/>
 cache record 47: <x v=1/><x v=1/><x v=2/><d v=2024-07-29T00:00:00/><n v=394.02/><x v=32/>
 cache record 48: <x v=3/><x v=0/><x v=2/><d v=2023-08-23T00:00:00/><n v=91.9/><x v=33/>
-cache record 49: <x v=1/><x v=0/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.20000000000005/><x v=34/>
+cache record 49: <x v=1/><x v=0/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.2/><x v=34/>
 cache record 50: <x v=2/><x v=3/><x v=5/><d v=2023-08-14T00:00:00/><n v=387.91/><x v=35/>
 cache record 51: <x v=0/><x v=4/><x v=5/><d v=2024-07-19T00:00:00/><n v=813.87/><x v=36/>
 cache record 52: <x v=2/><x v=4/><x v=5/><d v=2024-06-25T00:00:00/><n v=310.99/><x v=0/>
@@ -1955,17 +1955,17 @@ cache record 54: <x v=2/><x v=0/><x v=2/><d v=2024-07-31T00:00:00/><n v=502.39/>
 cache record 55: <x v=2/><x v=2/><x v=0/><d v=2024-02-28T00:00:00/><n v=886.56/><x v=6/>
 cache record 56: <x v=3/><x v=2/><x v=2/><d v=2024-07-31T00:00:00/><n v=601.73/><x v=25/>
 cache record 57: <x v=1/><x v=2/><x v=0/><d v=2023-01-11T00:00:00/><n v=395.75/><x v=18/>
-cache record 58: <x v=1/><x v=1/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83000000000004/><x v=25/>
+cache record 58: <x v=1/><x v=1/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83/><x v=25/>
 cache record 59: <x v=2/><x v=3/><x v=4/><d v=2024-07-11T00:00:00/><n v=753.55/><x v=38/>
 cache record 60: <x v=0/><x v=4/><x v=5/><d v=2023-11-30T00:00:00/><n v=102.36/><x v=34/>
 Values: values 2: "Units" | "(Alle)" | "Product" | "Elderberries"
 Values: values 4: "T" | "Spaltenbeschriftungen"
 Values: values 5: "Zeilenbeschriftungen" | "Ann" | "Bob" | "Dee" | "Eve" | "Flo" | "Gesamtergebnis"
 Values: values 6: "East" | 831.8 | 510.69 | 395.75 | 1738.24
-Values: values 7: "North" | 601.73 | 1415.07 | 17.84 | 2034.6399999999999
+Values: values 7: "North" | 601.73 | 1415.07 | 17.84 | 2034.64
 Values: values 8: "South" | 297.93 | 886.56 | 1184.49
 Values: values 9: "West" | 612.44 | 612.44
-Values: values 10: "Gesamtergebnis" | 297.93 | 1433.53 | 510.69 | 3309.82 | 17.84 | 5569.8099999999995
+Values: values 10: "Gesamtergebnis" | 297.93 | 1433.53 | 510.69 | 3309.82 | 17.84 | 5569.81
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 pageWrap=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=2/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisPage showAll=0: <items><item x=3/><item x=1/><item x=4/><item x=0/><item x=2/><item t=default/></items>
@@ -2595,7 +2595,7 @@ cache record 25: <s v=South/><s v=Elderberries/><x v=1/><d v=2024-03-19T00:00:00
 cache record 26: <s v=East/><s v=Cherries/><x v=2/><d v=2023-04-11T00:00:00/><n v=410.99/><n v=29/>
 cache record 27: <s v=West/><s v=Elderberries/><x v=0/><d v=2023-09-04T00:00:00/><n v=445.93/><n v=40/>
 cache record 28: <s v=North/><s v=Dates/><x v=2/><d v=2023-10-31T00:00:00/><n v=161.13/><n v=38/>
-cache record 29: <s v=East/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91000000000003/><n v=48/>
+cache record 29: <s v=East/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91/><n v=48/>
 cache record 30: <s v=North/><s v=Cherries/><x v=4/><d v=2024-10-12T00:00:00/><n v=122.13/><n v=4/>
 cache record 31: <s v=West/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=952.57/><n v=36/>
 cache record 32: <s v=North/><s v=Cherries/><x v=1/><d v=2023-01-06T00:00:00/><n v=137.49/><n v=41/>
@@ -2611,11 +2611,11 @@ cache record 41: <s v=South/><s v=Dates/><x v=1/><d v=2024-05-23T00:00:00/><n v=
 cache record 42: <s v=North/><s v=Apples/><x v=0/><d v=2023-06-10T00:00:00/><n v=996.79/><n v=32/>
 cache record 43: <s v=East/><s v=Dates/><x v=0/><d v=2023-11-14T00:00:00/><n v=15.5/><n v=47/>
 cache record 44: <s v=West/><s v=Apples/><x v=1/><d v=2023-04-25T00:00:00/><n v=66.38/><n v=26/>
-cache record 45: <s v=West/><s v=Bananas/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.92999999999995/><n v=49/>
+cache record 45: <s v=West/><s v=Bananas/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.93/><n v=49/>
 cache record 46: <s v=East/><s v=Elderberries/><x v=3/><d v=2023-06-25T00:00:00/><n v=510.69/><n v=39/>
 cache record 47: <s v=East/><s v=Bananas/><x v=2/><d v=2024-07-29T00:00:00/><n v=394.02/><n v=44/>
 cache record 48: <s v=North/><s v=Dates/><x v=2/><d v=2023-08-23T00:00:00/><n v=91.9/><n v=12/>
-cache record 49: <s v=East/><s v=Dates/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.20000000000005/><n v=34/>
+cache record 49: <s v=East/><s v=Dates/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.2/><n v=34/>
 cache record 50: <s v=South/><s v=Apples/><x v=5/><d v=2023-08-14T00:00:00/><n v=387.91/><n v=23/>
 cache record 51: <s v=West/><s v=Cherries/><x v=5/><d v=2024-07-19T00:00:00/><n v=813.87/><n v=1/>
 cache record 52: <s v=South/><s v=Cherries/><x v=5/><d v=2024-06-25T00:00:00/><n v=310.99/><n v=16/>
@@ -2624,11 +2624,11 @@ cache record 54: <s v=South/><s v=Dates/><x v=2/><d v=2024-07-31T00:00:00/><n v=
 cache record 55: <s v=South/><s v=Elderberries/><x v=0/><d v=2024-02-28T00:00:00/><n v=886.56/><n v=27/>
 cache record 56: <s v=North/><s v=Elderberries/><x v=2/><d v=2024-07-31T00:00:00/><n v=601.73/><n v=36/>
 cache record 57: <s v=East/><s v=Elderberries/><x v=0/><d v=2023-01-11T00:00:00/><n v=395.75/><n v=39/>
-cache record 58: <s v=East/><s v=Bananas/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83000000000004/><n v=36/>
+cache record 58: <s v=East/><s v=Bananas/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83/><n v=36/>
 cache record 59: <s v=South/><s v=Apples/><x v=4/><d v=2024-07-11T00:00:00/><n v=753.55/><n v=11/>
 cache record 60: <s v=West/><s v=Cherries/><x v=5/><d v=2023-11-30T00:00:00/><n v=102.36/><n v=34/>
 Values: values 3: "Zeilenbeschriftungen" | "T"
-Values: values 4: "Bob" | 6951.509999999998
+Values: values 4: "Bob" | 6951.51
 Values: values 5: "Dee" | 6124.12
 Values: values 6: "Eve" | 7330.72
 Values: values 7: "Gesamtergebnis" | 20406.35
@@ -2694,7 +2694,7 @@ cache record 25: <s v=South/><s v=Elderberries/><x v=1/><d v=2024-03-19T00:00:00
 cache record 26: <s v=East/><s v=Cherries/><x v=2/><d v=2023-04-11T00:00:00/><n v=410.99/><n v=29/>
 cache record 27: <s v=West/><s v=Elderberries/><x v=0/><d v=2023-09-04T00:00:00/><n v=445.93/><n v=40/>
 cache record 28: <s v=North/><s v=Dates/><x v=2/><d v=2023-10-31T00:00:00/><n v=161.13/><n v=38/>
-cache record 29: <s v=East/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91000000000003/><n v=48/>
+cache record 29: <s v=East/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91/><n v=48/>
 cache record 30: <s v=North/><s v=Cherries/><x v=4/><d v=2024-10-12T00:00:00/><n v=122.13/><n v=4/>
 cache record 31: <s v=West/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=952.57/><n v=36/>
 cache record 32: <s v=North/><s v=Cherries/><x v=1/><d v=2023-01-06T00:00:00/><n v=137.49/><n v=41/>
@@ -2710,11 +2710,11 @@ cache record 41: <s v=South/><s v=Dates/><x v=1/><d v=2024-05-23T00:00:00/><n v=
 cache record 42: <s v=North/><s v=Apples/><x v=0/><d v=2023-06-10T00:00:00/><n v=996.79/><n v=32/>
 cache record 43: <s v=East/><s v=Dates/><x v=0/><d v=2023-11-14T00:00:00/><n v=15.5/><n v=47/>
 cache record 44: <s v=West/><s v=Apples/><x v=1/><d v=2023-04-25T00:00:00/><n v=66.38/><n v=26/>
-cache record 45: <s v=West/><s v=Bananas/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.92999999999995/><n v=49/>
+cache record 45: <s v=West/><s v=Bananas/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.93/><n v=49/>
 cache record 46: <s v=East/><s v=Elderberries/><x v=3/><d v=2023-06-25T00:00:00/><n v=510.69/><n v=39/>
 cache record 47: <s v=East/><s v=Bananas/><x v=2/><d v=2024-07-29T00:00:00/><n v=394.02/><n v=44/>
 cache record 48: <s v=North/><s v=Dates/><x v=2/><d v=2023-08-23T00:00:00/><n v=91.9/><n v=12/>
-cache record 49: <s v=East/><s v=Dates/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.20000000000005/><n v=34/>
+cache record 49: <s v=East/><s v=Dates/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.2/><n v=34/>
 cache record 50: <s v=South/><s v=Apples/><x v=5/><d v=2023-08-14T00:00:00/><n v=387.91/><n v=23/>
 cache record 51: <s v=West/><s v=Cherries/><x v=5/><d v=2024-07-19T00:00:00/><n v=813.87/><n v=1/>
 cache record 52: <s v=South/><s v=Cherries/><x v=5/><d v=2024-06-25T00:00:00/><n v=310.99/><n v=16/>
@@ -2723,11 +2723,11 @@ cache record 54: <s v=South/><s v=Dates/><x v=2/><d v=2024-07-31T00:00:00/><n v=
 cache record 55: <s v=South/><s v=Elderberries/><x v=0/><d v=2024-02-28T00:00:00/><n v=886.56/><n v=27/>
 cache record 56: <s v=North/><s v=Elderberries/><x v=2/><d v=2024-07-31T00:00:00/><n v=601.73/><n v=36/>
 cache record 57: <s v=East/><s v=Elderberries/><x v=0/><d v=2023-01-11T00:00:00/><n v=395.75/><n v=39/>
-cache record 58: <s v=East/><s v=Bananas/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83000000000004/><n v=36/>
+cache record 58: <s v=East/><s v=Bananas/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83/><n v=36/>
 cache record 59: <s v=South/><s v=Apples/><x v=4/><d v=2024-07-11T00:00:00/><n v=753.55/><n v=11/>
 cache record 60: <s v=West/><s v=Cherries/><x v=5/><d v=2023-11-30T00:00:00/><n v=102.36/><n v=34/>
 Values: values 3: "Zeilenbeschriftungen" | "T"
-Values: values 4: "Bob" | 6951.509999999998
+Values: values 4: "Bob" | 6951.51
 Values: values 5: "Dee" | 6124.12
 Values: values 6: "Eve" | 7330.72
 Values: values 7: "Gesamtergebnis" | 20406.35
@@ -2793,7 +2793,7 @@ cache record 25: <s v=South/><s v=Elderberries/><x v=1/><d v=2024-03-19T00:00:00
 cache record 26: <s v=East/><s v=Cherries/><x v=2/><d v=2023-04-11T00:00:00/><n v=410.99/><n v=29/>
 cache record 27: <s v=West/><s v=Elderberries/><x v=0/><d v=2023-09-04T00:00:00/><n v=445.93/><n v=40/>
 cache record 28: <s v=North/><s v=Dates/><x v=2/><d v=2023-10-31T00:00:00/><n v=161.13/><n v=38/>
-cache record 29: <s v=East/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91000000000003/><n v=48/>
+cache record 29: <s v=East/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=304.91/><n v=48/>
 cache record 30: <s v=North/><s v=Cherries/><x v=4/><d v=2024-10-12T00:00:00/><n v=122.13/><n v=4/>
 cache record 31: <s v=West/><s v=Dates/><x v=2/><d v=2024-11-18T00:00:00/><n v=952.57/><n v=36/>
 cache record 32: <s v=North/><s v=Cherries/><x v=1/><d v=2023-01-06T00:00:00/><n v=137.49/><n v=41/>
@@ -2809,11 +2809,11 @@ cache record 41: <s v=South/><s v=Dates/><x v=1/><d v=2024-05-23T00:00:00/><n v=
 cache record 42: <s v=North/><s v=Apples/><x v=0/><d v=2023-06-10T00:00:00/><n v=996.79/><n v=32/>
 cache record 43: <s v=East/><s v=Dates/><x v=0/><d v=2023-11-14T00:00:00/><n v=15.5/><n v=47/>
 cache record 44: <s v=West/><s v=Apples/><x v=1/><d v=2023-04-25T00:00:00/><n v=66.38/><n v=26/>
-cache record 45: <s v=West/><s v=Bananas/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.92999999999995/><n v=49/>
+cache record 45: <s v=West/><s v=Bananas/><x v=3/><d v=2024-11-05T00:00:00/><n v=581.93/><n v=49/>
 cache record 46: <s v=East/><s v=Elderberries/><x v=3/><d v=2023-06-25T00:00:00/><n v=510.69/><n v=39/>
 cache record 47: <s v=East/><s v=Bananas/><x v=2/><d v=2024-07-29T00:00:00/><n v=394.02/><n v=44/>
 cache record 48: <s v=North/><s v=Dates/><x v=2/><d v=2023-08-23T00:00:00/><n v=91.9/><n v=12/>
-cache record 49: <s v=East/><s v=Dates/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.20000000000005/><n v=34/>
+cache record 49: <s v=East/><s v=Dates/><x v=1/><d v=2023-04-20T00:00:00/><n v=520.2/><n v=34/>
 cache record 50: <s v=South/><s v=Apples/><x v=5/><d v=2023-08-14T00:00:00/><n v=387.91/><n v=23/>
 cache record 51: <s v=West/><s v=Cherries/><x v=5/><d v=2024-07-19T00:00:00/><n v=813.87/><n v=1/>
 cache record 52: <s v=South/><s v=Cherries/><x v=5/><d v=2024-06-25T00:00:00/><n v=310.99/><n v=16/>
@@ -2822,11 +2822,11 @@ cache record 54: <s v=South/><s v=Dates/><x v=2/><d v=2024-07-31T00:00:00/><n v=
 cache record 55: <s v=South/><s v=Elderberries/><x v=0/><d v=2024-02-28T00:00:00/><n v=886.56/><n v=27/>
 cache record 56: <s v=North/><s v=Elderberries/><x v=2/><d v=2024-07-31T00:00:00/><n v=601.73/><n v=36/>
 cache record 57: <s v=East/><s v=Elderberries/><x v=0/><d v=2023-01-11T00:00:00/><n v=395.75/><n v=39/>
-cache record 58: <s v=East/><s v=Bananas/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83000000000004/><n v=36/>
+cache record 58: <s v=East/><s v=Bananas/><x v=5/><d v=2023-12-10T00:00:00/><n v=636.83/><n v=36/>
 cache record 59: <s v=South/><s v=Apples/><x v=4/><d v=2024-07-11T00:00:00/><n v=753.55/><n v=11/>
 cache record 60: <s v=West/><s v=Cherries/><x v=5/><d v=2023-11-30T00:00:00/><n v=102.36/><n v=34/>
 Values: values 3: "Zeilenbeschriftungen" | "T"
-Values: values 4: "Ann" | 4155.669999999999
+Values: values 4: "Ann" | 4155.67
 Values: values 5: "Dee" | 6124.12
 Values: values 6: "Eve" | 7330.72
 Values: values 7: "Gesamtergebnis" | 17610.51
@@ -4201,7 +4201,7 @@ Values: values 4: "Ax" | 36
 Values: values 5: "Ay" | 100
 Values: values 6: "Az" | 164
 Values: values 7: "Gesamtergebnis" | 300
-Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 asteriskTotals=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
 Values: pivot PivotTable1 field 1 showAll=0: 
 Values: pivot PivotTable1 field 2 showAll=0: 
@@ -5216,86 +5216,6 @@ Values: pivot PivotTable1 <rowFields><field x=0/><field x=1/></rowFields>
 Values: pivot PivotTable1 <colFields><field x=2/></colFields>
 Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
 Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
-== the form of new fields	8C1D5E6B149C
-sheet 1 Values
-Values: cols A:A width=22.425781 customWidth=1 bestFit=1
-Values: cols B:B width=4 customWidth=1 bestFit=1
-Values: cell A3 filled
-Values: cell B3 filled
-Values: cell A4 filled <alignment horizontal=left/>
-Values: cell B4 filled
-Values: cell A5 filled <alignment horizontal=left indent=1/>
-Values: cell B5 filled
-Values: cell A6 filled <alignment horizontal=left indent=1/>
-Values: cell B6 filled
-Values: cell A7 filled <alignment horizontal=left/>
-Values: cell B7 filled
-Values: cell A8 filled <alignment horizontal=left indent=1/>
-Values: cell B8 filled
-Values: cell A9 filled <alignment horizontal=left indent=1/>
-Values: cell B9 filled
-Values: cell A10 filled <alignment horizontal=left/>
-Values: cell B10 filled
-Values: cell A11 filled <alignment horizontal=left indent=1/>
-Values: cell B11 filled
-Values: cell A12 filled <alignment horizontal=left indent=1/>
-Values: cell B12 filled
-Values: cell A13 filled <alignment horizontal=left/>
-Values: cell B13 filled
-cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
-cache <cacheSource type=worksheet><worksheetSource ref=A1:F25 sheet=Data/></cacheSource>
-cache <cacheField name=A numFmtId=0><sharedItems><s v=Ax/><s v=Ay/><s v=Az/></sharedItems></cacheField>
-cache <cacheField name=B numFmtId=0><sharedItems><s v=Bx/><s v=By/></sharedItems></cacheField>
-cache <cacheField name=C numFmtId=0><sharedItems/></cacheField>
-cache <cacheField name=D numFmtId=0><sharedItems/></cacheField>
-cache <cacheField name=N numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=24 minValue=1/></cacheField>
-cache <cacheField name=M numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=100 minValue=77/></cacheField>
-cache record 1: <x v=0/><x v=0/><s v=Cx/><s v=Dx/><n v=1/><n v=100/>
-cache record 2: <x v=0/><x v=0/><s v=Cx/><s v=Dy/><n v=2/><n v=99/>
-cache record 3: <x v=0/><x v=0/><s v=Cy/><s v=Dx/><n v=3/><n v=98/>
-cache record 4: <x v=0/><x v=0/><s v=Cy/><s v=Dy/><n v=4/><n v=97/>
-cache record 5: <x v=0/><x v=1/><s v=Cx/><s v=Dx/><n v=5/><n v=96/>
-cache record 6: <x v=0/><x v=1/><s v=Cx/><s v=Dy/><n v=6/><n v=95/>
-cache record 7: <x v=0/><x v=1/><s v=Cy/><s v=Dx/><n v=7/><n v=94/>
-cache record 8: <x v=0/><x v=1/><s v=Cy/><s v=Dy/><n v=8/><n v=93/>
-cache record 9: <x v=1/><x v=0/><s v=Cx/><s v=Dx/><n v=9/><n v=92/>
-cache record 10: <x v=1/><x v=0/><s v=Cx/><s v=Dy/><n v=10/><n v=91/>
-cache record 11: <x v=1/><x v=0/><s v=Cy/><s v=Dx/><n v=11/><n v=90/>
-cache record 12: <x v=1/><x v=0/><s v=Cy/><s v=Dy/><n v=12/><n v=89/>
-cache record 13: <x v=1/><x v=1/><s v=Cx/><s v=Dx/><n v=13/><n v=88/>
-cache record 14: <x v=1/><x v=1/><s v=Cx/><s v=Dy/><n v=14/><n v=87/>
-cache record 15: <x v=1/><x v=1/><s v=Cy/><s v=Dx/><n v=15/><n v=86/>
-cache record 16: <x v=1/><x v=1/><s v=Cy/><s v=Dy/><n v=16/><n v=85/>
-cache record 17: <x v=2/><x v=0/><s v=Cx/><s v=Dx/><n v=17/><n v=84/>
-cache record 18: <x v=2/><x v=0/><s v=Cx/><s v=Dy/><n v=18/><n v=83/>
-cache record 19: <x v=2/><x v=0/><s v=Cy/><s v=Dx/><n v=19/><n v=82/>
-cache record 20: <x v=2/><x v=0/><s v=Cy/><s v=Dy/><n v=20/><n v=81/>
-cache record 21: <x v=2/><x v=1/><s v=Cx/><s v=Dx/><n v=21/><n v=80/>
-cache record 22: <x v=2/><x v=1/><s v=Cx/><s v=Dy/><n v=22/><n v=79/>
-cache record 23: <x v=2/><x v=1/><s v=Cy/><s v=Dx/><n v=23/><n v=78/>
-cache record 24: <x v=2/><x v=1/><s v=Cy/><s v=Dy/><n v=24/><n v=77/>
-Values: values 3: "Zeilenbeschriftungen" | "T"
-Values: values 4: "Ax" | 36
-Values: values 5: "Bx" | 10
-Values: values 6: "By" | 26
-Values: values 7: "Ay" | 100
-Values: values 8: "Bx" | 42
-Values: values 9: "By" | 58
-Values: values 10: "Az" | 164
-Values: values 11: "Bx" | 74
-Values: values 12: "By" | 90
-Values: values 13: "Gesamtergebnis" | 300
-Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
-Values: pivot PivotTable1 field 1 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
-Values: pivot PivotTable1 field 2 showAll=0: 
-Values: pivot PivotTable1 field 3 showAll=0: 
-Values: pivot PivotTable1 field 4 dataField=1 showAll=0: 
-Values: pivot PivotTable1 field 5 showAll=0: 
-Values: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B13/>
-Values: pivot PivotTable1 <rowFields><field x=0/><field x=1/></rowFields>
-Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
 == a sheet for each item of a filter	5217BE7539D4
 sheet 1 Cx
 sheet 2 Cy
@@ -5425,19 +5345,19 @@ Cx: values 5: "Ax" | 3 | 11 | 14
 Cx: values 6: "Ay" | 19 | 27 | 46
 Cx: values 7: "Az" | 35 | 43 | 78
 Cx: values 8: "Gesamtergebnis" | 57 | 81 | 138
-Cx: pivot PivotTable2 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-Cx: pivot PivotTable2 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
-Cx: pivot PivotTable2 field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
-Cx: pivot PivotTable2 field 2 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
-Cx: pivot PivotTable2 field 3 showAll=0: 
-Cx: pivot PivotTable2 field 4 dataField=1 showAll=0: 
-Cx: pivot PivotTable2 field 5 showAll=0: 
-Cx: pivot PivotTable2 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
-Cx: pivot PivotTable2 <rowFields><field x=0/></rowFields>
-Cx: pivot PivotTable2 <colFields><field x=1/></colFields>
-Cx: pivot PivotTable2 <pageFields><pageField fld=2 hier=-1 item=0/></pageFields>
-Cx: pivot PivotTable2 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-Cx: pivot PivotTable2 extension <pivotTableDefinition hideValuesRow=1/>
+Cx: pivot table applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Cx: pivot table field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Cx: pivot table field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Cx: pivot table field 2 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Cx: pivot table field 3 showAll=0: 
+Cx: pivot table field 4 dataField=1 showAll=0: 
+Cx: pivot table field 5 showAll=0: 
+Cx: pivot table <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
+Cx: pivot table <rowFields><field x=0/></rowFields>
+Cx: pivot table <colFields><field x=1/></colFields>
+Cx: pivot table <pageFields><pageField fld=2 hier=-1 item=0/></pageFields>
+Cx: pivot table <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Cx: pivot table extension <pivotTableDefinition hideValuesRow=1/>
 Cy: values 1: "C" | "Cy"
 Cy: values 3: "T" | "Spaltenbeschriftungen"
 Cy: values 4: "Zeilenbeschriftungen" | "Bx" | "By" | "Gesamtergebnis"
@@ -5445,19 +5365,19 @@ Cy: values 5: "Ax" | 7 | 15 | 22
 Cy: values 6: "Ay" | 23 | 31 | 54
 Cy: values 7: "Az" | 39 | 47 | 86
 Cy: values 8: "Gesamtergebnis" | 69 | 93 | 162
-Cy: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-Cy: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
-Cy: pivot PivotTable1 field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
-Cy: pivot PivotTable1 field 2 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
-Cy: pivot PivotTable1 field 3 showAll=0: 
-Cy: pivot PivotTable1 field 4 dataField=1 showAll=0: 
-Cy: pivot PivotTable1 field 5 showAll=0: 
-Cy: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
-Cy: pivot PivotTable1 <rowFields><field x=0/></rowFields>
-Cy: pivot PivotTable1 <colFields><field x=1/></colFields>
-Cy: pivot PivotTable1 <pageFields><pageField fld=2 hier=-1 item=1/></pageFields>
-Cy: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-Cy: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+Cy: pivot table applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Cy: pivot table field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Cy: pivot table field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Cy: pivot table field 2 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Cy: pivot table field 3 showAll=0: 
+Cy: pivot table field 4 dataField=1 showAll=0: 
+Cy: pivot table field 5 showAll=0: 
+Cy: pivot table <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
+Cy: pivot table <rowFields><field x=0/></rowFields>
+Cy: pivot table <colFields><field x=1/></colFields>
+Cy: pivot table <pageFields><pageField fld=2 hier=-1 item=1/></pageFields>
+Cy: pivot table <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Cy: pivot table extension <pivotTableDefinition hideValuesRow=1/>
 Values: values 1: "C" | "(Alle)"
 Values: values 3: "T" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Bx" | "By" | "Gesamtergebnis"
@@ -5553,19 +5473,19 @@ Cy: values 5: "Ax" | 10
 Cy: values 6: "Ay" | 26
 Cy: values 7: "Az" | 42
 Cy: values 8: "Gesamtergebnis" | 78
-Cy: pivot PivotTable3 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-Cy: pivot PivotTable3 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
-Cy: pivot PivotTable3 field 1 showAll=0: 
-Cy: pivot PivotTable3 field 2 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
-Cy: pivot PivotTable3 field 3 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
-Cy: pivot PivotTable3 field 4 dataField=1 showAll=0: 
-Cy: pivot PivotTable3 field 5 showAll=0: 
-Cy: pivot PivotTable3 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A4:B8 rowPageCount=2/>
-Cy: pivot PivotTable3 <rowFields><field x=0/></rowFields>
-Cy: pivot PivotTable3 <pageFields><pageField fld=3 hier=-1 item=0/><pageField fld=2 hier=-1 item=1/></pageFields>
-Cy: pivot PivotTable3 format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>}
-Cy: pivot PivotTable3 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-Cy: pivot PivotTable3 extension <pivotTableDefinition hideValuesRow=1/>
+Cy: pivot table applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Cy: pivot table field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Cy: pivot table field 1 showAll=0: 
+Cy: pivot table field 2 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Cy: pivot table field 3 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Cy: pivot table field 4 dataField=1 showAll=0: 
+Cy: pivot table field 5 showAll=0: 
+Cy: pivot table <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A4:B8 rowPageCount=2/>
+Cy: pivot table <rowFields><field x=0/></rowFields>
+Cy: pivot table <pageFields><pageField fld=3 hier=-1 item=0/><pageField fld=2 hier=-1 item=1/></pageFields>
+Cy: pivot table format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>}
+Cy: pivot table <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Cy: pivot table extension <pivotTableDefinition hideValuesRow=1/>
 Values: values 1: "D" | "Dx"
 Values: values 2: "C" | "Cx"
 Values: values 4: "Zeilenbeschriftungen" | "T"
@@ -5656,18 +5576,18 @@ Bx: values 4: "Ax" | 10
 Bx: values 5: "Ay" | 42
 Bx: values 6: "Az" | 74
 Bx: values 7: "Gesamtergebnis" | 126
-Bx: pivot PivotTable4 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-Bx: pivot PivotTable4 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
-Bx: pivot PivotTable4 field 1 axis=axisPage showAll=0: <items><item x=0/><item h=1 x=1/><item t=default/></items>
-Bx: pivot PivotTable4 field 2 showAll=0: 
-Bx: pivot PivotTable4 field 3 showAll=0: 
-Bx: pivot PivotTable4 field 4 dataField=1 showAll=0: 
-Bx: pivot PivotTable4 field 5 showAll=0: 
-Bx: pivot PivotTable4 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7 rowPageCount=1/>
-Bx: pivot PivotTable4 <rowFields><field x=0/></rowFields>
-Bx: pivot PivotTable4 <pageFields><pageField fld=1 hier=-1 item=0/></pageFields>
-Bx: pivot PivotTable4 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-Bx: pivot PivotTable4 extension <pivotTableDefinition hideValuesRow=1/>
+Bx: pivot table applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+Bx: pivot table field 0 axis=axisRow showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
+Bx: pivot table field 1 axis=axisPage showAll=0: <items><item x=0/><item h=1 x=1/><item t=default/></items>
+Bx: pivot table field 2 showAll=0: 
+Bx: pivot table field 3 showAll=0: 
+Bx: pivot table field 4 dataField=1 showAll=0: 
+Bx: pivot table field 5 showAll=0: 
+Bx: pivot table <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7 rowPageCount=1/>
+Bx: pivot table <rowFields><field x=0/></rowFields>
+Bx: pivot table <pageFields><pageField fld=1 hier=-1 item=0/></pageFields>
+Bx: pivot table <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Bx: pivot table extension <pivotTableDefinition hideValuesRow=1/>
 Values: values 1: "B" | "Bx"
 Values: values 3: "Zeilenbeschriftungen" | "T"
 Values: values 4: "Ax" | 10
@@ -5966,10 +5886,10 @@ Tabelle2: values 3: 1 | "Half" | "=N/2"
 Tabelle2: values 5: "Berechnetes Element"
 Tabelle2: values 6: "Lösungsreihenfolge" | "Element" | "Formel"
 Tabelle2: values 7: 1 | "Axy" | "=Ax+Ay"
-Tabelle2: values 10: "Hinweis:" | "Wenn eine Zelle von mehr als einer Funktion aktualisiert wird,"
-Tabelle2: values 11: "wird der Wert von der letzten Funktion in der Lösungsreihenfolge bestimmt."
-Tabelle2: values 13: "Sie können die Lösungsreihenfolge für mehrere berechnete Elemente oder Felder ändern,"
-Tabelle2: values 14: "wenn Sie auf der Registerkarte 'Optionen' in der Gruppe 'Berechnungen' auf 'Felder, Elemente und Sets' und anschließend auf 'Lösungsreihenfolge' klicken."
+Tabelle2: values 10: "Hinweis:" | a sentence
+Tabelle2: values 11: a sentence
+Tabelle2: values 13: a sentence
+Tabelle2: values 14: a sentence
 Values: values 3: "T" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Bx" | "By" | "Gesamtergebnis"
 Values: values 5: "Ax" | 10 | 26 | 36

@@ -59,6 +59,22 @@ public sealed partial class Workbook
         }
     }
 
+    /// <summary>
+    /// Adds an empty worksheet before another for a command that makes several: it is named like something, with a number in
+    /// brackets where another sheet has that name, and else as Excel names new sheets, with the first number from one on that
+    /// no sheet has. The number goes on with each sheet, whatever it is called.
+    /// </summary>
+    internal Worksheet AddSheet(string? name, ref int number, Worksheet before)
+    {
+        var index = Place(before, null, false);
+        CheckStructure();
+        var word = SheetWord();
+        while (Sheet(word + PivotMarkup.Text(number)) != null)
+            number++;
+        var own = word + PivotMarkup.Text(number++);
+        return Add(!IsSheetName(name) ? own : Sheet(name) == null ? name : CopyName(name), index);
+    }
+
     internal PivotCache CacheOf(string cachePart)
     {
         if (!pivotCaches.TryGetValue(cachePart, out var cache))

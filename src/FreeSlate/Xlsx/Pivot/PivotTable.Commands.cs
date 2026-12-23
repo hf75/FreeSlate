@@ -1,0 +1,224 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx.Pivot;
+
+// Commands that change more than a setting: several fields placed at once, another source, a sheet for each item of a
+// filter, a sheet that lists the formulas (measured: tests/corpus/xlsx/questions/make, p8 and p12).
+public sealed partial class PivotTable
+{
+    /// <summary>
+    /// Puts fields on the rows, on the columns and into the filters in one go, in place of all that stand there or, with
+    /// <paramref name="add"/>, behind them. The data fields stay.
+    /// </summary>
+    /// <param name="rows">The names or captions of the fields on the rows, outermost first.</param>
+    /// <param name="columns">Those on the columns.</param>
+    /// <param name="filters">Those above the table.</param>
+    /// <param name="add">Whether the fields there stay.</param>
+    public void PlaceFields(IReadOnlyList<string>? rows, IReadOnlyList<string>? columns = null, IReadOnlyList<string>? filters = null, bool add = false)
+    {
+        var placed = new[] { (rows, PivotAxis.Row), (columns, PivotAxis.Column), (filters, PivotAxis.Page) }
+            .SelectMany(given => (given.Item1 ?? []).Select(name => (Need(name).Index, given.Item2))).ToList();
+        if (placed.Select(p => p.Index).Distinct().Count() < placed.Count)
+            throw new ArgumentException("A field stands in one place.");
+        Change(() =>
+        {
+            if (!add)
+            {
+                var definition = Definition;
+                foreach (var index in definition.RowFields.Concat(definition.ColumnFields).Concat(definition.PageFields.Select(p => p.Field)).Where(f => f >= 0).ToList())
+                    Place(index, PivotAxis.None);
+            }
+            foreach (var (index, axis) in placed)
+                Place(index, axis);
+        });
+    }
+
+    /// <summary>
+    /// Has this table summarize something else in the workbook, with a new cache of its own: it keeps the fields the new
+    /// source has columns of the same names for, and what is set for the items it finds there. Other tables on its cache
+    /// keep theirs. To change the source of all of them, change that of the cache (<see cref="PivotCache.SetSource(string)"/>).
+    /// </summary>
+    /// <param name="source">What it summarizes: "Data!A1:F61", "Data!A:F", "Sales".</param>
+    /// <exception cref="InvalidOperationException">As for <see cref="PivotCache.Refresh()"/>.</exception>
+    public void SetSource(string source)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(source);
+        // Items the new source does not hold are gone, a new cache has never seen them (measured: make p13, "the only table
+        // gets another source").
+        var made = PivotMaker.AddCache(Workbook, Main, new XElement(Main + "cacheSource", new XAttribute("type", "worksheet"), PivotMaker.Source(Workbook, Sheet, source, Main)));
+        try
+        {
+            SetCache(made);
+        }
+        catch
+        {
+            if (made.PivotTables.Count == 0)
+                PivotMaker.Take(made);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Has the table summarize the records of another cache of the workbook, which other tables may share: it keeps the
+    /// fields the cache has ones of the same names for, with their items. A cache no table summarizes any longer goes.
+    /// </summary>
+    public void SetCache(PivotCache cache)
+    {
+        ArgumentNullException.ThrowIfNull(cache);
+        if (!ReferenceEquals(cache.Workbook, Workbook))
+            throw new ArgumentException("The pivot cache is one of another workbook.", nameof(cache));
+        var before = Cache;
+        if (ReferenceEquals(cache, before))
+            return;
+        if (!cache.HasRecords)
+            throw new InvalidOperationException(NoData);
+        var kept = Keep();
+        try
+        {
+            PivotChange.Run(Workbook, [this], cache, () =>
+            {
+                // The fields the table shows list their values as items in the other cache, too.
+                foreach (var field in Definition.Fields.Select((f, i) => (f.Items.Count, Index: i)).Where(f => f.Count > 0 && f.Index < before.Fields.Count))
+                {
+                    if (cache.Fields.FirstOrDefault(c => string.Equals(c.Name, before.Fields[field.Index].Name, StringComparison.OrdinalIgnoreCase)) is { } there)
+                        cache.Share(there.Index);
+                }
+                var map = before.To(cache);
+                PivotMaker.Relate(this, cache);
+                Follow(map);
+            });
+        }
+        catch
+        {
+            Restore(kept);
+            PivotMaker.Relate(this, before);
+            throw;
+        }
+        if (before.PivotTables.Count == 0)
+            PivotMaker.Take(before);
+    }
+
+    /// <summary>
+    /// Makes a sheet for each item a filter above the table can show ("Show report filter pages"), with a copy of the table
+    /// that shows this item alone. The sheets stand before the table's own in the order of the items, the first of them in
+    /// front; each is named like its item, unless no sheet can be named so. Items hidden one by one get none, nor does the one
+    /// the filter shows already. The copies begin in A1; they share the table's cache and keep its formats, but none of its
+    /// conditional formats.
+    /// </summary>
+    /// <param name="field">The filter, by its field's name or caption.</param>
+    /// <returns>The new sheets, in their order.</returns>
+    /// <exception cref="InvalidOperationException">The field is no filter above the table, or the workbook's structure is protected.</exception>
+    public IReadOnlyList<Worksheet> ShowFilterPages(string field)
+    {
+        var index = Need(field).Index;
+        var filter = Definition.PageFields.FindIndex(p => p.Field == index);
+        if (filter < 0)
+            throw new InvalidOperationException("Only a filter above the table has pages to show.");
+        var (book, shown) = (Workbook, Definition.PageFields[filter].Item);
+        var items = Fields[index].Items.Where(i => i.Visible && i.Place != shown).Select(i => (i.Place, i.Name)).ToList();
+        var made = new List<Worksheet>();
+        // Excel counts the names it gives sheets and tables on from one to the next, the last item's first (measured: make
+        // p12, "a sheet for each item, names of all kinds": Tabelle4 and PivotTable3 for the third one from the end).
+        var number = 2;
+        try
+        {
+            for (var i = items.Count - 1; i >= 0; i--)
+            {
+                var sheet = book.AddSheet(items[i].Name, ref number, made.Count > 0 ? made[0] : Sheet);
+                made.Insert(0, sheet);
+                var copy = PivotMaker.Copy(this, sheet, "PivotTable" + made.Count.ToString(CultureInfo.InvariantCulture));
+                copy.ShowPage(filter, items[i].Place);
+            }
+        }
+        catch
+        {
+            foreach (var sheet in made)
+                book.DeleteSheet(sheet);
+            throw;
+        }
+        if (made.Count > 0)
+            book.ActiveSheet = made[0];
+        return made;
+    }
+
+    /// <summary>Has a filter show one item, for a table just copied, and lays the table out in the sheet's first cell.</summary>
+    void ShowPage(int filter, int item)
+    {
+        var field = Definition.PageFields[filter].Field;
+        FieldElement(field).SetAttributeValue("multipleItemSelectionAllowed", null);
+        PageElement(field)!.SetAttributeValue("item", PivotMarkup.Text(item));
+        var location = Location;
+        Root.Element(Main + "location")!.SetAttributeValue("ref", new RangeRef(Definition.FilterRoom.Rows + 1, 0, Definition.FilterRoom.Rows + location.Rows, location.Columns - 1).ToMarkup());
+        Changed();
+        Write();
+        PivotLayout.Apply([(this, null)]);
+        Sheet.MarkupChanged();
+        Sheet.Touch();
+    }
+
+    /// <summary>
+    /// Makes a sheet before the table's that lists the formulas of its calculated fields and items, in the order they are
+    /// solved in, and brings it to the front.
+    /// </summary>
+    /// <returns>The new sheet.</returns>
+    public Worksheet ListFormulas()
+    {
+        var (book, words) = (Workbook, PivotWords.For(Workbook.Culture));
+        var cached = Cache.Fields;
+        var fields = cached.Where(f => f.IsCalculated).Select(f => (f.Name, Formula: f.Formula ?? "")).ToList();
+        var items = Cache.CalculatedItems.Where(i => (uint)i.Field < (uint)cached.Count && (uint)i.Item < (uint)cached[i.Field].Items.Count)
+            .Select(i => (Name: PivotText.Label(cached[i.Field].Items[i.Item], book), Formula: Shown(i.Formula, cached[i.Field].Name))).ToList();
+        var number = 2;
+        var sheet = book.AddSheet(null, ref number, Sheet);
+        try
+        {
+            var row = 0;
+            void List(string title, string kind, IReadOnlyList<(string Name, string Formula)> formulas)
+            {
+                sheet.SetValue(row, 0, title);
+                sheet.Format(new RangeRef(row, 0, row, 0), new FormatChange { Bold = true, Italic = true });
+                row++;
+                sheet.SetValue(row, 0, words.SolveOrder);
+                sheet.SetValue(row, 1, kind);
+                sheet.SetValue(row, 2, words.Formula);
+                var heading = new RangeRef(row, 0, row, 2);
+                sheet.Format(heading, new FormatChange { Bold = true });
+                sheet.SetBorder(heading, BorderSides.Bottom, BorderStyle.Thin, StyleColor.FromPalette(8));
+                row++;
+                for (var i = 0; i < formulas.Count; i++, row++)
+                {
+                    sheet.SetValue(row, 0, i + 1);
+                    sheet.SetValue(row, 1, formulas[i].Name);
+                    sheet.SetValue(row, 2, "=" + formulas[i].Formula);
+                }
+            }
+            List(words.CalculatedField, words.Field, fields);
+            row++;
+            List(words.CalculatedItem, words.Item, items);
+            sheet.AutoFitColumns(0, 2);
+            row += 2;
+            sheet.SetValue(row, 0, words.Note);
+            sheet.Format(new RangeRef(row, 0, row, 0), new FormatChange { Bold = true, Italic = true });
+            foreach (var line in words.SolvingNote)
+            {
+                if (line.Length > 0)
+                    sheet.SetValue(row, 1, line);
+                row++;
+            }
+        }
+        catch
+        {
+            book.DeleteSheet(sheet);
+            throw;
+        }
+        book.ActiveSheet = sheet;
+        return sheet;
+
+        // Items of the formula's own field stand without its name.
+        static string Shown(string formula, string own) => PivotFormula.Items(formula, (field, item) =>
+            (field == null || string.Equals(field, own, StringComparison.OrdinalIgnoreCase) ? "" : PivotFormula.Quoted(field) + "[") + PivotFormula.Quoted(item)
+            + (field == null || string.Equals(field, own, StringComparison.OrdinalIgnoreCase) ? "" : "]")) ?? formula;
+    }
+}

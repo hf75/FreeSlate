@@ -53,7 +53,6 @@ public sealed partial class PivotTable
             // The built-in formats of a date, of one with a time, and of a time alone.
             const int day = 14, moment = 22, time = 21;
             var formatted = new List<(int Column, string Code)>();
-            var dated = false;
             for (var c = 0; c < fields.Count; c++)
             {
                 var field = fields[c];
@@ -72,7 +71,6 @@ public sealed partial class PivotTable
                         dates[format] = dates.GetValueOrDefault(format) + 1;
                     sheet.SetPivotCell(r + 1, c, value.ToCell(), format == 0 ? 0 : styles.EnsureCellFormat(0, format));
                 }
-                dated |= dates.Count > 0;
                 foreach (var (format, count) in dates)
                 {
                     if (2 * count > records.Length)
@@ -82,11 +80,11 @@ public sealed partial class PivotTable
             var table = TableMaker.Make(sheet, new RangeRef(0, 0, records.Length, fields.Count - 1), null, headers: true);
             if (formatted.Count > 0)
                 Format(table, formatted);
-            // Records with dates have all columns fitted as soon as one of them, a text too, takes more than a column has
-            // anyway; none becomes narrower than that and a pixel (measured: make p5, "grouped items", and p11, "details
-            // of whole days", whose dates fit).
+            // All columns are fitted as soon as something below the headers takes more than a column has anyway; none becomes
+            // narrower than that and a pixel (measured: make p5, "grouped items", p11, "details of whole days", whose dates
+            // fit, and p12, "details of long texts and numbers").
             var usual = sheet.DefaultPixels();
-            if (dated && Array.Exists(new Fitting(sheet).Columns(0, fields.Count - 1, 1, records.Length), p => p > usual))
+            if (Array.Exists(new Fitting(sheet).Columns(0, fields.Count - 1, 1, records.Length), p => p > usual))
             {
                 sheet.AutoFitColumns(table.Range, needed =>
                 {

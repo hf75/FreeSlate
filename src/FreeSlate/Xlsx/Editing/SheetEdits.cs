@@ -344,6 +344,15 @@ static class SheetParts
         return "rId" + number;
     }
 
+    /// <summary>Takes a relationship of a part away, the part it names left where it is.</summary>
+    public static void Unrelate(OpcPackage package, string source, string id)
+    {
+        var part = OpcPackage.RelationshipsPart(source);
+        var relationships = package.ReadXml(part);
+        relationships.Root!.Elements(Relationships + "Relationship").Where(r => (string?)r.Attribute("Id") == id).Remove();
+        package.Replace(part, PackageParts.Bytes(relationships));
+    }
+
     static void SetType(OpcPackage package, string name, string contentType)
     {
         var types = package.ReadXml(OpcPackage.ContentTypesPart);

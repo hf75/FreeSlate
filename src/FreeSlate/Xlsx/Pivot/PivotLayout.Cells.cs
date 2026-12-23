@@ -22,14 +22,15 @@ sealed partial class PivotLayout
         labelColumns = new int[rowFields.Count];
         for (var k = 1; k < rowFields.Count; k++)
             labelColumns[k] = labelColumns[k - 1] + (Compact(Rows, k - 1) ? 0 : 1);
-        // Without row fields a column holds the one data field's name, where there are column fields beside it.
-        firstDataColumn = rowFields.Count > 0 ? labelColumns[^1] + 1 : Columns.Fields.Count > 0 && dataCount == 1 ? 1 : 0;
+        // Without row fields a column holds the one data field's name, where there are column fields beside it; laid out the
+        // classic way a table always has a column for labels (measured: make p12, "the classic layout …").
+        firstDataColumn = rowFields.Count > 0 ? labelColumns[^1] + 1 : Classic || Columns.Fields.Count > 0 && dataCount == 1 ? 1 : 0;
         var columnFields = Columns.Fields;
         if (ClassicCorner)
             (firstHeaderRow, firstDataRow) = (2, 2);
         else if (columnFields.Count == 0)
             (firstHeaderRow, firstDataRow) = (1, 1);
-        else if (columnFields is [-2] && definition.HideValuesRow && !definition.GridDropZones)
+        else if (columnFields is [-2] && definition.HideValuesRow && !Classic)
             (firstHeaderRow, firstDataRow) = (0, 1);
         else
             (firstHeaderRow, firstDataRow) = (1, 1 + columnFields.Count);
@@ -38,7 +39,7 @@ sealed partial class PivotLayout
         if (pageRows > 0 && top < pageRows + 1)
             top = pageRows + 1;
         var (rows, columns) = (firstDataRow + Room(Rows), firstDataColumn + Room(Columns));
-        if (Empty)
+        if (Empty && !Classic)
         {
             // A table with nothing in it yet keeps a place of 18 rows and 3 columns for its fields to come.
             (firstHeaderRow, firstDataRow, firstDataColumn) = (1, 1, 0);
@@ -51,14 +52,21 @@ sealed partial class PivotLayout
         Location = new RangeRef(new CellRef(top, left), new CellRef(top + rows - 1, left + columns - 1));
     }
 
-    /// <summary>
-    /// Whether the table is laid out the classic way (gridDropZones) without column fields: the one data field's
-    /// name then stands in a row of its own above the captions, where the column fields would go (measured).
-    /// </summary>
-    bool ClassicCorner => definition.GridDropZones && Columns.Fields.Count == 0 && dataCount == 1 && Rows.Fields.Count > 0;
+    /// <summary>Whether the table is laid out the classic way, with places on the sheet that fields can be dragged to (gridDropZones).</summary>
+    bool Classic => definition.GridDropZones;
 
-    /// <summary>The rows or columns an axis's lines take: none for the one line of an axis without fields where there are no data fields.</summary>
-    int Room(Axis axis) => axis.Fields.Count == 0 && dataCount == 0 ? 0 : axis.Lines.Count;
+    /// <summary>
+    /// Whether the table is laid out the classic way without column fields: the one data field's name then stands in a row
+    /// of its own above the captions, where the column fields would go; the row is there without data fields, too (measured).
+    /// </summary>
+    bool ClassicCorner => Classic && Columns.Fields.Count == 0 && dataCount <= 1 && Rows.Fields.Count > 0;
+
+    /// <summary>
+    /// The rows or columns an axis's lines take: none for the one line of an axis without fields where there are no data
+    /// fields; the classic layout keeps 13 rows or 6 columns for them (measured: A3:G16 with no field at all, A3:G8 for a
+    /// field of three items on the rows, A3:E17 for it on the columns).
+    /// </summary>
+    int Room(Axis axis) => axis.Fields.Count > 0 || dataCount > 0 ? axis.Lines.Count : !Classic ? 0 : axis == Rows ? 13 : 6;
 
     /// <summary>Whether the table has neither data fields nor fields on rows or columns.</summary>
     bool Empty => dataCount == 0 && Rows.Fields.Count == 0 && Columns.Fields.Count == 0;
@@ -113,27 +121,29 @@ sealed partial class PivotLayout
         PivotFormats.Lay(table);
         PivotConditions.Lay(table);
         // Excel makes the table's columns as wide as they need whenever it lays the table out, unless told not to.
-        if (table.AutoFit && Editing.Refusals.Protection(table.Sheet) == null)
-            table.Sheet.AutoFitColumns(Taken, Together);
+        if (table.AutoFit && !table.KeepsWidths && Editing.Refusals.Protection(table.Sheet) == null)
+            table.Sheet.AutoFitColumns(Taken, Together, flat: definition.MergeItem, report: true);
     }
 
     /// <summary>
     /// The columns of a table are not all fitted each by itself. Where the labels of the row fields stand in columns of
     /// their own, only the last of these is fitted, the others keep their width; and unless the column fields are compact,
-    /// the columns of the innermost items below one item share the width the widest of them needs, the captions above
-    /// them included; the last column of the table is always fitted by itself (measured: make p6, p7, p10 and p12).
+    /// the columns of innermost items beside each other, up to the next total, share the width the widest of them needs, the
+    /// captions above them included; not so the items of a single field without a total behind them, which are fitted each by
+    /// itself (measured: make p6, p7, p10 and p12, "widths without row totals …"). Compact ones share it where the values
+    /// begin in the table's first column, with a total behind them (make p13, "columns and two data fields without rows").
     /// </summary>
     void Together(int[] needed)
     {
         Array.Clear(needed, 0, Math.Clamp(firstDataColumn - 1, 0, needed.Length));
-        if (Empty || Columns.Fields.Count == 0 || Compact(Columns, 0))
+        if (Empty || Columns.Fields.Count == 0 || (Compact(Columns, 0) ? firstDataColumn > 0 || Columns.Lines[^1].Type == "data" : Columns.Fields.Count == 1 && Columns.Lines[^1].Type == "data"))
             return;
         for (var j = 0; j < Columns.Lines.Count; j++)
         {
             var first = j;
             if (!Inner(j))
                 continue;
-            while (j + 1 < Columns.Lines.Count && Inner(j + 1) && Columns.Lines[j + 1].Repeat >= Columns.Fields.Count - 1)
+            while (j + 1 < Columns.Lines.Count && Inner(j + 1))
                 j++;
             var last = Math.Min(firstDataColumn + j, needed.Length - 1);
             var widest = 0;
@@ -143,7 +153,7 @@ sealed partial class PivotLayout
                 needed[c] = widest;
         }
 
-        bool Inner(int line) => line < Columns.Lines.Count - 1 && Columns.Lines[line].Type == "data" && Columns.Lines[line].Path.Count == Columns.Fields.Count;
+        bool Inner(int line) => Columns.Lines[line].Type == "data" && Columns.Lines[line].Path.Count == Columns.Fields.Count;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -202,8 +212,7 @@ sealed partial class PivotLayout
             var field = definition.Fields[page.Field];
             if (page.Item >= 0 && page.Item < field.Items.Count)
             {
-                var (value, format) = ItemLabel(page.Field, page.Item);
-                Cell(row, left + 1, value, Style(format));
+                Shown(page.Item);
             }
             else
             {
@@ -220,12 +229,16 @@ sealed partial class PivotLayout
                         shown.Add(k);
                 }
                 if (hides && shown.Count == 1 && field.MultipleItemSelectionAllowed)
-                {
-                    var (value, format) = ItemLabel(page.Field, shown[0]);
-                    Cell(row, left + 1, value, Style(format));
-                }
+                    Shown(shown[0]);
                 else
                     Cell(row, left + 1, hides && definition.ShowMultipleLabel ? words.MultipleItems : words.All);
+            }
+
+            // A number or a date stands on the left like the names of other items ("a sheet for each item, names of all kinds": 5!B1).
+            void Shown(int item)
+            {
+                var (value, format) = ItemLabel(page.Field, item);
+                Cell(row, left + 1, value, Style(format, value.Kind == ValueKind.Number ? Stand.Left : Stand.General));
             }
         }
     }
@@ -253,7 +266,7 @@ sealed partial class PivotLayout
         }
         if (Columns.Fields.Count > 0 && firstHeaderRow > 0)
         {
-            if (dataCount == 1 && Rows.Fields.Count > 0)
+            if (dataCount == 1 && (Rows.Fields.Count > 0 || Classic))
                 Cell(top, left, DataName(0), button);
             if (definition.ShowHeaders)
             {
@@ -268,13 +281,12 @@ sealed partial class PivotLayout
                 }
             }
         }
-        else if (ClassicCorner)
+        else if (Columns.Fields.Count == 0 && Classic && dataCount > 0)
         {
-            Cell(top, left, DataName(0), button);
+            if (dataCount == 1)
+                Cell(top, left, DataName(0), button);
             Cell(headerRow, left + firstDataColumn, words.TotalColumn, plain);
         }
-        else if (Columns.Fields.Count == 0 && definition.GridDropZones && Rows.Fields.Count > 0 && dataCount > 0)
-            Cell(headerRow, left + firstDataColumn, words.TotalColumn, plain);
         else if (Columns.Fields.Count == 0 && dataCount == 1 && Rows.DataLevel < 0)
             Cell(top, left + firstDataColumn, DataName(0), plain);
     }
@@ -292,7 +304,7 @@ sealed partial class PivotLayout
             firstLevels.TryAdd(labelColumns[k], k);
         // Where one field on the rows is compact all labels stand on the left, also those in columns of their own (measured:
         // make p6 and p10, "the first field tabular alone", p077, p081 to p083).
-        var left = Rows.LastReal >= 0 ? AnyCompact : Rows.Fields.Count > 0 && Compact(Rows, 0);
+        var onLeft = Rows.LastReal >= 0 ? AnyCompact : Rows.Fields.Count > 0 && Compact(Rows, 0);
         for (var i = 0; i < Rows.Lines.Count; i++)
         {
             var line = Rows.Lines[i];
@@ -300,42 +312,54 @@ sealed partial class PivotLayout
             switch (line.Type)
             {
                 case "blank":
-                    if (left)
-                        Cell(row, this.left, CellValue.Empty, Style(0, Stand.Left));
+                    if (onLeft)
+                        Cell(row, left, CellValue.Empty, Style(0, Stand.Left));
+                    else if (MergesRows)
+                        Cell(row, left, CellValue.Empty, Style(0, Stand.Merged));
                     continue;
                 case "grand":
-                    Cell(row, this.left, GrandLabel(Rows, line), Label(0, FieldFormat(Rows.Fields[0])));
+                    Cell(row, left, GrandLabel(Rows, line), Label(0, FieldFormat(Rows.Fields[0])));
                     continue;
                 case "data":
                     if (line.Path.Count == 0)
                     {
-                        // The one line of a table without row fields: the data field's name where there is a column for it.
-                        if (firstDataColumn > 0 && dataCount == 1)
-                            Cell(row, this.left, DataName(0), definition.MergeItem ? Style(0, Stand.Center) : 0);
+                        // The one line of a table without row fields: the data field's name where there is a column for it,
+                        // in the classic layout, which names the data field in the corner, the word for a total.
+                        if (firstDataColumn > 0 && dataCount > 0)
+                            Cell(row, left, Classic ? words.TotalColumn : DataName(0), definition.MergeItem ? Style(0, Stand.Center) : 0);
                         continue;
                     }
-                    for (var s = 0; s < line.Path.Count; s++)
-                    {
-                        if (s < line.Repeat && !Repeats(Rows, s))
-                            continue;
-                        var (value, format) = StepLabel(line.Path[s]);
-                        Cell(row, this.left + labelColumns[s], value, Label(s, format));
-                    }
+                    Items(row, line, line.Path.Count);
                     continue;
                 default:
                     var level = line.Path.Count - 1;
-                    Cell(row, this.left + labelColumns[level], SubtotalLabel(Rows, line), Label(level, LineFormat(line)));
+                    Items(row, line, level);
+                    Cell(row, left + labelColumns[level], SubtotalLabel(Rows, line), Label(level, LineFormat(line)));
                     continue;
             }
         }
 
-        int Label(int level, int format)
+        // The labels of a line's items: those that begin with it, and where a field repeats its labels the others, too, on
+        // the lines of the totals inside them as well (measured: make p8, "labels repeated all over").
+        void Items(int row, Line line, int levels)
+        {
+            for (var s = 0; s < levels; s++)
+            {
+                var covered = s < line.Repeat || levels < line.Path.Count;
+                if (covered && !Repeats(Rows, s))
+                    continue;
+                var (value, format) = StepLabel(line.Path[s]);
+                Cell(row, left + labelColumns[s], value, Label(s, format, covered));
+            }
+        }
+
+        int Label(int level, int format, bool covered = false)
         {
             var shared = InCompactColumn(level);
             var indent = shared ? (level - firstLevels[labelColumns[level]]) * step : 0;
             if (definition.MergeItem && !shared)
-                return Style(format, Outline(Rows, level) ? Stand.Center : Stand.Merged);
-            return Style(format, left || shared ? Stand.Left : Stand.General, indent);
+                return Style(format, covered || !MergesRows ? Stand.Center : Stand.Merged);
+            return Style(format, onLeft || shared ? Stand.Left : Stand.General, indent);
         }
     }
 
@@ -361,15 +385,24 @@ sealed partial class PivotLayout
                     Cell(top + firstHeaderRow, column, GrandLabel(Columns, line), Style(FieldFormat(Columns.Fields[0]), stand));
                     continue;
                 case "data":
-                    for (var s = line.Repeat; s < line.Path.Count; s++)
-                    {
-                        var (value, format) = StepLabel(line.Path[s]);
-                        Cell(top + firstHeaderRow + s, column, value, Style(format, stand));
-                    }
+                    Items(line, column, line.Path.Count);
                     continue;
                 default:
+                    Items(line, column, line.Path.Count - 1);
                     Cell(top + firstHeaderRow + line.Path.Count - 1, column, SubtotalLabel(Columns, line), Style(LineFormat(line), stand));
                     continue;
+            }
+        }
+
+        void Items(Line line, int column, int levels)
+        {
+            for (var s = 0; s < levels; s++)
+            {
+                var covered = s < line.Repeat || levels < line.Path.Count;
+                if (covered && !Repeats(Columns, s))
+                    continue;
+                var (value, format) = StepLabel(line.Path[s]);
+                Cell(top + firstHeaderRow + s, column, value, Style(format, covered && stand == Stand.Merged ? Stand.Center : stand));
             }
         }
     }

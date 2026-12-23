@@ -220,7 +220,10 @@ public static class PivotTruth
                 case "do":
                     {
                         var (target, rest) = Target(step);
-                        Call(target, rest[0], [.. rest[1..].Select(Constant)]);
+                        if (rest[0] == "ChangePivotCache")
+                            Call(target, rest[0], Call(Get(book, "PivotCaches"), "Create", Database, rest[1], Version)!);
+                        else
+                            Call(target, rest[0], [.. rest[1..].Select(Constant)]);
                         break;
                     }
                 case "table" when step.Args.Length >= 2:

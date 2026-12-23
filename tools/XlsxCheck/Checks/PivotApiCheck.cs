@@ -231,6 +231,10 @@ public static partial class PivotCheck
 
         PivotItem Item(string field, string name) => Field(field).Item(name) ?? throw new ArgumentException($"no item {name} of {field}");
 
+        /// <summary>A range as Excel's object model is given it, "Data!R1C1:R13C6", in the other notation.</summary>
+        static string OfR1C1(string source) => System.Text.RegularExpressions.Regex.Replace(source, @"R(\d+)C(\d+)",
+            m => CellRef.ColumnName(int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture) - 1) + m.Groups[1].Value);
+
         PivotDataField Data(string name) => Table.DataField(name) ?? throw new ArgumentException("no data field " + name);
 
         (Worksheet Sheet, string Range) Range(string text)
@@ -524,6 +528,9 @@ public static partial class PivotCheck
                         case "SaveData": Table.Cache.SaveData = on; break;
                         // What Excel reads into its own settings alone, and leaves no trace of in the file.
                         case "SmallGrid": break;
+                        case "VisualTotals" when !on: break;
+                        case "CacheIndex": Table.SetCache(book.PivotCaches[int.Parse(value, CultureInfo.InvariantCulture) - 1]); break;
+                        case "Location": Table.MoveTo(value[(value.LastIndexOf('!') + 1)..]); break;
                         // Of cubes alone.
                         case "SubtotalHiddenPageItems" or "DisplayImmediateItems" or "DisplayMemberPropertyTooltips" or "TotalsAnnotation" or "VisualTotals" or "DisplayEmptyRow" or "DisplayEmptyColumn":
                             throw new InvalidOperationException("Only a table of a cube has " + property + ".");
@@ -544,6 +551,7 @@ public static partial class PivotCheck
                         case "LayoutForm": field.Form = value is "xlOutline" or "1" ? field.Form == PivotForm.Tabular ? PivotForm.Outline : field.Form : PivotForm.Tabular; break;
                         case "LayoutPageBreak": field.PageBreaks = on; break;
                         case "SubtotalName": field.SubtotalCaption = value; break;
+                        case "NumberFormat": field.NumberFormat = value; break;
                         case "EnableItemSelection": field.ShowFilterButton = on; break;
                         case "DragToRow": field.DragToRows = on; break;
                         case "DragToColumn": field.DragToColumns = on; break;
@@ -577,6 +585,7 @@ public static partial class PivotCheck
                         case "EnableRefresh": Table.Cache.AllowRefresh = on; break;
                         case "SaveData": Table.Cache.SaveData = on; break;
                         case "OptimizeCache": Table.Cache.OptimizeMemory = on; break;
+                        case "SourceData": Table.Cache.SetSource(OfR1C1(value)); break;
                         default: throw new FormatException(step.Text);
                     }
                     break;
@@ -629,6 +638,11 @@ public static partial class PivotCheck
                 case "ClearManualFilter": target!.ShowHiddenItems(); break;
                 case "RepeatAllLabels": Table.RepeatLabels(rest[1] is "2" or "repeat"); break;
                 case "SubtotalLocation": Table.PlaceSubtotals(rest[1] is "1" or "top"); break;
+                case "ShowPages": Table.ShowFilterPages(rest[1]); break;
+                case "ListFormulas": Table.ListFormulas(); break;
+                case "ChangePivotCache": Table.SetSource(rest[1]); break;
+                case "PivotTableWizard": Table.SetSource(OfR1C1(rest[2])); break;
+                case "AddFields": Table.PlaceFields(Given(1)?.Split(','), Given(2)?.Split(','), Given(3)?.Split(','), Given(4) == "true"); break;
                 default: throw new FormatException(step.Text);
             }
         }

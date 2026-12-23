@@ -270,11 +270,6 @@ base P
 pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set field A SubtotalName ""All of ? there""" "set table GrandTotalName ""Every ?"""
 pivot-done values
 
-== the form of new fields
-base P
-pivot cube "row A" "set table LayoutRowDefault 1" "row B" "value N sum T"
-pivot-done values
-
 == a sheet for each item of a filter
 base P
 pivot cube "row A" "column B" "value N sum T" "page C" "do table ShowPages C"

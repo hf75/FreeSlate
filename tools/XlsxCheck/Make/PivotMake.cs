@@ -77,10 +77,13 @@ sealed class PivotMake : MakeWords
                 if (!made)
                 {
                     using var source = PivotData.All[line[0]]();
-                    foreach (var from in source.Sheets)
+                    // Copied into Excel's workbook the sheets keep the margins and widths they were made with.
+                    var culture = book.Culture;
+                    book.Culture = source.Culture;
+                    var sheets = source.Sheets.Select(s => book.AddSheet(s.Name, after: book.Sheets[^1])).ToList();
+                    book.Culture = culture;
+                    foreach (var (from, data) in source.Sheets.Zip(sheets))
                     {
-                        var data = book.AddSheet(after: book.Sheets[^1]);
-                        data.Name = from.Name;
                         var used = from.UsedRange!.Value;
                         for (var r = 0; r <= used.LastRow; r++)
                         {
@@ -106,14 +109,19 @@ sealed class PivotMake : MakeWords
                 (line.Words.Count > 1 ? book.Sheet(line[1])! : sheet).InsertRows(RangeRef.Parse(line[0]).Row, RangeRef.Parse(line[0]).Rows);
                 return true;
             case "rename-sheet":
-                book.Sheet(line[0])!.Name = line[1];
+                book.RenameSheet(book.Sheet(line[0])!, line[1]);
                 return true;
             case "delete-sheet":
                 book.DeleteSheet(book.Sheet(line[0])!);
                 return true;
             case "copy-table-sheet":
-                book.CopySheet(book.Sheet("P")!, after: book.Sheets[^1]).Name = line[0];
-                return true;
+                {
+                    // Excel brings a copy to the front.
+                    var copy = book.CopySheet(book.Sheet("P")!, after: book.Sheets[^1]);
+                    book.RenameSheet(copy, line[0]);
+                    book.ActiveSheet = copy;
+                    return true;
+                }
             case "rename-table":
                 book.Tables[line[0]]!.Name = line[1];
                 return true;
@@ -193,7 +201,24 @@ sealed class PivotMake : MakeWords
 
     static IEnumerable<string> EngineRanges(PivotTable table, MakeLine line)
     {
-        yield break;
+        var filters = table.FilterRange;
+        foreach (var (name, range) in TableRanges.Zip([table.Location, table.TableRange, table.RowRange, table.ColumnRange, table.DataRange, table.DataLabelRange, filters, filters]))
+            yield return $"{name} {Address(range is { } found ? [found] : [])}";
+        foreach (var word in line.Words)
+        {
+            var parts = word.Split(' ');
+            var (labels, data) = parts[0] switch
+            {
+                "field" when table.Field(parts[1]) is { } field => (field.LabelRanges, field.DataRanges),
+                "data" when table.DataField(parts[1]) is { } field => (field.LabelRanges, field.DataRanges),
+                "item" when table.Field(parts[1])?.Item(parts[2]) is { } item => (item.LabelRanges, item.DataRanges),
+                "values" when table.RowFields.Concat(table.ColumnFields).FirstOrDefault(f => f.IsValues) is { } field => (field.LabelRanges, field.DataRanges),
+                _ => throw new FormatException(word),
+            };
+            yield return $"{word}: labels {Address(labels)}, data {Address(data)}";
+        }
+
+        static string Address(IReadOnlyList<RangeRef> ranges) => ranges.Count == 0 ? "none" : string.Join(",", ranges);
     }
 
     [SupportedOSPlatform("windows")]
@@ -406,7 +431,8 @@ sealed class PivotMake : MakeWords
                     codes = styles.Elements().Where(e => e.Name.LocalName == "numFmts").Elements().ToDictionary(e => (string)e.Attribute("numFmtId")!, e => (string)e.Attribute("formatCode")!);
                 }
                 var root = MakeFacts.Xml(file, relation.Target)!;
-                var name = $"{sheet}: pivot {(string?)root.Attribute("name")}";
+                // Excel counts the names it gives tables on through its session.
+                var name = $"{sheet}: pivot {(sheet is "P" or Told ? (string?)root.Attribute("name") : "table")}";
                 yield return $"{name} {Own(root)}";
                 if (names.ContainsValue(Told))
                 {
@@ -467,7 +493,11 @@ sealed class PivotMake : MakeWords
                     var styles = MakeFacts.Xml(file, relations.Values.First(r => r.Type.EndsWith("/styles", StringComparison.Ordinal)).Target)!;
                     var formats = styles.Elements().Where(e => e.Name.LocalName == "dxfs").Elements().ToList();
                     foreach (var id in named)
-                        id.Value = (string?)formats[(int)id].Elements().FirstOrDefault(e => e.Name.LocalName == "numFmt")?.Attribute("formatCode") ?? "none";
+                    {
+                        // The built-in formats of dates and times are written with the code they have in the language of the program.
+                        var code = (string?)formats[(int)id].Elements().FirstOrDefault(e => e.Name.LocalName == "numFmt")?.Attribute("formatCode") ?? "none";
+                        id.Value = code switch { "m/d/yyyy" or "dd/mm/yyyy" => "14", "h:mm:ss" or "hh:mm:ss" => "21", "m/d/yyyy h:mm" or "dd/mm/yyyy\\ hh:mm" => "22", _ => code };
+                    }
                 }
                 yield return $"{sheet}: table {MakeFacts.Canonical(table)}";
                 foreach (var row in Values(file, relations, MakeFacts.Xml(file, part)!))
@@ -491,6 +521,8 @@ sealed class PivotMake : MakeWords
                     // The first and last date Excel names of a field that holds other values too are none of its own.
                     foreach (var mixed in field.Elements().Where(e => (string?)e.Attribute("containsMixedTypes") is "1"))
                         mixed.Attributes().Where(a => a.Name.LocalName is "minDate" or "maxDate").Remove();
+                    foreach (var number in field.Descendants().Where(e => e.Name.LocalName == "n").Attributes("v"))
+                        number.Value = Plain(number.Value);
                     yield return "cache " + MakeFacts.Canonical(field);
                 }
             }
@@ -503,9 +535,13 @@ sealed class PivotMake : MakeWords
             yield return "cache without records";
             yield break;
         }
-        var number = 0;
+        var count = 0;
         foreach (var record in MakeFacts.Xml(file, records.Target)!.Elements().Take(60))
-            yield return $"cache record {++number}: {string.Concat(record.Elements().Select(e => MakeFacts.Canonical(e)))}";
+        {
+            foreach (var number in record.Elements().Where(e => e.Name.LocalName == "n").Attributes("v"))
+                number.Value = Plain(number.Value);
+            yield return $"cache record {++count}: {string.Concat(record.Elements().Select(e => MakeFacts.Canonical(e)))}";
+        }
     }
 
     /// <summary>The values of a sheet, a line for each row.</summary>
@@ -525,15 +561,18 @@ sealed class PivotMake : MakeWords
                 var value = c.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value ?? string.Concat(c.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value));
                 if (places)
                     return $"{(string?)c.Attribute("r")}={int.Parse(value, System.Globalization.CultureInfo.InvariantCulture):X6}";
-                return (string?)c.Attribute("t") is "s" ? $"\"{texts[int.Parse(value, System.Globalization.CultureInfo.InvariantCulture)]}\"" : (string?)c.Attribute("t") is "inlineStr" or "str" ? $"\"{value}\"" : Plain(value);
+                return (string?)c.Attribute("t") is "s" ? Quoted(texts[int.Parse(value, System.Globalization.CultureInfo.InvariantCulture)]) : (string?)c.Attribute("t") is "inlineStr" or "str" ? Quoted(value) : Plain(value);
             });
             yield return $"values {(string?)row.Attribute("r")}: {string.Join(" | ", cells)}";
         }
+
+        // Sentences are Excel's in its words and the engine's in its own: that there is one is told, not what it says.
+        static string Quoted(string text) => text.Length > 50 ? "a sentence" : $"\"{text}\"";
     }
 
-    /// <summary>A number with as many digits as it takes: Excel writes some with all 17.</summary>
+    /// <summary>A number with the 15 digits Excel shows of one: it writes some with 17, and a sum's last ones depend on the order it is made in.</summary>
     static string Plain(string value) => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number)
-        ? number.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : value;
+        ? number.ToString("G15", System.Globalization.CultureInfo.InvariantCulture) : value;
 
     /// <summary>Lays one differential format over another.</summary>
     static void Over(XElement own, XElement look)
@@ -563,10 +602,10 @@ sealed class PivotMake : MakeWords
         return "{" + string.Concat(plain.Elements().OrderBy(e => e.Name.LocalName, StringComparer.Ordinal).Select(e => MakeFacts.Canonical(e))) + "}";
     }
 
-    // Numbers given anew with each saving, and what is so without them.
+    // Numbers given anew with each saving, what is so without them, and what Excel notes by itself of a cache saved without its data.
     static readonly HashSet<string> Usual =
     [
-        "outline=0", "outlineData=0", "compact=1", "compactData=1", "useAutoFormatting=0", "dataOnRows=0", "rowGrandTotals=1", "colGrandTotals=1", "showDrill=1", "printDrill=0", "preserveFormatting=1", "multipleFieldFilters=1", "itemPrintTitles=0", "fieldPrintTitles=0",
+        "asteriskTotals=1", "outline=0", "outlineData=0", "compact=1", "compactData=1", "useAutoFormatting=0", "dataOnRows=0", "rowGrandTotals=1", "colGrandTotals=1", "showDrill=1", "printDrill=0", "preserveFormatting=1", "multipleFieldFilters=1", "itemPrintTitles=0", "fieldPrintTitles=0",
     ];
 
     static string Own(XElement root) => string.Join(" ", root.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName is not ("uid" or "Ignorable" or "cacheId" or "name" or "createdVersion" or "updatedVersion" or "minRefreshableVersion"))

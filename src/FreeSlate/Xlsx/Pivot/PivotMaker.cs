@@ -109,7 +109,8 @@ namespace FreeSlate.Xlsx.Pivot
             return new XElement(main + "worksheetSource", new XAttribute("name", source));
         }
 
-        static PivotCache AddCache(Workbook book, XNamespace main, XElement source)
+        /// <summary>Makes a cache of a source, with its records.</summary>
+        public static PivotCache AddCache(Workbook book, XNamespace main, XElement source)
         {
             var package = book.Package;
             var root = new XElement(main + "pivotCacheDefinition", new XAttribute(XNamespace.Xmlns + "r", PivotCache.RelationshipsNamespace),
@@ -134,6 +135,48 @@ namespace FreeSlate.Xlsx.Pivot
             return cache;
         }
 
+        /// <summary>Copies a cache with its records, for a table that is to go its own way.</summary>
+        public static PivotCache Copy(PivotCache cache)
+        {
+            var book = cache.Workbook;
+            var package = book.Package;
+            var part = SheetParts.Free(package, "/xl/pivotCache/pivotCacheDefinition", ".xml");
+            var relationship = SheetParts.Add(package, book.PartName, part, package.ReadBytes(cache.Part, keep: true), book.PivotRelationship("pivotCacheDefinition"), Definition);
+            SheetParts.CopyRelated(package, cache.Part, part);
+            book.AddPivotCacheEntry(relationship);
+            return book.CacheOf(part);
+        }
+
+        /// <summary>Copies a table's definition to a sheet, under a name, to share its cache: it is laid out by the caller. Conditional formats are none of the copy's.</summary>
+        public static PivotTable Copy(PivotTable table, Worksheet sheet, string name)
+        {
+            var book = sheet.Workbook;
+            var package = book.Package;
+            var root = new XElement(table.Root);
+            root.SetAttributeValue("name", PivotMarkup.Encode(name));
+            root.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
+            var part = SheetParts.Free(package, "/xl/pivotTables/pivotTable", ".xml");
+            SheetParts.Add(package, sheet.Part!, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotTable"), Table);
+            SheetParts.Relate(package, part, table.Cache.Part, book.PivotRelationship("pivotCacheDefinition"));
+            var copy = book.TableOf(sheet, part);
+            PivotConditions.Forget(copy);
+            copy.Write();
+            sheet.MarkupChanged();
+            return copy;
+        }
+
+        /// <summary>Has a table name another cache as its own.</summary>
+        public static void Relate(PivotTable table, PivotCache cache)
+        {
+            var (book, package) = (table.Workbook, table.Workbook.Package);
+            foreach (var relationship in package.Relationships(table.Part).Where(r => r.Is("pivotCacheDefinition")).ToList())
+                SheetParts.Unrelate(package, table.Part, relationship.Id);
+            SheetParts.Relate(package, table.Part, cache.Part, book.PivotRelationship("pivotCacheDefinition"));
+            table.Root.SetAttributeValue("cacheId", cache.Id);
+            table.Changed();
+            table.Write();
+        }
+
         /// <summary>Takes a table's parts away, its cells left as they are; its cache too where no other table summarizes it.</summary>
         public static void Take(PivotTable table, bool cacheToo)
         {
@@ -146,7 +189,8 @@ namespace FreeSlate.Xlsx.Pivot
                 Take(cache);
         }
 
-        static void Take(PivotCache cache)
+        /// <summary>Takes a cache away that no table summarizes.</summary>
+        public static void Take(PivotCache cache)
         {
             var book = cache.Workbook;
             if (book.Package.Relationships(book.PartName).FirstOrDefault(r => !r.External && string.Equals(r.Target, cache.Part, StringComparison.OrdinalIgnoreCase)) is not { } relationship)

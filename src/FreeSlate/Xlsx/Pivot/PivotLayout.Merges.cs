@@ -27,34 +27,36 @@ sealed partial class PivotLayout
         }
     }
 
+    /// <summary>Whether labels of the rows are merged: only where all fields stand in tabular form (measured: "labels merged, forms mixed").</summary>
+    bool MergesRows => definition.MergeItem && Rows.Fields.Count > 0 && !Enumerable.Range(0, Rows.Fields.Count).Any(level => Outline(Rows, level));
+
     /// <summary>
     /// The cells that are merged: an outer item's label with the cells below it on the lines of the items inside it, and
-    /// that of a total or of a closed item with those beside it, in the columns of the fields inside. On the rows so in
-    /// tabular form only, on the columns in every form.
+    /// that of a total or of a closed item with those beside it, in the columns of the fields inside; of a line left blank
+    /// all of them. On the rows so in tabular form only, on the columns in every form.
     /// </summary>
     List<RangeRef> Merges()
     {
         var merges = new List<RangeRef>();
-        Merge(Rows, level => !Outline(Rows, level), (line, level, lines) =>
-            new RangeRef(top + firstDataRow + line, left + labelColumns[level], top + firstDataRow + line + lines - 1, lines > 1 ? left + labelColumns[level] : left + firstDataColumn - 1));
+        if (MergesRows)
+            Merge(Rows, (line, level, lines) =>
+                new RangeRef(top + firstDataRow + line, left + labelColumns[level], top + firstDataRow + line + lines - 1, lines > 1 ? left + labelColumns[level] : left + firstDataColumn - 1));
         if (firstHeaderRow > 0)
-            Merge(Columns, _ => true, (line, level, lines) =>
+            Merge(Columns, (line, level, lines) =>
                 new RangeRef(top + firstHeaderRow + level, left + firstDataColumn + line, lines > 1 ? top + firstHeaderRow + level : top + firstDataRow - 1, left + firstDataColumn + line + lines - 1));
         return merges;
 
-        void Merge(Axis axis, Func<int, bool> merged, Func<int, int, int, RangeRef> range)
+        void Merge(Axis axis, Func<int, int, int, RangeRef> range)
         {
             var last = axis.Fields.Count - 1;
             for (var i = 0; i < axis.Lines.Count; i++)
             {
                 var line = axis.Lines[i];
-                if (line.Type == "blank" || last < 1)
+                if (last < 1)
                     continue;
-                var own = line.Type == "grand" ? 0 : line.Path.Count - 1;
+                var own = line.Type is "grand" or "blank" ? 0 : line.Path.Count - 1;
                 for (var level = line.Type == "data" ? line.Repeat : own; level <= own && level < last; level++)
                 {
-                    if (!merged(level))
-                        continue;
                     var end = i;
                     // The label of the line's own item stands for all that is inside it, those outside it go on below.
                     if (level < own)

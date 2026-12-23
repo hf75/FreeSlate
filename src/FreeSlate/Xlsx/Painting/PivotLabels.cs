@@ -110,8 +110,9 @@ sealed class PivotLabels
     public IReadOnlyDictionary<long, bool> Fields => fields;
 
     /// <summary>
-    /// Whether a cell is as wide as one with a filter's button although it shows none: the caption of the data fields in a
-    /// column of their own beside the row fields (measured: make p10, "tabular, two data fields on the rows", and p8, merged).
+    /// Whether a cell is as wide as one with a filter's button although it shows none: the caption of the data fields beside
+    /// those of the row fields or of the column fields (measured: make p10, "tabular, two data fields on the rows", and p8,
+    /// "labels merged, two data fields").
     /// </summary>
     public bool Spaced(int row, int column) => spaced.Count > 0 && spaced.Contains(Grid.Key(row, column));
 
@@ -198,7 +199,11 @@ sealed class PivotLabels
         else
         {
             for (var k = 0; k < columns.Count; k++)
+            {
                 Add(frame.Body.Row, frame.Data.Column + k, [columns[k]]);
+                if (columns[k] == -2)
+                    spaced.Add(Grid.Key(frame.Body.Row, frame.Data.Column + k));
+            }
         }
 
         void Add(int row, int column, IEnumerable<int> indexes, bool filtered = false)

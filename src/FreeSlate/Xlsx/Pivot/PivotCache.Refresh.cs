@@ -338,6 +338,34 @@ public sealed partial class PivotCache
     /// <summary>The formula of a calculated item.</summary>
     internal string? ItemFormula(int field, int item) => PivotMarkup.Decode((string?)FormulaOf(field, item)?.Attribute("formula"));
 
+    /// <summary>The calculated items of all fields, in the order they are solved in: the field and the item by their places, and the formula.</summary>
+    internal IEnumerable<(int Field, int Item, string Formula)> CalculatedItems =>
+        from formula in Root.Element(Main + "calculatedItems")?.Elements(Main + "calculatedItem") ?? []
+        let reference = formula.Descendants(Main + "reference").FirstOrDefault()
+        let item = reference?.Element(Main + "x")
+        where item != null
+        select (PivotMarkup.Int(reference, "field") ?? 0, PivotMarkup.Int(item, "v") ?? 0, PivotMarkup.Decode((string?)formula.Attribute("formula")) ?? "");
+
+    /// <summary>Where the fields of this cache and their items are in another one: fields by their names, items by their values.</summary>
+    internal PivotRemap To(PivotCache other)
+    {
+        var (fields, others) = (Fields, other.Fields);
+        var map = new PivotRemap { Fields = new int[fields.Count], Items = new int[]?[fields.Count] };
+        for (var f = 0; f < fields.Count; f++)
+        {
+            var there = others.FirstOrDefault(o => string.Equals(o.Name, fields[f].Name, StringComparison.OrdinalIgnoreCase));
+            map.Fields[f] = there?.Index ?? -1;
+            if (there == null)
+                continue;
+            var places = new Dictionary<PivotValue, int>(PivotValueComparer.Instance);
+            var items = there.TableItems;
+            for (var i = 0; i < items.Count; i++)
+                places.TryAdd(items[i], i);
+            map.Items[f] = [.. fields[f].TableItems.Select(i => places.GetValueOrDefault(i, -1))];
+        }
+        return map;
+    }
+
     /// <summary>Adds a calculated item behind a field's shared items, with its formula.</summary>
     internal void AddCalculatedItem(int field, string name, string formula)
     {

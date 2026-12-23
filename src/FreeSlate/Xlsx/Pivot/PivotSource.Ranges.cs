@@ -72,6 +72,9 @@ sealed partial class PivotSource
         var bang = source.LastIndexOf('!');
         if (RangeRef.TryParse(source[(bang + 1)..], out var range))
         {
+            // Refused by Excel, which reads whole columns as the source of a table ("whole columns").
+            if (range.IsWholeColumns || range.IsWholeRows)
+                throw new InvalidOperationException("Whole columns and rows cannot be consolidated.");
             var sheet = bang < 0 ? cache.PivotTables is [var first, ..] ? first.Sheet : null : book.Sheet(source[..bang].Trim('\'').Replace("''", "'", StringComparison.Ordinal));
             return (sheet is { HasCells: true } ? sheet : throw new InvalidOperationException(NoReference), range);
         }

@@ -25,7 +25,7 @@ sealed partial class PivotLayout
     /// <summary>Draws the lines of a table without a style; nothing for one that has one, unless nothing is in it yet.</summary>
     void Frame()
     {
-        if (table.StyleName != null && !Empty || Empty && definition.GridDropZones)
+        if (table.StyleName != null && (!Empty || Classic))
             return;
         // Each filter's name and item stand in a box of their own ("filters": A1:B2).
         foreach (var box in Filled.Skip(1))
@@ -38,7 +38,7 @@ sealed partial class PivotLayout
         {
             for (var column = Location.Column; column <= Location.LastColumn; column++)
             {
-                var (before, above) = Empty ? (Edge.Window, Edge.Window)
+                var (before, above) = Empty && !Classic ? (Edge.Window, Edge.Window)
                     : row - top < firstDataRow ? Header(row - top, column - left, columns) : Body(row - top - firstDataRow, column - left, rows, columns);
                 Lines(row, column, column == Location.Column ? Edge.Gray : before, row == Location.Row ? Edge.Gray : above, column == Location.LastColumn, row == Location.LastRow);
             }
@@ -66,9 +66,10 @@ sealed partial class PivotLayout
     /// <summary>The lines on the left of and above a cell of the rows: a label, or a value.</summary>
     (Edge Left, Edge Top) Body(int i, int c, Framed[] rows, Framed[] columns)
     {
-        if ((uint)i >= (uint)rows.Length)
-            return (Edge.Window, Edge.Window);
-        var line = rows[i];
+        // The place for the labels of row fields to come, in the classic layout ("the classic layout without a style, nothing in it": A4:A16).
+        if (c < firstDataColumn && (uint)i >= (uint)rows.Length)
+            return (Edge.Window, i == 0 ? Edge.Gray : Edge.Window);
+        var line = (uint)i < (uint)rows.Length ? rows[i] : default;
         if (c >= firstDataColumn)
         {
             // Without data fields the place of the values is one part ("labels alone": B5:D14).
@@ -94,7 +95,9 @@ sealed partial class PivotLayout
         }
         var j = c - firstDataColumn;
         var level = h - firstHeaderRow;
-        if (level < 0 || Columns.Fields.Count == 0 || (uint)j >= (uint)columns.Length)
+        if (level < 0 || Columns.Fields.Count == 0)
+            return (j == 0 ? Edge.Gray : Edge.Window, h == 0 || dataCount > 0 ? Edge.Gray : Edge.Window);
+        if ((uint)j >= (uint)columns.Length)
             return (j == 0 ? Edge.Gray : Edge.Window, Edge.Gray);
         // The labels as on the rows, the other way round ("tabular": C4:I5).
         var line = columns[j];
