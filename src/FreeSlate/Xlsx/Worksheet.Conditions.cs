@@ -517,8 +517,8 @@ public sealed partial class Worksheet
         };
         var formulas = rule.Elements().Where(e => e.Name.LocalName is "formula" or "f").Select(e => e.Value).ToList();
         var styles = Workbook.Styles;
-        var look = SheetSections.Number(rule, "dxfId") is { } id && id >= 0 && id < styles.DifferentialFormats.Count ? Stylesheet.Changes(styles.DifferentialFormats[(int)id])
-            : Child(rule, "dxf") is { } own ? Stylesheet.Changes(styles.ReadDifferential(own)) : null;
+        var look = SheetSections.Number(rule, "dxfId") is { } id && id >= 0 && id < styles.DifferentialFormats.Count ? Stylesheet.Changes(styles.DifferentialFormats[(int)id], styles)
+            : Child(rule, "dxf") is { } own ? Stylesheet.Changes(styles.ReadDifferential(own), styles) : null;
         var made = new ConditionalRule
         {
             Kind = kind, Operator = Named(OperatorNames, (string?)rule.Attribute("operator"), ComparisonOperator.Between), First = kind is ConditionKind.Cell or ConditionKind.Formula ? formulas.FirstOrDefault() : null,

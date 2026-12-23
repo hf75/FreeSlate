@@ -17,6 +17,12 @@ sealed class RowStretch(Worksheet sheet, int column, int lastColumn) : CellEdit(
     /// <summary>Whether formats by condition and validations follow too; else they stay with their cells, and only their formulas follow.</summary>
     public bool Marks { get; init; } = true;
 
+    /// <summary>Whether formats by condition and validations of a single cell follow as those of more do; a reference to a single cell never does.</summary>
+    public bool Singles { get; init; }
+
+    /// <summary>The last row formats by condition reach to, where that is not the last one of the data.</summary>
+    public int? Conditioned { get; init; }
+
     /// <summary>The edit that changes nothing, for what else is to be carried through all formulas.</summary>
     public static RowStretch None(Worksheet sheet) => new(sheet, 0, -1) { First = 0, Header = 0, Last = 0, NewFirst = 0, NewLast = 0 };
 
