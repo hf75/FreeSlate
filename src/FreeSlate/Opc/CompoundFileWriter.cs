@@ -12,10 +12,11 @@ static class CompoundFileWriter
     const int Sector = 512, MiniSector = 64, Cutoff = 4096, PerSector = Sector / 4;
     const uint Free = 0xFFFFFFFF, End = 0xFFFFFFFE, FatSector = 0xFFFFFFFD, DifatSector = 0xFFFFFFFC, None = 0xFFFFFFFF;
 
-    sealed class Entry(string name, byte[]? data)
+    sealed class Entry(string name, byte[]? data, CompoundStorage? storage = null)
     {
         public readonly string Name = name;
         public readonly byte[]? Data = data;
+        public readonly CompoundStorage? Storage = storage;
         public readonly List<Entry> Children = [];
         public int Id;
         public bool Red;
@@ -40,12 +41,38 @@ static class CompoundFileWriter
             }
             Add(storage, new Entry(names[^1], data));
         }
+        return Write(entries);
         void Add(Entry storage, Entry entry)
         {
             entry.Id = entries.Count;
             entries.Add(entry);
             storage.Children.Add(entry);
         }
+    }
+
+    /// <summary>The file with a storage as its root, its storages with their classes and times.</summary>
+    public static byte[] Write(CompoundStorage root)
+    {
+        var entries = new List<Entry>();
+        Add(null, new Entry(CompoundStorage.RootName, null, root));
+        return Write(entries);
+        void Add(Entry? parent, Entry entry)
+        {
+            entry.Id = entries.Count;
+            entries.Add(entry);
+            parent?.Children.Add(entry);
+            if (entry.Storage is not { } storage)
+                return;
+            foreach (var (name, data) in storage.Streams)
+                Add(entry, new Entry(name, data));
+            foreach (var inner in storage.Storages)
+                Add(entry, new Entry(inner.Name, null, inner));
+        }
+    }
+
+    static byte[] Write(List<Entry> entries)
+    {
+        var root = entries[0];
         foreach (var storage in entries.Where(e => e.Data == null))
             storage.Child = Tree(storage.Children);
 
@@ -142,6 +169,13 @@ static class CompoundFileWriter
             U16(directory, at + 0x40, name.Length + 2);
             directory[at + 0x42] = (byte)(entry == root ? 5 : entry.Data == null ? 1 : 2);
             directory[at + 0x43] = (byte)(entry.Red ? 0 : 1);
+            if (entry.Storage is { } storage)
+            {
+                storage.ClassId.TryWriteBytes(directory.AsSpan(at + 0x50));
+                U32(directory, at + 0x60, storage.State);
+                BinaryPrimitives.WriteUInt64LittleEndian(directory.AsSpan(at + 0x64), entry == root ? 0 : storage.Created);
+                BinaryPrimitives.WriteUInt64LittleEndian(directory.AsSpan(at + 0x6C), storage.Modified);
+            }
             U32(directory, at + 0x74, entry.Start);
             U32(directory, at + 0x78, (uint)(entry == root ? mini.Length : entry.Data?.Length ?? 0));
         }
@@ -183,7 +217,7 @@ static class CompoundFileWriter
     /// </summary>
     static uint Tree(List<Entry> entries)
     {
-        var order = entries.OrderBy(e => e.Name.Length).ThenBy(e => e.Name.ToUpperInvariant(), StringComparer.Ordinal).ToList();
+        var order = entries.OrderBy(e => e.Name, CompoundStorage.Order).ToList();
         var deepest = 0;
         while ((2 << deepest) - 1 < order.Count)
             deepest++;
