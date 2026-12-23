@@ -14,7 +14,7 @@ static partial class VbaStandard
     {
         l.Add(VbaType.Module("Strings", DescribeStrings), VbaType.Module("Conversion", DescribeConversion), VbaType.Module("DateTime", DescribeDateTime), VbaType.Module("Information", DescribeInformation),
             VbaType.Module("Interaction", DescribeInteraction), VbaType.Module("Math", DescribeMath), VbaType.Module("Financial", DescribeFinancial), VbaType.Module("FileSystem", DescribeFileSystem), VbaType.Module("_HiddenModule", DescribeHidden),
-            VbaType.Module("Global", FormsObject.DescribeGlobal), VbaType.Module("Constants", DescribeConstants), VbaType.Module("KeyCodeConstants", DescribeKeys), VbaType.Module("ColorConstants", DescribeColors), VbaType.Module("SystemColorConstants", DescribeSystemColors),
+            VbaType.Module("Global", DescribeForms), VbaType.Module("Constants", DescribeConstants), VbaType.Module("KeyCodeConstants", DescribeKeys), VbaType.Module("ColorConstants", DescribeColors), VbaType.Module("SystemColorConstants", DescribeSystemColors),
             CollectionObject.Described, ErrObject.Described,
             // Since 2025 Office has these in its own library (measured), as Windows is to lose the library they came with. CreateObject("VBScript.RegExp") gives one of them too.
             RegExpObject.Described, MatchListObject.Described, MatchObject.Described, SubMatchesObject.Described);
@@ -83,6 +83,8 @@ static partial class VbaStandard
         "VBSCRIPT_REGEXP_55" or "VBSCRIPT_REGEXP_10" => RegExpLibrary.Library,
         "ADODB" => StreamLibrary.Library,
         "MSCORLIB" => ListLibrary.Library,
+        "MSFORMS" => Dialogs.FormsLibrary.Library,
+        "REFEDIT" => Dialogs.FormsLibrary.Edits,
         _ => null,
     };
 
@@ -97,6 +99,8 @@ static partial class VbaStandard
             "SCRIPTING.FILESYSTEMOBJECT" => ScriptingLibrary.Library.FindType("FileSystemObject"),
             "VBSCRIPT.REGEXP" => RegExpLibrary.Library.FindType("RegExp"),
             "ADODB.STREAM" => StreamLibrary.Library.FindType("Stream"),
+            // What programs without a reference to MSForms write to get to the clipboard.
+            "FORMS.DATAOBJECT" or "NEW:{1C3B4210-F441-11CE-B9EA-00AA006B1A69}" => Dialogs.FormsLibrary.Library.FindType("DataObject"),
             "SYSTEM.COLLECTIONS.ARRAYLIST" => ListLibrary.Library.FindType("ArrayList"),
             "SYSTEM.COLLECTIONS.SORTEDLIST" => ListLibrary.Library.FindType("SortedList"),
             "SYSTEM.COLLECTIONS.HASHTABLE" => ListLibrary.Library.FindType("Hashtable"),

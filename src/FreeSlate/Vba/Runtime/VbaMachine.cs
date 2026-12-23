@@ -81,7 +81,7 @@ public sealed partial class VbaMachine
     /// <summary>The libraries, in the order names are looked up in.</summary>
     public IReadOnlyList<VbaLibrary> Libraries => program?.Libraries ?? Gather();
 
-    /// <summary>The libraries given, those the project refers to, and that of the pictures and fonts, which every project has.</summary>
+    /// <summary>The libraries given, those the project refers to, that of the pictures and fonts, which every project has, and that of the dialogs where it has some.</summary>
     List<VbaLibrary> Gather()
     {
         var all = libraries.ConvertAll(l => l.Library);
@@ -92,6 +92,7 @@ public sealed partial class VbaMachine
         }
         if (!all.Exists(l => l.Name.Equals("stdole", StringComparison.OrdinalIgnoreCase)))
             all.Add(StandardOle.Library);
+        AddForms(all);
         return all;
     }
 
@@ -103,6 +104,13 @@ public sealed partial class VbaMachine
     {
         ArgumentNullException.ThrowIfNull(document);
         attached[module] = new Attached(document.Type, document, null);
+        program = null;
+    }
+
+    /// <summary>The same with a type that has more members than the object's own: the controls that stand on a sheet.</summary>
+    internal void Attach(string module, VbaObject document, VbaType type)
+    {
+        attached[module] = new Attached(type, document, null);
         program = null;
     }
 
@@ -243,7 +251,7 @@ public sealed partial class VbaMachine
         Loose.Clear();
         listeners.Clear();
         forms.Clear();
-        LoadedForms.Clear();
+        dialogs?.Forget();
         Files.CloseAll();
         Error.Clear();
     }
@@ -361,7 +369,13 @@ public sealed partial class VbaMachine
         var call = found.Find(kinds) ?? throw VbaErrors.Raise(hasValue ? VbaErrors.CannotSetProperty : VbaErrors.NoSuchMember);
         var arranged = found.Arrange(hasValue && arguments.Length > 0 ? arguments.AsSpan(0, arguments.Length - 1) : arguments, hasValue ? 1 : 0);
         if (hasValue && arguments.Length > 0)
-            arranged[^1] = arguments[^1];
+        {
+            // Null is no number and no text for a member called by its name: error 13, not 94 (measured).
+            var type = found.Result;
+            var value = arguments[^1];
+            arranged[^1] = type.IsVariant || type.IsObject || type.IsArray || type.IsRecord || value.IsObject ? value
+                : value.IsNull ? throw VbaErrors.Mismatch() : Region.Convert(value, type.Kind);
+        }
         return call.Invoke(target, new VbaArguments(this, arranged, 0, arranged.Length), out var result, out var waiting) ? new(result) : waiting;
     }
 
@@ -492,6 +506,9 @@ public sealed partial class VbaMachine
                 switch (run.Execute())
                 {
                     case Halt.Done:
+                        Ended(run);
+                        if (dialogs?.IdleAsync() is { IsCompleted: false })
+                            throw new InvalidOperationException("The host answers later: the program has to be run by RunAsync.");
                         return run.Result;
                     case Halt.Waiting:
                         var task = run.Waiting;
@@ -547,6 +564,9 @@ public sealed partial class VbaMachine
                 switch (run.Execute((long)(Slice * System.Diagnostics.Stopwatch.Frequency)))
                 {
                     case Halt.Done:
+                        Ended(run);
+                        if (dialogs != null)
+                            await dialogs.IdleAsync();
                         return run.Result;
                     case Halt.Sliced:
                         await Task.Yield();
@@ -609,7 +629,11 @@ public sealed partial class VbaMachine
     public long StepLimit { get; set; }
 
     /// <summary>Stops all that runs, soon, whatever it does; handlers of the program are not asked. May be called from any thread.</summary>
-    public void Stop() => stopping = true;
+    public void Stop()
+    {
+        stopping = true;
+        dialogs?.Stopped();
+    }
 
     /// <summary>
     /// Raises error 18, "User interrupt occurred", in the program that runs, which may handle it: what Ctrl+Break does where a program asked for that

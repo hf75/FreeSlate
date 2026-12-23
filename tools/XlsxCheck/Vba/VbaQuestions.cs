@@ -14,7 +14,8 @@ namespace XlsxCheck.Vba;
 /// every file has that does not bring them itself.
 /// <para>
 /// The files in folders under it are about Excel's objects: their modules are in a workbook, in Excel as in the engine, with one sheet ("Sheet1"). A
-/// module begun by "'== ThisWorkbook" or "'== Sheet1" is the code of the workbook or of the sheet. A file whose first line is "' Each in a workbook of its
+/// module begun by "'== ThisWorkbook" or "'== Sheet1" is the code of the workbook or of the sheet, one begun by "'== Ask form" a dialog with its code
+/// (<see cref="DialogBook"/> says how its controls are named there). A file whose first line is "' Each in a workbook of its
 /// own" has a fresh one for every question; else they follow each other in the same.
 /// </para>
 /// </summary>
@@ -47,7 +48,7 @@ public sealed partial class VbaQuestions
         var text = File.ReadAllText(path, Encoding.UTF8).ReplaceLineEndings("\n");
         var modules = new List<(string Name, string Source)>();
         var functions = new List<(string, string)>();
-        var (name, isClass) = ("Module1", false);
+        var (name, isClass, isDialog) = ("Module1", false, false);
         var asksCompiler = text.StartsWith("' Compiled one by one", StringComparison.Ordinal);
         var body = new StringBuilder();
         foreach (var line in text.Split('\n'))
@@ -59,11 +60,18 @@ public sealed partial class VbaQuestions
             }
             Close();
             var words = line[4..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            (name, isClass) = (words[0], words.Length > 1 && words[1] == "class");
+            (name, isClass, isDialog) = (words[0], words.Length > 1 && words[1] == "class", words.Length > 1 && words[1] == "form");
         }
         Close();
         if (!text.Contains("Function Show(", StringComparison.Ordinal))
-            modules.Add(("Helpers", File.ReadAllText(System.IO.Path.Combine(Folder, "_helpers.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
+        {
+            // A folder may have helpers of its own.
+            var own = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, "_helpers.bas");
+            modules.Add(("Helpers", File.ReadAllText(File.Exists(own) ? own : System.IO.Path.Combine(Folder, "_helpers.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
+        }
+        // What presses keys and the mouse on dialogs, for the files that do.
+        if (text.Contains("Hands.", StringComparison.Ordinal))
+            modules.Add(("Hands", File.ReadAllText(System.IO.Path.Combine(Folder, "vbaforms", "_hands.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
         return new VbaQuestions
         {
             Path = path, Modules = modules, Functions = functions, AsksCompiler = asksCompiler,
@@ -78,7 +86,7 @@ public sealed partial class VbaQuestions
             // What stands before the first module may be a word about the file alone.
             if (source.Split('\n').All(l => l.Trim().Length == 0 || modules.Count == 0 && l.StartsWith('\'')))
                 return;
-            if (!isClass && !MacroBook.IsDocument(name) && !(asksCompiler && name.Contains('_', StringComparison.Ordinal)))
+            if (!isClass && !isDialog && !MacroBook.IsDocument(name) && !(asksCompiler && name.Contains('_', StringComparison.Ordinal)))
             {
                 // The program that is to compile or not may hold functions of its own ("Function A()"): of the module "TName1" or "Name1" only "Name1" is the question.
                 foreach (Match m in Question().Matches(source))
@@ -87,7 +95,7 @@ public sealed partial class VbaQuestions
                         functions.Add((name, m.Groups[1].Value));
                 }
             }
-            modules.Add((name, isClass ? MacroBook.ClassHead + source : source));
+            modules.Add((name, isClass ? MacroBook.ClassHead + source : isDialog ? DialogBook.Head + source : source));
         }
     }
 

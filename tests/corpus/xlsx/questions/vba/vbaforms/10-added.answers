@@ -1,0 +1,80 @@
+# hash=4473DFA2DA4C3B0B excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== Buttons
+added cell_1_1 CommandButton
+added cell_1_2 CommandButton
+added cell_2_1 CommandButton
+added cell_2_2 CommandButton
+4 13
+told row 1 column 2
+told row 2 column 2
+row 2 column 2 row 2 column 2
+Go
+Grid Terminate
+== Watched
+watched Inner new
+watched Inner new
+1 1
+tick changed yes
+tick clicked yes
+option clicked yes
+watched Inner again
+2 1
+end
+Grid Terminate
+== Kinds
+Info Label in Grid: Label Control
+Box Frame in Grid: Frame Control UserForm
+Inner TextBox in Box: TextBox Control
+Tick CheckBox in Box: CheckBox Control
+Opt OptionButton in Box: CheckBox OptionButton Control
+Tog ToggleButton in Box: CheckBox ToggleButton Control
+Go CommandButton in Grid: CommandButton Control
+Pg MultiPage in Grid: MultiPage Control UserForm
+OnPage TextBox in Page2: TextBox Control
+yes yes no Grid
+Page yes yes
+Grid Terminate
+== Reached
+9 4 2 1
+in in in in in OnPage Page2
+yes yes
+ticked
+13 121 String TextBox
+through a variable Inner yes yes
+0 Info 0
+1 Box 1
+2 Inner 0
+3 Tick 1
+4 Opt 2
+5 Tog 3
+6 Go 2
+7 Pg 3
+8 OnPage 0
+Inner
+Tick
+Opt
+Tog
+Grid Box Page2 Pg Page Grid
+added Late TextBox
+late 1 4
+through a variable
+remove a designed one error 444
+9
+Grid Terminate
+== Order
+1 2 0 3
+Info Box
+Info Box
+1 2 3 4
+1 20 3 4
+3 Page3 Page3 0
+Mine My page 0 1
+3
+2
+no page error 5
+page 7 error 5
+0 -1
+yes
+Grid Terminate

@@ -35,7 +35,7 @@ static partial class VbaStandard
         }, "Takes away what SaveSetting saved.");
         m.Function("DoEvents As Integer", async a =>
         {
-            await a.Host.DoEvents();
+            await a.Machine.Dialogs.DoEventsAsync();
             return VbaValue.Integer(0);
         }, "Lets the program around the macro work.");
         Same(m, "Environ", "Expression", a =>

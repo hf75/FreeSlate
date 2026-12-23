@@ -18,7 +18,7 @@ public sealed partial class ExcelApplication
     internal ValueTask Changed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
         Pend(sheet.Workbook);
-        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: true);
+        return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: true);
     }
 
     /// <summary>Cells of a sheet were changed by a command: cleared, moved, filled, copied to.</summary>
@@ -27,18 +27,21 @@ public sealed partial class ExcelApplication
     internal ValueTask Altered(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
         Pend(sheet.Workbook);
-        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: false);
+        return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: false);
     }
 
     /// <summary>Something formulas read was changed that is no cell's content: a name, a sheet, the order of rows.</summary>
     internal ValueTask Affected(Workbook book)
     {
         Pend(book);
-        return Watched().Calculations ? CalculatedAsync(book) : default;
+        return HasBoundControls ? AffectedBoundAsync(book) : Watched().Calculations ? CalculatedAsync(book) : default;
     }
 
     async ValueTask ChangedAsync(Worksheet sheet, RangeRef[] target, bool calculatesFirst)
     {
+        // The controls of dialogs that are bound to cells have the new values before anybody hears of the change.
+        if (HasBoundControls)
+            await ReadBoundAsync();
         if (calculatesFirst)
             await CalculatedAsync(sheet.Workbook);
         await RaiseAsync(sheet, "Change", "SheetChange", new RangeObject(sheet, target));
