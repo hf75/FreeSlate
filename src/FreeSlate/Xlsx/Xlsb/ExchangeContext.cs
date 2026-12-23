@@ -45,6 +45,12 @@ sealed class ExchangeContext
     /// <summary>The rules whose bars stand without the value: what adds to such a rule says so as well.</summary>
     public readonly HashSet<string> Bare = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The names of the pivot cache that is written or read.</summary>
+    public PivotNames? Fields;
+
+    /// <summary>Whether the workbook counts its days from 1904.</summary>
+    public bool Date1904;
+
     /// <summary>The number of the sheet that is written, as the workbook has it.</summary>
     public int SheetId;
 

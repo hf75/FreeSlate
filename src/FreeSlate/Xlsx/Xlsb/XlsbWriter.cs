@@ -48,7 +48,7 @@ sealed class XlsbWriter
         this.book = book;
         parts = book.SavedParts(cells: false);
         var tables = new FormulaTables(book, TokenFormat.Xlsb);
-        Context = new ExchangeContext { Diagnostics = diagnostics, Tables = tables, Tokens = new TokenWriter(TokenFormat.Xlsb, tables), Styles = book.Styles };
+        Context = new ExchangeContext { Diagnostics = diagnostics, Tables = tables, Tokens = new TokenWriter(TokenFormat.Xlsb, tables), Styles = book.Styles, Date1904 = book.Date1904 };
         styles = new StyleRecords(book.Package.FirstRelationship(book.Part, "styles") is { External: false } related ? Root(related.Target) : null, Context);
         Texts = new TextRecords(styles, book.Styles);
     }
@@ -174,7 +174,8 @@ sealed class XlsbWriter
         }
         var workbook = package.FirstRelationship("/", "officeDocument")!.Target;
         var converted = new Dictionary<string, byte[]>(sheets, StringComparer.OrdinalIgnoreCase);
-        var dropped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // What markup says of the controls of forms, the old drawing says too.
+        var dropped = new HashSet<string>(names.SelectMany(package.Relationships).Where(r => !r.External && r.Is("ctrlProp")).Select(r => r.Target), StringComparer.OrdinalIgnoreCase);
         var owners = book.Sheets.Where(s => s.Part != null).DistinctBy(s => s.Part, StringComparer.OrdinalIgnoreCase).ToDictionary(s => s.Part!, StringComparer.OrdinalIgnoreCase);
         var links = new List<string>();
         foreach (var (name, (kind, source)) in kinds)
@@ -188,7 +189,9 @@ sealed class XlsbWriter
             }
             Context.Part = name;
             Context.Tables!.Stand(owners.GetValueOrDefault(source));
-            if (Parsed(package.ReadBytes(name)) is { } root && Part(kind, root) is { } bytes)
+            if (kind.Equals("pivotCacheRecords", StringComparison.OrdinalIgnoreCase) && PivotRecords.Write(package.ReadBytes(name), Parsed(package.ReadBytes(source))) is { } rows)
+                converted[name] = rows;
+            else if (Parsed(package.ReadBytes(name)) is { } root && Part(kind, root) is { } bytes)
                 converted[name] = bytes;
             else
             {
@@ -303,6 +306,14 @@ sealed class XlsbWriter
         "calcChain" => SmallRecords.CalculationChain(root),
         "table" => Records(TableShapes.Table, root, Context),
         "tableSingleCells" => Records(TableShapes.SingleCells, root, Context),
+        "connections" => Records(ConnectionShapes.Connections, root, Context),
+        "pivotCacheDefinition" => Records(PivotCacheShapes.Definition, root, Context),
+        "pivotTable" => Records(PivotShapes.Definition, root, Context),
+        "queryTable" => Records(QueryTableShapes.Definition, root, Context),
+        "slicer" => Records(SlicerShapes.Slicers, root, Context),
+        "slicerCache" => Records(SlicerShapes.Cache, root, Context),
+        "sheetMetadata" => Records(MetadataShapes.Metadata, root, Context),
+        "volatileDependencies" => Records(MetadataShapes.Volatile, root, Context),
         _ => null,
     };
 }

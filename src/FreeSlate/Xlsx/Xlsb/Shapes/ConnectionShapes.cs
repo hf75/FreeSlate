@@ -179,7 +179,8 @@ static class ConnectionShapes
         if (x.Writes)
         {
             x.Flags(1, "- model excludeFromRefreshAll autoDelete usedByAddin -3");
-            x.Text("id", "");
+            // A connection of the data model has none.
+            x.Records.NullableText(x.Attribute("id") is { Length: > 0 } id ? XString.Decode(id) : null);
             return;
         }
         var flags = x.U8(null);
@@ -202,7 +203,7 @@ static class ConnectionShapes
     {
         x.Text("culture", "");
         x.Text("embeddedDataId", "");
-    }, PivotShapes.CalculatedMembers).Of(0xE02, "{D79990A0-CA42-45E3-83F4-45C500A0EAA5}");
+    }, PivotCacheShapes.ConnectionMembers).Of(0xE02, "{D79990A0-CA42-45E3-83F4-45C500A0EAA5}");
 
     // ----------------------------------------------------------------------------------------------------------------
 

@@ -287,7 +287,7 @@ sealed partial class Calculator
     {
         var sheet = readers.Sheet;
         ref var cell = ref sheet.Cells.Result(row, column);
-        if (Unsafe.IsNullRef(in cell) || !cell.HasFormula || (cell.Flags & CellFlags.Dirty) != 0)
+        if (Unsafe.IsNullRef(in cell) || !cell.HasFormula || (cell.Flags & CellFlags.Dirty) != 0 || sheet.Kind == SheetKind.Macro)
             return;
         cell.Flags |= CellFlags.Dirty;
         waiting.Add((sheet, row, column));

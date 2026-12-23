@@ -156,7 +156,8 @@ sealed class WorkbookRecords
             case ParenNode paren:
                 return Computes(paren.Inner);
             case FunctionNode function:
-                return Several.Contains(Calc.Functions.Plain(function.Name)) || function.Arguments.Any(Computes);
+                // What a function of the user gives back is not known.
+                return Several.Contains(Calc.Functions.Plain(function.Name)) || function.Name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase) || function.Arguments.Any(Computes);
             case CallNode call:
                 return Computes(call.Target) || call.Arguments.Any(Computes);
             default:

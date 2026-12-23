@@ -21,6 +21,9 @@ static partial class SheetPart
         "4RedToBlack", "4Rating", "4TrafficLights", "5Arrows", "5ArrowsGray", "5Rating", "5Quarters", "3Stars", "3Triangles", "5Boxes",
     ];
 
+    /// <summary>The namespace of a validation's list that is written into the validation, in the way of versions from 2013 on.</summary>
+    internal const string ListNamespace = "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac";
+
     /// <summary>The sets of icons as a field of a record names them.</summary>
     internal static readonly string IconValues = "=" + string.Join('|', IconSets);
 

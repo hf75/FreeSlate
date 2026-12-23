@@ -29,6 +29,9 @@ sealed class Book
     /// <summary>Whether the formula being read stands on a macro sheet, where IF takes the parameters of the macro language.</summary>
     public bool MacroSheet;
 
+    /// <summary>What the numbers of names in a pivot cache's formula stand for, while one is read.</summary>
+    public List<string>? Named;
+
     /// <summary>The number of the first table whose name is this, ignoring case; null where none is.</summary>
     public uint? Table(string name)
     {

@@ -14,7 +14,7 @@ sealed class Shape
     /// <summary>The element, with the prefix it is written with.</summary>
     public readonly string Element;
 
-    /// <summary>The record that begins it, and the one that ends it; 0 where it is one record.</summary>
+    /// <summary>The record that begins it, and the one that ends it; 0 where it is one record. One whose children have no record behind them ends with what lets an older Excel pass over all of them.</summary>
     public readonly int Begin, End;
 
     /// <summary>The fields of the first record.</summary>
@@ -33,6 +33,15 @@ sealed class Shape
     public int Version;
     public string? Extension;
 
+    /// <summary>The version of records that let an older Excel pass over the element, though markup has it as any other; 0 for none.</summary>
+    public int Framed;
+
+    /// <summary>The names of the children in the order they have in markup, where that of their records is another: <see cref="Children"/> has that one.</summary>
+    public string[]? Order;
+
+    /// <summary>How the children are written, where not each as its own description says: <see cref="Children"/> are for reading then.</summary>
+    public Action<Exchange>? Own;
+
     /// <summary>The fields of the last record, where the format puts them there.</summary>
     public Action<Exchange>? Last;
 
@@ -44,6 +53,9 @@ sealed class Shape
 
     /// <summary>Whether an element is one of these, where others have its name.</summary>
     public Func<XElement, bool>? Fits;
+
+    /// <summary>Whether a record is one of these, where another element has the same.</summary>
+    public Func<RecordReader, bool>? Meant;
 
     /// <summary>Gives an element with what the format needs and markup leaves out.</summary>
     public Func<XElement, XElement>? Complete;
@@ -79,6 +91,8 @@ sealed class Shape
             WriteChildren(records, element, context);
             return;
         }
+        if (Framed != 0)
+            records.Begin(Brt.FRTBegin).I32(Framed).End();
         if (Marked != 0 && element.Attribute(XName.Get("uid", Exchange.Namespace(Mark[..Mark.IndexOf(':')]))) != null)
             WriteMark(records, element, context, Marked, Mark);
         Before?.Invoke(new Exchange(records, element, context));
@@ -86,13 +100,18 @@ sealed class Shape
         Fields?.Invoke(new Exchange(records, element, context));
         records.End();
         Inside?.Invoke(new Exchange(records, element, context));
-        if (Children.Count > 0)
+        if (Own != null)
+            Own(new Exchange(records, element, context));
+        else if (Children.Count > 0)
             WriteChildren(records, element, context);
-        if (End == 0)
-            return;
-        records.Begin(End);
-        Last?.Invoke(new Exchange(records, element, context));
-        records.End();
+        if (End is not (0 or Brt.FRTEnd))
+        {
+            records.Begin(End);
+            Last?.Invoke(new Exchange(records, element, context));
+            records.End();
+        }
+        if (Framed != 0)
+            records.Empty(Brt.FRTEnd);
     }
 
     /// <summary>The mark a version of Excel gives an element, in records an older one passes over.</summary>
@@ -110,6 +129,24 @@ sealed class Shape
 
     public void WriteChildren(RecordWriter records, XElement element, ExchangeContext context)
     {
+        if (Order != null)
+        {
+            var given = Exchange.Children(element).ToList();
+            foreach (var shape in Children)
+            {
+                foreach (var child in given)
+                {
+                    if (Find(child) == shape)
+                        shape.Write(records, child, context);
+                }
+            }
+            foreach (var child in given)
+            {
+                if (child.Name.LocalName == "extLst")
+                    WriteExtensions(records, child, context);
+            }
+            return;
+        }
         foreach (var child in Exchange.Children(element))
         {
             if (child.Name.LocalName == "extLst")
@@ -168,6 +205,13 @@ sealed class Shape
         var named = Element.Length > 0;
         if (named)
             markup.Start(Element);
+        if (Begin == 0)
+        {
+            ReadMembers(reader, markup, context, mark);
+            if (named)
+                markup.End();
+            return;
+        }
         Read(Fields, reader, markup, context, Marked != 0 ? mark : null);
         if (End != 0)
         {
@@ -183,7 +227,7 @@ sealed class Shape
     {
         if (fields == null && mark == null)
             return;
-        var exchange = new Exchange(reader.Part, reader.Start, reader.Length, markup, context) { Uid = mark };
+        var exchange = new Exchange(reader.Part, reader.Start, reader.Length, markup, context) { Uid = mark, Reader = reader };
         try
         {
             fields?.Invoke(exchange);
@@ -197,11 +241,33 @@ sealed class Shape
         exchange.Finish();
     }
 
+    /// <summary>Reads the children that stand for an element without records of its own: from the one whose first record was read as many as follow each other.</summary>
+    void ReadMembers(RecordReader reader, Markup markup, ExchangeContext context, string? mark)
+    {
+        while (Known(reader) is { } child)
+        {
+            child.Read(reader, markup, context, mark);
+            mark = null;
+            var next = reader.Next;
+            var follows = reader.Read();
+            if (follows && reader.Type == Brt.ACBegin)
+            {
+                mark = ReadMark(reader);
+                follows = reader.Read();
+            }
+            if (follows && Known(reader) != null)
+                continue;
+            reader.Seek(next);
+            return;
+        }
+    }
+
     /// <summary>Reads what stands between the first and the last record of the element.</summary>
     public void ReadChildren(RecordReader reader, Markup markup, ExchangeContext context)
     {
         string? mark = null;
         var extended = false;
+        var pieces = Order == null ? null : new List<(int Place, byte[] Markup)>();
         while (reader.Read() && reader.Type != End)
         {
             switch (reader.Type)
@@ -213,8 +279,15 @@ sealed class Shape
                     var version = reader.Length >= 4 ? reader.Data.I32() : 0;
                     if (!reader.Read())
                         return;
+                    if (Known(reader) is { Framed: not 0 } framed)
+                    {
+                        framed.Read(reader, markup, context, mark);
+                        Pass(reader);
+                        break;
+                    }
                     if (Newer(reader.Type, version) is { } extension)
                     {
+                        Put(pieces, markup);
                         if (!extended)
                             markup.Start("extLst");
                         extended = true;
@@ -225,12 +298,19 @@ sealed class Shape
                     Pass(reader);
                     break;
                 default:
-                    if (Known(reader.Type) is { } child)
+                    if (Known(reader) is { } child)
                     {
                         if (extended)
                             markup.End();
                         extended = false;
-                        child.Read(reader, markup, context, mark);
+                        if (pieces != null && child.Element.Length > 0)
+                        {
+                            var piece = Markup.Piece();
+                            child.Read(reader, piece, context, mark);
+                            pieces.Add((Array.IndexOf(Order!, child.local), piece.ToArray()));
+                        }
+                        else
+                            child.Read(reader, markup, context, mark);
                     }
                     else
                         context.Diagnostics.Skipped(Element, reader.Type);
@@ -240,14 +320,25 @@ sealed class Shape
         }
         if (extended)
             markup.End();
+        Put(pieces, markup);
+    }
+
+    /// <summary>Puts children that were read in the order of their records in that of markup.</summary>
+    static void Put(List<(int Place, byte[] Markup)>? pieces, Markup markup)
+    {
+        if (pieces == null)
+            return;
+        foreach (var (_, piece) in pieces.OrderBy(p => p.Place))
+            markup.Raw(piece);
+        pieces.Clear();
     }
 
     /// <summary>What begins with a record; null for none that is known.</summary>
-    Shape? Known(int type)
+    Shape? Known(RecordReader reader)
     {
         foreach (var child in Children)
         {
-            if (!child.Written && child.Extension == null && child.Starts(type))
+            if (!child.Written && child.Extension == null && child.Starts(reader.Type) && (child.Meant == null || child.Meant(reader)))
                 return child;
         }
         return null;
@@ -289,7 +380,7 @@ sealed class Shape
             {
                 if (reader.Type == Brt.ACBegin)
                     mark = ReadMark(reader);
-                else if (Known(reader.Type) is { } child)
+                else if (Known(reader) is { } child)
                 {
                     child.Read(reader, markup, context, mark);
                     mark = null;

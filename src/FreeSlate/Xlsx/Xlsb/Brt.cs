@@ -836,6 +836,9 @@ static class Brt
     public const int RevisionPtr = 3073;
     public const int BeginDynamicArrayPr = 4096;
     public const int EndDynamicArrayPr = 4097;
+    // Named otherwise in the specification (BeginSXView16, 1064); Excel writes these.
+    public const int BeginSXViewDefaults = 5000;
+    public const int EndSXViewDefaults = 5001;
     public const int BeginRichValueBlock = 5002;
     public const int EndRichValueBlock = 5003;
     public const int BeginRichFilters = 5081;

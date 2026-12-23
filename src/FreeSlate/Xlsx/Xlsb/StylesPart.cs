@@ -35,9 +35,12 @@ static class StylesPart
         "thirdRowSubheading", "pageFieldLabels", "pageFieldValues",
     ];
 
+    /// <summary>The parts of a slicer's style, and the number of the first of them: those of tables, slicers and timelines are numbered on.</summary>
+    internal const int FirstSlicerElement = 0x1C, FirstTimelineElement = 0x24;
+
     internal static readonly string[] SlicerElements =
     [
-        "unselectedItemWithData", "selectedItemWithData", "unselectedItemWithNoData", "selectedItemWithNoData",
+        "unselectedItemWithData", "unselectedItemWithNoData", "selectedItemWithData", "selectedItemWithNoData",
         "hoveredUnselectedItemWithData", "hoveredSelectedItemWithData", "hoveredUnselectedItemWithNoData", "hoveredSelectedItemWithNoData",
     ];
 
@@ -268,7 +271,7 @@ static class StylesPart
                 case Brt.BeginDXFs15:
                     {
                         data.Skip(4);
-                        extension = new StringBuilder("<ext uri=\"{9260A510-F301-46a8-8635-F512D64BE5F5}\" xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"><x15:dxfs count=\"")
+                        extension = new StringBuilder("<ext uri=\"{A0A4C193-F2C1-4fcb-8827-314CF55A85BB}\" xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"><x15:dxfs count=\"")
                             .Append(data.U32().ToString(CultureInfo.InvariantCulture)).Append("\">");
                         break;
                     }
@@ -303,7 +306,7 @@ static class StylesPart
                 case Brt.SlicerStyleElement:
                     {
                         data.Skip(4);
-                        var type = data.I32();
+                        var type = data.I32() - FirstSlicerElement;
                         var dxf = data.U32();
                         extension?.Append("<x14:slicerStyleElement type=\"").Append(type >= 0 && type < SlicerElements.Length ? SlicerElements[type] : "unselectedItemWithData")
                             .Append("\" dxfId=\"").Append(dxf.ToString(CultureInfo.InvariantCulture)).Append("\"/>");
@@ -338,7 +341,7 @@ static class StylesPart
                 case Brt.TimelineStyleElement:
                     {
                         data.Skip(4);
-                        var type = data.I32();
+                        var type = data.I32() - FirstTimelineElement;
                         var dxf = data.U32();
                         extension?.Append("<x15:timelineStyleElement type=\"").Append(type >= 0 && type < TimelineElements.Length ? TimelineElements[type] : "selectionLabel")
                             .Append("\" dxfId=\"").Append(dxf.ToString(CultureInfo.InvariantCulture)).Append("\"/>");

@@ -245,7 +245,8 @@ sealed class StyleRecords
         {
             Shape.WriteMark(records, style, context, 0x1101, "xr9:uid");
             var elements = Items(style, "tableStyleElement");
-            records.Begin(Brt.BeginTableStyle).U16((Flag(style, "pivot", true) ? 2 : 0) | (Flag(style, "table", true) ? 4 : 0)).I32(elements.Count).NullableText(Name(style, "name")).End();
+            // The style of a slicer is one of a table too; the count holds the parts listed with the slicers' styles as well.
+            records.Begin(Brt.BeginTableStyle).U16((Flag(style, "pivot", true) ? 2 : 0) | (Flag(style, "table", true) ? 4 : 0)).I32(Math.Clamp(Whole(style, "count"), elements.Count, 64)).NullableText(Name(style, "name")).End();
             foreach (var element in elements)
             {
                 records.Begin(Brt.TableStyleElement).I32(Place(StylesPart.TableElements, Text(element, "type"), 0)).I32(Whole(element, "size", 1))
@@ -303,28 +304,30 @@ sealed class StyleRecords
     /// <summary>What newer versions of Excel added: the styles of slicers and timelines and the formats these use. Excel writes both lists of styles into every workbook, with the names of the default ones.</summary>
     void Extensions()
     {
+        Formats("dxfs", "x14", 0xE02, Brt.BeginDXF14s, Brt.DXF14, Brt.EndDXF14s);
         records.Begin(Brt.FRTBegin).I32(0xE02).End();
         records.Empty(Brt.BeginStyleSheetExt14);
-        Formats("dxfs", "x14", Brt.BeginDXF14s, Brt.DXF14, Brt.EndDXF14s);
-        Named("slicerStyles", "slicerStyle", "defaultSlicerStyle", "SlicerStyleLight1", StylesPart.SlicerElements, Brt.BeginSlicerStyles, Brt.EndSlicerStyles, Brt.BeginSlicerStyle, Brt.EndSlicerStyle,
-            Brt.BeginSlicerStyleElements, Brt.EndSlicerStyleElements, Brt.SlicerStyleElement);
+        Named("slicerStyles", "slicerStyle", "defaultSlicerStyle", "SlicerStyleLight1", StylesPart.SlicerElements, StylesPart.FirstSlicerElement, Brt.BeginSlicerStyles, Brt.EndSlicerStyles,
+            Brt.BeginSlicerStyle, Brt.EndSlicerStyle, Brt.BeginSlicerStyleElements, Brt.EndSlicerStyleElements, Brt.SlicerStyleElement);
         records.Empty(Brt.EndStyleSheetExt14);
         records.Empty(Brt.FRTEnd);
+        Formats("dxfs", "x15", 0xF03, Brt.BeginDXFs15, Brt.DXF15, Brt.EndDXFs15);
         records.Begin(Brt.FRTBegin).I32(0xF03).End();
         records.Empty(Brt.BeginTimelineStylesheetExt15);
-        Formats("dxfs", "x15", Brt.BeginDXFs15, Brt.DXF15, Brt.EndDXFs15);
-        Named("timelineStyles", "timelineStyle", "defaultTimelineStyle", "TimeSlicerStyleLight1", StylesPart.TimelineElements, Brt.BeginTimelineStyles, Brt.EndTimelineStyles, Brt.BeginTimelineStyle, Brt.EndTimelineStyle,
-            Brt.BeginTimelineStyleElements, Brt.EndTimelineStyleElements, Brt.TimelineStyleElement);
+        Named("timelineStyles", "timelineStyle", "defaultTimelineStyle", "TimeSlicerStyleLight1", StylesPart.TimelineElements, StylesPart.FirstTimelineElement, Brt.BeginTimelineStyles, Brt.EndTimelineStyles,
+            Brt.BeginTimelineStyle, Brt.EndTimelineStyle, Brt.BeginTimelineStyleElements, Brt.EndTimelineStyleElements, Brt.TimelineStyleElement);
         records.Empty(Brt.EndTimelineStylesheetExt15);
         records.Empty(Brt.FRTEnd);
     }
 
-    void Formats(string name, string prefix, int begin, int item, int end)
+    /// <summary>Formats of styles of slicers or timelines. They stand before these styles, for themselves (measured).</summary>
+    void Formats(string name, string prefix, int version, int begin, int item, int end)
     {
         var list = Items("extLst", "ext").Select(e => Child(e, name)).FirstOrDefault(e => e?.Name.NamespaceName == Exchange.Namespace(prefix));
         var formats = Items(list, "dxf");
         if (formats.Count == 0)
             return;
+        records.Begin(Brt.FRTBegin).I32(version).End();
         records.Begin(begin).I32(0).I32(formats.Count).End();
         foreach (var format in formats)
         {
@@ -333,9 +336,10 @@ sealed class StyleRecords
             records.End();
         }
         records.Empty(end);
+        records.Empty(Brt.FRTEnd);
     }
 
-    void Named(string list, string item, string standard, string otherwise, string[] parts, int begin, int end, int beginStyle, int endStyle, int beginElements, int endElements, int element)
+    void Named(string list, string item, string standard, string otherwise, string[] parts, int first, int begin, int end, int beginStyle, int endStyle, int beginElements, int endElements, int element)
     {
         var found = Extension(list);
         records.Begin(begin).I32(0).Text(Name(found, standard) ?? otherwise).End();
@@ -346,7 +350,7 @@ sealed class StyleRecords
             {
                 records.Empty(beginElements);
                 foreach (var one in Items(elements, item + "Element"))
-                    records.Begin(element).I32(0).I32(Place(parts, Text(one, "type"), 0)).I32(Whole(one, "dxfId")).End();
+                    records.Begin(element).I32(0).I32(first + Place(parts, Text(one, "type"), 0)).I32(Whole(one, "dxfId")).End();
                 records.Empty(endElements);
             }
             records.Empty(endStyle);

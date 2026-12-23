@@ -365,9 +365,12 @@ static class FormulaReader
                         break;
                     }
                 case 0x1D:
-                    Skip(rgce, ref i, 4);
-                    Push(Spaces() + "#REF!");
-                    break;
+                    {
+                        // A field or an item of a pivot cache.
+                        var number = U32(rgce, ref i);
+                        Push(Spaces() + (book.Named is { } named && number < named.Count ? named[(int)number] : "#REF!"));
+                        break;
+                    }
                 default:
                     throw Damaged($"token 0x18 0x{eptg:X2}");
             }

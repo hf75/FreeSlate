@@ -71,6 +71,9 @@ sealed class RecordReader(byte[] bytes)
         return true;
     }
 
+    /// <summary>Where the next record begins: what <see cref="Seek"/> takes to come back to it.</summary>
+    public int Next => at;
+
     /// <summary>Goes back to a record's beginning (an <see cref="Offset"/>): the next Read reads it again.</summary>
     public void Seek(int offset) => at = Math.Clamp(offset, 0, bytes.Length);
 }

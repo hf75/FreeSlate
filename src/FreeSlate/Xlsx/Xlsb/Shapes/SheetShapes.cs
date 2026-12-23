@@ -58,7 +58,7 @@ static class SheetShapes
     static readonly Shape PivotSelection = new("pivotSelection", Brt.BeginSxSelect, Brt.EndSxSelect, x =>
     {
         x.Flags(4, "pane" + PaneNames);
-        x.Flags(1, "showHeader label data extendable -4");
+        x.Flags(1, "label data showHeader extendable -4");
         x.Flags(1, "axis/8=|axisRow|axisCol||axisPage||||axisValues");
         x.I32("dimension");
         x.I32("start");
@@ -70,7 +70,7 @@ static class SheetShapes
         x.I32("previousCol");
         x.U16("click");
         x.NullableText("r:id");
-    });
+    }, PivotAreas.Area);
 
     static readonly Shape View = new("sheetView", Brt.BeginWsView, Brt.EndWsView, x =>
     {
@@ -79,24 +79,31 @@ static class SheetShapes
         x.Cell("topLeftCell");
         x.U8("colorId", 64);
         x.Skip(3);
-        x.U16("zoomScale", 100);
+        // A view of pages has its zoom as the one that is shown and as its own.
+        var zoom = x.U16("zoomScale", 100);
         x.U16("zoomScaleNormal");
-        x.U16("zoomScaleSheetLayoutView");
-        x.U16("zoomScalePageLayoutView");
+        x.U16("zoomScaleSheetLayoutView", x.Attribute("view") == "pageBreakPreview" && x.Attribute("zoomScale") != null ? zoom : 0);
+        x.U16("zoomScalePageLayoutView", x.Attribute("view") == "pageLayout" ? zoom : 0);
         x.U32("workbookViewId", null);
     }, Pane, Selection, PivotSelection)
     {
         Marked = 0x1002, Mark = "xr2:uid", Complete = Selected,
     };
 
-    /// <summary>A view with a selection, which Excel writes into every one: without one in markup it is the first cell, in the pane that is active.</summary>
+    /// <summary>
+    /// A view with a selection, which Excel writes into every one: without one in markup it is the first cell, in the
+    /// pane that is active. Of a window that is divided markup leaves out the selection of the first pane where that is
+    /// the first cell, too.
+    /// </summary>
     static XElement Selected(XElement view)
     {
-        if (view.Elements().Any(e => e.Name.LocalName == "selection"))
+        var selections = view.Elements().Where(e => e.Name.LocalName == "selection").ToList();
+        var divided = view.Elements().Any(e => e.Name.LocalName == "pane");
+        if (selections.Count > 0 && (!divided || selections.Any(s => (string?)s.Attribute("pane") is null or "topLeft")))
             return view;
         var copy = new XElement(view);
         var pane = copy.Elements().FirstOrDefault(e => e.Name.LocalName == "pane");
-        var selection = new XElement("selection", pane?.Attribute("activePane") is { } active ? new XAttribute("pane", active.Value) : null);
+        var selection = new XElement("selection", selections.Count == 0 && pane?.Attribute("activePane") is { } active ? new XAttribute("pane", active.Value) : null);
         if (pane != null)
             pane.AddAfterSelf(selection);
         else
@@ -208,8 +215,8 @@ static class SheetShapes
 
     public static readonly Shape Scenarios = new("scenarios", Brt.BeginScenMan, Brt.EndScenMan, x =>
     {
-        x.U16("current");
-        x.U16("show");
+        x.U16("current", 0xFFFF);
+        x.U16("show", 0xFFFF);
         if (!x.Writes)
         {
             if (x.Left > 4)
@@ -252,115 +259,6 @@ static class SheetShapes
         x.Flags(1, "function/8,8=average|count|countNums|max|min|product|stdDev|stdDevp|sum|var|varp");
         x.Flags(1, "leftLabels topLabels link -5");
     }, DataReferences);
-
-    // ----------------------------------------------------------------------------------------------------------------
-    // Filters and sorting
-
-    const string Calendars = "calendarType/32=none|gregorian|gregorianUs|japan|taiwan|korea|hijri|thai|hebrew|gregorianMeFrench|gregorianArabic|gregorianXlitEnglish|gregorianXlitFrench";
-
-    static readonly Shape FilterValue = new("filter", Brt.Filter, 0, x => x.Text("val"));
-
-    static readonly Shape FilterDate = new("dateGroupItem", Brt.AFilterDateGroupItem, 0, x =>
-    {
-        x.U16("year");
-        x.U16("month", 1);
-        x.U32("day", 1);
-        x.U16("hour");
-        x.U16("minute");
-        x.U16("second");
-        x.Skip(6);
-        x.Flags(4, "dateTimeGrouping/32,*=year|month|day|hour|minute|second");
-    });
-
-    static readonly Shape Values = new("filters", Brt.BeginFilters, Brt.EndFilters, x =>
-    {
-        x.Bool32("blank");
-        x.Flags(4, Calendars);
-    }, FilterValue, FilterDate);
-
-    static readonly string[] Signs = ["", "lessThan", "equal", "lessThanOrEqual", "greaterThan", "notEqual", "greaterThanOrEqual"];
-
-    /// <summary>A comparison of a filter: with a number, a truth, a text, or whether there is anything at all.</summary>
-    static void Compared(Exchange x)
-    {
-        var sign = Math.Max(1, Array.IndexOf(Signs, x.Attribute("operator") ?? "equal"));
-        var value = x.Attribute("val") ?? "";
-        if (value.Length == 0 || value == " " && sign == 5)
-            x.Records.U8(value.Length == 0 ? 0x0C : 0x0E).U8(sign).Zeros(8);
-        else if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
-            x.Records.U8(4).U8(sign).F64(number);
-        else
-            x.Records.U8(6).U8(sign).Zeros(8).Text(XString.Decode(value));
-    }
-
-    static readonly Shape Comparison = new("customFilter", Brt.CustomFilter, 0, Compared);
-
-    static readonly Shape Comparisons = new("customFilters", Brt.BeginCustomFilters, Brt.EndCustomFilters, x => x.Bool32("and"), Comparison);
-
-    static readonly Shape Top = new("top10", Brt.Top10Filter, 0, x =>
-    {
-        x.Put(1, Exchange.Gather(x.Element, "!top percent - +5") | (x.Attribute("filterVal") != null ? 4u : 0));
-        x.F64("val");
-        x.F64("filterVal");
-    });
-
-    static readonly Shape Moving = new("dynamicFilter", Brt.DynamicFilter, 0, x =>
-    {
-        x.Records.I32(Math.Max(0, Array.IndexOf(SheetPart.DynamicFilters, x.Attribute("type") ?? "null"))).U8(x.Attribute("val") != null ? 1 : 0);
-        x.F64("val");
-        x.F64("maxVal");
-    });
-
-    static readonly Shape Colored = new("colorFilter", Brt.ColorFilter, 0, x =>
-    {
-        x.U32("dxfId");
-        x.Bool32("cellColor", true);
-    });
-
-    static readonly Shape Iconed = new("iconFilter", Brt.IconFilter, 0, x =>
-    {
-        x.Flags(4, "iconSet/32" + SheetPart.IconValues);
-        x.I32("iconId", -1);
-    });
-
-    static readonly Shape FilterColumn = new("filterColumn", Brt.BeginFilterColumn, Brt.EndFilterColumn, x =>
-    {
-        x.U32("colId", null);
-        x.Flags(2, "hiddenButton ^!showButton -14");
-    }, Values, Comparisons, Top, Moving, Colored, Iconed);
-
-    static readonly Shape SortCondition = new("sortCondition", Brt.BeginSortCond, Brt.EndSortCond, x =>
-    {
-        x.Flags(2, "descending sortBy/4=value|cellColor|fontColor|icon -11");
-        x.Area("ref");
-        switch (x.Attribute("sortBy"))
-        {
-            case "cellColor" or "fontColor":
-                x.U32("dxfId");
-                x.Skip(4);
-                break;
-            case "icon":
-                x.Flags(4, "iconSet/32" + SheetPart.IconValues);
-                x.I32("iconId", -1);
-                break;
-            default:
-                x.Skip(8);
-                break;
-        }
-        x.NullableText("customList");
-    });
-
-    public static readonly Shape SortState = new("sortState", Brt.BeginSortState, Brt.EndSortState, x =>
-    {
-        x.Flags(2, "columnSort caseSensitive sortMethod/1=|stroke -13");
-        x.Area("ref");
-    }, SortCondition);
-
-    /// <summary>The filter of a sheet or a table; that of a sheet holds how its rows are sorted.</summary>
-    public static readonly Shape Filter = new("autoFilter", Brt.BeginAFilter, Brt.EndAFilter, x => x.Area("ref"), FilterColumn, SortState) { Marked = 0x1000 };
-
-    /// <summary>The filter of a table, which has its sorting behind it.</summary>
-    public static readonly Shape TableFilter = new("autoFilter", Brt.BeginAFilter, Brt.EndAFilter, x => x.Area("ref"), FilterColumn) { Marked = 0x1000 };
 
     // ----------------------------------------------------------------------------------------------------------------
     // Merged cells, links, small things
@@ -478,7 +376,7 @@ static class SheetShapes
             | ((string?)splits?.Attribute("ySplit") is not (null or "0") ? 1u << 17 : 0) | ((string?)splits?.Attribute("xSplit") is not (null or "0") ? 1u << 18 : 0));
         var corner = x.Attribute("topLeftCell") is { } text && CellRef.TryParse(text, out var cell) ? cell : default;
         Exchange.Put(x.Records, new RangeRef(corner.Row, corner.Column, corner.Row, corner.Column));
-    }, Pane, Selection, RowBreaks, ColumnBreaks, Margins, PrintOptions, PageSetup, HeaderFooter, TableFilter)
+    }, Pane, Selection, RowBreaks, ColumnBreaks, Margins, PrintOptions, PageSetup, HeaderFooter, FilterShapes.TableFilter)
     {
         Complete = view =>
         {

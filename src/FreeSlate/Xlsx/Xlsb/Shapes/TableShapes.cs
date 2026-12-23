@@ -19,8 +19,8 @@ static class TableShapes
     /// <summary>The formula of a column's cells, or of its total, counted from the first of them.</summary>
     static Shape Calculated(string element, int record, bool total) => new(element, record, 0, x =>
     {
-        x.Flags(1, "- array -6");
-        x.Context.Put(x.Records, XString.Decode(x.Element.Value), TokenPlace.Cell, total ? x.Context.Last : x.Context.Origin.Row, x.Context.Origin.Column);
+        var array = (x.Flags(1, "- array -6") & 2) != 0;
+        x.Context.Put(x.Records, XString.Decode(x.Element.Value), array ? TokenPlace.Array : TokenPlace.Cell, total ? x.Context.Last : x.Context.Origin.Row, x.Context.Origin.Column);
     })
     { Written = true };
 
@@ -93,7 +93,7 @@ static class TableShapes
         x.NullableText("dataCellStyle");
         x.NullableText("totalsRowCellStyle");
         (x.Context.Origin, x.Context.Last) = (new CellRef(area.Row + (int)header, area.Column - 1), area.LastRow);
-    }, SheetShapes.TableFilter, SheetShapes.SortState, new Shape("tableColumns", Brt.BeginListCols, Brt.EndListCols, x => x.Count("tableColumn"), Column), Style, Description)
+    }, FilterShapes.TableFilter, FilterShapes.SortState, new Shape("tableColumns", Brt.BeginListCols, Brt.EndListCols, x => x.Count("tableColumn"), Column), Style, Description)
     {
         Marked = 0x1000,
         Complete = Styled,

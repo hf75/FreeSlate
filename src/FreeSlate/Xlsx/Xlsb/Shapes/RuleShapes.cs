@@ -208,7 +208,18 @@ static class RuleShapes
         for (var i = 1; i <= 2; i++)
             x.Context.Put(x.Records, Compared(x, i), Place(x, i), first.Row, first.Column);
     })
-    { Marked = 0x1000 };
+    {
+        Marked = 0x1000,
+        Before = x =>
+        {
+            // The list as newer versions read it, beside the one for those before them.
+            if (x.Element.Descendants(XName.Get("list", SheetPart.ListNamespace)).FirstOrDefault()?.Value is not { } list)
+                return;
+            Shape.Alternate(x.Records, 0xD);
+            x.Records.Begin(Brt.DValList).Text(XString.Decode(list)).End();
+            x.Records.Empty(Brt.ACEnd);
+        },
+    };
 
     public static readonly Shape Validations = new("dataValidations", Brt.BeginDVals, Brt.EndDVals, x => Prompts(x, "dataValidation"), Validation);
 
@@ -279,11 +290,7 @@ static class RuleShapes
     })
     { Written = true };
 
-    static readonly Shape NewScale = new("x14:colorScale", Brt.BeginColorScale14, Brt.EndColorScale14, x =>
-    {
-        x.Header();
-        x.Context.Colors = null;
-    }, NewPoint(false), NewColorOf("color"), NewColor);
+    static readonly Shape NewScale = new("x14:colorScale", Brt.BeginColorScale14, Brt.EndColorScale14, x => x.Context.Colors = null, NewPoint(false), NewColorOf("color"), NewColor);
 
     const string BarFlags = "border !gradient ^negativeBarColorSameAsPositive ^!negativeBarBorderColorSameAsPositive -12";
 

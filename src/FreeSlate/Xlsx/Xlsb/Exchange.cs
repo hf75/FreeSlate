@@ -46,6 +46,9 @@ sealed partial class Exchange
     /// <summary>Whether an element is written as a record; else a record is read.</summary>
     public bool Writes => records != null;
 
+    /// <summary>What reads the records: for what a record needs of those behind it.</summary>
+    public RecordReader? Reader { get; init; }
+
     /// <summary>The element that is written; an empty one when a record is read.</summary>
     public XElement Element { get; private set; }
 
@@ -108,12 +111,15 @@ sealed partial class Exchange
         ["x16r2"] = "http://schemas.microsoft.com/office/spreadsheetml/2015/02/main",
         ["xda"] = "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray",
         ["xlrd"] = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata",
+        ["xlrd2"] = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2",
         ["xcalcf"] = "http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures",
         ["xlwcv"] = "http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion",
         ["xpdl"] = "http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout",
         ["xxl21"] = "http://schemas.microsoft.com/office/spreadsheetml/2021/extlinks2021",
         ["xxlnp"] = "http://schemas.microsoft.com/office/spreadsheetml/2019/extlinksprops",
         ["xlecs"] = "http://schemas.microsoft.com/office/spreadsheetml/2023/externalCodeService",
+        ["xxpvi"] = "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo",
+        ["xlpdsc"] = "http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean",
         ["xm"] = "http://schemas.microsoft.com/office/excel/2006/main",
         ["mc"] = "http://schemas.openxmlformats.org/markup-compatibility/2006",
         ["xml"] = XNamespace.Xml,
@@ -352,20 +358,20 @@ sealed partial class Exchange
             markup!.Attr(attribute, read.ToString("X4", CultureInfo.InvariantCulture));
     }
 
-    /// <summary>The newer hash of a password: the lengths of the hash and the salt, the algorithm's name, both of them.</summary>
+    /// <summary>The newer hash of a password, the salt it was made with and the algorithm's name; nothing of them where there is no password.</summary>
     public void Hash(string algorithm, string hash, string salt)
     {
         if (records != null)
         {
             var (h, s) = (Binary(hash), Binary(salt));
-            records.I32(h.Length).I32(s.Length);
-            Text(algorithm);
-            records.Bytes(h).Bytes(s);
+            records.I32(h.Length).Bytes(h).I32(s.Length).Bytes(s);
+            NullableText(algorithm);
             return;
         }
-        var lengths = (I32(null), I32(null));
-        Text(algorithm);
-        markup!.Attr(hash, Convert.ToBase64String(Take(lengths.Item1))).Attr(salt, Convert.ToBase64String(Take(lengths.Item2)));
+        var made = Take(I32(null)).ToArray();
+        var salted = Take(I32(null)).ToArray();
+        if (NullableText(algorithm) != null || made.Length > 0)
+            markup!.Attr(hash, Convert.ToBase64String(made)).Attr(salt, Convert.ToBase64String(salted));
     }
 
     byte[] Binary(string attribute)
@@ -389,7 +395,8 @@ sealed partial class Exchange
     /// <param name="Otherwise">What a missing attribute stands for; -1 where it is always written.</param>
     /// <param name="Opposite">The bit says the opposite of the attribute.</param>
     /// <param name="Values">The attribute's values by their numbers; null for a flag or a number.</param>
-    readonly record struct Bits(string? Name, int Size, long Otherwise, bool Opposite, string[]? Values);
+    /// <param name="There">The bit says whether the attribute is there at all: its value follows in the record.</param>
+    readonly record struct Bits(string? Name, int Size, long Otherwise, bool Opposite, string[]? Values, bool There = false);
 
     static readonly ConcurrentDictionary<string, Bits[]> described = new(StringComparer.Ordinal);
 
@@ -405,6 +412,11 @@ sealed partial class Exchange
                 continue;
             }
             var opposite = field[0] == '^';
+            if (field[opposite ? 1 : 0] == '?')
+            {
+                bits.Add(new Bits(field[(opposite ? 2 : 1)..], 1, 0, opposite, null, There: true));
+                continue;
+            }
             var standard = field[opposite ? 1 : 0] == '!';
             var name = field[((opposite ? 1 : 0) + (standard ? 1 : 0))..];
             if (name.IndexOf('/') is not (> 0 and var slash))
@@ -439,7 +451,9 @@ sealed partial class Exchange
             var value = field.Otherwise < 0 ? 0 : field.Otherwise;
             if (field.Name != null && element != null && Attribute(element, field.Name) is { } text)
             {
-                if (field.Values != null)
+                if (field.There)
+                    value = 1;
+                else if (field.Values != null)
                     value = Array.IndexOf(field.Values, text) is >= 0 and var index ? index : value;
                 else if (field.Size == 1)
                     value = Truth(text) ? 1 : 0;
@@ -466,7 +480,8 @@ sealed partial class Exchange
     /// <c>name</c> is a flag that is false where the attribute is missing, <c>!name</c> one that is true then,
     /// <c>^name</c> one whose bit says the opposite; <c>name/3</c> a number in three bits, <c>name/3,1</c> one that is 1
     /// where it is missing (and <c>name/3,*</c> one that is always written); <c>name/2=a|b|c</c> one of the values
-    /// listed; <c>-5</c> five bits that say nothing, <c>+5</c> five that are always set.
+    /// listed; <c>?name</c> says that the attribute is there, whose value follows (see <see cref="Optional"/>);
+    /// <c>-5</c> five bits that say nothing, <c>+5</c> five that are always set.
     /// </summary>
     public ulong Flags(int size, string fields)
     {
@@ -488,7 +503,9 @@ sealed partial class Exchange
             bit += field.Size;
             if (field.Opposite)
                 value ^= 1;
-            if (field.Name == null || value == field.Otherwise)
+            if (field.There && value != 0)
+                (there ??= []).Add(field.Name!);
+            if (field.Name == null || field.There || value == field.Otherwise)
                 continue;
             if (field.Values == null)
                 markup!.Attr(field.Name, value);
@@ -497,6 +514,15 @@ sealed partial class Exchange
         }
         return bits;
     }
+
+    /// <summary>The attributes the flags read so far say are there.</summary>
+    HashSet<string>? there;
+
+    /// <summary>Whether an attribute is there: the element that is written has it, or the flags of the record that is read say so ("?name").</summary>
+    public bool Has(string attribute) => Writes ? Attribute(attribute) != null : there != null && there.Contains(attribute);
+
+    /// <summary>A text that is in the record only where flags before it say so ("?name").</summary>
+    public string? Optional(string attribute) => Has(attribute) ? Text(attribute) : null;
 
     /// <summary>Flags that say which of some attributes are there, each a bit from the lowest on; what they say is given back.</summary>
     public ulong There(int size, string attributes)

@@ -12,29 +12,30 @@ namespace XlsxCheck.Binary;
 public sealed class BinaryCommand : ICheckCommand
 {
     public string Name => "xlsbwrite";
-    public string Help => "[records] [part of a name …] [--part=…] [--show=N] [--keep=folder]: writes workbooks as .xlsb; records: against the records of Excel's own .xlsb of the same workbooks";
+    public string Help => "[records|made|ask] [part of a name …] [--part=…] [--show=N] [--keep=folder]: writes workbooks as .xlsb; records: against the records of Excel's own .xlsb of the same workbooks; made: of those Excel made for it (ask)";
 
     public int Run(List<string> words, List<string> options)
     {
         string? Option(string name) => options.Find(o => o.StartsWith($"--{name}=", StringComparison.Ordinal))?[(name.Length + 3)..];
         var show = Option("show") is { } s ? int.Parse(s) : 2;
-        var what = words.Count > 0 && words[0] is "records" ? words[0] : "records";
+        var what = words.Count > 0 && words[0] is "records" or "made" or "ask" ? words[0] : "records";
         var filters = words.Where(w => w != what).ToList();
         return what switch
         {
-            _ => Records(filters, show, Option("part") is { } parts ? [.. parts.Split(',')] : [], Option("keep")),
+            "ask" when OperatingSystem.IsWindows() => FeatureBooks.Run(filters),
+            "made" when OperatingSystem.IsWindows() => Records([.. FeatureBooks.Made().Select(n => (n, FeatureBooks.Folder(n)))], filters, show, Option("part") is { } parts ? [.. parts.Split(',')] : [], Option("keep")),
+            _ => Records([.. XlsbBooks.Chosen().Select(n => (n, XlsbBooks.Folder("corpus/" + n)))], filters, show, Option("part") is { } parts ? [.. parts.Split(',')] : [], Option("keep")),
         };
     }
 
-    static int Records(List<string> filters, int show, List<string> parts, string? keep)
+    static int Records(List<(string Name, string Folder)> chosen, List<string> filters, int show, List<string> parts, string? keep)
     {
         var compare = new RecordCompare(show, parts);
         var (books, failed) = (0, 0);
         var time = Stopwatch.StartNew();
         var others = new Dictionary<string, (int Count, string First)>(StringComparer.Ordinal);
-        foreach (var name in XlsbBooks.Chosen().Where(n => filters.Count == 0 || filters.Any(f => n.Contains(f, StringComparison.OrdinalIgnoreCase))))
+        foreach (var (name, folder) in chosen.Where(n => filters.Count == 0 || filters.Any(f => n.Name.Contains(f, StringComparison.OrdinalIgnoreCase))))
         {
-            var folder = XlsbBooks.Folder("corpus/" + name);
             var (source, excel) = (Path.Combine(folder, "excel.xlsx"), Path.Combine(folder, "excel.xlsb"));
             if (!File.Exists(source) || !File.Exists(excel))
                 continue;

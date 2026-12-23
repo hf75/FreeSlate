@@ -28,6 +28,13 @@ sealed partial class SheetRecords
         (this.writer, this.sheet, this.root, context) = (writer, sheet, root, writer.Context);
         // What markup gives in several versions is taken in the one this format can hold.
         root.ReplaceNodes(Exchange.Children(root).ToList());
+        // The controls of forms stand in the old drawing alone. Only markup says the same once more, in parts of its own.
+        if (Section("controls") is { } controls && sheet.Part is { } part)
+        {
+            controls.ReplaceNodes(Exchange.Children(controls).Where(c => Exchange.Attribute(c, "r:id") is not { } id || sheet.Workbook.Package.Relationship(part, id)?.Is("ctrlProp") != true).ToList());
+            if (!controls.HasElements)
+                controls.Remove();
+        }
     }
 
     /// <summary>A sheet with cells.</summary>
@@ -114,7 +121,7 @@ sealed partial class SheetRecords
         Data();
         Put(SheetShapes.FullCalculation);
         Protection();
-        Put(SheetShapes.ProtectedRanges, SheetShapes.Scenarios, SheetShapes.Filter, SheetShapes.SortState, SheetShapes.Consolidation, SheetShapes.CustomViews,
+        Put(SheetShapes.ProtectedRanges, SheetShapes.Scenarios, FilterShapes.Filter, FilterShapes.SortState, SheetShapes.Consolidation, SheetShapes.CustomViews,
             SheetShapes.MergedCells, SheetShapes.Phonetic, RuleShapes.Format, RuleShapes.Validations, SheetShapes.Links);
         Put(SheetShapes.PrintOptions, always: true);
         Put(SheetShapes.Margins, always: true);
