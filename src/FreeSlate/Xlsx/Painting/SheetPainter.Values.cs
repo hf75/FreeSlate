@@ -221,7 +221,7 @@ abstract partial class SheetPainter
     }
 
     /// <summary>How thick the horizontal lines of a check box are, of the thickness its size calls for.</summary>
-    protected virtual double BoxLine(double thickness) => thickness;
+    protected virtual double CheckBoxLine(double thickness) => thickness;
 
     /// <summary>How far the bottom of a check box stands below the baseline of texts in the cell's font: as far as its letters reach, on paper 4 pixels less.</summary>
     protected virtual int BoxDrop(CellFont font) => Vertical(font).Descent + Shift;
@@ -327,7 +327,7 @@ abstract partial class SheetPainter
         Corners(0, 0, side / 6, false);
         if (!ticked)
         {
-            Corners(line, BoxLine(line), side / 6 - line, true);
+            Corners(line, CheckBoxLine(line), side / 6 - line, true);
             return path.ToString();
         }
         var (half, a) = (line / 2, line / 2 / Math.Sqrt(2));

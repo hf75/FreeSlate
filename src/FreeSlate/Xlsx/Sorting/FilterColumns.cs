@@ -182,7 +182,7 @@ static class FilterColumns
     }
 
     /// <summary>A date group as files write it: its parts down to its own, then its grouping.</summary>
-    static XElement Item(XNamespace ns, DateGroup group)
+    internal static XElement Item(XNamespace ns, DateGroup group)
     {
         var (date, level) = (group.Date, group.Grouping);
         var item = new XElement(ns + "dateGroupItem", new XAttribute("year", date.Year.ToString(CultureInfo.InvariantCulture)));
@@ -381,8 +381,8 @@ static class FilterColumns
             };
         }
 
-        /// <summary>Whether a row's cell, or the field in it, holds nothing or an empty text.</summary>
-        public bool IsBlank(int row) => Held(row, condition: false) is { Rich: null } value && (value.IsEmpty || value.IsText && value.Text.Length == 0);
+        /// <summary>Whether a row's cell, or the field in it, holds nothing or a text of nothing but blanks.</summary>
+        public bool IsBlank(int row) => Held(row, condition: false) is { Rich: null } value && (value.IsEmpty || value.IsText && value.Text.AsSpan().Trim(' ').Length == 0);
 
         /// <summary>The number format a row's value is shown in.</summary>
         public NumberFormat Format(int row)
@@ -442,6 +442,9 @@ static class FilterColumns
     ];
 
     internal static string DynamicName(DynamicFilter filter) => DynamicNames[(int)filter];
+
+    /// <summary>The period or average a name in files stands for; null for a name of none.</summary>
+    internal static DynamicFilter? DynamicKind(string name) => Array.IndexOf(DynamicNames, name) is >= 0 and var index ? (DynamicFilter)index : null;
 
     // ---------------------------------------------------------------- testing
 
@@ -511,7 +514,8 @@ static class FilterColumns
     /// <summary>
     /// A values filter: the cells shown as one of the values, in their number formats and the workbook's language,
     /// letters in either case alike (measured: 1,50 keeps 1.5 shown with 0.00 in German, WAHR keeps TRUE, 1.50 and TRUE
-    /// keep nothing there; apple keeps apple, not apple pie); empty cells where blank is set; dates in the groups. The values
+    /// keep nothing there; apple keeps apple, not apple pie), blanks around the text left out (East keeps "  East", and a
+    /// cell of blanks alone is an empty one); empty cells where blank is set; dates in the groups. The values
     /// of a filter by a field are patterns with wildcards for texts (*a* keeps Germany and France, measured; read from a file Excel
     /// takes them by the letter, since it writes a condition =*a* as the value *a*), and blank keeps no cell that has not the field.
     /// </summary>
@@ -530,7 +534,7 @@ static class FilterColumns
                 if (child.Attribute("key") != null && value.AsSpan().IndexOfAny('*', '?') >= 0)
                     patterns.Add(new Wildcards(value));
                 else
-                    values.Add(value);
+                    values.Add(value.Trim(' '));
             }
             else if (child.Name.LocalName == "filter" && (string?)child.Attribute("blank") is "1" or "true")
                 blanks = true;
@@ -541,7 +545,7 @@ static class FilterColumns
         {
             if (asked.IsBlank(row))
                 return blanks;
-            if (values.Count > 0 && asked.Text(row) is { } shown)
+            if (values.Count > 0 && asked.Text(row)?.Trim(' ') is { } shown)
             {
                 foreach (var text in values)
                 {
@@ -770,7 +774,7 @@ static class FilterColumns
     /// The days of a period counted from today, its first and the first after it (measured on Monday 2026-12-21: this
     /// week from Sunday 46376 to 46383, this quarter 46296 to 46388, the year to date 46023 to 46378).
     /// </summary>
-    static (int From, int To) Period(Workbook book, DynamicFilter kind)
+    internal static (int From, int To) Period(Workbook book, DynamicFilter kind)
     {
         var now = book.Clock?.Invoke() ?? DateTime.Now;
         var date1904 = book.Date1904;

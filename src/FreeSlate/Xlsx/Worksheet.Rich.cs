@@ -27,7 +27,7 @@ public sealed partial class Worksheet
     {
         Load();
         var found = new List<(int Row, int Column, string Text)>();
-        foreach (var (r, c) in Held([Checked(range)]))
+        foreach (var (r, c) in Present([Checked(range)]))
         {
             if (this[r, c].Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } rich && !HasFormula(r, c))
                 found.Add((r, c, RichShown.Text(rich, Workbook.Culture, Workbook.Date1904)));

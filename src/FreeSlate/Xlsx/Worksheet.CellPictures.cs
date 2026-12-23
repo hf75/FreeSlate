@@ -105,7 +105,7 @@ public sealed partial class Worksheet
         Drawable();
         Checked(range);
         var found = new List<(CellRef Cell, int Nth, CellPicture Picture, byte[] File, (double Width, double Height) Size)>();
-        foreach (var column in Held([range]).Where(c => this[c].Rich?.Picture != null).GroupBy(c => c.Column).OrderBy(c => c.Key))
+        foreach (var column in Present([range]).Where(c => this[c].Rich?.Picture != null).GroupBy(c => c.Column).OrderBy(c => c.Key))
         {
             var nth = 0;
             foreach (var cell in column)

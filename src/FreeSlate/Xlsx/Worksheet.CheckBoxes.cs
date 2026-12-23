@@ -103,7 +103,7 @@ public sealed partial class Worksheet
             RangeEditor.Refuse(this, range, merges: true, contents: true);
         }
         var boxes = Workbook.Styles.HasCheckBoxes ? BoxesIn(selection) : [];
-        var unticked = boxes.Count > 0 && !Held(selection).Any(c => this[c.Row, c.Column] is var value
+        var unticked = boxes.Count > 0 && !Present(selection).Any(c => this[c.Row, c.Column] is var value
             && (HasFormula(c.Row, c.Column) || !value.IsLogical || value.Logical || Style(c.Row, c.Column).Control != CellControl.CheckBox));
         foreach (var range in selection)
             ClearCells(range, CellClear.Contents);
@@ -209,7 +209,7 @@ public sealed partial class Worksheet
     static int First(Row row, int column) => row.Find(column) is var at && at < 0 ? ~at : at;
 
     /// <summary>The cells of ranges that hold something.</summary>
-    IEnumerable<CellRef> Held(IReadOnlyList<RangeRef> ranges)
+    IEnumerable<CellRef> Present(IReadOnlyList<RangeRef> ranges)
     {
         foreach (var range in ranges)
         {
