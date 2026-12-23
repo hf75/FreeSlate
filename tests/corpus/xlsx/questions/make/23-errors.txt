@@ -35,7 +35,7 @@ set A1 9
 ignore A1 9
 == a misleading format
 set A1 =YEAR(B1)
-format A1 number=dd/mm/yyyy
+format A1 number=yyyy
 ignore A1 10
 == a check the cell does not fail
 set A1 5

@@ -583,7 +583,7 @@ areas:
           program's options, with Excel's defaults. IgnoreErrors writes the element, whose ranges follow edits and
           lose cells that get another content. The rules are in Checking/CellChecks.cs, held against Range.Errors on
           753 small sheets with 5,480 failed checks (`XlsxCheck errorchecks`: all as Excel but for six answers named
-          there), what ignoring does to the file in 55 blocks of `XlsxCheck made`. Only cells that are asked about are
+          there), what ignoring does to the file in 54 blocks of `XlsxCheck made`. Only cells that are asked about are
           looked at. The order in which NextError goes, row by row, is not measured: Excel's command is a dialog.
         office: >-
           Marked is a formula in error unless it calls NA() and gives #N/A; a text that is a date with a year of two
@@ -3510,6 +3510,12 @@ areas:
           in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and
           filter buttons, formulas instead of values, the green corners of error checks. Right-to-left sheets and the
           page views are still to do.
+        office: >-
+          The green corner of a failed check is 6 pixels large and as many as the zoom makes of them, in a narrow
+          column two less than it is wide; it lies over fills and the corner of a note, under texts and borders. In a
+          row above a line of medium width or more the texts at the bottom and the row's number stand a pixel higher
+          (as many as the zoom makes of it), texts of more lines two; the number stands on the baseline of the row's
+          texts, turned ones not counted.
 
       - id: engine.pagination
         title: Print pagination

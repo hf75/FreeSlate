@@ -163,11 +163,12 @@ sealed class WindowPainter
         }
     }
 
-    /// <summary>The marks in the corners of the cells, under what the cells show: of errors, of notes and of threads.</summary>
+    /// <summary>
+    /// The marks in the corners of the cells, under what the cells show: of notes, of threads, and of errors, which lie
+    /// over the others where a column is too narrow for both.
+    /// </summary>
     void Corners(Track rows, Track columns)
     {
-        if (device.Sheet.ShowsErrors)
-            Errors(rows, columns);
         foreach (var (key, thread) in device.Notes.Select(k => (k, false)).Concat(device.Threads.Select(k => (k, true))))
         {
             var cell = Grid.Cell(key);
@@ -182,6 +183,8 @@ sealed class WindowPainter
                 return (right - 1 - wide, wide);
             });
         }
+        if (device.Sheet.ShowsErrors)
+            Errors(rows, columns);
     }
 
     /// <summary>The buttons of filters, over the cells.</summary>
@@ -254,7 +257,8 @@ sealed class WindowPainter
                 if (range.IsWholeColumns && range.IsWholeRows)
                     return;
                 var (x, y) = (range.IsWholeRows ? left - 1 : right - 3, range.IsWholeColumns ? top - 1 : bottom - 3);
-                Rect(x - 1, y - 1, 7, 7, colors.Ground);
+                // White lies above it and left of it alone: the lines and marks on its other sides go on.
+                Rect(x - 1, y - 1, 6, 6, colors.Ground);
                 Rect(x, y, 5, 5, colors.Selection);
             }));
         }
@@ -333,7 +337,9 @@ sealed class WindowPainter
             {
                 if (state != Part.None)
                     Rect(left, from, at.HeadingWidth - 1, to - 1 - from, state == Part.Whole ? colors.WholeHeading : colors.SelectedHeading);
-                Label((track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture), left, cellsLeft - 1, to - 1 - device.LeastGap, from, to - 1,
+                // The number stands on the baseline of the row's texts (measured beside texts of 20 points).
+                var baseline = to - 1 - device.Foot(track.Lines[i]) - device.RowGaps.GetValueOrDefault(track.Lines[i], device.LeastGap);
+                Label((track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture), left, cellsLeft - 1, baseline, from, to - 1,
                     device.IsFiltered(track.Lines[i]) ? colors.FilteredRow : state != Part.None ? colors.Selection : colors.HeadingText);
             }, (place, state) => Fade(place, left, cellsLeft - 1, vertical: false, state))));
         }

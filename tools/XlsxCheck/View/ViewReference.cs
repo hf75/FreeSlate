@@ -75,6 +75,9 @@ public static class ViewReference
         // Excel looks for errors in its spare time, some seconds after a sheet is shown: the pictures of the own workbooks
         // wait until a cell that fails a check has its green corner.
         using var ours = name.StartsWith("view/", StringComparison.Ordinal) ? FreeSlate.Workbook.Open(Repo.File(name), Repo.Password(name)) : null;
+        // The width of columns nobody gave one hangs on the language.
+        if (ours != null)
+            ours.Culture = FreeSlate.Xlsx.Culture.Get(System.Globalization.CultureInfo.CurrentCulture.Name);
         try
         {
             window.WindowState = -4143; // xlNormal

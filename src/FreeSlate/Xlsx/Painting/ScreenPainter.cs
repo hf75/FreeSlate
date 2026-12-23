@@ -50,6 +50,8 @@ sealed class ScreenPainter : SheetPainter
         // The marks in the cells' corners lie under their texts and borders (measured).
         items.AddRange(corners);
         Texts();
+        for (var i = 0; i < rows.Length; i++)
+            Screen.RowGaps[rows[i]] = RowGap(i);
         var texts = items;
         items = under;
         var borders = Borders();
@@ -244,6 +246,8 @@ sealed class ScreenPainter : SheetPainter
     protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
 
     protected override int LeastGap => Screen.LeastGap;
+
+    protected override int Foot(int row) => Screen.Foot(row);
 
     protected override int Raised(int pixels) => pixels / 2;
 
