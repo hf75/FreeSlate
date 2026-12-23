@@ -41,9 +41,6 @@ public sealed partial class ChartRenderer
     /// <summary>The names of an axis, and the length each may have.</summary>
     readonly Dictionary<AxisLayout, (List<ExcelName> Names, double Room)> excelNames = [];
 
-    /// <summary>The highest number of values in a bin, whose axis has no steps below one; null where the columns are not bins.</summary>
-    double? excelCounts;
-
     // ---------------------------------------------------------------- letters
 
     /// <summary>
@@ -141,15 +138,16 @@ public sealed partial class ChartRenderer
     /// <summary>
     /// The plot area, the steps of its axes and the way their names fit.
     /// <para>The steps are chosen before the axes' titles take their room and before it is known how the names fit: as many as
-    /// lines of the chart's own letters go into the height over one row of names, at most ten. An axis whose labels then
-    /// stand closer than 0.96 of their line loses them all, with the room they had (its grid lines stay); where they stand
-    /// closer than their size and 2 pt they are not shown, but keep it (measured: 10.44 and 10.72 pt between labels of 9 pt).</para>
-    /// <para>The names stand in one row while the widest and 1.1 pt go into a category's width, else they are put in two, the
-    /// first in the lower, or turned, by how often the widest goes into that width (see ExLabels). There no name counts longer
-    /// than a third of the chart's height below the plot's top; in two rows it may be as wide as its share of the chart's
-    /// width, too. Longer ones are wrapped there and show their first line with "…". All of this is done twice: with the
-    /// width of the whole room, and with what the labels leave of it, when names that would reach over the edges move the
-    /// plot's sides in. </para>
+    /// lines of the chart's own letters go into the height over one row of names, at most ten. Only names that stand upright
+    /// make Excel choose them anew, for the height that is left. An axis whose labels then stand closer than 0.96 of their
+    /// line loses them all, with the room they had (its grid lines stay); where they stand closer than their size and 2 pt
+    /// they are not shown, but keep it (measured: 10.44 and 10.72 pt between labels of 9 pt).</para>
+    /// <para>The names stand in one row, in two, the first in the lower, or turned (see ExcelTurn). In all but one row no name
+    /// counts longer than a third of the chart's height below the plot's top; in two it may be as wide as its share of the
+    /// chart's width, too. Longer ones are wrapped there and show their first line with "…". All of this is done twice: with
+    /// the width of the whole room, and with what the labels leave of it once names that would reach over the edges have moved
+    /// the plot's sides in, which they keep where the second pass turns the names another way. The second pass is left out
+    /// where the names take so much of the height that an axis loses its labels.</para>
     /// </summary>
     /// <param name="room">The room of the plot with its labels before the axes' titles take theirs.</param>
     /// <param name="outer">What the titles leave of it.</param>
@@ -168,7 +166,7 @@ public sealed partial class ChartRenderer
         var high = room.H - head - (names == null ? 0 : line + ExcelLabelGap - ExcelNameBleed);
         var step = LineHeight(Style(model.ChartSpace.Element(Ns.C + "txPr"), "valueAxis"));
         foreach (var axis in axes.Where(a => a.Axis.IsValue))
-            ScaleValueAxis(axis, axis.Axis.Horizontal ? room.W : high, interval: excelCounts is { } most && !Right(axis) ? Math.Max(step, high / Math.Max(1, Math.Ceiling(most * 1.05))) : step);
+            ScaleValueAxis(axis, axis.Axis.Horizontal ? room.W : high, interval: step);
 
         // What the numbers beside the plot take, or only their distance once they are gone.
         var gone = new HashSet<AxisLayout>();
@@ -177,23 +175,36 @@ public sealed partial class ChartRenderer
               + (UnitLabel(axis.Axis) is { } unit ? LineHeight(unit.Style) + UnitLabelColumn : 0);
         double Side(bool right) => values.Where(v => Right(v) == right).Select(Beside).DefaultIfEmpty(0).Max();
 
-        // Where the plot has to begin and to end for the names to stay on the chart: after both passes, and after the first.
+        // Where the plot has to begin and to end for the names to stay on the chart.
         var (from, to) = (room.X, room.Right);
-        var (firstFrom, firstTo) = (from, to);
-        var foot = 0.0;
-        if (names != null)
+        var (foot, bottom) = (0.0, outer.Bottom);
+        double Apart(AxisLayout axis) => (bottom - outer.Y - head) / Math.Max(1, axis.Labels.Count - 1);
+        void Settle()
+        {
+            bottom = outer.Bottom - foot;
+            foreach (var axis in values)
+            {
+                if (names is { ExMode: ExLabelMode.Rotated, Rotation: -90 })
+                    ScaleValueAxis(axis, bottom - outer.Y - head, interval: step);
+                if (axis.HasLabels && axis.Labels.Count > 1 && Apart(axis) < 0.96 * LineHeight(axis.Style))
+                    gone.Add(axis);
+            }
+        }
+        if (names == null)
+            Settle();
+        else
         {
             var count = Math.Max(1, names.Categories);
             var longest = Math.Max(line, (height - room.Y - head) / 3);
             var share = (room.W + 2 * ExcelNumberBleed) / count;
-            var widest = names.Names.Max(n => Width(n, names.Style));
+            var widths = names.Names.Select(n => Width(n, names.Style)).ToList();
+            var widest = widths.Max();
+            var pair = widths.Zip(widths.Skip(1), (a, b) => (a + b) / 2).DefaultIfEmpty(0).Max();
             var cuts = ExcelCuts(names.Axis.TxPr);
-            for (var pass = 0; pass < 2; pass++)
+            for (var pass = 0; pass == 0 || pass == 1 && gone.Count == 0; pass++)
             {
                 var slot = Math.Max(0.1, (pass == 0 ? room.W : Math.Min(room.Right - Side(true), to) - Math.Max(room.X + Side(false), from)) / count);
-                // Turned by 60 degrees up to 2.36 times the width at least, by 90 from 2.53 times on.
-                var often = Math.Max(1.001, Math.Min(widest, longest) / slot);
-                (names.ExMode, names.Rotation) = widest + 1.1 <= slot ? (ExLabelMode.Straight, 0) : ExLabels(often is > 2 and <= 2.45 ? 2 : often, 1);
+                (names.ExMode, names.Rotation) = ExcelTurn(widest, pair, longest, line, slot);
                 var allowed = names.ExMode switch { ExLabelMode.Straight => slot, ExLabelMode.Staggered => Math.Max(longest, share), _ => longest };
                 var fitted = names.Names.Select(n => ExcelNameOf(n, names.Style, allowed, cuts)).ToList();
                 excelNames[names] = (fitted, allowed);
@@ -204,7 +215,7 @@ public sealed partial class ChartRenderer
                     ExLabelMode.Straight => line,
                     ExLabelMode.Staggered => 2 * line,
                     _ => fitted.Max(Long) * Math.Sin(a) + line * Math.Cos(a),
-                };
+                } + ExcelLabelGap - ExcelNameBleed;
                 for (var i = 0; i < fitted.Count && names.ExMode != ExLabelMode.Straight; i++)
                 {
                     var length = Long(fitted[i]);
@@ -216,27 +227,41 @@ public sealed partial class ChartRenderer
                     else
                         from = Math.Max(from, room.X - ExcelNumberBleed + length * Math.Cos(a) + line / 2 * Math.Sin(a) - slot * (i + 0.5));
                 }
-                if (pass == 0)
-                    (firstFrom, firstTo) = (from, to);
+                Settle();
             }
-            foot += ExcelLabelGap - ExcelNameBleed;
         }
 
-        var bottom = outer.Bottom - foot;
-        foreach (var axis in values.Where(v => v.HasLabels && v.Labels.Count > 1))
-        {
-            var apart = (bottom - outer.Y - head) / (axis.Labels.Count - 1);
-            if (apart < 0.96 * LineHeight(axis.Style))
-                gone.Add(axis);
-            if (apart < Math.Max(0.96 * LineHeight(axis.Style), axis.Style.Size + 2))
-                axis.Labels = [];
-        }
+        foreach (var axis in values.Where(v => v.HasLabels && v.Labels.Count > 1 && (gone.Contains(v) || Apart(v) < v.Style.Size + 2)).ToList())
+            axis.Labels = [];
         // The half line above the plot stays while one of the axes has labels, that of an axis without them, too.
-        if (gone.Count > 0)
-            (head, from, to) = (values.All(v => !v.HasLabels || gone.Contains(v)) ? 0 : head, firstFrom, firstTo);
+        if (gone.Count > 0 && values.All(v => !v.HasLabels || gone.Contains(v)))
+            head = 0;
         var left = Math.Max(room.X + Side(false), from) + outer.X - room.X;
         var right = Math.Min(room.Right - Side(true), to) + outer.Right - room.Right;
         return new Box(left, outer.Y + head, Math.Max(1, right - left), Math.Max(1, bottom - outer.Y - head));
+    }
+
+    /// <summary>
+    /// How names stand below their axis: in one row while the widest goes into a category's width and neighbors keep 1.5 pt
+    /// between them (measured: twelve equal ones of 17.91 pt in 19.18 pt do not, one of 37.14 pt among shorter ones in 38.30 pt
+    /// does); in two up to 1.3 times that width (1.257 stand in two, 1.331 do not); else turned by the first of 30 and 60
+    /// degrees at which the longest is at most 1.6 times as wide as a category (1.595 stand at 30 degrees, 1.614 at 60; 1.49
+    /// at 60, 1.63 at 90), and upright where neither will do.
+    /// </summary>
+    static (ExLabelMode Mode, double Rotation) ExcelTurn(double widest, double pair, double longest, double line, double slot)
+    {
+        if (widest * ExcelTextRest <= slot && pair + 1.5 <= slot)
+            return (ExLabelMode.Straight, 0);
+        var length = Math.Min(widest * ExcelTextRest, longest);
+        if (length <= 1.3 * slot)
+            return (ExLabelMode.Staggered, 0);
+        foreach (var degrees in (ReadOnlySpan<int>)[30, 60])
+        {
+            var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+            if (length * cos + line * sin <= 1.6 * slot)
+                return (ExLabelMode.Rotated, -degrees);
+        }
+        return (ExLabelMode.Rotated, -90);
     }
 
     /// <summary>

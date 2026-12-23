@@ -1043,7 +1043,6 @@ public sealed partial class ChartRenderer
         if (binning != null)
         {
             (categories, counts) = Bins(data.Values.Where(v => v != null).Select(v => v!.Value).ToList(), binning, format);
-            excelCounts = counts.DefaultIfEmpty(0).Max();
         }
         else if (aggregation || data.Levels.Count > 0)
         {
