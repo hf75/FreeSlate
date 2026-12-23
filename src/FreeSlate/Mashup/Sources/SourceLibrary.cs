@@ -11,5 +11,7 @@ static class SourceLibrary
         PageSource.Add(to);
         FileSource.Add(to);
         WorkbookSource.Add(to);
+        WebSource.Add(to);
+        ConnectorSource.Add(to);
     }
 }

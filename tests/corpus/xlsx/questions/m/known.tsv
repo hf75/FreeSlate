@@ -94,3 +94,31 @@ tables-fuzzy.txt	List.Transform({{}, {0}, {1}, {2}, {6}, {9}, {10}, {19}, {33}, 
 tables-fuzzy-words.txt	which("red apple", {"redapple"} & List.Transform(letters(26), each "re" & _ & " appl" & _), 0.3)	which ten words Excel takes where a text has several of which more are alike
 tables-fuzzy-words.txt	whose("red apple", List.Transform(letters(26), each "re" & _ & " appl" & _), 0.3)	which ten words Excel takes where a text has several of which more are alike
 tables-fuzzy-words.txt	whose("red pie apple", {"redpie", "pieapple"} & List.Transform(letters(26), each "re" & _) & List.Transform(letters(26), each "pi" & _) & List.Transform(letters(26), each "appl" & _), 0.2)	which ten words Excel takes where a text has several of which more are alike
+sources-others.txt	SqlExpression.ToExpression("select 1", [])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
+sources-others.txt	SqlExpression.ToExpression("select a from n", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
+sources-others.txt	SqlExpression.ToExpression("select a from n", [n = SqlExpression.SchemaFrom(n)])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
+sources-others.txt	SqlExpression.ToExpression("select a, b from n where a > 1 order by b", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
+sources-others.txt	SqlExpression.ToExpression("select b, sum(a) as s from n group by b", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
+sources-others.txt	SqlExpression.ToExpression("nonsense", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
+sources-others.txt	OData.Feed("a")	OData.Feed is not there yet
+sources-others.txt	OData.Feed("")	OData.Feed is not there yet
+sources-others.txt	OData.Feed("a", null, [Other = 1])	OData.Feed is not there yet
+sources-others.txt	OData.Feed("a", null, 1)	OData.Feed is not there yet
+sources-others.txt	OData.Feed("a", [a = 1], [Headers = [a = "1"]])	OData.Feed is not there yet
+sources-others.txt	OData.Feed("%WEB%/odata/Things")	OData.Feed is not there yet
+sources-others.txt	OData.Feed("%WEB%/odata/Customers(1)/Name")	OData.Feed is not there yet
+sources-others.txt	OData.Feed("%WEB%/odata/Total")	OData.Feed is not there yet
+sources-others.txt	OData.Feed("%WEB%/odata/nothing")	OData.Feed is not there yet
+sources-others.txt	Pdf.Tables(#binary({}))	Pdf.Tables is not there yet
+sources-others.txt	Pdf.Tables(#binary({1, 2, 3}))	Pdf.Tables is not there yet
+sources-others.txt	Pdf.Tables(#binary({}), [Other = 1])	Pdf.Tables is not there yet
+sources-others.txt	Pdf.Tables(#binary({}), [Implementation = "9"])	Pdf.Tables is not there yet
+sources-others.txt	Pdf.Tables(#binary({}), [StartPage = 0])	Pdf.Tables is not there yet
+sources-others.txt	Pdf.Tables(#binary({}), [StartPage = 2, EndPage = 1])	Pdf.Tables is not there yet
+sources-others.txt	Pdf.Tables(#binary({}), [MultiPageTables = 1])	Pdf.Tables is not there yet
+sources-others.txt	Progress.DataSourceProgress()	Excel tells of the source it read for the question before
+sources-web.txt	Lines.FromBinary(Web.Contents("%WEB%/answer?latin=%C3%A4&type=text/plain;%20charset=iso-8859-1"))	a character cut off at the end is dropped by Excel when it reads lines
+sources-web.txt	got("/answer?text=a", [Query = null, RelativePath = null, Headers = null, Timeout = null, IsRetry = null, ManualStatusHandling = null, ExcludedFromCacheKey = null, Content = null])	Excel refuses null for one of the lists among the options
+sources-web.txt	got("/echo/connection/", [Headers = [Connection = "close"]])	Excel writes the word with a capital
+sources-web.txt	got("/echo/expect/", [Headers = [Expect = "100-continue"]])	the text of Excel's own message
+sources-web.txt	try got("/answer?status=404") catch (e) => [a = e[Reason], b = e[Message.Format]]	the text of Excel's own message

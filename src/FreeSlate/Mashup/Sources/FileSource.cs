@@ -86,7 +86,7 @@ static class FileSource
     static MBinary File(Call call, string path)
     {
         // The same bytes whatever metadata they are given; its kind is not told of a file that is not there.
-        var read = new Lazy<byte[]>(() => call.Ask(MText.Of(path), h => h.ReadFile(path)), LazyThreadSafetyMode.None);
+        var read = new Once<byte[]>(() => call.Ask(MText.Of(path), h => h.ReadFile(path)));
         var name = Cut(path).Name;
         return (MBinary)new MBinary(() => read.Value).WithMetadata(new MRecord(
             ("Content.Type", MDelayed.Of(() => read.Value == null ? MNull.Value : MText.Of(ContentType(name)))), ("Content.Uri", MFunction.Of(Address, _ => MText.Of(path))),

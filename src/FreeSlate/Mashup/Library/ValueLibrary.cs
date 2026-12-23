@@ -45,7 +45,6 @@ static class ValueLibrary
                 c.Engine.Cancellation.ThrowIfCancellationRequested();
             return c.Callback(0).Invoke();
         });
-        to.Function("Function.IsDataSource", "(function as function) as logical", _ => MLogical.False);
         to.Function("Function.From", "(functionType as type, function as function) as function", c =>
         {
             var (signature, function) = (TypeLibrary.Function(c[0]), c.Callback(1));
@@ -77,8 +76,6 @@ static class ValueLibrary
         to.Function("Value.Expression", "(value as any) as nullable record", _ => throw MException.Expression("No expression is known for the value."));
         to.Function("Value.ResourceExpression", "(value as any) as any", _ => throw MException.Expression("No expression is known for the value."));
         to.Function("Value.Alternates", "(alternates as list) as any", c => throw MException.Expression("The values stand for nothing a source could choose from.", c.Self));
-        to.Function("Value.NativeQuery", "(target as any, query as text, optional parameters as any, optional options as nullable record) as any",
-            c => ViewedTable.Asked(c[0])?.Ask("OnNativeQuery", c[1], c[2], c[3]) ?? throw MException.Expression("The value takes no queries in a language of its own.", c[0]));
         to.Function("Value.ViewError", "(errorRecord as record) as record", c => c[0]);
         to.Function("Value.ViewFunction", "(function as function) as function", c => c[0]);
         to.Function("Embedded.Value", "(value as any, path as text) as any", c => c[0]);

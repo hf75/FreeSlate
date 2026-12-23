@@ -1,7 +1,7 @@
 # Functions for sources that are not there, for cubes, identities and other programs: what they say to values that are none of theirs.
 t := #table({"a", "b"}, {{1, 2}, {3, 4}})
 n := #table(type table [a = number, b = text], {{1, "x"}, {3, "y"}})
-? List.Select(Record.FieldNames(#shared), each let f = Record.Field(#shared, _) in f is function and Function.IsDataSource(f))
+? List.Sort(List.Select(Record.FieldNames(#shared), each let f = Record.Field(#shared, _) in f is function and Function.IsDataSource(f)))
 ? Function.IsDataSource(null)
 ? Function.IsDataSource(() => 1)
 ? Cube.Dimensions(t)
@@ -116,3 +116,89 @@ n := #table(type table [a = number, b = text], {{1, "x"}, {3, "y"}})
 ? Pdf.Tables(#binary({}), [MultiPageTables = 1])
 ? Pdf.Tables(null)
 ? Pdf.Tables("a")
+? (try Web.Contents("ftp://localhost/a"))[HasError]
+? (try Web.Contents("a"))[HasError]
+? Value.Is(Web.Contents("a"), type binary)
+? (try Binary.Length(Web.Contents("ftp://localhost/a")))[HasError]
+? (try Web.Headers("ftp://localhost/a"))[HasError]
+? Web.Headers("ftp://localhost/a")
+? Web.Contents("ftp://localhost")
+? Web.Contents("ftp://localhost/")
+? Web.Contents("ftp://localhost/a/")
+? Web.Contents("ftp://localhost/a b")
+? Web.Contents("ftp://LOCALHOST:21/A#c")
+? Web.Contents("ftp://localhost/a?b=c")
+? Web.Contents(" ftp://localhost/a ")
+? Web.Contents("ftp://localhost/a/../b")
+? Web.Contents("ftp://localhost/a", [RelativePath = "b"])
+? Web.Contents("ftp://localhost/a", [RelativePath = "/b"])
+? Web.Contents("ftp://localhost/a/", [RelativePath = "b"])
+? Web.Contents("ftp://localhost/a/", [RelativePath = "/b"])
+? Web.Contents("ftp://localhost", [RelativePath = "b"])
+? Web.Contents("ftp://localhost/a", [RelativePath = ""])
+? Web.Contents("ftp://localhost/a", [RelativePath = "../b"])
+? Web.Contents("ftp://localhost/a", [RelativePath = "b?c=d"])
+? Web.Contents("ftp://localhost/a", [RelativePath = "b c/ä"])
+? Web.Contents("ftp://localhost/a", [RelativePath = "ftp://other/b"])
+? Web.Contents("ftp://localhost/a", [RelativePath = null])
+? Web.Contents("ftp://localhost/a", [Query = [a = "1", b = "2 3&4=5+6"]])
+? Web.Contents("ftp://localhost/a", [Query = [a = {"1", "2"}]])
+? Web.Contents("ftp://localhost/a", [Query = [a = {}]])
+? Web.Contents("ftp://localhost/a", [Query = [a = null]])
+? Web.Contents("ftp://localhost/a", [Query = [a = 1]])
+? Web.Contents("ftp://localhost/a", [Query = []])
+? Web.Contents("ftp://localhost/a", [Query = 1])
+? Web.Contents("ftp://localhost/a", [RelativePath = "b", Query = [c = "d"]])
+? Web.Contents("ftp://localhost/a", [Headers = [a = 1]])
+? Web.Contents("ftp://localhost/a", [Headers = [a = null]])
+? Web.Contents("ftp://localhost/a", [ManualStatusHandling = {"a"}])
+? Web.Contents("ftp://localhost/a", [ExcludedFromCacheKey = {1}])
+? Web.Contents("ftp://localhost/a", [Content = #binary({1})])
+? Web.Contents("ftp://localhost/a", [Timeout = #duration(0, 0, 0, 1)])
+? Web.Contents("ftp://localhost/a", [ApiKeyName = "k"])
+? Web.Contents("ftp://localhost/a", [IsRetry = true])
+? WebAction.Request("GET", "ftp://localhost/a")
+? Progress.DataSourceProgress()
+? Graph.Nodes([])
+? Graph.Nodes([a = 1])
+? Graph.Nodes([Nodes = {1, 2}])
+? (try Web.Contents(""))[HasError]
+? (try Web.Contents("a", [Other = 1]))[HasError]
+? (try Web.Contents("a", [Headers = 1]))[HasError]
+? (try Web.Contents("ftp://localhost/a", [Headers = [b = "1"]]))[HasError]
+? (try Web.Contents("ftp://localhost/a", [RelativePath = "ftp://b"]))[HasError]
+? (try Web.Contents("ftp://localhost/a", [Query = [a = 1]]))[HasError]
+? (try Web.Contents("ftp://localhost/a", [ManualStatusHandling = {"a"}]))[HasError]
+? Record.FieldNames(Value.Metadata(Web.Contents("ftp://localhost/a")))
+? Value.Metadata(Web.Contents("ftp://localhost/a/b%20c.txt"))[Content.Name]
+? Value.Metadata(Web.Contents("ftp://localhost/a/"))[Content.Name]
+? Value.Metadata(Web.Contents("ftp://localhost"))[Content.Name]
+? Value.Metadata(Web.Contents("ftp://localhost/a", [RelativePath = "b.csv"]))[Content.Uri]()
+? Value.Metadata(Web.Contents("ftp://localhost/a"))[Content.Type]
+? Value.Metadata(Web.Contents("ftp://localhost/a"))[Request.Options]
+? Value.Metadata(Web.Contents("ftp://localhost/a", [IsRetry = true]))[Request.Options]
+? Value.Metadata(Web.Contents("ftp://localhost/a"))[Response.Status]
+? Value.Metadata(Web.Contents("ftp://localhost/a"))[Headers]
+? Web.Contents("ftp://localhost/a", [RelativePath = "//other/b"])
+? Web.Contents("ftp://localhost/a", [RelativePath = "b/../../c"])
+? Web.Contents("ftp://localhost/a", [RelativePath = "b#c"])
+? Web.Contents("ftp://localhost/a", [RelativePath = "b%20c%2Fd"])
+? Web.Contents("ftp://localhost/a#b", [RelativePath = "c"])
+? Web.Contents("ftp://localhost/a b", [RelativePath = "c:d"])
+? Web.Contents("ftp://user:word@localhost/a")
+? Graph.Nodes(Value.Lineage(1))
+? Graph.Nodes([Name = "a", Value = 1, To = {}])
+? Graph.Nodes([Name = "a", Value = 1, To = {[Name = "b", Value = 2, To = {}], [Name = "c", Value = 3, To = {}]}])
+? let b = [Name = "b", Value = 2, To = {}] in Graph.Nodes([Name = "a", Value = 1, To = {b, b, [Name = "c", Value = 3, To = {b}]}])
+? Graph.Nodes([Name = "a"])
+? Graph.Nodes([Name = "a", Value = 1])
+? Graph.Nodes([Name = 1, Value = 1, To = {}])
+? Graph.Nodes([Name = "a", Value = 1, To = 1])
+? Graph.Nodes([Name = "a", Value = 1, To = {1}])
+
+# A service of the protocol OData, that of tools/XlsxCheck/Mashup/MashupOData.cs.
+? Web.Headers("%WEB%/answer?text=a&type=text/plain&header=Accept-Ranges:v0&header=Access-Control-Allow-Origin:v1&header=Age:v2&header=Allow:v3&header=Cache-Control:v4&header=Content-Disposition:v5&header=Content-Encoding-X:v6&header=Content-Language:v7&header=Content-Location:v8&header=Content-MD5:v9&header=Content-Range:v10&header=ETag:v12&header=Link:v15&header=Location:v16&header=Pragma:v17&header=Proxy-Authenticate:v18&header=Retry-After:v19&header=Server:v20&header=Set-Cookie:v21&header=Trailer:v22&header=Upgrade:v23&header=Vary:v24&header=Via:v25&header=Warning:v26&header=WWW-Authenticate:v27&header=X-Powered-By:v28&header=X-Next:v29&header=X-RateLimit-Remaining:v30&header=x-ms-continuation:v31&header=OData-Version:v32&header=DataServiceVersion:v33&header=Request-Id:v34&header=Total-Count:v35&header=X-Total-Count:v36&header=Preference-Applied:v37&header=NextLink:v38&header=next-page:v39&header=Date:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Expires:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Last-Modified:Mon,%2001%20Jan%202024%2000:00:00%20GMT")
+? OData.Feed("%WEB%/odata/Things")
+? OData.Feed("%WEB%/odata/Customers(1)/Name")
+? OData.Feed("%WEB%/odata/Total")
+? OData.Feed("%WEB%/odata/nothing")

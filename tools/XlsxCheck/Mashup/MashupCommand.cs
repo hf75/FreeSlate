@@ -63,6 +63,7 @@ public sealed class MashupCommand : ICheckCommand
         foreach (var file in files)
         {
             var questions = MashupQuestions.Read(file);
+            using var web = questions.Asked.Exists(q => MashupWeb.IsAsked(q.Text)) || questions.Names.Exists(n => MashupWeb.IsAsked(n.Text)) ? new MashupWeb() : null;
             if (show)
                 Console.WriteLine(questions.Query(questions.Asked));
             var answers = excel.Ask(questions, questions.Asked, messages);
@@ -88,6 +89,7 @@ public sealed class MashupCommand : ICheckCommand
                 if (open.Count > 0)
                 {
                     excel ??= new MashupExcel();
+                    using var web = open.Exists(q => MashupWeb.IsAsked(q.Text)) || questions.Names.Exists(n => MashupWeb.IsAsked(n.Text)) ? new MashupWeb() : null;
                     foreach (var (question, answer) in excel.Ask(questions, open))
                         known[question] = MashupQuestions.Undocumented(answer);
                 }

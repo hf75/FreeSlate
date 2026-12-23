@@ -16,11 +16,11 @@ static class MashupFiles
 
     public static string Folder => Path.GetFullPath(Path.Combine(Repo.Corpus, "questions", "m", "files"));
 
-    /// <summary>A question with the path the folder has on this machine.</summary>
-    public static string With(string text) => text.Replace(Sign, Folder, StringComparison.Ordinal);
+    /// <summary>A question with the path the folder has on this machine, and the address of the site that answers here.</summary>
+    public static string With(string text) => MashupWeb.With(text.Replace(Sign, Folder, StringComparison.Ordinal));
 
-    /// <summary>An answer without that path.</summary>
-    public static string Without(string text) => text
+    /// <summary>An answer without them.</summary>
+    public static string Without(string text) => MashupWeb.Without(text)
         .Replace(Folder.Replace(@"\", @"\\"), Sign, StringComparison.OrdinalIgnoreCase)
         .Replace(Folder, Sign, StringComparison.OrdinalIgnoreCase)
         .Replace(Folder.Replace('\\', '/'), Sign, StringComparison.OrdinalIgnoreCase);

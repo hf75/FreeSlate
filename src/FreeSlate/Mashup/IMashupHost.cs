@@ -75,6 +75,16 @@ public interface IMashupHost
     /// <returns>What the function gives, mostly a table: <see cref="MashupTables"/> makes one of plain values.</returns>
     MValue Connect(string function, IReadOnlyList<MValue> arguments) => throw Refused(function);
 
+    /// <summary>
+    /// What a source answers to a query in its own language, put to something <see cref="Connect"/> gave
+    /// (<c>Value.NativeQuery(Sql.Database("server", "sales"), "select …")</c>); null for a value that takes none.
+    /// </summary>
+    /// <param name="target">The value the query is put to, as the host gave it or as the formula found it in there.</param>
+    /// <param name="query">The query.</param>
+    /// <param name="parameters">The values for its parameters: a list, a record, or null for none.</param>
+    /// <param name="options">What the formula says besides, a record or null.</param>
+    MValue? NativeQuery(MValue target, string query, MValue parameters, MValue options) => null;
+
     /// <summary>The error of a formula that asks for what the host does not give.</summary>
     static MException Refused(string what, MValue? detail = null) => new("DataSource.Error", $"The formula asked for {what}, which it is not given here.", detail);
 }
@@ -116,6 +126,9 @@ public sealed class MashupRequest
     /// <summary>The whole address, what the formula adds to it (<c>RelativePath</c>, <c>Query</c>) included.</summary>
     public required string Url { get; init; }
 
+    /// <summary>The address as the formula names it first, without what it adds: Excel asks for permission by this one.</summary>
+    public string? Source { get; init; }
+
     /// <summary>The method: "GET", and "POST" where the formula gives a content.</summary>
     public string Method { get; init; } = "GET";
 
@@ -154,9 +167,9 @@ public sealed class MashupRequest
             message.Content = new ByteArrayContent(Content);
         foreach (var (name, value) in Headers)
         {
-            // What tells of the content belongs to the content; without one it is dropped, as Excel does it.
+            // What tells of the content belongs to the content; Excel sends it without one too (measured).
             if (!message.Headers.TryAddWithoutValidation(name, value))
-                message.Content?.Headers.TryAddWithoutValidation(name, value);
+                (message.Content ??= new ByteArrayContent([])).Headers.TryAddWithoutValidation(name, value);
         }
         return message;
     }

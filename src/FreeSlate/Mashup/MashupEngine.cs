@@ -41,6 +41,11 @@ public sealed class MashupEngine
     /// <summary>What names this run apart from others (<c>Diagnostics.ActivityId</c>).</summary>
     internal string Activity => activity ??= Guid.NewGuid().ToString();
 
+    KeptAnswers? answers;
+
+    /// <summary>What the web answered in this run.</summary>
+    internal KeptAnswers Answers => answers ??= new();
+
     MCulture? culture;
 
     /// <summary>How numbers and dates are written where a formula names no region.</summary>

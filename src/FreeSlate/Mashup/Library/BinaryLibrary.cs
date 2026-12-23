@@ -44,7 +44,7 @@ static class BinaryLibrary
             var (bytes, size) = (c.Bytes(0), c.Whole(1));
             return size > 0 ? MList.Of([.. bytes.Chunk(size).Select(p => new MBinary(p))]) : throw MException.Expression("The number must be greater than zero.", c[1]);
         });
-        to.Function("Binary.InferContentType", "(source as binary) as record", c => ContentKind.Of(c.Bytes(0)));
+        to.Function("Binary.InferContentType", "(source as binary) as record", c => ContentKind.Of(c.Bytes(0), c[0].Metadata.Option("Content.Type") as MText));
         to.Function("Binary.Compress", "(binary as nullable binary, compressionType as number) as nullable binary", c => c.Has(0) ? new MBinary(Packed(c.Bytes(0), c)) : MNull.Value);
         to.Function("Binary.Decompress", "(binary as nullable binary, compressionType as number) as nullable binary", c => c.Has(0) ? new MBinary(Unpacked(c.Bytes(0), c)) : MNull.Value);
 
