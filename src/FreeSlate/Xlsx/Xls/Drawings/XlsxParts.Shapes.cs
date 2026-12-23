@@ -209,8 +209,9 @@ sealed partial class XlsxParts
             if (angle != 0)
             {
                 // Mirrored once, a shape turns the other way.
-                var turned = angle * 60000;
-                markup.Append(" rot=\"").Append(Whole(shape.FlipHorizontal != shape.FlipVertical ? 21600000 - turned : turned)).Append('"');
+                const double Round = 21600000;
+                var turned = angle * 60000 % Round;
+                markup.Append(" rot=\"").Append(Whole((shape.FlipHorizontal != shape.FlipVertical ? 2 * Round - turned : turned + Round) % Round)).Append('"');
             }
             if (shape.FlipHorizontal)
                 markup.Append(" flipH=\"1\"");

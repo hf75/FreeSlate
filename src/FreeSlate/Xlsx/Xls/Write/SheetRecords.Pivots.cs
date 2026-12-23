@@ -35,6 +35,14 @@ sealed partial class BookWriter
                 Lost(CompatibilityProblem.PivotTables, CompatibilityLoss.Content, cells);
                 return;
             }
+            // Other programs leave out which lines the table shows, and Excel lays it out as it opens the .xlsx; an .xls without
+            // them it refuses (measured with three workbooks).
+            bool Unsaid(string axis, string lines) => Child(Child(table, axis), "field") != null && Child(Child(table, lines), "i") == null;
+            if (Unsaid("rowFields", "rowItems") || Unsaid("colFields", "colItems"))
+            {
+                Lost(CompatibilityProblem.PivotTables, CompatibilityLoss.Content, cells);
+                return;
+            }
             var data = owner.Pivots[cache];
             var ranked = table.Descendants().Count(e => e.Name.LocalName == "dataField" && e.Attribute("pivotShowAs") != null);
             if (ranked > 0)
