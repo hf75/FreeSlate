@@ -36,6 +36,43 @@ public sealed class ChartSeries
     /// through them; measured: PowerPoint joins 5 and 12 January on a day axis with dispBlanksAs gap).
     /// </summary>
     public HashSet<int> Fillers { get; } = [];
+
+    (XElement? All, Dictionary<int, XElement> Own)? labels;
+    Dictionary<string, string?>? labelTexts;
+
+    /// <summary>The labels of the series (c:dLbls) and those of its points by their index, looked up once: a series may hold thousands of points.</summary>
+    public (XElement? All, Dictionary<int, XElement> Own) Labels
+    {
+        get
+        {
+            if (labels is not { } known)
+            {
+                known = (Element.Element(Ns.C + "dLbls"), []);
+                foreach (var label in known.All?.Elements(Ns.C + "dLbl") ?? [])
+                {
+                    if (label.Element(Ns.C + "idx").Int("val") is { } index)
+                        known.Own.TryAdd(index, label);
+                }
+                labels = known;
+            }
+            return known;
+        }
+    }
+
+    /// <summary>The texts of cells that stand in the labels (c15:dlblRangeCache), by the index of their point.</summary>
+    public Dictionary<string, string?> LabelTexts
+    {
+        get
+        {
+            if (labelTexts == null)
+            {
+                labelTexts = [];
+                foreach (var pt in Element.Element(Ns.C + "extLst")?.Descendants().FirstOrDefault(e => e.Name.LocalName == "dlblRangeCache")?.Elements(Ns.C + "pt") ?? [])
+                    labelTexts.TryAdd(pt.Attribute("idx")?.Value ?? "", pt.Element(Ns.C + "v")?.Value);
+            }
+            return labelTexts;
+        }
+    }
 }
 
 /// <summary>A chart type group of the plot area (c:barChart, c:lineChart, c:pieChart …) and its series.</summary>
@@ -411,7 +448,7 @@ public sealed class ChartModel
         };
         if (cache == null)
             return [];
-        var count = cache.Element(Ns.C + "ptCount").Int("val") ?? 0;
+        var count = Math.Clamp(cache.Element(Ns.C + "ptCount").Int("val") ?? 0, 0, MostPoints);
         return cache.Elements(Ns.C + "lvl").Skip(1).Select(level =>
         {
             var names = new List<string?>(Enumerable.Repeat<string?>(null, count));
@@ -434,11 +471,14 @@ public sealed class ChartModel
         return (values, cache.Element(Ns.C + "formatCode")?.Value ?? "General");
     }
 
+    /// <summary>The most points of a series, whatever number a file says: those of a sheet's column.</summary>
+    internal const int MostPoints = 1 << 20;
+
     static List<string?> Points(XElement cache)
     {
         var points = cache.Elements(Ns.C + "pt").Select(p => (Index: p.Int("idx") ?? 0, Value: p.Element(Ns.C + "v")?.Value)).ToList();
         var count = cache.Element(Ns.C + "ptCount").Int("val") ?? (points.Count == 0 ? 0 : points.Max(p => p.Index) + 1);
-        var result = new List<string?>(Enumerable.Repeat<string?>(null, Math.Max(0, count)));
+        var result = new List<string?>(Enumerable.Repeat<string?>(null, Math.Clamp(count, 0, MostPoints)));
         foreach (var (index, value) in points)
         {
             if (index >= 0 && index < result.Count)

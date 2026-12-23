@@ -32,7 +32,7 @@ static class ChartXml
     public static readonly string[] Marker = ["symbol", "size", "spPr", "extLst"];
     public static readonly string[] Group =
     [
-        "wireframe", "barDir", "ofPieType", "radarStyle", "scatterStyle", "grouping", "varyColors", "ser", "dLbls", "gapWidth", "splitType", "splitPos", "custSplit", "secondPieSize", "serLines", "gapDepth", "shape", "overlap",
+        "wireframe", "barDir", "ofPieType", "radarStyle", "scatterStyle", "grouping", "varyColors", "ser", "dLbls", "gapWidth", "overlap", "splitType", "splitPos", "custSplit", "secondPieSize", "serLines", "gapDepth", "shape",
         "dropLines", "hiLowLines", "upDownBars", "marker", "smooth", "bubble3D", "bubbleScale", "showNegBubbles", "sizeRepresents", "firstSliceAng", "holeSize", "bandFmts", "axId", "extLst",
     ];
 
@@ -42,7 +42,7 @@ static class ChartXml
         "areaChart", "area3DChart", "surfaceChart", "surface3DChart", "doughnutChart", "ofPieChart", "pieChart", "pie3DChart", "radarChart", "barChart", "bar3DChart", "stockChart", "lineChart", "line3DChart", "scatterChart", "bubbleChart",
     ];
 
-    public static string Text(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+    public static string Text(double value) => ChartCaches.Number(value);
 
     public static string? Val(XElement? parent, string name) => (string?)parent?.Element(C + name)?.Attribute("val");
 
@@ -72,14 +72,17 @@ static class ChartXml
             parent.AddFirst(child);
     }
 
-    /// <summary>What a series element says of its kind, from the group it stands in.</summary>
+    /// <summary>
+    /// The kind of a group, from what it says and what its series say. Lines, points and radars without series are those with
+    /// markers, and points those with lines, as Excel names the charts of a file that have none.
+    /// </summary>
     public static ChartKind KindOf(XElement group)
     {
         var grouping = Val(group, "grouping");
         var series = group.Elements(C + "ser").ToList();
         ChartKind Stacked(ChartKind plain, ChartKind stacked, ChartKind percent) => grouping switch { "stacked" => stacked, "percentStacked" => percent, _ => plain };
         // A line without any sign of its own shows markers where the group says so.
-        bool Markers() => series.Exists(s => s.Element(C + "marker") is { } marker ? Val(marker, "symbol") != "none" : Flag(group, "marker", false));
+        bool Markers() => series.Count == 0 ? Flag(group, "marker", false) : series.Exists(s => s.Element(C + "marker") is { } marker ? Val(marker, "symbol") != "none" : Flag(group, "marker", false));
         bool Exploded() => series.Exists(s => (Number(s, "explosion") ?? 0) > 0);
         switch (group.Name.LocalName)
         {
@@ -104,6 +107,8 @@ static class ChartXml
                 return Val(group, "ofPieType") == "bar" ? ChartKind.BarOfPie : ChartKind.PieOfPie;
             case "doughnutChart":
                 return Exploded() ? ChartKind.DoughnutExploded : ChartKind.Doughnut;
+            case "scatterChart" when series.Count == 0:
+                return Val(group, "scatterStyle") is "smoothMarker" or "smooth" ? ChartKind.ScatterSmoothMarkers : ChartKind.ScatterLinesMarkers;
             case "scatterChart":
                 var lines = series.Exists(s => s.Element(C + "spPr")?.Element(A + "ln")?.Element(A + "noFill") == null);
                 var dots = series.Exists(s => Val(s.Element(C + "marker"), "symbol") != "none");
@@ -111,7 +116,7 @@ static class ChartXml
             case "bubbleChart":
                 return series.Exists(s => Flag(s, "bubble3D", false)) ? ChartKind.Bubble3D : ChartKind.Bubble;
             case "radarChart":
-                return Val(group, "radarStyle") == "filled" ? ChartKind.RadarFilled : series.Exists(s => Val(s.Element(C + "marker"), "symbol") is not "none") ? ChartKind.RadarMarkers : ChartKind.Radar;
+                return Val(group, "radarStyle") == "filled" ? ChartKind.RadarFilled : series.Count == 0 && Val(group, "radarStyle") == "marker" || series.Exists(s => Val(s.Element(C + "marker"), "symbol") is not "none") ? ChartKind.RadarMarkers : ChartKind.Radar;
             case "stockChart":
                 return group.Element(C + "upDownBars") != null ? ChartKind.StockOpenHighLowClose : ChartKind.StockHighLowClose;
             case "surface3DChart":
