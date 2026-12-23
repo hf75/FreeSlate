@@ -34,6 +34,9 @@ public sealed class ShownDialogSteps : SmallSteps
         Private Sub Count_Change()
             Amount.Text = Count.Value
         End Sub
+        Private Sub Gift_Click()
+            ActiveSheet.Range("E1").Value = ActiveSheet.Range("E1").Value + 1
+        End Sub
         Private Sub Fine_Click()
             If Who.Text = "" Then Err.Raise 5, , "Nobody"
             ActiveSheet.Range("A1:D1").Value = Array(Who.Text, Size.Text, Gift.Value, Amount.Value)
@@ -73,6 +76,7 @@ public sealed class ShownDialogSteps : SmallSteps
     void Answering()
     {
         var workbook = Make();
+        workbook.Book.ActiveSheet.SetFormula("F1", "E1*10");
         workbook.Book.History.Begin("Ask");
         var (run, window) = Show(workbook, "Module1.Ask");
         Is("the window", ("Order", "Order", true, true, 1), (window.Name, window.Title, window.IsModal, window.IsOpen, window.StartUpPosition));
@@ -87,7 +91,7 @@ public sealed class ShownDialogSteps : SmallSteps
         Key(window, 9);
         Key(window, 40);
         Key(window, 'G', FormModifiers.Alt);
-        Is("the macro still waits", false, run.IsCompleted);
+        Is("the macro still waits, the cells behind show what its dialog did", (false, "10"), (run.IsCompleted, workbook.Book.ActiveSheet["F1"].ToString()));
         Key(window, 13);
         Is("the dialog is answered", ("Anna", false), (End(run), window.IsOpen));
         Is("what it wrote", "Anna|Medium|TRUE|0", Cells(workbook));
@@ -143,10 +147,11 @@ public sealed class ShownDialogSteps : SmallSteps
         End(run);
         Is("the macro has ended, the dialog stands", (true, false), (window.IsOpen, window.IsModal));
         workbook.Book.ActiveSheet["A1"] = "by hand";
+        workbook.Book.ActiveSheet.SetFormula("F1", "A1&\"!\"");
         Type(window, "Ida");
         workbook.Book.History.Begin("OK");
         Key(window, 13);
-        Is("it works on", "Ida|Small|FALSE|0", Cells(workbook));
+        Is("it works on", "Ida|Small|FALSE|0 Ida!", Cells(workbook) + " " + workbook.Book.ActiveSheet["F1"]);
         workbook.Book.History.Undo();
         Is("and what it wrote is undone alone", "by hand|||", Cells(workbook));
     }

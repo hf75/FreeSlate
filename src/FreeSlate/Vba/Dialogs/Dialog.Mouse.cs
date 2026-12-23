@@ -54,8 +54,6 @@ sealed partial class Dialog
         // While a modal dialog is open the user reaches no other.
         if (IsVisible && (all.Modal is not { } modal || modal == this))
             await work();
-        if (Settled is { } settled)
-            await settled();
     });
 
     internal async ValueTask ComeToFrontAsync()

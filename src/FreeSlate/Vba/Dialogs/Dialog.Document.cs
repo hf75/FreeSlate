@@ -10,9 +10,6 @@ sealed partial class Dialog
     /// <summary>The object of the document, whose module has the controls' procedures; null for a dialog.</summary>
     internal VbaObject? Document { get; }
 
-    /// <summary>What is to be done after the user did something with the controls.</summary>
-    internal Func<ValueTask>? Settled { get; init; }
-
     /// <summary>The controls that changed since their document was told.</summary>
     internal HashSet<FormControl> Touched { get; } = [];
 

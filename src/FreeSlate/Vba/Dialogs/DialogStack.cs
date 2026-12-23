@@ -46,12 +46,15 @@ sealed class DialogStack(VbaMachine machine)
     /// <summary>Something that happens when the program next lets it, and nobody waits for.</summary>
     internal void Post(Func<ValueTask> work) => waiting.Enqueue((work, null));
 
+    /// <summary>Does something in the way the program around the machine wants it done.</summary>
+    ValueTask AnswerAsync(Func<ValueTask> work) => Machine.Answering is { } answering ? answering(work) : work();
+
     async ValueTask WorkAsync(Level level, Func<ValueTask> work)
     {
         level.IsBusy = true;
         try
         {
-            await work();
+            await AnswerAsync(work);
         }
         finally
         {
@@ -79,7 +82,7 @@ sealed class DialogStack(VbaMachine machine)
             level.IsBusy = true;
             try
             {
-                await work();
+                await AnswerAsync(work);
                 done?.TrySetResult();
             }
             catch (Exception e) when (done != null)

@@ -13,6 +13,9 @@ public sealed partial class VbaMachine
     /// <summary>Whether a dialog is loaded.</summary>
     internal bool HasDialogs => dialogs is { Loaded.Count: > 0 };
 
+    /// <summary>What the program does around everything the user does with a dialog; null for nothing.</summary>
+    internal Func<Func<ValueTask>, ValueTask>? Answering { get; set; }
+
     /// <summary>The cells controls are bound to by ControlSource and RowSource; null where the host has none.</summary>
     internal ICellBinder? Cells { get; set; }
 

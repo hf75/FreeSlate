@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Vba;
 
@@ -6,7 +7,29 @@ namespace FreeSlate.Xlsx;
 // The dialogs of macros and what they have to do with cells.
 public sealed partial class ExcelApplication
 {
-    static partial void AddForms(VbaMachine machine, Workbook book) => machine.Cells = new CellBinder(book);
+    static partial void AddForms(VbaMachine machine, Workbook book) => (machine.Cells, machine.Answering) = (new CellBinder(book), Of(book).AnswerAsync);
+
+    /// <summary>
+    /// What the user does with a dialog is a run as that of a macro is. The cells show at once what it changed, also while a macro waits for its dialog.
+    /// </summary>
+    async ValueTask AnswerAsync(Func<ValueTask> work)
+    {
+        running++;
+        try
+        {
+            await work();
+        }
+        catch (EventFailed failed) when (running == 1)
+        {
+            ExceptionDispatchInfo.Throw(failed.InnerException!);
+            throw;
+        }
+        finally
+        {
+            SettleAll();
+            Ended();
+        }
+    }
 
     /// <summary>The open workbook with a name.</summary>
     internal Workbook? Named(string name) => opened.Find(o => string.Equals(NameOf(o.Book), name, StringComparison.OrdinalIgnoreCase))?.Book;
