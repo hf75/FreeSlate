@@ -153,16 +153,23 @@ public static class RoundtripCheck
     {
         using var before = OpcPackage.Open(original, password);
         using var after = OpcPackage.Open(saved);
-        static bool IsStrings(OpcPackage package, string part)
+        static bool Is(OpcPackage package, string part, params ReadOnlySpan<string> kinds)
         {
             try
             {
                 var type = package.ContentType(part);
-                return type.Contains("sharedStrings", StringComparison.Ordinal) || type.Contains("sheetMetadata", StringComparison.Ordinal)
-                       || type.Contains("rdrichvalue", StringComparison.Ordinal);
+                foreach (var kind in kinds)
+                {
+                    if (type.Contains(kind, StringComparison.Ordinal))
+                        return true;
+                }
+                return false;
             }
             catch (Exception e) when (e is InvalidDataException or KeyNotFoundException or InvalidOperationException) { return false; }
         }
+        static bool IsStrings(OpcPackage package, string part) => Is(package, part, "sharedStrings", "sheetMetadata", "rdrichvalue");
+        // A workbook with that option is saved without the names in these (the steps of "small privacy").
+        bool NamesPeople(string part) => book.RemovesPersonalInformation && Is(before, part, "core-properties", "extended-properties", "comments", "threadedcomments", "person", "pivotCacheDefinition");
         var sheets = book.Sheets.Where(s => s.Part != null && s.HasCells).Select(s => s.Part!).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var names = before.PartNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
         // A workbook that gets its first shared text gets the part for it, named by the content types and the workbook's relationships.
@@ -170,7 +177,7 @@ public static class RoundtripCheck
         var gained = added.Count > 0 && added.All(p => IsStrings(after, p));
         foreach (var part in names)
         {
-            if (sheets.Contains(part) || IsStrings(before, part))
+            if (sheets.Contains(part) || IsStrings(before, part) || NamesPeople(part))
                 continue;
             if (gained && (part.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) || part.EndsWith("[Content_Types].xml", StringComparison.Ordinal)))
                 continue;

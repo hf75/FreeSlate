@@ -190,9 +190,26 @@ areas:
         elements: [x:workbookPr, x14:workbookPr, x15:workbookPr]
         priority: P0
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
-          Date1904, CompatibilityVersion and CodeName read what matters; the rest is kept as it is.
+          Properties of Workbook (Workbook.Settings.cs), each set in Excel and read in the file it saved: Date1904 (can
+          be changed), ObjectDisplay (None draws and prints no object; the boxes of Placeholders are not drawn),
+          LinkUpdate, SaveLinkValues, KeepsBackup, InactiveTableBorders, PivotFieldList, PivotChartFilter,
+          ChecksCompatibility, AutoRecovers, ChartsTrackCells, DefaultThemeVersion (read only), CompatibilityVersion and
+          CodeName. RemovesPersonalInformation (Workbook.Privacy.cs) leaves the people out of every saved file; checked
+          by the steps `XlsxCheck small privacy`. What asks the user, keeps the backup or saves for recovery is up to
+          the program.
+        office: >-
+          A setting at its default leaves nothing in the file. The others: `showObjects` `placeholders` or `none`,
+          `updateLinks` `never` or `always`, `saveExternalLinkValues="0"` (the links' parts lose their `sheetDataSet`),
+          `backupFile="1"`, `showBorderUnselectedTables="0"`, `hidePivotFieldList="1"`, `showPivotChartFilter="1"`,
+          `checkCompatibility="1"`, `date1904="1"` (the numbers in the cells stay, every date is 1,462 days later);
+          `fileRecoveryPr/@autoRecover="0"`; new workbooks say `defaultThemeVersion="202300"` and, in the extension
+          {140A7094-0E35-4892-8432-C4D2E57EDEB5}, `chartTrackingRefBase="1"`. With `filterPrivacy="1"` a saved file has
+          `dc:creator`, `cp:lastModifiedBy`, Manager and Company as empty elements, "Author" (in the language of Excel)
+          for the author of every note and for `refreshedBy` of pivot caches, no persons and the person
+          {00000000-0000-0000-0000-000000000000} for every comment, and no `x15ac:absPath`; title, subject, keywords,
+          category, custom properties and the texts of notes stay. Excel empties the names in the opened workbook too.
 
       - id: workbook.definedNames
         title: Defined names
@@ -245,7 +262,7 @@ areas:
         elements: [x:bookViews, x:workbookView]
         priority: P1
         difficulty: 1
-        status: done
+        status: partial
         strategy: >-
           The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties
           of Workbook; the place and size of windows are kept.
@@ -267,7 +284,7 @@ areas:
         elements: [x:workbookProtection]
         priority: P2
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Workbook.Protect and Unprotect with a password; the operations on sheets refuse what Excel refuses then.
 
@@ -320,7 +337,7 @@ areas:
                    x14:oleItem, x14:values]
         priority: P3
         difficulty: 2
-        status: done
+        status: partial
         strategy: >-
           Kept; the formulas keep the values the file has. See the connection seam.
 
@@ -342,7 +359,7 @@ areas:
                    x:cellSmartTagPr]
         priority: P3
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
           Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
@@ -457,7 +474,7 @@ areas:
         elements: [x:sheetPr, x:tabColor]
         priority: P1
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
           Tab color and where summary lines stand are read and set. The options for Lotus 1-2-3 are
           Worksheet.LotusEvaluation (Calc/Evaluator.Lotus.cs, Calc/Functions/Lotus.cs) and Worksheet.LotusEntry
@@ -502,7 +519,7 @@ areas:
         elements: [x:pageMargins, x:pageSetup, x:printOptions, x:pageSetUpPr]
         priority: P1
         difficulty: 2
-        status: done
+        status: partial
         strategy: >-
           Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page
           order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print).
