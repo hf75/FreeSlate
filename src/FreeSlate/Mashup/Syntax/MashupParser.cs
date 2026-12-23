@@ -94,7 +94,7 @@ sealed class MashupParser
         return Kind != close ? true : throw new MashupSyntaxException(text, start, end, "Nothing follows the comma.");
     }
 
-    /// <summary>A name that is used once in its record, its let or its list of parameters.</summary>
+    /// <summary>A name that is used once in its section, its record, its let or its list of parameters.</summary>
     void Once(HashSet<string> names, NameNode name)
     {
         if (!names.Add(name.Name))
@@ -146,12 +146,14 @@ sealed class MashupParser
         var name = Kind == Token.Name ? Name() : null;
         var end = Take(Token.Semicolon, "A semicolon follows the name of a section.");
         var members = new List<SectionMember>();
+        var names = new HashSet<string>(StringComparer.Ordinal);
         while (Kind != Token.End)
         {
             var from = lexer.Start;
             var given = Attributes();
             var shared = TakeIf(Token.Shared);
             var member = Name();
+            Once(names, member);
             Take(Token.Equal, "An equal sign follows the name of a member.");
             var value = Expression();
             end = Take(Token.Semicolon, "A semicolon ends the member of a section.");

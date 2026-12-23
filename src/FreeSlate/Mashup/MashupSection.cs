@@ -4,7 +4,7 @@ namespace FreeSlate.Mashup;
 
 /// <summary>A member of a section: a query with its name and formula.</summary>
 /// <param name="Name">The name.</param>
-/// <param name="Formula">The expression behind it.</param>
+/// <param name="Formula">The expression behind it, with the comments before and after it.</param>
 /// <param name="IsShared">Whether other sections see it, as those of Excel's queries are.</param>
 /// <param name="Attributes">The record written before it ([Description = "…"]); null where there is none.</param>
 public readonly record struct MashupMember(string Name, string Formula, bool IsShared, string? Attributes);
@@ -58,10 +58,28 @@ public sealed class MashupSection
     public string Name => root.Name?.Name ?? "";
 
     /// <summary>The members in the order of the text.</summary>
-    public IReadOnlyList<MashupMember> Members => [.. root.Members.Select(m => new MashupMember(m.Name.Name, Text[m.Value.Start..m.Value.End], m.IsShared, m.Attributes == null ? null : Text[m.Attributes.Start..m.Attributes.End]))];
+    public IReadOnlyList<MashupMember> Members => [.. root.Members.Select(m => new MashupMember(m.Name.Name, Written(m), m.IsShared, m.Attributes == null ? null : Text[m.Attributes.Start..m.Attributes.End]))];
 
     /// <summary>The formula of a member; null where there is none of the name.</summary>
-    public string? Formula(string name) => root.Members.FirstOrDefault(m => m.Name.Name == name) is { } member ? Text[member.Value.Start..member.Value.End] : null;
+    public string? Formula(string name) => root.Members.FirstOrDefault(m => m.Name.Name == name) is { } member ? Written(member) : null;
+
+    string Written(SectionMember member) => Place(member) is var (start, end) ? Text[start..end] : "";
+
+    /// <summary>
+    /// Where a member's formula stands: from behind its equal sign to its semicolon without the blanks at both ends. Comments
+    /// there belong to it, as Excel shows them with a query's formula (measured: shared A = /* in front */ 1 // behind).
+    /// </summary>
+    (int Start, int End) Place(SectionMember member)
+    {
+        var lexer = new MashupLexer(Text) { Position = member.Name.End };
+        lexer.Read();
+        var (start, end) = (lexer.End, member.End - 1);
+        while (start < end && char.IsWhiteSpace(Text[start]))
+            start++;
+        while (end > start && char.IsWhiteSpace(Text[end - 1]))
+            end--;
+        return (start, end);
+    }
 
     /// <summary>Whether there is a member of a name.</summary>
     public bool Contains(string name) => root.Members.Any(m => m.Name.Name == name);
@@ -86,8 +104,8 @@ public sealed class MashupSection
     public void SetFormula(string name, string formula)
     {
         Checked(formula);
-        var value = Member(name).Value;
-        Change((value.Start, value.End, Ended(formula, Line)));
+        var member = Member(name);
+        Change((Place(member).Start, member.End - 1, Ended(formula, Line)));
     }
 
     /// <summary>Puts a record before a member in place of the one that is there; null takes it away.</summary>
@@ -116,8 +134,15 @@ public sealed class MashupSection
         Change((start, member.End, ""));
     }
 
-    /// <summary>Gives a member another name, in all formulas of the section that use it.</summary>
-    /// <exception cref="InvalidOperationException">There is a member of the new name, or a formula uses it for something of its own.</exception>
+    /// <summary>
+    /// Gives a member another name, in all formulas of the section that use it. Formulas that used the new name before there
+    /// was anything of it use the member from now on.
+    /// </summary>
+    /// <remarks>
+    /// Excel refuses it too where a step or a parameter of the new name would take the member's place (measured: One renamed to
+    /// Rates beside let Rates = 5, T = One in Rates + T); it does not see that a field does so ([Rates = 7, b = One]).
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">There is a member of the new name, or a formula that uses the member has something of its own of that name.</exception>
     public void Rename(string name, string to)
     {
         ArgumentException.ThrowIfNullOrEmpty(to);
@@ -129,10 +154,10 @@ public sealed class MashupSection
         var binding = NameBinding.Of(root);
         var uses = binding.UsesOf(member.Name).ToList();
         var written = MashupNames.Text(to);
-        var others = binding.Free.Count(n => n.Name == to);
+        var others = binding.Free.Count(n => n.Name == to) + root.All.OfType<SectionNameExpression>().Count(n => n.Section.Name == Name && n.Member.Name == to);
         var (text, before) = (Text, root);
         Change([(member.Name.Start, member.Name.End, written), .. uses.Select(u => u is SectionNameExpression by ? (by.Member.Start, by.Member.End, written) : (u.Start, u.End, MashupFormula.Used(u, written)))]);
-        if (others > 0 || NameBinding.Of(root).UsesOf(Member(to).Name).Count() != uses.Count)
+        if (NameBinding.Of(root).UsesOf(Member(to).Name).Count() != uses.Count + others)
         {
             (Text, root) = (text, before);
             throw new InvalidOperationException($"A formula uses \"{to}\" for something else.");

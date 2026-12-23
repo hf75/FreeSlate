@@ -12,7 +12,7 @@ namespace FreeSlate.Xlsx;
 /// A table: a range of a sheet with a header row of column names, rows of data, and perhaps a row of totals. Formulas
 /// name its parts by the table's and the columns' names (Sales[Amount], Sales[[#This Row],[Amount]]).
 /// </summary>
-public sealed class Table
+public sealed partial class Table
 {
     string name = "";
     RangeRef range;
