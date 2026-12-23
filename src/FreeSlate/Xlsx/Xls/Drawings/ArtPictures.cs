@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using FreeSlate.Metafiles;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -122,7 +123,7 @@ sealed class ArtGroup
             0xF01D or 0xF02A => new ArtPicture(bytes, "jpeg"),
             // Moving pictures are stored under the number of PNG (measured: two of the test files').
             0xF01E => new ArtPicture(bytes, bytes is [(byte)'G', (byte)'I', (byte)'F', ..] ? "gif" : "png"),
-            0xF01F => Bitmap(bytes) is { } bitmap ? new ArtPicture(bitmap, "bmp") : null,
+            0xF01F => Bitmap(bytes),
             0xF029 => new ArtPicture(bytes, "tiff"),
             _ => null,
         };
@@ -175,11 +176,87 @@ sealed class ArtGroup
         return result;
     }
 
+    /// <summary>The picture of an object of Excel 5.0 and 95: 2 a metafile of Windows behind eight bytes on its size, 9 a bitmap; 14 is the clipboard's number of a metafile of 32 bits.</summary>
+    /// <param name="system">1 for Windows, 2 for a Macintosh, whose pictures are of a kind of their own.</param>
+    public static ArtPicture? Older(ReadOnlySpan<byte> data, int format, int system)
+    {
+        if (format == 9)
+            return Bitmap(data.ToArray());
+        if (format != 2 || data.Length < 8)
+            return null;
+        if (system == 2)
+            return new ArtPicture([.. new byte[512], .. data], "pict");
+        var picture = data[8..];
+        return new ArtPicture(Placeable(picture.ToArray(), Bounds(data, picture)), "wmf");
+    }
+
+    /// <summary>
+    /// The head <see cref="Placeable"/> asks for, of a metafile that has none: the window the metafile opens itself, 96 of its units to an
+    /// inch, as Excel writes it (measured); where it opens none, the size told before it in hundredths of a millimeter.
+    /// </summary>
+    static byte[] Bounds(ReadOnlySpan<byte> size, ReadOnlySpan<byte> metafile)
+    {
+        var head = new byte[34];
+        void Put(int at, int value) => BinaryPrimitives.WriteInt32LittleEndian(head.AsSpan(at), value);
+        int left = 0, top = 0, width = 0, height = 0;
+        // Records behind a head of 18 bytes: the number of words, a function, its arguments, the last one first.
+        for (var at = 18; at + 6 <= metafile.Length;)
+        {
+            var words = BinaryPrimitives.ReadUInt32LittleEndian(metafile[at..]);
+            var function = BinaryPrimitives.ReadUInt16LittleEndian(metafile[(at + 4)..]);
+            if (words < 3 || words > (metafile.Length - at) / 2)
+                break;
+            if (words >= 5 && function is 0x020B or 0x020C)
+            {
+                var (down, across) = (BinaryPrimitives.ReadInt16LittleEndian(metafile[(at + 6)..]), BinaryPrimitives.ReadInt16LittleEndian(metafile[(at + 8)..]));
+                if (function == 0x020B)
+                    (left, top) = (across, down);
+                else
+                {
+                    (width, height) = (across, down);
+                    break;
+                }
+            }
+            at += (int)words * 2;
+        }
+        var inch = 96;
+        if (width == 0 || height == 0)
+            (left, top, width, height, inch) = (0, 0, BinaryPrimitives.ReadInt16LittleEndian(size[2..]), BinaryPrimitives.ReadInt16LittleEndian(size[4..]), 2540);
+        Put(4, left);
+        Put(8, top);
+        Put(12, left + width);
+        Put(16, top + height);
+        Put(20, (int)Math.Min(Math.Abs((long)width) * 914400 / inch, int.MaxValue));
+        return head;
+    }
+
+    /// <summary>The most points a bitmap may have to become a PNG; a larger one stays as it is.</summary>
+    const int MostPoints = 1 << 24;
+
+    /// <summary>A bitmap as a PNG, which is what Excel makes of one; one that is packed or has another head stays a bitmap.</summary>
+    public static ArtPicture? Bitmap(byte[] data)
+    {
+        if (BitmapFile(data) is not { } file)
+            return null;
+        var bitmap = file.AsSpan(14);
+        var points = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(10)) - 14;
+        var head = BinaryPrimitives.ReadInt32LittleEndian(bitmap);
+        if (points < 12 || points > bitmap.Length)
+            return new ArtPicture(file, "bmp");
+        var (width, height, bits, packed) = head == 12
+            ? (BinaryPrimitives.ReadUInt16LittleEndian(bitmap[4..]), Math.Abs((long)BinaryPrimitives.ReadInt16LittleEndian(bitmap[6..])), BinaryPrimitives.ReadUInt16LittleEndian(bitmap[10..]), 0)
+            : (BinaryPrimitives.ReadInt32LittleEndian(bitmap[4..]), Math.Abs((long)BinaryPrimitives.ReadInt32LittleEndian(bitmap[8..])), BinaryPrimitives.ReadUInt16LittleEndian(bitmap[14..]), BinaryPrimitives.ReadInt32LittleEndian(bitmap[16..]));
+        // Every row of points must be there, each filled up to four bytes.
+        if (packed is not (0 or 3) || width <= 0 || height <= 0 || width * height > MostPoints || ((long)width * bits + 31) / 32 * 4 * height > bitmap.Length - points)
+            return new ArtPicture(file, "bmp");
+        return Dib.Decode(bitmap[..points], bitmap[points..]) is { Rgba: { } rgba } picture ? new ArtPicture(Png.Encode(picture.Width, picture.Height, rgba), "png") : new ArtPicture(file, "bmp");
+    }
+
     /// <summary>A bitmap without the head of its file, with it: how large it is and where its points begin.</summary>
-    public static byte[]? Bitmap(byte[] data)
+    static byte[]? BitmapFile(byte[] data)
     {
         if (data is [(byte)'B', (byte)'M', ..])
-            return data;
+            return data.Length >= 26 + 14 ? data : null;
         if (data.Length < 12)
             return null;
         var head = BinaryPrimitives.ReadInt32LittleEndian(data);

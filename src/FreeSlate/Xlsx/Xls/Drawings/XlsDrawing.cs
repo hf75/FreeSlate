@@ -16,6 +16,12 @@ sealed class XlsDrawing
     /// <summary>The shapes of a sheet older than Excel 97, which has no data of Office Art: its objects say how they look.</summary>
     public List<ArtShape>? Own;
 
+    /// <summary>The number of such a sheet among those with objects or notes, or -1: its shapes' numbers count on from 1,024 times the one after it.</summary>
+    public int Number = -1;
+
+    /// <summary>What the formulas of an older sheet's objects count in: its list of sheets, and how many names of the workbook stand before its own.</summary>
+    public (List<XlsExternSheet>? Sheets, int FirstName) Names;
+
     /// <summary>The shapes from the hindmost to the foremost.</summary>
     public List<ArtShape> Shapes() => Own ?? (data.Length == 0 ? [] : ArtDrawing.Read(data.ToArray(), Objects, Texts));
 

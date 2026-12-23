@@ -118,19 +118,21 @@ sealed partial class XlsxParts
         // Fills
 
         /// <summary>The fill of a shape that has one.</summary>
-        string Fill(ArtProperties p)
+        public string Fill(ArtProperties p)
         {
             int color = p[0x181] ?? Paper, back = p[0x183] ?? Paper;
             int opacity = p[0x182] ?? 65536, backOpacity = p[0x184] ?? 65536;
             // Whether the fill turns with the shape.
             var turns = p.Switch(0x1BF, 5) == true ? "1" : "0";
+            if (p.FillPattern != null)
+                return Patterned(p, p.FillPattern, color, back);
             switch (p[0x180] ?? 0)
             {
                 case 1:
                 {
                     var picture = Blip(p, 0x186);
                     if (picture != null && Pattern(picture.Bytes) is { } pattern)
-                        return "<a:pattFill prst=\"" + pattern + "\"><a:fgClr>" + ColorMarkup(p, color) + "</a:fgClr><a:bgClr>" + ColorMarkup(p, back) + "</a:bgClr></a:pattFill>";
+                        return Patterned(p, pattern, color, back);
                     return Picture(picture, true, 65536);
                 }
                 case 2:
@@ -219,6 +221,9 @@ sealed partial class XlsxParts
             }
         }
 
+        string Patterned(ArtProperties p, string pattern, int color, int back) =>
+            "<a:pattFill prst=\"" + pattern + "\"><a:fgClr>" + ColorMarkup(p, color) + "</a:fgClr><a:bgClr>" + ColorMarkup(p, back) + "</a:bgClr></a:pattFill>";
+
         /// <summary>
         /// The name of a pattern whose picture is one of the 48 of Office: 8 by 8 points in two colors, stored from the lowest
         /// row up. The dots of the picture's first color are the pattern's own.
@@ -254,7 +259,7 @@ sealed partial class XlsxParts
         static readonly string[] sizes = ["sm", "med", "lg"];
 
         /// <summary>The line of a shape as the element of a name: how wide, its color, dashes, corners and ends.</summary>
-        string Line(ArtProperties p, string element, bool round, string opening = "")
+        string Line(ArtProperties p, string element, bool round, string opening = "", bool own = false)
         {
             var markup = new StringBuilder("<" + element + opening);
             if ((p[0x1C4] ?? 0) != 0)
@@ -272,7 +277,7 @@ sealed partial class XlsxParts
                 markup.Append(" algn=\"").Append(inside && p.Switch(0x1FF, 5) != false ? "in" : "ctr").Append('"');
             else if (p.Switch(0x1FF, 5) != null)
                 markup.Append(" algn=\"ctr\"");
-            markup.Append('>').Append(Solid(p, p[0x1C0] ?? Ink, p[0x1C1] ?? 65536));
+            markup.Append('>').Append(own ? "" : p.LinePattern != null ? Patterned(p, p.LinePattern, p[0x1C0] ?? Ink, Paper) : Solid(p, p[0x1C0] ?? Ink, p[0x1C1] ?? 65536));
             if (p[0x1CE] is { } dash && (uint)dash < 11)
                 markup.Append("<a:prstDash val=\"").Append(dashes[dash]).Append("\"/>");
             markup.Append((p[0x1D6] ?? (round ? 2 : 1)) switch
@@ -351,7 +356,8 @@ sealed partial class XlsxParts
         /// The properties of a shape: where it lies, its form, its fill, line and shadow. What is switched off is kept in
         /// extensions, so that it comes back with its color when it is switched on.
         /// </summary>
-        string Looks(ArtShape shape, string place, string form, bool round, Usual usual, string element)
+        /// <param name="own">Whether it is a control that has its look from Excel alone: Excel names no color then (measured).</param>
+        string Looks(ArtShape shape, string place, string form, bool round, Usual usual, string element, bool own = false)
         {
             var p = shape.Properties;
             var line = ArtForms.IsLine(shape.Form);
@@ -363,15 +369,15 @@ sealed partial class XlsxParts
                 extensions.Append(Extension(HiddenFill, "<a14:hiddenFill><a:noFill/></a14:hiddenFill>"));
             }
             else if (p.Switch(0x1BF, 4) ?? usual.Filled)
-                markup.Append(Fill(p));
+                markup.Append(own ? "<a:noFill/>" : Fill(p));
             else
             {
                 markup.Append("<a:noFill/>");
-                extensions.Append(Extension(HiddenFill, "<a14:hiddenFill>" + Fill(p) + "</a14:hiddenFill>"));
+                extensions.Append(Extension(HiddenFill, "<a14:hiddenFill>" + (own ? "<a:noFill/>" : Fill(p)) + "</a14:hiddenFill>"));
             }
             var lined = p.Switch(0x1FF, 3) ?? usual.Lined;
             if (lined)
-                markup.Append(Line(p, "a:ln", round));
+                markup.Append(Line(p, "a:ln", round, own: own));
             else if (usual.Says || p.Switch(0x1FF, 3) != null)
             {
                 markup.Append("<a:ln><a:noFill/></a:ln>");

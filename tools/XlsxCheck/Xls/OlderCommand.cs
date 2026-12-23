@@ -15,6 +15,8 @@ public sealed class OlderCommand : ICheckCommand
         truth [filter…]   have Excel save the chosen workbooks as Excel 5.0/95 and hand out their sheets as Excel 2, 3 and 4
         convert old new [password]   an old file as the .xlsx the engine makes of it
         reopen folder     have Excel open the .xls files of a folder and save each as .xlsx beside it (--redo)
+        save folder       have Excel save the .xlsx files of a folder in both older formats, and those as .xlsx again (--redo)
+        controls folder   have Excel make a workbook with every control of a form there
         """;
 
     public int Run(List<string> words, List<string> options)
@@ -23,6 +25,10 @@ public sealed class OlderCommand : ICheckCommand
             return OperatingSystem.IsWindows() ? OlderTruth.Run(filters, options.Contains("--redo")) : 1;
         if (words is ["reopen", var folder])
             return OperatingSystem.IsWindows() ? OlderTruth.Reopen(folder, options.Contains("--redo")) : 1;
+        if (words is ["save", var books])
+            return OperatingSystem.IsWindows() ? OlderTruth.SaveAll(books, options.Contains("--redo")) : 1;
+        if (words is ["controls", var controls])
+            return OperatingSystem.IsWindows() ? OlderControls.Make(controls) : 1;
         if (words is ["convert", var old, var made, .. var password])
         {
             File.WriteAllBytes(made, FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(old), password.FirstOrDefault())));

@@ -79,6 +79,9 @@ sealed class XlsTextBox
     /// <summary>The font of a text without characters.</summary>
     public int EmptyFont;
 
+    /// <summary>Stands for the font of the controls of Windows, where a file names none for them.</summary>
+    public const int OfControls = -1;
+
     /// <summary>1 left, 2 center, 3 right, 4 justified, 7 distributed.</summary>
     public int Horizontal = 1;
 

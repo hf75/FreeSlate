@@ -28,7 +28,8 @@ sealed partial class XlsxParts
         /// <summary>The text of a shape, or nothing where it has none.</summary>
         string Body(ArtShape shape)
         {
-            if (shape.Text is not { Text.Length: > 0 } text)
+            // Older files tell that a shape may hold a text by the record they have for it.
+            if (shape.Text is not { } text || text.Text.Length == 0 && (owner.book.Version >= XlsReader.Biff8 || shape.Form == 201))
                 return "";
             var p = shape.Properties;
             var fonts = Fonts(text);
@@ -42,11 +43,11 @@ sealed partial class XlsxParts
                 markup.Append(" vertOverflow=\"clip\"");
                 if (text.Rotation is >= 1 and <= 3)
                     markup.Append(text.Rotation == 1 ? " vert=\"wordArtVert\"" : text.Rotation == 2 ? " vert=\"vert270\"" : " vert=\"vert\"");
-                markup.Append(" wrap=\"square\"");
+                markup.Append(shape.Object is { Kind: XlsObject.GroupBox } ? " wrap=\"none\"" : " wrap=\"square\"");
             }
             var (left, top, right, bottom) = p.Switch(0x0BF, 3) == false
                 ? (p[0x081] ?? 91440, p[0x082] ?? 45720, p[0x083] ?? 91440, p[0x084] ?? 45720)
-                : Margins(styles.Font(fonts[0].Font), horizontal, vertical, text.Rotation);
+                : text.Text.Length == 0 ? (18288, 0, 0, 0) : Margins(Font(fonts[0].Font), horizontal, vertical, text.Rotation);
             markup.Append(" lIns=\"").Append(left).Append("\" tIns=\"").Append(top).Append("\" rIns=\"").Append(right).Append("\" bIns=\"").Append(bottom).Append('"');
             // For a turned text the sides change places: one turned to the left reads upward, and its first line is the leftmost.
             var (along, across) = text.Rotation switch
@@ -55,10 +56,12 @@ sealed partial class XlsxParts
                 3 => (vertical, horizontal switch { 0 or 1 => 3, 3 => 1, _ => horizontal }),
                 _ => (horizontal, vertical),
             };
-            markup.Append(" anchor=\"").Append(anchors[across]).Append("\" upright=\"1\"");
+            if (across != 0)
+                markup.Append(" anchor=\"").Append(anchors[across]).Append('"');
+            markup.Append(" upright=\"1\"");
             markup.Append(fits ? "><a:spAutoFit/></a:bodyPr>" : "/>").Append("<a:lstStyle/>");
 
-            var head = "<a:pPr algn=\"" + alignments[along] + "\" rtl=\"" + (p[0x08B] == 1 ? "1" : "0") + "\"><a:defRPr sz=\"1000\"/></a:pPr>";
+            var head = "<a:pPr" + (along != 0 ? " algn=\"" + alignments[along] + "\"" : "") + " rtl=\"" + (p[0x08B] == 1 ? "1" : "0") + "\"><a:defRPr sz=\"1000\"/></a:pPr>";
             if (text.Formula != null)
             {
                 // The text of a cell stands in a field.
@@ -77,7 +80,7 @@ sealed partial class XlsxParts
                 var end = text.Text.AsSpan(start).IndexOfAny('\r', '\n');
                 end = end < 0 ? text.Text.Length : start + end;
                 markup.Append("<a:p>").Append(head);
-                var font = -1;
+                int? font = null;
                 for (var at = start; at < end;)
                 {
                     while (run + 1 < fonts.Count && fonts[run + 1].At <= at)
@@ -85,7 +88,7 @@ sealed partial class XlsxParts
                     var until = run + 1 < fonts.Count ? Math.Min(fonts[run + 1].At, end) : end;
                     font = fonts[run].Font;
                     markup.Append("<a:r>");
-                    Characters(markup, "a:rPr", font);
+                    Characters(markup, "a:rPr", fonts[run].Font);
                     markup.Append("<a:t>");
                     Escaped(markup, text.Text[at..until]);
                     markup.Append("</a:t></a:r>");
@@ -95,7 +98,9 @@ sealed partial class XlsxParts
                 var after = run;
                 while (after + 1 < fonts.Count && fonts[after + 1].At <= end)
                     after++;
-                if (font < 0 || end < text.Text.Length && fonts[after].Font != font)
+                if (text.Text.Length == 0)
+                    markup.Append("<a:endParaRPr lang=\"" + Language + "\"/>");
+                else if (font == null || end < text.Text.Length && fonts[after].Font != font)
                     Characters(markup, "a:endParaRPr", fonts[after].Font);
                 markup.Append("</a:p>");
                 if (end == text.Text.Length)
@@ -121,6 +126,11 @@ sealed partial class XlsxParts
 
         XlsxStyles styles => owner.styles;
 
+        /// <summary>The font of the controls of Windows, which Excel gives those whose file names none (measured).</summary>
+        static readonly XlsFont controls = new() { Name = "Segoe UI", Height = 160, Color = 0x7FFF };
+
+        XlsFont? Font(int index) => index == XlsTextBox.OfControls ? controls : styles.Font(index);
+
         /// <summary>
         /// The room Excel leaves around a text of its own accord, on the sides the text leans to (measured, with six fonts
         /// in six sizes): beside it a quarter of the width of a digit and one more pixel, three at least; above and below it
@@ -137,21 +147,24 @@ sealed partial class XlsxParts
             if (font.Script == 2)
                 above += TextMeasurer.PixelsPerEm(size) / 5 * 4572;
             var upright = rotation == 1;
-            return (horizontal != 3 ? beside : 0, upright || vertical == 3 ? 0 : above, horizontal is 0 or 1 ? 0 : beside, upright || vertical is 0 or 1 ? 0 : above);
+            return (horizontal != 3 ? beside : 0, upright || vertical is 0 or 3 ? 0 : above, horizontal is 0 or 1 ? 0 : beside, upright || vertical is 0 or 1 ? 0 : above);
         }
 
         /// <summary>The look of characters: every property, as Excel writes it.</summary>
         void Characters(StringBuilder markup, string element, int index)
         {
-            var font = styles.Font(index) ?? new XlsFont();
+            var font = Font(index) ?? new XlsFont();
             markup.Append('<').Append(element).Append(" lang=\"" + Language + "\" sz=\"").Append(font.Height * 5).Append("\" b=\"").Append(font.Weight >= 600 ? '1' : '0')
                 .Append("\" i=\"").Append(font.Italic ? '1' : '0').Append("\" u=\"").Append((font.Underline & 3) switch { 1 => "sng", 2 => "dbl", _ => "none" })
                 .Append("\" strike=\"").Append(font.Strike ? "sngStrike" : "noStrike").Append("\" baseline=\"").Append(font.Script switch { 1 => "30000", 2 => "-25000", _ => "0" })
                 .Append("\"><a:solidFill><a:srgbClr val=\"").Append((font.Color == 0x7FFF ? 0u : PaletteColor(font.Color)).ToString("X6", CultureInfo.InvariantCulture))
                 .Append("\"/></a:solidFill>");
             Typeface(markup, "latin", font.Name);
-            // The other kinds of writing: East Asian fonts say so themselves, signs have none.
-            if (font.Charset is 128 or 129 or 134 or 136)
+            // The other kinds of writing: East Asian fonts say so themselves, signs have none, and texts of older files neither (measured).
+            if (owner.book.Version < XlsReader.Biff8 && index != XlsTextBox.OfControls)
+            {
+            }
+            else if (font.Charset is 128 or 129 or 134 or 136)
                 Typeface(markup, "ea", font.Name);
             else if (font.Charset != 2)
                 Typeface(markup, "cs", font.Name);

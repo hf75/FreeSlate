@@ -21,7 +21,7 @@ namespace XlsxCheck.Xls;
 public static class OlderTruth
 {
     // XlFileFormat
-    const int Excel5 = 39;
+    const int Excel5 = 39, Excel8 = 56;
 
     /// <summary>How long Excel is kept for one turn before the others get theirs.</summary>
     static readonly TimeSpan Turn = TimeSpan.FromSeconds(150);
@@ -92,6 +92,36 @@ public static class OlderTruth
         return 0;
     }
 
+    /// <summary>
+    /// Has Excel save the .xlsx files of a folder as workbooks of Excel 97 to 2003 (NAME.8.xls) and of Excel 5.0 and 95
+    /// (NAME.5.xls) beside them, and each of these as .xlsx again.
+    /// </summary>
+    public static int SaveAll(string folder, bool redo)
+    {
+        var work = Directory.EnumerateFiles(folder, "*.xlsx").Select(Path.GetFullPath).Where(f => !f.EndsWith(".xls.xlsx", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal)
+            .SelectMany(f => new[] { (Book: f, Version: 8), (Book: f, Version: 5) }).Where(w => redo || !File.Exists(Path.ChangeExtension(w.Book, null) + $".{w.Version}.xls.json")).ToList();
+        var (failed, next) = (0, 0);
+        while (next < work.Count)
+        {
+            if (!InTurn(session =>
+                {
+                    var turn = System.Diagnostics.Stopwatch.StartNew();
+                    while (next < work.Count && turn.Elapsed < Turn)
+                    {
+                        var (book, version) = work[next++];
+                        var saved = Path.ChangeExtension(book, null) + $".{version}.xls";
+                        if (!Ask(ref session, Path.GetFileName(saved), saved + ".json", (excel, facts) => SaveAs(excel, book, saved, version == 8 ? Excel8 : Excel5, facts)))
+                            failed++;
+                    }
+                    return session;
+                }))
+                return 1;
+            Console.WriteLine($"  {next} of {work.Count}");
+        }
+        Console.WriteLine($"older save: {work.Count - failed} of {work.Count} saved");
+        return 0;
+    }
+
     /// <summary>What happened when Excel was asked for a workbook's sheets.</summary>
     static string SheetAnswerOf(string name) => SavedOf(name) + ".sheets.json";
 
@@ -142,17 +172,20 @@ public static class OlderTruth
     static bool Save(ref ExcelSession? excel, string name)
     {
         var saved = SavedOf(name);
-        return Ask(ref excel, name, XlsTruth.AnswerOf(saved), (session, facts) =>
+        return Ask(ref excel, name, XlsTruth.AnswerOf(saved), (session, facts) => SaveAs(session, Repo.File(name), saved, Excel5, facts));
+    }
+
+    /// <summary>Has Excel save a workbook in one of the older formats and that file as .xlsx beside it.</summary>
+    static void SaveAs(ExcelSession session, string path, string saved, int format, Dictionary<string, object?> facts)
+    {
+        File.Delete(saved);
+        File.Delete(saved + ".xlsx");
+        With(session, path, book =>
         {
-            File.Delete(saved);
-            File.Delete(ResavedOf(name));
-            With(session, Repo.File(name), book =>
-            {
-                try { ((dynamic)book).CheckCompatibility = false; } catch (COMException) { }
-                ExcelSession.Call(book, "SaveAs", [("Filename", Path.GetFullPath(saved)), ("FileFormat", Excel5)]);
-            });
-            XlsTruth.Reopen(session, saved, ResavedOf(name), facts);
+            try { ((dynamic)book).CheckCompatibility = false; } catch (COMException) { }
+            ExcelSession.Call(book, "SaveAs", [("Filename", Path.GetFullPath(saved)), ("FileFormat", format)]);
         });
+        XlsTruth.Reopen(session, saved, saved + ".xlsx", facts);
     }
 
     /// <summary>Has Excel hand out the first sheets of a workbook in the formats that hold one sheet.</summary>

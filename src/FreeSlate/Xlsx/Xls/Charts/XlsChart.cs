@@ -10,4 +10,11 @@ sealed class XlsChart
 
     /// <summary>The shapes that stand in the chart.</summary>
     public readonly XlsDrawing Drawing = new();
+
+    /// <summary>How the chart is printed, as a sheet says it; for a sheet that is a chart, that sheet.</summary>
+    public XlsSheet Page = new();
+
+    /// <summary>The list the sheets of its references count in, in a file older than BIFF8, and what its numbers of names count from.</summary>
+    public List<XlsExternSheet>? Sheets;
+    public int FirstName;
 }

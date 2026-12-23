@@ -854,7 +854,7 @@ sealed partial class XlsReader
         {
             // A chart sheet, or a module, whose records say nothing about cells.
             if (sheet.Substream == ChartKind)
-                sheet.Chart = Chart();
+                sheet.Chart = Chart(sheet);
             else
                 Skip();
             return;
@@ -877,7 +877,7 @@ sealed partial class XlsReader
     }
 
     /// <summary>The records of one worksheet or macro sheet; of a file that is a single sheet, with the workbook's records among them.</summary>
-    sealed partial class SheetReader(XlsReader owner, XlsSheet sheet, bool whole = false)
+    sealed partial class SheetReader(XlsReader owner, XlsSheet sheet, bool whole = false, XlsChart? chart = null)
     {
         readonly BiffStream stream = owner.stream;
         readonly BiffRecord record = owner.record;
@@ -892,7 +892,7 @@ sealed partial class XlsReader
         {
             while (stream.Read(record))
             {
-                if (owner.Older && Oldest(record.Type))
+                if (chart != null && OfChart(chart) || owner.Older && Oldest(record.Type))
                     continue;
                 switch (owner.Known(record.Type))
                 {
@@ -1114,6 +1114,12 @@ sealed partial class XlsReader
                         break;
                     case Rt.Obj:
                         Object();
+                        break;
+                    case Rt.ImData:
+                        olderObjects?.Picture(record);
+                        break;
+                    case Rt.CoordList:
+                        olderObjects?.Points(record);
                         break;
                     case Rt.TxO:
                         sheet.Drawing.Text(record);

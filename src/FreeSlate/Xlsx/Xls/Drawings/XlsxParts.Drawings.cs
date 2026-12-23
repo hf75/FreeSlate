@@ -33,7 +33,42 @@ sealed partial class XlsxParts
         List<ArtShape>? allShapes;
 
         /// <summary>The shapes of the sheet, from the hindmost to the foremost.</summary>
-        List<ArtShape> Shapes => allShapes ??= sheet.Drawing.Shapes();
+        List<ArtShape> Shapes => allShapes ??= sheet.Drawing.Own is { } own ? Measured(own) : sheet.Drawing.Shapes();
+
+        /// <summary>
+        /// The shapes of an older sheet, whose groups have no coordinates of their own: Excel gives them some of 20,000 parts for the columns
+        /// from the second to the one after the last, and so for the rows; one to a pixel where a group lies within one (measured).
+        /// Pictures reach a pixel further than their corner tells, and a group reaches as far as its shapes (measured).
+        /// </summary>
+        List<ArtShape> Measured(List<ArtShape> shapes)
+        {
+            foreach (var group in shapes)
+            {
+                Further(group);
+                if (group is not { Shapes: not null, Anchor: { } a })
+                    continue;
+                double left = Across(a.Column1 + 1, 0), right = Across(a.Column2 + 1, 0), top = Down(a.Row1 + 1, 0), bottom = Down(a.Row2 + 1, 0);
+                double wide = right > left ? 20000 / (right - left) : 1.0 / Pixel, high = bottom > top ? 20000 / (bottom - top) : 1.0 / Pixel;
+                (int, int, int, int) Place(ArtAnchor b)
+                {
+                    static int Whole(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+                    var (x, y, width, height) = Box(b);
+                    return (Whole((x - left) * wide), Whole((y - top) * high), Whole((x + width - left) * wide), Whole((y + height - top) * high));
+                }
+                void Inside(ArtShape outer)
+                {
+                    outer.Space = Place(outer.Anchor!.Value);
+                    foreach (var shape in outer.Shapes!)
+                    {
+                        shape.Child = Place(shape.Anchor!.Value);
+                        if (shape.Shapes != null)
+                            Inside(shape);
+                    }
+                }
+                Inside(group);
+            }
+            return shapes;
+        }
 
         /// <summary>Writes the drawing of the sheet: its pictures, charts and shapes, each at its place.</summary>
         /// <returns>The relationship of the drawing's part, or null where there is nothing to draw.</returns>
@@ -47,8 +82,14 @@ sealed partial class XlsxParts
             foreach (var shape in Shapes)
             {
                 var role = RoleOf(shape);
-                if (role is Role.Note or Role.None or Role.Chart)
+                if (role is Role.Note or Role.None)
                     continue;
+                if (role == Role.Chart)
+                {
+                    if (shape.Anchor is { } corners && owner.ChartPart(shape.Object!.ChartRecords!, index) is { } chart)
+                        anchors.Append(Anchored(corners, shape, ChartFrame(shapes.Named(shape), relationships.Add(OfficeRelationships + "/chart", "../charts/" + chart, false))));
+                    continue;
+                }
                 if (role is Role.Control or Role.Embedded)
                 {
                     if (shape.Anchor is { } place)
@@ -65,6 +106,13 @@ sealed partial class XlsxParts
             }
             if (anchors.Length == 0)
                 return null;
+            return DrawingPart(anchors.ToString(), relationships);
+        }
+
+        /// <summary>Writes the part of a drawing.</summary>
+        /// <returns>The sheet's relationship to it.</returns>
+        string DrawingPart(string anchors, Relationships relationships)
+        {
             var name = "drawing" + (++owner.drawings).ToString(CultureInfo.InvariantCulture) + ".xml";
             owner.Entry("xl/drawings/" + name, XmlOut.Declaration + "<xdr:wsDr" + DrawingNamespaces + ">" + anchors + "</xdr:wsDr>");
             owner.Override("/xl/drawings/" + name, "application/vnd.openxmlformats-officedocument.drawing+xml");
@@ -75,20 +123,51 @@ sealed partial class XlsxParts
 
         const int Pixel = 9525;
 
+        void Further(ArtShape shape)
+        {
+            if (shape is { Object.Kind: XlsObject.Picture, Anchor: { } a })
+            {
+                // The place after a pixel, in the next column or row where the cell ends with it.
+                static (int Cell, int Part) Next(int cell, int part, int whole, int size) =>
+                    size <= 0 ? (cell, part) : Into(part, whole, size) + 1 is var pixel && pixel < size ? (cell, Into(pixel, size, whole)) : (cell + 1, 0);
+                var (column, dx) = Next(a.Column2, a.Dx2, 1024, ColumnWide(a.Column2));
+                var (row, dy) = Next(a.Row2, a.Dy2, 256, RowPlace(a.Row2).Height);
+                shape.Anchor = a with { Column2 = column, Dx2 = dx, Row2 = row, Dy2 = dy };
+            }
+            ArtAnchor? all = null;
+            foreach (var inner in shape.Shapes ?? [])
+            {
+                Further(inner);
+                var b = inner.Anchor!.Value;
+                var o = all ?? b;
+                var (column1, dx1) = First((o.Column1, o.Dx1), (b.Column1, b.Dx1));
+                var (row1, dy1) = First((o.Row1, o.Dy1), (b.Row1, b.Dy1));
+                var (column2, dx2) = Last((o.Column2, o.Dx2), (b.Column2, b.Dx2));
+                var (row2, dy2) = Last((o.Row2, o.Dy2), (b.Row2, b.Dy2));
+                all = new ArtAnchor(shape.Anchor!.Value.Flags, column1, dx1, row1, dy1, column2, dx2, row2, dy2);
+            }
+            shape.Anchor = all ?? shape.Anchor;
+
+            static (int, int) First((int, int) a, (int, int) b) => a.CompareTo(b) <= 0 ? a : b;
+            static (int, int) Last((int, int) a, (int, int) b) => a.CompareTo(b) >= 0 ? a : b;
+        }
+
         /// <summary>
         /// The box of a shape in EMU: from corner to corner, each as far into its cell as the file tells but not beyond it.
         /// One whose corners are the wrong way round has no width or height (measured).
         /// </summary>
         (double X, double Y, double Width, double Height) Box(ArtAnchor anchor)
         {
-            double X(int column, int part) => (ColumnLeft(column) + Math.Min(Into(part, 1024, ColumnWide(column)), ColumnWide(column))) * (double)Pixel;
-            double Y(int row, int part)
-            {
-                var (top, height) = RowPlace(row);
-                return (top + Math.Min(Into(part, 256, height), height)) * (double)Pixel;
-            }
-            double x = X(anchor.Column1, anchor.Dx1), y = Y(anchor.Row1, anchor.Dy1);
-            return (x, y, Math.Max(X(anchor.Column2, anchor.Dx2) - x, 0), Math.Max(Y(anchor.Row2, anchor.Dy2) - y, 0));
+            double x = Across(anchor.Column1, anchor.Dx1), y = Down(anchor.Row1, anchor.Dy1);
+            return (x, y, Math.Max(Across(anchor.Column2, anchor.Dx2) - x, 0), Math.Max(Down(anchor.Row2, anchor.Dy2) - y, 0));
+        }
+
+        double Across(int column, int part) => (ColumnLeft(column) + Math.Min(Into(part, 1024, ColumnWide(column)), ColumnWide(column))) * (double)Pixel;
+
+        double Down(int row, int part)
+        {
+            var (top, height) = RowPlace(row);
+            return (top + Math.Min(Into(part, 256, height), height)) * (double)Pixel;
         }
 
         static int Into(int part, int whole, int size) => (int)Math.Round((double)part * size / whole, MidpointRounding.AwayFromZero);

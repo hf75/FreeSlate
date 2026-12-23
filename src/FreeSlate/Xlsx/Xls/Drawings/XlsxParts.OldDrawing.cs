@@ -89,16 +89,21 @@ sealed partial class XlsxParts
             }
             // Notes without a box in the drawing get one where Excel puts that of a new note.
             var spare = ((oldNumbers.Count > 0 ? oldNumbers.Max : index) + 1) << 10;
+            // Those of older files, whose notes never have one, count on from the sheet's other shapes (measured).
+            if (sheet.Drawing.Number >= 0)
+            {
+                static int Greatest(IEnumerable<ArtShape> shapes) => shapes.Select(s => s.Shapes != null ? Math.Max(s.Id, Greatest(s.Shapes)) : s.Id).DefaultIfEmpty().Max();
+                spare = Math.Max(Greatest(Shapes), (sheet.Drawing.Number + 1) << 10);
+            }
             foreach (var note in sheet.Notes)
             {
                 if (!note.Own && !(notes.TryGetValue(note.ObjectId, out var left) && left == note))
                     continue;
-                int row = Math.Min(note.Row, 65535), column = Math.Min(note.Column, 255);
-                var anchor = new ArtAnchor(3, Math.Min(column + 1, 252), 0, Math.Max(row - 1, 0), 0, Math.Min(column + 1, 252) + 2, 0, Math.Max(row - 1, 0) + 4, 0);
+                var anchor = NoteAnchor(Math.Min(note.Row, 65535), Math.Min(note.Column, 255));
                 var shape = new ArtShape { Form = 202, Id = ++spare };
-                foreach (var (id, value) in (ReadOnlySpan<(int, int)>)[(0x08B, 2), (0x0BF, 0x80008), (0x181, 0x8000050), (0x183, 0x8000050), (0x201, 0), (0x23F, 0x30003)])
+                foreach (var (id, value) in (ReadOnlySpan<(int, int)>)[(0x08B, 2), (0x0BF, 0x80008), (0x181, 0x8000050), (0x183, 0x8000050), (0x1C0, 0x8000051), (0x201, 0x8000051), (0x23F, 0x10001)])
                     shape.Properties.Put(id, value);
-                Add(shape, anchor, "Note", !note.Shown, "<x:AutoFill>False</x:AutoFill>" + NoteData(note));
+                Add(shape, anchor, "Note", !note.Shown, "<x:Locked>False</x:Locked><x:AutoFill>False</x:AutoFill><x:LockText>False</x:LockText>" + NoteData(note));
             }
             if (oldShapes.Length == 0)
                 return null;
@@ -108,6 +113,41 @@ sealed partial class XlsxParts
             OldForms(markup, oldForms);
             markup.Append(oldShapes).Append("</xml>");
             return OldPart(markup.ToString(), relationships);
+        }
+
+        /// <summary>
+        /// Where Excel puts the box of a note that has none, 128 pixels by 86: it begins 15 pixels into the next column that is shown, and
+        /// 10 above its cell's row; 2 below the top of the sheet for the first row (measured with 219 notes).
+        /// </summary>
+        ArtAnchor NoteAnchor(int row, int column)
+        {
+            column = Math.Min(column + 1, 252);
+            while (column < 252 && ColumnWide(column) == 0)
+                column++;
+            var top = row == 0 ? 2 : Math.Max(RowPlace(row).Top - 10, 0);
+            var (column1, dx1) = AcrossAt(ColumnLeft(column) + 15, column);
+            var (column2, dx2) = AcrossAt(ColumnLeft(column) + 143, column);
+            var (row1, dy1) = DownAt(top, Math.Max(row - 1, 0));
+            var (row2, dy2) = DownAt(top + 86, row);
+            return new ArtAnchor(3, column1, dx1, row1, dy1, column2, dx2, row2, dy2);
+
+            (int, int) AcrossAt(long x, int from)
+            {
+                while (from < 255 && ColumnLeft(from) + ColumnWide(from) <= x)
+                    from++;
+                var wide = ColumnWide(from);
+                return (from, wide > 0 ? Into((int)Math.Clamp(x - ColumnLeft(from), 0, wide), wide, 1024) : 0);
+            }
+            (int, int) DownAt(long y, int from)
+            {
+                while (from > 0 && RowPlace(from).Top > y)
+                    from--;
+                // Hidden rows are passed over, but not the whole of a sheet of them.
+                for (var last = Math.Min(from + 1000, 65535); from < last && RowPlace(from) is var place && place.Top + place.Height <= y;)
+                    from++;
+                var (top, height) = RowPlace(from);
+                return (from, height > 0 ? Into((int)Math.Clamp(y - top, 0, height), height, 256) : 0);
+            }
         }
 
         /// <summary>The forms the shapes of an older drawing name: what they have unless they say otherwise.</summary>

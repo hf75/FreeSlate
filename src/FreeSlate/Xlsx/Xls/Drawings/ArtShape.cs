@@ -13,6 +13,9 @@ sealed class ArtProperties
     readonly Dictionary<int, int> values = [];
     readonly Dictionary<int, byte[]> data = [];
 
+    /// <summary>The names of the patterns the fill and the line are made of, where a file gives their numbers and no pictures of them.</summary>
+    public string? FillPattern, LinePattern;
+
     /// <summary>The value of a property, or null where the shape does not have it.</summary>
     public int? this[int id]
     {
@@ -39,6 +42,13 @@ sealed class ArtProperties
     public bool? Switch(int id, int bit) => values.TryGetValue(id, out var value) && (value >> bit + 16 & 1) != 0 ? (value >> bit & 1) != 0 : null;
 
     public void Put(int id, int value) => values[id] = value;
+
+    public void Remove(int id) => values.Remove(id);
+
+    /// <summary>A property with data behind it.</summary>
+    public void Put(int id, byte[] value) => (values[id], data[id]) = (value.Length, value);
+
+    public void Put(int id, string text) => Put(id, Encoding.Unicode.GetBytes(text));
 
     public void Set(int id, int bit, bool value) =>
         values[id] = values.GetValueOrDefault(id) & ~(1 << bit) | 1 << bit + 16 | (value ? 1 << bit : 0);
@@ -94,6 +104,9 @@ sealed class ArtShape
     /// <summary>The object of the sheet the shape shows, and its text.</summary>
     public XlsObject? Object;
     public XlsTextBox? Text;
+
+    /// <summary>The picture of a shape from before the workbook's store of pictures.</summary>
+    public ArtPicture? Picture;
 
     /// <summary>For a line that is tied to other shapes: the number of the shape it begins and ends at, and which of its points.</summary>
     public (int Shape, int Site)? Start, End;

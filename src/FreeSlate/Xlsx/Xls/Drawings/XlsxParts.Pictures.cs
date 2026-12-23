@@ -53,7 +53,7 @@ sealed partial class XlsxParts
         {
             if (sheet.Background is not { Length: > 8 } data || data[0] != 9 || ArtGroup.Bitmap(data[8..]) is not { } bitmap)
                 return null;
-            return Relationship(OfficeRelationships + "/image", owner.Media(new ArtPicture(bitmap, "bmp")));
+            return Relationship(OfficeRelationships + "/image", owner.Media(bitmap));
         }
     }
 
@@ -64,7 +64,7 @@ sealed partial class XlsxParts
         ArtGroup? store;
 
         /// <summary>The relationship of the picture a shape shows, or null where it shows none.</summary>
-        public string? Shown(ArtShape shape) => Blip(shape.Properties, 0x104) is { } picture ? Embed(picture) : null;
+        public string? Shown(ArtShape shape) => (shape.Picture ?? Blip(shape.Properties, 0x104)) is { } picture ? Embed(picture) : null;
 
         public string PictureName(ArtShape shape) => Clean(shape.Properties.Text(0x105) ?? "");
 

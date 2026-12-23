@@ -60,7 +60,7 @@ sealed partial class XlsxParts
             static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
             static string Key(int value) => value is >= 0x20 and < 0xFFFE ? ((char)value).ToString() : "";
 
-            if (shape.Text is { Locked: true })
+            if (shape.Text is { Locked: true } && o.Kind != XlsObject.GroupBox)
                 own["lockText"] = "1";
             if (o.Part(0x12) is { } check)
             {
@@ -97,7 +97,8 @@ sealed partial class XlsxParts
                         Tell("Horiz");
                     }
                 }
-                Say("dx", Number(At(bar, 16)), "Dx");
+                // The bar of a list is as wide as Excel 16 has it, whatever the file says (measured).
+                Say("dx", o.Kind is XlsObject.ListBox or XlsObject.DropDown ? "22" : Number(At(bar, 16)), "Dx");
             }
             if (o.Part(0x13) is { } list)
                 List(list);

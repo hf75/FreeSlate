@@ -12,10 +12,13 @@ namespace FreeSlate.Xlsx.Xls;
 sealed partial class XlsReader
 {
     /// <summary>The versions of the records, as the field of the BOF record gives them from BIFF5 on.</summary>
-    const int Biff2 = 0x0200, Biff3 = 0x0300, Biff4 = 0x0400, Biff5 = 0x0500, Biff8 = 0x0600;
+    public const int Biff2 = 0x0200, Biff3 = 0x0300, Biff4 = 0x0400, Biff5 = 0x0500, Biff8 = 0x0600;
 
     /// <summary>Whether the file is older than BIFF8.</summary>
     bool Older => book.Version < Biff8;
+
+    /// <summary>How many sheets with objects or notes have been read of an older file.</summary>
+    int numbered;
 
     /// <summary>The kinds of substreams a BOF record tells.</summary>
     const int GlobalsKind = 0x0005, SheetKind = 0x0010, ChartKind = 0x0020, MacroKind = 0x0040, WorkspaceKind = 0x0100;
@@ -808,6 +811,7 @@ sealed partial class XlsReader
             }
             lastNote = new XlsNote { Row = row, Column = column, Text = text, Own = true };
             sheet.Notes.Add(lastNote);
+            Numbered();
         }
     }
 }

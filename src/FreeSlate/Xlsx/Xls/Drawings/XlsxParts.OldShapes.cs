@@ -154,7 +154,7 @@ sealed partial class XlsxParts
                 var until = i + 1 < fonts.Count ? Math.Min(fonts[i + 1].At, text.Text.Length) : text.Text.Length;
                 if (fonts[i].At >= until)
                     continue;
-                var font = styles.Font(fonts[i].Font) ?? new XlsFont();
+                var font = Font(fonts[i].Font) ?? new XlsFont();
                 markup.Append("<font face=\"").Append(XmlOut.Escape(Clean(font.Name), attribute: true)).Append("\" size=\"").Append(font.Height).Append("\" color=\"")
                     .Append(font.Color == 0x7FFF ? "auto" : font.Color.ToString(CultureInfo.InvariantCulture)).Append("\">");
                 var ends = "</font>";
@@ -195,11 +195,14 @@ sealed partial class XlsxParts
             if (shape.Object?.Kind == XlsObject.Button)
             {
                 // A button draws itself.
-                markup.Append('<').Append(prefix).Append(":spPr bwMode=\"auto\">").Append(nowhere).Append(plain)
-                    .Append("<a:noFill/><a:ln w=\"9525\"><a:miter lim=\"800000\"/><a:headEnd/><a:tailEnd/></a:ln></").Append(prefix).Append(":spPr>");
+                const string line = " w=\"9525\"><a:miter lim=\"800000\"/><a:headEnd/><a:tailEnd/>";
+                markup.Append('<').Append(prefix).Append(":spPr bwMode=\"auto\">").Append(nowhere).Append(plain).Append("<a:noFill/>")
+                    .Append(owner.book.Version >= XlsReader.Biff8 ? "<a:ln" + line + "</a:ln>"
+                        : "<a:ln><a:noFill/></a:ln><a:extLst>" + Extension(HiddenLine, "<a14:hiddenLine" + line.Replace("><a:miter", "><a:noFill/><a:miter") + "</a14:hiddenLine>") + "</a:extLst>")
+                    .Append("</").Append(prefix).Append(":spPr>");
             }
             else
-                markup.Append(Looks(shape, nowhere, plain, false, new Usual(shape.Object?.Kind != XlsObject.ListBox, true, true), prefix + ":spPr"));
+                markup.Append(Looks(shape, nowhere, plain, false, new Usual(shape.Object?.Kind != XlsObject.ListBox, true, true), prefix + ":spPr", shape.Form == 201 && shape.Object?.Kind is not (XlsObject.CheckBox or XlsObject.RadioButton)));
             return markup.Append(Body(shape)).Append("</").Append(prefix).Append(":sp>").ToString();
         }
     }

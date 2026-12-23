@@ -58,7 +58,7 @@ sealed partial class XlsxParts
             if (shape.Form == 17)
                 height *= 5 / 6.0;
             var place = Transform(shape, left, top, width, height);
-            if (shape.Properties[0x104] is not (null or 0) || Linked(shape.Properties) != null)
+            if (shape.Properties[0x104] is not (null or 0) || shape.Picture != null || Linked(shape.Properties) != null)
                 return Picture(shape, place, width, height);
 
             var p = shape.Properties;
@@ -149,8 +149,8 @@ sealed partial class XlsxParts
             var framed = shape.Form is 75 or 1;
             markup.Append("><").Append(prefix).Append(":nvPicPr>").Append(Named(shape)).Append('<').Append(prefix).Append(":cNvPicPr").Append(framed ? "" : " preferRelativeResize=\"0\"")
                 .Append("><a:picLocks").Append(PictureLocks(shape, framed)).Append("/></").Append(prefix).Append(":cNvPicPr></").Append(prefix).Append(":nvPicPr><").Append(prefix).Append(":blipFill><a:blip");
-            if (Blip(p, 0x104) is { } picture)
-                markup.Append(" r:embed=\"").Append(Embed(picture)).Append('"');
+            if (Shown(shape) is { } picture)
+                markup.Append(" r:embed=\"").Append(picture).Append('"');
             if (Linked(p) is { } link)
                 markup.Append(" r:link=\"").Append(relate(OfficeRelationships + "/image", Target(link), true)).Append('"');
             markup.Append('>');
@@ -303,7 +303,11 @@ sealed partial class XlsxParts
         /// <summary>The macro that runs when the shape is clicked, as Excel names it in a package: "[0]!Name" for one of the workbook's own.</summary>
         public string Macro(ArtShape shape)
         {
-            return Formula(shape.Object?.Part(0x04)) is { } name ? "[0]!" + XmlOut.Escape(name, attribute: true) : "";
+            var part = shape.Object?.Part(0x04);
+            if (Formula(part) is not { } name)
+                return "";
+            // A name the workbook tells stands alone; a macro's, which is none of them, says that it is of this workbook.
+            return (part is { Length: > 6 } && (part[6] & 0x1F) == 0x03 || name.StartsWith('[') ? "" : "[0]!") + XmlOut.Escape(name, attribute: true);
         }
 
         /// <summary>The formula of an object ([MS-XLS] 2.5.187): the size of its tokens, four bytes nobody needs, the tokens.</summary>
@@ -318,6 +322,8 @@ sealed partial class XlsxParts
 
         string? Formula(XlsFormula formula)
         {
+            if (owner.book.Version < XlsReader.Biff8)
+                (formula.Sheets, formula.FirstName) = owner.book.Sheets[sheet].Drawing.Names;
             try
             {
                 return owner.decoder.Text(formula, FormulaPlace.Cell, sheet, 0, 0);

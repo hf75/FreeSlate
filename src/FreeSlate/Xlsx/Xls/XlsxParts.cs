@@ -572,7 +572,7 @@ sealed partial class XlsxParts
             markup.Raw(XmlOut.Declaration);
             if (folder == "chartsheets")
             {
-                markup.Raw("<chartsheet xmlns=\"").Raw(Main).Raw("\" xmlns:r=\"").Raw(OfficeRelationships).Raw("\"><sheetPr/><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews></chartsheet>");
+                ChartSheet(markup);
                 return markup.ToArray();
             }
             var root = folder == "macrosheets" ? "xm:macrosheet" : folder == "dialogsheets" ? "dialogsheet" : "worksheet";
@@ -1479,7 +1479,7 @@ sealed partial class XlsxParts
                 attributes.Raw(" verticalDpi=\"").Raw(verticalResolution.ToString(CultureInfo.InvariantCulture)).Raw("\"");
             if (copies != 1)
                 attributes.Attribute("copies", copies);
-            if (!noPrinter && sheet.PrinterSettings is { Length: > 0 } settings)
+            if (!noPrinter && !loose && sheet.PrinterSettings is { Length: > 0 } settings)
             {
                 var part = owner.PrinterSettings(settings);
                 attributes.Attribute("r:id", Relationship(OfficeRelationships + "/printerSettings", "../printerSettings/" + part));
