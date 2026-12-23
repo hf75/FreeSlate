@@ -36,6 +36,9 @@ abstract class SheetDevice
 
     public Worksheet Sheet { get; }
 
+    /// <summary>Set where the sheet is painted for a picture of its cells: what keeps those from showing themselves without end.</summary>
+    public LiveNesting? Nesting { get; init; }
+
     /// <summary>The family Excel draws the workbook's default font in (a theme's font named by the theme).</summary>
     public string FontName { get; }
 

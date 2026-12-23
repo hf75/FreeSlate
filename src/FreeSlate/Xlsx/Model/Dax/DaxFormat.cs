@@ -6,8 +6,8 @@ namespace FreeSlate.Xlsx.Model.Dax;
 /// <summary>
 /// The formats FORMAT writes values with, those of Visual Basic: some by name ("Currency", "Long Date"), the others built of signs. The first sign
 /// that means something decides what the format is for: a number (0 # . , %), a date (c d w m q y h n s, ttttt, AM/PM) or a text (@ &amp; &lt; &gt; !).
-/// Decimal point, separators, the names of days and months and the short and long date are the language's (measured,
-/// tests/corpus/xlsx/questions/dax/23).
+/// Decimal point, separators, the names of days and months and the short and long date are the language's (measured for German,
+/// tests/corpus/xlsx/questions/dax/23; those of other regions are what Windows says of them).
 /// </summary>
 static class DaxFormat
 {
@@ -48,15 +48,14 @@ static class DaxFormat
 
     static string? Named(in ModelValue value, string format, Culture culture)
     {
-        var german = culture.DayFirst;
+        var german = culture.Language.Name == "de";
         var names = culture.Words;
         switch (format.ToUpperInvariant())
         {
             case "GENERAL NUMBER":
                 return value.Kind == ModelValue.LogicalKind ? value.Logical ? "-1" : "0" : value.Kind == ModelValue.DateKind ? Conversion.Text(value.Number, culture) : Conversion.Text(value, culture);
             case "CURRENCY":
-                // In English not measured: there negative amounts stand in parentheses.
-                return Number(value, german ? "#,##0.00\\ \\€" : "\\$#,##0.00;(\\$#,##0.00)", culture);
+                return Number(value, Money(culture), culture);
             case "FIXED":
                 return Number(value, "0.00", culture);
             case "STANDARD":
@@ -88,6 +87,21 @@ static class DaxFormat
             default:
                 return null;
         }
+    }
+
+    /// <summary>An amount as the region writes it; in English not measured, there a negative one stands in parentheses.</summary>
+    static string Money(Culture culture)
+    {
+        if (culture.Region is not { } region)
+            return culture.DayFirst ? "#,##0.00\\ \\€" : "\\$#,##0.00;(\\$#,##0.00)";
+        var sign = string.Concat(region.Currency.Select(c => $"\\{c}"));
+        return Written(region.Positive switch { 0 => "$n", 1 => "n$", 2 => "$ n", _ => "n $" }) + ";" + Written(region.Negative switch
+        {
+            0 => "($n)", 1 => "-$n", 2 => "$-n", 3 => "$n-", 4 => "(n$)", 5 => "-n$", 6 => "n-$", 7 => "n$-",
+            8 => "-n $", 9 => "-$ n", 10 => "n $-", 11 => "$ n-", 12 => "$ -n", 13 => "n- $", 14 => "($ n)", _ => "(n $)",
+        });
+
+        string Written(string pattern) => pattern.Replace(" ", "\\ ", StringComparison.Ordinal).Replace("n", "#,##0.00", StringComparison.Ordinal).Replace("$", sign, StringComparison.Ordinal);
     }
 
     // ---- The signs
@@ -174,14 +188,17 @@ static class DaxFormat
         var (date, seconds) = DaxDates.Parts(days);
         var (hour, minute, second) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
         var names = culture.Words.Names;
-        // With AM or PM the hours are those of half a day.
-        var halves = false;
+        // With AM or PM the hours are those of half a day, and beside a day some languages have another form of the month.
+        var (halves, months, shortMonths) = (false, names.Months, names.ShortMonths);
         for (var i = 0; i < format.Length;)
         {
             if (IsLiteral(format, ref i, null))
                 continue;
             halves |= HalfDay(format, i) > 0;
-            i++;
+            var ofDay = format[i] is 'd' or 'D' ? Run(format, i) : 0;
+            if (ofDay is 1 or 2)
+                (months, shortMonths) = (names.MonthsOfDay, names.ShortMonthsOfDay);
+            i += Math.Max(ofDay, 1);
         }
         var text = new StringBuilder();
         var afterHour = false;
@@ -224,8 +241,8 @@ static class DaxFormat
                     {
                         1 => Whole(wasHour ? minute : date.Month),
                         2 => Two(wasHour ? minute : date.Month),
-                        3 => names.ShortMonths[date.Month - 1],
-                        _ => names.Months[date.Month - 1],
+                        3 => shortMonths[date.Month - 1],
+                        _ => months[date.Month - 1],
                     });
                     break;
                 case 'q':
@@ -258,13 +275,16 @@ static class DaxFormat
                     at += length;
                     // AMPM stands for the language's words, which are empty in German; the others are written as they stand.
                     if (length == 4)
-                        text.Append(culture.DayFirst ? "" : hour < 12 ? "AM" : "PM");
+                        text.Append(ReferenceEquals(culture, Culture.DeDE) ? "" : hour < 12 ? names.Am : names.Pm);
                     else
                         text.Append(hour < 12 ? word[..(length / 2)] : word[(length / 2 + 1)..]);
                     break;
-                case '/':
-                    text.Append(culture.Words.DateSeparator);
+                case '/' or ':':
+                    text.Append(letter == '/' ? culture.Words.DateSeparator : culture.Words.TimeSeparator);
                     at++;
+                    // The minutes stand behind the hours over the colon.
+                    if (letter == ':')
+                        continue;
                     break;
                 default:
                     text.Append(format[at++]);
@@ -279,7 +299,7 @@ static class DaxFormat
 
     static string Two(int number) => number.ToString("00", CultureInfo.InvariantCulture);
 
-    /// <summary>The day of the week from 1 on: from Monday in German, from Sunday in English.</summary>
+    /// <summary>The day of the week from 1 on: from Monday in German, from Sunday in English; elsewhere as where the day stands first in a date, or not (not measured).</summary>
     static int WeekDay(DateTime date, Culture culture) => culture.DayFirst ? ((int)date.DayOfWeek + 6) % 7 + 1 : (int)date.DayOfWeek + 1;
 
     /// <summary>The week of the year: in German the first with four days of it, in English the one of 1 January.</summary>

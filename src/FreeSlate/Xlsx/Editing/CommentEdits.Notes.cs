@@ -69,7 +69,7 @@ static partial class CommentEdits
 
         var shapes = Encoding.UTF8.GetString(package.ReadBytes(drawing));
         var block = IdMap().Match(shapes) is { Success: true } map && int.TryParse(map.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var b) ? b : 1;
-        var id = ShapeId().Matches(shapes).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).DefaultIfEmpty(block * 1024).Max() + 1;
+        var id = sheet.Workbook.Legacy.Read(drawing).NextId();
         var (wide, high) = (Pixels(width, 128), Pixels(height, 86));
         string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
         var shape = $"<v:shape id=\"_x0000_s{id.ToString(CultureInfo.InvariantCulture)}\" type=\"#_x0000_t202\" style='position:absolute;margin-left:59.25pt;margin-top:1.5pt;"
@@ -134,8 +134,7 @@ static partial class CommentEdits
         }
         SheetParts.Remove(package, sheet.Part!, comments);
         // The drawing goes where it held nothing but the notes.
-        if (relationships.FirstOrDefault(r => r.Is("vmlDrawing") && !r.External && package.Exists(r.Target)) is { } drawing
-            && !Shape().IsMatch(Encoding.UTF8.GetString(package.ReadBytes(drawing.Target)))
+        if (Drawing(sheet) is { } drawing && sheet.Workbook.Legacy.Read(drawing.Target).Shapes.Count == 0
             && sheet.Sections.Find(s => s.Name == "legacyDrawing" && s.Markup != null && s.Markup.Contains($"\"{drawing.Id}\"", StringComparison.Ordinal)) is { } section)
         {
             SheetParts.Remove(package, sheet.Part!, drawing);
@@ -150,7 +149,7 @@ static partial class CommentEdits
         if (sheet.Part == null)
             return false;
         var package = sheet.Workbook.Package;
-        if (package.Relationships(sheet.Part).FirstOrDefault(r => r.Is("vmlDrawing") && !r.External && package.Exists(r.Target)) is not { } drawing)
+        if (Drawing(sheet) is not { } drawing)
             return false;
         var found = false;
         var text = Shape().Replace(Encoding.UTF8.GetString(package.ReadBytes(drawing.Target)), shape =>

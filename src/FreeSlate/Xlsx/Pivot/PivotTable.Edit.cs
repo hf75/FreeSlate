@@ -437,6 +437,7 @@ public sealed partial class PivotTable
         filled.ForEach(Sheet.ClearPivotCells);
         PivotConditions.Drop(this);
         PivotMaker.Take(this, cacheToo: true);
+        Workbook.QueryTableParts.Reports();
         Sheet.MarkupChanged();
         Workbook.Edited();
     }

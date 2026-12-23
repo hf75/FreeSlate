@@ -140,8 +140,8 @@ public sealed partial class Worksheet
 
         void Refer(XElement shape, CellRef cell)
         {
-            XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main", aif = DrawingLinks.PictureNamespace;
-            shape.Descendants().First(e => e.Name.LocalName == "cNvPicPr").Add(new XElement(a + "extLst", new XElement(a + "ext", new XAttribute("uri", DrawingLinks.PictureUri),
+            XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main", aif = "http://schemas.microsoft.com/office/drawing/2022/imageformula";
+            shape.Descendants().First(e => e.Name.LocalName == "cNvPicPr").Add(new XElement(a + "extLst", new XElement(a + "ext", new XAttribute("uri", "{53484399-7A02-498B-ADA4-41CD10E50FAC}"),
                 new XElement(aif + "imageFormula", new XAttribute(XNamespace.Xmlns + "aif", aif.NamespaceName), new XAttribute("formula", Culture.EnUS.SheetName(Name) + "!" + cell)))));
         }
     }

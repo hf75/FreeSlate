@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -81,6 +82,7 @@ static partial class RangeEditor
         var pieces = Pieces(sheet, range, down, right);
         var notes = CommentEdits.Notes(sheet, range);
         var sparklines = RangeSparklines.Of(sheet, range);
+        var objects = ObjectCopies.Of(sheet, range);
 
         Overwrite(target, placed, CellClear.All, erase: true);
         Put(target, cells, formats);
@@ -89,6 +91,7 @@ static partial class RangeEditor
         AddPieces(target, pieces);
         CommentEdits.Copy(sheet, target, notes, down, right);
         RangeSparklines.Copy(sheet, target, sparklines, down, right);
+        ObjectCopies.Put(target, objects, down, right);
         if (landing)
             TableEditor.Grow(target, placed, right: false);
         RangeTables.Settle(book, null, (target, placed), []);
@@ -212,7 +215,8 @@ static partial class RangeEditor
 
     // ---------------------------------------------------------------- move
 
-    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination)
+    /// <param name="objects">Whether the pictures, shapes and controls over the cells go along.</param>
+    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination, bool objects = true)
     {
         var book = sheet.Workbook;
         var to = Place(range, destination);
@@ -243,11 +247,13 @@ static partial class RangeEditor
         var pieces = away ? Pieces(sheet, range, edit.Down, edit.Right) : [];
         var notes = away ? CommentEdits.Notes(sheet, range) : [];
         var sparklines = away ? RangeSparklines.Of(sheet, range) : [];
+        var filled = away ? book.QueryTableParts.Within(sheet, range) : [];
 
         // Cells that leave their table keep its looks where all of them come from it (measured).
         if (book.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range != range && t.Range.Contains(range) && !(ReferenceEquals(sheet, target) && t.Range.Intersects(edit.Destination))))
             TableEditor.OwnLooks(sheet, range, alone: true);
 
+        Objects.LinkedTexts.Keep(book);
         var rewriter = new ReferenceRewriter(book, edit) { Tables = gone.Count > 0 ? RangeTables.Gone(book, gone) : null };
         foreach (var each in book.Sheets)
         {
@@ -266,6 +272,7 @@ static partial class RangeEditor
             AddMerges(target, merges);
             AddLinks(sheet, target, links, edit.Down, edit.Right);
             AddPieces(target, pieces);
+            book.QueryTableParts.Moved(filled, target);
         }
         if (gone.Count > 0)
         {
@@ -275,11 +282,14 @@ static partial class RangeEditor
         else
             MoveTables(edit, tables, rewriter);
         RangeTables.Settle(book, (sheet, range), (target, edit.Destination), tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
-        MoveDrawings(edit);
         CommentEdits.Rewrite(edit);
         CommentEdits.Copy(sheet, target, notes, edit.Down, edit.Right, moved: true);
         RangeSparklines.Move(sheet, target, sparklines, edit.Down, edit.Right, rewriter);
+        // What objects name follows the cells before the objects do: a reference without a sheet that is not to a cell
+        // moved goes on without one on the other sheet (measured).
         ChartEdits.Rewrite(book, rewriter);
+        if (objects)
+            MoveDrawings(edit);
         PivotEdits.Rewrite(edit);
         XmlData.XmlBindings.Rewrite(edit);
         Sorting.NamedViewPart.Rewrite(edit);
@@ -390,69 +400,13 @@ static partial class RangeEditor
         book.TablesChanged();
     }
 
-    /// <summary>
-    /// Drawings anchored to cells that lie in the block go with it on its sheet (measured: a shape from B12 to D16
-    /// moves with B12:D16; a shape of fixed place stays).
-    /// </summary>
+    /// <summary>The objects that lie in the block go with it, to another sheet too (see ObjectCopies.Along).</summary>
     static void MoveDrawings(BlockMove edit)
     {
-        var sheet = edit.Sheet;
-        if (!edit.OnItsSheet || sheet.Part == null)
-            return;
-        var package = sheet.Workbook.Package;
-        foreach (var relationship in package.Relationships(sheet.Part).Where(r => r.Is("drawing") && !r.External && package.Exists(r.Target)).ToList())
-        {
-            var document = package.ReadXml(relationship.Target);
-            var changed = false;
-            foreach (var anchor in document.Root!.Elements().Where(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor"))
-            {
-                if ((string?)anchor.Attribute("editAs") == "absolute")
-                    continue;
-                var from = anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "from");
-                var to = anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "to");
-                if (from == null || Marker(from) is not var (fromRow, fromColumn, _, _))
-                    continue;
-                var (lastRow, lastColumn) = (fromRow, fromColumn);
-                if (to != null)
-                {
-                    if (Marker(to) is not var (toRow, toColumn, rowOffset, columnOffset))
-                        continue;
-                    // A shape that ends at a cell's very edge does not reach into it.
-                    (lastRow, lastColumn) = (rowOffset == 0 && toRow > fromRow ? toRow - 1 : toRow, columnOffset == 0 && toColumn > fromColumn ? toColumn - 1 : toColumn);
-                }
-                if (!edit.Block.Contains(fromRow, fromColumn) || !edit.Block.Contains(lastRow, lastColumn))
-                    continue;
-                foreach (var marker in new[] { from, to })
-                {
-                    if (marker == null)
-                        continue;
-                    Shift(marker, "row", edit.Down);
-                    Shift(marker, "col", edit.Right);
-                }
-                changed = true;
-            }
-            if (changed)
-                package.Replace(relationship.Target, PackageParts.Bytes(document));
-        }
-
-        static (int Row, int Column, long RowOffset, long ColumnOffset)? Marker(XElement marker)
-        {
-            var values = marker.Elements().ToDictionary(e => e.Name.LocalName, e => e.Value.Trim());
-            return values.TryGetValue("row", out var row) && values.TryGetValue("col", out var column)
-                && int.TryParse(row, NumberStyles.Integer, CultureInfo.InvariantCulture, out var r) && int.TryParse(column, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c)
-                ? (r, c, Long(values.GetValueOrDefault("rowOff")), Long(values.GetValueOrDefault("colOff")))
-                : null;
-        }
-
-        static long Long(string? text) => long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : 0;
-
-        static void Shift(XElement marker, string name, int by)
-        {
-            if (by == 0 || marker.Elements().FirstOrDefault(e => e.Name.LocalName == name) is not { } element
-                || !int.TryParse(element.Value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-                return;
-            element.Value = (value + by).ToString(CultureInfo.InvariantCulture);
-        }
+        if (edit.OnItsSheet)
+            ObjectCopies.Move(edit.Sheet, edit.Block, edit.Down, edit.Right);
+        else
+            ObjectCopies.Move(edit.Sheet, edit.Block, edit.Target, edit.Down, edit.Right);
     }
 
     // ---------------------------------------------------------------- clear
@@ -464,10 +418,17 @@ static partial class RangeEditor
         // Pivot tables all of whose cells are cleared of their contents, their filters among them, are taken away.
         var reports = what == CellClear.Formats ? [] : sheet.PivotTables.Where(t => range.Contains(t.TableRange)).ToList();
         Refuse(sheet, range, merges: true, contents: what != CellClear.Formats, reports);
+        if (what != CellClear.Formats)
+            TableEditor.Emptied(sheet, range);
         reports.ForEach(r => r.Remove());
         Overwrite(sheet, range, what);
-        if (what != CellClear.Contents)
+        if (what == CellClear.Contents)
+            sheet.Workbook.QueryTableParts.Emptied(sheet, range);
+        else
+        {
+            TableEditor.Formatted(sheet, range, null);
             Pivot.PivotFormats.Cleared(sheet, range);
+        }
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);
@@ -757,6 +718,7 @@ static partial class RangeEditor
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
         sheet.Load();
+        sheet.Hold();
     }
 
     /// <summary>Locked cells of a protected sheet cannot be changed.</summary>
@@ -1213,6 +1175,7 @@ static partial class RangeEditor
         var package = book.Package;
         var names = tables.ToDictionary(t => t.Old, t => t.Name, StringComparer.OrdinalIgnoreCase);
         var renamer = new Relocation { Tables = names };
+        var made = new List<string>();
         foreach (var (table, _, name, id) in tables)
         {
             var document = package.ReadXml(table.Part!);
@@ -1241,8 +1204,14 @@ static partial class RangeEditor
             var relationship = SheetParts.Add(package, target.Part, part, PackageParts.Bytes(document), TableType, TableContentType);
             AddTablePart(target, relationship);
             book.NewTable(part);
+            made.Add(part);
         }
         book.TablesChanged();
+        for (var i = 0; i < made.Count; i++)
+        {
+            if (Array.Find(book.QueryTableParts.All, q => ReferenceEquals(q.Table, tables[i].Table)) is { } query)
+                book.QueryTableParts.Copied(query, made[i], target);
+        }
     }
 
     /// <summary>Lists a table part among the sheet's tables.</summary>

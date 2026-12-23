@@ -139,7 +139,23 @@ public enum WindowPart
 /// What lies at a place of a sheet's window: a cell, the row or column of a heading (its other number is 0), or an
 /// object over the cells; the level in the outline of a group or of a numbered button; the item of a slicer, the day of a timeline.
 /// </summary>
-public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0, Slicers.SlicerItem? Item = null, DateTime? Day = null);
+public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0, Slicers.SlicerItem? Item = null, DateTime? Day = null)
+{
+    /// <summary>The member of a group that lies there, where Drawing is the group; null for an object that is none.</summary>
+    public SheetDrawing? Member { get; init; }
+
+    /// <summary>What of a form control lies there (see <see cref="SheetWindow.Press"/>).</summary>
+    public ControlPart Control { get; init; }
+
+    /// <summary>The number of the entry of a list that lies there, from 1 on; 0 for none.</summary>
+    public int Entry { get; init; }
+
+    /// <summary>The macro a click there calls, empty for none: that of the object, of a group that of its member there. The program runs it, or nobody.</summary>
+    public string Macro => (Member ?? Drawing)?.Macro ?? "";
+
+    /// <summary>Where a click on the object there leads; null for nowhere. A member of a group without a link has that of the group.</summary>
+    public ObjectLink? Link => Member?.Link ?? Drawing?.Link;
+}
 
 /// <summary>
 /// A window onto a sheet as Excel shows it on the screen: the cells from where it is scrolled to, as large as the zoom
@@ -169,8 +185,8 @@ public sealed partial class SheetWindow
     public SheetWindow(Worksheet sheet, int width, int height, double dpi = 96)
     {
         ArgumentNullException.ThrowIfNull(sheet);
-        if (!sheet.HasCells)
-            throw new ArgumentException($"{sheet.Name} is no sheet of cells.", nameof(sheet));
+        if (!sheet.HasGrid)
+            throw new ArgumentException($"{sheet.Name} is a sheet for a chart, which has no window of cells.", nameof(sheet));
         Sheet = sheet;
         Resize(width, height);
         Dpi = dpi;
@@ -376,11 +392,12 @@ public sealed partial class SheetWindow
     {
         if (x < 0 || y < 0 || x >= width || y >= height)
             return default;
+        if (OpenAt(x, y) is { } opened)
+            return opened;
         var at = Current;
         // What follows looks for places as they are laid out; objects and texts stand where they are drawn.
         var drawn = x;
-        if (at.Flow.FromRight)
-            x = Math.BitDecrement(at.Flow.X(x));
+        x = LaidOut(at, x);
         if (x < at.Left || y < at.Top)
             return OutlineAt(at, x, y);
         var (inRows, inColumns) = (x < at.CellsLeft, y < at.CellsTop);
@@ -398,8 +415,11 @@ public sealed partial class SheetWindow
                 return new WindowHit(WindowPart.RowEdge, new CellRef(edge, 0));
             return Line(at.Rows, y) is >= 0 and var row ? new WindowHit(WindowPart.RowHeading, new CellRef(row, 0)) : default;
         }
-        if (DrawingAt(at, drawn, y) is { } drawing)
-            return PartAt(new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing), drawn, y);
+        if (ObjectAt(at, drawn, y) is { } drawing)
+            return PartAt(drawing, drawn, y);
+        // A dialog sheet's cells are nothing to a user but the grid beneath the controls.
+        if (!Sheet.HasCells)
+            return default;
         var cell = new CellRef(Line(at.Rows, y), Line(at.Columns, x));
         if (ShowSelection && Sheet.Selection is [var selected] && Place(at, selected) is { } frame)
         {
@@ -484,36 +504,33 @@ public sealed partial class SheetWindow
         return default;
     }
 
-    /// <summary>The object that lies over the others at a place, given as it is drawn.</summary>
-    SheetDrawing? DrawingAt(WindowLayout at, double x, double y) => Topmost(at, x, y).Anchor is { } hit && Sheet.Drawings is var all && hit.Index < all.Count ? all[hit.Index] : null;
-
-    /// <summary>The anchor of the object that lies over the others at a place, given as it is drawn, and where it lies; null for none.</summary>
-    static (SheetDrawings.Anchor? Anchor, double Left, double Top, double Right, double Bottom) Topmost(WindowLayout at, double x, double y) =>
-        at.Device.Drawings == null || Pane(at, x, y) is not var (rows, columns) ? default
-            : ScreenPainter.Placed(at.Device, at.Flow, rows, columns).LastOrDefault(p => x >= p.Left - 1 && x < p.Right + 1 && y >= p.Top - 1 && y < p.Bottom + 1);
-
     /// <summary>The rows and columns of the pane at a place, given as it is drawn; null outside the cells.</summary>
     static (Track Rows, Track Columns)? Pane(WindowLayout at, double x, double y)
     {
-        var along = at.Flow.FromRight ? Math.BitDecrement(at.Flow.X(x)) : x;
+        var along = LaidOut(at, x);
         return at.Rows.FirstOrDefault(t => y >= t.Start && y < t.End) is { } rows && at.Columns.FirstOrDefault(t => along >= t.Start && along < t.End) is { } columns ? (rows, columns) : null;
     }
+
+    /// <summary>A place across the window as rows and columns are laid out, given as it is drawn.</summary>
+    static double LaidOut(WindowLayout at, double x) => at.Flow.FromRight ? Math.BitDecrement(at.Flow.X(x)) : x;
 
     /// <summary>Where an object lies in the window (of one that lies in several panes, its place in the last); null for one the window shows nothing of.</summary>
     public WindowRect? Bounds(SheetDrawing drawing)
     {
         ArgumentNullException.ThrowIfNull(drawing);
         var at = Current;
-        var index = drawing.Index;
+        var (index, kept) = (drawing.Index, drawing.Kept?.Id);
         WindowRect? found = null;
         foreach (var rows in at.Rows)
         foreach (var columns in at.Columns)
         foreach (var (anchor, left, top, right, bottom) in ScreenPainter.Placed(at.Device, at.Flow, rows, columns))
         {
-            if (anchor.Index == index)
+            if (anchor.Index == index && anchor.Kept?.Id == kept)
                 found = new WindowRect(left, top, right - left, bottom - top);
         }
-        return found;
+        // A member of a group lies where that has it, a control of one where the sheet does.
+        return found is { } group && kept == null && drawing.Parent != null && drawing.Frame((group.X, group.Y, group.Width, group.Height)).Box is var box
+            ? new WindowRect(box.X, box.Y, box.Width, box.Height) : found;
     }
 
     static int Line(Track[] tracks, double place)
@@ -627,7 +644,8 @@ public sealed partial class SheetWindow
         _ = PanelsOf(at);
         var point = at.Device.Point;
         var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point };
-        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection ? Sheet.Selection : [], Sheet.ActiveCell);
+        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection && Sheet.HasCells ? Sheet.Selection : [], Sheet.ActiveCell, Pressed);
+        scene.Items.AddRange(OpenItems());
         return scene;
     }
 }

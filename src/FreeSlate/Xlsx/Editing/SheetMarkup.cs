@@ -589,8 +589,8 @@ static class Blocks
             var followed = ranges.Select(range =>
             {
                 var (named, area) = (sheet, range);
-                if (stretch.Marks)
-                    edit.Map(ref named, ref area, range.IsSingleCell);
+                if (stretch.Marks && edit.Map(ref named, ref area, range.IsSingleCell && !stretch.Singles) == Fate.Moved && conditions && stretch.Conditioned is { } end)
+                    area = area with { LastRow = end };
                 return area;
             }).ToList();
             var written = new string?[formulas.Length];

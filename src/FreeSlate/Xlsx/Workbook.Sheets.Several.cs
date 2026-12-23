@@ -1,6 +1,9 @@
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate;
 
@@ -29,7 +32,14 @@ public sealed partial class Workbook
             SheetEdits.Sheets(this, copies.Values, rewriter);
             SheetEdits.Names(this, Names.Where(n => n.Sheet is { } own && copies.ContainsValue(own)), rewriter);
             foreach (var copy in copies.Values.Where(c => c.Part != null))
-                SheetEdits.Charts(this, rewriter, SheetParts.Reachable(Package, copy.Part!, null));
+            {
+                var parts = SheetParts.Reachable(Package, copy.Part!, null).ToList();
+                SheetEdits.Charts(this, rewriter, parts.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+                ExtendedNames.Copy(this, parts, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);
+            }
+            ExtendedNames.Sweep(this);
+            // What controls, texts of cells and pictures of cells name, too (measured: the box of Two linked to One!$C$1 is linked to 'One (2)'!$C$1 in Two (2)).
+            ObjectEdits.Formulas(copies.Values, (parsed, _) => rewriter.Name(parsed));
             Edited();
         }
         return [.. copies.Values];

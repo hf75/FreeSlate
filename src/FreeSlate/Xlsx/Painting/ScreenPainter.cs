@@ -1,6 +1,7 @@
 using FreeSlate.Drawing;
 using FreeSlate.Html;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 
@@ -71,20 +72,25 @@ sealed class ScreenPainter : SheetPainter
         var (ys, xs) = (Array.ConvertAll(rows.At, y => (double)y), Array.ConvertAll(columns.At, x => (double)x));
         foreach (var anchor in drawings.Anchors)
         {
-            if (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1] || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1])
+            // A turned one may reach beyond the cells it is anchored by.
+            if (anchor.Turn == 0 && (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1] || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1]))
                 continue;
             // They begin on the lines before their cells, a pixel left of and above what their anchors say: left of it also
             // where the columns run from right to left (d-objects turned round).
             var (left, top, right, bottom) = Place(device, anchor, rows.Lines, ys, columns.Lines, xs, 0);
-            if (!double.IsNaN(left + top + right + bottom) && right >= left && bottom >= top)
-                yield return (anchor, flow.X(left, right - left) - 1, top - 1, flow.X(right, left - right) - 1, bottom - 1);
+            if (double.IsNaN(left + top + right + bottom) || right < left || bottom < top)
+                continue;
+            if (anchor.Turn != 0 && anchor.Covers(left, top, right, bottom) is var covers && (covers.Bottom < ys[0] || covers.Top > ys[^1] || covers.Right < xs[0] || covers.Left > xs[^1]))
+                continue;
+            var x = Turned(device, flow, anchor, rows.Lines, ys, columns.Lines, xs, 0, left, right) - (flow.FromRight && anchor.Kept is { Kind: KeptKind.Picture } ? -1 : 1);
+            yield return (anchor, x, top - 1, x + right - left, bottom - 1);
         }
     }
 
     /// <summary>
     /// The objects over a pane's cells: each rendered in the size it has at 100 percent, and scaled to where it lies.
     /// </summary>
-    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, SheetFlow flow, Track rows, Track columns, out object? keeps)
+    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, SheetFlow flow, Track rows, Track columns, out object? keeps, (int Id, ControlPart Part)? pressed = null)
     {
         var drawn = new List<SceneItem>();
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
@@ -94,6 +100,11 @@ sealed class ScreenPainter : SheetPainter
         var panels = device.Drawings?.Panels != null ? new ScreenPainter(device, paint, new SheetWindowColors(), turned, [], [], 0, 0) { corner = (columns.At[0] - 1, rows.At[0] - 1) } : null;
         foreach (var (anchor, left, top, right, bottom) in Placed(device, flow, rows, columns))
         {
+            if (anchor.Kept is { Kind: KeptKind.Control } control)
+            {
+                drawn.AddRange(ControlPainter.OnScreen(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom, pressed is { } hold && hold.Id == control.Id ? hold.Part : ControlPart.None));
+                continue;
+            }
             if (panels?.Panel(anchor, turned.X(left, right - left), top, turned.X(right, left - right), bottom, drawn) == true)
                 continue;
             // A chart is laid out anew for each zoom, its lines on whole pixels.
@@ -104,12 +115,33 @@ sealed class ScreenPainter : SheetPainter
             var shown = device.Drawings!.Shown(anchor, paint, wide * 0.75, high * 0.75, scale);
             if (shown.Count == 0)
                 continue;
+            var frame = anchor.Look is { Dash: null } look ? Frame(look, Math.Round(left), Math.Round(top), Math.Round(right) + 1, Math.Round(bottom) + 1).ToList() : [];
+            drawn.AddRange(frame.Take(1));
+            // The metafile of a line to sign on is played into a pixel less than it has at either zoom (measured).
+            var less = anchor.Kept is { Kind: KeptKind.Picture } ? 1 : 0;
             // The outlines of shapes run through the middle of the pixels where they are an odd number of pixels wide.
-            var middle = !chart && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
-            drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left) * css / wide : 1, high > 0 ? (bottom - top) * css / high : 1)), shown));
+            var middle = !chart && !anchor.Live && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
+            drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left - less) * css / wide : 1, high > 0 ? (bottom - top - less) * css / high : 1)), shown));
+            drawn.AddRange(frame.Skip(1));
         }
         keeps = drawn.Count > 0 ? device.Drawings!.Pictures : null;
         return drawn;
+
+        // An embedded object's ground reaches a pixel beyond its picture, and its line lies around that (measured at 100 and
+        // 200 percent: the line of an object of 118 by 54 pixels runs around 119 by 55, or 237 by 109).
+        IEnumerable<SceneItem> Frame(ObjectLook look, double left, double top, double right, double bottom)
+        {
+            RectItem Rect(double x0, double y0, double x1, double y1, uint? rgb) =>
+                new(x0 * device.Point, y0 * device.Point, (x1 - x0) * device.Point, (y1 - y0) * device.Point, rgb is { } color ? new RgbColor((color >> 16 & 0xFF) / 255.0, (color >> 8 & 0xFF) / 255.0, (color & 0xFF) / 255.0) : RgbColor.Black);
+            yield return look.Ground != null ? Rect(left, top, right, bottom, look.Ground) : Rect(left, top, left, top, null);
+            if (look.Line == null)
+                yield break;
+            var n = Math.Max(1, Math.Round(look.Width / 0.75 * scale));
+            yield return Rect(left - n, top - n, right + n, top, look.Line);
+            yield return Rect(left - n, bottom, right + n, bottom + n, look.Line);
+            yield return Rect(left - n, top, left, bottom, look.Line);
+            yield return Rect(right, top, right + n, bottom, look.Line);
+        }
 
         // The outline of an object's shape, of the first one of a group.
         static Outline? Line(List<SceneItem> items)
@@ -120,9 +152,10 @@ sealed class ScreenPainter : SheetPainter
             return null;
         }
 
+        // A corner lies in its cell however small that is now.
         static double Along(int first, long offset, int last, long lastOffset, Func<int, double> size)
         {
-            var sum = SheetDrawings.Pixels(lastOffset) - SheetDrawings.Pixels(offset);
+            var sum = Math.Min(SheetDrawings.Pixels(lastOffset), size(last)) - Math.Min(SheetDrawings.Pixels(offset), size(first));
             for (var i = first; i < last; i++)
                 sum += size(i);
             return Math.Max(0, sum);

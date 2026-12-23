@@ -1,0 +1,25 @@
+# Excel 16.0.20625, model types 914A6D92ECE0
+= MEDIANX({BLANK(), BLANK(), 1}, [Value])	variant ~
+= MEDIANX({BLANK(), BLANK(), CURRENCY(1)}, [Value])	currency ~
+= MEDIANX({BLANK(), BLANK(), 1.5}, [Value])	decimal ~
+= MEDIANX({BLANK(), 1}, [Value])	variant d0.5
+= MEDIANX({BLANK(), -1, 1}, [Value])	variant ~
+= MEDIANX({BLANK(), 0, 1}, [Value])	variant w0
+= MEDIANX({0, BLANK(), BLANK(), 1}, [Value])	variant ~
+= MEDIANX({BLANK(), 0, 0, 1}, [Value])	variant w0
+= MEDIANX({BLANK(), BLANK(), BLANK(), 1}, [Value])	variant ~
+= MEDIANX({-1, BLANK(), BLANK(), 1}, [Value])	variant ~
+= MEDIANX({-1.5, BLANK(), BLANK(), 1}, [Value])	decimal ~
+= MEDIANX({-1, BLANK(), 0, 1}, [Value])	variant d0
+= PERCENTILEX.INC({BLANK(), BLANK(), 1}, [Value], 0)	variant ~
+= PERCENTILEX.INC({BLANK(), BLANK(), 1}, [Value], 0.25)	variant ~
+= PERCENTILEX.INC({BLANK(), BLANK(), 1}, [Value], 0.5)	variant ~
+= PERCENTILEX.INC({BLANK(), BLANK(), 1}, [Value], 0.75)	variant d0.5
+= PERCENTILEX.INC({BLANK(), BLANK(), CURRENCY(1)}, [Value], 0.25)	currency ~
+= PERCENTILEX.INC({BLANK(), BLANK(), 1.5}, [Value], 0.25)	decimal ~
+= PERCENTILEX.EXC({BLANK(), BLANK(), 1}, [Value], 0.3)	variant ~
+= PERCENTILEX.EXC({BLANK(), BLANK(), 1}, [Value], 0.5)	variant ~
+= MEDIANX(T, IF(T[Id]>5, T[Cur]))	currency ~
+= MEDIANX(T, IF(T[Id]>5, T[Dec]))	decimal ~
+= MEDIANX(T, IF(T[Id]>5, T[Int]))	variant ~
+= ISBLANK(MEDIANX({BLANK(), BLANK(), 1.5}, [Value]))	logical TRUE

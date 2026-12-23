@@ -51,8 +51,8 @@ sealed class SheetPrint : SheetDevice
     /// <summary>Whether a frame is drawn around what a page prints: where gridlines or headings print.</summary>
     public bool Framed => Settings.Gridlines || Settings.Headings;
 
-    /// <summary>What the sheet's pivot tables make of its pages.</summary>
-    public PivotPages Pivots { get; }
+    /// <summary>What the sheet's pivot tables make of its pages; null for cells a picture shows.</summary>
+    public PivotPages? Pivots { get; }
 
     readonly Dictionary<int, int> rows = [], columns = [];
     int lastRow;
@@ -96,6 +96,18 @@ sealed class SheetPrint : SheetDevice
                 Pages.RemoveAt(Pages.Count - 1);
         }
     }
+
+    SheetPrint(Worksheet sheet, LiveNesting nesting)
+        : base(sheet)
+    {
+        Settings = PrintSettings.Read(sheet);
+        Metrics = new PrintMetrics(sheet.Workbook);
+        FromRight = sheet.View.RightToLeft;
+        Nesting = nesting;
+    }
+
+    /// <summary>The printer for cells of a sheet that a picture on a page shows, in their own size; without pages.</summary>
+    public static SheetPrint ForPicture(Worksheet sheet, LiveNesting nesting) => new(sheet, nesting);
 
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)
@@ -458,8 +470,8 @@ sealed class SheetPrint : SheetDevice
         // Fitted to so many pages down, a sheet goes on over the breaks of its rows, and over those of its columns fitted to so many across.
         List<int> rowBreaks = breaks && !(Settings.FitToPage && Settings.FitHeight > 0) ? Settings.RowBreaks : [];
         List<int> columnBreaks = breaks && !(Settings.FitToPage && Settings.FitWidth > 0) ? Settings.ColumnBreaks : [];
-        if (breaks && Pivots.Breaks.Count > 0)
-            rowBreaks = [.. rowBreaks.Union(Pivots.Breaks).Order()];
+        if (breaks && Pivots is { Breaks.Count: > 0 } pivots)
+            rowBreaks = [.. rowBreaks.Union(pivots.Breaks).Order()];
         var width = PageWidth - Left - Right - 8 - HeadingWidthAt(scale);
         var height = PageHeight - Top - Bottom - 8 - HeadingHeightAt(scale);
         for (var area = 0; area < ranges.Count; area++)

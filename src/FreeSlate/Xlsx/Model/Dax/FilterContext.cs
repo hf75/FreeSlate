@@ -46,10 +46,16 @@ sealed class FilterContext
             }
         }
         var filters = new List<ContextFilter>(Filters.Length + added.Count + (kept?.Count ?? 0));
-        foreach (var filter in Filters)
+        if (without == null)
+            filters.AddRange(Filters);
+        else
         {
-            if ((without == null ? filter : filter.Without(without)) is { } left)
-                filters.Add(left);
+            Shadow.Changes? shadows = null;
+            foreach (var filter in Filters)
+            {
+                if (filter.Without(without) is { } left)
+                    filters.Add(left.Shadow == null ? left : left.Under((shadows ??= new Shadow.Changes(without)).Of(left.Shadow)));
+            }
         }
         filters.AddRange(added);
         if (kept != null)
@@ -71,13 +77,14 @@ sealed class FilterContext
         var conditions = new List<Condition>();
         foreach (var filter in Filters)
             filter.Restrict(expansion, this, conditions);
+        var others = Array.Exists(Filters, IsRule) ? new FilterContext(Store, Array.FindAll(Filters, f => !IsRule(f)), Switches) : this;
         foreach (var relation in expansion.Taken)
         {
             if (!ReferenceEquals(relation.From.Table, table))
                 break;
             if (without?.Contains(relation) ?? false)
                 continue;
-            var ones = without == null ? Visible(relation.To.Table) : See(relation.To.Table, without);
+            var ones = without == null ? others.Visible(relation.To.Table) : others.See(relation.To.Table, without);
             if (!ones.IsEverything)
                 conditions.Add(Belonging(relation, ones));
         }
@@ -85,15 +92,40 @@ sealed class FilterContext
         {
             foreach (var relation in Switches.Both)
             {
-                if (ReferenceEquals(relation.To.Table, table) && !(without?.Contains(relation) ?? false))
-                {
-                    var many = See(relation.From.Table, [.. without ?? [], relation]);
-                    if (!many.IsEverything)
-                        conditions.Add(new RowsCondition(Partners(relation, many)));
-                }
+                if (!ReferenceEquals(relation.To.Table, table) || (without?.Contains(relation) ?? false))
+                    continue;
+                HashSet<Relation> followed = [.. without ?? [], relation];
+                if (IsFiltered(relation.From.Table, followed))
+                    conditions.Add(new RowsCondition(Partners(relation, See(relation.From.Table, followed))));
             }
         }
         return Meet(table, conditions);
+
+        bool IsRule(ContextFilter filter) => filter is GroupFilter group && group.Rules(expansion, this);
+    }
+
+    /// <summary>
+    /// Whether a filter reaches a table: also one that lets everything through leaves of the other table only what has rows here (measured: with
+    /// CROSSFILTER(Sales[ProductKey], Products[ProductKey], BOTH) there are 12 products, and with VALUES(Sales[Note]) besides 10, those that were sold).
+    /// </summary>
+    /// <param name="without">Relationships that are not followed.</param>
+    bool IsFiltered(TableStore table, HashSet<Relation> without)
+    {
+        var tables = new List<TableStore> { table };
+        for (var i = 0; i < tables.Count; i++)
+        {
+            foreach (var relation in Expand(tables[i]).Taken)
+            {
+                if (ReferenceEquals(relation.From.Table, tables[i]) && !without.Contains(relation) && !tables.Contains(relation.To.Table))
+                    tables.Add(relation.To.Table);
+            }
+            foreach (var relation in Switches!.Both)
+            {
+                if (ReferenceEquals(relation.To.Table, tables[i]) && !without.Contains(relation) && !tables.Contains(relation.From.Table))
+                    tables.Add(relation.From.Table);
+            }
+        }
+        return Array.Exists(Filters, f => f.Columns.Any(c => tables.Contains(c.Table)));
     }
 
     /// <summary>The rows of a table that meet all conditions.</summary>

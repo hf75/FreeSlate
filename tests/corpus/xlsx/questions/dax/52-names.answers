@@ -1,0 +1,425 @@
+# Excel 16.0.20625, model star 82E7BD78AB74
+= VAR absolute = 1 RETURN 2	error formula
+= VAR action = 1 RETURN 2	error formula
+= VAR add = 1 RETURN 2	error formula
+= VAR addcalculatedmembers = 1 RETURN 2	error formula
+= VAR addcolumns = 1 RETURN 2	error formula
+= VAR after = 1 RETURN 2	error formula
+= VAR aggregate = 1 RETURN 2	error formula
+= VAR all = 1 RETURN 2	error formula
+= VAR allexcept = 1 RETURN 2	error formula
+= VAR allmembers = 1 RETURN 2	error formula
+= VAR allnoblankrow = 1 RETURN 2	error formula
+= VAR allselected = 1 RETURN 2	error formula
+= VAR alter = 1 RETURN 2	error formula
+= VAR ancestor = 1 RETURN 2	error formula
+= VAR ancestors = 1 RETURN 2	error formula
+= VAR and = 1 RETURN 2	error formula
+= VAR as = 1 RETURN 2	error formula
+= VAR asc = 1 RETURN 2	error formula
+= VAR ascendants = 1 RETURN 2	error formula
+= VAR at = 1 RETURN 2	error formula
+= VAR average = 1 RETURN 2	error formula
+= VAR averagea = 1 RETURN 2	error formula
+= VAR averagex = 1 RETURN 2	error formula
+= VAR avg = 1 RETURN 2	error formula
+= VAR axis = 1 RETURN 2	error formula
+= VAR basc = 1 RETURN 2	error formula
+= VAR bdesc = 1 RETURN 2	error formula
+= VAR before = 1 RETURN 2	error formula
+= VAR before_and_after = 1 RETURN 2	error formula
+= VAR begin = 1 RETURN 2	error formula
+= VAR binary = 1 RETURN 2	error formula
+= VAR blank = 1 RETURN 2	error formula
+= VAR boolean = 1 RETURN 2	error formula
+= VAR bottomcount = 1 RETURN 2	error formula
+= VAR bottompercent = 1 RETURN 2	error formula
+= VAR bottomsum = 1 RETURN 2	error formula
+= VAR by = 1 RETURN 2	error formula
+= VAR cache = 1 RETURN 2	error formula
+= VAR calculate = 1 RETURN 2	error formula
+= VAR calculatetable = 1 RETURN 2	error formula
+= VAR calculation = 1 RETURN 2	error formula
+= VAR calculationcurrentpass = 1 RETURN 2	error formula
+= VAR calculationpassvalue = 1 RETURN 2	error formula
+= VAR calculations = 1 RETURN 2	error formula
+= VAR call = 1 RETURN 2	error formula
+= VAR case = 1 RETURN 2	error formula
+= VAR catalog = 1 RETURN 2	error formula
+= VAR cell = 1 RETURN 2	error formula
+= VAR chapters = 1 RETURN 2	error formula
+= VAR children = 1 RETURN 2	error formula
+= VAR clear = 1 RETURN 2	error formula
+= VAR close = 1 RETURN 2	error formula
+= VAR closingbalancemonth = 1 RETURN 2	error formula
+= VAR closingbalancequarter = 1 RETURN 2	error formula
+= VAR closingbalanceyear = 1 RETURN 2	error formula
+= VAR closingperiod = 1 RETURN 2	error formula
+= VAR coalesceempty = 1 RETURN 2	error formula
+= VAR column = 1 RETURN 2	error formula
+= VAR columns = 1 RETURN 2	error formula
+= VAR commit = 1 RETURN 2	error formula
+= VAR condition = 1 RETURN 2	error formula
+= VAR contains = 1 RETURN 2	error formula
+= VAR correlation = 1 RETURN 2	error formula
+= VAR count = 1 RETURN 2	error formula
+= VAR counta = 1 RETURN 2	error formula
+= VAR countax = 1 RETURN 2	error formula
+= VAR countblank = 1 RETURN 2	error formula
+= VAR countrows = 1 RETURN 2	error formula
+= VAR countx = 1 RETURN 2	error formula
+= VAR cousin = 1 RETURN 2	error formula
+= VAR covariance = 1 RETURN 2	error formula
+= VAR covariancen = 1 RETURN 2	error formula
+= VAR create = 1 RETURN 2	error formula
+= VAR crossjoin = 1 RETURN 2	error formula
+= VAR cube = 1 RETURN 2	error formula
+= VAR current = 1 RETURN 2	error formula
+= VAR currentcube = 1 RETURN 2	error formula
+= VAR currentmember = 1 RETURN 2	error formula
+= VAR customdata = 1 RETURN 2	error formula
+= VAR datatable = 1 RETURN 2	error formula
+= VAR date = 1 RETURN 2	error formula
+= VAR datesbetween = 1 RETURN 2	error formula
+= VAR datesinperiod = 1 RETURN 2	error formula
+= VAR datesmtd = 1 RETURN 2	error formula
+= VAR datesqtd = 1 RETURN 2	error formula
+= VAR datesytd = 1 RETURN 2	error formula
+= VAR default_member = 1 RETURN 2	error formula
+= VAR defaultmember = 1 RETURN 2	error formula
+= VAR define = 1 RETURN 2	error formula
+= VAR delete = 1 RETURN 2	error formula
+= VAR dense = 1 RETURN 2	error formula
+= VAR desc = 1 RETURN 2	error formula
+= VAR descendants = 1 RETURN 2	error formula
+= VAR description = 1 RETURN 2	error formula
+= VAR dimension = 1 RETURN 2	error formula
+= VAR dimensions = 1 RETURN 2	error formula
+= VAR distinct = 1 RETURN 2	error formula
+= VAR distinctcount = 1 RETURN 2	error formula
+= VAR divide = 1 RETURN 2	error formula
+= VAR double = 1 RETURN 2	error formula
+= VAR drilldownlevel = 1 RETURN 2	error formula
+= VAR drilldownlevelbottom = 1 RETURN 2	error formula
+= VAR drilldownleveltop = 1 RETURN 2	error formula
+= VAR drilldownmember = 1 RETURN 2	error formula
+= VAR drilldownmemberbottom = 1 RETURN 2	error formula
+= VAR drilldownmembertop = 1 RETURN 2	error formula
+= VAR drilluplevel = 1 RETURN 2	error formula
+= VAR drillupmember = 1 RETURN 2	error formula
+= VAR drop = 1 RETURN 2	error formula
+= VAR dynamic = 1 RETURN 2	error formula
+= VAR earlier = 1 RETURN 2	error formula
+= VAR earliest = 1 RETURN 2	error formula
+= VAR else = 1 RETURN 2	error formula
+= VAR empty = 1 RETURN 2	error formula
+= VAR end = 1 RETURN 2	error formula
+= VAR endofmonth = 1 RETURN 2	error formula
+= VAR endofquarter = 1 RETURN 2	error formula
+= VAR endofyear = 1 RETURN 2	error formula
+= VAR error = 1 RETURN 2	error formula
+= VAR evaluate = 1 RETURN 2	error formula
+= VAR except = 1 RETURN 2	error formula
+= VAR excludeempty = 1 RETURN 2	error formula
+= VAR exists = 1 RETURN 2	error formula
+= VAR extract = 1 RETURN 2	error formula
+= VAR false = 1 RETURN 2	error formula
+= VAR filter = 1 RETURN 2	error formula
+= VAR firstchild = 1 RETURN 2	error formula
+= VAR firstdate = 1 RETURN 2	error formula
+= VAR firstnonblank = 1 RETURN 2	error formula
+= VAR firstsibling = 1 RETURN 2	error formula
+= VAR for = 1 RETURN 2	error formula
+= VAR freeze = 1 RETURN 2	error formula
+= VAR from = 1 RETURN 2	error formula
+= VAR generate = 1 RETURN 2	error formula
+= VAR generateall = 1 RETURN 2	error formula
+= VAR global = 1 RETURN 2	error formula
+= VAR group = 1 RETURN 2	error formula
+= VAR grouping = 1 RETURN 2	error formula
+= VAR hasonefilter = 1 RETURN 2	error formula
+= VAR hasonevalue = 1 RETURN 2	error formula
+= VAR having = 1 RETURN 2	error formula
+= VAR head = 1 RETURN 2	error formula
+= VAR hidden = 1 RETURN 2	error formula
+= VAR hierarchize = 1 RETURN 2	error formula
+= VAR hierarchy = 1 RETURN 2	error formula
+= VAR if = 1 RETURN 2	error formula
+= VAR iif = 1 RETURN 2	error formula
+= VAR in = 1 RETURN 2	error formula
+= VAR includeempty = 1 RETURN 2	error formula
+= VAR insert = 1 RETURN 2	error formula
+= VAR intersect = 1 RETURN 2	error formula
+= VAR into = 1 RETURN 2	error formula
+= VAR is = 1 RETURN 2	error formula
+= VAR isancestor = 1 RETURN 2	error formula
+= VAR isempty = 1 RETURN 2	error formula
+= VAR isfiltered = 1 RETURN 2	error formula
+= VAR isgeneration = 1 RETURN 2	error formula
+= VAR isleaf = 1 RETURN 2	error formula
+= VAR issibling = 1 RETURN 2	error formula
+= VAR issubtotal = 1 RETURN 2	error formula
+= VAR item = 1 RETURN 2	error formula
+= VAR join = 1 RETURN 2	error formula
+= VAR keepfilters = 1 RETURN 2	error formula
+= VAR key = 1 RETURN 2	error formula
+= VAR kpi = 1 RETURN 2	error formula
+= VAR lag = 1 RETURN 2	error formula
+= VAR language = 1 RETURN 2	error formula
+= VAR lastchild = 1 RETURN 2	error formula
+= VAR lastdate = 1 RETURN 2	error formula
+= VAR lastnonblank = 1 RETURN 2	error formula
+= VAR lastperiods = 1 RETURN 2	error formula
+= VAR lastsibling = 1 RETURN 2	error formula
+= VAR lead = 1 RETURN 2	error formula
+= VAR leaves = 1 RETURN 2	error formula
+= VAR level = 1 RETURN 2	error formula
+= VAR levels = 1 RETURN 2	error formula
+= VAR linkmember = 1 RETURN 2	error formula
+= VAR linregintercept = 1 RETURN 2	error formula
+= VAR linregpoint = 1 RETURN 2	error formula
+= VAR linregr2 = 1 RETURN 2	error formula
+= VAR linregslope = 1 RETURN 2	error formula
+= VAR linregvariance = 1 RETURN 2	error formula
+= VAR log = 1 RETURN 2	error formula
+= VAR lookupcube = 1 RETURN 2	error formula
+= VAR lookupvalue = 1 RETURN 2	error formula
+= VAR max = 1 RETURN 2	error formula
+= VAR maxa = 1 RETURN 2	error formula
+= VAR maxx = 1 RETURN 2	error formula
+= VAR measure = 1 RETURN 2	error formula
+= VAR median = 1 RETURN 2	error formula
+= VAR member = 1 RETURN 2	error formula
+= VAR members = 1 RETURN 2	error formula
+= VAR membertostr = 1 RETURN 2	error formula
+= VAR min = 1 RETURN 2	error formula
+= VAR mina = 1 RETURN 2	error formula
+= VAR minx = 1 RETURN 2	error formula
+= VAR model = 1 RETURN 2	error formula
+= VAR mtd = 1 RETURN 2	error formula
+= VAR name = 1 RETURN 2	error formula
+= VAR nametoset = 1 RETURN 2	error formula
+= VAR natural = 1 RETURN 2	error formula
+= VAR nest = 1 RETURN 2	error formula
+= VAR nextday = 1 RETURN 2	error formula
+= VAR nextmember = 1 RETURN 2	error formula
+= VAR nextmonth = 1 RETURN 2	error formula
+= VAR nextquarter = 1 RETURN 2	error formula
+= VAR nextyear = 1 RETURN 2	error formula
+= VAR no_properties = 1 RETURN 2	error formula
+= VAR non = 1 RETURN 2	error formula
+= VAR nonemptycrossjoin = 1 RETURN 2	error formula
+= VAR not = 1 RETURN 2	error formula
+= VAR not_related_to_facts = 1 RETURN 2	error formula
+= VAR null = 1 RETURN 2	error formula
+= VAR of = 1 RETURN 2	error formula
+= VAR on = 1 RETURN 2	error formula
+= VAR open = 1 RETURN 2	error formula
+= VAR openingbalancemonth = 1 RETURN 2	error formula
+= VAR openingbalancequarter = 1 RETURN 2	error formula
+= VAR openingbalanceyear = 1 RETURN 2	error formula
+= VAR openingperiod = 1 RETURN 2	error formula
+= VAR openquery = 1 RETURN 2	error formula
+= VAR openrowset = 1 RETURN 2	error formula
+= VAR or = 1 RETURN 2	error formula
+= VAR order = 1 RETURN 2	error formula
+= VAR pages = 1 RETURN 2	error formula
+= VAR parallelperiod = 1 RETURN 2	error formula
+= VAR parent = 1 RETURN 2	error formula
+= VAR pass = 1 RETURN 2	error formula
+= VAR path = 1 RETURN 2	error formula
+= VAR pathcontains = 1 RETURN 2	error formula
+= VAR pathitem = 1 RETURN 2	error formula
+= VAR pathitemreverse = 1 RETURN 2	error formula
+= VAR pathlength = 1 RETURN 2	error formula
+= VAR percent = 1 RETURN 2	error formula
+= VAR periodstodate = 1 RETURN 2	error formula
+= VAR post = 1 RETURN 2	error formula
+= VAR predict = 1 RETURN 2	error formula
+= VAR previousday = 1 RETURN 2	error formula
+= VAR previousmonth = 1 RETURN 2	error formula
+= VAR previousquarter = 1 RETURN 2	error formula
+= VAR previousyear = 1 RETURN 2	error formula
+= VAR prevmember = 1 RETURN 2	error formula
+= VAR properties = 1 RETURN 2	error formula
+= VAR property = 1 RETURN 2	error formula
+= VAR qtd = 1 RETURN 2	error formula
+= VAR rank = 1 RETURN 2	error formula
+= VAR rankx = 1 RETURN 2	error formula
+= VAR read = 1 RETURN 2	error formula
+= VAR recursive = 1 RETURN 2	error formula
+= VAR related = 1 RETURN 2	error formula
+= VAR relatedtable = 1 RETURN 2	error formula
+= VAR relative = 1 RETURN 2	error formula
+= VAR return = 1 RETURN 2	error formula
+= VAR returns = 1 RETURN 2	error formula
+= VAR rollback = 1 RETURN 2	error formula
+= VAR rollup = 1 RETURN 2	error formula
+= VAR rollupchildren = 1 RETURN 2	error formula
+= VAR rollupgroup = 1 RETURN 2	error formula
+= VAR root = 1 RETURN 2	error formula
+= VAR row = 1 RETURN 2	error formula
+= VAR rows = 1 RETURN 2	error formula
+= VAR sameperiodlastyear = 1 RETURN 2	error formula
+= VAR scope = 1 RETURN 2	error formula
+= VAR sections = 1 RETURN 2	error formula
+= VAR select = 1 RETURN 2	error formula
+= VAR self = 1 RETURN 2	error formula
+= VAR self_and_after = 1 RETURN 2	error formula
+= VAR self_and_before = 1 RETURN 2	error formula
+= VAR self_before_after = 1 RETURN 2	error formula
+= VAR sequence = 1 RETURN 2	error formula
+= VAR session = 1 RETURN 2	error formula
+= VAR set = 1 RETURN 2	error formula
+= VAR settoarray = 1 RETURN 2	error formula
+= VAR settostr = 1 RETURN 2	error formula
+= VAR shape = 1 RETURN 2	error formula
+= VAR skip = 1 RETURN 2	error formula
+= VAR start = 1 RETURN 2	error formula
+= VAR startofmonth = 1 RETURN 2	error formula
+= VAR startofquarter = 1 RETURN 2	error formula
+= VAR startofyear = 1 RETURN 2	error formula
+= VAR statement = 1 RETURN 2	error formula
+= VAR static = 1 RETURN 2	error formula
+= VAR stddev = 1 RETURN 2	error formula
+= VAR stddevp = 1 RETURN 2	error formula
+= VAR stdev = 1 RETURN 2	error formula
+= VAR stdevp = 1 RETURN 2	error formula
+= VAR storage = 1 RETURN 2	error formula
+= VAR stripcalculatedmembers = 1 RETURN 2	error formula
+= VAR strtomember = 1 RETURN 2	error formula
+= VAR strtoset = 1 RETURN 2	error formula
+= VAR strtotuple = 1 RETURN 2	error formula
+= VAR strtoval = 1 RETURN 2	error formula
+= VAR strtovalue = 1 RETURN 2	error formula
+= VAR structure = 1 RETURN 2	error formula
+= VAR subset = 1 RETURN 2	error formula
+= VAR sum = 1 RETURN 2	error formula
+= VAR summarize = 1 RETURN 2	error formula
+= VAR sumx = 1 RETURN 2	error formula
+= VAR switch = 1 RETURN 2	error formula
+= VAR table = 1 RETURN 2	error formula
+= VAR tail = 1 RETURN 2	error formula
+= VAR text = 1 RETURN 2	error formula
+= VAR then = 1 RETURN 2	error formula
+= VAR this = 1 RETURN 2	error formula
+= VAR to = 1 RETURN 2	error formula
+= VAR toggledrillstate = 1 RETURN 2	error formula
+= VAR top = 1 RETURN 2	error formula
+= VAR topcount = 1 RETURN 2	error formula
+= VAR topn = 1 RETURN 2	error formula
+= VAR toppercent = 1 RETURN 2	error formula
+= VAR topsum = 1 RETURN 2	error formula
+= VAR totalmtd = 1 RETURN 2	error formula
+= VAR totalqtd = 1 RETURN 2	error formula
+= VAR totals = 1 RETURN 2	error formula
+= VAR totalytd = 1 RETURN 2	error formula
+= VAR tran = 1 RETURN 2	error formula
+= VAR transaction = 1 RETURN 2	error formula
+= VAR true = 1 RETURN 2	error formula
+= VAR tupletostr = 1 RETURN 2	error formula
+= VAR type = 1 RETURN 2	error formula
+= VAR under = 1 RETURN 2	error formula
+= VAR union = 1 RETURN 2	error formula
+= VAR unique = 1 RETURN 2	error formula
+= VAR uniquename = 1 RETURN 2	error formula
+= VAR update = 1 RETURN 2	error formula
+= VAR url = 1 RETURN 2	error formula
+= VAR use = 1 RETURN 2	error formula
+= VAR use_equal_allocation = 1 RETURN 2	error formula
+= VAR use_weighted_allocation = 1 RETURN 2	error formula
+= VAR use_weighted_increment = 1 RETURN 2	error formula
+= VAR userelationship = 1 RETURN 2	error formula
+= VAR username = 1 RETURN 2	error formula
+= VAR using = 1 RETURN 2	error formula
+= VAR validmeasure = 1 RETURN 2	error formula
+= VAR value = 1 RETURN 2	error formula
+= VAR values = 1 RETURN 2	error formula
+= VAR var = 1 RETURN 2	error formula
+= VAR variance = 1 RETURN 2	error formula
+= VAR variancep = 1 RETURN 2	error formula
+= VAR varp = 1 RETURN 2	error formula
+= VAR visual = 1 RETURN 2	error formula
+= VAR visualtotals = 1 RETURN 2	error formula
+= VAR when = 1 RETURN 2	error formula
+= VAR where = 1 RETURN 2	error formula
+= VAR with = 1 RETURN 2	error formula
+= VAR work = 1 RETURN 2	error formula
+= VAR write = 1 RETURN 2	error formula
+= VAR wtd = 1 RETURN 2	error formula
+= VAR xor = 1 RETURN 2	error formula
+= VAR ytd = 1 RETURN 2	error formula
+= VAR abs = 1 VAR accrint = 2 VAR accrintm = 3 VAR acos = 4 VAR acosh = 5 VAR acot = 6 VAR acoth = 7 VAR actionparameterset = 8 VAR ada = 9 VAR addmissingitems = 10 VAR admin = 11 VAR ai = 12 VAR alias = 13 VAR allcrossfiltered = 14 VAR allocate = 15 VAR amordegrc = 16 RETURN abs + accrint + accrintm + acos + acosh + acot + acoth + actionparameterset + ada + addmissingitems + admin + ai + alias + allcrossfiltered + allocate + amordegrc	whole 136
+= VAR amorlinc = 1 VAR any = 2 VAR approximatedistinctcount = 3 VAR are = 4 VAR array = 5 VAR asensitive = 6 VAR asin = 7 VAR asinh = 8 VAR assertion = 9 VAR asymmetric = 10 VAR atan = 11 VAR atanh = 12 VAR atomic = 13 VAR authorization = 14 VAR backup = 15 VAR between = 16 RETURN amorlinc + any + approximatedistinctcount + are + array + asensitive + asin + asinh + assertion + asymmetric + atan + atanh + atomic + authorization + backup + between	whole 136
+= VAR bit = 1 VAR bit_length = 2 VAR bitand = 3 VAR bitlshift = 4 VAR bitor = 5 VAR bitrshift = 6 VAR bitxor = 7 VAR blanks = 8 VAR blob = 9 VAR both = 10 VAR breadth = 11 VAR break = 12 VAR browse = 13 VAR bulk = 14 VAR calendar = 15 VAR calendarauto = 16 RETURN bit + bit_length + bitand + bitlshift + bitor + bitrshift + bitxor + blanks + blob + both + breadth + break + browse + bulk + calendar + calendarauto	whole 136
+= VAR called = 1 VAR cardinality = 2 VAR cascade = 3 VAR cascaded = 4 VAR cast = 5 VAR ceiling = 6 VAR cellformulasetlist = 7 VAR char = 8 VAR char_length = 9 VAR character = 10 VAR character_length = 11 VAR check = 12 VAR checkpoint = 13 VAR class = 14 VAR clob = 15 VAR closingbalanceweek = 16 RETURN called + cardinality + cascade + cascaded + cast + ceiling + cellformulasetlist + char + char_length + character + character_length + check + checkpoint + class + clob + closingbalanceweek	whole 136
+= VAR clustered = 1 VAR coalesce = 2 VAR collapse = 3 VAR collate = 4 VAR collation = 5 VAR collect = 6 VAR columnstatistics = 7 VAR combin = 8 VAR combina = 9 VAR combinevalues = 10 VAR completion = 11 VAR compute = 12 VAR concat = 13 VAR concatenate = 14 VAR concatenatex = 15 VAR connect = 16 RETURN clustered + coalesce + collapse + collate + collation + collect + columnstatistics + combin + combina + combinevalues + completion + compute + concat + concatenate + concatenatex + connect	whole 136
+= VAR connection = 1 VAR constraint = 2 VAR constraints = 3 VAR constructor = 4 VAR containsrow = 5 VAR containsstring = 6 VAR containsstringexact = 7 VAR containstable = 8 VAR continue = 9 VAR convert = 10 VAR corr = 11 VAR corresponding = 12 VAR cos = 13 VAR cosh = 14 VAR cot = 15 VAR coth = 16 RETURN connection + constraint + constraints + constructor + containsrow + containsstring + containsstringexact + containstable + continue + convert + corr + corresponding + cos + cosh + cot + coth	whole 136
+= VAR coupdaybs = 1 VAR coupdays = 2 VAR coupdaysnc = 3 VAR coupncd = 4 VAR coupnum = 5 VAR couppcd = 6 VAR covar_pop = 7 VAR covar_samp = 8 VAR createpropertyset = 9 VAR createvirtualdimension = 10 VAR cross = 11 VAR crossfilter = 12 VAR cume_dist = 13 VAR cumipmt = 14 VAR cumprinc = 15 VAR currency = 16 RETURN coupdaybs + coupdays + coupdaysnc + coupncd + coupnum + couppcd + covar_pop + covar_samp + createpropertyset + createvirtualdimension + cross + crossfilter + cume_dist + cumipmt + cumprinc + currency	whole 136
+= VAR current_catalog = 1 VAR current_date = 2 VAR current_default_transform_group = 3 VAR current_path = 4 VAR current_role = 5 VAR current_schema = 6 VAR current_time = 7 VAR current_timestamp = 8 VAR current_transform_group_for_type = 9 VAR current_user = 10 VAR currentgroup = 11 VAR cursor = 12 VAR cycle = 13 VAR data = 14 VAR database = 15 VAR dateadd = 16 RETURN current_catalog + current_date + current_default_transform_group + current_path + current_role + current_schema + current_time + current_timestamp + current_transform_group_for_type + current_user + currentgroup + cursor + cycle + data + database + dateadd	whole 136
+= VAR datediff = 1 VAR dateswtd = 2 VAR datetime = 3 VAR datevalue = 4 VAR day = 5 VAR db = 6 VAR dbcc = 7 VAR ddb = 8 VAR deallocate = 9 VAR dec = 10 VAR decimal = 11 VAR declare = 12 VAR default = 13 VAR deferrable = 14 VAR deferred = 15 VAR degrees = 16 RETURN datediff + dateswtd + datetime + datevalue + day + db + dbcc + ddb + deallocate + dec + decimal + declare + default + deferrable + deferred + degrees	whole 136
+= VAR densify = 1 VAR deny = 2 VAR depth = 3 VAR deref = 4 VAR describe = 5 VAR descriptor = 6 VAR destroy = 7 VAR destructor = 8 VAR detailrows = 9 VAR deterministic = 10 VAR diagnostics = 11 VAR dictionary = 12 VAR disc = 13 VAR disconnect = 14 VAR disk = 15 VAR distinctcountnoblank = 16 RETURN densify + deny + depth + deref + describe + descriptor + destroy + destructor + detailrows + deterministic + diagnostics + dictionary + disc + disconnect + disk + distinctcountnoblank	whole 136
+= VAR distributed = 1 VAR doctype = 2 VAR dollarde = 3 VAR dollarfr = 4 VAR domain = 5 VAR dump = 6 VAR duration = 7 VAR each = 8 VAR edate = 9 VAR effect = 10 VAR element = 11 VAR endofweek = 12 VAR eomonth = 13 VAR equals = 14 VAR errlvl = 15 VAR escape = 16 RETURN distributed + doctype + dollarde + dollarfr + domain + dump + duration + each + edate + effect + element + endofweek + eomonth + equals + errlvl + escape	whole 136
+= VAR evaluateandlog = 1 VAR even = 2 VAR every = 3 VAR exact = 4 VAR exception = 5 VAR exec = 6 VAR execute = 7 VAR exit = 8 VAR exp = 9 VAR expand = 10 VAR explicit = 11 VAR external = 12 VAR externalmeasure = 13 VAR fact = 14 VAR fetch = 15 VAR file = 16 RETURN evaluateandlog + even + every + exact + exception + exec + execute + exit + exp + expand + explicit + external + externalmeasure + fact + fetch + file	whole 136
+= VAR fillfactor = 1 VAR filters = 2 VAR find = 3 VAR first = 4 VAR firstnonblankvalue = 5 VAR fixed = 6 VAR float = 7 VAR floor = 8 VAR foreign = 9 VAR format = 10 VAR fortran = 11 VAR found = 12 VAR free = 13 VAR freetext = 14 VAR freetexttable = 15 VAR full = 16 RETURN fillfactor + filters + find + first + firstnonblankvalue + fixed + float + floor + foreign + format + fortran + found + free + freetext + freetexttable + full	whole 136
+= VAR fulltexttable = 1 VAR function = 2 VAR fusion = 3 VAR fv = 4 VAR gcd = 5 VAR general = 6 VAR generateseries = 7 VAR geomean = 8 VAR geomeanx = 9 VAR get = 10 VAR go = 11 VAR goto = 12 VAR grant = 13 VAR groupby = 14 VAR highestparent = 15 VAR hold = 16 RETURN fulltexttable + function + fusion + fv + gcd + general + generateseries + geomean + geomeanx + get + go + goto + grant + groupby + highestparent + hold	whole 136
+= VAR holdlock = 1 VAR host = 2 VAR hour = 3 VAR identity = 4 VAR identity_insert = 5 VAR identitycol = 6 VAR iferror = 7 VAR ignore = 8 VAR immediate = 9 VAR include = 10 VAR index = 11 VAR indicator = 12 VAR inferred = 13 VAR initialize = 14 VAR initially = 15 VAR inner = 16 RETURN holdlock + host + hour + identity + identity_insert + identitycol + iferror + ignore + immediate + include + index + indicator + inferred + initialize + initially + inner	whole 136
+= VAR inout = 1 VAR input = 2 VAR insensitive = 3 VAR int = 4 VAR integer = 5 VAR intersection = 6 VAR interval = 7 VAR intrate = 8 VAR ipmt = 9 VAR isafter = 10 VAR isatlevel = 11 VAR isblank = 12 VAR isboolean = 13 VAR iscrossfiltered = 14 VAR iscurrency = 15 VAR isdatetime = 16 RETURN inout + input + insensitive + int + integer + intersection + interval + intrate + ipmt + isafter + isatlevel + isblank + isboolean + iscrossfiltered + iscurrency + isdatetime	whole 136
+= VAR isdecimal = 1 VAR isdouble = 2 VAR iserror = 3 VAR iseven = 4 VAR isinscope = 5 VAR isint64 = 6 VAR isinteger = 7 VAR islogical = 8 VAR isnontext = 9 VAR isnumber = 10 VAR isnumeric = 11 VAR iso = 12 VAR isodd = 13 VAR isolation = 14 VAR isonorafter = 15 VAR ispmt = 16 RETURN isdecimal + isdouble + iserror + iseven + isinscope + isint64 + isinteger + islogical + isnontext + isnumber + isnumeric + iso + isodd + isolation + isonorafter + ispmt	whole 136
+= VAR isselectedmeasure = 1 VAR isstring = 2 VAR istext = 3 VAR iterate = 4 VAR json = 5 VAR keep = 6 VAR kill = 7 VAR l1 = 8 VAR l2 = 9 VAR label = 10 VAR large = 11 VAR last = 12 VAR lastnonblankvalue = 13 VAR lateral = 14 VAR lcm = 15 VAR leading = 16 RETURN isselectedmeasure + isstring + istext + iterate + json + keep + kill + l1 + l2 + label + large + last + lastnonblankvalue + lateral + lcm + leading	whole 136
+= VAR left = 1 VAR len = 2 VAR less = 3 VAR like = 4 VAR like_regex = 5 VAR limit = 6 VAR lineno = 7 VAR linest = 8 VAR linestx = 9 VAR ln = 10 VAR load = 11 VAR local = 12 VAR localtime = 13 VAR localtimestamp = 14 VAR locator = 15 VAR log10 = 16 RETURN left + len + less + like + like_regex + limit + lineno + linest + linestx + ln + load + local + localtime + localtimestamp + locator + log10	whole 136
+= VAR lookup = 1 VAR lookupwithtotals = 2 VAR lower = 3 VAR lowestparent = 4 VAR m12 = 5 VAR m22 = 6 VAR m24 = 7 VAR m7 = 8 VAR map = 9 VAR match = 10 VAR matchby = 11 VAR mduration = 12 VAR medianx = 13 VAR merge = 14 VAR method = 15 VAR mid = 16 RETURN lookup + lookupwithtotals + lower + lowestparent + m12 + m22 + m24 + m7 + map + match + matchby + mduration + medianx + merge + method + mid	whole 136
+= VAR minute = 1 VAR mod = 2 VAR modifies = 3 VAR modify = 4 VAR module = 5 VAR month = 6 VAR movingaverage = 7 VAR mpath = 8 VAR mround = 9 VAR multiset = 10 VAR nameof = 11 VAR names = 12 VAR namespace = 13 VAR national = 14 VAR naturalinnerjoin = 15 VAR naturalleftouterjoin = 16 RETURN minute + mod + modifies + modify + module + month + movingaverage + mpath + mround + multiset + nameof + names + namespace + national + naturalinnerjoin + naturalleftouterjoin	whole 136
+= VAR nchar = 1 VAR nclob = 2 VAR networkdays = 3 VAR new = 4 VAR next = 5 VAR nextweek = 6 VAR no = 7 VAR no_allocation = 8 VAR nocheck = 9 VAR nofollow = 10 VAR noindex = 11 VAR nominal = 12 VAR nonclustered = 13 VAR none = 14 VAR nonvisual = 15 VAR normalize = 16 RETURN nchar + nclob + networkdays + new + next + nextweek + no + no_allocation + nocheck + nofollow + noindex + nominal + nonclustered + none + nonvisual + normalize	whole 136
+= VAR now = 1 VAR nper = 2 VAR nullif = 3 VAR numeric = 4 VAR object = 5 VAR occurrences_regex = 6 VAR octet_length = 7 VAR odbc = 8 VAR odd = 9 VAR oddfprice = 10 VAR oddfyield = 11 VAR oddlprice = 12 VAR oddlyield = 13 VAR off = 14 VAR offset = 15 VAR offsets = 16 RETURN now + nper + nullif + numeric + object + occurrences_regex + octet_length + odbc + odd + oddfprice + oddfyield + oddlprice + oddlyield + off + offset + offsets	whole 136
+= VAR old = 1 VAR oneway = 2 VAR only = 3 VAR opendatasource = 4 VAR openingbalanceweek = 5 VAR openxml = 6 VAR operation = 7 VAR option = 8 VAR orderby = 9 VAR ordinality = 10 VAR out = 11 VAR outer = 12 VAR output = 13 VAR over = 14 VAR overlaps = 15 VAR overlay = 16 RETURN old + oneway + only + opendatasource + openingbalanceweek + openxml + operation + option + orderby + ordinality + out + outer + output + over + overlaps + overlay	whole 136
+= VAR pad = 1 VAR parameter = 2 VAR parameters = 3 VAR partial = 4 VAR partition = 5 VAR partitionby = 6 VAR pascal = 7 VAR pduration = 8 VAR percent_rank = 9 VAR percentile_cont = 10 VAR percentile_disc = 11 VAR permut = 12 VAR pi = 13 VAR pivot = 14 VAR plan = 15 VAR pmt = 16 RETURN pad + parameter + parameters + partial + partition + partitionby + pascal + pduration + percent_rank + percentile_cont + percentile_disc + permut + pi + pivot + plan + pmt	whole 136
+= VAR position = 1 VAR position_regex = 2 VAR postfix = 3 VAR power = 4 VAR ppmt = 5 VAR precision = 6 VAR prefix = 7 VAR preorder = 8 VAR prepare = 9 VAR preserve = 10 VAR previous = 11 VAR previousweek = 12 VAR price = 13 VAR pricedisc = 14 VAR pricemat = 15 VAR primary = 16 RETURN position + position_regex + postfix + power + ppmt + precision + prefix + preorder + prepare + preserve + previous + previousweek + price + pricedisc + pricemat + primary	whole 136
+= VAR print = 1 VAR prior = 2 VAR privileges = 3 VAR proc = 4 VAR procedure = 5 VAR product = 6 VAR productx = 7 VAR public = 8 VAR pv = 9 VAR quarter = 10 VAR query = 11 VAR quotient = 12 VAR radians = 13 VAR raiserror = 14 VAR rand = 15 VAR randbetween = 16 RETURN print + prior + privileges + proc + procedure + product + productx + public + pv + quarter + query + quotient + radians + raiserror + rand + randbetween	whole 136
+= VAR range = 1 VAR rate = 2 VAR reads = 3 VAR readtext = 4 VAR real = 5 VAR received = 6 VAR reconfigure = 7 VAR ref = 8 VAR references = 9 VAR referencing = 10 VAR regr_avgx = 11 VAR regr_avgy = 12 VAR regr_count = 13 VAR regr_intercept = 14 VAR regr_r2 = 15 VAR regr_slope = 16 RETURN range + rate + reads + readtext + real + received + reconfigure + ref + references + referencing + regr_avgx + regr_avgy + regr_count + regr_intercept + regr_r2 + regr_slope	whole 136
+= VAR regr_sxx = 1 VAR regr_sxy = 2 VAR regr_syy = 3 VAR rel = 4 VAR release = 5 VAR removefilters = 6 VAR replace = 7 VAR replication = 8 VAR rept = 9 VAR restore = 10 VAR restrict = 11 VAR result = 12 VAR revert = 13 VAR revoke = 14 VAR right = 15 VAR role = 16 RETURN regr_sxx + regr_sxy + regr_syy + rel + release + removefilters + replace + replication + rept + restore + restrict + result + revert + revoke + right + role	whole 136
+= VAR rollupaddissubtotal = 1 VAR rollupissubtotal = 2 VAR round = 3 VAR rounddown = 4 VAR roundup = 5 VAR routine = 6 VAR rowcount = 7 VAR rowguidcol = 8 VAR rownumber = 9 VAR rowpages = 10 VAR rri = 11 VAR rule = 12 VAR runningsum = 13 VAR sample = 14 VAR samplecartesianpointsbycover = 15 VAR save = 16 RETURN rollupaddissubtotal + rollupissubtotal + round + rounddown + roundup + routine + rowcount + rowguidcol + rownumber + rowpages + rri + rule + runningsum + sample + samplecartesianpointsbycover + save	whole 136
+= VAR savepoint = 1 VAR schema = 2 VAR scroll = 3 VAR search = 4 VAR second = 5 VAR section = 6 VAR securityaudit = 7 VAR selectcolumns = 8 VAR selectedmeasure = 9 VAR selectedmeasureformatstring = 10 VAR selectedmeasurename = 11 VAR selectedvalue = 12 VAR semantickeyphrasetable = 13 VAR semanticsimilaritydetailstable = 14 VAR semanticsimilaritytable = 15 VAR sensitive = 16 RETURN savepoint + schema + scroll + search + second + section + securityaudit + selectcolumns + selectedmeasure + selectedmeasureformatstring + selectedmeasurename + selectedvalue + semantickeyphrasetable + semanticsimilaritydetailstable + semanticsimilaritytable + sensitive	whole 136
+= VAR session_user = 1 VAR sets = 2 VAR setuser = 3 VAR shutdown = 4 VAR sign = 5 VAR similar = 6 VAR sin = 7 VAR sinh = 8 VAR size = 9 VAR sln = 10 VAR smallint = 11 VAR some = 12 VAR sort = 13 VAR space = 14 VAR specific = 15 VAR specifictype = 16 RETURN session_user + sets + setuser + shutdown + sign + similar + sin + sinh + size + sln + smallint + some + sort + space + specific + specifictype	whole 136
+= VAR sql = 1 VAR sqlca = 2 VAR sqlcode = 3 VAR sqlerror = 4 VAR sqlexception = 5 VAR sqlstate = 6 VAR sqlwarning = 7 VAR sqrt = 8 VAR sqrtpi = 9 VAR startofweek = 10 VAR state = 11 VAR statistics = 12 VAR stddev_pop = 13 VAR stddev_samp = 14 VAR string = 15 VAR submultiset = 16 RETURN sql + sqlca + sqlcode + sqlerror + sqlexception + sqlstate + sqlwarning + sqrt + sqrtpi + startofweek + state + statistics + stddev_pop + stddev_samp + string + submultiset	whole 136
+= VAR substitute = 1 VAR substitutewithindex = 2 VAR substring = 3 VAR substring_regex = 4 VAR summarizecolumns = 5 VAR syd = 6 VAR symmetric = 7 VAR system = 8 VAR system_user = 9 VAR tableof = 10 VAR tablesample = 11 VAR tan = 12 VAR tanh = 13 VAR tbilleq = 14 VAR tbillprice = 15 VAR tbillyield = 16 RETURN substitute + substitutewithindex + substring + substring_regex + summarizecolumns + syd + symmetric + system + system_user + tableof + tablesample + tan + tanh + tbilleq + tbillprice + tbillyield	whole 136
+= VAR temporary = 1 VAR terminate = 2 VAR textcontains = 3 VAR textsimilarity = 4 VAR textsize = 5 VAR than = 6 VAR time = 7 VAR timestamp = 8 VAR timevalue = 9 VAR timezone_hour = 10 VAR timezone_minute = 11 VAR tocsv = 12 VAR today = 13 VAR tojson = 14 VAR total = 15 VAR totalwtd = 16 RETURN temporary + terminate + textcontains + textsimilarity + textsize + than + time + timestamp + timevalue + timezone_hour + timezone_minute + tocsv + today + tojson + total + totalwtd	whole 136
+= VAR trailing = 1 VAR translate = 2 VAR translate_regex = 3 VAR translation = 4 VAR treat = 5 VAR treatas = 6 VAR tree = 7 VAR trigger = 8 VAR trim = 9 VAR trunc = 10 VAR truncate = 11 VAR try_convert = 12 VAR tsequal = 13 VAR uescape = 14 VAR unichar = 15 VAR unicode = 16 RETURN trailing + translate + translate_regex + translation + treat + treatas + tree + trigger + trim + trunc + truncate + try_convert + tsequal + uescape + unichar + unicode	whole 136
+= VAR unknown = 1 VAR unnest = 2 VAR unpivot = 3 VAR updatetext = 4 VAR upper = 5 VAR usage = 6 VAR user = 7 VAR userculture = 8 VAR userobjectid = 9 VAR userprincipalname = 10 VAR utcnow = 11 VAR utctoday = 12 VAR var_pop = 13 VAR var_samp = 14 VAR varchar = 15 VAR variable = 16 RETURN unknown + unnest + unpivot + updatetext + upper + usage + user + userculture + userobjectid + userprincipalname + utcnow + utctoday + var_pop + var_samp + varchar + variable	whole 136
+= VAR variant = 1 VAR varying = 2 VAR vdb = 3 VAR view = 4 VAR waitfor = 5 VAR weekday = 6 VAR weeknum = 7 VAR whenever = 8 VAR while = 9 VAR width_bucket = 10 VAR window = 11 VAR within = 12 VAR without = 13 VAR writetext = 14 VAR x = 15 VAR xirr = 16 RETURN variant + varying + vdb + view + waitfor + weekday + weeknum + whenever + while + width_bucket + window + within + without + writetext + x + xirr	whole 136
+= VAR xmlagg = 1 VAR xmlattributes = 2 VAR xmlbinary = 3 VAR xmlcast = 4 VAR xmlcomment = 5 VAR xmlconcat = 6 VAR xmldocument = 7 VAR xmlelement = 8 VAR xmlexists = 9 VAR xmlforest = 10 VAR xmliterate = 11 VAR xmlnamespaces = 12 VAR xmlparse = 13 VAR xmlpi = 14 VAR xmlquery = 15 VAR xmlserialize = 16 RETURN xmlagg + xmlattributes + xmlbinary + xmlcast + xmlcomment + xmlconcat + xmldocument + xmlelement + xmlexists + xmlforest + xmliterate + xmlnamespaces + xmlparse + xmlpi + xmlquery + xmlserialize	whole 136
+= VAR xmltable = 1 VAR xmltext = 2 VAR xmlvalidate = 3 VAR xnpv = 4 VAR year = 5 VAR yearfrac = 6 VAR yield = 7 VAR yielddisc = 8 VAR yieldmat = 9 VAR zone = 10 RETURN xmltable + xmltext + xmlvalidate + xnpv + year + yearfrac + yield + yielddisc + yieldmat + zone	whole 55
+! DEFINE TABLE Range = {1} EVALUATE Range	{[Value]:whole} 1
+! DEFINE TABLE 'Range' = {1} EVALUATE 'Range'	{[Value]:whole} 1
+! DEFINE TABLE Index = {1} EVALUATE Index	{[Value]:whole} 1
+! DEFINE TABLE 'Index' = {1} EVALUATE 'Index'	{[Value]:whole} 1
+! DEFINE TABLE Last = {1} EVALUATE Last	{[Value]:whole} 1
+! DEFINE TABLE 'Last' = {1} EVALUATE 'Last'	{[Value]:whole} 1
+! DEFINE TABLE Date = {1} EVALUATE Date	error
+! DEFINE TABLE 'Date' = {1} EVALUATE 'Date'	{[Value]:whole} 1
+! DEFINE TABLE Year = {1} EVALUATE Year	{[Value]:whole} 1
+! DEFINE TABLE 'Year' = {1} EVALUATE 'Year'	{[Value]:whole} 1
+! DEFINE TABLE Order = {1} EVALUATE Order	error
+! DEFINE TABLE 'Order' = {1} EVALUATE 'Order'	{[Value]:whole} 1
+! DEFINE TABLE Group = {1} EVALUATE Group	error
+! DEFINE TABLE 'Group' = {1} EVALUATE 'Group'	{[Value]:whole} 1
+! DEFINE TABLE Total = {1} EVALUATE Total	{[Value]:whole} 1
+! DEFINE TABLE 'Total' = {1} EVALUATE 'Total'	{[Value]:whole} 1
+! DEFINE TABLE Axis = {1} EVALUATE Axis	error
+! DEFINE TABLE 'Axis' = {1} EVALUATE 'Axis'	{[Value]:whole} 1
+! DEFINE TABLE Rows = {1} EVALUATE Rows	error
+! DEFINE TABLE 'Rows' = {1} EVALUATE 'Rows'	{[Value]:whole} 1
+! DEFINE TABLE Lookup = {1} EVALUATE Lookup	{[Value]:whole} 1
+! DEFINE TABLE 'Lookup' = {1} EVALUATE 'Lookup'	{[Value]:whole} 1
+! DEFINE TABLE Rank = {1} EVALUATE Rank	error
+! DEFINE TABLE 'Rank' = {1} EVALUATE 'Rank'	{[Value]:whole} 1
+! DEFINE TABLE Convert = {1} EVALUATE Convert	{[Value]:whole} 1
+! DEFINE TABLE 'Convert' = {1} EVALUATE 'Convert'	{[Value]:whole} 1
+! DEFINE TABLE Measure = {1} EVALUATE Measure	error
+! DEFINE TABLE 'Measure' = {1} EVALUATE 'Measure'	{[Value]:whole} 1
+! DEFINE TABLE With = {1} EVALUATE With	error
+! DEFINE TABLE 'With' = {1} EVALUATE 'With'	{[Value]:whole} 1
+! DEFINE TABLE Function = {1} EVALUATE Function	{[Value]:whole} 1
+! DEFINE TABLE 'Function' = {1} EVALUATE 'Function'	{[Value]:whole} 1
+! DEFINE TABLE Start = {1} EVALUATE Start	error
+! DEFINE TABLE 'Start' = {1} EVALUATE 'Start'	{[Value]:whole} 1

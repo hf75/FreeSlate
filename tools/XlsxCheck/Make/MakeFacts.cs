@@ -35,7 +35,7 @@ public static class MakeFacts
     ];
 
     /// <summary>Elements that say nothing by themselves.</summary>
-    static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "cNvPicPr", "cNvGraphicFramePr"];
+    static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "grpSpLocks", "cNvPicPr", "cNvGraphicFramePr"];
 
     /// <summary>The attributes no two writers give alike and that change nothing; startLabels says of a consolidation what leftLabels says, which alone Excel writes.</summary>
     static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable", "startLabels"];
@@ -143,6 +143,9 @@ public static class MakeFacts
             {
                 // What the scripts of ToolWords are about is told there.
                 case "dimension" or "scenarios" or "customSheetViews":
+                    break;
+                // The font of pronunciations nobody gave, which Excel notes where a query wrote texts.
+                case "phoneticPr" when (string?)element.Attribute("type") == "noConversion":
                     break;
                 case "sheetProtection":
                     facts.Add(Canonical(element));

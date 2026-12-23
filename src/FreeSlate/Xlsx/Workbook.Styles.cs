@@ -29,7 +29,7 @@ public sealed partial class Workbook
                 return styles;
             var theme = Package.FirstRelationship(part, "theme") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
             styles = Stylesheet.Read(StylesPart is { } name ? Package.ReadBytes(name) : null, theme == null ? null : Package.ReadBytes(theme), ControlsPart is { } bags ? Package.ReadBytes(bags) : null);
-            styles.Journal = Journal;
+            (styles.Journal, styles.Owner) = (Journal, this);
             return styles;
         }
     }
