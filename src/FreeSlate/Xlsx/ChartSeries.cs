@@ -315,7 +315,10 @@ public sealed partial class ChartSeries
         }
     }
 
-    /// <summary>A point of the series by its number from 0, to give it a look of its own.</summary>
+    /// <summary>
+    /// A point of the series by its number from 0, to give it a look of its own. The points of a treemap or a sunburst are the
+    /// parts of all its levels, a branch before those in it: 0 is the first branch, 1 its first part.
+    /// </summary>
     public ChartPoint Point(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);

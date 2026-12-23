@@ -895,7 +895,8 @@ public sealed partial class ChartRenderer
                 var box = new Box(center - barWidth / 2, barTop, barWidth, barBottom - barTop);
                 var fill = ExPointFill(group, group.Series[kind], series, index, -1);
                 var outline = ExPointOutline(group.Series[kind], series, index, -1);
-                svg.Append(Rect(box, fill, outline, snap: true));
+                // A bar of nothing is a thin line in Excel.
+                svg.Append(!Excel ? Rect(box, fill, outline, snap: true) : ExcelBar(y0 == y1 ? box with { Y = barTop - 0.3, H = 0.3 } : box, fill, outline));
                 if (connectors && k + 1 < bars.Count)
                 {
                     var next = bars[k + 1];
@@ -907,7 +908,7 @@ public sealed partial class ChartRenderer
                 {
                     if (Excel)
                     {
-                        over.Append(ExcelBarLabel(dl, box, to <= from, fill, plot));
+                        over.Append(ExcelBarLabel(dl, box, to < from, fill, plot));
                         continue;
                     }
                     var (w, h) = (Width(dl.Text, dl.Style), LineHeight(dl.Style));
@@ -986,7 +987,8 @@ public sealed partial class ChartRenderer
                 var fill = ExPointFill(group, group.Series[0], series, i, i);
                 var outline = ExPointOutline(group.Series[0], series, i, i);
                 var leftX = middle - length / 2;
-                svg.Append(Rect(new Box(leftX, center - thickness / 2, length, thickness), fill, outline, snap: true));
+                var bar = new Box(leftX, center - thickness / 2, length, thickness);
+                svg.Append(Excel ? ExcelBar(bar, fill, outline) : Rect(bar, fill, outline, snap: true));
                 if (ResolveExDataLabel(labels, i, series.Name, categories[i], v, data.Format, "ctr", defaultShowValue: true, defaultShowCategory: false) is { } dl)
                 {
                     var labelWidth = Width(dl.Text, dl.Style);
@@ -1330,7 +1332,8 @@ public sealed partial class ChartRenderer
                     svg.Append(GridLine(line, center, Math.Max(y1, y3), center, value.Map(box.LowWhisker)));
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.HighWhisker), center + capHalf, value.Map(box.HighWhisker)));
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.LowWhisker), center + capHalf, value.Map(box.LowWhisker)));
-                    svg.Append(Rect(new Box(left, Math.Min(y1, y3), boxWidth, Math.Abs(y3 - y1)), fill, line, snap: true));
+                    var middle = new Box(left, Math.Min(y1, y3), boxWidth, Math.Abs(y3 - y1));
+                    svg.Append(Excel ? ExcelBar(middle, fill, line) : Rect(middle, fill, line, snap: true));
                     svg.Append(GridLine(line, left, value.Map(box.Median), left + boxWidth, value.Map(box.Median)));
                     means.Add((center, value.Map(box.Mean)));
                     if (Shown("meanMarker", true))
@@ -1425,6 +1428,10 @@ public sealed partial class ChartRenderer
 
         /// <summary>What a branch with others below it has itself (see ExcelHierarchy).</summary>
         public double Own { get; set; }
+
+        /// <summary>The number of the point it is for Excel, and what it is a part of (see ExcelHierarchy).</summary>
+        public int Number { get; set; } = -1;
+        public HierarchyNode? Above { get; set; }
         public int Branch { get; set; }
         public List<HierarchyNode> Children { get; } = [];
     }
@@ -1466,10 +1473,20 @@ public sealed partial class ChartRenderer
     void FrameHierarchy(ChartExModel chart, ExSeries series, ExData data, XElement plotArea)
     {
         var root = Excel ? ExcelHierarchy(data, chart.Layout == "sunburst") : Hierarchy(data);
+        // A part without a look of its own takes that of the branch it belongs to; the legend shows the branches' looks.
+        IEnumerable<XElement> Looks(HierarchyNode? node)
+        {
+            for (; node is { Number: >= 0 }; node = node.Above)
+            {
+                if (series.DataPoint(node.Number)?.Element(Cx + "spPr") is { } look)
+                    yield return look;
+            }
+        }
         // Where nothing has a name, Excel's legend says "Verzweigung1" and so on; the English word is not measured.
         var branches = root.Children.Select(c => Excel && data.Levels.Count == 0 ? (culture.TwoLetterISOLanguageName == "de" ? "Verzweigung" : "Branch") + c.Name : c.Name).ToList();
         plotArea.Add(C("pieChart", V("varyColors", 1),
-            Series(0, series.Name ?? "", branches, branches.Select(_ => (double?)1).ToList(), "General"),
+            Series(0, series.Name ?? "", branches, branches.Select(_ => (double?)1).ToList(), "General",
+                Excel ? root.Children.SelectMany((c, i) => Looks(c).Take(1).Select(look => C("dPt", V("idx", i), new XElement(Ns.C + "spPr", look.Elements())))).ToArray() : null),
             V("firstSliceAng", 0)));
         var labels = series.Element.Element(Cx + "dataLabels");
         var sunburst = chart.Layout == "sunburst";
@@ -1483,7 +1500,9 @@ public sealed partial class ChartRenderer
             var colorCats = data.ColorCategories.Count > 0 ? data.ColorCategories.Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList() : null;
             Fill NodeFill(HierarchyNode node)
             {
-                if (node.Point >= 0 && ExExplicitFill(series.DataPoint(node.Point)?.Element(Cx + "spPr")) is { } ptFill)
+                if (Excel && Looks(node).Select(ExExplicitFill).FirstOrDefault(f => f != null) is { } own)
+                    return own;
+                if (!Excel && node.Point >= 0 && ExExplicitFill(series.DataPoint(node.Point)?.Element(Cx + "spPr")) is { } ptFill)
                     return ptFill;
                 if (node.Point >= 0 && colorScale != null && node.Point < colorVals!.Count && colorVals[node.Point] is { } cv)
                     return new SolidFill(colorScale.Map(cv));
@@ -1497,7 +1516,7 @@ public sealed partial class ChartRenderer
                 ? OutlineReader.Merge([(ResolvePlaceholder(styleLine), colors)])
                 : BranchLine;
             Outline NodeBorder(HierarchyNode node) =>
-                (node.Point >= 0 ? ExExplicitOutline(series.DataPoint(node.Point)?.Element(Cx + "spPr")) : null)
+                (Excel ? Looks(node).Select(ExExplicitOutline).FirstOrDefault(o => o != null) : node.Point >= 0 ? ExExplicitOutline(series.DataPoint(node.Point)?.Element(Cx + "spPr")) : null)
                 ?? ExExplicitOutline(series.Element.Element(Cx + "spPr"))
                 ?? defaultBorder!;
             string? LeafLabel(HierarchyNode node)
@@ -1510,18 +1529,19 @@ public sealed partial class ChartRenderer
             }
             TextStyle NodeLabelStyle(HierarchyNode node)
             {
-                if (node.Point >= 0 && labels?.Elements(Cx + "dataLabel").FirstOrDefault(d => (int?)d.Attribute("idx") == node.Point)?.Element(Cx + "txPr") is { } ptTx)
+                var number = Excel ? node.Number : node.Point;
+                if (number >= 0 && labels?.Elements(Cx + "dataLabel").FirstOrDefault(d => (int?)d.Attribute("idx") == number)?.Element(Cx + "txPr") is { } ptTx)
                     return Style(new XElement(Ns.C + "txPr", ptTx.Elements()), "dataLabel");
                 return labelStyle;
             }
             if (Excel)
             {
                 // A branch says the series and its name as its cells do, but no value, in a sunburst only one of its own.
-                string? Text(HierarchyNode node) => ResolveExDataLabel(labels, node.Children.Count == 0 || sunburst ? node.Point : -1, series.Name, node.Name,
+                string? Text(HierarchyNode node) => ResolveExDataLabel(labels, node.Number, series.Name, node.Name,
                     node.Children.Count == 0 || sunburst && node.Point >= 0 ? node.Own : null, data.Format, "ctr", defaultShowValue: false, defaultShowCategory: true)?.Text;
                 return sunburst
                     ? ExcelSunburst(root, plot, NodeFill, NodeBorder, Text, NodeLabelStyle)
-                    : ExcelTreemap(root, plot, NodeFill, NodeBorder, Text, NodeLabelStyle, labelStyle, ExcelCuts(labels?.Element(Cx + "txPr")), (string?)series.LayoutProperties?.Element(Cx + "parentLabelLayout")?.Attribute("val") ?? "overlapping");
+                    : ExcelTreemap(root, plot, NodeFill, n => ExExplicitFill(series.DataPoint(n.Number)?.Element(Cx + "spPr")), NodeBorder, Text, NodeLabelStyle, labelStyle, ExcelCuts(labels?.Element(Cx + "txPr")), (string?)series.LayoutProperties?.Element(Cx + "parentLabelLayout")?.Attribute("val") ?? "overlapping");
             }
             var showParentNames = labels != null && (string?)labels.Element(Cx + "visibility")?.Attribute("categoryName") is not ("0" or "false");
             return sunburst

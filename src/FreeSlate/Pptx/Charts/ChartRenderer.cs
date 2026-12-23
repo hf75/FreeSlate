@@ -1889,7 +1889,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 // further in (measured with docx/local/wfl-at, wfl-at14, wfl-atc: titles of 10 and 14 pt beside a
                 // waterfall).
                 var lines = Math.Max(1, axisTitle.Text.Layout.Lines.Count) * LineHeight(axisTitle.Text.Style);
-                (b, room) = (layout.Axis.Position is "l" or "r" ? b with { W = lines } : b with { H = lines }, lines + 6.6);
+                (b, room) = (layout.Axis.Position is "l" or "r" ? b with { W = lines } : b with { H = lines }, lines + (Excel && !layout.HasLabels ? 0.1 : 6.6));
             }
             switch (layout.Axis.Position)
             {
@@ -3191,6 +3191,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                         tile = across * picture.NaturalSize.W / picture.NaturalSize.H;
                     svg.Append(ShapePart(series, i, StackedPicture(box, picture, barOutline, group.Horizontal, v0, Math.Max(0.5, tile))));
                 }
+                else if (Excel)
+                    svg.Append(ShapePart(series, i, ExcelColumn(box, barFill, barOutline)));
                 else if (slide.Presentation.Exact)
                     svg.Append(ShapePart(series, i, Rect(OnWordGrid(box, group.Horizontal, v0, !group.Stacked || from == 0), barFill, barOutline, snap: false)));
                 else

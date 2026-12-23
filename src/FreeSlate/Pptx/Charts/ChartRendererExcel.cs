@@ -104,6 +104,27 @@ public sealed partial class ChartRenderer
     /// <summary>The baseline of a line of letters centered on a place.</summary>
     static double ExcelCentered(TextStyle style, double center) => center + (Ascent(style) - Descent(style)) / 2;
 
+    /// <summary>
+    /// A bar, a box or a cell: on paper with its edges where they are (measured: to the printer's 600 dots an inch), in a window
+    /// on whole pixels as the bars of the other charts, which is not measured.
+    /// </summary>
+    string ExcelBar(Box box, Fill fill, Outline? outline) => Rect(box, fill, outline, snap: slide.Presentation.Screen != 0);
+
+    /// <summary>
+    /// A column of a histogram. On paper its sides stand on whole pixels of 1/96 inch, counted from 3/8 pt before the chart's
+    /// edge, those at or before their place, so that some columns are a pixel wider than others and all touch (measured with
+    /// 60 columns: of 46.93 pt each they are 46.5 and 47.25 pt wide). A column of nothing is not drawn.
+    /// </summary>
+    string ExcelColumn(Box box, Fill fill, Outline? outline)
+    {
+        if (box.H < 0.01)
+            return "";
+        static double Before(double x) => Math.Floor((x + 0.375) / 0.75 + 1e-6) * 0.75 - 0.375;
+        if (slide.Presentation.Screen == 0)
+            box = box with { X = Before(box.X), W = Before(box.Right) - Before(box.X) };
+        return ExcelBar(box, fill, outline);
+    }
+
     // ---------------------------------------------------------------- layout
 
     /// <summary>The room of the plot with its labels.</summary>
@@ -137,17 +158,21 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// The plot area, the steps of its axes and the way their names fit.
-    /// <para>The steps are chosen before the axes' titles take their room and before it is known how the names fit: as many as
-    /// lines of the chart's own letters go into the height over one row of names, at most ten. Only names that stand upright
-    /// make Excel choose them anew, for the height that is left. An axis whose labels then stand closer than 0.96 of their
-    /// line loses them all, with the room they had (its grid lines stay); where they stand closer than their size and 2 pt
-    /// they are not shown, but keep it (measured: 10.44 and 10.72 pt between labels of 9 pt).</para>
+    /// <para>Excel lays a chart out twice. First with the width of the whole room for the names: an axis gets the smallest
+    /// steps, at most ten for the range of its numbers, that are at least 0.966 of its letters' line high in the height over
+    /// the names (measured: 10.63 pt stand with letters of 9 pt, 10.60 pt do not). Where its numbers then stand closer than
+    /// 0.953 of their line in the plot itself, which begins half a line lower and ends 5.5 pt above the names, it loses them
+    /// all with the room they had (10.44 pt lose them, 10.72 pt do not; 13.42 and 13.99 pt with letters of 12 pt; on the
+    /// right already 10.75 pt), only its grid lines stay, and the chart is not laid out again.</para>
+    /// <para>Else once more with the width the numbers leave. Names that are turned or in two rows now, or take more height
+    /// turned another way, can leave too little for the steps; they are then chosen anew for what there is. Numbers beside
+    /// names in two rows are not shown closer than a line, but keep their room (10.84 pt are not, 11.20 pt are).</para>
     /// <para>The names stand in one row, in two, the first in the lower, or turned (see ExcelTurn). In all but one row no name
     /// counts longer than a third of the chart's height below the plot's top; in two it may be as wide as its share of the
-    /// chart's width, too. Longer ones are wrapped there and show their first line with "…". All of this is done twice: with
-    /// the width of the whole room, and with what the labels leave of it once names that would reach over the edges have moved
-    /// the plot's sides in, which they keep where the second pass turns the names another way. The second pass is left out
-    /// where the names take so much of the height that an axis loses its labels.</para>
+    /// chart's width, too. Longer ones are wrapped there and show their first line with "…". Names that would reach over the
+    /// edges move the plot's sides in, and where the second time turns them another way the sides keep the larger margin.</para>
+    /// <para>An axis without numbers or names keeps the distance it has to them, one that is not there keeps none. A plot whose
+    /// numbers are all below zero begins without the half line, that of a Pareto chart always 5.28 pt lower.</para>
     /// </summary>
     /// <param name="room">The room of the plot with its labels before the axes' titles take theirs.</param>
     /// <param name="outer">What the titles leave of it.</param>
@@ -160,42 +185,53 @@ public sealed partial class ChartRenderer
             return ExcelNamesBeside(names, room, outer, axes);
 
         static bool Right(AxisLayout axis) => axis.Axis.Position == "r";
-        // Labels reach half a line above the plot, those of the axis on the right a little more.
-        var head = values.Select(v => v.HasLabels ? LineHeight(v.Style) / 2 - (Right(v) ? 0.21 : 1.07) : 0).DefaultIfEmpty(0).Max();
+        var pareto = values.FirstOrDefault(Right);
         var line = names == null ? 0 : LineHeight(names.Style);
-        var high = room.H - head - (names == null ? 0 : line + ExcelLabelGap - ExcelNameBleed);
-        var step = LineHeight(Style(model.ChartSpace.Element(Ns.C + "txPr"), "valueAxis"));
-        foreach (var axis in axes.Where(a => a.Axis.IsValue))
-            ScaleValueAxis(axis, axis.Axis.Horizontal ? room.W : high, interval: step);
 
-        // What the numbers beside the plot take, or only their distance once they are gone.
-        var gone = new HashSet<AxisLayout>();
-        double Beside(AxisLayout axis) => !axis.HasLabels ? 0
-            : (gone.Contains(axis) ? 0 : axis.MaxLabelWidth * ExcelTextRest) + ExcelLabelGap - ExcelNumberBleed
-              + (UnitLabel(axis.Axis) is { } unit ? LineHeight(unit.Style) + UnitLabelColumn : 0);
+        // What the numbers beside the plot take, or only their distance where there are none.
+        var (gone, unseen) = (new HashSet<AxisLayout>(), new HashSet<AxisLayout>());
+        double Beside(AxisLayout axis) => !axis.Visible ? (Right(axis) ? ExcelLabelGap - ExcelNumberBleed - ExcelParetoMargin : 0)
+            : (axis.HasLabels && !gone.Contains(axis) ? axis.MaxLabelWidth * ExcelTextRest : 0) + ExcelLabelGap - ExcelNumberBleed
+              + (axis.HasLabels && UnitLabel(axis.Axis) is { } unit ? LineHeight(unit.Style) + UnitLabelColumn : 0);
         double Side(bool right) => values.Where(v => Right(v) == right).Select(Beside).DefaultIfEmpty(0).Max();
+        // Numbers reach half a line above the plot.
+        double Head(bool any = false) => Math.Max(pareto == null ? 0 : LineHeight(pareto.Style) / 2 - 0.21,
+            values.Where(v => v.HasLabels && (any || !gone.Contains(v) && v.Scale.Max > 0)).Select(v => LineHeight(v.Style) / 2 - 1.07).DefaultIfEmpty(0).Max());
 
-        // Where the plot has to begin and to end for the names to stay on the chart.
-        var (from, to) = (room.X, room.Right);
-        var (foot, bottom) = (0.0, outer.Bottom);
-        double Apart(AxisLayout axis) => (bottom - outer.Y - head) / Math.Max(1, axis.Labels.Count - 1);
-        void Settle()
+        var (head, bottom) = (0.0, outer.Bottom);
+        double Apart(AxisLayout axis) => !axis.HasLabels ? double.PositiveInfinity : (bottom - outer.Y - head) / Math.Max(1, axis.Labels.Count - 1);
+        // The smallest steps that are at least so high.
+        void Divide(AxisLayout axis, double high, double least)
         {
-            bottom = outer.Bottom - foot;
-            foreach (var axis in values)
+            for (var most = 10; most > 0; most--)
             {
-                if (names is { ExMode: ExLabelMode.Rotated, Rotation: -90 })
-                    ScaleValueAxis(axis, bottom - outer.Y - head, interval: step);
-                if (axis.HasLabels && axis.Labels.Count > 1 && Apart(axis) < 0.96 * LineHeight(axis.Style))
-                    gone.Add(axis);
+                ScaleValueAxis(axis, most, interval: 1);
+                if (!axis.HasLabels || high >= least * (axis.Labels.Count - 1))
+                    return;
             }
         }
+        void First(double taken, double foot)
+        {
+            foreach (var axis in values)
+                Divide(axis, outer.H - taken, 0.966 * LineHeight(axis.Style));
+            head = Head();
+            bottom = outer.Bottom - foot;
+            gone.UnionWith(values.Where(v => Apart(v) < (Right(v) ? 1 : 0.953) * LineHeight(v.Style)));
+            head = Head();
+        }
+
+        // Where the plot has to begin and to end for the names to stay on the chart.
+        var (from, to) = (room.X, double.PositiveInfinity);
         if (names == null)
-            Settle();
+        {
+            First(0, axes.Any(a => !a.Axis.IsValue && a.Visible) ? ExcelLabelGap - ExcelNumberBleed : 0);
+            // The lowest number stays on the chart.
+            bottom = Math.Min(bottom, outer.Bottom + ExcelNameBleed - values.Where(v => v.HasLabels && !gone.Contains(v)).Select(v => LineHeight(v.Style) / 2).DefaultIfEmpty(0).Max());
+        }
         else
         {
             var count = Math.Max(1, names.Categories);
-            var longest = Math.Max(line, (height - room.Y - head) / 3);
+            var longest = Math.Max(line, (height - room.Y - Head(true)) / 3);
             var share = (room.W + 2 * ExcelNumberBleed) / count;
             var widths = names.Names.Select(n => Width(n, names.Style)).ToList();
             var widest = widths.Max();
@@ -210,12 +246,12 @@ public sealed partial class ChartRenderer
                 excelNames[names] = (fitted, allowed);
                 double Long(ExcelName name) => name.Cut || name.Lines.Count > 1 ? allowed : name.Width * ExcelTextRest;
                 var a = -names.Rotation * Math.PI / 180;
-                foot = names.ExMode switch
+                var taken = names.ExMode switch
                 {
                     ExLabelMode.Straight => line,
                     ExLabelMode.Staggered => 2 * line,
                     _ => fitted.Max(Long) * Math.Sin(a) + line * Math.Cos(a),
-                } + ExcelLabelGap - ExcelNameBleed;
+                };
                 for (var i = 0; i < fitted.Count && names.ExMode != ExLabelMode.Straight; i++)
                 {
                     var length = Long(fitted[i]);
@@ -227,30 +263,36 @@ public sealed partial class ChartRenderer
                     else
                         from = Math.Max(from, room.X - ExcelNumberBleed + length * Math.Cos(a) + line / 2 * Math.Sin(a) - slot * (i + 0.5));
                 }
-                Settle();
+                if (pass == 0)
+                {
+                    First(taken, taken + ExcelLabelGap - ExcelNameBleed);
+                    continue;
+                }
+                bottom = outer.Bottom - taken - ExcelLabelGap + ExcelNameBleed;
+                foreach (var axis in values.Where(v => Apart(v) < 0.953 * LineHeight(v.Style)))
+                    Divide(axis, bottom - outer.Y - head, 0.953 * LineHeight(axis.Style));
+                if (names.ExMode != ExLabelMode.Straight)
+                    unseen.UnionWith(values.Where(v => Apart(v) < LineHeight(v.Style)));
             }
         }
 
-        foreach (var axis in values.Where(v => v.HasLabels && v.Labels.Count > 1 && (gone.Contains(v) || Apart(v) < v.Style.Size + 2)).ToList())
-            axis.Labels = [];
-        // The half line above the plot stays while one of the axes has labels, that of an axis without them, too.
-        if (gone.Count > 0 && values.All(v => !v.HasLabels || gone.Contains(v)))
-            head = 0;
         var left = Math.Max(room.X + Side(false), from) + outer.X - room.X;
         var right = Math.Min(room.Right - Side(true), to) + outer.Right - room.Right;
+        foreach (var axis in gone.Union(unseen))
+            axis.Labels = [];
         return new Box(left, outer.Y + head, Math.Max(1, right - left), Math.Max(1, bottom - outer.Y - head));
     }
 
     /// <summary>
-    /// How names stand below their axis: in one row while the widest goes into a category's width and neighbors keep 1.5 pt
-    /// between them (measured: twelve equal ones of 17.91 pt in 19.18 pt do not, one of 37.14 pt among shorter ones in 38.30 pt
-    /// does); in two up to 1.3 times that width (1.257 stand in two, 1.331 do not); else turned by the first of 30 and 60
-    /// degrees at which the longest is at most 1.6 times as wide as a category (1.595 stand at 30 degrees, 1.614 at 60; 1.49
-    /// at 60, 1.63 at 90), and upright where neither will do.
+    /// How names stand below their axis: in one row while the widest and 1.1 pt go into a category's width (measured: one of
+    /// 37.14 pt among shorter ones stands in 38.30 pt, one of 18.29 pt does not in 19.18 pt) and neighbors keep 1.5 pt between
+    /// them (equal ones of 17.37 pt do in 19.18 pt, of 17.91 pt do not); in two up to 1.3 times that width (1.284 stand in two,
+    /// 1.309 do not); else turned by the first of 30 and 60 degrees at which the longest is at most 1.6 times as wide as a
+    /// category (1.595 stand at 30 degrees, 1.608 at 60; 1.559 at 60, 1.631 at 90), and upright where neither will do.
     /// </summary>
     static (ExLabelMode Mode, double Rotation) ExcelTurn(double widest, double pair, double longest, double line, double slot)
     {
-        if (widest * ExcelTextRest <= slot && pair + 1.5 <= slot)
+        if (widest + 1.1 <= slot && pair + 1.5 <= slot)
             return (ExLabelMode.Straight, 0);
         var length = Math.Min(widest * ExcelTextRest, longest);
         if (length <= 1.3 * slot)
@@ -266,7 +308,8 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// The plot of a funnel, whose names stand on its left: a third of the chart's width at most, longer ones cut after their
-    /// first line, however high their bar is. Without names their distance stays.
+    /// first line, however high their bar is. Without names their distance stays, without the axis the bars reach 0.75 pt over
+    /// the plot's room.
     /// </summary>
     Box ExcelNamesBeside(AxisLayout? names, Box room, Box outer, List<AxisLayout> axes)
     {
@@ -280,6 +323,8 @@ public sealed partial class ChartRenderer
             widest = fitted.Max(n => n.Cut || n.Lines.Count > 1 ? third : n.Width * ExcelTextRest);
             excelNames[names] = (fitted, widest);
         }
+        if (axes.All(a => a.Axis.IsValue || !a.Visible))
+            return new Box(outer.X - 0.75, outer.Y - 0.75, outer.W + 1.5, outer.H + 1.5);
         var left = outer.X - ExcelNumberBleed + widest + ExcelLabelGap;
         return new Box(left, outer.Y, Math.Max(1, outer.Right - left), outer.H);
     }
@@ -298,7 +343,7 @@ public sealed partial class ChartRenderer
     {
         name = name.ReplaceLineEndings(" ");
         var whole = Width(name, style);
-        if (whole <= room + 0.1)
+        if (whole * ExcelTextRest <= room + 0.01)
             return new([name], whole, false);
         var lines = ExcelLines(name, style, room);
         if (!cuts)
@@ -549,6 +594,14 @@ public sealed partial class ChartRenderer
             node.Point = i;
             node.Own = Math.Max(0, data.Values.ElementAtOrDefault(i) ?? 0);
         }
+        // Points are the parts of all levels, each before those in it: 1 the first branch, 2 its first part.
+        var number = -1;
+        void Count(HierarchyNode node, HierarchyNode? above)
+        {
+            (node.Number, node.Above) = (number++, above);
+            node.Children.ForEach(c => Count(c, node));
+        }
+        Count(root, null);
         double Sum(HierarchyNode node) => node.Size = node.Children.Count == 0 ? node.Own : node.Children.Sum(Sum) + (sunburst ? node.Own : 0);
         Sum(root);
         for (var branch = 0; branch < root.Children.Count; branch++)
@@ -614,13 +667,13 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// A treemap, which reaches 0.75 pt over the plot's room. The names stand 3.75 pt inside their cells, a cell's at its lower
-    /// left, a branch's at the upper left of all its cells or in a gray banner of a line and 7.5 pt above them, which is left
-    /// out where there is no room for it. A name is wrapped in the cell's width; as many lines as leave 7.5 pt of its height are
-    /// shown, but one wherever it fits, the last with "…" where more would follow, and those of a name whose lines leave less
-    /// stand in the middle of the height. With letters of its own in a box that lets them run over (see ExcelCuts) the lines go
+    /// left, a branch's at the upper left of all its cells or in a banner above them, gray unless the branch has a color of its
+    /// own, 18.72 pt high however large its letters are, which is left out where there is no room for it. A name is wrapped in
+    /// the cell's width; as many lines as leave 7.5 pt of its height are shown, but one wherever it fits, the last with "…"
+    /// where more would follow, and those of a name whose lines leave less stand in the middle of the height. With letters of its own in a box that lets them run over (see ExcelCuts) the lines go
     /// down from 3.75 pt below the cell's top, as many as its height holds.
     /// </summary>
-    string ExcelTreemap(HierarchyNode root, Box plot, Func<HierarchyNode, Fill> fill, Func<HierarchyNode, Outline> border, Func<HierarchyNode, string?> label,
+    string ExcelTreemap(HierarchyNode root, Box plot, Func<HierarchyNode, Fill> fill, Func<HierarchyNode, Fill?> own, Func<HierarchyNode, Outline> border, Func<HierarchyNode, string?> label,
         Func<HierarchyNode, TextStyle> letters, TextStyle usual, bool cuts, string parentLabels)
     {
         var svg = new StringBuilder();
@@ -629,20 +682,20 @@ public sealed partial class ChartRenderer
         {
             if (node.Children.Count == 0)
             {
-                svg.Append(Rect(box, fill(node), border(node), snap: true));
+                svg.Append(ExcelBar(box, fill(node), border(node)));
                 Name(label(node), box, true, letters(node));
                 return;
             }
             // Only the outermost branches are named.
             if (node.Depth == 1 && parentLabels != "none")
             {
-                var high = LineHeight(usual) + 7.5;
+                const double high = 18.72;
                 if (parentLabels != "banner")
                     Name(label(node), box, false, usual);
                 else if (box.H >= high)
                 {
                     var gray = new SolidFill(colors.Resolve(new XElement(Ns.A + "schemeClr", new XAttribute("val", "bg1"), new XElement(Ns.A + "lumMod", new XAttribute("val", "65000")))));
-                    svg.Append(Rect(box with { H = high }, gray, border(node), snap: true));
+                    svg.Append(ExcelBar(box with { H = high }, own(node) ?? gray, border(node)));
                     Name(label(node), box with { H = high }, false, usual);
                     box = box with { Y = box.Y + high, H = box.H - high };
                 }
@@ -661,15 +714,15 @@ public sealed partial class ChartRenderer
             var fits = lines.Count * line + 7.5 <= box.H;
             if (lines.Count > most)
             {
-                var last = cuts ? ExcelCut(lines[most - 1], style, room) : lines[most - 1];
-                lines = [.. lines.Take(most - 1), !cuts ? last : Width(last + "…", style) <= room ? last + "…" : last[..1]];
+                lines = [.. lines.Take(most - 1), cuts ? ExcelCut(lines[most - 1], style, room) + "…" : lines[most - 1]];
             }
             var high = lines.Count * line;
             var y = fits && below ? box.Bottom - 3.75 - high : fits || !cuts ? box.Y + 3.75 : box.Y + (box.H - high) / 2;
-            var wide = lines.Max(l => Width(l, style));
+            // Lines stand in the middle of the widest; one letter with its "…" may reach over the room, but begins with it.
+            var wide = Math.Min(room, lines.Max(l => Width(l, style)));
             foreach (var part in lines)
             {
-                names.Append(text.Label(part, style, box.X + 3.75 + (wide - Width(part, style)) / 2, y + Ascent(style)));
+                names.Append(text.Label(part, style, box.X + 3.75 + Math.Max(0, wide - Width(part, style)) / 2, y + Ascent(style)));
                 y += line;
             }
         }
@@ -678,10 +731,12 @@ public sealed partial class ChartRenderer
     }
 
     /// <summary>
-    /// A sunburst: the rings as wide as the hole, the branches clockwise from the top, the largest first and of equal ones the
-    /// last first; a branch with a value of its own begins with it, without a part in the next ring. The names run along the
-    /// ray through the middle of their part in letters that stand out from it (see ExcelOn), wrapped in the ring's width, and
-    /// are left out where the part is not as long there as their lines and 5.5 pt (measured between 4.6 and 6.4).
+    /// A sunburst, which like a treemap reaches 0.75 pt over the plot's room: the rings as wide as the hole, the branches
+    /// clockwise from the top, the largest first and of equal ones the last first; a branch with a value of its own begins with
+    /// it, without a part in the next ring. The names run along the ray through the middle of their part in letters that stand
+    /// out from it (see ExcelOn), wrapped in the ring's width, and are left out where the part is not as high there as their
+    /// lines and half a line (measured across the ray: 16.4 pt show no line of 10.99 pt, 16.5 pt one; 25.4 pt none of 17.09 pt,
+    /// 25.9 pt one).
     /// </summary>
     string ExcelSunburst(HierarchyNode root, Box plot, Func<HierarchyNode, Fill> fill, Func<HierarchyNode, Outline> border, Func<HierarchyNode, string?> label, Func<HierarchyNode, TextStyle> letters)
     {
@@ -690,7 +745,7 @@ public sealed partial class ChartRenderer
         if (depth == 0)
             return "";
         var (cx, cy) = (plot.X + plot.W / 2, plot.Y + plot.H / 2);
-        var ring = Math.Min(plot.W, plot.H) / 2 / (depth + 1);
+        var ring = (Math.Min(plot.W, plot.H) + 1.5) / 2 / (depth + 1);
         var svg = new StringBuilder();
         var names = new StringBuilder();
         void Draw(HierarchyNode node, double start, double sweep)
@@ -709,7 +764,7 @@ public sealed partial class ChartRenderer
                 var middle = (inner + outer) / 2;
                 if (label(child) is { } name && !string.IsNullOrWhiteSpace(name)
                     && name.Split('\n').SelectMany(part => ExcelLines(part.Length == 0 ? " " : part, style, ring - 0.75)).ToList() is var lines
-                    && lines.Count * line + 5.5 <= middle * share * Math.PI / 180)
+                    && (share >= 180 || (lines.Count + 0.5) * line <= 2 * middle * Math.Tan(share * Math.PI / 360)))
                 {
                     var degrees = angle + share / 2;
                     var radians = degrees * Math.PI / 180;
