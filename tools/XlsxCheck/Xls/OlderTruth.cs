@@ -81,20 +81,14 @@ public static class OlderTruth
         return false;
     }
 
-    /// <summary>Has Excel for the time of some work: waits for the machine's one turn, gives it back afterwards.</summary>
+    /// <summary>Has Excel for the time of some work: waits for one of the machine's turns, gives it back afterwards.</summary>
     public static bool InTurn(Func<ExcelSession?, ExcelSession?> work)
     {
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try
+        using var turn = new ExcelTurn();
+        if (!turn.WaitOne(TimeSpan.FromMinutes(45)))
         {
-            if (!turn.WaitOne(TimeSpan.FromMinutes(45)))
-            {
-                Console.Error.WriteLine("older: another run has held Excel for 45 minutes; try again.");
-                return false;
-            }
-        }
-        catch (AbandonedMutexException)
-        {
+            Console.Error.WriteLine("older: other runs have held Excel for 45 minutes; try again.");
+            return false;
         }
         try
         {
@@ -103,7 +97,7 @@ public static class OlderTruth
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
         }
     }
 
