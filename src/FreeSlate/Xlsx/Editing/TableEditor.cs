@@ -12,7 +12,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// Excel 16, XlsxCheck edits own/tabs…). What stands in a table's part is changed there and read again; the formulas of
 /// the workbook follow before that, while the table is still the one they name.
 /// </summary>
-static class TableEditor
+static partial class TableEditor
 {
     /// <summary>The functions of the totals row as files name them, by <see cref="TotalsFunction"/>.</summary>
     internal static readonly string[] FunctionWords = ["none", "sum", "average", "count", "countNums", "min", "max", "stdDev", "var", "custom"];
@@ -65,14 +65,18 @@ static class TableEditor
     /// Gives a column a name; one that has it already gets a number behind it (measured: Price typed over Qty makes the
     /// column Price of before Price2).
     /// </summary>
-    static void Rename(Table table, int index, string name)
+    static void Rename(Table table, int index, string name) => Rename(table, new Dictionary<int, string> { [index] = name });
+
+    /// <summary>The same for several columns, by their places.</summary>
+    static void Rename(Table table, Dictionary<int, string> given)
     {
         var columns = table.Columns;
-        var names = new Dictionary<int, string> { [index] = name };
+        var names = new Dictionary<int, string>(given);
+        var taken = given.Values.ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < columns.Count; i++)
         {
-            if (i != index && string.Equals(columns[i].Name, name, StringComparison.OrdinalIgnoreCase))
-                names[i] = RangeTables.Unique(columns[i].Name, columns.Where((_, k) => k != index && k != i).Select(c => c.Name).Append(name).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            if (!given.ContainsKey(i) && taken.Contains(columns[i].Name))
+                names[i] = RangeTables.Unique(columns[i].Name, columns.Where((_, k) => k != i && !given.ContainsKey(k)).Select(c => c.Name).Concat(names.Values).ToHashSet(StringComparer.OrdinalIgnoreCase));
         }
         var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (i, to) in names)

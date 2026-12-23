@@ -78,6 +78,13 @@ public sealed class QueryTable
         : Workbook.Names.FirstOrDefault(n => ReferenceEquals(n.Sheet, Sheet) && string.Equals(n.Name, QueryTables.CellsName(Name), StringComparison.OrdinalIgnoreCase)) is { } cells
             && Places.Read(Workbook, cells.Text, Sheet) is { } place && ReferenceEquals(place.Sheet, Sheet) ? place.Range : null;
 
+    /// <summary>Writes the cells it fills under its name on the sheet.</summary>
+    internal void Cells(RangeRef range, bool hidden)
+    {
+        var name = Workbook.Names.Put(QueryTables.CellsName(Name), Places.Of(Sheet, range), Sheet);
+        name.Hidden = hidden;
+    }
+
     /// <summary>The number of the connection it is filled through; -1 for none.</summary>
     internal int ConnectionId => int.TryParse((string?)Now.Attribute("connectionId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : -1;
 
@@ -109,14 +116,14 @@ public sealed class QueryTable
         }
     }
 
-    /// <summary>Whether a column in front of the data numbers the rows, from 0 (in a plain range alone).</summary>
+    /// <summary>Whether a column in front of the data numbers the rows, from 0; in a table its name is _RowNum.</summary>
     public bool RowNumbers
     {
         get => Flag("rowNumbers", false);
         set => SetFlag("rowNumbers", value, false);
     }
 
-    /// <summary>Whether formulas right beside the data go on beside new rows (in a plain range; a table's own columns do in any case).</summary>
+    /// <summary>Whether the formulas right beside a plain range go on beside new rows; those of a table's own columns do in any case.</summary>
     public bool FillFormulas
     {
         get => Flag("fillFormulas", false);

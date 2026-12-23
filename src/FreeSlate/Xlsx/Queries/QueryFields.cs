@@ -1,36 +1,43 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Queries;
 
 /// <summary>A column of a table filled from outside: which of the source's columns fills it.</summary>
 /// <param name="Id">The number by which the table's part names it.</param>
-/// <param name="Name">The source's name of the column; null for one of the user's own.</param>
+/// <param name="Name">The source's name of the column; null for one of the user's own and for the numbers of the rows.</param>
 /// <param name="Column">The number the table's column has in the table's part.</param>
-sealed record QueryField(int Id, string? Name, int Column)
+/// <param name="Numbers">Whether it holds the numbers of the rows.</param>
+sealed record QueryField(int Id, string? Name, int Column, bool Numbers = false)
 {
+    /// <summary>Whether one of the source's columns fills it.</summary>
     public bool Bound => Name != null;
+
+    /// <summary>Whether a refresh writes it.</summary>
+    public bool Filled => Bound || Numbers;
 }
 
 /// <summary>What a query table's part says of the table's columns.</summary>
 sealed class QueryFields
 {
-    public List<QueryField> List { get; } = [];
+    public List<QueryField> List { get; init; } = [];
 
     /// <summary>The number the next column gets.</summary>
-    public int Next { get; private init; } = 1;
+    public int Next { get; init; } = 1;
 
     static int Number(XElement? element, string attribute, int missing) => int.TryParse((string?)element?.Attribute(attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : missing;
 
     public static QueryFields Read(QueryTable owner)
     {
         var refresh = owner.Now.Elements().FirstOrDefault(e => e.Name.LocalName == "queryTableRefresh");
-        var made = new QueryFields { Next = Number(refresh, "nextId", 1) };
+        var made = new QueryFields { Next = Math.Max(1, Number(refresh, "nextId", 1)) };
         foreach (var field in refresh?.Elements().FirstOrDefault(e => e.Name.LocalName == "queryTableFields")?.Elements() ?? [])
         {
-            var bound = (string?)field.Attribute("dataBound") is not ("0" or "false");
-            made.List.Add(new QueryField(Number(field, "id", 0), bound ? XString.Decode((string?)field.Attribute("name") ?? "") : null, Number(field, "tableColumnId", 0)));
+            var numbers = (string?)field.Attribute("rowNumbers") is "1" or "true";
+            var bound = !numbers && (string?)field.Attribute("dataBound") is not ("0" or "false");
+            made.List.Add(new QueryField(Number(field, "id", 0), bound ? XString.Decode((string?)field.Attribute("name") ?? "") : null, Number(field, "tableColumnId", 0), numbers));
         }
         return made;
     }
@@ -38,15 +45,52 @@ sealed class QueryFields
     /// <summary>The field that fills a column of the table; null for one the part does not know, which is the user's own.</summary>
     public QueryField? Of(TableColumn column) => List.Find(f => f.Column == column.Id);
 
-    /// <summary>The cells of a table that are filled: from its first column to the last that is, headers and data without the totals.</summary>
+    /// <summary>The columns of a table from the first a refresh writes to the last, by their places in it; all where the part names none.</summary>
+    public (int First, int Last) Written(Table table)
+    {
+        var columns = table.Columns;
+        var (first, last) = (0, columns.Count - 1);
+        if (!columns.Any(c => Of(c) is { Filled: true }))
+            return (first, last);
+        while (Of(columns[first]) is not { Filled: true })
+            first++;
+        while (Of(columns[last]) is not { Filled: true })
+            last--;
+        return (first, last);
+    }
+
+    /// <summary>
+    /// The cells of a table that are filled, which its hidden name holds: from the first column that is to the last (measured:
+    /// C to F of a table whose first column is the user's own), headers and data without the totals.
+    /// </summary>
     public RangeRef Filled(Table table)
     {
-        var (range, columns) = (table.Range, table.Columns);
-        var last = columns.Count - 1;
-        while (last > 0 && Of(columns[last]) is not { Bound: true })
-            last--;
-        return range with { LastRow = range.LastRow - table.TotalsRows, LastColumn = range.Column + (List.Count == 0 ? columns.Count - 1 : last) };
+        var (range, (first, last)) = (table.Range, Written(table));
+        return range with { LastRow = range.LastRow - table.TotalsRows, Column = range.Column + first, LastColumn = range.Column + last };
     }
+
+    /// <summary>
+    /// Writes the fields into the part of the query table, in the order of the table's columns, with how many of them at
+    /// either end are the user's own.
+    /// </summary>
+    public void Write(QueryTable owner) => owner.Change(root =>
+    {
+        var main = root.Name.Namespace;
+        var refresh = root.Element(main + "queryTableRefresh");
+        if (refresh == null)
+            root.AddFirst(refresh = new XElement(main + "queryTableRefresh"));
+        refresh.SetAttributeValue("nextId", Next);
+        var (left, right) = (List.TakeWhile(f => !f.Filled).Count(), List.AsEnumerable().Reverse().TakeWhile(f => !f.Filled).Count());
+        refresh.SetAttributeValue("unboundColumnsLeft", left == 0 || left == List.Count ? null : left);
+        refresh.SetAttributeValue("unboundColumnsRight", right == 0 || left == List.Count ? null : right);
+        var fields = new XElement(main + "queryTableFields", new XAttribute("count", List.Count),
+            List.Select(f => new XElement(main + "queryTableField", new XAttribute("id", f.Id), f.Bound ? new XAttribute("name", RangeTables.Markup(f.Name!)) : null,
+                f.Filled ? null : new XAttribute("dataBound", "0"), f.Numbers ? new XAttribute("rowNumbers", "1") : null, f.Column == 0 ? null : new XAttribute("tableColumnId", f.Column))));
+        if (refresh.Element(main + "queryTableFields") is { } old)
+            old.ReplaceWith(fields);
+        else
+            refresh.AddFirst(fields);
+    });
 
     /// <summary>Makes a table that was filled from outside an ordinary one (measured with ListObject.Unlink).</summary>
     public static void Unlink(Table table)
