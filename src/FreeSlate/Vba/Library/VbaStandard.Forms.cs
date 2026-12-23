@@ -5,6 +5,7 @@ namespace FreeSlate.Vba.Library;
 // Load, Unload and UserForms.
 static partial class VbaStandard
 {
+    /// <summary>The members of the library's class Global, which programs call without an object.</summary>
     static void DescribeForms(VbaModuleBuilder m)
     {
         m.Sub("Load(Object As Object)", a => DialogStack.Load(a[0]), "Loads a dialog without showing it.");

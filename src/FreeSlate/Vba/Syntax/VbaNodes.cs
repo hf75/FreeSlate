@@ -66,6 +66,9 @@ sealed class BinaryExpression(Operator op, Expression left, Expression right) : 
     public Operator Operator { get; } = op;
     public Expression Left { get; } = left;
     public Expression Right { get; } = right;
+
+    /// <summary>For "&amp;": whether the text goes back to where its beginning came from, as in "s = s &amp; a &amp; b".</summary>
+    public bool Grows { get; set; }
 }
 
 sealed class ParenthesizedExpression(int start, int end, Expression inner) : Expression(start, end)
@@ -195,6 +198,7 @@ sealed class TypeDeclaration(int start, int end, Access access, string name, Lis
 {
     public Access Access { get; } = access;
     public string Name { get; } = name;
+    public int NameStart { get; init; }
     public List<Declarator> Fields { get; } = fields;
 }
 
@@ -202,6 +206,7 @@ sealed class EnumDeclaration(int start, int end, Access access, string name, Lis
 {
     public Access Access { get; } = access;
     public string Name { get; } = name;
+    public int NameStart { get; init; }
     public List<Declarator> Members { get; } = members;
 }
 
@@ -214,6 +219,7 @@ sealed class EventDeclaration(int start, int end, Access access, string name, Li
 {
     public Access Access { get; } = access;
     public string Name { get; } = name;
+    public int NameStart { get; init; }
     public List<Parameter> Parameters { get; } = parameters;
 }
 
@@ -315,6 +321,12 @@ sealed class CallStatement(int start, int end, Expression target, List<Argument>
     public Expression Target { get; } = target;
     public List<Argument> Arguments { get; } = arguments;
     public bool SaysCall { get; } = saysCall;
+
+    /// <summary>Whether it is one of Basic's methods for printing and drawing, which mean nothing without an object.</summary>
+    public bool IsDrawing { get; init; }
+
+    /// <summary>For Print: whether there are signs between the values, which only an object of Basic's own understands.</summary>
+    public bool HasSigns { get; init; }
 }
 
 /// <summary>A condition with what is done where it holds; no condition for Else.</summary>
@@ -355,11 +367,14 @@ sealed class CaseClause(int start, int headEnd, List<CaseTest>? tests, Block bod
     public Block Body { get; } = body;
 }
 
-sealed class SelectStatement(int start, int end, Expression value, List<CaseClause> cases) : Statement(start, end)
+sealed class SelectStatement(int start, int end, Expression value, Block head, List<CaseClause> cases) : Statement(start, end)
 {
     public Expression Value { get; } = value;
+
+    /// <summary>The declarations before the first Case.</summary>
+    public Block Head { get; } = head;
     public List<CaseClause> Cases { get; } = cases;
-    public override IEnumerable<Block> Blocks => Cases.Select(c => c.Body);
+    public override IEnumerable<Block> Blocks => Cases.Select(c => c.Body).Prepend(Head);
     public int FootStart { get; init; }
 }
 
@@ -495,6 +510,9 @@ sealed class PrintStatement(int start, int end, Expression? file, List<PrintItem
     public Expression? File { get; } = file;
     public List<PrintItem> Items { get; } = items;
     public bool IsWrite { get; } = isWrite;
+
+    /// <summary>Whether it says Print without a file and without an object: "Print 5", "? 5".</summary>
+    public bool IsPlain { get; init; }
 }
 
 sealed class AssertStatement(int start, int end, Expression condition) : Statement(start, end)
@@ -544,6 +562,23 @@ sealed class ModuleSyntax
     public List<Declaration> Declarations { get; } = [];
     public List<ProcedureDeclaration> Procedures { get; } = [];
     public List<VbaCompileError> Errors { get; } = [];
+
+    /// <summary>Where the line a place is on ends, the lines joined to it with " _" included.</summary>
+    public int LineEndOf(int position)
+    {
+        var (low, high) = (0, Tokens.Count - 1);
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+            if (Tokens[middle].End < position)
+                low = middle + 1;
+            else
+                high = middle;
+        }
+        while (low < Tokens.Count && Tokens[low].Kind != VbaTokenKind.EndOfLine)
+            low++;
+        return position == VbaCompileError.AtTheEnd || low >= Tokens.Count ? int.MaxValue : Tokens[low].Start;
+    }
 
     /// <summary>The line, from 0, a place in the text is on.</summary>
     public int LineOf(int position)

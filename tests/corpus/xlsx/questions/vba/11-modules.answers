@@ -1,0 +1,71 @@
+# hash=4F782A42D69B9C5E excel=16.0.20625 asked=2026-12-23
+== Module1 C58679F6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Module2 32D9089C
+failed: Fehler beim Kompilieren: Nur in Objektmodul zulässig
+== Module3 3B35C01A
+failed: Fehler beim Kompilieren: Nur in Objektmodul zulässig
+== Module4 D5AD8F79
+failed: Fehler beim Kompilieren: Nur in Objektmodul zulässig
+== Module5 DCE7C2F5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Module6 08E3EBAA
+ok
+== Module7 6B3F50D5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Module8 F3E16BA0
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Module9 2AE7A5EA
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Module10 52AF2282
+ok
+== Module11 FABD526E
+ok
+== Module12 CA6C1B70
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Module13 ADE43BEF
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Module14 54EE6279
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Module15 D07FF323
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Module16 944C8013
+ok
+== Module17 4E386363
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Module18 8090853B
+ok
+== Module19 4D4E43C5
+ok
+== Module20 4257CB22
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Module21 801F23A3
+ok
+== Module22 EBBDD071
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Module23 2FA6F2A9
+ok
+== Module24 D088B21D
+ok
+== Module25 90CFD760
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Module26 99D3F324
+ok
+== Module27 C58798C4
+ok
+== Module28 0326568E
+ok
+== Module29 4933E56E
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Module30 1AE124BC
+ok
+== Module31 D48210D5
+ok
+== Module32 FB8EF9EB
+failed: Laufzeitfehler '28': Nicht genügend Stapelspeicher
+== Module33 CC22B1BB
+ok
+== Module34 211866BF
+ok
+== Module35 E8C23858
+failed: Laufzeitfehler '28': Nicht genügend Stapelspeicher

@@ -87,7 +87,7 @@ public sealed class VbaMemoryFiles : VbaFiles
         public DateTime Modified = DateTime.Now, Created = DateTime.Now;
         public FileAttributes Attributes = FileAttributes.Archive;
 
-        public VbaFileInfo Info => new(NameOf(Path), IsFolder, IsFolder ? 0 : Length, Modified, Created, IsFolder ? FileAttributes.Directory : Attributes);
+        public VbaFileInfo Info => new(NameOf(Path), IsFolder, IsFolder ? 0 : Length, Modified, Created, Attributes);
     }
 
     readonly Dictionary<string, Entry> entries = new(StringComparer.OrdinalIgnoreCase);
@@ -120,7 +120,7 @@ public sealed class VbaMemoryFiles : VbaFiles
         Folder(path);
     }
 
-    void Folder(string path) => entries[path] = new Entry { Path = path, IsFolder = true };
+    void Folder(string path) => entries[path] = new Entry { Path = path, IsFolder = true, Attributes = FileAttributes.Directory };
 
     public override IReadOnlyList<string> Drives => [.. entries.Keys.Where(p => p.Length == 3 && p[1] == ':').Select(p => p[..2].ToUpperInvariant()).Order(StringComparer.Ordinal)];
 
@@ -188,7 +188,11 @@ public sealed class VbaMemoryFiles : VbaFiles
         }
     }
 
-    public override void SetAttributes(string path, FileAttributes attributes) => (entries.GetValueOrDefault(path) ?? throw new FileNotFoundException(null, path)).Attributes = attributes;
+    public override void SetAttributes(string path, FileAttributes attributes)
+    {
+        var there = entries.GetValueOrDefault(path) ?? throw new FileNotFoundException(null, path);
+        there.Attributes = there.IsFolder ? attributes & ~FileAttributes.Normal | FileAttributes.Directory : attributes;
+    }
 
     /// <summary>A file that is open: several streams may read and write the same one.</summary>
     [SuppressMessage("Design", "CA1844", Justification = "Nothing here waits.")]
@@ -219,8 +223,8 @@ public sealed class VbaMemoryFiles : VbaFiles
         public override void SetLength(long value)
         {
             Room(value);
-            if (value < entry.Length)
-                entry.Data.AsSpan((int)value, entry.Length - (int)value).Clear();
+            if (value > entry.Length)
+                entry.Data.AsSpan(entry.Length, (int)value - entry.Length).Clear();
             entry.Length = (int)value;
         }
 
@@ -230,6 +234,9 @@ public sealed class VbaMemoryFiles : VbaFiles
         {
             var end = Position + buffer.Length;
             Room(end);
+            // What is passed over is 0, not what stood there before the file was shortened.
+            if (Position > entry.Length)
+                entry.Data.AsSpan(entry.Length, (int)Position - entry.Length).Clear();
             buffer.CopyTo(entry.Data.AsSpan((int)Position));
             Position = end;
             entry.Length = Math.Max(entry.Length, (int)end);
@@ -436,10 +443,13 @@ static class FilePaths
         var names = new List<string>();
         if (start.Length > root.Length)
             names.AddRange(start[(root.Length + 1)..].Split('\\'));
-        foreach (var piece in path.Split('\\'))
+        var pieces = path.Split('\\');
+        for (var i = 0; i < pieces.Length; i++)
         {
-            // Windows leaves out blanks and points at the end of a name.
-            var name = piece is "." or ".." ? piece : piece.TrimEnd(' ', '.');
+            // Windows leaves out blanks and points at the end of the last name ("C:\a. " is "C:\a"), and a single point at the end of one before it ("C:\a.\b" is "C:\a\b").
+            var name = pieces[i];
+            if (name is not ("." or ".."))
+                name = i == pieces.Length - 1 ? name.TrimEnd(' ', '.') : name.EndsWith('.') && !name.EndsWith("..", StringComparison.Ordinal) ? name[..^1] : name;
             if (name == "..")
             {
                 if (names.Count > 0)
@@ -476,26 +486,83 @@ static class FilePaths
         return !System.Array.Exists(Devices, d => d.Equals(stem, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Whether a name fits a pattern of Dir and Kill: "*" for any signs, "?" for one or none.</summary>
+    /// <summary>
+    /// Whether a name fits a pattern of Dir and Kill, as Windows sees it: "*" stands for any signs; "?" for one, but not for a point, and for none before a point and at the end ("a?.txt"
+    /// finds "a.txt"); a point before one of them for none at the end ("a.*" finds "a"); "*." finds names without a point. The signs Windows itself uses for these, "&lt;", "&gt;" and the
+    /// quotation mark, work as well.
+    /// </summary>
     public static bool Fits(string name, string pattern)
     {
-        // "*.*" means every file, one without a point too.
-        if (pattern is "*.*" or "*")
-            return true;
-        var (n, p, star, mark) = (0, 0, -1, 0);
-        while (n < name.Length)
+        ArgumentNullException.ThrowIfNull(name);
+        var signs = Signs(pattern);
+        var last = name.LastIndexOf('.');
+        // Whether what is left of the pattern fits what is left of the name, from the end of both on.
+        var next = new bool[name.Length + 1];
+        var now = new bool[name.Length + 1];
+        next[name.Length] = true;
+        for (var p = signs.Length - 1; p >= 0; p--)
         {
-            if (p < pattern.Length && (pattern[p] == '?' || char.ToUpperInvariant(pattern[p]) == char.ToUpperInvariant(name[n])))
-                (n, p) = (n + 1, p + 1);
-            else if (p < pattern.Length && pattern[p] == '*')
-                (star, mark, p) = (p, n, p + 1);
-            else if (star >= 0)
-                (p, mark, n) = (star + 1, mark + 1, mark + 1);
-            else
-                return false;
+            for (var n = name.Length; n >= 0; n--)
+            {
+                var c = n < name.Length ? name[n] : '\0';
+                now[n] = signs[p] switch
+                {
+                    '*' => next[n] || n < name.Length && now[n + 1],
+                    '<' => next[n] || n < name.Length && (n == last ? next : now)[n + 1],
+                    '>' => n == name.Length || c == '.' ? next[n] : next[n + 1],
+                    '"' => n == name.Length ? next[n] : c == '.' && next[n + 1],
+                    var sign => n < name.Length && char.ToUpperInvariant(sign) == char.ToUpperInvariant(c) && next[n + 1],
+                };
+            }
+            (now, next) = (next, now);
         }
-        while (p < pattern.Length && pattern[p] is '*' or '?')
-            p++;
-        return p == pattern.Length;
+        return next[0];
+    }
+
+    /// <summary>
+    /// The name by which a pattern finds a file: its own, or the short one drives of Windows keep beside it, with eight characters and three behind the point; so "*.xls" finds "List.xlsx"
+    /// too, which is "LIST~1.XLS" there. Null where neither fits.
+    /// </summary>
+    public static string? Found(string name, string pattern) => Fits(name, pattern) ? name : Short(name) is { } other && Fits(other, pattern) ? other : null;
+
+    /// <summary>
+    /// The short name of a file, null where its own is one. How many begin alike is not looked at: the number is always 1. A name of one or two characters gets four more, a sum of
+    /// the long one; here they are zeros.
+    /// </summary>
+    static string? Short(string name)
+    {
+        var last = name.LastIndexOf('.');
+        var (stem, extension) = last < 0 ? (name, "") : (name[..last], name[(last + 1)..]);
+        if (stem.Length is > 0 and <= 8 && extension.Length <= 3 && Plain(stem) == stem && Plain(extension) == extension)
+            return null;
+        if (stem.Length == 0)
+            (stem, extension) = (extension, "");
+        (stem, extension) = (Plain(stem), Plain(extension));
+        if (stem.Length <= 2)
+            stem += "0000";
+        return stem[..Math.Min(6, stem.Length)] + "~1" + (extension.Length == 0 ? "" : "." + extension[..Math.Min(3, extension.Length)]);
+
+        static string Plain(string text) => text.Replace(" ", "", StringComparison.Ordinal).Replace(".", "", StringComparison.Ordinal);
+    }
+
+    /// <summary>A pattern with the signs Windows makes of it.</summary>
+    static string Signs(string pattern)
+    {
+        var plain = pattern.TrimEnd(' ', '.');
+        if (plain.Length == 0 || plain == "*.*" && pattern == plain)
+            return "*";
+        var signs = plain.ToCharArray();
+        for (var i = 0; i < signs.Length; i++)
+        {
+            var c = signs[i];
+            signs[i] = c switch
+            {
+                '?' => '>',
+                '.' when i + 1 < signs.Length && plain[i + 1] is '?' or '*' => '"',
+                '*' when i + 1 < signs.Length && plain[i + 1] == '.' || i + 1 == signs.Length && pattern.Length > plain.Length && pattern[^1] == '.' => '<',
+                _ => c,
+            };
+        }
+        return new string(signs);
     }
 }

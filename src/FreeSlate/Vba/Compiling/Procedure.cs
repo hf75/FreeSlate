@@ -31,6 +31,9 @@ sealed class Procedure
     /// <summary>What is wrong with it: a procedure with errors is refused when it is called.</summary>
     public List<VbaCompileError> Errors { get; } = [];
 
+    /// <summary>Other modules it needs, and the statement that names each first: what is wrong with their declarations stops it as well.</summary>
+    public Dictionary<ProgramModule, int> Uses { get; } = [];
+
     public Instruction[] Code = [];
 
     /// <summary>What instructions name by a number: constants, and procedures, members, types, variables of modules.</summary>
@@ -52,11 +55,30 @@ sealed class Procedure
     /// <summary>Where the statements begin in the code, in its order.</summary>
     public StatementPlace[] Statements { get; set; } = [];
 
+    /// <summary>Where the numbers some lines have begin to count, in the order of the code.</summary>
+    public (int Code, int Number)[] Lines { get; set; } = [];
+
+    /// <summary>The number of the last line before an instruction that has one, whether the program came by it or not; 0 for none.</summary>
+    public int LineAt(int pc)
+    {
+        var number = 0;
+        foreach (var line in Lines)
+        {
+            if (line.Code > pc)
+                break;
+            number = line.Number;
+        }
+        return number;
+    }
+
     /// <summary>Whether some of them are marked, so that the machine looks there whether it stands.</summary>
     public bool IsArmed { get; set; }
 
     /// <summary>The variables a debugger shows.</summary>
     public VariableSymbol[] Variables { get; set; } = [];
+
+    /// <summary>The constants declared in it.</summary>
+    public ConstantSymbol[] LocalConstants { get; set; } = [];
 
     /// <summary>The first slot of the values of expressions: nothing is in them where a statement begins.</summary>
     public int FirstTemp { get; set; }

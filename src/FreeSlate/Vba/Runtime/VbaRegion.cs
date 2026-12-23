@@ -200,11 +200,17 @@ sealed partial class VbaRegion
         VbaKind.Empty => "",
         VbaKind.Object => ToText(Plain(value)),
         VbaKind.Null => throw VbaErrors.Raise(VbaErrors.InvalidNull),
+        VbaKind.Array when ((VbaArray)value.o!).AsBytes is { } bytes => OddText.Of(OddText.From(bytes)),
         _ => throw VbaErrors.Mismatch(),
     };
 
-    /// <summary>A text with its odd byte, where it has one.</summary>
-    public object? ToRawText(in VbaValue value) => value.kind == VbaKind.String ? value.o : ToText(value);
+    /// <summary>A text with its odd byte, where it has one: what an array of bytes becomes may.</summary>
+    public object? ToRawText(in VbaValue value) => value.kind switch
+    {
+        VbaKind.String => value.o,
+        VbaKind.Array when ((VbaArray)value.o!).AsBytes is { } bytes => OddText.From(bytes),
+        _ => ToText(value),
+    };
 
     public string Text(bool value) => value ? trueText : falseText;
 
@@ -223,7 +229,7 @@ sealed partial class VbaRegion
             VbaKind.Variant => value,
             VbaKind.Long => VbaValue.Long(ToLong(value)),
             VbaKind.Double => VbaValue.Double(ToDouble(value)),
-            VbaKind.String => VbaValue.Text(ToText(value)),
+            VbaKind.String => VbaValue.RawText(ToRawText(value)),
             VbaKind.Boolean => VbaValue.Boolean(ToBoolean(value)),
             VbaKind.Integer => VbaValue.Integer(ToInteger(value)),
             VbaKind.Byte => VbaValue.Byte(ToByte(value)),
@@ -240,13 +246,18 @@ sealed partial class VbaRegion
     // ---- Reading texts as numbers
 
     /// <summary>True and False in English and in the region's language; a number is True where it is not 0.</summary>
-    bool ParseBoolean(string text)
+    bool ParseBoolean(string text) => TryParseBoolean(text, out var value) ? value : ParseDouble(text) != 0;
+
+    /// <summary>Whether a text reads as a Boolean: "True" and "False", the words of the region, and numbers.</summary>
+    public bool TryParseBoolean(string text, out bool value)
     {
-        if (text.Equals("True", StringComparison.OrdinalIgnoreCase) || text.Equals(trueText, StringComparison.OrdinalIgnoreCase))
+        value = text.Equals("True", StringComparison.OrdinalIgnoreCase) || text.Equals(trueText, StringComparison.OrdinalIgnoreCase);
+        if (value || text.Equals("False", StringComparison.OrdinalIgnoreCase) || text.Equals(falseText, StringComparison.OrdinalIgnoreCase))
             return true;
-        if (text.Equals("False", StringComparison.OrdinalIgnoreCase) || text.Equals(falseText, StringComparison.OrdinalIgnoreCase))
+        if (!TryParseDouble(text, out var number) || !double.IsFinite(number))
             return false;
-        return ParseDouble(text) != 0;
+        value = number != 0;
+        return true;
     }
 
     public double ParseDouble(string text)
@@ -292,7 +303,8 @@ sealed partial class VbaRegion
         return double.TryParse(plain[..length], NumberStyles.Float, CultureInfo.InvariantCulture, out var approximate) && Math.Abs(approximate) < 1e-20;
     }
 
-    static bool IsBlank(char c) => c is ' ' or '\xA0' or >= '\t' and <= '\r';
+    /// <summary>A blank, a tab, the ends of lines, and the blanks of other widths.</summary>
+    static bool IsBlank(char c) => char.IsWhiteSpace(c);
 
     /// <summary>
     /// A text in hexadecimal or octal digits: "&amp;HFF", "&amp;O17", "&amp;17". Up to eight digits make 32 bits with a sign ("&amp;HFFFFFFFF" is -1),
@@ -331,8 +343,8 @@ sealed partial class VbaRegion
 
     /// <summary>
     /// Writes a number as the user writes it in the notation of the machine: digits with the region's point, the signs that group
-    /// digits left out wherever they stand behind the first ("1.2.3" is 123 in German), a sign before or behind, or the currency's sign,
-    /// but not both; parentheses for a negative number, an exponent with E or D right behind the digits. A character 0 ends the text.
+    /// digits left out wherever they stand behind the first ("1.2.3" is 123 in German), a sign and the currency's sign, each before or behind;
+    /// parentheses for a negative number, an exponent with E or D right behind the digits. A character 0 ends the text.
     /// </summary>
     bool Simplify(ReadOnlySpan<char> text, Span<char> plain, out int length)
     {
@@ -350,7 +362,7 @@ sealed partial class VbaRegion
             var c = text[at];
             if (IsBlank(c))
                 at++;
-            else if (c is '+' or '-' && !signed && !open && !money)
+            else if (c is '+' or '-' && !signed && !open)
             {
                 (signed, negative) = (true, c == '-');
                 at++;
@@ -360,7 +372,7 @@ sealed partial class VbaRegion
                 (open, negative, signed) = (true, true, true);
                 at++;
             }
-            else if (!money && (!signed || open) && text[at..].StartsWith(currency, StringComparison.Ordinal))
+            else if (!money && text[at..].StartsWith(currency, StringComparison.Ordinal))
             {
                 money = true;
                 at += currency.Length;
@@ -368,7 +380,7 @@ sealed partial class VbaRegion
             else
                 break;
         }
-        var (digits, pointed, powered) = (0, false, false);
+        var (digits, pointed, isZero) = (0, false, true);
         for (; at < end; at++)
         {
             var c = text[at];
@@ -376,6 +388,7 @@ sealed partial class VbaRegion
             {
                 plain[length++] = c;
                 digits++;
+                isZero &= c == '0';
             }
             else if (c == point && !pointed)
             {
@@ -390,32 +403,33 @@ sealed partial class VbaRegion
         if (at < end && text[at] is 'e' or 'E' or 'd' or 'D')
         {
             at++;
-            powered = true;
-            plain[length++] = 'E';
+            var (less, from, power) = (at < end && text[at] == '-', at, 0L);
             if (at < end && text[at] is '+' or '-')
-                plain[length++] = text[at++];
-            var from = at;
-            while (at < end && text[at] == '0')
-                at++;
-            var shown = 0;
+                from = ++at;
+            // "1e400" is too large, "1e99999999999", whose exponent no Long holds, no number at all.
             for (; at < end && char.IsAsciiDigit(text[at]); at++)
             {
-                // "1e400" is too large, "1e99999999999" no number at all.
-                if (++shown > 5)
+                power = power * 10 + text[at] - '0';
+                if (power > int.MaxValue)
                     return false;
-                plain[length++] = text[at];
             }
             if (at == from)
                 return false;
-            if (shown == 0)
-                plain[length++] = '0';
+            // An exponent beyond a Double's is too large even for 0. (Of "0e300" Excel makes a number that has nothing to do with it; here it is 0.)
+            if (isZero && power > 308 && !less)
+                (plain[1], power) = ('1', 9999);
+            plain[length++] = 'E';
+            if (less)
+                plain[length++] = '-';
+            Math.Min(power, 9999).TryFormat(plain[length..], out var written, default, CultureInfo.InvariantCulture);
+            length += written;
         }
         while (at < end)
         {
             var c = text[at];
             if (IsBlank(c))
                 at++;
-            else if (c is '+' or '-' && !signed && !money)
+            else if (c is '+' or '-' && !signed)
             {
                 (signed, negative) = (true, c == '-');
                 at++;
@@ -425,11 +439,8 @@ sealed partial class VbaRegion
                 open = false;
                 at++;
             }
-            else if (!money && !powered && (!signed || open) && text[at..].StartsWith(currency, StringComparison.Ordinal))
-            {
-                money = true;
+            else if (text[at..].StartsWith(currency, StringComparison.Ordinal))
                 at += currency.Length;
-            }
             else
                 return false;
         }

@@ -1,0 +1,357 @@
+# hash=82F955754AD34095 excel=16.0.20625 asked=2026-12-23
+== Life_All
+$$I1 T1 /0
+$$I2 I3 T2 x T3 /0
+$$I4 x T4 /0
+$$/0
+$$/0
+$$I5 given n5 T5 /0
+$$I6 given x T6 /0
+$$I7 taken7 T7 /0
+$$I8 I9 T8 changed x T9 /0
+$$/0
+$$/0
+$$I10 with10 T10 x /0
+$$I11 I12 I13 T11 T12 T13 /0
+$$I14 T14 /0
+$$I15 I16 x T15 T16 /0
+$$I17 I18 x T17 y T18 /0
+$$HI I19 x HT T19 /0
+$$HI I20 HT x T20 /0
+$$I21 x T21 /0
+$$I22 I23 T22 T23 /0
+$$I24 x T24 /0
+$$I25 I26 e25 e26 x /0
+$Thing
+$$I27 T27 /0
+== Life_More
+$$T25 T26 I1 I2 I3 end T2 T1 T3 /0
+$$I4 given T4 /0
+$$before I5 use5 T5 nothing I6 again6 one T6 /0
+$$I7 T7 /1000
+$$I8 in T8 /0
+$$I9 I10 in9 out end T9 T10 /0
+$$I11 in11 next I12 T11 in12 next end T12 /0
+$$I13 I14 in13 in14 out TS T13 T14 /0
+$$I15 I16 I17 I18 I19 end T18 T17 T16 T15 x T19 /0
+$$I20 given I21 given a20b21 T20 T21 /0
+$$I22 given T22 then x /0
+$$I23 given T23 in I24 given T24 in I25 given T25 in I26 given T26 in I27 given T27 x /0
+$$I28 x T28 /0
+$$I29 x T29 /0
+$$I30 T30 /0
+$$I31 I32 T32 x T31 /0
+$$I33 T33 /0
+$$I34 I35 x TS T34 T35 /0
+$$I36 x T36 /0
+$$I37 I38 x T37 T38 /0
+$$I39 x T39 /0
+$$I40 x T40 /0
+$$I41 in x T41 /0
+$$I42 I43 T43 /438
+$$I44 T42 TS x T44 /0
+== Life_Order
+$$I1 I2 two2,1 T2 T1 /0
+$$I3 I4 tworef4,3 T4 T3 /0
+$$I5 I6 twoany6,5 T6 T5 /0
+$$I7 I8 twoanyref8,7 T8 T7 /0
+$$I9 I10 rest9,10 T9 T10 /0
+$$I11 given I12 two11,12 T11 T12 /0
+$$I13 given I14 two14,13 T14 T13 /0
+$$I15 given I16 given two15,16 T15 T16 /0
+$$I17 I18 I19 count T19 said n2said T18 T17 /0
+$$I20 given I21 given I22 count T22 said n2said T20 T21 /0
+$$I23 I24 I25 I26 end T25 T23 T26 T24 /0
+$$I27 in T27 end /0
+$$I28 in T28 end /0
+$$I29 in TS T29 end /0
+$$I30 with30 T30 end /0
+$$I31 I32 in T31 T32 /0
+$$I33 I34 I35 I36 I37 ref T37 T36 T35 T34 T33 /0
+$$I38 I39 I40 ref T40 T39 x T38 /0
+$$I41 I42 I43 I44 end T44 T43 T42 T41 /0
+$$I45 I46 out T46 T45 /0
+$$I47 I48 I49 T49 T48 T47 /5
+$$I50 I51 x T51 y T50 /0
+$$I52 given x T52 /0
+$$I53 I54 I55 x T53 T54 T55 /0
+== Life_Kinds
+$$I1 I2 I3 j1 k2 d3 I4 I5 I6 l4 m5 n6 I7 o7 I8 I9 I10 I11 p8 a9 b10 c11 I12 end T1 T2 T4 T5 T6 T7 T8 T9 T10 T11 T3 TS T12 /0
+$$I13 I14 I15 I16 I17 I18 I19 I20 I21 I22 end T19 T20 T21 T22 T13 T14 T17 T15 T18 T16 /0
+$$I23 I24 I25 I26 T24 T23 T25 x T26 /0
+$$I27 I28 end T28 I29 T27 I30 end T30 /0
+$$I31 I32 T32 in31 T31 end /0
+$$I33 in33 end T33 /0
+$$HI I34 I35 in34 in35 end T34 T35 HT /0
+$$I36 given with36 T36 end /0
+$$HI I37 I38 two38,37 T38 T37 /0
+$$I39 I40 two39,40 T39 T40 /0
+$$I41 given I42 two41,42 T41 T42 /0
+$$I43 I44 given two43,44 T43 T44 /0
+$$I45 I46 both46,45=5 T46 T45 /0
+$$I47 I48 both47,48=5 T47 T48 /0
+$$I49 I50 T49 /0
+$$I51 x T51 /0
+$$T50 /0
+== Life_Errors
+E13
+E11
+$$one /13
+L0
+$$one two /11
+$$one two /11
+== Life_Quit
+$$I1 quit1 T1 x /0
+== Error_InTerminate
+failed: Laufzeitfehler '1234': Anwendungs- oder objektdefinierter Fehler
+== Error_InInitialize
+E1234
+E1234
+Empty
+== Life_Loop
+$1
+$1
+$123
+$12
+$$I1 I2 I3 v3 T2 T1 x T3 y /0
+$$I4 I5 I6 t6 x T6 t5 x T5 t4 x T4 y /0
+$123
+== Member_All
+L5
+L5
+L7
+L7
+Empty
+L12
+E13
+E13
+L13
+L12
+L6
+L8
+E13
+E438
+E438
+E438
+E438
+E438
+L6
+E451
+E450
+E449
+E450
+L12
+L21
+E448
+E13
+E451
+Empty
+E450
+E451
+E451
+I6
+I6
+L8
+L1
+L2
+$one
+$two
+E5
+E5
+I5
+I5
+$uno
+I5
+$two
+I9
+$ein
+$$5 9 ein /0
+$$5 9 ein /0
+L6
+B-1
+E91
+$$setThing /0
+$$letInteger /0
+L3
+L0
+L12
+$$prop2 123 /0
+$$prop2 173 /0
+== Member_OfNew
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Member_NewIs
+$yes
+== Member_NoDefault
+$$letThing /0
+E438
+E438
+E438
+== Member_LetForSet
+E91
+== Default_Len
+L2
+== Default_LenLate
+L2
+== Default_All
+I5
+Deft
+I6
+$5x
+B-1
+I-5
+I-6
+Deft
+I6
+B-1
+I6
+I7
+I6
+$6
+$6
+L6
+E13
+$6abc
+$abc
+$Deft
+$<abc>
+$Deft
+L42
+L42
+L42
+I21
+$changed
+$Deft
+$12
+$1
+B-1
+B0
+B0
+B0
+B0
+B0
+B-1
+L2
+L2
+$Deft
+I12
+$ 12
+D12
+$12,0
+$C
+I1
+I12
+I12
+I12
+Deft
+$Deft
+Deft
+$Deft
+$Deft
+I49
+$2
+$12
+$12
+$32
+I1900
+$12-12
+B0
+$Integer
+B-1
+B0
+B-1
+B-1
+B-1
+D144
+I2
+I2
+I1
+$12
+L15
+$Deft
+$Integer
+B-1
+Deft
+E91
+E91
+== Interface_All
+D12
+$circle
+L6
+$$T2 I3 T3 letwidth getwidth /0
+B-1
+$Disc
+B-1
+B-1
+B-1
+B0
+B-1
+$Disc
+D12
+E438
+E438
+E13
+D12
+D2
+D6
+D12
+D-1
+$Shape
+B0
+E13
+== Event_All
+$$I4 T4 k:1 fired1 /0
+B0
+B-1
+$$k:5 fired5 /0
+$$k:2 k2:2 fired2 /0
+B-1
+$$k:100 k2:100c fired100 /0
+$$k:3 fired3 /0
+$$fired4 /0
+$$/0
+$$k:7 fired7 /0
+$$fired8 /0
+$$k:9 fired9 /0
+== Event_Error
+failed: Laufzeitfehler '1234': Anwendungs- oder objektdefinierter Fehler
+== Name_All
+L12
+L34
+L9
+L9
+E450
+E450
+L9
+L3
+L3
+B-1
+$$letInteger /0
+$x
+E438
+E438
+E449
+E450
+Empty
+E5
+E438
+L9
+E438
+E438
+== Late_All
+L0
+E438
+E438
+E451
+E450
+E450
+E448
+I5
+E450
+E450
+I5
+I5
+I5
+Empty
+Empty
+E91
+E438

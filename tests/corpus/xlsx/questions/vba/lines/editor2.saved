@@ -1,0 +1,730 @@
+'== Finer
+Option Explicit
+Const small = 0.00000001, n1 = 1
+#Const a = 1 'c
+#const b=2:c=3
+Sub s5()
+End Sub
+Function f5() As Long
+End Function
+Property Get p5() As Long
+End Property
+Sub s6() 'no parentheses
+End Sub
+Private Function f6$()
+End Function
+Declare PtrSafe Sub d5 Lib "x" ()
+Sub calls()
+Call s5
+Call s5: b = 1
+Call s5
+call s6 (1),2
+Call a.b
+Call a.b(1)
+s5 ( )
+s5( )
+a.b ( )
+a.b( )
+a.b
+a.b (1), 2
+a.b(1).c 2
+a.b(1).c (2)
+a.b(1).c (2)
+a.b(1).c
+s2 -1
+s2 -1
+s2 1
+s2 1
+s2 Not a
+s2 (1) + 2
+s2 (1) + (2)
+s2 (1)(2)
+s2 "a"
+s2 "a"
+s2 , 1
+s2 1,
+s2 a:=1, b:=2
+s2 a:=1
+s2 ByVal a
+s2 ByVal a, b
+s2 .a
+s2 .a, .b
+s2 !a
+s2 a!b
+s2 [a1]
+s2 [a1], [b1]
+[a1] = 5
+[a1].value = 5
+[a 1] = 5
+End Sub
+Sub colons()
+x = 1:      y = 2
+x = 1: y = 2
+x = 1:: y = 2
+x = 1:: y = 2
+x = 1::: y = 2
+:: x = 1
+: x = 1
+:      x = 1
+x = 1: y = 2: z = 3
+x = 1: 'c
+x = 1: 'c
+x = 1:  'c
+x = 1:     'c
+x = 1: Rem c
+x = 1: Rem c
+x = 1:  Rem    c
+If a Then b = 2
+If a Then b = 2:    c = 3
+If a Then b = 2 Else c = 3
+If a Then b = 2 Else c = 3
+If a Then b = 2: c = 4 Else c = 3: d = 4
+If a Then    'c
+b = 1
+Else    'c
+b = 1
+End If   'c
+If a Then: b = 1
+Else: b = 1
+End If
+If a Then:
+ElseIf b Then:             b = 1
+Else:        b = 1
+End If: b = 1
+If a Then
+else if b then
+End If
+If a Then
+Else: If b Then c = 1
+End If
+If a Then
+b = 1
+Else: If b Then c = 1 Else c = 2
+End If
+If a Then b = 1 Else
+If a Then Else b = 1
+If a Then
+ElseIf b Then c = 1
+End If
+If a Then b = 1: 'c
+If a Then 'c
+End If
+Do: x = 1: Loop
+Do:      x = 1:    Loop
+Do Until a: Loop While b
+While a: Wend
+For i = 1 To 2: Next
+For i = 1 To 2: Next i: x = 1
+For i = 1 To 2: For j = 1 To 2: Next j, i
+With a: .b = 1: End With
+Select Case a: Case 1: b = 1: Case Else: b = 2: End Select
+Select Case a
+Case 1: b = 1
+Case 1:      b = 1
+Case 1, 2, 3, Is > 5, "a" To "b"
+Case -1
+Case -1
+Case Else: b = 1
+Case Else   'c
+End Select
+End Sub
+Sub labels2()
+10     b = 1
+10     b = 1
+20:     b = 1
+10  x = 1
+GoTo 10
+0  x = 1
+30: x = 1
+40: x = 1
+50: x = 1
+60:        x = 1
+lab: x = 1
+lab2: x = 1
+lab3:    'c
+lab4:   lab5: x = 1
+70 lab6: x = 1
+80 'c
+90
+100
+If a Then lab7: b = 1
+On a GoTo 10, 20, lab
+On a GoSub 10
+On Error GoTo 0
+On Error GoTo -1
+On Error GoTo -1
+On Error Resume Next: x = 1
+Resume 0
+Resume Next
+Resume lab
+GoSub 10
+GoTo lab
+GoTo lab
+GoSub lab
+GoTo 10: x = 1
+Return: x = 1
+End Sub
+'== Numbers
+Sub numbers2()
+x = 0.00000000015
+x = 1.23456789012345E-05
+x = 0.000015
+x = 0.00001
+x = 0.00000000000001
+x = 0.000000000000015
+x = 1.5E-15
+x = 1.23E-15
+x = 1E-16
+x = 1.5E-16
+x = 1E-20
+x = 1.23456789012345E-14
+x = 0.000001
+x = 0.00001234
+x = 0.0000001!
+x = 0.0000015!
+x = 1.234567E-05!
+x = 1.5E-07!
+x = 1E-08!
+x = 1.234567E-10!
+x = 0.1!
+x = 0.000123!
+x = 1234567!
+x = 1.234568E+07!
+x = 1.234568E+08!
+x = 1E+07!
+x = 1E+08!
+x = 1.677722E+07!
+x = 1.5E+15
+x = 1.23456789012346E+17
+x = 999999999999999#
+x = 1E+16
+x = 100000000000000#
+x = 1E+15
+x = 1.23456789012346E+15
+x = 0.1
+x = 0.1
+x = 1#
+x = 1#
+x = 1.5
+x = 12
+x = 0
+x = 0#
+x = 0#
+x = 0!
+x = 0&
+x = 0@
+x = 0^
+x = 0
+x = 32767
+x = 32768
+x = 65536
+x = 2147483647
+x = 2147483648#
+x = 2147483647#
+x = -2147483648#
+x = -32768
+x = 1#
+x = 10#
+x = 100#
+x=1d
+x = 100000#
+x = 100000#
+x = 1.79769313486232E+308
+x = 4.94065645841247E-324
+x = 2.2250738585072E-308
+x = 3.402823E+38!
+x = 1.401298E-45!
+x = 922337203685477.5807@
+x = 1.2345@
+x = 1.2346@
+x = 100000@
+x = 0.5@
+x = 9223372036854775807^
+x = 5^
+x = 5
+x = 32767
+x = &H0
+x = &HFF
+x = &HFFFF
+x = &HFFFF&
+x = &H10000
+x = &H10000
+x = &HFFFFFFFF
+x = &HFFFFFFFF
+x = &H7FFFFFFF
+x = &HFF
+x = &HFF
+x = &HFF^
+x = &HFFFFFFFFFFFFFFFF^
+x = &O17
+x = &O17
+x = &O17&
+x = &O177777
+x = &O200000
+x = #1/1/1999#
+x = #1/1/1900#
+x = #1/1/100#
+x = #12/31/9999#
+x = #2/29/2000#
+x = #1:00:00 AM#
+x = #1:00:00 AM#
+x = #1:00:00 PM#
+x = #12:00:00 PM#
+x = #12:00:01 AM#
+x = #1/2/2003#
+x = #1/2/2003 11:59:59 PM#
+x = #1/5/2003#
+x = #1/5/2003#
+x = #1/5/2003#
+x = #1/13/2003#
+x = #1/2/2003#
+x = #1/2/2003 5:00:00 PM#
+x = #5:00:00 PM#
+x = #5:00:00 AM#
+x = #12/29/1899#
+End Sub
+'== Signs
+Sub signs2()
+Print a; ; b
+Print 1, , 2; ; 3
+Print
+Print a,
+Print a;
+Print ;
+Print ,
+Print ; a
+Print Spc(3); a
+Print Spc(3); a
+Print Tab(3); a
+Print Tab; a
+Print Tab, a
+Print a; Tab(3); b
+Print a; Tab(3); b
+Print "a"; b; "c"
+Print a(1); b
+Print (a)
+Print (a), (b)
+Print (a); b
+Debug.Print (a)
+Debug.Print
+Debug.Print a;: b = 1
+Print #1,
+Print #1, ;
+Print #1, a,
+Print #1, a; b
+Print #1, a
+Print #f, a
+Print #f, a
+Print #f + 1, a
+Write #1,
+Write #1, a, b
+Write #1, a; b
+a.Print 5
+a.Print
+a.Print 5; 6
+a.Line (1, 2)-(3, 4)
+a.Line (1, 2)-(3, 4), 5, BF
+a.Line -(3, 4)
+a.PSet (1, 2)
+a.PSet (1, 2), 5
+a.Circle (1, 2), 3
+a.Scale (1, 2)-(3, 4)
+.print 5
+x=a^b
+x = a^ - b
+x = a^ - b
+x = a ^ -b
+x = a^(-b)
+x=2^3
+x = 2 ^ 3
+x = a * -b
+x = a / -b
+x = a + -b
+x = a - -b
+x = a - -b
+x = a - -b
+x = a + b
+x = a + b
+x = -a
+x = -a
+x = -a
+x = -(a)
+x = Not a
+x = Not -a
+x = -Not a
+x = f(-1)
+x = f(-1)
+x = f(1)
+x = f(a, -1)
+x = f(a, -1)
+x = f(, -1)
+x = f(a:=-1)
+x = (-1)
+x = (-1)
+x = a = -1
+x = a < -1
+x = a And -1
+x = a Mod -1
+x = a \ -1
+x = a& - 1
+x = a & -1
+x = a& - 1
+x = 1& - 1
+x = "a" & -1
+For i = 1 To -5 Step -1
+For i = -1 To -5 Step -1
+Next
+s2 a, -1
+a.b -1
+a.b = -1
+Call s2(-1)
+If -a Then
+End If
+If a = -1 Then
+End If
+Return
+x = a < b
+x = a <= b
+x = a <> b
+x = a <> b
+x = a <= b
+x = a >= b
+x = a Is b
+x = a Is Nothing
+x = a Like "b"
+x = a Like b
+x = a Xor b Eqv c Imp d
+x = a Or b And c
+x=a&b&c
+x=a & b&c
+x = a & b
+x = a!b!c
+x = a!b.c
+x = a!b(1)
+x = a![b c]
+x = a.[b]
+x = a.b!c
+x = a!
+x = a! + 1
+x = a.b%
+x = a.b$(1)
+x = a(1)(2)
+x = a(1).b(2)
+x = a(1)(2)
+x=(a)(1)
+x=(a).b
+x=(a) .b
+x="a".b
+x = "a""b"
+x = ""
+x = "    a    "
+x = "a    b"
+x = "a"
+x=
+x=1 2
+x=a b
+x==a
+x=a,b
+x=a;b
+x 1
+x
+x:
+x y
+x y, z
+x.y z
+End Sub
+'== Words
+Sub words2()
+Dim a, b As Long, c$
+dim a(5),b(1 to 5),c(-1 to 5),d(1to5)
+Dim a() As Long
+Dim a() As Long
+Dim a As New b
+Dim a As b.c
+Dim a As String * 5
+Dim a As String * n1
+Dim a As String * 5, b
+Static a
+Static a As Long, b
+Const c = 1, d As Long = 5, e$ = "a"
+ReDim a(5)
+ReDim a(5), b(1 To 5)
+ReDim a(5) As Long
+ReDim Preserve a(5)
+ReDim a.b(5)
+ReDim Preserve a.b(1, 1 To 5)
+Erase a, b
+Erase a
+Set a = b
+Set a = New b
+Set a = New b.c
+Set a = Nothing
+Set a.b = c
+Let a = b
+LSet a = b
+RSet a = b
+Mid(a, 1) = b
+Mid(a, 1, 2) = b
+Mid$(a, 1) = b
+MidB(a, 1) = b
+MidB$(a, 1, 2) = b
+Mid(a, 1) = b
+x = mid(a, 1)
+x = mid$(a, 1)
+x = midb(a, 1)
+Name a As b
+Name "a" As "b"
+Open a For Input As #1
+Open a For Input As 1
+Open a For Input As 1
+Open a For Input As #1
+Open a For Output As #f
+Open a For Binary Access Read As #1
+Open a For Binary Access Read Write Lock Read Write As #1 Len = 5
+Open a For Random Shared As #1 Len = 5
+Open a For Append Lock Write As #1
+Open a For Random As #1
+Open a For Random As #1 Len = 5
+Close
+Close 1
+Close #1
+Close #1, #2
+Close 1, 2
+Get #1, , a
+Get #1, 5, a
+Get #1, , a
+Get 1, , a
+Put #1, , a
+Put #1, 5, a
+Seek #1, 5
+Seek 1, 5
+x = seek(1)
+Lock #1
+Lock #1, 5
+Lock #1, 1 To 5
+Lock 1, 1 To 5
+Unlock #1, 1 To 5
+Input #1, a, b
+Input #1, a
+Input #1, a
+Line Input #1, a
+Line Input #1, a
+x = Input(5, #1)
+x = Input(5, 1)
+x = Input$(5, #1)
+x = InputB(5, #1)
+width #1, 5
+reset
+beep
+Stop
+End
+Exit Sub
+randomize
+randomize 5
+date = a
+time = a
+date$ = a
+x = date
+x = date$
+x = time$
+x = string(5, "a")
+x = string$(5, "a")
+x = left$(a, 1)
+x = chr$(5)
+Error 5
+Error 5
+x = error
+x = error(5)
+x = error$
+x = Len(a)
+x = LenB(a)
+x = LBound(a)
+x = UBound(a, 1)
+x = Abs(a)
+x = Int(a)
+x = CInt(a)
+x = CStr(a)
+x = CLngLng(a)
+x = CLngPtr(a)
+x = CVar(a)
+x = CVErr(a)
+x = cdec(a)
+x = array(1, 2)
+x = TypeOf a Is b
+x = TypeOf a Is b.c
+If TypeOf a Is b Then
+End If
+x=addressof
+x = Me
+x = Me.a
+Me.a = 5
+x = True
+x = False
+x = Null
+x = Empty
+x = Nothing
+x = isnull(a)
+doevents
+x = doevents
+x = doevents()
+x = lof(1)
+x = eof(1)
+x = freefile
+x = a.date
+x = a.string
+x = a.print
+x = a.next
+x = a.end
+x = a.type
+x = a.name
+x = a.text
+x = a.line
+x = a.mid
+x = a.object
+x = a.error
+x = a.len
+x = a.select
+a.select
+a.close
+a.open
+a.end
+a.next
+a.delete
+a.type = 5
+a.print=5
+a.loop 5
+object = 5
+x = text
+text = 5
+line = 5
+name = 5
+mid = 5
+base = 5
+binary = 5
+compare = 5
+random = 5
+read = 5
+write=5
+output = 5
+append = 5
+access = 5
+step = 5
+lib = 5
+alias = 5
+property = 5
+explicit = 5
+module = 5
+ptrsafe = 5
+text 5
+line 5
+name 5
+width 5
+access 5
+step 5
+binary 5
+End Sub
+'== Tabs
+Sub tabs2()
+        x = 1
+                x = 1
+        x = 1
+                x = 1
+   x = 1
+        x = 1:          y = 2
+        x = 1   'c
+        x = 1 'c
+ x = 1 'c
+     x = 1        'c
+     x = 1:        'c
+x = "a    b"
+x = 1
+        'c      a
+'c
+'  c
+        
+          
+   
+
+x = a + _
+b
+x = a + _
+    b
+x = a _
+    + b
+x = f( _
+    a, _
+    b _
+    )
+x = f(a, _
+        b)
+x = a _
++ b
+s2 _
+a, b
+s2 a, _
+   b 'c
+If a And _
+   b Then _
+   c = 1
+If a Then _
+   b = 1 _
+Else _
+   b = 2
+x _
+= 1
+x = _
+
+'c _
+  d
+'c _
+d
+x = 1 'c _
+     d
+Rem c _
+d
+lab:
+lab:       x = 1
+lab:    'c
+lab:      'c
+lab:            x = 1
+lab: _
+x = 1
+End Sub
+Sub tabs3(a, _
+b As Long, _
+   c)
+End Sub
+   Sub tabs4()
+   End Sub
+Private _
+Sub tabs5()
+End Sub
+'== Class1
+Option Explicit
+Event xy(a As Long, ByVal b As String)
+Public Event zz()
+Private WithEvents aa As Class1, bb As Long
+Public WithEvents cc As collection
+Implements collection
+Implements Class1
+Friend Sub f1()
+RaiseEvent xy(1, "a")
+RaiseEvent xy
+RaiseEvent zz
+RaiseEvent zz
+RaiseEvent zz
+End Sub
+Friend Property Get f2() As Long
+End Property
+Public Function f3() As iunknown
+Set f3 = Me
+Me.f1
+Call Me.f1
+End Function
+Private Sub class_initialize()
+End Sub
+Sub aa_xy()
+End Sub
+Property Get newenum() As iunknown
+Set newenum = a.[_newenum]
+End Property

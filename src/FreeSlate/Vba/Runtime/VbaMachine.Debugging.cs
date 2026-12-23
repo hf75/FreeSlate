@@ -62,8 +62,8 @@ public sealed partial class VbaMachine
     public IReadOnlyCollection<(string Module, int Line)> Breakpoints => breakpoints;
 
     /// <summary>
-    /// Sets or clears a breakpoint: the machine stands before the first statement of the line and asks <see cref="IVbaHost.Paused"/>. False where no
-    /// statement begins on the line; nothing is set then.
+    /// Sets or clears a breakpoint: the machine stands before the first statement of the line and asks <see cref="IVbaHost.Paused"/>; the lines that begin and
+    /// end a procedure count too. False where no statement begins on the line; nothing is set then.
     /// </summary>
     public bool SetBreakpoint(string module, int line, bool isSet = true)
     {
@@ -89,7 +89,7 @@ public sealed partial class VbaMachine
         ArmAll();
     }
 
-    /// <summary>Lets the next run stand at its first statement: what single steps begin with.</summary>
+    /// <summary>Lets the next run stand at the line that begins its procedure: what single steps begin with.</summary>
     public void StepInto()
     {
         (stepping, stepDepth) = (VbaStep.Into, 0);
@@ -183,8 +183,8 @@ public sealed partial class VbaMachine
     // ---- The immediate window
 
     /// <summary>
-    /// Carries out a line as the immediate window does: "? 1 + 2" gives 3, any other line is a statement and gives Empty. The line sees what is
-    /// public in the project; while a program stands, <see cref="VbaCall.EvaluateAsync"/> sees its variables too.
+    /// Carries out a line as the immediate window does: "? 1 + 2" gives 3, "a = 5" is a statement and gives Empty. An expression that is no statement needs no "?"; whether a is 5 only
+    /// "? a = 5" asks. The line sees what is public in the project; while a program stands, <see cref="VbaCall.EvaluateAsync"/> sees its variables too.
     /// </summary>
     /// <exception cref="VbaCompileException">The line is no statement.</exception>
     /// <exception cref="VbaException">An error in the line.</exception>
@@ -298,7 +298,7 @@ public sealed class VbaCall
 
     public int Length { get; }
 
-    /// <summary>The parameters and variables of the procedure, then Me with its variables, or those of the module.</summary>
+    /// <summary>What a function gives, by its name, the parameters and variables of the procedure, then Me with its variables, or those of the module.</summary>
     public IReadOnlyList<VbaVariable> Variables => run.VariablesOf(frame);
 
     /// <summary>
@@ -366,7 +366,10 @@ public sealed class VbaVariable
     {
         var fields = new List<VbaVariable>();
         foreach (var variable in module.Variables)
-            fields.Add(In(variable.StaticIn == null ? variable.Name : variable.StaticIn.Name + "." + variable.Name, variable.Type, values, variable.Index));
+        {
+            if (variable.StaticIn == null)
+                fields.Add(In(variable.Name, variable.Type, values, variable.Index));
+        }
         return fields;
     }
 

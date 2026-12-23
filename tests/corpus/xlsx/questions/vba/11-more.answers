@@ -1,0 +1,547 @@
+# hash=34A7EB6EB074EF68 excel=16.0.20625 asked=2026-12-23
+== More1 AA0F0D57
+ok
+== More2 697027AB
+ok
+== More3 DF8CC45D
+ok
+== More4 A4EE79C2
+ok
+== More5 516C4E8D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More6 EABC9739
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More7 36B27D00
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More8 EAAB8BB9
+ok
+== More9 D1DCC03B
+ok
+== More10 920130C0
+ok
+== More11 FA9162E6
+ok
+== More12 9A1E0AC7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More13 6108275D
+failed: Fehler beim Kompilieren: End If ohne If-Block
+== More14 DCBB88C3
+failed: Fehler beim Kompilieren: End If ohne If-Block
+== More15 FC8AC8D5
+ok
+== More16 7304B616
+ok
+== More17 A3341E88
+ok
+== More18 7C18D117
+ok
+== More19 0845E2A7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More20 C788FE07
+ok
+== More21 9BC51333
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More22 5A537FEA
+failed: Laufzeitfehler '92': For-Schleife nicht initialisiert
+== More23 A23421CC
+failed: Fehler beim Kompilieren: For Each kann nur zum Durchlaufen einer Auflistung oder eines Datenfeldes verwendet werden
+== More24 553D944B
+failed: Fehler beim Kompilieren: For Each darf nicht für Datenfelder eines benutzerdefinierten Typs oder mit fester Zeichenfolgenlänge verwendet werden
+== More25 4DB3A0C2
+failed: Fehler beim Kompilieren: For Each kann nur zum Durchlaufen einer Auflistung oder eines Datenfeldes verwendet werden
+== More26 44B5454C
+ok
+== More27 5B1763EF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More28 12B5244D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More29 90FAAAAB
+failed: Fehler beim Kompilieren: Anweisungen und Zeilenmarken zwischen Select Case und erstem Vorkommen von Case unzulässig
+== More30 6093D3C4
+ok
+== More31 4A08DA17
+ok
+== More32 34FE3A9F
+ok
+== More33 843C1A0B
+failed: Fehler beim Kompilieren: Anweisungen und Zeilenmarken zwischen Select Case und erstem Vorkommen von Case unzulässig
+== More34 EEB1F186
+ok
+== More35 70A7BFFE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More36 92E9E7E6
+ok
+== More37 ACDE7FFE
+ok
+== More38 3DF98443
+ok
+== More39 5CC995C0
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== More40 5B3B4A6F
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== More41 A7642468
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More42 29B38C26
+failed: Laufzeitfehler '13': Typen unverträglich
+== More43 30BEFB2F
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More44 0F6A3C77
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More45 C2BF9CD7
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More46 F883E789
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== More47 E32D6A42
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== More48 4A9D8302
+failed: Laufzeitfehler '13': Typen unverträglich
+== More49 C0487DCF
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== More50 F057941C
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More51 F6B8AE00
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More52 0FF9A20E
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More53 1CE2C16F
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== More54 2C3C6472
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== More55 5621281C
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More56 CEF81572
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More57 2677BBC6
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== More58 C9064B4A
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== More59 6C1A0509
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More60 5586B4F4
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More61 B9024748
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More62 3E6E75EF
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== More63 C268F32C
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== More64 06B0C015
+failed: Fehler beim Kompilieren: Prozedur anstelle einer Variablen erwartet
+== More65 1263668B
+failed: Fehler beim Kompilieren: Prozedur anstelle einer Variablen erwartet
+== More66 BC0E66D0
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== More67 C4EEB2F7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More68 EB2618F9
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More69 EAE02D18
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More70 2E0B9258
+failed: Laufzeitfehler '13': Typen unverträglich
+== More71 90337E40
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More72 F3706AC0
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More73 D2F04B11
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More74 9EF68EBD
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More75 5FE06F01
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More76 F0F5F6AE
+failed: Laufzeitfehler '13': Typen unverträglich
+== More77 22BCE98E
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More78 CE8AF22A
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More79 9D394C03
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More80 82B0B6E1
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== More81 DCE4DDBE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More82 85266252
+ok
+== More83 753E5D3E
+ok
+== More84 8B1D2B20
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More85 7F803B68
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More86 3A1EF70C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More87 487D8E03
+ok
+== More88 DAE7FC99
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== More89 C1C94EBA
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== More90 C4F341B2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More91 A17B92D0
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== More92 47562085
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== More93 EACAB55E
+ok
+== More94 C602F835
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== More95 41B69CFB
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== More96 3C7751FA
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More97 DF9BB2E2
+ok
+== More98 8A415DDA
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More99 8DABCD9C
+ok
+== More100 99380229
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More101 853E123D
+ok
+== More102 51874B47
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More103 9E802A10
+ok
+== More104 B7DF875E
+ok
+== More105 3EBCC9A3
+ok
+== More106 5DA7BB75
+ok
+== More107 A7C9C037
+ok
+== More108 8351CB54
+failed: Laufzeitfehler '75': Fehler beim Zugriff auf Pfad/Datei
+== More109 41C6B262
+ok
+== More110 D271A268
+ok
+== More111 499CD2A1
+ok
+== More112 0081EC4B
+ok
+== More113 888174B2
+ok
+== More114 B6FF2FF1
+ok
+== More115 F5DE2C10
+ok
+== More116 D3298E4B
+ok
+== More117 1D224645
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More118 66F2E7B2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More119 1D6CE2CE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More120 116CECAC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More121 9BF28633
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More122 E1D5A6F7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More123 11634559
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More124 CC309BB0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More125 F747306B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More126 33697E39
+ok
+== More127 C0E16146
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More128 CE4FE3A9
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More129 68844633
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More130 C7FB83AB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More131 B18B38DC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More132 E5A3A675
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More133 4CE7D6AA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More134 C2E04DB6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More135 A2BA7A0E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More136 912F750C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More137 12E3C740
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More138 589F73EA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More139 048E2BD6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More140 8094B83F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More141 DD8037F3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More142 7024E570
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More143 F64F39B3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More144 95D97524
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More145 7968F2C7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More146 DA824F77
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More147 1837DADD
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More148 7E25B7DE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More149 5BC677C6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More150 231422E7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More151 6D563D86
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More152 F18BD82F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More153 65C011FA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More154 72916250
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More155 8BFAADD6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More156 1CFDCED3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More157 E028DB83
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More158 A869E69E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More159 F35E20DA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More160 C054D6D3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More161 CC9C97BF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More162 0ED4B345
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More163 5B4E8A8D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More164 630E0E7A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More165 1358E865
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More166 741B8ADC
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== More167 B8088EC5
+failed: Laufzeitfehler '424': Objekt erforderlich
+== More168 6B6F283F
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More169 D7A5C702
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More170 AE99317D
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More171 E9EDED5E
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More172 0C099D85
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== More173 6150A8EE
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== More174 B21C1712
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== More175 66C039A4
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== More176 4EA7FB67
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== More177 071FD416
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== More178 A36AB55F
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== More179 56743A77
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More180 9D7FCFC6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More181 BD2D1724
+ok
+== More182 20500AE3
+ok
+== More183 2067626E
+ok
+== More184 720B8870
+failed: Fehler beim Kompilieren: Ein Modul hat einen unzulässigen Typ
+== More185 BC790438
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== More186 26E013C9
+ok
+== More187 0D5F5F4F
+ok
+== More188 A1B64A02
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts New
+== More189 29264B2B
+failed: Fehler beim Kompilieren: Ein Modul hat einen unzulässigen Typ
+== More190 1500CE93
+ok
+== More191 D108F85E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More192 FA80E955
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== More193 1DFDB267
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More194 E48464D6
+ok
+== More195 3EB788CF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More196 65D3FC33
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More197 77F4151F
+ok
+== More198 B3507D81
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More199 CC4B34C0
+ok
+== More200 7FB96EBA
+ok
+== More201 62E6A532
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== More202 9D6D6136
+failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
+== More203 229E15F5
+ok
+== More204 6F7ADB28
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More205 FEEF9936
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More206 B3870D51
+failed: Laufzeitfehler '13': Typen unverträglich
+== More207 511DE138
+failed: Laufzeitfehler '13': Typen unverträglich
+== More208 46084F91
+ok
+== More209 29199AD5
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== More210 2E2D034F
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More211 F5922648
+ok
+== More212 85FE1260
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More213 94E8E315
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More214 9507AAFE
+ok
+== More215 9B964A79
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== More216 361636CE
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More217 801F9992
+ok
+== More218 1CC4322F
+ok
+== More219 FDECF9FA
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More220 6AB8A9E1
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== More221 AF073DB6
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== More222 8E12AFCF
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More223 82B8B37A
+failed: Ausnahmefehler aufgetreten. (0x80020009 (DISP_E_EXCEPTION))
+== More224 55581603
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More225 5796F230
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More226 1B4BAC43
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More227 EC4060E5
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More228 4F2CD3A6
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More229 246337AC
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More230 E564024A
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More231 6DC62CE0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More232 D9A1F195
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More233 FFEF24ED
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== More234 CC75A0D7
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More235 8BA765E7
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More236 12011467
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More237 96857946
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More238 0B5F9AEB
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More239 577F1030
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More240 07C80F01
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More241 D242B957
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More242 07F1DEB8
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More243 C0D2F522
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More244 FADA073D
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More245 29EEAC55
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More246 50040D93
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More247 4F6F15BD
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More248 E43FB38F
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More249 F99E77DC
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== More250 30C5DFCB
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More251 536715A7
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More252 2BF44948
+failed: Fehler beim Kompilieren: Zuweisung zu einer Konstanten nicht zulässig
+== More253 D10CD31A
+ok
+== More254 38C95ADF
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== More255 D899B72F
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More256 2BD0DF70
+ok
+== More257 F520CD77
+failed: Fehler beim Kompilieren: Überlauf
+== More258 4B2610D8
+failed: Fehler beim Kompilieren: Division durch Null
+== More259 96B2E363
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More260 423EAC8C
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More261 59BB32BB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More262 4006D9F8
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== More263 17DC3A1C
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== More264 817958AF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More265 78CFF360
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More266 D069E2EA
+failed: Fehler beim Kompilieren: Ungültiger Datentyp für Konstante
+== More267 0BF4AA99
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== More268 B9EB138C
+ok
+== More269 372BEF4D
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== More270 329F02FD
+ok
+== More271 E6C8D77A
+ok
+== More272 DA2A5CF6
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More273 D0270A8E
+failed: Fehler beim Kompilieren: Syntaxfehler

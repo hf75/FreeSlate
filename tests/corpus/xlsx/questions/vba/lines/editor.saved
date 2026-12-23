@@ -1,0 +1,749 @@
+'== Statements
+Option Explicit
+Option Base 1
+Option Compare Text
+DefInt A-C, E
+DefObj Z
+Public Const one = 1, two% = 2, three As String = "x"
+Private Const four = one + two * 3
+Global gg As Long
+Dim mm As New collection, nn(1 To 5, 3) As String * 5, oo() As Long
+private withevents pp as collection
+Public qq%, rr&, ss$, tt!, uu#, vv@, ww^
+Dim xx As String * four
+Type pt
+aa As Long
+bb(1 To 2) As String * 5
+End Type
+Public Enum colors
+red = 1
+green
+[light blue] = 5
+End Enum
+Private Declare PtrSafe Function beep1 Lib "kernel32" Alias "Beep" (ByVal f As Long, ByVal d As Long) As Long
+Declare PtrSafe Sub sleep1 Lib "kernel32" (ByVal ms As Long)
+Declare PtrSafe Sub any1 Lib "x" (P As Any, Optional ByVal q As Long)
+
+Sub s1()
+End Sub
+Private Sub s2(ByVal a%, ByRef b As Long, Optional c = 5, Optional d As String = "x", Optional ByVal e As Variant)
+End Sub
+Public Static Function f1(ParamArray P()) As Long()
+Exit Function
+End Function
+friend property get p1()as long
+End Property
+Property Let p1(ByVal v As Long)
+Exit Property
+End Property
+Property Set p2(x As Object)
+End Property
+Function f2%(a() As Long, b$)
+End Function
+Function f3$()
+End Function
+
+Sub branches()
+If a = 1 Then b = 2
+If a = 1 Then b = 2 Else b = 3
+If a = 1 Then b = 2: c = 3 Else: b = 4: c = 5
+If a = 1 Then Else b = 2
+If a Then GoTo lab
+If a Then GoTo 10
+If a Then GoTo 10 Else GoTo 20
+If (a) Then
+ElseIf (b) Then
+ElseIf b Then c = 1
+Else
+c = 2
+End If
+If a Then
+Else: c = 1
+End If
+If a Then: b = 1
+End If
+If a Then GoTo 10
+10 b = 1
+20: b = 2
+30:  b = 2
+40
+lab:
+lab2:  b = 1
+lab3: b = 1
+lab4:        b = 1
+Select Case a
+Case 1, 2, 3 To 5, Is < 6, Is = 7, Is >= 8
+Case Else: b = 1
+Case Is <> 1: b = 2
+End Select
+Select Case True: Case a: End Select
+End Sub
+
+Sub loops()
+For i = 1 To 5
+Next
+For i = 5 To 1 Step -1: Next i
+For Each v In c
+Next v
+For i = 1 To 2: For j = 1 To 2: Next j, i
+Do
+Loop
+Do While a < b
+Loop
+Do Until a > b
+Loop
+Do: Loop While a
+Do: Loop Until (a)
+While a < 5
+Wend
+While (a): Wend
+Exit Sub
+For i = 1 To 2: Exit For: Next
+Do: Exit Do: Loop
+End Sub
+
+Sub jumps()
+On Error GoTo lab
+On Error GoTo 0
+On Error GoTo -1
+On Error Resume Next
+On a GoTo 10, 20, lab
+On a GoSub 10, 20
+GoSub lab
+GoTo lab
+GoSub lab
+GoTo lab
+Return
+Resume
+Resume Next
+Resume lab
+Resume 0
+10
+20
+lab:
+Stop
+End
+Error 5
+Debug.Print
+Debug.Print a; b;
+Debug.Print a, b,
+Debug.Print a; b
+Debug.Print "x"; a
+debug . print a
+Debug.Assert a > b
+Print a
+Print a
+End Sub
+
+Sub calls()
+s1
+Call s1
+Call s1
+s2 1, 2
+s2 a:=1, b:=2
+s2 a:=1, b:=2
+Call s2(1, 2, , 4)
+s2 1, 2, , 4
+s2 (1), 2
+s2 (1), 2
+s2 -1, 2
+s2 1, -2
+s2 Not a, 2
+x = f1(1, 2, 3)
+x = f1(1, 2, 3)
+x = f1()
+x = f1()(1)
+x = a.b.c(1).d
+x=a . b . c (1) . d
+a.b
+a.b 1, 2
+a.b (1)
+a.b (1)
+a.b(1) = 2
+a.b(1).c = 2
+Let a = 1
+Set a = b
+Set a = New collection
+Set a = Nothing
+x = a!b
+x=a ! b
+x = a![b c]
+a!b = 1
+x = a(1)!b
+x = [a1]
+x = [a1:b2].value
+[a1] = 5
+[a1].value = 5
+x = [ a1 ]
+With a
+.b = 1
+.b.c = 1
+.b .c
+.b.c .d, .e
+x = .b + .c
+!d = 1
+x = !d
+End With
+raiseevent xy
+raiseevent xy(1,2)
+raiseevent xy( )
+x=addressof s1
+s2 AddressOf s1, 2
+x = TypeOf a Is collection
+x = Not TypeOf a Is collection
+x = (TypeOf a Is collection)
+x = a Is Nothing
+x = a Is b
+End Sub
+'== Values
+Sub operators()
+x=1+2-3*4/5\6^7
+x = a Mod b
+x = a And b Or c Xor d Eqv e Imp f
+x = Not a
+x = -a
+x = a
+x = -(a)
+x = a - -b
+x = a - -b
+x = a + -b
+x = a * -b
+x = a^ - b
+x = -a^ - b
+x = a - b
+x = a - b
+x = a - b
+x = (a) - b
+x = (-a)
+x = f(-a, -b)
+x=a&b
+x = a & b
+x = a & b
+x = "a" & "b"
+x="a"&b&"c"
+x = a & "b"
+x=a&"b"
+x=1&"b"
+x = 1 & 2
+x=1&2
+x="a"&1
+x="a"&hff
+x = a% & b%
+x = a$ & b$
+x = a > b
+x = a < b
+x = a >= b
+x = a <= b
+x = a <> b
+x = a >= b
+x = a <= b
+x = a <> b
+x = a >= b
+x = a <> b
+x = a <= b
+x = a = b
+x = a = b = c
+x = a Like b
+x = a Like "*"
+x = (((a)))
+x = (a + b) * c
+x = nota
+x = Not (a)
+x = Not Not a
+x = a And Not b
+x = a = Not b
+x = a < -1
+x = a > -1
+x = a = -1
+End Sub
+Sub numbers()
+x = 1
+x = 1
+x = 7
+x = 1
+x = 1&
+x = 1^
+x = 1!
+x = 1#
+x = 1@
+x = 32767
+x = 32768
+x = 32767
+x = 32768
+x = 100000
+x = 100000
+x = 2147483647
+x = 2147483648#
+x = 2147483648^
+x = 9999999999#
+x = 1.23456789012346E+19
+x = 1#
+x = 1#
+x = 1.5
+x = 1.5!
+x = 1.5
+x = 1.5@
+x = 1.5
+x = 0.5
+x = 0.5
+x = 0.5!
+x = 0.1
+x = 0.01
+x = 0.001
+x = 0.0001
+x = 0.00001
+x = 0.000001
+x = 0.0000001
+x = 0.123456789012345
+x = 0.123456789012346
+x = 1#
+x = 10#
+x = 100#
+x = 100000#
+x = 10000000000#
+x = 100000000000000#
+x = 1E+15
+x = 1E+16
+x = 1E+20
+x = 1E+100
+x = 1E+300
+x = 100000#
+x = 0.1
+x = 0.00001
+x = 0.0000000001
+x = 0.000000000000001
+x = 1E-300
+x = 100000#
+x = 150000#
+x = 0.000015
+x = 1.5E+15
+x = 1.23456789E+20
+x = 100000!
+x = 1E+10!
+x = 1E+38!
+x = 0.00001!
+x = 1.5E+10!
+x = 0.1!
+x = 1.234567!
+x = 1.234568!
+x = 1.234568E+07!
+x = 1.234568E+08!
+x = 100000#
+x = 100000@
+x = 1.2346@
+x = 123456789.1234@
+x = 922337203685477.5807@
+x = 100000000000000#
+x = 123456789012345#
+x = 1.23456789012346E+15
+x = 1.23456789012346E+16
+x = 999999999999999#
+x = 1E+15
+x = 1E+16
+x = 0
+x = 0!
+x = 0#
+x = 0@
+x = 0#
+x = 0.1
+x = 3.14159265358979
+x = 3.14159265358979
+x = 1.79769313486232E+308
+x = 4.94065645841247E-324
+x = 2.2250738585072E-308
+x = &H0
+x = &HFF
+x = &HFFFF
+x = &H10000
+x = &HFFFFFFFF
+x = &HFF&
+x = &HFFFF&
+x = &H1
+x = &HFF^
+x = &HFF
+x = &HFFFFFFFFFFFFFFFF^
+x = &O17
+x = &O17
+x = &O17
+x = &O17
+x = &O777777
+x = &O17&
+x = &O37777777777
+End Sub
+Sub texts()
+x = "a"
+x = "a""b"
+x = ""
+x = """"
+x = "a"
+x = "a"" "
+x = "ä?"
+x = #1/2/2003#
+x = #1/2/2003#
+x = #1/2/2003#
+x = #1/2/2003#
+x = #1/2/2003#
+x = #1/2/2026#
+x = #2/13/2003#
+x = #1/2/2003#
+x = #1/2/2003#
+x = #1/2/2003#
+x = #5:06:00 AM#
+x = #5:06:07 AM#
+x = #5:06:00 PM#
+x = #5:00:00 PM#
+x = #5:06:00 PM#
+x = #1/2/2003 5:06:00 AM#
+x = #1/2/2003 5:06:07 PM#
+x = #1/2/2003#
+x = #12:00:00 AM#
+x = #12:00:00 AM#
+x = #1/2/1899#
+x = #12:00:00 AM#
+x = #12/31/9999 11:59:59 PM#
+x = #1/2/2003#
+x = #1/2/2003 12:00:00 PM#
+x = True
+x = False
+x = Empty
+x = Null
+x = Nothing
+x = Me
+End Sub
+Sub functions()
+x = MSGBOX("a")
+MSGBOX "a"
+x = LEFT$("abc", 2)
+x = LEFT("abc", 2)
+x = mid$(a, 1, 2)
+Mid(a, 1, 2) = "x"
+Mid$(a, 1, 2) = "x"
+MidB(a, 1) = "x"
+x = date
+x = date$
+x = time
+date = "1/1/2000"
+time = 0
+x = Len(a)
+x = LenB(a)
+x = Int(a) + Fix(b) + Abs(c) + Sgn(d)
+x = CStr(a) & CInt(b) & CLng(c)
+x = array(1, 2, 3)
+x = string(5, "x")
+x = string$(5, "x")
+x = input(5, #1)
+x = input$(5, 1)
+x = InputB(5, #1)
+x = UBound(a)
+x = UBound(a, 2) - LBound(a, 1)
+x = VBA.LEFT(a, 1)
+x = VBA.STRINGS.LEFT(a, 1)
+x = err.number
+x = err
+err.raise 5
+err.clear
+x = error$(5)
+x = error(5)
+x = application.name
+x = ACTIVESHEET.range("a1").value
+range("A1").value = 5
+x=vbcrlf&VBTAB
+x = doevents
+doevents
+beep
+randomize
+x = rnd
+x = rnd(1)
+x = Sheet1.name
+x = ThisWorkbook.name
+x=currency
+x = name
+x = seek(1)
+x = object
+x = text
+x = access
+x = line
+x = step
+x = module
+x = cdec(5)
+x = isnull(a)
+End Sub
+'== Files
+Sub files()
+Open "a" For Input As 1
+Open "a" For Output As 1
+Open "a" For Append As #f
+Open "a" For Random Access Read Write Lock Read As #1 Len = 5
+Open "a" For Binary Access Read Shared As #1
+Open "a" For Binary Access Write Lock Read Write As #1
+Open a For Random As 1
+Open a For Input Lock Write As #1 Len = 10
+Close
+Close 1
+Close #1
+Close #1, #2
+Close #1, 2
+reset
+Print #1, a
+Print #1,
+print #1
+Print #1, a; b;
+Print #1, a, b,
+Print #1, Tab(5); a; Spc(3); b
+Print #1, Tab; a
+Write #1, a, b
+Write #1,
+write#1
+Input #1, a, b
+input 1,a
+Line Input #1, a
+line input 1,a
+Get #1, , a
+Get #1, 5, a
+Get 1, , a(1)
+Put #1, , a
+Put #1, 1, a
+Seek #1, 5
+Seek 1, 5
+Lock #1
+Lock #1, 5
+Lock #1, 1 To 5
+Lock #1, To 5
+Unlock #1, 1 To 5
+width #1, 80
+Name a As b
+kill a
+mkdir a
+chdir "x"
+filecopy a, b
+setattr a, vbhidden + vbreadonly
+x = freefile
+x = eof(1)
+x = lof(1)
+x = loc(1)
+End Sub
+Sub arrays()
+Dim a(5), b(1 To 5, 2), c()
+Dim d(-1 To 1)
+Dim e(1 To 2)
+ReDim a(5)
+ReDim Preserve a(1 To 5)
+ReDim a(5) As Long, b(6)
+ReDim Preserve a.b(5)
+Erase a
+Erase a, b
+LSet a = b
+RSet a = b
+Static s As Long, t%
+Const k = 5, l As Long = 6
+a(1) = 2
+a(1, 2) = 3
+a(1) = 2
+x = a(1)(2)
+x = a(1, 2)
+x = a(1, , 2)
+End Sub
+Sub wrongs()
+x = = 1
+  if   a b
+this is no statement at all
+x=1 +
+for i
+"text"
+)
+next   i   j
+dim As Long
+x  =  (1
+call
+@
+x = 5 $ 6
+End Sub
+'== Lines
+    Sub spaces()
+                x = 1
+        x = 1
+        x = 1
+        x = 1
+x = 1
+x = 1
+   
+        
+x = 1
+: x = 1
+:
+x = 1:
+x = 1:: y = 2
+x = 1: y = 2
+x = 1:  y = 2
+   x = 1: y = 2:
+x = 1 'c
+x = 1 'c
+x = 1 'c
+x = 1 'c
+x = 1    'c
+x = 1 'c
+x = 1    'c
+x = 1        'c
+x = 1 + 2 + 3 + 4 'c
+x = 1 + 2 + 3 + 4 'c
+x = 1 + 2 + 3 + 4 'c
+x = 1 + 2 + 3 + 4            'c
+x = 1   'c
+'c
+ ' c
+        'c
+'  c
+x = 1: 'c
+x = 1: 'c
+x=1 rem c
+x = 1: Rem c
+x = 1: Rem c
+Rem
+Rem c
+Rem   c
+remark = 1
+If a Then 'c
+End If 'c
+Else 'c
+x = "a" 'c
+x = "a" 'c
+sub1 'c
+x = 1 'c _
+continued
+x = 1 _
++ 2
+x = 1 + _
+2
+x = 1 + 2 _
+ + 3 _
+    + 4
+x = 1 _
++ 2
+Call sub1(1, _
+2, 3, _
+        4)
+x = a _
+.b
+x = a. _
+b
+If a _
+Then
+End If
+x = 1 + 2 _
+    'c
+x="a" & _
+"b" & _
+'c
+Dim a _
+, b As _
+Long
+x = 1 _
+
+y = 2
+x _
+= 1
+End Sub 'c
+Sub other(): End Sub
+Sub other2(): x = 1: End Sub
+Function other3() As Long: other3 = 1: End Function
+
+   
+        
+'last
+'== Directives
+#Const a = 1
+#Const b = a + 1
+#If a = 1 Then
+#ElseIf b Then
+#Else
+#End If
+#If a And Not b Then
+Dim x As Long
+#End If
+#If VBA7 Then
+Dim ptr As LongPtr
+#Else
+Dim ptr As Long
+#End If
+Sub directives()
+#If a Then
+x = 1
+#Else
+y = 1
+#End If
+    #If b Then
+    y = 1
+    #End If
+#If Win64 Then     'c
+#End If 'c
+End Sub
+'== Spelling
+Dim Declared1
+Dim DECLARED2 As Long
+Public Sub Procedure1(Param1, param2)
+Declared1 = 1
+DECLARED2 = 2
+Procedure1 1, 2
+Procedure2 1, 2
+Undeclared = 1
+Undeclared = 2
+Undeclared = 3
+Param1 = 1: param2 = 2
+x.Method = 1
+x.Method = 2
+x.Method = 3
+Local1 = 1
+Dim Local1
+Local1 = 2
+label1:
+GoTo label1
+x = y.LEFT
+x = LEFT(a, 1)
+x = y.count
+x = Red1
+x = Colors1.Red1
+x = Pt1
+End Sub
+Private Sub Procedure2(a, b)
+Param1 = 5
+Dim Param1
+End Sub
+Enum Colors1
+Red1
+End Enum
+Type Pt1
+Field1 As Long
+End Type
+Sub Fields()
+Dim P As Pt1
+P.Field1 = 5
+P.Field1 = 6
+End Sub
+'== Twice
+Sub Twice1()
+Dim SAME1
+SAME1 = 1
+End Sub
+Sub Twice2()
+Dim SAME1
+SAME1 = 1
+End Sub
+Sub Twice3()
+SAME1 = 1
+same2 = 1
+same2 = 2
+End Sub
+Sub twice4(same2)
+End Sub
+Sub twice5()
+x = same2
+Dim LEFT
+LEFT = 1
+Dim Msgbox1
+End Sub
+'== Twice_2
+Sub twice6()
+SAME1 = 1
+OTHER1 = 1
+Dim OTHER1
+End Sub
