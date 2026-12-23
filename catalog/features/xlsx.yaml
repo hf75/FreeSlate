@@ -101,7 +101,7 @@ areas:
         office: >-
           Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
           of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
-          839 are alike in every respect the check knows, 2,876,634 of 2,887,503 cells; of 291 workbooks Excel saved
+          840 are alike in every respect the check knows, 2,876,634 of 2,887,503 cells; of 291 workbooks Excel saved
           for Excel 5.0 and 95 273 files and 110,300 of 110,317 cells. Drawings and charts, whose markup is compared
           piece by piece: 708 of 879 anchors, 242 of 252 controls, 33 of 40 embedded objects and 74 of 138 charts
           alike. Today's Excel opens no file of Excel 2, 3 and 4 (its file block, left as it is) but still hands out
