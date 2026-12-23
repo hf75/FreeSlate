@@ -4322,7 +4322,7 @@ areas:
         title: Power Query (seam)
         description: >-
           Queries written in the M language sit in a binary mashup part; their results are ordinary tables with
-          connections. Kept, and shown as last loaded.
+          connections. Kept, shown as last loaded, and evaluated by the engine.
         priority: P2
         difficulty: 2
         status: partial
@@ -4335,18 +4335,25 @@ areas:
           lists without end and want of memory end in an error of the formula and never in one of the process, and a run
           is cancelled by its token. The clock, the time zone, the region and everything outside come from IMashupHost,
           which gives nothing by itself. Values are public (MValue and its kinds): an application builds its own, and
-          functions too (MFunction.Of). The library has the functions for texts, numbers, dates, times, durations,
-          lists, records, functions, types, values, errors, splitters, combiners, comparers, replacers, lines, bytes and
-          their formats, compression, JSON, geography and geometry, expressions and cultures, 570 of the 861 names Excel
-          has; the others are known by name and type, and a call says that they are not there yet. How 605 regions write
+          functions too (MFunction.Of). The library has 857 of the 861 names Excel has; a call of the other four says that
+          they are not there yet. All of Table.* is there: a table is a stream of rows that knows what it was made of, so
+          that a step looks only at the rows and columns it needs, columns nobody asks for are not read from a file, and a
+          million rows are filtered, grouped, joined or sorted in seconds. Texts, XML, JSON, pages of the web and
+          workbooks are read by the engine's own readers (Csv.Document, Xml.Tables, Html.Table, Web.Page,
+          Excel.Workbook, which reads .xls, .xlsb and .ods too); files, folders, addresses and the workbook the formulas
+          stand in come from the host (ReadFile, ReadFolder, Send, CurrentWorkbook), and so does what the 54 connectors
+          give (Connect, NativeQuery), for which MashupTables makes tables of a program's own values or of what a database
+          reader gives. How 605 regions write
           numbers and dates is a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words
           are ordered by the alphabets of the system, with accents, scripts, Arabic letters, kana and signs as measured
           (Culture.Accents, Culture.Scripts), in the sorts and comparisons of cells too. Checked by XlsxCheck m against
-          Excel: of 8,131 expressions in tests/corpus/xlsx/questions/m 8,080 have the same value, type, metadata and
-          reason of error, 22 differ for reasons that stand in known.tsv, 22 need tables, and to 7 Excel gave no answer;
-          without Excel by small m, and by 400,000 expressions with random changes, which neither hang nor break it.
-          Left: tables and sources of data (Table.*, Csv, Excel, Web, databases); the names and descriptions Microsoft
-          gives the types and functions of its library are its texts and not here; Binary.Compress gives other bytes
+          Excel: of 13,131 expressions in tests/corpus/xlsx/questions/m 12,986 have the same value, type, metadata and
+          reason of error, 130 differ for reasons that stand in known.tsv, and to 15 Excel gave no answer; for addresses
+          the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables and m-sources, and
+          by 400,000 expressions with random changes, which neither hang nor break it. Left: OData.Feed, Pdf.Tables,
+          SqlExpression.ToExpression and Value.Firewall; what makes the text of a step of what a user clicks, and the
+          preview with the quality of columns; the names and descriptions Microsoft gives the types and functions of its
+          library are its texts and not here; Binary.Compress gives other bytes
           than Excel for the same content; rare letters, and Korean beside Chinese in East Asia, stand elsewhere than
           Windows has them.
         office: >-
@@ -4360,7 +4367,12 @@ areas:
           case; the order of scripts is one in all 605 regions, Latin, Greek, Cyrillic, then kana, Hebrew, Arabic and
           the scripts of India, Hangul and Chinese last; French looks at accents from the end of the word; the marks
           that repeat a character are that character ("a", U+30FC equals "aa"). Binary.InferContentType takes what is
-          shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001.
+          shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001. Texts are alike
+          (Table.FuzzyJoin) by the mean of two shares, of the words of one text that are in the other and of all words,
+          where a word counts by the logarithm of how few rows have it and one written otherwise costs what its share of
+          other letters gives; a word is taken for at most ten others, and from a threshold of 0.8 on some pairs are
+          missed, as it seems by chance. An address is asked for once in a run, errors excepted; an answer's own code of
+          characters counts for nothing.
 
       - id: engine.seam.dataModel
         title: Data model and DAX (seam)
