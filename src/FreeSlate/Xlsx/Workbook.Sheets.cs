@@ -194,6 +194,8 @@ public sealed partial class Workbook
         {
             copy.Load();
             Unselect(copy);
+            // Custom views know nothing of a sheet made after them (measured).
+            copy.Sections.RemoveAll(s => s.Name == "customSheetViews");
             SingleMerges(copy);
             // Entries of the metadata that were made while the copy was written are not in the file: they are asked for anew.
             foreach (var (key, extra) in copy.Extras.Where(e => Metadata.IsAdded(e.Value.CellMetadata, e.Value.ValueMetadata)).ToList())

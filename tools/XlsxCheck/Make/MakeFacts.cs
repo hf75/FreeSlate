@@ -59,7 +59,8 @@ public static class MakeFacts
                         facts.Add($"sheet {++number} {(string?)sheet.Attribute("name")}{((string?)sheet.Attribute("state") is { } state and not "visible" ? " " + state : "")}");
                     break;
                 case "definedNames":
-                    foreach (var name in element.Elements())
+                    // The names of custom views are told with them (ToolWords).
+                    foreach (var name in element.Elements().Where(n => ((string?)n.Attribute("name"))?.Contains("_.wvu.", StringComparison.Ordinal) != true))
                         facts.Add("name " + Canonical(name));
                     break;
                 case "bookViews":
@@ -461,6 +462,9 @@ public static class MakeFacts
     }
 
     /// <summary>An element as what it says: attributes by name without the defaults, elements without anything to say left out.</summary>
+    /// <summary>An element as the facts write it, for words that tell of parts of their own.</summary>
+    internal static string Told(XElement element) => Canonical(element);
+
     static string Canonical(XElement element, Formats? formats = null)
     {
         var tag = element.Name.LocalName;

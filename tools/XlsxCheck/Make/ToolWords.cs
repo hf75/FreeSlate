@@ -58,7 +58,7 @@ public sealed partial class ToolWords : MakeWords
                 sheet.Scenarios.CreateSummary([.. line.Words.SelectMany(w => Ranges(w))]);
                 return true;
         }
-        return Edited(book, sheet, line) || Consolidated(book, sheet, line);
+        return Edited(book, sheet, line) || Consolidated(book, sheet, line) || Viewed(book, sheet, line);
     }
 
     /// <summary>
@@ -84,6 +84,64 @@ public sealed partial class ToolWords : MakeWords
                 book.FileName ??= "Book.xlsx";
                 sheet.Consolidate(line[0], [.. line.Words.Skip(1)], FunctionOf(line), line.Flag("top") ?? false, line.Flag("left") ?? false, line.Flag("links") ?? false);
                 book.Recalculate();
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// custom-view "Name" print=0 rows=0 keeps what the sheets look like, show-view "Name" shows it, delete-view "Name"
+    /// takes it away; filter A1:D20 2 a b lets rows through by a column's values, filter A1:D20 puts the arrows there
+    /// alone, unfilter takes the filter away.
+    /// </summary>
+    static bool Viewed(Workbook book, Worksheet sheet, MakeLine line)
+    {
+        CustomView Named() => book.CustomViews[line[0]] ?? throw new InvalidOperationException($"There is no view {line[0]}.");
+        switch (line.Op)
+        {
+            case "custom-view":
+                book.CustomViews.Add(line[0], line.Flag("print") ?? true, line.Flag("rows") ?? true);
+                return true;
+            case "show-view":
+                Named().Show();
+                return true;
+            case "delete-view":
+                Named().Delete();
+                return true;
+            case "filter":
+                if (line.Words.Count > 1)
+                    sheet.AutoFilter(line[0], int.Parse(line[1], Invariant), ColumnFilter.Equal([.. line.Words.Skip(2)]));
+                else
+                    sheet.AutoFilter(line[0]);
+                return true;
+            case "unfilter":
+                sheet.RemoveAutoFilter();
+                return true;
+        }
+        return false;
+    }
+
+    static bool ViewedExcel(dynamic book, dynamic sheet, MakeLine line)
+    {
+        switch (line.Op)
+        {
+            case "custom-view":
+                book.CustomViews.Add(line[0], line.Flag("print") ?? true, line.Flag("rows") ?? true);
+                return true;
+            case "show-view":
+                book.CustomViews.Item(line[0]).Show();
+                return true;
+            case "delete-view":
+                book.CustomViews.Item(line[0]).Delete();
+                return true;
+            case "filter":
+                if (line.Words.Count > 1)
+                    sheet.Range[line[0]].AutoFilter(int.Parse(line[1], Invariant), line.Words.Skip(2).Select(w => (object)w).ToArray(), 7);
+                else
+                    sheet.Range[line[0]].AutoFilter();
+                return true;
+            case "unfilter":
+                sheet.AutoFilterMode = false;
                 return true;
         }
         return false;
@@ -244,7 +302,7 @@ public sealed partial class ToolWords : MakeWords
                      ("TopRow", line.Flag("top") ?? false), ("LeftColumn", line.Flag("left") ?? false), ("CreateLinks", line.Flag("links") ?? false)]));
                 return true;
         }
-        return EditedExcel(book, sheet, line);
+        return EditedExcel(book, sheet, line) || ViewedExcel(book, sheet, line);
     }
 
     // ---------------------------------------------------------------- what the files say
@@ -279,9 +337,44 @@ public sealed partial class ToolWords : MakeWords
         var facts = new List<string>();
         foreach (var (name, root) in sheets)
             facts.AddRange(Children(root, "scenarios").SelectMany(ScenarioFacts).Select(f => $"{name}: {f}"));
-        if (facts.Count > 0 || sheets.Any(s => s.Root.Elements().Any(e => e.Name.LocalName is "dataConsolidate" or "customSheetViews")))
+        if (facts.Count > 0 || sheets.Any(s => s.Root.Elements().Any(e => e.Name.LocalName is "dataConsolidate")))
             facts.AddRange(Cells(file, sheets));
+        facts.AddRange(ViewFacts(book, sheets));
         return facts;
+    }
+
+    /// <summary>
+    /// The custom views under their names: what the workbook, its hidden names and each sheet hold of them. Whether page
+    /// breaks are shown is no setting of a sheet in a file, so it is left out.
+    /// </summary>
+    static IEnumerable<string> ViewFacts(XElement book, List<(string Name, XElement Root)> sheets)
+    {
+        var names = new Dictionary<string, string>();
+        var numbers = Children(Children(book, "sheets").First(), "sheet").ToDictionary(s => (string)s.Attribute("sheetId")!, s => (string)s.Attribute("name")!);
+        foreach (var view in Children(book, "customWorkbookViews").Elements())
+        {
+            var name = Decoded((string?)view.Attribute("name"));
+            names[(string)view.Attribute("guid")!] = name;
+            var says = new[] { "includePrintSettings", "includeHiddenRowCol", "showHorizontalScroll", "showVerticalScroll", "showSheetTabs", "tabRatio" }.Where(a => view.Attribute(a) != null).Select(a => $" {a}={(string?)view.Attribute(a)}");
+            yield return $"custom view '{name}'{string.Concat(says)} front={numbers.GetValueOrDefault((string)view.Attribute("activeSheetId")!, "(gone)")}";
+        }
+        var order = names.Keys.ToList();
+        foreach (var name in Children(book, "definedNames").Elements().Where(n => ((string)n.Attribute("name")!).Contains("_.wvu.", StringComparison.Ordinal)))
+        {
+            var text = (string)name.Attribute("name")!;
+            var view = names.FirstOrDefault(n => text.StartsWith("Z_" + n.Key.Trim('{', '}').Replace('-', '_') + "_", StringComparison.OrdinalIgnoreCase)).Value ?? "(gone)";
+            yield return $"custom view '{view}' {text[text.IndexOf("wvu.", StringComparison.Ordinal)..]} of {(string?)name.Attribute("localSheetId")}{((string?)name.Attribute("hidden") is "1" ? "" : " not hidden")}: {name.Value}";
+        }
+        foreach (var (sheet, root) in sheets)
+        {
+            foreach (var view in Children(root, "customSheetViews").Elements())
+            {
+                var copy = new XElement(view);
+                copy.SetAttributeValue("showPageBreaks", null);
+                copy.SetAttributeValue("guid", null);
+                yield return $"{sheet}: custom view '{names.GetValueOrDefault((string)view.Attribute("guid")!, "(gone)")}' {MakeFacts.Told(copy)}";
+            }
+        }
     }
 
     static IEnumerable<string> ScenarioFacts(XElement all)

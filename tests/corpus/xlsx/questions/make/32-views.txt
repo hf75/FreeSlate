@@ -1,0 +1,448 @@
+# Custom views (XlsxCheck make 32-views asks Excel, XlsxCheck made holds the engine against it).
+
+== kept
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "All"
+custom-view "None" print=0 rows=0
+custom-view "Print" rows=0
+custom-view "Rows" print=0
+custom-view "NONE"
+custom-view " blanks "
+delete-view "Print"
+
+== shown
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "V"
+sheet Third
+visible visible
+sheet Data
+unfilter
+unhide 2:20
+unhide C:C
+hide 18:18
+hide D:D
+print-area B2:C3
+print-titles rows=none columns=$A:$A
+page orientation=portrait left=1 gridlines=0 headings=0
+clear-breaks
+select A2
+view zoom=120 gridlines=1
+sheet Other
+unhide 4:9
+hide 11:11
+activate
+show-view "V"
+
+== shown without lines
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "V" rows=0
+sheet Third
+visible visible
+sheet Data
+unfilter
+unhide 2:20
+unhide C:C
+hide 18:18
+hide D:D
+print-area B2:C3
+print-titles rows=none columns=$A:$A
+page orientation=portrait left=1 gridlines=0 headings=0
+clear-breaks
+select A2
+view zoom=120 gridlines=1
+sheet Other
+unhide 4:9
+hide 11:11
+activate
+show-view "V"
+
+== shown without printing
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "V" print=0
+sheet Third
+visible visible
+sheet Data
+unfilter
+unhide 2:20
+unhide C:C
+hide 18:18
+hide D:D
+print-area B2:C3
+print-titles rows=none columns=$A:$A
+page orientation=portrait left=1 gridlines=0 headings=0
+clear-breaks
+select A2
+view zoom=120 gridlines=1
+sheet Other
+unhide 4:9
+hide 11:11
+activate
+show-view "V"
+
+== shown alone
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "V" print=0 rows=0
+sheet Third
+visible visible
+sheet Data
+unfilter
+unhide 2:20
+unhide C:C
+hide 18:18
+hide D:D
+print-area B2:C3
+print-titles rows=none columns=$A:$A
+page orientation=portrait left=1 gridlines=0 headings=0
+clear-breaks
+select A2
+view zoom=120 gridlines=1
+sheet Other
+unhide 4:9
+hide 11:11
+activate
+show-view "V"
+
+== looks
+base Looks Arrows Deep Outline Very Fit
+sheet Looks
+rows A1 1 0 / 2 3
+view headings=0 zeros=0 formulas=1 outline=0 gridcolor=#FF0000
+view row=3
+sheet Arrows
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20
+hide 5:6
+hide 9:9
+sheet Deep
+rows A1 1 2 / 3 4
+hide 31:33
+hide 4:5
+hide I:K
+hide B:B
+sheet Outline
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+group 3:7
+group B:C
+sheet Very
+visible very
+sheet Fit
+rows A1 1
+page fit=1x2 lh=a ch=b headings=1
+sheet Arrows
+activate
+view tabs=0 ratio=0.3
+custom-view "V"
+view tabs=1 ratio=0.6
+
+== looks shown
+base Looks Arrows Deep Outline Very Fit
+sheet Looks
+rows A1 1 0 / 2 3
+view headings=0 zeros=0 formulas=1 outline=0 gridcolor=#FF0000
+view row=3
+sheet Arrows
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20
+hide 5:6
+hide 9:9
+sheet Deep
+rows A1 1 2 / 3 4
+hide 31:33
+hide 4:5
+hide I:K
+hide B:B
+sheet Outline
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+group 3:7
+group B:C
+sheet Very
+visible very
+sheet Fit
+rows A1 1
+page fit=1x2 lh=a ch=b headings=1
+sheet Arrows
+activate
+view tabs=0 ratio=0.3
+custom-view "V"
+view tabs=1 ratio=0.6
+sheet Looks
+view headings=1 zeros=1 formulas=0 outline=1
+view row=1
+sheet Arrows
+unfilter
+unhide 2:20
+hide 12:12
+sheet Deep
+unhide 1:40
+unhide A:M
+hide 12:12
+hide F:F
+sheet Outline
+hide 3:5
+sheet Very
+visible visible
+sheet Fit
+page scale=50 lh="" ch=x headings=0
+sheet Looks
+activate
+show-view "V"
+
+== filtered
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+rows A30 1 / 2 / 3
+hide 31:31
+custom-view "V"
+unfilter
+unhide 31:31
+hide 40:40
+set B4 "c"
+set B5 "c"
+filter A1:D20 1 50
+show-view "V"
+
+== edits
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "V"
+insert-lines 2:2
+insert-lines A:A
+sheet Other
+rename-sheet "New name"
+delete-lines 4:4
+
+== edits shown
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "V"
+insert-lines 2:2
+insert-lines A:A
+unfilter
+unhide 1:30
+unhide A:H
+print-area none
+print-titles rows=none columns=none
+sheet Other
+rename-sheet "New name"
+delete-lines 4:4
+unhide 1:20
+sheet Data
+select A1
+show-view "V"
+
+== sheets
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+filter A1:D20 2 a b
+hide 15:16
+hide C:C
+break row A9
+break column C1
+print-area A1:D12
+print-titles rows=1:1
+page orientation=landscape left=0.5 gridlines=1 headings=1
+select D5:D7
+view zoom=85 gridlines=0
+sheet Other
+rows B2 5
+hide 4:5
+hide 9:9
+sheet Third
+visible hidden
+sheet Data
+activate
+custom-view "V"
+sheet Data
+copy-sheet
+delete-sheet Other
+
+== front gone
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+sheet Third
+activate
+custom-view "V"
+sheet Data
+activate
+delete-sheet Third
+hide 3:3
+show-view "V"
+
+== protected
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+sheet Third
+rows A1 1 / 2 / 3
+hide 2:2
+page headings=1
+view zoom=50
+sheet Data
+hide 5:6
+activate
+custom-view "V"
+unhide 5:6
+sheet Third
+unhide 2:2
+page headings=0
+view zoom=100
+protect
+show-view "V"
+
+== structure
+base Data Other Third
+sheet Data
+rows A1 "H1" "H2" "H3" "H4" / 10 "b" 12 13 / 20 "c" 22 23 / 30 "a" 32 33 / 40 "b" 42 43 / 50 "c" 52 53 / 60 "a" 62 63 / 70 "b" 72 73 / 80 "c" 82 83 / 90 "a" 92 93 / 100 "b" 102 103 / 110 "c" 112 113 / 120 "a" 122 123 / 130 "b" 132 133 / 140 "c" 142 143 / 150 "a" 152 153 / 160 "b" 162 163 / 170 "c" 172 173 / 180 "a" 182 183 / 190 "b" 192 193
+sheet Third
+visible hidden
+sheet Data
+hide 5:6
+activate
+custom-view "V"
+unhide 5:6
+sheet Third
+visible visible
+protect-book
+show-view "V"
