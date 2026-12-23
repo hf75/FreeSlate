@@ -52,7 +52,8 @@ sealed partial class ModelWriter
     /// <summary>Whether a column has other values than the file.</summary>
     bool IsRenewed(WrittenTable table, ModelColumn column)
     {
-        if (!table.Columns.TryGetValue(column, out var id) || table.Before(id) is not { } before || before.Type != column.Type || before.Rows != column.Rows || (before.Formula == null) != (column.Formula == null))
+        if (!table.Columns.TryGetValue(column, out var id) || table.Before(id) is not { } before || before.Type != column.Type || before.Rows != column.Rows || (before.Formula == null) != (column.Formula == null)
+            || !table.Stored!.HasValues(id))
             return true;
         return column.LoadedData is { } data && !ReferenceEquals(data, Read(table.Table)?.Loaded.GetValueOrDefault(column)) && !Same(data, before.Data);
     }
@@ -96,6 +97,8 @@ sealed partial class ModelWriter
         var own = SortedNumbers(table, column);
         if (column.SortBy is not { } by)
             return own;
+        if (ModelCircles.Needs(by, column))
+            throw new InvalidOperationException($"The column {column} cannot be sorted by {by}, which is calculated from it.");
         ColumnNumbers numbers = Numbers(table, column), others = Numbers(table, by);
         var places = Places(SortedNumbers(table, by), others.Last);
         var keys = new int[numbers.Last + 1];
@@ -169,7 +172,7 @@ sealed partial class ModelWriter
         var written = new TableStorage(table.Id, table.Dimension.Folder, table.Query);
         // Of the files of the folder those go that belong to what goes; the description has names for them.
         var gone = new List<string>();
-        var known = storage?.Collection("Columns").ToDictionary(c => c.Name, StringComparer.Ordinal) ?? [];
+        var known = ByName(storage, "Columns");
         var places = known.Keys.ToList();
         var rows = table.Table.Rows;
 
@@ -195,7 +198,7 @@ sealed partial class ModelWriter
         {
             if (rowNumbers != null)
                 Forget(rowNumbers);
-            columns.Insert(table.Query ? 0 : columns.Count, written.RowNumbers(table.RowNumber, rows, model.Language));
+            columns.Insert(storage == null ? RowNumberPlace(table, null, "") : columns.Count, written.RowNumbers(table.RowNumber, rows, model.Language));
         }
         foreach (var column in known.Values)
             Forget(column);
@@ -276,10 +279,19 @@ sealed partial class ModelWriter
     /// <summary>Whether a file describes the storage of a table (Sales.1.tbl.xml).</summary>
     static bool IsStorage(string file, string table) => file.EndsWith(".tbl.xml", StringComparison.OrdinalIgnoreCase) && file.StartsWith(table + ".", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The objects of a collection by their names; of two with one name, as only a damaged file has them, the first.</summary>
+    static Dictionary<string, StorageObject> ByName(StorageObject? storage, string collection)
+    {
+        var known = new Dictionary<string, StorageObject>(StringComparer.Ordinal);
+        foreach (var part in storage?.Collection(collection) ?? [])
+            known.TryAdd(part.Name, part);
+        return known;
+    }
+
     /// <summary>The indexes of the relationships that lead from a table to others.</summary>
     List<StorageObject> StoreRelationships(WrittenTable table, TableStorage written, List<string> gone)
     {
-        var known = table.Stored?.Storage.Collection("Relationships").ToDictionary(r => r.Name, StringComparer.Ordinal) ?? [];
+        var known = ByName(table.Stored?.Storage, "Relationships");
         var result = new List<StorageObject>();
         foreach (var relationship in relationships.Where(r => r.Many == table))
         {
@@ -334,7 +346,7 @@ sealed partial class ModelWriter
     /// <summary>The members of a table's hierarchies.</summary>
     List<StorageObject> StoreHierarchies(WrittenTable table, TableStorage written, List<string> gone)
     {
-        var known = table.Stored?.Storage.Collection("UserHierarchies").ToDictionary(h => h.Name, StringComparer.Ordinal) ?? [];
+        var known = ByName(table.Stored?.Storage, "UserHierarchies");
         var result = new List<StorageObject>();
         foreach (var (hierarchy, id) in table.Hierarchies)
         {

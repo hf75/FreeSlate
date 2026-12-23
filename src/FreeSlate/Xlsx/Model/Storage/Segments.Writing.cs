@@ -29,9 +29,10 @@ static partial class Segments
         }
 
         /// <summary>Adds what descriptions of a segment and of a column both say behind the number of distinct values.</summary>
-        public StorageObject Describe(StorageObject of) => of
+        /// <param name="words">Whether it is a column with a dictionary of texts or bytes: only there Excel tells one without rows from one with values.</param>
+        public StorageObject Describe(StorageObject of, bool words = false) => of
             .Int("MinDataID", Least).Int("MaxDataID", Greatest)
-            .Int("OriginalMinSegmentDataID", OnlyBlanks ? int.MinValue : ColumnNumbers.Blank).Long("RLESortOrder", -1).Long("RowCount", Rows).Put("HasNulls", HasBlanks)
+            .Int("OriginalMinSegmentDataID", OnlyBlanks || words && Rows == 0 ? int.MinValue : ColumnNumbers.Blank).Long("RLESortOrder", -1).Long("RowCount", Rows).Put("HasNulls", HasBlanks)
             .Long("RLERuns", Runs).Long("OthersRLERuns", Packed);
 
         /// <summary>The statistics of a segment.</summary>

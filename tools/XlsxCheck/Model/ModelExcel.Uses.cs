@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreeSlate.Xlsx.Model;
 using XlsxCheck.Excel;
 
@@ -13,31 +14,37 @@ sealed partial class ModelExcel
     /// Has Excel open a workbook the engine wrote, tell its model, add a measure, refresh the model and save the workbook; gives what it tells
     /// before and after.
     /// </summary>
+    /// <param name="model">What the model in the workbook is.</param>
+    /// <param name="refreshed">What it is to be when it has been refreshed.</param>
     /// <param name="begin">Told what is to be done next, for a message about what failed.</param>
-    public (List<string> Opened, List<string> Changed) Use(string path, string saveAs, DataModel model, Action<string> begin)
+    public (List<string> Opened, List<string> Changed) Use(string path, string saveAs, DataModel model, DataModel refreshed, Action<string> begin)
     {
         begin("opened");
         dynamic book = excel.Step(() => excel.Open(path));
         try
         {
             begin("asked");
-            List<string> opened = Told();
+            List<string> opened = Told(model);
             begin("changed");
             string[] measure = [model.Tables[0].Name, Added, Count(model.Tables[0].Name), "whole:true"];
             excel.Step(() => { AddMeasure(book, measure); return 0; });
             begin("refreshed");
+            Dictionary<string, DateTime> before = Filled(book);
             excel.Step(() => { book.Model.Refresh(); return 0; });
             excel.WaitReady();
-            List<string> changed = Told();
+            Dictionary<string, DateTime> after = Filled(book);
+            if (model.Tables.FirstOrDefault(t => t.SourceKind is ModelSourceKind.Worksheet or ModelSourceKind.Query && after[t.Name] <= before[t.Name]) is { } left)
+                throw new InvalidOperationException($"Excel gave the table {left.Name} no rows.");
+            List<string> changed = Told(refreshed);
             begin("saved");
             excel.Step(() => { book.SaveAs(Filename: saveAs, FileFormat: OpenXmlWorkbook, AddToMru: false); return 0; });
             begin("read again");
             return (opened, changed);
 
-            List<string> Told()
+            List<string> Told(DataModel of)
             {
                 List<string> facts = Facts(book);
-                facts.AddRange((List<string>)Uses(book, model));
+                facts.AddRange((List<string>)Uses(book, of));
                 return facts;
             }
         }
@@ -46,6 +53,14 @@ sealed partial class ModelExcel
             if (!excel.Broken)
                 ExcelSession.Close(book);
         }
+    }
+
+    /// <summary>When each table last got its rows. Excel says nothing where a refresh fails; only this stays as it was then.</summary>
+    Dictionary<string, DateTime> Filled(dynamic book)
+    {
+        var connection = excel.Step<object>(() => book.Model.DataModelConnection.ModelConnection.ADOConnection);
+        var (_, rows) = excel.Step(() => Rows(connection, "SELECT [CUBE_NAME],[LAST_DATA_UPDATE] FROM $SYSTEM.MDSCHEMA_CUBES WHERE [CUBE_SOURCE]=2"));
+        return rows.ToDictionary(r => ((string)r[0]!)[1..], r => (DateTime)r[1]!);
     }
 
     /// <summary>What Excel's engine answers by the indexes of a model that is open, in the lines of <see cref="ModelUses"/>.</summary>
@@ -59,12 +74,12 @@ sealed partial class ModelExcel
             foreach (var column in table.Columns)
             {
                 if (ModelUses.IsAsked(column))
-                    facts.Add(ModelUses.Order(column.ToString(), Members(connection, $"{Name(table.Name)}.{Name(column.Name)}.{Name(column.Name)}", column.Type)));
+                    facts.Add(ModelUses.Order(column, Members(connection, $"{Name(table.Name)}.{Name(column.Name)}.{Name(column.Name)}", column.Type)));
             }
             foreach (var hierarchy in table.Hierarchies)
             {
                 foreach (var (name, column) in hierarchy.Levels)
-                    facts.Add(ModelUses.Level(hierarchy.ToString(), name, Members(connection, $"{Name(table.Name)}.{Name(hierarchy.Name)}.{Name(name)}", column.Type)));
+                    facts.Add(ModelUses.Level(hierarchy.ToString(), name, Members(connection, $"{Name(table.Name)}.{Name(hierarchy.Name)}.{Name(name)}", column.Type).Select(ModelUses.Member)));
             }
         }
         foreach (var relationship in model.Relationships)
@@ -84,25 +99,39 @@ sealed partial class ModelExcel
     }
 
     /// <summary>The members of a level in MDX, the language field lists and pivot tables ask in: they stand in the order the file keeps.</summary>
-    List<string> Members(object connection, string level, ModelType type)
+    List<ModelValue> Members(object connection, string level, ModelType type)
     {
         var (names, rows) = excel.Step(() => Rows(connection, $"SELECT {{[Measures].DefaultMember}} ON 0, {level}.ALLMEMBERS DIMENSION PROPERTIES MEMBER_KEY ON 1 FROM [Model]"));
         var key = names.FindLastIndex(n => n.EndsWith("[MEMBER_KEY]", StringComparison.Ordinal));
+        if (key < 0 && rows.Count == 0)
+            return [];
         if (key < 0)
             throw new InvalidOperationException("Members come without keys: " + string.Join(' ', names));
         return [.. rows.Select(r => Key(r[key] as string, type))];
     }
 
     /// <summary>A key comes as a text in American notation: "2.5", "1/31/2024 1:30:00 PM", "True".</summary>
-    static string Key(string? key, ModelType type) => key == null ? "~" : type switch
+    static ModelValue Key(string? key, ModelType type) => key == null ? ModelValue.Blank : type switch
     {
-        ModelType.WholeNumber => key,
-        ModelType.DecimalNumber => ModelFacts.Text(double.Parse(key, Plain)),
-        ModelType.Currency => ModelFacts.Text(decimal.Parse(key, Plain)),
-        ModelType.Date => ModelFacts.Text(DateTime.Parse(key, Plain)),
-        ModelType.TrueFalse => key == "True" ? "true" : "false",
-        _ => ModelFacts.Text(key),
+        ModelType.WholeNumber => ModelValue.Of(long.Parse(key, Plain)),
+        ModelType.DecimalNumber => ModelValue.Of(key switch
+        {
+            "inf" => double.PositiveInfinity,
+            "-inf" => double.NegativeInfinity,
+            _ => key.Contains("nan", StringComparison.Ordinal) ? double.NaN : double.Parse(key, Plain),
+        }),
+        ModelType.Currency => ModelValue.OfMoney(decimal.ToOACurrency(decimal.Parse(key, Plain))),
+        ModelType.Date => ModelValue.OfDate(Time(key).ToOADate()),
+        ModelType.TrueFalse => ModelValue.Of(key == "True"),
+        _ => ModelValue.Of(key),
     };
+
+    /// <summary>A date with its time; of the first day of all only the time is told: "12:00:00 PM".</summary>
+    static DateTime Time(string key)
+    {
+        var time = DateTime.Parse(key, Plain, DateTimeStyles.NoCurrentDateDefault);
+        return time.Year == 1 ? DateTime.FromOADate(0) + time.TimeOfDay : time;
+    }
 
     static string Text(object? value, ModelType type) => type switch
     {

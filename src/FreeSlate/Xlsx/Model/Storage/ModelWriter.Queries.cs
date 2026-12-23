@@ -57,11 +57,11 @@ sealed partial class ModelWriter
             ? new WrittenDefinition(group, DefinitionText.Read(group.Files.Find(WrittenDefinition.IsDefinition) ?? throw new InvalidDataException("The data model has no definition of its view.")), "DataSourceView")
             : new WrittenDefinition((BackupGroup.DataSourceView, "DataSourceView"), Definitions.DataSourceView(database, Locale(), SourceOf(asked[0]), now), $"{owner.Folder}\\{Definitions.View}.0.dsv.xml", owner.Folder);
         if (cube.Object.Child("Source") == null)
-            cube.Object.Child("EstimatedRows")!.AddAfterSelf(Definitions.OfView());
+            cube.Object.Need("EstimatedRows").AddAfterSelf(Definitions.OfView());
         if (Definitions.Tables(view.Object) is not { } list)
             return group;
 
-        var listed = list.Elements().ToDictionary(Definitions.ViewName, StringComparer.Ordinal);
+        var listed = list.Elements().GroupBy(Definitions.ViewName, StringComparer.Ordinal).ToDictionary(t => t.Key, t => t.First(), StringComparer.Ordinal);
         foreach (var gone in stored?.Tables.Where(t => !tables.Exists(w => w.Id == t.Id)) ?? [])
         {
             if (listed.Remove(gone.Id, out var element))

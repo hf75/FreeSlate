@@ -27,17 +27,19 @@ sealed class ModelMade : IDisposable
         ("english", m => m.English()),
         ("pivot", m => m.Pivot()),
         ("texts", m => m.Texts()),
+        ("words", m => m.Words()),
+        ("long", m => m.Long()),
         ("rows", m => m.Rows()),
         ("wide", m => m.Wide()),
     ];
 
     public static IEnumerable<string> Names => All.Select(a => a.Name);
 
-    ModelMade(string name) => Name = name;
+    ModelMade(string name, Workbook? book = null, DataModel? model = null) => (Name, Book, Model) = (name, book ?? Workbook.Create("Start"), model ?? new DataModel { Language = 1031 });
 
     public string Name { get; }
-    public Workbook Book { get; } = Workbook.Create("Start");
-    public DataModel Model { get; } = new() { Language = 1031 };
+    public Workbook Book { get; }
+    public DataModel Model { get; }
 
     /// <summary>Makes one of the workbooks and puts its model into it.</summary>
     public static ModelMade Of(string name)
@@ -45,6 +47,18 @@ sealed class ModelMade : IDisposable
         var made = new ModelMade(name);
         All.First(a => a.Name == name).Fill(made);
         made.Book.WriteModel(made.Model);
+        return made;
+    }
+
+    /// <summary>The workbook of a script with more in the model Excel made: a table, relationships, orders, levels, calculated columns, a key figure.</summary>
+    public static ModelMade More(string name, Workbook book)
+    {
+        var made = new ModelMade(name, book, book.ReadModel()!);
+        if (name == "star")
+            made.MoreOfStar();
+        else
+            made.MoreOfQueries();
+        book.WriteModel(made.Model);
         return made;
     }
 
@@ -63,8 +77,11 @@ sealed class ModelMade : IDisposable
             var rows = table.Rows - (without && table.SourceKind != ModelSourceKind.None && table.Rows > 0 ? 1 : 0);
             foreach (var column in table.Columns)
             {
-                var added = other.AddColumn(column.Name, ModelData.From(column.Type, Enumerable.Range(0, rows).Select(row => column.Data[row])));
+                var data = ModelData.From(column.Type, Enumerable.Range(0, rows).Select(row => column.Data[row]));
+                var added = other.AddColumn(column.Name, data);
                 (added.Formula, added.Format, added.Description, added.Hidden, added.Category, added.Source) = (column.Formula, column.Format, column.Description, column.Hidden, column.Category, column.Source);
+                if (added.Formula != null)
+                    added.Data = data; // what a formula gives is kept as it is, blanks at the end of texts too
                 columns.Add(column, added);
             }
             foreach (var column in table.Columns.Where(c => c.SortBy != null))
@@ -87,6 +104,32 @@ sealed class ModelMade : IDisposable
         return copy;
     }
 
+    /// <summary>
+    /// The model as Excel sees it, which does not know the key figures this engine writes: measures nobody sees tell goal, state and trend. Nor does
+    /// it know the formula of a table.
+    /// </summary>
+    public static DataModel SeenByExcel(DataModel of)
+    {
+        if (of.Measures.All(m => m.Kpi == null) && of.Tables.All(t => t.Formula == null))
+            return of;
+        var copy = Copy(of);
+        foreach (var table in copy.Tables)
+            table.Formula = null;
+        foreach (var measure in copy.Measures.Where(m => m.Kpi != null).ToList())
+        {
+            var kpi = measure.Kpi!;
+            foreach (var (part, formula, format) in ((string, string, string)[])[("Goal", kpi.Target, kpi.TargetFormat), ("Status", kpi.Status, ""), ("Trend", kpi.Trend, "")])
+            {
+                if (formula.Length == 0)
+                    continue;
+                var helper = measure.Table.AddMeasure($"_{measure.Name} {part}", formula);
+                (helper.Hidden, helper.Format) = (true, format);
+            }
+            measure.Kpi = null;
+        }
+        return copy;
+    }
+
     /// <summary>A table of the model, with its rows on a sheet too unless it comes from nowhere: 'text, d2024-01-31, true, $1.5, x00FF, numbers.</summary>
     ModelTable Table(string name, string headers, string[] rows, bool loose = false)
     {
@@ -103,7 +146,7 @@ sealed class ModelMade : IDisposable
             return table;
         table.SourceKind = ModelSourceKind.Worksheet;
         table.Source = name;
-        var sheet = Book.AddSheet(name);
+        var sheet = Book.AddSheet(name[..Math.Min(name.Length, 31)]);
         for (var i = 0; i < titles.Length; i++)
         {
             sheet[0, i] = titles[i];
@@ -165,6 +208,37 @@ sealed class ModelMade : IDisposable
         sales.AddMeasure("Shipped later", "CALCULATE([Revenue],USERELATIONSHIP(Sales[Shipped],Dates[Date]))").Format = "#,0.00 %;-#,0.00 %;#,0.00 %";
         customers.AddMeasure("Who bought", "DISTINCTCOUNT(Sales[Customer])").Hidden = true;
         items.AddMeasure("It's 100 % [of] a;b", "1").Format = "0";
+    }
+
+    void MoreOfStar()
+    {
+        ModelTable sales = Model["Sales"]!, customers = Model["Customers"]!, products = Model["Products"]!, dates = Model["Dates"]!;
+        var countries = Table("Countries", "Country Language", ["'France 'fr", "'Germany 'de", "'Norway 'no"]);
+        Model.Relate(customers["Country"]!, countries["Country"]!);
+        Model.Relate(sales["Shipped"]!, dates["Date"]!, active: false);
+        Model.Relationships.First(r => r.To == products["Code"]).Active = false;
+        sales.AddMeasure("Shipped later", "CALCULATE([Revenue],USERELATIONSHIP(Sales[Shipped],Dates[Date]))");
+        Model.Measure("Orders")!.Kpi = new ModelKpi { Target = "200", Status = "IF([Orders]>200,1,-1)", StatusPicture = "Traffic Light - Single" };
+        Computed(sales, "Amount", "Sales[Quantity]*Sales[Price]", ModelType.DecimalNumber, row => ModelValue.Of(sales["Quantity"]!.Data[row].Whole * sales["Price"]!.Data[row].Number));
+        sales["Price"]!.Format = "#,0.00";
+        products["Name"]!.SortBy = products["Code"];
+        dates["Month"]!.SortBy = dates["MonthNo"];
+        dates.DateColumn = dates["Date"];
+        dates.AddHierarchy("Calendar", dates["Year"]!, dates["Month"]!, dates["Date"]!);
+        customers.Description = "Who buys";
+        customers["City"]!.Category = "City";
+        customers["Key"]!.Hidden = true;
+    }
+
+    void MoreOfQueries()
+    {
+        ModelTable facts = Model["Sales facts"]!, items = Model["Items"]!, groups = Model["Groups"]!;
+        Computed(facts, "Twice", "'Sales facts'[Count]*2", ModelType.WholeNumber, row => ModelValue.Of(facts["Count"]!.Data[row].Whole * 2));
+        facts.AddMeasure("Twice as many", "SUM('Sales facts'[Twice])");
+        items["Name"]!.SortBy = items["Weight"];
+        items.AddHierarchy("Goods", items["Group"]!, items["Name"]!);
+        var chiefs = Table("Chiefs", "Chief Age", ["'Ann 41", "'Bob 52"]);
+        Model.Relate(groups["Chief"]!, chiefs["Chief"]!);
     }
 
     void Chain()
@@ -231,9 +305,23 @@ sealed class ModelMade : IDisposable
         Computed(sales, "Big", "IF(Sales[Count]>2,Sales[Count])", ModelType.WholeNumber, row => sales["Count"]!.Data[row] is { Whole: > 2 } count ? count : ModelValue.Blank);
         Computed(sales, "Late", "Sales[Shipped]>Sales[Date]", ModelType.TrueFalse, row => ModelValue.Of(sales["Shipped"]!.Data[row].Number > sales["Date"]!.Data[row].Number));
         Computed(sales, "Next", "Sales[Date]+1", ModelType.Date, row => ModelValue.OfDate(sales["Date"]!.Data[row].Number + 1));
+        // Calculated columns may be what a relationship goes by, and what another is sorted by, only not one they are calculated of: Excel's engine
+        // takes that for a circle and answers nothing about such a model.
+        var items = Table("Items", "Name Group", ["'ink 'Office", "'pen 'Office", "'tea 'Food"]);
+        Computed(items, "Key", "UPPER(Items[Name])", ModelType.Text, row => ModelValue.Of(items["Name"]!.Data[row].Text.ToUpperInvariant()));
+        Computed(items, "Place", "SWITCH(Items[Name],\"tea\",1,\"pen\",2,3)", ModelType.WholeNumber, row => ModelValue.Of(items["Name"]!.Data[row].Text switch { "tea" => 1L, "pen" => 2, _ => 3 }));
+        items["Key"]!.SortBy = items["Place"];
+        items["Place"]!.Hidden = true;
+        Model.Relate(sales["Upper"]!, items["Key"]!);
+        Table("Many", "Item Count", ["'Tea 7", "'Ink 12"], loose: true).Formula = "SELECTCOLUMNS(FILTER(Sales,Sales[Count]>5),\"Item\",Sales[Item],\"Count\",Sales[Count])";
+    }
 
-        static void Computed(ModelTable table, string name, string formula, ModelType type, Func<int, ModelValue> value) =>
-            table.AddColumn(name, ModelData.From(type, Enumerable.Range(0, table.Rows).Select(value))).Formula = formula;
+    /// <summary>A calculated column with its values, so that the calculation of this engine has no part in what is checked.</summary>
+    static void Computed(ModelTable table, string name, string formula, ModelType type, Func<int, ModelValue> value)
+    {
+        var column = table.AddColumn(name, ModelData.From(type, Enumerable.Repeat(ModelValue.Blank, table.Rows)));
+        column.Formula = formula;
+        column.Data = ModelData.From(type, Enumerable.Range(0, table.Rows).Select(value));
     }
 
     void Calendar()
@@ -260,6 +348,26 @@ sealed class ModelMade : IDisposable
         none.AddColumn("Whole", ModelData.Empty(ModelType.WholeNumber));
         none.AddColumn("Text", ModelData.Empty(ModelType.Text));
         none.AddMeasure("Rows", "COUNTROWS(None)");
+    }
+
+    /// <summary>Columns Excel refuses to take from a sheet, for what their names mean, and one whose other name is taken. Calculated texts keep blanks at their end.</summary>
+    void Words()
+    {
+        var words = Table("Words", "Key0 Key2 LCID1033 Member_Key Catalog_Name Cube_Name Is_PlaceholderMember Name Name_", ["1 2 3 4 5 6 7 'a 'b", "2 3 4 5 6 7 8 'c 'd"]);
+        Computed(words, "Key3", "Words[Name]&\" \"", ModelType.Text, row => ModelValue.Of(words["Name"]!.Data[row].Text + " "));
+    }
+
+    /// <summary>Names as long as Excel takes them, of tables that begin alike too, whose rows are counted by measures with shorter names.</summary>
+    void Long()
+    {
+        string Name(char first, int length) => string.Concat(Enumerable.Range(0, length).Select(i => (char)('a' + (first - 'a' + i) % 26)));
+        ModelTable sales = Table(Name('a', 90), $"Key {Name('b', 100)}", ["1 2", "2 3", "2 5"]), items = Table(Name('c', 100), $"Key {Name('d', 100)}", ["1 'a", "2 'b"]);
+        foreach (var length in (int[])[89, 100, 99])
+            Table(Name('a', length), "Whole", ["1", "2", "3"], loose: true);
+        Model.Relate(sales["Key"]!, items["Key"]!);
+        items.AddHierarchy(Name('e', 100)).Levels.AddRange([new ModelLevel(Name('f', 100), items[Name('d', 100)]!), new ModelLevel("Key", items["Key"]!)]);
+        sales.AddMeasure(Name('g', 255), $"SUM('{sales.Name}'[{Name('b', 100)}])");
+        sales.AddMeasure(Name('h', 247), $"[{Name('g', 255)}]*2").Kpi = new ModelKpi { Target = "20", Status = $"IF([{Name('g', 255)}]>5,1,-1)", StatusPicture = "Traffic Light - Single" };
     }
 
     void English()

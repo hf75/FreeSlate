@@ -23,7 +23,7 @@ static class ModelParts
     /// <summary>The numbers of the extensions of the workbook part and of a connection.</summary>
     const string ListExtension = "{FCE2AD5D-F65C-4FA6-A056-5C36A1767C68}", ConnectionExtension = "{DE250136-89BD-433C-8126-D09CA5730AF9}";
 
-    static readonly XNamespace X15 = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main";
+    static readonly XNamespace X15 = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main", X16 = "http://schemas.microsoft.com/office/spreadsheetml/2014/11/main";
 
     /// <summary>What connection strings call the model, and the connection that stands for it in every workbook with one.</summary>
     public const string ModelConnection = "ThisWorkbookDataModel";
@@ -81,21 +81,23 @@ static class ModelParts
     /// yet get one named as Excel names them ("WorksheetConnection_Sales", "Query - Sales").
     /// </summary>
     /// <param name="root">What the workbook part says, to be changed; the caller writes it.</param>
+    /// <returns>Whether the workbook part says something else than before.</returns>
     /// <exception cref="InvalidOperationException">Excel would not take the model.</exception>
-    public static void Write(OpcPackage package, string workbook, XElement root, DefinedNames names, DataModel? model)
+    public static bool Write(OpcPackage package, string workbook, XElement root, DefinedNames names, DataModel? model)
     {
-        Settle(package, workbook, root, names, model);
+        var changed = Settle(package, workbook, root, names, model);
         if (model == null)
         {
             if (package.FirstRelationship(workbook, Kind) is { External: false } relationship)
                 SheetParts.Remove(package, workbook, relationship);
-            return;
+            return changed;
         }
         var bytes = ModelFile.Write(model);
         if (PartOf(package, workbook) is not { } part)
             SheetParts.Add(package, workbook, "/xl/model/item.data", bytes, Relationships + Kind, ContentType);
         else if (!package.ReadBytes(part).AsSpan().SequenceEqual(bytes))
             package.Replace(part, bytes);
+        return changed;
     }
 
     /// <summary>Puts the model itself among the parts to be saved, or takes it out, as <see cref="Write"/> puts it into the package.</summary>
@@ -118,15 +120,14 @@ static class ModelParts
     /// <summary>
     /// Brings what the workbook says of the model in step with it, but for the model's own part: the list of its tables, the connections, the names.
     /// </summary>
-    /// <returns>Whether something was not as it had to be.</returns>
+    /// <returns>Whether the workbook part says something else than before.</returns>
     public static bool Settle(OpcPackage package, string workbook, XElement root, DefinedNames names, DataModel? model)
     {
         var main = root.Name.Namespace;
-        var said = List(root)?.ToString(SaveOptions.DisableFormatting);
         var before = List(root)?.Element(X15 + "modelTables")?.Elements(X15 + "modelTable").ToList() ?? [];
         var document = Connections(package, workbook) ?? new XDocument(new XElement(main + "connections"));
         var connections = document.Root!;
-        var was = connections.ToString(SaveOptions.DisableFormatting);
+        string was = connections.ToString(SaveOptions.DisableFormatting), said = Listed();
         // The model knows the connections of its queries by name.
         foreach (var table in model?.Tables ?? [])
             Name(table, connections);
@@ -163,9 +164,9 @@ static class ModelParts
             Put(root, model);
         }
 
-        var other = List(root)?.ToString(SaveOptions.DisableFormatting) != said;
+        var changed = Listed() != said;
         if (connections.ToString(SaveOptions.DisableFormatting) == was)
-            return other;
+            return changed;
         var place = package.FirstRelationship(workbook, "connections") is { External: false } known ? known : null;
         if (!connections.HasElements)
         {
@@ -176,7 +177,9 @@ static class ModelParts
             package.Replace(place.Target, PackageParts.Bytes(document));
         else
             SheetParts.Add(package, workbook, "/xl/connections.xml", PackageParts.Bytes(document), Relationships + "connections", ConnectionsType);
-        return true;
+        return changed;
+
+        string Listed() => List(root)?.ToString(SaveOptions.DisableFormatting) ?? "";
     }
 
     /// <summary>Gives a table that has no connection the name of one there is not yet.</summary>
@@ -273,9 +276,32 @@ static class ModelParts
             new XAttribute("toTable", r.To.Table.Name), new XAttribute("toColumn", r.To.Name))).ToList();
         if (active.Count > 0)
             list.AddFirst(new XElement(X15 + "modelRelationships", active));
+        Prune(list, model);
         if (model.Tables.Count > 0)
             list.AddFirst(new XElement(X15 + "modelTables", model.Tables.Select(t => new XElement(X15 + "modelTable", new XAttribute("id", t.Id ?? t.Name), new XAttribute("name", t.Name),
                 new XAttribute("connection", t.Connection ?? ModelConnection)))));
+    }
+
+    /// <summary>
+    /// Takes out what the list says of columns that are gone: which columns Excel made to group the dates of a pivot table by years, quarters and
+    /// months (x16:modelTimeGroupings).
+    /// </summary>
+    static void Prune(XElement list, DataModel model)
+    {
+        foreach (var groupings in list.Descendants(X16 + "modelTimeGroupings").ToList())
+        {
+            foreach (var grouping in groupings.Elements(X16 + "modelTimeGrouping").ToList())
+            {
+                var table = model[(string?)grouping.Attribute("tableName") ?? ""];
+                if (table?[(string?)grouping.Attribute("columnName") ?? ""] == null)
+                    grouping.Remove();
+                else
+                    grouping.Elements(X16 + "calculatedTimeColumn").Where(c => table[(string?)c.Attribute("columnName") ?? ""] == null).Remove();
+            }
+            // An extension with nothing in it, or the list of them, is not written.
+            for (var empty = groupings; empty != list && !empty.HasElements && empty.Parent is { } parent; empty = parent)
+                empty.Remove();
+        }
     }
 
     /// <summary>The workbook part's x15:dataModel; null where there is none.</summary>

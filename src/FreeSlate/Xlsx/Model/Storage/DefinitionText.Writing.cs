@@ -6,7 +6,7 @@ namespace FreeSlate.Xlsx.Model.Storage;
 
 static partial class DefinitionText
 {
-    static readonly XmlWriterSettings Bare = new() { OmitXmlDeclaration = true, CheckCharacters = false, Encoding = new UTF8Encoding(false), NewLineHandling = NewLineHandling.None };
+    static readonly XmlWriterSettings Bare = new() { OmitXmlDeclaration = true, CheckCharacters = false, Encoding = new UTF8Encoding(false), NewLineHandling = NewLineHandling.Entitize };
 
     /// <summary>The bytes of a definition's file.</summary>
     public static byte[] ToFile(XElement definition)
@@ -15,6 +15,16 @@ static partial class DefinitionText
         using (var writer = XmlWriter.Create(result, Bare))
             definition.WriteTo(writer);
         return result.ToArray();
+    }
+
+    /// <summary>An element every definition of Excel's has; put in at the end where a damaged file lacks it.</summary>
+    public static XElement Need(this XElement of, string name)
+    {
+        if (of.Child(name) is { } known)
+            return known;
+        var added = Definitions.New(name);
+        of.Add(added);
+        return added;
     }
 
     /// <summary>
@@ -53,7 +63,7 @@ static partial class DefinitionText
     {
         var notes = of.Child("Annotations");
         if (notes == null)
-            of.Child(behind)!.AddAfterSelf(notes = Definitions.New("Annotations"));
+            of.Need(behind).AddAfterSelf(notes = Definitions.New("Annotations"));
         var note = Definitions.Note(name, value);
         if (notes.Elements().FirstOrDefault(n => n.Text("Name") == name) is { } known)
             known.ReplaceWith(note);

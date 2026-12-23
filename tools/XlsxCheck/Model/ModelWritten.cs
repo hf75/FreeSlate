@@ -18,11 +18,13 @@ static class ModelWritten
 
     /// <param name="Name">
     /// made/star is one the engine made, again/star the workbook of the script star with its model written anew, anew/star the same with its
-    /// connections, names and the list of its tables made anew too, and without the last row of each table.
+    /// connections, names and the list of its tables made anew too, and without the last row of each table; less/star is the workbook without the
+    /// second table of its model, last/star with the last only, more/star with more of all kinds in it; kept/star is Excel's own workbook, to see
+    /// what comes of that (only when asked for).
     /// </param>
     /// <param name="Facts">What the model says as it is written.</param>
-    /// <param name="Refreshed">What it is to say when Excel has asked for its rows again.</param>
-    sealed record Written(string Name, string File, string Saved, DataModel Model, List<string> Facts, List<string> Refreshed);
+    /// <param name="Refreshed">The model as it is to be when Excel has asked for its rows again.</param>
+    sealed record Written(string Name, string File, string Saved, DataModel Model, List<string> Facts, DataModel Refreshed, List<string> RefreshedFacts);
 
     public static int Run(List<string> names, bool verbose)
     {
@@ -30,7 +32,9 @@ static class ModelWritten
         Directory.CreateDirectory(folder);
         var scripts = ModelScript.All([]).Where(s => File.Exists(s.Workbook)).Select(s => s.Name).ToList();
         var all = ModelMade.Names.Select(n => "made/" + n).Concat(scripts.Select(n => "again/" + n)).Concat(scripts.Select(n => "anew/" + n))
-            .Where(n => names.Count == 0 ? !n.EndsWith("/million", StringComparison.Ordinal) : names.Contains(n) || names.Contains(n[..n.IndexOf('/')])).ToList();
+            .Concat(scripts.Where(n => n is "star" or "queries").SelectMany(n => (string[])["less/" + n, "last/" + n, "more/" + n]))
+            .Where(n => names.Count == 0 ? !n.EndsWith("/million", StringComparison.Ordinal) : names.Contains(n) || names.Contains(n[..n.IndexOf('/')]))
+            .Concat(names.Where(n => n.StartsWith("kept/", StringComparison.Ordinal))).ToList();
         var results = new SortedDictionary<string, string>(StringComparer.Ordinal);
         var waiting = new Queue<Written>();
         foreach (var name in all)
@@ -80,12 +84,37 @@ static class ModelWritten
         var file = Path.Combine(folder, name.Replace('/', '-') + ".xlsx");
         var saved = Path.Combine(folder, name.Replace('/', '-') + "-saved.xlsx");
         DataModel model;
-        List<string>? refreshed = null;
+        DataModel? refreshed = null;
         if (name.StartsWith("made/", StringComparison.Ordinal))
         {
             using var made = ModelMade.Of(name[(name.IndexOf('/') + 1)..]);
             made.Book.Save(file);
             model = made.Model;
+        }
+        else if (name[..5] == "kept/")
+        {
+            File.Copy(ModelScript.All([name[5..]])[0].Workbook, file, true);
+            using var book = Workbook.Open(file);
+            model = book.ReadModel()!;
+        }
+        else if (name[..5] == "more/")
+        {
+            using var made = ModelMade.More(name[5..], Workbook.Open(ModelScript.All([name[5..]])[0].Workbook));
+            made.Book.Save(file);
+            model = made.Model;
+        }
+        else if (name[..5] is "less/" or "last/")
+        {
+            using var book = Workbook.Open(ModelScript.All([name[5..]])[0].Workbook);
+            model = book.ReadModel()!;
+            foreach (var table in name[..5] == "less/" ? [model.Tables[1]] : model.Tables.SkipLast(1).ToList())
+            {
+                foreach (var measure in model.Measures.Where(m => m.Formula.Contains(table.Name, StringComparison.OrdinalIgnoreCase)).ToList())
+                    measure.Table.Remove(measure);
+                model.Remove(table);
+            }
+            book.WriteModel(model);
+            book.Save(file);
         }
         else
         {
@@ -95,7 +124,7 @@ static class ModelWritten
             model = ModelMade.Copy(whole, anew);
             if (anew)
             {
-                refreshed = Facts(whole);
+                refreshed = whole;
                 book.WriteModel(null);
                 foreach (var table in model.Tables)
                     table.Connection = null;
@@ -103,11 +132,36 @@ static class ModelWritten
             book.WriteModel(model);
             book.Save(file);
         }
-        var facts = Facts(model);
-        return new Written(name, file, saved, model, facts, refreshed ?? facts);
+        refreshed = Refreshed(refreshed ?? model);
+        return new Written(name, file, saved, model, Facts(model), refreshed, Facts(refreshed));
 
-        static List<string> Facts(DataModel model) => [.. ModelFacts.Of(model), .. ModelUses.Of(model)];
+        static List<string> Facts(DataModel of) => [.. ModelFacts.Of(ModelMade.SeenByExcel(of)), .. ModelUses.Of(of)];
     }
+
+    /// <summary>
+    /// What a refresh makes of a model, measured on Excel's own workbooks: a table of a sheet has a row even where nothing is in it, and an amount of
+    /// money becomes a decimal number, which is what a sheet and a query give.
+    /// </summary>
+    static DataModel Refreshed(DataModel model)
+    {
+        var refreshed = ModelMade.Copy(model);
+        foreach (var table in refreshed.Tables.Where(t => t.SourceKind != ModelSourceKind.None && t.Formula == null).ToList())
+        {
+            var isEmpty = table is { Rows: 0, SourceKind: ModelSourceKind.Worksheet };
+            foreach (var column in table.Columns.Where(c => c.Formula == null).ToList())
+            {
+                if (isEmpty)
+                    column.Data = ModelData.From(column.Type, [ModelValue.Blank]);
+                else if (column.Type == ModelType.Currency)
+                    column.Data = ModelData.From(ModelType.DecimalNumber, Enumerable.Range(0, table.Rows).Select(row => column.Data[row] is { IsBlank: false } money ? ModelValue.Of(money.Whole / 10000.0) : ModelValue.Blank));
+            }
+        }
+        return refreshed;
+    }
+
+    /// <summary>What can be compared after a refresh: the table of the workbook "invoices" counts the days until today.</summary>
+    static List<string> OfToday(string name, List<string> facts) =>
+        name.EndsWith("/invoices", StringComparison.Ordinal) ? facts.FindAll(f => !f.StartsWith("values ", StringComparison.Ordinal) && !f.StartsWith("row ", StringComparison.Ordinal) && !f.StartsWith("order ", StringComparison.Ordinal)) : facts;
 
     /// <param name="spoiled">Whether Excel refused the model: it then refuses all others until it starts again.</param>
     static string Ask(ExcelSession excel, Written written, bool verbose, out bool spoiled)
@@ -118,17 +172,18 @@ static class ModelWritten
         try
         {
             File.Delete(written.Saved);
-            var (opened, changed) = asked.Use(written.File, written.Saved, written.Model, what => step = what);
+            var (opened, changed) = asked.Use(written.File, written.Saved, written.Model, written.Refreshed, what => step = what);
             var result = ModelCommand.Compare(written.Name + " opened", opened, written.Facts, verbose);
             if (result != "ok")
                 return "opened: " + result;
             var table = written.Model.Tables[0].Name;
-            result = ModelCommand.Compare(written.Name + " changed", changed, [.. written.Refreshed, ModelFacts.Measure(table, ModelExcel.Added, "#,0", false, "", ModelExcel.Count(table))], verbose);
+            List<string> wanted = [.. written.RefreshedFacts, ModelFacts.Measure(table, ModelExcel.Added, "#,0", false, "", ModelExcel.Count(table))];
+            result = ModelCommand.Compare(written.Name + " changed", OfToday(written.Name, changed), OfToday(written.Name, wanted), verbose);
             if (result != "ok")
                 return "changed and refreshed: " + result;
             using var book = Workbook.Open(written.Saved);
             var again = book.ReadModel()!;
-            result = ModelCommand.Compare(written.Name + " saved", changed, [.. ModelFacts.Of(again), .. ModelUses.Of(again)], verbose);
+            result = ModelCommand.Compare(written.Name + " saved", changed, [.. ModelFacts.Of(ModelMade.SeenByExcel(again)), .. ModelUses.Of(again)], verbose);
             return result == "ok" ? "ok" : "saved by Excel: " + result;
         }
         catch (Exception e) when (ModelExcel.IsFailure(e) || e is InvalidDataException)

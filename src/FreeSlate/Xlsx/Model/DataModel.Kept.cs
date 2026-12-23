@@ -34,7 +34,7 @@ public sealed partial class DataModel
         relationships.Clear();
         foreach (var (relationship, active) in kept.Relationships)
         {
-            relationship.Active = active;
+            relationship.Restore(active);
             relationships.Add(relationship);
         }
         Version = kept.Version;

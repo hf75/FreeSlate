@@ -12,7 +12,7 @@ sealed class ModelCommand : ICheckCommand
 {
     public string Name => "model";
 
-    public string Help => "model [names…]            data models: Excel's, read, against its answers; model make [names…] [--redo] has Excel make and tell them; model write [names…] has it open the engine's";
+    public string Help => "model [names…]            data models: Excel's, read, against its answers; model make [names…] [--redo] has Excel make and tell them; model write [names…] has it open the engine's; model corpora those of other projects' workbooks";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -20,6 +20,8 @@ sealed class ModelCommand : ICheckCommand
             return Make(words[1..], options.Contains("--redo"));
         if (words is ["write", ..] && OperatingSystem.IsWindows())
             return ModelWritten.Run(words[1..], options.Contains("--verbose"));
+        if (words is ["corpora"] && OperatingSystem.IsWindows())
+            return Corpora(options.Contains("--verbose"));
         return Read(words, options.Contains("--verbose"));
     }
 
@@ -48,6 +50,8 @@ sealed class ModelCommand : ICheckCommand
             {
                 var facts = ModelFacts.Of(ModelFile.Read(Part(script.Workbook)));
                 results[script.Name] = Compare(script.Name, answers, facts, verbose);
+                if (results[script.Name] == "ok" && Touched(script.Workbook) is { Count: > 0 } touched)
+                    results[script.Name] = "written back as it is, it changes " + string.Join(", ", touched);
                 if (verbose)
                     Console.WriteLine($"  {script.Name}: {facts.Count} facts in {clock.ElapsedMilliseconds} ms");
             }
@@ -62,6 +66,30 @@ sealed class ModelCommand : ICheckCommand
         return results.Values.Count(r => r != "ok");
     }
 
+    /// <summary>The parts of a workbook that say something else when its model is put into it as it was read.</summary>
+    static List<string> Touched(string workbook)
+    {
+        Dictionary<string, byte[]> plain = Saved(false), written = Saved(true);
+        return [.. plain.Keys.Union(written.Keys).Where(p => !plain.TryGetValue(p, out var a) || !written.TryGetValue(p, out var b) || !a.AsSpan().SequenceEqual(b))];
+
+        Dictionary<string, byte[]> Saved(bool put)
+        {
+            using var book = Workbook.Open(workbook);
+            if (put)
+                book.WriteModel(book.ReadModel());
+            using var parts = new ZipArchive(new MemoryStream(book.ToArray()));
+            var result = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            foreach (var part in parts.Entries)
+            {
+                using var content = part.Open();
+                var bytes = new MemoryStream();
+                content.CopyTo(bytes);
+                result.Add(part.FullName, bytes.ToArray());
+            }
+            return result;
+        }
+    }
+
     public static string Compare(string name, List<string> wanted, List<string> got, bool verbose)
     {
         var missing = wanted.Except(got).ToList();
@@ -73,6 +101,78 @@ sealed class ModelCommand : ICheckCommand
         return missing.Count + other.Count == 0 ? "ok" : $"{missing.Count} facts of Excel's missing, {other.Count} otherwise";
 
         static string Short(string line) => line.Length > 240 ? line[..240] + "…" : line;
+    }
+
+    /// <summary>
+    /// The models in workbooks of other projects, held against what Excel tells of them: as they are, and written anew. What Excel answers is not
+    /// kept: it is their contents.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    static int Corpora(bool verbose)
+    {
+        var folder = Path.Combine(ModelScript.Artifacts, "corpora");
+        Directory.CreateDirectory(folder);
+        string plain = Path.Combine(folder, "plain.xlsx"), anew = Path.Combine(folder, "anew.xlsx");
+        int all = 0, good = 0;
+        using var turn = new ExcelTurn();
+        turn.WaitOne();
+        try
+        {
+            using var excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(170) };
+            foreach (var name in Repo.Workbooks().Where(n => IsPlain(n) && HasModel(Repo.File(n))))
+            {
+                all++;
+                string result;
+                try
+                {
+                    File.Copy(Repo.File(name), plain, true);
+                    var asked = new ModelExcel(excel);
+                    var answers = asked.Ask(plain);
+                    using var book = Workbook.Open(plain);
+                    var model = book.ReadModel()!;
+                    result = Compare(name, answers, ModelFacts.Of(model), verbose);
+                    if (result == "ok" && Touched(plain) is { Count: > 0 } touched)
+                        result = "written back as it is, it changes " + string.Join(", ", touched);
+                    if (result == "ok")
+                    {
+                        book.WriteModel(ModelMade.Copy(model));
+                        book.Save(anew);
+                        result = Compare(name + " anew", asked.Ask(anew), answers, verbose);
+                    }
+                }
+                catch (Exception e) when (ModelExcel.IsFailure(e) || e is InvalidDataException or IOException)
+                {
+                    result = ModelExcel.Reason(e);
+                }
+                good += result == "ok" ? 1 : 0;
+                Console.WriteLine($"  {name}: {result}");
+                if (excel.Broken)
+                    break;
+            }
+        }
+        finally
+        {
+            turn.Release();
+        }
+        Console.WriteLine($"model corpora: {good} of {all} as Excel tells them, as they are and written anew");
+        return all - good;
+
+        // Workbooks with macros are not opened, nor files made to do harm.
+        static bool IsPlain(string name) => name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase)
+            && !new[] { "fuzz", "crash", "cve", "exploit", "poc" }.Any(w => Path.GetFileName(name).Contains(w, StringComparison.OrdinalIgnoreCase));
+
+        static bool HasModel(string file)
+        {
+            try
+            {
+                using var parts = ZipFile.OpenRead(file);
+                return parts.GetEntry("xl/model/item.data") != null;
+            }
+            catch (Exception e) when (e is InvalidDataException or IOException)
+            {
+                return false;
+            }
+        }
     }
 
     [SupportedOSPlatform("windows")]

@@ -19,6 +19,7 @@ sealed partial class ModelWriter
     readonly WrittenDefinition owner, cube, script;
     readonly List<WrittenTable> tables = [];
     readonly List<WrittenRelationship> relationships = [];
+    readonly HashSet<string> counts = new(StringComparer.OrdinalIgnoreCase); // the names of the measures that count rows
 
     /// <summary>A relationship with the numbers of what it joins.</summary>
     sealed record WrittenRelationship(string Id, ModelRelationship Relationship, WrittenTable Many, string ManyColumn, WrittenTable One, string OneColumn);
@@ -46,6 +47,9 @@ sealed partial class ModelWriter
             script = new WrittenDefinition((BackupGroup.Script, "MdxScript"), Definitions.Script(database, now), $"{cube.Folder}\\MdxScript.0.scr.xml", cube.Folder);
         }
 
+        foreach (var measure in stored?.Tables.Where(t => t.MeasureGroup != null).SelectMany(t => DefinitionText.Object(t.MeasureGroup!, "MeasureGroup").Items("Measures")) ?? [])
+            counts.Add(measure.Text("Name"));
+
         // Which numbers there are. The case of letters does not tell files apart.
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var table in model.Tables)
@@ -72,6 +76,24 @@ sealed partial class ModelWriter
     {
         var table = tables.Find(t => t.Table == column.Table);
         return table != null && table.Columns.ContainsKey(column) ? table : throw new InvalidOperationException($"A relationship names the column {column}, which the model does not have.");
+    }
+
+    /// <summary>
+    /// What the measure is called that counts the rows of a table. Excel cuts a name of more than 100 characters to 99, and puts numbers behind
+    /// those that then are the same (measured with tables whose names begin with the same 90 characters).
+    /// </summary>
+    string CountName(string table)
+    {
+        var name = Definitions.Count + table;
+        if (name.Length > DataModel.LongestName)
+            name = name[..(DataModel.LongestName - 1)];
+        var result = name;
+        for (var number = 1; !counts.Add(result); number++)
+        {
+            var end = Text(number);
+            result = name[..Math.Min(name.Length, DataModel.LongestName - end.Length)] + end;
+        }
+        return result;
     }
 
     /// <summary>Gives a table and its columns their numbers and the definitions they start with.</summary>
@@ -117,7 +139,7 @@ sealed partial class ModelWriter
         if (before is { MeasureGroup: { } countsRows, MeasureGroupGroup: { } group })
             measureGroup = new WrittenDefinition(group, countsRows, "MeasureGroup");
         else
-            measureGroup = new WrittenDefinition((BackupGroup.MeasureGroup, "MeasureGroup"), Definitions.MeasureGroup(database, id, table.Name, asked, now), $"{cube.Folder}\\{id}.0.det.xml", $"{cube.Folder}\\{id}.0.det");
+            measureGroup = new WrittenDefinition((BackupGroup.MeasureGroup, "MeasureGroup"), Definitions.MeasureGroup(database, id, table.Name, CountName(table.Name), asked, now), $"{cube.Folder}\\{id}.0.det.xml", $"{cube.Folder}\\{id}.0.det");
         if (before is { Partition: { } source, PartitionGroup: { } part })
             partition = new WrittenDefinition(part, source, "Partition");
         else

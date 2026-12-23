@@ -20,7 +20,8 @@ sealed class ModelDescription
     /// Reads the description of a model in the conceptual schema definition language ([MS-CSDLBI]), which Excel's own field list goes by. It has everything
     /// but formulas; names that are no identifiers stand as captions beside made up ones.
     /// </summary>
-    public static List<ModelDescription> Read(XElement schema, Dictionary<(string, string), string> formulas, List<string> indicators, out List<string> relationships)
+    /// <param name="unseen">The hierarchies nobody sees, which the description does not tell from others.</param>
+    public static List<ModelDescription> Read(XElement schema, Dictionary<(string, string), string> formulas, List<string> indicators, HashSet<string> unseen, out List<string> relationships)
     {
         var tables = new List<ModelDescription>();
         var columns = new Dictionary<(string Table, string Property), string>();
@@ -74,7 +75,7 @@ sealed class ModelDescription
             }
             foreach (var hierarchy in more?.Elements(Edm + "Hierarchy") ?? [])
             {
-                table.facts.Add(() => ModelFacts.Hierarchy(name, Caption(hierarchy), Flag(hierarchy, "Hidden"), About(hierarchy),
+                table.facts.Add(() => ModelFacts.Hierarchy(name, Caption(hierarchy), unseen.Contains($"[{name}].[{Caption(hierarchy)}]"), About(hierarchy),
                     hierarchy.Elements(Edm + "Level").Select(l => (Caption(l), columns[(id, (string)l.Element(Edm + "Source")!.Element(Edm + "PropertyRef")!.Attribute("Name")!)]))));
             }
             tables.Add(table);

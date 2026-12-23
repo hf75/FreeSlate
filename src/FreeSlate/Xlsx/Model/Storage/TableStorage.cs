@@ -15,7 +15,7 @@ enum ColumnRole { None, Seeking, Sought }
 sealed class TableStorage(string table, string folder, bool query)
 {
     // What a column's Settings say it holds: values as they were loaded, those a formula gave, or one of the lists of the small tables.
-    const int Loaded = 0x401, Calculated = 0x2 | 0x400 | 0x800, RelatedRow = 3, NumberToPlace = 5, PlaceToNumber = 7, ParentPlace = 8, FirstChildPlace = 9, LevelNumber = 16, ChildCount = 17;
+    const int Loaded = 0x401, Calculated = Loaded | 0x800, RelatedRow = 3, NumberToPlace = 5, PlaceToNumber = 7, ParentPlace = 8, FirstChildPlace = 9, LevelNumber = 16, ChildCount = 17;
 
     // What a column's ColumnFlags say: that it is one of a table, that rows of another table look for its values, that it numbers the rows.
     const int OfTable = 8, IsSought = 3, NumbersRows = 0x1F;
@@ -114,7 +114,7 @@ sealed class TableStorage(string table, string folder, bool query)
     static StorageObject Partition(string file, int segments) => new StorageObject("XMRawColumnPartitionDataObject", file).Int("DataVersion", 0).Int("Partition", 0).Int("SegmentCount", segments);
 
     static StorageObject Describe(Segments.Statistics statistics, int distinct, int usage, int type, int kind, int hint) =>
-        statistics.Describe(new StorageObject("XMColumnStats").Int("DistinctStates", distinct))
+        statistics.Describe(new StorageObject("XMColumnStats").Int("DistinctStates", distinct), kind == 2)
             .Int("Usage", usage).Put("DBType", type.ToString(System.Globalization.CultureInfo.InvariantCulture), "short").Int("XMType", kind).Int("CompressionType", 0)
             .Long("CompressionParam", 0).Int("EncodingHint", hint).Long("AggCounter", 0).Long("WhereCounter", 0).Long("OrderByCounter", 0);
 
