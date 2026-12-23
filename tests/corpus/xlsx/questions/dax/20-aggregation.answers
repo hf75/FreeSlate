@@ -1,0 +1,638 @@
+# Excel 16.0.20625, model types 914A6D92ECE0
+= SUM(T[Txt])	error formula
+= SUM(T[Int])	whole 1000018
+= SUM(T[Dec])	decimal 10000000009.35001
+= SUM(T[Cur])	currency 100112.25
+= SUM(T[Dat])	date 2526-10-23T06:30:00
+= SUM(T[Log])	error formula
+= AVERAGE(T[Txt])	error formula
+= AVERAGE(T[Int])	decimal 142859.7142857143
+= AVERAGE(T[Dec])	decimal 1428571429.9071443
+= AVERAGE(T[Cur])	currency 14301.75
+= AVERAGE(T[Dat])	decimal 32705.610119047622
+= AVERAGE(T[Log])	error formula
+= AVERAGEA(T[Txt])	decimal 0
+= AVERAGEA(T[Int])	decimal 142859.7142857143
+= AVERAGEA(T[Dec])	decimal 1428571429.9071443
+= AVERAGEA(T[Cur])	currency 14301.75
+= AVERAGEA(T[Dat])	decimal 32705.610119047622
+= AVERAGEA(T[Log])	decimal 0.5
+= MIN(T[Txt])	text ""
+= MIN(T[Int])	whole -7
+= MIN(T[Dec])	decimal -2.5
+= MIN(T[Cur])	currency -3.5
+= MIN(T[Dat])	date 1899-12-30
+= MIN(T[Log])	error formula
+= MAX(T[Txt])	text "Zebra"
+= MAX(T[Int])	whole 1000000
+= MAX(T[Dec])	decimal 10000000000
+= MAX(T[Cur])	currency 99999.9999
+= MAX(T[Dat])	date 2030-01-01
+= MAX(T[Log])	error formula
+= MINA(T[Txt])	whole 0
+= MINA(T[Int])	whole -7
+= MINA(T[Dec])	decimal -2.5
+= MINA(T[Cur])	currency -3.5
+= MINA(T[Dat])	date 1899-12-30
+= MINA(T[Log])	whole 0
+= MAXA(T[Txt])	whole 0
+= MAXA(T[Int])	whole 1000000
+= MAXA(T[Dec])	decimal 10000000000
+= MAXA(T[Cur])	currency 99999.9999
+= MAXA(T[Dat])	date 2030-01-01
+= MAXA(T[Log])	whole 1
+= COUNT(T[Txt])	whole 7
+= COUNT(T[Int])	whole 7
+= COUNT(T[Dec])	whole 7
+= COUNT(T[Cur])	whole 7
+= COUNT(T[Dat])	whole 7
+= COUNT(T[Log])	error formula
+= COUNTA(T[Txt])	whole 7
+= COUNTA(T[Int])	whole 7
+= COUNTA(T[Dec])	whole 7
+= COUNTA(T[Cur])	whole 7
+= COUNTA(T[Dat])	whole 7
+= COUNTA(T[Log])	whole 6
+= COUNTBLANK(T[Txt])	whole 2
+= COUNTBLANK(T[Int])	whole 1
+= COUNTBLANK(T[Dec])	whole 1
+= COUNTBLANK(T[Cur])	whole 1
+= COUNTBLANK(T[Dat])	whole 1
+= COUNTBLANK(T[Log])	whole 2
+= DISTINCTCOUNT(T[Txt])	whole 7
+= DISTINCTCOUNT(T[Int])	whole 7
+= DISTINCTCOUNT(T[Dec])	whole 8
+= DISTINCTCOUNT(T[Cur])	whole 8
+= DISTINCTCOUNT(T[Dat])	whole 7
+= DISTINCTCOUNT(T[Log])	whole 3
+= PRODUCT(T[Txt])	error formula
+= PRODUCT(T[Int])	decimal -0
+= PRODUCT(T[Dec])	decimal -853124.9999999976
+= PRODUCT(T[Cur])	decimal -0
+= PRODUCT(T[Dat])	error formula
+= PRODUCT(T[Log])	error formula
+= GEOMEAN(T[Txt])	error formula
+= GEOMEAN(T[Int])	decimal 0
+= GEOMEAN(T[Dec])	decimal -7.035379421239312
+= GEOMEAN(T[Cur])	currency 0.0000
+= GEOMEAN(T[Dat])	error formula
+= GEOMEAN(T[Log])	error formula
+= MEDIAN(T[Txt])	error formula
+= MEDIAN(T[Int])	variant w5
+= MEDIAN(T[Dec])	decimal 1.5
+= MEDIAN(T[Cur])	currency 2.25
+= MEDIAN(T[Dat])	error formula
+= MEDIAN(T[Log])	error formula
+= STDEV.S(T[Txt])	error formula
+= STDEV.S(T[Int])	decimal 377963.33915946324
+= STDEV.S(T[Dec])	decimal 3779644729.503277
+= STDEV.S(T[Cur])	currency 37789.394
+= STDEV.S(T[Dat])	decimal 22335.034313095985
+= STDEV.S(T[Log])	error formula
+= STDEV.P(T[Txt])	error formula
+= STDEV.P(T[Int])	decimal 349926.0563709809
+= STDEV.P(T[Dec])	decimal 3499271060.5735226
+= STDEV.P(T[Cur])	currency 34986.1805
+= STDEV.P(T[Dat])	decimal 20678.223696173885
+= STDEV.P(T[Log])	error formula
+= VAR.S(T[Txt])	error formula
+= VAR.S(T[Int])	decimal 142856285748.57144
+= VAR.S(T[Dec])	decimal 1.42857142812619E+19
+= VAR.S(T[Cur])	decimal 1428038297.1875334
+= VAR.S(T[Dat])	decimal 498853757.767175
+= VAR.S(T[Log])	error formula
+= VAR.P(T[Txt])	error formula
+= VAR.P(T[Int])	decimal 122448244927.34692
+= VAR.P(T[Dec])	decimal 1.2244897955367344E+19
+= VAR.P(T[Cur])	decimal 1224032826.160743
+= VAR.P(T[Dat])	decimal 427588935.2290071
+= VAR.P(T[Log])	error formula
+= CALCULATE(SUM(One[W]), One[W] = 99)	whole ~
+= CALCULATE(SUM(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(SUM(One[C]), One[W] = 99)	currency ~
+= CALCULATE(SUM(One[T]), One[W] = 99)	date ~
+= CALCULATE(SUM(One[S]), One[W] = 99)	error formula
+= CALCULATE(SUM(One[L]), One[W] = 99)	error formula
+= CALCULATE(AVERAGE(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGE(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGE(One[C]), One[W] = 99)	currency ~
+= CALCULATE(AVERAGE(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGE(One[S]), One[W] = 99)	error formula
+= CALCULATE(AVERAGE(One[L]), One[W] = 99)	error formula
+= CALCULATE(AVERAGEA(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[C]), One[W] = 99)	currency ~
+= CALCULATE(AVERAGEA(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[S]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[L]), One[W] = 99)	decimal ~
+= CALCULATE(MIN(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MIN(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MIN(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MIN(One[T]), One[W] = 99)	date ~
+= CALCULATE(MIN(One[S]), One[W] = 99)	text ~
+= CALCULATE(MIN(One[L]), One[W] = 99)	error formula
+= CALCULATE(MAX(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MAX(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MAX(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MAX(One[T]), One[W] = 99)	date ~
+= CALCULATE(MAX(One[S]), One[W] = 99)	text ~
+= CALCULATE(MAX(One[L]), One[W] = 99)	error formula
+= CALCULATE(MINA(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MINA(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MINA(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MINA(One[T]), One[W] = 99)	date ~
+= CALCULATE(MINA(One[S]), One[W] = 99)	whole ~
+= CALCULATE(MINA(One[L]), One[W] = 99)	whole ~
+= CALCULATE(MAXA(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MAXA(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MAXA(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MAXA(One[T]), One[W] = 99)	date ~
+= CALCULATE(MAXA(One[S]), One[W] = 99)	whole ~
+= CALCULATE(MAXA(One[L]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[D]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[T]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[L]), One[W] = 99)	error formula
+= CALCULATE(COUNTA(One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[D]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[T]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[L]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[D]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[T]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[L]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[W]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[D]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[C]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[T]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[S]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[L]), One[W] = 99)	whole ~
+= CALCULATE(PRODUCT(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCT(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCT(One[C]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCT(One[T]), One[W] = 99)	error formula
+= CALCULATE(PRODUCT(One[S]), One[W] = 99)	error formula
+= CALCULATE(PRODUCT(One[L]), One[W] = 99)	error formula
+= CALCULATE(GEOMEAN(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(GEOMEAN(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(GEOMEAN(One[C]), One[W] = 99)	currency ~
+= CALCULATE(GEOMEAN(One[T]), One[W] = 99)	error formula
+= CALCULATE(GEOMEAN(One[S]), One[W] = 99)	error formula
+= CALCULATE(GEOMEAN(One[L]), One[W] = 99)	error formula
+= CALCULATE(MEDIAN(One[W]), One[W] = 99)	variant ~
+= CALCULATE(MEDIAN(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MEDIAN(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MEDIAN(One[T]), One[W] = 99)	error formula
+= CALCULATE(MEDIAN(One[S]), One[W] = 99)	error formula
+= CALCULATE(MEDIAN(One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEV.S(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.S(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.S(One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEV.S(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.S(One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEV.S(One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEV.P(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.P(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.P(One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEV.P(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.P(One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEV.P(One[L]), One[W] = 99)	error formula
+= CALCULATE(VAR.S(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[S]), One[W] = 99)	error formula
+= CALCULATE(VAR.S(One[L]), One[W] = 99)	error formula
+= CALCULATE(VAR.P(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[S]), One[W] = 99)	error formula
+= CALCULATE(VAR.P(One[L]), One[W] = 99)	error formula
+= SUMX(T, T[Txt])	error formula
+= SUMX(T, T[Int])	whole 1000018
+= SUMX(T, T[Dec])	decimal 10000000009.35001
+= SUMX(T, T[Cur])	currency 100112.25
+= SUMX(T, T[Dat])	date 2526-10-23T06:30:00
+= SUMX(T, T[Log])	error formula
+= AVERAGEX(T, T[Txt])	error formula
+= AVERAGEX(T, T[Int])	decimal 142859.7142857143
+= AVERAGEX(T, T[Dec])	decimal 1428571429.9071443
+= AVERAGEX(T, T[Cur])	currency 14301.75
+= AVERAGEX(T, T[Dat])	decimal 32705.610119047622
+= AVERAGEX(T, T[Log])	error formula
+= MINX(T, T[Txt])	text ""
+= MINX(T, T[Int])	whole -7
+= MINX(T, T[Dec])	decimal -2.5
+= MINX(T, T[Cur])	currency -3.5
+= MINX(T, T[Dat])	date 1899-12-30
+= MINX(T, T[Log])	error formula
+= MAXX(T, T[Txt])	text "Zebra"
+= MAXX(T, T[Int])	whole 1000000
+= MAXX(T, T[Dec])	decimal 10000000000
+= MAXX(T, T[Cur])	currency 99999.9999
+= MAXX(T, T[Dat])	date 2030-01-01
+= MAXX(T, T[Log])	error formula
+= COUNTX(T, T[Txt])	whole 7
+= COUNTX(T, T[Int])	whole 7
+= COUNTX(T, T[Dec])	whole 7
+= COUNTX(T, T[Cur])	whole 7
+= COUNTX(T, T[Dat])	whole 7
+= COUNTX(T, T[Log])	error formula
+= COUNTAX(T, T[Txt])	whole 7
+= COUNTAX(T, T[Int])	whole 7
+= COUNTAX(T, T[Dec])	whole 7
+= COUNTAX(T, T[Cur])	whole 7
+= COUNTAX(T, T[Dat])	whole 7
+= COUNTAX(T, T[Log])	whole 6
+= PRODUCTX(T, T[Txt])	error formula
+= PRODUCTX(T, T[Int])	decimal -0
+= PRODUCTX(T, T[Dec])	decimal -853124.9999999976
+= PRODUCTX(T, T[Cur])	decimal -0
+= PRODUCTX(T, T[Dat])	error formula
+= PRODUCTX(T, T[Log])	error formula
+= GEOMEANX(T, T[Txt])	error formula
+= GEOMEANX(T, T[Int])	decimal 0
+= GEOMEANX(T, T[Dec])	decimal -7.035379421239312
+= GEOMEANX(T, T[Cur])	currency 0.0000
+= GEOMEANX(T, T[Dat])	error formula
+= GEOMEANX(T, T[Log])	error formula
+= MEDIANX(T, T[Txt])	error formula
+= MEDIANX(T, T[Int])	variant d4
+= MEDIANX(T, T[Dec])	decimal 0.7999999999999999
+= MEDIANX(T, T[Cur])	currency 1.6251
+= MEDIANX(T, T[Dat])	error formula
+= MEDIANX(T, T[Log])	error formula
+= STDEVX.S(T, T[Txt])	error formula
+= STDEVX.S(T, T[Int])	decimal 377963.33915946324
+= STDEVX.S(T, T[Dec])	decimal 3779644729.503277
+= STDEVX.S(T, T[Cur])	currency 37789.394
+= STDEVX.S(T, T[Dat])	decimal 22335.034313095985
+= STDEVX.S(T, T[Log])	error formula
+= STDEVX.P(T, T[Txt])	error formula
+= STDEVX.P(T, T[Int])	decimal 349926.0563709809
+= STDEVX.P(T, T[Dec])	decimal 3499271060.5735226
+= STDEVX.P(T, T[Cur])	currency 34986.1805
+= STDEVX.P(T, T[Dat])	decimal 20678.223696173885
+= STDEVX.P(T, T[Log])	error formula
+= VARX.S(T, T[Txt])	error formula
+= VARX.S(T, T[Int])	decimal 142856285748.57144
+= VARX.S(T, T[Dec])	decimal 1.42857142812619E+19
+= VARX.S(T, T[Cur])	decimal 1428038297.1875334
+= VARX.S(T, T[Dat])	decimal 498853757.767175
+= VARX.S(T, T[Log])	error formula
+= VARX.P(T, T[Txt])	error formula
+= VARX.P(T, T[Int])	decimal 122448244927.34692
+= VARX.P(T, T[Dec])	decimal 1.2244897955367344E+19
+= VARX.P(T, T[Cur])	decimal 1224032826.160743
+= VARX.P(T, T[Dat])	decimal 427588935.2290071
+= VARX.P(T, T[Log])	error formula
+= CALCULATE(SUMX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(SUMX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(SUMX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(SUMX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(AVERAGEX(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(AVERAGEX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(AVERAGEX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(MINX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(MINX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(MINX(One, One[S]), One[W] = 99)	text ~
+= CALCULATE(MINX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(MAXX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(MAXX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(MAXX(One, One[S]), One[W] = 99)	text ~
+= CALCULATE(MAXX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(COUNTX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTX(One, One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTX(One, One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(COUNTAX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTAX(One, One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTAX(One, One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTAX(One, One[L]), One[W] = 99)	whole ~
+= CALCULATE(PRODUCTX(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCTX(One, One[C]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCTX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(PRODUCTX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(GEOMEANX(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(GEOMEANX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(GEOMEANX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(GEOMEANX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(MEDIANX(One, One[W]), One[W] = 99)	variant ~
+= CALCULATE(MEDIANX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(MEDIANX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(MEDIANX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.S(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEVX.S(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEVX.S(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.S(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.P(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEVX.P(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEVX.P(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.P(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(VARX.S(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.S(One, One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.S(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(VARX.S(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(VARX.P(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.P(One, One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.P(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(VARX.P(One, One[L]), One[W] = 99)	error formula
+= SUMX(T, T[Int]*2)	whole 2000036
+= SUMX(T, T[Dec]+1)	decimal 10000000017.35001
+= SUMX(T, T[Cur]/2)	currency 50056.1249
+= SUMX(T, T[Txt]&"x")	error formula
+= SUMX(T, T[Id]>4)	error formula
+= SUMX(T, BLANK())	whole ~
+= SUMX(T, IF(T[Id]>4,T[Int]))	whole 1000020
+= SUMX(T, IF(T[Id]>4,T[Int],T[Txt]))	variant w1000020
+= SUMX(T, 1)	whole 8
+= SUMX(T, IF(T[Id]>100,1))	whole ~
+= AVERAGEX(T, T[Int]*2)	decimal 285719.4285714286
+= AVERAGEX(T, T[Dec]+1)	decimal 1250000002.1687512
+= AVERAGEX(T, T[Cur]/2)	currency 7150.875
+= AVERAGEX(T, T[Txt]&"x")	error formula
+= AVERAGEX(T, T[Id]>4)	error formula
+= AVERAGEX(T, BLANK())	decimal ~
+= AVERAGEX(T, IF(T[Id]>4,T[Int]))	decimal 250005
+= AVERAGEX(T, IF(T[Id]>4,T[Int],T[Txt]))	variant d250005
+= AVERAGEX(T, 1)	decimal 1
+= AVERAGEX(T, IF(T[Id]>100,1))	decimal ~
+= MINX(T, T[Int]*2)	whole -14
+= MINX(T, T[Dec]+1)	decimal -1.5
+= MINX(T, T[Cur]/2)	currency -1.75
+= MINX(T, T[Txt]&"x")	text "12x"
+= MINX(T, T[Id]>4)	error formula
+= MINX(T, BLANK())	whole ~
+= MINX(T, IF(T[Id]>4,T[Int]))	whole 3
+= MINX(T, IF(T[Id]>4,T[Int],T[Txt]))	variant w3
+= MINX(T, 1)	whole 1
+= MINX(T, IF(T[Id]>100,1))	whole ~
+= MAXX(T, T[Int]*2)	whole 2000000
+= MAXX(T, T[Dec]+1)	decimal 10000000001
+= MAXX(T, T[Cur]/2)	currency 49999.9999
+= MAXX(T, T[Txt]&"x")	text "Zebrax"
+= MAXX(T, T[Id]>4)	error formula
+= MAXX(T, BLANK())	whole ~
+= MAXX(T, IF(T[Id]>4,T[Int]))	whole 1000000
+= MAXX(T, IF(T[Id]>4,T[Int],T[Txt]))	variant w1000000
+= MAXX(T, 1)	whole 1
+= MAXX(T, IF(T[Id]>100,1))	whole ~
+= COUNTX(T, T[Int]*2)	whole 7
+= COUNTX(T, T[Dec]+1)	whole 8
+= COUNTX(T, T[Cur]/2)	whole 7
+= COUNTX(T, T[Txt]&"x")	whole 8
+= COUNTX(T, T[Id]>4)	error formula
+= COUNTX(T, BLANK())	whole ~
+= COUNTX(T, IF(T[Id]>4,T[Int]))	whole 4
+= COUNTX(T, IF(T[Id]>4,T[Int],T[Txt]))	whole 4
+= COUNTX(T, 1)	whole 8
+= COUNTX(T, IF(T[Id]>100,1))	whole ~
+= COUNTAX(T, T[Int]*2)	whole 7
+= COUNTAX(T, T[Dec]+1)	whole 8
+= COUNTAX(T, T[Cur]/2)	whole 7
+= COUNTAX(T, T[Txt]&"x")	whole 8
+= COUNTAX(T, T[Id]>4)	whole 8
+= COUNTAX(T, BLANK())	whole ~
+= COUNTAX(T, IF(T[Id]>4,T[Int]))	whole 4
+= COUNTAX(T, IF(T[Id]>4,T[Int],T[Txt]))	whole 7
+= COUNTAX(T, 1)	whole 8
+= COUNTAX(T, IF(T[Id]>100,1))	whole ~
+= PRODUCTX(T, T[Int]*2)	decimal -0
+= PRODUCTX(T, T[Dec]+1)	decimal -1402514025140.245
+= PRODUCTX(T, T[Cur]/2)	decimal -0
+= PRODUCTX(T, T[Txt]&"x")	error formula
+= PRODUCTX(T, T[Id]>4)	error formula
+= PRODUCTX(T, BLANK())	decimal ~
+= PRODUCTX(T, IF(T[Id]>4,T[Int]))	decimal 180000000.00000024
+= PRODUCTX(T, IF(T[Id]>4,T[Int],T[Txt]))	decimal 180000000
+= PRODUCTX(T, 1)	decimal 1
+= PRODUCTX(T, IF(T[Id]>100,1))	decimal ~
+= GEOMEANX(T, T[Int]*2)	decimal 0
+= GEOMEANX(T, T[Dec]+1)	decimal nan
+= GEOMEANX(T, T[Cur]/2)	currency 0.0000
+= GEOMEANX(T, T[Txt]&"x")	error formula
+= GEOMEANX(T, T[Id]>4)	error formula
+= GEOMEANX(T, BLANK())	decimal ~
+= GEOMEANX(T, IF(T[Id]>4,T[Int]))	decimal 115.82921852882694
+= GEOMEANX(T, IF(T[Id]>4,T[Int],T[Txt]))	decimal 115.82921852882694
+= GEOMEANX(T, 1)	decimal 1
+= GEOMEANX(T, IF(T[Id]>100,1))	decimal ~
+= MEDIANX(T, T[Int]*2)	variant d8
+= MEDIANX(T, T[Dec]+1)	decimal 1.8
+= MEDIANX(T, T[Cur]/2)	currency 0.8126
+= MEDIANX(T, T[Txt]&"x")	error formula
+= MEDIANX(T, T[Id]>4)	error formula
+= MEDIANX(T, BLANK())	variant ~
+= MEDIANX(T, IF(T[Id]>4,T[Int]))	variant d1.5
+= MEDIANX(T, IF(T[Id]>4,T[Int],T[Txt]))	variant w5
+= MEDIANX(T, 1)	variant w1
+= MEDIANX(T, IF(T[Id]>100,1))	variant ~
+= STDEVX.S(T, T[Int]*2)	decimal 755926.6783189265
+= STDEVX.S(T, T[Dec]+1)	decimal 3535533905.4604907
+= STDEVX.S(T, T[Cur]/2)	currency 18894.697
+= STDEVX.S(T, T[Txt]&"x")	error formula
+= STDEVX.S(T, T[Id]>4)	error formula
+= STDEVX.S(T, BLANK())	decimal ~
+= STDEVX.S(T, IF(T[Id]>4,T[Int]))	decimal 499996.6666815556
+= STDEVX.S(T, IF(T[Id]>4,T[Int],T[Txt]))	variant d499996.6666815556
+= STDEVX.S(T, 1)	decimal 0
+= STDEVX.S(T, IF(T[Id]>100,1))	decimal ~
+= STDEVX.P(T, T[Int]*2)	decimal 699852.1127419618
+= STDEVX.P(T, T[Dec]+1)	decimal 3307189138.388992
+= STDEVX.P(T, T[Cur]/2)	currency 17493.0902
+= STDEVX.P(T, T[Txt]&"x")	error formula
+= STDEVX.P(T, T[Id]>4)	error formula
+= STDEVX.P(T, BLANK())	decimal ~
+= STDEVX.P(T, IF(T[Id]>4,T[Int]))	decimal 433009.81515376765
+= STDEVX.P(T, IF(T[Id]>4,T[Int],T[Txt]))	variant d433009.81515376765
+= STDEVX.P(T, 1)	decimal 0
+= STDEVX.P(T, IF(T[Id]>100,1))	decimal ~
+= VARX.S(T, T[Int]*2)	decimal 571425142994.2858
+= VARX.S(T, T[Dec]+1)	decimal 1.2499999996660711E+19
+= VARX.S(T, T[Cur]/2)	decimal 357009573.70190424
+= VARX.S(T, T[Txt]&"x")	error formula
+= VARX.S(T, T[Id]>4)	error formula
+= VARX.S(T, BLANK())	decimal ~
+= VARX.S(T, IF(T[Id]>4,T[Int]))	decimal 249996666692.66666
+= VARX.S(T, IF(T[Id]>4,T[Int],T[Txt]))	decimal 249996666692.66666
+= VARX.S(T, 1)	decimal 0
+= VARX.S(T, IF(T[Id]>100,1))	decimal ~
+= VARX.P(T, T[Int]*2)	decimal 489792979709.3877
+= VARX.P(T, T[Dec]+1)	decimal 1.0937499997078122E+19
+= VARX.P(T, T[Cur]/2)	decimal 306008206.03020364
+= VARX.P(T, T[Txt]&"x")	error formula
+= VARX.P(T, T[Id]>4)	error formula
+= VARX.P(T, BLANK())	decimal ~
+= VARX.P(T, IF(T[Id]>4,T[Int]))	decimal 187497500019.5
+= VARX.P(T, IF(T[Id]>4,T[Int],T[Txt]))	decimal 187497500019.5
+= VARX.P(T, 1)	decimal 0
+= VARX.P(T, IF(T[Id]>100,1))	decimal ~
+= PERCENTILE.INC(T[Int], 0)	variant w-7
+= PERCENTILE.INC(T[Int], 0.25)	variant d1.5
+= PERCENTILE.INC(T[Int], 0.5)	variant w5
+= PERCENTILE.INC(T[Int], 0.9)	variant d400007.20000000036
+= PERCENTILE.INC(T[Int], 1)	variant w1000000
+= PERCENTILE.INC(T[Int], -0.1)	error formula
+= PERCENTILE.INC(T[Int], 1.5)	error formula
+= PERCENTILE.INC(T[Int], BLANK())	variant w-7
+= PERCENTILE.INC(T[Dec], 0)	decimal -2.5
+= PERCENTILE.INC(T[Dec], 0.25)	decimal 0.05000500000000001
+= PERCENTILE.INC(T[Dec], 0.5)	decimal 1.5
+= PERCENTILE.INC(T[Dec], 0.9)	decimal 4000000004.2000036
+= PERCENTILE.INC(T[Dec], 1)	decimal 10000000000
+= PERCENTILE.INC(T[Dec], -0.1)	error formula
+= PERCENTILE.INC(T[Dec], 1.5)	error formula
+= PERCENTILE.INC(T[Dec], BLANK())	decimal -2.5
+= PERCENTILE.INC(T[Cur], 0)	currency -3.5
+= PERCENTILE.INC(T[Cur], 0.25)	currency 0.5001
+= PERCENTILE.INC(T[Cur], 0.5)	currency 2.25
+= PERCENTILE.INC(T[Cur], 0.9)	currency 40060
+= PERCENTILE.INC(T[Cur], 1)	currency 99999.9999
+= PERCENTILE.INC(T[Cur], -0.1)	error formula
+= PERCENTILE.INC(T[Cur], 1.5)	error formula
+= PERCENTILE.INC(T[Cur], BLANK())	currency -3.5
+= PERCENTILE.INC(T[Dat], 0)	error formula
+= PERCENTILE.INC(T[Dat], 0.25)	error formula
+= PERCENTILE.INC(T[Dat], 0.5)	error formula
+= PERCENTILE.INC(T[Dat], 0.9)	error formula
+= PERCENTILE.INC(T[Dat], 1)	error formula
+= PERCENTILE.INC(T[Dat], -0.1)	error formula
+= PERCENTILE.INC(T[Dat], 1.5)	error formula
+= PERCENTILE.INC(T[Dat], BLANK())	error formula
+= PERCENTILE.EXC(T[Int], 0)	error formula
+= PERCENTILE.EXC(T[Int], 0.25)	variant w0
+= PERCENTILE.EXC(T[Int], 0.5)	variant w5
+= PERCENTILE.EXC(T[Int], 0.9)	error formula
+= PERCENTILE.EXC(T[Int], 1)	error formula
+= PERCENTILE.EXC(T[Int], -0.1)	error formula
+= PERCENTILE.EXC(T[Int], 1.5)	error formula
+= PERCENTILE.EXC(T[Int], BLANK())	error formula
+= PERCENTILE.EXC(T[Dec], 0)	error formula
+= PERCENTILE.EXC(T[Dec], 0.25)	decimal 1E-05
+= PERCENTILE.EXC(T[Dec], 0.5)	decimal 1.5
+= PERCENTILE.EXC(T[Dec], 0.9)	error formula
+= PERCENTILE.EXC(T[Dec], 1)	error formula
+= PERCENTILE.EXC(T[Dec], -0.1)	error formula
+= PERCENTILE.EXC(T[Dec], 1.5)	error formula
+= PERCENTILE.EXC(T[Dec], BLANK())	error formula
+= PERCENTILE.EXC(T[Cur], 0)	error formula
+= PERCENTILE.EXC(T[Cur], 0.25)	currency 0.0000
+= PERCENTILE.EXC(T[Cur], 0.5)	currency 2.25
+= PERCENTILE.EXC(T[Cur], 0.9)	error formula
+= PERCENTILE.EXC(T[Cur], 1)	error formula
+= PERCENTILE.EXC(T[Cur], -0.1)	error formula
+= PERCENTILE.EXC(T[Cur], 1.5)	error formula
+= PERCENTILE.EXC(T[Cur], BLANK())	error formula
+= PERCENTILE.EXC(T[Dat], 0)	error formula
+= PERCENTILE.EXC(T[Dat], 0.25)	error formula
+= PERCENTILE.EXC(T[Dat], 0.5)	error formula
+= PERCENTILE.EXC(T[Dat], 0.9)	error formula
+= PERCENTILE.EXC(T[Dat], 1)	error formula
+= PERCENTILE.EXC(T[Dat], -0.1)	error formula
+= PERCENTILE.EXC(T[Dat], 1.5)	error formula
+= PERCENTILE.EXC(T[Dat], BLANK())	error formula
+= PERCENTILEX.INC(T, T[Int]*2, 0)	variant w-14
+= PERCENTILEX.INC(T, T[Int]*2, 0.25)	variant d0
+= PERCENTILEX.INC(T, T[Int]*2, 0.5)	variant d8
+= PERCENTILEX.INC(T, T[Int]*2, 1)	variant w2000000
+= PERCENTILEX.EXC(T, T[Int]*2, 0)	error formula
+= PERCENTILEX.EXC(T, T[Int]*2, 0.25)	variant d0
+= PERCENTILEX.EXC(T, T[Int]*2, 0.5)	variant d8
+= PERCENTILEX.EXC(T, T[Int]*2, 1)	error formula
+= PERCENTILEX.INC(T, T[Txt], 0.5)	error formula
+= CALCULATE(PERCENTILE.INC(One[W], 0.5), One[W] = 99)	variant ~
+= SUM(T)	error formula
+= SUM(1)	error formula
+= SUM(T[Int], T[Dec])	error formula
+= SUMX(T)	error formula
+= SUMX(T, 1, 2)	error formula
+= SUMX(1, 2)	error formula
+= SUMX({1,2,3}, [Value])	whole 6
+= SUMX({"1","2"}, [Value])	error formula
+= SUMX({1,2,3}, [Nosuch])	error formula
+= MAX(1,2)	whole 2
+= MAX(1,2.5)	decimal 2.5
+= MAX(1,BLANK())	whole 1
+= MAX(-1,BLANK())	whole ~
+= MIN(1,BLANK())	whole ~
+= MIN(-1,BLANK())	whole -1
+= MAX("a","b")	error formula
+= MAX(1,"a")	error formula
+= MAX(TRUE(),FALSE())	error formula
+= MAX(1,CURRENCY(2))	currency 2
+= MAX(1,DATE(2024,1,1))	decimal 45292
+= MIN(DATE(2024,1,1),DATE(2023,1,1))	date 2023-01-01
+= MAX(1,2,3)	error formula
+= MIN("a",BLANK())	error formula
+= MAX("",BLANK())	error formula
+= MAXA(1,2)	error formula
+= MAXX(T, T[Txt])	text "Zebra"
+= MINX(T, T[Txt])	text ""
+= COUNTROWS(T)	whole 8
+= CALCULATE(COUNTROWS(One), One[W] = 99)	whole ~
+= COUNTROWS({1,2})	whole 2
+= DISTINCTCOUNT(T[Id])	whole 8
+= COUNTROWS(DISTINCT(T[Txt]))	whole 7
+= COUNTROWS(VALUES(T[Txt]))	whole 7
+= AVERAGE(T[Id])	decimal 4.5
+= COUNTBLANK(T[Id])	whole ~
+= AVERAGEX({1,2,BLANK()}, [Value])	decimal 1.5
+= AVERAGEX({TRUE(),FALSE()}, [Value])	error formula
+= COUNTX({TRUE(),FALSE()}, [Value])	error formula
+= COUNTAX({TRUE(),FALSE()}, [Value])	whole 2
+= COUNTX({"a",""}, [Value])	whole 2
+= COUNTAX({"a",""}, [Value])	whole 2
+= SUMX({TRUE(),TRUE()}, [Value])	error formula
+= SUMX({TRUE(),TRUE()}, [Value]+0)	whole 2
+= SUMX({0.1,0.2,0.3}, [Value])	decimal 0.6000000000000001
+= SUMX({0.1,0.2,0.3}, [Value])=0.6	logical FALSE
+= SUMX({1e308,1e308}, [Value])	decimal inf
+= SUMX({CURRENCY(0.1),CURRENCY(0.2)}, [Value])	currency 0.3
+= AVERAGEX({CURRENCY(0.1),CURRENCY(0.2),CURRENCY(0.4)}, [Value])	currency 0.2333
+= AVERAGEX({1,2}, [Value])	decimal 1.5
+= AVERAGEX({1/0,1}, [Value])	decimal inf
+= MAXX({1/0,1}, [Value])	decimal inf
+= MINX({0/0,1}, [Value])	decimal 1
+= SUMX({0/0,1}, [Value])	decimal nan
+= MEDIANX({3,1,2}, [Value])	variant w2
+= MEDIANX({3,1,2,4}, [Value])	variant d2.5
+= MEDIANX({3,1,BLANK()}, [Value])	variant w1
+= MEDIANX({CURRENCY(1),CURRENCY(2)}, [Value])	currency 1.5
+= STDEVX.S({1}, [Value])	decimal nan
+= STDEVX.P({1}, [Value])	decimal 0
+= VARX.S({1}, [Value])	decimal nan
+= STDEVX.S({1,1}, [Value])	decimal 0
+= STDEVX.S({1000000001,1000000002,1000000003}, [Value])	decimal 0
+= VARX.P({0.1,0.2,0.4}, [Value])	decimal 0.015555555555555559
+= STDEVX.S({1,2,3,4}, [Value])	decimal 1.2909944487358056
+= GEOMEANX({1,2,4}, [Value])	decimal 2
+= GEOMEANX({1,0,4}, [Value])	decimal 0
+= GEOMEANX({1,-2,4}, [Value])	decimal -2
+= PRODUCTX({1.5,2,4}, [Value])	decimal 12
+= PRODUCTX({CURRENCY(1.5),CURRENCY(2)}, [Value])	decimal 3
+= CONCATENATEX(T, T[Txt], "|")	text "|apple|apple|Banana|cherry||12|Zebra"
+= CONCATENATEX(T, T[Txt])	text "appleappleBananacherry12Zebra"
+= CONCATENATEX(T, T[Int], "|", T[Id], DESC)	text "1000000|3|12|5|0||-7|5"
+= CONCATENATEX(T, T[Dec], "|", T[Id])	text "1,5|0,1||-2,5|10000000000|3,25|7|0,00001"
+= CONCATENATEX(T, T[Cur], "|", T[Id])	text "2,25|1,0001||-3,5|100|0|12,5|99999,9999"
+= CONCATENATEX(T, T[Dat], "|", T[Id])	text "31.01.2024|00:00:00||31.12.2023 18:00:00|31.01.2024|15.06.2024 12:30:00|01.03.1900|01.01.2030"
+= CONCATENATEX(T, T[Log], "|", T[Id])	text "TRUE|FALSE||TRUE|FALSE|TRUE|FALSE|"
+= CONCATENATEX(T, T[Id], "|", T[Log], ASC, T[Id], DESC)	text "8|3|7|5|2|6|4|1"
+= CONCATENATEX(T, T[Id], "|", T[Int], ASC, T[Id], ASC)	text "2|3|4|7|1|5|6|8"
+= CONCATENATEX(T, T[Id], "|", T[Txt], DESC, T[Id], ASC)	text "8|4|2|1|5|7|6|3"
+= CONCATENATEX(T, T[Id], 1)	text "112131415161718"
+= CALCULATE(CONCATENATEX(One, One[S], "|"), One[W] = 99)	text ~
+= CONCATENATEX(FILTER(T,T[Id]=3), T[Txt], "|")	text ""
+= CONCATENATEX({1,2}, [Value], BLANK())	text "12"
+= CONCATENATEX({3,1,2}, [Value], ",", [Value])	text "1,2,3"
+= CONCATENATEX({3,1,2}, [Value], ",", [Value], 0)	text "3,2,1"
+= CONCATENATEX({3,1,2}, [Value], ",", [Value], 1)	text "1,2,3"
+= CONCATENATEX({3,1,2}, [Value], ",", [Value], "DESC")	error formula

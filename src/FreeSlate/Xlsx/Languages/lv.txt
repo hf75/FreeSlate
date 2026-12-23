@@ -1,0 +1,23 @@
+# Latvian.
+dates=gmdhms
+general=Vispārīgs|General
+colors=Melna|Balta|Sarkana|Zaļa|Zila|Dzeltena|Fuksīna|Ciāna
+color=Krāsa
+sheet=Lapa
+book=Grāmata
+table=Tabula
+column=Kolonna
+automatic=Automātiski
+manual=Manuāli
+cell.address=adrese
+cell.col=kolonna
+cell.color=krāsa
+cell.contents=saturs
+cell.filename=faila_nosaukums
+cell.format=formāts
+cell.parentheses=iekavas
+cell.prefix=prefikss
+cell.protect=aizsargāt
+cell.row=rinda
+cell.type=tips
+cell.width=platums

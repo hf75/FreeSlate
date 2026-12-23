@@ -1,0 +1,15 @@
+# ad7aaee19b55abc7 Excel 16.0.20625
+table Letters: 63454 rows
+column Letters[Code]: WholeNumber
+column Letters[Alone]: Text
+column Letters[Between]: Text
+table Combined: 1884 rows
+column Combined[Index]: WholeNumber
+column Combined[Text]: Text
+values Letters[Code]: 1dd6a62ec030805d
+values Letters[Alone]: 9443bdcedb5273f7
+values Letters[Between]: 759f734fd4952b4b
+values Letters: 62c60d2bb9c3634c
+values Combined[Index]: c7a1340cd6615daa
+values Combined[Text]: d3ee5b12f31f9ea1
+values Combined: 73c6a965e7f1954f

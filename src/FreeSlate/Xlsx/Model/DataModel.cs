@@ -39,6 +39,22 @@ public sealed partial class DataModel
         return table;
     }
 
+    /// <summary>Adds a calculated table: its columns and rows are those a formula in DAX gives, and are there at once.</summary>
+    /// <exception cref="DaxException">The formula is wrong; then there is no such table.</exception>
+    /// <exception cref="InvalidOperationException">There is one of the name.</exception>
+    public ModelTable AddTable(string name, string formula)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(formula);
+        if (this[name] != null)
+            throw new InvalidOperationException($"The model has a table {name}.");
+        var made = Dax.Recalculation.Table(this, formula, name, DaxOptions.Default);
+        var table = AddTable(name);
+        table.Take(made);
+        table.Formula = formula;
+        return table;
+    }
+
     /// <summary>Takes a table out of the model, with its relationships and measures.</summary>
     public void Remove(ModelTable table)
     {
@@ -74,6 +90,9 @@ public sealed partial class DataModel
         Changed();
     }
 
+    /// <summary>The file the model was read from, for writing it again; null for one made anew.</summary>
+    internal Storage.StoredModel? Stored { get; init; }
+
     /// <summary>Counts up with every change, for those who keep something they worked out from the model.</summary>
     internal int Version { get; private set; }
 
@@ -90,6 +109,9 @@ public sealed class ModelTable
     readonly List<ModelHierarchy> hierarchies = [];
 
     internal ModelTable(DataModel model, string name) => (Model, Name) = (model, name);
+
+    /// <summary>The number the table has in the file, by which the workbook names it too; null for one that is in none yet.</summary>
+    internal string? Id { get; set; }
 
     public DataModel Model { get; }
 
@@ -110,14 +132,24 @@ public sealed class ModelTable
     public string? Source { get; set; }
 
     /// <summary>The column of dates that makes the table one of dates, over which functions of time reckon; null for others.</summary>
-    public ModelColumn? DateColumn { get; set; }
+    public ModelColumn? DateColumn
+    {
+        get => dateColumn;
+        set
+        {
+            dateColumn = value;
+            Model.Changed();
+        }
+    }
+
+    ModelColumn? dateColumn;
 
     public IReadOnlyList<ModelColumn> Columns => columns;
     public IReadOnlyList<ModelMeasure> Measures => measures;
     public IReadOnlyList<ModelHierarchy> Hierarchies => hierarchies;
 
     /// <summary>How many rows the table has.</summary>
-    public int Rows => columns.Count == 0 ? 0 : columns.Max(c => c.Data.Count);
+    public int Rows => columns.Count == 0 ? 0 : columns.Max(c => c.Rows);
 
     /// <summary>The column of a name (case does not count); null where there is none.</summary>
     public ModelColumn? this[string name] => columns.Find(c => DataModel.Same(c.Name, name));
@@ -135,6 +167,14 @@ public sealed class ModelTable
         var column = new ModelColumn(this, name, data);
         columns.Add(column);
         Model.Changed();
+        return column;
+    }
+
+    /// <summary>Adds a column of a file, whose values are read when they are asked for.</summary>
+    internal ModelColumn AddColumn(string name, ModelType type, int rows, Func<ModelData> load)
+    {
+        var column = new ModelColumn(this, name, type, rows, load);
+        columns.Add(column);
         return column;
     }
 
@@ -164,6 +204,46 @@ public sealed class ModelTable
         return hierarchy;
     }
 
+    /// <summary>Adds a calculated column: its values are those a formula in DAX gives for each row, and are there at once.</summary>
+    /// <exception cref="DaxException">The formula is wrong, or has no value for a row; then there is no such column.</exception>
+    /// <exception cref="InvalidOperationException">There is one of the name.</exception>
+    public ModelColumn AddColumn(string name, string formula)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(formula);
+        if (this[name] != null)
+            throw new InvalidOperationException($"The table {Name} has a column {name}.");
+        var column = AddColumn(name, Dax.Recalculation.Column(this, formula, name, DaxOptions.Default));
+        column.Formula = formula;
+        return column;
+    }
+
+    /// <summary>Takes over the columns its formula gives: those that are there get new values, others come and go.</summary>
+    internal void Take((string Name, ModelData Data)[] made)
+    {
+        foreach (var column in columns.FindAll(c => c.Formula == null && !Array.Exists(made, m => DataModel.Same(m.Name, c.Name))))
+        {
+            foreach (var relationship in Model.Relationships.Where(r => r.From == column || r.To == column).ToArray())
+                Model.Remove(relationship);
+            columns.Remove(column);
+        }
+        for (var i = 0; i < made.Length; i++)
+        {
+            if (this[made[i].Name] is { } known)
+                known.Data = made[i].Data;
+            else
+                columns.Insert(Math.Min(i, columns.Count), new ModelColumn(this, made[i].Name, made[i].Data));
+        }
+        // Columns that formulas add to the table are blank until they are calculated for its new rows.
+        var rows = made.Length == 0 ? 0 : made[0].Data.Count;
+        foreach (var column in columns)
+        {
+            if (column.Rows != rows)
+                column.Data = ModelData.From(column.Type, Enumerable.Repeat(ModelValue.Blank, rows));
+        }
+        Model.Changed();
+    }
+
     public void Remove(ModelColumn column) { columns.Remove(column); Model.Changed(); }
     public void Remove(ModelMeasure measure) { measures.Remove(measure); Model.Changed(); }
     public void Remove(ModelHierarchy hierarchy) { hierarchies.Remove(hierarchy); Model.Changed(); }
@@ -174,33 +254,66 @@ public sealed class ModelTable
 /// <summary>A column of a table of the data model.</summary>
 public sealed class ModelColumn
 {
-    ModelData data;
+    ModelData? data;
+    readonly ModelType type;
+    readonly int rows;
+    Func<ModelData>? load; // for values that are still in the file, until somebody asks for them
 
     internal ModelColumn(ModelTable table, string name, ModelData data) => (Table, Name, this.data) = (table, name, data);
+
+    /// <summary>A column of a file: its type and number of rows are known before its values are read.</summary>
+    internal ModelColumn(ModelTable table, string name, ModelType type, int rows, Func<ModelData> load) =>
+        (Table, Name, this.type, this.rows, this.load) = (table, name, type, rows, load);
 
     public ModelTable Table { get; }
 
     public string Name { get; internal set; }
 
-    public ModelType Type => data.Type;
+    public ModelType Type => data?.Type ?? type;
 
-    /// <summary>Its values, one for each row of the table; of a calculated column those calculated last.</summary>
+    /// <summary>How many values it has.</summary>
+    internal int Rows => data?.Count ?? rows;
+
+    /// <summary>Its values, one for each row of the table; of a calculated column those calculated last. A file's are read when they are asked for.</summary>
+    /// <exception cref="InvalidDataException">The file they are in is damaged.</exception>
     public ModelData Data
     {
-        get => data;
+        get
+        {
+            if (data == null)
+            {
+                data = load!();
+                load = null;
+            }
+            return data;
+        }
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            data = value;
+            (data, load) = (value, null);
             Table.Model.Changed();
         }
     }
+
+    /// <summary>The values if somebody has asked for them or given them; null while they are only in the file.</summary>
+    internal ModelData? LoadedData => data;
 
     /// <summary>For a calculated column its formula in DAX; null for one with data of its own.</summary>
     public string? Formula { get; set; }
 
     /// <summary>How its values are shown, as the model writes formats ("#,0.00", "Short Date"); empty for the general one of its type.</summary>
-    public string Format { get; set; } = "";
+    public string Format
+    {
+        get => format;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            format = value;
+            Table.Model.Changed();
+        }
+    }
+
+    string format = "";
 
     public string Description { get; set; } = "";
 
@@ -241,7 +354,18 @@ public sealed class ModelMeasure
     }
 
     /// <summary>How its results are shown, as the model writes formats ("#,0.00", "0.0%"); empty for the general one.</summary>
-    public string Format { get; set; } = "";
+    public string Format
+    {
+        get => format;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            format = value;
+            Table.Model.Changed();
+        }
+    }
+
+    string format = "";
 
     public string Description { get; set; } = "";
 
@@ -250,6 +374,12 @@ public sealed class ModelMeasure
 
     /// <summary>What makes the measure a key figure with a goal and a state (a KPI); null for others.</summary>
     public ModelKpi? Kpi { get; set; }
+
+    /// <summary>
+    /// Whether it was made for the values of a pivot table, as Excel makes "Sum of Amount" when a column is dragged there; lists of measures leave
+    /// it out, and it is hidden.
+    /// </summary>
+    public bool Implicit { get; set; }
 
     public override string ToString() => $"[{Name}]";
 }
@@ -290,7 +420,17 @@ public sealed class ModelRelationship
     public ModelColumn To { get; }
 
     /// <summary>Whether filters follow it without a measure asking for it.</summary>
-    public bool Active { get; set; } = true;
+    public bool Active
+    {
+        get => active;
+        set
+        {
+            active = value;
+            From.Table.Model.Changed();
+        }
+    }
+
+    bool active = true;
 
     public override string ToString() => $"{From} -> {To}";
 }

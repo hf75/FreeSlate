@@ -55,10 +55,12 @@ shows it}`; a result of several values has `"rows"`, `"columns"` and its values 
 The folders: `core` holds what the calculation itself does (values, operators, references, names, arrays, the
 functions the engine began with), `classes` what each function does with a range, an array or a missing argument
 where it expects one value, `names` the German names of the functions and the signs of the language, `formats`
-what cells show (below), `info` what `CELL` and `INFO` tell of cells and of Excel (its files use the lines about
-formats, alignment and protection below, which the engine's check gives its cells too). Questions about the machine
-do not belong here: their answers name the one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`),
-not the answer, and `CELL("filename")` only of a workbook that was never saved.
+what cells show (below), `languages` what number formats make of tags that name a language, a calendar or digits
+(`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`) and which names `LET` may give, `info` what `CELL` and
+`INFO` tell of cells and of Excel (its files use the lines about formats, alignment and protection below, which the
+engine's check gives its cells too). Questions about the machine do not belong here: their answers name the one who
+asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of a
+workbook that was never saved.
 
 ## Questions about formats
 
@@ -113,6 +115,21 @@ typed ones (`typed`, the formula, the formula Excel kept, how it kept it); "cm=1
 `XlsxCheck typed` holds the engine's `SetFormulaLocal` against it, without Excel. `XlsxCheck functions` also types
 each formula as Excel shows it (in Excel's language where the answers say how it reads there, else in English) and
 holds what the engine then shows against Excel.
+
+## Formulas as tokens
+
+The files in `tokens/` hold which tokens Excel writes into the two binary formats for a formula: a line for each, with
+where it stands (`cell`, `array`, `shared`, `name`, `namelocal` for a sheet's own, `cfexpression`, `cfis` and `cfvo` for
+rules and their values, `dvcustom`, `dvwhole` and `dvlist` for validations), the formula as .xlsx files hold it, its
+tokens in .xlsb and those in .xls ("=" for the same, "refused" for a formula it does not read, "-" where Excel left the
+formula out or names the wrong thing: in .xls another link, in workbooks that use other workbooks and functions of the
+former add-in side by side; in a shared formula the workbook's name for the sheet's own of that name). A token is a short word: `A1.v` a reference of the class for a value (`.r` a reference, `.a` an array),
+`n:` before one kept as a distance, `i1` a number, `VSUM/2.v` a function with a varying count of arguments, `N<_xlfn.X>`
+a name, `sp(0,2)` two blanks, `if(7)` and `goto(3)` the jumps around branches.
+
+`XlsxCheck tokens ask [part of a name …]` asks Excel the ones without an answer (`--all`: every one), `XlsxCheck tokens
+asked` holds the engine against them without Excel. `XlsxCheck tokens xlsb` and `XlsxCheck tokens xls` do the same with
+the formulas of the workbooks Excel saved in the two formats, byte for byte.
 
 ## What Excel makes of typed texts
 

@@ -480,6 +480,12 @@ areas:
           styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the
           first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML
           drawing (legacyDrawingHF). The pictures' cropping and color adjustments are still to do.
+        office: >-
+          Files hold the codes in English letters. Asked in German, Excel's object model has German ones (`&S von &A`
+          is `&P von &N`), which `PageText.ToLocal` and `FromLocal` turn over; other languages' letters are not known.
+          The name of a font's style is not turned over: `&"Arial,Fett"` stands in the file as the German user chose
+          it, and Excel knows the whole names of its own language and the English ones, small letters or capitals;
+          `Kursiv Fett`, `Bolder` and the French `Gras` print as regular in German Excel.
 
       - id: sheet.pageBreaks
         title: Manual page breaks
@@ -3235,6 +3241,11 @@ areas:
         strategy: >-
           LET, LAMBDA with its optional parameters and ISOMITTED, names that hold a LAMBDA, recursion, and
           MAP, REDUCE, SCAN, BYROW, BYCOL and MAKEARRAY, held against Excel's answers.
+        office: >-
+          A name given may be a cell's: `=LET(x1,1,x1+1)` is 2. Every cell of the formula is a name then, within and
+          beside LET: `=LET(x1,A1,x1)` is #NAME?, kept as `LET(_xlpm.x1,_xlnm.A1,_xlpm.x1)` and shown as
+          `=LET(x1,'A1',x1)`; with `$A$1` in it Excel refuses the formula (measured: questions/stored.tsv and
+          questions/classes/entry05).
 
       - id: engine.functions.math
         title: Math and trigonometry functions
@@ -3406,8 +3417,18 @@ areas:
         status: done
         strategy: >-
           Formats/NumberFormat: sections, conditions, colors, digits, fractions, exponents, dates, elapsed time,
-          texts and the calendars and digits of other languages (`XlsxCheck formats`: 76,767 of 76,871 texts as
-          Excel's; `XlsxCheck shown`: the texts of 1,981 workbooks).
+          texts (`XlsxCheck formats`: 76,767 of 76,871 texts as Excel's; `XlsxCheck shown`: the texts of 1,981
+          workbooks). Tags bring names of months and days in the languages of 338 regions, twenty sets of digits and
+          thirteen calendars (Formats/Calendars, Numerals, LanguageDates; `questions/languages` and
+          `questions/formats/tags`, 1,304 questions, all as Excel's). `ToLocal` and `FromLocal` turn a code into the
+          notation of a culture and back: the letters of dates, the word for General and the colors in the language of
+          the region (from Microsoft's articles, but for German not measured), its separators and its currency.
+          Left: the calendars that follow the moon before 1960 and after 2050, and `[$-80000]MMMMM`, for which Excel
+          gives a character U+0000.
+        office: >-
+          The last 16 bits of a tag name a region, or its lowest 10 a language alone; above them stand a calendar (1
+          to 23) and a set of digits (1 to 20). Names Excel has no data for show in the user's language. Hungarian
+          Excel files a date as `yyyy/\ m/\ d\.`: the separator is one sign, a blank behind it a character of its own.
 
       - id: engine.cellText
         title: Text in cells
@@ -3544,10 +3565,29 @@ areas:
         difficulty: 3
         status: partial
         strategy: >-
-          Culture.cs with its parts: separators, the names of logical values and errors, month names, the order of
-          dates, number formats and the function names of a language (Culture.German.cs: all 519 measured from a
-          German Excel). English and German are complete, other cultures have their formats with English function
-          names; others are added as tables.
+          `Culture.Get(name)`, or `Culture.Get(language, region)` for an Excel that speaks one language on a Windows
+          set to another region (which of the two gives what cannot be measured with one installation). The region
+          (Languages/regions.txt: 338 of them, from Windows' own data) gives separators, the currency, dates and times,
+          names of months and days, the built-in formats and the notation of codes; the language
+          (Languages/Language.cs and a small text for each) gives the names of functions, error and logical values, the
+          parts of tables, the letters of R1C1, the separators in arrays, the words of CELL, INFO and of font styles in
+          headers. German is measured from Excel (519 names). French, Spanish, Italian, both
+          Portugueses, Dutch, Danish, Swedish, Norwegian, Finnish, Polish, Czech, Hungarian, Turkish and Russian have
+          their names from Microsoft's articles, tied to the English ones by the articles' addresses; the same method
+          gives 506 of 510 German names right. Where two sources differ, one name is written and both are read
+          (`PMT=ANNUITET|AVDRAG`). Slovak, Romanian, Ukrainian, Greek, Croatian, Slovenian, the Baltic languages,
+          Bulgarian, Indonesian and those of Asia and the Middle East keep English function names, as the addresses of
+          their articles say; Catalan, Basque and Galician speak English throughout for want of a source.
+          `XlsxCheck languages` shows all recorded formulas in all 36 languages and types them again, and tells names
+          that collide; `small languages` does it with one formula for every function and the dates of all regions.
+          Left: a name in doubt stays English (listed at the head of each text); the words of sheets, tables and
+          error values that came after 2019 rest on single mentions; Excel's own names (Print_Area) are English.
+        office: >-
+          A German Excel takes no `=Z` and no name Z, S, R, C, ZS or Z1S1 for a workbook's cells. A workbook that has
+          such a name shows it between apostrophes (`='z'*2`, `Data!'z'`, `'z'(1)`), and so what goes on behind a
+          number (`'z2x'`, `'zs1x'`, `'z1s99999'`), but not ZA, Z0, Z1048577 or S99999X, which name no row and no
+          column. LET and LAMBDA may give any of them as they are (`=LET(z;1;z+1)`), but not R1, C1 or RC1, in any
+          language, nor a logical value of the language (measured: questions/languages/10).
 
       - id: engine.fidelity
         title: Fidelity measurement
@@ -3564,19 +3604,42 @@ areas:
         title: VBA projects and macro sheets (seam)
         description: >-
           A macro-enabled workbook carries a binary VBA project, code names on the workbook and its sheets, macros
-          assigned to controls and shapes, and possibly Excel 4 macro sheets. The engine keeps all of it and runs none
-          of it.
+          assigned to controls and shapes, and possibly Excel 4 macro sheets.
         priority: P1
         difficulty: 2
         status: partial
         strategy: >-
-          Kept byte for byte and run by nobody. What a macro host needs is there: ReadPart gives the project
-          (/xl/vbaProject.bin) and CodeName the names macros call the workbook and its sheets by; a function no
+          As files: Workbook.Macros is the project (VbaProject) with its name, constants, references of every kind,
+          protection, signatures and modules, and AddMacros begins one. The code of a module is what Excel's editor
+          shows, the attributes of the module and its procedures are properties beside it (Description, ShortcutKey),
+          and a dialog has its controls with the properties VBA knows them by. A project nobody changed is written as
+          it was; a changed one without its compiled form, which Excel makes anew, and without its signatures. The
+          modules behind sheets go along when these are copied, moved to another workbook and deleted, and every
+          change is a step of the history. Saved in .xlsm, .xltm and .xlam, read out of .xlsb and .xls too, whose
+          writers find the project among the parts (SavedParts) and as the storage these files have (MacroStorage).
+          Modules are exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes
+          the projects of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck
+          vba-files (148 projects of the collections, one of them damaged and refused, and 659 controls on sheets,
+          pages and slides), small macros, small dialogs and vba-excel, where Excel opens, runs and saves what the
+          engine wrote (1,902 answers, all as written). Signatures are judged and never made, and whether their signer
+          is trusted is not told; those of documents of Word 97 to 2003 are not read. What a macro host needs beside
+          the project: CodeName gives the names macros call the workbook and its sheets by; a function no
           built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where
           nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one
           place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The
           events of the object model (open, change, calculate, click) are for the application to raise, which makes
-          the changes. Running the code is still to do.
+          the changes. The interpreter that runs the code is in src/FreeSlate/Vba (Syntax, Compiling, Runtime) and
+          the objects of Excel it knows in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and not run.
+        office: >-
+          A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
+          of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
+          Data9 beside Data10 and Data11, Sheet008 for Sheet007); where the name would be longer than 31 signs Excel
+          does not copy the sheet. The project, its modules and its libraries share their names, and a letter is
+          whatever the code page has beyond ASCII, also "€". A signature is that of the project: other cells, another
+          name of a sheet, a sheet more leave it, a sheet with a module copied or deleted takes it. VBASigned is true
+          for every signature the file has, also for one that does not hold. Signatures of the third generation cover
+          the identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for
+          them, both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)

@@ -1,0 +1,57 @@
+# Words that differ in case, accents, blanks and signs.
+table Words: [Id] whole, [Word] text
+1 | apple
+2 | Apple
+3 | APPLE
+4 | äpfel
+5 | Äpfel
+6 | apfel
+7 | Apfel
+8 | Straße
+9 | strasse
+10 | STRASSE
+11 | co-op
+12 | coop
+13 | Co-op
+14 | co op
+15 | co-ops
+16 | zebra
+17 | Zebra
+18 | élan
+19 | elan
+20 | Élan
+21 | ñu
+22 | nu
+23 | Œuvre
+24 | oeuvre
+25 | 10
+26 | 9
+27 | 1
+28 | 01
+29 | _a
+30 | -a
+31 | 'a
+32 | (a
+33 | $a
+34 | ǆ
+35 | ı
+36 | I
+37 | i
+38 | İ
+39 | "a "
+40 | a
+41 | " a"
+42 | ﬁ
+43 | fi
+44 | ""
+45 | 
+46 | K
+47 | Å
+48 | Å
+49 | ß
+50 | ss
+51 | ø
+52 | o
+53 | p
+54 | þ
+55 | th
