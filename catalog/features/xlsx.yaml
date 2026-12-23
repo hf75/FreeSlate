@@ -3756,7 +3756,10 @@ areas:
           Power Pivot's statement CREATE KPI is read and stays where a file has it; Excel refused every model written
           with one, so key figures made here are measures nobody sees (_Revenue Goal, _Revenue Status) and a note only
           this engine reads. A refresh by Excel turns amounts of money from sheets and queries into decimal numbers, in
-          its own workbooks too. Tables a formula gives are unknown to Excel's models: it sees their values.
+          its own workbooks too. Tables a formula gives are unknown to Excel's models: it sees their values. Excel
+          takes no table from a sheet whose columns are called Key2 or LCID1033, words of its engine; written here such
+          tables are filled and refreshed. What makes it refuse a file is refused when the model is made: names of more
+          than 100 characters, two things of a table with one name, relationships in a circle.
 
       - id: engine.seam.connections
         title: External data and real-time data (seam)
