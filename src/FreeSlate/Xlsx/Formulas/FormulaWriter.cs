@@ -189,7 +189,10 @@ static partial class FormulaWriter
             case NameNode name:
                 if (name.Sheet != null)
                     Sheets(text, name.Sheet, shown, byNumbers);
-                if (shown == null)
+                // The data of another program, by a name that is none of a cell's.
+                if (name.Quoted && name.Sheet?.Book != null)
+                    text.Append('\'').Append(name.Name.Replace("'", "''")).Append('\'');
+                else if (shown == null)
                     text.Append(byNumbers && CellName(name.Name) is { } cell ? FormulaParser.IsLogical(cell) ? "'" + cell + "'" : cell : name.Name);
                 else if (name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase))
                     text.Append('[').Append(name.Name, 6, name.Name.Length - 6).Append(']');

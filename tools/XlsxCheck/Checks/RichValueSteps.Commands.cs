@@ -198,5 +198,10 @@ sealed partial class RichValueSteps
         using var open = Workbook.OpenOds(book.ToOds());
         Is("in OpenDocument", "#VALUE!|#VALUE!|12.5|FALSE|#VALUE!", All(open.Sheets[0], "A1", "B1", "C1", "D1", "E1"));
         Is("the dot notation there", "=A1.Nothing", open.Sheets[0].EntryText("E1"));
+        // Files of Excel 97 to 2003 have none of them; a number with a format of its own stays a number.
+        var lost = book.CompatibilityIssues().Where(i => i.Problem == CompatibilityProblem.LaterValues).SelectMany(i => i.Cells);
+        Is("what .xls files cannot hold", "A1:C1 E1", string.Join(' ', lost));
+        using var older = Workbook.Open(book.ToArray(WorkbookFormat.Excel97));
+        Is("in an .xls file", "#VALUE!|#VALUE!|12.5|FALSE", All(older.Sheets[0], "A1", "B1", "C1", "D1"));
     }
 }

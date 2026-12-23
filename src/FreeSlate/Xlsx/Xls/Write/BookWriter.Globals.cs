@@ -10,13 +10,11 @@ sealed partial class BookWriter
     /// <summary>Text is stored in Unicode (code page 1200), which every version since 97 reads.</summary>
     const int Unicode = 1200;
 
-    /// <summary>The number of the calculation Excel 16 writes into .xlsx files, and the one it writes for the same into .xls files (measured).</summary>
-    const int Calculation = 191_029, CalculationXls = 967_461;
-
     void Globals()
     {
         var properties = Child(root, "workbookPr");
         Beginning(output, 0x0005);
+        Encryption();
         if (template)
             output.Record(Rt.Template);
         output.Record(Rt.InterfaceHdr, Unicode);
@@ -49,16 +47,21 @@ sealed partial class BookWriter
         Views();
         output.Record(Rt.UsesElfs, 0);
         Sheets();
-        Metadata();
+        // What cells say about the members of a cube they show (MdtInfo … Mdb) would stand here. Excel writes none of it for
+        // arrays that spill (measured), and the engine keeps nothing of cubes.
         Threads();
         output.Begin(Rt.Country).U16(Country()).U16(Country()).End();
         Links();
-        var calculation = Child(root, "calcPr");
-        var number = Whole(calculation, "calcId") ?? 0;
-        output.Begin(Rt.RecalcId).U16(Rt.RecalcId).U16(0).I32(number >= Calculation && number < CalculationXls ? CalculationXls : number).End();
+        // The number of the calculation that made the values has 18 bits; the two before them say that it knew the formulas of
+        // 2018 and later, which the .xlsx says by names (measured: 191029 becomes 977461, and Excel reads it as 191029).
+        var number = (Whole(Child(root, "calcPr"), "calcId") ?? 0) & 0x3FFFF;
+        var spilling = Children(Child(Extension(root, "{B58B0392-4F1F-4190-BB64-5DF3571DCE5F}"), "calcFeatures"), "feature").Any(f => Text(f, "name") == "microsoft.com:Single");
+        output.Begin(Rt.RecalcId).U16(Rt.RecalcId).U16(0).I32(number | (spilling && number > 0 ? 0xC0000 : 0)).End();
         DrawingGroup();
         strings.Write(output, 0);
+        WebPages();
         BookSettings(properties);
+        ConnectionRecords();
         Theme();
         output.BeginFuture(Rt.CompressPictures).I32(Flag(properties, "autoCompressPictures", true) ? 1 : 0).End();
         // Whether the compatibility checker stays away when the workbook is saved: Excel asks for it in every file it saves so.
