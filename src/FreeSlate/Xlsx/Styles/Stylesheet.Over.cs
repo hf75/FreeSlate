@@ -57,6 +57,7 @@ public sealed partial class Stylesheet
             NumberFormat = format.NumberFormatCode is { Length: > 0 } code && Formats.NumberFormat.TryParse(code, out _) ? code : null,
             FontName = format.Scheme is FontScheme.Major or FontScheme.Minor || format.FontName is not { Length: > 0 and <= 31 } ? null : format.FontName, FontScheme = format.Scheme, FontSize = format.FontSize is >= 1 and <= 409 ? format.FontSize : null,
             Bold = format.Bold, Italic = format.Italic, Strike = format.Strike, Underline = format.Underline, VerticalAlign = format.VerticalAlign, FontColor = format.FontColor,
+            FontOutline = format.Outline, FontShadow = format.Shadow, FontCondense = format.Condense, FontExtend = format.Extend,
             Fill = format.Fill is { } fill ? Over(from.Fill, fill, format.NamesPattern) : null,
             Border = format.Border is { } border ? Over(from.Border, border, format.Lines, edges) : null,
         };
@@ -84,7 +85,7 @@ public sealed partial class Stylesheet
     /// <summary>The number of a differential format that says what a change names and nothing else.</summary>
     /// <param name="lines">Lines around and between cells, in place of the change's border.</param>
     /// <param name="pattern">Whether a fill says that it is a solid one: where the cells are filled already Excel names the color alone.</param>
-    /// <param name="whole">Whether the change is all that a style names: Excel then writes what no change can name as well.</param>
+    /// <param name="whole">Whether the change is all that a style names: Excel then writes the fill's colors that no change names as well.</param>
     internal int AddDifferentialFormat(FormatChange change, XElement? lines, bool pattern, bool whole)
     {
         var content = Differential(change, this, named: true, lines ?? Lines(change.Border));
@@ -93,8 +94,7 @@ public sealed partial class Stylesheet
         if (whole)
         {
             content = content.Replace("<patternFill patternType=\"solid\"><bgColor", "<patternFill patternType=\"solid\"><fgColor indexed=\"65\"/><bgColor", StringComparison.Ordinal)
-                .Replace("<patternFill patternType=\"none\" />", "<patternFill patternType=\"none\"><fgColor indexed=\"64\"/><bgColor indexed=\"65\"/></patternFill>", StringComparison.Ordinal)
-                .Replace("</font>", "<condense val=\"0\"/><extend val=\"0\"/><outline val=\"0\"/><shadow val=\"0\"/></font>", StringComparison.Ordinal);
+                .Replace("<patternFill patternType=\"none\" />", "<patternFill patternType=\"none\"><fgColor indexed=\"64\"/><bgColor indexed=\"65\"/></patternFill>", StringComparison.Ordinal);
         }
         return AddDifferentialFormat(content);
     }
@@ -214,6 +214,7 @@ public sealed partial class Stylesheet
             {
                 FontName = font.Scheme == FontScheme.None ? font.Name : null, FontScheme = font.Scheme == FontScheme.None ? null : font.Scheme, FontSize = font.Size, Bold = font.Bold, Italic = font.Italic,
                 Strike = font.Strike, Underline = font.Underline, VerticalAlign = font.VerticalAlign, FontColor = font.Color ?? StyleColor.Automatic,
+                FontOutline = font.Outline, FontShadow = font.Shadow, FontCondense = font.Condense, FontExtend = font.Extend,
             };
         }
         return !Has(FormatParts.Alignment) ? change : change with
@@ -244,6 +245,7 @@ public sealed partial class Stylesheet
         static bool Kept(object? own, object? asked) => asked == null || own != null;
         return Kept(all.NumberFormat, some.NumberFormat) && Kept(all.FontName ?? (object?)all.FontScheme, some.FontName ?? (object?)some.FontScheme) && Kept(all.FontSize, some.FontSize) && Kept(all.Bold, some.Bold)
             && Kept(all.Italic, some.Italic) && Kept(all.Strike, some.Strike) && Kept(all.Underline, some.Underline) && Kept(all.VerticalAlign, some.VerticalAlign) && Kept(all.FontColor, some.FontColor)
+            && Kept(all.FontOutline, some.FontOutline) && Kept(all.FontShadow, some.FontShadow) && Kept(all.FontCondense, some.FontCondense) && Kept(all.FontExtend, some.FontExtend)
             && Kept(all.Fill, some.Fill) && Kept(all.Horizontal, some.Horizontal) && Kept(all.Vertical, some.Vertical) && Kept(all.WrapText, some.WrapText) && Kept(all.ShrinkToFit, some.ShrinkToFit)
             && Kept(all.Indent, some.Indent) && Kept(all.TextRotation, some.TextRotation) && Kept(all.ReadingOrder, some.ReadingOrder) && Kept(all.JustifyLastLine, some.JustifyLastLine)
             && Kept(all.Locked, some.Locked) && Kept(all.FormulaHidden, some.FormulaHidden);

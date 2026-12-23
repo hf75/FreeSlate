@@ -18,6 +18,8 @@ public sealed partial class Stylesheet
             var either = !named && (change.Bold != null || change.Italic != null);
             static XElement On(string name, bool on) => on ? new XElement(name) : new XElement(name, new XAttribute("val", "0"));
             var font = new XElement("font", either || change.Bold != null ? On("b", change.Bold ?? false) : null, either || change.Italic != null ? On("i", change.Italic ?? false) : null, change.Strike is { } strike ? On("strike", strike) : null,
+                change.FontCondense is { } condense ? On("condense", condense) : null, change.FontExtend is { } extend ? On("extend", extend) : null,
+                change.FontOutline is { } outline ? On("outline", outline) : null, change.FontShadow is { } shadow ? On("shadow", shadow) : null,
                 change.Underline is { } underline ? underline == UnderlineStyle.Single ? new XElement("u") : new XElement("u", new XAttribute("val", UnderlineNames[(int)underline])) : null,
                 change.VerticalAlign is { } vertical ? new XElement("vertAlign", new XAttribute("val", vertical switch { FontVerticalAlign.Superscript => "superscript", FontVerticalAlign.Subscript => "subscript", _ => "baseline" })) : null,
                 change.FontSize is { } size ? new XElement("sz", new XAttribute("val", Number(size))) : null, Written("color", change.FontColor), (change.FontName ?? (named ? change.FontScheme switch { FontScheme.Major => styles.MajorFont, FontScheme.Minor => styles.MinorFont, _ => null } : null)) is { } name ? new XElement("name", new XAttribute("val", name)) : null);
@@ -65,7 +67,7 @@ public sealed partial class Stylesheet
     internal static FormatChange Changes(DifferentialFormat format) => new()
     {
         NumberFormat = format.NumberFormatCode, FontName = format.FontName, FontSize = format.FontSize, Bold = format.Bold, Italic = format.Italic, Strike = format.Strike,
-        Underline = format.Underline, FontColor = format.FontColor,
+        Underline = format.Underline, FontColor = format.FontColor, FontOutline = format.Outline, FontShadow = format.Shadow, FontCondense = format.Condense, FontExtend = format.Extend,
         Fill = format.Fill is { Gradient: null, Pattern: FillPattern.None or FillPattern.Solid, Background: { } ground } ? CellFill.Solid(ground) : format.Fill,
         Border = format.Border, Locked = format.Protection?.Locked, FormulaHidden = format.Protection?.Hidden,
     };

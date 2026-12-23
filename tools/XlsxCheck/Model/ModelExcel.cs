@@ -13,7 +13,7 @@ namespace XlsxCheck.Model;
 /// lines of <see cref="ModelFacts"/>), asked over the connection the object model gives.
 /// </summary>
 [SupportedOSPlatform("windows")]
-sealed class ModelExcel(ExcelSession excel)
+sealed partial class ModelExcel(ExcelSession excel)
 {
     // XlCmdType, XlFileFormat
     const int CommandExcel = 7, CommandTableCollection = 6, OpenXmlWorkbook = 51;
@@ -84,19 +84,18 @@ sealed class ModelExcel(ExcelSession excel)
             case "pivot":
                 Summarize(book, step.Rest.Split('|'));
                 break;
+            case "group":
+                Group(book, step.Rest);
+                break;
             default:
                 throw new FormatException("What is " + step.Word + "?");
         }
     }
 
-    /// <summary>Puts a column of the model into the values of a pivot table, the first of the workbook: Excel adds a measure to the model for it.</summary>
+    /// <summary>Puts a column of the model into the values of a pivot table, the only one of the workbook: Excel adds a measure to the model for it.</summary>
     static void Summarize(dynamic book, string[] parts)
     {
-        const int external = 2, version = 6; // XlPivotTableSourceType, XlPivotTableVersionList
-        dynamic sheet = book.Worksheets[1];
-        if ((int)sheet.PivotTables().Count == 0)
-            book.PivotCaches().Create(external, book.Connections["ThisWorkbookDataModel"], version).CreatePivotTable(sheet.Cells[3, 1], "Pivot", true, version);
-        dynamic pivot = sheet.PivotTables(1);
+        var pivot = Pivot(book);
         var bracket = parts[0].IndexOf('[', StringComparison.Ordinal);
         // XlConsolidationFunction
         var function = parts[1] switch
@@ -106,6 +105,24 @@ sealed class ModelExcel(ExcelSession excel)
         };
         dynamic field = pivot.CubeFields.GetMeasure($"[{parts[0][..bracket]}].{parts[0][bracket..]}", function, parts[2]);
         pivot.AddDataField(field, parts[2]);
+    }
+
+    /// <summary>Has the pivot table group a column of dates: Excel adds columns to the model that calculate year, quarter and month of each.</summary>
+    static void Group(dynamic book, string column)
+    {
+        const int rows = 1; // XlPivotFieldOrientation
+        var pivot = Pivot(book);
+        var bracket = column.IndexOf('[', StringComparison.Ordinal);
+        pivot.CubeFields[$"[{column[..bracket]}].{column[bracket..]}"].AutoGroup(rows, 1);
+    }
+
+    static dynamic Pivot(dynamic book)
+    {
+        const int external = 2, version = 6; // XlPivotTableSourceType, XlPivotTableVersionList
+        dynamic sheet = book.Worksheets[book.Worksheets.Count]; // the sheets of tables stand before the one the workbook began with
+        if ((int)sheet.PivotTables().Count == 0)
+            book.PivotCaches().Create(external, book.Connections["ThisWorkbookDataModel"], version).CreatePivotTable(sheet.Cells[3, 1], "Pivot", true, version);
+        return sheet.PivotTables(1);
     }
 
     static void AddTable(dynamic book, string name, List<string> lines)
@@ -222,7 +239,8 @@ sealed class ModelExcel(ExcelSession excel)
         var description = excel.Step(() => (string)Rows(connection, "SELECT * FROM SYSTEMRESTRICTSCHEMA($SYSTEM.DISCOVER_CSDL_METADATA, [CATALOG_NAME]='Microsoft_SQLServer_AnalysisServices', [VERSION]='1.1')").Rows[0][0]!);
         var formulas = excel.Step(() => Formulas(connection));
         var indicators = excel.Step(() => Kpis(connection));
-        var tables = ModelDescription.Read(XElement.Parse(description), formulas, indicators, out var relationships);
+        var unseen = excel.Step(() => Unseen(connection));
+        var tables = ModelDescription.Read(XElement.Parse(description), formulas, indicators, unseen, out var relationships);
         var facts = new List<string>();
         var rows = new List<string>();
         foreach (var table in tables)
@@ -259,6 +277,14 @@ sealed class ModelExcel(ExcelSession excel)
         foreach (object?[] row in rows)
             result.Add(string.Join('\t', ((string[])["MEASUREGROUP_NAME", "KPI_NAME", "KPI_GOAL", "KPI_STATUS", "KPI_TREND", "KPI_STATUS_GRAPHIC", "KPI_TREND_GRAPHIC"]).Select(n => row[names.IndexOf(n)] as string ?? "")));
         return result;
+    }
+
+    /// <summary>The hierarchies nobody sees, as "[Days].[Calendar]": the description of the model does not say that of them.</summary>
+    static HashSet<string> Unseen(object connection)
+    {
+        var (names, rows) = Rows(connection, "SELECT * FROM $SYSTEM.MDSCHEMA_HIERARCHIES");
+        int cube = names.IndexOf("CUBE_NAME"), name = names.IndexOf("HIERARCHY_UNIQUE_NAME"), visible = names.IndexOf("HIERARCHY_IS_VISIBLE");
+        return [.. rows.Where(r => r[cube] as string == "Model" && r[visible] is false).Select(r => (string)r[name]!)];
     }
 
     /// <summary>All values of a table, asked in chunks.</summary>
@@ -308,18 +334,25 @@ sealed class ModelExcel(ExcelSession excel)
 
     static (List<string> Names, List<object?[]> Rows) Rows(object connection, string query)
     {
-        dynamic answer = ((dynamic)connection).Execute(query);
-        var names = new List<string>();
-        for (var i = 0; i < (int)answer.Fields.Count; i++)
-            names.Add((string)answer.Fields[i].Name);
-        var rows = new List<object?[]>();
-        if (!(bool)answer.EOF)
+        try
         {
-            var values = (object?[,])answer.GetRows();
-            for (var row = 0; row < values.GetLength(1); row++)
-                rows.Add([.. Enumerable.Range(0, names.Count).Select(i => values[i, row] is DBNull ? null : values[i, row])]);
+            dynamic answer = ((dynamic)connection).Execute(query);
+            var names = new List<string>();
+            for (var i = 0; i < (int)answer.Fields.Count; i++)
+                names.Add((string)answer.Fields[i].Name);
+            var rows = new List<object?[]>();
+            if (!(bool)answer.EOF)
+            {
+                var values = (object?[,])answer.GetRows();
+                for (var row = 0; row < values.GetLength(1); row++)
+                    rows.Add([.. Enumerable.Range(0, names.Count).Select(i => values[i, row] is DBNull ? null : values[i, row])]);
+            }
+            answer.Close();
+            return (names, rows);
         }
-        answer.Close();
-        return (names, rows);
+        catch (COMException e) when ((uint)e.HResult >> 28 == 0xC) // the engine's own errors, not those of the way to it
+        {
+            throw new InvalidOperationException($"{e.Message} ({(query.Length > 200 ? query[..200] : query)})");
+        }
     }
 }
