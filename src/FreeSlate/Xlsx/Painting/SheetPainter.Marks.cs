@@ -173,12 +173,11 @@ abstract partial class SheetPainter
         var ((left, _), (top, bottom)) = (Room(x0, x1), Room(y0, y1));
         // On a sheet from right to left it stands as much after where a text would start as else before it (f-icons turned round).
         var x = left + Padding(own) - (device.OnPaper ? 8 : 1) * flow.Step;
-        var topBaseline = top + Above(font);
         var baseline = format.Alignment.Vertical switch
         {
-            VerticalAlignment.Top => topBaseline,
-            VerticalAlignment.Center => Middle([own], top, bottom, topBaseline, Gap(font), 0),
-            _ => bottom - (merged ? Gap(font) : RowGap(i)),
+            VerticalAlignment.Top => top + Above(font),
+            VerticalAlignment.Center => Middle(font, top, bottom, merged),
+            _ => bottom - RowGap(i),
         };
         var y = baseline + Vertical(font).Descent - IconRise - size;
         var drawn = new List<SceneItem>();

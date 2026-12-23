@@ -1,3 +1,4 @@
+using FreeSlate.Text;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Styles;
@@ -107,12 +108,40 @@ sealed class SheetPrint : SheetDevice
 
     public override double Percent => Scale;
 
-    public override int LineHeight(CellFont font)
+    public override int LineHeight(CellFont font) => PrintMetrics.Scaled(Line100(font), Scale);
+
+    int Line100(CellFont font)
     {
         var styles = Sheet.Workbook.Styles;
-        return PrintMetrics.Scaled(font.Name == styles.DefaultFont.Name && font.Size == styles.DefaultFont.Size
-            ? Metrics.PrinterRow : PrintMetrics.RowOf(PrintMetrics.FamilyOf(font, styles), font.Size, font.Bold, font.Italic), Scale);
+        return font.Name == styles.DefaultFont.Name && font.Size == styles.DefaultFont.Size
+            ? Metrics.PrinterRow : PrintMetrics.RowOf(PrintMetrics.FamilyOf(font, styles), font.Size, font.Bold, font.Italic);
     }
+
+    /// <summary>
+    /// What a line has below its baseline is, inside its cell, what a font of the size it prints in leaves of the line, and
+    /// at the bottom of the cell what a font at 100 percent leaves of it, scaled as <see cref="RowGap"/> is (scales).
+    /// </summary>
+    public override (int Height, int Below, int Last) LineOf(IEnumerable<CellFont> fonts)
+    {
+        var (above, below, last) = (0, 0, 0);
+        foreach (var font in fonts)
+        {
+            var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+            var (height, line) = (LineHeight(font), Line100(font));
+            var gap = Gap(data, font, FontPixels(font.Size), height);
+            (above, below) = (Math.Max(above, height - gap), Math.Max(below, gap));
+            last = Math.Max(last, PrintMetrics.ScaledBaseline(Gap(data, font, PrintMetrics.PrinterSize(font.Size), line) - 1, Scale));
+        }
+        return (above + below, below, last);
+
+        int Gap(FontData data, CellFont font, int pixels, int line)
+        {
+            var (ascent, _, leading) = Vertical(data, pixels);
+            return line - ascent - leading - 3 + Accounting(font, pixels);
+        }
+    }
+
+    public override int RowGap(int row) => PrintMetrics.ScaledBaseline(Metrics.Baseline(Below(row)), Scale);
 
     public override int ColumnWidth(int column) => PrintMetrics.Scaled(Column100(column), Scale);
 

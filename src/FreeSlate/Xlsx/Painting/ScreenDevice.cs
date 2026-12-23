@@ -19,7 +19,6 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
 
     readonly Dictionary<int, int> columns = [], rows = [];
     readonly Dictionary<CellFont, (int Above, int Below)> lines = [];
-    int? leastGap;
     SheetOutline? rowOutline = like?.rowOutline, columnOutline = like?.columnOutline;
     Dictionary<long, bool>? filterButtons = like?.filterButtons;
     List<RangeRef>? filtered = like?.filtered;
@@ -65,19 +64,42 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     FontData Data(CellFont font) => PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
 
     /// <summary>
-    /// How far below the line above its cell the baseline of a text at the top stands: a pixel more than its font's
-    /// ascent at 100 percent, a half pixel of the zoom left out.
+    /// How far below the line above its cell the baseline of a text at the top stands: its font's size at the zoom, or its
+    /// ascent where that is higher (14 fonts at 13 sizes).
     /// </summary>
-    public int Above(CellFont font) => (int)Math.Ceiling((1 + Vertical(Data(font), TextMeasurer.PixelsPerEm(font.Size)).Ascent) * Percent / 100 - 0.5);
+    public int Above(CellFont font)
+    {
+        var pixels = FontPixels(font.Size);
+        return Math.Max(pixels, Vertical(Data(font), pixels).Ascent);
+    }
 
     /// <summary>
     /// How far above the line below its cell the baseline of a text at the bottom stands: 2 pixels more than its font
     /// reaches below (see PrintMetrics.ScreenLine) at 100 percent, and with the line scaled as the row is.
     /// </summary>
-    public int Gap(CellFont font) => PrintMetrics.Scaled(3 + Line(font).Below, Percent) - 1;
+    public int Gap(CellFont font) => GapOf(Line(font).Below);
 
-    /// <summary>The gap of the default font: the least any row's baseline leaves.</summary>
-    public int LeastGap => leastGap ??= Gap(Sheet.Workbook.Styles.DefaultFont);
+    public override int RowGap(int row) => GapOf(Below(row));
+
+    /// <summary>The gap of the default font, which the row numbers leave.</summary>
+    public int LeastGap => Gap(Sheet.Workbook.Styles.DefaultFont);
+
+    int GapOf(int below) => PrintMetrics.Scaled(3 + below, Percent) - 1;
+
+    /// <summary>
+    /// The height a line of texts in some fonts takes in a cell, the furthest of them above the baseline and the furthest
+    /// below it scaled as a row is, and how much of it lies below.
+    /// </summary>
+    public override (int Height, int Below, int Last) LineOf(IEnumerable<CellFont> fonts)
+    {
+        var (above, below) = (0, 0);
+        foreach (var font in fonts)
+        {
+            var line = Line(font);
+            (above, below) = (Math.Max(above, line.Above), Math.Max(below, line.Below));
+        }
+        return (PrintMetrics.Scaled(above + below, Percent), GapOf(below), GapOf(below));
+    }
 
     /// <summary>
     /// The width of the row numbers down to a row: three digits of the default font or as many as the row's number has, a
@@ -96,9 +118,12 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
 
     public override int ZoomedLine(CellFont font)
     {
-        var (above, below) = PrintMetrics.ScreenLine(Data(font), FontPixels(font.Size));
+        var (above, below) = ZoomedParts(font);
         return above + below;
     }
+
+    /// <summary>What of <see cref="ZoomedLine"/> lies above the baseline and what below it.</summary>
+    public (int Above, int Below) ZoomedParts(CellFont font) => PrintMetrics.ScreenLine(Data(font), FontPixels(font.Size));
 
     /// <summary>How far a step of an indent moves a text: three blanks of the default font at 100 percent.</summary>
     public override int IndentStep => PrintMetrics.Scaled(Sheet.IndentStep, Percent);

@@ -1,7 +1,13 @@
 namespace FreeSlate.Xlsx;
 
-/// <summary>A piece of a cell's text in one font: the widths of its characters, and what a slanted font takes more at the end of a line.</summary>
-readonly record struct TextSpan(string Text, FontWidths Widths, int Lean);
+/// <summary>
+/// A piece of a cell's text in one font: the widths of its characters, one by one where they join or combine, and what a
+/// slanted font takes more at its end.
+/// </summary>
+readonly record struct TextSpan(string Text, FontWidths Widths, int Lean, int[]? Advances = null)
+{
+    public int Width => Advances?.Sum() ?? Widths.Width(Text);
+}
 
 /// <summary>A piece of a line of wrapped text: a part of one run's text and where it stands from the line's start.</summary>
 readonly record struct Piece(int Run, int Start, int Length, int X);
@@ -15,6 +21,19 @@ sealed record TextLine(List<Piece> Pieces, int Width, int After, int Spaces, boo
 /// <summary>Breaks the texts of cells into lines.</summary>
 static class TextLines
 {
+    /// <summary>
+    /// The runs whose fonts make a line as high as it is: those of its pieces and of its line feed; for an empty last line
+    /// that of the line feed before it.
+    /// </summary>
+    public static IEnumerable<int> Runs(IReadOnlyList<TextLine> lines, int k)
+    {
+        var line = lines[k];
+        if (line.Pieces.Count == 0 && line.Feed < 0)
+            return [Math.Max(0, k > 0 ? lines[k - 1].Feed : 0)];
+        var runs = line.Pieces.Select(p => p.Run);
+        return line.Feed >= 0 ? runs.Append(line.Feed) : runs;
+    }
+
     /// <summary>
     /// A text broken into lines no wider than the room: at its line feeds, after the spaces or the hyphen before what would
     /// not fit (the spaces staying at the line's end), inside a word that does not fit on a line of its own. No other
@@ -33,8 +52,9 @@ static class TextLines
                 var c = text[k];
                 if (c == '\r')
                     continue;
-                var width = char.IsHighSurrogate(c) && k + 1 < text.Length ? laid[r].Widths.Width(char.ConvertToUtf32(c, text[k + 1]))
-                    : char.IsLowSurrogate(c) || c == '\n' ? 0 : laid[r].Widths.Width(c);
+                var width = c == '\n' ? 0 : laid[r].Advances is { } own ? own[k]
+                    : char.IsHighSurrogate(c) && k + 1 < text.Length ? laid[r].Widths.Width(char.ConvertToUtf32(c, text[k + 1]))
+                    : char.IsLowSurrogate(c) ? 0 : laid[r].Widths.Width(c);
                 chars.Add((c, r, k, width));
             }
         }
@@ -89,7 +109,12 @@ static class TextLines
                 if (c.C == '\n')
                     continue;
                 if (pieces.Count == 0 || pieces[^1].Run != c.Run || pieces[^1].Start + pieces[^1].Length != c.Index)
+                {
+                    // A slanted font's lean parts its run from the next (rich).
+                    if (pieces.Count > 0 && pieces[^1].Run != c.Run)
+                        x += laid[pieces[^1].Run].Lean;
                     pieces.Add(new Piece(c.Run, c.Index, 0, x));
+                }
                 pieces[^1] = pieces[^1] with { Length = pieces[^1].Length + 1 };
                 x += c.Width;
                 if (k < body)

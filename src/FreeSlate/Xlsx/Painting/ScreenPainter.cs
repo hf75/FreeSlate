@@ -229,25 +229,15 @@ sealed class ScreenPainter : SheetPainter
 
     protected override int Slack => 0;
 
-    protected override int LastRise => 0;
-
     protected override int AccountingEnd(int padding) => padding;
 
     protected override double Half(double room) => Math.Ceiling(room / 2);
 
     protected override bool ShrinksUntilItFits => true;
 
-    protected override double Overfull(double top, double alone) => top;
-
     protected override (int Right, int Level, int Below) TurnedLess => (0, 0, 0);
 
     protected override int Above(CellFont font) => Screen.Above(font);
-
-    protected override int Gap(CellFont font) => Screen.Gap(font);
-
-    protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
-
-    protected override int LeastGap => Screen.LeastGap;
 
     protected override int Raised(int pixels) => pixels / 2;
 
@@ -270,10 +260,24 @@ sealed class ScreenPainter : SheetPainter
 
     ScreenDevice Screen => (ScreenDevice)device;
 
-    protected override double Middle(List<Laid> laid, double rowTop, double rowBottom, double topBaseline, int gap, int more) =>
-        Math.Floor((topBaseline + rowBottom - gap - more) / 2);
+    /// <summary>
+    /// The line of the font as large as it is at the zoom stands in the middle of the cell with its line below, that of
+    /// merged cells without it (merged: ten fonts at 17 sizes).
+    /// </summary>
+    protected override double Middle(CellFont font, double rowTop, double rowBottom, bool merged)
+    {
+        var (above, below) = Screen.ZoomedParts(font);
+        return rowTop + Math.Truncate((rowBottom + Spare(merged) - rowTop - above - below) / 2) + above - 3;
+    }
 
-    protected override int Lowest(Laid first, int gap) => gap;
+    protected override int Spare(bool merged) => merged ? 0 : 1;
+
+    /// <summary>The default font as large as it is at the zoom, where the lines around are as high as the zoom makes them of those at 100 percent.</summary>
+    protected override int MergedGap => Screen.ZoomedParts(styles.DefaultFont).Below + 2;
+
+    protected override int TopRise => -1;
+
+    protected override int LastLine(int own, int shared) => 2 * shared - own;
 
     /// <summary>
     /// Stacked characters stand in the middle of a column as wide as a line of their font is high at the zoom; the lines

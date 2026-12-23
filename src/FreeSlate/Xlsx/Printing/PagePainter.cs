@@ -134,8 +134,11 @@ sealed class PagePainter : SheetPainter
         var pixels = print.FontPixels(font.Size);
         var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
         var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
-        var vertical = PrintMetrics.Vertical(resolved.Data, pixels);
-        var line = print.HeadingHeight;
+        // The row numbers stand where the texts of a default row do, the column letters where the font of the size they print
+        // in stands with its top 4 pixels under that of their row (scales, c-linescale).
+        var gap = PrintMetrics.ScaledBaseline(print.Metrics.DefaultBaseline, print.Scale);
+        var (ascent, _, leading) = Vertical(font);
+        var letterGap = print.HeadingHeight - ascent - leading - 4;
         var (headingRight, headingBottom) = (cellsLeft, cellsTop);
         // The edges between the row numbers and between the column letters, and the two that part them from the cells.
         Bar(cellsLeft - 4, top, 8, ys[^1] - top);
@@ -147,7 +150,7 @@ sealed class PagePainter : SheetPainter
             if (i > 0)
                 Bar(left, ys[i] - 4, headingRight - left, 8);
             var label = (rows[i] + 1).ToString(CultureInfo.InvariantCulture);
-            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, vertical, line);
+            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, gap);
         }
         for (var j = 0; j < columns.Length; j++)
         {
@@ -155,18 +158,16 @@ sealed class PagePainter : SheetPainter
                 continue;
             if (j > 0)
                 Bar(xs[j] - 4, top, 8, headingBottom - top);
-            Label(CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, vertical, line);
+            Label(CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, letterGap);
         }
     }
 
-    void Label(string text, double from, double to, double rowTop, double rowBottom, FontWidths widths, ResolvedFont font, int pixels,
-        (int Ascent, int Descent, int Leading) vertical, int line)
+    void Label(string text, double from, double to, double rowTop, double rowBottom, FontWidths widths, ResolvedFont font, int pixels, int gap)
     {
         var width = widths.Width(text);
         (from, to) = flow.FromRight ? (flow.X(to), flow.X(from)) : (from, to);
         var x = from + Math.Floor((to - from - width) / 2) + 4;
-        var baseline = rowBottom - (line - vertical.Ascent - vertical.Leading - 3);
-        var label = Text(text, x, baseline, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
+        var label = Text(text, x, rowBottom - gap, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
         items.Add(new ClipItem(from * Pt, rowTop * Pt, (to - from) * Pt, (rowBottom - rowTop) * Pt, [label]));
     }
 
