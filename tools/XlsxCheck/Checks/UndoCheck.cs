@@ -56,7 +56,7 @@ public static class UndoCheck
                         steps.Add((line.Source, book => MakeEngine.Apply(book, book.Sheet(on) ?? throw new InvalidOperationException("no sheet " + on), line), Extensions.WordsOf(line).Any(w => w.Several(line))));
                     }
                 }
-                Play($"{Path.GetFileNameWithoutExtension(script)}/{block.Name}", () => Workbook.Create([.. block.Sheets]), steps, false, tally);
+                Play($"{Path.GetFileNameWithoutExtension(script)}/{block.Name}", block.Book, steps, false, tally);
             }
         }
         foreach (var script in PivotScript.All(filters))

@@ -290,10 +290,18 @@ areas:
         elements: [x:customWorkbookViews, x:customWorkbookView]
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved, references following edits of the sheets. Applying and making them is
-          still to do.
+          Workbook.CustomViews: Add(name, printSettings, rowColumnSettings) keeps what the sheets look like,
+          CustomView.Show brings it back, Delete takes it away. Editing/ViewKeeper.cs makes and applies the parts of
+          the sheets. Held against Excel by script 32-custom-views of `XlsxCheck make` (14 blocks). A copied sheet
+          gets none of the views.
+        office: >-
+          The view has a GUID; what a sheet keeps under it are its `customSheetView` and hidden names
+          `Z_<GUID>_.wvu.PrintArea`, `.PrintTitles`, `.Rows`, `.Cols` and `.FilterData`. A view of a name that is
+          there is replaced. A workbook with a table on any sheet can neither make, show nor delete one. Excel stops
+          without a word at the first protected sheet it comes to; here only that sheet keeps its rows, columns and
+          filter.
 
       - id: workbook.protection
         title: Workbook protection
@@ -594,10 +602,15 @@ areas:
         elements: [x:customSheetViews, x:customSheetView]
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved, references following edits of the sheets. Applying and making them is
-          still to do.
+          See workbook.customViews: panes, selection, zoom, gridlines and the like, filters, hidden rows and columns,
+          print area, titles, breaks and page setup are kept and brought back.
+        office: >-
+          Rows and columns are kept as ranges of a hidden name in a certain order (the rows from the last block to the
+          first: `Deep!$31:$1048576,Deep!$4:$5`). What `customSheetViews` says does not follow edits of the sheet, the
+          names do. Where the view filters the sheet, rows beside the filter that were hidden since stay hidden. Excel
+          driven without a window writes the panes of a view wrongly; here they are those of the sheet.
 
       - id: sheet.namedViews
         title: Named sheet views
@@ -608,10 +621,26 @@ areas:
                    xnsv:sortRules, xnsv:sortRule, xnsv:sortCondition, xnsv:richSortCondition, xnsv:dxf]
         priority: P3
         difficulty: 3
-        status: todo
+        status: partial
         strategy: >-
-          Kept when the workbook is saved, references following edits of the sheets. Applying and making them is
-          still to do.
+          Worksheet.NamedSheetViews: Add, Duplicate, Delete and names; Activate, EnterTemporary and Exit show the
+          sheet in a view and as it is itself. While one is entered what is filtered and sorted (AutoFilter,
+          ShowAllData, ApplyFilter, Sort of the filter's range, on the sheet and on its tables) belongs to it; the
+          file keeps the rows the sheet hides itself. Sorting/NamedViewPart.cs reads and writes the part, brings
+          filters of the sheet and of a view into each other (a color stands in the view itself, `dxf`) and follows
+          edits. Held against Excel by script 32-named-views of `XlsxCheck make` (33 blocks: names, new and copied
+          views, edits, tables, copied sheets), entering by steps of `XlsxCheck small tools`. Still to do: the window
+          draws the rows of a sorted view in the order of the sheet (NamedViewFilter.Rows tells the view's), rules of
+          rich values (`richSortCondition`).
+        office: >-
+          Excel 16 makes, names, copies and deletes views of any workbook, but enters them only in one that lies in
+          the cloud (Activate fails with 0x80070BE0): what entering does follows MS-XLSX 2.3.8. A new view begins with
+          what the sheet and its tables filter; without a name it is Ansicht1 (View1). A name has 127 characters at
+          most, no two differ by case alone; a copy is "Beta (2)", one of that "Beta (3)". The part has the views in
+          the order of their names. A filter is found by the `xr:uid` of the sheet's or table's autoFilter, else by
+          the table's number. `ref`, `colId` and the sort's `ref` follow edits; a column taken out takes its rules
+          with it, a filter turned off or a table made a range everything a view said of it, the view itself stays. A
+          copied sheet has views of the same names with ids of their own. All of it is allowed on a protected sheet.
 
       - id: sheet.scenarios
         title: Scenarios
@@ -620,9 +649,20 @@ areas:
         elements: [x:scenarios, x:scenario, x:inputCells]
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved, the cells following edits. Applying and making them is still to do.
+          Worksheet.Scenarios: Add, Merge, CreateSummary; Scenario: Show, Change, Delete, Name, Comment, Locked,
+          Hidden. The report is Scenarios.Report.cs, its words Languages/Language.Reports.cs (German measured, English
+          too but for "Modified by"). Held against Excel by script 30-scenarios of `XlsxCheck make` (10 blocks). Still
+          to do: the report as a pivot table.
+        office: >-
+          Up to 32 cells; values are kept as the culture writes them, with the number of the format beside them. Below
+          the comment stands who made a scenario and who changed it when, one line for a day. Merged scenarios whose
+          name is taken get the day behind it ("Best 12/23/2026", then "Best 12/23/2026 1"). A cell deleted leaves its
+          scenario, a scenario without cells is gone. On a protected sheet locked ones can be neither changed nor
+          deleted; in a shared workbook scenarios can be shown and reported on, and nothing else. The report is a new
+          sheet before this one with an outline, names of cells where they have one, and the results of each scenario
+          as values.
 
       - id: sheet.consolidation
         title: Data consolidation settings
@@ -631,10 +671,20 @@ areas:
         elements: [x:dataConsolidate, x:dataRefs, x:dataRef]
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved, references following edits of the sheets. Applying and making them is
-          still to do.
+          Worksheet.Consolidate(destination, sources, function, topLabels, leftLabels, links) in
+          Editing/Consolidator.cs, the settings kept as Worksheet.Consolidation. Sources may lie in another open
+          workbook, links lead to its file (Workbook.FileName). Held against Excel by script 31-consolidate of
+          `XlsxCheck make` (16 blocks), other workbooks by steps of `XlsxCheck small tools`. What a second run with
+          links does with the rows of the first is not compared.
+        office: >-
+          By place or by labels of the first row, the left column or both, with all eleven functions. A new label is
+          put behind the one before it in its source (Clips, Pens after Pens, Ink gives Clips, Pens, Ink); a label may
+          have `*` and `?` in the destination. Links put a row for each source above the result, grouped and hidden,
+          with the workbook's name in a column of their own. References over several sheets are taken for files and
+          give nothing. The settings follow a renamed sheet, not rows put in. Excel writes `leftLabels` and reads
+          `startLabels`, so it forgets that choice in files of its own; the engine writes both.
 
       - id: sheet.cellWatches
         title: Watched cells
@@ -1720,7 +1770,24 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Kept when the workbook is saved; importing and exporting XML through them is still to do.
+          Workbook.XmlMaps: Add takes a schema or a document, XmlMap has the settings, Bindings, Import and Delete;
+          Worksheet.BindXml, UnbindXml, XmlBinding and ImportXml bind cells and columns and import a document without
+          a map; Workbook.FromXml opens a document as a table. The code is in XmlData/ (schemas, values by their
+          types, rows of repeated elements, a checker). Nothing is fetched: document types are refused, schemas
+          elsewhere are not read, nesting ends at 200. Held against Excel by scripts 33-xml and 33-xml-values of
+          `XlsxCheck make` (61 blocks), harm by `XlsxCheck small tools`. Still to do: exporting, the connection to the
+          file (`DataBinding`) for refreshing.
+        office: >-
+          Tables grow over empty cells below them first and move only as many cells down as are missing; a shorter
+          document clears the rest and leaves the cells below. An import that is appended leaves single cells alone.
+          The table's filter is applied anew, whatever PreserveColumnFilter says. A bound column gets the format of
+          its type with its header, and the last step of its path as `uniqueName`. Values are those of the schema's
+          types: lists by their items, unions by the first member that fits, `--04-15` as the day of 1900, 24:00:00 as
+          1; an `anyURI` becomes a hyperlink, a text of several lines wraps. A document that does not fit the schema
+          is imported all the same and answers "validation failed", one too long for the sheet "elements truncated". A
+          map deleted leaves plain tables, a copied sheet keeps its bindings. A workbook with a map cannot be shared,
+          nor a shared one get a map. Of a document without a schema Excel makes one: elements that come twice repeat,
+          a value all of whose samples are whole numbers is an integer.
 
       - id: external.dataModel
         title: Data model references

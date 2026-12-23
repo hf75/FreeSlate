@@ -56,6 +56,7 @@ static partial class SheetMarkup
                 "colBreaks" when edited && line is { Rows: false, Whole: true } => e => Breaks(e, line),
                 "ignoredErrors" when edited => e => Checking.IgnoredErrors.After(e, sheet, edit),
                 "protectedRanges" when edited => e => Sqrefs(e, "protectedRange", sheet, edit),
+                "scenarios" when edited => e => Scenarios.Moved(e, sheet, edit),
                 "dataValidations" when (kinds & Kinds.Validations) != 0 => e => Validations(e, sheet, edit, rewriter),
                 "conditionalFormatting" when (kinds & Kinds.Conditions) != 0 || (kinds & Kinds.OwnConditions) != 0 => e => Rewritten(e, kinds) ? Conditions(e, sheet, edit, rewriter) : null,
                 "extLst" => e => Extensions(e, sheet, edit, rewriter, kinds) ? [e] : null,

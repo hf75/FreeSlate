@@ -30,6 +30,13 @@ public sealed partial class Worksheet
     /// <summary>Makes the columns of a range as wide as the contents of the range's cells need.</summary>
     public void AutoFitColumns(RangeRef range) => AutoFitColumns(range, null);
 
+    /// <param name="widest">How many pixels a column gets at most.</param>
+    internal void AutoFitColumns(RangeRef range, int widest) => AutoFitColumns(range, needed =>
+    {
+        for (var i = 0; i < needed.Length; i++)
+            needed[i] = Math.Min(needed[i], widest);
+    });
+
     /// <summary>
     /// Makes the columns of a range as wide as its cells need, after a change of the pixels found for each: 0 leaves a column
     /// as it is. <paramref name="flat"/> has merged cells count like others, and texts that wrap with all they say on one line;

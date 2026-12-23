@@ -14,11 +14,14 @@ namespace FreeSlate.Xlsx.Sorting;
 static class ColorFormats
 {
     /// <summary>A sort by the fill of a color (no fill where null).</summary>
-    public static int SortFill(Workbook book, uint? color) =>
-        book.Styles.AddDifferentialFormat(color is { } rgb ? Fill(rgb, "<bgColor indexed=\"65\"/>") : NoFill);
+    public static int SortFill(Workbook book, uint? color) => book.Styles.AddDifferentialFormat(SortFillMarkup(color));
+
+    public static string SortFillMarkup(uint? color) => color is { } rgb ? Fill(rgb, "<bgColor indexed=\"65\"/>") : NoFill;
 
     /// <summary>A sort by a font's color (the automatic color where null).</summary>
-    public static int SortFont(Workbook book, uint? color)
+    public static int SortFont(Workbook book, uint? color) => book.Styles.AddDifferentialFormat(SortFontMarkup(book, color));
+
+    public static string SortFontMarkup(Workbook book, uint? color)
     {
         var styles = book.Styles;
         var font = styles.NamedFormats.Count > 0 ? styles.NamedFormats[0].Font : styles.CellFormats.Count > 0 ? styles.CellFormats[0].Font : new CellFont();
@@ -59,20 +62,30 @@ static class ColorFormats
         if (font.Scheme != FontScheme.None)
             text.Append("<scheme val=\"").Append(font.Scheme == FontScheme.Minor ? "minor" : "major").Append("\"/>");
         text.Append("</font>");
-        return styles.AddDifferentialFormat(text.ToString());
+        return text.ToString();
 
         static void Flag(StringBuilder text, string name, bool on) => text.Append('<').Append(name).Append(" val=\"").Append(on ? '1' : '0').Append("\"/>");
     }
 
     /// <summary>A filter by the fill of a color, or by no fill where null.</summary>
-    public static int FilterFill(Workbook book, uint? color) =>
-        book.Styles.AddDifferentialFormat(color is { } rgb ? Fill(rgb, "<bgColor rgb=\"FFFFFFFF\"/>") : NoFill);
+    public static int FilterFill(Workbook book, uint? color) => book.Styles.AddDifferentialFormat(FilterFillMarkup(color));
+
+    static string FilterFillMarkup(uint? color) => color is { } rgb ? Fill(rgb, "<bgColor rgb=\"FFFFFFFF\"/>") : NoFill;
 
     /// <summary>A filter by a font's color, or by the automatic color where null: the color as a fill.</summary>
-    public static int FilterFont(Workbook book, uint? color) =>
-        book.Styles.AddDifferentialFormat(color is { } rgb
-            ? Fill(rgb, "<bgColor rgb=\"FFFFFFFF\"/>")
-            : "<fill><patternFill patternType=\"solid\"><fgColor auto=\"1\"/><bgColor indexed=\"65\"/></patternFill></fill>");
+    public static int FilterFont(Workbook book, uint? color) => book.Styles.AddDifferentialFormat(FilterFontMarkup(color));
+
+    static string FilterFontMarkup(uint? color) => color is { } rgb
+        ? Fill(rgb, "<bgColor rgb=\"FFFFFFFF\"/>")
+        : "<fill><patternFill patternType=\"solid\"><fgColor auto=\"1\"/><bgColor indexed=\"65\"/></patternFill></fill>";
+
+    /// <summary>The markup of a format of the workbook a filter by a color names, for a view, which holds it itself.</summary>
+    public static string FilterMarkup(Workbook book, int id, bool font)
+    {
+        var fill = id < book.Styles.DifferentialFormats.Count ? book.Styles.DifferentialFormats[id].Fill : null;
+        uint? color = (fill?.Foreground ?? fill?.Background) is { Kind: not ColorKind.Automatic } given && fill!.Pattern != FillPattern.None ? book.Styles.Resolve(given) : null;
+        return font ? FilterFontMarkup(color) : FilterFillMarkup(color);
+    }
 
     const string NoFill = "<fill><patternFill patternType=\"none\"><fgColor indexed=\"64\"/><bgColor indexed=\"65\"/></patternFill></fill>";
 

@@ -142,6 +142,7 @@ public sealed partial class Workbook
         SheetEdits.Names(this, Names, rewriter);
         SheetEdits.Charts(this, rewriter);
         SheetEdits.PivotSources(this, sheet.Name, name);
+        Consolidator.Renamed(this, sheet.Name, name);
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();
@@ -213,8 +214,10 @@ public sealed partial class Workbook
         var type = Package.Relationships(this.part).First(r => string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)).Type;
         SheetParts.Add(Package, this.part, part, bytes, type, Package.ContentType(sheet.Part));
         var copies = SheetParts.CopyRelated(Package, sheet.Part, part);
+        Xlsx.XmlData.XmlBindings.Renumber(this, part, copies);
         var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part);
         var tables = CopyTables(sheet, copies);
+        Xlsx.Sorting.NamedViewPart.Copied(this, part, copies);
         foreach (var copied in copies.Values)
             NewTable(copied);
         var order = sheets.ToList();
@@ -225,6 +228,8 @@ public sealed partial class Workbook
         {
             copy.Load();
             Unselect(copy);
+            // Custom views know nothing of a sheet made after them (measured).
+            copy.Sections.RemoveAll(s => s.Name == "customSheetViews");
             SingleMerges(copy);
             // Nothing is ignored for the cells of a copy (measured).
             if (copy.Sections.RemoveAll(s => s.Name == "ignoredErrors") > 0)
@@ -292,8 +297,7 @@ public sealed partial class Workbook
         }
         var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var names = Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = Tables.Select(t => t.Part).Where(p => p != null && Package.Exists(p))
-            .Select(p => int.TryParse((string?)Package.ReadXml(p!).Root!.Attribute("id"), out var n) ? n : 0).DefaultIfEmpty(0).Max();
+        var id = Math.Max(TableMaker.NextId(this), Xlsx.XmlData.XmlBindings.HighestCell(Package, copies[sheet.Part!]) + 1) - 1;
         foreach (var (original, made) in copies.Where(c => c.Key.Contains("/tables/", StringComparison.OrdinalIgnoreCase))
                      .OrderBy(c => listed.IndexOf(c.Key) is >= 0 and var at ? at : int.MaxValue))
         {
