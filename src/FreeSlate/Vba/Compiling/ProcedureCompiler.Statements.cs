@@ -87,8 +87,9 @@ sealed partial class ProcedureCompiler
                 if (Here == 0)
                     Emit(Op.None);
                 labels[label.Name] = Here;
+                // Of a line's number Erl knows the last sixteen bits: line 99999 is 34463.
                 if (label.IsNumber && int.TryParse(label.Name, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number))
-                    Emit(Op.Line, number);
+                    lines.Add((Here, number & 0xFFFF));
                 return;
             case LocalStatement local:
                 CompileLocals(local.Declaration);
@@ -342,7 +343,13 @@ sealed partial class ProcedureCompiler
             EmitLet(variable, known, assign.Target, assign.Value);
             return;
         }
-        // The value is worked out before what stands left of the sign.
+        // The value is worked out before what stands left of the sign; a variable that is a Variant is read behind it.
+        if (IsLate(assign.Value, assign.Target))
+        {
+            var target = Locate(assign.Target);
+            EmitLet(target, Read(assign.Value), assign.Target, assign.Value);
+            return;
+        }
         var value = Read(assign.Value);
         if (!value.IsConstant && !IsTemp(value.Slot) && MayCall(assign.Target))
         {
@@ -424,11 +431,18 @@ sealed partial class ProcedureCompiler
         Begin(select.Start, select.Value.End);
         var read = Read(select.Value);
         NoValue(read, select.Value);
-        var type = MayBeObject(read.Type) || read.Type.Kind is VbaKind.Empty or VbaKind.Null ? DataType.Variant : read.Type;
+        var type = MayBeObject(read.Type) || read.Type.Kind is VbaKind.Empty or VbaKind.Null ? DataType.Variant : read.Type.FixedLength > 0 ? DataType.Text : read.Type;
         var value = new Operand(Hidden(type), type, false, true);
-        Emit(MayBeObject(read.Type) && !read.IsPlain ? Op.Value : Op.Move, value.Slot, read.Slot);
+        if (MayBeObject(read.Type) && !read.IsPlain)
+            Emit(Op.Value, value.Slot, read.Slot, read.Type.IsObject ? 2 : 0);
+        else
+            Emit(Op.Move, value.Slot, read.Slot);
         top = firstTemp;
-        var ends = new List<int>();
+        // With an error in the value it goes on behind the whole of it.
+        var known = EmitJump(Op.Jump);
+        Begin(select.FootStart, select.End);
+        var ends = new List<int> { EmitJump(Op.Jump) };
+        Land(known);
         var next = new List<int>();
         for (var i = 0; i < select.Cases.Count; i++)
         {
@@ -474,9 +488,19 @@ sealed partial class ProcedureCompiler
             Land(end);
     }
 
+    /// <summary>
+    /// Where the value of a Select Case does not fit a test. The test is made one of the value's type, where that is declared: with an Integer of 2 "Case 2.4" fits, "Case 40000"
+    /// is an overflow.
+    /// </summary>
     int JumpUnlessPair(Operator op, Operand left, Expression expression)
     {
-        var right = Read(expression);
+        Operand right;
+        if (left.Type.Kind == VbaKind.Single && Known(expression) is { kind: VbaKind.Double, Number: > float.MaxValue or < float.MinValue } large)
+            right = Constant(new VbaValue { kind = VbaKind.Single, bits = BitConverter.DoubleToInt64Bits(large.Number > 0 ? double.PositiveInfinity : double.NegativeInfinity) }, DataType.Of(VbaKind.Single));
+        else if (!left.Type.IsVariant)
+            right = ReadAs(expression, left.Type);
+        else
+            right = Read(expression);
         if (NoValue(right, expression))
             return EmitJump(Op.Jump);
         CheckNothing(right, expression);
@@ -514,24 +538,29 @@ sealed partial class ProcedureCompiler
             type = DataType.Variant;
         }
         CheckInUse(place, loop.Variable);
-        // What it counts to and by how much is worked out once, before the variable gets its first value. A loop entered
-        // without that has no step: that is error 92 at Next.
+        // What it counts to and by how much is worked out once, before the variable gets its first value, and kept when all of it is known: with an
+        // error in it and "On Error Resume Next" the body runs once, for the limit is 0 then.
         var limit = Hidden(type, 2);
-        var step = limit + 1;
-        Emit(Op.Move, step, Constant(VbaValue.Empty).Slot);
-        var first = Temp();
+        var first = Temps(3);
         ReadBound(loop.From, first);
-        ReadBound(loop.To, limit);
+        ReadBound(loop.To, first + 1);
         if (loop.Step != null)
-            ReadBound(loop.Step, step);
+            ReadBound(loop.Step, first + 2);
+        if (type.IsVariant)
+            Emit(Op.ForReady, first, loop.Step != null ? 1 : 0, limit);
         else
-            Emit(Op.Move, step, Constant(type.IsVariant ? VbaValue.Integer(1) : VbaRegion.English.Convert(VbaValue.Integer(1), type.Kind)).Slot);
+        {
+            Emit(Op.Move, limit, first + 1);
+            if (loop.Step != null)
+                Emit(Op.Move, limit + 1, first + 2);
+        }
+        var single = loop.Step == null ? 2 : 0;
         StoreRaw(place, first);
         top = firstTemp;
         var isSlot = place.Kind == PlaceKind.Slot;
         var test = Here;
         var current = isSlot ? place.A : Load(place).Slot;
-        Emit(Op.ForTest, current, 0, limit);
+        Emit(Op.ForTest, current, 0, limit, single);
         var body = Here;
         top = firstTemp;
         loops.Add((true, []));
@@ -543,9 +572,9 @@ sealed partial class ProcedureCompiler
         CheckNext(loop.NextVariable, loop.Variable);
         Begin(loop.FootStart, loop.FootEnd);
         if (isSlot && type.Kind is VbaKind.Long or VbaKind.Integer)
-            Emit(Op.ForNextL, current, body, limit, type.Kind == VbaKind.Integer ? 1 : 0);
+            Emit(Op.ForNextL, current, body, limit, single | (type.Kind == VbaKind.Integer ? 1 : 0));
         else if (isSlot && type.Kind == VbaKind.Double)
-            Emit(Op.ForNextD, current, body, limit);
+            Emit(Op.ForNextD, current, body, limit, single);
         else
         {
             if (!isSlot)
@@ -553,7 +582,7 @@ sealed partial class ProcedureCompiler
             var value = isSlot ? place.A : Temp();
             if (!isSlot)
                 Emit(Op.Move, value, Load(place).Slot);
-            Emit(Op.ForAdd, value, 0, limit, type.IsVariant ? 0 : 1);
+            Emit(Op.ForAdd, value, 0, limit, single | (type.IsVariant ? 0 : 1));
             if (!isSlot)
                 StoreRaw(place, value);
             Emit(Op.JumpBack, test);
@@ -561,7 +590,7 @@ sealed partial class ProcedureCompiler
         Land(test + (isSlot ? 0 : FindTest(test)));
         EndLoop();
 
-        // A bound is of the variable's type; for a Variant it keeps its own.
+        // A bound is of the variable's type; for a Variant all three have one that is found when they are known.
         void ReadBound(Expression expression, int slot)
         {
             if (!type.IsVariant)
@@ -570,9 +599,12 @@ sealed partial class ProcedureCompiler
                 return;
             }
             var mark = top;
-            var value = Plain(Read(expression));
+            var value = Read(expression);
             NoValue(value, expression);
-            Emit(Op.Move, slot, value.Slot);
+            if (MayBeObject(value.Type) && !value.IsPlain)
+                Emit(Op.Value, slot, value.Slot, value.Type.IsObject ? 2 : 1);
+            else
+                Emit(Op.Move, slot, value.Slot);
             top = mark;
         }
 
@@ -611,7 +643,8 @@ sealed partial class ProcedureCompiler
         Begin(loop.Start, loop.Group.End);
         var place = Locate(loop.Variable);
         CheckInUse(place, loop.Variable);
-        var group = Load(Locate(loop.Group));
+        var source = Locate(loop.Group);
+        var group = Load(source);
         if (place.Kind is PlaceKind.Value or PlaceKind.Call)
             Note(VbaErrorCode.ExpectedVariable, loop.Variable);
         else if (group.Type.IsArray && !place.Type.IsVariant)
@@ -625,10 +658,45 @@ sealed partial class ProcedureCompiler
         Emit(Op.Move, walk, Constant(VbaValue.Empty).Slot);
         Emit(Op.EachStart, walk, group.Slot);
         top = firstTemp;
-        var next = Here;
-        var item = place.Kind == PlaceKind.Slot && place.Type.IsVariant && !Counts ? place.A : Temp();
-        Emit(Op.EachNext, item, walk);
-        if (item != place.A || place.Kind != PlaceKind.Slot)
+        var direct = place.Kind == PlaceKind.Slot && place.Type.IsVariant && !Counts;
+        var none = Take();
+        var body = Here;
+        loops.Add((true, []));
+        if (place.Variable != null)
+            place.Variable.LoopDepth++;
+        var walked = place.Variable != source.Variable && source.Variable is { Type.IsVariant: true, IsWalked: false } ? source.Variable : null;
+        if (walked != null)
+            walked.IsWalked = true;
+        CompileBlock(loop.Body);
+        if (walked != null)
+            walked.IsWalked = false;
+        if (place.Variable != null)
+            place.Variable.LoopDepth--;
+        CheckNext(loop.NextVariable, loop.Variable);
+        // Next takes the next item itself: where the walk did not begin, for there was an error, the body ran once and this is error 92.
+        Begin(loop.FootStart, loop.FootEnd);
+        var end = Take();
+        Emit(Op.JumpBack, body);
+        // Behind the last item the variable is empty.
+        Land(none);
+        Land(end);
+        if (!direct)
+            Store(Constant(place.Type.IsObject ? VbaValue.Nothing : VbaValue.Empty).Slot);
+        EndLoop();
+        Emit(Op.Release, walk);
+
+        int Take()
+        {
+            var item = direct ? place.A : Temp();
+            Emit(Op.EachNext, item, walk);
+            var at = Here - 1;
+            if (!direct)
+                Store(item);
+            top = firstTemp;
+            return at;
+        }
+
+        void Store(int item)
         {
             if (place.Kind is not (PlaceKind.Slot or PlaceKind.Reference or PlaceKind.Module or PlaceKind.Field))
                 place = Locate(loop.Variable);
@@ -639,22 +707,6 @@ sealed partial class ProcedureCompiler
             else
                 StoreRaw(place, item);
         }
-        top = firstTemp;
-        loops.Add((true, []));
-        if (place.Variable != null)
-            place.Variable.LoopDepth++;
-        CompileBlock(loop.Body);
-        if (place.Variable != null)
-            place.Variable.LoopDepth--;
-        CheckNext(loop.NextVariable, loop.Variable);
-        Begin(loop.FootStart, loop.FootEnd);
-        Emit(Op.JumpBack, next);
-        var test = next;
-        while (code[test].Op != Op.EachNext)
-            test++;
-        Land(test);
-        EndLoop();
-        Emit(Op.Release, walk);
     }
 
     void CompileDo(DoStatement loop)
@@ -686,7 +738,7 @@ sealed partial class ProcedureCompiler
     /// <summary>Jumps where a condition holds.</summary>
     int JumpWhere(Expression condition)
     {
-        var value = Read(condition);
+        var value = Worth(Read(condition));
         NoValue(value, condition);
         return EmitJump(Op.JumpIf, value.Slot);
     }

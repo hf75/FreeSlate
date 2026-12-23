@@ -52,6 +52,22 @@ sealed class Procedure
     /// <summary>Where the statements begin in the code, in its order.</summary>
     public StatementPlace[] Statements { get; set; } = [];
 
+    /// <summary>Where the numbers some lines have begin to count, in the order of the code.</summary>
+    public (int Code, int Number)[] Lines { get; set; } = [];
+
+    /// <summary>The number of the last line before an instruction that has one, whether the program came by it or not; 0 for none.</summary>
+    public int LineAt(int pc)
+    {
+        var number = 0;
+        foreach (var line in Lines)
+        {
+            if (line.Code > pc)
+                break;
+            number = line.Number;
+        }
+        return number;
+    }
+
     /// <summary>Whether some of them are marked, so that the machine looks there whether it stands.</summary>
     public bool IsArmed { get; set; }
 

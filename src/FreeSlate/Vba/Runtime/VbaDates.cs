@@ -125,7 +125,7 @@ static partial class VbaDates
         return true;
     }
 
-    static int LiteralYear(int year) => year < 30 ? year + 2000 : year < 100 ? year + 1900 : year;
+    static int LiteralYear(int year) => YearOf(year);
 
     static void Skip(ReadOnlySpan<char> text, ref int at)
     {

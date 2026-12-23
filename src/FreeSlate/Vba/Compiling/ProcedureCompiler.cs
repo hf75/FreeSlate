@@ -35,6 +35,7 @@ sealed partial class ProcedureCompiler
     readonly List<object> links = [];
     readonly Dictionary<object, int> linkNumbers = new(ReferenceEqualityComparer.Instance);
     readonly List<StatementPlace> statements = [];
+    readonly List<(int Code, int Number)> lines = [];
 
     readonly Dictionary<string, VariableSymbol> variables = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, ConstantSymbol> localConstants = new(StringComparer.OrdinalIgnoreCase);
@@ -183,6 +184,7 @@ sealed partial class ProcedureCompiler
         target.Constants = [.. constants];
         target.Links = [.. links];
         target.Statements = [.. statements];
+        target.Lines = [.. lines];
     }
 
     void Note(VbaErrorCode code, Node node, string? detail = null) => module.Note(code, node, detail);

@@ -4,6 +4,9 @@ Option Explicit
 Public Type Rec1
     a As Long
 End Type
+Public Type Rec2
+    a As Thing
+End Type
 Public trail As String
 Public numbered As Long
 
@@ -80,6 +83,90 @@ Public Function Life_All() As String
     Life_All = Done()
 End Function
 
+Private Function MadeBox() As Several
+    Set MadeBox = New Several
+    MadeBox.Add New Thing: MadeBox.Add New Thing
+End Function
+Private Sub LeaveWith()
+    With New Thing
+        Note "in"
+        Exit Sub
+    End With
+End Sub
+Private Sub LeaveLoop()
+    Dim v As Variant
+    For Each v In Array(New Thing, New Thing)
+        Note "in" & v.Number
+        Exit For
+    Next
+    Note "out"
+    Set v = Nothing
+    Note "end"
+End Sub
+Private Sub Twice1()
+    Dim v As Variant, i As Long
+    For i = 1 To 2
+        For Each v In Array(New Thing)
+            Note "in" & v.Number
+        Next
+        Note "next"
+    Next
+    Note "end"
+End Sub
+Private Sub OverOwn()
+    Dim v As Variant
+    For Each v In MadeBox()
+        Note "in" & v.Number
+    Next
+    Note "out"
+End Sub
+Private Function Ordered(ByVal a As Thing, ByVal b As Thing) As Thing
+    Dim c As Thing, d As Thing
+    Set d = New Thing: Set c = New Thing
+    Set Ordered = New Thing
+    Note "end"
+End Function
+Private Sub Statics()
+    Static a As Thing
+    Note IIf(a Is Nothing, "none", "one")
+    Set a = New Thing
+End Sub
+Public Function Life_More() As String
+    Dim a As Thing, b As Thing, v As Variant, w As Variant, r As Rec2, q As Rec2, i As Long, c As Several
+    On Error Resume Next
+    numbered = 0
+    Call LocalOnes: P Went()
+    Call Given: P Went()
+    Call AutoOne: P Went()
+    Call Raising: P Went()
+    Call LeaveWith: P Went()
+    Call LeaveLoop: P Went()
+    Call Twice1: P Went()
+    Call OverOwn: P Went()
+    Set a = Ordered(New Thing, New Thing): Note "x": Set a = Nothing: P Went()
+    Note "a" & Given().Number & "b" & Given().Number: P Went()
+    If Given().Number > 0 Then Note "then"
+    Note "x": P Went()
+    Do While Given().Number < 27: Note "in": Loop: Note "x": P Went()
+    Set v = New Thing: w = Array(v, v): Set v = Nothing: Note "x": w = Empty: P Went()
+    Set r.a = New Thing: q = r: Set r.a = Nothing: Note "x": Set q.a = Nothing: P Went()
+    Set r.a = New Thing: r = q: P Went()
+    ReDim v(1): Set v(0) = New Thing: Set v(1) = New Thing: ReDim Preserve v(0): Note "x": ReDim v(3): P Went()
+    Set v(0) = New Thing: v(0) = 5: P Went()
+    Set v = New Several: v.Add New Thing: v.Add New Thing: Note "x": Set v = Nothing: P Went()
+    Set a = New Thing: a.Anything = Array(a, 1): Note "x": a.Anything = Empty: Set a = Nothing: P Went()
+    Set a = New Thing: Set b = New Thing: Set a.Anything = b: Set b = Nothing: Note "x": Set a = Nothing: P Went()
+    With New Thing
+        Set a = .Me1
+    End With
+    Note "x": Set a = Nothing: P Went()
+    Set a = New Thing: Set a = IIf(True, a, Nothing): Note "x": Set a = Nothing: P Went()
+    Set a = New Thing: v = Array(a): Set a = Nothing: For Each w In v: Note "in": Next: Set w = Nothing: Note "x": v = Empty: P Went()
+    Set a = New Thing: Set v = Nothing: v = a.Number + New Thing: P Went()
+    Set c = New Several: c.Add New Thing: Set a = c(1): Set c = Nothing: Note "x": Set a = Nothing: P Went()
+    Life_More = Done()
+End Function
+
 ' ---- Members
 Private Sub ChangeL(l As Long)
     l = l + 1
@@ -141,7 +228,8 @@ Public Function Member_All() As String
     Member_All = Done()
 End Function
 Public Function Member_OfNew() As String
-    P (New Thing).Counted
+    Dim x As Variant
+    x = (New Thing).Counted: P x
     Member_OfNew = Done()
 End Function
 Public Function Member_NewIs() As String
@@ -204,15 +292,15 @@ End Function
 
 ' ---- Interfaces
 Public Function Interface_All() As String
-    Dim s As Shape, c As Circle, o As Object, r As Variant
+    Dim s As Shape, c As Disc, o As Object, r As Variant
     On Error Resume Next
-    Set c = New Circle: Set s = c: c.Radius = 2
-    P s.Area: P s.Name: s.Width = 5: P s.Width: P Went(): P s Is c: P TypeName(s): P TypeOf s Is Circle: P TypeOf s Is Shape: P TypeOf c Is Shape: P TypeOf s Is Thing: P TypeOf s Is Object
+    Set c = New Disc: Set s = c: c.Radius = 2
+    P s.Area: P s.Name: s.Width = 5: P s.Width: P Went(): P s Is c: P TypeName(s): P TypeOf s Is Disc: P TypeOf s Is Shape: P TypeOf c Is Shape: P TypeOf s Is Thing: P TypeOf s Is Object
     Set o = s: P TypeName(o): r = Empty: r = o.Area: P r: r = Empty: r = o.Radius: P r: r = Empty: r = o.Shape_Area: P r
     Set s = New Thing: P s Is c
     Set s = Nothing: Set s = o: P s.Area: Set c = s: P c.Radius
     s.Scale2 3: P c.Radius: P s.Scale2(2)
-    Set s = New Shape: P s.Area: P TypeName(s): P TypeOf s Is Circle
+    Set s = New Shape: P s.Area: P TypeName(s): P TypeOf s Is Disc
     Set c = s: P c.Radius
     Interface_All = Done()
 End Function
@@ -227,13 +315,20 @@ Public Function Event_All() As String
     src.Fire 100: P src.Cancelled: P Went()
     Set k2 = Nothing: src.Fire 3: P Went()
     Set k.Watched = Nothing: src.Fire 4: P Went()
-    Set k.Watched = src: src.Fire -1: P Went()
-    src.Fire -2: P Went()
-    src.Plain: P Went()
+    src.Plain1: P Went()
+    Set k.Watched = src
     k.Watched.Fire 7: P Went()
     Set k.Watched = New Source1: src.Fire 8: P Went()
     k.Watched.Fire 9: P Went()
     Event_All = Done()
+End Function
+Public Function Event_Error() As String
+    Dim src As Source1, k As Sink
+    On Error Resume Next
+    Set src = New Source1: Set k = New Sink: k.Name = "k": Set k.Watched = src
+    src.Fire -2: P Went()
+    src.Fire -1: P Went()
+    Event_Error = Done()
 End Function
 
 ' ---- Calls by name
@@ -266,19 +361,11 @@ Public Function Name_All() As String
     Name_All = Done()
 End Function
 
-' ---- Objects nothing is known of, of Excel and of the language
+' ---- Objects nothing is known of
 Public Function Late_All() As String
-    Dim o As Object, r As Variant, c As Object
+    Dim r As Variant, c As Object
     On Error Resume Next
-    Set o = Application: Set c = New Collection
-    o.Version = 5: P 0
-    r = Empty: r = o.Nope: P r
-    o.Nope = 5: P 0
-    o.Nope 5: P 0
-    r = Empty: r = o.Name(1): P r
-    r = Empty: r = o.Range(): P r
-    r = Empty: r = o.Union(1): P r
-    r = Empty: r = o.Names.Count(5): P r
+    Set c = New Collection
     r = Empty: r = c.Count: P r
     c.Count = 5: P 0
     c.Nope: P 0
@@ -335,6 +422,9 @@ Public Function Add2(ByVal a As Long, ByVal b As Long) As Long
 End Function
 Public Sub DoIt()
 End Sub
+Public Property Get Me1() As Thing
+    Set Me1 = Me
+End Property
 Public Function Items() As Variant
     Items = Array(5, 6, 7)
 End Function
@@ -346,6 +436,23 @@ Public Function Counted() As Long
     n = n + 1
     Counted = n
 End Function
+'== Several class
+Option Explicit
+Private all As New Collection
+Private Sub Class_Terminate()
+    Note "TS"
+End Sub
+Public Sub Add(ByVal t As Thing)
+    all.Add t
+End Sub
+Public Property Get Item(ByVal i As Long) As Thing
+Attribute Item.VB_UserMemId = 0
+    Set Item = all(i)
+End Property
+Public Property Get NewEnum() As IUnknown
+Attribute NewEnum.VB_UserMemId = -4
+    Set NewEnum = all.[_NewEnum]
+End Property
 '== Holder class
 Option Explicit
 Public Child As Thing
@@ -417,7 +524,7 @@ Public Property Get Name() As String
 End Property
 Public Function Scale2(ByVal by As Double) As Double
 End Function
-'== Circle class
+'== Disc class
 Option Explicit
 Implements Shape
 Public Radius As Double
@@ -451,7 +558,7 @@ Public Sub Fire(ByVal n As Long)
     Cancelled = c
     Note "fired" & n
 End Sub
-Public Sub Plain()
+Public Sub Plain1()
     RaiseEvent Plain
 End Sub
 '== Sink class

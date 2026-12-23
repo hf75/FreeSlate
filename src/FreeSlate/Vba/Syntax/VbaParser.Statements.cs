@@ -473,7 +473,17 @@ sealed partial class VbaParser
         {
             // The variable may be more than a name: "ReDim a.b(5)", "ReDim .b(5)", "ReDim c(1).d(5)".
             var variableStart = Current.Start;
-            var target = ReadPostfix(out var parenthesis, out var before);
+            int parenthesis;
+            Expression? before;
+            readsBounds = true;
+            try
+            {
+                ReadPostfix(out parenthesis, out before);
+            }
+            finally
+            {
+                readsBounds = false;
+            }
             if (parenthesis < 0)
                 throw Unexpected(VbaErrorCode.Expected, "(");
             at = parenthesis;

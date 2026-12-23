@@ -50,7 +50,7 @@ public readonly struct VbaToken
     /// <summary>What a number, a text or a date is.</summary>
     internal object? Value { get; }
 
-    /// <summary>Whether a blank stands before it.</summary>
+    /// <summary>Whether a blank stands before it in its line: "f .a" gives f what the With block's object has, "f.a" is a member of f.</summary>
     internal bool Spaced { get; }
 
     internal int End => Start + Length;

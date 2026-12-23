@@ -91,9 +91,10 @@ sealed partial class Execution
     }
 
     /// <summary>
-    /// Asks an object for what it is worth: what its default member gives comes into a place of the stack.
+    /// Asks an object for what it is worth: what its default member gives comes into a place of the stack. A default member that needs arguments, as Item of a
+    /// Collection does, is error 450 for a variable declared as an object, and for one in a Variant error 438.
     /// </summary>
-    Step StartDefault(VbaObject? target, int slot)
+    Step StartDefault(VbaObject? target, int slot, bool isDeclared)
     {
         if (target == null)
             throw VbaErrors.Raise(VbaErrors.ObjectNotSet);
@@ -105,7 +106,7 @@ sealed partial class Execution
             if (type.DefaultMember is { } group && (group.Get ?? group.Call) is { } procedure)
             {
                 if (procedure.Required > 0)
-                    throw VbaErrors.Raise(VbaErrors.ArgumentNotOptional);
+                    throw VbaErrors.Raise(isDeclared ? VbaErrors.WrongArgumentCount : VbaErrors.NoSuchMember);
                 EnterAbove(procedure, made, slot, [.. procedure.Parameters.Select(p => p.Omitted)]);
                 return Step.Entered;
             }
@@ -117,6 +118,8 @@ sealed partial class Execution
             target = made.Base ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember);
         }
         var member = target.Type.Default ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember);
+        if (Array.Exists(member.ParameterList, p => !p.IsOptional && !p.IsParamArray))
+            throw VbaErrors.Raise(isDeclared ? VbaErrors.WrongArgumentCount : VbaErrors.NoSuchMember);
         return InvokeArranged(member, VbaMemberKinds.Get | VbaMemberKinds.Method, target, slot, member.Arrange([])) ? Step.Done : Step.Waits;
     }
 
@@ -221,6 +224,9 @@ sealed partial class Execution
         var indices = hasValue ? i.D - 1 : i.D;
         if (hasValue)
         {
+            // "c = 5" for a Collection: its default member cannot take that.
+            if (call.Name.Length == 0 && indices < member.ParameterList.Count(p => !p.IsOptional && !p.IsParamArray))
+                throw VbaErrors.Raise(VbaErrors.NoSuchMember);
             if ((member.Kinds & kinds) == 0 && kinds == VbaMemberKinds.Set && (member.Kinds & VbaMemberKinds.Let) != 0)
                 kinds = VbaMemberKinds.Let;
             if ((member.Kinds & kinds) == 0)

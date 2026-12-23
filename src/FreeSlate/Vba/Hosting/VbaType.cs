@@ -160,6 +160,12 @@ public sealed class VbaType : IObjectType
             if (described)
                 return;
             describe(this);
+            // What For Each goes over is there for a class of the program's too, which gives it as its own: "Set NewEnum = kept.[_NewEnum]".
+            if (enumerate != null && !byName.ContainsKey("_NewEnum"))
+            {
+                var member = Add("_NewEnum As Object", null, VbaMemberKinds.Get);
+                (member.IsHidden, member.get) = (true, new GetCall<VbaObject>(o => new ItemWalk(o.Type.enumerate!(o).GetEnumerator())));
+            }
             described = true;
         }
     }

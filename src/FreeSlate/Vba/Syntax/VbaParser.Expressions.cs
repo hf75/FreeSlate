@@ -105,7 +105,7 @@ sealed partial class VbaParser
                 depth--;
                 value = new IndexExpression(value.Start, LastEnd, value, arguments);
             }
-            else if (token.Is('.') || token.Is('!') && !token.Spaced)
+            else if ((token.Is('.') || token.Is('!')) && !token.Spaced)
             {
                 at++;
                 var name = Current;
@@ -227,6 +227,13 @@ sealed partial class VbaParser
         byValue = Try(VbaWord.ByVal);
         // "Input(5, #1)": the number of a file may have its sign here too.
         Try('#');
-        return ReadExpression();
+        var value = ReadExpression();
+        // "ReDim a(1 To 5)": bounds, which are read once more as such.
+        if (readsBounds && Try(VbaWord.To))
+            ReadExpression();
+        return value;
     }
+
+    /// <summary>Whether the variables of a ReDim are read.</summary>
+    bool readsBounds;
 }

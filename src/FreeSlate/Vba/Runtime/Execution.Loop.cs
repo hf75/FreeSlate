@@ -105,7 +105,7 @@ sealed partial class Execution
             {
                 // Given to a function of a library, Nothing stays what it is: most say error 91 of it, Int, Fix, Abs and Round error 13.
                 ref var from = ref At(ref slots, constants, i.B);
-                if (from.kind == VbaKind.Object && (from.o != null || i.C == 0))
+                if (from.kind == VbaKind.Object && (from.o != null || i.C != 1))
                     goto resolveFirst;
                 Unsafe.Add(ref slots, i.A) = from;
                 goto next;
@@ -426,7 +426,23 @@ sealed partial class Execution
                     goto resolveFirst;
                 if (y.kind == VbaKind.Object && y.o != null)
                     goto resolveSecond;
-                Unsafe.Add(ref slots, i.A) = VbaOperators.Binary((Operator)(i.D & 0xFF), x, y, (i.D & (256 | 1024)) != 0, region, (i.D & 512) != 0);
+                Unsafe.Add(ref slots, i.A) = VbaOperators.Binary((Operator)(i.D & 0xFF), x, y, (i.D & 256) != 0, region, (i.D & 512) != 0);
+                goto next;
+            }
+            case Op.Compare:
+            {
+                ref var x = ref At(ref slots, constants, i.B);
+                ref var y = ref At(ref slots, constants, i.C);
+                if (x.kind == VbaKind.Object && x.o != null)
+                    goto resolveFirst;
+                if (y.kind == VbaKind.Object && y.o != null)
+                    goto resolveSecond;
+                if (x.kind == y.kind && x.kind is VbaKind.Double)
+                    Put(ref Unsafe.Add(ref slots, i.A), VbaKind.Boolean, Holds(i.D & 0xFF, x.Number, y.Number) ? -1 : 0);
+                else if (x.kind == y.kind && x.kind is VbaKind.Long or VbaKind.Integer)
+                    Put(ref Unsafe.Add(ref slots, i.A), VbaKind.Boolean, Holds(i.D & 0xFF, x.bits, y.bits) ? -1 : 0);
+                else
+                    Unsafe.Add(ref slots, i.A) = VbaOperators.Compare((Operator)(i.D & 0xFF), x, y, (Declared)((i.D >> 8 & 1) | (i.D >> 9 & 2)), region, (i.D & 512) != 0);
                 goto next;
             }
             case Op.CompareL:
@@ -524,24 +540,27 @@ sealed partial class Execution
                 pc = places[which - 1];
                 goto next;
             }
+            case Op.ForReady:
+                StartFor(ref Unsafe.Add(ref slots, i.A), i.B != 0, ref Unsafe.Add(ref slots, i.C));
+                goto next;
             case Op.ForTest:
-                if (IsBeyond(Unsafe.Add(ref slots, i.A), Unsafe.Add(ref slots, i.C), Unsafe.Add(ref slots, i.C + 1)))
+                if (IsBeyond(Unsafe.Add(ref slots, i.A), Unsafe.Add(ref slots, i.C), i.D != 0 ? One : Unsafe.Add(ref slots, i.C + 1)))
                     pc = i.B;
                 goto next;
             case Op.ForAdd:
-                Unsafe.Add(ref slots, i.A) = Advance(Unsafe.Add(ref slots, i.A), Unsafe.Add(ref slots, i.C + 1), i.D != 0);
+                if (Unsafe.Add(ref slots, i.C + 1).IsMissing)
+                    throw VbaErrors.Raise(VbaErrors.LoopNotReady);
+                Unsafe.Add(ref slots, i.A) = Advance(Unsafe.Add(ref slots, i.A), (i.D & 2) != 0 ? One : Unsafe.Add(ref slots, i.C + 1), (i.D & 1) != 0);
                 goto next;
             case Op.ForNextL:
             {
                 ref var value = ref Unsafe.Add(ref slots, i.A);
-                ref var step = ref Unsafe.Add(ref slots, i.C + 1);
-                if (step.kind == VbaKind.Empty)
-                    throw VbaErrors.Raise(VbaErrors.LoopNotReady);
-                var following = value.bits + step.bits;
-                if (i.D != 0 ? (short)following != following : (int)following != following)
+                var step = (i.D & 2) != 0 ? 1 : Unsafe.Add(ref slots, i.C + 1).bits;
+                var following = value.bits + step;
+                if ((i.D & 1) != 0 ? (short)following != following : (int)following != following)
                     throw VbaErrors.Overflowed();
                 value.bits = following;
-                if (step.bits >= 0 ? following > Unsafe.Add(ref slots, i.C).bits : following < Unsafe.Add(ref slots, i.C).bits)
+                if (step >= 0 ? following > Unsafe.Add(ref slots, i.C).bits : following < Unsafe.Add(ref slots, i.C).bits)
                     goto next;
                 pc = i.B;
                 if (--budget >= 0)
@@ -551,18 +570,20 @@ sealed partial class Execution
             case Op.ForNextD:
             {
                 ref var value = ref Unsafe.Add(ref slots, i.A);
-                ref var step = ref Unsafe.Add(ref slots, i.C + 1);
-                if (step.kind == VbaKind.Empty)
-                    throw VbaErrors.Raise(VbaErrors.LoopNotReady);
-                var following = value.Number + step.Number;
+                var step = i.D != 0 ? 1 : Unsafe.Add(ref slots, i.C + 1).Number;
+                var following = value.Number + step;
                 Put(ref value, following);
-                if (step.Number >= 0 ? following > Unsafe.Add(ref slots, i.C).Number : following < Unsafe.Add(ref slots, i.C).Number)
+                if (step >= 0 ? following > Unsafe.Add(ref slots, i.C).Number : following < Unsafe.Add(ref slots, i.C).Number)
                     goto next;
                 pc = i.B;
                 if (--budget >= 0)
                     goto next;
                 goto look;
             }
+            case Op.Unlocked:
+                if (Unsafe.Add(ref slots, i.A).o is VbaArray { locks: > 0 })
+                    throw VbaErrors.Raise(VbaErrors.ArrayLocked);
+                goto next;
             case Op.EachStart:
                 now.Pc = pc;
                 StartEach(At(ref slots, constants, i.B), now.Base + i.A);
@@ -688,9 +709,6 @@ sealed partial class Execution
                 goto next;
             case Op.Raise:
                 throw RaiseNumber((int)At(ref slots, constants, i.A).bits);
-            case Op.Line:
-                now.Line = i.A;
-                goto next;
             case Op.Stop:
                 now.Pc = pc;
                 stands = VbaPauseReason.Stop;
@@ -770,7 +788,7 @@ sealed partial class Execution
             now.Pending = i;
             now.HasPending = true;
             now.Pc = pc;
-            if (StartDefault(target, now.Base + spare) == Step.Waits)
+            if (StartDefault(target, now.Base + spare, i.Op == Op.Value && i.C == 2) == Step.Waits)
                 return Halt.Waiting;
             goto enter;
         }
@@ -782,7 +800,7 @@ sealed partial class Execution
             now.Pending = i;
             now.HasPending = true;
             now.Pc = pc;
-            if (StartDefault(target, now.Base + spare) == Step.Waits)
+            if (StartDefault(target, now.Base + spare, false) == Step.Waits)
                 return Halt.Waiting;
             goto enter;
         }

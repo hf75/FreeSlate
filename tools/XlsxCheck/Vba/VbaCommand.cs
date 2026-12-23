@@ -57,7 +57,7 @@ public sealed partial class VbaCommand : ICheckCommand
             string[] got;
             try
             {
-                machine.StepLimit = 50_000_000;
+                machine.StepLimit = 20_000_000;
                 got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function) : machine.Run(module + "." + function).ToText());
             }
             catch (Exception e)

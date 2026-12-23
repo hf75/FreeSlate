@@ -49,9 +49,6 @@ struct Frame
     /// <summary>What On Error says: 0 for nothing, -1 for the next statement, else the instruction where the handler begins.</summary>
     public int Handler;
 
-    /// <summary>The number of the line passed last, and of the one an error was in.</summary>
-    public int Line, ErrorLine;
-
     /// <summary>The statement an error was in, for Resume.</summary>
     public int ErrorStatement;
 
@@ -378,8 +375,7 @@ sealed partial class Execution
         ref var frame = ref frames[handler];
         frame.HasPending = false;
         frame.ErrorStatement = frame.Procedure.StatementAt(Math.Max(0, pc - 1));
-        frame.ErrorLine = frame.Line;
-        machine.Error.Line = frame.Line;
+        machine.Error.Line = frame.Procedure.LineAt(Math.Max(0, pc - 1));
         if (frame.Handler < 0)
         {
             frame.Pc = NextStatement(frame.Procedure, frame.ErrorStatement);
@@ -427,12 +423,13 @@ sealed partial class Execution
             throw VbaErrors.Raise(VbaErrors.ResumeWithoutError);
         frame.Handling = false;
         machine.Error.Clear();
+        machine.Error.Line = 0;
         return kind switch { 0 => frame.Procedure.Statements[Math.Max(0, frame.ErrorStatement)].Code, 1 => NextStatement(frame.Procedure, frame.ErrorStatement), _ => target };
     }
 
     /// <summary>The Error statement: an error by its number, with the text the language has for it.</summary>
     static VbaException RaiseNumber(int number) => number is <= 0 or > 65535 ? VbaErrors.Invalid() : new VbaException(number);
 
-    /// <summary>The line the running procedure's error was in (Erl).</summary>
-    public int ErrorLine => count > 0 ? frames[count - 1].ErrorLine : 0;
+    /// <summary>Whether the module of the running procedure compares texts by language (Option Compare Text).</summary>
+    public bool ComparesText => count > 0 && frames[count - 1].Procedure.Module.ComparesText;
 }

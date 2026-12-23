@@ -144,10 +144,17 @@ sealed partial class ProcedureCompiler
         var frame = Temps(FirstParameter + parameters.Length);
         if (call.Object is { } target)
             Emit(Op.Move, frame + MeSlot, target.Slot);
+        // Arguments without a call in them are worked out behind those with one: "f(x, Change(x))" gives twice what Change made of x, "f(x + 1, Change(x))" that and one more.
+        var called1 = count;
+        while (called1 > 0 && (matched[called1 - 1]?.Value is not { } last || !MayCall(last)))
+            called1--;
+        List<int>? late = null;
         for (var i = 0; i < count; i++)
         {
             var slot = frame + FirstParameter + i;
-            if (parameters[i].IsParamArray)
+            if (i < called1 - 1 && !parameters[i].IsParamArray && fixedTexts == null && matched[i] is { Value: { } early } && !MayCall(early))
+                (late ??= []).Add(i);
+            else if (parameters[i].IsParamArray)
                 EmitRest(matched.AsSpan(i), slot);
             else if (fixedTexts?.Find(t => t.Index == i) is { Place.Kind: not PlaceKind.None } text)
                 Emit(Op.Move, slot, Load(text.Place).Slot);
@@ -156,6 +163,8 @@ sealed partial class ProcedureCompiler
             else
                 EmitOmitted(parameters[i], slot);
         }
+        foreach (var i in late ?? [])
+            EmitArgument(parameters[i], matched[i]!, frame + FirstParameter + i);
         if (value is { } given)
         {
             var type = parameters[^1].Type;
@@ -351,7 +360,7 @@ sealed partial class ProcedureCompiler
                 if (read.Type.IsRecord)
                     Note(VbaErrorCode.TypeToVariant, expression);
                 if (member.DeclaringType.IsModule && !parameter.IsAny && MayBeObject(read.Type))
-                    Emit(Op.Value, slot, read.Slot, 1);
+                    Emit(Op.Value, slot, read.Slot, read.Type.IsObject ? 2 : 1);
                 else if (read.Slot != slot)
                     Emit(Op.Move, slot, read.Slot);
             }
@@ -394,6 +403,8 @@ sealed partial class ProcedureCompiler
             Note(type.IsArray ? VbaErrorCode.TypeMismatch : VbaErrorCode.VariableRequired, expression);
             return Constant(0);
         }
+        if (type.Kind == VbaKind.String && type.FixedLength > 0 && inMemory)
+            return Size(2 * type.FixedLength);
         if (type.Kind is VbaKind.String or VbaKind.Variant or VbaKind.Object)
             return null;
         if (type.IsArray)
@@ -401,7 +412,10 @@ sealed partial class ProcedureCompiler
             Note(VbaErrorCode.TypeMismatch, expression);
             return Constant(0);
         }
-        return Constant(type.IsRecord && inMemory ? RecordBytes.SizeOf(type.Record!) : RecordType.SizeOf(type));
+        return Size(type.IsRecord && inMemory ? RecordBytes.SizeOf(type.Record!) : RecordType.SizeOf(type));
+
+        // The size of a variable is a constant and an Integer: Len(i) * 20000 is an overflow.
+        Operand Size(int size) => size <= short.MaxValue ? Constant(VbaValue.Integer((short)size)) : Constant(size);
     }
 
     Operand EmitDeclared(CallTarget call, DeclareSymbol declare, List<Argument> arguments)
@@ -485,7 +499,7 @@ sealed partial class ProcedureCompiler
         {
             if (type.Bounds != null)
                 Note(VbaErrorCode.AssignToArray, target);
-            else if (value.Type.IsArray && value.Type.Element!.Equals(type.Element!) || value.Type.IsVariant)
+            else if (value.Type.IsArray && value.Type.Element!.Equals(type.Element!) || value.Type.IsVariant || type.IsBytes && value.Type.Kind == VbaKind.String)
                 Emit(Op.CopyArray, Load(place).Slot, value.Slot, value.IsFresh && value.Type.IsArray ? 1 : 0);
             else
                 Note(VbaErrorCode.TypeMismatch, target);
@@ -511,6 +525,9 @@ sealed partial class ProcedureCompiler
                 Note(VbaErrorCode.TypeToVariant, source);
                 return;
             }
+            if (place.Variable?.IsWalked == true)
+                Emit(Op.Unlocked, Load(place).Slot);
+            value = Worth(value);
             var simple = value.IsPlain || !MayBeObject(value.Type) && !value.Type.IsArray;
             if (place.Kind == PlaceKind.Slot)
             {
@@ -527,7 +544,7 @@ sealed partial class ProcedureCompiler
             StoreRaw(place, value.Slot);
             return;
         }
-        if (value.Type.IsArray || value.Type.IsRecord)
+        if (value.Type.IsArray && !(value.Type.IsBytes && type.Kind == VbaKind.String) || value.Type.IsRecord)
         {
             Note(VbaErrorCode.TypeMismatch, source);
             return;

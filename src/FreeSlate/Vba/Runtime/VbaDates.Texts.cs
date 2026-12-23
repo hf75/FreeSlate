@@ -133,7 +133,7 @@ static partial class VbaDates
             date = double.IsNaN(time) ? 0 : time;
             return !double.IsNaN(time);
         }
-        if (count == 1 || !TryDay(numbers[..count], named, region.Now().Year, YearOf, region.Culture.DayFirst ? "DMY" : "MDY", out var day))
+        if (count == 1 || !TryDay(numbers[..count], named, region.Now().Year, count == 2 ? YearOfTwo : YearOf, region.Culture.DayFirst ? "DMY" : "MDY", out var day))
             return false;
         date = double.IsNaN(time) ? day : With(day, time);
         return true;
@@ -141,6 +141,12 @@ static partial class VbaDates
 
     /// <summary>A year of two digits: up to 49 one of this century, from 50 on of the last.</summary>
     static int YearOf(int year) => year < 50 ? year + 2000 : year < 100 ? year + 1900 : year;
+
+    /// <summary>
+    /// The year beside a month alone: of a large number the last sixteen bits, and one that is negative then counts from 2000 back ("65535,5" is May 1999). Measured; what
+    /// makes no year of it reads as a number.
+    /// </summary>
+    static int YearOfTwo(int year) => (short)year is < 0 and var low ? 2000 + low : YearOf((short)year);
 
     /// <summary>The number of a month by its name, or by three letters and more of its beginning; 0 for none.</summary>
     static int Month(ReadOnlySpan<char> name, VbaRegion region)

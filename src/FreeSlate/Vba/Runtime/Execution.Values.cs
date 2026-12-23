@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using FreeSlate.Vba.Compiling;
 using FreeSlate.Vba.Syntax;
 
@@ -31,22 +32,74 @@ sealed partial class Execution
         return array.Position(positions);
     }
 
-    /// <summary>Whether a loop's variable is beyond its limit, up or down as the step goes.</summary>
+    /// <summary>
+    /// Begins a loop whose variable is a Variant: where it begins, its limit and its step get one type, that of them which holds most ("1 To 2.5" counts in Doubles, with a
+    /// Single, too). Of values nobody can count with it is an error, and Next is error 92 then. Without a step a Decimal to begin with counts as a date, unless the limit is one as
+    /// well (all of it measured for all pairs of types: 14-meetings, For_Types).
+    /// </summary>
+    void StartFor(ref VbaValue first, bool hasStep, ref VbaValue limit)
+    {
+        ref var last = ref Unsafe.Add(ref first, 1);
+        ref var by = ref Unsafe.Add(ref first, 2);
+        ref var step = ref Unsafe.Add(ref limit, 1);
+        step = VbaValue.Missing;
+        var count = hasStep ? 3 : 2;
+        for (var i = 0; i < count; i++)
+        {
+            if (Unsafe.Add(ref first, i).kind == VbaKind.Object)
+                throw VbaErrors.Raise(VbaErrors.ObjectNotSet);
+        }
+        for (var i = 0; i < count; i++)
+        {
+            if (Unsafe.Add(ref first, i).kind is VbaKind.Error or VbaKind.Array or VbaKind.Record)
+                throw VbaErrors.Mismatch();
+        }
+        var (rank, isText) = (0, false);
+        for (var i = 0; i < count; i++)
+        {
+            var kind = Unsafe.Add(ref first, i).kind;
+            if (kind == VbaKind.Null)
+                throw VbaErrors.Raise(VbaErrors.InvalidNull);
+            isText |= kind == VbaKind.String;
+            if (i == 0 && !hasStep && kind == VbaKind.Decimal)
+                kind = VbaKind.Date;
+            rank = Math.Max(rank, kind switch
+            {
+                VbaKind.Byte or VbaKind.Empty => 0, VbaKind.Integer or VbaKind.Boolean => 1, VbaKind.Long => 2, VbaKind.LongLong => 3,
+                VbaKind.Single or VbaKind.Double or VbaKind.String => 4, VbaKind.Currency => 5, VbaKind.Date => 6, _ => 7,
+            });
+        }
+        var type = rank switch { 0 => VbaKind.Byte, 1 => VbaKind.Integer, 2 => VbaKind.Long, 3 => VbaKind.LongLong, 4 => VbaKind.Double, 5 => VbaKind.Currency, 6 => VbaKind.Date, _ => VbaKind.Decimal };
+        for (var i = 0; i < count; i++)
+        {
+            ref var value = ref Unsafe.Add(ref first, i);
+            // Beside a date a text has to be one: "1" is not.
+            if (isText && type == VbaKind.Date && value.kind == VbaKind.String && !VbaDates.TryRead(value.Characters, region, out _))
+                throw VbaErrors.Mismatch();
+            value = region.Convert(value, type);
+        }
+        limit = last;
+        step = hasStep ? by : default;
+    }
+
+    /// <summary>The step of a loop that names none.</summary>
+    static readonly VbaValue One = VbaValue.Integer(1);
+
+    /// <summary>
+    /// Whether a loop's variable is beyond its limit, up or down as the step goes. A program that jumped into the loop, or went on behind an error in
+    /// its first line, has a limit and a step of nothing.
+    /// </summary>
     bool IsBeyond(in VbaValue value, in VbaValue limit, in VbaValue step)
     {
-        if (step.kind == VbaKind.Empty)
-            throw VbaErrors.Raise(VbaErrors.LoopNotReady);
         if (step.kind is VbaKind.Long or VbaKind.Integer && value.kind == limit.kind && value.kind is VbaKind.Long or VbaKind.Integer)
             return step.bits >= 0 ? value.bits > limit.bits : value.bits < limit.bits;
-        var up = VbaOperators.Compare(Operator.GreaterOrEqual, step, VbaValue.Integer(0), true, region, false);
-        var beyond = VbaOperators.Compare(up.bits != 0 ? Operator.Greater : Operator.Less, value, limit, true, region, false);
+        var up = VbaOperators.Compare(Operator.GreaterOrEqual, step, VbaValue.Integer(0), Declared.Both, region, false);
+        var beyond = VbaOperators.Compare(up.bits != 0 ? Operator.Greater : Operator.Less, value, limit, Declared.Both, region, false);
         return beyond.bits != 0;
     }
 
     VbaValue Advance(in VbaValue value, in VbaValue step, bool typed)
     {
-        if (step.kind == VbaKind.Empty)
-            throw VbaErrors.Raise(VbaErrors.LoopNotReady);
         var next = VbaOperators.Add(value, step, typed, region);
         return typed ? region.Convert(next, value.kind) : next;
     }
@@ -68,9 +121,10 @@ sealed partial class Execution
     /// <summary>"a = b" for an array without fixed bounds: a copy, or the array itself where nobody else has it.</summary>
     void CopyArray(VbaArray target, in VbaValue source, bool isFresh)
     {
-        if (source.kind != VbaKind.Array)
+        // A text gives an array of bytes its own: "b = "ab"" makes four of them.
+        if (source.kind != VbaKind.Array && !(source.kind == VbaKind.String && target.type.Kind == VbaKind.Byte))
             throw VbaErrors.Mismatch();
-        var from = (VbaArray)source.o!;
+        var from = source.kind == VbaKind.String ? VbaArray.Of(OddText.Bytes(source.o)) : (VbaArray)source.o!;
         if (!from.type.Equals(target.type))
             throw VbaErrors.Mismatch();
         if (target.isFixed || target.locks > 0)
@@ -91,9 +145,14 @@ sealed partial class Execution
         if (array.isFixed || array.locks > 0)
             throw VbaErrors.Raise(VbaErrors.ArrayLocked);
         var counts = machine.Counts && array.type.HoldsObjects;
+        // What the array held is gone where the new bounds are none, too.
+        if (!keeps)
+        {
+            if (counts)
+                machine.Drop(VbaValue.Array(array));
+            array.Erase();
+        }
         var (lower, count) = Bounds(ref bounds, dimensions);
-        if (counts && !keeps)
-            machine.Drop(VbaValue.Array(array));
         var before = counts && keeps ? VbaValue.Array(array.Copy()) : default;
         if (keeps)
             array.Resize(lower, count);
@@ -126,6 +185,7 @@ sealed partial class Execution
 
     void DimensionVariant(ref VbaValue variable, VariantBounds wanted, ref VbaValue bounds, int dimensions)
     {
+        var element = wanted.Element;
         if (variable.kind == VbaKind.Array)
         {
             var array = (VbaArray)variable.o!;
@@ -139,11 +199,14 @@ sealed partial class Execution
             }
             if (array.locks > 0)
                 throw VbaErrors.Raise(VbaErrors.ArrayLocked);
+            // An array that is there keeps the type of its elements, where nothing else is said.
+            if (!wanted.SaysType)
+                element = array.type;
         }
         else if (variable.kind != VbaKind.Empty && wanted.Preserves)
             throw VbaErrors.Mismatch();
         var (lower, count) = Bounds(ref bounds, dimensions);
-        variable = VbaValue.Array(new VbaArray(wanted.Element, lower, count));
+        variable = VbaValue.Array(new VbaArray(element, lower, count));
     }
 
     void Erase(in VbaValue variable)

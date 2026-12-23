@@ -11,8 +11,8 @@ sealed partial class VbaParser
         readonly VbaParser parser;
         readonly Dictionary<string, VbaValue> constants = new(StringComparer.OrdinalIgnoreCase)
         {
-            // What Office 365 of 64 bits sets.
-            ["VBA6"] = VbaValue.Boolean(true), ["VBA7"] = VbaValue.Boolean(true), ["Win32"] = VbaValue.Boolean(true), ["Win64"] = VbaValue.Boolean(true), ["Win16"] = VbaValue.Boolean(false), ["Mac"] = VbaValue.Boolean(false),
+            // What Office 365 of 64 bits sets: the number 1 and not True, so that "Win64 = True" does not hold and "Not VBA7" does.
+            ["VBA6"] = VbaValue.Integer(1), ["VBA7"] = VbaValue.Integer(1), ["Win32"] = VbaValue.Integer(1), ["Win64"] = VbaValue.Integer(1), ["Win16"] = VbaValue.Integer(0), ["Mac"] = VbaValue.Integer(0),
         };
 
         /// <summary>A block open here: whether its lines count, whether one of its parts did, whether the block itself stands among lines that count.</summary>
@@ -147,7 +147,7 @@ sealed partial class VbaParser
             }
         }
 
-        /// <summary>The operators and functions constants of compilation may have; a name nobody set is Empty.</summary>
+        /// <summary>The operators and functions constants of compilation may have; a name nobody set is 0.</summary>
         VbaValue Evaluate(Expression expression)
         {
             var region = VbaRegion.English;
@@ -158,7 +158,9 @@ sealed partial class VbaParser
                 case ParenthesizedExpression inner:
                     return Evaluate(inner.Inner);
                 case NameExpression name:
-                    return constants.GetValueOrDefault(name.Name);
+                    return constants.TryGetValue(name.Name, out var known) ? known : VbaValue.Integer(0);
+                case IndexExpression { Target: NameExpression function, Arguments: [{ Name: null, Value: { } argument }] } when ConstantFunctions.Has(function.Name):
+                    return ConstantFunctions.Call(function.Name, Evaluate(argument));
                 case UnaryExpression unary:
                     var operand = Evaluate(unary.Operand);
                     return unary.Operator switch { Operator.Negate => VbaOperators.Negate(operand, false, region), Operator.Not => VbaOperators.Not(operand, region), _ => operand };

@@ -180,7 +180,7 @@ sealed partial class ProcedureCompiler
             case EnumSymbol or VbaEnumeration:
                 Note(VbaErrorCode.EnumNotVariable, place, name);
                 return Nowhere;
-            case TypeSymbol or VbaType:
+            case TypeSymbol or VbaType or DataType:
                 Note(VbaErrorCode.TypeNotVariable, place, name);
                 return Nowhere;
             case VbaLibrary or VbaProject:

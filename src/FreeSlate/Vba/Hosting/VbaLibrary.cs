@@ -25,6 +25,7 @@ public sealed class VbaLibrary
     readonly List<VbaEnumeration> enumerations = [];
     readonly List<VbaLibrary> used = [];
     readonly List<(string Name, VbaValue Value)> constants = [];
+    readonly List<(string Name, string Type)> aliases = [];
     readonly Lock reading = new();
     Dictionary<string, object>? names;
     Dictionary<string, VbaTypeMember>? functions;
@@ -60,6 +61,13 @@ public sealed class VbaLibrary
 
     /// <summary>Adds a constant that belongs to no enumeration.</summary>
     public void Constant(string name, VbaValue value) => constants.Add((name, value));
+
+    /// <summary>Adds other names, with commas between, for a type of the language or of the library: "OLE_COLOR" is a Long.</summary>
+    public void Alias(string names, string type)
+    {
+        foreach (var name in names.Split(',', StringSplitOptions.TrimEntries))
+            aliases.Add((name, type));
+    }
 
     /// <summary>Names the type whose members programs call without naming an object: "Range" is a member of the application.</summary>
     public void Globals(VbaType type) => globals = type;
@@ -123,7 +131,7 @@ public sealed class VbaLibrary
         }
     }
 
-    /// <summary>A type or an enumeration, by name.</summary>
+    /// <summary>A type or an enumeration by name, or the <see cref="DataType"/> another name stands for.</summary>
     internal object? FindType(string name)
     {
         Describe();
@@ -135,6 +143,8 @@ public sealed class VbaLibrary
                 known.TryAdd(type.Name, type);
             foreach (var enumeration in enumerations)
                 known.TryAdd(enumeration.Name, enumeration);
+            foreach (var (alias, type) in aliases)
+                known.TryAdd(alias, Signature.Simple(type) ?? (known.GetValueOrDefault(type) is VbaType own ? DataType.Of(own) : DataType.Long));
             foreach (var enumeration in enumerations)
             {
                 foreach (var (member, value) in enumeration.Members)
@@ -192,7 +202,7 @@ public sealed class VbaLibrary
         var found = FindType(name);
         for (var i = 0; found == null && i < used.Count; i++)
             found = used[i].FindType(name);
-        return found switch { VbaType type => DataType.Of(type), VbaEnumeration => DataType.Long, _ => null };
+        return found switch { VbaType type => DataType.Of(type), VbaEnumeration => DataType.Long, DataType other => other, _ => null };
     }
 
     internal bool ResolveConstant(string name, out VbaValue value)
