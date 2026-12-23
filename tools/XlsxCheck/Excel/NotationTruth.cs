@@ -98,7 +98,7 @@ static class NotationTruth
         string[] answers;
         switch (kind)
         {
-            case "typed" or "sheets":
+            case "typed" or "sheets" or "fields":
                 {
                     question = question[..3];
                     object cell = data.Range[question[1]];

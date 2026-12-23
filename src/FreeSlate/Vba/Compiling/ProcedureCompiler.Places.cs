@@ -128,6 +128,9 @@ sealed partial class ProcedureCompiler
         // In a function its name is the variable for what it gives; with parentheses behind it calls itself.
         if (isCalled && found is VariableSymbol { Index: ResultSlot, Storage: Storage.Local } && module.Names.TryGetValue(name.Name, out var itself))
             found = itself;
+        // "Left$" in a dialog's module is the library's function, not the dialog's place.
+        if (name.Suffix != '\0' && found is VbaTypeMember { DeclaringType.IsModule: false } own && !Matches(own.Result, name.Suffix) && program.FindGlobal(name.Name, module) is { } outer)
+            found = outer;
         if (found == null && name.Bracketed)
         {
             var slot = Temp();
@@ -387,7 +390,14 @@ sealed partial class ProcedureCompiler
                 return Indexed(Load(called), place, arguments);
             }
             if (type.BaseType?.Default is { } inherited)
-                return Called(new CallTarget(place) { Member = inherited, Object = target, Arguments = arguments });
+            {
+                // "UserForm1!TextBox1": the default member is the collection, whose own takes the name.
+                var called = Called(new CallTarget(place) { Member = inherited, Object = target });
+                if (!called.Call!.TakesArguments && arguments.Count > 0)
+                    return Indexed(Load(called), place, arguments);
+                called.Call.Arguments = arguments;
+                return called;
+            }
         }
         Note(target.Type.IsObject ? VbaErrorCode.ArgumentCount : VbaErrorCode.ExpectedArray, place, (place as IndexExpression)?.Target is NameExpression name ? name.Name : null);
         return Nowhere;

@@ -90,13 +90,21 @@ static class AdvancedFiltering
             {
                 ValueKind.Number or ValueKind.Logical => value.Number.ToString("R", CultureInfo.InvariantCulture),
                 ValueKind.Text => value.Text.ToUpperInvariant(),
-                ValueKind.Error => value.Error.ToString(),
+                ValueKind.Error => Known(value).ToString(),
                 _ => "",
             });
             key.Append('\u0001');
         }
         return key.ToString();
     }
+
+    /// <summary>
+    /// The error this filter takes a value for: an entity, a picture and the errors newer than the filter are #VALUE! to it, as
+    /// files keep them: a list with #VALUE!, two entities, #FIELD! and #CALC! has one of them once (measured).
+    /// </summary>
+    static CellError Known(in CellValue value) => Newer(value) ? CellError.Value : value.Error;
+
+    static bool Newer(in CellValue value) => value.IsRichError || value.Rich is { Kind: not RichKind.Error };
 
     /// <summary>The columns of a list by their headers as the cells show them, letters in either case alike; the first of a header.</summary>
     static Dictionary<string, int> Headers(Worksheet sheet, RangeRef list)
@@ -170,8 +178,10 @@ static class AdvancedFiltering
             return row => sheet[row, column] is { IsNumber: true } value && Operators.CompareNumbers(value.Number, criterion.Number) == 0;
         if (criterion.IsLogical)
             return row => sheet[row, column] is { IsLogical: true } value && value.Logical == criterion.Logical;
+        // An entity as a criterion finds the cells with #VALUE!, but no cell with an entity or one of the newer errors is found (measured).
         if (criterion.IsError)
-            return row => sheet[row, column] is { IsError: true } value && value.Error == criterion.Error;
+            return Same(Known(criterion));
+        Func<int, bool> Same(CellError error) => row => sheet[row, column] is { IsError: true } value && !Newer(value) && value.Error == error;
         var text = criterion.Text;
         var (op, operand) = text switch
         {
@@ -183,6 +193,9 @@ static class AdvancedFiltering
             _ when text.StartsWith('=') => ("equal", text[1..]),
             _ => ("begins", text),
         };
+        // The word for an error is one, as an American Excel writes it (measured: #VALUE! and =#N/A).
+        if (op is "begins" or "equal" && CellErrors.TryParse(operand, out var named))
+            return Same(named);
         var number = FilterColumns.Parse(sheet, operand);
         if (op == "begins")
         {

@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Editing;
@@ -82,11 +83,12 @@ static class RangeTables
                     var value = table.Sheet[row, column];
                     var others = names.Where((_, k) => k != i).ToHashSet(StringComparer.OrdinalIgnoreCase);
                     string name;
-                    if (wrote && !value.IsEmpty)
+                    // A picture says nothing in a header (measured: a table made with one there names the column as an empty cell).
+                    if (wrote && !value.IsEmpty && value.Rich?.Picture == null)
                     {
-                        // A header holds text (measured: 1 copied onto one is the text 1 there).
-                        name = Unique(Text(value), others);
-                        if (!value.IsText || name != value.Text)
+                        // A header holds text (measured: 1 copied onto one is the text 1 there, an entity its name).
+                        name = Unique(Text(value, book), others);
+                        if (!value.IsText || value.Rich != null || name != value.Text)
                             table.Sheet.PutValue(row, column, CellValue.From(name));
                     }
                     else
@@ -208,8 +210,9 @@ static class RangeTables
     }
 
     /// <summary>A value as a header names its column by it.</summary>
-    internal static string Text(CellValue value) =>
+    internal static string Text(CellValue value, Workbook book) =>
         value.IsText ? value.Text
+        : value.Rich is { } rich ? RichShown.Text(rich, book.Culture, book.Date1904)
         : value.IsNumber ? value.Number.ToString("R", CultureInfo.InvariantCulture)
         : value.IsLogical ? (value.Number != 0 ? "TRUE" : "FALSE")
         : value.IsError ? CellErrors.Text(value.Error) : "";

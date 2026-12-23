@@ -360,7 +360,7 @@ public sealed class ModelTable
             if (this[made[i].Name] is { } known)
                 known.Data = made[i].Data;
             else
-                columns.Insert(Math.Min(i, columns.Count), new ModelColumn(this, made[i].Name, made[i].Data));
+                columns.Insert(Math.Min(i, columns.Count), new ModelColumn(this, made[i].Name, made[i].Data.Loaded(true)));
         }
         // Columns that formulas add to the table are blank until they are calculated for its new rows.
         var rows = made.Length == 0 ? 0 : made[0].Data.Count;
@@ -427,7 +427,17 @@ public sealed class ModelColumn
     internal ModelData? LoadedData => data;
 
     /// <summary>For a calculated column its formula in DAX; null for one with data of its own.</summary>
-    public string? Formula { get; set; }
+    public string? Formula
+    {
+        get => formula;
+        set
+        {
+            formula = value;
+            Table.Model.Changed();
+        }
+    }
+
+    string? formula;
 
     /// <summary>How its values are shown, as the model writes formats ("#,0.00", "Short Date"); empty for the general one of its type.</summary>
     public string Format
@@ -504,7 +514,19 @@ public sealed class ModelMeasure
     public bool Hidden { get; set; }
 
     /// <summary>What makes the measure a key figure with a goal and a state (a KPI); null for others.</summary>
-    public ModelKpi? Kpi { get; set; }
+    public ModelKpi? Kpi
+    {
+        get => kpi;
+        set
+        {
+            kpi = value;
+            if (value != null)
+                value.Model = Table.Model;
+            Table.Model.Changed();
+        }
+    }
+
+    ModelKpi? kpi;
 
     /// <summary>
     /// Whether it was made for the values of a pivot table, as Excel makes "Sum of Amount" when a column is dragged there; lists of measures leave
@@ -522,14 +544,19 @@ public sealed class ModelMeasure
 /// </remarks>
 public sealed class ModelKpi
 {
+    string target = "", status = "", trend = "", targetFormat = "";
+
+    /// <summary>The model a measure has it in, which counts its changes.</summary>
+    internal DataModel? Model;
+
     /// <summary>The goal: a formula in DAX, or a number written as one.</summary>
-    public string Target { get; set; } = "";
+    public string Target { get => target; set => Set(ref target, value); }
 
     /// <summary>The state: a formula in DAX giving -1 to 1 (as Excel writes it from the thresholds the user drags).</summary>
-    public string Status { get; set; } = "";
+    public string Status { get => status; set => Set(ref status, value); }
 
     /// <summary>Whether the value rises or falls: a formula in DAX, or empty.</summary>
-    public string Trend { get; set; } = "";
+    public string Trend { get => trend; set => Set(ref trend, value); }
 
     /// <summary>The name of the set of pictures for the state ("Three Circles Colored").</summary>
     public string StatusPicture { get; set; } = "";
@@ -537,7 +564,14 @@ public sealed class ModelKpi
     /// <summary>The name of the set of pictures for the trend.</summary>
     public string TrendPicture { get; set; } = "";
 
-    public string TargetFormat { get; set; } = "";
+    public string TargetFormat { get => targetFormat; set => Set(ref targetFormat, value); }
+
+    void Set(ref string text, string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        text = value;
+        Model?.Changed();
+    }
 }
 
 /// <summary>

@@ -226,9 +226,6 @@ static class SheetReader
                 if (value is { Length: > 0 })
                 {
                     var error = CellErrors.TryParse(value, out var named) ? named : CellError.Value;
-                    // The errors older versions do not know are written as #VALUE!, with the value's metadata naming the real one.
-                    if (extra is { ValueMetadata: > 0 } && sheet.Workbook.Metadata.Error(extra.ValueMetadata) is { } real)
-                        error = real;
                     (cell.Kind, cell.Number) = (ValueKind.Error, (double)error);
                 }
                 break;
@@ -265,6 +262,9 @@ static class SheetReader
         // #VALUE!, in the cell of the formula and in every cell an array formula or a data table fills.
         if (type is "s" or "inlineStr" && (formula != null || filled != null && Filled(filled, r, c)))
             (cell.Kind, cell.Item, cell.Number) = (ValueKind.Error, null, (double)CellError.Value);
+        // The value's metadata leads to what the cell's own text only stands for: one of the errors older versions do not know, or a rich value.
+        if (extra is { ValueMetadata: > 0 } && sheet.Workbook.Metadata.Value(extra.ValueMetadata) is { } rich && cell.Hold(rich))
+            extra = extra with { ValueMetadata = 0 };
         if (formula != null)
             cell.SetFormula(formula);
         if (extra is { IsEmpty: false })

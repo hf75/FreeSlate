@@ -361,7 +361,7 @@ static partial class Functions
                         }
                     }
                     if (row.Cells[i].Kind != ValueKind.Empty)
-                        gathered.Take(Calculator.ValueOf(in row.Cells[i]), passing);
+                        gathered.Take(e.Calc.Seen(in row.Cells[i]), passing);
                     i++;
                 }
             }

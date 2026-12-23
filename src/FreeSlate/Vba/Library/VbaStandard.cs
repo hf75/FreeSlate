@@ -80,6 +80,8 @@ static partial class VbaStandard
         "VBSCRIPT_REGEXP_55" or "VBSCRIPT_REGEXP_10" => RegExpLibrary.Library,
         "ADODB" => StreamLibrary.Library,
         "MSCORLIB" => ListLibrary.Library,
+        "MSFORMS" => Dialogs.FormsLibrary.Library,
+        "REFEDIT" => Dialogs.FormsLibrary.Edits,
         _ => null,
     };
 
@@ -94,6 +96,8 @@ static partial class VbaStandard
             "SCRIPTING.FILESYSTEMOBJECT" => ScriptingLibrary.Library.FindType("FileSystemObject"),
             "VBSCRIPT.REGEXP" => RegExpLibrary.Library.FindType("RegExp"),
             "ADODB.STREAM" => StreamLibrary.Library.FindType("Stream"),
+            // What programs without a reference to MSForms write to get to the clipboard.
+            "FORMS.DATAOBJECT" or "NEW:{1C3B4210-F441-11CE-B9EA-00AA006B1A69}" => Dialogs.FormsLibrary.Library.FindType("DataObject"),
             "SYSTEM.COLLECTIONS.ARRAYLIST" => ListLibrary.Library.FindType("ArrayList"),
             "SYSTEM.COLLECTIONS.SORTEDLIST" => ListLibrary.Library.FindType("SortedList"),
             "SYSTEM.COLLECTIONS.HASHTABLE" => ListLibrary.Library.FindType("Hashtable"),

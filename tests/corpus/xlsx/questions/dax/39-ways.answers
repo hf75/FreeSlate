@@ -1,0 +1,65 @@
+# Excel 16.0.20625, model star 82E7BD78AB74
+= CALCULATE(COUNTROWS(Products), Budget)	whole 10
+= CALCULATE(COUNTROWS(Products), FILTER(Budget, TRUE()))	whole 10
+= CALCULATE(COUNTROWS(Products), ADDCOLUMNS(ALL(Budget), "x", 1))	whole 10
+= CALCULATE(COUNTROWS(Products), FILTER(ALL(Budget), Budget[Year]=2022))	whole 10
+= CALCULATE(COUNTROWS(Customers), DISTINCT(Regions[Country]))	whole 6
+= CALCULATE(COUNTROWS(Customers), VALUES(Regions[Country]))	whole 8
+= CALCULATE([Total], DISTINCT(Regions[Country]))	currency 13032.65
+= CALCULATE([Total], VALUES(Regions[Country]))	currency 14898.89
+= CALCULATE([Total], DISTINCT(Regions))	currency 13032.65
+= CALCULATE([Total], Regions)	currency 13032.65
+= CALCULATE([Total], FILTER(Regions, TRUE()))	currency 13032.65
+= CALCULATE([Total], DISTINCT(Products[Color]))	currency 14898.89
+= CALCULATE([Total], DISTINCT(Products))	currency 14536.82
+? SUMMARIZECOLUMNS(Products[Color], ADDCOLUMNS(ALL(Budget), "x", 1), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], ADDCOLUMNS(ALL(Budget), "x", 1), "n", COUNTROWS(Products))	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 4 | "Blue"; 2 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1
+? SUMMARIZECOLUMNS(Products[Color], FILTER(ALL(Budget), Budget[Year]>0), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], FILTER(ALL(Budget), Budget[Year]=2022), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], FILTER(ALL(Budget), Budget[CategoryKey]=1), "n", 1, "m", COUNTROWS(Products))	{Products[Color]:text, [n]:whole, [m]:whole} ~; 1; ~ | "Red"; 1; 2 | "Blue"; 1; 1 | "Brown"; 1; ~ | "Yellow"; 1; ~ | "Black"; 1; 1 | "White"; 1; ~
+? SUMMARIZECOLUMNS(Products[Color], Budget, "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], FILTER(ALL(Categories), Categories[Category]="Tools"), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], FILTER(Categories, Categories[Category]="Tools"), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], TREATAS({"Tools"}, Categories[Category]), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], VALUES(Categories[Category]), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], DISTINCT(Categories[Category]), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Customers[Name], DISTINCT(Regions[Country]), "n", 1)	{Customers[Name]:text, [n]:whole} "Ada"; 1 | "Bob"; 1 | "Cleo"; 1 | "Dan"; 1 | "Eve"; 1 | "Finn"; 1 | "Gus"; 1 | "Hal"; 1 | ~; 1
+? SUMMARIZECOLUMNS(Customers[Name], VALUES(Regions[Country]), "n", 1)	{Customers[Name]:text, [n]:whole} "Ada"; 1 | "Bob"; 1 | "Cleo"; 1 | "Dan"; 1 | "Eve"; 1 | "Finn"; 1 | "Gus"; 1 | "Hal"; 1 | ~; 1
+? SUMMARIZECOLUMNS(Customers[Name], TREATAS({"Spain"}, Regions[Country]), "n", 1, "m", COUNTROWS(Customers))	{Customers[Name]:text, [n]:whole, [m]:whole} "Ada"; 1; ~ | "Bob"; 1; 1 | "Cleo"; 1; 1 | "Dan"; 1; ~ | "Eve"; 1; ~ | "Finn"; 1; ~ | "Gus"; 1; ~ | "Hal"; 1; ~ | ~; 1; ~
+? SUMMARIZECOLUMNS(Customers[Name], FILTER(Regions, Regions[Order]>0), "n", 1, "m", COUNTROWS(Customers))	{Customers[Name]:text, [n]:whole, [m]:whole} "Ada"; 1; 1 | "Bob"; 1; 1 | "Cleo"; 1; 1 | "Dan"; 1; 1 | "Eve"; 1; 1 | "Finn"; 1; 1 | "Gus"; 1; ~ | "Hal"; 1; ~ | ~; 1; ~
+? SUMMARIZECOLUMNS(Customers[Name], Regions, "n", 1, "m", COUNTROWS(Customers))	{Customers[Name]:text, [n]:whole, [m]:whole} "Ada"; 1; 1 | "Bob"; 1; 1 | "Cleo"; 1; 1 | "Dan"; 1; 1 | "Eve"; 1; 1 | "Finn"; 1; 1 | "Gus"; 1; ~ | "Hal"; 1; ~ | ~; 1; ~
+? SUMMARIZECOLUMNS(Products[Color], FILTER(Sales, Sales[Qty]>5), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1
+? SUMMARIZECOLUMNS(Products[Color], Sales, "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1
+? SUMMARIZECOLUMNS(Products[Color], FILTER(Dates, Dates[Year]=2022), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], TREATAS({10}, Sales[Qty]), "n", 1)	{Products[Color]:text, [n]:whole} ~; 1 | "Red"; 1 | "Blue"; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1 | "White"; 1
+? SUMMARIZECOLUMNS(Products[Color], FILTER(ALL(Products[Price]), Products[Price]>10), "n", 1)	{Products[Color]:text, [n]:whole} "Red"; 1 | "Blue"; 1 | ~; 1 | "Black"; 1
+? SUMMARIZECOLUMNS(Products[Color], CROSSJOIN(TREATAS({10}, Sales[Qty]), TREATAS({3}, Products[ProductKey])), "n", 1)	{Products[Color]:text, [n]:whole} "Red"; 1
+? CALCULATETABLE(SUMMARIZECOLUMNS(Products[Color], "n", 1), Categories[Category]="Tools")	{Products[Color]:text, [n]:whole} "Red"; 1 | "Blue"; 1 | "Black"; 1
+? CALCULATETABLE(SUMMARIZECOLUMNS(Products[Color], "n", 1), DISTINCT(Categories[Category]))	{Products[Color]:text, [n]:whole} "Red"; 1 | "Blue"; 1 | ~; 1 | "Brown"; 1 | "Yellow"; 1 | "Black"; 1
+? CALCULATETABLE(SUMMARIZECOLUMNS(Products[Color], "n", 1), FILTER(Sales, Sales[Qty]>5))	error formula
+? CALCULATETABLE(SUMMARIZECOLUMNS(Products[Color], "n", 1), Budget)	error formula
+= CALCULATE([Total], FILTER(Sales, Sales[Qty]>5), USERELATIONSHIP(Sales[ShipDate], Dates[Date]))	currency 122.55
+= CALCULATE(CALCULATE([Total], USERELATIONSHIP(Sales[ShipDate], Dates[Date])), FILTER(Sales, Sales[Qty]>5))	currency 122.55
+= CALCULATE(CALCULATE([Total], USERELATIONSHIP(Sales[ShipDate], Dates[Date]), ALL(Dates)), FILTER(Sales, Sales[Qty]>5))	currency 8901.99
+= CALCULATE(CALCULATE([Total], USERELATIONSHIP(Sales[ShipDate], Dates[Date]), ALL(Dates[Year])), FILTER(Sales, Sales[Qty]>5))	currency 122.55
+= CALCULATE(CALCULATE([Total], USERELATIONSHIP(Sales[ShipDate], Dates[Date]), ALL(Dates[Date])), FILTER(Sales, Sales[Qty]>5))	currency 383.35
+= CALCULATE(CALCULATE([Total], USERELATIONSHIP(Sales[ShipDate], Dates[Date]), ALLEXCEPT(Dates, Dates[Year])), FILTER(Sales, Sales[Qty]>5))	currency 8837.99
+= CALCULATE(CALCULATE([Total], CROSSFILTER(Sales[ProductKey], Products[ProductKey], NONE)), FILTER(Sales, Sales[Qty]>5))	currency 8901.99
+= CALCULATE(CALCULATE(COUNTROWS(Products), CROSSFILTER(Sales[ProductKey], Products[ProductKey], NONE)), FILTER(Sales, Sales[Qty]>5))	whole 8
+= CALCULATE(CALCULATE(COUNTROWS(Dates), USERELATIONSHIP(Sales[ShipDate], Dates[Date])), FILTER(Sales, Sales[Qty]>5))	whole 41
+= CALCULATE(COUNTROWS(Sales), CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date])))	whole 8
+= CALCULATE(COUNTROWS(Sales), CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date]), Dates[Year]=2023))	whole 3
+= CALCULATE(COUNTROWS(Dates), CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date]), Dates[Year]=2023))	whole 58
+= CALCULATE(COUNTROWS(Sales), CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date])), USERELATIONSHIP(Sales[ShipDate], Dates[Date]))	whole 160
+= SUMX(CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date])), RELATED(Dates[MonthNo]))	whole 985
+= SUMX(Sales, RELATED(Dates[MonthNo]))	whole 995
+= CALCULATE(SUMX(Sales, RELATED(Dates[MonthNo])), USERELATIONSHIP(Sales[ShipDate], Dates[Date]))	whole 985
+= SUMX(Sales, CALCULATE(COUNTROWS(Sales), USERELATIONSHIP(Sales[ShipDate], Dates[Date])))	whole 8
+= SUMX(Sales, CALCULATE(COUNTROWS(Sales), USERELATIONSHIP(Sales[ShipDate], Dates[Date]), ALL(Dates)))	whole 160
+= SUMX(VALUES(Products[Color]), CALCULATE(COUNTROWS(Sales), USERELATIONSHIP(Sales[ShipDate], Dates[Date])))	whole 160
+? SUMMARIZE(CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date])), Dates[Year], "n", COUNTROWS(Sales))	{Dates[Year]:whole, [n]:whole} 2022; 5 | 2023; 3 | 2024; ~ | ~; ~
+? CALCULATETABLE(SUMMARIZE(Sales, Dates[Year], "n", COUNTROWS(Sales)), USERELATIONSHIP(Sales[ShipDate], Dates[Date]))	{Dates[Year]:whole, [n]:whole} 2022; 47 | ~; 6 | 2023; 61 | 2024; 46
+? SUMMARIZE(CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date])), Products[Color], "n", COUNTROWS(Sales))	{Products[Color]:text, [n]:whole} "Red"; 3 | ~; 2 | "Brown"; 1 | "Blue"; 2 | "Yellow"; ~
+? SUMMARIZE(Sales, Products[Color], "a", CALCULATE([Total], ALLEXCEPT(Sales, Dates[Year])), "b", CALCULATE([Total], ALLEXCEPT(Sales, Products[Price])), "c", CALCULATE([Total], ALLEXCEPT(Sales, Sales[SaleKey])))	{Products[Color]:text, [a]:currency, [b]:currency, [c]:currency} "Red"; 14898.89; 11967.93; 11967.93 | ~; 14893.14; 1543.17; 1543.17 | "Brown"; 14893.14; 146.08; 146.08 | "Blue"; 14893.14; 894.83; 894.83 | "Yellow"; 14893.14; 346.88; 346.88
+? SUMMARIZE(FILTER(Products, Products[Price]>5), Products[Color], "a", CALCULATE([Total], ALLEXCEPT(Products, Products[Color])), "b", CALCULATE([Total], ALLEXCEPT(Sales, Products[Color])), "c", CALCULATE(COUNTROWS(Products), ALLEXCEPT(Products, Products[CategoryKey])))	{Products[Color]:text, [a]:currency, [b]:currency, [c]:whole} ~; 1543.17; 1543.17; 4 | "Red"; 11967.93; 11967.93; 7 | "Blue"; 894.83; 894.83; 7 | "Black"; ~; ~; 4 | "Yellow"; 346.88; 346.88; 3
+? SUMMARIZE(FILTER(Sales, Sales[Qty]>3), Products[Color], "a", CALCULATE([Total], REMOVEFILTERS(Sales)), "b", CALCULATE([Total], ALLEXCEPT(Sales, Products[Color], Sales[Qty])), "c", CALCULATE([Total], ALLEXCEPT(Sales, Products[Color]), ALL(Products)))	error formula

@@ -69,8 +69,8 @@ static partial class DaxFunctions
 
     static FlowsNode Flows(Binder b, CallSyntax call, ScalarNode? rate, ScalarNode? alternate, bool finds)
     {
-        var table = b.Table(call.Arguments[0]!);
-        var (value, date) = b.Over(table.Schema, out var place, () => (b.Scalar(call.Arguments[1]!, DaxType.Decimal), b.Scalar(call.Arguments[2]!, DaxType.Date)));
+        var table = b.Each(call.Arguments[0]!);
+        var (value, date) = b.Over(table, out var place, () => (b.Scalar(call.Arguments[1]!, DaxType.Decimal), b.Scalar(call.Arguments[2]!, DaxType.Date)));
         return new FlowsNode(table, place, value, date, rate, alternate, finds);
     }
 }

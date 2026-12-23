@@ -6,8 +6,23 @@ sealed class RowScope(Schema schema, int place)
     public readonly Schema Schema = schema;
     public readonly int Place = place;
 
+    /// <summary>Whether the filters the row becomes join those there are (<see cref="TableNode.Keeps"/>).</summary>
+    public bool Keeps;
+
+    /// <summary>The places of the groups of a SUMMARIZE that stand between here and the row (<see cref="TableValue.Covered"/>).</summary>
+    public int[] Behind = [];
+
     /// <summary>Whether a CALCULATE between here and the row has made filters of it.</summary>
     public bool Filtered;
+
+    /// <summary>
+    /// Whether an ALLSELECTED knows nothing of the other rows, so that nothing comes in the place of the one at hand. Excel remembers them where an
+    /// ALLSELECTED of what they filter stands in what is calculated for each row or in a measure called there, but it does not look for one in the
+    /// values of variables (measured, tests/corpus/xlsx/questions/dax/58 and 59): MAXX(FILTER(VALUES(Products[Color]), Products[Color] &lt;&gt; "Red"),
+    /// VAR c = ALLSELECTED(Products[Color]) RETURN COUNTROWS(c)) counts red too, and does not with another ALLSELECTED(Products[Color]) behind RETURN,
+    /// calculated or not. The groups of SUMMARIZE and the cells of SUMMARIZECOLUMNS are never forgotten.
+    /// </summary>
+    public bool Forgotten;
 
     /// <summary>
     /// Whether the row is no longer at hand there: what CALCULATE calculates sees the filters the rows outside have become, and not the rows
@@ -49,10 +64,13 @@ sealed partial class Binder
     readonly List<(string Name, int Place, Node Value)> variables = [];
     int rows, places;
 
+    /// <summary>What each ALLSELECTED made ready so far speaks of, but for those in the values of variables (<see cref="RowScope.Forgotten"/>).</summary>
+    ColumnSet selected = ColumnSet.None;
+
     public Binder(Program program, TableStore? home) => (Program, Store, Home) = (program, program.Store, home);
 
     /// <summary>The formula with the room it needs.</summary>
-    public Body Finish(Node root, string name) => new() { Root = root, Rows = rows, Variables = places, Name = name };
+    public Body Finish(Node root, string name) => new() { Root = root, Rows = rows, Variables = places, Name = name, Selected = selected };
 
     public static DaxException Wrong(string message, Syntax at) => new(DaxError.Meaning, message, at.Start, at.Length);
 
@@ -79,7 +97,11 @@ sealed partial class Binder
         return ConvertNode.To(node, type);
     }
 
-    public TableNode Table(Syntax syntax) => Bind(syntax) as TableNode ?? throw Wrong("A table is expected here.", syntax);
+    public TableNode Table(Syntax syntax)
+    {
+        wanted = syntax;
+        return Bind(syntax) as TableNode ?? throw Wrong("A table is expected here.", syntax);
+    }
 
     public Node Bind(Syntax syntax)
     {
@@ -133,13 +155,28 @@ sealed partial class Binder
     Node TableOrVariable(NameSyntax name)
     {
         if (Variable(name.Table!) is { } variable)
-            return variable;
+            return Means(name, null, variable);
+        if (!name.Quoted && !DaxWords.IsPlain(name.Table!, true))
+            throw new DaxException(DaxError.Syntax, $"{name.Table} is a word of the language{(IsKnown(name) ? $": the table is written '{name.Table}'" : "")}.", name.Start, name.Length);
         if (Program.Tables.TryGetValue(name.Table!, out var made))
-            return new VariableTableNode(made.Place, (TableNode)made.Value, true);
+            return Means(name, null, new VariableTableNode(made.Place, (TableNode)made.Value, true));
         if (Store[name.Table!] is { } table)
-            return new ModelTableNode(table);
-        throw Unknown($"There is no table or variable {DaxLexer.Table(name.Table!)}.", name);
+            return Means(name, table, new ModelTableNode(table));
+        throw Unknown($"There is no table or variable {DaxLexer.Table(name.Table!)}{Visually}.", name);
     }
+
+    string Visually => Visual == null ? "" : " in the visual, whose calculations see nothing else";
+
+    /// <summary>Notes what a name means, for somebody who asks.</summary>
+    public T Means<T>(NameSyntax name, object? meaning, T made)
+    {
+        if (Program.Named is { } named)
+            named[name] = meaning;
+        return made;
+    }
+
+    /// <summary>The column of the model that a column of a table is itself; null for one that a formula has made, also of one of the model.</summary>
+    public static ColumnStore? Itself(ColumnInfo column) => column is { Table: not null, Source: { } source } && DataModel.Same(column.Name, source.Name) ? source : null;
 
     /// <summary>The variable of a name; those defined last hide those before them.</summary>
     Node? Variable(string name)
@@ -175,19 +212,27 @@ sealed partial class Binder
                     place = open.Count;
                     open.Add(ColumnInfo.Of(filtered));
                 }
-                return new ColumnNode(scope.Place, place, open[place]);
+                return Means(name, filtered, new ColumnNode(scope.Place, place, open[place]));
             }
             var at = scope.Find(table, column);
             if (at >= 0)
-                return new ColumnNode(scope.Place, at, scope.Schema.Columns[at]);
+                return Means(name, Itself(scope.Schema.Columns[at]), Reads(new ColumnNode(scope.Place, at, scope.Schema.Columns[at])));
         }
         if (Program.Find(column) is { } measure && (table == null || DataModel.Same(measure.Home.Name, table)))
         {
-            return InCondition ? throw Wrong($"The measure {name} cannot stand in a condition among the filters of CALCULATE; FILTER takes one.", name)
-                : new MeasureNode(measure, measure.Body(Program), Transition());
+            Means(name, measure, 0);
+            if (InCondition)
+                throw Wrong($"The measure {name} cannot stand in a condition among the filters of CALCULATE; FILTER takes one.", name);
+            var body = measure.Body(Program);
+            Selects(body.Selected);
+            return new MeasureNode(measure, body, Transition());
         }
-        return null;
+        // In the calculation of a visual [Sales] is what the cell has, also after COLLAPSE has gone to another.
+        return Visual != null && Find(name) is { } own ? Means(name, own, Cell(own)) : null;
     }
+
+    /// <summary>Whether a name without brackets is that of a variable or a table.</summary>
+    public bool IsKnown(NameSyntax name) => Variable(name.Table!) != null || Program.Tables.ContainsKey(name.Table!) || Store[name.Table!] != null;
 
     /// <summary>Whether there is a row at hand that has the column.</summary>
     public bool HasRow(ColumnStore column) => scopes.Exists(s => s.Open == null && !s.Hidden && s.Schema.Find(column) >= 0);
@@ -202,8 +247,8 @@ sealed partial class Binder
                 : $"The column {column} has no single value here: there is no row at hand. An aggregation such as SUM or MAX gives one.", name);
         }
         if (name.Table != null && Store[name.Table] == null && !Program.Tables.ContainsKey(name.Table))
-            return Unknown($"There is no table {DaxLexer.Table(name.Table)}.", name);
-        return Unknown($"There is no column or measure {name}.", name);
+            return Unknown($"There is no table {DaxLexer.Table(name.Table)}{Visually}.", name);
+        return Unknown($"There is no column or measure {name}{Visually}.", name);
     }
 
     /// <summary>The column of the model a name means; null where there is none.</summary>
@@ -223,7 +268,7 @@ sealed partial class Binder
         if (syntax is NameSyntax name)
         {
             if (Find(name) is { } column)
-                return column;
+                return Means(name, column, column);
             if (name.Column == null)
                 throw Wrong($"{function} needs a column here, not a table.", name);
             throw Alone(name);
@@ -236,19 +281,47 @@ sealed partial class Binder
 
     // ---- Rows and variables
 
+    /// <summary>
+    /// The table a function goes over row by row. KEEPFILTERS stands there and among the filters of CALCULATE, nowhere else (measured: DISTINCT,
+    /// CROSSJOIN, UNION, a variable and a second KEEPFILTERS do not take it).
+    /// </summary>
+    public TableNode Each(Syntax syntax)
+    {
+        if (syntax is not CallSyntax call || DaxFunctions.Find(call.Name) is not { Name: "KEEPFILTERS" } function)
+            return Table(syntax);
+        function.Check(call);
+        var table = Table(call.Arguments[0]!);
+        table.Keeps = true;
+        return table;
+    }
+
     /// <summary>Makes ready what a function does for each row of a table.</summary>
-    public T Over<T>(Schema schema, out int place, Func<T> make)
+    public T Over<T>(TableNode table, out int place, Func<T> make) => Over(table.Schema, out place, make, table.Keeps);
+
+    public T Over<T>(Schema schema, out int place, Func<T> make, bool keeps = false)
     {
         var scope = Enter(schema);
-        place = scope.Place;
+        (place, scope.Keeps) = (scope.Place, keeps);
+        var before = selected;
+        selected = ColumnSet.None;
         try
         {
-            return make();
+            var made = make();
+            scope.Forgotten = selected.IsEmpty || !selected.Overlaps(FilterArgument.Filtered(schema));
+            return made;
         }
         finally
         {
+            selected = before.And(selected);
             scopes.RemoveAt(scopes.Count - 1);
         }
+    }
+
+    /// <summary>Notes what an ALLSELECTED speaks of.</summary>
+    public void Selects(ColumnSet columns)
+    {
+        if (!columns.IsEmpty)
+            selected = selected.And(columns);
     }
 
     RowScope Enter(Schema schema)
@@ -267,7 +340,40 @@ sealed partial class Binder
     public Transition? Transition()
     {
         var open = scopes.FindAll(s => !s.Filtered && s.Open == null);
-        return open.Count == 0 ? null : new Transition([.. open.Select(s => (s.Place, s.Schema))]);
+        if (open.Count == 0)
+            return null;
+        whole = true;
+        return new Transition([.. open.Select(s => new Transition.Row(s, s.Behind))]);
+    }
+
+    /// <summary>The columns of the model that rows were asked for since <see cref="Reading"/> began, and whether a row was looked at as a whole.</summary>
+    ColumnSet? read;
+    bool whole;
+
+    /// <summary>Makes something ready and tells which columns of the rows at hand it reads.</summary>
+    /// <param name="columns">Null where it looks at a row as a whole: a measure does, and every CALCULATE.</param>
+    public T Reading<T>(Func<T> make, out ColumnSet? columns)
+    {
+        var (readBefore, wholeBefore) = (read, whole);
+        (read, whole) = (new ColumnSet(), false);
+        try
+        {
+            var made = make();
+            columns = whole ? null : read;
+            return made;
+        }
+        finally
+        {
+            (read, whole) = (readBefore == null ? null : readBefore.And(read), whole || wholeBefore);
+        }
+    }
+
+    ColumnNode Reads(ColumnNode column)
+    {
+        direct |= Node.Bit(column.Place);
+        if (column.Info.Source is { } source)
+            read?.Add(source);
+        return column;
     }
 
     /// <summary>Makes ready what is calculated under filters that the rows at hand have become: they are at hand no longer.</summary>
@@ -297,7 +403,9 @@ sealed partial class Binder
             {
                 var variable = let.Variables[i];
                 CheckName(variable, variables.Skip(before).Select(v => v.Name));
+                var known = selected;
                 var value = Bind(variable.Value);
+                selected = known;
                 own[i] = (places, value);
                 variables.Add((variable.Name, places++, value));
             }

@@ -110,6 +110,12 @@ sealed class FunctionNode(string name, Node[] arguments, string closeSpace) : No
     /// <summary>The whitespace between each argument and the comma after it, null where there is none.</summary>
     public string[]? Gaps;
 
+    /// <summary>
+    /// The word a field of a cell was typed as, "A1.Population": it is a name where only a reference may stand, and where
+    /// such a name is defined. Null for a function, and for a field written otherwise.
+    /// </summary>
+    public string? Word;
+
     /// <summary>Whether the name was typed between apostrophes (see <see cref="NameNode.Quoted"/>).</summary>
     public bool Quoted { get; init; }
 

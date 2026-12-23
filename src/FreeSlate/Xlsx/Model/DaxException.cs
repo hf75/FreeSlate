@@ -51,6 +51,9 @@ public sealed class DaxException : InvalidOperationException
     /// </summary>
     internal bool IsOfOne => Error != DaxError.Limit;
 
+    /// <summary>Whether a limit was met that many cells reach together and a few of them maybe do not.</summary>
+    internal bool IsOfMany => Error == DaxError.Limit;
+
     /// <summary>Says where it happened, for a reason that was found without a place; the innermost place stays.</summary>
     internal DaxException At(int position, int length)
     {

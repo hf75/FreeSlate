@@ -157,11 +157,13 @@ lines (the grammar of each in full stands with `SortLine`, `FilterLine` and `Adv
 ```
 A1:D12 sort B desc, A; header    the range sorted by keys, each a column with what it says (desc, numbers, list
                                  "Lo,Mid,Hi", fill FF0000, font 0000FF, icon 3Arrows 2), after the semicolon the
-                                 options (header, noheader, guess, case, columns, classic); "Sales sort B" a table
+                                 options (header, noheader, guess, case, columns, classic); "Sales sort B" a table;
+                                 A field "Population" goes by that field of the rich values in A
 A1:F21 filter                    the sheet's AutoFilter turned on over the range; "Sales filter" a table's
 A1:F21 filter 2 values "a", blank   the range's second column filtered: values, dates year 2024, "=a*" or "b?",
                                  top 3, bottom 10%, dynamic thismonth, fill FF0000, nofill, font 0000FF, autofont,
-                                 icon 3Arrows 1, noicon; the number alone takes the column's filter away
+                                 icon 3Arrows 1, noicon; the number alone takes the column's filter away;
+                                 1 field "Population" top 2 goes by that field of the rich values in the column
 A1:F21 advanced H1:I3 copy K1 unique   the advanced filter by a criteria range (or none), in place or copying the rows
                                  kept to a cell or a row of headers, unique records alone where the line says so
 showall                          the sheet's filter shown whole (ShowAllData); "showall Sales" a table's
@@ -190,6 +192,15 @@ make condition A1:A9 duplicate fill=#FFFF00      a line of the scripts of "Makin
 ?looks A1:A9                     what each cell shows (Range.DisplayFormat): its fill, the font's color where it is not
                                  black, bold, italic and struck out
 ```
+
+## Rich values
+
+The files in `rich/` ask about entities with fields, pictures, links, numbers with a format of their own and errors
+that say more than their name: what formulas make of them (`FIELDVALUE`, `=A1.Population`, `IMAGE`), what cells show,
+how they are sorted, filtered, filled, replaced, chosen and completed. Their workbooks were made by hand after
+[MS-XLSX], since Excel makes such values only with a service's help; they hold their pictures under addresses of the
+domain `example.invalid`, so that nothing is fetched. In the answers `"rich"` is the text a cell shows whose value is
+such a one, beside the error that stands for it (`"v"`).
 
 ## Editing cells
 
@@ -244,6 +255,7 @@ typed.tsv        member, cell, the text put into it; Formula2, Formula2Local, Fo
                  the cell has then, or "refused"
 sheets.tsv       the same in a workbook whose sheets have names that begin with a digit or read as something else (2024, R,
                  Z1S1, TRUE, A1), typed without quotes
+fields.tsv       the same for the fields of values, =A1.Name
 names.tsv        texts taken for names: the name, and "refused" or how Excel keeps it
 refers.tsv       formulas of names put in by each member of Name, as the four members show them from three active cells
 converted.tsv    Application.ConvertFormula: the formula, from and to which style, ToAbsolute, RelativeTo, the answer
@@ -307,6 +319,8 @@ Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `M
 and links (`Make/ControlWords.cs`). The scripts 34 to 36 take the rules of conditional formats one by one, make a workbook's own
 styles for tables and pivot tables, ask which formats a table gives its new rows, and how a file is shared; their words are in
 `Make/OwnWords.cs`. Script p34 does the same to the rules of a pivot table.
+Script 29 makes check boxes in cells and does to these what users do; its words (`boxes B2:B5`,
+`rows-insert 3 2` and so on) are in `Make/CheckBoxWords.cs`.
 
 ## Pivot tables
 
@@ -405,5 +419,32 @@ of letters. The cells of a workbook order words the same way (`core/41-accents.t
 in Excel are rare letters of the Latin and the Cyrillic alphabet, a few letters in the languages of the Sami, in Romansh
 and in Uyghur, and in Japanese, Korean and Chinese the syllables of Hangul, which Windows puts between the characters.
 The examples of Microsoft's documentation are not here, being its text.
+
+## The language of data models
+
+The files in `dax/` ask for values and tables in DAX, over one of the models in `dax/models`: tables with their types
+and rows, relationships, columns and measures with their formulas. Their lines are others:
+
+```
+# a comment
+model star                       the model all questions of the file are put to (models/star.txt)
+define MEASURE Sales[x] = 1      stands before each question after it, in one DEFINE; "define" alone ends that
+
+= SUM(Sales[Amount])             a question: a value
+? VALUES(Products[Color])        a table; its rows count in any order
+! DEFINE … EVALUATE …            a whole query, whose rows count in their order if it has an ORDER BY
+  ORDER BY [x]                   lines that are indented go on with the one before
+```
+
+The answers stand beside each file (`.answers`): values with their type, tables with the types of their columns and
+their rows, for errors whether ISERROR catches them (`error value`) or not (`error formula`). `XlsxCheck dax [word…]`
+holds the engine against them, without Excel, in all files whose names have one of the words; `--list` names what
+differs, `--twice` also calculates every question row by row and cell by cell. `XlsxCheck dax ask [word…]` makes a
+workbook of the model and asks Excel for the answers that are missing. `dax mix` puts formulas together by chance, `dax
+rename` gives everything in the models other names. What Excel's engine does not know yet counts as newer: the steps of
+`XlsxCheck small` whose names begin with dax check it by its documentation.
+
+Two formulas end Excel and are not here: `DETAILROWS([Total])`, and `FILTER(TOPN(3, ALL(Sales), AVERAGEX(ALLSELECTED(
+Products[Price]), COUNTROWS(VALUES(Products[Color]))), ASC), ISBLANK(-[Pieces sold]))`.
 
 `XlsxCheck` without a command lists all checks.

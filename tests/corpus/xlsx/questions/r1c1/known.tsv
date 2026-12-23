@@ -39,20 +39,6 @@ typed	Formula2R1C1	D30	=C1:R1
 typed	Formula2R1C1	D30	=R2:R4:C2
 typed	Formula2R1C1	D30	=C2:R3
 typed	Formula2R1C1	AA1	=R[-1]:R[1]
-# A point behind a cell and a word: a field of a data type (stocks, geography), which the engine does not know.
-typed	Formula2R1C1	D30	=R1C1.5
-typed	Formula2R1C1	D30	=R1.x
-typed	Formula2R1C1	D30	=R1C1.Price
-typed	Formula2	D30	=R1.5
-typed	Formula2	D30	=A1.5
-typed	Formula2	D30	=R1C1.5
-typed	Formula2	D30	=A1. .B2
-typed	Formula2	D30	=A1.B2
-typed	Formula2	D30	=A1.B2.C3
-typed	Formula2	D30	=AA1.x
-typed	Formula2	D30	=R1.R1
-typed	Formula2	D30	=IFERROR(r1c.x,5)
-typed	Formula2Local	D30	=WENNFEHLER(z1s.x;5)
 # A word that is one of R1C1 before a colon, two points in what stands before a sheet or behind a colon: in A1 Excel
 # reads these as names of one kind or another, the engine as cells.
 typed	Formula2	D30	=R1C1:B2
@@ -89,3 +75,29 @@ sheets	Formula2R1C1Local	D30	=2024!Total
 # By numbers a name, a colon and a call of a function nobody has: the engine's text of it in A1 reads as columns.
 typed	Formula2R1C1	D30	=a:b(1)
 typed	Formula2R1C1	D30	=IFERROR(x:y(1),5)
+# A name of a cell, a point and R1C1, typed in English: Excel shows it between apostrophes in German, where it is a field.
+fields	Formula2	D30	=A1.R1C1
+fields	Formula	D30	=A1.R1C1
+fields	Formula2R1C1	D30	=A1.R1C1
+fields	FormulaR1C1	D30	=A1.R1C1
+# FormulaFromLocal gives the file's text, in which a cell, a point and Z1S1 is a field.
+fields	FormulaLocal	D30	=A1.Z1S1
+# A word that is one of R1C1 before a colon, as above.
+fields	Formula2	D30	=R1C1:B2.Name
+fields	Formula	D30	=R1C1:B2.Name
+# SetFormula takes the function files write for a field, and keeps a text that is no formula as one of a file.
+fields	Formula	D30	=_FV(A1,"Name")
+fields	Formula	D30	=_xlfn._FV(A1,"Name")
+fields	FormulaR1C1	D30	=_FV(R1C1,"Name")
+fields	Formula	D30	=A1.[a[b]
+fields	Formula	D30	=5.Name
+fields	Formula	D30	=ROW(Total.[Name])
+fields	Formula	D30	=A1.[Name]:B2
+fields	Formula	D30	=A1.[Name] A1
+fields	Formula	D30	=A1.[Name]#
+fields	Formula	D30	=ROW(A1.[Name])
+fields	Formula	D30	=(A1.[Name],A2)
+fields	Formula	D30	=(A1).Name:B2
+fields	Formula	D30	=(A1).Name A1
+fields	Formula	D30	=ROW((A1).Name)
+fields	Formula	D30	=(A1).Name#

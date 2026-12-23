@@ -175,6 +175,19 @@ sealed class ScreenPainter : SheetPainter
         return painter.button;
     }
 
+    /// <summary>Where the check box of a cell stands, or of merged cells that begin with it, where they are drawn from a place on; null where there is none a click changes.</summary>
+    public static (double X, double Y, double Side)? CheckBox(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, CellRef cell, RangeRef? merged, double left, double top)
+    {
+        if (!device.Sheet.IsCheckBox(cell.Row, cell.Column, merged) || device.Sheet.CheckBoxAt(cell.Row, cell.Column) == null)
+            return null;
+        var painter = new ScreenPainter(device, paint, colors, flow, [cell.Row], [cell.Column], left - 1, top - 1);
+        return painter.BoxAt(0, 0, merged, painter.Format(0, 0) ?? device.Sheet.Style(cell.Row, cell.Column));
+    }
+
+    /// <summary>Where the icon of a data type stands in a cell, as <see cref="CheckBox"/>; null where it shows none.</summary>
+    public static (double X, double Y, double Side)? TypeIcon(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, CellRef cell, RangeRef? merged, double left, double top) =>
+        device.Sheet[cell.Row, cell.Column].Rich == null ? null : new ScreenPainter(device, paint, colors, flow, [cell.Row], [cell.Column], left - 1, top - 1).IconAt(0, 0, merged);
+
     (double X, double Y, int Size)? button;
 
     protected override void PivotButton(double x, double y, int size, bool closed, List<SceneItem> drawn)
@@ -320,6 +333,49 @@ sealed class ScreenPainter : SheetPainter
     }
 
     protected override double Strike(double thickness) => 0;
+
+    // ---------------------------------------------------------------- check boxes
+
+    protected override bool ShowsEmptyBoxes => true;
+
+    protected override double CheckBoxLine(double thickness) => Math.Max(1, Math.Round(thickness, MidpointRounding.AwayFromZero));
+
+    /// <summary>
+    /// The room a text would have, less a pixel at the left and two at the right at 100 percent; as wide as one of them is at the
+    /// zoom in whole pixels (one up to 140 %, two from 150 %, three from 250 %), half of it goes to each side. Measured at 17
+    /// zooms from 50 to 400 % with 16 sizes; a box of six pixels has one of them less.
+    /// </summary>
+    protected override double BoxLeft(HorizontalAlignment horizontal, double left, double right, double padding, double side)
+    {
+        return horizontal switch
+        {
+            HorizontalAlignment.Left => left + padding - 1 + Pixel / 2,
+            HorizontalAlignment.Right => right - padding - 1 - (Pixel + 1) / 2 - side + (side == 6 ? 1 : 0),
+            _ => left + Math.Floor((right - left - side - (side == 6 ? 0 : Pixel % 2)) / 2),
+        };
+    }
+
+    protected override int BoxDrop(CellFont font) => Screen.Below(font).Box;
+
+    /// <summary>
+    /// At the top as far below the line as a line of the font reaches below its baseline; in the middle that line at the zoom
+    /// is centred in the row, and the box begins as far below the top of it. At the bottom of merged cells a pixel is left
+    /// below it, at every zoom.
+    /// </summary>
+    protected override double BoxTop(VerticalAlignment vertical, CellFont font, double top, double bottom, int? gap, double side) => vertical switch
+    {
+        VerticalAlignment.Top => top + Screen.Below(font).Line,
+        VerticalAlignment.Center => top + Math.Floor((bottom + 1 - top - Screen.ZoomedLine(font)) / 2) + Screen.Below(font).Line,
+        _ when gap == null => bottom - 1 - side,
+        // Of the smallest ones those of 4, 5 and 7 pixels stand a pixel higher (measured).
+        _ => base.BoxTop(vertical, font, top, bottom, gap, side) - (side is 4 or 5 or 7 ? 1 : 0),
+    };
+
+    /// <summary>
+    /// The icon's lines are 946 thousandths of its side wide; of what they and a pixel and a half leave of the side and a thin
+    /// line, a pixel of 100 percent at the zoom, half stands before them, in whole pixels (13 sizes at 22 zooms from 50 to 400 %).
+    /// </summary>
+    protected override double IconBehind(double side) => Math.Max(0, Math.Floor((Pixel - 1.5 + 0.054 * side) / 2));
 
     ScreenDevice Screen => (ScreenDevice)device;
 

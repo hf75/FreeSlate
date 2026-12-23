@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Painting;
@@ -55,10 +56,12 @@ sealed partial class SheetConditions
         public int Priority, Order;
         public bool Stop;
         public Kind Kind;
-        public string Operator = "", Id = "";
+        public string Type = "", Operator = "", Id = "";
         public List<string> Formulas = [];
         public ParsedFormula? Test;
         public bool Untestable;
+        /// <summary>For a rule by a text: the text looked for, a formula of its own.</summary>
+        public ParsedFormula? Wanted;
         public DifferentialFormat? Format;
         public int Rank = 10, Deviations;
         public bool Percent, Bottom, Above = true, Equal;
@@ -107,6 +110,8 @@ sealed partial class SheetConditions
         public double[] Sorted = [];
         public double Mean, Deviation;
         public bool HasError;
+        /// <summary>Whether there are entities, links or pictures among the cells.</summary>
+        public bool HasRich;
         /// <summary>For duplicates and uniques: how often each value is there.</summary>
         public CountedValues? Counted;
         /// <summary>The thresholds worked out, for color scales, data bars and icon sets.</summary>
@@ -243,6 +248,7 @@ sealed partial class SheetConditions
             Deviations = Whole((string?)element.Attribute("stdDev")) ?? 0,
         };
         var type = (string?)element.Attribute("type") ?? "";
+        rule.Type = type;
         rule.Kind = type switch
         {
             "cellIs" => Kind.CellIs,
@@ -422,6 +428,8 @@ sealed partial class SheetConditions
             case Kind.Scale or Kind.Bar or Kind.Icons:
                 return value.Kind == ValueKind.Number;
             case Kind.CellIs or Kind.Formula:
+                if (value.Kind == ValueKind.Error && OfError(rule, value, row, column) is { } decided)
+                    return decided;
                 return Test(rule) is { } test && Truthy(Evaluate(test, row, column));
             case Kind.Top:
                 {
@@ -434,8 +442,9 @@ sealed partial class SheetConditions
                 }
             case Kind.Average:
                 {
+                    // Entities and pictures among the cells leave the rule without an average (measured).
                     var figures = FiguresOf(rule, row, column);
-                    if (value.Kind != ValueKind.Number || figures.Sorted.Length == 0)
+                    if (value.Kind != ValueKind.Number || figures.Sorted.Length == 0 || figures.HasRich)
                         return false;
                     if (rule.Deviations > 0)
                     {
@@ -455,6 +464,30 @@ sealed partial class SheetConditions
             default:
                 return false;
         }
+    }
+
+    /// <summary>
+    /// What the rules by a text and by blanks say of a cell with an error or a rich value, whose formulas in the file know only
+    /// #VALUE! (measured): it is not blank, and an entity, a link and a picture have the text they show (contains "Ber" holds for
+    /// Berlin, but begins with "Ber" for a text alone); null where the rule's formula decides.
+    /// </summary>
+    bool? OfError(Rule rule, in CellValue value, int row, int column)
+    {
+        if (rule.Type == "notContainsBlanks")
+            return true;
+        if (rule.Type is not ("containsText" or "notContainsText") || value.Rich is not { Kind: not RichKind.Error } rich || Test(rule) is not { } test)
+            return null;
+        rule.Wanted ??= Search(test.Root) is { } text ? new ParsedFormula(text, "") : null;
+        if (rule.Wanted == null || Evaluate(rule.Wanted, row, column) is not { Kind: not (ValueKind.Error or ValueKind.Empty) } wanted)
+            return null;
+        var culture = sheet.Workbook.Culture;
+        var pattern = wanted.Kind switch { ValueKind.Number => culture.General(wanted.Number), ValueKind.Logical => culture.Logical(wanted.Logical), _ => wanted.Text };
+        return new Editing.SearchText(pattern, whole: false, matchCase: false).Found(RichShown.Text(rich, culture, sheet.Workbook.Date1904)) == (rule.Type == "containsText");
+
+        // NOT(ISERROR(SEARCH("Ber",A1))) asks for the first argument of its innermost function.
+        static Node? Search(Node node) => node is FunctionNode function && function.Arguments.Length > 0
+            ? function.Name.Equals("SEARCH", StringComparison.OrdinalIgnoreCase) ? function.Arguments[0] : Search(function.Arguments[0])
+            : null;
     }
 
     /// <summary>
@@ -548,6 +581,8 @@ sealed partial class SheetConditions
                 for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
                 {
                     var value = sheet[r, row.Cells[i].Column];
+                    if (value.Kind == ValueKind.Error && value.Rich is { Kind: not RichKind.Error })
+                        figures.HasRich = true;
                     if (figures.Counted != null)
                         figures.Counted.Add(value);
                     else if (value.Kind == ValueKind.Number)

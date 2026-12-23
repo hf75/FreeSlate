@@ -74,9 +74,9 @@ static partial class DaxFunctions
         all.Special("TOJSON", "a table, [i rows]", (b, call) => new TableTextNode(b, call, true), true);
     }
 
-    /// <summary>The culture FORMAT is asked for by its name: the two the engine knows.</summary>
-    static Culture Named(string name) => name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? Culture.DeDE
-        : name.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? Culture.EnUS : throw new DaxException(DaxError.Value, $"FORMAT does not know the language \"{name}\".");
+    /// <summary>The culture FORMAT is asked for by its name: "fr-CA", "fr".</summary>
+    static Culture Named(string name) =>
+        Region.Nearest(name) is { } region ? Culture.Get(region.Name) : throw new DaxException(DaxError.Value, $"FORMAT does not know the language \"{name}\".");
 
     static ModelValue Changed(in ModelValue text, Func<string, string> change) => text.IsBlank ? default : ModelValue.Of(change(text.Text));
 
@@ -130,20 +130,25 @@ static partial class DaxFunctions
             return text.Replace(old, by, StringComparison.Ordinal);
         // As many characters go as the old text has, also where fewer or more of them say the same (measured: "Straße" without "ss" is "Stra",
         // "strasse" without "ß" is "strase").
+        if (a.Length > 3)
+        {
+            // Places are counted that lie over one another too (measured: SUBSTITUTE("aaaa", "aa", "b", 2) is "aba").
+            var place = -1;
+            for (var n = 0L; n < a[3].Whole; n++)
+            {
+                if (place + 1 > text.Length || (place = FindNode.At(text, old, place + 1, false, collation)) < 0)
+                    return text;
+            }
+            return string.Concat(text.AsSpan(0, place), by, text.AsSpan(Math.Min(place + old.Length, text.Length)));
+        }
         var (made, from) = (new StringBuilder(), 0);
-        for (var n = 1L; ; n++)
+        while (true)
         {
             var at = FindNode.At(text, old, from, false, collation);
             if (at < 0)
                 return made.Append(text, from, text.Length - from).ToString();
-            var end = Math.Min(at + old.Length, text.Length);
-            if (a.Length < 4 || n == a[3].Whole)
-                made.Append(text, from, at - from).Append(by);
-            else
-                made.Append(text, from, end - from);
-            if (a.Length > 3 && n == a[3].Whole)
-                return made.Append(text, end, text.Length - end).ToString();
-            from = end;
+            made.Append(text, from, at - from).Append(by);
+            from = Math.Min(at + old.Length, text.Length);
         }
     }
 }

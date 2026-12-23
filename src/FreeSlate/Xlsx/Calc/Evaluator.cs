@@ -853,6 +853,8 @@ sealed partial class Evaluator
     /// <summary>Calls a function with arguments that are in the form it takes.</summary>
     public Value Invoke(Function function, ReadOnlySpan<Value> arguments)
     {
+        if (RichValue.Met && !Calc.Plainly && !function.Is(FunctionFlags.TakesRich))
+            return InvokePlainly(function, arguments);
         if (function.Is(FunctionFlags.AddIn))
             return InvokeAddIn(function, arguments);
         // The first argument that is no good as it stands: an error among the single values.
