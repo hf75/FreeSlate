@@ -17,7 +17,7 @@ static class PivotChange
     public static void Run(Workbook book, IReadOnlyList<PivotTable> tables, PivotCache? cache, Action change)
     {
         Refusals.Unshared(book);
-        var kept = new List<(PivotTable Table, byte[] Bytes, RangeRef Before)>();
+        var kept = new List<(PivotTable Table, byte[] Bytes, List<RangeRef> Before)>();
         foreach (var sheet in tables.Select(t => t.Sheet).Distinct())
             Ready(sheet);
         foreach (var table in tables)
@@ -32,8 +32,10 @@ static class PivotChange
                 table.Modernize();
                 table.Write();
             }
-            PivotLayout.Apply([.. kept.Where(k => !k.Table.ManualUpdate).Select(k => (k.Table, (RangeRef?)k.Before))]);
+            PivotLayout.Apply([.. kept.Where(k => !k.Table.ManualUpdate).Select(k => (k.Table, (List<RangeRef>?)k.Before))]);
             SlicerSync.Finish(book, [.. kept.Select(k => k.Table)]);
+            foreach (var (table, _, _) in kept.Where(k => !k.Table.OnSheet))
+                SheetlessCharts.Follow(table);
         }
         catch
         {
@@ -48,7 +50,9 @@ static class PivotChange
         void Keep(PivotTable table)
         {
             Ready(table.Sheet);
-            kept.Add((table, table.Keep(), table.TableRange));
+            if (table.Answers is KeptAnswers)
+                throw new InvalidOperationException("The PivotTable report takes its values from the data model.");
+            kept.Add((table, table.Keep(), table.Filled));
         }
     }
 

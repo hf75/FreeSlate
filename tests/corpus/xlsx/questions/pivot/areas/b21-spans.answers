@@ -1,0 +1,79 @@
+# 16.0.20625
+# 49C06EDC927928C2
+== cells A5
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 2:0
+== cells B5
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 1:0 2(selected=0):0
+== cells A6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2 fieldPosition=0 2:0
+== cells B6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2 fieldPosition=0 1:0 2(selected=0):0
+== cells A7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV3 fieldPosition=0 2:0
+== cells B7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 1:0 2(selected=0):0
+== cells A8
+format dataOnly=0 labelOnly=1 outline=0 offset=IV4 fieldPosition=0 2:0
+== cells B8
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 1(defaultSubtotal):0 2(selected=0):0
+== cells A9
+format dataOnly=0 labelOnly=1 outline=0 offset=IV5 fieldPosition=0 2:0
+== cells B9
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 1:1 2(selected=0):0
+== cells A10
+format dataOnly=0 labelOnly=1 outline=0 offset=IV6 fieldPosition=0 2:0
+== cells B10
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2 fieldPosition=0 1:1 2(selected=0):0
+== cells A11
+format dataOnly=0 labelOnly=1 outline=0 offset=IV7 fieldPosition=0 2:0
+== cells B11
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 1:1 2(selected=0):0
+== cells A12
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2:0
+== cells B12
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 1(defaultSubtotal):1 2(selected=0):0
+== cells A13
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 2(defaultSubtotal):0
+== cells B13
+format dataOnly=0 labelOnly=1 outline=0 offset=B256 fieldPosition=0 2(defaultSubtotal):0
+== cells A14
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 2:1
+== cells B14
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 1:0 2(selected=0):1
+== cells A6:A7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2:IV3 fieldPosition=0 2:0
+== cells A5:A7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1:IV3 fieldPosition=0 2:0
+== cells A7:A9
+format dataOnly=0 labelOnly=1 outline=0 offset=IV3:IV5 fieldPosition=0 2:0
+== cells A8:A9
+format dataOnly=0 labelOnly=1 outline=0 offset=IV4:IV5 fieldPosition=0 2:0
+== cells A6:A11
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2:IV7 fieldPosition=0 2:0
+== cells A5:A12
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:0
+== cells B6:B7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2:IV256 fieldPosition=0 1:0 2(selected=0):0
+== cells B5:B6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1:IV2 fieldPosition=0 1:0 2(selected=0):0
+== cells A6:B6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2 fieldPosition=0 1:0 2(selected=0):0
+== cells A6:B7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2:IV3 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV2:IV256 fieldPosition=0 1:0 2(selected=0):0
+== cells A5:B6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1:IV2 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1:IV2 fieldPosition=0 1:0 2(selected=0):0
+== cells A7:B9
+format dataOnly=0 labelOnly=1 outline=0 offset=IV3:IV5 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 1:0 2(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 1(defaultSubtotal):0 2(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 1:1 2(selected=0):0
+== cells A5:C6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1:IV2 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1:IV2 fieldPosition=0 1:0 2(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0,1 1(selected=0):0 2(selected=0):0
+== cells A10:A13
+format dataOnly=0 labelOnly=1 outline=0 offset=IV6:IV256 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 2(defaultSubtotal):0

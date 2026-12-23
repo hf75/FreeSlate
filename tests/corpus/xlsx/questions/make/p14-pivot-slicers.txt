@@ -1,0 +1,114 @@
+# What becomes of slicers and timelines where a pivot table summarizes something else or gets sheets for its items. The
+# words are those of the scripts p1 to p13 and of 28-pivot-slicers.
+
+== the only table gets another source
+base P Sliced
+pivot cube "row A" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 B at=300,15
+choose B Bx
+pivot "do table ChangePivotCache Data!A1:F13"
+pivot-done
+
+== the only table gets a source without the field
+base P Sliced
+pivot cube "row A" "value N sum T"
+sheet Sliced
+slicer PivotTable1 B at=300,15
+slicer PivotTable1 A at=460,15
+choose B Bx
+pivot "do table ChangePivotCache Data!C1:F25"
+pivot-done
+
+== one of two tables gets another source, its slicer its own
+base P Sliced
+pivot cube "row A" "value N sum T" "place P!H3" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable2 B at=300,15
+choose B Bx
+pivot "do table ChangePivotCache Data!A1:F13"
+pivot-done
+
+== one of two tables gets another source, the slicer the other's
+base P Sliced
+pivot cube "row A" "value N sum T" "place P!H3" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 B at=300,15
+choose B Bx
+pivot "do table ChangePivotCache Data!A1:F13"
+pivot-done
+
+== one of two tables gets another source, a slicer for each
+base P Sliced
+pivot cube "row A" "value N sum T" "place P!H3" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 B at=300,15
+slicer PivotTable2 B at=460,15
+choose B Bx
+pivot "do table ChangePivotCache Data!A1:F13"
+pivot-done
+
+== one of two tables gets another source, a slicer for both
+base P Sliced
+pivot cube "row A" "value N sum T" "place P!H3" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 B at=300,15
+tie B PivotTable2
+choose B Bx
+pivot "do table ChangePivotCache Data!A1:F13"
+pivot-done
+
+== one of two tables gets another source, its timeline its own
+base P Sliced
+pivot sales "row Region" "value Amount count T" "place P!H3" "row Region" "value Amount count T"
+sheet Sliced
+timeline PivotTable2 Date at=300,15
+pivot "do table ChangePivotCache Data!A1:F31"
+pivot-done
+
+== a table with a slicer takes the cache of another
+base P Sliced
+pivot cube "row A" "value N sum T" "source Data!A1:F13" "place P!H3" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable2 B at=300,15
+choose B Bx
+pivot "set table CacheIndex 1"
+pivot-done
+
+== a table takes the cache of one with a slicer
+base P Sliced
+pivot cube "row A" "value N sum T" "source Data!A1:F13" "place P!H3" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 B at=300,15
+choose B Bx
+pivot "set table CacheIndex 1"
+pivot-done
+
+== a table takes the cache of one with a slicer, one of the same field its own
+base P Sliced
+pivot cube "row A" "value N sum T" "source Data!A1:F13" "place P!H3" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 B at=300,15
+slicer PivotTable2 B at=460,15
+choose B Bx
+pivot "set table CacheIndex 1"
+pivot-done
+
+== a sheet for each item, slicers for the field and for another one
+base P Sliced
+pivot cube "page A" "row B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 A at=300,15
+slicer PivotTable1 C at=460,15
+choose C Cx
+pivot "do table ShowPages A"
+pivot-done
+
+== the details of a value, sliced
+base P Sliced
+pivot cube "row A" "column B" "value N sum T"
+sheet Sliced
+slicer PivotTable1 C at=300,15
+choose C Cx
+pivot-details B5
+pivot-done

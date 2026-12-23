@@ -72,7 +72,7 @@ static class Filtering
         if (field < 1 || field > area.Columns)
             throw new InvalidOperationException(Failed);
         var element = existing?.Element ?? new XElement(Main(sheet) + "autoFilter", new XAttribute("ref", area.ToMarkup()));
-        Set(sheet, area, element, field, criteria);
+        Set(element, field, criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria));
         var hidden = Apply(sheet, area, element);
         Hide(sheet, area, hidden);
         Write(sheet, element);
@@ -84,9 +84,6 @@ static class Filtering
     }
 
     /// <summary>Puts a column's filter in a filter's markup, in the order of the columns, in place of the one it had.</summary>
-    static void Set(Worksheet sheet, RangeRef area, XElement element, int field, ColumnFilter? criteria) =>
-        Set(element, field, criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria));
-
     static void Set(XElement element, int field, XElement? column)
     {
         var colId = (field - 1).ToString(CultureInfo.InvariantCulture);
@@ -188,7 +185,10 @@ static class Filtering
     {
         table.Sheet.Load();
         var document = table.Sheet.Workbook.Package.ReadXml(table.Part!);
-        return (document, document.Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "autoFilter"));
+        var filter = document.Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "autoFilter");
+        if (filter != null && table.Sheet.EnteredView != null)
+            NamedViewPart.Show(table.Sheet, table, filter);
+        return (document, filter);
     }
 
     /// <summary>The markup of a table's filter, null where it is turned off.</summary>
@@ -247,7 +247,7 @@ static class Filtering
             filter = new XElement(document.Root!.Name.Namespace + "autoFilter", new XAttribute("ref", area.ToMarkup()));
             document.Root.AddFirst(filter);
         }
-        Set(table.Sheet, area, filter, field, criteria);
+        Set(filter, field, criteria == null ? null : FilterColumns.Make(table.Sheet, area, field - 1, criteria, inTable: true));
         var hidden = Apply(table.Sheet, area, filter);
         Hide(table.Sheet, area, hidden);
         Write(table, document);
@@ -307,6 +307,8 @@ static class Filtering
 
     static void Write(Table table, XDocument document)
     {
+        if (table.Sheet.EnteredView != null && document.Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "autoFilter") is { } filter)
+            NamedViewPart.Keep(table.Sheet, table, filter);
         table.Sheet.Workbook.Package.Replace(table.Part!, FreeSlate.Xlsx.PackageParts.Bytes(document));
         Done(table.Sheet);
     }
@@ -428,6 +430,26 @@ static class Filtering
 
     // ---------------------------------------------------------------- applying
 
+    /// <summary>Applies all filters of a sheet to what its cells hold now, those of the named view it is shown in: protection asks nobody then.</summary>
+    internal static void Refresh(Worksheet sheet)
+    {
+        if (Read(sheet) is { } own && Range(sheet) is { } range)
+            Hide(sheet, range, Apply(sheet, range, own.Element));
+        foreach (var table in sheet.Workbook.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null))
+        {
+            if (Read(table).Filter is { } filter && Range(table) is { } area)
+                Hide(sheet, area, Apply(sheet, area, filter));
+        }
+        Done(sheet);
+    }
+
+    /// <summary>The rows of a filter's data the filter lets through.</summary>
+    internal static List<int> Shown(Worksheet sheet, RangeRef area, XElement filter)
+    {
+        var hidden = Apply(sheet, area, filter);
+        return [.. Enumerable.Range(area.Row + 1, Math.Max(0, Last(sheet, area) - area.Row)).Where(r => !hidden.Contains(r))];
+    }
+
     /// <summary>
     /// The rows of the filter's data a filter hides: each row whose cell of a filtered column does not pass that
     /// column's filter. The filters that count from the data (the top, the average, periods from today) are counted
@@ -486,7 +508,18 @@ static class Filtering
 
     static XNamespace Main(Worksheet sheet) => XNamespace.Get(sheet.MainNamespace);
 
+    /// <summary>The filter of the sheet; while it is shown in a named view with what the view filters.</summary>
     static (SheetSection Section, XElement Element)? Read(Worksheet sheet)
+    {
+        if (Own(sheet) is not { } own)
+            return null;
+        if (sheet.EnteredView != null)
+            NamedViewPart.Show(sheet, null, own.Element);
+        return own;
+    }
+
+    /// <summary>The filter of the sheet itself, whatever view it is shown in.</summary>
+    internal static (SheetSection Section, XElement Element)? Own(Worksheet sheet)
     {
         sheet.Load();
         if (sheet.Sections.Find(s => s.Name == "autoFilter" && s.Markup != null) is not { } section || SheetMarkup.Parse(section.Markup!) is not { } element)
@@ -497,6 +530,8 @@ static class Filtering
     /// <summary>Puts the filter's markup in place of the one the sheet has, and marks the sheet as filtered where a column filters.</summary>
     static void Write(Worksheet sheet, XElement element)
     {
+        if (sheet.EnteredView != null)
+            NamedViewPart.Keep(sheet, null, element);
         var markup = element.ToString(SaveOptions.DisableFormatting);
         if (sheet.Sections.Find(s => s.Name == "autoFilter" && s.Markup != null) is { } section)
             section.Markup = markup;
@@ -527,7 +562,7 @@ static class Filtering
     }
 
     /// <summary>Whether the sheet is marked as filtered (filterMode of sheetPr).</summary>
-    internal static bool Filtered(Worksheet sheet) =>
+    internal static bool Filtered(Worksheet sheet) => sheet.EnteredView != null ? Read(sheet)?.Element.Elements().Any(e => e.Name.LocalName == "filterColumn" && e.HasElements) ?? false :
         sheet.Sections.Find(s => s.Name == "sheetPr" && s.Markup != null) is { } section && SheetMarkup.Parse(section.Markup!) is { } element
         && (string?)element.Attribute("filterMode") is "1" or "true";
 
@@ -586,6 +621,7 @@ static class Filtering
 
     internal static void Done(Worksheet sheet)
     {
+        NamedViewPart.Settle(sheet);
         sheet.Touch();
         Calc.Functions.FiltersChanged(sheet);
         sheet.Workbook.Filtered();

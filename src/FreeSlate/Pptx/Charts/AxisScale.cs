@@ -24,7 +24,9 @@ public readonly record struct AxisScale(double Min, double Max, double MajorUnit
     {
         if (LogBase is { } b)
         {
-            for (var v = Min; v <= Max * (1 + 1e-9); v *= Math.Pow(b, Math.Max(1, Math.Round(unit))))
+            // At most as many as on an even scale: a file may say a base next to 1 (the format allows 2 to 1000).
+            var (v, step) = (Min, Math.Pow(b, Math.Max(1, Math.Round(unit))));
+            for (var i = 0; i <= 1000 && v > 0 && v <= Max * (1 + 1e-9); i++, v *= step)
                 yield return v;
             yield break;
         }
@@ -125,7 +127,8 @@ public static class AxisScaling
     {
         dataMin = dataMin > 0 ? dataMin : 1;
         dataMax = Math.Max(dataMax, dataMin);
-        var min = axis.Min ?? Math.Pow(logBase, Math.Floor(Math.Log(dataMin, logBase) + 1e-9));
+        // A fixed minimum of zero or below stands on no such scale.
+        var min = axis.Min is > 0 and var least ? least : Math.Pow(logBase, Math.Floor(Math.Log(dataMin, logBase) + 1e-9));
         var max = axis.Max ?? Math.Pow(logBase, Math.Ceiling(Math.Log(dataMax, logBase) - 1e-9));
         if (max <= min) max = min * logBase;
         return new AxisScale(min, max, axis.MajorUnit ?? 1, axis.MinorUnit ?? 1, logBase);

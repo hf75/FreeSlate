@@ -16,7 +16,7 @@ namespace FreeSlate.Xlsx;
 /// sources differ or are silent, a line has several words, "general=Estándar|General": the first is written, each is read.
 /// </para>
 /// </summary>
-sealed class Language
+sealed partial class Language
 {
     /// <summary>The language's name, with a country where Excel speaks it in two ways: "fr", "pt-BR".</summary>
     public string Name { get; private init; } = "en";
@@ -107,6 +107,9 @@ sealed class Language
 
     public string TableColumn { get; private set; } = "Column";
 
+    /// <summary>The status Excel gives a workbook that is marked as final (known of English and German alone).</summary>
+    public string Final { get; private set; } = "Final";
+
     /// <summary>How many digits wide the columns of a new sheet are, and the inches of its top and bottom margins (measured from workbooks of the language's Excel).</summary>
     public int ColumnDigits { get; private set; } = 8;
 
@@ -150,7 +153,7 @@ sealed class Language
             RowLetter = 'Z', ColumnLetter = 'S', OffsetOpen = '(', OffsetClose = ')', ArrayColumns = '.',
             DateLetters = "jMthms", Generals = ["Standard"],
             Colors = ["Schwarz", "Weiß", "Rot", "Grün", "Blau", "Gelb", "Magenta", "Zyan"], ColorWord = "Farbe",
-            Sheet = "Tabelle", Book = "Mappe", Table = "Tabelle", TableColumn = "Spalte", ColumnDigits = 10, PageMargin = 0.787401575,
+            Sheet = "Tabelle", Book = "Mappe", Table = "Tabelle", TableColumn = "Spalte", Final = "Endgültig", ColumnDigits = 10, PageMargin = 0.787401575,
             // "Manuell" is not measured: it is the word of the German Excel's calculation options.
             Automatic = "Automatisch", Manual = "Manuell",
             styles = [["Fett"], ["Kursiv"], ["Fett Kursiv"]], HeaderLetters = "BFZDENICKMLAGSRHUTXYP",

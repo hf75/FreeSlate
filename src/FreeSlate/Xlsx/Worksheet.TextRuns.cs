@@ -17,7 +17,7 @@ public sealed partial class Worksheet
         if (Unsafe.IsNullRef(in cell) || cell.TextItem is not { } item)
             return [];
         var font = Workbook.Styles.CellFormat(cell.Style).Font;
-        return item is RichText rich && rich.Runs(font) is { Count: > 0 } runs ? runs : [new RichTextRun(item.ToString()!, font)];
+        return item is RichText rich && rich.Runs(font, Workbook.Styles.DefaultFont) is { Count: > 0 } runs ? runs : [new RichTextRun(item.ToString()!, font)];
     }
 
     /// <summary>The pieces of the text of a cell by its name ("B3").</summary>
@@ -41,6 +41,7 @@ public sealed partial class Worksheet
             {
                 FontName = font.Name, FontScheme = font.Scheme, FontSize = font.Size, Bold = font.Bold, Italic = font.Italic, Strike = font.Strike,
                 Underline = font.Underline, VerticalAlign = font.VerticalAlign, FontColor = font.Color ?? new StyleColor(ColorKind.Automatic, 0),
+                FontOutline = font.Outline, FontShadow = font.Shadow, FontCondense = font.Condense, FontExtend = font.Extend,
             };
             Restyle(new RangeRef(row, column, row, column), index => Workbook.Styles.EnsureChanged(index, change));
         }

@@ -114,8 +114,9 @@ public sealed class RichText
         }
     }
 
-    /// <summary>The runs of the text, each in the font its properties give; what they leave out, and a run without any, is as in the given font of the cell.</summary>
-    internal List<RichTextRun> Runs(CellFont font)
+    /// <summary>The runs of the text, each in the font its properties give; a run without any is in the cell's font.</summary>
+    /// <param name="usual">The workbook's font (<see cref="Stylesheet.DefaultFont"/>), which gives a run the name and size its properties leave out.</param>
+    internal List<RichTextRun> Runs(CellFont font, CellFont usual)
     {
         var runs = new List<RichTextRun>();
         foreach (var element in Elements())
@@ -123,12 +124,13 @@ public sealed class RichText
             if (element.Name.LocalName == "t")
                 runs.Add(new RichTextRun(XString.Decode(element.Value), font));
             else if (element.Name.LocalName == "r" && Child(element, "t") is { } t)
-                runs.Add(new RichTextRun(XString.Decode(t.Value), Child(element, "rPr") is { } properties ? RunFont(properties, font) : font));
+                runs.Add(new RichTextRun(XString.Decode(t.Value), Child(element, "rPr") is { } properties ? RunFont(properties, usual) : font));
         }
         return runs;
     }
 
-    IEnumerable<XElement> Elements()
+    /// <summary>The children of the string item; none of markup that is none.</summary>
+    internal IEnumerable<XElement> Elements()
     {
         try
         {
@@ -171,8 +173,11 @@ public sealed class RichText
 
     static XElement? Child(XElement element, string name) => element.Elements().FirstOrDefault(e => e.Name.LocalName == name);
 
-    /// <summary>A run's font from its properties (rPr): what they leave out of name, size, family and color is the cell's.</summary>
-    static CellFont RunFont(XElement properties, CellFont font)
+    /// <summary>
+    /// A run's font from its properties (rPr): a name and a size they leave out are those of the workbook's font, not of the
+    /// cell's, and a color they do not say is automatic (measured: a bold run of a red cell in Arial 13 is black Calibri 11).
+    /// </summary>
+    static CellFont RunFont(XElement properties, CellFont usual)
     {
         string? Value(string name) => Child(properties, name)?.Attribute("val")?.Value;
         bool Flag(string name) => Child(properties, name) is { } flag && (string?)flag.Attribute("val") is null or "1" or "true";
@@ -188,11 +193,15 @@ public sealed class RichText
             : UnderlineStyle.None;
         return new CellFont
         {
-            Name = Value("rFont") ?? font.Name,
-            Size = double.TryParse(Value("sz"), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size > 0 ? size : font.Size,
+            Name = Value("rFont") ?? usual.Name,
+            Size = double.TryParse(Value("sz"), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size > 0 ? size : usual.Size,
             Bold = Flag("b"),
             Italic = Flag("i"),
             Strike = Flag("strike"),
+            Outline = Flag("outline"),
+            Shadow = Flag("shadow"),
+            Condense = Flag("condense"),
+            Extend = Flag("extend"),
             Underline = underline,
             VerticalAlign = Value("vertAlign") switch
             {
@@ -206,8 +215,9 @@ public sealed class RichText
                 "minor" => FontScheme.Minor,
                 _ => FontScheme.None,
             },
-            Color = Child(properties, "color") is { } color ? RunColor(color) : font.Color,
-            Family = int.TryParse(Value("family"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var family) ? family : font.Family,
+            Color = Child(properties, "color") is { } color ? RunColor(color) : null,
+            Family = int.TryParse(Value("family"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var family) ? family : 0,
+            Charset = int.TryParse(Value("charset"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var charset) ? charset : -1,
         };
     }
 

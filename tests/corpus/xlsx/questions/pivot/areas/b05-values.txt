@@ -1,0 +1,81 @@
+# Cells of a table with two data fields side by side.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+value N sum "Total N"
+value M sum "Total M"
+
+cells A3
+cells B3
+cells C3
+cells A4
+cells B4
+cells C4
+cells A5
+cells B5
+cells C5
+cells A6
+cells B6
+cells C6
+cells A7
+cells B7
+cells C7
+cells A3:C7
+cells B3:C3
+cells B4:B7
+cells B4:B6
+cells C4:C7
+cells B4:C4
+cells B4:C6
+cells B4:C7
+cells A4:C4
+cells B3:B7
+cells C3:C6
+cells B7:C7
+cells A7:C7
+cells A4:A7
+cells A4:A6
+cells B4,C5
+pick "" 0
+pick "" 1
+pick "" 2
+pick "A[All]" 0
+pick "A[All]" 1
+pick "A[All]" 2
+pick "A[Ax]" 0
+pick "A[Ax]" 1
+pick "A[Ax]" 2
+pick "Total N" 0
+pick "Total N" 1
+pick "Total N" 2
+pick "Total M" 0
+pick "Total M" 1
+pick "Total M" 2
+pick "'Total N' Ax" 0
+pick "'Total N' Ax" 1
+pick "'Total N' Ax" 2
+pick "Ax 'Total M'" 0
+pick "Ax 'Total M'" 1
+pick "Ax 'Total M'" 2
+pick "Values" 0
+pick "Values" 1
+pick "Values" 2
+pick "Data" 0
+pick "Data" 1
+pick "Data" 2
+pick "Column Grand Total" 0
+pick "Column Grand Total" 1
+pick "Column Grand Total" 2
+pick "Row Grand Total" 0
+pick "Row Grand Total" 1
+pick "Row Grand Total" 2
+pick "'Total M' 'Row Grand Total'" 0
+pick "'Total M' 'Row Grand Total'" 1
+pick "'Total M' 'Row Grand Total'" 2
+pick "Values['Total M']" 0
+pick "Values['Total M']" 1
+pick "Values['Total M']" 2
+pick "Values[All]" 0
+pick "Values[All]" 1
+pick "Values[All]" 2

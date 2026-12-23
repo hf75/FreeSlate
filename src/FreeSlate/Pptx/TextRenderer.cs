@@ -135,6 +135,12 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>The pixels text snaps to: the device's (Pixels) where it stands on the slide's (Grid), else its frame's own.</summary>
     PixelGrid Device => Grid != null ? Pixels : PixelGrid.Css;
 
+    /// <summary>
+    /// Whether letters stand where their advances put them instead of on whole pixels: on the pages Excel prints (measured in
+    /// its PDF files: letters of shapes and charts a font's own advances apart).
+    /// </summary>
+    bool OnPaper => slide.Presentation is { Excel: true, Exact: true };
+
     /// <summary>The underline the run being drawn shares with the runs beside it (see Shared); null: its own.</summary>
     Underlining? sharedUnderline;
 
@@ -1243,7 +1249,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         for (var i = 0; i < glyphs.Length; i++)
         {
             var glyph = glyphs[i];
-            glyphX[i] = Device.OnX(position * PxPerPt, HalfUp);
+            glyphX[i] = OnPaper ? position * PxPerPt : Device.OnX(position * PxPerPt, HalfUp);
             var firstOfCluster = glyph.Cluster < text.Length && clusterX[glyph.Cluster] == null;
             if (firstOfCluster)
                 clusterX[glyph.Cluster] = glyphX[i];

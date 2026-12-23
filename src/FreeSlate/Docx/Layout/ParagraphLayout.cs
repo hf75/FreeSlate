@@ -3218,7 +3218,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// priority; -1 for a word without one (measured with docx/local/kashida and found by an agent in Word's PDF of
     /// LibreOffice's extras-ooxmlexport/tdf155707: 84 of 84 and 110 of 110 words, "جم|لات", "خیل|ی", "حي|ث", "ب|ين").
     /// </summary>
-    static int KashidaPlace(string text, int start, int end)
+    internal static int KashidaPlace(string text, int start, int end)
     {
         static bool Arabic(char c) => c is >= '\u0620' and <= '\u06FF' && CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark;
         static bool RightJoining(char c) => c is '\u0622' or '\u0623' or '\u0624' or '\u0625' or '\u0627' or '\u0629' or '\u062F' or '\u0630'

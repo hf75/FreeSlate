@@ -37,8 +37,8 @@ public static class MakeFacts
     /// <summary>Elements that say nothing by themselves.</summary>
     static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "cNvPicPr", "cNvGraphicFramePr"];
 
-    /// <summary>The attributes no two writers give alike and that change nothing.</summary>
-    static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable"];
+    /// <summary>The attributes no two writers give alike and that change nothing; startLabels says of a consolidation what leftLabels says, which alone Excel writes.</summary>
+    static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable", "startLabels"];
 
     /// <param name="heights">Whether the heights of rows that go by their content are told too: they hang on the fonts of the computer.</param>
     public static List<string> Read(byte[] file, bool heights = false)
@@ -59,7 +59,8 @@ public static class MakeFacts
                         facts.Add($"sheet {++number} {(string?)sheet.Attribute("name")}{((string?)sheet.Attribute("state") is { } state and not "visible" ? " " + state : "")}");
                     break;
                 case "definedNames":
-                    foreach (var name in element.Elements())
+                    // The names of custom views are told with them (ToolWords), those of newer charts with the charts (NewerCharts).
+                    foreach (var name in element.Elements().Where(n => (string?)n.Attribute("name") is var said && !NewerCharts.Hidden(said) && said?.Contains("_.wvu.", StringComparison.Ordinal) != true))
                         facts.Add("name " + Canonical(name));
                     break;
                 case "bookViews":
@@ -140,7 +141,8 @@ public static class MakeFacts
         {
             switch (element.Name.LocalName)
             {
-                case "dimension":
+                // What the scripts of ToolWords are about is told there.
+                case "dimension" or "scenarios" or "customSheetViews":
                     break;
                 case "sheetProtection":
                     facts.Add(Canonical(element));
@@ -314,6 +316,12 @@ public static class MakeFacts
         root.Descendants().Attributes("altLang").ToList().ForEach(a => a.Remove());
         // Whether a dialog keeps the shape of an object: Excel says so of pictures the user puts in, not of those a program does.
         root.Descendants().Attributes("noChangeAspect").ToList().ForEach(a => a.Remove());
+        // The fields in the labels of a chart are numbered at random, and what stands in them until they are filled is in the program's language.
+        foreach (var field in root.Descendants().Where(e => e.Name.LocalName == "fld" && e.Elements().Any(t => t.Name.LocalName == "t" && t.Value.StartsWith('['))).ToList())
+        {
+            field.Attribute("id")?.Remove();
+            field.Elements().First(e => e.Name.LocalName == "t").Value = "";
+        }
         // The look of an axis that does not show: Excel forgets it, the engine keeps it for the day it shows again.
         root.Descendants().Where(e => e.Name.LocalName is "spPr" or "txPr" && e.Parent!.Elements().Any(d => d.Name.LocalName == "delete" && (string?)d.Attribute("val") == "1")).ToList().ForEach(e => e.Remove());
         // Places are in units of which 12700 are a point: one or two of them off is the same place.
@@ -428,7 +436,7 @@ public static class MakeFacts
     static string Sorted(string? sqref) => string.Join(" ", (sqref ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal));
 
     /// <summary>The formats of cells written out: what each says otherwise than the first, the default.</summary>
-    sealed class Formats
+    internal sealed class Formats
     {
         readonly List<string[]> cells = [];
         readonly List<string[]> bases = [];
@@ -501,6 +509,9 @@ public static class MakeFacts
         }
     }
 
+    /// <summary>What an element says (see <see cref="Canonical"/>), for the facts other files add.</summary>
+    internal static string Said(XElement element) => Canonical(element);
+
     /// <summary>An element as what it says: attributes by name without the defaults, elements without anything to say left out.</summary>
     internal static string Canonical(XElement element) => Canonical(element, null);
 
@@ -541,6 +552,9 @@ public static class MakeFacts
         // The panes of a window in any order.
         foreach (var node in tag == "sheetView" ? element.Nodes().OrderBy(n => n is XElement { Name.LocalName: "selection" } selection ? (string?)selection.Attribute("pane") ?? "" : "", StringComparer.Ordinal) : element.Nodes())
         {
+            // What of a pivot table is selected is a matter of Excel's window alone.
+            if (node is XElement { Name.LocalName: "pivotSelection" })
+                continue;
             if (node is XElement child)
             {
                 var said = Canonical(child, formats);

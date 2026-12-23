@@ -14,7 +14,7 @@ static class ConditionIcons
     const uint Gray = 0x808080, Dark = 0x505050, DarkRim = 0x2F2F2F, Silver = 0xB1B1B1, SilverRim = 0x717171;
     const uint Rose = 0xEDB2A3, RoseRim = 0xAF8174, Brick = 0xD86344, Blue = 0x4A7DB1, Empty = 0xB3B3B3, Pole = 0x727272, White = 0xFFFFFF;
 
-    /// <summary>The shapes of an icon in the order they are drawn: their color and their path in CSS pixels.</summary>
+    /// <summary>The shapes of an icon in the order they are drawn: their color and their path, in the measure of its place and size (CSS pixels).</summary>
     public static List<(uint Color, string Path)> Shapes(string set, int index, double x, double y, double size)
     {
         var pen = new Pen(x, y, size / 16);
@@ -207,14 +207,12 @@ static class ConditionIcons
         return [.. kept];
     }
 
-    /// <summary>Paths in CSS pixels from points of the grid.</summary>
+    /// <summary>Paths from points of the grid.</summary>
     sealed class Pen(double x, double y, double unit)
     {
         public readonly List<(uint Color, string Path)> Shapes = [];
 
-        const double Css = Paper.Point * 96 / 72;
-
-        string At(double u, double v) => Number((x + u * unit) * Css) + " " + Number((y + v * unit) * Css);
+        string At(double u, double v) => Number(x + u * unit) + " " + Number(y + v * unit);
 
         static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -230,14 +228,14 @@ static class ConditionIcons
 
         public void Circle(uint color, double u, double v, double radius)
         {
-            var r = Number(radius * unit * Css);
+            var r = Number(radius * unit);
             Shapes.Add((color, $"M {At(u - radius, v)} A {r} {r} 0 1 0 {At(u + radius, v)} A {r} {r} 0 1 0 {At(u - radius, v)} Z"));
         }
 
         /// <summary>A slice of a circle from twelve o'clock, clockwise through an angle below a full turn.</summary>
         public void Pie(uint color, double u, double v, double radius, double angle)
         {
-            var r = Number(radius * unit * Css);
+            var r = Number(radius * unit);
             var (sin, cos) = Math.SinCos(angle * Math.PI / 180);
             var large = angle > 180 ? 1 : 0;
             Shapes.Add((color, $"M {At(u, v)} L {At(u, v - radius)} A {r} {r} 0 {large} 1 {At(u + radius * sin, v - radius * cos)} Z"));

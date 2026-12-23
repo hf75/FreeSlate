@@ -15,8 +15,8 @@ sealed class XlsWriteCommand : ICheckCommand
     public string Name => "xlswrite";
 
     public string Help => "xlswrite roundtrip [names]: every workbook written as .xls and read again; records [names]: our .xls of the chosen workbooks against Excel's, one kind of record after the other; "
-        + "ask [names]: Excel opens our .xls and saves it as .xlsx; asked [names]: that against the .xlsx Excel made of its own .xls; "
-        + "convert in out.xls: writes one; excel folder: Excel saves the .xlsx of a folder as .xls and the .xls as .xlsx, into its subfolder excel";
+        + "issues [names]: what the workbooks would lose, as CompatibilityIssues tells it; ask [names]: Excel opens our .xls and saves it as .xlsx; asked [names]: that against the .xlsx Excel made of its own .xls; "
+        + "convert in out.xls: writes one; read in.xls folder: the package read of one; excel folder: Excel saves the .xlsx of a folder as .xls and the .xls as .xlsx, into its subfolder excel";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -26,9 +26,41 @@ sealed class XlsWriteCommand : ICheckCommand
                 return Records(words.Skip(1).ToList(), options);
             case "roundtrip":
                 return RoundTrip(words.Skip(1).ToList(), options);
+            case "issues":
+                return Issues(words.Skip(1).ToList(), options);
             case "convert" when words.Count > 2:
-                using (var book = Workbook.Open(words[1]))
-                    book.Save(words[2]);
+                // One workbook, or those of a folder.
+                foreach (var from in Directory.Exists(words[1]) ? Directory.GetFiles(words[1]).Where(f => Path.GetExtension(f) is ".xlsx" or ".xlsm").ToArray() : [words[1]])
+                {
+                    try
+                    {
+                        using var book = Workbook.Open(from);
+                        book.Culture = Spoken(options);
+                        book.Save(Directory.Exists(words[1]) ? Path.Combine(words[2], Path.GetFileNameWithoutExtension(from) + ".xls") : words[2], Password(options));
+                    }
+                    catch (Exception e) when (e is not OutOfMemoryException && Directory.Exists(words[1]))
+                    {
+                        Console.WriteLine($"  {Path.GetFileName(from)}: {e.GetType().Name}: {e.Message}");
+                    }
+                }
+                return 0;
+            case "read" when words.Count > 2:
+                // The package the reader makes of a workbook or of those of a folder.
+                Directory.CreateDirectory(words[2]);
+                foreach (var from in Directory.Exists(words[1]) ? Directory.GetFiles(words[1], "*.xls", SearchOption.AllDirectories) : [words[1]])
+                {
+                    var password = Password(options);
+                    try
+                    {
+                        var to = Path.Combine(words[2], (Directory.Exists(words[1]) ? Path.GetRelativePath(words[1], from) : Path.GetFileName(from)) + ".xlsx");
+                        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                        File.WriteAllBytes(to, FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(from), password)));
+                    }
+                    catch (Exception e) when (e is not OutOfMemoryException)
+                    {
+                        Console.WriteLine($"  {Path.GetFileName(from)}: {e.GetType().Name}: {e.Message}");
+                    }
+                }
                 return 0;
             case "excel" when words.Count > 1 && OperatingSystem.IsWindows():
                 return Excel(words[1], options);
@@ -40,6 +72,66 @@ sealed class XlsWriteCommand : ICheckCommand
                 Console.Error.WriteLine(Help);
                 return 2;
         }
+    }
+
+    /// <summary>
+    /// The language the files are written for (`--culture=en-US`). The Excel that answers here is a German one, which finds
+    /// the functions of the former add-in in .xls files only by their German names.
+    /// </summary>
+    static Culture Spoken(List<string> options) =>
+        Culture.Get(options.Where(o => o.StartsWith("--culture=", StringComparison.Ordinal)).Select(o => o[10..]).FirstOrDefault("de-DE"));
+
+    /// <summary>What saving the workbooks as .xls would lose. `--kind=Problem` lists the workbooks with one, `--most=N` how many.</summary>
+    static int Issues(List<string> filters, List<string> options)
+    {
+        var only = options.Where(o => o.StartsWith("--kind=", StringComparison.Ordinal)).Select(o => o[7..]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var most = options.Where(o => o.StartsWith("--most=", StringComparison.Ordinal)).Select(o => int.Parse(o[7..])).FirstOrDefault(only.Count > 0 ? 200 : 3);
+        var found = new SortedDictionary<string, (int Books, long Items, List<string> Notes)>(StringComparer.Ordinal);
+        var (done, free, failed) = (0, 0, 0);
+        Parallel.ForEach(Repo.Workbooks().Where(n => filters.Count == 0 || filters.Any(f => n.Contains(f, StringComparison.OrdinalIgnoreCase))), new ParallelOptions { MaxDegreeOfParallelism = 4 }, name =>
+        {
+            Workbook book;
+            try
+            {
+                book = Workbook.Open(Repo.File(name), Repo.Password(name));
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                return;
+            }
+            using (book)
+            {
+                try
+                {
+                    var issues = book.CompatibilityIssues();
+                    lock (found)
+                    {
+                        done++;
+                        free += issues.Any(i => i.Loss == CompatibilityLoss.Content) ? 0 : 1;
+                        foreach (var kind in issues.GroupBy(i => $"{i.Loss} {i.Problem}"))
+                        {
+                            var entry = found.GetValueOrDefault(kind.Key, (0, 0, []));
+                            if (only.Count == 0 || only.Contains(kind.First().Problem.ToString()))
+                                entry.Item3.AddRange(kind.Take(only.Count == 0 ? 1 : 5).Select(i => $"{name}: {i}"));
+                            found[kind.Key] = (entry.Item1 + 1, entry.Item2 + kind.Sum(i => (long)i.Count), entry.Item3);
+                        }
+                    }
+                }
+                catch (Exception e) when (e is not OutOfMemoryException)
+                {
+                    lock (found)
+                    {
+                        failed++;
+                        Console.WriteLine($"  {name}: {e.GetType().Name}: {e.Message} {string.Join(" | ", (e.StackTrace ?? "").Split('\n').Take(2).Select(l => l.Trim()))}");
+                    }
+                }
+            }
+        });
+        foreach (var key in found.Keys.Where(k => only.Count > 0 && !only.Contains(k[(k.IndexOf(' ') + 1)..])).ToList())
+            found.Remove(key);
+        Report(found, [], most);
+        Console.WriteLine($"xlswrite issues: {done} workbooks, {free} without a loss of content, {failed} failed");
+        return failed == 0 ? 0 : 1;
     }
 
     /// <summary>
@@ -129,6 +221,7 @@ sealed class XlsWriteCommand : ICheckCommand
             try
             {
                 using var book = Workbook.Open(Repo.File(name), Repo.Password(name));
+                book.Culture = Spoken(options);
                 ours = new XlsRecords(book.ToArray(WorkbookFormat.Excel97));
                 theirs = new XlsRecords(File.ReadAllBytes(XlsTruth.SavedOf(name)));
             }
@@ -180,7 +273,7 @@ sealed class XlsWriteCommand : ICheckCommand
     {
         var target = Path.Combine(folder, "excel");
         Directory.CreateDirectory(target);
-        var password = options.Where(o => o.StartsWith("--password=", StringComparison.Ordinal)).Select(o => o[11..]).FirstOrDefault();
+        var password = Password(options);
         return Convert(Directory.GetFiles(folder).Where(f => Path.GetExtension(f) is ".xlsx" or ".xlsm" or ".xls" or ".xlsb").Order(StringComparer.Ordinal)
             .Select(f => (f, Path.Combine(target, Path.GetFileName(f) + (Path.GetExtension(f) == ".xls" ? ".xlsx" : ".xls")))), options.Contains("--redo"), password);
     }
@@ -198,6 +291,7 @@ sealed class XlsWriteCommand : ICheckCommand
             var path = OursOf(name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             using var book = Workbook.Open(Repo.File(name), Repo.Password(name));
+            book.Culture = Spoken(options);
             File.WriteAllBytes(path, book.ToArray(WorkbookFormat.Excel97));
             work.Add((path, path + ".xlsx"));
         }
@@ -258,6 +352,8 @@ sealed class XlsWriteCommand : ICheckCommand
         }
     }
 
+    static string? Password(List<string> options) => options.Where(o => o.StartsWith("--password=", StringComparison.Ordinal)).Select(o => o[11..]).FirstOrDefault();
+
     /// <summary>Has Excel open workbooks and save each in the other format; tells what the window's title says, where Excel shows that it repaired a file.</summary>
     [SupportedOSPlatform("windows")]
     static int Convert(IEnumerable<(string From, string To)> all, bool redo, string? password)
@@ -284,14 +380,15 @@ sealed class XlsWriteCommand : ICheckCommand
                         File.Delete(to);
                         var caption = session.Step(() =>
                         {
-                            dynamic book = session.Open(from);
+                            dynamic book = session.Open(from, password);
                             try
                             {
                                 var said = "";
                                 try { said = (string)book.Windows[1].Caption; }
                                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
                                 try { book.CheckCompatibility = false; } catch (COMException) { }
-                                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(to)), ("FileFormat", to.EndsWith(".xls", StringComparison.Ordinal) ? XlsTruth.Excel8 : XlsTruth.OpenXmlWorkbook), .. password == null ? [] : new (string, object)[] { ("Password", password) }]);
+                                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(to)), ("FileFormat", to.EndsWith(".xls", StringComparison.Ordinal) ? XlsTruth.Excel8 : XlsTruth.OpenXmlWorkbook), .. password == null || !to.EndsWith(".xls", StringComparison.Ordinal) ? [] : new (string, object)[] { ("Password", password) }]);
+                                session.WaitReady();
                                 return said;
                             }
                             finally
@@ -307,8 +404,20 @@ sealed class XlsWriteCommand : ICheckCommand
                         Console.WriteLine($"  {Path.GetFileName(from)}: failed: {(e.InnerException ?? e).Message}");
                         if (excel is { Broken: true })
                             excel = null;
-                        else
-                            excel?.CloseAll();
+                        else if (excel != null)
+                        {
+                            // One that takes no calls any more (busy with pivot tables it refreshes) gives way to a new one.
+                            try
+                            {
+                                excel.WaitReady();
+                                excel.CloseAll();
+                            }
+                            catch (Exception still) when (ExcelSession.IsBusy(still))
+                            {
+                                excel.Dispose();
+                                excel = null;
+                            }
+                        }
                     }
                 }
             }

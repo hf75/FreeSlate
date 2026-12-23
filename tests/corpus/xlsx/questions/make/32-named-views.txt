@@ -1,0 +1,253 @@
+# Named sheet views: made, copied, renamed and deleted, and what edits make of them (tools/XlsxCheck/Make/ToolWords.NamedViews.cs).
+# Excel enters views only of workbooks in the cloud: what they filter stands in views/views.xlsx, which was written by hand.
+
+== kept
+base views/views.xlsx
+sheet Range
+set E1 1
+sheet Table
+set E1 1
+
+== rows in
+base views/views.xlsx
+sheet Range
+insert-lines 3:3
+sheet Table
+insert-lines 3:3
+
+== rows above
+base views/views.xlsx
+sheet Range
+insert-lines 1:2
+sheet Table
+insert-lines 1:2
+
+== rows out
+base views/views.xlsx
+sheet Range
+delete-lines 7:8
+sheet Table
+delete-lines 7:8
+
+== header out
+base views/views.xlsx
+sheet Range
+delete-lines 1:1
+sheet Table
+delete-lines 1:1
+
+== all rows out
+base views/views.xlsx
+sheet Range
+delete-lines 1:8
+sheet Table
+delete-lines 1:8
+
+== column in
+base views/views.xlsx
+sheet Range
+insert-lines B:B
+sheet Table
+insert-lines B:B
+
+== columns before
+base views/views.xlsx
+sheet Range
+insert-lines A:B
+sheet Table
+insert-lines A:B
+
+== column out
+base views/views.xlsx
+sheet Range
+delete-lines B:B
+sheet Table
+delete-lines B:B
+
+== last column out
+base views/views.xlsx
+sheet Range
+delete-lines C:C
+sheet Table
+delete-lines C:C
+
+== several edits
+base views/views.xlsx
+sheet Range
+insert-lines B:B
+delete-lines A:A
+insert-lines 2:3
+delete-lines C:C
+sheet Table
+insert-lines B:B
+delete-lines A:A
+insert-lines 2:3
+delete-lines C:C
+
+== moved
+base views/views.xlsx
+sheet Range
+move-cells A1:C8 E3
+sheet Table
+move-cells A1:C8 E3
+
+== filter off
+base views/views.xlsx
+sheet Range
+unfilter
+sheet Table
+filter-off A1
+
+== filter off and on
+base views/views.xlsx
+sheet Range
+unfilter
+filter A1:C8
+sheet Table
+filter-off A1
+filter-on A1
+
+== filtered beside
+base views/views.xlsx
+sheet Range
+filter A1:C8 2 b
+sheet Table
+filter-table A1 3 5 9
+
+== no table any more
+base views/views.xlsx
+sheet Table
+unlist A1
+
+== table larger
+base views/views.xlsx
+sheet Table
+resize-table A1 A1:D10
+
+== table smaller
+base views/views.xlsx
+sheet Table
+resize-table A1 A1:B5
+
+== sheets copied
+base views/views.xlsx
+sheet Range
+sheet-copy Table
+sheet Table
+sheet-copy Range
+
+== copy edited
+base views/views.xlsx
+sheet Table
+sheet-copy Range
+sheet "Table (2)"
+insert-lines B:B
+
+== sheet out
+base views/views.xlsx
+sheet Table
+delete-sheet Table
+
+== sheet renamed
+base views/views.xlsx
+sheet Range
+rename-sheet "Other"
+
+== names
+base views/views.xlsx
+sheet Range
+sheet-view "One"
+sheet-view "alpha"
+sheet-view "a/b:c*d?[e]"
+sheet-view "Default"
+sheet-view ""
+sheet-view-copy "Beta"
+sheet-view-copy "Beta"
+sheet-view-copy "Beta (2)"
+sheet-view-copy "Only a" as="Gamma"
+sheet-view-rename "One" "ONE"
+sheet-view-rename "Default" "Zed"
+sheet-view-delete "Beta"
+
+== names refused
+base views/views.xlsx
+sheet Range
+sheet-view "beta"
+sheet-view " "
+sheet-view-rename "Beta" "ONLY A"
+sheet-view-rename "Beta" ""
+sheet-view-copy "Beta" as="Only a"
+sheet-view-delete "Beta"
+sheet-view-delete "Beta"
+
+== two unnamed
+base views/views.xlsx
+sheet Range
+sheet-view ""
+sheet-view ""
+sheet-view-delete "Ansicht1"
+sheet-view ""
+
+== none left
+base views/views.xlsx
+sheet Range
+sheet-view-delete "Beta"
+sheet-view-delete "Only a"
+
+== first view
+base Data Second
+sheet Data
+rows A1 "Name" "Kind" "Count" / "n1" "a" 1 / "n2" "b" 2 / "n3" "a" 3 / "n4" "c" 4
+sheet-view "Mine"
+
+== first view of a filter
+base Data Second
+sheet Data
+rows A1 "Name" "Kind" "Count" / "n1" "a" 1 / "n2" "b" 2 / "n3" "a" 3 / "n4" "c" 4
+filter A1:C5
+sheet-view "Mine"
+set E1 1
+
+== first view of a filtered sheet
+base Data Second
+sheet Data
+rows A1 "Name" "Kind" "Count" / "n1" "a" 1 / "n2" "b" 2 / "n3" "a" 3 / "n4" "c" 4
+filter A1:C5 2 a
+sheet-view "Mine"
+filter A1:C5 2 b
+sheet-view "Second"
+
+== first view of tables
+base Data Second
+sheet Data
+rows A1 "Name" "Kind" "Count" / "n1" "a" 1 / "n2" "b" 2 / "n3" "a" 3 / "n4" "c" 4
+make-table A1:C5
+rows G1 "x" "y" / 1 2 / 3 4
+make-table G1:H3
+filter-table A1 2 a
+sheet-view "Mine"
+
+== view before the filter
+base Data Second
+sheet Data
+rows A1 "Name" "Kind" "Count" / "n1" "a" 1 / "n2" "b" 2 / "n3" "a" 3 / "n4" "c" 4
+sheet-view "Mine"
+filter A1:C5 2 a
+sheet-view "Second"
+
+== protected
+base Data Second
+sheet Data
+rows A1 "Name" "Kind" "Count" / "n1" "a" 1 / "n2" "b" 2 / "n3" "a" 3 / "n4" "c" 4
+filter A1:C5
+protect
+sheet-view "Mine"
+sheet-view-copy "Mine"
+sheet-view-rename "Mine" "Yours"
+sheet-view-delete "Mine (2)"
+
+== chars
+base views/views.xlsx
+sheet Range
+sheet-view "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+sheet-view "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
