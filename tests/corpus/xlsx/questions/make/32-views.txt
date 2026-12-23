@@ -394,7 +394,7 @@ sheet Data
 activate
 custom-view "V"
 sheet Data
-copy-sheet
+sheet-copy
 delete-sheet Other
 
 == front gone

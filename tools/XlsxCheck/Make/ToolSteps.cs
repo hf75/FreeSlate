@@ -376,6 +376,22 @@ public sealed class ToolSteps : SmallSteps
         Is("kept", (PivotFunction.Sum, true, true, false, 2), (kept.Function, kept.TopLabels, kept.LeftLabels, kept.Links, kept.Sources.Count));
         using (var again = Workbook.Open(book.ToArray()))
             Is("kept in the file", string.Join(", ", kept.Sources), string.Join(", ", again.Sheets[0].Consolidation!.Sources));
+        // Links to the other workbook lead to its file.
+        Refused<InvalidOperationException>("links to a workbook without a file", () => sum.Consolidate(RangeRef.Parse("F1"), [new SheetRange(there, RangeRef.Parse("A1:B3"))], links: true));
+        Is("nothing done", true, sum["F1"].IsEmpty);
+        other.FileName = "C:\\Reports\\the year's books.xlsx";
+        var (sources, before) = (new List<SheetRange> { new(here, RangeRef.Parse("A1:B3")), new(there, RangeRef.Parse("A1:B3")) }, MakeFacts.Read(book.ToArray()));
+        book.History.Begin("links");
+        made = sum.Consolidate(RangeRef.Parse("F1"), sources, PivotFunction.Sum, topLabels: true, leftLabels: true, links: true);
+        book.Recalculate();
+        Is("links to both", ("F1:H8", "East 11, North 20, West 2"), (made.ToString(), string.Join(", ", Enumerable.Range(1, 7).Where(r => sum[r, 5].IsText).Select(r => $"{sum[r, 5].Text} {sum[r, 7].Number}"))));
+        Is("a link", (10.0, "='C:\\Reports\\[the year''s books.xlsx]There'!$B$2"), (sum["H2"].Number, sum.FormulaLocal("H2")));
+        Is("one file", "C:\\Reports\\the year's books.xlsx", string.Join(", ", book.LinkSources.Select(l => l.Path)));
+        using (var again = Workbook.Open(book.ToArray()))
+            Is("links in the file", (1, 10.0), (again.LinkSources.Count, again.Sheets[0]["H2"].Number));
+        Is("the program's opener", null, book.LinkOpener);
+        book.History.Undo();
+        Is("links undone", "", string.Join("; ", MakeFacts.Read(book.ToArray()).Except(before).Concat(before.Except(MakeFacts.Read(book.ToArray())))));
         Refused<ArgumentException>("no sources", () => sum.Consolidate(RangeRef.Parse("A1"), []));
         Refused<ArgumentException>("no cells", () => sum.Consolidate("A1", ["Here!Nowhere"]));
         Refused<InvalidOperationException>("onto itself", () => here.Consolidate("A1", ["Here!A1:B3"]));

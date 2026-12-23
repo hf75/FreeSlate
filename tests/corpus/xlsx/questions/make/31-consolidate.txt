@@ -320,7 +320,7 @@ sheet Q2
 rename-sheet "Q2 new"
 sheet Sum
 insert-lines 1:2
-copy-sheet
+sheet-copy
 delete-sheet Q3
 
 == edits of links

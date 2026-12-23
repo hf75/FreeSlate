@@ -182,7 +182,7 @@ public sealed partial class ToolWords : MakeWords
         return source[..at] + cells;
     }
 
-    /// <summary>Edits, to see what follows them: insert-lines 1:2, delete-lines C:C, move-cells B2 D9, rename-sheet "New", copy-sheet Data, delete-sheet Data.</summary>
+    /// <summary>Edits, to see what follows them: insert-lines 1:2, delete-lines C:C, move-cells B2 D9, rename-sheet "New", sheet-copy Data, delete-sheet Data.</summary>
     static bool Edited(Workbook book, Worksheet sheet, MakeLine line)
     {
         switch (line.Op)
@@ -205,7 +205,7 @@ public sealed partial class ToolWords : MakeWords
             case "rename-sheet":
                 book.RenameSheet(sheet, line[0]);
                 return true;
-            case "copy-sheet":
+            case "sheet-copy":
                 // Excel shows a copy at once.
                 book.CopySheet(sheet, before: sheet).Activate();
                 return true;
@@ -238,7 +238,7 @@ public sealed partial class ToolWords : MakeWords
             case "rename-sheet":
                 sheet.Name = line[0];
                 return true;
-            case "copy-sheet":
+            case "sheet-copy":
                 sheet.Copy(sheet);
                 return true;
             case "delete-sheet":
@@ -381,7 +381,7 @@ public sealed partial class ToolWords : MakeWords
                 var copy = new XElement(view);
                 copy.SetAttributeValue("showPageBreaks", null);
                 copy.SetAttributeValue("guid", null);
-                yield return $"{sheet}: custom view '{names.GetValueOrDefault((string)view.Attribute("guid")!, "(gone)")}' {MakeFacts.Told(copy)}";
+                yield return $"{sheet}: custom view '{names.GetValueOrDefault((string)view.Attribute("guid")!, "(gone)")}' {MakeFacts.Canonical(copy)}";
             }
         }
     }

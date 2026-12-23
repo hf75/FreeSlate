@@ -100,7 +100,7 @@ public sealed partial class ToolWords
                         {
                             var plain = new XElement(rule);
                             plain.Attribute("id")?.Remove();
-                            yield return $"{called} {(string?)filter.Attribute("ref")}: {MakeFacts.Told(plain)}";
+                            yield return $"{called} {(string?)filter.Attribute("ref")}: {MakeFacts.Canonical(plain)}";
                         }
                     }
                 }

@@ -41,7 +41,7 @@ public sealed partial class Scenarios
         }
         var changing = all.SelectMany(s => s.Cells).Distinct().ToList();
         var watched = changing.Concat(shown).ToList();
-        if (!book.CalculatedWhenAsked)
+        if (book.CalculationMode != CalculationMode.Manual)
             book.Recalculate();
         // The values stand in the number formats the cells have now, whatever format a scenario's value brings along; an
         // empty cell says none (measured: "5%" is 0.05 in the row of an empty cell, even of one with a format of percentages).
@@ -55,7 +55,7 @@ public sealed partial class Scenarios
             {
                 foreach (var (cell, text, _) in inputs)
                     sheet.Take(cell.Row, cell.Column, text);
-                if (!book.CalculatedWhenAsked)
+                if (book.CalculationMode != CalculationMode.Manual)
                     book.Recalculate();
                 columns.Add(Read());
             });

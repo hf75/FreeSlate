@@ -26,14 +26,10 @@ sealed class ColumnNode : ScalarNode
     public override void Fill(Block block, ModelValue[] values)
     {
         var vector = block.Frame.Tables[Place].Columns[Column];
-        if (!block.Has(Place))
-        {
+        if (block.Has(Place))
+            vector.Read(block.RowsOf(Place), values.AsSpan(0, block.Count));
+        else
             Array.Fill(values, vector[block.Frame.Rows[Place]], 0, block.Count);
-            return;
-        }
-        var rows = block.RowsOf(Place);
-        for (var i = 0; i < block.Count; i++)
-            values[i] = vector[rows == null ? i : rows[i]];
     }
 }
 
@@ -46,7 +42,7 @@ sealed class RelatedNode : ScalarNode
     public RelatedNode(int place, int part, ColumnStore column) : base(column.Type)
     {
         (this.place, this.part, this.column, Format) = (place, part, column, column.Model?.Format ?? "");
-        (Rows, UsesFilters) = (Bit(place), true);
+        (Rows, Follows) = (Bit(place), true);
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
@@ -58,11 +54,24 @@ sealed class RelatedNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
-        // Which relationships are used is the same for all, whatever each one filters.
+        if (!block.Has(place))
+        {
+            base.Fill(block, values);
+            return;
+        }
+        var rows = block.Frame.Tables[place].Parts[part];
+        var expansion = block.Filters.Expand(rows.Table);
+        if (!expansion.Reaches(column.Table))
+        {
+            Array.Clear(values, 0, block.Count);
+            return;
+        }
+        // For many rows the way is gone once for each key, for few once for each row.
+        var (own, reader) = (block.RowsOf(place), block.Count > column.Table.Rows ? new CodeReader(expansion, column) : null);
         for (var i = 0; i < block.Count; i++)
         {
-            block.MoveTo(i);
-            values[i] = Evaluate(block.Frame, block.Filters);
+            var row = rows[own == null ? i : own[i]];
+            values[i] = reader != null ? column.Values[reader[row]] : column.Value(expansion.RowIn(column.Table, row));
         }
     }
 }
@@ -135,27 +144,33 @@ sealed class LetNode : ScalarNode
         return body.Evaluate(frame, filters);
     }
 
-    public override void Fill(Block block, ModelValue[] values)
+    // A block of its own: the variables are not those of the block outside.
+    public override void Fill(Block block, ModelValue[] values) => Fill(block.With(block.Frame, block.Filters, block.Keys, true), 0, values);
+
+    void Fill(Block block, int from, ModelValue[] values)
     {
-        foreach (var (_, value) in variables)
+        for (var i = from; i < variables.Length; i++)
         {
-            // A table for each element is made where the element is calculated.
-            if (value is TableNode && block.Varies(value))
+            var (place, value) = variables[i];
+            if (!block.Varies(value))
+                block.Frame.Variables[place] = new Variable(value, block.Filters);
+            else if (value is ScalarNode scalar)
+                block.Add(place, new BlockVariable(block, scalar));
+            else
             {
-                FillOneByOne(block, values);
+                // A table that is another for some elements: those for which it is the same go on together, where there are any.
+                if (!block.Each(value, (part, elements) =>
+                {
+                    var own = new ModelValue[elements.Length];
+                    Fill(part, i, own);
+                    for (var k = 0; k < own.Length; k++)
+                        values[elements[k]] = own[k];
+                }))
+                    FillOneByOne(block, values);
                 return;
             }
         }
-        // A block of its own: the variables are not those of the block outside.
-        var own = block.With(block.Frame, block.Filters, block.Keys, true);
-        foreach (var (place, value) in variables)
-        {
-            if (own.Varies(value))
-                own.Add(place, new BlockVariable(own, (ScalarNode)value, own.Filters));
-            else
-                block.Frame.Variables[place] = new Variable(value, own.Filters);
-        }
-        body.Fill(own, values);
+        body.Fill(block, values);
     }
 }
 
@@ -192,13 +207,7 @@ sealed class LetTableNode : TableNode
         Add(body);
         node.Variables &= ~own;
 
-        void Add(Node part)
-        {
-            node.UsesFilters |= part.UsesFilters;
-            node.Changes |= part.Changes;
-            node.Rows |= part.Rows;
-            node.Variables |= part.Variables;
-        }
+        void Add(Node part) => node.DependOn(part);
     }
 }
 
@@ -322,6 +331,20 @@ sealed class NegativeNode : ScalarNode
             throw Placed(e);
         }
     }
+
+    public override void Fill(Block block, ModelValue[] values)
+    {
+        operand.Fill(block, values);
+        try
+        {
+            for (var i = 0; i < block.Count; i++)
+                values[i] = Reckoning.Negative(values[i], Type, block.Frame.Run);
+        }
+        catch (DaxException e)
+        {
+            throw Placed(e);
+        }
+    }
 }
 
 /// <summary>Values joined to a text by &amp;.</summary>
@@ -348,6 +371,32 @@ sealed class JoinNode : ScalarNode
         }
         // Blanks joined are a blank; one with a text is the text (measured).
         return any ? ModelValue.Of(string.Concat(texts)) : default;
+    }
+
+    public override void Fill(Block block, ModelValue[] values)
+    {
+        if (!block.Varies(this))
+        {
+            base.Fill(block, values);
+            return;
+        }
+        var columns = Array.ConvertAll(parts, part =>
+        {
+            var filled = new ModelValue[block.Count];
+            part.Fill(block, filled);
+            return filled;
+        });
+        var texts = new string[parts.Length];
+        for (var i = 0; i < block.Count; i++)
+        {
+            var any = false;
+            for (var k = 0; k < texts.Length; k++)
+            {
+                any |= !columns[k][i].IsBlank;
+                texts[k] = Conversion.Text(columns[k][i], block.Frame.Run.Culture);
+            }
+            values[i] = any ? ModelValue.Of(string.Concat(texts)) : default;
+        }
     }
 }
 
@@ -569,6 +618,20 @@ sealed class NotNode : ScalarNode
         try
         {
             return ModelValue.Of(!Conversion.Logical(operand.Evaluate(frame, filters), frame.Run).Logical);
+        }
+        catch (DaxException e)
+        {
+            throw Placed(e);
+        }
+    }
+
+    public override void Fill(Block block, ModelValue[] values)
+    {
+        operand.Fill(block, values);
+        try
+        {
+            for (var i = 0; i < block.Count; i++)
+                values[i] = ModelValue.Of(!Conversion.Logical(values[i], block.Frame.Run).Logical);
         }
         catch (DaxException e)
         {

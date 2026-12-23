@@ -132,14 +132,14 @@ resize-table A1 A1:B5
 == sheets copied
 base views/views.xlsx
 sheet Range
-copy-sheet Table
+sheet-copy Table
 sheet Table
-copy-sheet Range
+sheet-copy Range
 
 == copy edited
 base views/views.xlsx
 sheet Table
-copy-sheet Range
+sheet-copy Range
 sheet "Table (2)"
 insert-lines B:B
 

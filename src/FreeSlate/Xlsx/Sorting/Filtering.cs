@@ -84,9 +84,11 @@ static class Filtering
     }
 
     /// <summary>Puts a column's filter in a filter's markup, in the order of the columns, in place of the one it had.</summary>
-    static void Set(Worksheet sheet, RangeRef area, XElement element, int field, ColumnFilter? criteria)
+    static void Set(Worksheet sheet, RangeRef area, XElement element, int field, ColumnFilter? criteria) =>
+        Set(element, field, criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria));
+
+    static void Set(XElement element, int field, XElement? column)
     {
-        var column = criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria);
         var colId = (field - 1).ToString(CultureInfo.InvariantCulture);
         element.Elements().Where(e => e.Name.LocalName == "filterColumn" && (string?)e.Attribute("colId") == colId).Remove();
         if (column == null)
@@ -251,6 +253,23 @@ static class Filtering
         Set(table.Sheet, area, filter, field, criteria);
         var hidden = Apply(table.Sheet, area, filter);
         Hide(table.Sheet, area, hidden);
+        Write(table, document);
+    }
+
+    /// <summary>
+    /// Filters a column of a table by markup made elsewhere, that of slicers, or clears its filter. Refused where the
+    /// table's filter is turned off, and on a protected sheet unless its protection allows AutoFilter (measured).
+    /// </summary>
+    internal static void Filter(Table table, int field, XElement? column)
+    {
+        if (!Allowed(table.Sheet))
+            throw new InvalidOperationException(ProtectedSheet);
+        var (document, filter) = Read(table);
+        if (filter == null)
+            throw new InvalidOperationException(Failed);
+        var area = Area(table);
+        Set(filter, field, column);
+        Hide(table.Sheet, area, Apply(table.Sheet, area, filter));
         Write(table, document);
     }
 
@@ -474,6 +493,7 @@ static class Filtering
     internal static void Hide(Worksheet sheet, RangeRef area, HashSet<int> hidden)
     {
         var cells = sheet.Cells;
+        using var drawings = HeldDrawings.Of(sheet, area.Row + 1, null);
         for (var r = area.Row + 1; r <= Last(sheet, area); r++)
         {
             if (hidden.Contains(r))
@@ -573,7 +593,7 @@ static class Filtering
         if (on)
         {
             var attributes = element.Attributes().ToList();
-            string[] order = ["syncHorizontal", "syncVertical", "syncRef", "transitionEvaluation", "transitionEntry", "published", "codeName", "filterMode", "enableFormatConditionsCalculation"];
+            var order = Worksheet.SheetPropertyAttributes;
             element.ReplaceAttributes(attributes.OrderBy(a => a.IsNamespaceDeclaration ? -1 : Array.IndexOf(order, a.Name.LocalName) is var at and >= 0 ? at : order.Length));
         }
         var markup = element.ToString(SaveOptions.DisableFormatting);

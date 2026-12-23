@@ -482,7 +482,7 @@ xml-bind C6 /orders/order/amount
 xml-bind D6 /orders/order/paid
 xml-bind E6 /orders/order/note
 xml-import orders.xml
-copy-sheet Data
+sheet-copy Data
 sheet Data
 xml-import one.xml say=H1
 
@@ -548,7 +548,7 @@ xml-bind C6 /orders/order/amount
 xml-bind D6 /orders/order/paid
 xml-bind E6 /orders/order/note
 xml-import orders.xml
-copy-sheet Data
+sheet-copy Data
 rename-sheet "Copy"
 
 == sheet gone

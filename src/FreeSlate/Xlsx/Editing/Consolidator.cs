@@ -328,8 +328,8 @@ static class Consolidator
         RangeEditor.Locked(sheet, target);
         RangeEditor.Refuse(sheet, target, merges: false, contents: true);
         var tables = book.Tables.Any(t => t.Sheet == sheet && t.Range.Intersects(target));
-        if (links && !tables && sources.Exists(s => s.Sheet.Workbook != book))
-            throw new NotSupportedException("Links to the cells of another workbook are not made.");
+        if (links && !tables && sources.Exists(s => s.Sheet.Workbook != book && string.IsNullOrEmpty(s.Sheet.Workbook.FileName)))
+            throw new InvalidOperationException("Links lead to files: the other workbook has no file name.");
 
         foreach (var line in rowLines.Lines.Where(l => l.New))
             sheet.SetValue(target.Row + above + line.Place, target.Column, line.Label);
@@ -351,7 +351,19 @@ static class Consolidator
             }
         }
         if (links && !tables)
-            target = Link(sheet, target, sources, rowLines.Lines.Count, columnLines.Lines.Count, totals, formulas[(int)function], above, beside);
+        {
+            // The links read their values from the workbooks that are given as sources.
+            var opener = book.LinkOpener;
+            book.LinkOpener = path => sources.Select(s => s.Sheet.Workbook).FirstOrDefault(b => b != book && b.FileName is { } file && Xlsx.LinkPath.Same(file, path)) ?? opener?.Invoke(path);
+            try
+            {
+                target = Link(sheet, target, sources, rowLines.Lines.Count, columnLines.Lines.Count, totals, formulas[(int)function], above, beside);
+            }
+            finally
+            {
+                book.LinkOpener = opener;
+            }
+        }
         Keep(sheet, sources, function, top, left, links);
         RangeEditor.Done(book, [sheet]);
         return target;
@@ -423,7 +435,7 @@ static class Consolidator
                 var from = sources[lines[i].Source].Sheet;
                 foreach (var (c, column) in lines[i].Cells)
                 {
-                    sheet.SetFormula(at + i, first + c, $"{Culture.EnUS.SheetName(from.Name)}!${CellRef.ColumnName(column)}${(lines[i].Row + 1).ToString(CultureInfo.InvariantCulture)}");
+                    sheet.SetFormula(at + i, first + c, $"{Named(sheet, from)}!${CellRef.ColumnName(column)}${(lines[i].Row + 1).ToString(CultureInfo.InvariantCulture)}");
                     sheet.PutNumberFormat(at + i, first + c, totals[(r, c)].Format!);
                 }
                 if (beside > 0 && (i == 0 || lines[i].Source != lines[i - 1].Source) && names[lines[i].Source] is { Length: > 0 } name)
@@ -445,6 +457,15 @@ static class Consolidator
         }
         SheetSections.OutlineDepth(sheet, rows: true);
         return target with { LastRow = target.LastRow + added };
+    }
+
+    /// <summary>A sheet as the formula of a link names it: with the path of its file where that is another workbook.</summary>
+    static string Named(Worksheet sheet, Worksheet from)
+    {
+        if (from.Workbook == sheet.Workbook)
+            return Culture.EnUS.SheetName(from.Name);
+        var (folder, file) = Xlsx.LinkPath.Split(from.Workbook.FileName!);
+        return $"'{$"{folder}[{file}]{from.Name}".Replace("'", "''", StringComparison.Ordinal)}'";
     }
 
     /// <summary>A workbook as the rows of links call it: its file's name without its ending, each word with a capital (measured: "alpha-beta GAMMA" is Alpha-Beta Gamma); nothing where it has none.</summary>

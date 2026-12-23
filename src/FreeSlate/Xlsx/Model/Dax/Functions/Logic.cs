@@ -202,7 +202,7 @@ sealed class IfErrorNode : ScalarNode
         {
             value.Fill(block, values);
         }
-        catch (DaxException e) when (e.Error == DaxError.Value)
+        catch (DaxException e) when (e.IsOfOne)
         {
             FillOneByOne(block, values);
             return;

@@ -1035,7 +1035,7 @@ Table: sheet view "Of table" filters A1:B5 of table 1
 Table: sheet view "Of table" A1:B5: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
 Table: sheet view "Of table" A1:B5: <sortRules/>
 Table: sheet view "Of table" A1:B5: <sortRule colId=0><sortCondition ref=A1:A5/></sortRule>
-== sheets copied	5714483827B8
+== sheets copied	81450CAA5496
 bookview activeTab=2
 bookview firstSheet=2
 sheet 1 Range (2)
@@ -1170,7 +1170,7 @@ Table: sheet view "Of table" filters A1:C8 of table 1
 Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
 Table: sheet view "Of table" A1:C8: <sortRules/>
 Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
-== copy edited	F9D15084B3E8
+== copy edited	C1B8AC1F3C5D
 bookview activeTab=1
 bookview firstSheet=1
 sheet 1 Range

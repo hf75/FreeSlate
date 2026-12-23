@@ -41,7 +41,7 @@ public sealed partial class Worksheet
     /// <param name="links">
     /// Whether the results are formulas over cells that lead to the sources: for each row of a source one is put in
     /// above the result's, folded away one step deep in the outline, and with labels at the left a column that names
-    /// the source's workbook.
+    /// the source's workbook. Another workbook needs a file for them to lead to (<see cref="Workbook.FileName"/>).
     /// </param>
     /// <returns>The cells the result takes, its labels and the rows and columns put in among them.</returns>
     /// <exception cref="InvalidOperationException">What Excel refuses: a source that overlaps the destination, links to the same sheet, locked cells of a protected sheet.</exception>

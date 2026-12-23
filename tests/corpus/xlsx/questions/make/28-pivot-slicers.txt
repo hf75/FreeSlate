@@ -1,0 +1,718 @@
+# Slicers and timelines of pivot tables. The sheet "Sliced" has the list (see 27-slicers.txt), "Shown" the pivot tables:
+# "report A3 First rows=Region values=Qty" makes one of the table Sales, "from=First" one of the same records.
+== a slicer
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+== a slicer of a field not shown
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15 name=What caption="What was sold"
+== of numbers and of dates
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Qty at=300,15
+slicer First Date at=460,15
+== two slicers of a filter
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+slicer First Region at=460,15
+another Region at=620,15 caption=Again
+== chosen on the rows
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region columns=Product values=Qty fit=0
+slicer First Region at=600,15
+choose Region North
+== several, the blank one too
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North South (Leer)
+== chosen in a field not shown
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15
+choose Product Pens Tape
+== chosen above the table
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A5 First rows=Product values=Qty pages=Region
+slicer First Region at=300,15
+choose Region North
+== several above the table
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A5 First rows=Product values=Qty pages=Region
+slicer First Region at=300,15
+choose Region North East
+choose-all Region
+== a page chosen in the report
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A5 First rows=Product values=Qty pages=Region
+slicer First Region at=300,15
+report-page First Region East
+== chosen on the columns
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region columns=Product values=Qty fit=0
+slicer First Product at=600,15
+choose Product Ink Paper
+== the last one taken away
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North
+take Region North
+== taken away and given again
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+take Region North West
+give Region West
+== hidden in the report
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+report-hide First Region South
+== other slicers show what is left
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+slicer First Product at=460,15
+choose Product Tape
+== items without data in their places
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+slicer First Product at=460,15
+filter-set Region cross=place
+choose Product Tape
+== items without data like all others
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+slicer First Product at=460,15
+choose Product Tape
+filter-set Region cross=none
+== items without data left out
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+slicer First Product at=460,15
+choose Product Tape
+filter-set Region cross=hidden descending=1
+== other settings
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+slicer First Product at=460,15
+filter-set Region descending=1 lists=0
+filter-set Product lost=0 name=Goods
+== two reports
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Product values=Qty from=First
+slicer First Region at=300,15
+choose Region North East
+tie Region Second
+== a report with a filter of its own
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Region values=Qty from=First
+report-hide Second Region East
+slicer First Region at=300,15
+tie Region Second
+choose Region North East
+== hidden in one of two reports
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Region values=Qty from=First
+slicer First Region at=300,15
+tie Region Second
+report-hide Second Region East
+== a report let go
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Product values=Qty from=First
+slicer First Region at=300,15
+tie Region Second
+choose Region North East
+untie Region Second
+== no report left
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North East
+untie Region First
+== tied again
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North East
+untie Region First
+report-all First Region
+tie Region First
+== a report of other records
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Region values=Qty from=Sliced!$A$1:$D$13
+slicer First Region at=300,15
+tie Region Second
+== the slicer deleted, the field on the rows
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North East
+slicer-delete Region
+== the slicer deleted, the field not shown
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15
+choose Product Pens
+slicer-delete Product
+== a slicer again
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15
+choose Product Pens
+slicer-delete Product
+slicer First Product at=460,15
+== one of two filters deleted
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15
+slicer First Region at=460,15
+choose Product Pens
+filter-delete Region
+== the field moved
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A5 First rows=Region values=Qty
+slicer First Product at=300,15
+choose Product Pens
+report-field First Product rows
+report-field First Region away
+== the field moved above the table
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A5 First rows=Region values=Qty
+slicer First Product at=300,15
+choose Product Pens Ink
+report-field First Product pages
+== the filters of a field cleared
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North
+report-all First Region
+== a filter of labels
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Product values=Qty
+slicer First Product at=300,15
+report-labels First Product P
+take Product Pens
+== an item with another name
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+report-item First Region North "The north"
+choose Region "The north" West
+== a field with another name
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report-caption First Region Area
+slicer First Region at=300,15
+choose Area North
+== a value more
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North East
+sheet Sliced
+set A3 "Center"
+report-refresh First
+== a value less
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15
+sheet Sliced
+set B12 "Pens"
+report-refresh First
+== a value less, lost ones not shown
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15
+filter-set Product lost=0
+sheet Sliced
+set B12 "Pens"
+report-refresh First
+== the column gone at its source
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Product at=300,15
+slicer First Region at=460,15
+choose Product Pens
+sheet Sliced
+set B1 "Thing"
+report-refresh First
+== the report renamed
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+timeline First Date at=300,250
+report-name First Other
+== the report cleared
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North
+report-clear First
+report-field First Product rows
+== the report removed
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+choose Region North
+report-remove First
+== the report removed, then the slicer
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+report-remove First
+slicer-delete Region
+== the sheet copied
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Product values=Qty from=First
+slicer First Region at=300,15
+timeline First Date at=300,250
+tie Region Second
+choose Region North East
+copy-sheet Copy
+== the slicers' sheet copied
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=20,15
+timeline First Date at=20,250
+choose Region North East
+copy-sheet Copy
+== the report's sheet copied
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=20,15
+choose Region North East
+sheet Shown
+copy-sheet Copy
+== the report's sheet deleted
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=20,15
+timeline First Date at=20,250
+choose Region North East
+delete-sheet Shown
+== the slicers' sheet deleted
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Product at=20,15
+timeline First Date at=20,250
+choose Product Pens
+period Date 2024-01-01 2024-06-30
+delete-sheet Slicers
+== the slicers' sheet copied twice
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=20,15 name="One 5"
+timeline First Date at=20,250 name="Two 2"
+copy-sheet Copy
+sheet Slicers
+copy-sheet Copy2
+== the report's sheet copied, a timeline elsewhere
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+timeline First Date at=20,250
+period Date 2024-01-01 2024-06-30
+sheet Shown
+copy-sheet Copy
+== rows and columns of other sizes
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=30,40
+slicer First Product at=200,7
+timeline First Date at=370,20
+hide 4:6
+height 3:3 30
+width C:C 20
+hide F:F
+== the first row of a slicer gone
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=30,40
+slicer First Product at=200,21
+hide 3:3
+height 2:2 3
+width A:A 2
+== rows inserted above
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+slicer First Region at=300,15
+timeline First Date at=300,250
+insert-rows 1 2
+== protected, not allowed
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=20,15
+sheet Shown
+protect
+choose Region North
+== protected, allowed
+base Sliced Shown Slicers
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+sheet Slicers
+slicer First Region at=20,15
+sheet Shown
+protect pivot=1
+choose Region North
+== a timeline
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+== a timeline with a name and a size
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15 name=When caption="When?" width=400 height=140
+== a period
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+period Date 2024-01-01 2024-06-30
+== a period of days
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Date values=Qty
+timeline First Date at=300,15
+period Date 2024-03-05 2024-03-09
+== one day
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Date values=Qty
+timeline First Date at=300,15
+period Date 2024-03-05 2024-03-05
+== a period above the table
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A5 First rows=Region values=Qty pages=Date
+timeline First Date at=300,15
+period Date 2024-01-01 2024-12-31
+== a period cleared
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+period Date 2024-01-01 2024-06-30
+choose-all Date
+== another period
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+period Date 2024-01-01 2024-06-30
+period Date 2023-10-01 2023-12-31
+== a period without dates
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+period Date 2025-08-01 2025-09-30
+== the end before the start
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+period Date 2024-08-01 2024-07-30
+== a period and a slicer
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+slicer First Region at=600,15
+slicer First Product at=760,15
+period Date 2024-01-01 2024-03-31
+choose Region North East
+choose Product Pens Paper
+== levels
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+another Date at=300,150
+another Date at=300,300
+timeline-set Date level=years
+timeline-set "Date 1" level=quarters
+timeline-set "Date 2" level=days
+== levels with a period
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+another Date at=300,150
+period Date 2024-05-01 2024-05-31
+timeline-set Date level=years
+timeline-set "Date 1" level=quarters
+== a second timeline of a period
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+period Date 2025-08-01 2025-08-31
+another Date at=300,150
+period Date 2025-07-01 2025-09-30
+another Date at=300,300
+== a period for years
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+timeline-set Date level=years
+period Date 2024-01-01 2024-06-30
+== parts of a timeline hidden
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+another Date at=300,150
+timeline-set Date header=0 bar=0
+timeline-set "Date 1" label=0 level-shown=0
+== how a timeline looks
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+timeline-set Date style=TimeSlicerStyleDark2 caption=When name=Time left=320 top=40 width=350
+== two reports of a timeline
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Product values=Qty from=First
+timeline First Date at=300,15
+period Date 2024-01-01 2024-06-30
+tie Date Second
+== a report let go of a timeline
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+report A15 Second rows=Date values=Qty from=First
+timeline First Date at=300,15
+tie Date Second
+period Date 2024-01-01 2024-06-30
+untie Date First
+untie Date Second
+== the timeline deleted
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+period Date 2024-01-01 2024-06-30
+slicer-delete Date
+== the timeline deleted, the field on the rows
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Date values=Qty
+timeline First Date at=300,15
+period Date 2024-01-01 2024-06-30
+slicer-delete Date
+== dates filtered in the report
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Date values=Qty
+timeline First Date at=300,15
+report-dates First Date 2024-01-01 2024-06-30
+== a filter that is no period
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Date values=Qty
+timeline First Date at=300,15
+report-before First Date 2024-06-01
+== the report's filter cleared
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Date values=Qty
+timeline First Date at=300,15
+period Date 2024-01-01 2024-06-30
+report-all First Date
+== dates grouped by months and years
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Date values=Qty
+report-group First Date
+slicer First Date at=300,15
+timeline First Date at=300,250
+period Date 2024-01-01 2024-06-30
+== a later date
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline First Date at=300,15
+sheet Sliced
+set C3 46100
+report-refresh First
+== a style for timelines
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+report A3 First rows=Region values=Qty
+timeline-style Mine from=TimeSlicerStyleLight3
+style-part Mine SelectedTimeBlock fill=00B050
+style-part Mine PeriodLabel2 color=FF0000 bold=1
+timeline-style Other
+style-part Other Whole lines=0070C0
+style-part Other SelectedTimeBlockSpace fill=0070C0
+style-usual Other
+timeline First Date at=300,15
+another Date at=300,150
+timeline-set Date style=Mine

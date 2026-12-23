@@ -39,8 +39,72 @@ sealed partial class RangeObject
         t.Get("Offset([RowOffset], [ColumnOffset]) As Range", (o, a) => o.Move(a.Whole(0, 0), a.Whole(1, 0)));
         t.Get("Resize([RowSize], [ColumnSize]) As Range", (o, a) => o.Sized(a.Whole(0, o.Area.Rows), a.Whole(1, o.Area.Columns)));
         t.Get("Worksheet As Worksheet", o => o.Excel.ObjectOf(o.Sheet));
+        t.Method("Select", async (o, _) => await o.SelectAsync());
+        t.Method("Activate", async (o, _) => await o.SelectAsync(activates: true));
+        t.Method("Clear", async (o, _) => await o.Alter(area => o.Sheet.ClearCells(area)));
+        t.Method("ClearContents", async (o, _) => await o.Alter(area => o.Sheet.ClearCells(area, CellClear.Contents)));
+        t.Method("ClearFormats", async (o, _) => await o.Alter(area => o.Sheet.ClearCells(area, CellClear.Formats)));
+        t.Method("Insert([Shift], [CopyOrigin])", async (o, a) => await o.Alter(area =>
+        {
+            if (area.IsWholeRows)
+                o.Sheet.InsertRows(area.Row, area.Rows);
+            else if (area.IsWholeColumns)
+                o.Sheet.InsertColumns(area.Column, area.Columns);
+            else
+                o.Sheet.InsertCells(area, a.Whole(0, -4121) == -4161 ? CellShift.Right : CellShift.Down);
+        }));
+        t.Method("Delete([Shift])", async (o, a) => await o.Alter(area =>
+        {
+            if (area.IsWholeRows)
+                o.Sheet.DeleteRows(area.Row, area.Rows);
+            else if (area.IsWholeColumns)
+                o.Sheet.DeleteColumns(area.Column, area.Columns);
+            else
+                o.Sheet.DeleteCells(area, a.Whole(0, -4162) == -4159 ? CellShift.Left : CellShift.Up);
+        }));
+        t.Method("FillDown", async (o, _) => await o.Alter(area => o.Sheet.FillDown(area)));
+        t.Method("Merge([Across])", async (o, _) => { o.Sheet.Merge(o.Area); await o.Excel.Affected(o.Book); });
+        t.Method("UnMerge", async (o, _) => { o.Sheet.Unmerge(o.Area); await o.Excel.Affected(o.Book); });
+        t.Method("Copy([Destination])", async (o, a) =>
+        {
+            var place = a.Range(0);
+            o.Sheet.CopyCells(o.Area, place.Sheet, place.Area.First);
+            await o.Arrive(place);
+        });
+        t.Method("Cut([Destination])", async (o, a) =>
+        {
+            var place = a.Range(0);
+            o.Sheet.MoveCells(o.Area, place.Sheet, place.Area.First);
+            await o.Excel.Altered(o.Sheet, o.Area);
+            await o.Arrive(place);
+        });
+        t.Method("Calculate", async (o, _) => await o.Excel.Affected(o.Book));
+        t.Property("ColumnWidth", o => o.Sheet.ColumnWidth(o.Area.Column), (o, value) => o.Sheet.SetColumnWidth(o.Area.Column, o.Area.LastColumn, value.ToDouble()));
         t.Each(o => o.All());
         t.Inherits(Shared);
+    }
+
+    async ValueTask SelectAsync(bool activates = false)
+    {
+        if (Sheet != Excel.ActiveSheet)
+            throw ExcelErrors.MethodFailed("Select", "Range");
+        await Excel.SelectAsync(Sheet, activates && Sheet.Selection.Any(s => s.Contains(Area.First)) ? Sheet.Selection : Areas, Area.First);
+    }
+
+    async ValueTask Alter(Action<RangeRef> change)
+    {
+        foreach (var area in Areas)
+            change(area);
+        await Excel.Altered(Sheet, [.. Areas]);
+    }
+
+    /// <summary>Cells came to a place: Change, and they are selected.</summary>
+    async ValueTask Arrive(RangeObject place)
+    {
+        var there = new RangeRef(place.Area.Row, place.Area.Column, place.Area.Row + Area.Rows - 1, place.Area.Column + Area.Columns - 1);
+        await Excel.Altered(place.Sheet, there);
+        if (place.Sheet == Excel.ActiveSheet)
+            await Excel.SelectAsync(place.Sheet, there);
     }
 
     /// <summary>How many cells, rows or columns it has.</summary>
@@ -86,6 +150,13 @@ sealed partial class RangeObject
 
     RangeObject Item(VbaArguments a)
     {
+        if (a[0].IsText && Kind != RangeKind.Cells)
+        {
+            var words = a[0].ToText().Split(':');
+            if (Kind == RangeKind.Columns)
+                return Checked(Area with { Column = Area.Column + CellRef.ColumnIndex(words[0]), LastColumn = Area.Column + CellRef.ColumnIndex(words[^1]) }, RangeKind.Columns);
+            return Checked(Area with { Row = Area.Row + int.Parse(words[0], CultureInfo.InvariantCulture) - 1, LastRow = Area.Row + int.Parse(words[^1], CultureInfo.InvariantCulture) - 1 }, RangeKind.Rows);
+        }
         var row = a[0].ToInt32();
         if (Kind == RangeKind.Rows && !a.Has(1))
             return Checked(Area with { Row = Area.Row + row - 1, LastRow = Area.Row + row - 1 }, RangeKind.Rows);
