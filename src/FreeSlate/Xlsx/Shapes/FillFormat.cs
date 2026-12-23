@@ -114,7 +114,7 @@ sealed class FillFormat(FormatPlace place)
     /// <exception cref="InvalidOperationException">Nothing here can be filled with a picture.</exception>
     public void MakePicture(byte[] picture, bool tiled)
     {
-        if (place.Part is not { } part)
+        if (place.PicturePart is not { } part)
             throw new InvalidOperationException("This cannot be filled with a picture.");
         place.Change(() =>
         {

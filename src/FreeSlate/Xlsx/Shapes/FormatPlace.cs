@@ -106,7 +106,7 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
     public virtual XElement? Reference(string name) => null;
 
     /// <summary>The part whose relationships name the pictures of fills; null where nothing can be filled with one.</summary>
-    public virtual string? Part => null;
+    public virtual string? PicturePart => null;
 
     /// <summary>Whether what is drawn is letters, which keep no fill they do not show.</summary>
     public virtual bool IsText => false;
@@ -140,7 +140,7 @@ sealed class ShapePlace(Workbook book, string? part, Func<XElement> shape, Actio
 {
     static XElement? Child(XElement shape, string name) => shape.Elements().FirstOrDefault(e => e.Name.LocalName == name || name == "spPr" && e.Name.LocalName == "grpSpPr");
 
-    public override string? Part => part;
+    public override string? PicturePart => part;
 
     public override XElement? Reference(string name) => Child(shape(), "style")?.Element(Dml.A + name);
 }

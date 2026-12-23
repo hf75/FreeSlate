@@ -25,7 +25,7 @@ public sealed partial class ShapeLook
 /// <summary>Where the look of a piece of a chart is said.</summary>
 sealed class ChartLookPlace(Workbook book, string? part, Func<XElement?> properties, Func<XElement> made, Action<Action> change, Func<XElement?>? fill, Func<XElement?>? line) : FormatPlace(book, properties, made, change, Dml.ShapeOrder)
 {
-    public override string? Part => part;
+    public override string? PicturePart => part;
 
     public override XElement? StyledFill => fill?.Invoke();
 
