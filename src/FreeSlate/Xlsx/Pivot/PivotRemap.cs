@@ -82,7 +82,7 @@ public sealed partial class PivotTable
     /// <param name="field">For the place a field had the one it has now, -1 for a field gone.</param>
     /// <param name="place">For a field's former place and the one of an item in its list the item's now, -1 for an item gone.</param>
     /// <param name="datas">For the place a data field had the one it has now, where they were moved already; null for them to follow their fields.</param>
-    void Renumber(Func<int, int> field, Func<int, int, int> place, int[]? datas = null)
+    internal void Renumber(Func<int, int> field, Func<int, int, int> place, int[]? datas = null)
     {
         var root = Root;
         var main = Main;

@@ -121,7 +121,7 @@ static class ModelReader
                 column.Format = attribute.Text("FormatString");
                 column.Hidden = hidden.Contains(id) || attribute.Text("AttributeHierarchyVisible") == "false";
                 if (attribute.Text("Type") == "Date" && dates)
-                    of.Table.DateColumn ??= column;
+                    of.Table.dateColumn ??= column;
                 else
                     column.Category = Category(attribute);
                 if (key.Child("Source") is { } source)
@@ -136,7 +136,7 @@ static class ModelReader
             foreach (var attribute in dimension.Items("Attributes"))
             {
                 if (attribute.Text("OrderBy") is "AttributeKey" or "AttributeName" && of.Columns.TryGetValue(attribute.Text("ID"), out var column))
-                    column.SortBy = of.Columns.GetValueOrDefault(attribute.Text("OrderByAttributeID"));
+                    column.sortBy = of.Columns.GetValueOrDefault(attribute.Text("OrderByAttributeID"));
             }
 
             BackupFile? FileOf(string name) => backup[$"{of.DimensionGroup.Folder}\\{name}"];

@@ -194,12 +194,20 @@ public static partial class CalcCheck
                     unanswered.Add(book.Sheets[i]);
             }
             var added = new List<(Worksheet Sheet, int Row, int Column)>();
+            var asking = new HashSet<(Worksheet Sheet, int Row, int Column)>();
             foreach (var (s, row, column, value) in truth.Recalculated)
             {
                 if ((uint)s >= (uint)worksheets.Count || !worksheets[s].HasCells)
                     continue;
                 var sheet = worksheets[s];
                 sheet.Load();
+                // Excel was still asking a cube: what the file has is its answer, or there is none.
+                if (value is TruthFile.Error { Code: 2043 })
+                {
+                    if (sheet[row, column].Kind == ValueKind.Empty)
+                        asking.Add((sheet, row, column));
+                    continue;
+                }
                 ref readonly var found = ref sheet.Cells.Find(row, column);
                 if (Unsafe.IsNullRef(in found) || (found.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) == 0)
                     added.Add((sheet, row, column));
@@ -219,6 +227,8 @@ public static partial class CalcCheck
                     for (var i = 0; cells.Row(r) is { } row && i < row.Count; i++)
                     {
                         var cell = row.Cells[i];
+                        if (asking.Contains((sheet, r, cell.Column)))
+                            continue;
                         if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) != 0)
                             snapshot.Add((sheet, r, cell.Column, cell.Value));
                         if (!cell.HasFormula)

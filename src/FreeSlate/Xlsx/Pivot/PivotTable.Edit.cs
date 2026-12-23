@@ -53,6 +53,12 @@ public sealed partial class PivotTable
     /// <summary>Changes the table's definition and lays the table out.</summary>
     internal void Change(Action change)
     {
+        // The cache of tables on the data model lists the members all of them show: they change together.
+        if (Cache.IsOnModel)
+        {
+            PivotChange.Run(Workbook, Cache.PivotTables, Cache, change);
+            return;
+        }
         if (!Cache.HasRecords && Answers == null)
             throw new InvalidOperationException(NoData);
         PivotChange.Run(Workbook, [this], Cache, change);
@@ -93,6 +99,8 @@ public sealed partial class PivotTable
 
     PivotField Put(string name, PivotAxis axis)
     {
+        if (IsOnModel)
+            return PutEntry(name, axis);
         var field = Need(name);
         field.Orientation = axis;
         return field;
@@ -109,7 +117,7 @@ public sealed partial class PivotTable
             Root.Element(Main + name)?.Remove();
         // The fields forget what they said of their items, too: which were hidden or closed, and how they were sorted (measured:
         // make p8, "the table cleared").
-        foreach (var field in Root.Element(Main + "pivotFields")!.Elements())
+        foreach (var field in Root.Element(Main + "pivotFields")?.Elements() ?? [])
         {
             foreach (var name in new[] { "axis", "dataField", "sortType", "measureFilter", "multipleItemSelectionAllowed" })
                 field.SetAttributeValue(name, null);
@@ -131,6 +139,11 @@ public sealed partial class PivotTable
         if (index == -2)
         {
             Values(axis, position);
+            return;
+        }
+        if (Cache.IsOnModel)
+        {
+            PlaceEntry(Meant(Cache.Fields[index].Name).Entry, axis, position);
             return;
         }
         var before = Definition.Fields[index];
@@ -227,6 +240,10 @@ public sealed partial class PivotTable
     /// </summary>
     public PivotDataField AddDataField(string name, PivotFunction? function = null, string? caption = null)
     {
+        if (IsOnModel)
+            return AddModelData(name, function, caption);
+        if (function == PivotFunction.DistinctCount)
+            throw new InvalidOperationException("Different values are counted in PivotTable reports on the data model alone.");
         var field = Need(name);
         var place = Definition.DataFields.Count;
         Change(() => AddData(field.Index, function, caption));
@@ -303,7 +320,7 @@ public sealed partial class PivotTable
             throw new ArgumentException("A name in a pivot table has 1 to 255 characters.", nameof(caption));
         var place = own?.Index ?? -1;
         if (Definition.DataFields.Where((d, i) => i != place).Any(d => string.Equals(d.Name, caption, StringComparison.OrdinalIgnoreCase))
-            || Fields.Any(f => string.Equals(f.SourceName, caption, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Caption, caption, StringComparison.OrdinalIgnoreCase)))
+            || Fields.Any(f => !f.SourceName.StartsWith("[Measures].", StringComparison.Ordinal) && (string.Equals(f.SourceName, caption, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Caption, caption, StringComparison.OrdinalIgnoreCase))))
             throw new InvalidOperationException(NameTaken);
     }
 
@@ -339,6 +356,9 @@ public sealed partial class PivotTable
     /// <summary>Brings the items of a field that is sorted by itself into their order; part of a change.</summary>
     internal void SortItems(int index)
     {
+        // Those of the data model come into it when it is asked.
+        if (Cache.IsOnModel)
+            return;
         Changed();
         Moved(index, FollowItems(Definition.Fields[index], Cache.Fields[index], null));
     }
@@ -381,7 +401,7 @@ public sealed partial class PivotTable
         if (Root.Element(Main + "filters") is not { } filters)
             return;
         filters.Elements(Main + "filter").Where(f => PivotMarkup.Int(f, "fld") == index && which((string?)f.Attribute("type") ?? "")).Remove();
-        if (!filters.Elements(Main + "filter").Any(f => PivotMarkup.Int(f, "fld") == index && f.Attribute("iMeasureFld") != null))
+        if (!filters.Elements(Main + "filter").Any(f => PivotMarkup.Int(f, "fld") == index && (f.Attribute("iMeasureFld") ?? f.Attribute("iMeasureHier")) != null))
             FieldElement(index).SetAttributeValue("measureFilter", null);
         Counted(Root, "filters", filters.Elements().Count());
         Changed();
@@ -437,6 +457,9 @@ public sealed partial class PivotTable
         filled.ForEach(Sheet.ClearPivotCells);
         PivotConditions.Drop(this);
         PivotMaker.Take(this, cacheToo: true);
+        // Slicers on the data model tell those of their members the tables have values of from the others.
+        foreach (var cache in Workbook.SlicerCaches.Where(c => c.IsOnModel && c.PivotTables.Count == 0).ToList())
+            cache.RenewMembers();
         Workbook.QueryTableParts.Reports();
         Sheet.MarkupChanged();
         Workbook.Edited();
@@ -449,7 +472,7 @@ public sealed partial class PivotTable
     public void SetForm(PivotForm form) => Change(() =>
     {
         var (compact, outline) = (form == PivotForm.Compact ? null : "0", form == PivotForm.Tabular ? "0" : null);
-        foreach (var field in Root.Element(Main + "pivotFields")!.Elements())
+        foreach (var field in Root.Element(Main + "pivotFields")?.Elements() ?? [])
         {
             field.SetAttributeValue("compact", compact);
             field.SetAttributeValue("outline", outline);

@@ -1,0 +1,119 @@
+# What a column of cells becomes in the data model: its type by the kinds of values in it, and the values.
+table Numbers
+Whole: 1 | 2 | 3 | -4 | 0 | 5 | 6
+Real: 1 | 2 | 3 | -4 | 0 | 5 | 6.5
+RealFirst: 1.5 | 2 | 3 | -4 | 0 | 5 | 6
+Gaps: 1 |  | 3 |  |  | 5 |
+Nothing:  |  |  |  |  |  |
+Big: 1 | 2147483647 | 2147483648 | -2147483649 | 4294967296 | 1e10 | 9007199254740992
+Bigger: 1 | 1e15 | 1e16 | 1e18 | 1e19 | 1e20 | -1e20
+Edge: 1 | 9223372036854774784 | -9223372036854775808 | 2 | 3 | 4 | 5
+Tiny: 1e-300 | 1e300 | -1e-5 | 0.1 | 0.30000000000000004 | 123456789.123456789 | 1e15
+Formula: =1+1 | =2/3 | =10^2 | =SQRT(2) | =0 | =1/4 | =7
+WholeFormula: =1+1 | =2*3 | =10^2 | =SQRT(4) | =0 | =8/4 | =7
+table Formats
+Euro: 1.5 « #,##0.00 "€" » | 2 « #,##0.00 "€" » | 3.123456 « #,##0.00 "€" »
+EuroWhole: 1 « #,##0.00 "€" » | 2 « #,##0.00 "€" » | 3 « #,##0.00 "€" »
+Dollar: 1.5 « "$"#,##0.00 » | 2 « "$"#,##0.00 » | 3 « "$"#,##0.00 »
+Local: 1.5 « #,##0.00 [$€-407] » | 2 « #,##0.00 [$€-407] » | 3.123456 « #,##0.00 [$€-407] »
+Account: 1.5 « _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_- » | 2 « _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_- » | 3
+Comma: 1.5 « _-* #,##0.00_-;-* #,##0.00_-;_-* "-"??_-;_-@_- » | 2 « _-* #,##0.00_-;-* #,##0.00_-;_-* "-"??_-;_-@_- » | 3
+Percent: 0.5 « 0% » | 0.25 « 0% » | 1 « 0% »
+PercentTwo: 0.5 « 0.00% » | 0.25 « 0.00% » | 1 « 0.00% »
+Two: 1.5 « 0.00 » | 2 « 0.00 » | 3 « 0.00 »
+Thousand: 1.5 « #,##0.00 » | 2 « #,##0.00 » | 3 « #,##0.00 »
+Zero: 1 « 0 » | 2 « 0 » | 3 « 0 »
+Science: 1.5 « 0.00E+00 » | 2 « 0.00E+00 » | 3 « 0.00E+00 »
+Fraction: 1.5 « # ?/? » | 2 « # ?/? » | 3 « # ?/? »
+AsText: 1.5 « @ » | 2 « @ » | 3 « @ »
+Mixed: 1.5 « 0.00 "€" » | 2 « 0% » | 3
+Own: 1.5 « 0.0 "kg" » | 2 « 0.0 "kg" » | 3 « 0.0 "kg" »
+Coloured: 1.5 « [Red]0.00 » | 2 « [Red]0.00 » | 3 « [Red]0.00 »
+table Dates
+Day: d2024-01-31 « dd/mm/yyyy » | d2023-12-24 « dd/mm/yyyy » | d2024-02-29 « dd/mm/yyyy » | d1999-01-01 « dd/mm/yyyy »
+Moment: d2024-01-31T12:30:15 « dd/mm/yyyy hh:mm » | d2023-12-24 « dd/mm/yyyy hh:mm » | d2024-02-29T23:59:59.5 « dd/mm/yyyy hh:mm » | 1 « dd/mm/yyyy hh:mm »
+Hour: 0.5 « hh:mm » | 0.25 « hh:mm » | 0.999988426 « hh:mm:ss » | 0 « hh:mm »
+Long: 0.5 « [h]:mm » | 1.25 « [h]:mm » | 30 « [h]:mm » | 0 « [h]:mm »
+Half: d2024-01-31 « dd/mm/yyyy » | 2 | 3.5 | d2024-02-29 « dd/mm/yyyy »
+HalfAgain: 2 | d2024-01-31 « dd/mm/yyyy » | 3.5 | d2024-02-29 « dd/mm/yyyy »
+OneDate: 1 | 2 | 3 | d2024-02-29 « dd/mm/yyyy »
+OneNumber: d2024-01-31 « dd/mm/yyyy » | d2024-02-29 « dd/mm/yyyy » | d2024-03-01 « dd/mm/yyyy » | 7
+Month: d2024-01-31 « mmm yy » | d2023-12-24 « mmm yy » | d2024-02-29 « mmmm yyyy » | d1999-01-01 « yyyy »
+Gap: d2024-01-31 « dd/mm/yyyy » |  | d2024-02-29 « dd/mm/yyyy » |
+Early: 1 « dd/mm/yyyy » | 59 « dd/mm/yyyy » | 60 « dd/mm/yyyy » | 61 « dd/mm/yyyy »
+Zeroth: 0 « dd/mm/yyyy » | 1 « dd/mm/yyyy » | 2 « dd/mm/yyyy » | 3 « dd/mm/yyyy »
+Iso: d2024-01-31 « yyyy-mm-dd » | d2023-12-24 « yyyy-mm-dd » | d2024-02-29 « yyyy-mm-dd » | d1999-01-01 « yyyy-mm-dd »
+Short: d2024-01-31 « m/d/yyyy » | d2023-12-24 « m/d/yyyy » | d2024-02-29 « m/d/yyyy » | d1999-01-01 « m/d/yyyy »
+DateText: d2024-01-31 « dd/mm/yyyy » | 'none | d2024-02-29 « dd/mm/yyyy » | d2024-03-01 « dd/mm/yyyy »
+DateFlag: d2024-01-31 « dd/mm/yyyy » | true | d2024-02-29 « dd/mm/yyyy » | d2024-03-01 « dd/mm/yyyy »
+table Texts
+Plain: 'a | 'b | 'A | 'ä | 'a\s
+Digits: '1 | '2 | '3 | '4 | '5
+Mixed: 1 | 'a | 2.5 | true | 3
+TextLast: 1 | 2 | 3 | 4 | 'x
+TextFirst: 'x | 1 | 2 | 3 | 4
+Blanks: 'a |  | 'b |  | '\s
+Wide: 'Straße | 'STRASSE | 'é | '漢字 | '😀
+Written: 1000 « #,##0 » | 'a | 0.5 « 0% » | 1234.5678 « 0.00 » | 1e20
+Without: ="" | ="a" | ="" | ="b" | ="c"
+WithoutNumber: ="" | =1 | ="" | =2 | =3
+table Logicals
+Flag: true | false | true | false
+Gap: true |  | true |
+Number: true | 1 | 0 | 5
+NumberFirst: 1 | true | 0 | 5
+Text: true | 'x | false | 'y
+Formula: =1=1 | =1>2 | =NOT(FALSE) | =ISNUMBER(1)
+table Errors
+Missing: 1 | #N/A | 3 | 4
+First: #N/A | 1 | 2 | 3
+All: #N/A | #N/A | #N/A | #N/A
+InText: 'a | #VALUE! | 'b | 'c
+InDates: d2024-01-31 « dd/mm/yyyy » | #DIV/0! | d2024-02-29 « dd/mm/yyyy » | d2024-03-01 « dd/mm/yyyy »
+Kinds: #NULL! | #DIV/0! | #VALUE! | #REF!
+OtherKinds: #NAME? | #NUM! | #N/A | 1
+InFlags: true | #N/A | false | true
+Found: =1/0 | =1 | =NA() | =2
+table Headers
+a.b: 1 | 2
+a!b: 1 | 2
+Two words: 1 | 2
+Ümlaut: 1 | 2
+100%: 1 | 2
+2024: 1 | 2
+[x]: 1 | 2
+'q': 1 | 2
+Very long name of a column that goes on and on until it has more than a hundred characters, which is more than most names have: 1 | 2
+table Borders
+Top: 1 | 2147483647
+Over: 1 | 2147483648
+Bottom: 1 | -2147483648
+Under: 1 | -2147483649
+Almost: 1 | 1.0000000000000002
+Computed: 1 | =0.1*30
+Before: -1 « dd/mm/yyyy » | 1 « dd/mm/yyyy »
+Last: 1 « dd/mm/yyyy » | 2958465 « dd/mm/yyyy »
+Behind: 1 « dd/mm/yyyy » | 2958466 « dd/mm/yyyy »
+Leap: 59.75 « dd/mm/yyyy hh:mm » | 60.5 « dd/mm/yyyy hh:mm »
+LongDate: d2024-01-31 « [$-F800]dddd\,\ mmmm\ dd\,\ yyyy » | d2024-02-29 « [$-F800]dddd\,\ mmmm\ dd\,\ yyyy »
+AnyDate: d2024-01-31 « dd/mm/yyyy;@ » | d2024-02-29 « dd/mm/yyyy;@ »
+Seconds: 0.5 « ss.00 » | 0.25 « mm:ss.0 »
+Sections: 5 « General;dd/mm/yyyy » | 6 « General;dd/mm/yyyy »
+table Shown
+Third: =1/3 | 'a
+Long: 123456789.123456 | 'a
+Longer: 123456789012345 | 'a
+Longest: 1234567890123456 | 'a
+Small: 0.000012345678 | 'a
+Stars: 5 « * #,##0.00 » | 'a
+Hidden: 5 « ;;; » | 'a
+Choice: 5 « [>3]"big";"small" » | 'a
+Around: 'a « "<"@">" » | 1
+Moment: d2024-01-31T12:30 « dd/mm/yyyy hh:mm » | 'a
+Iso: d2024-01-31 « yyyy-mm-dd » | 'a
+Spaced: 5 « _-0_- » | 'a
+Two: 1.005 « 0.00 » | 'a
+Negative: -5 « #,##0;[Red]#,##0 » | 'a
+Early: 1 « dd/mm/yyyy » | 'a
+Before: -1 « dd/mm/yyyy » | 'a
+Many: 12345678901234 « #,##0.00 » | 'a

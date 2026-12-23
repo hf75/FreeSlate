@@ -140,6 +140,7 @@ public sealed partial class Workbook : IDisposable
     {
         Settle();
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        SettleModel();
         // A writer of another format takes the formulas from the sheets: the links keep their numbers for it.
         var unused = SaveLinks(parts, renumber: cells);
         if (cells)
@@ -162,6 +163,7 @@ public sealed partial class Workbook : IDisposable
             PackageParts.Remove(Package, parts, part, chain);
         Xlsx.Charts.ChartCaches.Save(this, namesChanged, parts);
         SaveMacros(parts, macros);
+        SaveModel(parts);
         // A workbook nobody changed is saved as it came.
         if (RemovesPersonalInformation && (parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
             LeaveOutPeople(parts);

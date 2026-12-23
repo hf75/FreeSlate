@@ -18,7 +18,15 @@ public sealed partial class DataModel
     public IEnumerable<ModelMeasure> Measures => tables.SelectMany(t => t.Measures);
 
     /// <summary>The language texts are compared and sorted in, by its number for Windows (1033 for English, 1031 for German).</summary>
-    public int Language { get; set; } = 1033;
+    public int Language
+    {
+        get;
+        set
+        {
+            field = value;
+            Changed();
+        }
+    } = 1033;
 
     /// <summary>
     /// How long the name of a table, a column, a hierarchy or a level may be. Excel cuts the names of a sheet's tables and columns to this, and
@@ -96,8 +104,8 @@ public sealed partial class DataModel
     /// <param name="from">The column with the keys, in the table with many rows for one.</param>
     /// <param name="to">The column whose values are unique.</param>
     /// <exception cref="InvalidOperationException">
-    /// The columns are of one table, of different types, or related already; relationships lead from the second table to the first; or active ones
-    /// lead from the first to the second on another way.
+    /// The columns are of one table, of different types, or related already; the second has a value twice, or blanks; relationships lead from the
+    /// second table to the first; or active ones lead from the first to the second on another way.
     /// </exception>
     public ModelRelationship Relate(ModelColumn from, ModelColumn to, bool active = true)
     {
@@ -109,6 +117,8 @@ public sealed partial class DataModel
             throw new InvalidOperationException($"The columns {from} and {to} are of different types.");
         if (relationships.Exists(r => r.From == from && r.To == to))
             throw new InvalidOperationException($"The columns {from} and {to} are related already.");
+        if (to.KeyFault is { } fault)
+            throw new InvalidOperationException(fault);
         // Excel refuses a file whose relationships go in a circle, active or not.
         if (Led(to.Table, _ => true).Contains(from.Table))
             throw new InvalidOperationException($"Relationships lead from the table {to.Table.Name} to {from.Table.Name} already.");
@@ -165,13 +175,33 @@ public sealed partial class DataModel
         Changed();
     }
 
+    /// <summary>The workbook the model is in; null for one that is in none.</summary>
+    internal Workbook? Book { get; set; }
+
     /// <summary>The file the model was read from, for writing it again; null for one made anew.</summary>
     internal Storage.StoredModel? Stored { get; init; }
 
-    /// <summary>Counts up with every change, for those who keep something they worked out from the model.</summary>
+    /// <summary>
+    /// Counts up with every change, for those who keep something they worked out from the model: what holds for a version holds whenever the model
+    /// has it, also after a change was taken back.
+    /// </summary>
     internal int Version { get; private set; }
 
-    internal void Changed() => Version++;
+    int latest;
+
+    internal void Changed()
+    {
+        Version = ++latest;
+        Book?.Touched();
+    }
+
+    /// <summary>Does something that is no change of what the model says: gives identifiers and names of connections to what has none.</summary>
+    internal void Quietly(Action change)
+    {
+        var version = (Version, latest);
+        change();
+        (Version, latest) = version;
+    }
 
     internal static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }
@@ -190,7 +220,7 @@ public enum ModelSourceKind
 }
 
 /// <summary>A table of the data model.</summary>
-public sealed class ModelTable
+public sealed partial class ModelTable
 {
     readonly List<ModelColumn> columns = [];
     readonly List<ModelMeasure> measures = [];
@@ -208,38 +238,102 @@ public sealed class ModelTable
 
     public string Name { get; internal set; }
 
-    public string Description { get; set; } = "";
+    public string Description
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+            Model.Changed();
+        }
+    } = "";
 
     /// <summary>Whether field lists leave it out.</summary>
-    public bool Hidden { get; set; }
+    public bool Hidden
+    {
+        get;
+        set
+        {
+            field = value;
+            Model.Changed();
+        }
+    }
 
     /// <summary>For a table that a formula in DAX gives: the formula; null for one with data of its own.</summary>
-    public string? Formula { get; set; }
+    public string? Formula
+    {
+        get;
+        set
+        {
+            field = value;
+            Model.Changed();
+        }
+    }
 
     /// <summary>Where its rows come from.</summary>
-    public ModelSourceKind SourceKind { get; set; }
+    public ModelSourceKind SourceKind
+    {
+        get;
+        set
+        {
+            field = value;
+            Model.Changed();
+        }
+    }
 
     /// <summary>
     /// The name of the workbook's connection its rows come from; null for one that is in no workbook yet. A table with values of its own has one
     /// too, from which nothing comes: Excel wants each table to have one.
     /// </summary>
-    public string? Connection { get; set; }
+    public string? Connection
+    {
+        get;
+        set
+        {
+            field = value;
+            Model.Changed();
+        }
+    }
 
-    /// <summary>What it is called where they come from: the workbook's table or range, the query, the table of the database.</summary>
-    public string? Source { get; set; }
+    /// <summary>
+    /// What it is called where they come from: the workbook's table ("Sales") or range ("Data!$A$1:$C$4"), where it is now; the query, the table of
+    /// the database.
+    /// </summary>
+    public string? Source
+    {
+        get => SourceKind == ModelSourceKind.Worksheet && Model.Book?.ModelPlace(this) is { } place ? place.EndsWith("[]", StringComparison.Ordinal) ? place[..^2] : place : SaidSource;
+        set
+        {
+            SaidSource = value;
+            Model.Changed();
+        }
+    }
 
-    /// <summary>The column of dates that makes the table one of dates, over which functions of time reckon; null for others.</summary>
+    /// <summary>The source as it was given or read.</summary>
+    internal string? SaidSource { get; set; }
+
+    /// <summary>
+    /// The column of dates that makes the table one of dates, over which functions of time reckon; null for others. A refresh may bring a day twice
+    /// later, which Excel leaves as it is.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">It is no column of dates of the table, has a day twice, or a row without one.</exception>
     public ModelColumn? DateColumn
     {
         get => dateColumn;
         set
         {
+            if (value != null && (value.Table != this || value.Type != ModelType.Date))
+                throw new InvalidOperationException($"The table {Name} cannot have its dates in {value}, which is no column of dates in it.");
+            if (value?.Repeated is { } fault)
+                throw new InvalidOperationException($"The table {Name} cannot have its dates in {value}, which has {fault}.");
             dateColumn = value;
             Model.Changed();
         }
     }
 
-    ModelColumn? dateColumn;
+    /// <summary>The column of dates, whatever is in it: that of a file, or of a step taken back.</summary>
+    internal ModelColumn? dateColumn;
 
     public IReadOnlyList<ModelColumn> Columns => columns;
     public IReadOnlyList<ModelMeasure> Measures => measures;
@@ -294,7 +388,10 @@ public sealed class ModelTable
     }
 
     /// <summary>Adds a measure: a formula in DAX, calculated for whatever cell of a pivot table asks for it.</summary>
-    /// <exception cref="InvalidOperationException">The model has a measure of the name, or the table a column; or the name has more than 255 characters.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The model has a measure of the name, or the table a column; or the name has more than 255 characters; or the formula cannot be read
+    /// (<see cref="DaxException"/>), or needs the measure itself. Names in it that are not in the model are no reason, as in Excel.
+    /// </exception>
     public ModelMeasure AddMeasure(string name, string formula)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
@@ -303,7 +400,7 @@ public sealed class ModelTable
             throw new InvalidOperationException($"There is a measure or column {name}.");
         if (name.Length > DataModel.LongestMeasure)
             throw new InvalidOperationException($"The name {name} has more than {DataModel.LongestMeasure} characters.");
-        return AddRead(name, formula);
+        return AddRead(name, Model.Checked(name, formula));
     }
 
     /// <summary>Adds a measure as a file has it.</summary>
@@ -372,7 +469,18 @@ public sealed class ModelTable
         Model.Changed();
     }
 
-    public void Remove(ModelColumn column) { columns.Remove(column); Model.Changed(); }
+    /// <summary>
+    /// Takes a column out, with its relationships and its levels in hierarchies. Formulas that name it stay as they are. One that a sheet or a query
+    /// fills is back after the next refresh.
+    /// </summary>
+    public void Remove(ModelColumn column)
+    {
+        if (!columns.Remove(column))
+            return;
+        Forget(column);
+        Model.Changed();
+    }
+
     public void Remove(ModelMeasure measure) { measures.Remove(measure); Model.Changed(); }
     public void Remove(ModelHierarchy hierarchy) { hierarchies.Remove(hierarchy); Model.Changed(); }
 
@@ -380,12 +488,13 @@ public sealed class ModelTable
 }
 
 /// <summary>A column of a table of the data model.</summary>
-public sealed class ModelColumn
+public sealed partial class ModelColumn
 {
     ModelData? data;
     readonly ModelType type;
     readonly int rows;
     Func<ModelData>? load; // for values that are still in the file, until somebody asks for them
+    Func<ModelData>? loaded; // what gave the values there are; null for others than the file's
 
     internal ModelColumn(ModelTable table, string name, ModelData data) => (Table, Name, this.data) = (table, name, data);
 
@@ -411,14 +520,14 @@ public sealed class ModelColumn
             if (data == null)
             {
                 data = load!();
-                load = null;
+                (loaded, load) = (load, null);
             }
             return data;
         }
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            (data, load) = (value.Loaded(Formula != null || Table.Formula != null), null);
+            (data, load, loaded) = (value.Loaded(Formula != null || Table.Formula != null), null, null);
             Table.Model.Changed();
         }
     }
@@ -453,43 +562,129 @@ public sealed class ModelColumn
 
     string format = "";
 
-    public string Description { get; set; } = "";
+    public string Description
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+            Table.Model.Changed();
+        }
+    } = "";
 
     /// <summary>Whether field lists leave it out.</summary>
-    public bool Hidden { get; set; }
+    public bool Hidden
+    {
+        get;
+        set
+        {
+            field = value;
+            Table.Model.Changed();
+        }
+    }
 
-    /// <summary>The column by which its values are sorted ("Month" by "Month number"); null where they are sorted by themselves.</summary>
-    public ModelColumn? SortBy { get; set; }
+    /// <summary>
+    /// The column by which its values are sorted ("Month" by "Month number"); null where they are sorted by themselves. Where a refresh brings another
+    /// value for one there already is, that of the first row counts, as in Excel (measured with members of a pivot table).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// It is of another table, is calculated from this one, or has more than one value for one of this column's.
+    /// </exception>
+    public ModelColumn? SortBy
+    {
+        get => sortBy;
+        set
+        {
+            if (value != null)
+                CheckOrder(value);
+            sortBy = value;
+            Table.Model.Changed();
+        }
+    }
+
+    /// <summary>The column it is sorted by, whatever is in it: that of a file, or of a step taken back.</summary>
+    internal ModelColumn? sortBy;
+
+    void CheckOrder(ModelColumn by)
+    {
+        if (by.Table != Table || by == this)
+            throw new InvalidOperationException($"The column {this} can only be sorted by another one of its table.");
+        if (Storage.ModelCircles.Needs(by, this))
+            throw new InvalidOperationException($"The column {this} cannot be sorted by {by}, which is calculated from it.");
+        ModelData own = Data, others = by.Data;
+        var keys = new int[own.Distinct.Length];
+        for (var row = 0; row < Math.Min(own.Count, others.Count); row++)
+        {
+            ref var key = ref keys[own.Codes[row]];
+            if (key != 0 && key != others.Codes[row] + 1)
+                throw new InvalidOperationException($"The column {this} cannot be sorted by {by}, which has more than one value for {own.Distinct[own.Codes[row]]}.");
+            key = others.Codes[row] + 1;
+        }
+    }
 
     /// <summary>What its values are ("City", "WebUrl"); empty where nobody said.</summary>
-    public string Category { get; set; } = "";
+    public string Category
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+            Table.Model.Changed();
+        }
+    } = "";
 
     /// <summary>What the query or the database its values come from calls it; null where it has the same name there.</summary>
-    public string? Source { get; set; }
+    public string? Source
+    {
+        get;
+        set
+        {
+            field = value;
+            Table.Model.Changed();
+        }
+    }
 
     public override string ToString() => $"{Table.Name}[{Name}]";
 }
 
 /// <summary>A measure of the data model: a formula in DAX.</summary>
-public sealed class ModelMeasure
+public sealed partial class ModelMeasure
 {
-    string formula;
+    string name, formula;
 
-    internal ModelMeasure(ModelTable table, string name, string formula) => (Table, Name, this.formula) = (table, name, formula);
+    internal ModelMeasure(ModelTable table, string name, string formula) => (Table, this.name, this.formula) = (table, name, formula);
 
     /// <summary>The table that lists it; its formula may use any.</summary>
     public ModelTable Table { get; }
 
-    public string Name { get; internal set; }
+    /// <summary>What it is called. Formulas that name it keep the name they have, as in Excel, where such a measure has no value then.</summary>
+    /// <exception cref="InvalidOperationException">The model has a measure of the name, or the table a column; or it has more than 255 characters.</exception>
+    public string Name
+    {
+        get => name;
+        set
+        {
+            ArgumentException.ThrowIfNullOrEmpty(value);
+            if (Table.Model.Measure(value) is { } other && other != this || Table[value] != null)
+                throw new InvalidOperationException($"There is a measure or column {value}.");
+            if (value.Length > DataModel.LongestMeasure)
+                throw new InvalidOperationException($"The name {value} has more than {DataModel.LongestMeasure} characters.");
+            name = value;
+            Table.Model.Changed();
+        }
+    }
 
     /// <summary>The formula, without an equals sign ("SUM(Sales[Amount])").</summary>
+    /// <exception cref="InvalidOperationException">It cannot be read (<see cref="DaxException"/>), or needs the measure itself.</exception>
     public string Formula
     {
         get => formula;
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            formula = value;
+            formula = Table.Model.Checked(name, value);
             Table.Model.Changed();
         }
     }
@@ -508,10 +703,27 @@ public sealed class ModelMeasure
 
     string format = "";
 
-    public string Description { get; set; } = "";
+    public string Description
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+            Table.Model.Changed();
+        }
+    } = "";
 
     /// <summary>Whether field lists leave it out.</summary>
-    public bool Hidden { get; set; }
+    public bool Hidden
+    {
+        get;
+        set
+        {
+            field = value;
+            Table.Model.Changed();
+        }
+    }
 
     /// <summary>What makes the measure a key figure with a goal and a state (a KPI); null for others.</summary>
     public ModelKpi? Kpi
@@ -532,17 +744,28 @@ public sealed class ModelMeasure
     /// Whether it was made for the values of a pivot table, as Excel makes "Sum of Amount" when a column is dragged there; lists of measures leave
     /// it out.
     /// </summary>
-    public bool Implicit { get; set; }
+    public bool Implicit
+    {
+        get;
+        set
+        {
+            field = value;
+            Table.Model.Changed();
+        }
+    }
 
     public override string ToString() => $"[{Name}]";
 }
 
-/// <summary>What a key figure adds to its measure: the goal, how good the value is compared with it, and the picture that shows this.</summary>
+/// <summary>
+/// What a key figure adds to its measure: the goal, how good the value is compared with it, and the picture that shows this. To change something of
+/// it a measure is given another one: <c>measure.Kpi = measure.Kpi with { Target = "[Budget]" }</c>.
+/// </summary>
 /// <remarks>
 /// Those of files that Power Pivot wrote are kept as it wrote them. For one made here Excel finds measures in the workbook that no list shows, called
 /// "_Revenue Goal", "_Revenue Status" and "_Revenue Trend"; that they belong to the measure Revenue only this engine reads from it.
 /// </remarks>
-public sealed class ModelKpi
+public sealed record ModelKpi
 {
     string target = "", status = "", trend = "", targetFormat = "";
 
@@ -559,10 +782,10 @@ public sealed class ModelKpi
     public string Trend { get => trend; set => Set(ref trend, value); }
 
     /// <summary>The name of the set of pictures for the state ("Three Circles Colored").</summary>
-    public string StatusPicture { get; set; } = "";
+    public string StatusPicture { get; init; } = "";
 
     /// <summary>The name of the set of pictures for the trend.</summary>
-    public string TrendPicture { get; set; } = "";
+    public string TrendPicture { get; init; } = "";
 
     public string TargetFormat { get => targetFormat; set => Set(ref targetFormat, value); }
 
@@ -604,24 +827,88 @@ public sealed class ModelRelationship
 
     bool active;
 
+    /// <summary>Makes it again what it was, whatever ways the others open.</summary>
+    internal void Restore(bool was) => active = was;
+
     public override string ToString() => $"{From} -> {To}";
 }
 
 /// <summary>A hierarchy of a table: columns a pivot table opens one after the other.</summary>
-public sealed class ModelHierarchy
+public sealed partial class ModelHierarchy
 {
-    internal ModelHierarchy(ModelTable table, string name) => (Table, Name) = (table, name);
+    internal ModelHierarchy(ModelTable table, string name) => (Table, Name, Levels) = (table, name, new ModelLevels(table.Model));
 
     public ModelTable Table { get; }
     public string Name { get; internal set; }
-    public string Description { get; set; } = "";
-    public bool Hidden { get; set; }
+
+    public string Description
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+            Table.Model.Changed();
+        }
+    } = "";
+
+    /// <summary>Whether field lists leave it out.</summary>
+    public bool Hidden
+    {
+        get;
+        set
+        {
+            field = value;
+            Table.Model.Changed();
+        }
+    }
 
     /// <summary>The levels, from the coarsest to the finest.</summary>
-    public List<ModelLevel> Levels { get; } = [];
+    public ModelLevels Levels { get; }
 
     public override string ToString() => $"{Table.Name}[{Name}]";
 }
 
 /// <summary>A level of a hierarchy: a column and what the level is called.</summary>
 public sealed record ModelLevel(string Name, ModelColumn Column);
+
+/// <summary>The levels of a hierarchy.</summary>
+public sealed class ModelLevels : System.Collections.ObjectModel.Collection<ModelLevel>
+{
+    readonly DataModel model;
+
+    internal ModelLevels(DataModel model) => this.model = model;
+
+    public void AddRange(IEnumerable<ModelLevel> levels)
+    {
+        ArgumentNullException.ThrowIfNull(levels);
+        foreach (var level in levels)
+            Add(level);
+    }
+
+    protected override void InsertItem(int index, ModelLevel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        base.InsertItem(index, item);
+        model.Changed();
+    }
+
+    protected override void SetItem(int index, ModelLevel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        base.SetItem(index, item);
+        model.Changed();
+    }
+
+    protected override void RemoveItem(int index)
+    {
+        base.RemoveItem(index);
+        model.Changed();
+    }
+
+    protected override void ClearItems()
+    {
+        base.ClearItems();
+        model.Changed();
+    }
+}

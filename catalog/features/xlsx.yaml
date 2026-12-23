@@ -1277,9 +1277,15 @@ areas:
         elements: [x:mdxMetadata, x:mdx, x:t, x:ms, x:n, x:p, x:k]
         priority: P3
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Kept; the cells keep the values the file has.
+          The seven cube functions are calculated over the workbook's data model, and through Workbook.CubeProvider
+          (ICubeProvider) over cubes a program reaches; without one the kept values stay. What a cell's value came
+          from (member, tuple, set, property, key figure) is read, goes with the cell when it is copied, and is
+          written as Excel writes it (Calc/Cubes, Metadata/WorkbookMetadata.Cubes). Slicers and timelines on the model
+          stand for their choice as an argument. The model answers MDX as far as cube functions and pivot tables use
+          it (Model/Mdx, DataModel.EvaluateMdx). Held against Excel by `XlsxCheck cube` and `XlsxCheck cube sheets`,
+          which name the answers that are different on purpose.
 
       - id: formula.volatileTypes
         title: Volatile dependencies
@@ -1799,12 +1805,14 @@ areas:
           Drag, Wheel); Painting/SheetPainter.Slicers.cs draws them in the window and on paper. Renaming, copying,
           moving and deleting of the table, its columns, the report and the sheets are followed. Measured with 145
           questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 255 steps of `XlsxCheck small
-          slicers`, and print/l-slicers in the window at 18 zooms and on pages. OLAP sources and the data model: shown
-          from what the file keeps, choosing is refused. Not done: the bar that calls a slicer out of date whose table
-          has no filter buttons (it has no items then); x15:slicerCachePivotTables and x15:slicerCacheOlapLevelName
-          are only kept. Other than Excel: an item that stands for several dates ("2025" of a column in yyyy) is
-          written with all of them, Excel writes the first; hidden items, pages, periods and label filters of other
-          fields count for "with data" at once.
+          slicers`, and print/l-slicers in the window at 18 zooms and on pages. On the data model
+          (Slicers/SlicerCache.Model, steps in `XlsxCheck small modelpivots`): made for a column or for a hierarchy
+          with a slicer for each level, chosen in, tied to several reports, given to cube functions by their names. On
+          other OLAP sources they are shown from what the file keeps, choosing is refused. Not done: the bar that
+          calls a slicer out of date whose table has no filter buttons (it has no items then);
+          x15:slicerCachePivotTables and x15:slicerCacheOlapLevelName are only kept. Other than Excel: an item that
+          stands for several dates ("2025" of a column in yyyy) is written with all of them, Excel writes the first;
+          hidden items, pages, periods and label filters of other fields count for "with data" at once.
         office: >-
           A slicer of a table keeps no items: they are the values of the column, their state that of the table's
           filter. One of a pivot table keeps its items in the order shown, and its field has sorted items also off the
@@ -1837,7 +1845,8 @@ areas:
           of pivot tables. SheetWindow carries out clicks on tiles, drags over them and of the grips, the levels and
           the scroll bar. A date filter of the report changes the timeline and the other way round. Measured with the
           script make/28-pivot-slicers, `XlsxCheck small slicers`, and print/l-timelines in the window at 18 zooms (at
-          75, 100, 130 and 200 percent every row where Excel has it) and on pages. The data model: shown, choosing is
+          75, 100, 130 and 200 percent every row where Excel has it) and on pages. On the data model they are made for
+          a column of dates and filter reports and cube functions; on other OLAP sources they are shown, choosing is
           refused. Not done: x15:timelineCachePivotCaches and x15:timelinePivotCacheDefinition are only kept; the
           words for periods are measured in German only. Other than Excel: fields that hold no dates are refused
           (Excel makes such timelines through COM, its dialog does not offer them); a date filter the report had
@@ -1887,8 +1896,16 @@ areas:
         difficulty: 4
         status: partial
         strategy: >-
-          Shown with the cells the file has. A layout takes items and values of a cache without records from
-          Workbook.PivotAnswers (Pivot/PivotAnswers): the seam for the data model.
+          Pivot tables on the workbook's data model are read, made (Worksheet.AddPivotTable with a DataModel), changed
+          and refreshed (Pivot/Model): columns of several tables and hierarchies on rows, columns and as filters with
+          several items, items opened and closed, measures and implicit measures, values in columns or rows, label,
+          value, date and top filters, orders, shares, items without data, slicers and timelines.
+          PivotTable.ShowDetails puts the rows behind a value on a sheet, ConvertToFormulas makes cube functions of a
+          report. Each layout asks the model in MDX (PivotTable.Mdx). Held against Excel by script
+          make/41-model-pivots, and without it by `XlsxCheck small modelpivots`. Reports on other OLAP cubes are shown
+          with the cells the file has; a layout takes their items and values from Workbook.PivotAnswers. Left: named
+          sets, pictures of key figures, groups of dates made in the model, member properties, period filters that
+          move with the day.
 
       - id: pivot.whatIf
         title: What-if analysis on OLAP pivot tables
@@ -1943,18 +1960,19 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Workbook.Connections (Queries/WorkbookConnection, WorkbookConnections) has every connection of a file, of all
-          kinds: name, description, connection string, command, how it is refreshed (on opening, every n minutes, in the
-          background, with "Refresh All"), credentials, connection files, parameters (a value, a cell, asked of the
-          user) and the settings of text files and pages; Add, Delete and the changes keep in step what hangs on a
-          connection. That a password is saved is told (HasPassword), the password never. The engine opens no database,
-          no address and no file: a program registers what does (Connections.Sources, IConnectionSource), which answers
-          for a connection and its command with a SourceTable, or for text files and pages with their bytes.
-          WorkbookConnection.Refresh, Load and Workbook.Refresh fill tables, ranges and pivot caches with it. Held
-          against Excel by script 45-queries of `XlsxCheck make`, without it by `XlsxCheck small connections` and, over
-          the 62 connections of the corpus with 4,600 damaged files, by `XlsxCheck queries`. The files' form of
-          parameters is by the specification only, for Excel asks for them in dialogs. Left: loading into the data model
-          (LoadPlace.Model), which belongs to the model.
+          Workbook.Connections (Queries/WorkbookConnection, WorkbookConnections) has every connection of a file, of
+          all kinds: name, description, connection string, command, how it is refreshed (on opening, every n minutes,
+          in the background, with "Refresh All"), credentials, connection files, parameters (a value, a cell, asked of
+          the user) and the settings of text files and pages; Add, Delete and the changes keep in step what hangs on a
+          connection. That a password is saved is told (HasPassword), the password never. The engine opens no
+          database, no address and no file: a program registers what does (Connections.Sources, IConnectionSource),
+          which answers for a connection and its command with a SourceTable, or for text files and pages with their
+          bytes. WorkbookConnection.Refresh, Load and Workbook.Refresh fill tables, ranges and pivot caches with it.
+          Held against Excel by script 45-queries of `XlsxCheck make`, without it by `XlsxCheck small connections`
+          and, over the 62 connections of the corpus with 4,600 damaged files, by `XlsxCheck queries`. The files' form
+          of parameters is by the specification only, for Excel asks for them in dialogs. Queries also load into the
+          data model (LoadPlace.Model, Queries/ModelLoading) and are refreshed there with the workbook; the rows of
+          other connections are refused there.
         office: >-
           A connection a program adds is written as one that was never refreshed (`refreshedVersion="0"
           background="1"`); its password is dropped at once unless the connection is to save it. A name that is taken
@@ -4405,10 +4423,12 @@ areas:
           ECMA-376.
         priority: P3
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Names, stored prefixes and argument counts are in catalog/format/functions.md. They return their cached values
-          until a model provider is plugged in.
+          All seven are calculated over the workbook's data model and, where a program registers
+          Workbook.CubeProvider, over other cubes; without one they keep the values of the file. RefreshCubes asks
+          anew, and a changed model does by itself. Names, stored prefixes and argument counts are in
+          catalog/format/functions.md.
 
       - id: engine.numberFormat
         title: Number format language
@@ -4752,8 +4772,8 @@ areas:
           a program that knows folders, headers of answers or the tables of a database derives from QueryHost.
           Workbook.Queries.Evaluator takes another evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck
           make`, `XlsxCheck small queries`, `small refreshing` and `small m-refresh`, `XlsxCheck queries excel`, in which
-          Excel lists and refreshes the queries of the engine's files, and `XlsxCheck queries --damage`. Left: loading
-          into the data model; a query waits for its sources, which a browser cannot.
+          Excel lists and refreshes the queries of the engine's files, and `XlsxCheck queries --damage`. Loading
+          into the data model is Queries/ModelLoading; a query waits for its sources, which a browser cannot.
         office: >-
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
@@ -4788,27 +4808,31 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          The part is read and written (Model/ModelFile, Model/Storage, after [MS-XLDM]): tables, columns of every type
-          with their formats, categories, orders and formulas, measures, hierarchies, relationships, key figures. The
-          values of a column are read when somebody asks for them. A model nobody changed keeps its bytes, and the
+          The part is read and written (Model/ModelFile, Model/Storage, after [MS-XLDM]): tables, columns of every
+          type with their formats, categories, orders and formulas, measures, hierarchies, relationships, key figures.
+          The values of a column are read when somebody asks for them. A model nobody changed keeps its bytes, and the
           files of values stay where only a definition changes; all else is written anew as Excel's engine stores it,
           dictionaries, runs, hash indexes, indexes of hierarchies and relationships. Excel opens what is written,
           answers by its indexes, adds a measure, refreshes and saves it (`XlsxCheck model write`, `XlsxCheck small`).
           DAX is calculated by Model/Dax over any model, read or made: DataModel.Evaluate and EvaluateAll answer
-          queries, Calculate gives the value of a formula under filters (DaxFilter), Cells and Group those of many cells
-          in one pass, for cube functions and pivot tables; formulas give columns (ModelTable.AddColumn) and tables
-          (DataModel.AddTable), Recalculate those that others need first; DaxFormula reads a formula for editors, Uses,
-          UsedBy and Rename follow names through all formulas. Errors have a kind and a place (DaxException); one of a
-          cell stands in its cell. All 461 functions of Microsoft's reference are known by name. Those of the engine in
-          Excel (253 by its own list) are held against it: of 13,544 questions in tests/corpus/xlsx/questions/dax, 2,378
-          of them put together by chance, 13,496 are answered alike, errors where Excel has them (`XlsxCheck dax`,
-          `XlsxCheck dax ask`). What newer engines have (window functions, visual calculations, user-defined functions,
-          INFO.*, COALESCE …) follows its documentation, has steps of its own (`XlsxCheck small dax`) and is marked as
-          newer in the code. Every question is calculated row by row and cell by cell too, and must give the same.
-          Over a million rows usual measures by groups take 4 to 560 ms. What needs something a workbook does not have
-          says so (DaxError.Missing): the week functions a calendar, SELECTEDMEASURE calculation groups, EXTERNALMEASURE
-          another model, TEXTCONTAINS an index of words. Pivot caches and cube functions still show what was cached and
-          are to ask the model (Workbook.PivotAnswers, Cells, Group).
+          queries, Calculate gives the value of a formula under filters (DaxFilter), Cells and Group those of many
+          cells in one pass, for cube functions and pivot tables; formulas give columns (ModelTable.AddColumn) and
+          tables (DataModel.AddTable), Recalculate those that others need first; DaxFormula reads a formula for
+          editors, Uses, UsedBy and Rename follow names through all formulas. Errors have a kind and a place
+          (DaxException); one of a cell stands in its cell. All 461 functions of Microsoft's reference are known by
+          name. Those of the engine in Excel (253 by its own list) are held against it: of 13,544 questions in
+          tests/corpus/xlsx/questions/dax, 2,378 of them put together by chance, 13,496 are answered alike, errors
+          where Excel has them (`XlsxCheck dax`, `XlsxCheck dax ask`). What newer engines have (window functions,
+          visual calculations, user-defined functions, INFO.*, COALESCE …) follows its documentation, has steps of its
+          own (`XlsxCheck small dax`) and is marked as newer in the code. Every question is calculated row by row and
+          cell by cell too, and must give the same. Over a million rows usual measures by groups take 4 to 560 ms.
+          What needs something a workbook does not have says so (DaxError.Missing): the week functions a calendar,
+          SELECTEDMEASURE calculation groups, EXTERNALMEASURE another model, TEXTCONTAINS an index of words.
+          Workbook.Model gives the model of a workbook or begins one: tables and ranges of its sheets
+          (DataModel.AddTable) and queries go into it and are refreshed with it (DataModel.Refresh, Workbook.Refresh),
+          which every change of the model, its connections and hidden names can be undone together with. Pivot tables
+          and cube functions ask it for their values. Held against Excel by script make/40-model and `XlsxCheck small
+          modeluse`.
         office: >-
           The engine is that of SQL Server 2016 (13.0.1700). Of its 984 words 350 cannot be names of variables or
           unquoted tables. ALLSELECTED goes back to the rows a function goes over only where one stands outside of the

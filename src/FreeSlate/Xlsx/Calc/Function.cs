@@ -54,6 +54,9 @@ enum FunctionFlags : ushort
     /// <summary>A cell given for an argument stays the cell, though the function takes values there too (GETPIVOTDATA, whose cell says which pivot table is meant).</summary>
     TakesCells = 1024,
 
+    /// <summary>The function asks a cube: the result is another when the cube's tables or measures change (CUBEVALUE).</summary>
+    Cube = 4096,
+
     /// <summary>
     /// The function looks at rich values or passes them on (TYPE, INDEX, SORT, FIELDVALUE); to every other an entity,
     /// a picture or a link is #VALUE!, given alone, in a range or in an array.
@@ -140,6 +143,8 @@ static partial class Functions
         var functions = new Dictionary<string, Function>(Measured.Length + 16, StringComparer.OrdinalIgnoreCase);
         foreach (var (name, least, most, classes, flags) in Measured)
             functions[name] = new Function(name, least, most, classes, flags);
+        foreach (var (name, least, most, classes) in cubeFunctions)
+            functions[name] = new Function(name, least, most, classes, FunctionFlags.None);
         // Measured apart from the signatures, in array formulas for several cells.
         foreach (var name in (ReadOnlySpan<string>)["INDEX", "XLOOKUP", "TAKE", "DROP"])
             functions[name].Flags |= FunctionFlags.Placing;
@@ -232,6 +237,7 @@ static partial class Functions
             RegisterSmoothing();
             RegisterClosed();
             RegisterLotus();
+            RegisterCube();
             registered = true;
         }
     }

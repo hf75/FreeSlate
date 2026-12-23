@@ -12,7 +12,8 @@ static class Refreshing
 {
     static IEnumerable<QueryTable> Tables(WorkbookConnection connection) => connection.Workbook.QueryTableParts.All.Where(q => q.ConnectionId == connection.Id);
 
-    static IEnumerable<PivotCache> Caches(WorkbookConnection connection) => connection.Workbook.PivotCaches.Where(c => c.ConnectionId == connection.Id);
+    /// <summary>The records of pivot tables it gives; those on the data model have none.</summary>
+    static IEnumerable<PivotCache> Caches(WorkbookConnection connection) => connection.Kind == ConnectionKind.Model ? [] : connection.Workbook.PivotCaches.Where(c => c.ConnectionId == connection.Id);
 
     /// <summary>Whether anything of the workbook is filled through a connection and may be refreshed.</summary>
     public static bool Fills(WorkbookConnection connection) => connection.Exists && (Tables(connection).Any(t => t.RefreshAllowed) || Caches(connection).Any());

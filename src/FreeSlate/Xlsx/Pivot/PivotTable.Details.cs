@@ -20,7 +20,8 @@ public sealed partial class PivotTable
     /// does: a table (<see cref="Table"/>) with all columns of the source and those records the value summarizes, whatever
     /// the data field makes of them. A subtotal has the records of its item, the grand total those of all items the table
     /// shows; filters of values do not keep any away. The records are those the cache holds: what was changed in the source
-    /// since the last refresh is not among them. A value without any gives a table with an empty row.
+    /// since the last refresh is not among them. A value without any gives a table with an empty row. Of a table on the data
+    /// model the records are the first 1000 of the model's table the measure belongs to.
     /// </summary>
     /// <param name="cell">A cell of the table's values, "B5".</param>
     /// <returns>The new sheet, in front, its table selected.</returns>
@@ -34,6 +35,8 @@ public sealed partial class PivotTable
         if (!AllowDetails)
             throw new InvalidOperationException("The PivotTable report does not allow to show the details of its values.");
         var items = new PivotReport(this).Items(at) ?? throw new InvalidOperationException("The cell shows no value of the PivotTable report.");
+        if (IsOnModel)
+            return ModelDetails(at, items);
         if (!Cache.HasRecords)
             throw new InvalidOperationException(NoData);
         var records = PivotLayout.Details(this, items);

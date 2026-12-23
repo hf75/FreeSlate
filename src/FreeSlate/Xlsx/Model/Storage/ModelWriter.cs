@@ -69,8 +69,8 @@ sealed partial class ModelWriter
         BackupGroup Stored(int kind) => stored.Backup.Groups.First(g => g.Kind == kind);
     }
 
-    /// <summary>What the model itself knows of the file its table was read from; null for a new one.</summary>
-    StoredTable? Read(ModelTable table) => model.Stored?.Tables.Find(t => t.Table == table);
+    /// <summary>What the model itself knows of the file its table was read from; null for a new one, and for one that has another number since because it comes from another query.</summary>
+    StoredTable? Read(ModelTable table) => model.Stored?.Tables.Find(t => t.Table == table && (table.Id == null || string.Equals(t.Id, table.Id, StringComparison.OrdinalIgnoreCase)));
 
     WrittenTable Of(ModelColumn column)
     {

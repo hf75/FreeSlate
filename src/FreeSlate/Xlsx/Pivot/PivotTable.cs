@@ -31,7 +31,7 @@ public sealed partial class PivotTable
     /// What gives the table its items and values where its cache keeps no records: what the workbook is told to ask
     /// (<see cref="Workbook.PivotAnswers"/>), else what a table without a sheet keeps in its part; null for a table of records.
     /// </summary>
-    internal PivotAnswers? Answers => Workbook.PivotAnswers?.Invoke(this) ?? (OnSheet || Cache.HasRecords ? null : kept ??= new KeptAnswers(this));
+    internal PivotAnswers? Answers => Workbook.PivotAnswers?.Invoke(this) ?? (PivotAnswers?)answered ?? (OnSheet || Cache.HasRecords ? null : kept ??= new KeptAnswers(this));
 
     internal string Part { get; }
 
@@ -78,7 +78,7 @@ public sealed partial class PivotTable
         if (document.Root?.Name.LocalName != "pivotTableDefinition")
             throw new InvalidDataException($"The part {Part} is no pivot table definition.");
         read = bytes;
-        definition = null;
+        (definition, answered, kept) = (null, null, null);
     }
 
     /// <summary>Writes the markup of the definition into the package.</summary>
@@ -163,8 +163,22 @@ public sealed partial class PivotTable
         get
         {
             Fresh();
-            return definition ??= PivotDefinition.Read(Root);
+            return definition ??= Named(PivotDefinition.Read(Root));
         }
+    }
+
+    /// <summary>Data fields without a name of their own have that of their measure, as tables on a data model or a server have them.</summary>
+    PivotDefinition Named(PivotDefinition read)
+    {
+        if (read.DataFields.Exists(d => d.Name.Length == 0) && CacheOrNull?.Fields is { } fields)
+        {
+            foreach (var data in read.DataFields)
+            {
+                if (data.Name.Length == 0 && (uint)data.Field < (uint)fields.Count)
+                    data.Name = fields[data.Field].Caption;
+            }
+        }
+        return read;
     }
 
     Painting.PivotFrame? frame;
@@ -241,7 +255,7 @@ public sealed partial class PivotTable
     }
 
     /// <summary>All cells the table fills: its own and those of its filters. What stands beside the filters, or between them and the table, is the sheet's.</summary>
-    internal List<RangeRef> Filled => [Location, .. FilterCells];
+    internal List<RangeRef> Filled => Definition.FiltersAlone ? [.. FilterCells] : [Location, .. FilterCells];
 
     /// <summary>The rows of the header above the labels and values, counted from the table's first row (location firstHeaderRow).</summary>
     public int FirstHeaderRow => Definition.FirstHeaderRow;
@@ -271,7 +285,8 @@ public sealed partial class PivotTable
     {
         var fields = Fields;
         return fields.FirstOrDefault(f => string.Equals(f.SourceName, name, StringComparison.OrdinalIgnoreCase))
-            ?? fields.FirstOrDefault(f => string.Equals(f.Caption, name, StringComparison.OrdinalIgnoreCase));
+            ?? fields.FirstOrDefault(f => string.Equals(f.Caption, name, StringComparison.OrdinalIgnoreCase))
+            ?? (IsOnModel && ModelFields.Of(Workbook).Find(name) is { } of ? fields.FirstOrDefault(f => string.Equals(f.SourceName, of.Entry.Field(of.Level), StringComparison.OrdinalIgnoreCase)) : null);
     }
 
     /// <summary>The fields on the rows, outermost first; the values field where the data fields stand on the rows.</summary>
@@ -415,7 +430,7 @@ public sealed partial class PivotTable
             if (value != null && Workbook.Styles.TableStyle(value) == null)
                 throw new ArgumentException($"The workbook has no table style {value}.", nameof(value));
             // A table without a style has lines of its own around its cells, which one with a style has not (measured: p10).
-            if (StyleName == null != (value == null) && CacheOrNull is { HasRecords: true })
+            if (StyleName == null != (value == null) && CacheOrNull is { HasRecords: true } or { IsOnModel: true })
             {
                 if (Refusals.Protection(Sheet) != null)
                     throw new InvalidOperationException(Refusals.Protected);
@@ -587,7 +602,12 @@ public sealed partial class PivotItem
         Field = field;
         this.place = place;
         value = ValueAt(place);
+        if (field.Table.CacheOrNull is { IsOnModel: true } && field.CacheField is { } cached)
+            unique = ModelView.Names(cached).ElementAtOrDefault(Field.Definition!.Items[place].Index);
     }
+
+    /// <summary>The member of the data model: several may have the same value, as the first quarters of two years.</summary>
+    readonly string? unique;
 
     int place;
     readonly PivotValue value;
@@ -607,7 +627,8 @@ public sealed partial class PivotItem
         get
         {
             var items = Field.Definition!.Items;
-            bool Same(int at) => items[at].Type == "data" && PivotValueComparer.Instance.Equals(ValueAt(at), value);
+            var names = unique != null ? ModelView.Names(Field.CacheField!) : null;
+            bool Same(int at) => items[at].Type == "data" && (names != null ? names.ElementAtOrDefault(items[at].Index) == unique : PivotValueComparer.Instance.Equals(ValueAt(at), value));
             if ((uint)place < (uint)items.Count && Same(place))
                 return place;
             for (var p = 0; p < items.Count; p++)

@@ -118,6 +118,13 @@ public sealed partial class Query
             data.SetFlag(name, "AddedToDataModel", false);
     });
 
+    /// <summary>Writes down what a refresh gave for the data model.</summary>
+    internal void InModel(Fetched fetched)
+    {
+        Loaded(fetched, null, null, false);
+        Change(mashup => mashup.Metadata.SetFlag(name, "AddedToDataModel", true));
+    }
+
     /// <summary>Writes down that the table the query loads into has a name somebody gave it, not the query's.</summary>
     internal void Named(string table) => Change(mashup =>
     {
