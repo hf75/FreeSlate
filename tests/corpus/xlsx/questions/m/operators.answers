@@ -1,0 +1,613 @@
+{"excel":"16.0.20625","asked":"2026-12-23T10:34:48"}
+{"q":"1 + 2 * 3","a":"7"}
+{"q":"(1 + 2) * 3","a":"9"}
+{"q":"10 - 2 - 3","a":"5"}
+{"q":"100 / 10 / 5","a":"2"}
+{"q":"2 * 3 / 4","a":"1.5"}
+{"q":"1 = 1 = true","a":"true"}
+{"q":"1 = (1 = true)","a":"false"}
+{"q":"3 > 2 > 1","a":"error Expression.Error | [Operator = \"<\", Left = 1, Right = true]"}
+{"q":"3 > 2 = true","a":"true"}
+{"q":"true = 3 > 2","a":"true"}
+{"q":"1 < 2 <> false","a":"true"}
+{"q":"1 = 1 and 2 = 2","a":"true"}
+{"q":"true or false and false","a":"true"}
+{"q":"(true or false) and false","a":"false"}
+{"q":"false and error \"a\"","a":"error Expression.Error | at 0:10:0:15"}
+{"q":"true and error \"a\"","a":"error Expression.Error | at 0:9:0:14"}
+{"q":"true or error \"a\"","a":"error Expression.Error | at 0:8:0:13"}
+{"q":"false or error \"a\"","a":"error Expression.Error | at 0:9:0:14"}
+{"q":"null and error \"a\"","a":"error Expression.Error | at 0:9:0:14"}
+{"q":"null or error \"a\"","a":"error Expression.Error | at 0:8:0:13"}
+{"q":"null and false","a":"false"}
+{"q":"null and true","a":"null"}
+{"q":"null and null","a":"null"}
+{"q":"false and null","a":"false"}
+{"q":"true and null","a":"null"}
+{"q":"null or true","a":"true"}
+{"q":"null or false","a":"null"}
+{"q":"null or null","a":"null"}
+{"q":"true or null","a":"true"}
+{"q":"false or null","a":"null"}
+{"q":"1 and true","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"true and 1","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"false and 1","a":"false"}
+{"q":"\"a\" or true","a":"error Expression.Error | [Value = \"a\", Type = type logical]"}
+{"q":"true or 1","a":"true"}
+{"q":"false or 1","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"null and 1","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"null or \"a\"","a":"error Expression.Error | [Value = \"a\", Type = type logical]"}
+{"q":"not 1","a":"error Expression.Error | [Operator = \"not\", Value = 1]"}
+{"q":"not null","a":"null"}
+{"q":"not \"a\"","a":"error Expression.Error | [Operator = \"not\", Value = \"a\"]"}
+{"q":"not 1 = 1","a":"error Expression.Error | [Operator = \"not\", Value = 1]"}
+{"q":"not (1 = 1)","a":"false"}
+{"q":"not true = false","a":"true"}
+{"q":"not true and false","a":"false"}
+{"q":"not false or true","a":"true"}
+{"q":"-1 + 2","a":"1"}
+{"q":"- 2 * 3","a":"-6"}
+{"q":"-2 * -3","a":"6"}
+{"q":"1 ?? 2 = 3","a":"1"}
+{"q":"null ?? 2 = 2","a":"true"}
+{"q":"null ?? false or true","a":"true"}
+{"q":"true or null ?? 1","a":"true"}
+{"q":"false or null ?? 1","a":"1"}
+{"q":"null ?? 1 + 1","a":"2"}
+{"q":"null ?? null & \"a\"","a":"null"}
+{"q":"\"a\" & null ?? \"b\"","a":"\"b\""}
+{"q":"1 + null ?? 5","a":"5"}
+{"q":"if null ?? true then 1 else 2","a":"1"}
+{"q":"1 + 1 is number","a":"true"}
+{"q":"1 is number and true","a":"true"}
+{"q":"1 is number is logical","a":"true"}
+{"q":"1 as number as number","a":"1"}
+{"q":"1 as number is number","a":"true"}
+{"q":"1 is number as logical","a":"error Expression.Error | at 0:12:0:14"}
+{"q":"1 + 1 as number","a":"2"}
+{"q":"1 as number + 1","a":"error Expression.Error | at 0:12:0:13"}
+{"q":"1 = 1 is logical","a":"true"}
+{"q":"1 = 1 as logical","a":"true"}
+{"q":"not 1 is number","a":"error Expression.Error | [Operator = \"not\", Value = 1]"}
+{"q":"not (1 is number)","a":"false"}
+{"q":"1 is nullable number","a":"true"}
+{"q":"null is nullable number","a":"true"}
+{"q":"null is null","a":"true"}
+{"q":"null is any","a":"true"}
+{"q":"null is anynonnull","a":"false"}
+{"q":"1 is any","a":"true"}
+{"q":"1 is anynonnull","a":"true"}
+{"q":"1 is none","a":"false"}
+{"q":"null is none","a":"false"}
+{"q":"1 is Int64.Type","a":"error Expression.Error | at 0:5:0:15"}
+{"q":"1 is (type number)","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"1 is type number","a":"error Expression.Error | at 0:10:0:16"}
+{"q":"1 is type","a":"false"}
+{"q":"type number is type","a":"true"}
+{"q":"(type number) is type","a":"true"}
+{"q":"1 is {number}","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"1 is nullable","a":"error Expression.Error | at 0:13:0:13"}
+{"q":"{1} is list","a":"true"}
+{"q":"[] is record","a":"true"}
+{"q":"#table({\"a\"},{}) is table","a":"true"}
+{"q":"(x) => x is function","a":"function (x as any) as any"}
+{"q":"((x) => x) is function","a":"true"}
+{"q":"#date(2024,1,1) is date","a":"true"}
+{"q":"#date(2024,1,1) is datetime","a":"false"}
+{"q":"#datetime(2024,1,1,0,0,0) is date","a":"false"}
+{"q":"1 as text","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"null as text","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"null as nullable text","a":"null"}
+{"q":"\"a\" as number","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"{1} as record","a":"error Expression.Error | [Value = {1}, Type = type record]"}
+{"q":"1 as any","a":"1"}
+{"q":"null as anynonnull","a":"error Expression.Error | [Value = null, Type = type anynonnull]"}
+{"q":"1 as none","a":"error Expression.Error | [Value = 1, Type = type none]"}
+{"q":"1 as logical","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"1 meta [a=1] + 1","a":"2"}
+{"q":"Value.Metadata(1 meta [a=1] meta [b=2])","a":"[a = 1, b = 2]"}
+{"q":"Value.Metadata((1 meta [a=1]) meta [a=2])","a":"[a = 2]"}
+{"q":"Value.Metadata(-1 meta [a=1])","a":"[a = 1]"}
+{"q":"Value.Metadata(- 1 meta [a=1])","a":"[a = 1]"}
+{"q":"2 * 3 meta [a=1]","a":"6"}
+{"q":"Value.Metadata((2 * 3) meta [a=1])","a":"[a = 1]"}
+{"q":"\"a\" & \"b\" meta [a=1]","a":"\"ab\""}
+{"q":"\"a\" meta [b = \"x\"] & \"c\"","a":"\"ac\""}
+{"q":"1 meta [a=1] = 1","a":"true"}
+{"q":"{1 meta [a=1]} = {1}","a":"true"}
+{"q":"1 + 1.5","a":"2.5"}
+{"q":"1 + null","a":"null"}
+{"q":"null + 1","a":"null"}
+{"q":"null + null","a":"null"}
+{"q":"null + \"a\"","a":"error Expression.Error | [Operator = \"+\", Left = \"a\", Right = null]"}
+{"q":"\"a\" + null","a":"error Expression.Error | [Operator = \"+\", Left = \"a\", Right = null]"}
+{"q":"1 + \"1\"","a":"error Expression.Error | [Operator = \"+\", Left = 1, Right = \"1\"]"}
+{"q":"\"1\" + \"1\"","a":"error Expression.Error | [Operator = \"+\", Left = \"1\", Right = \"1\"]"}
+{"q":"1 + true","a":"error Expression.Error | [Operator = \"+\", Left = 1, Right = true]"}
+{"q":"true + true","a":"error Expression.Error | [Operator = \"+\", Left = true, Right = true]"}
+{"q":"1 + {1}","a":"error Expression.Error | [Operator = \"+\", Left = 1, Right = {1}]"}
+{"q":"{1} + {2}","a":"error Expression.Error | [Operator = \"+\", Left = {1}, Right = {2}]"}
+{"q":"[a=1] + [b=2]","a":"error Expression.Error | [Operator = \"+\", Left = [a = 1], Right = [b = 2]]"}
+{"q":"1 + #date(2024,1,1)","a":"error Expression.Error | [Operator = \"+\", Left = 1, Right = date 2024-01-01]"}
+{"q":"1 - null","a":"null"}
+{"q":"null - 1","a":"null"}
+{"q":"null - \"a\"","a":"error Expression.Error | [Operator = \"-\", Left = \"a\", Right = null]"}
+{"q":"null - #date(2024,1,1)","a":"null"}
+{"q":"1 * null","a":"null"}
+{"q":"null * null","a":"null"}
+{"q":"null * \"a\"","a":"error Expression.Error | [Operator = \"*\", Left = \"a\", Right = null]"}
+{"q":"1 / null","a":"null"}
+{"q":"null / 0","a":"null"}
+{"q":"null / \"a\"","a":"error Expression.Error | [Operator = \"/\", Left = \"a\", Right = null]"}
+{"q":"1 / 0","a":"#infinity"}
+{"q":"-1 / 0","a":"-#infinity"}
+{"q":"0 / 0","a":"#nan"}
+{"q":"0.0 / 0.0","a":"#nan"}
+{"q":"1.0 / 0.0","a":"#infinity"}
+{"q":"#infinity - #infinity","a":"#nan"}
+{"q":"#infinity * 0","a":"#nan"}
+{"q":"#infinity / #infinity","a":"#nan"}
+{"q":"#nan + 1","a":"#nan"}
+{"q":"7 / 2","a":"3.5"}
+{"q":"1 / 3","a":"0.33333333333333331"}
+{"q":"2 / 3","a":"0.66666666666666663"}
+{"q":"1.1 * 1.1","a":"1.2100000000000002"}
+{"q":"1.1 + 2.2","a":"3.3000000000000003"}
+{"q":"0.1 * 3","a":"0.30000000000000004"}
+{"q":"0.3 - 0.1","a":"0.19999999999999998"}
+{"q":"1e308 * 10","a":"#infinity"}
+{"q":"-1e308 * 10","a":"-#infinity"}
+{"q":"1e-308 / 1e10","a":"9.9999874849559983E-319"}
+{"q":"1e-320 / 1e10","a":"0"}
+{"q":"9007199254740992 + 1","a":"9007199254740992"}
+{"q":"9007199254740993 + 0","a":"9007199254740992"}
+{"q":"9007199254740993 * 1","a":"9007199254740992"}
+{"q":"12345678901234567890 + 1","a":"12345678901234600000"}
+{"q":"2147483647 + 1","a":"2147483648"}
+{"q":"9223372036854775807 + 1","a":"9223372036854780000"}
+{"q":"0.12345678901234567890123 + 0","a":"0.12345678901234568"}
+{"q":"-9007199254740993","a":"-9007199254740993"}
+{"q":"-(9007199254740993)","a":"-9007199254740993"}
+{"q":"+9007199254740993","a":"9007199254740993"}
+{"q":"-0","a":"0"}
+{"q":"1 / -0","a":"#infinity"}
+{"q":"1 / (0 * -1)","a":"-#infinity"}
+{"q":"1 / -0.0","a":"-#infinity"}
+{"q":"0.0 = -0.0","a":"true"}
+{"q":"\"a\" & \"b\"","a":"\"ab\""}
+{"q":"\"a\" & null","a":"null"}
+{"q":"null & \"a\"","a":"null"}
+{"q":"null & null","a":"null"}
+{"q":"\"a\" & 1","a":"error Expression.Error | [Operator = \"&\", Left = \"a\", Right = 1]"}
+{"q":"1 & \"a\"","a":"error Expression.Error | [Operator = \"&\", Left = 1, Right = \"a\"]"}
+{"q":"1 & 2","a":"error Expression.Error | [Operator = \"&\", Left = 1, Right = 2]"}
+{"q":"\"\" & \"\"","a":"\"\""}
+{"q":"{1} & {2}","a":"{1, 2}"}
+{"q":"{1} & null","a":"error Expression.Error | [Operator = \"&\", Left = {1}, Right = null]"}
+{"q":"null & {1}","a":"error Expression.Error | [Operator = \"&\", Left = {1}, Right = null]"}
+{"q":"{} & {}","a":"{}"}
+{"q":"{1} & \"a\"","a":"error Expression.Error | [Operator = \"&\", Left = {1}, Right = \"a\"]"}
+{"q":"{error \"a\"} & {1}","a":"{error Expression.Error | a | null, 1}"}
+{"q":"[a=1] & [b=2]","a":"[a = 1, b = 2]"}
+{"q":"[a=1,b=2] & [a=3]","a":"[a = 3, b = 2]"}
+{"q":"[a=1,b=2] & [c=4,a=3]","a":"[a = 3, b = 2, c = 4]"}
+{"q":"[a=1] & null","a":"error Expression.Error | [Operator = \"&\", Left = [a = 1], Right = null]"}
+{"q":"null & [a=1]","a":"error Expression.Error | [Operator = \"&\", Left = [a = 1], Right = null]"}
+{"q":"[a=error \"x\"] & [b=1]","a":"[a = error Expression.Error | x | null, b = 1]"}
+{"q":"[a=1] & {1}","a":"error Expression.Error | [Operator = \"&\", Left = [a = 1], Right = {1}]"}
+{"q":"#table({\"a\",\"b\"},{{1,2}}) & #table({\"b\",\"c\"},{{3,4}})","a":"table [a = any, b = any, c = any] {{1, 2, null}, {null, 3, 4}}"}
+{"q":"#table({\"a\"},{{1}}) & null","a":"error Expression.Error | [Operator = \"&\", Left = table [a = any] {{1}}, Right = null]"}
+{"q":"#table(type table [a=number],{{1}}) & #table(type table [a=text],{{\"x\"}})","a":"table [a = any] {{1}, {\"x\"}}"}
+{"q":"#table(type table [a=number],{{1}}) & #table(type table [a=number],{{2}})","a":"table [a = number] {{1}, {2}}"}
+{"q":"#table(type table [a=number],{{1}}) & #table(type table [b=text],{{\"x\"}})","a":"table [a = nullable number, b = nullable text] {{1, null}, {null, \"x\"}}"}
+{"q":"#date(2024,1,2) & #time(3,4,5)","a":"datetime 2024-01-02 03:04:05"}
+{"q":"#time(3,4,5) & #date(2024,1,2)","a":"datetime 2024-01-02 03:04:05"}
+{"q":"#date(2024,1,2) & null","a":"null"}
+{"q":"null & #time(3,4,5)","a":"null"}
+{"q":"#date(2024,1,2) & #duration(0,1,0,0)","a":"error Expression.Error | [Operator = \"&\", Left = date 2024-01-02, Right = duration 01:00:00]"}
+{"q":"#datetime(2024,1,2,3,4,5) & #time(1,1,1)","a":"error Expression.Error | [Operator = \"&\", Left = datetime 2024-01-02 03:04:05, Right = time 01:01:01]"}
+{"q":"#binary({1}) & #binary({2})","a":"error Expression.Error | [Operator = \"&\", Left = binary 01, Right = binary 02]"}
+{"q":"true & false","a":"error Expression.Error | [Operator = \"&\", Left = true, Right = false]"}
+{"q":"1 = 1.0","a":"true"}
+{"q":"1 = \"1\"","a":"false"}
+{"q":"1 = true","a":"false"}
+{"q":"1 = null","a":"false"}
+{"q":"null = null","a":"true"}
+{"q":"null = false","a":"false"}
+{"q":"null <> null","a":"false"}
+{"q":"1 <> null","a":"true"}
+{"q":"#nan = #nan","a":"false"}
+{"q":"#nan <> #nan","a":"true"}
+{"q":"{#nan} = {#nan}","a":"false"}
+{"q":"\"a\" = \"A\"","a":"false"}
+{"q":"\"a\" = \"a\"","a":"true"}
+{"q":"\"ß\" = \"ss\"","a":"false"}
+{"q":"\"é\" = \"e#(0301)\"","a":"false"}
+{"q":"#date(2024,1,1) = #date(2024,1,1)","a":"true"}
+{"q":"#date(2024,1,1) = #datetime(2024,1,1,0,0,0)","a":"false"}
+{"q":"#datetimezone(2024,1,1,12,0,0,1,0) = #datetimezone(2024,1,1,11,0,0,0,0)","a":"true"}
+{"q":"#datetimezone(2024,1,1,12,0,0,1,0) = #datetimezone(2024,1,1,12,0,0,0,0)","a":"false"}
+{"q":"#duration(1,0,0,0) = #duration(0,24,0,0)","a":"true"}
+{"q":"#time(24,0,0) = #time(0,0,0)","a":"false"}
+{"q":"#binary({1,2}) = #binary({1,2})","a":"true"}
+{"q":"#binary({1,2}) = #binary({1,3})","a":"false"}
+{"q":"{1,2} = {1,2}","a":"true"}
+{"q":"{1,2} = {2,1}","a":"false"}
+{"q":"{1,2} = {1,2,3}","a":"false"}
+{"q":"{} = {}","a":"true"}
+{"q":"{null} = {null}","a":"true"}
+{"q":"{{1}} = {{1}}","a":"true"}
+{"q":"{1,\"a\"} = {1,\"a\"}","a":"true"}
+{"q":"{error \"a\"} = {1}","a":"error Expression.Error | a | null"}
+{"q":"{1, error \"a\"} = {2, error \"a\"}","a":"false"}
+{"q":"{1} <> {1}","a":"false"}
+{"q":"[a=1,b=2] = [b=2,a=1]","a":"true"}
+{"q":"[a=1,b=2] = [a=1]","a":"false"}
+{"q":"[] = []","a":"true"}
+{"q":"[a=1] = [A=1]","a":"false"}
+{"q":"[a=1] <> [a=1]","a":"false"}
+{"q":"[a=error \"x\"] = [a=1]","a":"error Expression.Error | x | null"}
+{"q":"#table({\"a\",\"b\"},{{1,2}}) = #table({\"a\",\"b\"},{{1,2}})","a":"true"}
+{"q":"#table({\"a\",\"b\"},{{1,2}}) = #table({\"b\",\"a\"},{{2,1}})","a":"true"}
+{"q":"#table({\"a\",\"b\"},{{1,2}}) = #table({\"a\",\"c\"},{{1,2}})","a":"false"}
+{"q":"#table({\"a\"},{{1},{2}}) = #table({\"a\"},{{2},{1}})","a":"false"}
+{"q":"#table(type table [a=number],{{1}}) = #table({\"a\"},{{1}})","a":"true"}
+{"q":"let f = (x) => x in f = f","a":"true"}
+{"q":"((x) => x) = ((x) => x)","a":"false"}
+{"q":"List.Count = List.Count","a":"true"}
+{"q":"List.Count = List.Sum","a":"false"}
+{"q":"type number = type number","a":"true"}
+{"q":"type nullable number = type nullable number","a":"true"}
+{"q":"type list = type {any}","a":"true"}
+{"q":"type record = type [...]","a":"true"}
+{"q":"let t = type {number} in t = t","a":"true"}
+{"q":"type table = type table","a":"true"}
+{"q":"type function = type function","a":"true"}
+{"q":"1 < 2","a":"true"}
+{"q":"2 < 1","a":"false"}
+{"q":"1 <= 1","a":"true"}
+{"q":"1 >= 2","a":"false"}
+{"q":"\"a\" < \"b\"","a":"true"}
+{"q":"\"a\" < \"B\"","a":"false"}
+{"q":"\"Z\" < \"a\"","a":"true"}
+{"q":"\"a\" < \"ä\"","a":"true"}
+{"q":"\"a\" <= \"a\"","a":"true"}
+{"q":"\"\" < \"a\"","a":"true"}
+{"q":"\"ab\" < \"abc\"","a":"true"}
+{"q":"\"a\" > \"aa\"","a":"false"}
+{"q":"false < true","a":"true"}
+{"q":"true < false","a":"false"}
+{"q":"true >= true","a":"true"}
+{"q":"null < 1","a":"null"}
+{"q":"1 < null","a":"null"}
+{"q":"null <= null","a":"null"}
+{"q":"null > \"a\"","a":"null"}
+{"q":"null < null","a":"null"}
+{"q":"null < {1}","a":"error Expression.Error | [Operator = \">\", Left = {1}, Right = null]"}
+{"q":"{1} < null","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = null]"}
+{"q":"1 < \"a\"","a":"error Expression.Error | [Operator = \"<\", Left = \"a\", Right = 1]"}
+{"q":"\"a\" < 1","a":"error Expression.Error | [Operator = \"<\", Left = 1, Right = \"a\"]"}
+{"q":"1 < true","a":"error Expression.Error | [Operator = \"<\", Left = true, Right = 1]"}
+{"q":"{1} < {2}","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = {2}]"}
+{"q":"[a=1] < [a=2]","a":"error Expression.Error | [Operator = \"<\", Left = [a = 1], Right = [a = 2]]"}
+{"q":"#nan < 1","a":"true"}
+{"q":"#nan > 1","a":"false"}
+{"q":"#nan <= #nan","a":"true"}
+{"q":"1 < #infinity","a":"true"}
+{"q":"-#infinity < -1e308","a":"true"}
+{"q":"#date(2024,1,1) < #date(2024,1,2)","a":"true"}
+{"q":"#date(2024,1,1) < #datetime(2024,1,2,0,0,0)","a":"error Expression.Error | [Operator = \"<\", Left = datetime 2024-01-02 00:00:00, Right = date 2024-01-01]"}
+{"q":"#time(1,0,0) < #time(2,0,0)","a":"true"}
+{"q":"#datetime(2024,1,1,1,0,0) < #datetime(2024,1,1,2,0,0)","a":"true"}
+{"q":"#datetimezone(2024,1,1,12,0,0,2,0) < #datetimezone(2024,1,1,11,0,0,0,0)","a":"true"}
+{"q":"#datetimezone(2024,1,1,12,0,0,1,0) <= #datetimezone(2024,1,1,11,0,0,0,0)","a":"true"}
+{"q":"#duration(0,1,0,0) < #duration(0,0,61,0)","a":"true"}
+{"q":"#binary({1}) < #binary({2})","a":"true"}
+{"q":"#binary({1}) < #binary({1,0})","a":"true"}
+{"q":"#binary({2}) < #binary({1,0})","a":"false"}
+{"q":"type number < type text","a":"error Expression.Error | [Operator = \"<\", Left = type number, Right = type text]"}
+{"q":"List.Count < List.Sum","a":"error Expression.Error | [Operator = \"<\", Left = function (list as list) as number, Right = function (list as list, optional precision as nullable number) as any]"}
+{"q":"#table({\"a\"},{}) < #table({\"a\"},{})","a":"error Expression.Error | [Operator = \"<\", Left = table [a = any] {}, Right = table [a = any] {}]"}
+{"q":"#date(2024,1,31) + #duration(1,0,0,0)","a":"date 2024-02-01"}
+{"q":"#duration(1,0,0,0) + #date(2024,1,31)","a":"date 2024-02-01"}
+{"q":"#date(2024,1,31) + #duration(0,36,0,0)","a":"date 2024-02-01"}
+{"q":"#date(2024,1,31) - #duration(0,1,0,0)","a":"date 2024-01-30"}
+{"q":"#date(2024,1,31) - #duration(0,24,0,0)","a":"date 2024-01-30"}
+{"q":"#date(2024,1,31) - #duration(1,1,0,0)","a":"date 2024-01-29"}
+{"q":"#date(2024,1,31) - #date(2024,1,1)","a":"duration 30.00:00:00"}
+{"q":"#date(2024,1,1) - #date(2024,1,31)","a":"duration -30.00:00:00"}
+{"q":"#date(2024,1,31) - #datetime(2024,1,1,0,0,0)","a":"error Expression.Error | [Operator = \"-\", Left = date 2024-01-31, Right = datetime 2024-01-01 00:00:00]"}
+{"q":"#date(9999,12,31) + #duration(1,0,0,0)","a":"error Expression.Error | null"}
+{"q":"#date(1,1,1) - #duration(1,0,0,0)","a":"error Expression.Error | null"}
+{"q":"#date(2024,1,31) + #date(2024,1,31)","a":"error Expression.Error | [Operator = \"+\", Left = date 2024-01-31, Right = date 2024-01-31]"}
+{"q":"#date(2024,1,31) + null","a":"null"}
+{"q":"null + #date(2024,1,31)","a":"null"}
+{"q":"#date(2024,1,31) - null","a":"null"}
+{"q":"null - #duration(1,0,0,0)","a":"null"}
+{"q":"#date(2024,1,31) * 2","a":"error Expression.Error | [Operator = \"*\", Left = date 2024-01-31, Right = 2]"}
+{"q":"#datetime(2024,1,31,12,0,0) + #duration(0,12,0,1.5)","a":"datetime 2024-02-01 00:00:01.5"}
+{"q":"#datetime(2024,1,31,12,0,0) - #duration(31,0,0,0)","a":"datetime 2023-12-31 12:00:00"}
+{"q":"#datetime(2024,1,31,12,0,0) - #datetime(2024,1,1,0,0,0)","a":"duration 30.12:00:00"}
+{"q":"#datetimezone(2024,1,31,12,0,0,1,0) + #duration(0,12,0,0)","a":"datetimezone 2024-02-01 00:00:00+01:00"}
+{"q":"#datetimezone(2024,1,31,12,0,0,1,0) - #datetimezone(2024,1,31,12,0,0,0,0)","a":"duration -01:00:00"}
+{"q":"#time(23,0,0) + #duration(0,2,0,0)","a":"time 01:00:00"}
+{"q":"#time(1,0,0) - #duration(0,2,0,0)","a":"time 23:00:00"}
+{"q":"#time(8,0,0) + #duration(30,5,0,0)","a":"time 13:00:00"}
+{"q":"#time(1,0,0) - #time(2,30,0)","a":"duration -01:30:00"}
+{"q":"#time(1,0,0) + #time(2,30,0)","a":"error Expression.Error | [Operator = \"+\", Left = time 01:00:00, Right = time 02:30:00]"}
+{"q":"#duration(2,1,0,15.1) + #duration(0,1,30,45.3)","a":"duration 2.02:31:00.4000000"}
+{"q":"#duration(1,2,30,0) - #duration(0,0,0,30.45)","a":"duration 1.02:29:29.5500000"}
+{"q":"#duration(2,1,0,15.1) * 2","a":"duration 4.02:00:30.2000000"}
+{"q":"2 * #duration(2,1,0,15.1)","a":"duration 4.02:00:30.2000000"}
+{"q":"#duration(1,0,0,0) * 1.5","a":"duration 1.12:00:00"}
+{"q":"#duration(1,0,0,0) * #duration(1,0,0,0)","a":"error Expression.Error | [Operator = \"*\", Left = duration 1.00:00:00, Right = duration 1.00:00:00]"}
+{"q":"#duration(1,0,0,0) * null","a":"null"}
+{"q":"null * #duration(1,0,0,0)","a":"null"}
+{"q":"#duration(1,0,0,0) / 3","a":"duration 08:00:00"}
+{"q":"#duration(1,0,0,0) / #duration(0,1,0,0)","a":"24"}
+{"q":"#duration(1,0,0,0) / 0","a":"error Expression.Error | null"}
+{"q":"#duration(1,0,0,0) / #duration(0,0,0,0)","a":"#infinity"}
+{"q":"1 / #duration(1,0,0,0)","a":"error Expression.Error | [Operator = \"/\", Left = 1, Right = duration 1.00:00:00]"}
+{"q":"#duration(1,0,0,0) / null","a":"null"}
+{"q":"#duration(10675199,2,48,5.4775807) + #duration(0,0,0,1)","a":"error Expression.Error | null"}
+{"q":"#duration(1,0,0,0) * 1e20","a":"error Expression.Error | null"}
+{"q":"-#duration(1,2,3,4)","a":"duration -1.02:03:04"}
+{"q":"+#duration(1,2,3,4)","a":"duration 1.02:03:04"}
+{"q":"-#date(2024,1,1)","a":"error Expression.Error | [Operator = \"-\", Value = date 2024-01-01]"}
+{"q":"+#date(2024,1,1)","a":"error Expression.Error | [Operator = \"+\", Value = date 2024-01-01]"}
+{"q":"-\"a\"","a":"error Expression.Error | [Operator = \"-\", Value = \"a\"]"}
+{"q":"+\"a\"","a":"error Expression.Error | [Operator = \"+\", Value = \"a\"]"}
+{"q":"-null","a":"null"}
+{"q":"+null","a":"null"}
+{"q":"-true","a":"error Expression.Error | [Operator = \"-\", Value = true]"}
+{"q":"-{1}","a":"error Expression.Error | [Operator = \"-\", Value = {1}]"}
+{"q":"+true","a":"error Expression.Error | [Operator = \"+\", Value = true]"}
+{"q":"{1,2}{0}","a":"1"}
+{"q":"{1,2}{1.0}","a":"2"}
+{"q":"{1,2}{1.5}","a":"error Expression.Error | 1.5"}
+{"q":"{1,2}{-1}","a":"error Expression.Error | [Value = {1, 2}, Index = -1]"}
+{"q":"{1,2}{2}","a":"error Expression.Error | {1, 2}"}
+{"q":"{1,2}{2}?","a":"null"}
+{"q":"{1,2}{-1}?","a":"error Expression.Error | [Value = {1, 2}, Index = -1]"}
+{"q":"{1,2}{null}","a":"error Expression.Error | [Value = {1, 2}, Index = null]"}
+{"q":"{1,2}{\"a\"}","a":"error Expression.Error | [Value = {1, 2}, Index = \"a\"]"}
+{"q":"{1,2}{true}","a":"error Expression.Error | [Value = {1, 2}, Index = true]"}
+{"q":"null{0}","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"null{0}?","a":"null"}
+{"q":"\"abc\"{0}","a":"error Expression.Error | [Value = \"abc\", Type = type list]"}
+{"q":"1{0}","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"[a=1]{0}","a":"error Expression.Error | [Value = [a = 1], Type = type list]"}
+{"q":"{1, error \"a\", 3}{2}","a":"3"}
+{"q":"{1, error \"a\", 3}{1}","a":"error Expression.Error | a | null"}
+{"q":"{1, error \"a\", 3}{1}?","a":"error Expression.Error | a | null"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){0}","a":"[A = 0, B = 1]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){2}","a":"error Expression.Error | table [A = any, B = any] {{0, 1}, {2, 1}}"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){2}?","a":"null"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[A=2]}","a":"[A = 2, B = 1]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[A=3]}","a":"error Expression.Error | [Key = [A = 3], Table = table [A = any, B = any] {{0, 1}, {2, 1}}]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[A=3]}?","a":"null"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[B=1]}","a":"error Expression.Error | [Key = [B = 1], Table = table [A = any, B = any] {{0, 1}, {2, 1}}]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[B=1]}?","a":"error Expression.Error | [Key = [B = 1], Table = table [A = any, B = any] {{0, 1}, {2, 1}}]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[C=1]}","a":"error Expression.Error | [Key = [C = 1], Table = table [A = any, B = any] {{0, 1}, {2, 1}}]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[C=1]}?","a":"null"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[A=2,B=1]}","a":"[A = 2, B = 1]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){[]}","a":"error Expression.Error | [Key = [], Table = table [A = any, B = any] {{0, 1}, {2, 1}}]"}
+{"q":"#table({\"A\"},{{0}}){[]}","a":"[A = 0]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}}){\"A\"}","a":"error Expression.Error | [Value = table [A = any, B = any] {{0, 1}, {2, 1}}, Index = \"A\"]"}
+{"q":"{[a=1],[a=2]}{[a=2]}","a":"error Expression.Error | [Value = [a = 2], Type = type number]"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[A]","a":"{0, 2}"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[C]","a":"error Expression.Error | \"C\""}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[C]?","a":"null"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[[B]]","a":"table [B = any] {{1}, {1}}"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[[B],[A]]","a":"table [B = any, A = any] {{1, 0}, {1, 2}}"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[[B],[C]]","a":"error Expression.Error | \"C\""}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[[B],[C]]?","a":"table [B = any, C = null] {{1, null}, {1, null}}"}
+{"q":"#table({\"A\",\"B\"},{{0,1},{2,1}})[[B],[B]]","a":"error Expression.Error | [Name = \"B\", Value = null]"}
+{"q":"null[a]","a":"error Expression.Error | [Value = null, Key = \"a\"]"}
+{"q":"null[a]?","a":"null"}
+{"q":"1[a]","a":"error Expression.Error | [Value = 1, Key = \"a\"]"}
+{"q":"1[a]?","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"{1}[a]","a":"error Expression.Error | [Value = {1}, Key = \"a\"]"}
+{"q":"\"a\"[a]","a":"error Expression.Error | [Value = \"a\", Key = \"a\"]"}
+{"q":"null[[a]]","a":"error Expression.Error | [Value = null, Type = type record]"}
+{"q":"null[[a]]?","a":"null"}
+{"q":"[a=1][a]?","a":"1"}
+{"q":"[a=error \"x\"][a]","a":"error Expression.Error | x | null"}
+{"q":"[a=error \"x\"][a]?","a":"error Expression.Error | x | null"}
+{"q":"[a=error \"x\", b=1][b]","a":"1"}
+{"q":"{[a=1]}[a]","a":"error Expression.Error | [Value = {[a = 1]}, Key = \"a\"]"}
+{"q":"1 > \"a\"","a":"error Expression.Error | [Operator = \"<\", Left = \"a\", Right = 1]"}
+{"q":"1 <= \"a\"","a":"error Expression.Error | [Operator = \"<\", Left = \"a\", Right = 1]"}
+{"q":"1 >= \"a\"","a":"error Expression.Error | [Operator = \"<\", Left = \"a\", Right = 1]"}
+{"q":"\"a\" > 1","a":"error Expression.Error | [Operator = \"<\", Left = 1, Right = \"a\"]"}
+{"q":"{1} > {2}","a":"error Expression.Error | [Operator = \">\", Left = {1}, Right = {2}]"}
+{"q":"{1} <= {2}","a":"error Expression.Error | [Operator = \"<=\", Left = {1}, Right = {2}]"}
+{"q":"{1} >= {2}","a":"error Expression.Error | [Operator = \">=\", Left = {1}, Right = {2}]"}
+{"q":"{1} > null","a":"error Expression.Error | [Operator = \">\", Left = {1}, Right = null]"}
+{"q":"{1} <= null","a":"error Expression.Error | [Operator = \"<=\", Left = {1}, Right = null]"}
+{"q":"{1} >= null","a":"error Expression.Error | [Operator = \">=\", Left = {1}, Right = null]"}
+{"q":"null > {1}","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = null]"}
+{"q":"null <= {1}","a":"error Expression.Error | [Operator = \">=\", Left = {1}, Right = null]"}
+{"q":"null >= {1}","a":"error Expression.Error | [Operator = \"<=\", Left = {1}, Right = null]"}
+{"q":"null > null","a":"null"}
+{"q":"null >= null","a":"null"}
+{"q":"[a=1] > 1","a":"error Expression.Error | [Operator = \">\", Left = [a = 1], Right = 1]"}
+{"q":"1 > [a=1]","a":"error Expression.Error | [Operator = \"<\", Left = [a = 1], Right = 1]"}
+{"q":"1 < {1}","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = 1]"}
+{"q":"{1} < 1","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = 1]"}
+{"q":"#date(2024,1,1) > #time(1,1,1)","a":"error Expression.Error | [Operator = \"<\", Left = time 01:01:01, Right = date 2024-01-01]"}
+{"q":"#date(2024,1,1) >= #date(2024,1,1)","a":"true"}
+{"q":"type number > type number","a":"error Expression.Error | [Operator = \">\", Left = type number, Right = type number]"}
+{"q":"type number <= type number","a":"error Expression.Error | [Operator = \"<=\", Left = type number, Right = type number]"}
+{"q":"List.Count < List.Count","a":"error Expression.Error | [Operator = \"<\", Left = function (list as list) as number, Right = function (list as list) as number]"}
+{"q":"#nan >= 1","a":"false"}
+{"q":"#nan >= #nan","a":"true"}
+{"q":"#nan > #nan","a":"false"}
+{"q":"#nan < #nan","a":"false"}
+{"q":"1 > #nan","a":"true"}
+{"q":"-#infinity < #nan","a":"false"}
+{"q":"#nan = null","a":"false"}
+{"q":"null = #nan","a":"false"}
+{"q":"0 < -0.0","a":"false"}
+{"q":"0 <= -0.0","a":"true"}
+{"q":"0.1 + 0.2 = 0.3","a":"false"}
+{"q":"0.30000000000000004 = 0.1 + 0.2","a":"true"}
+{"q":"9007199254740993 < 9007199254740992","a":"false"}
+{"q":"9007199254740993 <> 9007199254740992","a":"false"}
+{"q":"0.1234567890123456789 = 0.1234567890123456788","a":"true"}
+{"q":"12345678901234567890 = 12345678901234567891","a":"true"}
+{"q":"12345678901234567890 < 12345678901234567891","a":"false"}
+{"q":"{9007199254740993} = {9007199254740992}","a":"true"}
+{"q":"1 meta [a=1] = 1 meta [a=2]","a":"true"}
+{"q":"\"a\" meta [a=1] = \"a\"","a":"true"}
+{"q":"{1,2} = {1,2, error \"x\"}","a":"false"}
+{"q":"{1,{2,[a={3}]}} = {1,{2,[a={3}]}}","a":"true"}
+{"q":"[a=1,b={}] = [b={},a=1]","a":"true"}
+{"q":"[a=1] = [b=1]","a":"false"}
+{"q":"[a=null] = []","a":"false"}
+{"q":"[a=null] = [b=null]","a":"false"}
+{"q":"#table({\"a\"},{}) = #table({\"b\"},{})","a":"true"}
+{"q":"#table({},{}) = #table({},{})","a":"true"}
+{"q":"#table({\"a\"},{{1}}) = #table({\"a\"},{{1},{1}})","a":"false"}
+{"q":"#table({\"a\"},{{1}}) = {[a=1]}","a":"false"}
+{"q":"{1} = [a=1]","a":"false"}
+{"q":"List.Transform({1,2}, each _) = {1,2}","a":"true"}
+{"q":"#date(2024,1,1) = null","a":"false"}
+{"q":"#datetimezone(2024,1,1,12,0,0,1,0) = #datetime(2024,1,1,12,0,0)","a":"false"}
+{"q":"#duration(0,0,0,0) = #duration(0,0,0,0)","a":"true"}
+{"q":"#duration(0,0,0,0) = 0","a":"false"}
+{"q":"#time(0,0,0) = #duration(0,0,0,0)","a":"false"}
+{"q":"#binary({}) = #binary({})","a":"true"}
+{"q":"type text = type number","a":"false"}
+{"q":"type any = type nullable anynonnull","a":"true"}
+{"q":"type null = type nullable none","a":"true"}
+{"q":"type none = type none","a":"true"}
+{"q":"type nullable text = type nullable text","a":"true"}
+{"q":"Int64.Type = Number.Type","a":"false"}
+{"q":"Int64.Type = Int32.Type","a":"false"}
+{"q":"type nullable Int64.Type = type nullable Int64.Type","a":"true"}
+{"q":"Number.Type = type number","a":"true"}
+{"q":"type function = type function () as any","a":"false"}
+{"q":"let f = each _ in f = f","a":"true"}
+{"q":"let f = each _, g = f in g = f","a":"true"}
+{"q":"let f = each _ in f = (f meta [a=1])","a":"true"}
+{"q":"let t = type {number} in t = (t meta [a=1])","a":"true"}
+{"q":"let t = type [a=number] in {t} = {t}","a":"true"}
+{"q":"let t = type [a=number] in (type nullable [a=number]) = (type nullable [a=number])","a":"false"}
+{"q":"[] & []","a":"[]"}
+{"q":"[a=1] & []","a":"[a = 1]"}
+{"q":"[] & [a=1]","a":"[a = 1]"}
+{"q":"[a=1,b=2,c=3] & [c=4,a=5,d=6]","a":"[a = 5, b = 2, c = 4, d = 6]"}
+{"q":"([a=1] meta [m=1]) & [b=2]","a":"[a = 1, b = 2]"}
+{"q":"({1} meta [m=1]) & {2}","a":"{1, 2}"}
+{"q":"(\"a\" meta [m=1]) & \"b\"","a":"\"ab\""}
+{"q":"(1 meta [m=1]) + 1","a":"2"}
+{"q":"-(1 meta [m=1])","a":"-1"}
+{"q":"+(1 meta [m=1])","a":"1"}
+{"q":"not (true meta [m=1])","a":"false"}
+{"q":"(1 meta [m=1]) ?? 2","a":"1 meta [m = 1]"}
+{"q":"null ?? (2 meta [m=1])","a":"2 meta [m = 1]"}
+{"q":"{error \"a\", 1} & {2}","a":"{error Expression.Error | a | null, 1, 2}"}
+{"q":"List.Count({error \"a\"} & {error \"b\"})","a":"2"}
+{"q":"#table({\"a\"},{{1}}) & #table({\"a\"},{})","a":"table [a = any] {{1}}"}
+{"q":"#table({\"a\"},{}) & #table({\"b\"},{})","a":"table [a = any, b = any] {}"}
+{"q":"#table({\"a\"},{{1}}) & #table({\"a\"},{{error \"x\"}})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"#table(type table [a=number],{{1}}) & #table(type table [a=nullable number],{{2}})","a":"table [a = nullable number] {{1}, {2}}"}
+{"q":"#table(type table [a=number],{{1}}) & #table({\"a\"},{{2}})","a":"table [a = any] {{1}, {2}}"}
+{"q":"#table(type table [a=Int64.Type],{{1}}) & #table(type table [a=number],{{2}})","a":"table [a = number] {{1}, {2}}"}
+{"q":"#table(type table [a=Int64.Type],{{1}}) & #table(type table [a=Int64.Type],{{2}})","a":"table [a = Int64.Type] {{1}, {2}}"}
+{"q":"#table(type table [a=Int64.Type],{{1}}) & #table(type table [a=Int32.Type],{{2}})","a":"table [a = number] {{1}, {2}}"}
+{"q":"#table(type table [a=[x=number]],{}) & #table(type table [a=[y=number]],{})","a":"table [a = [optional y = number, optional x = number]] {}"}
+{"q":"#table(type table [a={number}],{}) & #table(type table [a={text}],{})","a":"table [a = list] {}"}
+{"q":"Value.Type([a=1] & [b=2])","a":"type [a = any, b = any]"}
+{"q":"Value.Type({1} & {2})","a":"type list"}
+{"q":"Value.Type(Value.ReplaceType({1}, type {number}) & Value.ReplaceType({2}, type {number}))","a":"type {number}"}
+{"q":"Value.Type(Value.ReplaceType([a=1], type [a=number]) & [b=2])","a":"type [a = number, b = any]"}
+{"q":"Value.Type([b=2] & Value.ReplaceType([a=1], type [a=number]))","a":"type [b = any, a = number]"}
+{"q":"Value.Type(Value.ReplaceType([a=1], type [a=number]) & [a=2])","a":"type [a = any]"}
+{"q":"2147483647 * 2147483647","a":"4611686014132420608"}
+{"q":"4294967296 * 4294967296","a":"18446744073709600000"}
+{"q":"9007199254740991 + 2","a":"9007199254740992"}
+{"q":"9223372036854775807 - 1","a":"9223372036854780000"}
+{"q":"1e15 + 0.3","a":"1000000000000000.3"}
+{"q":"1e16 + 1","a":"10000000000000000"}
+{"q":"1e17 * 3","a":"300000000000000000"}
+{"q":"1e20 / 3","a":"33333333333333300000"}
+{"q":"1e18 / 7","a":"142857142857142864"}
+{"q":"1e14 / 7","a":"14285714285714.285"}
+{"q":"5e-324 / 2","a":"0"}
+{"q":"1.7976931348623157e308 + 1e292","a":"#infinity"}
+{"q":"1.5 * 2","a":"3"}
+{"q":"3 * 0.1","a":"0.30000000000000004"}
+{"q":"0.1 + 0.7","a":"0.79999999999999993"}
+{"q":"0.1 * 10","a":"1"}
+{"q":"100 * 1.1","a":"110.00000000000001"}
+{"q":"1 - 0.9","a":"0.099999999999999978"}
+{"q":"4.35 * 100","a":"434.99999999999994"}
+{"q":"1.005 * 1000","a":"1004.9999999999999"}
+{"q":"1 / 49 * 49","a":"0.99999999999999989"}
+{"q":"123456789 * 987654321","a":"121932631112635264"}
+{"q":"12345678901234567890 * 1","a":"12345678901234600000"}
+{"q":"12345678901234567890 - 12345678901234567889","a":"0"}
+{"q":"0.1234567890123456789 * 1","a":"0.12345678901234568"}
+{"q":"0.1234567890123456789 - 0.1234567890123456788","a":"0"}
+{"q":"-12345678901234567890","a":"-12345678901234567890"}
+{"q":"7 / 0.1","a":"70"}
+{"q":"0 * -1","a":"-0"}
+{"q":"0 / -1","a":"-0"}
+{"q":"-5 / 0","a":"-#infinity"}
+{"q":"1 / #infinity","a":"0"}
+{"q":"-1 / #infinity","a":"-0"}
+{"q":"#infinity + 1","a":"#infinity"}
+{"q":"#infinity - 1e308","a":"#infinity"}
+{"q":"-#infinity","a":"-#infinity"}
+{"q":"-#nan","a":"#nan"}
+{"q":"#date(2024,2,29) + #duration(366,0,0,0)","a":"date 2025-03-01"}
+{"q":"#date(2024,1,1) + #duration(-1,0,0,0)","a":"date 2023-12-31"}
+{"q":"#date(2024,1,1) - #duration(-1,0,0,0)","a":"date 2024-01-02"}
+{"q":"#date(9999,12,31) + #duration(0,23,59,59)","a":"date 9999-12-31"}
+{"q":"#date(1,1,1) - #duration(0,0,0,1)","a":"error Expression.Error | null"}
+{"q":"#datetime(9999,12,31,23,59,59) + #duration(0,0,0,1)","a":"error Expression.Error | null"}
+{"q":"#datetime(2024,1,1,0,0,0) + #duration(0,0,0,0.0000001)","a":"datetime 2024-01-01 00:00:00.0000001"}
+{"q":"#datetime(2024,1,1,0,0,0) - #duration(0,0,0,0.0000001)","a":"datetime 2023-12-31 23:59:59.9999999"}
+{"q":"#datetimezone(2024,1,1,0,0,0,0,0) - #datetime(2024,1,1,0,0,0)","a":"error Expression.Error | [Operator = \"-\", Left = datetimezone 2024-01-01 00:00:00+00:00, Right = datetime 2024-01-01 00:00:00]"}
+{"q":"#time(24,0,0) + #duration(0,0,0,0)","a":"time 00:00:00"}
+{"q":"#time(24,0,0) + #duration(0,1,0,0)","a":"time 01:00:00"}
+{"q":"#time(0,0,0) - #duration(0,0,0,1)","a":"time 23:59:59"}
+{"q":"#time(24,0,0) - #time(0,0,0)","a":"duration 00:00:00"}
+{"q":"#duration(1,0,0,0) * 0.1","a":"duration 02:24:00"}
+{"q":"#duration(0,0,0,1) / 3","a":"duration 00:00:00.3333333"}
+{"q":"#duration(0,0,0,1) * (1/3)","a":"duration 00:00:00.3333333"}
+{"q":"#duration(0,0,0,0.0000001) * 0.4","a":"duration 00:00:00"}
+{"q":"#duration(0,0,0,0.0000001) * 0.5","a":"duration 00:00:00"}
+{"q":"#duration(0,0,0,0.0000001) * 0.6","a":"duration 00:00:00"}
+{"q":"#duration(0,0,0,0.0000001) * 1.5","a":"duration 00:00:00.0000001"}
+{"q":"#duration(0,0,0,0.0000001) * -0.5","a":"duration 00:00:00"}
+{"q":"#duration(1,0,0,0) * #nan","a":"error Expression.Error | null"}
+{"q":"#duration(1,0,0,0) * #infinity","a":"error Expression.Error | null"}
+{"q":"#duration(1,0,0,0) / #infinity","a":"duration 00:00:00"}
+{"q":"#duration(0,0,0,0) / 0","a":"error Expression.Error | null"}
+{"q":"#duration(0,0,0,0) / #duration(0,0,0,0)","a":"#nan"}
+{"q":"#duration(1,0,0,0) + 1","a":"error Expression.Error | [Operator = \"+\", Left = duration 1.00:00:00, Right = 1]"}
+{"q":"1 + #duration(1,0,0,0)","a":"error Expression.Error | [Operator = \"+\", Left = 1, Right = duration 1.00:00:00]"}
+{"q":"#duration(1,0,0,0) - 1","a":"error Expression.Error | [Operator = \"-\", Left = duration 1.00:00:00, Right = 1]"}
+{"q":"#duration(1,0,0,0) + \"a\"","a":"error Expression.Error | [Operator = \"+\", Left = duration 1.00:00:00, Right = \"a\"]"}
+{"q":"\"a\" - #date(2024,1,1)","a":"error Expression.Error | [Operator = \"-\", Left = \"a\", Right = date 2024-01-01]"}
+{"q":"#date(2024,1,1) + \"a\"","a":"error Expression.Error | [Operator = \"+\", Left = date 2024-01-01, Right = \"a\"]"}
+{"q":"#time(1,0,0) + 1","a":"error Expression.Error | [Operator = \"+\", Left = time 01:00:00, Right = 1]"}
+{"q":"#date(2024,1,1) - 1","a":"error Expression.Error | [Operator = \"-\", Left = date 2024-01-01, Right = 1]"}
+{"q":"#date(2024,1,1) & #date(2024,1,1)","a":"error Expression.Error | [Operator = \"&\", Left = date 2024-01-01, Right = date 2024-01-01]"}
+{"q":"#time(1,0,0) & #time(1,0,0)","a":"error Expression.Error | [Operator = \"&\", Left = time 01:00:00, Right = time 01:00:00]"}
+{"q":"#date(2024,1,1) & #time(24,0,0)","a":"datetime 2024-01-02 00:00:00"}
+{"q":"null & 1","a":"error Expression.Error | [Operator = \"&\", Left = 1, Right = null]"}
+{"q":"1 & null","a":"error Expression.Error | [Operator = \"&\", Left = 1, Right = null]"}
+{"q":"null & true","a":"error Expression.Error | [Operator = \"&\", Left = true, Right = null]"}
+{"q":"null & #date(2024,1,1)","a":"null"}
+{"q":"#time(1,0,0) & null","a":"null"}
+{"q":"null & type number","a":"error Expression.Error | [Operator = \"&\", Left = type number, Right = null]"}
+{"q":"null & #table({\"a\"},{})","a":"error Expression.Error | [Operator = \"&\", Left = table [a = any] {}, Right = null]"}
+{"q":"type number & type number","a":"error Expression.Error | [Operator = \"&\", Left = type number, Right = type number]"}
+{"q":"(each _) & (each _)","a":"error Expression.Error | [Operator = \"&\", Left = function (_ as any) as any, Right = function (_ as any) as any]"}
+{"q":"not {1}","a":"error Expression.Error | [Operator = \"not\", Value = {1}]"}
+{"q":"not #date(2024,1,1)","a":"error Expression.Error | [Operator = \"not\", Value = date 2024-01-01]"}
+{"q":"-type number","a":"error Expression.Error | [Operator = \"-\", Value = type number]"}

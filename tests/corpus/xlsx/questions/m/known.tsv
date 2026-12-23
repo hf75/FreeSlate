@@ -1,0 +1,6 @@
+syntax.txt	0xG	Excel goes on after a wrong token and names a second place; the engine names the first
+syntax.txt	let a. = 5 in a.	Excel names both wrong names; the engine names the first
+syntax.txt	[,]	Excel names the same place twice
+syntax.txt	(x as (type number)) => x	Excel goes on after the wrong type and names a second place; the engine names the first
+syntax.txt	#!"no code"	The value Excel gives for it breaks the function that describes values; the engine gives the error the next question shows
+syntax.txt	try #!"no code"	The error is the same, but Excel's record of it has other fields than those of all other errors
