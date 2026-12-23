@@ -56,7 +56,7 @@ abstract partial class SheetPainter
         }
         // Only now all of them have been taken.
         if (any)
-            keeps ??= drawings.Pictures;
+            Keep(drawings.Pictures);
     }
 
     /// <summary>

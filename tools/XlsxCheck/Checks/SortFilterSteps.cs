@@ -75,6 +75,7 @@ public static class SortFilterSteps
                         Color = k.Fill ?? k.Font,
                         IconSet = k.IconSet,
                         Icon = k.Icon,
+                        Field = k.Field,
                         TextAsNumbers = k.Numbers,
                         CustomOrder = k.List != null ? k.List.Split(',') : k.ListNumber > 0 ? k.ListNumber <= Lists.Length ? Lists[k.ListNumber - 1]
                             : throw new NotSupportedException($"Excel's list {k.ListNumber} is not known here") : null,
@@ -143,7 +144,9 @@ public static class SortFilterSteps
     static Table TableOf(Workbook book, Step step) => book.Tables[step.Target] ?? throw new InvalidOperationException($"There is no table {step.Target}.");
 
     /// <summary>What a filter line keeps, as the engine takes it.</summary>
-    static ColumnFilter? Criteria(FilterLine line) => line.Kind switch
+    static ColumnFilter? Criteria(FilterLine line) => line.SubField is { } field ? Kept(line)?.OfField(field) : Kept(line);
+
+    static ColumnFilter? Kept(FilterLine line) => line.Kind switch
     {
         FilterLineKind.Clear => null,
         FilterLineKind.Values => ColumnFilter.Equal(line.Values.ToArray()),
@@ -208,7 +211,7 @@ public static class SortFilterSteps
                 if (i >= expected.Count)
                     break;
                 var theirs = Describe(expected[i]);
-                var mine = Describe(sheet, r, c);
+                var mine = Describe(sheet, r, c, expected[i].TryGetProperty("rich", out _));
                 var name = new CellRef(r, c).ToString();
                 if (notes.TryGetValue(name, out var note))
                     mine += " note:" + note;
@@ -239,7 +242,7 @@ public static class SortFilterSteps
     static string Describe(JsonElement cell)
     {
         var parts = new List<string> { Value(cell.GetProperty("v")) };
-        foreach (var name in new[] { "f", "fmt", "fill", "font", "note", "link" })
+        foreach (var name in new[] { "f", "rich", "fmt", "fill", "font", "note", "link" })
         {
             if (cell.TryGetProperty(name, out var part))
                 parts.Add(name + ":" + (name == "fmt" ? English(part.GetString()!) : part.GetString()));
@@ -265,8 +268,23 @@ public static class SortFilterSteps
         _ => code.Replace("$#", "\"€\"#", StringComparison.Ordinal),
     };
 
-    /// <summary>A cell of the engine as <see cref="Describe(JsonElement)"/> writes one of Excel's.</summary>
-    static string Describe(Worksheet sheet, int row, int column)
+    /// <summary>
+    /// What a cell shows that holds a rich value, a picture its alternative text; null for a plain value (see Oracle.RichText).
+    /// The newer errors are rich values to Excel always, the older ones where they say more than their name.
+    /// </summary>
+    internal static string? RichText(Worksheet sheet, int row, int column)
+    {
+        var (value, rich) = (sheet[row, column], sheet.RichValue(row, column));
+        if (value.IsError && (value.Error >= CellError.Spill || rich?.Kind == RichKind.Error))
+            return sheet.Workbook.Culture.ErrorText(value.Error);
+        return rich == null ? null : sheet.Text(row, column) is { Length: > 0 } text ? text : sheet.HasFormula(row, column) ? "" : sheet.EntryText(row, column);
+    }
+
+    /// <summary>
+    /// A cell of the engine as <see cref="Describe(JsonElement)"/> writes one of Excel's; one of the newer errors tells its text
+    /// only where the answer does (the older answers do not).
+    /// </summary>
+    static string Describe(Worksheet sheet, int row, int column, bool told)
     {
         var value = sheet[row, column];
         var parts = new List<string>
@@ -282,6 +300,8 @@ public static class SortFilterSteps
         };
         if (sheet.HasFormula(row, column) && sheet.Shown(row, column, Culture.EnUS, braces: false) is { } formula)
             parts.Add("f:" + formula);
+        if ((told || !(value.IsError && value.Error >= CellError.Spill)) && RichText(sheet, row, column) is { } rich)
+            parts.Add("rich:" + rich);
         var style = sheet.Style(row, column);
         if (style.NumberFormatCode != "General")
             parts.Add("fmt:" + NumberFormat.ToLocal(style.NumberFormatCode, Culture.EnUS));

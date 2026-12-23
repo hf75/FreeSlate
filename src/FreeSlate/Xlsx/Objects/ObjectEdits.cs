@@ -71,14 +71,14 @@ static partial class ObjectEdits
         }
     }
 
-    /// <summary>The formulas in the sheet's drawing: a shape's textlink, the range of a picture of cells.</summary>
+    /// <summary>The formulas in the sheet's drawing: a shape's textlink, the range of a picture of cells, the cell whose picture one shows (aif:imageFormula).</summary>
     static void Drawn(Worksheet sheet, Func<string?, string?> follow)
     {
         var book = sheet.Workbook;
         if (sheet.DrawingPart is not { } part || !Names(book.Package.ReadBytes(part, keep: true)) || book.Parts.Find(part) is not { } document)
             return;
         var changed = false;
-        foreach (var attribute in document.Root!.Descendants().Attributes().Where(a => a.Name.LocalName is "textlink" or "cellRange" && a.Value.Length > 0))
+        foreach (var attribute in document.Root!.Descendants().Attributes().Where(a => (a.Name.LocalName is "textlink" or "cellRange" || a.Name.LocalName == "formula" && a.Parent!.Name.LocalName == "imageFormula") && a.Value.Length > 0))
         {
             if (follow(attribute.Value) is not { } text)
                 continue;
@@ -92,7 +92,7 @@ static partial class ObjectEdits
     /// <summary>Whether a drawing's markup names cells anywhere, looked for without reading it as XML: most do not.</summary>
     static bool Names(ReadOnlySpan<byte> markup)
     {
-        foreach (var attribute in (ReadOnlySpan<string>)["textlink=\"", "cellRange=\""])
+        foreach (var attribute in (ReadOnlySpan<string>)["textlink=\"", "cellRange=\"", "formula=\""])
         {
             var sought = Encoding.ASCII.GetBytes(attribute);
             for (var rest = markup; rest.IndexOf(sought) is >= 0 and var at;)

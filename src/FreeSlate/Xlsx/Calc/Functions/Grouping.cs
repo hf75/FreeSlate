@@ -112,6 +112,7 @@ static partial class Functions
         readonly Dictionary<string, Group> plain = new(StringComparer.OrdinalIgnoreCase);
         readonly List<Group> others = [];
         readonly Dictionary<CellError, Group> errors = [];
+        Dictionary<RichValue, Group>? rich;
         Group? empty, yes, no;
 
         public Group? Find(in Value key, Culture culture) => key.Kind switch
@@ -120,6 +121,7 @@ static partial class Functions
             Kind.Logical => key.Number != 0 ? yes : no,
             Kind.Error => errors.GetValueOrDefault(key.Error),
             Kind.Text => Text(key.Text, culture),
+            Kind.Rich => rich?.GetValueOrDefault(key.Rich!),
             _ => empty,
         };
 
@@ -173,6 +175,9 @@ static partial class Functions
                         plain[key.Text] = group;
                     else
                         others.Add(group);
+                    break;
+                case Kind.Rich:
+                    (rich ??= [])[key.Rich!] = group;
                     break;
                 default:
                     empty = group;

@@ -1,3 +1,5 @@
+using FreeSlate.Xlsx.Rich;
+
 namespace FreeSlate.Xlsx.Sorting;
 
 /// <summary>
@@ -14,20 +16,28 @@ namespace FreeSlate.Xlsx.Sorting;
 /// <item>a custom list: the values that are one of its items (letters in either case alike) in the list's order before
 /// all others, which follow in their own order; descending all of it backwards;</item>
 /// <item>a color or an icon: the lines that have it first, the others after; descending the other way;</item>
+/// <item>entities, pictures and links after the texts and before the logical values, in the order <see cref="RichShown.Compare"/>
+/// says; errors that are rich values, as #FIELD! is, after the others;</item>
+/// <item>a key by a field takes the field's value (see <see cref="RichValue.Listed"/>), its name in letters of either case; numbers with a format of their own, links
+/// and pictures, which never have fields, stand among those values as themselves; what else has no such field, empty cells too, is
+/// an error, before the errors in cells that are rich values;</item>
+/// <item>with a custom list every rich value is the text it shows, a formatted number and an error, too;</item>
 /// <item>lines alike by every key keep their order, also where the key is descending.</item>
 /// </list>
 /// </summary>
 sealed class SortOrder : IComparer<int>
 {
-    /// <summary>What a cell gives a key: the kind's rank (number, text, logical, error, nothing) and the value.</summary>
-    internal readonly struct Item(byte rank, double number, string? text)
+    /// <summary>What a cell gives a key: the kind's rank (number, text, entity or picture, logical, error, nothing) and the value.</summary>
+    internal readonly struct Item(byte rank, double number, object? held)
     {
         public readonly byte Rank = rank;
         public readonly double Number = number;
-        public readonly string? Text = text;
+
+        /// <summary>A text or a rich value.</summary>
+        public readonly object? Held = held;
     }
 
-    internal const byte NumberRank = 0, TextRank = 1, LogicalRank = 2, ErrorRank = 3, EmptyRank = 4;
+    internal const byte NumberRank = 0, TextRank = 1, RichRank = 2, LogicalRank = 3, ErrorRank = 4, EmptyRank = 5;
 
     readonly Item[][] items;
     readonly SortField[] keys;
@@ -42,6 +52,14 @@ sealed class SortOrder : IComparer<int>
     /// <summary>What a value gives a key that sorts by values: its kind's rank and the value; a text read as a number where the key says so.</summary>
     internal static Item Of(CellValue value, SortField key, Workbook book)
     {
+        if (key.Field is { } field && value.Rich is not { Kind: RichKind.FormattedNumber or RichKind.Link or RichKind.Picture or RichKind.WebPicture or RichKind.Error })
+        {
+            if (value.Rich?.Listed(field, exact: false) is not { } held)
+                return new Item(ErrorRank, 0, null);
+            value = held;
+        }
+        if (value.Rich is { Kind: not RichKind.Error } rich && value.Kind == ValueKind.Error)
+            return new Item(RichRank, 0, rich);
         switch (value.Kind)
         {
             case ValueKind.Number:
@@ -53,7 +71,7 @@ sealed class SortOrder : IComparer<int>
             case ValueKind.Logical:
                 return new Item(LogicalRank, value.Logical ? 1 : 0, null);
             case ValueKind.Error:
-                return new Item(ErrorRank, 0, null);
+                return new Item(ErrorRank, value.IsRichError ? 1 : 0, null);
             default:
                 return new Item(EmptyRank, 0, null);
         }
@@ -62,6 +80,8 @@ sealed class SortOrder : IComparer<int>
     /// <summary>What a value gives a key with a custom list: the item's place in the list, or the value itself where it is none.</summary>
     internal static Item Listed(CellValue value, SortField key, Workbook book, Culture culture)
     {
+        if (value.Rich is { } rich)
+            value = CellValue.From(RichShown.Text(rich, culture, book.Date1904));
         if (value.Kind == ValueKind.Text)
         {
             var list = key.CustomOrder!;
@@ -73,7 +93,7 @@ sealed class SortOrder : IComparer<int>
         }
         // The other values after the items of the list, each kind a rank further on; the empty cells last still.
         var item = Of(value, key, book);
-        return new Item((byte)(item.Rank + 1), item.Number, item.Text);
+        return new Item((byte)(item.Rank + 1), item.Number, item.Held);
     }
 
     /// <summary>What a cell gives a key by color or icon: 0 where it has the key's, 1 where not.</summary>
@@ -96,16 +116,17 @@ sealed class SortOrder : IComparer<int>
         var last = key.On != SortOn.Values ? byte.MaxValue : key.CustomOrder != null ? EmptyRank + 1 : EmptyRank;
         if (a.Rank == last || b.Rank == last)
             return a.Rank == b.Rank ? 0 : a.Rank == last ? 1 : -1;
-        var order = a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : Value(a, b, key);
+        var order = a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : Value(a, b);
         return key.Descending ? -order : order;
     }
 
-    int Value(in Item a, in Item b, SortField key)
+    int Value(in Item a, in Item b)
     {
-        if (a.Text != null)
-            return matchCase ? Cased(a.Text, b.Text!) : culture.Compare(a.Text, b.Text!);
-        var errors = key.On == SortOn.Values && a.Rank == (key.CustomOrder != null ? ErrorRank + 1 : ErrorRank);
-        return errors ? 0 : a.Number.CompareTo(b.Number);
+        if (a.Held is string text)
+            return matchCase ? Cased(text, (string)b.Held!) : culture.Compare(text, (string)b.Held!);
+        if (a.Held is RichValue rich)
+            return RichShown.Compare(rich, (RichValue)b.Held!, culture);
+        return a.Number.CompareTo(b.Number);
     }
 
     /// <summary>

@@ -1,0 +1,48 @@
+book brought.xlsx
+# Which number format a typed formula brings along from a field: one with a format of its own kind, one only shown in a format.
+H10 op enter "=A1.Pop"
+?cells H10
+M14 op enter "=A1.Size"
+?cells M14
+R18 op enter "=@A1:A2.Size"
+?cells R18
+H22 op enter "=@A1:A2.Pop"
+?cells H22
+M26 op enter "=A1:A2.Size"
+?cells M26
+R30 op enter "=A1.Size*2"
+?cells R30
+H34 op enter "=-A1.Size"
+?cells H34
+M38 op enter "=A1.Size%"
+?cells M38
+R42 op enter "=1+A1.Size"
+?cells R42
+H46 op enter "=A1.Size&\"x\""
+?cells H46
+M50 op enter "=A1.Size=1"
+?cells M50
+R54 op enter "=XVERWEIS(21;A1:A2.Pop;A1:A2.Size)"
+?cells R54
+H58 op enter "=WENNFEHLER(A1.Size;0)"
+?cells H58
+M62 op enter "=SORTIEREN(A1:A2.Size)"
+?cells M62
+R66 op enter "=SUMME(A1.Size)"
+?cells R66
+H70 op enter "=A1.Size/A2.Size"
+?cells H70
+M74 op enter "=A1.Size^2"
+?cells M74
+R78 op enter "=(A1.Size)"
+?cells R78
+H82 op enter "=((A1.Size))*2"
+?cells H82
+M86 op enter "=A1.Size-A1.Size"
+?cells M86
+R90 op enter "=ABS(A1.Size)"
+?cells R90
+H94 op enter "=A1.Size+A2.Pop"
+?cells H94
+M98 op enter "=A2.Pop+A1.Size"
+?cells M98

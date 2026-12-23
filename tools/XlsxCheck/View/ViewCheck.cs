@@ -16,7 +16,7 @@ namespace XlsxCheck.View;
 public static class ViewCheck
 {
     /// <summary>The workbooks the check looks at without a filter: those of the window, and what cells and objects of the print check look like.</summary>
-    public static readonly string[] Probes = ["view/", "print/c-", "print/d-", "print/f-", "print/l-"];
+    public static readonly string[] Probes = ["view/", "print/c-", "print/d-", "print/f-", "print/l-", "print/v-"];
 
     public static readonly int[] Zooms = [100, 75, 130, 200];
 

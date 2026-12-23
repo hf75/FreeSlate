@@ -30,6 +30,12 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     /// </summary>
     public readonly bool Points = points;
 
+    /// <summary>
+    /// Whether a dot behind a value names a field of it (A1.Population), as where a formula is typed or given by a program:
+    /// files write a function for it.
+    /// </summary>
+    public bool Fields { get; init; } = culture != null;
+
     /// <summary>The culture whose letters and brackets name rows and columns by numbers.</summary>
     public Culture Letters => Culture ?? Culture.EnUS;
 
@@ -42,11 +48,11 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     /// <summary>The notation of the file.</summary>
     public static readonly Syntax File = new(',', '.', ';', ',');
 
-    /// <summary>The notation of the file as a program may write it: with points for the colon.</summary>
-    public static readonly Syntax FileByPoints = new(',', '.', ';', ',', null, false, true);
+    /// <summary>The notation of the file as a program may write it: with points for the colon, and one before a field.</summary>
+    public static readonly Syntax FileByPoints = new(',', '.', ';', ',', null, false, true) { Fields = true };
 
-    /// <summary>The notation of the file with cells named by numbers.</summary>
-    public static readonly Syntax FileByNumbers = new(',', '.', ';', ',', null, true);
+    /// <summary>The notation of the file with cells named by numbers, as a program writes it.</summary>
+    public static readonly Syntax FileByNumbers = new(',', '.', ';', ',', null, true) { Fields = true };
 
     /// <summary>The notation a user of a culture types formulas in.</summary>
     public static Syntax Typed(Culture culture, bool byNumbers = false, bool lotus = false) =>

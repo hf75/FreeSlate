@@ -109,10 +109,12 @@ static class SheetWriter
                 }
                 var extra = (cell.Flags & CellFlags.Extra) != 0 ? sheet.Extras.GetValueOrDefault(Grid.Key(r, c)) : null;
                 var (cm, vm) = (extra?.CellMetadata ?? 0, extra?.ValueMetadata ?? 0);
-                // What the cell's own markup cannot say stands in the workbook's metadata: that a formula is a dynamic array, which of the newer errors a value is.
+                // What the cell's own markup cannot say stands in the workbook's metadata: that a formula is a dynamic array, which rich value the cell holds, which of the newer errors a value is.
                 if (cm == 0 && (cell.Flags & CellFlags.ArrayAnchor) != 0 && sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) is { Dynamic: true })
                     cm = sheet.Workbook.Metadata.DynamicArray();
-                if (vm == 0 && cell.Kind == ValueKind.Error)
+                if (cell.Rich is { } rich)
+                    vm = sheet.Workbook.Metadata.NumberOf(rich);
+                else if (vm == 0 && cell.Kind == ValueKind.Error)
                     vm = sheet.Workbook.Metadata.ErrorValue((CellError)(byte)cell.Number);
                 if (cm != 0)
                     output.Attribute("cm", (int)cm);

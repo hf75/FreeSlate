@@ -1,0 +1,96 @@
+book formats.xlsx
+# The formats of fields among those of cells and functions, and in products (typed in German).
+H40 op enter "=B5.Pop+B1"
+?cells H40
+M44 op enter "=B1+A5.Pop"
+?cells M44
+R48 op enter "=B1*A5.Pop"
+?cells R48
+H52 op enter "=A5.Pop*B1"
+?cells H52
+M56 op enter "=A5.Pop<>1"
+?cells M56
+R60 op enter "=SUMME(A5.Pop)"
+?cells R60
+H64 op enter "=SUMME(A5.Pop)+1"
+?cells H64
+M68 op enter "=SUMME(A5.Pop)*2"
+?cells M68
+R72 op enter "=SUMME(A5.Pop)/B1"
+?cells R72
+H76 op enter "=SUMME(B1)*A5.Pop"
+?cells H76
+M80 op enter "=A5.Pop+HEUTE()"
+?cells M80
+R84 op enter "=HEUTE()+A5.Pop"
+?cells R84
+H88 op enter "=(A5.Pop=1)*1"
+?cells H88
+M92 op enter "=WENN(1;2;3)+A5.Pop"
+?cells M92
+R96 op enter "=A5.Pop+ABS(1)"
+?cells R96
+H100 op enter "=ABS(1)+A5.Pop"
+?cells H100
+M104 op enter "=A5.Pop+A5.Nope"
+?cells M104
+R108 op enter "=A5.Pop*1"
+?cells R108
+H112 op enter "=1*A5.Size"
+?cells H112
+M116 op enter "=A5.Plain*A5.Size"
+?cells M116
+R120 op enter "=A5.Pop%"
+?cells R120
+H124 op enter "=-A5.Pop*2"
+?cells H124
+M128 op enter "=A5.Size/A5.Pop"
+?cells M128
+R132 op enter "=SUMME(A5:A6.Pop)"
+?cells R132
+H136 op enter "=MITTELWERT(A5.Pop)"
+?cells H136
+M140 op enter "=SUMME(A5.Pop;1)"
+?cells M140
+R144 op enter "=SUMME(1;A5.Pop)"
+?cells R144
+H148 op enter "=A5.Pop+PI()"
+?cells H148
+M152 op enter "=A5.Pop*PI()"
+?cells M152
+R156 op enter "=A5.Pop+B1*2"
+?cells R156
+H160 op enter "=A5.Pop&A5.Size"
+?cells H160
+M164 op enter "=A5.Name&A5.Pop"
+?cells M164
+R168 op enter "=A5.Pop^2+1"
+?cells R168
+H172 op enter "=1+A5.Pop^2"
+?cells H172
+M176 op enter "=FELDWERT(A5;\"Pop\")*2"
+?cells M176
+R180 op enter "=FELDWERT(A5;\"Pop\")+1"
+?cells R180
+H184 op enter "=A6.City.Pop*2"
+?cells H184
+M188 op enter "=A5.Km+A5.Pop"
+?cells M188
+R192 op enter "=A5.Pop+A5.Km"
+?cells R192
+H196 op enter "=A5+A5.Pop"
+?cells H196
+M200 op enter "=A5.Pop/0"
+?cells M200
+R204 op enter "=WENN(A5.Pop>1;A5.Pop)"
+?cells R204
+H208 op enter "=A5.Pop>A5.Size"
+?cells H208
+M212 op enter "=C1+A5.Pop"
+?cells M212
+R216 op enter "=B5.Pop"
+?cells R216
+H220 op enter "=B5+1"
+?cells H220
+M224 op enter "=B1"
+?cells M224

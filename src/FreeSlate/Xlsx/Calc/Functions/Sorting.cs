@@ -1,4 +1,5 @@
 using System.Text;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx.Calc;
 
@@ -183,7 +184,7 @@ static partial class Functions
 
     /// <summary>
     /// The order of two values that are not empty, upwards, where SORT, SORTBY and the like put them: numbers, then
-    /// texts, then logical values, then errors in the order of their codes (#NULL! first, #N/A last); numbers as they
+    /// texts, then links, pictures and entities (see <see cref="RichShown.Compare"/>), then logical values, then errors in the order of their codes (#NULL! first, #N/A last); numbers as they
     /// are, texts as formulas compare them, without regard to case (measured).
     /// </summary>
     static int Sorted(in Value x, in Value y, Culture culture)
@@ -194,8 +195,9 @@ static partial class Functions
         return a switch
         {
             1 => culture.Compare(x.Text, y.Text),
-            3 => ((byte)x.Error).CompareTo((byte)y.Error),
-            4 => 0,
+            2 => RichShown.Compare(x.Rich!, y.Rich!, culture),
+            4 => ((byte)x.Error).CompareTo((byte)y.Error),
+            5 => 0,
             _ => x.Number.CompareTo(y.Number),
         };
 
@@ -203,9 +205,10 @@ static partial class Functions
         {
             Kind.Number => 0,
             Kind.Text => 1,
-            Kind.Logical => 2,
-            Kind.Error => 3,
-            _ => 4,
+            Kind.Rich => 2,
+            Kind.Logical => 3,
+            Kind.Error => 4,
+            _ => 5,
         };
     }
 
@@ -391,7 +394,7 @@ static partial class Functions
     /// UNIQUE(array, by column, exactly once): the distinct rows (columns) of an array in the order they first come,
     /// or those that come only once; nothing left is #CALC!. Items are alike where they are of one kind and equal:
     /// numbers to the last binary digit, texts as formulas take them for the same ("a" and "A", "ss" and "ß", not
-    /// "a " and "a"), an empty cell only to an empty cell (measured).
+    /// "a " and "a"), entities and pictures of the same content, an empty cell only to an empty cell (measured).
     /// </summary>
     static Value Unique(ref Args a)
     {
@@ -489,6 +492,9 @@ static partial class Functions
                 case Kind.Error:
                     hash.Add((byte)item.Error);
                     break;
+                case Kind.Rich:
+                    hash.Add(item.Rich);
+                    break;
                 case Kind.Text:
                     if (Ascii.IsValid(item.Text))
                         hash.Add(item.Text, StringComparer.OrdinalIgnoreCase);
@@ -513,6 +519,7 @@ static partial class Functions
                 Kind.Number or Kind.Logical => a.Number == b.Number,
                 Kind.Text => culture.Same(a.Text, b.Text),
                 Kind.Error => a.Error == b.Error,
+                Kind.Rich => a.Rich == b.Rich,
                 Kind.Empty => true,
                 _ => false,
             };

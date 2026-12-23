@@ -209,12 +209,18 @@ public sealed partial class PivotCache
     public PivotCacheField? Field(string name) =>
         Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal)) ?? Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The part of the records, as the definition's relationship names it; null where the cache keeps none.</summary>
+    static readonly XNamespace RichData = "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotRichData";
+
+    /// <summary>
+    /// The part of the records, as the definition's relationship names it; null where the cache keeps none. Where values of the
+    /// source are entities or pictures Excel keeps the records in a part older versions do not know (xprd:richInfo).
+    /// </summary>
     internal string? RecordsPart
     {
         get
         {
-            var id = (string?)Root.Attribute(XName.Get("id", RelationshipsNamespace));
+            var id = (string?)Root.Attribute(XName.Get("id", RelationshipsNamespace))
+                ?? (string?)Root.Element(Main + "extLst")?.Descendants(RichData + "richInfo").FirstOrDefault()?.Attribute(XName.Get("id", RelationshipsNamespace));
             if (id == null)
                 return null;
             var relationship = Package.Relationships(Part).FirstOrDefault(r => r.Id == id && !r.External);

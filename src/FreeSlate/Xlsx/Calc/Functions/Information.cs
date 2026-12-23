@@ -27,7 +27,7 @@ static partial class Functions
             Kind.Error => 16,
             Kind.Array => 64,
             Kind.Reference => a[0].Reference.IsSingleCell ? TypeOf(a.E.One(a[0])) : a[0].Reference.IsSimple ? 64 : 16,
-            Kind.Lambda => 128,
+            Kind.Lambda or Kind.Rich => 128,
             _ => 1,
         }, any);
         Set("ERROR.TYPE", static (ref Args a) => !a[0].IsError ? Value.NA : a[0].Error switch
@@ -95,6 +95,7 @@ static partial class Functions
         Kind.Text => 2,
         Kind.Logical => 4,
         Kind.Error => 16,
+        Kind.Rich => 128,
         _ => 1,
     };
 

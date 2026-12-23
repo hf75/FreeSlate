@@ -42,7 +42,8 @@ sealed class ChartCells
     /// <summary>The number format of the first cell, which axes take.</summary>
     public string FirstFormat { get; private set; } = "General";
 
-    public bool HasText => Filled.Exists(h => h.Value.Kind == ValueKind.Text);
+    /// <summary>Whether a cell holds a text, or an entity, a link or a picture, which are called by theirs.</summary>
+    public bool HasText => Filled.Exists(h => h.Value is { Kind: ValueKind.Text } or { Kind: ValueKind.Error, Rich: { Kind: not RichKind.Error } });
 
     /// <summary>The cells a reference names; null for one that leads to none: a sheet that is gone, another workbook, an error.</summary>
     /// <param name="sheet">The sheet the chart lies on, whose names a reference may use.</param>
@@ -216,7 +217,7 @@ sealed class ChartCells
     public static string Text(in Held held, Workbook book) => held.Value.Kind switch
     {
         ValueKind.Text => held.Value.Text,
-        _ when held.Sheet is { } sheet => sheet.Style(held.Row, held.Column).NumberFormat(book.Culture).Format(held.Value, book.Culture, book.Date1904).Text,
+        _ when held.Sheet is { } sheet => sheet.Called(held.Row, held.Column),
         _ => book.Styles.Format(0, book.Culture).Format(held.Value, book.Culture, book.Date1904).Text,
     };
 
