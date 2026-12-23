@@ -104,8 +104,11 @@ static class Refusals
         }
     }
 
+    /// <summary>The sheet's protection as it holds back whoever changes the sheet now; null for one that is not protected, and for macros where it is meant for users only.</summary>
+    internal static XElement? Protection(Worksheet sheet) => sheet.ProtectsUsersOnly && sheet.Workbook.Application is { IsRunning: true } ? null : ProtectionOf(sheet);
+
     /// <summary>The sheet's protection where the sheet is protected; null for one that is not.</summary>
-    internal static XElement? Protection(Worksheet sheet)
+    internal static XElement? ProtectionOf(Worksheet sheet)
     {
         var section = sheet.Sections.Find(s => s.Name == "sheetProtection" && s.Markup != null);
         if (section == null)

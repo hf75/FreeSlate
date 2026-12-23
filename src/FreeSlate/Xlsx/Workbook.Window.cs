@@ -61,7 +61,7 @@ public sealed partial class Workbook
         }
     }
 
-    void ToFront(Worksheet sheet)
+    void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
     {
         var index = sheets.IndexOf(sheet);
         EnsureWindow().SetAttributeValue("activeTab", index == 0 ? null : index.ToString(CultureInfo.InvariantCulture));
@@ -69,9 +69,9 @@ public sealed partial class Workbook
             activeSheet = sheet;
         // Each sheet says of itself whether its tab is selected: of several selected Excel would change all at once.
         foreach (var other in sheets)
-            other.SelectTab(other == sheet);
+            other.SelectTab(other == sheet || selected != null && selected.Contains(other));
         Touched();
-    }
+    });
 
     /// <summary>Shows or hides a sheet.</summary>
     internal void Show(Worksheet sheet, SheetVisibility visibility)

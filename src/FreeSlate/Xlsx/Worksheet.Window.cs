@@ -341,7 +341,10 @@ public sealed partial class Worksheet
     /// <summary>Brings the sheet to the front of the workbook's window; one that is hidden cannot be there.</summary>
     public void Activate() => Workbook.ActiveSheet = this;
 
-    /// <summary>Says in the sheet's own view whether its tab is the one selected.</summary>
+    /// <summary>Whether the sheet's own view says that its tab is selected.</summary>
+    internal bool IsTabSelected => HasCells && SheetSections.Flag(ViewElement, "tabSelected", false);
+
+    /// <summary>Says in the sheet's own view whether its tab is one of those selected.</summary>
     internal void SelectTab(bool selected)
     {
         if (!HasCells || SheetSections.Flag(ViewElement, "tabSelected", false) == selected)

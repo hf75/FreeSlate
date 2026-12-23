@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 
 namespace FreeSlate.Xlsx;
@@ -51,7 +52,7 @@ public sealed partial class Worksheet
         get
         {
             Load();
-            return Refusals.Protection(this) != null;
+            return Refusals.ProtectionOf(this) != null;
         }
     }
 
@@ -61,7 +62,7 @@ public sealed partial class Worksheet
         get
         {
             Load();
-            if (Refusals.Protection(this) is not { } protection)
+            if (Refusals.ProtectionOf(this) is not { } protection)
                 return (SheetAllowances)((1 << Allowed.Length) - 1);
             return Allowed.Where(a => !SheetSections.Flag(protection, a.Name, a.Forbidden)).Aggregate(SheetAllowances.None, (all, a) => all | a.Allowance);
         }
@@ -79,6 +80,62 @@ public sealed partial class Worksheet
         return Refusals.Protection(this) == null || !Style(row, column).Protection.Locked;
     }
 
+    /// <summary>Whether a user may change every cell of a range (see <see cref="CanEdit(int, int)"/>).</summary>
+    public bool CanEdit(RangeRef range)
+    {
+        Check(range.Row, range.Column);
+        Check(range.LastRow, range.LastColumn);
+        Load();
+        if (Refusals.Protection(this) == null)
+            return true;
+        // Cells the sheet does not have look as their row does, where it has a format of its own, else as their column.
+        var formats = Workbook.Styles;
+        bool? columns = null;
+        for (var r = range.Row; r <= range.LastRow; r++)
+        {
+            var line = r < Cells.RowCount ? Cells.Row(r) : null;
+            var held = 0;
+            for (var i = 0; line != null && i < line.Count; i++)
+            {
+                if (line.Cells[i].Column < range.Column || line.Cells[i].Column > range.LastColumn)
+                    continue;
+                held++;
+                if (formats.CellFormat(line.Cells[i].Style).Protection.Locked)
+                    return false;
+            }
+            if (held == range.Columns)
+                continue;
+            if (line != null && (line.Flags & RowFlags.CustomFormat) != 0)
+            {
+                if (formats.CellFormat(line.Style).Protection.Locked)
+                    return false;
+                continue;
+            }
+            if (line == null || held == 0)
+            {
+                columns ??= Enumerable.Range(range.Column, range.Columns).All(c => !formats.CellFormat(Column(c)?.Style ?? 0).Protection.Locked);
+                if (columns == false)
+                    return false;
+                // Below its last row all rows of the sheet are alike.
+                if (r >= Cells.RowCount)
+                    break;
+                continue;
+            }
+            for (var c = range.Column; c <= range.LastColumn; c++)
+            {
+                if (formats.CellFormat(FormatIndex(r, c)).Protection.Locked)
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Whether the protection holds back users and the program that works for them, but no macros: what a macro asks for when it protects the sheet (UserInterfaceOnly), so that it can go on
+    /// itself. No file says it: the next time the workbook is opened the protection holds for macros too, as in Excel.
+    /// </summary>
+    internal bool ProtectsUsersOnly { get; set; }
+
     /// <summary>
     /// Protects the sheet: its locked cells cannot be changed, and nothing else that is not allowed. A password is asked
     /// for to take the protection away; it does not encrypt the file. A sheet protected with one already refuses.
@@ -87,7 +144,7 @@ public sealed partial class Worksheet
     {
         RangeEditor.Ready(this);
         Refusals.Unshared(Workbook);
-        if (Refusals.Protection(this) is { } there && Passwords.Has(there, ""))
+        if (Refusals.ProtectionOf(this) is { } there && Passwords.Has(there, ""))
             throw new InvalidOperationException("The sheet is protected with a password already.");
         SheetSections.Change(this, "sheetProtection", protection =>
         {
@@ -105,7 +162,7 @@ public sealed partial class Worksheet
     public void Unprotect(string? password = null)
     {
         Load();
-        if (Refusals.Protection(this) is not { } protection)
+        if (Refusals.ProtectionOf(this) is not { } protection)
             return;
         Refusals.Unshared(Workbook);
         Passwords.Check(protection, password, "", "algorithmName", "hashValue", "saltValue", "spinCount");

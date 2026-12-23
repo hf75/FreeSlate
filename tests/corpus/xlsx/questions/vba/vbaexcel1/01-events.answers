@@ -1,0 +1,376 @@
+# hash=53B5C915E082248C excel=16.0.20625 asked=2026-12-23
+== ValueEntered
+app AfterCalculate
+sheet Change B2
+book SheetChange first B2
+app SheetChange first B2
+== SameValueEntered
+app AfterCalculate
+sheet Change B2
+book SheetChange first B2
+app SheetChange first B2
+== FormulaEntered
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+sheet Change B2
+book SheetChange first B2
+app SheetChange first B2
+== ValueReadByFormula
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+== ValueReadByFormulaElsewhere
+book SheetCalculate other
+app SheetCalculate other
+app AfterCalculate
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+== AreasEntered
+app AfterCalculate
+sheet Change A1:B2,D4
+book SheetChange first A1:B2,D4
+app SheetChange first A1:B2,D4
+== ArrayEntered
+app AfterCalculate
+sheet Change A1:C1
+book SheetChange first A1:C1
+app SheetChange first A1:C1
+== ArrayFormulaEntered
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+sheet Change A1:A3
+book SheetChange first A1:A3
+app SheetChange first A1:A3
+app AfterCalculate
+== ContentsCleared
+sheet Change A1:B2
+book SheetChange first A1:B2
+app SheetChange first A1:B2
+app AfterCalculate
+== EverythingCleared
+sheet Change A1:B2
+book SheetChange first A1:B2
+app SheetChange first A1:B2
+app AfterCalculate
+== FormatsCleared
+sheet Change A1:B2
+book SheetChange first A1:B2
+app SheetChange first A1:B2
+app AfterCalculate
+== Formatted
+nothing
+== CellsInserted
+sheet Change A1:B2
+book SheetChange first A1:B2
+app SheetChange first A1:B2
+app AfterCalculate
+== RowsInserted
+sheet Change 2:3
+book SheetChange first 2:3
+app SheetChange first 2:3
+app AfterCalculate
+== CellsDeleted
+sheet Change A1:B2
+book SheetChange first A1:B2
+app SheetChange first A1:B2
+app AfterCalculate
+== ColumnsDeleted
+sheet Change B:C
+book SheetChange first B:C
+app SheetChange first B:C
+app AfterCalculate
+== CellsCopied
+sheet Change D5:E6
+book SheetChange first D5:E6
+app SheetChange first D5:E6
+sheet SelectionChange D5:E6
+book SheetSelectionChange first D5:E6
+app SheetSelectionChange Sheet1 D5:E6
+app AfterCalculate
+== CellsMoved
+sheet Change A1:B2
+book SheetChange first A1:B2
+app SheetChange first A1:B2
+sheet Change D5:E6
+book SheetChange first D5:E6
+app SheetChange first D5:E6
+sheet SelectionChange D5:E6
+book SheetSelectionChange first D5:E6
+app SheetSelectionChange Sheet1 D5:E6
+app AfterCalculate
+== CellsMovedToAnotherSheet
+sheet Change A1:B2
+book SheetChange first A1:B2
+app SheetChange first A1:B2
+book SheetChange other D5:E6
+app SheetChange other D5:E6
+book SheetSelectionChange other D5:E6
+app SheetSelectionChange Tabelle2 D5:E6
+app AfterCalculate
+== Filled
+sheet SelectionChange A1:A6
+book SheetSelectionChange first A1:A6
+app SheetSelectionChange Sheet1 A1:A6
+sheet Change A3:A6
+book SheetChange first A3:A6
+app SheetChange first A3:A6
+app AfterCalculate
+== FilledDown
+sheet Change A1:B4
+book SheetChange first A1:B4
+app SheetChange first A1:B4
+app AfterCalculate
+== Sorted
+app AfterCalculate
+== Replaced
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+sheet Change A3
+book SheetChange first A3
+app SheetChange first A3
+sheet Change C3
+book SheetChange first C3
+app SheetChange first C3
+app AfterCalculate
+== TextSplit
+app AfterCalculate
+== Merged
+app AfterCalculate
+app AfterCalculate
+== CommentAdded
+nothing
+== NameAdded
+app AfterCalculate
+app AfterCalculate
+== TableAdded
+sheet SelectionChange A1:A2
+book SheetSelectionChange first A1:A2
+app SheetSelectionChange Sheet1 A1:A2
+sheet Change A3
+book SheetChange first A3
+app SheetChange first A3
+app AfterCalculate
+== CellSelected
+sheet SelectionChange B2
+book SheetSelectionChange first B2
+app SheetSelectionChange Sheet1 B2
+sheet SelectionChange B2:C3
+book SheetSelectionChange first B2:C3
+app SheetSelectionChange Sheet1 B2:C3
+sheet SelectionChange F6
+book SheetSelectionChange first F6
+app SheetSelectionChange Sheet1 F6
+== GoneTo
+sheet SelectionChange D7
+book SheetSelectionChange first D7
+app SheetSelectionChange Sheet1 D7
+== SheetActivated
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+book SheetDeactivate other
+app SheetDeactivate other
+sheet Activate
+book SheetActivate first
+app SheetActivate first
+== SheetsSelected
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+book SheetDeactivate other
+app SheetDeactivate other
+sheet Activate
+book SheetActivate first
+app SheetActivate first
+== GoneToAnotherSheet
+book SheetSelectionChange other D7
+app SheetSelectionChange Tabelle5 D7
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+== SheetAdded
+book NewSheet other
+app WorkbookNewSheet own other
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+== SheetsAdded
+book NewSheet other
+app WorkbookNewSheet own other
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+book NewSheet other
+app WorkbookNewSheet own other
+book SheetDeactivate other
+app SheetDeactivate other
+book SheetActivate other
+app SheetActivate other
+== ChartSheetAdded
+book NewChart
+app WorkbookNewChart own
+book NewSheet other
+app WorkbookNewSheet own other
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+== SheetDeleted
+book SheetBeforeDelete other
+app SheetBeforeDelete other
+book SheetDeactivate other
+app SheetDeactivate other
+sheet Activate
+book SheetActivate first
+app SheetActivate first
+app AfterCalculate
+== SheetBehindDeleted
+book SheetBeforeDelete other
+app SheetBeforeDelete other
+book SheetDeactivate other
+app SheetDeactivate other
+app AfterCalculate
+== SheetCopied
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+sheet Activate
+book SheetActivate other
+app SheetActivate other
+app AfterCalculate
+== SheetMoved
+app AfterCalculate
+== SheetRenamed
+app AfterCalculate
+== SheetHidden
+book SheetDeactivate other
+app SheetDeactivate other
+sheet Activate
+book SheetActivate first
+app SheetActivate first
+== WorkbookAdded
+app NewWorkbook other
+book WindowDeactivate
+app WindowDeactivate own
+book Deactivate
+app WorkbookDeactivate own
+app WorkbookActivate other
+app WindowActivate other
+- added
+app AfterCalculate
+app SheetChange other A1
+- entered
+app WorkbookBeforeClose other
+app WindowDeactivate other
+app WorkbookDeactivate other
+book Activate
+app WorkbookActivate own
+book WindowActivate
+app WindowActivate own
+== WorkbookActivated
+app WindowDeactivate other
+app WorkbookDeactivate other
+book Activate
+app WorkbookActivate own
+book WindowActivate
+app WindowActivate own
+- own
+book WindowDeactivate
+app WindowDeactivate own
+book Deactivate
+app WorkbookDeactivate own
+app WorkbookActivate other
+app WindowActivate other
+- other
+== SavedCopy
+nothing
+== OtherSaved
+app WorkbookBeforeSave other Falsch
+app WorkbookAfterSave other Wahr
+- saved as
+app WorkbookBeforeSave other Falsch
+app WorkbookAfterSave other Wahr
+- saved
+app WorkbookBeforeClose other
+app WindowDeactivate other
+app WorkbookDeactivate other
+book Activate
+app WorkbookActivate own
+book WindowActivate
+app WindowActivate own
+- closed
+app WorkbookOpen other
+book WindowDeactivate
+app WindowDeactivate own
+book Deactivate
+app WorkbookDeactivate own
+app WorkbookActivate other
+app WindowActivate other
+app AfterCalculate
+- opened
+== Calculated
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+- application
+- sheet
+app AfterCalculate
+- range
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+== CalculatedByHand
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+- entered
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+- calculated
+app AfterCalculate
+== VolatileCalculated
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+sheet Change D1
+book SheetChange first D1
+app SheetChange first D1
+== SwitchedOff
+nothing
+== LinkFollowed
+app AfterCalculate
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+- added
+sheet SelectionChange C7
+book SheetSelectionChange first C7
+app SheetSelectionChange Sheet1 C7
+sheet FollowHyperlink Sheet1!C7
+book SheetFollowHyperlink first Sheet1!C7
+app SheetFollowHyperlink first Sheet1!C7

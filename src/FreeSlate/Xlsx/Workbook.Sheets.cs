@@ -21,18 +21,36 @@ public sealed partial class Workbook
     /// Adds an empty worksheet before or after a sheet, at the end where neither is given (Excel's Worksheets.Add puts
     /// it before the active sheet: a caller that has one gives it). It is named as Excel names it in the workbook's
     /// language: the word for a sheet and the smallest number no sheet has (measured: Tabelle2 beside Tabelle1,
-    /// Tabelle3 and Tabelle10).
+    /// Tabelle3 and Tabelle10) and no sheet was given before while the workbook was open (measured: Tabelle5 after
+    /// Tabelle4 was added and deleted).
     /// </summary>
     public Worksheet AddSheet(Worksheet? before = null, Worksheet? after = null)
     {
         var index = Place(before, after, false);
         CheckStructure();
-        var word = SheetWord();
-        var number = 1;
-        while (Sheet(word + number.ToString(CultureInfo.InvariantCulture)) != null)
-            number++;
-        return Add(word + number.ToString(CultureInfo.InvariantCulture), index);
+        return Add(NextName(SheetWord()), index);
     }
+
+    /// <summary>How many sheets were named by each word.</summary>
+    Dictionary<string, int>? sheetsNamed;
+
+    /// <summary>The name of the next sheet of a kind: a word and a number.</summary>
+    internal string NextName(string word)
+    {
+        sheetsNamed ??= [];
+        // The sheet a new workbook begins with was counted, however it is called by now.
+        if (!sheetsNamed.TryGetValue(word, out var number))
+            number = New && word == SheetWord() ? Math.Max(1, begunWith) : 0;
+        string name;
+        do
+            name = word + (++number).ToString(CultureInfo.InvariantCulture);
+        while (Sheet(name) != null);
+        sheetsNamed[word] = number;
+        return name;
+    }
+
+    /// <summary>How many sheets a new workbook began with.</summary>
+    int begunWith;
 
     /// <summary>Adds an empty worksheet of a name before or after a sheet, at the end where neither is given.</summary>
     /// <exception cref="InvalidOperationException">The name is none a sheet can have, or another sheet has it.</exception>
@@ -359,7 +377,10 @@ public sealed partial class Workbook
     }
 
     /// <summary>The word Excel names new sheets with in the workbook's language.</summary>
-    string SheetWord() => Culture.Language.Sheet;
+    string SheetWord() => SheetWord(Culture);
+
+    /// <summary>What a new sheet is called in a language, before its number.</summary>
+    internal static string SheetWord(Culture culture) => culture.Language.Sheet;
 
     Dictionary<string, string> TablesOf(Worksheet sheet) =>
         Tables.Where(t => t.Sheet == sheet).ToDictionary(t => t.Name, t => t.Name, StringComparer.OrdinalIgnoreCase);

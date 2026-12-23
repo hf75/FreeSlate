@@ -9,7 +9,7 @@ enum vbext_ComponentType vbext_ct_StdModule = 1, vbext_ct_ClassModule, vbext_ct_
 enum vbext_ProcKind vbext_pk_Proc = 0, vbext_pk_Let, vbext_pk_Set, vbext_pk_Get
 enum vbext_CodePaneview vbext_cv_ProcedureView = 0, vbext_cv_FullModuleView
 enum vbext_RefKind vbext_rk_TypeLib = 0, vbext_rk_Project
-type AddIn
+type AddIn open
  gld Description As String
  g VBE As VBE
  g Collection As Addins
@@ -17,13 +17,13 @@ type AddIn
  g Guid As String
  gl Connect As Boolean
  gl Object As Object
-type Addins
+type Addins open
  md Item(index) As AddIn
  g VBE As VBE
  g Parent As Object
  g Count As Long
  m Update
-type Application hidden
+type Application hidden open
  g Version As String
 type CodeModule
  g Parent As VBComponent
@@ -62,14 +62,14 @@ type CodePanes
  g Count As Long
  mn _NewEnum As Object
  glh Current As CodePane
-type CommandBarEvents
+type CommandBarEvents open
  e Click(CommandBarControl As Object, handled As Boolean, CancelDefault As Boolean)
-type Component
+type Component open
  gh Application As Application
  gh Parent As Components
  gl IsDirty As Boolean
  gl Name As String
-type Components
+type Components open
  mhd Item(index) As Component
  g Application As Application
  g Parent As VBProject
@@ -78,26 +78,26 @@ type Components
  m Add(ComponentType As vbext_ComponentType) As Component
  m Import(FileName As String) As Component
  g VBE As VBE
-type Events
+type Events open
  g ReferencesEvents(VBProject As VBProject) As ReferencesEvents
  g CommandBarEvents(CommandBarControl As Object) As CommandBarEvents
-type LinkedWindows
+type LinkedWindows open
  g VBE As VBE
  gh Parent As Window
  md Item(index) As Window
  g Count As Long
  m Remove(Window As Window)
  m Add(Window As Window)
-type ProjectTemplate
+type ProjectTemplate open
  gh Application As Application
  gh Parent As Application
-type Properties
+type Properties open
  md Item(index) As Property
  gh Application As Application
  g Parent As Object
  g Count As Long
  g VBE As VBE
-type Property
+type Property open
  gld Value
  gl IndexedValue(Index1, [Index2], [Index3], [Index4])
  g NumIndices As Integer
@@ -130,15 +130,15 @@ type References
  m Remove(Reference As Reference)
  e ItemAdded(Reference As Reference)
  e ItemRemoved(Reference As Reference)
-type ReferencesEvents
+type ReferencesEvents open
  e ItemAdded(Reference As Reference)
  e ItemRemoved(Reference As Reference)
-type SelectedComponents hidden
+type SelectedComponents hidden open
  md Item(index As Long) As Component
  g Application As Application
  g Parent As VBProject
  g Count As Long
-type VBComponent
+type VBComponent open
  g Saved As Boolean
  gl Name As String
  g Designer As Object
@@ -152,7 +152,7 @@ type VBComponent
  m DesignerWindow As Window
  m Activate
  g DesignerID As String
-type VBComponents
+type VBComponents open
  md Item(index) As VBComponent
  g Parent As VBProject
  g Count As Long
@@ -162,7 +162,7 @@ type VBComponents
  g VBE As VBE
  m AddCustom(ProgId As String) As VBComponent
  mh AddMTDesigner([index As Long = 0]) As VBComponent
-type VBE
+type VBE open
  g Version As String
  g VBProjects As VBProjects
  g CommandBars As CommandBars
@@ -175,7 +175,7 @@ type VBE
  g ActiveWindow As Window
  gs ActiveCodePane As CodePane
  g Addins As Addins
-type VBProject
+type VBProject open
  gh Application As Application
  gh Parent As Application
  gl HelpFile As String
@@ -194,7 +194,7 @@ type VBProject
  g Type As vbext_ProjectType
  g FileName As String
  gl BuildFileName As String
-type VBProjects
+type VBProjects open
  md Item(index) As VBProject
  g VBE As VBE
  g Parent As VBE
@@ -202,7 +202,7 @@ type VBProjects
  m Add(Type As vbext_ProjectType) As VBProject
  m Remove(lpc As VBProject)
  m Open(bstrPath As String) As VBProject
-type Window
+type Window open
  g VBE As VBE
  g Collection As Windows
  m Close
@@ -218,7 +218,7 @@ type Window
  g LinkedWindows As LinkedWindows
  g LinkedWindowFrame As Window
  gh HWnd As Long
-type Windows
+type Windows open
  g VBE As VBE
  g Parent As Application
  md Item(index) As Window

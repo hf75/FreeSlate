@@ -78,7 +78,8 @@ public sealed class VbaFilesCommand : ICheckCommand
         return said.Exists(s => s.Contains("FAILED", StringComparison.Ordinal)) ? 1 : 0;
     }
 
-    static List<string> Files(List<string> filters)
+    /// <summary>The files of all collections, those whose path has one of some words.</summary>
+    internal static List<string> Files(List<string> filters)
     {
         var downloads = Path.Combine(Repo.Data, "spec", "downloads");
         return new[] { Repo.Corpus, Repo.External, Repo.ExternalXls, Repo.ExternalXlsb, Path.Combine(downloads, "testdecks"), Path.Combine(downloads, "testdocs") }.Where(Directory.Exists)
