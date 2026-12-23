@@ -130,8 +130,11 @@ public sealed class MakeBlock
         return blocks;
     }
 
-    /// <summary>A block only the engine makes: an Excel without a window on screen does not freeze panes. Excel opens what the engine made of it (XlsxCheck reopened).</summary>
-    public bool EngineOnly => Lines.Any(l => l.Op is "freeze" or "unfreeze");
+    /// <summary>
+    /// A block only the engine makes: an Excel without a window on screen does not freeze panes, and some things it lets nobody but
+    /// its user do (the block says engine-only). Excel opens what the engine made of it (XlsxCheck reopened).
+    /// </summary>
+    public bool EngineOnly => Lines.Any(l => l.Op is "freeze" or "unfreeze" or "engine-only");
 
     /// <summary>Whether the block fits rows to their content: their heights are compared then.</summary>
     public bool FitsRows => Lines.Exists(l => l.Op == "height" && l[1] == "auto");

@@ -59,8 +59,8 @@ public static class MakeFacts
                         facts.Add($"sheet {++number} {(string?)sheet.Attribute("name")}{((string?)sheet.Attribute("state") is { } state and not "visible" ? " " + state : "")}");
                     break;
                 case "definedNames":
-                    // The names of custom views are told with them (ToolWords).
-                    foreach (var name in element.Elements().Where(n => ((string?)n.Attribute("name"))?.Contains("_.wvu.", StringComparison.Ordinal) != true))
+                    // The names of custom views are told with them (ToolWords), those of newer charts with the charts (NewerCharts).
+                    foreach (var name in element.Elements().Where(n => (string?)n.Attribute("name") is var said && !NewerCharts.Hidden(said) && said?.Contains("_.wvu.", StringComparison.Ordinal) != true))
                         facts.Add("name " + Canonical(name));
                     break;
                 case "bookViews":
@@ -316,6 +316,12 @@ public static class MakeFacts
         root.Descendants().Attributes("altLang").ToList().ForEach(a => a.Remove());
         // Whether a dialog keeps the shape of an object: Excel says so of pictures the user puts in, not of those a program does.
         root.Descendants().Attributes("noChangeAspect").ToList().ForEach(a => a.Remove());
+        // The fields in the labels of a chart are numbered at random, and what stands in them until they are filled is in the program's language.
+        foreach (var field in root.Descendants().Where(e => e.Name.LocalName == "fld" && e.Elements().Any(t => t.Name.LocalName == "t" && t.Value.StartsWith('['))).ToList())
+        {
+            field.Attribute("id")?.Remove();
+            field.Elements().First(e => e.Name.LocalName == "t").Value = "";
+        }
         // The look of an axis that does not show: Excel forgets it, the engine keeps it for the day it shows again.
         root.Descendants().Where(e => e.Name.LocalName is "spPr" or "txPr" && e.Parent!.Elements().Any(d => d.Name.LocalName == "delete" && (string?)d.Attribute("val") == "1")).ToList().ForEach(e => e.Remove());
         // Places are in units of which 12700 are a point: one or two of them off is the same place.
@@ -502,6 +508,9 @@ public static class MakeFacts
             }
         }
     }
+
+    /// <summary>What an element says (see <see cref="Canonical"/>), for the facts other files add.</summary>
+    internal static string Said(XElement element) => Canonical(element);
 
     /// <summary>An element as what it says: attributes by name without the defaults, elements without anything to say left out.</summary>
     internal static string Canonical(XElement element) => Canonical(element, null);

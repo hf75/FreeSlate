@@ -78,8 +78,16 @@ static class ChartKinds
     /// <summary>Gives a whole chart another kind.</summary>
     public static void Convert(Chart chart, ChartKind kind)
     {
-        var series = chart.Series;
-        ChartMarkup.Check(kind, series.Count);
+        ChartMarkup.Check(kind, chart.Series.Count);
+        // Series that are filtered out change with the others, and are filtered out again.
+        var filtered = chart.AllSeries.Where(s => s.Filtered).ToList();
+        filtered.ForEach(s => s.Filtered = false);
+        Convert(chart, kind, chart.Series);
+        filtered.ForEach(s => s.Filtered = true);
+    }
+
+    static void Convert(Chart chart, ChartKind kind, IReadOnlyList<ChartSeries> series)
+    {
         chart.Change(() =>
         {
             var plot = chart.Plot;
@@ -141,10 +149,10 @@ static class ChartKinds
         var (was, on) = (KindOf(group), OnSecondAxis(chart, group));
         if (was == kind && on == second)
             return;
-        var others = chart.Series.Where(s => s.Index != series.Index).ToList();
+        var others = chart.AllSeries.Where(s => s.Index != series.Index).ToList();
         if (others.Count == 0 && !second)
         {
-            Convert(chart, kind);
+            Convert(chart, kind, chart.Series);
             return;
         }
         if (!Combines(kind) || !others.TrueForAll(o => Combines(o.Kind)))
@@ -231,7 +239,7 @@ static class ChartKinds
     static void Tidy(Chart chart)
     {
         var plot = chart.Plot;
-        GroupsOf(chart).Where(g => g.Element(C + "ser") == null).ToList().ForEach(g =>
+        GroupsOf(chart).Where(g => !ChartSeries.In(g).Any()).ToList().ForEach(g =>
         {
             // The last group stays, for series to come.
             if (GroupsOf(chart).Count() > 1)
@@ -251,10 +259,20 @@ static class ChartKinds
     /// <summary>Takes a series out of its chart.</summary>
     public static void Remove(Chart chart, XElement series)
     {
-        series.Remove();
+        if (series.Name.Namespace == ChartExtensions.C15)
+        {
+            var (extension, list) = (series.Parent!.Parent!, series.Parent.Parent!.Parent!);
+            series.Parent.Remove();
+            if (!extension.HasElements)
+                extension.Remove();
+            if (!list.HasElements)
+                list.Remove();
+        }
+        else
+            series.Remove();
         Tidy(chart);
         var place = 0;
-        foreach (var left in chart.Series)
+        foreach (var left in chart.AllSeries)
             Set(left.Element, "order", (place++).ToString(CultureInfo.InvariantCulture), Series);
     }
 
