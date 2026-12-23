@@ -16,6 +16,9 @@ sealed partial class BookWriter
             "http://schemas.microsoft.com/office/drawing/2010/main",
         ];
 
+        /// <summary>The kind of frame that holds a newer chart: a waterfall, a map, a histogram and the like.</summary>
+        const string NewCharts = "http://schemas.microsoft.com/office/drawing/2014/chartex";
+
         /// <summary>English Metric Units in a pixel of the screen.</summary>
         const double EmuPerPixel = 9525;
 
@@ -58,13 +61,19 @@ sealed partial class BookWriter
         /// <summary>
         /// Puts in the place of alternatives what is written: what stands there for programs that do not know the newer
         /// markup, which is what those that read this format show; where nothing does, the markup itself if it is known.
-        /// The alternatives stay with the shape for its package.
+        /// The alternatives stay with the shape for its package. The newer charts go altogether, as with Excel, which writes
+        /// not even what stands for them.
         /// </summary>
         static void Choose(XElement root)
         {
             XNamespace mc = Compatibility;
             foreach (var alternate in root.Descendants(mc + "AlternateContent").Reverse().ToList())
             {
+                if (alternate.Descendants().Any(e => e.Name.LocalName == "graphicData" && BookWriter.Text(e, "uri") == NewCharts))
+                {
+                    alternate.Remove();
+                    continue;
+                }
                 var instead = alternate.Element(mc + "Fallback");
                 var chosen = instead?.HasElements == true ? instead : alternate.Elements(mc + "Choice").FirstOrDefault(c =>
                     (BookWriter.Text(c, "Requires") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).All(p => c.GetNamespaceOfPrefix(p) is { } ns && Taken.Contains(ns.NamespaceName)));
@@ -221,6 +230,9 @@ sealed partial class BookWriter
                 case "graphicFrame" when owner.ChartIn(part, element) is { } chart:
                     ChartOf(element, chart, stand);
                     break;
+                case "graphicFrame" when element.Descendants().FirstOrDefault(e => e.Name.LocalName == "relIds") is { } names:
+                    DiagramOf(element, names, stand);
+                    break;
             }
         }
 
@@ -345,12 +357,13 @@ sealed partial class BookWriter
 
         void Remember(XElement? facts, int id)
         {
-            if (Text(facts, "id") is { } name)
+            if (!within && Text(facts, "id") is { } name)
                 known.TryAdd(name, id);
         }
 
         /// <summary>A group: a container that begins with the group itself, whose coordinates its shapes count in.</summary>
-        void GroupOf(XElement element, in Stand stand)
+        /// <param name="diagram">The diagram whose shapes these are; null for a group of the drawing's own.</param>
+        void GroupOf(XElement element, in Stand stand, Diagram? diagram = null)
         {
             var own = Child(element, "grpSpPr");
             var transform = Child(own, "xfrm");
@@ -363,7 +376,9 @@ sealed partial class BookWriter
             properties.Marks(Protection, 0x0004_0004);
             var lost = Named(properties, facts, null, stand, locks);
             // A fill for all shapes of the group and effects of the whole are only in the markup.
-            if (lost || own?.Elements().Any(e => e.Name.LocalName is not ("xfrm" or "noFill" or "extLst") && (e.HasElements || e.HasAttributes)) == true)
+            if (diagram != null)
+                Keep(properties, diagram.Element, stand, diagram.Drawn);
+            else if (lost || own?.Elements().Any(e => e.Name.LocalName is not ("xfrm" or "noFill" or "extLst") && (e.HasElements || e.HasAttributes)) == true)
                 Keep(properties, element, stand);
             var (corner, size) = (Child(transform, "chOff"), Child(transform, "chExt"));
             const double Far = 1e9;
@@ -372,14 +387,16 @@ sealed partial class BookWriter
             var frame = (x, y, x + Within(Number(size, "cx") ?? stand.Width), y + Within(Number(size, "cy") ?? stand.Height));
             Remember(facts, id);
             Add(id, 0, flags | IsGroup, properties, stand.Spot, Known(0, FlagsOf(element, stand), o => o.U16(6).U16(2).U16(0)), frame: frame);
-            var outside = around;
+            var outside = (around, part, within);
             around = id;
+            if (diagram != null)
+                (part, within) = (diagram.Part ?? part, true);
             foreach (var child in element.Elements().Where(IsObjectElement))
             {
                 var place = child.Name.LocalName switch { "grpSp" => Child(Child(child, "grpSpPr"), "xfrm"), "graphicFrame" => Child(child, "xfrm"), _ => Child(Child(child, "spPr"), "xfrm") };
                 Object(child, Inside(place, stand));
             }
-            around = outside;
+            (around, part, within) = outside;
             Close(at);
         }
 
@@ -451,10 +468,13 @@ sealed partial class BookWriter
         }
 
         /// <summary>Keeps an object's own markup with it.</summary>
-        void Keep(ShapeProperties properties, XElement element, in Stand stand)
+        /// <param name="more">The name of a relationship that belongs to it although its markup does not say so.</param>
+        void Keep(ShapeProperties properties, XElement element, in Stand stand, string? more = null)
         {
-            var package = ShapePackage.Build(element, element.Annotation<Alternatives>()?.Markup, stand.Anchor, stand.Cells, id => owner.book.Package.Relationship(part, id),
-                name => owner.Exists(name) ? (owner.Bytes(name), owner.book.Package.ContentType(name)) : null);
+            if (within)
+                return;
+            var package = ShapePackage.Build(element, element.Annotation<Alternatives>()?.Markup, stand.Anchor, stand.Cells, more, id => owner.book.Package.Relationship(part, id),
+                owner.book.Package.Relationships, name => owner.Exists(name) ? (owner.Bytes(name), owner.book.Package.ContentType(name)) : null);
             if (package != null)
                 properties.Data(Kept, package);
         }

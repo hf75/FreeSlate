@@ -92,9 +92,10 @@ sealed partial class BookWriter
         {
             const int Between = 1, AtTheEnd = 2, Reversed = 4;
             const int FindsLeast = 1, FindsMost = 2, FindsMajor = 4, FindsMinor = 8, OfDates = 0x10, FindsBase = 0x20, FindsCross = 0x40, FindsDates = 0x80;
-            const int NoLevels = 0x2E, LabelStep = 0x51, MarkStep = 0x52;
-            // An axis that finds out itself what its categories are has dates where all of them are.
-            var dates = axis.Name.LocalName == "dateAx" || Says(axis, "auto", Unsaid) && pair.Groups.Exists(g => g.Series.Count > 0) && pair.Groups.TrueForAll(g => g.Series.TrueForAll(HasDates));
+            const int NoLevels = 0x2E, LabelStep = 0x51, MarkStep = 0x52, Major = 0x53, Minor = 0x54, BaseUnit = 0x5F, MajorUnit = 0x6A, MinorUnit = 0x6B, Days = 0x60;
+            // An axis that finds out itself what its categories are has dates where all of them are, and none where one is not.
+            var made = axis.Name.LocalName == "dateAx";
+            var dates = Says(axis, "auto", Unsaid) && pair.Groups.Exists(g => g.Series.Count > 0) ? pair.Groups.TrueForAll(g => g.Series.TrueForAll(HasDates)) : made;
             var (at, atEnd) = CrossedAt(other);
             var count = plotted.Count > 0 ? plotted.Max(s => s.Points) : 0;
             var room = Said(axis, "axPos") is "l" or "r" ? height : width;
@@ -103,7 +104,8 @@ sealed partial class BookWriter
             var automatic = Math.Max(1, (int)Math.Ceiling(count * Usual.Font.Size * LineHeight / Math.Max(1, room * PlotShare)));
             var (labels, marks) = (Count(axis, "tickLblSkip", 1, 31_999), Count(axis, "tickMarkSkip", 1, 31_999));
             // Names in groups stand between the marks, whatever the axis says.
-            var between = Said(other, "crossBetween") != "midCat" || pair.Groups.Exists(g => !g.Solid && g.Series.Exists(s => s.HasLevels));
+            // and those of a surface never do.
+            var between = !pair.Groups.Exists(g => g.Kind == "surface") && (Said(other, "crossBetween") != "midCat" || pair.Groups.Exists(g => !g.Solid && g.Series.Exists(s => s.HasLevels)));
             static int Unit(string? name) => name switch { "months" => 1, "years" => 2, _ => 0 };
             AxisRecord(AlongAxis);
             Nest(() =>
@@ -113,21 +115,49 @@ sealed partial class BookWriter
                 var scale = Child(axis, "scaling");
                 var (least, most) = (Amount(scale, "min"), Amount(scale, "max"));
                 var (major, minor) = (dates ? Amount(axis, "majorUnit") : null, dates ? Amount(axis, "minorUnit") : null);
-                var smallest = dates ? Said(axis, "baseTimeUnit") : null;
-                var finds = (least == null ? FindsLeast : 0) | (most == null ? FindsMost : 0) | (major == null ? FindsMajor : 0) | (minor == null ? FindsMinor : 0)
-                    | (dates ? OfDates : 0) | (smallest == null ? FindsBase : 0) | (at == null ? FindsCross : 0) | (Says(axis, "auto", Unsaid) ? FindsDates : 0);
+                // Days, months or years, whichever the axis finds by the dates it shows where nothing is said.
+                var shown = dates ? pair.Groups.SelectMany(g => g.Series).SelectMany(s => s.Categories).Select(c => c.Number).OfType<double>().ToList() : [];
+                var (first, last) = shown.Count > 0 ? (shown.Min(), shown.Max()) : (0, 0);
+                var smallest = dates ? Said(axis, "baseTimeUnit") is { } own ? Unit(own) : Least(shown) : 0;
+                var wide = Math.Max(smallest, last - first > 3 * 366 ? 2 : last - first > 31 ? 1 : 0);
+                int Of(string name) => Said(axis, name) is { } own ? Unit(own) : wide;
+                // Whether the steps are found stands in the later settings here: the marks for it make fixed ones of them.
+                var finds = (least == null ? FindsLeast : 0) | (most == null ? FindsMost : 0) | (dates ? 0 : FindsMajor | FindsMinor | FindsBase)
+                    | (dates || made ? OfDates : 0) | (at == null ? FindsCross : 0) | (Says(axis, "auto", Unsaid) ? FindsDates : 0);
                 // Dates are counted in the smallest unit: days, or months or years since 1900. The other axis stands at the first.
-                int Date(double? serial) => serial is not { } days ? 0 : (int)Math.Clamp(Unit(smallest) switch { 1 => MonthsTo(days), 2 => MonthsTo(days) / 12, _ => days }, 0, ushort.MaxValue);
-                output.Begin(DateRange).U16(Date(least)).U16(Date(most)).U16((int)Math.Clamp(major ?? 1, 1, ushort.MaxValue)).U16(Unit(Said(axis, "majorTimeUnit"))).U16((int)Math.Clamp(minor ?? 1, 1, ushort.MaxValue)).U16(Unit(Said(axis, "minorTimeUnit")));
-                output.U16(Unit(smallest)).U16(dates ? Date(at ?? least) : (int)Math.Clamp(at ?? 0, 0, ushort.MaxValue)).U16(finds).End();
+                int Date(double serial) => (int)Math.Clamp(smallest switch { 1 => MonthsTo(serial), 2 => MonthsTo(serial) / 12, _ => serial }, 0, ushort.MaxValue);
+                output.Begin(DateRange).U16(dates ? Date(least ?? first) : 0).U16(dates ? Date(most ?? last) : 0).U16((int)Math.Clamp(major ?? 1, 1, ushort.MaxValue)).U16(dates ? Of("majorTimeUnit") : 0)
+                    .U16((int)Math.Clamp(minor ?? 1, 1, ushort.MaxValue)).U16(dates ? Of("minorTimeUnit") : 0);
+                output.U16(smallest).U16(dates ? Date(at ?? least ?? first) : (int)Math.Clamp(at ?? 0, 0, ushort.MaxValue)).U16(finds).End();
                 // How far the labels are from the axis, in percent of the usual, and how those of several levels are aligned.
                 var align = Said(axis, "lblAlgn") switch { "l" => 1, "r" => 3, _ => 2 };
                 OpenBlocks();
-                output.Begin(LabelPlaces).U16(LabelPlaces).U16(0).U16(Math.Clamp(Count(axis, "lblOffset") ?? 100, 0, 1000)).U16(align).U16(2).U16(0).End();
+                if (!dates)
+                    output.Begin(LabelPlaces).U16(LabelPlaces).U16(0).U16(Math.Clamp(Count(axis, "lblOffset") ?? 100, 0, 1000)).U16(align).U16(2).U16(0).End();
                 AxisLooks(axis, AlongAxis, side, pair, () =>
                 {
                     if (dates)
+                    {
+                        // What the axis found, which newer versions find again.
+                        var (unitSaid, majorSaid, minorSaid) = (Said(axis, "baseTimeUnit") != null, Said(axis, "majorTimeUnit") != null, Said(axis, "minorTimeUnit") != null);
+                        if (major == null || minor == null || !unitSaid || !majorSaid || !minorSaid)
+                        {
+                            Settings(CategorySettings, s =>
+                            {
+                                if (major == null)
+                                    s.Number(Major, 1);
+                                if (minor == null)
+                                    s.Number(Minor, 1);
+                                if (!unitSaid)
+                                    s.Choice(BaseUnit, Days + smallest);
+                                if (!majorSaid)
+                                    s.Choice(MajorUnit, Days + wide);
+                                if (!minorSaid)
+                                    s.Choice(MinorUnit, Days + wide);
+                            });
+                        }
                         return;
+                    }
                     Settings(CategorySettings, s => s.Mark(NoLevels, Says(axis, "noMultiLvlLbl", Unsaid)));
                     if (labels == null || marks == null)
                     {
@@ -147,6 +177,14 @@ sealed partial class BookWriter
         /// <summary>Whether a series has days or times for categories.</summary>
         bool HasDates(Serie one) => !one.HasTexts && one.Group.Rank != 3 && one.Categories.Count > 0
             && Child(CacheIn(SourceOf(Child(one.Markup, "cat"))), "formatCode")?.Value is { Length: > 0 } code && NumberFormat.Parse(code).IsDateTime;
+
+        /// <summary>The unit in which no two dates are one: 0 days, 1 months, 2 years.</summary>
+        static int Least(List<double> dates)
+        {
+            var days = dates.Select(d => Math.Truncate(d)).Distinct().ToList();
+            var months = days.Select(MonthsTo).Distinct().Count();
+            return days.Count < 2 || months < days.Count ? 0 : days.Select(d => Math.Truncate(MonthsTo(d) / 12)).Distinct().Count() < days.Count ? 1 : 2;
+        }
 
         /// <summary>The months from January 1900 to a day.</summary>
         static double MonthsTo(double serial)
@@ -232,17 +270,21 @@ sealed partial class BookWriter
             };
             double[] powers = [1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e12];
             OpenBlocks();
-            output.Begin(DisplayUnits).U16(DisplayUnits).U16(0).U16(own != null ? Custom : kind).F64(own ?? powers[kind]).U16(Set | (label != null ? Shown : 0)).End();
-            if (label == null)
-                return;
+            output.Begin(DisplayUnits).U16(DisplayUnits).U16(0).U16(own != null ? Custom : kind).F64(own ?? powers[kind]).U16(Set | Shown).End();
             output.Begin(StartObject).U16(StartObject).U16(0).U16(Object).Zeros(6).End();
             // The records are made as any text's and wrapped then, all but those that are of later versions themselves.
             var (outside, inside) = (output, new BiffWriter());
             output = inside;
             within = true;
-            var (rich, look, text, runs, first) = UnitText(label);
-            var turn = Turned(Child(rich ?? look, "bodyPr"), 90);
-            Written(label, new Owned(UnitLink, 0), first, new Standing(rich != null ? ShowsCategory : IsAutomatic, 2, 2, turn, UsualPlace), LayoutOf(label), text, runs, rich, null, look, default, false);
+            if (label != null)
+            {
+                var (rich, look, text, runs, first) = UnitText(label);
+                var turn = Turned(Child(rich ?? look, "bodyPr"), 90);
+                Written(label, new Owned(UnitLink, 0), first, new Standing(rich != null ? ShowsCategory : IsAutomatic, 2, 2, turn, UsualPlace), LayoutOf(label), text, runs, rich, null, look, default, false);
+            }
+            else
+                // Units nobody names have a label that was taken away: a file without it is damaged to Excel.
+                Gone(new Owned(UnitLink, 0), DeletedLabel);
             within = false;
             output = outside;
             var records = inside.Written;
@@ -315,7 +357,7 @@ sealed partial class BookWriter
             else if (kind == AlongAxis && Child(axis, "numFmt") == null && pair != null && pair.Groups.Exists(g => g.Series.Exists(s => s.HasTexts)))
                 output.Record(NumberCode, 0);
             var font = FontOf(look, Usual.Font);
-            var turn = TickOf(axis, look, font, gone, kind == AlongAxis && pair != null && pair.Groups.Exists(g => g.Kind == "radar"));
+            var turn = TickOf(axis, look, font, gone, kind == AlongAxis && pair != null && pair.Groups.Exists(g => g.Kind == "radar"), kind is AcrossAxis or LyingAxis || dates);
             if (!gone)
                 output.Record(TextFont, font.Number);
             var looks = new List<(int Context, XElement? Own, OldLine Line, OldArea? Area, ChartFill? Fill)>();
@@ -370,7 +412,11 @@ sealed partial class BookWriter
 
         /// <summary>The marks and the labels of an axis ([MS-XLS] 2.4.325 Tick); gives how the labels stand.</summary>
         /// <param name="round">Whether the axis goes round, whose labels another record hides.</param>
-        Standing TickOf(XElement axis, XElement? look, in ChartFont font, bool gone, bool round)
+        /// <param name="marked">
+        /// Whether the record itself says that the labels turn as they fit. That of an axis of names or of the depth never does:
+        /// Excel takes such a one for labels that lie, whatever the markup says.
+        /// </param>
+        Standing TickOf(XElement axis, XElement? look, in ChartFont font, bool gone, bool round, bool marked)
         {
             const int FindsColor = 1, FindsGround = 2, FindsTurn = 0x20, Clear = 1;
             static int Mark(string? name) => name switch { "in" => 1, "out" => 2, "cross" => 3, _ => 0 };
@@ -381,7 +427,7 @@ sealed partial class BookWriter
             var ink = owner.styles.FontShown(font.Number);
             var kind = turn switch { Standing.Stacked => 1, 90 => 2, 180 => 3, _ => 0 };
             output.Begin(Tick).U8(Mark(Said(axis, "majorTickMark") ?? (gone || !Unsaid ? "out" : "cross"))).U8(Mark(Said(axis, "minorTickMark") ?? (gone || !Unsaid ? "none" : "cross"))).U8(labels).U8(Clear).U32(Turned(owner.styles.Shown(ink))).Zeros(16);
-            output.U16((gone ? FindsColor | FindsGround : 0) | kind << 2 | (own ? 0 : FindsTurn)).U16(ink).U16(turn).End();
+            output.U16((gone ? FindsColor | FindsGround : 0) | kind << 2 | (gone || marked && !own ? FindsTurn : 0)).U16(ink).U16(turn).End();
             return new Standing(0, own ? 2 : 0, 0, turn);
         }
     }

@@ -119,8 +119,8 @@ sealed partial class BookWriter
     int ProgramVersion => programVersion ??=
         Exists("/docProps/app.xml") && Child(Root("/docProps/app.xml"), "AppVersion")?.Value is { } version && int.TryParse(version.Split('.')[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var main) ? main : 0;
 
-    /// <summary>The part of the first chart a drawing shows; null for none that is there.</summary>
+    /// <summary>The part of the first chart a drawing shows; null for none that is there, or a newer one, whose element is called alike.</summary>
     string? ChartIn(string drawing, XElement root) =>
-        root.Descendants().FirstOrDefault(e => e.Name.LocalName == "chart" && RelationshipId(e) != null) is { } chart && book.Package.Relationship(drawing, RelationshipId(chart)!) is { External: false } relationship && Exists(relationship.Target)
+        root.Descendants().FirstOrDefault(e => e.Name.LocalName == "chart" && RelationshipId(e) != null) is { } chart && book.Package.Relationship(drawing, RelationshipId(chart)!) is { External: false } relationship && relationship.Is("chart") && Exists(relationship.Target)
             ? relationship.Target : null;
 }

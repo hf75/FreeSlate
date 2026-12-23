@@ -18,6 +18,8 @@ static class ShapePackage
     const string Main = "http://schemas.openxmlformats.org/drawingml/2006/main", Sheet = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
     const string Relations = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
+    const string Head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n", PackageRelations = "http://schemas.openxmlformats.org/package/2006/relationships";
+
     /// <summary>The largest package written, in bytes of what it holds.</summary>
     const long Largest = 64 << 20;
 
@@ -40,9 +42,12 @@ static class ShapePackage
     /// <param name="alternatives">The alternatives the shape was chosen from, which are kept instead of it; null for none.</param>
     /// <param name="anchor">The anchor it stands in; null for a shape of a group.</param>
     /// <param name="place">Where it stands, which an anchor by one cell does not say itself.</param>
+    /// <param name="more">The name of one relationship more that belongs to the shape: a diagram's data names the part of its shapes by it.</param>
     /// <param name="relationships">The relationships of the drawing's part by their names.</param>
+    /// <param name="of">All relationships of a part.</param>
     /// <param name="read">The data of a part and what kind it is.</param>
-    public static byte[]? Build(XElement shape, XElement? alternatives, XElement? anchor, Place place, Func<string, Relationship?> relationships, Func<string, (byte[] Data, string Type)?> read)
+    public static byte[]? Build(XElement shape, XElement? alternatives, XElement? anchor, Place place, string? more, Func<string, Relationship?> relationships, Func<string, IReadOnlyList<Relationship>> of,
+        Func<string, (byte[] Data, string Type)?> read)
     {
         if (KindOf(shape.Name.LocalName) is not { } kind)
             return null;
@@ -66,6 +71,47 @@ static class ShapePackage
         var links = new StringBuilder();
         var names = new Dictionary<string, string>();
         long size = 0;
+
+        // The parts in the package by those of the workbook.
+        var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var pictures = 0;
+        string? Copy(string target)
+        {
+            if (copies.TryGetValue(target, out var there))
+                return there;
+            if (read(target) is not { } part || (size += part.Data.Length) > Largest)
+                return null;
+            var extension = Path.GetExtension(target).TrimStart('.').ToLowerInvariant();
+            var picture = part.Type.StartsWith("image/", StringComparison.OrdinalIgnoreCase);
+            there = picture ? $"media/image{++pictures}.{extension}" : target.Contains("/diagrams/", StringComparison.Ordinal) ? $"diagrams/{Path.GetFileName(target)}" : $"embeddings/{Path.GetFileName(target)}";
+            if (picture)
+                extensions[extension] = part.Type;
+            else
+                types.Add(($"/drs/{there}", part.Type));
+            copies[target] = there;
+            files.Add(($"drs/{there}", part.Data));
+            // A diagram's parts name pictures of their own.
+            if (!picture && there.StartsWith("diagrams/", StringComparison.Ordinal))
+            {
+                var own = new StringBuilder();
+                foreach (var one in of(target))
+                {
+                    if (one.External)
+                        Link(own, one, one.Id, one.Target);
+                    else if (read(one.Target) is { } data && data.Type.StartsWith("image/", StringComparison.OrdinalIgnoreCase) && Copy(one.Target) is { } name)
+                        Link(own, one, one.Id, $"../{name}");
+                }
+                if (own.Length > 0)
+                    files.Add(($"drs/diagrams/_rels/{Path.GetFileName(target)}.rels", Encoding.UTF8.GetBytes(Relationships(own))));
+            }
+            return there;
+        }
+        static void Link(StringBuilder to, Relationship one, string id, string target) =>
+            to.Append(CultureInfo.InvariantCulture, $"<Relationship Id=\"{Escape(id)}\" Type=\"{Escape(one.Type)}\" Target=\"{Escape(target)}\"{(one.External ? " TargetMode=\"External\"" : "")}/>");
+        static string Relationships(StringBuilder all) => $"{Head}<Relationships xmlns=\"{PackageRelations}\">{all}</Relationships>";
+
+        // Where a part of the workbook names one of them, all keep their names.
+        var keeps = more != null;
         foreach (var attribute in root.DescendantsAndSelf().Attributes().Where(a => a.Name.NamespaceName == Relations).ToList())
         {
             if (attribute.Value.Length == 0)
@@ -74,28 +120,17 @@ static class ShapePackage
             {
                 if (relationships(attribute.Value) is not { } relationship)
                     continue;
-                id = $"rId{names.Count + 1}";
-                var target = relationship.Target;
-                if (!relationship.External)
-                {
-                    if (read(target) is not { } part || (size += part.Data.Length) > Largest)
-                        continue;
-                    var extension = Path.GetExtension(target).TrimStart('.').ToLowerInvariant();
-                    var picture = part.Type.StartsWith("image/", StringComparison.OrdinalIgnoreCase);
-                    target = picture ? $"media/image{names.Count + 1}.{extension}" : target.Contains("/diagrams/", StringComparison.Ordinal) ? $"diagrams/{Path.GetFileName(target)}" : $"embeddings/{Path.GetFileName(target)}";
-                    if (picture)
-                        extensions[extension] = part.Type;
-                    else
-                        types.Add(($"/drs/{target}", part.Type));
-                    files.Add(($"drs/{target}", part.Data));
-                }
+                if ((relationship.External ? relationship.Target : Copy(relationship.Target)) is not { } target)
+                    continue;
+                id = keeps ? attribute.Value : $"rId{names.Count + 1}";
                 names[attribute.Value] = id;
-                links.Append(CultureInfo.InvariantCulture, $"<Relationship Id=\"{id}\" Type=\"{Escape(relationship.Type)}\" Target=\"{Escape(target)}\"{(relationship.External ? " TargetMode=\"External\"" : "")}/>");
+                Link(links, relationship, id, target);
             }
             attribute.Value = id;
         }
+        if (more != null && !names.ContainsKey(more) && relationships(more) is { External: false } last && Copy(last.Target) is { } drawn)
+            Link(links, last, more, drawn);
 
-        const string Head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n", PackageRelations = "http://schemas.openxmlformats.org/package/2006/relationships";
         var number = BookWriter.Text(shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr"), "id") ?? "0";
         var stood = anchor == null ? "" : string.Create(CultureInfo.InvariantCulture,
             $"<a:xlAnchor><a:from row=\"{place.Row}\" col=\"{place.Column}\" rowOffset=\"{place.RowOffset}\" colOffset=\"{place.ColumnOffset}\"/><a:to row=\"{place.ToRow}\" col=\"{place.ToColumn}\" rowOffset=\"{place.ToRowOffset}\" colOffset=\"{place.ToColumnOffset}\"/></a:xlAnchor>");
@@ -129,7 +164,7 @@ static class ShapePackage
             Markup($"drs/{kind.Part}", Head + root.ToString(SaveOptions.DisableFormatting));
             Markup("drs/downrev.xml", $"{Head}<a:downRevStg xmlns:a=\"{Main}\" shapeCheckSum=\"\" textCheckSum=\"\" shapeId=\"{Escape(number)}\" ver=\"1\">{stood}</a:downRevStg>");
             if (links.Length > 0)
-                Markup($"drs/_rels/{kind.Part}.rels", $"{Head}<Relationships xmlns=\"{PackageRelations}\">{links}</Relationships>");
+                Markup($"drs/_rels/{kind.Part}.rels", Relationships(links));
         }
         return output.ToArray();
     }

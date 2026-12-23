@@ -155,7 +155,7 @@ sealed partial class BookWriter
                         output.U16(before + i);
                     output.End();
                 }
-                var view = group.Solid ? ViewOf(group) : null;
+                var view = group.Solid || group.Kind == "surface" ? ViewOf(group) : null;
                 if (group.Order == 0 && Child(chart, "legend") is { } legend)
                     LegendOf(legend);
                 var looks = new List<(int Context, XElement? Own, OldLine Line)>();
@@ -264,9 +264,11 @@ sealed partial class BookWriter
             const int Position = 0, Value = 1, Percentage = 2, Custom = 3;
             var split = Said(markup, "splitType");
             var kind = split switch { "val" => Value, "percent" => Percentage, "cust" => Custom, _ => Position };
-            var at = Amount(markup, "splitPos") ?? 0;
+            var finds = split is null or "auto";
+            // Where Excel finds out itself how many points stand there, the record says none.
+            var at = finds ? 0 : Amount(markup, "splitPos") ?? 0;
             int As(int what) => kind == what ? (int)Math.Clamp(at, short.MinValue, short.MaxValue) : 0;
-            output.Begin(SecondPie).U8(Said(markup, "ofPieType") == "bar" ? 2 : 1).U8(split is null or "auto" ? 1 : 0).U16(kind).U16(As(Position)).U16(As(Percentage));
+            output.Begin(SecondPie).U8(Said(markup, "ofPieType") == "bar" ? 2 : 1).U8(finds ? 1 : 0).U16(kind).U16(As(Position)).U16(As(Percentage));
             output.U16(Math.Clamp(Count(markup, "secondPieSize") ?? 75, 5, 200)).U16(Math.Clamp(Count(markup, "gapWidth") ?? 100, 0, 500)).F64(kind == Value ? at : 0).U16(shadow != 0 ? 1 : 0).End();
             if (kind != Custom)
                 return;
@@ -290,15 +292,18 @@ sealed partial class BookWriter
             var view = Child(chart, "view3D");
             var pie = group.IsPie;
             var lying = group.Kind == "bar" && Said(group.Markup, "barDir") == "bar";
+            // A surface as a map is one with depth, seen from above.
+            var above = view == null && !group.Solid;
             var straight = view != null && Says(view, "rAngAx");
             var own = Count(view, "hPercent", 5, 500);
             var clustered = group.Kind == "bar" && Said(group.Markup, "grouping") is null or "clustered";
-            var elevation = Count(view, "rotX", -90, 90) ?? (view == null || pie ? 15 : 0);
-            var turn = pie ? 0 : Count(view, "rotY", 0, 360) ?? (view == null ? 20 : 0);
+            var deep = group.Kind == "surface" || Said(group.Markup, "grouping") == "standard";
+            var elevation = above ? 90 : Count(view, "rotX", -90, 90) ?? (view == null || pie ? 15 : 0);
+            var turn = pie || above ? 0 : Count(view, "rotY", 0, 360) ?? (view == null ? 20 : 0);
             var marks = pie ? 0 : NotPie | (straight ? 0 : (lying ? 0 : Perspective) | (own == null ? FindsHeight : 0)) | (clustered ? Clustered : 0);
             // Excel's own numbers come from the place the chart finds; about these for a chart of the usual size.
-            var height_ = own ?? (pie ? 100 : (int)Math.Round(Math.Clamp(lying ? 92 * width / Math.Max(1, height) : 118 * height / Math.Max(1, width), 5, 500)));
-            var distance = Count(view, "perspective", 0, 240) ?? 30;
+            var height_ = own ?? (pie ? 100 : (int)Math.Round(Math.Clamp(lying ? 92 * width / Math.Max(1, height) : (deep ? 80 : 110) * height / Math.Max(1, width), 5, 500)));
+            var distance = above ? 0 : Count(view, "perspective", 0, 240) ?? 30;
             output.Begin(DepthView).U16(turn).U16(elevation).U16(distance).U16(height_).U16(Math.Clamp(Count(view, "depthPercent") ?? 100, 20, 2000)).U16(Math.Clamp(Count(group.Markup, "gapDepth") ?? 150, 0, 500)).U16(marks).End();
             return s =>
             {
