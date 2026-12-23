@@ -105,8 +105,8 @@ areas:
           palette, sharing, protection, encryption with a password (RC4 CryptoAPI). What came after Excel 2003 goes into
           the records later versions leave for each other (XFExt, CF12, AutoFilter12, List12, SXAddl), so that they
           find it again. Workbook.CompatibilityIssues tells before saving what is lost, what only later versions see and
-          what looks different (Compatibility.cs). Not written: drawings, notes, controls and charts (chart sheets are
-          empty), the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
+          what looks different (Compatibility.cs). Drawings, notes, controls and charts: see `package.xls.drawings`. Not
+          written: the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
         office: >-
           Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
           of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
@@ -119,10 +119,31 @@ areas:
           without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
           one was at hand. Files the engine wrote (`XlsxCheck xlswrite`): Excel opens those of 298 workbooks of all
           features, and of 198 more drawn by lot, without repairing one; out of 213 of the 298 it reads in every respect
-          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lack only
-          notes, drawings or chart sheets, the rest differs in the order of conditional formats and in margins and
-          paper, where the engine keeps what Excel drops. All 2,205 workbooks of the collections that open are written
-          and read again. Checked without Excel by `XlsxCheck small xlswrite`.
+          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lacked only
+          notes, drawings or chart sheets, which were not written yet then, the rest differs in the order of conditional
+          formats and in margins and paper, where the engine keeps what Excel drops. All 2,205 workbooks of the
+          collections that open are written and read again. Checked without Excel by `XlsxCheck small xlswrite`.
+
+      - id: package.xls.drawings
+        title: Drawings, notes, controls and charts in .xls files
+        description: >-
+          What lies on the sheets of a workbook saved as a file of Excel 97 to 2003: shapes, connectors, groups, text
+          boxes, pictures, SmartArt, notes, form controls, embedded objects, charts on sheets, on charts and as sheets
+          of their own.
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Written as Office Art and BIFF records ([MS-ODRAW], [MS-XLS]; Xls/Write/Drawings, SheetArt the objects of a
+          sheet, DrawingStore the pictures and numbers of all; Xls/Write/Charts, ChartRecords a chart). What the format
+          cannot say of a shape stands beside it as a package (metroBlob), of a chart in the records later versions leave
+          for each other, so that they find it again; SmartArt becomes the shapes it is drawn with, with the original
+          beside them. The newer charts are left out, as Excel does; comments with answers become notes. Pictures only:
+          ActiveX controls whose properties are texts, linked objects, packages of a kind the format does not take, and
+          all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older
+          versions do not see and what is lost.
+        office: >-
+          @OFFICE@
 
       - id: package.mce
         title: Markup compatibility and extension lists

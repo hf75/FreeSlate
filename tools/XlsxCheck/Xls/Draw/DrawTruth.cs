@@ -71,6 +71,8 @@ public static class DrawTruth
                 foreach (var old in (string[])[to, to + ".xlsx", to + ".failed"])
                     File.Delete(old);
                 using var book = Workbook.Open(FileOf(name), name.StartsWith("probes/", StringComparison.Ordinal) ? null : Repo.Password(name));
+                // What a file leaves out Excel takes from its own language, the width of the columns among it.
+                book.Culture = Culture.Get("de-DE");
                 File.WriteAllBytes(to, book.ToArray(WorkbookFormat.Excel97));
                 written.Add(name);
             }

@@ -59,7 +59,7 @@ namespace FreeSlate.Xlsx
         /// <summary>Tables: older versions know lists without styles and formulas of columns.</summary>
         Tables,
 
-        /// <summary>Pivot tables of the data model, of a server for analysis or with more than 256 fields: only their cells stay.</summary>
+        /// <summary>Pivot tables of the data model, of a server for analysis, with more than 256 fields, or of a program that does not say which lines they show: only their cells stay.</summary>
         PivotTables,
 
         /// <summary>Values of pivot tables shown as ranks or as shares of a parent, which become plain ones.</summary>
