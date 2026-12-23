@@ -31,8 +31,11 @@ sealed partial class BookWriter
     {
         if (Child(root, "fileSharing") is not { } sharing)
             return;
-        var verifier = SheetRecords.Verifier(sharing, "reservationPassword");
-        output.Begin(Rt.FileSharing).U16(Flag(sharing, "readOnlyRecommended") ? 1 : 0).U16(verifier);
+        var (recommended, verifier) = (Flag(sharing, "readOnlyRecommended"), SheetRecords.Verifier(sharing, "reservationPassword"));
+        // Nothing where the password is known only as a hash of later versions, as Excel does it.
+        if (!recommended && verifier == 0)
+            return;
+        output.Begin(Rt.FileSharing).U16(recommended ? 1 : 0).U16(verifier);
         if (verifier == 0)
             output.U16(0);
         else

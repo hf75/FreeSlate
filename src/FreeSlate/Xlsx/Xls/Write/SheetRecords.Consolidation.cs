@@ -15,7 +15,8 @@ sealed partial class BookWriter
             if (Section("dataConsolidate") is not { } settings)
                 return;
             Output.Begin(Rt.DCon).U16(Math.Max(0, Array.IndexOf(Aggregates, Text(settings, "function") ?? "sum")));
-            Output.U16(Flag(settings, "startLabels") ? 1 : 0).U16(Flag(settings, "topLabels") ? 1 : 0).U16(Flag(settings, "link") ? 1 : 0).End();
+            // Excel writes one of the two names and reads the other.
+            Output.U16(Flag(settings, "startLabels") || Flag(settings, "leftLabels") ? 1 : 0).U16(Flag(settings, "topLabels") ? 1 : 0).U16(Flag(settings, "link") ? 1 : 0).End();
             // Excel writes the ranges first, then the names of sheets, then those of the workbook.
             var references = Children(Child(settings, "dataRefs"), "dataRef").OrderBy(r => Text(r, "name") == null ? 0 : Text(r, "sheet") != null ? 1 : 2);
             foreach (var reference in references)

@@ -68,7 +68,10 @@ sealed partial class BookWriter
                 if (written.Count == 0)
                     continue;
                 number++;
+                // So many ranges a record holds; rules that look at all cells (colors by value) cannot be parted.
                 const int Most = 1000;
+                if (block.Ranges.Count > Most)
+                    Lost(CompatibilityProblem.ConditionalFormats, CompatibilityLoss.Content, block.Ranges[Most]);
                 if (count > 0)
                 {
                     Output.Begin(Rt.CondFmt);

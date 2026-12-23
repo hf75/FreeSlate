@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.IO;
 
@@ -40,6 +41,20 @@ sealed partial class LaterParts
                 changed = true;
             }
         }
+    }
+
+    /// <summary>Whether Excel suggests opening the file for reading, and who keeps it for those who know a password ([MS-XLS] 2.4.118 FileSharing).</summary>
+    void Sharing()
+    {
+        if (globals.Find(r => r.Type == Rt.FileSharing) is not { } record)
+            return;
+        record.Position = 0;
+        var (recommended, password) = (record.U16() != 0, record.U16());
+        if (!recommended && password == 0)
+            return;
+        Put(Workbook, Element("fileSharing", ("readOnlyRecommended", recommended ? true : null), ("userName", password != 0 && record.Remaining >= 3 ? Given(record.XLUnicodeString()) : null),
+            ("reservationPassword", password == 0 ? null : password.ToString("X4", CultureInfo.InvariantCulture))), WorkbookOrder);
+        changed = true;
     }
 
     /// <summary>The custom views ([MS-XLS] 2.4.333 UserBView).</summary>

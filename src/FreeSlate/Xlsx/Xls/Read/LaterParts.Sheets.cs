@@ -98,7 +98,7 @@ sealed partial class LaterParts
             var record = records[at];
             record.Position = 0;
             var (function, left, top, link) = (record.U16(), record.U16() != 0, record.U16() != 0, record.U16() != 0);
-            var settings = Element("dataConsolidate", ("function", function < Aggregates.Length && function != 8 ? Aggregates[function] : null), ("startLabels", left ? true : null), ("topLabels", top ? true : null),
+            var settings = Element("dataConsolidate", ("function", function < Aggregates.Length && function != 8 ? Aggregates[function] : null), ("leftLabels", left ? true : null), ("startLabels", left ? true : null), ("topLabels", top ? true : null),
                 ("link", link ? true : null));
             var sources = Element("dataRefs");
             while (at + 1 < records.Count && records[at + 1].Type is Rt.DConRef or Rt.DConName or Rt.DConBin)

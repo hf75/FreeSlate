@@ -49,12 +49,20 @@ sealed partial class LaterParts
     /// <param name="book">The workbook as its records gave it.</param>
     /// <param name="parts">What made a package of its cells and formats.</param>
     /// <param name="package">That package.</param>
+    /// <exception cref="InvalidDataException">The package is no XML: a damaged file has names with characters no text can have.</exception>
     public static byte[] Add(XlsBook book, XlsxParts parts, byte[] package)
     {
         if (book.Records is not { } stream || book.File is not { } file)
             return package;
         using var opened = OpcPackage.Open(package);
-        new LaterParts(book, parts, package, opened, stream, file).All();
+        try
+        {
+            new LaterParts(book, parts, package, opened, stream, file).All();
+        }
+        catch (System.Xml.XmlException e)
+        {
+            throw new InvalidDataException("The workbook stream is damaged: names in it hold characters no text can have.", e);
+        }
         if (opened.Changes.Replaced.Count == 0)
             return package;
         using var output = new MemoryStream(package.Length + 0x1000);
@@ -67,6 +75,7 @@ sealed partial class LaterParts
         Try(SheetNumbers);
         Try(Formats);
         Try(Properties);
+        Try(Sharing);
         Try(Views);
         Try(PivotData);
         var sheets = new List<SheetRecords>();
