@@ -15,7 +15,7 @@ namespace FreeSlate.Xlsx.Pivot
         /// <summary>
         /// Adds a pivot table without fields yet: a new one is a place of three columns and 18 rows, as Excel shows it.
         /// </summary>
-        public static PivotTable Add(Worksheet sheet, CellRef cell, string? source, PivotCache? cache, string? name, IReadOnlyList<PivotRange>? ranges = null)
+        public static PivotTable Add(Worksheet sheet, CellRef cell, string? source, PivotCache? cache, string? name, IReadOnlyList<PivotRange>? ranges = null, bool model = false)
         {
             RangeEditor.Ready(sheet);
             Refusals.Unshared(sheet.Workbook);
@@ -33,7 +33,7 @@ namespace FreeSlate.Xlsx.Pivot
                 name = Numbered("PivotTable", book.PivotTables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
             var made = cache == null;
             var main = XNamespace.Get(sheet.MainNamespace);
-            cache ??= AddCache(book, main, ranges == null
+            cache ??= model ? AddModelCache(book, main) : AddCache(book, main, ranges == null
                 ? new XElement(main + "cacheSource", new XAttribute("type", "worksheet"), Source(book, sheet, source!, main))
                 : new XElement(main + "cacheSource", new XAttribute("type", "consolidation"), PivotCache.ConsolidationOf(book, sheet, ranges, main)));
             var root = new XElement(main + "pivotTableDefinition",
@@ -47,7 +47,16 @@ namespace FreeSlate.Xlsx.Pivot
                 new XElement(main + "pivotFields"),
                 new XElement(main + "pivotTableStyleInfo", book.DefaultPivotStyle is { } style ? new XAttribute("name", style) : null,
                     new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"), new XAttribute("showRowStripes", "0"), new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1")));
+            if (model)
+                PivotMarkup.SetExtension(root, "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}", "pivotTableDefinition", "calculatedMembersInFilters", "1", PivotMarkup.TableOrder);
             PivotMarkup.SetExtension(root, "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}", "pivotTableDefinition", "hideValuesRow", "1", PivotMarkup.TableOrder);
+            if (model)
+            {
+                var (x15, x16) = (ModelView.X15, XNamespace.Get("http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"));
+                PivotMarkup.Child(root, "extLst", PivotMarkup.TableOrder).Add(
+                    new XElement(main + "ext", new XAttribute("uri", "{E67621CE-5B39-4880-91FE-76760E9C1902}"), new XAttribute(XNamespace.Xmlns + "x15", x15.NamespaceName), new XElement(x15 + "pivotTableUISettings")),
+                    new XElement(main + "ext", new XAttribute("uri", "{747A6164-185A-40DC-8AA5-F01512510D54}"), new XAttribute(XNamespace.Xmlns + "xpdl", x16.NamespaceName), new XElement(x16 + "pivotTableDefinition16")));
+            }
             var part = SheetParts.Free(package, "/xl/pivotTables/pivotTable", ".xml");
             SheetParts.Add(package, sheet.Part!, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotTable"), Table);
             SheetParts.Relate(package, part, cache.Part, book.PivotRelationship("pivotCacheDefinition"));
@@ -109,6 +118,52 @@ namespace FreeSlate.Xlsx.Pivot
             if (PivotSource.Named(book, source, sheet) == null)
                 throw new InvalidOperationException(PivotSource.NoReference);
             return new XElement(main + "worksheetSource", new XAttribute("name", source));
+        }
+
+        /// <summary>Makes a cache of the workbook's data model: it holds no records, and lists what tables on it show.</summary>
+        static PivotCache AddModelCache(Workbook book, XNamespace main)
+        {
+            book.SettleModel();
+            var connection = Model.ModelParts.ModelConnectionId(book.Package, book.PartName) ?? throw new InvalidOperationException("The workbook has no connection to its data model.");
+            // Excel does not refresh in the background any more what pivot tables hang on (measured: the attribute is there with cube functions only, and
+            // gone with the first pivot table; Excel drops it too when it opens and saves a file that has both).
+            if (book.Connections[Model.ModelParts.ModelConnection] is { InBackground: true } asked)
+                asked.InBackground = false;
+            var x14 = PivotDefinition.X14;
+            var root = new XElement(main + "pivotCacheDefinition", new XAttribute("saveData", "0"), new XAttribute("refreshedDate", "0"), new XAttribute("createdVersion", "8"), new XAttribute("refreshedVersion", "8"),
+                new XAttribute("minRefreshableVersion", "3"), new XAttribute("recordCount", "0"), new XAttribute("supportSubquery", "1"), new XAttribute("supportAdvancedDrill", "1"),
+                new XElement(main + "cacheSource", new XAttribute("type", "external"), new XAttribute("connectionId", connection)),
+                new XElement(main + "cacheFields", new XAttribute("count", "0")),
+                new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", "{725AE2AE-9491-48be-B2B4-4EB974FC3084}"), new XAttribute(XNamespace.Xmlns + "x14", x14.NamespaceName),
+                    new XElement(x14 + "pivotCacheDefinition", new XAttribute("supportSubqueryNonVisual", "1"), new XAttribute("supportSubqueryCalcMem", "1"), new XAttribute("supportAddCalcMems", "1")))));
+            var part = SheetParts.Free(book.Package, "/xl/pivotCache/pivotCacheDefinition", ".xml");
+            book.AddPivotCacheEntry(SheetParts.Add(book.Package, book.PartName, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotCacheDefinition"), Definition));
+            return book.CacheOf(part);
+        }
+
+        /// <summary>
+        /// The cache that slicers on the data model name, or that timelines do, which has no fields; made where the workbook has none (measured:
+        /// x14:pivotCacheDefinition slicerData="1" for slicers, x15:pivotCacheIdVersion for timelines, each listed among the workbook's extensions).
+        /// </summary>
+        public static PivotCache SlicerData(Workbook book, bool timelines)
+        {
+            if (book.PivotCaches.FirstOrDefault(c => c.IsOnModel && (timelines ? c.IsTimelineData : c.IsSlicerData)) is { } known)
+                return known;
+            var cache = AddModelCache(book, XNamespace.Get(book.Sheets[0].MainNamespace));
+            var id = PivotCache.FreeIdentifier(book);
+            cache.Root.SetAttributeValue("createdVersion", "3");
+            cache.Root.Element(cache.Main + "cacheSource")!.Add(new XElement(cache.Main + "extLst", new XElement(cache.Main + "ext", new XAttribute("uri", "{F057638F-6D5F-4e77-A914-E7F072B9BCA8}"),
+                new XAttribute(XNamespace.Xmlns + "x14", PivotDefinition.X14.NamespaceName), new XElement(PivotDefinition.X14 + "sourceConnection", new XAttribute("name", Model.ModelParts.ModelConnection)))));
+            var own = cache.Root.Descendants(PivotDefinition.X14 + "pivotCacheDefinition").First();
+            own.ReplaceAttributes(new[] { timelines ? null : new XAttribute("slicerData", "1"), new XAttribute("pivotCacheId", id) }.Concat(own.Attributes()).ToArray());
+            if (timelines)
+            {
+                own.Parent!.AddAfterSelf(new XElement(cache.Main + "ext", new XAttribute("uri", "{ABF5C744-AB39-4b91-8756-CFA1BBC848D5}"), new XAttribute(XNamespace.Xmlns + "x15", Slicers.SlicerMarkup.X15.NamespaceName),
+                    new XElement(Slicers.SlicerMarkup.X15 + "pivotCacheIdVersion", new XAttribute("cacheIdSupportedVersion", "6"), new XAttribute("cacheIdCreatedVersion", "7"))));
+            }
+            cache.RenewSlicerData();
+            book.ListPivotCache(cache);
+            return cache;
         }
 
         /// <summary>Makes a cache of a source, with its records.</summary>

@@ -16,6 +16,8 @@ sealed class FilterDefinition
 
     public string? Text1, Text2;
 
+    public XElement? Element;
+
     /// <summary>The condition itself, a column's filter as sheets have them.</summary>
     public XElement? Criteria;
 
@@ -29,6 +31,7 @@ sealed class FilterDefinition
         var main = filter.Name.Namespace;
         return new FilterDefinition
         {
+            Element = filter,
             Field = PivotMarkup.Int(filter, "fld") ?? 0,
             Type = (string?)filter.Attribute("type") ?? "",
             Data = PivotMarkup.Int(filter, "iMeasureFld") ?? 0,

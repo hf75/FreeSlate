@@ -4,8 +4,9 @@ namespace FreeSlate.Xlsx.Queries;
 public sealed partial class WorkbookConnection
 {
     /// <summary>
-    /// Asks the connection's source once and fills everything the workbook has from it: tables, ranges, pivot tables. A
-    /// connection that fills nothing is not asked, and a table that may not be refreshed is left as it is.
+    /// Asks the connection's source once and fills everything the workbook has from it: tables, ranges, pivot tables, a table
+    /// of the data model; the connection of the model itself fills all of its tables. A connection that fills nothing is not
+    /// asked, and a table that may not be refreshed is left as it is.
     /// </summary>
     /// <param name="options">What to do beside; null for nothing.</param>
     /// <param name="cancel">Ends the refresh while the source is asked: nothing is changed then.</param>
@@ -14,6 +15,15 @@ public sealed partial class WorkbookConnection
     public async Task<IReadOnlyList<RefreshResult>> RefreshAsync(RefreshOptions? options = null, CancellationToken cancel = default)
     {
         _ = Now;
+        if (!Refreshing.Fills(this) && ModelLoading.Tables(this) is { Count: > 0 } tables)
+        {
+            Workbook.Recalculate();
+            var answers = await ModelLoading.Fetch(Workbook, tables, options, cancel).ConfigureAwait(true);
+            cancel.ThrowIfCancellationRequested();
+            if (options?.Step is { } begun)
+                Workbook.History.Begin(begun);
+            return ModelLoading.Apply(Workbook, tables, answers);
+        }
         if (!Refreshing.Fills(this))
             return [];
         options?.Progress?.Report(this);

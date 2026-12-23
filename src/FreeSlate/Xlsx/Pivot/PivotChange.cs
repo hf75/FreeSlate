@@ -6,7 +6,8 @@ namespace FreeSlate.Xlsx.Pivot;
 /// <summary>
 /// A change of pivot tables that is made whole or not at all: their definitions and their cache are changed, then the
 /// tables are laid out; where anything is refused on the way, all is as it was before. Tables that share slicers or
-/// timelines with them follow (<see cref="SlicerSync"/>).
+/// timelines with them follow (<see cref="SlicerSync"/>), and so do those that share a cache on the data model, which lists
+/// the members all of them show.
 /// </summary>
 static class PivotChange
 {
@@ -20,9 +21,11 @@ static class PivotChange
         var kept = new List<(PivotTable Table, byte[] Bytes, List<RangeRef> Before)>();
         foreach (var sheet in tables.Select(t => t.Sheet).Distinct())
             Ready(sheet);
+        var definitions = new List<(PivotCache Cache, Action Restore)>();
         foreach (var table in tables)
             Keep(table);
-        var definition = cache?.Keep();
+        if (cache != null)
+            KeepCache(cache);
         try
         {
             change();
@@ -41,18 +44,32 @@ static class PivotChange
         {
             foreach (var (table, bytes, _) in kept)
                 table.Restore(bytes);
-            if (definition is { } was)
-                cache!.Restore(was);
+            definitions.ForEach(d => d.Restore());
             throw;
         }
         book.Edited();
 
+        void KeepCache(PivotCache one)
+        {
+            if (definitions.Exists(d => d.Cache == one))
+                return;
+            var was = one.Keep();
+            definitions.Add((one, () => one.Restore(was)));
+        }
+
         void Keep(PivotTable table)
         {
+            if (kept.Exists(k => k.Table == table))
+                return;
             Ready(table.Sheet);
-            if (table.Answers is KeptAnswers)
+            if (table.Answers is KeptAnswers && !table.IsOnModel)
                 throw new InvalidOperationException("The PivotTable report takes its values from the data model.");
             kept.Add((table, table.Keep(), table.Filled));
+            if (!table.IsOnModel)
+                return;
+            KeepCache(table.Cache);
+            foreach (var other in table.Cache.PivotTables)
+                Keep(other);
         }
     }
 

@@ -843,6 +843,7 @@ static partial class TableEditor
             Filtering.Remove(table);
         OwnLooks(sheet, table.Range, alone: false);
         var name = table.Name;
+        Model.ModelParts.Follow(book.Names, table);
         Follow(table, null, (node, holder, row, column) =>
         {
             var mine = node.Table != null ? string.Equals(node.Table, name, StringComparison.OrdinalIgnoreCase) : holder != null && ReferenceEquals(book.Tables.At(holder, row, column), table);

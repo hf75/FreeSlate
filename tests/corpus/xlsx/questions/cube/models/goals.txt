@@ -1,0 +1,9 @@
+# The shop of the questions in DAX with key figures: a goal that is a measure and one that is a number, with a trend and without.
+base star
+sort Dates[Month] by MonthNo
+hierarchy Dates[Calendar] = Year, Quarter, Month
+dates Dates[Date]
+format Sales[Total] = #,0.00
+format Sales[Orders] = 0
+kpi Sales[Total] = [Plan] | IF([Total]<[Plan]/2,-1,IF([Total]<[Plan],0,1)) | Three Circles Colored
+kpi Sales[Orders] = 50 | IF([Orders]<20,-1,IF([Orders]<50,0,1)) | Three Flags Colored | IF([Orders]>100,1,-1) | Standard Arrow

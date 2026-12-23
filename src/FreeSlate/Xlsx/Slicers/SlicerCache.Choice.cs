@@ -20,6 +20,14 @@ public sealed partial class SlicerCache
     public void Choose(IEnumerable<SlicerItem> items)
     {
         ArgumentNullException.ThrowIfNull(items);
+        if (IsOnModel)
+        {
+            var named = items.ToList();
+            if (named.Find(i => i.Cache != this) is { } other)
+                throw new ArgumentException($"{other.Caption} is an item of another filter.", nameof(items));
+            SetMembers([.. named.Select(i => i.UniqueName!).Distinct()], named.Count > 0 ? named[0].Level : 1);
+            return;
+        }
         var chosen = new HashSet<int>();
         foreach (var item in items)
         {
@@ -45,7 +53,13 @@ public sealed partial class SlicerCache
     /// another kind kept away; a pivot field keeps its filters by labels, values and dates, as in Excel (measured).
     /// </summary>
     /// <inheritdoc cref="Choose(IEnumerable{SlicerItem})"/>
-    public void ClearFilter() => Set([]);
+    public void ClearFilter()
+    {
+        if (IsOnModel)
+            SetMembers([], 1);
+        else
+            Set([]);
+    }
 
     /// <summary>What an item is by now: one asked for before the cells or the filters changed; null where there is none such any more.</summary>
     internal SlicerItem? Now(SlicerItem item) =>
@@ -57,6 +71,13 @@ public sealed partial class SlicerCache
         Changeable();
         if (Now(item) is not { } now)
             throw new InvalidOperationException($"The filter {Name} no longer has an item {item.Caption}.");
+        if (IsOnModel)
+        {
+            // Where all are chosen the others stay so.
+            var names = ItemsOf(now.Level).Where(i => i.Chosen && i.UniqueName != now.UniqueName || chosen && i.UniqueName == now.UniqueName).Select(i => i.UniqueName!).ToList();
+            SetMembers(names, now.Level);
+            return;
+        }
         var all = Items.Where(i => i.Chosen).Select(i => i.Index).ToHashSet();
         if (chosen ? all.Add(now.Index) : all.Remove(now.Index))
             Set(all);
@@ -69,8 +90,8 @@ public sealed partial class SlicerCache
     void Changeable()
     {
         Editing.Refusals.Unshared(Workbook);
-        if (IsOlap)
-            throw new InvalidOperationException("The filter is one of an OLAP source or the data model, whose server alone could answer another choice.");
+        if (IsOlap && !IsOnModel)
+            throw new InvalidOperationException("The filter is one of an OLAP source, whose server alone could answer another choice.");
     }
 
     /// <summary>Lets the items of these numbers through; none stands for all.</summary>

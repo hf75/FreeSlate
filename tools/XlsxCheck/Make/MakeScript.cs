@@ -91,11 +91,14 @@ public sealed class MakeBlock
     public readonly List<MakeLine> Lines = [];
     public readonly List<string> Sheets = [];
 
+    /// <summary>What stands behind "given": the engine does it, and both sides begin with the workbook it saved then. For what Excel cannot be told to do.</summary>
+    public readonly List<MakeLine> Given = [];
+
     public string Hash
     {
         get
         {
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Lines.Select(l => l.Source).Prepend(string.Join("|", Sheets)))));
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Given.Select(l => "given " + l.Source).Concat(Lines.Select(l => l.Source)).Prepend(string.Join("|", Sheets)))));
             return Convert.ToHexString(bytes, 0, 6);
         }
     }
@@ -118,9 +121,12 @@ public sealed class MakeBlock
             }
             if (blocks.Count == 0)
                 throw new FormatException($"{path}, line {number}: a block begins with '== name'.");
-            var parsed = MakeLine.Parse(line, number);
+            var given = line.StartsWith("given ", StringComparison.Ordinal);
+            var parsed = MakeLine.Parse(given ? line["given ".Length..] : line, number);
             parsed.Script = Path.GetFileNameWithoutExtension(path);
-            if (parsed.Op == "base")
+            if (given)
+                blocks[^1].Given.Add(parsed);
+            else if (parsed.Op == "base")
                 blocks[^1].Sheets.AddRange(parsed.Words);
             else
                 blocks[^1].Lines.Add(parsed);
@@ -154,6 +160,8 @@ public sealed class MakeBlock
         if (FromFile)
             return File.ReadAllBytes(Path.Combine(Repo.Corpus, "questions", "make", Sheets[0]));
         using var book = Book();
+        if (Given.Count > 0 && MakeEngine.Do(book, this, Given) is [var refused, ..])
+            throw new FormatException($"{Name}: {refused}");
         return book.ToArray();
     }
 }

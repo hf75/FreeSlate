@@ -32,6 +32,9 @@ static class SlicerMarkup
     /// <summary>The workbook's extension with the pivot caches no pivot table summarizes any more, but slicers still show.</summary>
     public const string KeptCaches = "{876F7934-8845-4945-9796-88D515C7AA90}";
 
+    /// <summary>The same for timelines on the data model.</summary>
+    public const string KeptTimelineCaches = "{A2CB5862-8E78-49c6-8D9D-AF26E26ADB89}";
+
     /// <summary>The workbook's extension with the filters of pivot tables, the one with those of tables, and that with the timelines'.</summary>
     public const string PivotCaches = "{BBE1A952-AA13-448e-AADC-164F8A28A991}";
     public const string TableCaches = "{46BE6895-7355-4a93-B00E-2C351335B9C9}";

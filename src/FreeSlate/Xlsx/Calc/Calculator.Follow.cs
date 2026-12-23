@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Calc.Cubes;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
 
@@ -62,9 +63,11 @@ sealed partial class Calculator
             var followed = Reach(everyTime: true) && !(tables && TablesWait);
             for (var round = 0; followed; round++)
             {
+                Gathers = true;
                 for (var i = 0; i < waiting.Count; i++)
                     Settle(waiting[i].Sheet, waiting[i].Row, waiting[i].Column);
                 waiting.Clear();
+                Awaited();
                 followed = looped is not { Count: > 0 };
                 if (!followed || moved.Count == 0)
                     break;
@@ -82,6 +85,7 @@ sealed partial class Calculator
         finally
         {
             journal.Calculating = false;
+            (Gathers, awaiting) = (false, null);
         }
         if (!settled)
             CalculateAll(tables);
@@ -133,7 +137,7 @@ sealed partial class Calculator
     {
         var journal = Book.Journal!;
         var changes = journal.Pending!;
-        if (changes.Count == 0 && !everyTime && !Hid)
+        if (changes.Count == 0 && !everyTime && !Hid && !Cubed)
             return true;
         if (dependencies is { Outgrown: true })
             dependencies = null;
@@ -162,6 +166,12 @@ sealed partial class Calculator
             foreach (var reader in index.Hiding)
                 MarkFormula(reader);
             Hid = false;
+        }
+        if (Cubed)
+        {
+            foreach (var reader in index.Cubes)
+                MarkFormula(reader);
+            cubes!.Renew();
         }
         if (everyTime)
         {
@@ -265,7 +275,7 @@ sealed partial class Calculator
         Tabled(sheet, false);
     }
 
-    static bool SameValue(in Cell a, in Cell b) => a.Kind == b.Kind && a.Number.Equals(b.Number) && ReferenceEquals(a.Rich, b.Rich)
+    static bool SameValue(in Cell a, in Cell b) => a.Kind == b.Kind && a.Number.Equals(b.Number) && ReferenceEquals(a.Rich, b.Rich) && Equals(a.Cube, b.Cube)
         && (a.Kind != ValueKind.Text || a.TextItem is var x && b.TextItem is var y && (ReferenceEquals(x, y) || x?.ToString() == y?.ToString()));
 
     /// <summary>A cell differs: its formula is to be calculated, and what reads it.</summary>

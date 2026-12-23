@@ -14,6 +14,11 @@ sealed class PivotWords
     public required string All { get; init; }
     public required string MultipleItems { get; init; }
 
+    /// <summary>What stands above the records of the data model behind a value: {0} says of what they are, {1} how many are shown at most.</summary>
+    public required string RecordsOf { get; init; }
+
+    public string Records(string of, int most) => string.Format(System.Globalization.CultureInfo.InvariantCulture, RecordsOf, of, most);
+
     /// <summary>The caption of the one column of values in a classic table without column fields: "Total".</summary>
     public required string TotalColumn { get; init; }
 
@@ -56,6 +61,11 @@ sealed class PivotWords
     /// <summary>The note, a line for each row; an empty one between its sentences.</summary>
     public required string[] SolvingNote { get; init; }
 
+    /// <summary>What Excel calls the measures it makes of columns of the data model, in the order of <see cref="PivotFunction"/>: in German not all are called as the data fields of other tables are (measured: make 41, "implicit measures of all kinds"; the English ones were not).</summary>
+    public required string[] ModelCaptions { get; init; }
+
+    public string ModelCaption(PivotFunction function, string column) => string.Format(System.Globalization.CultureInfo.InvariantCulture, ModelCaptions[(int)function], column);
+
     public static readonly PivotWords English = new()
     {
         RowLabels = "Row Labels",
@@ -65,11 +75,13 @@ sealed class PivotWords
         Blank = "(blank)",
         All = "(All)",
         MultipleItems = "(Multiple Items)",
+        RecordsOf = "Data returned for {0} (First {1} rows).",
         TotalColumn = "Total",
         ItemTotal = "{0} Total",
         DataGrandTotal = "Total {0}",
-        Functions = ["Sum", "Count", "Average", "Max", "Min", "Product", "Count", "StdDev", "StdDevp", "Var", "Varp"],
-        Captions = ["Sum of {0}", "Count of {0}", "Average of {0}", "Max of {0}", "Min of {0}", "Product of {0}", "Count of {0}", "StdDev of {0}", "StdDevp of {0}", "Var of {0}", "Varp of {0}"],
+        Functions = ["Sum", "Count", "Average", "Max", "Min", "Product", "Count", "StdDev", "StdDevp", "Var", "Varp", "Distinct Count"],
+        Captions = ["Sum of {0}", "Count of {0}", "Average of {0}", "Max of {0}", "Min of {0}", "Product of {0}", "Count of {0}", "StdDev of {0}", "StdDevp of {0}", "Var of {0}", "Varp of {0}", "Distinct Count of {0}"],
+        ModelCaptions = ["Sum of {0}", "Count of {0}", "Average of {0}", "Max of {0}", "Min of {0}", "Product of {0}", "Count Numbers of {0}", "StdDev of {0}", "StdDevp of {0}", "Var of {0}", "Varp of {0}", "Distinct Count of {0}"],
         Quarter = "Qtr{0}",
         Group = "Group",
         Periods = ["Years", "Quarters", "Months", "Days", "Hours", "Minutes", "Seconds"],
@@ -100,11 +112,13 @@ sealed class PivotWords
         Blank = "(Leer)",
         All = "(Alle)",
         MultipleItems = "(Mehrere Elemente)",
+        RecordsOf = "Zurückgegebene Daten für {0} (Die ersten {1} Zeilen).",
         TotalColumn = "Ergebnis",
         ItemTotal = "{0} Ergebnis",
         DataGrandTotal = "Gesamt: {0}",
-        Functions = ["Summe", "Anzahl", "Mittelwert", "Max.", "Min.", "Produkt", "Anzahl", "STABW", "Standardabweichung (Grundgesamtheit)", "Var", "Varianz (Grundgesamtheit)"],
-        Captions = ["Summe von {0}", "Anzahl von {0}", "Mittelwert von {0}", "Max. von {0}", "Min. von {0}", "Produkt von {0}", "Anzahl von {0}", "STABW von {0}", "Standardabweichung (Grundgesamtheit) von {0}", "Var von {0}", "Varianz (Grundgesamtheit) von {0}"],
+        Functions = ["Summe", "Anzahl", "Mittelwert", "Max.", "Min.", "Produkt", "Anzahl", "STABW", "Standardabweichung (Grundgesamtheit)", "Var", "Varianz (Grundgesamtheit)", "Anzahl verschiedene"],
+        Captions = ["Summe von {0}", "Anzahl von {0}", "Mittelwert von {0}", "Max. von {0}", "Min. von {0}", "Produkt von {0}", "Anzahl von {0}", "STABW von {0}", "Standardabweichung (Grundgesamtheit) von {0}", "Var von {0}", "Varianz (Grundgesamtheit) von {0}", "Anzahl verschiedene {0}"],
+        ModelCaptions = ["Summe von {0}", "Anzahl von {0}", "Mittelwert von {0}", "Max von {0}", "Min von {0}", "Produkt von {0}", "Anzahl Zahlen von {0}", "STDDEV von {0}", "STDDEVP von {0}", "VAR von {0}", "VARP von {0}", "Anzahl verschiedene {0}"],
         Quarter = "Qrtl{0}",
         Group = "Gruppe",
         Periods = ["Jahre", "Quartale", "Monate", "Tage", "Stunden", "Minuten", "Sekunden"],

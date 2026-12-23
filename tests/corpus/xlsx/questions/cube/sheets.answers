@@ -1,0 +1,270 @@
+# Excel 16.0.20625
+table Numbers: 7 rows
+column Numbers[Whole]: WholeNumber
+column Numbers[Real]: DecimalNumber
+column Numbers[RealFirst]: DecimalNumber
+column Numbers[Gaps]: WholeNumber
+column Numbers[Nothing]: Text
+column Numbers[Big]: DecimalNumber
+column Numbers[Bigger]: DecimalNumber
+column Numbers[Edge]: DecimalNumber
+column Numbers[Tiny]: DecimalNumber
+column Numbers[Formula]: DecimalNumber
+column Numbers[WholeFormula]: WholeNumber
+table Formats: 3 rows
+column Formats[Euro]: DecimalNumber
+column Formats[EuroWhole]: WholeNumber
+column Formats[Dollar]: DecimalNumber
+column Formats[Local]: DecimalNumber
+column Formats[Account]: DecimalNumber
+column Formats[Comma]: DecimalNumber
+column Formats[Percent]: DecimalNumber
+column Formats[PercentTwo]: DecimalNumber
+column Formats[Two]: DecimalNumber
+column Formats[Thousand]: DecimalNumber
+column Formats[Zero]: WholeNumber
+column Formats[Science]: DecimalNumber
+column Formats[Fraction]: DecimalNumber
+column Formats[AsText]: DecimalNumber
+column Formats[Mixed]: DecimalNumber
+column Formats[Own]: DecimalNumber
+column Formats[Coloured]: DecimalNumber
+table Dates: 4 rows
+column Dates[Day]: Date
+column Dates[Moment]: Date
+column Dates[Hour]: Date
+column Dates[Long]: Date
+column Dates[Half]: Text
+column Dates[HalfAgain]: Text
+column Dates[OneDate]: Text
+column Dates[OneNumber]: Text
+column Dates[Month]: Date
+column Dates[Gap]: Date
+column Dates[Early]: Date
+column Dates[Zeroth]: Date
+column Dates[Iso]: Date
+column Dates[Short]: Date
+column Dates[DateText]: Text
+column Dates[DateFlag]: Text
+table Texts: 5 rows
+column Texts[Plain]: Text
+column Texts[Digits]: Text
+column Texts[Mixed]: Text
+column Texts[TextLast]: Text
+column Texts[TextFirst]: Text
+column Texts[Blanks]: Text
+column Texts[Wide]: Text
+column Texts[Written]: Text
+column Texts[Without]: Text
+column Texts[WithoutNumber]: Text
+table Logicals: 4 rows
+column Logicals[Flag]: TrueFalse
+column Logicals[Gap]: TrueFalse
+column Logicals[Number]: Text
+column Logicals[NumberFirst]: Text
+column Logicals[Text]: Text
+column Logicals[Formula]: TrueFalse
+table Errors: 4 rows
+column Errors[Missing]: Text
+column Errors[First]: Text
+column Errors[All]: Text
+column Errors[InText]: Text
+column Errors[InDates]: Text
+column Errors[Kinds]: Text
+column Errors[OtherKinds]: Text
+column Errors[InFlags]: Text
+column Errors[Found]: Text
+table Headers: 2 rows
+column Headers[a.b]: WholeNumber
+column Headers[a!b]: WholeNumber
+column Headers[Two words]: WholeNumber
+column Headers[Ümlaut]: WholeNumber
+column Headers[100%]: WholeNumber
+column Headers[2024]: WholeNumber
+column Headers[[x]]: WholeNumber
+column Headers['q']: WholeNumber
+column Headers[Very long name of a column that goes on and on until it has more than a hundred characters, which is]: WholeNumber
+table Borders: 2 rows
+column Borders[Top]: WholeNumber
+column Borders[Over]: DecimalNumber
+column Borders[Bottom]: WholeNumber
+column Borders[Under]: DecimalNumber
+column Borders[Almost]: DecimalNumber
+column Borders[Computed]: WholeNumber
+column Borders[Before]: Text
+column Borders[Last]: Date
+column Borders[Behind]: Text
+column Borders[Leap]: Date
+column Borders[LongDate]: Date
+column Borders[AnyDate]: Date
+column Borders[Seconds]: Date
+column Borders[Sections]: Date
+table Shown: 2 rows
+column Shown[Third]: Text
+column Shown[Long]: Text
+column Shown[Longer]: Text
+column Shown[Longest]: Text
+column Shown[Small]: Text
+column Shown[Stars]: Text
+column Shown[Hidden]: Text
+column Shown[Choice]: Text
+column Shown[Around]: Text
+column Shown[Moment]: Text
+column Shown[Iso]: Text
+column Shown[Spaced]: Text
+column Shown[Two]: Text
+column Shown[Negative]: Text
+column Shown[Early]: Text
+column Shown[Before]: Text
+column Shown[Many]: Text
+values Numbers[Whole]: 242618c378c4f5d4
+values Numbers[Real]: 87a3c2265f4a5b93
+values Numbers[RealFirst]: 87a3c4265f4ab079
+values Numbers[Gaps]: cbbad005ebcce206
+values Numbers[Nothing]: cbbba705ebcec463
+values Numbers[Big]: bca973c4f0467393
+values Numbers[Bigger]: e816bedbc7f445bb
+values Numbers[Edge]: f1bc6d2268fec18e
+values Numbers[Tiny]: 800a9a4107363284
+values Numbers[Formula]: 5587b0f0004b774b
+values Numbers[WholeFormula]: 61bec7d622063af9
+values Numbers: f7e16857f9ef3514
+row Numbers: -4 | -4.0 | -4.0 | ~ | ~ | -2147483649.0 | 1E+18 | 2.0 | 0.1 | 1.4142135623730951 | 2
+row Numbers: 0 | 0.0 | 0.0 | ~ | ~ | 4294967296.0 | 1E+19 | 3.0 | 0.30000000000000004 | 0.0 | 0
+row Numbers: 1 | 1.0 | 1.5 | 1 | ~ | 1.0 | 1.0 | 1.0 | 1E-300 | 2.0 | 2
+row Numbers: 2 | 2.0 | 2.0 | ~ | ~ | 2147483647.0 | 1000000000000000.0 | 9.223372036854775E+18 | 1E+300 | 0.6666666666666666 | 6
+row Numbers: 3 | 3.0 | 3.0 | 3 | ~ | 2147483648.0 | 10000000000000000.0 | -9.223372036854776E+18 | -1E-05 | 100.0 | 100
+row Numbers: 5 | 5.0 | 5.0 | 5 | ~ | 10000000000.0 | 1E+20 | 4.0 | 123456789.12345679 | 0.25 | 2
+row Numbers: 6 | 6.5 | 6.0 | ~ | ~ | 9007199254740992.0 | -1E+20 | 5.0 | 1000000000000000.0 | 7.0 | 7
+values Formats[Euro]: 3e5aa67835b0bf9e
+values Formats[EuroWhole]: 0e2b09ddf756bf0f
+values Formats[Dollar]: fd1aed4ff1dfee78
+values Formats[Local]: 3e5aa67835b0bf9e
+values Formats[Account]: fd1aed4ff1dfee78
+values Formats[Comma]: fd1aed4ff1dfee78
+values Formats[Percent]: 51f29f314c6abe7c
+values Formats[PercentTwo]: 51f29f314c6abe7c
+values Formats[Two]: fd1aed4ff1dfee78
+values Formats[Thousand]: fd1aed4ff1dfee78
+values Formats[Zero]: 0e2b09ddf756bf0f
+values Formats[Science]: fd1aed4ff1dfee78
+values Formats[Fraction]: fd1aed4ff1dfee78
+values Formats[AsText]: fd1aed4ff1dfee78
+values Formats[Mixed]: fd1aed4ff1dfee78
+values Formats[Own]: fd1aed4ff1dfee78
+values Formats[Coloured]: fd1aed4ff1dfee78
+values Formats: 3b04391830c11611
+row Formats: 1.5 | 1 | 1.5 | 1.5 | 1.5 | 1.5 | 0.5 | 0.5 | 1.5 | 1.5 | 1 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5
+row Formats: 2.0 | 2 | 2.0 | 2.0 | 2.0 | 2.0 | 0.25 | 0.25 | 2.0 | 2.0 | 2 | 2.0 | 2.0 | 2.0 | 2.0 | 2.0 | 2.0
+row Formats: 3.123456 | 3 | 3.0 | 3.123456 | 3.0 | 3.0 | 1.0 | 1.0 | 3.0 | 3.0 | 3 | 3.0 | 3.0 | 3.0 | 3.0 | 3.0 | 3.0
+values Dates[Day]: c58ffe39b0a94d38
+values Dates[Moment]: 950b034a596cf47d
+values Dates[Hour]: 3aeb5754ee7b489f
+values Dates[Long]: 96380156157fba4a
+values Dates[Half]: 8ca63ac39b378b05
+values Dates[HalfAgain]: 8ca63ac39b378b05
+values Dates[OneDate]: 915c4881b9ae0540
+values Dates[OneNumber]: eaeaf96ec1ff8b52
+values Dates[Month]: c58ffe39b0a94d38
+values Dates[Gap]: c997b31273fbd8e7
+values Dates[Early]: c6469004e84f91bf
+values Dates[Zeroth]: fe552b70e8428f8b
+values Dates[Iso]: c58ffe39b0a94d38
+values Dates[Short]: c58ffe39b0a94d38
+values Dates[DateText]: 9f2d4eeafbfc9564
+values Dates[DateFlag]: 4a6eb6d9f398580f
+values Dates: e28d8aa17399be13
+row Dates: 1999-01-01 00:00:00.000 | 1900-01-01 00:00:00.000 | 1899-12-30 00:00:00.000 | 1899-12-30 00:00:00.000 | "29.02.2024" | "29.02.2024" | "29.02.2024" | "7" | 1999-01-01 00:00:00.000 | ~ | 1900-03-01 00:00:00.000 | 1900-01-03 00:00:00.000 | 1999-01-01 00:00:00.000 | 1999-01-01 00:00:00.000 | "01.03.2024" | "01.03.2024"
+row Dates: 2023-12-24 00:00:00.000 | 2023-12-24 00:00:00.000 | 1899-12-30 06:00:00.000 | 1900-01-01 06:00:00.000 | "2" | "31.01.2024" | "2" | "29.02.2024" | 2023-12-24 00:00:00.000 | ~ | 1900-02-28 00:00:00.000 | 1900-01-01 00:00:00.000 | 2023-12-24 00:00:00.000 | 2023-12-24 00:00:00.000 | "none" | "WAHR"
+row Dates: 2024-01-31 00:00:00.000 | 2024-01-31 12:30:15.000 | 1899-12-30 12:00:00.000 | 1899-12-30 12:00:00.000 | "31.01.2024" | "2" | "1" | "31.01.2024" | 2024-01-31 00:00:00.000 | 2024-01-31 00:00:00.000 | 1900-01-01 00:00:00.000 | 1899-12-30 00:00:00.000 | 2024-01-31 00:00:00.000 | 2024-01-31 00:00:00.000 | "31.01.2024" | "31.01.2024"
+row Dates: 2024-02-29 00:00:00.000 | 2024-02-29 23:59:59.500 | 1899-12-30 23:59:59.000 | 1900-01-30 00:00:00.000 | "3,5" | "3,5" | "3" | "01.03.2024" | 2024-02-29 00:00:00.000 | 2024-02-29 00:00:00.000 | 1900-03-01 00:00:00.000 | 1900-01-02 00:00:00.000 | 2024-02-29 00:00:00.000 | 2024-02-29 00:00:00.000 | "29.02.2024" | "29.02.2024"
+values Texts[Plain]: 231030572043e3f4
+values Texts[Digits]: 2a0b405738e38302
+values Texts[Mixed]: 93ed6a1e676bcd00
+values Texts[TextLast]: 295e2a5742e6b7bb
+values Texts[TextFirst]: 295e2a5742e6b7bb
+values Texts[Blanks]: 0eec96be7277ab11
+values Texts[Wide]: 506a0904070f72a7
+values Texts[Written]: ecb39dbecbb4cc1b
+values Texts[Without]: 8c1ed24379d576ad
+values Texts[WithoutNumber]: 8f4e72436b24ce3d
+values Texts: 8e6eb931664fd8eb
+row Texts: "a" | "1" | "1" | "1" | "x" | "a" | "Straße" | "1.000" | "" | ""
+row Texts: "a" | "3" | "2,5" | "3" | "2" | "b" | "é" | "50%" | "" | ""
+row Texts: "a" | "5" | "3" | "x" | "4" | "" | "😀" | "1E+20" | "c" | "3"
+row Texts: "b" | "2" | "a" | "2" | "1" | ~ | "STRASSE" | "a" | "a" | "1"
+row Texts: "ä" | "4" | "WAHR" | "4" | "3" | ~ | "漢字" | "1234,57" | "b" | "2"
+values Logicals[Flag]: 22aef764f33250a2
+values Logicals[Gap]: 1581186f118e0548
+values Logicals[Number]: b44e07b0f727c7f4
+values Logicals[NumberFirst]: b44e07b0f727c7f4
+values Logicals[Text]: 114d7faae9604016
+values Logicals[Formula]: c810ad8d90ec1a0f
+values Logicals: 04f3afdad8de54c7
+row Logicals: false | ~ | "1" | "WAHR" | "x" | false
+row Logicals: false | ~ | "5" | "5" | "y" | true
+row Logicals: true | true | "0" | "0" | "FALSCH" | true
+row Logicals: true | true | "WAHR" | "1" | "WAHR" | true
+values Errors[Missing]: b3ad3a0faf5697ca
+values Errors[First]: b3c1e20fb053ff48
+values Errors[All]: d0316f6d6c7634ec
+values Errors[InText]: 15a64a60d6142ca3
+values Errors[InDates]: a793b15b141cdd73
+values Errors[Kinds]: b2a00b8962e9bb7a
+values Errors[OtherKinds]: 677c60a235e42577
+values Errors[InFlags]: d11902dfef872613
+values Errors[Found]: 705d41fc023ab14d
+values Errors: efdff1dd48ae59a7
+row Errors: "#NV" | "1" | "#NV" | "#WERT!" | "#DIV/0!" | "#DIV/0!" | "#ZAHL!" | "#NV" | "1"
+row Errors: "1" | "#NV" | "#NV" | "a" | "31.01.2024" | "#NULL!" | "#NAME?" | "WAHR" | "#DIV/0!"
+row Errors: "3" | "2" | "#NV" | "b" | "29.02.2024" | "#WERT!" | "#NV" | "FALSCH" | "#NV"
+row Errors: "4" | "3" | "#NV" | "c" | "01.03.2024" | "#BEZUG!" | "1" | "WAHR" | "2"
+values Headers[a.b]: 5ec75b93fa39d309
+values Headers[a!b]: 5ec75b93fa39d309
+values Headers[Two words]: 5ec75b93fa39d309
+values Headers[Ümlaut]: 5ec75b93fa39d309
+values Headers[100%]: 5ec75b93fa39d309
+values Headers[2024]: 5ec75b93fa39d309
+values Headers[[x]]: 5ec75b93fa39d309
+values Headers['q']: 5ec75b93fa39d309
+values Headers[Very long name of a column that goes on and on until it has more than a hundred characters, which is]: 5ec75b93fa39d309
+values Headers: a0733411927e97cc
+row Headers: 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1
+row Headers: 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2
+values Borders[Top]: 7959d5ed185e4fdb
+values Borders[Over]: 7f7fe7c466633d37
+values Borders[Bottom]: 0016658cfe047b55
+values Borders[Under]: 78a891d10cb5848c
+values Borders[Almost]: d155e798dbc10339
+values Borders[Computed]: 5ec75a93fa39e49e
+values Borders[Before]: 8917017d9551a73f
+values Borders[Last]: 6a58feccea1073b2
+values Borders[Behind]: 16332f21286e664a
+values Borders[Leap]: 9c3cae94c9adada6
+values Borders[LongDate]: 6acfcc7e79c0c55d
+values Borders[AnyDate]: 6acfcc7e79c0c55d
+values Borders[Seconds]: d939ce6f0c4ed45b
+values Borders[Sections]: 9720e1f01761a015
+values Borders: cb085e195e1a50d4
+row Borders: 1 | 1.0 | 1 | 1.0 | 1.0 | 1 | "-1" | 1900-01-01 00:00:00.000 | "31.12.1899" | 1900-02-28 18:00:00.000 | 2024-01-31 00:00:00.000 | 2024-01-31 00:00:00.000 | 1899-12-30 12:00:00.000 | 1900-01-05 00:00:00.000
+row Borders: 2147483647 | 2147483648.0 | -2147483648 | -2147483649.0 | 1.0000000000000002 | 3 | "31.12.1899" | 9999-12-31 00:00:00.000 | "2958466" | 1900-03-01 12:00:00.000 | 2024-02-29 00:00:00.000 | 2024-02-29 00:00:00.000 | 1899-12-30 06:00:00.000 | 1900-01-06 00:00:00.000
+values Shown[Third]: f9e255c7b63a0118
+values Shown[Long]: d6ca5cc6ef63a31c
+values Shown[Longer]: 19b8557b4d516435
+values Shown[Longest]: 19bbf77b4d79aad8
+values Shown[Small]: a14e724f30df6970
+values Shown[Stars]: d2dfc1e9db25bc52
+values Shown[Hidden]: dbf39a1901f58c6c
+values Shown[Choice]: 7a2462d9ae89827d
+values Shown[Around]: a95de822e8168c98
+values Shown[Moment]: 3ebc2a8a72d6cd67
+values Shown[Iso]: 8d9f5192bbf99da0
+values Shown[Spaced]: 4c08d198d1e3e6c7
+values Shown[Two]: dc994fd1f2415326
+values Shown[Negative]: a9505022e8ea413c
+values Shown[Early]: ca72230ea9451be7
+values Shown[Before]: 66f32691da094800
+values Shown[Many]: 4e29d1749ab733ad
+values Shown: c1d5f7345a03e3d6
+row Shown: "0,333333333" | "123456789,1" | "1,23457E+14" | "1,23457E+15" | "1,23457E-05" | "5,00" | "" | "big" | "a" | "31.01.2024 12:30" | "2024-01-31" | " 5" | "1,01" | "5" | "31.12.1899" | "-1" | "12.345.678.901.234,00"
+row Shown: "a" | "a" | "a" | "a" | "a" | "a" | "a" | "a" | "1" | "a" | "a" | "a" | "a" | "a" | "a" | "a" | "a"

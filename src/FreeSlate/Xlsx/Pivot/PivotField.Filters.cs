@@ -57,7 +57,7 @@ public sealed partial class PivotField
                 var top = f.Criteria?.Name.LocalName == "top10" ? f.Criteria : null;
                 var values = f.Criteria?.Elements().Select(e => PivotMarkup.Decode((string?)e.Attribute("val"))).ToList() ?? [];
                 return new PivotFilter(f.Type, f.Text1 ?? (top != null ? (string?)top.Attribute("val") : values.ElementAtOrDefault(0)), f.Text2 ?? values.ElementAtOrDefault(1),
-                    f.OfValues && f.Data < Table.Definition.DataFields.Count ? new PivotDataField(Table, f.Data) : null, top != null && !PivotMarkup.Flag(top, "top", true));
+                    f.OfValues && Table.DataOf(f) is >= 0 and var data && data < Table.Definition.DataFields.Count ? new PivotDataField(Table, data) : null, top != null && !PivotMarkup.Flag(top, "top", true));
             }).ToList();
         }
     }
@@ -220,7 +220,7 @@ public sealed partial class PivotField
             if (second != null)
                 filter.SetAttributeValue("stringValue2", PivotMarkup.Encode(second));
             filter.Add(new XElement(Main + "autoFilter", new XAttribute("ref", "A1"), new XElement(Main + "filterColumn", new XAttribute("colId", "0"), criteria)));
-            if (Slicers.TimelineCache.IsOfDates(type))
+            if (Slicers.TimelineCache.IsOfDates(type) && !Table.IsOnModel)
                 filter.Add(Slicers.TimelineCache.WholeDays(Main));
             list.Add(filter);
             list.SetAttributeValue("count", list.Elements().Count());

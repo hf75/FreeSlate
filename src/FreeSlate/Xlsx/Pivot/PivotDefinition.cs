@@ -27,6 +27,9 @@ public enum PivotFunction
     StdDevP,
     Var,
     VarP,
+
+    /// <summary>How many different values there are: in tables on the data model alone.</summary>
+    DistinctCount,
 }
 
 /// <summary>How a data field shows its values: as they are, or as a share of or a difference to others.</summary>
@@ -62,6 +65,9 @@ sealed class ItemDefinition
 
     /// <summary>Whether the item's details are shown (false: collapsed).</summary>
     public bool ShowDetail = true;
+
+    /// <summary>A member of a data model's hierarchy with others below it (c), which a button shows and hides, and one chosen by hand (s).</summary>
+    public bool Children, Chosen;
 
     /// <summary>A caption in place of the item's value.</summary>
     public string? Caption;
@@ -120,6 +126,9 @@ sealed class FieldDefinition
     public bool SingleSubtotal => Subtotals.Count == 1 || AutomaticOnly;
 
     public bool HasSubtotals => DefaultSubtotal || Subtotals.Count > 0;
+
+    /// <summary>Whether items are hidden, or on a data model members chosen or left out by hand.</summary>
+    public bool IsPicked => Items.Exists(i => i.Type == "data" && (i.Hidden || i.Chosen)) || PivotMarkup.Flag(Element!, "dataSourceSort", false) && PivotMarkup.Flag(Element!, "includeNewItemsInFilter", false);
 }
 
 /// <summary>A data field: a field summarized in the table's body.</summary>
@@ -151,6 +160,9 @@ sealed class PageDefinition
 
     public string? Name;
     public string? Caption;
+
+    /// <summary>Whether the filter shows one item: by its place, or as a member of a data model by its name.</summary>
+    public bool ShowsOne => Item >= 0 || Name is { Length: > 0 } name && !name.EndsWith(".[All]", StringComparison.Ordinal);
 }
 
 /// <summary>What a pivot table's definition says, read once for laying the table out.</summary>
@@ -158,6 +170,9 @@ sealed class PivotDefinition
 {
     public string Name = "";
     public RangeRef Location;
+
+    /// <summary>Whether nothing but filters is left of the table, whose cells became formulas: it takes none below its filters.</summary>
+    public bool FiltersAlone => FirstDataRow == 0 && Location.IsSingleCell && PageFields.Count > 0 && DataFields.Count + RowFields.Count + ColumnFields.Count == 0;
     public int FirstHeaderRow = 1;
     public int FirstDataRow = 1;
     public int FirstDataColumn = 1;
@@ -293,6 +308,13 @@ sealed class PivotDefinition
         var index = 0;
         foreach (var element in root.Element(main + "pivotFields")?.Elements(main + "pivotField") ?? [])
             definition.Fields.Add(ReadField(element, index++));
+        for (var f = 0; f < definition.Fields.Count; f++)
+        {
+            // A member with others below it shows them where it was opened (d), or where all of its level are, as the field of the next level says.
+            var all = f + 1 < definition.Fields.Count && PivotMarkup.Flag(definition.Fields[f + 1].Element!, "allDrilled", false);
+            foreach (var item in definition.Fields[f].Items)
+                item.ShowDetail &= !item.Children || all || PivotMarkup.Flag(item.Element!, "d", false);
+        }
         foreach (var field in root.Element(main + "rowFields")?.Elements(main + "field") ?? [])
             definition.RowFields.Add(PivotMarkup.Int(field, "x") ?? 0);
         foreach (var field in root.Element(main + "colFields")?.Elements(main + "field") ?? [])
@@ -370,7 +392,9 @@ sealed class PivotDefinition
                 Index = PivotMarkup.Int(item, "x") ?? -1,
                 Type = (string?)item.Attribute("t") ?? "data",
                 Hidden = PivotMarkup.Flag(item, "h", false),
-                ShowDetail = PivotMarkup.Flag(item, "sd", true),
+                ShowDetail = PivotMarkup.Flag(item, "sd", true) && PivotMarkup.Flag(item, "e", true),
+                Children = PivotMarkup.Flag(item, "c", false),
+                Chosen = PivotMarkup.Flag(item, "s", false),
                 Caption = PivotMarkup.Decode((string?)item.Attribute("n")),
                 Formula = PivotMarkup.Flag(item, "f", false),
                 Missing = PivotMarkup.Flag(item, "m", false),

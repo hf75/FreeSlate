@@ -87,6 +87,25 @@ sealed class Recalculation(DataModel model, DaxOptions options)
             return Calculation.Table(program, run, DaxParser.Formula(formula), name);
     }
 
+    /// <summary>The type of the column a formula gives, whatever values it fails for; null where the formula itself is wrong.</summary>
+    public static ModelType? TypeOf(ModelTable table, string formula)
+    {
+        var program = ModelStore.Of(table.Model).Program;
+        lock (program)
+        {
+            try
+            {
+                var store = Array.Find(program.Store.Tables, t => ReferenceEquals(t.Table, table))!;
+                var binder = new Binder(program, store);
+                return binder.Over(Schema.Of(store), out _, () => binder.Scalar(DaxParser.Formula(formula))).Type.Column();
+            }
+            catch (DaxException)
+            {
+                return null;
+            }
+        }
+    }
+
     static (Program, Run) Start(DataModel model, DaxOptions options)
     {
         var store = ModelStore.Of(model);
