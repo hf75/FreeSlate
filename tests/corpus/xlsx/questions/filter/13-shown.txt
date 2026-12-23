@@ -1,0 +1,66 @@
+# Filters by colors that cells show but do not have themselves: of conditional formats, color scales, table styles and
+# number formats.
+sheet Shown
+A1 = [["fill","own and rule","scale","ink","number","both"]]
+A2 = [[1,1,1,1,1,1],[2,2,2,2,-2,2],[3,3,3,3,3,3],[4,4,4,4,-4,4],[5,5,5,5,0,5],["t","t","t","t","t","t"],[null,null,null,null,null,null]]
+make condition A2:A8 cell greaterThan 3 fill=#FFFF00
+make format B2:B4 fill=#FF0000 color=#0000FF
+make condition B3:B6 cell greaterThan 2 fill=#00FF00
+make condition C2:C8 scale min:#FF0000 max:#0000FF
+make condition D2:D8 cell lessThan 3 color=#FF0000 bold=1
+make format E2:E8 number="0;[Red]-0"
+make condition F2:F8 cell greaterThan 3 fill=#FFFF00 stop=1
+make condition F2:F8 cell greaterThan 1 fill=#00FF00
+A1:F8 filter 1 fill FFFF00
+?markup
+A1:F8 filter 1 nofill
+?markup
+A1:F8 filter 1
+A1:F8 filter 2 fill FF0000
+?markup
+A1:F8 filter 2 fill 00FF00
+?markup
+A1:F8 filter 2 nofill
+?markup
+A1:F8 filter 2 font 0000FF
+?markup
+A1:F8 filter 2
+A1:F8 filter 3 fill FF0000
+?markup
+A1:F8 filter 3 fill 0000FF
+?markup
+A1:F8 filter 3 fill 7F007F
+?markup
+A1:F8 filter 3 nofill
+?markup
+A1:F8 filter 3
+A1:F8 filter 4 font FF0000
+?markup
+A1:F8 filter 4 autofont
+?markup
+A1:F8 filter 4
+A1:F8 filter 5 font FF0000
+?markup
+A1:F8 filter 5 autofont
+?markup
+A1:F8 filter 5
+A1:F8 filter 6 fill FFFF00
+?markup
+A1:F8 filter 6 fill 00FF00
+?markup
+A1:F8 filter 6 nofill
+?markup
+sheet Styled
+A1 = [["n","m"],[1,5],[2,6],[3,7],[4,1],[5,2]]
+table Styled = A1:B6
+make format A3 fill=#FFFF00
+Styled filter 1 nofill
+?markup
+Styled filter 1 fill FFFF00
+?markup
+Styled filter 1 fill C0E6F5
+?markup
+Styled filter 1 fill DCE6F1
+?markup
+Styled filter 1 autofont
+?markup

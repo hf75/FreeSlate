@@ -1,0 +1,597 @@
+# The kinds of charts Excel 2016 and 2019 brought: made of cells cut in all ways, changed as far as Excel lets a program,
+# and what becomes of them where rows and sheets change. Blocks that say engine-only are what Excel lets its user do alone:
+# it opens our file and says the same once it saved it (XlsxCheck reopened).
+== Waterfall
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+== Funnel
+data A1 "Stufe|Anzahl" "Besuche|500" "Anfragen|320" "Angebote|150" "Aufträge|60"
+chart Funnel A1:B5
+== Treemap
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+== Sunburst
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Sunburst A1:C6
+== Histogram
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+== Pareto
+data A1 "Grund|Fälle" "Bruch|12" "Kratzer|40" "Farbe|7" "Maß|21"
+chart Pareto A1:B5
+== BoxWhisker
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+== RegionMap
+data A1 "Land|Wert" "Deutschland|10" "Frankreich|20" "Italien|15" "Spanien|5"
+chart RegionMap A1:B5
+== numbers alone, Waterfall
+data A1 "5" "7" "9" "4"
+chart Waterfall A1:A4
+== numbers alone, Treemap
+data A1 "5" "7" "9" "4"
+chart Treemap A1:A4
+== numbers alone, Pareto
+data A1 "5" "7" "9" "4"
+chart Pareto A1:A4
+== numbers alone, RegionMap
+data A1 "5" "7" "9" "4"
+chart RegionMap A1:A4
+== numbers in a row, Funnel
+data A1 "5|7|9|4"
+chart Funnel A1:D1
+== numbers in a row, Pareto
+data A1 "5|7|9|4"
+chart Pareto A1:D1
+== numbers in a row, RegionMap
+data A1 "5|7|9|4"
+chart RegionMap A1:D1
+== names and numbers, Waterfall
+data A1 "a|5" "b|7" "c|9" "d|4"
+chart Waterfall A1:B4
+== names and numbers, Pareto
+data A1 "a|5" "b|7" "c|9" "d|4"
+chart Pareto A1:B4
+== names and numbers, RegionMap
+data A1 "a|5" "b|7" "c|9" "d|4"
+chart RegionMap A1:B4
+== a row with names, Waterfall
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4"
+chart Waterfall A1:E2
+== a row with names, Sunburst
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4"
+chart Sunburst A1:E2
+== a row with names, Pareto
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4"
+chart Pareto A1:E2
+== a row with names, RegionMap
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4"
+chart RegionMap A1:E2
+== two columns, Waterfall
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Waterfall A1:C5
+== two columns, Funnel
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Funnel A1:C5
+== two columns, Treemap
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Treemap A1:C5
+== two columns, Histogram
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Histogram A1:C5
+== two columns, Pareto
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Pareto A1:C5
+== two columns, BoxWhisker
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart BoxWhisker A1:C5
+== two columns, RegionMap
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart RegionMap A1:C5
+== two rows, Waterfall
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4" "Süd|1|2|3|4"
+chart Waterfall A1:E3
+== two rows, Pareto
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4" "Süd|1|2|3|4"
+chart Pareto A1:E3
+== two rows, BoxWhisker
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4" "Süd|1|2|3|4"
+chart BoxWhisker A1:E3
+== two rows, RegionMap
+data A1 "Ort|a|b|c|d" "Nord|5|7|9|4" "Süd|1|2|3|4"
+chart RegionMap A1:E3
+== two columns of numbers, Waterfall
+data A1 "5|1" "7|2" "9|3" "4|4"
+chart Waterfall A1:B4
+== two columns of numbers, Pareto
+data A1 "5|1" "7|2" "9|3" "4|4"
+chart Pareto A1:B4
+== two columns of numbers, BoxWhisker
+data A1 "5|1" "7|2" "9|3" "4|4"
+chart BoxWhisker A1:B4
+== two columns of numbers, RegionMap
+data A1 "5|1" "7|2" "9|3" "4|4"
+chart RegionMap A1:B4
+== levels, Waterfall
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Waterfall A1:C6
+== levels, Pareto
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Pareto A1:C6
+== levels, RegionMap
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart RegionMap A1:C6
+== years, Waterfall
+data A1 "Jahr|Wert" "2020|5" "2021|7" "2022|9"
+chart Waterfall A1:B4
+== years, BoxWhisker
+data A1 "Jahr|Wert" "2020|5" "2021|7" "2022|9"
+chart BoxWhisker A1:B4
+== years, RegionMap
+data A1 "Jahr|Wert" "2020|5" "2021|7" "2022|9"
+chart RegionMap A1:B4
+== years without a word, Waterfall
+data A1 "|Wert" "2020|5" "2021|7" "2022|9"
+chart Waterfall A1:B4
+== years without a word, Pareto
+data A1 "|Wert" "2020|5" "2021|7" "2022|9"
+chart Pareto A1:B4
+== years without a word, RegionMap
+data A1 "|Wert" "2020|5" "2021|7" "2022|9"
+chart RegionMap A1:B4
+== columns apart, Waterfall
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Waterfall A1:A5,C1:C5
+== columns apart, Treemap
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Treemap A1:A5,C1:C5
+== rows as series, BoxWhisker
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart BoxWhisker A1:C5 by=rows
+engine-only
+== another place and name
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6 at=B8:F20 name=Weg
+== two charts of the same cells
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart Funnel A1:B6 at=F20:M35
+chart Waterfall A1:B4 at=F40:M55
+== a title
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-title "Woher es kommt"
+== a title of a cell
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Funnel A1:B6
+chart-title =Sheet1!$B$1
+== no title
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Treemap A1:B6
+chart-title none
+== a title over the plot
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-title Oben overlay=1
+== a title again
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Sunburst A1:B6
+chart-title none
+chart-title Wieder
+== legend at the right
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-legend right
+== legend below
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Treemap A1:B6
+chart-legend bottom
+== no legend
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-legend none
+== a legend for a funnel
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Funnel A1:B6
+chart-legend left
+== ends of the value axis
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y min=-50 max=300
+== ends back
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y min=-50 max=300
+chart-axis y min=auto max=auto
+== titles of the axes
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y title=Euro
+chart-axis x title=Posten
+== titles of a box chart
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+chart-axis y title="Wie weit"
+== no grid
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y grid=0
+== fine grid
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y minor-grid=1
+chart-axis x grid=1
+== marks at the axes
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y ticks=outside minor-ticks=inside
+chart-axis x ticks=cross
+== no axis of values
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y visible=0
+== no axis of steps
+data A1 "Stufe|Anzahl" "Besuche|500" "Anfragen|320" "Angebote|150" "Aufträge|60"
+chart Funnel A1:B5
+chart-axis x visible=0
+== a line at the axis
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y line=#FF0000 width=2
+== a color
+data A1 "Stufe|Anzahl" "Besuche|500" "Anfragen|320" "Angebote|150" "Aufträge|60"
+chart Funnel A1:B5
+chart-series 1 color=#FF0000
+== a color of the theme
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-series 1 color=theme:5
+== a line around
+data A1 "Stufe|Anzahl" "Besuche|500" "Anfragen|320" "Angebote|150" "Aufträge|60"
+chart Funnel A1:B5
+chart-series 1 line=#000000 width=2
+== a point
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-series 1 point=2:#00FF00
+chart-series 1 point=1:#0000FF
+== a gap
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-group 1 gap=120
+== a gap of a funnel
+data A1 "Stufe|Anzahl" "Besuche|500" "Anfragen|320" "Angebote|150" "Aufträge|60"
+chart Funnel A1:B5
+chart-group 1 gap=50
+== a gap of boxes
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+chart-group 1 gap=30
+== a name
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-series 1 name=Weg
+== totals
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-totals 5
+== totals and back
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-totals 1 5 -1
+== inclusive quartiles
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+newer-box inclusive=1
+== inclusive quartiles of the second
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+newer-box inclusive=1 series=2
+== groups in bands
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+newer-parents banner
+== no names of groups
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+newer-parents none
+== a series of boxes less
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+chart-remove 1
+== the fill of area and plot
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-options fill=#FFFF00 plot=#EEEEEE
+== no fill
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-options fill=none line=none
+engine-only
+== map settings
+data A1 "Land|Wert" "Deutschland|10" "Frankreich|20" "Italien|15" "Spanien|5"
+chart RegionMap A1:B5
+newer-map area=countries projection=miller names=all
+== map settings back
+data A1 "Land|Wert" "Deutschland|10" "Frankreich|20" "Italien|15" "Spanien|5"
+chart RegionMap A1:B5
+newer-map area=world projection=robinson names=bestfit
+newer-map area=automatic projection=automatic names=none
+== labels off
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-series 1 labels=none
+== labels with names
+data A1 "Stufe|Anzahl" "Besuche|500" "Anfragen|320" "Angebote|150" "Aufträge|60"
+chart Funnel A1:B5
+chart-series 1 labels=value,category separator="; "
+== labels of a histogram
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+chart-series 1 labels=value
+== labels of a treemap
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+chart-series 1 labels=value,category,series
+== labels of boxes
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+chart-series 1 labels=value
+== labels of a Pareto chart
+data A1 "Grund|Fälle" "Bruch|12" "Kratzer|40" "Farbe|7" "Maß|21"
+chart Pareto A1:B5
+chart-series 1 labels=value
+== a label hidden
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-label 1 2 shown=0
+== a label elsewhere
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-label 1 3 position=center
+== a label with a name
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-label 1 4 category=1
+chart-label 1 1 category=1
+chart-label 1 1 category=0
+== a label with a box
+data A1 "Stufe|Anzahl" "Besuche|500" "Anfragen|320" "Angebote|150" "Aufträge|60"
+chart Funnel A1:B5
+chart-label 1 2 fill=#FFFF00
+== single labels before those of all
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-label 1 2 shown=0
+chart-label 1 3 category=1 position=center
+chart-series 1 labels=value,category position=insideEnd
+== a label where there are none
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+chart-label 1 2 category=1
+engine-only
+== a label changed and hidden
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+chart-series 1 labels=value
+chart-label 1 2 category=1
+chart-label 1 1 category=1
+chart-label 1 2 shown=0
+== single labels of a treemap
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+chart-label 1 1 shown=0
+chart-label 1 3 value=1
+== single labels of a sunburst
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Sunburst A1:C6
+chart-label 1 4 shown=0
+chart-label 1 2 value=1
+chart-label 1 5 fill=#FFFF00
+== letters of a single label
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+chart-label 1 3 size=12 color=#FF0000
+engine-only
+== the format of labels
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-format labels #,##0.00
+== the format of an axis
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-format y 0.0
+== rows inserted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit insert 3:4
+calculate
+== rows deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete 3:4
+calculate
+== all rows deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete 1:6
+calculate
+== sheet renamed
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit rename "Mein Blatt"
+== a sheet copied
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit copy
+== chart deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart Funnel A1:B6 at=F20:M35
+object-delete 1
+== sheet with a chart deleted
+base Sheet1 Sheet2
+sheet Sheet2
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit drop
+calculate
+== the sheet of the cells dropped
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6 at=F2:M17
+chart-title Titel
+chart-move to=Sheet2
+sheet Sheet1
+newer-edit drop
+calculate
+== the column of the values deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete B:B
+calculate
+== the column of the names deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete A:A
+calculate
+== the second of two columns deleted
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Waterfall A1:C5
+newer-edit delete C:C
+calculate
+== the first of two columns deleted
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Waterfall A1:C5
+newer-edit delete B:B
+calculate
+== a column of boxes deleted
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+newer-edit delete B:B
+calculate
+== the values of a Pareto chart deleted
+data A1 "Grund|Fälle" "Bruch|12" "Kratzer|40" "Farbe|7" "Maß|21"
+chart Pareto A1:B5
+newer-edit delete B:B
+calculate
+== the head of a column deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete 1:1
+calculate
+== a column put between
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit insert B:B
+calculate
+== bins of a width
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+newer-bins Width 5
+engine-only
+== a number of bins
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+newer-bins Count 4
+engine-only
+== bins with ends
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+newer-bins Automatic over=20 under=5
+engine-only
+== bins with ends of their own
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+newer-bins Width 4 over=auto under=auto
+engine-only
+== a histogram by names
+data A1 "Grund|Fälle" "Bruch|12" "Kratzer|40" "Farbe|7" "Maß|21"
+chart Histogram A1:B5
+newer-bins Categories
+engine-only
+== a Pareto chart of bins
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Pareto A1:A13
+newer-bins Count 3
+engine-only
+== what boxes show
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+newer-box line=1 marks=0 points=1 outliers=0
+newer-box series=2 inclusive=1 points=1
+engine-only
+== connectors off
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-connectors 0
+engine-only
+== connectors and totals
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-connectors 1
+newer-totals 1 5
+engine-only
+== number formats
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-axis y format="0.0" major=25 minor=5
+chart-series 1 labels=value format="0.00"
+engine-only
+== letters
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-title Titel
+newer-text title size=20 bold=1 color=#FF0000
+newer-text legend size=14
+newer-text x size=8 italic=1
+newer-text y size=12 font=Arial
+newer-text labels size=7
+engine-only
+== letters of all
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-text chart size=12 color=#0000FF
+engine-only
+== a series added
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:B9
+chart-add C2:C9 name==C1 categories=A2:A9
+engine-only
+== series in another order
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+chart-series 2 order=1
+engine-only
+== other data
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-data A1:B4
+engine-only
+== other cells
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-series 1 values=B2:B4 categories=A2:A4 name==A1
+engine-only
+== a funnel out of columns
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Column A1:B6
+chart-title Titel
+chart-kind Funnel
+engine-only
+== a Pareto chart out of a pie
+data A1 "Grund|Fälle" "Bruch|12" "Kratzer|40" "Farbe|7" "Maß|21"
+chart Pie A1:B5
+chart-kind Pareto
+engine-only
+== boxes out of lines
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart LineMarkers A1:C9
+chart-series 2 color=#FF0000
+chart-legend right
+chart-kind BoxWhisker
+engine-only
+== units
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-units y 100
+engine-only

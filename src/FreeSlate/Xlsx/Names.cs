@@ -16,7 +16,7 @@ public sealed class DefinedName
         Text = text;
     }
 
-    public string Name { get; }
+    public string Name { get; internal set; }
 
     /// <summary>The sheet the name belongs to; null for a name of the workbook.</summary>
     public Worksheet? Sheet { get; }
@@ -26,6 +26,20 @@ public sealed class DefinedName
 
     /// <summary>The name's formula as the file writes it, with the equals sign in front ("=Data!$A$2:$A$90").</summary>
     public string Formula => "=" + Text;
+
+    /// <summary>
+    /// The name's formula in the file's words with relative references as they read where a cell is the active one
+    /// (Excel's RefersTo and RefersToR1C1): they are counted from the cell that uses the name, so that a name for the
+    /// cell to the left is "=Data!C30" for D30 and "=Data!E40" for F40, and by numbers "=Data!RC[-1]" for both.
+    /// </summary>
+    public string RefersTo(CellRef active, ReferenceStyle style = ReferenceStyle.A1) =>
+        "=" + (Parts is { } parts ? FormulaWriter.Write(parts, active.Row, active.Column, style == ReferenceStyle.R1C1) : Text);
+
+    /// <summary>The name's formula as Excel shows it to a user of the workbook's language where a cell is the active one (RefersToLocal, RefersToR1C1Local).</summary>
+    /// <param name="style">How cells are named: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
+    /// <param name="culture">Another language than the workbook's.</param>
+    public string RefersToLocal(CellRef active, ReferenceStyle? style = null, Culture? culture = null) =>
+        "=" + (Parts is { } parts ? FormulaWriter.Show(Book != null && Text.Contains('[') ? Book.WithPaths(parts) : parts, active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
 
     /// <summary>Whether the name is hidden from the user's lists of names.</summary>
     public bool Hidden
@@ -52,6 +66,13 @@ public sealed class DefinedName
     }
 
     string? comment;
+
+    /// <summary>Whether the name is that of a function on a macro sheet, which Excel lets formulas call.</summary>
+    public bool IsMacroFunction => (string?)Markup?.Attribute("function") is "1" or "true";
+
+    /// <summary>The group Excel lists a macro sheet's function in, by its English name ("Financial", "User Defined") or as the workbook calls it (<see cref="Workbook.FunctionGroups"/>); null for other names.</summary>
+    public string? FunctionGroup => !IsMacroFunction || Book == null ? null
+        : Book.FunctionGroup(uint.TryParse((string?)Markup!.Attribute("functionGroupId"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0);
 
     /// <summary>The workbook, once the name is one of its names.</summary>
     internal Workbook? Book;
@@ -80,11 +101,11 @@ public sealed class DefinedName
 
     internal void Reset() => parsed = null;
 
-    internal DefinedNames.Kept Keep() => new(this, Text, hidden, comment);
+    internal DefinedNames.Kept Keep() => new(this, Name, Text, hidden, comment);
 
     internal void Restore(in DefinedNames.Kept kept)
     {
-        (Text, hidden, comment) = (kept.Text, kept.Hidden, kept.Comment);
+        (Name, Text, hidden, comment) = (kept.Called, kept.Text, kept.Hidden, kept.Comment);
         Reset();
     }
 
@@ -92,7 +113,7 @@ public sealed class DefinedName
 }
 
 /// <summary>The defined names of a workbook.</summary>
-public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
+public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
 {
     readonly Workbook book;
     readonly List<DefinedName> names = [];
@@ -109,7 +130,7 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     internal DefinedNames(Workbook book) => this.book = book;
 
     /// <summary>A name with what it says at a moment.</summary>
-    internal readonly record struct Kept(DefinedName Name, string Text, bool Hidden, string? Comment);
+    internal readonly record struct Kept(DefinedName Name, string Called, string Text, bool Hidden, string? Comment);
 
     internal Kept[] Take()
     {
@@ -164,17 +185,80 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     /// <summary>
     /// Gives a name a formula, written as the file writes it, with or without the equals sign ("=Data!$A$2:$A$90",
     /// "0.19"); a name there already takes the new formula. With a sheet the name belongs to that sheet. Excel refuses
-    /// a name with a space or other signs, one that begins with a digit, and one that reads as a cell (A1, R1C1).
+    /// a name with a space or other signs, one that begins with a digit, and one that reads as a cell, by letters or
+    /// by numbers, in English or the workbook's language (A1, R1C1, R, C; Z1S1, Z, S in German).
     /// </summary>
-    public DefinedName Set(string name, string formula, Worksheet? sheet = null)
+    /// <param name="style">How the formula names cells: in A1 relative references are written as they read at the sheet's first cell, by numbers as distances ("=Data!RC[-1]", the cell to the left of the one that uses the name).</param>
+    public DefinedName Set(string name, string formula, Worksheet? sheet = null, ReferenceStyle style = ReferenceStyle.A1)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
-        formula = TypedFormula.Prefixed(formula);
-        if (!FormulaParser.IsName(name) && !name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
-        return Put(name, formula, sheet);
+        CheckName(name);
+        return Put(name, book.Numbered(TypedFormula.Prefixed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style)), 0, 0), sheet);
     }
+
+    /// <summary>
+    /// Gives a name a formula as a user types it in Excel's name manager: in the workbook's language ("=SUMME($A$1:$A$9)"),
+    /// relative references counted from the active cell, those without a sheet meant for the active one, whose name
+    /// Excel puts before them ("=SUMME(Data!$A$1:$A$9)"). A text that is no formula is a constant, read as if it were
+    /// typed into a cell, in the workbook's language whatever that of the formula.
+    /// </summary>
+    /// <param name="active">The sheet on which the name is given.</param>
+    /// <param name="at">The active cell.</param>
+    /// <param name="sheet">The sheet the name belongs to; null for a name of the workbook.</param>
+    /// <param name="style">How the formula names cells: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
+    /// <param name="culture">Another language than the workbook's.</param>
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    public DefinedName SetLocal(string name, string formula, Worksheet active, CellRef at = default, Worksheet? sheet = null, ReferenceStyle? style = null, Culture? culture = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(formula);
+        ArgumentNullException.ThrowIfNull(active);
+        CheckName(name);
+        return Put(name, formula.StartsWith('=') ? book.Numbered(Typed(formula), 0, 0) : Constant(formula), sheet);
+
+        string Typed(string text) =>
+            FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture), at.Row, at.Column)), 0, 0);
+
+        // Measured in German: 1.5 is =46143 (the first of May), 5% is =0.05, 1 1/2 is =1.5, WAHR is =TRUE and TRUE is
+        // ="TRUE", #NV is =#N/A, abc is ="abc", nothing is a formula of nothing; what begins with a sign and is no
+        // value is a formula as in a cell (-abc is =-abc), except that one of cells (+A1) is refused, and anything
+        // behind an at sign (@abc, @5); a sign alone is a text.
+        string Constant(string text)
+        {
+            if (text.Length == 0)
+                return "";
+            var value = book.Culture.ReadEntry(text, book.Date1904, (book.Clock?.Invoke() ?? DateTime.Now).Year, true, out _);
+            return value.Kind switch
+            {
+                ValueKind.Number => FormulaWriter.Number(value.Number, Culture.EnUS),
+                ValueKind.Logical => value.Logical ? "TRUE" : "FALSE",
+                ValueKind.Error => value.Error.Text(),
+                _ when text.Length > 1 && text[0] is '+' or '-' or '@' => text[0] == '@' || Typed("=" + text) is var signed && Editing.Mentions.Of(FormulaParser.Parse(signed, 0, 0)).Sheets.Count > 0
+                    ? throw new FormatException($"'{text}' is neither a formula nor a value.") : signed,
+                _ => "\"" + text.Replace("\"", "\"\"") + "\"",
+            };
+        }
+    }
+
+    /// <summary>
+    /// Refuses what is no name, and the name of a table, which stands for the table in every formula. The names Excel
+    /// keeps for itself are taken as files write them (_xlnm.Print_Area), by which Excel gives them to no one.
+    /// </summary>
+    void CheckName(string name)
+    {
+        if (!FormulaParser.IsName(name, book.Culture) && !(name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase) && Array.Exists(BuiltIn, b => name.AsSpan(6).Equals(b, StringComparison.OrdinalIgnoreCase))))
+            throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
+        if (book.Tables[name] != null)
+            throw new ArgumentException($"'{name}' is the name of a table.", nameof(name));
+    }
+
+    /// <summary>The names Excel has a use for itself (ECMA-376 part 1, 18.2.5).</summary>
+    static readonly string[] BuiltIn =
+    [
+        "Print_Area", "Print_Titles", "Criteria", "_FilterDatabase", "Extract", "Consolidate_Area", "Database", "Sheet_Title",
+        "Auto_Open", "Auto_Close", "Auto_Activate", "Auto_Deactivate", "Recorder", "Data_Form",
+    ];
 
     /// <summary>Gives a name a formula, whatever the name is.</summary>
     internal DefinedName Put(string name, string formula, Worksheet? sheet)

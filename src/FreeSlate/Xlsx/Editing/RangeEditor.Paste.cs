@@ -103,7 +103,7 @@ static partial class RangeEditor
         var sparklines = whole && !transpose ? RangeSparklines.Of(sheet, range) : [];
         var notes = whole || kind == PasteKind.Notes ? CommentEdits.Notes(sheet, range) : [];
         var pieces = (looks || kind == PasteKind.Validations) && !among
-            ? Pieces(sheet, range, part => Places(part, range, mappings, down, right, rows, columns), mappings[0]).Where(p => whole || (p.Kind == "dataValidations") == (kind == PasteKind.Validations)).ToList() : [];
+            ? Pieces(sheet, range, part => Places(part, range, mappings, down, right, rows, columns), mappings[0]).Where(p => whole || p.Kind is "dataValidations" or NewerValidations == (kind == PasteKind.Validations)).ToList() : [];
 
         // Cells that take nothing keep what they have.
         var areas = options.SkipBlanks && contents ? Rectangles(cells) : among ? [.. Outside(placed, range)] : (List<RangeRef>)[placed];
@@ -116,7 +116,7 @@ static partial class RangeEditor
                 Contents(target, area);
             else if (kind == PasteKind.Notes)
                 CommentEdits.Rewrite(new Overwrite(target, area));
-            else
+            else if (!book.Refuses)
             {
                 if (kind == PasteKind.Formats)
                     RemoveMerges(target, area);
@@ -168,7 +168,9 @@ static partial class RangeEditor
         {
             TableEditor.Grow(target, placed, right: false);
             RangeTables.Settle(book, null, (target, placed), []);
+            book.ReadLinked(target, placed);
         }
+        target.Round(placed);
         Done(book, [target]);
         return placed;
     }

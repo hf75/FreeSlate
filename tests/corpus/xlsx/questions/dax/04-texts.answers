@@ -1,0 +1,116 @@
+# Excel 16.0.20625, model texts E2249C7F9BEC
+= "a" = "A"	logical TRUE
+= "ä" = "Ä"	logical TRUE
+= "a" = "ä"	logical FALSE
+= "a" = "á"	logical FALSE
+= "ss" = "ß"	logical TRUE
+= "SS" = "ß"	logical TRUE
+= "ae" = "æ"	logical TRUE
+= "ae" = "ä"	logical FALSE
+= "a" = "a "	logical FALSE
+= " a" = "a"	logical FALSE
+= "a  b" = "a b"	logical FALSE
+= "co-op" = "coop"	logical FALSE
+= "it's" = "its"	logical FALSE
+= "i" = "I"	logical TRUE
+= "ı" = "i"	logical FALSE
+= "İ" = "i"	logical FALSE
+= "ǆ" = "dž"	logical TRUE
+= "ﬁ" = "fi"	logical TRUE
+= "１" = "1"	logical TRUE
+= "Ａ" = "A"	logical TRUE
+= "ア" = "あ"	logical TRUE
+= "ｱ" = "ア"	logical TRUE
+= "²" = "2"	logical TRUE
+= "½" = "1/2"	logical FALSE
+= "é" = "é"	logical TRUE
+= "a­b" = "ab"	logical TRUE
+= "a‍b" = "ab"	logical TRUE
+= "µ" = "μ"	logical FALSE
+= "Σ" = "ς"	logical TRUE
+= "σ" = "ς"	logical TRUE
+= "þ" = "th"	logical TRUE
+= "ø" = "o"	logical FALSE
+= "đ" = "d"	logical FALSE
+= "ł" = "l"	logical FALSE
+= "ŉ" = "'n"	logical FALSE
+= "€" = "E"	logical FALSE
+= "–" = "-"	logical FALSE
+= "-" = "−"	logical FALSE
+= "'" = "’"	logical FALSE
+= "a b" = "a b"	logical FALSE
+= "" = ""	logical TRUE
+= "" = " "	logical FALSE
+= "a b" = "a b"	logical FALSE
+= "K" = "k"	logical TRUE
+= "ẞ" = "ß"	logical FALSE
+= "Å" = "Å"	logical TRUE
+= "ñ" = "n"	logical FALSE
+= "ё" = "е"	logical FALSE
+= "й" = "и"	logical FALSE
+= "٣" = "3"	logical FALSE
+= "a" < "b"	logical TRUE
+= "a" < "B"	logical TRUE
+= "A" < "b"	logical TRUE
+= "Z" < "a"	logical FALSE
+= "ä" < "b"	logical TRUE
+= "ä" < "a"	logical FALSE
+= "z" < "ä"	logical FALSE
+= "é" < "f"	logical TRUE
+= "e" < "é"	logical TRUE
+= "é" < "è"	logical TRUE
+= "co-op" < "coop"	logical FALSE
+= "co-op" < "coot"	logical TRUE
+= "1" < "a"	logical TRUE
+= "10" < "9"	logical TRUE
+= "_" < "a"	logical TRUE
+= "-" < "a"	logical TRUE
+= " " < "a"	logical TRUE
+= "" < "a"	logical TRUE
+= "ß" < "st"	logical TRUE
+= "ß" < "sr"	logical FALSE
+= "a b" < "ab"	logical TRUE
+= "ab" < "a b"	logical FALSE
+= "a-b" < "ab"	logical FALSE
+= "a-b" < "a b"	logical FALSE
+= "A" < "a"	logical FALSE
+= "$" < "1"	logical TRUE
+= "(" < "1"	logical TRUE
+= "ø" < "o"	logical FALSE
+= "ø" < "p"	logical TRUE
+= "æ" < "ad"	logical FALSE
+= "æ" < "af"	logical TRUE
+? Words ORDER BY Words[Word], Words[Id]	{Words[Id]:whole, Words[Word]:text} 45; ~ | 44; "" | 41; " a" | 33; "$a" | 32; "(a" | 29; "_a" | 28; "01" | 27; "1" | 25; "10" | 26; "9" | 39; "a" | 40; "a" | 31; "'a" | 30; "-a" | 47; "Å" | 48; "Å" | 6; "apfel" | 7; "apfel" | 4; "äpfel" | 5; "äpfel" | 1; "apple" | 2; "apple" | 3; "apple" | 14; "co op" | 12; "coop" | 11; "co-op" | 13; "co-op" | 15; "co-ops" | 34; "ǆ" | 19; "elan" | 18; "élan" | 20; "élan" | 43; "fi" | 42; "ﬁ" | 36; "I" | 37; "I" | 35; "ı" | 38; "İ" | 46; "K" | 22; "nu" | 21; "ñu" | 52; "o" | 51; "ø" | 24; "oeuvre" | 23; "Œuvre" | 53; "p" | 50; "ss" | 49; "ß" | 9; "strasse" | 10; "strasse" | 8; "Straße" | 54; "þ" | 55; "th" | 16; "zebra" | 17; "zebra"
+? Words ORDER BY Words[Word] DESC, Words[Id]	{Words[Id]:whole, Words[Word]:text} 16; "zebra" | 17; "zebra" | 55; "th" | 54; "þ" | 8; "Straße" | 9; "strasse" | 10; "strasse" | 49; "ß" | 50; "ss" | 53; "p" | 23; "Œuvre" | 24; "oeuvre" | 51; "ø" | 52; "o" | 21; "ñu" | 22; "nu" | 46; "K" | 38; "İ" | 35; "ı" | 36; "I" | 37; "I" | 42; "ﬁ" | 43; "fi" | 18; "élan" | 20; "élan" | 19; "elan" | 34; "ǆ" | 15; "co-ops" | 11; "co-op" | 13; "co-op" | 12; "coop" | 14; "co op" | 1; "apple" | 2; "apple" | 3; "apple" | 4; "äpfel" | 5; "äpfel" | 6; "apfel" | 7; "apfel" | 47; "Å" | 48; "Å" | 30; "-a" | 31; "'a" | 39; "a" | 40; "a" | 26; "9" | 25; "10" | 27; "1" | 28; "01" | 29; "_a" | 32; "(a" | 33; "$a" | 41; " a" | 44; "" | 45; ~
+? VALUES(Words[Word])	{Words[Word]:text} ~ | "apple" | "äpfel" | "apfel" | "Straße" | "strasse" | "co-op" | "coop" | "co op" | "co-ops" | "zebra" | "élan" | "elan" | "ñu" | "nu" | "Œuvre" | "oeuvre" | "10" | "9" | "1" | "01" | "_a" | "-a" | "'a" | "(a" | "$a" | "ǆ" | "ı" | "I" | "İ" | "a" | " a" | "ﬁ" | "fi" | "" | "K" | "Å" | "ß" | "ss" | "ø" | "o" | "p" | "þ" | "th"
+= COUNTROWS(VALUES(Words[Word]))	whole 44
+= DISTINCTCOUNT(Words[Word])	whole 44
+= MAX(Words[Word])	text "zebra"
+= MIN(Words[Word])	text ""
+= MAXA(Words[Word])	whole 0
+= COUNTROWS(FILTER(Words, Words[Word]="Straße"))	whole 1
+= CALCULATE(COUNTROWS(Words), Words[Word]="Straße")	whole 1
+= COUNTROWS(FILTER(Words, Words[Word]="strasse"))	whole 2
+= CALCULATE(COUNTROWS(Words), Words[Word]="strasse")	whole 2
+= COUNTROWS(FILTER(Words, Words[Word]="co-op"))	whole 2
+= CALCULATE(COUNTROWS(Words), Words[Word]="co-op")	whole 2
+= COUNTROWS(FILTER(Words, Words[Word]="apple"))	whole 3
+= CALCULATE(COUNTROWS(Words), Words[Word]="apple")	whole 3
+= COUNTROWS(FILTER(Words, Words[Word]="APPLE"))	whole 3
+= CALCULATE(COUNTROWS(Words), Words[Word]="APPLE")	whole 3
+= COUNTROWS(FILTER(Words, Words[Word]="äpfel"))	whole 2
+= CALCULATE(COUNTROWS(Words), Words[Word]="äpfel")	whole 2
+= COUNTROWS(FILTER(Words, Words[Word]=""))	whole 2
+= CALCULATE(COUNTROWS(Words), Words[Word]="")	whole 2
+= COUNTROWS(FILTER(Words, Words[Word]="a"))	whole 2
+= CALCULATE(COUNTROWS(Words), Words[Word]="a")	whole 2
+? SUMMARIZE(Words, Words[Word], "n", COUNTROWS(Words))	{Words[Word]:text, [n]:whole} ~; 1 | "apple"; 3 | "äpfel"; 2 | "apfel"; 2 | "Straße"; 1 | "strasse"; 2 | "co-op"; 2 | "coop"; 1 | "co op"; 1 | "co-ops"; 1 | "zebra"; 2 | "élan"; 2 | "elan"; 1 | "ñu"; 1 | "nu"; 1 | "Œuvre"; 1 | "oeuvre"; 1 | "10"; 1 | "9"; 1 | "1"; 1 | "01"; 1 | "_a"; 1 | "-a"; 1 | "'a"; 1 | "(a"; 1 | "$a"; 1 | "ǆ"; 1 | "ı"; 1 | "I"; 2 | "İ"; 1 | "a"; 2 | " a"; 1 | "ﬁ"; 1 | "fi"; 1 | ""; 1 | "K"; 1 | "Å"; 2 | "ß"; 1 | "ss"; 1 | "ø"; 1 | "o"; 1 | "p"; 1 | "þ"; 1 | "th"; 1
+? DISTINCT(Words[Word])	{Words[Word]:text} ~ | "apple" | "äpfel" | "apfel" | "Straße" | "strasse" | "co-op" | "coop" | "co op" | "co-ops" | "zebra" | "élan" | "elan" | "ñu" | "nu" | "Œuvre" | "oeuvre" | "10" | "9" | "1" | "01" | "_a" | "-a" | "'a" | "(a" | "$a" | "ǆ" | "ı" | "I" | "İ" | "a" | " a" | "ﬁ" | "fi" | "" | "K" | "Å" | "ß" | "ss" | "ø" | "o" | "p" | "þ" | "th"
+? {"a","A","b"}	{[Value]:text} "a" | "a" | "b"
+? DISTINCT({"a","A","b"})	{[Value]:text} "a" | "b"
+? DISTINCT({"A","a","b"})	{[Value]:text} "A" | "b"
+? UNION({"a"},{"A"})	{[Value]:text} "a" | "a"
+? DISTINCT(UNION({"a"},{"A"}))	{[Value]:text} "a"
+? INTERSECT({"a","A"},{"A"})	{[Value]:text} "A" | "A"
+? EXCEPT({"a","b"},{"A"})	{[Value]:text} "b"
+? ADDCOLUMNS(Words, "u", UPPER(Words[Word]), "l", LOWER(Words[Word]), "n", LEN(Words[Word]), "c", UNICODE(Words[Word]))	{Words[Id]:whole, Words[Word]:text, [u]:text, [l]:text, [n]:whole, [c]:whole} 1; "apple"; "APPLE"; "apple"; 5; 97 | 2; "apple"; "APPLE"; "apple"; 5; 97 | 3; "apple"; "APPLE"; "apple"; 5; 97 | 4; "äpfel"; "ÄPFEL"; "äpfel"; 5; 228 | 5; "äpfel"; "ÄPFEL"; "äpfel"; 5; 228 | 6; "apfel"; "APFEL"; "apfel"; 5; 97 | 7; "apfel"; "APFEL"; "apfel"; 5; 97 | 8; "Straße"; "STRAßE"; "straße"; 6; 83 | 9; "strasse"; "STRASSE"; "strasse"; 7; 115 | 10; "strasse"; "STRASSE"; "strasse"; 7; 115 | 11; "co-op"; "CO-OP"; "co-op"; 5; 99 | 12; "coop"; "COOP"; "coop"; 4; 99 | 13; "co-op"; "CO-OP"; "co-op"; 5; 99 | 14; "co op"; "CO OP"; "co op"; 5; 99 | 15; "co-ops"; "CO-OPS"; "co-ops"; 6; 99 | 16; "zebra"; "ZEBRA"; "zebra"; 5; 122 | 17; "zebra"; "ZEBRA"; "zebra"; 5; 122 | 18; "élan"; "ÉLAN"; "élan"; 4; 233 | 19; "elan"; "ELAN"; "elan"; 4; 101 | 20; "élan"; "ÉLAN"; "élan"; 4; 233 | 21; "ñu"; "ÑU"; "ñu"; 2; 241 | 22; "nu"; "NU"; "nu"; 2; 110 | 23; "Œuvre"; "ŒUVRE"; "œuvre"; 5; 338 | 24; "oeuvre"; "OEUVRE"; "oeuvre"; 6; 111 | 25; "10"; "10"; "10"; 2; 49 | 26; "9"; "9"; "9"; 1; 57 | 27; "1"; "1"; "1"; 1; 49 | 28; "01"; "01"; "01"; 2; 48 | 29; "_a"; "_A"; "_a"; 2; 95 | 30; "-a"; "-A"; "-a"; 2; 45 | 31; "'a"; "'A"; "'a"; 2; 39 | 32; "(a"; "(A"; "(a"; 2; 40 | 33; "$a"; "$A"; "$a"; 2; 36 | 34; "ǆ"; "Ǆ"; "ǆ"; 1; 454 | 35; "ı"; "I"; "ı"; 1; 305 | 36; "I"; "I"; "i"; 1; 73 | 37; "I"; "I"; "i"; 1; 73 | 38; "İ"; "İ"; "i"; 1; 304 | 39; "a"; "A"; "a"; 1; 97 | 40; "a"; "A"; "a"; 1; 97 | 41; " a"; " A"; " a"; 2; 32 | 42; "ﬁ"; "ﬁ"; "ﬁ"; 1; 64257 | 43; "fi"; "FI"; "fi"; 2; 102 | 44; ""; ""; ""; 0; ~ | 45; ~; ~; ~; ~; ~ | 46; "K"; "K"; "k"; 1; 75 | 47; "Å"; "Å"; "å"; 1; 197 | 48; "Å"; "Å"; "å"; 1; 197 | 49; "ß"; "ß"; "ß"; 1; 223 | 50; "ss"; "SS"; "ss"; 2; 115 | 51; "ø"; "Ø"; "ø"; 1; 248 | 52; "o"; "O"; "o"; 1; 111 | 53; "p"; "P"; "p"; 1; 112 | 54; "þ"; "Þ"; "þ"; 1; 254 | 55; "th"; "TH"; "th"; 2; 116

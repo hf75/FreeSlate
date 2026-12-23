@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Styles;
@@ -14,8 +15,12 @@ public enum DrawingKind
     Shape,
     Connector,
     Group,
-    /// <summary>SmartArt, a slicer, an ink stroke or anything else a sheet can hold: it is kept, and can be moved.</summary>
+    /// <summary>SmartArt, an ink stroke or anything else a sheet can hold: it is kept, and can be moved.</summary>
     Other,
+    /// <summary>A slicer (<see cref="SheetDrawing.Slicer"/>).</summary>
+    Slicer,
+    /// <summary>A timeline (<see cref="SheetDrawing.Timeline"/>).</summary>
+    Timeline,
 }
 
 /// <summary>What becomes of an object when the cells beneath it move or change their size.</summary>
@@ -32,7 +37,7 @@ public enum DrawingPlacement
 /// An object on a sheet: a picture, a chart, a shape. Places and sizes are in points (a pixel at 100 percent is three
 /// quarters of one), counted from the sheet's first corner.
 /// </summary>
-public sealed class SheetDrawing
+public sealed partial class SheetDrawing
 {
     static readonly XNamespace Xdr = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -101,6 +106,8 @@ public sealed class SheetDrawing
         "cxnSp" => DrawingKind.Connector,
         "grpSp" => DrawingKind.Group,
         "graphicFrame" when Data()?.Attribute("uri")?.Value.Contains("/chart", StringComparison.Ordinal) == true => DrawingKind.Chart,
+        "graphicFrame" when SlicerName != null => DrawingKind.Slicer,
+        "graphicFrame" when TimelineName != null => DrawingKind.Timeline,
         _ => DrawingKind.Other,
     };
 
@@ -113,7 +120,13 @@ public sealed class SheetDrawing
         set
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(value);
-            Change(() => Named.SetAttributeValue("name", value));
+            // A slicer and its object have one name.
+            if (Slicer is { } slicer)
+                slicer.Name = value;
+            else if (Timeline is { } timeline)
+                timeline.Name = value;
+            else
+                Change(() => Named.SetAttributeValue("name", value));
         }
     }
 
@@ -130,19 +143,22 @@ public sealed class SheetDrawing
         set => Change(() => SheetSections.Flag(Named, "hidden", value, false));
     }
 
-    XElement Client => Anchor.Element(Xdr + "clientData") ?? throw new InvalidOperationException("The object was deleted.");
+    XElement Client => Said ?? throw new InvalidOperationException("The object was deleted.");
+
+    /// <summary>What the file says of printing and locking; a damaged one may leave it out, the usual holds then.</summary>
+    XElement? Said => Anchor.Element(Xdr + "clientData");
 
     /// <summary>Whether the object is printed with its sheet.</summary>
     public bool Prints
     {
-        get => SheetSections.Flag(Client, "fPrintsWithSheet", true);
+        get => Said is not { } said || SheetSections.Flag(said, "fPrintsWithSheet", true);
         set => Change(() => SheetSections.Flag(Client, "fPrintsWithSheet", value, true));
     }
 
     /// <summary>Whether the object cannot be changed while the sheet and its objects are protected.</summary>
     public bool Locked
     {
-        get => SheetSections.Flag(Client, "fLocksWithSheet", true);
+        get => Said is not { } said || SheetSections.Flag(said, "fLocksWithSheet", true);
         set => Change(() => SheetSections.Flag(Client, "fLocksWithSheet", value, true));
     }
 
@@ -183,6 +199,7 @@ public sealed class SheetDrawing
             old.Elements().Where(e => e.Name.LocalName is not ("from" or "to" or "pos" or "ext")));
         old.ReplaceWith(made);
         anchor = made;
+        Refit(made, box);
     }
 
     internal static XElement Corner(string name, (int Column, long ColumnOffset, int Row, long RowOffset) marker)
@@ -214,6 +231,12 @@ public sealed class SheetDrawing
             transform.SetAttributeValue("rot", degrees == 0 ? null : ((long)Math.Round(degrees * 60000)).ToString(CultureInfo.InvariantCulture));
             transform.Element(A + "off")?.ReplaceAttributes(new XAttribute("x", x), new XAttribute("y", y));
             transform.Element(A + "ext")?.ReplaceAttributes(new XAttribute("cx", width), new XAttribute("cy", height));
+        }
+        // What programs show that do not know the object lies where it does.
+        foreach (var instead in Anchor.Elements().Where(e => e.Name.LocalName == "AlternateContent").Elements().Where(e => e.Name.LocalName == "Fallback").Elements(Xdr + "sp").Elements(Xdr + "spPr").Elements(A + "xfrm"))
+        {
+            instead.Element(A + "off")?.ReplaceAttributes(new XAttribute("x", x), new XAttribute("y", y));
+            instead.Element(A + "ext")?.ReplaceAttributes(new XAttribute("cx", width), new XAttribute("cy", height));
         }
         Seat(Across(degrees) ? (x + (width - height) / 2, y + (height - width) / 2, height, width) : (x, y, width, height), Placement);
     }
@@ -305,21 +328,97 @@ public sealed class SheetDrawing
     /// <summary>Takes the object off the sheet, with what belongs to it alone.</summary>
     public void Delete()
     {
-        Sheet.Drawable();
+        if (Slicer is { } slicer)
+            slicer.Delete();
+        else if (Timeline is { } timeline)
+            timeline.Delete();
+        else
+        {
+            Sheet.Drawable();
+            Take();
+        }
+    }
+
+    /// <summary>The chart of an object that is one; null for others.</summary>
+    public Chart? Chart => Kind == DrawingKind.Chart && ChartPart != null ? new Chart(this) : null;
+
+    /// <summary>The part of the chart the object is: of the kinds known for long, or of those Excel 2016 brought.</summary>
+    internal string? ChartPart => ChartRelationship is { } link ? link.Target : null;
+
+    Opc.Relationship? ChartRelationship =>
+        (string?)Data()?.Elements().FirstOrDefault(e => e.Name.LocalName == "chart" && (e.Name.NamespaceName.EndsWith("/2006/chart", StringComparison.Ordinal) || e.Name.Namespace == Charts.ExtendedXml.Cx))?.Attribute(R + "id") is { } relation
+        && Sheet.Workbook.Package.Relationship(part, relation) is { External: false } link && Sheet.Workbook.Package.Exists(link.Target) ? link : null;
+
+    /// <summary>
+    /// Puts another chart in the place of the one the object is, in a part and a frame of its own; the object keeps its place,
+    /// its name and what else is said of it. The part of the chart before goes with those it alone names.
+    /// </summary>
+    /// <param name="make">Gives the frame for the drawing's part, the object's number and name and its place in EMU.</param>
+    internal void Exchange(Func<string, int, string, (long X, long Y, long Width, long Height), XElement> make) => Change(() =>
+    {
+        var (had, old) = (ChartRelationship, Named);
+        var frame = make(part, (int)(SheetSections.Number(old, "id") ?? 2), Name, Box(new DrawingEdits.Geometry(Sheet)));
+        var said = frame.DescendantsAndSelf(Xdr + "cNvPr").First();
+        said.ReplaceAttributes(old.Attributes());
+        said.ReplaceNodes(old.Nodes());
+        var held = Object(Anchor)!;
+        (held.Ancestors().FirstOrDefault(e => e.Name.LocalName == "AlternateContent" && e.Parent == Anchor) ?? held).ReplaceWith(frame);
+        if (had != null)
+            SheetParts.Remove(Sheet.Workbook.Package, part, had);
+    });
+
+    /// <summary>The object's element for a drawing of another sheet, which names the chart's part by a relationship of its own.</summary>
+    /// <param name="alone">Whether the drawing is that of a sheet the chart has for itself.</param>
+    internal XElement Frame(string drawing, int number, string name, bool alone)
+    {
+        var link = ChartRelationship ?? throw new InvalidOperationException("The object is no chart.");
+        var held = Shape;
+        var made = new XElement(held.Ancestors().FirstOrDefault(e => e.Name.LocalName == "AlternateContent" && e.Parent == Anchor) ?? held);
+        var (package, culture) = (Sheet.Workbook.Package, Sheet.Workbook.Culture);
+        var id = SheetParts.Relate(package, drawing, link.Target, link.Type);
+        var frame = made.DescendantsAndSelf(Xdr + "graphicFrame").First();
+        foreach (var chart in frame.Descendants().Where(e => e.Name.LocalName == "chart").Attributes(R + "id"))
+            chart.Value = id;
+        var said = frame.Descendants(Xdr + "cNvPr").First();
+        said.SetAttributeValue("id", number.ToString(CultureInfo.InvariantCulture));
+        said.SetAttributeValue("name", name);
+        // On a sheet of its own the chart says that it is in no group.
+        var newer = made.Name.LocalName == "AlternateContent";
+        frame.Descendants(Xdr + "cNvGraphicFramePr").First().ReplaceNodes(alone ? new XElement(A + "graphicFrameLocks", newer ? null : new XAttribute("noGrp", "1")) : null);
+        if (made.Elements().FirstOrDefault(e => e.Name.LocalName == "Fallback") is not { } fallback)
+            return made;
+        if (alone)
+        {
+            var part = SheetParts.Free(package, "/xl/charts/chart", ".xml");
+            var (box, chart, note) = Charts.ExtendedMarkup.Alone(SheetParts.Add(package, drawing, part, [], Charts.ChartMarkup.PartType, Charts.ChartMarkup.PartContent), "rId1", culture);
+            package.Replace(part, Encoding.UTF8.GetBytes(chart));
+            SheetParts.Add(package, part, SheetParts.Free(package, "/xl/drawings/drawing", ".xml"), Encoding.UTF8.GetBytes(note), "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartUserShapes", "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml");
+            fallback.ReplaceNodes(box);
+        }
+        else if (fallback.Element(Xdr + "graphicFrame") != null)
+        {
+            // Laid at its place it takes the size of the chart.
+            fallback.ReplaceNodes(Charts.ExtendedMarkup.Note((0, 0, 0, 0), culture));
+        }
+        return made;
+    }
+
+    /// <summary>Takes the object off its sheet and leaves the chart's part to the other drawing that names it.</summary>
+    internal void Release()
+    {
+        if (ChartRelationship is { } link)
+            RangeEditor.Unrelate(Sheet.Workbook.Package, part, link.Id);
         Sheet.RemoveDrawing(part, Anchor);
     }
 
-    /// <summary>The chart of an object that is one; null for others, and for the kinds of charts Excel 2016 brought.</summary>
-    public Chart? Chart
+    /// <summary>Says which version of drawings a program has to know to show the object, by the prefix and the namespace files name it by.</summary>
+    internal void Require((string Prefix, string Namespace) version) => Change(() =>
     {
-        get
-        {
-            if ((string?)Data()?.Elements().FirstOrDefault(e => e.Name.LocalName == "chart" && e.Name.NamespaceName.EndsWith("/2006/chart", StringComparison.Ordinal))?.Attribute(R + "id") is not { } relation
-                || Sheet.Workbook.Package.Relationship(part, relation) is not { External: false } link || !Sheet.Workbook.Package.Exists(link.Target))
-                return null;
-            return new Chart(this, link.Target);
-        }
-    }
+        if (Anchor.Elements().Where(e => e.Name.LocalName == "AlternateContent").Elements().FirstOrDefault(e => e.Name.LocalName == "Choice") is not { } choice)
+            return;
+        choice.Attributes().Where(a => a.IsNamespaceDeclaration && a.Value.EndsWith("/chartex", StringComparison.Ordinal) || a.Name.LocalName == "Requires").Remove();
+        choice.Add(new XAttribute(XNamespace.Xmlns + version.Prefix, version.Namespace), new XAttribute("Requires", version.Prefix));
+    });
 
     /// <summary>The file of a picture as it was put in: PNG, JPEG, SVG and so on. Null for other objects.</summary>
     public byte[]? Picture

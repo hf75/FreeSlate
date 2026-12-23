@@ -98,48 +98,14 @@ public sealed partial class Stylesheet
         switch (color.Kind)
         {
             case ColorKind.Rgb:
-                return Tinted(color.Value & 0xFFFFFF, color.Tint);
+                return Shade.Tinted(color.Value & 0xFFFFFF, color.Tint);
             case ColorKind.Indexed:
                 // 64 and 65 are the system's colors for text and background.
-                return color.Value < (uint)indexed.Length ? Tinted(indexed[color.Value], color.Tint) : null;
+                return color.Value < (uint)indexed.Length ? Shade.Tinted(indexed[color.Value], color.Tint) : null;
             case ColorKind.Theme:
-                return color.Value < (uint)theme.Length ? Tinted(theme[color.Value], color.Tint) : null;
+                return color.Value < (uint)theme.Length ? Shade.Tinted(theme[color.Value], color.Tint) : null;
             default:
                 return null;
-        }
-    }
-
-    /// <summary>A color made lighter (a tint above zero) or darker (below zero) the way Excel does it: by its lightness, hue and saturation kept.</summary>
-    static uint Tinted(uint rgb, double tint)
-    {
-        if (tint == 0)
-            return rgb;
-        double r = (rgb >> 16 & 0xFF) / 255.0, g = (rgb >> 8 & 0xFF) / 255.0, b = (rgb & 0xFF) / 255.0;
-        double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
-        double hue = 0, saturation = 0, lightness = (max + min) / 2;
-        if (max != min)
-        {
-            var delta = max - min;
-            saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-            hue = max == r ? (g - b) / delta + (g < b ? 6 : 0) : max == g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-            hue /= 6;
-        }
-        lightness = tint < 0 ? lightness * (1 + tint) : lightness * (1 - tint) + tint;
-        if (saturation == 0)
-        {
-            var gray = (uint)Math.Round(lightness * 255);
-            return gray << 16 | gray << 8 | gray;
-        }
-        var q = lightness < 0.5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation;
-        var p = 2 * lightness - q;
-        return Channel(p, q, hue + 1.0 / 3) << 16 | Channel(p, q, hue) << 8 | Channel(p, q, hue - 1.0 / 3);
-
-        static uint Channel(double p, double q, double t)
-        {
-            if (t < 0) t += 1;
-            if (t > 1) t -= 1;
-            var value = t < 1.0 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2.0 / 3 ? p + (q - p) * (2.0 / 3 - t) * 6 : p;
-            return (uint)Math.Clamp(Math.Round(value * 255), 0, 255);
         }
     }
 
@@ -247,6 +213,10 @@ public sealed partial class Stylesheet
             sheet.tableStyles.Add(Styles.TableStyle.Read(style, sheet.differentialFormats));
         if (Child(root, "tableStyles") is { } tableStyles)
             (sheet.DefaultTableStyle, sheet.DefaultPivotStyle) = ((string?)tableStyles.Attribute("defaultTableStyle"), (string?)tableStyles.Attribute("defaultPivotStyle"));
+        sheet.ReadSlicerStyles(root);
+        // The name of a slicer's style stands among them too: that one is changed as what it is.
+        foreach (var style in sheet.tableStyles)
+            style.Owner = sheet.IsSlicerStyle(style.Name) ? null : sheet;
         // The workbook's own palette: its colors in the order of their numbers.
         if (Child(Child(root, "colors"), "indexedColors") is { } palette)
         {
@@ -280,7 +250,10 @@ public sealed partial class Stylesheet
                 if (i >= order.Length)
                     break;
                 var color = entry.Elements().FirstOrDefault();
-                var value = color?.Name.LocalName == "sysClr" ? (string?)color.Attribute("lastClr") : (string?)color?.Attribute("val");
+                // Colors of the system are what they are where the workbook is open, whatever they were where it was saved:
+                // the text of windows black and their ground white, as Windows has them.
+                var value = color?.Name.LocalName != "sysClr" ? (string?)color?.Attribute("val")
+                    : (string?)color.Attribute("val") switch { "windowText" => "000000", "window" => "FFFFFF", _ => (string?)color.Attribute("lastClr") };
                 if (value != null)
                     theme[order[i]] = Hex(value) & 0xFFFFFF;
                 i++;
@@ -470,9 +443,13 @@ public sealed partial class Stylesheet
         return new DifferentialFormat
         {
             Font = font == null ? null : ReadFont(font),
-            Bold = Child(font, "b") is { } bold ? On(bold) : null,
-            Italic = Child(font, "i") is { } italic ? On(italic) : null,
-            Strike = Child(font, "strike") is { } strike ? On(strike) : null,
+            Bold = Said("b"),
+            Italic = Said("i"),
+            Strike = Said("strike"),
+            Outline = Said("outline"),
+            Shadow = Said("shadow"),
+            Condense = Said("condense"),
+            Extend = Said("extend"),
             Underline = Child(font, "u") is { } underline ? Underline(underline) : null,
             FontColor = ReadColor(Child(font, "color")),
             FontName = (string?)Child(font, "name")?.Attribute("val"),
@@ -483,6 +460,14 @@ public sealed partial class Stylesheet
             Border = Child(format, "border") is { } border ? ReadBorder(border) : null,
             Alignment = ReadAlignment(Child(format, "alignment")),
             Protection = ReadProtection(Child(format, "protection")),
+            Scheme = Child(font, "scheme") == null ? null : ReadFont(font!).Scheme,
+            VerticalAlign = Child(font, "vertAlign") == null ? null : ReadFont(font!).VerticalAlign,
+            NamesPattern = Child(Child(format, "fill"), "patternFill")?.Attribute("patternType") != null,
+            Lines = Lines(Child(format, "border")),
+            EachCell = (string?)Child(format, "border")?.Attribute("outline") is "0" or "false",
+            Rest = Named(Child(format, "alignment"), Child(format, "protection")),
         };
+
+        bool? Said(string name) => Child(font, name) is { } flag ? On(flag) : null;
     }
 }

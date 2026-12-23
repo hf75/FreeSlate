@@ -12,6 +12,11 @@ namespace XlsxCheck.Vba;
 /// line of it for each thing asked, so that one function can ask a whole table. Functions that must not compile stand in modules
 /// of their own. Excel's answers stand beside the file (".answers"). The functions that write values down are in "_helpers.bas", a module
 /// every file has that does not bring them itself.
+/// <para>
+/// The files in folders under it are about Excel's objects: their modules are in a workbook, in Excel as in the engine, with one sheet ("Sheet1"). A
+/// module begun by "'== ThisWorkbook" or "'== Sheet1" is the code of the workbook or of the sheet. A file whose first line is "' Each in a workbook of its
+/// own" has a fresh one for every question; else they follow each other in the same.
+/// </para>
 /// </summary>
 public sealed partial class VbaQuestions
 {
@@ -20,13 +25,21 @@ public sealed partial class VbaQuestions
     public required List<(string Module, string Function)> Functions { get; init; }
     public required string Hash { get; init; }
 
-    public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
+    /// <summary>The file's name without its extension, behind that of its folder: "vbaexcel1/01-events".</summary>
+    public string Name => System.IO.Path.ChangeExtension(System.IO.Path.GetRelativePath(Folder, Path), null).Replace('\\', '/');
+
+    /// <summary>Whether the questions are about the objects of Excel, asked in a workbook.</summary>
+    public bool InWorkbook => Name.Contains('/');
+
+    /// <summary>Whether each question has a workbook of its own.</summary>
+    public required bool IsEachAlone { get; init; }
+
     public string AnswersPath => System.IO.Path.ChangeExtension(Path, ".answers");
 
     public static string Folder => System.IO.Path.Combine(Repo.Corpus, "questions", "vba");
 
     public static List<VbaQuestions> All(IReadOnlyList<string> filters) =>
-        [.. Directory.GetFiles(Folder, "*.bas").Where(f => !System.IO.Path.GetFileName(f).StartsWith('_')).Order(StringComparer.Ordinal).Select(Read)
+        [.. Directory.GetFiles(Folder, "*.bas", SearchOption.AllDirectories).Where(f => !System.IO.Path.GetFileName(f).StartsWith('_')).Order(StringComparer.Ordinal).Select(Read)
             .Where(q => filters.Count == 0 || filters.Any(f => q.Name.Contains(f, StringComparison.OrdinalIgnoreCase)))];
 
     public static VbaQuestions Read(string path)
@@ -54,6 +67,7 @@ public sealed partial class VbaQuestions
         return new VbaQuestions
         {
             Path = path, Modules = modules, Functions = functions, AsksCompiler = asksCompiler,
+            IsEachAlone = text.StartsWith("' Each in a workbook of its own", StringComparison.Ordinal),
             Hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16],
         };
 
@@ -61,9 +75,10 @@ public sealed partial class VbaQuestions
         {
             var source = body.ToString();
             body.Clear();
-            if (source.Trim().Length == 0)
+            // What stands before the first module may be a word about the file alone.
+            if (source.Split('\n').All(l => l.Trim().Length == 0 || modules.Count == 0 && l.StartsWith('\'')))
                 return;
-            if (!isClass && !(asksCompiler && name.Contains('_', StringComparison.Ordinal)))
+            if (!isClass && !MacroBook.IsDocument(name) && !(asksCompiler && name.Contains('_', StringComparison.Ordinal)))
             {
                 // The program that is to compile or not may hold functions of its own ("Function A()"): of module "TName1" only "Name1" is the question.
                 foreach (Match m in Question().Matches(source))
@@ -206,8 +221,10 @@ public sealed class VbaAskCommand : ICheckCommand
                 {
                     if (file.AsksCompiler)
                         rest = [.. rest.TakeWhile(f => f.Module == rest[0].Module)];
+                    else if (file.IsEachAlone)
+                        rest = [rest[0]];
                     var modules = file.ModulesOf(rest[0].Module);
-                    var said = MacroSession.Run(excel, folder, modules, [.. rest.Select(f => f.Module + "." + f.Function)]);
+                    var said = MacroSession.Run(excel, folder, modules, [.. rest.Select(f => f.Module + "." + f.Function)], file.InWorkbook);
                     // A module whose declarations are wrong has no macros for Excel: what is wrong with it is said where another module calls it.
                     if (file.AsksCompiler && said is [var none] && NoMacro(none))
                         said = MacroSession.Run(excel, folder, [.. modules, ("Caller", $"Public Function Called() As String\n    Called = {rest[0].Module}.{rest[0].Function}\nEnd Function\n")], ["Caller.Called"]);

@@ -21,6 +21,9 @@ public sealed partial class Workbook
 
     bool macrosRead, macrosOwn;
 
+    /// <summary>The application the workbook is open in, where macros find it; null before it was opened in one.</summary>
+    internal ExcelApplication? Application { get; set; }
+
     /// <summary>The part of the file that holds its project; null where it has none.</summary>
     string? MacrosPart => Package.FirstRelationship(part, "vbaProject") is { External: false } project && Package.Exists(project.Target) ? project.Target : null;
 
@@ -38,9 +41,9 @@ public sealed partial class Workbook
                 return ownMacros;
             if (!macrosRead)
             {
-                fileMacros = MacrosPart is { } name ? VbaProject.Read(Package.ReadBytes(name)) : null;
+                fileMacros = MacrosPart is { } name ? VbaProject.Read(Package, name) : null;
                 if (fileMacros != null)
-                    fileMacros.Documents = new MacroDocuments(this);
+                    (fileMacros.Documents, fileMacros.Runner) = (new MacroDocuments(this), new ExcelApplication.Runner(this));
                 macrosRead = true;
             }
             return fileMacros;
@@ -76,7 +79,7 @@ public sealed partial class Workbook
         var project = Macros;
         if (project == null)
         {
-            project = new VbaProject { CodePage = MacroCodePage(), Documents = new MacroDocuments(this) };
+            project = new VbaProject { CodePage = MacroCodePage(), Documents = new MacroDocuments(this), Runner = new ExcelApplication.Runner(this) };
             // The libraries every project of Excel's refers to beside those of the language and of Excel.
             project.AddReference(VbaReference.To("stdole", new Guid("00020430-0000-0000-C000-000000000046"), 2, 0, "OLE Automation"));
             project.AddReference(VbaReference.To("Office", new Guid("2DF8D04C-5BFA-101B-BDE5-00AA0044DE52"), 2, 0, "Microsoft Office Object Library"));
@@ -210,7 +213,7 @@ public sealed partial class Workbook
             return;
         if (Macros is not { } project)
         {
-            project = new VbaProject { CodePage = module.Project.CodePage, Documents = new MacroDocuments(this) };
+            project = new VbaProject { CodePage = module.Project.CodePage, Documents = new MacroDocuments(this), Runner = new ExcelApplication.Runner(this) };
             foreach (var reference in module.Project.References.Where(r => r.Name is "stdole" or "Office"))
                 project.AddReference(reference);
             (macrosOwn, ownMacros) = (true, project);
@@ -272,7 +275,10 @@ public sealed partial class Workbook
         }
     }
 
-    /// <summary>Takes out the signatures of the project, which hold for the one that was signed alone (Excel drops them too), or all the project's part names.</summary>
+    /// <summary>
+    /// Takes out the signatures of the project, or all parts it names. They hold for the project that was signed alone: Excel drops them where it changes, also with
+    /// a sheet that has a module and is copied or deleted, and keeps them where only the workbook does, by other cells, another name of a sheet, a sheet more (measured).
+    /// </summary>
     void DropSignatures(Dictionary<string, byte[]?> parts, string project, bool all)
     {
         var own = Package.Relationships(project).ToList();

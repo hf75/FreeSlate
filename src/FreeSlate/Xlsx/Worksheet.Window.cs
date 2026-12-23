@@ -124,7 +124,7 @@ public sealed partial class Worksheet
     }
 
     /// <param name="selecting">Whether only what is selected changes: what the sheet is drawn from stays as it is.</param>
-    void ChangeView(Action<XElement> change, bool selecting = false)
+    internal void ChangeView(Action<XElement> change, bool selecting = false)
     {
         SheetSections.Change(this, "sheetViews", views =>
         {
@@ -235,7 +235,7 @@ public sealed partial class Worksheet
     // ---------------------------------------------------------------- selection
 
     /// <summary>The selection of the active pane; null where the sheet says nothing of one (A1 is selected).</summary>
-    static XElement? Selected(XElement? view)
+    internal static XElement? Selected(XElement? view)
     {
         var active = (string?)view?.Elements().FirstOrDefault(e => e.Name.LocalName == "pane")?.Attribute("activePane") ?? "topLeft";
         return view?.Elements().LastOrDefault(e => e.Name.LocalName == "selection" && ((string?)e.Attribute("pane") ?? "topLeft") == active);
@@ -306,13 +306,17 @@ public sealed partial class Worksheet
     public StyleColor? TabColor
     {
         get => Stylesheet.ReadColor(SheetSections.Find(this, "sheetPr")?.Elements().FirstOrDefault(e => e.Name.LocalName == "tabColor"));
-        set => SheetSections.Change(this, "sheetPr", properties =>
+        set
         {
-            properties.Elements().Where(e => e.Name.LocalName == "tabColor").Remove();
-            if (value is not { Kind: not ColorKind.Automatic } color)
-                return;
-            SheetSections.Child(properties, "tabColor", PropertyOrder).ReplaceAttributes(Stylesheet.Written("tabColor", color)!.Attributes());
-        });
+            Refusals.Unshared(Workbook);
+            SheetSections.Change(this, "sheetPr", properties =>
+            {
+                properties.Elements().Where(e => e.Name.LocalName == "tabColor").Remove();
+                if (value is not { Kind: not ColorKind.Automatic } color)
+                    return;
+                SheetSections.Child(properties, "tabColor", PropertyOrder).ReplaceAttributes(Stylesheet.Written("tabColor", color)!.Attributes());
+            });
+        }
     }
 
     /// <summary>
@@ -337,7 +341,10 @@ public sealed partial class Worksheet
     /// <summary>Brings the sheet to the front of the workbook's window; one that is hidden cannot be there.</summary>
     public void Activate() => Workbook.ActiveSheet = this;
 
-    /// <summary>Says in the sheet's own view whether its tab is the one selected.</summary>
+    /// <summary>Whether the sheet's own view says that its tab is selected.</summary>
+    internal bool IsTabSelected => HasCells && SheetSections.Flag(ViewElement, "tabSelected", false);
+
+    /// <summary>Says in the sheet's own view whether its tab is one of those selected.</summary>
     internal void SelectTab(bool selected)
     {
         if (!HasCells || SheetSections.Flag(ViewElement, "tabSelected", false) == selected)

@@ -58,7 +58,14 @@ static class Sorter
             if (rows ? key.Index < range.Column || key.Index > range.LastColumn : key.Index < range.Row || key.Index > range.LastRow)
                 throw new InvalidOperationException(OutsideKey);
             if (key.On == SortOn.Icon)
-                throw new NotSupportedException("Sorting by the icons of formats by condition is still to come.");
+                IconMarkup.Named(key.IconSet, key.Icon);
+        }
+
+        // In a named view the rows of a filter are sorted for the view alone.
+        if (rows && sheet.EnteredView != null && NamedViewPart.Sort(sheet, table, range, keys, matchCase))
+        {
+            Filtering.Done(sheet);
+            return;
         }
 
         // A range is sorted as far as the sheet has cells: it ends at the last row and column that have any, merged
@@ -91,29 +98,8 @@ static class Sorter
         }
 
         var book = sheet.Workbook;
-        var culture = book.Culture;
-        var items = new SortOrder.Item[keys.Count][];
         var ordered = keys.ToArray();
-        for (var k = 0; k < ordered.Length; k++)
-        {
-            var key = ordered[k];
-            var column = new SortOrder.Item[lines.Count];
-            for (var i = 0; i < lines.Count; i++)
-            {
-                var (r, c) = rows ? (lines[i], key.Index) : (key.Index, lines[i]);
-                column[i] = key.On switch
-                {
-                    SortOn.CellColor => SortOrder.Marked(FillColor(sheet, r, c) == key.Color),
-                    SortOn.FontColor => SortOrder.Marked(FontColor(sheet, r, c) == key.Color),
-                    _ when key.CustomOrder != null => SortOrder.Listed(sheet[r, c], key, book, culture),
-                    _ => SortOrder.Of(sheet[r, c], key, book),
-                };
-            }
-            items[k] = column;
-        }
-        var order = Enumerable.Range(0, lines.Count).ToArray();
-        Array.Sort(order, new SortOrder(ordered, items, culture, matchCase));
-
+        var order = Order(sheet, lines, ordered, matchCase, rows);
         var moved = new Dictionary<int, int>();
         for (var i = 0; i < order.Length; i++)
         {
@@ -122,6 +108,7 @@ static class Sorter
             for (var k = 0; k < step; k++)
                 moved[lines[order[i]] + k] = lines[i] + k;
         }
+        Checking.IgnoredErrors.Renewed(sheet, data);
         if (moved.Count > 0)
         {
             Move(sheet, moved, rows ? (data.Column, data.LastColumn) : (data.Row, data.LastRow), rows);
@@ -136,6 +123,39 @@ static class Sorter
         book.FormulasChanged = true;
         book.Touched();
     }
+
+    /// <summary>The places in a list of rows or columns of the first, the second and so on in the order of keys.</summary>
+    static int[] Order(Worksheet sheet, List<int> lines, SortField[] keys, bool matchCase, bool rows)
+    {
+        var (book, culture) = (sheet.Workbook, sheet.Workbook.Culture);
+        var items = new SortOrder.Item[keys.Length][];
+        for (var k = 0; k < keys.Length; k++)
+        {
+            var key = keys[k];
+            var icon = key.On == SortOn.Icon ? IconMarkup.Named(key.IconSet, key.Icon) : null;
+            var column = new SortOrder.Item[lines.Count];
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var (r, c) = rows ? (lines[i], key.Index) : (key.Index, lines[i]);
+                column[i] = key.On switch
+                {
+                    SortOn.CellColor => SortOrder.Marked(FillColor(sheet, r, c) == key.Color),
+                    SortOn.FontColor => SortOrder.Marked(FontColor(sheet, r, c) == key.Color),
+                    SortOn.Icon => SortOrder.Marked(sheet.Conditions.IconAt(r, c) == icon),
+                    _ when key.CustomOrder != null => SortOrder.Listed(sheet[r, c], key, book, culture),
+                    _ => SortOrder.Of(sheet[r, c], key, book),
+                };
+            }
+            items[k] = column;
+        }
+        var order = Enumerable.Range(0, lines.Count).ToArray();
+        Array.Sort(order, new SortOrder(keys, items, culture, matchCase));
+        return order;
+    }
+
+    /// <summary>Rows in the order of keys; no cell moves.</summary>
+    internal static List<int> Ordered(Worksheet sheet, List<int> rows, List<SortField> keys, bool matchCase) =>
+        [.. Order(sheet, rows, [.. keys], matchCase, true).Select(i => rows[i])];
 
     /// <summary>
     /// What Excel refuses to sort (measured): part of an array formula, also one the range holds whole that reaches
@@ -262,20 +282,27 @@ static class Sorter
             && m.TextRotation == n.TextRotation;
     }
 
-    /// <summary>The red, green and blue of a cell's fill; null for a cell without one.</summary>
+    /// <summary>
+    /// The red, green and blue of the fill a cell shows; null for a cell without one: what its conditional formats give it, a
+    /// color scale among them, before its own (measured, tests/corpus/xlsx/questions/filter/13-shown and sort/19-shown). The
+    /// fills of table styles do not count: a filter of a banded table by its band's color keeps nothing, one by no fill the bands.
+    /// </summary>
     internal static uint? FillColor(Worksheet sheet, int row, int column)
     {
-        var fill = sheet.Style(row, column).Fill;
+        var fill = sheet.Conditions.FillAt(row, column) ?? sheet.Style(row, column).Fill;
         if (fill.Pattern == Styles.FillPattern.None)
             return null;
         return fill.Foreground is { } color ? sheet.Workbook.Styles.Resolve(color) ?? 0xFFFFFF : 0xFFFFFF;
     }
 
-    /// <summary>The red, green and blue of a cell's font; null for the automatic color.</summary>
+    /// <summary>
+    /// The red, green and blue of the font a cell shows, as its conditional formats give it or its own; null for the automatic
+    /// color. The colors of number formats (<c>[Red]</c>) do not count (measured).
+    /// </summary>
     /// <param name="automatic">Whether the Normal font's color counts as the automatic one, as a filter by the automatic color takes it.</param>
     internal static uint? FontColor(Worksheet sheet, int row, int column, bool automatic = false)
     {
-        var color = sheet.Style(row, column).Font.Color;
+        var color = sheet.Conditions.InkAt(row, column) ?? sheet.Style(row, column).Font.Color;
         if (color is not { } given)
             return null;
         var styles = sheet.Workbook.Styles;

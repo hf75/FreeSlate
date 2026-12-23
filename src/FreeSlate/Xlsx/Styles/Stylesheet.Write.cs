@@ -13,7 +13,7 @@ public sealed partial class Stylesheet
     readonly List<XElement> addedCellFormats = [];
 
     /// <summary>Whether the workbook gained formats: saving writes the styles part.</summary>
-    internal bool Changed => addedNumberFormats.Count + addedCellFormats.Count + addedDifferentialFormats.Count > 0 || ListsChanged;
+    internal bool Changed => addedNumberFormats.Count + addedCellFormats.Count + addedDifferentialFormats.Count > 0 || ListsChanged || tableStylesChanged || slicerStylesChanged || repainted;
 
     /// <summary>
     /// The number of a number format with a code, in the notation of files: the built-in number where the code is that
@@ -137,6 +137,12 @@ public sealed partial class Stylesheet
             text = Markup.Append(text, "numFmts", prefix, items.ToString(), addedNumberFormats.Count, after: []);
         }
         var written = Encoding.UTF8.GetBytes(text);
+        if (tableStylesChanged)
+            written = WithTableStyles(written);
+        if (slicerStylesChanged)
+            written = WithSlicerStyles(written);
+        if (repainted)
+            written = Repainted(written);
         return refonted ? NormalFirst(written) : written;
     }
 

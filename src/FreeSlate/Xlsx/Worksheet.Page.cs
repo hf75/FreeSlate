@@ -46,7 +46,7 @@ public readonly record struct PageFit(int Wide, int High);
 /// &amp;D the date, &amp;T the time, &amp;F the file, &amp;Z its folder, &amp;A the sheet, &amp;B bold, &amp;I italic,
 /// &amp;U underlined, &amp;14 a size, &amp;"Arial,Bold" a font, &amp;K0563C1 a color, &amp;&amp; an ampersand.
 /// </summary>
-public sealed record PageText(string Left = "", string Center = "", string Right = "")
+public sealed partial record PageText(string Left = "", string Center = "", string Right = "")
 {
     /// <summary>The text as files write it, "&amp;LLeft&amp;CCenter&amp;RRight"; empty where nothing is said.</summary>
     public override string ToString() => (Left.Length > 0 ? "&L" + Left : "") + (Center.Length > 0 ? "&C" + Center : "") + (Right.Length > 0 ? "&R" + Right : "");

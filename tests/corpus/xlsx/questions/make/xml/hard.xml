@@ -1,0 +1,27 @@
+<t>
+  <boolean>1</boolean>
+  <byte>300</byte>
+  <date>2026-01-31Z</date>
+  <dateTime>2026-01-31T10:30:15.25</dateTime>
+  <decimal> 1.5 </decimal>
+  <double>INF</double>
+  <float>1e400</float>
+  <gDay>15</gDay>
+  <gMonth>--04--</gMonth>
+  <gMonthDay>--02-29</gMonthDay>
+  <gYear>0099</gYear>
+  <gYearMonth>1899-12</gYearMonth>
+  <int>12.5</int>
+  <integer>1e3</integer>
+  <negativeInteger>5</negativeInteger>
+  <short></short>
+  <string></string>
+  <time>10:30:15.5</time>
+  <unsignedByte>-1</unsignedByte>
+  <unsignedInt>1,5</unsignedInt>
+  <anyType>2026-01-31</anyType>
+  <anySimpleType>true</anySimpleType>
+  <colour>green</colour>
+  <price cur="EUR">-1</price>
+  <bare>=1+1</bare>
+</t>

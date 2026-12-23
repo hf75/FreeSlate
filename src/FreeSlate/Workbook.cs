@@ -11,7 +11,8 @@ namespace FreeSlate;
 /// An Excel workbook opened to read it, to change it and to save it: its sheets with their cells, values and formulas.
 /// Saved, it is the file it was read from in every byte the changes do not reach: parts nobody changed are copied, a
 /// changed sheet is written anew from its cells with everything else its part said kept as it was, and what the engine
-/// does not act on (macros, queries, the data model, connections, controls, signatures) stays in the file untouched.
+/// does not act on (macros, queries, the data model, connections, controls) stays in the file untouched. Only its digital
+/// signatures go from a file that was changed, as in Excel (see IsSigned).
 /// </summary>
 public sealed partial class Workbook : IDisposable
 {
@@ -34,7 +35,8 @@ public sealed partial class Workbook : IDisposable
         var main = root.Name.Namespace;
         if (root.Name.LocalName != "workbook")
             throw new InvalidDataException($"The file is no workbook: its main part is a {root.Name.LocalName}.");
-        Date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
+        date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
+        displayed = CalculationSetting("fullPrecision") is "0" or "false";
         // The version of Excel's ways the workbook was made for, in an extension of its own.
         foreach (var extension in root.Element(main + "extLst")?.Elements(main + "ext") ?? [])
         {
@@ -75,7 +77,7 @@ public sealed partial class Workbook : IDisposable
     /// </summary>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
     /// <exception cref="InvalidDataException">The file is no workbook, or it is damaged.</exception>
-    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password);
+    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password, SheetNameOfFile(path));
 
     internal OpcPackage Package { get; }
 
@@ -83,9 +85,6 @@ public sealed partial class Workbook : IDisposable
     internal PartCache Parts => pieces ??= new PartCache(Package);
 
     PartCache? pieces;
-
-    /// <summary>Whether the workbook counts its days from 1 January 1904 (workbooks of Excel for the Mac of old) and not from 1900.</summary>
-    public bool Date1904 { get; }
 
     /// <summary>
     /// The version of Excel's ways of calculating the workbook was made for. Excel changes how some functions work
@@ -124,18 +123,47 @@ public sealed partial class Workbook : IDisposable
     /// <summary>Marks every sheet as changed, so that saving writes each from what it holds: what a check of reading and writing asks for.</summary>
     internal void TouchAll()
     {
+        var revision = Revision;
         foreach (var sheet in sheets.Where(s => s.HasCells && s.Part != null))
             sheet.Touch();
+        // Nothing holds another value: no formula waits for that.
+        Revision = revision;
     }
 
     /// <summary>Writes the workbook's file, in Office Open XML and of the kind the workbook is of, to a stream.</summary>
-    public void Save(Stream output) => Package.Save(output, SavedParts());
+    public void Save(Stream output) => Package.Save(output, PackageSignatures.Settled(Package, WithHistory(SavedParts())));
 
     /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
     /// <param name="macros">Whether the file is to hold the macros, where there are any.</param>
-    Dictionary<string, byte[]?> SavedParts(bool macros = true)
+    /// <param name="cells">Whether the parts of sheets, their texts and what the workbook says of cells are among them; a writer of another format takes those from the sheets.</param>
+    internal Dictionary<string, byte[]?> SavedParts(bool macros = true, bool cells = true)
     {
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        // A writer of another format takes the formulas from the sheets: the links keep their numbers for it.
+        var unused = SaveLinks(parts, renumber: cells);
+        if (cells)
+            SaveCells(parts);
+        var calculated = Calculated();
+        if (WriteNames() | WriteSheets() | partChanged | calculated.Count > 0 | unused.Count > 0)
+            parts[part] = WorkbookPart(unused, calculated);
+        savedNumbers = null;
+        SaveStyles(parts);
+        // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
+        if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
+            PackageParts.Remove(Package, parts, part, chain);
+        Xlsx.Charts.ChartCaches.Save(this, namesChanged, parts);
+        SaveMacros(parts, macros);
+        // A workbook nobody changed is saved as it came.
+        if (RemovesPersonalInformation && (parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
+            LeaveOutPeople(parts);
+        return parts;
+    }
+
+    /// <summary>The name of the workbook's own part.</summary>
+    internal string Part => part;
+
+    void SaveCells(Dictionary<string, byte[]?> parts)
+    {
         metadata?.Begin();
         foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null))
             parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
@@ -150,14 +178,6 @@ public sealed partial class Workbook : IDisposable
             parts[name] = strings.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
         }
         metadata?.Write(Package, parts, part, markup.Root!.Name.NamespaceName);
-        if (WriteNames() | WriteSheets() | partChanged)
-            parts[part] = WorkbookPart();
-        SaveStyles(parts);
-        // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
-        if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
-            PackageParts.Remove(Package, parts, part, chain);
-        SaveMacros(parts, macros);
-        return parts;
     }
 
     static bool Flag(XAttribute? attribute) => attribute?.Value is "1" or "true" or "on";

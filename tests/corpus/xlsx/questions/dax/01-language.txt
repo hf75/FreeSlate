@@ -1,0 +1,307 @@
+# How formulas are read: numbers, texts, names, comments, signs, the rank of operators.
+model types
+= 1
+= 1.
+= .5
+= 1.5e3
+= 1E+3
+= 1e-3
+= 1e400
+= 9223372036854775807
+= 9223372036854775808
+= 99999999999999999999
+= -9223372036854775808
+= -9223372036854775807
+= 0.1
+= 007
+= "a"
+= "a""b"
+= ""
+= "it's"
+= "line
+  two"
+= TRUE
+= TRUE()
+= true
+= FALSE
+= FALSE()
+= True ( )
+= ( 1 )
+= ((((1))))
+= -1
+= - 1
+= --1
+= - - 1
+= +1
+= -+-1
+= +"a"
+= +TRUE()
+= -"3"
+= -"a"
+= -TRUE()
+= -BLANK()
+= +BLANK()
+= -DATE(2024,1,31)
+= -CURRENCY(1.5)
+= -2^2
+= (-2)^2
+= 2^-1
+= 2^-2^2
+= 2^3^2
+= 2^+3
+= -2^-2
+= 1+2*3
+= (1+2)*3
+= 2*-3
+= 2--3
+= 2-+3
+= 10/2/5
+= 10-2-5
+= 10-2+5
+= 2*3/4
+= 7/2
+= 6/2
+= 1&2
+= 1+2&3
+= 1&2+3
+= 1&2*3
+= "a"&"b"="ab"
+= 1+1=2
+= 1<2
+= 1<2=TRUE()
+= 1=1=TRUE()
+= 3>2>1
+= NOT TRUE()
+= NOT(TRUE())
+= NOT 1=2
+= NOT 1=1
+= NOT(1)=2
+= NOT NOT TRUE()
+= NOT TRUE() && FALSE()
+= NOT(FALSE()) && FALSE()
+= NOT FALSE() || TRUE()
+= TRUE() || FALSE() && FALSE()
+= (TRUE() || FALSE()) && FALSE()
+= FALSE() && FALSE() || TRUE()
+= 1=1 && 2=2
+= 1 IN {1,2}
+= 3 IN {1,2}
+= NOT 3 IN {1,2}
+= NOT (3 IN {1,2})
+= 1 NOT IN {1,2}
+= (1,"a") IN {(1,"a"),(2,"b")}
+= (1,"a") IN {(1,"b"),(2,"a")}
+= (1,2) IN {(1,2)}
+= (1) IN {1}
+= "A" IN {"a"}
+= 1+1 IN {2}
+= 1 & 1 IN {"11"}
+= 1.0 IN {1}
+= BLANK() IN {0}
+= BLANK() IN {BLANK()}
+= 0 IN {BLANK()}
+= "" IN {BLANK()}
+= 1 IN {"1"}
+= 1 == 1
+= 0 == BLANK()
+= BLANK() == BLANK()
+= "" == BLANK()
+= 1 = 1.0
+= 1 == 1.0
+= 1 // a comment
+= 1 -- a comment
+= 1 /* a comment */ + 1
+= 1 /* a /* nested */ + 1
+= 1 /* a /* nested */ */ + 1
+= /* one
+  two */ 3
+= 1 +
+= 1 + * 2
+= )
+= (1
+= 1)
+= "a
+= 'T
+= [M
+= #
+= 1 2
+= 1,2
+= (1,2)
+= {1}
+= {1,2}
+= 1;2
+= 1 <> 2
+= 1 != 2
+= 1 >= 2
+= 1 =< 2
+= 1 => 2
+= 1 = > 2
+= 1 < = 2
+= 5 % 2
+= 50%
+= sum(T[Int])
+= Sum (T[Int])
+= SUM( T[Int] )
+= SUM( t[INT] )
+= SUM('T'[Int])
+= SUM('T' [Int])
+= SUM(T [Int])
+= SUM( 't'[int] )
+= [Sum]
+= T[Sum]
+= 'T'[Sum]
+= One[Sum]
+= [sum]
+= [ Sum ]
+= SUM([Int])
+= COUNTROWS(T)
+= COUNTROWS('T')
+= COUNTROWS(t)
+= COUNTROWS("T")
+= NOSUCH(1)
+= ABS()
+= ABS(1,2)
+= ABS(1,)
+= ABS(,)
+= IF(TRUE(),1)
+= IF(TRUE(),1,)
+= IF(FALSE(),1,)
+= IF(TRUE(),,1)
+= IF(FALSE(),1)
+= IF(,1,2)
+= DIVIDE(1,2,)
+= PI
+= PI()
+= PI( )
+= BLANK
+= AND(TRUE(),FALSE())
+= OR(TRUE(),FALSE())
+= AND(TRUE(),TRUE(),TRUE())
+= VAR a = 1 RETURN a
+= VAR a = 1 VAR b = a+1 RETURN a+b
+= VAR a = 1 RETURN VAR a = 2 RETURN a
+= VAR a = 1 VAR a = 2 RETURN a
+= VAR a = b VAR b = 1 RETURN a
+= VAR _a = 1 RETURN _a
+= VAR a1 = 1 RETURN A1
+= VAR a.b = 1 RETURN a.b
+= VAR 1a = 1 RETURN 1
+= VAR a = 1 RETURN [a]
+= VAR a = 1 RETURN 'a'
+= VAR T = 1 RETURN T
+= VAR sum = 1 RETURN sum
+= VAR date = 1 RETURN date
+= VAR x = 1 RETURN
+= VAR x = 1
+= VAR x 1 RETURN 1
+= VAR ü = 1 RETURN ü
+= VAR größe = 1 RETURN größe
+= 1 + VAR a = 1 RETURN a
+= 1 + (VAR a = 1 RETURN a)
+= (VAR a = 1 RETURN a) + 1
+= VAR a = 1 RETURN a + 1
+= IF(VAR a = TRUE() RETURN a, 1, 2)
+= VAR a = 1/0 RETURN 5
+= VAR a = VALUE("x") RETURN 5
+= VAR a = {1,2} RETURN COUNTROWS(a)
+= VAR a = T RETURN COUNTROWS(a)
+= VAR a = {1,2} RETURN SUMX(a,[Value])
+= VAR a = T RETURN SUMX(a,T[Int])
+= VAR a = T RETURN SUMX(a,a[Int])
+= @p
+= dt"2024-01-31"
+= DATE(2024,1,31)
+? {1,2}
+? {1,2,}
+? {}
+? {(1,2),(3,4)}
+? {(1,2),(3)}
+? {(1,"a"),(2,"b")}
+? {1,"a"}
+? {1,1.5}
+? {1.5,1}
+? {1,CURRENCY(2)}
+? {CURRENCY(2),1.5}
+? {1,DATE(2024,1,31)}
+? {1,TRUE()}
+? {TRUE(),"a"}
+? {1,BLANK()}
+? {BLANK(),1}
+? {BLANK()}
+? {"a",BLANK()}
+? {1+1,2*2}
+? {(1,2)}
+? {((1,2))}
+? {1;2}
+? T
+? 'T'
+? (T)
+? {T}
+? 1
+? "a"
+? SUM(T[Int])
+? T[Int]
+? VALUES(T[Int])
+? One ORDER BY One[W]
+? T ORDER BY T[Int] DESC, T[Id]
+? T ORDER BY T[Txt], T[Id] DESC
+? T ORDER BY T[Dec], T[Id]
+? T ORDER BY T[Cur], T[Id]
+? T ORDER BY T[Dat], T[Id]
+? T ORDER BY T[Log], T[Id]
+? T ORDER BY T[Log] DESC, T[Id]
+? T ORDER BY T[Int]+T[Id], T[Id]
+? T ORDER BY 1
+? VALUES(T[Int]) ORDER BY [Int]
+? VALUES(T[Int]) ORDER BY T[Int]
+? VALUES(T[Int]) ORDER BY T[Dec]
+? T ORDER BY T[Id] START AT 4
+? T ORDER BY T[Id] DESC START AT 4
+? T ORDER BY T[Int], T[Id] START AT 5
+? T ORDER BY T[Int], T[Id] START AT 5, 5
+? T ORDER BY T[Txt], T[Id] START AT "b"
+? T ORDER BY T[Id] START AT 4, 5
+? T ORDER BY T[Id] START AT 2+2
+? T ORDER BY T[Id] START AT "4"
+? T START AT 4
+? {3,1,2} ORDER BY [Value]
+? {3,1,2} ORDER BY [Value] ASC
+? {3,1,2} ORDER BY [Value] desc
+? {(3,"a"),(1,"b")} ORDER BY [Value1]
+! EVALUATE {1} EVALUATE {2}
+! evaluate {1}
+! DEFINE EVALUATE {1}
+! DEFINE VAR a = 1 EVALUATE {a}
+! DEFINE VAR a = 1 VAR b = a + 1 EVALUATE {a,b}
+! DEFINE VAR a = {1,2} EVALUATE a
+! DEFINE VAR a = 1 RETURN EVALUATE {a}
+! DEFINE MEASURE T[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE T[m] = 1 EVALUATE {T[m]}
+! DEFINE MEASURE T[m] = 1 MEASURE T[n] = [m]+1 EVALUATE {[n]}
+! DEFINE MEASURE T[n] = [m]+1 MEASURE T[m] = 1 EVALUATE {[n]}
+! DEFINE MEASURE [m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE Nosuch[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'T'[m] = SUM(T[Int]) EVALUATE {[m]}
+! DEFINE MEASURE T[m] = SUM([Int]) EVALUATE {[m]}
+! DEFINE MEASURE T[Sum] = 77 EVALUATE {[Sum]}
+! DEFINE MEASURE T[Int] = 77 EVALUATE {[Int]}
+! DEFINE MEASURE T[a] = [b] MEASURE T[b] = [a] EVALUATE {[a]}
+! DEFINE MEASURE T[a] = [a] EVALUATE {[a]}
+! DEFINE TABLE X = {1,2} EVALUATE X
+! DEFINE TABLE 'X y' = {1,2} EVALUATE 'X y'
+! DEFINE TABLE X = VALUES(T[Int]) EVALUATE X
+! DEFINE TABLE X = VALUES(T[Int]) EVALUATE ROW("a",COUNTROWS(X),"b",SUM(X[Int]))
+! DEFINE TABLE X = SELECTCOLUMNS(T,"a",T[Id],"b",T[Txt]) MEASURE X[n] = SUM(X[a]) EVALUATE ADDCOLUMNS(VALUES(X[b]),"n",[n])
+! DEFINE TABLE X = X EVALUATE X
+! DEFINE COLUMN T[c] = 1 EVALUATE T
+! DEFINE COLUMN T[c] = T[Int] + 1 EVALUATE VALUES(T[c])
+! DEFINE COLUMN 'T'[c] = 1 EVALUATE {1}
+! EVALUATE T ORDER BY [Sum]
+! EVALUATE T ORDER BY [Sum], T[Id]
+! EVALUATE ADDCOLUMNS(VALUES(T[Txt]),"s",[Sum]) ORDER BY [s], T[Txt]
+! EVALUATE ADDCOLUMNS(VALUES(T[Txt]),"s",[Sum]) ORDER BY [Txt]
+! EVALUATE {1} ORDER BY [Nosuch]
+! {1}
+! EVALUATE
+! DEFINE MEASURE T[m] = 1
+! EVALUATE {1};

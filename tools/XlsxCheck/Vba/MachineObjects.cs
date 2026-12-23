@@ -81,8 +81,8 @@ public sealed class MachineObjects : SmallSteps
         Is("as a Variant", "North", Try("Dim v: Set v = Tanks.Add(\"North\"): s = v.Name"));
         Is("no such member, declared late", "error 438: Object doesn't support this property or method", Try("Dim t As Object: Set t = Tanks.Add: t.Weight = 5"));
         Is("no such member, declared", "not compiled: Module1, line 5: There is no member Weight.", Try("Dim t As Tank: Set t = Tanks.Add: t.Weight = 5"));
-        Is("a member that is only named", "error 445: Object doesn't support this action", Try("Dim t As Tank: Set t = Tanks.Add: t.Paint 5"));
-        Is("one of the global object", "error 445: Object doesn't support this action", Try("s = International(5)"));
+        Is("a member that is only named", "error 445: Object doesn't support this action: Tank.Paint is not done here.", Try("Dim t As Tank: Set t = Tanks.Add: t.Paint 5"));
+        Is("one of the global object", "error 445: Object doesn't support this action: Application.International is not done here.", Try("s = International(5)"));
         Is("With", "North 50 True", Try("With Tanks.Add(\"North\", , 50): .Fill 5: s = .Name & \" \" & .Capacity & \" \" & (.Level = 5): End With"));
         Is("brackets", "North", Try(Two + "t.Name = \"Tank X\": s = [Tank X].Name: [Tank X].Name = \"North\": s = Tanks(1).Name"));
         Is("brackets of nothing", "Error 2029", Try("s = CStr([Nothing here])"));

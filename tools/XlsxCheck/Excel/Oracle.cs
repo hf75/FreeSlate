@@ -189,6 +189,9 @@ public static partial class Oracle
                                 }
                                 break;
                             }
+                        case StepKind.Lotus:
+                            sheet!.TransitionExpEval = step.Text == "on";
+                            break;
                         case StepKind.Zoom:
                             sheet!.Activate();
                             book.Windows[1].Zoom = (double)step.Value!;
@@ -332,6 +335,13 @@ public static partial class Oracle
                             break;
                         case StepKind.Operation:
                             Operate(book, sheet, step, refusedOperations);
+                            break;
+                        case StepKind.Make:
+                            MakeStep(app, book, sheet, step, refusedOperations);
+                            break;
+                        case StepKind.Question when step.Mode == QuestionMode.Looks:
+                            excel.WaitReady();
+                            answers[step.Line] = Looks(step, sheet, refusedOperations);
                             break;
                         case StepKind.Question when step.Mode == QuestionMode.Cells:
                             excel.WaitReady();

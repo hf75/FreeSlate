@@ -1,0 +1,852 @@
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:42"}
+{"q":"let a = error \"x\" in 1","a":"1"}
+{"q":"let a = error \"x\", b = 2 in b","a":"2"}
+{"q":"[a = error \"x\"][a]","a":"error Expression.Error | x | null"}
+{"q":"[a = error \"x\", b = 1]","a":"[a = error Expression.Error | x | null, b = 1]"}
+{"q":"{error \"x\", 1}{1}","a":"1"}
+{"q":"{error \"x\", 1}","a":"{error Expression.Error | x | null, 1}"}
+{"q":"List.Count({error \"x\", 1})","a":"2"}
+{"q":"List.First({1, error \"x\"})","a":"1"}
+{"q":"List.Last({error \"x\", 1})","a":"1"}
+{"q":"List.FirstN({1, 2, error \"x\"}, 2)","a":"{1, 2}"}
+{"q":"List.Sum({1, error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.Transform({1, 2}, (x) => error \"x\")","a":"{error Expression.Error | x | null, error Expression.Error | x | null}"}
+{"q":"List.Count(List.Transform({1, 2}, (x) => error \"x\"))","a":"2"}
+{"q":"List.Select({1, 2, 3}, (x) => if x = 2 then error \"x\" else true)","a":"error Expression.Error | x | null"}
+{"q":"Record.FieldNames([a = error \"x\"])","a":"<{text}> {\"a\"}"}
+{"q":"Record.FieldValues([a = error \"x\", b = 1])","a":"{error Expression.Error | x | null, 1}"}
+{"q":"#table({\"a\"}, {{error \"x\"}, {1}})","a":"table [a = any] {{error Expression.Error | x | null}, {1}}"}
+{"q":"#table({\"a\"}, {{error \"x\"}, {1}}){1}","a":"[a = 1]"}
+{"q":"#table({\"a\"}, {{1}, error \"x\"})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"#table({\"a\"}, {{1}, error \"x\"}){0}","a":"[a = 1]"}
+{"q":"#table({\"a\"}, {{1}, error \"x\"}){1}","a":"error Expression.Error | x | null"}
+{"q":"Table.RowCount(#table({\"a\"}, {{1}, error \"x\"}))","a":"2"}
+{"q":"if true then 1 else error \"x\"","a":"1"}
+{"q":"if error \"x\" then 1 else 2","a":"error Expression.Error | x | null"}
+{"q":"((x) => 1)(error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"((x, optional y) => 1)(1, error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"(each 1)(error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"{1, 2}{error \"x\"}","a":"error Expression.Error | x | null"}
+{"q":"(error \"x\"){0}","a":"error Expression.Error | x | null"}
+{"q":"(error \"x\")[a]","a":"error Expression.Error | x | null"}
+{"q":"(error \"x\")(1)","a":"error Expression.Error | x | null"}
+{"q":"(error \"x\") + (error \"y\")","a":"error Expression.Error | x | null"}
+{"q":"1 + (error \"y\")","a":"error Expression.Error | y | null"}
+{"q":"(error \"x\") and false","a":"error Expression.Error | x | null"}
+{"q":"false and (error \"x\")","a":"false"}
+{"q":"true or (error \"x\")","a":"true"}
+{"q":"null and (error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"null or (error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"(error \"x\") = 1","a":"error Expression.Error | x | null"}
+{"q":"1 = (error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"{error \"x\"} = {error \"y\"}","a":"error Expression.Error | x | null"}
+{"q":"{1, error \"x\"} = {2, error \"y\"}","a":"false"}
+{"q":"{1, error \"x\"} = {1, error \"y\"}","a":"error Expression.Error | x | null"}
+{"q":"{1, error \"x\"} = {1}","a":"false"}
+{"q":"[a = 1, b = error \"x\"] = [a = 2, b = error \"x\"]","a":"false"}
+{"q":"[a = 1, b = error \"x\"] = [a = 1]","a":"false"}
+{"q":"1 meta (error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"1 meta [a = error \"x\"]","a":"1 meta [a = error Expression.Error | x | null]"}
+{"q":"Value.Metadata(1 meta [a = error \"x\"])","a":"[a = error Expression.Error | x | null]"}
+{"q":"[a = 1] & [b = error \"x\"]","a":"[a = 1, b = error Expression.Error | x | null]"}
+{"q":"let x = {1, error \"a\"} in x{0}","a":"1"}
+{"q":"let f = (x) => x{0} in f({1, error \"a\"})","a":"1"}
+{"q":"-(error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"(error \"x\") is number","a":"error Expression.Error | x | null"}
+{"q":"(error \"x\") as number","a":"error Expression.Error | x | null"}
+{"q":"type (error \"x\")","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"type {error \"x\"}","a":"error Expression.Error | at 0:6:0:11"}
+{"q":"let a = @a in a","a":"error Expression.Error | null"}
+{"q":"let a = b, b = a in a","a":"error Expression.Error | null"}
+{"q":"let a = b + 1, b = a + 1 in b","a":"error Expression.Error | null"}
+{"q":"[a = b, b = a][a]","a":"error Expression.Error | null"}
+{"q":"let a = {1, @a} in a{1}{1}{1}{0}","a":"1"}
+{"q":"let a = [b = 1, c = @a[b]] in a[c]","a":"1"}
+{"q":"let a = {b}, b = {a} in b{0}{0}{0}{0} = 1","a":"false"}
+{"q":"let a = try @a otherwise 5 in a","a":"5"}
+{"q":"let a = 1 + (try @a otherwise 5) in a","a":"6"}
+{"q":"let l = {0, l{0} + 1} in 1","a":"error Expression.Error | at 0:12:0:13"}
+{"q":"let l = {0, @l{0} + 1, @l{1} + 1, @l{2} + 1} in l","a":"{0, 1, 2, 3}"}
+{"q":"let l = List.Generate(() => 1, (x) => x < 100, (x) => x * 2) in l","a":"{1, 2, 4, 8, 16, 32, 64}"}
+{"q":"let even = (n) => if n = 0 then true else odd(n - 1), odd = (n) => if n = 0 then false else even(n - 1) in even(100)","a":"true"}
+{"q":"let fib = (n) => if n < 2 then n else @fib(n - 1) + @fib(n - 2) in fib(15)","a":"610"}
+{"q":"let f = (n) => if n = 0 then 0 else 1 + @f(n - 1) in f(1000)","a":"1000"}
+{"q":"let f = (n) => if n = 0 then 0 else 1 + @f(n - 1) in f(10000)","a":"10000"}
+{"q":"let f = (n) => if n = 0 then 0 else @f(n - 1) in f(1000)","a":"0"}
+{"q":"let f = (n) => if n = 0 then 0 else @f(n - 1) in f(10000)","a":"0"}
+{"q":"let f = (n) => if n = 0 then 0 else @f(n - 1) in f(100000)","a":"failed: Die Auswertung hat zu einem Stapelüberlauf geführt und kann nicht fortgesetzt werden."}
+{"q":"error \"text\"","a":"error Expression.Error | text | null"}
+{"q":"error \"\"","a":"error Expression.Error | null"}
+{"q":"error null","a":"error Expression.Error | [Value = null, Type = type record]"}
+{"q":"error 1","a":"error Expression.Error | [Value = 1, Type = type record]"}
+{"q":"error true","a":"error Expression.Error | [Value = true, Type = type record]"}
+{"q":"error {1}","a":"error Expression.Error | [Value = {1}, Type = type record]"}
+{"q":"error []","a":"error Expression.Error | null"}
+{"q":"error [Reason = \"r\"]","a":"error r | null"}
+{"q":"error [Message = \"m\"]","a":"error Expression.Error | m | null"}
+{"q":"error [Detail = 1]","a":"error Expression.Error | 1"}
+{"q":"error [Reason = \"r\", Message = \"m\"]","a":"error r | m | null"}
+{"q":"error [Reason = \"r\", Message = \"m\", Detail = {1, 2}]","a":"error r | m | {1, 2}"}
+{"q":"error [Reason = \"r\", Message = \"m\", Detail = 1, Other = 2]","a":"error r | m | 1"}
+{"q":"error [Reason = null, Message = null, Detail = null]","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"error [Reason = 1, Message = \"m\"]","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"error [Reason = \"r\", Message = 1]","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"error [Reason = \"r\", Message.Format = \"#{0} and #{1}\", Message.Parameters = {1, \"b\"}]","a":"error r | 1 and b | null"}
+{"q":"error [Reason = \"r\", Message = \"m\", Message.Format = \"#{0} and #{1}\", Message.Parameters = {1, \"b\"}]","a":"error r | 1 and b | null"}
+{"q":"error [Reason = \"r\", Message.Format = \"#{0} and #{1}\", Message.Parameters = {1}]","a":"error Expression.Error | null"}
+{"q":"error [Reason = \"r\", Message.Format = \"#{a}\", Message.Parameters = [a = 1]]","a":"error Expression.Error | [Value = [a = 1], Type = type list]"}
+{"q":"error [Reason = \"r\", Message.Format = \"plain\"]","a":"error r | plain | null"}
+{"q":"error [Reason = \"r\", Message.Parameters = {1}]","a":"error r | null"}
+{"q":"error [Reason = \"r\", Message = \"m\", ErrorCode = \"E1\"]","a":"error r | m | null"}
+{"q":"error Error.Record(\"r\")","a":"error r | null"}
+{"q":"error Error.Record(\"r\", \"m\")","a":"error r | m | null"}
+{"q":"error Error.Record(\"r\", \"m\", \"d\")","a":"error r | m | \"d\""}
+{"q":"error Error.Record(\"r\", \"m\", \"d\", {1})","a":"error r | m | \"d\""}
+{"q":"error Error.Record(\"r\", \"m #{0}\", \"d\", {1})","a":"error r | m 1 | \"d\""}
+{"q":"error Error.Record(\"r\", \"m\", \"d\", {1}, \"E1\")","a":"error r | m | \"d\""}
+{"q":"error Error.Record(\"r\", null, null)","a":"error r | null"}
+{"q":"error Error.Record(\"\", \"m\")","a":"error  | m | null"}
+{"q":"error (try error \"a\")[Error]","a":"error Expression.Error | a | null"}
+{"q":"error (try error [Reason = \"r\", Message = \"m\", Detail = 5])[Error]","a":"error r | m | 5"}
+{"q":"error (error \"inner\")","a":"error Expression.Error | inner | null"}
+{"q":"error [Reason = \"r\", Message = \"m\", Detail = error \"inner\"]","a":"error Expression.Error | inner | null"}
+{"q":"error [Reason = error \"inner\"]","a":"error Expression.Error | inner | null"}
+{"q":"Error.Record(\"r\")","a":"(error r | null)"}
+{"q":"Error.Record(\"r\", \"m\", 1)","a":"(error r | m | 1)"}
+{"q":"Error.Record(\"r\", \"m #{0}\", null, {1})","a":"(error r | m 1 | null)"}
+{"q":"Error.Record(\"r\", \"m #{0}\", null, {1}, \"E\")","a":"(error r | m 1 | null)"}
+{"q":"Record.FieldNames(Error.Record(\"r\"))","a":"<{text}> {\"Reason\", \"Message\", \"Detail\", \"Message.Format\", \"Message.Parameters\", \"ErrorCode\"}"}
+{"q":"Value.Type(Error.Record(\"r\"))","a":"type [Reason = text, Message = nullable text, Detail = any, Message.Format = nullable text, Message.Parameters = nullable list, ErrorCode = nullable text]"}
+{"q":"Error.Record(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Error.Record(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Error.Record(\"r\", 1)","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"try 1","a":"[HasError = false, Value = 1]"}
+{"q":"try error \"a\"","a":"[HasError = true, Error = (error Expression.Error | a | null)]"}
+{"q":"try error [Reason = \"r\", Message = \"m\", Detail = 1]","a":"[HasError = true, Error = (error r | m | 1)]"}
+{"q":"try 1 / 0","a":"[HasError = false, Value = #infinity]"}
+{"q":"try \"a\" + 1","a":"[HasError = true, Error = (error Expression.Error | [Operator = \"+\", Left = \"a\", Right = 1])]"}
+{"q":"(try 1)[HasError]","a":"false"}
+{"q":"(try error \"a\")[HasError]","a":"true"}
+{"q":"(try error \"a\")[Error][Message]","a":"\"a\""}
+{"q":"(try error \"a\")[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"(try error \"a\")[Error][Detail]","a":"null"}
+{"q":"(try error \"a\")[Error][Message.Format]","a":"\"a\""}
+{"q":"(try error \"a\")[Error][Message.Parameters]","a":"null"}
+{"q":"(try error \"a\")[Error][ErrorCode]","a":"null"}
+{"q":"(try error \"a\")[Value]","a":"error Expression.Error | [HasError = true, Error = (error Expression.Error | a | null)]"}
+{"q":"(try 1)[Error]","a":"error Expression.Error | [HasError = false, Value = 1]"}
+{"q":"(try 1)[Value]","a":"1"}
+{"q":"Record.FieldNames(try 1)","a":"<{text}> {\"HasError\", \"Value\"}"}
+{"q":"Record.FieldNames(try error \"a\")","a":"<{text}> {\"HasError\", \"Error\"}"}
+{"q":"Value.Type(try 1)","a":"type [HasError = any, Value = any]"}
+{"q":"Value.Type(try error \"a\")","a":"type [HasError = any, Error = any]"}
+{"q":"Value.Type((try error \"a\")[Error])","a":"type [Reason = text, Message = nullable text, Detail = any, Message.Format = nullable text, Message.Parameters = nullable list, ErrorCode = nullable text]"}
+{"q":"try {error \"a\"}","a":"[HasError = false, Value = {error Expression.Error | a | null}]"}
+{"q":"(try {error \"a\"})[HasError]","a":"false"}
+{"q":"try [a = error \"a\"]","a":"[HasError = false, Value = [a = error Expression.Error | a | null]]"}
+{"q":"(try [a = error \"a\"])[Value][a]","a":"error Expression.Error | a | null"}
+{"q":"try (try error \"a\")","a":"[HasError = false, Value = [HasError = true, Error = (error Expression.Error | a | null)]]"}
+{"q":"try error \"a\" otherwise {1}","a":"{1}"}
+{"q":"try error \"a\" otherwise null","a":"null"}
+{"q":"try 1 otherwise error \"b\"","a":"1"}
+{"q":"try {error \"a\"} otherwise 1","a":"{error Expression.Error | a | null}"}
+{"q":"try {error \"a\"}{0} otherwise 1","a":"1"}
+{"q":"try [a = error \"b\"][a] otherwise 1","a":"1"}
+{"q":"try error \"a\" catch (e) => e","a":"(error Expression.Error | a | null)"}
+{"q":"try error \"a\" catch (e) => e[Reason]","a":"\"Expression.Error\""}
+{"q":"try error [Reason = \"r\", Message = \"m\", Detail = {1}] catch (e) => e[Detail]","a":"{1}"}
+{"q":"try 1 catch (e) => 2","a":"1"}
+{"q":"try error \"a\" catch () => 2","a":"2"}
+{"q":"try error \"a\" catch (e) => try error \"b\" catch (e) => e[Message]","a":"\"b\""}
+{"q":"let x = try error \"a\" in x[Error][Message]","a":"\"a\""}
+{"q":"let x = try Number.FromText(\"abc\") in x[HasError]","a":"true"}
+{"q":"(try Number.FromText(\"abc\"))[Error][Reason]","a":"\"DataFormat.Error\""}
+{"q":"try foo otherwise 1","a":"error Expression.Error | at 0:4:0:7"}
+{"q":"try let a = 1 in a + \"x\" otherwise 2","a":"2"}
+{"q":"try 1 as text otherwise \"no\"","a":"\"no\""}
+{"q":"(try 1 as text)[Error][Detail]","a":"[Value = 1, Type = type text]"}
+{"q":"(try [a = 1][b])[Error][Detail]","a":"[a = 1]"}
+{"q":"(try [a = 1][b])[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"(try {1}{1})[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"(try #date(2024, 13, 1))[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"(try #date(2024, 13, 1))[Error][Detail]","a":"null"}
+{"q":"(try Date.FromText(\"abc\"))[Error][Reason]","a":"\"DataFormat.Error\""}
+{"q":"(try Date.FromText(\"abc\"))[Error][Detail]","a":"\"abc\""}
+{"q":"(try Json.Document(\"{\"))[Error][Reason]","a":"\"DataFormat.Error\""}
+{"q":"(try Record.Field([a = 1], \"b\"))[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"(try List.First({}, error \"z\"))[Error][Message]","a":"\"z\""}
+{"q":"(try ...)[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"(try Expression.Evaluate(\"1 +\"))[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"let e = try error \"a\", f = try error e[Error] in f[Error] = e[Error]","a":"true"}
+{"q":"let e = error \"a\" in {try e, try e}","a":"{[HasError = true, Error = (error Expression.Error | a | null)], [HasError = true, Error = (error Expression.Error | a | null)]}"}
+{"q":"let x = [a = error \"q\"], y = try x[a], z = try x[a] in {y[HasError], z[HasError]}","a":"{true, true}"}
+{"q":"1 meta [a = 1]","a":"1 meta [a = 1]"}
+{"q":"{1 meta [a = 1]}","a":"{1 meta [a = 1]}"}
+{"q":"[x = 1 meta [a = 1]]","a":"[x = 1 meta [a = 1]]"}
+{"q":"[x = 1 meta [a = 1]][x]","a":"1 meta [a = 1]"}
+{"q":"(1 meta [a = 1]) meta [b = 2]","a":"1 meta [a = 1, b = 2]"}
+{"q":"(1 meta [a = 1]) meta [a = 2]","a":"1 meta [a = 2]"}
+{"q":"(1 meta [a = 1]) meta []","a":"1 meta [a = 1]"}
+{"q":"Value.Metadata(1)","a":"[]"}
+{"q":"Value.Metadata(1 meta [])","a":"[]"}
+{"q":"Value.Metadata({1} meta [a = 1])","a":"[a = 1]"}
+{"q":"Value.Metadata(null meta [a = 1])","a":"[a = 1]"}
+{"q":"Value.RemoveMetadata(1 meta [a = 1])","a":"1"}
+{"q":"Value.RemoveMetadata(1 meta [a = 1, b = 2], \"a\")","a":"error Expression.Error | [Value = \"a\", Type = type list]"}
+{"q":"Value.RemoveMetadata(1 meta [a = 1, b = 2], {\"a\", \"b\"})","a":"1"}
+{"q":"Value.RemoveMetadata(1 meta [a = 1, b = 2], {\"c\"})","a":"1 meta [a = 1, b = 2]"}
+{"q":"Value.ReplaceMetadata(1 meta [a = 1], [b = 2])","a":"1 meta [b = 2]"}
+{"q":"Value.ReplaceMetadata(1, [b = 2])","a":"1 meta [b = 2]"}
+{"q":"Value.ReplaceMetadata(1, null)","a":"1"}
+{"q":"let x = 1 meta [a = 1] in x","a":"1 meta [a = 1]"}
+{"q":"let f = (x) => Value.Metadata(x) in f(1 meta [a = 1])","a":"[a = 1]"}
+{"q":"let f = (x) => x in f(1 meta [a = 1])","a":"1 meta [a = 1]"}
+{"q":"(1 meta [a = 1]) + 0","a":"1"}
+{"q":"(1 meta [a = 1]) as number","a":"1 meta [a = 1]"}
+{"q":"if (true meta [a = 1]) then 1 else 2","a":"1"}
+{"q":"{1 meta [a = 1]}{0}","a":"1 meta [a = 1]"}
+{"q":"List.First({1 meta [a = 1]})","a":"1 meta [a = 1]"}
+{"q":"List.Transform({1 meta [a = 1]}, each _)","a":"{1 meta [a = 1]}"}
+{"q":"List.Sum({1 meta [a = 1]})","a":"1"}
+{"q":"Text.Upper(\"a\" meta [a = 1])","a":"\"A\""}
+{"q":"#table({\"a\"}, {{1 meta [a = 1]}}){0}[a]","a":"1 meta [a = 1]"}
+{"q":"\"a\" meta [a = 1, b = \"x\", c = {1}, d = [e = 2]]","a":"\"a\" meta [a = 1, b = \"x\", c = {1}, d = [e = 2]]"}
+{"q":"\"a\" meta [a = \"b\" meta [c = \"d\"]]","a":"\"a\" meta [a = \"b\" meta [c = \"d\"]]"}
+{"q":"type number meta [a = 1]","a":"type number meta [a = 1]"}
+{"q":"(type number) meta [a = 1]","a":"type number meta [a = 1]"}
+{"q":"((x) => x) meta [a = 1]","a":"function (x as any) as any meta [a = 1]"}
+{"q":"(((x) => x) meta [a = 1])(5)","a":"5"}
+{"q":"Value.Metadata(((x) => x) meta [a = 1])","a":"[a = 1]"}
+{"q":"Value.Metadata(type number)","a":"[]"}
+{"q":"Value.Metadata((x) => x)","a":"[]"}
+{"q":"Value.Metadata(Value.Type((x) => x))","a":"[]"}
+{"q":"1 meta null","a":"error Expression.Error | [Operator = \"&\", Left = [], Right = null]"}
+{"q":"1 meta \"a\"","a":"error Expression.Error | [Operator = \"&\", Left = [], Right = \"a\"]"}
+{"q":"1 meta {1}","a":"error Expression.Error | [Operator = \"&\", Left = [], Right = {1}]"}
+{"q":"Expression.Evaluate(\"1 + 1\")","a":"2"}
+{"q":"Expression.Evaluate(\"List.Count({1,2})\")","a":"error Expression.Error | at 0:0:0:10"}
+{"q":"Expression.Evaluate(\"List.Count({1,2})\", #shared)","a":"2"}
+{"q":"Expression.Evaluate(\"List.Count({1,2})\", [List.Count = List.Count])","a":"2"}
+{"q":"Expression.Evaluate(\"a + b\", [a = 1, b = 2])","a":"3"}
+{"q":"Expression.Evaluate(\"a + b\", [a = 1])","a":"error Expression.Error | at 0:4:0:5"}
+{"q":"Expression.Evaluate(\"a\", [a = error \"x\"])","a":"error Expression.Error | x | null"}
+{"q":"Expression.Evaluate(\"[a]\", [_ = [a = 5]])","a":"5"}
+{"q":"Expression.Evaluate(\"_\", [_ = 5])","a":"5"}
+{"q":"Expression.Evaluate(\"let x = 1 in x\", null)","a":"1"}
+{"q":"Expression.Evaluate(\"#date(2024,1,1)\")","a":"date 2024-01-01"}
+{"q":"Expression.Evaluate(\"#date(2024,1,1)\", [])","a":"date 2024-01-01"}
+{"q":"Expression.Evaluate(\"#shared\")","a":"[]"}
+{"q":"Expression.Evaluate(\"Record.FieldCount(#shared)\", #shared) > 0","a":"true"}
+{"q":"Expression.Evaluate(\"type number\")","a":"type number"}
+{"q":"Expression.Evaluate(\"(x) => x + 1\")(2)","a":"3"}
+{"q":"Expression.Evaluate(\"Expression.Evaluate(\"\"1 + 2\"\")\", #shared)","a":"3"}
+{"q":"Expression.Evaluate(\"\")","a":"error Expression.Error | at 0:0:0:0"}
+{"q":"Expression.Evaluate(\" \")","a":"error Expression.Error | at 0:1:0:1"}
+{"q":"Expression.Evaluate(\"// nothing\")","a":"error Expression.Error | at 0:10:0:10"}
+{"q":"Expression.Evaluate(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Expression.Evaluate(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Expression.Evaluate(\"a b\")","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"Expression.Evaluate(\"\"\"\")","a":"error Expression.Error | at 0:0:0:1"}
+{"q":"Expression.Evaluate(\"1#(lf)+#(lf)foo\")","a":"error Expression.Error | at 2:0:2:3"}
+{"q":"Expression.Evaluate(\"1#(cr)#(lf)+#(cr)foo\")","a":"error Expression.Error | at 2:0:2:3"}
+{"q":"Expression.Evaluate(\"\"\"#(0001F600)\"\" & foo\")","a":"error Expression.Error | at 0:7:0:10"}
+{"q":"Expression.Evaluate(\"#(tab)foo\")","a":"error Expression.Error | at 0:1:0:4"}
+{"q":"Expression.Constant(1)","a":"\"1\""}
+{"q":"Expression.Constant(\"a\"\"b#(lf)\")","a":"\"\\\"a\\\"\\\"b#(lf)\\\"\""}
+{"q":"Expression.Constant(null)","a":"\"null\""}
+{"q":"Expression.Constant(true)","a":"\"true\""}
+{"q":"Expression.Constant({1})","a":"error Expression.Error | {1}"}
+{"q":"Expression.Constant([a = 1])","a":"error Expression.Error | [a = 1]"}
+{"q":"Expression.Constant(#date(2024,1,2))","a":"\"#date(2024, 1, 2)\""}
+{"q":"Expression.Constant(#time(1,2,3))","a":"\"#time(1, 2, 3)\""}
+{"q":"Expression.Constant(#datetime(2024,1,2,3,4,5.5))","a":"\"#datetime(2024, 1, 2, 3, 4, 5.5)\""}
+{"q":"Expression.Constant(#datetimezone(2024,1,2,3,4,5,1,30))","a":"\"#datetimezone(2024, 1, 2, 3, 4, 5, 1, 30)\""}
+{"q":"Expression.Constant(#duration(1,2,3,4))","a":"\"#duration(1, 2, 3, 4)\""}
+{"q":"Expression.Constant(#binary({1,2}))","a":"error Expression.Error | binary 0102"}
+{"q":"Expression.Constant(type number)","a":"error Expression.Error | type number"}
+{"q":"Expression.Constant(1.5)","a":"\"1.5\""}
+{"q":"Expression.Constant(-1.5)","a":"\"-1.5\""}
+{"q":"Expression.Constant(#infinity)","a":"\"#infinity\""}
+{"q":"Expression.Constant(#nan)","a":"\"#nan\""}
+{"q":"Expression.Constant(0.1)","a":"\"0.1\""}
+{"q":"Expression.Constant(1/3)","a":"\"0.33333333333333331\""}
+{"q":"Expression.Constant(1e100)","a":"\"1E+100\""}
+{"q":"Expression.Constant(each _)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"Expression.Constant(#table({\"a\"},{{1}}))","a":"error Expression.Error | table [a = any] {{1}}"}
+{"q":"Expression.Identifier(\"a\")","a":"\"a\""}
+{"q":"Expression.Identifier(\"a b\")","a":"\"#\\\"a b\\\"\""}
+{"q":"Expression.Identifier(\"let\")","a":"\"#\\\"let\\\"\""}
+{"q":"Expression.Identifier(\"a.b\")","a":"\"a.b\""}
+{"q":"Expression.Identifier(\"a.\")","a":"\"#\\\"a.\\\"\""}
+{"q":"Expression.Identifier(\"1a\")","a":"\"#\\\"1a\\\"\""}
+{"q":"Expression.Identifier(\"\")","a":"\"#\\\"\\\"\""}
+{"q":"Expression.Identifier(\"a\"\"b\")","a":"\"#\\\"a\\\"\\\"b\\\"\""}
+{"q":"Expression.Identifier(\"ä\")","a":"\"ä\""}
+{"q":"Expression.Identifier(\"#date\")","a":"\"#\\\"#date\\\"\""}
+{"q":"Expression.Identifier(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Expression.Identifier(\"a#(lf)\")","a":"\"#\\\"a#(lf)\\\"\""}
+{"q":"#date(2024, 1, 1)","a":"date 2024-01-01"}
+{"q":"#date(2024.5, 1, 1)","a":"error Expression.Error | 2024.5"}
+{"q":"#date(\"2024\", 1, 1)","a":"error Expression.Error | [Value = \"2024\", Type = type number]"}
+{"q":"#date(null, 1, 1)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"#date(2024, null, 1)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"#date(0, 1, 1)","a":"error Expression.Error | null"}
+{"q":"#date(10000, 1, 1)","a":"error Expression.Error | null"}
+{"q":"#date(2024, 0, 1)","a":"error Expression.Error | null"}
+{"q":"#date(2024, 2, 30)","a":"error Expression.Error | null"}
+{"q":"#date(2023, 2, 29)","a":"error Expression.Error | null"}
+{"q":"#date(2024, 1)","a":"error Expression.Error | [Pattern = null, Arguments = {2024, 1}]"}
+{"q":"#date(2024, 1, 1, 1)","a":"error Expression.Error | [Pattern = null, Arguments = {2024, 1, 1, 1}]"}
+{"q":"#date(9999, 12, 31)","a":"date 9999-12-31"}
+{"q":"#date(1, 1, 1)","a":"date 0001-01-01"}
+{"q":"#time(1, 2, 3)","a":"time 01:02:03"}
+{"q":"#time(1, 2, 3.4567891)","a":"time 01:02:03.4567891"}
+{"q":"#time(1, 2, 3.45678919)","a":"time 01:02:03.4567892"}
+{"q":"#time(24, 0, 0)","a":"time 00:00:00"}
+{"q":"#time(24, 0, 1)","a":"error Expression.Error | null"}
+{"q":"#time(23, 60, 0)","a":"error Expression.Error | null"}
+{"q":"#time(23, 0, 60)","a":"error Expression.Error | null"}
+{"q":"#time(-1, 0, 0)","a":"error Expression.Error | null"}
+{"q":"#time(1.5, 0, 0)","a":"error Expression.Error | 1.5"}
+{"q":"#time(null, 0, 0)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"#time(\"1\", 0, 0)","a":"error Expression.Error | [Value = \"1\", Type = type number]"}
+{"q":"#datetime(2024, 1, 1, 12, 30, 15.5)","a":"datetime 2024-01-01 12:30:15.5"}
+{"q":"#datetime(2024, 1, 1, 24, 0, 0)","a":"error Expression.Error | null"}
+{"q":"#datetime(2024, 1, 1, 0, 60, 0)","a":"error Expression.Error | null"}
+{"q":"#datetime(null, 1, 1, 0, 0, 0)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"#datetimezone(2024, 1, 1, 12, 0, 0, 14, 0)","a":"datetimezone 2024-01-01 12:00:00+14:00"}
+{"q":"#datetimezone(2024, 1, 1, 12, 0, 0, 15, 0)","a":"error Expression.Error | null"}
+{"q":"#datetimezone(2024, 1, 1, 12, 0, 0, -14, 0)","a":"datetimezone 2024-01-01 12:00:00-14:00"}
+{"q":"#datetimezone(2024, 1, 1, 12, 0, 0, 0, 60)","a":"datetimezone 2024-01-01 12:00:00+01:00"}
+{"q":"#datetimezone(2024, 1, 1, 12, 0, 0, 1, -30)","a":"datetimezone 2024-01-01 12:00:00+00:30"}
+{"q":"#datetimezone(2024, 1, 1, 12, 0, 0, -1, -30)","a":"datetimezone 2024-01-01 12:00:00-01:30"}
+{"q":"#datetimezone(1, 1, 1, 0, 0, 0, 1, 0)","a":"error Expression.Error | null"}
+{"q":"#datetimezone(2024, 1, 1, 12, 0, 0, null, 0)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"#duration(1, 2, 3, 4)","a":"duration 1.02:03:04"}
+{"q":"#duration(0, 25, 61, 61)","a":"duration 1.02:02:01"}
+{"q":"#duration(1.5, 0, 0, 0)","a":"error Expression.Error | 1.5"}
+{"q":"#duration(0, 1.5, 0, 0)","a":"error Expression.Error | 1.5"}
+{"q":"#duration(0, 0, 0, 1.5)","a":"duration 00:00:01.5000000"}
+{"q":"#duration(-1, 0, 0, 0)","a":"duration -1.00:00:00"}
+{"q":"#duration(1, -1, 0, 0)","a":"duration 23:00:00"}
+{"q":"#duration(1e10, 0, 0, 0)","a":"error Expression.Error | 10000000000"}
+{"q":"#duration(null, 0, 0, 0)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"#duration(\"1\", 0, 0, 0)","a":"error Expression.Error | [Value = \"1\", Type = type number]"}
+{"q":"#binary({1, 255, 0})","a":"binary 01ff00"}
+{"q":"#binary({256})","a":"error Expression.Error | 256"}
+{"q":"#binary({-1})","a":"error Expression.Error | -1"}
+{"q":"#binary({1.5})","a":"error Expression.Error | 1.5"}
+{"q":"#binary({null})","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"#binary({\"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"#binary(\"AQI=\")","a":"binary 0102"}
+{"q":"#binary(\"abc\")","a":"error Expression.Error | \"abc\""}
+{"q":"#binary(null)","a":"error DataFormat.Error | null"}
+{"q":"#binary(1)","a":"error DataFormat.Error | 1"}
+{"q":"#binary({})","a":"binary "}
+{"q":"#binary(#binary({1}))","a":"error DataFormat.Error | binary 01"}
+{"q":"#table({\"a\", \"b\"}, {{1, 2}, {3, 4}})","a":"table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"#table({\"a\", \"b\"}, {})","a":"table [a = any, b = any] {}"}
+{"q":"#table({}, {})","a":"table [] {}"}
+{"q":"#table({}, {{}})","a":"table [] {{}}"}
+{"q":"#table({}, {{}, {}})","a":"table [] {{}, {}}"}
+{"q":"#table({\"a\"}, {{1, 2}})","a":"table [a = any] {{error Expression.Error | {1, 2}}}"}
+{"q":"#table({\"a\", \"b\"}, {{1}, {1, 2}})","a":"table [a = any, b = any] {{error Expression.Error | {1}, error Expression.Error | {1}}, {1, 2}}"}
+{"q":"#table({\"a\", \"a\"}, {})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"#table({\"a\", \"A\"}, {{1, 2}})","a":"table [a = any, A = any] {{1, 2}}"}
+{"q":"#table(null, {{1, 2}, {3, 4}})","a":"table [Column1 = any, Column2 = any] {{1, 2}, {3, 4}}"}
+{"q":"#table(null, {})","a":"table [] {}"}
+{"q":"#table(2, {{1, 2}, {3, 4}})","a":"table [Column1 = any, Column2 = any] {{1, 2}, {3, 4}}"}
+{"q":"#table(1, {{1, 2}})","a":"table [Column1 = any] {{error Expression.Error | {1, 2}}}"}
+{"q":"#table(0, {})","a":"table [] {}"}
+{"q":"#table({1}, {{1}})","a":"error Expression.Error | {1}"}
+{"q":"#table({\"a\", null}, {{1, 2}})","a":"error Expression.Error | {\"a\", null}"}
+{"q":"#table(type table [a = number, b = text], {{1, \"x\"}, {\"y\", 2}})","a":"table [a = number, b = text] {{1, \"x\"}, {\"y\", 2}}"}
+{"q":"#table(type table [a = number], {{1, 2}})","a":"table [a = number] {{error Expression.Error | {1, 2}}}"}
+{"q":"#table(type table, {{1}})","a":"table {{}}"}
+{"q":"#table(type number, {{1}})","a":"error Expression.Error | type number"}
+{"q":"#table(type table [a = Int64.Type], {{1.5}})","a":"table [a = Int64.Type] {{1.5}}"}
+{"q":"#table(type table [a = number, optional b = text], {})","a":"error Expression.Error | type [a = number, optional b = text]"}
+{"q":"#table(\"a\", {{1}})","a":"error Expression.Error | \"a\""}
+{"q":"#table({\"a\"}, {1})","a":"table [a = any] {{error Expression.Error | [Value = 1, Type = type list]}}"}
+{"q":"#table({\"a\"}, null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"#table({\"a\"}, 1)","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"#table({\"a\"}, {[a = 1]})","a":"table [a = any] {{error Expression.Error | [Value = [a = 1], Type = type list]}}"}
+{"q":"#table({\"a\"}, #table({\"x\"}, {{1}}))","a":"error Expression.Error | [Value = table [x = any] {{1}}, Type = type list]"}
+{"q":"#table({\"\"}, {{1}})","a":"table [\"\" = any] {{1}}"}
+{"q":"#table(type table [a = number], {{1}}){0}","a":"[a = 1]"}
+{"q":"Value.Type(#table(type table [a = number], {{1}}){0})","a":"type [a = any]"}
+{"q":"Value.Type(#table({\"a\"}, {{1}}){0})","a":"type [a = any]"}
+{"q":"Value.Type(#table(type table [a = number], {{1}})[a])","a":"type {number}"}
+{"q":"Value.Type(#table({\"a\"}, {{1}})[a])","a":"type list"}
+{"q":"Value.Type(#table(type table [a = number], {{1}})[[a]])","a":"type table [a = number]"}
+{"q":"Value.Type(#table(type table [a = number, b = text], {{1, \"x\"}}){[a = 1]})","a":"type [a = any, b = any]"}
+{"q":"Value.Type(Table.AddKey(#table(type table [a = number, b = text], {{1, \"x\"}}), {\"a\"}, true)[[a]])","a":"type table [a = number] key a"}
+{"q":"Value.Type(Table.AddKey(#table(type table [a = number, b = text], {{1, \"x\"}}), {\"a\"}, true)[[b]])","a":"type table [b = text]"}
+{"q":"error Error.Record(\"r\", \"#{0}\", null, {1.5})","a":"error r | 1.5 | null"}
+{"q":"error Error.Record(\"r\", \"#{0}\", null, {#date(2024,1,2)})","a":"error r | 01/02/2024 | null"}
+{"q":"error Error.Record(\"r\", \"#{0} #{1}\", null, {1})","a":"error Expression.Error | null"}
+{"q":"error Error.Record(\"r\", \"#{0}\", null, {\"a\"}, \"c\")","a":"error r | a | null"}
+{"q":"(try error Error.Record(\"r\", \"#{0}\", null, {1.5}, \"c\"))[Error]","a":"(error r | 1.5 | null)"}
+{"q":"#duration(0,0,1.5,0)","a":"error Expression.Error | 1.5"}
+{"q":"#duration(0,1.5,0,0)","a":"error Expression.Error | 1.5"}
+{"q":"#duration(1.5,0,0,0)","a":"error Expression.Error | 1.5"}
+{"q":"#duration(0,0,0,1.5)","a":"duration 00:00:01.5000000"}
+{"q":"#duration(0,0,0,90061.5)","a":"duration 1.01:01:01.5000000"}
+{"q":"#duration(-1,0,0,1)","a":"duration -23:59:59"}
+{"q":"#table({\"a\",\"b\"}, {{1}, {1,2}}){0}","a":"error Expression.Error | {1}"}
+{"q":"#table({\"a\",\"b\"}, {{1}, {1,2}}){0}[a]","a":"error Expression.Error | {1}"}
+{"q":"#table({\"a\"}, {1}){0}","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Table.ToRecords(#table({\"a\"}, {{1}, error \"x\"}))","a":"<{[a = any]}> {[a = 1], error Expression.Error | x | null}"}
+{"q":"Table.ToRows(#table({\"a\"}, {{1}, error \"x\"}))","a":"{{1}, error Expression.Error | x | null}"}
+{"q":"Table.Column(#table({\"a\"}, {{1}, error \"x\"}), \"a\")","a":"{1, error Expression.Error | x | null}"}
+{"q":"#table({\"a\"}, {{1}, error \"x\"})[a]","a":"{1, error Expression.Error | x | null}"}
+{"q":"#table({\"a\"}, {{1}, error \"x\"})[[a]]","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"#table({\"a\"}, {{1}, error \"x\"}){[a = 1]}","a":"error Expression.Error | x | null"}
+{"q":"#table({\"a\"}, {error \"x\", {1}}){[a = 1]}","a":"error Expression.Error | x | null"}
+{"q":"Table.SelectRows(#table({\"a\"}, {{1}, error \"x\"}), each true)","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.SelectRows(#table({\"a\"}, {{1}, error \"x\"}), each [a] = 1)","a":"error Expression.Error | x | null"}
+{"q":"Table.SelectRows(#table({\"a\"}, {{1}, {error \"x\"}}), each [a] = 1)","a":"error Expression.Error | x | null"}
+{"q":"Table.AddColumn(#table({\"a\"}, {{1}, error \"x\"}), \"b\", each 2)","a":"table [a = any, b = any] {{1, 2}, {error Expression.Error | x | null, error Expression.Error | x | null}}"}
+{"q":"Table.AddColumn(#table({\"a\"}, {{1}, error \"x\"}), \"b\", each [a])","a":"table [a = any, b = any] {{1, 1}, {error Expression.Error | x | null, error Expression.Error | x | null}}"}
+{"q":"Table.AddColumn(#table({\"a\"}, {{1}, error \"x\"}), \"b\", each 2){1}","a":"error Expression.Error | x | null"}
+{"q":"Table.AddColumn(#table({\"a\"}, {{1}, {error \"x\"}}), \"b\", each 2){1}[b]","a":"2"}
+{"q":"Table.TransformColumns(#table({\"a\"}, {{1}, error \"x\"}), {\"a\", each 5})","a":"table [a = any] {{5}, {error Expression.Error | x | null}}"}
+{"q":"Table.RemoveRowsWithErrors(#table({\"a\"}, {{1}, error \"x\"}))","a":"table [a = any] {{1}}"}
+{"q":"Table.SelectRowsWithErrors(#table({\"a\"}, {{1}, error \"x\"}))","a":"table [a = any] {{error Expression.Error | x | null}}"}
+{"q":"Table.ReplaceErrorValues(#table({\"a\"}, {{1}, error \"x\"}), {\"a\", 0})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.FirstN(#table({\"a\"}, {{1}, error \"x\"}), 2)","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.Skip(#table({\"a\"}, {{1}, error \"x\"}), 1)","a":"table [a = any] {{error Expression.Error | x | null}}"}
+{"q":"Table.Last(#table({\"a\"}, {{1}, error \"x\"}))","a":"error Expression.Error | x | null"}
+{"q":"Table.FromRecords({[a = 1], error \"x\"})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromRows({{1}, error \"x\"}, {\"a\"})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromRows({{1}, {1, 2}}, {\"a\"})","a":"table [a = any] {{1}, {error Expression.Error | {1, 2}}}"}
+{"q":"Table.FromList({1, error \"x\"}, Splitter.SplitByNothing())","a":"table [Column1 = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromColumns({{1, error \"x\"}})","a":"table [Column1 = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"#table({\"a\"}, {{1}}) & #table({\"a\"}, {error \"x\"})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.Combine({#table({\"a\"}, {{1}}), #table({\"a\"}, {error \"x\"})})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.Sort(#table({\"a\"}, {{1}, error \"x\"}), \"a\")","a":"table [a = any] {{error Expression.Error | x | null}, {error Expression.Error | x | null}}"}
+{"q":"Table.Buffer(#table({\"a\"}, {{1}, error \"x\"}))","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.IsEmpty(#table({\"a\"}, {error \"x\"}))","a":"false"}
+{"q":"Record.Field(#table({\"a\"}, {{error \"x\"}}){0}, \"a\")","a":"error Expression.Error | x | null"}
+{"q":"Table.RowCount(#table({\"a\"}, {{1}, {1, 2}, 3}))","a":"3"}
+{"q":"Table.Transpose(#table({\"a\"}, {{1}, error \"x\"}))","a":"error Expression.Error | x | null"}
+{"q":"#table({\"a\"}, {{1}, error \"x\"}) = #table({\"a\"}, {{1}, error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.Count(Table.ToRecords(#table({\"a\"}, {{1}, error \"x\"})))","a":"2"}
+{"q":"Value.Type(#table(type table, {{1}}))","a":"type table"}
+{"q":"#table(type table, {})","a":"table {}"}
+{"q":"Table.ColumnNames(#table(type table, {{1}}))","a":"<{text}> {}"}
+{"q":"Value.Type(Table.AddKey(#table({\"a\", \"b\"}, {}), {\"a\"}, true))","a":"type table [a = any, b = any] key a"}
+{"q":"Value.Type(Table.AddKey(Table.AddKey(#table({\"a\", \"b\"}, {}), {\"a\"}, true), {\"b\"}, true))","a":"error Expression.Error | type table [a = any, b = any] key a"}
+{"q":"Value.Type(Table.AddKey(Table.AddKey(#table({\"a\", \"b\"}, {}), {\"a\"}, true), {\"a\"}, false))","a":"type table [a = any, b = any] key a unique a"}
+{"q":"Value.Type(Table.AddKey(#table({\"a\", \"b\"}, {}), {\"a\", \"b\"}, false))","a":"type table [a = any, b = any] unique a+b"}
+{"q":"Table.AddKey(#table({\"a\"}, {{1}}), {\"x\"}, true)","a":"error Expression.Error | \"x\""}
+{"q":"Table.AddKey(#table({\"a\"}, {{1}}), {}, true)","a":"table [a = any] key  {{1}}"}
+{"q":"Table.AddKey(#table({\"a\"}, {{1}}), {\"a\", \"a\"}, true)","a":"table [a = any] key a+a {{1}}"}
+{"q":"Table.AddKey(#table({\"a\"}, {{1}}), {1}, true)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.Keys(Table.AddKey(#table({\"a\"}, {{1}}), {\"a\"}, true))","a":"{[Columns = {\"a\"}, Primary = true]}"}
+{"q":"ItemExpression.From(each _ <> null)","a":"[Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]"}
+{"q":"ItemExpression.From(each _)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From(each 1)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each \"a\")","a":"[Kind = \"Constant\", Value = \"a\"]"}
+{"q":"ItemExpression.From(each -_)","a":"[Kind = \"Unary\", Operator = \"Negative\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each +_)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each not _)","a":"[Kind = \"Unary\", Operator = \"Not\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each _ + 1)","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ - 1)","a":"[Kind = \"Binary\", Operator = \"Subtract\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ * 2)","a":"[Kind = \"Binary\", Operator = \"Multiply\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 2]]"}
+{"q":"ItemExpression.From(each _ / 2)","a":"[Kind = \"Binary\", Operator = \"Divide\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 2]]"}
+{"q":"ItemExpression.From(each _ & \"a\")","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = \"a\"]]"}
+{"q":"ItemExpression.From(each _ = 1)","a":"[Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ < 1)","a":"[Kind = \"Binary\", Operator = \"LessThan\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ <= 1)","a":"[Kind = \"Binary\", Operator = \"LessThanOrEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ > 1)","a":"[Kind = \"Binary\", Operator = \"GreaterThan\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ >= 1)","a":"[Kind = \"Binary\", Operator = \"GreaterThanOrEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ and true)","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = true]]"}
+{"q":"ItemExpression.From(each _ or true)","a":"[Kind = \"Binary\", Operator = \"Or\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = true]]"}
+{"q":"ItemExpression.From(each _ ?? 1)","a":"[Kind = \"Binary\", Operator = \"Coalesce\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each _ is number)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as logical], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]"}
+{"q":"ItemExpression.From(each _ as number)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]"}
+{"q":"ItemExpression.From(each if _ then 1 else 2)","a":"[Kind = \"If\", Condition = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Constant\", Value = 2]]"}
+{"q":"ItemExpression.From(each [a])","a":"[Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each [a]?)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each [a][b])","a":"[Kind = \"FieldAccess\", MemberName = \"b\", Expression = [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each [[a]])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each _{0})","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each {_, 1})","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each [x = _])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each Text.Length(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text) as nullable Int32.Type], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(each (_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From(each 1 + 2)","a":"[Kind = \"Constant\", Value = 3]"}
+{"q":"ItemExpression.From(each let x = 1 in _ + x)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each error \"x\")","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each try _)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each _ meta [])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each (x) => x)","a":"[Kind = \"Constant\", Value = function (x as any) as any]"}
+{"q":"ItemExpression.From(each type number)","a":"[Kind = \"Constant\", Value = type number]"}
+{"q":"ItemExpression.From((x) => x)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From((x) => x = 1)","a":"[Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From((x, y) => x)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (x as any, y as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(() => 1)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(Text.Length)","a":"error Expression.Error | function (text as nullable text) as nullable Int32.Type"}
+{"q":"let y = 5 in ItemExpression.From(each _ + y)","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 5]]"}
+{"q":"let y = 5 in ItemExpression.From(each y)","a":"[Kind = \"Constant\", Value = 5]"}
+{"q":"let f = (z) => z in ItemExpression.From(each f(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From(each [a] = #date(2024,1,1))","a":"[Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = date 2024-01-01]]"}
+{"q":"ItemExpression.From(each List.Contains({1, 2}, _))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (list as list, value as any, optional equationCriteria as any) as logical], Arguments = {[Kind = \"Constant\", Value = {1, 2}], [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"RowExpression.From(each [CustomerName] = \"ALFKI\")","a":"[Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"FieldAccess\", MemberName = \"CustomerName\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = \"ALFKI\"]]"}
+{"q":"RowExpression.From(each [a] > 1 and [b] < 2)","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"GreaterThan\", Left = [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = 1]], Right = [Kind = \"Binary\", Operator = \"LessThan\", Left = [Kind = \"FieldAccess\", MemberName = \"b\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = 2]]]"}
+{"q":"RowExpression.Column(\"a\")","a":"[Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"RowExpression.Row","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.Item","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"RowExpression.Row = ItemExpression.Item","a":"true"}
+{"q":"RowExpression.Row[Function][Value]()","a":"error Expression.Error | function () as any"}
+{"q":"Json.SchemaFromType(type [Name = text, Age = nullable number])","a":"<[\"$schema\" = text, type = text, properties = [Name = [type = text], Age = [type = list]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[Name = [type = text], Age = [type = list]]> [Name = <[type = text]> [type = \"string\"], Age = <[type = list]> [type = {\"number\", \"null\"}]], required = {\"Name\", \"Age\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type number)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(type text)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\"]"}
+{"q":"Json.SchemaFromType(type logical)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"boolean\"]"}
+{"q":"Json.SchemaFromType(type null)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"null\"]"}
+{"q":"Json.SchemaFromType(type any)","a":"<[\"$schema\" = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\"]"}
+{"q":"Json.SchemaFromType(type anynonnull)","a":"<[\"$schema\" = text, not = [type = text]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", not = <[type = text]> [type = \"null\"]]"}
+{"q":"Json.SchemaFromType(type none)","a":"<[\"$schema\" = text, not = []]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", not = []]"}
+{"q":"Json.SchemaFromType(type date)","a":"<[\"$schema\" = text, type = text, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", format = \"date\"]"}
+{"q":"Json.SchemaFromType(type time)","a":"<[\"$schema\" = text, type = text, pattern = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", pattern = \"^(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\\\.[0-9]{1,7})?$\"]"}
+{"q":"Json.SchemaFromType(type datetime)","a":"<[\"$schema\" = text, type = text, pattern = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", pattern = \"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\\\.[0-9]{1,7})?$\"]"}
+{"q":"Json.SchemaFromType(type datetimezone)","a":"<[\"$schema\" = text, type = text, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", format = \"date-time\"]"}
+{"q":"Json.SchemaFromType(type duration)","a":"<[\"$schema\" = text, type = text, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", format = \"duration\"]"}
+{"q":"Json.SchemaFromType(type binary)","a":"<[\"$schema\" = text, type = text, contentEncoding = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", contentEncoding = \"base64\"]"}
+{"q":"Json.SchemaFromType(type list)","a":"<[\"$schema\" = text, type = text, items = []]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = []]"}
+{"q":"Json.SchemaFromType(type {number})","a":"<[\"$schema\" = text, type = text, items = [type = text]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text]> [type = \"number\"]]"}
+{"q":"Json.SchemaFromType(type record)","a":"<[\"$schema\" = text, type = text, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", additionalProperties = true]"}
+{"q":"Json.SchemaFromType(type [a = number, optional b = text])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text], b = [type = text]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text], b = [type = text]]> [a = <[type = text]> [type = \"number\"], b = <[type = text]> [type = \"string\"]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type [a = number, ...])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text]]> [a = <[type = text]> [type = \"number\"]], required = {\"a\"}, additionalProperties = true]"}
+{"q":"Json.SchemaFromType(type [])","a":"<[\"$schema\" = text, type = text, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type table)","a":"<[\"$schema\" = text, type = text, items = [type = text, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, additionalProperties = logical]> [type = \"object\", additionalProperties = true]]"}
+{"q":"Json.SchemaFromType(type table [a = number])","a":"<[\"$schema\" = text, type = text, items = [type = text, properties = [a = [type = text]], required = list, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, properties = [a = [type = text]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[a = [type = text]]> [a = <[type = text]> [type = \"number\"]], required = {\"a\"}, additionalProperties = false]]"}
+{"q":"Json.SchemaFromType(type function)","a":"error Expression.Error | type function"}
+{"q":"Json.SchemaFromType(type type)","a":"error Expression.Error | type type"}
+{"q":"Json.SchemaFromType(type nullable date)","a":"<[\"$schema\" = text, type = list, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = {\"string\", \"null\"}, format = \"date\"]"}
+{"q":"Json.SchemaFromType(type nullable {number})","a":"<[\"$schema\" = text, type = list, items = [type = text]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = {\"array\", \"null\"}, items = <[type = text]> [type = \"number\"]]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Int64.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"integer\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Currency.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Guid.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", format = \"uuid\"]"}
+{"q":"Json.SchemaFromType(type {[a = {number}]})","a":"<[\"$schema\" = text, type = text, items = [type = text, properties = [a = [type = text, items = [type = text]]], required = list, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, properties = [a = [type = text, items = [type = text]]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[a = [type = text, items = [type = text]]]> [a = <[type = text, items = [type = text]]> [type = \"array\", items = <[type = text]> [type = \"number\"]]], required = {\"a\"}, additionalProperties = false]]"}
+{"q":"Json.SchemaFromType(type [a = [b = [c = number]]], [MaxDepth = 1])","a":"error Expression.Error | type [c = number]"}
+{"q":"Json.SchemaFromType(type [a = [b = [c = number]]], [MaxDepth = 2])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text, properties = [b = [type = text, properties = [c = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text, properties = [b = [type = text, properties = [c = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]]> [a = <[type = text, properties = [b = [type = text, properties = [c = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[b = [type = text, properties = [c = [type = text]], required = list, additionalProperties = logical]]> [b = <[type = text, properties = [c = [type = text]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[c = [type = text]]> [c = <[type = text]> [type = \"number\"]], required = {\"c\"}, additionalProperties = false]], required = {\"b\"}, additionalProperties = false]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = \"x\"])","a":"error Expression.Error | \"x\""}
+{"q":"Json.SchemaFromType(type number, [Foo = 1])","a":"error Expression.Error | null"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.Description = \"d\"])","a":"<[\"$schema\" = text, type = text, description = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", description = \"d\"]"}
+{"q":"Json.SchemaFromType(type [a = (type number meta [Documentation.FieldDescription = \"d\", Documentation.AllowedValues = {1, 2}])])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text, enum = list, description = text]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text, enum = list, description = text]]> [a = <[type = text, enum = list, description = text]> [type = \"number\", enum = {1, 2}, description = \"d\"]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Binary.Length(Binary.View(null, [GetLength = () => 12, GetStream = () => Text.ToBinary(\"hello world!\")]))","a":"12"}
+{"q":"Binary.View(null, [GetLength = () => 12, GetStream = () => Text.ToBinary(\"hello world!\")])","a":"binary 68656c6c6f20776f726c6421"}
+{"q":"Binary.View(null, [GetStream = () => Text.ToBinary(\"a\")])","a":"binary 61"}
+{"q":"Binary.View(#binary({1}), [])","a":"binary 01"}
+{"q":"Binary.Length(Binary.View(#binary({1}), [GetLength = () => 5]))","a":"5"}
+{"q":"Binary.Length(Binary.View(#binary({1}), [GetLength = () => error \"x\"]))","a":"1"}
+{"q":"Binary.Length(Binary.View(#binary({1}), [GetLength = () => ...]))","a":"1"}
+{"q":"Binary.Range(Binary.View(#binary({1,2,3}), [OnRange = (o, c) => #binary({9})]), 1, 1)","a":"binary 09"}
+{"q":"Binary.View(null, [])","a":"error Expression.Error | []"}
+{"q":"Binary.ViewError([Reason = \"a\"])","a":"[Reason = \"a\"]"}
+{"q":"Binary.ViewFunction((x) => x)","a":"function (x as any) as any"}
+{"q":"Binary.ViewFunction((x) => x)(5)","a":"5"}
+{"q":"Table.ColumnNames(#table({\"a\"}, {{1}}))","a":"<{text}> {\"a\"}"}
+{"q":"Table.ColumnNames(#table(type table [a = number], {{1}}))","a":"<{text}> {\"a\"}"}
+{"q":"Table.ColumnNames(#table({}, {}))","a":"<{text}> {}"}
+{"q":"Table.ColumnNames(Table.SelectRows(#table({\"a\"}, {{1}}), each true))","a":"<{text}> {\"a\"}"}
+{"q":"ItemExpression.From(each Text.Length(\"abc\"))","a":"[Kind = \"Constant\", Value = 3]"}
+{"q":"let y = 5 in ItemExpression.From(each y + 1)","a":"[Kind = \"Constant\", Value = 6]"}
+{"q":"ItemExpression.From(each 1 + \"a\")","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Constant\", Value = 1], Right = [Kind = \"Constant\", Value = \"a\"]]"}
+{"q":"let y = 5 in ItemExpression.From(each {y, 2})","a":"[Kind = \"Constant\", Value = {5, 2}]"}
+{"q":"ItemExpression.From(each {1, 2})","a":"[Kind = \"Constant\", Value = {1, 2}]"}
+{"q":"ItemExpression.From(each [x = 1])","a":"[Kind = \"Constant\", Value = [x = 1]]"}
+{"q":"let y = 5 in ItemExpression.From(each [x = y])","a":"[Kind = \"Constant\", Value = [x = 5]]"}
+{"q":"ItemExpression.From(each true and false)","a":"[Kind = \"Constant\", Value = false]"}
+{"q":"let t = true in ItemExpression.From(each t and _)","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Constant\", Value = true], Right = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"let t = false in ItemExpression.From(each if t then _ else 1)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each if true then _ else 1)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From(each null ?? _)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From(each not true)","a":"[Kind = \"Constant\", Value = false]"}
+{"q":"let t = true in ItemExpression.From(each not t)","a":"[Kind = \"Constant\", Value = false]"}
+{"q":"ItemExpression.From(each -1)","a":"[Kind = \"Constant\", Value = -1]"}
+{"q":"let y = 5 in ItemExpression.From(each -y)","a":"[Kind = \"Constant\", Value = -5]"}
+{"q":"ItemExpression.From(each let x = 1 in x)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"let r = [a = 1] in ItemExpression.From(each r[a])","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"let r = [a = 1] in ItemExpression.From(each _ + r[a])","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"let r = {1, 2} in ItemExpression.From(each r{0})","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"let f = (z) => z + 1 in ItemExpression.From(each f(_))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"let f = (z) => z + 1 in ItemExpression.From(each f(2))","a":"[Kind = \"Constant\", Value = 3]"}
+{"q":"let f = (z) => let q = z in q in ItemExpression.From(each f(_))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"let f = (a, b) => a + b in ItemExpression.From(each f(_, 3))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 3]]"}
+{"q":"let f = (a, optional b) => a in ItemExpression.From(each f(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"let f = (z as number) => z + 1 in ItemExpression.From(each f(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (t989 as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]}]"}
+{"q":"let f = (z) as number => z in ItemExpression.From(each f(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]"}
+{"q":"let f = (n) => if n = 0 then 0 else @f(n - 1) in ItemExpression.From(each f(_))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 0]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (n as any) as any], Arguments = {[Kind = \"Binary\", Operator = \"Subtract\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]}]]"}
+{"q":"ItemExpression.From(each _(1))","a":"[Kind = \"Invocation\", Function = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Arguments = {[Kind = \"Constant\", Value = 1]}]"}
+{"q":"ItemExpression.From(each Text.Length(_, 1))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text) as nullable Int32.Type], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = 1]}]"}
+{"q":"ItemExpression.From(each [a](1))","a":"[Kind = \"Invocation\", Function = [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Arguments = {[Kind = \"Constant\", Value = 1]}]"}
+{"q":"ItemExpression.From(each Text.Start([a], 2) = \"ab\")","a":"[Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text, count as number) as nullable text], Arguments = {[Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"Constant\", Value = 2]}], Right = [Kind = \"Constant\", Value = \"ab\"]]"}
+{"q":"ItemExpression.From(each _ is nullable number)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as logical], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type nullable number]}]"}
+{"q":"ItemExpression.From(each (x) => x + _)","a":"[Kind = \"Constant\", Value = function (x as any) as any]"}
+{"q":"ItemExpression.From((x as number) => x + 1)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (t950 as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]}]"}
+{"q":"ItemExpression.From((x) as number => x)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]"}
+{"q":"ItemExpression.From((optional x) => x)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From((optional x, optional y) => x)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"ItemExpression.From(Splitter.SplitTextByDelimiter(\",\"))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (line as any) as any meta [Text.ToText = true]], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(each #date(2024, 1, _))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (year as number, month as number, day as number) as date], Arguments = {[Kind = \"Constant\", Value = 2024], [Kind = \"Constant\", Value = 1], [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(each type {number})","a":"[Kind = \"Constant\", Value = type {number}]"}
+{"q":"let t = type number in ItemExpression.From(each type {t})","a":"[Kind = \"Constant\", Value = type {number}]"}
+{"q":"ItemExpression.From(each try 1)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(null)","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"RowExpression.Column(\"a\") = RowExpression.Column(\"a\")","a":"true"}
+{"q":"ItemExpression.From(each _ & {1})","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = {1}]]"}
+{"q":"ItemExpression.From(each _[a]?[b])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each \"x\" & [a] & \"y\")","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"x\"], Right = [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]], Right = [Kind = \"Constant\", Value = \"y\"]]"}
+{"q":"ItemExpression.From(each ([a] + 1) * 2)","a":"[Kind = \"Binary\", Operator = \"Multiply\", Left = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = 1]], Right = [Kind = \"Constant\", Value = 2]]"}
+{"q":"ItemExpression.From(each _ = _)","a":"[Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each 1 is number)","a":"[Kind = \"Constant\", Value = true]"}
+{"q":"ItemExpression.From(each List.Sum({1, 2}))","a":"[Kind = \"Constant\", Value = 3]"}
+{"q":"ItemExpression.From(each List.Sum({1, _}))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Constant\", Value = 1], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", \"b\"}))","a":"[Kind = \"Constant\", Value = \"ab\"]"}
+{"q":"ItemExpression.From(each _ meta [a = 1])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each 1 meta [a = 1])","a":"[Kind = \"Constant\", Value = 1 meta [a = 1]]"}
+{"q":"Json.SchemaFromType(type nullable record)","a":"<[\"$schema\" = text, type = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = {\"object\", \"null\"}, additionalProperties = true]"}
+{"q":"Json.SchemaFromType(type nullable any)","a":"<[\"$schema\" = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\"]"}
+{"q":"Json.SchemaFromType(type nullable logical)","a":"<[\"$schema\" = text, type = list]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = {\"boolean\", \"null\"}]"}
+{"q":"Json.SchemaFromType(type nullable none)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"null\"]"}
+{"q":"Json.SchemaFromType(type [a = any])","a":"<[\"$schema\" = text, type = text, properties = [a = []], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = []]> [a = []], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type [a = nullable [b = text]])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = list, properties = [b = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = list, properties = [b = [type = text]], required = list, additionalProperties = logical]]> [a = <[type = list, properties = [b = [type = text]], required = list, additionalProperties = logical]> [type = {\"object\", \"null\"}, properties = <[b = [type = text]]> [b = <[type = text]> [type = \"string\"]], required = {\"b\"}, additionalProperties = false]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type [optional a = number])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text]], additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text]]> [a = <[type = text]> [type = \"number\"]], additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type {any})","a":"<[\"$schema\" = text, type = text, items = []]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = []]"}
+{"q":"Json.SchemaFromType(type {none})","a":"<[\"$schema\" = text, type = text, items = [not = []]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[not = []]> [not = []]]"}
+{"q":"Json.SchemaFromType(type nullable table [a = text])","a":"<[\"$schema\" = text, type = list, items = [type = text, properties = [a = [type = text]], required = list, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = {\"array\", \"null\"}, items = <[type = text, properties = [a = [type = text]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[a = [type = text]]> [a = <[type = text]> [type = \"string\"]], required = {\"a\"}, additionalProperties = false]]"}
+{"q":"Json.SchemaFromType(type nullable table)","a":"<[\"$schema\" = text, type = list, items = [type = text, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = {\"array\", \"null\"}, items = <[type = text, additionalProperties = logical]> [type = \"object\", additionalProperties = true]]"}
+{"q":"Json.SchemaFromType(type table [])","a":"<[\"$schema\" = text, type = text, items = [type = text, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, additionalProperties = logical]> [type = \"object\", additionalProperties = false]]"}
+{"q":"Json.SchemaFromType(type table [a = [b = number]])","a":"<[\"$schema\" = text, type = text, items = [type = text, properties = [a = [type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, properties = [a = [type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[a = [type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]]> [a = <[type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[b = [type = text]]> [b = <[type = text]> [type = \"number\"]], required = {\"b\"}, additionalProperties = false]], required = {\"a\"}, additionalProperties = false]]"}
+{"q":"Json.SchemaFromType(type [a = function])","a":"error Expression.Error | type function"}
+{"q":"Json.SchemaFromType(type [a = number], [MaxDepth = 0])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text]]> [a = <[type = text]> [type = \"number\"]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type number, [MaxDepth = 0])","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(type {{{number}}}, [MaxDepth = 1])","a":"error Expression.Error | type {number}"}
+{"q":"Json.SchemaFromType(type {{{number}}}, [MaxDepth = 2])","a":"<[\"$schema\" = text, type = text, items = [type = text, items = [type = text, items = [type = text]]]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, items = [type = text, items = [type = text]]]> [type = \"array\", items = <[type = text, items = [type = text]]> [type = \"array\", items = <[type = text]> [type = \"number\"]]]]"}
+{"q":"Json.SchemaFromType(type {{{number}}}, [MaxDepth = 3])","a":"<[\"$schema\" = text, type = text, items = [type = text, items = [type = text, items = [type = text]]]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, items = [type = text, items = [type = text]]]> [type = \"array\", items = <[type = text, items = [type = text]]> [type = \"array\", items = <[type = text]> [type = \"number\"]]]]"}
+{"q":"Json.SchemaFromType(type table [a = [b = number]], [MaxDepth = 1])","a":"<[\"$schema\" = text, type = text, items = [type = text, properties = [a = [type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text, properties = [a = [type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[a = [type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]]> [a = <[type = text, properties = [b = [type = text]], required = list, additionalProperties = logical]> [type = \"object\", properties = <[b = [type = text]]> [b = <[type = text]> [type = \"number\"]], required = {\"b\"}, additionalProperties = false]], required = {\"a\"}, additionalProperties = false]]"}
+{"q":"Json.SchemaFromType(type number, [MaxDepth = \"x\"])","a":"error Expression.Error | \"x\""}
+{"q":"Json.SchemaFromType(type number, [MaxDepth = -1])","a":"error Expression.Error | -1"}
+{"q":"Json.SchemaFromType(type {number}, [MaxDepth = -1])","a":"error Expression.Error | -1"}
+{"q":"Json.SchemaFromType(type {number}, [MaxDepth = null])","a":"<[\"$schema\" = text, type = text, items = [type = text]]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"array\", items = <[type = text]> [type = \"number\"]]"}
+{"q":"Json.SchemaFromType(type {number}, [MaxDepth = 1.5])","a":"error Expression.Error | 1.5"}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = \"2020-12\"])","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = \"https://json-schema.org/draft/2020-12/schema\"])","a":"error Expression.Error | \"https://json-schema.org/draft/2020-12/schema\""}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = \"draft-07\"])","a":"error Expression.Error | \"draft-07\""}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = \"http://json-schema.org/draft-07/schema#\"])","a":"error Expression.Error | \"http://json-schema.org/draft-07/schema#\""}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = \"https://json-schema.org/draft/2019-09/schema\"])","a":"error Expression.Error | \"https://json-schema.org/draft/2019-09/schema\""}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = null])","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(type number, [SchemaVersion = 1])","a":"error Expression.Error | 1"}
+{"q":"Json.SchemaFromType(type number, null)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(type number, [])","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(null)","a":"error Expression.Error | [Value = null, Type = type type]"}
+{"q":"Json.SchemaFromType(1)","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"Json.SchemaFromType(Type.ReplaceFacets(type text, [MaxLength = 5]))","a":"<[\"$schema\" = text, type = text, maxLength = number]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", maxLength = 5]"}
+{"q":"Json.SchemaFromType(Type.ReplaceFacets(type text, [MaxLength = 5, IsVariableLength = false]))","a":"<[\"$schema\" = text, type = text, maxLength = number, minLength = number]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", maxLength = 5, minLength = 5]"}
+{"q":"Json.SchemaFromType(Type.ReplaceFacets(type text, [NativeTypeName = \"varchar\"]))","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\"]"}
+{"q":"Json.SchemaFromType(Type.ReplaceFacets(type number, [NumericPrecisionBase = 10, NumericPrecision = 5, NumericScale = 2]))","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(Type.ReplaceFacets(type number, [NumericScale = 0]))","a":"error Expression.Error | [NumericScale = 0]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Int32.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, minimum = number, maximum = number]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"integer\", minimum = -2147483648, maximum = 2147483647]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Int16.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, minimum = number, maximum = number]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"integer\", minimum = -32768, maximum = 32767]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Int8.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, minimum = number, maximum = number]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"integer\", minimum = -128, maximum = 127]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Byte.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, minimum = number, maximum = number]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"integer\", minimum = 0, maximum = 255]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Single.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", format = \"float\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Double.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", format = \"double\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Decimal.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Percentage.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Character.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Uri.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text, format = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\", format = \"uri\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(Password.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\"]"}
+{"q":"Record.RemoveFields(Json.SchemaFromType(type nullable Int64.Type), {\"title\", \"description\"}, MissingField.Ignore)","a":"<[\"$schema\" = text, type = list]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = {\"integer\", \"null\"}]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.Name = \"n\", Documentation.Description = \"d\", Documentation.LongDescription = \"l\"])","a":"<[\"$schema\" = text, type = text, title = text, description = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", title = \"n\", description = \"d\"]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.LongDescription = \"l\"])","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(type [a = (type number meta [Documentation.FieldCaption = \"c\", Documentation.SampleValues = {1}, Documentation.Description = \"d\"])])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text, examples = list, description = text, title = text]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text, examples = list, description = text, title = text]]> [a = <[type = text, examples = list, description = text, title = text]> [type = \"number\", examples = {1}, description = \"d\", title = \"c\"]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type [a = (type number meta [Documentation.AllowedValues = {}])])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text, not = []]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text, not = []]]> [a = <[type = text, not = []]> [type = \"number\", not = []]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.AllowedValues = {1, 2}, Documentation.DefaultValue = 1])","a":"<[\"$schema\" = text, type = text, enum = list, default = number]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", enum = {1, 2}, default = 1]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.Description = 5])","a":"error Expression.Error | [Value = 5, Type = type text]"}
+{"q":"Json.SchemaFromType(type text meta [Documentation.Examples = {\"a\"}])","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"string\"]"}
+{"q":"Json.SchemaFromType((type [a = number]) meta [Documentation.Name = \"n\", Documentation.Description = \"d\"])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text]], required = list, additionalProperties = logical, title = text, description = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text]]> [a = <[type = text]> [type = \"number\"]], required = {\"a\"}, additionalProperties = false, title = \"n\", description = \"d\"]"}
+{"q":"ItemExpression.From(each false and _)","a":"[Kind = \"Constant\", Value = false]"}
+{"q":"ItemExpression.From(each true or _)","a":"[Kind = \"Constant\", Value = true]"}
+{"q":"ItemExpression.From(each null and _)","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Constant\", Value = null], Right = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each _ and false)","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = false]]"}
+{"q":"ItemExpression.From(each 1 ?? _)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each if 1 then _ else 2)","a":"[Kind = \"If\", Condition = [Kind = \"Constant\", Value = 1], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = 2]]"}
+{"q":"ItemExpression.From(each if _ = 1 then \"a\" else if _ = 2 then \"b\" else \"c\")","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]], TrueCase = [Kind = \"Constant\", Value = \"a\"], FalseCase = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 2]], TrueCase = [Kind = \"Constant\", Value = \"b\"], FalseCase = [Kind = \"Constant\", Value = \"c\"]]]"}
+{"q":"let y = error \"x\" in ItemExpression.From(each _ + y)","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | null, t1414 = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1414 = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1414 = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1414 = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1414 = [Kind = ..., Operator = ..., Left = ..., Right = ...]]]]]]]]]]]]]]]]]]]]]"}
+{"q":"let y = error \"x\" in ItemExpression.From(each y)","a":"[Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | null, t1416 = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1416 = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1416 = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1416 = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1416 = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1416 = [Kind = \"FieldAccess\", MemberName = \"y\", Expression = [Kind = \"Constant\", Value = [y = error Expression.Error | x | ..., t1416 = ...]]]]]]]]]]]]]]]]]]]]]"}
+{"q":"ItemExpression.From(each -\"a\")","a":"[Kind = \"Unary\", Operator = \"Negative\", Expression = [Kind = \"Constant\", Value = \"a\"]]"}
+{"q":"ItemExpression.From(each not 1)","a":"[Kind = \"Unary\", Operator = \"Not\", Expression = [Kind = \"Constant\", Value = 1]]"}
+{"q":"let r = [a = 1] in ItemExpression.From(each r[b])","a":"[Kind = \"FieldAccess\", MemberName = \"b\", Expression = [Kind = \"Constant\", Value = [a = 1]]]"}
+{"q":"let r = [a = 1] in ItemExpression.From(each r[b]?)","a":"[Kind = \"Constant\", Value = null]"}
+{"q":"ItemExpression.From(each {1}{5})","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each 1 as text)","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Constant\", Value = 1], [Kind = \"Constant\", Value = type text]}]"}
+{"q":"ItemExpression.From(each Text.Length(5))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text) as nullable Int32.Type], Arguments = {[Kind = \"Constant\", Value = 5]}]"}
+{"q":"ItemExpression.From(each List.Sum({1, \"a\"}))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (list as list, optional precision as nullable number) as any], Arguments = {[Kind = \"Constant\", Value = {1, \"a\"}]}]"}
+{"q":"let f = (z) => z + \"a\" in ItemExpression.From(each f(2))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Constant\", Value = 2], Right = [Kind = \"Constant\", Value = \"a\"]]"}
+{"q":"let f = (a, b as number) => a + b in ItemExpression.From(each f(_, _))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (t1430 as any, t1431 as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]}]"}
+{"q":"let f = (a as number, b as number) => a + b in ItemExpression.From(each f(_, 3))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (t1436 as any, t1437 as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}], [Kind = \"Constant\", Value = 3]}]"}
+{"q":"let f = (a as number) as text => a in ItemExpression.From(each f(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (t1442 as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]}], [Kind = \"Constant\", Value = type text]}]"}
+{"q":"let f = (z as number) => z + 1 in ItemExpression.From(each f(2))","a":"[Kind = \"Constant\", Value = 3]"}
+{"q":"let f = (z as number) => z + 1 in ItemExpression.From(each f(\"a\"))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (t1451 as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as any], Arguments = {[Kind = \"Constant\", Value = \"a\"], [Kind = \"Constant\", Value = type number]}]}]"}
+{"q":"let f = (z as any) as any => z in ItemExpression.From(each f(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"let f = (n) => if n = 0 then 0 else @f(n - 1) in ItemExpression.From(f)","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 0]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (n as any) as any], Arguments = {[Kind = \"Binary\", Operator = \"Subtract\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]}]]"}
+{"q":"let f = (z) => z in ItemExpression.From(each f(f(_)))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"let f = (a, b) => a in ItemExpression.From(each f(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (a as any, b as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(List.First)","a":"error Expression.Error | function (list as list, optional defaultValue as any) as any"}
+{"q":"ItemExpression.From(Text.From)","a":"error Expression.Error | function (value as any, optional culture as nullable text) as nullable text"}
+{"q":"ItemExpression.From(Number.From)","a":"error Expression.Error | function (value as any, optional culture as nullable text) as nullable number"}
+{"q":"ItemExpression.From(Value.Type)","a":"error Expression.Error | function (value as any) as type"}
+{"q":"ItemExpression.From(Comparer.Ordinal)","a":"error Expression.Error | function (x as any, y as any) as number"}
+{"q":"ItemExpression.From(Combiner.CombineTextByDelimiter(\",\"))","a":"error Expression.Error | function (list as list) as text"}
+{"q":"ItemExpression.From(Splitter.SplitTextByWhitespace())","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (line as any) as any meta [Text.ToText = true]], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(Splitter.SplitByNothing())","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as function], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(Text.Upper)","a":"error Expression.Error | function (text as nullable text, optional culture as nullable text) as nullable text"}
+{"q":"ItemExpression.From(Record.FieldNames)","a":"error Expression.Error | function (record as record) as list"}
+{"q":"ItemExpression.From(Diagnostics.ActivityId)","a":"error Expression.Error | function () as nullable text"}
+{"q":"ItemExpression.From(BinaryFormat.Byte)","a":"error Expression.Error | function (binary as binary) as any"}
+{"q":"ItemExpression.From(Function.From(type function (x as number) as number, each _{0}))","a":"error Expression.Error | function (x as number) as number"}
+{"q":"ItemExpression.From(each Text.From(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, optional culture as nullable text) as nullable text], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(each List.Contains({1, 2}, _) and _ <> null)","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (list as list, value as any, optional equationCriteria as any) as logical], Arguments = {[Kind = \"Constant\", Value = {1, 2}], [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}], Right = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]]"}
+{"q":"ItemExpression.From(each Text.Contains([a], \"x\", Comparer.OrdinalIgnoreCase))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text, substring as text, optional comparer as nullable function) as nullable logical], Arguments = {[Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"Constant\", Value = \"x\"], [Kind = \"Constant\", Value = function (x as any, y as any) as number]}]"}
+{"q":"ItemExpression.From(each Text.StartsWith([a], \"x\"))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text, substring as text, optional comparer as nullable function) as nullable logical], Arguments = {[Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"Constant\", Value = \"x\"]}]"}
+{"q":"ItemExpression.From(each #table({\"a\"}, {{1}}))","a":"[Kind = \"Constant\", Value = table [a = any] {{1}}]"}
+{"q":"ItemExpression.From(each let x = _ in x)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = 1, y = 2 in x + y)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = 1 in _)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = _ in 1)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each {_}{0})","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each [a = _][a])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each {1, 2}{_})","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each List.Sum({_, _}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]]"}
+{"q":"ItemExpression.From(each List.Count({1, _}))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each List.Max({1, _}))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", _}))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"a\"], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]"}
+{"q":"ItemExpression.From(each Record.Field(_, \"a\"))","a":"[Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each Record.FieldOrDefault(_, \"a\"))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (record as nullable record, field as text, optional defaultValue as any) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = \"a\"]}]"}
+{"q":"ItemExpression.From(each Value.Is(_, type number))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value as any, type as type) as logical], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = type number]}]"}
+{"q":"ItemExpression.From(each _ = null or _ = \"\")","a":"[Kind = \"Binary\", Operator = \"Or\", Left = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = \"\"]]]"}
+{"q":"ItemExpression.From(each ...)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each (x) => x + _)[Value](1)","a":"error Expression.Error | function () as any"}
+{"q":"RowExpression.Row[Function][Value]","a":"function () as any"}
+{"q":"RowExpression.From(each [a]) = RowExpression.Column(\"a\")","a":"true"}
+{"q":"RowExpression.From(each [#\"a b\"])","a":"[Kind = \"FieldAccess\", MemberName = \"a b\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"RowExpression.From((r) => r[a] & r[b])","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"FieldAccess\", MemberName = \"b\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"Json.SchemaFromType(type [a = (type number meta [Documentation.Name = \"n\", Documentation.FieldCaption = \"c\", Documentation.Description = \"d\", Documentation.FieldDescription = \"f\"])])","a":"<[\"$schema\" = text, type = text, properties = [a = [type = text, title = text, description = text]], required = list, additionalProperties = logical]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"object\", properties = <[a = [type = text, title = text, description = text]]> [a = <[type = text, title = text, description = text]> [type = \"number\", title = \"n\", description = \"d\"]], required = {\"a\"}, additionalProperties = false]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.FieldCaption = \"c\", Documentation.FieldDescription = \"f\"])","a":"<[\"$schema\" = text, type = text]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\"]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.SampleValues = {1}, Documentation.DefaultValue = 2, Documentation.AllowedValues = {1, 2}])","a":"<[\"$schema\" = text, type = text, examples = list, default = number, enum = list]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", examples = {1}, default = 2, enum = {1, 2}]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.DefaultValue = null])","a":"<[\"$schema\" = text, type = text, default = null]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", default = null]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.SampleValues = {}])","a":"<[\"$schema\" = text, type = text, examples = list]> [\"$schema\" = \"https://json-schema.org/draft/2020-12/schema\", type = \"number\", examples = {}]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.SampleValues = 1])","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.AllowedValues = 1])","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.AllowedValues = null])","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Json.SchemaFromType(type number meta [Documentation.Name = null])","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Json.SchemaFromType(type text, [SchemaVersion = \"\"])","a":"error Expression.Error | \"\""}
+{"q":"let t = (n) => List.Accumulate({1..n}, type number, (s, x) => type {s}) in List.Transform({10, 20, 30, 31, 32, 33, 34, 49, 50, 51, 52, 63, 64, 65, 66, 99, 100, 101, 102, 200}, (n) => (try Json.SchemaFromType(t(n)))[HasError])","a":"{true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true}"}
+{"q":"let t = (n) => List.Accumulate({1..n}, type number, (s, x) => type {s}) in List.Transform({100, 128, 200, 256, 300}, (n) => (try Json.SchemaFromType(t(n), [MaxDepth = 1000]))[HasError])","a":"{false, false, false, false, false}"}
+{"q":"ItemExpression.From(each true and _)","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Constant\", Value = true], Right = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each false or _)","a":"[Kind = \"Binary\", Operator = \"Or\", Left = [Kind = \"Constant\", Value = false], Right = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each null or _)","a":"[Kind = \"Binary\", Operator = \"Or\", Left = [Kind = \"Constant\", Value = null], Right = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]"}
+{"q":"ItemExpression.From(each List.Sum({_, 1}))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"ItemExpression.From(each List.Sum({null, _}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each List.Sum({_, _, _}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]]"}
+{"q":"ItemExpression.From(each List.Sum({1, _, 2, _}))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Constant\", Value = 1], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]], Right = [Kind = \"Constant\", Value = 2]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each List.Sum({_}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each List.Sum({}))","a":"[Kind = \"Constant\", Value = null]"}
+{"q":"ItemExpression.From(each List.Sum({_, _}, Precision.Decimal))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value1 as any, value2 as any, optional precision as nullable number) as any], Arguments = {[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"Constant\", Value = 1]}]]"}
+{"q":"ItemExpression.From(each List.Sum({_, error \"x\"}))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each Text.Combine({_, null}))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Constant\", Value = \"\"]]"}
+{"q":"ItemExpression.From(each Text.Combine({_, _, \"b\"}))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Constant\", Value = \"b\"]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", _}, \",\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"a\"], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = \",\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]]"}
+{"q":"ItemExpression.From(each Text.Combine({_}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]"}
+{"q":"ItemExpression.From(each Text.Combine({1, _}))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = 1], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]"}
+{"q":"ItemExpression.From(each List.Average({1, _}))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each List.Product({1, _}))","a":"[Kind = \"Binary\", Operator = \"Multiply\", Left = [Kind = \"Constant\", Value = 1], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each Record.Field(_, [a]))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (record as record, field as text) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"FieldAccess\", MemberName = \"a\", Expression = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]}]"}
+{"q":"ItemExpression.From(each Record.Field([a = 1], _))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (record as record, field as text) as any], Arguments = {[Kind = \"Constant\", Value = [a = 1]], [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(each Record.HasFields(_, \"a\"))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (record as record, fields as any) as logical], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = \"a\"]}]"}
+{"q":"ItemExpression.From(each Text.Replace(_, \"a\", \"b\"))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text, old as text, new as text) as nullable text], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = \"a\"], [Kind = \"Constant\", Value = \"b\"]}]"}
+{"q":"ItemExpression.From(each Value.Equals(_, 1))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value1 as any, value2 as any, optional precision as nullable number) as logical], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = 1]}]"}
+{"q":"ItemExpression.From(each Value.Add(_, 1))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value1 as any, value2 as any, optional precision as nullable number) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = 1]}]"}
+{"q":"ItemExpression.From(each Value.Compare(_, 1))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value1 as any, value2 as any, optional precision as nullable number) as number], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = 1]}]"}
+{"q":"ItemExpression.From(each Text.Length(_) > 3 and Text.StartsWith(_, \"a\"))","a":"[Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"GreaterThan\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text) as nullable Int32.Type], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}], Right = [Kind = \"Constant\", Value = 3]], Right = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (text as nullable text, substring as text, optional comparer as nullable function) as nullable logical], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = \"a\"]}]]"}
+{"q":"ItemExpression.From(each Date.Year(_) = 2024)","a":"[Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (dateTime as any) as nullable Int32.Type], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}], Right = [Kind = \"Constant\", Value = 2024]]"}
+{"q":"ItemExpression.From(each let x = 1, y = 2 in x)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each let x = 1 + 1 in x)","a":"[Kind = \"Constant\", Value = 2]"}
+{"q":"ItemExpression.From(each _ + (let x = 1 in x))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = 1]]"}
+{"q":"let t = (n) => List.Accumulate({1..n}, type number, (s, x) => type {s}) in List.Transform({1..9}, (n) => (try Json.SchemaFromType(t(n)))[HasError])","a":"{false, false, false, false, false, false, true, true, true}"}
+{"q":"let t = (n) => List.Accumulate({1..n}, type number, (s, x) => type {s}) in (try Json.SchemaFromType(t(10)))[Error][Detail]","a":"type {{{{number}}}}"}
+{"q":"let t = (n) => List.Accumulate({1..n}, type number, (s, x) => type {s}) in List.Transform({1..9}, (n) => (try Json.SchemaFromType(t(9), [MaxDepth = n]))[HasError])","a":"{true, true, true, true, true, true, true, false, false}"}
+{"q":"ItemExpression.From(each List.Sum({1, 2, _}))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"Constant\", Value = 3], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each List.Sum({_, 1, 2}))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = 3]]"}
+{"q":"ItemExpression.From(each List.Sum({_, _}, null))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value1 as any, value2 as any, optional precision as nullable number) as any], Arguments = {[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"Constant\", Value = null]}]]"}
+{"q":"ItemExpression.From(each List.Sum({1, _}, Precision.Decimal))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value1 as any, value2 as any, optional precision as nullable number) as any], Arguments = {[Kind = \"Constant\", Value = 1], [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"Constant\", Value = 1]}]"}
+{"q":"ItemExpression.From(each List.Sum({_}, Precision.Double))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each List.Sum({_, 1 + 1}))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = 2]]"}
+{"q":"ItemExpression.From(each List.Sum({_, \"a\"}))","a":"[Kind = \"Binary\", Operator = \"Add\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 0], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"Constant\", Value = \"a\"]]"}
+{"q":"ItemExpression.From(each List.Sum(_))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (list as list, optional precision as nullable number) as any], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(each List.Sum({1 .. _}))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each List.Product({_}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each List.Product({_, _}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"Binary\", Operator = \"Multiply\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]]"}
+{"q":"ItemExpression.From(each List.Product({_, _}, Precision.Decimal))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (value1 as any, value2 as any, optional precision as nullable number) as any], Arguments = {[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]], [Kind = \"Constant\", Value = 1]}]]"}
+{"q":"ItemExpression.From(each List.Product({null, _}))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = null], FalseCase = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Equals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = 1], FalseCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", \"b\", _}))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"ab\"], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]"}
+{"q":"ItemExpression.From(each Text.Combine({_, \"a\"}, \",\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = \",\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Constant\", Value = \"a\"]]]"}
+{"q":"ItemExpression.From(each Text.Combine({_, _}, \",\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = \",\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", \"b\", _}, \",\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"a,b\"], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = \",\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", null, _}, \",\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"a\"], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = \",\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"\"], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]]]"}
+{"q":"ItemExpression.From(each Text.Combine({null, _}, \",\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"\"], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", _, _}, \",\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"a\"], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"Or\", Left = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = \",\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"And\", Left = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], Right = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]]], TrueCase = [Kind = \"Constant\", Value = \",\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]]]]"}
+{"q":"ItemExpression.From(each Text.Combine({_}, \",\"))","a":"[Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", _}, \"\"))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"a\"], Right = [Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Constant\", Value = \"\"], FalseCase = [Kind = \"Constant\", Value = \"\"]], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", _}, null))","a":"[Kind = \"Binary\", Operator = \"Concatenate\", Left = [Kind = \"Constant\", Value = \"a\"], Right = [Kind = \"If\", Condition = [Kind = \"Binary\", Operator = \"NotEquals\", Left = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], Right = [Kind = \"Constant\", Value = null]], TrueCase = [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], FalseCase = [Kind = \"Constant\", Value = \"\"]]]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", \"b\"}, _))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (texts as list, optional separator as nullable text) as text], Arguments = {[Kind = \"Constant\", Value = {\"a\", \"b\"}], [Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]}]"}
+{"q":"ItemExpression.From(each Text.Combine({\"a\", _}, _))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each Text.Combine(_, \",\"))","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function (texts as list, optional separator as nullable text) as text], Arguments = {[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}], [Kind = \"Constant\", Value = \",\"]}]"}
+{"q":"ItemExpression.From(each let x = 1, y = x in y)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = 1, y = _ in x)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = \"a\" & \"b\" in x)","a":"[Kind = \"Constant\", Value = \"ab\"]"}
+{"q":"ItemExpression.From(each let x = {1, 2} in x)","a":"[Kind = \"Constant\", Value = {1, 2}]"}
+{"q":"ItemExpression.From(each let x = {1 + 1} in x)","a":"[Kind = \"Constant\", Value = {2}]"}
+{"q":"ItemExpression.From(each let x = [a = 1] in x)","a":"[Kind = \"Constant\", Value = [a = 1]]"}
+{"q":"ItemExpression.From(each let x = [a = 1][a] in x)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each let x = if true then 1 else 2 in x)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each let x = not true in x)","a":"[Kind = \"Constant\", Value = false]"}
+{"q":"ItemExpression.From(each let x = -1 in x)","a":"[Kind = \"Constant\", Value = -1]"}
+{"q":"ItemExpression.From(each let x = 1 = 1 in x)","a":"[Kind = \"Constant\", Value = true]"}
+{"q":"ItemExpression.From(each let x = true and false in x)","a":"[Kind = \"Constant\", Value = false]"}
+{"q":"ItemExpression.From(each let x = null ?? 1 in x)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each let x = 1 meta [a = 1] in x)","a":"[Kind = \"Constant\", Value = 1 meta [a = 1]]"}
+{"q":"ItemExpression.From(each let x = 1 is number in x)","a":"[Kind = \"Constant\", Value = true]"}
+{"q":"ItemExpression.From(each let x = 1 as number in x)","a":"[Kind = \"Constant\", Value = 1]"}
+{"q":"ItemExpression.From(each let x = #date(2024, 1, 1) in x)","a":"[Kind = \"Constant\", Value = date 2024-01-01]"}
+{"q":"ItemExpression.From(each let x = Text.Upper(\"a\") in x)","a":"[Kind = \"Constant\", Value = \"A\"]"}
+{"q":"ItemExpression.From(each let x = 1 in 2)","a":"[Kind = \"Constant\", Value = 2]"}
+{"q":"ItemExpression.From(each let x = 1 in x + 1)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = 1 / 0 in x)","a":"[Kind = \"Constant\", Value = #infinity]"}
+{"q":"ItemExpression.From(each let x = 1 + \"a\" in x)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = type number in x)","a":"[Kind = \"Constant\", Value = type number]"}
+{"q":"ItemExpression.From(each let x = type {number} in x)","a":"[Kind = \"Constant\", Value = type {number}]"}
+{"q":"ItemExpression.From(each let x = () => 1 in x)","a":"[Kind = \"Constant\", Value = function () as any]"}
+{"q":"ItemExpression.From(each (let x = 1 in x) + (let y = 2 in y))","a":"[Kind = \"Constant\", Value = 3]"}
+{"q":"ItemExpression.From(each let x = 1 in let y = 2 in x)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"ItemExpression.From(each let x = 1 in let y = 2 in y)","a":"[Kind = \"Constant\", Value = 2]"}
+{"q":"List.First({1, 2 .. error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"let l = {1 .. error \"x\"} in Value.Type(l)","a":"error Expression.Error | x | null"}
+{"q":"let l = {1 .. error \"x\"} in l is list","a":"error Expression.Error | x | null"}
+{"q":"let l = {1, 2 .. error \"x\"} in l is list","a":"error Expression.Error | x | null"}
+{"q":"List.First({1 .. error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"{1, 2 .. error \"x\"}{0}","a":"error Expression.Error | x | null"}
+{"q":"List.FirstN({1, 2, 3 .. error \"x\"}, 2)","a":"error Expression.Error | x | null"}
+{"q":"{1 .. \"a\"} is list","a":"error Expression.Error | [Operator = \"..\", Left = 1, Right = \"a\"]"}
+{"q":"List.First({1, 1 .. \"a\"})","a":"error Expression.Error | [Operator = \"..\", Left = 1, Right = \"a\"]"}
+{"q":"List.Count({1, error \"y\", 2 .. 3})","a":"4"}
+{"q":"List.IsEmpty({1 .. error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.IsEmpty({1, 1 .. error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"{error \"a\" .. error \"b\"}","a":"error Expression.Error | a | null"}
+{"q":"{\"a\" .. 1}","a":"error Expression.Error | [Operator = \"..\", Left = \"a\", Right = 1]"}
+{"q":"{null .. 1}","a":"error Expression.Error | [Operator = \"..\", Left = null, Right = 1]"}
+{"q":"{1 .. 3} = {1, 2, 3}","a":"true"}

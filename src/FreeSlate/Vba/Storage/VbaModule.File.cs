@@ -22,7 +22,10 @@ public sealed partial class VbaModule
         if (Kind == VbaModuleKind.Class)
             Derive(OfClasses);
         else if (Kind == VbaModuleKind.Form)
+        {
             Derive(NewId() + NewId());
+            designer = VbaForm.New(this);
+        }
         static string NewId() => Guid.NewGuid().ToString("B").ToUpperInvariant();
     }
 
@@ -50,9 +53,6 @@ public sealed partial class VbaModule
 
     /// <summary>The lines about the module itself the file has beside those that the properties here say.</summary>
     internal List<(string Name, string Value)> Head { get; } = [];
-
-    /// <summary>For a dialog what its designer keeps of it: the form with its controls.</summary>
-    internal CompoundStorage? Designer { get; set; }
 
     /// <summary>The procedures and variables the project knows more of than the code says.</summary>
     public IReadOnlyList<VbaMember> Members => members.Where(m => m.Lines.Count > 0).ToList();
@@ -134,10 +134,10 @@ public sealed partial class VbaModule
             yield return (Derived, Told(Derived) ?? "False");
             yield return (Customizable, Told(Customizable) ?? (Kind == VbaModuleKind.Document ? "True" : "False"));
         }
-        if (Description.Length > 0)
-            yield return (Text, VbaSource.Told(Description));
         if (HelpContextId != 0)
             yield return (Help, HelpContextId.ToString(CultureInfo.InvariantCulture));
+        if (Description.Length > 0)
+            yield return (Text, VbaSource.Told(Description));
         foreach (var (name, value) in Head)
         {
             if (name is not (Base or GlobalNames or Creatable or Derived or Customizable) || Kind == VbaModuleKind.Standard)

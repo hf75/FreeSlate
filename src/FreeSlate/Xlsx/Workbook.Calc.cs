@@ -51,6 +51,7 @@ public sealed partial class Workbook
     /// <summary>Something formulas read beside cells changed (names, sheets, tables, settings): the next calculation starts from the beginning.</summary>
     internal void Edited()
     {
+        changes++;
         if (calculator != null)
             calculator.Stale = true;
     }
@@ -58,6 +59,7 @@ public sealed partial class Workbook
     /// <summary>Cells changed, or what they show: a calculation that follows the changes finds them itself, another starts from the beginning.</summary>
     internal void Touched()
     {
+        changes++;
         if (calculator is { Follows: false })
             calculator.Stale = true;
     }
@@ -116,6 +118,9 @@ public sealed partial class Workbook
     /// <summary>A part is a new table's: what a table had that was in a part of its name is not the new one's.</summary>
     internal void NewTable(string part) => knownTables.Remove(part);
 
+    /// <summary>The highest id a table got that was made since the workbook was opened.</summary>
+    internal int HighestTable;
+
     /// <summary>
     /// Whether a table takes a row or a column that is typed right below or beside it (<see cref="Worksheet.Enter(int, int, string)"/>),
     /// as Excel's AutoCorrect has it unless told otherwise.
@@ -129,8 +134,26 @@ public sealed partial class Workbook
     /// </summary>
     public bool FillTableFormulas { get; set; } = true;
 
+    /// <summary>
+    /// Which of Excel's error checks are made (File, Options, Formulas: error checking rules), the usual ones unless told
+    /// otherwise. It is a choice of the program for its user, as in Excel, and no file keeps it.
+    /// </summary>
+    public ErrorCheck ErrorChecks { get; set; } = ErrorCheck.Usual;
+
+    /// <summary>
+    /// Whether windows mark the cells that fail a check with a green corner (Excel's "Enable background error
+    /// checking"); <see cref="Worksheet.ErrorMarks(int, int)"/> and <see cref="Worksheet.NextError"/> tell of them either way.
+    /// </summary>
+    public bool BackgroundChecking { get; set; } = true;
+
+    /// <summary>Counts the calculations: what is worked out from the cells' values holds until the next.</summary>
+    internal int Calculations { get; private set; }
+
     /// <summary>The other workbooks formulas refer to, with the values the file keeps of their cells.</summary>
-    internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup);
+    internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup, linkStories);
+
+    /// <summary>What is known of the links beside their parts, while these are not read again after the workbook was given an earlier state.</summary>
+    Dictionary<string, ExternalBook.Story>? linkStories;
 
     /// <summary>
     /// Calculates every formula of the workbook anew. A formula the engine cannot calculate (a function it does not
@@ -139,6 +162,7 @@ public sealed partial class Workbook
     public void Calculate()
     {
         Calculator.CalculateAll();
+        Calculations++;
         WidenTyped();
     }
 
@@ -146,12 +170,14 @@ public sealed partial class Workbook
     /// Calculates what changed since the last calculation: the formulas that read changed cells, those that read these,
     /// and the ones with functions calculated every time (NOW, RAND, OFFSET, INDIRECT). The first call calculates the
     /// whole workbook and follows from then on what changes; the whole is calculated, too, after changes of names,
-    /// sheets, tables and settings, after rows were put in or taken out, and in workbooks with data tables or circular
-    /// references. The results are those <see cref="Calculate"/> gives.
+    /// sheets, tables and settings, after rows were put in or taken out, where a data table reads what changed, and in
+    /// workbooks with circular references. The results are those <see cref="Calculate"/> gives, but for the data tables of a
+    /// workbook calculated but for these (<see cref="FreeSlate.CalculationMode"/>), which keep theirs.
     /// </summary>
     public void Recalculate()
     {
         Calculator.Recalculate();
+        Calculations++;
         WidenTyped();
     }
 
@@ -253,7 +279,9 @@ public sealed partial class Workbook
     }
 
     /// <summary>The workbook part as it is to be saved, where its markup changed.</summary>
-    byte[] WorkbookPart()
+    byte[] WorkbookPart() => WorkbookPart(markup);
+
+    static byte[] WorkbookPart(XDocument markup)
     {
         using var buffer = new MemoryStream();
         using (var writer = System.Xml.XmlWriter.Create(buffer, new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false) }))
@@ -268,7 +296,7 @@ public sealed partial class Workbook
     /// The theme of a new workbook: Calibri, the colors Office had from 2013 to 2022, and plain fills, lines and effects.
     /// A workbook without a theme is shown by each Excel in the theme that Excel begins with, in other fonts and colors.
     /// </summary>
-    const string BlankTheme = "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"FreeSlate\"><a:themeElements><a:clrScheme name=\"Office\">"
+    internal const string BlankTheme = "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"FreeSlate\"><a:themeElements><a:clrScheme name=\"Office\">"
         + "<a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1>"
         + "<a:dk2><a:srgbClr val=\"44546A\"/></a:dk2><a:lt2><a:srgbClr val=\"E7E6E6\"/></a:lt2>"
         + "<a:accent1><a:srgbClr val=\"4472C4\"/></a:accent1><a:accent2><a:srgbClr val=\"ED7D31\"/></a:accent2><a:accent3><a:srgbClr val=\"A5A5A5\"/></a:accent3>"
@@ -351,6 +379,7 @@ public sealed partial class Workbook
         }
         var created = Open(buffer.ToArray());
         created.New = true;
+        created.begunWith = sheetNames.Length;
         return created;
 
         static void Entry(ZipArchive zip, string name, string content)

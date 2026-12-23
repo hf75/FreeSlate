@@ -1,0 +1,2 @@
+# A workbook of a project: a range as a table of the model, made in English.
+open external/closedxml/Other-Cubes/CubeFromRange-Output.xlsx

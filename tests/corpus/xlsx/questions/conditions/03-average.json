@@ -1,0 +1,9 @@
+{"hash":"c5833924242c96ac","excel":"16.0.20625","asked":"2026-12-23T18:10:37","language":"list separator ','","decimal":","}
+{"q":"?looks A1:D9","at":"Plain!A1:D9","looks":{"B1":"fill=FFFF00","D1":"fill=FFFF00","B2":"fill=FFFF00","D2":"fill=FFFF00","C3":"fill=FFFF00","D3":"fill=FFFF00","A4":"fill=FFFF00","C4":"fill=FFFF00","A5":"fill=FFFF00","C5":"fill=FFFF00"}}
+{"q":"?looks A1:E9","at":"Deviations!A1:E9","looks":{"A8":"fill=FFFF00","C8":"fill=FFFF00","B9":"fill=FFFF00"}}
+{"q":"?looks A1:B5","at":"Edge!A1:B5","looks":{"B3":"fill=FFFF00","A4":"fill=FFFF00"}}
+{"q":"?looks A1:B9","at":"Sample!A1:B9","looks":{"B1":"fill=FFFF00","A8":"fill=FFFF00","A9":"fill=FFFF00","B9":"fill=FFFF00"}}
+{"q":"?looks A1:C6","at":"Errors!A1:C6","looks":{"A1":"fill=FFFF00","A2":"fill=FFFF00","A4":"fill=FFFF00","A5":"fill=FFFF00","C6":"fill=FFFF00"}}
+{"q":"?looks A1:D5","at":"Close!A1:D5","looks":{"A1":"fill=00FF00","B1":"fill=FFFF00","B2":"fill=FFFF00","A3":"fill=FFFF00","B3":"fill=FFFF00"}}
+{"q":"?looks A1:C4","at":"Areas!A1:C4","looks":{"A1":"fill=00FF00","C1":"fill=FFFF00","A2":"fill=00FF00","C2":"fill=FFFF00","C3":"fill=FFFF00","C4":"fill=FFFF00"}}
+{"q":"?looks A1:A4","at":"Merged!A1:A4","looks":{"A1":"fill=FFFF00","A2":"fill=FFFF00","A3":"fill=00FF00","A4":"fill=00FF00"}}

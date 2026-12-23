@@ -38,6 +38,11 @@ public static class Prefixes
         "=MIN(IF(A1:A3,1))", "=SUMIFS(A1:A3,B1:B3,\">1\")", "=SUMPRODUCT(SUMIF(A1:A3,B1:B3))", "=XLOOKUP(1,A1:A3,B1:B3)",
         "=XLOOKUP(A1:A2,A1:A3,B1:B3)", "=INDEX(A1:B3,1,0)", "=INDEX(A1:B3,0,1)", "=SUM(INDEX(A1:B3,0,1))", "=AGGREGATE(14,6,A1:A3/(B1:B3>1),1)",
         "=SUMPRODUCT(MAX(A1:A3*2))", "=PRODUCT(A1:A3*2)", "=IFERROR(A1/B1,0)", "=IFERROR(A1:A3,0)", "=SUM(IFERROR(A1:A3,0))",
+        // Names LET and LAMBDA give that are cells elsewhere: every cell of the formula is a name then. (Of a whole column
+        // Excel makes B:(B) there, of another sheet's cell a link to a hidden name.)
+        "=LET(x1,1,x1+1)", "=LET(x1,1,x2,2,x1+x2)", "=LET(X1,1,x1+1)", "=LET(x1,A1,x2,A2,x2-x1)", "=LET(x1,A1:A3,SUM(x1))", "=LET(a1,2,SUM(a1,b2))",
+        "=LET(a1,2,SUM(a1,b2:b3))", "=LET(x1,1,x1)+x1", "=B9+LET(x1,1,x1)", "=LET(x1,1,LET(y1,2,x1+y1+z1))", "=LET(x,1,x+y2)", "=LAMBDA(x1,x1+1)(2)", "=LAMBDA(x1,[y1],x1)(2)",
+        "=LAMBDA(x1,y1,x1*y1)(A1,A2)", "=LAMBDA([x1],1)(2)", "=LET(f1,LAMBDA(x1,x1+1),f1(2))", "=LET(z,1,z+1)", "=LET(r,1,c,2,r+c)",
     ];
 
     [SupportedOSPlatform("windows")]

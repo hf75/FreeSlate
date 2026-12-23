@@ -263,7 +263,7 @@ static class TableEditor
             }
             foreach (var (index, name) in added)
             {
-                var element = new XElement(main + "tableColumn", new XAttribute("id", ++id), new XAttribute("name", RangeTables.Markup(name)));
+                var element = new XElement(main + "tableColumn", new XAttribute("id", ++id), XmlData.XmlBindings.UniqueName(root, id), new XAttribute("name", RangeTables.Markup(name)));
                 if (index == 0)
                     list.AddFirst(element);
                 else
@@ -294,6 +294,7 @@ static class TableEditor
             if (before[i].Formula is { } formula && column >= made.Column && column <= made.LastColumn)
                 Fill(sheet, new Formula(formula, first, column), before[i].Dynamic, last + 1, newLast, empty: true);
         }
+        TableLooks.Rows(table, last + 1, newLast);
         // Rows a filter hid that are none of the table's any more are shown, and so is what a column's filter hid that is gone.
         if (filtered)
         {
@@ -416,6 +417,7 @@ static class TableEditor
         if (at > first && at <= last)
         {
             CellEditor.Apply(new LineEdit(sheet, true, true, at, 1, range.Column, range.LastColumn) { Within = true });
+            TableLooks.Rows(table, at, at);
             return at;
         }
         if (at == first)
@@ -425,22 +427,71 @@ static class TableEditor
             if (table.HeaderRows == 0)
                 TakeAbove(table, range with { LastRow = range.LastRow + 1 });
             Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first + 1, Header = first + 1, Last = last + 1, NewFirst = first, NewLast = last + 1 }, null);
+            TableLooks.Rows(table, at, at);
             Done(sheet);
             return at;
         }
-        var edit = new LineEdit(sheet, true, true, at, 1, range.Column, range.LastColumn);
-        var line = range with { Row = at, LastRow = at };
-        if (!MakeRoom(edit, line))
+        AddBelow(table, 1, true);
+        return at;
+    }
+
+    /// <summary>Gives a table a number of rows more below those it has; the one that waits for the first data is the first of them.</summary>
+    /// <param name="insert">Whether cells are put in for them, or those below are taken as they are.</param>
+    internal static void AddRows(Table table, int count, bool insert)
+    {
+        if (count > 0 && table.IsEmpty)
+        {
+            AddRow(table, null);
+            count--;
+        }
+        if (count > 0)
+        {
+            Unprotected(table);
+            AddBelow(table, count, insert);
+        }
+    }
+
+    static void AddBelow(Table table, int count, bool insert)
+    {
+        var (sheet, range) = (table.Sheet, table.Range);
+        var (first, last) = table.DataRows;
+        var at = last + 1;
+        var edit = new LineEdit(sheet, true, true, at, count, range.Column, range.LastColumn);
+        var line = range with { Row = at, LastRow = at + count - 1 };
+        if (!insert || !MakeRoom(edit, line))
         {
             CellEditor.Formats(edit);
             SheetMarkup.Extend(sheet, line with { Row = last, LastRow = last }, line, true, SheetMarkup.Kinds.Conditions | SheetMarkup.Kinds.Validations);
         }
         if (table.TotalsRows == 0)
-            Take(table, range with { LastRow = at });
+            Take(table, range with { LastRow = line.LastRow });
         else
-            Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first, Header = range.Row, Last = last, NewFirst = first, NewLast = at }, null);
+            Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first, Header = range.Row, Last = last, NewFirst = first, NewLast = line.LastRow }, null);
+        TableLooks.Rows(table, at, line.LastRow);
         Done(sheet);
-        return at;
+    }
+
+    /// <summary>Takes a number of rows out of a table that has more than those.</summary>
+    internal static void DeleteRows(Table table, int row, int count)
+    {
+        if (count <= 0)
+            return;
+        Unprotected(table);
+        CellEditor.Apply(new LineEdit(table.Sheet, true, false, table.DataRows.First + row, count, table.Range.Column, table.Range.LastColumn));
+    }
+
+    /// <summary>Has the only row of a table wait for data, as in a new one.</summary>
+    internal static void Wait(Table table) => Change(table, root => root.SetAttributeValue("insertRow", 1));
+
+    /// <summary>Gives a table without totals fewer rows; the cells it leaves are cleared, and what is below stays where it is.</summary>
+    internal static void Shrink(Table table, int rows)
+    {
+        Unprotected(table);
+        var range = table.Range;
+        var last = table.DataRows.First + rows - 1;
+        Take(table, range with { LastRow = last });
+        RangeEditor.Overwrite(table.Sheet, range with { Row = last + 1 }, CellClear.All);
+        Done(table.Sheet);
     }
 
     /// <summary>A table without headers whose cells went down a row takes the row put in above them.</summary>
@@ -497,6 +548,7 @@ static class TableEditor
         SheetMarkup.Extend(sheet, line with { Column = from, LastColumn = from }, line, false, SheetMarkup.Kinds.Conditions | SheetMarkup.Kinds.Validations, holding);
         if (place == 0 || place == count)
             Take(table, range with { LastColumn = range.LastColumn + 1 });
+        TableLooks.Column(table, place);
         var made = table.Columns[place];
         if (!string.IsNullOrEmpty(name))
             Rename(table, place, RangeTables.Unique(name, table.Columns.Where(c => c != made).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase)));
@@ -549,6 +601,7 @@ static class TableEditor
         });
         for (var i = 0; i < table.Columns.Count; i++)
             Head(table, i, table.Columns[i].Name);
+        TableLooks.Headers(table);
         Done(sheet);
     }
 
@@ -600,6 +653,7 @@ static class TableEditor
             FirstTotals(table);
         for (var i = 0; i < table.Columns.Count; i++)
             WriteTotal(table, i);
+        TableLooks.Totals(table);
         Done(sheet);
     }
 
@@ -640,7 +694,10 @@ static class TableEditor
         }
         Change(table, root => Say(Columns(root)[column.Index], function, label, formula));
         if (table.TotalsRows > 0)
+        {
             WriteTotal(table, column.Index);
+            TableLooks.Total(table, column.Index);
+        }
         Done(table.Sheet);
     }
 
@@ -726,7 +783,7 @@ static class TableEditor
         formula = formula.StartsWith('=') ? formula[1..] : formula;
         if (FormulaParser.TryParse(formula, row, column) == null)
             throw new FormatException($"'{formula}' is no formula.");
-        formula = TypedFormula.Prefixed(formula, row, column);
+        formula = table.Sheet.Workbook.Numbered(TypedFormula.Prefixed(formula, row, column), row, column);
         return table.Sheet.Workbook.Tables.Named(formula, table.Sheet, row, column, table);
     }
 
@@ -982,7 +1039,11 @@ static class TableEditor
             Say(column, TotalsFunction.None, null, null);
     });
 
-    /// <summary>Gives a formula typed into one cell of a column to all of its data, where the others are empty or have the column's own.</summary>
+    /// <summary>
+    /// Gives a formula typed into one cell of a column to all of its data, where the others are empty or have the
+    /// column's own; not one that would name cells beyond the sheet's edge in one of them (measured: =A3*2 typed into
+    /// the seventh row of a table that begins in the first stays that cell's).
+    /// </summary>
     static void FillColumn(Table table, int index, int row)
     {
         var (sheet, at) = (table.Sheet, table.Range.Column + index);
@@ -999,9 +1060,13 @@ static class TableEditor
                 return;
         }
         var formula = new Formula(typed.TrimStart('='), row, at);
+        if (FormulaText.Parts(formula) is { } parts && new Checking.CheckedFormula(parts).References.Exists(r => Leaves(r.Cells.Row1, r.Cells.RowAbsolute1) || Leaves(r.Cells.Row2, r.Cells.RowAbsolute2)))
+            return;
         Calculate(table, index, FormulaText.At(formula, first, at), dynamic);
         Fill(sheet, formula, dynamic, first, last, empty: false);
         Done(sheet);
+
+        bool Leaves(int distance, bool stays) => !stays && (first + distance < 0 || last + distance >= Grid.Rows);
     }
 
     // ---------------------------------------------------------------- the part
@@ -1013,11 +1078,11 @@ static class TableEditor
         return Refusals.Protection(table.Sheet) == null ? table.Sheet.Workbook : throw new InvalidOperationException(Refusals.Protected);
     }
 
-    static List<XElement> Columns(XElement root) =>
+    internal static List<XElement> Columns(XElement root) =>
         [.. root.Element(root.Name.Namespace + "tableColumns")?.Elements(root.Name.Namespace + "tableColumn") ?? throw new InvalidOperationException("The table has no columns.")];
 
     /// <summary>Changes the table's part; the table is what it says from then on.</summary>
-    static void Change(Table table, Action<XElement> change)
+    internal static void Change(Table table, Action<XElement> change)
     {
         var book = table.Sheet.Workbook;
         var document = book.Package.ReadXml(table.Part);
@@ -1036,6 +1101,7 @@ static class TableEditor
 
     static void Done(Worksheet sheet)
     {
+        NamedViewPart.Settle(sheet);
         sheet.MarkupChanged();
         sheet.Touch();
         sheet.Workbook.FormulasChanged = true;

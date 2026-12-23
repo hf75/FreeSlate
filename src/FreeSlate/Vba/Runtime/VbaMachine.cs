@@ -131,6 +131,7 @@ public sealed partial class VbaMachine
                 if (module.Host != null)
                     documents[module.Host.Identity] = module;
             }
+            handled = null;
             return program = made;
         }
     }
@@ -260,6 +261,22 @@ public sealed partial class VbaMachine
 
     /// <summary>What reads a name in brackets that stands alone ([A1]): the first global object that can.</summary>
     internal VbaObject? Evaluator => libraries.Find(l => l.Globals?.Type.Evaluate != null).Globals;
+
+    /// <summary>
+    /// The project got a document's module while its program is there, as when a macro copies a sheet that has one: the module joins the program, whose variables
+    /// keep what they hold. A machine that has not begun yet reads it with the others.
+    /// </summary>
+    /// <param name="module">The name of the module.</param>
+    /// <param name="document">The object it belongs to.</param>
+    internal void Join(string module, VbaObject document)
+    {
+        attached[module] = new Attached(document.Type, document, null);
+        if (program == null || Project[module] is not { } source)
+            return;
+        var joined = program.Find(module) ?? program.Join(source, document);
+        documents[document.Identity] = joined;
+        handled = null;
+    }
 
     internal ProgramModule? DocumentOf(VbaObject target) => documents.Count == 0 ? null : documents.GetValueOrDefault(target.Identity);
 
@@ -677,6 +694,43 @@ public sealed partial class VbaMachine
     /// <summary>Whether a program handles an event of an object: a host may spare itself the work of preparing it.</summary>
     public bool Handles(VbaObject source, string name) => HandlersOf(source, name).Count > 0;
 
+    /// <summary>
+    /// Whether anything of the program could handle an event of the name, whatever its object: a procedure of a document's module, or one of a variable that holds
+    /// an object now. Quick to ask, for a host that raises events with every cell it changes.
+    /// </summary>
+    internal bool Handles(string name)
+    {
+        var modules = Program.Modules;
+        if (handled == null)
+        {
+            handled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var module in modules)
+            {
+                if (!module.IsDocument)
+                    continue;
+                foreach (var procedure in module.Procedures)
+                {
+                    if (procedure.Name.IndexOf('_') is > 0 and var mark)
+                        handled.Add(procedure.Name[(mark + 1)..]);
+                }
+            }
+        }
+        if (handled.Contains(name))
+            return true;
+        foreach (var known in listeners.Values)
+        {
+            foreach (var (variable, _) in known)
+            {
+                if (variable.Handlers!.ContainsKey(name))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>The names behind the first underscore of the procedures documents' modules have: "Change" of Worksheet_Change.</summary>
+    HashSet<string>? handled;
+
     (Procedure Procedure, VbaInstance? Me)? FindHandler(VbaObject owner, string name)
     {
         // The program has to be there for its documents to be known.
@@ -686,11 +740,12 @@ public sealed partial class VbaMachine
         return module?.Names.GetValueOrDefault(name) is ProcedureGroup { Call: { } procedure } ? (procedure, instance) : null;
     }
 
+    /// <summary>The procedures an event calls, in Excel's order (measured): that of the variable that was given the object last goes first, the document's own is the last.</summary>
     List<(Procedure Procedure, VbaInstance? Me)> HandlersOf(VbaObject source, string name)
     {
         var found = ListenersOf(source, name);
         if (FindHandler(source, source.Type.EventName + "_" + name) is { } own)
-            found.Insert(0, own);
+            found.Add(own);
         return found;
     }
 
@@ -699,10 +754,10 @@ public sealed partial class VbaMachine
         var found = new List<(Procedure, VbaInstance?)>();
         if (listeners.TryGetValue(source.Identity, out var known))
         {
-            foreach (var (variable, owner) in known)
+            for (var i = known.Count - 1; i >= 0; i--)
             {
-                if (variable.Handlers?.GetValueOrDefault(name) is { } procedure)
-                    found.Add((procedure, owner));
+                if (known[i].Variable.Handlers?.GetValueOrDefault(name) is { } procedure)
+                    found.Add((procedure, known[i].Owner));
             }
         }
         return found;

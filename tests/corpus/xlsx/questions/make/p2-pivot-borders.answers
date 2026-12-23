@@ -1,0 +1,691 @@
+# Excel 16.0.20625
+== a value: thin around	76B2727947BF
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a value: thin around, not refreshed	3995248A3F1B
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a value: a line below	A9C4191C0F62
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled <border><bottom style=thick><color rgb=FFFF0000/></bottom></border>
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1 2(selected=0):1 => {<border><bottom style=thick><color rgb=FFFF0000/></bottom></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== values: thin around	A87A40211BF1
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thin></left><top style=thin></top></border>
+P: cell C5 filled <border><right style=thin></right><top style=thin></top></border>
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled <border><left style=thin></left></border>
+P: cell C6 filled <border><right style=thin></right></border>
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled <border><left style=thin></left><bottom style=thin></bottom></border>
+P: cell C7 filled <border><right style=thin></right><bottom style=thin></bottom></border>
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:* 2(selected=0):* => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== values: lines everywhere	F11D4D87AC25
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C5 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D5 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C6 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D6 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C7 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D7 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C8 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D8 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== values: lines between	BEAAADC9E807
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><bottom style=thin></bottom></border>
+P: cell C5 filled <border><bottom style=thin></bottom></border>
+P: cell D5 filled <border><bottom style=thin></bottom></border>
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C6 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D6 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C7 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D7 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled <border><top style=thin></top></border>
+P: cell C8 filled <border><top style=thin></top></border>
+P: cell D8 filled <border><top style=thin></top></border>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<border><horizontal style=thin><color indexed=64/></horizontal></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== values: thick around, thin between	F96137602248
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thick></left><top style=thick></top><bottom style=thin></bottom></border>
+P: cell C5 filled <border><top style=thick></top><bottom style=thin></bottom></border>
+P: cell D5 filled <border><right style=thick></right><top style=thick></top><bottom style=thin></bottom></border>
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled <border><left style=thick></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C6 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D6 filled <border><right style=thick></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled <border><left style=thick></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C7 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D7 filled <border><right style=thick></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled <border><left style=thick></left><top style=thin></top><bottom style=thick></bottom></border>
+P: cell C8 filled <border><top style=thin></top><bottom style=thick></bottom></border>
+P: cell D8 filled <border><right style=thick></right><top style=thin></top><bottom style=thick></bottom></border>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<border><bottom style=thick><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thick><color indexed=64/></left><right style=thick><color indexed=64/></right><top style=thick><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the report: around	249713AC83CA
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled <border><left style=medium></left><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border>
+P: cell B3 filled <border><left style=medium></left><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border>
+P: cell C3 <border><left style=medium></left><top style=medium></top><bottom style=medium></bottom></border>
+P: cell D3 <border><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border>
+P: cell A4 filled <border><left style=medium></left><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border>
+P: cell B4 filled <border><left style=medium></left><top style=medium></top><bottom style=medium></bottom></border>
+P: cell C4 filled <border><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border>
+P: cell D4 filled <border><left style=medium></left><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border>
+P: cell A5 filled <border><left style=medium></left><right style=medium></right><top style=medium></top></border> <alignment horizontal=left/>
+P: cell B5 filled <border><left style=medium></left><top style=medium></top></border>
+P: cell C5 filled <border><top style=medium></top></border>
+P: cell D5 filled <border><right style=medium></right><top style=medium></top></border>
+P: cell A6 filled <border><left style=medium></left><right style=medium></right></border> <alignment horizontal=left/>
+P: cell B6 filled <border><left style=medium></left></border>
+P: cell C6 filled
+P: cell D6 filled <border><right style=medium></right></border>
+P: cell A7 filled <border><left style=medium></left><right style=medium></right><bottom style=medium></bottom></border> <alignment horizontal=left/>
+P: cell B7 filled <border><left style=medium></left></border>
+P: cell C7 filled
+P: cell D7 filled <border><right style=medium></right></border>
+P: cell A8 filled <border><left style=medium></left><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border> <alignment horizontal=left/>
+P: cell B8 filled <border><left style=medium></left><bottom style=medium></bottom></border>
+P: cell C8 filled <border><bottom style=medium></bottom></border>
+P: cell D8 filled <border><right style=medium></right><bottom style=medium></bottom></border>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format type=all dataOnly=0 outline=0 fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 0:* => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 2:* => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom><left style=medium><color indexed=64/></left><right style=medium><color indexed=64/></right><top style=medium><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the report: everywhere	D6E0E8EE00F5
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell B3 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C3 <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D3 <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A4 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell B4 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C4 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D4 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A5 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C5 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D5 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A6 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+P: cell B6 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C6 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D6 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A7 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+P: cell B7 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C7 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D7 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A8 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+P: cell B8 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C8 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D8 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format type=all dataOnly=0 outline=0 fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 0:* => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 2:* => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0 => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the last row: a line above	067222DA0E36
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <border><top style=double></top></border> <alignment horizontal=left/>
+P: cell B8 filled <border><top style=double></top></border>
+P: cell C8 filled <border><top style=double></top></border>
+P: cell D8 filled <border><top style=double></top></border>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 => {<border><top style=double><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0 => {<border><top style=double><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the header: a line below	7CA1E8EC8A01
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <border><bottom style=medium></bottom></border>
+P: cell B4 filled <border><bottom style=medium></bottom></border>
+P: cell C4 filled <border><bottom style=medium></bottom></border>
+P: cell D4 filled <border><bottom style=medium></bottom></border>
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 2:* => {<border><bottom style=medium><color indexed=64/></bottom></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0 => {<border><bottom style=medium><color indexed=64/></bottom></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== labels: a line at the right	0F4C27B00360
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <border><right style=thin></right></border> <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <border><right style=thin></right></border> <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <border><right style=thin></right></border> <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <border><right style=thin></right></border> <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 0:* => {<border><right style=thin><color indexed=64/></right></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0 => {<border><right style=thin><color indexed=64/></right></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item with its values: around	764FDA202042
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C5 filled <border><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D5 filled <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell A6 filled <border><left style=thin></left><right style=thin></right><top style=thin></top></border> <alignment horizontal=left indent=1/>
+P: cell B6 filled <border><left style=thin></left><top style=thin></top></border>
+P: cell C6 filled <border><top style=thin></top></border>
+P: cell D6 filled <border><right style=thin></right><top style=thin></top></border>
+P: cell A7 filled <border><left style=thin></left><right style=thin></right><bottom style=thin></bottom></border> <alignment horizontal=left indent=1/>
+P: cell B7 filled <border><left style=thin></left><bottom style=thin></bottom></border>
+P: cell C7 filled <border><bottom style=thin></bottom></border>
+P: cell D7 filled <border><right style=thin></right><bottom style=thin></bottom></border>
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(selected=0):0 1:* => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 0:0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 0(selected=0):0 1:* => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item of a tabular report: around	39DA3D76EC66
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled <border><left style=thin></left><right style=thin></right><top style=thin></top></border>
+P: cell B5 filled <border><left style=thin></left><right style=thin></right><top style=thin></top></border>
+P: cell C5 filled <border><left style=thin></left><top style=thin></top></border>
+P: cell D5 filled <border><top style=thin></top></border>
+P: cell E5 filled <border><right style=thin></right><top style=thin></top></border>
+P: cell A6 <border><left style=thin></left><right style=thin></right><bottom style=thin></bottom></border>
+P: cell B6 filled <border><left style=thin></left><right style=thin></right><bottom style=thin></bottom></border>
+P: cell C6 filled <border><left style=thin></left></border>
+P: cell D6 filled
+P: cell E6 filled <border><right style=thin></right></border>
+P: cell A7 filled <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell B7 <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C7 filled <border><left style=thin></left><bottom style=thin></bottom></border>
+P: cell D7 filled <border><bottom style=thin></bottom></border>
+P: cell E7 filled <border><right style=thin></right><bottom style=thin></bottom></border>
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:* => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all of a column: around, an item hidden	D77CD797A908
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><left style=thin></left><right style=thin></right><top style=thin></top></border>
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled <border><left style=thin></left><right style=thin></right><bottom style=thin></bottom></border>
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:* 2(selected=0):0 => {<border><bottom style=thin><color indexed=64/></bottom><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a value: crossed out	F5728BFAA4FC
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border diagonalDown=1><diagonal style=thin></diagonal></border>
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<border diagonalDown=1><diagonal style=thin><color indexed=64/></diagonal></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a value: a line and its removal	7E0C12346840
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<border><bottom/><left/><right/><top/></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a line between two values from the other side	AAA124AC85D2
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <border><right style=thin></right></border>
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<border><right style=thin><color indexed=64/></right></border>}
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):1 => {<border><left/></border>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== borders given with a format	79C5718D04DB
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill> <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill> <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill> <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+P: cell C6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill> <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0,1 2(selected=0):* => {<border><bottom style=thin><color indexed=64/></bottom><horizontal style=thin><color indexed=64/></horizontal><left style=thin><color indexed=64/></left><right style=thin><color indexed=64/></right><top style=thin><color indexed=64/></top></border><fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

@@ -1,0 +1,113 @@
+# Cells of a table with two data fields one below the other around two fields of the rows, in tabular form.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+column C
+value N sum "Total N"
+value M sum "Total M"
+datapos rows 1
+layout tabular
+
+cells A5
+cells B5
+cells C5
+cells D5
+cells E5
+cells F5
+cells A6
+cells B6
+cells C6
+cells D6
+cells E6
+cells F6
+cells A7
+cells B7
+cells C7
+cells D7
+cells E7
+cells F7
+cells A8
+cells B8
+cells C8
+cells D8
+cells E8
+cells F8
+cells A9
+cells B9
+cells C9
+cells D9
+cells E9
+cells F9
+cells A14
+cells B14
+cells C14
+cells D14
+cells E14
+cells F14
+cells A15
+cells B15
+cells C15
+cells D15
+cells E15
+cells F15
+cells A16
+cells B16
+cells C16
+cells D16
+cells E16
+cells F16
+cells A23
+cells B23
+cells C23
+cells D23
+cells E23
+cells F23
+cells A24
+cells B24
+cells C24
+cells D24
+cells E24
+cells F24
+cells A5:A13
+cells A5:C13
+cells D5:F13
+cells D5:F7
+cells D5:F6
+cells A14:F14
+cells A23:F24
+cells D5:F24
+cells D5:F22
+cells D5:D22
+cells A5:C24
+pick "A[Ax]" 0
+pick "A[Ax]" 1
+pick "A[Ax]" 2
+pick "Values['Total M']" 0
+pick "Values['Total M']" 1
+pick "Values['Total M']" 2
+pick "Values" 0
+pick "Values" 1
+pick "Values" 2
+pick "Bx" 0
+pick "Bx" 1
+pick "Bx" 2
+pick "Column Grand Total" 0
+pick "Column Grand Total" 1
+pick "Column Grand Total" 2
+pick "A[Ax;Total]" 0
+pick "A[Ax;Total]" 1
+pick "A[Ax;Total]" 2
+cells A4
+cells A3
+cells B4
+cells B7:C7
+cells B7:B10
+cells C7:C10
+cells B16:C16
+cells C7,C16
+cells B7:C10
+cells B16:B19
+cells A7:F7
+cells B10:C16

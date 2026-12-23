@@ -18,6 +18,9 @@ namespace FreeSlate.Xlsx
         /// <summary>A workbook of Excel 97 to 2003: .xls, .xlt.</summary>
         Excel97,
 
+        /// <summary>A file of an Excel before Excel 97: a workbook of Excel 5.0 or 95, one of Excel 4 or a single sheet of Excel 2, 3 or 4 (.xls, .xlw, .xlm).</summary>
+        OlderExcel,
+
         /// <summary>An OpenDocument spreadsheet: .ods, .ots and the flat .fods.</summary>
         OpenDocument,
     }
@@ -32,18 +35,21 @@ namespace FreeSlate
 
         /// <summary>
         /// Opens a workbook from the bytes of its file, whatever its name says: a workbook in Office Open XML, a binary
-        /// workbook (.xlsb), one of Excel 97 to 2003 (.xls) or an OpenDocument spreadsheet (.ods, .fods), told apart by
-        /// what the file begins with and holds. <see cref="Format"/> says which it was. Text files are opened with
-        /// <see cref="OpenCsv(byte[], string, CsvOptions?)"/>: nothing in them tells how they are to be read.
+        /// workbook (.xlsb), one of Excel 97 to 2003 or of an older Excel (.xls) or an OpenDocument spreadsheet (.ods,
+        /// .fods), told apart by what the file begins with and holds. <see cref="Format"/> says which it was. Text files
+        /// are opened with <see cref="OpenCsv(byte[], string, CsvOptions?)"/>: nothing in them tells how they are to be read.
         /// </summary>
         /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
         /// <exception cref="InvalidDataException">The file is no workbook of these kinds, or it is damaged.</exception>
-        public static Workbook Open(byte[] bytes, string? password = null)
+        public static Workbook Open(byte[] bytes, string? password = null) => Open(bytes, password, "Sheet1");
+
+        /// <summary>Opens a workbook; <paramref name="sheetName"/> is what the sheet of a file is called that is a single sheet and does not name it (Excel 2, 3 and 4).</summary>
+        static Workbook Open(byte[] bytes, string? password, string sheetName)
         {
             ArgumentNullException.ThrowIfNull(bytes);
             if (CompoundFile.IsCompoundFile(bytes))
             {
-                // A compound file is a workbook of Excel 97 to 2003 or holds a package encrypted with a password.
+                // A compound file is a workbook of Excel 5.0 to 2003 or holds a package encrypted with a password.
                 if (!OpcPackage.IsEncrypted(bytes))
                     return OpenXls(bytes, password);
                 bytes = OpcPackage.Decrypt(bytes, password);
@@ -51,9 +57,8 @@ namespace FreeSlate
             else if (bytes is not [(byte)'P', (byte)'K', ..])
             {
                 // A flat OpenDocument file is one XML document; the older kinds of .xls are record streams without a file around them.
-                return IsFlatDocument(bytes) ? OpenOds(bytes)
-                    : bytes is [0x09, 0x00 or 0x02 or 0x04 or 0x08, _, 0x00, ..]
-                    ? throw new InvalidDataException("The file is a workbook of an Excel before Excel 5.0 (.xls), which is not read.")
+                return Xlsx.Xls.XlsFile.IsRecords(bytes) ? OpenXls(bytes, password, sheetName)
+                    : IsFlatDocument(bytes) ? OpenOds(bytes)
                     : throw new InvalidDataException("The file is no workbook: it is neither a package nor a compound file.");
             }
             var package = OpcPackage.Open(bytes);
@@ -73,7 +78,12 @@ namespace FreeSlate
         public void Save(string path, string? password = null)
         {
             ArgumentNullException.ThrowIfNull(path);
-            var bytes = Path.GetExtension(path).ToLowerInvariant() switch
+            File.WriteAllBytes(path, FileOf(Path.GetExtension(path).ToLowerInvariant(), password));
+            Saved = true;
+        }
+
+        /// <summary>The bytes of a file of the kind an ending says (".xlsx").</summary>
+        internal byte[] FileOf(string ending, string? password) => ending switch
             {
                 ".xlsx" => Encrypted(Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml", macros: false), password),
                 ".xltx" => Encrypted(Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml", macros: false), password),
@@ -86,8 +96,6 @@ namespace FreeSlate
                 ".ods" => ToArray(WorkbookFormat.OpenDocument, password),
                 _ => ToArray(password),
             };
-            File.WriteAllBytes(path, bytes);
-        }
 
         /// <summary>The workbook as the bytes of its file in Office Open XML, of the kind the workbook is of.</summary>
         /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
@@ -96,13 +104,14 @@ namespace FreeSlate
         /// <summary>The workbook as the bytes of a file of a kind, with its macros where the kind has any.</summary>
         /// <param name="format">The kind; in Office Open XML the one the workbook is of (.xlsx, .xlsm, a template).</param>
         /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
-        /// <exception cref="NotSupportedException">A password for an OpenDocument spreadsheet.</exception>
+        /// <exception cref="NotSupportedException">A password for an OpenDocument spreadsheet, or a format from before Excel 97, which is read alone.</exception>
         public byte[] ToArray(WorkbookFormat format, string? password = null) => format switch
         {
             WorkbookFormat.OpenXml => ToArray(password),
             WorkbookFormat.Binary => Encrypted(XlsbWriter.Write(this), password),
             WorkbookFormat.Excel97 => XlsWriter.Write(this, password, template: false),
             WorkbookFormat.OpenDocument => string.IsNullOrEmpty(password) ? ToOds() : throw new NotSupportedException("OpenDocument spreadsheets are not saved with a password."),
+            WorkbookFormat.OlderExcel => throw new NotSupportedException("The formats from before Excel 97 are read, not written; WorkbookFormat.Excel97 is the one Excel 97 to 2003 write."),
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
 
@@ -111,11 +120,11 @@ namespace FreeSlate
         /// <summary>The bytes of the file with another content type of its main part, which tells the kind of file, and without the macros where that holds none.</summary>
         byte[] Bytes(string? type, bool macros = true)
         {
-            var parts = SavedParts(macros);
+            var parts = WithHistory(SavedParts(macros));
             if (type != null && !string.Equals(type, Package.ContentType(part), StringComparison.OrdinalIgnoreCase))
                 PackageParts.Retype(Package, parts, part, type);
             using var buffer = new MemoryStream();
-            Package.Save(buffer, parts);
+            Package.Save(buffer, PackageSignatures.Settled(Package, parts));
             return buffer.ToArray();
         }
 

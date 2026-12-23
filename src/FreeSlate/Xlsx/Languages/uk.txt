@@ -1,0 +1,24 @@
+# Ukrainian.
+# From no article: general.
+arrays=,:
+dates=рмдгхс
+general=Основний|Загальний|General
+colors=Чорний|Білий|Червоний|Зелений|Синій|Жовтий|Пурпуровий|Ціан
+sheet=Аркуш
+book=Книга
+table=Таблиця
+column=Стовпець
+automatic=Автоматично
+manual=Вручну
+#All=#Усі
+#Data=#Дані
+#Headers=#Заголовки
+#Totals=#Підсумки
+#This Row=#Цей рядок
+info.directory=каталог
+info.numfile=ном_файлу
+info.origin=джерело
+info.osversion=версія_ос
+info.recalc=перерах
+info.release=випуск
+info.system=система

@@ -23,7 +23,7 @@ public sealed partial class Worksheet
         }
     }
 
-    double FileWidth(int pixels) => Math.Truncate((double)pixels / Digit * 256) / 256;
+    internal double FileWidth(int pixels) => Math.Truncate((double)pixels / Digit * 256) / 256;
 
     /// <summary>The pixels of a digit of the default font, in which widths are counted.</summary>
     int Digit
@@ -140,10 +140,21 @@ public sealed partial class Worksheet
         set
         {
             Formattable("formatColumns");
+            using var drawings = HeldDrawings.Of(this, null, 0);
             var pixels = WidthPixels(value);
             SheetSections.Defaults(this, e => e.SetAttributeValue("defaultColWidth", null));
             if (pixels != DefaultPixels())
                 SheetSections.Defaults(this, e => e.SetAttributeValue("defaultColWidth", FileWidth(pixels).ToString("R", CultureInfo.InvariantCulture)));
+        }
+    }
+
+    /// <summary>The height in points of the rows that have none of their own and need no more: what the default font needs, or what the sheet says for all of them.</summary>
+    public double StandardHeight
+    {
+        get
+        {
+            Load();
+            return new Fitting(this).StandardRow * 0.75;
         }
     }
 
@@ -277,6 +288,7 @@ public sealed partial class Worksheet
     {
         Lines(first, last, Grid.Rows);
         Unprotected();
+        Refusals.Unshared(Workbook);
         if (by > 0 && Enumerable.Range(first, Math.Max(0, Math.Min(last, Cells.RowCount - 1) - first + 1)).Any(r => Cells.Row(r)?.OutlineLevel >= 7))
             throw new InvalidOperationException("An outline has no more than seven levels of groups.");
         ChangeRows(first, by > 0 ? last : Math.Min(last, Cells.RowCount - 1), row => row.OutlineLevel = (byte)Math.Clamp(row.OutlineLevel + by, 0, 7));
@@ -287,6 +299,7 @@ public sealed partial class Worksheet
     {
         Lines(first, last, Grid.Columns);
         Unprotected();
+        Refusals.Unshared(Workbook);
         var list = ColumnList.Read(this);
         if (by > 0 && list.Runs.Any(r => r.First <= last && r.Last >= first && r.Look.Level >= 7))
             throw new InvalidOperationException("An outline has no more than seven levels of groups.");
@@ -304,6 +317,7 @@ public sealed partial class Worksheet
         if (rows is < 0 or > 8 || columns is < 0 or > 8)
             throw new ArgumentOutOfRangeException(rows is < 0 or > 8 ? nameof(rows) : nameof(columns), "An outline has eight levels.");
         Unprotected();
+        using var drawings = HeldDrawings.Of(this, 0, 0);
         if (rows > 0)
         {
             var (levels, below) = (RowLevels(), SummaryBelow);
@@ -377,6 +391,7 @@ public sealed partial class Worksheet
         var levels = RowLevels();
         if (Group(levels, row, SummaryBelow) is not { Count: > 0 } group)
             throw new InvalidOperationException($"Row {row + 1} stands for no group.");
+        using var drawings = HeldDrawings.Of(this, group.Min(), null);
         var below = SummaryBelow;
         var hidden = Within(group, levels, below, r => Cells.Row(r) is { } line && (line.Flags & RowFlags.Collapsed) != 0);
         foreach (var r in group)
@@ -395,6 +410,7 @@ public sealed partial class Worksheet
         var levels = ColumnLevels(list);
         if (Group(levels, column, SummaryRight) is not { Count: > 0 } group)
             throw new InvalidOperationException($"Column {new CellRef(0, column).ToString().TrimEnd('1')} stands for no group.");
+        using var drawings = HeldDrawings.Of(this, null, group.Min());
         var hidden = Within(group, levels, SummaryRight, c => list[c].Collapsed);
         var usual = DefaultWidth;
         foreach (var c in group)
@@ -427,6 +443,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Unprotected();
+        Refusals.Unshared(Workbook);
         ChangeRows(range.Row, Math.Min(range.LastRow, Cells.RowCount - 1), row => (row.OutlineLevel, row.Flags) = (0, row.Flags & ~RowFlags.Collapsed));
         ChangeColumns(range.Column, range.LastColumn, look => look with { Level = 0, Collapsed = false });
         SheetSections.OutlineDepth(this, rows: true);
@@ -497,6 +514,7 @@ public sealed partial class Worksheet
         Checked(range);
         RangeEditor.Ready(this);
         Unprotected();
+        Refusals.Unshared(Workbook);
         if (Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, this) && t.Range.Intersects(range)))
             throw new InvalidOperationException(Refusals.Table);
         RangeEditor.Refuse(this, range, merges: false, contents: true);
@@ -614,6 +632,7 @@ public sealed partial class Worksheet
         Checked(range);
         RangeEditor.Ready(this);
         Unprotected();
+        Refusals.Unshared(Workbook);
         RangeEditor.Unmerge(this, range.Intersects);
         MarkupChanged();
         Touch();
@@ -645,6 +664,7 @@ public sealed partial class Worksheet
     void ChangeColumns(int first, int last, Func<ColumnLook, ColumnLook> change)
     {
         RangeEditor.Ready(this);
+        using var drawings = HeldDrawings.Of(this, null, first);
         var list = ColumnList.Read(this);
         list.Change(first, last, change);
         list.Write();
@@ -653,6 +673,7 @@ public sealed partial class Worksheet
     void ChangeRows(int first, int last, Action<OwnRow> change, bool keep = false)
     {
         RangeEditor.Ready(this);
+        using var drawings = HeldDrawings.Of(this, first, null);
         for (var r = first; r <= last; r++)
         {
             change(Cells.EnsureRow(r));

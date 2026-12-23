@@ -336,7 +336,8 @@ sealed partial class ProcedureCompiler
                 }
                 if (other.BaseType?.Find(name) is { } inherited)
                     return Called(new CallTarget(place) { Member = inherited, Object = target });
-                if (other.BaseType?.IsExtensible == true)
+                // A document's module is closed, whatever its object allows elsewhere.
+                if (other is { IsDocument: false, BaseType.IsExtensible: true })
                     return Called(new CallTarget(place) { Name = name, Object = target });
                 break;
             case VbaType host:

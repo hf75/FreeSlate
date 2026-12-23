@@ -21,6 +21,25 @@ public enum VbaMemberKinds : byte
     Event = 16,
 }
 
+/// <summary>How far a host does what a member does in the program whose library it belongs to.</summary>
+public enum VbaSupport : byte
+{
+    /// <summary>It does it.</summary>
+    Works,
+
+    /// <summary>
+    /// There is nothing here it could act on, a printer or the program's window: it answers as that program does, keeps what it is given, and
+    /// nothing else happens.
+    /// </summary>
+    Harmless,
+
+    /// <summary>The host does not do it: a program that comes to it gets error 445.</summary>
+    Refused,
+
+    /// <summary>The same, and nobody described it: it is known by the listing of its library alone (<see cref="VbaLibrary.Declares"/>).</summary>
+    Missing,
+}
+
 /// <summary>A parameter of a member or a procedure.</summary>
 public sealed class VbaParameter
 {
@@ -113,7 +132,13 @@ public sealed class VbaTypeMember
     public bool IsHidden { get; internal set; }
 
     /// <summary>Whether the host does it; a program that comes to one it does not do gets error 445.</summary>
-    public bool IsSupported { get; internal set; } = true;
+    public bool IsSupported => Support < VbaSupport.Refused;
+
+    /// <summary>How far the host does it.</summary>
+    public VbaSupport Support { get; internal set; }
+
+    /// <summary>What can be done with it in the program whose library it is and not here: a property that can only be read here.</summary>
+    public VbaMemberKinds Lacking { get; internal set; }
 
     /// <summary>The parameters; of a property the one for the value it is given is not among them.</summary>
     public IReadOnlyList<VbaParameter> Parameters => Read().Parameters;
@@ -221,12 +246,11 @@ abstract class MemberCall
     }
 }
 
-/// <summary>A member that is only named.</summary>
-sealed class UnsupportedCall : MemberCall
+/// <summary>A member that is only named: the error tells which, and why where there is a reason.</summary>
+sealed class UnsupportedCall(VbaTypeMember member, string? reason) : MemberCall
 {
-    public static readonly UnsupportedCall Instance = new();
-
-    public override bool Invoke(VbaObject? target, in VbaArguments arguments, out VbaValue result, out ValueTask<VbaValue> waiting) => throw VbaErrors.Raise(VbaErrors.NoSuchAction);
+    public override bool Invoke(VbaObject? target, in VbaArguments arguments, out VbaValue result, out ValueTask<VbaValue> waiting) =>
+        throw new VbaException(VbaErrors.NoSuchAction, $"{VbaErrors.Text(VbaErrors.NoSuchAction)}: {member.DeclaringType.Name}.{member.Name} {reason ?? "is not done here"}.");
 }
 
 sealed class GetCall<T>(Func<T, VbaValue> call) : MemberCall where T : class

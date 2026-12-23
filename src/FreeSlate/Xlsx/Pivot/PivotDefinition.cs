@@ -97,6 +97,9 @@ sealed class FieldDefinition
     public bool ShowDropDown = true;
     public int? NumberFormatId;
 
+    /// <summary>The caption of the automatic subtotals in place of Excel's word (subtotalCaption); each "?" in it stands for the item.</summary>
+    public string? SubtotalCaption;
+
     /// <summary>The subtotal functions shown beside the automatic one, in Excel's order.</summary>
     public List<PivotFunction> Subtotals = [];
 
@@ -193,11 +196,34 @@ sealed class PivotDefinition
     public bool ShowEmptyColumn;
     public int PageWrap;
     public bool PageOverThenDown;
+
+    /// <summary>The rows and columns of filters above the table: so many below each other as the table says, or beside each other, then the next column or row of them begins (measured: make p8, "filters …").</summary>
+    public (int Rows, int Columns) FilterRoom
+    {
+        get
+        {
+            var (count, line) = (PageFields.Count, FilterLine);
+            var lines = (count + line - 1) / line;
+            return PageOverThenDown ? (lines, Math.Min(count, line)) : (Math.Min(count, line), lines);
+        }
+    }
+
+    /// <summary>Where a filter stands among those above the table: rows down, columns of filters across.</summary>
+    public (int Down, int Across) FilterPlace(int index) => PageOverThenDown ? (index / FilterLine, index % FilterLine) : (index % FilterLine, index / FilterLine);
+
+    int FilterLine => PageWrap > 0 ? PageWrap : Math.Max(1, PageFields.Count);
+
+    /// <summary>Whether the headers are printed on each page as titles, and whether the outer labels are repeated on each.</summary>
+    public bool FieldPrintTitles;
+    public bool ItemPrintTitles;
     public bool ShowItems = true;
 
     /// <summary>Whether items have buttons that open and close what lies inside them, and whether these are printed.</summary>
     public bool ShowDrill = true;
     public bool PrintDrill;
+
+    /// <summary>Whether the formats of the table's parts are kept when the table is laid out anew.</summary>
+    public bool PreserveFormatting = true;
 
     /// <summary>The filters of labels, dates and values, in their order.</summary>
     public List<FilterDefinition> Filters = [];
@@ -241,9 +267,12 @@ sealed class PivotDefinition
             ShowEmptyColumn = PivotMarkup.Flag(root, "showEmptyCol", false),
             PageWrap = PivotMarkup.Int(root, "pageWrap") ?? 0,
             PageOverThenDown = PivotMarkup.Flag(root, "pageOverThenDown", false),
+            FieldPrintTitles = PivotMarkup.Flag(root, "fieldPrintTitles", false),
+            ItemPrintTitles = PivotMarkup.Flag(root, "itemPrintTitles", false),
             ShowItems = PivotMarkup.Flag(root, "showItems", true),
             ShowDrill = PivotMarkup.Flag(root, "showDrill", true),
             PrintDrill = PivotMarkup.Flag(root, "printDrill", false),
+            PreserveFormatting = PivotMarkup.Flag(root, "preserveFormatting", true),
         };
         if (root.Element(main + "location") is { } location)
         {
@@ -316,6 +345,7 @@ sealed class PivotDefinition
             ShowDropDown = PivotMarkup.Flag(element, "showDropDowns", true),
             NumberFormatId = PivotMarkup.Int(element, "numFmtId"),
             SortType = (string?)element.Attribute("sortType") ?? "manual",
+            SubtotalCaption = PivotMarkup.Decode((string?)element.Attribute("subtotalCaption")),
         };
         field.Subtotals = SubtotalsOf(element);
         foreach (var ext in element.Element(main + "extLst")?.Elements() ?? [])

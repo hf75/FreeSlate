@@ -24,7 +24,7 @@ static class FilterColumns
 
     // ---------------------------------------------------------------- making
 
-    public static XElement Make(Worksheet sheet, RangeRef area, int colId, ColumnFilter criteria)
+    public static XElement Make(Worksheet sheet, RangeRef area, int colId, ColumnFilter criteria, bool inTable = false)
     {
         var main = XNamespace.Get(sheet.MainNamespace);
         var column = new XElement(main + "filterColumn", new XAttribute("colId", colId.ToString(CultureInfo.InvariantCulture)));
@@ -65,7 +65,8 @@ static class FilterColumns
                 column.Add(new XElement(main + "colorFilter", new XAttribute("dxfId", ColorFormats.FilterFont(sheet.Workbook, criteria.Color)), new XAttribute("cellColor", "0")));
                 break;
             default:
-                throw new NotSupportedException("Filtering by the icons of formats by condition is still to come.");
+                column.Add(IconMarkup.Filter(main, criteria.IconSet, criteria.Icon, inTable));
+                break;
         }
         return column;
 
@@ -116,7 +117,7 @@ static class FilterColumns
     }
 
     /// <summary>A date group as files write it: its parts down to its own, then its grouping.</summary>
-    static XElement Item(XNamespace ns, DateGroup group)
+    internal static XElement Item(XNamespace ns, DateGroup group)
     {
         var (date, level) = (group.Date, group.Grouping);
         var item = new XElement(ns + "dateGroupItem", new XAttribute("year", date.Year.ToString(CultureInfo.InvariantCulture)));
@@ -263,6 +264,9 @@ static class FilterColumns
 
     internal static string DynamicName(DynamicFilter filter) => DynamicNames[(int)filter];
 
+    /// <summary>The period or average a name in files stands for; null for a name of none.</summary>
+    internal static DynamicFilter? DynamicKind(string name) => Array.IndexOf(DynamicNames, name) is >= 0 and var index ? (DynamicFilter)index : null;
+
     // ---------------------------------------------------------------- testing
 
     /// <summary>
@@ -287,7 +291,9 @@ static class FilterColumns
                 case "colorFilter":
                     return ColorTest(sheet, column, child);
                 case "iconFilter":
-                    throw new NotSupportedException("Filtering by the icons of formats by condition is still to come.");
+                    return IconMarkup.Test(sheet, column, child);
+                case "AlternateContent" when IconMarkup.Chosen(child) is { } chosen:
+                    return Test(sheet, area, column, chosen);
                 case "extLst":
                     foreach (var ext in child.Elements().Where(e => e.Name.LocalName == "ext"))
                     {
@@ -304,7 +310,8 @@ static class FilterColumns
     /// <summary>
     /// A values filter: the cells shown as one of the values, in their number formats and the workbook's language,
     /// letters in either case alike (measured: 1,50 keeps 1.5 shown with 0.00 in German, WAHR keeps TRUE, 1.50 and TRUE
-    /// keep nothing there; apple keeps apple, not apple pie); empty cells where blank is set; dates in the groups.
+    /// keep nothing there; apple keeps apple, not apple pie), blanks around the text left out (East keeps "  East", and a
+    /// cell of blanks alone is an empty one); empty cells where blank is set; dates in the groups.
     /// </summary>
     static Func<int, bool> ValuesTest(Worksheet sheet, int column, XElement filters)
     {
@@ -316,18 +323,18 @@ static class FilterColumns
         foreach (var child in filters.Elements())
         {
             if (child.Name.LocalName == "filter" && (string?)child.Attribute("val") is { } value)
-                values.Add(value);
+                values.Add(value.Trim(' '));
             else if (child.Name.LocalName == "dateGroupItem" && Group(child) is { } group)
                 groups.Add(group);
         }
         return row =>
         {
             var value = sheet[row, column];
-            if (value.IsEmpty || value.IsText && value.Text.Length == 0)
+            if (value.IsEmpty || value.IsText && value.Text.AsSpan().Trim(' ').Length == 0)
                 return blanks;
             if (values.Count > 0)
             {
-                var shown = sheet.Style(row, column).NumberFormat(culture).Format(value, culture, book.Date1904).Text;
+                var shown = sheet.Style(row, column).NumberFormat(culture).Format(value, culture, book.Date1904).Text.Trim(' ');
                 foreach (var text in values)
                 {
                     if (text.Length == shown.Length && culture.SameStretch(text, shown))
@@ -557,7 +564,7 @@ static class FilterColumns
     /// The days of a period counted from today, its first and the first after it (measured on Monday 2026-12-21: this
     /// week from Sunday 46376 to 46383, this quarter 46296 to 46388, the year to date 46023 to 46378).
     /// </summary>
-    static (int From, int To) Period(Workbook book, DynamicFilter kind)
+    internal static (int From, int To) Period(Workbook book, DynamicFilter kind)
     {
         var now = book.Clock?.Invoke() ?? DateTime.Now;
         var date1904 = book.Date1904;
@@ -599,7 +606,8 @@ static class FilterColumns
     /// <summary>
     /// A filter by a color: the cells filled with the color of the differential format's fill, or without a fill where
     /// it has none; with cellColor="0" the cells whose font has that color, or the automatic color (the Normal font's,
-    /// measured: cells of the Normal font are kept by the automatic color).
+    /// measured: cells of the Normal font are kept by the automatic color). The colors are those the cells show
+    /// (<see cref="Sorter.FillColor"/>).
     /// </summary>
     static Func<int, bool>? ColorTest(Worksheet sheet, int column, XElement filter)
     {

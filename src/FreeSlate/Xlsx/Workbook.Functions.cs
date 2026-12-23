@@ -6,7 +6,7 @@ namespace FreeSlate;
 public sealed partial class Workbook
 {
     /// <summary>The host's functions by name, as given.</summary>
-    Dictionary<string, (string Name, HostFunction Function)>? hostFunctions;
+    Dictionary<string, (string Name, HostFunction Function, string? Group)>? hostFunctions;
 
     /// <summary>The names of functions Excel does not have, as formulas typed into the workbook wrote them first.</summary>
     Dictionary<string, string>? spellings;
@@ -18,14 +18,15 @@ public sealed partial class Workbook
     /// writes the names of a macro's functions as the macro has them. A function given before under the name is
     /// replaced. The seam through which an interpreter of macros gives formulas its functions.
     /// </summary>
+    /// <param name="group">The group it is listed in (<see cref="WorksheetFunctions"/>): one of Excel's by its English name ("Financial"), or one of the application's own.</param>
     /// <exception cref="ArgumentException">The name is no name a function can have.</exception>
-    public void RegisterFunction(string name, HostFunction function)
+    public void RegisterFunction(string name, HostFunction function, string? group = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(function);
         if (!FunctionName(name))
             throw new ArgumentException($"'{name}' is no name of a function.", nameof(name));
-        (hostFunctions ??= new Dictionary<string, (string, HostFunction)>(StringComparer.OrdinalIgnoreCase))[name] = (name, function);
+        (hostFunctions ??= new Dictionary<string, (string, HostFunction, string?)>(StringComparer.OrdinalIgnoreCase))[name] = (name, function, group);
         Calculator.Register(name, Hosted(function));
         Edited();
     }
@@ -53,7 +54,7 @@ public sealed partial class Workbook
     /// those the application registered. What an application offers its user to choose from.
     /// </summary>
     public IReadOnlyList<FunctionDescription> WorksheetFunctions =>
-        hostFunctions == null ? Culture.Functions : [.. Culture.Functions.Concat(hostFunctions.Values.Select(f => Described(f.Name))).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)];
+        hostFunctions == null ? Culture.Functions : [.. Culture.Functions.Concat(hostFunctions.Values.Select(f => Described(f.Name, f.Group))).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>A function by its name in the workbook's language or in English; null for a name the workbook does not know.</summary>
     public FunctionDescription? WorksheetFunction(string name)
@@ -61,10 +62,10 @@ public sealed partial class Workbook
         ArgumentNullException.ThrowIfNull(name);
         name = Functions.Plain(name);
         return Culture.Functions.Find(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? Culture.Functions.Find(f => f.EnglishName.Equals(name, StringComparison.OrdinalIgnoreCase))
-               ?? (hostFunctions != null && hostFunctions.TryGetValue(name, out var hosted) ? Described(hosted.Name) : null);
+               ?? (hostFunctions != null && hostFunctions.TryGetValue(name, out var hosted) ? Described(hosted.Name, hosted.Group) : null);
     }
 
-    FunctionDescription Described(string name) => new(name, name, FunctionCategory.Host, true, 0, 255, false, true, [], Culture.ListSeparator);
+    FunctionDescription Described(string name, string? group) => new(name, name, Listed(group).Category, true, 0, 255, false, true, [], Culture.ListSeparator) { Group = Listed(group).Group };
 
     /// <summary>
     /// How formulas typed into the workbook write the name of a function Excel does not have: a function of the host's
