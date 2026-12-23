@@ -1929,9 +1929,9 @@ areas:
           Repeat and Release what the mouse does, with the open drop-down list among it; the values go to the linked
           cell and come from it. They go along with rows, columns, cells and sheets and stand in groups, in their
           order among the shapes. Checked by make 25-controls, small controls, places, groups and copies, and the
-          windows and pages of o-controls and o-objects (1,311 of 1,383 and 2,802 of 3,221 tiles as Excel's). Decided
-          without measuring: how far an arrow and a click into the trough step, how a pressed control and an open list
-          look.
+          windows and pages of o-controls, o-objects and, on sheets from right to left, o-turned (1,311 of 1,383,
+          2,827 of 3,221 and 1,481 of 1,704 tiles as Excel's). Decided without measuring: how far an arrow and a
+          click into the trough step, how a pressed control and an open list look.
         office: >-
           Of the three copies Excel reads the place, the placement, the lock, whether it prints and is enabled, the
           alternative text and the macro from <control>, the value, the linked cell, the ranges and the limits from
@@ -1943,7 +1943,10 @@ areas:
           30000, and the least may be greater than the greatest. Option buttons that lie wholly in the same group box
           belong together, and all others of the sheet; the link stands on the first of them. Entries come from the
           first column of the range alone. On paper all controls but spinners have one flat look, whatever they have
-          on the screen, as pictures of 200 pixels to the inch with their texts over them.
+          on the screen, as pictures of 200 pixels to the inch with their texts over them. On a sheet from right to
+          left the signs of check boxes and option buttons and the titles of group boxes stand at the right, the bars
+          of lists and the buttons of drop-down lists at the left, and entries end at the right edge; labels, buttons
+          and spinners are as elsewhere, and so are scroll bars on the screen, but on paper they run the other way.
 
       - id: control.assignedMacros
         title: Macros assigned to objects
@@ -2376,7 +2379,8 @@ areas:
           turned by a quarter; it lies where the uppermost of them lay, moves and grows with its cells and is called
           by its number less one. Stretched, a member lying across takes the factor of the group's width for its
           height. The placement and the lock of a member cannot be set. A member deleted refits the group, and the
-          last one left stands on the sheet itself. A group with a chart or a control in it cannot be turned.
+          last one left stands on the sheet itself. A group with a chart or a control in it cannot be turned. A sheet
+          from right to left turns a group as a whole: what lies in it keeps its place there.
 
       - id: drawing.graphicFrames
         title: Charts and other framed graphics on a sheet

@@ -164,11 +164,12 @@ sealed partial class ControlPainter
             }
             items.AddRange(drawn);
         }
-        Rect(x0, y0, from - x0, width, Black);
-        Rect(to, y0, x1 - to, width, Black);
-        Rect(x0, y1 - width, x1 - x0, width, Black);
-        Rect(x0, y0, width, y1 - y0, Black);
-        // On a sheet from right to left the picture ends within that line.
+        // On a sheet from right to left the picture lies a little further right, and ends within its last line.
+        var shift = turned ? 2 * Fine : 0;
+        Rect(x0 + shift, y0, from - x0, width, Black);
+        Rect(to + shift, y0, x1 - to - shift, width, Black);
+        Rect(x0 + shift, y1 - width, x1 - x0 - shift, width, Black);
+        Rect(x0 + shift, y0, width, y1 - y0, Black);
         Rect(x1 - (turned ? Fine : width), y0, turned ? Fine : width, y1 - y0, turned ? Faint : Black);
     }
 
@@ -176,8 +177,8 @@ sealed partial class ControlPainter
     void Rooms(double x, double y, double width, double height)
     {
         Rect(x, y, width, height, White);
-        Outline(x, y, x + width, y + height, Fine, Dark);
-        Outline(x + Fine, y + Fine, x + width - Fine, y + height - Fine, Fine, Shadow);
+        Outline(x, y, x + width, y + height, 2 * Fine, Dark);
+        Outline(x + 2 * Fine, y + 2 * Fine, x + width - 2 * Fine, y + height - 2 * Fine, 1.5 * Fine, Shadow);
     }
 
     void PrintList()
@@ -198,7 +199,7 @@ sealed partial class ControlPainter
         {
             var y = y0 + i * pitch;
             var laid = new List<SceneItem>();
-            Entry(entries[first + i], x0 + 5 * zoom, y, pitch, null, laid);
+            Entry(entries[first + i], x0 + (turned ? 4.4 : 5) * zoom, y, pitch, null, laid);
             if (chosen.Contains(first + i + 1))
             {
                 // The frame leaves out the text's place.
@@ -228,8 +229,9 @@ sealed partial class ControlPainter
         var at = y0 + arrow + (room - length) * first / (entries.Count - shown);
         Rect(from, y0 + arrow, wide, room, Trough);
         Rect(from, at, wide, length, Face);
-        Rect(from, at + length - Fine, wide, Fine, Between);
-        Rect(to - Fine, at, Fine, length, Between);
+        var (edge, line) = turned ? (3 * Fine, Shadow) : (Fine, Between);
+        Rect(from, at + length - edge, wide, edge, line);
+        Rect(to - edge, at, edge, length, line);
     }
 
     void PrintDrop()
@@ -241,12 +243,12 @@ sealed partial class ControlPainter
         if (control.Value is > 0 and var chosen && chosen <= entries.Count)
         {
             var drawn = new List<SceneItem>();
-            Entry(entries[chosen - 1], x0 + 5 * zoom, y0 + zoom, y1 - y0, null, drawn);
+            Entry(entries[chosen - 1], x0 + (turned ? 4.4 : 5) * zoom, y0 + zoom, y1 - y0, null, drawn);
             items.Add(new ClipItem(Turned(x0, button - x0) * pt, y0 * pt, (button - x0) * pt, (y1 - y0) * pt, drawn));
         }
         Rect(Turned(button, x1 - Fine - button), y0 + Fine, x1 - Fine - button, y1 - y0 - 2 * Fine, Face);
         if (turned)
-            Rect(x0 + x1 - button, y0, 1.5 * Fine, y1 - y0, Shadow);
+            Rect(x0 + x1 - button - Fine, y0, 3 * Fine, y1 - y0, Shadow);
         Arrow(Turned(button, x1 - button), y0, x1 - button, y1 - y0, up: false);
     }
 
@@ -259,6 +261,8 @@ sealed partial class ControlPainter
             Rooms(x0, y0, x1 - x0, y1 - y0);
         else
             Rect(x0, y0, x1 - x0, y1 - y0, White);
+        // The light and the dark line where it stands.
+        var (light, dark, line) = turned ? (1, 3, Shadow) : (2, 1, Between);
         if (control.Horizontal)
         {
             // It alone runs the other way on a sheet from right to left, which it does not on the screen.
@@ -271,8 +275,8 @@ sealed partial class ControlPainter
             Rect(start, y0, room, Fine, Rim);
             Rect(start, y1 - Fine, room, Fine, Rim);
             var at = start + (room - 3 * Fine) * share;
-            Rect(at, y0, 2 * Fine, y1 - y0, White);
-            Rect(at + 2 * Fine, y0, Fine, y1 - y0, Between);
+            Rect(at, y0, light * Fine, y1 - y0, White);
+            Rect(at + light * Fine, y0, dark * Fine, y1 - y0, line);
         }
         else
         {
@@ -284,8 +288,8 @@ sealed partial class ControlPainter
             Rect(x0, start, Fine, room, Rim);
             Rect(x1 - Fine, start, Fine, room, Rim);
             var at = start + (room - 3 * Fine) * share;
-            Rect(x0, at, x1 - x0, 2 * Fine, White);
-            Rect(x0, at + 2 * Fine, x1 - x0, Fine, Between);
+            Rect(x0, at, x1 - x0, light * Fine, White);
+            Rect(x0, at + light * Fine, x1 - x0, dark * Fine, line);
         }
     }
 }

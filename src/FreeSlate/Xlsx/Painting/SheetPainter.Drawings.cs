@@ -41,7 +41,9 @@ abstract partial class SheetPainter
             if (double.IsNaN(left + top + right + bottom) || anchor.Covers(left, top, right, bottom) is var covers && (covers.Right < pageLeft || covers.Left > pageRight || covers.Bottom < pageTop || covers.Top > pageBottom))
                 continue;
             right = Math.Max(left, right);
-            var (x, width) = (Turned(device, flow, anchor, rows, ys, columns, xs, Shift, left, right) + DrawingsAside, right - left);
+            // A line to sign on, which stands in the VML alone, is not moved aside (o-turned).
+            var aside = flow.FromRight && anchor.Kept is { Kind: KeptKind.Picture } ? 1 : DrawingsAside;
+            var (x, width) = (Turned(device, flow, anchor, rows, ys, columns, xs, Shift, left, right) + aside, right - left);
             List<SceneItem> drawn = [];
             if (anchor.Kept is { Kind: KeptKind.Control } control)
                 drawn = ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), x, top, x + width, bottom);
