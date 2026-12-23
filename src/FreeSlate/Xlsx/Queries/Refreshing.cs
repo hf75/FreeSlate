@@ -99,15 +99,25 @@ static class Refreshing
     /// </summary>
     public static T Wait<T>(Func<Task<T>> work)
     {
-        var context = SynchronizationContext.Current;
+        var (context, before) = (SynchronizationContext.Current, waiting.Value);
         SynchronizationContext.SetSynchronizationContext(null);
+        waiting.Value = true;
         try
         {
             return work().GetAwaiter().GetResult();
         }
         finally
         {
+            waiting.Value = before;
             SynchronizationContext.SetSynchronizationContext(context);
         }
     }
+
+    static readonly AsyncLocal<bool> waiting = new();
+
+    /// <summary>
+    /// Whether a thread waits for what is done here: then it may as well wait where a query asks a source, and the query is
+    /// evaluated once, not again for each answer.
+    /// </summary>
+    public static bool IsWaiting => waiting.Value;
 }

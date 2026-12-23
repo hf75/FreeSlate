@@ -24,7 +24,7 @@ static class ConnectorSource
         }
         to.Function("Function.IsDataSource", "(function as function) as logical", c => MLogical.Of(c[0] is LibraryFunction function && names.Contains(function.Name)));
         to.Function("Value.NativeQuery", "(target as any, query as text, optional parameters as any, optional options as nullable record) as any", c =>
-            ViewedTable.Asked(c[0])?.Ask("OnNativeQuery", c[1], c[2], c[3]) ?? c.Ask(MNull.Value, h => h.NativeQuery(c[0], c.Text(1), c[2], c[3]))
+            ViewedTable.Asked(c[0])?.Ask("OnNativeQuery", c[1], c[2], c[3]) ?? c.Ask(MNull.Value, NativeKey(c), (h, cancel) => h.NativeQuery(c[0], c.Text(1), c[2], c[3], cancel))
                 ?? throw MException.Expression("The value takes no queries in a language of its own.", c[0]));
         to.Function("Resource.Access", "(resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any", c =>
             throw new MException("DataSource.Error", "There is no access to the source.", c.Self));
@@ -58,6 +58,10 @@ static class ConnectorSource
         return values;
     }
 
+    /// <summary>What makes two queries in a source's own language the same: the source, where it is the one a connector gave in this run, and what it is asked.</summary>
+    static string? NativeKey(Call call) =>
+        call.Engine.Answers.KeyOf(call[0]) is { } source && Asking.Key(call.Function, call[1], call[2], call[3]) is { } asked ? source + "\n" + asked : null;
+
     static MValue Connected(Call call)
     {
         for (var i = 0; i < call.Arguments.Length; i++)
@@ -65,7 +69,7 @@ static class ConnectorSource
             if (call[i] is MRecord)
                 call.Options(i);
         }
-        var value = call.Ask(MNull.Value, h => h.Connect(call.Function, call.Arguments)) ?? throw new InvalidOperationException($"The host gave nothing for {call.Function}.");
+        var value = call.Ask(MNull.Value, Asking.Key(call.Function, call.Arguments), (h, cancel) => h.Connect(call.Function, call.Arguments, cancel)) ?? throw new InvalidOperationException($"The host gave nothing for {call.Function}.");
         var result = ((MFunction)call.Self).Signature.Result;
         return result.Accepts(value) ? value : throw MException.NotOfType(value, result);
     }

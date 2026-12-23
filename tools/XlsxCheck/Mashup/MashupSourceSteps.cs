@@ -14,13 +14,13 @@ public sealed class MashupSourceSteps : SmallSteps
         public List<string> Said { get; } = [];
         public Func<MashupRequest, MashupResponse> Answer { get; set; } = _ => new MashupResponse(Encoding.UTF8.GetBytes("hello")) { Headers = [KeyValuePair.Create("content-type", "Text/Plain; charset=utf-8"), KeyValuePair.Create("X-Own", "1")] };
 
-        public MashupResponse Send(MashupRequest request)
+        public ValueTask<MashupResponse> Send(MashupRequest request, CancellationToken cancel)
         {
             Asked.Add(request);
-            return Answer(request);
+            return new(Answer(request));
         }
 
-        public byte[] ReadFile(string path) => path == @"C:\data\a.csv" ? "a,b\r\n1,2\r\n"u8.ToArray() : throw new FileNotFoundException("There is no such file.", path);
+        public ValueTask<byte[]> ReadFile(string path, CancellationToken cancel) => path == @"C:\data\a.csv" ? new("a,b\r\n1,2\r\n"u8.ToArray()) : throw new FileNotFoundException("There is no such file.", path);
 
         MTable Table(string name)
         {
@@ -28,16 +28,16 @@ public sealed class MashupSourceSteps : SmallSteps
             return MashupTables.Of([new("Id", typeof(int), false), new("Name", typeof(string)), new("Since", typeof(DateOnly))], [[1, "Ann", new DateOnly(2024, 1, 2)], [2, null, null]], "Id");
         }
 
-        public MValue Connect(string function, IReadOnlyList<MValue> arguments)
+        public ValueTask<MValue> Connect(string function, IReadOnlyList<MValue> arguments, CancellationToken cancel)
         {
             Said.Add($"{function} {string.Join(", ", arguments.Select(a => (a as MText)?.Text ?? "-"))}");
-            return function == "Sql.Database" ? MashupTables.Database([("dbo", "Customers", () => Table("Customers")), ("dbo", "Orders", () => Table("Orders"))]) : throw IMashupHost.Refused(function);
+            return function == "Sql.Database" ? new(MashupTables.Database([("dbo", "Customers", () => Table("Customers")), ("dbo", "Orders", () => Table("Orders"))])) : throw IMashupHost.Refused(function);
         }
 
-        public MValue? NativeQuery(MValue target, string query, MValue parameters, MValue options)
+        public ValueTask<MValue?> NativeQuery(MValue target, string query, MValue parameters, MValue options, CancellationToken cancel)
         {
             Said.Add(query);
-            return target is MTable ? MashupTables.Of([new("n", typeof(decimal))], [[1.5m]]) : null;
+            return new(target is MTable ? MashupTables.Of([new("n", typeof(decimal))], [[1.5m]]) : null);
         }
     }
 

@@ -1,3 +1,4 @@
+using FreeSlate.Mashup;
 using FreeSlate.Xlsx.Pivot;
 using FreeSlate.Xlsx.Queries;
 
@@ -11,6 +12,10 @@ public sealed partial class Workbook
     /// workbook as it is now; then their rows are put down; then the tables of the data model are filled anew, with the pivot
     /// tables on it, and the pivot tables over data of the workbook are refreshed, new rows among it.
     /// </summary>
+    /// <remarks>
+    /// While a source answers the thread is the program's: a query whose answer is on its way is evaluated again once it
+    /// is there. The queries wait side by side, and what several of them ask for is asked for once.
+    /// </remarks>
     /// <param name="options">What to do beside; null for nothing.</param>
     /// <param name="cancel">Ends the refresh while the sources are asked: nothing is changed then.</param>
     /// <returns>
@@ -21,17 +26,17 @@ public sealed partial class Workbook
     {
         // Queries read what the workbook's formulas give.
         Recalculate();
-        var answers = new List<Fetched>();
-        foreach (var connection in Connections.Where(options?.Which ?? (c => c.RefreshWithAll)).Where(Refreshing.Fills).ToList())
+        var said = new MashupAnswers(Refreshing.IsWaiting);
+        var answers = await Fetching.Fetch(this, Connections.Where(options?.Which ?? (c => c.RefreshWithAll)).Where(Refreshing.Fills).ToList(), said, c => c.QueryName != null, connection =>
         {
             options?.Progress?.Report(connection);
-            answers.Add(await Fetching.Fetch(connection, cancel).ConfigureAwait(true));
-        }
+            return Fetching.Fetch(connection, said, cancel);
+        }).ConfigureAwait(true);
         // The tables of the data model: all, or those of the connections asked for.
         List<Xlsx.Model.ModelTable> modeled = [];
         if (HasModel)
             modeled = [.. (options?.Which is { } which ? Connections.Where(which).SelectMany(ModelLoading.Tables) : Model.Tables.Where(t => t.SourceKind is Xlsx.Model.ModelSourceKind.Worksheet or Xlsx.Model.ModelSourceKind.Query)).Distinct()];
-        var rows = await ModelLoading.Fetch(this, modeled, options, cancel).ConfigureAwait(true);
+        var rows = await ModelLoading.Fetch(this, modeled, options, said, cancel).ConfigureAwait(true);
         cancel.ThrowIfCancellationRequested();
         if (options?.Step is { } step)
             History.Begin(step);

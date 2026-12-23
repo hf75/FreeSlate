@@ -19,6 +19,9 @@ static class DeepStack
     [ThreadStatic]
     static int threads;
 
+    /// <summary>Whether the work goes on in another thread than it began in.</summary>
+    public static bool IsElsewhere => threads > 0;
+
     /// <summary>Whether so little of the stack is left that the work should go on elsewhere.</summary>
     public static bool IsLow => !RuntimeHelpers.TryEnsureSufficientExecutionStack();
 

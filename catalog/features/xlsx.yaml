@@ -4870,7 +4870,11 @@ areas:
           Workbook.Queries.Evaluator takes another evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck
           make`, `XlsxCheck small queries`, `small refreshing` and `small m-refresh`, `XlsxCheck queries excel`, in which
           Excel lists and refreshes the queries of the engine's files, and `XlsxCheck queries --damage`. Loading
-          into the data model is Queries/ModelLoading; a query waits for its sources, which a browser cannot.
+          into the data model is Queries/ModelLoading. RefreshAsync and LoadAsync never wait in the thread: where a
+          source answers late the evaluation is given up, the answer awaited and the query evaluated again with it at
+          hand (MashupEngine.RunAsync, Mashup/Sources/MashupAnswers); the queries of a refresh wait side by side, what
+          several of them want is asked for once, and rows that lead to a file or address each ask for up to 32 at a time
+          (Sources/Ahead). Checked by `XlsxCheck small waiting`, whose source answers on the thread that asks.
         office: >-
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal

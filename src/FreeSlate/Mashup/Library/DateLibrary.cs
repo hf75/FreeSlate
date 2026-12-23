@@ -411,11 +411,11 @@ static class DateLibrary
 
     static void Nows(LibraryBuilder to)
     {
-        to.Function("DateTime.LocalNow", "() as datetime", c => new MDateTime(TimeZoneInfo.ConvertTime(c.Engine.Host.Now, c.Engine.Host.TimeZone).DateTime));
+        to.Function("DateTime.LocalNow", "() as datetime", c => new MDateTime(TimeZoneInfo.ConvertTime(c.Engine.Clock, c.Engine.Host.TimeZone).DateTime));
         to.Function("DateTime.FixedLocalNow", "() as datetime", c => new MDateTime(LocalNow(c.Engine).DateTime));
-        to.Function("DateTimeZone.LocalNow", "() as datetimezone", c => new MDateTimeZone(TimeZoneInfo.ConvertTime(c.Engine.Host.Now, c.Engine.Host.TimeZone)));
+        to.Function("DateTimeZone.LocalNow", "() as datetimezone", c => new MDateTimeZone(TimeZoneInfo.ConvertTime(c.Engine.Clock, c.Engine.Host.TimeZone)));
         to.Function("DateTimeZone.FixedLocalNow", "() as datetimezone", c => new MDateTimeZone(LocalNow(c.Engine)));
-        to.Function("DateTimeZone.UtcNow", "() as datetimezone", c => new MDateTimeZone(c.Engine.Host.Now.ToUniversalTime()));
+        to.Function("DateTimeZone.UtcNow", "() as datetimezone", c => new MDateTimeZone(c.Engine.Clock.ToUniversalTime()));
         to.Function("DateTimeZone.FixedUtcNow", "() as datetimezone", c => new MDateTimeZone(c.Engine.Now.ToUniversalTime()));
         to.Function("DateTimeZone.ToLocal", "(dateTimeZone as nullable datetimezone) as nullable datetimezone", c => c[0] is MDateTimeZone moment ? new MDateTimeZone(Local(c.Engine, moment)) : MNull.Value);
         to.Function("DateTimeZone.ToUtc", "(dateTimeZone as nullable datetimezone) as nullable datetimezone", c => c[0] is MDateTimeZone moment ? new MDateTimeZone(moment.Moment.ToUniversalTime()) : MNull.Value);

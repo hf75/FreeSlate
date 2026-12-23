@@ -150,7 +150,7 @@ static class TextLibrary
 
         // --- Values as texts.
         to.Function("Text.From", "(value as any, optional culture as nullable text) as nullable text", c => From(c[0], c.Culture(1)));
-        to.Function("Text.NewGuid", "() as Guid.Type", _ => MText.Of(Guid.NewGuid().ToString()));
+        to.Function("Text.NewGuid", "() as Guid.Type", c => MText.Of(c.Engine.Answers.Noted(Guid.NewGuid).ToString()));
 
         to.Function("Character.FromNumber", "(number as nullable number) as nullable Character.Type", c =>
         {
