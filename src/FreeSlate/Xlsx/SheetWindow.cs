@@ -462,16 +462,18 @@ public sealed partial class SheetWindow
     {
         ArgumentNullException.ThrowIfNull(drawing);
         var at = Current;
-        var index = drawing.Index;
+        var (index, kept) = (drawing.Index, drawing.Kept?.Id);
         WindowRect? found = null;
         foreach (var rows in at.Rows)
         foreach (var columns in at.Columns)
         foreach (var (anchor, left, top, right, bottom) in ScreenPainter.Placed(at.Device, rows, columns))
         {
-            if (anchor.Index == index)
+            if (anchor.Index == index && anchor.Kept?.Id == kept)
                 found = new WindowRect(left, top, right - left, bottom - top);
         }
-        return found;
+        // A member of a group lies where that has it, a control of one where the sheet does.
+        return found is { } group && kept == null && drawing.Parent != null && drawing.Frame((group.X, group.Y, group.Width, group.Height)).Box is var box
+            ? new WindowRect(box.X, box.Y, box.Width, box.Height) : found;
     }
 
     static int Line(Track[] tracks, double place)

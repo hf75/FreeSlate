@@ -149,5 +149,48 @@ public sealed class ObjectCopySteps : SmallSteps
             Is("opened again", (0, 9), (book.Sheets[0].Drawings.Count, wide.Drawings.Count));
             Is("the copies are whole", ("words", "other", 1), (Encoding.UTF8.GetString(wide.Drawings.Single(d => d.Embedded != null).Embedded!.Content!), wide.Drawings.Single(d => d.Kind == DrawingKind.Group).Members[0].Control!.Text, wide.Charts.Single().Series.Count));
         }
+        Filters(path);
+    }
+
+    /// <summary>
+    /// Slicers and timelines that go along with their cells, as Excel did it with a slicer: a copy has a name of its own and
+    /// shows the same filter, one that is moved keeps its name, on another sheet too.
+    /// </summary>
+    void Filters(string path)
+    {
+        using (var book = Workbook.Create("Sheet", "Other"))
+        {
+            var (sheet, other) = (book.Sheets[0], book.Sheets[1]);
+            foreach (var (row, region) in new[] { "Region", "North", "South", "East", "North", "West" }.Index())
+                (sheet[row, 0], sheet[row, 1]) = (region, row == 0 ? "Sum" : (double)row);
+            var slicer = sheet.AddSlicer(sheet.AddTable("A1:B6"), "Region", 200, 30, 100, 120);
+            slicer.Caption = "Mine";
+            sheet.CopyCells("D1:H12", "D21");
+            Is("one that keeps its place stays alone", 1, sheet.Drawings.Count);
+            slicer.Drawing.Placement = DrawingPlacement.Move;
+            static string All(Worksheet s) => string.Join("; ", s.Drawings.Select(d => FormattableString.Invariant($"{Where(d)} {d.Slicer?.Caption} of {d.Slicer?.Cache.Slicers.Count}")));
+            sheet.CopyCells("D1:H12", "D21");
+            Is("copied with its cells", "Region 200,30 100x120 Mine of 2; Region 1 200,330 100x120 Mine of 2", All(sheet));
+            sheet.CopyCells("D1:H12", other, "D2");
+            Is("to another sheet", "Region 2 200,45 100x120 Mine of 3", All(other));
+            slicer.Cache.Choose([slicer.Items[0]]);
+            Is("they show one filter", ("East", "East"), (string.Join(" ", other.Slicers.Single().Items.Where(i => i.Chosen).Select(i => i.Caption)), string.Join(" ", sheet.Slicers.Last().Items.Where(i => i.Chosen).Select(i => i.Caption))));
+            slicer.Cache.ClearFilter();
+            Is("alone", "Region 3 10,400 100x120 Mine of 4", $"{Where(slicer.Drawing.CopyTo(sheet, 10, 400))} {sheet.Drawings[^1].Slicer?.Caption} of {slicer.Cache.Slicers.Count}");
+            sheet.Drawings[^1].Delete();
+            sheet.MoveCells("D1:H12", other, "J2");
+            Is("moved to another sheet", ("Region 1 200,330 100x120 Mine of 3", "Region 2 200,45 100x120 Mine of 3; Region 488,45 100x120 Mine of 3"), (All(sheet), All(other)));
+            Refused<InvalidOperationException>("a slicer in a group", () => other.Group(other.Drawings[0], other.AddShape("rect", 10, 10, 20, 20)));
+            other.Drawings[^1].Delete();
+            book.Save(path);
+        }
+        using (var book = Workbook.Open(path))
+        {
+            Is("kept in the file", ("Region 1", "Region 2 Region", 1), (string.Join(" ", book.Sheets[0].Slicers.Select(s => s.Name)), string.Join(" ", book.Sheets[1].Slicers.Select(s => s.Name)), book.SlicerCaches.Count));
+            foreach (var sheet in book.Sheets)
+            foreach (var one in sheet.Drawings.ToList())
+                one.Delete();
+            Is("gone with their filter", (0, 0), (book.SlicerCaches.Count, book.Package.PartNames.Count(n => n.Contains("slicer", StringComparison.OrdinalIgnoreCase))));
+        }
     }
 }

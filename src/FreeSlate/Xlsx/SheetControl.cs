@@ -73,7 +73,7 @@ public sealed partial class SheetControl
     internal int Id => id;
 
     /// <summary>The control as an object on the sheet: its place, its name, whether it prints, the macro it calls.</summary>
-    public SheetDrawing Drawing => new(Sheet, Kept);
+    public SheetDrawing Drawing => SheetDrawing.Of(Sheet, Kept);
 
     public ControlKind Kind => Kept.ControlKind!.Value;
 

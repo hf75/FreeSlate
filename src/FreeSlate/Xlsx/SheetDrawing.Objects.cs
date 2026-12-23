@@ -27,6 +27,19 @@ public sealed partial class SheetDrawing
         anchor = kept.Anchor;
     }
 
+    /// <summary>An object other parts of the sheet have copies of: one that stands on the sheet itself, or the member of a group it is.</summary>
+    internal static SheetDrawing Of(Worksheet sheet, KeptObject kept)
+    {
+        if (kept.Group is { } group && sheet.DrawingPart is { } part && sheet.Workbook.Parts.Read(part).Root is { } root)
+        {
+            var id = Id(group);
+            var nth = DrawingAnchors.Of(root).TakeWhile(a => a != group).Count(a => Id(a) == id);
+            if (new SheetDrawing(sheet, part, group, nth).AllMembers.FirstOrDefault(m => m.stands == kept.Id) is { } member)
+                return member;
+        }
+        return new SheetDrawing(sheet, kept);
+    }
+
     /// <summary>The object with its copies in the sheet's parts; null for one of the drawing alone.</summary>
     internal KeptObject? Kept => stands == 0 ? null : Sheet.Objects.Find(stands) ?? throw new InvalidOperationException("The object was deleted.");
 

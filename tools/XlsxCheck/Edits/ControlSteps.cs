@@ -234,7 +234,46 @@ public sealed class GroupSteps : SmallSteps
         book.History.Undo();
         Is("undone", before, string.Join("|", sheet.Drawings.Select(d => Where(d) + All(d))));
 
+        Layers();
         Hits();
+    }
+
+    /// <summary>
+    /// Controls among the shapes of a group: they lie in it in their order, over a plate and beneath what lies over them
+    /// (how they look then: tests/corpus/xlsx/view/o-objects, the sheet In groups).
+    /// </summary>
+    void Layers()
+    {
+        using var book = Workbook.Create("Layers", "Other");
+        var (sheet, other) = (book.Sheets[0], book.Sheets[1]);
+        for (var row = 0; row < 3; row++)
+            sheet[row, 9] = "Entry " + (row + 1);
+        var plate = sheet.AddShape("rect", 12, 15, 180, 105);
+        var check = sheet.AddControl(ControlKind.CheckBox, 24, 24, 90, 18);
+        var list = sheet.AddControl(ControlKind.DropDown, 24, 48, 90, 18);
+        list.InputRange = "J1:J3";
+        var option = sheet.AddControl(ControlKind.OptionButton, 24, 72, 90, 18);
+        option.Drawing.Look.Fill = StyleColor.FromRgb(0xFFE699);
+        var over = sheet.AddShape("rect", 90, 18, 60, 60);
+        var (under, above) = (plate.Name, over.Name);
+        var group = sheet.Group(plate, check.Drawing, list.Drawing, option.Drawing, over);
+        Is("a control of a group is its member", (group.Name, true), (check.Drawing.Parent?.Name, option.Drawing.Look.Fill == StyleColor.FromRgb(0xFFE699)));
+        var window = new SheetWindow(sheet, 600, 400);
+        string Place(SheetDrawing one) => window.Bounds(one) is { } at ? FormattableString.Invariant($"{Math.Round(at.X)},{Math.Round(at.Y)} {Math.Round(at.Width)}x{Math.Round(at.Height)}") : "nowhere";
+        Is("where they lie", "41,39 240x140; 57,51 120x24; 57,83 120x24; 57,115 120x24; 145,43 80x80", string.Join("; ", group.Members.Select(Place)));
+        Is("and the group", "41,39 240x140", Place(group));
+        string Met(double x, double y) => window.HitTest(x, y) is var hit ? $"{hit.Member?.Name} {hit.Control}" : "";
+        Is("on the plate", $"{under} None", Met(50, 45));
+        Is("on the check box", $"{check.Name} Face", Met(80, 60));
+        Is("on what lies over it", $"{above} None", Met(160, 60));
+        window.Open(list);
+        Is("its list opens beneath it", (list.Name, 1), window.HitTest(80, 115) is var entry ? (entry.Drawing?.Name, entry.Entry) : default);
+        window.CloseList();
+        Is("closed, the option button is there", $"{option.Name} Face", Met(80, 120));
+        sheet.MoveCells("A1:F12", other, "B3");
+        Is("moved with its cells to another sheet", (0, 0, 3, 5), (sheet.Drawings.Count, sheet.Controls.Count, other.Controls.Count, other.Drawings.Single().Members.Count));
+        other.Drawings[0].Delete();
+        Is("gone with its controls", (0, 0), (other.Drawings.Count, other.Controls.Count));
     }
 
     void Hits()

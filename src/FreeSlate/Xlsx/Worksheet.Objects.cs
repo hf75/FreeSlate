@@ -90,7 +90,8 @@ public sealed partial class Worksheet
         if (held.Count < 2)
             throw new InvalidOperationException("A group has at least two objects.");
         // Of a control or an embedded file the oldest files have only the VML: there is no shape to put into the group.
-        if (held.Exists(d => d.Kept is { } kept && (kept.Kind == KeptKind.Picture || kept.Drawn == null)))
+        // Nor can a slicer or a timeline be drawn and worked in one here, as it can in Excel.
+        if (held.Exists(d => d.Kept is { } kept ? kept.Kind == KeptKind.Picture || kept.Drawn == null : d.Kind is DrawingKind.Slicer or DrawingKind.Timeline))
             throw new InvalidOperationException("This object cannot be in a group.");
         return SheetDrawing.Join(this, DrawingPart!, held);
     }

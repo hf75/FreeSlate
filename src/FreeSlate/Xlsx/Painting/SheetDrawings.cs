@@ -41,6 +41,15 @@ sealed class SheetDrawings
         /// <summary>The ground and the line around the picture of an embedded object; null for others.</summary>
         public ObjectLook? Look { get; init; }
 
+        /// <summary>
+        /// Which of what a group holds it draws, by the order that lies in, where controls or embedded objects lie among it,
+        /// which are drawn on their own; null for a whole group and for any other object.
+        /// </summary>
+        public (int First, int End)? Among { get; init; }
+
+        /// <summary>How many objects of its group lie beneath it.</summary>
+        public int Layer => Among?.First ?? Kept?.Leaf ?? 0;
+
         /// <summary>The cells a picture of cells shows; null for any other object.</summary>
         public string? Cells { get; init; } = LivePictures.Reference(Shape);
 
@@ -160,12 +169,48 @@ sealed class SheetDrawings
                     drawings.Anchors.Add(Sized(device, column, columnOffset, row, rowOffset, Long(ext, "cx"), Long(ext, "cy"), shape));
                     break;
             }
-            if (drawings.Anchors.Count > had)
-                drawings.Anchors[^1] = drawings.Anchors[^1] with { Index = index };
+            if (drawings.Anchors.Count == had)
+                continue;
+            var placed = drawings.Anchors[^1] with { Index = index };
+            drawings.Anchors.RemoveAt(had);
+            drawings.Anchors.AddRange(kept.Count > 0 && shape.Name.LocalName == "grpSp" ? drawings.Layers(placed) : [placed]);
         }
         if (kept.Count > 0)
-            drawings.Anchors.Sort((a, b) => a.Index.CompareTo(b.Index));
+            drawings.Anchors.Sort((a, b) => (a.Index, a.Layer).CompareTo((b.Index, b.Layer)));
         return drawings.Anchors.Count > 0 ? drawings : null;
+    }
+
+    /// <summary>
+    /// Takes a group apart where controls and embedded objects lie in it, which are drawn on their own: what lies beneath
+    /// the first of them is one part, what lies over that and beneath the next another, so that all lie as in the group.
+    /// </summary>
+    IEnumerable<Anchor> Layers(Anchor group)
+    {
+        // No group a hand has made changes between shapes and controls more often than this.
+        const int Most = 500;
+        var held = SheetDrawing.Leaves(group.Shape).ToList();
+        var own = Enumerable.Range(0, held.Count).Where(i => SheetObjects.StandsFor(held[i]) is > 0 and var id && sheet.Objects.Find(id)?.Grouped != null).ToList();
+        if (own.Count == 0)
+            return [group];
+        var (parts, first) = (new List<Anchor>(), 0);
+        foreach (var end in own.Append(held.Count))
+        {
+            if (end > first)
+            {
+                var last = parts.Count == Most ? held.Count : end;
+                var copy = new XElement(group.Shape);
+                foreach (var (leaf, shape) in SheetDrawing.Leaves(copy).ToList().Index())
+                {
+                    if (leaf < first || leaf >= last)
+                        shape.Remove();
+                }
+                parts.Add(group with { Shape = copy, Among = (first, last) });
+                if (last > end)
+                    break;
+            }
+            first = end + 1;
+        }
+        return parts;
     }
 
     /// <summary>The controls and embedded objects of the sheet, each at its number among the sheet's objects.</summary>

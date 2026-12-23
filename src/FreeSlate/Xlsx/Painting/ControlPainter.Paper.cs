@@ -10,12 +10,12 @@ namespace FreeSlate.Xlsx.Painting;
 /// picture of 200 pixels to the inch with its text over it; here it is drawn in lines). A button has round corners. The
 /// signs of check boxes and option buttons are 13 pixels of the screen wide as there; a check box that is neither on nor
 /// off is gray; the chosen entry of a list stands in a frame; the bars of lists have a trough and a raised thumb, a scroll
-/// bar only a line across it where it stands, and nothing where its arrows would be; the arrows of a spinner and of a
-/// drop-down list are black.
+/// bar only a line across it where it stands, and is white where its arrows would be; the arrows of a spinner and of a
+/// drop-down list are black. The frames of lists are lines of the printer's pixels, which their pictures show in gray.
 /// </summary>
 sealed partial class ControlPainter
 {
-    static readonly RgbColor Trough = Rgb(0xCBCBCB), Between = Rgb(0x808080), Rim = Rgb(0xADADAD);
+    static readonly RgbColor Trough = Rgb(0xCBCBCB), Between = Rgb(0x808080), Rim = Rgb(0xADADAD), Faint = Rgb(0xAAAAAA);
 
     /// <summary>The items of a control on a page, whose edges lie at pixels of the printer.</summary>
     public static List<SceneItem> OnPaper(SheetDevice device, SheetControl control, double left, double top, double right, double bottom)
@@ -72,9 +72,10 @@ sealed partial class ControlPainter
             case ControlKind.Spinner:
                 var half = (bottom - top) / 2.0;
                 Rect(left, top, right - left, bottom - top, control.ThreeD ? Face : White);
+                // It alone is printed in the printer's own pixels, 600 to the inch.
                 if (!control.ThreeD)
-                    Outline(left, top, right, bottom, Fine, Between);
-                Rect(left, top + half - Fine / 2, right - left, Fine, control.ThreeD ? Rgb(0xD9D9D9) : Between);
+                    Outline(left, top, right, bottom, Fine / 3, Black);
+                Rect(left, top + half - Fine / 2, right - left, control.ThreeD ? Fine : Fine / 3, control.ThreeD ? Rgb(0xD9D9D9) : Black);
                 Arrow(left, top, right - left, half, up: true);
                 Arrow(left, top + half, right - left, half, up: false);
                 break;
@@ -174,9 +175,9 @@ sealed partial class ControlPainter
         var (pitch, bar) = ((y1 - y0) / shown, x1 - Math.Min(22 * zoom, x1 - x0));
         Rect(x0, y0, x1 - x0, y1 - y0, White);
         // Beside the bar the list has no frame.
-        Rect(x0, y0, bar - x0, Fine, Black);
-        Rect(x0, y1 - Fine, bar - x0, Fine, Black);
-        Rect(x0, y0, Fine, y1 - y0, Black);
+        Rect(x0, y0, Fine, y1 - y0, Faint);
+        Rect(x0, y0, bar - x0, Fine, Rgb(0x565656));
+        Rect(x0, y1 - Fine, bar - x0, Fine, Rgb(0x565656));
         var drawn = new List<SceneItem>();
         for (var i = 0; i < shown && first + i < entries.Count; i++)
         {
@@ -214,7 +215,7 @@ sealed partial class ControlPainter
     void PrintDrop()
     {
         Rect(x0, y0, x1 - x0, y1 - y0, White);
-        Outline(x0, y0, x1, y1, Fine, Black);
+        Outline(x0, y0, x1, y1, Fine, Faint);
         var button = Math.Max(x0 + Fine, x1 - (y1 - y0));
         var entries = control.Items;
         if (control.Value is > 0 and var chosen && chosen <= entries.Count)
@@ -232,6 +233,7 @@ sealed partial class ControlPainter
     {
         var (least, most) = (control.Minimum, control.Maximum);
         var share = most > least ? (double)(control.Value - least) / (most - least) : 0;
+        Rect(x0, y0, x1 - x0, y1 - y0, White);
         if (control.Horizontal)
         {
             var arrow = Math.Min(y1 - y0, (x1 - x0) / 2);

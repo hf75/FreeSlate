@@ -6,6 +6,8 @@ using FreeSlate.Opc;
 using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
+using FreeSlate.Xlsx.Pivot;
+using FreeSlate.Xlsx.Slicers;
 
 namespace FreeSlate.Xlsx.Objects;
 
@@ -125,13 +127,72 @@ static partial class ObjectCopies
         var objects = Of(sheet, block);
         if (objects.Count == 0)
             return;
-        Put(target, objects, down, right);
+        Put(target, objects, down, right, moved: true);
         foreach (var one in objects)
         {
             if (one.Kept is { } kept)
+            {
                 sheet.RemoveKept(kept);
-            else
-                sheet.RemoveDrawing(one.Part, one.Anchor);
+                continue;
+            }
+            var (held, filters) = (Held(sheet, one.Anchor).Select(h => h.Kept).ToList(), Filters(one.Anchor).ToList());
+            sheet.RemoveDrawing(one.Part, one.Anchor);
+            held.ForEach(sheet.RemoveKept);
+            // Another sheet has the slicer now: its filter stays.
+            foreach (var (_, name, timeline) in filters)
+            {
+                if (timeline)
+                    sheet.Timeline(name)?.Take();
+                else
+                    sheet.Slicer(name)?.Take();
+            }
+        }
+    }
+
+    /// <summary>The controls and embedded objects in the groups of some markup, which stand in other parts of their sheet too: the shape that stands for each, and what is kept of it.</summary>
+    internal static IEnumerable<(XElement Shape, KeptObject Kept)> Held(Worksheet sheet, XElement markup)
+    {
+        foreach (var shape in markup.Descendants().Where(e => e.Name.LocalName is "sp" or "pic"))
+        {
+            if (SheetObjects.StandsFor(shape) is > 0 and var id && sheet.Objects.Find(id) is { } kept)
+                yield return (shape, kept);
+        }
+    }
+
+    /// <summary>The slicers and timelines among the objects of some markup: the element that names each, and its name.</summary>
+    internal static IEnumerable<(XElement Named, string Name, bool Timeline)> Filters(XElement markup)
+    {
+        foreach (var data in markup.Descendants(A + "graphicData"))
+        {
+            var timeline = (string?)data.Attribute("uri") == SlicerMarkup.TimelineFrame;
+            if ((timeline || (string?)data.Attribute("uri") == SlicerMarkup.SlicerFrame) && data.Child(timeline ? "timeslicer" : "slicer") is { } named && SlicerMarkup.Text(named, "name") is { } name)
+                yield return (named, name, timeline);
+        }
+    }
+
+    /// <summary>
+    /// Enters the slicers and timelines of a copy on the sheet it is put on. A copy shows the same filter under another
+    /// name (measured: cells with the slicer Region copied beside it gave Region 1, copied to another sheet Region 2, each
+    /// of the one filter), one that is moved with its cells keeps its name.
+    /// </summary>
+    static void Enter(Worksheet sheet, Worksheet target, XElement copy, bool moved)
+    {
+        foreach (var (named, name, timeline) in Filters(copy).ToList())
+        {
+            var slicer = timeline ? null : sheet.Slicer(name);
+            var line = timeline ? sheet.Timeline(name) : null;
+            if ((slicer?.Element ?? line?.Element) is not { } entry)
+                continue;
+            var now = moved ? name : SlicerParts.CopyName(target.Workbook, name);
+            entry = new XElement(entry);
+            SlicerParts.Become(entry, now, slicer?.CacheName ?? line!.CacheName);
+            SlicerParts.AddEntry(target, timeline ? FilterKind.Timeline : slicer!.CacheOrNull?.OfTable != false ? FilterKind.TableSlicer : FilterKind.PivotSlicer, entry);
+            named.SetAttributeValue("name", PivotMarkup.Encode(now));
+            if (named.Ancestors().FirstOrDefault(e => e.Name.LocalName == "graphicFrame")?.Descendants().FirstOrDefault(e => e.Name.LocalName == "cNvPr") is not { } own)
+                continue;
+            own.SetAttributeValue("name", now);
+            if (own.Descendants().FirstOrDefault(e => e.Name.LocalName == "creationId") is { } creation)
+                creation.SetAttributeValue("id", SlicerParts.NewUid());
         }
     }
 
@@ -149,12 +210,12 @@ static partial class ObjectCopies
     /// Puts copies of objects on a sheet over all others, as many rows down and columns right of where they are. One that
     /// takes its size from its cells takes that of the cells it comes to lie over, another keeps its own.
     /// </summary>
-    public static void Put(Worksheet target, List<Taken> objects, int down, int right)
+    public static void Put(Worksheet target, List<Taken> objects, int down, int right, bool moved = false)
     {
         if (objects.Count == 0)
             return;
         var geometry = new DrawingEdits.Geometry(target);
-        Put(target, objects, [.. objects.Select(o => Shifted(o, geometry, down, right))], geometry);
+        Put(target, objects, [.. objects.Select(o => Shifted(o, geometry, down, right))], geometry, moved);
     }
 
     /// <summary>Puts a copy of one object on a sheet, as large as it is and as far from the sheet's corner.</summary>
@@ -168,7 +229,7 @@ static partial class ObjectCopies
     }
 
     /// <summary>Puts copies of objects at places of their own.</summary>
-    static void Put(Worksheet target, List<Taken> objects, List<(Corner From, Corner To)> places, DrawingEdits.Geometry geometry)
+    static void Put(Worksheet target, List<Taken> objects, List<(Corner From, Corner To)> places, DrawingEdits.Geometry geometry, bool moved = false)
     {
         var book = target.Workbook;
         // The controls of a dialog stand in its VML alone.
@@ -194,16 +255,13 @@ static partial class ObjectCopies
             {
                 whole = new XElement(DrawingAnchors.Whole(one.Anchor));
                 var given = new Dictionary<string, string>(StringComparer.Ordinal);
-                // The controls of a group stand in other parts too.
-                var held = whole.Descendants().Where(e => e.Name.LocalName is "sp" or "pic" && SheetObjects.StandsFor(e) > 0).ToList();
-                foreach (var shape in held)
+                var held = Held(one.Sheet, whole).ToList();
+                foreach (var (shape, control) in held)
                 {
-                    if (one.Sheet.Objects.Find(SheetObjects.StandsFor(shape)) is not { } control)
-                        continue;
                     var number = Keep(control, target, out var called);
                     Stand(shape, control, number, called);
                 }
-                foreach (var named in whole.DescendantsAndSelf().Where(e => e.Name.LocalName == "cNvPr" && !held.Exists(h => e.Ancestors().Contains(h))))
+                foreach (var named in whole.DescendantsAndSelf().Where(e => e.Name.LocalName == "cNvPr" && !held.Exists(h => e.Ancestors().Contains(h.Shape))))
                 {
                     var old = (string?)named.Attribute("id") ?? "";
                     if (!given.TryGetValue(old, out var number))
@@ -216,6 +274,7 @@ static partial class ObjectCopies
                     if (Automatic((string?)named.Attribute("name"), old) is { } stem)
                         named.SetAttributeValue("name", stem + (int.Parse(number, CultureInfo.InvariantCulture) - 1).ToString(CultureInfo.InvariantCulture));
                 }
+                Enter(one.Sheet, target, whole, moved);
                 foreach (var anchor in Anchors(whole))
                     Seat(anchor, places[i].From, places[i].To);
             }

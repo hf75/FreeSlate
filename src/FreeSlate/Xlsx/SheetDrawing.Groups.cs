@@ -39,6 +39,21 @@ public sealed partial class SheetDrawing
         }
     }
 
+    /// <summary>All objects a group holds, those of the groups in it in their place: the order they lie in.</summary>
+    internal static IEnumerable<XElement> Leaves(XElement group, int depth = 0)
+    {
+        foreach (var shape in Held(group))
+        {
+            if (shape.Name.LocalName != "grpSp" || depth > 50)
+                yield return shape;
+            else
+            {
+                foreach (var inner in Leaves(shape, depth + 1))
+                    yield return inner;
+            }
+        }
+    }
+
     /// <summary>The group the object belongs to; null for one that stands on the sheet itself.</summary>
     public SheetDrawing? Parent => parent;
 
@@ -47,18 +62,21 @@ public sealed partial class SheetDrawing
     {
         get
         {
-            if (Kept != null && parent == null || Shape.Name.LocalName != "grpSp")
+            if (Kept != null && parent == null || Shape is var shape && shape.Name.LocalName != "grpSp")
                 return [];
-            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
-            var members = new List<SheetDrawing>();
-            foreach (var shape in Held(Shape))
-            {
-                var id = IdOf(shape);
-                var nth = seen.GetValueOrDefault(id);
-                seen[id] = nth + 1;
-                members.Add(new SheetDrawing(this, shape, nth));
-            }
-            return members;
+            return [.. MembersOf(shape).Select(m => m.Member)];
+        }
+    }
+
+    IEnumerable<(SheetDrawing Member, XElement Shape)> MembersOf(XElement group)
+    {
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var shape in Held(group))
+        {
+            var id = IdOf(shape);
+            var nth = seen.GetValueOrDefault(id);
+            seen[id] = nth + 1;
+            yield return (new SheetDrawing(this, shape, nth), shape);
         }
     }
 
@@ -75,37 +93,57 @@ public sealed partial class SheetDrawing
     /// uppermost there; null where the place goes by it to what lies beneath.
     /// </summary>
     /// <param name="zoom">How many of the pixels one at 100 percent is.</param>
-    internal SheetDrawing? At((double X, double Y, double Width, double Height) box, double x, double y, double zoom)
-    {
-        var own = Transform != null ? ObjectFrame.Of(Shape) : default;
-        return At(ObjectFrame.In(box, own.Turn, own.Across, own.Down), x, y, zoom);
-    }
-
-    SheetDrawing? At(ObjectFrame frame, double x, double y, double zoom)
+    /// <param name="among">Which of what a group holds counts, by the order it lies in; null for all of it.</param>
+    internal SheetDrawing? At((double X, double Y, double Width, double Height) box, double x, double y, double zoom, (int First, int End)? among = null)
     {
         var shape = Shape;
+        var own = Transform != null ? ObjectFrame.Of(shape) : default;
+        var frame = ObjectFrame.In(box, own.Turn, own.Across, own.Down);
         // The kept picture of an embedded file or a line to sign on is met as any picture, whatever stands for it in the drawing.
         if (Kept != null)
             return frame.Holds(x, y, ShapeHits.Reach) ? this : null;
         if (shape.Name.LocalName != "grpSp")
             return ShapeHits.Meets(shape, frame, x, y, zoom) ? this : null;
-        foreach (var member in Members.Reverse())
+        var held = Leaves(shape, frame, false, 0).ToList();
+        var (first, end) = among ?? (0, held.Count);
+        for (var i = Math.Min(end, held.Count) - 1; i >= first; i--)
         {
-            // The controls of a group are met as controls.
-            if (member.Kept == null && !member.Hidden && member.At(frame.Out(shape, ObjectFrame.Of(member.Shape)), x, y, zoom) is { } met)
-                return met;
+            // Controls and embedded objects are drawn on their own, and met so.
+            if (!held[i].Hidden && held[i].Member.stands == 0 && ShapeHits.Meets(held[i].Shape, held[i].Frame, x, y, zoom))
+                return held[i].Member;
         }
         return null;
     }
 
+    /// <summary>All objects a group holds that is shown in a frame, in the order they lie, where each lies and whether it is hidden, itself or with the group it is in.</summary>
+    IEnumerable<(SheetDrawing Member, XElement Shape, ObjectFrame Frame, bool Hidden)> Leaves(XElement group, ObjectFrame frame, bool hidden, int depth)
+    {
+        foreach (var (member, shape) in MembersOf(group))
+        {
+            var (at, gone) = (frame.Out(group, ObjectFrame.Of(shape)), hidden || SheetSections.Flag(NamedOf(shape), "hidden", false));
+            if (shape.Name.LocalName != "grpSp" || depth > 50)
+                yield return (member, shape, at, gone);
+            else
+            {
+                foreach (var inner in member.Leaves(shape, at, gone, depth + 1))
+                    yield return inner;
+            }
+        }
+    }
+
     /// <summary>The object's frame on the sheet, in EMU.</summary>
-    internal ObjectFrame Frame(DrawingEdits.Geometry geometry)
+    internal ObjectFrame Frame(DrawingEdits.Geometry geometry) => Frame(Outermost.Box(geometry));
+
+    /// <summary>The object's frame where it is shown, or for a member of a group where the outermost group is, in such a box.</summary>
+    internal ObjectFrame Frame((double X, double Y, double Width, double Height) box)
     {
         if (parent != null)
-            return parent.Frame(geometry).Out(parent.Shape, ObjectFrame.Of(Shape));
+            return parent.Frame(box).Out(parent.Shape, ObjectFrame.Of(Shape));
         var own = Transform != null ? ObjectFrame.Of(Shape) : default;
-        return ObjectFrame.In(Box(geometry), own.Turn, own.Across, own.Down);
+        return ObjectFrame.In(box, own.Turn, own.Across, own.Down);
     }
+
+    SheetDrawing Outermost => parent?.Outermost ?? this;
 
     /// <summary>Gives a member a frame on the sheet; its group goes about what it holds as it does in Excel.</summary>
     void Move(ObjectFrame frame, DrawingEdits.Geometry geometry)

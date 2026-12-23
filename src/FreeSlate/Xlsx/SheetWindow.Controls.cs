@@ -110,14 +110,14 @@ public sealed partial class SheetWindow
                 continue;
             var drawing = all[anchor.Index];
             var hit = new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing);
+            var member = anchor.Kept is { Grouped: not null } own ? drawing.AllMembers.FirstOrDefault(m => m.Kept?.Id == own.Id) : null;
             if (anchor.Kept is not { Kind: Objects.KeptKind.Control } control)
             {
-                if (drawing.At((left, top, right - left, bottom - top), Math.Floor(x) + 0.5, Math.Floor(y) + 0.5, at.Device.Percent / 100) is not { } met)
+                if ((member ?? drawing).At((left, top, right - left, bottom - top), Math.Floor(x) + 0.5, Math.Floor(y) + 0.5, at.Device.Percent / 100, anchor.Among) is not { } met)
                     continue;
                 return ReferenceEquals(met, drawing) ? hit : hit with { Member = met };
             }
-            if (control.Grouped != null)
-                hit = hit with { Member = drawing.AllMembers.FirstOrDefault(m => m.Kept == control) };
+            hit = hit with { Member = member };
             var (part, entry) = ControlPainter.At(at.Device, new SheetControl(Sheet, control.Id), left, top, right, bottom, Math.Clamp(x, left, right), Math.Clamp(y, top, bottom));
             // Within a group box lies what it holds, or the cells.
             if (part != ControlPart.None)

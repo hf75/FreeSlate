@@ -520,8 +520,10 @@ public sealed partial class SheetDrawing
     void Drop()
     {
         Sheet.Drawable();
-        // The controls of a group stand in other parts too.
-        var controls = Shape.Name.LocalName == "grpSp" ? AllMembers.Select(m => m.Kept).OfType<KeptObject>().ToList() : [];
+        // What a group holds may stand in other parts too.
+        var group = Shape.Name.LocalName == "grpSp" ? Shape : null;
+        var controls = group == null ? [] : ObjectCopies.Held(Sheet, group).Select(h => h.Kept).ToList();
+        var filters = group == null ? [] : ObjectCopies.Filters(group).ToList();
         if (parent != null)
             Leave();
         else if (Kept is { } kept)
@@ -530,6 +532,13 @@ public sealed partial class SheetDrawing
             Take();
         foreach (var control in controls)
             Sheet.RemoveKept(control);
+        foreach (var (_, name, timeline) in filters)
+        {
+            if (timeline)
+                Sheet.Timeline(name)?.Delete();
+            else
+                Sheet.Slicer(name)?.Delete();
+        }
     }
 
     /// <summary>The chart of an object that is one; null for others, and for the kinds of charts Excel 2016 brought.</summary>

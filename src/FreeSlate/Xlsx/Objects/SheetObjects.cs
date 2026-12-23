@@ -89,10 +89,10 @@ sealed class SheetObjects
                     kept.Drawn = anchor;
                 else if (made.Count > 0 && anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "grpSp") is { } group)
                 {
-                    foreach (var member in group.Descendants().Where(e => e.Name.LocalName == "sp"))
+                    foreach (var (leaf, member) in SheetDrawing.Leaves(group).Index())
                     {
                         if (StandsFor(member) is var one and > 0 && made.TryGetValue(one, out var held) && held is { Drawn: null, Grouped: null })
-                            (held.Grouped, held.Group) = (member, anchor);
+                            (held.Grouped, held.Group, held.Leaf) = (member, anchor, leaf);
                     }
                 }
             }
@@ -282,6 +282,9 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
     public XElement? Grouped { get; set; }
 
     public XElement? Group { get; set; }
+
+    /// <summary>How many objects of its group lie beneath it, those of the groups in that counted one by one.</summary>
+    public int Leaf { get; set; }
 
     /// <summary>What the drawing has for the object: its anchor, or its shape in a group.</summary>
     public XElement? Stand => Drawn ?? Grouped;
