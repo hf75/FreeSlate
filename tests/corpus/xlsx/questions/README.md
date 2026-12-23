@@ -65,6 +65,10 @@ which the engine's check gives its cells too). Questions about the machine do no
 one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of
 a workbook that was never saved.
 
+`database`, `dist`, `engineering`, `financial`, `math`, `securities`, `stats` and `text` hold the functions Excel's
+formula bar lists under those names, `whatif` data tables and goal seek. `xls`, `xlsb` and `ods` list the corpus workbooks
+Excel saved in those formats, to which the engine's reading and writing of them is held.
+
 ## Questions about formats
 
 The files in `formats/` ask what cells show: a value through a number format, in a column of a width, in a font, at a
@@ -471,3 +475,23 @@ Two formulas end Excel and are not here: `DETAILROWS([Total])`, and `FILTER(TOPN
 Products[Price]), COUNTROWS(VALUES(Products[Color]))), ASC), ISBLANK(-[Pieces sold]))`.
 
 `XlsxCheck` without a command lists all checks.
+
+## Cubes over a data model
+
+The files in `cube/` ask for members, sets and whole queries in MDX and for cube functions, over one of the models in
+`cube/models`, whose tables, relationships and measures are described as those of `dax/models`:
+
+```
+model shop                       the model all questions are put to
+= [Products].[Color].&[Red].Name a value
+? [Products].[Color].Members     a set
+! SELECT {[Measures].[Total]} ON COLUMNS FROM [Model]
+                                 a whole query: its axes and cells
+B2 =CUBEVALUE(V,A1)              a formula in a cell of the workbook with the model; V stands for the connection's name
+---                              the formulas from here on are asked in another workbook
+otherwise: reason                the engine is meant to answer the next question in another way
+```
+
+`XlsxCheck cube [name…]` holds the engine against Excel's answers, without Excel; `--list` names what differs, `XlsxCheck
+cube ask [name…]` asks Excel for the answers that are missing. `cube/sheets.txt` holds columns of cells and what Excel's
+data model makes of them (their type and values), which `XlsxCheck cube sheets` checks.
