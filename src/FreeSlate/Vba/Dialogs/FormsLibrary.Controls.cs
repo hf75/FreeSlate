@@ -284,6 +284,9 @@ static partial class FormsLibrary
         t.Get("ClientHeight As Single", o => FormControl.Single(FormControl.Points(FormSizes.ClientMeasure(o).Height)));
         t.Default("Tabs");
         Indexed(t);
+        t.Event("BeforeDragOver(ByVal Index As Long, ByVal Cancel As ReturnBoolean, ByVal Data As DataObject, ByVal X As Single, ByVal Y As Single, ByVal DragState As fmDragState, ByVal Effect As ReturnEffect, ByVal Shift As Integer)");
+        t.Event("BeforeDropOrPaste(ByVal Index As Long, ByVal Cancel As ReturnBoolean, ByVal Action As fmAction, ByVal Data As DataObject, ByVal X As Single, ByVal Y As Single, ByVal Effect As ReturnEffect, ByVal Shift As Integer)");
+        t.Event("Error(ByVal Number As Integer, ByVal Description As ReturnString, ByVal SCode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, ByVal CancelDisplay As ReturnBoolean)");
         t.Inherits(Control);
     });
 
@@ -299,6 +302,9 @@ static partial class FormsLibrary
         t.Event("Scroll(ByVal Index As Long, ByVal ActionX As fmScrollAction, ByVal ActionY As fmScrollAction, ByVal RequestDx As Single, ByVal RequestDy As Single, ByVal ActualDx As ReturnSingle, ByVal ActualDy As ReturnSingle)");
         t.Event("Zoom(ByVal Index As Long, Percent As Integer)");
         Indexed(t);
+        t.Event("BeforeDragOver(ByVal Index As Long, ByVal Cancel As ReturnBoolean, ByVal Control As Control, ByVal Data As DataObject, ByVal X As Single, ByVal Y As Single, ByVal State As fmDragState, ByVal Effect As ReturnEffect, ByVal Shift As Integer)");
+        t.Event("BeforeDropOrPaste(ByVal Index As Long, ByVal Cancel As ReturnBoolean, ByVal Control As Control, ByVal Action As fmAction, ByVal Data As DataObject, ByVal X As Single, ByVal Y As Single, ByVal Effect As ReturnEffect, ByVal Shift As Integer)");
+        t.Event("Error(ByVal Index As Long, ByVal Number As Integer, ByVal Description As ReturnString, ByVal SCode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, ByVal CancelDisplay As ReturnBoolean)");
         // "MultiPage1.Page2": its pages are found by their names.
         t.Extensible();
         t.Inherits(Control);
