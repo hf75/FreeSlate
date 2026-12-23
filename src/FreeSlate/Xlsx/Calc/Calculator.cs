@@ -40,7 +40,7 @@ sealed partial class Calculator
     // Reading cells
 
     /// <summary>A stored cell's value as formulas see it.</summary>
-    public static Value ValueOf(in Cell cell) => cell.Kind switch
+    public static Value ValueOf(in Cell cell) => cell.Rich is { } rich ? Value.Of(rich) : cell.Kind switch
     {
         ValueKind.Number => Value.Raw(cell.Number),
         ValueKind.Text => Value.Of(cell.TextItem as string ?? cell.TextItem!.ToString()!),
@@ -695,7 +695,7 @@ sealed partial class Calculator
         sheet.Touch();
     }
 
-    static bool Same(in Cell cell, in Value value) => value.Kind switch
+    static bool Same(in Cell cell, in Value value) => (value.Rich ?? cell.Rich) != null ? SameRich(cell, value) : value.Kind switch
     {
         Kind.Number => cell.Kind == ValueKind.Number && cell.Number.Equals(value.Number),
         Kind.Text => cell.Kind == ValueKind.Text && cell.TextItem is string text && string.Equals(text, value.Text, StringComparison.Ordinal),
@@ -703,6 +703,10 @@ sealed partial class Calculator
         Kind.Error => cell.Kind == ValueKind.Error && cell.Number == value.Number,
         _ => cell.Kind == ValueKind.Empty,
     };
+
+    /// <summary>Whether a cell holds a rich value a formula gives; an error keeps what the file says about it as long as it is the same error.</summary>
+    static bool SameRich(in Cell cell, in Value value) => value.Rich is { } rich ? cell.Rich is { } held && held.Shows(rich)
+        : cell.Kind == ValueKind.Error && value.Kind == Kind.Error && cell.Number == value.Number;
 
     /// <summary>
     /// An array formula entered for a range: its result is spread over the range (one value fills it, a single row or

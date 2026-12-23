@@ -113,18 +113,22 @@ public static class CellErrors
 
 /// <summary>
 /// A cell's value: nothing, a number, a text, a logical value or an error value. Dates and times are numbers (days since
-/// the workbook's first day, see Workbook.Date1904); what makes them dates is the cell's number format.
+/// the workbook's first day, see Workbook.Date1904); what makes them dates is the cell's number format. A rich value (an
+/// entity with fields, a picture in the cell) is the value that stands for it, mostly #VALUE!, with all there is to
+/// it in <see cref="Rich"/>.
 /// </summary>
 public readonly struct CellValue : IEquatable<CellValue>
 {
     readonly double number;
-    readonly string? text;
 
-    CellValue(ValueKind kind, double number, string? text)
+    /// <summary>A text (string), or a RichValue of any kind of value.</summary>
+    readonly object? item;
+
+    CellValue(ValueKind kind, double number, object? item)
     {
         Kind = kind;
         this.number = number;
-        this.text = text;
+        this.item = item;
     }
 
     public ValueKind Kind { get; }
@@ -138,6 +142,14 @@ public readonly struct CellValue : IEquatable<CellValue>
     public static CellValue From(bool logical) => new(ValueKind.Logical, logical ? 1 : 0, null);
     public static CellValue From(CellError error) => new(ValueKind.Error, (double)error, null);
 
+    /// <summary>A rich value, of the kind of the value that stands for it where rich values are not known.</summary>
+    public static CellValue From(RichValue rich)
+    {
+        ArgumentNullException.ThrowIfNull(rich);
+        return new CellValue(rich.Basic.Kind, rich.Basic.number, rich);
+    }
+
+    public static implicit operator CellValue(RichValue rich) => From(rich);
     public static implicit operator CellValue(double number) => From(number);
     public static implicit operator CellValue(string text) => From(text);
     public static implicit operator CellValue(bool logical) => From(logical);
@@ -153,7 +165,16 @@ public readonly struct CellValue : IEquatable<CellValue>
     public double Number => Kind is ValueKind.Number or ValueKind.Logical ? number : 0;
 
     /// <summary>The text of a text value, "" otherwise.</summary>
-    public string Text => text ?? "";
+    public string Text => item as string ?? (Kind == ValueKind.Text && item is RichValue rich ? rich.Basic.Text : "");
+
+    /// <summary>
+    /// The rich value the value is: an entity with its fields, a picture in the cell, a link, a number with its own
+    /// format; null for a plain value.
+    /// </summary>
+    public RichValue? Rich => item as RichValue;
+
+    /// <summary>The value without what makes it a rich one: what stands for it where rich values are not known.</summary>
+    internal CellValue Plain => item is RichValue rich ? rich.Basic : this;
 
     /// <summary>The logical value; a number other than zero counts as TRUE.</summary>
     public bool Logical => Kind is ValueKind.Number or ValueKind.Logical && number != 0;
@@ -161,22 +182,25 @@ public readonly struct CellValue : IEquatable<CellValue>
     /// <summary>The error of an error value.</summary>
     public CellError Error => Kind == ValueKind.Error ? (CellError)(byte)number : CellError.Value;
 
+    /// <summary>The rich value that makes the value another one than the plain value of its kind: an error is the same error with whatever is said about it.</summary>
+    RichValue? Telling => item is RichValue { Kind: not RichKind.Error } rich ? rich : null;
+
     public bool Equals(CellValue other) =>
-        Kind == other.Kind && (Kind == ValueKind.Text ? string.Equals(text, other.text, StringComparison.Ordinal) : number.Equals(other.number));
+        Kind == other.Kind && (Kind == ValueKind.Text ? string.Equals(Text, other.Text, StringComparison.Ordinal) : number.Equals(other.number)) && Telling == other.Telling;
 
     public override bool Equals(object? other) => other is CellValue value && Equals(value);
-    public override int GetHashCode() => Kind == ValueKind.Text ? text!.GetHashCode() : HashCode.Combine(Kind, number);
+    public override int GetHashCode() => Telling is { } rich ? rich.GetHashCode() : Kind == ValueKind.Text ? Text.GetHashCode() : HashCode.Combine(Kind, number);
     public static bool operator ==(CellValue a, CellValue b) => a.Equals(b);
     public static bool operator !=(CellValue a, CellValue b) => !a.Equals(b);
 
     /// <summary>
-    /// The value as it is, not as a cell shows it: a number with all its digits, TRUE or FALSE, the error's text; see
-    /// Worksheet.Text for the text a cell shows.
+    /// The value as it is, not as a cell shows it: a number with all its digits, TRUE or FALSE, the error's text, an
+    /// entity's text; see Worksheet.Text for the text a cell shows.
     /// </summary>
-    public override string ToString() => Kind switch
+    public override string ToString() => Rich is { Kind: not (RichKind.FormattedNumber or RichKind.Annotated or RichKind.Error) } rich ? rich.ToString() : Kind switch
     {
         ValueKind.Number => number.ToString("R", CultureInfo.InvariantCulture),
-        ValueKind.Text => text!,
+        ValueKind.Text => Text,
         ValueKind.Logical => number != 0 ? "TRUE" : "FALSE",
         ValueKind.Error => Error.Text(),
         _ => "",

@@ -334,7 +334,7 @@ public sealed partial class Worksheet
     /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows nothing.</summary>
     NumberFormat? FormatOf(in CellValue value, int row, int column, CellFormat style)
     {
-        if (value.Kind == ValueKind.Empty || IsPicture(row, column))
+        if (value.Kind == ValueKind.Empty || value.Rich?.Picture != null)
             return null;
         var culture = Workbook.Culture;
         var format = style.NumberFormat(culture);
@@ -396,14 +396,6 @@ public sealed partial class Worksheet
     /// its own that has a number format or stops the rules after it.
     /// </summary>
     internal bool IsShownUnsure(int row, int column, in CellValue value) => !Conditions.IsEmpty && Conditions.At(row, column, value).Unsure;
-
-    /// <summary>Whether the cell holds a picture: its value is one in place of the error the file writes for older versions, and the cell shows no text.</summary>
-    bool IsPicture(int row, int column)
-    {
-        if (Extras.Count == 0 || !Extras.TryGetValue(Grid.Key(row, column), out var extra) || extra.ValueMetadata == 0)
-            return false;
-        return Workbook.Metadata.Value(extra.ValueMetadata) is { Structure.Type: "_localImage" };
-    }
 
     /// <summary>The text a cell shows, by the cell's name, "B3".</summary>
     public string Text(string cell)

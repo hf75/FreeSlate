@@ -248,7 +248,7 @@ sealed partial class Calculator
         static bool Holds(in Cell cell) => cell.Kind != ValueKind.Empty || (cell.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) != 0;
     }
 
-    static bool SameValue(in Cell a, in Cell b) => a.Kind == b.Kind && a.Number.Equals(b.Number)
+    static bool SameValue(in Cell a, in Cell b) => a.Kind == b.Kind && a.Number.Equals(b.Number) && ReferenceEquals(a.Rich, b.Rich)
         && (a.Kind != ValueKind.Text || a.TextItem is var x && b.TextItem is var y && (ReferenceEquals(x, y) || x?.ToString() == y?.ToString()));
 
     /// <summary>A cell differs: its formula is to be calculated, and what reads it.</summary>

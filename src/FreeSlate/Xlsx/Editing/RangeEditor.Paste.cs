@@ -309,7 +309,7 @@ static partial class RangeEditor
             if (left is not { } a || right is not { } b)
             {
                 // Texts are no numbers: what is there stays.
-                (made.Kind, made.Number, made.Item) = (old.Kind, old.Number, old.TextItem);
+                (made.Kind, made.Number, made.Item) = (old.Kind, old.Number, old.Held);
                 if (old.Formula != null)
                     made.SetFormula(new Formula(FormulaText.At(old.Formula, r, c), r, c));
                 item.Cell = made;
