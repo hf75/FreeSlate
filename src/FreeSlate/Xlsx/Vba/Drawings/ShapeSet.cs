@@ -37,7 +37,7 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
 
     protected LookPlaces Looks => new(Origin, _ => [.. Leaves(Drawings).Select(ShapeObject.PlaceOf)]);
 
-    IReadOnlyList<DrawingText> Texts => [.. Leaves(Drawings).Where(d => d.Kind == DrawingKind.Shape).Select(d => d.Words)];
+    IReadOnlyList<DrawingText> Texts => [.. Leaves(Drawings).Where(d => d.HasWords).Select(d => d.Words)];
 
     protected VbaValue Told(Func<SheetDrawing, VbaValue> read, VbaValue mixed)
     {

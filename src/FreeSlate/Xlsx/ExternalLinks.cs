@@ -68,6 +68,10 @@ sealed class ExternalLinks
         return false;
     }
 
+    /// <summary>Where the file of a linked object lies that names it by its number, and the program it belongs to; null where the workbook does not say.</summary>
+    public (string Address, string Program)? Object(string number) =>
+        Book(number) is { Kind: LinkSourceKind.Ole } link ? (link.Address, link.Program) : null;
+
     /// <summary>How many other workbooks the file names, those it does not have a part for too.</summary>
     public int Count => Books.Count;
 

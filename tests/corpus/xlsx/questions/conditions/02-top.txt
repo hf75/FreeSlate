@@ -1,0 +1,48 @@
+# The highest and the lowest values: ties, texts, logical values, blanks and errors among them, percent of few values.
+sheet Ties
+A1 = [[5,5,5,5],[4,4,4,4],[4,4,4,4],[3,3,3,3],["9","9","9","9"],[true,true,true,true],[null,null,null,null],[1,1,1,1],["x","x","x","x"],[1,1,1,1]]
+make condition A1:A10 top 2 fill=#FFFF00
+make condition B1:B10 top 3 fill=#FFFF00
+make condition C1:C10 bottom 1 fill=#FFFF00
+make condition D1:D10 bottom 3 fill=#FFFF00
+?looks A1:D10
+sheet Percent
+A1 = [[1,1,1,1,1,1],[2,2,2,2,2,2],[3,3,3,3,3,3],[4,4,4,4,4,4],[5,5,5,5,5,5],["t","t","t","t","t","t"],[null,null,null,null,null,null]]
+make condition A1:A7 top 10 percent=1 fill=#FFFF00
+make condition B1:B7 top 50 percent=1 fill=#FFFF00
+make condition C1:C7 top 39 percent=1 fill=#FFFF00
+make condition D1:D7 top 60 percent=1 fill=#FFFF00
+make condition E1:E7 bottom 59 percent=1 fill=#FFFF00
+make condition F1:F7 bottom 100 percent=1 fill=#FFFF00
+?looks A1:F7
+sheet Errors
+A1 = [[1,1,1,1],[2,2,2,2],["#N/A","#N/A","#N/A","#N/A"],[4,4,4,4],[5,5,5,5]]
+make condition A1:A5 top 1 fill=#FFFF00
+make condition B1:B5 bottom 2 fill=#FFFF00
+make condition C1:C5 top 50 percent=1 fill=#FFFF00
+make condition D1:D5 average above fill=#FFFF00
+?looks A1:D5
+sheet More
+A1 = [[1,"a",3,-1],[2,"b",3,-2],[null,null,3,0],[null,null,null,5]]
+make condition A1:A4 top 10 fill=#FFFF00
+make condition B1:B4 top 1 fill=#FFFF00
+make condition C1:C4 top 1 fill=#FFFF00
+make condition D1:D4 bottom 2 fill=#FFFF00
+?looks A1:D4
+sheet Areas
+A1 = [[1,null,9],[2,null,8],[3,null,7],[4,null,6]]
+make condition A1:A4,C1:C4 top 3 fill=#FFFF00
+make condition A1:A4,C1:C4 bottom 25 percent=1 fill=#00FF00
+?looks A1:C4
+sheet Merged
+A1 = [[9],[null],[8],[7]]
+A1:A2 merge
+make condition A1:A4 top 2 fill=#FFFF00
+make condition A1:A4 bottom 1 fill=#00FF00
+?looks A1:A4
+sheet Close
+A1 = 0.3
+A2 = =0.1+0.2
+A3 = 0.2
+make condition A1:A3 top 1 fill=#FFFF00
+?looks A1:A3

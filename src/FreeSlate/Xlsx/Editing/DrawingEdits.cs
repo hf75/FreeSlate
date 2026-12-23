@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -9,7 +10,10 @@ namespace FreeSlate.Xlsx.Editing;
 /// against Excel 16): one that moves and sizes with its cells has each corner move with the line it is in, a corner in
 /// lines taken out going to the first line after them; one that moves without sizing moves its first corner so and
 /// keeps its size in pixels; one that neither moves nor sizes keeps its place in pixels, its corners counted anew from
-/// the lines as they are now. In a band of shifted cells only drawings within the band's columns (rows) move.
+/// the lines as they are now. One that takes its size from its cells is gone with them where all of them are taken out.
+/// With a band of shifted cells go the drawings that begin in the band's columns (rows); those that take their size from
+/// the cells only where they reach at most one column (row) beyond the band (measured: with C3:D3 put in, a shape from
+/// C into E goes along, one from C into F stays as it is, a picture that only moves goes along as wide as it may be).
 /// </summary>
 sealed class DrawingEdits
 {
@@ -18,6 +22,7 @@ sealed class DrawingEdits
     readonly LineEdit edit;
     readonly List<(string Part, System.Xml.Linq.XDocument Document)> drawings = [];
     readonly List<(XElement Anchor, long X1, long Y1, long X2, long Y2, bool Absolute)> held = [];
+    readonly List<(KeptObject Kept, Corner From, Corner To, DrawingPlacement Placement, (long X, long Y) First, (long X, long Y) Last)> kept = [];
 
     DrawingEdits(LineEdit edit) => this.edit = edit;
 
@@ -26,18 +31,22 @@ sealed class DrawingEdits
     {
         var edits = new DrawingEdits(edit);
         var sheet = edit.Sheet;
+        sheet.Settle();
+        sheet.Moving = true;
         if (sheet.Part == null)
             return edits;
         var package = sheet.Workbook.Package;
         Geometry? geometry = null;
         foreach (var relationship in package.Relationships(sheet.Part).Where(r => r.Is("drawing") && !r.External && package.Exists(r.Target)))
         {
-            var document = package.ReadXml(relationship.Target);
+            // One that is no XML keeps nobody from changing the cells.
+            if (sheet.Workbook.Parts.Find(relationship.Target) is not { } document)
+                continue;
             edits.drawings.Add((relationship.Target, document));
-            foreach (var anchor in document.Root!.Elements().Where(e => e.Name.LocalName == "twoCellAnchor"))
+            foreach (var anchor in DrawingAnchors.All(document.Root!).Where(e => e.Name.LocalName == "twoCellAnchor"))
             {
                 var editAs = (string?)anchor.Attribute("editAs") ?? "twoCell";
-                if (editAs is not ("oneCell" or "absolute") || Marker(anchor, "from") is not { } from || Marker(anchor, "to") is not { } to)
+                if (editAs is not ("oneCell" or "absolute") || Marker(anchor, "from") is not { } from || Marker(anchor, "to") is not { } to || SheetObjects.Stands(anchor) > 0)
                     continue;
                 geometry ??= new Geometry(sheet);
                 var (x1, y1) = geometry.Place(from);
@@ -45,28 +54,38 @@ sealed class DrawingEdits
                 edits.held.Add((anchor, x1, y1, x2, y2, editAs == "absolute"));
             }
         }
+        foreach (var each in sheet.Objects.All)
+        {
+            var (from, to, placement) = each.Corners()!.Value;
+            geometry ??= new Geometry(sheet);
+            edits.kept.Add((each, from, to, placement, geometry.Place(from.Marker), geometry.Place(to.Marker)));
+        }
         return edits;
     }
 
     /// <summary>Moves the drawings for the edit, the cells having moved, and writes the parts that changed.</summary>
     public void After()
     {
-        if (drawings.Count == 0)
-            return;
+        Kept();
+        Drawn();
+        edit.Sheet.Moving = false;
+    }
+
+    void Drawn()
+    {
         var sheet = edit.Sheet;
-        var package = sheet.Workbook.Package;
         Geometry? geometry = null;
         foreach (var (part, document) in drawings)
         {
-            var changed = false;
-            foreach (var anchor in document.Root!.Elements())
+            var (changed, gone) = (false, new List<XElement>());
+            foreach (var anchor in DrawingAnchors.All(document.Root!))
             {
                 var kind = anchor.Name.LocalName;
-                if (kind is not ("twoCellAnchor" or "oneCellAnchor") || Marker(anchor, "from") is not { } from)
+                if (kind is not ("twoCellAnchor" or "oneCellAnchor") || Marker(anchor, "from") is not { } from || SheetObjects.Stands(anchor) > 0)
                     continue;
                 var to = kind == "twoCellAnchor" ? Marker(anchor, "to") : null;
                 var editAs = kind == "oneCellAnchor" ? "oneCell" : (string?)anchor.Attribute("editAs") ?? "twoCell";
-                if (!InBand(from, to))
+                if (!InBand(from, editAs == "twoCell" ? to : null))
                     continue;
                 if (editAs == "absolute" || editAs == "oneCell" && to != null)
                 {
@@ -88,24 +107,90 @@ sealed class DrawingEdits
                     }
                     continue;
                 }
+                if (to is { } far && Gone(from, far))
+                {
+                    gone.Add(DrawingAnchors.Whole(anchor));
+                    continue;
+                }
                 changed |= Set(anchor, "from", Move(from));
                 if (to is { } end)
                     changed |= Set(anchor, "to", Move(end, true));
             }
             if (changed)
-                package.Replace(part, PackageParts.Bytes(document));
+                sheet.Workbook.Parts.Write(part, document);
+            foreach (var each in gone.Distinct())
+                sheet.RemoveDrawing(part, each);
         }
     }
 
-    /// <summary>Whether a drawing lies within the band of cells that shift (always, for whole lines).</summary>
+    /// <summary>
+    /// Whether all cells beneath an object that takes its size from them are taken out (measured: of rows 3 and 4 a shape
+    /// that ends at the start of row 5 is gone, and a level line in one of them; one that ends a point later stays, a point
+    /// high). One that reaches beyond the band they are taken out of stays, without any height or width of its own there.
+    /// </summary>
+    bool Gone((int Column, long ColumnOffset, int Row, long RowOffset) from, (int Column, long ColumnOffset, int Row, long RowOffset) to)
+    {
+        if (edit.Insert || Reach(from, to, edit.Rows).Last > edit.BandLast)
+            return false;
+        var (first, last) = Reach(from, to, !edit.Rows);
+        return first >= edit.At && last <= edit.Last;
+    }
+
+    /// <summary>Moves controls and embedded objects by the same rules.</summary>
+    void Kept()
+    {
+        if (kept.Count == 0)
+            return;
+        var sheet = edit.Sheet;
+        var geometry = new Geometry(sheet);
+        var (changed, gone) = (new List<KeptObject>(), new List<int>());
+        foreach (var (each, from, to, placement, first, last) in kept)
+        {
+            if (!InBand(from.Marker, placement == DrawingPlacement.MoveAndSize ? to.Marker : null))
+                continue;
+            var (newFrom, newTo) = (new Corner(geometry.Marker(first.X, first.Y)), new Corner(geometry.Marker(last.X, last.Y)));
+            if (placement != DrawingPlacement.Fixed)
+            {
+                newFrom = new Corner(Move(from.Marker));
+                var (x, y) = geometry.Place(newFrom.Marker);
+                newTo = placement == DrawingPlacement.Move ? new Corner(geometry.Marker(x + last.X - first.X, y + last.Y - first.Y)) : new Corner(Move(to.Marker, true));
+                if (placement == DrawingPlacement.MoveAndSize && Gone(from.Marker, to.Marker))
+                {
+                    gone.Add(each.Id);
+                    continue;
+                }
+            }
+            if (newFrom == from && newTo == to)
+                continue;
+            each.Seat(newFrom, newTo, placement, geometry);
+            changed.Add(each);
+        }
+        SheetObjects.Save(sheet, changed);
+        foreach (var id in gone)
+        {
+            if (sheet.Objects.Find(id) is { } lost)
+                sheet.RemoveKept(lost);
+        }
+    }
+
+    /// <summary>
+    /// Whether an object goes with the band of cells that shift (always, for whole lines): it begins in it and, its far
+    /// corner given for one that takes its size from its cells, that lies at most one line beyond (measured: a shape of
+    /// the columns B and C, its corner at the very start of D, stays where cells are put in at B5).
+    /// </summary>
     bool InBand((int Column, long ColumnOffset, int Row, long RowOffset) from, (int Column, long ColumnOffset, int Row, long RowOffset)? to)
     {
         if (edit.Whole)
             return true;
-        var (first, last) = edit.Rows
-            ? (from.Column, to is { } end ? end.ColumnOffset == 0 ? end.Column - 1 : end.Column : from.Column)
-            : (from.Row, to is { } bottom ? bottom.RowOffset == 0 ? bottom.Row - 1 : bottom.Row : from.Row);
-        return first >= edit.BandFirst && Math.Max(first, last) <= edit.BandLast;
+        var (first, last) = edit.Rows ? (from.Column, (to ?? from).Column) : (from.Row, (to ?? from).Row);
+        return first >= edit.BandFirst && first <= edit.BandLast && last <= edit.BandLast + 1;
+    }
+
+    /// <summary>The first and the last column, or row, an object lies in; one it only ends at is not among them.</summary>
+    static (int First, int Last) Reach((int Column, long ColumnOffset, int Row, long RowOffset) from, (int Column, long ColumnOffset, int Row, long RowOffset) to, bool columns)
+    {
+        var (first, last) = columns ? (from.Column, to.ColumnOffset == 0 ? to.Column - 1 : to.Column) : (from.Row, to.RowOffset == 0 ? to.Row - 1 : to.Row);
+        return (first, Math.Max(first, last));
     }
 
     /// <summary>
@@ -185,10 +270,13 @@ sealed class DrawingEdits
                 rowTop.Add(rowTop[^1] + RowPixels(rowTop.Count - 1) * PixelEmus);
         }
 
-        int RowPixels(int r)
+        int RowPixels(int r) => RowPixels(sheet, fitting, r);
+
+        /// <summary>The height of a row in pixels; a hidden one has none.</summary>
+        public static int RowPixels(Worksheet sheet, Fitting fitting, int r)
         {
             if (sheet.Cells.Row(r) is not { } row)
-                return defaultRow;
+                return fitting.Unlisted;
             if ((row.Flags & Cells.RowFlags.Hidden) != 0)
                 return 0;
             return double.IsNaN(row.Height) ? fitting.Row(r) : (int)Math.Round(row.Height * 4 / 3, MidpointRounding.AwayFromZero);
@@ -196,11 +284,12 @@ sealed class DrawingEdits
 
         long Top(int row) => row < rowTop.Count ? rowTop[row] : rowTop[^1] + (long)(row - rowTop.Count + 1) * defaultRow * PixelEmus;
 
-        /// <summary>A corner's place: in its cell, at the far edge of one that is smaller now than the corner is inside.</summary>
+        /// <summary>Where a corner lies: as far into its cell as its offset says, or as the cell reaches where that is smaller now (measured).</summary>
         public (long X, long Y) Place((int Column, long ColumnOffset, int Row, long RowOffset) marker)
         {
             var (column, row) = (Math.Clamp(marker.Column, 0, Grid.Columns), Math.Clamp(marker.Row, 0, Grid.Rows));
-            return (columnLeft[column] + Math.Min(marker.ColumnOffset, columnLeft[Math.Min(column + 1, Grid.Columns)] - columnLeft[column]), Top(row) + Math.Min(marker.RowOffset, Top(row + 1) - Top(row)));
+            var (left, top) = (columnLeft[column], Top(row));
+            return (column == Grid.Columns ? left : Math.Min(left + marker.ColumnOffset, columnLeft[column + 1]), row == Grid.Rows ? top : Math.Min(top + marker.RowOffset, Top(row + 1)));
         }
 
         public (int Column, long ColumnOffset, int Row, long RowOffset) Marker(long x, long y)

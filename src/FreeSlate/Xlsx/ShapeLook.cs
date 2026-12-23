@@ -50,6 +50,9 @@ public sealed partial class ShapeLook
 
     XElement? Line => Properties?.Element(A + "ln");
 
+    /// <summary>A picture has a fill and a line only where it says so; other objects have those of their style.</summary>
+    bool IsPicture => owner().Name.LocalName == "pic";
+
     /// <summary>The color of the fill; null where the object's style gives it, or for a gradient, a pattern or a picture.</summary>
     public StyleColor? Fill
     {
@@ -60,11 +63,11 @@ public sealed partial class ShapeLook
     /// <summary>Whether the object has a fill. A fill taken away leaves what lies beneath to be seen.</summary>
     public bool Filled
     {
-        get => FillOf(Properties)?.Name.LocalName != "noFill";
+        get => FillOf(Properties) is { } fill ? fill.Name.LocalName != "noFill" : !IsPicture;
         set
         {
             if (value != Filled)
-                change(() => Set(Made, value ? null : new XElement(A + "noFill"), Order));
+                change(() => Set(Made, !value ? new XElement(A + "noFill") : IsPicture ? ShapeColors.Fill(StyleColor.FromRgb(0xFFFFFF)) : null, Order));
         }
     }
 
@@ -82,14 +85,14 @@ public sealed partial class ShapeLook
     /// <summary>Whether the object has a line around it.</summary>
     public bool Lined
     {
-        get => FillOf(Line)?.Name.LocalName != "noFill";
+        get => FillOf(Line) is { } fill ? fill.Name.LocalName != "noFill" : !IsPicture;
         set
         {
             if (value == Lined)
                 return;
             change(() =>
             {
-                Set(Stroke(), value ? null : new XElement(A + "noFill"), LineOrder);
+                Set(Stroke(), !value ? new XElement(A + "noFill") : IsPicture ? ShapeColors.Fill(StyleColor.FromRgb(0)) : null, LineOrder);
                 Contour();
             });
         }

@@ -314,7 +314,10 @@ static class PivotConditions
     }
 
     /// <summary>Makes room for a rule before all others: the tables name their rules by the priorities.</summary>
-    public static void Shift(Worksheet sheet)
+    public static void Shift(Worksheet sheet) => Renumber(sheet, p => p + 1);
+
+    /// <summary>Gives the rules the tables of a sheet list other places in the order the sheet's rules are looked at.</summary>
+    public static void Renumber(Worksheet sheet, Func<int, int> number)
     {
         foreach (var table in sheet.PivotTables)
         {
@@ -324,8 +327,26 @@ static class PivotConditions
                 if (listed.Count == 0)
                     continue;
                 foreach (var format in listed)
-                    format.SetAttributeValue("priority", Priority(format) + 1);
+                    format.SetAttributeValue("priority", number(Priority(format)));
                 table.Write();
+            }
+            catch (InvalidDataException)
+            {
+            }
+        }
+    }
+
+    /// <summary>Takes a rule that goes off the list of its table.</summary>
+    public static void Remove(Worksheet sheet, XElement rule)
+    {
+        foreach (var table in sheet.PivotTables)
+        {
+            try
+            {
+                var listed = Listed(table).Where(l => Is(l, rule)).ToList();
+                listed.ForEach(Take);
+                if (listed.Count > 0)
+                    table.Write();
             }
             catch (InvalidDataException)
             {

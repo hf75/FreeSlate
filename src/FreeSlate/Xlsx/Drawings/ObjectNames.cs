@@ -13,6 +13,25 @@ static class ObjectNames
 
     public static string Connector(Culture culture) => German(culture) ? "Gerade Verbindung mit Pfeil" : "Straight Arrow Connector";
 
+    public static string Ink(Culture culture) => German(culture) ? "Freihand" : "Ink";
+
+    public static string Group(Culture culture) => German(culture) ? "Gruppieren" : "Group";
+
+    /// <summary>What a control is called: English in every Excel, unlike its text.</summary>
+    public static string Control(ControlKind kind) => kind switch
+    {
+        ControlKind.CheckBox => "Check Box", ControlKind.OptionButton => "Option Button", ControlKind.GroupBox => "Group Box", ControlKind.ListBox => "List Box", ControlKind.DropDown => "Drop Down",
+        ControlKind.ScrollBar => "Scroll Bar", ControlKind.EditBox => "Edit Box", _ => kind.ToString(),
+    };
+
+    public static bool HasText(ControlKind kind) => kind is ControlKind.Button or ControlKind.CheckBox or ControlKind.OptionButton or ControlKind.GroupBox or ControlKind.Label or ControlKind.EditBox or ControlKind.Dialog;
+
+    /// <summary>The text of a new control before its number: "Button 1", "Schaltfläche 1".</summary>
+    public static string ControlText(Culture culture, ControlKind kind) => !German(culture) ? Control(kind) : kind switch
+    {
+        ControlKind.Button => "Schaltfläche", ControlKind.CheckBox => "Kontrollkästchen", ControlKind.OptionButton => "Optionsfeld", ControlKind.GroupBox => "Gruppenfeld", ControlKind.Label => "Bezeichnung", _ => Control(kind),
+    };
+
     public static string Shape(Culture culture, string preset) => German(culture)
         ? preset switch
         {

@@ -7,8 +7,8 @@ namespace FreeSlate.Xlsx.Xls;
 /// Reads the workbook stream of a BIFF8 file ([MS-XLS] 2.1.7): the globals substream (fonts, formats, cell formats,
 /// styles, the palette, the sheets, the shared strings, the external references and names, the settings) and each
 /// sheet's substream (its cells, rows and columns, merged cells, hyperlinks, notes, conditional formats, validations,
-/// the window and the printing). A damaged file ends in an <see cref="InvalidDataException"/>; every count read is
-/// held to what the stream has room for.
+/// the window and the printing). What the versions before it lay out otherwise stands in XlsReader.Older.cs. A damaged
+/// file ends in an <see cref="InvalidDataException"/>; every count read is held to what the stream has room for.
 /// </summary>
 sealed partial class XlsReader
 {
@@ -19,13 +19,44 @@ sealed partial class XlsReader
     XlsReader(byte[] data) => stream = new BiffStream(data);
 
     /// <summary>The workbook of a workbook stream (decrypted where it was encrypted).</summary>
-    public static XlsBook Read(byte[] data)
+    /// <param name="sheetName">The name of the sheet of a file that is a single sheet (Excel 2, 3 and 4), which the file does not say.</param>
+    public static XlsBook Read(byte[] data, string sheetName = "Sheet1")
     {
         var reader = new XlsReader(data);
-        reader.Globals();
-        foreach (var sheet in reader.book.Sheets)
-            reader.Sheet(sheet);
+        reader.Book(sheetName);
         return reader.book;
+    }
+
+    void Book(string sheetName)
+    {
+        if (!stream.Read(record) || !IsBof(record.Type))
+            throw Damaged("it does not begin with a BOF record");
+        var (version, kind) = Bof();
+        // Versions that are none Excel has written (measured: it opens neither 0x0580 nor what comes after 0x0600).
+        if (version is > Biff5 and < Biff8 or > Biff8)
+            throw new InvalidDataException($"The file is no Excel workbook the reader knows: its version is 0x{version:X4}.");
+        book.Version = version is < Biff5 && record.Type == Rt.Bof ? Biff5 : version;
+        book.ByExcel = ByExcel();
+        if (Older)
+            record.CodePage = book.Characters = Characters(1252);
+        if (kind == GlobalsKind)
+        {
+            Globals();
+            for (var i = 0; i < book.Sheets.Count; i++)
+                Sheet(book.Sheets[i], i);
+        }
+        else if (kind == WorkspaceKind && version == Biff4)
+            Workspace();
+        else if (Older)
+            Single(kind, sheetName);
+        else
+            throw Damaged("its first substream is not the workbook's globals");
+        SettleNames();
+        // The Normal style has the first font, whatever its format says (measured: twice of twice where the two are not the same).
+        if (book.Xfs is [{ Style: true } normal, ..])
+            normal.Font = 0;
+        if (Older)
+            book.Palette = book.Palette is { } own ? [.. own, .. XlsColors.Older.Skip(own.Length)] : XlsColors.Older;
     }
 
     InvalidDataException Damaged(string what) => new($"The workbook stream is damaged: {what}.");
@@ -35,212 +66,231 @@ sealed partial class XlsReader
 
     void Globals()
     {
-        if (!stream.Read(record) || record.Type != Rt.Bof)
-            throw Damaged("it does not begin with a BOF record");
-        var version = record.U16();
-        var kind = record.U16();
-        if (kind != 0x0005)
-            throw Damaged("its first substream is not the workbook's globals");
-        if (version != 0x0600)
-            throw new InvalidDataException("The file is no Excel 97-2003 workbook (BIFF8): its version is not 0x0600.");
-        book.Version = version;
-        XlsString? last = null;
-        _ = last;
         while (stream.Read(record))
         {
-            switch (record.Type)
-            {
-                case Rt.Eof:
-                    return;
-                case Rt.FilePass:
-                    // An encrypted file was decrypted before (see XlsFile): the record stays, the data after it is plain.
-                    break;
-                case Rt.CodePage:
-                    book.CodePage = record.U16();
-                    break;
-                case Rt.Date1904:
-                    book.Date1904 = record.U16() == 1;
-                    break;
-                case Rt.CalcPrecision:
-                    book.PrecisionAsDisplayed = record.U16() == 0;
-                    break;
-                case Rt.BookBool:
-                    book.NoSaveExternalValues = (record.U16() & 1) != 0;
-                    break;
-                case Rt.Backup:
-                    book.Backup = record.U16() == 1;
-                    break;
-                case Rt.HideObj:
-                    book.HideObjects = record.U16();
-                    break;
-                case Rt.Template:
-                    book.Template = true;
-                    break;
-                case Rt.Country:
-                    book.Country = record.U16();
-                    book.CountrySettings = record.U16();
-                    break;
-                case Rt.Window1:
-                    if (book.Sheets.Count == 0 && record.Length >= 18)
-                    {
-                        book.WindowX = record.I16();
-                        book.WindowY = record.I16();
-                        book.WindowWidth = record.U16();
-                        book.WindowHeight = record.U16();
-                        book.WindowFlags = record.U16();
-                        book.ActiveSheet = record.U16();
-                        book.FirstSheet = record.U16();
-                        book.SelectedSheets = record.U16();
-                        book.TabRatio = record.U16();
-                    }
-                    break;
-                case Rt.Protect:
-                    book.StructureProtected = record.U16() == 1;
-                    break;
-                case Rt.WinProtect:
-                    book.WindowsProtected = record.U16() == 1;
-                    break;
-                case Rt.Password:
-                    book.BookPasswordHash = record.U16();
-                    break;
-                case Rt.Prot4Rev:
-                    book.RevisionsProtected = record.U16() == 1;
-                    break;
-                case Rt.Prot4RevPass:
-                    book.RevisionPasswordHash = record.U16();
-                    break;
-                case Rt.Font:
-                    book.Fonts.Add(Font());
-                    break;
-                case Rt.Format:
-                    {
-                        var index = record.U16();
-                        var code = record.XLUnicodeString();
-                        if (!book.Formats.ContainsKey(index))
-                            book.FormatOrder.Add(index);
-                        book.Formats[index] = code;
-                        break;
-                    }
-                case Rt.Xf:
-                    book.Xfs.Add(Xf());
-                    break;
-                case Rt.XfExt:
-                    XfExt();
-                    break;
-                case Rt.Style:
-                    book.Styles.Add(Style());
-                    break;
-                case Rt.StyleExt:
-                    StyleExt();
-                    break;
-                case Rt.Palette:
-                    {
-                        var count = Math.Min((int)record.U16(), record.Remaining / 4);
-                        book.Palette = new uint[count];
-                        for (var i = 0; i < count; i++)
-                        {
-                            var bytes = record.Bytes(4);
-                            book.Palette[i] = (uint)(bytes[0] << 16 | bytes[1] << 8 | bytes[2]);
-                        }
-                        break;
-                    }
-                case Rt.Theme:
-                    Theme();
-                    break;
-                case Rt.Dxf:
-                    book.Dxfs.Add(record.ToArray());
-                    break;
-                case Rt.TableStyles:
-                    book.TableStyles = record.ToArray();
-                    break;
-                case Rt.TableStyle or Rt.TableStyleElement:
-                    book.CustomTableStyles.Add(record.ToArray());
-                    break;
-                case Rt.BoundSheet8:
-                    {
-                        var sheet = new XlsSheet { Offset = record.I32() };
-                        sheet.State = record.U8() & 3;
-                        sheet.Type = record.U8();
-                        sheet.Name = record.ShortXLUnicodeString();
-                        book.Sheets.Add(sheet);
-                        break;
-                    }
-                case Rt.Sst:
-                    Sst();
-                    break;
-                case Rt.SupBook:
-                    SupBook();
-                    break;
-                case Rt.ExternName:
-                    ExternName();
-                    break;
-                case Rt.Xct:
-                    Xct();
-                    break;
-                case Rt.ExternSheet:
-                    {
-                        var count = Math.Min((int)record.U16(), record.Remaining / 6);
-                        for (var i = 0; i < count; i++)
-                            book.ExternSheets.Add((record.U16(), record.I16(), record.I16()));
-                        break;
-                    }
-                case Rt.Lbl:
-                    Name();
-                    break;
-                case Rt.NameCmt:
-                    NameComment();
-                    break;
-                case Rt.CodeName:
-                    book.CodeName = record.XLUnicodeString();
-                    break;
-                case 0x00D3: // ObProj: the workbook has a VBA project
-                    book.HasVba = true;
-                    break;
-                case Rt.RecalcId:
-                    if (record.Length >= 8)
-                    {
-                        record.Skip(4);
-                        book.RecalcId = record.I32();
-                    }
-                    break;
-                case Rt.Uncalced:
-                    book.Uncalced = true;
-                    break;
-                case Rt.BookExt:
-                    BookExt();
-                    break;
-                case Rt.ForceFullCalculation:
-                    if (record.Length >= 16)
-                    {
-                        record.Skip(12);
-                        book.ForceFullCalculation = record.U32() != 0;
-                    }
-                    break;
-                case Rt.Mtrsettings:
-                    if (record.Length >= 24)
-                    {
-                        record.Skip(12);
-                        book.MultiThreaded = record.U32() != 0;
-                        var manual = record.U32() != 0;
-                        var count = record.I32();
-                        book.ThreadCount = manual ? count : null;
-                    }
-                    break;
-                case Rt.MsoDrawingGroup:
-                    book.DrawingGroup = Join(book.DrawingGroup, record.ToArray());
-                    break;
-                case Rt.FileSharing:
-                    if (record.Length >= 4)
-                    {
-                        book.FileSharingReadOnly = record.U16();
-                    }
-                    break;
-                case Rt.RefreshAll:
-                    book.RefreshAll = record.U16() == 1;
-                    break;
-            }
+            if (record.Type == Rt.Eof)
+                return;
+            Global(Known(record.Type));
         }
         throw Damaged("the globals substream has no end");
+    }
+
+    /// <summary>
+    /// Reads a record of the workbook's globals: its settings, fonts, formats, styles, sheets, strings, references and
+    /// names. In a file that is a single sheet (before Excel 5.0) they stand among the sheet's records.
+    /// </summary>
+    void Global(ushort type)
+    {
+        switch (type)
+        {
+            case Rt.FilePass:
+                // An encrypted file was decrypted before (see XlsFile): the record stays, the data after it is plain.
+                break;
+            case Rt.CodePage:
+                book.CodePage = record.U16();
+                if (Older)
+                    record.CodePage = book.Characters = Characters(book.CodePage);
+                break;
+            case Rt.Date1904:
+                book.Date1904 = record.U16() == 1;
+                break;
+            case Rt.CalcPrecision:
+                book.PrecisionAsDisplayed = record.U16() == 0;
+                break;
+            case Rt.BookBool:
+                book.NoSaveExternalValues = (record.U16() & 1) != 0;
+                break;
+            case Rt.Backup:
+                book.Backup = record.U16() == 1;
+                break;
+            case Rt.HideObj:
+                book.HideObjects = record.U16();
+                break;
+            case Rt.Template:
+                book.Template = true;
+                break;
+            case Rt.Country:
+                book.Country = record.U16();
+                book.CountrySettings = record.U16();
+                break;
+            case Rt.Window1:
+                if (book.Version < Biff5 && record.Length >= 9)
+                {
+                    // The window of one sheet: its place, its size, whether it is hidden.
+                    if (windows++ == 0)
+                        book.Windows = [new XlsWindow { X = record.I16(), Y = record.I16(), Width = record.U16(), Height = record.U16(), Flags = 0x38 | record.U8() & 1 }];
+                }
+                else if (book.Sheets.Count == 0 && record.Length >= 18 && windows < 64)
+                {
+                    var window = new XlsWindow { X = record.I16(), Y = record.I16(), Width = record.U16(), Height = record.U16(), Flags = record.U16(), ActiveSheet = record.U16(), FirstSheet = record.U16() };
+                    record.Skip(2);
+                    window.TabRatio = record.U16();
+                    if (windows++ == 0)
+                        book.Windows.Clear();
+                    book.Windows.Add(window);
+                }
+                break;
+            case Rt.Protect:
+                book.StructureProtected = record.U16() == 1;
+                break;
+            case Rt.WinProtect:
+                book.WindowsProtected = record.U16() == 1;
+                break;
+            case Rt.Password:
+                book.BookPasswordHash = record.U16();
+                break;
+            case Rt.Prot4Rev:
+                book.RevisionsProtected = record.U16() == 1;
+                break;
+            case Rt.Prot4RevPass:
+                book.RevisionPasswordHash = record.U16();
+                break;
+            case Rt.Font:
+                OwnFonts();
+                book.Fonts.Add(Font());
+                break;
+            case Rt.Format when book.Version < Biff5:
+                OlderFormat();
+                break;
+            case Rt.Format:
+                {
+                    var index = record.U16();
+                    var code = record.XLUnicodeStringOnceShort();
+                    if (!book.Formats.ContainsKey(index))
+                        book.FormatOrder.Add(index);
+                    book.Formats[index] = code;
+                    break;
+                }
+            case Rt.Xf:
+                OwnXfs();
+                book.Xfs.Add(Older ? OlderXf() : Xf());
+                break;
+            case Rt.XfExt:
+                XfExt();
+                break;
+            case Rt.Style:
+                book.Styles.Add(Style());
+                break;
+            case Rt.StyleExt:
+                StyleExt();
+                break;
+            case Rt.Palette:
+                {
+                    var count = Math.Min((int)record.U16(), record.Remaining / 4);
+                    book.Palette = new uint[count];
+                    for (var i = 0; i < count; i++)
+                    {
+                        var bytes = record.Bytes(4);
+                        book.Palette[i] = (uint)(bytes[0] << 16 | bytes[1] << 8 | bytes[2]);
+                    }
+                    break;
+                }
+            case Rt.Theme:
+                Theme();
+                break;
+            case Rt.Dxf:
+                book.Dxfs.Add(record.ToArray());
+                break;
+            case Rt.TableStyles:
+                book.TableStyles = record.ToArray();
+                break;
+            case Rt.TableStyle or Rt.TableStyleElement:
+                book.CustomTableStyles.Add(record.ToArray());
+                break;
+            case Rt.BoundSheet8:
+                {
+                    var sheet = new XlsSheet { Offset = record.I32() };
+                    sheet.State = record.U8() & 3;
+                    sheet.Type = record.U8();
+                    sheet.Name = SheetName(record.ShortXLUnicodeString());
+                    book.Sheets.Add(sheet);
+                    break;
+                }
+            case Rt.Sst:
+                Sst();
+                break;
+            case Rt.SupBook:
+                SupBook();
+                break;
+            case Rt.ExternName when Older:
+                OlderExternName();
+                break;
+            case Rt.ExternName:
+                ExternName();
+                break;
+            case Rt.Xct:
+                Xct();
+                break;
+            case Rt.ExternSheet when Older:
+                externs.Add(OlderExternSheet());
+                break;
+            case Rt.ExternSheet:
+                {
+                    var count = Math.Min((int)record.U16(), record.Remaining / 6);
+                    for (var i = 0; i < count; i++)
+                        book.ExternSheets.Add((record.U16(), record.I16(), record.I16()));
+                    break;
+                }
+            case Rt.Lbl:
+                Name();
+                break;
+            case Rt.NameCmt:
+                NameComment();
+                break;
+            case Rt.CodeName:
+                book.CodeName = record.XLUnicodeStringOnceShort();
+                break;
+            case 0x00D3: // ObProj: the workbook has a VBA project
+                book.HasVba = true;
+                break;
+            case Rt.RecalcId:
+                if (record.Length >= 8)
+                {
+                    record.Skip(4);
+                    // The bits above the number say which formulas the calculation knew (measured).
+                    book.RecalcId = record.I32() & 0x3FFFF;
+                }
+                break;
+            case Rt.Uncalced:
+                book.Uncalced = true;
+                break;
+            case Rt.BookExt:
+                BookExt();
+                break;
+            case Rt.ForceFullCalculation:
+                if (record.Length >= 16)
+                {
+                    record.Skip(12);
+                    book.ForceFullCalculation = record.U32() != 0;
+                }
+                break;
+            case Rt.Mtrsettings:
+                if (record.Length >= 24)
+                {
+                    record.Skip(12);
+                    book.MultiThreaded = record.U32() != 0;
+                    var manual = record.U32() != 0;
+                    var count = record.I32();
+                    book.ThreadCount = manual ? count : null;
+                }
+                break;
+            case Rt.MsoDrawingGroup:
+                book.DrawingGroup = Join(book.DrawingGroup, record.ToArray());
+                break;
+            case Rt.HfPicture:
+                if (HeaderPicture(record) is ({ } store, { } picture) && store)
+                    book.HeaderPictures = Join(book.HeaderPictures, picture);
+                break;
+            case Rt.FileSharing:
+                if (record.Length >= 4)
+                {
+                    book.FileSharingReadOnly = record.U16();
+                }
+                break;
+            case Rt.RefreshAll:
+                book.RefreshAll = record.U16() == 1;
+                break;
+        }
     }
 
     static byte[] Join(byte[]? first, byte[] second)
@@ -253,6 +303,21 @@ sealed partial class XlsReader
         return joined;
     }
 
+    /// <summary>A sheet's name as Excel takes it: the first 31 characters of a longer one (measured); one that is taken gets a number.</summary>
+    string SheetName(string name)
+    {
+        const int longest = 31;
+        if (name.Length <= longest)
+            return name;
+        var cut = name[..longest];
+        for (var number = 2; book.Sheets.Exists(s => string.Equals(s.Name, cut, StringComparison.OrdinalIgnoreCase)); number++)
+        {
+            var end = $" ({number})";
+            cut = name[..(longest - end.Length)] + end;
+        }
+        return cut;
+    }
+
     XlsFont Font()
     {
         var font = new XlsFont { Height = record.U16() };
@@ -263,6 +328,11 @@ sealed partial class XlsReader
         font.Shadow = (flags & 0x20) != 0;
         font.Condense = (flags & 0x40) != 0;
         font.Extend = (flags & 0x80) != 0;
+        if (book.Version < Biff5)
+        {
+            OlderFont(font, flags);
+            return font;
+        }
         font.Color = record.U16();
         font.Weight = record.U16();
         font.Script = record.U16();
@@ -318,6 +388,7 @@ sealed partial class XlsReader
         var fill = record.U16();
         xf.PatternColor = fill & 0x7F;
         xf.BackgroundColor = (fill >> 7) & 0x7F;
+        xf.Button = !xf.Style && (fill & 0x4000) != 0;
         return xf;
     }
 
@@ -397,14 +468,14 @@ sealed partial class XlsReader
     XlsStyle Style()
     {
         var value = record.U16();
-        var style = new XlsStyle { Xf = value & 0x0FFF, BuiltIn = (value & 0x8000) != 0 };
+        var style = new XlsStyle { Xf = firstXf + (value & 0x0FFF), BuiltIn = (value & 0x8000) != 0 };
         if (style.BuiltIn)
         {
             style.BuiltInId = record.U8();
             style.Level = record.U8();
         }
         else
-            style.Name = record.XLUnicodeString();
+            style.Name = record.XLUnicodeStringOnceShort();
         return style;
     }
 
@@ -430,6 +501,80 @@ sealed partial class XlsReader
         }
         if (name.Length > 0)
             style.Name = name;
+        if ((uint)style.Xf < (uint)book.Xfs.Count)
+            StyleProperties(book.Xfs[style.Xf]);
+    }
+
+    /// <summary>
+    /// The properties of a style in full ([MS-XLS] 2.5.288 XFProps): those the format's own record cannot hold, colors of the
+    /// theme or by red, green and blue, a gradient, the font's part in the theme. An XFExt record of the format says
+    /// the same and goes before; a file of Excel 5.0/95 that a newer Excel wrote has these alone (measured).
+    /// </summary>
+    void StyleProperties(XlsXf xf)
+    {
+        if (record.Remaining < 4)
+            return;
+        record.Skip(2);
+        var count = record.U16();
+        for (var i = 0; i < count && record.Remaining >= 4; i++)
+        {
+            var start = record.Position;
+            var type = record.U16();
+            var size = record.U16();
+            if (size < 4 || start + size > record.Length)
+                break;
+            // The numbers XFExt gives the same colors: a fill's two, the sides of the border, the text's.
+            var full = type switch { 1 => 4, 2 => 5, 5 => 13, 6 => 7, 7 => 8, 8 => 9, 9 => 10, 0x0A => 11, _ => 0 };
+            if (full > 0 && size >= 12)
+            {
+                var color = PropertyColor(out var rgb);
+                var index = full switch
+                {
+                    4 => xf.PatternColor,
+                    5 => xf.BackgroundColor,
+                    7 => xf.TopColor,
+                    8 => xf.BottomColor,
+                    9 => xf.LeftColor,
+                    10 => xf.RightColor,
+                    11 => xf.DiagonalColor,
+                    _ => XlsxStyles.Font(book, xf.Font)?.Color ?? 0,
+                };
+                if (IsColorOf(rgb, index))
+                    (xf.Full ??= []).TryAdd(full, color);
+            }
+            else if (type == 3 && size >= 48)
+            {
+                xf.Gradient ??= new XlsGradient
+                {
+                    Path = record.U32() == 1,
+                    Degree = record.F64(),
+                    Left = record.F64(),
+                    Right = record.F64(),
+                    Top = record.F64(),
+                    Bottom = record.F64(),
+                };
+            }
+            else if (type == 4 && size >= 22 && xf.Gradient is { } gradient)
+            {
+                record.Skip(2);
+                var position = record.F64();
+                gradient.Stops.Add((position, PropertyColor(out _)));
+            }
+            else if (type == 0x25 && size >= 5)
+                xf.FontScheme ??= record.U8();
+            record.Position = start + size;
+        }
+    }
+
+    /// <summary>A color of a style's property ([MS-XLS] 2.5.285 XFPropColor): its kind beside a bit, its number, its tint, its value.</summary>
+    XlsColor PropertyColor(out uint rgb)
+    {
+        var kind = record.U8() >> 1;
+        var number = record.U8();
+        var tint = record.I16() / 32767.0;
+        var value = record.U32();
+        rgb = (value & 0xFF) << 16 | value & 0xFF00 | value >> 16 & 0xFF;
+        return new XlsColor(kind, kind == XlsColor.Rgb ? rgb : number, tint);
     }
 
     /// <summary>The theme ([MS-XLS] 2.4.326): the theme part of a package, zipped, after the record's header and a version.</summary>
@@ -573,6 +718,15 @@ sealed partial class XlsReader
         if (count < 0)
             count = (short)-count;
         var cells = new List<(int, int, object?)>();
+        if (Older)
+        {
+            // Before BIFF8 the values follow the sheet they are of, and every list that names the sheet may have some.
+            if (externs.Count == 0 || externs[^1] is not { SupBook: >= 0, SheetIndex: >= 0 } entry)
+                return;
+            (supBook, sheet) = (book.SupBooks[entry.SupBook], entry.SheetIndex);
+            if (supBook.Cache.TryGetValue(sheet, out var known))
+                cells = known;
+        }
         for (var i = 0; i < count && stream.PeekType() == Rt.Crn; i++)
         {
             stream.Read(record);
@@ -594,7 +748,7 @@ sealed partial class XlsReader
             case 0x01:
                 return record.F64();
             case 0x02:
-                return record.XLUnicodeString();
+                return record.XLUnicodeStringOnceShort();
             case 0x04:
                 {
                     var value = record.U8();
@@ -625,16 +779,24 @@ sealed partial class XlsReader
         name.Published = (flags & 0x2000) != 0;
         name.WorkbookParameter = (flags & 0x4000) != 0;
         name.Future = (flags & 0x1000) != 0;
+        if (book.Version < Biff5)
+        {
+            OlderName(name, flags);
+            book.Names.Add(name);
+            return;
+        }
         name.KeyboardShortcut = record.U8();
         var length = record.U8();
         var size = record.U16();
-        record.Skip(2);
+        var entry = record.U16();
         name.Sheet = record.U16();
+        if (Older && name.Sheet > 0 && entry > 0 && entry <= externs.Count)
+            name.Owner = externs[entry - 1];
         record.Skip(4);
         if (name.BuiltIn)
         {
             // The name of a built-in name is a single character: its number.
-            var flagByte = length > 0 ? record.U8() : 0;
+            var flagByte = length > 0 && !Older ? record.U8() : 0;
             var code = length > 0 ? (flagByte & 1) != 0 ? record.U16() : record.U8() : 0;
             name.Name = code < BuiltInNames.Length ? BuiltInNames[code] : "_xlnm." + code;
             // A built-in name of more characters (a few files write the name out).
@@ -644,8 +806,8 @@ sealed partial class XlsReader
         else
             name.Name = record.XLUnicodeStringNoCch(length);
         size = (ushort)Math.Min(size, record.Remaining);
-        name.Formula = record.Bytes(size).ToArray();
-        name.Extra = record.Remaining > 0 ? record.Bytes(record.Remaining).ToArray() : [];
+        var tokens = record.Bytes(size).ToArray();
+        name.Formula = Counted(new XlsFormula(tokens, record.Remaining > 0 ? record.Bytes(record.Remaining).ToArray() : []));
         book.Names.Add(name);
     }
 
@@ -680,19 +842,23 @@ sealed partial class XlsReader
     // ------------------------------------------------------------------------------------------------------------
     // Sheets
 
-    void Sheet(XlsSheet sheet)
+    void Sheet(XlsSheet sheet, int index)
     {
         if (sheet.Offset < 0 || sheet.Offset >= stream.Length)
             throw Damaged($"the sheet {sheet.Name} lies outside the stream");
         stream.Position = sheet.Offset;
-        if (!stream.Read(record) || record.Type != Rt.Bof)
+        if (!stream.Read(record) || !IsBof(record.Type))
             throw Damaged($"the sheet {sheet.Name} does not begin with a BOF record");
-        record.U16();
-        sheet.Substream = record.U16();
-        if (sheet.Substream is not (0x0010 or 0x0040))
+        sheet.Substream = Bof().Kind;
+        if (Older)
+            BeginLists(index);
+        if (sheet.Substream is not (SheetKind or MacroKind))
         {
-            // A chart sheet or a module: its records are not read into cells.
-            Skip();
+            // A chart sheet, or a module, whose records say nothing about cells.
+            if (sheet.Substream == ChartKind)
+                sheet.Chart = Chart(sheet);
+            else
+                Skip();
             return;
         }
         var reader = new SheetReader(this, sheet);
@@ -705,15 +871,15 @@ sealed partial class XlsReader
         var depth = 1;
         while (depth > 0 && stream.Read(record, join: false))
         {
-            if (record.Type == Rt.Bof)
+            if (IsBof(record.Type))
                 depth++;
             else if (record.Type == Rt.Eof)
                 depth--;
         }
     }
 
-    /// <summary>The records of one worksheet or macro sheet.</summary>
-    sealed partial class SheetReader(XlsReader owner, XlsSheet sheet)
+    /// <summary>The records of one worksheet or macro sheet; of a file that is a single sheet, with the workbook's records among them.</summary>
+    sealed partial class SheetReader(XlsReader owner, XlsSheet sheet, bool whole = false, XlsChart? chart = null)
     {
         readonly BiffStream stream = owner.stream;
         readonly BiffRecord record = owner.record;
@@ -723,20 +889,31 @@ sealed partial class XlsReader
         int pendingString = -1;
         XlsConditionalFormat? format;
         XlsNote? lastNote;
-        int lastObject = -1;
 
         public void Read()
         {
             while (stream.Read(record))
             {
-                switch (record.Type)
+                if (chart != null && OfChart(chart) || owner.Older && Oldest(record.Type))
+                    continue;
+                switch (owner.Known(record.Type))
                 {
                     case Rt.Eof:
                         Finish();
                         return;
-                    case Rt.Bof:
-                        // An embedded chart's substream.
-                        owner.Skip();
+                    case Rt.Bof or Rt.Biff4Bof or Rt.Biff3Bof or Rt.Biff2Bof:
+                        Chart();
+                        break;
+                    case Rt.UserSViewBegin:
+                        // A user's own view of the sheet: its window and page setup are not the sheet's.
+                        while (stream.PeekType() != Rt.Eof && stream.Read(record, join: false))
+                        {
+                            if (record.Type == Rt.UserSViewEnd)
+                                break;
+                        }
+                        break;
+                    case Rt.ExternSheet or Rt.ExternName or Rt.Xct when owner.Older:
+                        owner.Global(owner.Known(record.Type));
                         break;
                     case Rt.Number:
                         {
@@ -793,10 +970,17 @@ sealed partial class XlsReader
                         }
                     case Rt.Rstring:
                         {
+                            // A text with the fonts of its parts: where each begins and its font, a byte each before BIFF8.
                             var cell = Cell();
                             cell.Kind = XlsValue.Text;
-                            cell.Index = -1;
-                            cell.Text = record.XLUnicodeString();
+                            var text = record.XLUnicodeString();
+                            var size = owner.Older ? 1 : 2;
+                            var count = record.Remaining < size ? 0 : Math.Min(owner.Older ? record.U8() : record.U16(), record.Remaining / (2 * size));
+                            var runs = new (int, int)[count];
+                            for (var i = 0; i < count; i++)
+                                runs[i] = owner.Older ? (record.U8(), record.U8()) : (record.U16(), record.U16());
+                            cell.Index = book.Strings.Count;
+                            book.Strings.Add(new XlsString(text, count > 0 ? runs : null, null));
                             sheet.Cells.Add(cell);
                             break;
                         }
@@ -836,10 +1020,7 @@ sealed partial class XlsReader
                         break;
                     case Rt.String:
                         if (pendingString >= 0)
-                        {
-                            sheet.Cells[pendingString].Formula!.Text = record.XLUnicodeString();
-                            pendingString = -1;
-                        }
+                            ResultText(record.XLUnicodeString());
                         break;
                     case Rt.ShrFmla:
                         {
@@ -854,7 +1035,8 @@ sealed partial class XlsReader
                             var array = RangeU();
                             var flags = record.U16();
                             array.AlwaysCalc = (flags & 1) != 0;
-                            record.Skip(4);
+                            if (book.Version >= Biff5)
+                                record.Skip(4);
                             array.Parsed = Parsed();
                             sheet.ArrayFormulas.Add(array);
                             break;
@@ -881,9 +1063,9 @@ sealed partial class XlsReader
                         break;
                     case Rt.ColInfo:
                         {
-                            var column = new XlsColumn { First = record.U16(), Last = record.U16(), Width = record.U16(), Xf = record.U16() };
+                            var column = new XlsColumn { First = record.U16(), Last = record.U16(), Width = record.U16(), Xf = owner.firstXf + record.U16() };
                             var flags = record.U16();
-                            column.Hidden = (flags & 1) != 0;
+                            column.Hidden = (flags & 1) != 0 || column.Width == 0;
                             column.Custom = (flags & 2) != 0;
                             column.BestFit = (flags & 4) != 0;
                             column.Phonetic = (flags & 8) != 0;
@@ -926,17 +1108,32 @@ sealed partial class XlsReader
                     case Rt.HLinkTooltip:
                         Tooltip();
                         break;
+                    case Rt.Note when owner.Older:
+                        OlderNote();
+                        break;
                     case Rt.Note:
                         Note();
                         break;
                     case Rt.Obj:
                         Object();
                         break;
+                    case Rt.ImData:
+                        olderObjects?.Picture(record);
+                        break;
+                    case Rt.CoordList:
+                        olderObjects?.Points(record);
+                        break;
                     case Rt.TxO:
-                        Text();
+                        sheet.Drawing.Text(record);
                         break;
                     case Rt.MsoDrawing:
-                        sheet.Drawing.Add(record.ToArray());
+                        sheet.Drawing.Data(record);
+                        break;
+                    case Rt.HfPicture:
+                        HeaderPictures();
+                        break;
+                    case Rt.BkHim:
+                        sheet.Background = record.ToArray();
                         break;
                     case Rt.CondFmt:
                         format = new XlsConditionalFormat();
@@ -985,12 +1182,11 @@ sealed partial class XlsReader
                         if (record.Length >= 16)
                         {
                             record.Skip(12);
-                            var zoom = record.U16();
+                            View.PageLayoutZoom = record.U16();
                             var flags = record.U16();
-                            sheet.PageLayoutView = (flags & 1) != 0;
-                            sheet.RulerHidden = (flags & 2) == 0;
-                            sheet.WhitespaceHidden = (flags & 4) != 0;
-                            sheet.PageLayoutZoom = zoom;
+                            View.PageLayoutView = (flags & 1) != 0;
+                            View.RulerHidden = (flags & 2) == 0;
+                            View.WhitespaceHidden = (flags & 4) != 0;
                         }
                         break;
                     case Rt.Scl:
@@ -998,11 +1194,11 @@ sealed partial class XlsReader
                             var numerator = record.U16();
                             var denominator = record.U16();
                             if (denominator != 0)
-                                sheet.Zoom = (int)Math.Round(100.0 * numerator / denominator);
+                                View.Zoom = (int)Math.Round(100.0 * numerator / denominator);
                             break;
                         }
                     case Rt.Pane:
-                        sheet.Pane = (record.U16(), record.U16(), record.U16(), record.U16(), record.U8());
+                        View.Pane = (record.U16(), record.U16(), record.U16(), record.U16(), record.U8());
                         break;
                     case Rt.Selection:
                         {
@@ -1014,7 +1210,7 @@ sealed partial class XlsReader
                             var ranges = new List<(int, int, int, int)>();
                             for (var i = 0; i < count; i++)
                                 ranges.Add((record.U16(), record.U16(), record.U8(), record.U8()));
-                            sheet.Selections.Add((pane, row, column, index, ranges));
+                            View.Selections.Add((pane, row, column, index, ranges));
                             break;
                         }
                     case Rt.WsBool:
@@ -1025,10 +1221,10 @@ sealed partial class XlsReader
                         sheet.Gutters = true;
                         break;
                     case Rt.Header:
-                        sheet.Header = record.Length > 0 ? record.XLUnicodeString() : null;
+                        sheet.Header = record.Length > 0 ? record.XLUnicodeStringOnceShort() : "";
                         break;
                     case Rt.Footer:
-                        sheet.Footer = record.Length > 0 ? record.XLUnicodeString() : null;
+                        sheet.Footer = record.Length > 0 ? record.XLUnicodeStringOnceShort() : "";
                         break;
                     case Rt.HCenter:
                         sheet.HCenter = record.U16() == 1;
@@ -1064,28 +1260,17 @@ sealed partial class XlsReader
                         sheet.HeaderFooter = record.ToArray();
                         break;
                     case Rt.Pls:
-                        sheet.PrinterSettings = record.Length > 2 ? record.ToArray()[2..] : null;
+                        // Those of Windows begin with a zero; other numbers stand before what Macs or old drivers keep, which Excel drops (measured).
+                        sheet.PrinterSettings = record.Length > 2 && record.U16() == 0 ? record.ToArray()[2..] : null;
+                        if (owner.Older && sheet.PrinterSettings is { } settings)
+                            sheet.PrinterSettings = owner.LargerSettings(settings);
                         break;
                     case Rt.HorizontalPageBreaks:
-                        {
-                            var count = Math.Min((int)record.U16(), record.Remaining / 6);
-                            for (var i = 0; i < count; i++)
-                            {
-                                sheet.RowBreaks.Add(record.U16());
-                                record.Skip(4);
-                            }
-                            break;
-                        }
+                        PageBreaks(sheet.RowBreaks);
+                        break;
                     case Rt.VerticalPageBreaks:
-                        {
-                            var count = Math.Min((int)record.U16(), record.Remaining / 6);
-                            for (var i = 0; i < count; i++)
-                            {
-                                sheet.ColumnBreaks.Add(record.U16());
-                                record.Skip(4);
-                            }
-                            break;
-                        }
+                        PageBreaks(sheet.ColumnBreaks);
+                        break;
                     case Rt.Protect:
                         sheet.Protected = record.U16() == 1;
                         break;
@@ -1107,19 +1292,23 @@ sealed partial class XlsReader
                             {
                                 // Enhanced protection: which operations the protected sheet allows.
                                 record.Skip(1);
-                                var size = record.I32();
-                                if (size == 4 && record.Remaining >= 4)
+                                var told = record.I32() != 0;
+                                if (told && record.Remaining >= 4)
                                     sheet.ProtectionOptions = record.Bytes(4).ToArray();
                             }
                         }
                         break;
                     case Rt.Feat:
-                        if (record.Length >= 14)
-                        {
-                            var data = record.ToArray();
-                            if (BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(12)) == 2)
-                                sheet.ProtectedRanges.Add(data);
-                        }
+                        Feature();
+                        break;
+                    case Rt.PhoneticInfo:
+                        sheet.Phonetic = (record.U16(), record.U16());
+                        break;
+                    case Rt.Uncalced:
+                        sheet.Uncalculated = true;
+                        break;
+                    case Rt.SortData:
+                        SortData();
                         break;
                     case Rt.Feature11 or Rt.Feature12 or Rt.List12:
                         sheet.TableRecords.Add(record.ToArray());
@@ -1128,19 +1317,28 @@ sealed partial class XlsReader
                         SheetExt();
                         break;
                     case Rt.CodeName:
-                        sheet.CodeName = record.XLUnicodeString();
+                        sheet.CodeName = record.XLUnicodeStringOnceShort();
                         break;
                     case Rt.FilterMode:
                         sheet.FilterMode = true;
+                        break;
+                    case Rt.Qsi when record.Length >= 13:
+                        // Data fetched from elsewhere into a table: the name of its cells. That of data without a table has formats of its own to apply.
+                        record.Skip(4);
+                        if (record.U16() == 0)
+                        {
+                            record.Skip(4);
+                            sheet.Queries.Add(record.XLUnicodeString());
+                        }
                         break;
                     case Rt.AutoFilterInfo:
                         sheet.AutoFilterCount = record.U16();
                         break;
                     case Rt.AutoFilter:
-                        sheet.AutoFilters.Add(record.ToArray());
+                        AutoFilter();
                         break;
                     case Rt.AutoFilter12:
-                        sheet.AutoFilters12.Add(record.ToArray());
+                        AutoFilter12();
                         break;
                     case Rt.CalcMode:
                         sheet.CalcMode = record.I16();
@@ -1160,6 +1358,11 @@ sealed partial class XlsReader
                     case Rt.CalcSaveRecalc:
                         sheet.CalcSaveRecalc = record.U16();
                         break;
+                    default:
+                        // The fonts, formats, names and settings of a file that is this one sheet.
+                        if (whole)
+                            owner.Global(owner.Known(record.Type));
+                        break;
                 }
             }
             Finish();
@@ -1167,15 +1370,23 @@ sealed partial class XlsReader
 
         void Finish()
         {
-            if (lastNote != null && lastNote.Text.Length == 0)
-                AttachText();
+            OldestColumns();
+        }
+
+        /// <summary>The rows or columns a page begins at: from BIFF8 on each with the columns or rows it goes through.</summary>
+        void PageBreaks(List<(int, int, int)> breaks)
+        {
+            var size = owner.Older ? 2 : 6;
+            var count = Math.Min((int)record.U16(), record.Remaining / size);
+            for (var i = 0; i < count; i++)
+                breaks.Add(owner.Older ? (record.U16(), 0, 65535) : (record.U16(), record.U16(), record.U16()));
         }
 
         XlsCell Cell()
         {
             var row = record.U16();
             var column = record.U16();
-            var xf = record.U16();
+            var xf = owner.firstXf + record.U16();
             if (column > 255)
                 column = 255;
             return new XlsCell { Row = row, Column = column, Xf = xf };
@@ -1202,16 +1413,36 @@ sealed partial class XlsReader
                 throw owner.Damaged($"a formula of sheet {sheet.Name} is longer than its record");
             var tokens = record.Bytes(size).ToArray();
             var extra = record.Remaining > 0 ? record.Bytes(record.Remaining).ToArray() : [];
-            return new XlsFormula(tokens, extra);
+            return owner.Counted(new XlsFormula(tokens, extra));
         }
 
         void Formula()
         {
             var cell = Cell();
-            var value = record.Bytes(8);
+            var formula = Result(record.Bytes(8));
             var flags = record.U16();
-            record.Skip(4);
-            var formula = new XlsCellFormula { AlwaysCalc = (flags & 1) != 0, Shared = (flags & 8) != 0 };
+            (formula.AlwaysCalc, formula.Shared) = ((flags & 1) != 0, (flags & 8) != 0);
+            if (book.Version >= Biff5)
+                record.Skip(4);
+            formula.Parsed = Parsed();
+            cell.Kind = XlsValue.Formula;
+            cell.Formula = formula;
+            sheet.Cells.Add(cell);
+            pendingString = formula.ValueKind == 1 ? sheet.Cells.Count - 1 : -1;
+        }
+
+        /// <summary>The text of the last formula's result, in the record after it.</summary>
+        void ResultText(string text)
+        {
+            var formula = sheet.Cells[pendingString].Formula!;
+            (formula.ValueKind, formula.Text) = (1, text);
+            pendingString = -1;
+        }
+
+        /// <summary>What a formula calculated to ([MS-XLS] 2.5.133 FormulaValue): a number, or where the last two bytes say so a text (which follows), a logical, an error or an empty text.</summary>
+        static XlsCellFormula Result(ReadOnlySpan<byte> value)
+        {
+            var formula = new XlsCellFormula();
             if (value[6] == 0xFF && value[7] == 0xFF)
             {
                 switch (value[0])
@@ -1239,30 +1470,27 @@ sealed partial class XlsReader
                 formula.ValueKind = 0;
                 formula.Number = BinaryPrimitives.ReadDoubleLittleEndian(value);
             }
-            formula.Parsed = Parsed();
-            cell.Kind = XlsValue.Formula;
-            cell.Formula = formula;
-            sheet.Cells.Add(cell);
-            pendingString = formula.ValueKind == 1 ? sheet.Cells.Count - 1 : -1;
+            return formula;
         }
 
         void Row()
         {
             var number = record.U16();
             record.Skip(4);
+            // The highest bit says that the row is as high as the sheet's others.
             var height = record.U16();
             record.Skip(4);
             var flags = record.U16();
             var more = record.Remaining >= 2 ? record.U16() : 0;
             var row = new XlsRow
             {
-                Height = height & 0x7FFF,
+                Height = height < 0x8000 ? height : -1,
                 Level = flags & 7,
                 Collapsed = (flags & 0x10) != 0,
                 Hidden = (flags & 0x20) != 0,
                 CustomHeight = (flags & 0x40) != 0,
                 HasFormat = (flags & 0x80) != 0,
-                Xf = more & 0x0FFF,
+                Xf = owner.firstXf + (more & 0x0FFF),
                 ThickTop = (more & 0x1000) != 0,
                 ThickBottom = (more & 0x2000) != 0,
                 Phonetic = (more & 0x4000) != 0,
@@ -1314,20 +1542,46 @@ sealed partial class XlsReader
             return new XlsFormula(record.Bytes(size).ToArray(), []);
         }
 
+        /// <summary>How the window shows the sheet that the records before told of last.</summary>
+        XlsView View
+        {
+            get
+            {
+                if (sheet.Views.Count == 0)
+                    sheet.Views.Add(new XlsView());
+                return sheet.Views[^1];
+            }
+        }
+
+        /// <summary>Each window of the workbook begins with a record of its own.</summary>
+        XlsView NextView()
+        {
+            if (sheet.Views.Count < 64)
+                sheet.Views.Add(new XlsView());
+            return sheet.Views[^1];
+        }
+
         void Window()
         {
-            sheet.WindowFlags = record.U16();
-            sheet.TopRow = record.U16();
-            sheet.LeftColumn = record.U16();
+            var view = NextView();
+            view.Flags = record.U16();
+            view.TopRow = record.U16();
+            view.LeftColumn = record.U16();
+            if (owner.Older)
+            {
+                if ((view.Flags & 0x20) == 0 && record.Remaining >= 4)
+                    view.GridColor = GridColor();
+                return;
+            }
             if (record.Remaining >= 4)
             {
-                sheet.GridColor = record.U16();
+                view.GridColor = record.U16();
                 record.Skip(2);
             }
             if (record.Remaining >= 4)
             {
-                sheet.ZoomPageBreak = record.U16();
-                sheet.ZoomNormal = record.U16();
+                view.ZoomPageBreak = record.U16();
+                view.ZoomNormal = record.U16();
             }
         }
 
@@ -1364,75 +1618,10 @@ sealed partial class XlsReader
         {
             var note = new XlsNote { Row = record.U16(), Column = record.U16() };
             var flags = record.U16();
-            note.Shown = (flags & 2) != 0;
+            (note.Shown, note.RowHidden, note.ColumnHidden) = ((flags & 2) != 0, (flags & 0x80) != 0, (flags & 0x100) != 0);
             note.ObjectId = record.U16();
             note.Author = record.Remaining >= 3 ? record.XLUnicodeString() : "";
             sheet.Notes.Add(note);
-        }
-
-        /// <summary>An object of the drawing layer ([MS-XLS] 2.4.181 Obj): its kind and number (the text box of a note, a chart, a picture, a control).</summary>
-        void Object()
-        {
-            var data = record.ToArray();
-            // FtCmo first: ft (2), cb (2), ot (2), id (2), flags (2) …
-            if (data.Length < 8 || BinaryPrimitives.ReadUInt16LittleEndian(data) != 0x15)
-                return;
-            var kind = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(4));
-            var id = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6));
-            sheet.Objects.Add((id, kind, data, null, null));
-            lastObject = sheet.Objects.Count - 1;
-        }
-
-        /// <summary>The text of a text box ([MS-XLS] 2.4.329 TxO): its characters and formatting runs in the Continue records after it.</summary>
-        void Text()
-        {
-            if (record.Length < 14)
-                return;
-            record.Skip(10);
-            var count = record.U16();
-            var runsSize = record.U16();
-            record.Skip(Math.Min(4, record.Remaining)); // the formula of the text: unused bytes
-            // The characters start with a Continue record of their own, whose first byte says how they are stored.
-            var text = "";
-            if (count > 0)
-            {
-                while (record.Position < record.Length && !AtBreak())
-                    record.Skip(1);
-                if (record.Position < record.Length)
-                {
-                    try
-                    {
-                        text = record.Chars(Math.Min(count, record.Remaining), false);
-                    }
-                    catch (InvalidDataException)
-                    {
-                        // A text cut short: the box stays empty.
-                        record.Position = record.Length;
-                    }
-                }
-            }
-            (int, int)[]? runs = null;
-            if (runsSize >= 16 && record.Remaining >= 8)
-            {
-                var number = Math.Min(runsSize / 8 - 1, record.Remaining / 8);
-                runs = new (int, int)[number];
-                for (var i = 0; i < number; i++)
-                {
-                    runs[i] = (record.U16(), record.U16());
-                    record.Skip(4);
-                }
-            }
-            if (lastObject >= 0)
-            {
-                var o = sheet.Objects[lastObject];
-                sheet.Objects[lastObject] = (o.Id, o.Kind, o.Data, text, runs);
-            }
-        }
-
-        bool AtBreak() => record.IsBreakAt(record.Position);
-
-        void AttachText()
-        {
         }
 
         void Hyperlink()

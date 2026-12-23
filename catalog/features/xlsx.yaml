@@ -67,14 +67,62 @@ areas:
         description: >-
           The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the
           content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm,
-          .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats and not part of this catalog.
+          .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats, whose records are not part of this catalog
+          (see `package.xls`).
         priority: P0
         difficulty: 2
         status: done
         strategy: >-
           Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save).
           Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files;
-          .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+          .xls, .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+
+      - id: package.xls
+        title: Workbooks from before Excel 2007 (.xls)
+        description: >-
+          The binary files of Excel 2 to 2003, opened like any other workbook: BIFF8 (Excel 97 to 2003), BIFF5 (Excel
+          5.0 and 95), and the single sheets and workbooks of Excel 2, 3 and 4 (BIFF2 to BIFF4), which are streams of
+          records without a compound file around them. Saved as files of Excel 97 to 2003 (.xls, .xlt).
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          One reader for all versions (Xls/XlsReader, FormulaDecoder), which makes the parts of a package of them
+          (XlsxParts): cells, formulas with shared, array and table formulas, names and references to other sheets
+          and files, formats, the palette, sizes, views, page setup, code pages, protection and files encrypted with
+          XOR or RC4, filters, validations, conditional formats, links, macro sheets and dialogs; drawings of Office Art
+          and the objects of Excel 5.0, notes, form controls, embedded objects and pictures (Xls/Drawings), charts and
+          chart sheets (Xls/Charts). `WorkbookFormat.OlderExcel` tells a file older than Excel 97; those are read, not
+          written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the
+          engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
+          and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the
+          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts, ActiveX controls (kept
+          as pictures). What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
+          filters and sorts by color, scenarios, consolidation, custom views, pivot tables with their caches,
+          connections and queries, maps of XML, web publishing, properties, macros. Written as files of Excel 97 to 2003
+          (Xls/Write; BookWriter the workbook, SheetRecords a sheet, a part of the class for each feature): everything
+          that is read, formulas as tokens with their last values, colors as they are beside the nearest of the
+          palette, sharing, protection, encryption with a password (RC4 CryptoAPI). What came after Excel 2003 goes into
+          the records later versions leave for each other (XFExt, CF12, AutoFilter12, List12, SXAddl), so that they
+          find it again. Workbook.CompatibilityIssues tells before saving what is lost, what only later versions see and
+          what looks different (Compatibility.cs). Not written: drawings, notes, controls and charts (chart sheets are
+          empty), the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
+        office: >-
+          Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
+          of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
+          840 are alike in every respect the check knows, 2,876,634 of 2,887,503 cells; of 291 workbooks Excel saved
+          for Excel 5.0 and 95 273 files and 110,300 of 110,317 cells. Drawings and charts, whose markup is compared
+          piece by piece: 708 of 879 anchors, 242 of 252 controls, 33 of 40 embedded objects and 74 of 138 charts
+          alike. Today's Excel opens no file of Excel 2, 3 and 4 (its file block, left as it is) but still hands out
+          sheets in these formats to programs that link to them: of 453 such sheets 438 each (Excel 4 and
+          Excel 3) and of 459 443 (Excel 2) read alike. Excel opens 439 packages made of old files with drawings
+          without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
+          one was at hand. Files the engine wrote (`XlsxCheck xlswrite`): Excel opens those of 298 workbooks of all
+          features, and of 198 more drawn by lot, without repairing one; out of 213 of the 298 it reads in every respect
+          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lack only
+          notes, drawings or chart sheets, the rest differs in the order of conditional formats and in margins and
+          paper, where the engine keeps what Excel drops. All 2,205 workbooks of the collections that open are written
+          and read again. Checked without Excel by `XlsxCheck small xlswrite`.
 
       - id: package.mce
         title: Markup compatibility and extension lists
@@ -321,9 +369,19 @@ areas:
         elements: [x:fileSharing, x:fileVersion, x:fileRecoveryPr, xlwcv:version, x15ac:absPath]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          ReadOnlyRecommended, ReserveWriting with a password and the name of who keeps the file, CheckWriting for
+          hashes of every kind, IsFinal, SavedWith (program, version, build) and WasRepaired; the program asks before
+          it lets the user edit, the engine refuses nothing (Workbook.WriteReservation.cs). Script make/36-sharing,
+          steps in RuleSteps. The compatibility version and the path are kept.
+        office: >-
+          A password is written as SHA-512 with 100,000 rounds; MD5, SHA-1, SHA-256, SHA-384 and SHA-512 are read, with
+          and without a salt, and the old hash of 16 bits in either case. Where a file has both kinds the newer one
+          counts; one of a kind Excel does not know (RIPEMD-160) makes every password wrong. A recommendation alone is
+          DocSecurity 2 in the file's properties. A workbook marked as final has the property _MarkAsFinal and says so
+          in its status, in the user's language; both go when it is final no more. An empty password given to SaveAs
+          takes the reservation away.
 
       - id: workbook.externalLinks
         title: Links to other workbooks
@@ -373,9 +431,17 @@ areas:
         elements: [x:functionGroups, x:functionGroup]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          Workbook.FunctionGroups names the workbook's own groups, DefinedName.FunctionGroup the one a function of a
+          macro sheet is in; functions the application registers are listed in one of Excel's groups or in one of its
+          own (RegisterFunction, FunctionDescription.Group). Excel shows groups for functions of macro sheets alone,
+          and the list itself is kept as it is.
+        office: >-
+          Excel's groups have the numbers 0 (All) to 19 (Azure Machine Learning), 17 being Compatibility and 18 Web;
+          the workbook's own follow the number the file gives for Excel's, 16 where it gives none. Without the list
+          every number means All. Excel 16 writes no own groups any more: it saves their functions as user defined (14)
+          and leaves the list out. A name marked as a function makes a file without macros unreadable to it.
 
       - id: workbook.smartTags
         title: Smart tags
@@ -988,11 +1054,18 @@ areas:
         elements: [x:tableStyles, x:tableStyle, x:tableStyleElement]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           The styles of tables and pivot tables are drawn from the built-in ones, taken from presetTableStyles.xml of
-          ECMA-376 Part 1, and from the workbook's own (measured, tests/corpus/xlsx/print). Making own styles through
-          the API is still to do.
+          ECMA-376 Part 1, and from the workbook's own. AddTableStyle makes one, empty or as a copy, TableStyle.Format
+          gives each of the 28 parts its format and SetStripeSize the stripes their sizes, DefaultTableStyle and
+          DefaultPivotStyle say what new ones get, DeleteTableStyle takes one away (Workbook.TableStyles.cs). Script
+          make/35-table-styles, print/c-ownstyles.
+        office: >-
+          Parts take fills, font styles, colors and lines, no typeface, size or diagonal; stripes are 1 to 9 rows or
+          columns. A deleted style leaves its tables with the workbook's usual one, and where it was the usual one that
+          is TableStyleMedium2 or PivotStyleLight16 again. In pivot tables rows of subtotals and items lie over the
+          columns of subtotals. Excel takes the name of one of its own styles for a new one, which the engine refuses.
 
       - id: style.colors
         title: Indexed, theme and custom colors
@@ -1207,9 +1280,18 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16
-          does (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule
-          that holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id.
+          ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does
+          (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that
+          holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id. Rules one by one:
+          RemoveConditionalFormat, MoveConditionalFormat, SetConditionalRanges, ReplaceConditionalFormat (scripts
+          make/34-rules and p34-pivot-rules). Rules that name other sheets stand in the extensions and go along with
+          copied cells.
+        office: >-
+          A rule that names another sheet, and one that looks for a text a formula gives, stands in the extensions
+          alone, with its look in it; the name of its own sheet is dropped. A rule moved to a place gets that number,
+          and those from it on count one more; one given other cells keeps its place, its formulas read from the new
+          first cell. Cells covered by a merge show what its first cell shows. A rule of a pivot table goes to other
+          values of the table and to no cells beside it, one of the sheet to no values of a table.
 
       - id: conditional.conditions
         title: Cell value, formula, text and date rules
@@ -1232,11 +1314,17 @@ areas:
         elements: [x:cfRule, x14:cfRule]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate
-          values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are
-          not yet counted as Excel counts them.
+          values, decided once for drawing, printing, filters and DisplayFormat (Painting/SheetConditions.cs,
+          CountedValues.cs) and held against Range.DisplayFormat (questions/conditions). A window of 50 rows over
+          100,000 cells is there after 8 to 36 ms, with patterns among the texts after 130 ms.
+        office: >-
+          Duplicates are what COUNTIF finds of a cell's value: numbers to 15 digits together with texts that read as
+          numbers, texts in either case, * and ? and ~ in a text as patterns, texts of more than 255 characters whole,
+          errors by their kind, logical values apart from their names; empty texts count as one text, empty cells not
+          at all. Percent of small ranges round down, one at least.
 
       - id: conditional.colorScales
         title: Color scales
@@ -1273,9 +1361,12 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/
-          ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without
-          their values and icons mixed from several sets print too.
+          The specifications name the sets but contain no artwork, so the icons are drawn anew
+          (Xlsx/Printing/ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed
+          sets, sets without their values and icons mixed from several sets print too. IconSetLook.Picks mixes icons
+          and "no icon" through the interface.
+        office: >-
+          Picked icons stand in the extensions alone, each with its set and number; a mixed set cannot be reversed.
 
   - id: validation
     title: Data validation
@@ -1345,11 +1436,17 @@ areas:
                    x:colorFilter, x:iconFilter, x14:customFilters, x14:customFilter, x14:filter, x14:iconFilter]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           ColumnFilter: values, dates by year to second, comparisons with wildcards, top and bottom, above average,
-          periods, cell and font colors; AdvancedFilter with a criteria range. Filtering by the icons of conditional
-          formats is still to do.
+          periods, cell and font colors, icons and "no icon" (WithIcon, WithoutIcon); AdvancedFilter with a criteria range. Questions
+          in questions/filter.
+        office: >-
+          Filters by color go by what conditional formats show over a cell's own format, color scales among them, not
+          by the colors of number formats and table styles. An icon is one set's and number's, as it is shown: reversed
+          sets count by the picture, picked icons by the set they were picked from, and the first icon rule that holds
+          decides. No icon is written without its number; sets of Excel 2010 stand in alternate content. Pivot tables
+          cannot be filtered so.
 
       - id: filter.sortState
         title: Sort state
@@ -1359,10 +1456,13 @@ areas:
         elements: [x:sortState, x:sortCondition, x14:sortCondition]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Worksheet.Sort by values, colors, custom lists and with case, and the state it writes. Sorting by the icons
-          of conditional formats is still to do.
+          Worksheet.Sort by values, colors, icons (SortOn.Icon), custom lists and with case, and the state it
+          writes. Questions in questions/sort.
+        office: >-
+          Sorts by color and icon go by what is shown, as filters do. With an icon of the sets of Excel 2010 all
+          conditions stand in the newer markup; an icon no cell shows leaves the order and is written all the same.
 
       - id: filter.richValues
         title: Filters and sorts on rich value fields
@@ -1399,7 +1499,13 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Table.StyleName and the switches for stripes and columns, drawn as Excel draws them.
+          Table.StyleName and the switches for stripes and columns, drawn as Excel draws them. Formats a table keeps
+          for its data, headers and totals (Editing/TableLooks.cs) are noted when whole columns get them and given to
+          rows, columns and totals that come later (script make/35-table-styles).
+        office: >-
+          A table notes what the cells of a column have in common when the whole column is given a format, or when it
+          is made of formatted cells; where cells differ in something the earlier note of it stays. A new row takes the
+          row above and lays the note over it; a total that is no count takes the column's number format.
 
       - id: table.formulas
         title: Calculated columns and totals
@@ -1990,9 +2096,37 @@ areas:
                    xvml:ListItem, xvml:DropLines, xvml:DropStyle, xvml:NoThreeD, xvml:NoThreeD2, xvml:WidthMin]
         priority: P2
         difficulty: 3
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+          SheetControl is a control: Worksheet.Controls, SheetDrawing.Control and AddControl give the nine kinds a
+          sheet can have and the edit fields and frames of dialogs, with their text and its look, value, limits,
+          steps, linked cell, input range, entries, how many of them can be chosen, the 3-D look, and whether they are
+          enabled. A file has a control three times: in the VML, as <control> with a part of settings, and as a hidden
+          shape of the drawing. All are read as Excel reads them and written as Excel writes them
+          (Objects/SheetObjects, ControlMarkup, ControlProperties, ControlText, LegacyDrawing), and each change is a
+          step of the history. ControlPainter draws them in windows, at each zoom and in each state, and on paper, the
+          signs with drawings of its own. Click, Choose, Step and Page do what a click does, SheetWindow.Press, Move,
+          Repeat and Release what the mouse does, with the open drop-down list among it; the values go to the linked
+          cell and come from it. They go along with rows, columns, cells and sheets and stand in groups, in their
+          order among the shapes. Checked by make 25-controls, small controls, places, groups and copies, and the
+          windows and pages of o-controls, o-objects and, on sheets from right to left, o-turned (1,311 of 1,383,
+          2,827 of 3,221 and 1,481 of 1,704 tiles as Excel's). Decided without measuring: how far an arrow and a
+          click into the trough step, how a pressed control and an open list look.
+        office: >-
+          Of the three copies Excel reads the place, the placement, the lock, whether it prints and is enabled, the
+          alternative text and the macro from <control>, the value, the linked cell, the ranges and the limits from
+          the settings, the name and the text from the drawing, the look and the number of lines from the VML; without
+          <controls> it reads all from the VML, and a file whose part of settings is missing does not open.
+          AddFormControl takes whole points, halves going to even ones, and puts each edge on the pixel its place
+          falls into. A new button, spinner or label moves and grows with its cells, the others only move; a button
+          does not print. A file's linked cell counts, not the value it has for the control. Limits run from 0 to
+          30000, and the least may be greater than the greatest. Option buttons that lie wholly in the same group box
+          belong together, and all others of the sheet; the link stands on the first of them. Entries come from the
+          first column of the range alone. On paper all controls but spinners have one flat look, whatever they have
+          on the screen, as pictures of 200 pixels to the inch with their texts over them. On a sheet from right to
+          left the signs of check boxes and option buttons and the titles of group boxes stand at the right, the bars
+          of lists and the buttons of drop-down lists at the left, and entries end at the right edge; labels, buttons
+          and spinners are as elsewhere, and so are scroll bars on the screen, but on paper they run the other way.
 
       - id: control.assignedMacros
         title: Macros assigned to objects
@@ -2000,10 +2134,21 @@ areas:
         elements: [xvml:FmlaMacro, xvml:Disabled]
         priority: P3
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
-          Kept; nothing runs until a macro host is plugged in (see the VBA seam), and the API does not name the
-          macros yet.
+          SheetDrawing.Macro reads and sets the macro of every object: in the drawing, the VML and the entry of a
+          control alike. Nothing runs: SheetWindow.HitTest and Release name the macro of the object under the mouse,
+          and the program calls it. What names there are, how they are shown and which are refused is Excel's
+          (Objects/MacroNames, with 40 names asked on seven kinds of objects); a macro of another workbook makes the
+          external link that names it. Checked by make 26-objects and small places.
+        office: >-
+          A form control takes a name (Go, Module1.Go, TRUE), one of another workbook ('Other book.xlsm'!Go, and
+          Sheet1!Go, which reads as a workbook too) and a call between apostrophes ('Go 1, 2'), but neither "with
+          space" nor A1, =1+1 or Go(1). A shape, a picture and a chart take besides whatever reads as a formula (1+1,
+          A1, Go(1)). None takes R1C1, .Go, Go!, 1x or a name of 260 letters. A macro of another workbook is written
+          as [1]!Go, with one external link for each workbook, which goes with the last macro that needs it. A group
+          has no macro, its members have theirs. An object other than a button that calls one is marked in the VML as
+          well (o:button, o:detectmouseclick). A disabled control takes the click and calls nothing.
 
       - id: control.activeX
         title: ActiveX controls
@@ -2011,9 +2156,17 @@ areas:
         elements: [x:control, x:controlPr, xvml:MapOCX]
         priority: P3
         difficulty: 2
-        status: todo
+        status: partial
         strategy: >-
-          Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+          The picture the file keeps is drawn on screen and paper. ActiveXControl names the kind, the program and, by
+          their names, the properties of the controls of Forms 2.0, read and written through Vba/Forms (VbaControl):
+          caption, value, linked cell, input range, whether it is enabled and so on; a value set goes to the linked
+          cell, and the option buttons of a group switch each other off. Checked by small embedded with the check
+          boxes and option buttons of four workbooks of the collections, 27 properties each. The picture stays the one
+          Excel made last: drawing a control from its properties, working it with the mouse and making new ones are
+          still to do.
+        office: >-
+          Not measured: the Excel at hand starts no ActiveX controls. What the values mean follows [MS-OFORMS].
 
       - id: control.oleObjects
         title: OLE objects
@@ -2021,9 +2174,22 @@ areas:
         elements: [x:oleObjects, x:oleObject, x:objectPr, x:anchor, a15:objectPr, xvml:CF, xvml:DDE]
         priority: P2
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+          EmbeddedObject (SheetDrawing.Embedded) names the program and the file, gives the embedded bytes, also those
+          within a package of the shell or a compound file, or the path of a linked file, and takes another file
+          (Update). AddEmbedded embeds one without help of Excel: under an icon drawn by the engine with the file's
+          name beneath it (Painting/EmbeddedIcon, a metafile), or a picture the program gives. The kept picture is
+          drawn (EMF, WMF, PNG) with the ground and the line around it that the VML says. Which program a file belongs
+          to is told by its content, where Excel asks the programs installed. Checked by small embedded, by Excel,
+          which opened such files and gave the embedded ones back as they were, and by the windows and pages of
+          o-objects. A linked object is read and drawn, but no workbook of the collections has one to measure.
+        office: >-
+          OLEObjects.Add shows a workbook as 120.75 by 30.75 points and its icon as 30 by 60.75; a text file is an
+          icon 40.5 points high and as wide as its name needs in one line (a.txt 30, note.txt 38.25, 443.25 at most).
+          The object moves with its cells, is filled white, has a black line of 0.75 points and prints. German Excel
+          writes the German name of a class into progId. The line around it runs outside its box, and it goes with its
+          cells on paper too, where these print wider.
 
       - id: control.signatureLines
         title: Signature lines
@@ -2031,9 +2197,18 @@ areas:
         elements: [a15:signatureLine, o:signatureline]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+          SignatureLine (SheetDrawing.Signature) names who is to sign, with title and mail address, the instructions,
+          whether comments are allowed and the date is shown, and the provider; a change draws the picture anew
+          (Painting/SignaturePicture, a metafile), and AddSignatureLine makes one. The kept picture is drawn on screen
+          and paper. Checked by small embedded, the windows and pages of o-objects, and by Excel, which reads the
+          engine's line as one of its own; no workbook of the collections has one. The signatures themselves are
+          package.signatures.
+        office: >-
+          Signatures.AddSignatureLine puts a picture of 192 by 96 points at the chosen cell, which the file has in the
+          VML alone (o:signatureline; showsigndate only where the date is not shown). Its metafile is played into one
+          pixel less than its box, and on paper it keeps its size beside columns that print wider.
 
       - id: control.scriptButtons
         title: Office Script buttons
@@ -2182,9 +2357,20 @@ areas:
         elements: [x:dialogsheet, xvml:SecretEdit, xvml:MultiLine, xvml:VScroll, xvml:ValidIds, xvml:VTEdit]
         priority: P3
         difficulty: 3
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved; not drawn.
+          AddDialogSheet makes one with its frame, OK and Cancel; AddControl puts the controls of a dialog on it, edit
+          fields among them, and SheetControl has what a dialog knows of them (IsDefault, IsCancel, Dismisses, IsHelp,
+          Accelerator, HidesText). The window shows its grid, the frame and the controls as Excel's does, without
+          headings, and pages print them. Checked by small dialogsheets, make 25-controls and by Excel, which opened
+          such a workbook and showed it as intended (3,682 of 100,800 pixels otherwise, nearly all of them edges of
+          letters). Not measured: the look on paper, as no dialog sheet could be had printed, and the names an English
+          Excel gives. Showing the dialog to a user is for the program that runs the macros.
+        office: >-
+          The part is /xl/dialogsheets/sheet1.xml with the root dialogsheet, and the VML alone has the controls. The
+          sheet is always shown at 100 percent, with a grid of 7 pixels. A new one has a frame of 262.5 by 147 points
+          at 68.25 and 21 and two buttons of 52.5 by 15.75 at 273, 42 and 63. Scroll bars are 12.75 points thick
+          there, whatever the file says.
 
       - id: sheetkind.macroSheets
         title: Excel 4 macro sheets
@@ -2194,7 +2380,12 @@ areas:
         priority: P3
         difficulty: 2
         status: partial
-        strategy: Kept and shown as a grid of formula text; running them belongs to the VBA and macro seam.
+        strategy: >-
+          Kept, and shown as a grid of formulas in columns twice as wide, as Excel shows them, but with the English
+          names of the macro functions. Running them belongs to the VBA and macro seam.
+        office: >-
+          Formulas are shown in the language of Excel and struck through while the workbook calculates by hand. One is
+          calculated when it is entered, and afterwards only by Range.Calculate.
 
   - id: richvalue
     title: Rich values
@@ -2313,10 +2504,20 @@ areas:
         elements: [xdr:sp, xdr:nvSpPr, xdr:cNvPr, xdr:cNvSpPr, xdr:spPr, xdr:style, xdr:txBody]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Handed to the shared DrawingML renderer as pptx `shape.basic`; AddShape and AddTextBox make them. Text
-          taken from a cell is shown as the file has it, not taken anew.
+          Handed to the shared DrawingML renderer as pptx `shape.basic`; AddShape and AddTextBox make them.
+          SheetDrawing.Formula ties the text of a shape to a cell, which is shown as the cell shows it now and written
+          so (Objects/LinkedTexts). The text of a shape turned over, by itself or with its group, is turned back as
+          Excel does it (SlideRenderer, for sheets alone). Checked by small linked, make 26-objects and the windows
+          and pages of o-objects.
+        office: >-
+          The formula takes a cell, on another sheet too, a name for one, and of a range the first cell; it refuses
+          functions, numbers, unions and unknown names. The text is what the cell displays, General with at most 11
+          characters, a blank for an empty cell; font, size and color are those of the cell when the text is tied to
+          it. A cell deleted leaves #REF! and the last text, and untied the text stays. The text of a shape turned
+          over is never mirrored: it stays in the room the shape has for it, turned by 180 degrees where the shape is
+          turned over from top to bottom.
 
       - id: drawing.pictures
         title: Pictures on a sheet
@@ -2344,8 +2545,22 @@ areas:
         elements: [xdr:grpSp, xdr:nvGrpSpPr, xdr:cNvGrpSpPr, xdr:grpSpPr]
         priority: P2
         difficulty: 1
-        status: partial
-        strategy: Handed to the shared DrawingML renderer as pptx `shape.group` (printing; not yet measured against Excel).
+        status: done
+        strategy: >-
+          Worksheet.Group and SheetDrawing.Ungroup, Members and Parent; a member is an object like any other, its
+          place told on the sheet. Drawn by the shared renderer as pptx `shape.group`; controls, embedded files and
+          pictures of cells are drawn on their own, each over the members beneath it and under those over it. The
+          mouse meets the member under it (WindowHit.Member). Checked by small groups and copies and the windows and
+          pages of o-objects: turned, turned over, stretched, nested, with controls, a file and a picture of cells in
+          them. Still to do: slicers and timelines in a group, which Excel allows; one a file has there shows the
+          shape it has for older versions.
+        office: >-
+          A group is as large as the boxes its members have before it is turned, that of a member lying across being
+          turned by a quarter; it lies where the uppermost of them lay, moves and grows with its cells and is called
+          by its number less one. Stretched, a member lying across takes the factor of the group's width for its
+          height. The placement and the lock of a member cannot be set. A member deleted refits the group, and the
+          last one left stands on the sheet itself. A group with a chart or a control in it cannot be turned. A sheet
+          from right to left turns a group as a whole: what lies in it keeps its place there.
 
       - id: drawing.graphicFrames
         title: Charts and other framed graphics on a sheet
@@ -2373,9 +2588,16 @@ areas:
                    xdr14:nvPr, xdr14:xfrm]
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          Handwriting is drawn from its InkML by the shared Pptx/Ink.cs, in each size, turned and in groups; where it
+          cannot be read the picture the file keeps beside it stands in (Objects/DrawingInk). SheetDrawing.Ink gives
+          the InkML, and AddInk puts some on a sheet. Checked by small ink and the windows and pages of o-objects.
+          Kept as they are: other content parts, of which no workbook of the collections has one.
+        office: >-
+          In its natural size ink is drawn by the scale it was written in; in any other it is stretched both ways, and
+          its pens keep their width. A marker is multiplied with what lies beneath it in the window itself, and half
+          transparent on paper and in pictures of cells. In a group the element is xdr14:contentPart.
 
       - id: drawing.linkedPictures
         title: Linked pictures (camera tool)
@@ -2383,9 +2605,21 @@ areas:
         elements: [a14:cameraTool, xvml:Camera, xvml:FmlaPict]
         priority: P3
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          The stored picture is drawn; taking it anew from the range is still to do.
+          Painting/LivePictures paints the cells anew into the frame of the picture, with the objects, filter buttons
+          and marks of notes over them, on screen and paper; pictures that show each other end after five levels.
+          AddLinkedPicture makes one, and SheetDrawing.Formula names, changes and takes away its cells; the metafile
+          for programs that paint nothing is written by the engine (Metafiles/MetafileWriter). Checked by small live,
+          make 26-objects and the windows and pages of o-objects and o-turned. The copy of the picture Excel writes into
+          the VML for versions before 2010 is not written.
+        office: >-
+          The formula takes a range, a cell or a name for one, on another sheet too, and refuses unions, OFFSET,
+          INDIRECT, references to tables and unknown names; an ordinary picture given one takes the size of the range
+          and loses its fill and line. After opening Excel shows the picture the file keeps, and paints all anew when
+          a cell changes. The picture has the gridlines its sheet shows, and on paper the gridlines and headings that
+          sheet prints; cells of a sheet from right to left stand in it as they do there. On a sheet not shown since the
+          workbook was opened Excel prints the kept picture.
 
       - id: drawing.hyperlinks
         title: Hyperlinks on objects
@@ -2393,9 +2627,16 @@ areas:
         elements: [a:hlinkClick, a:hlinkHover, a:hlinkMouseOver, a:snd, ahyp:hlinkClr]
         priority: P2
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
-          Kept, places in the workbook following edits; the API does not tell them yet.
+          SheetDrawing.Link (address, place in the workbook, tip) reads, sets and removes the link of an object, and
+          SheetWindow.HitTest and Release name that of the object under the mouse, for the program to follow. Checked
+          by make 26-objects and small places. Links on runs of a text are kept and not named, as in Excel's own
+          object model; sounds are kept.
+        office: >-
+          A place in the workbook is a relationship to #'Sheet2'!B3 without a mode; it stays as it is when the sheet
+          gets another name or rows are put in, but a copied sheet's own links name the copy. A form control refuses a
+          link. The Hyperlinks.Delete of a range leaves the links of objects, that of the sheet takes them too.
 
   - id: theme
     title: Theme
@@ -3557,9 +3798,17 @@ areas:
                    xvml:RecalcAlways]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Read and written for notes; kept for controls.
+          Read and written for notes, form controls, ActiveX controls, embedded objects, lines to sign on and the
+          controls of dialog sheets (LegacyShape.Field and Put, which keep the elements in the order of the schema). A
+          shape is found by the number in its id, which the entry of a control, its settings and its hidden shape in
+          the drawing share.
+        office: >-
+          x:MoveWithCells and x:SizeWithCells say that the object does not move or grow with its cells. Of a list
+          x:Page is the number of lines that show and x:Max that of the entries beyond them; a new drop-down list has
+          10 and 100, x:Dx is always 22. x:MultiSel has the numbers of the chosen entries, the last one first.
+          x:FirstButton stands on the first option button of each group, also of one alone.
 
       - id: vml.shapes
         title: VML shapes
@@ -3574,9 +3823,12 @@ areas:
                    o:relationtable, o:right, o:rules, o:shapedefaults, o:shapelayout, o:signatureline, o:skew, o:top]
         priority: P1
         difficulty: 4
-        status: partial
+        status: done
         strategy: >-
-          Header pictures are printed and the boxes of notes placed; frames of controls are not drawn.
+          The pictures of headers and footers are printed; the boxes of notes, form controls, ActiveX controls,
+          embedded objects, lines to sign on and the frames of dialogs are read, drawn, made and changed
+          (Objects/LegacyDrawing: each shape stays the text it is in the file until it is changed). What Excel does
+          not write on sheets any more (arcs, curves, polylines, texts along a path) is kept and not drawn.
 
       - id: vml.scripts
         title: HTML script anchors
@@ -4186,7 +4438,7 @@ areas:
           and a dialog has its controls with the properties VBA knows them by. A project nobody changed is written as
           it was; a changed one without its compiled form, which Excel makes anew, and without its signatures. The
           modules behind sheets go along when these are copied, moved to another workbook and deleted, and every
-          change is a step of the history. Saved in .xlsm, .xltm and .xlam, read out of .xlsb and .xls too, whose
+          change is a step of the history. Saved in .xlsm, .xltm, .xlam and .xls, read out of .xlsb and .xls too, whose
           writers find the project among the parts (SavedParts) and as the storage these files have (MacroStorage).
           Modules are exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes
           the projects of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck
@@ -4197,7 +4449,8 @@ areas:
           the project: CodeName gives the names macros call the workbook and its sheets by; a function no
           built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where
           nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one
-          place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The
+          place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed.
+          SheetWindow.Release names the macro of the object that was clicked. The
           events of the object model (open, change, calculate, click) are for the application to raise, which makes
           the changes. The interpreter that runs the code is in src/FreeSlate/Vba (Syntax, Compiling, Runtime) and
           the objects of Excel it knows in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and not run.

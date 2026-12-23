@@ -160,7 +160,7 @@ static class TableEditor
             }
             else
                 HideTotals(table);
-            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(made.LastRow, kept.Column));
+            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(made.LastRow, kept.Column), objects: false);
             var added = Take(table, made with { LastRow = last });
             TakeTotals(table, added);
         }
@@ -172,9 +172,9 @@ static class TableEditor
                 throw new InvalidOperationException(Refusals.OffSheet);
             HideTotals(table);
             var added = Take(table, made with { LastRow = last }, marks: false);
-            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(aside, kept.Column));
-            RangeEditor.Move(sheet, kept with { Row = last + 1, LastRow = was - 1 }, sheet, new CellRef(last + 2, kept.Column));
-            RangeEditor.Move(sheet, kept with { Row = aside, LastRow = aside }, sheet, new CellRef(last + 1, kept.Column));
+            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(aside, kept.Column), objects: false);
+            RangeEditor.Move(sheet, kept with { Row = last + 1, LastRow = was - 1 }, sheet, new CellRef(last + 2, kept.Column), objects: false);
+            RangeEditor.Move(sheet, kept with { Row = aside, LastRow = aside }, sheet, new CellRef(last + 1, kept.Column), objects: false);
             TakeTotals(table, added);
         }
         Done(sheet);
@@ -294,6 +294,7 @@ static class TableEditor
             if (before[i].Formula is { } formula && column >= made.Column && column <= made.LastColumn)
                 Fill(sheet, new Formula(formula, first, column), before[i].Dynamic, last + 1, newLast, empty: true);
         }
+        TableLooks.Rows(table, last + 1, newLast);
         // Rows a filter hid that are none of the table's any more are shown, and so is what a column's filter hid that is gone.
         if (filtered)
         {
@@ -416,6 +417,7 @@ static class TableEditor
         if (at > first && at <= last)
         {
             CellEditor.Apply(new LineEdit(sheet, true, true, at, 1, range.Column, range.LastColumn) { Within = true });
+            TableLooks.Rows(table, at, at);
             return at;
         }
         if (at == first)
@@ -425,6 +427,7 @@ static class TableEditor
             if (table.HeaderRows == 0)
                 TakeAbove(table, range with { LastRow = range.LastRow + 1 });
             Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first + 1, Header = first + 1, Last = last + 1, NewFirst = first, NewLast = last + 1 }, null);
+            TableLooks.Rows(table, at, at);
             Done(sheet);
             return at;
         }
@@ -464,6 +467,7 @@ static class TableEditor
             Take(table, range with { LastRow = line.LastRow });
         else
             Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first, Header = range.Row, Last = last, NewFirst = first, NewLast = line.LastRow }, null);
+        TableLooks.Rows(table, at, line.LastRow);
         Done(sheet);
     }
 
@@ -544,6 +548,7 @@ static class TableEditor
         SheetMarkup.Extend(sheet, line with { Column = from, LastColumn = from }, line, false, SheetMarkup.Kinds.Conditions | SheetMarkup.Kinds.Validations, holding);
         if (place == 0 || place == count)
             Take(table, range with { LastColumn = range.LastColumn + 1 });
+        TableLooks.Column(table, place);
         var made = table.Columns[place];
         if (!string.IsNullOrEmpty(name))
             Rename(table, place, RangeTables.Unique(name, table.Columns.Where(c => c != made).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase)));
@@ -596,6 +601,7 @@ static class TableEditor
         });
         for (var i = 0; i < table.Columns.Count; i++)
             Head(table, i, table.Columns[i].Name);
+        TableLooks.Headers(table);
         Done(sheet);
     }
 
@@ -647,6 +653,7 @@ static class TableEditor
             FirstTotals(table);
         for (var i = 0; i < table.Columns.Count; i++)
             WriteTotal(table, i);
+        TableLooks.Totals(table);
         Done(sheet);
     }
 
@@ -687,7 +694,10 @@ static class TableEditor
         }
         Change(table, root => Say(Columns(root)[column.Index], function, label, formula));
         if (table.TotalsRows > 0)
+        {
             WriteTotal(table, column.Index);
+            TableLooks.Total(table, column.Index);
+        }
         Done(table.Sheet);
     }
 
@@ -1068,11 +1078,11 @@ static class TableEditor
         return Refusals.Protection(table.Sheet) == null ? table.Sheet.Workbook : throw new InvalidOperationException(Refusals.Protected);
     }
 
-    static List<XElement> Columns(XElement root) =>
+    internal static List<XElement> Columns(XElement root) =>
         [.. root.Element(root.Name.Namespace + "tableColumns")?.Elements(root.Name.Namespace + "tableColumn") ?? throw new InvalidOperationException("The table has no columns.")];
 
     /// <summary>Changes the table's part; the table is what it says from then on.</summary>
-    static void Change(Table table, Action<XElement> change)
+    internal static void Change(Table table, Action<XElement> change)
     {
         var book = table.Sheet.Workbook;
         var document = book.Package.ReadXml(table.Part);

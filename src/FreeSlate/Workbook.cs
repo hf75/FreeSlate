@@ -77,7 +77,7 @@ public sealed partial class Workbook : IDisposable
     /// </summary>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
     /// <exception cref="InvalidDataException">The file is no workbook, or it is damaged.</exception>
-    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password);
+    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password, SheetNameOfFile(path));
 
     internal OpcPackage Package { get; }
 
@@ -138,6 +138,7 @@ public sealed partial class Workbook : IDisposable
     /// <param name="cells">Whether the parts of sheets, their texts and what the workbook says of cells are among them; a writer of another format takes those from the sheets.</param>
     internal Dictionary<string, byte[]?> SavedParts(bool macros = true, bool cells = true)
     {
+        Settle();
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         // A writer of another format takes the formulas from the sheets: the links keep their numbers for it.
         var unused = SaveLinks(parts, renumber: cells);
@@ -148,6 +149,14 @@ public sealed partial class Workbook : IDisposable
             parts[part] = WorkbookPart(unused, calculated);
         savedNumbers = null;
         SaveStyles(parts);
+        // Shapes show what their cells do; other programs show what the file says of them.
+        if (Revision > 0)
+        {
+            foreach (var (drawing, renewed) in Xlsx.Objects.LinkedTexts.Stale(this))
+                parts[drawing] = PackageParts.Bytes(renewed);
+            foreach (var (image, renewed) in Xlsx.Objects.LinkedPictures.Stale(this))
+                parts[image] = renewed;
+        }
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);

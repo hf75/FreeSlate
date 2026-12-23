@@ -24,11 +24,11 @@ public sealed partial class SheetDrawing
     const string Graphics = "graphicData";
 
     /// <summary>What a frame holds that is no chart, by the address files name it by.</summary>
-    string? Held => Shape.Name.LocalName == "graphicFrame" ? (string?)Shape.Descendants(A + Graphics).FirstOrDefault()?.Attribute("uri") : null;
+    string? Framing => Shape.Name.LocalName == "graphicFrame" ? (string?)Shape.Descendants(A + Graphics).FirstOrDefault()?.Attribute("uri") : null;
 
-    internal bool IsSmartArt => Held?.EndsWith("/diagram", StringComparison.Ordinal) == true;
+    internal bool IsSmartArt => Framing?.EndsWith("/diagram", StringComparison.Ordinal) == true;
 
-    internal bool IsSlicer => Held?.EndsWith("/slicer", StringComparison.Ordinal) == true || Held?.EndsWith("/timeslicer", StringComparison.Ordinal) == true;
+    internal bool IsSlicer => Framing?.EndsWith("/slicer", StringComparison.Ordinal) == true || Framing?.EndsWith("/timeslicer", StringComparison.Ordinal) == true;
 
     /// <summary>The number the drawing names the object by.</summary>
     internal int Number => (int)Math.Clamp(Dml.Number(Named, "id", 0), int.MinValue, int.MaxValue);
@@ -203,6 +203,16 @@ public sealed partial class SheetDrawing
 
     // ---- Texts
 
+    /// <summary>Whether the object can have a text: a shape can, and a control with a caption the drawing has.</summary>
+    internal bool HasWords => Kind == DrawingKind.Shape || Control?.HasWords == true;
+
+    /// <summary>Changes the text of a control, which older versions have a second time.</summary>
+    void ChangeCaption(Action change)
+    {
+        Change(change);
+        Control?.RepeatWords();
+    }
+
     /// <summary>The text of a shape, to read and to change with all its looks.</summary>
     internal DrawingText Words => new(Sheet.Workbook, () => Shape.Element(Xdr + "txBody"), () =>
     {
@@ -217,7 +227,7 @@ public sealed partial class SheetDrawing
         else
             Shape.Add(body);
         return body;
-    }, Change, () => Shape.Element(Xdr + "style")?.Element(A + "fontRef"));
+    }, Kept is { Kind: Objects.KeptKind.Control } ? ChangeCaption : Change, () => Shape.Element(Xdr + "style")?.Element(A + "fontRef"));
 
     // ---- Styles
 
