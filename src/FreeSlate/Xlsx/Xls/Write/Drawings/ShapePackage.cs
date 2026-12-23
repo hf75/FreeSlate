@@ -24,6 +24,9 @@ static class ShapePackage
     /// <summary>The largest package written, in bytes of what it holds.</summary>
     const long Largest = 64 << 20;
 
+    /// <summary>A pixel in EMU: so much a size may be off by.</summary>
+    const double Pixel = 9_525;
+
     /// <summary>The kinds of objects by their elements: the part that holds one, what it is called and its relationship.</summary>
     static (string Part, string Kind, string Relationship)? KindOf(string element) => element switch
     {
@@ -44,11 +47,12 @@ static class ShapePackage
     /// <param name="alternatives">The alternatives the shape was chosen from, which are kept instead of it; null for none.</param>
     /// <param name="anchor">The anchor it stands in; null for a shape of a group.</param>
     /// <param name="place">Where it stands, which an anchor by one cell does not say itself.</param>
+    /// <param name="room">How large the place of a group is, in EMU; null for one that says so itself.</param>
     /// <param name="more">The name of one relationship more that belongs to the shape: a diagram's data names the part of its shapes by it.</param>
     /// <param name="relationships">The relationships of the drawing's part by their names.</param>
     /// <param name="of">All relationships of a part.</param>
     /// <param name="read">The data of a part and what kind it is.</param>
-    public static byte[]? Build(XElement shape, XElement? alternatives, XElement? anchor, Place place, string? more, Func<string, Relationship?> relationships, Func<string, IReadOnlyList<Relationship>> of,
+    public static byte[]? Build(XElement shape, XElement? alternatives, XElement? anchor, Place place, (double Width, double Height)? room, string? more, Func<string, Relationship?> relationships, Func<string, IReadOnlyList<Relationship>> of,
         Func<string, (byte[] Data, string Type)?> read)
     {
         if (KindOf(shape.Name.LocalName) is not { } kind)
@@ -56,7 +60,18 @@ static class ShapePackage
         var copy = new XElement(alternatives ?? shape);
         // The shapes of a group have packages of their own.
         if (copy.Name.LocalName == "grpSp")
+        {
             copy.Elements().Where(e => e.Name.LocalName is not ("nvGrpSpPr" or "grpSpPr")).Remove();
+            // Excel stretches the shapes by the size said here. It says that of the place; what else a program wrote there it
+            // does not heed in an .xlsx, but does here (measured).
+            var said = copy.Elements().Elements().FirstOrDefault(e => e.Name.LocalName == "xfrm")?.Elements().FirstOrDefault(e => e.Name.LocalName == "ext");
+            bool Other(string name, double value) => Math.Abs(value - (BookWriter.Number(said, name) ?? 0)) > Pixel;
+            if (said != null && room is { Width: > 0, Height: > 0 } real && (Other("cx", real.Width) || Other("cy", real.Height)))
+            {
+                said.SetAttributeValue("cx", Math.Round(real.Width).ToString(CultureInfo.InvariantCulture));
+                said.SetAttributeValue("cy", Math.Round(real.Height).ToString(CultureInfo.InvariantCulture));
+            }
+        }
         // What holds the shape is of the sheet's namespace, or of the chart's it lies on.
         var (outside, prefix) = shape.Name.NamespaceName == OnChart ? (Chart, "c") : (Sheet, "xdr");
         var root = new XElement(XName.Get(anchor == null ? "object" : "anchor", outside), new XAttribute(XNamespace.Xmlns + prefix, outside));

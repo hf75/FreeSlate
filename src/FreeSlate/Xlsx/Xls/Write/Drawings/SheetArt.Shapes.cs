@@ -477,7 +477,8 @@ sealed partial class BookWriter
         {
             if (within)
                 return;
-            var package = ShapePackage.Build(element, element.Annotation<Alternatives>()?.Markup, stand.Anchor, stand.Cells, more, id => owner.book.Package.Relationship(part, id),
+            (double, double)? room = stand.Anchor == null || onChart ? null : OnSide(Child(Child(element, "grpSpPr"), "xfrm")) ? (stand.Height, stand.Width) : (stand.Width, stand.Height);
+            var package = ShapePackage.Build(element, element.Annotation<Alternatives>()?.Markup, stand.Anchor, stand.Cells, room, more, id => owner.book.Package.Relationship(part, id),
                 owner.book.Package.Relationships, name => owner.Exists(name) ? (owner.Bytes(name), owner.book.Package.ContentType(name)) : null);
             if (package == null)
                 return;
