@@ -156,7 +156,8 @@ static class ModelParts
         {
             if (!connections.Elements(main + "connection").Any(IsModel))
                 connections.Add(Connection(main, connections, ModelConnection, 5, X15 + "connection", "", [new XAttribute("keepAlive", 1)],
-                    [new XAttribute("description", "Data Model"), new XAttribute("background", 1)],
+                    // In the language of the program that makes it (measured in German; other languages are not known here).
+                    [new XAttribute("description", model.Book?.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) == true ? "Datenmodell" : "Data Model"), new XAttribute("background", 1)],
                     [new XElement(main + "dbPr", new XAttribute("connection", "Data Model Connection"), new XAttribute("command", "Model"), new XAttribute("commandType", 1)),
                         new XElement(main + "olapPr", new XAttribute("sendLocale", 1), new XAttribute("rowDrillCount", 1000))]));
             foreach (var table in model.Tables)
