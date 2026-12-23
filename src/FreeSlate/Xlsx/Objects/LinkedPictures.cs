@@ -126,7 +126,7 @@ static class LinkedPictures
         var seen = new Dictionary<string, (byte[] Image, int Times)>(StringComparer.OrdinalIgnoreCase);
         foreach (var sheet in book.Sheets)
         {
-            if (sheet.DrawingPart is not { } part || !Holds(package, part) || book.Parts.Read(part).Root is not { } root)
+            if (sheet.DrawingPart is not { } part || !Holds(package, part) || book.Parts.Find(part)?.Root is not { } root)
                 continue;
             foreach (var picture in root.Descendants(Xdr + "pic"))
             {
@@ -158,8 +158,8 @@ static class LinkedPictures
         {
             foreach (var link in package.Relationships(source).Where(r => !r.External && r.Is("image")))
             {
-                var times = source.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) && source.StartsWith("/xl/drawings/", StringComparison.OrdinalIgnoreCase) && package.Exists(source)
-                    ? book.Parts.Read(source).Root!.Descendants().Attributes(Embed).Count(a => a.Value == link.Id) : 1 << 20;
+                var times = source.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) && source.StartsWith("/xl/drawings/", StringComparison.OrdinalIgnoreCase) && book.Parts.Find(source)?.Root is { } root
+                    ? root.Descendants().Attributes(Embed).Count(a => a.Value == link.Id) : 1 << 20;
                 used[link.Target] = used.GetValueOrDefault(link.Target) + times;
             }
         }

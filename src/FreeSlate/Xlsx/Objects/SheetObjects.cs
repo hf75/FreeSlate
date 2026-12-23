@@ -75,7 +75,7 @@ sealed class SheetObjects
             else if (shape.Type == "Pict" && shape.Element != null)
                 made[shape.Id] = new KeptObject(sheet, shape.Id, KeptKind.Picture, null, null) { Shape = shape };
         }
-        if (sheet.DrawingPart is { } part && sheet.Workbook.Parts.Read(part).Root is { } drawn)
+        if (sheet.DrawingPart is { } part && sheet.Workbook.Parts.Find(part)?.Root is { } drawn)
         {
             // A picture of cells is one of the drawing, which has it all: the VML's is a copy for older versions.
             if (made.Values.Any(k => k.Kind == KeptKind.Picture))
@@ -292,14 +292,15 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
     /// <summary>What says where the object lies and whether it prints: controlPr or objectPr of its entry; null where the entry says nothing.</summary>
     public XElement? Properties => Entry?.Elements().FirstOrDefault(e => e.Name.LocalName is "controlPr" or "objectPr");
 
-    /// <summary>The settings of a form control in the part of their own; null where the VML alone has them.</summary>
-    public XElement? Settings => Kind == KeptKind.Control && Link is { External: false } link && Sheet.Workbook.Package.Exists(link.Target) ? Sheet.Workbook.Parts.Read(link.Target).Root : null;
+    /// <summary>The settings of a form control in the part of their own; null where the VML alone has them, or can be read.</summary>
+    public XElement? Settings => Kind == KeptKind.Control && Link is { External: false } link ? Sheet.Workbook.Parts.Find(link.Target)?.Root : null;
 
     /// <summary>Whether enough of the object is there to show it.</summary>
-    public bool IsWhole => (Kind != KeptKind.Control || Settings != null || Shape?.Client != null) && Corners() != null;
+    public bool IsWhole => (Kind != KeptKind.Control || ControlKind != null) && Corners() != null;
 
-    /// <summary>Which form control it is; null for other objects and for a kind Excel does not know.</summary>
-    public ControlKind? ControlKind => Kind != KeptKind.Control ? null : Settings is { } settings ? ControlProperties.KindOf((string?)settings.Attribute("objectType") ?? "") : ControlProperties.KindOf(Shape?.Type ?? "");
+    /// <summary>Which form control it is, by its settings, or by its shape where these name none; null for other objects and for a kind Excel does not know.</summary>
+    public ControlKind? ControlKind => Kind != KeptKind.Control ? null
+        : (Settings is { } settings ? ControlProperties.KindOf((string?)settings.Attribute("objectType") ?? "") : null) ?? ControlProperties.KindOf(Shape?.Type ?? "");
 
     /// <summary>The object's shape in the drawing, or one like it made of what the other parts say.</summary>
     public XElement Anchor => Drawn ?? (made ??= ControlMarkup.Stand(this));

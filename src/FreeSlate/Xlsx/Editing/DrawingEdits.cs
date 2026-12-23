@@ -39,7 +39,9 @@ sealed class DrawingEdits
         Geometry? geometry = null;
         foreach (var relationship in package.Relationships(sheet.Part).Where(r => r.Is("drawing") && !r.External && package.Exists(r.Target)))
         {
-            var document = sheet.Workbook.Parts.Read(relationship.Target);
+            // One that is no XML keeps nobody from changing the cells.
+            if (sheet.Workbook.Parts.Find(relationship.Target) is not { } document)
+                continue;
             edits.drawings.Add((relationship.Target, document));
             foreach (var anchor in DrawingAnchors.All(document.Root!).Where(e => e.Name.LocalName == "twoCellAnchor"))
             {

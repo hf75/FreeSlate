@@ -144,7 +144,7 @@ static class LinkedTexts
             if (sheet.DrawingPart is not { } part)
                 continue;
             var (shapes, buttons) = (Holds(book, part, "\"TxLink\""u8), book.Package.Relationships(sheet.Part!).Any(r => r.Is("vmlDrawing") && !r.External && book.Package.Exists(r.Target) && Holds(book, r.Target, "FmlaTxbx"u8)));
-            if (!shapes && !buttons || book.Parts.Read(part).Root is not { } root)
+            if (!shapes && !buttons || book.Parts.Find(part)?.Root is not { } root)
                 continue;
             var renewed = new XElement(root);
             if ((shapes && Renew(renewed, sheet)) | (buttons && Buttons(renewed, sheet)))

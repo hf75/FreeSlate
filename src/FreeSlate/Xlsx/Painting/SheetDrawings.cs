@@ -216,7 +216,7 @@ sealed class SheetDrawings
     /// <summary>The controls and embedded objects of the sheet, each at its number among the sheet's objects.</summary>
     void Read(IReadOnlyList<KeptObject> kept, SheetDevice device)
     {
-        var drawn = sheet.DrawingPart is { } drawing && book.Parts.Read(drawing).Root is { } root ? DrawingAnchors.Of(root).ToList() : [];
+        var drawn = sheet.DrawingPart is { } drawing && book.Parts.Find(drawing)?.Root is { } root ? DrawingAnchors.Of(root).ToList() : [];
         var undrawn = sheet.Objects.Undrawn.Select(k => k.Id).ToList();
         foreach (var one in kept)
         {

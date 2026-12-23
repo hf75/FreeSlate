@@ -1,4 +1,5 @@
 using FreeSlate;
+using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Styles;
 
@@ -133,8 +134,33 @@ public sealed class ControlSteps : SmallSteps
         sized.Left = 100.1;
         sized.Width = 30.4;
         Is("and a little more", "99.75 30.75", Where(sized.Left, sized.Width));
+        Damaged();
 
         static string Where(double at, double size) => FormattableString.Invariant($"{Math.Round(at, 3)} {Math.Round(size, 3)}");
+    }
+
+    /// <summary>A control whose settings are damaged is what its shape in the VML says; one that says nothing of itself either is left out.</summary>
+    void Damaged()
+    {
+        var saved = new MemoryStream();
+        using (var book = Workbook.Create("Sheet"))
+        {
+            var list = book.Sheets[0].AddControl(ControlKind.ListBox, 20, 20, 90, 60);
+            (list.InputRange, list.Value) = ("L1:L5", 2);
+            book.Sheets[0].AddControl(ControlKind.CheckBox, 20, 100, 90, 20).State = ControlState.On;
+            book.Save(saved);
+        }
+        foreach (var (what, settings) in new[] { ("that are no XML", "<formControlPr"), ("of a kind nobody knows", "<formControlPr xmlns=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\" objectType=\"Dial\" fmlaRange=\"L1:L5\" sel=\"2\"/>") })
+        {
+            using var package = OpcPackage.Open(saved.ToArray());
+            package.Replace(package.PartNames.First(n => n.Contains("/ctrlProps/", StringComparison.Ordinal)), System.Text.Encoding.UTF8.GetBytes(settings));
+            var damaged = new MemoryStream();
+            package.Save(damaged);
+            using var book = Workbook.Open(damaged.ToArray());
+            var sheet = book.Sheets[0];
+            Is($"settings {what}", ("ListBox CheckBox", "L1:L5", 2, ControlState.On), (string.Join(' ', sheet.Controls.Select(c => c.Kind)), sheet.Controls[0].InputRange, sheet.Controls[0].Value, sheet.Controls[1].State));
+            Is("the sheet shows them", true, new SheetWindow(sheet, 400, 300).Paint().Items.Count > 0);
+        }
     }
 }
 

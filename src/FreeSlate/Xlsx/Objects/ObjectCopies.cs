@@ -55,9 +55,9 @@ static partial class ObjectCopies
             var ((x1, y1), (x2, y2)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
             list.Add(new Taken(sheet, anchor, part, kept, from, to, placement, x2 - x1, y2 - y1));
         }
-        if (sheet.DrawingPart is { } part)
+        if (sheet.DrawingPart is { } part && sheet.Workbook.Parts.Find(part)?.Root is { } root)
         {
-            foreach (var anchor in DrawingAnchors.Of(sheet.Workbook.Parts.Read(part).Root!))
+            foreach (var anchor in DrawingAnchors.Of(root))
             {
                 if (SheetObjects.Stands(anchor) is > 0 and var id && sheet.Objects.Find(id) is { } kept)
                 {

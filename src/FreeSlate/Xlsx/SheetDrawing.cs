@@ -104,7 +104,8 @@ public sealed partial class SheetDrawing
 
     XElement Shape => (parent != null ? Held(parent.Shape).Where(e => IdOf(e) == id).ElementAtOrDefault(nth) : Object(Anchor)) ?? throw new InvalidOperationException("The object was deleted.");
 
-    XElement Named => NamedOf(Shape) ?? throw new InvalidOperationException("The object was deleted.");
+    /// <summary>What names the object. A damaged file may lack it: the object has no name then, and keeps none it is given.</summary>
+    XElement Named => NamedOf(Shape) ?? new XElement(Xdr + "cNvPr");
 
     /// <summary>What names the object, and what names the picture older versions of Excel show in its place.</summary>
     IEnumerable<XElement> Everywhere => DrawingInk.Older(Shape) is { } older && NamedOf(older) is { } named ? [Named, named] : [Named];

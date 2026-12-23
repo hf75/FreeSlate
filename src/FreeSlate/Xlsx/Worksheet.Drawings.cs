@@ -33,10 +33,11 @@ public sealed partial class Worksheet
         get
         {
             var all = new List<SheetDrawing>();
-            if (DrawingPart is { } part)
+            // A drawing that is no XML shows nothing, and is kept.
+            if (DrawingPart is { } part && Workbook.Parts.Find(part)?.Root is { } root)
             {
                 var seen = new Dictionary<string, int>(StringComparer.Ordinal);
-                foreach (var anchor in DrawingAnchors.Of(Workbook.Parts.Read(part).Root!))
+                foreach (var anchor in DrawingAnchors.Of(root))
                 {
                     var id = SheetDrawing.Id(anchor);
                     var nth = seen.GetValueOrDefault(id);
@@ -294,7 +295,7 @@ public sealed partial class Worksheet
     /// <summary>Where an object stands among the sheet's (Drawings), by its element or the number of the VML shape it goes with.</summary>
     internal int IndexOf(XElement anchor, int shape)
     {
-        var drawn = DrawingPart is { } part ? DrawingAnchors.Of(Workbook.Parts.Read(part).Root!).ToList() : [];
+        var drawn = DrawingPart is { } part && Workbook.Parts.Find(part)?.Root is { } root ? DrawingAnchors.Of(root).ToList() : [];
         var at = drawn.IndexOf(anchor);
         return at >= 0 ? at : drawn.Count + Objects.Undrawn.Select(k => k.Id).ToList().IndexOf(shape);
     }
