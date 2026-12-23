@@ -180,7 +180,10 @@ sealed partial class PivotLayout
             before.ForEach(sheet.ClearPivotCells);
         }
         foreach (var (layout, _) in layouts)
+        {
             layout.Write();
+            layout.table.Workbook.LaidOut(layout.table);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------

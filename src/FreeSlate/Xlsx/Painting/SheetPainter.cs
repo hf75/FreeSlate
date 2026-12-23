@@ -2,6 +2,7 @@ using FreeSlate.Drawing;
 using FreeSlate.Html;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
+using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Painting;
@@ -34,6 +35,9 @@ abstract partial class SheetPainter
     /// </summary>
     protected readonly CellFormat?[,] formats;
     readonly RangeRef?[,] merges;
+
+    /// <summary>The labels of pivot tables a page repeats in empty cells, by the cells' places in the sheet; null for none.</summary>
+    protected Dictionary<(int Row, int Column), RepeatedLabel>? repeated;
 
     /// <summary>The data bars and icons of the part's cells, by their indexes in the part.</summary>
     readonly DataBar?[,] bars;

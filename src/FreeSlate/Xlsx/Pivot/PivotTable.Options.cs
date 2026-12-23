@@ -126,11 +126,21 @@ public sealed partial class PivotTable
         set => Note("itemPrintTitles", value, false);
     }
 
-    /// <summary>Whether the table's row and column headers are printed on each page, as a sheet's print titles are.</summary>
+    /// <summary>
+    /// Whether the table's headers and labels are printed on each page, as a sheet's print titles are, where the sheet has
+    /// none of its own. As in Excel it is so from when on the table is laid out the next time, by refreshing its cache or a
+    /// change, and until the workbook is closed: a workbook opened and printed repeats no headers.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Another pivot table of the sheet gives it its print titles.</exception>
     public bool PrintTitles
     {
         get => Definition.FieldPrintTitles;
-        set => Note("fieldPrintTitles", value, false);
+        set
+        {
+            if (value && Sheet.PivotTables.Any(t => !ReferenceEquals(t, this) && t.PrintTitles))
+                throw new InvalidOperationException("Another PivotTable report of the sheet sets its print titles.");
+            Note("fieldPrintTitles", value, false);
+        }
     }
 
     /// <summary>Whether the buttons that open and close items are printed.</summary>

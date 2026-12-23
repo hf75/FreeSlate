@@ -143,6 +143,12 @@ sealed class PivotLabels
         for (var i = 0; i < frame.Rows.Length; i++)
         {
             var line = frame.Rows[i];
+            // Labels repeated in the rows of data stand where the first one does, those in the rows of totals do not (c-pivotprint, "Repeats").
+            for (var level = 0; level < Math.Min(line.First, last) && line.Kind == PivotFrame.Kind.Data; level++)
+            {
+                if (frame.Field(fields[level]) is { RepeatLabels: true } && frame.Places[level + 1] != frame.Places[level])
+                    labels[Grid.Key(frame.Data.Row + i, frame.Body.Column + frame.Places[level])] = new PivotLabel(false, false, -1, definition.PrintDrill);
+            }
             for (var level = Math.Max(0, line.First); level <= line.Level && level < fields.Count; level++)
             {
                 if (line.Item(level) is not (>= 0 and var item) || !roomy.Contains(frame.Places[level]))

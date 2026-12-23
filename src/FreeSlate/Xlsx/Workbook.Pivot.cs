@@ -8,6 +8,7 @@ public sealed partial class Workbook
 {
     readonly Dictionary<string, PivotCache> pivotCaches = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, PivotTable> pivotTables = new(StringComparer.OrdinalIgnoreCase);
+    readonly HashSet<string> laidOutPivots = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The name of the workbook part.</summary>
     internal string PartName => part;
@@ -95,6 +96,11 @@ public sealed partial class Workbook
         pivotCaches.Remove(gone);
         pivotTables.Remove(gone);
     }
+
+    /// <summary>Notes that a pivot table was laid out since the workbook was opened, from when on it gives its sheet the print titles it asks for.</summary>
+    internal void LaidOut(PivotTable table) => laidOutPivots.Add(table.Part);
+
+    internal bool WasLaidOut(PivotTable table) => laidOutPivots.Contains(table.Part);
 
     static string? RelationshipId(XElement element) =>
         element.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;

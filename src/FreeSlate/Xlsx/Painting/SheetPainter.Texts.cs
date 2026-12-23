@@ -143,7 +143,7 @@ abstract partial class SheetPainter
     {
         var row = rows[i];
         ref readonly var cell = ref sheet.Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(in cell) && cell.Kind != ValueKind.Empty)
+        if (!Unsafe.IsNullRef(in cell) && cell.Kind != ValueKind.Empty || repeated != null && repeated.ContainsKey((row, column)))
             return false;
         var j = PageColumn(column);
         if (j >= 0)
@@ -161,8 +161,17 @@ abstract partial class SheetPainter
     {
         var row = rows[i];
         ref readonly var cell = ref sheet.Cells.Find(row, column);
+        RepeatedLabel? repeats = null;
         if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
-            return;
+        {
+            // The label of a pivot table's item that goes on from the page before shows in the format of the empty cell.
+            if (j < 0 || repeated == null || !repeated.TryGetValue((row, column), out var other))
+                return;
+            repeats = other;
+            cell = ref sheet.Cells.Find(other.Row, other.Column);
+            if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
+                return;
+        }
         var kind = cell.Kind;
         if (j < 0)
         {
@@ -172,12 +181,13 @@ abstract partial class SheetPainter
                     return;
             }
         }
-        var text = device.Formulas ? device.Written(row, column) : device.Text(row, column);
+        var (fromRow, fromColumn) = repeats is { } origin ? (origin.Row, origin.Column) : (row, column);
+        var text = device.Formulas ? device.Written(fromRow, fromColumn) : device.Text(fromRow, fromColumn);
         if (text.Length == 0)
             return;
         var format = (j >= 0 ? Format(i, j) : null) ?? Style(row, column);
         var font = format.Font;
-        var runs = Runs(row, column, text, font);
+        var runs = Runs(fromRow, fromColumn, text, font);
         var laid = runs.Select(r => Lay(r)).ToList();
         // Where a sheet shows its formulas all but entered texts stand in one line at the left of the bottom, whatever their
         // format says, and no text flows out of its cell (measured).
@@ -226,7 +236,8 @@ abstract partial class SheetPainter
         var indent = alignment.Indent > 0 ? alignment.Indent * device.IndentStep : 0;
         // A pivot table's label keeps room for the button before it. In merged cells the button stands at the left, and
         // the text in what is left of them; else a text that is centred or at the right stays, and the button beside it.
-        var label = device.Labels.Find(row, column);
+        var label = repeats is not { } again ? device.Labels.Find(row, column)
+            : again.Inset && device.Labels.Find(again.Row, again.Column) is { } first ? first with { Button = false } : null;
         var shift = 0;
         if (label != null && horizontal is not (HorizontalAlignment.Right or HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous))
             indent = ButtonBeside(padding).Indent(label.Value, indent);
