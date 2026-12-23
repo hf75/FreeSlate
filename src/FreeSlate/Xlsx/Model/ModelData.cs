@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using FreeSlate.Xlsx.Model.Storage;
 
 namespace FreeSlate.Xlsx.Model;
 
@@ -61,6 +62,25 @@ public sealed class ModelData
                 throw new ArgumentException("A row has a place outside the distinct values.", nameof(codes));
         }
         return new ModelData(type, codes, distinct);
+    }
+
+    /// <summary>
+    /// The values as the engine behind Excel keeps them once it has loaded them: texts without blanks at their end, and of those that differ in the
+    /// case of letters only the one that comes first ("Pen" for "pen" too).
+    /// </summary>
+    /// <param name="calculated">Whether a formula gives them: those texts keep the blanks at their end (measured: Items[Name] &amp; " " is "Pen ").</param>
+    internal ModelData Loaded(bool calculated = false)
+    {
+        if (Type is not (ModelType.Text or ModelType.DecimalNumber or ModelType.Date))
+            return this;
+        var known = Type == ModelType.Text ? new HashSet<ModelValue>(distinct.Length) : null;
+        foreach (var value in distinct.AsSpan(1))
+        {
+            var (kept, key) = ColumnNumbers.Kept(value, !calculated);
+            if (kept != value || known?.Add(key) == false)
+                return ColumnNumbers.Of(this, !calculated).ToData();
+        }
+        return this;
     }
 
     /// <summary>Collects the values of a column row by row.</summary>

@@ -1776,10 +1776,16 @@ areas:
                    x16:modelTimeGroupings, x16:modelTimeGrouping, x16:calculatedTimeColumn]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables.
-          Refreshing belongs to the connection seam.
+          Read with the model and written from it in one step (Model/ModelParts): the list of its tables, the active
+          relationships, the connection each table is filled by (ranges and tables of the workbook with their hidden
+          `_xlcn.` names, queries, tables without a source) and the one pivot tables reach the model by. Whatever says
+          what it said before stays as it is; time groupings stay as long as their columns are there. What Power Pivot
+          keeps in customXml is the state of its window and stays untouched.
+        office: >-
+          Excel opens a workbook only if every table of its model has a connection, also one no rows come from
+          (measured: it then gives the table one of type 104 called "Connection").
 
       - id: external.surveys
         title: Surveys and forms
@@ -4179,8 +4185,21 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Must stay pluggable later: pivot caches and cube functions ask a model provider for values and fall back to
-          the cached ones when there is none.
+          The part is read and written (Model/ModelFile, Model/Storage, after [MS-XLDM]): tables, columns of every type
+          with their formats, categories, orders and formulas, measures, hierarchies, relationships, key figures. The
+          values of a column are read when somebody asks for them. A model nobody changed keeps its bytes, and the
+          files of values stay where only a definition changes; all else is written anew as Excel's engine stores it,
+          dictionaries, runs, hash indexes, indexes of hierarchies and relationships. Excel opens what is written,
+          answers by its indexes, adds a measure, refreshes and saves it (`XlsxCheck model write`, `XlsxCheck small`).
+          Pivot caches and cube functions still show what was cached and are to ask the model.
+        office: >-
+          Power Pivot's statement CREATE KPI is read and stays where a file has it; Excel refused every model written
+          with one, so key figures made here are measures nobody sees (_Revenue Goal, _Revenue Status) and a note only
+          this engine reads. A refresh by Excel turns amounts of money from sheets and queries into decimal numbers, in
+          its own workbooks too. Tables a formula gives are unknown to Excel's models: it sees their values. Excel
+          takes no table from a sheet whose columns are called Key2 or LCID1033, words of its engine; written here such
+          tables are filled and refreshed. What makes it refuse a file is refused when the model is made: names of more
+          than 100 characters, two things of a table with one name, relationships in a circle.
 
       - id: engine.seam.connections
         title: External data and real-time data (seam)
