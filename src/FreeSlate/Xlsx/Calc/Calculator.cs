@@ -899,6 +899,22 @@ sealed partial class Calculator
         }
     }
 
+    /// <summary>Whether a part of a cell's plain formula may give several values as it is written: what an at sign before it cuts to one (see Evaluator.Cuts).</summary>
+    internal bool MayBeSeveral(Node part, Worksheet sheet, int row, int column)
+    {
+        var mine = level;
+        var evaluator = Take();
+        try
+        {
+            evaluator.Begin(sheet, row, column, FormulaKind.Plain);
+            return evaluator.MayBeSeveral(part);
+        }
+        finally
+        {
+            level = mine;
+        }
+    }
+
     /// <summary>The cells a formula gives where its result is a reference to one range; null for one of values.</summary>
     public Reference? Refer(ParsedFormula formula, Worksheet sheet, int row, int column)
     {
