@@ -29,6 +29,9 @@ using DrawingStop = Drawing.GradientStop;
 /// <item>The buttons of the header and the arrows of the scroll bar are not printed. Excel prints the texts and lines of a
 /// slicer in the size they have at the zoom of its window, whatever the page is scaled to: here they are scaled with the
 /// page, as timelines are there too.</item>
+/// <item>On a sheet from right to left all of a slicer or a timeline is turned round with the columns: its buttons and tiles
+/// run from the right, its texts end where they begin else, and its signs stand at the left as they are (l-slicers turned
+/// round, to the pixel; the texts of timelines within some pixels).</item>
 /// </list>
 /// </summary>
 abstract partial class SheetPainter
@@ -191,7 +194,7 @@ abstract partial class SheetPainter
     void Cut(double x0, double y0, double x1, double y1, List<SceneItem> drawn)
     {
         if (drawn.Count > 0 && x1 > x0 && y1 > y0)
-            items.Add(new ClipItem(x0 * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, drawn));
+            items.Add(new ClipItem(flow.X(x0, x1 - x0) * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, drawn));
     }
 
     /// <summary>Fills a box, a button's (cut) without the two pixels and the one at its corners.</summary>
@@ -273,7 +276,7 @@ abstract partial class SheetPainter
         var fitted = Fitted(text, laid, to - from);
         var (ascent, descent, _) = Vertical(font);
         if (fitted.Length > 0)
-            Draw(laid, fitted, from, top + Math.Truncate((bottom - top - ascent - descent) / 2) + ascent, null, drawn);
+            Draw(laid, fitted, flow.FromRight ? flow.X(from, laid.Widths.Width(fitted)) : from, top + Math.Truncate((bottom - top - ascent - descent) / 2) + ascent, null, drawn);
     }
 
     /// <summary>A text on one line: breaks and tabs in it are left out, nothing stands for them ("Two", "lines" come as "Twolines").</summary>
@@ -314,6 +317,11 @@ abstract partial class SheetPainter
     void TimelinePanel(Timeline timeline, TimelineLayout layout, bool handles)
     {
         var cache = timeline.Cache;
+        // Turned round it stands a pixel further right than other objects, its level's name 4 pixels further from its sign.
+        var turned = flow;
+        if (flow.FromRight && !device.OnPaper)
+            flow = flow with { Width = flow.Width + 1 };
+        var beside = !flow.FromRight ? 0 : device.OnPaper ? 4 * layout.Unit : Math.Round(4 * layout.Unit);
         var (style, words) = (SlicerFormats.StyleOf(timeline, styles), TimelineWords.For(sheet.Workbook.Culture));
         var (whole, header) = (TimePart(style, SlicerStylePart.Whole), TimePart(style, SlicerStylePart.Header));
         var frame = Framed(whole.Border) ? whole.Border : new CellBorder();
@@ -345,13 +353,13 @@ abstract partial class SheetPainter
         if (timeline.ShowSelectionLabel)
         {
             var font = TimePart(style, SlicerStylePart.SelectionLabel).Font;
-            Wide(Trimmed(cache.PeriodName(words, timeline.SelectionLevel), font, (timeline.ShowTimeLevel ? levelStart - 4 * layout.Unit : layout.ContentRight) - layout.ContentLeft), font, layout.ContentLeft, layout.LabelBaseline);
+            Wide(Trimmed(cache.PeriodName(words, timeline.SelectionLevel), font, (timeline.ShowTimeLevel ? levelStart - beside - 4 * layout.Unit : layout.ContentRight) - layout.ContentLeft), font, layout.ContentLeft, layout.LabelBaseline);
         }
         if (timeline.ShowTimeLevel)
         {
-            Wide(level, levelFont, levelStart, layout.LevelBaseline);
+            Wide(level, levelFont, levelStart - beside, layout.LevelBaseline);
             var (left, right, top, bottom) = layout.LevelSign;
-            items.Add(new PathsItem([new PathItem(Path(0, 0, 1, true, (left, top), (right, top), ((left + right) / 2, bottom)), LevelSign, null, 0)]));
+            items.Add(new PathsItem([new PathItem(Path(0, 0, 1, true, (flow.X(left), top), (flow.X(right), top), (flow.X((left + right) / 2), bottom)), LevelSign, null, 0)]));
         }
         Tiles(cache, style, layout, words);
         if (handles && cache.Period is { } period && !device.OnPaper)
@@ -362,6 +370,7 @@ abstract partial class SheetPainter
         items = had;
         Cut(x0, y0, x1, y1, drawn);
         Frame(frame, x0, y0, x1, y1, cut: false);
+        flow = turned;
     }
 
     /// <summary>
@@ -430,7 +439,8 @@ abstract partial class SheetPainter
             {
                 var own = items;
                 items = [];
-                Wide(Trimmed(text, font, end - left - 3 * layout.Unit), font, left + layout.Unit, baseline);
+                // From right to left the names of the tiles end 5 pixels before their side, more or less.
+                Wide(Trimmed(text, font, end - left - 3 * layout.Unit), font, left + (flow.FromRight && baseline == layout.LowerBaseline ? 5 : 1) * layout.Unit, baseline);
                 var label = items;
                 items = own;
                 Cut(left, baseline - 2 * SizeOf(font), whole ? layout.TilesRight : Math.Min(end, layout.TilesRight - 2 * layout.Unit), baseline + SizeOf(font), label);
@@ -538,7 +548,7 @@ abstract partial class SheetPainter
                 positions[++i] = at * Pt;
         }
         positions[text.Length] = at * Pt;
-        items.Add(new TextItem(text, from * Pt, positions, baseline * Pt, data, pixels * Pt, color) { Bold = font.Bold, Italic = font.Italic, Width = at * Pt, Features = Plain });
+        items.Add(new TextItem(text, flow.X(from, at) * Pt, positions, baseline * Pt, data, pixels * Pt, color) { Bold = font.Bold, Italic = font.Italic, Width = at * Pt, Features = Plain });
     }
 
     /// <summary>The grips at both ends of the period, by which it is made longer or shorter: shown while the mouse is over the timeline.</summary>
@@ -593,7 +603,7 @@ abstract partial class SheetPainter
             Boxed(left, left + wide);
             var forward = left > layout.ContentLeft;
             var (apex, foot) = forward ? (left + 9.8 * unit, left + 4.9 * unit) : (left + 5 * unit, left + 10 * unit);
-            items.Add(new PathsItem([new PathItem(Path(0, 0, 1, true, (foot, top + 4 * unit), (apex, top + 8 * unit), (foot, top + 12 * unit)), BoxArrow, null, 0)]));
+            items.Add(new PathsItem([new PathItem(Path(0, 0, 1, true, (flow.X(foot), top + 4 * unit), (flow.X(apex), top + 8 * unit), (flow.X(foot), top + 12 * unit)), BoxArrow, null, 0)]));
         }
         if (layout.Thumb is { } thumb)
             Boxed(thumb.Left, thumb.Right);

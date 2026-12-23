@@ -23,22 +23,22 @@ sealed class ScreenPainter : SheetPainter
 {
     readonly SheetWindowColors colors;
 
-    ScreenPainter(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top)
-        : base(device, paint, rows, columns, left, top) => this.colors = colors;
+    ScreenPainter(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int[] rows, int[] columns, double left, double top)
+        : base(device, paint, flow, rows, columns, left, top) => this.colors = colors;
 
     /// <summary>
-    /// The cells of rows and columns, the first of them beginning at a pixel of the window; <paramref name="keeps"/> is
-    /// what keeps the pictures the items name.
+    /// The cells of rows and columns, the first of them beginning at a pixel of the window (counted from its right for a
+    /// sheet from right to left); <paramref name="keeps"/> is what keeps the pictures the items name.
     /// </summary>
-    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, out object? keeps)
+    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int[] rows, int[] columns, double left, double top, bool gridlines, List<SceneItem> corners, out object? keeps)
     {
-        var painter = new ScreenPainter(device, paint, colors, rows, columns, left - 1, top - 1);
-        painter.PaintCells(gridlines);
+        var painter = new ScreenPainter(device, paint, colors, flow, rows, columns, left - 1, top - 1);
+        painter.PaintCells(gridlines, corners);
         keeps = painter.keeps;
         return painter.items;
     }
 
-    void PaintCells(bool gridlines)
+    void PaintCells(bool gridlines, List<SceneItem> corners)
     {
         Merges();
         Fills();
@@ -47,7 +47,11 @@ sealed class ScreenPainter : SheetPainter
         items = [];
         Marks();
         Sparklines();
+        // The marks in the cells' corners lie under their texts and borders (measured).
+        items.AddRange(corners);
         Texts();
+        for (var i = 0; i < rows.Length; i++)
+            Screen.RowGaps[rows[i]] = RowGap(i);
         var texts = items;
         items = under;
         var borders = Borders();
@@ -60,7 +64,7 @@ sealed class ScreenPainter : SheetPainter
     // ---------------------------------------------------------------- objects
 
     /// <summary>The objects that lie over rows and columns of a pane, and where, in the window's pixels.</summary>
-    public static IEnumerable<(SheetDrawings.Anchor Anchor, double Left, double Top, double Right, double Bottom)> Placed(ScreenDevice device, Track rows, Track columns)
+    public static IEnumerable<(SheetDrawings.Anchor Anchor, double Left, double Top, double Right, double Bottom)> Placed(ScreenDevice device, SheetFlow flow, Track rows, Track columns)
     {
         if (device.Drawings is not { } drawings || rows.Lines.Length == 0 || columns.Lines.Length == 0)
             yield break;
@@ -69,25 +73,28 @@ sealed class ScreenPainter : SheetPainter
         {
             if (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1] || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1])
                 continue;
-            // They begin on the lines before their cells.
-            var (left, top, right, bottom) = Place(device, anchor, rows.Lines, ys, columns.Lines, xs, -1);
+            // They begin on the lines before their cells, a pixel left of and above what their anchors say: left of it also
+            // where the columns run from right to left (d-objects turned round).
+            var (left, top, right, bottom) = Place(device, anchor, rows.Lines, ys, columns.Lines, xs, 0);
             if (!double.IsNaN(left + top + right + bottom) && right >= left && bottom >= top)
-                yield return (anchor, left, top, right, bottom);
+                yield return (anchor, flow.X(left, right - left) - 1, top - 1, flow.X(right, left - right) - 1, bottom - 1);
         }
     }
 
     /// <summary>
     /// The objects over a pane's cells: each rendered in the size it has at 100 percent, and scaled to where it lies.
     /// </summary>
-    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, Track rows, Track columns, out object? keeps)
+    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, SheetFlow flow, Track rows, Track columns, out object? keeps)
     {
         var drawn = new List<SceneItem>();
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
-        // What slicers and timelines are drawn with, their patterns and dashes laid from the pane's corner.
-        var panels = device.Drawings?.Panels != null ? new ScreenPainter(device, paint, new SheetWindowColors(), [], [], 0, 0) { corner = (columns.At[0] - 1, rows.At[0] - 1) } : null;
-        foreach (var (anchor, left, top, right, bottom) in Placed(device, rows, columns))
+        // What slicers and timelines are drawn with, their patterns and dashes laid from the pane's corner. Their parts are laid
+        // out as from left to right and turned round with the columns.
+        var turned = PanelsOf(flow);
+        var panels = device.Drawings?.Panels != null ? new ScreenPainter(device, paint, new SheetWindowColors(), turned, [], [], 0, 0) { corner = (columns.At[0] - 1, rows.At[0] - 1) } : null;
+        foreach (var (anchor, left, top, right, bottom) in Placed(device, flow, rows, columns))
         {
-            if (panels?.Panel(anchor, left, top, right, bottom, drawn) == true)
+            if (panels?.Panel(anchor, turned.X(left, right - left), top, turned.X(right, left - right), bottom, drawn) == true)
                 continue;
             // A chart is laid out anew for each zoom, its lines on whole pixels.
             var chart = anchor.Shape.Name.LocalName == "graphicFrame";
@@ -125,11 +132,11 @@ sealed class ScreenPainter : SheetPainter
     protected override int LineWidth(int thins) => thins;
 
     /// <summary>A cell's button of a pivot table, where the cell alone is drawn from a place on; null for one without.</summary>
-    public static (double X, double Y, int Size)? PivotButton(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int row, int column, double left, double top)
+    public static (double X, double Y, int Size)? PivotButton(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int row, int column, double left, double top)
     {
         if (device.Labels.Find(row, column) is not { Button: true })
             return null;
-        var painter = new ScreenPainter(device, paint, colors, [row], [column], left - 1, top - 1);
+        var painter = new ScreenPainter(device, paint, colors, flow, [row], [column], left - 1, top - 1);
         painter.Merges();
         painter.Texts();
         return painter.button;
@@ -164,6 +171,9 @@ sealed class ScreenPainter : SheetPainter
     (int X, int Y) corner;
 
     protected override (int X, int Y) CellsAt => corner;
+
+    /// <summary>The way slicers and timelines run: that of the columns, but as all objects they stand a pixel further left (l-slicers turned round).</summary>
+    public static SheetFlow PanelsOf(SheetFlow flow) => flow with { Width = flow.Width - 2 };
 
     /// <summary>A tile so that the pattern laid with it begins at the corner.</summary>
     byte[] FromCorner(byte[] tile)
@@ -238,29 +248,26 @@ sealed class ScreenPainter : SheetPainter
 
     protected override (double From, double To) Room(double from, double to) => (from + 1, to);
 
+    /// <summary>The lines between cells are pixels here, the ones before the cells.</summary>
+    protected override double Turned(double line) => flow.X(line, 1);
+
     protected override int Inset => 0;
+
+    protected override int Beside => flow.FromRight ? 1 : 0;
 
     protected override int Slack => 0;
 
-    protected override int LastRise => 0;
-
-    protected override int AccountingEnd => 0;
+    protected override int AccountingEnd(int padding) => padding;
 
     protected override double Half(double room) => Math.Ceiling(room / 2);
 
     protected override bool ShrinksUntilItFits => true;
 
-    protected override double Overfull(double top, double alone) => top;
-
-    protected override (int Right, int Level, int Below) TurnedLess => (0, 0, 0);
+    protected override int TurnedLess => 0;
 
     protected override int Above(CellFont font) => Screen.Above(font);
 
-    protected override int Gap(CellFont font) => Screen.Gap(font);
-
-    protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
-
-    protected override int LeastGap => Screen.LeastGap;
+    protected override int Foot(int row) => Screen.Foot(row);
 
     protected override int Raised(int pixels) => pixels / 2;
 
@@ -283,36 +290,68 @@ sealed class ScreenPainter : SheetPainter
 
     ScreenDevice Screen => (ScreenDevice)device;
 
-    protected override double Middle(List<Laid> laid, double rowTop, double rowBottom, double topBaseline, int gap, int more) =>
-        Math.Floor((topBaseline + rowBottom - gap - more) / 2);
+    /// <summary>
+    /// The line of the font as large as it is at the zoom stands in the middle of the cell with its line below, that of
+    /// merged cells without it (merged: ten fonts at 17 sizes).
+    /// </summary>
+    protected override double Middle(CellFont font, double rowTop, double rowBottom, bool merged)
+    {
+        var (above, below) = Screen.ZoomedParts(font);
+        return rowTop + Math.Truncate((rowBottom + Spare(merged) - rowTop - above - below) / 2) + above - 3;
+    }
 
-    protected override int Lowest(Laid first, int gap) => gap;
+    protected override int Spare(bool merged) => merged ? 0 : 1;
+
+    /// <summary>The default font as large as it is at the zoom, where the lines around are as high as the zoom makes them of those at 100 percent.</summary>
+    protected override int MergedGap => Screen.ZoomedParts(styles.DefaultFont).Below + 2;
+
+    protected override int TopRise => -1;
+
+    protected override int LastLine(int own, int shared) => 2 * shared - own;
+
+    protected override (double Top, double Bottom) TurnedRoom(double rowTop, double rowBottom, int padding, double sin)
+    {
+        var margin = Math.Floor(padding * sin + 0.5);
+        return (rowTop + margin, rowBottom - margin);
+    }
 
     /// <summary>
-    /// Stacked characters stand in the middle of a column as wide as a line of their font is high at the zoom; the lines
-    /// are as high as those of the font in the size it has at the zoom, and at the bottom a pixel is left below them.
+    /// Windows draws slanted letters from the middle of a pixel, and their lines so much lower than the printer's (the
+    /// middle of the ink of four fonts at 18 angles and four zooms, on the average; what is left is half a pixel).
     /// </summary>
-    protected override void Stacked(List<Laid> characters, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent)
+    protected override (double X, double Y) TurnedBy(int degrees)
     {
-        var wide = characters.Max(c => device.LineHeight(c.Run.Font));
-        var high = characters.Max(c => Screen.ZoomedLine(c.Run.Font));
-        var left = horizontal switch
+        if (Math.Abs(degrees) == 90)
+            return (0, 0);
+        const double lower = 0.65;
+        var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+        return (0.5 + lower * sin, 0.5 + lower * cos);
+    }
+
+    protected override int AcrossMore => 0;
+
+    /// <summary>The columns of stacked characters may take the pixel of the line below their cell too.</summary>
+    protected override int StackedSpare(VerticalAlignment vertical) => base.StackedSpare(vertical) - 1;
+
+    /// <summary>
+    /// The lines of stacked characters are as high as those of the font in the size it has at the zoom, where their columns
+    /// are as wide as a line of it is high at the zoom; at the bottom a pixel is left below them.
+    /// </summary>
+    protected override double[] StackedBaselines(List<Laid> column, bool stretch, VerticalAlignment vertical, double rowTop, double rowBottom)
+    {
+        var high = column.Max(c => Screen.ZoomedLine(c.Run.Font));
+        var free = rowBottom + 1 - rowTop - high * column.Count;
+        var at = column.Select((c, k) => rowTop + k * high + Screen.Above(c.Run.Font)).ToArray();
+        if (stretch && Widened(column, at, (int)free))
+            return at;
+        var by = vertical switch
         {
-            HorizontalAlignment.Left => cellLeft + padding + indent,
-            HorizontalAlignment.Right => cellRight - padding - indent - wide,
-            _ => cellLeft + Math.Floor((cellRight - cellLeft - wide) / 2),
+            VerticalAlignment.Bottom => free - 2,
+            VerticalAlignment.Center => Math.Truncate((free - 1) / 2),
+            VerticalAlignment.Distributed => Math.Truncate((free + 1) / 2),
+            _ => 0,
         };
-        var free = rowBottom - rowTop - high * characters.Count;
-        var top = rowTop + vertical switch { VerticalAlignment.Top => 0, VerticalAlignment.Bottom => free - 1, _ => Math.Truncate(free / 2) };
-        var drawn = new List<SceneItem>();
-        foreach (var character in characters)
-        {
-            var (ascent, descent, _) = Vertical(character.Run.Font);
-            Draw(character, character.Run.Text, left + Math.Floor((wide - character.Width) / 2.0), top + (high - ascent - descent) / 2 + ascent, null, drawn);
-            top += high;
-        }
-        items.Add(new ClipItem(cellLeft * Pt, rowTop * Pt, (cellRight - cellLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
+        return Array.ConvertAll(at, y => y + by);
     }
 
     // ---------------------------------------------------------------- marks and drawings

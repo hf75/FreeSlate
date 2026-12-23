@@ -87,7 +87,15 @@ public sealed partial class PivotCache
             throw new InvalidDataException($"The part {Part} is no pivot cache definition.");
         read = bytes;
         fields = null;
+        if (RecordsPart == null)
+            (records, recordsRead) = (Unsaved.TryGetValue(bytes, out var held) ? held : null, null);
     }
+
+    /// <summary>
+    /// The records of caches whose file does not keep them, by the definitions they belong to: a change that is undone, or
+    /// done again, finds the records again that were there then.
+    /// </summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], PivotRecords> Unsaved = [];
 
     /// <summary>Writes the markup of the definition into the package.</summary>
     internal void Write()
@@ -95,6 +103,8 @@ public sealed partial class PivotCache
         var bytes = PackageParts.Bytes(document!);
         Package.Replace(Part, bytes);
         read = bytes;
+        if (records != null && RecordsPart == null)
+            Unsaved.AddOrUpdate(bytes, records);
     }
 
     /// <summary>Writes the definition and the records anew from what was read of them.</summary>
@@ -260,7 +270,7 @@ public sealed partial class PivotCache
     public int RecordCount => Records.Count;
 
     /// <summary>Whether the workbook holds the cache's records: a file may leave them out, to be read from the source when it is opened.</summary>
-    internal bool HasRecords => RecordsPart != null || records is { Count: > 0 };
+    internal bool HasRecords => RecordsPart != null || Records.Count > 0;
 
     /// <summary>Whether all values of a field are numbers, so that a data field sums them by itself (measured: p102, p103).</summary>
     internal bool IsNumeric(int field)
@@ -297,14 +307,11 @@ public sealed partial class PivotCache
         }
     }
 
-    /// <summary>Whether the cache keeps its records in the file (else Excel has to refresh it before it can change a table).</summary>
-    public bool SaveData => PivotMarkup.Flag(Root, "saveData", true);
-
     /// <summary>The version of Excel that made the cache; 3 for Excel 2007.</summary>
     internal int CreatedVersion => PivotMarkup.Int(Root, "createdVersion") ?? 0;
 
     /// <summary>The pivot tables of the workbook that summarize this cache.</summary>
-    public IReadOnlyList<PivotTable> PivotTables => Workbook.PivotTables.Where(t => t.CacheOrNull == this).ToList();
+    public IReadOnlyList<PivotTable> PivotTables => Workbook.PivotTables.Concat(Workbook.SheetlessPivotTables).Where(t => t.CacheOrNull == this).ToList();
 
     public override string ToString() => $"PivotCache {Id} ({Source})";
 
@@ -331,6 +338,16 @@ public sealed class PivotCacheField
     XNamespace Main => Element.Name.Namespace;
 
     public string Name => PivotMarkup.Decode((string?)Element.Attribute("name")) ?? "";
+
+    /// <summary>What tables call the field that have no name of their own for it: that of a field of a data model or a server is its caption, for its name reads "[Table].[Column].[Column]".</summary>
+    internal string Caption => PivotMarkup.Decode((string?)Element.Attribute("caption")) ?? Name;
+
+    Dictionary<int, string>? captions;
+
+    /// <summary>What tables call an item of a field of a server, whose value is the name the server knows it by (c); null where it is its value.</summary>
+    internal string? ItemCaption(int item) =>
+        (captions ??= (SharedItems?.Elements() ?? []).Select((e, i) => (Text: PivotMarkup.Decode((string?)e.Attribute("c")), Index: i)).Where(x => x.Text != null).ToDictionary(x => x.Index, x => x.Text!))
+        .GetValueOrDefault(item);
 
     /// <summary>A calculated field's formula as the file writes it ("=Amount/Units"); null for others.</summary>
     public string? Formula => PivotMarkup.Decode((string?)Element.Attribute("formula"));

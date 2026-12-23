@@ -167,7 +167,7 @@ static class TextFunctionLibrary
     /// <param name="quoting">Whether quotes count.</param>
     /// <param name="afterDelimiter">Whether quotes count only at the beginning of a part.</param>
     /// <param name="delimiter">The length of the delimiter at a place, 0 where there is none; it is told how often the text was cut before.</param>
-    static List<string> Split(string text, bool quoting, bool afterDelimiter, Func<int, int, int> delimiter)
+    internal static List<string> Split(string text, bool quoting, bool afterDelimiter, Func<int, int, int> delimiter)
     {
         var parts = new List<string>();
         var part = new StringBuilder();
@@ -239,34 +239,38 @@ static class TextFunctionLibrary
 
     /// <summary>Pieces of a text: a list of a position and a length each, null for all that is left.</summary>
     static (int At, int Length)[] Ranges(MList list) => [.. list.Values.Select(range =>
-        range is MList parts && parts.Values.Take(3).ToArray() is [var at, var length] && PlaceOrNull(at) is { } start && (length.IsNull ? int.MaxValue : PlaceOrNull(length)) is { } count
-            ? (start, count) : throw MException.Expression("A range is a list of a position and a length.", range))];
+        range is not MList parts || parts.Values.Take(3).ToArray() is not [var at, var length] ? throw NoRange(range)
+            : at.IsNull ? throw MException.NotOfType(at, MType.Number)
+            : PlaceOrNull(at) is { } start && (length.IsNull ? int.MaxValue : PlaceOrNull(length)) is { } count ? (start, count) : throw NoRange(range))];
+
+    static MException NoRange(MValue range) => MException.Expression("A range is a list of a position and a length.", range);
 
     // --- Together -------------------------------------------------------------------------------------------------
 
     static readonly MFunctionType Combining = LibraryBuilder.Signature("(list as list) as text"), Laying = LibraryBuilder.Signature("(fields as list) as text");
 
-    static MFunction Combiner(Call maker, Func<IEnumerable<string>, string> combine) => Combiner(maker, Combining, combine);
+    // Two of these are never the same function, unlike two splitters or two that lay texts at places (measured).
+    static MFunction Combiner(Func<IEnumerable<string>, string> combine) => MFunction.Of(Combining, arguments => Combined(combine, arguments));
 
-    static MFunction Combiner(Call maker, MFunctionType signature, Func<IEnumerable<string>, string> combine) => MFunction.Made(maker, signature, arguments => MText.Of(combine(((MList)arguments[0]).Values.Select(item => item switch
+    static MText Combined(Func<IEnumerable<string>, string> combine, MValue[] arguments) => MText.Of(combine(((MList)arguments[0]).Values.Select(item => item switch
     {
         MText text => text.Text,
         MNull => "",
         _ => throw MException.NotOfType(item, MType.Text),
-    }))));
+    })));
 
     static void Combiners(LibraryBuilder to)
     {
         to.Function("Combiner.CombineTextByDelimiter", "(delimiter as text, optional quoteStyle as nullable number) as function", c =>
         {
             var (delimiter, quoting) = (c.Text(0), BinaryLibrary.IsQuoting(c[1], true));
-            return Combiner(c, items => TextLibrary.Together(items.Select(item => quoting ? Quoted(item, delimiter) : item), delimiter));
+            return Combiner(items => TextLibrary.Together(items.Select(item => quoting ? Quoted(item, delimiter) : item), delimiter));
         });
         to.Function("Combiner.CombineTextByEachDelimiter", "(delimiters as list, optional quoteStyle as nullable number) as function", c =>
         {
             var quoting = BinaryLibrary.IsQuoting(c[1], true);
             string[] delimiters = [.. c.List(0).Values.Select(d => (d as MText ?? throw NoDelimiters(c.List(0))).Text)];
-            return Combiner(c, items =>
+            return Combiner(items =>
             {
                 var text = new StringBuilder();
                 var i = 0;
@@ -305,7 +309,7 @@ static class TextFunctionLibrary
     /// Texts laid over a template, or over blanks, each at its place and no longer than it may be. A place without a text
     /// takes an empty one, so that the result reaches up to it; texts without a place are left out.
     /// </summary>
-    static MFunction Laid(Call maker, (long At, int Length)[] places, string? template) => Combiner(maker, Laying, items =>
+    static MFunction Laid(Call maker, (long At, int Length)[] places, string? template) => MFunction.Made(maker, Laying, arguments => Combined(items =>
     {
         var text = new StringBuilder(template);
         using var next = items.GetEnumerator();
@@ -325,7 +329,7 @@ static class TextFunctionLibrary
             }
         }
         return text.ToString();
-    });
+    }, arguments));
 
     // --- In order -------------------------------------------------------------------------------------------------
 

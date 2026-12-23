@@ -162,10 +162,12 @@ sealed class StyledPivotTable : StyledRange
             if (outlined[level] || column != body.Column + places[level])
                 continue;
             // Labels below those of a field around them count as that one's, but not below its last item (as Excel has it).
+            // The columns of labels have the first, the second and the third format, not the fields (c-pivotprint, "CompactFirst").
             var leader = leaders[level];
-            if (Rank(leader) == rank && (leader == level ? level < line.Level : row - data.Row < LastItem(leader)))
+            if (Rank(places[leader]) == rank && (leader == level ? level < line.Level : row - data.Row < LastItem(leader)))
             {
-                var (begins, ends) = Edges(rows, row - data.Row, level);
+                // Each data field inside the item has lines around its row (c-pivotprint, "ValuesInner"), labels below another's have none.
+                var (begins, ends) = leader == level ? Edges(rows, row - data.Row, Math.Max(level, definition.RowFields.IndexOf(-2))) : (false, false);
                 outline = Sides.Left | Sides.Right | (begins ? Sides.Top : 0) | (ends ? Sides.Bottom : 0);
                 return true;
             }

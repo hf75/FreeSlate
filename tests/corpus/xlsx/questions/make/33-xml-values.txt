@@ -1,0 +1,662 @@
+# XML maps: made from schemas and documents, bound to cells and tables, filled from documents (tools/XlsxCheck/Make/ToolWords.Xml.cs).
+# The files stand in the folder xml.
+
+== widths kept
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-set adjust=0
+width B:B 30
+xml-import orders.xml
+
+== widths
+base Data Second
+sheet Data
+xml-table B2 wide.xml
+width H:H 20
+
+== widths again
+base Data Second
+sheet Data
+rows A1 "a" "b" "c" "d" "e" "f" "g" "h"
+width A:H 25
+xml-map wide.xml
+make-table A1:H2
+xml-bind A2 /w/r/a
+xml-bind B2 /w/r/b
+xml-bind C2 /w/r/c
+xml-bind D2 /w/r/d
+xml-bind E2 /w/r/e
+xml-bind F2 /w/r/f
+xml-bind G2 /w/r/g
+xml-bind H2 /w/r/h
+xml-import wide.xml
+
+== nested
+base Data Second
+sheet Data
+xml-map orders.xsd
+rows A1 "No" "Item" "Count" "Shop"
+make-table A1:D2
+xml-bind A2 /orders/order/@no
+xml-bind B2 /orders/order/line/item
+xml-bind C2 /orders/order/line/count
+xml-bind D2 /orders/shop
+xml-import orders.xml say=H1
+
+== sparse rows
+base Data Second
+sheet Data
+xml-map orders.xsd
+rows A1 "Paid" "Note"
+make-table A1:B2
+xml-bind A2 /orders/order/paid
+xml-bind B2 /orders/order/note
+xml-import odd-empty.xml overwrite=0 say=D1
+xml-import orders.xml overwrite=0 say=D2
+xml-import five.xml overwrite=0 say=D3
+
+== types
+base Data Second
+sheet Data
+xml-map types.xsd
+set A1 "anyURI"
+xml-bind B1 /t/anyURI
+set A2 "base64Binary"
+xml-bind B2 /t/base64Binary
+set A3 "boolean"
+xml-bind B3 /t/boolean
+set A4 "byte"
+xml-bind B4 /t/byte
+set A5 "date"
+xml-bind B5 /t/date
+set A6 "dateTime"
+xml-bind B6 /t/dateTime
+set A7 "decimal"
+xml-bind B7 /t/decimal
+set A8 "double"
+xml-bind B8 /t/double
+set A9 "duration"
+xml-bind B9 /t/duration
+set A10 "float"
+xml-bind B10 /t/float
+set A11 "gDay"
+xml-bind B11 /t/gDay
+set A12 "gMonth"
+xml-bind B12 /t/gMonth
+set A13 "gMonthDay"
+xml-bind B13 /t/gMonthDay
+set A14 "gYear"
+xml-bind B14 /t/gYear
+set A15 "gYearMonth"
+xml-bind B15 /t/gYearMonth
+set A16 "hexBinary"
+xml-bind B16 /t/hexBinary
+set A17 "ID"
+xml-bind B17 /t/ID
+set A18 "int"
+xml-bind B18 /t/int
+set A19 "integer"
+xml-bind B19 /t/integer
+set A20 "language"
+xml-bind B20 /t/language
+set A21 "long"
+xml-bind B21 /t/long
+set A22 "Name"
+xml-bind B22 /t/Name
+set A23 "NCName"
+xml-bind B23 /t/NCName
+set A24 "negativeInteger"
+xml-bind B24 /t/negativeInteger
+set A25 "NMTOKEN"
+xml-bind B25 /t/NMTOKEN
+set A26 "nonNegativeInteger"
+xml-bind B26 /t/nonNegativeInteger
+set A27 "nonPositiveInteger"
+xml-bind B27 /t/nonPositiveInteger
+set A28 "normalizedString"
+xml-bind B28 /t/normalizedString
+set A29 "positiveInteger"
+xml-bind B29 /t/positiveInteger
+set A30 "QName"
+xml-bind B30 /t/QName
+set A31 "short"
+xml-bind B31 /t/short
+set A32 "string"
+xml-bind B32 /t/string
+set A33 "time"
+xml-bind B33 /t/time
+set A34 "token"
+xml-bind B34 /t/token
+set A35 "unsignedByte"
+xml-bind B35 /t/unsignedByte
+set A36 "unsignedInt"
+xml-bind B36 /t/unsignedInt
+set A37 "unsignedLong"
+xml-bind B37 /t/unsignedLong
+set A38 "unsignedShort"
+xml-bind B38 /t/unsignedShort
+set A39 "anyType"
+xml-bind B39 /t/anyType
+set A40 "anySimpleType"
+xml-bind B40 /t/anySimpleType
+set A41 "colour"
+xml-bind B41 /t/colour
+set A42 "price"
+xml-bind B42 /t/price
+set A43 "many"
+xml-bind B43 /t/many
+set A44 "either"
+xml-bind B44 /t/either
+set A45 "bare"
+xml-bind B45 /t/bare
+set A60 "cur"
+xml-bind B60 /t/price/@cur
+xml-import types.xml say=D1
+
+== hard values
+base Data Second
+sheet Data
+xml-map types.xsd
+set A1 "anyURI"
+xml-bind B1 /t/anyURI
+set A2 "base64Binary"
+xml-bind B2 /t/base64Binary
+set A3 "boolean"
+xml-bind B3 /t/boolean
+set A4 "byte"
+xml-bind B4 /t/byte
+set A5 "date"
+xml-bind B5 /t/date
+set A6 "dateTime"
+xml-bind B6 /t/dateTime
+set A7 "decimal"
+xml-bind B7 /t/decimal
+set A8 "double"
+xml-bind B8 /t/double
+set A9 "duration"
+xml-bind B9 /t/duration
+set A10 "float"
+xml-bind B10 /t/float
+set A11 "gDay"
+xml-bind B11 /t/gDay
+set A12 "gMonth"
+xml-bind B12 /t/gMonth
+set A13 "gMonthDay"
+xml-bind B13 /t/gMonthDay
+set A14 "gYear"
+xml-bind B14 /t/gYear
+set A15 "gYearMonth"
+xml-bind B15 /t/gYearMonth
+set A16 "hexBinary"
+xml-bind B16 /t/hexBinary
+set A17 "ID"
+xml-bind B17 /t/ID
+set A18 "int"
+xml-bind B18 /t/int
+set A19 "integer"
+xml-bind B19 /t/integer
+set A20 "language"
+xml-bind B20 /t/language
+set A21 "long"
+xml-bind B21 /t/long
+set A22 "Name"
+xml-bind B22 /t/Name
+set A23 "NCName"
+xml-bind B23 /t/NCName
+set A24 "negativeInteger"
+xml-bind B24 /t/negativeInteger
+set A25 "NMTOKEN"
+xml-bind B25 /t/NMTOKEN
+set A26 "nonNegativeInteger"
+xml-bind B26 /t/nonNegativeInteger
+set A27 "nonPositiveInteger"
+xml-bind B27 /t/nonPositiveInteger
+set A28 "normalizedString"
+xml-bind B28 /t/normalizedString
+set A29 "positiveInteger"
+xml-bind B29 /t/positiveInteger
+set A30 "QName"
+xml-bind B30 /t/QName
+set A31 "short"
+xml-bind B31 /t/short
+set A32 "string"
+xml-bind B32 /t/string
+set A33 "time"
+xml-bind B33 /t/time
+set A34 "token"
+xml-bind B34 /t/token
+set A35 "unsignedByte"
+xml-bind B35 /t/unsignedByte
+set A36 "unsignedInt"
+xml-bind B36 /t/unsignedInt
+set A37 "unsignedLong"
+xml-bind B37 /t/unsignedLong
+set A38 "unsignedShort"
+xml-bind B38 /t/unsignedShort
+set A39 "anyType"
+xml-bind B39 /t/anyType
+set A40 "anySimpleType"
+xml-bind B40 /t/anySimpleType
+set A41 "colour"
+xml-bind B41 /t/colour
+set A42 "price"
+xml-bind B42 /t/price
+set A43 "many"
+xml-bind B43 /t/many
+set A44 "either"
+xml-bind B44 /t/either
+set A45 "bare"
+xml-bind B45 /t/bare
+set A60 "cur"
+xml-bind B60 /t/price/@cur
+xml-import hard.xml say=D1
+
+== hard values 2
+base Data Second
+sheet Data
+xml-map types.xsd
+set A1 "anyURI"
+xml-bind B1 /t/anyURI
+set A2 "base64Binary"
+xml-bind B2 /t/base64Binary
+set A3 "boolean"
+xml-bind B3 /t/boolean
+set A4 "byte"
+xml-bind B4 /t/byte
+set A5 "date"
+xml-bind B5 /t/date
+set A6 "dateTime"
+xml-bind B6 /t/dateTime
+set A7 "decimal"
+xml-bind B7 /t/decimal
+set A8 "double"
+xml-bind B8 /t/double
+set A9 "duration"
+xml-bind B9 /t/duration
+set A10 "float"
+xml-bind B10 /t/float
+set A11 "gDay"
+xml-bind B11 /t/gDay
+set A12 "gMonth"
+xml-bind B12 /t/gMonth
+set A13 "gMonthDay"
+xml-bind B13 /t/gMonthDay
+set A14 "gYear"
+xml-bind B14 /t/gYear
+set A15 "gYearMonth"
+xml-bind B15 /t/gYearMonth
+set A16 "hexBinary"
+xml-bind B16 /t/hexBinary
+set A17 "ID"
+xml-bind B17 /t/ID
+set A18 "int"
+xml-bind B18 /t/int
+set A19 "integer"
+xml-bind B19 /t/integer
+set A20 "language"
+xml-bind B20 /t/language
+set A21 "long"
+xml-bind B21 /t/long
+set A22 "Name"
+xml-bind B22 /t/Name
+set A23 "NCName"
+xml-bind B23 /t/NCName
+set A24 "negativeInteger"
+xml-bind B24 /t/negativeInteger
+set A25 "NMTOKEN"
+xml-bind B25 /t/NMTOKEN
+set A26 "nonNegativeInteger"
+xml-bind B26 /t/nonNegativeInteger
+set A27 "nonPositiveInteger"
+xml-bind B27 /t/nonPositiveInteger
+set A28 "normalizedString"
+xml-bind B28 /t/normalizedString
+set A29 "positiveInteger"
+xml-bind B29 /t/positiveInteger
+set A30 "QName"
+xml-bind B30 /t/QName
+set A31 "short"
+xml-bind B31 /t/short
+set A32 "string"
+xml-bind B32 /t/string
+set A33 "time"
+xml-bind B33 /t/time
+set A34 "token"
+xml-bind B34 /t/token
+set A35 "unsignedByte"
+xml-bind B35 /t/unsignedByte
+set A36 "unsignedInt"
+xml-bind B36 /t/unsignedInt
+set A37 "unsignedLong"
+xml-bind B37 /t/unsignedLong
+set A38 "unsignedShort"
+xml-bind B38 /t/unsignedShort
+set A39 "anyType"
+xml-bind B39 /t/anyType
+set A40 "anySimpleType"
+xml-bind B40 /t/anySimpleType
+set A41 "colour"
+xml-bind B41 /t/colour
+set A42 "price"
+xml-bind B42 /t/price
+set A43 "many"
+xml-bind B43 /t/many
+set A44 "either"
+xml-bind B44 /t/either
+set A45 "bare"
+xml-bind B45 /t/bare
+set A60 "cur"
+xml-bind B60 /t/price/@cur
+xml-import hard2.xml say=D1
+
+== hard values 3
+base Data Second
+sheet Data
+xml-map types.xsd
+set A1 "anyURI"
+xml-bind B1 /t/anyURI
+set A2 "base64Binary"
+xml-bind B2 /t/base64Binary
+set A3 "boolean"
+xml-bind B3 /t/boolean
+set A4 "byte"
+xml-bind B4 /t/byte
+set A5 "date"
+xml-bind B5 /t/date
+set A6 "dateTime"
+xml-bind B6 /t/dateTime
+set A7 "decimal"
+xml-bind B7 /t/decimal
+set A8 "double"
+xml-bind B8 /t/double
+set A9 "duration"
+xml-bind B9 /t/duration
+set A10 "float"
+xml-bind B10 /t/float
+set A11 "gDay"
+xml-bind B11 /t/gDay
+set A12 "gMonth"
+xml-bind B12 /t/gMonth
+set A13 "gMonthDay"
+xml-bind B13 /t/gMonthDay
+set A14 "gYear"
+xml-bind B14 /t/gYear
+set A15 "gYearMonth"
+xml-bind B15 /t/gYearMonth
+set A16 "hexBinary"
+xml-bind B16 /t/hexBinary
+set A17 "ID"
+xml-bind B17 /t/ID
+set A18 "int"
+xml-bind B18 /t/int
+set A19 "integer"
+xml-bind B19 /t/integer
+set A20 "language"
+xml-bind B20 /t/language
+set A21 "long"
+xml-bind B21 /t/long
+set A22 "Name"
+xml-bind B22 /t/Name
+set A23 "NCName"
+xml-bind B23 /t/NCName
+set A24 "negativeInteger"
+xml-bind B24 /t/negativeInteger
+set A25 "NMTOKEN"
+xml-bind B25 /t/NMTOKEN
+set A26 "nonNegativeInteger"
+xml-bind B26 /t/nonNegativeInteger
+set A27 "nonPositiveInteger"
+xml-bind B27 /t/nonPositiveInteger
+set A28 "normalizedString"
+xml-bind B28 /t/normalizedString
+set A29 "positiveInteger"
+xml-bind B29 /t/positiveInteger
+set A30 "QName"
+xml-bind B30 /t/QName
+set A31 "short"
+xml-bind B31 /t/short
+set A32 "string"
+xml-bind B32 /t/string
+set A33 "time"
+xml-bind B33 /t/time
+set A34 "token"
+xml-bind B34 /t/token
+set A35 "unsignedByte"
+xml-bind B35 /t/unsignedByte
+set A36 "unsignedInt"
+xml-bind B36 /t/unsignedInt
+set A37 "unsignedLong"
+xml-bind B37 /t/unsignedLong
+set A38 "unsignedShort"
+xml-bind B38 /t/unsignedShort
+set A39 "anyType"
+xml-bind B39 /t/anyType
+set A40 "anySimpleType"
+xml-bind B40 /t/anySimpleType
+set A41 "colour"
+xml-bind B41 /t/colour
+set A42 "price"
+xml-bind B42 /t/price
+set A43 "many"
+xml-bind B43 /t/many
+set A44 "either"
+xml-bind B44 /t/either
+set A45 "bare"
+xml-bind B45 /t/bare
+set A60 "cur"
+xml-bind B60 /t/price/@cur
+xml-import hard3.xml say=D1
+
+== odd unknown
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-unknown.xml say=H1
+
+== odd missing
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-missing.xml say=H1
+
+== odd required
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-required.xml say=H1
+
+== odd order
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-order.xml say=H1
+
+== odd twice
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-twice.xml say=H1
+
+== odd value
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-value.xml say=H1
+
+== odd empty
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-empty.xml say=H1
+
+== odd root
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import odd-root.xml say=H1
+
+== spaces
+base Data Second
+sheet Data
+xml-map spaces.xsd root=shop
+xml-bind A1 /s:shop/s:name ns="xmlns:s='urn:shop'"
+rows A3 "Code" "Title" "Price"
+make-table A3:C4
+xml-bind A4 /x:shop/x:item/@code ns="xmlns:x='urn:shop'"
+xml-bind B4 /s:shop/s:item/s:title ns="xmlns:s='urn:shop'"
+xml-bind C4 /ns1:shop/ns1:item/ns1:price
+xml-import spaces.xml say=H1
+xml-import plain.xml say=H2
+
+== maps
+base Data Second
+sheet Data
+xml-map orders.xsd root=orders
+xml-map orders.xsd
+xml-map types.xsd name=Kinds
+xml-map spaces.xsd root=shop append=1 adjust=0 format=0 filter=0 errors=1
+xml-bind A1 /shop/name
+xml-bind A1 /orders/shop map=orders_Zuordnung
+xml-bind A2 /orders/shop map=orders_Zuordnung1
+xml-bind A5 /t/string map=Kinds
+xml-bind A5 /t/int map=Kinds
+xml-bind A3 /orders/shop map=orders_Zuordnung1
+xml-bind A4 /t map=Kinds
+xml-bind A6 /shop/name
+
+== new nested
+base Data Second
+sheet Data
+xml-table B2 nested.xml
+
+== new lists
+base Data Second
+sheet Data
+xml-table B2 lists.xml
+
+== new card
+base Data Second
+sheet Data
+xml-table B2 card.xml
+
+== new prices
+base Data Second
+sheet Data
+xml-table B2 prices.xml
+
+== new kinds
+base Data Second
+sheet Data
+xml-table B2 kinds.xml
+
+== new late
+base Data Second
+sheet Data
+xml-table B2 late.xml
+
+== new links
+base Data Second
+sheet Data
+xml-table B2 links.xml
+
+== new and again
+base Data Second
+sheet Data
+xml-table B2 nested.xml
+xml-import nested.xml overwrite=0 say=H1
+
+== new spaces
+base Data Second
+sheet Data
+xml-table B2 spaces.xml

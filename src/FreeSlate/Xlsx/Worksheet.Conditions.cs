@@ -32,7 +32,14 @@ public sealed partial class Worksheet
     /// Gives cells a conditional format, those of one range ("A1:B9") or of several ("A1:A9,C1:C9"): the rule looks at them
     /// all together, and its formulas are written for the first cell of the block that holds them.
     /// </summary>
-    public void AddConditionalFormat(string ranges, ConditionalRule rule, bool first = false) => AddConditionalFormat(Ranges(ranges), rule, first);
+    public void AddConditionalFormat(string ranges, ConditionalRule rule, bool first = false)
+    {
+        var parts = Ranges(ranges);
+        // Excel gives values of a pivot table a rule only as one range (measured: p4, "cells here and there").
+        if (parts.Count > 1 && Pivot.PivotConditions.Of(this, parts) != null)
+            throw new InvalidOperationException(Refusals.Pivot);
+        AddConditionalFormat(parts, rule, first);
+    }
 
     internal void AddConditionalFormat(IReadOnlyList<RangeRef> ranges, ConditionalRule rule, bool first)
     {
@@ -42,13 +49,17 @@ public sealed partial class Worksheet
         Formattable("formatCells");
         Refusals.Unshared(Workbook);
         var (at, where) = (CheckRule(rule, ranges), SheetMarkup.Sqref(ranges));
+        // Values of a pivot table get the rule by the parts of the table they are, which the table keeps.
+        var table = Pivot.PivotConditions.Of(this, ranges);
         var priority = 1 + Priorities().DefaultIfEmpty(0).Max();
         if (first)
         {
             ShiftPriorities();
             priority = 1;
         }
-        WriteRule(rule, at, where, priority);
+        var id = WriteRule(rule, at, where, priority, table != null);
+        if (table != null)
+            Pivot.PivotConditions.Given(table, ranges, priority, id, rule.Kind == ConditionKind.Top);
         MarkupChanged();
         Touch();
     }
@@ -80,7 +91,9 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Writes a rule for cells into the part of the sheet's markup it belongs to.</summary>
-    void WriteRule(ConditionalRule rule, CellRef at, string where, int priority)
+    /// <param name="pivot">Whether the cells are values of a pivot table: its rules stand by themselves, and are marked so.</param>
+    /// <returns>The id of a rule that stands in the newer part alone; null for others.</returns>
+    string? WriteRule(ConditionalRule rule, CellRef at, string where, int priority, bool pivot = false)
     {
         rule = Plainly(rule);
         var cell = at.ToString();
@@ -155,16 +168,19 @@ public sealed partial class Worksheet
                 if (newer)
                     made.Add(BarElement(rule.Bar!, whole: true));
                 else
-                    AddBar(made, where, rule.Bar!);
+                    AddBar(made, where, rule.Bar!, pivot);
                 break;
             case ConditionKind.Icons:
                 made.Add(IconElement(newer ? XNamespace.Get(SheetSections.X14) : main, rule.Icons!, newer));
                 break;
         }
         if (newer)
-            AddExtended(where, id => Newer(made, id, look, rule.Text is ['=', .. var text] ? text : null));
+            return AddExtended(where, id => Newer(made, id, look, rule.Text is ['=', .. var text] ? text : null), pivot);
+        if (pivot)
+            RangeEditor.Insert(this, "conditionalFormatting", new XElement(main + "conditionalFormatting", new XAttribute("pivot", "1"), new XAttribute("sqref", where), made).ToString(SaveOptions.DisableFormatting));
         else
             PutRule(made, where);
+        return null;
     }
 
     /// <summary>
@@ -265,12 +281,12 @@ public sealed partial class Worksheet
         set.Picks.Select(p => new XElement(space + "cfIcon", new XAttribute("iconSet", p.Set ?? "NoIcons"), new XAttribute("iconId", p.Set == null ? 0 : p.Icon - 1))));
 
     /// <summary>A data bar as Excel writes it: in the older part what Excel 2007 knew of bars, and in the newer one the rest, tied together by an id.</summary>
-    void AddBar(XElement made, string where, DataBarLook bar)
+    void AddBar(XElement made, string where, DataBarLook bar, bool pivot)
     {
         XNamespace main = MainNamespace;
         XNamespace x14 = SheetSections.X14;
         made.Add(new XElement(main + "dataBar", bar.ShowValue ? null : new XAttribute("showValue", "0"), Limit(main, bar.Lowest), Limit(main, bar.Highest), Color(main, "color", bar.Color)));
-        var id = AddExtended(where, id => new XElement(x14 + "cfRule", new XAttribute("type", "dataBar"), new XAttribute("id", id), BarElement(bar)));
+        var id = AddExtended(where, id => new XElement(x14 + "cfRule", new XAttribute("type", "dataBar"), new XAttribute("id", id), BarElement(bar)), pivot);
         made.Add(new XElement(main + "extLst", new XElement(main + "ext", new XAttribute(XNamespace.Xmlns + "x14", SheetSections.X14), new XAttribute("uri", BarExtension), new XElement(x14 + "id", id))));
     }
 
@@ -343,16 +359,16 @@ public sealed partial class Worksheet
         [rule.First, rule.Second, rule.Text is ['=', .. var text] ? text : null, .. rule.Colors.Select(c => c.At.Value), rule.Bar?.Lowest.Value, rule.Bar?.Highest.Value, .. rule.Icons?.Thresholds.Select(t => t.Value) ?? []];
 
     /// <summary>Puts a rule into the newer part of the markup: there too rules for the same cells stand together (measured).</summary>
-    static void PutExtended(XElement list, XElement made, string where)
+    static void PutExtended(XElement list, XElement made, string where, bool pivot = false)
     {
-        if (list.Elements().LastOrDefault(e => e.Name.LocalName == "conditionalFormatting" && (string?)e.Attribute("pivot") is not ("1" or "true") && CellsOf(e) == where) is { } same && same.Elements().LastOrDefault(e => e.Name.LocalName == "cfRule") is { } last)
+        if (!pivot && list.Elements().LastOrDefault(e => e.Name.LocalName == "conditionalFormatting" && (string?)e.Attribute("pivot") is not ("1" or "true") && CellsOf(e) == where) is { } same && same.Elements().LastOrDefault(e => e.Name.LocalName == "cfRule") is { } last)
             last.AddAfterSelf(made);
         else
-            list.Add(new XElement(XName.Get("conditionalFormatting", SheetSections.X14), made, new XElement(XName.Get("sqref", SheetSections.Xm), where)));
+            list.Add(new XElement(XName.Get("conditionalFormatting", SheetSections.X14), pivot ? new XAttribute("pivot", "1") : null, made, new XElement(XName.Get("sqref", SheetSections.Xm), where)));
     }
 
     /// <summary>Adds a rule to the newer part of the sheet's markup; gives the id it has there.</summary>
-    internal string AddExtended(string where, Func<string, XElement> make)
+    internal string AddExtended(string where, Func<string, XElement> make, bool pivot = false)
     {
         var made = "";
         SheetSections.ChangeExtension(this, ConditionExtension, "conditionalFormattings", list =>
@@ -363,7 +379,7 @@ public sealed partial class Worksheet
             do
                 made = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"{Part}#{where}#{number++}")).AsSpan(0, 16)).ToString("B").ToUpperInvariant();
             while (used.Contains(made));
-            PutExtended(list, make(made), where);
+            PutExtended(list, make(made), where, pivot);
         });
         return made;
     }
@@ -386,9 +402,25 @@ public sealed partial class Worksheet
 
     internal IEnumerable<int> Priorities() => RuleElements().Select(r => (int)(SheetSections.Number(r.Rule, "priority") ?? 0));
 
+    /// <summary>The rules of pivot tables among the sheet's, each with its element.</summary>
+    internal List<(XElement Element, ConditionalRule Rule)> PivotRules()
+    {
+        var list = new List<(XElement Element, ConditionalRule Rule)>();
+        var rules = RuleElements().Where(r => (string?)r.Format.Attribute("pivot") is "1" or "true").ToList();
+        foreach (var (rule, _, _, _) in rules.Where(r => r.Rule.Attribute("priority") != null))
+        {
+            var named = rule.Descendants().FirstOrDefault(e => e.Name.LocalName == "id")?.Value;
+            var twin = named == null ? null : rules.Find(r => r.Rule.Attribute("priority") == null && string.Equals((string?)r.Rule.Attribute("id"), named, StringComparison.OrdinalIgnoreCase)).Rule;
+            if (ReadRule(rule, twin) is { } read)
+                list.Add((rule, read));
+        }
+        return list;
+    }
+
     /// <summary>Makes room for a rule before all others.</summary>
     void ShiftPriorities()
     {
+        Pivot.PivotConditions.Shift(this);
         foreach (var (section, rules) in RuleElements().GroupBy(r => r.Section).Select(g => (g.Key, g.ToList())))
         {
             foreach (var rule in rules)
@@ -406,6 +438,7 @@ public sealed partial class Worksheet
         Checked(range);
         Formattable("formatCells");
         Refusals.Unshared(Workbook);
+        Pivot.PivotConditions.Cleared(this, range);
         var edit = new Overwrite(this, range);
         SheetMarkup.Rewrite(this, edit, new ReferenceRewriter(Workbook, edit), SheetMarkup.Kinds.Conditions);
         MarkupChanged();

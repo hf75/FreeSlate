@@ -31,29 +31,36 @@ public static class MakeExcel
                 var blocks = MakeBlock.Read(script);
                 var answers = MakeAnswers.Load(script);
                 var version = "";
-                foreach (var block in blocks)
+                try
                 {
-                    if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
-                        continue;
-                    excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
-                    version = "Excel " + excel.Version;
-                    try
+                    foreach (var block in blocks)
                     {
-                        answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
-                        asked++;
-                    }
-                    catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
-                    {
-                        failed++;
-                        Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");
-                        if (excel.Broken)
-                            excel = null;
-                        else
-                            excel.CloseAll();
+                        if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
+                            continue;
+                        excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
+                        version = "Excel " + excel.Version;
+                        try
+                        {
+                            answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
+                            asked++;
+                        }
+                        catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
+                        {
+                            failed++;
+                            Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");
+                            if (excel.Broken)
+                                excel = null;
+                            else
+                                excel.CloseAll();
+                        }
                     }
                 }
-                if (version.Length > 0)
-                    MakeAnswers.Save(script, blocks, answers, version);
+                finally
+                {
+                    // What was answered stays, whatever stopped the rest.
+                    if (version.Length > 0)
+                        MakeAnswers.Save(script, blocks, answers, version);
+                }
             }
         }
         finally
@@ -90,7 +97,7 @@ public static class MakeExcel
                     try
                     {
                         var (facts, file) = MakeEngine.Make(block);
-                        var kept = excel.Step(() => Again(excel, file, folder));
+                        var kept = excel.Step(() => Again(excel, file, folder, block.FitsRows));
                         kept.RemoveAll(OfSession);
                         var mine = facts.Where(f => !f.StartsWith("refused ", StringComparison.Ordinal) && !OfSession(f)).ToList();
                         results[name] = MakeCheck.Compare(name, MakeCheck.Compared(kept, block), MakeCheck.Compared(mine, block), verbose);
@@ -125,7 +132,7 @@ public static class MakeExcel
     static bool OfSession(string fact) =>
         fact is "calcPr calcCompleted=0" or "calcPr calcOnSave=0" or "calcPr calcMode=manual" || fact.StartsWith("link ", StringComparison.Ordinal) && fact.Contains(" misses ", StringComparison.Ordinal);
 
-    static List<string> Again(ExcelSession excel, byte[] file, string folder)
+    static List<string> Again(ExcelSession excel, byte[] file, string folder, bool heights)
     {
         var path = Path.Combine(folder, "Made.xlsx");
         var saved = Path.Combine(folder, "Saved.xlsx");
@@ -135,13 +142,25 @@ public static class MakeExcel
         dynamic book = excel.Open(path);
         try
         {
-            book.SaveAs(Filename: saved, FileFormat: 51, AddToMru: false);
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    book.SaveAs(Filename: saved, FileFormat: 51, AddToMru: false);
+                    break;
+                }
+                catch (COMException e) when (e.HResult == unchecked((int)0x800AC472) && attempt < 50)
+                {
+                    // Excel still refreshes what the file asks for on opening, and takes no orders meanwhile.
+                    Thread.Sleep(200);
+                }
+            }
         }
         finally
         {
             ExcelSession.Close(book);
         }
-        return MakeFacts.Read(File.ReadAllBytes(saved));
+        return MakeFacts.Read(File.ReadAllBytes(saved), heights);
     }
 
     static List<string> Ask(ExcelSession excel, MakeBlock block, string folder)
@@ -179,13 +198,16 @@ public static class MakeExcel
             ExcelSession.Close(book);
         }
         var facts = MakeFacts.Read(File.ReadAllBytes(saved), block.FitsRows);
+        // Words that ask for a workbook's calculation tell this Excel how to calculate first; the files of all others say how it was told to for the checks.
+        if (!(bool)excel.Application.CalculateBeforeSave && !block.Lines.Exists(l => l.Op == "book"))
+            facts.RemoveAll(OfSession);
         // A folder to keep what Excel made, to look at its markup.
         if (Environment.GetEnvironmentVariable("MAKE_KEEP") is { Length: > 0 } keep)
             File.Copy(saved, Path.Combine(Directory.CreateDirectory(keep).FullName, block.Name.Replace(':', ' ') + ".xlsx"), true);
         File.Delete(saved);
-        // The checks' Excel calculates by hand and not before it saves: no answer where no line asks how the workbook is calculated.
-        if (!block.Lines.Exists(l => l.Op is "book" or "put"))
-            facts.RemoveAll(f => f.StartsWith("calcPr ", StringComparison.Ordinal) && OfSession(f));
+        // Of a block that sets nothing of calculation or links the file says there only what this session does.
+        if (!block.Lines.Exists(l => l.Op is "book" or "put" or "other" or "refer" or "refer-name"))
+            facts.RemoveAll(OfSession);
         return [.. refused, .. facts];
     }
 
@@ -751,7 +773,7 @@ public static class MakeExcel
             default:
                 if (DrawingsExcel.Apply(app, sheet, line, Path.GetTempPath(), new Func<string, int>(kind => ChartKinds[kind])))
                     break;
-                foreach (var words in Extensions.Words)
+                foreach (var words in Extensions.WordsOf(line))
                 {
                     if ((bool)words.Excel(app, book, sheet, line))
                         return;

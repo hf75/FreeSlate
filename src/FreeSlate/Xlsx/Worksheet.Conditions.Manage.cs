@@ -38,6 +38,7 @@ public sealed partial class Worksheet
                 rules[i].Rule.SetAttributeValue("priority", (Of(rules[i].Rule) + 1).ToString(CultureInfo.InvariantCulture));
         }
         rules[at].Rule.SetAttributeValue("priority", priority.ToString(CultureInfo.InvariantCulture));
+        Pivot.PivotConditions.Renumber(this, p => p == format.Priority ? priority : p >= priority ? p + 1 : p);
         foreach (var (section, root) in rules.Select(r => (r.Section, r.Root)).Distinct().ToList())
             Store(section, root);
         MarkupChanged();
@@ -56,6 +57,9 @@ public sealed partial class Worksheet
         foreach (var range in cells)
             Checked(range);
         var rules = Managed(format, out var at);
+        // A rule of a pivot table is one for parts of it, wherever they are (PivotTable.SetConditionScope).
+        if (OfTable(rules[at].Format))
+            throw new InvalidOperationException(Refusals.Pivot);
         var (from, to) = (new CellRef(format.Ranges.Min(r => r.Row), format.Ranges.Min(r => r.Column)), new CellRef(cells.Min(r => r.Row), cells.Min(r => r.Column)));
         var where = SheetMarkup.Sqref(cells);
         var rule = rules[at].Rule;
@@ -91,8 +95,11 @@ public sealed partial class Worksheet
     {
         var rules = Managed(format, out var at);
         var first = CheckRule(rule, format.Ranges);
+        var table = !OfTable(rules[at].Format) ? null : Pivot.PivotConditions.Of(this, format.Ranges) ?? throw new InvalidOperationException(Refusals.Pivot);
         Take(rules, at);
-        WriteRule(rule, first, SheetMarkup.Sqref(format.Ranges), format.Priority);
+        var id = WriteRule(rule, first, SheetMarkup.Sqref(format.Ranges), format.Priority, table != null);
+        if (table != null)
+            Pivot.PivotConditions.Given(table, format.Ranges, format.Priority, id, rule.Kind == ConditionKind.Top);
         MarkupChanged();
         Touch();
         return ConditionalRules.Last(r => r.Priority == format.Priority && r.Ranges.SequenceEqual(format.Ranges));
@@ -114,6 +121,8 @@ public sealed partial class Worksheet
         return rules;
     }
 
+    static bool OfTable(XElement format) => (string?)format.Attribute("pivot") is "1" or "true";
+
     static string? CellsOf(XElement format) => (string?)format.Attribute("sqref") ?? format.Elements().FirstOrDefault(e => e.Name.LocalName == "sqref")?.Value;
 
     /// <summary>The places of a rule's elements: a data bar has one in each part of the markup, tied together by an id.</summary>
@@ -127,6 +136,8 @@ public sealed partial class Worksheet
 
     void Take(List<(XElement Rule, XElement Format, SheetSection Section, XElement Root)> rules, int at)
     {
+        if (OfTable(rules[at].Format))
+            Pivot.PivotConditions.Remove(this, rules[at].Rule);
         foreach (var place in Twins(rules, at))
         {
             rules[place].Rule.Remove();

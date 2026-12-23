@@ -443,9 +443,13 @@ public sealed partial class Stylesheet
         return new DifferentialFormat
         {
             Font = font == null ? null : ReadFont(font),
-            Bold = Child(font, "b") is { } bold ? On(bold) : null,
-            Italic = Child(font, "i") is { } italic ? On(italic) : null,
-            Strike = Child(font, "strike") is { } strike ? On(strike) : null,
+            Bold = Said("b"),
+            Italic = Said("i"),
+            Strike = Said("strike"),
+            Outline = Said("outline"),
+            Shadow = Said("shadow"),
+            Condense = Said("condense"),
+            Extend = Said("extend"),
             Underline = Child(font, "u") is { } underline ? Underline(underline) : null,
             FontColor = ReadColor(Child(font, "color")),
             FontName = (string?)Child(font, "name")?.Attribute("val"),
@@ -456,6 +460,14 @@ public sealed partial class Stylesheet
             Border = Child(format, "border") is { } border ? ReadBorder(border) : null,
             Alignment = ReadAlignment(Child(format, "alignment")),
             Protection = ReadProtection(Child(format, "protection")),
+            Scheme = Child(font, "scheme") == null ? null : ReadFont(font!).Scheme,
+            VerticalAlign = Child(font, "vertAlign") == null ? null : ReadFont(font!).VerticalAlign,
+            NamesPattern = Child(Child(format, "fill"), "patternFill")?.Attribute("patternType") != null,
+            Lines = Lines(Child(format, "border")),
+            EachCell = (string?)Child(format, "border")?.Attribute("outline") is "0" or "false",
+            Rest = Named(Child(format, "alignment"), Child(format, "protection")),
         };
+
+        bool? Said(string name) => Child(font, name) is { } flag ? On(flag) : null;
     }
 }

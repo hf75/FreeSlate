@@ -17,5 +17,7 @@ static class JsonLibrary
             var code = TextCode.Of(c, 1);
             return new MBinary(code.GetBytes(JsonWriter.Write(c[0], c.Engine.Cancellation)));
         });
+        to.Function("Json.SchemaFromType", "(type as type, optional options as nullable [optional SchemaVersion = nullable text, optional MaxDepth = nullable Int32.Type]) as record",
+            c => JsonSchema.Of(c.Type(0), c[1] as MRecord));
     }
 }

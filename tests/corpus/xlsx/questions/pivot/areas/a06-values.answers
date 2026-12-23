@@ -1,0 +1,171 @@
+# 16.0.20625
+# D75DD9695790EF51
+== area
+fills B4:C7
+== area dataOnly=0
+fills B4:C7
+== area outline=0
+fills B4:C7
+== area dataOnly=0 outline=0
+fills B4:C7
+== area dataOnly=0 labelOnly=1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0
+fills none
+== area type=all dataOnly=0 outline=0
+fills A3:C7
+== area type=all
+fills B4:C7
+== area type=all dataOnly=0 labelOnly=1 outline=0
+fills A3:C3,A4:A7
+== area type=data
+fills B4:C7
+format 
+== area type=data dataOnly=0 outline=0
+fills B4:C7
+format dataOnly=0 outline=0
+== area type=none
+fills none
+== area type=origin dataOnly=0 labelOnly=1 outline=0
+fills none
+== area type=topRight dataOnly=0 labelOnly=1 outline=0
+fills C3
+== area grandRow=1
+fills B7:C7
+== area grandRow=1 outline=0
+fills B7:C7
+== area dataOnly=0 grandRow=1
+fills A7:C7
+== area dataOnly=0 labelOnly=1 grandRow=1
+fills A7
+== area dataOnly=0 labelOnly=1 grandRow=1 outline=0
+fills A7
+== area grandCol=1
+fills none
+== area grandCol=1 outline=0
+fills none
+== area dataOnly=0 grandCol=1
+fills none
+== area dataOnly=0 labelOnly=1 grandCol=1
+fills none
+== area dataOnly=0 labelOnly=1 grandCol=1 outline=0
+fills none
+== area grandRow=1 grandCol=1 outline=0
+fills none
+== area dataOnly=0 grandRow=1 grandCol=1 outline=0
+fills none
+== area outline=0 collapsedLevelsAreSubtotals=1
+fills B4:C7
+== area collapsedLevelsAreSubtotals=1
+fills B4:C7
+== area field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+fills A3
+== area dataOnly=0 labelOnly=1 0:*
+fills A4:A6
+== area dataOnly=0 labelOnly=1 0:1
+fills A5
+== area dataOnly=0 0:1
+fills A5:C5
+== area 0:1
+fills B5:C5
+== area 0:*
+fills B4:C6
+== area collapsedLevelsAreSubtotals=1 0:1
+fills B5:C5
+== area collapsedLevelsAreSubtotals=1 0:*
+fills B4:C6
+== area 0(defaultSubtotal):1
+fills none
+== area 0(defaultSubtotal):*
+fills none
+== area dataOnly=0 labelOnly=1 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 labelOnly=1 0(defaultSubtotal):*
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0:*
+fills A4:A6
+== area dataOnly=0 labelOnly=1 outline=0 0:1
+fills A5
+== area dataOnly=0 outline=0 0:1
+fills A5:C5
+== area outline=0 0:1
+fills B5:C5
+== area outline=0 0:*
+fills B4:C6
+== area outline=0 collapsedLevelsAreSubtotals=1 0:1
+fills B5:C5
+== area outline=0 collapsedLevelsAreSubtotals=1 0:*
+fills B4:C6
+== area outline=0 0(defaultSubtotal):1
+fills none
+== area outline=0 0(defaultSubtotal):*
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 outline=0 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):*
+fills none
+== area -2:0
+fills B4:B7
+== area -2:1
+fills C4:C7
+== area outline=0 -2:1
+fills C4:C7
+== area dataOnly=0 labelOnly=1 outline=0 -2:1
+fills C3
+== area dataOnly=0 labelOnly=1 -2:1
+fills C3
+== area dataOnly=0 outline=0 -2:1
+fills C3:C7
+== area dataOnly=0 -2:1
+fills C3:C7
+== area -2:*
+fills B4:C7
+== area outline=0 -2:*
+fills B4:C7
+== area dataOnly=0 labelOnly=1 outline=0 -2:*
+fills B3:C3
+== area outline=0 collapsedLevelsAreSubtotals=1 -2(selected=0):1
+fills C4:C7
+== area collapsedLevelsAreSubtotals=1 -2(selected=0):1
+fills C4:C7
+== area -2(selected=0):1 0:1
+fills C5
+== area outline=0 -2(selected=0):1 0:1
+fills C5
+== area outline=0 -2(selected=0):1 0(selected=0):1
+fills C5
+== area dataOnly=0 -2(selected=0):1 0:1
+fills A5,C5
+== area dataOnly=0 outline=0 -2(selected=0):1 0:1
+fills A5,C5
+== area grandRow=1 -2(selected=0):1
+fills C7
+== area grandRow=1 outline=0 -2(selected=0):1
+fills C7
+== area field=4294967294 grandRow=1 outline=0 axis=axisCol -2(selected=0):1
+fills C7
+format grandRow=1 outline=0 axis=axisCol -2(selected=0):1
+== area grandCol=1 -2(selected=0):1
+fills none
+== area grandCol=1 outline=0 -2(selected=0):1
+fills none
+== area dataOnly=0 labelOnly=1 grandCol=1 outline=0 -2:1
+fills none
+== area dataOnly=0 labelOnly=1 grandRow=1 outline=0 -2:1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0(selected=0):1 -2:1
+fills C3
+== area dataOnly=0 labelOnly=1 outline=0 -2:1 0(selected=0):1
+fills C3
+== area field=4294967294 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+fills none
+format type=button dataOnly=0 labelOnly=1 outline=0
+== area field=4294967294 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+fills none
+format type=button dataOnly=0 labelOnly=1 outline=0
+== area type=origin dataOnly=0 labelOnly=1 outline=0 offset=A1
+fills none

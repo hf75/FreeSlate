@@ -1,0 +1,111 @@
+# 4897154385dff456 Excel 16.0.20625
+table Names: 1 rows
+column Names[a.b]: Text
+column Names[a/b]: Text
+column Names[a\b]: Text
+column Names[a:b]: Text
+column Names[a*b]: Text
+column Names[a?b]: Text
+column Names[a"b]: Text
+column Names[a<b]: Text
+column Names[a>b]: Text
+column Names[a|b]: Text
+column Names[a b]: Text
+column Names[a[b]c]: Text
+column Names[a'b]: Text
+column Names[a$b]: Text
+column Names[a&b]: Text
+column Names[a%b]: Text
+column Names[a#b]: Text
+column Names[a_b]: Text
+column Names[a;b]: Text
+column Names[a,b]: Text
+column Names[a{b}c]: Text
+column Names[a(b)c]: Text
+column Names[a@b]: Text
+column Names[a§b]: Text
+column Names[a=b]: Text
+column Names[a+b]: Text
+column Names[a-b]: Text
+column Names[a~b]: Text
+column Names[a!b]: Text
+column Names[a^b]: Text
+column Names[a`b]: Text
+column Names[a´b]: Text
+column Names[äöü]: Text
+column Names[漢字]: Text
+column Names[😀]: Text
+column Names[CON]: Text
+column Names[a b1]: Text
+column Names[a]: Text
+column Names[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]: Text
+column Names[1]: Text
+column Names[RowNumber]: Text
+column Names[Größe in m²]: Text
+column Names[line break]: Text
+measure Names[a-b (c)]; = 1
+measure Names[Größe %]; = 1
+measure Names[it's [so]]; = 1
+measure Names[x;y="z"]; = 1
+table T   Ü  1: 2 rows
+column T   Ü  1[A]: Text
+column T   Ü  1[B]: WholeNumber
+table T 1 x: 1 rows
+column T 1 x[A]: WholeNumber
+column T 1 x[B]: Text
+column T 1 x[line 1]: WholeNumber
+values Names[a.b]: d53a26117161dbe9
+values Names[a/b]: d536c41171182e44
+values Names[a\b]: d541361172be958b
+values Names[a:b]: d53d8c11715fae3e
+values Names[a*b]: d52c8e1171c12e0d
+values Names[a?b]: d5292c1171ebe2e8
+values Names[a"b]: d5339e117137682f
+values Names[a<b]: d530341171290e22
+values Names[a>b]: d55596117264c1e1
+values Names[a|b]: d5523411725435bc
+values Names[a b]: f9e0e482e08862db
+values Names[a[b]c]: f9e48682e0b6a426
+values Names[a'b]: f9e7ec82e0aa1711
+values Names[a$b]: f9eb1682e0cf4444
+values Names[a&b]: f9d38c82e1184327
+values Names[a%b]: f9d6ee82e1307742
+values Names[a#b]: f9da1482e159ddfd
+values Names[a_b]: f9dd7e82e16797e0
+values Names[a;b]: f9c5f482e1573e43
+values Names[a,b]: f9c91682e133be2e
+values Names[a{b}c]: 14b711859ab8ff0e
+values Names[a(b)c]: 14b36f859b665623
+values Names[a@b]: 14bde1859ae94c6c
+values Names[a§b]: 14ba77859ad0ea79
+values Names[a=b]: 14a979859bbf2aaa
+values Names[a+b]: 14a5d7859bdf214f
+values Names[a-b]: 14b009859b7a0ac8
+values Names[a~b]: 14acdf859b913585
+values Names[a!b]: 14d2018599871386
+values Names[a^b]: 14cedf8599624c3b
+values Names[a`b]: 0ba0d68564babb75
+values Names[a´b]: 0ba44085649cfd78
+values Names[äöü]: 0b99ce85657b973f
+values Names[漢字]: 0b9d308565513b5a
+values Names[😀]: 0bae2e8564b65b69
+values Names[CON]: 0bb1d885644441dc
+values Names[a b1]: 0ba7668564fa5b93
+values Names[a]: 0baac8856492083e
+values Names[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]: 0bbbc685640c8fcd
+values Names[1]: 0bbf3085642c21f0
+values Names[RowNumber]: e051738223bf80f8
+values Names[Größe in m²]: e04e098223417ef5
+values Names[line break]: e04a6382237efeda
+values Names: 8ad012d2b6a4b37b
+row Names: "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16" | "17" | "18" | "19" | "20" | "21" | "22" | "23" | "24" | "25" | "26" | "27" | "28" | "29" | "30" | "31" | "32" | "33" | "34" | "35" | "36" | "37" | "38" | "39" | "40" | "41" | "42"
+values T   Ü  1[A]: a8f4ca22f7b8821d
+values T   Ü  1[B]: 5ec75b93fa39d309
+values T   Ü  1: 116a2dfd250ab281
+row T   Ü  1: "x" | 1
+row T   Ü  1: "y" | 2
+values T 1 x[A]: af63ac49fd1cf898
+values T 1 x[B]: d47c16117bef17a1
+values T 1 x[line 1]: af63ac49fd1cf898
+values T 1 x: b967cc3b38cc4cb8
+row T 1 x: 1 | "x" | 1

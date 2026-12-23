@@ -193,7 +193,7 @@ static class SlicerParts
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         Editing.Refusals.Unshared(book);
-        if (!Formulas.FormulaParser.IsName(name))
+        if (!Formulas.FormulaParser.IsName(name, book.Culture))
             throw new ArgumentException($"'{name}' cannot be the name of a filter: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
         if (!string.Equals(name, own, StringComparison.OrdinalIgnoreCase) && Taken(book, name))
             throw new InvalidOperationException($"The workbook has a filter or a name {name} already.");

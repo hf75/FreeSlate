@@ -16,7 +16,7 @@ namespace FreeSlate.Xlsx;
 /// sources differ or are silent, a line has several words, "general=Estándar|General": the first is written, each is read.
 /// </para>
 /// </summary>
-sealed class Language
+sealed partial class Language
 {
     /// <summary>The language's name, with a country where Excel speaks it in two ways: "fr", "pt-BR".</summary>
     public string Name { get; private init; } = "en";

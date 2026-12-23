@@ -251,7 +251,8 @@ public sealed class CalcWords : MakeWords
                 yield return $"{name} {attribute.Name.LocalName}={attribute.Value}";
         }
         var sheets = book.Element(main + "sheets")!.Elements().ToList();
-        if ((string?)sheets[0].Attribute("name") != "Values")
+        // The scripts about pivot tables have a sheet of this name too, and tell its values themselves.
+        if ((string?)sheets[0].Attribute("name") != "Values" || file.Entries.Any(e => e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal)))
             yield break;
         var relations = Read(file, "xl/_rels/workbook.xml.rels")!.Elements().ToDictionary(r => (string)r.Attribute("Id")!, r => (string)r.Attribute("Target")!);
         var texts = Read(file, "xl/sharedStrings.xml")?.Elements().Where(e => e.Name.LocalName == "si").Select(e => string.Concat(e.Descendants().Where(t => t.Name.LocalName == "t").Select(t => t.Value))).ToList() ?? [];

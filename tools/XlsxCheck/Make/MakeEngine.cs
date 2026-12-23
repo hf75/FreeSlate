@@ -18,7 +18,7 @@ public static class MakeEngine
     public static (List<string> Facts, byte[] File) Make(MakeBlock block)
     {
         var refused = new List<string>();
-        using var book = Workbook.Create([.. block.Sheets]);
+        using var book = Workbook.Open(block.Base());
         book.Culture = Culture.DeDE;
         var sheet = book.Sheets[0];
         foreach (var line in block.Lines)
@@ -132,7 +132,13 @@ public static class MakeEngine
                         sheet.Workbook.Recalculate();
                     }
                     else
-                        sheet.SetValue(cell.Row, cell.Column, line[1] is "TRUE" or "FALSE" && !line.Quoted.Contains(1) ? line[1] == "TRUE" : Value(line, 1));
+                    {
+                        for (var row = cell.Row; row <= cell.LastRow; row++)
+                        {
+                            for (var column = cell.Column; column <= cell.LastColumn; column++)
+                                sheet.SetValue(row, column, line[1] is "TRUE" or "FALSE" && !line.Quoted.Contains(1) ? line[1] == "TRUE" : Value(line, 1));
+                        }
+                    }
                     break;
                 }
             case "format":
@@ -149,8 +155,22 @@ public static class MakeEngine
                     break;
                 }
             case "border":
-                sheet.SetBorder(line[0], Sides[line[1]], LineStyle(line[2]), line.Get("color") is { } color ? Color(color) : null);
-                break;
+                {
+                    var (sides, color) = (Sides[line[1]], line.Get("color") is { } named ? Color(named) : (StyleColor?)null);
+                    if (sheet.PivotTables.Count == 0)
+                    {
+                        sheet.SetBorder(line[0], sides, LineStyle(line[2]), color);
+                        break;
+                    }
+                    // Side by side, as Excel is asked: a pivot table notes each call by itself.
+                    var range = RangeRef.Parse(line[0]);
+                    foreach (var side in new[] { BorderSides.DiagonalDown, BorderSides.DiagonalUp, BorderSides.Left, BorderSides.Top, BorderSides.Bottom, BorderSides.Right, BorderSides.InsideVertical, BorderSides.InsideHorizontal })
+                    {
+                        if ((sides & side) != 0 && (side != BorderSides.InsideVertical || range.Columns > 1) && (side != BorderSides.InsideHorizontal || range.Rows > 1))
+                            sheet.SetBorder(line[0], side, LineStyle(line[2]), color);
+                    }
+                    break;
+                }
             case "style":
                 sheet.SetNamedStyle(line[0], line[1]);
                 break;
@@ -398,7 +418,7 @@ public static class MakeEngine
                 book.Unprotect(line.Get("password"));
                 break;
             default:
-                if (DrawingsEngine.Apply(sheet, line) || Extensions.Words.Any(w => w.Engine(book, sheet, line)))
+                if (DrawingsEngine.Apply(sheet, line) || Extensions.WordsOf(line).Any(w => w.Engine(book, sheet, line)))
                     break;
                 throw new InvalidDataException($"Line {line.Number}: '{line.Op}' is no operation.");
         }
