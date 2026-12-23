@@ -138,6 +138,8 @@ public sealed partial class Chart
         if (ChartMarkup.IsStock(kind) || kind == ChartKind.Other)
             throw new InvalidOperationException("This kind of chart takes no more series.");
         var all = AllSeries;
+        if (all.Count >= ChartMarkup.MostSeries)
+            throw new InvalidOperationException("The maximum number of data series per chart is 255.");
         var index = all.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
         var source = new SeriesSource(from, cell, labels, large, labels == null ? CategoryKind.Texts : ChartSource.KindOf(Sheet, labels));
         var made = ChartMarkup.Parse(ChartMarkup.Series(kind, source, index, ChartSource.Of(Sheet, [source]).Points));
@@ -171,13 +173,13 @@ public sealed partial class Chart
     /// <param name="data">The cells with the names of their rows and columns (see <see cref="Worksheet.AddChart(ChartKind, string, string, bool?)"/>).</param>
     public void SetData(string data, bool? seriesInRows = null)
     {
+        // Read before anything changes, too: cells that are refused leave the chart its filters.
+        _ = Read();
         Restore();
         foreach (var hidden in AllSeries.Where(s => s.Filtered).ToList())
             hidden.Filtered = false;
         var series = Series;
-        var kind = Kind is ChartKind.Other ? series.Count > 0 ? series[^1].Kind : ChartKind.Column : Kind;
-        var source = ChartSource.Read(Sheet, data, kind, seriesInRows);
-        ChartMarkup.Check(kind, source.Series.Count);
+        var (kind, source) = Read();
         if (Extended)
         {
             Change(() => ExtendedCharts.SetData(this, source), true);
@@ -204,6 +206,15 @@ public sealed partial class Chart
             for (var i = source.Series.Count; i < series.Count; i++)
                 ChartKinds.Remove(this, series[i].Element);
         }, true);
+
+        (ChartKind, ChartSource) Read()
+        {
+            var shown = Series;
+            var like = shown.Count == 0 && (Extended || Kind is ChartKind.Other) ? ChartKind.Column : Kind is ChartKind.Other ? shown[^1].Kind : Kind;
+            var read = ChartSource.Read(Sheet, data, like, seriesInRows);
+            ChartMarkup.Check(like, read.Series.Count);
+            return (like, read);
+        }
     }
 
     internal static string? TitleOf(XElement parent)

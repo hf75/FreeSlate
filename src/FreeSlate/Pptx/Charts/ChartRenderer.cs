@@ -825,8 +825,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
     LabelSpec? DataLabel(ChartGroup group, ChartSeries series, int point)
     {
-        var seriesLabels = series.Element.Element(Ns.C + "dLbls");
-        var pointLabel = seriesLabels?.Elements(Ns.C + "dLbl").FirstOrDefault(d => d.Element(Ns.C + "idx").Int("val") == point);
+        var seriesLabels = series.Labels.All;
+        var pointLabel = series.Labels.Own.GetValueOrDefault(point);
         var layers = new[] { pointLabel, seriesLabels, group.Element.Element(Ns.C + "dLbls") }.Where(l => l != null).Cast<XElement>().ToList();
         if (layers.Count == 0 || ChartModel.Flag(layers[0], "delete", false))
             return null;
@@ -840,8 +840,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // point's text).
         var rangeShown = layers.Select(l => l.Element(Ns.C + "extLst")?.Descendants().FirstOrDefault(e => e.Name.LocalName == "showDataLabelsRange"))
             .FirstOrDefault(e => e != null) is { } range && range.Attribute("val")?.Value is not ("0" or "false");
-        var rangeCache = series.Element.Element(Ns.C + "extLst")?.Descendants().FirstOrDefault(e => e.Name.LocalName == "dlblRangeCache")?
-            .Elements(Ns.C + "pt").FirstOrDefault(pt => pt.Attribute("idx")?.Value == point.ToString(CultureInfo.InvariantCulture))?.Element(Ns.C + "v")?.Value;
+        var rangeCache = series.LabelTexts.GetValueOrDefault(point.ToString(CultureInfo.InvariantCulture));
         var rangeText = rangeShown ? rangeCache : null;
         // The point label's own text: rich text whose fields show the point's current values, or a cell's text.
         string? own = null;
@@ -3446,6 +3445,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         return svg.ToString();
     }
 
+    readonly Dictionary<ChartGroup, double> largestBubbles = [];
+
     /// <summary>The size of a bubble: c:bubbleSize, else 1.</summary>
     static double BubbleSize(ChartSeries series, int point) =>
         series.BubbleSizes.Count == 0 ? 1 : series.BubbleSizes.ElementAtOrDefault(point) ?? 0;
@@ -3459,7 +3460,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// </summary>
     double BubbleDiameter(ChartGroup group, double size)
     {
-        var largest = group.Series.SelectMany(s => Enumerable.Range(0, s.Values.Count).Select(i => BubbleSize(s, i))).DefaultIfEmpty(0).Max();
+        // Looked for once a group: a chart may hold thousands of bubbles.
+        if (!largestBubbles.TryGetValue(group, out var largest))
+            largestBubbles[group] = largest = group.Series.SelectMany(s => Enumerable.Range(0, s.Values.Count).Select(i => BubbleSize(s, i))).DefaultIfEmpty(0).Max();
         if (largest <= 0 || size <= 0)
             return 0;
         var scale = BubbleScale(group);
@@ -4514,14 +4517,14 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             if (total <= 0)
                 continue;
             var angle = group.FirstSliceAngle;
+            var together = ChartModel.Number(series.Element, "explosion") ?? 0;
             for (var i = 0; i < series.Values.Count; i++)
             {
                 var v = Math.Abs(series.Values[i] ?? 0);
                 if (v <= 0)
                     continue;
                 var sweep = v / total * 360;
-                var explosion = (series.Points.TryGetValue(i, out var dPt) ? ChartModel.Number(dPt, "explosion") : null)
-                                ?? ChartModel.Number(series.Element, "explosion") ?? 0;
+                var explosion = (series.Points.TryGetValue(i, out var dPt) ? ChartModel.Number(dPt, "explosion") : null) ?? together;
                 var mid = (angle + sweep / 2) * Math.PI / 180;
                 var (ox, oy) = (Math.Sin(mid) * outer * explosion / 100, -Math.Cos(mid) * outer * explosion / 100);
                 svg.Append(ShapePart(series, i, $"<path d=\"{Slice(cx + ox, cy + oy, outer, inner, angle, sweep)}\"{FillOver(PointFill(group, series, i), SliceBounds(cx + ox, cy + oy, outer, inner, angle, sweep))}{paint.Stroke(PointOutline(series, i), 0, 0, defs)}/>"));

@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate;
@@ -22,7 +23,7 @@ public sealed class ChartSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new Action[] { Newer, Followed, Copied, Kept, Untouched, Alone, Letters, Single, Refusals, Undone })
+        foreach (var steps in new Action[] { Newer, Followed, Copied, Kept, Untouched, Alone, Letters, Single, Odd, Refusals, Undone })
         {
             try
             {
@@ -258,6 +259,46 @@ public sealed class ChartSteps : SmallSteps
         Is("what the file says of all and of the one", "000 010", string.Join(' ', shows));
     }
 
+    /// <summary>What no program writes but a file may say: the page is drawn all the same, and soon.</summary>
+    void Odd()
+    {
+        using var powers = Data();
+        var line = powers.Sheets[0].AddChart(ChartKind.Line, "A1:C6", "E2:K16");
+        line.ValueAxis!.LogBase = 10;
+        line.Series[0].AddTrendline(new Trendline(TrendlineKind.Linear) { Forward = 2 });
+        Drawn("a scale of powers from zero", powers, "<c:logBase val=\"10\" /><c:orientation val=\"minMax\" />", "<c:logBase val=\"10\" /><c:orientation val=\"minMax\" /><c:min val=\"0\" />");
+        Drawn("a scale of powers below zero", powers, "<c:logBase val=\"10\" /><c:orientation val=\"minMax\" />", "<c:logBase val=\"10\" /><c:orientation val=\"minMax\" /><c:max val=\"-3\" /><c:min val=\"-5\" />");
+        Drawn("powers of next to nothing", powers, "<c:logBase val=\"10\" />", "<c:logBase val=\"1.0000001\" />");
+        Drawn("a trend line far ahead", powers, "<c:forward val=\"2\" />", "<c:forward val=\"4000000000\" />");
+        using var bins = Data();
+        bins.Sheets[0].AddChart(ChartKind.Histogram, "B1:B6", "E2:K16").Groups[0].Bins = new ChartBins(BinKind.Width, 10);
+        Drawn("bins of next to nothing", bins, "<cx:binSize val=\"10\" />", "<cx:binSize val=\"1E-300\" />");
+
+        void Drawn(string what, Workbook book, string old, string text)
+        {
+            using var file = new MemoryStream();
+            file.Write(book.ToArray());
+            var found = false;
+            using (var package = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
+            {
+                foreach (var entry in package.Entries.Where(e => e.FullName.StartsWith("xl/charts/chart", StringComparison.Ordinal)).ToList())
+                {
+                    using var part = entry.Open();
+                    var markup = new StreamReader(part, Encoding.UTF8, leaveOpen: true).ReadToEnd();
+                    if (!markup.Contains(old, StringComparison.Ordinal))
+                        continue;
+                    found = true;
+                    part.Position = 0;
+                    part.SetLength(0);
+                    part.Write(Encoding.UTF8.GetBytes(markup.Replace(old, text, StringComparison.Ordinal)));
+                }
+            }
+            Is($"{what}: said", true, found);
+            var page = Task.Run(() => { using var opened = Workbook.Open(file.ToArray()); return XlsxConverter.ToHtml(opened).Contains("<svg", StringComparison.Ordinal); });
+            Is($"{what}: drawn", true, page.Wait(TimeSpan.FromSeconds(30)) && page.Result);
+        }
+    }
+
     void Refusals()
     {
         using var book = Data();
@@ -272,7 +313,19 @@ public sealed class ChartSteps : SmallSteps
         // Lines and bars a kind has none of are passed over without a word (measured, 39-chart-pieces).
         column.Groups[0].UpDownBars = true;
         Refused<InvalidOperationException>("a floor of a flat chart", () => _ = column.Floor.Look.Fill);
+        // 255 columns make as many series, one more is refused (measured).
+        var wide = book.AddSheet("Wide");
+        for (var i = 0; i < 256 * 257; i++)
+            wide.SetValue(i / 256, i % 256, i % 97);
+        Refused<InvalidOperationException>("a chart of 256 series", () => wide.AddChart(ChartKind.Column, "A1:IV257", "B2:J20"));
+        Refused<InvalidOperationException>("256 series for a chart", () => column.SetData("Wide!A1:IV257"));
         Is("nothing changed", before, string.Join(' ', ChartParts(book).Select(p => Markup(book, p))));
+        var full = wide.AddChart(ChartKind.Column, "A1:IU257", "B2:J20");
+        Is("255 series", 255, full.Series.Count);
+        Refused<InvalidOperationException>("one more", () => full.AddSeries("Wide!A1:A5"));
+        full.Series[3].Filtered = true;
+        Refused<InvalidOperationException>("256 series for a chart that hides one", () => full.SetData("A1:IV257"));
+        Is("which stays hidden", (254, 255), (full.Series.Count, full.AllSeries.Count));
     }
 
     void Undone()

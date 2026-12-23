@@ -270,7 +270,12 @@ static class ChartMarkup
             throw new InvalidOperationException("A surface chart must have at least two series.");
         if (series == 0 && ExtendedMarkup.Is(kind))
             throw new InvalidOperationException("The cells hold no values to plot.");
+        // Measured with columns, lines and boxes: 255 columns of cells are drawn, 256 refused.
+        if (series > MostSeries)
+            throw new InvalidOperationException("The maximum number of data series per chart is 255.");
     }
+
+    public const int MostSeries = 255;
 
     /// <summary>The categories of a series, or the x values of points.</summary>
     public static string Categories(string name, SeriesSource source) => source.Categories == null ? ""

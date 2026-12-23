@@ -72,6 +72,9 @@ public sealed partial class ChartRenderer
         }
     }
 
+    /// <summary>The most empty categories drawn beside the points: a file may say any number of periods. A limit of Excel's was not looked for.</summary>
+    const int MostPeriods = 4096;
+
     /// <summary>
     /// How far a trend line is drawn beyond its points: on a sheet's axis whose points stand on its marks whole categories alone
     /// (measured: one and a half further ends at one).
@@ -79,6 +82,8 @@ public sealed partial class ChartRenderer
     double Periods(ChartGroup group, XElement line, string way)
     {
         var periods = ChartModel.Number(line, way) ?? 0;
+        if (OnSheet && !group.IsScatter)
+            periods = Math.Clamp(periods, -MostPeriods, MostPeriods);
         return OnSheet && !group.IsScatter && model.Axes.Any(a => a.IsValue && group.AxisIds.Contains(a.Id) && a.CrossBetween == "midCat") ? Math.Floor(periods) : periods;
     }
 
@@ -94,7 +99,7 @@ public sealed partial class ChartRenderer
         double first = 1, last = layout.Categories;
         foreach (var (from, to, _) in layout.Groups.SelectMany(Forecasts))
             (first, last) = (Math.Min(first, from), Math.Max(last, to));
-        int Whole(double beyond) => (int)Math.Clamp(Math.Ceiling(beyond - (layout.Between ? 0.5 : 0) - 1e-9), 0, 4096);
+        int Whole(double beyond) => (int)Math.Clamp(Math.Ceiling(beyond - (layout.Between ? 0.5 : 0) - 1e-9), 0, MostPeriods);
         return (Whole(1 - first), Whole(last - layout.Categories));
     }
 

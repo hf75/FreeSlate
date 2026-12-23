@@ -1176,7 +1176,24 @@ public sealed partial class ChartRenderer
         }
         if (width <= 0 || double.IsNaN(width))
             width = Math.Max(1, max - min);
-        var binCount = Math.Max(1, (int)Math.Ceiling((max - min) / width - 1e-9));
+        // A file may say any width: more intervals than a chart has dots are made wider.
+        const int most = 4096;
+        if ((max - min) / width > most)
+            width = (max - min) / most;
+        var binCount = Math.Max(1, (int)Math.Min(most, Math.Ceiling((max - min) / width - 1e-9)));
+        inner.Sort();
+        // How many values lie before a bound (or on it), by halving.
+        int Before(double bound, bool on)
+        {
+            var (from, to) = (0, inner.Count);
+            while (from < to)
+            {
+                var middle = (from + to) / 2;
+                if (inner[middle] < bound || on && inner[middle] == bound) from = middle + 1;
+                else to = middle;
+            }
+            return from;
+        }
         string F(double v) => NumberFormat.Format(v, format, culture);
         // Excel puts a blank after the sign of the open bins, and ends the last one before an overflow bin at its limit
         // ("[42, 50)" of bins 10 wide, "≥ 50").
@@ -1198,9 +1215,9 @@ public sealed partial class ChartRenderer
             var open = closedRight ? (first ? "[" : "(") : "[";
             var close = closedRight ? "]" : (last ? "]" : ")");
             labels.Add($"{open}{F(lo)}, {F(hi)}{close}");
-            counts.Add(inner.Count(v => closedRight
-                ? (first ? v >= lo : v > lo) && (v <= hi || last && v <= max)
-                : v >= lo && (v < hi || last && v <= hi)));
+            counts.Add(Math.Max(0, closedRight
+                ? Before(last ? Math.Max(hi, max) : hi, true) - Before(lo, !first)
+                : Before(hi, last) - Before(lo, false)));
         }
         if (overflow != null)
         {
