@@ -24,7 +24,7 @@ static partial class Functions
             return;
         function.Call = (ref Args a) =>
         {
-            for (var i = 0; i < a.Count; i++)
+            for (var i = a.E.TakesAnyBook ? a.Count : 0; i < a.Count; i++)
             {
                 if (a.Has(i) && a[i].IsReference && !ReferenceEquals(a[i].Reference.Sheet.Workbook, a.E.Book))
                     return Value.Fail(error);

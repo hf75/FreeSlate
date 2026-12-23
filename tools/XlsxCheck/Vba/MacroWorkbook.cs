@@ -26,6 +26,8 @@ sealed class MacroWorkbook
 
         public void Print(string text, bool endsLine) => Printed.Add(text);
 
+        public bool AllowsMacros(Workbook book, string path) => true;
+
         public string? GetEnvironment(string name) => name.ToUpperInvariant() is "TEMP" or "TMP" ? Folder : null;
 
         /// <summary>The dialogs programs show, and what presses keys and the mouse on them.</summary>
@@ -58,8 +60,13 @@ sealed class MacroWorkbook
         Book.Culture = Culture.DeDE;
         Book.Clock = () => now;
         Book.FileName = Folder + @"\Questions.xlsm";
-        Application.Open(Book);
+        // Read-only as Excel had it.
+        Application.Open(Book, isReadOnly: true);
         Application.EnableMacros(Book);
+        // What the session that asks Excel sets (ExcelSession).
+        Application.ScreenUpdating = false;
+        foreach (var (name, value) in (ReadOnlySpan<(string, bool)>)[("AskToUpdateLinks", false), ("IgnoreRemoteRequests", true), ("CalculateBeforeSave", false), ("UserControl", false)])
+            Application.AsObject.Let(name, value);
     }
 
     public Host Surroundings { get; }
@@ -72,11 +79,12 @@ sealed class MacroWorkbook
     public string Run(string function)
     {
         Application.Machine(Book)!.StepLimit = 50_000_000;
-        Application.ActiveWorkbook = Book;
-        var run = Application.RunAsync(function);
-        // Under load a long run lets others work in between; one that waits for the user never ends.
-        var task = run.AsTask();
-        if (!task.IsCompleted && !Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(20))).ContinueWith(_ => task.IsCompleted, TaskScheduler.Default).GetAwaiter().GetResult())
+        AsUsed();
+        // A run that takes longer gives others their turn between its slices; one that does not end is stopped.
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var task = Application.RunAsync(function, [], limit.Token).AsTask();
+        // One that waits for the user never ends.
+        if (!task.IsCompleted && !Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(70))).ContinueWith(_ => task.IsCompleted, TaskScheduler.Default).GetAwaiter().GetResult())
             throw new InvalidOperationException("The host answers at once.");
         var answer = task.GetAwaiter().GetResult();
         // What a procedure raised that a key or a click had called.
@@ -87,5 +95,16 @@ sealed class MacroWorkbook
             throw new InvalidOperationException("A dialog: " + first.Message, first);
         }
         return answer.ToText();
+    }
+
+    /// <summary>The settings that are made before each question (MacroSession): what the function before it left behind does not count.</summary>
+    void AsUsed()
+    {
+        Application.EnableEvents = true;
+        Application.AsObject.Let("Calculation", -4105);
+        Application.AsObject.Let("ReferenceStyle", 1);
+        Application.StatusBar = null;
+        Application.DisplayAlerts = false;
+        Application.ActiveWorkbook = Book;
     }
 }

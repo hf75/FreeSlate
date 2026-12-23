@@ -67,7 +67,8 @@ static class SortMarkup
         package.Replace(table.Part!, FreeSlate.Xlsx.PackageParts.Bytes(document));
     }
 
-    static XElement State(Worksheet sheet, RangeRef data, RangeRef given, SortField[] keys, bool matchCase, bool rows, bool classic)
+    /// <summary>The element of a sort (sortState).</summary>
+    public static XElement State(Worksheet sheet, RangeRef data, RangeRef given, SortField[] keys, bool matchCase, bool rows, bool classic)
     {
         var main = XNamespace.Get(sheet.MainNamespace);
         var state = new XElement(main + "sortState");
@@ -80,7 +81,9 @@ static class SortMarkup
         foreach (var key in keys)
         {
             var line = rows ? given with { Column = key.Index, LastColumn = key.Index } : given with { Row = key.Index, LastRow = key.Index };
-            if (classic)
+            if (key.Cells is { } cells)
+                line = cells;
+            else if (classic)
                 line = line with { LastRow = line.Row, LastColumn = line.Column };
             if (key.Field != null)
             {

@@ -57,7 +57,8 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>
-    /// Runs the macro a shape or a control is assigned to, as a click of the user does: its name as the file has it ("[0]!Button1_Click", "Module1.Report", "'Fill 5'"). Application.Caller names the shape meanwhile.
+    /// Runs the macro a shape or a control is assigned to, as a click of the user does: its name as the file has it ("[0]!Button1_Click", "Module1.Report", "'Fill 5'"). Application.Caller names the shape meanwhile. The workbook's
+    /// macros have to be allowed (<see cref="EnableMacros"/>).
     /// </summary>
     /// <param name="book">The workbook of the shape.</param>
     /// <param name="macro">The macro.</param>

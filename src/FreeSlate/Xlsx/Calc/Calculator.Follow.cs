@@ -42,6 +42,7 @@ sealed partial class Calculator
     /// </summary>
     public void Recalculate()
     {
+        Macros?.Look();
         var journal = Book.Keep();
         // Data tables that are calculated only when asked to are values like others.
         var tables = Book.CalculationMode != CalculationMode.AutomaticExceptTables;
@@ -176,6 +177,8 @@ sealed partial class Calculator
         {
             foreach (var reader in index.Always)
                 MarkFormula(reader);
+            foreach (var (sheet, key) in Restless)
+                MarkFormula(index.Of(sheet), (int)(key >> 14), (int)(key & (Grid.Columns - 1)));
         }
         Blocked();
         return Spread();

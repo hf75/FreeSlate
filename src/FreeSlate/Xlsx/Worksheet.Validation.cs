@@ -17,6 +17,7 @@ public sealed partial class Worksheet
     static readonly string[] ValidationNames = ["none", "whole", "decimal", "list", "date", "time", "textLength", "custom"];
     internal static readonly string[] OperatorNames = ["between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
     static readonly string[] ErrorStyles = ["stop", "warning", "information"];
+    static readonly string[] InputMethods = ["noControl", "on", "off", "disabled", "hiragana", "fullKatakana", "halfKatakana", "fullAlpha", "halfAlpha", "fullHangul", "halfHangul"];
 
     /// <summary>The rules for what cells may be given.</summary>
     public IReadOnlyList<SheetValidation> Validations
@@ -75,6 +76,7 @@ public sealed partial class Worksheet
             IgnoreBlank = SheetSections.Flag(element, "allowBlank", false), DropDown = !SheetSections.Flag(element, "showDropDown", false),
             ShowError = SheetSections.Flag(element, "showErrorMessage", false), ShowPrompt = SheetSections.Flag(element, "showInputMessage", false),
             ErrorTitle = Text("errorTitle"), ErrorMessage = Text("error"), PromptTitle = Text("promptTitle"), PromptMessage = Text("prompt"),
+            InputMethod = (InputMethod)Math.Max(0, Array.IndexOf(InputMethods, (string?)element.Attribute("imeMode") ?? "noControl")),
         };
     }
 
@@ -145,6 +147,7 @@ public sealed partial class Worksheet
             void Set(string name, string? value) => element.SetAttributeValue(name, string.IsNullOrEmpty(value) ? null : value);
             Set("type", rule.Kind == ValidationKind.Any ? null : ValidationNames[(int)rule.Kind]);
             Set("errorStyle", rule.Style == ValidationStyle.Stop ? null : ErrorStyles[(int)rule.Style]);
+            Set("imeMode", rule.InputMethod == InputMethod.Unchanged ? null : InputMethods[(int)rule.InputMethod]);
             Set("operator", rule.Operator == ComparisonOperator.Between || rule.Kind is ValidationKind.Any or ValidationKind.List or ValidationKind.Custom ? null : OperatorNames[(int)rule.Operator]);
             Set("allowBlank", rule.IgnoreBlank ? "1" : null);
             Set("showDropDown", rule.DropDown || rule.Kind != ValidationKind.List ? null : "1");

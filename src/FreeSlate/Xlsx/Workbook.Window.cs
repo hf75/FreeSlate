@@ -61,7 +61,8 @@ public sealed partial class Workbook
         }
     }
 
-    void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
+    /// <summary>Puts a sheet in front, whether its tab shows or not: a macro can activate a hidden sheet, which a user cannot (measured).</summary>
+    internal void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
     {
         var index = sheets.IndexOf(sheet);
         EnsureWindow().SetAttributeValue("activeTab", index == 0 ? null : index.ToString(CultureInfo.InvariantCulture));
@@ -191,7 +192,11 @@ public sealed partial class Workbook
     }
 
     /// <summary>Changes a named style, or one of Excel's own the workbook gets now; the cells that have it follow in every part they were not given themselves.</summary>
-    public void ChangeNamedStyle(string name, FreeSlate.Xlsx.Styles.FormatChange change)
+    public void ChangeNamedStyle(string name, FreeSlate.Xlsx.Styles.FormatChange change) => ChangeNamedStyle(name, change, true);
+
+    /// <inheritdoc cref="ChangeNamedStyle(string, FreeSlate.Xlsx.Styles.FormatChange)"/>
+    /// <param name="including">Whether the style includes the parts changed from now on; else those it does not include change for itself alone.</param>
+    internal void ChangeNamedStyle(string name, FreeSlate.Xlsx.Styles.FormatChange change, bool including)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(change);
@@ -201,7 +206,7 @@ public sealed partial class Workbook
         var (had, sizes) = (DefaultDigit, style.BuiltinId == 0 && (change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Font) != 0);
         if (sizes)
             Hold();
-        Styles.ChangeNamedStyle(style, change);
+        Styles.ChangeNamedStyle(style, change, including);
         if (sizes)
             Refont(had);
         if ((change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Number) != 0)

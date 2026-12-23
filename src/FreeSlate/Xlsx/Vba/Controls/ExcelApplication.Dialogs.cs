@@ -11,21 +11,26 @@ public sealed partial class ExcelApplication
 {
     static partial void AddForms(VbaMachine machine, Workbook book)
     {
-        (machine.Cells, machine.Answering) = (new CellBinder(book), Of(book).AnswerAsync);
-        Of(book).KnowControls(machine, book);
+        var excel = Of(book);
+        (machine.Cells, machine.Answering) = (new CellBinder(book), excel.AnswerAsync);
+        // Its modules may be read anew: nothing is known of them yet.
+        excel.knownControls.Remove(machine);
+        excel.KnowControls(machine, book);
     }
 
     /// <summary>
     /// What the user does with a dialog or a control of a sheet is a run as that of a macro is. The cells show at once what it changed, also while a macro waits for its dialog.
+    /// It begins no step of the history by itself, for each key typed into a control would be one: that is the program's to do.
     /// </summary>
     async ValueTask AnswerAsync(Func<ValueTask> work)
     {
-        running++;
+        if (running++ == 0)
+            KeepSettings();
         try
         {
             await work();
         }
-        catch (EventFailed failed) when (running == 1)
+        catch (RunFailed failed) when (running == 1)
         {
             ExceptionDispatchInfo.Throw(failed.InnerException!);
             throw;

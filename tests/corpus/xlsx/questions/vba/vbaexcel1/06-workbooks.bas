@@ -12,6 +12,19 @@ Private Function Plain(ByVal path As String) As String
     If Plain = path Then Plain = Mid$(path, InStrRev(path, "\") + 1)
 End Function
 
+' A text in which a workbook is named as if it were called BOOK.
+Private Function NoBook(ByVal text As String, ByVal book As Workbook) As String
+    NoBook = Replace(text, book.Name, "BOOK", , , vbTextCompare)
+End Function
+
+' The names but those Excel makes for itself for functions that came later.
+Private Function NamesIn(ByVal book As Workbook) As String
+    Dim n As Name
+    For Each n In book.Names
+        If Left$(n.Name, 3) <> "_xl" Then NamesIn = NamesIn & n.Name & n.RefersTo & ";"
+    Next
+End Function
+
 Private Sub Remove(ByVal name As String)
     If Dir$(Folder() & name) <> "" Then Kill Folder() & name
 End Sub
@@ -232,7 +245,6 @@ Public Function Opened() As String
     P w.ReadOnly & w.Sheets(1).Range("A1").Value
     P w.Saved
     w.Sheets(1).Range("A1").Value = 7
-    w.Save: P 0
     P w.Saved
     w.Close SaveChanges:=False
     Set w = Nothing
@@ -406,45 +418,260 @@ Public Function Protected() As String
     Protected = Done()
 End Function
 
-Public Function Changed() As String
+Public Function ChangedAddIn() As String
     On Error Resume Next
     Dim w As Workbook
     Set w = Workbooks.Add
-    w.Date1904 = True: P 0
-    P w.Date1904
-    w.PrecisionAsDisplayed = True: P 0
-    P w.PrecisionAsDisplayed
     w.IsAddin = True: P 0
     P w.IsAddin
     P w.Windows(1).Visible
     P ActiveWorkbook Is w
-    w.IsAddin = False
+    P Workbooks.Count
+    P Workbooks(w.Name) Is w
+    P w.Saved
+    w.IsAddin = False: P 0
+    P Workbooks.Count
+    P ActiveWorkbook Is w
+    P w.Windows(1).Visible
+    w.Close False
+    ChangedAddIn = Done()
+End Function
+
+Public Function ChangedColors() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
     w.Colors(3) = RGB(1, 2, 3): P 0
     P w.Colors(3)
+    w.Sheets(1).Range("A1").Interior.ColorIndex = 3
+    P w.Sheets(1).Range("A1").Interior.Color
     w.ResetColors: P 0
     P w.Colors(3)
+    P w.Sheets(1).Range("A1").Interior.Color
+    w.Colors(3) = -1: P 0
+    w.Colors(57) = 1: P 0
+    w.Colors = ThisWorkbook.Colors: P 0
+    w.Close False
+    ChangedColors = Done()
+End Function
+
+Public Function ChangedSettings() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
     w.UpdateRemoteReferences = False: P 0
     P w.UpdateRemoteReferences
     w.SaveLinkValues = False: P 0
     P w.SaveLinkValues
     w.UpdateLinks = xlUpdateLinksNever: P 0
     P w.UpdateLinks
-    w.ForceFullCalculation = True: P 0
-    P w.ForceFullCalculation
+    w.UpdateLinks = 7: P 0
+    P w.UpdateLinks
     w.DisplayDrawingObjects = xlHide: P 0
     P w.DisplayDrawingObjects
-    w.DefaultTableStyle = "TableStyleLight1": P 0
-    P w.DefaultTableStyle
+    w.DisplayDrawingObjects = 5: P 0
+    P w.DisplayDrawingObjects
     w.CheckCompatibility = True: P 0
     P w.CheckCompatibility
-    w.RemovePersonalInformation = True: P 0
-    P w.RemovePersonalInformation
     w.EnableAutoRecover = False: P 0
     P w.EnableAutoRecover
-    w.Final = True: P 0
-    P w.Final
+    w.RemovePersonalInformation = True: P 0
+    P w.RemovePersonalInformation
+    w.ReadOnlyRecommended = True: P 0
+    P w.ReadOnlyRecommended
+    P w.Saved
+    w.Close False
+    ChangedSettings = Done()
+End Function
+
+Public Function ChangedPrecision() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
+    w.Sheets(1).Range("A1").Value = 1.239
+    w.Sheets(1).Range("A1").NumberFormat = "0.00"
+    w.PrecisionAsDisplayed = True: P 0
+    P w.PrecisionAsDisplayed
+    P w.Sheets(1).Range("A1").Value
+    w.Close False
+    ChangedPrecision = Done()
+End Function
+
+Public Function ChangedPanes() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
+    w.InactiveListBorderVisible = False: P 0
+    P w.InactiveListBorderVisible
+    w.ShowPivotTableFieldList = False: P 0
+    P w.ShowPivotTableFieldList
+    w.ShowPivotTableFieldList = True: P 0
+    w.ChartDataPointTrack = True: P 0
+    P w.ChartDataPointTrack
+    w.TemplateRemoveExtData = True: P 0
+    P w.TemplateRemoveExtData
+    P w.DoNotPromptForConvert
+    w.DoNotPromptForConvert = True: P 0
+    P w.DoNotPromptForConvert
+    P w.Saved
+    w.Close False
+    ChangedPanes = Done()
+End Function
+
+Public Function ChangedSharing() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
+    w.ConflictResolution = xlLocalSessionChanges: P 0
+    P w.ConflictResolution
+    w.KeepChangeHistory = False: P 0
+    P w.KeepChangeHistory
+    w.ChangeHistoryDuration = 7: P 0
+    P w.ChangeHistoryDuration
+    w.HighlightChangesOnScreen = True: P 0
+    P w.HighlightChangesOnScreen
+    w.AcceptLabelsInFormulas = True: P 0
+    P w.AcceptLabelsInFormulas
+    w.PersonalViewListSettings = False: P 0
+    P w.PersonalViewListSettings
+    w.PersonalViewPrintSettings = False: P 0
+    P w.PersonalViewPrintSettings
+    w.Close False
+    ChangedSharing = Done()
+End Function
+
+Public Function ChangedCalculation() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
+    w.ForceFullCalculation = True: P 0
+    P w.ForceFullCalculation
+    w.ForceFullCalculation = False: P 0
+    P w.ForceFullCalculation
+    w.Close False
+    ChangedCalculation = Done()
+End Function
+
+Public Function SheetsWithNames() As String
+    On Error Resume Next
+    Dim w As Workbook, v As Workbook, s As Worksheet
+    Set w = Workbooks.Add
+    w.Sheets(1).Name = "Data"
+    w.Sheets.Add(After:=w.Sheets(1)).Name = "More"
+    Set s = w.Sheets("Data")
+    w.Names.Add "unused", "=More!$B$1"
+    w.Names.Add "alone", "=6"
+    w.Names.Add "first", "=other+1"
+    w.Names.Add "other", "=More!$B$1"
+    w.Names.Add "rule", "=7"
+    w.Names.Add "hidden", "=8", False
+    w.Names.Add "relative", "=Data!A1"
+    w.Sheets("More").Names.Add "local", "=More!$C$1"
+    s.Range("A1").Formula = "=first"
+    s.Range("A2").Formula = "=hidden"
+    s.Range("A3").Formula = "=More!local"
+    s.Range("B1").FormatConditions.Add xlExpression, , "=B1=rule"
+    s.PageSetup.PrintArea = "$A$1:$C$3"
+    s.Copy
+    Set v = ActiveWorkbook
+    P NoBook(NamesIn(v), w)
+    P NoBook(v.Sheets(1).Range("A1").Formula, w)
+    P NoBook(v.Sheets(1).Range("A3").Formula, w)
+    P v.Sheets(1).Range("A1").Value
+    P v.Names("hidden").Visible
+    P v.Styles.Count = w.Styles.Count
+    v.Close False
+    Set v = Workbooks.Add
+    v.Names.Add "other", "=11"
+    v.Names.Add "alone", "=12"
+    s.Copy Before:=v.Sheets(1)
+    P NoBook(NamesIn(v), w)
+    P NoBook(v.Sheets(1).Range("A1").Formula, w)
+    P v.Sheets(1).Range("A1").Value
+    v.Close False
+    Set v = Workbooks.Add
+    v.Sheets(1).Name = "More"
+    w.Sheets("More").Range("D1").Formula = "=[" & v.Name & "]More!A1"
+    v.Names.Add "rule", "=70"
+    w.Sheets(Array("Data", "More")).Copy After:=v.Sheets(1)
+    P v.Sheets.Count & v.Sheets(2).Name & v.Sheets(3).Name & v.ActiveSheet.Name & v.Windows(1).SelectedSheets.Count
+    P NoBook(v.Sheets(2).Range("A3").Formula, w)
+    P NoBook(v.Sheets(3).Range("D1").Formula, w)
+    P NoBook(NamesIn(v), w)
+    v.Close False
+    w.Close False
+    SheetsWithNames = Done()
+End Function
+
+Public Function SheetsMovedOut() As String
+    Dim r As Variant
+    On Error Resume Next
+    Dim w As Workbook, v As Workbook, n As Integer
+    Set v = Workbooks.Add
+    Set w = Workbooks.Add
+    w.Sheets(1).Name = "Only"
+    n = Workbooks.Count
+    w.Sheets(1).Move Before:=v.Sheets(1): P 0
+    P n - Workbooks.Count
+    P v.Sheets.Count & v.Sheets(1).Name
+    P ActiveWorkbook Is v
+    r = Empty: r = w.Name: P r
+    v.Close False
+    Set w = Workbooks.Add
+    w.Sheets(1).Name = "One"
+    w.Sheets.Add(After:=w.Sheets(1)).Name = "Two"
+    w.Sheets("One").Range("A1").Formula = "=Two!A1"
+    w.Sheets("Two").Range("A1").Value = 4
+    w.Names.Add "there", "=Two!$A$1"
+    w.Sheets("Two").Move
+    Set v = ActiveWorkbook
+    P NoBook(Replace(w.Sheets("One").Range("A1").Formula, v.Name, "NEW"), w)
+    P NoBook(Replace(NamesIn(w), v.Name, "NEW"), w) & "|" & NoBook(NamesIn(v), w)
+    v.Close False
+    P w.Sheets("One").Range("A1").Value
+    w.Close False
+    Set w = Workbooks.Add
+    w.Sheets(1).Name = "One"
+    w.Sheets.Add(After:=w.Sheets(1)).Name = "Two"
+    w.Sheets("Two").Visible = xlSheetHidden
+    w.Sheets("Two").Copy: P 0
+    P ActiveWorkbook.Sheets.Count & ActiveWorkbook.Sheets(1).Name & ActiveWorkbook.Sheets(1).Visible
+    If Not ActiveWorkbook Is w Then ActiveWorkbook.Close False
+    w.Sheets("Two").Visible = xlSheetVeryHidden
+    w.Sheets("Two").Copy: P 0
+    P ActiveWorkbook Is w
+    If Not ActiveWorkbook Is w Then ActiveWorkbook.Close False
+    w.Close False
+    SheetsMovedOut = Done()
+End Function
+
+Public Function ChangedStyles() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
+    w.DefaultTableStyle = "TableStyleLight1": P 0
+    P w.DefaultTableStyle
+    w.DefaultTableStyle = "none of them": P 0
+    P w.DefaultTableStyle
+    w.DefaultPivotTableStyle = "PivotStyleDark1": P 0
+    P w.DefaultPivotTableStyle
+    w.DefaultSlicerStyle = "SlicerStyleDark1": P 0
+    P w.DefaultSlicerStyle
+    w.DefaultTimelineStyle = "TimeSlicerStyleDark1": P 0
+    P w.DefaultTimelineStyle
+    w.DefaultTableStyle = "": P 0
+    P w.DefaultTableStyle
+    w.Close False
+    ChangedStyles = Done()
+End Function
+
+Public Function ChangedTexts() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
     w.Title = "t": P 0
     P w.Title
+    P w.BuiltinDocumentProperties("Title").Value
     w.Subject = "s": P 0
     P w.Subject
     w.Author = "a": P 0
@@ -453,8 +680,151 @@ Public Function Changed() As String
     P w.Keywords
     w.Comments = "c": P 0
     P w.Comments
+    P w.BuiltinDocumentProperties("Comments").Value
+    P w.CodeName
+    P w.VBASigned
+    P w.RevisionNumber
+    P w.HasRoutingSlip
+    P w.WriteReserved
+    P Len(w.WriteReservedBy) > 0
+    P w.Final
     w.Close False
-    Changed = Done()
+    ChangedTexts = Done()
+End Function
+
+Public Function SheetsCopied() As String
+    On Error Resume Next
+    Dim w As Workbook, v As Workbook, s As Worksheet
+    Set w = Workbooks.Add
+    w.Sheets(1).Name = "Data"
+    w.Sheets.Add(After:=w.Sheets(1)).Name = "More"
+    w.Names.Add "far", "=More!$A$1"
+    w.Names.Add "near", "=Data!$A$1"
+    w.Names.Add "both", "=Data!$A$1+More!$A$1"
+    w.Names.Add "five", "=5"
+    w.Sheets("Data").Names.Add "own", "=Data!$B$2"
+    w.Sheets("More").Range("A1").Value = 3
+    Set s = w.Sheets("Data")
+    s.Range("A1").Value = 1
+    s.Range("A2").Formula = "=More!A1+A1"
+    s.Range("A3").Formula = "=far"
+    s.Range("A4").Formula = "=near"
+    s.Range("A5").Formula = "=five"
+    s.Range("A6").Formula = "=own"
+    s.Range("A7").Formula = "=SUM(Data:More!A1)"
+    s.Copy
+    Set v = ActiveWorkbook
+    P v.Sheets.Count & v.Sheets(1).Name
+    P NoBook(s.Range("A2").Formula, w)
+    P NoBook(v.Sheets(1).Range("A2").Formula, w)
+    P NoBook(v.Sheets(1).Range("A3").Formula, w)
+    P NoBook(v.Sheets(1).Range("A4").Formula, w)
+    P NoBook(v.Sheets(1).Range("A5").Formula, w)
+    P NoBook(v.Sheets(1).Range("A6").Formula, w)
+    P NoBook(v.Sheets(1).Range("A7").Formula, w)
+    P NoBook(NamesIn(v), w)
+    P v.Sheets(1).Range("A2").Value
+    P v.Sheets(1).Range("A3").Value
+    v.Close False
+    Set v = Workbooks.Add
+    v.Names.Add "five", "=6"
+    s.Copy Before:=v.Sheets(1)
+    P v.Sheets.Count & v.Sheets(1).Name
+    P NoBook(v.Sheets(1).Range("A2").Formula, w)
+    P NoBook(v.Sheets(1).Range("A3").Formula, w)
+    P NoBook(v.Sheets(1).Range("A4").Formula, w)
+    P NoBook(v.Sheets(1).Range("A5").Formula, w)
+    P NoBook(v.Sheets(1).Range("A6").Formula, w)
+    P NoBook(NamesIn(v), w)
+    P v.Sheets(1).Range("A5").Value
+    s.Copy After:=v.Sheets(1)
+    P v.Sheets.Count & v.Sheets(1).Name & v.Sheets(2).Name
+    P NoBook(NamesIn(v), w)
+    w.Sheets.Copy After:=v.Sheets(v.Sheets.Count)
+    P v.Sheets.Count & v.Sheets(v.Sheets.Count).Name & v.Sheets(v.Sheets.Count - 1).Name
+    P NoBook(v.Sheets(v.Sheets.Count - 1).Range("A2").Formula, w)
+    P NoBook(NamesIn(v), w)
+    v.Close False
+    w.Close False
+    SheetsCopied = Done()
+End Function
+
+Public Function SheetsTaken() As String
+    On Error Resume Next
+    Dim w As Workbook, v As Workbook, s As Worksheet, t As Worksheet
+    Set w = Workbooks.Add
+    Set s = w.Sheets(1)
+    s.Name = "Data"
+    s.Range("A1:B1").Value = Array("Item", "Amount")
+    s.Range("A2:B2").Value = Array("a", 1)
+    s.Range("A3:B3").Value = Array("b", 2)
+    s.ListObjects.Add(xlSrcRange, s.Range("A1:B3"), , xlYes).Name = "Sales"
+    s.Range("D1").Formula = "=SUM(Sales[Amount])"
+    s.Range("B2:B3").NumberFormat = "0.00"
+    s.Range("B2:B3").Font.Bold = True
+    s.Range("B2:B3").Interior.Color = RGB(1, 2, 3)
+    s.Range("D1").Style = w.Styles.Add("Mine")
+    w.Styles("Mine").Font.Italic = True
+    s.Range("D1").AddComment "Note"
+    s.Columns("A").ColumnWidth = 20
+    s.Rows(2).RowHeight = 30
+    s.PageSetup.LeftHeader = "Left"
+    s.Shapes.AddShape(1, 10, 10, 50, 50).Name = "Box"
+    Set v = Workbooks.Add
+    s.Copy Before:=v.Sheets(1)
+    Set t = v.Sheets(1)
+    P t.Name & t.ListObjects(1).Name & t.Range("D1").Formula & t.Range("D1").Value
+    P t.Range("B2").NumberFormat & t.Range("B2").Font.Bold & t.Range("B2").Interior.Color
+    P t.Range("D1").Style.Name & t.Range("D1").Font.Italic & t.Range("D1").Comment.Text
+    P t.Columns("A").ColumnWidth & "|" & t.Rows(2).RowHeight & t.PageSetup.LeftHeader & t.Shapes("Box").Width
+    s.Copy Before:=v.Sheets(1)
+    Set t = v.Sheets(1)
+    P t.Name & t.ListObjects(1).Name & t.Range("D1").Formula
+    s.Move After:=v.Sheets(v.Sheets.Count)
+    P v.Sheets(v.Sheets.Count).Name & v.Sheets.Count
+    v.Close False
+    w.Close False
+    SheetsTaken = Done()
+End Function
+
+Public Function SheetsAlone() As String
+    On Error Resume Next
+    Dim w As Workbook, v As Workbook
+    Set w = Workbooks.Add
+    w.Sheets(1).Name = "Only"
+    w.Sheets(1).Move: P 0
+    P w.Sheets.Count
+    w.Sheets.Add(After:=w.Sheets(1)).Name = "Second"
+    w.Sheets("Second").Range("A1").Formula = "=Only!A1"
+    w.Sheets("Only").Range("A1").Value = 9
+    w.Sheets("Second").Move: P 0
+    Set v = ActiveWorkbook
+    P (v Is w) & v.Sheets(1).Name & w.Sheets.Count
+    P NoBook(v.Sheets(1).Range("A1").Formula, w) & v.Sheets(1).Range("A1").Value
+    P v.FileFormat & v.HasVBProject & v.Saved & (v.Path = "")
+    w.Sheets("Only").Range("A1").Value = 10
+    P v.Sheets(1).Range("A1").Value
+    v.Close False
+    w.Protect Structure:=True
+    w.Sheets(1).Copy: P 0
+    P ActiveWorkbook Is w
+    w.Close False
+    ThisWorkbook.Sheets(1).Copy
+    P ActiveWorkbook.HasVBProject & ActiveWorkbook.FileFormat & ActiveWorkbook.Sheets(1).CodeName
+    ActiveWorkbook.Close False
+    SheetsAlone = Done()
+End Function
+
+Public Function ChangedDates() As String
+    On Error Resume Next
+    Dim w As Workbook
+    Set w = Workbooks.Add
+    w.Sheets(1).Range("A1").Value = 5
+    w.Date1904 = True: P 0
+    P w.Date1904
+    P w.Sheets(1).Range("A1").Value
+    w.Close False
+    ChangedDates = Done()
 End Function
 
 Public Function Properties() As String

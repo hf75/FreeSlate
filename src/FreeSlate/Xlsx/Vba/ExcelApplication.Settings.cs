@@ -72,7 +72,7 @@ public sealed partial class ExcelApplication
     const int Automatically = -4105, ExceptTables = 2, Manually = -4135;
 
     /// <summary>Whether formulas are calculated after each change.</summary>
-    bool CalculatesItself => Calculation != Manually;
+    internal bool CalculatesItself => Calculation != Manually;
 
     /// <summary>Sets when formulas are calculated. What was left is done when it is no longer up to the user, with its events (measured); a number Excel does not know means manually (measured).</summary>
     internal async ValueTask SetCalculationAsync(int mode)
@@ -84,13 +84,27 @@ public sealed partial class ExcelApplication
             SettleAll();
         var before = CalculatesItself;
         Calculation = mode;
+        // All workbooks have the mode, and save it: they ask to be saved for it (measured).
+        foreach (var known in opened)
+        {
+            known.Book.CalculationMode = ModeOf(mode);
+            known.Book.Saved = false;
+        }
         Host.SettingChanged(this, "Calculation");
         if (!before && CalculatesItself)
-        {
-            foreach (var known in opened.ToArray())
-                await CalculateAsync(known.Book, false);
-        }
+            await CalculateAsync();
     }
+
+    /// <summary>
+    /// The name of the user, which macros read and change (Application.UserName), and which notes and shared workbooks are signed with. It is the program's to give: the engine does not take it from the machine.
+    /// </summary>
+    public string UserName
+    {
+        get => userName;
+        set => Set(ref userName, value, nameof(UserName));
+    }
+
+    string userName = "User";
 
     void Set<T>(ref T place, T value, string name)
     {

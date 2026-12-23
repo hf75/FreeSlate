@@ -300,7 +300,7 @@ sealed class Dependencies
                     break;
                 case FunctionNode function:
                     var known = Functions.Find(function.Name);
-                    reads.Always |= known == null || known.Is(FunctionFlags.Volatile) || ReadsMore(known, function.Arguments);
+                    reads.Always |= known == null ? !calc.IsMacro(function.Name) : known.Is(FunctionFlags.Volatile) || ReadsMore(known, function.Arguments);
                     reads.Hiding |= known?.Name is "SUBTOTAL" or "AGGREGATE";
                     reads.Cubes |= known != null && known.Is(FunctionFlags.Cube);
                     foreach (var argument in function.Arguments)

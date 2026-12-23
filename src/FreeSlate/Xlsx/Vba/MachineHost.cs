@@ -49,7 +49,8 @@ sealed class MachineHost(ExcelApplication application, IVbaHost host) : IVbaHost
 
     public VbaObject? CreateObject(string className, string server) => host.CreateObject(className, server) ?? Own(className);
 
-    public async ValueTask<VbaObject?> GetObject(string? path, string? className) => await host.GetObject(path, className) ?? (string.IsNullOrEmpty(path) && className != null ? Own(className) : null);
+    public async ValueTask<VbaObject?> GetObject(string? path, string? className) =>
+        await host.GetObject(path, className) ?? (string.IsNullOrEmpty(path) ? className != null ? Own(className) : null : await application.OpenBehindAsync(path) is { } book ? new WorkbookObject(book) : null);
 
     /// <summary>The application, for the name programs of all of Office ask for it by. (Excel would start another one for CreateObject; here macros get theirs.)</summary>
     VbaObject? Own(string className) =>

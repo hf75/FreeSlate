@@ -25,6 +25,19 @@ public sealed partial class ExcelApplication
         book.Saved = false;
     }
 
+    /// <summary>Whether a workbook is an add-in: it has no window, and Workbooks does not count it.</summary>
+    internal bool IsAddIn(Workbook book) => Find(book).IsAddIn;
+
+    internal async ValueTask SetAddInAsync(Workbook book, bool value)
+    {
+        var known = Find(book);
+        if (known.IsAddIn == value)
+            return;
+        known.IsAddIn = value;
+        FunctionsChanged();
+        await ShowWindowAsync(book, !value);
+    }
+
     /// <summary>
     /// Gives a workbook a password of one kind of writing: the file asks for it before it lets somebody change it.
     /// </summary>
@@ -37,13 +50,13 @@ public sealed partial class ExcelApplication
 
     /// <summary>
     /// The names of a workbook as Names counts them: by the alphabet, for which neither case nor accents count, signs by their code (measured: _x, a.b, a_b, ab, ähnlich, Alpha, alpha10, alpha2, beta). Of
-    /// names alike the workbook's own comes first, then those of the sheets in the order of the tabs.
+    /// names alike those of the sheets come first, in the order of the tabs, then the workbook's own (measured too).
     /// </summary>
     internal IReadOnlyList<DefinedName> NamesOf(Workbook book)
     {
         if (names is { } known && known.Book == book && known.Stamp.Equals(book.Stamp))
             return known.Names;
-        var ordered = book.Names.Select(n => (Name: n, Key: KeyOf(n))).OrderBy(n => n.Key, StringComparer.Ordinal).ThenBy(n => n.Name.Sheet?.Index ?? -1).Select(n => n.Name).ToArray();
+        var ordered = book.Names.Select(n => (Name: n, Key: KeyOf(n))).OrderBy(n => n.Key, StringComparer.Ordinal).ThenBy(n => n.Name.Sheet?.Index ?? int.MaxValue).Select(n => n.Name).ToArray();
         names = (book, book.Stamp, ordered);
         return ordered;
 
@@ -90,6 +103,21 @@ public sealed partial class ExcelApplication
     }
 
     static partial void MakeProject(Workbook book, ref VbaObject? project);
+
+    /// <summary>Application.VBE: the editor of macros as an object, whose projects are those of the open workbooks; it is refused as they are.</summary>
+    internal VbaValue Editor
+    {
+        get
+        {
+            if (!TrustsProjects)
+                throw ExcelErrors.Failed("Macros may not work on projects of macros here.");
+            VbaObject? editor = null;
+            MakeEditor(this, ref editor);
+            return editor ?? throw ExcelErrors.NotDone("VBE");
+        }
+    }
+
+    static partial void MakeEditor(ExcelApplication excel, ref VbaObject? editor);
 
     // ---- Links
 

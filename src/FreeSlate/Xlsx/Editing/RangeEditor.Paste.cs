@@ -102,6 +102,7 @@ static partial class RangeEditor
         var merges = looks ? Merges(sheet).Select(m => m.Intersect(range)).OfType<RangeRef>().Where(m => !m.IsSingleCell).ToList() : [];
         var links = whole ? Links(sheet, range) : [];
         var sparklines = whole && !transpose ? RangeSparklines.Of(sheet, range) : [];
+        var sizes = looks && !transpose ? Sizes.Of(sheet, range) : null;
         var notes = whole || kind == PasteKind.Notes ? CommentEdits.Notes(sheet, range) : [];
         // Pictures, shapes and controls go with cells pasted whole, once to each place (measured with a copy onto four).
         var objects = kind == PasteKind.All && !transpose ? ObjectCopies.Of(sheet, range) : [];
@@ -141,6 +142,7 @@ static partial class RangeEditor
             foreach (var mapping in mappings)
                 PutFormats(sheet, range, target, mapping.Cell, styles);
         }
+        sizes?.Put(target, placed);
         AddMerges(target, [.. mappings.SelectMany(m => merges.Select(m.Range))]);
         // Links under cells written from beside them stay (measured).
         if (whole && kept.Count > 0)
@@ -153,10 +155,10 @@ static partial class RangeEditor
                 var to = mapping.Cell(note.Cell.Row, note.Cell.Column);
                 CommentEdits.Copy(sheet, target, [note], to.Row - note.Cell.Row, to.Column - note.Cell.Column);
             }
-            if (sparklines.Count > 0)
-                RangeSparklines.Copy(sheet, target, sparklines, mapping.Range(range).Row - range.Row, mapping.Range(range).Column - range.Column);
             ObjectCopies.Put(target, objects, mapping.Range(range).Row - range.Row, mapping.Range(range).Column - range.Column);
         }
+        if (sparklines.Count > 0)
+            RangeSparklines.Copy(sheet, target, sparklines, [.. mappings.Select(m => m.Range(range)).Select(r => (r.Row - range.Row, r.Column - range.Column))]);
         AddPieces(target, pieces);
         if (among && (looks || kind == PasteKind.Validations))
         {

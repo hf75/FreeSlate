@@ -10,7 +10,7 @@ sealed partial class ProgramModule : IObjectType
 {
     public ProgramModule(Program program, VbaModule source, ModuleSyntax syntax)
     {
-        (Program, Source, Syntax, Name) = (program, source, syntax, source.Name);
+        (Program, Source, Syntax, Name, text) = (program, source, syntax, source.Name, source.Code);
         Errors.AddRange(syntax.Errors.Where(e => OwnerOf(e) == null));
     }
 
@@ -28,6 +28,11 @@ sealed partial class ProgramModule : IObjectType
         // Where the next procedure begins it shows that this one has no end.
         return before > 0 && !error.IsOfModule && error.FoundAt <= procedures[before - 1].End ? procedures[before - 1] : null;
     }
+
+    readonly string text;
+
+    /// <summary>Whether the module still has the name and the text it was read with: it keeps one text until somebody gives it another.</summary>
+    public bool IsCurrent => ReferenceEquals(text, Source.Code) && Name == Source.Name;
 
     public Program Program { get; }
     public VbaModule Source { get; }

@@ -9,7 +9,9 @@ namespace FreeSlate.Xlsx.Editing;
 /// own sheet (B1's, of Accent!C1:G1, copied to A8 of the sheet Accent Darker 25% reads 'Accent Darker 25%'!C8:G8);
 /// the sparklines of cells copied over go, as do those of cells cleared of all (F4's, once E3:F4 is cleared), not those
 /// of cells cleared of their contents. Sparklines moved to another sheet go there and read the cells they read before.
-/// A sparkline put somewhere joins a group of the same look on that sheet, or one made like its own.
+/// The copies of one command are a group of their own for each group they were copied from, also those of G1 in M1:M2;
+/// those a fill makes join the group they are filled from (both measured with macros; not measured for cells moved to
+/// another sheet, which are taken for copies).
 /// </summary>
 static partial class RangeSparklines
 {
@@ -54,9 +56,10 @@ static partial class RangeSparklines
         return true;
     }
 
-    /// <summary>Puts copies of sparklines at the cells their cells are copied to, reading data as far from them as before.</summary>
-    internal static void Copy(Worksheet source, Worksheet target, List<Taken> taken, int down, int right) =>
-        Put(target, taken, down, right, line =>
+    /// <summary>Puts copies of sparklines at the cells their cells are copied to, once for each place (told by how far down and right it lies), reading data as far from them as before.</summary>
+    /// <param name="filled">Whether they join the groups they come from.</param>
+    internal static void Copy(Worksheet source, Worksheet target, List<Taken> taken, IReadOnlyList<(int Down, int Right)> places, bool filled = false) =>
+        Put(target, taken, places, filled, (line, down, right) =>
         {
             var to = new CellRef(line.Cell.Row + down, line.Cell.Column + right);
             if (string.IsNullOrEmpty(line.Data) || FormulaParser.TryParse(line.Data, line.Cell.Row, line.Cell.Column) is not { } parsed)
@@ -69,36 +72,43 @@ static partial class RangeSparklines
 
     /// <summary>Puts sparklines moved to another sheet at their cells' new places, reading what they read before.</summary>
     internal static void Move(Worksheet source, Worksheet target, List<Taken> taken, int down, int right, ReferenceRewriter rewriter) =>
-        Put(target, taken, down, right, line =>
+        Put(target, taken, [(down, right)], false, (line, _, _) =>
             !string.IsNullOrEmpty(line.Data) && FormulaParser.TryParse(line.Data, 0, 0) is { } parsed && rewriter.Fixed(parsed, source) is { } rewritten
                 ? FormulaWriter.Write(rewritten, 0, 0) : line.Data);
 
-    static void Put(Worksheet target, List<Taken> taken, int down, int right, Func<Taken, string?> data)
+    static void Put(Worksheet target, List<Taken> taken, IReadOnlyList<(int Down, int Right)> places, bool joins, Func<Taken, int, int, string?> data)
     {
         if (taken.Count == 0)
             return;
         var found = Find(target) ?? Make(target);
-        foreach (var line in taken)
+        // The groups they go into, by the look taken from the ones they come from.
+        var groups = new Dictionary<XElement, XElement>();
+        var made = new List<XElement>();
+        foreach (var (down, right) in places)
         {
-            var signature = Signature(line.Look);
-            var group = Children(found.Groups, "sparklineGroup").FirstOrDefault(g => Signature(Look(g)) == signature);
-            if (group == null)
+            foreach (var line in taken)
             {
-                group = new XElement(line.Look);
-                group.Add(new XElement(X14 + "sparklines"));
-                found.Groups.Add(group);
+                if (!groups.TryGetValue(line.Look, out var group))
+                {
+                    group = joins ? Children(found.Groups, "sparklineGroup").FirstOrDefault(g => Lines(g).Any(e => Cell(e) == line.Cell)) : null;
+                    if (group == null)
+                        made.Add(group = new XElement(line.Look));
+                    groups.Add(line.Look, group);
+                }
+                var sparklines = Children(group, "sparklines").FirstOrDefault();
+                if (sparklines == null)
+                    group.Add(sparklines = new XElement(X14 + "sparklines"));
+                var sparkline = new XElement(line.Sparkline);
+                var cell = new CellRef(line.Cell.Row + down, line.Cell.Column + right);
+                if (Children(sparkline, "sqref").FirstOrDefault() is { } place)
+                    place.Value = cell.ToString();
+                if (data(line, down, right) is { } text && Children(sparkline, "f").FirstOrDefault() is { } formula)
+                    formula.Value = text;
+                sparklines.Add(sparkline);
             }
-            var sparklines = Children(group, "sparklines").FirstOrDefault();
-            if (sparklines == null)
-                group.Add(sparklines = new XElement(X14 + "sparklines"));
-            var sparkline = new XElement(line.Sparkline);
-            var cell = new CellRef(line.Cell.Row + down, line.Cell.Column + right);
-            if (Children(sparkline, "sqref").FirstOrDefault() is { } place)
-                place.Value = cell.ToString();
-            if (data(line) is { } text && Children(sparkline, "f").FirstOrDefault() is { } formula)
-                formula.Value = text;
-            sparklines.Add(sparkline);
         }
+        // The newest first, as Excel has them.
+        found.Groups.AddFirst(made);
         Write(target, found);
     }
 
@@ -165,13 +175,6 @@ static partial class RangeSparklines
         return look;
     }
 
-    /// <summary>What tells looks apart: the markup without the namespaces' declarations.</summary>
-    static string Signature(XElement look)
-    {
-        var copy = new XElement(look);
-        copy.DescendantsAndSelf().Attributes().Where(a => a.IsNamespaceDeclaration).Remove();
-        return copy.ToString(SaveOptions.DisableFormatting);
-    }
 
     static IEnumerable<XElement> Children(XElement element, string local) => element.Elements().Where(e => e.Name.LocalName == local);
 

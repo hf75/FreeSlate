@@ -82,17 +82,19 @@ static partial class RangeEditor
         var pieces = Pieces(sheet, range, down, right);
         var notes = CommentEdits.Notes(sheet, range);
         var sparklines = RangeSparklines.Of(sheet, range);
+        var sizes = Sizes.Of(sheet, range);
         var objects = ObjectCopies.Of(sheet, range);
 
         Overwrite(target, placed, CellClear.All, erase: true);
         Put(target, cells, formats);
+        sizes?.Put(target, placed);
         AddMerges(target, merges);
         AddLinks(sheet, target, links, down, right);
         AddPieces(target, pieces);
         CommentEdits.Copy(sheet, target, notes, down, right);
-        RangeSparklines.Copy(sheet, target, sparklines, down, right);
+        RangeSparklines.Copy(sheet, target, sparklines, [(down, right)]);
         ObjectCopies.Put(target, objects, down, right);
-        if (landing)
+        if (renamed.Count == 0)
             TableEditor.Grow(target, placed, right: false);
         RangeTables.Settle(book, null, (target, placed), []);
         if (renamed.Count > 0)
@@ -215,8 +217,9 @@ static partial class RangeEditor
 
     // ---------------------------------------------------------------- move
 
+    /// <param name="joins">Whether a table takes the cells put right below or beside it, as it does those a user or a macro moves there (measured).</param>
     /// <param name="objects">Whether the pictures, shapes and controls over the cells go along.</param>
-    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination, bool objects = true)
+    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination, bool joins = false, bool objects = true)
     {
         var book = sheet.Workbook;
         var to = Place(range, destination);
@@ -247,6 +250,7 @@ static partial class RangeEditor
         var pieces = away ? Pieces(sheet, range, edit.Down, edit.Right) : [];
         var notes = away ? CommentEdits.Notes(sheet, range) : [];
         var sparklines = away ? RangeSparklines.Of(sheet, range) : [];
+        var sizes = Sizes.Of(sheet, range);
         var filled = away ? book.QueryTableParts.Within(sheet, range) : [];
 
         // Cells that leave their table keep its looks where all of them come from it (measured).
@@ -261,6 +265,11 @@ static partial class RangeEditor
                 each.Touch();
         }
         MoveCells(edit);
+        if (sizes != null)
+        {
+            Sizes.Reset(sheet, range);
+            sizes.Put(target, to);
+        }
         CellEditor.Names(book, rewriter);
         foreach (var each in book.Sheets)
         {
@@ -280,7 +289,11 @@ static partial class RangeEditor
             TableEditor.Grow(target, edit.Destination, right: false);
         }
         else
+        {
             MoveTables(edit, tables, rewriter);
+            if (joins && tables.Count == 0)
+                TableEditor.Grow(target, edit.Destination, right: false);
+        }
         RangeTables.Settle(book, (sheet, range), (target, edit.Destination), tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
         CommentEdits.Rewrite(edit);
         CommentEdits.Copy(sheet, target, notes, edit.Down, edit.Right, moved: true);
@@ -293,6 +306,7 @@ static partial class RangeEditor
         PivotEdits.Rewrite(edit);
         XmlData.XmlBindings.Rewrite(edit);
         Sorting.NamedViewPart.Rewrite(edit);
+        book.Moved(edit);
         Done(book, edit.Sheets);
     }
 
@@ -489,9 +503,9 @@ static partial class RangeEditor
         }
         if (all)
             RangeSparklines.Remove(sheet, range);
-        // Hyperlinks go with the contents (measured: the link of C6 is gone once B2:C6 is cleared of its contents).
+        // Hyperlinks go with the contents (measured: the link of C6 is gone once B2:C6 is cleared of its contents), those of several cells as a whole (that of C2:E4 once C2 is cleared).
         if (what != CellClear.Formats)
-            RemoveLinks(sheet, range);
+            RemoveLinks(sheet, range, whole: !erase);
     }
 
     /// <summary>Takes the values and formulas of cells away, with the arrays and data tables they hold; the cells keep their formats.</summary>
@@ -865,8 +879,8 @@ static partial class RangeEditor
         Write(target, section, element, "hyperlink");
     }
 
-    /// <summary>Hyperlinks of cells cleared of everything go; one that reaches beyond them keeps its other cells.</summary>
-    internal static void RemoveLinks(Worksheet sheet, RangeRef range)
+    /// <summary>Hyperlinks of cells go; one that reaches beyond them keeps its other cells unless it is to go as a whole.</summary>
+    internal static void RemoveLinks(Worksheet sheet, RangeRef range, bool whole = false)
     {
         foreach (var section in sheet.Sections.Where(s => s.Name == "hyperlinks" && s.Markup != null).ToList())
         {
@@ -878,7 +892,7 @@ static partial class RangeEditor
                 if ((string?)link.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var area) || !area.Intersects(range))
                     continue;
                 changed = true;
-                foreach (var rest in Outside(area, range))
+                foreach (var rest in whole ? [] : Outside(area, range))
                 {
                     var kept = new XElement(link);
                     kept.SetAttributeValue("ref", rest.ToMarkup());

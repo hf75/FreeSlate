@@ -6,6 +6,21 @@ namespace FreeSlate.Xlsx;
 // What macros print: the program around them does it, after BeforePrint.
 public sealed partial class ExcelApplication
 {
+    string? printer;
+
+    /// <summary>
+    /// Application.ActivePrinter: the printer macros print on, with the words Windows gives it a port by ("Name on Ne01:"). A macro may name another, which <see cref="IExcelHost.Print"/> is told; at first it is one every Windows has.
+    /// </summary>
+    public string Printer
+    {
+        get => printer ?? (Culture.Language.Name == "de" ? "Microsoft Print to PDF auf Ne01:" : "Microsoft Print to PDF on Ne01:");
+        set
+        {
+            printer = value;
+            Host.SettingChanged(this, "ActivePrinter");
+        }
+    }
+
     /// <summary>
     /// Raises BeforePrint of a workbook: a program calls it before it prints for its user.
     /// </summary>
@@ -29,7 +44,7 @@ public sealed partial class ExcelApplication
         var file = a.Text(7) is { Length: > 0 } name ? PathOf(a, name) : a.Flag(5, false) ? "" : null;
         var job = new ExcelPrintJob(book, sheets)
         {
-            Range = range, First = a.Has(0) ? a[0].ToInt32() : null, Last = a.Has(1) ? a[1].ToInt32() : null, Copies = Math.Max(1, a.Whole(2, 1)), IsPreview = a.Flag(3, false), Printer = a.Text(4),
+            Range = range, First = a.Has(0) ? a[0].ToInt32() : null, Last = a.Has(1) ? a[1].ToInt32() : null, Copies = Math.Max(1, a.Whole(2, 1)), IsPreview = a.Flag(3, false), Printer = a.Text(4) ?? printer,
             FileName = file, Collates = a.Flag(6, true), IgnorePrintAreas = a.Count > 8 && a.Flag(8, false),
         };
         return await Host.Print(job) ? true : throw ExcelErrors.Failed("PrintOut method failed: the program does not print for macros.");

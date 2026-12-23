@@ -52,6 +52,7 @@ static class CellEditor
         Sorting.NamedViewPart.Rewrite(edit);
         sheet.MarkupChanged();
         sheet.Touch();
+        book.Moved(edit);
         book.FormulasChanged = true;
         book.Touched();
     }
@@ -223,19 +224,20 @@ static class CellEditor
 
     /// <summary>
     /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
-    /// above): the formats of its cells, and of a row its format and height, of a column its width and format. Cells that become
-    /// check boxes this way hold FALSE, as those Excel makes by its command (measured, also for the rows and columns of a table).
+    /// above), or of the one behind them where that is asked for: the formats of its cells, and of a row its format and
+    /// height, of a column its width and format. Cells that become check boxes this way hold FALSE, as those Excel makes
+    /// by its command (measured, also for the rows and columns of a table).
     /// </summary>
     internal static void Formats(LineEdit edit)
     {
-        if (!edit.Insert || edit.At == 0 || edit.Plain)
+        var like = edit.Behind ? edit.At + edit.Count : edit.Plain ? -1 : edit.At - 1;
+        if (!edit.Insert || like < 0 || like > edit.Max)
             return;
         var cells = edit.Sheet.Cells;
-        var before = edit.At - 1;
         var styles = edit.Sheet.Workbook.Styles;
         if (edit.Rows)
         {
-            if (cells.Row(before) is not { } source)
+            if (cells.Row(like) is not { } source)
                 return;
             for (var r = edit.At; r < Math.Min(Grid.Rows, edit.At + edit.Count); r++)
             {
@@ -257,7 +259,7 @@ static class CellEditor
         {
             for (var r = edit.BandFirst; r <= Math.Min(edit.BandLast, cells.RowCount - 1); r++)
             {
-                ref readonly var cell = ref cells.Find(r, before);
+                ref readonly var cell = ref cells.Find(r, like);
                 if (Unsafe.IsNullRef(in cell) || cell.Style == 0)
                     continue;
                 var (row, style) = (cells.Edit(r)!, cell.Style);

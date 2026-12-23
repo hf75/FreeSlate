@@ -72,8 +72,17 @@ public static class MacroSession
             foreach (var function in functions)
             {
                 said = "";
-                if (inWorkbook)
-                    AsUsed(app, (dynamic)book);
+                try
+                {
+                    if (inWorkbook)
+                        AsUsed(app, (dynamic)book);
+                }
+                catch (COMException e) when (HasFallen(e) && answers.Count > 0)
+                {
+                    answers[^1] = "failed: Excel fell over";
+                    excel.End();
+                    break;
+                }
                 try
                 {
                     var answer = excel.Step(() => Convert.ToString((object?)app.Run($"'{name}'!{function}"), System.Globalization.CultureInfo.InvariantCulture) ?? "");
@@ -87,9 +96,19 @@ public static class MacroSession
                     if (excel.Broken)
                         break;
                 }
-                after?.Invoke(function, process);
-                if (inWorkbook && !excel.Broken)
-                    CloseOthers(app, name, there);
+                try
+                {
+                    after?.Invoke(function, process);
+                    if (inWorkbook && !excel.Broken)
+                        CloseOthers(app, name, there);
+                }
+                catch (COMException e) when (HasFallen(e))
+                {
+                    // It did so after the function had ended: by what that left behind.
+                    answers[^1] = "failed: Excel fell over";
+                    excel.End();
+                    break;
+                }
             }
             return answers;
         }
@@ -129,6 +148,9 @@ public static class MacroSession
         book.Activate();
     }
 
+    /// <summary>Whether Excel fell over: nobody answers a call any more.</summary>
+    static bool HasFallen(Exception e) => (uint)e.HResult is 0x800706BE or 0x800706BA or 0x8007071A or 0x80010108 or 0x80010105;
+
     /// <summary>Closes what a function left open: workbooks nobody opened by the session would keep its Excel alive.</summary>
     static void CloseOthers(dynamic app, string name, int there)
     {
@@ -142,9 +164,6 @@ public static class MacroSession
                 other.Close(SaveChanges: false);
         }
     }
-
-    /// <summary>Whether Excel fell over: nobody answers a call any more.</summary>
-    static bool HasFallen(Exception e) => (uint)e.HResult is 0x800706BE or 0x800706BA or 0x80010108 or 0x80010105;
 
     public static bool IsCompileError(string text) => text.StartsWith("Fehler beim Kompilieren", StringComparison.Ordinal) || text.StartsWith("Compile error", StringComparison.Ordinal);
 

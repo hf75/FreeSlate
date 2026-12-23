@@ -1,0 +1,196 @@
+# hash=F8219111E5827E88 excel=16.0.20625 asked=2026-12-23
+== Groups
+D1
+L1
+L-4152
+B0
+B-1
+$122211111111
+B-1
+$123211111111
+B-1
+$123211111111
+B-1
+$123211221111
+B-1
+D3
+D1
+B-1
+B-1
+B-1
+B-1
+$x---xxxxxxxx
+B0
+$xxxxxxxxxxxx
+$x---xx--xxxx
+$xx-xxxxxxxxx
+$xxxxxxxxxxxx
+B-1
+!1004
+!1004
+B-1
+$122211221111
+E1004
+$122211221311
+!1004
+!1004
+Null
+E1004
+L0
+$x---xxxxxxxx
+B-1
+$111111111111
+B-1
+$111111111111
+$xxxxxxxxxxxx
+B-1
+$22222111
+$221
+B-1
+E1004
+== Totals
+B-1
+$$Town;$Kind;$Sum|$Bonn;$a;D1|$Bonn;$b;D2|$Bonn Ergebnis;Empty;=SUBTOTAL(9,C2:C3)|$Kiel;$a;D3|$Kiel;$a;D4|$Kiel;$b;D5|$Kiel Ergebnis;Empty;=SUBTOTAL(9,C5:C7)|$Ulm;$b;D6|$Ulm Ergebnis;Empty;=SUBTOTAL(9,C9:C9)|$Gesamtergebnis;Empty;=SUBTOTAL(9,C2:C9)
+$133233323211
+B-1
+$$Town;$Kind;$Sum|$Bonn;$a;D1|Empty;$a Anzahl;=SUBTOTAL(3,C2:C2)|$Bonn;$b;D2|Empty;$b Anzahl;=SUBTOTAL(3,C4:C4)|$Bonn Ergebnis;Empty;=SUBTOTAL(9,C2:C4)|$Kiel;$a;D3|$Kiel;$a;D4|Empty;$a Anzahl;=SUBTOTAL(3,C7:C8)|$Kiel;$b;D5|Empty;$b Anzahl;=SUBTOTAL(3,C10:C10)|$Kiel Ergebnis;Empty;=SUBTOTAL(9,C7:C10)|$Ulm;$b;D6|Empty;$b Anzahl;=SUBTOTAL(3,C13:C13)|$Ulm Ergebnis;Empty;=SUBTOTAL(9,C13:C13)|Empty;$Gesamtanzahl;=SUBTOTAL(3,C2:C13)|$Gesamtergebnis;Empty;=SUBTOTAL(9,C2:C13)|Empty;Empty;Empty|Empty;Empty;Empty
+$14343244343243211111
+B-1
+$$Town;$Kind;$Sum|$Bonn;$a;D1|$Bonn;$b;D2|$Kiel;$a;D3|$Kiel;$a;D4|$Kiel;$b;D5|$Ulm;$b;D6|Empty;Empty;Empty
+$111111111111
+B-1
+$$Town;$Kind;$Sum|$Gesamtmittelwert;Empty;=SUBTOTAL(1,C4:C11)|$Bonn Mittelwert;Empty;=SUBTOTAL(1,C4:C5)|$Bonn;$a;D1|$Bonn;$b;D2|$Kiel Mittelwert;Empty;=SUBTOTAL(1,C7:C9)|$Kiel;$a;D3|$Kiel;$a;D4|$Kiel;$b;D5|$Ulm Mittelwert;Empty;=SUBTOTAL(1,C11:C11)|$Ulm;$b;D6
+L0
+E1004
+B-1
+E1004
+E1004
+$$Town;$Kind;$Sum|$Gesamtergebnis;Empty;=SUBTOTAL(9,C4:C11)|$Bonn Ergebnis;Empty;=SUBTOTAL(9,C4:C5)|$Bonn;$a;D1|$Bonn;$b;D2|$Kiel Ergebnis;Empty;=SUBTOTAL(9,C7:C9)|$Kiel;$a;D3|$Kiel;$a;D4
+== Protecting
+B0
+B0
+B0
+B0
+$Protection
+B0
+L0
+B0
+B0
+B-1
+B-1
+B-1
+B0
+!1004
+D1
+D2
+!1004
+D3
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+B0
+B-1
+B0
+E1004
+B-1
+B0
+!1004
+!1004
+!1004
+B0
+B-1
+B-1
+B-1
+B0
+B0
+B0
+D9
+!1004
+B-1
+B0
+B0
+B-1
+L0
+$Mine
+$$A$1:$A$2
+L1
+$AllowEditRange
+L0
+D11
+B-1
+!1004
+$Other
+$$A$1:$A$2
+$$C$1
+E1004
+$has blank
+E1004
+L1
+L1
+== WhatIf
+L0
+$Best
+$note
+B-1
+B0
+L1
+$$A$1:$A$2
+Variant()1[$10;$20]
+$10
+!1004
+L1
+E1004
+E1004
+E1004
+B-1
+$D10|D20|=A1*A2
+D200
+$D10|D20|=A1*A2
+B-1
+$$A$2
+Variant()1[$7]
+$Fair
+Variant()1[$10]
+E1004
+Scenario
+Scenario
+E1004
+B-1
+L3
+L1
+B-1
+D2,5
+B0
+E1004
+B-1
+$D3,5;Empty|D22;Empty|Empty;Empty
+B-1
+$Empty;$n|$a;D1|$b;D7|$c;D6
+L-4157
+Variant()1[$Data!$K$1:$L$3;$Data!$N$1:$O$3]
+Variant()1[B-1;B-1;B0]
+E1004
+== Marks
+L1 | B0 | B-1 | B0 | B0 | B0
+L2 | B0 | B0 | B0 | B0 | B0
+L3 | B-1 | B0 | B0 | B0 | B0
+L4 | B0 | B0 | B-1 | B0 | B0
+L5 | B0 | B0 | B0 | B-1 | B0
+L6 | B0 | B0 | B0 | B0 | B0
+L7 | B0 | B0 | B0 | B0 | B-1
+L8 | B0 | B0 | B0 | B0 | B0
+L9 | B0 | B0 | B0 | B0 | B0
+L10 | B0 | B0 | B0 | B0 | B0
+E1004
+B0
+$Errors
+$Error
+B0
+B-1
+B-1
+E1004

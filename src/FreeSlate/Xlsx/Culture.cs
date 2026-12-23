@@ -59,7 +59,7 @@ public sealed partial class Culture
     public string RegionName { get; }
 
     /// <summary>What Windows says of the region; null for the two regions measured from Excel, English (United States) and German (Germany).</summary>
-    internal Region? Region { get; }
+    internal Region? Region { get; init; }
 
     /// <summary>The words of the culture's language.</summary>
     internal Language Language { get; }
@@ -92,6 +92,13 @@ public sealed partial class Culture
     internal bool IsFalse(ReadOnlySpan<char> word) => Language.Same(word, Language.False);
 
     public string CurrencySymbol { get; }
+
+    /// <summary>
+    /// English (United States) with other separators of numbers: how a macro's command reads texts where it leaves the separators to those of the user, or names its own.
+    /// Commas separate arguments all the same, where they are no decimal ones (measured: "=SUM(1,2)" is the sum of 1.2 alone then).
+    /// </summary>
+    internal static Culture English(char point, char group) => point == EnUS.DecimalSeparator && group is ',' or '.' ? EnUS
+        : new("en-US", "en-US", Language.English, point, group, ',', "$", false, EnUS.Months, EnUS.ShortMonths);
 
     /// <summary>English (United States): the notation files use.</summary>
     public static Culture EnUS { get; } = new("en-US", "en-US", Language.English, '.', ',', ',', "$", false,
@@ -319,6 +326,9 @@ public sealed partial class Culture
             }
             else if (front ? text.StartsWith(currency, StringComparison.Ordinal) : text.EndsWith(currency, StringComparison.Ordinal))
             {
+                // "5$" is a text to a macro that gives it to a cell, whose notation is American (measured).
+                if (!front && Name == "en-US")
+                    return true;
                 if (money)
                     return false;
                 money = true;

@@ -69,12 +69,14 @@ public sealed partial class Workbook
 
     /// <summary>
     /// How formulas typed into the workbook write the name of a function Excel does not have: a function of the host's
-    /// as the host gave it, another as it was typed first (measured: FOO(1) typed after foo(1) is foo(1)).
+    /// as the host gave it, a macro's as its module writes it, another as it was typed first (measured: FOO(1) typed after foo(1) is foo(1)).
     /// </summary>
     internal string Spelling(string name)
     {
         if (hostFunctions != null && hostFunctions.TryGetValue(name, out var hosted))
             return hosted.Name;
+        if (Calculator.Macros?.Spelled(name) is { } macro)
+            return macro;
         spellings ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (spellings.TryGetValue(name, out var first))
             return first;

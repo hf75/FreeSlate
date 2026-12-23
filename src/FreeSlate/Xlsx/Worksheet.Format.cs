@@ -60,6 +60,15 @@ public sealed partial class Worksheet
             PivotFormats.Given(this, range, new FormatChange(), PivotFormats.Lines(sides, Line(style, color)));
     }
 
+    /// <summary>Changes the lines of a range's cells, each by what it is; the neighbours' lines at the same edges go.</summary>
+    internal void SetBorder(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line)
+    {
+        Formattable("formatCells");
+        LineCells(range, sides, line);
+        if (sides != BorderSides.None)
+            PivotFormats.Given(this, range, new FormatChange(), PivotFormats.Lines(sides, line(default)));
+    }
+
     internal static BorderEdge Line(BorderStyle style, StyleColor? color) =>
         style == BorderStyle.None ? default : new BorderEdge(style, color is { Kind: not ColorKind.Automatic } given ? given : new StyleColor(ColorKind.Indexed, 64));
 
@@ -67,6 +76,12 @@ public sealed partial class Worksheet
     internal void LineCells(RangeRef range, BorderSides sides, BorderStyle style, StyleColor? color)
     {
         var line = Line(style, color);
+        LineCells(range, sides, _ => line);
+    }
+
+    /// <inheritdoc cref="LineCells(RangeRef, BorderSides, BorderStyle, StyleColor?)"/>
+    void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line)
+    {
         bool Has(BorderSides side) => (sides & side) != 0;
         // The rows and columns at the edges of the range, and those within. A whole column has no upper edge, a whole row no left one.
         foreach (var (top, bottom, first, last) in Bands(range.Row, range.LastRow, range.IsWholeColumns))
@@ -87,12 +102,14 @@ public sealed partial class Worksheet
                 Restyle(new RangeRef(first, from, last, to), index =>
                 {
                     var border = Workbook.Styles.CellFormat(index).Border;
-                    var (down, up) = (Has(BorderSides.DiagonalDown) ? style != BorderStyle.None : border.DiagonalDown, Has(BorderSides.DiagonalUp) ? style != BorderStyle.None : border.DiagonalUp);
                     // Both diagonals are one line: the last one given is that of both (measured).
-                    var diagonal = Has(BorderSides.DiagonalDown | BorderSides.DiagonalUp) && style != BorderStyle.None ? line : down || up ? border.Diagonal : default;
+                    var across = Has(BorderSides.DiagonalDown | BorderSides.DiagonalUp) ? line(border.Diagonal) : default;
+                    var (down, up) = (Has(BorderSides.DiagonalDown) ? across.Style != BorderStyle.None : border.DiagonalDown, Has(BorderSides.DiagonalUp) ? across.Style != BorderStyle.None : border.DiagonalUp);
+                    var diagonal = across.Style != BorderStyle.None ? across : down || up ? border.Diagonal : default;
                     return Workbook.Styles.EnsureBorders(index, border with
                     {
-                        Top = upper ? line : border.Top, Bottom = lower ? line : border.Bottom, Left = near ? line : border.Left, Right = far ? line : border.Right,
+                        Top = upper ? line(border.Top) : border.Top, Bottom = lower ? line(border.Bottom) : border.Bottom,
+                        Left = near ? line(border.Left) : border.Left, Right = far ? line(border.Right) : border.Right,
                         Diagonal = diagonal, DiagonalDown = down, DiagonalUp = up,
                     });
                 }, said: new FormatChange());

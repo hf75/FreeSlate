@@ -159,7 +159,7 @@ sealed class DocumentPropertyObject(Workbook book, BuiltInProperty? builtIn, str
             return builtIn switch
             {
                 { Name: "Application name" } => text ?? "Microsoft Excel",
-                { Name: "Revision number" } => text ?? default(VbaValue),
+                { Name: "Revision number" } => text != null ? text : default(VbaValue),
                 { Name: "Creation date" } when text == null => VbaValue.Date(Excel.Host.Now),
                 { Type: Date } => Workbook.PropertyTime(text) is { } time ? VbaValue.Date(time) : throw DocumentPropertiesObject.Unspecified(),
                 { Type: Number } => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : throw DocumentPropertiesObject.Unspecified(),

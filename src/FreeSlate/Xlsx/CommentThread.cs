@@ -3,7 +3,15 @@ using FreeSlate.Xlsx.Editing;
 namespace FreeSlate.Xlsx;
 
 /// <summary>One comment of a thread: what was written, by whom and when, in the time of the computer that reads it.</summary>
-public sealed record CellComment(string Text, string Author, DateTime Date);
+public sealed record CellComment(string Text, string Author, DateTime Date)
+{
+    /// <summary>What tells the comment from all others, whatever is written in it.</summary>
+    internal string Id { get; init; } = "";
+
+    /// <summary>The service the author signed in to and who it is there; null where the file does not say.</summary>
+    internal string? Provider { get; init; }
+    internal string? User { get; init; }
+}
 
 /// <summary>
 /// A thread of comments at a cell, as Excel has them beside the older notes (<see cref="CellNote"/>): the comment it
@@ -20,6 +28,8 @@ public sealed class CommentThread
     }
 
     public Worksheet Sheet { get; }
+
+    internal string Id => id;
 
     /// <summary>The cell the thread belongs to.</summary>
     /// <exception cref="InvalidOperationException">The thread was removed, or its cell was deleted.</exception>
@@ -46,11 +56,11 @@ public sealed class CommentThread
         }
     }
 
-    /// <summary>Adds a reply at the thread's end.</summary>
+    /// <summary>Adds a reply at the thread's end; its text may be empty, as Excel's macros may leave it (measured).</summary>
     /// <exception cref="InvalidOperationException">The thread is resolved.</exception>
     public void Reply(string text, string author)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ArgumentNullException.ThrowIfNull(text);
         ArgumentException.ThrowIfNullOrWhiteSpace(author);
         Sheet.Formattable("objects");
         if (Resolved)
@@ -107,11 +117,12 @@ public sealed partial class Worksheet
     public CommentThread? Comment(string cell) => CellRef.Parse(cell) is var place ? Comment(place.Row, place.Column) : null;
 
     /// <summary>Begins a thread of comments at a cell.</summary>
+    /// <param name="text">What it says; it may be empty, as Excel's macros may leave it (measured).</param>
     /// <param name="author">The name the comment is shown under.</param>
     /// <exception cref="InvalidOperationException">The cell has a note or a thread already: a cell has one of them.</exception>
     public CommentThread AddComment(int row, int column, string text, string author)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ArgumentNullException.ThrowIfNull(text);
         ArgumentException.ThrowIfNullOrWhiteSpace(author);
         Check(row, column);
         Formattable("objects");

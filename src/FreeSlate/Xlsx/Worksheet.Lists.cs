@@ -48,6 +48,9 @@ public sealed record TextToColumnsOptions
     /// <summary>Whether a minus sign behind a number makes it negative ("5-").</summary>
     public bool TrailingMinus { get; init; } = true;
 
+    /// <summary>The culture in whose notation what cells hold is read before it is split; the workbook's where null, as a user sees it.</summary>
+    internal Culture? Notation { get; init; }
+
     /// <summary>Whether the texts are those of a file or a page, where the euro before a number has a format of its own.</summary>
     internal bool Read { get; init; }
 }

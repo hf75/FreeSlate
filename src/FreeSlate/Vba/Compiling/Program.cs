@@ -12,7 +12,7 @@ sealed partial class Program
 
     public Program(VbaProject project, IReadOnlyList<VbaLibrary> libraries, Func<VbaModule, ModuleSyntax>? read = null)
     {
-        (Project, Libraries) = (project, libraries);
+        (Project, Libraries, constants) = (project, libraries, project.Constants);
         foreach (var source in project.Modules)
         {
             var module = new ProgramModule(this, source, read?.Invoke(source) ?? VbaParser.Read(source.Name, source.Code, project.Constants, source.Kind == VbaModuleKind.Standard));
@@ -32,6 +32,29 @@ sealed partial class Program
     /// which ends with its object.
     /// </summary>
     public bool Counts { get; private set; }
+
+    readonly string constants;
+
+    /// <summary>Whether the project still has the modules, with the texts, the program was made of. That the module of a sheet went with the sheet does not matter to the others.</summary>
+    public bool IsCurrent
+    {
+        get
+        {
+            var (sources, at) = (Project.Modules, 0);
+            foreach (var module in Modules)
+            {
+                if (at < sources.Count && module.Source == sources[at])
+                {
+                    if (!module.IsCurrent)
+                        return false;
+                    at++;
+                }
+                else if (!module.IsDocument)
+                    return false;
+            }
+            return at == sources.Count && constants == Project.Constants;
+        }
+    }
 
     public ProgramModule? Find(string name) => byName.GetValueOrDefault(name);
 

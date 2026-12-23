@@ -117,6 +117,12 @@ public sealed partial class Worksheet
             SetValue(row, column, text);
             return;
         }
+        SetTextRuns(row, column, Replaced(runs, start, length, text));
+    }
+
+    /// <summary>The pieces with characters in the place of others, in the font of the first they replace or of the one before them.</summary>
+    static List<RichTextRun> Replaced(IReadOnlyList<RichTextRun> runs, int start, int length, string text)
+    {
         // The font of the new characters.
         var (font, at) = (runs[0].Font, 0);
         foreach (var run in runs)
@@ -128,13 +134,12 @@ public sealed partial class Worksheet
                 break;
         }
         var placed = false;
-        var made = Pieces(runs, start, length, run =>
+        return Pieces(runs, start, length, run =>
         {
             var piece = placed ? [] : new[] { new RichTextRun(text, font) };
             placed = true;
             return piece;
         });
-        SetTextRuns(row, column, made);
     }
 
     /// <summary>Puts characters in the place of others in the text of a cell by its name ("B3").</summary>
@@ -167,7 +172,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The cells of a range whose texts have pieces in fonts of their own.</summary>
-    List<(int Row, int Column, IReadOnlyList<RichTextRun> Runs)> RichTexts(RangeRef range)
+    internal List<(int Row, int Column, IReadOnlyList<RichTextRun> Runs)> RichTexts(RangeRef range)
     {
         Load();
         var found = new List<(int, int, IReadOnlyList<RichTextRun>)>();

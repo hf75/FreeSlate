@@ -214,6 +214,17 @@ sealed class LinkUses : NodeRewriter
         return table;
     }
 
+    /// <summary>A function of another workbook's macros: [1]!Rate(A1).</summary>
+    protected override Node Called(FunctionNode function)
+    {
+        if (function.Name.LastIndexOf('!') is > 0 and var mark && FormulaParser.PrefixOf(function.Name[..mark]).Book is { } number && Place(number) is >= 0 and var link)
+        {
+            met.Add(link);
+            uses[link].Names.Add((function.Name[(mark + 1)..].ToUpperInvariant(), -1));
+        }
+        return function;
+    }
+
     int Place(string number) => int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n >= 1 && n <= uses.Length ? n - 1 : -1;
 }
 
@@ -263,6 +274,42 @@ sealed class LinkRewriter(Func<SheetPrefix, SheetPrefix> change) : BookRewriter
         if (change(prefix) is var changed && ReferenceEquals(changed, prefix))
             return table;
         return new TableRefNode(changed.Text.Length == 0 ? named[(mark + 1)..] : changed.Text + named[mark..], table.Specifier) { Space = table.Space };
+    }
+
+    /// <summary>The file of the add-in that has a function named alone; null for others.</summary>
+    public Func<string, string?>? AddIns { get; init; }
+
+    /// <summary>Whether functions of a workbook stand without its name.</summary>
+    public Func<SheetPrefix, bool>? StandAlone { get; init; }
+
+    protected override Node Called(FunctionNode function)
+    {
+        // [1]!Rate(A1), Tools.xlsm!Rate(A1)
+        SheetPrefix prefix;
+        var name = function.Name;
+        if (name.LastIndexOf('!') is > 0 and var mark)
+        {
+            prefix = FormulaParser.PrefixOf(name[..mark]);
+            name = name[(mark + 1)..];
+            if (prefix.Book == null)
+            {
+                if (Files?.Invoke(prefix) is not { } file)
+                    return function;
+                prefix = new SheetPrefix(prefix.Text, file, null, null);
+            }
+        }
+        else if (AddIns?.Invoke(name) is { } adding)
+            prefix = new SheetPrefix(adding, adding, null, null);
+        else
+            return function;
+        if (StandAlone?.Invoke(prefix) != true)
+        {
+            if (change(prefix) is var changed && ReferenceEquals(changed, prefix))
+                return function;
+            if (changed.Text.Length > 0)
+                name = changed.Text + "!" + name;
+        }
+        return new FunctionNode(name, function.Arguments, function.CloseSpace) { Space = function.Space, Gaps = function.Gaps };
     }
 
     /// <summary>The prefix for a workbook by its number and a sheet or a range of them, quoted as a whole where a sheet's name needs it.</summary>
@@ -326,4 +373,12 @@ sealed class LinkReads(int row, int column) : NodeRewriter
     }
 
     protected override Node Table(TableRefNode table) => table;
+
+    /// <summary>A function of another workbook's macros is kept as a name that stands for nothing (measured in Excel's files).</summary>
+    protected override Node Called(FunctionNode function)
+    {
+        if (function.Name.LastIndexOf('!') is > 0 and var mark && FormulaParser.PrefixOf(function.Name[..mark]) is { Book: { } book, First: null })
+            found.Add((book, null, null, function.Name[(mark + 1)..], default));
+        return function;
+    }
 }

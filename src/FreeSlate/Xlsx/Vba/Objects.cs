@@ -43,6 +43,16 @@ abstract class ExcelObject : VbaObject
     /// </summary>
     public virtual object KeptBy => Identity;
 
+    /// <summary>What a property that changes nothing else was set to; the value it has at first where nobody did.</summary>
+    internal VbaValue Kept(string name, VbaValue first) => Excel.KeptOf(KeptBy).TryGetValue(name, out var value) ? value : first;
+
+    /// <summary>Sets it, and tells the host of the application where it is the application's.</summary>
+    internal void Keep(string name, VbaValue value)
+    {
+        Excel.KeptOf(KeptBy)[name] = value;
+        Excel.Told(this, name);
+    }
+
     /// <summary>The object it is a part of; the application where a class says nothing else.</summary>
     public virtual VbaObject? Parent => Excel.Object;
 }
@@ -183,7 +193,7 @@ static class Descriptions
     /// <param name="item">The type of what is in it.</param>
     /// <param name="count">How many there are.</param>
     /// <param name="find">What an index means, with the error where there is nothing.</param>
-    /// <param name="each">What For Each goes over; all from 1 to Count where it is left out.</param>
+    /// <param name="each">What For Each goes over; all there are at its beginning where it is left out, so that the loop may delete them.</param>
     /// <param name="index">The name of the parameter.</param>
     public static void Collection<T>(this VbaTypeBuilder<T> t, string item, Func<T, int> count, Func<T, VbaValue, VbaValue> find, Func<T, IEnumerable<VbaValue>>? each = null, string index = "Index") where T : class
     {
@@ -192,7 +202,7 @@ static class Descriptions
         t.Get($"_Default({index}) As {item}", (o, a) => find(o, a[0]));
         t.Hide("_Default");
         t.Default("_Default");
-        t.Each(each ?? (o => Enumerable.Range(1, count(o)).Select(i => find(o, i))));
+        t.Each(each ?? (o => Enumerable.Range(1, count(o)).Select(i => find(o, i)).ToArray()));
     }
 
     /// <summary>Optional parameters with a number, as members have them that take up to thirty arguments: "[Arg3], [Arg4], …".</summary>
@@ -205,6 +215,27 @@ static class Descriptions
     /// </summary>
     public static void Kept<T>(this VbaTypeBuilder<T> t, string signature, VbaValue first) where T : ExcelObject =>
         t.Kept(signature, first, static o => o.Excel.KeptOf(o.KeptBy), static (o, name) => o.Excel.Told(o, name));
+
+    /// <summary>Several such properties of one type that have the same value at first.</summary>
+    /// <param name="t">The description.</param>
+    /// <param name="names">Their names, with commas between.</param>
+    /// <param name="type">Their type: "Boolean".</param>
+    /// <param name="first">The value.</param>
+    public static void Kept<T>(this VbaTypeBuilder<T> t, string names, string type, VbaValue first) where T : ExcelObject
+    {
+        foreach (var name in names.Split(',', StringSplitOptions.TrimEntries))
+            t.Kept($"{name} As {type}", first);
+    }
+}
+
+/// <summary>
+/// An object that stands for a part of the application: its lists, the options of something. There is one of each kind; Excel makes it anew each time a macro asks for it.
+/// </summary>
+abstract class ApplicationPart(ExcelApplication excel) : ExcelObject
+{
+    public override ExcelApplication Excel => excel;
+
+    public override object KeptBy => Type;
 }
 
 /// <summary>The members of an enumeration of the engine with the numbers Excel's constants have for them.</summary>

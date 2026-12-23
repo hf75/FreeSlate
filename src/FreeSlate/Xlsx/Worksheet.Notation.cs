@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx;
@@ -58,14 +59,17 @@ public sealed partial class Worksheet
     /// </summary>
     /// <param name="relativeTo">The cell the formula is written for.</param>
     /// <param name="absolute">Whether the rows and the columns of all references are to be absolute (ToAbsolute: xlAbsolute both, xlAbsRowRelColumn the rows, xlRelRowAbsColumn the columns, xlRelative none); as they are where it is left out.</param>
+    /// <param name="book">The name of the workbook where sheets are to be named with it, as Excel does ("=Data!A1" is "=[Sales.xlsx]Data!RC").</param>
     /// <exception cref="FormatException">The text is no formula in the notation it is said to be in (Excel's answer is #VALUE!, also for texts of 255 characters and more, which are converted here).</exception>
-    public string ConvertFormula(string formula, ReferenceStyle from, ReferenceStyle to, CellRef relativeTo = default, (bool Rows, bool Columns)? absolute = null)
+    public string ConvertFormula(string formula, ReferenceStyle from, ReferenceStyle to, CellRef relativeTo = default, (bool Rows, bool Columns)? absolute = null, string? book = null)
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(relativeTo.Row, relativeTo.Column);
         var parts = FormulaParser.Parse(Typed(formula, relativeTo.Row, relativeTo.Column, _ => true, out _, Culture.EnUS, false, from), relativeTo.Row, relativeTo.Column);
         if (absolute is var (rows, columns))
             parts = Notation.Fixed(parts, rows, columns, relativeTo.Row, relativeTo.Column);
+        if (book != null)
+            parts = new SheetsAbroad(Workbook, _ => true, prefix => LinkRewriter.Shown(book, new SheetPrefix(prefix.Text, book, prefix.First, prefix.Last))).Name(parts) ?? parts;
         return (formula.StartsWith('=') ? "=" : "") + FormulaWriter.Show(parts, relativeTo.Row, relativeTo.Column, Culture.EnUS, null, to == ReferenceStyle.R1C1);
     }
 

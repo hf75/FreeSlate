@@ -47,7 +47,7 @@ sealed class WindowObject(Workbook book) : BookPart(book)
         View(t, "_DisplayRightToLeft", v => v.RightToLeft, (v, on) => v with { RightToLeft = on });
         t.Property("DisplayWorkbookTabs As Boolean", o => o.Book.TabsShown, (o, value) => o.Book.TabsShown = value.ToBoolean());
         t.Property("TabRatio As Double", o => o.Book.TabRatio, (o, value) => o.Book.TabRatio = value.ToDouble() is >= 0 and <= 1 and var ratio ? ratio : throw ExcelErrors.CannotSet("TabRatio", "Window"));
-        t.Property("Zoom", o => o.Look.Zoom, (o, value) =>
+        t.Property("Zoom", o => (double)o.Look.Zoom, (o, value) =>
         {
             // True fits the window to what is selected, which a program without a window cannot do: it stays as it is.
             if (value.Kind == VbaKind.Boolean)
@@ -86,14 +86,16 @@ sealed class WindowObject(Workbook book) : BookPart(book)
         t.Get("UsableWidth As Double", o => o.Width - Aside);
         t.Get("UsableHeight As Double", o => o.Height - Above);
         t.Kept("WindowState As XlWindowState", -4143);
-        t.Kept("EnableResize As Boolean", true);
+        // Setting it does nothing (measured: it stays True).
+        t.Property("EnableResize As Boolean", _ => true, (_, _) => { });
         t.Kept("DisplayHorizontalScrollBar As Boolean", true);
         t.Kept("DisplayVerticalScrollBar As Boolean", true);
         t.Kept("DisplayWhitespace As Boolean", true);
         View(t, "DisplayDataTypeIcons", v => v.DataTypeIcons, (v, on) => v with { DataTypeIcons = on });
         t.Kept("AutoFilterDateGrouping As Boolean", true);
         t.Get("Hwnd As Long", _ => 0);
-        t.Get("OnWindow As String", o => o.Excel.MacroFor(o.Book, "OnWindow"));
+        // Where no macro is given it cannot be read (measured).
+        t.Get("OnWindow As String", o => o.Excel.MacroFor(o.Book, "OnWindow") is { Length: > 0 } macro ? macro : throw ExcelErrors.CannotGet("OnWindow", "Window"));
         t.Let("OnWindow As String", (o, a, value) => o.Excel.SetMacroFor(o.Book, "OnWindow", value.ToText(), o.Excel.BookOf(a.Caller)));
         t.Get("VisibleRange As Range", o => o.Cells is { } sheet ? new RangeObject(sheet, o.Visible(sheet, sheet.Scrolled)) : throw ExcelErrors.CannotGet("VisibleRange", "Window"));
         t.Method("PointsToScreenPixelsX(Points As Long) As Long", (o, a) => (int)Math.Round(a[0].ToInt32() * o.Look.Zoom / 75.0));
@@ -288,7 +290,8 @@ sealed class WindowsObject(ExcelApplication excel, Workbook? book = null) : Exce
 
     public override VbaObject? Parent => book != null ? new WorkbookObject(book) : excel.Object;
 
-    IReadOnlyList<Workbook> Books => book != null ? [book] : excel.BooksByWindow;
+    // An add-in has none (measured).
+    IReadOnlyList<Workbook> Books => book != null ? excel.IsAddIn(book) ? [] : [book] : excel.BooksByWindow;
 
     WindowObject Item(VbaValue index)
     {
@@ -304,7 +307,7 @@ sealed class PanesObject(Workbook book) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<PanesObject>("Panes", t =>
     {
-        t.Collection("Pane", o => new WindowObject(o.Book).PaneCount, (o, index) => index.ToInt32() is var place && place >= 1 && place <= new WindowObject(o.Book).PaneCount ? new PaneObject(o.Book, place) : throw ExcelErrors.OutOfRange(), index: "Index As Long");
+        t.Collection("Pane", o => new WindowObject(o.Book).PaneCount, (o, index) => index.ToInt32() is var place && place >= 1 && place <= new WindowObject(o.Book).PaneCount ? new PaneObject(o.Book, place) : throw ExcelErrors.CannotGet("Item", "Panes"), index: "Index As Long");
         t.Inherits(Shared);
     });
 

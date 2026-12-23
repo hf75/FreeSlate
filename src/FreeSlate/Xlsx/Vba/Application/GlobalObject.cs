@@ -47,6 +47,28 @@ sealed class GlobalObject(ExcelApplication excel) : ExcelObject
         t.Method("_Evaluate(Name)", (o, a) => o.Excel.Evaluate(o.Excel.ActiveSheet, a[0]));
         t.Evaluate((o, name) => o.Excel.Evaluate(o.Excel.ActiveSheet, name));
         t.Method($"Run([Macro], {Descriptions.Numbered("Arg", 1, 30)})", async (o, a) => await o.Excel.RunAsync(a));
+        t.Method($"_Run2([Macro], {Descriptions.Numbered("Arg", 1, 30)})", async (o, a) => await o.Excel.RunAsync(a));
+        t.Method("ExecuteExcel4Macro(String As String) As Variant", async (o, a) => await o.Excel.Excel4Async(a[0].ToText()));
+        t.Method("SendKeys(Keys, [Wait])", async (o, a) => { await o.Excel.Host.SendKeys(a[0].ToText(), a.Flag(1, false)); });
+
+        t.Get("WorksheetFunction As WorksheetFunction", o => new WorksheetFunctionObject(o.Excel));
+        t.Get("AddIns As AddIns", o => new AddInsObject(o.Excel, false));
+        t.Get("CommandBars As CommandBars", o => new CommandBarsObject(o.Excel));
+        t.Property("ActivePrinter As String", o => o.Excel.Printer, (o, value) => o.Excel.Printer = value.ToText());
+
+        // The menus and sheets of Excel 5.
+        t.Get("ActiveMenuBar As MenuBar", o => new MenuBarObject(o.Excel, o.Excel.Bars.Find(b => b is { Kind: ExcelCommandBarKind.MenuBar, IsVisible: true }) ?? o.Excel.Bars[0]));
+        t.Get("MenuBars As MenuBars", o => new MenuBarsObject(o.Excel));
+        t.Get("ShortcutMenus(Index As Long) As Menu", (o, a) => MenuObject.Shortcut(o.Excel, a[0].ToInt32()));
+        t.Get("Toolbars As Toolbars", o => new ToolbarsObject(o.Excel));
+        t.Get("Assistant As Assistant", o => new AssistantObject(o.Excel));
+        t.Get("Modules As Sheets", o => new SheetsObject(Front(o, "Modules"), SheetGroup.Modules));
+        t.Get("ActiveDialog As DialogSheet", _ => VbaValue.Nothing);
+
+        // Talking to other programs as Windows 3 did.
+        t.Get("DDEAppReturnCode As Long", _ => 0);
+        t.Refused("DDEExecute, DDEInitiate, DDEPoke, DDERequest, DDETerminate", "there are no other programs here");
+        t.Harmless("ActiveDialog, DDEAppReturnCode");
     }
 
     static Workbook Front(ExcelObject o, string member) => o.Excel.ActiveWorkbook ?? throw ExcelErrors.ObjectFailed(member, o is GlobalObject ? "Global" : "Application");

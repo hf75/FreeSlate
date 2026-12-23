@@ -41,6 +41,12 @@ public sealed record FindOptions
 
     /// <summary>What the format of a cell must satisfy too; with an empty text, every cell whose format does is found.</summary>
     public Func<CellFormat, bool>? Format { get; init; }
+
+    /// <summary>
+    /// The language and the notation the texts are in, those looked for, those the cells are taken to have and those they are given: the workbook's where null.
+    /// Excel's macros find and replace in English whatever the language of the workbook (measured: 0.5 and TRUE, not 0,5 and WAHR).
+    /// </summary>
+    public Culture? Culture { get; init; }
 }
 
 // Finding and replacing texts, and what the formula bar shows of a cell (measured from Excel 16:
@@ -70,14 +76,14 @@ public sealed partial class Worksheet
     }
 
     /// <summary>What was entered in a cell, without the apostrophe before a text; null for a cell with nothing, or only what an array's formula puts there.</summary>
-    internal string? Entered(int row, int column)
+    internal string? Entered(int row, int column, Culture? notation = null)
     {
-        if (Shown(row, column, Workbook.Culture, braces: false) is { } formula)
+        var culture = notation ?? Workbook.Culture;
+        if (Shown(row, column, culture, braces: false, signs: notation == null) is { } formula)
             return formula;
         var value = this[row, column];
         if (value.IsEmpty || Filling(row, column) != null)
             return null;
-        var culture = Workbook.Culture;
         // An entity or a link by its text, a picture by its alternative text (measured from Range.Formula).
         if (value.Rich is { Kind: not (RichKind.FormattedNumber or RichKind.Annotated or RichKind.Error) } rich)
             return RichShown.Text(rich, culture, Workbook.Date1904);
@@ -96,7 +102,7 @@ public sealed partial class Worksheet
     /// system's short date and its time with seconds, the date where there is one or the format shows one, the time
     /// where there is one or the format does. The time is rounded to a second, the date stays (measured).
     /// </summary>
-    static string EntryNumber(double value, NumberFormat format, Culture culture, bool date1904)
+    internal static string EntryNumber(double value, NumberFormat format, Culture culture, bool date1904)
     {
         const int Room = 21;
         if (format.SystemSection is { } section && value >= 0 && value < (date1904 ? 2957004 : 2958466))

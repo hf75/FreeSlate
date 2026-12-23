@@ -88,7 +88,14 @@ static class ExtendedNames
     /// other charts do (measured; the workbook's names of other sorts belong to the copy, these to the workbook).
     /// </summary>
     /// <param name="rewritten">A reference as the copy says it; null for one that stays.</param>
-    public static void Copy(Workbook book, IEnumerable<string> parts, Func<string, string?> rewritten)
+    public static void Copy(Workbook book, IEnumerable<string> parts, Func<string, string?> rewritten) =>
+        Give(book, parts, name => Resolve(book, name) is { } reference ? rewritten(reference) ?? reference : null);
+
+    /// <summary>Gives charts that came along from another workbook names here for what they name there: the numbers of the names count in each workbook by themselves.</summary>
+    public static void Take(Workbook from, Workbook book, IEnumerable<string> parts) => Give(book, parts, name => Resolve(from, name));
+
+    /// <param name="reference">What a formula of the charts refers to; null for one that stays.</param>
+    static void Give(Workbook book, IEnumerable<string> parts, Func<string, string?> reference)
     {
         foreach (var group in Formulas(book, parts).GroupBy(f => f.Part).ToList())
         {
@@ -96,8 +103,8 @@ static class ExtendedNames
             var give = Giver(book, ExtendedXml.KindOf(root.Element(ExtendedXml.Cx + "chart")?.Element(ExtendedXml.Cx + "plotArea")?.Element(ExtendedXml.Cx + "plotAreaRegion")), null);
             foreach (var (_, formula) in group)
             {
-                if (Resolve(book, formula.Value) is { } reference)
-                    formula.Value = give(rewritten(reference) ?? reference);
+                if (reference(formula.Value) is { } named)
+                    formula.Value = give(named);
             }
             book.Parts.Write(group.Key, root.Document!);
         }

@@ -16,9 +16,35 @@ public sealed partial class ExcelApplication
     /// <param name="text">The text.</param>
     internal RangeObject? CellsOf(Worksheet sheet, string text)
     {
+        text = text.Trim();
+        // Excel takes no longer text (measured).
+        if (text.Length > 255)
+            return null;
         if (RangeRef.TryParse(text, out var plain))
             return new RangeObject(sheet, plain);
-        return Calculated(sheet, text) is { IsReference: true } value ? CellsOf(value.Reference) : null;
+        if (Calculated(sheet, text) is { IsReference: true } value)
+            return CellsOf(value.Reference);
+        // The names Excel makes itself (Print_Area) are written otherwise in files.
+        var (at, name) = NamesObject.Split(sheet.Workbook, text);
+        if (NameObject.Written(name) is var written && written != name && sheet.Workbook.Names.Find(written, at ?? sheet) is { } own)
+            return CellsOf(own, at ?? sheet);
+        // "A01" is A1, where no name is written so (measured).
+        return Unpadded(text) is var plainer && plainer != text ? CellsOf(sheet, plainer) : null;
+    }
+
+    /// <summary>The cells a name stands for, seen from the active cell of the sheet in front; null where it stands for none.</summary>
+    internal RangeObject? CellsOf(DefinedName name, Worksheet sheet) => Calculated(sheet, NameObject.RefersTo(name)) is { IsReference: true } value ? CellsOf(value.Reference) : null;
+
+    /// <summary>A text without the zeros that stand before the numbers of rows.</summary>
+    static string Unpadded(string text)
+    {
+        var plain = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] != '0' || i + 1 == text.Length || !char.IsAsciiDigit(text[i + 1]) || plain.Length == 0 || !(char.IsAsciiLetter(plain[^1]) || plain[^1] == '$'))
+                plain.Append(text[i]);
+        }
+        return plain.ToString();
     }
 
     /// <summary>A reference of the calculation as cells of a sheet; null for one of several sheets.</summary>
@@ -34,16 +60,41 @@ public sealed partial class ExcelApplication
         return new RangeObject(reference.Sheet, areas);
     }
 
-    /// <summary>What a formula gives as if it stood in the first cell of a sheet, cells as a reference to them; null for a text that is no formula or none the engine calculates.</summary>
+    /// <summary>
+    /// What a formula gives as if it stood in the first cell of a sheet, from where names are meant that move with the cell (measured, whatever cell is active),
+    /// cells as a reference to them; null for a text that is no formula or none the engine calculates.
+    /// </summary>
     Value? Calculated(Worksheet sheet, string text)
     {
         if (text.StartsWith('='))
             text = text[1..];
-        // Several areas are one operand only in parentheses.
-        if (FormulaParser.TryParse(text.Contains(',') ? $"({text})" : text, 0, 0) is not { } parts)
+        // Several areas are one operand only in parentheses. Newer functions are named as users name them, not as files do (_xlfn.XLOOKUP).
+        text = text.Contains(',') ? $"({text})" : text;
+        try
+        {
+            if (text.Contains('('))
+                text = TypedFormula.Prefixed(text);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+        if (FormulaParser.TryParse(text, 0, 0) is not { } parts)
             return null;
         Settle(sheet.Workbook);
-        return sheet.Workbook.Calculator.Evaluate(parts, sheet, 0, 0, FormulaKind.Dynamic, null, out _);
+        var (before, failed) = (evaluating, failures);
+        evaluating = true;
+        Value? value;
+        try
+        {
+            value = sheet.Workbook.Calculator.Refer(parts, default, sheet);
+        }
+        finally
+        {
+            evaluating = before;
+        }
+        // A function that fails here ends all macros, whatever they say On Error (measured), as a macro does that is run by Application.Run. In a cell it does not.
+        return failures > failed && running > 0 && calling == null ? throw new RunFailed(new VbaException(FunctionFailed)) : value;
     }
 
     /// <summary>
@@ -55,13 +106,17 @@ public sealed partial class ExcelApplication
         if (name.AsObject is RangeObject cells)
             return cells;
         sheet ??= ActiveWorkbook?.Sheets.FirstOrDefault(s => s.HasCells) ?? throw ExcelErrors.ObjectFailed("Evaluate", "Application");
-        if (Calculated(sheet, name.ToText()) is not { } value)
+        // Excel takes no longer text (measured).
+        if (name.ToText() is not { Length: <= 255 } text || Calculated(sheet, text) is not { } value)
             return VbaValue.Error(2015);
         if (value.IsReference)
             return CellsOf(value.Reference) is { } found ? found : VbaValue.Error(2023);
         if (!value.IsArray)
-            return CellValues.Of(value.ToCell());
+            return value.IsError && value.Error == CellError.Name && IsByNumbers(text) ? VbaValue.Error(2015) : CellValues.Of(value.ToCell());
         var array = value.Array;
+        // One row is an array of one dimension: Evaluate("{1,2,3}")(3) is 3 (measured).
+        if (array.Rows == 1)
+            return CellValues.List([.. Enumerable.Range(0, array.Columns).Select(c => CellValues.Of(array[0, c].ToCell()))]);
         var values = new CellValue[array.Rows, array.Columns];
         for (var r = 0; r < array.Rows; r++)
         {
@@ -71,54 +126,71 @@ public sealed partial class ExcelApplication
         return CellValues.Of(values);
     }
 
+    /// <summary>Whether a text names a cell by numbers, "R3C2": it is no formula here, not an unknown name (measured).</summary>
+    static bool IsByNumbers(string text) =>
+        text.Length > 1 && text[0] is 'R' or 'r' && text.IndexOfAny(['C', 'c']) is > 0 and var column && text.AsSpan(1, column - 1).IndexOfAnyExceptInRange('0', '9') < 0 && text.AsSpan(column + 1).IndexOfAnyExceptInRange('0', '9') < 0;
+
     /// <summary>The cells all of some ranges have in common; Nothing where there are none.</summary>
     internal VbaValue Intersect(VbaArguments a)
     {
-        var first = a.Range(0);
+        // Nothing among them is error 5 (measured).
+        var first = a.RangeOrNull(0) ?? throw ExcelErrors.Invalid();
         IReadOnlyList<RangeRef> common = first.Areas;
         for (var i = 1; i < a.Count; i++)
         {
             if (!a.Has(i))
                 continue;
-            var other = a.Range(i);
+            var other = a.RangeOrNull(i) ?? throw ExcelErrors.Invalid();
             if (other.Sheet != first.Sheet)
                 throw ExcelErrors.ObjectFailed("Intersect", "Global");
-            common = [.. common.SelectMany(x => other.Areas.Select(y => x.Intersect(y))).OfType<RangeRef>()];
+            common = AreaLists.Common(common, other.Areas);
         }
-        return common.Count == 0 ? VbaValue.Nothing : new RangeObject(first.Sheet, common);
+        return common.Count == 0 ? VbaValue.Nothing : new RangeObject(first.Sheet, common, first.Kind);
     }
 
     /// <summary>The cells of some ranges of one sheet as one range.</summary>
     internal VbaValue Union(VbaArguments a)
     {
-        var first = a.Range(0);
-        var areas = new List<RangeRef>(first.Areas);
-        for (var i = 1; i < a.Count; i++)
+        var first = a.RangeOrNull(0) ?? throw ExcelErrors.Invalid();
+        var areas = new List<RangeRef>();
+        for (var i = 0; i < a.Count; i++)
         {
             if (!a.Has(i))
                 continue;
-            var other = a.Range(i);
+            var other = a.RangeOrNull(i) ?? throw ExcelErrors.Invalid();
             if (other.Sheet != first.Sheet)
                 throw ExcelErrors.ObjectFailed("Union", "Global");
-            areas.AddRange(other.Areas);
+            foreach (var area in other.Areas)
+                AreaLists.Add(areas, area);
         }
         return new RangeObject(first.Sheet, areas);
     }
 
-    /// <summary>Application.Run: runs a macro by its name with arguments, and gives what it gives.</summary>
-    internal ValueTask<VbaValue> RunAsync(VbaArguments a)
+    /// <summary>
+    /// Application.Run: runs a macro by its name with arguments, and gives what it gives; nothing where it belongs to a sheet or the workbook (measured). An error in it ends all macros, whatever the
+    /// caller says On Error; that there is none, or that the arguments do not fit, is the caller's to handle (both measured).
+    /// </summary>
+    internal async ValueTask<VbaValue> RunAsync(VbaArguments a)
     {
         if (!a.Has(0))
             throw ExcelErrors.Failed();
         // A number is a registered function of a library, which there is none of here (measured: Error 2015).
         if (!a[0].IsText)
-            return new(VbaValue.Error(2015));
+            return VbaValue.Error(2015);
         var (book, procedure, own) = CallOf(a[0].ToText(), BookOf(a.Caller));
         // The arguments up to the last that was given.
         var given = a.From(1);
         var count = given.Length;
         while (count > 0 && given[count - 1].IsMissing)
             count--;
-        return RunAsync(book, procedure, count == 0 ? own : given[..count], default);
+        try
+        {
+            var result = await RunAsync(book, procedure, count == 0 ? own : given[..count], default);
+            return procedure.IndexOf('.') is > 0 and var dot && book.Macros?[procedure[..dot]] is { Kind: VbaModuleKind.Document } ? VbaValue.Empty : result;
+        }
+        catch (VbaException e) when (running > 0 && e.Places.Count > 0)
+        {
+            throw new RunFailed(e);
+        }
     }
 }

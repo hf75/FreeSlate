@@ -438,14 +438,16 @@ public sealed partial class Worksheet
         return hidden;
     }
 
-    /// <summary>Takes the groups of the rows and columns of a range away; hidden lines stay hidden.</summary>
+    /// <summary>Takes the rows and columns of a range out of all groups; those that were in one are shown, however they were hidden (measured).</summary>
     public void ClearOutline(RangeRef range)
     {
         Checked(range);
         Unprotected();
         Refusals.Unshared(Workbook);
-        ChangeRows(range.Row, Math.Min(range.LastRow, Cells.RowCount - 1), row => (row.OutlineLevel, row.Flags) = (0, row.Flags & ~RowFlags.Collapsed));
-        ChangeColumns(range.Column, range.LastColumn, look => look with { Level = 0, Collapsed = false });
+        using var drawings = HeldDrawings.Of(this, range.Row, range.Column);
+        var usual = DefaultWidth;
+        ChangeRows(range.Row, Math.Min(range.LastRow, Cells.RowCount - 1), row => (row.OutlineLevel, row.Flags) = (0, row.Flags & ~(row.OutlineLevel > 0 ? RowFlags.Collapsed | RowFlags.Hidden : RowFlags.Collapsed)));
+        ChangeColumns(range.Column, range.LastColumn, look => (look.Level > 0 ? Opened(look, usual) : look) with { Level = 0, Collapsed = false });
         SheetSections.OutlineDepth(this, rows: true);
         SheetSections.OutlineDepth(this, rows: false);
     }

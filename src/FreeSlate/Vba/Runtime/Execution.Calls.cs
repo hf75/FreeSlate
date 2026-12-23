@@ -161,6 +161,11 @@ sealed partial class Execution
         var call = member.Find(kinds) ?? throw VbaErrors.Raise((kinds & VbaMemberKinds.Get) == 0 ? VbaErrors.CannotSetProperty : VbaErrors.CannotReadProperty);
         if (machine.Counts && target is not (null or ICountsObjects))
             VbaMachine.Escape(arguments);
+        if (machine.Guard is { } guard && !guard.Allows(member, kinds, arguments))
+        {
+            stack.Slots[slot] = Fitted(default, member.Result);
+            return true;
+        }
         if (!call.Invoke(target, arguments, out var result, out var task))
         {
             (waiting, waitingSlot, waitingType) = (task, slot, call.GivesValue ? member.Result : DataType.Variant);
@@ -197,6 +202,9 @@ sealed partial class Execution
 
     VbaValue Evaluate(VbaObject? target, string name)
     {
+        // Behind an object the brackets may as well stand around the name of a member.
+        if (target != null && target.Type.Find(name) != null)
+            return target.Call(name);
         target ??= machine.Evaluator ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember);
         if (target is VbaInstance { Base: { } host })
             target = host;

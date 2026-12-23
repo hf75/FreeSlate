@@ -136,7 +136,7 @@ public sealed partial class Worksheet
     public void MoveCells(RangeRef range, Worksheet target, CellRef destination)
     {
         Same(target);
-        RangeEditor.Move(this, Checked(range), target, destination);
+        RangeEditor.Move(this, Checked(range), target, destination, joins: true);
     }
 
     /// <summary>Moves a range of cells to a place on this sheet, as <see cref="MoveCells(RangeRef, Worksheet, CellRef)"/> does.</summary>

@@ -37,6 +37,9 @@ sealed class MemberExpression(int start, int end, Expression? target, string nam
     public char Suffix { get; } = suffix;
     public bool Bang { get; } = bang;
     public int NameStart { get; } = nameStart;
+
+    /// <summary>Whether the name stands in brackets: "Sheet1.[A2]" is what the object makes of the text where it has no member of that name.</summary>
+    public bool Bracketed { get; init; }
 }
 
 /// <summary>"a(b, c)": a call, an element of an array, or an object's default member with arguments.</summary>

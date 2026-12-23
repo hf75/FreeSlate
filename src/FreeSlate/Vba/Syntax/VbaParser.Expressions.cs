@@ -136,7 +136,7 @@ sealed partial class VbaParser
                 if (name.Kind is not (VbaTokenKind.Name or VbaTokenKind.Keyword or VbaTokenKind.Bracketed))
                     throw Unexpected(VbaErrorCode.ExpectedName);
                 at++;
-                value = new MemberExpression(value.Start, LastEnd, value, name.Kind == VbaTokenKind.Bracketed ? (string)name.Value! : TextOf(name), name.Suffix, token.Is('!'), name.Start);
+                value = new MemberExpression(value.Start, LastEnd, value, name.Kind == VbaTokenKind.Bracketed ? (string)name.Value! : TextOf(name), name.Suffix, token.Is('!'), name.Start) { Bracketed = name.Kind == VbaTokenKind.Bracketed };
                 (lastParenthesis, beforeParenthesis) = (-1, null);
             }
             else
@@ -184,7 +184,7 @@ sealed partial class VbaParser
                 if (member.Kind is not (VbaTokenKind.Name or VbaTokenKind.Keyword or VbaTokenKind.Bracketed))
                     throw Unexpected(VbaErrorCode.ExpectedName);
                 at++;
-                return new MemberExpression(token.Start, LastEnd, null, member.Kind == VbaTokenKind.Bracketed ? (string)member.Value! : TextOf(member), member.Suffix, token.Suffix == '!', member.Start);
+                return new MemberExpression(token.Start, LastEnd, null, member.Kind == VbaTokenKind.Bracketed ? (string)member.Value! : TextOf(member), member.Suffix, token.Suffix == '!', member.Start) { Bracketed = member.Kind == VbaTokenKind.Bracketed };
             case VbaTokenKind.Keyword:
                 switch (token.Word)
                 {

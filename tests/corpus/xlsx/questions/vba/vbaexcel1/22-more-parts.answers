@@ -1,0 +1,269 @@
+# hash=0E9BEF4E60AAFD2B excel=16.0.20625 asked=2026-12-23
+== WhiteSpace
+$<a> <b/> x <c> </c>\x0D
+</a>
+L5
+$3[ ]#text /a[1]/text()[1]
+$1[]b /a[1]/b[1]
+$3[ x ]#text /a[1]/text()[2]
+$1[ ]c /a[1]/c[1]
+$3[
+]#text /a[1]/text()[3]
+$  x  
+
+I0
+$<a> <b/> x <c> </c>\x0D
+<d/></a>
+$<a> <b/> x <c> </c>\x0D
+<d/></a>
+$<?xml version="1.0"?><!--before--><a t="1"></a><!--after-->
+$<a t="1"></a>
+L4
+$#document
+$<?xml version="1.0"?><!--before--><a t="1"></a><!--after-->
+$
+$<?xml version="1.0"?><!--before--><a t="1"></a><!--after-->
+I0
+$<?xml version="1.0"?><!--before--><a t="1">x</a><!--after-->
+$#text
+B0
+L0
+L0
+B-1
+== NamesOfBuiltIn
+$/ns1:coreProperties[1]/ns0:creator[1]
+$/ns1:coreProperties[1]/ns1:keywords[1]
+$/ns1:coreProperties[1]/ns0:description[1]
+$/ns1:coreProperties[1]/ns0:subject[1]
+$/ns1:coreProperties[1]/ns0:title[1]
+$/ns1:coreProperties[1]/ns1:category[1]
+$/ns1:coreProperties[1]/ns1:contentStatus[1]
+L0
+$<cp:c
+$/ns0:Properties[1]/ns0:Company[1]
+$/ns0:Properties[1]/ns0:Manager[1]
+L0
+$<Prop
+$/ns0:CoverPageProperties[1]/ns0:PublishDate[1]
+$/ns0:CoverPageProperties[1]/ns0:Abstract[1]
+$/ns0:CoverPageProperties[1]/ns0:CompanyAddress[1]
+$/ns0:CoverPageProperties[1]/ns0:CompanyPhone[1]
+$/ns0:CoverPageProperties[1]/ns0:CompanyFax[1]
+$/ns0:CoverPageProperties[1]/ns0:CompanyEmail[1]
+L0
+$<Cove
+$http://purl.org/dc/elements/1.1/
+$http://schemas.openxmlformats.org/officeDocument/2006/extended-properties
+L2
+L2
+I0
+$<CoverPageProperties xmlns="http://schemas.microsoft.com/office/2006/coverPageProps"><PublishDate/><Abstract>short</Abstract><CompanyAddress/><CompanyPhone/><CompanyFax/><CompanyEmail/></CoverPageProperties>
+L3
+E-536602597
+E-536602596
+I0
+E-536602616
+I0
+$not a day
+I0
+$2020-01-02T00:00:00
+I0
+== SchemasOfParts
+L3
+$CustomXMLSchema urn:own 
+$urn:own
+$CustomXMLSchema urn:b 
+$urn:b
+$CustomXMLSchema urn:c 
+$urn:c
+E-2147352565
+E-2147352565
+B-1
+L4
+$ns0=urn:own
+$ns1=urn:b
+$ns2=urn:c
+$xml=http://www.w3.org/XML/1998/namespace
+E-536602622
+L3
+$urn:c
+E-536602623
+L3
+E-536602622
+E-536602599
+L0
+B-1
+== ErrorsOfParts
+I0
+L1
+L0
+$Wrong
+$It is wrong
+L1
+L0
+$b
+I0
+L2
+I0
+L2
+E-536602604
+L2
+E9
+== ParentsAndSameness
+$CustomXMLParts
+$CustomXMLPart
+$CustomXMLNode
+$CustomXMLNode
+$CustomXMLPart
+$CustomXMLPart
+$CustomXMLPart
+$CustomXMLPrefixMappings
+$CustomXMLPart
+$CustomXMLPart
+$Workbook
+$Application
+L1480803660
+B0
+B0
+B0
+B0
+== NewNodes
+I0
+$/ns0:own[1]/ns1:new[1]
+L3
+$xml
+I0
+$2
+I0
+$3
+I0
+L0
+E-536602618
+E-536602618
+I0
+I0
+L4
+$<own xmlns="urn:own"><one/><two>x</two><new xmlns="urn:new"/><?pi go?><![CDATA[<z>]]></own>
+I0
+$<p:q xmlns:p="urn:p"/>
+I0
+$a &amp; b\x0D
+c
+$/ns0:own[1]/text()[2]
+I0
+$<own xmlns="urn:own">all</own>
+== NodeOfKindDocument
+E-536602618
+== NodesOfText
+E-536602615
+$<a>x</a>
+== NodesDeleted
+L0
+E424
+$one
+E424
+== NodesDeletedLater
+E424
+B0
+E424
+== NodesRemoved
+E-536602611
+$<own xmlns="urn:own" at="1"><one/><two>x</two></own>
+== PartsDeleted
+$<own xmlns="urn:own" at="1"><one/><two>x</two></own>
+B0
+B0
+$urn:own
+== PartsDeletedTwice
+E-536602620
+== EventsOfParts
+$added ;loaded <a><b/><c>x</c></a>;
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$nothing
+$deleting <a at="2"><h></h><d>y</d><e><f/></e><quiet/></a>;
+$added ;
+$loaded <z/>;
+$deleting <z/>;
+== OtherBooksMacros
+L0
+L0
+$
+I0
+$auto open;
+I0
+$
+I0
+$auto close;
+I0
+$
+I0
+$
+I0
+$
+I0
+$auto close;
+I0
+$
+== DialogSheets
+L0
+$DialogSheet
+$Dialogfeld1
+L1
+L-1
+E1004
+L1
+L1
+$DialogSheet
+L2
+L3
+$Dialog 1
+L8
+$OK
+B-1
+B-1
+B-1
+B0
+L0
+L0
+err 2042
+err 2042
+$Dialog 1
+$Dialogfeldtitel
+$Dialogfeldtitel
+$68,25 21 262,5 147
+B-1
+B-1
+$
+I0
+$Own
+I0
+D199,5
+$Own
+$DialogSheet
+B0
+L0
+$
+B0
+E438
+E438
+E438
+D1
+E1004
+I0
+$Ask
+I0
+L2
+$Ask (2)
+L0
+B-1

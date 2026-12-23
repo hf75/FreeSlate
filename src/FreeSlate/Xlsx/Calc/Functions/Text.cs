@@ -369,6 +369,8 @@ static partial class Functions
         var (find, within, start) = (a.Text(0), a.Text(1), Arithmetic.Near(a.Number(2, 1)));
         if (a.Failed)
             return a.Failure;
+        if (wildcards && find.Length > 255)
+            return Value.BadValue;
         // The start is a character of the text; FIND may start right behind the last (and finds nothing but the empty text there).
         var pairs = Pairs(ref a, within);
         if (start < 1 || start > Characters(within, pairs) + (wildcards ? 0 : 1))

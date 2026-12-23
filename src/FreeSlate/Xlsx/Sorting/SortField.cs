@@ -105,4 +105,7 @@ public sealed class SortField
 
     /// <summary>Texts that read as numbers are sorted as those numbers (Excel's xlSortTextAsNumbers).</summary>
     public bool TextAsNumbers { get; init; }
+
+    /// <summary>The cells the key was given by, as the file is to keep them; the whole line of the range sorted where null.</summary>
+    internal RangeRef? Cells { get; init; }
 }

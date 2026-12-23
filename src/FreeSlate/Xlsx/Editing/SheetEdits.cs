@@ -167,6 +167,49 @@ sealed class SheetsReplaced(Workbook book, IReadOnlyDictionary<Worksheet, Worksh
     protected override Node Named(NameNode node) => Other(node.Sheet) is { } prefix ? new NameNode(prefix, node.Name) { Space = node.Space } : node;
 }
 
+/// <summary>Has formulas read sheets in another workbook that were in the same one before: Data!A1 is [1]Data!A1, [1]!Sales[Amount] a table's column.</summary>
+/// <param name="book">The workbook of the formulas.</param>
+/// <param name="isAbroad">Which of its sheets are elsewhere from now on.</param>
+/// <param name="abroad">The prefix for a sheet, a range of them, or the other workbook alone.</param>
+sealed class SheetsAbroad(Workbook book, Func<Worksheet, bool> isAbroad, Func<SheetPrefix, SheetPrefix> abroad) : BookRewriter
+{
+    protected override Node Reference(RefNode node)
+    {
+        if (node.Sheet is not { Book: null, First: { } first } prefix || book.Sheet(first) is not { } from || (prefix.Last == null ? from : book.Sheet(prefix.Last)) is not { } to)
+            return node;
+        if (prefix.Last == null)
+            return isAbroad(from) ? With(node, abroad(prefix)) : node;
+        // A range of sheets that is not in one workbook as a whole is none any more (measured).
+        var (a, b) = (Math.Min(from.Index, to.Index), Math.Max(from.Index, to.Index));
+        var gone = Enumerable.Range(a, b - a + 1).Count(i => isAbroad(book.Sheets[i]));
+        return gone == 0 ? node : gone == b - a + 1 ? With(node, abroad(prefix)) : new ErrorNode(CellError.Reference, "#REF!") { Space = node.Space };
+    }
+
+    protected override Node Named(NameNode node) =>
+        node.Sheet is { Book: null, First: { } first, Last: null } prefix && book.Sheet(first) is { } sheet && isAbroad(sheet) ? new NameNode(abroad(prefix), node.Name) { Space = node.Space } : node;
+
+    protected override Node Table(TableRefNode table) =>
+        table.Table is { } name && book.Tables.FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } known && isAbroad(known.Sheet)
+            ? new TableRefNode(abroad(new SheetPrefix("", null, null, null)).Text + "!" + name, table.Specifier) { Space = table.Space } : table;
+}
+
+/// <summary>Reads which names formulas use, and leaves them as they are.</summary>
+sealed class NamesUsed : BookRewriter
+{
+    public readonly HashSet<string> Names = new(StringComparer.OrdinalIgnoreCase);
+
+    protected override Node Reference(RefNode node) => node;
+
+    protected override Node Named(NameNode node)
+    {
+        if (node.Sheet == null)
+            Names.Add(node.Name);
+        return node;
+    }
+
+    protected override Node Table(TableRefNode table) => table;
+}
+
 /// <summary>The passes a change of sheets, or of names, makes over what holds formulas.</summary>
 static class SheetEdits
 {
@@ -189,7 +232,8 @@ static class SheetEdits
         }
     }
 
-    static bool Cells(Worksheet sheet, BookRewriter rewriter)
+    /// <summary>Rewrites the formulas of a sheet's cells; gives whether any changed.</summary>
+    public static bool Cells(Worksheet sheet, BookRewriter rewriter)
     {
         var cells = sheet.Cells;
         Dictionary<(Formula, string), Formula>? made = null;
@@ -497,6 +541,54 @@ static class SheetParts
         return copies;
     }
 
+    /// <summary>
+    /// Copies the parts a part of another package names by its relationships, and theirs in turn, under names free here, and gives the copies relationships of the same ids. Slicers and the parts of links stay
+    /// behind. What is copied once is not copied again: sheets may share a picture or a pivot cache.
+    /// </summary>
+    /// <param name="from">The other package.</param>
+    /// <param name="source">The part there, whose copy is among <paramref name="copies"/>.</param>
+    /// <param name="package">The package the copies go to.</param>
+    /// <param name="copies">The copies made so far, by the names of their originals.</param>
+    /// <returns>The parts copied now with their originals.</returns>
+    public static List<(string Original, string Copy)> TakeRelated(OpcPackage from, string source, OpcPackage package, Dictionary<string, string> copies)
+    {
+        var made = new List<(string, string)>();
+        var queue = new Queue<string>([source]);
+        while (queue.Count > 0)
+        {
+            var part = queue.Dequeue();
+            var relationshipsPart = OpcPackage.RelationshipsPart(part);
+            if (!from.Exists(relationshipsPart))
+                continue;
+            var relationships = from.ReadXml(relationshipsPart);
+            foreach (var element in relationships.Root!.Elements(Relationships + "Relationship").ToList())
+            {
+                var relationship = from.Relationship(part, (string?)element.Attribute("Id") ?? "");
+                if (relationship is { External: true })
+                    continue;
+                if (relationship == null || !from.Exists(relationship.Target) || relationship.Is("slicer") || relationship.Is("timeline") || relationship.Is("slicerCache") || relationship.Is("timelineCache")
+                    || relationship.Is("externalLink") || relationship.Is("person"))
+                {
+                    element.Remove();
+                    continue;
+                }
+                if (!copies.TryGetValue(relationship.Target, out var copy))
+                {
+                    var (prefix, extension) = Numbered(relationship.Target);
+                    copies[relationship.Target] = copy = Free(package, prefix, extension);
+                    package.Replace(copy, from.ReadBytes(relationship.Target));
+                    SetType(package, copy, from.ContentType(relationship.Target));
+                    made.Add((relationship.Target, copy));
+                    queue.Enqueue(relationship.Target);
+                }
+                element.SetAttributeValue("Target", Relative(copies[part], copy));
+            }
+            if (relationships.Root.HasElements)
+                package.Replace(OpcPackage.RelationshipsPart(copies[part]), PackageParts.Bytes(relationships));
+        }
+        return made;
+    }
+
     /// <summary>Copies the part a relationship names, with the parts that names in turn, and has a part name the copy; the relationship's id.</summary>
     public static string Copy(OpcPackage package, string source, Relationship relationship)
     {
@@ -509,7 +601,7 @@ static class SheetParts
     }
 
     /// <summary>A part's name without its number and extension ("/xl/drawings/drawing3.xml" is "/xl/drawings/drawing", ".xml").</summary>
-    static (string Prefix, string Extension) Numbered(string name)
+    public static (string Prefix, string Extension) Numbered(string name)
     {
         var dot = name.LastIndexOf('.');
         var (stem, extension) = dot > name.LastIndexOf('/') ? (name[..dot], name[dot..]) : (name, "");

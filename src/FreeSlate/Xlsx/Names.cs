@@ -80,6 +80,13 @@ public sealed class DefinedName
     /// <summary>The name's element as the file wrote it: what else it says (a comment, a function group) is kept when the names are written again.</summary>
     internal System.Xml.Linq.XElement? Markup { get; init; }
 
+    /// <summary>
+    /// Whether the name only says that there is a function of a module of the name: files of the older kind have one for each function a formula calls, which stands for nothing else.
+    /// </summary>
+    internal bool IsMacro => Text is "" or "#NAME?" && (marked ??= (Markup?.Attribute("vbProcedure") ?? Markup?.Attribute("function"))?.Value is "1" or "true");
+
+    bool? marked;
+
     /// <summary>Whether the name is one of Excel's own (the print area, the filter's range): their names begin with _xlnm.</summary>
     public bool IsBuiltIn => Name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase);
 

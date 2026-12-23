@@ -11,7 +11,8 @@ namespace FreeSlate.Xlsx.Formats;
 static class FormatTranslator
 {
     /// <param name="filed">Every sign that shows as it is gets a backslash, as Excel writes codes into files.</param>
-    public static string Write(FormatSection[] sections, Notation from, Notation to, bool filed = false)
+    /// <param name="currency">The user's currency sign, where one of the notations has another that stands for it (the dollar sign of an American Excel).</param>
+    public static string Write(FormatSection[] sections, Notation from, Notation to, bool filed = false, string? currency = null)
     {
         var code = new StringBuilder();
         for (var s = 0; s < sections.Length; s++)
@@ -42,8 +43,11 @@ static class FormatTranslator
                 {
                     case TokenKind.Literal:
                         // A file's currency sign that is the user's stands without quotes in the user's notation.
-                        if (ReferenceEquals(from, Notation.File) && to.Currency.Length > 0 && token.Text == to.Currency && token.Raw.Length > 0 && token.Raw[0] == '"')
+                        if (ReferenceEquals(from, Notation.File) && to.Currency.Length > 0 && token.Text == (currency ?? to.Currency) && token.Raw.Length > 0 && token.Raw[0] == '"')
                             code.Append(to.Currency);
+                        // The user's sign that does not stand for the currency is one that shows as it is: files have that behind a backslash.
+                        else if (currency != null && ReferenceEquals(to, Notation.File) && token.Text == currency && token.Raw.Length > 0 && token.Raw[0] == '"')
+                            Escaped(code, currency);
                         else if (token.Raw.Length > 0 && token.Raw[0] is '"' or '[')
                             code.Append(token.Raw);
                         else if (filed && token.Raw is "\\$")
@@ -62,7 +66,7 @@ static class FormatTranslator
                         if (to.Currency.Length > 0)
                             code.Append(to.Currency);
                         else
-                            code.Append('"').Append(from.Currency).Append('"');
+                            code.Append('"').Append(currency ?? from.Currency).Append('"');
                         break;
                     case TokenKind.Point:
                         code.Append(to.Decimal);
@@ -127,6 +131,35 @@ static class FormatTranslator
             }
         }
         return code.ToString();
+    }
+
+    /// <summary>
+    /// Writes the separators of thousands of a code just read as Excel does that is given the code: one before the last three places of the whole part, which has
+    /// four at least, none among the decimals (measured: 0,00 is #,000, #,##0,0 is ##,#00 and #,##0.0,0 is #,##0.00).
+    /// </summary>
+    public static FormatSection[] Regrouped(FormatSection[] sections)
+    {
+        foreach (var section in sections)
+        {
+            if (section.Kind != SectionKind.Number || section.Fraction || section.Scientific)
+                continue;
+            var tokens = section.Tokens.Where(t => t.Kind != TokenKind.Comma || t.Role is not (TokenRole.Grouping or TokenRole.Dropped)).ToList();
+            if (section.Grouping)
+            {
+                var first = tokens.FindIndex(t => t.Role == TokenRole.Integer);
+                tokens.InsertRange(first, Enumerable.Repeat(new FormatToken { Kind = TokenKind.Hash, Role = TokenRole.Integer, Raw = "#" }, Math.Max(4 - section.IntegerDigits, 0)));
+                var places = Enumerable.Range(0, tokens.Count).Where(i => tokens[i].Role == TokenRole.Integer).ToList();
+                tokens.Insert(places[^3], section.Tokens.First(t => t.Role == TokenRole.Grouping));
+            }
+            section.Tokens = [.. tokens];
+        }
+        return sections;
+    }
+
+    static void Escaped(StringBuilder code, string text)
+    {
+        foreach (var c in text)
+            code.Append('\\').Append(c);
     }
 
     /// <summary>The letter of a day, month or year as the notation writes it: capital where capital and small letters differ in meaning.</summary>

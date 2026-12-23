@@ -92,12 +92,8 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
         return place >= 0 && place < Book.Sheets.Count ? Excel.ObjectOf(Book.Sheets[place]) : VbaValue.Nothing;
     }
 
-    /// <summary>Brings the sheet to the front. A hidden one stays where it is without an error (measured).</summary>
-    async ValueTask ActivateAsync()
-    {
-        if (Sheet.Visibility == SheetVisibility.Visible)
-            await Excel.ActivateAsync(Sheet);
-    }
+    /// <summary>Brings the sheet to the front, a hidden one too.</summary>
+    ValueTask ActivateAsync() => Excel.ActivateAsync(Sheet, evenHidden: true);
 
     async ValueTask RenameAsync(VbaValue value)
     {
@@ -258,22 +254,7 @@ sealed partial class WorksheetObject(Worksheet sheet) : SheetObject(sheet)
     /// <param name="a">The arguments.</param>
     /// <param name="type">The object that is asked, for errors.</param>
     /// <param name="isOwn">Whether the cells have to be the sheet's own: Range of a sheet finds those of no other (measured: 1004 for Sheets(2).Range("Sheet1!A1")).</param>
-    public static RangeObject Range(Worksheet sheet, VbaArguments a, string type, bool isOwn = false)
-    {
-        var first = Corner(a[0]);
-        if (!a.Has(1))
-            return first;
-        var last = Corner(a[1]);
-        if (first.Sheet != last.Sheet)
-            throw ExcelErrors.ObjectFailed("Range", type);
-        return new RangeObject(first.Sheet, first.Areas.Concat(last.Areas).Aggregate((x, y) => x.Union(y)));
-
-        RangeObject Corner(VbaValue value)
-        {
-            var found = value.AsObject is RangeObject cells ? cells : ExcelApplication.Of(sheet.Workbook).CellsOf(sheet, value.ToText()) ?? throw ExcelErrors.ObjectFailed("Range", type);
-            return !isOwn || found.Sheet == sheet ? found : throw ExcelErrors.ObjectFailed("Range", type);
-        }
-    }
+    public static RangeObject Range(Worksheet sheet, VbaArguments a, string type, bool isOwn = false) => RangeTexts.Read(sheet, a, type, !isOwn);
 
     void SetScrollArea(string text)
     {

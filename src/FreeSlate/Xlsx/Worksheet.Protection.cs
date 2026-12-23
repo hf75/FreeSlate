@@ -70,14 +70,14 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// Whether a user may change a cell: always where the sheet is not protected, else where the cell's format does not
-    /// lock it. <see cref="Enter(int, int, string)"/> refuses other cells; a program that sets a cell's value itself is
+    /// lock it, or where it belongs to a range users may change (<see cref="EditableRanges"/>). <see cref="Enter(int, int, string)"/> refuses other cells; a program that sets a cell's value itself is
     /// not held back.
     /// </summary>
     public bool CanEdit(int row, int column)
     {
         Check(row, column);
         Load();
-        return Refusals.Protection(this) == null || !Style(row, column).Protection.Locked;
+        return Refusals.Protection(this) == null || !Style(row, column).Protection.Locked || OpenRanges().Exists(r => r.Contains(row, column));
     }
 
     /// <summary>Whether a user may change every cell of a range (see <see cref="CanEdit(int, int)"/>).</summary>
@@ -88,6 +88,12 @@ public sealed partial class Worksheet
         Load();
         if (Refusals.Protection(this) == null)
             return true;
+        return OpenRanges() is { Count: > 0 } open ? Rest(range, open).TrueForAll(IsUnlocked) : IsUnlocked(range);
+    }
+
+    /// <summary>Whether no cell of a range is locked by its format.</summary>
+    bool IsUnlocked(RangeRef range)
+    {
         // Cells the sheet does not have look as their row does, where it has a format of its own, else as their column.
         var formats = Workbook.Styles;
         bool? columns = null;
@@ -146,6 +152,7 @@ public sealed partial class Worksheet
         Refusals.Unshared(Workbook);
         if (Refusals.ProtectionOf(this) is { } there && Passwords.Has(there, ""))
             throw new InvalidOperationException("The sheet is protected with a password already.");
+        Unlocked.Clear();
         SheetSections.Change(this, "sheetProtection", protection =>
         {
             protection.RemoveAll();

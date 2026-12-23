@@ -318,6 +318,8 @@ static partial class Functions
             if (ranges[i].Rows != ranges[0].Rows || ranges[i].Columns != ranges[0].Columns)
                 return Value.BadValue;
             var criterion = e.One(a[criteria + 2 * i + 1]);
+            if (IsTooLong(criterion))
+                return Value.BadValue;
             tests[i] = Criterion.Of(criterion, e.Calc, e.Lotus);
         }
         var (rows, columns) = (ranges[0].Rows, ranges[0].Columns);

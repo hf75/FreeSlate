@@ -14,10 +14,17 @@ public sealed partial class ExcelApplication
     /// <param name="allowed">False takes the permission back.</param>
     public void EnableMacros(Workbook book, bool allowed = true)
     {
-        var known = Find(book);
+        Allow(Find(book), allowed);
+    }
+
+    void Allow(Opened known, bool allowed)
+    {
+        if (known.AllowsMacros == allowed)
+            return;
         known.AllowsMacros = allowed;
         if (allowed)
             MachineOf(known);
+        FunctionsChanged();
     }
 
     /// <summary>Whether the macros of a workbook may run by themselves.</summary>
@@ -32,16 +39,27 @@ public sealed partial class ExcelApplication
     {
         if (known.Book.Macros is not { } project)
             return known.Machine = null;
+        VbaMachine machine;
         if (known.Machine is { } there && there.Project == project)
         {
-            KnowControls(there, known.Book);
-            return there;
+            // Somebody changed the text of a module: it is read again, once nothing of it runs any more.
+            if (there.IsRunning || there.IsCurrent)
+            {
+                KnowControls(there, known.Book);
+                return there;
+            }
+            there.Reset();
+            knownControls.Remove(there);
+            machine = there;
         }
-        var machine = new VbaMachine(project, machineHost, known.Book.Culture);
-        machine.Add(ExcelLibrary.Library, Global);
-        machine.Add(OfficeLibrary.Library);
-        if (project.References.Any(r => r.Name.Equals("VBIDE", StringComparison.OrdinalIgnoreCase)))
-            machine.Add(ProjectLibrary.Library);
+        else
+        {
+            machine = new VbaMachine(project, machineHost, known.Book.Culture);
+            machine.Add(ExcelLibrary.Library, Global);
+            machine.Add(OfficeLibrary.Library);
+            if (project.References.Any(r => r.Name.Equals("VBIDE", StringComparison.OrdinalIgnoreCase)))
+                machine.Add(ProjectLibrary.Library);
+        }
         if (known.Book.CodeName is { } name && project[name] != null)
             machine.Attach(name, new WorkbookObject(known.Book));
         foreach (var sheet in known.Book.Sheets)
@@ -70,7 +88,7 @@ public sealed partial class ExcelApplication
     public ValueTask<VbaValue> RunAsync(string macro, VbaValue[]? arguments = null, CancellationToken cancellation = default)
     {
         var (book, procedure) = MacroOf(macro, null);
-        return RunAsync(book, procedure, arguments ?? [], cancellation);
+        return RunAsync(book, procedure, arguments ?? [], cancellation, enables: true);
     }
 
     /// <summary>The workbook and the procedure a macro's name means.</summary>
@@ -92,51 +110,66 @@ public sealed partial class ExcelApplication
     static VbaException NoMacro(string macro) =>
         ExcelErrors.Failed($"Cannot run the macro '{macro}'. The macro may not be available in this workbook or all macros may be disabled.");
 
-    async ValueTask<VbaValue> RunAsync(Workbook book, string procedure, VbaValue[] arguments, CancellationToken cancellation)
+    async ValueTask<VbaValue> RunAsync(Workbook book, string procedure, VbaValue[] arguments, CancellationToken cancellation, bool enables = false)
     {
-        var machine = Ready(book, procedure);
-        running++;
+        var machine = Ready(book, procedure, enables);
+        var guard = machine.Guard;
+        Begin(procedure);
         try
         {
+            // What a function of a formula runs may change nothing either.
+            machine.Guard = calling != null ? FormulaGuard.Instance : null;
             return await machine.RunAsync(procedure, arguments, cancellation);
         }
-        catch (EventFailed failed) when (running == 1)
+        catch (RunFailed failed) when (running == 1)
         {
             ExceptionDispatchInfo.Throw(failed.InnerException!);
             throw;
         }
         finally
         {
+            machine.Guard = guard;
             Ended();
+            if (IsQuitting && running == 0)
+                await LeaveAsync();
         }
     }
 
     VbaValue Run(Workbook book, string procedure, VbaValue[] arguments)
     {
-        var machine = Ready(book, procedure);
-        running++;
+        var machine = Ready(book, procedure, enables: true);
+        var guard = machine.Guard;
+        Begin(procedure);
         try
         {
+            machine.Guard = calling != null ? FormulaGuard.Instance : null;
             return machine.Run(procedure, arguments);
         }
-        catch (EventFailed failed) when (running == 1)
+        catch (RunFailed failed) when (running == 1)
         {
             ExceptionDispatchInfo.Throw(failed.InnerException!);
             throw;
         }
         finally
         {
+            machine.Guard = guard;
             Ended();
+            // Where the host answers later, the rest of it goes on by itself.
+            if (IsQuitting && running == 0)
+                _ = LeaveAsync().AsTask();
         }
     }
 
     /// <summary>The machine that runs a macro of a workbook, which has to have it.</summary>
-    VbaMachine Ready(Workbook book, string procedure)
+    /// <param name="book">The workbook.</param>
+    /// <param name="procedure">The macro.</param>
+    /// <param name="enables">Whether the program itself runs it, which lets the workbook's macros run from then on. Another macro, a time or a button does not: the macros have to be allowed.</param>
+    VbaMachine Ready(Workbook book, string procedure, bool enables)
     {
         var known = Find(book);
-        if (MachineOf(known) is not { } machine || !machine.HasProcedure(procedure))
+        if (!enables && !known.AllowsMacros || MachineOf(known) is not { } machine || !machine.HasProcedure(procedure))
             throw NoMacro(procedure);
-        known.AllowsMacros = true;
+        Allow(known, true);
         return machine;
     }
 
@@ -146,21 +179,40 @@ public sealed partial class ExcelApplication
     /// <summary>Whether a macro runs.</summary>
     public bool IsRunning => running > 0;
 
-    /// <summary>A run has ended. After the last of them what was put off is calculated, and the screen shows it.</summary>
+    bool alerted, updated;
+
+    /// <summary>Keeps what the first run finds of the settings that are as before after it (both measured).</summary>
+    void KeepSettings() => (alerted, updated) = (DisplayAlerts, ScreenUpdating);
+
+    /// <summary>
+    /// A run begins. The first of them is a step of its own for the program that keeps steps (<see cref="Workbook.History"/>): it can take back what a macro did, which Excel cannot.
+    /// </summary>
+    void Begin(string procedure)
+    {
+        if (running++ > 0 || calling != null)
+            return;
+        KeepSettings();
+        foreach (var known in opened)
+            known.Book.History.Part(procedure);
+    }
+
+    /// <summary>A run has ended. After the last of them what was put off is calculated, the screen shows it, and Excel asks its questions again.</summary>
     void Ended()
     {
-        if (--running > 0)
+        if (--running > 0 || calling != null)
             return;
         KeepControls();
         foreach (var known in opened.ToArray())
             Settle(known.Book);
-        ScreenUpdating = true;
+        ScreenUpdating = updated;
+        DisplayAlerts |= alerted;
+        KeptOf(Object.KeptBy).Remove("StatusBar");
     }
 
     /// <summary>What the project of a workbook calls to run its macros.</summary>
     internal sealed class Runner(Workbook book) : IVbaRunner
     {
-        public ValueTask<VbaValue> RunAsync(string procedure, VbaValue[] arguments, CancellationToken cancellation) => Of(book).RunAsync(book, procedure, arguments, cancellation);
+        public ValueTask<VbaValue> RunAsync(string procedure, VbaValue[] arguments, CancellationToken cancellation) => Of(book).RunAsync(book, procedure, arguments, cancellation, enables: true);
 
         public VbaValue Run(string procedure, VbaValue[] arguments) => Of(book).Run(book, procedure, arguments);
 

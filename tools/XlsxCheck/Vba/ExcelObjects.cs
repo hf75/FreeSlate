@@ -10,13 +10,13 @@ namespace XlsxCheck.Vba;
 /// The library of Excel's objects, and macros that run in a workbook, as far as Excel need not be asked again: its answers to macros are in
 /// questions/vba and are compared by `vba`.
 /// </summary>
-public sealed class ExcelObjects : SmallSteps
+public sealed partial class ExcelObjects : SmallSteps
 {
     public override string Name => "vba-excel";
 
     public override void Run(string folder)
     {
-        foreach (var steps in new[] { Library, First, Quick })
+        foreach (var steps in new[] { Library, First, Quick, Used, InFormulas, Parts, Elsewhere })
         {
             try
             {

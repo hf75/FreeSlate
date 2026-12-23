@@ -457,7 +457,7 @@ public sealed class NumberFormat
         if (culture.Words.BuiltInCode(FormatTranslator.Write(sections, notation, notation)) is { } american
             && !culture.Words.SpelledOut.Contains(BuiltInId(american)))
             return american;
-        return FormatTranslator.Write(sections, notation, Notation.File);
+        return FormatTranslator.Write(FormatTranslator.Regrouped(sections), notation, Notation.File);
     }
 
     /// <summary>
@@ -470,6 +470,18 @@ public sealed class NumberFormat
             code = own;
         return FormatLexer.Read(code, Notation.English) is { } sections ? FormatTranslator.Write(sections, Notation.English, culture.Words.Notation) : code;
     }
+
+    /// <summary>
+    /// A code macros give, as an American Excel writes it, in the notation of files: its dollar sign is the user's currency sign. The code of a built-in format is that
+    /// format; the culture's way to write one is a format of its own (measured: dd.mm.yyyy stays that in a German Excel). Null for a code Excel does not take.
+    /// </summary>
+    internal static string? FiledAmerican(string code, Culture culture) => BuiltInId(code) >= 0 ? code
+        : Sections(FormatLexer.Read(code, Notation.English)) is { } sections
+            ? FormatTranslator.Write(FormatTranslator.Regrouped(sections), Notation.English, Notation.File, currency: culture.Words.Notation.Currency) : null;
+
+    /// <summary>A code of the notation of files as macros see it, which is how an American Excel writes it: the sign of the user's currency is a dollar sign.</summary>
+    internal static string AmericanOf(string code, Culture culture) => BuiltInId(code) is var id and >= 0 ? FormatWords.English.BuiltIn[id]
+        : FormatLexer.Read(code, Notation.File) is { } sections ? FormatTranslator.Write(sections, Notation.File, Notation.English, currency: culture.Words.Notation.Currency) : code;
 
     /// <summary>A code of a culture's notation as an American Excel writes it; null for a code the culture's Excel does not take.</summary>
     internal static string? ToAmerican(string localCode, Culture culture)

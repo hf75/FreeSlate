@@ -478,3 +478,98 @@ Public Function RangesOfSheets() As String
     Finish
     RangesOfSheets = Done()
 End Function
+
+Public Function AddedInOrder() As String
+    On Error Resume Next
+    Dim s As Object, first As Long
+    Begin
+    Set s = w.Sheets.Add(After:=w.Sheets("First"), Count:=3)
+    P s.Index & ActiveSheet.Index
+    s.Name = "Given"
+    first = w.Sheets("Second").Index
+    P (w.Sheets(2).Name = "Given") & (w.Sheets(first - 1).Name = "Given")
+    P Len(w.Sheets(2).Name) > 0 And Val(Mid$(w.Sheets(2).Name, 8)) < Val(Mid$(w.Sheets(3).Name, 8))
+    P ActiveWindow.SelectedSheets.Count
+    Set s = w.Sheets.Add(Before:=w.Sheets("First"), Count:=3)
+    P s.Index & ActiveSheet.Index
+    s.Name = "Again"
+    P (w.Sheets(1).Name = "Again") & (w.Sheets(3).Name = "Again")
+    P ActiveWindow.SelectedSheets.Count
+    Finish
+    AddedInOrder = Done()
+End Function
+
+Public Function SelectedAfterwards() As String
+    On Error Resume Next
+    Dim v As Workbook
+    Begin
+    w.Sheets(Array("First", "Second")).Copy After:=w.Sheets("Third")
+    P Order() & ActiveWindow.SelectedSheets.Count
+    w.Sheets(Array("First", "Third")).Move Before:=w.Sheets("Second")
+    P Order() & ActiveWindow.SelectedSheets.Count
+    w.Sheets(Array("First", "Third")).Copy
+    Set v = ActiveWorkbook
+    P v.Sheets.Count & v.Sheets(1).Name & v.Sheets(2).Name & ActiveSheet.Name & ActiveWindow.SelectedSheets.Count
+    w.Activate
+    w.Sheets(Array("Third", "Second")).Copy Before:=v.Sheets(2)
+    P v.Sheets.Count & v.Sheets(2).Name & v.Sheets(3).Name & v.Sheets(4).Name & ActiveSheet.Name & ActiveWindow.SelectedSheets.Count
+    w.Activate
+    P ActiveSheet.Name & ActiveWindow.SelectedSheets.Count
+    w.Sheets(Array("First", "Third")).Move After:=v.Sheets(1)
+    P v.Sheets.Count & v.Sheets(2).Name & v.Sheets(3).Name & v.Sheets(4).Name & ActiveSheet.Name & ActiveWindow.SelectedSheets.Count
+    w.Activate
+    P Order() & ActiveWindow.SelectedSheets.Count
+    v.Close False
+    Finish
+    SelectedAfterwards = Done()
+End Function
+
+Public Function KeptObjects() As String
+    Dim r As Variant
+    On Error Resume Next
+    Dim s As Worksheet, t As Worksheet, v As Workbook
+    Begin
+    Set v = Workbooks.Add(xlWBATWorksheet)
+    Set s = w.Sheets("Second")
+    s.Copy Before:=w.Sheets(1)
+    P s.Name & s.Index
+    s.Move Before:=w.Sheets(1)
+    P s.Name & s.Index
+    w.Activate
+    Set t = w.Sheets("Third")
+    t.Move Before:=v.Sheets(1)
+    r = Empty: r = t.Name: P r
+    P Err.Number
+    v.Close False
+    Finish
+    KeptObjects = Done()
+End Function
+
+Public Function CopiedWithEverything() As String
+    On Error Resume Next
+    Dim s As Worksheet, v As Workbook
+    Begin
+    Set s = w.Sheets("Second")
+    s.Range("A1").Value = 5
+    s.Names.Add "own", "=Second!$A$1"
+    s.Protect "x"
+    s.Tab.Color = 255
+    s.Range("C3").Select
+    s.Copy
+    Set v = ActiveWorkbook
+    P v.Sheets(1).ProtectContents & v.Sheets(1).Tab.Color
+    P v.Sheets(1).Names.Count & v.Sheets(1).Names(1).Name & v.Sheets(1).Names(1).RefersTo
+    v.Sheets(1).Unprotect "y": P 0
+    P v.Sheets(1).ProtectContents
+    v.Sheets(1).Unprotect "x": P 0
+    P v.Sheets(1).ProtectContents
+    P v.Sheets(1).CodeName = ""
+    v.Close False
+    s.Visible = xlSheetHidden
+    w.Sheets(Array("First", "Second")).Copy
+    P ActiveWorkbook.Sheets.Count & ActiveSheet.Name
+    P ActiveWorkbook.Sheets(2).Visible
+    If Not ActiveWorkbook Is w Then ActiveWorkbook.Close False
+    Finish
+    CopiedWithEverything = Done()
+End Function

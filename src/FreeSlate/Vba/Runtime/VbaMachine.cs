@@ -74,6 +74,8 @@ public sealed partial class VbaMachine
     public void Add(VbaLibrary library, VbaObject? globals = null)
     {
         ArgumentNullException.ThrowIfNull(library);
+        // Its types belong to it from now on: an object that is asked for a member before would know only those somebody described.
+        library.Describe();
         libraries.Add((library, globals));
         program = null;
     }
@@ -376,7 +378,10 @@ public sealed partial class VbaMachine
             arranged[^1] = type.IsVariant || type.IsObject || type.IsArray || type.IsRecord || value.IsObject ? value
                 : value.IsNull ? throw VbaErrors.Mismatch() : Region.Convert(value, type.Kind);
         }
-        return call.Invoke(target, new VbaArguments(this, arranged, 0, arranged.Length), out var result, out var waiting) ? new(result) : waiting;
+        var given = new VbaArguments(this, arranged, 0, arranged.Length);
+        if (Guard is { } guard && !guard.Allows(found, kinds, given))
+            return default;
+        return call.Invoke(target, given, out var result, out var waiting) ? new(result) : waiting;
     }
 
     async ValueTask<VbaValue> CallOwn(VbaInstance? made, ProgramModule module, Symbol symbol, VbaMemberKinds kinds, VbaValue[] arguments)

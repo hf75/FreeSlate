@@ -1,0 +1,156 @@
+# hash=C4D31D13C5719644 excel=16.0.20625 asked=2026-12-23
+== Cleared
+$Clear the table: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+E1004
+$Clear more: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Clear the data: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Clear the header: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Spalte1;$Spalte2;$Spalte3;Empty|Empty;$pen;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Clear two columns: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Spalte1;$Spalte2;$Price;Empty|Empty;Empty;Empty;D1,5;Empty|Empty;Empty;Empty;D4;Empty|Empty;Empty;Empty;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$ClearContents of the table: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$ClearContents of all: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$ClearFormats: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$pen;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$ClearContents of the data: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Clear with totals: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Clear all but the totals: B2:D6 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Spalte1;$Spalte2;$Spalte3;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;$Ergebnis;Empty;=SUBTOTAL(109,[Spalte3]);Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Copy over: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$7;$72;$73;Empty|Empty;D7;D7;D7;Empty|Empty;D7;D7;D7;Empty|Empty;D7;D7;D7;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Cut over: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$7;$72;$73;Empty|Empty;D7;D7;D7;Empty|Empty;D7;D7;D7;Empty|Empty;D7;D7;D7;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Value over: Empty;Empty;Empty;Empty;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Delete the table: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Delete more to the left: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Delete its rows: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Delete its columns: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Delete all: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$ListObject.Delete: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+== Emptied
+$no headers: B2:D6 rows 4 Empty;Empty;Empty;Empty;Empty|Empty;$Spalte1;$Spalte2;$Spalte3;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$pen;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$headers hidden: B3:D6 rows 4 Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$pen;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$no headers, all rows deleted: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$all rows: B2:D3 rows 0 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$$B$3:$D$3
+B-1
+L-4142
+$whole rows, cells beside: B2:E3 rows 0 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;$Spalte1|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a formula: B2:E5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;$Spalte1|Empty;$pen;D3;D1,5;=[@Count]*2|Empty;$ink;D1;D4;=[@Count]*2|Empty;$pad;D2;D2,25;=[@Count]*2|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$deleted: B2:E3 rows 0 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;$Spalte1|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$typed: B2:E3 rows 1 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;$Spalte1|Empty;Empty;D4;Empty;=[@Count]*2|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$=[@Count]*2
+$=SUM(D3:D3)|=B3|=#REF!|=SUM(Tabelle25[Count])
+$two rows: B2:D3 rows 1 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$pen;D3;D1,5;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$the last one: B2:D3 rows 0 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+!1004
+$the empty one: B2:D3 rows 0 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+!1004
+$its row: B2:D3 rows 0 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$ListRow by ListRow: B2:D3 rows 0 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+!9
+== Linked
+!1004
+$Refresh 1004
+$Unlink 0
+E1004
+B-1
+$
+$
+$
+== Written_Over
+$its own values: Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$pen;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$more values: Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$pen;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a formula: Empty;Empty;Empty;Empty;Empty|Empty;=1;=1;=1;Empty|Empty;=1;=1;=1;Empty|Empty;=1;=1;=1;Empty|Empty;=1;=1;=1;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a text: Empty;Empty;Empty;Empty;Empty|Empty;$x;$x;$x;Empty|Empty;$x;$x;$x;Empty|Empty;$x;$x;$x;Empty|Empty;$x;$x;$x;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Value2: Empty;Empty;Empty;Empty;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$FormulaR1C1: Empty;Empty;Empty;Empty;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a larger range: D8;D8;D8;D8;D8|D8;D8;D8;D8;D8|D8;D8;D8;D8;D8|D8;D8;D8;D8;D8|D8;D8;D8;D8;D8|D8;D8;D8;D8;D8|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$all but a row: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$8;$82;$83;Empty|Empty;D8;D8;D8;Empty|Empty;D8;D8;D8;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$all but a column: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$8;$82;$Price;Empty|Empty;D8;D8;D1,5;Empty|Empty;D8;D8;D4;Empty|Empty;D8;D8;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a line of values: Empty;Empty;Empty;Empty;Empty|Empty;D1;D2;D3;Empty|Empty;D1;D2;D3;Empty|Empty;D1;D2;D3;Empty|Empty;D1;D2;D3;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+!1004
+$an array formula: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$pen;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$its header copied over: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$FillDown: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$Item;$Count;$Price;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Replace: B2:D5 rows 3 Empty;Empty;Empty;Empty;Empty|Empty;$Item;$Count;$Price;Empty|Empty;$ink;D3;D1,5;Empty|Empty;$ink;D1;D4;Empty|Empty;$pad;D2;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Empty: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$an empty text: Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+== Bare_Filters
+$3: 0x----xxxxxxxxxx Wahr
+L3
+$>=5
+L1
+$4: 0xxxxxxxxxxx---- Wahr
+L4
+$<=10
+L1
+$5: 0x-------------x Wahr
+L5
+$>=14
+L1
+$6: 0xx------------- Wahr
+L6
+$<=1
+L1
+$8: 0x-------------- Wahr
+L8
+Interior
+L1
+$9: 0x-------------- Wahr
+L9
+L12
+L1
+$10: 0xxxxxxxxxxxxxxx Wahr
+L14
+Empty
+L1
+E91
+E91
+E91
+E91
+$7: 0xxxxxxxxxxxxxxx Falsch
+E1004
+E1004
+E1004
+$1: 0xxxxxxxxxxxxxxx Falsch
+E1004
+E1004
+E1004
+$2: 0xxxxxxxxxxxxxxx Falsch
+E1004
+E1004
+E1004
+$12: 0xx-xxxxxxxxxxxx Wahr
+L12
+Interior
+L1
+$13: 0xxx-xxxxxxxxxxx Wahr
+L13
+L0
+L1
+$14: 0xxxxxxxxxxxxxxx Wahr
+L14
+Empty
+L1
+E91
+E91
+E91
+E91
+E91
+E91
+E91
+E91
+== Kept_Arguments
+$D-5;D6;Empty;Empty;Empty;Empty
+$$5-;D6;Empty;Empty;Empty;Empty
+$$a;$b,c;$"d;$e";Empty;Empty
+$$a;$b,c;$"d;$e";Empty;Empty
+$$a;$'b;$c';$d,e;Empty;Empty
+$$a;$'b;$c';$d,e;Empty;Empty
+$$1;D2;D3;Empty;Empty;Empty
+$$1;D2;D3;Empty;Empty;Empty
+$D1;D2;D3;Empty;Empty;Empty
+$D1,5;D1000;D1000,25;D2,5;Empty;Empty
+$$1.5;$1 000;$1 000.25;$2.5;Empty;Empty
+$D1,5;$1 000;D2,5;Empty;Empty;Empty
+$D1000;$1.000;$2.5;Empty;Empty;Empty
+$=1+2.5;Empty;$=1+2.5;$1.000;$2.5;Empty
+$=SUM(1,2);Empty;$=SUM(1;$2);$2.5;Empty
+$=A2&"x";Empty;=A2&"x";$2);$2.5;Empty
+!1004
+$=B1;$=SUM(1;$2);$=SUM(1,5;$2);=SUM(1);=-A1;=+A1;=-(5);Empty;Empty
