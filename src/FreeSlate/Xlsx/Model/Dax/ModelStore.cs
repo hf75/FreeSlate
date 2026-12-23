@@ -17,16 +17,27 @@ sealed class ModelStore
     /// <summary>Columns a query adds, with their tables by name.</summary>
     readonly (string Table, string Name, ModelData Data)[] added = [];
 
-    /// <summary>The model with one more column, for a query that defines it.</summary>
-    public ModelStore With(TableStore table, string name, ModelData data) => new(Model, this, [.. added, (table.Name, name, data)]) { version = version };
+    /// <summary>Tables a query adds.</summary>
+    readonly MadeTable[] made = [];
 
-    ModelStore(DataModel model, ModelStore? before, params (string Table, string Name, ModelData Data)[] added)
+    /// <summary>The model with one more column, for a query that defines it.</summary>
+    public ModelStore With(TableStore table, string name, ModelData data) => new(Model, this, false, [.. added, (table.Name, name, data)], made) { version = version };
+
+    /// <summary>The model with one more table, for a query that defines it.</summary>
+    public ModelStore With(MadeTable table) => new(Model, this, false, added, [.. made, table]) { version = version };
+
+    /// <summary>A model of such a table alone: what the calculations of a visual see.</summary>
+    public ModelStore Alone(MadeTable table) => new(Model, this, true, [], [table]) { version = version };
+
+    /// <param name="isAlone">Whether the tables of the model are left out.</param>
+    ModelStore(DataModel model, ModelStore? before, bool isAlone, (string Table, string Name, ModelData Data)[] added, MadeTable[] made)
     {
-        (Model, this.added) = (model, added);
+        (Model, this.added, this.made) = (model, added, made);
         Collation = before != null && before.Collation.Culture == CultureOf(model.Language) ? before.Collation : new Collation(CultureOf(model.Language));
-        Tables = new TableStore[model.Tables.Count];
+        var own = isAlone ? 0 : model.Tables.Count;
+        Tables = new TableStore[own + made.Length];
         named = new Dictionary<string, TableStore>(Tables.Length, StringComparer.OrdinalIgnoreCase);
-        for (var i = 0; i < Tables.Length; i++)
+        for (var i = 0; i < own; i++)
         {
             var table = model.Tables[i];
             var store = new TableStore(this, i, table.Name, table.Rows, table);
@@ -38,15 +49,15 @@ sealed class ModelStore
                 var same = kept == null ? null : k < kept.Columns.Length && ReferenceEquals(kept.Columns[k].Model, column) ? kept.Columns[k] : Array.Find(kept.Columns, c => ReferenceEquals(c.Model, column));
                 store.Columns[k] = same != null && same.IsOf(column) ? new ColumnStore(store, k, same) : new ColumnStore(store, k, column);
             }
-            foreach (var (home, name, data) in added)
-            {
-                if (DataModel.Same(home, table.Name))
-                    store.Columns = [.. store.Columns, new ColumnStore(store, store.Columns.Length, name, data)];
-            }
-            Tables[i] = store;
-            named[table.Name] = store;
+            Add(store);
         }
-        Relations = new Relation[model.Relationships.Count];
+        for (var i = 0; i < made.Length; i++)
+        {
+            var store = new TableStore(this, own + i, made[i].Name, made[i].Rows, null);
+            store.Columns = [.. made[i].Columns.Select((c, k) => new ColumnStore(store, k, c.Name, c.Data, c.Format))];
+            Add(store);
+        }
+        Relations = new Relation[isAlone ? 0 : model.Relationships.Count];
         for (var i = 0; i < Relations.Length; i++)
         {
             var relationship = model.Relationships[i];
@@ -56,10 +67,29 @@ sealed class ModelStore
             to.Table.Downs.Add(Relations[i]);
         }
         expansions = new Expansion?[Tables.Length];
+
+        void Add(TableStore store)
+        {
+            foreach (var (home, name, data) in added)
+            {
+                if (DataModel.Same(home, store.Name))
+                    store.Columns = [.. store.Columns, new ColumnStore(store, store.Columns.Length, name, data)];
+            }
+            Tables[store.Index] = store;
+            named[store.Name] = store;
+        }
     }
 
-    /// <summary>The language of a model by its number for Windows: the lower ten bits are the language, German is 7.</summary>
-    static Culture CultureOf(int language) => (language & 0x3FF) == 7 ? Culture.DeDE : Culture.EnUS;
+    /// <summary>
+    /// The region of a model by its number for Windows, 1031 for German (Germany). Of a number without data the lower ten bits are the language, 7
+    /// for German; every other one is English.
+    /// </summary>
+    static Culture CultureOf(int language) => language switch
+    {
+        0x409 => Culture.EnUS,
+        0x407 => Culture.DeDE,
+        _ => Region.Of(language) is { } region ? Culture.Get(region.Name) : (language & 0x3FF) == 7 ? Culture.DeDE : Culture.EnUS,
+    };
 
     /// <summary>The store of a model as it is now.</summary>
     public static ModelStore Of(DataModel model)
@@ -67,7 +97,7 @@ sealed class ModelStore
         lock (model.StoreLock)
         {
             if (model.Store is not { } store || store.version != model.Version || store.Collation.Culture != CultureOf(model.Language))
-                model.Store = store = new ModelStore(model, model.Store) { version = model.Version };
+                model.Store = store = new ModelStore(model, model.Store, false, [], []) { version = model.Version };
             return store;
         }
     }
@@ -86,6 +116,9 @@ sealed class ModelStore
 
     Program? program;
 
+    /// <summary>Whether a formula makes groups that remember by what their rows were chosen (SUMMARIZE, SUMMARIZECOLUMNS).</summary>
+    public bool Groups;
+
     public TableStore? this[string name] => named.GetValueOrDefault(name);
 
     public ColumnStore Column(ModelColumn column) =>
@@ -94,7 +127,29 @@ sealed class ModelStore
 
     /// <summary>The tables a row of a table belongs to by the relationships that are active.</summary>
     public Expansion Expand(TableStore table) => expansions[table.Index] ??= new Expansion(table, null);
+
+    readonly Dictionary<(Switches? Before, Relation Relation, Direction? Direction), Switches> switched = [];
+
+    /// <summary>What one more word about a relationship makes of those before; the same comes to the same, with all that was found out for it.</summary>
+    public Switches Switched(Switches? before, Relation relation, Direction? direction, Func<Switches> make)
+    {
+        lock (switched)
+        {
+            if (!switched.TryGetValue((before, relation, direction), out var known))
+            {
+                if (switched.Count > 1000)
+                    switched.Clear();
+                switched[(before, relation, direction)] = known = make();
+            }
+            return known;
+        }
+    }
 }
+
+/// <summary>A table that a query adds to the model, with columns that are its own.</summary>
+sealed record MadeTable(string Name, int Rows, MadeColumn[] Columns);
+
+sealed record MadeColumn(string Name, ModelData Data, string Format);
 
 /// <summary>
 /// A table with all tables its rows belong to a row of: the relationships from many to one, one after the other. A formula sees such a row as one
@@ -215,6 +270,53 @@ sealed class Expansion
 
     /// <summary>The relationship over which a table is reached.</summary>
     public Relation Over(TableStore table) => over[table.Index]!;
+
+    /// <summary>The relationship by which the rows of this table itself lead to another, over how many ever.</summary>
+    public Relation Towards(TableStore table)
+    {
+        var relation = over[table.Index]!;
+        while (!ReferenceEquals(relation.From.Table, Table))
+            relation = over[relation.From.Table.Index]!;
+        return relation;
+    }
+
+    /// <summary>Whether rows of the table belong to the same rows of others as in another expansion of it.</summary>
+    public bool SameAs(Expansion other) => ReferenceEquals(this, other)
+        || ReferenceEquals(Table, other.Table) && Tables.Length == other.Tables.Length && Array.TrueForAll(Tables, t => ReferenceEquals(over[t.Index], other.over[t.Index]));
+
+    /// <summary>The tables that are reached here and in another expansion of the table, but over other relationships.</summary>
+    public TableStore[] Apart(Expansion other) => ReferenceEquals(this, other) ? [] : Array.FindAll(Tables, t => other.Reaches(t) && !IsSameWay(other, Table, t));
+
+    /// <summary>Whether from one of the tables to another the same relationships are taken here and in another expansion.</summary>
+    public bool IsSameWay(Expansion other, TableStore from, TableStore to)
+    {
+        for (; !ReferenceEquals(to, from); to = over[to.Index]!.From.Table)
+        {
+            if (over[to.Index] == null || !ReferenceEquals(over[to.Index], other.over[to.Index]))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// For each row whether it belongs to the same rows of all tables reached here and in another expansion of the table; null where all do. A row that
+    /// was read by other relationships filters by both: what the formula sees has to belong to the same ones (<see cref="RowsFilter"/>).
+    /// </summary>
+    public bool[]? Agreeing(Expansion other)
+    {
+        var apart = Apart(other);
+        if (apart.Length == 0)
+            return null;
+        var agree = new bool[Table.Rows];
+        Array.Fill(agree, true);
+        foreach (var table in apart)
+        {
+            var (here, there) = (RowsIn(table), other.RowsIn(table));
+            for (var row = 0; row < agree.Length; row++)
+                agree[row] &= here[row] == there[row];
+        }
+        return agree;
+    }
 }
 
 /// <summary>What a formula says about relationships while it is calculated: which are used that are not active, which are not, which filter both tables.</summary>
@@ -226,7 +328,9 @@ sealed class Switches
     Switches(Dictionary<Relation, (bool, Direction)> states) => this.states = states;
 
     /// <summary>Those before and one more to be used; others between the same tables are out of use then.</summary>
-    public static Switches Use(Switches? before, Relation relation)
+    public static Switches Use(Switches? before, Relation relation) => relation.From.Table.Model.Switched(before, relation, null, () => Used(before, relation));
+
+    static Switches Used(Switches? before, Relation relation)
     {
         var all = before == null ? [] : new Dictionary<Relation, (bool Used, Direction Direction)>(before.states);
         foreach (var other in relation.From.Table.Ups)
@@ -239,7 +343,10 @@ sealed class Switches
     }
 
     /// <summary>Those before and how one filters.</summary>
-    public static Switches Cross(Switches? before, Relation relation, Direction direction)
+    public static Switches Cross(Switches? before, Relation relation, Direction direction) =>
+        relation.From.Table.Model.Switched(before, relation, direction, () => Crossed(before, relation, direction));
+
+    static Switches Crossed(Switches? before, Relation relation, Direction direction)
     {
         var all = before == null ? [] : new Dictionary<Relation, (bool Used, Direction Direction)>(before.states);
         all[relation] = (all.TryGetValue(relation, out var own) && own.Used, direction);
@@ -250,7 +357,11 @@ sealed class Switches
     public Expansion Expand(TableStore table)
     {
         expansions ??= new Expansion?[table.Model.Tables.Length];
-        return expansions[table.Index] ??= new Expansion(table, this);
+        if (expansions[table.Index] is { } known)
+            return known;
+        // Where nothing is said of the relationships that lead on from the table it is the one there is without a word.
+        var (made, plain) = (new Expansion(table, this), table.Model.Expand(table));
+        return expansions[table.Index] = made.SameAs(plain) ? plain : made;
     }
 
     /// <summary>Whether filters follow the relationship.</summary>

@@ -79,13 +79,15 @@ static class DaxDates
         return seconds == 0 ? day : day + " " + time;
     }
 
-    /// <summary>The short date of the language: 31.01.2024 or 1/31/2024.</summary>
-    public static string Short(DateTime day, Culture culture) => culture.DayFirst
-        ? day.ToString("dd'.'MM'.'yyyy", CultureInfo.InvariantCulture) : day.ToString("M'/'d'/'yyyy", CultureInfo.InvariantCulture);
+    /// <summary>The short date of the region: 31.01.2024 or 1/31/2024.</summary>
+    public static string Short(DateTime day, Culture culture) => culture.Region != null ? DaxFormat.Write(ModelValue.OfDate(Number(day)), culture.Words.BuiltIn[14], culture)
+        : culture.DayFirst ? day.ToString("dd'.'MM'.'yyyy", CultureInfo.InvariantCulture) : day.ToString("M'/'d'/'yyyy", CultureInfo.InvariantCulture);
 
     /// <summary>The time of the language with its seconds: 12:30:00 or 12:30:00 PM.</summary>
     public static string Clock(int seconds, Culture culture)
     {
+        if (culture.Region != null)
+            return DaxFormat.Write(ModelValue.OfDate(seconds / 86400d), culture.Words.LongTime.Replace("AM/PM", "AMPM", StringComparison.Ordinal), culture);
         var (hour, minute, second) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
         return culture.DayFirst ? string.Create(CultureInfo.InvariantCulture, $"{hour:00}:{minute:00}:{second:00}")
             : string.Create(CultureInfo.InvariantCulture, $"{(hour + 11) % 12 + 1}:{minute:00}:{second:00} {(hour < 12 ? "AM" : "PM")}");

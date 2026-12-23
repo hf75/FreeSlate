@@ -250,6 +250,7 @@ static partial class RangeEditor
         var notes = away ? CommentEdits.Notes(sheet, range) : [];
         var sparklines = away ? RangeSparklines.Of(sheet, range) : [];
         var sizes = Sizes.Of(sheet, range);
+        var filled = away ? book.QueryTableParts.Within(sheet, range) : [];
 
         // Cells that leave their table keep its looks where all of them come from it (measured).
         if (book.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range != range && t.Range.Contains(range) && !(ReferenceEquals(sheet, target) && t.Range.Intersects(edit.Destination))))
@@ -279,6 +280,7 @@ static partial class RangeEditor
             AddMerges(target, merges);
             AddLinks(sheet, target, links, edit.Down, edit.Right);
             AddPieces(target, pieces);
+            book.QueryTableParts.Moved(filled, target);
         }
         if (gone.Count > 0)
         {
@@ -425,10 +427,17 @@ static partial class RangeEditor
         // Pivot tables all of whose cells are cleared of their contents, their filters among them, are taken away.
         var reports = what == CellClear.Formats ? [] : sheet.PivotTables.Where(t => range.Contains(t.TableRange)).ToList();
         Refuse(sheet, range, merges: true, contents: what != CellClear.Formats, reports);
+        if (what != CellClear.Formats)
+            TableEditor.Emptied(sheet, range);
         reports.ForEach(r => r.Remove());
         Overwrite(sheet, range, what);
-        if (what != CellClear.Contents)
+        if (what == CellClear.Contents)
+            sheet.Workbook.QueryTableParts.Emptied(sheet, range);
+        else
+        {
+            TableEditor.Formatted(sheet, range, null);
             Pivot.PivotFormats.Cleared(sheet, range);
+        }
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);
@@ -1175,6 +1184,7 @@ static partial class RangeEditor
         var package = book.Package;
         var names = tables.ToDictionary(t => t.Old, t => t.Name, StringComparer.OrdinalIgnoreCase);
         var renamer = new Relocation { Tables = names };
+        var made = new List<string>();
         foreach (var (table, _, name, id) in tables)
         {
             var document = package.ReadXml(table.Part!);
@@ -1203,8 +1213,14 @@ static partial class RangeEditor
             var relationship = SheetParts.Add(package, target.Part, part, PackageParts.Bytes(document), TableType, TableContentType);
             AddTablePart(target, relationship);
             book.NewTable(part);
+            made.Add(part);
         }
         book.TablesChanged();
+        for (var i = 0; i < made.Count; i++)
+        {
+            if (Array.Find(book.QueryTableParts.All, q => ReferenceEquals(q.Table, tables[i].Table)) is { } query)
+                book.QueryTableParts.Copied(query, made[i], target);
+        }
     }
 
     /// <summary>Lists a table part among the sheet's tables.</summary>

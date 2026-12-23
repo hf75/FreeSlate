@@ -324,6 +324,8 @@ static class SheetEdits
         }
         if (changed)
             book.NamesChanged();
+        if (ReferenceEquals(names, book.Names))
+            book.QueryTableParts.Parameters(rewriter.Name);
     }
 
     /// <summary>The parts of the workbook's charts.</summary>

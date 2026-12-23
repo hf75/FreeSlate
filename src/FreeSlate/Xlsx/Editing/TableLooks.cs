@@ -39,7 +39,8 @@ static class TableLooks
         if (range.Row <= first && range.LastRow >= last)
         {
             notes.Add((-1, "data", new RangeRef(first, all.Column, last, all.LastColumn), whole));
-            for (var c = from; c <= to; c++)
+            // Columns that are filled from outside keep what a refresh gives new rows (TableEditor.Formatted).
+            for (var c = from; c <= to && table.QueryTable == null; c++)
                 notes.Add((c - all.Column, "data", new RangeRef(first, c, last, c), true));
         }
         if (table.HeaderRows > 0 && range.Row <= all.Row)
@@ -106,7 +107,7 @@ static class TableLooks
         var plain = named?.Format ?? styles.CellFormat(0);
         bool Alike<T>(Func<CellFormat, T> of) => formats.TrueForAll(f => EqualityComparer<T>.Default.Equals(of(f), of(one)));
         T? Shared<T>(Func<CellFormat, T> of, T? before) where T : struct => !Alike(of) ? before : EqualityComparer<T>.Default.Equals(of(one), of(plain)) ? null : of(one);
-        var had = kept == null ? new FormatChange() : Stylesheet.Changes(kept);
+        var had = kept == null ? new FormatChange() : Stylesheet.Changes(kept, styles);
         // Lines around the column alone are none of its rows' (measured): what lies between its cells is above and below a new one.
         var inside = cells.Rows > 1 ? between.Count == 1 ? between.First() : kept?.Border?.Horizontal ?? default : default;
         var border = new CellBorder
@@ -200,7 +201,7 @@ static class TableLooks
             return;
         var column = TableEditor.Columns(root)[index];
         if ((Format(styles, column, "data") ?? Format(styles, root, "data"))?.NumberFormatCode is { } code)
-            sheet.Formatted(row, at).Style = styles.EnsureChanged(own, new FormatChange { NumberFormat = code });
+            sheet.Formatted(row, at).Style = styles.EnsureChanged(own, new FormatChange { NumberFormat = styles.Meant(code) });
     }
 
     static void Give(Table table, string part, int first, int last)
@@ -215,7 +216,7 @@ static class TableLooks
                 (style, format) = (Style(styles, root, part), Format(styles, root, part));
             if (style == null && format == null)
                 continue;
-            var change = format == null ? null : Change(format);
+            var change = format == null ? null : Change(format, styles);
             var made = new Dictionary<int, int>();
             for (var r = first; r <= last; r++)
             {
@@ -232,9 +233,9 @@ static class TableLooks
     }
 
     /// <summary>A format a table keeps as the change it makes of a cell's.</summary>
-    static FormatChange Change(DifferentialFormat format)
+    static FormatChange Change(DifferentialFormat format, Stylesheet styles)
     {
-        var change = Stylesheet.Changes(format);
+        var change = Stylesheet.Changes(format, styles);
         if (format.Font?.VerticalAlign is { } raised and not FontVerticalAlign.Baseline)
             change = change with { VerticalAlign = raised };
         if (format.Border is { } border)

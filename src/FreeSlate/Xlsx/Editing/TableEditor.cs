@@ -12,7 +12,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// Excel 16, XlsxCheck edits own/tabs…). What stands in a table's part is changed there and read again; the formulas of
 /// the workbook follow before that, while the table is still the one they name.
 /// </summary>
-static class TableEditor
+static partial class TableEditor
 {
     /// <summary>The functions of the totals row as files name them, by <see cref="TotalsFunction"/>.</summary>
     internal static readonly string[] FunctionWords = ["none", "sum", "average", "count", "countNums", "min", "max", "stdDev", "var", "custom"];
@@ -65,14 +65,18 @@ static class TableEditor
     /// Gives a column a name; one that has it already gets a number behind it (measured: Price typed over Qty makes the
     /// column Price of before Price2).
     /// </summary>
-    static void Rename(Table table, int index, string name)
+    static void Rename(Table table, int index, string name) => Rename(table, new Dictionary<int, string> { [index] = name });
+
+    /// <summary>The same for several columns, by their places.</summary>
+    static void Rename(Table table, Dictionary<int, string> given)
     {
         var columns = table.Columns;
-        var names = new Dictionary<int, string> { [index] = name };
+        var names = new Dictionary<int, string>(given);
+        var taken = given.Values.ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < columns.Count; i++)
         {
-            if (i != index && string.Equals(columns[i].Name, name, StringComparison.OrdinalIgnoreCase))
-                names[i] = RangeTables.Unique(columns[i].Name, columns.Where((_, k) => k != index && k != i).Select(c => c.Name).Append(name).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            if (!given.ContainsKey(i) && taken.Contains(columns[i].Name))
+                names[i] = RangeTables.Unique(columns[i].Name, columns.Where((_, k) => k != i && !given.ContainsKey(k)).Select(c => c.Name).Concat(names.Values).ToHashSet(StringComparer.OrdinalIgnoreCase));
         }
         var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (i, to) in names)
@@ -210,8 +214,10 @@ static class TableEditor
     /// (<see cref="RowStretch"/>), columns come and go, new rows are filled with the formulas of the calculated columns.
     /// </summary>
     /// <param name="marks">Whether formats by condition and validations follow the rows too, or stay with their cells.</param>
+    /// <param name="singles">Whether those of a single cell do so as well.</param>
+    /// <param name="conditioned">The last row formats by condition follow to, where that is not the last one of the data.</param>
     /// <returns>The places of the columns that are new.</returns>
-    static List<int> Take(Table table, RangeRef made, bool marks = true)
+    static List<int> Take(Table table, RangeRef made, bool marks = true, bool singles = false, int? conditioned = null)
     {
         var (sheet, book) = (table.Sheet, table.Sheet.Workbook);
         var (old, headers, totals) = (table.Range, table.HeaderRows, table.TotalsRows);
@@ -225,7 +231,7 @@ static class TableEditor
         {
             // Ranges in the columns the table had; where it has fewer from now on, in those it keeps (measured).
             var (from, to) = made.Columns < old.Columns ? (kept.Column, kept.LastColumn) : (old.Column, old.LastColumn);
-            var stretch = new RowStretch(sheet, from, to) { First = first, Header = old.Row, Last = last, NewFirst = first, NewLast = newLast, Marks = marks };
+            var stretch = new RowStretch(sheet, from, to) { First = first, Header = old.Row, Last = last, NewFirst = first, NewLast = newLast, Marks = marks, Singles = singles, Conditioned = conditioned };
             Follow(table, stretch, lost.Count > 0 ? TableEdits.Lost(book, [], new Dictionary<Table, HashSet<string>> { [table] = lost }) : null);
         }
         RangeEditor.Unmerge(sheet, made.Intersects);
@@ -894,6 +900,25 @@ static class TableEditor
         RangeTables.Remove(book, [table]);
         RangeEditor.Overwrite(sheet, range, CellClear.All);
         Done(sheet);
+    }
+
+    /// <summary>
+    /// Takes the tables away all of whose cells are cleared of what they hold, header and totals among them, as the Delete key
+    /// does: what names them is #REF! (measured with ClearContents and Clear; a table that keeps its totals stays one).
+    /// </summary>
+    public static void Emptied(Worksheet sheet, RangeRef range)
+    {
+        var book = sheet.Workbook;
+        var gone = book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && range.Contains(t.Range)).ToHashSet();
+        if (gone.Count == 0)
+            return;
+        foreach (var table in gone)
+        {
+            if (Filtering.Range(table) != null)
+                Filtering.Remove(table);
+        }
+        Follow(gone.First(), null, TableEdits.Lost(book, gone, []));
+        RangeTables.Remove(book, gone);
     }
 
     // ---------------------------------------------------------------- what is written and typed

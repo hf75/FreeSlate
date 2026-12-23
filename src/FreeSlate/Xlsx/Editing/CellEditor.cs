@@ -23,6 +23,7 @@ static class CellEditor
             each.Load();
         Refusals.Check(edit);
         book.Sharing(edit);
+        book.QueryTableParts.Edited(edit);
 
         Objects.LinkedTexts.Keep(book);
         var drawings = DrawingEdits.Before(edit);
@@ -279,5 +280,6 @@ static class CellEditor
         }
         if (changed)
             book.NamesChanged();
+        book.QueryTableParts.Parameters(rewriter.Name);
     }
 }

@@ -163,6 +163,7 @@ public sealed partial class Workbook
     /// <summary>Takes sheets out that nothing refers to any more.</summary>
     void Discard(IReadOnlyCollection<Worksheet> gone)
     {
+        var filling = gone.SelectMany(QueryTableParts.Filling).Distinct().ToList();
         foreach (var name in Names.Where(n => n.Sheet is { } own && gone.Contains(own)).ToList())
             Names.Remove(name.Name, name.Sheet);
         SheetsChanging();
@@ -176,6 +177,8 @@ public sealed partial class Workbook
         ExtendedNames.Sweep(this);
         TablesChanged();
         SheetsChanged();
+        FreeSlate.Xlsx.Queries.QueryTables.Left(filling);
+        QueryTableParts.Reports();
     }
 
     /// <summary>
