@@ -238,6 +238,12 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
         return made;
     }
 
+    /// <summary>
+    /// The groups as the metadata have them: their count, then each with the version of what follows, its number, name and
+    /// description, whether it lies within another and that one's number, and its place. The specification calls the numbers
+    /// texts; Excel reads sixteen bytes there, and four for a place (measured with entries of every length: the first that
+    /// Excel takes is the one with all of this).
+    /// </summary>
     internal IReadOnlyList<QueryGroup> ReadGroups(Mashup? mashup)
     {
         if (mashup?.Metadata.Text(null, "QueryGroups") is not { Length: > 0 } text)
@@ -252,7 +258,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
                 reader.ReadInt32();
                 var (id, name, description) = (new Guid(reader.ReadBytes(16)), reader.ReadString(), reader.ReadString());
                 Guid? parent = reader.ReadBoolean() ? new Guid(reader.ReadBytes(16)) : null;
-                groups.Add(new QueryGroup(this, id, name, description, parent, reader.ReadInt64()));
+                groups.Add(new QueryGroup(this, id, name, description, parent, reader.ReadInt32()));
             }
             return groups;
         }
@@ -287,7 +293,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
 /// <summary>A folder of a workbook's list of queries.</summary>
 public sealed class QueryGroup
 {
-    internal QueryGroup(WorkbookQueries queries, Guid id, string name, string description, Guid? parent, long order) =>
+    internal QueryGroup(WorkbookQueries queries, Guid id, string name, string description, Guid? parent, int order) =>
         (this.queries, Id, this.name, this.description, ParentId, Order) = (queries, id, name, description, parent, order);
 
     readonly WorkbookQueries queries;
@@ -297,7 +303,7 @@ public sealed class QueryGroup
 
     internal Guid? ParentId { get; }
 
-    internal long Order { get; }
+    internal int Order { get; }
 
     public string Name
     {

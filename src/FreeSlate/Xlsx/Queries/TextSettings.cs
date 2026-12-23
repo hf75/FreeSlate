@@ -4,26 +4,6 @@ using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Queries;
 
-/// <summary>What a column of a text file is read as.</summary>
-public enum TextColumn
-{
-    /// <summary>What it looks like: a number, a date, else a text.</summary>
-    General = 1,
-    /// <summary>As it stands.</summary>
-    Text,
-    /// <summary>A date in the order month, day, year.</summary>
-    MonthDayYear,
-    DayMonthYear,
-    YearMonthDay,
-    MonthYearDay,
-    DayYearMonth,
-    YearDayMonth,
-    /// <summary>Not at all: the column is left out.</summary>
-    Skip,
-    /// <summary>A date in the order year of the Taiwanese calendar, month, day.</summary>
-    EraMonthDay,
-}
-
 /// <summary>
 /// How a connection's text file is taken apart, as Excel's "Text Import Wizard" asks for it. A change goes into the connection
 /// at once.
@@ -122,10 +102,13 @@ public sealed class TextSettings
         }
     }
 
-    /// <summary>The number of the characters' set: 1252 for Western Europe, 65001 for UTF-8, 1200 for UTF-16, 850 for DOS.</summary>
+    /// <summary>
+    /// The number of the characters' set: 1252 for Western Europe, 65001 for UTF-8, 1200 for UTF-16, 850 for DOS. A file that is
+    /// said to be one of DOS without a number is read as one of Windows (measured).
+    /// </summary>
     public int CodePage
     {
-        get => (string?)element.Attribute("codePage") != null ? Number("codePage", 1252) : (string?)element.Attribute("fileType") switch { "mac" => 10000, "dos" => 437, _ => 1252 };
+        get => (string?)element.Attribute("codePage") != null ? Number("codePage", 1252) : (string?)element.Attribute("fileType") == "mac" ? 10000 : 1252;
         set => Change(e =>
         {
             e.SetAttributeValue("fileType", null);
@@ -155,10 +138,10 @@ public sealed class TextSettings
 
     IEnumerable<XElement> Fields => element.Elements().Where(e => e.Name.LocalName == "textFields").Elements();
 
-    /// <summary>What the columns are read as; those behind the last are <see cref="TextColumn.General"/>.</summary>
-    public IReadOnlyList<TextColumn> Types
+    /// <summary>What the columns are read as; those behind the last are <see cref="TextColumnKind.General"/>.</summary>
+    public IReadOnlyList<TextColumnKind> Types
     {
-        get => [.. Fields.Select(f => Array.IndexOf(Words, (string?)f.Attribute("type") ?? "general") is >= 0 and var at ? (TextColumn)(at + 1) : TextColumn.General)];
+        get => [.. Fields.Select(f => (string?)f.Attribute("type") is { } type && Array.IndexOf(Words, type) is >= 0 and var at ? (TextColumnKind)at : TextColumnKind.General)];
         set => SetFields(value, Widths);
     }
 
@@ -173,9 +156,9 @@ public sealed class TextSettings
         set => SetFields(Types, value);
     }
 
-    static readonly string[] Words = ["general", "text", "MDY", "DMY", "YMD", "MYD", "DYM", "YDM", "skip", "EMD"];
+    static readonly string[] Words = ["general", "text", "MDY", "DMY", "YMD", "MYD", "DYM", "YDM", "skip"];
 
-    void SetFields(IReadOnlyList<TextColumn> types, IReadOnlyList<int> widths)
+    void SetFields(IReadOnlyList<TextColumnKind> types, IReadOnlyList<int> widths)
     {
         var count = Math.Max(types.Count, widths.Count == 0 ? 0 : widths.Count + 1);
         Change(e =>
@@ -188,7 +171,7 @@ public sealed class TextSettings
             var at = 0;
             for (var i = 0; i < count; i++)
             {
-                list.Add(new XElement(main + "textField", i < types.Count && types[i] != TextColumn.General ? new XAttribute("type", Words[(int)types[i] - 1]) : null, at == 0 ? null : new XAttribute("position", at)));
+                list.Add(new XElement(main + "textField", i < types.Count && types[i] != TextColumnKind.General ? new XAttribute("type", Words[(int)types[i]]) : null, at == 0 ? null : new XAttribute("position", at)));
                 if (i < widths.Count)
                     at += widths[i];
             }

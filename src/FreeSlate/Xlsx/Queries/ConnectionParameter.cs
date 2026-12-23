@@ -21,44 +21,37 @@ public sealed class ConnectionParameter
     readonly WorkbookConnection connection;
     readonly int index;
 
-    internal ConnectionParameter(WorkbookConnection connection, int index, XElement element)
-    {
-        (this.connection, this.index) = (connection, index);
-        Name = Text(element, "name") ?? "";
-        Prompt = Text(element, "prompt");
-        SqlType = Whole(element, "sqlType") ?? 0;
-        RefreshOnChange = (string?)element.Attribute("refreshOnChange") is "1" or "true";
-        Source = (string?)element.Attribute("parameterType") switch { "value" => ParameterSource.Value, "cell" => ParameterSource.Cell, _ => ParameterSource.Prompt };
-        Cell = Text(element, "cell");
-        Value = Text(element, "string") is { } text ? CellValue.From(text)
-            : double.TryParse((string?)element.Attribute("double"), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? CellValue.From(number)
-            : Whole(element, "integer") is { } whole ? CellValue.From(whole)
-            : (string?)element.Attribute("boolean") is { } logical ? CellValue.From(logical is "1" or "true") : CellValue.Empty;
-    }
+    internal ConnectionParameter(WorkbookConnection connection, int index) => (this.connection, this.index) = (connection, index);
 
-    static string? Text(XElement element, string attribute) => (string?)element.Attribute(attribute) is { } text ? XString.Decode(text) : null;
+    /// <summary>What the part says of it now; an element that says nothing once the connection has fewer parameters.</summary>
+    XElement Now => connection.ParameterElements.ElementAtOrDefault(index) ?? new XElement("parameter");
 
-    static int? Whole(XElement element, string attribute) => int.TryParse((string?)element.Attribute(attribute), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) ? value : null;
+    string? Text(string attribute) => (string?)Now.Attribute(attribute) is { } text ? XString.Decode(text) : null;
 
-    public string Name { get; }
+    int? Whole(string attribute) => int.TryParse((string?)Now.Attribute(attribute), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) ? value : null;
+
+    public string Name => Text("name") ?? "";
 
     /// <summary>Where its value comes from.</summary>
-    public ParameterSource Source { get; private set; }
+    public ParameterSource Source => (string?)Now.Attribute("parameterType") switch { "value" => ParameterSource.Value, "cell" => ParameterSource.Cell, _ => ParameterSource.Prompt };
 
     /// <summary>What the user is asked by; null for Excel's own words.</summary>
-    public string? Prompt { get; private set; }
+    public string? Prompt => Text("prompt");
 
     /// <summary>The value that stays the same (<see cref="ParameterSource.Value"/>).</summary>
-    public CellValue Value { get; private set; }
+    public CellValue Value => Text("string") is { } text ? CellValue.From(text)
+        : double.TryParse((string?)Now.Attribute("double"), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? CellValue.From(number)
+        : Whole("integer") is { } whole ? CellValue.From(whole)
+        : (string?)Now.Attribute("boolean") is { } logical ? CellValue.From(logical is "1" or "true") : CellValue.Empty;
 
     /// <summary>The cell its value is taken from, as a formula names it (Sheet1!$C$1); null for none.</summary>
-    public string? Cell { get; private set; }
+    public string? Cell => Text("cell");
 
     /// <summary>The type the value is given to the driver in, one of ODBC's numbers; 0 where the driver decides.</summary>
-    public int SqlType { get; }
+    public int SqlType => Whole("sqlType") ?? 0;
 
     /// <summary>Whether a new value in the cell refreshes the connection.</summary>
-    public bool RefreshOnChange { get; private set; }
+    public bool RefreshOnChange => (string?)Now.Attribute("refreshOnChange") is "1" or "true";
 
     /// <summary>Has the user asked for the value each time.</summary>
     public void Ask(string? prompt = null) => Change(ParameterSource.Prompt, element => element.SetAttributeValue("prompt", prompt == null ? null : XString.Encode(prompt)));
@@ -91,19 +84,14 @@ public sealed class ConnectionParameter
         element.SetAttributeValue("cell", XString.Encode(Places.Of(sheet, new RangeRef(cell))));
     });
 
-    void Change(ParameterSource source, Action<XElement> change)
+    void Change(ParameterSource source, Action<XElement> change) => connection.Change(element =>
     {
-        connection.Change(element =>
-        {
-            var one = element.Elements().First(e => e.Name.LocalName == "parameters").Elements().Where(e => e.Name.LocalName == "parameter").ElementAt(index);
-            foreach (var attribute in new[] { "refreshOnChange", "prompt", "boolean", "double", "integer", "string", "cell" })
-                one.SetAttributeValue(attribute, null);
-            one.SetAttributeValue("parameterType", source switch { ParameterSource.Value => "value", ParameterSource.Cell => "cell", _ => null });
-            change(one);
-        });
-        var now = connection.Parameters[index];
-        (Source, Prompt, Value, Cell, RefreshOnChange) = (now.Source, now.Prompt, now.Value, now.Cell, now.RefreshOnChange);
-    }
+        var one = element.Elements().First(e => e.Name.LocalName == "parameters").Elements().Where(e => e.Name.LocalName == "parameter").ElementAt(index);
+        foreach (var attribute in new[] { "refreshOnChange", "prompt", "boolean", "double", "integer", "string", "cell" })
+            one.SetAttributeValue(attribute, null);
+        one.SetAttributeValue("parameterType", source switch { ParameterSource.Value => "value", ParameterSource.Cell => "cell", _ => null });
+        change(one);
+    });
 
     public override string ToString() => Name;
 }

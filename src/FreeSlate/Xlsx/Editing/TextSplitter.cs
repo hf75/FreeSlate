@@ -54,7 +54,7 @@ static class TextSplitter
     /// the next single one, whatever stands between, two of them being one; what follows up to the delimiter belongs
     /// to it (measured: "x,y",z split at semicolons is x,y,z).
     /// </summary>
-    static List<string> Fields(string text, TextToColumnsOptions options)
+    internal static List<string> Fields(string text, TextToColumnsOptions options)
     {
         var fields = new List<string>();
         var field = new StringBuilder();
@@ -84,7 +84,7 @@ static class TextSplitter
     }
 
     /// <summary>The parts of a text that begin at given characters, without the blanks around them.</summary>
-    static List<string> Widths(string text, IReadOnlyList<int> starts)
+    internal static List<string> Widths(string text, IReadOnlyList<int> starts)
     {
         // The first part begins with the text, whatever the first place named (measured: 2, 4 cut abcdef into ab, cd, ef).
         int[] from = [.. starts.Prepend(0).Where(s => s >= 0).Distinct().Order()];
@@ -94,7 +94,7 @@ static class TextSplitter
         return fields;
     }
 
-    static void Enter(Worksheet sheet, int row, int column, string text, TextColumnKind kind, TextToColumnsOptions options)
+    internal static void Enter(Worksheet sheet, int row, int column, string text, TextColumnKind kind, TextToColumnsOptions options)
     {
         var book = sheet.Workbook;
         var culture = book.Culture;
@@ -220,8 +220,9 @@ static class TextSplitter
         }
         if (parts[order.IndexOf('d')].Length > 2 || !named && parts[order.IndexOf('m')].Length > 2)
             return null;
-        // Years of two digits are those from 1930 to 2029, as in a date typed.
-        var full = values['y'] >= 100 ? values['y'] : values['y'] < 30 ? 2000 + values['y'] : 1900 + values['y'];
+        // Years of two digits are those from 1930 to 2029, as in a date typed; read from a file those from 1950 to 2049 (measured).
+        var early = Culture.EarliestYear == 0 ? 1930 : Culture.EarliestYear;
+        var full = values['y'] >= 100 ? values['y'] : values['y'] < early - 1900 ? 2000 + values['y'] : 1900 + values['y'];
         return Serial(full, values['m'], values['d']) is { } value ? (value, named ? EntryShape.DayMonthYear : EntryShape.Date) : null;
 
         CellValue? Serial(int y, int m, int d) =>

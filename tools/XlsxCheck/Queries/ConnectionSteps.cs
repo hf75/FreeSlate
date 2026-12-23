@@ -78,7 +78,7 @@ sealed class ConnectionSteps : SmallSteps
         var one = book.Connections.Add("Text", ConnectionKind.Text, @"C:\data\one.txt");
         var text = one.Text!;
         (text.Tab, text.Semicolon, text.Other, text.Quote, text.FirstRow, text.CodePage, text.DecimalSeparator, text.ThousandsSeparator) = (false, true, '|', '\'', 3, 65001, ",", ".");
-        text.Types = [TextColumn.Text, TextColumn.DayMonthYear, TextColumn.Skip];
+        text.Types = [TextColumnKind.Text, TextColumnKind.DayMonthYear, TextColumnKind.Skip];
         Is("a text file", "C:\\data\\one.txt False True | ' 3 65001 , . Text,DayMonthYear,Skip", $"{text.File} {text.Tab} {text.Semicolon} {text.Other} {text.Quote} {text.FirstRow} {text.CodePage} {text.DecimalSeparator} {text.ThousandsSeparator} {string.Join(',', text.Types)}");
         text.Delimited = false;
         text.Widths = [5, 3];

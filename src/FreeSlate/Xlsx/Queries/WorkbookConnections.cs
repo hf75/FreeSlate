@@ -88,6 +88,12 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
     /// </summary>
     public IList<IConnectionSource> Sources { get; } = [];
 
+    /// <summary>
+    /// Asks the user for the value of a parameter that says so (<see cref="ParameterSource.Prompt"/>); null for an answer
+    /// that was refused, which ends the refresh. Without it such a connection cannot be refreshed.
+    /// </summary>
+    public Func<ConnectionParameter, CellValue?>? Ask { get; set; }
+
     internal WorkbookConnection? Find(int id) => Array.Find(All, c => c.Id == id);
 
     /// <summary>
