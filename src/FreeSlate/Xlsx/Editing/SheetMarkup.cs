@@ -22,6 +22,9 @@ static partial class SheetMarkup
         /// <summary>Formats by condition.</summary>
         Conditions = 1,
 
+        /// <summary>Formats by condition of the sheet's own cells, without those of parts of pivot tables.</summary>
+        OwnConditions = 8,
+
         /// <summary>Validations.</summary>
         Validations = 2,
 
@@ -55,7 +58,7 @@ static partial class SheetMarkup
                 "protectedRanges" when edited => e => Sqrefs(e, "protectedRange", sheet, edit),
                 "scenarios" when edited => e => Scenarios.Moved(e, sheet, edit),
                 "dataValidations" when (kinds & Kinds.Validations) != 0 => e => Validations(e, sheet, edit, rewriter),
-                "conditionalFormatting" when (kinds & Kinds.Conditions) != 0 => e => Conditions(e, sheet, edit, rewriter),
+                "conditionalFormatting" when (kinds & Kinds.Conditions) != 0 || (kinds & Kinds.OwnConditions) != 0 => e => Rewritten(e, kinds) ? Conditions(e, sheet, edit, rewriter) : null,
                 "extLst" => e => Extensions(e, sheet, edit, rewriter, kinds) ? [e] : null,
                 _ => null,
             };
@@ -69,6 +72,9 @@ static partial class SheetMarkup
         }
         return changed;
     }
+
+    /// <summary>Whether a format by condition is one of the kinds an edit rewrites.</summary>
+    static bool Rewritten(XElement format, Kinds kinds) => (kinds & Kinds.Conditions) != 0 || (kinds & Kinds.OwnConditions) != 0 && (string?)format.Attribute("pivot") is not ("1" or "true");
 
     internal static XElement? Parse(string markup)
     {
@@ -503,7 +509,7 @@ static partial class SheetMarkup
     static bool Extensions(XElement list, Worksheet sheet, CellEdit edit, ReferenceRewriter rewriter, Kinds kinds)
     {
         var changed = false;
-        foreach (var format in list.Descendants().Where(e => (kinds & Kinds.Conditions) != 0 && e.Name.LocalName == "conditionalFormatting" && e.Name.NamespaceName.Contains("2009", StringComparison.Ordinal)).ToList())
+        foreach (var format in list.Descendants().Where(e => e.Name.LocalName == "conditionalFormatting" && Rewritten(e, kinds) && e.Name.NamespaceName.Contains("2009", StringComparison.Ordinal)).ToList())
         {
             var sqref = Children(format, "sqref").FirstOrDefault();
             if (sqref == null || !RangeRef.TryParseList(sqref.Value, out var ranges) || ranges.Count == 0)

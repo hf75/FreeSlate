@@ -42,6 +42,7 @@ public sealed partial class Worksheet
                 rules[i].Rule.SetAttributeValue("priority", (Of(rules[i].Rule) + 1).ToString(CultureInfo.InvariantCulture));
         }
         rules[at].Rule.SetAttributeValue("priority", priority.ToString(CultureInfo.InvariantCulture));
+        Pivot.PivotConditions.Renumber(this, p => p == format.Priority ? priority : p >= priority ? p + 1 : p);
         foreach (var (section, root) in rules.Select(r => (r.Section, r.Root)).Distinct().ToList())
             Store(section, root);
         MarkupChanged();
@@ -51,7 +52,7 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// Gives a rule other cells (Excel's "Applies to"), one range or several ("A1:A9,C1:C9"). Its formulas read from the new first cell as they read from the old one
-    /// (measured: A1=C1 of A1:A5 given to B3:B6 is B3=D3); its place in the order stays.
+    /// (measured: A1=C1 of A1:A5 given to B3:B6 is B3=D3); its place in the order stays. A rule of a pivot table takes other values of the table.
     /// </summary>
     /// <returns>The rule as it stands now.</returns>
     public ConditionalFormat SetConditionalRanges(ConditionalFormat format, string ranges)
@@ -60,6 +61,11 @@ public sealed partial class Worksheet
         foreach (var range in cells)
             Checked(range);
         var rules = Managed(format, out var at);
+        // A rule of a pivot table is one for parts of it: it goes to other values of the table and not to cells beside them, one of
+        // the sheet does not go to values of a table (measured: p34, "other cells of the table" and those after it).
+        var table = Pivot.PivotConditions.Of(this, cells);
+        if (OfTable(rules[at].Format) != (table != null))
+            throw new InvalidOperationException(Refusals.Pivot);
         var (from, to) = (new CellRef(format.Ranges.Min(r => r.Row), format.Ranges.Min(r => r.Column)), new CellRef(cells.Min(r => r.Row), cells.Min(r => r.Column)));
         var where = SheetMarkup.Sqref(cells);
         var rule = rules[at].Rule;
@@ -71,19 +77,25 @@ public sealed partial class Worksheet
                 value.Value = FormulaText.At(new Formula(value.Value, from.Row, from.Column), to.Row, to.Column);
         }
         // The two parts of a data bar go together, and both leave the rules they stood with.
-        var parts = Twins(rules, at).Select(i => (rules[i].Rule, rules[i].Format, rules[i].Section, rules[i].Root)).ToList();
-        foreach (var (element, holder, section, root) in parts)
+        var parts = Twins(rules, at).Select(i => (rules[i].Rule, rules[i].Section, rules[i].Root)).ToList();
+        if (table != null)
+            Pivot.PivotConditions.Remove(this, rule);
+        foreach (var (element, section, root) in parts)
         {
             element.Remove();
             Store(section, root);
         }
-        foreach (var (element, _, _, _) in parts)
+        foreach (var (element, _, _) in parts)
         {
-            if (element.Name.NamespaceName != SheetSections.X14)
-                PutRule(element, where);
+            if (element.Name.NamespaceName == SheetSections.X14)
+                SheetSections.ChangeExtension(this, ConditionExtension, "conditionalFormattings", list => PutExtended(list, element, where, table != null));
+            else if (table != null)
+                PutPivot(element, where);
             else
-                SheetSections.ChangeExtension(this, ConditionExtension, "conditionalFormattings", list => PutExtended(list, element, where));
+                PutRule(element, where);
         }
+        if (table != null)
+            Pivot.PivotConditions.Given(table, cells, format.Priority, rule.Name.NamespaceName == SheetSections.X14 ? (string?)rule.Attribute("id") : null, format.Rule.Kind == ConditionKind.Top);
         MarkupChanged();
         Touch();
         return ConditionalRules.First(r => r.Priority == format.Priority && r.Ranges.SequenceEqual(cells));
@@ -95,8 +107,11 @@ public sealed partial class Worksheet
     {
         var rules = Managed(format, out var at);
         var first = CheckRule(rule, format.Ranges);
+        var table = !OfTable(rules[at].Format) ? null : Pivot.PivotConditions.Of(this, format.Ranges) ?? throw new InvalidOperationException(Refusals.Pivot);
         Take(rules, at);
-        WriteRule(rule, first, SheetMarkup.Sqref(format.Ranges), format.Priority);
+        var id = WriteRule(rule, first, SheetMarkup.Sqref(format.Ranges), format.Priority, table != null);
+        if (table != null)
+            Pivot.PivotConditions.Given(table, format.Ranges, format.Priority, id, rule.Kind == ConditionKind.Top);
         MarkupChanged();
         Touch();
         return ConditionalRules.Last(r => r.Priority == format.Priority && r.Ranges.SequenceEqual(format.Ranges));
@@ -118,6 +133,8 @@ public sealed partial class Worksheet
         return rules;
     }
 
+    static bool OfTable(XElement format) => (string?)format.Attribute("pivot") is "1" or "true";
+
     static string? CellsOf(XElement format) => (string?)format.Attribute("sqref") ?? format.Elements().FirstOrDefault(e => e.Name.LocalName == "sqref")?.Value;
 
     /// <summary>The places of a rule's elements: a data bar has one in each part of the markup, tied together by an id.</summary>
@@ -131,6 +148,8 @@ public sealed partial class Worksheet
 
     void Take(List<(XElement Rule, XElement Format, SheetSection Section, XElement Root)> rules, int at)
     {
+        if (OfTable(rules[at].Format))
+            Pivot.PivotConditions.Remove(this, rules[at].Rule);
         foreach (var place in Twins(rules, at))
         {
             rules[place].Rule.Remove();

@@ -67,7 +67,8 @@ areas:
         description: >-
           The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the
           content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm,
-          .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats and not part of this catalog.
+          .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats, whose records are not part of this catalog
+          (see `package.xls`).
         priority: P0
         difficulty: 2
         status: done
@@ -75,6 +76,39 @@ areas:
           Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save).
           Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files;
           .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+
+      - id: package.xls
+        title: Workbooks from before Excel 2007 (.xls)
+        description: >-
+          The binary files of Excel 2 to 2003, opened like any other workbook: BIFF8 (Excel 97 to 2003), BIFF5 (Excel
+          5.0 and 95), and the single sheets and workbooks of Excel 2, 3 and 4 (BIFF2 to BIFF4), which are streams of
+          records without a compound file around them.
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          One reader for all versions (Xls/XlsReader, FormulaDecoder), which makes the parts of a package of them
+          (XlsxParts): cells, formulas with shared, array and table formulas, names and references to other sheets
+          and files, formats, the palette, sizes, views, page setup, code pages, protection and files encrypted with
+          XOR or RC4, filters, validations, conditional formats, links, macro sheets and dialogs; drawings of Office Art
+          and the objects of Excel 5.0, notes, form controls, embedded objects and pictures (Xls/Drawings), charts and
+          chart sheets (Xls/Charts). `WorkbookFormat.OlderExcel` tells a file older than Excel 97; those are read, not
+          written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the
+          engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
+          and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the
+          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts, ActiveX controls (kept
+          as pictures).
+        office: >-
+          Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
+          of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
+          840 are alike in every respect the check knows, 2,876,634 of 2,887,503 cells; of 291 workbooks Excel saved
+          for Excel 5.0 and 95 273 files and 110,300 of 110,317 cells. Drawings and charts, whose markup is compared
+          piece by piece: 708 of 879 anchors, 242 of 252 controls, 33 of 40 embedded objects and 74 of 138 charts
+          alike. Today's Excel opens no file of Excel 2, 3 and 4 (its file block, left as it is) but still hands out
+          sheets in these formats to programs that link to them: of 453 such sheets 438 each (Excel 4 and
+          Excel 3) and of 459 443 (Excel 2) read alike. Excel opens 439 packages made of old files with drawings
+          without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
+          one was at hand.
 
       - id: package.mce
         title: Markup compatibility and extension lists
@@ -321,9 +355,19 @@ areas:
         elements: [x:fileSharing, x:fileVersion, x:fileRecoveryPr, xlwcv:version, x15ac:absPath]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          ReadOnlyRecommended, ReserveWriting with a password and the name of who keeps the file, CheckWriting for
+          hashes of every kind, IsFinal, SavedWith (program, version, build) and WasRepaired; the program asks before
+          it lets the user edit, the engine refuses nothing (Workbook.WriteReservation.cs). Script make/36-sharing,
+          steps in RuleSteps. The compatibility version and the path are kept.
+        office: >-
+          A password is written as SHA-512 with 100,000 rounds; MD5, SHA-1, SHA-256, SHA-384 and SHA-512 are read, with
+          and without a salt, and the old hash of 16 bits in either case. Where a file has both kinds the newer one
+          counts; one of a kind Excel does not know (RIPEMD-160) makes every password wrong. A recommendation alone is
+          DocSecurity 2 in the file's properties. A workbook marked as final has the property _MarkAsFinal and says so
+          in its status, in the user's language; both go when it is final no more. An empty password given to SaveAs
+          takes the reservation away.
 
       - id: workbook.externalLinks
         title: Links to other workbooks
@@ -373,9 +417,17 @@ areas:
         elements: [x:functionGroups, x:functionGroup]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          Workbook.FunctionGroups names the workbook's own groups, DefinedName.FunctionGroup the one a function of a
+          macro sheet is in; functions the application registers are listed in one of Excel's groups or in one of its
+          own (RegisterFunction, FunctionDescription.Group). Excel shows groups for functions of macro sheets alone,
+          and the list itself is kept as it is.
+        office: >-
+          Excel's groups have the numbers 0 (All) to 19 (Azure Machine Learning), 17 being Compatibility and 18 Web;
+          the workbook's own follow the number the file gives for Excel's, 16 where it gives none. Without the list
+          every number means All. Excel 16 writes no own groups any more: it saves their functions as user defined (14)
+          and leaves the list out. A name marked as a function makes a file without macros unreadable to it.
 
       - id: workbook.smartTags
         title: Smart tags
@@ -988,11 +1040,18 @@ areas:
         elements: [x:tableStyles, x:tableStyle, x:tableStyleElement]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           The styles of tables and pivot tables are drawn from the built-in ones, taken from presetTableStyles.xml of
-          ECMA-376 Part 1, and from the workbook's own (measured, tests/corpus/xlsx/print). Making own styles through
-          the API is still to do.
+          ECMA-376 Part 1, and from the workbook's own. AddTableStyle makes one, empty or as a copy, TableStyle.Format
+          gives each of the 28 parts its format and SetStripeSize the stripes their sizes, DefaultTableStyle and
+          DefaultPivotStyle say what new ones get, DeleteTableStyle takes one away (Workbook.TableStyles.cs). Script
+          make/35-table-styles, print/c-ownstyles.
+        office: >-
+          Parts take fills, font styles, colors and lines, no typeface, size or diagonal; stripes are 1 to 9 rows or
+          columns. A deleted style leaves its tables with the workbook's usual one, and where it was the usual one that
+          is TableStyleMedium2 or PivotStyleLight16 again. In pivot tables rows of subtotals and items lie over the
+          columns of subtotals. Excel takes the name of one of its own styles for a new one, which the engine refuses.
 
       - id: style.colors
         title: Indexed, theme and custom colors
@@ -1207,9 +1266,18 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16
-          does (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule
-          that holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id.
+          ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does
+          (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that
+          holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id. Rules one by one:
+          RemoveConditionalFormat, MoveConditionalFormat, SetConditionalRanges, ReplaceConditionalFormat (scripts
+          make/34-rules and p34-pivot-rules). Rules that name other sheets stand in the extensions and go along with
+          copied cells.
+        office: >-
+          A rule that names another sheet, and one that looks for a text a formula gives, stands in the extensions
+          alone, with its look in it; the name of its own sheet is dropped. A rule moved to a place gets that number,
+          and those from it on count one more; one given other cells keeps its place, its formulas read from the new
+          first cell. Cells covered by a merge show what its first cell shows. A rule of a pivot table goes to other
+          values of the table and to no cells beside it, one of the sheet to no values of a table.
 
       - id: conditional.conditions
         title: Cell value, formula, text and date rules
@@ -1232,11 +1300,17 @@ areas:
         elements: [x:cfRule, x14:cfRule]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate
-          values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are
-          not yet counted as Excel counts them.
+          values, decided once for drawing, printing, filters and DisplayFormat (Painting/SheetConditions.cs,
+          CountedValues.cs) and held against Range.DisplayFormat (questions/conditions). A window of 50 rows over
+          100,000 cells is there after 8 to 36 ms, with patterns among the texts after 130 ms.
+        office: >-
+          Duplicates are what COUNTIF finds of a cell's value: numbers to 15 digits together with texts that read as
+          numbers, texts in either case, * and ? and ~ in a text as patterns, texts of more than 255 characters whole,
+          errors by their kind, logical values apart from their names; empty texts count as one text, empty cells not
+          at all. Percent of small ranges round down, one at least.
 
       - id: conditional.colorScales
         title: Color scales
@@ -1273,9 +1347,12 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/
-          ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without
-          their values and icons mixed from several sets print too.
+          The specifications name the sets but contain no artwork, so the icons are drawn anew
+          (Xlsx/Printing/ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed
+          sets, sets without their values and icons mixed from several sets print too. IconSetLook.Picks mixes icons
+          and "no icon" through the interface.
+        office: >-
+          Picked icons stand in the extensions alone, each with its set and number; a mixed set cannot be reversed.
 
   - id: validation
     title: Data validation
@@ -1345,11 +1422,17 @@ areas:
                    x:colorFilter, x:iconFilter, x14:customFilters, x14:customFilter, x14:filter, x14:iconFilter]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           ColumnFilter: values, dates by year to second, comparisons with wildcards, top and bottom, above average,
-          periods, cell and font colors; AdvancedFilter with a criteria range. Filtering by the icons of conditional
-          formats is still to do.
+          periods, cell and font colors, icons and "no icon" (WithIcon, WithoutIcon); AdvancedFilter with a criteria range. Questions
+          in questions/filter.
+        office: >-
+          Filters by color go by what conditional formats show over a cell's own format, color scales among them, not
+          by the colors of number formats and table styles. An icon is one set's and number's, as it is shown: reversed
+          sets count by the picture, picked icons by the set they were picked from, and the first icon rule that holds
+          decides. No icon is written without its number; sets of Excel 2010 stand in alternate content. Pivot tables
+          cannot be filtered so.
 
       - id: filter.sortState
         title: Sort state
@@ -1359,10 +1442,13 @@ areas:
         elements: [x:sortState, x:sortCondition, x14:sortCondition]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Worksheet.Sort by values, colors, custom lists and with case, and the state it writes. Sorting by the icons
-          of conditional formats is still to do.
+          Worksheet.Sort by values, colors, icons (SortOn.Icon), custom lists and with case, and the state it
+          writes. Questions in questions/sort.
+        office: >-
+          Sorts by color and icon go by what is shown, as filters do. With an icon of the sets of Excel 2010 all
+          conditions stand in the newer markup; an icon no cell shows leaves the order and is written all the same.
 
       - id: filter.richValues
         title: Filters and sorts on rich value fields
@@ -1399,7 +1485,13 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Table.StyleName and the switches for stripes and columns, drawn as Excel draws them.
+          Table.StyleName and the switches for stripes and columns, drawn as Excel draws them. Formats a table keeps
+          for its data, headers and totals (Editing/TableLooks.cs) are noted when whole columns get them and given to
+          rows, columns and totals that come later (script make/35-table-styles).
+        office: >-
+          A table notes what the cells of a column have in common when the whole column is given a format, or when it
+          is made of formatted cells; where cells differ in something the earlier note of it stays. A new row takes the
+          row above and lays the note over it; a total that is no count takes the column's number format.
 
       - id: table.formulas
         title: Calculated columns and totals
@@ -1432,7 +1524,22 @@ areas:
         status: done
         strategy: >-
           Worksheet.AddPivotTable and PivotTable with its fields and items; made, moved between axes, renamed and
-          deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`).
+          deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`). The options of Excel's dialogs and
+          object model are properties of PivotTable, PivotField, PivotItem and PivotCache (their files
+          `*.Options.cs`), read, set and acted on by the layout, the drawing and the pages. Commands: PlaceFields,
+          SetSource, SetCache, ShowFilterPages, ListFormulas, ShowDetails, ShowDetail, ClearFilters; the cells of a
+          table's parts are its RowRange, ColumnRange, DataRange, DataLabelRange and FilterRange and the LabelRanges
+          and DataRanges of its fields and items. Held against Excel by the scripts p1 to p14 of questions/make. Not
+          offered: the automatic formats of old versions (`Format(xlReport…)`), the small grid, a default form for new
+          fields.
+        office: >-
+          Clearing a range that holds a whole table with its filters takes the table away, a part of it is refused.
+          The classic layout keeps room for fields to come: 14 by 7 cells for a table without any. One table given
+          another source keeps its calculated fields, groups and the settings of the items the source still has, and
+          forgets the other items but those of a field with calculated items; the tables it shared its cache with
+          stay. Slicers and timelines of its own go along, those that connect it to other tables refuse the new
+          source. The filter pages of a field are a sheet for each item before the table's own, the last item first,
+          named after it ("(2)" where the name is taken), with the table at A1.
 
       - id: pivot.layout
         title: Report layout
@@ -1445,7 +1552,20 @@ areas:
         status: done
         strategy: >-
           Pivot/PivotLayout lays a report out from its cache in compact, outline and tabular form, held against Excel
-          for 221 tables, cell by cell.
+          for 221 tables, cell by cell, with labels merged or repeated, the classic layout and the widths of the
+          columns (`XlsxCheck pivot looks`: 218 of the 221 tables look as Excel's, 4 of 19,149 cells and 1 of 1,038
+          columns do not). Where the values come from is apart (Pivot/PivotAnswers): records are grouped and summed up
+          by the layout itself, a data model gives items and values. Printing/PivotPages adds what reports do to
+          printed pages (tests/corpus/xlsx/print/c-pivotprint, c-pivotpages, c-pivotbreaks). Still to do: reports that
+          mix compact fields with tabular ones around them show the rows of the innermost field bold in Excel's light
+          styles.
+        office: >-
+          Page breaks after items: a page ends after each item of the field with its total and blank line, on fitted
+          sheets, too; an item that takes a single row ends no page, and from there on none ends in the whole table. A
+          break directly below another table's is left out. A page that begins inside items repeats their labels in
+          its first row, those of the column fields in its first column, not in compact form. Tables whose headers are
+          print titles give them to the sheet only once they were laid out since the file was opened, and only where
+          the sheet has no titles of its own.
 
       - id: pivot.values
         title: Summaries and show-values-as
@@ -1472,10 +1592,21 @@ areas:
                    x:chartFormat, x:pivotSelection, x14:pivotArea]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Kept, and the cells keep their formats; a report laid out anew does not take the formats of pivot areas
-          yet.
+          PivotArea names the parts of a table as Excel's areas do: fields and items, data fields, labels, values or
+          both, subtotals, grand totals, captions, filters, the corner. PivotTable.Format gives a part a format,
+          formats given to cells of a report become formats of its parts, and every layout puts them on the cells the
+          parts then have (Pivot/PivotReport, PivotFormats). Measured with 56 tables (`XlsxCheck pivotareas`: 4,289
+          answers as Excel's, 22 otherwise) and the scripts p1 to p10 of questions/make. Still to do: a few numeric
+          formats of heading cells. The formats of a pivot chart's series are kept (chart.pivot).
+        office: >-
+          Every call that formats cells adds formats at the end of the list with the one property it names; later ones
+          win property by property, and an older one goes when its area lies inside the new one's and the new one
+          names all it had. ClearFormats on one cell of a report forgets the formats of all its parts. A field moved
+          to another axis keeps its formats, one taken off the table loses them. A border stands around each
+          contiguous block of cells of its area. The session keeps the format of an item with its total as one area,
+          the file as that of the total alone, so the engine writes two.
 
       - id: pivot.conditionalFormats
         title: Conditional formats on pivot areas
@@ -1484,9 +1615,17 @@ areas:
                    x14:conditionalFormat, x14:pivotAreas]
         priority: P2
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Shown by the ranges the file gives; a report laid out anew does not move them yet.
+          Rules given to a report's cells follow its layout with their scope: the cells alone, all cells of the same
+          fields, all of the data field. PivotTable.Conditions lists them, AddConditionalFormat and SetConditionScope
+          make and change them, and both the sheet's rule and the table's list are written (Pivot/PivotConditions).
+          Measured by the scripts p4 and p12 of questions/make. Decided: rules marked for pivot tables that no table
+          lists go with the next layout.
+        office: >-
+          A rule on cells of the values becomes one of the report, one on labels or on both stays an ordinary rule of
+          the range. A rule is given to one range of the report at a time. Copies of a table on its filter pages have
+          none.
 
       - id: pivot.cache
         title: Pivot cache definition
@@ -1541,7 +1680,12 @@ areas:
         difficulty: 4
         status: partial
         strategy: >-
-          Calculated fields and items are made and calculated. Members and sets of OLAP sources are kept.
+          Calculated fields and items are made and calculated, and listed on a sheet as Excel does
+          (PivotTable.ListFormulas). Members and sets of OLAP sources are kept.
+        office: >-
+          A field with calculated items keeps the items its source no longer has; with the cache told to keep none
+          (PivotCache.MissingItemsLimit 0) a formula that counts one reads #NAME? in its place. Such a field is
+          refused as a filter.
 
       - id: pivot.filters
         title: Pivot filters and sorting by value
@@ -1635,9 +1779,18 @@ areas:
         elements: [x:consolidation, x:pages, x:page, x:pageItem, x:rangeSets, x:rangeSet]
         priority: P3
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Shown with the cells and records the file has; a refresh is still to do.
+          PivotCache.Ranges with their filter items, SetSource for several PivotRange, and Worksheet.AddPivotTable
+          over them; made, refreshed, and followed when sheets are renamed and rows and columns inserted
+          (Pivot/PivotCache.Ranges). Measured by the script p9 of questions/make. Ranges of other workbooks are kept
+          with their records and not refreshed.
+        office: >-
+          A record for each cell right of the first column and below the first row, blank ones included; the fields
+          are called row, column, value and page1 to page4 in the user's language ("Zeile", "Spalte", "Wert",
+          "Seite1"). The value field is summed where all cells are numbers or blank, else counted. A refresh is
+          refused where a sheet or a table is gone. Excel sorts the ranges by name but hands out their filter items by
+          place, so they may end at the wrong range; the engine keeps them together.
 
       - id: pivot.olap
         title: OLAP hierarchies, measures and KPIs
@@ -1654,7 +1807,9 @@ areas:
         priority: P3
         difficulty: 4
         status: partial
-        strategy: Cached results only; live queries go through the data model seam.
+        strategy: >-
+          Shown with the cells the file has. A layout takes items and values of a cache without records from
+          Workbook.PivotAnswers (Pivot/PivotAnswers): the seam for the data model.
 
       - id: pivot.whatIf
         title: What-if analysis on OLAP pivot tables
@@ -1676,9 +1831,20 @@ areas:
                    x15:pivotTableReference]
         priority: P3
         difficulty: 3
-        status: todo
+        status: partial
         strategy: >-
-          Kept when the workbook is saved.
+          Workbook.SheetlessPivotTables reads them; their cells stand on a sheet of their own that is none of the
+          workbook's, made of the lines and the values the part keeps, and charts show the values they hold
+          (Pivot/PivotAnswers, SheetlessCharts, `XlsxCheck small pivot`). With something that calculates the values
+          (Workbook.PivotAnswers) or with records in the cache they are laid out anew, their values kept and their
+          charts given them; Excel opens such a file and shows the chart with the new values. Still to do: making
+          them, and calculating their values from the data model.
+        office: >-
+          Excel makes one for a chart on the data model that has no table on a sheet; for a cache of a range it
+          refuses a chart without a table. The workbook names the part in x15:pivotTableReferences and its cache in
+          x15:pivotCaches, the values are a row for each line of rowItems with a cell for each of colItems, and the
+          chart names the table in c15:pivotSource and holds the values as literals: a series for each column but the
+          totals.
 
   - id: external
     title: External data
@@ -1776,10 +1942,16 @@ areas:
                    x16:modelTimeGroupings, x16:modelTimeGrouping, x16:calculatedTimeColumn]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables.
-          Refreshing belongs to the connection seam.
+          Read with the model and written from it in one step (Model/ModelParts): the list of its tables, the active
+          relationships, the connection each table is filled by (ranges and tables of the workbook with their hidden
+          `_xlcn.` names, queries, tables without a source) and the one pivot tables reach the model by. Whatever says
+          what it said before stays as it is; time groupings stay as long as their columns are there. What Power Pivot
+          keeps in customXml is the state of its window and stays untouched.
+        office: >-
+          Excel opens a workbook only if every table of its model has a connection, also one no rows come from
+          (measured: it then gives the table one of type 104 called "Connection").
 
       - id: external.surveys
         title: Surveys and forms
@@ -2275,11 +2447,16 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and
-          Excel share (d-objects) and the values of their cells, hidden rows and columns left out unless the chart
-          shows them (d-charts). AddChart and Chart make and change them. Slicers and timelines are drawn by the
-          sheet's own painter (pivot.slicers, pivot.timelines) and written with a shape for programs that do not know
-          them, whose words are the engine's own.
+          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the values of their
+          cells and the rules of Excel's own pages (PresentationContext.Excel: `chart.ex`, `chart.analysis`,
+          `chart.line`), hidden rows and columns left out unless the chart shows them (d-charts). AddChart and
+          Chart make and change charts of all kinds; Chart.MoveTo and MoveToNewSheet take one to another sheet
+          or to a sheet of its own. Slicers and timelines are drawn by the sheet's own painter (pivot.slicers,
+          pivot.timelines) and written with a shape for programs that do not know them, whose words are the
+          engine's own.
+        office: >-
+          A chart of the newer kinds stands in mc:AlternateContent with a text box as fallback. Printed charts
+          are laid out anew at the size they have on paper: letters keep their points, edges fall on 1/600 inch.
 
       - id: drawing.contentParts
         title: Ink and other content parts
@@ -3055,7 +3232,15 @@ areas:
         priority: P1
         difficulty: 2
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.part`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.part`. Chart makes and changes the part (Xlsx/Charts,
+          scripts 11 to 13, 37 to 39 of XlsxCheck make); an extension and what the interface does not know stay
+          as they are. Style and color parts are kept, and written only for the newer kinds, whose files Excel
+          refuses without them (the least that it takes: `chart.ex`).
+        office: >-
+          A chart made from one empty cell has no series: a title without text, no legend, axes without a
+          format; surface and stock charts are refused. The first series that is added has the kind the chart
+          was made with.
 
       - id: chart.data
         title: Series and data caches
@@ -3076,8 +3261,20 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells instead of the
-          caches.
+          Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells
+          instead of the caches (ChartValues). When a workbook is saved, ChartCaches writes what charts keep of
+          their cells anew where cells changed, also through calculation, on sheets, chart sheets and in groups;
+          all other parts stay byte for byte. ChartCut cuts a selection into names, categories and series (1,707
+          selections as in Excel). AllSeries, Filtered, FilterCategory, FilteredCategories, ShowsSeriesNames,
+          ShowsCategoryNames and CategoryNameLevel leave series and categories out as the button beside a chart
+          does. Held against Excel by script 38.
+        office: >-
+          A cache counts the cells that show and says the format of the second of them; a point with another
+          format says its own. Empty cells have no point, texts count as 0, TRUE as 1, #N/A stands, other errors
+          are 0. Names with a text among them make a strCache, several lines of names a multiLvlStrCache,
+          innermost first. Cells that went leave #REF! and a single 1. One row or column: what stands before the
+          last run of one sort is the name. Blocks: the empty corner tells the names, and the rows are the
+          series where the block is not higher than wide. At most 255 series: 256 columns are refused.
 
       - id: chart.barColumn
         title: Bar and column charts
@@ -3087,7 +3284,14 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.barColumn`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.barColumn`; on sheets also the lines between stacked bars
+          (ChartGroup.SeriesLines) and the steps of a horizontal axis as on Excel's pages. ChartGroup.GapWidth,
+          Overlap, GapDepth, SeriesLines, ChartSeries.Shape.
+        office: >-
+          Series lines go from edge to edge, pass over blanks and follow parts below zero. A legend lists
+          clustered bars from the last to the first, but in their order where the axis of categories is
+          reversed.
 
       - id: chart.line
         title: Line charts
@@ -3097,7 +3301,15 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.line`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.line`; on sheets the lines of the axes lie under the series,
+          and drop lines, high-low lines and up/down bars over them, and a point's own marker and segment are
+          drawn. ChartGroup.UpDownBars, UpBarLook, DownBarLook, HighLowLines, DropLines; ChartPoint.Marker,
+          MarkerSize, MarkerLook.
+        office: >-
+          New up/down bars have a gap of 150, white with a line of 15 % and dark of 65 %. Lines and bars that a
+          kind has none of are passed over in silence. A label stands half a marker (5 pt where nothing is said)
+          further from its point than from a bar.
 
       - id: chart.pie
         title: Pie and doughnut charts
@@ -3108,7 +3320,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.pie`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.pie`. ChartGroup.Split (PieSplit), SecondPlotSize,
+          SeriesLines, ChartPoint.InSecondPlot, Explosion. The slice that stands for the second pie is named
+          "Andere" in German, "Other" else (not measured in English).
+        office: >-
+          A second pie that Excel divides by itself takes the last third of the points, rounded up; the file
+          then says no splitType.
 
       - id: chart.area
         title: Area charts
@@ -3117,7 +3335,9 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.area`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.area`; on sheets also drop lines, from the highest point to
+          the axis.
 
       - id: chart.scatterBubble
         title: Scatter and bubble charts
@@ -3127,7 +3347,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.scatterBubble`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.scatterBubble`; on sheets a text among the x values and the
+          labels of axes inside the plot as on Excel's pages. ChartGroup.SizesAreWidths, ShowsNegativeBubbles,
+          BubbleScale; HorizontalErrorBars.
+        office: >-
+          With a text among the x values the points stand at 1, 2, 3 and their labels say what the cells say.
+          Labels stand beside an axis that crosses inside the plot. A bubble chart without sizes keeps ones.
 
       - id: chart.radar
         title: Radar charts
@@ -3171,7 +3397,15 @@ areas:
         priority: P1
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.axes`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.axes`; on sheets an axis of powers is crossed at 1, keeps
+          the room of a number one power below its first, and a horizontal axis has steps of 3.78 font sizes at
+          least. ChartAxis: Kind, BaseUnit, MajorTimeUnit, MinorTimeUnit, LabelOffset, LabelAlignment,
+          ShowsLevels, TitlePlace, DisplayUnit with text and look, beside those of scripts 11 to 13 (bounds,
+          units, logarithm, order, crossing, rotation, second axes).
+        office: >-
+          Measured on pages: bars of 9 pt letters get six steps from 202 to 206 pt of width on and ten from 338
+          to 342, however wide the numbers. Bars below 1 hang down from the axis of powers.
 
       - id: chart.labels
         title: Data labels
@@ -3185,7 +3419,16 @@ areas:
         priority: P1
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.labels`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.labels`. ChartPoint.Label, LabelText, LabelLook, Caption,
+          CaptionFormula and AddField (value, category, series, percent, size, range, cell),
+          ChartSeries.LabelCells, LeaderLines; the newer kinds take single labels, too, but no text of their own
+          for them (Excel's object model has none either). Held against Excel by scripts 37 and 39.
+        office: >-
+          Labels from cells: c15:datalabelsRange with a cache, and a c:dLbl with fields for every point that
+          shows. In the newer kinds a hidden label is a cx:dataLabelHidden, the others cx:dataLabel; counted are
+          parts from the outside in (treemap, sunburst), bins (histogram), columns as drawn (Pareto), and in
+          boxes all values ascending, then lower quartile, median, upper quartile and mean.
 
       - id: chart.titleLegend
         title: Titles, legend and layout
@@ -3195,7 +3438,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.titleLegend`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.titleLegend`; on sheets a legend at the side breaks long
+          names, and keys of bars beside those of lines are as wide. Chart.TitlePlace, PlotPlace, LegendPlace
+          (ChartPlace), HiddenLegendEntries, ChartAxis.TitlePlace.
+        office: >-
+          A key and its name take at most a third of the chart at the side; a longer name goes on in the next
+          line, and every entry then takes the height of the highest.
 
       - id: chart.dataTable
         title: Data tables
@@ -3204,7 +3453,9 @@ areas:
         priority: P3
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.dataTable`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.dataTable`. Chart.DataTable (ChartTable), DataTableText,
+          DataTableLook.
 
       - id: chart.formatting
         title: Chart formatting, chart styles and colors
@@ -3221,7 +3472,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.formatting`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.formatting`. ShapeLook has Pattern (PatternFill), Gradient,
+          Picture with PictureOptions (PictureLayout) and Transparency for every piece; ChartText.Stacked. Chart
+          styles by their number and templates are left out.
+        office: >-
+          Letters set for a whole chart go to all its pieces, titles times 1.2. A pattern said without colors
+          takes that of the piece on white.
 
       - id: chart.threeD
         title: 3D charts
@@ -3231,7 +3488,10 @@ areas:
         priority: P2
         difficulty: 5
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.threeD`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.threeD`. Chart.RightAngleAxes, DepthPercent, HeightPercent,
+          Perspective, Floor, SideWall, BackWall (ChartWall); ChartGroup.GapDepth, ChartSeries.Shape. Excel's
+          double lines and its shading of cones are not drawn.
 
       - id: chart.analysis
         title: Trendlines and error bars
@@ -3241,7 +3501,14 @@ areas:
         priority: P2
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.analysis`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.analysis`; on sheets axes count trend lines drawn on, and
+          categories stand empty behind the last or before the first. TrendlineLook, TrendlineText,
+          SetTrendline, DeleteTrendline; HorizontalErrorBars, ErrorBarLook.
+        office: >-
+          A trend line drawn on by 2 adds two categories, on a date axis the dates that follow; half a category
+          fits beside the outer points; on marks only whole ones are drawn. Drawn back by two or more, the axis
+          of values stands before the last empty one.
 
       - id: chart.userShapes
         title: Shapes drawn on charts
@@ -3295,7 +3562,21 @@ areas:
         priority: P2
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.ex`.
+        strategy: >-
+          Made and changed through AddChart and Chart like the classic kinds (Xlsx/Charts/Extended*.cs):
+          waterfall (ChartPoint.IsTotal, ChartGroup.ConnectorLines), funnel, treemap and sunburst
+          (ChartSeries.ParentLabels), histogram and Pareto (ChartGroup.Bins), box and whisker (ChartSeries.Box),
+          map (ChartSeries.Map); labels, titles, legend, axes with units, colors of points and parts, letters.
+          Drawn by ChartRendererEx, on sheets by the rules of Excel's pages (ChartRendererExcel, some 170 charts
+          printed), in a window with bars on its pixels (view/k-charts); a map only from the shapes its file keeps.
+          Held against Excel by script 37 and the workbooks k-*. Left out: labels with a text of their own, names
+          of regions Excel would ask its service for.
+        office: >-
+          Names _xlchart.v1.N (v2 for funnels, v5 for maps) hold the ranges, hidden in the workbook; the file is
+          refused without a style and a color part, whose number is 395 (waterfall), 419, 410, 381, 366
+          (histogram, Pareto), 406 and 494 (map). Second and further series are hidden except in box charts.
+          Through COM bins do nothing, and major unit, logarithm and order of an axis cannot be set. No values
+          are kept beside the ranges.
 
   - id: smartart
     title: SmartArt
@@ -3861,6 +4142,12 @@ areas:
           (tests/corpus/xlsx/print, tools/XlsxCheck print): print areas, else A1 to the last cell that holds or shows
           something, automatic and manual breaks, scale and fit to pages, title rows and columns, page order,
           centering, columns and rows in printer pixels of the default font.
+        office: >-
+          The last pages that show nothing of the sheet are not printed, blank ones before others are; a sheet with a
+          print area or with print titles prints all of them. Headers, headings and gridlines do not make a page
+          count, a formula without a text, a merged range or a number format that hides its value do (p-blankpages).
+          On a sheet fitted to pages, breaks by hand count only in the direction whose number of pages is left open
+          (p-fitbreaks).
 
       - id: engine.output
         title: Page and picture output
@@ -4070,8 +4357,21 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Must stay pluggable later: pivot caches and cube functions ask a model provider for values and fall back to
-          the cached ones when there is none.
+          The part is read and written (Model/ModelFile, Model/Storage, after [MS-XLDM]): tables, columns of every type
+          with their formats, categories, orders and formulas, measures, hierarchies, relationships, key figures. The
+          values of a column are read when somebody asks for them. A model nobody changed keeps its bytes, and the
+          files of values stay where only a definition changes; all else is written anew as Excel's engine stores it,
+          dictionaries, runs, hash indexes, indexes of hierarchies and relationships. Excel opens what is written,
+          answers by its indexes, adds a measure, refreshes and saves it (`XlsxCheck model write`, `XlsxCheck small`).
+          Pivot caches and cube functions still show what was cached and are to ask the model.
+        office: >-
+          Power Pivot's statement CREATE KPI is read and stays where a file has it; Excel refused every model written
+          with one, so key figures made here are measures nobody sees (_Revenue Goal, _Revenue Status) and a note only
+          this engine reads. A refresh by Excel turns amounts of money from sheets and queries into decimal numbers, in
+          its own workbooks too. Tables a formula gives are unknown to Excel's models: it sees their values. Excel
+          takes no table from a sheet whose columns are called Key2 or LCID1033, words of its engine; written here such
+          tables are filled and refreshed. What makes it refuse a file is refused when the model is made: names of more
+          than 100 characters, two things of a table with one name, relationships in a circle.
 
       - id: engine.seam.connections
         title: External data and real-time data (seam)

@@ -53,7 +53,7 @@ public sealed partial class PivotTable
     /// <summary>Changes the table's definition and lays the table out.</summary>
     internal void Change(Action change)
     {
-        if (!Cache.HasRecords)
+        if (!Cache.HasRecords && Answers == null)
             throw new InvalidOperationException(NoData);
         PivotChange.Run(Workbook, [this], Cache, change);
     }
@@ -61,9 +61,10 @@ public sealed partial class PivotTable
     /// <summary>Changes the cache with the tables that share it, and lays all of them out.</summary>
     internal void ChangeCache(Action change)
     {
-        if (!Cache.HasRecords)
+        var tables = Cache.PivotTables;
+        if (!Cache.HasRecords && tables.Any(t => t.Answers == null))
             throw new InvalidOperationException(NoData);
-        PivotChange.Run(Workbook, Cache.PivotTables, Cache, change);
+        PivotChange.Run(Workbook, tables, Cache, change);
     }
 
     void SetFlag(string name, bool value, bool fallback) => Change(() => Root.SetAttributeValue(name, value == fallback ? null : value ? "1" : "0"));
@@ -103,18 +104,23 @@ public sealed partial class PivotTable
     /// <summary>Takes all fields off the table, with their filters: what is left is the place of an empty table.</summary>
     public void Clear() => Change(() =>
     {
-        foreach (var name in new[] { "rowFields", "rowItems", "colFields", "colItems", "pageFields", "dataFields", "formats", "conditionalFormats", "chartFormats", "filters" })
+        PivotConditions.Forget(this);
+        foreach (var name in new[] { "rowFields", "rowItems", "colFields", "colItems", "pageFields", "dataFields", "formats", "chartFormats", "filters" })
             Root.Element(Main + name)?.Remove();
+        // The fields forget what they said of their items, too: which were hidden or closed, and how they were sorted (measured:
+        // make p8, "the table cleared").
         foreach (var field in Root.Element(Main + "pivotFields")!.Elements())
         {
-            field.SetAttributeValue("axis", null);
-            field.SetAttributeValue("dataField", null);
-            field.Element(Main + "autoSortScope")?.Remove();
+            foreach (var name in new[] { "axis", "dataField", "sortType", "measureFilter", "multipleItemSelectionAllowed" })
+                field.SetAttributeValue(name, null);
+            foreach (var name in new[] { "items", "autoSortScope" })
+                field.Element(Main + name)?.Remove();
         }
         Changed();
         Unpick();
         Root.SetAttributeValue("dataOnRows", null);
         Root.SetAttributeValue("dataPosition", null);
+        Root.SetAttributeValue("outlineData", "1");
     });
 
     static string List(PivotAxis axis) => axis switch { PivotAxis.Row => "rowFields", PivotAxis.Column => "colFields", _ => "pageFields" };
@@ -134,6 +140,9 @@ public sealed partial class PivotTable
         {
             if (Cache.Fields[index].IsCalculated)
                 throw new InvalidOperationException("A calculated field can be summarized alone, not placed on the rows, the columns or the filters.");
+            // Measured: make p13, "a field with a calculated item becomes a filter".
+            if (axis == PivotAxis.Page && Cache.CalculatedItems.Any(i => i.Field == index))
+                throw new InvalidOperationException("A field with calculated items can stand on the rows or the columns alone, not above the table.");
             ListItems(index);
             element.SetAttributeValue("axis", axis switch { PivotAxis.Row => "axisRow", PivotAxis.Column => "axisCol", _ => "axisPage" });
             Insert(axis, axis == PivotAxis.Page
@@ -260,6 +269,19 @@ public sealed partial class PivotTable
         CheckCalculatedItems();
     }
 
+    /// <summary>
+    /// Lays out a table of consolidated ranges as Excel does at once: the names of the rows on the rows, those of the columns
+    /// on the columns, a filter for each item of the ranges, and the sum of the values, their count where some are no numbers.
+    /// </summary>
+    internal void Arrange() => Change(() =>
+    {
+        Place(0, PivotAxis.Row);
+        Place(1, PivotAxis.Column);
+        for (var page = 3; page < Cache.Fields.Count && Cache.Fields[page].IsDatabaseField; page++)
+            Place(page, PivotAxis.Page);
+        AddData(2, Cache.Fields[2].Items.All(i => i.Kind is PivotValueKind.Number or PivotValueKind.Missing) ? PivotFunction.Sum : PivotFunction.Count, null);
+    });
+
     /// <summary>The caption of a data field that gets another function: a name Excel gave follows, another one stays.</summary>
     internal string Renamed(string caption, string field, PivotFunction from, PivotFunction to, HashSet<string> taken)
     {
@@ -381,15 +403,27 @@ public sealed partial class PivotTable
         var to = CellRef.Parse(cell);
         if (!to.IsValid)
             throw new ArgumentOutOfRangeException(nameof(cell), cell, "The sheet has no such cell.");
-        Change(() =>
+        // The columns there keep their widths (measured: make p13, "a table moved").
+        KeepsWidths = true;
+        try
         {
-            var location = Location;
-            if (to.Row + location.Rows > Grid.Rows || to.Column + location.Columns > Grid.Columns)
-                throw new InvalidOperationException(Editing.Refusals.OffSheet);
-            Root.Element(Main + "location")!.SetAttributeValue("ref", new RangeRef(to.Row, to.Column, to.Row + location.Rows - 1, to.Column + location.Columns - 1).ToMarkup());
-            Changed();
-        });
+            Change(() =>
+            {
+                var location = Location;
+                if (to.Row + location.Rows > Grid.Rows || to.Column + location.Columns > Grid.Columns)
+                    throw new InvalidOperationException(Editing.Refusals.OffSheet);
+                Root.Element(Main + "location")!.SetAttributeValue("ref", new RangeRef(to.Row, to.Column, to.Row + location.Rows - 1, to.Column + location.Columns - 1).ToMarkup());
+                Changed();
+            });
+        }
+        finally
+        {
+            KeepsWidths = false;
+        }
     }
+
+    /// <summary>Whether the columns are not to be fitted while the table is laid out, though it does so otherwise.</summary>
+    internal bool KeepsWidths { get; private set; }
 
     /// <summary>Takes the table off its sheet, cells and all; its records too where no other table summarizes them.</summary>
     public void Remove()
@@ -397,7 +431,11 @@ public sealed partial class PivotTable
         if (Editing.Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Editing.Refusals.Protected);
         Sheet.Load();
-        Sheet.ClearPivotCells(TableRange);
+        var filled = Filled;
+        if (Sheet.MergedRanges.Count > 0)
+            Editing.RangeEditor.Unmerge(Sheet, m => filled.Exists(f => f.Contains(m)));
+        filled.ForEach(Sheet.ClearPivotCells);
+        PivotConditions.Drop(this);
         PivotMaker.Take(this, cacheToo: true);
         Sheet.MarkupChanged();
         Workbook.Edited();

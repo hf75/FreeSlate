@@ -1,0 +1,47 @@
+# Tables and measures with names the engine has for things of its own. Excel gives the table Measures another name in the model, A.
+table Measures <<
+Key	Other
+0	2
+>>
+tomodel Measures
+table Model <<
+Key	Other
+1	2
+>>
+tomodel Model
+table KPIs <<
+Key	Other
+2	2
+>>
+tomodel KPIs
+table Values <<
+Key	Other
+3	2
+>>
+tomodel Values
+table Name <<
+Key	Other
+4	2
+>>
+tomodel Name
+table All <<
+Key	Other
+5	2
+>>
+tomodel All
+table RowNumber <<
+Key	Other
+6	2
+>>
+tomodel RowNumber
+table System <<
+Key	Other
+7	2
+>>
+tomodel System
+measure Model|Model|1
+measure Model|Values|2
+measure Model|Measures|3
+measure Model|KPIs|4
+measure Model|Name|5
+measure Model|Key9|6

@@ -76,6 +76,9 @@ sealed partial class SheetConditions
         public bool Hides;
         NumberFormat? shown;
         public Figures? Figures;
+        /// <summary>For a rule of a pivot table that takes the items of its rows or columns by themselves: which cells those are, and the rule for each lot of them.</summary>
+        public Pivot.ConditionGroups? Groups;
+        public readonly Dictionary<CellRef, Rule> Parts = [];
 
         public bool HasNumberFormat => Format is { } format && (format.NumberFormatCode != null || format.NumberFormatId >= 0);
 
@@ -122,7 +125,7 @@ sealed partial class SheetConditions
     public static SheetConditions Read(Worksheet sheet)
     {
         var conditions = new SheetConditions(sheet);
-        var main = new List<(string? Cells, List<XElement> Rules)>();
+        var main = new List<(string? Cells, List<XElement> Rules, bool Pivot)>();
         var extended = new List<(string? Cells, List<XElement> Rules)>();
         foreach (var section in sheet.Sections)
         {
@@ -136,7 +139,7 @@ sealed partial class SheetConditions
                     if (format.Name.NamespaceName == X14)
                         extended.Add((format.Elements().FirstOrDefault(e => e.Name.LocalName == "sqref")?.Value, found));
                     else
-                        main.Add(((string?)format.Attribute("sqref"), found));
+                        main.Add(((string?)format.Attribute("sqref"), found, Flag((string?)format.Attribute("pivot"))));
                 }
             }
         }
@@ -152,12 +155,14 @@ sealed partial class SheetConditions
         }
         var used = new HashSet<XElement>();
         var order = 0;
-        foreach (var (cells, found) in main)
+        foreach (var (cells, found, pivot) in main)
         {
             var read = new List<Rule>();
             foreach (var element in found)
             {
                 var rule = conditions.ReadRule(element, order++);
+                if (pivot && rule.Kind is Kind.Top or Kind.Average)
+                    rule.Groups = Pivot.PivotConditions.GroupsOf(sheet, rule.Priority);
                 var link = element.Descendants().FirstOrDefault(e => e.Name.LocalName == "id" && e.Name.NamespaceName == X14)?.Value;
                 if (link != null && byId.TryGetValue(link, out var more))
                 {
@@ -365,7 +370,10 @@ sealed partial class SheetConditions
     public void Forget()
     {
         foreach (var rule in rules)
+        {
             rule.Figures = null;
+            rule.Parts.Clear();
+        }
     }
 
     /// <summary>
@@ -417,7 +425,7 @@ sealed partial class SheetConditions
                 return Test(rule) is { } test && Truthy(Evaluate(test, row, column));
             case Kind.Top:
                 {
-                    var sorted = FiguresOf(rule).Sorted;
+                    var sorted = FiguresOf(rule, row, column).Sorted;
                     if (value.Kind != ValueKind.Number || sorted.Length == 0)
                         return false;
                     // So many of the values, or so many percent of them, rounded down, one at least; values equal to the last one count too.
@@ -426,7 +434,7 @@ sealed partial class SheetConditions
                 }
             case Kind.Average:
                 {
-                    var figures = FiguresOf(rule);
+                    var figures = FiguresOf(rule, row, column);
                     if (value.Kind != ValueKind.Number || figures.Sorted.Length == 0)
                         return false;
                     if (rule.Deviations > 0)
@@ -505,6 +513,22 @@ sealed partial class SheetConditions
         ValueKind.Logical => value.Logical,
         _ => false,
     };
+
+    /// <summary>What a rule knows about the cells it compares a cell with.</summary>
+    Figures FiguresOf(Rule rule, int row, int column)
+    {
+        if (rule.Groups?.Of(row, column) is not { } cells)
+            return FiguresOf(rule);
+        if (!rule.Parts.TryGetValue(cells.First, out var part))
+            rule.Parts[cells.First] = part = new Rule { Kind = rule.Kind, Ranges = [.. rule.Ranges.Select(r => r.Intersect(cells)).OfType<RangeRef>()] };
+        var figures = FiguresOf(part);
+        // An average is taken only of items that all have a number: of six reps one without a value in a region leaves the
+        // whole region unmarked (measured: p4, "the average of the fields for columns, shown"), while the highest ones
+        // are found among those that have one.
+        return part.Kind == Kind.Average && figures.Sorted.Length < part.Ranges.Sum(r => r.Rows * r.Columns) ? NoFigures : figures;
+    }
+
+    static readonly Figures NoFigures = new();
 
     Figures FiguresOf(Rule rule)
     {

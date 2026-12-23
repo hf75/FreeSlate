@@ -1,0 +1,203 @@
+# Cells of a table with two fields on the rows and two on the columns, in compact form.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+column C
+column D
+value N sum "Total N"
+
+cells A3
+cells B3
+cells C3
+cells D3
+cells E3
+cells F3
+cells G3
+cells H3
+cells A4
+cells B4
+cells C4
+cells D4
+cells E4
+cells F4
+cells G4
+cells H4
+cells A5
+cells B5
+cells C5
+cells D5
+cells E5
+cells F5
+cells G5
+cells H5
+cells A6
+cells B6
+cells C6
+cells D6
+cells E6
+cells F6
+cells G6
+cells H6
+cells A7
+cells B7
+cells C7
+cells D7
+cells E7
+cells F7
+cells G7
+cells H7
+cells A8
+cells B8
+cells C8
+cells D8
+cells E8
+cells F8
+cells G8
+cells H8
+cells A15
+cells B15
+cells C15
+cells D15
+cells E15
+cells F15
+cells G15
+cells H15
+cells A3:H15
+cells A3:A5
+cells B3:H3
+cells B4:H4
+cells B5:H5
+cells B4:C4
+cells B4:D4
+cells B4:D5
+cells A6:A8
+cells A7:A8
+cells A6:A14
+cells A6:A15
+cells B6:H15
+cells B6:G14
+cells B7:C8
+cells B6:C6
+cells B6:D8
+cells D6:D14
+cells D6:D15
+cells G6:G14
+cells H6:H14
+cells H6:H15
+cells B15:H15
+cells B15:G15
+cells B6:G6
+cells B6:H6
+cells A6:H6
+cells A15:H15
+cells D5:D15
+cells H4:H15
+cells B5:B15
+cells B6:B14
+cells B7,B8
+cells B7:H7
+cells A7:H7
+cells D6,G6
+cells B7,B10
+cells B7,E7
+pick "" 0
+pick "" 1
+pick "" 2
+pick "A[All]" 0
+pick "A[All]" 1
+pick "A[All]" 2
+pick "A[Ax]" 0
+pick "A[Ax]" 1
+pick "A[Ax]" 2
+pick "B[Bx]" 0
+pick "B[Bx]" 1
+pick "B[Bx]" 2
+pick "Ax Bx" 0
+pick "Ax Bx" 1
+pick "Ax Bx" 2
+pick "C[Cx]" 0
+pick "C[Cx]" 1
+pick "C[Cx]" 2
+pick "D[Dx]" 0
+pick "D[Dx]" 1
+pick "D[Dx]" 2
+pick "Cx Dx" 0
+pick "Cx Dx" 1
+pick "Cx Dx" 2
+pick "Ax Bx Cx Dx" 0
+pick "Ax Bx Cx Dx" 1
+pick "Ax Bx Cx Dx" 2
+pick "Ax Cx" 0
+pick "Ax Cx" 1
+pick "Ax Cx" 2
+pick "A[Ax;Total]" 0
+pick "A[Ax;Total]" 1
+pick "A[Ax;Total]" 2
+pick "A[All;Total]" 0
+pick "A[All;Total]" 1
+pick "A[All;Total]" 2
+pick "C[Cx;Total]" 0
+pick "C[Cx;Total]" 1
+pick "C[Cx;Total]" 2
+pick "D[All;Total]" 0
+pick "D[All;Total]" 1
+pick "D[All;Total]" 2
+pick "Ax C[Cx;Total]" 0
+pick "Ax C[Cx;Total]" 1
+pick "Ax C[Cx;Total]" 2
+pick "Column Grand Total" 0
+pick "Column Grand Total" 1
+pick "Column Grand Total" 2
+pick "Row Grand Total" 0
+pick "Row Grand Total" 1
+pick "Row Grand Total" 2
+pick "Data" 0
+pick "Data" 1
+pick "Data" 2
+pick "Total N" 0
+pick "Total N" 1
+pick "Total N" 2
+pick "A[Ax;Data]" 0
+pick "A[Ax;Data]" 1
+pick "A[Ax;Data]" 2
+pick "A[Ax;Data;Total]" 0
+pick "A[Ax;Data;Total]" 1
+pick "A[Ax;Data;Total]" 2
+pick "A" 0
+pick "A" 1
+pick "A" 2
+pick "B" 0
+pick "B" 1
+pick "B" 2
+pick "C" 0
+pick "C" 1
+pick "C" 2
+pick "D" 0
+pick "D" 1
+pick "D" 2
+pick "A" 3
+pick "A" 4
+pick "A" 15
+pick "B" 3
+pick "B" 4
+pick "B" 15
+pick "C" 3
+pick "C" 4
+pick "C" 15
+pick "D" 3
+pick "D" 4
+pick "D" 15
+pick "" 3
+pick "" 4
+pick "" 15
+pick "A[All]" 256
+pick "A[All]" 257
+pick "A[All]" 258
+pick "C[Cx]" 256
+pick "C[Cx]" 257
+pick "C[Cx]" 258
+pick "B[Bx]" 256
+pick "B[Bx]" 257
+pick "B[Bx]" 258

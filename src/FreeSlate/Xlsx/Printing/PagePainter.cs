@@ -36,6 +36,7 @@ sealed class PagePainter : SheetPainter
         this.page = page;
         this.job = job;
         print = page.Sheet;
+        repeated = print.Pivots.Labels(page);
         (this.left, this.top) = (left, top);
         (cellsLeft, cellsTop) = (xs[0], ys[0]);
     }

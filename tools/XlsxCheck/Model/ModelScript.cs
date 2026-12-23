@@ -26,8 +26,8 @@ sealed record ModelScript(string Name, string Hash, List<ModelStep> Steps)
     /// <summary>Excel's workbook of the script.</summary>
     public string Workbook => Path.Combine(Artifacts, Name + ".xlsx");
 
-    /// <summary>What Excel says about it, next to the script.</summary>
-    public string Answers => Path.Combine(Folder, Name + ".answers");
+    /// <summary>What Excel says about it: next to the script, but for a workbook of another project next to that, as its contents are not ours to commit.</summary>
+    public string Answers => Path.Combine(Steps.Exists(s => s.Word == "open") ? Artifacts : Folder, Name + ".answers");
 
     public static List<ModelScript> All(List<string> names) =>
         [.. Directory.GetFiles(Folder, "*.txt").Order(StringComparer.Ordinal).Select(Read).Where(s => names.Count == 0 || names.Contains(s.Name))];

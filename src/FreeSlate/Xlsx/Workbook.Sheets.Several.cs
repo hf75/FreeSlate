@@ -323,10 +323,10 @@ public sealed partial class Workbook
             from.RenameSheet(sheet, named);
         }
         var tables = Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var number = HighestTable();
+        var number = Xlsx.Editing.TableMaker.NextId(this) - 1;
         foreach (var table in from.Tables.ToList())
         {
-            number++;
+            HighestTable = ++number;
             if (tables.Contains(table.Name))
             {
                 var next = number + 1;
@@ -392,8 +392,6 @@ public sealed partial class Workbook
         }
     }
 
-    /// <summary>The highest number a table has.</summary>
-    int HighestTable() => Tables.Select(t => t.Part).Where(p => p != null && Package.Exists(p)).Select(p => int.TryParse((string?)Package.ReadXml(p!).Root!.Attribute("id"), out var n) ? n : 0).DefaultIfEmpty(0).Max();
 
     /// <summary>Gives the cells, rows and columns of a sheet, and what else it says of formats, other numbers.</summary>
     static void Restyle(Worksheet sheet, Func<int, int> format, Func<int, int> look)
