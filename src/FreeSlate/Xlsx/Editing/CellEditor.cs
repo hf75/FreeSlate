@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -216,7 +217,8 @@ static class CellEditor
 
     /// <summary>
     /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
-    /// above): the formats of its cells, and of a row its format and height, of a column its width and format.
+    /// above): the formats of its cells, and of a row its format and height, of a column its width and format. Cells that become
+    /// check boxes this way hold FALSE, as those Excel makes by its command (measured, also for the rows and columns of a table).
     /// </summary>
     internal static void Formats(LineEdit edit)
     {
@@ -224,6 +226,13 @@ static class CellEditor
             return;
         var cells = edit.Sheet.Cells;
         var before = edit.At - 1;
+        var styles = edit.Sheet.Workbook.Styles;
+        void Take(ref Cell cell, int style)
+        {
+            cell.Style = style;
+            if (styles.HasCheckBoxes && styles.CellFormat(style).Control == CellControl.CheckBox)
+                cell.SetValue(CellValue.From(false));
+        }
         if (edit.Rows)
         {
             if (cells.Row(before) is not { } source)
@@ -240,7 +249,7 @@ static class CellEditor
                 {
                     var cell = source.Cells[i];
                     if (cell.Style != 0 && cell.Column >= edit.BandFirst && cell.Column <= edit.BandLast)
-                        cells.Ensure(r, cell.Column).Style = cell.Style;
+                        Take(ref cells.Ensure(r, cell.Column), cell.Style);
                 }
             }
         }
@@ -253,7 +262,7 @@ static class CellEditor
                     continue;
                 var (row, style) = (cells.Edit(r)!, cell.Style);
                 for (var c = edit.At; c < Math.Min(Grid.Columns, edit.At + edit.Count); c++)
-                    row.Ensure(c).Style = style;
+                    Take(ref row.Ensure(c), style);
             }
         }
     }

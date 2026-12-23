@@ -270,7 +270,7 @@ abstract partial class SheetPainter
         if (alignment.TextRotation == 0 && (alignment.WrapText
             || horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed || vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed))
         {
-            Wrapped(laid, horizontal, vertical, cellLeft + icon, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift);
+            Wrapped(laid, horizontal, vertical, cellLeft + icon, cellRight, rowTop, rowBottom, padding, indent, i, merged, label: label, shift: shift);
             return;
         }
         var width = laid.Sum(l => l.Width);
@@ -344,11 +344,12 @@ abstract partial class SheetPainter
             return;
         var topBaseline = rowTop + laid.Max(l => Above(l.Run.Font));
         var ownGap = RunsGap(runs);
+        var composed = runs.Count > 1 || runs[0].Font != font;
         var baseline = vertical switch
         {
             VerticalAlignment.Top => topBaseline,
-            VerticalAlignment.Center => Middle(laid, rowTop, rowBottom, topBaseline, ownGap, 0),
-            _ => rowBottom - (merged == null ? RowGap(i) : ownGap),
+            VerticalAlignment.Center => Middle(laid, rowTop, rowBottom - (merged == null ? 0 : MergedLess), topBaseline, ownGap + (composed ? LastRise : 0), 0),
+            _ => rowBottom - Foot(i, merged, ownGap, composed),
         };
         var drawn = new List<SceneItem>();
         Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, baseline, drawn);
@@ -417,34 +418,36 @@ abstract partial class SheetPainter
 
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
     void Wrapped(List<Laid> laid, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent, bool stackedLines = false, PivotLabel? label = null, int shift = 0)
+        double rowTop, double rowBottom, int padding, int indent, int i, RangeRef? merged, bool stackedLines = false, PivotLabel? label = null, int shift = 0)
     {
         var room = (int)(cellRight - cellLeft) - 2 * padding - indent - shift;
         var lines = TextLines.Break(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean)), room);
         if (lines.Count == 0)
             return;
-        // The lines are a default row of the font apart; at the bottom the last stands a pixel above a line alone.
+        // The lines are a default row of the font apart.
         var font = laid[0].Run.Font;
         var pitch = laid.Max(l => LineHeight(l.Run.Font));
         var gap = laid.Max(l => Gap(l.Run.Font));
         var topBaseline = rowTop + laid.Max(l => Above(l.Run.Font));
         var spread = vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed && lines.Count > 1;
-        var lowest = rowBottom - Lowest(laid[0], gap);
+        var lowest = rowBottom - Lowest(laid[0], gap) - (merged == null || MergedLess == 0 ? 0 : MergedLess + LastRise);
+        // Of more lines than the cell holds so many show, from the first on, as its height begins, and they are aligned as if there were
+        // no others: in a row of 16.5 points the second of five lines of 11 points stands at the bottom (measured in rows of 15 to 61.5
+        // points, tests/corpus/xlsx/print/v-lines.xlsx). On the screen the row's line belongs to its height.
+        var count = lines.Count;
+        if (!spread && !stackedLines && vertical is not (VerticalAlignment.Top or VerticalAlignment.Justify))
+            count = Math.Clamp((int)Math.Ceiling((rowBottom - rowTop + (device.OnPaper ? 0 : 1)) / pitch), 1, count);
         var first = vertical switch
         {
             VerticalAlignment.Top or VerticalAlignment.Justify => topBaseline,
             _ when spread => topBaseline,
-            VerticalAlignment.Center or VerticalAlignment.Distributed => Middle(laid, rowTop, rowBottom, topBaseline, gap, (lines.Count - 1) * pitch),
-            _ => rowBottom - gap - LastRise - (lines.Count - 1) * pitch,
+            VerticalAlignment.Center or VerticalAlignment.Distributed => Middle(laid, rowTop, rowBottom - (merged == null ? 0 : MergedLess), topBaseline, gap, (count - 1) * pitch),
+            _ => rowBottom - (stackedLines ? gap + LastRise : Foot(i, merged, gap, true)) - (count - 1) * pitch,
         };
-        // Lines more than the cell holds begin at its top, each a default row high with the baseline where a row's
-        // last line has it (c-wrap's A1, whose last word is cut off). On the screen the row's line belongs to its height.
-        if (!spread && !stackedLines && vertical is not (VerticalAlignment.Top or VerticalAlignment.Justify) && lines.Count * pitch > rowBottom - rowTop + (device.OnPaper ? 0 : 1))
-            first = Overfull(topBaseline, rowTop + pitch - gap - LastRise);
         // Within the padding at the left and what is left of it at the right.
         var inner = (int)(cellRight - cellLeft) - 2 * padding + Slack;
         var drawn = new List<SceneItem>();
-        for (var k = 0; k < lines.Count; k++)
+        for (var k = 0; k < count; k++)
         {
             var line = lines[k];
             var baseline = spread ? first + Math.Floor(k * (lowest - first) / (lines.Count - 1)) : first + k * pitch;
@@ -497,7 +500,7 @@ abstract partial class SheetPainter
     protected virtual void Stacked(List<Laid> characters, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
         double rowTop, double rowBottom, int padding, int indent) =>
         Wrapped([.. characters.Select((c, k) => k == characters.Count - 1 ? c : Lay(c.Run with { Text = c.Run.Text + "\n" }, c.Pixels))],
-            horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, stackedLines: true);
+            horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, 0, null, stackedLines: true);
 
     /// <summary>
     /// A text turned by degrees counterclockwise, as Excel places it (measured to the pixel for four fonts at 38 angles):
@@ -678,8 +681,8 @@ abstract partial class SheetPainter
     /// <summary>How much higher than a line alone the last of a text's lines stands at the bottom.</summary>
     protected virtual int LastRise => 1;
 
-    /// <summary>Where the first baseline of more lines than the cell holds stands: of where it stands at the top, and in a row of one line at the bottom.</summary>
-    protected virtual double Overfull(double top, double alone) => alone;
+    /// <summary>How much lower merged cells end for the texts in them than their lines say, where they do not stand at the bottom (v-entities, v-lines).</summary>
+    protected virtual int MergedLess => 2 * Inset;
 
     /// <summary>How far from the right end of a cell an accounting underline ends.</summary>
     protected virtual int AccountingEnd => 9;
@@ -705,8 +708,8 @@ abstract partial class SheetPainter
     }
 
     /// <summary>
-    /// How far above a row's bottom the baseline of a text in runs stands: as its fonts need it, for rich text a pixel
-    /// more, and a subscript's drop and a pixel more again where a run is subscript (c-rich).
+    /// How far above a row's bottom the baseline of a text in runs stands at the least: as its fonts need it, and a subscript's
+    /// drop and a pixel more where a run is subscript (c-rich).
     /// </summary>
     protected virtual int RunsGap(List<RichTextRun> runs)
     {
@@ -716,7 +719,7 @@ abstract partial class SheetPainter
         foreach (var run in runs)
         {
             var font = run.Font;
-            var own = Gap(font) + 1;
+            var own = Gap(font);
             if (font.VerticalAlign == FontVerticalAlign.Subscript)
                 own += (int)Math.Round(device.FontPixels(font.Size) / 5.0, MidpointRounding.AwayFromZero) + 1;
             gap = Math.Max(gap, own);

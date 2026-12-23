@@ -111,8 +111,21 @@ public sealed partial class Worksheet
             PutLogical(boxes, false);
         else
         {
+            // Cells the sheet does not have keep the box their row or column gives them (measured).
             foreach (var range in selection)
-                Restyle(range, index => Workbook.Styles.CellFormat(index).Control == CellControl.CheckBox ? Workbook.Styles.EnsureCheckBox(index, false) : index);
+            {
+                for (var r = range.Row; r <= Math.Min(range.LastRow, Cells.RowCount - 1); r++)
+                {
+                    if (Cells.Row(r) is not { Count: > 0 } || Cells.Edit(r) is not { } row)
+                        continue;
+                    for (var i = row.Find(range.Column) is var at && at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
+                    {
+                        if (Workbook.Styles.CellFormat(row.Cells[i].Style).Control == CellControl.CheckBox)
+                            row.Cells[i].Style = Workbook.Styles.EnsureCheckBox(row.Cells[i].Style, false);
+                    }
+                }
+            }
+            Edited();
         }
     }
 

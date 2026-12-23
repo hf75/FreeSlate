@@ -141,6 +141,15 @@ sealed class ScreenPainter : SheetPainter
         return painter.button;
     }
 
+    /// <summary>Where the check box of a cell stands, or of merged cells that begin with it, where they are drawn from a place on; null where there is none a click changes.</summary>
+    public static (double X, double Y, double Side)? CheckBox(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, CellRef cell, RangeRef? merged, double left, double top)
+    {
+        if (!device.Sheet.IsCheckBox(cell.Row, cell.Column, merged) || device.Sheet.CheckBoxAt(cell.Row, cell.Column) == null)
+            return null;
+        var painter = new ScreenPainter(device, paint, colors, [cell.Row], [cell.Column], left - 1, top - 1);
+        return painter.BoxAt(0, 0, merged, painter.Format(0, 0) ?? device.Sheet.Style(cell.Row, cell.Column));
+    }
+
     (double X, double Y, int Size)? button;
 
     protected override void PivotButton(double x, double y, int size, bool closed, List<SceneItem> drawn)
@@ -240,8 +249,6 @@ sealed class ScreenPainter : SheetPainter
     protected override double Half(double room) => Math.Ceiling(room / 2);
 
     protected override bool ShrinksUntilItFits => true;
-
-    protected override double Overfull(double top, double alone) => top;
 
     protected override (int Right, int Level, int Below) TurnedLess => (0, 0, 0);
 

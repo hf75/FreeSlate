@@ -98,6 +98,8 @@ public enum WindowPart
     FilterButton,
     /// <summary>The button that opens or closes the item of a pivot table the cell is the label of.</summary>
     ItemButton,
+    /// <summary>The check box in a cell, of merged cells in the first: a click on it ticks it or takes the tick away (<see cref="Worksheet.Toggle(RangeRef)"/>).</summary>
+    CheckBox,
     /// <summary>The frame of what is selected, by which the cells are moved.</summary>
     SelectionEdge,
     /// <summary>The small square at the frame's corner, by which the cells are continued.</summary>
@@ -388,7 +390,23 @@ public sealed class SheetWindow
             && ScreenPainter.PivotButton(at.Device, paint, Colors, cell.Row, cell.Column, label.X, label.Y) is { } sign
             && x >= sign.X && x < sign.X + sign.Size && y >= sign.Y && y < sign.Y + sign.Size)
             return new WindowHit(WindowPart.ItemButton, cell);
+        if (BoxAt(at, cell, x, y) is { } box)
+            return new WindowHit(WindowPart.CheckBox, box);
         return new WindowHit(WindowPart.Cell, cell);
+    }
+
+    /// <summary>
+    /// The cell whose check box lies at a place; null where none does, or one a click does not change. Excel takes the box and
+    /// a pixel more at its right and below it (measured at 100 and 200 percent).
+    /// </summary>
+    CellRef? BoxAt(WindowLayout at, CellRef cell, double x, double y)
+    {
+        if (!Sheet.Workbook.Styles.HasCheckBoxes)
+            return null;
+        var merged = Sheet.MergedRange(cell.Row, cell.Column);
+        var first = merged?.First ?? cell;
+        return Bounds(merged ?? new RangeRef(cell)) is { } bounds && ScreenPainter.CheckBox(at.Device, paint, Colors, first, merged, bounds.X, bounds.Y) is { } box
+            && x >= box.X && x < box.X + box.Side + 1 && y >= box.Y && y < box.Y + box.Side + 1 ? first : null;
     }
 
     /// <summary>What of the outlines lies at a place beside or above the headings.</summary>
