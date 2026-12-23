@@ -304,5 +304,9 @@ sealed class CheckBoxSteps : SmallSteps
         Is("a cell with a number has none", null, Box("B4"));
         Is("a cell without a box", null, Box("A3"));
         Is("merged cells", (55, 23, 70, 38), Box("D2:E3") ?? default);
+        // From right to left a box is found where it is drawn, as a mirror shows it.
+        sheet.View = sheet.View with { RightToLeft = true };
+        window = new SheetWindow(sheet, 800, 400) { ShowSelection = false };
+        Is("a box from right to left", (26, 2, 41, 17), Box("B2") ?? default);
     }
 }

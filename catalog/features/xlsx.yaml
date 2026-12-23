@@ -1113,7 +1113,7 @@ areas:
           what the space bar and a click do, DeleteContents what the Delete key does, SheetWindow finds the box under a
           point (WindowPart.CheckBox). Filling, copying, inserting rows and columns, clearing, tables and AutoFit treat
           boxes as Excel does, `Painting/SheetPainter.Values.cs` draws them on screen and paper. Checked by script 29 of
-          questions/make (34 blocks, also opened and saved by Excel), 83 steps of `small boxes` and v-boxes, v-straight
+          questions/make (34 blocks, also opened and saved by Excel), 84 steps of `small boxes` and v-boxes, v-straight
           and v-turned among the pages and windows (v-boxes: 0.979 on paper). Not written: the format of a table's column
           with a box (`dataDxfId` with `xfpb:DXFComplement`), which Excel keeps beside the cells; not told: controls of
           other kinds, which no program writes yet (CellControl.Unknown). A box of raised or lowered letters stands a
