@@ -512,7 +512,7 @@ public sealed class SlicerWords : MakeWords
                     dynamic table = List(book, line[0]);
                     dynamic sort = table.Sort;
                     sort.SortFields.Clear();
-                    sort.SortFields.Add2(table.ListColumns(line[1]).DataBodyRange, 0, line.Flag("descending") == true ? 2 : 1);
+                    sort.SortFields.Add2(table.ListColumns(line[1]).Range, 0, line.Flag("descending") == true ? 2 : 1);
                     sort.Header = 1;
                     sort.Apply();
                     return true;

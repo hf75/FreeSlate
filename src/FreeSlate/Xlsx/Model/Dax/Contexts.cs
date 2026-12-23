@@ -2,38 +2,119 @@ namespace FreeSlate.Xlsx.Model.Dax;
 
 /// <summary>
 /// The rows a formula is at, made filters: what CALCULATE does with them, and every measure. A row of a table of the model filters by all its columns
-/// and all the rows it belongs to; of other tables the columns count that come from the model.
+/// and all the rows it belongs to; of other tables the columns count that come from the model. A day frees its table of dates as it does among the
+/// filters of a CALCULATE (<see cref="ContextParts.FreeDates"/>), of what is filtered outside and of the rows further out (measured:
+/// CALCULATE(COUNTX(ALL(Dates[Date]), [Orders]), Dates[MonthNo] = 12) counts the days with orders of all months). The rows of a table in KEEPFILTERS
+/// join the filters outside and free nothing.
+/// For the groups of a SUMMARIZE the rows further out come first, and the group takes the place of what they say of the columns it filters: all of the
+/// table and those its rows belong to (measured: for each region SUMX(SUMMARIZE(Sales, Dates[Year], "c", [Pieces sold]), [c]) is the sum of all
+/// regions, but SUMX(SUMMARIZE(Products, Products[Color], "c", [Pieces sold]), [c]) its own).
 /// </summary>
-sealed class Transition((int Place, Schema Schema)[] scopes)
+sealed class Transition(Transition.Row[] scopes)
 {
-    /// <summary>The places of the rows, as bits.</summary>
-    public ulong Rows
+    /// <summary>A row at hand.</summary>
+    /// <param name="Behind">The places of the groups of a SUMMARIZE that were made for it.</param>
+    public readonly record struct Row(RowScope Scope, int[] Behind)
     {
-        get
+        public int Place => Scope.Place;
+        public Schema Schema => Scope.Schema;
+
+        /// <summary>Whether what it filters joins the filters there are.</summary>
+        public bool Keeps => Scope.Keeps;
+
+        /// <summary>What ALLSELECTED puts in its place.</summary>
+        public Shadow Shadow(TableValue table) => Scope.Forgotten ? Dax.Shadow.Nothing : table.Shadow(Schema);
+
+        /// <summary>The columns those groups filter; null where there are none.</summary>
+        public ColumnSet? Covered(Frame frame)
         {
-            var bits = 0UL;
-            foreach (var (place, _) in scopes)
-                bits |= Node.Bit(place);
-            return bits;
+            ColumnSet? covered = null;
+            foreach (var place in Behind)
+            {
+                if (frame.Tables[place].Covered is { } columns)
+                    covered = covered == null ? columns : covered.And(columns);
+            }
+            return covered;
         }
+    }
+
+    /// <summary>The columns whose filters outside go, whichever rows are at hand.</summary>
+    public ColumnSet Replaced => replaced ??= scopes.Aggregate(new ColumnSet(), (all, scope) => all.And(ReplacedBy(scope)));
+
+    ColumnSet? replaced;
+
+    static ColumnSet ReplacedBy(Row scope)
+    {
+        var columns = new ColumnSet();
+        // What the groups of a SUMMARIZE say stays, and nothing goes for a table in KEEPFILTERS.
+        if (scope.Keeps || scope.Behind.Length > 0)
+            return columns;
+        foreach (var table in scope.Schema.Parts)
+            columns.Add(table);
+        columns.AddAll(scope.Schema.Columns.Where(c => c.Part < 0).Select(c => c.Source).OfType<ColumnStore>());
+        return Freed(scope.Schema, null) is { } days ? columns.And(days) : columns;
+    }
+
+    /// <summary>
+    /// The columns whose filters outside may go for the rows at hand. Rows that are none but those these filters leave to see take none away: what they
+    /// say themselves is as much at least.
+    /// </summary>
+    public ColumnSet Frees(Origins all) => scopes.Where(s => !s.Keeps && !all.IsWithin(s.Place)).Aggregate(ColumnSet.None, (some, scope) => some.And(FilterArgument.Filtered(scope.Schema)));
+
+    /// <summary>
+    /// The places of the rows, as bits: of those that make a difference. One does not where rows further in filter all its columns anew (for every
+    /// customer the rank among all customers), or where what is calculated does not see them.
+    /// </summary>
+    /// <param name="unseen">The columns whose filters that does not see.</param>
+    public ulong Rows(ColumnSet unseen)
+    {
+        var bits = 0UL;
+        for (var i = scopes.Length - 1; i >= 0; i--)
+        {
+            var scope = scopes[i];
+            if (scope.Schema.Parts.Length > 0 && !unseen.Everything || scope.Behind.Length > 0 || scope.Schema.Columns.Any(c => c.Source is { } source && !unseen.Contains(source)))
+            {
+                bits |= Node.Bit(scope.Place);
+                foreach (var place in scope.Behind)
+                    bits |= Node.Bit(place);
+            }
+            unseen = unseen.And(ReplacedBy(scope));
+        }
+        return bits;
     }
 
     public FilterContext Apply(Frame frame, FilterContext filters)
     {
         // The outermost first: a row further in filters the same columns anew.
-        foreach (var (place, schema) in scopes)
-            filters = filters.With(Of(schema, frame.Tables[place], frame.Rows[place], filters));
+        foreach (var scope in scopes)
+        {
+            var covered = scope.Covered(frame);
+            var made = Of(scope, frame.Tables[scope.Place], frame.Rows[scope.Place], covered);
+            filters = scope.Keeps ? filters.With([], null, made) : filters.With(made, Freed(scope.Schema, covered));
+        }
         return filters;
     }
 
-    static List<ContextFilter> Of(Schema schema, TableValue table, int row, FilterContext filters)
+    /// <summary>The columns of the tables of dates whose day a row has; null where there is none.</summary>
+    static ColumnSet? Freed(Schema schema, ColumnSet? covered)
+    {
+        ColumnSet? freed = null;
+        foreach (var column in schema.Columns)
+        {
+            if (column is { Part: < 0, Source: { IsDateKey: true } day } && !(covered?.Contains(day) ?? false))
+                (freed ??= new ColumnSet()).Add(day.Table);
+        }
+        return freed;
+    }
+
+    static List<ContextFilter> Of(Row scope, TableValue table, int row, ColumnSet? covered)
     {
         var made = new List<ContextFilter>(1);
-        var shadow = table.Shadow(schema, filters);
+        var (schema, shadow) = (scope.Schema, scope.Shadow(table));
         foreach (var part in table.Parts)
         {
             var own = part[row];
-            made.Add(new RowsFilter(own >= part.Table.Rows ? new RowSet(part.Table, [], 0, true) : new RowSet(part.Table, [own], 1, false), filters.Expand(part.Table)).Of(shadow));
+            made.Add(new RowsFilter(own >= part.Table.Rows ? new RowSet(part.Table, [], 0, true) : new RowSet(part.Table, [own], 1, false), part.Expansion).Of(shadow));
         }
         for (var i = 0; i < schema.Columns.Length; i++)
         {
@@ -43,37 +124,53 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
                 made.Add(new CodesFilter(new CodeSet(source, code < 0 ? [] : [code])).Of(shadow));
             }
         }
-        return made;
+        if (covered == null)
+            return made;
+        var left = new List<ContextFilter>(made.Count);
+        var shadows = new Shadow.Changes(covered);
+        foreach (var filter in made)
+        {
+            if (filter.Without(covered) is { } rest)
+                left.Add(ReferenceEquals(rest, filter) ? rest : rest.Under(shadows.Of(shadow)));
+        }
+        return left;
     }
 
-    static int Code(Vector vector, ColumnStore source, int row) => ReferenceEquals(vector.Source, source) ? vector.Code(row) : source.Find(vector[row]);
+    /// <summary>The code of a value in a column of the model; below zero where the column does not have it.</summary>
+    public static int Code(Vector vector, ColumnStore source, int row) => ReferenceEquals(vector.Source, source) ? vector.Code(row) : source.Find(vector[row]);
 
     /// <summary>The same for a block: filters common to all, and what each element filters of its own.</summary>
     public (FilterContext Filters, Key[] Keys) Apply(Block block)
     {
         var (filters, keys) = (block.Filters, block.Keys);
-        foreach (var (place, schema) in scopes)
+        foreach (var scope in scopes)
         {
-            var table = block.Frame.Tables[place];
-            var columns = new ColumnSet();
+            var (place, schema) = (scope.Place, scope.Schema);
+            var (table, covered) = (block.Frame.Tables[place], scope.Covered(block.Frame));
+            var columns = scope.Keeps ? null : Freed(schema, covered) ?? new ColumnSet();
             if (!block.Has(place))
             {
-                var common = Of(schema, table, block.Frame.Rows[place], filters);
+                var common = Of(scope, table, block.Frame.Rows[place], covered);
+                if (columns == null)
+                {
+                    filters = filters.With([], null, common);
+                    continue;
+                }
                 foreach (var filter in common)
                     columns.AddAll(filter.Columns);
-                filters = filters.With(common);
+                filters = filters.With(common, columns);
                 keys = Without(keys, columns);
                 continue;
             }
             var rows = block.RowsOf(place);
-            var shadow = table.Shadow(schema, filters);
+            var shadow = scope.Shadow(table);
             var own = new List<Key>();
             foreach (var part in table.Parts)
             {
                 var codes = new int[block.Count];
                 for (var i = 0; i < codes.Length; i++)
                     codes[i] = part[rows == null ? i : rows[i]];
-                own.Add(new Key(filters.Expand(part.Table), codes) { Shadow = shadow });
+                own.Add(new Key(part.Expansion, codes) { Shadow = shadow });
             }
             for (var c = 0; c < schema.Columns.Length; c++)
             {
@@ -85,10 +182,16 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
                     own.Add(new Key(source, codes) { Shadow = shadow });
                 }
             }
-            foreach (var key in own)
+            var left = covered == null ? [.. own] : Without([.. own], covered);
+            if (columns == null)
+            {
+                keys = [.. keys, .. left];
+                continue;
+            }
+            foreach (var key in left)
                 columns.AddAll(key.Columns);
             filters = filters.With([], columns);
-            keys = [.. Without(keys, columns), .. own];
+            keys = [.. Without(keys, columns), .. left];
         }
         return (filters, keys);
     }
@@ -98,10 +201,11 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
         if (keys.Length == 0 || columns.IsEmpty)
             return keys;
         var left = new List<Key>(keys.Length);
+        Shadow.Changes? shadows = null;
         foreach (var key in keys)
         {
             if (key.Without(columns) is { } rest)
-                left.Add(rest);
+                left.Add(rest.Shadow == null ? rest : rest.Under((shadows ??= new Shadow.Changes(columns)).Of(rest.Shadow)));
         }
         return [.. left];
     }
@@ -126,6 +230,17 @@ sealed class ContextParts
 
     public void Remove(ColumnSet columns) => Removed = Removed == null ? columns : Removed.And(columns);
 
+    /// <summary>What other arguments came to as well.</summary>
+    public void Add(ContextParts other)
+    {
+        Added.AddRange(other.Added);
+        Kept.AddRange(other.Kept);
+        Later.AddRange(other.Later);
+        Switches.AddRange(other.Switches);
+        if (other.Removed != null)
+            Remove(other.Removed);
+    }
+
     /// <summary>
     /// A filter on the days of a table of dates takes the place of every filter on that table: the first of May of a year means the same whatever
     /// month was chosen. Such a table is one that is marked, or whose days other tables point to (measured).
@@ -133,12 +248,15 @@ sealed class ContextParts
     public void FreeDates()
     {
         foreach (var filter in Added)
+            Free(filter.Columns);
+    }
+
+    public void Free(IEnumerable<ColumnStore> filtered)
+    {
+        foreach (var column in filtered)
         {
-            foreach (var column in filter.Columns)
-            {
-                if (column.IsDateKey)
-                    Remove(new ColumnSet().Add(column.Table));
-            }
+            if (column.IsDateKey)
+                Remove(new ColumnSet().Add(column.Table));
         }
     }
 
@@ -183,6 +301,33 @@ abstract class FilterArgument : Node
 
     public abstract void AddTo(ContextParts parts, Frame frame, FilterContext filters);
 
+    /// <summary>Columns whose filters outside go, whatever the argument gives.</summary>
+    public virtual ColumnSet Replaced => ColumnSet.None;
+
+    /// <summary>How many rows or values one element can have at most, where what the argument filters is a set of these; zero where it is not.</summary>
+    public virtual int Most => 0;
+
+    /// <summary>All columns whose filters outside may go: more than <see cref="Replaced"/>, which has those that go for sure.</summary>
+    public abstract ColumnSet Frees(Origins all);
+
+    /// <summary>The columns of the model that the rows of a table filter, with all of a table of dates whose days are among them.</summary>
+    public static ColumnSet Filtered(Schema schema) => schema.Parts.Aggregate(Days(schema.Columns.Where(c => c.Part < 0).Select(c => c.Source).OfType<ColumnStore>()), (some, table) => some.And(AllSelectedNode.Above(table)));
+
+    protected static ColumnSet Days(IEnumerable<ColumnStore> columns)
+    {
+        var all = new ColumnSet();
+        foreach (var column in columns)
+        {
+            all.Add(column);
+            if (column.IsDateKey)
+                all.Add(column.Table);
+        }
+        return all;
+    }
+
+    /// <summary>What it filters for each element of a block, as sets, and for each element the number of its own; null where each has to be asked for by itself.</summary>
+    public virtual (FilterSets Sets, int[] Of)? Sets(Block block) => null;
+
     /// <summary>What the argument gives where it is the same for the whole run is worked out once.</summary>
     protected IReadOnlyList<ContextFilter> Known(Frame frame, FilterContext filters, Func<Frame, FilterContext, IReadOnlyList<ContextFilter>> make)
     {
@@ -209,6 +354,27 @@ sealed class ConditionArgument : FilterArgument
             Rows &= ~Bit(place);
     }
 
+    public override ColumnSet Replaced => Keeps ? ColumnSet.None : new ColumnSet().AddAll(columns);
+
+    public override int Most => columns.Length == 1 ? columns[0].Values.Length : columns[0].Table.Rows;
+
+    public override ColumnSet Frees(Origins all) => Keeps ? ColumnSet.None : Days(columns);
+
+    public override (FilterSets, int[])? Sets(Block block)
+    {
+        var values = AllNode.Of(columns, block.Frame.Run);
+        try
+        {
+            var met = FilterNode.Meeting(condition, block, place, new BlockTable(values, [0, values.Count], new int[block.Count]), false);
+            return (new FilterSets(columns, Array.ConvertAll(met.Table.Columns, c => c.Codes(met.Table.Count, block.Frame.Run.Collation)), met.Starts), met.Of);
+        }
+        catch (DaxException e) when (e.IsOfOne)
+        {
+            // Whether an error counts the other filters say.
+            return null;
+        }
+    }
+
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {
         try
@@ -233,41 +399,103 @@ sealed class ConditionArgument : FilterArgument
 /// <summary>A table: a filter of the rows it has.</summary>
 sealed class TableArgument : FilterArgument
 {
-    readonly TableNode table;
+    public readonly TableNode Table;
 
     public TableArgument(TableNode table)
     {
-        this.table = Uses(table);
+        Table = Uses(table);
         // Rows of a table filter by all the rows they belong to.
         Follows |= table.Schema.Parts.Length > 0;
     }
 
-    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) =>
-        (Keeps ? parts.Kept : parts.Added).AddRange(Known(frame, filters, (f, c) => Of(table.Schema, table.Evaluate(f, c), c)));
+    // A table that a formula says other relationships of may belong to others than now: only its own columns are sure.
+    public override ColumnSet Replaced => Keeps ? ColumnSet.None : new ColumnSet().AddAll(Table.Schema.Columns.Select(c => c.Source).OfType<ColumnStore>());
 
-    /// <summary>What a table filters: all rows of the tables of the model it is made of, and the columns that come from the model.</summary>
-    public static IReadOnlyList<ContextFilter> Of(Schema schema, TableValue table, FilterContext filters)
+    // Of rows that the filters outside leave to see each has what these ask for.
+    public override ColumnSet Frees(Origins all) => Keeps || all.Of(Table) is { IsWithin: true } ? ColumnSet.None : Filtered(Table.Schema);
+
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => Add(parts, Known(frame, filters, (f, c) =>
     {
-        var (columns, codes) = (new List<ColumnStore>(), new List<int[]>());
+        var rows = Table.Evaluate(f, c);
+        // By what rows were chosen is only asked where rows are put into groups.
+        return Of(Table.Schema, rows, f.Run.Store.Groups && Table.Schema.Parts.Length == 1 ? Table.Chosen(f, c) : null);
+    }));
+
+    /// <summary>The columns of the model a table filters by themselves, and where they stand in it; rows of one table of the model speak for all of theirs.</summary>
+    static (ColumnStore[] Columns, int[] Places) Loose(Schema schema)
+    {
+        var (columns, places) = (new List<ColumnStore>(), new List<int>());
         for (var i = 0; i < schema.Columns.Length; i++)
         {
             var info = schema.Columns[i];
             if (info.Source is not { } source || info.Part >= 0 && schema.Parts.Length == 1 || columns.Contains(source))
                 continue;
             columns.Add(source);
-            var (vector, own) = (table.Columns[i], new int[table.Count]);
-            var same = ReferenceEquals(vector.Source, source);
-            for (var row = 0; row < own.Length; row++)
-                own[row] = same ? vector.Code(row) : source.Find(vector[row]);
-            codes.Add(own);
+            places.Add(i);
         }
+        return ([.. columns], [.. places]);
+    }
+
+    static int[] CodesOf(Vector vector, ColumnStore source, int count)
+    {
+        var (codes, same) = (new int[count], ReferenceEquals(vector.Source, source));
+        for (var row = 0; row < count; row++)
+            codes[row] = same ? vector.Code(row) : source.Find(vector[row]);
+        return codes;
+    }
+
+    public override int Most
+    {
+        get
+        {
+            var (columns, _) = Loose(Table.Schema);
+            if (Table.Schema.Parts.Length == 1)
+                return columns.Length > 0 ? 0 : Table.Schema.Parts[0].Rows + 1;
+            return columns.Length == 0 ? 0 : columns.Length == 1 ? columns[0].Values.Length : columns.Max(c => c.Table.Rows) + 1;
+        }
+    }
+
+    public override (FilterSets, int[])? Sets(Block block)
+    {
+        var all = Table.All(block);
+        var (columns, places) = Loose(Table.Schema);
+        if (columns.Length > 0)
+            return (new FilterSets(columns, [.. columns.Select((c, i) => CodesOf(all.Table.Columns[places[i]], c, all.Table.Count))], all.Starts), all.Of);
+        ColumnSet?[]? chosen = null;
+        if (block.Frame.Run.Store.Groups)
+        {
+            chosen = new ColumnSet?[all.Count];
+            block.Aside(() =>
+            {
+                var known = new bool[all.Count];
+                for (var i = 0; i < block.Count; i++)
+                {
+                    if (known[all.Of[i]])
+                        continue;
+                    block.MoveTo(i);
+                    (chosen[all.Of[i]], known[all.Of[i]]) = (Table.Chosen(block.Frame, block.FiltersAt(i)), true);
+                }
+            });
+        }
+        return (new FilterSets(all.Table.Parts[0], all.Starts, chosen), all.Of);
+    }
+
+    /// <summary>Puts what the table filters to the others.</summary>
+    public void Add(ContextParts parts, IReadOnlyList<ContextFilter> made) => (Keeps ? parts.Kept : parts.Added).AddRange(made);
+
+    /// <summary>What a table filters: all rows of the tables of the model it is made of, and the columns that come from the model.</summary>
+    /// <param name="chosen">The columns by which the rows of the model were chosen, where it is known (<see cref="TableNode.Chosen"/>).</param>
+    public static IReadOnlyList<ContextFilter> Of(Schema schema, TableValue table, ColumnSet? chosen = null)
+    {
+        var (columns, places) = Loose(schema);
+        int[][] codes = [.. columns.Select((c, i) => CodesOf(table.Columns[places[i]], c, table.Count))];
         if (schema.Parts.Length == 1)
         {
             var rows = RowSet.Of(table.Parts[0]);
-            var whole = new RowsFilter(rows, filters.Expand(rows.Table));
-            return columns.Count == 0 ? [whole] : [whole, TuplesFilter.Of([.. columns], [.. codes], table.Count)];
+            var whole = new RowsFilter(rows, table.Parts[0].Expansion) { Chosen = chosen };
+            return columns.Length == 0 ? [whole] : [whole, TuplesFilter.Of(columns, codes, table.Count)];
         }
-        return columns.Count == 0 ? [] : [TuplesFilter.Of([.. columns], [.. codes], table.Count)];
+        return columns.Length == 0 ? [] : [TuplesFilter.Of(columns, codes, table.Count)];
     }
 }
 
@@ -282,65 +510,112 @@ sealed class RemovingArgument : FilterArgument
 
     public RemovingArgument(TableStore? table, ColumnStore[] columns) => (this.table, this.columns) = (table, columns);
 
-    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
+    public override ColumnSet Replaced => table != null ? new ColumnSet().AddAll(table.Columns.Except(columns)) : columns.Length == 0 ? ColumnSet.All : new ColumnSet().AddAll(columns);
+
+    public override ColumnSet Frees(Origins all) => Freed(all.Filters);
+
+    ColumnSet Freed(FilterContext filters)
     {
         if (table == null)
-        {
-            parts.Remove(columns.Length == 0 ? ColumnSet.All : new ColumnSet().AddAll(columns));
-            return;
-        }
-        var all = new ColumnSet().Add(filters.Expand(table));
+            return Replaced;
+        var freed = new ColumnSet().Add(filters.Expand(table));
         foreach (var column in columns)
-            all.Remove(column);
-        parts.Remove(all);
+            freed.Remove(column);
+        return freed;
+    }
+
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => parts.Remove(Freed(filters));
+}
+
+/// <summary>
+/// ALL and its kin in KEEPFILTERS: what is filtered stays, and nothing is filtered (measured: with Products[Color] = "Red" outside,
+/// CALCULATE(COUNTROWS(Products), KEEPFILTERS(ALL(Products))) counts the red ones, and without it ISFILTERED(Products[Color]) is FALSE there).
+/// </summary>
+sealed class NoArgument : FilterArgument
+{
+    public override ColumnSet Frees(Origins all) => ColumnSet.None;
+
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
+    {
     }
 }
 
 /// <summary>USERELATIONSHIP and CROSSFILTER.</summary>
 sealed class SwitchArgument(Relation relation, Direction? direction) : FilterArgument
 {
+    public override ColumnSet Frees(Origins all) => ColumnSet.None;
+
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => parts.Switches.Add((relation, direction));
 }
 
 /// <summary>What a CALCULATE changes of the filters: the rows at hand become filters, then its arguments set theirs.</summary>
-sealed class ContextChange : Node
+sealed class ContextChange
 {
     readonly Transition? transition;
     readonly FilterArgument[] arguments;
 
     /// <summary>What the arguments depend on that are worked out under the filters outside.</summary>
-    readonly GivenNode given;
+    readonly PartsNode given;
 
-    sealed class GivenNode : Node
+    public ContextChange(Transition? transition, FilterArgument[] arguments) =>
+        (this.transition, this.arguments, given) = (transition, arguments, new PartsNode(arguments.Where(a => a is not SelectedArgument)));
+
+    /// <summary>Says of a part of a formula what it depends on that calculates another under the changed filters.</summary>
+    /// <param name="inside">The other part.</param>
+    public void Depend(Node node, Node inside)
     {
-        public GivenNode(FilterArgument[] arguments)
+        node.DependOn(given);
+        var (selects, rows) = (Array.Exists(arguments, a => a is SelectedArgument), 0UL);
+        node.Selects |= selects;
+        node.Rows |= inside.Rows;
+        node.Variables |= inside.Variables;
+        node.DependOn(inside, sight =>
         {
-            foreach (var argument in arguments)
+            // What ALLSELECTED goes back to are the filters outside.
+            var unseen = selects ? ColumnSet.None : arguments.Aggregate(sight.Unseen, (all, argument) => all.And(argument.Replaced));
+            if (transition != null)
             {
-                if (argument is not SelectedArgument)
-                    Uses(argument);
+                rows |= transition.Rows(unseen);
+                unseen = unseen.And(transition.Replaced);
             }
-        }
+            // Under other relationships the filters reach other tables.
+            return sight with { Tables = IsSwitching ? Node.Everything : sight.Tables, Unseen = unseen };
+        });
+        node.Rows |= rows;
     }
 
-    public ContextChange(Transition? transition, FilterArgument[] arguments)
+    /// <summary>Whether it leaves the filters as they are.</summary>
+    public bool IsNothing => transition == null && arguments.Length == 0;
+
+    /// <summary>What a part of a formula rests on that calculates another under the changed filters.</summary>
+    /// <param name="inside">The other part.</param>
+    public Origin? From(Origins all, Node inside)
     {
-        (this.transition, this.arguments, given) = (transition, arguments, new GivenNode(arguments));
+        var (frees, parts) = (arguments.Aggregate(transition?.Frees(all) ?? ColumnSet.None, (some, argument) => some.And(argument.Frees(all))), new ContextParts());
         foreach (var argument in arguments)
-            Uses(argument);
-        if (transition != null)
-            Rows |= transition.Rows;
-        // Under other relationships the filters reach other tables.
-        if (Array.Exists(arguments, a => a is SwitchArgument))
-            Reads = Everything;
+        {
+            if (argument is SwitchArgument)
+                argument.AddTo(parts, null!, all.Filters);
+        }
+        // Rows of a table that were read by other relationships than the formula sees now say nothing sure of the tables these lead to.
+        if (parts.Switches.Count > 0 && Array.Exists(arguments, a => a is TableArgument { Table.Schema.Parts.Length: > 0 }))
+            frees = ColumnSet.All;
+        return all.Under(parts.Apply(all.Filters), frees, inside);
     }
 
-    ContextParts Parts(Frame frame, FilterContext filters)
+    /// <summary>Whether it says something of relationships.</summary>
+    public bool IsSwitching => Array.Exists(arguments, a => a is SwitchArgument);
+
+    /// <param name="without">Arguments that are looked at in another way.</param>
+    ContextParts Parts(Frame frame, FilterContext filters, FilterArgument[]? without = null)
     {
         // The arguments are worked out under the filters outside, not under one another's.
         var parts = new ContextParts();
         foreach (var argument in arguments)
-            argument.AddTo(parts, frame, filters);
+        {
+            if (without == null || Array.IndexOf(without, argument) < 0)
+                argument.AddTo(parts, frame, filters);
+        }
         parts.FreeDates();
         return parts;
     }
@@ -362,27 +637,122 @@ sealed class ContextChange : Node
         return Parts(frame, filters).Apply(changed);
     }
 
-    /// <summary>Does something under the changed filters: for all elements, or part by part for those for which the arguments are the same.</summary>
+    /// <summary>
+    /// Does something under the changed filters for the elements of a block: for all at once, or part by part. Where an argument filters a set of values or
+    /// rows, which is another for some, the sets of many elements are made together and stand in the block as what these filter.
+    /// </summary>
+    /// <param name="work">Takes a block and the elements it is for; null for all.</param>
     /// <returns>False where the arguments are others for each element.</returns>
     public bool Apply(Block block, Action<Block, int[]?> work)
     {
-        if (Apply(block) is { } whole)
+        if (!block.Varies(given))
         {
-            work(whole, null);
+            work(Changed(block, [], [])!, null);
             return true;
         }
-        return block.Each(given, (part, elements) => work(Apply(part)!, elements));
+        var varying = Array.FindAll(arguments, a => a is not SelectedArgument && block.Varies(a));
+        return Array.TrueForAll(varying, a => a.Most > 0) && Together(block, varying, work) || block.Each(given, (part, elements) => work(Changed(part, [], [])!, elements));
     }
 
-    /// <summary>The same for a block; null where the arguments are not the same for all elements.</summary>
-    public Block? Apply(Block block)
+    /// <summary>How many members the sets that are made together have, more or less, where one alone does not have more.</summary>
+    const int Most = 1 << 21;
+
+    bool Together(Block block, FilterArgument[] varying, Action<Block, int[]?> work)
     {
-        if (block.Varies(given))
-            return null;
+        // One of all elements with the same arguments is enough.
+        var some = block.Fewer(given, null, out _, out var of) ?? block;
+        if (ReferenceEquals(some, block))
+            of = [.. Enumerable.Range(0, block.Count)];
+        // As many at once as surely fit; how many members they have says how many come next.
+        var size = Math.Max(1L, Most / varying.Max(a => a.Most));
+        int[] starts = [], places = [];
+        for (int from = 0, to; from < some.Count; from = to)
+        {
+            to = some.Count - from <= size + size / 4 ? some.Count : from + (int)size;
+            if (from == 0 && to == some.Count)
+            {
+                if (Keys(some, out _) is { } all && Changed(block, varying, Array.ConvertAll(all, k => new Key(k.Sets, Array.ConvertAll(of, e => k.Of[e])))) is { } changed)
+                    work(changed, null);
+                else
+                    return false;
+                return true;
+            }
+            if (from == 0)
+                (starts, places) = Tuples.Sorted(of, some.Count);
+            var few = some.Take([.. Enumerable.Range(from, to - from)]);
+            (FilterSets Sets, int[] Of)[]? sets;
+            long members;
+            try
+            {
+                sets = Keys(few, out members);
+            }
+            catch (DaxException e) when (e.IsOfMany && few.Count > 1)
+            {
+                (to, size) = (from, Math.Max(1, few.Count / 8));
+                continue;
+            }
+            var elements = places[starts[from]..starts[to]];
+            var part = block.Take(elements);
+            if (sets != null && Changed(part, varying, Array.ConvertAll(sets, k => new Key(k.Sets, Array.ConvertAll(elements, e => k.Of[of[e] - from])))) is { } own)
+            {
+                work(own, elements);
+                size = Math.Clamp(Most * (long)few.Count / Math.Max(1, members), 1, 8 * size);
+                continue;
+            }
+            // An argument that cannot be made so: the elements for which all are the same go on together.
+            foreach (var element in Enumerable.Range(from, to - from))
+            {
+                var one = places[starts[element]..starts[element + 1]];
+                work(Changed(One(block.Take(one)), [], [])!, one);
+            }
+        }
+        return true;
+
+        (FilterSets Sets, int[] Of)[]? Keys(Block few, out long members)
+        {
+            var sets = new (FilterSets Sets, int[] Of)[varying.Length];
+            members = 0;
+            for (var i = 0; i < sets.Length; i++)
+            {
+                if (varying[i].Sets(few) is not { } made)
+                    return null;
+                sets[i] = made;
+                members = Math.Max(members, made.Sets.Starts[^1]);
+            }
+            return sets;
+        }
+
+        // The arguments are the same for all of its elements, whatever else is not.
+        Block One(Block part)
+        {
+            Block? one = null;
+            if (!part.Varies(given))
+                return part;
+            return part.Each(given, (all, _) => one = all) ? one! : part;
+        }
+    }
+
+    /// <summary>The same elements under the changed filters.</summary>
+    /// <param name="varying">Arguments that are others for some elements.</param>
+    /// <param name="sets">What these filter.</param>
+    /// <returns>Null where an argument needs the others to be there already.</returns>
+    Block? Changed(Block block, FilterArgument[] varying, Key[] sets)
+    {
         var (filters, keys) = transition == null ? (block.Filters, block.Keys) : transition.Apply(block);
         (filters, keys) = Selected(filters, keys);
-        var parts = Parts(block.Frame, block.Filters);
-        return block.With(block.Frame, parts.Apply(filters), Transition.Without(keys, parts.Overridden), true);
+        var parts = Parts(block.Frame, block.Filters, varying);
+        if (sets.Length > 0 && parts.Later.Count > 0)
+            return null;
+        for (var i = 0; i < sets.Length; i++)
+        {
+            if (varying[i].Keeps)
+                continue;
+            var columns = new ColumnSet().AddAll(sets[i].Columns);
+            parts.Remove(columns);
+            parts.Free(sets[i].Columns);
+        }
+        keys = Transition.Without(keys, parts.Overridden);
+        return block.With(block.Frame, parts.Apply(filters), sets.Length == 0 ? keys : [.. keys, .. sets], true);
     }
 }
 
@@ -392,7 +762,11 @@ sealed class CalculateNode : ScalarNode
     readonly ContextChange change;
     readonly ScalarNode body;
 
-    public CalculateNode(ContextChange change, ScalarNode body) : base(body.Type) => (this.change, this.body, Format) = (Uses(change), Uses(body), body.Format);
+    public CalculateNode(ContextChange change, ScalarNode body) : base(body.Type)
+    {
+        (this.change, this.body, Format) = (change, body, body.Format);
+        change.Depend(this, body);
+    }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) => body.Evaluate(frame, change.Apply(frame, filters));
 
@@ -412,6 +786,8 @@ sealed class CalculateNode : ScalarNode
         }))
             base.Fill(block, values);
     }
+
+    public override Origin? From(Origins all) => change.From(all, body);
 }
 
 /// <summary>CALCULATETABLE: a table under other filters.</summary>
@@ -420,11 +796,39 @@ sealed class CalculateTableNode : TableNode
     readonly ContextChange change;
     readonly TableNode body;
 
-    public CalculateTableNode(ContextChange change, TableNode body) : base(body.Schema) => (this.change, this.body) = (Uses(change), Uses(body));
+    // KEEPFILTERS further in lasts only where nothing is filtered anew (measured).
+    public CalculateTableNode(ContextChange change, TableNode body) : base(body.Schema)
+    {
+        (this.change, this.body, Keeps) = (change, body, body.Keeps && change.IsNothing);
+        change.Depend(this, body);
+    }
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) => body.Evaluate(frame, change.Apply(frame, filters));
 
-    public override BlockTable All(Block block) => block.Varies(this) && change.Apply(block) is { } inner ? body.All(inner) : base.All(block);
+    /// <summary>
+    /// Rows read by other relationships count as they are (measured: for SUMMARIZE(CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date])),
+    /// Dates[Year], …) ALL(Dates) leaves each year the sales shipped in it).
+    /// </summary>
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => change.IsSwitching ? null : body.Chosen(frame, change.Apply(frame, filters));
+
+    public override Origin? From(Origins all) => change.From(all, body);
+
+    public override BlockTable All(Block block)
+    {
+        if (!block.Varies(this))
+            return base.All(block);
+        BlockTable? all = null;
+        var parts = new List<(BlockTable, int[])>();
+        if (!change.Apply(block, (inner, elements) =>
+        {
+            if (elements == null)
+                all = body.All(inner);
+            else
+                parts.Add((body.All(inner), elements));
+        }))
+            return base.All(block);
+        return all ?? BlockTable.Joined(Schema, parts, block);
+    }
 }
 
 /// <summary>A measure: its formula under the filters there are and those the rows at hand become.</summary>
@@ -439,9 +843,13 @@ sealed class MeasureNode : ScalarNode
     {
         (Measure, this.body, this.transition) = (measure, body, transition);
         Format = measure.Format.Length > 0 ? measure.Format : body.Scalar.Format;
-        (Reads, Follows, Selects, Changes) = (body.Root.Reads, body.Root.Follows, body.Root.Selects, body.Root.Changes);
-        if (transition != null && UsesFilters)
-            Rows = transition.Rows;
+        DependOn(body.Root, sight =>
+        {
+            if (transition == null)
+                return sight;
+            Rows |= transition.Rows(sight.Unseen);
+            return sight with { Unseen = sight.Unseen.And(transition.Replaced) };
+        });
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) => Value(frame.Run, body, transition == null ? filters : transition.Apply(frame, filters));
@@ -483,6 +891,8 @@ sealed class MeasureNode : ScalarNode
             throw e.In(body.Name);
         }
     }
+
+    public override Origin? From(Origins all) => all.Under(body, transition?.Frees(all) ?? ColumnSet.None);
 }
 
 /// <summary>The rows of a table a formula goes over.</summary>

@@ -30,7 +30,7 @@ static partial class DaxFunctions
         all.Plain("USERNAME", "", DaxType.Text, (_, run) => ModelValue.Of(run.Options.UserName ?? ""));
         all.Plain("USERPRINCIPALNAME", "", DaxType.Text, (_, run) => ModelValue.Of(run.Options.UserPrincipalName ?? run.Options.UserName ?? ""));
         all.Plain("USEROBJECTID", "", DaxType.Text, (_, run) => ModelValue.Of(run.Options.UserPrincipalName ?? run.Options.UserName ?? ""), true);
-        all.Plain("USERCULTURE", "", DaxType.Text, (_, run) => ModelValue.Of(run.Culture == Culture.DeDE ? "de-DE" : "en-US"), true);
+        all.Plain("USERCULTURE", "", DaxType.Text, (_, run) => ModelValue.Of(run.Culture.RegionName), true);
         all.Plain("CUSTOMDATA", "", DaxType.Text, (_, run) => run.Options.CustomData is { } data ? ModelValue.Of(data) : default);
 
         void Is(string name, Func<ModelValue, DaxType, bool> test, bool newer = false) =>
@@ -66,6 +66,8 @@ sealed class IsNode : ScalarNode
         for (var i = 0; i < block.Count; i++)
             values[i] = ModelValue.Of(test(values[i], value.Type));
     }
+
+    public override Origin? From(Origins all) => all.Made([all.Of(value)], v => ModelValue.Of(test(v[0], value.Type)));
 }
 
 /// <summary>What is asked of the filters on a column.</summary>
@@ -95,6 +97,14 @@ sealed class SeenNode : ScalarNode
         Seen.CrossFiltered => IsCrossFiltered(filters, column?.Table ?? table!),
         _ => IsFiltered(filters) && ValuesNode.Codes(column!, filters.Visible(column!.Table), true).Length == 1,
     });
+
+    /// <summary>All cells filter the same columns; without a row there is no value.</summary>
+    public override Origin? From(Origins all) => what switch
+    {
+        Seen.OneValue or Seen.InScope => all.At(column!.Table) with { Without = ModelValue.Of(false), IsWithin = false },
+        Seen.Filtered or Seen.CrossFiltered => new Origin([]),
+        _ => null,
+    };
 
     /// <summary>Whether a filter names the column, or one of the table's.</summary>
     bool IsFiltered(FilterContext filters)

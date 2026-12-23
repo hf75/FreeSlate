@@ -186,6 +186,7 @@ public sealed partial class PivotTable
             Slicers.SlicerSync.Renamed(this, value);
             Root.SetAttributeValue("name", PivotMarkup.Encode(value));
             Write();
+            Workbook.QueryTableParts.Reports();
             Workbook.Edited();
         }
     }

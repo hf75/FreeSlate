@@ -1,0 +1,1915 @@
+# Excel 16.0.20625
+== queries	9CDA2DBDC008
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query [ Description = "What was sold" ]\nshared Sales = #table({"A"},{{1}});
+query shared #"Two words" = let\n    Source = Sales,\n    Kept = Table.FirstN(Source, 1)\nin\n    Kept;
+query shared #"1st" = 1;
+query shared #"let" = 2;
+query shared #"a/b [c] %" = 3;
+query shared Ümläut = 4;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== names that are none	7C63A0F8FDE4
+refused query a.b "1"
+refused query "a""b" "1"
+refused query "" "1"
+refused query " " "1"
+refused query-name a b.c
+refused query-name a ""
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared a = 1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== names in small and large letters	7E2EE9DE10AC
+refused query-name x X
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared x = 1;
+query shared X = x + 1;
+query shared #" lead" = 2;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== a query renamed that others name	74BBF60BB4EE
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared #"Net sales" = #table({"Sales"},{{1}});
+query shared User = let\n    /* Sales in a comment */ A = #"Net sales", // Sales\n    B = #"Net sales"[Sales],\n    C = [Sales = 1, D = Sales],\n    D = let Sales = 5 in Sales,\n    E = (Sales) => Sales + 1,\n    F = (x) => #"Net sales",\n    G = each [Sales],\n    H = "Sales",\n    J = type table [Sales = number],\n    K = #"Net sales",\n    N = Sales.x\nin\n    {A, B, C, D, E(1), F(1), H, J, K};
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== names with and without quotation marks	02CB148FE60B
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared Umsatz_2024 = 1;
+query shared Two = Umsatz_2024 + 1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== a name that starts with a digit	E63FC922CC68
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared #"2024" = 1;
+query shared Two = #"2024" + 1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== a name that is a word of the language	4F3C51C69BEF
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared #"each" = 1;
+query shared Two = #"each" + 1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== texts that are no formula	374C52284789
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared Open = #!"let x = ";
+query shared Twice = #!"1 1";
+query shared Empty = #!"";
+query shared Blank =   1 + 1  ;
+query shared Note = 1 // note\n;
+query shared Good = 1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== a query deleted that another names	C81B8D8FACE9
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query shared Two = One + 1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== all queries deleted	3BD2FF3188FD
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== what a query is for	E9775B0A7B2B
+sheet 1 Sheet1
+sheet 2 Sheet2
+query section Section1;
+query [ Description = "second and ""more""" ]\nshared One = 1;
+query shared Two = 2;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+== connections	0213D9CB6615
+sheet 1 Sheet1
+sheet 2 Sheet2
+connection <connection background=1 name=Cube refreshedVersion=0 type=5><dbPr command=Sales commandType=1 connection="Provider=MSOLAP;Data Source=nowhere"/><olapPr rowDrillCount=1000 sendLocale=1/></connection>
+connection <connection background=1 name=Odbc refreshedVersion=0 type=1><dbPr command="SELECT 1" connection=DSN=Nowhere;UID=me/></connection>
+connection <connection background=1 description="an OLE DB source" name=Ole refreshedVersion=0 type=5><dbPr command="SELECT * FROM t" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere;Initial Catalog=Things"/></connection>
+connection <connection background=1 name=Ole1 refreshedVersion=0 type=5><dbPr command="SELECT 2" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/></connection>
+connection <connection background=1 name=ole2 refreshedVersion=0 type=5><dbPr command="SELECT 3" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/></connection>
+connection <connection background=1 name=Table refreshedVersion=0 type=5><dbPr command=t commandType=3 connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/></connection>
+connection <connection background=1 name=Verbindung refreshedVersion=0 type=5><dbPr command="SELECT 4" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/></connection>
+== a connection changed	E4155CF983D0
+sheet 1 Sheet1
+sheet 2 Sheet2
+connection <connection background=1 credentials=none description="other words" interval=30 name=Renamed refreshOnLoad=1 refreshedVersion=0 type=5><dbPr command=t commandType=3 connection="Provider=MSOLEDBSQL.1;Data Source=nowhere;Initial Catalog=Things"/></connection>
+== a connection left out of refresh all	5D471AC034E3
+sheet 1 Sheet1
+sheet 2 Sheet2
+connection <connection background=1 name=Ole refreshedVersion=0 type=5><dbPr command="SELECT 1" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection excludeFromRefreshAll=1 id=""/></ext></extLst></connection>
+== passwords	56609103C8A9
+sheet 1 Sheet1
+sheet 2 Sheet2
+connection <connection background=1 name=Kept refreshedVersion=0 savePassword=* type=1><dbPr command="SELECT 1" connection=DSN=Nowhere;UID=x;PWD=y/></connection>
+connection <connection background=1 name=Odbc refreshedVersion=0 type=1><dbPr command="SELECT 1" connection=DSN=Nowhere;UID=x;/></connection>
+connection <connection background=1 name=Ole refreshedVersion=0 type=5><dbPr command="SELECT 1" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere;User ID=x;Password=y"/></connection>
+== a name taken	26F6F7F76546
+refused connection Two name=one
+sheet 1 Sheet1
+sheet 2 Sheet2
+connection <connection background=1 name=One refreshedVersion=0 type=5><dbPr command="SELECT 1" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/></connection>
+connection <connection background=1 name=Two refreshedVersion=0 type=5><dbPr command="SELECT 2" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/></connection>
+== a connection deleted	DB09E5C0B976
+sheet 1 Sheet1
+sheet 2 Sheet2
+connection <connection background=1 name=Two refreshedVersion=0 type=5><dbPr command="SELECT 2" connection="Provider=MSOLEDBSQL.1;Data Source=nowhere"/></connection>
+== a table	E96A4AA37444
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$D$5</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cols C:C width=4.425781 customWidth=1 bestFit=1
+Noted: cols D:D width=10.140625 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell C3 filled
+Noted: cell D3 filled
+Noted: cell B4 filled
+Noted: cell C4 filled
+Noted: cell D4 filled number 14
+Noted: cell B5 filled
+Noted: cell C5 filled
+Noted: cell D5 filled number 14
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text,C=date],{{1,"a",#date(2024,1,31)},{2,"b",#date(2024,2,29)}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B","C"] FillColumnTypes=sBQYJ FillCount=l2 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:D5 tableType=queryTable
+Noted: table Pull <autoFilter ref=B3:D5/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[A] own name queryTableFieldId=1
+Noted: table Pull[B] own name queryTableFieldId=2
+Noted: table Pull[C] own name queryTableFieldId=3 data<numFmt formatCode=m/d/yyyy/>
+Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=4><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/><queryTableField id=3 name=C tableColumnId=C/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A' | C 'B' | D 'C'
+Noted: row 4 holds B 1 | C 'a' | D 45322
+Noted: row 5 holds B 2 | C 'b' | D 45351
+== numbers and texts by their types	5B402299F56E
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$J$6</definedName>
+Noted: cols B:B width=6.710938 customWidth=1 bestFit=1
+Noted: cols C:C width=7.140625 customWidth=1 bestFit=1
+Noted: cols D:D width=9.285156 customWidth=1 bestFit=1
+Noted: cols E:E width=10.570312 customWidth=1 bestFit=1
+Noted: cols F:F width=9.285156 customWidth=1 bestFit=1
+Noted: cols G:G width=8.140625 customWidth=1 bestFit=1
+Noted: cols H:H width=8.285156 customWidth=1 bestFit=1
+Noted: cols I:I width=10 customWidth=1 bestFit=1
+Noted: cols J:J width=10.425781 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell C3 filled
+Noted: cell D3 filled
+Noted: cell E3 filled
+Noted: cell F3 filled
+Noted: cell G3 filled
+Noted: cell H3 filled
+Noted: cell I3 filled
+Noted: cell J3 filled
+Noted: cell B4 filled
+Noted: cell C4 filled
+Noted: cell D4 filled
+Noted: cell E4 filled
+Noted: cell F4 filled
+Noted: cell G4 filled
+Noted: cell H4 filled
+Noted: cell I4 filled
+Noted: cell J4 filled
+Noted: cell B5 filled
+Noted: cell C5 filled
+Noted: cell D5 filled
+Noted: cell E5 filled
+Noted: cell F5 filled
+Noted: cell G5 filled
+Noted: cell H5 filled
+Noted: cell I5 filled
+Noted: cell J5 filled
+query section Section1;
+query shared Pull = #table(type table [Any=any,Text=text,Logical=logical,Number=number,Whole=Int64.Type,Small=Byte.Type,Share=Percentage.Type,Money=Currency.Type,Decimal=Decimal.Type],{{1,"a",true,1.5,7,8,0.25,1.25,2.5},{"b","c",false,-1e5,-7,255,1,1234.5678,-2.5},{null,null,null,null,null,null,null,null,null}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["Any","Text","Logical","Number","Whole","Small","Share","Money","Decimal"] FillColumnTypes=sAAYBBQMNBBEE FillCount=l3 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:J6 tableType=queryTable
+Noted: table Pull <autoFilter ref=B3:J6/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[Any] own name queryTableFieldId=1
+Noted: table Pull[Text] own name queryTableFieldId=2
+Noted: table Pull[Logical] own name queryTableFieldId=3
+Noted: table Pull[Number] own name queryTableFieldId=4
+Noted: table Pull[Whole] own name queryTableFieldId=5
+Noted: table Pull[Small] own name queryTableFieldId=6
+Noted: table Pull[Share] own name queryTableFieldId=7
+Noted: table Pull[Money] own name queryTableFieldId=8
+Noted: table Pull[Decimal] own name queryTableFieldId=9
+Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=10><queryTableFields><queryTableField id=1 name=Any tableColumnId=Any/><queryTableField id=2 name=Text tableColumnId=Text/><queryTableField id=3 name=Logical tableColumnId=Logical/><queryTableField id=4 name=Number tableColumnId=Number/><queryTableField id=5 name=Whole tableColumnId=Whole/><queryTableField id=6 name=Small tableColumnId=Small/><queryTableField id=7 name=Share tableColumnId=Share/><queryTableField id=8 name=Money tableColumnId=Money/><queryTableField id=9 name=Decimal tableColumnId=Decimal/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'Any' | C 'Text' | D 'Logical' | E 'Number' | F 'Whole' | G 'Small' | H 'Share' | I 'Money' | J 'Decimal'
+Noted: row 4 holds B 1 | C 'a' | D TRUE | E 1.5 | F 7 | G 8 | H 0.25 | I 1.25 | J 2.5
+Noted: row 5 holds B 'b' | C 'c' | D FALSE | E -100000 | F -7 | G 255 | H 1 | I 1234.5678 | J -2.5
+== whole numbers of every size	2DB005A548AF
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$G$4</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cols C:D width=4.425781 customWidth=1 bestFit=1
+Noted: cols E:E width=4.570312 customWidth=1 bestFit=1
+Noted: cols F:G width=4.285156 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell C3 filled
+Noted: cell D3 filled
+Noted: cell E3 filled
+Noted: cell F3 filled
+Noted: cell G3 filled
+Noted: cell B4 filled
+Noted: cell C4 filled
+Noted: cell D4 filled
+Noted: cell E4 filled
+Noted: cell F4 filled
+Noted: cell G4 filled
+query section Section1;
+query shared Pull = #table(type table [A=Int8.Type,B=Int16.Type,C=Int32.Type,D=Int64.Type,E=Single.Type,F=Double.Type],{{1,2,3,4,5,6}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B","C","D","E","F"] FillColumnTypes=sAgwCAw4F FillCount=l1 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:G4 tableType=queryTable
+Noted: table Pull <autoFilter ref=B3:G4/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[A] own name queryTableFieldId=1
+Noted: table Pull[B] own name queryTableFieldId=2
+Noted: table Pull[C] own name queryTableFieldId=3
+Noted: table Pull[D] own name queryTableFieldId=4
+Noted: table Pull[E] own name queryTableFieldId=5
+Noted: table Pull[F] own name queryTableFieldId=6
+Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=7><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/><queryTableField id=3 name=C tableColumnId=C/><queryTableField id=4 name=D tableColumnId=D/><queryTableField id=5 name=E tableColumnId=E/><queryTableField id=6 name=F tableColumnId=F/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A' | C 'B' | D 'C' | E 'D' | F 'E' | G 'F'
+Noted: row 4 holds B 1 | C 2 | D 3 | E 4 | F 5 | G 6
+== dates and times by their types	4769464661BA
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$G$6</definedName>
+Sheet1: cols B:B width=10.140625 customWidth=1 bestFit=1
+Sheet1: cols C:D width=15.140625 customWidth=1 bestFit=1
+Sheet1: cols E:E width=8.140625 customWidth=1 bestFit=1
+Sheet1: cols F:F width=9.710938 customWidth=1 bestFit=1
+Sheet1: cols G:G width=6.710938 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell F3 filled
+Sheet1: cell G3 filled
+Sheet1: cell B4 filled number 14
+Sheet1: cell C4 filled number 22
+Sheet1: cell D4 filled number 22
+Sheet1: cell E4 filled number '[$-F400]h:mm:ss\ AM/PM'
+Sheet1: cell F4 filled number 'd/hh:mm:ss'
+Sheet1: cell G4 filled
+Sheet1: cell B5 number 14
+Sheet1: cell C5 number 22
+Sheet1: cell D5 number 22
+Sheet1: cell E5 number '[$-F400]h:mm:ss\ AM/PM'
+Sheet1: cell F5 number 'd/hh:mm:ss'
+Sheet1: cell B6 filled number 14
+Sheet1: cell C6 filled number 22
+Sheet1: cell D6 filled number 22
+Sheet1: cell E6 filled number '[$-F400]h:mm:ss\ AM/PM'
+Sheet1: cell F6 filled number 'd/hh:mm:ss'
+Sheet1: cell G6 filled
+query section Section1;
+query shared Pull = #table(type table [Date=date,Moment=datetime,Zone=datetimezone,Time=time,Span=duration,Any=any],{{#date(2024,1,31),#datetime(2024,1,31,12,30,15),#datetimezone(2024,1,31,12,30,0,2,0),#time(1,2,3),#duration(1,2,3,4),#date(2024,1,31)},{null,null,null,null,null,null},{#date(1900,2,28),#datetime(1900,3,1,6,0,0),#datetimezone(1999,12,31,23,0,0,-5,30),#time(23,59,59),#duration(0,0,0,1),#time(6,0,0)}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:G6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:G6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Date] own name queryTableFieldId=1 data<numFmt formatCode=m/d/yyyy/>
+Sheet1: table Pull[Moment] own name queryTableFieldId=2 data<numFmt formatCode="m/d/yyyy h:mm"/>
+Sheet1: table Pull[Zone] own name queryTableFieldId=3 data<numFmt formatCode="m/d/yyyy h:mm"/>
+Sheet1: table Pull[Time] own name queryTableFieldId=4 data<numFmt formatCode="[$-F400]h:mm:ss\ AM/PM"/>
+Sheet1: table Pull[Span] own name queryTableFieldId=5 data<numFmt formatCode=d/hh:mm:ss/>
+Sheet1: table Pull[Any] own name queryTableFieldId=6
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=7><queryTableFields><queryTableField id=1 name=Date tableColumnId=Date/><queryTableField id=2 name=Moment tableColumnId=Moment/><queryTableField id=3 name=Zone tableColumnId=Zone/><queryTableField id=4 name=Time tableColumnId=Time/><queryTableField id=5 name=Span tableColumnId=Span/><queryTableField id=6 name=Any tableColumnId=Any/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'Date' | C 'Moment' | D 'Zone' | E 'Time' | F 'Span' | G 'Any'
+Sheet1: row 4 holds B 45322 | C 45322.52100694 | D 45322.52083333 | E 0.04309027777778 | F 1.085462962963 | G 45322
+Sheet1: row 6 holds B 59 | C 61.25 | D 36525.95833333 | E 0.9999884259259 | F 1.157407407407E-05 | G 0.25
+== values that do not fit their columns	C09E2BDA7C72
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$H$5</definedName>
+Sheet1: cols B:B width=9.285156 customWidth=1 bestFit=1
+Sheet1: cols C:C width=8.140625 customWidth=1 bestFit=1
+Sheet1: cols D:D width=10.140625 customWidth=1 bestFit=1
+Sheet1: cols E:E width=15.140625 customWidth=1 bestFit=1
+Sheet1: cols F:F width=7.140625 customWidth=1 bestFit=1
+Sheet1: cols G:G width=10.570312 customWidth=1 bestFit=1
+Sheet1: cols H:H width=9.285156 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell F3 filled
+Sheet1: cell G3 filled
+Sheet1: cell H3 filled
+Sheet1: cell D4 number 14
+Sheet1: cell E4 number 22
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled number 14
+Sheet1: cell E5 filled number 22
+Sheet1: cell F5 filled
+Sheet1: cell G5 filled
+Sheet1: cell H5 filled
+query section Section1;
+query shared Pull = #table(type table [Whole=Int64.Type,Small=Byte.Type,Date=date,Moment=datetime,Text=text,Number=number,Logical=logical],{{1.5,300,#datetime(2024,1,1,1,0,0),#date(2024,1,1),5,true,1},{2,3,#date(2024,1,1),#datetime(2024,1,1,1,0,0),"t",6,false}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:H5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:H5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Whole] own name queryTableFieldId=1
+Sheet1: table Pull[Small] own name queryTableFieldId=2
+Sheet1: table Pull[Date] own name queryTableFieldId=3 data<numFmt formatCode=m/d/yyyy/>
+Sheet1: table Pull[Moment] own name queryTableFieldId=4 data<numFmt formatCode="m/d/yyyy h:mm"/>
+Sheet1: table Pull[Text] own name queryTableFieldId=5
+Sheet1: table Pull[Number] own name queryTableFieldId=6
+Sheet1: table Pull[Logical] own name queryTableFieldId=7
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=8><queryTableFields><queryTableField id=1 name=Whole tableColumnId=Whole/><queryTableField id=2 name=Small tableColumnId=Small/><queryTableField id=3 name=Date tableColumnId=Date/><queryTableField id=4 name=Moment tableColumnId=Moment/><queryTableField id=5 name=Text tableColumnId=Text/><queryTableField id=6 name=Number tableColumnId=Number/><queryTableField id=7 name=Logical tableColumnId=Logical/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'Whole' | C 'Small' | D 'Date' | E 'Moment' | F 'Text' | G 'Number' | H 'Logical'
+Sheet1: row 5 holds B 2 | C 3 | D 45292 | E 45292.04166667 | F 't' | G 6 | H FALSE
+== texts that look like something else	839855BBAFA1
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$11</definedName>
+Sheet1: cols B:B width=6.710938 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B6 filled
+Sheet1: cell B7 filled
+Sheet1: cell B8 filled
+Sheet1: cell B9 filled
+Sheet1: cell B10 filled
+Sheet1: cell B11 filled
+query section Section1;
+query shared Pull = #table(type table [T=text],{{""},{null},{"=1+1"},{"12"},{"TRUE"},{" blank "},{"#N/A"},{"a#(cr)#(lf)b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:B11 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:B11/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[T] own name queryTableFieldId=1
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=T tableColumnId=T/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'T'
+Sheet1: row 4 holds B ''
+Sheet1: row 6 holds B '=1+1'
+Sheet1: row 7 holds B '12'
+Sheet1: row 8 holds B 'TRUE'
+Sheet1: row 9 holds B ' blank '
+Sheet1: row 10 holds B '#N/A'
+Sheet1: row 11 holds B 'a_x000D_\nb'
+== numbers no cell holds	2B1FEC4A265A
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$8</definedName>
+Sheet1: cols B:B width=11 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+Sheet1: cell B6 filled
+Sheet1: cell B7 filled
+Sheet1: cell B8 filled
+query section Section1;
+query shared Pull = #table(type table [N=number],{{#infinity},{-#infinity},{#nan},{9007199254740993},{1e300}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:B8 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:B8/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[N] own name queryTableFieldId=1
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=N tableColumnId=N/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'N'
+Sheet1: row 4 holds B #NUM!
+Sheet1: row 5 holds B #NUM!
+Sheet1: row 6 holds B #NUM!
+Sheet1: row 7 holds B 9.007199254741E+15
+Sheet1: row 8 holds B 1E+300
+== columns no cell holds	82C6A80AD47B
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$5</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=8.570312 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,L=list,R=record,T=table,F=function,B=binary,Any=any],{{1,{1},[X=1],#table({"q"},{}),each 1,#binary({1}),{1}},{2,{},[],#table({"q"},{}),each 2,#binary({}),[X=1]}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[Any] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=Any tableColumnId=Any/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'Any'
+Sheet1: row 4 holds B 1 | C '[List]'
+Sheet1: row 5 holds B 2 | C '[Record]'
+== names of columns	0B04C7B57FA7
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$G$4</definedName>
+Sheet1: cols B:B width=4.285156 customWidth=1 bestFit=1
+Sheet1: cols C:C width=5.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=5.285156 customWidth=1 bestFit=1
+Sheet1: cols E:E width=6.425781 customWidth=1 bestFit=1
+Sheet1: cols F:F width=9 customWidth=1 bestFit=1
+Sheet1: cols G:G width=6.140625 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell F3 filled
+Sheet1: cell G3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell E4 filled
+Sheet1: cell F4 filled
+Sheet1: cell G4 filled
+query section Section1;
+query shared Pull = #table(type table [a=number,A=number,a2=number,#"x#(lf)y"=number,#" blank "=number,#"1/2"=number],{{1,2,3,4,5,6}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:G4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:G4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[a] own name queryTableFieldId=1
+Sheet1: table Pull[A3] own name queryTableFieldId=2
+Sheet1: table Pull[a2] own name queryTableFieldId=3
+Sheet1: table Pull[x_x000a_y] own name queryTableFieldId=4
+Sheet1: table Pull[ blank ] own name queryTableFieldId=5
+Sheet1: table Pull[1/2] own name queryTableFieldId=6
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=7><queryTableFields><queryTableField id=1 name=a tableColumnId=a/><queryTableField id=2 name=A tableColumnId=A3/><queryTableField id=3 name=a2 tableColumnId=a2/><queryTableField id=4 name=x_x000a_y tableColumnId=x_x000a_y/><queryTableField id=5 name=" blank " tableColumnId=" blank "/><queryTableField id=6 name=1/2 tableColumnId=1/2/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'a' | C 'A3' | D 'a2' | E 'x\ny' | F ' blank ' | G '1/2'
+Sheet1: row 4 holds B 1 | C 2 | D 3 | E 4 | F 5 | G 6
+== one value	D256F45F35CD
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$4</definedName>
+Sheet1: cols B:B width=6.710938 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+query section Section1;
+query shared Pull = 42;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:B4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:B4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Pull] own name queryTableFieldId=1
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=Pull tableColumnId=Pull/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'Pull'
+Sheet1: row 4 holds B 42
+== one date	2D391EC5C4E7
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$4</definedName>
+Sheet1: cols B:B width=10.140625 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled number 14
+query section Section1;
+query shared Pull = #date(2024,1,31);
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:B4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:B4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Pull] own name queryTableFieldId=1 data<numFmt formatCode=m/d/yyyy/>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=Pull tableColumnId=Pull/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'Pull'
+Sheet1: row 4 holds B 45322
+== a list	931AA1107E24
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$7</definedName>
+Sheet1: cols B:B width=6.710938 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+Sheet1: cell B6 filled
+query section Section1;
+query shared Pull = {1,"b",#date(2024,1,1),null};
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:B7 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:B7/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Pull] own name queryTableFieldId=1
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=Pull tableColumnId=Pull/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'Pull'
+Sheet1: row 4 holds B 1
+Sheet1: row 5 holds B 'b'
+Sheet1: row 6 holds B 45292
+== a record	BB28699AE8D8
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=8.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=8.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+query section Section1;
+query shared Pull = [A=1,B="b",C=#date(2024,1,1)];
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Name] own name queryTableFieldId=1
+Sheet1: table Pull[Value] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=Name tableColumnId=Name/><queryTableField id=2 name=Value tableColumnId=Value/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'Name' | C 'Value'
+Sheet1: row 4 holds B 'A' | C 1
+Sheet1: row 5 holds B 'B' | C 'b'
+Sheet1: row 6 holds B 'C' | C 45292
+== no rows	48AB7E153802
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$C$4</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cols C:C width=4.425781 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell C3 filled
+Noted: cell C4 number 14
+query section Section1;
+query shared Pull = #table(type table [A=number,B=date],{});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBQk= FillCount=l0 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:C4 insertRow=1 tableType=queryTable
+Noted: table Pull <autoFilter ref=B3:C4/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[A] own name queryTableFieldId=1
+Noted: table Pull[B] own name queryTableFieldId=2 data<numFmt formatCode=m/d/yyyy/>
+Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A' | C 'B'
+== errors in cells	A8B752C5BBEB
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$C$6</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cols C:C width=4.425781 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell C3 filled
+Noted: cell B4 filled
+Noted: cell C5 filled
+Noted: cell B6 filled
+Noted: cell C6 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=number],{{1,error "no"},{error "no",2},{3,4}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBQU= FillCount=l3 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l2 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:C6 tableType=queryTable
+Noted: table Pull <autoFilter ref=B3:C6/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[A] own name queryTableFieldId=1
+Noted: table Pull[B] own name queryTableFieldId=2
+Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A' | C 'B'
+Noted: row 4 holds B 1
+Noted: row 5 holds C 2
+Noted: row 6 holds B 3 | C 4
+== queries over tables of the sheet	1B5DF5B88355
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$D$1:$F$3</definedName>
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_2>Sheet1!$I$1:$I$2</definedName>
+name <definedName name=Rate>Sheet1!$B$2</definedName>
+Sheet1: cols D:I width=10.710938 customWidth=1
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell D1 filled
+Sheet1: cell E1 filled
+Sheet1: cell F1 filled
+Sheet1: cell I1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell D2 filled
+Sheet1: cell E2 filled
+Sheet1: cell F2 filled
+Sheet1: cell I2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell F3 filled
+query section Section1;
+query shared Pull = let\n    Source = Excel.CurrentWorkbook(){[Name="Source"]}[Content],\n    More = Table.AddColumn(Source, "Twice", each [Qty] * 2, type number)\nin\n    More;
+query shared Rated = Excel.CurrentWorkbook(){[Name="Rate"]}[Content];
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+connection <connection keepAlive=1 name=Verbindung1 refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Rated]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Rated;Extended Properties="""/></connection>
+Sheet1: table Rated I1:I2 tableType=queryTable
+Sheet1: table Rated <autoFilter ref=I1:I2/>
+Sheet1: table Rated <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Rated[Column1] own name queryTableFieldId=1
+Sheet1: table Rated <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung1 name=ExterneDaten_2><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=Column1 tableColumnId=Column1/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: table Pull D1:F3 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=D1:F3/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Name] own name queryTableFieldId=1
+Sheet1: table Pull[Qty] own name queryTableFieldId=2
+Sheet1: table Pull[Twice] own name queryTableFieldId=3
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=4><queryTableFields><queryTableField id=1 name=Name tableColumnId=Name/><queryTableField id=2 name=Qty tableColumnId=Qty/><queryTableField id=3 name=Twice tableColumnId=Twice/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: table Source A1:B3
+Sheet1: table Source <autoFilter ref=A1:B3/>
+Sheet1: table Source <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Source[Name]
+Sheet1: table Source[Qty]
+Sheet1: row 1 holds A 'Name' | B 'Qty' | D 'Name' | E 'Qty' | F 'Twice' | I 'Column1'
+Sheet1: row 2 holds A 'Pens' | B 3 | D 'Pens' | E 3 | F 6 | I 3
+Sheet1: row 3 holds A 'Ink' | B 4 | D 'Ink' | E 4 | F 8
+== a range	46FF661C8E0D
+sheet 1 Noted
+name <definedName localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$D$5</definedName>
+Noted: cols B:B width=2.285156 customWidth=1 bestFit=1
+Noted: cols C:C width=2.140625 customWidth=1 bestFit=1
+Noted: cols D:D width=6 customWidth=1 bestFit=1
+Noted: cell B3 filled font<b/>
+Noted: cell C3 filled font<b/>
+Noted: cell D3 filled font<b/>
+Noted: cell B4 filled
+Noted: cell C4 filled
+Noted: cell D4 filled
+Noted: cell B5 filled
+Noted: cell C5 filled
+Noted: cell D5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text,C=date],{{1,"a",#date(2024,1,31)},{2,"b",#date(2024,2,29)}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B","C"] FillColumnTypes=sBQYJ FillCount=l2 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l0 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: range <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=4 preserveSortFilterLayout=0><queryTableFields><queryTableField id=1 name=A/><queryTableField id=2 name=B/><queryTableField id=3 name=C/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A' | C 'B' | D 'C'
+Noted: row 4 holds B 1 | C 'a' | D 45322
+Noted: row 5 holds B 2 | C 'b' | D 45351
+== a range without the names of its columns, with numbers of its rows	939845F3F6CB
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$D$4</definedName>
+Sheet1: cols B:C width=2 customWidth=1 bestFit=1
+Sheet1: cols D:D width=2.140625 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: range <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung headers=0 name=ExterneDaten_1 rowNumbers=1><queryTableRefresh headersInLastRefresh=0 nextId=4 preserveSortFilterLayout=0><queryTableFields><queryTableField id=1 rowNumbers=1/><queryTableField id=2 name=A/><queryTableField id=3 name=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 0 | C 1 | D 'a'
+Sheet1: row 4 holds B 1 | C 2 | D 'b'
+== a table with numbers of its rows	0B584825A690
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$D$5</definedName>
+Sheet1: cols B:B width=12.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:D5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:D5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[_RowNum] own name queryTableFieldId=1
+Sheet1: table Pull[A] own name queryTableFieldId=2
+Sheet1: table Pull[B] own name queryTableFieldId=3
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1 rowNumbers=1><queryTableRefresh nextId=4><queryTableFields><queryTableField id=1 rowNumbers=1 tableColumnId=_RowNum/><queryTableField id=2 name=A tableColumnId=A/><queryTableField id=3 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B '_RowNum' | C 'A' | D 'B'
+Sheet1: row 4 holds B 0 | C 1 | D 'a'
+Sheet1: row 5 holds B 1 | C 2 | D 'b'
+== a table with settings	28B438489A91
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$5</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Other B3:C5 tableType=queryTable
+Sheet1: table Other <autoFilter ref=B3:C5/>
+Sheet1: table Other <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Other[A] own name queryTableFieldId=1
+Sheet1: table Other[B] own name queryTableFieldId=2
+Sheet1: table Other <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung growShrinkType=overwriteClear name=ExterneDaten_1 removeDataOnSave=1><queryTableRefresh nextId=3 preserveSortFilterLayout=0><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+== a table whose columns keep their widths	792E3AC0CE91
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$5</definedName>
+Sheet1: cols B:B width=10.710938 customWidth=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable adjustColumnWidth=0 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+== a pivot table	33C5374C631D
+sheet 1 Noted
+Noted: cols A:A width=22.425781 customWidth=1 bestFit=1
+Noted: cols B:B width=13 customWidth=1 bestFit=1
+Noted: cell A3 filled
+Noted: cell B3 filled
+Noted: cell A4 <alignment horizontal=left/>
+Noted: cell B4 filled
+Noted: cell A5 filled <alignment horizontal=left/>
+Noted: cell B5 filled
+Noted: cell A6 filled <alignment horizontal=left/>
+Noted: cell B6 filled
+Noted: cell A7 filled <alignment horizontal=left/>
+Noted: cell B7 filled
+query section Section1;
+query shared Pull = #table(type table [A=text,B=number,C=date,D=any],{{"x",1,#date(2024,1,31),1},{"y",2,#date(2024,2,29),"t"},{"x",3,null,true},{"",4.5,#date(2024,2,29),null}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B","C","D"] FillColumnTypes=sBgUJAA== FillCount=l4 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sPivotTable FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l0 IsPrivate=l0 NameUpdatedAfterFill=l0 PivotObjectName=sNoted!Report ResultType=sTable
+connection <connection name=Verbindung refreshedVersion=8 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+records of Verbindung: <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+records of Verbindung: <cacheField name=B numFmtId=0><sharedItems containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=4.5 minValue=1/></cacheField>
+records of Verbindung: <cacheField name=C numFmtId=0><sharedItems containsBlank=1 containsDate=1 containsNonDate=0 containsString=0 maxDate=2024-03-01T00:00:00 minDate=2024-01-31T00:00:00/></cacheField>
+records of Verbindung: <cacheField name=D numFmtId=0><sharedItems containsBlank=1 containsInteger=1 containsMixedTypes=1 containsNumber=1 maxValue=1 minValue=1/></cacheField>
+records of Verbindung: <s v=x/> <n v=1/> <d v=2024-01-31T00:00:00/> <n v=1/>
+records of Verbindung: <s v=y/> <n v=2/> <d v=2024-02-29T00:00:00/> <s v=t/>
+records of Verbindung: <s v=x/> <n v=3/> <m/> <b v=1/>
+records of Verbindung: <s v=""/> <n v=4.5/> <d v=2024-02-29T00:00:00/> <m/>
+Noted: row 3 holds A 'Zeilenbeschriftungen' | B 'Summe von B'
+Noted: row 4 holds B 4.5
+Noted: row 5 holds A 'x' | B 4
+Noted: row 6 holds A 'y' | B 2
+Noted: row 7 holds A 'Gesamtergebnis' | B 10.5
+== a pivot table's sheet renamed	B9B57FFD0815
+sheet 1 Noted
+sheet 2 Other
+Other: cols A:A width=22.425781 customWidth=1 bestFit=1
+Other: cols B:B width=13 customWidth=1 bestFit=1
+Other: cell A3 filled
+Other: cell B3 filled
+Other: cell A4 filled <alignment horizontal=left/>
+Other: cell B4 filled
+Other: cell A5 filled <alignment horizontal=left/>
+Other: cell B5 filled
+Other: cell A6 filled <alignment horizontal=left/>
+Other: cell B6 filled
+query section Section1;
+query shared Pull = #table(type table [A=text,B=number],{{"x",1},{"y",2}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBgU= FillCount=l2 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sPivotTable FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l0 IsPrivate=l0 NameUpdatedAfterFill=l0 PivotObjectName=sOther!Sums ResultType=sTable
+connection <connection name=Verbindung refreshedVersion=8 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+records of Verbindung: <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+records of Verbindung: <cacheField name=B numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=2 minValue=1/></cacheField>
+records of Verbindung: <s v=x/> <n v=1/>
+records of Verbindung: <s v=y/> <n v=2/>
+Other: row 3 holds A 'Zeilenbeschriftungen' | B 'Summe von B'
+Other: row 4 holds A 'x' | B 1
+Other: row 5 holds A 'y' | B 2
+Other: row 6 holds A 'Gesamtergebnis' | B 3
+== two tables of a query	798C3A2DB6BC
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$5</definedName>
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_2>Sheet1!$D$3:$D$5</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=10.710938 customWidth=1
+Sheet1: cell B3 filled
+Sheet1: cell D3 filled
+Sheet1: cell B4 filled
+Sheet1: cell D4 filled
+Sheet1: cell B5 filled
+Sheet1: cell D5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1},{2}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+connection <connection keepAlive=1 name=Verbindung1 refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Two D3:D5 tableType=queryTable
+Sheet1: table Two <autoFilter ref=D3:D5/>
+Sheet1: table Two <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Two[A] own name queryTableFieldId=1
+Sheet1: table Two <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung1 name=ExterneDaten_2><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=A tableColumnId=A/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: table One B3:B5 tableType=queryTable
+Sheet1: table One <autoFilter ref=B3:B5/>
+Sheet1: table One <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table One[A] own name queryTableFieldId=1
+Sheet1: table One <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=A tableColumnId=A/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | D 'A'
+Sheet1: row 4 holds B 1 | D 1
+Sheet1: row 5 holds B 2 | D 2
+== columns make room for a table with numbers of its rows	CD69296260F6
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$D$5</definedName>
+Sheet1: cols B:B width=12.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell E4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:D5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:D5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[_RowNum] own name queryTableFieldId=1
+Sheet1: table Pull[A] own name queryTableFieldId=2
+Sheet1: table Pull[B] own name queryTableFieldId=3
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1 rowNumbers=1><queryTableRefresh nextId=4><queryTableFields><queryTableField id=1 rowNumbers=1 tableColumnId=_RowNum/><queryTableField id=2 name=A tableColumnId=A/><queryTableField id=3 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B '_RowNum' | C 'A' | D 'B'
+Sheet1: row 4 holds B 0 | C 1 | D 'a' | E 'beside'
+Sheet1: row 5 holds B 1 | C 2 | D 'b'
+== rows make room for a table	B40B6951A6F9
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=6.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell F1 formula
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+Sheet1: cell B7 filled
+Sheet1: cell C9 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 1 holds F =SUM(B7:B12) -> 0
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a' | D 'beside'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+Sheet1: row 7 holds B 'below'
+Sheet1: row 9 holds C 'more below'
+== one row makes room for a table	B0AE533F709D
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$4</definedName>
+Sheet1: cols B:B width=6.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=16.855469 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 'below' | C 'below the second'
+== rows make room for a table, but not for the first one	AEC357CFC4D1
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$7</definedName>
+Sheet1: cols B:B width=6.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell F1 formula
+Sheet1: cell F2 formula
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+Sheet1: cell B7 filled
+Sheet1: cell C7 filled
+Sheet1: cell B8 filled
+Sheet1: cell C10 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"},{4,"d"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C7 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C7/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 1 holds F =SUM(B7:B12) -> 4
+Sheet1: row 2 holds F =SUM(B4:B7) -> 10
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a' | D 'beside'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+Sheet1: row 7 holds B 4 | C 'd'
+Sheet1: row 8 holds B 'below'
+Sheet1: row 10 holds C 'more below'
+== columns make room for a table	E14BA6245161
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell I1 formula
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled
+Sheet1: cell F5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 1 holds I =SUM(D1:D9) -> 0
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b' | D 'beside' | F 'further away'
+Sheet1: row 6 holds B 3 | C 'c'
+== columns make room for a table whose first cell is taken	023655C3653C
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+Sheet1: cell D9 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B' | D 'here'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+Sheet1: row 9 holds D 'below'
+== columns make room for a range	0E6F43CF5E7A
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=2.285156 customWidth=1 bestFit=1
+Sheet1: cols C:C width=2.140625 customWidth=1 bestFit=1
+Sheet1: cell B3 filled font<b/>
+Sheet1: cell C3 filled font<b/>
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell F4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: range <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3 preserveSortFilterLayout=0><queryTableFields><queryTableField id=1 name=A/><queryTableField id=2 name=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a' | D 'below' | F 'beside'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+== formats where a table comes	2E52348BE1E7
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull[B] own name queryTableFieldId=2 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+== formats of many kinds where a table comes	A28AC2AF78F9
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$G$7</definedName>
+Sheet1: cols B:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:E width=10.140625 customWidth=1 bestFit=1
+Sheet1: cols F:G width=4.285156 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell F3 filled
+Sheet1: cell G3 filled
+Sheet1: cell B4 filled number 2
+Sheet1: cell C4 filled number 2
+Sheet1: cell D4 filled number 14 font<b/><color rgb=FFFF0000/>
+Sheet1: cell E4 filled number 14
+Sheet1: cell F4 filled <alignment horizontal=right/>
+Sheet1: cell G4 filled <border><bottom style=thin></bottom></border>
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled number 14
+Sheet1: cell E5 filled number 14
+Sheet1: cell F5 filled
+Sheet1: cell G5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+Sheet1: cell D6 filled number 14
+Sheet1: cell E6 filled number 14
+Sheet1: cell F6 filled
+Sheet1: cell G6 filled
+Sheet1: cell B7 filled
+Sheet1: cell C7 filled
+Sheet1: cell D7 filled number 14
+Sheet1: cell E7 filled number 14
+Sheet1: cell F7 filled
+Sheet1: cell G7 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=number,C=date,D=date,E=text,F=text],{{1,2,#date(2024,1,1),#date(2024,1,1),"a","b"},{3,4,#date(2024,1,2),#date(2024,1,2),"c","d"},{5,6,#date(2024,1,3),#date(2024,1,3),"e","f"},{7,8,#date(2024,1,4),#date(2024,1,4),"g","h"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:G7 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:G7/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull[C] own name queryTableFieldId=3 data<numFmt formatCode=m/d/yyyy/>
+Sheet1: table Pull[D] own name queryTableFieldId=4 data<numFmt formatCode=m/d/yyyy/>
+Sheet1: table Pull[E] own name queryTableFieldId=5
+Sheet1: table Pull[F] own name queryTableFieldId=6
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=7><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/><queryTableField id=3 name=C tableColumnId=C/><queryTableField id=4 name=D tableColumnId=D/><queryTableField id=5 name=E tableColumnId=E/><queryTableField id=6 name=F tableColumnId=F/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B' | D 'C' | E 'D' | F 'E' | G 'F'
+Sheet1: row 4 holds B 1 | C 2 | D 45292 | E 45292 | F 'a' | G 'b'
+Sheet1: row 5 holds B 3 | C 4 | D 45293 | E 45293 | F 'c' | G 'd'
+Sheet1: row 6 holds B 5 | C 6 | D 45294 | E 45294 | F 'e' | G 'f'
+Sheet1: row 7 holds B 7 | C 8 | D 45295 | E 45295 | F 'g' | G 'h'
+== formats where a table of two rows comes	CDCD3BAD1E4A
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$5</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull[B] own name queryTableFieldId=2 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+== formats where a table of one row comes	DBACD8FD7126
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$4</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull[B] own name queryTableFieldId=2 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+== a format of the first cell alone where a table comes	4736F1DD88BC
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull[B] own name queryTableFieldId=2 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+== two colors where a table comes	D990024E897A
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull[B] own name queryTableFieldId=2 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+== numbers of two digits where a table comes	09B9161E0E1D
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled number 2
+Sheet1: cell C4 filled number 2
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=number],{{1,2},{2,3},{3,4}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 2
+Sheet1: row 5 holds B 2 | C 3
+Sheet1: row 6 holds B 3 | C 4
+== three colors in the second column where a table comes	68D1B6E321DD
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+== a format of the first cell where a table of one row comes	BFBCF223693D
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$D$4</definedName>
+Sheet1: cols B:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell B4 filled number 2 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C4 filled number 2 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell D4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=number,C=text],{{1,2,"a"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:D4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:D4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1 data<numFmt formatCode=0.00/><fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull[B] own name queryTableFieldId=2 data<numFmt formatCode=0.00/><fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull[C] own name queryTableFieldId=3 data<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=4><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/><queryTableField id=3 name=C tableColumnId=C/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B' | D 'C'
+Sheet1: row 4 holds B 1 | C 2 | D 'a'
+== formats where a range comes	86DD9783B5CC
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$D$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:D width=2.570312 customWidth=1 bestFit=1
+Sheet1: cell B3 filled font<b/>
+Sheet1: cell C3 filled font<b/>
+Sheet1: cell D3 filled font<b/>
+Sheet1: cell B4 filled number 2 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C4 filled font<b/>
+Sheet1: cell D4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled font<i/>
+Sheet1: cell D6 filled font<i/>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=number,C=text],{{1,2,"a"},{3,4,"c"},{5,6,"e"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: range <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=4 preserveSortFilterLayout=0><queryTableFields><queryTableField id=1 name=A/><queryTableField id=2 name=B/><queryTableField id=3 name=C/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B' | D 'C'
+Sheet1: row 4 holds B 1 | C 2 | D 'a'
+Sheet1: row 5 holds B 3 | C 4 | D 'c'
+Sheet1: row 6 holds B 5 | C 6 | D 'e'
+== a cell beside the first column of a table with numbers of its rows	5AB9D9BE3584
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$D$5</definedName>
+Sheet1: cols B:B width=12.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell E4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:D5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:D5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[_RowNum] own name queryTableFieldId=1
+Sheet1: table Pull[A] own name queryTableFieldId=2
+Sheet1: table Pull[B] own name queryTableFieldId=3
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1 rowNumbers=1><queryTableRefresh nextId=4><queryTableFields><queryTableField id=1 rowNumbers=1 tableColumnId=_RowNum/><queryTableField id=2 name=A tableColumnId=A/><queryTableField id=3 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B '_RowNum' | C 'A' | D 'B'
+Sheet1: row 4 holds B 0 | C 1 | D 'a' | E 'beside'
+Sheet1: row 5 holds B 1 | C 2 | D 'b'
+== two cells beside a table with numbers of its rows	FA250E0B0152
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$E$5</definedName>
+Sheet1: cols B:B width=12.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:E width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell E4 filled
+Sheet1: cell F4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled
+Sheet1: cell E5 filled
+Sheet1: cell G5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text,C=text],{{1,"a","b"},{2,"b","c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:E5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:E5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[_RowNum] own name queryTableFieldId=1
+Sheet1: table Pull[A] own name queryTableFieldId=2
+Sheet1: table Pull[B] own name queryTableFieldId=3
+Sheet1: table Pull[C] own name queryTableFieldId=4
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1 rowNumbers=1><queryTableRefresh nextId=5><queryTableFields><queryTableField id=1 rowNumbers=1 tableColumnId=_RowNum/><queryTableField id=2 name=A tableColumnId=A/><queryTableField id=3 name=B tableColumnId=B/><queryTableField id=4 name=C tableColumnId=C/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B '_RowNum' | C 'A' | D 'B' | E 'C'
+Sheet1: row 4 holds B 0 | C 1 | D 'a' | E 'b' | F 'beside'
+Sheet1: row 5 holds B 1 | C 2 | D 'b' | E 'c' | G 'more'
+== a cell where the last column of a table with numbers comes	78C29C9885C4
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$E$5</definedName>
+Sheet1: cols B:B width=12.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:E width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell E4 filled
+Sheet1: cell F4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled
+Sheet1: cell E5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text,C=text],{{1,"a","b"},{2,"b","c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:E5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:E5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[_RowNum] own name queryTableFieldId=1
+Sheet1: table Pull[A] own name queryTableFieldId=2
+Sheet1: table Pull[B] own name queryTableFieldId=3
+Sheet1: table Pull[C] own name queryTableFieldId=4
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1 rowNumbers=1><queryTableRefresh nextId=5><queryTableFields><queryTableField id=1 rowNumbers=1 tableColumnId=_RowNum/><queryTableField id=2 name=A tableColumnId=A/><queryTableField id=3 name=B tableColumnId=B/><queryTableField id=4 name=C tableColumnId=C/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B '_RowNum' | C 'A' | D 'B' | E 'C'
+Sheet1: row 4 holds B 0 | C 1 | D 'a' | E 'b' | F 'beside'
+Sheet1: row 5 holds B 1 | C 2 | D 'b' | E 'c'
+== formats below where a table comes	A644394EE5A8
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$6</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.425781 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B6 filled
+Sheet1: cell C6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B7 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C7 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B8 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C8 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B9 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C9 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"},{3,"c"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:C6 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:C6/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+Sheet1: row 6 holds B 3 | C 'c'
+== a table in another one	F84BC5B20117
+refused fill A2 Pull
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+Sheet1: table There A1:B2
+Sheet1: table There <autoFilter ref=A1:B2/>
+Sheet1: table There <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table There[x]
+Sheet1: table There[y]
+Sheet1: row 1 holds A 'x' | B 'y'
+Sheet1: row 2 holds A 1 | B 2
+== a table right below another one	71A7536E2455
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$A$3:$B$5</definedName>
+Sheet1: cols A:B width=10.710938 customWidth=1
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+Sheet1: cell A5 filled
+Sheet1: cell B5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull A3:B5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=A3:B5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull[B] own name queryTableFieldId=2
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: table There A1:B2
+Sheet1: table There <autoFilter ref=A1:B2/>
+Sheet1: table There <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table There[x]
+Sheet1: table There[y]
+Sheet1: row 1 holds A 'x' | B 'y'
+Sheet1: row 2 holds A 1 | B 2
+Sheet1: row 3 holds A 'A' | B 'B'
+Sheet1: row 4 holds A 1 | B 'a'
+Sheet1: row 5 holds A 2 | B 'b'
+== a pivot table renamed	2411C1256765
+sheet 1 Noted
+Noted: cols A:A width=22.425781 customWidth=1 bestFit=1
+Noted: cols B:B width=13 customWidth=1 bestFit=1
+Noted: cell A3 filled
+Noted: cell B3 filled
+Noted: cell A4 filled <alignment horizontal=left/>
+Noted: cell B4 filled
+Noted: cell A5 filled <alignment horizontal=left/>
+Noted: cell B5 filled
+Noted: cell A6 filled <alignment horizontal=left/>
+Noted: cell B6 filled
+query section Section1;
+query shared Pull = #table(type table [A=text,B=number],{{"x",1},{"y",2}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBgU= FillCount=l2 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sPivotTable FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l0 IsPrivate=l0 NameUpdatedAfterFill=l0 PivotObjectName=sNoted!Sums ResultType=sTable
+connection <connection name=Verbindung refreshedVersion=8 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+records of Verbindung: <cacheField name=A numFmtId=0><sharedItems/></cacheField>
+records of Verbindung: <cacheField name=B numFmtId=0><sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 maxValue=2 minValue=1/></cacheField>
+records of Verbindung: <s v=x/> <n v=1/>
+records of Verbindung: <s v=y/> <n v=2/>
+Noted: row 3 holds A 'Zeilenbeschriftungen' | B 'Summe von B'
+Noted: row 4 holds A 'x' | B 1
+Noted: row 5 holds A 'y' | B 2
+Noted: row 6 holds A 'Gesamtergebnis' | B 3
+== a pivot table taken out	8C4158D155F0
+sheet 1 Noted
+Noted: cols A:A width=22.425781 customWidth=1 bestFit=1
+Noted: cols B:B width=13 customWidth=1 bestFit=1
+query section Section1;
+query shared Pull = #table(type table [A=text,B=number],{{"x",1},{"y",2}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBgU= FillCount=l2 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l0 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection name=Verbindung refreshedVersion=8 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+== a pivot table's sheet deleted	07D75E4FCD12
+sheet 1 Noted
+query section Section1;
+query shared Pull = #table(type table [A=text,B=number],{{"x",1},{"y",2}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBgU= FillCount=l2 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l0 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection name=Verbindung refreshedVersion=8 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+== the table renamed	4E9292843479
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$B$4</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell B4 filled
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A"] FillColumnTypes=sBQ== FillCount=l1 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sOther FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Other B3:B4 tableType=queryTable
+Noted: table Other <autoFilter ref=B3:B4/>
+Noted: table Other <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Other[A] own name queryTableFieldId=1
+Noted: table Other <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=A tableColumnId=A/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A'
+Noted: row 4 holds B 1
+== the table renamed and refreshed	063F1800916E
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$B$5</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell B4 filled
+Noted: cell B5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1},{2}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A"] FillColumnTypes=sBQ== FillCount=l2 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sOther FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Other B3:B5 tableType=queryTable
+Noted: table Other <autoFilter ref=B3:B5/>
+Noted: table Other <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Other[A] own name queryTableFieldId=1
+Noted: table Other <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=A tableColumnId=A/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A'
+Noted: row 4 holds B 1
+Noted: row 5 holds B 2
+== the query deleted	FEC8391767BB
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$4</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+query section Section1;
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: table Pull B3:B4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:B4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=A tableColumnId=A/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A'
+Sheet1: row 4 holds B 1
+== the table deleted	4324BFD30F56
+sheet 1 Noted
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A"] FillColumnTypes=sBQ== FillCount=l1 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection background=1 keepAlive=1 name=Verbindung refreshedVersion=0 type=5><dbPr commandType=0 connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+== the table made cells	A822AFD149CD
+sheet 1 Noted
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cell B3 filled font<b/><color theme=0/> <fill><patternFill patternType=solid><fgColor theme=9/><bgColor theme=9/></patternFill></fill> <border><left style=thin><color theme=9 tint=0.399976/></left><right style=thin><color theme=9 tint=0.399976/></right><top style=thin><color theme=9 tint=0.399976/></top></border>
+Noted: cell B4 filled <fill><patternFill patternType=solid><fgColor theme=9 tint=0.799982/><bgColor theme=9 tint=0.799982/></patternFill></fill> <border><left style=thin><color theme=9 tint=0.399976/></left><right style=thin><color theme=9 tint=0.399976/></right><top style=thin><color theme=9 tint=0.399976/></top><bottom style=thin><color theme=9 tint=0.399976/></bottom></border>
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A"] FillColumnTypes=sBQ== FillCount=l1 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection background=1 keepAlive=1 name=Verbindung refreshedVersion=0 type=5><dbPr commandType=0 connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: row 3 holds B 'A'
+Noted: row 4 holds B 1
+== the table filled no more	55FCB50610F7
+sheet 1 Noted
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell B4 filled
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A"] FillColumnTypes=sBQ== FillCount=l1 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection background=1 keepAlive=1 name=Verbindung refreshedVersion=0 type=5><dbPr commandType=0 connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:B4
+Noted: table Pull <autoFilter ref=B3:B4/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[A]
+Noted: row 3 holds B 'A'
+Noted: row 4 holds B 1
+== the range filled no more	938B8D94A2E7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B width=2.285156 customWidth=1 bestFit=1
+Sheet1: cell B3 filled font<b/>
+Sheet1: cell B4 filled
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection background=1 keepAlive=1 name=Verbindung refreshedVersion=0 type=5><dbPr commandType=0 connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: row 3 holds B 'A'
+Sheet1: row 4 holds B 1
+== the table's sheet deleted	B4DE82677C53
+sheet 1 Noted
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A"] FillColumnTypes=sBQ== FillCount=l1 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection background=1 keepAlive=1 name=Verbindung refreshedVersion=0 type=5><dbPr commandType=0 connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+== the range's sheet deleted	8F1890ACCFC9
+sheet 1 Noted
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A"] FillColumnTypes=sBQ== FillCount=l1 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l0 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+connection <connection background=1 keepAlive=1 name=Verbindung refreshedVersion=0 type=5><dbPr commandType=0 connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+== the table's sheet copied	C425F9434B86
+sheet 1 Noted
+sheet 2 Copy
+name <definedName hidden=1 localSheetId=1 name=ExterneDaten_1>Copy!$B$3:$C$5</definedName>
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$C$5</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cols C:C width=4.425781 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell C3 filled
+Noted: cell B4 filled
+Noted: cell C4 filled
+Noted: cell B5 filled
+Noted: cell C5 filled
+Copy: cols B:B width=4.570312 customWidth=1 bestFit=1
+Copy: cols C:C width=4.425781 customWidth=1 bestFit=1
+Copy: cell B3 filled
+Copy: cell C3 filled
+Copy: cell B4 filled
+Copy: cell C4 filled
+Copy: cell B5 filled
+Copy: cell C5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+query shared #"Pull (2)" = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBQY= FillCount=l2 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+noted Section1/Pull (2): AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBQY= FillCount=l2 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sPull3 FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 ResultType=sTable
+connection <connection description="Verbindung mit der Abfrage 'Pull (2)' in der Arbeitsmappe." keepAlive=1 name="Abfrage - Pull (2)" refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull (2)]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location="Pull (2)";Extended Properties="""/></connection>
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:C5 tableType=queryTable
+Noted: table Pull <autoFilter ref=B3:C5/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[A] own name queryTableFieldId=1
+Noted: table Pull[B] own name queryTableFieldId=2
+Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A' | C 'B'
+Noted: row 4 holds B 1 | C 'a'
+Noted: row 5 holds B 2 | C 'b'
+Copy: table Pull3 B3:C5 tableType=queryTable
+Copy: table Pull3 <autoFilter ref=B3:C5/>
+Copy: table Pull3 <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Copy: table Pull3[A] own name queryTableFieldId=1
+Copy: table Pull3[B] own name queryTableFieldId=2
+Copy: table Pull3 <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId="Abfrage - Pull (2)" name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Copy: row 3 holds B 'A' | C 'B'
+Copy: row 4 holds B 1 | C 'a'
+Copy: row 5 holds B 2 | C 'b'
+== the copy deleted	10134BAA263F
+sheet 1 Noted
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$C$5</definedName>
+Noted: cols B:B width=4.570312 customWidth=1 bestFit=1
+Noted: cols C:C width=4.425781 customWidth=1 bestFit=1
+Noted: cell B3 filled
+Noted: cell C3 filled
+Noted: cell B4 filled
+Noted: cell C4 filled
+Noted: cell B5 filled
+Noted: cell C5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+query shared #"Pull (2)" = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBQY= FillCount=l2 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0 ResultType=sTable
+noted Section1/Pull (2): AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["A","B"] FillColumnTypes=sBQY= FillCount=l2 FillEnabled=l0 FillErrorCode=sUnknown FillErrorCount=l0 FillObjectType=sConnectionOnly FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 ResultType=sTable
+connection <connection description="Verbindung mit der Abfrage 'Pull (2)' in der Arbeitsmappe." keepAlive=1 name="Abfrage - Pull (2)" refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull (2)]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location="Pull (2)";Extended Properties="""/></connection>
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Noted: table Pull B3:C5 tableType=queryTable
+Noted: table Pull <autoFilter ref=B3:C5/>
+Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Noted: table Pull[A] own name queryTableFieldId=1
+Noted: table Pull[B] own name queryTableFieldId=2
+Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3><queryTableFields><queryTableField id=1 name=A tableColumnId=A/><queryTableField id=2 name=B tableColumnId=B/></queryTableFields></queryTableRefresh></queryTable>
+Noted: row 3 holds B 'A' | C 'B'
+Noted: row 4 holds B 1 | C 'a'
+Noted: row 5 holds B 2 | C 'b'
+== the range's sheet copied	A814E9BC3227
+sheet 1 Sheet1
+sheet 2 Sheet2
+sheet 3 Copy
+name <definedName localSheetId=2 name=ExterneDaten_1>Copy!$B$3:$C$5</definedName>
+name <definedName localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$C$5</definedName>
+Sheet1: cols B:B width=2.285156 customWidth=1 bestFit=1
+Sheet1: cols C:C width=2.140625 customWidth=1 bestFit=1
+Sheet1: cell B3 filled font<b/>
+Sheet1: cell C3 filled font<b/>
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Copy: cols B:B width=2.285156 customWidth=1 bestFit=1
+Copy: cols C:C width=2.140625 customWidth=1 bestFit=1
+Copy: cell B3 filled font<b/>
+Copy: cell C3 filled font<b/>
+Copy: cell B4 filled
+Copy: cell C4 filled
+Copy: cell B5 filled
+Copy: cell C5 filled
+query section Section1;
+query shared Pull = #table(type table [A=number,B=text],{{1,"a"},{2,"b"}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
+Sheet1: range <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=3 preserveSortFilterLayout=0><queryTableFields><queryTableField id=1 name=A/><queryTableField id=2 name=B/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A' | C 'B'
+Sheet1: row 4 holds B 1 | C 'a'
+Sheet1: row 5 holds B 2 | C 'b'
+Copy: row 3 holds B 'A' | C 'B'
+Copy: row 4 holds B 1 | C 'a'
+Copy: row 5 holds B 2 | C 'b'
+== a connection deleted that fills a table	FADEB7CDAECC
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$B$4</definedName>
+Sheet1: cols B:B width=4.570312 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+query section Section1;
+query shared Pull = #table(type table [A=number],{{1}});
+queries for de-DE
+queries CanEvaluateFuturePackages=false FirewallEnabled=false
+connection <connection deleted=1 keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="" connection=""/></connection>
+Sheet1: table Pull B3:B4 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:B4/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[A] own name queryTableFieldId=1
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=2><queryTableFields><queryTableField id=1 name=A tableColumnId=A/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'A'
+Sheet1: row 4 holds B 1

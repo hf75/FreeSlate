@@ -128,6 +128,7 @@ public sealed partial class Workbook
         var module = SoundMacros == null ? null : sheet.Module;
         LoadAll();
         LinkedTexts.Keep(this);
+        var filling = QueryTableParts.Filling(sheet);
         ExtendedCharts.Unhook(this, sheet);
         Xlsx.Slicers.SlicerEdits.Deleting(sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
@@ -148,6 +149,8 @@ public sealed partial class Workbook
         if (change.Tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        Xlsx.Queries.QueryTables.Left(filling);
+        QueryTableParts.Reports();
     }
 
     /// <summary>
@@ -175,6 +178,7 @@ public sealed partial class Workbook
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();
+        QueryTableParts.Reports();
     }
 
     /// <summary>Whether a sheet can have a name.</summary>
@@ -305,6 +309,7 @@ public sealed partial class Workbook
         if (tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        QueryTableParts.Copied(copy);
         Xlsx.Slicers.SlicerEdits.Copied(sheet, copy, copies);
         return copy;
     }

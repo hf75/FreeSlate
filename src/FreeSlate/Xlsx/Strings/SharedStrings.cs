@@ -112,10 +112,12 @@ sealed class SharedStrings
     internal static void WriteText(XmlOut output, string text)
     {
         var encoded = XString.Encode(text);
-        // Blanks at the ends, line breaks and tabs are kept only where the markup says so.
-        var preserve = encoded.Length > 0 && (char.IsWhiteSpace(encoded[0]) || char.IsWhiteSpace(encoded[^1]) || encoded.AsSpan().IndexOfAny('\n', '\t') >= 0 || encoded.Contains("  ", StringComparison.Ordinal));
-        output.Raw(preserve ? "<t xml:space=\"preserve\">" : "<t>").Text(encoded).Raw("</t>");
+        output.Raw(HasBlanks(encoded) ? "<t xml:space=\"preserve\">" : "<t>").Text(encoded).Raw("</t>");
     }
+
+    /// <summary>Whether a text has blanks at its ends, line breaks or tabs, which are kept only where the markup says so.</summary>
+    internal static bool HasBlanks(string encoded) => encoded.Length > 0 && (char.IsWhiteSpace(encoded[0]) || char.IsWhiteSpace(encoded[^1])
+        || encoded.AsSpan().IndexOfAny('\n', '\t') >= 0 || encoded.Contains("  ", StringComparison.Ordinal));
 
     /// <summary>The part's bytes before and after the place new entries go; a part of its own where there was none.</summary>
     static (string Head, string Tail) Split(byte[]? original, string mainNamespace)

@@ -166,7 +166,7 @@ public sealed class RichText
         if (plain && phonetic.Count == 0)
             return text;
         XNamespace main = space.Length > 0 ? space : "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-        XElement Text(string part) => new(main + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), XString.Encode(part));
+        XElement Text(string part) => new(main + "t", SharedStrings.HasBlanks(XString.Encode(part)) ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, XString.Encode(part));
         var elements = plain ? [Text(text)] : joined.Select((run, i) => new XElement(main + "r", i == 0 && run.Font == font ? null : Stylesheet.RunProperties(run.Font, main), Text(run.Text)));
         return new RichText(text, string.Concat(elements.Concat(phonetic).Select(e => e.ToString(SaveOptions.DisableFormatting))));
     }
