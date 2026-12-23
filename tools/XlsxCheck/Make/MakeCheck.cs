@@ -83,6 +83,9 @@ public static partial class MakeCheck
             if (fact.StartsWith("bookview firstSheet=", StringComparison.Ordinal))
                 continue;
             var said = selects ? fact : Selection().Replace(fact, "");
+            // Excel gives the hidden names of a model in a file it opened a number, and takes it away the next time.
+            if (block.Given.Count > 0)
+                said = ModelPlace().Replace(said, "$1");
             if (!said.EndsWith("<sheetView></sheetView>", StringComparison.Ordinal))
                 list.Add(said);
         }
@@ -106,4 +109,7 @@ public static partial class MakeCheck
 
     [GeneratedRegex("<selection[^>]*/>")]
     private static partial Regex Selection();
+
+    [GeneratedRegex(@"(_xlcn\.WorksheetConnection_\w*[A-Za-z])1\b")]
+    private static partial Regex ModelPlace();
 }

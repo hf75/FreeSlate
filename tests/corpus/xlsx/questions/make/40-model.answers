@@ -264,28 +264,259 @@ model row Bereich: 1 | 2 | 3
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$C$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1C2
 model table Bereich by WorksheetConnection_Data!$A$1:$C$2
-== headers that are numbers	4D38E2C9ABFD
-refused to-model Data!$A$1:$I$2
+== headers that are numbers	9251784548D8
 sheet 1 Data
-Data: cols F:F width=11.710938 customWidth=1 bestFit=1
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1D2>Data!$A$1:$D$2</definedName>
 Data: cell A1 filled
 Data: cell B1 filled
-Data: cell C1 filled number 9
+Data: cell C1 filled
 Data: cell D1 filled
-Data: cell E1 filled
-Data: cell F1 filled number 4
-Data: cell G1 filled
-Data: cell H1 filled
-Data: cell I1 filled
 Data: cell A2 filled
 Data: cell B2 filled
 Data: cell C2 filled
 Data: cell D2 filled
+model table Bereich: 1 rows
+model column Bereich[5]: WholeNumber
+model column Bereich[12]: WholeNumber
+model column Bereich[-2]: WholeNumber
+model column Bereich[1000]: WholeNumber
+model values Bereich[5]: af63ac49fd1cf898
+model values Bereich[12]: af63af49fd1cda71
+model values Bereich[-2]: af63ae49fd1cec06
+model values Bereich[1000]: af63a949fd1cdf87
+model values Bereich: 916595c0ca455e73
+model row Bereich: 1 | 2 | 3 | 4
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$D$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1D2
+model table Bereich by WorksheetConnection_Data!$A$1:$D$2
+== a header with a fraction	0C9979DCA60D
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[0.5]: WholeNumber
+model values Bereich[0.5]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header in percent	F110A86E5FD4
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number 9
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[50%]: WholeNumber
+model values Bereich[50%]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with a long fraction	B1B2A3C07E85
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[1234567.891]: WholeNumber
+model values Bereich[1234567.891]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with a place that is nothing	479BA20F15C6
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number '0.0'
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[5.0]: WholeNumber
+model values Bereich[5.0]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with places in percent	D8FC9F9B06AD
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number 10
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[50.00%]: WholeNumber
+model values Bereich[50.00%]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with an exponent	A2CD279576E1
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number '0.0E+00'
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[1.2E+03]: WholeNumber
+model values Bereich[1.2E+03]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with money	19A863729295
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number '0.00\ \€'
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[5.00 €]: WholeNumber
+model values Bereich[5.00 €]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header that reads like a number	F44C48E77988
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number 49
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[1234.5]: WholeNumber
+model values Bereich[1234.5]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header that reads like a number with thousands	A81021F69427
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number 49
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[1,234.5]: WholeNumber
+model values Bereich[1,234.5]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with a comma	D5601D933C00
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[a,b]: WholeNumber
+model values Bereich[a,b]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with thousands and no point	82FBBAA6054C
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
+Data: cell A1 filled number 3
+Data: cell A2 filled
+model table Bereich: 1 rows
+model column Bereich[1,234,567]: WholeNumber
+model values Bereich[1,234,567]: af63ac49fd1cf898
+model values Bereich: 22cb439f75beb0dc
+model row Bereich: 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
+model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+== a header with many digits	C7F369780DBC
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1C2>Data!$A$1:$C$2</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+model table Bereich: 1 rows
+model column Bereich[1.23457E+13]: WholeNumber
+model column Bereich[1E+20]: WholeNumber
+model column Bereich[0.000012345]: WholeNumber
+model values Bereich[1.23457E+13]: af63ac49fd1cf898
+model values Bereich[1E+20]: af63af49fd1cda71
+model values Bereich[0.000012345]: af63ae49fd1cec06
+model values Bereich: cdbbd8b3272762ee
+model row Bereich: 1 | 2 | 3
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$C$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1C2
+model table Bereich by WorksheetConnection_Data!$A$1:$C$2
+== a header that a format hides	AA1F8262C101
+refused to-model Data!$A$1:$A$2
+sheet 1 Data
+Data: cell A1 filled number ';;;'
+Data: cell A2 filled
+== two headers of blanks	8ABA761AACAA
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1D2>Data!$A$1:$D$2</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell D1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+model table Bereich: 1 rows
+model column Bereich[A]: WholeNumber
+model column Bereich[A 2]: WholeNumber
+model column Bereich[a 3]: WholeNumber
+model column Bereich[Measures]: WholeNumber
+model values Bereich[A]: af63ac49fd1cf898
+model values Bereich[A 2]: af63af49fd1cda71
+model values Bereich[a 3]: af63ae49fd1cec06
+model values Bereich[Measures]: af63a949fd1cdf87
+model values Bereich: 916595c0ca455e73
+model row Bereich: 1 | 2 | 3 | 4
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$A$1:$D$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1D2
+model table Bereich by WorksheetConnection_Data!$A$1:$D$2
+== a table called Measures	973E3D597A40
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_A>A[]</definedName>
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Measures>Measures[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell D1 filled
+Data: cell E1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell D2 filled
 Data: cell E2 filled
-Data: cell F2 filled
-Data: cell G2 filled
-Data: cell H2 filled
-Data: cell I2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+model table A: 2 rows
+model column A[Product]: Text
+model column A[Qty]: WholeNumber
+model table A 1: 1 rows
+model column A 1[A]: WholeNumber
+model column A 1[B]: WholeNumber
+model values A[Product]: 28f1d506f437fe97
+model values A[Qty]: b75c3e51889b7229
+model values A: 1682e042ac11e96b
+model row A: "Ink" | 7
+model row A: "Pens" | 12
+model values A 1[A]: af63ac49fd1cf898
+model values A 1[B]: af63af49fd1cda71
+model values A 1: 3caddf5547a93b27
+model row A 1: 1 | 2
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_A kind 102 rangePr _xlcn.WorksheetConnection_A
+connection WorksheetConnection_Measures kind 102 rangePr _xlcn.WorksheetConnection_Measures
+model table A by WorksheetConnection_Measures
+model table A 1 by WorksheetConnection_A
 == headers that are dates	3C4A5E0F8AAA
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1C2>Data!$A$1:$C$2</definedName>
@@ -346,13 +577,13 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
-== headers with signs	1420F727DFAF
+== headers with signs	1132D5C2C747
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1J2>Data!$A$1:$J$2</definedName>
 Data: cell A1 filled <alignment wrapText=1/>
 Data: cell B1 filled
 Data: cell C1 filled
-Data: cell D1 filled quoted
+Data: cell D1 filled
 Data: cell E1 filled
 Data: cell F1 filled
 Data: cell G1 filled
@@ -373,35 +604,35 @@ model table Bereich: 1 rows
 model column Bereich[two lines]: WholeNumber
 model column Bereich[a b]: WholeNumber
 model column Bereich[a[b]c]: WholeNumber
-model column Bereich[quoted]: WholeNumber
+model column Bereich[a;b]: WholeNumber
 model column Bereich[a.b]: WholeNumber
 model column Bereich[a!b]: WholeNumber
 model column Bereich[around]: WholeNumber
 model column Bereich[Column1]: WholeNumber
 model column Bereich[a\b]: WholeNumber
-model column Bereich[=]: WholeNumber
+model column Bereich[#]: WholeNumber
 model values Bereich[two lines]: af63ac49fd1cf898
 model values Bereich[a b]: af63af49fd1cda71
 model values Bereich[a[b]c]: af63ae49fd1cec06
-model values Bereich[quoted]: af63a949fd1cdf87
+model values Bereich[a;b]: af63a949fd1cdf87
 model values Bereich[a.b]: af63a849fd1cd654
 model values Bereich[a!b]: af63ab49fd1cc32d
 model values Bereich[around]: af63aa49fd1cc5f2
 model values Bereich[Column1]: af63b549fd1c0023
 model values Bereich[a\b]: af63b449fd1c0af0
-model values Bereich[=]: 07f892078b7e9899
+model values Bereich[#]: 07f892078b7e9899
 model values Bereich: 52f69297cb8dbe1e
 model row Bereich: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$J$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1J2
 model table Bereich by WorksheetConnection_Data!$A$1:$J$2
-== headers with signs in a table	1E75E8A8F31F
+== headers with signs in a table	01EE971C921B
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Odd>Odd[]</definedName>
 Data: cell A1 filled <alignment wrapText=1/>
 Data: cell B1 filled
 Data: cell C1 filled
-Data: cell D1 filled quoted
+Data: cell D1 filled
 Data: cell E1 filled
 Data: cell F1 filled
 Data: cell G1 filled
@@ -420,7 +651,7 @@ model table Odd: 1 rows
 model column Odd[two lines]: WholeNumber
 model column Odd[a b]: WholeNumber
 model column Odd[a[b]c]: WholeNumber
-model column Odd[quoted]: WholeNumber
+model column Odd[a;b]: WholeNumber
 model column Odd[a.b]: WholeNumber
 model column Odd[a!b]: WholeNumber
 model column Odd[around]: WholeNumber
@@ -429,7 +660,7 @@ model column Odd[a\b]: WholeNumber
 model values Odd[two lines]: af63ac49fd1cf898
 model values Odd[a b]: af63af49fd1cda71
 model values Odd[a[b]c]: af63ae49fd1cec06
-model values Odd[quoted]: af63a949fd1cdf87
+model values Odd[a;b]: af63a949fd1cdf87
 model values Odd[a.b]: af63a849fd1cd654
 model values Odd[a!b]: af63ab49fd1cc32d
 model values Odd[around]: af63aa49fd1cc5f2
@@ -440,7 +671,7 @@ model row Odd: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Odd kind 102 rangePr _xlcn.WorksheetConnection_Odd
 model table Odd by WorksheetConnection_Odd
-== a long header of a range	765E3385CC4B
+== a long header of a range	DF89F72EFE45
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B2>Data!$A$1:$B$2</definedName>
 Data: cell A1 filled
@@ -448,10 +679,10 @@ Data: cell B1 filled
 Data: cell A2 filled
 Data: cell B2 filled
 model table Bereich: 1 rows
-model column Bereich[1.2346E+128]: WholeNumber
-model column Bereich[0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789]: WholeNumber
-model values Bereich[1.2346E+128]: af63ac49fd1cf898
-model values Bereich[0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789]: af63af49fd1cda71
+model column Bereich[x012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678]: WholeNumber
+model column Bereich[x0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456 2]: WholeNumber
+model values Bereich[x012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678]: af63ac49fd1cf898
+model values Bereich[x0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456 2]: af63af49fd1cda71
 model values Bereich: 3caddf5547a93b27
 model row Bereich: 1 | 2
 connection ThisWorkbookDataModel kind 5
@@ -1146,6 +1377,637 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+== a header that became empty beside another	A3D0005C7229
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataE1F3>Data!$E$1:$F$3</definedName>
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell E1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model table Bereich: 2 rows
+model column Bereich[Product]: Text
+model column Bereich[Color]: Text
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3f51889b6b72
+model values Sales: 16817642ac185576
+model row Sales: "Ink" | 7
+model row Sales: "Pens" | 13
+model values Bereich[Product]: 28f1d506f437fe97
+model values Bereich[Color]: 6590052b4c386cd8
+model values Bereich: 81e760ffca3b8908
+model row Bereich: "Ink" | "Red"
+model row Bereich: "Pens" | "Blue"
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Data!$E$1:$F$3 kind 102 rangePr _xlcn.WorksheetConnection_DataE1F3
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
+model table Sales by WorksheetConnection_Sales
+model table Bereich by WorksheetConnection_Data!$E$1:$F$3
+== a column named like a measure beside another	119AA8F3FEC4
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell E1 filled
+Data: cell F1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model table Products: 2 rows
+model column Products[Product]: Text
+model column Products[Color]: Text
+model measure Products[Total]; = COUNTROWS(Products)
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3f51889b6b72
+model values Sales: 16817642ac185576
+model row Sales: "Ink" | 7
+model row Sales: "Pens" | 13
+model values Products[Product]: 28f1d506f437fe97
+model values Products[Color]: 6590052b4c386cd8
+model values Products: 81e760ffca3b8908
+model row Products: "Ink" | "Red"
+model row Products: "Pens" | "Blue"
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnection_Products
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
+model table Sales by WorksheetConnection_Sales
+model table Products by WorksheetConnection_Products
+== calculated columns	AD983AA5C241
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+model table Sales: 3 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model column Sales[Price]: WholeNumber
+model column Sales[Amount]: WholeNumber; = [Qty]*[Price]
+model column Sales[Twice]: WholeNumber; = [Amount]*2
+model values Sales[Product]: 696d725658ef4e85
+model values Sales[Qty]: 66bfec9b85b85e2f
+model values Sales[Price]: 0e2b03ddf756a95d
+model values Sales[Amount]: 17e9b116a27b99d2
+model values Sales[Twice]: 18058a1774f259e3
+model values Sales: b16df94ca2129513
+model row Sales: "Ink" | 7 | 2 | 14 | 28
+model row Sales: "Pens" | 12 | 1 | 12 | 24
+model row Sales: "Tape" | 3 | 5 | 15 | 30
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a column renamed that a calculated one needs	8EA0109B5C03
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Pieces]: WholeNumber
+model column Sales[Price]: WholeNumber
+model column Sales[Amount]: WholeNumber; = [Qty]*[Price]
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Pieces]: b75c3e51889b7229
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales[Amount]: 5ec7e693fa3b138a
+model values Sales: 1528acf7e3ffdf24
+model row Sales: "Ink" | 7 | 2 | ~
+model row Sales: "Pens" | 12 | 1 | ~
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a column taken out that a calculated one needs	B7020ECBCA93
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model column Sales[Amount]: WholeNumber; = [Qty]*[Price]
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales[Amount]: 5ec7e693fa3b138a
+model values Sales: 07e7af81f7df1c60
+model row Sales: "Ink" | 7 | ~
+model row Sales: "Pens" | 12 | ~
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a calculated column with an error	6DFF0AD922C2
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: Text
+model column Sales[Price]: WholeNumber
+model column Sales[Amount]: DecimalNumber; = [Qty]*[Price]
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: 5ea2bd9f1c4f2656
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales[Amount]: 5ec7e693fa3b138a
+model values Sales: 7c17ea6278b17019
+model row Sales: "Ink" | "7" | 2 | ~
+model row Sales: "Pens" | "none" | 1 | ~
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a calculated column with an error beside another table	D798384A6843
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products1>Products[]</definedName>
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell E1 filled
+Data: cell F1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: Text
+model column Sales[Price]: WholeNumber
+model column Sales[Amount]: DecimalNumber; = [Qty]*[Price]
+model table Products: 2 rows
+model column Products[Product]: Text
+model column Products[Color]: Text
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: 5ea2bd9f1c4f2656
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales[Amount]: 5ec7e693fa3b138a
+model values Sales: 7c17ea6278b17019
+model row Sales: "Ink" | "7" | 2 | ~
+model row Sales: "Pens" | "none" | 1 | ~
+model values Products[Product]: 28f1d506f437fe97
+model values Products[Color]: 1c0e71cc57ab88e9
+model values Products: 21ff96de347f3900
+model row Products: "Ink" | "Red"
+model row Products: "Pens" | "Green"
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnection_Products1
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+model table Products by WorksheetConnection_Products
+== a column named like a calculated one	1D6F6B2A93FD
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Amount 2]: WholeNumber
+model column Sales[Price]: WholeNumber
+model column Sales[Amount]: WholeNumber; = [Qty]*[Price]
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Amount 2]: b75c3e51889b7229
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales[Amount]: 5ec7e693fa3b138a
+model values Sales: 1528acf7e3ffdf24
+model row Sales: "Ink" | 7 | 2 | ~
+model row Sales: "Pens" | 12 | 1 | ~
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a column named like a hierarchy	25A3CC72E83A
+refused refresh-model Sales
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model column Sales[Price]: WholeNumber
+model hierarchy Sales[Path]: Product > Price
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales: 0d23ad839d4fce16
+model row Sales: "Ink" | 7 | 2
+model row Sales: "Pens" | 12 | 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a column with a look renamed	B2AFE7A53518
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Town]: Text; category City
+model column Sales[Pieces]: WholeNumber; format #,0; hidden; sorted by Price; about Pieces sold
+model column Sales[Price]: WholeNumber
+model values Sales[Town]: 28f1d506f437fe97
+model values Sales[Pieces]: b75c3e51889b7229
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales: 0d23ad839d4fce16
+model row Sales: "Ink" | 7 | 2
+model row Sales: "Pens" | 12 | 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a column with a look of another type	DF2D83A07FF9
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: WholeNumber; category City
+model column Sales[Qty]: Text; format #,0; hidden; sorted by Price; about Pieces sold
+model column Sales[Price]: WholeNumber
+model values Sales[Product]: 5ec75293fa399c46
+model values Sales[Qty]: 5ea2bd9f1c4f2656
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales: f58686004a42f4cc
+model row Sales: 5 | "none" | 1
+model row Sales: 7 | "7" | 2
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a column that another is sorted by taken out	9C1453877F2C
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales: 1682e042ac11e96b
+model row Sales: "Ink" | 7
+model row Sales: "Pens" | 12
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a column that another is sorted by with several values	DBDC8FB7F3BE
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+model table Sales: 3 rows
+model column Sales[Product]: Text; sorted by Price
+model column Sales[Qty]: WholeNumber
+model column Sales[Price]: WholeNumber
+model values Sales[Product]: 6a37fd07e9b2fbcd
+model values Sales[Qty]: 66bfec9b85b85e2f
+model values Sales[Price]: 0e2b03ddf756a95d
+model values Sales: 3104f9815685f6f3
+model row Sales: "Ink" | 7 | 2
+model row Sales: "Pens" | 12 | 1
+model row Sales: "Pens" | 3 | 5
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a hierarchy whose columns are renamed	EF29F304A99F
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Article]: Text
+model column Sales[Qty]: WholeNumber
+model column Sales[Price]: WholeNumber
+model hierarchy Sales[Path]: Product (Article) > Qty
+model values Sales[Article]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales: 0d23ad839d4fce16
+model row Sales: "Ink" | 7 | 2
+model row Sales: "Pens" | 12 | 1
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a hierarchy whose column is taken out	9EDC92B065C6
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model hierarchy Sales[Path]: Product
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales: 1682e042ac11e96b
+model row Sales: "Ink" | 7
+model row Sales: "Pens" | 12
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a hierarchy all whose columns are taken out	D8DEDC8D41C4
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model values Sales[Product]: 28f1d506f437fe97
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales: 1682e042ac11e96b
+model row Sales: "Ink" | 7
+model row Sales: "Pens" | 12
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+== a table of dates whose column is renamed	7ECE581D9D15
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days1>Days[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell A2 filled number 'yyyy\-mm\-dd'
+Data: cell B2 filled
+Data: cell A3 filled number 'yyyy\-mm\-dd'
+Data: cell B3 filled
+model table Days: 2 rows; dates Date
+model column Days[Date]: Date
+model column Days[Qty]: WholeNumber
+model values Days[Date]: 8643aa5d402e05cf
+model values Days[Qty]: b75c3e51889b7229
+model values Days: 5c6b138a758fd0bb
+model row Days: 2024-01-05 00:00:00.000 | 12
+model row Days: 2024-01-06 00:00:00.000 | 7
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
+model table Days by WorksheetConnection_Days
+== a table of dates whose column is taken out	65B90E8B2C93
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days1>Days[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell A2 filled
+Data: cell B2 filled number 'yyyy\-mm\-dd'
+Data: cell A3 filled
+Data: cell B3 filled number 'yyyy\-mm\-dd'
+model table Days: 2 rows
+model column Days[Qty]: WholeNumber
+model values Days[Qty]: b75c3e51889b7229
+model values Days: 38a721b72c1e6bfe
+model row Days: 12
+model row Days: 7
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
+model table Days by WorksheetConnection_Days
+== a table of dates that has a day twice	3F975D4C4874
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days1>Days[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell A2 filled number 'yyyy\-mm\-dd'
+Data: cell B2 filled
+Data: cell A3 filled number 'yyyy\-mm\-dd'
+Data: cell B3 filled
+model table Days: 2 rows; dates Day
+model column Days[Day]: Date
+model column Days[Qty]: WholeNumber
+model values Days[Day]: 5441477bb5c7703a
+model values Days[Qty]: b75c3e51889b7229
+model values Days: d3769f1a8d3ff8c2
+model row Days: 2024-01-05 00:00:00.000 | 12
+model row Days: 2024-01-05 00:00:00.000 | 7
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
+model table Days by WorksheetConnection_Days
+== a table of dates whose dates are texts	C62C675D3864
+refused refresh-model Days
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days1>Days[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell A2 filled number 'yyyy\-mm\-dd'
+Data: cell B2 filled
+Data: cell A3 filled number 'yyyy\-mm\-dd'
+Data: cell B3 filled
+model table Days: 2 rows; dates Day
+model column Days[Day]: Date
+model column Days[Qty]: WholeNumber
+model values Days[Day]: 8643aa5d402e05cf
+model values Days[Qty]: b75c3e51889b7229
+model values Days: 5c6b138a758fd0bb
+model row Days: 2024-01-05 00:00:00.000 | 12
+model row Days: 2024-01-06 00:00:00.000 | 7
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
+model table Days by WorksheetConnection_Days
+== a calculated key	AE0FD025AFE2
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Keys1>Keys[]</definedName>
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell E1 filled
+Data: cell F1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+Data: cell E4 filled
+Data: cell F4 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model column Sales[Price]: WholeNumber
+model column Sales[Key]: Text; = LEFT([Product],1)
+model table Keys: 3 rows
+model column Keys[Key]: Text
+model column Keys[Name]: Text
+model relationship Sales[Key] -> Keys[Key]
+model values Sales[Product]: 81c1c5505a324d24
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales[Key]: a98db422fc82d936
+model values Sales: a278c7a77bd503a4
+model row Sales: "Pens" | 12 | 1 | "P"
+model row Sales: "Tape" | 7 | 2 | "T"
+model values Keys[Key]: 7e3cc83479c53722
+model values Keys[Name]: 696d725658ef4e85
+model values Keys: 2a4a5fa2085137cf
+model row Keys: "I" | "Ink"
+model row Keys: "P" | "Pens"
+model row Keys: "T" | "Tape"
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Keys kind 102 rangePr _xlcn.WorksheetConnection_Keys1
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+model table Keys by WorksheetConnection_Keys
+== a calculated key with values twice	857C317C12DF
+sheet 1 Data
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Keys1>Keys[]</definedName>
+name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell E1 filled
+Data: cell F1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+model table Sales: 2 rows
+model column Sales[Product]: Text
+model column Sales[Qty]: WholeNumber
+model column Sales[Price]: WholeNumber
+model column Sales[Key]: Text; = LEFT([Product],1)
+model table Keys: 2 rows
+model column Keys[Key]: Text
+model column Keys[Name]: Text
+model relationship Keys[Key] -> Sales[Key]
+model values Sales[Product]: ed41c57ab64661db
+model values Sales[Qty]: b75c3e51889b7229
+model values Sales[Price]: 5ec75b93fa39d309
+model values Sales[Key]: 5ec7e693fa3b138a
+model values Sales: 3b6510014837b729
+model row Sales: "Paper" | 7 | 2 | ~
+model row Sales: "Pens" | 12 | 1 | ~
+model values Keys[Key]: a97cba22fb7c2035
+model values Keys[Name]: 28f1d506f437fe97
+model values Keys: 5173705cb50858d2
+model row Keys: "I" | "Ink"
+model row Keys: "P" | "Pens"
+connection ThisWorkbookDataModel kind 5
+connection WorksheetConnection_Keys kind 102 rangePr _xlcn.WorksheetConnection_Keys1
+connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
+model table Sales by WorksheetConnection_Sales
+model table Keys by WorksheetConnection_Keys
 == another type	B5114D0EB4AC
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -1703,6 +2565,8 @@ connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
 == a relationship of other types	A5C3B33F2FAB
+refused relate Sales[Key] Products[Key]
+refused relate Sales[Key] Colors[Key]
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Colors>Colors[]</definedName>
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -2606,8 +3470,7 @@ model measure Sales[ around ]; = 2
 model measure Sales[a.b,c;d'e"f]; = 3
 model measure Sales[Sales]; = 4
 model measure Sales[0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789]; = 6
-model measure Sales[two
-lines]; = 7
+model measure Sales[two\nlines]; = 7
 model values Sales[Product]: 28f1d506f437fe97
 model values Sales[Qty]: b75c3e51889b7229
 model values Sales: 1682e042ac11e96b

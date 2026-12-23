@@ -27,11 +27,7 @@ sealed partial class ModelWriter
             return;
         if (dates.Table != table.Table || dates.Type != ModelType.Date)
             throw new InvalidOperationException($"The table {table.Table.Name} has its dates in {dates}, which is no column of dates in it.");
-        // As in Excel's own dialog a day is there once, and each row has one.
-        if ((table.Renewed.ContainsKey(dates) || Before(dates) is not { } was || was.Table.DateColumn != was) && Twice(Numbers(table, dates)) is { } number)
-            throw new InvalidOperationException($"The table {table.Table.Name} is none of dates: {dates} has {Told(Numbers(table, dates), number)}.");
-
-        ModelColumn? Before(ModelColumn column) => table.Before(table.Columns[column]);
+        // A day may be there twice after a refresh: Excel writes such a table as any other of dates.
     }
 
     /// <summary>The number more than one row has, or that of blanks if one has none; null where each row has a value of its own.</summary>
@@ -105,11 +101,10 @@ sealed partial class ModelWriter
         keys.AsSpan().Fill(-1);
         for (var row = 0; row < numbers.Rows.Length; row++)
         {
+            // A refresh may bring several keys for a value: that of the first row counts (measured).
             ref var key = ref keys[numbers.Rows[row]];
-            var place = places[others.Rows[row]];
-            if (key >= 0 && key != place)
-                throw new InvalidOperationException($"The column {column} cannot be sorted by {by}, which has more than one value for {numbers[numbers.Rows[row]]}.");
-            key = place;
+            if (key < 0)
+                key = places[others.Rows[row]];
         }
         var result = (int[])own.Clone();
         // Values with the same key stay in their own order.

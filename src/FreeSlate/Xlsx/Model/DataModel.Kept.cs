@@ -46,13 +46,13 @@ public sealed partial class ModelTable
     internal sealed record Kept(ModelTable Table, string Name, string? Id, string? DataSourceId, string Description, bool Hidden, string? Formula, ModelSourceKind SourceKind, string? Connection,
         string? Source, ModelColumn? DateColumn, ModelColumn.Kept[] Columns, ModelMeasure.Kept[] Measures, ModelHierarchy.Kept[] Hierarchies);
 
-    internal Kept Take() => new(this, Name, Id, DataSourceId, Description, Hidden, Formula, SourceKind, Connection, Source, DateColumn,
+    internal Kept Take() => new(this, Name, Id, DataSourceId, Description, Hidden, Formula, SourceKind, Connection, SaidSource, DateColumn,
         [.. columns.Select(c => c.Take())], [.. measures.Select(m => m.Take())], [.. hierarchies.Select(h => h.Take())]);
 
     internal void Restore(Kept kept)
     {
         (Name, Id, DataSourceId, Description, Hidden, Formula) = (kept.Name, kept.Id, kept.DataSourceId, kept.Description, kept.Hidden, kept.Formula);
-        (SourceKind, Connection, Source, DateColumn) = (kept.SourceKind, kept.Connection, kept.Source, kept.DateColumn);
+        (SourceKind, Connection, SaidSource, dateColumn) = (kept.SourceKind, kept.Connection, kept.Source, kept.DateColumn);
         columns.Clear();
         foreach (var column in kept.Columns)
         {
@@ -90,7 +90,7 @@ public sealed partial class ModelColumn
         if (kept.Data != null || data == null || loaded != kept.Load)
             (data, load, loaded) = (kept.Data, kept.Load, kept.Loaded);
         (Name, Formula, Format, Description, Hidden) = (kept.Name, kept.Formula, kept.Format, kept.Description, kept.Hidden);
-        (SortBy, Category, Source) = (kept.SortBy, kept.Category, kept.Source);
+        (sortBy, Category, Source) = (kept.SortBy, kept.Category, kept.Source);
     }
 }
 
@@ -101,7 +101,7 @@ public sealed partial class ModelMeasure
     internal Kept Take() => new(this, Name, Formula, Format, Description, Hidden, Kpi, Implicit);
 
     internal void Restore(Kept kept) =>
-        (Name, Formula, Format, Description, Hidden, Kpi, Implicit) = (kept.Name, kept.Formula, kept.Format, kept.Description, kept.Hidden, kept.Kpi, kept.Implicit);
+        (name, formula, Format, Description, Hidden, Kpi, Implicit) = (kept.Name, kept.Formula, kept.Format, kept.Description, kept.Hidden, kept.Kpi, kept.Implicit);
 }
 
 public sealed partial class ModelHierarchy

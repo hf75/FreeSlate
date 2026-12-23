@@ -104,8 +104,8 @@ public sealed partial class DataModel
     /// <param name="from">The column with the keys, in the table with many rows for one.</param>
     /// <param name="to">The column whose values are unique.</param>
     /// <exception cref="InvalidOperationException">
-    /// The columns are of one table, of different types, or related already; relationships lead from the second table to the first; or active ones
-    /// lead from the first to the second on another way.
+    /// The columns are of one table, of different types, or related already; the second has a value twice, or blanks; relationships lead from the
+    /// second table to the first; or active ones lead from the first to the second on another way.
     /// </exception>
     public ModelRelationship Relate(ModelColumn from, ModelColumn to, bool active = true)
     {
@@ -117,6 +117,8 @@ public sealed partial class DataModel
             throw new InvalidOperationException($"The columns {from} and {to} are of different types.");
         if (relationships.Exists(r => r.From == from && r.To == to))
             throw new InvalidOperationException($"The columns {from} and {to} are related already.");
+        if (to.KeyFault is { } fault)
+            throw new InvalidOperationException(fault);
         // Excel refuses a file whose relationships go in a circle, active or not.
         if (Led(to.Table, _ => true).Contains(from.Table))
             throw new InvalidOperationException($"Relationships lead from the table {to.Table.Name} to {from.Table.Name} already.");
@@ -294,29 +296,44 @@ public sealed partial class ModelTable
         }
     }
 
-    /// <summary>What it is called where they come from: the workbook's table or range, the query, the table of the database.</summary>
+    /// <summary>
+    /// What it is called where they come from: the workbook's table ("Sales") or range ("Data!$A$1:$C$4"), where it is now; the query, the table of
+    /// the database.
+    /// </summary>
     public string? Source
     {
-        get;
+        get => SourceKind == ModelSourceKind.Worksheet && Model.Book?.ModelPlace(this) is { } place ? place.EndsWith("[]", StringComparison.Ordinal) ? place[..^2] : place : SaidSource;
         set
         {
-            field = value;
+            SaidSource = value;
             Model.Changed();
         }
     }
 
-    /// <summary>The column of dates that makes the table one of dates, over which functions of time reckon; null for others.</summary>
+    /// <summary>The source as it was given or read.</summary>
+    internal string? SaidSource { get; set; }
+
+    /// <summary>
+    /// The column of dates that makes the table one of dates, over which functions of time reckon; null for others. A refresh may bring a day twice
+    /// later, which Excel leaves as it is.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">It is no column of dates of the table, has a day twice, or a row without one.</exception>
     public ModelColumn? DateColumn
     {
         get => dateColumn;
         set
         {
+            if (value != null && (value.Table != this || value.Type != ModelType.Date))
+                throw new InvalidOperationException($"The table {Name} cannot have its dates in {value}, which is no column of dates in it.");
+            if (value?.Repeated is { } fault)
+                throw new InvalidOperationException($"The table {Name} cannot have its dates in {value}, which has {fault}.");
             dateColumn = value;
             Model.Changed();
         }
     }
 
-    ModelColumn? dateColumn;
+    /// <summary>The column of dates, whatever is in it: that of a file, or of a step taken back.</summary>
+    internal ModelColumn? dateColumn;
 
     public IReadOnlyList<ModelColumn> Columns => columns;
     public IReadOnlyList<ModelMeasure> Measures => measures;
@@ -371,7 +388,10 @@ public sealed partial class ModelTable
     }
 
     /// <summary>Adds a measure: a formula in DAX, calculated for whatever cell of a pivot table asks for it.</summary>
-    /// <exception cref="InvalidOperationException">The model has a measure of the name, or the table a column; or the name has more than 255 characters.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The model has a measure of the name, or the table a column; or the name has more than 255 characters; or the formula cannot be read
+    /// (<see cref="DaxException"/>), or needs the measure itself. Names in it that are not in the model are no reason, as in Excel.
+    /// </exception>
     public ModelMeasure AddMeasure(string name, string formula)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
@@ -380,7 +400,7 @@ public sealed partial class ModelTable
             throw new InvalidOperationException($"There is a measure or column {name}.");
         if (name.Length > DataModel.LongestMeasure)
             throw new InvalidOperationException($"The name {name} has more than {DataModel.LongestMeasure} characters.");
-        return AddRead(name, formula);
+        return AddRead(name, Model.Checked(name, formula));
     }
 
     /// <summary>Adds a measure as a file has it.</summary>
@@ -449,7 +469,18 @@ public sealed partial class ModelTable
         Model.Changed();
     }
 
-    public void Remove(ModelColumn column) { columns.Remove(column); Model.Changed(); }
+    /// <summary>
+    /// Takes a column out, with its relationships and its levels in hierarchies. Formulas that name it stay as they are. One that a sheet or a query
+    /// fills is back after the next refresh.
+    /// </summary>
+    public void Remove(ModelColumn column)
+    {
+        if (!columns.Remove(column))
+            return;
+        Forget(column);
+        Model.Changed();
+    }
+
     public void Remove(ModelMeasure measure) { measures.Remove(measure); Model.Changed(); }
     public void Remove(ModelHierarchy hierarchy) { hierarchies.Remove(hierarchy); Model.Changed(); }
 
@@ -551,14 +582,42 @@ public sealed partial class ModelColumn
         }
     }
 
-    /// <summary>The column by which its values are sorted ("Month" by "Month number"); null where they are sorted by themselves.</summary>
+    /// <summary>
+    /// The column by which its values are sorted ("Month" by "Month number"); null where they are sorted by themselves. Where a refresh brings another
+    /// value for one there already is, that of the first row counts, as in Excel (measured with members of a pivot table).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// It is of another table, is calculated from this one, or has more than one value for one of this column's.
+    /// </exception>
     public ModelColumn? SortBy
     {
-        get;
+        get => sortBy;
         set
         {
-            field = value;
+            if (value != null)
+                CheckOrder(value);
+            sortBy = value;
             Table.Model.Changed();
+        }
+    }
+
+    /// <summary>The column it is sorted by, whatever is in it: that of a file, or of a step taken back.</summary>
+    internal ModelColumn? sortBy;
+
+    void CheckOrder(ModelColumn by)
+    {
+        if (by.Table != Table || by == this)
+            throw new InvalidOperationException($"The column {this} can only be sorted by another one of its table.");
+        if (Storage.ModelCircles.Needs(by, this))
+            throw new InvalidOperationException($"The column {this} cannot be sorted by {by}, which is calculated from it.");
+        ModelData own = Data, others = by.Data;
+        var keys = new int[own.Distinct.Length];
+        for (var row = 0; row < Math.Min(own.Count, others.Count); row++)
+        {
+            ref var key = ref keys[own.Codes[row]];
+            if (key != 0 && key != others.Codes[row] + 1)
+                throw new InvalidOperationException($"The column {this} cannot be sorted by {by}, which has more than one value for {own.Distinct[own.Codes[row]]}.");
+            key = others.Codes[row] + 1;
         }
     }
 
@@ -591,23 +650,39 @@ public sealed partial class ModelColumn
 /// <summary>A measure of the data model: a formula in DAX.</summary>
 public sealed partial class ModelMeasure
 {
-    string formula;
+    string name, formula;
 
-    internal ModelMeasure(ModelTable table, string name, string formula) => (Table, Name, this.formula) = (table, name, formula);
+    internal ModelMeasure(ModelTable table, string name, string formula) => (Table, this.name, this.formula) = (table, name, formula);
 
     /// <summary>The table that lists it; its formula may use any.</summary>
     public ModelTable Table { get; }
 
-    public string Name { get; set; }
+    /// <summary>What it is called. Formulas that name it keep the name they have, as in Excel, where such a measure has no value then.</summary>
+    /// <exception cref="InvalidOperationException">The model has a measure of the name, or the table a column; or it has more than 255 characters.</exception>
+    public string Name
+    {
+        get => name;
+        set
+        {
+            ArgumentException.ThrowIfNullOrEmpty(value);
+            if (Table.Model.Measure(value) is { } other && other != this || Table[value] != null)
+                throw new InvalidOperationException($"There is a measure or column {value}.");
+            if (value.Length > DataModel.LongestMeasure)
+                throw new InvalidOperationException($"The name {value} has more than {DataModel.LongestMeasure} characters.");
+            name = value;
+            Table.Model.Changed();
+        }
+    }
 
     /// <summary>The formula, without an equals sign ("SUM(Sales[Amount])").</summary>
+    /// <exception cref="InvalidOperationException">It cannot be read (<see cref="DaxException"/>), or needs the measure itself.</exception>
     public string Formula
     {
         get => formula;
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            formula = value;
+            formula = Table.Model.Checked(name, value);
             Table.Model.Changed();
         }
     }

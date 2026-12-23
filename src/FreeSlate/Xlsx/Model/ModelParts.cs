@@ -229,15 +229,51 @@ static class ModelParts
             return;
         }
         var source = table.Source ?? table.Name;
-        // "WorksheetConnection_Data!$A$1:$C$4" becomes the name "_xlcn.WorksheetConnection_DataA1C41": what a name cannot have is left out, and a number
-        // added. A table's name has nothing a name cannot have: "WorksheetConnection_T.1\x" is "_xlcn.WorksheetConnection_T.1\x".
+        // "WorksheetConnection_Data!$A$1:$C$4" becomes the name "_xlcn.WorksheetConnection_DataA1C4": what a name cannot have is left out. A table's name
+        // has nothing a name cannot have: "WorksheetConnection_T.1\x" is "_xlcn.WorksheetConnection_T.1\x".
         var plain = string.Concat(name.Where(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\'));
         var range = "_xlcn." + plain;
-        for (var number = 1; names[range] != null || number == 1 && plain != name; number++)
+        for (var number = 1; names[range] != null; number++)
             range = $"_xlcn.{plain}{number}";
         names.Put(range, source.Contains('!') ? source : source + "[]", null).Hidden = true;
         connections.Add(Connection(main, connections, name, Worksheet, X15 + "connection", filled, [], [], [], new XElement(X15 + "rangePr", new XAttribute("sourceName", range))));
     }
+
+    /// <summary>Whether a name is one of the hidden ones by which connections of the model find their table or range.</summary>
+    public static bool IsPlace(DefinedName name) => name.Hidden && name.Name.StartsWith("_xlcn.", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What a file says for a hidden name. Excel does not open a workbook in which it is an error, as #REF! is once the table or range is deleted
+    /// (measured). It writes the name of a deleted table then ("Sales"), and says at a refresh that it is not there; here a deleted range has a name
+    /// that is nowhere too ("DataA1B3" for Data!$A$1:$B$3). Where another table has the name by now, it stands for that one.
+    /// </summary>
+    public static string Written(Workbook book, DefinedName name)
+    {
+        const string prefix = "_xlcn.WorksheetConnection_";
+        if (!name.Text.Contains("#REF!", StringComparison.Ordinal))
+            return name.Text;
+        var gone = name.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name.Name[prefix.Length..] : name.Name;
+        return book.Tables[gone] == null ? gone : gone + "[]";
+    }
+
+    /// <summary>
+    /// Lets the hidden names of a table that is about to be a range stand for that range, with the row of the headers and without that of the
+    /// totals. Excel writes a link of the workbook to itself there ("[1]Data!$A$1:$B$3"), and finds the rows no more; here a refresh goes on.
+    /// </summary>
+    public static void Follow(DefinedNames names, Table table)
+    {
+        var range = table.Range with { LastRow = table.Range.LastRow - table.TotalsRows };
+        foreach (var name in names.Where(n => IsPlace(n) && string.Equals(n.Text, table.Name + "[]", StringComparison.OrdinalIgnoreCase)).ToList())
+            names.Put(name.Name, DataModel.Written(table.Sheet, range), name.Sheet).Hidden = true;
+    }
+
+    /// <summary>
+    /// The table ("Sales[]") or the range ("Data!$A$1:$C$4") of the workbook that fills a table of the model, as its hidden name says now: names
+    /// follow what happens to sheets and tables. Null where the table has no such name.
+    /// </summary>
+    public static string? Place(OpcPackage package, string workbook, DefinedNames names, ModelTable table) =>
+        table.Connection is { } name && Connections(package, workbook)?.Root is { } connections && Find(connections, name) is { } connection
+            && (string?)Extension(connection)?.Element(X15 + "rangePr")?.Attribute("sourceName") is { } range ? names[range]?.Text : null;
 
     /// <summary>What the connection of a query is called.</summary>
     public static string QueryConnection(string query) => "Query - " + query;

@@ -16,7 +16,8 @@ namespace XlsxCheck.Cube;
 /// The words of the scripts about the data model (40-model): <c>to-model Sales</c> a table of the workbook, <c>to-model Data!$A$1:$C$5</c> a range,
 /// <c>out-of-model Sales</c>, <c>refresh-model [Sales]</c>, <c>relate Sales[Key] Products[Key] [inactive]</c>, <c>unrelate …</c>,
 /// <c>relation-active … 0</c>, <c>measure Sales Total "SUM(Sales[Amount])"</c>, <c>measure-formula Total …</c>, <c>measure-name Total All</c>,
-/// <c>measure-delete Total</c>; <c>totals Sales</c> a table's row of totals, <c>no-headers Sales</c>, <c>empty A1:B2</c>. The facts of a workbook with a model tell the model, its connections, and what the workbook says of it.
+/// <c>measure-delete Total</c>; behind <c>given</c> also <c>column Sales Twice "[Qty]*2"</c>, <c>hierarchy Sales Path Color Product</c>,
+/// <c>look Sales[Qty] format="#,0" hidden=1 sort=Key</c>, <c>dates Days[Day]</c>; <c>totals Sales</c> a table's row of totals, <c>no-headers Sales</c>, <c>empty A1:B2</c>. The facts of a workbook with a model tell the model, its connections, and what the workbook says of it.
 /// </summary>
 public sealed class ModelWords : MakeWords
 {
@@ -76,6 +77,26 @@ public sealed class ModelWords : MakeWords
             case "empty":
                 sheet.ClearCells(line[0], CellClear.Contents);
                 return true;
+            // What Excel's object model has no words for: only behind "given".
+            case "column":
+                Table(book, line[0]).AddColumn(line[1], line[2]);
+                return true;
+            case "hierarchy":
+                Table(book, line[0]).AddHierarchy(line[1], [.. line.Words.Skip(2).Select(w => Table(book, line[0])[w]!)]);
+                return true;
+            case "dates":
+                Column(book, line[0]).Table.DateColumn = Column(book, line[0]);
+                return true;
+            case "look":
+                {
+                    var column = Column(book, line[0]);
+                    column.Format = line.Get("format") ?? column.Format;
+                    column.Hidden = line.Flag("hidden") ?? column.Hidden;
+                    column.Category = line.Get("category") ?? column.Category;
+                    column.Description = line.Get("about") ?? column.Description;
+                    column.SortBy = line.Get("sort") is { } other ? column.Table[other]! : column.SortBy;
+                    return true;
+                }
             case "relate":
                 book.Model.Relate(Column(book, line[0]), Column(book, line[1])).Active = line.Words.Count < 3;
                 return true;
@@ -181,10 +202,10 @@ public sealed class ModelWords : MakeWords
                 return true;
             case "relate":
                 {
-                    var before = (int)book.Model.ModelRelationships.Count;
-                    book.Model.ModelRelationships.Add(ModelExcel.Column(book, line[0]), ModelExcel.Column(book, line[1]));
-                    // Columns of different types: there is no error, and no relationship.
-                    if ((int)book.Model.ModelRelationships.Count == before)
+                    dynamic from = ModelExcel.Column(book, line[0]), to = ModelExcel.Column(book, line[1]);
+                    book.Model.ModelRelationships.Add(from, to);
+                    // Columns of different types: there is no error, and the list has one more, but the model that is saved has none.
+                    if ((int)from.DataType != (int)to.DataType)
                         throw new COMException("no relationship was made");
                     if (line.Words.Count > 2)
                         ExcelRelationship(book, line).Active = false;
@@ -223,7 +244,7 @@ public sealed class ModelWords : MakeWords
         using (var stream = part.Open())
             stream.CopyTo(bytes);
         foreach (var fact in ModelFacts.Of(ModelFile.Read(bytes.ToArray())))
-            yield return "model " + fact;
+            yield return "model " + fact.Replace("\n", "\\n");
         if (Read(file, "xl/connections.xml") is { } connections)
         {
             foreach (var connection in connections.Elements())

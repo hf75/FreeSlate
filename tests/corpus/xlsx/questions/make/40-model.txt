@@ -52,11 +52,99 @@ data A2 "1|2|3"
 to-model Data!$A$1:$C$2
 == headers that are numbers
 base Data
-data A1 "5|0.5|0.5|0.3333333333333333|-2|1234567.891|1E+20|0.000012345|12345678901234"
-format C1 number="0%"
-format F1 number="#,##0.00"
-data A2 "1|2|3|4|5|6|7|8|9"
-to-model Data!$A$1:$I$2
+data A1 "5|12|-2|1000"
+data A2 "1|2|3|4"
+to-model Data!$A$1:$D$2
+== a header with a fraction
+base Data
+data A1 "0.5"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header in percent
+base Data
+data A1 "0.5"
+format A1 number="0%"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with a long fraction
+base Data
+data A1 "1234567.891"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with a place that is nothing
+base Data
+data A1 "5"
+format A1 number="0.0"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with places in percent
+base Data
+data A1 "0.5"
+format A1 number="0.00%"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with an exponent
+base Data
+data A1 "1234.5"
+format A1 number="0.0E+00"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with money
+base Data
+data A1 "5"
+format A1 number="0.00 €"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header that reads like a number
+base Data
+format A1 number="@"
+set A1 "1234.5"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header that reads like a number with thousands
+base Data
+format A1 number="@"
+set A1 "1,234.5"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with a comma
+base Data
+set A1 "a,b"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with thousands and no point
+base Data
+data A1 "1234567"
+format A1 number="#,##0"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header with many digits
+base Data
+data A1 "12345678901234|1E+20|0.000012345"
+data A2 "1|2|3"
+to-model Data!$A$1:$C$2
+== a header that a format hides
+base Data
+data A1 "5"
+format A1 number=";;;"
+data A2 "1"
+to-model Data!$A$1:$A$2
+== two headers of blanks
+base Data
+set A1 " "
+set B1 "  "
+set C1 "a"
+set D1 "Measures"
+data A2 "1|2|3|4"
+to-model Data!$A$1:$D$2
+== a table called Measures
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data D1 "A|B" "1|2"
+table A1:B3 Measures
+table D1:E2 A
+to-model Measures
+to-model A
 == headers that are dates
 base Data
 data A1 "45296|0.75|45296.5"
@@ -85,13 +173,14 @@ base Data
 set A1 "two\nlines"
 set B1 "a\tb"
 set C1 "a[b]c"
-set D1 "'quoted"
+set D1 "a;b"
 set E1 "a.b"
 set F1 "a!b"
 set G1 "  around  "
 set H1 "Column1"
 set I1 "a\"b"
-set J1 "="
+set J1 "#"
+format A1 wrap=1
 data A2 "1|2|3|4|5|6|7|8|9|10"
 to-model Data!$A$1:$J$2
 == headers with signs in a table
@@ -99,19 +188,20 @@ base Data
 set A1 "two\nlines"
 set B1 "a\tb"
 set C1 "a[b]c"
-set D1 "'quoted"
+set D1 "a;b"
 set E1 "a.b"
 set F1 "a!b"
 set G1 "  around  "
 set H1 " "
 set I1 "a\"b"
+format A1 wrap=1
 data A2 "1|2|3|4|5|6|7|8|9"
 table A1:I2 Odd
 to-model Odd
 == a long header of a range
 base Data
-set A1 "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
-set B1 "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789x"
+set A1 "x0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+set B1 "x0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789x"
 data A2 "1|2"
 to-model Data!$A$1:$B$2
 == a range of headers alone
@@ -333,6 +423,212 @@ table A1:B3 Sales
 to-model Sales
 measure Sales Total "COUNTROWS(Sales)"
 set B1 "total"
+refresh-model
+== a header that became empty beside another
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Sales
+to-model Sales
+to-model Data!$E$1:$F$3
+empty F1
+set B2 13
+refresh-model
+== a column named like a measure beside another
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+measure Products Total "COUNTROWS(Products)"
+set F1 "Total"
+set B2 13
+refresh-model
+== calculated columns
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given column Sales Amount "[Qty]*[Price]"
+given column Sales Twice "[Amount]*2"
+table-resize Sales A1:C4
+data A4 "Tape|3|5"
+refresh-model Sales
+== a column renamed that a calculated one needs
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given column Sales Amount "[Qty]*[Price]"
+set B1 "Pieces"
+refresh-model Sales
+== a column taken out that a calculated one needs
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given column Sales Amount "[Qty]*[Price]"
+table-resize Sales A1:B3
+refresh-model Sales
+== a calculated column with an error
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given column Sales Amount "[Qty]*[Price]"
+set B2 "none"
+refresh-model Sales
+== a calculated column with an error beside another table
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given column Sales Amount "[Qty]*[Price]"
+given data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+given table E1:F3 Products
+given to-model Products
+set B2 "none"
+set F2 "Green"
+refresh-model
+== a column named like a calculated one
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given column Sales Amount "[Qty]*[Price]"
+set B1 "Amount"
+refresh-model Sales
+== a column named like a hierarchy
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given hierarchy Sales Path Product Price
+set B1 "Path"
+refresh-model Sales
+== a column with a look renamed
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given look Sales[Qty] format="#,0" hidden=1 about="Pieces sold" sort=Price
+given look Sales[Product] category=City
+set B1 "Pieces"
+set A1 "Town"
+refresh-model Sales
+== a column with a look of another type
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given look Sales[Qty] format="#,0" hidden=1 about="Pieces sold" sort=Price
+given look Sales[Product] category=City
+set B2 "none"
+set A2 5
+set A3 7
+refresh-model Sales
+== a column that another is sorted by taken out
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given look Sales[Product] sort=Price
+table-resize Sales A1:B3
+refresh-model Sales
+== a column that another is sorted by with several values
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given look Sales[Product] sort=Price
+table-resize Sales A1:C4
+data A4 "Pens|3|5"
+refresh-model Sales
+== a hierarchy whose columns are renamed
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given hierarchy Sales Path Product Qty
+set A1 "Article"
+refresh-model Sales
+== a hierarchy whose column is taken out
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given hierarchy Sales Path Product Price
+table-resize Sales A1:B3
+refresh-model Sales
+== a hierarchy all whose columns are taken out
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given hierarchy Sales Path Price
+table-resize Sales A1:B3
+refresh-model Sales
+== a table of dates whose column is renamed
+base Data
+given data A1 "Day|Qty" "45296|12" "45297|7"
+given format A2:A3 number="yyyy-mm-dd"
+given table A1:B3 Days
+given to-model Days
+given dates Days[Day]
+set A1 "Date"
+refresh-model Days
+== a table of dates whose column is taken out
+base Data
+given data A1 "Qty|Day" "12|45296" "7|45297"
+given format B2:B3 number="yyyy-mm-dd"
+given table A1:B3 Days
+given to-model Days
+given dates Days[Day]
+table-resize Days A1:A3
+refresh-model Days
+== a table of dates that has a day twice
+base Data
+given data A1 "Day|Qty" "45296|12" "45297|7"
+given format A2:A3 number="yyyy-mm-dd"
+given table A1:B3 Days
+given to-model Days
+given dates Days[Day]
+data A3 "45296"
+refresh-model Days
+== a table of dates whose dates are texts
+base Data
+given data A1 "Day|Qty" "45296|12" "45297|7"
+given format A2:A3 number="yyyy-mm-dd"
+given table A1:B3 Days
+given to-model Days
+given dates Days[Day]
+set A3 "none"
+refresh-model Days
+== a calculated key
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given data E1 "Key|Name" "P|Pens" "I|Ink" "T|Tape"
+given table E1:F4 Keys
+given to-model Keys
+given column Sales Key "LEFT([Product],1)"
+given relate Sales[Key] Keys[Key]
+set A3 "Tape"
+refresh-model
+== a calculated key with values twice
+base Data
+given data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+given table A1:C3 Sales
+given to-model Sales
+given data E1 "Key|Name" "P|Pens" "I|Ink"
+given table E1:F3 Keys
+given to-model Keys
+given column Sales Key "LEFT([Product],1)"
+given relate Keys[Key] Sales[Key]
+set A3 "Paper"
 refresh-model
 == another type
 base Data

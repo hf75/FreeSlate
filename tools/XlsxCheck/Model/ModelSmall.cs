@@ -296,9 +296,7 @@ sealed class ModelSmall : SmallSteps
         Refused<InvalidOperationException>("columns of different lengths", () => ModelFile.Write(model));
         items["Group"]!.Data = ModelData.From(ModelType.Text, "Office Office Food Food Home".Split(' ').Select(ModelValue.Of));
         items["Name"]!.SortBy = items["Weight"];
-        items["Group"]!.SortBy = items["Weight"];
-        Refused<InvalidOperationException>("an order with two keys for a value", () => ModelFile.Write(model));
-        items["Group"]!.SortBy = null;
+        Refused<InvalidOperationException>("an order with two keys for a value", () => items["Group"]!.SortBy = items["Weight"]);
         items["Weight"]!.Formula = "LEN(Items[Name])";
         Refused<InvalidOperationException>("an order by what is calculated from the column", () => ModelFile.Write(model));
         items["Weight"]!.Formula = "[Pieces of all]";
@@ -308,9 +306,7 @@ sealed class ModelSmall : SmallSteps
         items["Weight"]!.Formula = "LEN(Items[Group])";
         Is("an order by what is calculated from another column", true, ModelFile.Write(model).Length > 0);
         items["Weight"]!.Formula = null;
-        sales.DateColumn = sales["Date"];
-        Refused<InvalidOperationException>("a day twice in a table of dates", () => ModelFile.Write(model));
-        sales.DateColumn = null;
+        Refused<InvalidOperationException>("a day twice in a table of dates", () => sales.DateColumn = sales["Date"]);
         Is("the model as it was", true, ModelFile.Write(model).Length > 0);
         Refused<InvalidOperationException>("a relationship of a table to itself", () => model.Relate(sales["Item"]!, sales["Item"]!));
         Refused<InvalidOperationException>("a table called Measures", () => model.AddTable("measures"));
