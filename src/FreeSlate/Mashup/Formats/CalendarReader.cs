@@ -13,12 +13,12 @@ static partial class MomentReader
     /// A text by a picture ("dd/MM/yyyy HH:mm"); null where it does not fit. What the picture does not ask for is the first
     /// month and day, and the year it is now.
     /// </summary>
+    /// <param name="engine">Whose host tells what year it is, where that is asked for.</param>
     /// <param name="text">The text.</param>
     /// <param name="picture">The picture.</param>
     /// <param name="culture">The region, whose calendar and names count.</param>
-    /// <param name="now">What time it is.</param>
     /// <param name="loose">Whether every separator of dates stands for any other.</param>
-    static Told? ByPicture(string text, string picture, MCulture culture, DateTime now, bool loose)
+    static Told? ByPicture(MashupEngine engine, string text, string picture, MCulture culture, bool loose = false)
     {
         var dates = culture.Dates;
         int? year = null, month = null, day = null, weekday = null, hour = null, half = null;
@@ -107,13 +107,13 @@ static partial class MomentReader
                 return null;
             i += count;
         }
+        if (at < text.Length || hour > 23 || minute > 59 || second > 59)
+            return null;
         var hasDate = (year ?? month ?? day) != null;
-        var today = culture.Parts(now);
-        if (at < text.Length || (hasDate ? culture.Moment(year ?? today.Year, month ?? 1, day ?? 1) : now.Date) is not { } moment
-            || weekday != null && (int)moment.DayOfWeek != weekday || hour > 23 || minute > 59 || second > 59)
+        if ((hasDate ? culture.Moment(year ?? culture.Parts(Today(engine)).Year, month ?? 1, day ?? 1) : default(DateTime)) is not { } moment || hasDate && weekday != null && (int)moment.DayOfWeek != weekday)
             return null;
         var hours = (hour ?? 0) is var told && short12 && half != null ? told % 12 + 12 * half.Value : told;
-        return new Told(moment + new TimeSpan(hours, minute, second) + new TimeSpan(ticks), true, true, zone?.Offset, zone?.IsUniversal == true);
+        return new Told(moment + new TimeSpan(hours, minute, second) + new TimeSpan(ticks), hasDate, true, zone?.Offset, zone?.IsUniversal == true);
 
         static string First(string designator) => designator.Length == 0 ? "" : designator[..1];
 
@@ -174,17 +174,20 @@ static partial class MomentReader
     }
 
     /// <summary>The ways a region writes a day, the numbers in the order of its short pattern; those with the year first are read everywhere.</summary>
-    static Told? ByCalendar(string text, MCulture culture, DateTime now)
+    static Told? ByCalendar(MashupEngine engine, string text, MCulture culture)
     {
         var words = string.Join(' ', text.Split((char[])[' ', '\t', ','], StringSplitOptions.RemoveEmptyEntries));
         var pattern = culture.Dates.ShortDatePattern;
         string[] days = pattern.IndexOf('y') < pattern.IndexOf('d') ? ["yyyy/M/d", "y/M/d", "M/d"] : ["d/M/yyyy", "yyyy/M/d", "d/M/y", "d/M"];
-        foreach (var picture in (string[])[.. days, "d MMMM yyyy", "d MMM yyyy", "MMMM d yyyy", "MMM d yyyy", "yyyy MMMM d", "yyyy MMM d", "MMMM yyyy", "MMM yyyy", "d MMMM", "d MMM"])
+        foreach (var picture in (string[])[.. days, "d/MMMM/yyyy", "d/MMM/yyyy", "d/MMMM/y", "d/MMM/y", "MMMM/d/yyyy", "MMM/d/yyyy", "yyyy/MMMM/d", "yyyy/MMM/d", "MMMM/yyyy", "MMM/yyyy", "d/MMMM", "d/MMM"])
         {
             foreach (var time in (string[])["", " H:m", " H:m:s", " H:m:s.FFFFFFF", " h:m tt", " h:m:s tt"])
             {
-                if ((ByPicture(words, picture + time, culture, now, true) ?? ByPicture(words, "dddd " + picture + time, culture, now, true)) is { } told)
-                    return told with { HasTime = time.Length > 0 };
+                foreach (var weekday in (string[])["", "dddd ", "ddd "])
+                {
+                    if (ByPicture(engine, words, weekday + picture + time, culture, true) is { } told)
+                        return told with { HasTime = time.Length > 0 || culture.ShowsTime(text) };
+                }
             }
         }
         return null;

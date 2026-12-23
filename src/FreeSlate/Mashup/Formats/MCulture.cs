@@ -96,13 +96,13 @@ sealed class MCulture
             PMDesignator = fields[8],
             DateSeparator = fields[10],
             TimeSeparator = fields[11],
-            ShortDatePattern = fields[12],
-            LongDatePattern = fields[13],
-            MonthDayPattern = fields[14],
-            YearMonthPattern = fields[15],
-            ShortTimePattern = fields[16],
-            LongTimePattern = fields[17],
-            FullDateTimePattern = fields[13] + " " + fields[17],
+            ShortDatePattern = Quoted(fields[12]),
+            LongDatePattern = Quoted(fields[13]),
+            MonthDayPattern = Quoted(fields[14]),
+            YearMonthPattern = Quoted(fields[15]),
+            ShortTimePattern = Quoted(fields[16]),
+            LongTimePattern = Quoted(fields[17]),
+            FullDateTimePattern = Quoted(fields[13] + " " + fields[17]),
         };
         var (point, group, sizes) = (fields[18], fields[19], Sizes(fields[20]));
         var numbers = new NumberFormatInfo
@@ -144,6 +144,82 @@ sealed class MCulture
         static int[] Sizes(string sizes) => [.. sizes.Split(',').Select(s => int.Parse(s, CultureInfo.InvariantCulture))];
     }
 
+    /// <summary>A pattern with its words between apostrophes, by which .NET's reader knows them for words ("г." behind a year).</summary>
+    static string Quoted(string pattern)
+    {
+        const string Letters = "dMyhHmstfFgzK";
+        var (text, word) = (new StringBuilder(), new StringBuilder());
+        for (var i = 0; i <= pattern.Length; i++)
+        {
+            var c = i < pattern.Length ? pattern[i] : ' ';
+            if (c == '\'')
+            {
+                var end = pattern.IndexOf(c, i + 1);
+                word.Append(pattern, i + 1, end - i - 1);
+                i = end;
+            }
+            else if (char.IsLetter(c) && !Letters.Contains(c) || word.Length > 0 && (c == '.' || !char.IsAscii(c) && !char.IsWhiteSpace(c)))
+            {
+                word.Append(c);
+            }
+            else
+            {
+                if (word.Length > 0)
+                    text.Append('\'').Append(word).Append('\'');
+                word.Clear();
+                if (i < pattern.Length)
+                    text.Append(c);
+            }
+        }
+        return text.ToString();
+    }
+
+    DateTimeFormatInfo? reading;
+
+    /// <summary>
+    /// What free texts are read by. English names are understood everywhere, and a word means what it means in English
+    /// (measured: "11 Jan 2024" is in January also in Sesotho, where June is called so); one that is the name of a day and
+    /// of a month is that of the day ("11 mar 2024" is no date in Italian, where mar is martedì, nor "11 mar. 2024" in the
+    /// Spanish of Mexico).
+    /// </summary>
+    public DateTimeFormatInfo Reading => reading ??= WithoutOthers(Dates);
+
+    static DateTimeFormatInfo WithoutOthers(DateTimeFormatInfo dates)
+    {
+        var english = DateTimeFormatInfo.InvariantInfo;
+        string[] days = [.. dates.DayNames, .. dates.AbbreviatedDayNames, .. english.DayNames, .. english.AbbreviatedDayNames];
+        string[][] months = [dates.MonthNames, dates.MonthGenitiveNames, dates.AbbreviatedMonthNames, dates.AbbreviatedMonthGenitiveNames];
+        var found = false;
+        foreach (var names in months)
+        {
+            for (var i = 0; i < names.Length; i++)
+            {
+                if (names[i].Length > 0 && (days.Contains(names[i], StringComparer.OrdinalIgnoreCase) || Month(english.MonthNames, names[i]) is var full && full >= 0 && full != i
+                    || Month(english.AbbreviatedMonthNames, names[i]) is var brief && brief >= 0 && brief != i))
+                    (names[i], found) = ("", true);
+            }
+        }
+        if (!found)
+            return dates;
+        var copy = (DateTimeFormatInfo)dates.Clone();
+        (copy.MonthNames, copy.MonthGenitiveNames, copy.AbbreviatedMonthNames, copy.AbbreviatedMonthGenitiveNames) = (months[0], months[1], months[2], months[3]);
+        return DateTimeFormatInfo.ReadOnly(copy);
+
+        static int Month(string[] names, string name) => Array.FindIndex(names, n => n.Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Whether a text looks as if it told a time: what separates hours and minutes stands in it, or what the region calls a
+    /// half of the day, be it within another word. Measured: "11 december 2024" does so in the Swedish of Finland, where
+    /// the afternoon is "em", and "11. maaliskuuta 2024" in Finnish, which writes times with points.
+    /// </summary>
+    public bool ShowsTime(string text) => text.Contains(':') || Has(text, Dates.TimeSeparator) || Has(text, Dates.AMDesignator) || Has(text, Dates.PMDesignator);
+
+    /// <summary>Whether a text looks as if it told a date: what separates days and months stands in it, or the letter T that ISO 8601 puts behind a date (measured: "3:07 dop." does so in Czech, "3:07 PTG" in Malay).</summary>
+    public bool ShowsDate(string text) => Has(text, Dates.DateSeparator) || Has(text, "T");
+
+    static bool Has(string text, string mark) => mark.Length > 0 && text.Contains(mark, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Whether the region counts its years otherwise than from Christ's birth.</summary>
     public bool HasOtherYears => calendar != null;
 
@@ -175,7 +251,7 @@ sealed class MCulture
     public int FullYear(int year) => (calendar ?? Dates.Calendar).ToFourDigitYear(year);
 
     /// <summary>Whether the letters i and I belong to different letters here, with and without a dot (Turkish, Azerbaijani).</summary>
-    bool HasDotlessI => Name.StartsWith("tr", StringComparison.OrdinalIgnoreCase) || Name.StartsWith("az", StringComparison.OrdinalIgnoreCase);
+    public bool HasDotlessI => Name.StartsWith("tr", StringComparison.OrdinalIgnoreCase) || Name.StartsWith("az", StringComparison.OrdinalIgnoreCase);
 
     // Measured: "ıiİI" becomes "IIİI" and "ıiii", in Turkish "IİİI" and "ıiiı".
     public string Upper(string text) => (HasDotlessI ? text.Replace('i', 'İ') : text).Replace('ı', 'I').ToUpperInvariant();

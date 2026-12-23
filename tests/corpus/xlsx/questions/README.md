@@ -284,6 +284,9 @@ keeps nothing. Differences there is a reason for stand in `m/known.tsv`: the fil
 
 Ask what any day answers alike: whether `Date.From(DateTime.FromText("10:12"))` is today, not which day it is.
 `regions.txt` asks 56 regions how they write numbers and dates; the table of all 605 (`mashupRegions.bin`) was made from
-the same question. The examples of Microsoft's documentation are not here, being its text.
+the same question. The last section of `dates.txt` has 81 regions read what they write. Asked of all, the engine reads and
+refuses what Excel does in 31 ways of writing a date, but for a few in twelve small languages (Dzongkha, Lao, Maltese,
+Yiddish …), where it also reads long dates that Excel refuses. The examples of Microsoft's documentation are not here,
+being its text.
 
 `XlsxCheck` without a command lists all checks.
