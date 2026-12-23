@@ -467,6 +467,14 @@ public sealed partial class PivotTable
         Workbook.Revision++;
     }
 
+    /// <summary>Gives the table another style where its own was deleted, on a protected sheet too.</summary>
+    internal void Restyle(string name)
+    {
+        PutStyle("name", name.Length > 0 ? name : null);
+        Write();
+        Workbook.Revision++;
+    }
+
     void PutStyle(string attribute, string? value)
     {
         if (StyleInfo is not { } info)

@@ -147,14 +147,14 @@ public sealed partial class Questions
 }
 
 /// <summary>A key of a sort line: a column (or a row, where columns are sorted) and how its cells order the lines.</summary>
-public sealed record SortLineKey(int Index, bool Descending, bool Numbers, string? List, int ListNumber, uint? Fill, uint? Font, string? IconSet, int Icon);
+public sealed record SortLineKey(int Index, bool Descending, bool Numbers, string? List, int ListNumber, uint? Fill, uint? Font, string? IconSet, int Icon, bool NoIcon = false);
 
 /// <summary>
 /// A sort line after its range or table: the keys, comma after comma, each a column's letter (a row's number where
 /// the columns are sorted) with what it says, and after a semicolon the options:
 /// <c>B desc, A numbers, C list "Lo,Mid,Hi"; header case</c>. A key's words: asc, desc; numbers (texts that read as
 /// numbers sorted as numbers); list "a,b,c" (a custom order) or list 3 (Excel's list of that number); fill RRGGBB,
-/// font RRGGBB (that cell or font color first, or last with desc); icon 3Arrows 2 (that icon of the set). Options:
+/// font RRGGBB (that cell or font color first, or last with desc); icon 3Arrows 2 (that icon of the set), noicon. Options:
 /// header, noheader, guess (Excel guesses whether the first line is headers), case, columns (left to right), classic
 /// (the range's own Sort method, three keys by value at most, instead of the sheet's Sort object). Excel guesses in
 /// the range's Sort method alone (its Sort object takes a guess for no headers): a guess is asked of that method.
@@ -188,7 +188,7 @@ public sealed class SortLine
             if (byRow != null && byRow != row)
                 throw new FormatException($"Line {line}: the keys are all columns or all rows.");
             byRow = row;
-            var (descending, numbers, list, listNumber, fill, font, set, icon) = (false, false, (string?)null, 0, (uint?)null, (uint?)null, (string?)null, 0);
+            var (descending, numbers, list, listNumber, fill, font, set, icon, noIcon) = (false, false, (string?)null, 0, (uint?)null, (uint?)null, (string?)null, 0, false);
             while (at < words.Count && words[at] is not ("," or ";"))
             {
                 var word = words[at++];
@@ -222,11 +222,14 @@ public sealed class SortLine
                         if (!int.TryParse(words[at++], NumberStyles.None, CultureInfo.InvariantCulture, out icon) || icon < 1 || IconSets.Number(set) == 0)
                             throw new FormatException($"Line {line}: an icon is a set's name and the icon's number, 'icon 3Arrows 2'.");
                         break;
+                    case "noicon":
+                        noIcon = true;
+                        break;
                     default:
                         throw new FormatException($"Line {line}: '{word}' says nothing about a sort key.");
                 }
             }
-            sort.Keys.Add(new SortLineKey(number, descending, numbers, list, listNumber, fill, font, set, icon));
+            sort.Keys.Add(new SortLineKey(number, descending, numbers, list, listNumber, fill, font, set, icon, noIcon));
             if (at < words.Count && words[at] == ",")
                 at++;
         }
@@ -247,7 +250,7 @@ public sealed class SortLine
         }
         if (sort.Header == 2)
             sort.Classic = true;
-        if (sort.Classic && (sort.Keys.Count > 3 || sort.Keys.Any(k => k.Fill != null || k.Font != null || k.IconSet != null || k.List != null)))
+        if (sort.Classic && (sort.Keys.Count > 3 || sort.Keys.Any(k => k.Fill != null || k.Font != null || k.IconSet != null || k.NoIcon || k.List != null)))
             throw new FormatException($"Line {line}: the classic sort takes three keys by value at most, and custom lists by number.");
         if (byRow == true != sort.Columns)
             throw new FormatException($"Line {line}: rows are sorted by columns (letters), columns by rows (numbers, with the option columns).");
@@ -464,4 +467,15 @@ public static class IconSets
 
     /// <summary>Excel's number of a set (from 1); 0 for a name that is none.</summary>
     public static int Number(string name) => Array.IndexOf(Names, name) + 1;
+
+    /// <summary>The icons of the sets as Excel's object model numbers them (XlIcon), the lowest values' first.</summary>
+    static readonly int[][] Icons =
+    [
+        [3, 2, 1], [6, 5, 4], [9, 8, 7], [12, 11, 10], [16, 15, 14], [18, 17, 10], [21, 20, 19], [24, 23, 22],
+        [3, 26, 25, 1], [6, 28, 27, 4], [32, 31, 30, 29], [38, 39, 40, 41], [13, 12, 11, 10], [3, 26, 2, 25, 1], [6, 28, 5, 27, 4], [37, 38, 39, 40, 41],
+        [36, 35, 34, 33, 32], [44, 43, 42], [47, 46, 45], [52, 51, 50, 49, 48],
+    ];
+
+    /// <summary>The number of an icon written as "3Arrows:2", the second of its set; -1 for "none", no icon.</summary>
+    public static int Icon(string text) => text == "none" ? -1 : Icons[Number(text[..text.IndexOf(':')]) - 1][int.Parse(text.AsSpan(text.IndexOf(':') + 1), CultureInfo.InvariantCulture) - 1];
 }

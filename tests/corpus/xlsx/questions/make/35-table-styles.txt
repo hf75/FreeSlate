@@ -1,0 +1,288 @@
+# A workbook's own styles for tables and pivot tables, and the formats tables keep for new rows. The sheet "Own" gives these scripts facts
+# of their own (OwnWords); a second one, "Looks", those of the formats tables keep.
+== a style without a format
+base Own
+own-style Mine
+== offered for one or both
+base Own
+own-style One tables=1
+own-style Two pivots=1
+own-style Three tables=1 pivots=1
+== its parts
+base Own
+own-style Mine tables=1
+own-part Mine WholeTable fill=#FFF2CC lines=left+right+top+bottom:thin:#BF9000;inside-v+inside-h:thin:#FFD966
+own-part Mine HeaderRow bold=1 color=#FFFFFF fill=#7F6000
+own-part Mine TotalRow bold=1 lines=top:double:#7F6000
+own-part Mine FirstColumn italic=1
+own-part Mine LastColumn bold=1 italic=1 strike=1 underline=single
+own-part Mine FirstRowStripe fill=#FFE699 stripe=2
+own-part Mine SecondRowStripe stripe=3
+own-part Mine FirstColumnStripe color=#C00000 stripe=9
+own-part Mine FirstHeaderCell lines=right:thick:#FFFFFF
+own-part Mine LastTotalCell fill=#7F6000 pattern=gray125 ink=#FF0000
+== changed and cleared again
+base Own
+own-style Mine tables=1
+own-part Mine HeaderRow bold=1 fill=#FF0000
+own-part Mine HeaderRow color=#00FF00
+own-part Mine TotalRow bold=1
+own-part Mine TotalRow none=1
+== those of pivot tables
+base Own
+own-style Report pivots=1
+own-part Report WholeTable color=#1F3864
+own-part Report FirstSubtotalRow bold=1
+own-part Report SecondSubtotalRow italic=1
+own-part Report ThirdSubtotalRow underline=single
+own-part Report FirstSubtotalColumn bold=1
+own-part Report BlankRow fill=#EEEEEE
+own-part Report FirstColumnSubheading bold=1
+own-part Report SecondRowSubheading italic=1
+own-part Report PageFieldLabels fill=#DDDDDD
+own-part Report PageFieldValues fill=#CCCCCC
+== a copy of Excel's
+base Own
+own-style Copy from=TableStyleMedium2
+own-style Light from=TableStyleLight15
+own-style Dark from=TableStyleDark9
+own-style Report from=PivotStyleMedium9
+== a copy of a copy, changed
+base Own
+own-style Copy from=TableStyleMedium2
+own-style Again from=Copy pivots=1
+own-part Again FirstRowStripe fill=#FF0000
+own-part Again HeaderRow none=1
+== a name taken
+base Own
+own-style Mine
+own-style mine
+== a size of no stripe's
+base Own
+own-style Mine tables=1
+own-part Mine FirstRowStripe stripe=10
+== Excel's own cannot be deleted
+base Own
+own-gone TableStyleMedium2
+== a font's face
+base Own
+own-style Mine tables=1
+own-part Mine HeaderRow font=Arial
+== given to a table
+base Own
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+own-style Mine tables=1
+own-part Mine HeaderRow bold=1
+own-table List style=Mine
+own-table List stripes=0 columns=1 first=1 last=1
+== the default of new tables
+base Own
+data A1 "a|b" "1|2" "3|4" "5|6"
+data D1 "a|b" "1|2" "3|4" "5|6"
+own-style Mine tables=1
+own-default Mine
+own-list A1:B4 One
+own-default TableStyleLight9
+own-list D1:E4 Two
+== no default
+base Own
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-default none
+own-list A1:B4 One
+== a pivot table with it, and the default of new ones
+base Own
+data A1 "a|b" "x|2" "y|4" "x|6"
+own-list A1:B4 List
+own-style Mine pivots=1
+own-default Mine pivots=1
+own-report One List E1 a b
+own-default PivotStyleLight1 pivots=1
+own-report Two List I1 a b
+own-pivot Two style=Mine
+== deleted: its tables get the default
+base Own
+data A1 "a|b" "x|2" "y|4" "x|6"
+own-style Mine tables=1 pivots=1
+own-style Other tables=1
+own-list A1:B4 List
+own-table List style=Mine
+own-report One List E1 a b
+own-pivot One style=Mine
+own-default TableStyleLight9
+own-default PivotStyleDark3 pivots=1
+own-gone Mine
+== deleted while it is the default
+base Own
+data A1 "a|b" "x|2" "y|4" "x|6"
+own-style Mine tables=1 pivots=1
+own-default Mine
+own-default Mine pivots=1
+own-list A1:B4 List
+own-report One List E1 a b
+own-gone Mine
+# The formats a table keeps for its columns, its headers and its totals, and what rows, columns, headers and totals get of them that come later (OwnWords: a sheet "Looks" beside
+# "Own" has the facts tell them).
+== a format for whole columns
+base Own Looks
+data A1 "a|b|c|d" "1|2|3|4" "3|4|5|6" "5|6|7|8"
+own-list A1:D4 List
+format A2:A4 fill=#FFFF00
+format B2:B4 bold=1 number=0.00
+style C2:C4 Good
+format D2:D3 italic=1
+== rows get the formats of their columns
+base Own Looks
+data A1 "a|b|c|d" "1|2|3|4" "3|4|5|6" "5|6|7|8"
+own-list A1:D4 List
+format A2:A4 fill=#FFFF00
+format B2:B4 bold=1 number=0.00
+style C2:C4 Good
+format D2:D3 italic=1
+format B4 bold=0
+own-row List
+own-row List 1
+own-row List 3
+== the lines of a column
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+border A2:A4 all thin color=#FF0000
+border B2:B4 outline medium color=#0000FF
+own-row List
+own-row List 2
+== a row between rows of other formats
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+format A2 fill=#FFFF00
+format A3 fill=#00FF00
+format B4 fill=#FF0000
+own-row List 2
+own-row List 4
+own-row List
+== totals and their formats
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+format B2:B4 number=0.00
+own-table List totals=1
+format A5:B5 fill=#00FF00
+format B5 bold=1
+own-table List totals=0
+own-table List totals=1
+own-row List
+== headers and their formats
+base Own Looks
+data A2 "a|b" "1|2" "3|4" "5|6"
+own-list A2:B5 List
+format A2:B2 fill=#00FF00 italic=1
+own-table List headers=0
+own-table List headers=1
+== a column more
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+format B2:B4 bold=1 number=0.00
+format B1 color=#FF0000
+own-column List
+== typed below
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+format A2:A4 bold=1
+style B2:B4 Bad
+own-typed A5 9
+== all rows gone and one again
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+format A2:A4 bold=1
+style B2:B4 Bad
+own-rows-gone List
+own-row List
+own-row List
+== a column formatted anew
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+format A2:A4 bold=1
+format A2:A4 fill=#FFFF00
+format A2:A4 bold=0
+format B2:B4 bold=1
+clear-formats B2:B4
+own-row List
+== formats the cells had before the table
+base Own Looks
+data A1 "a|b|c" "1|2|3" "3|4|5" "5|6|7"
+format A2:A4 bold=1
+style B2:B4 Good
+format C2:C4 h=center wrap=1
+own-list A1:C4 List
+format A4 bold=0
+own-row List
+== a range drawn larger
+base Own Looks
+data A1 "a|b|c" "1|2|3" "3|4|5" "5|6|7"
+own-list A1:C4 List
+format A2:A4 bold=1
+format B2:B4 h=center wrap=1 locked=0
+format C4 italic=1
+format B6 fill=#FF0000
+own-resize List A1:C6
+== lines inside of another kind
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6" "7|8"
+own-list A1:B5 List
+border A2:A5 outline medium color=#FF0000
+border A2:A5 inside-h thin color=#0000FF
+own-row List
+own-row List 3
+== what cells have in common
+base Own Looks
+data A1 "a|b" "1|2" "3|4" "5|6"
+own-list A1:B4 List
+format A3 fill=#FFFF00
+format A2:A4 bold=1
+format B2:B4 italic=1
+format B4 italic=0
+format B2:B4 fill=#00FF00
+style A2:A4 Good
+format A2:A4 italic=1
+own-row List
+== numbers of totals
+base Own Looks
+data A1 "a|b|c|d" "1|2|3|4" "3|4|5|6" "5|6|7|8"
+own-list A1:D4 List
+format A2:D4 number=0.00
+format D4 number=0.0
+own-table List totals=1
+own-total List a count
+own-total List b average
+own-total List c sum
+format C5 number=0%
+own-total List c max
+== numbers of totals without a format of the column
+base Own Looks
+data A1 "a|b|c|d" "1|2|3|4" "3|4|5|6" "5|6|7|8"
+own-list A1:D4 List
+format A2 number=0.00
+format B4 number=0.0
+format C3 number=0%
+own-table List totals=1
+own-total List a sum
+own-total List b sum
+own-total List c sum
+== a last row with more than its column
+base Own Looks
+data A1 "a|b|c" "1|2|3" "3|4|5" "5|6|7"
+own-list A1:C4 List
+format A2:A4 bold=1
+format A4 fill=#FF0000 number=0.00
+border B2:B4 all thin color=#000000
+format B4 italic=1
+border C2:C4 outline thin color=#000000
+format C2:C4 h=right
+format C4 h=left indent=2
+own-row List
+own-row List 4

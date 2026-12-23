@@ -48,7 +48,7 @@ public sealed partial class Stylesheet
         else if (change.Border is { } border)
         {
             static XElement? Edge(string name, BorderEdge edge) => edge.Style == BorderStyle.None ? null : new XElement(name, new XAttribute("style", LineName(edge.Style)), Written("color", edge.Color));
-            parts.Add(new XElement("border", Edge("left", border.Left), Edge("right", border.Right), Edge("top", border.Top), Edge("bottom", border.Bottom)));
+            parts.Add(new XElement("border", Edge("left", border.Left), Edge("right", border.Right), Edge("top", border.Top), Edge("bottom", border.Bottom), Edge("vertical", border.Vertical), Edge("horizontal", border.Horizontal)));
         }
         if ((change.Parts & FormatParts.Protection) != 0)
             parts.Add(new XElement("protection", change.Locked is { } locked ? new XAttribute("locked", locked ? "1" : "0") : null, change.FormulaHidden is { } hidden ? new XAttribute("hidden", hidden ? "1" : "0") : null));
@@ -61,13 +61,18 @@ public sealed partial class Stylesheet
     /// <summary>
     /// The code of one of Excel's own formats as a differential format has it, which is the one of the workbook's language: only
     /// the code counts there, not its number (measured: a German Excel takes m/d/yyyy for the month before the day whatever its
-    /// number, and writes and reads its short date as dd/mm/yyyy); null where it is the American one.
+    /// number, and writes and reads its short date as dd/mm/yyyy); null where it is the American one, and for the formats of
+    /// money and accounts, whose codes stand in every file.
     /// </summary>
-    string? Spelled(int id) => id > 0 && Owner?.Culture is { } culture && culture.Words.BuiltIn.GetValueOrDefault(id) != Culture.EnUS.Words.BuiltIn.GetValueOrDefault(id)
+    string? Spelled(int id) => ByNumber(id) && Owner?.Culture is { } culture && culture.Words.BuiltIn.GetValueOrDefault(id) != Culture.EnUS.Words.BuiltIn.GetValueOrDefault(id)
         ? Formats.NumberFormat.FiledBuiltIn(id, culture) : null;
 
+    /// <summary>Whether cells of a file name a format of Excel's own by its number alone.</summary>
+    static bool ByNumber(int id) => id is > 8 and not (>= 41 and <= 44);
+
     /// <summary>The code of a differential format as a change of format names it: that of one of Excel's own, where it is one in the workbook's language.</summary>
-    internal string? Meant(string? code) => code != null && Owner?.Culture is { } culture ? culture.Words.BuiltInCode(Formats.NumberFormat.ToLocal(code, culture)) ?? code : code;
+    internal string? Meant(string? code) =>
+        code != null && Owner?.Culture is { } culture && culture.Words.BuiltInCode(Formats.NumberFormat.ToLocal(code, culture)) is { } known && ByNumber(Formats.NumberFormat.BuiltInId(known)) ? known : code;
 
     /// <summary>The number a differential format's number format is written with: that of a format Excel has itself, else one past the workbook's own.</summary>
     int DifferentialNumber(string code)
@@ -82,9 +87,10 @@ public sealed partial class Stylesheet
     }
 
     /// <summary>A differential format as the change it makes.</summary>
-    internal static FormatChange Changes(DifferentialFormat format) => new()
+    /// <param name="styles">Those it is one of, whose language says which codes are Excel's own; null where the number format does not matter.</param>
+    internal static FormatChange Changes(DifferentialFormat format, Stylesheet? styles) => new()
     {
-        NumberFormat = format.NumberFormatCode, FontName = format.FontName, FontSize = format.FontSize, Bold = format.Bold, Italic = format.Italic, Strike = format.Strike,
+        NumberFormat = styles == null ? format.NumberFormatCode : styles.Meant(format.NumberFormatCode), FontName = format.FontName, FontSize = format.FontSize, Bold = format.Bold, Italic = format.Italic, Strike = format.Strike,
         Underline = format.Underline, FontColor = format.FontColor, FontOutline = format.Outline, FontShadow = format.Shadow, FontCondense = format.Condense, FontExtend = format.Extend,
         Fill = format.Fill is { Gradient: null, Pattern: FillPattern.None or FillPattern.Solid, Background: { } ground } ? CellFill.Solid(ground) : format.Fill,
         Border = format.Border, Locked = format.Protection?.Locked, FormulaHidden = format.Protection?.Hidden,

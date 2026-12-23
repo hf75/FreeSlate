@@ -721,7 +721,7 @@ static partial class TableEditor
             if (!int.TryParse((string?)c.Attribute("dataDxfId"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id >= styles.DifferentialFormats.Count)
                 return new FormatChange();
             var said = styles.DifferentialFormats[id];
-            var change = Stylesheet.Changes(said) with { Border = null, NumberFormat = styles.Meant(said.NumberFormatCode) };
+            var change = Stylesheet.Changes(said, styles) with { Border = null };
             // Excel says "no fill" with the ground of windows behind it, which is no color of a fill.
             if (said.Fill is { Gradient: null, Pattern: FillPattern.None, Background: var ground } && ground == StyleColor.FromPalette(65))
                 change = change with { Fill = CellFill.None };

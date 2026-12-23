@@ -54,7 +54,7 @@ public sealed partial class Stylesheet
         var from = cellFormats[index];
         var change = format.Rest with
         {
-            NumberFormat = format.NumberFormatCode is { Length: > 0 } code && Formats.NumberFormat.TryParse(code, out _) ? code : null,
+            NumberFormat = format.NumberFormatCode is { Length: > 0 } code && Formats.NumberFormat.TryParse(code, out _) ? Meant(code) : null,
             FontName = format.Scheme is FontScheme.Major or FontScheme.Minor || format.FontName is not { Length: > 0 and <= 31 } ? null : format.FontName, FontScheme = format.Scheme, FontSize = format.FontSize is >= 1 and <= 409 ? format.FontSize : null,
             Bold = format.Bold, Italic = format.Italic, Strike = format.Strike, Underline = format.Underline, VerticalAlign = format.VerticalAlign, FontColor = format.FontColor,
             FontOutline = format.Outline, FontShadow = format.Shadow, FontCondense = format.Condense, FontExtend = format.Extend,
@@ -226,7 +226,7 @@ public sealed partial class Stylesheet
     }
 
     /// <summary>A differential format as the change it makes where it is laid over cells for good.</summary>
-    internal static FormatChange ChangeOver(DifferentialFormat format) => Changes(format) with
+    internal static FormatChange ChangeOver(DifferentialFormat format, Stylesheet? styles = null) => Changes(format, styles) with
     {
         Horizontal = format.Rest.Horizontal, Vertical = format.Rest.Vertical, WrapText = format.Rest.WrapText, ShrinkToFit = format.Rest.ShrinkToFit, Indent = format.Rest.Indent,
         TextRotation = format.Rest.TextRotation, ReadingOrder = format.Rest.ReadingOrder, JustifyLastLine = format.Rest.JustifyLastLine, Locked = format.Rest.Locked, FormulaHidden = format.Rest.FormulaHidden,

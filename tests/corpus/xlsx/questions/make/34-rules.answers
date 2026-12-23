@@ -1,0 +1,74 @@
+# Excel 16.0.20625
+== a formula of another sheet	12FEE36143EF
+sheet 1 First
+sheet 2 Other
+First: <sheetView><selection activeCell=B1 sqref=B1:B9/></sheetView>
+First: x14 <conditionalFormatting><cfRule id={id} priority=1 type=expression><f>B1=Other!$A$1</f><dxf><font><b/><i val=0/></font><fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill></dxf></cfRule><cfRule id={id} operator=greaterThan priority=2 type=cellIs><f>Other!$A$1</f><dxf><fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill></dxf></cfRule><cfRule id={id} operator=between priority=3 type=cellIs><f>Other!$A$1</f><f>B$1*2</f><dxf><font><color rgb=FF0000FF/></font></dxf></cfRule><sqref>B1:B9</sqref></conditionalFormatting>
+Other: cell A1 filled
+== a formula of the sheet itself	C0164F915044
+sheet 1 First
+First: <sheetView><selection activeCell=B1 sqref=B1:B9/></sheetView>
+First: cf B1:B9 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} priority=1 type=expression><formula>B1=$A$1</formula></cfRule>
+== a text of another sheet	B14FB5CBBE1C
+sheet 1 First
+sheet 2 Other
+First: <sheetView><selection activeCell=E2 sqref=E2:E9/></sheetView>
+First: x14 <conditionalFormatting><cfRule id={id} operator=containsText priority=1 type=containsText><f>NOT(ISERROR(SEARCH(Other!$A$1,B1)))</f><f>Other!$A$1</f><dxf><fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill></dxf></cfRule><sqref>B1:B9</sqref></conditionalFormatting>
+First: x14 <conditionalFormatting><cfRule id={id} operator=notContains priority=2 type=notContainsText><f>ISERROR(SEARCH(Other!$A$1,C2))</f><f>Other!$A$1</f><dxf><fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill></dxf></cfRule><sqref>C2:C9</sqref></conditionalFormatting>
+First: x14 <conditionalFormatting><cfRule id={id} operator=beginsWith priority=3 type=beginsWith><f>LEFT(D2,LEN(Other!$A$1))=Other!$A$1</f><f>Other!$A$1</f><dxf><fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill></dxf></cfRule><sqref>D2:D9</sqref></conditionalFormatting>
+First: x14 <conditionalFormatting><cfRule id={id} operator=endsWith priority=4 type=endsWith><f>RIGHT(E2,LEN($A$1))=$A$1</f><f>$A$1</f><dxf><fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill></dxf></cfRule><sqref>E2:E9</sqref></conditionalFormatting>
+Other: cell A1 filled
+== thresholds of another sheet	19F8ACC87F97
+sheet 1 First
+sheet 2 Other
+First: <sheetView><selection activeCell=C1 sqref=C1:C9/></sheetView>
+First: x14 <conditionalFormatting><cfRule id={id} priority=1 type=colorScale><colorScale><cfvo type=formula><f>Other!$A$1</f></cfvo><cfvo type=max/><color rgb=FFFF7128/><color rgb=FFFFEF9C/></colorScale></cfRule><sqref>B1:B9</sqref></conditionalFormatting>
+First: x14 <conditionalFormatting><cfRule id={id} priority=2 type=iconSet><iconSet iconSet=3Arrows><cfvo type=percent><f>0</f></cfvo><cfvo type=formula><f>Other!$A$1</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>C1:C9</sqref></conditionalFormatting>
+Other: cell A1 filled
+== picked icons	2E1B86B6AAF5
+sheet 1 First
+First: <sheetView><selection activeCell=C1 sqref=C1:C9/></sheetView>
+First: x14 <conditionalFormatting><cfRule id={id} priority=1 type=iconSet><iconSet custom=1 iconSet=3Arrows><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo><cfIcon iconId=0 iconSet=NoIcons/><cfIcon iconId=1 iconSet=3Triangles/><cfIcon iconId=0 iconSet=3Arrows/></iconSet></cfRule><sqref>A1:A9</sqref></conditionalFormatting>
+First: x14 <conditionalFormatting><cfRule id={id} priority=2 type=iconSet><iconSet custom=1 iconSet=5Quarters><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>20</f></cfvo><cfvo type=percent><f>40</f></cfvo><cfvo type=percent><f>60</f></cfvo><cfvo type=percent><f>80</f></cfvo><cfIcon iconId=0 iconSet=5Quarters/><cfIcon iconId=1 iconSet=5Quarters/><cfIcon iconId=2 iconSet=5Quarters/><cfIcon iconId=3 iconSet=5Quarters/><cfIcon iconId=2 iconSet=3Arrows/></iconSet></cfRule><sqref>B1:B9</sqref></conditionalFormatting>
+First: x14 <conditionalFormatting><cfRule id={id} priority=3 type=iconSet><iconSet custom=1 iconSet=4Rating showValue=0><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>25</f></cfvo><cfvo type=percent><f>50</f></cfvo><cfvo type=percent><f>75</f></cfvo><cfIcon iconId=0 iconSet=NoIcons/><cfIcon iconId=0 iconSet=NoIcons/><cfIcon iconId=0 iconSet=NoIcons/><cfIcon iconId=4 iconSet=5Rating/></iconSet></cfRule><sqref>C1:C9</sqref></conditionalFormatting>
+== moved to the front	F0270AC51E5F
+sheet 1 First
+First: <sheetView><selection activeCell=B1 sqref=B1:B5/></sheetView>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>1</formula></cfRule>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill>} operator=greaterThan priority=3 type=cellIs><formula>2</formula></cfRule>
+First: cf B1:B5 <cfRule look={<fill><patternFill><bgColor rgb=FF0000FF/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>3</formula></cfRule>
+== moved into the middle	76068D1638E4
+sheet 1 First
+First: <sheetView><selection activeCell=B1 sqref=B1:B5/></sheetView>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=3 type=cellIs><formula>1</formula></cfRule>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>2</formula></cfRule>
+First: cf B1:B5 <cfRule look={<fill><patternFill><bgColor rgb=FF0000FF/></patternFill></fill>} operator=greaterThan priority=4 type=cellIs><formula>3</formula></cfRule>
+First: x14 <conditionalFormatting><cfRule id={id} priority=5 type=iconSet><iconSet iconSet=3Stars><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>B1:B5</sqref></conditionalFormatting>
+== moved to the end	85691DF60010
+sheet 1 First
+First: <sheetView><selection activeCell=B1 sqref=B1:B5/></sheetView>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=4 type=cellIs><formula>1</formula></cfRule>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>2</formula></cfRule>
+First: cf B1:B5 <cfRule look={<fill><patternFill><bgColor rgb=FF0000FF/></patternFill></fill>} operator=greaterThan priority=3 type=cellIs><formula>3</formula></cfRule>
+== taken away	2355A71EB2DF
+sheet 1 First
+First: <sheetView><selection activeCell=C1 sqref=C1:C5/></sheetView>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>2</formula></cfRule>
+== other cells	8352CD9AA1F3
+sheet 1 First
+First: <sheetView><selection activeCell=D1 sqref=D1:D5/></sheetView>
+First: cf B3:B6 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} priority=1 type=expression><formula>B3=D3</formula></cfRule>
+First: cf D2:E9 <cfRule look={<fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill>} priority=2 type=expression><formula>D2>$E$1</formula></cfRule>
+== other cells of a bar, of icons and of a scale	3037894D9A64
+sheet 1 First
+First: <sheetView><selection activeCell=C1 sqref=C1:C5/></sheetView>
+First: cf A2:A20 <cfRule priority=1 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+First: cf C1:C5 <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=4 type=cellIs><formula>3</formula></cfRule>
+First: cf C2:D5 <cfRule priority=3 type=colorScale><colorScale><cfvo type=min/><cfvo type=max/><color rgb=FFFF0000/><color rgb=FF00FF00/></colorScale></cfRule>
+First: x14 <conditionalFormatting><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>A2:A20</sqref></conditionalFormatting>
+First: x14 <conditionalFormatting><cfRule id={id} priority=2 type=iconSet><iconSet iconSet=3Stars><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>B2:B9 E2:E9</sqref></conditionalFormatting>
+== another look	C605E86385AB
+sheet 1 First
+First: <sheetView><selection sqref=A1:A5/></sheetView>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>1</formula></cfRule>
+First: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FF0000FF/></patternFill></fill>} operator=greaterThan priority=2 stopIfTrue=1 type=cellIs><formula>2</formula></cfRule>
