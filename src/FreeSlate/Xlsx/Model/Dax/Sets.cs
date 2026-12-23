@@ -75,11 +75,10 @@ sealed class FilterSets
             return (new TupleIndex(Array.ConvertAll(own, i => codes[i]), Array.ConvertAll(own, i => columns[i].Values.Length), Starts[^1]),
                 Array.ConvertAll(own, i => new CodeReader(table, columns[i])));
         }
-        var other = rows.Table;
-        if (!table.Reaches(other) || removed != null || other.Twins != null)
+        if (removed != null)
             return null;
-        var all = rows.Rows ?? [.. Enumerable.Range(0, other.Rows)];
-        return (new TupleIndex([all], [other.Rows + 2], Starts[^1]), [Grouping.RowIn(table, other, rows.Expansion, filters)]);
+        var ways = Grouping.Together(table, rows.Expansion, rows.Rows ?? [.. Enumerable.Range(0, rows.Table.Rows)], filters).ToArray();
+        return (new TupleIndex(Array.ConvertAll(ways, w => w.Codes), Array.ConvertAll(ways, w => w.Width), Starts[^1]), Array.ConvertAll(ways, w => w.Reader));
     }
 }
 

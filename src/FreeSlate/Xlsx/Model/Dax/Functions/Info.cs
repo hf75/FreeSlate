@@ -256,7 +256,7 @@ sealed class InfoNode : TableNode
 sealed class StatisticsNode : TableNode
 {
     public StatisticsNode() : base(new Schema([new ColumnInfo(null, "Table Name", DaxType.Text), new ColumnInfo(null, "Column Name", DaxType.Text), new ColumnInfo(null, "Min", DaxType.Variant),
-        new ColumnInfo(null, "Max", DaxType.Variant), new ColumnInfo(null, "Cardinality", DaxType.Whole), new ColumnInfo(null, "Max Length", DaxType.Whole)])) => Reads = Everything;
+        new ColumnInfo(null, "Max", DaxType.Variant), new ColumnInfo(null, "Cardinality", DaxType.Whole), new ColumnInfo(null, "Max Length", DaxType.Whole)])) => See(new Sight(Everything, ColumnSet.None));
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {

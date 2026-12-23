@@ -496,51 +496,39 @@ sealed class SwitchArgument(Relation relation, Direction? direction) : FilterArg
 }
 
 /// <summary>What a CALCULATE changes of the filters: the rows at hand become filters, then its arguments set theirs.</summary>
-sealed class ContextChange : Node
+sealed class ContextChange
 {
     readonly Transition? transition;
     readonly FilterArgument[] arguments;
 
     /// <summary>What the arguments depend on that are worked out under the filters outside.</summary>
-    readonly GivenNode given;
+    readonly PartsNode given;
 
-    sealed class GivenNode : Node
+    public ContextChange(Transition? transition, FilterArgument[] arguments) =>
+        (this.transition, this.arguments, given) = (transition, arguments, new PartsNode(arguments.Where(a => a is not SelectedArgument)));
+
+    /// <summary>Says of a part of a formula what it depends on that calculates another under the changed filters.</summary>
+    /// <param name="inside">The other part.</param>
+    public void Depend(Node node, Node inside)
     {
-        public GivenNode(FilterArgument[] arguments)
+        node.DependOn(given);
+        var (selects, rows) = (Array.Exists(arguments, a => a is SelectedArgument), 0UL);
+        node.Selects |= selects;
+        node.Rows |= inside.Rows;
+        node.Variables |= inside.Variables;
+        node.DependOn(inside, sight =>
         {
-            foreach (var argument in arguments)
+            // What ALLSELECTED goes back to are the filters outside.
+            var unseen = selects ? ColumnSet.None : arguments.Aggregate(sight.Unseen, (all, argument) => all.And(argument.Replaced));
+            if (transition != null)
             {
-                if (argument is not SelectedArgument)
-                    Uses(argument);
+                rows |= transition.Rows(unseen);
+                unseen = unseen.And(transition.Replaced);
             }
-        }
-    }
-
-    public ContextChange(Transition? transition, FilterArgument[] arguments)
-    {
-        (this.transition, this.arguments, given) = (transition, arguments, new GivenNode(arguments));
-        foreach (var argument in arguments)
-            Uses(argument);
-        if (transition != null)
-            Rows |= transition.Rows(ColumnSet.None);
-        // Under other relationships the filters reach other tables.
-        if (IsSwitching)
-            Reads = Everything;
-    }
-
-    /// <summary>The columns whose filters outside make no difference to what is calculated under the changed ones.</summary>
-    /// <param name="inside">Those that this does not see itself.</param>
-    public ColumnSet UnseenBy(ColumnSet inside)
-    {
-        var replaced = transition?.Replaced ?? ColumnSet.None;
-        // What ALLSELECTED goes back to are the filters outside.
-        if (!Array.Exists(arguments, a => a is SelectedArgument))
-        {
-            replaced = replaced.And(inside);
-            foreach (var argument in arguments)
-                replaced = replaced.And(argument.Replaced);
-        }
-        return given.Unseen.Common(replaced);
+            // Under other relationships the filters reach other tables.
+            return sight with { Tables = IsSwitching ? Node.Everything : sight.Tables, Unseen = unseen };
+        });
+        node.Rows |= rows;
     }
 
     /// <summary>Whether it leaves the filters as they are.</summary>
@@ -594,53 +582,85 @@ sealed class ContextChange : Node
             return true;
         }
         var varying = Array.FindAll(arguments, a => a is not SelectedArgument && block.Varies(a));
-        var most = varying.Max(a => a.Most == 0 ? int.MaxValue : a.Most);
-        return most < int.MaxValue && Together(block, varying, most, work) || block.Each(given, (part, elements) => work(Changed(part, [], [])!, elements));
+        return Array.TrueForAll(varying, a => a.Most > 0) && Together(block, varying, work) || block.Each(given, (part, elements) => work(Changed(part, [], [])!, elements));
     }
 
-    /// <summary>How many members the sets that are made together have at most.</summary>
+    /// <summary>How many members the sets that are made together have, more or less, where one alone does not have more.</summary>
     const int Most = 1 << 21;
 
-    bool Together(Block block, FilterArgument[] varying, int most, Action<Block, int[]?> work)
+    bool Together(Block block, FilterArgument[] varying, Action<Block, int[]?> work)
     {
         // One of all elements with the same arguments is enough.
         var some = block.Fewer(given, null, out _, out var of) ?? block;
         if (ReferenceEquals(some, block))
             of = [.. Enumerable.Range(0, block.Count)];
-        var size = Math.Max(1, Most / most);
-        if (size == 1)
-            return false;
+        // As many at once as surely fit; how many members they have says how many come next.
+        var size = Math.Max(1L, Most / varying.Max(a => a.Most));
         int[] starts = [], places = [];
-        if (some.Count > size)
-            (starts, places) = Tuples.Sorted(of, some.Count);
         for (int from = 0, to; from < some.Count; from = to)
         {
-            to = some.Count - from <= size + size / 4 ? some.Count : from + size;
-            var all = from == 0 && to == some.Count;
-            var few = all ? some : some.Take([.. Enumerable.Range(from, to - from)]);
-            var elements = all ? null : places[starts[from]..starts[to]];
-            var part = elements == null ? block : block.Take(elements);
-            var sets = new Key[varying.Length];
-            Block? changed = null;
-            for (var i = 0; i < sets.Length; i++)
+            to = some.Count - from <= size + size / 4 ? some.Count : from + (int)size;
+            if (from == 0 && to == some.Count)
             {
-                if (varying[i].Sets(few) is not var (set, own))
-                    break;
-                sets[i] = new Key(set, elements == null ? Array.ConvertAll(of, e => own[e]) : Array.ConvertAll(elements, e => own[of[e] - from]));
-                if (i == sets.Length - 1)
-                    changed = Changed(part, varying, sets);
-            }
-            if (changed != null)
-                work(changed, elements);
-            else if (!part.Each(given, (own, places) => work(Changed(own, [], [])!, elements == null ? places : Array.ConvertAll(places, p => elements[p]))))
-            {
-                if (all)
+                if (Keys(some, out _) is { } all && Changed(block, varying, Array.ConvertAll(all, k => new Key(k.Sets, Array.ConvertAll(of, e => k.Of[e])))) is { } changed)
+                    work(changed, null);
+                else
                     return false;
-                for (var i = 0; i < part.Count; i++)
-                    work(Changed(part.Take([i]), [], [])!, [elements![i]]);
+                return true;
+            }
+            if (from == 0)
+                (starts, places) = Tuples.Sorted(of, some.Count);
+            var few = some.Take([.. Enumerable.Range(from, to - from)]);
+            (FilterSets Sets, int[] Of)[]? sets;
+            long members;
+            try
+            {
+                sets = Keys(few, out members);
+            }
+            catch (DaxException e) when (e.IsOfMany && few.Count > 1)
+            {
+                (to, size) = (from, Math.Max(1, few.Count / 8));
+                continue;
+            }
+            var elements = places[starts[from]..starts[to]];
+            var part = block.Take(elements);
+            if (sets != null && Changed(part, varying, Array.ConvertAll(sets, k => new Key(k.Sets, Array.ConvertAll(elements, e => k.Of[of[e] - from])))) is { } own)
+            {
+                work(own, elements);
+                size = Math.Clamp(Most * (long)few.Count / Math.Max(1, members), 1, 8 * size);
+                continue;
+            }
+            // An argument that cannot be made so: the elements for which all are the same go on together.
+            foreach (var element in Enumerable.Range(from, to - from))
+            {
+                var one = places[starts[element]..starts[element + 1]];
+                work(Changed(One(block.Take(one)), [], [])!, one);
             }
         }
         return true;
+
+        (FilterSets Sets, int[] Of)[]? Keys(Block few, out long members)
+        {
+            var sets = new (FilterSets Sets, int[] Of)[varying.Length];
+            members = 0;
+            for (var i = 0; i < sets.Length; i++)
+            {
+                if (varying[i].Sets(few) is not { } made)
+                    return null;
+                sets[i] = made;
+                members = Math.Max(members, made.Sets.Starts[^1]);
+            }
+            return sets;
+        }
+
+        // The arguments are the same for all of its elements, whatever else is not.
+        Block One(Block part)
+        {
+            Block? one = null;
+            if (!part.Varies(given))
+                return part;
+            return part.Each(given, (all, _) => one = all) ? one! : part;
+        }
     }
 
     /// <summary>The same elements under the changed filters.</summary>
@@ -675,8 +695,8 @@ sealed class CalculateNode : ScalarNode
 
     public CalculateNode(ContextChange change, ScalarNode body) : base(body.Type)
     {
-        (this.change, this.body, Format) = (Uses(change), Uses(body), body.Format);
-        Unseen = change.UnseenBy(body.Unseen);
+        (this.change, this.body, Format) = (change, body, body.Format);
+        change.Depend(this, body);
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) => body.Evaluate(frame, change.Apply(frame, filters));
@@ -708,8 +728,8 @@ sealed class CalculateTableNode : TableNode
     // KEEPFILTERS further in lasts only where nothing is filtered anew (measured).
     public CalculateTableNode(ContextChange change, TableNode body) : base(body.Schema)
     {
-        (this.change, this.body, Keeps) = (Uses(change), Uses(body), body.Keeps && change.IsNothing);
-        Unseen = change.UnseenBy(body.Unseen);
+        (this.change, this.body, Keeps) = (change, body, body.Keeps && change.IsNothing);
+        change.Depend(this, body);
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) => body.Evaluate(frame, change.Apply(frame, filters));
@@ -750,10 +770,13 @@ sealed class MeasureNode : ScalarNode
     {
         (Measure, this.body, this.transition) = (measure, body, transition);
         Format = measure.Format.Length > 0 ? measure.Format : body.Scalar.Format;
-        (Reads, Follows, Selects, Changes) = (body.Root.Reads, body.Root.Follows, body.Root.Selects, body.Root.Changes);
-        (Looks, Selected, Unseen) = (body.Root.Looks, body.Root.Selected, body.Root.Unseen);
-        if (transition != null && UsesFilters)
-            (Rows, Unseen) = (transition.Rows(Unseen), Unseen.And(transition.Replaced));
+        DependOn(body.Root, sight =>
+        {
+            if (transition == null)
+                return sight;
+            Rows |= transition.Rows(sight.Unseen);
+            return sight with { Unseen = sight.Unseen.And(transition.Replaced) };
+        });
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) => Value(frame.Run, body, transition == null ? filters : transition.Apply(frame, filters));

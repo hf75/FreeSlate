@@ -326,7 +326,7 @@ sealed class RankEqualNode : ScalarNode
     public RankEqualNode(ScalarNode value, ColumnStore column, bool descending) : base(DaxType.Whole)
     {
         (this.value, this.column, this.descending) = (Uses(value), column, descending);
-        Reads |= Bit(column.Table.Index);
+        Reads = Bit(column.Table.Index);
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)

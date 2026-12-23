@@ -75,11 +75,24 @@ sealed class Block
     ulong[]? affected;
 
     /// <summary>Whether what a key filters makes a difference to a part of the formula.</summary>
-    bool Sees(Node node, int key)
+    /// <param name="alone">Whether the part is calculated for single elements (<see cref="Sight.Sees"/>), and not under what several have in common.</param>
+    bool Sees(Node node, int key, bool alone = false)
     {
         affected ??= Array.ConvertAll(Keys, k => k.Affects(Filters));
-        return (node.Reads & affected[key]) != 0 && !Keys[key].IsIn(node.Unseen);
+        foreach (var sight in node.Sights)
+        {
+            if (sight.Sees(Keys[key], affected[key], alone))
+                return true;
+        }
+        return false;
     }
+
+    /// <summary>How many rows the tables of all elements have at most that are made at once.</summary>
+    const int Most = 1 << 22;
+
+    /// <summary>Refuses more rows for all elements together than are held at once: then it is tried with fewer of them (<see cref="DaxException.IsOfMany"/>).</summary>
+    public int Fits(long rows) =>
+        Count == 1 || rows <= Most ? Frame.Run.Fits(rows) : throw new DaxException(DaxError.Limit, "The formula needs too many rows for all cells at once.");
 
     /// <summary>Whether a part of the formula can have another value for each element.</summary>
     public bool Varies(Node node)
@@ -163,14 +176,15 @@ sealed class Block
         variableMask |= Node.Bit(place);
     }
 
-    /// <summary>Makes a variable common to all, whose value is the same for every element.</summary>
-    void Settle(int place, ModelValue value)
+    /// <summary>Makes a variable common to all that is the same for every element.</summary>
+    void Settle(int place)
     {
+        var variable = Variable(place)!;
         variables.RemoveAll(v => v.Place == place);
         variableMask = 0;
         foreach (var (other, _) in variables)
             variableMask |= Node.Bit(other);
-        Frame.Variables[place] = new Variable(value);
+        Frame.Variables[place] = new Variable(variable, ElementIn(variable.Block, 0));
     }
 
     public BlockVariable? Variable(int place)
@@ -194,21 +208,10 @@ sealed class Block
         return element;
     }
 
-    /// <summary>
-    /// Whether it does when the part is calculated for one of the elements, with all this filters: for ALLSELECTED what tells the cells of a query apart
-    /// is no difference then.
-    /// </summary>
-    bool Matters(Node node, int key)
-    {
-        if (!Sees(node, key))
-            return false;
-        return (node.Looks & affected![key]) != 0 || node.Selected != null && (Keys[key].Groups != null || Keys[key].Shadow == null && Keys[key].Columns.Any(node.Selected.Contains));
-    }
-
     /// <summary>What tells the elements apart for a part of the formula: for each reason a number of each element; null where every one is another.</summary>
-    /// <param name="known">The variables among the reasons, with their values.</param>
+    /// <param name="known">Takes the places of the variables among the reasons.</param>
     /// <param name="alone">Whether the part is calculated for single elements, and not under what they have in common.</param>
-    List<int[]>? Apart(Node node, List<(int Place, ModelValue[] Values)>? known, bool alone)
+    List<int[]>? Apart(Node node, List<int>? known, bool alone)
     {
         if (node.Changes || Count < 2)
             return null;
@@ -216,7 +219,7 @@ sealed class Block
         for (var key = 0; key < Keys.Length; key++)
         {
             // Below zero stands a value the column does not have: a code like any other here.
-            if (alone ? Matters(node, key) : Sees(node, key))
+            if (Sees(node, key, alone))
                 codes.Add(Tuples.Risen(Keys[key].Codes));
         }
         foreach (var (place, list) in rows)
@@ -231,16 +234,8 @@ sealed class Block
         {
             if ((node.Variables & Node.Bit(place)) == 0)
                 continue;
-            var values = new ModelValue[Count];
-            Variable(place)!.CopyTo(this, values);
-            known?.Add((place, values));
-            var (numbers, own) = (new Dictionary<ModelValue, int>(), new int[Count]);
-            for (var i = 0; i < own.Length; i++)
-            {
-                if (!numbers.TryGetValue(values[i], out own[i]))
-                    numbers[values[i]] = own[i] = numbers.Count;
-            }
-            codes.Add(own);
+            codes.Add(Variable(place)!.Numbers(this));
+            known?.Add(place);
         }
         return codes;
     }
@@ -252,7 +247,7 @@ sealed class Block
     /// <returns>Whether that is possible; false where each element is another.</returns>
     public bool Each(Node node, Action<Block, int[]> calculate)
     {
-        var known = new List<(int Place, ModelValue[] Values)>();
+        var known = new List<int>();
         if (Apart(node, known, false) is not { } codes)
             return false;
         var count = Tuples.Groups(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codes), Count, out var groupOf);
@@ -264,8 +259,8 @@ sealed class Block
             Frame.Run.Step();
             var own = elements[starts[group]..starts[group + 1]];
             var part = Take(own);
-            foreach (var (place, values) in known)
-                part.Settle(place, values[own[0]]);
+            foreach (var place in known)
+                part.Settle(place);
             calculate(part, own);
         }
         return true;
@@ -296,27 +291,35 @@ sealed class Block
     }
 
     /// <summary>
-    /// Goes over the elements in groups with the same set, where a formula has made a set of values a filter for each: of several such filters that with
-    /// the fewest sets.
+    /// Goes over the elements in groups with the same set, where a formula has made a set of values a filter for each, or with the same table in a
+    /// variable: of several such reasons that with the fewest different ones.
     /// </summary>
-    /// <returns>False where there is no such filter that the part of the formula sees.</returns>
-    public bool EachSet(Node node, Action<Block, int[]> calculate)
+    /// <returns>False where there is no such thing that the part of the formula sees, or each element has another.</returns>
+    public bool Split(Node node, Action<Block, int[]> calculate)
     {
-        Key? least = null;
+        var (codes, least, variable) = (Array.Empty<int>(), Count, -1);
         for (var key = 0; key < Keys.Length; key++)
         {
-            if (Keys[key].Sets is { } sets && Sees(node, key) && (least == null || sets.Count < least.Sets!.Count))
-                least = Keys[key];
+            if (Keys[key].Sets is { } sets && sets.Count < least && Sees(node, key))
+                (codes, least) = (Keys[key].Codes, sets.Count);
         }
-        if (least == null)
+        foreach (var place in variables.Select(v => v.Place).Distinct())
+        {
+            if ((node.Variables & Node.Bit(place)) != 0 && Variable(place) is { IsTable: true } own && own.Numbers(this) is var numbers && own.Count < least)
+                (codes, least, variable) = (numbers, own.Count, place);
+        }
+        if (codes.Length == 0)
             return false;
-        var count = Tuples.Groups([least.Codes], Count, out var groupOf);
+        var count = Tuples.Groups([codes], Count, out var groupOf);
         var (starts, elements) = Tuples.Sorted(groupOf, count);
         for (var group = 0; group < count; group++)
         {
             Frame.Run.Step();
             var own = elements[starts[group]..starts[group + 1]];
-            calculate(Take(own), own);
+            var part = Take(own);
+            if (variable >= 0)
+                part.Settle(variable);
+            calculate(part, own);
         }
         return true;
     }
@@ -332,37 +335,49 @@ sealed class Block
     }
 }
 
-/// <summary>A variable with a value for each element of a block, calculated for all of them when the first is read.</summary>
-sealed class BlockVariable(Block block, ScalarNode node)
+/// <summary>A variable with a value or a table for each element of a block, calculated for all of them when the first is read.</summary>
+sealed class BlockVariable(Block block, Node node)
 {
     ModelValue[]? values;
+    BlockTable? tables;
+    TableValue?[] taken = [];
     DaxException? error;
 
     /// <summary>The block it was written in.</summary>
     public Block Block => block;
 
+    public bool IsTable => node is TableNode;
+
+    /// <summary>How many different tables there are, once somebody has asked for them.</summary>
+    public int Count => Tables.Count;
+
     /// <summary>The values for all elements of the block it was written in.</summary>
-    ModelValue[] Values
+    ModelValue[] Values => values ??= Made(() =>
     {
-        get
+        var all = new ModelValue[block.Count];
+        ((ScalarNode)node).Fill(block, all);
+        return all;
+    });
+
+    /// <summary>The tables for all elements of the block it was written in.</summary>
+    BlockTable Tables => tables ??= Made(() => ((TableNode)node).All(block));
+
+    T Made<T>(Func<T> make) where T : class
+    {
+        if (error != null)
+            throw error;
+        T? made = null;
+        try
         {
-            if (error != null)
-                throw error;
-            if (values != null)
-                return values;
-            var all = new ModelValue[block.Count];
-            try
-            {
-                // It is read in the middle of something else, which goes on where it was.
-                block.Aside(() => node.Fill(block, all));
-            }
-            catch (DaxException e) when (e.IsOfOne)
-            {
-                error = e;
-                throw;
-            }
-            return values = all;
+            // It is read in the middle of something else, which goes on where it was.
+            block.Aside(() => made = make());
         }
+        catch (DaxException e) when (e.IsOfOne)
+        {
+            error = e;
+            throw;
+        }
+        return made!;
     }
 
     /// <summary>The values for the elements of the block or of a part of it.</summary>
@@ -373,21 +388,58 @@ sealed class BlockVariable(Block block, ScalarNode node)
             into[i] = all[part.ElementIn(block, i)];
     }
 
-    /// <summary>The value for the element the frame is at.</summary>
-    public ModelValue At(int element, Frame frame)
+    /// <summary>The tables for the elements of the block or of a part of it.</summary>
+    public BlockTable For(Block part) => new(Tables.Table, Tables.Starts, Numbers(part));
+
+    /// <summary>For the elements of the block or of a part of it numbers that are the same where the variable is.</summary>
+    public int[] Numbers(Block part)
     {
-        if (values == null && error == null)
+        var own = new int[part.Count];
+        if (IsTable)
         {
-            // An error in one of them is none for the others: then each is calculated when it is read.
-            try
-            {
-                _ = Values;
-            }
-            catch (DaxException e) when (e.IsOfOne)
-            {
-            }
+            for (var i = 0; i < own.Length; i++)
+                own[i] = Tables.Of[part.ElementIn(block, i)];
+            return own;
         }
-        return values != null ? values[element] : node.Evaluate(frame, block.FiltersAt(element));
+        var numbers = new Dictionary<ModelValue, int>();
+        for (var i = 0; i < own.Length; i++)
+        {
+            var value = Values[part.ElementIn(block, i)];
+            if (!numbers.TryGetValue(value, out own[i]))
+                numbers[value] = own[i] = numbers.Count;
+        }
+        return own;
+    }
+
+    /// <summary>The value for the element the frame is at.</summary>
+    public ModelValue At(int element, Frame frame) => Knows(() => Values) ? values![element] : ((ScalarNode)node).Evaluate(frame, block.FiltersAt(element));
+
+    /// <summary>The table for the element the frame is at.</summary>
+    public TableValue TableAt(int element, Frame frame)
+    {
+        if (!Knows(() => Tables))
+            return ((TableNode)node).Evaluate(frame, block.FiltersAt(element));
+        var number = tables!.Of[element];
+        if (taken.Length == 0)
+            taken = new TableValue?[tables.Count];
+        return taken[number] ??= tables.Count == 1 ? tables.Table : tables.Table.Take([.. Enumerable.Range(tables.StartOf(number), tables.RowsOf(number))]);
+    }
+
+    /// <summary>By what the rows of a table were chosen.</summary>
+    public ColumnSet? ChosenAt(int element, Frame frame) => ((TableNode)node).Chosen(frame, block.FiltersAt(element));
+
+    /// <summary>Whether all could be calculated. An error in one of them is none for the others: then each is calculated when it is read.</summary>
+    bool Knows(Func<object> all)
+    {
+        try
+        {
+            if (error == null)
+                _ = all();
+        }
+        catch (DaxException e) when (e.IsOfOne)
+        {
+        }
+        return error == null;
     }
 }
 
@@ -414,7 +466,7 @@ sealed class BlockTable(TableValue table, int[] starts, int[] of)
         {
             var (first, rows) = (all.Count - 1, all[^1]);
             for (var table = 0; table < tables.Count; table++)
-                all.Add(block.Frame.Run.Fits((long)rows + tables.Starts[table + 1]));
+                all.Add(block.Fits((long)rows + tables.Starts[table + 1]));
             for (var i = 0; i < elements.Length; i++)
                 of[elements[i]] = first + tables.Of[i];
         }
@@ -707,17 +759,15 @@ sealed class Grouping
                 codes.Add(key.Codes);
                 continue;
             }
-            var other = key.Table!.Table;
-            if (expansion.Reaches(other) && key.IsWhole && other.Twins == null)
-            {
-                readers.Add(RowIn(expansion, other, key.Table, block.Filters));
-                widths.Add(other.Rows + 2);
-                codes.Add(key.Codes);
-                continue;
-            }
-            // Rows of a table that only shares tables with this one, or that are not one of their kind, are looked at one by one.
-            if (Array.Exists(key.Table.Tables, expansion.Reaches))
+            // What is left of a row without some of its columns is looked at one by one.
+            if (!key.IsWhole && Array.Exists(key.Table!.Tables, expansion.Reaches))
                 return null;
+            foreach (var (own, width, reader) in Together(expansion, key.Table!, key.Codes, block.Filters))
+            {
+                readers.Add(reader);
+                widths.Add(width);
+                codes.Add(own);
+            }
         }
         var index = new TupleIndex([.. codes], [.. widths], block.Count);
         var rows = block.Filters.Visible(table);
@@ -767,13 +817,39 @@ sealed class Grouping
         return new Grouping(Rows, memberOf, pairOf, Math.Max(count, 1), new Unions(starts, members.Ids, width, pairs, few, many));
     }
 
-    /// <summary>Reads for the rows of a table the row of another they belong to. One that belongs to others now than when it was read is none.</summary>
+    /// <summary>
+    /// What tells which rows of a table go together with some of another: the row there they belong to, or where they belong to none those of the nearest
+    /// tables that rows of both belong to (as in <see cref="RowsFilter"/>). For each of these tables a number for each of the other rows, how many
+    /// numbers there are, and what reads them for the rows here.
+    /// </summary>
     /// <param name="read">The other table as it was when its rows were read.</param>
-    public static CodeReader RowIn(Expansion from, TableStore other, Expansion read, FilterContext filters)
+    /// <param name="rows">The rows there.</param>
+    public static IEnumerable<(int[] Codes, int Width, CodeReader Reader)> Together(Expansion from, Expansion read, int[] rows, FilterContext filters)
     {
-        if (filters.Expand(other).Agreeing(read) is not { } some)
-            return new CodeReader(from, other);
-        var rows = ReferenceEquals(from.Table, other) ? [.. Enumerable.Range(0, other.Rows)] : from.RowsIn(other);
-        return new CodeReader(from.Table, Array.ConvertAll(rows, row => row < some.Length && !some[row] ? other.Rows + 1 : row), other.Rows + 2);
+        var other = read.Table;
+        if (from.Reaches(other))
+        {
+            var (reader, twins) = (new CodeReader(from, other), other.Twins);
+            // Rows that belong to others now than when they were read count for none.
+            var some = filters.Expand(other).Agreeing(read);
+            if (some != null || twins != null)
+            {
+                reader = new CodeReader(from.Table, Array.ConvertAll(reader.ToArray(), row => row >= other.Rows ? row : some != null && !some[row] ? other.Rows + 1 : twins == null ? row : twins[row]),
+                    other.Rows + 2);
+            }
+            yield return (twins == null ? rows : Array.ConvertAll(rows, row => row >= other.Rows ? row : twins[row]), other.Rows + 2, reader);
+            yield break;
+        }
+        var common = Array.FindAll(read.Tables, from.Reaches);
+        foreach (var near in common)
+        {
+            // Of tables that belong to one another the nearest says all.
+            if (Array.Exists(common, t => t != near && filters.Expand(t).Reaches(near)))
+                continue;
+            var (there, twins, reader) = (read.RowsIn(near), near.Twins, new CodeReader(from, near));
+            if (twins != null)
+                reader = new CodeReader(from.Table, Array.ConvertAll(reader.ToArray(), row => row >= near.Rows ? row : twins[row]), near.Rows + 1);
+            yield return (Array.ConvertAll(rows, row => (row >= there.Length ? near.Rows : there[row]) is var one && twins != null && one < near.Rows ? twins[one] : one), near.Rows + 1, reader);
+        }
     }
 }

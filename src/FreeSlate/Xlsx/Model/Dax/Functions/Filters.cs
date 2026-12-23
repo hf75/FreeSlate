@@ -375,7 +375,7 @@ sealed class SelectedValueNode : ScalarNode
     readonly ScalarNode? otherwise;
 
     public SelectedValueNode(ColumnStore column, ScalarNode? otherwise) : base(otherwise == null ? column.Type : DaxTypes.Common(column.Type, otherwise.Type)) =>
-        (this.column, this.otherwise, Format, Reads) = (column, Uses(otherwise), column.Model?.Format ?? "", (otherwise?.Reads ?? 0) | Bit(column.Table.Index));
+        (this.column, this.otherwise, Format, Reads) = (column, Uses(otherwise), column.Model?.Format ?? "", Bit(column.Table.Index));
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -483,11 +483,27 @@ sealed class AllSelectedNode : TableNode
 
     public AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] columns, Transition? transition) : base(schema)
     {
-        (this.table, this.columns, this.transition, Reads, Selects) = (table, columns, transition, Everything, true);
-        (Looks, Selected) = (0, table != null ? new ColumnSet().Add(table) : new ColumnSet().AddAll(columns));
+        (this.table, this.columns, this.transition, Selects) = (table, columns, transition, true);
         seen = table != null ? new ModelTableNode(table, true) : columns.Length == 1 ? new ValuesNode(columns[0], Reach.Seen) : new SeenColumnsNode(schema, columns);
         if (transition != null)
-            (Rows, Unseen) = (transition.Rows(ColumnSet.None), transition.Replaced);
+            Rows = transition.Rows(ColumnSet.None);
+        See(new Sight(Everything, transition?.Replaced ?? ColumnSet.None, table != null ? Above(table) : new ColumnSet().AddAll(columns)));
+    }
+
+    /// <summary>The columns of a table and of all its rows can belong to, by whatever relationships.</summary>
+    static ColumnSet Above(TableStore table)
+    {
+        var (columns, tables) = (new ColumnSet(), new List<TableStore> { table });
+        for (var i = 0; i < tables.Count; i++)
+        {
+            columns.Add(tables[i]);
+            foreach (var relation in tables[i].Ups)
+            {
+                if (!tables.Contains(relation.To.Table))
+                    tables.Add(relation.To.Table);
+            }
+        }
+        return columns;
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) => seen.Evaluate(frame, Outside(frame, filters));
@@ -536,11 +552,7 @@ sealed class SelectedArgument : FilterArgument
 {
     readonly AllSelectedNode? columns;
 
-    public SelectedArgument(AllSelectedNode? columns)
-    {
-        (this.columns, Reads, Selects) = (columns, Everything, true);
-        (Looks, Selected) = (0, columns == null ? ColumnSet.All : columns.Selected);
-    }
+    public SelectedArgument(AllSelectedNode? columns) => (this.columns, Selects) = (columns, true);
 
     /// <summary>The columns it speaks of: without any named all.</summary>
     public ColumnSet Speaks(FilterContext filters) => columns?.Columns(filters) ?? ColumnSet.All;

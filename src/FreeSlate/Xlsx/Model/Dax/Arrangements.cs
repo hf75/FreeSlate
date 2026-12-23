@@ -251,7 +251,7 @@ sealed class Arrangement : Node
             if (match.Place >= 0)
                 Rows |= Bit(match.Place);
             else
-                Reads |= Bit((match.Whole ?? match.Source!.Table).Index);
+                See(new Sight(Bit((match.Whole ?? match.Source!.Table).Index), ColumnSet.None));
         }
         Follows |= parts.Any(p => p.Column < 0);
         SeesFilters = matches.Any(m => m.Place < 0);
@@ -308,6 +308,43 @@ sealed class Arrangement : Node
             known.Clear();
         known.Add(made);
         return made;
+    }
+
+    /// <summary>The orders for the elements of a block, one for all for which it is the same, and for each element which one is its own.</summary>
+    public (Arranged[] Orders, int[] Of) All(Block block)
+    {
+        if (!block.Varies(Order))
+            return ([Of(block.Frame, block.Filters)], new int[block.Count]);
+        var some = block.Fewer(Order, null, out _, out var of) ?? block;
+        if (ReferenceEquals(some, block))
+            of = [.. Enumerable.Range(0, block.Count)];
+        var (all, orders) = (table.All(some), new Arranged[some.Count]);
+        if (Order.Selects && all.Count > 1)
+        {
+            // ALLSELECTED looks at the rows of one table alone.
+            some.Aside(() =>
+            {
+                for (var i = 0; i < orders.Length; i++)
+                {
+                    some.MoveTo(i);
+                    orders[i] = Of(some.Frame, some.FiltersAt(i));
+                }
+            });
+            return (orders, of);
+        }
+        some.Fits(all.Of.Sum(table => (long)all.RowsOf(table)));
+        foreach (var (from, to, elements, rows) in all.Pieces())
+        {
+            var part = some.Over(place, all.Table, elements, rows);
+            var values = Array.ConvertAll(keys, k => k.Value?.Values(part));
+            for (int i = from, at = 0; i < to; i++)
+            {
+                var count = all.RowsOf(all.Of[i]);
+                orders[i] = Made(some.Frame.Run, all.Table.Take(rows[at..(at + count)]), Array.ConvertAll(values, v => v?[at..(at + count)]), null);
+                at += count;
+            }
+        }
+        return (orders, of);
     }
 
     /// <summary>The filters that count for the measures among the keys, whatever row of the table they are calculated for.</summary>
@@ -391,16 +428,19 @@ sealed class Arrangement : Node
 
     Arranged Made(Frame frame, FilterContext filters, TableValue rows, FilterContext? under)
     {
-        var (run, count) = (frame.Run, rows.Count);
+        Block? block = null;
+        return Made(frame.Run, rows, Array.ConvertAll(keys, k => k.Value?.Values(block ??= RowBlock.Over(frame, filters, place, rows))), under);
+    }
+
+    /// <param name="values">For each key that is a formula its values for the rows.</param>
+    Arranged Made(Run run, TableValue rows, ModelValue[]?[] values, FilterContext? under)
+    {
+        var count = rows.Count;
         run.Step();
         var partCount = Tuples.Groups([.. parts.Select(p => Tuples.Risen(Summary.Vector(rows, p.Column, p.Source, p.Part).Codes(count, run.Collation)))], count, out var partOf);
         var ranks = new List<int[]>(keys.Length + 1);
-        Block? block = null;
-        foreach (var key in keys)
-        {
-            ranks.Add(key.Value == null ? Ranked(rows.Columns[key.Column], count, key.Descending, key.Blanks, run)
-                : Ranked(ValueVector.Of(key.Value.Values(block ??= RowBlock.Over(frame, filters, place, rows)), run.Collation), count, key.Descending, key.Blanks, run));
-        }
+        for (var i = 0; i < keys.Length; i++)
+            ranks.Add(Ranked(values[i] is { } own ? ValueVector.Of(own, run.Collation) : rows.Columns[keys[i].Column], count, keys[i].Descending, keys[i].Blanks, run));
         var order = Sorted(partOf, ranks, count);
         if (uniqueness != Uniqueness.None && HasTwins())
         {
@@ -459,7 +499,8 @@ sealed class Arrangement : Node
         }
         else
         {
-            ModelValue[][] values = [[.. Enumerable.Range(0, count).Select(row => vector[row])]];
+            ModelValue[][] values = [new ModelValue[count]];
+            vector.Read(null, values[0]);
             var sorting = new Sorting(values, [false], run.Collation);
             var order = sorting.Order(0, count);
             for (var at = 0; at < count; at++)
@@ -580,20 +621,28 @@ abstract class ArrangedNode : TableNode
         return all.Take(found);
     }
 
-    /// <summary>Where all elements have the same table it is put in order once.</summary>
     public override BlockTable All(Block block)
     {
-        if (!block.Varies(this) || block.Varies(Arrangement.Order))
+        if (!block.Varies(this))
             return base.All(block);
-        var all = Arrangement.Of(block.Frame, block.Filters);
-        var (found, starts) = (new List<int>(), new int[block.Count + 1]);
+        // The rows of all orders one after the other, of which each element has some.
+        var (orders, of) = Arrangement.All(block);
+        var from = new int[orders.Length + 1];
+        for (var i = 0; i < orders.Length; i++)
+            from[i + 1] = from[i] + orders[i].Order.Length;
+        var (found, rows, starts) = (new List<int>(), new List<int>(), new int[block.Count + 1]);
         for (var i = 0; i < block.Count; i++)
         {
             block.MoveTo(i);
-            Find(all, block.Frame, UsesFilters ? block.FiltersAt(i) : block.Filters, found);
-            starts[i + 1] = block.Frame.Run.Fits(found.Count);
+            found.Clear();
+            var own = orders[of[i]];
+            Find(own, block.Frame, UsesFilters ? block.FiltersAt(i) : block.Filters, found);
+            foreach (var at in found)
+                rows.Add(from[of[i]] + own.Order[at]);
+            starts[i + 1] = block.Fits(rows.Count);
         }
-        return new BlockTable(all.Take(found), starts, [.. Enumerable.Range(0, block.Count)]);
+        var all = orders.Length == 1 ? orders[0].Rows : GenerateNode.Joined(Schema, [.. orders.Select(o => o.Rows)], block.Frame.Run.Collation, true);
+        return new BlockTable(all.Take([.. rows]), starts, [.. Enumerable.Range(0, block.Count)]);
     }
 }
 
@@ -700,17 +749,16 @@ sealed class PlaceNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
-        if (!block.Varies(this) || block.Varies(arrangement.Order))
+        if (!block.Varies(this))
         {
             base.Fill(block, values);
             return;
         }
-        // Where all elements have the same table it is put in order once.
-        var all = arrangement.Of(block.Frame, block.Filters);
+        var (orders, of) = arrangement.All(block);
         for (var i = 0; i < block.Count; i++)
         {
             block.MoveTo(i);
-            values[i] = Place(all, block.Frame, arrangement.SeesFilters ? block.FiltersAt(i) : block.Filters);
+            values[i] = Place(orders[of[i]], block.Frame, arrangement.SeesFilters ? block.FiltersAt(i) : block.Filters);
         }
     }
 

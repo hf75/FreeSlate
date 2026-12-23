@@ -129,6 +129,8 @@ sealed class VariableTableNode : TableNode
         var own = shared ? frame.Run.Shared : frame;
         return own.Variables[place].Chosen(own);
     }
+
+    public override BlockTable All(Block block) => !shared && block.Variable(place) is { } variable ? variable.For(block) : base.All(block);
 }
 
 /// <summary>VAR … RETURN a value.</summary>
@@ -150,33 +152,20 @@ sealed class LetNode : ScalarNode
         return body.Evaluate(frame, filters);
     }
 
-    // A block of its own: the variables are not those of the block outside.
-    public override void Fill(Block block, ModelValue[] values) => Fill(block.With(block.Frame, block.Filters, block.Keys, true), 0, values);
+    public override void Fill(Block block, ModelValue[] values) => body.Fill(Within(block, variables), values);
 
-    void Fill(Block block, int from, ModelValue[] values)
+    /// <summary>The block for what stands behind RETURN: one of its own, as the variables are not those of the block outside.</summary>
+    public static Block Within(Block block, (int Place, Node Value)[] variables)
     {
-        for (var i = from; i < variables.Length; i++)
+        var inner = block.With(block.Frame, block.Filters, block.Keys, true);
+        foreach (var (place, value) in variables)
         {
-            var (place, value) = variables[i];
-            if (!block.Varies(value))
-                block.Frame.Variables[place] = new Variable(value, block.Filters);
-            else if (value is ScalarNode scalar)
-                block.Add(place, new BlockVariable(block, scalar));
+            if (inner.Varies(value))
+                inner.Add(place, new BlockVariable(inner, value));
             else
-            {
-                // A table that is another for some elements: those for which it is the same go on together, where there are any.
-                if (!block.Each(value, (part, elements) =>
-                {
-                    var own = new ModelValue[elements.Length];
-                    Fill(part, i, own);
-                    for (var k = 0; k < own.Length; k++)
-                        values[elements[k]] = own[k];
-                }))
-                    FillOneByOne(block, values);
-                return;
-            }
+                inner.Frame.Variables[place] = new Variable(value, inner.Filters);
         }
-        body.Fill(block, values);
+        return inner;
     }
 }
 
@@ -199,8 +188,14 @@ sealed class LetTableNode : TableNode
         return body.Evaluate(frame, filters);
     }
 
-    // Asked after the table itself was: the variables are there.
-    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => body.Chosen(frame, filters);
+    public override BlockTable All(Block block) => block.Varies(this) ? body.All(LetNode.Within(block, variables)) : base.All(block);
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters)
+    {
+        foreach (var (place, value) in variables)
+            frame.Variables[place] = new Variable(value, filters);
+        return body.Chosen(frame, filters);
+    }
 
     /// <summary>What a part depends on that defines variables: all they and the body do, but not the variables themselves.</summary>
     internal static void Depend(Node node, (int Place, Node Value)[] variables, Node body)

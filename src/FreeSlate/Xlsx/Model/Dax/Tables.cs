@@ -154,6 +154,7 @@ sealed class FilterNode : TableNode
                 kept.Add(rows[at]);
                 starts[elements[at] + 1]++;
             }
+            block.Fits(kept.Count);
         }
         for (var i = 0; i < some.Count; i++)
             starts[i + 1] += starts[i];
@@ -426,6 +427,7 @@ sealed class AddColumnsNode : TableNode
             return base.All(block);
         // Rows that several elements have are calculated for each of them that is another to the formulas.
         var some = all.Fewer(block, formulas, out var own, out var of);
+        some.Fits(own.Of.Sum(table => (long)own.RowsOf(table)));
         var parts = own.Pieces().ToList();
         var rows = parts.Count == 1 ? parts[0].Rows : [.. parts.SelectMany(p => p.Rows)];
         var starts = new int[some.Count + 1];

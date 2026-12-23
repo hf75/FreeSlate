@@ -2,43 +2,74 @@ using System.Runtime.CompilerServices;
 
 namespace FreeSlate.Xlsx.Model.Dax;
 
+/// <summary>What a part of a formula sees of the filters it is calculated under.</summary>
+/// <param name="Tables">The tables of the model whose rows left to see it looks at, one bit for each of the first 63; the last stands for all others.</param>
+/// <param name="Unseen">
+/// The columns whose filters make no difference, as others take their place before it looks at any: a measure calculated for each customer does not see
+/// which customer was chosen.
+/// </param>
+/// <param name="Selected">
+/// For ALLSELECTED the columns it speaks of: it sees nothing of filters on others, nor of what tells one cell of a query from another. Null for all
+/// else.
+/// </param>
+readonly record struct Sight(ulong Tables, ColumnSet Unseen, ColumnSet? Selected = null)
+{
+    /// <summary>Whether what a key filters makes a difference.</summary>
+    /// <param name="affected">The tables whose rows left to see it makes others.</param>
+    /// <param name="alone">
+    /// Whether the part is calculated for single elements, each with all its filters: then ALLSELECTED goes from every row at hand to the same rows.
+    /// </param>
+    public bool Sees(Key key, ulong affected, bool alone) => (Tables & affected) != 0 && !key.IsIn(Unseen)
+        && (Selected == null || key.Groups != null || !(alone && key.Shadow != null) && key.Columns.Any(Selected.Contains));
+}
+
 /// <summary>A part of a formula as it is calculated: names are resolved, types known, every function has the arguments it takes.</summary>
 abstract class Node
 {
     /// <summary>Where the part stands in the text of the formula.</summary>
     public int Start, End;
 
-    ulong reads;
+    Sight[] sights = [];
 
-    /// <summary>
-    /// The tables of the model whose rows left to see it looks at, one bit for each of the first 63; the last stands for all others. A part that says
-    /// so itself sees every filter there is.
-    /// </summary>
+    /// <summary>What it sees of the filters: for some of its parts something else than for others.</summary>
+    public ReadOnlySpan<Sight> Sights => sights;
+
+    /// <summary>The tables of the model whose rows left to see it looks at (<see cref="Sight.Tables"/>).</summary>
     public ulong Reads
     {
-        get => reads;
-        set
+        get
         {
-            reads = Looks = value;
-            if (value != 0)
-                Unseen = ColumnSet.None;
+            var all = 0UL;
+            foreach (var sight in sights)
+                all |= sight.Tables;
+            return all;
         }
+        init => See(new Sight(value, ColumnSet.None));
     }
 
-    /// <summary>The same without what only ALLSELECTED looks at, which sees nothing of what tells one cell of a query from another.</summary>
-    public ulong Looks { get; protected set; }
+    /// <summary>How many different sights are told apart; more count as one.</summary>
+    const int MostSights = 8;
 
-    /// <summary>The columns ALLSELECTED speaks of in it; null where it does not stand there.</summary>
-    public ColumnSet? Selected { get; protected set; }
+    /// <summary>Adds to what it sees.</summary>
+    protected void See(Sight sight)
+    {
+        if (sight.Tables == 0)
+            return;
+        for (var i = 0; i < sights.Length; i++)
+        {
+            var own = sights[i];
+            var last = i == MostSights - 1;
+            if (!last && !(own.Unseen.Same(sight.Unseen) && (own.Selected == null ? sight.Selected == null : sight.Selected != null && own.Selected.Same(sight.Selected))))
+                continue;
+            sights = [.. sights];
+            sights[i] = new Sight(own.Tables | sight.Tables, own.Unseen.Common(sight.Unseen), own.Selected == null || sight.Selected == null ? null : own.Selected.And(sight.Selected));
+            return;
+        }
+        sights = [.. sights, sight];
+    }
 
     /// <summary>Whether its value depends on the filters it is calculated under.</summary>
-    public bool UsesFilters => reads != 0;
-
-    /// <summary>
-    /// The columns whose filters make no difference to it, as others take their place before it looks at any: a measure calculated for each customer
-    /// does not see which customer was chosen. All of them, where it looks at no filters.
-    /// </summary>
-    public ColumnSet Unseen = ColumnSet.All;
+    public bool UsesFilters => sights.Length > 0;
 
     /// <summary>What a part reads that looks at the filters themselves.</summary>
     public const ulong Everything = ~0UL;
@@ -76,15 +107,20 @@ abstract class Node
 
     internal void DependOn(Node node)
     {
-        reads |= node.reads;
-        Looks |= node.Looks;
-        Selected = Selected == null ? node.Selected : node.Selected == null ? Selected : Selected.And(node.Selected);
-        Unseen = Unseen.Common(node.Unseen);
+        DependOn(node, sight => sight);
+        Rows |= node.Rows;
+        Variables |= node.Variables;
+    }
+
+    /// <summary>What it depends on through a part that is calculated under other filters, or in a frame of its own: all but the rows and the variables.</summary>
+    /// <param name="seen">What the part sees of the filters there are here, from what it sees of its own.</param>
+    protected internal void DependOn(Node node, Func<Sight, Sight> seen)
+    {
+        foreach (var sight in node.sights)
+            See(seen(sight));
         Follows |= node.Follows;
         Selects |= node.Selects;
         Changes |= node.Changes;
-        Rows |= node.Rows;
-        Variables |= node.Variables;
     }
 
     /// <summary>Says where in the formula something went wrong, for a reason found without a place.</summary>
@@ -121,7 +157,7 @@ abstract class ScalarNode(DaxType type) : Node
             return;
         if (!block.Varies(this))
             Array.Fill(values, Evaluate(block.Frame, block.Filters), 0, block.Count);
-        else if (!block.EachSet(this, (part, elements) =>
+        else if (!block.Split(this, (part, elements) =>
         {
             var own = new ModelValue[elements.Length];
             Fill(part, own);
@@ -163,11 +199,11 @@ abstract class ScalarNode(DaxType type) : Node
                 else
                     Fill(part, own);
             }
-            catch (DaxException e) when (e.IsOfOne)
+            catch (DaxException e) when (e.IsOfOne || e.IsOfMany && part.Count > 1)
             {
                 if (part.Count > 1)
                 {
-                    // Mostly few cells fail: they are looked for by halves.
+                    // Mostly few cells fail: they are looked for by halves. What is too much for all at once may be enough for fewer.
                     var half = part.Count / 2;
                     Half(Enumerable.Range(0, half));
                     Half(Enumerable.Range(half, part.Count - half));
@@ -236,6 +272,17 @@ abstract class ScalarNode(DaxType type) : Node
             catch (DaxException e) when (e.IsOfOne)
             {
             }
+            catch (DaxException e) when (e.IsOfMany && some.Count > 1)
+            {
+                // Too much for all at once may be enough for fewer.
+                for (int from = 0, to = some.Count / 2; from < some.Count; (from, to) = (to, some.Count))
+                {
+                    var half = new ModelValue[to - from];
+                    Part(some.Take([.. Enumerable.Range(from, half.Length)]), half);
+                    half.CopyTo(into, from);
+                }
+                return;
+            }
             FillOneByOne(some, into);
         }
     }
@@ -277,9 +324,9 @@ abstract class TableNode(Schema schema) : Node
     public virtual BlockTable All(Block block)
     {
         var parts = new List<(BlockTable, int[])>();
-        if (block.EachSet(this, (part, elements) => parts.Add((All(part), elements))))
+        if (block.Varies(this) && block.Split(this, (part, elements) => parts.Add((All(part), elements))))
             return BlockTable.Joined(Schema, parts, block);
-        var (tables, of) = (new List<TableValue>(), new int[block.Count]);
+        var (tables, of, count) = (new List<TableValue>(), new int[block.Count], 0L);
         if (!block.Varies(this))
         {
             if (block.Count > 0)
@@ -289,22 +336,27 @@ abstract class TableNode(Schema schema) : Node
         {
             foreach (var element in elements)
                 of[element] = tables.Count;
-            tables.Add(Evaluate(part.Frame, part.Filters));
+            Add(Evaluate(part.Frame, part.Filters));
         }))
         {
             for (var i = 0; i < of.Length; i++)
             {
                 block.MoveTo(i);
                 of[i] = i;
-                tables.Add(Evaluate(block.Frame, block.FiltersAt(i)));
+                Add(Evaluate(block.Frame, block.FiltersAt(i)));
                 block.Frame.Run.Step();
             }
         }
-        block.Frame.Run.Fits(tables.Sum(t => (long)t.Count));
         var starts = new int[tables.Count + 1];
         for (var i = 0; i < tables.Count; i++)
             starts[i + 1] = starts[i] + tables[i].Count;
         return new BlockTable(GenerateNode.Joined(Schema, tables, block.Frame.Run.Collation, true), starts, of);
+
+        void Add(TableValue table)
+        {
+            tables.Add(table);
+            block.Fits(count += table.Count);
+        }
     }
 }
 
@@ -334,8 +386,6 @@ sealed class Variable
 
     public Variable(Node node, FilterContext filters) => (this.node, this.filters) = (node, filters);
 
-    public Variable(ModelValue value) => (this.value, known) = (value, true);
-
     /// <summary>What a variable of a block is for one of its elements.</summary>
     public Variable(BlockVariable all, int element) => (this.all, this.element) = (all, element);
 
@@ -346,10 +396,10 @@ sealed class Variable
         return value;
     }
 
-    public TableValue Table(Frame frame) => table ??= ((TableNode)node!).Evaluate(frame, filters!);
+    public TableValue Table(Frame frame) => table ??= all != null ? all.TableAt(element, frame) : ((TableNode)node!).Evaluate(frame, filters!);
 
     /// <summary>By what its rows were chosen.</summary>
-    public ColumnSet? Chosen(Frame frame) => ((TableNode)node!).Chosen(frame, filters!);
+    public ColumnSet? Chosen(Frame frame) => all != null ? all.ChosenAt(element, frame) : ((TableNode)node!).Chosen(frame, filters!);
 }
 
 /// <summary>A formula of its own, with how many places it needs: a measure's, a query's.</summary>

@@ -54,6 +54,9 @@ sealed class ColumnSet
         return both;
     }
 
+    /// <summary>Whether both have the same columns.</summary>
+    public bool Same(ColumnSet other) => ReferenceEquals(this, other) || Everything == other.Everything && columns.SetEquals(other.columns);
+
     /// <summary>The columns that are in both.</summary>
     public ColumnSet Common(ColumnSet other)
     {

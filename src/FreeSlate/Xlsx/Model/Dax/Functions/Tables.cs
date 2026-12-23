@@ -625,7 +625,7 @@ sealed class TopNNode : TableNode
                         kept.Add(rows[row]);
                 }
                 at += own;
-                starts[i + 1] = kept.Count;
+                starts[i + 1] = block.Fits(kept.Count);
             }
         }
         return new BlockTable(all.Table.Take([.. kept]), starts, of ?? [.. Enumerable.Range(0, block.Count)]);

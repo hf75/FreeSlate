@@ -517,7 +517,7 @@ sealed class SummarizeColumnsNode : TableNode
             foreach (var filter in block.Filters)
                 Uses(filter);
             foreach (var column in block.Levels.SelectMany(l => l))
-                Reads |= Bit(column.Table.Index);
+                See(new Sight(Bit(column.Table.Index), ColumnSet.None));
         }
     }
 
@@ -756,7 +756,7 @@ sealed class AddMissingNode : TableNode
         foreach (var filter in filters)
             Uses(filter);
         foreach (var column in all)
-            Reads |= Bit(column.Table.Index);
+            See(new Sight(Bit(column.Table.Index), ColumnSet.None));
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext context)
