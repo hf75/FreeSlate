@@ -13,7 +13,7 @@ public sealed partial class VbaCommand : ICheckCommand
 {
     public string Name => "vba";
 
-    public string Help => "vba [file…] [--all] [--slow]        the answers of the engine's machine for VBA beside Excel's (questions/vba); --all shows every difference";
+    public string Help => "vba [file…] [--all] [--slow]        the answers of the engine's machine for VBA beside Excel's (questions/vba); --all shows every difference; vba members, vba corpus: vba-members, vba-corpus";
 
     /// <summary>What a program of the questions may do: nothing but see the day on which Excel was asked.</summary>
     internal sealed class AskHost(DateTime now) : IVbaHost
@@ -29,6 +29,8 @@ public sealed partial class VbaCommand : ICheckCommand
 
     public int Run(List<string> words, List<string> options)
     {
+        if (words is ["members" or "corpus", ..])
+            return (words[0] == "members" ? (ICheckCommand)new VbaMembersCommand() : new VbaCorpusCommand()).Run(words[1..], options);
         var (same, close, other, missing) = (0, 0, 0, 0);
         foreach (var file in VbaQuestions.All(words))
         {

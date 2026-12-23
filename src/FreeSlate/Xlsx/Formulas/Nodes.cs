@@ -86,6 +86,9 @@ sealed class BinaryNode(BinaryOp op, Node left, Node right, string opSpace) : No
 
     /// <summary>The whitespace before the operator; for the intersection it is the operator.</summary>
     public readonly string OpSpace = opSpace;
+
+    /// <summary>Whether the operator joins references (the colon, the comma, the blank); every other one works out a value.</summary>
+    public bool Joins => Op is BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect;
 }
 
 sealed class ParenNode(Node inner, string closeSpace) : Node
@@ -107,6 +110,9 @@ sealed class FunctionNode(string name, Node[] arguments, string closeSpace) : No
     /// <summary>The whitespace between each argument and the comma after it, null where there is none.</summary>
     public string[]? Gaps;
 
+    /// <summary>Whether the name was typed between apostrophes (see <see cref="NameNode.Quoted"/>).</summary>
+    public bool Quoted { get; init; }
+
     /// <summary>What the calculation found the name to be (set when the formula is first calculated).</summary>
     internal object? Bound;
 }
@@ -118,6 +124,12 @@ sealed class CallNode(Node target, Node[] arguments, string closeSpace) : Node
     public readonly Node[] Arguments = arguments;
     public readonly string CloseSpace = closeSpace;
     public string[]? Gaps;
+}
+
+/// <summary>What is shown in place of a part and is none itself: the value it came to, where a formula is looked at step by step.</summary>
+sealed class ShownNode(string text) : Node
+{
+    public readonly string Text = text;
 }
 
 /// <summary>
@@ -207,4 +219,7 @@ sealed class ParsedFormula(Node root, string trailing)
 {
     public readonly Node Root = root;
     public readonly string Trailing = trailing;
+
+    /// <summary>Whether its cells were read as names, because LET or LAMBDA gives a name that is a cell's (see <see cref="FormulaParser"/>).</summary>
+    public bool CellsAreNames { get; init; }
 }

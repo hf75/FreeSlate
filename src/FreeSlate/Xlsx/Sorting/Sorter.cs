@@ -122,6 +122,7 @@ static class Sorter
             for (var k = 0; k < step; k++)
                 moved[lines[order[i]] + k] = lines[i] + k;
         }
+        Checking.IgnoredErrors.Renewed(sheet, data);
         if (moved.Count > 0)
         {
             Move(sheet, moved, rows ? (data.Column, data.LastColumn) : (data.Row, data.LastRow), rows);

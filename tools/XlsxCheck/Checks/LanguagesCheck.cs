@@ -13,10 +13,10 @@ namespace XlsxCheck.Checks;
 /// <summary>
 /// Whether the engine understands what it says in every language it has words for: the formulas of the recorded
 /// questions, shown in the language and typed again, have to be the formulas they were, and are read piece by piece on
-/// the way, as a user types them. So have every function by its name, the error values, the logical values, the words for a
-/// table's parts, what CELL and INFO are asked for, and the codes of number formats. Two functions of one name are told.
-/// `XlsxCheck languages` takes all formulas (`XlsxCheck languages fr it` in some languages only), the steps "languages"
-/// of `small` one for every function.
+/// the way, as a user types them, but for the few Excel shows and does not take back, which have to be refused. So have
+/// every function by its name, the error values, the logical values, the words for a table's parts, what CELL and INFO
+/// are asked for, and the codes of number formats. Two functions of one name are told. `XlsxCheck languages` takes all
+/// formulas (`XlsxCheck languages fr it` in some languages only), the steps "languages" of `small` one for every function.
 /// </summary>
 static class Languages
 {
@@ -75,6 +75,49 @@ static class Languages
         }
     }
 
+    /// <summary>The names in a formula: those LET and LAMBDA give, all others, and whether a cell stands for one (_xlnm.A1).</summary>
+    internal sealed class NamesIn : NodeRewriter
+    {
+        public readonly List<string> Given = [], Used = [];
+        public bool Cell;
+
+        public static NamesIn Of(string formula)
+        {
+            var names = new NamesIn();
+            names.Visit(FormulaParser.Parse(formula, 0, 0).Root);
+            return names;
+        }
+
+        /// <summary>
+        /// Whether Excel does not take the formula back as it shows it in a language, as measured (questions/r1c1/typed.tsv):
+        /// with a cell that is a name ('A1'), with a name of LET's that is a cell by its numbers there (=LET(z1,1,z1+1) in
+        /// English is =LET(z1;1;z1+1) in German, and refused), or with a name that is rows or columns there ('z') and that
+        /// the workbook does not have.
+        /// </summary>
+        public bool Refused(Culture culture, Func<string, bool> defined) =>
+            Cell || Given.Exists(n => CellRef.TryParse(n, out _) && culture.ReadsByNumbers(n)) || Used.Exists(n => culture.ReadsByNumbers(n) && !defined(n));
+
+        protected override Node Reference(RefNode node) => node;
+
+        protected override Node Named(NameNode node)
+        {
+            if (node.Name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase) || node.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase))
+                Given.Add(node.Name[6..]);
+            else if (FormulaWriter.CellName(node.Name) != null)
+                Cell = true;
+            else
+                Used.Add(node.Name);
+            return node;
+        }
+
+        protected override Node? Instead(Node node)
+        {
+            if (node is FunctionNode function && FreeSlate.Xlsx.Calc.Functions.Find(function.Name) == null)
+                Used.Add(function.Name[(function.Name.LastIndexOf('!') + 1)..]);
+            return null;
+        }
+    }
+
     public sealed class Tally
     {
         /// <summary>How many formulas were shown, how many came back the same, and in how many pieces they were read.</summary>
@@ -119,12 +162,19 @@ static class Languages
                 {
                 }
             }
+            // A name that stands between apostrophes in some language, for being rows and columns by their numbers there, is
+            // taken back where the workbook has it.
+            var named = filed.ConvertAll(NamesIn.Of);
+            foreach (var name in named.SelectMany(n => n.Used).Where(n => cultures.Any(c => c.ReadsByNumbers(n))))
+                book.Names.Put(name, "1", null);
             foreach (var culture in cultures)
             {
                 book.Culture = culture;
                 var (same, pieces, otherwise) = (0, 0, new List<string>());
-                foreach (var formula in filed)
+                for (var i = 0; i < filed.Count; i++)
                 {
+                    var formula = filed[i];
+                    var refused = named[i].Refused(culture, _ => true);
                     sheet.SetDynamicFormula(Row, Column, formula);
                     var shown = sheet.FormulaLocal(Row, Column)!;
                     var found = "";
@@ -132,12 +182,13 @@ static class Languages
                     {
                         found = DraftCheck.Fault(sheet, Row, Column, shown, culture, ref pieces) is { } fault ? "typed piece by piece: " + fault : "";
                         sheet.SetFormulaLocal(Row, Column, shown);
-                        if (sheet.Formula(Row, Column) is var again && again != formula && Unnamed(again!, culture) != formula)
+                        if (sheet.Formula(Row, Column) is var again && (refused || again != formula && Unnamed(again!, culture) != formula))
                             found = "typed: " + again;
                     }
                     catch (FormatException e)
                     {
-                        found = "not taken: " + e.Message;
+                        if (!refused)
+                            found = "not taken: " + e.Message;
                     }
                     if (found.Length == 0)
                         same++;
@@ -261,22 +312,31 @@ static class Languages
             }
         }
 
-        // Names that read as rows and columns by their numbers in the language's letters: shown between apostrophes, taken
-        // with them only, but where LET gives them.
+        // Names that read as rows and columns by their numbers in the language's letters: shown between apostrophes, and
+        // taken with them where the workbook has the name; without them rows and columns, or refused, but where LET gives
+        // them. In the letters of English a program's formula cannot have them.
         var (r, c, pieces) = (language.RowLetter, language.ColumnLetter, 0);
         foreach (var name in new[] { $"{r}", $"{c}", $"{r}{c}", $"{r}1{c}", $"{r}{c}2x", $"{r}2x", $"{c}2_" })
         {
-            var formula = $"=SUM({name},Sheet1!{name},1)";
-            sheet.SetFormula("D1", formula);
-            var shown = sheet.FormulaLocal("D1")!;
-            if (shown != $"={language.FunctionName("SUM")}('{name}'{culture.ListSeparator}Sheet1!'{name}'{culture.ListSeparator}1)")
-                yield return $"{formula} is shown as {shown}";
-            else if (Typed(shown) is var typed && typed != formula)
-                yield return $"{shown} is typed as {typed ?? "no formula"}";
-            else if (DraftCheck.Fault(sheet, 1, 3, shown, culture, ref pieces) is { } fault)
-                yield return $"{shown} typed piece by piece: {fault}";
-            else if (Typed(shown.Replace("'", "")) is { } bare)
-                yield return $"{shown} is typed without its apostrophes, as {bare}";
+            if (!Culture.EnUS.IsByNumbers(name))
+            {
+                var formula = $"=SUM({name},Sheet1!{name},1)";
+                sheet.SetFormula("D1", formula);
+                var shown = sheet.FormulaLocal("D1")!;
+                var unknown = Typed(shown);
+                book.Names.Put(name, "1", null);
+                if (shown != $"={language.FunctionName("SUM")}('{name}'{culture.ListSeparator}Sheet1!'{name}'{culture.ListSeparator}1)")
+                    yield return $"{formula} is shown as {shown}";
+                else if (unknown != null)
+                    yield return $"{shown} is typed as {unknown}, where nobody gave the name";
+                else if (Typed(shown) is var typed && typed != formula)
+                    yield return $"{shown} is typed as {typed ?? "no formula"}";
+                else if (DraftCheck.Fault(sheet, 1, 3, shown, culture, ref pieces) is { } fault)
+                    yield return $"{shown} typed piece by piece: {fault}";
+                else if (Typed(shown.Replace("'", "")) == formula)
+                    yield return $"{shown} is typed without its apostrophes";
+                book.Names.Remove(name);
+            }
             var given = $"={language.FunctionName("LET")}({name}{culture.ListSeparator}1{culture.ListSeparator}{name})";
             if (name.Length < 3 && (Typed(given) is not { } let || !let.EndsWith($"(_xlpm.{name},1,_xlpm.{name})", StringComparison.Ordinal)))
                 yield return $"{given} is not taken";

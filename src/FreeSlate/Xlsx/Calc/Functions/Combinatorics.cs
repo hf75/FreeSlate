@@ -290,6 +290,9 @@ static partial class Functions
             case Kind.Number:
                 parts.Add(value.Number);
                 return true;
+            case Kind.Text when e.Lotus:
+                parts.Add(0);
+                return true;
             case Kind.Text when e.Calc.TryNumber(value.Text, out var number):
                 parts.Add(number);
                 return true;
@@ -315,6 +318,9 @@ static partial class Functions
             {
                 case Kind.Number:
                     parts.Add(cell.Number);
+                    return true;
+                case Kind.Text when e.Lotus:
+                    parts.Add(0);
                     return true;
                 case Kind.Text when e.Calc.TryNumber(cell.Text, out var number):
                     parts.Add(number);

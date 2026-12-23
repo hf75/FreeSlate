@@ -115,6 +115,7 @@ public sealed partial class Worksheet
         ArgumentException.ThrowIfNullOrWhiteSpace(author);
         Check(row, column);
         Formattable("objects");
+        Refusals.Unshared(Workbook);
         var cell = new CellRef(row, column);
         if (Comment(row, column) != null)
             throw new InvalidOperationException($"The cell {cell} has a thread of comments; reply to it.");

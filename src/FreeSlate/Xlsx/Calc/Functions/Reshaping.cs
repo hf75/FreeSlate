@@ -78,9 +78,9 @@ static partial class Functions
         failure = default;
         if (value.IsReference && !value.Reference.IsSimple)
         {
-            var sheets = e.Book.Sheets;
             for (var area = value.Reference; area != null; area = area.Next)
             {
+                var sheets = area.Sheet.Workbook.Sheets;
                 var (first, last) = area.LastSheet == null ? (-1, -1)
                     : (Math.Min(area.Sheet.Index, area.LastSheet.Index), Math.Max(area.Sheet.Index, area.LastSheet.Index));
                 for (var s = first; s <= last; s++)

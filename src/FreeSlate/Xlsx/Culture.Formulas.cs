@@ -6,21 +6,26 @@ namespace FreeSlate.Xlsx;
 // taking formulas as Excel's formula bar does.
 public sealed partial class Culture
 {
-    /// <summary>What separates the columns of an array constant as the user types it: {1,2} in English, {1.2} in German.</summary>
-    internal char ArrayColumnSeparator { get; }
+    /// <summary>What separates the columns of an array constant as the user types it: {1,2} in English, {1.2} in German (Excel's International(xlColumnSeparator)).</summary>
+    public char ArrayColumnSeparator { get; }
 
-    /// <summary>What separates the rows of an array constant; a backslash where the language's sign is the region's decimal separator (not measured).</summary>
-    internal char ArrayRowSeparator => Language.ArrayRows == DecimalSeparator ? '\\' : Language.ArrayRows;
+    /// <summary>
+    /// What separates the rows of an array constant (International(xlRowSeparator)); a backslash where the language's
+    /// sign is the region's decimal separator (not measured).
+    /// </summary>
+    public char ArrayRowSeparator => Language.ArrayRows == DecimalSeparator ? '\\' : Language.ArrayRows;
 
-    /// <summary>The letters that name a row and a column where cells are named by numbers: R1C1 in English, Z1S1 in German.</summary>
-    internal char RowLetter => Language.RowLetter;
+    /// <summary>The letter that names a row where cells are named by numbers: R1C1 in English, Z1S1 in German (International(xlUpperCaseRowLetter)).</summary>
+    public char RowLetter => Language.RowLetter;
 
-    internal char ColumnLetter => Language.ColumnLetter;
+    /// <summary>The letter that names a column where cells are named by numbers (International(xlUpperCaseColumnLetter)).</summary>
+    public char ColumnLetter => Language.ColumnLetter;
 
-    /// <summary>What stands around a row or column counted from the formula's own cell: R[1]C[1] in English, Z(1)S(1) in German.</summary>
-    internal char OffsetOpen => Language.OffsetOpen;
+    /// <summary>What stands before a row or column counted from the formula's own cell: R[1]C[1] in English, Z(1)S(1) in German (International(xlLeftBracket)).</summary>
+    public char OffsetOpen => Language.OffsetOpen;
 
-    internal char OffsetClose => Language.OffsetClose;
+    /// <summary>What stands behind a row or column counted from the formula's own cell (International(xlRightBracket)).</summary>
+    public char OffsetClose => Language.OffsetClose;
 
     /// <summary>The words that name a table's parts in a formula, with their hash signs: all, the data, the headers, the totals.</summary>
     internal string TableAll => Language.TableAll;
@@ -80,10 +85,11 @@ public sealed partial class Culture
 
     /// <summary>
     /// A sheet's name as a formula writes it before the exclamation mark: between apostrophes (its own doubled)
-    /// unless it is a plain word that cannot be taken for anything else: a cell, a row or column named by numbers
-    /// (in English or in the culture's letters), a logical value. Measured from what ADDRESS gives.
+    /// unless it is a plain word that cannot be taken for anything else: a cell (not where cells are named by numbers:
+    /// 'A1'!$A$1 is A1!R1C1), a row or column named by numbers (in English or in the culture's letters), a logical
+    /// value of the culture's. Measured from what ADDRESS gives and from formulas (questions/r1c1/sheets).
     /// </summary>
-    internal string SheetName(string name)
+    internal string SheetName(string name, bool byNumbers = false)
     {
         if (name.Length == 0)
             return name;
@@ -97,7 +103,7 @@ public sealed partial class Culture
             if (sheet.Length == 0)
                 return name;
         }
-        return Word(sheet, first: true) && !Reserved(sheet) ? name : Quoted(name);
+        return Word(sheet, first: true) && !Reserved(sheet, byNumbers) ? name : Quoted(name);
 
         static string Quoted(string name) => "'" + name.Replace("'", "''") + "'";
 
@@ -115,40 +121,6 @@ public sealed partial class Culture
                     return false;
             }
             return true;
-        }
-    }
-
-    /// <summary>
-    /// Whether a word reads as rows and columns by their numbers in the culture's letters (in German Z, S, ZS, Z1S1): such
-    /// a word is no name in a formula, where it is typed Excel refuses it (=Z in German), where a formula has it as a name
-    /// it is shown between apostrophes (='z'). Only LET and LAMBDA may give one (=LET(z;1;z+1)). Measured: the letters alone
-    /// (Z, S, ZS, not ZA) or a number there is behind one of them, whatever follows it (Z2X, ZS1X, Z1S99999, not Z2.A,
-    /// which is a field of a cell's), where it is one of a row or a column (not Z0, Z0S1, Z1048577 or S99999X).
-    /// </summary>
-    internal bool IsByNumbers(ReadOnlySpan<char> word)
-    {
-        var at = 0;
-        if (at < word.Length && char.ToUpperInvariant(word[at]) == RowLetter)
-        {
-            at++;
-            if (Numbered(word, ref at, Grid.Rows) is { } row)
-                return row;
-        }
-        if (at < word.Length && char.ToUpperInvariant(word[at]) == ColumnLetter)
-        {
-            at++;
-            if (Numbered(word, ref at, Grid.Columns) is { } column)
-                return column;
-        }
-        return at > 0 && at == word.Length;
-
-        // Whether the digits at a place, if there are any, are the number of a row or a column.
-        static bool? Numbered(ReadOnlySpan<char> word, ref int at, int most)
-        {
-            var (start, number) = (at, 0);
-            while (at < word.Length && char.IsAsciiDigit(word[at]))
-                number = Math.Min(number * 10 + (word[at++] - '0'), Grid.Rows + 1);
-            return at == start ? null : number > 0 && number <= most && (at == word.Length || word[at] != '.');
         }
     }
 
@@ -174,33 +146,10 @@ public sealed partial class Culture
         return any && at == word.Length;
     }
 
-    /// <summary>Whether a formula shows a name between apostrophes: one that is a cell without them, or rows and columns by their numbers.</summary>
-    internal bool NeedsQuotes(ReadOnlySpan<char> name) => IsByNumbers(name) || CellRef.TryParse(name, out _) && !name.Contains('$');
-
-    /// <summary>Whether a word reads as something else than a name: a logical value, a cell (A1), or rows and columns by numbers (R1C1, in the culture's letters too).</summary>
-    bool Reserved(ReadOnlySpan<char> word)
-    {
-        if (IsTrue(word) || IsFalse(word))
-            return true;
-        if (CellRef.TryParse(word, out _))
-            return true;
-        return ByNumbers(word, 'R', 'C') || ByNumbers(word, RowLetter, ColumnLetter) || BeginsByNumbers(word);
-
-        // A row and a column with their numbers at the start, in either language's letters, whatever follows: R1S1, Z1S1a.
-        bool BeginsByNumbers(ReadOnlySpan<char> word)
-        {
-            var at = 0;
-            if (at >= word.Length || char.ToUpperInvariant(word[at]) is var r && r != 'R' && r != RowLetter)
-                return false;
-            var digits = ++at;
-            while (at < word.Length && char.IsAsciiDigit(word[at]))
-                at++;
-            if (at == digits || at >= word.Length || char.ToUpperInvariant(word[at]) is var c && c != 'C' && c != ColumnLetter)
-                return false;
-            digits = ++at;
-            while (at < word.Length && char.IsAsciiDigit(word[at]))
-                at++;
-            return at > digits;
-        }
-    }
+    /// <summary>
+    /// Whether a word reads as something else than a name: a logical value, a cell (A1), or rows and columns by numbers
+    /// (R1C1, in the culture's letters too), and whatever begins as one with its number (R1x, Z1S1a in German).
+    /// </summary>
+    bool Reserved(ReadOnlySpan<char> word, bool byNumbers) =>
+        IsTrue(word) || IsFalse(word) || !byNumbers && CellRef.TryParse(word, out _) || ByNumbers(word, 'R', 'C') || ByNumbers(word, RowLetter, ColumnLetter) || IsByNumbers(word);
 }
