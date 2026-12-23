@@ -183,6 +183,7 @@ abstract class SortPlan(ExcelApplication excel)
             On = key.On, TextAsNumbers = key.TextAsNumbers, CustomOrder = key.On == SortOn.Values ? Words(Sheet.Workbook, key.Order) : null,
             Color = key.On is SortOn.CellColor or SortOn.FontColor && color is { Kind: not ColorKind.Automatic } given ? styles.Resolve(given) : null,
             IconSet = key.On == SortOn.Icon ? key.Icon?.Set : null, Icon = key.On == SortOn.Icon ? key.Icon?.Number ?? 0 : 0, Cells = key.Cells.Area,
+            Field = key.On == SortOn.Values && key.SubField.IsText && key.SubField.ToText() is { Length: > 0 } part ? part : null,
         };
     }
 
@@ -212,7 +213,7 @@ abstract class SortPlan(ExcelApplication excel)
                 {
                     On = field.On, Descending = field.Descending, TextAsNumbers = field.TextAsNumbers, Order = field.CustomOrder is { } words ? string.Join(",", words) : default,
                     Look = field.Color is not { } rgb ? new() : field.On == SortOn.FontColor ? new() { FontColor = StyleColor.FromRgb(rgb) } : new() { Fill = CellFill.Solid(StyleColor.FromRgb(rgb)) },
-                    Icon = field.IconSet is { } set ? (set, field.Icon) : null,
+                    Icon = field.IconSet is { } set ? (set, field.Icon) : null, SubField = field.Field is { } part ? part : default(VbaValue),
                 });
             }
         }

@@ -155,12 +155,14 @@ sealed partial class RangeObject
             await Excel.Affected(Book);
             return true;
         }
-        if (a.Has(5) && !(a[5].IsText && a[5].ToText().Length == 0))
-            throw ExcelErrors.NotDone("Filtering by a field of rich values");
+
         Excel.Settle(Book);
         if (a[0].IsText && !int.TryParse(a[0].ToText(), System.Globalization.CultureInfo.InvariantCulture, out _))
             throw ExcelErrors.MethodFailed("AutoFilter", "Range");
         var (field, criteria, visible) = (a[0].ToInt32(), Kept(a), a.Flag(4, true));
+        // A field of the entities in the column.
+        if (criteria != null && a.Text(5) is { Length: > 0 } part)
+            criteria = criteria.OfField(part);
         if (table != null)
         {
             table.AutoFilter(field, criteria);

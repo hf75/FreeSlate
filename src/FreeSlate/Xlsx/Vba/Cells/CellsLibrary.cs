@@ -8,6 +8,7 @@ static partial class ExcelLibrary
     static partial void AddCells(VbaLibrary l)
     {
         l.Add(RangeObject.Described);
+        l.Add(CellControlObject.Described);
         l.Add(AreasObject.Described);
         l.Add(FontObject.Described);
         l.Add(InteriorObject.Described);

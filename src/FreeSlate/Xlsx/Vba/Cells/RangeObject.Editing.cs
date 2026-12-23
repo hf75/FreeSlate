@@ -14,6 +14,8 @@ sealed partial class RangeObject
         t.Method("ClearContents([RemoveControls])", async (o, a) =>
         {
             await o.ClearAsync(CellClear.Contents, true);
+            if (a.Flag(0, false))
+                o.EachArea(o.sheet.RemoveCheckBoxes);
             return default(VbaValue);
         });
         t.Method("_ClearContents", async (o, _) =>

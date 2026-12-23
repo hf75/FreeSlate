@@ -45,8 +45,7 @@ sealed partial class RangeObject
         t.Get("AllowEdit As Boolean", o => o.Areas.All(o.Sheet.CanEdit));
         t.Get("ListHeaderRows As Long", _ => 0);
         t.Get("MDX As String", _ => "");
-        t.Get("HasRichDataType", _ => false);
-        t.Get("LinkedDataTypeState", _ => 0);
+
         // The words are the user's to look through; to a macro all are right.
         t.Method("CheckSpelling([CustomDictionary], [IgnoreUppercase], [AlwaysSuggest], [SpellLang])", _ => (VbaValue)true);
         t.Method("Speak([SpeakDirection], [SpeakFormulas])", _ => { });
@@ -55,7 +54,7 @@ sealed partial class RangeObject
         // What needs something cells do not have here raises Excel's error (all measured without it).
         foreach (var member in new[] { "LocationInTable As XlLocationInTable", "PivotTable As PivotTable", "PivotField As PivotField", "PivotItem As PivotItem", "PivotCell As PivotCell", "QueryTable As QueryTable", "ServerActions As Actions", "FormulaLabel As XlFormulaLabel" })
             t.Get(member, _ => throw ExcelErrors.CannotGet(member.Split(' ')[0], "Range"));
-        foreach (var member in new[] { "AllocateChanges", "DiscardChanges", "DataTypeToText", "ShowCard", "DialogBox" })
+        foreach (var member in new[] { "AllocateChanges", "DiscardChanges", "ShowCard", "DialogBox" })
             t.Method(member, new Action<RangeObject>(_ => throw ExcelErrors.MethodFailed(member, "Range")));
         t.Unsupported("""
             ApplyNames([Names], [IgnoreRelativeAbsolute], [UseRowColumnNames], [OmitColumn], [OmitRow], [Order], [AppendLast])
