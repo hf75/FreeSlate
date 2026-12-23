@@ -469,17 +469,21 @@ sealed partial class XlsxParts
 
     /// <summary>
     /// The path of an external workbook from the encoded form of a SUPBOOK record ([MS-XLS] 2.5.277 VirtPath): a
-    /// drive, the same drive, folders down and up, given by characters below a blank.
+    /// drive, the same drive, folders down and up, given by characters below a blank. The first \u0001 says only that the
+    /// path is written so: without another sign behind it the file lies beside the workbook.
     /// </summary>
     static string ExternalPath(string encoded)
     {
         if (encoded.Length == 0)
             return encoded;
-        // What says how the path begins may stand behind a first \u0001 of its own.
-        if (encoded.Length > 1 && encoded[0] == '\u0001' && encoded[1] < ' ')
-            encoded = encoded[1..];
         var path = new StringBuilder();
         var at = 0;
+        if (encoded[0] == '\u0001')
+        {
+            if (encoded.Length == 1)
+                return "";
+            encoded = encoded[1..];
+        }
         if (encoded[0] == '\u0001')
         {
             at = 1;

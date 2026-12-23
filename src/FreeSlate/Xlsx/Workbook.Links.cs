@@ -63,14 +63,15 @@ namespace FreeSlate
 
         /// <summary>
         /// The other files the workbook's formulas take values from, in the order they came in (Excel's LinkSources, with what
-        /// LinkInfo says of each). A link that came in since the workbook was opened is none any more once nothing refers to it.
+        /// LinkInfo says of each). A link that came in since the workbook was opened is none any more once nothing refers to it;
+        /// nor is one that names no file, as old .xls files have them.
         /// </summary>
         public IReadOnlyList<LinkSource> LinkSources
         {
             get
             {
                 var uses = Links.Books.Exists(b => b.Touched) ? LinkUses.Of(this) : null;
-                return [.. Links.Books.Where((b, i) => !b.Touched || uses![i].Any)
+                return [.. Links.Books.Where((b, i) => !string.IsNullOrWhiteSpace(b.Address) && (!b.Touched || uses![i].Any))
                     .Select(b => new LinkSource(PathOf(b), b.Kind, b.Missing ? LinkState.MissingFile : b.Lacks ? LinkState.MissingSheet : b.Updated ? LinkState.Updated : LinkState.Kept, [.. b.Sheets]))];
             }
         }
@@ -84,6 +85,21 @@ namespace FreeSlate
         /// <summary>The path of another workbook as Excel shows it; the name alone where it lies in a folder of Excel's own, or nowhere.</summary>
         string PathOf(ExternalBook link) => link.Kind != LinkSourceKind.Workbook || link.Elsewhere ? link.Address
             : LinkPath.Shown(linkFolder == null && link.Ways.Whole is { } whole ? whole : link.Address, linkFolder);
+
+        /// <summary>
+        /// The address of another workbook for a file of another format, by its number in formulas: whole where it is known
+        /// (file:///C:/Reports/Rates.xlsx), else as this workbook's file has it; null where that names none.
+        /// </summary>
+        internal string? LinkAddress(string number)
+        {
+            if (Links.Book(number) is not { Address.Length: > 0 } link)
+                return null;
+            var path = PathOf(link);
+            if (link.Kind != LinkSourceKind.Workbook || link.Elsewhere || LinkPath.IsAddress(path) || !LinkPath.IsWhole(path))
+                return link.Address.Replace('\\', '/');
+            // A server's name stands right behind the two slashes.
+            return LinkPath.Ways(path, null).Target.Replace('\\', '/').Replace("file://///", "file://", StringComparison.Ordinal);
+        }
 
         /// <summary>The place of a link by its path, or by the file's name alone where one link alone has it; -1 where there is none.</summary>
         int LinkTo(string source)

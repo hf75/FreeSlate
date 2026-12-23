@@ -38,6 +38,34 @@ public sealed class LinkSteps : SmallSteps
         Folders();
         Elsewhere();
         Refusing();
+        Formats();
+    }
+
+    /// <summary>The links in the files of other formats.</summary>
+    void Formats()
+    {
+        var (book, data, files) = Book();
+        files["C:\\Reports\\in the year 2026\\Rates.xlsx"] = Other(7);
+        files["\\\\server\\share\\Rates.xlsx"] = Other(8);
+        book.FileName = "C:\\Reports\\Book.xlsx";
+        data.SetFormulaLocal("A1", "='C:\\Reports\\[Rates.xlsx]One'!A1");
+        data.SetFormulaLocal("A2", "='C:\\Reports\\data\\[Fees.xlsx]One'!A1");
+        data.SetFormulaLocal("A3", "='C:\\Reports\\in the year 2026\\[Rates.xlsx]One'!A1");
+        data.SetFormulaLocal("A4", "='\\\\server\\share\\[Rates.xlsx]One'!A1");
+        data.SetFormulaLocal("A5", "='https://example.com/files/[Rates.xlsx]One'!A1");
+        book.Recalculate();
+        var paths = string.Join(", ", book.LinkSources.Select(s => s.Path));
+        using (var old = Workbook.Open(book.ToArray(WorkbookFormat.Excel97)))
+        {
+            old.FileName = "C:\\Reports\\Book.xls";
+            Is("the same files in one of Excel 97", paths, string.Join(", ", old.LinkSources.Select(s => s.Path)));
+        }
+        using var file = new ZipArchive(new MemoryStream(book.ToArray(WorkbookFormat.OpenDocument)));
+        using var reader = new StreamReader(file.GetEntry("content.xml")!.Open(), Encoding.UTF8);
+        var content = reader.ReadToEnd().Replace("&apos;", "'", StringComparison.Ordinal);
+        foreach (var address in new[] { "file:///C:/Reports/Rates.xlsx", "file:///C:/Reports/data/Fees.xlsx", "file:///C:/Reports/in%20the%20year%202026/Rates.xlsx", "file://server/share/Rates.xlsx", "https://example.com/files/Rates.xlsx" })
+            Is(address + " in an OpenDocument spreadsheet", true, content.Contains($"['{address}'#$One.A1]", StringComparison.Ordinal));
+        book.Dispose();
     }
 
     void Typing()
