@@ -200,7 +200,7 @@ static partial class RangeEditor
             for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
             {
                 var cell = row.Cells[i];
-                var copy = new Cell { Style = cell.Style, Column = cell.Column, Kind = cell.Kind, Number = cell.Number, Item = cell.Kind == ValueKind.Text ? sheet[r, cell.Column].Text : cell.TextItem };
+                var copy = new Cell { Style = cell.Style, Column = cell.Column, Kind = cell.Kind, Number = cell.Number, Item = (object?)cell.Rich ?? (cell.Kind == ValueKind.Text ? sheet[r, cell.Column].Text : null) };
                 list.Add(new Placed { Row = r, Column = cell.Column, Cell = copy });
             }
         }

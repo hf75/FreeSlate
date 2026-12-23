@@ -1,5 +1,6 @@
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -76,6 +77,9 @@ public sealed partial class Worksheet
         if (value.IsEmpty || Filling(row, column) != null)
             return null;
         var culture = Workbook.Culture;
+        // An entity or a link by its text, a picture by its alternative text (measured from Range.Formula).
+        if (value.Rich is { Kind: not (RichKind.FormattedNumber or RichKind.Annotated or RichKind.Error) } rich)
+            return RichShown.Text(rich, culture, Workbook.Date1904);
         return value.Kind switch
         {
             ValueKind.Number => EntryNumber(value.Number, Style(row, column).NumberFormat(culture), culture, Workbook.Date1904),

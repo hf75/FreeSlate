@@ -268,7 +268,7 @@ sealed partial class Evaluator
                     }
                 }
                 if (column - range.Column < array.HeldColumns)
-                    array[r - range.Row, column - range.Column] = Calculator.ValueOf(in row.Cells[i]);
+                    array[r - range.Row, column - range.Column] = Calc.Seen(in row.Cells[i]);
                 i++;
             }
         }
@@ -336,7 +336,7 @@ sealed partial class Evaluator
                         continue;
                     }
                 }
-                if (row.Cells[i].Kind != ValueKind.Empty && !visit(ref state, Calculator.ValueOf(in row.Cells[i])))
+                if (row.Cells[i].Kind != ValueKind.Empty && !visit(ref state, Calc.Seen(in row.Cells[i])))
                     return false;
                 i++;
             }

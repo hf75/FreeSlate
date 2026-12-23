@@ -22,12 +22,15 @@ readonly struct Criterion
     readonly double number;
     readonly string? text;
     readonly Wildcards? wildcards;
+
+    /// <summary>The entity, picture or link a cell must hold: one of the same content.</summary>
+    readonly RichValue? rich;
     readonly Culture culture;
     readonly Calculator calc;
 
-    Criterion(Test test, Kind kind, double number, string? text, Calculator calc)
+    Criterion(Test test, Kind kind, double number, string? text, Calculator calc, RichValue? rich = null)
     {
-        (this.test, this.kind, this.number, this.text, this.calc) = (test, kind, number, text, calc);
+        (this.test, this.kind, this.number, this.text, this.calc, this.rich) = (test, kind, number, text, calc, rich);
         culture = calc.Culture;
         wildcards = text != null && Wildcards.Has(text) ? new Wildcards(text) : null;
     }
@@ -42,6 +45,8 @@ readonly struct Criterion
                 return new Criterion(Test.Equal, Kind.Logical, criterion.Number, null, calc);
             case Kind.Error:
                 return new Criterion(Test.Equal, Kind.Error, criterion.Number, null, calc);
+            case Kind.Rich:
+                return new Criterion(Test.Equal, Kind.Rich, 0, null, calc, criterion.Rich);
             case Kind.Text:
                 break;
             default:
@@ -95,6 +100,8 @@ readonly struct Criterion
             case Kind.Lambda:
                 // The name of an error that compares with no cell: only "<>" holds, and for every cell.
                 return test == Test.NotEqual;
+            case Kind.Rich:
+                return cell.IsRich && cell.Rich == rich;
             case Kind.Empty:
                 // "=": cells that hold nothing; "<>": cells that hold something; another sign alone asks for no cell.
                 return test switch
@@ -332,6 +339,8 @@ static partial class Functions
                 var value = data[r, c];
                 if (value.IsError)
                     return value;
+                if (value.IsRich)
+                    return Value.BadValue;
                 if (!value.IsNumber)
                     continue;
                 tally.Add(value.Number);

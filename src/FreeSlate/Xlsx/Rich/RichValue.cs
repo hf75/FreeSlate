@@ -1,4 +1,5 @@
 using System.Globalization;
+using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx;
@@ -78,7 +79,15 @@ public sealed class RichValue : IEquatable<RichValue>
         Picture = picture;
         foreach (var item in items)
             Depth = Math.Max(Depth, 1 + (item is RichValue inner ? inner.Depth : item is RichArray array ? array.Depth : 0));
+        if (!Met && Kind is not (RichKind.FormattedNumber or RichKind.Annotated or RichKind.Error))
+            Met = true;
     }
+
+    /// <summary>
+    /// Whether there has been a rich value that is no number, text, logical value or error: until there is one, the
+    /// functions need not be shielded from them (see Evaluator.Invoke), which costs each call a look at its arguments.
+    /// </summary>
+    internal static volatile bool Met;
 
     internal RichStructure Structure { get; }
     internal object[] Items { get; }
@@ -109,6 +118,11 @@ public sealed class RichValue : IEquatable<RichValue>
     /// <summary>The number format of a number that brings one, in the notation of files; null for others.</summary>
     public string? NumberFormat => Formats?.Self;
 
+    /// <summary>The value's own number format, read once; null for none and for what is none.</summary>
+    internal NumberFormat? ShownFormat => NumberFormat is not { } code ? null : shownFormat ??= Xlsx.Formats.NumberFormat.TryParse(code, out var format) ? format : null;
+
+    NumberFormat? shownFormat;
+
     /// <summary>The picture of a cell with one; null for other values.</summary>
     public CellPicture? Picture { get; }
 
@@ -117,6 +131,12 @@ public sealed class RichValue : IEquatable<RichValue>
 
     /// <summary>The error an error value is; null for other values.</summary>
     public CellError? Error => Kind == RichKind.Error ? Basic.Error : null;
+
+    /// <summary>
+    /// Whether the value is one a cell shows #UNKNOWN! for (measured): several values, which only fields hold, and what is
+    /// none of the kinds the engine knows and has no text.
+    /// </summary>
+    internal bool IsUnknown => Kind == RichKind.Array || Kind == RichKind.Other && Basic.Kind == ValueKind.Error && Text.Length == 0;
 
     /// <summary>Whether an error value says nothing beside which error it is.</summary>
     internal bool IsPlainError => Kind == RichKind.Error && Structure.Keys.Length <= 2 && this["subType"] is null or 0.0;

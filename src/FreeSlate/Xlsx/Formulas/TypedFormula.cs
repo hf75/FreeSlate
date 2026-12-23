@@ -210,6 +210,8 @@ static class TypedFormula
                     }
                 case ParenNode paren:
                     return new ParenNode(Node(paren.Inner), paren.CloseSpace) { Space = paren.Space };
+                case FunctionNode { Word: { } word } field when defined(word):
+                    return Node(new NameNode(null, word) { Space = field.Space });
                 case FunctionNode function:
                     return Function(function);
                 case CallNode call:
@@ -218,6 +220,8 @@ static class TypedFormula
                     throw new FormulaException($"'{name.Name}' is no name but rows or columns by their numbers", 0);
                 case NameNode { Sheet: null } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
+                case NameNode { Sheet: null } name when given.Count > 0 && !defined(name.Name) && FormulaParser.Fields(name, Given) is { } fields:
+                    return Node(fields);
                 case NameNode { Sheet: null } name when table(name.Name) is { } alone:
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
                 case TableRefNode reference:

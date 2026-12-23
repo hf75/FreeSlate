@@ -249,6 +249,11 @@ sealed partial class Evaluator
             case "INDIRECT":
             case "TRIMRANGE":
                 return true;
+            case Functions.FieldNotation:
+                // A field of one cell shows no sign, whatever it holds, but Excel keeps the typed formula as a dynamic one
+                // (measured: Range.Formula = "=A1.Population" and "=A1:A4.Population", which becomes =@A1:A4.Population).
+                lifts = true;
+                return lifted;
             case "IF":
             case "CHOOSE":
                 choosesAmongSeveral = chosen;

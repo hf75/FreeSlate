@@ -5,6 +5,7 @@ using FreeSlate.Drawing;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 using FreeSlate.Xlsx.Printing;
@@ -163,7 +164,7 @@ abstract partial class SheetPainter
         ref readonly var cell = ref sheet.Cells.Find(row, column);
         if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
             return;
-        var kind = cell.Kind;
+        var kind = RichShown.Kind(cell, sheet.Workbook.Culture);
         if (j < 0)
         {
             foreach (var spanned in sheet.MergedRanges)

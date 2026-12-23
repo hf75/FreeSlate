@@ -75,14 +75,21 @@ readonly struct Value
     public static Value Of(Reference reference) => new(Kind.Reference, 0, reference);
     public static Value Of(Lambda lambda) => new(Kind.Lambda, 0, lambda);
 
-    /// <summary>A rich value: of the kind of the number, text, logical value or error it stands for, else of a kind of its own.</summary>
-    public static Value Of(RichValue rich) => rich.Basic is var basic && basic.Kind switch
+    /// <summary>
+    /// A rich value: of the kind of the number, text, logical value or error it stands for, else of a kind of its own. What
+    /// Excel does not know how to show is #UNKNOWN! to formulas too.
+    /// </summary>
+    public static Value Of(RichValue rich)
     {
-        ValueKind.Number => Kind.Number,
-        ValueKind.Text => Kind.Text,
-        ValueKind.Logical => Kind.Logical,
-        _ => rich.Kind == RichKind.Error ? Kind.Error : Kind.Rich,
-    } is var kind ? new Value(kind, kind is Kind.Error or Kind.Rich ? (double)basic.Error : basic.Number, rich) : default;
+        var basic = rich.Basic;
+        return basic.Kind switch
+        {
+            ValueKind.Number => new Value(Kind.Number, basic.Number, rich),
+            ValueKind.Text => new Value(Kind.Text, 0, rich),
+            ValueKind.Logical => new Value(Kind.Logical, basic.Number, rich),
+            _ => rich.IsUnknown ? new Value(Kind.Error, (double)CellError.Unknown, rich) : new Value(rich.Kind == RichKind.Error ? Kind.Error : Kind.Rich, (double)basic.Error, rich),
+        };
+    }
 
     /// <summary>An error value.</summary>
     public static Value Fail(CellError error) => new(Kind.Error, (double)error, null);

@@ -243,17 +243,23 @@ sealed partial class RichParts
                 : new PropertyBag(bag.Keys, [.. bag.Items.Select(i => i is long at && at >= 1 && at <= styles.Count ? styles[(int)at - 1] : i)]);
         }
 
-        /// <summary>The rich styles: each names properties by their places in the list of them; the engine acts on NumberFormat (measured: a format that is none is General).</summary>
+        /// <summary>
+        /// The rich styles: each names properties by their places in the list of them, and a format among those of the part; the
+        /// engine acts on the number format, which either may give (measured: a format that is none is General).
+        /// </summary>
         List<RichStyle> ReadStyles()
         {
             if (parts.Root("richStyles") is not { } sheet)
                 return [];
             var properties = sheet.Elements().FirstOrDefault(e => e.Name.LocalName == "richProperties") is { } list
                 ? Named(list, "rPr").Select(p => (string?)p.Attribute("n") ?? "").ToList() : [];
+            var formats = sheet.Elements().FirstOrDefault(e => e.Name.LocalName == "dxfs") is { } looks
+                ? Named(looks, "dxf").Select(d => (string?)Named(d, "numFmt").FirstOrDefault()?.Attribute("formatCode")).ToList() : [];
             return sheet.Elements().FirstOrDefault(e => e.Name.LocalName == "richStyles") is not { } found ? []
                 : Named(found, "rSty").Select(style => new RichStyle(Named(style, "rpv")
                     .Where(v => Integer(v.Attribute("i"), -1) is var at && (uint)at < (uint)properties.Count && properties[at] == "NumberFormat")
-                    .Select(v => XString.Decode(v.Value)).FirstOrDefault())).ToList();
+                    .Select(v => XString.Decode(v.Value)).FirstOrDefault()
+                    ?? (Integer(style.Attribute("dxfid"), -1) is var look && (uint)look < (uint)formats.Count ? formats[look] : null))).ToList();
         }
     }
 

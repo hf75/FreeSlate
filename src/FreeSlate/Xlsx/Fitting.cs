@@ -3,6 +3,7 @@ using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -197,8 +198,8 @@ sealed class Fitting
 
     Content? ContentOf(int row, int column, in Cell cell, Look look)
     {
-        var value = cell.Value;
-        var shown = sheet.Whole(value, row, column);
+        var shown = sheet.Whole(cell.Value, row, column);
+        var value = RichShown.Of(cell.Value, book.Culture);
         var text = value.Kind == ValueKind.Text ? ShownText.Cut(shown.Text) : shown.Text;
         if (text.Length == 0)
             return null;
@@ -379,7 +380,8 @@ sealed class Fitting
             var range = Merged(row, cell.Column);
             if (range is { } r && r.LastRow > r.Row)
                 continue;
-            if (cell.Kind == ValueKind.Empty || cell.Kind != ValueKind.Text && look.Angle == 0 || !look.Shapes && cell.TextItem is not Strings.RichText)
+            var kind = RichShown.Kind(cell, book.Culture);
+            if (kind == ValueKind.Empty || kind != ValueKind.Text && look.Angle == 0 || !look.Shapes && cell.TextItem is not Strings.RichText)
             {
                 Plain(look);
                 continue;

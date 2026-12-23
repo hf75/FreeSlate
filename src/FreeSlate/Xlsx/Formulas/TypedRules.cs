@@ -106,6 +106,9 @@ static class TypedRules
                 throw new FormulaException(count > known.Most ? TooMany : TooFew, 0);
             for (var i = 0; i < count; i++)
             {
+                // Where only a reference may stand, a cell with a field is a name (measured: =ROW(A1.Name) is #NAME?).
+                if (known.Class(i) is 'F' or 'G' && arguments[i] is FunctionNode { Word: { } word } field)
+                    arguments[i] = new NameNode(null, word) { Space = field.Space };
                 if (known.Class(i) is 'F' or 'G' && !IsReference(arguments[i]))
                     throw new FormulaException(Problem, 0);
             }

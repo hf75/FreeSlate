@@ -367,7 +367,8 @@ static partial class Functions
                             pending++;
                         continue;
                     }
-                    if (item.IsError && errors)
+                    // An entity or a picture is left out with the errors, though it is none (measured).
+                    if ((item.IsError || item.IsRich) && errors)
                         continue;
                     if (pending > 0)
                     {

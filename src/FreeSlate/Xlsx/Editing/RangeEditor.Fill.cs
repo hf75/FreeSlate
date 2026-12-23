@@ -171,7 +171,8 @@ static partial class RangeEditor
         ref readonly var cell = ref sheet.Cells.Find(row, column);
         if (Unsafe.IsNullRef(in cell))
             return default;
-        if (cell.Formula != null || (cell.Flags & (CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor)) != 0)
+        // A value with fields or a format of its own comes again and starts no series (measured with a number that has a field).
+        if (cell.Formula != null || cell.Rich != null || (cell.Flags & (CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor)) != 0)
             return new FillLine.Item(FillLine.ItemKind.Other);
         return cell.Kind switch
         {

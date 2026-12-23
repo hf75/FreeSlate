@@ -49,6 +49,12 @@ sealed partial class Calculator
         _ => Value.Empty,
     };
 
+    /// <summary>Whether cells are read for a function that has no use for rich values: an entity, a picture, a link is #VALUE! to it, a number with fields of its own the number.</summary>
+    public bool Plainly;
+
+    /// <summary>A stored cell's value as the function being calculated sees it.</summary>
+    public Value Seen(in Cell cell) => Plainly ? ValueOf(in cell).Plain : ValueOf(in cell);
+
     /// <summary>A cell's value for a formula; a cell still to be calculated is calculated first. An empty value for a cell the sheet does not have.</summary>
     public Value Read(Worksheet sheet, int row, int column)
     {
@@ -64,7 +70,7 @@ sealed partial class Calculator
             if (Unsafe.IsNullRef(in cell))
                 return Value.Empty;
         }
-        return ValueOf(in cell);
+        return Seen(in cell);
     }
 
     /// <summary>Reads a sheet that was not needed before; where a calculation is under way, its formulas are part of it.</summary>
@@ -512,6 +518,8 @@ sealed partial class Calculator
         cell.Flags = (cell.Flags | CellFlags.Busy) & ~CellFlags.Dirty;
         depth++;
         var mine = level;
+        var plainly = Plainly;
+        Plainly = false;
         var (done, loop, outer) = (false, false, touched);
         touched = false;
         // The cells an array formula fills come and go by the calculation, not by the user.
@@ -566,6 +574,7 @@ sealed partial class Calculator
         finally
         {
             journal?.Calculating = calculating;
+            Plainly = plainly;
             level = mine;
             depth--;
             touched |= outer;

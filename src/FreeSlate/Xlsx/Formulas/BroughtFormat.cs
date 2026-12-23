@@ -75,8 +75,25 @@ sealed class BroughtFormat
         }
     }
 
+    /// <summary>The value a field is read from, as far as the formula tells: that of a reference's first cell, or a field of it.</summary>
+    RichValue? Of(Node node) => node switch
+    {
+        ParenNode paren => Of(paren.Inner),
+        UnaryNode { Op: '@' } one => Of(one.Operand),
+        RefNode { Sheet: null } reference when reference.Resolve(row, column) is var range => sheet[range.Row, range.Column].Rich,
+        FunctionNode function when FormulaParser.FieldOf(function) is var (value, name, _) => Of(value)?.Field(name).Rich,
+        _ => null,
+    };
+
     bool Read(FunctionNode function)
     {
+        // A field brings the format its entity shows it in (measured for =A1.Pop, =A1.Pop+1 and =A1:A2.Pop).
+        if (FormulaParser.FieldOf(function) is var (held, field, _))
+        {
+            if (Of(held)?.FormatOf(field) is { } format && NumberFormat.TryParse(format, out _))
+                Met(format);
+            return true;
+        }
         switch (Calc.Functions.Find(function.Name)?.Name)
         {
             case "TODAY" or "DATE":

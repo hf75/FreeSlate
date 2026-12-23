@@ -4,6 +4,7 @@ using System.Xml;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Painting;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -299,12 +300,13 @@ public sealed partial class Worksheet
     /// rule that holds may give the cell another number format, and a data bar or an icon set may stand alone, without
     /// the number.
     /// </summary>
-    internal string Shown(in CellValue value, int row, int column, int pixels, double zoom)
+    internal string Shown(in CellValue given, int row, int column, int pixels, double zoom)
     {
         var style = Workbook.Styles.CellFormat(FormatIndex(row, column));
-        if (FormatOf(value, row, column, style) is not { } format)
+        if (FormatOf(given, row, column, style) is not { } format)
             return "";
         var culture = Workbook.Culture;
+        var value = RichShown.Of(given, culture);
         // A text through a format without a section for texts is the text.
         if (value.Kind == ValueKind.Text && format.IsGeneral)
             return ShownText.Cut(value.Text);
@@ -338,6 +340,9 @@ public sealed partial class Worksheet
             return null;
         var culture = Workbook.Culture;
         var format = style.NumberFormat(culture);
+        // A number with a format of its own is shown in that where the cell has none (measured).
+        if (value.Rich is { ShownFormat: { } own } && format.IsGeneral)
+            format = own;
         if (value.Kind != ValueKind.Error && !Conditions.IsEmpty)
         {
             var effect = Conditions.At(row, column, value);
@@ -355,7 +360,7 @@ public sealed partial class Worksheet
     /// <summary>What a value shows in a cell before the column's width decides about it: the text of its number format, whole.</summary>
     internal FormattedValue Whole(in CellValue value, int row, int column) =>
         FormatOf(value, row, column, Workbook.Styles.CellFormat(FormatIndex(row, column))) is { } format
-            ? format.Format(value, Workbook.Culture, Workbook.Date1904, GeneralNumber.MostCells)
+            ? format.Format(RichShown.Of(value, Workbook.Culture), Workbook.Culture, Workbook.Date1904, GeneralNumber.MostCells)
             : new FormattedValue("");
 
     /// <summary>The pixels a cell's indent takes from its room: for each step as many as the zoom makes of <see cref="IndentStep"/>.</summary>

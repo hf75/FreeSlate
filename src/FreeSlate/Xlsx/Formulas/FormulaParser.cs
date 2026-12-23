@@ -20,7 +20,7 @@ sealed class FormulaException(string message, int position) : Exception(message)
 /// it separates them. References are read relative to the cell the formula is written for (see RefNode). With a
 /// culture's syntax it reads a formula as a user of that language types it, into the parts of the file's English.
 /// </summary>
-sealed class FormulaParser
+sealed partial class FormulaParser
 {
     readonly string text;
     readonly int row, column;
@@ -137,6 +137,19 @@ sealed class FormulaParser
                 left = new PostfixNode(left, '%', space);
                 continue;
             }
+            if (c == '.' && left is not NumberNode && FieldsAt(at) is > 0 and var end)
+            {
+                if (Union < min)
+                {
+                    at = mark;
+                    return left;
+                }
+                left = Fields(left, end);
+                // What is called with arguments behind a field is the field's value (A1.Name(1)).
+                if (at < text.Length && text[at] == '(')
+                    left = Postfixes(left);
+                continue;
+            }
             BinaryOp op;
             int rank, length = 1;
             switch (c)
@@ -176,7 +189,10 @@ sealed class FormulaParser
                 return left;
             }
             at += length;
+            var before = names;
+            names |= op == BinaryOp.Range && left is NameNode;
             var right = Expression(rank + 1, union);
+            names = before;
             left = Fold(op, left, right, space);
         }
     }
@@ -570,8 +586,8 @@ sealed class FormulaParser
         if (i == digits || text[digits] == '0' || line > Grid.Rows)
             return -1;
         cellRow = (int)line - 1;
-        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales.
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!'))
+        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales in a file.
+        if (i < text.Length && (GoesOn(i) || text[i] is '(' or '!'))
             return -1;
         return i;
     }
@@ -594,7 +610,7 @@ sealed class FormulaParser
         i++;
         if (!ColumnAt(ref i, out var last, out var lastAbsolute))
             return null;
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!' or '$'))
+        if (i < text.Length && (GoesOn(i) || text[i] is '(' or '!' or '$'))
             return null;
         at = i;
         return new RefNode
@@ -639,7 +655,7 @@ sealed class FormulaParser
         i++;
         if (!RowAt(ref i, out var last, out var lastAbsolute))
             return null;
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] == syntax.Decimal && syntax.Decimal != syntax.Argument && i + 1 < text.Length && char.IsAsciiDigit(text[i + 1])))
+        if (i < text.Length && (GoesOn(i) || text[i] == syntax.Decimal && syntax.Decimal != syntax.Argument && i + 1 < text.Length && char.IsAsciiDigit(text[i + 1])))
             return null;
         at = i;
         return new RefNode
@@ -711,6 +727,9 @@ sealed class FormulaParser
                     at++;
                     var arguments = Arguments(out var close, out var gaps);
                     return new FunctionNode(Called(word), arguments, close) { Gaps = gaps };
+                case '[' when EndsBeforeField(word):
+                    at--;
+                    return new NameNode(null, word[..^1]);
                 case '[':
                     return new TableRefNode(word, Specifier(Brackets()));
             }
