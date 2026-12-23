@@ -1,0 +1,11 @@
+# The French names of the Persian months, the signs of Hong Kong, B2 beside languages.
+# A number in words behind other text is #VALUE! in Excel from 255 characters on; not asked here.
+
+# sixth round: French names of the Persian calendar, signs of Hong Kong, B2 beside languages
+? =TEXT(DATE(2026,3,25)+30.5*SEQUENCE(12,1,0),{"[$-16040C]MMMM","[$-16040C]MMM","[$-160409]MMMM","[$-160407]MMMM","[$-16048C]MMMM","[$-100439]MMMM","[$-100409]MMMM","[$-16040C]M"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-16040C]TTTT","[$-16040C]TTT","[$-160407]TTT","[$-160429]TTT","[$-16048C]TTT","[$-100439]TTT","[$-6041F]TTT","[$-60401]TTT","[$-8040D]TTTT","[$-60429]TTT","[$-E0411]TTT"})
+? =TEXT(12345.67,{"[DBNum1][$-C04]Standard","[DBNum2][$-C04]Standard","[DBNum2][$-1004]Standard","[DBNum2][$-1404]Standard","[DBNum2][$-4]Standard","[DBNum2][$-7C04]Standard","[DBNum2][$-11]Standard","[DBNum2][$-12]Standard","[DBNum1][$-411]Standard","[DBNum1][$-804]Standard;Standard"})
+? =TEXT(46096,{"B2[$-409]MMMM TTTT","B2[$-401]MMMM bbbb","B2[$-411]ggge","B2[$-40D]T MMMM","[$-409][DBNum1]B2T","[DBNum1]B2T","B1[$-60401]T/M","[$-1010401]B2T/M","[$€-2]B2T/M","[$€]B2T/M","[$-60404]MMMMM","[$-80409]MMMMM","[$-80000]MMMMM","[$-F0804]MMMM","[$-F0411]MMMM","[$-110404]MMMM","[$-60000]bbbb","[$-1060000]e","[$-80000]bb"})
+? =TEXT({1E-30;1E-60;1E-100;1E-200;1E-240;1E-250;1E-253;1E-254;1E-255;1E-256;1.5E-253;1E+100;1E+250;1E+254;1E+255;1E+300},{"[DBNum1]Standard"})
+? =TEXT(1E+300,"[DBNum1][$-804]Standard")
+? =TEXT(DATE(2071,4,13)-30.4*SEQUENCE(120,1,0),"[$-170401]T/M/JJJJ")

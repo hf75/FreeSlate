@@ -183,6 +183,10 @@ sealed class NameNode(SheetPrefix? sheet, string name) : Node
 {
     public readonly SheetPrefix? Sheet = sheet;
     public readonly string Name = name;
+
+    /// <summary>Whether it was typed between apostrophes, as a name is shown that would be a row or a column by its number without them (='z' in German).</summary>
+    public bool Quoted { get; init; }
+
     internal object? Bound;
     internal int BoundVersion = -1;
 }
