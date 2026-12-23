@@ -3570,13 +3570,35 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Kept byte for byte and run by nobody. What a macro host needs is there: ReadPart gives the project
-          (/xl/vbaProject.bin) and CodeName the names macros call the workbook and its sheets by; a function no
+          As files: Workbook.Macros is the project (VbaProject) with its name, constants, references of every kind,
+          protection, signatures and modules, and AddMacros begins one. The code of a module is what Excel's editor
+          shows, the attributes of the module and its procedures are properties beside it (Description, ShortcutKey),
+          and a dialog has its controls with the properties VBA knows them by. A project nobody changed is written as
+          it was; a changed one without its compiled form, which Excel makes anew, and without its signatures. The
+          modules behind sheets go along when these are copied, moved to another workbook and deleted, and every
+          change is a step of the history. Saved in .xlsm, .xltm, .xlam and .xlsb, read out of .xls too; modules are
+          exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes the projects
+          of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck vba-files (all
+          148 projects of the collections, and 659 controls on sheets, pages and slides), small macros, small dialogs
+          and vba-excel, where Excel opens, runs and saves what the engine wrote (1,902 answers, all as written).
+          Signatures are judged and never made, and whether their signer is trusted is not told; those of documents of
+          Word 97 to 2003 are not read. What a macro host needs beside the project: CodeName gives the names macros
+          call the workbook and its sheets by; a function no
           built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where
           nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one
           place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The
           events of the object model (open, change, calculate, click) are for the application to raise, which makes
           the changes. Running the code is still to do.
+        office: >-
+          A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
+          of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
+          Data9 beside Data10 and Data11, Sheet008 for Sheet007); where the name would be longer than 31 signs Excel
+          does not copy the sheet. The project, its modules and its libraries share their names, and a letter is
+          whatever the code page has beyond ASCII, also "€". A signature is that of the project: other cells, another
+          name of a sheet, a sheet more leave it, a sheet with a module copied or deleted takes it. VBASigned is true
+          for every signature the file has, also for one that does not hold. The third generation of signatures covers
+          the identifiers of libraries in UTF-16, and the code of an empty module adds no line to it, both other than
+          in [MS-OVBA] 2.4.2: the 19 signatures of the add-ins that come with Excel hold by these rules alone.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)
