@@ -1335,7 +1335,7 @@ areas:
           `*.Options.cs`), read, set and acted on by the layout, the drawing and the pages. Commands: PlaceFields,
           SetSource, SetCache, ShowFilterPages, ListFormulas, ShowDetails, ShowDetail, ClearFilters; the cells of a
           table's parts are its RowRange, ColumnRange, DataRange, DataLabelRange and FilterRange and the LabelRanges
-          and DataRanges of its fields and items. Held against Excel by the scripts p1 to p13 of questions/make. Not
+          and DataRanges of its fields and items. Held against Excel by the scripts p1 to p14 of questions/make. Not
           offered: the automatic formats of old versions (`Format(xlReport…)`), the small grid, a default form for new
           fields.
         office: >-
@@ -1343,7 +1343,8 @@ areas:
           The classic layout keeps room for fields to come: 14 by 7 cells for a table without any. One table given
           another source keeps its calculated fields, groups and the settings of the items the source still has, and
           forgets the other items but those of a field with calculated items; the tables it shared its cache with
-          stay. The filter pages of a field are a sheet for each item before the table's own, the last item first,
+          stay. Slicers and timelines of its own go along, those that connect it to other tables refuse the new
+          source. The filter pages of a field are a sheet for each item before the table's own, the last item first,
           named after it ("(2)" where the name is taken), with the table at A1.
 
       - id: pivot.layout

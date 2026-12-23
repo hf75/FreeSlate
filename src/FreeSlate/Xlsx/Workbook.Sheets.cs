@@ -321,9 +321,10 @@ public sealed partial class Workbook
     void DropPivotCaches()
     {
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var sheet in sheets.Where(s => s.Part != null))
+        // Those without a sheet belong to the workbook itself.
+        foreach (var owner in sheets.Where(s => s.Part != null).Select(s => s.Part!).Append(part))
         {
-            foreach (var table in Package.Relationships(sheet.Part!).Where(r => r.Is("pivotTable") && !r.External && Package.Exists(r.Target)))
+            foreach (var table in Package.Relationships(owner).Where(r => r.Is("pivotTable") && !r.External && Package.Exists(r.Target)))
                 used.UnionWith(Package.Relationships(table.Target).Where(r => r.Is("pivotCacheDefinition") && !r.External).Select(r => r.Target));
         }
         var root = markup.Root!;

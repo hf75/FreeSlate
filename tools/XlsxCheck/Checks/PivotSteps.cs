@@ -85,6 +85,8 @@ public sealed class PivotSteps : SmallSteps
         }
         opened.History.Undo();
         Is("undone", "36", opened.SheetlessPivotTables.Single().Sheet["D3"].ToString());
+        opened.DeleteSheet(opened.AddSheet("Another"));
+        Is("its cache stays where a sheet goes", 1, opened.Package.Relationships(opened.PartName).Count(r => r.Is("pivotCacheDefinition")));
     }
 
     static string Shown(PivotTable table)
