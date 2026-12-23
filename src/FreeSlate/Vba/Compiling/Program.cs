@@ -258,12 +258,17 @@ sealed partial class Program
 
     public object? FindInLibraries(string name)
     {
+        object? type = null;
         foreach (var library in Libraries)
         {
-            if (FindIn(library, name) is { } found)
+            if (FindIn(library, name) is not { } found)
+                continue;
+            // A type is no value: a later library may have one of the name.
+            if (found is not (VbaEnumeration or VbaType { IsModule: false }))
                 return found;
+            type ??= found;
         }
-        return FindLibrary(name);
+        return type ?? FindLibrary(name);
     }
 
     /// <summary>What a library calls by a name: a function, a constant, a member of its global object, a type.</summary>
