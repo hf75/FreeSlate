@@ -464,7 +464,10 @@ sealed class StyleRecords
                 if (line == null && !(name == "diagonal" && (Text(border, "diagonalUp") ?? Text(border, "diagonalDown")) != null))
                     return;
                 Property(number, 10);
-                LineColor(records, Child(line, "color"), context);
+                if (line == null)
+                    records.U8(1).Zeros(7);
+                else
+                    LineColor(records, Child(line, "color"), context);
                 records.U16(Place(StylesPart.BorderStyles, Text(line, "style"), 0));
             }
         }

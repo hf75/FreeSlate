@@ -205,7 +205,7 @@ public static class RoundtripCheck
         }
     }
 
-    internal static long SameSheet(Worksheet before, Worksheet after, List<string> notes)
+    internal static long SameSheet(Worksheet before, Worksheet after, List<string> notes, bool markup = true)
     {
         long cells = 0;
         var name = before.Name;
@@ -215,11 +215,13 @@ public static class RoundtripCheck
                 notes.Add($"{name}: {text}");
         }
 
-        if (before.RootStart != after.RootStart)
+        if (markup && before.RootStart != after.RootStart)
             Note($"root {ReadCheck.Short(before.RootStart)} -> {ReadCheck.Short(after.RootStart)}");
         var sections = before.Sections.Where(s => s.Name != "dimension").ToList();
         var sectionsAfter = after.Sections.Where(s => s.Name != "dimension").ToList();
-        if (sections.Count != sectionsAfter.Count)
+        if (!markup)
+            sections.Clear();
+        else if (sections.Count != sectionsAfter.Count)
             Note($"sections {string.Join(",", sections.Select(s => s.Name))} -> {string.Join(",", sectionsAfter.Select(s => s.Name))}");
         else
         {

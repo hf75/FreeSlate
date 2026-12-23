@@ -7,25 +7,41 @@ namespace XlsxCheck.Binary;
 
 /// <summary>
 /// The check of writing .xlsb. "records" writes the workbooks Excel saved in both formats (questions/xlsb/books.txt,
-/// from its .xlsx) and holds the records against those of Excel's .xlsb of the same session.
+/// from its .xlsx) and holds the records against those of Excel's .xlsb of the same session; "read" turns Excel's .xlsb
+/// back into the parts of an .xlsx file and holds these against Excel's.
 /// </summary>
 public sealed class BinaryCommand : ICheckCommand
 {
     public string Name => "xlsbwrite";
-    public string Help => "[records|made|ask] [part of a name …] [--part=…] [--show=N] [--keep=folder]: writes workbooks as .xlsb; records: against the records of Excel's own .xlsb of the same workbooks; made: of those Excel made for it (ask)";
+    public string Help => "[records|made|read|ask] [part of a name …] [--part=…] [--show=N] [--keep=folder]: writes workbooks as .xlsb; records: against the records of Excel's own .xlsb of the same workbooks; made: of those Excel made for it (ask); read: Excel's .xlsb against its .xlsx";
 
     public int Run(List<string> words, List<string> options)
     {
         string? Option(string name) => options.Find(o => o.StartsWith($"--{name}=", StringComparison.Ordinal))?[(name.Length + 3)..];
         var show = Option("show") is { } s ? int.Parse(s) : 2;
-        var what = words.Count > 0 && words[0] is "records" or "made" or "ask" ? words[0] : "records";
+        var what = words.Count > 0 && words[0] is "records" or "made" or "read" or "ask" ? words[0] : "records";
         var filters = words.Where(w => w != what).ToList();
         return what switch
         {
             "ask" when OperatingSystem.IsWindows() => FeatureBooks.Run(filters),
+            "read" when OperatingSystem.IsWindows() => ReadBinary.Run(Both(), filters, show, Option("part") is { } parts ? [.. parts.Split(',')] : [], Option("keep")),
             "made" when OperatingSystem.IsWindows() => Records([.. FeatureBooks.Made().Select(n => (n, FeatureBooks.Folder(n)))], filters, show, Option("part") is { } parts ? [.. parts.Split(',')] : [], Option("keep")),
             _ => Records([.. XlsbBooks.Chosen().Select(n => (n, XlsbBooks.Folder("corpus/" + n)))], filters, show, Option("part") is { } parts ? [.. parts.Split(',')] : [], Option("keep")),
         };
+    }
+
+    /// <summary>The workbooks Excel saved in both formats: the chosen ones, those it made for the check, the projects' own.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    static List<(string Name, string Binary, string Truth)> Both()
+    {
+        var books = new List<(string, string, string)>();
+        foreach (var name in XlsbBooks.Chosen())
+            books.Add((name, Path.Combine(XlsbBooks.Folder("corpus/" + name), "excel.xlsb"), Path.Combine(XlsbBooks.Folder("corpus/" + name), "excel.xlsx")));
+        foreach (var name in FeatureBooks.Made())
+            books.Add(("made/" + name, Path.Combine(FeatureBooks.Folder(name), "excel.xlsb"), Path.Combine(FeatureBooks.Folder(name), "excel.xlsx")));
+        foreach (var name in XlsbBooks.Projects())
+            books.Add(("projects/" + name, XlsbBooks.ProjectFile(name), Path.Combine(XlsbBooks.Folder("projects/" + name), "excel.xlsx")));
+        return books;
     }
 
     static int Records(List<(string Name, string Folder)> chosen, List<string> filters, int show, List<string> parts, string? keep)
