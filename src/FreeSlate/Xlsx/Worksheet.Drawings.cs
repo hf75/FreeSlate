@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Drawing.Geometry;
 using FreeSlate.Xlsx.Charts;
@@ -148,6 +149,32 @@ public sealed partial class Worksheet
         picture.Edit(_ => picture.Newer());
         Hold();
         return picture;
+    }
+
+    /// <summary>
+    /// Puts handwriting on the sheet at a place in points: strokes of pens and highlighters in InkML, as Windows and other
+    /// systems give what was drawn on their screens. It is as large as it was written. Excel's ribbon draws it (Draw); its
+    /// interface has no command for it.
+    /// </summary>
+    /// <exception cref="ArgumentException">The bytes are no ink, or have no stroke.</exception>
+    /// <exception cref="InvalidOperationException">A protected sheet.</exception>
+    public SheetDrawing AddInk(byte[] ink, double left, double top)
+    {
+        ArgumentNullException.ThrowIfNull(ink);
+        XDocument read;
+        try
+        {
+            using var reader = XmlReader.Create(new MemoryStream(ink), new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore });
+            read = XDocument.Load(reader);
+        }
+        catch (XmlException e)
+        {
+            throw new ArgumentException("The bytes are no ink.", nameof(ink), e);
+        }
+        if (!Pptx.Ink.IsInk(read) || Pptx.Ink.Size(read) is not { Width: > 0, Height: > 0 } size)
+            throw new ArgumentException("The bytes are no ink, or there is no stroke in them.", nameof(ink));
+        var box = Points(left, top, size.Width * 0.75, size.Height * 0.75);
+        return AddObject(box, "oneCell", ObjectNames.Ink(Workbook.Culture), (part, id, name) => DrawingInk.Make(Workbook, part, ink, read, size, id, name, box));
     }
 
     /// <summary>Puts a shape on the sheet, at a place and in a size given in points.</summary>

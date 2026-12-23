@@ -13,6 +13,8 @@ static class ObjectNames
 
     public static string Connector(Culture culture) => German(culture) ? "Gerade Verbindung mit Pfeil" : "Straight Arrow Connector";
 
+    public static string Ink(Culture culture) => German(culture) ? "Freihand" : "Ink";
+
     public static string Group(Culture culture) => German(culture) ? "Gruppieren" : "Group";
 
     /// <summary>What a control is called: English in every Excel, unlike its text.</summary>

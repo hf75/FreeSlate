@@ -42,7 +42,7 @@ public sealed partial class SheetDrawing
     /// <exception cref="InvalidOperationException">The name of no macro, or a protected sheet.</exception>
     public string Macro
     {
-        get => Kept is { } kept ? MacroNames.Read(kept.Macro, Sheet.Workbook) : MacroNames.Read((string?)Shape.Attribute("macro"), Sheet.Workbook);
+        get => MacroNames.Read(Kept is { } kept ? kept.Macro : (string?)Calling(Shape).Attribute("macro"), Sheet.Workbook);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -54,11 +54,14 @@ public sealed partial class SheetDrawing
                     kept.Set("macro", macro.Length > 0 ? macro : null, "FmlaMacro", macro.Length > 0 ? macro : null);
                     return;
                 }
-                foreach (var shape in Shape.Name.LocalName == "grpSp" ? Shape.Descendants().Where(e => e.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame").ToList() : [Shape])
+                foreach (var shape in Shape.Name.LocalName == "grpSp" ? Shape.Descendants().Where(e => e.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame" or "contentPart").Select(Calling).ToList() : [Calling(Shape)])
                     shape.SetAttributeValue("macro", MacroNames.Write(value, (string?)shape.Attribute("macro"), Sheet.Workbook));
             });
         }
     }
+
+    /// <summary>The element that says which macro an object calls: its own, and one within that of ink.</summary>
+    static XElement Calling(XElement shape) => shape.Name.LocalName == "contentPart" && shape.Element(DrawingInk.Xdr14 + "nvPr") is { } within ? within : shape;
 
     /// <summary>
     /// Where a click on the object leads; null for nowhere. An address may name the place behind a #. As in Excel

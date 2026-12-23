@@ -34,6 +34,9 @@ sealed class ExternalLinks
 {
     readonly List<ExternalBook?> books = [];
 
+    /// <summary>Those that are no workbooks but the files of linked objects: where each lies and the program it belongs to.</summary>
+    readonly Dictionary<int, (string Address, string Program)> objects = [];
+
     public ExternalLinks(Workbook book, string part, XDocument markup)
     {
         var root = markup.Root!;
@@ -42,12 +45,16 @@ sealed class ExternalLinks
         {
             var id = reference.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;
             var relationship = id == null ? null : book.Package.Relationship(part, id);
-            books.Add(relationship is { External: false } && book.Package.Exists(relationship.Target) ? Read(book, relationship.Target) : null);
+            (string Address, string Program)? linked = null;
+            books.Add(relationship is { External: false } && book.Package.Exists(relationship.Target) ? Read(book, relationship.Target, out linked) : null);
+            if (linked is { } found)
+                objects[books.Count] = found;
         }
     }
 
-    static ExternalBook? Read(Workbook book, string part)
+    static ExternalBook? Read(Workbook book, string part, out (string Address, string Program)? linked)
     {
+        linked = null;
         XElement root;
         try
         {
@@ -59,7 +66,11 @@ sealed class ExternalLinks
         }
         var main = root.Name.Namespace;
         if (root.Element(main + "externalBook") is not { } external)
+        {
+            if (root.Element(main + "oleLink") is { } file && book.Package.Relationships(part).FirstOrDefault(r => r.External) is { } target)
+                linked = (target.Target, (string?)file.Attribute("progId") ?? "");
             return null;
+        }
         var result = new ExternalBook { Address = book.Package.Relationships(part).FirstOrDefault(r => r.External)?.Target };
         foreach (var sheet in external.Element(main + "sheetNames")?.Elements(main + "sheetName") ?? [])
             result.Sheets.Add(XString.Decode((string?)sheet.Attribute("val") ?? ""));
@@ -94,6 +105,10 @@ sealed class ExternalLinks
         }
         return result;
     }
+
+    /// <summary>Where the file of a linked object lies that names it by its number, and the program it belongs to; null where the workbook does not say.</summary>
+    public (string Address, string Program)? Object(string number) =>
+        int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && objects.TryGetValue(index, out var known) ? known : null;
 
     /// <summary>The other workbook a formula names by its number; null where the file does not have it.</summary>
     public ExternalBook? Book(string number) =>

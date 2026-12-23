@@ -20,6 +20,9 @@ sealed record ObjectDraft(int Id, string Name, Corner From, Corner To, DrawingPl
 
     public string Description { get; init; } = "";
 
+    /// <summary>Whether it has a white ground and a black line, as an embedded file has.</summary>
+    public bool Framed { get; init; }
+
     /// <summary>The text of a control that has one.</summary>
     public IReadOnlyList<RichTextRun>? Text { get; init; }
 
@@ -45,6 +48,10 @@ static class ControlMarkup
     const string Arrows = "<a:headEnd/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/>";
     const string Shadow = "<a:ext uri=\"{AF507438-7753-43E0-B8FC-AC1667EBCBE1}\"><a14:hiddenEffects><a:effectLst><a:outerShdw dist=\"35921\" dir=\"2700000\" algn=\"ctr\" rotWithShape=\"0\"><a:srgbClr val=\"808080\"/></a:outerShdw></a:effectLst></a14:hiddenEffects></a:ext>";
     const string NoFill = "<a:ext uri=\"{909E8E84-426E-40DD-AFC4-6F175D3DCCD1}\"><a14:hiddenFill><a:noFill/></a14:hiddenFill></a:ext>";
+
+    /// <summary>What the drawing says of an embedded file.</summary>
+    const string Frame = "<a:solidFill><a:srgbClr val=\"FFFFFF\" mc:Ignorable=\"a14\" a14:legacySpreadsheetColorIndex=\"65\"/></a:solidFill><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\" mc:Ignorable=\"a14\" a14:legacySpreadsheetColorIndex=\"64\"/></a:solidFill>"
+        + $"<a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/>{Arrows}</a:ln><a:effectLst/><a:extLst>{Shadow}</a:extLst>";
 
     /// <summary>What the drawing says a kind of control looks like: Excel gives those with a frame of their own a line, a check box none, nor a fill.</summary>
     static string Look(ControlKind? kind) => kind switch
@@ -81,7 +88,7 @@ static class ControlMarkup
         var markup = $"<mc:AlternateContent xmlns:mc=\"{Mc}\" xmlns:xdr=\"{DrawingMarkup.DrawingNamespace}\" xmlns:a=\"{Main}\"><mc:Choice xmlns:a14=\"{A14}\" Requires=\"a14\">"
             + $"<xdr:twoCellAnchor{draft.Placement switch { DrawingPlacement.Move => " editAs=\"oneCell\"", DrawingPlacement.Fixed => " editAs=\"absolute\"", _ => "" }}>{Markers("from", draft.From)}{Markers("to", draft.To)}<xdr:sp macro=\"\" textlink=\"\"><xdr:nvSpPr>"
             + $"<xdr:cNvPr id=\"{Int(draft.Id)}\" name=\"{Escape(draft.Name)}\"{(draft.Description.Length > 0 ? $" descr=\"{Escape(draft.Description)}\"" : "")} hidden=\"1\"><a:extLst><a:ext uri=\"{{63B3BB69-23CF-44E3-9099-C40C66FF867C}}\"><a14:compatExt spid=\"_x0000_s{Int(draft.Id)}\"/></a:ext></a:extLst></xdr:cNvPr>"
-            + $"<xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr bwMode=\"auto\"><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>{Look(draft.Kind)}</xdr:spPr></xdr:sp>"
+            + $"<xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr bwMode=\"auto\"><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>{(draft.Framed ? Frame : Look(draft.Kind))}</xdr:spPr></xdr:sp>"
             + $"<xdr:clientData{(draft.Locked ? "" : " fLocksWithSheet=\"0\"")}{(draft.Prints ? "" : " fPrintsWithSheet=\"0\"")}/></xdr:twoCellAnchor></mc:Choice><mc:Fallback/></mc:AlternateContent>";
         var made = XElement.Parse(markup, LoadOptions.PreserveWhitespace);
         // The drawing declares these at its root.
@@ -141,10 +148,15 @@ static class ControlMarkup
         {
             Declare(sheet, "xdr", DrawingMarkup.DrawingNamespace);
             Declare(sheet, "x14", SheetSections.X14);
-            var made = XElement.Parse($"<mc:AlternateContent xmlns:mc=\"{Mc}\"><mc:Choice Requires=\"x14\"><{list} xmlns=\"{sheet.MainNamespace}\"/></mc:Choice></mc:AlternateContent>");
-            made.Descendants().Last().Add(entry);
-            // It stands where the list would: before the pages for the web, the tables and the extensions.
-            RangeEditor.Insert(sheet, list, made.ToString(SaveOptions.DisableFormatting)).Name = "";
+            if (list == "controls")
+            {
+                var made = XElement.Parse($"<mc:AlternateContent xmlns:mc=\"{Mc}\"><mc:Choice Requires=\"x14\"><{list} xmlns=\"{sheet.MainNamespace}\"/></mc:Choice></mc:AlternateContent>");
+                made.Descendants().Last().Add(entry);
+                // It stands where the list would: before the pages for the web, the tables and the extensions.
+                RangeEditor.Insert(sheet, list, made.ToString(SaveOptions.DisableFormatting)).Name = "";
+            }
+            else
+                RangeEditor.Insert(sheet, list, new XElement(XName.Get(list, sheet.MainNamespace), entry).ToString(SaveOptions.DisableFormatting));
         }
         sheet.MarkupChanged();
         sheet.Touch();

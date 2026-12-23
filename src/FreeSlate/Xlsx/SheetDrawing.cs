@@ -19,10 +19,12 @@ public enum DrawingKind
     Other,
     /// <summary>A form control: a button, a check box, a list and so on (<see cref="SheetDrawing.Control"/>).</summary>
     Control,
-    /// <summary>An ActiveX control, shown by the picture the file keeps of it.</summary>
+    /// <summary>An ActiveX control, shown by the picture the file keeps of it (<see cref="SheetDrawing.ActiveX"/>).</summary>
     ActiveX,
-    /// <summary>A file of another program, embedded or linked, shown by the picture that program made of it.</summary>
+    /// <summary>A file of another program, embedded or linked, shown by the picture that program made of it (<see cref="SheetDrawing.Embedded"/>).</summary>
     Embedded,
+    /// <summary>Handwriting, drawn with a pen (<see cref="SheetDrawing.Ink"/>).</summary>
+    Ink,
 }
 
 /// <summary>What becomes of an object when the cells beneath it move or change their size.</summary>
@@ -100,6 +102,9 @@ public sealed partial class SheetDrawing
 
     XElement Named => NamedOf(Shape) ?? throw new InvalidOperationException("The object was deleted.");
 
+    /// <summary>What names the object, and what names the picture older versions of Excel show in its place.</summary>
+    IEnumerable<XElement> Everywhere => DrawingInk.Older(Shape) is { } older && NamedOf(older) is { } named ? [Named, named] : [Named];
+
     /// <summary>Changes the object's element in the drawing itself.</summary>
     internal void Edit(Action<XElement> change) => Change(() => change(Shape));
 
@@ -109,7 +114,7 @@ public sealed partial class SheetDrawing
         if (Kept is { } kept)
         {
             change();
-            if (kept is { ControlKind: ControlKind.CheckBox or ControlKind.OptionButton, Shape: { } shape } && LegacyColors.Write(kept.Stand ?? kept.Anchor, shape, Sheet.Workbook))
+            if (kept.Shape is { } shape && (kept.Kind == KeptKind.Embedded || kept.ControlKind is ControlKind.CheckBox or ControlKind.OptionButton) && LegacyColors.Write(kept.Stand ?? kept.Anchor, shape, Sheet.Workbook, said: kept.Kind == KeptKind.Embedded))
                 kept.Changed("legacy");
             kept.Changed("drawing");
             kept.Write();
@@ -127,6 +132,7 @@ public sealed partial class SheetDrawing
         "sp" => DrawingKind.Shape,
         "cxnSp" => DrawingKind.Connector,
         "grpSp" => DrawingKind.Group,
+        "contentPart" when DrawingInk.PartOf(Sheet.Workbook, part, Shape) != null => DrawingKind.Ink,
         "graphicFrame" when Data()?.Attribute("uri")?.Value.Contains("/chart", StringComparison.Ordinal) == true => DrawingKind.Chart,
         _ => DrawingKind.Other,
     };
@@ -142,7 +148,8 @@ public sealed partial class SheetDrawing
             ArgumentException.ThrowIfNullOrWhiteSpace(value);
             Change(() =>
             {
-                Named.SetAttributeValue("name", value);
+                foreach (var named in Everywhere)
+                    named.SetAttributeValue("name", value);
                 Kept?.Rename(value);
             });
         }
@@ -158,7 +165,10 @@ public sealed partial class SheetDrawing
             if (Kept is { } kept)
                 kept.Describe(said);
             else
-                Named.SetAttributeValue("descr", said);
+            {
+                foreach (var named in Everywhere)
+                    named.SetAttributeValue("descr", said);
+            }
         });
     }
 
@@ -170,7 +180,10 @@ public sealed partial class SheetDrawing
             if (Kept is { } kept)
                 kept.Hide(value);
             else
-                SheetSections.Flag(Named, "hidden", value, false);
+            {
+                foreach (var named in Everywhere)
+                    SheetSections.Flag(named, "hidden", value, false);
+            }
         });
     }
 
@@ -273,7 +286,7 @@ public sealed partial class SheetDrawing
     }
 
     /// <summary>The transform of a picture, a shape, a connector or a group; null for a control and for the frame of a chart, which cannot be turned.</summary>
-    XElement? Transform => Kept != null ? null : Shape.Elements().FirstOrDefault(e => e.Name.LocalName is "spPr" or "grpSpPr")?.Element(A + "xfrm");
+    XElement? Transform => Kept != null || Shape.Name.LocalName == "graphicFrame" ? null : ObjectFrame.Transform(Shape);
 
     /// <summary>Whether a turned object lies more across than along: Excel anchors the box it then stands in.</summary>
     static bool Across(double degrees) => ObjectFrame.Lies(degrees);
@@ -296,7 +309,7 @@ public sealed partial class SheetDrawing
             Reseat(new DrawingEdits.Geometry(Sheet));
             return;
         }
-        if (Transform is { } transform)
+        foreach (var transform in new[] { Transform, Transform != null && DrawingInk.Older(Shape) is { } older ? ObjectFrame.Transform(older) : null }.OfType<XElement>())
         {
             transform.SetAttributeValue("rot", degrees == 0 ? null : ((long)Math.Round(degrees * 60000)).ToString(CultureInfo.InvariantCulture));
             transform.Element(A + "off")?.ReplaceAttributes(new XAttribute("x", x), new XAttribute("y", y));
@@ -497,13 +510,18 @@ public sealed partial class SheetDrawing
         }
     }
 
-    /// <summary>The file of a picture as it was put in: PNG, JPEG, SVG and so on. Null for other objects.</summary>
+    /// <summary>The handwriting of an object as the file has it, in InkML; null for other objects.</summary>
+    public byte[]? Ink => DrawingInk.PartOf(Sheet.Workbook, part, Shape) is { } ink ? Sheet.Workbook.Package.ReadBytes(ink) : null;
+
+    /// <summary>The file of a picture as it was put in: PNG, JPEG, SVG and so on; of an embedded file, an ActiveX control and handwriting the picture that is kept of it. Null for other objects.</summary>
     public byte[]? Picture
     {
         get
         {
             var package = Sheet.Workbook.Package;
-            return Shape.Element(Xdr + "blipFill")?.Element(A + "blip")?.Attribute(R + "embed") is { } relation && package.Relationship(part, relation.Value) is { External: false } link && package.Exists(link.Target)
+            string? source = part;
+            var shape = Kept is { Kind: not KeptKind.Control } kept ? kept.Picture(out source) : DrawingInk.Older(Shape) ?? Shape;
+            return source != null && shape?.Element(Xdr + "blipFill")?.Element(A + "blip")?.Attribute(R + "embed") is { } relation && package.Relationship(source, relation.Value) is { External: false } link && package.Exists(link.Target)
                 ? package.ReadBytes(link.Target) : null;
         }
     }

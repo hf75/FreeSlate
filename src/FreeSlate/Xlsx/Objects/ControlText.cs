@@ -389,7 +389,8 @@ static class LegacyColors
     /// Tells the VML the fill and the line a check box or an option button has in the drawing: Excel takes both from there
     /// (measured: one filled in the drawing alone shows no fill). False where it says them already.
     /// </summary>
-    public static bool Write(XElement anchor, LegacyShape shape, Workbook book)
+    /// <param name="said">Whether the shape says that it has them too, as that of an embedded object does, whose type has neither.</param>
+    public static bool Write(XElement anchor, LegacyShape shape, Workbook book, bool said = false)
     {
         if (ControlText.ShapeOf(anchor)?.Element(Xdr + "spPr") is not { } look)
             return false;
@@ -404,9 +405,12 @@ static class LegacyColors
         void Say(XElement? solid, string on, string color)
         {
             var given = solid != null && ShapeColors.Read(solid) is { } read ? book.Styles.Resolve(read) : null;
-            Put(on, given == null ? "f" : null);
-            var said = (string?)shape.Element?.Attribute(color);
-            if (given is { } rgb && (said == null || Read(said, book) is not { } known || book.Styles.Resolve(known) is not { } old || (old & 0xFFFFFF) != (rgb & 0xFFFFFF)))
+            Put(on, given == null ? "f" : said ? "t" : null);
+            var had = (string?)shape.Element?.Attribute(color);
+            // What the shape has by a name of Windows' colors is black and white, as the drawing has it.
+            if (given is { } white && had == (color == "fillcolor" ? "window [65]" : "windowText [64]") && (white & 0xFFFFFF) == (color == "fillcolor" ? 0xFFFFFFu : 0))
+                return;
+            if (given is { } rgb && (had == null || Read(had, book) is not { } known || book.Styles.Resolve(known) is not { } old || (old & 0xFFFFFF) != (rgb & 0xFFFFFF)))
                 Put(color, "#" + (rgb & 0xFFFFFF).ToString("x6", CultureInfo.InvariantCulture));
         }
         Say(look.Element(A + "solidFill"), "filled", "fillcolor");

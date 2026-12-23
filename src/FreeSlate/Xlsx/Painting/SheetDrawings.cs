@@ -38,6 +38,9 @@ sealed class SheetDrawings
         /// <summary>The part whose relationships the shape names, where that is not the drawing.</summary>
         public string? Source { get; init; }
 
+        /// <summary>The ground and the line around the picture of an embedded object; null for others.</summary>
+        public ObjectLook? Look { get; init; }
+
         /// <summary>The cells a picture of cells shows; null for any other object.</summary>
         public string? Cells { get; init; } = LivePictures.Reference(Shape);
 
@@ -104,6 +107,7 @@ sealed class SheetDrawings
             return drawings.Anchors.Count > 0 ? drawings : null;
         DrawingAnchors.Number(root);
         DrawingAnchors.Settle(root);
+        DrawingInk.Settle(sheet.Workbook, part, root);
         MarkupCompatibility.Process(document, chartEx: true);
         foreach (var anchor in root.Elements())
         {
@@ -111,7 +115,7 @@ sealed class SheetDrawings
             if (kept.Count > 0 && SheetObjects.Stands(anchor) is > 0 and var id && sheet.Objects.Find(id) != null)
                 continue;
             var index = DrawingAnchors.NumberOf(anchor);
-            var shape = anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp");
+            var shape = anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp" or "contentPart");
             if (shape == null || device.OnPaper && anchor.Element(Xdr + "clientData")?.Attribute("fPrintsWithSheet")?.Value is "0" or "false"
                 || shape.Descendants().FirstOrDefault(e => e.Name.LocalName == "cNvPr")?.Attribute("hidden")?.Value is "1" or "true")
                 continue;
@@ -161,6 +165,7 @@ sealed class SheetDrawings
             {
                 Kept = one,
                 Source = source,
+                Look = ObjectLook.Of(one),
                 // Files of before 2010 have a picture of cells in the VML alone.
                 Cells = one.Kind == KeptKind.Picture && one.Shape?.Field("FmlaPict")?.TrimStart('=') is { Length: > 0 } cells ? cells : null,
             });
@@ -215,7 +220,7 @@ sealed class SheetDrawings
             return live;
         if (anchor is { Live: true, Cells: null })
             return Grouped(anchor.Shape, frame, paint);
-        return Drawn(Renewed(anchor.Shape), paint, frame.X, frame.Y, frame.Width, frame.Height, anchor.Source);
+        return Drawn(Renewed(anchor.Look?.Around(anchor.Shape) ?? anchor.Shape), paint, frame.X, frame.Y, frame.Width, frame.Height, anchor.Source);
     }
 
     /// <summary>A copy of a shape whose texts are what their cells show now.</summary>
@@ -334,7 +339,8 @@ sealed class SheetDrawings
             return had.Drawn;
         Renderer(paint);
         presentation!.Screen = screen;
-        var drawn = Render(anchor, paint, 0, 0, width, height);
+        // The frame of an embedded object follows the pixels of the screen (see ScreenPainter.Objects).
+        var drawn = Render(anchor.Look is { Dash: null } ? anchor with { Look = null } : anchor, paint, 0, 0, width, height);
         shown[anchor] = (width, height, screen, drawn);
         return drawn;
     }
@@ -360,7 +366,8 @@ sealed class SheetDrawings
             ["accent1"] = "accent1", ["accent2"] = "accent2", ["accent3"] = "accent3", ["accent4"] = "accent4",
             ["accent5"] = "accent5", ["accent6"] = "accent6", ["hlink"] = "hlink", ["folHlink"] = "folHlink",
         };
-        var drawn = new SlideRenderer(new SlideContext(presentation, part, theme, colors), paint);
+        // A sheet without a drawing may still have objects in its VML, whose pictures name their part themselves.
+        var drawn = new SlideRenderer(new SlideContext(presentation, part.Length > 0 || workbookPart == null ? part : workbookPart, theme, colors), paint);
         renderer = (paint, drawn);
         return drawn;
     }
@@ -389,17 +396,17 @@ sealed class SheetDrawings
     {
         foreach (var element in shape.DescendantsAndSelf())
         {
-            if (element.Name.Namespace == Xdr)
+            if (element.Name.Namespace == Xdr || element.Name.Namespace == DrawingInk.Xdr14)
                 element.Name = Ns.P + element.Name.LocalName;
         }
         return shape;
     }
 
-    /// <summary>Sets a shape's offset and size (a graphic frame's own transform, a group's or shape's in its properties).</summary>
+    /// <summary>Sets a shape's offset and size (a graphic frame's and ink's own transform, a group's or shape's in its properties).</summary>
     static void Place(XElement element, double x, double y, double w, double h)
     {
         XElement? xfrm;
-        if (element.Name == Ns.P + "graphicFrame")
+        if (element.Name == Ns.P + "graphicFrame" || element.Name == Ns.P + "contentPart")
         {
             xfrm = element.Element(Ns.P + "xfrm");
             if (xfrm == null)

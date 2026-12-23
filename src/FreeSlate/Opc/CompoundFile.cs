@@ -75,6 +75,8 @@ public sealed class CompoundFile
             if (sectorSize == 512)
                 size &= 0xFFFFFFFF;   // version 3 files leave the high half undefined
             entries.Add((name, type, start, size));
+            if (offset == 0)
+                RootClass = new Guid(directory.AsSpan(0x50, 16));
         }
         miniStream = entries.Count > 0 && entries[0].Type == 5 ? ReadChain(entries[0].Start, entries[0].Size) : [];
 
@@ -84,6 +86,9 @@ public sealed class CompoundFile
                 list.Add(sector);
         }
     }
+
+    /// <summary>The class of the program the file belongs to, as its root names it; empty for none.</summary>
+    public Guid RootClass { get; }
 
     /// <summary>The streams' names.</summary>
     public IEnumerable<string> Streams => entries.Where(e => e.Type == 2).Select(e => e.Name);

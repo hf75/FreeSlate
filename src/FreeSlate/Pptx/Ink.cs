@@ -25,15 +25,19 @@ static class Ink
     sealed record Brush(double Width, RgbColor Color, double Opacity, bool Rectangle, bool Highlighter = false, bool IgnorePressure = false,
         bool FitToCurve = false);
 
-    /// <summary>
-    /// An InkML part drawn into a box of <paramref name="width"/> × <paramref name="height"/> pixels: each trace a path,
-    /// stroked with its brush, or one with the pen's pressure filled as its tapered outline.
-    /// </summary>
-    public static List<SceneItem> Render(XDocument ink, double width, double height)
+    /// <summary>The natural size of ink in pixels: its points and the last brush's width; null for a part without a trace.</summary>
+    public static (double Width, double Height)? Size(XDocument ink)
     {
-        var root = ink.Root;
-        if (root == null)
-            return [];
+        if (ink.Root is not { } root || Traces(root) is not { Traces.Count: > 0 } read)
+            return null;
+        var all = read.Traces.SelectMany(t => t.Points).ToList();
+        var natural = read.Traces[^1].Brush.Width * 96 / 2.54;
+        return ((all.Max(p => p.X) - all.Min(p => p.X)) * read.Unit + natural, (all.Max(p => p.Y) - all.Min(p => p.Y)) * read.Unit + natural);
+    }
+
+    /// <summary>The traces of ink with their brushes, points in the ink's units (channels X and Y wherever they stand) and the pen's pressure as a fraction, and how many pixels a unit is.</summary>
+    static (List<(List<(double X, double Y)> Points, List<double> Pressure, Brush Brush)> Traces, double Unit) Traces(XElement root)
+    {
         var definitions = root.Descendants(InkMl + "definitions").ToList();
         var brushes = definitions.SelectMany(d => d.Elements(InkMl + "brush"))
             .Where(b => b.Attribute(XNamespace.Xml + "id") != null)
@@ -42,8 +46,6 @@ static class Ink
             .Where(c => c.Attribute(XNamespace.Xml + "id") != null)
             .ToDictionary(c => "#" + c.Attribute(XNamespace.Xml + "id")!.Value, c => c);
 
-        // Traces with their brushes, points in the ink's units (channels X and Y wherever they stand) and the pen's
-        // pressure as a fraction (1 without a pressure channel).
         var traces = new List<(List<(double X, double Y)> Points, List<double> Pressure, Brush Brush)>();
         Brush? previousBrush = null;
         // InkActionML adds strokes and may remove them again; the strokes still there are drawn.
@@ -71,13 +73,24 @@ static class Ink
             if (points.Count > 0)
                 traces.Add((points, pressure, brush));
         }
+        // One unit of the ink is 1/1000 cm unless the context says otherwise.
+        return (traces, 96 / 2.54 / Resolution(contexts.Values.FirstOrDefault()));
+    }
+
+    /// <summary>
+    /// An InkML part drawn into a box of <paramref name="width"/> × <paramref name="height"/> pixels: each trace a path,
+    /// stroked with its brush, or one with the pen's pressure filled as its tapered outline.
+    /// </summary>
+    public static List<SceneItem> Render(XDocument ink, double width, double height)
+    {
+        if (ink.Root is not { } root)
+            return [];
+        var (traces, unit) = Traces(root);
         if (traces.Count == 0)
             return [];
 
         var all = traces.SelectMany(t => t.Points).ToList();
         var (minX, maxX, minY, maxY) = (all.Min(p => p.X), all.Max(p => p.X), all.Min(p => p.Y), all.Max(p => p.Y));
-        // One unit of the ink is 1/1000 cm unless the context says otherwise.
-        var unit = 96 / 2.54 / Resolution(contexts.Values.FirstOrDefault());
         var natural = traces[^1].Brush.Width * 96 / 2.54;
         double Scale(double extent, double box)
         {

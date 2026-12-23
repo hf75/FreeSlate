@@ -99,12 +99,31 @@ sealed class ScreenPainter : SheetPainter
             var shown = device.Drawings!.Shown(anchor, paint, wide * 0.75, high * 0.75, scale);
             if (shown.Count == 0)
                 continue;
+            var frame = anchor.Look is { Dash: null } look ? Frame(look, Math.Round(left), Math.Round(top), Math.Round(right) + 1, Math.Round(bottom) + 1).ToList() : [];
+            drawn.AddRange(frame.Take(1));
             // The outlines of shapes run through the middle of the pixels where they are an odd number of pixels wide.
             var middle = !chart && !anchor.Live && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
             drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left) * css / wide : 1, high > 0 ? (bottom - top) * css / high : 1)), shown));
+            drawn.AddRange(frame.Skip(1));
         }
         keeps = drawn.Count > 0 ? device.Drawings!.Pictures : null;
         return drawn;
+
+        // An embedded object's ground reaches a pixel beyond its picture, and its line lies around that (measured at 100 and
+        // 200 percent: the line of an object of 118 by 54 pixels runs around 119 by 55, or 237 by 109).
+        IEnumerable<SceneItem> Frame(ObjectLook look, double left, double top, double right, double bottom)
+        {
+            RectItem Rect(double x0, double y0, double x1, double y1, uint? rgb) =>
+                new(x0 * device.Point, y0 * device.Point, (x1 - x0) * device.Point, (y1 - y0) * device.Point, rgb is { } color ? new RgbColor((color >> 16 & 0xFF) / 255.0, (color >> 8 & 0xFF) / 255.0, (color & 0xFF) / 255.0) : RgbColor.Black);
+            yield return look.Ground != null ? Rect(left, top, right, bottom, look.Ground) : Rect(left, top, left, top, null);
+            if (look.Line == null)
+                yield break;
+            var n = Math.Max(1, Math.Round(look.Width / 0.75 * scale));
+            yield return Rect(left - n, top - n, right + n, top, look.Line);
+            yield return Rect(left - n, bottom, right + n, bottom + n, look.Line);
+            yield return Rect(left - n, top, left, bottom, look.Line);
+            yield return Rect(right, top, right + n, bottom, look.Line);
+        }
 
         // The outline of an object's shape, of the first one of a group.
         static Outline? Line(List<SceneItem> items)
