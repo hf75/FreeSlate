@@ -2,7 +2,9 @@ namespace FreeSlate.Xlsx.Model.Dax;
 
 /// <summary>
 /// The rows a formula is at, made filters: what CALCULATE does with them, and every measure. A row of a table of the model filters by all its columns
-/// and all the rows it belongs to; of other tables the columns count that come from the model.
+/// and all the rows it belongs to; of other tables the columns count that come from the model. A day frees its table of dates as it does among the
+/// filters of a CALCULATE (<see cref="ContextParts.FreeDates"/>), of what is filtered outside and of the rows further out (measured:
+/// CALCULATE(COUNTX(ALL(Dates[Date]), [Orders]), Dates[MonthNo] = 12) counts the days with orders of all months).
 /// </summary>
 sealed class Transition((int Place, Schema Schema)[] scopes)
 {
@@ -22,8 +24,20 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
     {
         // The outermost first: a row further in filters the same columns anew.
         foreach (var (place, schema) in scopes)
-            filters = filters.With(Of(schema, frame.Tables[place], frame.Rows[place]));
+            filters = filters.With(Of(schema, frame.Tables[place], frame.Rows[place]), Freed(schema));
         return filters;
+    }
+
+    /// <summary>The columns of the tables of dates whose day a row has; null where there is none.</summary>
+    static ColumnSet? Freed(Schema schema)
+    {
+        ColumnSet? freed = null;
+        foreach (var column in schema.Columns)
+        {
+            if (column is { Part: < 0, Source: { IsDateKey: true } day })
+                (freed ??= new ColumnSet()).Add(day.Table);
+        }
+        return freed;
     }
 
     static List<ContextFilter> Of(Schema schema, TableValue table, int row)
@@ -55,13 +69,13 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
         foreach (var (place, schema) in scopes)
         {
             var table = block.Frame.Tables[place];
-            var columns = new ColumnSet();
+            var columns = Freed(schema) ?? new ColumnSet();
             if (!block.Has(place))
             {
                 var common = Of(schema, table, block.Frame.Rows[place]);
                 foreach (var filter in common)
                     columns.AddAll(filter.Columns);
-                filters = filters.With(common);
+                filters = filters.With(common, columns);
                 keys = Without(keys, columns);
                 continue;
             }

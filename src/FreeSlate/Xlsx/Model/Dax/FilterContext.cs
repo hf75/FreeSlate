@@ -92,17 +92,40 @@ sealed class FilterContext
         {
             foreach (var relation in Switches.Both)
             {
-                if (ReferenceEquals(relation.To.Table, table) && !(without?.Contains(relation) ?? false))
-                {
-                    var many = See(relation.From.Table, [.. without ?? [], relation]);
-                    if (!many.IsEverything)
-                        conditions.Add(new RowsCondition(Partners(relation, many)));
-                }
+                if (!ReferenceEquals(relation.To.Table, table) || (without?.Contains(relation) ?? false))
+                    continue;
+                HashSet<Relation> followed = [.. without ?? [], relation];
+                if (IsFiltered(relation.From.Table, followed))
+                    conditions.Add(new RowsCondition(Partners(relation, See(relation.From.Table, followed))));
             }
         }
         return Meet(table, conditions);
 
         bool IsRule(ContextFilter filter) => filter is GroupFilter group && group.Rules(expansion, this);
+    }
+
+    /// <summary>
+    /// Whether a filter reaches a table: also one that lets everything through leaves of the other table only what has rows here (measured: with
+    /// CROSSFILTER(Sales[ProductKey], Products[ProductKey], BOTH) there are 12 products, and with VALUES(Sales[Note]) besides 10, those that were sold).
+    /// </summary>
+    /// <param name="without">Relationships that are not followed.</param>
+    bool IsFiltered(TableStore table, HashSet<Relation> without)
+    {
+        var tables = new List<TableStore> { table };
+        for (var i = 0; i < tables.Count; i++)
+        {
+            foreach (var relation in Expand(tables[i]).Taken)
+            {
+                if (ReferenceEquals(relation.From.Table, tables[i]) && !without.Contains(relation) && !tables.Contains(relation.To.Table))
+                    tables.Add(relation.To.Table);
+            }
+            foreach (var relation in Switches!.Both)
+            {
+                if (ReferenceEquals(relation.To.Table, tables[i]) && !without.Contains(relation) && !tables.Contains(relation.From.Table))
+                    tables.Add(relation.From.Table);
+            }
+        }
+        return Array.Exists(Filters, f => f.Columns.Any(c => tables.Contains(c.Table)));
     }
 
     /// <summary>The rows of a table that meet all conditions.</summary>
