@@ -3604,8 +3604,7 @@ areas:
         title: VBA projects and macro sheets (seam)
         description: >-
           A macro-enabled workbook carries a binary VBA project, code names on the workbook and its sheets, macros
-          assigned to controls and shapes, and possibly Excel 4 macro sheets. The engine keeps all of it and runs none
-          of it.
+          assigned to controls and shapes, and possibly Excel 4 macro sheets.
         priority: P1
         difficulty: 2
         status: partial
@@ -3618,9 +3617,10 @@ areas:
           modules behind sheets go along when these are copied, moved to another workbook and deleted, and every
           change is a step of the history. Saved in .xlsm, .xltm, .xlam and .xlsb, read out of .xls too; modules are
           exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes the projects
-          of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck vba-files (all
-          148 projects of the collections, and 659 controls on sheets, pages and slides), small macros, small dialogs
-          and vba-excel, where Excel opens, runs and saves what the engine wrote (1,902 answers, all as written).
+          of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck vba-files
+          (148 projects of the collections, one of them damaged and refused, and 659 controls on sheets, pages and
+          slides), small macros, small dialogs and vba-excel, where Excel opens, runs and saves what the engine wrote
+          (1,902 answers, all as written).
           Signatures are judged and never made, and whether their signer is trusted is not told; those of documents of
           Word 97 to 2003 are not read. What a macro host needs beside the project: CodeName gives the names macros
           call the workbook and its sheets by; a function no
@@ -3628,7 +3628,8 @@ areas:
           nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one
           place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The
           events of the object model (open, change, calculate, click) are for the application to raise, which makes
-          the changes. Running the code is still to do.
+          the changes. The interpreter that runs the code is in src/FreeSlate/Vba (Syntax, Compiling, Runtime) and
+          the objects of Excel it knows in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and not run.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
           of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
