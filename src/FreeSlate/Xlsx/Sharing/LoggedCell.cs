@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
@@ -98,7 +99,7 @@ sealed record LoggedCell(CellRef Cell, CellValue Value, RichText? Rich, string? 
         {
             // The runs as the workbook keeps them, in the namespace of its own elements.
             try { return XElement.Parse($"<is xmlns=\"{main.NamespaceName}\">{Rich.Markup}</is>", LoadOptions.PreserveWhitespace); }
-            catch (System.Xml.XmlException) { }
+            catch (XmlException) { }
         }
         var text = Value.Text;
         var spaced = text.Length > 0 && (char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]));
@@ -112,7 +113,10 @@ sealed record LoggedCell(CellRef Cell, CellValue Value, RichText? Rich, string? 
             return;
         if (Formula != null)
         {
-            if (Fills is { IsSingleCell: false } range && at.Row + range.Rows <= Grid.Rows && at.Column + range.Columns <= Grid.Columns)
+            // What is no formula would make the workbook one Excel does not open.
+            if (FormulaParser.TryParse(Formula, at.Row, at.Column) == null)
+                sheet.ClearCells(new RangeRef(at), CellClear.Contents);
+            else if (Fills is { IsSingleCell: false } range && at.Row + range.Rows <= Grid.Rows && at.Column + range.Columns <= Grid.Columns)
                 sheet.SetArrayFormula(new RangeRef(at.Row, at.Column, at.Row + range.Rows - 1, at.Column + range.Columns - 1), Formula);
             else
                 sheet.SetFormula(at.Row, at.Column, Formula);
@@ -140,7 +144,10 @@ sealed record LoggedCell(CellRef Cell, CellValue Value, RichText? Rich, string? 
                 using (var reader = inline.CreateReader())
                 {
                     reader.MoveToContent();
-                    var read = RichText.Read(reader);
+                    object read;
+                    // Elements where there can only be text.
+                    try { read = RichText.Read(reader); }
+                    catch (XmlException) { read = inline.Value; }
                     rich = read as RichText;
                     value = CellValue.From(read.ToString() ?? "");
                 }
