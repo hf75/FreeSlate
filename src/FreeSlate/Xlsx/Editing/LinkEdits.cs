@@ -65,8 +65,12 @@ sealed class LinkUses : NodeRewriter
             walk.Others(book.Package.ReadXml(chart).Root!);
         foreach (var number in book.NumberedPlaces())
         {
-            if (number >= 1 && number <= walk.uses.Length)
-                walk.uses[number - 1].Any = walk.uses[number - 1].Fixed = true;
+            if (number < 1 || number > walk.uses.Length)
+                continue;
+            walk.uses[number - 1].Any = walk.uses[number - 1].Fixed = true;
+            // Of a workbook that is known by its macros alone Excel marks the only sheet as one it could not read.
+            if (walk.links.Books[number - 1] is { New: true, Updated: false, Sheets.Count: 1 })
+                walk.uses[number - 1].Sheets.Add(0);
         }
         return walk.uses;
     }

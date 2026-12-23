@@ -202,10 +202,12 @@ public sealed partial class Workbook
         ArgumentNullException.ThrowIfNull(change);
         change.Check();
         var style = Styles.EnsureNamedStyle(name, Culture) ?? throw new ArgumentException($"The workbook has no style {name}.", nameof(name));
-        var had = DefaultDigit;
-        Styles.ChangeNamedStyle(style, change, including);
         // The widths of columns count in digits of Normal's font, and every row is as high as a line of it at least.
-        if (style.BuiltinId == 0 && (change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Font) != 0)
+        var (had, sizes) = (DefaultDigit, style.BuiltinId == 0 && (change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Font) != 0);
+        if (sizes)
+            Hold();
+        Styles.ChangeNamedStyle(style, change, including);
+        if (sizes)
             Refont(had);
         if ((change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Number) != 0)
             RoundAll();

@@ -11,10 +11,13 @@ Rows and columns count from 0 (`sheet[0, 0]` is A1); most methods also take name
 - [Opening and saving](#opening-and-saving)
 - [Values and formulas](#values-and-formulas)
 - [What a user types](#what-a-user-types)
+- [Formulas taken apart](#formulas-taken-apart)
 - [Showing a sheet](#showing-a-sheet)
 - [Editing](#editing)
+- [Assumptions, views, XML](#assumptions-views-xml)
 - [Formats](#formats)
 - [Tables, pivot tables, charts](#tables-pivot-tables-charts)
+- [Working together](#working-together)
 - [Pages](#pages)
 - [Functions of your own, macros, queries](#functions-of-your-own-macros-queries)
 - [How it is checked](#how-it-is-checked)
@@ -29,6 +32,8 @@ using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Pivot;
+using FreeSlate.Xlsx.Sharing;
+using FreeSlate.Xlsx.Sorting;
 using FreeSlate.Xlsx.Styles;
 
 using var book = Workbook.Create("Sales", "Rates");     // or Workbook.Open("book.xlsx", password: "…")
@@ -42,7 +47,7 @@ var sheet = book.Sheets[0];
 | `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlam`, also with a password | yes | yes |
 | `.ods` (OpenDocument, LibreOffice) | yes | yes, without a password |
 | `.csv` and other texts | yes | sheet by sheet, `SaveCsv` |
-| `.xls` (Excel 97 and later) | yes | no |
+| `.xls` | from Excel 2 of 1987 on | no |
 | `.xlsb` | yes | no |
 
 `book.Save(path)` writes the kind the name asks for. What was not changed stays as it was, byte for byte, and so does
@@ -70,15 +75,31 @@ Console.WriteLine(book.Evaluate("MAX(B:B)", sheet).Number);   // 4.5
 ```
 
 A cell gives a `CellValue`: a number, a text, a logical value, an error or nothing. `Calculate` calculates everything;
-`Recalculate` only what depends on the cells changed since. All functions of Excel's list are there but `FIELDVALUE` and
-the four of the `FORECAST.ETS` family; functions that ask a server or a cube keep the values the file has.
-`book.WorksheetFunctions` lists them with their parameters, for a dialog.
+`Recalculate` only what depends on the cells changed since. All functions of Excel's list are there but `FIELDVALUE`;
+functions that ask a server or a cube keep the values the file has. `book.WorksheetFunctions` lists them with their
+parameters, for a dialog.
+
+The engine calculates when it is told to. `CalculationMode` says when Excel would, `NeedsCalculation` whether anything
+waits; `sheet.Calculate` calculates one sheet or a range. `PrecisionAsDisplayed` makes every number what its cell shows,
+for good. A formula may name another workbook as a user types it: the engine asks `LinkOpener` for it and keeps the
+values its formulas read. `UpdateLink`, `ChangeLink` and `BreakLink` do what Excel's commands do.
+
+```csharp
+using var partner = Workbook.Create("One");
+partner.Sheets[0]["A1"] = 10.0;
+book.LinkOpener = path => path.EndsWith("Partner.xlsx") ? partner : null;   // the engine opens no file itself
+sheet.SetFormula("G1", "'C:\\Reports\\[Partner.xlsx]One'!A1/4");
+Console.WriteLine(book.NeedsCalculation);               // True
+book.Recalculate();
+Console.WriteLine($"{sheet["G1"].Number} from {book.LinkSources[0].Path}");   // 2.5 from C:\Reports\Partner.xlsx
+```
 
 ## What a user types
 
 `Enter` takes a text as Excel takes it from the keyboard: numbers, dates, percentages, formulas in the user's language,
-with the number format such an entry brings along. The language is the workbook's `Culture`. A column nobody gave a width
-grows where a number does not fit.
+with the number format such an entry brings along. The language is the workbook's `Culture`: names of functions, dates,
+currencies and the order of words in 36 languages and 338 regions. A column nobody gave a width grows where a number does
+not fit.
 
 ```csharp
 book.Culture = Culture.Get("de-DE");
@@ -106,6 +127,25 @@ Console.WriteLine(draft.CycleAbsolute(9, out var caret).Text);   // =SUM($B$2:$B
 `sheet.CompleteEntry(row, column, "Pe")` completes a text from the entries above, `sheet.Choices("B2")` gives the list
 that drops down at a cell, and `sheet.Accepts(row, column, value)` tells whether its validation allows a value.
 
+## Formulas taken apart
+
+`ReferenceStyle.R1C1` on `Formula`, `SetFormula`, `Address` and names reads and writes formulas with cells named by
+numbers; `book.ReferenceStyle` switches what a user sees and types. `ErrorChecks` tells which of Excel's ten checks a cell
+fails, `ErrorMarks` what the green mark in its corner stands for, `NextError` where the next such cell is. `EvaluateSteps`
+works a formula out one operation at a time.
+
+```csharp
+var look = book.AddSheet("Look");
+for (var row = 1; row <= 4; row++)
+    look.Enter($"A{row}", $"{row * 10}");
+look.Enter("B1", "=SUM(A1:A3)*IF(A1>5,2,1)");
+book.Recalculate();
+Console.WriteLine($"{look.Formula("B1", ReferenceStyle.R1C1)} {look.ErrorMarks("B1")}");   // =SUM(RC[-1]:R[2]C[-1])*IF(RC[-1]>5,2,1) OmittedCells
+var work = look.EvaluateSteps("B1");
+work.Evaluate();
+Console.WriteLine($"{work.Text}, next {work.Part}");    // =60*IF(A1>5,2,1), next A1
+```
+
 ## Showing a sheet
 
 A `SheetWindow` is a view of a sheet in pixels: the cells with their formats, conditional formats and drawings, headings,
@@ -125,6 +165,10 @@ window.ScrollIntoView(RangeRef.Parse("H40"));
 `HitTest` also finds the edges between headings, the fill handle, drawings and buttons; `Bounds` tells where a range or a
 drawing lies. `sheet.Jump(cell, Direction.Down)` is Ctrl and an arrow key, `CurrentRegion` Ctrl+A, `Special` "Go To
 Special". With `sheet.View = sheet.View with { Formulas = true }` the window shows formulas instead of values.
+
+A sheet can run from right to left: `View.RightToLeft` puts the first column at the right, in windows and on pages, and
+places and hit tests follow. Cells take their reading order from their text, or from `ReadingOrder` in a `FormatChange`.
+Phonetic guides belong to a text (`SetPhonetic`); `book.DrawsPhonetics` draws them where cells show them.
 
 ## Editing
 
@@ -153,6 +197,26 @@ Console.WriteLine(sheet.Replace("Pap", "Copy pap"));    // 1
 There are also `MoveCells`, `CopyCells` with the options of "Paste Special", `ClearCells`, `InsertCells`, `FillSeries`,
 `AutoFilter`, `AdvancedFilter`, `RemoveDuplicates`, `TextToColumns`, `Subtotal`, `GroupRows`, `GoalSeek`, `SetDataTable`,
 `FindAll`, `Precedents` and `Dependents`. `CopyText` and `CopyHtml` give cells to other programs.
+
+## Assumptions, views, XML
+
+Scenarios, "Consolidate", custom views, named views of a sheet and XML maps work as in Excel. A named view filters and
+sorts without changing what the sheet itself shows. An XML document becomes a table that later documents fill.
+
+```csharp
+look.Scenarios.Add("Twice as much", "A1", [20]).Show();
+book.Recalculate();
+Console.WriteLine(look["B1"].Number);                   // 140
+
+using var shop = Workbook.FromXml("<shop><sale><what>Pens</what><sum>12.5</sum></sale><sale><what>Ink</what><sum>40</sum></sale></shop>");
+shop.XmlMaps[0].Import("<shop><sale><what>Paper</what><sum>7</sum></sale></shop>", overwrite: false);
+var sales = shop.Sheets[0];
+sales.NamedSheetViews.Add("Over ten").Activate();
+shop.Tables.First().AutoFilter(2, ColumnFilter.Matching(">10"));
+Console.WriteLine($"{sales["B4"].Number}, hidden: {sales.IsRowHidden(3)}");   // 7, hidden: True
+sales.NamedSheetViews.Exit();
+Console.WriteLine(sales.IsRowHidden(3));                // False
+```
 
 ## Formats
 
@@ -190,11 +254,76 @@ pivot.AddRowField("Item");
 pivot.AddDataField("Total", PivotFunction.Sum);
 Console.WriteLine(rates["B7"].Number);                  // 123.75
 
+var house = book.AddTableStyle("House", book.Styles.TableStyle("TableStyleMedium2"));    // a style of one's own, begun as a copy
+house.Format(TableStylePart.HeaderRow, new FormatChange { Fill = CellFill.Solid(StyleColor.FromRgb(0xFFC000)) });
+table.StyleName = house.Name;
+```
+
+A pivot table keeps the formats of its parts wherever a refresh puts them. It shows the records behind a value, makes a
+sheet for each item of a filter, groups its items, and can calculate fields of its own:
+
+```csharp
+pivot.Format("Item[Ink]", new FormatChange { Bold = true });      // the item, wherever the table puts it
+var records = pivot.ShowDetails("B5");                  // on a sheet of their own
+Console.WriteLine($"{records.Tables.First().Range}: {records["A2"].Text} {records["D2"].Number}");   // A1:D2: Ink 21.75
+pivot.AddPageField("Count");
+Console.WriteLine(string.Join(", ", pivot.ShowFilterPages("Count").Select(page => page.Name)));   // 3, 12, 40
+```
+
+A slicer is a box of buttons that filters a table or pivot tables, a timeline a band of days, months, quarters or years
+for a field of dates. Both can stand on any sheet, and several can share a filter, their `Cache`. The window's `Click`,
+`Drag` and `Wheel` do with them what the mouse does:
+
+```csharp
+var slicer = rates.AddSlicer(table, "Item", left: 300, top: 10);   // a button for each item of the column
+slicer.Cache.Choose("Ink", "Pens");
+Console.WriteLine(sheet.IsRowHidden(2));                // True
+var board = new SheetWindow(rates, 800, 400);
+board.Click(500, 65);                                   // as the user does: this one alone
+Console.WriteLine(string.Join(", ", slicer.Items.Where(i => i.Chosen).Select(i => i.Caption)));   // Copy paper
+slicer.Cache.ClearFilter();
+```
+
+Charts of all kinds of Excel are made and changed, the newer ones too. A saved file keeps the values its charts show;
+they are written anew where cells changed.
+
+```csharp
 var chart = sheet.AddChart(ChartKind.Column, "A1:B4", "J2:P16");
 chart.Title = "Prices";
+var fall = look.AddChart(ChartKind.Waterfall, "A1:A4", "D2:J16");
+fall.Series[0].Point(3).IsTotal = true;                 // this one stands on the axis
+var line = look.AddChart(ChartKind.Line, "A1:A4", "L2:R16");
+line.Series[0].AddTrendline(new Trendline(TrendlineKind.Linear) { Forward = 2 });
+line.MoveToNewSheet("Outlook");                         // as "Move Chart" does
+Console.WriteLine($"{fall.Kind} of {fall.Series[0].Values}, {line.Kind} on {line.Sheet.Name}");   // Waterfall of Look!$A$1:$A$4, Line on Outlook
+
 sheet.AddSparklines("I2", "B2:D2", SparklineType.Line);
 sheet.AddComment("A2", "Is this price right?", "Ann").Reply("Yes, since May.", "Ben");
 ```
+
+## Working together
+
+A shared workbook keeps who changed what. `TrackedChanges` lists it as Excel's sheet "History" does; `AcceptChanges` and
+`RejectChanges` settle it, with filters by time, user and place, and later changes that build on a rejected one go with
+it. `UserName` is the program's to give.
+
+```csharp
+using var common = Workbook.Create("Stock");
+var stock = common.Sheets[0];
+(stock["A1"], stock["B1"], stock["A2"], stock["B2"]) = ("Item", "Price", "Pens", 1.2);
+common.UserName = "Ann";
+common.Share();
+stock["B2"] = 1.5;
+using var shared = Workbook.Open(common.ToArray());
+foreach (var change in shared.TrackedChanges())
+    Console.WriteLine($"{change.Who}: {change.Place} {change.Old} {change.New}");   // Ann: B2 1.2 1.5
+shared.RejectChanges(new TrackedChangeFilter { Who = "Ann" });
+Console.WriteLine(shared.Sheets[0]["B2"].Number);       // 1.2
+```
+
+`VerifySignatures` says who signed a file and whether it is still what was signed; the program names the roots it trusts.
+The same works for documents and presentations. The engine does not sign. `ReserveWriting` and `CheckWriting` keep and test
+the password for writing, `IsFinal` marks a workbook as final.
 
 ## Pages
 
@@ -237,11 +366,8 @@ show, what editing does to a workbook, how windows and pages look. `tools/XlsxCh
 
 ## What is missing
 
-- Saving as `.xlsb` or `.xls`, and reading `.xls` files older than Excel 97.
-- On the screen: right-to-left sheets, the page break preview and page layout view, the green marks of the error checks,
-  form controls, slicers and timelines, pictures and check boxes in cells, a picture behind the sheet. All of these are
-  kept in the file.
-- Scenarios, "Consolidate", custom views, own table styles, notes on printed pages.
-- Making the newer kinds of charts (waterfall, funnel, treemap, sunburst, histogram, box and whisker, maps). They are
-  shown.
-- Function names in languages other than English and German.
+- Saving as `.xlsb` or `.xls`.
+- On the screen: the page break preview and page layout view, form controls, pictures and check boxes in cells, a picture
+  behind the sheet; notes on printed pages. All of these are kept in the file.
+- Numbered styles of charts, and maps whose borders are not in the file.
+- Signing, histories of shared workbooks in `.xls` and `.xlsb` files.

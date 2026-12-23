@@ -303,8 +303,9 @@ in Excel's name). The later ones make sparklines, change the theme, change the d
 it, set document properties, and give cells formats and fonts their column has no room for. Those numbered 24 say how a
 workbook is calculated and what it says of itself, link it to other workbooks (which stand in a folder of their own while
 Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `Make/CalcWords.cs`, `Make/LinkWords.cs` and
-`Make/LotusWords.cs`. The scripts 34 to 36 take the rules of conditional formats one by one, make a workbook's own styles for
-tables and pivot tables, ask which formats a table gives its new rows, and how a file is shared; their words are in
+`Make/LotusWords.cs`. Script 25 makes and sets form controls, 26 groups objects, takes texts from cells and gives objects macros
+and links (`Make/ControlWords.cs`). The scripts 34 to 36 take the rules of conditional formats one by one, make a workbook's own
+styles for tables and pivot tables, ask which formats a table gives its new rows, and how a file is shared; their words are in
 `Make/OwnWords.cs`. Script p34 does the same to the rules of a pivot table.
 
 ## Pivot tables
@@ -404,5 +405,32 @@ of letters. The cells of a workbook order words the same way (`core/41-accents.t
 in Excel are rare letters of the Latin and the Cyrillic alphabet, a few letters in the languages of the Sami, in Romansh
 and in Uyghur, and in Japanese, Korean and Chinese the syllables of Hangul, which Windows puts between the characters.
 The examples of Microsoft's documentation are not here, being its text.
+
+## The language of data models
+
+The files in `dax/` ask for values and tables in DAX, over one of the models in `dax/models`: tables with their types
+and rows, relationships, columns and measures with their formulas. Their lines are others:
+
+```
+# a comment
+model star                       the model all questions of the file are put to (models/star.txt)
+define MEASURE Sales[x] = 1      stands before each question after it, in one DEFINE; "define" alone ends that
+
+= SUM(Sales[Amount])             a question: a value
+? VALUES(Products[Color])        a table; its rows count in any order
+! DEFINE … EVALUATE …            a whole query, whose rows count in their order if it has an ORDER BY
+  ORDER BY [x]                   lines that are indented go on with the one before
+```
+
+The answers stand beside each file (`.answers`): values with their type, tables with the types of their columns and
+their rows, for errors whether ISERROR catches them (`error value`) or not (`error formula`). `XlsxCheck dax [word…]`
+holds the engine against them, without Excel, in all files whose names have one of the words; `--list` names what
+differs, `--twice` also calculates every question row by row and cell by cell. `XlsxCheck dax ask [word…]` makes a
+workbook of the model and asks Excel for the answers that are missing. `dax mix` puts formulas together by chance, `dax
+rename` gives everything in the models other names. What Excel's engine does not know yet counts as newer: the steps of
+`XlsxCheck small` whose names begin with dax check it by its documentation.
+
+Two formulas end Excel and are not here: `DETAILROWS([Total])`, and `FILTER(TOPN(3, ALL(Sales), AVERAGEX(ALLSELECTED(
+Products[Price]), COUNTROWS(VALUES(Products[Color]))), ASC), ISBLANK(-[Pieces sold]))`.
 
 `XlsxCheck` without a command lists all checks.

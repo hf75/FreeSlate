@@ -639,7 +639,7 @@ sealed partial class OdsWriter
     void Texts(Sheet sheet, object? item, int format, Hyperlink? link)
     {
         var font = book.Styles.CellFormat(format).Font;
-        var runs = item is RichText rich ? rich.Runs(font) : [];
+        var runs = item is RichText rich ? rich.Runs(font, book.Styles.DefaultFont) : [];
         if (runs.Count == 0)
         {
             var text = item is RichText plain ? plain.Text : (string?)item ?? "";

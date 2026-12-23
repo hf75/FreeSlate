@@ -41,14 +41,14 @@ sealed class RelatedNode : ScalarNode
 
     public RelatedNode(int place, int part, ColumnStore column) : base(column.Type)
     {
-        (this.place, this.part, this.column, Format) = (place, part, column, column.Model?.Format ?? "");
+        (this.place, this.part, this.column, Format) = (place, part, column, column.Format);
         (Rows, Follows) = (Bit(place), true);
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
         var rows = frame.Tables[place].Parts[part];
-        var expansion = filters.Expand(rows.Table);
+        var expansion = rows.Expansion;
         return expansion.Reaches(column.Table) ? column.Value(expansion.RowIn(column.Table, rows[frame.Rows[place]])) : default;
     }
 
@@ -60,7 +60,7 @@ sealed class RelatedNode : ScalarNode
             return;
         }
         var rows = block.Frame.Tables[place].Parts[part];
-        var expansion = block.Filters.Expand(rows.Table);
+        var expansion = rows.Expansion;
         if (!expansion.Reaches(column.Table))
         {
             Array.Clear(values, 0, block.Count);
@@ -104,6 +104,8 @@ sealed class VariableNode : ScalarNode
         }
         variable.CopyTo(block, values);
     }
+
+    public override Origin? From(Origins all) => all.Variable(place);
 }
 
 sealed class VariableTableNode : TableNode
@@ -123,6 +125,16 @@ sealed class VariableTableNode : TableNode
         var own = shared ? frame.Run.Shared : frame;
         return own.Variables[place].Table(own);
     }
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters)
+    {
+        var own = shared ? frame.Run.Shared : frame;
+        return own.Variables[place].Chosen(own);
+    }
+
+    public override BlockTable All(Block block) => !shared && block.Variable(place) is { } variable ? variable.For(block) : base.All(block);
+
+    public override Origin? From(Origins all) => all.Variable(place);
 }
 
 /// <summary>VAR … RETURN a value.</summary>
@@ -144,33 +156,26 @@ sealed class LetNode : ScalarNode
         return body.Evaluate(frame, filters);
     }
 
-    // A block of its own: the variables are not those of the block outside.
-    public override void Fill(Block block, ModelValue[] values) => Fill(block.With(block.Frame, block.Filters, block.Keys, true), 0, values);
+    public override void Fill(Block block, ModelValue[] values) => body.Fill(Within(block, variables), values);
 
-    void Fill(Block block, int from, ModelValue[] values)
+    public override Origin? From(Origins all)
     {
-        for (var i = from; i < variables.Length; i++)
+        all.Define(variables);
+        return all.Of(body);
+    }
+
+    /// <summary>The block for what stands behind RETURN: one of its own, as the variables are not those of the block outside.</summary>
+    public static Block Within(Block block, (int Place, Node Value)[] variables)
+    {
+        var inner = block.With(block.Frame, block.Filters, block.Keys, true);
+        foreach (var (place, value) in variables)
         {
-            var (place, value) = variables[i];
-            if (!block.Varies(value))
-                block.Frame.Variables[place] = new Variable(value, block.Filters);
-            else if (value is ScalarNode scalar)
-                block.Add(place, new BlockVariable(block, scalar));
+            if (inner.Varies(value))
+                inner.Add(place, new BlockVariable(inner, value));
             else
-            {
-                // A table that is another for some elements: those for which it is the same go on together, where there are any.
-                if (!block.Each(value, (part, elements) =>
-                {
-                    var own = new ModelValue[elements.Length];
-                    Fill(part, i, own);
-                    for (var k = 0; k < own.Length; k++)
-                        values[elements[k]] = own[k];
-                }))
-                    FillOneByOne(block, values);
-                return;
-            }
+                inner.Frame.Variables[place] = new Variable(value, inner.Filters);
         }
-        body.Fill(block, values);
+        return inner;
     }
 }
 
@@ -191,6 +196,21 @@ sealed class LetTableNode : TableNode
         foreach (var (place, value) in variables)
             frame.Variables[place] = new Variable(value, filters);
         return body.Evaluate(frame, filters);
+    }
+
+    public override BlockTable All(Block block) => block.Varies(this) ? body.All(LetNode.Within(block, variables)) : base.All(block);
+
+    public override Origin? From(Origins all)
+    {
+        all.Define(variables);
+        return all.Of(body);
+    }
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters)
+    {
+        foreach (var (place, value) in variables)
+            frame.Variables[place] = new Variable(value, filters);
+        return body.Chosen(frame, filters);
     }
 
     /// <summary>What a part depends on that defines variables: all they and the body do, but not the variables themselves.</summary>
@@ -311,6 +331,22 @@ sealed class ReckonNode : ScalarNode
             }
         }
     }
+
+    public override Origin? From(Origins all)
+    {
+        var whole = all.Of(first);
+        foreach (var (op, operand, type) in rest)
+        {
+            var other = all.Of(operand);
+            whole = op switch
+            {
+                Operator.Multiply when all.Least(whole, other) is { } nothing => nothing,
+                Operator.Divide when whole is { IsBlank: true } => whole,
+                _ => all.Made([whole, other], v => Reckoning.Calculate(op, v[0], v[1], type, all.Run, cuts)),
+            };
+        }
+        return whole;
+    }
 }
 
 /// <summary>A sign before a value.</summary>
@@ -345,6 +381,8 @@ sealed class NegativeNode : ScalarNode
             throw Placed(e);
         }
     }
+
+    public override Origin? From(Origins all) => all.Made([all.Of(operand)], v => Reckoning.Negative(v[0], Type, all.Run));
 }
 
 /// <summary>Values joined to a text by &amp;.</summary>
@@ -398,6 +436,9 @@ sealed class JoinNode : ScalarNode
             values[i] = any ? ModelValue.Of(string.Concat(texts)) : default;
         }
     }
+
+    public override Origin? From(Origins all) => all.Made(Array.ConvertAll(parts, all.Of),
+        v => Array.TrueForAll(v, one => one.IsBlank) ? default : ModelValue.Of(string.Concat(v.Select(one => Conversion.Text(one, all.Run.Culture)))));
 }
 
 /// <summary>=, &lt;&gt;, &lt;, &gt; and the like, and ==, which tells a blank from zero.</summary>
@@ -468,6 +509,8 @@ sealed class CompareNode : ScalarNode
         for (var i = 0; i < block.Count; i++)
             values[i] = Holds(values[i], others[i], collation);
     }
+
+    public override Origin? From(Origins all) => all.Made([all.Of(left), all.Of(right)], v => Holds(v[0], v[1], all.Run.Collation));
 }
 
 /// <summary>
@@ -605,6 +648,9 @@ sealed class ConditionsNode : ScalarNode
         for (var i = 0; i < holds.Length; i++)
             values[i] = ModelValue.Of(holds[i]);
     }
+
+    public override Origin? From(Origins all) => all.Made(Array.ConvertAll(parts, all.Of),
+        v => ModelValue.Of(this.all ? Array.TrueForAll(v, one => Conversion.Logical(one, all.Run).Logical) : Array.Exists(v, one => Conversion.Logical(one, all.Run).Logical)));
 }
 
 sealed class NotNode : ScalarNode
@@ -638,6 +684,8 @@ sealed class NotNode : ScalarNode
             throw Placed(e);
         }
     }
+
+    public override Origin? From(Origins all) => all.Made([all.Of(operand)], v => ModelValue.Of(!Conversion.Logical(v[0], all.Run).Logical));
 }
 
 /// <summary>A value of another type: what a function or a table's column asks for.</summary>
@@ -678,6 +726,8 @@ sealed class ConvertNode : ScalarNode
             throw Placed(e);
         }
     }
+
+    public override Origin? From(Origins all) => all.Made([all.Of(operand)], v => Conversion.To(v[0], Type, all.Run));
 }
 
 /// <summary>value IN table: whether a row of the table has the values; a blank is found only as a blank.</summary>

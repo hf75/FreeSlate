@@ -24,6 +24,9 @@ sealed class ExternalBook
 
     public string Address => Ways.Target;
 
+    /// <summary>The program an object of another file belongs to: Word.Document.12; empty for a workbook.</summary>
+    public string Program = "";
+
     /// <summary>
     /// What the relationship to the workbook says of it, where that is not that it simply lies there: Microsoft's types for a
     /// file that could not be found and for folders of Excel's own (…/xlPathMissing, …/xlLibrary, …/xlStartup, …/xlAlternateStartup).
@@ -206,7 +209,10 @@ sealed class ExternalBook
             if (root.Element(main + "ddeLink") is { } dde)
                 (result.Kind, result.Ways) = (LinkSourceKind.Dde, new((string?)dde.Attribute("ddeService") + "|" + (string?)dde.Attribute("ddeTopic")));
             else if (root.Element(main + "oleLink") is { } ole)
-                (result.Kind, result.Ways) = (LinkSourceKind.Ole, new(Path(book, part, ole)?.Target ?? (string?)ole.Attribute("progId") ?? ""));
+            {
+                result.Program = (string?)ole.Attribute("progId") ?? "";
+                (result.Kind, result.Ways) = (LinkSourceKind.Ole, new(Path(book, part, ole)?.Target ?? result.Program));
+            }
             return result;
         }
         result.Relations = external.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Name.Namespace;

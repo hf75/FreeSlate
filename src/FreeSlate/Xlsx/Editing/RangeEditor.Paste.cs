@@ -1,5 +1,6 @@
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Editing;
@@ -103,6 +104,8 @@ static partial class RangeEditor
         var sparklines = whole && !transpose ? RangeSparklines.Of(sheet, range) : [];
         var sizes = looks && !transpose ? Sizes.Of(sheet, range) : null;
         var notes = whole || kind == PasteKind.Notes ? CommentEdits.Notes(sheet, range) : [];
+        // Pictures, shapes and controls go with cells pasted whole, once to each place (measured with a copy onto four).
+        var objects = kind == PasteKind.All && !transpose ? ObjectCopies.Of(sheet, range) : [];
         var pieces = (looks || kind == PasteKind.Validations) && !among
             ? Pieces(sheet, range, part => Places(part, range, mappings, down, right, rows, columns), mappings[0]).Where(p => whole || p.Kind is "dataValidations" or NewerValidations == (kind == PasteKind.Validations)).ToList() : [];
 
@@ -152,6 +155,7 @@ static partial class RangeEditor
                 var to = mapping.Cell(note.Cell.Row, note.Cell.Column);
                 CommentEdits.Copy(sheet, target, [note], to.Row - note.Cell.Row, to.Column - note.Cell.Column);
             }
+            ObjectCopies.Put(target, objects, mapping.Range(range).Row - range.Row, mapping.Range(range).Column - range.Column);
         }
         if (sparklines.Count > 0)
             RangeSparklines.Copy(sheet, target, sparklines, [.. mappings.Select(m => m.Range(range)).Select(r => (r.Row - range.Row, r.Column - range.Column))]);

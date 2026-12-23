@@ -50,6 +50,9 @@ public sealed record TextToColumnsOptions
 
     /// <summary>The culture in whose notation what cells hold is read before it is split; the workbook's where null, as a user sees it.</summary>
     internal Culture? Notation { get; init; }
+
+    /// <summary>Whether the texts are those of a file or a page, where the euro before a number has a format of its own.</summary>
+    internal bool Read { get; init; }
 }
 
 // What Excel does with lists in cells beside sorting and filtering them: rows alike taken out, texts split into columns,

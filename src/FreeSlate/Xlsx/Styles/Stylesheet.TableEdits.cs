@@ -69,7 +69,7 @@ public sealed partial class Stylesheet
         for (var p = (TableStylePart)0; from != null && (int)p < Styles.TableStyle.PartCount; p++)
         {
             if (from[p] is { } format)
-                Set(style, p, DifferentialMarkup(Changes(format)));
+                Set(style, p, DifferentialMarkup(Changes(format, this)));
             style.ReadStripeSize(p, from.StripeSize(p));
         }
         tableStyles.Add(style);
@@ -83,7 +83,7 @@ public sealed partial class Stylesheet
         if (look == null ? style[part] == null : look.Parts == FormatParts.None)
             return;
         KeepTableStyles();
-        Set(style, part, look == null ? null : DifferentialMarkup(style[part] is { } before ? After(Changes(before), look) : look));
+        Set(style, part, look == null ? null : DifferentialMarkup(style[part] is { } before ? After(Changes(before, this), look) : look));
     }
 
     /// <summary>Deletes a style; where it was the one of new tables or pivot tables, that is Excel's again (measured).</summary>

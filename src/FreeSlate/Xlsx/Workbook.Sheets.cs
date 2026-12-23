@@ -5,6 +5,7 @@ using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate;
 
@@ -64,6 +65,30 @@ public sealed partial class Workbook
         return Add(name, index);
     }
 
+    /// <summary>
+    /// Adds a sheet for a dialog of a macro, as Excel 5 had them (Sheets.Add with the type of one), before or after a
+    /// sheet, at the end where neither is given: a dialog with a title and the buttons OK and Cancel, to which AddControl puts
+    /// others. It has no cells to write to, but a grid on which the controls stand. A program shows the dialog itself where a
+    /// macro asks for it; the sheet is where it is drawn.
+    /// </summary>
+    public Worksheet AddDialogSheet(Worksheet? before = null, Worksheet? after = null)
+    {
+        var index = Place(before, after, false);
+        CheckStructure();
+        var (word, number) = (DialogMarkup.Word(this), 1);
+        while (Sheet(word + number.ToString(CultureInfo.InvariantCulture)) != null)
+            number++;
+        var part = SheetParts.Free(Package, "/xl/dialogsheets/sheet", ".xml");
+        SheetsChanging();
+        SheetParts.Add(Package, this.part, part, DialogMarkup.Sheet(markup.Root!.Name.NamespaceName), DialogMarkup.RelationshipType, DialogMarkup.ContentType);
+        var sheet = new Worksheet(this, word + number.ToString(CultureInfo.InvariantCulture), SheetKind.Dialog, SheetVisibility.Visible, part);
+        sheets.Insert(index, sheet);
+        sheet.Load();
+        DialogMarkup.Begin(sheet);
+        SheetsChanged();
+        return sheet;
+    }
+
     internal Worksheet Add(string name, int index)
     {
         var part = SheetParts.Free(Package, "/xl/worksheets/sheet", ".xml");
@@ -102,6 +127,8 @@ public sealed partial class Workbook
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         var module = SoundMacros == null ? null : sheet.Module;
         LoadAll();
+        LinkedTexts.Keep(this);
+        var filling = QueryTableParts.Filling(sheet);
         ExtendedCharts.Unhook(this, sheet);
         Xlsx.Slicers.SlicerEdits.Deleting(sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
@@ -122,6 +149,8 @@ public sealed partial class Workbook
         if (change.Tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        Xlsx.Queries.QueryTables.Left(filling);
+        QueryTableParts.Reports();
     }
 
     /// <summary>
@@ -149,6 +178,7 @@ public sealed partial class Workbook
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();
+        QueryTableParts.Reports();
     }
 
     /// <summary>Whether a sheet can have a name.</summary>
@@ -211,8 +241,8 @@ public sealed partial class Workbook
         var name = CopyName(sheet.Name);
         if (sheet.Part == null)
             throw new InvalidOperationException($"The sheet {sheet.Name} has no part to copy.");
-        var part = SheetParts.Free(Package, sheet.Kind == SheetKind.Chart ? "/xl/chartsheets/sheet" : "/xl/worksheets/sheet", ".xml");
-        var bytes = sheet.HasCells ? SheetWriter.Write(sheet, Strings) : Package.ReadBytes(sheet.Part);
+        var part = SheetParts.Free(Package, sheet.Kind switch { SheetKind.Chart => "/xl/chartsheets/sheet", SheetKind.Dialog => "/xl/dialogsheets/sheet", SheetKind.Macro => "/xl/macrosheets/sheet", _ => "/xl/worksheets/sheet" }, ".xml");
+        var bytes = sheet.HasGrid ? SheetWriter.Write(sheet, Strings) : Package.ReadBytes(sheet.Part);
         SheetsChanging();
         var type = Package.Relationships(this.part).First(r => string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)).Type;
         SheetParts.Add(Package, this.part, part, bytes, type, Package.ContentType(sheet.Part));
@@ -227,7 +257,7 @@ public sealed partial class Workbook
         order.Insert(index, copy);
         var change = new SheetChange(SheetChangeKind.Copy, sheet, order) { Copy = copy, Tables = tables };
         var rewriter = new SheetRewriter(change);
-        if (copy.HasCells)
+        if (copy.HasGrid)
         {
             copy.Load();
             Unselect(copy);
@@ -245,6 +275,8 @@ public sealed partial class Workbook
         CopyModule(sheet, copy, codeName);
         SheetEdits.Sheets(this, [copy], rewriter);
         SheetEdits.Charts(this, rewriter, copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+        ObjectEdits.Renumber(copy);
+        ObjectEdits.Formulas([copy], (parsed, _) => rewriter.Name(parsed));
         ExtendedNames.Copy(this, copies.Values, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);
         // The names of the sheet, and the workbook's that refer to it, to a table or to such names, belong to the copy
         // too, with all they say besides their formula; in them the names copied are named with the copy (measured: a
@@ -277,6 +309,7 @@ public sealed partial class Workbook
         if (tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        QueryTableParts.Copied(copy);
         Xlsx.Slicers.SlicerEdits.Copied(sheet, copy, copies);
         return copy;
     }

@@ -42,9 +42,9 @@ sealed class TableStore
 
     /// <summary>
     /// The columns with data of their own. What formulas add tells no two rows apart that these do not, and may still stand there from before the
-    /// rows changed.
+    /// rows changed. In a table that a query defines all count.
     /// </summary>
-    IEnumerable<ColumnStore> Own => Columns.Where(c => c.Model is { Formula: null });
+    IEnumerable<ColumnStore> Own => Table == null ? Columns : Columns.Where(c => c.Model is { Formula: null });
 
     /// <summary>
     /// For each row the first that is the same in every column, where no column tells the rows apart: what a filter sees as one row. Null where every

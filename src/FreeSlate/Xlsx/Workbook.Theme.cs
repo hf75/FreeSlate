@@ -70,6 +70,8 @@ public sealed partial class Workbook
             }
             Package.Replace(name, PackageParts.Bytes(document));
             var digit = DefaultDigit;
+            if (fonts)
+                Hold();
             Styles.SetTheme(colors, heading ?? had.HeadingFont, body ?? had.BodyFont);
             if (fonts)
                 Refont(digit);

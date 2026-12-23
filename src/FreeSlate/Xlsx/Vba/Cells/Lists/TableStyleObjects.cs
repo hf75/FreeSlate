@@ -163,7 +163,7 @@ sealed class TableStyleElementObject(TableStyleObject style, int number) : BookP
 
     DifferentialFormat? Format => Part is { } part ? style.Own[part] : null;
 
-    ChangeLook Look => new(Book, this, () => Format is { } format ? Stylesheet.Changes(format) : new FormatChange(), Give);
+    ChangeLook Look => new(Book, this, () => Format is { } format ? Stylesheet.Changes(format, Book.Styles) : new FormatChange(), Give);
 
     /// <summary>Has the part look so and no otherwise.</summary>
     void Give(FormatChange look)

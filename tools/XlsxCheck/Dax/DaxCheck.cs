@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using FreeSlate.Xlsx.Model;
+using FreeSlate.Xlsx.Model.Dax;
 using XlsxCheck.Checks;
 
 namespace XlsxCheck.Dax;
@@ -21,7 +22,7 @@ public static class DaxCheck
         Other,
     }
 
-    /// <param name="twice">Whether every question is also calculated one row and one cell at a time, which has to give the same.</param>
+    /// <param name="twice">Whether every question is also calculated in other ways (<see cref="Ways"/>), which has to give the same.</param>
     public static int Run(List<DaxQuestions> files, bool list, bool twice)
     {
         var (books, models) = (new Dictionary<string, DaxBook>(), new Dictionary<string, DataModel>());
@@ -47,11 +48,13 @@ public static class DaxCheck
                     continue;
                 }
                 var got = Ask(model, question, out var newer, out var reason);
-                if (twice && Ask(model, question, out _, out var other, new DaxOptions { OneByOne = true }) is var single && single != got)
+                foreach (var (way, options) in twice ? Ways : [])
                 {
+                    if (Ask(model, question, out _, out var other, options) is var single && Same(single, got))
+                        continue;
                     apart++;
                     var (one, all) = Difference(single, got);
-                    Console.WriteLine($"{name} {question.Line}: {Shortened(question.Text)}\n    one by one {Shortened(one)}   {other}\n    at once    {Shortened(all)}   {reason}");
+                    Console.WriteLine($"{name} {question.Line}: {Shortened(question.Text)}\n    {way} {Shortened(one)}   {other}\n    at once    {Shortened(all)}   {reason}");
                 }
                 var verdict = Compare(question, wanted, got);
                 if (verdict == Verdict.Other && newer && wanted.StartsWith("error", StringComparison.Ordinal))
@@ -71,10 +74,27 @@ public static class DaxCheck
         }
         Console.WriteLine($"DAX: {totals[0] + totals[1]} of {totals.Sum() - totals[2]} as Excel, {totals[1]} of them close, {totals[3]} otherwise; {totals[2]} newer than Excel's engine ({watch.ElapsedMilliseconds} ms)");
         if (twice)
-            Console.WriteLine($"{apart} otherwise where each row and cell is calculated by itself");
+            Console.WriteLine($"{apart} otherwise where each row and cell is calculated by itself, or a few cells at a time");
         else
             Baseline.Update("dax", lines);
         return totals[3] == 0 && apart == 0 ? 0 : 2;
+    }
+
+    /// <summary>Other ways to calculate that have to give the same: one row and one cell after the other, and the cells of a grouping some at a time.</summary>
+    internal static readonly (string Name, DaxOptions Options)[] Ways = [("one by one", new() { OneByOne = true, UserName = User }), ("few cells ", new() { MostCells = 4, UserName = User })];
+
+    /// <summary>Who asks: Excel's user has a name too.</summary>
+    const string User = "somebody";
+
+    /// <summary>Whether two results are the same but for the order of their rows.</summary>
+    internal static bool Same(string one, string other)
+    {
+        if (one == other)
+            return true;
+        if (!one.StartsWith('{') || !other.StartsWith('{'))
+            return false;
+        var (a, b) = (DaxAnswer.Parse(one), DaxAnswer.Parse(other));
+        return a.Columns.SequenceEqual(b.Columns) && a.Rows.Select(r => string.Join("; ", r)).Order(StringComparer.Ordinal).SequenceEqual(b.Rows.Select(r => string.Join("; ", r)).Order(StringComparer.Ordinal));
     }
 
     static string Shortened(string text) => text.Length <= 480 ? text : text[..480] + "…";
@@ -101,7 +121,7 @@ public static class DaxCheck
         reason = "";
         try
         {
-            var table = model.Evaluate(question.Query, null, options);
+            var table = model.Evaluate(question.Query, null, options ?? new DaxOptions { UserName = User });
             newer = FreeSlate.Xlsx.Model.Dax.Query.WasNewer;
             return Line(table, question.Scalar);
         }
@@ -154,6 +174,7 @@ public static class DaxCheck
             return Verdict.Other;
         // Without an order the rows come as the engine finds them.
         var (first, second) = (a.Rows, b.Rows);
+        var loose = IsLoose(question);
         if (!question.Ordered)
         {
             var left = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -174,7 +195,7 @@ public static class DaxCheck
             var rest = second.Where(r => left.GetValueOrDefault(string.Join(';', r)) is var n && n > 0 && (left[string.Join(';', r)] = n - 1) >= 0).ToList();
             foreach (var row in missing)
             {
-                var near = rest.FindIndex(r => Near(row, r));
+                var near = rest.FindIndex(r => Near(row, r, loose));
                 if (near < 0)
                     return Verdict.Other;
                 rest.RemoveAt(near);
@@ -186,20 +207,32 @@ public static class DaxCheck
         {
             if (first[i].SequenceEqual(second[i]))
                 continue;
-            if (!Near(first[i], second[i]))
+            if (!Near(first[i], second[i], loose))
                 return Verdict.Other;
             worst = Verdict.Close;
         }
         return worst;
     }
 
-    static bool Near(string[] a, string[] b) => a.Length == b.Length && a.Zip(b).All(p => p.First == p.Second || Near(p.First, p.Second));
-
-    static bool Near(string a, string b)
+    /// <summary>Whether texts may have their pieces in any order: a CONCATENATEX that asks for none puts them together as it finds the rows.</summary>
+    static bool IsLoose(DaxQuestion question)
     {
-        // Texts that CONCATENATEX put together without an order: the same pieces.
+        try
+        {
+            return DaxParser.Query(question.Query).All().Any(s => s is CallSyntax { Arguments.Length: < 4, Name: var name } && name.Equals("CONCATENATEX", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (DaxException)
+        {
+            return false;
+        }
+    }
+
+    static bool Near(string[] a, string[] b, bool loose) => a.Length == b.Length && a.Zip(b).All(p => p.First == p.Second || Near(p.First, p.Second, loose));
+
+    static bool Near(string a, string b, bool loose)
+    {
         if (a.Length > 2 && a[0] == '"' && b.Length == a.Length && b[0] == '"')
-            return a.Order().SequenceEqual(b.Order());
+            return loose && a.Order().SequenceEqual(b.Order());
         var letter = a.Length > 0 && b.Length > 0 && a[0] == b[0] && a[0] is 'd' or 'w';
         return double.TryParse(letter ? a[1..] : a, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && double.TryParse(letter ? b[1..] : b, NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
             && Math.Abs(x - y) <= 4e-15 * Math.Max(Math.Abs(x), Math.Abs(y));

@@ -107,13 +107,8 @@ public sealed class MashupFormula
         if (let.Steps.Any(s => s.Name.Name == name))
             throw new InvalidOperationException($"The formula has a step \"{name}\" already.");
         var before = after == null ? let.Steps[^1] : Step(after);
-        // A line of its own where the step before has one.
-        var blanks = before.Start;
-        while (blanks > 0 && Text[blanks - 1] is ' ' or '\t')
-            blanks--;
-        var ownLine = blanks == 0 || MashupLexer.IsNewLine(Text[blanks - 1]);
         var uses = Binding.UsesOf(before.Name).Where(u => u.Start < before.Start || u.Start >= before.End).ToList();
-        Change([(before.End, before.End, "," + (ownLine ? line + Text[blanks..before.Start] : " ") + written + " = " + formula), .. uses.Select(u => (u.Start, u.End, Used(u, written)))],
+        Change([(before.End, before.End, "," + Blanks(before) + written + " = " + formula), .. uses.Select(u => (u.Start, u.End, Used(u, written)))],
             () => Binding.UsesOf(Step(name).Name).Count() >= uses.Count, name);
     }
 
@@ -141,6 +136,63 @@ public sealed class MashupFormula
         var kept = Binding.UsesOf(before).Count(u => u.Start < step.Start || u.Start >= step.End);
         Change([(steps[at - 1].End, step.End, ""), .. uses.Select(u => (u.Start, u.End, Used(u, MashupNames.Text(before.Name))))],
             () => Binding.UsesOf(Step(before.Name).Name).Count() == kept + uses.Count, before.Name);
+    }
+
+    /// <summary>
+    /// Gives a step another place. It works on the step it stands behind now where it worked on the one before it; what
+    /// follows in the old place and in the new one is joined as when a step is taken out and added.
+    /// </summary>
+    /// <param name="name">The step.</param>
+    /// <param name="place">Its new place among the steps, counted from 0.</param>
+    /// <exception cref="InvalidOperationException">Steps that work on others would stand before them.</exception>
+    public void MoveStep(string name, int place)
+    {
+        var step = Step(name);
+        var steps = Let!.Steps;
+        ArgumentOutOfRangeException.ThrowIfNegative(place);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(place, steps.Count);
+        var names = steps.Select(s => s.Name.Name).ToList();
+        var at = names.IndexOf(name);
+        if (at == place)
+            return;
+        // The names in the step itself, before anything moves.
+        var formula = TextOf(step.Value);
+        var used = steps.Where(s => s != step).SelectMany(s => Binding.UsesOf(s.Name).Where(u => u.Start >= step.Value.Start && u.End <= step.Value.End).Select(u => (Use: u, s.Name.Name))).ToList();
+        names.RemoveAt(at);
+        var (before, after) = (at == 0 ? null : names[at - 1], place == 0 ? null : names[place - 1]);
+        foreach (var (_, other) in used)
+        {
+            if (other == before ? after == null : names.IndexOf(other) >= place)
+                throw new InvalidOperationException($"\"{name}\" uses the step \"{other}\" and cannot stand before it.");
+        }
+        if (after != null)
+            formula = Changed(formula, [.. used.Where(u => u.Name == before).Select(u => (u.Use.Start - step.Value.Start, u.Use.End - step.Value.Start, Used(u.Use, MashupNames.Text(after))))]);
+        var (text, root) = (Text, Root);
+        try
+        {
+            RemoveStep(name);
+            if (after != null)
+                AddStep(name, formula, after);
+            else
+            {
+                var first = Let!.Steps[0];
+                Change([(first.Start, first.Start, $"{MashupNames.Text(name)} = {Written(formula)},{Blanks(first)}")]);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            (Text, Root, binding) = (text, root, null);
+            throw;
+        }
+    }
+
+    /// <summary>What parts a step from the one before it: a line of its own with its blanks where it has one, else a blank.</summary>
+    string Blanks(NamedExpression step)
+    {
+        var blanks = step.Start;
+        while (blanks > 0 && Text[blanks - 1] is ' ' or '\t')
+            blanks--;
+        return blanks == 0 || MashupLexer.IsNewLine(Text[blanks - 1]) ? Line + Text[blanks..step.Start] : " ";
     }
 
     /// <summary>Gives a step another name, at all places that use it.</summary>

@@ -599,6 +599,7 @@ static class Filtering
     /// <summary>Hides the rows of the filter's data that do not pass and shows the others, also those hidden by hand (measured).</summary>
     internal static void Hide(Worksheet sheet, RangeRef area, HashSet<int> hidden)
     {
+        sheet.Hold();
         var cells = sheet.Cells;
         using var drawings = HeldDrawings.Of(sheet, area.Row + 1, null);
         for (var r = area.Row + 1; r <= Last(sheet, area); r++)

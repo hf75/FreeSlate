@@ -70,7 +70,8 @@ public sealed partial class Worksheet
     /// Takes a text for what it says, whatever the cell's format: also in a cell of the text format, as Excel enters
     /// what it makes by replacing and by splitting texts (measured: "1-2-3" is a date there, with a date's format).
     /// </summary>
-    internal void Take(int row, int column, string text)
+    /// <param name="file">Whether the text is read from a file or a page: "€ 5" is [$€-2] #,##0 there (measured).</param>
+    internal void Take(int row, int column, string text, bool file = false)
     {
         var culture = Workbook.Culture;
         var format = Style(row, column);
@@ -90,7 +91,7 @@ public sealed partial class Worksheet
         // "1/2" is a date where the cell shows numbers as they are or as dates and times, a fraction elsewhere.
         var dates = kind is FormatKind.General or FormatKind.Text || format.NumberFormat(culture).IsDateTime;
         var year = (Workbook.Clock?.Invoke() ?? DateTime.Now).Year;
-        var value = culture.ReadEntry(text, Workbook.Date1904, year, dates, out var shape);
+        var value = culture.ReadEntry(text, Workbook.Date1904, year, dates, out var shape, file);
         // Where formulas are typed as Lotus 1-2-3 had them, 1/2/2020 and 10:30 are no dates and times but texts, and so is +1,000 (measured).
         if ((text[0] == '+' || Brought(shape) is FormatKind.Date or FormatKind.Time) && LotusEntry)
             (value, shape) = (CellValue.From(text), EntryShape.None);

@@ -191,7 +191,8 @@ sealed class ShapeSyntax(int start, int end, List<AxisSyntax> axes, string? dens
     protected override IEnumerable<Syntax?> Parts => Axes.SelectMany(a => a.Groups.SelectMany(g => g.Columns.Append(g.Total)).Concat<Syntax?>(a.Order.Select(o => o.Key)));
 }
 
-sealed record AxisSyntax(bool Rows, List<AxisGroup> Groups, List<OrderSyntax> Order);
+/// <param name="Name">ROWS, COLUMNS or, for one visual beside the other, ROWPAGES.</param>
+sealed record AxisSyntax(string Name, List<AxisGroup> Groups, OrderSyntax[] Order);
 
 /// <summary>Columns of an axis that stand together, and the column that says of a row that it is their total.</summary>
 sealed record AxisGroup(List<NameSyntax> Columns, NameSyntax? Total);

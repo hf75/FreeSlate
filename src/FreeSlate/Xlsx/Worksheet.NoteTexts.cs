@@ -18,7 +18,7 @@ public sealed partial class Worksheet
         Load();
         if (CommentEdits.Notes(this, new RangeRef(row, column, row, column)) is not [{ Comment: var comment }, ..] || comment.Elements().FirstOrDefault(e => e.Name.LocalName == "text") is not { } text)
             return [];
-        return new RichText(CommentEdits.Text(comment), string.Concat(text.Elements().Select(e => e.ToString(SaveOptions.DisableFormatting)))).Runs(NoteFont);
+        return new RichText(CommentEdits.Text(comment), string.Concat(text.Elements().Select(e => e.ToString(SaveOptions.DisableFormatting)))).Runs(NoteFont, Workbook.Styles.DefaultFont);
     }
 
     /// <summary>Gives a cell's note, or a new one, a text made of pieces, each in its font.</summary>

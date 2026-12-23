@@ -1,0 +1,95 @@
+# Form controls: what stands in the sheet, its drawing, its VML and the parts with their settings, as they are made and set.
+== one of each kind
+control button 10,10,80,25
+control check 10,50,100,20
+control option 10,80,100,20
+control group 10,110,150,60
+control label 10,180,80,20
+control list 200,10,90,80
+control drop 200,110,90,20
+control bar 320,10,16,100
+control spinner 360,10,16,40
+== texts of their own
+control button 10,10,80,25 "Go on"
+control check 10,50,100,20 "Yes"
+control option 10,80,100,20 "This one"
+control group 10,110,150,60 "Choose"
+control label 10,180,80,20 "A word"
+== edges as of plates
+control check 10,50,100,20 raised=1
+control option 10,80,100,20 raised=1
+control group 10,110,150,60 raised=1
+control list 200,10,90,80 raised=1
+control drop 200,110,90,20 raised=1
+control bar 320,10,16,100 raised=1
+control spinner 360,10,16,40 raised=1
+== a check box and its cell
+control check 10,10,100,20 "Yes" linked=$F$2 state=on
+control check 10,40,100,20 "Maybe" linked=$F$3 state=mixed
+control check 10,70,100,20 "No" linked=$F$4
+== a cell that has a value already
+set F2 TRUE
+set F3 5
+control check 10,10,100,20 "Yes" linked=$F$2
+control bar 200,10,16,100 linked=$F$3
+== option buttons that share a cell
+control option 10,10,100,20 "One" linked=$F$2
+control option 10,40,100,20 "Two"
+control option 10,70,100,20 "Three"
+control-set 2 state=on
+== option buttons in a box
+control group 10,10,160,90 "Size"
+control option 20,30,100,20 "Small"
+control option 20,60,100,20 "Large" linked=$F$2 state=on
+control option 200,30,100,20 "Outside" linked=$F$3 state=on
+== entries from cells
+set A1 "red"
+set A2 "green"
+set A3 "blue"
+control list 100,10,90,80 range=$A$1:$A$3 linked=$F$2 value=2
+control drop 200,10,90,20 range=$A$1:$A$3 linked=$F$3 value=3 lines=5
+== entries of its own
+control list 100,10,90,80 items=red|green|blue value=1
+control drop 200,10,90,20 items=red|green|blue
+== more entries than lines
+control list 100,10,90,50 items=a|b|c|d|e|f|g|h|i|j|k|l
+control drop 200,10,90,20 items=a|b|c|d|e|f|g|h|i|j|k|l lines=4
+== several entries
+control list 100,10,90,80 items=red|green|blue choose=several
+control list 200,10,90,80 items=red|green|blue choose=extended
+== a scroll bar and a spinner
+control bar 10,10,16,100 min=10 max=50 value=30 small=2 large=10 linked=$F$2
+control spinner 50,10,16,40 min=1 max=9 value=4 small=3 linked=$F$3
+control bar 100,10,120,16 max=1000
+== not enabled, not printed, not locked
+control check 10,10,100,20 "Off" enabled=0
+control button 10,40,80,25 "Printed" prints=1
+control list 200,10,90,80 locked=0
+== names and macros
+control button 10,10,80,25 "Go" name=Starter
+control check 10,50,100,20 name="Is it so"
+object-macro 1 Module1.Go
+object-macro 2 "'Go 1, 2'"
+== what no macro of a control is
+control button 10,10,80,25 "Go"
+object-macro 1 Go?
+object-macro 1 "with space"
+object-macro 1 =1+1
+object-macro 1 A1
+object-macro 1 Go(1)
+object-macro 1 "Go 1, 2"
+== moved, sized, placed and hidden
+control button 10,10,80,25 "Go"
+control check 10,50,100,20 "Yes"
+control drop 200,10,90,20
+object 1 left=99 top=60
+object 2 width=60 height=30 placement=fixed
+object 3 hidden=1
+== taken away
+control button 10,10,80,25
+control check 10,50,100,20
+object-delete 1
+== in a group with a shape
+shape rect 10,10,60,40
+control check 100,50,100,20 "Yes"
+objects-group 1 2
