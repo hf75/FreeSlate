@@ -1,0 +1,20 @@
+# Measures Excel makes for the values of a pivot table: one for a column and what it does with it.
+table Sales <<
+Region	Amount	When	Paid
+'North	10.5	d2024-01-31	true
+'South	20	d2024-02-29	false
+'North	30.25	d2024-03-31	true
+>>
+tomodel Sales
+pivot Sales[Amount]|sum|Sum of Amount
+pivot Sales[Amount]|count|Count of Amount
+pivot Sales[Amount]|average|Average of Amount
+pivot Sales[Amount]|max|Max of Amount
+pivot Sales[Amount]|min|Min of Amount
+pivot Sales[Amount]|stdev|StdDev of Amount
+pivot Sales[Amount]|stdevp|StdDevp of Amount
+pivot Sales[Amount]|var|Var of Amount
+pivot Sales[Amount]|varp|Varp of Amount
+pivot Sales[Region]|distinct|Distinct Count of Region
+pivot Sales[Region]|count|Count of Region
+measure Sales|Best|MAX(Sales[Amount])|decimal:true:2

@@ -1,0 +1,64 @@
+# 1be3f350893c59dd Excel 16.0.20625
+table Sales: 300 rows
+column Sales[Order]: WholeNumber
+column Sales[Customer]: WholeNumber
+column Sales[Product]: Text
+column Sales[Date]: Date
+column Sales[Shipped]: Date
+column Sales[Quantity]: WholeNumber
+column Sales[Price]: DecimalNumber
+measure Sales[Revenue]; format #,0.00 "EUR";-#,0.00 "EUR";#,0.00 "EUR"; = SUMX(Sales,Sales[Quantity]*Sales[Price])
+measure Sales[Orders]; format #,0; = COUNTROWS(Sales)
+table Customers: 6 rows
+column Customers[Key]: WholeNumber
+column Customers[Name]: Text
+column Customers[City]: Text
+column Customers[Country]: Text
+measure Customers[Customers]; = DISTINCTCOUNT(Sales[Customer])
+table Products: 5 rows
+column Products[Code]: Text
+column Products[Name]: Text
+column Products[Group]: Text
+table Dates: 70 rows
+column Dates[Date]: Date
+column Dates[Year]: WholeNumber
+column Dates[MonthNo]: WholeNumber
+column Dates[Month]: Text
+column Dates[Day]: WholeNumber
+relationship Sales[Customer] -> Customers[Key]
+relationship Sales[Product] -> Products[Code]
+relationship Sales[Date] -> Dates[Date]
+values Sales[Order]: 7ab7565df8abf516
+values Sales[Customer]: 91b4d62dbedde906
+values Sales[Product]: 82ff1521b1f7f6bf
+values Sales[Date]: 8d7dab042ec929ec
+values Sales[Shipped]: ccbd9685f10be11a
+values Sales[Quantity]: 88ce37b49db2c27b
+values Sales[Price]: a86fc24fa798e692
+values Sales: f042f7af277dbebe
+values Customers[Key]: 1c5605bbeead3adc
+values Customers[Name]: 6110e3e8f3bf6a90
+values Customers[City]: b3036053ed3d7d8b
+values Customers[Country]: 23cbd5f02157c438
+values Customers: cebd9ac71c74b8b9
+row Customers: 1 | "Ann" | "Paris" | "France"
+row Customers: 2 | "Bob" | "Lyon" | "France"
+row Customers: 3 | "Cid" | "Berlin" | "Germany"
+row Customers: 4 | "Dora" | "Bonn" | "Germany"
+row Customers: 5 | "Eve" | "Berlin" | "Germany"
+row Customers: 7 | "Fay" | "Oslo" | "Norway"
+values Products[Code]: 92ead794f0a79fd3
+values Products[Name]: e4477a0c62ed35d9
+values Products[Group]: 7a1c370e989d38f3
+values Products: 57e6eb80e755526c
+row Products: "P1" | "Pen" | "Office"
+row Products: "P2" | "Ink" | "Office"
+row Products: "P3" | "Tea" | "Food"
+row Products: "P5" | "Lamp" | "Home"
+row Products: "p4" | "Rice" | "Food"
+values Dates[Date]: 15d2ebcb7584a8ea
+values Dates[Year]: 9f123944c8bbf32a
+values Dates[MonthNo]: a66b52b652ab91d3
+values Dates[Month]: 06405b489d9b6f48
+values Dates[Day]: 2fc52ed7e8cc199e
+values Dates: e224d3adc3753b94

@@ -74,6 +74,9 @@ public sealed partial class DataModel
         Changed();
     }
 
+    /// <summary>The file the model was read from, for writing it again; null for one made anew.</summary>
+    internal Storage.StoredModel? Stored { get; init; }
+
     /// <summary>Counts up with every change, for those who keep something they worked out from the model.</summary>
     internal int Version { get; private set; }
 
@@ -90,6 +93,9 @@ public sealed class ModelTable
     readonly List<ModelHierarchy> hierarchies = [];
 
     internal ModelTable(DataModel model, string name) => (Model, Name) = (model, name);
+
+    /// <summary>The number the table has in the file, by which the workbook names it too; null for one that is in none yet.</summary>
+    internal string? Id { get; set; }
 
     public DataModel Model { get; }
 
@@ -117,7 +123,7 @@ public sealed class ModelTable
     public IReadOnlyList<ModelHierarchy> Hierarchies => hierarchies;
 
     /// <summary>How many rows the table has.</summary>
-    public int Rows => columns.Count == 0 ? 0 : columns.Max(c => c.Data.Count);
+    public int Rows => columns.Count == 0 ? 0 : columns.Max(c => c.Rows);
 
     /// <summary>The column of a name (case does not count); null where there is none.</summary>
     public ModelColumn? this[string name] => columns.Find(c => DataModel.Same(c.Name, name));
@@ -135,6 +141,14 @@ public sealed class ModelTable
         var column = new ModelColumn(this, name, data);
         columns.Add(column);
         Model.Changed();
+        return column;
+    }
+
+    /// <summary>Adds a column of a file, whose values are read when they are asked for.</summary>
+    internal ModelColumn AddColumn(string name, ModelType type, int rows, Func<ModelData> load)
+    {
+        var column = new ModelColumn(this, name, type, rows, load);
+        columns.Add(column);
         return column;
     }
 
@@ -174,27 +188,49 @@ public sealed class ModelTable
 /// <summary>A column of a table of the data model.</summary>
 public sealed class ModelColumn
 {
-    ModelData data;
+    ModelData? data;
+    readonly ModelType type;
+    readonly int rows;
+    Func<ModelData>? load; // for values that are still in the file, until somebody asks for them
 
     internal ModelColumn(ModelTable table, string name, ModelData data) => (Table, Name, this.data) = (table, name, data);
+
+    /// <summary>A column of a file: its type and number of rows are known before its values are read.</summary>
+    internal ModelColumn(ModelTable table, string name, ModelType type, int rows, Func<ModelData> load) =>
+        (Table, Name, this.type, this.rows, this.load) = (table, name, type, rows, load);
 
     public ModelTable Table { get; }
 
     public string Name { get; internal set; }
 
-    public ModelType Type => data.Type;
+    public ModelType Type => data?.Type ?? type;
 
-    /// <summary>Its values, one for each row of the table; of a calculated column those calculated last.</summary>
+    /// <summary>How many values it has.</summary>
+    internal int Rows => data?.Count ?? rows;
+
+    /// <summary>Its values, one for each row of the table; of a calculated column those calculated last. A file's are read when they are asked for.</summary>
+    /// <exception cref="InvalidDataException">The file they are in is damaged.</exception>
     public ModelData Data
     {
-        get => data;
+        get
+        {
+            if (data == null)
+            {
+                data = load!();
+                load = null;
+            }
+            return data;
+        }
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            data = value;
+            (data, load) = (value, null);
             Table.Model.Changed();
         }
     }
+
+    /// <summary>The values if somebody has asked for them or given them; null while they are only in the file.</summary>
+    internal ModelData? LoadedData => data;
 
     /// <summary>For a calculated column its formula in DAX; null for one with data of its own.</summary>
     public string? Formula { get; set; }
@@ -250,6 +286,12 @@ public sealed class ModelMeasure
 
     /// <summary>What makes the measure a key figure with a goal and a state (a KPI); null for others.</summary>
     public ModelKpi? Kpi { get; set; }
+
+    /// <summary>
+    /// Whether it was made for the values of a pivot table, as Excel makes "Sum of Amount" when a column is dragged there; lists of measures leave
+    /// it out, and it is hidden.
+    /// </summary>
+    public bool Implicit { get; set; }
 
     public override string ToString() => $"[{Name}]";
 }

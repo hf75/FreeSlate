@@ -1,0 +1,2 @@
+# A workbook of a project: a table made with Power Pivot.
+open external/libreoffice/sc-unit-xlsx/tdf167689_x15_namespace.xlsx
