@@ -1,0 +1,8481 @@
+# Formulas that show a cell in another kind of format (check 10).
+
+== formats None General dd.mm.yyyy m/d/yyyy hh:mm 0
+D1 number dd.mm.yyyy
+D1 45500
+D2 number dd.mm.yyyy
+D2 45400
+D3 12
+D4 7
+D5 number 0%
+D5 0.25
+D6 number #,##0.00 "€"
+D6 30
+D7 number [$$-409]#,##0.00
+D7 20
+D8 number hh:mm
+D8 0.75
+D9 number hh:mm
+D9 0.25
+D10 number dd.mm.yyyy hh:mm
+D10 45500.5
+F1 =D1-D2
+H1 number General
+H1 =D1-D2
+J1 number dd.mm.yyyy
+J1 =D1-D2
+L1 number m/d/yyyy
+L1 =D1-D2
+N1 number hh:mm
+N1 =D1-D2
+P1 number 0
+P1 =D1-D2
+F3 =D1
+H3 number General
+H3 =D1
+J3 number dd.mm.yyyy
+J3 =D1
+L3 number m/d/yyyy
+L3 =D1
+N3 number hh:mm
+N3 =D1
+P3 number 0
+P3 =D1
+F5 =D1+1
+H5 number General
+H5 =D1+1
+J5 number dd.mm.yyyy
+J5 =D1+1
+L5 number m/d/yyyy
+L5 =D1+1
+N5 number hh:mm
+N5 =D1+1
+P5 number 0
+P5 =D1+1
+F7 =D1+D2
+H7 number General
+H7 =D1+D2
+J7 number dd.mm.yyyy
+J7 =D1+D2
+L7 number m/d/yyyy
+L7 =D1+D2
+N7 number hh:mm
+N7 =D1+D2
+P7 number 0
+P7 =D1+D2
+F9 =YEAR(D1)
+H9 number General
+H9 =YEAR(D1)
+J9 number dd.mm.yyyy
+J9 =YEAR(D1)
+L9 number m/d/yyyy
+L9 =YEAR(D1)
+N9 number hh:mm
+N9 =YEAR(D1)
+P9 number 0
+P9 =YEAR(D1)
+F11 =MONTH(D1)
+H11 number General
+H11 =MONTH(D1)
+J11 number dd.mm.yyyy
+J11 =MONTH(D1)
+L11 number m/d/yyyy
+L11 =MONTH(D1)
+N11 number hh:mm
+N11 =MONTH(D1)
+P11 number 0
+P11 =MONTH(D1)
+F13 =DAY(D1)
+H13 number General
+H13 =DAY(D1)
+J13 number dd.mm.yyyy
+J13 =DAY(D1)
+L13 number m/d/yyyy
+L13 =DAY(D1)
+N13 number hh:mm
+N13 =DAY(D1)
+P13 number 0
+P13 =DAY(D1)
+F15 =HOUR(D1)
+H15 number General
+H15 =HOUR(D1)
+J15 number dd.mm.yyyy
+J15 =HOUR(D1)
+L15 number m/d/yyyy
+L15 =HOUR(D1)
+N15 number hh:mm
+N15 =HOUR(D1)
+P15 number 0
+P15 =HOUR(D1)
+F17 =WEEKDAY(D1)
+H17 number General
+H17 =WEEKDAY(D1)
+J17 number dd.mm.yyyy
+J17 =WEEKDAY(D1)
+L17 number m/d/yyyy
+L17 =WEEKDAY(D1)
+N17 number hh:mm
+N17 =WEEKDAY(D1)
+P17 number 0
+P17 =WEEKDAY(D1)
+F19 =DATEDIF(D2,D1,"d")
+H19 number General
+H19 =DATEDIF(D2,D1,"d")
+J19 number dd.mm.yyyy
+J19 =DATEDIF(D2,D1,"d")
+L19 number m/d/yyyy
+L19 =DATEDIF(D2,D1,"d")
+N19 number hh:mm
+N19 =DATEDIF(D2,D1,"d")
+P19 number 0
+P19 =DATEDIF(D2,D1,"d")
+F21 =DAYS(D1,D2)
+H21 number General
+H21 =DAYS(D1,D2)
+J21 number dd.mm.yyyy
+J21 =DAYS(D1,D2)
+L21 number m/d/yyyy
+L21 =DAYS(D1,D2)
+N21 number hh:mm
+N21 =DAYS(D1,D2)
+P21 number 0
+P21 =DAYS(D1,D2)
+F23 =NETWORKDAYS(D2,D1)
+H23 number General
+H23 =NETWORKDAYS(D2,D1)
+J23 number dd.mm.yyyy
+J23 =NETWORKDAYS(D2,D1)
+L23 number m/d/yyyy
+L23 =NETWORKDAYS(D2,D1)
+N23 number hh:mm
+N23 =NETWORKDAYS(D2,D1)
+P23 number 0
+P23 =NETWORKDAYS(D2,D1)
+F25 =COUNT(D1:D2)
+H25 number General
+H25 =COUNT(D1:D2)
+J25 number dd.mm.yyyy
+J25 =COUNT(D1:D2)
+L25 number m/d/yyyy
+L25 =COUNT(D1:D2)
+N25 number hh:mm
+N25 =COUNT(D1:D2)
+P25 number 0
+P25 =COUNT(D1:D2)
+F27 =SUM(D1:D2)
+H27 number General
+H27 =SUM(D1:D2)
+J27 number dd.mm.yyyy
+J27 =SUM(D1:D2)
+L27 number m/d/yyyy
+L27 =SUM(D1:D2)
+N27 number hh:mm
+N27 =SUM(D1:D2)
+P27 number 0
+P27 =SUM(D1:D2)
+F29 =SUM(D3:D4)
+H29 number General
+H29 =SUM(D3:D4)
+J29 number dd.mm.yyyy
+J29 =SUM(D3:D4)
+L29 number m/d/yyyy
+L29 =SUM(D3:D4)
+N29 number hh:mm
+N29 =SUM(D3:D4)
+P29 number 0
+P29 =SUM(D3:D4)
+F31 =MAX(D1:D2)
+H31 number General
+H31 =MAX(D1:D2)
+J31 number dd.mm.yyyy
+J31 =MAX(D1:D2)
+L31 number m/d/yyyy
+L31 =MAX(D1:D2)
+N31 number hh:mm
+N31 =MAX(D1:D2)
+P31 number 0
+P31 =MAX(D1:D2)
+F33 =AVERAGE(D1:D2)
+H33 number General
+H33 =AVERAGE(D1:D2)
+J33 number dd.mm.yyyy
+J33 =AVERAGE(D1:D2)
+L33 number m/d/yyyy
+L33 =AVERAGE(D1:D2)
+N33 number hh:mm
+N33 =AVERAGE(D1:D2)
+P33 number 0
+P33 =AVERAGE(D1:D2)
+F35 =DATE(2020,1,1)
+H35 number General
+H35 =DATE(2020,1,1)
+J35 number dd.mm.yyyy
+J35 =DATE(2020,1,1)
+L35 number m/d/yyyy
+L35 =DATE(2020,1,1)
+N35 number hh:mm
+N35 =DATE(2020,1,1)
+P35 number 0
+P35 =DATE(2020,1,1)
+F37 =TODAY()-D1
+H37 number General
+H37 =TODAY()-D1
+J37 number dd.mm.yyyy
+J37 =TODAY()-D1
+L37 number m/d/yyyy
+L37 =TODAY()-D1
+N37 number hh:mm
+N37 =TODAY()-D1
+P37 number 0
+P37 =TODAY()-D1
+F39 =NOW()
+H39 number General
+H39 =NOW()
+J39 number dd.mm.yyyy
+J39 =NOW()
+L39 number m/d/yyyy
+L39 =NOW()
+N39 number hh:mm
+N39 =NOW()
+P39 number 0
+P39 =NOW()
+F41 =EDATE(D1,1)
+H41 number General
+H41 =EDATE(D1,1)
+J41 number dd.mm.yyyy
+J41 =EDATE(D1,1)
+L41 number m/d/yyyy
+L41 =EDATE(D1,1)
+N41 number hh:mm
+N41 =EDATE(D1,1)
+P41 number 0
+P41 =EDATE(D1,1)
+F43 =5
+H43 number General
+H43 =5
+J43 number dd.mm.yyyy
+J43 =5
+L43 number m/d/yyyy
+L43 =5
+N43 number hh:mm
+N43 =5
+P43 number 0
+P43 =5
+F45 =5+5
+H45 number General
+H45 =5+5
+J45 number dd.mm.yyyy
+J45 =5+5
+L45 number m/d/yyyy
+L45 =5+5
+N45 number hh:mm
+N45 =5+5
+P45 number 0
+P45 =5+5
+F47 =D3
+H47 number General
+H47 =D3
+J47 number dd.mm.yyyy
+J47 =D3
+L47 number m/d/yyyy
+L47 =D3
+N47 number hh:mm
+N47 =D3
+P47 number 0
+P47 =D3
+F49 =D3*2
+H49 number General
+H49 =D3*2
+J49 number dd.mm.yyyy
+J49 =D3*2
+L49 number m/d/yyyy
+L49 =D3*2
+N49 number hh:mm
+N49 =D3*2
+P49 number 0
+P49 =D3*2
+F51 =D3-D4
+H51 number General
+H51 =D3-D4
+J51 number dd.mm.yyyy
+J51 =D3-D4
+L51 number m/d/yyyy
+L51 =D3-D4
+N51 number hh:mm
+N51 =D3-D4
+P51 number 0
+P51 =D3-D4
+F53 =D3/D4
+H53 number General
+H53 =D3/D4
+J53 number dd.mm.yyyy
+J53 =D3/D4
+L53 number m/d/yyyy
+L53 =D3/D4
+N53 number hh:mm
+N53 =D3/D4
+P53 number 0
+P53 =D3/D4
+F55 =D5
+H55 number General
+H55 =D5
+J55 number dd.mm.yyyy
+J55 =D5
+L55 number m/d/yyyy
+L55 =D5
+N55 number hh:mm
+N55 =D5
+P55 number 0
+P55 =D5
+F57 =D5*D3
+H57 number General
+H57 =D5*D3
+J57 number dd.mm.yyyy
+J57 =D5*D3
+L57 number m/d/yyyy
+L57 =D5*D3
+N57 number hh:mm
+N57 =D5*D3
+P57 number 0
+P57 =D5*D3
+F59 =D6
+H59 number General
+H59 =D6
+J59 number dd.mm.yyyy
+J59 =D6
+L59 number m/d/yyyy
+L59 =D6
+N59 number hh:mm
+N59 =D6
+P59 number 0
+P59 =D6
+F61 =D6*2
+H61 number General
+H61 =D6*2
+J61 number dd.mm.yyyy
+J61 =D6*2
+L61 number m/d/yyyy
+L61 =D6*2
+N61 number hh:mm
+N61 =D6*2
+P61 number 0
+P61 =D6*2
+F63 =D6-D7
+H63 number General
+H63 =D6-D7
+J63 number dd.mm.yyyy
+J63 =D6-D7
+L63 number m/d/yyyy
+L63 =D6-D7
+N63 number hh:mm
+N63 =D6-D7
+P63 number 0
+P63 =D6-D7
+F65 =D6/D7
+H65 number General
+H65 =D6/D7
+J65 number dd.mm.yyyy
+J65 =D6/D7
+L65 number m/d/yyyy
+L65 =D6/D7
+N65 number hh:mm
+N65 =D6/D7
+P65 number 0
+P65 =D6/D7
+F67 =D3+D6
+H67 number General
+H67 =D3+D6
+J67 number dd.mm.yyyy
+J67 =D3+D6
+L67 number m/d/yyyy
+L67 =D3+D6
+N67 number hh:mm
+N67 =D3+D6
+P67 number 0
+P67 =D3+D6
+F69 =D8
+H69 number General
+H69 =D8
+J69 number dd.mm.yyyy
+J69 =D8
+L69 number m/d/yyyy
+L69 =D8
+N69 number hh:mm
+N69 =D8
+P69 number 0
+P69 =D8
+F71 =D8-D9
+H71 number General
+H71 =D8-D9
+J71 number dd.mm.yyyy
+J71 =D8-D9
+L71 number m/d/yyyy
+L71 =D8-D9
+N71 number hh:mm
+N71 =D8-D9
+P71 number 0
+P71 =D8-D9
+F73 =D8+D9
+H73 number General
+H73 =D8+D9
+J73 number dd.mm.yyyy
+J73 =D8+D9
+L73 number m/d/yyyy
+L73 =D8+D9
+N73 number hh:mm
+N73 =D8+D9
+P73 number 0
+P73 =D8+D9
+F75 =ROWS(D1:D9)
+H75 number General
+H75 =ROWS(D1:D9)
+J75 number dd.mm.yyyy
+J75 =ROWS(D1:D9)
+L75 number m/d/yyyy
+L75 =ROWS(D1:D9)
+N75 number hh:mm
+N75 =ROWS(D1:D9)
+P75 number 0
+P75 =ROWS(D1:D9)
+F77 =LEN("abc")
+H77 number General
+H77 =LEN("abc")
+J77 number dd.mm.yyyy
+J77 =LEN("abc")
+L77 number m/d/yyyy
+L77 =LEN("abc")
+N77 number hh:mm
+N77 =LEN("abc")
+P77 number 0
+P77 =LEN("abc")
+F79 ="abc"
+H79 number General
+H79 ="abc"
+J79 number dd.mm.yyyy
+J79 ="abc"
+L79 number m/d/yyyy
+L79 ="abc"
+N79 number hh:mm
+N79 ="abc"
+P79 number 0
+P79 ="abc"
+F81 =TRUE
+H81 number General
+H81 =TRUE
+J81 number dd.mm.yyyy
+J81 =TRUE
+L81 number m/d/yyyy
+L81 =TRUE
+N81 number hh:mm
+N81 =TRUE
+P81 number 0
+P81 =TRUE
+F83 =1/0
+H83 number General
+H83 =1/0
+J83 number dd.mm.yyyy
+J83 =1/0
+L83 number m/d/yyyy
+L83 =1/0
+N83 number hh:mm
+N83 =1/0
+P83 number 0
+P83 =1/0
+F85 =-5
+H85 number General
+H85 =-5
+J85 number dd.mm.yyyy
+J85 =-5
+L85 number m/d/yyyy
+L85 =-5
+N85 number hh:mm
+N85 =-5
+P85 number 0
+P85 =-5
+F87 =-D1
+H87 number General
+H87 =-D1
+J87 number dd.mm.yyyy
+J87 =-D1
+L87 number m/d/yyyy
+L87 =-D1
+N87 number hh:mm
+N87 =-D1
+P87 number 0
+P87 =-D1
+F89 =D5-D1
+H89 number General
+H89 =D5-D1
+J89 number dd.mm.yyyy
+J89 =D5-D1
+L89 number m/d/yyyy
+L89 =D5-D1
+N89 number hh:mm
+N89 =D5-D1
+P89 number 0
+P89 =D5-D1
+F91 =VALUE("5")
+H91 number General
+H91 =VALUE("5")
+J91 number dd.mm.yyyy
+J91 =VALUE("5")
+L91 number m/d/yyyy
+L91 =VALUE("5")
+N91 number hh:mm
+N91 =VALUE("5")
+P91 number 0
+P91 =VALUE("5")
+F93 =INT(D1)
+H93 number General
+H93 =INT(D1)
+J93 number dd.mm.yyyy
+J93 =INT(D1)
+L93 number m/d/yyyy
+L93 =INT(D1)
+N93 number hh:mm
+N93 =INT(D1)
+P93 number 0
+P93 =INT(D1)
+F95 =DATEVALUE("1.1.2020")
+H95 number General
+H95 =DATEVALUE("1.1.2020")
+J95 number dd.mm.yyyy
+J95 =DATEVALUE("1.1.2020")
+L95 number m/d/yyyy
+L95 =DATEVALUE("1.1.2020")
+N95 number hh:mm
+N95 =DATEVALUE("1.1.2020")
+P95 number 0
+P95 =DATEVALUE("1.1.2020")
+F97 =TIME(1,2,3)
+H97 number General
+H97 =TIME(1,2,3)
+J97 number dd.mm.yyyy
+J97 =TIME(1,2,3)
+L97 number m/d/yyyy
+L97 =TIME(1,2,3)
+N97 number hh:mm
+N97 =TIME(1,2,3)
+P97 number 0
+P97 =TIME(1,2,3)
+F99 =D1*24
+H99 number General
+H99 =D1*24
+J99 number dd.mm.yyyy
+J99 =D1*24
+L99 number m/d/yyyy
+L99 =D1*24
+N99 number hh:mm
+N99 =D1*24
+P99 number 0
+P99 =D1*24
+F101 =D8*24
+H101 number General
+H101 =D8*24
+J101 number dd.mm.yyyy
+J101 =D8*24
+L101 number m/d/yyyy
+L101 =D8*24
+N101 number hh:mm
+N101 =D8*24
+P101 number 0
+P101 =D8*24
+F103 =D1/7
+H103 number General
+H103 =D1/7
+J103 number dd.mm.yyyy
+J103 =D1/7
+L103 number m/d/yyyy
+L103 =D1/7
+N103 number hh:mm
+N103 =D1/7
+P103 number 0
+P103 =D1/7
+F105 =DAYS360(D2,D1)
+H105 number General
+H105 =DAYS360(D2,D1)
+J105 number dd.mm.yyyy
+J105 =DAYS360(D2,D1)
+L105 number m/d/yyyy
+L105 =DAYS360(D2,D1)
+N105 number hh:mm
+N105 =DAYS360(D2,D1)
+P105 number 0
+P105 =DAYS360(D2,D1)
+F107 =YEARFRAC(D2,D1)
+H107 number General
+H107 =YEARFRAC(D2,D1)
+J107 number dd.mm.yyyy
+J107 =YEARFRAC(D2,D1)
+L107 number m/d/yyyy
+L107 =YEARFRAC(D2,D1)
+N107 number hh:mm
+N107 =YEARFRAC(D2,D1)
+P107 number 0
+P107 =YEARFRAC(D2,D1)
+F109 =COUNTIF(D1:D2,">5")
+H109 number General
+H109 =COUNTIF(D1:D2,">5")
+J109 number dd.mm.yyyy
+J109 =COUNTIF(D1:D2,">5")
+L109 number m/d/yyyy
+L109 =COUNTIF(D1:D2,">5")
+N109 number hh:mm
+N109 =COUNTIF(D1:D2,">5")
+P109 number 0
+P109 =COUNTIF(D1:D2,">5")
+F111 =MATCH(D1,D1:D2,0)
+H111 number General
+H111 =MATCH(D1,D1:D2,0)
+J111 number dd.mm.yyyy
+J111 =MATCH(D1,D1:D2,0)
+L111 number m/d/yyyy
+L111 =MATCH(D1,D1:D2,0)
+N111 number hh:mm
+N111 =MATCH(D1,D1:D2,0)
+P111 number 0
+P111 =MATCH(D1,D1:D2,0)
+F113 =IF(1,D1,0)
+H113 number General
+H113 =IF(1,D1,0)
+J113 number dd.mm.yyyy
+J113 =IF(1,D1,0)
+L113 number m/d/yyyy
+L113 =IF(1,D1,0)
+N113 number hh:mm
+N113 =IF(1,D1,0)
+P113 number 0
+P113 =IF(1,D1,0)
+F115 =IF(1,YEAR(D1),0)
+H115 number General
+H115 =IF(1,YEAR(D1),0)
+J115 number dd.mm.yyyy
+J115 =IF(1,YEAR(D1),0)
+L115 number m/d/yyyy
+L115 =IF(1,YEAR(D1),0)
+N115 number hh:mm
+N115 =IF(1,YEAR(D1),0)
+P115 number 0
+P115 =IF(1,YEAR(D1),0)
+F117 =ISOWEEKNUM(D1)
+H117 number General
+H117 =ISOWEEKNUM(D1)
+J117 number dd.mm.yyyy
+J117 =ISOWEEKNUM(D1)
+L117 number m/d/yyyy
+L117 =ISOWEEKNUM(D1)
+N117 number hh:mm
+N117 =ISOWEEKNUM(D1)
+P117 number 0
+P117 =ISOWEEKNUM(D1)
+F119 =RAND()
+H119 number General
+H119 =RAND()
+J119 number dd.mm.yyyy
+J119 =RAND()
+L119 number m/d/yyyy
+L119 =RAND()
+N119 number hh:mm
+N119 =RAND()
+P119 number 0
+P119 =RAND()
+F121 =ROW()
+H121 number General
+H121 =ROW()
+J121 number dd.mm.yyyy
+J121 =ROW()
+L121 number m/d/yyyy
+L121 =ROW()
+N121 number hh:mm
+N121 =ROW()
+P121 number 0
+P121 =ROW()
+F123 =D1-D2+1
+H123 number General
+H123 =D1-D2+1
+J123 number dd.mm.yyyy
+J123 =D1-D2+1
+L123 number m/d/yyyy
+L123 =D1-D2+1
+N123 number hh:mm
+N123 =D1-D2+1
+P123 number 0
+P123 =D1-D2+1
+F125 =(D1-D2)*24
+H125 number General
+H125 =(D1-D2)*24
+J125 number dd.mm.yyyy
+J125 =(D1-D2)*24
+L125 number m/d/yyyy
+L125 =(D1-D2)*24
+N125 number hh:mm
+N125 =(D1-D2)*24
+P125 number 0
+P125 =(D1-D2)*24
+F127 =ROUND(D1-D2,0)
+H127 number General
+H127 =ROUND(D1-D2,0)
+J127 number dd.mm.yyyy
+J127 =ROUND(D1-D2,0)
+L127 number m/d/yyyy
+L127 =ROUND(D1-D2,0)
+N127 number hh:mm
+N127 =ROUND(D1-D2,0)
+P127 number 0
+P127 =ROUND(D1-D2,0)
+F129 =ABS(D1-D2)
+H129 number General
+H129 =ABS(D1-D2)
+J129 number dd.mm.yyyy
+J129 =ABS(D1-D2)
+L129 number m/d/yyyy
+L129 =ABS(D1-D2)
+N129 number hh:mm
+N129 =ABS(D1-D2)
+P129 number 0
+P129 =ABS(D1-D2)
+F131 =D10
+H131 number General
+H131 =D10
+J131 number dd.mm.yyyy
+J131 =D10
+L131 number m/d/yyyy
+L131 =D10
+N131 number hh:mm
+N131 =D10
+P131 number 0
+P131 =D10
+F133 =D10*2
+H133 number General
+H133 =D10*2
+J133 number dd.mm.yyyy
+J133 =D10*2
+L133 number m/d/yyyy
+L133 =D10*2
+N133 number hh:mm
+N133 =D10*2
+P133 number 0
+P133 =D10*2
+F135 =D10-D1
+H135 number General
+H135 =D10-D1
+J135 number dd.mm.yyyy
+J135 =D10-D1
+L135 number m/d/yyyy
+L135 =D10-D1
+N135 number hh:mm
+N135 =D10-D1
+P135 number 0
+P135 =D10-D1
+F137 =D1-D10
+H137 number General
+H137 =D1-D10
+J137 number dd.mm.yyyy
+J137 =D1-D10
+L137 number m/d/yyyy
+L137 =D1-D10
+N137 number hh:mm
+N137 =D1-D10
+P137 number 0
+P137 =D1-D10
+? F1:P138
+> P3:10 F25:5 H25:5 J25:5 L25:5 N25:5 P25:5 F27:5 H27:5 J27:5 L27:5 N27:5 P27:5 F29:5 H29:5 J29:5 L29:5 N29:5 P29:5 F31:5 H31:5 J31:5 L31:5 N31:5 P31:5 F33:5 H33:5 J33:5 L33:5 N33:5 P33:5 J47:10 L47:10 N47:10 J55:10 N55:10 J59:10 L59:10 N59:10 P69:10 F75:5 H75:5 J75:5 L75:5 N75:5 P75:5 F83:1 H83:1 J83:1 L83:1 N83:1 P83:1 P87:10 F109:5 H109:5 J109:5 L109:5 N109:5 P109:5 F111:5 H111:5 J111:5 L111:5 N111:5 P111:5 P131:10
+
+== formats 0.00 #,##0.00 0% 0.00% #,##0.00 "€" [$$-409]#,##0.00
+D1 number dd.mm.yyyy
+D1 45500
+D2 number dd.mm.yyyy
+D2 45400
+D3 12
+D4 7
+D5 number 0%
+D5 0.25
+D6 number #,##0.00 "€"
+D6 30
+D7 number [$$-409]#,##0.00
+D7 20
+D8 number hh:mm
+D8 0.75
+D9 number hh:mm
+D9 0.25
+D10 number dd.mm.yyyy hh:mm
+D10 45500.5
+F1 number 0.00
+F1 =D1-D2
+H1 number #,##0.00
+H1 =D1-D2
+J1 number 0%
+J1 =D1-D2
+L1 number 0.00%
+L1 =D1-D2
+N1 number #,##0.00 "€"
+N1 =D1-D2
+P1 number [$$-409]#,##0.00
+P1 =D1-D2
+F3 number 0.00
+F3 =D1
+H3 number #,##0.00
+H3 =D1
+J3 number 0%
+J3 =D1
+L3 number 0.00%
+L3 =D1
+N3 number #,##0.00 "€"
+N3 =D1
+P3 number [$$-409]#,##0.00
+P3 =D1
+F5 number 0.00
+F5 =D1+1
+H5 number #,##0.00
+H5 =D1+1
+J5 number 0%
+J5 =D1+1
+L5 number 0.00%
+L5 =D1+1
+N5 number #,##0.00 "€"
+N5 =D1+1
+P5 number [$$-409]#,##0.00
+P5 =D1+1
+F7 number 0.00
+F7 =D1+D2
+H7 number #,##0.00
+H7 =D1+D2
+J7 number 0%
+J7 =D1+D2
+L7 number 0.00%
+L7 =D1+D2
+N7 number #,##0.00 "€"
+N7 =D1+D2
+P7 number [$$-409]#,##0.00
+P7 =D1+D2
+F9 number 0.00
+F9 =YEAR(D1)
+H9 number #,##0.00
+H9 =YEAR(D1)
+J9 number 0%
+J9 =YEAR(D1)
+L9 number 0.00%
+L9 =YEAR(D1)
+N9 number #,##0.00 "€"
+N9 =YEAR(D1)
+P9 number [$$-409]#,##0.00
+P9 =YEAR(D1)
+F11 number 0.00
+F11 =MONTH(D1)
+H11 number #,##0.00
+H11 =MONTH(D1)
+J11 number 0%
+J11 =MONTH(D1)
+L11 number 0.00%
+L11 =MONTH(D1)
+N11 number #,##0.00 "€"
+N11 =MONTH(D1)
+P11 number [$$-409]#,##0.00
+P11 =MONTH(D1)
+F13 number 0.00
+F13 =DAY(D1)
+H13 number #,##0.00
+H13 =DAY(D1)
+J13 number 0%
+J13 =DAY(D1)
+L13 number 0.00%
+L13 =DAY(D1)
+N13 number #,##0.00 "€"
+N13 =DAY(D1)
+P13 number [$$-409]#,##0.00
+P13 =DAY(D1)
+F15 number 0.00
+F15 =HOUR(D1)
+H15 number #,##0.00
+H15 =HOUR(D1)
+J15 number 0%
+J15 =HOUR(D1)
+L15 number 0.00%
+L15 =HOUR(D1)
+N15 number #,##0.00 "€"
+N15 =HOUR(D1)
+P15 number [$$-409]#,##0.00
+P15 =HOUR(D1)
+F17 number 0.00
+F17 =WEEKDAY(D1)
+H17 number #,##0.00
+H17 =WEEKDAY(D1)
+J17 number 0%
+J17 =WEEKDAY(D1)
+L17 number 0.00%
+L17 =WEEKDAY(D1)
+N17 number #,##0.00 "€"
+N17 =WEEKDAY(D1)
+P17 number [$$-409]#,##0.00
+P17 =WEEKDAY(D1)
+F19 number 0.00
+F19 =DATEDIF(D2,D1,"d")
+H19 number #,##0.00
+H19 =DATEDIF(D2,D1,"d")
+J19 number 0%
+J19 =DATEDIF(D2,D1,"d")
+L19 number 0.00%
+L19 =DATEDIF(D2,D1,"d")
+N19 number #,##0.00 "€"
+N19 =DATEDIF(D2,D1,"d")
+P19 number [$$-409]#,##0.00
+P19 =DATEDIF(D2,D1,"d")
+F21 number 0.00
+F21 =DAYS(D1,D2)
+H21 number #,##0.00
+H21 =DAYS(D1,D2)
+J21 number 0%
+J21 =DAYS(D1,D2)
+L21 number 0.00%
+L21 =DAYS(D1,D2)
+N21 number #,##0.00 "€"
+N21 =DAYS(D1,D2)
+P21 number [$$-409]#,##0.00
+P21 =DAYS(D1,D2)
+F23 number 0.00
+F23 =NETWORKDAYS(D2,D1)
+H23 number #,##0.00
+H23 =NETWORKDAYS(D2,D1)
+J23 number 0%
+J23 =NETWORKDAYS(D2,D1)
+L23 number 0.00%
+L23 =NETWORKDAYS(D2,D1)
+N23 number #,##0.00 "€"
+N23 =NETWORKDAYS(D2,D1)
+P23 number [$$-409]#,##0.00
+P23 =NETWORKDAYS(D2,D1)
+F25 number 0.00
+F25 =COUNT(D1:D2)
+H25 number #,##0.00
+H25 =COUNT(D1:D2)
+J25 number 0%
+J25 =COUNT(D1:D2)
+L25 number 0.00%
+L25 =COUNT(D1:D2)
+N25 number #,##0.00 "€"
+N25 =COUNT(D1:D2)
+P25 number [$$-409]#,##0.00
+P25 =COUNT(D1:D2)
+F27 number 0.00
+F27 =SUM(D1:D2)
+H27 number #,##0.00
+H27 =SUM(D1:D2)
+J27 number 0%
+J27 =SUM(D1:D2)
+L27 number 0.00%
+L27 =SUM(D1:D2)
+N27 number #,##0.00 "€"
+N27 =SUM(D1:D2)
+P27 number [$$-409]#,##0.00
+P27 =SUM(D1:D2)
+F29 number 0.00
+F29 =SUM(D3:D4)
+H29 number #,##0.00
+H29 =SUM(D3:D4)
+J29 number 0%
+J29 =SUM(D3:D4)
+L29 number 0.00%
+L29 =SUM(D3:D4)
+N29 number #,##0.00 "€"
+N29 =SUM(D3:D4)
+P29 number [$$-409]#,##0.00
+P29 =SUM(D3:D4)
+F31 number 0.00
+F31 =MAX(D1:D2)
+H31 number #,##0.00
+H31 =MAX(D1:D2)
+J31 number 0%
+J31 =MAX(D1:D2)
+L31 number 0.00%
+L31 =MAX(D1:D2)
+N31 number #,##0.00 "€"
+N31 =MAX(D1:D2)
+P31 number [$$-409]#,##0.00
+P31 =MAX(D1:D2)
+F33 number 0.00
+F33 =AVERAGE(D1:D2)
+H33 number #,##0.00
+H33 =AVERAGE(D1:D2)
+J33 number 0%
+J33 =AVERAGE(D1:D2)
+L33 number 0.00%
+L33 =AVERAGE(D1:D2)
+N33 number #,##0.00 "€"
+N33 =AVERAGE(D1:D2)
+P33 number [$$-409]#,##0.00
+P33 =AVERAGE(D1:D2)
+F35 number 0.00
+F35 =DATE(2020,1,1)
+H35 number #,##0.00
+H35 =DATE(2020,1,1)
+J35 number 0%
+J35 =DATE(2020,1,1)
+L35 number 0.00%
+L35 =DATE(2020,1,1)
+N35 number #,##0.00 "€"
+N35 =DATE(2020,1,1)
+P35 number [$$-409]#,##0.00
+P35 =DATE(2020,1,1)
+F37 number 0.00
+F37 =TODAY()-D1
+H37 number #,##0.00
+H37 =TODAY()-D1
+J37 number 0%
+J37 =TODAY()-D1
+L37 number 0.00%
+L37 =TODAY()-D1
+N37 number #,##0.00 "€"
+N37 =TODAY()-D1
+P37 number [$$-409]#,##0.00
+P37 =TODAY()-D1
+F39 number 0.00
+F39 =NOW()
+H39 number #,##0.00
+H39 =NOW()
+J39 number 0%
+J39 =NOW()
+L39 number 0.00%
+L39 =NOW()
+N39 number #,##0.00 "€"
+N39 =NOW()
+P39 number [$$-409]#,##0.00
+P39 =NOW()
+F41 number 0.00
+F41 =EDATE(D1,1)
+H41 number #,##0.00
+H41 =EDATE(D1,1)
+J41 number 0%
+J41 =EDATE(D1,1)
+L41 number 0.00%
+L41 =EDATE(D1,1)
+N41 number #,##0.00 "€"
+N41 =EDATE(D1,1)
+P41 number [$$-409]#,##0.00
+P41 =EDATE(D1,1)
+F43 number 0.00
+F43 =5
+H43 number #,##0.00
+H43 =5
+J43 number 0%
+J43 =5
+L43 number 0.00%
+L43 =5
+N43 number #,##0.00 "€"
+N43 =5
+P43 number [$$-409]#,##0.00
+P43 =5
+F45 number 0.00
+F45 =5+5
+H45 number #,##0.00
+H45 =5+5
+J45 number 0%
+J45 =5+5
+L45 number 0.00%
+L45 =5+5
+N45 number #,##0.00 "€"
+N45 =5+5
+P45 number [$$-409]#,##0.00
+P45 =5+5
+F47 number 0.00
+F47 =D3
+H47 number #,##0.00
+H47 =D3
+J47 number 0%
+J47 =D3
+L47 number 0.00%
+L47 =D3
+N47 number #,##0.00 "€"
+N47 =D3
+P47 number [$$-409]#,##0.00
+P47 =D3
+F49 number 0.00
+F49 =D3*2
+H49 number #,##0.00
+H49 =D3*2
+J49 number 0%
+J49 =D3*2
+L49 number 0.00%
+L49 =D3*2
+N49 number #,##0.00 "€"
+N49 =D3*2
+P49 number [$$-409]#,##0.00
+P49 =D3*2
+F51 number 0.00
+F51 =D3-D4
+H51 number #,##0.00
+H51 =D3-D4
+J51 number 0%
+J51 =D3-D4
+L51 number 0.00%
+L51 =D3-D4
+N51 number #,##0.00 "€"
+N51 =D3-D4
+P51 number [$$-409]#,##0.00
+P51 =D3-D4
+F53 number 0.00
+F53 =D3/D4
+H53 number #,##0.00
+H53 =D3/D4
+J53 number 0%
+J53 =D3/D4
+L53 number 0.00%
+L53 =D3/D4
+N53 number #,##0.00 "€"
+N53 =D3/D4
+P53 number [$$-409]#,##0.00
+P53 =D3/D4
+F55 number 0.00
+F55 =D5
+H55 number #,##0.00
+H55 =D5
+J55 number 0%
+J55 =D5
+L55 number 0.00%
+L55 =D5
+N55 number #,##0.00 "€"
+N55 =D5
+P55 number [$$-409]#,##0.00
+P55 =D5
+F57 number 0.00
+F57 =D5*D3
+H57 number #,##0.00
+H57 =D5*D3
+J57 number 0%
+J57 =D5*D3
+L57 number 0.00%
+L57 =D5*D3
+N57 number #,##0.00 "€"
+N57 =D5*D3
+P57 number [$$-409]#,##0.00
+P57 =D5*D3
+F59 number 0.00
+F59 =D6
+H59 number #,##0.00
+H59 =D6
+J59 number 0%
+J59 =D6
+L59 number 0.00%
+L59 =D6
+N59 number #,##0.00 "€"
+N59 =D6
+P59 number [$$-409]#,##0.00
+P59 =D6
+F61 number 0.00
+F61 =D6*2
+H61 number #,##0.00
+H61 =D6*2
+J61 number 0%
+J61 =D6*2
+L61 number 0.00%
+L61 =D6*2
+N61 number #,##0.00 "€"
+N61 =D6*2
+P61 number [$$-409]#,##0.00
+P61 =D6*2
+F63 number 0.00
+F63 =D6-D7
+H63 number #,##0.00
+H63 =D6-D7
+J63 number 0%
+J63 =D6-D7
+L63 number 0.00%
+L63 =D6-D7
+N63 number #,##0.00 "€"
+N63 =D6-D7
+P63 number [$$-409]#,##0.00
+P63 =D6-D7
+F65 number 0.00
+F65 =D6/D7
+H65 number #,##0.00
+H65 =D6/D7
+J65 number 0%
+J65 =D6/D7
+L65 number 0.00%
+L65 =D6/D7
+N65 number #,##0.00 "€"
+N65 =D6/D7
+P65 number [$$-409]#,##0.00
+P65 =D6/D7
+F67 number 0.00
+F67 =D3+D6
+H67 number #,##0.00
+H67 =D3+D6
+J67 number 0%
+J67 =D3+D6
+L67 number 0.00%
+L67 =D3+D6
+N67 number #,##0.00 "€"
+N67 =D3+D6
+P67 number [$$-409]#,##0.00
+P67 =D3+D6
+F69 number 0.00
+F69 =D8
+H69 number #,##0.00
+H69 =D8
+J69 number 0%
+J69 =D8
+L69 number 0.00%
+L69 =D8
+N69 number #,##0.00 "€"
+N69 =D8
+P69 number [$$-409]#,##0.00
+P69 =D8
+F71 number 0.00
+F71 =D8-D9
+H71 number #,##0.00
+H71 =D8-D9
+J71 number 0%
+J71 =D8-D9
+L71 number 0.00%
+L71 =D8-D9
+N71 number #,##0.00 "€"
+N71 =D8-D9
+P71 number [$$-409]#,##0.00
+P71 =D8-D9
+F73 number 0.00
+F73 =D8+D9
+H73 number #,##0.00
+H73 =D8+D9
+J73 number 0%
+J73 =D8+D9
+L73 number 0.00%
+L73 =D8+D9
+N73 number #,##0.00 "€"
+N73 =D8+D9
+P73 number [$$-409]#,##0.00
+P73 =D8+D9
+F75 number 0.00
+F75 =ROWS(D1:D9)
+H75 number #,##0.00
+H75 =ROWS(D1:D9)
+J75 number 0%
+J75 =ROWS(D1:D9)
+L75 number 0.00%
+L75 =ROWS(D1:D9)
+N75 number #,##0.00 "€"
+N75 =ROWS(D1:D9)
+P75 number [$$-409]#,##0.00
+P75 =ROWS(D1:D9)
+F77 number 0.00
+F77 =LEN("abc")
+H77 number #,##0.00
+H77 =LEN("abc")
+J77 number 0%
+J77 =LEN("abc")
+L77 number 0.00%
+L77 =LEN("abc")
+N77 number #,##0.00 "€"
+N77 =LEN("abc")
+P77 number [$$-409]#,##0.00
+P77 =LEN("abc")
+F79 number 0.00
+F79 ="abc"
+H79 number #,##0.00
+H79 ="abc"
+J79 number 0%
+J79 ="abc"
+L79 number 0.00%
+L79 ="abc"
+N79 number #,##0.00 "€"
+N79 ="abc"
+P79 number [$$-409]#,##0.00
+P79 ="abc"
+F81 number 0.00
+F81 =TRUE
+H81 number #,##0.00
+H81 =TRUE
+J81 number 0%
+J81 =TRUE
+L81 number 0.00%
+L81 =TRUE
+N81 number #,##0.00 "€"
+N81 =TRUE
+P81 number [$$-409]#,##0.00
+P81 =TRUE
+F83 number 0.00
+F83 =1/0
+H83 number #,##0.00
+H83 =1/0
+J83 number 0%
+J83 =1/0
+L83 number 0.00%
+L83 =1/0
+N83 number #,##0.00 "€"
+N83 =1/0
+P83 number [$$-409]#,##0.00
+P83 =1/0
+F85 number 0.00
+F85 =-5
+H85 number #,##0.00
+H85 =-5
+J85 number 0%
+J85 =-5
+L85 number 0.00%
+L85 =-5
+N85 number #,##0.00 "€"
+N85 =-5
+P85 number [$$-409]#,##0.00
+P85 =-5
+F87 number 0.00
+F87 =-D1
+H87 number #,##0.00
+H87 =-D1
+J87 number 0%
+J87 =-D1
+L87 number 0.00%
+L87 =-D1
+N87 number #,##0.00 "€"
+N87 =-D1
+P87 number [$$-409]#,##0.00
+P87 =-D1
+F89 number 0.00
+F89 =D5-D1
+H89 number #,##0.00
+H89 =D5-D1
+J89 number 0%
+J89 =D5-D1
+L89 number 0.00%
+L89 =D5-D1
+N89 number #,##0.00 "€"
+N89 =D5-D1
+P89 number [$$-409]#,##0.00
+P89 =D5-D1
+F91 number 0.00
+F91 =VALUE("5")
+H91 number #,##0.00
+H91 =VALUE("5")
+J91 number 0%
+J91 =VALUE("5")
+L91 number 0.00%
+L91 =VALUE("5")
+N91 number #,##0.00 "€"
+N91 =VALUE("5")
+P91 number [$$-409]#,##0.00
+P91 =VALUE("5")
+F93 number 0.00
+F93 =INT(D1)
+H93 number #,##0.00
+H93 =INT(D1)
+J93 number 0%
+J93 =INT(D1)
+L93 number 0.00%
+L93 =INT(D1)
+N93 number #,##0.00 "€"
+N93 =INT(D1)
+P93 number [$$-409]#,##0.00
+P93 =INT(D1)
+F95 number 0.00
+F95 =DATEVALUE("1.1.2020")
+H95 number #,##0.00
+H95 =DATEVALUE("1.1.2020")
+J95 number 0%
+J95 =DATEVALUE("1.1.2020")
+L95 number 0.00%
+L95 =DATEVALUE("1.1.2020")
+N95 number #,##0.00 "€"
+N95 =DATEVALUE("1.1.2020")
+P95 number [$$-409]#,##0.00
+P95 =DATEVALUE("1.1.2020")
+F97 number 0.00
+F97 =TIME(1,2,3)
+H97 number #,##0.00
+H97 =TIME(1,2,3)
+J97 number 0%
+J97 =TIME(1,2,3)
+L97 number 0.00%
+L97 =TIME(1,2,3)
+N97 number #,##0.00 "€"
+N97 =TIME(1,2,3)
+P97 number [$$-409]#,##0.00
+P97 =TIME(1,2,3)
+F99 number 0.00
+F99 =D1*24
+H99 number #,##0.00
+H99 =D1*24
+J99 number 0%
+J99 =D1*24
+L99 number 0.00%
+L99 =D1*24
+N99 number #,##0.00 "€"
+N99 =D1*24
+P99 number [$$-409]#,##0.00
+P99 =D1*24
+F101 number 0.00
+F101 =D8*24
+H101 number #,##0.00
+H101 =D8*24
+J101 number 0%
+J101 =D8*24
+L101 number 0.00%
+L101 =D8*24
+N101 number #,##0.00 "€"
+N101 =D8*24
+P101 number [$$-409]#,##0.00
+P101 =D8*24
+F103 number 0.00
+F103 =D1/7
+H103 number #,##0.00
+H103 =D1/7
+J103 number 0%
+J103 =D1/7
+L103 number 0.00%
+L103 =D1/7
+N103 number #,##0.00 "€"
+N103 =D1/7
+P103 number [$$-409]#,##0.00
+P103 =D1/7
+F105 number 0.00
+F105 =DAYS360(D2,D1)
+H105 number #,##0.00
+H105 =DAYS360(D2,D1)
+J105 number 0%
+J105 =DAYS360(D2,D1)
+L105 number 0.00%
+L105 =DAYS360(D2,D1)
+N105 number #,##0.00 "€"
+N105 =DAYS360(D2,D1)
+P105 number [$$-409]#,##0.00
+P105 =DAYS360(D2,D1)
+F107 number 0.00
+F107 =YEARFRAC(D2,D1)
+H107 number #,##0.00
+H107 =YEARFRAC(D2,D1)
+J107 number 0%
+J107 =YEARFRAC(D2,D1)
+L107 number 0.00%
+L107 =YEARFRAC(D2,D1)
+N107 number #,##0.00 "€"
+N107 =YEARFRAC(D2,D1)
+P107 number [$$-409]#,##0.00
+P107 =YEARFRAC(D2,D1)
+F109 number 0.00
+F109 =COUNTIF(D1:D2,">5")
+H109 number #,##0.00
+H109 =COUNTIF(D1:D2,">5")
+J109 number 0%
+J109 =COUNTIF(D1:D2,">5")
+L109 number 0.00%
+L109 =COUNTIF(D1:D2,">5")
+N109 number #,##0.00 "€"
+N109 =COUNTIF(D1:D2,">5")
+P109 number [$$-409]#,##0.00
+P109 =COUNTIF(D1:D2,">5")
+F111 number 0.00
+F111 =MATCH(D1,D1:D2,0)
+H111 number #,##0.00
+H111 =MATCH(D1,D1:D2,0)
+J111 number 0%
+J111 =MATCH(D1,D1:D2,0)
+L111 number 0.00%
+L111 =MATCH(D1,D1:D2,0)
+N111 number #,##0.00 "€"
+N111 =MATCH(D1,D1:D2,0)
+P111 number [$$-409]#,##0.00
+P111 =MATCH(D1,D1:D2,0)
+F113 number 0.00
+F113 =IF(1,D1,0)
+H113 number #,##0.00
+H113 =IF(1,D1,0)
+J113 number 0%
+J113 =IF(1,D1,0)
+L113 number 0.00%
+L113 =IF(1,D1,0)
+N113 number #,##0.00 "€"
+N113 =IF(1,D1,0)
+P113 number [$$-409]#,##0.00
+P113 =IF(1,D1,0)
+F115 number 0.00
+F115 =IF(1,YEAR(D1),0)
+H115 number #,##0.00
+H115 =IF(1,YEAR(D1),0)
+J115 number 0%
+J115 =IF(1,YEAR(D1),0)
+L115 number 0.00%
+L115 =IF(1,YEAR(D1),0)
+N115 number #,##0.00 "€"
+N115 =IF(1,YEAR(D1),0)
+P115 number [$$-409]#,##0.00
+P115 =IF(1,YEAR(D1),0)
+F117 number 0.00
+F117 =ISOWEEKNUM(D1)
+H117 number #,##0.00
+H117 =ISOWEEKNUM(D1)
+J117 number 0%
+J117 =ISOWEEKNUM(D1)
+L117 number 0.00%
+L117 =ISOWEEKNUM(D1)
+N117 number #,##0.00 "€"
+N117 =ISOWEEKNUM(D1)
+P117 number [$$-409]#,##0.00
+P117 =ISOWEEKNUM(D1)
+F119 number 0.00
+F119 =RAND()
+H119 number #,##0.00
+H119 =RAND()
+J119 number 0%
+J119 =RAND()
+L119 number 0.00%
+L119 =RAND()
+N119 number #,##0.00 "€"
+N119 =RAND()
+P119 number [$$-409]#,##0.00
+P119 =RAND()
+F121 number 0.00
+F121 =ROW()
+H121 number #,##0.00
+H121 =ROW()
+J121 number 0%
+J121 =ROW()
+L121 number 0.00%
+L121 =ROW()
+N121 number #,##0.00 "€"
+N121 =ROW()
+P121 number [$$-409]#,##0.00
+P121 =ROW()
+F123 number 0.00
+F123 =D1-D2+1
+H123 number #,##0.00
+H123 =D1-D2+1
+J123 number 0%
+J123 =D1-D2+1
+L123 number 0.00%
+L123 =D1-D2+1
+N123 number #,##0.00 "€"
+N123 =D1-D2+1
+P123 number [$$-409]#,##0.00
+P123 =D1-D2+1
+F125 number 0.00
+F125 =(D1-D2)*24
+H125 number #,##0.00
+H125 =(D1-D2)*24
+J125 number 0%
+J125 =(D1-D2)*24
+L125 number 0.00%
+L125 =(D1-D2)*24
+N125 number #,##0.00 "€"
+N125 =(D1-D2)*24
+P125 number [$$-409]#,##0.00
+P125 =(D1-D2)*24
+F127 number 0.00
+F127 =ROUND(D1-D2,0)
+H127 number #,##0.00
+H127 =ROUND(D1-D2,0)
+J127 number 0%
+J127 =ROUND(D1-D2,0)
+L127 number 0.00%
+L127 =ROUND(D1-D2,0)
+N127 number #,##0.00 "€"
+N127 =ROUND(D1-D2,0)
+P127 number [$$-409]#,##0.00
+P127 =ROUND(D1-D2,0)
+F129 number 0.00
+F129 =ABS(D1-D2)
+H129 number #,##0.00
+H129 =ABS(D1-D2)
+J129 number 0%
+J129 =ABS(D1-D2)
+L129 number 0.00%
+L129 =ABS(D1-D2)
+N129 number #,##0.00 "€"
+N129 =ABS(D1-D2)
+P129 number [$$-409]#,##0.00
+P129 =ABS(D1-D2)
+F131 number 0.00
+F131 =D10
+H131 number #,##0.00
+H131 =D10
+J131 number 0%
+J131 =D10
+L131 number 0.00%
+L131 =D10
+N131 number #,##0.00 "€"
+N131 =D10
+P131 number [$$-409]#,##0.00
+P131 =D10
+F133 number 0.00
+F133 =D10*2
+H133 number #,##0.00
+H133 =D10*2
+J133 number 0%
+J133 =D10*2
+L133 number 0.00%
+L133 =D10*2
+N133 number #,##0.00 "€"
+N133 =D10*2
+P133 number [$$-409]#,##0.00
+P133 =D10*2
+F135 number 0.00
+F135 =D10-D1
+H135 number #,##0.00
+H135 =D10-D1
+J135 number 0%
+J135 =D10-D1
+L135 number 0.00%
+L135 =D10-D1
+N135 number #,##0.00 "€"
+N135 =D10-D1
+P135 number [$$-409]#,##0.00
+P135 =D10-D1
+F137 number 0.00
+F137 =D1-D10
+H137 number #,##0.00
+H137 =D1-D10
+J137 number 0%
+J137 =D1-D10
+L137 number 0.00%
+L137 =D1-D10
+N137 number #,##0.00 "€"
+N137 =D1-D10
+P137 number [$$-409]#,##0.00
+P137 =D1-D10
+? F1:P138
+> F3:10 H3:10 N3:10 P3:10 F25:5 H25:5 J25:5 L25:5 N25:5 P25:5 F27:5 H27:5 J27:5 L27:5 N27:5 P27:5 F29:5 H29:5 J29:5 L29:5 N29:5 P29:5 F31:5 H31:5 J31:5 L31:5 N31:5 P31:5 F33:5 H33:5 J33:5 L33:5 N33:5 P33:5 F69:10 H69:10 N69:10 P69:10 F75:5 H75:5 J75:5 L75:5 N75:5 P75:5 F83:1 H83:1 J83:1 L83:1 N83:1 P83:1 F87:10 H87:10 N87:10 P87:10 F109:5 H109:5 J109:5 L109:5 N109:5 P109:5 F111:5 H111:5 J111:5 L111:5 N111:5 P111:5 F131:10 H131:10 N131:10 P131:10
+
+== formats @ [h]:mm 0.00E+00 # ?/? mmm yy yyyy
+D1 number dd.mm.yyyy
+D1 45500
+D2 number dd.mm.yyyy
+D2 45400
+D3 12
+D4 7
+D5 number 0%
+D5 0.25
+D6 number #,##0.00 "€"
+D6 30
+D7 number [$$-409]#,##0.00
+D7 20
+D8 number hh:mm
+D8 0.75
+D9 number hh:mm
+D9 0.25
+D10 number dd.mm.yyyy hh:mm
+D10 45500.5
+F1 number @
+F1 =D1-D2
+H1 number [h]:mm
+H1 =D1-D2
+J1 number 0.00E+00
+J1 =D1-D2
+L1 number # ?/?
+L1 =D1-D2
+N1 number mmm yy
+N1 =D1-D2
+P1 number yyyy
+P1 =D1-D2
+F3 number @
+F3 =D1
+H3 number [h]:mm
+H3 =D1
+J3 number 0.00E+00
+J3 =D1
+L3 number # ?/?
+L3 =D1
+N3 number mmm yy
+N3 =D1
+P3 number yyyy
+P3 =D1
+F5 number @
+F5 =D1+1
+H5 number [h]:mm
+H5 =D1+1
+J5 number 0.00E+00
+J5 =D1+1
+L5 number # ?/?
+L5 =D1+1
+N5 number mmm yy
+N5 =D1+1
+P5 number yyyy
+P5 =D1+1
+F7 number @
+F7 =D1+D2
+H7 number [h]:mm
+H7 =D1+D2
+J7 number 0.00E+00
+J7 =D1+D2
+L7 number # ?/?
+L7 =D1+D2
+N7 number mmm yy
+N7 =D1+D2
+P7 number yyyy
+P7 =D1+D2
+F9 number @
+F9 =YEAR(D1)
+H9 number [h]:mm
+H9 =YEAR(D1)
+J9 number 0.00E+00
+J9 =YEAR(D1)
+L9 number # ?/?
+L9 =YEAR(D1)
+N9 number mmm yy
+N9 =YEAR(D1)
+P9 number yyyy
+P9 =YEAR(D1)
+F11 number @
+F11 =MONTH(D1)
+H11 number [h]:mm
+H11 =MONTH(D1)
+J11 number 0.00E+00
+J11 =MONTH(D1)
+L11 number # ?/?
+L11 =MONTH(D1)
+N11 number mmm yy
+N11 =MONTH(D1)
+P11 number yyyy
+P11 =MONTH(D1)
+F13 number @
+F13 =DAY(D1)
+H13 number [h]:mm
+H13 =DAY(D1)
+J13 number 0.00E+00
+J13 =DAY(D1)
+L13 number # ?/?
+L13 =DAY(D1)
+N13 number mmm yy
+N13 =DAY(D1)
+P13 number yyyy
+P13 =DAY(D1)
+F15 number @
+F15 =HOUR(D1)
+H15 number [h]:mm
+H15 =HOUR(D1)
+J15 number 0.00E+00
+J15 =HOUR(D1)
+L15 number # ?/?
+L15 =HOUR(D1)
+N15 number mmm yy
+N15 =HOUR(D1)
+P15 number yyyy
+P15 =HOUR(D1)
+F17 number @
+F17 =WEEKDAY(D1)
+H17 number [h]:mm
+H17 =WEEKDAY(D1)
+J17 number 0.00E+00
+J17 =WEEKDAY(D1)
+L17 number # ?/?
+L17 =WEEKDAY(D1)
+N17 number mmm yy
+N17 =WEEKDAY(D1)
+P17 number yyyy
+P17 =WEEKDAY(D1)
+F19 number @
+F19 =DATEDIF(D2,D1,"d")
+H19 number [h]:mm
+H19 =DATEDIF(D2,D1,"d")
+J19 number 0.00E+00
+J19 =DATEDIF(D2,D1,"d")
+L19 number # ?/?
+L19 =DATEDIF(D2,D1,"d")
+N19 number mmm yy
+N19 =DATEDIF(D2,D1,"d")
+P19 number yyyy
+P19 =DATEDIF(D2,D1,"d")
+F21 number @
+F21 =DAYS(D1,D2)
+H21 number [h]:mm
+H21 =DAYS(D1,D2)
+J21 number 0.00E+00
+J21 =DAYS(D1,D2)
+L21 number # ?/?
+L21 =DAYS(D1,D2)
+N21 number mmm yy
+N21 =DAYS(D1,D2)
+P21 number yyyy
+P21 =DAYS(D1,D2)
+F23 number @
+F23 =NETWORKDAYS(D2,D1)
+H23 number [h]:mm
+H23 =NETWORKDAYS(D2,D1)
+J23 number 0.00E+00
+J23 =NETWORKDAYS(D2,D1)
+L23 number # ?/?
+L23 =NETWORKDAYS(D2,D1)
+N23 number mmm yy
+N23 =NETWORKDAYS(D2,D1)
+P23 number yyyy
+P23 =NETWORKDAYS(D2,D1)
+F25 number @
+F25 =COUNT(D1:D2)
+H25 number [h]:mm
+H25 =COUNT(D1:D2)
+J25 number 0.00E+00
+J25 =COUNT(D1:D2)
+L25 number # ?/?
+L25 =COUNT(D1:D2)
+N25 number mmm yy
+N25 =COUNT(D1:D2)
+P25 number yyyy
+P25 =COUNT(D1:D2)
+F27 number @
+F27 =SUM(D1:D2)
+H27 number [h]:mm
+H27 =SUM(D1:D2)
+J27 number 0.00E+00
+J27 =SUM(D1:D2)
+L27 number # ?/?
+L27 =SUM(D1:D2)
+N27 number mmm yy
+N27 =SUM(D1:D2)
+P27 number yyyy
+P27 =SUM(D1:D2)
+F29 number @
+F29 =SUM(D3:D4)
+H29 number [h]:mm
+H29 =SUM(D3:D4)
+J29 number 0.00E+00
+J29 =SUM(D3:D4)
+L29 number # ?/?
+L29 =SUM(D3:D4)
+N29 number mmm yy
+N29 =SUM(D3:D4)
+P29 number yyyy
+P29 =SUM(D3:D4)
+F31 number @
+F31 =MAX(D1:D2)
+H31 number [h]:mm
+H31 =MAX(D1:D2)
+J31 number 0.00E+00
+J31 =MAX(D1:D2)
+L31 number # ?/?
+L31 =MAX(D1:D2)
+N31 number mmm yy
+N31 =MAX(D1:D2)
+P31 number yyyy
+P31 =MAX(D1:D2)
+F33 number @
+F33 =AVERAGE(D1:D2)
+H33 number [h]:mm
+H33 =AVERAGE(D1:D2)
+J33 number 0.00E+00
+J33 =AVERAGE(D1:D2)
+L33 number # ?/?
+L33 =AVERAGE(D1:D2)
+N33 number mmm yy
+N33 =AVERAGE(D1:D2)
+P33 number yyyy
+P33 =AVERAGE(D1:D2)
+F35 number @
+F35 =DATE(2020,1,1)
+H35 number [h]:mm
+H35 =DATE(2020,1,1)
+J35 number 0.00E+00
+J35 =DATE(2020,1,1)
+L35 number # ?/?
+L35 =DATE(2020,1,1)
+N35 number mmm yy
+N35 =DATE(2020,1,1)
+P35 number yyyy
+P35 =DATE(2020,1,1)
+F37 number @
+F37 =TODAY()-D1
+H37 number [h]:mm
+H37 =TODAY()-D1
+J37 number 0.00E+00
+J37 =TODAY()-D1
+L37 number # ?/?
+L37 =TODAY()-D1
+N37 number mmm yy
+N37 =TODAY()-D1
+P37 number yyyy
+P37 =TODAY()-D1
+F39 number @
+F39 =NOW()
+H39 number [h]:mm
+H39 =NOW()
+J39 number 0.00E+00
+J39 =NOW()
+L39 number # ?/?
+L39 =NOW()
+N39 number mmm yy
+N39 =NOW()
+P39 number yyyy
+P39 =NOW()
+F41 number @
+F41 =EDATE(D1,1)
+H41 number [h]:mm
+H41 =EDATE(D1,1)
+J41 number 0.00E+00
+J41 =EDATE(D1,1)
+L41 number # ?/?
+L41 =EDATE(D1,1)
+N41 number mmm yy
+N41 =EDATE(D1,1)
+P41 number yyyy
+P41 =EDATE(D1,1)
+F43 number @
+F43 =5
+H43 number [h]:mm
+H43 =5
+J43 number 0.00E+00
+J43 =5
+L43 number # ?/?
+L43 =5
+N43 number mmm yy
+N43 =5
+P43 number yyyy
+P43 =5
+F45 number @
+F45 =5+5
+H45 number [h]:mm
+H45 =5+5
+J45 number 0.00E+00
+J45 =5+5
+L45 number # ?/?
+L45 =5+5
+N45 number mmm yy
+N45 =5+5
+P45 number yyyy
+P45 =5+5
+F47 number @
+F47 =D3
+H47 number [h]:mm
+H47 =D3
+J47 number 0.00E+00
+J47 =D3
+L47 number # ?/?
+L47 =D3
+N47 number mmm yy
+N47 =D3
+P47 number yyyy
+P47 =D3
+F49 number @
+F49 =D3*2
+H49 number [h]:mm
+H49 =D3*2
+J49 number 0.00E+00
+J49 =D3*2
+L49 number # ?/?
+L49 =D3*2
+N49 number mmm yy
+N49 =D3*2
+P49 number yyyy
+P49 =D3*2
+F51 number @
+F51 =D3-D4
+H51 number [h]:mm
+H51 =D3-D4
+J51 number 0.00E+00
+J51 =D3-D4
+L51 number # ?/?
+L51 =D3-D4
+N51 number mmm yy
+N51 =D3-D4
+P51 number yyyy
+P51 =D3-D4
+F53 number @
+F53 =D3/D4
+H53 number [h]:mm
+H53 =D3/D4
+J53 number 0.00E+00
+J53 =D3/D4
+L53 number # ?/?
+L53 =D3/D4
+N53 number mmm yy
+N53 =D3/D4
+P53 number yyyy
+P53 =D3/D4
+F55 number @
+F55 =D5
+H55 number [h]:mm
+H55 =D5
+J55 number 0.00E+00
+J55 =D5
+L55 number # ?/?
+L55 =D5
+N55 number mmm yy
+N55 =D5
+P55 number yyyy
+P55 =D5
+F57 number @
+F57 =D5*D3
+H57 number [h]:mm
+H57 =D5*D3
+J57 number 0.00E+00
+J57 =D5*D3
+L57 number # ?/?
+L57 =D5*D3
+N57 number mmm yy
+N57 =D5*D3
+P57 number yyyy
+P57 =D5*D3
+F59 number @
+F59 =D6
+H59 number [h]:mm
+H59 =D6
+J59 number 0.00E+00
+J59 =D6
+L59 number # ?/?
+L59 =D6
+N59 number mmm yy
+N59 =D6
+P59 number yyyy
+P59 =D6
+F61 number @
+F61 =D6*2
+H61 number [h]:mm
+H61 =D6*2
+J61 number 0.00E+00
+J61 =D6*2
+L61 number # ?/?
+L61 =D6*2
+N61 number mmm yy
+N61 =D6*2
+P61 number yyyy
+P61 =D6*2
+F63 number @
+F63 =D6-D7
+H63 number [h]:mm
+H63 =D6-D7
+J63 number 0.00E+00
+J63 =D6-D7
+L63 number # ?/?
+L63 =D6-D7
+N63 number mmm yy
+N63 =D6-D7
+P63 number yyyy
+P63 =D6-D7
+F65 number @
+F65 =D6/D7
+H65 number [h]:mm
+H65 =D6/D7
+J65 number 0.00E+00
+J65 =D6/D7
+L65 number # ?/?
+L65 =D6/D7
+N65 number mmm yy
+N65 =D6/D7
+P65 number yyyy
+P65 =D6/D7
+F67 number @
+F67 =D3+D6
+H67 number [h]:mm
+H67 =D3+D6
+J67 number 0.00E+00
+J67 =D3+D6
+L67 number # ?/?
+L67 =D3+D6
+N67 number mmm yy
+N67 =D3+D6
+P67 number yyyy
+P67 =D3+D6
+F69 number @
+F69 =D8
+H69 number [h]:mm
+H69 =D8
+J69 number 0.00E+00
+J69 =D8
+L69 number # ?/?
+L69 =D8
+N69 number mmm yy
+N69 =D8
+P69 number yyyy
+P69 =D8
+F71 number @
+F71 =D8-D9
+H71 number [h]:mm
+H71 =D8-D9
+J71 number 0.00E+00
+J71 =D8-D9
+L71 number # ?/?
+L71 =D8-D9
+N71 number mmm yy
+N71 =D8-D9
+P71 number yyyy
+P71 =D8-D9
+F73 number @
+F73 =D8+D9
+H73 number [h]:mm
+H73 =D8+D9
+J73 number 0.00E+00
+J73 =D8+D9
+L73 number # ?/?
+L73 =D8+D9
+N73 number mmm yy
+N73 =D8+D9
+P73 number yyyy
+P73 =D8+D9
+F75 number @
+F75 =ROWS(D1:D9)
+H75 number [h]:mm
+H75 =ROWS(D1:D9)
+J75 number 0.00E+00
+J75 =ROWS(D1:D9)
+L75 number # ?/?
+L75 =ROWS(D1:D9)
+N75 number mmm yy
+N75 =ROWS(D1:D9)
+P75 number yyyy
+P75 =ROWS(D1:D9)
+F77 number @
+F77 =LEN("abc")
+H77 number [h]:mm
+H77 =LEN("abc")
+J77 number 0.00E+00
+J77 =LEN("abc")
+L77 number # ?/?
+L77 =LEN("abc")
+N77 number mmm yy
+N77 =LEN("abc")
+P77 number yyyy
+P77 =LEN("abc")
+F79 number @
+F79 ="abc"
+H79 number [h]:mm
+H79 ="abc"
+J79 number 0.00E+00
+J79 ="abc"
+L79 number # ?/?
+L79 ="abc"
+N79 number mmm yy
+N79 ="abc"
+P79 number yyyy
+P79 ="abc"
+F81 number @
+F81 =TRUE
+H81 number [h]:mm
+H81 =TRUE
+J81 number 0.00E+00
+J81 =TRUE
+L81 number # ?/?
+L81 =TRUE
+N81 number mmm yy
+N81 =TRUE
+P81 number yyyy
+P81 =TRUE
+F83 number @
+F83 =1/0
+H83 number [h]:mm
+H83 =1/0
+J83 number 0.00E+00
+J83 =1/0
+L83 number # ?/?
+L83 =1/0
+N83 number mmm yy
+N83 =1/0
+P83 number yyyy
+P83 =1/0
+F85 number @
+F85 =-5
+H85 number [h]:mm
+H85 =-5
+J85 number 0.00E+00
+J85 =-5
+L85 number # ?/?
+L85 =-5
+N85 number mmm yy
+N85 =-5
+P85 number yyyy
+P85 =-5
+F87 number @
+F87 =-D1
+H87 number [h]:mm
+H87 =-D1
+J87 number 0.00E+00
+J87 =-D1
+L87 number # ?/?
+L87 =-D1
+N87 number mmm yy
+N87 =-D1
+P87 number yyyy
+P87 =-D1
+F89 number @
+F89 =D5-D1
+H89 number [h]:mm
+H89 =D5-D1
+J89 number 0.00E+00
+J89 =D5-D1
+L89 number # ?/?
+L89 =D5-D1
+N89 number mmm yy
+N89 =D5-D1
+P89 number yyyy
+P89 =D5-D1
+F91 number @
+F91 =VALUE("5")
+H91 number [h]:mm
+H91 =VALUE("5")
+J91 number 0.00E+00
+J91 =VALUE("5")
+L91 number # ?/?
+L91 =VALUE("5")
+N91 number mmm yy
+N91 =VALUE("5")
+P91 number yyyy
+P91 =VALUE("5")
+F93 number @
+F93 =INT(D1)
+H93 number [h]:mm
+H93 =INT(D1)
+J93 number 0.00E+00
+J93 =INT(D1)
+L93 number # ?/?
+L93 =INT(D1)
+N93 number mmm yy
+N93 =INT(D1)
+P93 number yyyy
+P93 =INT(D1)
+F95 number @
+F95 =DATEVALUE("1.1.2020")
+H95 number [h]:mm
+H95 =DATEVALUE("1.1.2020")
+J95 number 0.00E+00
+J95 =DATEVALUE("1.1.2020")
+L95 number # ?/?
+L95 =DATEVALUE("1.1.2020")
+N95 number mmm yy
+N95 =DATEVALUE("1.1.2020")
+P95 number yyyy
+P95 =DATEVALUE("1.1.2020")
+F97 number @
+F97 =TIME(1,2,3)
+H97 number [h]:mm
+H97 =TIME(1,2,3)
+J97 number 0.00E+00
+J97 =TIME(1,2,3)
+L97 number # ?/?
+L97 =TIME(1,2,3)
+N97 number mmm yy
+N97 =TIME(1,2,3)
+P97 number yyyy
+P97 =TIME(1,2,3)
+F99 number @
+F99 =D1*24
+H99 number [h]:mm
+H99 =D1*24
+J99 number 0.00E+00
+J99 =D1*24
+L99 number # ?/?
+L99 =D1*24
+N99 number mmm yy
+N99 =D1*24
+P99 number yyyy
+P99 =D1*24
+F101 number @
+F101 =D8*24
+H101 number [h]:mm
+H101 =D8*24
+J101 number 0.00E+00
+J101 =D8*24
+L101 number # ?/?
+L101 =D8*24
+N101 number mmm yy
+N101 =D8*24
+P101 number yyyy
+P101 =D8*24
+F103 number @
+F103 =D1/7
+H103 number [h]:mm
+H103 =D1/7
+J103 number 0.00E+00
+J103 =D1/7
+L103 number # ?/?
+L103 =D1/7
+N103 number mmm yy
+N103 =D1/7
+P103 number yyyy
+P103 =D1/7
+F105 number @
+F105 =DAYS360(D2,D1)
+H105 number [h]:mm
+H105 =DAYS360(D2,D1)
+J105 number 0.00E+00
+J105 =DAYS360(D2,D1)
+L105 number # ?/?
+L105 =DAYS360(D2,D1)
+N105 number mmm yy
+N105 =DAYS360(D2,D1)
+P105 number yyyy
+P105 =DAYS360(D2,D1)
+F107 number @
+F107 =YEARFRAC(D2,D1)
+H107 number [h]:mm
+H107 =YEARFRAC(D2,D1)
+J107 number 0.00E+00
+J107 =YEARFRAC(D2,D1)
+L107 number # ?/?
+L107 =YEARFRAC(D2,D1)
+N107 number mmm yy
+N107 =YEARFRAC(D2,D1)
+P107 number yyyy
+P107 =YEARFRAC(D2,D1)
+F109 number @
+F109 =COUNTIF(D1:D2,">5")
+H109 number [h]:mm
+H109 =COUNTIF(D1:D2,">5")
+J109 number 0.00E+00
+J109 =COUNTIF(D1:D2,">5")
+L109 number # ?/?
+L109 =COUNTIF(D1:D2,">5")
+N109 number mmm yy
+N109 =COUNTIF(D1:D2,">5")
+P109 number yyyy
+P109 =COUNTIF(D1:D2,">5")
+F111 number @
+F111 =MATCH(D1,D1:D2,0)
+H111 number [h]:mm
+H111 =MATCH(D1,D1:D2,0)
+J111 number 0.00E+00
+J111 =MATCH(D1,D1:D2,0)
+L111 number # ?/?
+L111 =MATCH(D1,D1:D2,0)
+N111 number mmm yy
+N111 =MATCH(D1,D1:D2,0)
+P111 number yyyy
+P111 =MATCH(D1,D1:D2,0)
+F113 number @
+F113 =IF(1,D1,0)
+H113 number [h]:mm
+H113 =IF(1,D1,0)
+J113 number 0.00E+00
+J113 =IF(1,D1,0)
+L113 number # ?/?
+L113 =IF(1,D1,0)
+N113 number mmm yy
+N113 =IF(1,D1,0)
+P113 number yyyy
+P113 =IF(1,D1,0)
+F115 number @
+F115 =IF(1,YEAR(D1),0)
+H115 number [h]:mm
+H115 =IF(1,YEAR(D1),0)
+J115 number 0.00E+00
+J115 =IF(1,YEAR(D1),0)
+L115 number # ?/?
+L115 =IF(1,YEAR(D1),0)
+N115 number mmm yy
+N115 =IF(1,YEAR(D1),0)
+P115 number yyyy
+P115 =IF(1,YEAR(D1),0)
+F117 number @
+F117 =ISOWEEKNUM(D1)
+H117 number [h]:mm
+H117 =ISOWEEKNUM(D1)
+J117 number 0.00E+00
+J117 =ISOWEEKNUM(D1)
+L117 number # ?/?
+L117 =ISOWEEKNUM(D1)
+N117 number mmm yy
+N117 =ISOWEEKNUM(D1)
+P117 number yyyy
+P117 =ISOWEEKNUM(D1)
+F119 number @
+F119 =RAND()
+H119 number [h]:mm
+H119 =RAND()
+J119 number 0.00E+00
+J119 =RAND()
+L119 number # ?/?
+L119 =RAND()
+N119 number mmm yy
+N119 =RAND()
+P119 number yyyy
+P119 =RAND()
+F121 number @
+F121 =ROW()
+H121 number [h]:mm
+H121 =ROW()
+J121 number 0.00E+00
+J121 =ROW()
+L121 number # ?/?
+L121 =ROW()
+N121 number mmm yy
+N121 =ROW()
+P121 number yyyy
+P121 =ROW()
+F123 number @
+F123 =D1-D2+1
+H123 number [h]:mm
+H123 =D1-D2+1
+J123 number 0.00E+00
+J123 =D1-D2+1
+L123 number # ?/?
+L123 =D1-D2+1
+N123 number mmm yy
+N123 =D1-D2+1
+P123 number yyyy
+P123 =D1-D2+1
+F125 number @
+F125 =(D1-D2)*24
+H125 number [h]:mm
+H125 =(D1-D2)*24
+J125 number 0.00E+00
+J125 =(D1-D2)*24
+L125 number # ?/?
+L125 =(D1-D2)*24
+N125 number mmm yy
+N125 =(D1-D2)*24
+P125 number yyyy
+P125 =(D1-D2)*24
+F127 number @
+F127 =ROUND(D1-D2,0)
+H127 number [h]:mm
+H127 =ROUND(D1-D2,0)
+J127 number 0.00E+00
+J127 =ROUND(D1-D2,0)
+L127 number # ?/?
+L127 =ROUND(D1-D2,0)
+N127 number mmm yy
+N127 =ROUND(D1-D2,0)
+P127 number yyyy
+P127 =ROUND(D1-D2,0)
+F129 number @
+F129 =ABS(D1-D2)
+H129 number [h]:mm
+H129 =ABS(D1-D2)
+J129 number 0.00E+00
+J129 =ABS(D1-D2)
+L129 number # ?/?
+L129 =ABS(D1-D2)
+N129 number mmm yy
+N129 =ABS(D1-D2)
+P129 number yyyy
+P129 =ABS(D1-D2)
+F131 number @
+F131 =D10
+H131 number [h]:mm
+H131 =D10
+J131 number 0.00E+00
+J131 =D10
+L131 number # ?/?
+L131 =D10
+N131 number mmm yy
+N131 =D10
+P131 number yyyy
+P131 =D10
+F133 number @
+F133 =D10*2
+H133 number [h]:mm
+H133 =D10*2
+J133 number 0.00E+00
+J133 =D10*2
+L133 number # ?/?
+L133 =D10*2
+N133 number mmm yy
+N133 =D10*2
+P133 number yyyy
+P133 =D10*2
+F135 number @
+F135 =D10-D1
+H135 number [h]:mm
+H135 =D10-D1
+J135 number 0.00E+00
+J135 =D10-D1
+L135 number # ?/?
+L135 =D10-D1
+N135 number mmm yy
+N135 =D10-D1
+P135 number yyyy
+P135 =D10-D1
+F137 number @
+F137 =D1-D10
+H137 number [h]:mm
+H137 =D1-D10
+J137 number 0.00E+00
+J137 =D1-D10
+L137 number # ?/?
+L137 =D1-D10
+N137 number mmm yy
+N137 =D1-D10
+P137 number yyyy
+P137 =D1-D10
+? F1:P138
+> H25:5 J25:5 L25:5 N25:5 P25:5 H27:5 J27:5 L27:5 N27:5 P27:5 H29:5 J29:5 L29:5 N29:5 P29:5 H31:5 J31:5 L31:5 N31:5 P31:5 H33:5 J33:5 L33:5 N33:5 P33:5 H47:10 N47:10 P47:10 H55:10 N55:10 P55:10 H59:10 N59:10 P59:10 H75:5 J75:5 L75:5 N75:5 P75:5 H83:1 J83:1 L83:1 N83:1 P83:1 H109:5 J109:5 L109:5 N109:5 P109:5 H111:5 J111:5 L111:5 N111:5 P111:5
+
+== formats [$£-809]#,##0.00 _-* #,##0.00 €_- 0 "kg" dddd
+D1 number dd.mm.yyyy
+D1 45500
+D2 number dd.mm.yyyy
+D2 45400
+D3 12
+D4 7
+D5 number 0%
+D5 0.25
+D6 number #,##0.00 "€"
+D6 30
+D7 number [$$-409]#,##0.00
+D7 20
+D8 number hh:mm
+D8 0.75
+D9 number hh:mm
+D9 0.25
+D10 number dd.mm.yyyy hh:mm
+D10 45500.5
+F1 number [$£-809]#,##0.00
+F1 =D1-D2
+H1 number _-* #,##0.00 €_-
+H1 =D1-D2
+J1 number 0 "kg"
+J1 =D1-D2
+L1 number dddd
+L1 =D1-D2
+F3 number [$£-809]#,##0.00
+F3 =D1
+H3 number _-* #,##0.00 €_-
+H3 =D1
+J3 number 0 "kg"
+J3 =D1
+L3 number dddd
+L3 =D1
+F5 number [$£-809]#,##0.00
+F5 =D1+1
+H5 number _-* #,##0.00 €_-
+H5 =D1+1
+J5 number 0 "kg"
+J5 =D1+1
+L5 number dddd
+L5 =D1+1
+F7 number [$£-809]#,##0.00
+F7 =D1+D2
+H7 number _-* #,##0.00 €_-
+H7 =D1+D2
+J7 number 0 "kg"
+J7 =D1+D2
+L7 number dddd
+L7 =D1+D2
+F9 number [$£-809]#,##0.00
+F9 =YEAR(D1)
+H9 number _-* #,##0.00 €_-
+H9 =YEAR(D1)
+J9 number 0 "kg"
+J9 =YEAR(D1)
+L9 number dddd
+L9 =YEAR(D1)
+F11 number [$£-809]#,##0.00
+F11 =MONTH(D1)
+H11 number _-* #,##0.00 €_-
+H11 =MONTH(D1)
+J11 number 0 "kg"
+J11 =MONTH(D1)
+L11 number dddd
+L11 =MONTH(D1)
+F13 number [$£-809]#,##0.00
+F13 =DAY(D1)
+H13 number _-* #,##0.00 €_-
+H13 =DAY(D1)
+J13 number 0 "kg"
+J13 =DAY(D1)
+L13 number dddd
+L13 =DAY(D1)
+F15 number [$£-809]#,##0.00
+F15 =HOUR(D1)
+H15 number _-* #,##0.00 €_-
+H15 =HOUR(D1)
+J15 number 0 "kg"
+J15 =HOUR(D1)
+L15 number dddd
+L15 =HOUR(D1)
+F17 number [$£-809]#,##0.00
+F17 =WEEKDAY(D1)
+H17 number _-* #,##0.00 €_-
+H17 =WEEKDAY(D1)
+J17 number 0 "kg"
+J17 =WEEKDAY(D1)
+L17 number dddd
+L17 =WEEKDAY(D1)
+F19 number [$£-809]#,##0.00
+F19 =DATEDIF(D2,D1,"d")
+H19 number _-* #,##0.00 €_-
+H19 =DATEDIF(D2,D1,"d")
+J19 number 0 "kg"
+J19 =DATEDIF(D2,D1,"d")
+L19 number dddd
+L19 =DATEDIF(D2,D1,"d")
+F21 number [$£-809]#,##0.00
+F21 =DAYS(D1,D2)
+H21 number _-* #,##0.00 €_-
+H21 =DAYS(D1,D2)
+J21 number 0 "kg"
+J21 =DAYS(D1,D2)
+L21 number dddd
+L21 =DAYS(D1,D2)
+F23 number [$£-809]#,##0.00
+F23 =NETWORKDAYS(D2,D1)
+H23 number _-* #,##0.00 €_-
+H23 =NETWORKDAYS(D2,D1)
+J23 number 0 "kg"
+J23 =NETWORKDAYS(D2,D1)
+L23 number dddd
+L23 =NETWORKDAYS(D2,D1)
+F25 number [$£-809]#,##0.00
+F25 =COUNT(D1:D2)
+H25 number _-* #,##0.00 €_-
+H25 =COUNT(D1:D2)
+J25 number 0 "kg"
+J25 =COUNT(D1:D2)
+L25 number dddd
+L25 =COUNT(D1:D2)
+F27 number [$£-809]#,##0.00
+F27 =SUM(D1:D2)
+H27 number _-* #,##0.00 €_-
+H27 =SUM(D1:D2)
+J27 number 0 "kg"
+J27 =SUM(D1:D2)
+L27 number dddd
+L27 =SUM(D1:D2)
+F29 number [$£-809]#,##0.00
+F29 =SUM(D3:D4)
+H29 number _-* #,##0.00 €_-
+H29 =SUM(D3:D4)
+J29 number 0 "kg"
+J29 =SUM(D3:D4)
+L29 number dddd
+L29 =SUM(D3:D4)
+F31 number [$£-809]#,##0.00
+F31 =MAX(D1:D2)
+H31 number _-* #,##0.00 €_-
+H31 =MAX(D1:D2)
+J31 number 0 "kg"
+J31 =MAX(D1:D2)
+L31 number dddd
+L31 =MAX(D1:D2)
+F33 number [$£-809]#,##0.00
+F33 =AVERAGE(D1:D2)
+H33 number _-* #,##0.00 €_-
+H33 =AVERAGE(D1:D2)
+J33 number 0 "kg"
+J33 =AVERAGE(D1:D2)
+L33 number dddd
+L33 =AVERAGE(D1:D2)
+F35 number [$£-809]#,##0.00
+F35 =DATE(2020,1,1)
+H35 number _-* #,##0.00 €_-
+H35 =DATE(2020,1,1)
+J35 number 0 "kg"
+J35 =DATE(2020,1,1)
+L35 number dddd
+L35 =DATE(2020,1,1)
+F37 number [$£-809]#,##0.00
+F37 =TODAY()-D1
+H37 number _-* #,##0.00 €_-
+H37 =TODAY()-D1
+J37 number 0 "kg"
+J37 =TODAY()-D1
+L37 number dddd
+L37 =TODAY()-D1
+F39 number [$£-809]#,##0.00
+F39 =NOW()
+H39 number _-* #,##0.00 €_-
+H39 =NOW()
+J39 number 0 "kg"
+J39 =NOW()
+L39 number dddd
+L39 =NOW()
+F41 number [$£-809]#,##0.00
+F41 =EDATE(D1,1)
+H41 number _-* #,##0.00 €_-
+H41 =EDATE(D1,1)
+J41 number 0 "kg"
+J41 =EDATE(D1,1)
+L41 number dddd
+L41 =EDATE(D1,1)
+F43 number [$£-809]#,##0.00
+F43 =5
+H43 number _-* #,##0.00 €_-
+H43 =5
+J43 number 0 "kg"
+J43 =5
+L43 number dddd
+L43 =5
+F45 number [$£-809]#,##0.00
+F45 =5+5
+H45 number _-* #,##0.00 €_-
+H45 =5+5
+J45 number 0 "kg"
+J45 =5+5
+L45 number dddd
+L45 =5+5
+F47 number [$£-809]#,##0.00
+F47 =D3
+H47 number _-* #,##0.00 €_-
+H47 =D3
+J47 number 0 "kg"
+J47 =D3
+L47 number dddd
+L47 =D3
+F49 number [$£-809]#,##0.00
+F49 =D3*2
+H49 number _-* #,##0.00 €_-
+H49 =D3*2
+J49 number 0 "kg"
+J49 =D3*2
+L49 number dddd
+L49 =D3*2
+F51 number [$£-809]#,##0.00
+F51 =D3-D4
+H51 number _-* #,##0.00 €_-
+H51 =D3-D4
+J51 number 0 "kg"
+J51 =D3-D4
+L51 number dddd
+L51 =D3-D4
+F53 number [$£-809]#,##0.00
+F53 =D3/D4
+H53 number _-* #,##0.00 €_-
+H53 =D3/D4
+J53 number 0 "kg"
+J53 =D3/D4
+L53 number dddd
+L53 =D3/D4
+F55 number [$£-809]#,##0.00
+F55 =D5
+H55 number _-* #,##0.00 €_-
+H55 =D5
+J55 number 0 "kg"
+J55 =D5
+L55 number dddd
+L55 =D5
+F57 number [$£-809]#,##0.00
+F57 =D5*D3
+H57 number _-* #,##0.00 €_-
+H57 =D5*D3
+J57 number 0 "kg"
+J57 =D5*D3
+L57 number dddd
+L57 =D5*D3
+F59 number [$£-809]#,##0.00
+F59 =D6
+H59 number _-* #,##0.00 €_-
+H59 =D6
+J59 number 0 "kg"
+J59 =D6
+L59 number dddd
+L59 =D6
+F61 number [$£-809]#,##0.00
+F61 =D6*2
+H61 number _-* #,##0.00 €_-
+H61 =D6*2
+J61 number 0 "kg"
+J61 =D6*2
+L61 number dddd
+L61 =D6*2
+F63 number [$£-809]#,##0.00
+F63 =D6-D7
+H63 number _-* #,##0.00 €_-
+H63 =D6-D7
+J63 number 0 "kg"
+J63 =D6-D7
+L63 number dddd
+L63 =D6-D7
+F65 number [$£-809]#,##0.00
+F65 =D6/D7
+H65 number _-* #,##0.00 €_-
+H65 =D6/D7
+J65 number 0 "kg"
+J65 =D6/D7
+L65 number dddd
+L65 =D6/D7
+F67 number [$£-809]#,##0.00
+F67 =D3+D6
+H67 number _-* #,##0.00 €_-
+H67 =D3+D6
+J67 number 0 "kg"
+J67 =D3+D6
+L67 number dddd
+L67 =D3+D6
+F69 number [$£-809]#,##0.00
+F69 =D8
+H69 number _-* #,##0.00 €_-
+H69 =D8
+J69 number 0 "kg"
+J69 =D8
+L69 number dddd
+L69 =D8
+F71 number [$£-809]#,##0.00
+F71 =D8-D9
+H71 number _-* #,##0.00 €_-
+H71 =D8-D9
+J71 number 0 "kg"
+J71 =D8-D9
+L71 number dddd
+L71 =D8-D9
+F73 number [$£-809]#,##0.00
+F73 =D8+D9
+H73 number _-* #,##0.00 €_-
+H73 =D8+D9
+J73 number 0 "kg"
+J73 =D8+D9
+L73 number dddd
+L73 =D8+D9
+F75 number [$£-809]#,##0.00
+F75 =ROWS(D1:D9)
+H75 number _-* #,##0.00 €_-
+H75 =ROWS(D1:D9)
+J75 number 0 "kg"
+J75 =ROWS(D1:D9)
+L75 number dddd
+L75 =ROWS(D1:D9)
+F77 number [$£-809]#,##0.00
+F77 =LEN("abc")
+H77 number _-* #,##0.00 €_-
+H77 =LEN("abc")
+J77 number 0 "kg"
+J77 =LEN("abc")
+L77 number dddd
+L77 =LEN("abc")
+F79 number [$£-809]#,##0.00
+F79 ="abc"
+H79 number _-* #,##0.00 €_-
+H79 ="abc"
+J79 number 0 "kg"
+J79 ="abc"
+L79 number dddd
+L79 ="abc"
+F81 number [$£-809]#,##0.00
+F81 =TRUE
+H81 number _-* #,##0.00 €_-
+H81 =TRUE
+J81 number 0 "kg"
+J81 =TRUE
+L81 number dddd
+L81 =TRUE
+F83 number [$£-809]#,##0.00
+F83 =1/0
+H83 number _-* #,##0.00 €_-
+H83 =1/0
+J83 number 0 "kg"
+J83 =1/0
+L83 number dddd
+L83 =1/0
+F85 number [$£-809]#,##0.00
+F85 =-5
+H85 number _-* #,##0.00 €_-
+H85 =-5
+J85 number 0 "kg"
+J85 =-5
+L85 number dddd
+L85 =-5
+F87 number [$£-809]#,##0.00
+F87 =-D1
+H87 number _-* #,##0.00 €_-
+H87 =-D1
+J87 number 0 "kg"
+J87 =-D1
+L87 number dddd
+L87 =-D1
+F89 number [$£-809]#,##0.00
+F89 =D5-D1
+H89 number _-* #,##0.00 €_-
+H89 =D5-D1
+J89 number 0 "kg"
+J89 =D5-D1
+L89 number dddd
+L89 =D5-D1
+F91 number [$£-809]#,##0.00
+F91 =VALUE("5")
+H91 number _-* #,##0.00 €_-
+H91 =VALUE("5")
+J91 number 0 "kg"
+J91 =VALUE("5")
+L91 number dddd
+L91 =VALUE("5")
+F93 number [$£-809]#,##0.00
+F93 =INT(D1)
+H93 number _-* #,##0.00 €_-
+H93 =INT(D1)
+J93 number 0 "kg"
+J93 =INT(D1)
+L93 number dddd
+L93 =INT(D1)
+F95 number [$£-809]#,##0.00
+F95 =DATEVALUE("1.1.2020")
+H95 number _-* #,##0.00 €_-
+H95 =DATEVALUE("1.1.2020")
+J95 number 0 "kg"
+J95 =DATEVALUE("1.1.2020")
+L95 number dddd
+L95 =DATEVALUE("1.1.2020")
+F97 number [$£-809]#,##0.00
+F97 =TIME(1,2,3)
+H97 number _-* #,##0.00 €_-
+H97 =TIME(1,2,3)
+J97 number 0 "kg"
+J97 =TIME(1,2,3)
+L97 number dddd
+L97 =TIME(1,2,3)
+F99 number [$£-809]#,##0.00
+F99 =D1*24
+H99 number _-* #,##0.00 €_-
+H99 =D1*24
+J99 number 0 "kg"
+J99 =D1*24
+L99 number dddd
+L99 =D1*24
+F101 number [$£-809]#,##0.00
+F101 =D8*24
+H101 number _-* #,##0.00 €_-
+H101 =D8*24
+J101 number 0 "kg"
+J101 =D8*24
+L101 number dddd
+L101 =D8*24
+F103 number [$£-809]#,##0.00
+F103 =D1/7
+H103 number _-* #,##0.00 €_-
+H103 =D1/7
+J103 number 0 "kg"
+J103 =D1/7
+L103 number dddd
+L103 =D1/7
+F105 number [$£-809]#,##0.00
+F105 =DAYS360(D2,D1)
+H105 number _-* #,##0.00 €_-
+H105 =DAYS360(D2,D1)
+J105 number 0 "kg"
+J105 =DAYS360(D2,D1)
+L105 number dddd
+L105 =DAYS360(D2,D1)
+F107 number [$£-809]#,##0.00
+F107 =YEARFRAC(D2,D1)
+H107 number _-* #,##0.00 €_-
+H107 =YEARFRAC(D2,D1)
+J107 number 0 "kg"
+J107 =YEARFRAC(D2,D1)
+L107 number dddd
+L107 =YEARFRAC(D2,D1)
+F109 number [$£-809]#,##0.00
+F109 =COUNTIF(D1:D2,">5")
+H109 number _-* #,##0.00 €_-
+H109 =COUNTIF(D1:D2,">5")
+J109 number 0 "kg"
+J109 =COUNTIF(D1:D2,">5")
+L109 number dddd
+L109 =COUNTIF(D1:D2,">5")
+F111 number [$£-809]#,##0.00
+F111 =MATCH(D1,D1:D2,0)
+H111 number _-* #,##0.00 €_-
+H111 =MATCH(D1,D1:D2,0)
+J111 number 0 "kg"
+J111 =MATCH(D1,D1:D2,0)
+L111 number dddd
+L111 =MATCH(D1,D1:D2,0)
+F113 number [$£-809]#,##0.00
+F113 =IF(1,D1,0)
+H113 number _-* #,##0.00 €_-
+H113 =IF(1,D1,0)
+J113 number 0 "kg"
+J113 =IF(1,D1,0)
+L113 number dddd
+L113 =IF(1,D1,0)
+F115 number [$£-809]#,##0.00
+F115 =IF(1,YEAR(D1),0)
+H115 number _-* #,##0.00 €_-
+H115 =IF(1,YEAR(D1),0)
+J115 number 0 "kg"
+J115 =IF(1,YEAR(D1),0)
+L115 number dddd
+L115 =IF(1,YEAR(D1),0)
+F117 number [$£-809]#,##0.00
+F117 =ISOWEEKNUM(D1)
+H117 number _-* #,##0.00 €_-
+H117 =ISOWEEKNUM(D1)
+J117 number 0 "kg"
+J117 =ISOWEEKNUM(D1)
+L117 number dddd
+L117 =ISOWEEKNUM(D1)
+F119 number [$£-809]#,##0.00
+F119 =RAND()
+H119 number _-* #,##0.00 €_-
+H119 =RAND()
+J119 number 0 "kg"
+J119 =RAND()
+L119 number dddd
+L119 =RAND()
+F121 number [$£-809]#,##0.00
+F121 =ROW()
+H121 number _-* #,##0.00 €_-
+H121 =ROW()
+J121 number 0 "kg"
+J121 =ROW()
+L121 number dddd
+L121 =ROW()
+F123 number [$£-809]#,##0.00
+F123 =D1-D2+1
+H123 number _-* #,##0.00 €_-
+H123 =D1-D2+1
+J123 number 0 "kg"
+J123 =D1-D2+1
+L123 number dddd
+L123 =D1-D2+1
+F125 number [$£-809]#,##0.00
+F125 =(D1-D2)*24
+H125 number _-* #,##0.00 €_-
+H125 =(D1-D2)*24
+J125 number 0 "kg"
+J125 =(D1-D2)*24
+L125 number dddd
+L125 =(D1-D2)*24
+F127 number [$£-809]#,##0.00
+F127 =ROUND(D1-D2,0)
+H127 number _-* #,##0.00 €_-
+H127 =ROUND(D1-D2,0)
+J127 number 0 "kg"
+J127 =ROUND(D1-D2,0)
+L127 number dddd
+L127 =ROUND(D1-D2,0)
+F129 number [$£-809]#,##0.00
+F129 =ABS(D1-D2)
+H129 number _-* #,##0.00 €_-
+H129 =ABS(D1-D2)
+J129 number 0 "kg"
+J129 =ABS(D1-D2)
+L129 number dddd
+L129 =ABS(D1-D2)
+F131 number [$£-809]#,##0.00
+F131 =D10
+H131 number _-* #,##0.00 €_-
+H131 =D10
+J131 number 0 "kg"
+J131 =D10
+L131 number dddd
+L131 =D10
+F133 number [$£-809]#,##0.00
+F133 =D10*2
+H133 number _-* #,##0.00 €_-
+H133 =D10*2
+J133 number 0 "kg"
+J133 =D10*2
+L133 number dddd
+L133 =D10*2
+F135 number [$£-809]#,##0.00
+F135 =D10-D1
+H135 number _-* #,##0.00 €_-
+H135 =D10-D1
+J135 number 0 "kg"
+J135 =D10-D1
+L135 number dddd
+L135 =D10-D1
+F137 number [$£-809]#,##0.00
+F137 =D1-D10
+H137 number _-* #,##0.00 €_-
+H137 =D1-D10
+J137 number 0 "kg"
+J137 =D1-D10
+L137 number dddd
+L137 =D1-D10
+? F1:L138
+> F3:10 H3:10 J3:10 F25:5 H25:5 J25:5 L25:5 F27:5 H27:5 J27:5 L27:5 F29:5 H29:5 J29:5 L29:5 F31:5 H31:5 J31:5 L31:5 F33:5 H33:5 J33:5 L33:5 L47:10 L55:10 L59:10 F69:10 H69:10 J69:10 F75:5 H75:5 J75:5 L75:5 F83:1 H83:1 J83:1 L83:1 F87:10 H87:10 J87:10 F109:5 H109:5 J109:5 L109:5 F111:5 H111:5 J111:5 L111:5 F131:10 H131:10 J131:10
+
+== formats given after the formula
+D1 number dd.mm.yyyy
+D1 45500
+D2 number dd.mm.yyyy
+D2 45400
+D3 12
+D4 7
+D5 number 0%
+D5 0.25
+D6 number #,##0.00 "€"
+D6 30
+D7 number [$$-409]#,##0.00
+D7 20
+D8 number hh:mm
+D8 0.75
+D9 number hh:mm
+D9 0.25
+D10 number dd.mm.yyyy hh:mm
+D10 45500.5
+F1 =D1-D2
+F1 number General
+H1 =D1-D2
+H1 number dd.mm.yyyy
+J1 =D1-D2
+J1 number 0%
+L1 =D1-D2
+L1 number #,##0.00 "€"
+F3 =D1
+F3 number General
+H3 =D1
+H3 number dd.mm.yyyy
+J3 =D1
+J3 number 0%
+L3 =D1
+L3 number #,##0.00 "€"
+F5 =D1+1
+F5 number General
+H5 =D1+1
+H5 number dd.mm.yyyy
+J5 =D1+1
+J5 number 0%
+L5 =D1+1
+L5 number #,##0.00 "€"
+F7 =D1+D2
+F7 number General
+H7 =D1+D2
+H7 number dd.mm.yyyy
+J7 =D1+D2
+J7 number 0%
+L7 =D1+D2
+L7 number #,##0.00 "€"
+F9 =YEAR(D1)
+F9 number General
+H9 =YEAR(D1)
+H9 number dd.mm.yyyy
+J9 =YEAR(D1)
+J9 number 0%
+L9 =YEAR(D1)
+L9 number #,##0.00 "€"
+F11 =MONTH(D1)
+F11 number General
+H11 =MONTH(D1)
+H11 number dd.mm.yyyy
+J11 =MONTH(D1)
+J11 number 0%
+L11 =MONTH(D1)
+L11 number #,##0.00 "€"
+F13 =DAY(D1)
+F13 number General
+H13 =DAY(D1)
+H13 number dd.mm.yyyy
+J13 =DAY(D1)
+J13 number 0%
+L13 =DAY(D1)
+L13 number #,##0.00 "€"
+F15 =HOUR(D1)
+F15 number General
+H15 =HOUR(D1)
+H15 number dd.mm.yyyy
+J15 =HOUR(D1)
+J15 number 0%
+L15 =HOUR(D1)
+L15 number #,##0.00 "€"
+F17 =WEEKDAY(D1)
+F17 number General
+H17 =WEEKDAY(D1)
+H17 number dd.mm.yyyy
+J17 =WEEKDAY(D1)
+J17 number 0%
+L17 =WEEKDAY(D1)
+L17 number #,##0.00 "€"
+F19 =DATEDIF(D2,D1,"d")
+F19 number General
+H19 =DATEDIF(D2,D1,"d")
+H19 number dd.mm.yyyy
+J19 =DATEDIF(D2,D1,"d")
+J19 number 0%
+L19 =DATEDIF(D2,D1,"d")
+L19 number #,##0.00 "€"
+F21 =DAYS(D1,D2)
+F21 number General
+H21 =DAYS(D1,D2)
+H21 number dd.mm.yyyy
+J21 =DAYS(D1,D2)
+J21 number 0%
+L21 =DAYS(D1,D2)
+L21 number #,##0.00 "€"
+F23 =NETWORKDAYS(D2,D1)
+F23 number General
+H23 =NETWORKDAYS(D2,D1)
+H23 number dd.mm.yyyy
+J23 =NETWORKDAYS(D2,D1)
+J23 number 0%
+L23 =NETWORKDAYS(D2,D1)
+L23 number #,##0.00 "€"
+F25 =COUNT(D1:D2)
+F25 number General
+H25 =COUNT(D1:D2)
+H25 number dd.mm.yyyy
+J25 =COUNT(D1:D2)
+J25 number 0%
+L25 =COUNT(D1:D2)
+L25 number #,##0.00 "€"
+F27 =SUM(D1:D2)
+F27 number General
+H27 =SUM(D1:D2)
+H27 number dd.mm.yyyy
+J27 =SUM(D1:D2)
+J27 number 0%
+L27 =SUM(D1:D2)
+L27 number #,##0.00 "€"
+F29 =SUM(D3:D4)
+F29 number General
+H29 =SUM(D3:D4)
+H29 number dd.mm.yyyy
+J29 =SUM(D3:D4)
+J29 number 0%
+L29 =SUM(D3:D4)
+L29 number #,##0.00 "€"
+F31 =MAX(D1:D2)
+F31 number General
+H31 =MAX(D1:D2)
+H31 number dd.mm.yyyy
+J31 =MAX(D1:D2)
+J31 number 0%
+L31 =MAX(D1:D2)
+L31 number #,##0.00 "€"
+F33 =AVERAGE(D1:D2)
+F33 number General
+H33 =AVERAGE(D1:D2)
+H33 number dd.mm.yyyy
+J33 =AVERAGE(D1:D2)
+J33 number 0%
+L33 =AVERAGE(D1:D2)
+L33 number #,##0.00 "€"
+F35 =DATE(2020,1,1)
+F35 number General
+H35 =DATE(2020,1,1)
+H35 number dd.mm.yyyy
+J35 =DATE(2020,1,1)
+J35 number 0%
+L35 =DATE(2020,1,1)
+L35 number #,##0.00 "€"
+F37 =TODAY()-D1
+F37 number General
+H37 =TODAY()-D1
+H37 number dd.mm.yyyy
+J37 =TODAY()-D1
+J37 number 0%
+L37 =TODAY()-D1
+L37 number #,##0.00 "€"
+F39 =NOW()
+F39 number General
+H39 =NOW()
+H39 number dd.mm.yyyy
+J39 =NOW()
+J39 number 0%
+L39 =NOW()
+L39 number #,##0.00 "€"
+F41 =EDATE(D1,1)
+F41 number General
+H41 =EDATE(D1,1)
+H41 number dd.mm.yyyy
+J41 =EDATE(D1,1)
+J41 number 0%
+L41 =EDATE(D1,1)
+L41 number #,##0.00 "€"
+F43 =5
+F43 number General
+H43 =5
+H43 number dd.mm.yyyy
+J43 =5
+J43 number 0%
+L43 =5
+L43 number #,##0.00 "€"
+F45 =5+5
+F45 number General
+H45 =5+5
+H45 number dd.mm.yyyy
+J45 =5+5
+J45 number 0%
+L45 =5+5
+L45 number #,##0.00 "€"
+F47 =D3
+F47 number General
+H47 =D3
+H47 number dd.mm.yyyy
+J47 =D3
+J47 number 0%
+L47 =D3
+L47 number #,##0.00 "€"
+F49 =D3*2
+F49 number General
+H49 =D3*2
+H49 number dd.mm.yyyy
+J49 =D3*2
+J49 number 0%
+L49 =D3*2
+L49 number #,##0.00 "€"
+F51 =D3-D4
+F51 number General
+H51 =D3-D4
+H51 number dd.mm.yyyy
+J51 =D3-D4
+J51 number 0%
+L51 =D3-D4
+L51 number #,##0.00 "€"
+F53 =D3/D4
+F53 number General
+H53 =D3/D4
+H53 number dd.mm.yyyy
+J53 =D3/D4
+J53 number 0%
+L53 =D3/D4
+L53 number #,##0.00 "€"
+F55 =D5
+F55 number General
+H55 =D5
+H55 number dd.mm.yyyy
+J55 =D5
+J55 number 0%
+L55 =D5
+L55 number #,##0.00 "€"
+F57 =D5*D3
+F57 number General
+H57 =D5*D3
+H57 number dd.mm.yyyy
+J57 =D5*D3
+J57 number 0%
+L57 =D5*D3
+L57 number #,##0.00 "€"
+F59 =D6
+F59 number General
+H59 =D6
+H59 number dd.mm.yyyy
+J59 =D6
+J59 number 0%
+L59 =D6
+L59 number #,##0.00 "€"
+F61 =D6*2
+F61 number General
+H61 =D6*2
+H61 number dd.mm.yyyy
+J61 =D6*2
+J61 number 0%
+L61 =D6*2
+L61 number #,##0.00 "€"
+F63 =D6-D7
+F63 number General
+H63 =D6-D7
+H63 number dd.mm.yyyy
+J63 =D6-D7
+J63 number 0%
+L63 =D6-D7
+L63 number #,##0.00 "€"
+F65 =D6/D7
+F65 number General
+H65 =D6/D7
+H65 number dd.mm.yyyy
+J65 =D6/D7
+J65 number 0%
+L65 =D6/D7
+L65 number #,##0.00 "€"
+F67 =D3+D6
+F67 number General
+H67 =D3+D6
+H67 number dd.mm.yyyy
+J67 =D3+D6
+J67 number 0%
+L67 =D3+D6
+L67 number #,##0.00 "€"
+F69 =D8
+F69 number General
+H69 =D8
+H69 number dd.mm.yyyy
+J69 =D8
+J69 number 0%
+L69 =D8
+L69 number #,##0.00 "€"
+F71 =D8-D9
+F71 number General
+H71 =D8-D9
+H71 number dd.mm.yyyy
+J71 =D8-D9
+J71 number 0%
+L71 =D8-D9
+L71 number #,##0.00 "€"
+F73 =D8+D9
+F73 number General
+H73 =D8+D9
+H73 number dd.mm.yyyy
+J73 =D8+D9
+J73 number 0%
+L73 =D8+D9
+L73 number #,##0.00 "€"
+F75 =ROWS(D1:D9)
+F75 number General
+H75 =ROWS(D1:D9)
+H75 number dd.mm.yyyy
+J75 =ROWS(D1:D9)
+J75 number 0%
+L75 =ROWS(D1:D9)
+L75 number #,##0.00 "€"
+F77 =LEN("abc")
+F77 number General
+H77 =LEN("abc")
+H77 number dd.mm.yyyy
+J77 =LEN("abc")
+J77 number 0%
+L77 =LEN("abc")
+L77 number #,##0.00 "€"
+F79 ="abc"
+F79 number General
+H79 ="abc"
+H79 number dd.mm.yyyy
+J79 ="abc"
+J79 number 0%
+L79 ="abc"
+L79 number #,##0.00 "€"
+F81 =TRUE
+F81 number General
+H81 =TRUE
+H81 number dd.mm.yyyy
+J81 =TRUE
+J81 number 0%
+L81 =TRUE
+L81 number #,##0.00 "€"
+F83 =1/0
+F83 number General
+H83 =1/0
+H83 number dd.mm.yyyy
+J83 =1/0
+J83 number 0%
+L83 =1/0
+L83 number #,##0.00 "€"
+F85 =-5
+F85 number General
+H85 =-5
+H85 number dd.mm.yyyy
+J85 =-5
+J85 number 0%
+L85 =-5
+L85 number #,##0.00 "€"
+F87 =-D1
+F87 number General
+H87 =-D1
+H87 number dd.mm.yyyy
+J87 =-D1
+J87 number 0%
+L87 =-D1
+L87 number #,##0.00 "€"
+F89 =D5-D1
+F89 number General
+H89 =D5-D1
+H89 number dd.mm.yyyy
+J89 =D5-D1
+J89 number 0%
+L89 =D5-D1
+L89 number #,##0.00 "€"
+F91 =VALUE("5")
+F91 number General
+H91 =VALUE("5")
+H91 number dd.mm.yyyy
+J91 =VALUE("5")
+J91 number 0%
+L91 =VALUE("5")
+L91 number #,##0.00 "€"
+F93 =INT(D1)
+F93 number General
+H93 =INT(D1)
+H93 number dd.mm.yyyy
+J93 =INT(D1)
+J93 number 0%
+L93 =INT(D1)
+L93 number #,##0.00 "€"
+F95 =DATEVALUE("1.1.2020")
+F95 number General
+H95 =DATEVALUE("1.1.2020")
+H95 number dd.mm.yyyy
+J95 =DATEVALUE("1.1.2020")
+J95 number 0%
+L95 =DATEVALUE("1.1.2020")
+L95 number #,##0.00 "€"
+F97 =TIME(1,2,3)
+F97 number General
+H97 =TIME(1,2,3)
+H97 number dd.mm.yyyy
+J97 =TIME(1,2,3)
+J97 number 0%
+L97 =TIME(1,2,3)
+L97 number #,##0.00 "€"
+F99 =D1*24
+F99 number General
+H99 =D1*24
+H99 number dd.mm.yyyy
+J99 =D1*24
+J99 number 0%
+L99 =D1*24
+L99 number #,##0.00 "€"
+F101 =D8*24
+F101 number General
+H101 =D8*24
+H101 number dd.mm.yyyy
+J101 =D8*24
+J101 number 0%
+L101 =D8*24
+L101 number #,##0.00 "€"
+F103 =D1/7
+F103 number General
+H103 =D1/7
+H103 number dd.mm.yyyy
+J103 =D1/7
+J103 number 0%
+L103 =D1/7
+L103 number #,##0.00 "€"
+F105 =DAYS360(D2,D1)
+F105 number General
+H105 =DAYS360(D2,D1)
+H105 number dd.mm.yyyy
+J105 =DAYS360(D2,D1)
+J105 number 0%
+L105 =DAYS360(D2,D1)
+L105 number #,##0.00 "€"
+F107 =YEARFRAC(D2,D1)
+F107 number General
+H107 =YEARFRAC(D2,D1)
+H107 number dd.mm.yyyy
+J107 =YEARFRAC(D2,D1)
+J107 number 0%
+L107 =YEARFRAC(D2,D1)
+L107 number #,##0.00 "€"
+F109 =COUNTIF(D1:D2,">5")
+F109 number General
+H109 =COUNTIF(D1:D2,">5")
+H109 number dd.mm.yyyy
+J109 =COUNTIF(D1:D2,">5")
+J109 number 0%
+L109 =COUNTIF(D1:D2,">5")
+L109 number #,##0.00 "€"
+F111 =MATCH(D1,D1:D2,0)
+F111 number General
+H111 =MATCH(D1,D1:D2,0)
+H111 number dd.mm.yyyy
+J111 =MATCH(D1,D1:D2,0)
+J111 number 0%
+L111 =MATCH(D1,D1:D2,0)
+L111 number #,##0.00 "€"
+F113 =IF(1,D1,0)
+F113 number General
+H113 =IF(1,D1,0)
+H113 number dd.mm.yyyy
+J113 =IF(1,D1,0)
+J113 number 0%
+L113 =IF(1,D1,0)
+L113 number #,##0.00 "€"
+F115 =IF(1,YEAR(D1),0)
+F115 number General
+H115 =IF(1,YEAR(D1),0)
+H115 number dd.mm.yyyy
+J115 =IF(1,YEAR(D1),0)
+J115 number 0%
+L115 =IF(1,YEAR(D1),0)
+L115 number #,##0.00 "€"
+F117 =ISOWEEKNUM(D1)
+F117 number General
+H117 =ISOWEEKNUM(D1)
+H117 number dd.mm.yyyy
+J117 =ISOWEEKNUM(D1)
+J117 number 0%
+L117 =ISOWEEKNUM(D1)
+L117 number #,##0.00 "€"
+F119 =RAND()
+F119 number General
+H119 =RAND()
+H119 number dd.mm.yyyy
+J119 =RAND()
+J119 number 0%
+L119 =RAND()
+L119 number #,##0.00 "€"
+F121 =ROW()
+F121 number General
+H121 =ROW()
+H121 number dd.mm.yyyy
+J121 =ROW()
+J121 number 0%
+L121 =ROW()
+L121 number #,##0.00 "€"
+F123 =D1-D2+1
+F123 number General
+H123 =D1-D2+1
+H123 number dd.mm.yyyy
+J123 =D1-D2+1
+J123 number 0%
+L123 =D1-D2+1
+L123 number #,##0.00 "€"
+F125 =(D1-D2)*24
+F125 number General
+H125 =(D1-D2)*24
+H125 number dd.mm.yyyy
+J125 =(D1-D2)*24
+J125 number 0%
+L125 =(D1-D2)*24
+L125 number #,##0.00 "€"
+F127 =ROUND(D1-D2,0)
+F127 number General
+H127 =ROUND(D1-D2,0)
+H127 number dd.mm.yyyy
+J127 =ROUND(D1-D2,0)
+J127 number 0%
+L127 =ROUND(D1-D2,0)
+L127 number #,##0.00 "€"
+F129 =ABS(D1-D2)
+F129 number General
+H129 =ABS(D1-D2)
+H129 number dd.mm.yyyy
+J129 =ABS(D1-D2)
+J129 number 0%
+L129 =ABS(D1-D2)
+L129 number #,##0.00 "€"
+F131 =D10
+F131 number General
+H131 =D10
+H131 number dd.mm.yyyy
+J131 =D10
+J131 number 0%
+L131 =D10
+L131 number #,##0.00 "€"
+F133 =D10*2
+F133 number General
+H133 =D10*2
+H133 number dd.mm.yyyy
+J133 =D10*2
+J133 number 0%
+L133 =D10*2
+L133 number #,##0.00 "€"
+F135 =D10-D1
+F135 number General
+H135 =D10-D1
+H135 number dd.mm.yyyy
+J135 =D10-D1
+J135 number 0%
+L135 =D10-D1
+L135 number #,##0.00 "€"
+F137 =D1-D10
+F137 number General
+H137 =D1-D10
+H137 number dd.mm.yyyy
+J137 =D1-D10
+J137 number 0%
+L137 =D1-D10
+L137 number #,##0.00 "€"
+? F1:M138
+> F3:10 J3:10 L3:10 F25:5 H25:5 J25:5 L25:5 F27:5 H27:5 J27:5 L27:5 F29:5 H29:5 J29:5 L29:5 F31:5 H31:5 J31:5 L31:5 F33:5 H33:5 J33:5 L33:5 H47:10 H55:10 H59:10 F69:10 J69:10 L69:10 F75:5 H75:5 J75:5 L75:5 F83:1 H83:1 J83:1 L83:1 F87:10 J87:10 L87:10 F109:5 H109:5 J109:5 L109:5 F111:5 H111:5 J111:5 L111:5 F131:10 J131:10 L131:10
+
+== a cell alone, formats given after
+D1 number dd.mm.yyyy
+D1 45500
+D3 12
+D5 number 0%
+D5 0.25
+D6 number #,##0.00 "€"
+D6 30
+D8 number hh:mm
+D8 0.75
+D10 number dd.mm.yyyy
+D11 number dd.mm.yyyy
+D11 "abc"
+D12 =D1
+D13 number dd.mm.yyyy
+D13 =D3+1
+D14 number dd.mm.yyyy
+D14 TRUE
+D15 =TODAY()
+D16 =D3*2
+D17 typed #NV
+D17 number dd.mm.yyyy
+D18 typed 10:30
+D19 typed 1.1.2020
+D20 "text"
+ff_d name =$here!$D$1
+ff_n name =$here!$D$3
+F1 =D1
+F1 number General
+H1 =D1
+H1 number dd.mm.yyyy
+J1 =D1
+J1 number 0%
+L1 =D1
+L1 number 0
+F5 =(D1)
+F5 number General
+H5 =(D1)
+H5 number dd.mm.yyyy
+J5 =(D1)
+J5 number 0%
+L5 =(D1)
+L5 number 0
+F9 =+D1
+F9 number General
+H9 =+D1
+H9 number dd.mm.yyyy
+J9 =+D1
+J9 number 0%
+L9 =+D1
+L9 number 0
+F13 =-D1
+F13 number General
+H13 =-D1
+H13 number dd.mm.yyyy
+J13 =-D1
+J13 number 0%
+L13 =-D1
+L13 number 0
+F17 =--D1
+F17 number General
+H17 =--D1
+H17 number dd.mm.yyyy
+J17 =--D1
+J17 number 0%
+L17 =--D1
+L17 number 0
+F21 =-(D1)
+F21 number General
+H21 =-(D1)
+H21 number dd.mm.yyyy
+J21 =-(D1)
+J21 number 0%
+L21 =-(D1)
+L21 number 0
+F25 =@D1
+F25 number General
+H25 =@D1
+H25 number dd.mm.yyyy
+J25 =@D1
+J25 number 0%
+L25 =@D1
+L25 number 0
+F29 =$D$1
+F29 number General
+H29 =$D$1
+H29 number dd.mm.yyyy
+J29 =$D$1
+J29 number 0%
+L29 =$D$1
+L29 number 0
+F33 =$here!D1
+F33 number General
+H33 =$here!D1
+H33 number dd.mm.yyyy
+J33 =$here!D1
+J33 number 0%
+L33 =$here!D1
+L33 number 0
+F37 =D1:D1
+F37 number General
+H37 =D1:D1
+H37 number dd.mm.yyyy
+J37 =D1:D1
+J37 number 0%
+L37 =D1:D1
+L37 number 0
+F41 =ff_d
+F41 number General
+H41 =ff_d
+H41 number dd.mm.yyyy
+J41 =ff_d
+J41 number 0%
+L41 =ff_d
+L41 number 0
+F45 =ff_n
+F45 number General
+H45 =ff_n
+H45 number dd.mm.yyyy
+J45 =ff_n
+J45 number 0%
+L45 =ff_n
+L45 number 0
+F49 =D1%
+F49 number General
+H49 =D1%
+H49 number dd.mm.yyyy
+J49 =D1%
+J49 number 0%
+L49 =D1%
+L49 number 0
+F53 =D1&""
+F53 number General
+H53 =D1&""
+H53 number dd.mm.yyyy
+J53 =D1&""
+J53 number 0%
+L53 =D1&""
+L53 number 0
+F57 =D1+0
+F57 number General
+H57 =D1+0
+H57 number dd.mm.yyyy
+J57 =D1+0
+J57 number 0%
+L57 =D1+0
+L57 number 0
+F61 =D1*1
+F61 number General
+H61 =D1*1
+H61 number dd.mm.yyyy
+J61 =D1*1
+J61 number 0%
+L61 =D1*1
+L61 number 0
+F65 =D1=D3
+F65 number General
+H65 =D1=D3
+H65 number dd.mm.yyyy
+J65 =D1=D3
+J65 number 0%
+L65 =D1=D3
+L65 number 0
+F69 =D10
+F69 number General
+H69 =D10
+H69 number dd.mm.yyyy
+J69 =D10
+J69 number 0%
+L69 =D10
+L69 number 0
+F73 =D11
+F73 number General
+H73 =D11
+H73 number dd.mm.yyyy
+J73 =D11
+J73 number 0%
+L73 =D11
+L73 number 0
+F77 =D12
+F77 number General
+H77 =D12
+H77 number dd.mm.yyyy
+J77 =D12
+J77 number 0%
+L77 =D12
+L77 number 0
+F81 =D13
+F81 number General
+H81 =D13
+H81 number dd.mm.yyyy
+J81 =D13
+J81 number 0%
+L81 =D13
+L81 number 0
+F85 =D14
+F85 number General
+H85 =D14
+H85 number dd.mm.yyyy
+J85 =D14
+J85 number 0%
+L85 =D14
+L85 number 0
+F89 =D15
+F89 number General
+H89 =D15
+H89 number dd.mm.yyyy
+J89 =D15
+J89 number 0%
+L89 =D15
+L89 number 0
+F93 =D16
+F93 number General
+H93 =D16
+H93 number dd.mm.yyyy
+J93 =D16
+J93 number 0%
+L93 =D16
+L93 number 0
+F97 =D17
+F97 number General
+H97 =D17
+H97 number dd.mm.yyyy
+J97 =D17
+J97 number 0%
+L97 =D17
+L97 number 0
+F101 =D18
+F101 number General
+H101 =D18
+H101 number dd.mm.yyyy
+J101 =D18
+J101 number 0%
+L101 =D18
+L101 number 0
+F105 =D19
+F105 number General
+H105 =D19
+H105 number dd.mm.yyyy
+J105 =D19
+J105 number 0%
+L105 =D19
+L105 number 0
+F109 =D20
+F109 number General
+H109 =D20
+H109 number dd.mm.yyyy
+J109 =D20
+J109 number 0%
+L109 =D20
+L109 number 0
+F113 =D3
+F113 number General
+H113 =D3
+H113 number dd.mm.yyyy
+J113 =D3
+J113 number 0%
+L113 =D3
+L113 number 0
+F117 =-D3
+F117 number General
+H117 =-D3
+H117 number dd.mm.yyyy
+J117 =-D3
+J117 number 0%
+L117 =-D3
+L117 number 0
+F121 =(D3)
+F121 number General
+H121 =(D3)
+H121 number dd.mm.yyyy
+J121 =(D3)
+J121 number 0%
+L121 =(D3)
+L121 number 0
+F125 =IF(TRUE,D1)
+F125 number General
+H125 =IF(TRUE,D1)
+H125 number dd.mm.yyyy
+J125 =IF(TRUE,D1)
+J125 number 0%
+L125 =IF(TRUE,D1)
+L125 number 0
+F129 =SUM(D1)
+F129 number General
+H129 =SUM(D1)
+H129 number dd.mm.yyyy
+J129 =SUM(D1)
+J129 number 0%
+L129 =SUM(D1)
+L129 number 0
+F133 =N(D1)
+F133 number General
+H133 =N(D1)
+H133 number dd.mm.yyyy
+J133 =N(D1)
+J133 number 0%
+L133 =N(D1)
+L133 number 0
+F137 =INDEX(D1:D3,1)
+F137 number General
+H137 =INDEX(D1:D3,1)
+H137 number dd.mm.yyyy
+J137 =INDEX(D1:D3,1)
+J137 number 0%
+L137 =INDEX(D1:D3,1)
+L137 number 0
+F141 =OFFSET(D1,0,0)
+F141 number General
+H141 =OFFSET(D1,0,0)
+H141 number dd.mm.yyyy
+J141 =OFFSET(D1,0,0)
+J141 number 0%
+L141 =OFFSET(D1,0,0)
+L141 number 0
+F145 =INDIRECT("D1")
+F145 number General
+H145 =INDIRECT("D1")
+H145 number dd.mm.yyyy
+J145 =INDIRECT("D1")
+J145 number 0%
+L145 =INDIRECT("D1")
+L145 number 0
+F149 =D1:D3
+F149 number General
+H149 =D1:D3
+H149 number dd.mm.yyyy
+J149 =D1:D3
+J149 number 0%
+L149 =D1:D3
+L149 number 0
+F153 =D1#
+F153 number General
+H153 =D1#
+H153 number dd.mm.yyyy
+J153 =D1#
+J153 number 0%
+L153 =D1#
+L153 number 0
+F157 =Other!A1
+F157 number General
+H157 =Other!A1
+H157 number dd.mm.yyyy
+J157 =Other!A1
+J157 number 0%
+L157 =Other!A1
+L157 number 0
+F161 =-D6
+F161 number General
+H161 =-D6
+H161 number dd.mm.yyyy
+J161 =-D6
+J161 number 0%
+L161 =-D6
+L161 number 0
+F165 =D5
+F165 number General
+H165 =D5
+H165 number dd.mm.yyyy
+J165 =D5
+J165 number 0%
+L165 =D5
+L165 number 0
+F169 =D6
+F169 number General
+H169 =D6
+H169 number dd.mm.yyyy
+J169 =D6
+J169 number 0%
+L169 =D6
+L169 number 0
+F173 =D8
+F173 number General
+H173 =D8
+H173 number dd.mm.yyyy
+J173 =D8
+J173 number 0%
+L173 =D8
+L173 number 0
+F177 =45500
+F177 number General
+H177 =45500
+H177 number dd.mm.yyyy
+J177 =45500
+J177 number 0%
+L177 =45500
+L177 number 0
+? F1:N180
+> F1:10 J1:10 L1:10 F9:10 J9:10 L9:10 F13:10 J13:10 L13:10 F29:10 J29:10 L29:10 F33:10 J33:10 L33:10 F37:10 J37:10 L37:10 F69:7,10 H69:7 J69:7,10 L69:7,10 F77:10 J77:10 L77:10 F81:10 J81:10 L81:10 F89:10 J89:10 L89:10 H93:10 F97:1 H97:1 J97:1 L97:1 F101:10 J101:10 L101:10 F105:10 J105:10 L105:10 H113:10 H117:10 F149:10 J149:10 L149:10 F153:1 H153:1 J153:1 L153:1 H157:10 H161:10 H165:10 H169:10 F173:10 J173:10 L173:10
+
+== formats against formats
+A1 number General
+A1 5.5
+A2 number 0
+A2 5.5
+A3 number 0.00
+A3 5.5
+A4 number #,##0.00
+A4 5.5
+A5 number 0%
+A5 5.5
+A6 number 0.00%
+A6 5.5
+A7 number #,##0.00 "€"
+A7 5.5
+A8 number [$$-409]#,##0.00
+A8 5.5
+A9 number @
+A9 5.5
+A10 number 0.00E+00
+A10 5.5
+A11 number # ?/?
+A11 5.5
+A12 number 0 "kg"
+A12 5.5
+A13 number _-* #,##0.00 €_-
+A13 5.5
+A14 number "abc"
+A14 5.5
+A15 number ;;;
+A15 5.5
+A16 number 0;0;0
+A16 5.5
+A17 number dd.mm.yyyy
+A17 5.5
+A18 number m/d/yyyy
+A18 5.5
+A19 number hh:mm
+A19 5.5
+A20 number [h]:mm
+A20 5.5
+A21 number mm:ss
+A21 5.5
+A22 number mmm yy
+A22 5.5
+A23 number yyyy
+A23 5.5
+A24 number dddd
+A24 5.5
+A25 number General "d"
+A25 5.5
+A26 number [Red]0
+A26 5.5
+A27 number [Red]dd.mm.yyyy
+A27 5.5
+A28 number 0 "Tage"
+A28 5.5
+A29 number "d" 0
+A29 5.5
+A30 number dd
+A30 5.5
+A31 number h
+A31 5.5
+A32 number s
+A32 5.5
+A33 number [ss]
+A33 5.5
+A34 number AM/PM
+A34 5.5
+A35 number h AM/PM
+A35 5.5
+A36 number 0.0 "h"
+A36 5.5
+A37 number dd.mm.yyyy;@
+A37 5.5
+A38 number 0;dd.mm.yyyy
+A38 5.5
+A39 number @ "x"
+A39 5.5
+A40 number General;dd.mm.yyyy
+A40 5.5
+C1 =$A1
+C1 number General
+D1 =$A1
+D1 number 0
+E1 =$A1
+E1 number 0.00
+F1 =$A1
+F1 number #,##0.00
+G1 =$A1
+G1 number 0%
+H1 =$A1
+H1 number 0.00%
+I1 =$A1
+I1 number #,##0.00 "€"
+J1 =$A1
+J1 number [$$-409]#,##0.00
+K1 =$A1
+K1 number @
+L1 =$A1
+L1 number 0.00E+00
+M1 =$A1
+M1 number # ?/?
+N1 =$A1
+N1 number 0 "kg"
+O1 =$A1
+O1 number _-* #,##0.00 €_-
+P1 =$A1
+P1 number "abc"
+Q1 =$A1
+Q1 number ;;;
+R1 =$A1
+R1 number 0;0;0
+S1 =$A1
+S1 number dd.mm.yyyy
+T1 =$A1
+T1 number m/d/yyyy
+U1 =$A1
+U1 number hh:mm
+V1 =$A1
+V1 number [h]:mm
+W1 =$A1
+W1 number mm:ss
+X1 =$A1
+X1 number mmm yy
+Y1 =$A1
+Y1 number yyyy
+Z1 =$A1
+Z1 number dddd
+AA1 =$A1
+AA1 number General "d"
+AB1 =$A1
+AB1 number [Red]0
+AC1 =$A1
+AC1 number [Red]dd.mm.yyyy
+AD1 =$A1
+AD1 number 0 "Tage"
+AE1 =$A1
+AE1 number "d" 0
+AF1 =$A1
+AF1 number dd
+AG1 =$A1
+AG1 number h
+AH1 =$A1
+AH1 number s
+AI1 =$A1
+AI1 number [ss]
+AJ1 =$A1
+AJ1 number AM/PM
+AK1 =$A1
+AK1 number h AM/PM
+AL1 =$A1
+AL1 number 0.0 "h"
+AM1 =$A1
+AM1 number dd.mm.yyyy;@
+AN1 =$A1
+AN1 number 0;dd.mm.yyyy
+AO1 =$A1
+AO1 number @ "x"
+AP1 =$A1
+AP1 number General;dd.mm.yyyy
+C2 =$A2
+C2 number General
+D2 =$A2
+D2 number 0
+E2 =$A2
+E2 number 0.00
+F2 =$A2
+F2 number #,##0.00
+G2 =$A2
+G2 number 0%
+H2 =$A2
+H2 number 0.00%
+I2 =$A2
+I2 number #,##0.00 "€"
+J2 =$A2
+J2 number [$$-409]#,##0.00
+K2 =$A2
+K2 number @
+L2 =$A2
+L2 number 0.00E+00
+M2 =$A2
+M2 number # ?/?
+N2 =$A2
+N2 number 0 "kg"
+O2 =$A2
+O2 number _-* #,##0.00 €_-
+P2 =$A2
+P2 number "abc"
+Q2 =$A2
+Q2 number ;;;
+R2 =$A2
+R2 number 0;0;0
+S2 =$A2
+S2 number dd.mm.yyyy
+T2 =$A2
+T2 number m/d/yyyy
+U2 =$A2
+U2 number hh:mm
+V2 =$A2
+V2 number [h]:mm
+W2 =$A2
+W2 number mm:ss
+X2 =$A2
+X2 number mmm yy
+Y2 =$A2
+Y2 number yyyy
+Z2 =$A2
+Z2 number dddd
+AA2 =$A2
+AA2 number General "d"
+AB2 =$A2
+AB2 number [Red]0
+AC2 =$A2
+AC2 number [Red]dd.mm.yyyy
+AD2 =$A2
+AD2 number 0 "Tage"
+AE2 =$A2
+AE2 number "d" 0
+AF2 =$A2
+AF2 number dd
+AG2 =$A2
+AG2 number h
+AH2 =$A2
+AH2 number s
+AI2 =$A2
+AI2 number [ss]
+AJ2 =$A2
+AJ2 number AM/PM
+AK2 =$A2
+AK2 number h AM/PM
+AL2 =$A2
+AL2 number 0.0 "h"
+AM2 =$A2
+AM2 number dd.mm.yyyy;@
+AN2 =$A2
+AN2 number 0;dd.mm.yyyy
+AO2 =$A2
+AO2 number @ "x"
+AP2 =$A2
+AP2 number General;dd.mm.yyyy
+C3 =$A3
+C3 number General
+D3 =$A3
+D3 number 0
+E3 =$A3
+E3 number 0.00
+F3 =$A3
+F3 number #,##0.00
+G3 =$A3
+G3 number 0%
+H3 =$A3
+H3 number 0.00%
+I3 =$A3
+I3 number #,##0.00 "€"
+J3 =$A3
+J3 number [$$-409]#,##0.00
+K3 =$A3
+K3 number @
+L3 =$A3
+L3 number 0.00E+00
+M3 =$A3
+M3 number # ?/?
+N3 =$A3
+N3 number 0 "kg"
+O3 =$A3
+O3 number _-* #,##0.00 €_-
+P3 =$A3
+P3 number "abc"
+Q3 =$A3
+Q3 number ;;;
+R3 =$A3
+R3 number 0;0;0
+S3 =$A3
+S3 number dd.mm.yyyy
+T3 =$A3
+T3 number m/d/yyyy
+U3 =$A3
+U3 number hh:mm
+V3 =$A3
+V3 number [h]:mm
+W3 =$A3
+W3 number mm:ss
+X3 =$A3
+X3 number mmm yy
+Y3 =$A3
+Y3 number yyyy
+Z3 =$A3
+Z3 number dddd
+AA3 =$A3
+AA3 number General "d"
+AB3 =$A3
+AB3 number [Red]0
+AC3 =$A3
+AC3 number [Red]dd.mm.yyyy
+AD3 =$A3
+AD3 number 0 "Tage"
+AE3 =$A3
+AE3 number "d" 0
+AF3 =$A3
+AF3 number dd
+AG3 =$A3
+AG3 number h
+AH3 =$A3
+AH3 number s
+AI3 =$A3
+AI3 number [ss]
+AJ3 =$A3
+AJ3 number AM/PM
+AK3 =$A3
+AK3 number h AM/PM
+AL3 =$A3
+AL3 number 0.0 "h"
+AM3 =$A3
+AM3 number dd.mm.yyyy;@
+AN3 =$A3
+AN3 number 0;dd.mm.yyyy
+AO3 =$A3
+AO3 number @ "x"
+AP3 =$A3
+AP3 number General;dd.mm.yyyy
+C4 =$A4
+C4 number General
+D4 =$A4
+D4 number 0
+E4 =$A4
+E4 number 0.00
+F4 =$A4
+F4 number #,##0.00
+G4 =$A4
+G4 number 0%
+H4 =$A4
+H4 number 0.00%
+I4 =$A4
+I4 number #,##0.00 "€"
+J4 =$A4
+J4 number [$$-409]#,##0.00
+K4 =$A4
+K4 number @
+L4 =$A4
+L4 number 0.00E+00
+M4 =$A4
+M4 number # ?/?
+N4 =$A4
+N4 number 0 "kg"
+O4 =$A4
+O4 number _-* #,##0.00 €_-
+P4 =$A4
+P4 number "abc"
+Q4 =$A4
+Q4 number ;;;
+R4 =$A4
+R4 number 0;0;0
+S4 =$A4
+S4 number dd.mm.yyyy
+T4 =$A4
+T4 number m/d/yyyy
+U4 =$A4
+U4 number hh:mm
+V4 =$A4
+V4 number [h]:mm
+W4 =$A4
+W4 number mm:ss
+X4 =$A4
+X4 number mmm yy
+Y4 =$A4
+Y4 number yyyy
+Z4 =$A4
+Z4 number dddd
+AA4 =$A4
+AA4 number General "d"
+AB4 =$A4
+AB4 number [Red]0
+AC4 =$A4
+AC4 number [Red]dd.mm.yyyy
+AD4 =$A4
+AD4 number 0 "Tage"
+AE4 =$A4
+AE4 number "d" 0
+AF4 =$A4
+AF4 number dd
+AG4 =$A4
+AG4 number h
+AH4 =$A4
+AH4 number s
+AI4 =$A4
+AI4 number [ss]
+AJ4 =$A4
+AJ4 number AM/PM
+AK4 =$A4
+AK4 number h AM/PM
+AL4 =$A4
+AL4 number 0.0 "h"
+AM4 =$A4
+AM4 number dd.mm.yyyy;@
+AN4 =$A4
+AN4 number 0;dd.mm.yyyy
+AO4 =$A4
+AO4 number @ "x"
+AP4 =$A4
+AP4 number General;dd.mm.yyyy
+C5 =$A5
+C5 number General
+D5 =$A5
+D5 number 0
+E5 =$A5
+E5 number 0.00
+F5 =$A5
+F5 number #,##0.00
+G5 =$A5
+G5 number 0%
+H5 =$A5
+H5 number 0.00%
+I5 =$A5
+I5 number #,##0.00 "€"
+J5 =$A5
+J5 number [$$-409]#,##0.00
+K5 =$A5
+K5 number @
+L5 =$A5
+L5 number 0.00E+00
+M5 =$A5
+M5 number # ?/?
+N5 =$A5
+N5 number 0 "kg"
+O5 =$A5
+O5 number _-* #,##0.00 €_-
+P5 =$A5
+P5 number "abc"
+Q5 =$A5
+Q5 number ;;;
+R5 =$A5
+R5 number 0;0;0
+S5 =$A5
+S5 number dd.mm.yyyy
+T5 =$A5
+T5 number m/d/yyyy
+U5 =$A5
+U5 number hh:mm
+V5 =$A5
+V5 number [h]:mm
+W5 =$A5
+W5 number mm:ss
+X5 =$A5
+X5 number mmm yy
+Y5 =$A5
+Y5 number yyyy
+Z5 =$A5
+Z5 number dddd
+AA5 =$A5
+AA5 number General "d"
+AB5 =$A5
+AB5 number [Red]0
+AC5 =$A5
+AC5 number [Red]dd.mm.yyyy
+AD5 =$A5
+AD5 number 0 "Tage"
+AE5 =$A5
+AE5 number "d" 0
+AF5 =$A5
+AF5 number dd
+AG5 =$A5
+AG5 number h
+AH5 =$A5
+AH5 number s
+AI5 =$A5
+AI5 number [ss]
+AJ5 =$A5
+AJ5 number AM/PM
+AK5 =$A5
+AK5 number h AM/PM
+AL5 =$A5
+AL5 number 0.0 "h"
+AM5 =$A5
+AM5 number dd.mm.yyyy;@
+AN5 =$A5
+AN5 number 0;dd.mm.yyyy
+AO5 =$A5
+AO5 number @ "x"
+AP5 =$A5
+AP5 number General;dd.mm.yyyy
+C6 =$A6
+C6 number General
+D6 =$A6
+D6 number 0
+E6 =$A6
+E6 number 0.00
+F6 =$A6
+F6 number #,##0.00
+G6 =$A6
+G6 number 0%
+H6 =$A6
+H6 number 0.00%
+I6 =$A6
+I6 number #,##0.00 "€"
+J6 =$A6
+J6 number [$$-409]#,##0.00
+K6 =$A6
+K6 number @
+L6 =$A6
+L6 number 0.00E+00
+M6 =$A6
+M6 number # ?/?
+N6 =$A6
+N6 number 0 "kg"
+O6 =$A6
+O6 number _-* #,##0.00 €_-
+P6 =$A6
+P6 number "abc"
+Q6 =$A6
+Q6 number ;;;
+R6 =$A6
+R6 number 0;0;0
+S6 =$A6
+S6 number dd.mm.yyyy
+T6 =$A6
+T6 number m/d/yyyy
+U6 =$A6
+U6 number hh:mm
+V6 =$A6
+V6 number [h]:mm
+W6 =$A6
+W6 number mm:ss
+X6 =$A6
+X6 number mmm yy
+Y6 =$A6
+Y6 number yyyy
+Z6 =$A6
+Z6 number dddd
+AA6 =$A6
+AA6 number General "d"
+AB6 =$A6
+AB6 number [Red]0
+AC6 =$A6
+AC6 number [Red]dd.mm.yyyy
+AD6 =$A6
+AD6 number 0 "Tage"
+AE6 =$A6
+AE6 number "d" 0
+AF6 =$A6
+AF6 number dd
+AG6 =$A6
+AG6 number h
+AH6 =$A6
+AH6 number s
+AI6 =$A6
+AI6 number [ss]
+AJ6 =$A6
+AJ6 number AM/PM
+AK6 =$A6
+AK6 number h AM/PM
+AL6 =$A6
+AL6 number 0.0 "h"
+AM6 =$A6
+AM6 number dd.mm.yyyy;@
+AN6 =$A6
+AN6 number 0;dd.mm.yyyy
+AO6 =$A6
+AO6 number @ "x"
+AP6 =$A6
+AP6 number General;dd.mm.yyyy
+C7 =$A7
+C7 number General
+D7 =$A7
+D7 number 0
+E7 =$A7
+E7 number 0.00
+F7 =$A7
+F7 number #,##0.00
+G7 =$A7
+G7 number 0%
+H7 =$A7
+H7 number 0.00%
+I7 =$A7
+I7 number #,##0.00 "€"
+J7 =$A7
+J7 number [$$-409]#,##0.00
+K7 =$A7
+K7 number @
+L7 =$A7
+L7 number 0.00E+00
+M7 =$A7
+M7 number # ?/?
+N7 =$A7
+N7 number 0 "kg"
+O7 =$A7
+O7 number _-* #,##0.00 €_-
+P7 =$A7
+P7 number "abc"
+Q7 =$A7
+Q7 number ;;;
+R7 =$A7
+R7 number 0;0;0
+S7 =$A7
+S7 number dd.mm.yyyy
+T7 =$A7
+T7 number m/d/yyyy
+U7 =$A7
+U7 number hh:mm
+V7 =$A7
+V7 number [h]:mm
+W7 =$A7
+W7 number mm:ss
+X7 =$A7
+X7 number mmm yy
+Y7 =$A7
+Y7 number yyyy
+Z7 =$A7
+Z7 number dddd
+AA7 =$A7
+AA7 number General "d"
+AB7 =$A7
+AB7 number [Red]0
+AC7 =$A7
+AC7 number [Red]dd.mm.yyyy
+AD7 =$A7
+AD7 number 0 "Tage"
+AE7 =$A7
+AE7 number "d" 0
+AF7 =$A7
+AF7 number dd
+AG7 =$A7
+AG7 number h
+AH7 =$A7
+AH7 number s
+AI7 =$A7
+AI7 number [ss]
+AJ7 =$A7
+AJ7 number AM/PM
+AK7 =$A7
+AK7 number h AM/PM
+AL7 =$A7
+AL7 number 0.0 "h"
+AM7 =$A7
+AM7 number dd.mm.yyyy;@
+AN7 =$A7
+AN7 number 0;dd.mm.yyyy
+AO7 =$A7
+AO7 number @ "x"
+AP7 =$A7
+AP7 number General;dd.mm.yyyy
+C8 =$A8
+C8 number General
+D8 =$A8
+D8 number 0
+E8 =$A8
+E8 number 0.00
+F8 =$A8
+F8 number #,##0.00
+G8 =$A8
+G8 number 0%
+H8 =$A8
+H8 number 0.00%
+I8 =$A8
+I8 number #,##0.00 "€"
+J8 =$A8
+J8 number [$$-409]#,##0.00
+K8 =$A8
+K8 number @
+L8 =$A8
+L8 number 0.00E+00
+M8 =$A8
+M8 number # ?/?
+N8 =$A8
+N8 number 0 "kg"
+O8 =$A8
+O8 number _-* #,##0.00 €_-
+P8 =$A8
+P8 number "abc"
+Q8 =$A8
+Q8 number ;;;
+R8 =$A8
+R8 number 0;0;0
+S8 =$A8
+S8 number dd.mm.yyyy
+T8 =$A8
+T8 number m/d/yyyy
+U8 =$A8
+U8 number hh:mm
+V8 =$A8
+V8 number [h]:mm
+W8 =$A8
+W8 number mm:ss
+X8 =$A8
+X8 number mmm yy
+Y8 =$A8
+Y8 number yyyy
+Z8 =$A8
+Z8 number dddd
+AA8 =$A8
+AA8 number General "d"
+AB8 =$A8
+AB8 number [Red]0
+AC8 =$A8
+AC8 number [Red]dd.mm.yyyy
+AD8 =$A8
+AD8 number 0 "Tage"
+AE8 =$A8
+AE8 number "d" 0
+AF8 =$A8
+AF8 number dd
+AG8 =$A8
+AG8 number h
+AH8 =$A8
+AH8 number s
+AI8 =$A8
+AI8 number [ss]
+AJ8 =$A8
+AJ8 number AM/PM
+AK8 =$A8
+AK8 number h AM/PM
+AL8 =$A8
+AL8 number 0.0 "h"
+AM8 =$A8
+AM8 number dd.mm.yyyy;@
+AN8 =$A8
+AN8 number 0;dd.mm.yyyy
+AO8 =$A8
+AO8 number @ "x"
+AP8 =$A8
+AP8 number General;dd.mm.yyyy
+C9 =$A9
+C9 number General
+D9 =$A9
+D9 number 0
+E9 =$A9
+E9 number 0.00
+F9 =$A9
+F9 number #,##0.00
+G9 =$A9
+G9 number 0%
+H9 =$A9
+H9 number 0.00%
+I9 =$A9
+I9 number #,##0.00 "€"
+J9 =$A9
+J9 number [$$-409]#,##0.00
+K9 =$A9
+K9 number @
+L9 =$A9
+L9 number 0.00E+00
+M9 =$A9
+M9 number # ?/?
+N9 =$A9
+N9 number 0 "kg"
+O9 =$A9
+O9 number _-* #,##0.00 €_-
+P9 =$A9
+P9 number "abc"
+Q9 =$A9
+Q9 number ;;;
+R9 =$A9
+R9 number 0;0;0
+S9 =$A9
+S9 number dd.mm.yyyy
+T9 =$A9
+T9 number m/d/yyyy
+U9 =$A9
+U9 number hh:mm
+V9 =$A9
+V9 number [h]:mm
+W9 =$A9
+W9 number mm:ss
+X9 =$A9
+X9 number mmm yy
+Y9 =$A9
+Y9 number yyyy
+Z9 =$A9
+Z9 number dddd
+AA9 =$A9
+AA9 number General "d"
+AB9 =$A9
+AB9 number [Red]0
+AC9 =$A9
+AC9 number [Red]dd.mm.yyyy
+AD9 =$A9
+AD9 number 0 "Tage"
+AE9 =$A9
+AE9 number "d" 0
+AF9 =$A9
+AF9 number dd
+AG9 =$A9
+AG9 number h
+AH9 =$A9
+AH9 number s
+AI9 =$A9
+AI9 number [ss]
+AJ9 =$A9
+AJ9 number AM/PM
+AK9 =$A9
+AK9 number h AM/PM
+AL9 =$A9
+AL9 number 0.0 "h"
+AM9 =$A9
+AM9 number dd.mm.yyyy;@
+AN9 =$A9
+AN9 number 0;dd.mm.yyyy
+AO9 =$A9
+AO9 number @ "x"
+AP9 =$A9
+AP9 number General;dd.mm.yyyy
+C10 =$A10
+C10 number General
+D10 =$A10
+D10 number 0
+E10 =$A10
+E10 number 0.00
+F10 =$A10
+F10 number #,##0.00
+G10 =$A10
+G10 number 0%
+H10 =$A10
+H10 number 0.00%
+I10 =$A10
+I10 number #,##0.00 "€"
+J10 =$A10
+J10 number [$$-409]#,##0.00
+K10 =$A10
+K10 number @
+L10 =$A10
+L10 number 0.00E+00
+M10 =$A10
+M10 number # ?/?
+N10 =$A10
+N10 number 0 "kg"
+O10 =$A10
+O10 number _-* #,##0.00 €_-
+P10 =$A10
+P10 number "abc"
+Q10 =$A10
+Q10 number ;;;
+R10 =$A10
+R10 number 0;0;0
+S10 =$A10
+S10 number dd.mm.yyyy
+T10 =$A10
+T10 number m/d/yyyy
+U10 =$A10
+U10 number hh:mm
+V10 =$A10
+V10 number [h]:mm
+W10 =$A10
+W10 number mm:ss
+X10 =$A10
+X10 number mmm yy
+Y10 =$A10
+Y10 number yyyy
+Z10 =$A10
+Z10 number dddd
+AA10 =$A10
+AA10 number General "d"
+AB10 =$A10
+AB10 number [Red]0
+AC10 =$A10
+AC10 number [Red]dd.mm.yyyy
+AD10 =$A10
+AD10 number 0 "Tage"
+AE10 =$A10
+AE10 number "d" 0
+AF10 =$A10
+AF10 number dd
+AG10 =$A10
+AG10 number h
+AH10 =$A10
+AH10 number s
+AI10 =$A10
+AI10 number [ss]
+AJ10 =$A10
+AJ10 number AM/PM
+AK10 =$A10
+AK10 number h AM/PM
+AL10 =$A10
+AL10 number 0.0 "h"
+AM10 =$A10
+AM10 number dd.mm.yyyy;@
+AN10 =$A10
+AN10 number 0;dd.mm.yyyy
+AO10 =$A10
+AO10 number @ "x"
+AP10 =$A10
+AP10 number General;dd.mm.yyyy
+C11 =$A11
+C11 number General
+D11 =$A11
+D11 number 0
+E11 =$A11
+E11 number 0.00
+F11 =$A11
+F11 number #,##0.00
+G11 =$A11
+G11 number 0%
+H11 =$A11
+H11 number 0.00%
+I11 =$A11
+I11 number #,##0.00 "€"
+J11 =$A11
+J11 number [$$-409]#,##0.00
+K11 =$A11
+K11 number @
+L11 =$A11
+L11 number 0.00E+00
+M11 =$A11
+M11 number # ?/?
+N11 =$A11
+N11 number 0 "kg"
+O11 =$A11
+O11 number _-* #,##0.00 €_-
+P11 =$A11
+P11 number "abc"
+Q11 =$A11
+Q11 number ;;;
+R11 =$A11
+R11 number 0;0;0
+S11 =$A11
+S11 number dd.mm.yyyy
+T11 =$A11
+T11 number m/d/yyyy
+U11 =$A11
+U11 number hh:mm
+V11 =$A11
+V11 number [h]:mm
+W11 =$A11
+W11 number mm:ss
+X11 =$A11
+X11 number mmm yy
+Y11 =$A11
+Y11 number yyyy
+Z11 =$A11
+Z11 number dddd
+AA11 =$A11
+AA11 number General "d"
+AB11 =$A11
+AB11 number [Red]0
+AC11 =$A11
+AC11 number [Red]dd.mm.yyyy
+AD11 =$A11
+AD11 number 0 "Tage"
+AE11 =$A11
+AE11 number "d" 0
+AF11 =$A11
+AF11 number dd
+AG11 =$A11
+AG11 number h
+AH11 =$A11
+AH11 number s
+AI11 =$A11
+AI11 number [ss]
+AJ11 =$A11
+AJ11 number AM/PM
+AK11 =$A11
+AK11 number h AM/PM
+AL11 =$A11
+AL11 number 0.0 "h"
+AM11 =$A11
+AM11 number dd.mm.yyyy;@
+AN11 =$A11
+AN11 number 0;dd.mm.yyyy
+AO11 =$A11
+AO11 number @ "x"
+AP11 =$A11
+AP11 number General;dd.mm.yyyy
+C12 =$A12
+C12 number General
+D12 =$A12
+D12 number 0
+E12 =$A12
+E12 number 0.00
+F12 =$A12
+F12 number #,##0.00
+G12 =$A12
+G12 number 0%
+H12 =$A12
+H12 number 0.00%
+I12 =$A12
+I12 number #,##0.00 "€"
+J12 =$A12
+J12 number [$$-409]#,##0.00
+K12 =$A12
+K12 number @
+L12 =$A12
+L12 number 0.00E+00
+M12 =$A12
+M12 number # ?/?
+N12 =$A12
+N12 number 0 "kg"
+O12 =$A12
+O12 number _-* #,##0.00 €_-
+P12 =$A12
+P12 number "abc"
+Q12 =$A12
+Q12 number ;;;
+R12 =$A12
+R12 number 0;0;0
+S12 =$A12
+S12 number dd.mm.yyyy
+T12 =$A12
+T12 number m/d/yyyy
+U12 =$A12
+U12 number hh:mm
+V12 =$A12
+V12 number [h]:mm
+W12 =$A12
+W12 number mm:ss
+X12 =$A12
+X12 number mmm yy
+Y12 =$A12
+Y12 number yyyy
+Z12 =$A12
+Z12 number dddd
+AA12 =$A12
+AA12 number General "d"
+AB12 =$A12
+AB12 number [Red]0
+AC12 =$A12
+AC12 number [Red]dd.mm.yyyy
+AD12 =$A12
+AD12 number 0 "Tage"
+AE12 =$A12
+AE12 number "d" 0
+AF12 =$A12
+AF12 number dd
+AG12 =$A12
+AG12 number h
+AH12 =$A12
+AH12 number s
+AI12 =$A12
+AI12 number [ss]
+AJ12 =$A12
+AJ12 number AM/PM
+AK12 =$A12
+AK12 number h AM/PM
+AL12 =$A12
+AL12 number 0.0 "h"
+AM12 =$A12
+AM12 number dd.mm.yyyy;@
+AN12 =$A12
+AN12 number 0;dd.mm.yyyy
+AO12 =$A12
+AO12 number @ "x"
+AP12 =$A12
+AP12 number General;dd.mm.yyyy
+C13 =$A13
+C13 number General
+D13 =$A13
+D13 number 0
+E13 =$A13
+E13 number 0.00
+F13 =$A13
+F13 number #,##0.00
+G13 =$A13
+G13 number 0%
+H13 =$A13
+H13 number 0.00%
+I13 =$A13
+I13 number #,##0.00 "€"
+J13 =$A13
+J13 number [$$-409]#,##0.00
+K13 =$A13
+K13 number @
+L13 =$A13
+L13 number 0.00E+00
+M13 =$A13
+M13 number # ?/?
+N13 =$A13
+N13 number 0 "kg"
+O13 =$A13
+O13 number _-* #,##0.00 €_-
+P13 =$A13
+P13 number "abc"
+Q13 =$A13
+Q13 number ;;;
+R13 =$A13
+R13 number 0;0;0
+S13 =$A13
+S13 number dd.mm.yyyy
+T13 =$A13
+T13 number m/d/yyyy
+U13 =$A13
+U13 number hh:mm
+V13 =$A13
+V13 number [h]:mm
+W13 =$A13
+W13 number mm:ss
+X13 =$A13
+X13 number mmm yy
+Y13 =$A13
+Y13 number yyyy
+Z13 =$A13
+Z13 number dddd
+AA13 =$A13
+AA13 number General "d"
+AB13 =$A13
+AB13 number [Red]0
+AC13 =$A13
+AC13 number [Red]dd.mm.yyyy
+AD13 =$A13
+AD13 number 0 "Tage"
+AE13 =$A13
+AE13 number "d" 0
+AF13 =$A13
+AF13 number dd
+AG13 =$A13
+AG13 number h
+AH13 =$A13
+AH13 number s
+AI13 =$A13
+AI13 number [ss]
+AJ13 =$A13
+AJ13 number AM/PM
+AK13 =$A13
+AK13 number h AM/PM
+AL13 =$A13
+AL13 number 0.0 "h"
+AM13 =$A13
+AM13 number dd.mm.yyyy;@
+AN13 =$A13
+AN13 number 0;dd.mm.yyyy
+AO13 =$A13
+AO13 number @ "x"
+AP13 =$A13
+AP13 number General;dd.mm.yyyy
+C14 =$A14
+C14 number General
+D14 =$A14
+D14 number 0
+E14 =$A14
+E14 number 0.00
+F14 =$A14
+F14 number #,##0.00
+G14 =$A14
+G14 number 0%
+H14 =$A14
+H14 number 0.00%
+I14 =$A14
+I14 number #,##0.00 "€"
+J14 =$A14
+J14 number [$$-409]#,##0.00
+K14 =$A14
+K14 number @
+L14 =$A14
+L14 number 0.00E+00
+M14 =$A14
+M14 number # ?/?
+N14 =$A14
+N14 number 0 "kg"
+O14 =$A14
+O14 number _-* #,##0.00 €_-
+P14 =$A14
+P14 number "abc"
+Q14 =$A14
+Q14 number ;;;
+R14 =$A14
+R14 number 0;0;0
+S14 =$A14
+S14 number dd.mm.yyyy
+T14 =$A14
+T14 number m/d/yyyy
+U14 =$A14
+U14 number hh:mm
+V14 =$A14
+V14 number [h]:mm
+W14 =$A14
+W14 number mm:ss
+X14 =$A14
+X14 number mmm yy
+Y14 =$A14
+Y14 number yyyy
+Z14 =$A14
+Z14 number dddd
+AA14 =$A14
+AA14 number General "d"
+AB14 =$A14
+AB14 number [Red]0
+AC14 =$A14
+AC14 number [Red]dd.mm.yyyy
+AD14 =$A14
+AD14 number 0 "Tage"
+AE14 =$A14
+AE14 number "d" 0
+AF14 =$A14
+AF14 number dd
+AG14 =$A14
+AG14 number h
+AH14 =$A14
+AH14 number s
+AI14 =$A14
+AI14 number [ss]
+AJ14 =$A14
+AJ14 number AM/PM
+AK14 =$A14
+AK14 number h AM/PM
+AL14 =$A14
+AL14 number 0.0 "h"
+AM14 =$A14
+AM14 number dd.mm.yyyy;@
+AN14 =$A14
+AN14 number 0;dd.mm.yyyy
+AO14 =$A14
+AO14 number @ "x"
+AP14 =$A14
+AP14 number General;dd.mm.yyyy
+C15 =$A15
+C15 number General
+D15 =$A15
+D15 number 0
+E15 =$A15
+E15 number 0.00
+F15 =$A15
+F15 number #,##0.00
+G15 =$A15
+G15 number 0%
+H15 =$A15
+H15 number 0.00%
+I15 =$A15
+I15 number #,##0.00 "€"
+J15 =$A15
+J15 number [$$-409]#,##0.00
+K15 =$A15
+K15 number @
+L15 =$A15
+L15 number 0.00E+00
+M15 =$A15
+M15 number # ?/?
+N15 =$A15
+N15 number 0 "kg"
+O15 =$A15
+O15 number _-* #,##0.00 €_-
+P15 =$A15
+P15 number "abc"
+Q15 =$A15
+Q15 number ;;;
+R15 =$A15
+R15 number 0;0;0
+S15 =$A15
+S15 number dd.mm.yyyy
+T15 =$A15
+T15 number m/d/yyyy
+U15 =$A15
+U15 number hh:mm
+V15 =$A15
+V15 number [h]:mm
+W15 =$A15
+W15 number mm:ss
+X15 =$A15
+X15 number mmm yy
+Y15 =$A15
+Y15 number yyyy
+Z15 =$A15
+Z15 number dddd
+AA15 =$A15
+AA15 number General "d"
+AB15 =$A15
+AB15 number [Red]0
+AC15 =$A15
+AC15 number [Red]dd.mm.yyyy
+AD15 =$A15
+AD15 number 0 "Tage"
+AE15 =$A15
+AE15 number "d" 0
+AF15 =$A15
+AF15 number dd
+AG15 =$A15
+AG15 number h
+AH15 =$A15
+AH15 number s
+AI15 =$A15
+AI15 number [ss]
+AJ15 =$A15
+AJ15 number AM/PM
+AK15 =$A15
+AK15 number h AM/PM
+AL15 =$A15
+AL15 number 0.0 "h"
+AM15 =$A15
+AM15 number dd.mm.yyyy;@
+AN15 =$A15
+AN15 number 0;dd.mm.yyyy
+AO15 =$A15
+AO15 number @ "x"
+AP15 =$A15
+AP15 number General;dd.mm.yyyy
+C16 =$A16
+C16 number General
+D16 =$A16
+D16 number 0
+E16 =$A16
+E16 number 0.00
+F16 =$A16
+F16 number #,##0.00
+G16 =$A16
+G16 number 0%
+H16 =$A16
+H16 number 0.00%
+I16 =$A16
+I16 number #,##0.00 "€"
+J16 =$A16
+J16 number [$$-409]#,##0.00
+K16 =$A16
+K16 number @
+L16 =$A16
+L16 number 0.00E+00
+M16 =$A16
+M16 number # ?/?
+N16 =$A16
+N16 number 0 "kg"
+O16 =$A16
+O16 number _-* #,##0.00 €_-
+P16 =$A16
+P16 number "abc"
+Q16 =$A16
+Q16 number ;;;
+R16 =$A16
+R16 number 0;0;0
+S16 =$A16
+S16 number dd.mm.yyyy
+T16 =$A16
+T16 number m/d/yyyy
+U16 =$A16
+U16 number hh:mm
+V16 =$A16
+V16 number [h]:mm
+W16 =$A16
+W16 number mm:ss
+X16 =$A16
+X16 number mmm yy
+Y16 =$A16
+Y16 number yyyy
+Z16 =$A16
+Z16 number dddd
+AA16 =$A16
+AA16 number General "d"
+AB16 =$A16
+AB16 number [Red]0
+AC16 =$A16
+AC16 number [Red]dd.mm.yyyy
+AD16 =$A16
+AD16 number 0 "Tage"
+AE16 =$A16
+AE16 number "d" 0
+AF16 =$A16
+AF16 number dd
+AG16 =$A16
+AG16 number h
+AH16 =$A16
+AH16 number s
+AI16 =$A16
+AI16 number [ss]
+AJ16 =$A16
+AJ16 number AM/PM
+AK16 =$A16
+AK16 number h AM/PM
+AL16 =$A16
+AL16 number 0.0 "h"
+AM16 =$A16
+AM16 number dd.mm.yyyy;@
+AN16 =$A16
+AN16 number 0;dd.mm.yyyy
+AO16 =$A16
+AO16 number @ "x"
+AP16 =$A16
+AP16 number General;dd.mm.yyyy
+C17 =$A17
+C17 number General
+D17 =$A17
+D17 number 0
+E17 =$A17
+E17 number 0.00
+F17 =$A17
+F17 number #,##0.00
+G17 =$A17
+G17 number 0%
+H17 =$A17
+H17 number 0.00%
+I17 =$A17
+I17 number #,##0.00 "€"
+J17 =$A17
+J17 number [$$-409]#,##0.00
+K17 =$A17
+K17 number @
+L17 =$A17
+L17 number 0.00E+00
+M17 =$A17
+M17 number # ?/?
+N17 =$A17
+N17 number 0 "kg"
+O17 =$A17
+O17 number _-* #,##0.00 €_-
+P17 =$A17
+P17 number "abc"
+Q17 =$A17
+Q17 number ;;;
+R17 =$A17
+R17 number 0;0;0
+S17 =$A17
+S17 number dd.mm.yyyy
+T17 =$A17
+T17 number m/d/yyyy
+U17 =$A17
+U17 number hh:mm
+V17 =$A17
+V17 number [h]:mm
+W17 =$A17
+W17 number mm:ss
+X17 =$A17
+X17 number mmm yy
+Y17 =$A17
+Y17 number yyyy
+Z17 =$A17
+Z17 number dddd
+AA17 =$A17
+AA17 number General "d"
+AB17 =$A17
+AB17 number [Red]0
+AC17 =$A17
+AC17 number [Red]dd.mm.yyyy
+AD17 =$A17
+AD17 number 0 "Tage"
+AE17 =$A17
+AE17 number "d" 0
+AF17 =$A17
+AF17 number dd
+AG17 =$A17
+AG17 number h
+AH17 =$A17
+AH17 number s
+AI17 =$A17
+AI17 number [ss]
+AJ17 =$A17
+AJ17 number AM/PM
+AK17 =$A17
+AK17 number h AM/PM
+AL17 =$A17
+AL17 number 0.0 "h"
+AM17 =$A17
+AM17 number dd.mm.yyyy;@
+AN17 =$A17
+AN17 number 0;dd.mm.yyyy
+AO17 =$A17
+AO17 number @ "x"
+AP17 =$A17
+AP17 number General;dd.mm.yyyy
+C18 =$A18
+C18 number General
+D18 =$A18
+D18 number 0
+E18 =$A18
+E18 number 0.00
+F18 =$A18
+F18 number #,##0.00
+G18 =$A18
+G18 number 0%
+H18 =$A18
+H18 number 0.00%
+I18 =$A18
+I18 number #,##0.00 "€"
+J18 =$A18
+J18 number [$$-409]#,##0.00
+K18 =$A18
+K18 number @
+L18 =$A18
+L18 number 0.00E+00
+M18 =$A18
+M18 number # ?/?
+N18 =$A18
+N18 number 0 "kg"
+O18 =$A18
+O18 number _-* #,##0.00 €_-
+P18 =$A18
+P18 number "abc"
+Q18 =$A18
+Q18 number ;;;
+R18 =$A18
+R18 number 0;0;0
+S18 =$A18
+S18 number dd.mm.yyyy
+T18 =$A18
+T18 number m/d/yyyy
+U18 =$A18
+U18 number hh:mm
+V18 =$A18
+V18 number [h]:mm
+W18 =$A18
+W18 number mm:ss
+X18 =$A18
+X18 number mmm yy
+Y18 =$A18
+Y18 number yyyy
+Z18 =$A18
+Z18 number dddd
+AA18 =$A18
+AA18 number General "d"
+AB18 =$A18
+AB18 number [Red]0
+AC18 =$A18
+AC18 number [Red]dd.mm.yyyy
+AD18 =$A18
+AD18 number 0 "Tage"
+AE18 =$A18
+AE18 number "d" 0
+AF18 =$A18
+AF18 number dd
+AG18 =$A18
+AG18 number h
+AH18 =$A18
+AH18 number s
+AI18 =$A18
+AI18 number [ss]
+AJ18 =$A18
+AJ18 number AM/PM
+AK18 =$A18
+AK18 number h AM/PM
+AL18 =$A18
+AL18 number 0.0 "h"
+AM18 =$A18
+AM18 number dd.mm.yyyy;@
+AN18 =$A18
+AN18 number 0;dd.mm.yyyy
+AO18 =$A18
+AO18 number @ "x"
+AP18 =$A18
+AP18 number General;dd.mm.yyyy
+C19 =$A19
+C19 number General
+D19 =$A19
+D19 number 0
+E19 =$A19
+E19 number 0.00
+F19 =$A19
+F19 number #,##0.00
+G19 =$A19
+G19 number 0%
+H19 =$A19
+H19 number 0.00%
+I19 =$A19
+I19 number #,##0.00 "€"
+J19 =$A19
+J19 number [$$-409]#,##0.00
+K19 =$A19
+K19 number @
+L19 =$A19
+L19 number 0.00E+00
+M19 =$A19
+M19 number # ?/?
+N19 =$A19
+N19 number 0 "kg"
+O19 =$A19
+O19 number _-* #,##0.00 €_-
+P19 =$A19
+P19 number "abc"
+Q19 =$A19
+Q19 number ;;;
+R19 =$A19
+R19 number 0;0;0
+S19 =$A19
+S19 number dd.mm.yyyy
+T19 =$A19
+T19 number m/d/yyyy
+U19 =$A19
+U19 number hh:mm
+V19 =$A19
+V19 number [h]:mm
+W19 =$A19
+W19 number mm:ss
+X19 =$A19
+X19 number mmm yy
+Y19 =$A19
+Y19 number yyyy
+Z19 =$A19
+Z19 number dddd
+AA19 =$A19
+AA19 number General "d"
+AB19 =$A19
+AB19 number [Red]0
+AC19 =$A19
+AC19 number [Red]dd.mm.yyyy
+AD19 =$A19
+AD19 number 0 "Tage"
+AE19 =$A19
+AE19 number "d" 0
+AF19 =$A19
+AF19 number dd
+AG19 =$A19
+AG19 number h
+AH19 =$A19
+AH19 number s
+AI19 =$A19
+AI19 number [ss]
+AJ19 =$A19
+AJ19 number AM/PM
+AK19 =$A19
+AK19 number h AM/PM
+AL19 =$A19
+AL19 number 0.0 "h"
+AM19 =$A19
+AM19 number dd.mm.yyyy;@
+AN19 =$A19
+AN19 number 0;dd.mm.yyyy
+AO19 =$A19
+AO19 number @ "x"
+AP19 =$A19
+AP19 number General;dd.mm.yyyy
+C20 =$A20
+C20 number General
+D20 =$A20
+D20 number 0
+E20 =$A20
+E20 number 0.00
+F20 =$A20
+F20 number #,##0.00
+G20 =$A20
+G20 number 0%
+H20 =$A20
+H20 number 0.00%
+I20 =$A20
+I20 number #,##0.00 "€"
+J20 =$A20
+J20 number [$$-409]#,##0.00
+K20 =$A20
+K20 number @
+L20 =$A20
+L20 number 0.00E+00
+M20 =$A20
+M20 number # ?/?
+N20 =$A20
+N20 number 0 "kg"
+O20 =$A20
+O20 number _-* #,##0.00 €_-
+P20 =$A20
+P20 number "abc"
+Q20 =$A20
+Q20 number ;;;
+R20 =$A20
+R20 number 0;0;0
+S20 =$A20
+S20 number dd.mm.yyyy
+T20 =$A20
+T20 number m/d/yyyy
+U20 =$A20
+U20 number hh:mm
+V20 =$A20
+V20 number [h]:mm
+W20 =$A20
+W20 number mm:ss
+X20 =$A20
+X20 number mmm yy
+Y20 =$A20
+Y20 number yyyy
+Z20 =$A20
+Z20 number dddd
+AA20 =$A20
+AA20 number General "d"
+AB20 =$A20
+AB20 number [Red]0
+AC20 =$A20
+AC20 number [Red]dd.mm.yyyy
+AD20 =$A20
+AD20 number 0 "Tage"
+AE20 =$A20
+AE20 number "d" 0
+AF20 =$A20
+AF20 number dd
+AG20 =$A20
+AG20 number h
+AH20 =$A20
+AH20 number s
+AI20 =$A20
+AI20 number [ss]
+AJ20 =$A20
+AJ20 number AM/PM
+AK20 =$A20
+AK20 number h AM/PM
+AL20 =$A20
+AL20 number 0.0 "h"
+AM20 =$A20
+AM20 number dd.mm.yyyy;@
+AN20 =$A20
+AN20 number 0;dd.mm.yyyy
+AO20 =$A20
+AO20 number @ "x"
+AP20 =$A20
+AP20 number General;dd.mm.yyyy
+C21 =$A21
+C21 number General
+D21 =$A21
+D21 number 0
+E21 =$A21
+E21 number 0.00
+F21 =$A21
+F21 number #,##0.00
+G21 =$A21
+G21 number 0%
+H21 =$A21
+H21 number 0.00%
+I21 =$A21
+I21 number #,##0.00 "€"
+J21 =$A21
+J21 number [$$-409]#,##0.00
+K21 =$A21
+K21 number @
+L21 =$A21
+L21 number 0.00E+00
+M21 =$A21
+M21 number # ?/?
+N21 =$A21
+N21 number 0 "kg"
+O21 =$A21
+O21 number _-* #,##0.00 €_-
+P21 =$A21
+P21 number "abc"
+Q21 =$A21
+Q21 number ;;;
+R21 =$A21
+R21 number 0;0;0
+S21 =$A21
+S21 number dd.mm.yyyy
+T21 =$A21
+T21 number m/d/yyyy
+U21 =$A21
+U21 number hh:mm
+V21 =$A21
+V21 number [h]:mm
+W21 =$A21
+W21 number mm:ss
+X21 =$A21
+X21 number mmm yy
+Y21 =$A21
+Y21 number yyyy
+Z21 =$A21
+Z21 number dddd
+AA21 =$A21
+AA21 number General "d"
+AB21 =$A21
+AB21 number [Red]0
+AC21 =$A21
+AC21 number [Red]dd.mm.yyyy
+AD21 =$A21
+AD21 number 0 "Tage"
+AE21 =$A21
+AE21 number "d" 0
+AF21 =$A21
+AF21 number dd
+AG21 =$A21
+AG21 number h
+AH21 =$A21
+AH21 number s
+AI21 =$A21
+AI21 number [ss]
+AJ21 =$A21
+AJ21 number AM/PM
+AK21 =$A21
+AK21 number h AM/PM
+AL21 =$A21
+AL21 number 0.0 "h"
+AM21 =$A21
+AM21 number dd.mm.yyyy;@
+AN21 =$A21
+AN21 number 0;dd.mm.yyyy
+AO21 =$A21
+AO21 number @ "x"
+AP21 =$A21
+AP21 number General;dd.mm.yyyy
+C22 =$A22
+C22 number General
+D22 =$A22
+D22 number 0
+E22 =$A22
+E22 number 0.00
+F22 =$A22
+F22 number #,##0.00
+G22 =$A22
+G22 number 0%
+H22 =$A22
+H22 number 0.00%
+I22 =$A22
+I22 number #,##0.00 "€"
+J22 =$A22
+J22 number [$$-409]#,##0.00
+K22 =$A22
+K22 number @
+L22 =$A22
+L22 number 0.00E+00
+M22 =$A22
+M22 number # ?/?
+N22 =$A22
+N22 number 0 "kg"
+O22 =$A22
+O22 number _-* #,##0.00 €_-
+P22 =$A22
+P22 number "abc"
+Q22 =$A22
+Q22 number ;;;
+R22 =$A22
+R22 number 0;0;0
+S22 =$A22
+S22 number dd.mm.yyyy
+T22 =$A22
+T22 number m/d/yyyy
+U22 =$A22
+U22 number hh:mm
+V22 =$A22
+V22 number [h]:mm
+W22 =$A22
+W22 number mm:ss
+X22 =$A22
+X22 number mmm yy
+Y22 =$A22
+Y22 number yyyy
+Z22 =$A22
+Z22 number dddd
+AA22 =$A22
+AA22 number General "d"
+AB22 =$A22
+AB22 number [Red]0
+AC22 =$A22
+AC22 number [Red]dd.mm.yyyy
+AD22 =$A22
+AD22 number 0 "Tage"
+AE22 =$A22
+AE22 number "d" 0
+AF22 =$A22
+AF22 number dd
+AG22 =$A22
+AG22 number h
+AH22 =$A22
+AH22 number s
+AI22 =$A22
+AI22 number [ss]
+AJ22 =$A22
+AJ22 number AM/PM
+AK22 =$A22
+AK22 number h AM/PM
+AL22 =$A22
+AL22 number 0.0 "h"
+AM22 =$A22
+AM22 number dd.mm.yyyy;@
+AN22 =$A22
+AN22 number 0;dd.mm.yyyy
+AO22 =$A22
+AO22 number @ "x"
+AP22 =$A22
+AP22 number General;dd.mm.yyyy
+C23 =$A23
+C23 number General
+D23 =$A23
+D23 number 0
+E23 =$A23
+E23 number 0.00
+F23 =$A23
+F23 number #,##0.00
+G23 =$A23
+G23 number 0%
+H23 =$A23
+H23 number 0.00%
+I23 =$A23
+I23 number #,##0.00 "€"
+J23 =$A23
+J23 number [$$-409]#,##0.00
+K23 =$A23
+K23 number @
+L23 =$A23
+L23 number 0.00E+00
+M23 =$A23
+M23 number # ?/?
+N23 =$A23
+N23 number 0 "kg"
+O23 =$A23
+O23 number _-* #,##0.00 €_-
+P23 =$A23
+P23 number "abc"
+Q23 =$A23
+Q23 number ;;;
+R23 =$A23
+R23 number 0;0;0
+S23 =$A23
+S23 number dd.mm.yyyy
+T23 =$A23
+T23 number m/d/yyyy
+U23 =$A23
+U23 number hh:mm
+V23 =$A23
+V23 number [h]:mm
+W23 =$A23
+W23 number mm:ss
+X23 =$A23
+X23 number mmm yy
+Y23 =$A23
+Y23 number yyyy
+Z23 =$A23
+Z23 number dddd
+AA23 =$A23
+AA23 number General "d"
+AB23 =$A23
+AB23 number [Red]0
+AC23 =$A23
+AC23 number [Red]dd.mm.yyyy
+AD23 =$A23
+AD23 number 0 "Tage"
+AE23 =$A23
+AE23 number "d" 0
+AF23 =$A23
+AF23 number dd
+AG23 =$A23
+AG23 number h
+AH23 =$A23
+AH23 number s
+AI23 =$A23
+AI23 number [ss]
+AJ23 =$A23
+AJ23 number AM/PM
+AK23 =$A23
+AK23 number h AM/PM
+AL23 =$A23
+AL23 number 0.0 "h"
+AM23 =$A23
+AM23 number dd.mm.yyyy;@
+AN23 =$A23
+AN23 number 0;dd.mm.yyyy
+AO23 =$A23
+AO23 number @ "x"
+AP23 =$A23
+AP23 number General;dd.mm.yyyy
+C24 =$A24
+C24 number General
+D24 =$A24
+D24 number 0
+E24 =$A24
+E24 number 0.00
+F24 =$A24
+F24 number #,##0.00
+G24 =$A24
+G24 number 0%
+H24 =$A24
+H24 number 0.00%
+I24 =$A24
+I24 number #,##0.00 "€"
+J24 =$A24
+J24 number [$$-409]#,##0.00
+K24 =$A24
+K24 number @
+L24 =$A24
+L24 number 0.00E+00
+M24 =$A24
+M24 number # ?/?
+N24 =$A24
+N24 number 0 "kg"
+O24 =$A24
+O24 number _-* #,##0.00 €_-
+P24 =$A24
+P24 number "abc"
+Q24 =$A24
+Q24 number ;;;
+R24 =$A24
+R24 number 0;0;0
+S24 =$A24
+S24 number dd.mm.yyyy
+T24 =$A24
+T24 number m/d/yyyy
+U24 =$A24
+U24 number hh:mm
+V24 =$A24
+V24 number [h]:mm
+W24 =$A24
+W24 number mm:ss
+X24 =$A24
+X24 number mmm yy
+Y24 =$A24
+Y24 number yyyy
+Z24 =$A24
+Z24 number dddd
+AA24 =$A24
+AA24 number General "d"
+AB24 =$A24
+AB24 number [Red]0
+AC24 =$A24
+AC24 number [Red]dd.mm.yyyy
+AD24 =$A24
+AD24 number 0 "Tage"
+AE24 =$A24
+AE24 number "d" 0
+AF24 =$A24
+AF24 number dd
+AG24 =$A24
+AG24 number h
+AH24 =$A24
+AH24 number s
+AI24 =$A24
+AI24 number [ss]
+AJ24 =$A24
+AJ24 number AM/PM
+AK24 =$A24
+AK24 number h AM/PM
+AL24 =$A24
+AL24 number 0.0 "h"
+AM24 =$A24
+AM24 number dd.mm.yyyy;@
+AN24 =$A24
+AN24 number 0;dd.mm.yyyy
+AO24 =$A24
+AO24 number @ "x"
+AP24 =$A24
+AP24 number General;dd.mm.yyyy
+C25 =$A25
+C25 number General
+D25 =$A25
+D25 number 0
+E25 =$A25
+E25 number 0.00
+F25 =$A25
+F25 number #,##0.00
+G25 =$A25
+G25 number 0%
+H25 =$A25
+H25 number 0.00%
+I25 =$A25
+I25 number #,##0.00 "€"
+J25 =$A25
+J25 number [$$-409]#,##0.00
+K25 =$A25
+K25 number @
+L25 =$A25
+L25 number 0.00E+00
+M25 =$A25
+M25 number # ?/?
+N25 =$A25
+N25 number 0 "kg"
+O25 =$A25
+O25 number _-* #,##0.00 €_-
+P25 =$A25
+P25 number "abc"
+Q25 =$A25
+Q25 number ;;;
+R25 =$A25
+R25 number 0;0;0
+S25 =$A25
+S25 number dd.mm.yyyy
+T25 =$A25
+T25 number m/d/yyyy
+U25 =$A25
+U25 number hh:mm
+V25 =$A25
+V25 number [h]:mm
+W25 =$A25
+W25 number mm:ss
+X25 =$A25
+X25 number mmm yy
+Y25 =$A25
+Y25 number yyyy
+Z25 =$A25
+Z25 number dddd
+AA25 =$A25
+AA25 number General "d"
+AB25 =$A25
+AB25 number [Red]0
+AC25 =$A25
+AC25 number [Red]dd.mm.yyyy
+AD25 =$A25
+AD25 number 0 "Tage"
+AE25 =$A25
+AE25 number "d" 0
+AF25 =$A25
+AF25 number dd
+AG25 =$A25
+AG25 number h
+AH25 =$A25
+AH25 number s
+AI25 =$A25
+AI25 number [ss]
+AJ25 =$A25
+AJ25 number AM/PM
+AK25 =$A25
+AK25 number h AM/PM
+AL25 =$A25
+AL25 number 0.0 "h"
+AM25 =$A25
+AM25 number dd.mm.yyyy;@
+AN25 =$A25
+AN25 number 0;dd.mm.yyyy
+AO25 =$A25
+AO25 number @ "x"
+AP25 =$A25
+AP25 number General;dd.mm.yyyy
+C26 =$A26
+C26 number General
+D26 =$A26
+D26 number 0
+E26 =$A26
+E26 number 0.00
+F26 =$A26
+F26 number #,##0.00
+G26 =$A26
+G26 number 0%
+H26 =$A26
+H26 number 0.00%
+I26 =$A26
+I26 number #,##0.00 "€"
+J26 =$A26
+J26 number [$$-409]#,##0.00
+K26 =$A26
+K26 number @
+L26 =$A26
+L26 number 0.00E+00
+M26 =$A26
+M26 number # ?/?
+N26 =$A26
+N26 number 0 "kg"
+O26 =$A26
+O26 number _-* #,##0.00 €_-
+P26 =$A26
+P26 number "abc"
+Q26 =$A26
+Q26 number ;;;
+R26 =$A26
+R26 number 0;0;0
+S26 =$A26
+S26 number dd.mm.yyyy
+T26 =$A26
+T26 number m/d/yyyy
+U26 =$A26
+U26 number hh:mm
+V26 =$A26
+V26 number [h]:mm
+W26 =$A26
+W26 number mm:ss
+X26 =$A26
+X26 number mmm yy
+Y26 =$A26
+Y26 number yyyy
+Z26 =$A26
+Z26 number dddd
+AA26 =$A26
+AA26 number General "d"
+AB26 =$A26
+AB26 number [Red]0
+AC26 =$A26
+AC26 number [Red]dd.mm.yyyy
+AD26 =$A26
+AD26 number 0 "Tage"
+AE26 =$A26
+AE26 number "d" 0
+AF26 =$A26
+AF26 number dd
+AG26 =$A26
+AG26 number h
+AH26 =$A26
+AH26 number s
+AI26 =$A26
+AI26 number [ss]
+AJ26 =$A26
+AJ26 number AM/PM
+AK26 =$A26
+AK26 number h AM/PM
+AL26 =$A26
+AL26 number 0.0 "h"
+AM26 =$A26
+AM26 number dd.mm.yyyy;@
+AN26 =$A26
+AN26 number 0;dd.mm.yyyy
+AO26 =$A26
+AO26 number @ "x"
+AP26 =$A26
+AP26 number General;dd.mm.yyyy
+C27 =$A27
+C27 number General
+D27 =$A27
+D27 number 0
+E27 =$A27
+E27 number 0.00
+F27 =$A27
+F27 number #,##0.00
+G27 =$A27
+G27 number 0%
+H27 =$A27
+H27 number 0.00%
+I27 =$A27
+I27 number #,##0.00 "€"
+J27 =$A27
+J27 number [$$-409]#,##0.00
+K27 =$A27
+K27 number @
+L27 =$A27
+L27 number 0.00E+00
+M27 =$A27
+M27 number # ?/?
+N27 =$A27
+N27 number 0 "kg"
+O27 =$A27
+O27 number _-* #,##0.00 €_-
+P27 =$A27
+P27 number "abc"
+Q27 =$A27
+Q27 number ;;;
+R27 =$A27
+R27 number 0;0;0
+S27 =$A27
+S27 number dd.mm.yyyy
+T27 =$A27
+T27 number m/d/yyyy
+U27 =$A27
+U27 number hh:mm
+V27 =$A27
+V27 number [h]:mm
+W27 =$A27
+W27 number mm:ss
+X27 =$A27
+X27 number mmm yy
+Y27 =$A27
+Y27 number yyyy
+Z27 =$A27
+Z27 number dddd
+AA27 =$A27
+AA27 number General "d"
+AB27 =$A27
+AB27 number [Red]0
+AC27 =$A27
+AC27 number [Red]dd.mm.yyyy
+AD27 =$A27
+AD27 number 0 "Tage"
+AE27 =$A27
+AE27 number "d" 0
+AF27 =$A27
+AF27 number dd
+AG27 =$A27
+AG27 number h
+AH27 =$A27
+AH27 number s
+AI27 =$A27
+AI27 number [ss]
+AJ27 =$A27
+AJ27 number AM/PM
+AK27 =$A27
+AK27 number h AM/PM
+AL27 =$A27
+AL27 number 0.0 "h"
+AM27 =$A27
+AM27 number dd.mm.yyyy;@
+AN27 =$A27
+AN27 number 0;dd.mm.yyyy
+AO27 =$A27
+AO27 number @ "x"
+AP27 =$A27
+AP27 number General;dd.mm.yyyy
+C28 =$A28
+C28 number General
+D28 =$A28
+D28 number 0
+E28 =$A28
+E28 number 0.00
+F28 =$A28
+F28 number #,##0.00
+G28 =$A28
+G28 number 0%
+H28 =$A28
+H28 number 0.00%
+I28 =$A28
+I28 number #,##0.00 "€"
+J28 =$A28
+J28 number [$$-409]#,##0.00
+K28 =$A28
+K28 number @
+L28 =$A28
+L28 number 0.00E+00
+M28 =$A28
+M28 number # ?/?
+N28 =$A28
+N28 number 0 "kg"
+O28 =$A28
+O28 number _-* #,##0.00 €_-
+P28 =$A28
+P28 number "abc"
+Q28 =$A28
+Q28 number ;;;
+R28 =$A28
+R28 number 0;0;0
+S28 =$A28
+S28 number dd.mm.yyyy
+T28 =$A28
+T28 number m/d/yyyy
+U28 =$A28
+U28 number hh:mm
+V28 =$A28
+V28 number [h]:mm
+W28 =$A28
+W28 number mm:ss
+X28 =$A28
+X28 number mmm yy
+Y28 =$A28
+Y28 number yyyy
+Z28 =$A28
+Z28 number dddd
+AA28 =$A28
+AA28 number General "d"
+AB28 =$A28
+AB28 number [Red]0
+AC28 =$A28
+AC28 number [Red]dd.mm.yyyy
+AD28 =$A28
+AD28 number 0 "Tage"
+AE28 =$A28
+AE28 number "d" 0
+AF28 =$A28
+AF28 number dd
+AG28 =$A28
+AG28 number h
+AH28 =$A28
+AH28 number s
+AI28 =$A28
+AI28 number [ss]
+AJ28 =$A28
+AJ28 number AM/PM
+AK28 =$A28
+AK28 number h AM/PM
+AL28 =$A28
+AL28 number 0.0 "h"
+AM28 =$A28
+AM28 number dd.mm.yyyy;@
+AN28 =$A28
+AN28 number 0;dd.mm.yyyy
+AO28 =$A28
+AO28 number @ "x"
+AP28 =$A28
+AP28 number General;dd.mm.yyyy
+C29 =$A29
+C29 number General
+D29 =$A29
+D29 number 0
+E29 =$A29
+E29 number 0.00
+F29 =$A29
+F29 number #,##0.00
+G29 =$A29
+G29 number 0%
+H29 =$A29
+H29 number 0.00%
+I29 =$A29
+I29 number #,##0.00 "€"
+J29 =$A29
+J29 number [$$-409]#,##0.00
+K29 =$A29
+K29 number @
+L29 =$A29
+L29 number 0.00E+00
+M29 =$A29
+M29 number # ?/?
+N29 =$A29
+N29 number 0 "kg"
+O29 =$A29
+O29 number _-* #,##0.00 €_-
+P29 =$A29
+P29 number "abc"
+Q29 =$A29
+Q29 number ;;;
+R29 =$A29
+R29 number 0;0;0
+S29 =$A29
+S29 number dd.mm.yyyy
+T29 =$A29
+T29 number m/d/yyyy
+U29 =$A29
+U29 number hh:mm
+V29 =$A29
+V29 number [h]:mm
+W29 =$A29
+W29 number mm:ss
+X29 =$A29
+X29 number mmm yy
+Y29 =$A29
+Y29 number yyyy
+Z29 =$A29
+Z29 number dddd
+AA29 =$A29
+AA29 number General "d"
+AB29 =$A29
+AB29 number [Red]0
+AC29 =$A29
+AC29 number [Red]dd.mm.yyyy
+AD29 =$A29
+AD29 number 0 "Tage"
+AE29 =$A29
+AE29 number "d" 0
+AF29 =$A29
+AF29 number dd
+AG29 =$A29
+AG29 number h
+AH29 =$A29
+AH29 number s
+AI29 =$A29
+AI29 number [ss]
+AJ29 =$A29
+AJ29 number AM/PM
+AK29 =$A29
+AK29 number h AM/PM
+AL29 =$A29
+AL29 number 0.0 "h"
+AM29 =$A29
+AM29 number dd.mm.yyyy;@
+AN29 =$A29
+AN29 number 0;dd.mm.yyyy
+AO29 =$A29
+AO29 number @ "x"
+AP29 =$A29
+AP29 number General;dd.mm.yyyy
+C30 =$A30
+C30 number General
+D30 =$A30
+D30 number 0
+E30 =$A30
+E30 number 0.00
+F30 =$A30
+F30 number #,##0.00
+G30 =$A30
+G30 number 0%
+H30 =$A30
+H30 number 0.00%
+I30 =$A30
+I30 number #,##0.00 "€"
+J30 =$A30
+J30 number [$$-409]#,##0.00
+K30 =$A30
+K30 number @
+L30 =$A30
+L30 number 0.00E+00
+M30 =$A30
+M30 number # ?/?
+N30 =$A30
+N30 number 0 "kg"
+O30 =$A30
+O30 number _-* #,##0.00 €_-
+P30 =$A30
+P30 number "abc"
+Q30 =$A30
+Q30 number ;;;
+R30 =$A30
+R30 number 0;0;0
+S30 =$A30
+S30 number dd.mm.yyyy
+T30 =$A30
+T30 number m/d/yyyy
+U30 =$A30
+U30 number hh:mm
+V30 =$A30
+V30 number [h]:mm
+W30 =$A30
+W30 number mm:ss
+X30 =$A30
+X30 number mmm yy
+Y30 =$A30
+Y30 number yyyy
+Z30 =$A30
+Z30 number dddd
+AA30 =$A30
+AA30 number General "d"
+AB30 =$A30
+AB30 number [Red]0
+AC30 =$A30
+AC30 number [Red]dd.mm.yyyy
+AD30 =$A30
+AD30 number 0 "Tage"
+AE30 =$A30
+AE30 number "d" 0
+AF30 =$A30
+AF30 number dd
+AG30 =$A30
+AG30 number h
+AH30 =$A30
+AH30 number s
+AI30 =$A30
+AI30 number [ss]
+AJ30 =$A30
+AJ30 number AM/PM
+AK30 =$A30
+AK30 number h AM/PM
+AL30 =$A30
+AL30 number 0.0 "h"
+AM30 =$A30
+AM30 number dd.mm.yyyy;@
+AN30 =$A30
+AN30 number 0;dd.mm.yyyy
+AO30 =$A30
+AO30 number @ "x"
+AP30 =$A30
+AP30 number General;dd.mm.yyyy
+C31 =$A31
+C31 number General
+D31 =$A31
+D31 number 0
+E31 =$A31
+E31 number 0.00
+F31 =$A31
+F31 number #,##0.00
+G31 =$A31
+G31 number 0%
+H31 =$A31
+H31 number 0.00%
+I31 =$A31
+I31 number #,##0.00 "€"
+J31 =$A31
+J31 number [$$-409]#,##0.00
+K31 =$A31
+K31 number @
+L31 =$A31
+L31 number 0.00E+00
+M31 =$A31
+M31 number # ?/?
+N31 =$A31
+N31 number 0 "kg"
+O31 =$A31
+O31 number _-* #,##0.00 €_-
+P31 =$A31
+P31 number "abc"
+Q31 =$A31
+Q31 number ;;;
+R31 =$A31
+R31 number 0;0;0
+S31 =$A31
+S31 number dd.mm.yyyy
+T31 =$A31
+T31 number m/d/yyyy
+U31 =$A31
+U31 number hh:mm
+V31 =$A31
+V31 number [h]:mm
+W31 =$A31
+W31 number mm:ss
+X31 =$A31
+X31 number mmm yy
+Y31 =$A31
+Y31 number yyyy
+Z31 =$A31
+Z31 number dddd
+AA31 =$A31
+AA31 number General "d"
+AB31 =$A31
+AB31 number [Red]0
+AC31 =$A31
+AC31 number [Red]dd.mm.yyyy
+AD31 =$A31
+AD31 number 0 "Tage"
+AE31 =$A31
+AE31 number "d" 0
+AF31 =$A31
+AF31 number dd
+AG31 =$A31
+AG31 number h
+AH31 =$A31
+AH31 number s
+AI31 =$A31
+AI31 number [ss]
+AJ31 =$A31
+AJ31 number AM/PM
+AK31 =$A31
+AK31 number h AM/PM
+AL31 =$A31
+AL31 number 0.0 "h"
+AM31 =$A31
+AM31 number dd.mm.yyyy;@
+AN31 =$A31
+AN31 number 0;dd.mm.yyyy
+AO31 =$A31
+AO31 number @ "x"
+AP31 =$A31
+AP31 number General;dd.mm.yyyy
+C32 =$A32
+C32 number General
+D32 =$A32
+D32 number 0
+E32 =$A32
+E32 number 0.00
+F32 =$A32
+F32 number #,##0.00
+G32 =$A32
+G32 number 0%
+H32 =$A32
+H32 number 0.00%
+I32 =$A32
+I32 number #,##0.00 "€"
+J32 =$A32
+J32 number [$$-409]#,##0.00
+K32 =$A32
+K32 number @
+L32 =$A32
+L32 number 0.00E+00
+M32 =$A32
+M32 number # ?/?
+N32 =$A32
+N32 number 0 "kg"
+O32 =$A32
+O32 number _-* #,##0.00 €_-
+P32 =$A32
+P32 number "abc"
+Q32 =$A32
+Q32 number ;;;
+R32 =$A32
+R32 number 0;0;0
+S32 =$A32
+S32 number dd.mm.yyyy
+T32 =$A32
+T32 number m/d/yyyy
+U32 =$A32
+U32 number hh:mm
+V32 =$A32
+V32 number [h]:mm
+W32 =$A32
+W32 number mm:ss
+X32 =$A32
+X32 number mmm yy
+Y32 =$A32
+Y32 number yyyy
+Z32 =$A32
+Z32 number dddd
+AA32 =$A32
+AA32 number General "d"
+AB32 =$A32
+AB32 number [Red]0
+AC32 =$A32
+AC32 number [Red]dd.mm.yyyy
+AD32 =$A32
+AD32 number 0 "Tage"
+AE32 =$A32
+AE32 number "d" 0
+AF32 =$A32
+AF32 number dd
+AG32 =$A32
+AG32 number h
+AH32 =$A32
+AH32 number s
+AI32 =$A32
+AI32 number [ss]
+AJ32 =$A32
+AJ32 number AM/PM
+AK32 =$A32
+AK32 number h AM/PM
+AL32 =$A32
+AL32 number 0.0 "h"
+AM32 =$A32
+AM32 number dd.mm.yyyy;@
+AN32 =$A32
+AN32 number 0;dd.mm.yyyy
+AO32 =$A32
+AO32 number @ "x"
+AP32 =$A32
+AP32 number General;dd.mm.yyyy
+C33 =$A33
+C33 number General
+D33 =$A33
+D33 number 0
+E33 =$A33
+E33 number 0.00
+F33 =$A33
+F33 number #,##0.00
+G33 =$A33
+G33 number 0%
+H33 =$A33
+H33 number 0.00%
+I33 =$A33
+I33 number #,##0.00 "€"
+J33 =$A33
+J33 number [$$-409]#,##0.00
+K33 =$A33
+K33 number @
+L33 =$A33
+L33 number 0.00E+00
+M33 =$A33
+M33 number # ?/?
+N33 =$A33
+N33 number 0 "kg"
+O33 =$A33
+O33 number _-* #,##0.00 €_-
+P33 =$A33
+P33 number "abc"
+Q33 =$A33
+Q33 number ;;;
+R33 =$A33
+R33 number 0;0;0
+S33 =$A33
+S33 number dd.mm.yyyy
+T33 =$A33
+T33 number m/d/yyyy
+U33 =$A33
+U33 number hh:mm
+V33 =$A33
+V33 number [h]:mm
+W33 =$A33
+W33 number mm:ss
+X33 =$A33
+X33 number mmm yy
+Y33 =$A33
+Y33 number yyyy
+Z33 =$A33
+Z33 number dddd
+AA33 =$A33
+AA33 number General "d"
+AB33 =$A33
+AB33 number [Red]0
+AC33 =$A33
+AC33 number [Red]dd.mm.yyyy
+AD33 =$A33
+AD33 number 0 "Tage"
+AE33 =$A33
+AE33 number "d" 0
+AF33 =$A33
+AF33 number dd
+AG33 =$A33
+AG33 number h
+AH33 =$A33
+AH33 number s
+AI33 =$A33
+AI33 number [ss]
+AJ33 =$A33
+AJ33 number AM/PM
+AK33 =$A33
+AK33 number h AM/PM
+AL33 =$A33
+AL33 number 0.0 "h"
+AM33 =$A33
+AM33 number dd.mm.yyyy;@
+AN33 =$A33
+AN33 number 0;dd.mm.yyyy
+AO33 =$A33
+AO33 number @ "x"
+AP33 =$A33
+AP33 number General;dd.mm.yyyy
+C34 =$A34
+C34 number General
+D34 =$A34
+D34 number 0
+E34 =$A34
+E34 number 0.00
+F34 =$A34
+F34 number #,##0.00
+G34 =$A34
+G34 number 0%
+H34 =$A34
+H34 number 0.00%
+I34 =$A34
+I34 number #,##0.00 "€"
+J34 =$A34
+J34 number [$$-409]#,##0.00
+K34 =$A34
+K34 number @
+L34 =$A34
+L34 number 0.00E+00
+M34 =$A34
+M34 number # ?/?
+N34 =$A34
+N34 number 0 "kg"
+O34 =$A34
+O34 number _-* #,##0.00 €_-
+P34 =$A34
+P34 number "abc"
+Q34 =$A34
+Q34 number ;;;
+R34 =$A34
+R34 number 0;0;0
+S34 =$A34
+S34 number dd.mm.yyyy
+T34 =$A34
+T34 number m/d/yyyy
+U34 =$A34
+U34 number hh:mm
+V34 =$A34
+V34 number [h]:mm
+W34 =$A34
+W34 number mm:ss
+X34 =$A34
+X34 number mmm yy
+Y34 =$A34
+Y34 number yyyy
+Z34 =$A34
+Z34 number dddd
+AA34 =$A34
+AA34 number General "d"
+AB34 =$A34
+AB34 number [Red]0
+AC34 =$A34
+AC34 number [Red]dd.mm.yyyy
+AD34 =$A34
+AD34 number 0 "Tage"
+AE34 =$A34
+AE34 number "d" 0
+AF34 =$A34
+AF34 number dd
+AG34 =$A34
+AG34 number h
+AH34 =$A34
+AH34 number s
+AI34 =$A34
+AI34 number [ss]
+AJ34 =$A34
+AJ34 number AM/PM
+AK34 =$A34
+AK34 number h AM/PM
+AL34 =$A34
+AL34 number 0.0 "h"
+AM34 =$A34
+AM34 number dd.mm.yyyy;@
+AN34 =$A34
+AN34 number 0;dd.mm.yyyy
+AO34 =$A34
+AO34 number @ "x"
+AP34 =$A34
+AP34 number General;dd.mm.yyyy
+C35 =$A35
+C35 number General
+D35 =$A35
+D35 number 0
+E35 =$A35
+E35 number 0.00
+F35 =$A35
+F35 number #,##0.00
+G35 =$A35
+G35 number 0%
+H35 =$A35
+H35 number 0.00%
+I35 =$A35
+I35 number #,##0.00 "€"
+J35 =$A35
+J35 number [$$-409]#,##0.00
+K35 =$A35
+K35 number @
+L35 =$A35
+L35 number 0.00E+00
+M35 =$A35
+M35 number # ?/?
+N35 =$A35
+N35 number 0 "kg"
+O35 =$A35
+O35 number _-* #,##0.00 €_-
+P35 =$A35
+P35 number "abc"
+Q35 =$A35
+Q35 number ;;;
+R35 =$A35
+R35 number 0;0;0
+S35 =$A35
+S35 number dd.mm.yyyy
+T35 =$A35
+T35 number m/d/yyyy
+U35 =$A35
+U35 number hh:mm
+V35 =$A35
+V35 number [h]:mm
+W35 =$A35
+W35 number mm:ss
+X35 =$A35
+X35 number mmm yy
+Y35 =$A35
+Y35 number yyyy
+Z35 =$A35
+Z35 number dddd
+AA35 =$A35
+AA35 number General "d"
+AB35 =$A35
+AB35 number [Red]0
+AC35 =$A35
+AC35 number [Red]dd.mm.yyyy
+AD35 =$A35
+AD35 number 0 "Tage"
+AE35 =$A35
+AE35 number "d" 0
+AF35 =$A35
+AF35 number dd
+AG35 =$A35
+AG35 number h
+AH35 =$A35
+AH35 number s
+AI35 =$A35
+AI35 number [ss]
+AJ35 =$A35
+AJ35 number AM/PM
+AK35 =$A35
+AK35 number h AM/PM
+AL35 =$A35
+AL35 number 0.0 "h"
+AM35 =$A35
+AM35 number dd.mm.yyyy;@
+AN35 =$A35
+AN35 number 0;dd.mm.yyyy
+AO35 =$A35
+AO35 number @ "x"
+AP35 =$A35
+AP35 number General;dd.mm.yyyy
+C36 =$A36
+C36 number General
+D36 =$A36
+D36 number 0
+E36 =$A36
+E36 number 0.00
+F36 =$A36
+F36 number #,##0.00
+G36 =$A36
+G36 number 0%
+H36 =$A36
+H36 number 0.00%
+I36 =$A36
+I36 number #,##0.00 "€"
+J36 =$A36
+J36 number [$$-409]#,##0.00
+K36 =$A36
+K36 number @
+L36 =$A36
+L36 number 0.00E+00
+M36 =$A36
+M36 number # ?/?
+N36 =$A36
+N36 number 0 "kg"
+O36 =$A36
+O36 number _-* #,##0.00 €_-
+P36 =$A36
+P36 number "abc"
+Q36 =$A36
+Q36 number ;;;
+R36 =$A36
+R36 number 0;0;0
+S36 =$A36
+S36 number dd.mm.yyyy
+T36 =$A36
+T36 number m/d/yyyy
+U36 =$A36
+U36 number hh:mm
+V36 =$A36
+V36 number [h]:mm
+W36 =$A36
+W36 number mm:ss
+X36 =$A36
+X36 number mmm yy
+Y36 =$A36
+Y36 number yyyy
+Z36 =$A36
+Z36 number dddd
+AA36 =$A36
+AA36 number General "d"
+AB36 =$A36
+AB36 number [Red]0
+AC36 =$A36
+AC36 number [Red]dd.mm.yyyy
+AD36 =$A36
+AD36 number 0 "Tage"
+AE36 =$A36
+AE36 number "d" 0
+AF36 =$A36
+AF36 number dd
+AG36 =$A36
+AG36 number h
+AH36 =$A36
+AH36 number s
+AI36 =$A36
+AI36 number [ss]
+AJ36 =$A36
+AJ36 number AM/PM
+AK36 =$A36
+AK36 number h AM/PM
+AL36 =$A36
+AL36 number 0.0 "h"
+AM36 =$A36
+AM36 number dd.mm.yyyy;@
+AN36 =$A36
+AN36 number 0;dd.mm.yyyy
+AO36 =$A36
+AO36 number @ "x"
+AP36 =$A36
+AP36 number General;dd.mm.yyyy
+C37 =$A37
+C37 number General
+D37 =$A37
+D37 number 0
+E37 =$A37
+E37 number 0.00
+F37 =$A37
+F37 number #,##0.00
+G37 =$A37
+G37 number 0%
+H37 =$A37
+H37 number 0.00%
+I37 =$A37
+I37 number #,##0.00 "€"
+J37 =$A37
+J37 number [$$-409]#,##0.00
+K37 =$A37
+K37 number @
+L37 =$A37
+L37 number 0.00E+00
+M37 =$A37
+M37 number # ?/?
+N37 =$A37
+N37 number 0 "kg"
+O37 =$A37
+O37 number _-* #,##0.00 €_-
+P37 =$A37
+P37 number "abc"
+Q37 =$A37
+Q37 number ;;;
+R37 =$A37
+R37 number 0;0;0
+S37 =$A37
+S37 number dd.mm.yyyy
+T37 =$A37
+T37 number m/d/yyyy
+U37 =$A37
+U37 number hh:mm
+V37 =$A37
+V37 number [h]:mm
+W37 =$A37
+W37 number mm:ss
+X37 =$A37
+X37 number mmm yy
+Y37 =$A37
+Y37 number yyyy
+Z37 =$A37
+Z37 number dddd
+AA37 =$A37
+AA37 number General "d"
+AB37 =$A37
+AB37 number [Red]0
+AC37 =$A37
+AC37 number [Red]dd.mm.yyyy
+AD37 =$A37
+AD37 number 0 "Tage"
+AE37 =$A37
+AE37 number "d" 0
+AF37 =$A37
+AF37 number dd
+AG37 =$A37
+AG37 number h
+AH37 =$A37
+AH37 number s
+AI37 =$A37
+AI37 number [ss]
+AJ37 =$A37
+AJ37 number AM/PM
+AK37 =$A37
+AK37 number h AM/PM
+AL37 =$A37
+AL37 number 0.0 "h"
+AM37 =$A37
+AM37 number dd.mm.yyyy;@
+AN37 =$A37
+AN37 number 0;dd.mm.yyyy
+AO37 =$A37
+AO37 number @ "x"
+AP37 =$A37
+AP37 number General;dd.mm.yyyy
+C38 =$A38
+C38 number General
+D38 =$A38
+D38 number 0
+E38 =$A38
+E38 number 0.00
+F38 =$A38
+F38 number #,##0.00
+G38 =$A38
+G38 number 0%
+H38 =$A38
+H38 number 0.00%
+I38 =$A38
+I38 number #,##0.00 "€"
+J38 =$A38
+J38 number [$$-409]#,##0.00
+K38 =$A38
+K38 number @
+L38 =$A38
+L38 number 0.00E+00
+M38 =$A38
+M38 number # ?/?
+N38 =$A38
+N38 number 0 "kg"
+O38 =$A38
+O38 number _-* #,##0.00 €_-
+P38 =$A38
+P38 number "abc"
+Q38 =$A38
+Q38 number ;;;
+R38 =$A38
+R38 number 0;0;0
+S38 =$A38
+S38 number dd.mm.yyyy
+T38 =$A38
+T38 number m/d/yyyy
+U38 =$A38
+U38 number hh:mm
+V38 =$A38
+V38 number [h]:mm
+W38 =$A38
+W38 number mm:ss
+X38 =$A38
+X38 number mmm yy
+Y38 =$A38
+Y38 number yyyy
+Z38 =$A38
+Z38 number dddd
+AA38 =$A38
+AA38 number General "d"
+AB38 =$A38
+AB38 number [Red]0
+AC38 =$A38
+AC38 number [Red]dd.mm.yyyy
+AD38 =$A38
+AD38 number 0 "Tage"
+AE38 =$A38
+AE38 number "d" 0
+AF38 =$A38
+AF38 number dd
+AG38 =$A38
+AG38 number h
+AH38 =$A38
+AH38 number s
+AI38 =$A38
+AI38 number [ss]
+AJ38 =$A38
+AJ38 number AM/PM
+AK38 =$A38
+AK38 number h AM/PM
+AL38 =$A38
+AL38 number 0.0 "h"
+AM38 =$A38
+AM38 number dd.mm.yyyy;@
+AN38 =$A38
+AN38 number 0;dd.mm.yyyy
+AO38 =$A38
+AO38 number @ "x"
+AP38 =$A38
+AP38 number General;dd.mm.yyyy
+C39 =$A39
+C39 number General
+D39 =$A39
+D39 number 0
+E39 =$A39
+E39 number 0.00
+F39 =$A39
+F39 number #,##0.00
+G39 =$A39
+G39 number 0%
+H39 =$A39
+H39 number 0.00%
+I39 =$A39
+I39 number #,##0.00 "€"
+J39 =$A39
+J39 number [$$-409]#,##0.00
+K39 =$A39
+K39 number @
+L39 =$A39
+L39 number 0.00E+00
+M39 =$A39
+M39 number # ?/?
+N39 =$A39
+N39 number 0 "kg"
+O39 =$A39
+O39 number _-* #,##0.00 €_-
+P39 =$A39
+P39 number "abc"
+Q39 =$A39
+Q39 number ;;;
+R39 =$A39
+R39 number 0;0;0
+S39 =$A39
+S39 number dd.mm.yyyy
+T39 =$A39
+T39 number m/d/yyyy
+U39 =$A39
+U39 number hh:mm
+V39 =$A39
+V39 number [h]:mm
+W39 =$A39
+W39 number mm:ss
+X39 =$A39
+X39 number mmm yy
+Y39 =$A39
+Y39 number yyyy
+Z39 =$A39
+Z39 number dddd
+AA39 =$A39
+AA39 number General "d"
+AB39 =$A39
+AB39 number [Red]0
+AC39 =$A39
+AC39 number [Red]dd.mm.yyyy
+AD39 =$A39
+AD39 number 0 "Tage"
+AE39 =$A39
+AE39 number "d" 0
+AF39 =$A39
+AF39 number dd
+AG39 =$A39
+AG39 number h
+AH39 =$A39
+AH39 number s
+AI39 =$A39
+AI39 number [ss]
+AJ39 =$A39
+AJ39 number AM/PM
+AK39 =$A39
+AK39 number h AM/PM
+AL39 =$A39
+AL39 number 0.0 "h"
+AM39 =$A39
+AM39 number dd.mm.yyyy;@
+AN39 =$A39
+AN39 number 0;dd.mm.yyyy
+AO39 =$A39
+AO39 number @ "x"
+AP39 =$A39
+AP39 number General;dd.mm.yyyy
+C40 =$A40
+C40 number General
+D40 =$A40
+D40 number 0
+E40 =$A40
+E40 number 0.00
+F40 =$A40
+F40 number #,##0.00
+G40 =$A40
+G40 number 0%
+H40 =$A40
+H40 number 0.00%
+I40 =$A40
+I40 number #,##0.00 "€"
+J40 =$A40
+J40 number [$$-409]#,##0.00
+K40 =$A40
+K40 number @
+L40 =$A40
+L40 number 0.00E+00
+M40 =$A40
+M40 number # ?/?
+N40 =$A40
+N40 number 0 "kg"
+O40 =$A40
+O40 number _-* #,##0.00 €_-
+P40 =$A40
+P40 number "abc"
+Q40 =$A40
+Q40 number ;;;
+R40 =$A40
+R40 number 0;0;0
+S40 =$A40
+S40 number dd.mm.yyyy
+T40 =$A40
+T40 number m/d/yyyy
+U40 =$A40
+U40 number hh:mm
+V40 =$A40
+V40 number [h]:mm
+W40 =$A40
+W40 number mm:ss
+X40 =$A40
+X40 number mmm yy
+Y40 =$A40
+Y40 number yyyy
+Z40 =$A40
+Z40 number dddd
+AA40 =$A40
+AA40 number General "d"
+AB40 =$A40
+AB40 number [Red]0
+AC40 =$A40
+AC40 number [Red]dd.mm.yyyy
+AD40 =$A40
+AD40 number 0 "Tage"
+AE40 =$A40
+AE40 number "d" 0
+AF40 =$A40
+AF40 number dd
+AG40 =$A40
+AG40 number h
+AH40 =$A40
+AH40 number s
+AI40 =$A40
+AI40 number [ss]
+AJ40 =$A40
+AJ40 number AM/PM
+AK40 =$A40
+AK40 number h AM/PM
+AL40 =$A40
+AL40 number 0.0 "h"
+AM40 =$A40
+AM40 number dd.mm.yyyy;@
+AN40 =$A40
+AN40 number 0;dd.mm.yyyy
+AO40 =$A40
+AO40 number @ "x"
+AP40 =$A40
+AP40 number General;dd.mm.yyyy
+? C1:AQ40
+> S1:10 T1:10 U1:10 V1:10 W1:10 X1:10 Y1:10 Z1:10 AC1:10 AF1:10 AG1:10 AH1:10 AI1:10 AM1:10 AP1:10 S2:10 T2:10 U2:10 V2:10 W2:10 X2:10 Y2:10 Z2:10 AC2:10 AF2:10 AG2:10 AH2:10 AI2:10 AM2:10 AP2:10 S3:10 T3:10 U3:10 V3:10 W3:10 X3:10 Y3:10 Z3:10 AC3:10 AF3:10 AG3:10 AH3:10 AI3:10 AM3:10 AP3:10 S4:10 T4:10 U4:10 V4:10 W4:10 X4:10 Y4:10 Z4:10 AC4:10 AF4:10 AG4:10 AH4:10 AI4:10 AM4:10 AP4:10 S5:10 T5:10 U5:10 V5:10 W5:10 X5:10 Y5:10 Z5:10 AC5:10 AF5:10 AG5:10 AH5:10 AI5:10 AM5:10 AP5:10 S6:10 T6:10 U6:10 V6:10 W6:10 X6:10 Y6:10 Z6:10 AC6:10 AF6:10 AG6:10 AH6:10 AI6:10 AM6:10 AP6:10 S7:10 T7:10 U7:10 V7:10 W7:10 X7:10 Y7:10 Z7:10 AC7:10 AF7:10 AG7:10 AH7:10 AI7:10 AM7:10 AP7:10 S8:10 T8:10 U8:10 V8:10 W8:10 X8:10 Y8:10 Z8:10 AC8:10 AF8:10 AG8:10 AH8:10 AI8:10 AM8:10 AP8:10 S10:10 T10:10 U10:10 V10:10 W10:10 X10:10 Y10:10 Z10:10 AC10:10 AF10:10 AG10:10 AH10:10 AI10:10 AM10:10 AP10:10 S11:10 T11:10 U11:10 V11:10 W11:10 X11:10 Y11:10 Z11:10 AC11:10 AF11:10 AG11:10 AH11:10 AI11:10 AM11:10 AP11:10 S12:10 T12:10 U12:10 V12:10 W12:10 X12:10 Y12:10 Z12:10 AC12:10 AF12:10 AG12:10 AH12:10 AI12:10 AM12:10 AP12:10 S13:10 T13:10 U13:10 V13:10 W13:10 X13:10 Y13:10 Z13:10 AC13:10 AF13:10 AG13:10 AH13:10 AI13:10 AM13:10 AP13:10 S16:10 T16:10 U16:10 V16:10 W16:10 X16:10 Y16:10 Z16:10 AC16:10 AF16:10 AG16:10 AH16:10 AI16:10 AM16:10 AP16:10 C17:10 D17:10 E17:10 F17:10 G17:10 H17:10 I17:10 J17:10 K17:10 L17:10 M17:10 N17:10 O17:10 P17:10 Q17:10 R17:10 AA17:10 AB17:10 AD17:10 AE17:10 AJ17:10 AK17:10 AL17:10 AN17:10 AO17:10 C18:10 D18:10 E18:10 F18:10 G18:10 H18:10 I18:10 J18:10 K18:10 L18:10 M18:10 N18:10 O18:10 P18:10 Q18:10 R18:10 AA18:10 AB18:10 AD18:10 AE18:10 AJ18:10 AK18:10 AL18:10 AN18:10 AO18:10 C19:10 D19:10 E19:10 F19:10 G19:10 H19:10 I19:10 J19:10 K19:10 L19:10 M19:10 N19:10 O19:10 P19:10 Q19:10 R19:10 AA19:10 AB19:10 AD19:10 AE19:10 AJ19:10 AK19:10 AL19:10 AN19:10 AO19:10 C20:10 D20:10 E20:10 F20:10 G20:10 H20:10 I20:10 J20:10 K20:10 L20:10 M20:10 N20:10 O20:10 P20:10 Q20:10 R20:10 AA20:10 AB20:10 AD20:10 AE20:10 AJ20:10 AK20:10 AL20:10 AN20:10 AO20:10 C21:10 D21:10 E21:10 F21:10 G21:10 H21:10 I21:10 J21:10 K21:10 L21:10 M21:10 N21:10 O21:10 P21:10 Q21:10 R21:10 AA21:10 AB21:10 AD21:10 AE21:10 AJ21:10 AK21:10 AL21:10 AN21:10 AO21:10 C22:10 D22:10 E22:10 F22:10 G22:10 H22:10 I22:10 J22:10 K22:10 L22:10 M22:10 N22:10 O22:10 P22:10 Q22:10 R22:10 AA22:10 AB22:10 AD22:10 AE22:10 AJ22:10 AK22:10 AL22:10 AN22:10 AO22:10 C23:10 D23:10 E23:10 F23:10 G23:10 H23:10 I23:10 J23:10 K23:10 L23:10 M23:10 N23:10 O23:10 P23:10 Q23:10 R23:10 AA23:10 AB23:10 AD23:10 AE23:10 AJ23:10 AK23:10 AL23:10 AN23:10 AO23:10 C24:10 D24:10 E24:10 F24:10 G24:10 H24:10 I24:10 J24:10 K24:10 L24:10 M24:10 N24:10 O24:10 P24:10 Q24:10 R24:10 AA24:10 AB24:10 AD24:10 AE24:10 AJ24:10 AK24:10 AL24:10 AN24:10 AO24:10 S26:10 T26:10 U26:10 V26:10 W26:10 X26:10 Y26:10 Z26:10 AC26:10 AF26:10 AG26:10 AH26:10 AI26:10 AM26:10 AP26:10 C27:10 D27:10 E27:10 F27:10 G27:10 H27:10 I27:10 J27:10 K27:10 L27:10 M27:10 N27:10 O27:10 P27:10 Q27:10 R27:10 AA27:10 AB27:10 AD27:10 AE27:10 AJ27:10 AK27:10 AL27:10 AN27:10 AO27:10 S28:10 T28:10 U28:10 V28:10 W28:10 X28:10 Y28:10 Z28:10 AC28:10 AF28:10 AG28:10 AH28:10 AI28:10 AM28:10 AP28:10 S29:10 T29:10 U29:10 V29:10 W29:10 X29:10 Y29:10 Z29:10 AC29:10 AF29:10 AG29:10 AH29:10 AI29:10 AM29:10 AP29:10 C30:10 D30:10 E30:10 F30:10 G30:10 H30:10 I30:10 J30:10 K30:10 L30:10 M30:10 N30:10 O30:10 P30:10 Q30:10 R30:10 AA30:10 AB30:10 AD30:10 AE30:10 AJ30:10 AK30:10 AL30:10 AN30:10 AO30:10 C31:10 D31:10 E31:10 F31:10 G31:10 H31:10 I31:10 J31:10 K31:10 L31:10 M31:10 N31:10 O31:10 P31:10 Q31:10 R31:10 AA31:10 AB31:10 AD31:10 AE31:10 AJ31:10 AK31:10 AL31:10 AN31:10 AO31:10 C32:10 D32:10 E32:10 F32:10 G32:10 H32:10 I32:10 J32:10 K32:10 L32:10 M32:10 N32:10 O32:10 P32:10 Q32:10 R32:10 AA32:10 AB32:10 AD32:10 AE32:10 AJ32:10 AK32:10 AL32:10 AN32:10 AO32:10 C33:10 D33:10 E33:10 F33:10 G33:10 H33:10 I33:10 J33:10 K33:10 L33:10 M33:10 N33:10 O33:10 P33:10 Q33:10 R33:10 AA33:10 AB33:10 AD33:10 AE33:10 AJ33:10 AK33:10 AL33:10 AN33:10 AO33:10 S36:10 T36:10 U36:10 V36:10 W36:10 X36:10 Y36:10 Z36:10 AC36:10 AF36:10 AG36:10 AH36:10 AI36:10 AM36:10 AP36:10 C37:10 D37:10 E37:10 F37:10 G37:10 H37:10 I37:10 J37:10 K37:10 L37:10 M37:10 N37:10 O37:10 P37:10 Q37:10 R37:10 AA37:10 AB37:10 AD37:10 AE37:10 AJ37:10 AK37:10 AL37:10 AN37:10 AO37:10 S38:10 T38:10 U38:10 V38:10 W38:10 X38:10 Y38:10 Z38:10 AC38:10 AF38:10 AG38:10 AH38:10 AI38:10 AM38:10 AP38:10 C40:10 D40:10 E40:10 F40:10 G40:10 H40:10 I40:10 J40:10 K40:10 L40:10 M40:10 N40:10 O40:10 P40:10 Q40:10 R40:10 AA40:10 AB40:10 AD40:10 AE40:10 AJ40:10 AK40:10 AL40:10 AN40:10 AO40:10
+
+== formats of times and others
+A1 number h:mm AM/PM
+A1 1.5
+C1 number 0
+C1 =A1
+E1 number m/d/yyyy h:mm
+E1 =A1
+G1 number h:mm AM/PM
+G1 =J1
+H1 number h:mm AM/PM
+H1 =K1
+J1 number 0
+J1 5
+K1 number m/d/yyyy h:mm
+K1 5
+A2 number h:mm:ss AM/PM
+A2 1.5
+C2 number 0
+C2 =A2
+E2 number m/d/yyyy h:mm
+E2 =A2
+G2 number h:mm:ss AM/PM
+G2 =J2
+H2 number h:mm:ss AM/PM
+H2 =K2
+J2 number 0
+J2 5
+K2 number m/d/yyyy h:mm
+K2 5
+A3 number dd.mm.yyyy h:mm AM/PM
+A3 1.5
+C3 number 0
+C3 =A3
+E3 number m/d/yyyy h:mm
+E3 =A3
+G3 number dd.mm.yyyy h:mm AM/PM
+G3 =J3
+H3 number dd.mm.yyyy h:mm AM/PM
+H3 =K3
+J3 number 0
+J3 5
+K3 number m/d/yyyy h:mm
+K3 5
+A4 number AM/PM h
+A4 1.5
+C4 number 0
+C4 =A4
+E4 number m/d/yyyy h:mm
+E4 =A4
+G4 number AM/PM h
+G4 =J4
+H4 number AM/PM h
+H4 =K4
+J4 number 0
+J4 5
+K4 number m/d/yyyy h:mm
+K4 5
+A5 number h A/P
+A5 1.5
+C5 number 0
+C5 =A5
+E5 number m/d/yyyy h:mm
+E5 =A5
+G5 number h A/P
+G5 =J5
+H5 number h A/P
+H5 =K5
+J5 number 0
+J5 5
+K5 number m/d/yyyy h:mm
+K5 5
+A6 number hh AM/PM
+A6 1.5
+C6 number 0
+C6 =A6
+E6 number m/d/yyyy h:mm
+E6 =A6
+G6 number hh AM/PM
+G6 =J6
+H6 number hh AM/PM
+H6 =K6
+J6 number 0
+J6 5
+K6 number m/d/yyyy h:mm
+K6 5
+A7 number [h] AM/PM
+A7 1.5
+C7 number 0
+C7 =A7
+E7 number m/d/yyyy h:mm
+E7 =A7
+G7 number [h] AM/PM
+G7 =J7
+H7 number [h] AM/PM
+H7 =K7
+J7 number 0
+J7 5
+K7 number m/d/yyyy h:mm
+K7 5
+A8 number h AM/PM
+A8 1.5
+C8 number 0
+C8 =A8
+E8 number m/d/yyyy h:mm
+E8 =A8
+G8 number h AM/PM
+G8 =J8
+H8 number h AM/PM
+H8 =K8
+J8 number 0
+J8 5
+K8 number m/d/yyyy h:mm
+K8 5
+A9 number m/d/yyyy h:mm
+A9 1.5
+C9 number 0
+C9 =A9
+E9 number m/d/yyyy h:mm
+E9 =A9
+G9 number m/d/yyyy h:mm
+G9 =J9
+H9 number m/d/yyyy h:mm
+H9 =K9
+J9 number 0
+J9 5
+K9 number m/d/yyyy h:mm
+K9 5
+A10 number h:mm
+A10 1.5
+C10 number 0
+C10 =A10
+E10 number m/d/yyyy h:mm
+E10 =A10
+G10 number h:mm
+G10 =J10
+H10 number h:mm
+H10 =K10
+J10 number 0
+J10 5
+K10 number m/d/yyyy h:mm
+K10 5
+A11 number mm
+A11 1.5
+C11 number 0
+C11 =A11
+E11 number m/d/yyyy h:mm
+E11 =A11
+G11 number mm
+G11 =J11
+H11 number mm
+H11 =K11
+J11 number 0
+J11 5
+K11 number m/d/yyyy h:mm
+K11 5
+A12 number m
+A12 1.5
+C12 number 0
+C12 =A12
+E12 number m/d/yyyy h:mm
+E12 =A12
+G12 number m
+G12 =J12
+H12 number m
+H12 =K12
+J12 number 0
+J12 5
+K12 number m/d/yyyy h:mm
+K12 5
+A13 number d
+A13 1.5
+C13 number 0
+C13 =A13
+E13 number m/d/yyyy h:mm
+E13 =A13
+G13 number d
+G13 =J13
+H13 number d
+H13 =K13
+J13 number 0
+J13 5
+K13 number m/d/yyyy h:mm
+K13 5
+A14 number y
+A14 1.5
+C14 number 0
+C14 =A14
+E14 number m/d/yyyy h:mm
+E14 =A14
+G14 number y
+G14 =J14
+H14 number y
+H14 =K14
+J14 number 0
+J14 5
+K14 number m/d/yyyy h:mm
+K14 5
+A15 number b
+A15 1.5
+C15 number 0
+C15 =A15
+E15 number m/d/yyyy h:mm
+E15 =A15
+G15 number b
+G15 =J15
+H15 number b
+H15 =K15
+J15 number 0
+J15 5
+K15 number m/d/yyyy h:mm
+K15 5
+A16 number s
+A16 1.5
+C16 number 0
+C16 =A16
+E16 number m/d/yyyy h:mm
+E16 =A16
+G16 number s
+G16 =J16
+H16 number s
+H16 =K16
+J16 number 0
+J16 5
+K16 number m/d/yyyy h:mm
+K16 5
+A17 number ss.00
+A17 1.5
+C17 number 0
+C17 =A17
+E17 number m/d/yyyy h:mm
+E17 =A17
+G17 number ss.00
+G17 =J17
+H17 number ss.00
+H17 =K17
+J17 number 0
+J17 5
+K17 number m/d/yyyy h:mm
+K17 5
+A18 number [m]
+A18 1.5
+C18 number 0
+C18 =A18
+E18 number m/d/yyyy h:mm
+E18 =A18
+G18 number [m]
+G18 =J18
+H18 number [m]
+H18 =K18
+J18 number 0
+J18 5
+K18 number m/d/yyyy h:mm
+K18 5
+A19 number [mm]:ss
+A19 1.5
+C19 number 0
+C19 =A19
+E19 number m/d/yyyy h:mm
+E19 =A19
+G19 number [mm]:ss
+G19 =J19
+H19 number [mm]:ss
+H19 =K19
+J19 number 0
+J19 5
+K19 number m/d/yyyy h:mm
+K19 5
+A20 number h "Uhr"
+A20 1.5
+C20 number 0
+C20 =A20
+E20 number m/d/yyyy h:mm
+E20 =A20
+G20 number h "Uhr"
+G20 =J20
+H20 number h "Uhr"
+H20 =K20
+J20 number 0
+J20 5
+K20 number m/d/yyyy h:mm
+K20 5
+A21 number "Uhr" h
+A21 1.5
+C21 number 0
+C21 =A21
+E21 number m/d/yyyy h:mm
+E21 =A21
+G21 number "Uhr" h
+G21 =J21
+H21 number "Uhr" h
+H21 =K21
+J21 number 0
+J21 5
+K21 number m/d/yyyy h:mm
+K21 5
+A22 number h\:mm
+A22 1.5
+C22 number 0
+C22 =A22
+E22 number m/d/yyyy h:mm
+E22 =A22
+G22 number h\:mm
+G22 =J22
+H22 number h\:mm
+H22 =K22
+J22 number 0
+J22 5
+K22 number m/d/yyyy h:mm
+K22 5
+A23 number General
+A23 1.5
+C23 number 0
+C23 =A23
+E23 number m/d/yyyy h:mm
+E23 =A23
+G23 number General
+G23 =J23
+H23 number General
+H23 =K23
+J23 number 0
+J23 5
+K23 number m/d/yyyy h:mm
+K23 5
+A24 number 0 "h"
+A24 1.5
+C24 number 0
+C24 =A24
+E24 number m/d/yyyy h:mm
+E24 =A24
+G24 number 0 "h"
+G24 =J24
+H24 number 0 "h"
+H24 =K24
+J24 number 0
+J24 5
+K24 number m/d/yyyy h:mm
+K24 5
+A25 number [$-409]h:mm AM/PM
+A25 1.5
+C25 number 0
+C25 =A25
+E25 number m/d/yyyy h:mm
+E25 =A25
+G25 number [$-409]h:mm AM/PM
+G25 =J25
+H25 number [$-409]h:mm AM/PM
+H25 =K25
+J25 number 0
+J25 5
+K25 number m/d/yyyy h:mm
+K25 5
+A26 number [$-F400]h:mm:ss AM/PM
+A26 1.5
+C26 number 0
+C26 =A26
+E26 number m/d/yyyy h:mm
+E26 =A26
+G26 number [$-F400]h:mm:ss AM/PM
+G26 =J26
+H26 number [$-F400]h:mm:ss AM/PM
+H26 =K26
+J26 number 0
+J26 5
+K26 number m/d/yyyy h:mm
+K26 5
+A27 number [$-F800]dddd, mmmm dd, yyyy
+A27 1.5
+C27 number 0
+C27 =A27
+E27 number m/d/yyyy h:mm
+E27 =A27
+G27 number [$-F800]dddd, mmmm dd, yyyy
+G27 =J27
+H27 number [$-F800]dddd, mmmm dd, yyyy
+H27 =K27
+J27 number 0
+J27 5
+K27 number m/d/yyyy h:mm
+K27 5
+A28 number [$-407]dd.mm.yyyy
+A28 1.5
+C28 number 0
+C28 =A28
+E28 number m/d/yyyy h:mm
+E28 =A28
+G28 number [$-407]dd.mm.yyyy
+G28 =J28
+H28 number [$-407]dd.mm.yyyy
+H28 =K28
+J28 number 0
+J28 5
+K28 number m/d/yyyy h:mm
+K28 5
+A29 number e
+A29 1.5
+C29 number 0
+C29 =A29
+E29 number m/d/yyyy h:mm
+E29 =A29
+G29 number e
+G29 =J29
+H29 number e
+H29 =K29
+J29 number 0
+J29 5
+K29 number m/d/yyyy h:mm
+K29 5
+A30 number g
+A30 1.5
+C30 number 0
+C30 =A30
+E30 number m/d/yyyy h:mm
+E30 =A30
+G30 number g
+G30 =J30
+H30 number g
+H30 =K30
+J30 number 0
+J30 5
+K30 number m/d/yyyy h:mm
+K30 5
+A31 number mmmmm
+A31 1.5
+C31 number 0
+C31 =A31
+E31 number m/d/yyyy h:mm
+E31 =A31
+G31 number mmmmm
+G31 =J31
+H31 number mmmmm
+H31 =K31
+J31 number 0
+J31 5
+K31 number m/d/yyyy h:mm
+K31 5
+A32 number [<1]h:mm;0
+A32 1.5
+C32 number 0
+C32 =A32
+E32 number m/d/yyyy h:mm
+E32 =A32
+G32 number [<1]h:mm;0
+G32 =J32
+H32 number [<1]h:mm;0
+H32 =K32
+J32 number 0
+J32 5
+K32 number m/d/yyyy h:mm
+K32 5
+A33 number [<1]0;h:mm
+A33 1.5
+C33 number 0
+C33 =A33
+E33 number m/d/yyyy h:mm
+E33 =A33
+G33 number [<1]0;h:mm
+G33 =J33
+H33 number [<1]0;h:mm
+H33 =K33
+J33 number 0
+J33 5
+K33 number m/d/yyyy h:mm
+K33 5
+A34 number 0;h:mm
+A34 1.5
+C34 number 0
+C34 =A34
+E34 number m/d/yyyy h:mm
+E34 =A34
+G34 number 0;h:mm
+G34 =J34
+H34 number 0;h:mm
+H34 =K34
+J34 number 0
+J34 5
+K34 number m/d/yyyy h:mm
+K34 5
+A35 number h:mm;0
+A35 1.5
+C35 number 0
+C35 =A35
+E35 number m/d/yyyy h:mm
+E35 =A35
+G35 number h:mm;0
+G35 =J35
+H35 number h:mm;0
+H35 =K35
+J35 number 0
+J35 5
+K35 number m/d/yyyy h:mm
+K35 5
+A36 number "a";h:mm
+A36 1.5
+C36 number 0
+C36 =A36
+E36 number m/d/yyyy h:mm
+E36 =A36
+G36 number "a";h:mm
+G36 =J36
+H36 number "a";h:mm
+H36 =K36
+J36 number 0
+J36 5
+K36 number m/d/yyyy h:mm
+K36 5
+A37 number "a";0
+A37 1.5
+C37 number 0
+C37 =A37
+E37 number m/d/yyyy h:mm
+E37 =A37
+G37 number "a";0
+G37 =J37
+H37 number "a";0
+H37 =K37
+J37 number 0
+J37 5
+K37 number m/d/yyyy h:mm
+K37 5
+A38 number @;h:mm
+A38 1.5
+C38 number 0
+C38 =A38
+E38 number m/d/yyyy h:mm
+E38 =A38
+G38 number @;h:mm
+G38 =J38
+H38 number @;h:mm
+H38 =K38
+J38 number 0
+J38 5
+K38 number m/d/yyyy h:mm
+K38 5
+A39 number #
+A39 1.5
+C39 number 0
+C39 =A39
+E39 number m/d/yyyy h:mm
+E39 =A39
+G39 number #
+G39 =J39
+H39 number #
+H39 =K39
+J39 number 0
+J39 5
+K39 number m/d/yyyy h:mm
+K39 5
+A40 number # "a"
+A40 1.5
+C40 number 0
+C40 =A40
+E40 number m/d/yyyy h:mm
+E40 =A40
+G40 number # "a"
+G40 =J40
+H40 number # "a"
+H40 =K40
+J40 number 0
+J40 5
+K40 number m/d/yyyy h:mm
+K40 5
+A41 number .00
+A41 1.5
+C41 number 0
+C41 =A41
+E41 number m/d/yyyy h:mm
+E41 =A41
+G41 number .00
+G41 =J41
+H41 number .00
+H41 =K41
+J41 number 0
+J41 5
+K41 number m/d/yyyy h:mm
+K41 5
+A42 number %
+A42 1.5
+C42 number 0
+C42 =A42
+E42 number m/d/yyyy h:mm
+E42 =A42
+G42 number %
+G42 =J42
+H42 number %
+H42 =K42
+J42 number 0
+J42 5
+K42 number m/d/yyyy h:mm
+K42 5
+A43 number "%"
+A43 1.5
+C43 number 0
+C43 =A43
+E43 number m/d/yyyy h:mm
+E43 =A43
+G43 number "%"
+G43 =J43
+H43 number "%"
+H43 =K43
+J43 number 0
+J43 5
+K43 number m/d/yyyy h:mm
+K43 5
+A44 number ?
+A44 1.5
+C44 number 0
+C44 =A44
+E44 number m/d/yyyy h:mm
+E44 =A44
+G44 number ?
+G44 =J44
+H44 number ?
+H44 =K44
+J44 number 0
+J44 5
+K44 number m/d/yyyy h:mm
+K44 5
+A45 number _(0_)
+A45 1.5
+C45 number 0
+C45 =A45
+E45 number m/d/yyyy h:mm
+E45 =A45
+G45 number _(0_)
+G45 =J45
+H45 number _(0_)
+H45 =K45
+J45 number 0
+J45 5
+K45 number m/d/yyyy h:mm
+K45 5
+A46 number -
+A46 1.5
+C46 number 0
+C46 =A46
+E46 number m/d/yyyy h:mm
+E46 =A46
+G46 number -
+G46 =J46
+H46 number -
+H46 =K46
+J46 number 0
+J46 5
+K46 number m/d/yyyy h:mm
+K46 5
+A47 number dd.mm.yyyy;;
+A47 1.5
+C47 number 0
+C47 =A47
+E47 number m/d/yyyy h:mm
+E47 =A47
+G47 number dd.mm.yyyy;;
+G47 =J47
+H47 number dd.mm.yyyy;;
+H47 =K47
+J47 number 0
+J47 5
+K47 number m/d/yyyy h:mm
+K47 5
+A48 number 0;;
+A48 1.5
+C48 number 0
+C48 =A48
+E48 number m/d/yyyy h:mm
+E48 =A48
+G48 number 0;;
+G48 =J48
+H48 number 0;;
+H48 =K48
+J48 number 0
+J48 5
+K48 number m/d/yyyy h:mm
+K48 5
+A49 number ;0
+A49 1.5
+C49 number 0
+C49 =A49
+E49 number m/d/yyyy h:mm
+E49 =A49
+G49 number ;0
+G49 =J49
+H49 number ;0
+H49 =K49
+J49 number 0
+J49 5
+K49 number m/d/yyyy h:mm
+K49 5
+A50 number ;h:mm
+A50 1.5
+C50 number 0
+C50 =A50
+E50 number m/d/yyyy h:mm
+E50 =A50
+G50 number ;h:mm
+G50 =J50
+H50 number ;h:mm
+H50 =K50
+J50 number 0
+J50 5
+K50 number m/d/yyyy h:mm
+K50 5
+A51 number ""
+A51 1.5
+C51 number 0
+C51 =A51
+E51 number m/d/yyyy h:mm
+E51 =A51
+G51 number ""
+G51 =J51
+H51 number ""
+H51 =K51
+J51 number 0
+J51 5
+K51 number m/d/yyyy h:mm
+K51 5
+A52 number General "h"
+A52 1.5
+C52 number 0
+C52 =A52
+E52 number m/d/yyyy h:mm
+E52 =A52
+G52 number General "h"
+G52 =J52
+H52 number General "h"
+H52 =K52
+J52 number 0
+J52 5
+K52 number m/d/yyyy h:mm
+K52 5
+A53 number General" h"
+A53 1.5
+C53 number 0
+C53 =A53
+E53 number m/d/yyyy h:mm
+E53 =A53
+G53 number General" h"
+G53 =J53
+H53 number General" h"
+H53 =K53
+J53 number 0
+J53 5
+K53 number m/d/yyyy h:mm
+K53 5
+A54 number "x"General
+A54 1.5
+C54 number 0
+C54 =A54
+E54 number m/d/yyyy h:mm
+E54 =A54
+G54 number "x"General
+G54 =J54
+H54 number "x"General
+H54 =K54
+J54 number 0
+J54 5
+K54 number m/d/yyyy h:mm
+K54 5
+? C1:H54
+> refused:A7 refused:G7 refused:H7 refused:A38 refused:G38 refused:H38 C1:10 G1:10 C2:10 G2:10 C3:10 G3:10 H4:10 H5:10 H6:10 E7:10 H7:10 H8:10 C9:10 G9:10 C10:10 G10:10 C11:10 G11:10 C12:10 G12:10 C13:10 G13:10 C14:10 G14:10 H15:10 C16:10 G16:10 C17:10 G17:10 C18:10 G18:10 C19:10 G19:10 C20:10 G20:10 C21:10 G21:10 C22:10 G22:10 E23:10 H23:10 E24:10 H24:10 C25:10 G25:10 C26:10 G26:10 C27:10 G27:10 C28:10 G28:10 C29:10 G29:10 C30:10 G30:10 C31:10 G31:10 C32:10 G32:10 E33:10 H33:10 E34:10 H34:10 C35:10 G35:10 C36:10 G36:10 E37:10 H37:10 E38:10 H38:10 E39:10 H39:10 E40:10 H40:10 E41:10 H41:10 H42:10 H43:10 E44:10 H44:10 E45:10 H45:10 H46:10 C47:10 G47:10 E48:10 H48:10 E49:10 H49:10 C50:10 G50:10 H51:10 H52:10 H53:10 H54:10
+
+== formats of hours with AM/PM
+A1 number h:ss AM/PM
+A1 1.5
+C1 number 0
+C1 =A1
+E1 number m/d/yyyy h:mm
+E1 =A1
+G1 number h:ss AM/PM
+G1 =J1
+H1 number h:ss AM/PM
+H1 =K1
+J1 number 0
+J1 5
+K1 number m/d/yyyy h:mm
+K1 5
+A2 number dd h AM/PM
+A2 1.5
+C2 number 0
+C2 =A2
+E2 number m/d/yyyy h:mm
+E2 =A2
+G2 number dd h AM/PM
+G2 =J2
+H2 number dd h AM/PM
+H2 =K2
+J2 number 0
+J2 5
+K2 number m/d/yyyy h:mm
+K2 5
+A3 number h AM/PM;@
+A3 1.5
+C3 number 0
+C3 =A3
+E3 number m/d/yyyy h:mm
+E3 =A3
+G3 number h AM/PM;@
+G3 =J3
+H3 number h AM/PM;@
+H3 =K3
+J3 number 0
+J3 5
+K3 number m/d/yyyy h:mm
+K3 5
+A4 number bb
+A4 1.5
+C4 number 0
+C4 =A4
+E4 number m/d/yyyy h:mm
+E4 =A4
+G4 number bb
+G4 =J4
+H4 number bb
+H4 =K4
+J4 number 0
+J4 5
+K4 number m/d/yyyy h:mm
+K4 5
+A5 number bbbb
+A5 1.5
+C5 number 0
+C5 =A5
+E5 number m/d/yyyy h:mm
+E5 =A5
+G5 number bbbb
+G5 =J5
+H5 number bbbb
+H5 =K5
+J5 number 0
+J5 5
+K5 number m/d/yyyy h:mm
+K5 5
+A6 number dd.mm.bbbb
+A6 1.5
+C6 number 0
+C6 =A6
+E6 number m/d/yyyy h:mm
+E6 =A6
+G6 number dd.mm.bbbb
+G6 =J6
+H6 number dd.mm.bbbb
+H6 =K6
+J6 number 0
+J6 5
+K6 number m/d/yyyy h:mm
+K6 5
+A7 number h "x" AM/PM
+A7 1.5
+C7 number 0
+C7 =A7
+E7 number m/d/yyyy h:mm
+E7 =A7
+G7 number h "x" AM/PM
+G7 =J7
+H7 number h "x" AM/PM
+H7 =K7
+J7 number 0
+J7 5
+K7 number m/d/yyyy h:mm
+K7 5
+A8 number s AM/PM
+A8 1.5
+C8 number 0
+C8 =A8
+E8 number m/d/yyyy h:mm
+E8 =A8
+G8 number s AM/PM
+G8 =J8
+H8 number s AM/PM
+H8 =K8
+J8 number 0
+J8 5
+K8 number m/d/yyyy h:mm
+K8 5
+A9 number [ss] AM/PM
+A9 1.5
+C9 number 0
+C9 =A9
+E9 number m/d/yyyy h:mm
+E9 =A9
+G9 number [ss] AM/PM
+G9 =J9
+H9 number [ss] AM/PM
+H9 =K9
+J9 number 0
+J9 5
+K9 number m/d/yyyy h:mm
+K9 5
+A10 number mm AM/PM
+A10 1.5
+C10 number 0
+C10 =A10
+E10 number m/d/yyyy h:mm
+E10 =A10
+G10 number mm AM/PM
+G10 =J10
+H10 number mm AM/PM
+H10 =K10
+J10 number 0
+J10 5
+K10 number m/d/yyyy h:mm
+K10 5
+A11 number yyyy AM/PM
+A11 1.5
+C11 number 0
+C11 =A11
+E11 number m/d/yyyy h:mm
+E11 =A11
+G11 number yyyy AM/PM
+G11 =J11
+H11 number yyyy AM/PM
+H11 =K11
+J11 number 0
+J11 5
+K11 number m/d/yyyy h:mm
+K11 5
+A12 number AM/PM h:mm
+A12 1.5
+C12 number 0
+C12 =A12
+E12 number m/d/yyyy h:mm
+E12 =A12
+G12 number AM/PM h:mm
+G12 =J12
+H12 number AM/PM h:mm
+H12 =K12
+J12 number 0
+J12 5
+K12 number m/d/yyyy h:mm
+K12 5
+A13 number h AM/PM;dd.mm.yyyy
+A13 1.5
+C13 number 0
+C13 =A13
+E13 number m/d/yyyy h:mm
+E13 =A13
+G13 number h AM/PM;dd.mm.yyyy
+G13 =J13
+H13 number h AM/PM;dd.mm.yyyy
+H13 =K13
+J13 number 0
+J13 5
+K13 number m/d/yyyy h:mm
+K13 5
+A14 number 0;h AM/PM
+A14 1.5
+C14 number 0
+C14 =A14
+E14 number m/d/yyyy h:mm
+E14 =A14
+G14 number 0;h AM/PM
+G14 =J14
+H14 number 0;h AM/PM
+H14 =K14
+J14 number 0
+J14 5
+K14 number m/d/yyyy h:mm
+K14 5
+A15 number h AM/PM;0
+A15 1.5
+C15 number 0
+C15 =A15
+E15 number m/d/yyyy h:mm
+E15 =A15
+G15 number h AM/PM;0
+G15 =J15
+H15 number h AM/PM;0
+H15 =K15
+J15 number 0
+J15 5
+K15 number m/d/yyyy h:mm
+K15 5
+A16 number b;dd
+A16 1.5
+C16 number 0
+C16 =A16
+E16 number m/d/yyyy h:mm
+E16 =A16
+G16 number b;dd
+G16 =J16
+H16 number b;dd
+H16 =K16
+J16 number 0
+J16 5
+K16 number m/d/yyyy h:mm
+K16 5
+A17 number b1dd.mm.yyyy
+A17 1.5
+C17 number 0
+C17 =A17
+E17 number m/d/yyyy h:mm
+E17 =A17
+G17 number b1dd.mm.yyyy
+G17 =J17
+H17 number b1dd.mm.yyyy
+H17 =K17
+J17 number 0
+J17 5
+K17 number m/d/yyyy h:mm
+K17 5
+A18 number b2dd.mm.yyyy
+A18 1.5
+C18 number 0
+C18 =A18
+E18 number m/d/yyyy h:mm
+E18 =A18
+G18 number b2dd.mm.yyyy
+G18 =J18
+H18 number b2dd.mm.yyyy
+H18 =K18
+J18 number 0
+J18 5
+K18 number m/d/yyyy h:mm
+K18 5
+A19 number AM/PM
+A19 1.5
+C19 number 0
+C19 =A19
+E19 number m/d/yyyy h:mm
+E19 =A19
+G19 number AM/PM
+G19 =J19
+H19 number AM/PM
+H19 =K19
+J19 number 0
+J19 5
+K19 number m/d/yyyy h:mm
+K19 5
+A20 number dd AM/PM
+A20 1.5
+C20 number 0
+C20 =A20
+E20 number m/d/yyyy h:mm
+E20 =A20
+G20 number dd AM/PM
+G20 =J20
+H20 number dd AM/PM
+H20 =K20
+J20 number 0
+J20 5
+K20 number m/d/yyyy h:mm
+K20 5
+A21 number h.mm AM/PM
+A21 1.5
+C21 number 0
+C21 =A21
+E21 number m/d/yyyy h:mm
+E21 =A21
+G21 number h.mm AM/PM
+G21 =J21
+H21 number h.mm AM/PM
+H21 =K21
+J21 number 0
+J21 5
+K21 number m/d/yyyy h:mm
+K21 5
+A22 number h:mm A/P
+A22 1.5
+C22 number 0
+C22 =A22
+E22 number m/d/yyyy h:mm
+E22 =A22
+G22 number h:mm A/P
+G22 =J22
+H22 number h:mm A/P
+H22 =K22
+J22 number 0
+J22 5
+K22 number m/d/yyyy h:mm
+K22 5
+A23 number hh:mm:ss.000 AM/PM
+A23 1.5
+C23 number 0
+C23 =A23
+E23 number m/d/yyyy h:mm
+E23 =A23
+G23 number hh:mm:ss.000 AM/PM
+G23 =J23
+H23 number hh:mm:ss.000 AM/PM
+H23 =K23
+J23 number 0
+J23 5
+K23 number m/d/yyyy h:mm
+K23 5
+A24 number ggge
+A24 1.5
+C24 number 0
+C24 =A24
+E24 number m/d/yyyy h:mm
+E24 =A24
+G24 number ggge
+G24 =J24
+H24 number ggge
+H24 =K24
+J24 number 0
+J24 5
+K24 number m/d/yyyy h:mm
+K24 5
+A25 number gg
+A25 1.5
+C25 number 0
+C25 =A25
+E25 number m/d/yyyy h:mm
+E25 =A25
+G25 number gg
+G25 =J25
+H25 number gg
+H25 =K25
+J25 number 0
+J25 5
+K25 number m/d/yyyy h:mm
+K25 5
+A26 number ee
+A26 1.5
+C26 number 0
+C26 =A26
+E26 number m/d/yyyy h:mm
+E26 =A26
+G26 number ee
+G26 =J26
+H26 number ee
+H26 =K26
+J26 number 0
+J26 5
+K26 number m/d/yyyy h:mm
+K26 5
+A27 number [Blue]h AM/PM
+A27 1.5
+C27 number 0
+C27 =A27
+E27 number m/d/yyyy h:mm
+E27 =A27
+G27 number [Blue]h AM/PM
+G27 =J27
+H27 number [Blue]h AM/PM
+H27 =K27
+J27 number 0
+J27 5
+K27 number m/d/yyyy h:mm
+K27 5
+? C1:H27
+> refused:A9 refused:G9 refused:H9 C1:10 G1:10 C2:10 G2:10 H4:10 H5:10 C6:10 G6:10 H7:10 C8:10 G8:10 E9:10 H9:10 C10:10 G10:10 C11:10 G11:10 C12:10 G12:10 C13:10 G13:10 E14:10 H14:10 E15:10 H15:10 C16:10 G16:10 C17:10 G17:10 C18:10 G18:10 H19:10 C20:10 G20:10 C21:10 G21:10 C22:10 G22:10 C23:10 G23:10 C24:10 G24:10 C25:10 G25:10 C26:10 G26:10 H27:10
+~ H3:10 "h AM/PM;@" beside another format is marked by the engine alone
+
+== a cell alone: from another sheet and through more
+A1:A9 number dd.mm.yyyy
+A1:A9 5
+C1:C30 number 0
+C1 =Other!A1
+C2 =A1:A1
+C3 =A1:A3
+C4 =INDEX(A1:A3,1)
+C5 =A1#
+C6 =$here!A1
+C7 =A9:A1
+C8 =A1:B1
+C9 =A12
+C10 =A1+0
+C11 =IF(1,A1)
+C12 =+-A1
+C13 =(A1)
+C14 =--A1
+C15 =A1%
+C16 =ec_day
+ec_day name =$here!$A$1
+C17 =A1:A1:A1
+C18 =(A1:A1)
+C19 =A1 A1:A3
+C20 =C1
+D1 =A1
+E1:E3 number dd.mm.yyyy
+E1 =Other!A1
+E2 =Other!A9
+E3 =ec_five
+ec_five name =Other!$A$1
+? C1:E30
+> D1:4 E1:10 C2:10 E2:7,10 C3:1,5 C4:5 C5:1 C6:10 C7:1 C8:7,10 C9:7 C19:5

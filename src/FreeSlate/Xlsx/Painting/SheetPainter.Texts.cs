@@ -269,10 +269,12 @@ abstract partial class SheetPainter
                 cellLeft, cellRight, rowTop, rowBottom, padding);
             return;
         }
+        var foot = vertical == VerticalAlignment.Bottom ? Foot(row) : 0;
         if (alignment.TextRotation == 0 && (alignment.WrapText
             || horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed || vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed))
         {
-            Wrapped(laid, horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift);
+            // In a cell of its own a text of more lines keeps off twice as far as one of a line (measured).
+            Wrapped(laid, horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift, foot: merged == null ? 2 * foot : foot);
             return;
         }
         var width = laid.Sum(l => l.Width);
@@ -347,7 +349,7 @@ abstract partial class SheetPainter
         {
             VerticalAlignment.Top => topBaseline,
             VerticalAlignment.Center => Middle(laid, rowTop, rowBottom, topBaseline, ownGap, 0),
-            _ => rowBottom - (merged == null ? RowGap(i) : ownGap),
+            _ => rowBottom - foot - (merged == null ? RowGap(i) : ownGap),
         };
         var drawn = new List<SceneItem>();
         Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, baseline, drawn);
@@ -416,7 +418,7 @@ abstract partial class SheetPainter
 
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
     void Wrapped(List<Laid> laid, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent, bool stackedLines = false, PivotLabel? label = null, int shift = 0)
+        double rowTop, double rowBottom, int padding, int indent, bool stackedLines = false, PivotLabel? label = null, int shift = 0, int foot = 0)
     {
         var room = (int)(cellRight - cellLeft) - 2 * padding - indent - shift;
         var lines = TextLines.Break(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean)), room);
@@ -440,6 +442,7 @@ abstract partial class SheetPainter
         // last line has it (c-wrap's A1, whose last word is cut off).
         if (!spread && !stackedLines && vertical is not (VerticalAlignment.Top or VerticalAlignment.Justify) && lines.Count * pitch > rowBottom - rowTop)
             first = Overfull(topBaseline, rowTop + pitch - gap - LastRise);
+        first -= foot;
         // Within the padding at the left and what is left of it at the right.
         var inner = (int)(cellRight - cellLeft) - 2 * padding + Slack;
         var drawn = new List<SceneItem>();
@@ -726,8 +729,14 @@ abstract partial class SheetPainter
     /// <summary>What every row's baseline leaves below it at the least.</summary>
     protected virtual int LeastGap => 0;
 
-    /// <summary>The distance of the shared baseline of a row's texts aligned to the bottom from its bottom: the largest of its texts' fonts.</summary>
-    int RowGap(int i)
+    /// <summary>How much higher the texts at the bottom of a row's cells stand for a wide line below the row; a merged cell goes by its first row.</summary>
+    protected virtual int Foot(int row) => 0;
+
+    /// <summary>
+    /// The distance of the shared baseline of a row's texts aligned to the bottom from its bottom: the largest of its
+    /// texts' fonts, turned and stacked ones left out (measured by the row's number, which stands on it).
+    /// </summary>
+    protected int RowGap(int i)
     {
         var row = rows[i];
         if (rowGaps.TryGetValue(row, out var known))
@@ -740,13 +749,13 @@ abstract partial class SheetPainter
                 ref readonly var cell = ref line.Cells[k];
                 if (cell.Kind == ValueKind.Empty)
                     continue;
-                var font = styles.CellFormat(cell.Style).Font;
+                var format = styles.CellFormat(cell.Style);
+                if (format.Alignment.TextRotation != 0)
+                    continue;
                 if (cell.Kind == ValueKind.Text && sheet.RichText(row, cell.Column) is { } rich)
-                {
-                    gap = Math.Max(gap, RunsGap(rich.Runs(font)));
-                }
+                    gap = Math.Max(gap, RunsGap(rich.Runs(format.Font)));
                 else
-                    gap = Math.Max(gap, Gap(font));
+                    gap = Math.Max(gap, Gap(format.Font));
             }
         }
         rowGaps[row] = gap;

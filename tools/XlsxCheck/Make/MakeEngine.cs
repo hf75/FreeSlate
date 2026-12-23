@@ -132,7 +132,13 @@ public static class MakeEngine
                         sheet.Workbook.Recalculate();
                     }
                     else
-                        sheet.SetValue(cell.Row, cell.Column, line[1] is "TRUE" or "FALSE" && !line.Quoted.Contains(1) ? line[1] == "TRUE" : Value(line, 1));
+                    {
+                        for (var row = cell.Row; row <= cell.LastRow; row++)
+                        {
+                            for (var column = cell.Column; column <= cell.LastColumn; column++)
+                                sheet.SetValue(row, column, line[1] is "TRUE" or "FALSE" && !line.Quoted.Contains(1) ? line[1] == "TRUE" : Value(line, 1));
+                        }
+                    }
                     break;
                 }
             case "format":
@@ -412,7 +418,7 @@ public static class MakeEngine
                 book.Unprotect(line.Get("password"));
                 break;
             default:
-                if (DrawingsEngine.Apply(sheet, line) || Extensions.Words.Any(w => w.Engine(book, sheet, line)))
+                if (DrawingsEngine.Apply(sheet, line) || Extensions.WordsOf(line).Any(w => w.Engine(book, sheet, line)))
                     break;
                 throw new InvalidDataException($"Line {line.Number}: '{line.Op}' is no operation.");
         }

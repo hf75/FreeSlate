@@ -74,6 +74,19 @@ public sealed partial class Workbook
         }
     }
 
+    /// <summary>
+    /// How the workbook shows cells, and how formulas are typed into it (Excel's option "R1C1 reference style"): the
+    /// members with Local in their names, <see cref="Worksheet.Enter(int, int, string)"/>, <see cref="Worksheet.Draft(int, int, string)"/>,
+    /// the headings of the columns, FORMULATEXT, CELL("address") and INFO("origin") follow it; the file holds formulas
+    /// in A1 all the same, and so do the members without Local. Kept in the file: Excel takes the style of the first
+    /// workbook it opens for all of them.
+    /// </summary>
+    public ReferenceStyle ReferenceStyle
+    {
+        get => CalculationSetting("refMode") == "R1C1" ? ReferenceStyle.R1C1 : ReferenceStyle.A1;
+        set => SetCalculationSetting("refMode", value == ReferenceStyle.R1C1 ? "R1C1" : null);
+    }
+
     string? CalculationSetting(string name)
     {
         var root = markup.Root!;

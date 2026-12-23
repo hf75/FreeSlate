@@ -18,8 +18,7 @@ public sealed partial class DefinedNames
             throw new ArgumentException("The name is not in the workbook.", nameof(name));
         if (name.Name == to)
             return;
-        if (!FormulaParser.IsName(to))
-            throw new ArgumentException($"'{to}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(to));
+        CheckName(to);
         if (index.TryGetValue((to, name.Sheet), out var other) && other != name)
             throw new InvalidOperationException($"There is a name {to} already.");
         var renaming = new Renaming(book, this, name, to);
