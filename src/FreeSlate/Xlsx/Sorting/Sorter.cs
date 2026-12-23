@@ -201,14 +201,7 @@ static class Sorter
         {
             if (data.Count > 1 << 16)
                 throw new InvalidOperationException(Refusals.Protected);
-            for (var r = data.Row; r <= data.LastRow; r++)
-            {
-                for (var c = data.Column; c <= data.LastColumn; c++)
-                {
-                    if (sheet.Style(r, c).Protection.Locked)
-                        throw new InvalidOperationException(Refusals.Protected);
-                }
-            }
+            RangeEditor.Locked(sheet, data);
         }
         return size is { } block ? rows ? block.Rows : block.Columns : 1;
     }

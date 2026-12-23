@@ -155,7 +155,7 @@ sealed class Finder
             else if (sheet.Entered(cell.Row, cell.Column, culture) is { } text && wanted.Replaced(text, replacement) is { } changed && changed != text)
                 changes.Add((cell, changed));
         }
-        if (Refusals.Protection(sheet) != null && changes.Any(c => sheet.Style(c.Cell.Row, c.Cell.Column).Protection.Locked))
+        if (Refusals.Protection(sheet) != null && changes.Any(c => !sheet.CanEdit(c.Cell.Row, c.Cell.Column)))
             throw new InvalidOperationException(Refusals.Protected);
         var done = 0;
         foreach (var (cell, text) in changes)

@@ -86,17 +86,15 @@ sealed partial class RangeObject
     string FormulaAt(int row, int column, CellNotation notation)
     {
         var given = GivenAs(notation, Book);
+        // What a protected sheet hides macros are not told either, be it a formula or a constant (measured).
+        if (sheet.Style(row, column).Protection.Hidden && Editing.Refusals.Protection(sheet) != null)
+            throw ExcelErrors.CannotGet(notation.ToString(), "Range");
         // The function of a data table has its name in the user's language in every notation (measured).
         if (sheet.Filling(row, column) is (_, _, { } results))
             return "=" + results.In(given.Culture, given.Style).Replace(given.Culture.FunctionName("TABLE"), Book.Culture.FunctionName("TABLE"), StringComparison.Ordinal);
+        // Files mark functions nobody knows; macros see their bare names (measured).
         if (sheet.Shown(row, column, given.Culture, false, given.Style, signs: given.Dynamic) is { } formula)
-        {
-            // What a protected sheet hides macros are not told either (measured).
-            if (sheet.Style(row, column).Protection.Hidden && Editing.Refusals.Protection(sheet) != null)
-                throw ExcelErrors.CannotGet(notation.ToString(), "Range");
-            // Files mark functions nobody knows; macros see their bare names (measured).
             return formula.Contains(Unknown, StringComparison.Ordinal) ? formula.Replace(Unknown, "", StringComparison.Ordinal) : formula;
-        }
         return sheet.ArrayRange(row, column) != null ? "" : ConstantOf(sheet[row, column], given.Culture);
     }
 

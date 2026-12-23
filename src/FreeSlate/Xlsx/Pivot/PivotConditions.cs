@@ -405,7 +405,7 @@ static class PivotConditions
     }
 
     /// <summary>What is left of a range without the cells of another: above them, below, left and right of them.</summary>
-    static IEnumerable<RangeRef> Without(RangeRef range, RangeRef other)
+    internal static IEnumerable<RangeRef> Without(RangeRef range, RangeRef other)
     {
         if (range.Intersect(other) is not { } cut)
         {

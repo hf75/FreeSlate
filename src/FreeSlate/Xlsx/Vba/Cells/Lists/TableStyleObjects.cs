@@ -6,13 +6,17 @@ namespace FreeSlate.Xlsx.Vba;
 /// <summary>The styles for tables and pivot tables: Excel's own first, then the workbook's.</summary>
 sealed class TableStylesObject(Workbook book) : BookPart(book)
 {
-    const string NotYet = "Table styles of one's own";
-
     public static readonly VbaType Described = VbaType.Of<TableStylesObject>("TableStyles", t =>
     {
         t.Collection("TableStyle", o => o.Names.Count, (o, index) => o.Find(index));
         t.Method("Item(Index) As TableStyle", (o, a) => o.Find(a[0]));
-        t.Method("Add(TableStyleName As String) As TableStyle", (_, _) => throw ExcelErrors.NotDone(NotYet));
+        // A new one is offered for nothing yet (measured).
+        t.Method("Add(TableStyleName As String) As TableStyle", (o, a) =>
+        {
+            var made = o.Book.AddTableStyle(a[0].ToText());
+            (made.ForTables, made.ForPivotTables) = (false, false);
+            return new TableStyleObject(o.Book, made.Name);
+        });
         t.Inherits(Shared);
     });
 
@@ -31,8 +35,6 @@ sealed class TableStylesObject(Workbook book) : BookPart(book)
 /// <summary>A style for tables or pivot tables.</summary>
 sealed class TableStyleObject(Workbook book, string name) : BookPart(book)
 {
-    const string NotYet = "Table styles of one's own";
-
     public static readonly VbaType Described = VbaType.Of<TableStyleObject>("TableStyle", t =>
     {
         t.Get("Name As String", o => o.Own.Name);
@@ -40,15 +42,33 @@ sealed class TableStyleObject(Workbook book, string name) : BookPart(book)
         t.Default("_Default");
         t.Get("NameLocal As String", o => o.Own.Builtin ? Local(o.Own.Name, o.Book.Culture) : o.Own.Name);
         t.Get("BuiltIn As Boolean", o => o.Own.Builtin);
-        t.Get("ShowAsAvailableTableStyle As Boolean", o => o.Own.ForTables);
-        t.Get("ShowAsAvailablePivotTableStyle As Boolean", o => o.Own.ForPivotTables);
+        t.Property("ShowAsAvailableTableStyle As Boolean", o => o.Own.ForTables, (o, value) => o.Own.ForTables = value.ToBoolean());
+        t.Property("ShowAsAvailablePivotTableStyle As Boolean", o => o.Own.ForPivotTables, (o, value) => o.Own.ForPivotTables = value.ToBoolean());
         t.Get("ShowAsAvailableSlicerStyle As Boolean", _ => false);
         t.Get("ShowAsAvailableTimelineStyle As Boolean", _ => false);
         t.Get("TableStyleElements As TableStyleElements", o => new TableStyleElementsObject(o));
-        t.Method("Delete", o => throw (o.Own.Builtin ? ExcelErrors.MethodFailed("Delete", "TableStyle") : ExcelErrors.NotDone(NotYet)));
-        t.Method("Duplicate([NewTableStyleName]) As TableStyle", (_, _) => throw ExcelErrors.NotDone(NotYet));
+        // Tables that have it get the one new ones have (measured).
+        t.Method("Delete", o => o.Book.DeleteTableStyle(o.Own));
+        // Without a name Excel makes a style nobody can ask for; here it is numbered.
+        t.Method("Duplicate([NewTableStyleName]) As TableStyle", (o, a) =>
+        {
+            var name = a.Text(0, "");
+            for (var n = 2; name.Length == 0; n++)
+            {
+                var numbered = o.Own.Name + " " + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (o.Book.Styles.TableStyle(numbered) == null)
+                    name = numbered;
+            }
+            return new TableStyleObject(o.Book, o.Book.AddTableStyle(name, o.Own).Name);
+        });
         t.Inherits(Shared);
     });
+
+    /// <summary>The style new tables, or new pivot tables, get, as the workbook has it: a style, or where they get none the user's word for that (measured: "Keine").</summary>
+    public static VbaValue Usual(Workbook book, string? name) => name != null ? new TableStyleObject(book, name) : book.Culture.Name.StartsWith("de", StringComparison.Ordinal) ? "Keine" : "None";
+
+    /// <summary>The name of the style that is to be the one of new tables; what is none leaves them without one (measured).</summary>
+    public static string Chosen(Workbook book, VbaValue value) => value.AsObject is TableStyleObject style ? style.Own.Name : book.Styles.TableStyle(value.ToText())?.Name ?? "";
 
     static readonly (string Kind, string English, string German)[] kinds =
     [
@@ -128,9 +148,10 @@ sealed class TableStyleElementObject(TableStyleObject style, int number) : BookP
         t.Get("Interior As Interior", o => new InteriorObject(o.Look));
         t.Get("Font As Font", o => new FontObject(o.Look));
         t.Get("Borders As Borders", o => new BordersObject(o.Look));
-        // Only stripes have a size.
-        t.Property("StripeSize As Long", o => o.Stripe is { } stripe ? o.Style.Own.StripeSize(stripe) : throw ExcelErrors.NoSuchMember(), (_, _) => throw ExcelErrors.NotDone("Table styles of one's own"));
-        t.Method("Clear", _ => throw ExcelErrors.NotDone("Table styles of one's own"));
+        // Only stripes have a size, and none is told before they have a format or a size of their own (measured).
+        t.Property("StripeSize As Long", o => o.Stripe is { } stripe && o.Style.Own.StripeSize(stripe) is var size && (size > 1 || o.Format != null) ? size : throw ExcelErrors.NoSuchMember(),
+            (o, value) => o.Style.Own.SetStripeSize(o.Stripe ?? throw ExcelErrors.NoSuchMember(), value.ToInt32() is >= 1 and <= 9 and var size ? size : throw ExcelErrors.CannotSet("StripeSize", "TableStyleElement")));
+        t.Method("Clear", o => o.Give(new FormatChange()));
         t.Inherits(Shared);
     });
 
@@ -142,7 +163,19 @@ sealed class TableStyleElementObject(TableStyleObject style, int number) : BookP
 
     DifferentialFormat? Format => Part is { } part ? style.Own[part] : null;
 
-    ChangeLook Look => new(Book, this, () => Format is { } format ? Stylesheet.Changes(format) : new FormatChange(), _ => throw ExcelErrors.NotDone("Table styles of one's own"));
+    ChangeLook Look => new(Book, this, () => Format is { } format ? Stylesheet.Changes(format) : new FormatChange(), Give);
+
+    /// <summary>Has the part look so and no otherwise.</summary>
+    void Give(FormatChange look)
+    {
+        if (Part is not { } part)
+            throw ExcelErrors.NotDone("The parts of styles for slicers and timelines are not changed here");
+        if ((look.Parts & ~(FormatParts.Font | FormatParts.Fill | FormatParts.Border)) != 0 || look.FontName != null || look.FontSize != null || look.FontScheme != null || look.VerticalAlign != null)
+            throw ExcelErrors.Failed("A table style does not change this.");
+        style.Own.Format(part, null);
+        if (look.Parts != FormatParts.None)
+            style.Own.Format(part, look);
+    }
 
     public override VbaType Type => Described;
 

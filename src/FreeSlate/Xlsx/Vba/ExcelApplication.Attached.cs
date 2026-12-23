@@ -27,6 +27,7 @@ public sealed partial class ExcelApplication
     readonly SheetReading<IReadOnlyList<CommentThread>> threads = new(sheet => sheet.Comments);
     readonly SheetReading<IReadOnlyList<Hyperlink>> links = new(sheet => sheet.Hyperlinks);
     readonly SheetReading<IReadOnlyList<SheetValidation>> validations = new(sheet => sheet.Validations);
+    readonly SheetReading<IReadOnlyList<int>> rowBreaks = new(sheet => PageBreaks.All(sheet, true)), columnBreaks = new(sheet => PageBreaks.All(sheet, false));
     readonly ConditionalWeakTable<Worksheet, SheetRules> rules = new();
     readonly ConditionalWeakTable<Worksheet, SheetSparks> sparks = new();
 
@@ -41,6 +42,9 @@ public sealed partial class ExcelApplication
 
     /// <summary>The rules for what the cells of a sheet may be given.</summary>
     internal IReadOnlyList<SheetValidation> ValidationsOf(Worksheet sheet) => validations.Of(sheet);
+
+    /// <summary>The rows, or the columns, of a sheet that begin a page.</summary>
+    internal IReadOnlyList<int> BreaksOf(Worksheet sheet, bool rows) => (rows ? rowBreaks : columnBreaks).Of(sheet);
 
     /// <summary>The rules of the conditional formats of a sheet, as macros hold them.</summary>
     internal SheetRules RulesOf(Worksheet sheet) => rules.GetValue(sheet, s => new SheetRules(s));

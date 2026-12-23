@@ -38,7 +38,10 @@ static class FilterReading
                     var color = fill is { Pattern: not FillPattern.None } && (fill.Foreground ?? fill.Background) is { Kind: not ColorKind.Automatic } given ? book.Styles.Resolve(given) : null;
                     return (string?)child.Attribute("cellColor") is "0" or "false" ? ColumnFilter.Font(color) : ColumnFilter.Filled(color);
                 case "iconFilter":
-                    return (string?)child.Attribute("iconSet") is { Length: > 0 } set ? ColumnFilter.WithIcon(set, (Whole(child, "iconId") ?? -1) + 1) : null;
+                    return IconMarkup.Of(child) is not { } icon ? ColumnFilter.WithoutIcon()
+                        : IconSetLook.Sets.Contains(icon.Set) && icon.Index < icon.Set[0] - '0' ? ColumnFilter.WithIcon(icon.Set, icon.Index + 1) : null;
+                case "AlternateContent" when IconMarkup.Chosen(child) is { } chosen:
+                    return Of(book, chosen);
                 case "extLst":
                     // Values with groups of dates among them stand in an extension.
                     if (child.Descendants().FirstOrDefault(e => e.Name.LocalName == "filters") is { } filters)

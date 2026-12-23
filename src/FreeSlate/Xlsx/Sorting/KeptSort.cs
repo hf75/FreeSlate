@@ -14,7 +14,9 @@ sealed record KeptSort(RangeRef Range, bool Columns, bool MatchCase, IReadOnlyLi
             return null;
         var columns = Flag(state, "columnSort");
         var keys = new List<(RangeRef, SortField)>();
-        foreach (var condition in state.Elements().Where(e => e.Name.LocalName == "sortCondition").Take(Sorter.MostKeys))
+        // Where a condition names an icon of a newer set all of them stand in a choice for newer programs.
+        var conditions = state.Elements().SelectMany(e => e.Name.LocalName == "AlternateContent" ? IconMarkup.Chosen(e)?.Elements() ?? [] : [e]);
+        foreach (var condition in conditions.Where(e => e.Name.LocalName == "sortCondition").Take(Sorter.MostKeys))
         {
             if (!RangeRef.TryParse((string?)condition.Attribute("ref"), out var cells))
                 continue;

@@ -27,6 +27,9 @@ sealed class PrintSettings
 
     public int FitWidth = 1, FitHeight = 1;
 
+    /// <summary>The points on an inch the printer is asked for.</summary>
+    public int HorizontalDpi = 600, VerticalDpi = 600;
+
     /// <summary>Whether pages are numbered across first, then down; else down first, then across.</summary>
     public bool OverThenDown;
 
@@ -172,6 +175,8 @@ sealed class PrintSettings
                     Scale = (int)(Number(reader.GetAttribute("scale")) ?? 100) is var scale and not 0 ? Math.Clamp(scale, 10, 400) : 100;
                     FitWidth = Math.Max(0, (int)(Number(reader.GetAttribute("fitToWidth")) ?? 1));
                     FitHeight = Math.Max(0, (int)(Number(reader.GetAttribute("fitToHeight")) ?? 1));
+                    HorizontalDpi = (int)Math.Clamp(Number(reader.GetAttribute("horizontalDpi")) ?? 600, 0, int.MaxValue);
+                    VerticalDpi = (int)Math.Clamp(Number(reader.GetAttribute("verticalDpi")) ?? 600, 0, int.MaxValue);
                     OverThenDown = reader.GetAttribute("pageOrder") == "overThenDown";
                     if (Flag(reader.GetAttribute("useFirstPageNumber")) && Number(reader.GetAttribute("firstPageNumber")) is { } first)
                         FirstPageNumber = (int)first;

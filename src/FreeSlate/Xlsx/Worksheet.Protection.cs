@@ -70,14 +70,14 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// Whether a user may change a cell: always where the sheet is not protected, else where the cell's format does not
-    /// lock it. <see cref="Enter(int, int, string)"/> refuses other cells; a program that sets a cell's value itself is
-    /// not held back.
+    /// lock it or one of the <see cref="EditRanges"/> has it. <see cref="Enter(int, int, string)"/> refuses other cells;
+    /// a program that sets a cell's value itself is not held back.
     /// </summary>
     public bool CanEdit(int row, int column)
     {
         Check(row, column);
         Load();
-        return Refusals.Protection(this) == null || !Style(row, column).Protection.Locked;
+        return Refusals.Protection(this) == null || !Style(row, column).Protection.Locked || OpenCells().Exists(r => r.Contains(row, column));
     }
 
     /// <summary>Whether a user may change every cell of a range (see <see cref="CanEdit(int, int)"/>).</summary>
@@ -86,8 +86,12 @@ public sealed partial class Worksheet
         Check(range.Row, range.Column);
         Check(range.LastRow, range.LastColumn);
         Load();
-        if (Refusals.Protection(this) == null)
-            return true;
+        return Refusals.Protection(this) == null || Outside(range, OpenCells()).TrueForAll(Unlocked);
+    }
+
+    /// <summary>Whether no cell of a range is locked by its format.</summary>
+    bool Unlocked(RangeRef range)
+    {
         // Cells the sheet does not have look as their row does, where it has a format of its own, else as their column.
         var formats = Workbook.Styles;
         bool? columns = null;

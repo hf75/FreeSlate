@@ -78,6 +78,7 @@ sealed class ProtectionObject(Worksheet sheet) : SheetPart(sheet)
         Allows("AllowSorting", SheetAllowances.Sort);
         Allows("AllowFiltering", SheetAllowances.AutoFilter);
         Allows("AllowUsingPivotTables", SheetAllowances.PivotTables);
+        t.Get("AllowEditRanges As AllowEditRanges", o => new EditRangesObject(o.Sheet));
         // Of a sheet that is not protected all is False.
         void Allows(string name, SheetAllowances allowance) => t.Get(name + " As Boolean", o => o.Sheet.IsProtected && o.Sheet.Allowances.HasFlag(allowance));
     });

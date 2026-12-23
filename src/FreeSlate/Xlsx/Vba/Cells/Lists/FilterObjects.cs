@@ -105,7 +105,7 @@ sealed class FilterObject(AutoFilterObject filter, int number) : SheetPart(filte
         { Kind: ColumnFilterKind.Top } top => (top.Bottom ? Bottom : Top) + (top.Percent ? 2 : 0),
         { Kind: ColumnFilterKind.CellColor } color => color.Color == null ? NoFill : CellColor,
         { Kind: ColumnFilterKind.FontColor } color => color.Color == null ? AutomaticFontColor : FontColor,
-        { Kind: ColumnFilterKind.Icon } => Icon,
+        { Kind: ColumnFilterKind.Icon } icon => icon.IconSet == null ? NoIcon : Icon,
         _ => Dynamic,
     };
 
@@ -123,7 +123,7 @@ sealed class FilterObject(AutoFilterObject filter, int number) : SheetPart(filte
         { Kind: ColumnFilterKind.Dynamic } kept => (int)kept.Dynamic + 1,
         { Kind: ColumnFilterKind.CellColor } kept => new InteriorObject(new ChangeLook(Book, this, () => new FormatChange { Fill = kept.Color is { } rgb ? CellFill.Solid(StyleColor.FromRgb(rgb)) : CellFill.None }, _ => { })),
         { Kind: ColumnFilterKind.FontColor } kept => kept.Color is { } rgb ? (int)((rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 & 0xFF) : 0,
-        { Kind: ColumnFilterKind.Icon } kept => kept.IconSet is { } set ? new IconObject(Book, set, kept.Icon) : null,
+        { Kind: ColumnFilterKind.Icon } kept => kept.IconSet is { } set ? new IconObject(Book, set, kept.Icon) : VbaValue.Empty,
         _ => Criteria switch { null or { Count: 0 } => (VbaValue?)null, { Count: <= 2 } few => few[0], var many => CellValues.List(many) },
     };
 

@@ -78,5 +78,21 @@ static partial class ExcelLibrary
         l.Add(SparkAxesObject.Described);
         l.Add(SparkHorizontalAxisObject.Described);
         l.Add(SparkVerticalAxisObject.Described);
+        l.Add(PageSetupObject.Described);
+        l.Add(PageObject.Described);
+        l.Add(PagesObject.Described);
+        l.Add(HeaderFooterObject.Described);
+        l.Add(GraphicObject.Described);
+        l.Add(PageBreaksObject.DescribedRows);
+        l.Add(PageBreaksObject.DescribedColumns);
+        l.Add(PageBreakObject.DescribedRow);
+        l.Add(PageBreakObject.DescribedColumn);
+        l.Add(EditRangesObject.Described);
+        l.Add(EditRangeObject.Described);
+        l.Add(UserAccessListObject.Described);
+        l.Add(ScenariosObject.Described);
+        l.Add(ScenarioObject.Described);
+        l.Add(NamedViewsObject.Described);
+        l.Add(NamedViewObject.Described);
     }
 }

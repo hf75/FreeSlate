@@ -227,6 +227,11 @@ sealed partial class RangeObject
                 return ColumnFilter.Font(null);
             case FilterObject.Icon when first?.AsObject is IconObject icon:
                 return ColumnFilter.WithIcon(icon.Set, icon.Number);
+            // Without an icon the cells that have none are kept (measured).
+            case FilterObject.NoIcon or FilterObject.Icon when first is null:
+                return ColumnFilter.WithoutIcon();
+            case FilterObject.NoIcon:
+                return ColumnFilter.WithoutIcon();
             case FilterObject.Dynamic when first is { } period && period.ToInt32() is >= 1 and <= 34 and var number:
                 return ColumnFilter.Of((DynamicFilter)(number - 1));
             default:
@@ -306,7 +311,8 @@ sealed partial class RangeObject
     async ValueTask<VbaValue> SubtotalAsync(VbaArguments a)
     {
         var area = Listed;
-        if (HasSeveral || !Functions.TryGet(a[1], out var function) || a[0].ToInt32() is not (>= 1 and var by) || by > area.Columns)
+        // Cells that hold nothing are no list (measured).
+        if (HasSeveral || !Functions.TryGet(a[1], out var function) || a[0].ToInt32() is not (>= 1 and var by) || by > area.Columns || Sheet.UsedRange?.Intersect(area) is not { } used || Sheet.IsBlank(used))
             throw ExcelErrors.MethodFailed("Subtotal", "Range");
         var totals = new List<int>();
         foreach (var column in a[2].AsArray is { } many ? Elements(many) : [a[2]])

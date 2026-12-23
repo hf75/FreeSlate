@@ -41,6 +41,9 @@ public readonly record struct PageMargins(double Left, double Right, double Top,
 /// <summary>How many pages a sheet is made to fit on; 0 for as many as the other direction needs.</summary>
 public readonly record struct PageFit(int Wide, int High);
 
+/// <summary>The points a printer is asked for on an inch of paper, across and down.</summary>
+public readonly record struct PageQuality(int Across, int Down);
+
 /// <summary>
 /// The three parts of a header or footer, in Excel's codes: &amp;P the page's number, &amp;N how many pages there are,
 /// &amp;D the date, &amp;T the time, &amp;F the file, &amp;Z its folder, &amp;A the sheet, &amp;B bold, &amp;I italic,
@@ -93,6 +96,12 @@ public sealed record PageSetup
     /// <summary>The pages the sheet is made to fit on; null to print it in its scale.</summary>
     public PageFit? Fit { get; init; }
 
+    /// <summary>The pages kept beside the scale, which count again once the sheet is made to fit: one across and one down at first. Those of <see cref="Fit"/> go before them.</summary>
+    public PageFit FitPages { get; init; } = new(1, 1);
+
+    /// <summary>What the printer is asked for; files that say nothing mean 600.</summary>
+    public PageQuality Quality { get; init; } = new(600, 600);
+
     public PageMargins Margins { get; init; } = PageMargins.Normal;
     public bool CenterHorizontally { get; init; }
     public bool CenterVertically { get; init; }
@@ -142,7 +151,7 @@ public sealed record PageSetup
     {
         if (Scale is < 10 or > 400)
             throw new ArgumentOutOfRangeException(nameof(Scale), Scale, "The scale is 10 to 400 percent.");
-        if (Fit is { } fit && (fit.Wide is < 0 or > 32767 || fit.High is < 0 or > 32767))
+        if ((Fit ?? FitPages) is var fit && (fit.Wide is < 0 or > 32767 || fit.High is < 0 or > 32767))
             throw new ArgumentOutOfRangeException(nameof(Fit), "A sheet fits on 0 to 32767 pages.");
         if (Margins is var m && !(m.Left >= 0 && m.Right >= 0 && m.Top >= 0 && m.Bottom >= 0 && m.Header >= 0 && m.Footer >= 0))
             throw new ArgumentOutOfRangeException(nameof(Margins), "A margin cannot be negative.");
@@ -171,7 +180,7 @@ public sealed partial class Worksheet
             static PageText Text(string? text) => PageText.Parse(text ?? "");
             return new PageSetup
             {
-                Orientation = read.Landscape ? PageOrientation.Landscape : PageOrientation.Portrait, PaperSize = read.PaperSize, Scale = read.Scale, Fit = read.FitToPage ? new PageFit(read.FitWidth, read.FitHeight) : null,
+                Orientation = read.Landscape ? PageOrientation.Landscape : PageOrientation.Portrait, PaperSize = read.PaperSize, Scale = read.Scale, Fit = read.FitToPage ? new PageFit(read.FitWidth, read.FitHeight) : null, FitPages = new PageFit(read.FitWidth, read.FitHeight), Quality = new PageQuality(read.HorizontalDpi, read.VerticalDpi),
                 Margins = new PageMargins(read.Left, read.Right, read.Top, read.Bottom, read.Header, read.Footer), CenterHorizontally = read.CenterHorizontally, CenterVertically = read.CenterVertically,
                 GridLines = read.Gridlines, Headings = read.Headings, BlackAndWhite = read.BlackAndWhite, Draft = read.Draft, OverThenDown = read.OverThenDown, FirstPageNumber = read.FirstPageNumber,
                 Notes = (PrintedNotes)Math.Max(0, Array.IndexOf(PageSetup.NoteNames, (string?)setup?.Attribute("cellComments") ?? "none")), Errors = (PrintedErrors)Math.Max(0, Array.IndexOf(PageSetup.ErrorNames, read.Errors)),
@@ -219,8 +228,14 @@ public sealed partial class Worksheet
                 }
                 // A sheet made to fit keeps no scale of its own.
                 Set("scale", value.Scale == 100 || value.Fit != null ? null : value.Scale);
-                Set("fitToWidth", value.Fit is { Wide: not 1 } wide ? wide.Wide : null);
-                Set("fitToHeight", value.Fit is { High: not 1 } high ? high.High : null);
+                var pages = value.Fit ?? value.FitPages;
+                Set("fitToWidth", pages.Wide != 1 ? pages.Wide : null);
+                Set("fitToHeight", pages.High != 1 ? pages.High : null);
+                if (value.Quality != had.Quality)
+                {
+                    Set("horizontalDpi", value.Quality.Across != 600 ? value.Quality.Across : null);
+                    Set("verticalDpi", value.Quality.Down != 600 ? value.Quality.Down : null);
+                }
                 Set("pageOrder", value.OverThenDown ? "overThenDown" : null);
                 Set("orientation", value.Orientation == PageOrientation.Landscape ? "landscape" : setup.Attribute("orientation") != null || value.PaperSize != 0 ? "portrait" : null);
                 SheetSections.Flag(setup, "blackAndWhite", value.BlackAndWhite, false);

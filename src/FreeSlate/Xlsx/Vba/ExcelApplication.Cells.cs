@@ -24,6 +24,10 @@ public sealed partial class ExcelApplication
             return new RangeObject(sheet, plain);
         if (Calculated(sheet, text) is { IsReference: true } value)
             return CellsOf(value.Reference);
+        // The names Excel makes itself (Print_Area) are written otherwise in files.
+        var (at, name) = NamesObject.Split(sheet.Workbook, text);
+        if (NameObject.Written(name) is var written && written != name && sheet.Workbook.Names.Find(written, at ?? sheet) is { } own)
+            return CellsOf(own, at ?? sheet);
         // "A01" is A1, where no name is written so (measured).
         return Unpadded(text) is var plainer && plainer != text ? CellsOf(sheet, plainer) : null;
     }
