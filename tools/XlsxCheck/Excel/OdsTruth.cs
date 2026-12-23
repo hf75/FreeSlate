@@ -41,17 +41,11 @@ public static class OdsTruth
         var (done, failed) = (0, 0);
         for (var start = 0; start < work.Count; start += Batch)
         {
-            using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-            try
+            using var turn = new ExcelTurn();
+            if (!turn.WaitOne(TimeSpan.FromMinutes(30)))
             {
-                if (!turn.WaitOne(TimeSpan.FromMinutes(30)))
-                {
-                    Console.Error.WriteLine("ods truth: another run has held Excel for 30 minutes; try again.");
-                    return 1;
-                }
-            }
-            catch (AbandonedMutexException)
-            {
+                Console.Error.WriteLine("ods truth: another run has held Excel for 30 minutes; try again.");
+                return 1;
             }
             ExcelSession? excel = null;
             try
@@ -83,7 +77,7 @@ public static class OdsTruth
             finally
             {
                 excel?.Dispose();
-                turn.ReleaseMutex();
+                turn.Release();
             }
             Console.WriteLine($"  {done} of {work.Count} files, {failed} failed, {clock.Elapsed.TotalSeconds:F0} s");
         }
