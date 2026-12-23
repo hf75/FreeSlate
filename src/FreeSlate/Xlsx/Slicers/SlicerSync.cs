@@ -1,0 +1,145 @@
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Pivot;
+
+namespace FreeSlate.Xlsx.Slicers;
+
+/// <summary>
+/// What ties pivot tables together that slicers and timelines filter at once: whichever of them is changed, the others
+/// hide the same items and have the same filter of dates, and the parts of the filters say what is chosen now and which
+/// items have data (measured: an item hidden in one report is hidden in the other, its slicer shows it bare; a filter of
+/// dates set in the second report filters the first and shows in the timeline).
+/// </summary>
+static class SlicerSync
+{
+    static bool None(Workbook book) => book.SlicerCaches.Count == 0 && book.TimelineCaches.Count == 0;
+
+    /// <summary>The fields of a table that slicers filter, or timelines, by their places in its cache.</summary>
+    public static IReadOnlyCollection<int> Fields(PivotTable table, bool timelines)
+    {
+        var names = timelines
+            ? table.Workbook.TimelineCaches.Where(c => c.PivotTables.Contains(table)).Select(c => c.SourceName).ToList()
+            : table.Workbook.SlicerCaches.Where(c => !c.OfTable && c.PivotTables.Contains(table)).Select(c => c.SourceName).ToList();
+        if (names.Count == 0)
+            return [];
+        var fields = table.Cache.Fields;
+        var count = table.Definition.Fields.Count;
+        return [.. names.Select(name => IndexOf(fields, name)).Where(f => f >= 0 && f < count).Distinct()];
+    }
+
+    /// <summary>Whether slicers filter a table by a field of a name.</summary>
+    public static bool Filters(PivotTable table, string field) =>
+        table.Workbook.SlicerCaches.Any(c => !c.OfTable && string.Equals(c.SourceName, field, StringComparison.OrdinalIgnoreCase) && c.PivotTables.Contains(table));
+
+    /// <summary>The place of a field among a cache's, by its name; -1 for none.</summary>
+    public static int IndexOf(IReadOnlyList<PivotCacheField> fields, string name)
+    {
+        for (var f = 0; f < fields.Count; f++)
+        {
+            if (string.Equals(fields[f].Name, name, StringComparison.OrdinalIgnoreCase))
+                return f;
+        }
+        return -1;
+    }
+
+    /// <summary>The parts of the filters that name a table, with their entries for it.</summary>
+    static List<(string Part, XElement Entry)> Entries(PivotTable table)
+    {
+        var book = table.Workbook;
+        if (None(book))
+            return [];
+        var (id, name) = (book.IdOf(table.Sheet), table.Name);
+        return [.. book.SlicerCaches.Select(c => (c.Part, c.Root)).Concat(book.TimelineCaches.Select(c => (c.Part, c.Root)))
+            .SelectMany(c => c.Root.Child("pivotTables").Children("pivotTable").Where(e => PivotMarkup.Int(e, "tabId") == id && SlicerMarkup.Text(e, "name") == name).Select(e => (c.Part, e)))];
+    }
+
+    /// <summary>A table is about to get another name: its filters name it by that.</summary>
+    public static void Renamed(PivotTable table, string name)
+    {
+        foreach (var (part, entry) in Entries(table))
+        {
+            entry.SetAttributeValue("name", PivotMarkup.Encode(name));
+            table.Workbook.Parts.Write(part, entry.Document!);
+        }
+    }
+
+    /// <summary>
+    /// A table is about to go: its filters name it no longer. They stay with what they show, also where they have no table
+    /// any more (measured: with the report cleared off its sheet its slicer keeps items and choice, and does nothing).
+    /// </summary>
+    public static void Gone(PivotTable table)
+    {
+        foreach (var (part, entry) in Entries(table))
+        {
+            var document = entry.Document!;
+            var list = entry.Parent!;
+            entry.Remove();
+            if (!list.HasElements)
+                list.Remove();
+            table.Workbook.Parts.Write(part, document);
+        }
+    }
+
+    /// <summary>Whether slicers or timelines show a cache's fields.</summary>
+    public static bool Keeps(PivotCache cache) => !None(cache.Workbook) && cache.Identifier is { } id
+        && (cache.Workbook.SlicerCaches.Any(c => c.CacheId == id) || cache.Workbook.TimelineCaches.Any(c => c.CacheId == id));
+
+    /// <summary>
+    /// Has the tables that share slicers and timelines with some that were changed hide what those hide now; part of the
+    /// change.
+    /// </summary>
+    /// <param name="book">The workbook.</param>
+    /// <param name="changed">The tables that were changed; those that follow them join the list.</param>
+    /// <param name="keep">Keeps a table before it is changed.</param>
+    public static void Follow(Workbook book, IReadOnlyList<PivotTable> changed, Action<PivotTable> keep)
+    {
+        if (None(book))
+            return;
+        foreach (var table in changed)
+        {
+            foreach (var field in Fields(table, timelines: false))
+            {
+                if (table.Definition.Fields[field].Axis == PivotAxis.None)
+                    table.Arrange(field);
+            }
+        }
+        foreach (var cache in book.SlicerCaches.Where(c => !c.OfTable && !c.IsOlap))
+            Share(cache.PivotTables, cache.SourceName, (table, field) => table.Picked(field), (a, b) => a == null ? b == null : b != null && a.SetEquals(b), (table, field, picked) => table.Pick(field, picked));
+        foreach (var cache in book.TimelineCaches)
+            Share(cache.PivotTables, cache.SourceName, (table, field) => table.DateFilter(field), SameFilter, (table, field, filter) => table.FilterDates(field, filter));
+
+        void Share<T>(IReadOnlyList<PivotTable> tables, string name, Func<PivotTable, int, T?> what, Func<T?, T?, bool> same, Action<PivotTable, int, T?> give) where T : class
+        {
+            if (tables.Count < 2 || tables.FirstOrDefault(changed.Contains) is not { } first || IndexOf(first.Cache.Fields, name) is var field && field < 0)
+                return;
+            var wanted = what(first, field);
+            foreach (var table in tables)
+            {
+                if (table == first || field >= table.Definition.Fields.Count || same(what(table, field), wanted))
+                    continue;
+                if (!changed.Contains(table))
+                    keep(table);
+                give(table, field, wanted);
+            }
+        }
+    }
+
+    /// <summary>Whether two filters of dates ask the same, whatever numbers they have.</summary>
+    static bool SameFilter(XElement? a, XElement? b)
+    {
+        if (a == null || b == null)
+            return a == b;
+        var name = a.Name.Namespace + "autoFilter";
+        return (string?)a.Attribute("type") == (string?)b.Attribute("type") && XNode.DeepEquals(a.Element(name), b.Element(name));
+    }
+
+    /// <summary>Has the filters say what the tables that were changed show now; where the field of one is gone, it goes too with all that shows it.</summary>
+    public static void Finish(Workbook book, IReadOnlyCollection<PivotTable> changed)
+    {
+        if (None(book))
+            return;
+        foreach (var cache in book.SlicerCaches.Where(c => !c.OfTable && !c.IsOlap && c.PivotTables.Any(changed.Contains)).ToList())
+            cache.Renew();
+        foreach (var cache in book.TimelineCaches.Where(c => c.PivotTables.Any(changed.Contains)).ToList())
+            cache.Renew();
+    }
+}

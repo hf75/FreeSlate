@@ -119,7 +119,13 @@ public sealed partial class SheetDrawing
         set
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(value);
-            Change(() => Named.SetAttributeValue("name", value));
+            // A slicer and its object have one name.
+            if (Slicer is { } slicer)
+                slicer.Name = value;
+            else if (Timeline is { } timeline)
+                timeline.Name = value;
+            else
+                Change(() => Named.SetAttributeValue("name", value));
         }
     }
 
@@ -189,6 +195,7 @@ public sealed partial class SheetDrawing
             old.Elements().Where(e => e.Name.LocalName is not ("from" or "to" or "pos" or "ext")));
         old.ReplaceWith(made);
         anchor = made;
+        Refit(made, box);
     }
 
     internal static XElement Corner(string name, (int Column, long ColumnOffset, int Row, long RowOffset) marker)
@@ -311,8 +318,15 @@ public sealed partial class SheetDrawing
     /// <summary>Takes the object off the sheet, with what belongs to it alone.</summary>
     public void Delete()
     {
-        Sheet.Drawable();
-        Sheet.RemoveDrawing(part, Anchor);
+        if (Slicer is { } slicer)
+            slicer.Delete();
+        else if (Timeline is { } timeline)
+            timeline.Delete();
+        else
+        {
+            Sheet.Drawable();
+            Take();
+        }
     }
 
     /// <summary>The chart of an object that is one; null for others, and for the kinds of charts Excel 2016 brought.</summary>

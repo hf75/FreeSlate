@@ -123,7 +123,7 @@ sealed class SlicerLayout
     /// The height of a header down to its line in pixels at 100 percent, of the whole points its font is high: measured in
     /// pictures for Calibri and through the height new slicers have in workbooks of other fonts.
     /// </summary>
-    static double HeaderHeight(double font) => Math.Max(22.9, font * 5 / 3 + 3.93);
+    public static double HeaderHeight(double font) => Math.Max(22.9, font * 5 / 3 + 3.93);
 
     /// <summary>
     /// The whole points a line of a font is high, as far as slicers ask: those of its ascent and those of its descent on a

@@ -32,12 +32,13 @@ public sealed partial class Stylesheet
         if (Child(root, "extLst") is not { } extensions)
             return;
         var tables = Children(root, "tableStyles", "tableStyle").ToList();
-        List<DifferentialFormat> formats = [], timelineFormats = [];
+        List<(DifferentialFormat, XElement)> formats = [], timelineFormats = [];
         foreach (var extension in extensions.Elements())
         {
             foreach (var list in extension.Elements().Where(e => e.Name.LocalName == "dxfs"))
-                (list.Name.Namespace == SlicerMarkup.X15 ? timelineFormats : formats).AddRange(list.Elements().Where(e => e.Name.LocalName == "dxf").Select(ReadDifferential));
+                (list.Name.Namespace == SlicerMarkup.X15 ? timelineFormats : formats).AddRange(list.Elements().Where(e => e.Name.LocalName == "dxf").Select(e => (ReadDifferential(e), e)));
         }
+        var general = new Lazy<List<(DifferentialFormat, XElement)>>(() => [.. differentialFormats.Zip(Children(root, "dxfs", "dxf"))]);
         foreach (var extension in extensions.Elements())
         {
             foreach (var list in extension.Elements())
@@ -55,13 +56,13 @@ public sealed partial class Stylesheet
             }
         }
 
-        void Read(XElement list, string entry, List<SlicerStyle> styles, List<DifferentialFormat> own, bool timeline)
+        void Read(XElement list, string entry, List<SlicerStyle> styles, List<(DifferentialFormat, XElement)> own, bool timeline)
         {
             foreach (var element in list.Elements().Where(e => e.Name.LocalName == entry))
             {
-                var style = new SlicerStyle((string?)element.Attribute("name") ?? "", timeline);
+                var style = new SlicerStyle((string?)element.Attribute("name") ?? "", timeline) { Owner = this };
                 if (tables.Find(t => string.Equals((string?)t.Attribute("name"), style.Name, StringComparison.OrdinalIgnoreCase)) is { } table)
-                    style.Take(table.Elements(), differentialFormats);
+                    style.Take(table.Elements(), general.Value);
                 style.Take(element.Descendants().Where(e => e.Name.LocalName == entry + "Element"), own);
                 styles.Add(style);
             }

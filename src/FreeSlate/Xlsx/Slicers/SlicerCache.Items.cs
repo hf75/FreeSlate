@@ -157,7 +157,8 @@ public sealed partial class SlicerCache
     /// <summary>
     /// The places of values in the order of the buttons: numbers and dates together by their value, texts (those of the
     /// program's lists in the lists' order), logical values, errors, and the blank one last both ways (measured: -3, 0,
-    /// 12.5, a date, *, Center, west, FALSE, TRUE, #DIV/0!, blank).
+    /// 12.5, a date, *, Center, west, FALSE, TRUE, #DIV/0!, blank). Groups are texts, too, whatever they are groups of:
+    /// 10-12, 1-3, 4-6; Jan, Feb, Mar by the list of the months.
     /// </summary>
     int[] Order(IReadOnlyList<PivotValue> values)
     {
@@ -240,7 +241,7 @@ public sealed partial class SlicerCache
                 continue;
             var caption = SlicerMarkup.Text(element, "c") ?? name;
             var picked = all || chosen.Count == 0 || chosen.Contains(name) || element.Children("p").Any(p => SlicerMarkup.Text(p, "n") is { } parent && chosen.Contains(parent));
-            items.Add(new SlicerItem(this, items.Count, caption, PivotValue.FromText(caption), picked, !PivotMarkup.Flag(element, "nd", false), unique: name));
+            items.Add(new SlicerItem(this, items.Count, caption, PivotValue.FromText(caption), picked, !PivotMarkup.Flag(element, "nd", false), unique: name, level: level));
         }
         return items;
     }

@@ -45,7 +45,25 @@ public sealed partial class SlicerCache
     internal XElement Root => SlicerMarkup.Read(Workbook, Part, "slicerCacheDefinition") ?? throw new InvalidOperationException("The filter is no longer part of the workbook.");
 
     /// <summary>The filter's name, one of the names of the workbook too: Slicer_Region.</summary>
-    public string Name => SlicerMarkup.Text(Root, "name") ?? "";
+    /// <exception cref="ArgumentException">No name can be written like that.</exception>
+    /// <exception cref="InvalidOperationException">The workbook has a filter or a name of that name already.</exception>
+    public string Name
+    {
+        get => SlicerMarkup.Text(Root, "name") ?? "";
+        set
+        {
+            var before = Name;
+            SlicerParts.CheckName(Workbook, value, before);
+            if (value == before)
+                return;
+            var slicers = Slicers;
+            Root.SetAttributeValue("name", PivotMarkup.Encode(value));
+            Write();
+            foreach (var slicer in slicers)
+                slicer.Follow(value);
+            SlicerParts.Renamed(Workbook, before, value);
+        }
+    }
 
     /// <summary>The name of the column or the field it filters.</summary>
     public string SourceName => SlicerMarkup.Text(Root, "sourceName") ?? "";
@@ -88,6 +106,9 @@ public sealed partial class SlicerCache
     public PivotCache? PivotCache => Data is { } data && PivotMarkup.UInt(data, "pivotCacheId") is { } id
         ? PivotTables.Select(t => t.CacheOrNull).FirstOrDefault(c => c != null) ?? Workbook.PivotCaches.FirstOrDefault(c => c.Identifier == id) : null;
 
+    /// <summary>The number of the pivot cache, as the file gives it; null for a filter of a table.</summary>
+    internal uint? CacheId => Data is { } data ? PivotMarkup.UInt(data, "pivotCacheId") : null;
+
     /// <summary>What the file says of a filter of pivot tables: tabular for one of records, olap for one of an OLAP source.</summary>
     XElement? Data => Root.Child("data")?.Elements().FirstOrDefault(e => e.Name.LocalName is "tabular" or "olap");
 
@@ -101,29 +122,69 @@ public sealed partial class SlicerCache
     XElement? Settings => TableLink ?? Data;
 
     /// <summary>The order of the items.</summary>
-    public SlicerSortOrder SortOrder => (string?)(IsOlap ? Level(0) : Settings)?.Attribute("sortOrder") switch
+    /// <exception cref="InvalidOperationException">The order of the source is asked for of a filter of a table or of records, or the items are those of an OLAP source.</exception>
+    public SlicerSortOrder SortOrder
     {
-        "descending" => SlicerSortOrder.Descending,
-        "natural" => SlicerSortOrder.Source,
-        null when IsOlap => SlicerSortOrder.Source,
-        _ => SlicerSortOrder.Ascending,
-    };
+        get => (string?)(IsOlap ? Level(0) : Settings)?.Attribute("sortOrder") switch
+        {
+            "descending" => SlicerSortOrder.Descending,
+            "natural" => SlicerSortOrder.Source,
+            null when IsOlap => SlicerSortOrder.Source,
+            _ => SlicerSortOrder.Ascending,
+        };
+        set
+        {
+            if (value is < SlicerSortOrder.Ascending or > SlicerSortOrder.Source)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such order.");
+            if (value == SlicerSortOrder.Source && !IsOlap)
+                throw new InvalidOperationException("Only the items of an OLAP source have an order of their own.");
+            Set("sortOrder", value == SlicerSortOrder.Descending ? "descending" : null);
+        }
+    }
 
     /// <summary>Whether texts that are in one of the lists of the program (the days, the months) come in the list's order.</summary>
-    public bool SortByLists => Settings is not { } settings || PivotMarkup.Flag(settings, "customListSort", true);
+    /// <exception cref="InvalidOperationException">The items are those of an OLAP source.</exception>
+    public bool SortByLists
+    {
+        get => Settings is not { } settings || PivotMarkup.Flag(settings, "customListSort", true);
+        set => Set("customListSort", value ? null : "0");
+    }
 
     /// <summary>What becomes of the items other filters leave without data.</summary>
-    public SlicerCrossFilter CrossFilter => HidesItems ? SlicerCrossFilter.Hidden : (string?)(IsOlap ? Level(0) : Settings)?.Attribute("crossFilter") switch
+    /// <exception cref="InvalidOperationException">The items are those of an OLAP source.</exception>
+    public SlicerCrossFilter CrossFilter
     {
-        "none" => SlicerCrossFilter.None,
-        "showItemsWithNoData" => SlicerCrossFilter.InPlace,
-        _ => SlicerCrossFilter.WithDataFirst,
-    };
+        get => HidesItems ? SlicerCrossFilter.Hidden : (string?)(IsOlap ? Level(0) : Settings)?.Attribute("crossFilter") switch
+        {
+            "none" => SlicerCrossFilter.None,
+            "showItemsWithNoData" => SlicerCrossFilter.InPlace,
+            _ => SlicerCrossFilter.WithDataFirst,
+        };
+        set
+        {
+            if (value is < SlicerCrossFilter.None or > SlicerCrossFilter.Hidden)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such way to show items without data.");
+            Changeable();
+            Hide(value == SlicerCrossFilter.Hidden);
+            Set("crossFilter", value switch { SlicerCrossFilter.None => "none", SlicerCrossFilter.InPlace => "showItemsWithNoData", _ => null });
+        }
+    }
 
     bool HidesItems => Root.Child("extLst").Children("ext").Any(e => e.Child("slicerCacheHideItemsWithNoData") != null);
 
     /// <summary>Whether a filter of pivot tables shows the items the source no longer has and the cache still knows.</summary>
-    public bool ShowsLostItems => Data is not { Name.LocalName: "tabular" } data || PivotMarkup.Flag(data, "showMissing", true);
+    /// <exception cref="InvalidOperationException">The filter is one of a table, whose items are its cells', or one of an OLAP source.</exception>
+    public bool ShowsLostItems
+    {
+        get => Data is not { Name.LocalName: "tabular" } data || PivotMarkup.Flag(data, "showMissing", true);
+        set
+        {
+            if (OfTable && !value)
+                throw new InvalidOperationException("The filter of a table knows no items but those of its cells.");
+            if (!OfTable)
+                Set("showMissing", value ? null : "0");
+        }
+    }
 
     /// <summary>The slicers that show the filter, sheet by sheet.</summary>
     public IReadOnlyList<Slicer> Slicers => [.. Workbook.Sheets.SelectMany(s => s.Slicers).Where(s => string.Equals(s.CacheName, Name, StringComparison.OrdinalIgnoreCase))];

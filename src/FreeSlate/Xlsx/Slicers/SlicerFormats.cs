@@ -45,6 +45,9 @@ static class SlicerFormats
     public static SlicerLayout Layout(SheetDevice device, Stylesheet styles, Slicer slicer, double left, double top, double right, double bottom, double stretch, SlicerView? view) =>
         new(device, slicer, slicer.Items.Count, Points(styles, Of(styles, StyleOf(slicer, styles), SlicerStylePart.Header, device.OnPaper).Font), left, top, right, bottom, stretch, view?.Row(slicer));
 
+    /// <summary>The height of a slicer's header down to its line, in pixels at 100 percent.</summary>
+    public static double Header(Stylesheet styles, Slicer slicer) => SlicerLayout.HeaderHeight(Points(styles, Of(styles, StyleOf(slicer, styles), SlicerStylePart.Header, paper: false).Font));
+
     /// <summary>The whole points a line of a font is high (<see cref="SlicerLayout.Points"/>).</summary>
     public static int Points(Stylesheet styles, CellFont font) => SlicerLayout.Points(PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, font.Size);
 

@@ -336,6 +336,7 @@ abstract partial class SheetPainter
         var cache = timeline.Cache;
         var (style, words) = (SlicerFormats.StyleOf(timeline, styles), TimelineWords.For(sheet.Workbook.Culture));
         var (whole, header) = (TimePart(style, SlicerStylePart.Whole), TimePart(style, SlicerStylePart.Header));
+        var frame = Framed(whole.Border) ? whole.Border : new CellBorder();
         var line = device.OnPaper ? layout.Unit : 1;
         // The lines on paper stand in the middle of their places.
         var half = device.OnPaper ? line / 2 : 0;
@@ -351,7 +352,7 @@ abstract partial class SheetPainter
                 Painted(header.Fill, x0, y0, x1, layout.HeaderLine - half + 2 * line);
             Wide(Trimmed(Lined(timeline.Caption), header.Font, layout.CaptionRight - layout.ContentLeft), header.Font, layout.ContentLeft, layout.CaptionBaseline);
             // The line is the frame's: one of the header's own does not show.
-            Side(EdgeOf(whole.Border.Bottom), true, layout.HeaderLine - half, layout.ContentLeft - (device.OnPaper ? 0 : 1), layout.ContentRight);
+            Side(EdgeOf(frame.Bottom), true, layout.HeaderLine - half, layout.ContentLeft - (device.OnPaper ? 0 : 1), layout.ContentRight);
             if (!device.OnPaper)
                 ClearFunnel(layout.Clear, cache.IsFiltered);
         }
@@ -376,8 +377,15 @@ abstract partial class SheetPainter
         var drawn = items;
         items = had;
         Cut(x0, y0, x1, y1, drawn);
-        Frame(whole.Border, x0, y0, x1, y1, cut: false);
+        Frame(frame, x0, y0, x1, y1, cut: false);
     }
+
+    /// <summary>
+    /// Whether a timeline shows the lines of its whole: only where all four are alike, thin and solid ones, does it have a
+    /// frame and the line below its header (measured: medium, thick, dashed, dotted, double and hair lines, lines on three
+    /// sides, one of another color, four different ones: neither).
+    /// </summary>
+    static bool Framed(CellBorder border) => border.Bottom.Style == BorderStyle.Thin && border.Top == border.Bottom && border.Left == border.Bottom && border.Right == border.Bottom;
 
     CellFormat TimePart(SlicerStyle style, SlicerStylePart part) => SlicerFormats.Of(styles, style, part);
 

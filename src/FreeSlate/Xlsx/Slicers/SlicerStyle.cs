@@ -42,7 +42,8 @@ public enum SlicerStylePart : byte
 /// <summary>
 /// The style of a slicer or of a timeline: a differential format for each of its parts, all of them over that of the
 /// whole. Excel's own styles (<see cref="Names"/>, <see cref="TimelineNames"/>) are known by their names, the workbook's
-/// own stand among <see cref="Stylesheet.SlicerStyles"/> and <see cref="Stylesheet.TimelineStyles"/>.
+/// own stand among <see cref="Stylesheet.SlicerStyles"/> and <see cref="Stylesheet.TimelineStyles"/>; it gets others by
+/// <see cref="Workbook.AddSlicerStyle"/> and <see cref="Workbook.AddTimelineStyle"/>.
 /// </summary>
 public sealed class SlicerStyle
 {
@@ -65,6 +66,35 @@ public sealed class SlicerStyle
     {
         get => formats[(int)part];
         internal set => formats[(int)part] = value;
+    }
+
+    /// <summary>The formats' elements, as the file has them or as they are to be written; null for one of Excel's own styles.</summary>
+    internal XElement?[] Markup { get; } = new XElement?[PartCount];
+
+    /// <summary>The formats the workbook has the style among; null for one of Excel's own, and for one that was deleted.</summary>
+    internal Stylesheet? Owner { get; set; }
+
+    /// <summary>Whether the style says otherwise than the file.</summary>
+    internal bool Changed { get; set; }
+
+    /// <summary>
+    /// Gives a part of the style another format, or, with null, none: then the part looks as the whole does. Slicers and
+    /// timelines with the style are drawn in it at once.
+    /// </summary>
+    /// <param name="part">The part, one of those a slicer or a timeline has.</param>
+    /// <param name="look">The font's color, style and size, the fill and the lines; what is left out is that of the whole.</param>
+    /// <exception cref="ArgumentException">Slicers, or timelines, do not have the part.</exception>
+    /// <exception cref="InvalidOperationException">The style is one of Excel's own, which stay as they are: a copy of it can be changed.</exception>
+    public void Format(SlicerStylePart part, FormatChange? look)
+    {
+        if (Builtin)
+            throw new InvalidOperationException($"{Name} is one of Excel's own styles, which cannot be changed.");
+        if (Owner is not { } owner)
+            throw new InvalidOperationException($"The style {Name} is no longer part of the workbook.");
+        if (part > SlicerStylePart.SelectedTimeBlockSpace || !Has(part, ForTimelines))
+            throw new ArgumentException($"A {(ForTimelines ? "timeline" : "slicer")} has no such part.", nameof(part));
+        look?.Check();
+        owner.Format(this, part, look);
     }
 
     /// <summary>Whether a part is one of what the style is for: a slicer has no tiles, a timeline no buttons.</summary>
@@ -98,12 +128,12 @@ public sealed class SlicerStyle
     /// Takes the formats of the parts an element lists (tableStyleElement, slicerStyleElement, timelineStyleElement), by
     /// their places among the formats of its kind.
     /// </summary>
-    internal void Take(IEnumerable<XElement> elements, IReadOnlyList<DifferentialFormat> formats)
+    internal void Take(IEnumerable<XElement> elements, IReadOnlyList<(DifferentialFormat Format, XElement Markup)> formats)
     {
         foreach (var element in elements)
         {
             if (PartOf((string?)element.Attribute("type")) is { } part && Has(part, ForTimelines) && PivotMarkup.Int(element, "dxfId") is { } index && (uint)index < (uint)formats.Count)
-                this[part] = formats[index];
+                (this[part], Markup[(int)part]) = (formats[index].Format, new XElement(formats[index].Markup));
         }
     }
 }

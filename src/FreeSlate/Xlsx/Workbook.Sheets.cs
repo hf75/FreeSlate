@@ -75,6 +75,7 @@ public sealed partial class Workbook
         if (sheet.Visibility == SheetVisibility.Visible && sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         LoadAll();
+        Xlsx.Slicers.SlicerEdits.Deleting(sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
         var rewriter = new SheetRewriter(change);
         SheetEdits.Sheets(this, sheets.Where(s => s != sheet), rewriter);
@@ -227,6 +228,7 @@ public sealed partial class Workbook
         sheets.Insert(index, copy);
         if (tables.Count > 0)
             TablesChanged();
+        Xlsx.Slicers.SlicerEdits.Copied(sheet, copy, copies);
         SheetsChanged();
         return copy;
     }
@@ -289,8 +291,16 @@ public sealed partial class Workbook
         var main = root.Name.Namespace;
         foreach (var relationship in Package.Relationships(part).Where(r => r.Is("pivotCacheDefinition") && !r.External && !used.Contains(r.Target)).ToList())
         {
+            // A cache slicers still show stays with them.
+            if (Package.Exists(relationship.Target) && CacheOf(relationship.Target) is var cache && Xlsx.Slicers.SlicerSync.Keeps(cache))
+            {
+                ListPivotCache(cache);
+                continue;
+            }
             root.Element(main + "pivotCaches")?.Elements(main + "pivotCache")
                 .Where(e => e.Attributes().Any(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None && a.Value == relationship.Id)).Remove();
+            if (KeptCacheEntry(relationship.Id) != null)
+                ChangeExtensions(e => Xlsx.Slicers.SlicerParts.Unlist(e, relationship.Id));
             SheetParts.Remove(Package, part, relationship);
         }
         if (root.Element(main + "pivotCaches") is { HasElements: false } caches)

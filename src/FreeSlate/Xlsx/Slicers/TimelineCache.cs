@@ -18,7 +18,25 @@ public sealed partial class TimelineCache
     internal XElement Root => SlicerMarkup.Read(Workbook, Part, "timelineCacheDefinition") ?? throw new InvalidOperationException("The filter is no longer part of the workbook.");
 
     /// <summary>The filter's name, one of the names of the workbook too: NativeTimeline_Date.</summary>
-    public string Name => SlicerMarkup.Text(Root, "name") ?? "";
+    /// <exception cref="ArgumentException">No name can be written like that.</exception>
+    /// <exception cref="InvalidOperationException">The workbook has a filter or a name of that name already.</exception>
+    public string Name
+    {
+        get => SlicerMarkup.Text(Root, "name") ?? "";
+        set
+        {
+            var before = Name;
+            SlicerParts.CheckName(Workbook, value, before);
+            if (value == before)
+                return;
+            var timelines = Timelines;
+            Root.SetAttributeValue("name", PivotMarkup.Encode(value));
+            Workbook.Parts.Write(Part, Root.Document!);
+            foreach (var timeline in timelines)
+                timeline.Follow(value);
+            SlicerParts.Renamed(Workbook, before, value);
+        }
+    }
 
     /// <summary>The name of the field of dates it filters.</summary>
     public string SourceName => SlicerMarkup.Text(Root, "sourceName") ?? "";
@@ -27,6 +45,9 @@ public sealed partial class TimelineCache
     public IReadOnlyList<PivotTable> PivotTables => SlicerCache.Linked(Workbook, Root);
 
     XElement? State => Root.Child("state");
+
+    /// <summary>The number of the pivot cache, as the file gives it.</summary>
+    internal uint? CacheId => State is { } state ? PivotMarkup.UInt(state, "pivotCacheId") : null;
 
     /// <summary>What the filter asks, as files name it: dateBetween, dateEqual, thisYear; "unknown" where it filters nothing or what a timeline cannot show.</summary>
     internal string FilterType => (string?)State?.Attribute("filterType") ?? "unknown";
