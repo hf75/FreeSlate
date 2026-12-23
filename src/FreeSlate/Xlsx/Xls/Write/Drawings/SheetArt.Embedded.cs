@@ -28,6 +28,10 @@ sealed partial class BookWriter
     /// </summary>
     int? Embed(byte[] content)
     {
+        // In a file with a password such contents belong into an encrypted stream of their own ([MS-XLS] 2.2.10), which is not
+        // written: as they are, everybody could read them.
+        if (!string.IsNullOrEmpty(password))
+            return null;
         CompoundStorage storage;
         var number = embedded.Count + 1;
         var name = $"MBD{number:X8}";
@@ -143,7 +147,7 @@ sealed partial class BookWriter
                 var data = RelationshipId(control) is { } content && owner.book.Package.Relationship(target, content) is { External: false } part && owner.Exists(part.Target) ? owner.Bytes(part.Target) : null;
                 // A control whose part has its properties as texts stays the picture of it: with a stream made of them Excel
                 // refused the file (measured with two workbooks).
-                if (data != null && data.Length > 0)
+                if (data != null && data.Length > 0 && string.IsNullOrEmpty(owner.password))
                 {
                     marks |= IsControl;
                     var (place1, size) = (owner.controls.Length, data.Length);
@@ -170,6 +174,8 @@ sealed partial class BookWriter
                 ShapeWords.ObjectFormula(written, camera);
                 formula = written.ToArray();
             }
+            if (target != null && formula == null)
+                owner.Lost(CompatibilityProblem.ObjectContents, CompatibilityLoss.Content, sheet);
             // The number of the picture the object draws itself.
             properties.Set(0x10B, 1);
             var form = shape.Form is > 0 and var said ? said : PictureForm;

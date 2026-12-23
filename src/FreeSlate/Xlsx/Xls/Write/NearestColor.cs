@@ -11,7 +11,7 @@ namespace FreeSlate.Xlsx.Xls;
 /// takes the color for which 6 dH² + 3 dL² + dS² is the least, the first of several; the hue does not close to a circle.
 /// A grey (red, green and blue at most 10 apart) goes to the grey nearest by red, green and blue. Measured with 5,900
 /// colors on Excel's palette and on one of random colors. Excel has neighbors of its own for some colors it offered in
-/// 2007 (<see cref="Offered"/>); they are not nearer by any measure.
+/// 2007 and later (<see cref="Offered"/>); they are not nearer by any measure.
 /// </remarks>
 sealed class NearestColor
 {
@@ -43,6 +43,9 @@ sealed class NearestColor
         }
     }
 
+    /// <summary>How many of the colors asked for so far the palette does not have.</summary>
+    public int Inexact => known.Count(c => palette[c.Value] != c.Key);
+
     int Find(uint rgb)
     {
         var same = Array.IndexOf(palette, rgb, 8);
@@ -64,11 +67,16 @@ sealed class NearestColor
         return best;
     }
 
-    /// <summary>Colors of the picker of Excel 2007 with the places in Excel's palette it writes for them (all of its colors were asked for).</summary>
+    /// <summary>
+    /// Colors of the picker with the places in Excel's palette it writes for them: of Excel 2007, and those later versions
+    /// make of the same theme (all of them were asked for).
+    /// </summary>
     static readonly Dictionary<uint, int> Offered = new()
     {
         [0xF2F2F2] = 22, [0xBFBFBF] = 55, [0x948A54] = 19, [0x1F497D] = 56, [0x4F81BD] = 62, [0x95B3D7] = 30, [0xF2DCDB] = 45, [0xEBF1DE] = 42, [0x4F6228] = 17,
         [0x8064A2] = 36, [0x92D050] = 50, [0x7030A0] = 36,
+        [0xC5D9F1] = 31, [0x538DD5] = 62, [0x16365C] = 18, [0xDCE6F1] = 31, [0xB8CCE4] = 44, [0x244062] = 18, [0x963634] = 60, [0xD8E4BC] = 11, [0xC4D79B] = 11,
+        [0xE4DFEC] = 46, [0xCCC0DA] = 46, [0xB1A0C7] = 36, [0x60497A] = 36, [0x403151] = 28, [0x215967] = 21, [0xFCD5B4] = 51, [0xFABF8F] = 52,
     };
 
     /// <summary>

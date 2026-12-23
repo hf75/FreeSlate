@@ -52,6 +52,7 @@ sealed partial class TokenWriter
             sheets = tables.OwnSheet;
         if (xls && (r > LastRowXls || c > LastColumnXls || place == TokenPlace.Value && (rowRelative || columnRelative)))
         {
+            Clipped |= r > LastRowXls || c > LastColumnXls;
             Lost(sheets, 1, area: false);
             return;
         }
@@ -78,6 +79,7 @@ sealed partial class TokenWriter
                 c2 = LastColumnXls;
             if (r2 > LastRowXls || c2 > LastColumnXls || place == TokenPlace.Value && (r1Relative || c1Relative || r2Relative || c2Relative))
             {
+                Clipped |= r2 > LastRowXls || c2 > LastColumnXls;
                 Lost(sheets, 1, area: true);
                 return;
             }
@@ -174,6 +176,14 @@ sealed partial class TokenWriter
                 throw new Beyond();
             cls = 2;
         }
+        // A field or an item in a formula of a pivot table has a token of its own ([MS-XLS] 2.5.198.91 PtgSxName).
+        if (place == TokenPlace.Pivot)
+        {
+            Put(0x18);
+            Put(0x1D);
+            Long((uint)tables.Name(node.Name, called: false));
+            return;
+        }
         Class(0x23, cls);
         Long((uint)tables.Name(node.Name, called: false));
     }
@@ -266,6 +276,17 @@ sealed partial class TokenWriter
         {
             Put(0x1C);
             Put((byte)CellError.Reference);
+            return;
+        }
+        // A total below a column of its table names the cells above it, as in the lists of Excel 2003: SUBTOTAL(109,Table1[Age])
+        // in D11 is SUBTOTAL(109,D2:D10) there (measured).
+        if (place == TokenPlace.Cell && table.TotalsRows > 0 && row == table.Range.LastRow && area.Column == column && area.LastColumn == column && area.LastRow < row
+            && tables.Sheet(table.Sheet) == tables.OwnSheet)
+        {
+            if (area.IsSingleCell)
+                Cell(-1, area.Row, column, true, true, cls);
+            else
+                Area(-1, area.Row, column, area.LastRow, column, true, true, true, true, cls);
             return;
         }
         var sheet = tables.Sheet(table.Sheet);

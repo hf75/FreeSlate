@@ -48,6 +48,9 @@ enum TokenPlace : byte
 
     /// <summary>What an object or a chart takes from cells: a reference, or several joined; relative references as they are.</summary>
     Object,
+
+    /// <summary>The formula of a calculated field or item of a pivot table: as in a cell, but its names are fields and items, which follow it.</summary>
+    Pivot,
 }
 
 /// <summary>

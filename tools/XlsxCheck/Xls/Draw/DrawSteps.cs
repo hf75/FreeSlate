@@ -23,7 +23,7 @@ public sealed class DrawSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new Action[] { Made, Charts, Notes, Grouped, OnCharts, Odd, Damaged })
+        foreach (var steps in new Action[] { Made, Charts, Notes, Grouped, OnCharts, Losses, Sealed, Odd, Damaged })
         {
             try
             {
@@ -259,6 +259,43 @@ public sealed class DrawSteps : SmallSteps
             }
             Is("odd: " + what, "opens", result);
         }
+    }
+
+    /// <summary>What becomes of drawings and comments is told before the workbook is saved.</summary>
+    void Losses()
+    {
+        using var book = Data();
+        var sheet = book.Sheets[0];
+        string Told() => string.Join(", ", book.CompatibilityIssues().Select(i => $"{i.Loss} {i.Problem} {string.Join(" ", i.Cells)} {i.Count}"));
+        sheet.SetNote("B2", "A note");
+        sheet.AddChart(ChartKind.Column, "A1:C6", "H2:O18");
+        sheet.AddPicture(Png, 12, 180);
+        // The grey of a chart's texts is not in the palette.
+        Is("nothing is lost of notes, charts and pictures", "OtherPrograms Colors  1", Told());
+        sheet.AddChart(ChartKind.Waterfall, "A1:B6", "H20:O36");
+        sheet.AddComment("C3", "Is it so?", "Somebody").Reply("It is.", "Somebody else");
+        sheet.AddComment("A70000", "Far down", "Somebody");
+        sheet.AddShape("cloud", 12, 90, 90, 45, "Words");
+        Is("what the format has not", "Content CellsBeyondSheet A70000 1, Content LaterCharts H20:O36 1, Content CommentThreads C3 1, OtherPrograms Colors  1, OtherPrograms LaterShapes A7:C9 1", Told());
+        using var old = Old(book);
+        Is("and is not there", "Picture Chart Shape", string.Join(" ", old.Sheets[0].Drawings.Select(d => d.Kind).Order()));
+        Is("the words of the comments", "Somebody:\nIs it so?\nSomebody else:\nIt is.", old.Sheets[0].Note(2, 2)?.Text);
+    }
+
+    /// <summary>In a file with a password nobody finds what it holds without it.</summary>
+    void Sealed()
+    {
+        using var book = Data();
+        var sheet = book.Sheets[0];
+        sheet.AddShape("cloud", 12, 90, 90, 45, "Confidential");
+        sheet.SetNote("B2", "Confidential");
+        sheet.AddChart(ChartKind.Line, "A1:C6", "H2:O18").Title = "Confidential";
+        bool Says(byte[] file) => file.AsSpan().IndexOf("Confidential"u8) >= 0 || file.AsSpan().IndexOf(Encoding.Unicode.GetBytes("Confidential")) >= 0;
+        var secret = book.ToArray(WorkbookFormat.Excel97, "secret");
+        Is("only without a password", (true, false), (Says(book.ToArray(WorkbookFormat.Excel97)), Says(secret)));
+        using var opened = Workbook.Open(secret, "secret");
+        Is("and it opens with it", "Chart Shape Confidential Confidential",
+            string.Join(" ", opened.Sheets[0].Drawings.Select(d => d.Kind).Order()) + " " + opened.Sheets[0].Note(1, 1)?.Text + " " + opened.Sheets[0].Drawings.First(d => d.Chart != null).Chart!.Title);
     }
 
     /// <summary>Files cut short and with bytes changed are read without a piece or refused as damaged.</summary>

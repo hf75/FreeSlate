@@ -31,6 +31,8 @@ sealed partial class BookWriter
             const int FillsPage = 1;
             if (SheetChart is not { } part || owner.Markup(part) is not { } space)
             {
+                if (PartOf("drawing") != null)
+                    Lost(CompatibilityProblem.LaterCharts, CompatibilityLoss.Content);
                 Worksheet();
                 return;
             }

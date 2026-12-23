@@ -51,8 +51,12 @@ sealed partial class BookWriter
             {
                 if (anchor.Name.LocalName is not ("twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor") || Full)
                     continue;
-                if (anchor.Elements().FirstOrDefault(IsObjectElement) is { } element && StandOf(anchor) is { } stand)
-                    Object(element, stand);
+                if (anchor.Elements().FirstOrDefault(IsObjectElement) is not { } element || StandOf(anchor) is not { } stand)
+                    continue;
+                // It lies at the edge then, as wide or high as nothing.
+                if (stand.Cells.Row >= Rows || stand.Cells.Column >= Columns)
+                    Lost(CompatibilityProblem.CellsBeyondSheet, CompatibilityLoss.Content, stand);
+                Object(element, stand);
             }
         }
 
@@ -64,13 +68,14 @@ sealed partial class BookWriter
         /// The alternatives stay with the shape for its package. The newer charts go altogether, as with Excel, which writes
         /// not even what stands for them.
         /// </summary>
-        static void Choose(XElement root)
+        void Choose(XElement root)
         {
             XNamespace mc = Compatibility;
             foreach (var alternate in root.Descendants(mc + "AlternateContent").Reverse().ToList())
             {
                 if (alternate.Descendants().Any(e => e.Name.LocalName == "graphicData" && BookWriter.Text(e, "uri") == NewCharts))
                 {
+                    Lost(CompatibilityProblem.LaterCharts, CompatibilityLoss.Content, alternate.Parent is { } anchor ? StandOf(anchor) : null);
                     alternate.Remove();
                     continue;
                 }
@@ -474,8 +479,21 @@ sealed partial class BookWriter
                 return;
             var package = ShapePackage.Build(element, element.Annotation<Alternatives>()?.Markup, stand.Anchor, stand.Cells, more, id => owner.book.Package.Relationship(part, id),
                 owner.book.Package.Relationships, name => owner.Exists(name) ? (owner.Bytes(name), owner.book.Package.ContentType(name)) : null);
-            if (package != null)
-                properties.Data(Kept, package);
+            if (package == null)
+                return;
+            properties.Data(Kept, package);
+            Lost(CompatibilityProblem.LaterShapes, CompatibilityLoss.OtherPrograms, stand);
+        }
+
+        /// <summary>Tells what the format does not hold of an object, with the cells it lies over.</summary>
+        void Lost(CompatibilityProblem problem, CompatibilityLoss loss, Stand? stand)
+        {
+            RangeRef? cells = null;
+            // Where it ends with a cell, the next is not one of its own.
+            if (!onChart && stand is { Anchor: not null, Cells: var place })
+                cells = new RangeRef(new CellRef(place.Row, place.Column), new CellRef(place.ToRow > place.Row && place.ToRowOffset == 0 ? place.ToRow - 1 : place.ToRow,
+                    place.ToColumn > place.Column && place.ToColumnOffset == 0 ? place.ToColumn - 1 : place.ToColumn));
+            owner.Lost(problem, loss, sheet, cells);
         }
 
         /// <summary>The macro a click on the object starts.</summary>

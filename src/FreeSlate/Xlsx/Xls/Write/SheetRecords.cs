@@ -38,8 +38,8 @@ sealed partial class BookWriter
             sheet.Load();
             foreach (var section in sheet.Sections)
             {
-                if (section.Name == name && section.Markup != null)
-                    yield return SheetMarkup.Parse(section.Markup);
+                if (section.Name == name && section.Markup is { } markup && SheetMarkup.Parse(markup) is { } element)
+                    yield return element;
             }
         }
 
@@ -76,6 +76,7 @@ sealed partial class BookWriter
 
         void Worksheet()
         {
+            Losses();
             var bounds = Used();
             Beginning(Output, sheet.Kind == SheetKind.Macro ? 0x40 : 0x10);
             if (Flag(Child(owner.root, "calcPr"), "fullCalcOnLoad"))
@@ -102,12 +103,14 @@ sealed partial class BookWriter
             CustomViews();
             StandardWidth();
             Merged();
+            QueryTables();
             Phonetics();
             Conditions();
             HyperlinkRecords();
             Validations();
             if (Text(Section("sheetPr"), "codeName") is { Length: > 0 and <= 31 } codeName)
                 Output.Begin(Rt.CodeName).Text(codeName).End();
+            WebPages();
             Watches();
             Extension();
             Features();

@@ -103,6 +103,11 @@ sealed partial class BookWriter
                 .Select(c => (Comment: c, Place: CellRef.TryParse(BookWriter.Text(c, "ref"), out var cell) && cell.Row < Rows && cell.Column < Columns ? cell : default(CellRef?)))
                 .Where(c => c.Place != null).DistinctBy(c => c.Place!.Value)
                 .OrderBy(c => boxes.TryGetValue(c.Place!.Value, out var box) ? box.Order : int.MaxValue).ToList();
+            foreach (var beyond in Children(Child(root, "commentList"), "comment"))
+            {
+                if (CellRef.TryParse(BookWriter.Text(beyond, "ref"), out var far) && (far.Row >= Rows || far.Column >= Columns))
+                    owner.Lost(CompatibilityProblem.CellsBeyondSheet, CompatibilityLoss.Content, sheet, new RangeRef(far));
+            }
             foreach (var (comment, place) in comments)
             {
                 if (Full)
@@ -111,7 +116,10 @@ sealed partial class BookWriter
                 var author = Whole(comment, "authorId") is { } number && (uint)number < (uint)authors.Count ? authors[number] : "";
                 var (text, fonts) = Words(Child(comment, "text"));
                 if (threads[cell].FirstOrDefault() is { } thread && CommentThreads.Read(sheet, thread) is { Comments.Count: > 0 } said)
+                {
+                    owner.Lost(CompatibilityProblem.CommentThreads, CompatibilityLoss.Content, sheet, new RangeRef(cell));
                     (author, (text, fonts)) = (owner.book.Person(said.Comments[0].Author) ?? "", Said(said.Comments));
+                }
                 Write(cell, author, text, fonts, boxes.TryGetValue(cell, out var box) ? box.Shape : VmlShape.Of(UsualBox), old ?? "", Uid(comment, cell));
             }
         }
@@ -149,7 +157,7 @@ sealed partial class BookWriter
             else
             {
                 var at = 0;
-                foreach (var run in rich.Runs(usual with { Color = null }))
+                foreach (var run in rich.Runs(usual with { Color = null }, usual))
                 {
                     if (at < text.Length && run.Text.Length > 0)
                         fonts.Add((at, owner.styles.Font(run.Font)));

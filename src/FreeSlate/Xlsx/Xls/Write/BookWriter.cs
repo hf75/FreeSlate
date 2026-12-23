@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -35,9 +36,10 @@ sealed partial class BookWriter
     /// <summary>The differential formats of the workbook, by their numbers.</summary>
     readonly List<XElement> Differential;
 
-    public BookWriter(Workbook book, string? password, bool template)
+    /// <param name="report">Where what the format cannot hold is told; null to write only.</param>
+    public BookWriter(Workbook book, string? password, bool template, CompatibilityReport? report = null)
     {
-        (this.book, this.password, this.template) = (book, password, template);
+        (this.book, this.password, this.template, this.report) = (book, password, template, report);
         parts = book.SavedParts(cells: false);
         root = Root(book.Part) ?? throw new InvalidDataException("The workbook has no part of its own.");
         var formats = Related(book.Part, "styles") is { } name ? Root(name) : null;
@@ -45,6 +47,7 @@ sealed partial class BookWriter
         Differential = [.. Children(Child(formats, "dxfs"), "dxf")];
         strings = new StringTable(book.Styles, styles);
         links = new LinkTable(book, book.Part, root);
+        tokens = new TokenWriter(TokenFormat.Xls, links.Tables);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -113,6 +116,7 @@ sealed partial class BookWriter
             sheet.Write();
         }
         Globals();
+        BookLosses();
         var length = output.Length;
         foreach (var sheet in sheets)
         {
@@ -128,16 +132,7 @@ sealed partial class BookWriter
             sheet.Output.Written.CopyTo(stream.AsSpan(at));
             at += sheet.Output.Length;
         }
+        seal?.Encrypt(stream, whole: false);
         return File(stream);
-    }
-
-    /// <summary>The compound file with everything.</summary>
-    byte[] File(byte[] workbook)
-    {
-        // The class of workbooks since Excel 97.
-        var file = new CompoundStorage { ClassId = new("00020820-0000-0000-C000-000000000046") };
-        file.Set("Workbook", workbook);
-        Storages(file);
-        return file.ToArray();
     }
 }
