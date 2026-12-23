@@ -153,6 +153,7 @@ abstract class ChartFrames(Worksheet sheet) : SheetPart(sheet), IDrawn
         t.Property("Top As Double", o => o.Told(d => d.Top), (o, value) => o.Each(d => ShapeObject.Put(d, d.Left, value.ToDouble(), d.Width, d.Height)));
         t.Property("Width As Double", o => o.Told(d => d.Width), (o, value) => o.Each(d => ShapeObject.Put(d, d.Left, d.Top, Math.Max(0, value.ToDouble()), d.Height)));
         t.Property("Height As Double", o => o.Told(d => d.Height), (o, value) => o.Each(d => ShapeObject.Put(d, d.Left, d.Top, d.Width, Math.Max(0, value.ToDouble()))));
+        t.Property("OnAction As String", o => o.Told(d => ControlMembers.ActionOf(d)), (o, value) => o.Each(d => ControlMembers.SetAction(d, value.ToText())));
         t.Property("Locked As Boolean", o => o.Told(d => d.Locked), (o, value) => o.Each(d => d.Locked = value.ToBoolean()));
         t.Property("Placement", o => o.Told(d => (int)d.Placement + 1), (o, value) =>
         {

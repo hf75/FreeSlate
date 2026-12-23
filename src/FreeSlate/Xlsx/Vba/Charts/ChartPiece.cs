@@ -172,8 +172,8 @@ sealed class ChartFillObject(VbaObject owner, LookPlaces places) : LookPart(owne
         t.Method("PresetGradient(Style As MsoGradientStyle, Variant As Long, PresetGradientType As MsoPresetGradientType)", (o, a) => { o.Fill.Call("PresetGradient", a[0], a[1], a[2]); });
         t.Method("Patterned(Pattern As MsoPatternType)", (o, a) => { o.Fill.Call("Patterned", a[0]); });
         t.Method("PresetTextured(PresetTexture As MsoPresetTexture)", (o, a) => { o.Fill.Call("PresetTextured", a[0]); });
-        t.Method("UserPicture([PictureFile], [PictureFormat], [PictureStackUnit], [PicturePlacement])", (o, a) => { o.Fill.Call("UserPicture", a.Has(0) ? a[0] : throw ExcelErrors.Failed()); });
-        t.Method("UserTextured(TextureFile As String)", (o, a) => { o.Fill.Call("UserTextured", a[0]); });
+        t.Method("UserPicture([PictureFile], [PictureFormat], [PictureStackUnit], [PicturePlacement])", (o, a) => { o.Fill.Paint(ShapesObject.Read(o.Excel, a, a.Has(0) ? a[0].ToText() : throw ExcelErrors.Failed()), false); });
+        t.Method("UserTextured(TextureFile As String)", (o, a) => { o.Fill.Paint(ShapesObject.Read(o.Excel, a, a[0].ToText()), true); });
         t.Inherits(Shared);
     });
 

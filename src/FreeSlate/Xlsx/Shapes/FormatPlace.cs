@@ -105,6 +105,9 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
     /// <summary>A reference of the style beside the properties: lnRef, fillRef, effectRef, fontRef.</summary>
     public virtual XElement? Reference(string name) => null;
 
+    /// <summary>The part whose relationships name the pictures of fills; null where nothing can be filled with one.</summary>
+    public virtual string? Part => null;
+
     /// <summary>Whether what is drawn is letters, which keep no fill they do not show.</summary>
     public virtual bool IsText => false;
 
@@ -132,10 +135,12 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
 }
 
 /// <summary>The properties of a shape, a picture or a line on a sheet, with the style beside them.</summary>
-sealed class ShapePlace(Workbook book, Func<XElement> shape, Action<Action> change)
+sealed class ShapePlace(Workbook book, string? part, Func<XElement> shape, Action<Action> change)
     : FormatPlace(book, () => Child(shape(), "spPr"), () => Child(shape(), "spPr") ?? throw new InvalidOperationException("This object has no look of its own."), change, Dml.ShapeOrder)
 {
     static XElement? Child(XElement shape, string name) => shape.Elements().FirstOrDefault(e => e.Name.LocalName == name || name == "spPr" && e.Name.LocalName == "grpSpPr");
+
+    public override string? Part => part;
 
     public override XElement? Reference(string name) => Child(shape(), "style")?.Element(Dml.A + name);
 }

@@ -18,12 +18,15 @@ public sealed partial class ShapeLook
     /// <param name="book">The workbook.</param>
     /// <param name="fill">The fill the chart gives where nothing is said; null for none.</param>
     /// <param name="line">The same of the line.</param>
-    internal FormatPlace PlaceIn(Workbook book, Func<XElement?>? fill = null, Func<XElement?>? line = null) => new ChartLookPlace(book, () => Properties, () => Made, change, fill, line);
+    internal FormatPlace PlaceIn(Workbook book, Func<XElement?>? fill = null, Func<XElement?>? line = null) =>
+        new ChartLookPlace(book, Home?.Invoke().Part, () => Properties, () => Made, change, fill, line);
 }
 
 /// <summary>Where the look of a piece of a chart is said.</summary>
-sealed class ChartLookPlace(Workbook book, Func<XElement?> properties, Func<XElement> made, Action<Action> change, Func<XElement?>? fill, Func<XElement?>? line) : FormatPlace(book, properties, made, change, Dml.ShapeOrder)
+sealed class ChartLookPlace(Workbook book, string? part, Func<XElement?> properties, Func<XElement> made, Action<Action> change, Func<XElement?>? fill, Func<XElement?>? line) : FormatPlace(book, properties, made, change, Dml.ShapeOrder)
 {
+    public override string? Part => part;
+
     public override XElement? StyledFill => fill?.Invoke();
 
     public override XElement? StyledLine => line?.Invoke();

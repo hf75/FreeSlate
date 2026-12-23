@@ -143,6 +143,30 @@ public sealed partial class DrawnSteps : SmallSteps
         Is("connectors, lines, outlines, deleted by kind", "-1|Wahr|2|6|3|2", told);
         // A connector is a shape to Type, too, and goes with them.
         Is("what is left in the file", "Connector Shape", string.Join(" ", Saved(at.Book).Drawings.Select(d => d.Kind)));
+
+        // A picture as a fill: a dot of one color, whose file the macro writes itself.
+        (told, at) = Ran("""
+                Dim dot() As Byte, parts() As String, i As Long
+                parts = Split("42 4D 3A 00 00 00 00 00 00 00 36 00 00 00 28 00 00 00 01 00 00 00 01 00 00 00 01 00 18 00 00 00 00 00 04 00 00 00 13 0B 00 00 13 0B 00 00 00 00 00 00 00 00 00 00 00 80 FF 00")
+                ReDim dot(UBound(parts))
+                For i = 0 To UBound(parts): dot(i) = CByte("&H" & parts(i)): Next
+                Open "C:\dot.bmp" For Binary As #1: Put #1, , dot: Close #1
+                With ActiveSheet.Shapes.AddShape(msoShapeRectangle, 10, 10, 50, 50)
+                    .Fill.UserPicture "C:\dot.bmp"
+                    One = Told(.Fill.Type)
+                    .Fill.UserTextured "C:\dot.bmp"
+                    One = One & "|" & Told(.Fill.Type, .Fill.TextureTile)
+                    .Fill.Solid
+                    One = One & "|" & .Fill.Type
+                    .Fill.UserPicture "C:\dot.bmp"
+                End With
+                On Error Resume Next
+                ActiveSheet.Shapes(1).Fill.UserPicture "C:\none.bmp"
+                One = One & "|" & Err.Number
+            """);
+        Is("a picture as a fill", "6|4|-1|1|1004", told);
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(at.Book.ToArray()));
+        Is("the picture in the file", "image1.bmp 58", string.Join(" ", zip.Entries.Where(e => e.FullName.StartsWith("xl/media/", StringComparison.Ordinal)).Select(e => $"{e.Name} {e.Length}")));
     }
 
     void Texts()

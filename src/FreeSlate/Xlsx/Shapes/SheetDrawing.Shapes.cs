@@ -10,7 +10,7 @@ namespace FreeSlate.Xlsx;
 public sealed partial class SheetDrawing
 {
     /// <summary>Where the fill, the line and the effects are said.</summary>
-    internal FormatPlace Formats => new ShapePlace(Sheet.Workbook, () => Shape, Change);
+    internal FormatPlace Formats => new ShapePlace(Sheet.Workbook, Sheet.DrawingPart, () => Shape, Change);
 
     /// <summary>Whether the object says a look of its own: a chart does not, whose area has one.</summary>
     internal bool HasFormats => Shape.Elements().Any(e => e.Name.LocalName is "spPr" or "grpSpPr");

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Drawings;
 
 namespace FreeSlate.Xlsx.Shapes;
 
@@ -107,6 +108,23 @@ sealed class FillFormat(FormatPlace place)
     });
 
     static XElement Solid(XElement color) => new(A + "solidFill", color);
+
+    /// <summary>Fills the place with a picture, as large as it is, or as a texture of many side by side.</summary>
+    /// <param name="picture">The bytes of its file.</param>
+    /// <exception cref="InvalidOperationException">Nothing here can be filled with a picture.</exception>
+    public void MakePicture(byte[] picture, bool tiled)
+    {
+        if (place.Part is not { } part)
+            throw new InvalidOperationException("This cannot be filled with a picture.");
+        place.Change(() =>
+        {
+            XNamespace r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+            Write(new XElement(A + "blipFill", new XAttribute("dpi", "0"), new XAttribute("rotWithShape", "1"),
+                new XElement(A + "blip", new XAttribute(XNamespace.Xmlns + "r", r.NamespaceName), new XAttribute(r + "embed", DrawingMarkup.AddPicture(place.Book.Package, part, picture))), new XElement(A + "srcRect"),
+                tiled ? new XElement(A + "tile", new XAttribute("tx", "0"), new XAttribute("ty", "0"), new XAttribute("sx", "100000"), new XAttribute("sy", "100000"), new XAttribute("flip", "none"), new XAttribute("algn", "tl"))
+                    : new XElement(A + "stretch", new XElement(A + "fillRect"))));
+        });
+    }
 
     public FillSort Kind => Said?.Name.LocalName switch
     {

@@ -107,6 +107,8 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
             var on = Flag(value);
             o.Each(p => Fill(p).Turns = on);
         });
+        t.Method("UserPicture(PictureFile As String)", (o, a) => { o.Paint(ShapesObject.Read(o.Excel, a, a[0].ToText()), false); });
+        t.Method("UserTextured(TextureFile As String)", (o, a) => { o.Paint(ShapesObject.Read(o.Excel, a, a[0].ToText()), true); });
         t.Refused("PresetTextured", "the pictures of Office's textures do not belong to this engine");
         t.Refused("PictureEffects", "effects on pictures are kept, but not changed");
         t.Inherits(Shared);
@@ -114,6 +116,9 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
 
 
     static FillFormat Fill(FormatPlace place) => new(place);
+
+    /// <summary>Fills everything with a picture, stretched or side by side.</summary>
+    public void Paint(byte[] picture, bool tiled) => Each(p => Fill(p).MakePicture(picture, tiled));
 
     static XElement? Picture(FormatPlace place) => Fill(place).Said is { Name.LocalName: "blipFill" } fill ? fill : null;
 
