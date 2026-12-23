@@ -1,0 +1,468 @@
+{"excel":"16.0.20625","asked":"2026-12-23T12:42:44"}
+{"q":"Binary.Length(#binary({1,2,3}))","a":"3"}
+{"q":"Binary.Length(#binary({}))","a":"0"}
+{"q":"Binary.Length(null)","a":"null"}
+{"q":"Binary.ApproximateLength(#binary({1,2,3}))","a":"3"}
+{"q":"Binary.ApproximateLength(null)","a":"null"}
+{"q":"Binary.Buffer(#binary({1}))","a":"binary 01"}
+{"q":"Binary.Buffer(null)","a":"null"}
+{"q":"Binary.Combine({#binary({1}), #binary({2,3})})","a":"binary 010203"}
+{"q":"Binary.Combine({})","a":"binary "}
+{"q":"Binary.Combine({#binary({1}), null})","a":"error Expression.Error | [Value = null, Type = type binary]"}
+{"q":"Binary.Combine({1})","a":"error Expression.Error | [Value = 1, Type = type binary]"}
+{"q":"Binary.From(\"1011\")","a":"binary d74d75"}
+{"q":"Binary.From(\"AQI=\")","a":"binary 0102"}
+{"q":"Binary.From(\"0102\", BinaryEncoding.Hex)","a":"binary 0102"}
+{"q":"Binary.From(#binary({1}))","a":"binary 01"}
+{"q":"Binary.From(null)","a":"null"}
+{"q":"Binary.From(1)","a":"error DataFormat.Error | 1"}
+{"q":"Binary.From({1,2})","a":"error DataFormat.Error | {1, 2}"}
+{"q":"Binary.FromList({1,2,255})","a":"binary 0102ff"}
+{"q":"Binary.FromList({256})","a":"error Expression.Error | 256"}
+{"q":"Binary.FromList({})","a":"binary "}
+{"q":"Binary.FromList({\"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"Binary.FromText(\"1011\")","a":"binary d74d75"}
+{"q":"Binary.FromText(\"1011\", BinaryEncoding.Hex)","a":"binary 1011"}
+{"q":"Binary.FromText(\"1011\", BinaryEncoding.Base64)","a":"binary d74d75"}
+{"q":"Binary.FromText(\"AQI\")","a":"error Expression.Error | \"AQI\""}
+{"q":"Binary.FromText(\"AQ I=\")","a":"binary 0102"}
+{"q":"Binary.FromText(\"A#(lf)QI=\")","a":"binary 0102"}
+{"q":"Binary.FromText(\"!!!!\")","a":"error Expression.Error | \"!!!!\""}
+{"q":"Binary.FromText(\"\")","a":"binary "}
+{"q":"Binary.FromText(\"0aFF\", BinaryEncoding.Hex)","a":"binary 0aff"}
+{"q":"Binary.FromText(\"0x0a\", BinaryEncoding.Hex)","a":"error DataFormat.Error | \"x\""}
+{"q":"Binary.FromText(\"abc\", BinaryEncoding.Hex)","a":"error DataFormat.Error | \"abc\""}
+{"q":"Binary.FromText(\"0g\", BinaryEncoding.Hex)","a":"error DataFormat.Error | \"g\""}
+{"q":"Binary.FromText(\"0a 0b\", BinaryEncoding.Hex)","a":"error DataFormat.Error | \"0a 0b\""}
+{"q":"Binary.FromText(\"AQI=\", 5)","a":"error Expression.Error | 5"}
+{"q":"Binary.FromText(null)","a":"null"}
+{"q":"Binary.ToText(#binary({1,2,3}))","a":"\"AQID\""}
+{"q":"Binary.ToText(#binary({1,2,3}), BinaryEncoding.Base64)","a":"\"AQID\""}
+{"q":"Binary.ToText(#binary({1,171}), BinaryEncoding.Hex)","a":"\"01ab\""}
+{"q":"Binary.ToText(#binary({}))","a":"\"\""}
+{"q":"Binary.ToText(null)","a":"null"}
+{"q":"Binary.ToText(#binary({1}), 5)","a":"error Expression.Error | 5"}
+{"q":"Binary.ToList(#binary({1,2,3}))","a":"{1, 2, 3}"}
+{"q":"Binary.ToList(#binary({}))","a":"{}"}
+{"q":"Binary.Range(b, 2)","a":"binary 030405060708"}
+{"q":"Binary.Range(b, 2, 3)","a":"binary 030405"}
+{"q":"Binary.Range(b, 8)","a":"binary "}
+{"q":"Binary.Range(b, 9)","a":"binary "}
+{"q":"Binary.Range(b, 2, 50)","a":"binary 030405060708"}
+{"q":"Binary.Range(b, -1)","a":"error Expression.Error | -1"}
+{"q":"Binary.Range(b, 2, -1)","a":"error Expression.Error | -1"}
+{"q":"Binary.Range(b, 2, null)","a":"binary 030405060708"}
+{"q":"Binary.Split(b, 3)","a":"{binary 010203, binary 040506, binary 0708}"}
+{"q":"Binary.Split(b, 8)","a":"{binary 0102030405060708}"}
+{"q":"Binary.Split(b, 0)","a":"error Expression.Error | 0"}
+{"q":"Binary.Split(#binary({}), 2)","a":"{}"}
+{"q":"Binary.InferContentType(Text.ToBinary(\"a,b#(lf)1,2#(lf)\"))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 2, 2, 2, 2}, {\",\", 1, 2, 2, 2, 2}, {\"\\t\", 0, 1, 1, 2, 2}, {\"\\t\", 1, 1, 1, 2, 2}, {\";\", 0, 1, 1, 2, 2}, {\";\", 1, 1, 1, 2, 2}, {\":\", 0, 1, 1, 2, 2}, {\":\", 1, 1, 1, 2, 2}, {\"|\", 0, 1, 1, 2, 2}, {\"|\", 1, 1, 1, 2, 2}, {\"\\u0001\", 0, 1, 1, 2, 2}, {\"\\u0001\", 1, 1, 1, 2, 2}, {\"W\", 0, 1, 1, 2, 2}, {\"W\", 1, 1, 1, 2, 2}}]"}
+{"q":"Binary.InferContentType(Text.ToBinary(\"{\"\"a\"\":1}\"))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 2, 2, 1, 1}, {\":\", 1, 2, 2, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 1, 1, 1, 1}, {\"W\", 1, 1, 1, 1, 1}}]"}
+{"q":"Binary.InferContentType(#binary({}))","a":"[Content.Type = null]"}
+{"q":"Binary.InferContentType(#binary({80,75,3,4}))","a":"[Content.Type = null]"}
+{"q":"Binary.InferContentType(#binary({255,216,255}))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 1, 1, 1, 1}, {\"W\", 1, 1, 1, 1, 1}}]"}
+{"q":"Binary.InferContentType(#binary({137,80,78,71,13,10,26,10}))","a":"[Content.Type = null]"}
+{"q":"Binary.InferContentType(Text.ToBinary(\"<html></html>\"))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 1, 1, 1, 1}, {\"W\", 1, 1, 1, 1, 1}}]"}
+{"q":"Binary.InferContentType(Text.ToBinary(\"<?xml version=\"\"1.0\"\"?><a/>\"))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 2, 2, 1, 1}, {\"W\", 1, 2, 2, 1, 1}}]"}
+{"q":"Binary.Decompress(Binary.Compress(Text.ToBinary(\"aaaaaaaaaaaaaaaaaaaaaaaa\"), Compression.GZip), Compression.GZip)","a":"binary 616161616161616161616161616161616161616161616161"}
+{"q":"Binary.Decompress(Binary.Compress(Text.ToBinary(\"aaaaaaaaaaaaaaaaaaaaaaaa\"), Compression.Deflate), Compression.Deflate)","a":"binary 616161616161616161616161616161616161616161616161"}
+{"q":"Binary.Decompress(#binary({115,103,200,7,194,20,134,36,134,74,134,84,6,0}), Compression.Deflate)","a":"binary 47006f006f006400620079006500"}
+{"q":"Binary.Decompress(#binary({1,2,3}), Compression.Deflate)","a":"binary "}
+{"q":"Binary.Decompress(#binary({1,2,3}), Compression.GZip)","a":"error DataFormat.Error | null"}
+{"q":"Binary.Decompress(#binary({}), Compression.GZip)","a":"binary "}
+{"q":"Binary.Decompress(null, Compression.GZip)","a":"null"}
+{"q":"Binary.Decompress(#binary({1,2,3}), Compression.None)","a":"binary 010203"}
+{"q":"Binary.Decompress(#binary({1,2,3}), 99)","a":"error Expression.Error | 99"}
+{"q":"Binary.Decompress(#binary({5,16,104,101,108,108,111}), Compression.Snappy)","a":"error Expression.Error | 2"}
+{"q":"Binary.Decompress(#binary({11,2,128,104,101,108,108,111,3}), Compression.Brotli)","a":"error Expression.Error | 3"}
+{"q":"Binary.Decompress(#binary({4,34,77,24,100,64,167,5,0,0,128,104,101,108,108,111,0,0,0,0,249,119,0,251}), Compression.LZ4)","a":"error Expression.Error | 4"}
+{"q":"Binary.Decompress(#binary({40,181,47,253,36,5,41,0,0,104,101,108,108,111,115,104,14,45}), Compression.Zstandard)","a":"error Expression.Error | 5"}
+{"q":"Binary.Compress(#binary({1,2,3}), Compression.None)","a":"binary 010203"}
+{"q":"Binary.Length(Binary.Compress(Text.ToBinary(Text.Repeat(\"a\", 1000)), Compression.GZip)) < 100","a":"true"}
+{"q":"Binary.Compress(null, Compression.GZip)","a":"null"}
+{"q":"Binary.Compress(#binary({1}), Compression.Snappy)","a":"error Expression.Error | 2"}
+{"q":"Binary.Compress(#binary({1}), Compression.Brotli)","a":"error Expression.Error | 3"}
+{"q":"Binary.View(null, [GetExpression = () => 1])","a":"error Expression.Error | [GetExpression = function () as any]"}
+{"q":"BinaryFormat.Byte(b)","a":"1"}
+{"q":"BinaryFormat.UnsignedInteger16(b)","a":"258"}
+{"q":"BinaryFormat.SignedInteger16(#binary({255,254}))","a":"-2"}
+{"q":"BinaryFormat.UnsignedInteger32(b)","a":"16909060"}
+{"q":"BinaryFormat.SignedInteger32(#binary({255,255,255,254}))","a":"-2"}
+{"q":"BinaryFormat.UnsignedInteger64(b)","a":"72623859790382856"}
+{"q":"BinaryFormat.UnsignedInteger64(#binary({255,255,255,255,255,255,255,255}))","a":"18446744073709551615"}
+{"q":"BinaryFormat.SignedInteger64(#binary({255,255,255,255,255,255,255,254}))","a":"-2"}
+{"q":"BinaryFormat.Single(#binary({63,128,0,0}))","a":"1"}
+{"q":"BinaryFormat.Single(#binary({61,204,204,205}))","a":"0.10000000149011612"}
+{"q":"BinaryFormat.Double(#binary({63,240,0,0,0,0,0,0}))","a":"1"}
+{"q":"BinaryFormat.Decimal(#binary({0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Decimal, ByteOrder.LittleEndian)(#binary({15,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0}))","a":"1.5"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.UnsignedInteger16, ByteOrder.LittleEndian)(b)","a":"513"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.UnsignedInteger16, ByteOrder.BigEndian)(b)","a":"258"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.UnsignedInteger16, 5)(b)","a":"error Expression.Error | 5"}
+{"q":"BinaryFormat.7BitEncodedUnsignedInteger(#binary({172,2}))","a":"300"}
+{"q":"BinaryFormat.7BitEncodedSignedInteger(#binary({172,2}))","a":"150"}
+{"q":"BinaryFormat.7BitEncodedSignedInteger(#binary({1}))","a":"-1"}
+{"q":"BinaryFormat.Null(b)","a":"null"}
+{"q":"BinaryFormat.Binary(3)(b)","a":"binary 010203"}
+{"q":"BinaryFormat.Binary()(b)","a":"binary 0102030405060708"}
+{"q":"BinaryFormat.Binary(BinaryFormat.Byte)(#binary({2,3,4,5}))","a":"binary 0304"}
+{"q":"BinaryFormat.Binary(50)(b)","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Text(2)(#binary({65,66,67}))","a":"\"AB\""}
+{"q":"BinaryFormat.Text(3, TextEncoding.Utf8)(#binary({65,195,164}))","a":"\"Aä\""}
+{"q":"BinaryFormat.Text(BinaryFormat.Byte, TextEncoding.Ascii)(#binary({2,65,66,67}))","a":"\"AB\""}
+{"q":"BinaryFormat.Text(4, TextEncoding.Unicode)(#binary({65,0,66,0}))","a":"\"AB\""}
+{"q":"BinaryFormat.List(BinaryFormat.Byte)(#binary({1,2,3}))","a":"{1, 2, 3}"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, 2)(#binary({1,2,3}))","a":"{1, 2}"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, BinaryFormat.Byte)(#binary({2,3,4,5}))","a":"{3, 4}"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, each _ < 2)(#binary({1,2,3}))","a":"{1, 2}"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, 5)(#binary({1,2,3}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.List(BinaryFormat.UnsignedInteger16)(#binary({1,2,3}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Record([a = BinaryFormat.Byte, b = BinaryFormat.UnsignedInteger16])(b)","a":"[a = 1, b = 515]"}
+{"q":"BinaryFormat.Record([a = 5, b = BinaryFormat.Byte])(b)","a":"[a = 5, b = 1]"}
+{"q":"BinaryFormat.Record([])(b)","a":"[]"}
+{"q":"BinaryFormat.Choice(BinaryFormat.Byte, (n) => BinaryFormat.List(BinaryFormat.Byte, n))(#binary({2,3,4,5}))","a":"{3, 4}"}
+{"q":"BinaryFormat.Choice(BinaryFormat.Byte, (n) => BinaryFormat.List(BinaryFormat.Byte, n), type list)(#binary({2,3,4,5}))","a":"{3, 4}"}
+{"q":"BinaryFormat.Choice(BinaryFormat.Byte, (n) => BinaryFormat.Byte, null, (n, v) => n * 10 + v)(#binary({2,3,4,5}))","a":"23"}
+{"q":"BinaryFormat.Length(BinaryFormat.List(BinaryFormat.Byte), 2)(#binary({1,2,3}))","a":"{1, 2}"}
+{"q":"BinaryFormat.Length(BinaryFormat.List(BinaryFormat.Byte), BinaryFormat.Byte)(#binary({1,2,3}))","a":"{2}"}
+{"q":"BinaryFormat.Transform(BinaryFormat.Byte, each _ + 1)(b)","a":"2"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte}, {2, BinaryFormat.Byte, BinaryOccurrence.Repeating}})(#binary({1,11,2,22,2,23}))","a":"error Expression.Error | {1, function (binary as binary) as any}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte}, {2, BinaryFormat.Byte, BinaryOccurrence.Optional, \"none\"}})(#binary({1,11}))","a":"error Expression.Error | {1, function (binary as binary) as any}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte}, {2, BinaryFormat.Byte}})(#binary({1,11}))","a":"error Expression.Error | {1, function (binary as binary) as any}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte}}, (k) => BinaryFormat.Byte)(#binary({1,11,5,55}))","a":"error Expression.Error | {1, function (binary as binary) as any}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte}})(#binary({1,11,5,55}))","a":"error Expression.Error | {1, function (binary as binary) as any}"}
+{"q":"BinaryFormat.Byte(#binary({}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.UnsignedInteger32(#binary({1,2}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Byte(null)","a":"error Expression.Error | [Value = null, Type = type binary]"}
+{"q":"BinaryFormat.Byte","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Binary(3)","a":"function (binary as binary) as any"}
+{"q":"BinaryOccurrence.Optional","a":"0"}
+{"q":"BinaryOccurrence.Required","a":"1"}
+{"q":"BinaryOccurrence.Repeating","a":"2"}
+{"q":"let f = BinaryFormat.Record([n = BinaryFormat.ByteOrder(BinaryFormat.UnsignedInteger16, ByteOrder.LittleEndian), m = BinaryFormat.UnsignedInteger16]) in f(b)","a":"[n = 513, m = 772]"}
+{"q":"Uri.Parts(\"https://www.example.com:8080/a/b%20c?x=1&y=two%20words&x=3#frag\")","a":"[Scheme = \"https\", Host = \"www.example.com\", Port = 8080, Path = \"/a/b%20c\", Query = <[x = text, y = text]> [x = \"1,3\", y = \"two words\"], Fragment = \"frag\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"www.example.com\")","a":"[Scheme = \"http\", Host = \"www.example.com\", Port = 80, Path = \"/\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"http://user:pass@example.com/\")","a":"[Scheme = \"http\", Host = \"example.com\", Port = 80, Path = \"/\", Query = [], Fragment = \"\", UserName = \"user\", Password = \"pass\"]"}
+{"q":"Uri.Parts(\"ftp://example.com/file.txt\")","a":"[Scheme = \"ftp\", Host = \"example.com\", Port = 21, Path = \"/file.txt\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"/relative/path\")","a":"error DataFormat.Error | \"/relative/path\""}
+{"q":"Uri.Parts(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"Uri.Parts(\"http://\")","a":"error DataFormat.Error | \"http://\""}
+{"q":"Uri.Parts(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Uri.Parts(\"https://example.com/?a\")","a":"error DataFormat.Error | \"?a\""}
+{"q":"Uri.Parts(\"https://example.com/?a=\")","a":"[Scheme = \"https\", Host = \"example.com\", Port = 443, Path = \"/\", Query = <[a = text]> [a = \"\"], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"https://example.com/?a=b=c&&d=%C3%A4+x\")","a":"error DataFormat.Error | \"?a=b=c&&d=%C3%A4+x\""}
+{"q":"Uri.Parts(\"https://EXAMPLE.com/A/../B\")","a":"[Scheme = \"https\", Host = \"example.com\", Port = 443, Path = \"/B\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.BuildQueryString([a = \"1\", b = \"+$\"])","a":"\"a=1&b=%2B%24\""}
+{"q":"Uri.BuildQueryString([])","a":"\"\""}
+{"q":"Uri.BuildQueryString([a = 1])","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Uri.BuildQueryString([a = null])","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Uri.BuildQueryString([a b = \"ä €\", c = {\"1\", \"2\"}])","a":"\"a%20b=%C3%A4%20%E2%82%AC&c=1&c=2\""}
+{"q":"Uri.BuildQueryString([a = \"x y/z?&=#%~-_.!*'()\"])","a":"\"a=x%20y%2Fz%3F%26%3D%23%25~-_.%21%2A%27%28%29\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"c\")","a":"\"https://example.com/a/c\""}
+{"q":"Uri.Combine(\"https://example.com/a/b/\", \"c\")","a":"\"https://example.com/a/b/c\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"/c\")","a":"\"https://example.com/c\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"../c\")","a":"\"https://example.com/c\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"https://other.com/x\")","a":"error DataFormat.Error | \"https://other.com/x\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"?q=1\")","a":"\"https://example.com/a/b?q=1\""}
+{"q":"Uri.Combine(\"https://example.com\", \"\")","a":"\"https://example.com/\""}
+{"q":"Uri.Combine(\"a\", \"b\")","a":"\"http://a/b\""}
+{"q":"Uri.EscapeDataString(\"+money$\")","a":"\"%2Bmoney%24\""}
+{"q":"Uri.EscapeDataString(\"a b/c?d=e&f#g%h\")","a":"\"a%20b%2Fc%3Fd%3De%26f%23g%25h\""}
+{"q":"Uri.EscapeDataString(\"äöü€\uD83D\uDE00\")","a":"\"%C3%A4%C3%B6%C3%BC%E2%82%AC%F0%9F%98%80\""}
+{"q":"Uri.EscapeDataString(\"!*'()-._~\")","a":"\"%21%2A%27%28%29-._~\""}
+{"q":"Uri.EscapeDataString(\"\")","a":"\"\""}
+{"q":"Uri.EscapeDataString(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Json.Document(\"1\")","a":"1"}
+{"q":"Json.Document(\"\"\"a\"\"\")","a":"\"a\""}
+{"q":"Json.Document(\"{\"\"a\"\":1,\"\"b\"\":[1,2,{\"\"c\"\":null}],\"\"d\"\":true}\")","a":"[a = 1, b = {1, 2, [c = null]}, d = true]"}
+{"q":"Json.Document(\"[]\")","a":"{}"}
+{"q":"Json.Document(\"{}\")","a":"[]"}
+{"q":"Json.Document(\"null\")","a":"null"}
+{"q":"Json.Document(\"1.5e3\")","a":"1500"}
+{"q":"Json.Document(\"0.1\")","a":"0.10000000000000001"}
+{"q":"Json.Document(\"12345678901234567890\")","a":"12345678901234567890"}
+{"q":"Json.Document(\"0.12345678901234567890\")","a":"0.1234567890123456789"}
+{"q":"Json.Document(\"-0\")","a":"0"}
+{"q":"Json.Document(\"\"\"\\u00e4\\n\\t\\\"\"\\\\\\/\"\"\")","a":"\"ä\\n\\t\\\"\\\\/\""}
+{"q":"Json.Document(\"\"\"\\ud83d\\ude00\"\"\")","a":"utf-16 3dd800de"}
+{"q":"Json.Document(\"{\"\"a\"\":1,\"\"a\"\":2}\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"{\"\"a\"\":1,}\")","a":"[a = 1]"}
+{"q":"Json.Document(\"[1,]\")","a":"{1}"}
+{"q":"Json.Document(\"[1 2]\")","a":"error DataFormat.Error | [Value = \"2\", Position = 3]"}
+{"q":"Json.Document(\"{a:1}\")","a":"[a = 1]"}
+{"q":"Json.Document(\"{'a':1}\")","a":"error DataFormat.Error | [Value = \"'\", Position = 1]"}
+{"q":"Json.Document(\"// c#(lf)1\")","a":"error DataFormat.Error | [Value = \"/\", Position = 0]"}
+{"q":"Json.Document(\"1 2\")","a":"error DataFormat.Error | [Value = \"2\", Position = 2]"}
+{"q":"Json.Document(\"\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\" \")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"{\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"tru\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"\"\"a\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"01\")","a":"error DataFormat.Error | [Value = \"1\", Position = 1]"}
+{"q":"Json.Document(\"+1\")","a":"error DataFormat.Error | [Value = \"+\", Position = 0]"}
+{"q":"Json.Document(\".5\")","a":"error DataFormat.Error | [Value = \".\", Position = 0]"}
+{"q":"Json.Document(\"1.\")","a":"1"}
+{"q":"Json.Document(\"NaN\")","a":"error DataFormat.Error | [Value = \"N\", Position = 0]"}
+{"q":"Json.Document(\"\"\"2024-01-01T00:00:00\"\"\")","a":"\"2024-01-01T00:00:00\""}
+{"q":"Json.Document(\"\"\"a#(lf)b\"\"\")","a":"\"a\\nb\""}
+{"q":"Json.Document(null)","a":"null"}
+{"q":"Json.Document(Text.ToBinary(\"[\"\"ä\"\"]\"))","a":"{\"ä\"}"}
+{"q":"Json.Document(Text.ToBinary(\"[\"\"ä\"\"]\", TextEncoding.Unicode, true))","a":"{\"ä\"}"}
+{"q":"Json.Document(Text.ToBinary(\"[\"\"ä\"\"]\", TextEncoding.Utf8, true))","a":"{\"ä\"}"}
+{"q":"Json.Document(Text.ToBinary(\"[\"\"ä\"\"]\", TextEncoding.Windows), TextEncoding.Windows)","a":"{\"ä\"}"}
+{"q":"Json.Document(\"[1e400]\")","a":"{#infinity}"}
+{"q":"Json.FromValue(1)","a":"binary 31"}
+{"q":"Text.FromBinary(Json.FromValue(1))","a":"\"1\""}
+{"q":"Text.FromBinary(Json.FromValue(1.5))","a":"\"1.5\""}
+{"q":"Text.FromBinary(Json.FromValue(0.1))","a":"\"0.1\""}
+{"q":"Text.FromBinary(Json.FromValue(1/3))","a":"\"0.33333333333333331\""}
+{"q":"Text.FromBinary(Json.FromValue(1e20))","a":"\"100000000000000000000\""}
+{"q":"Text.FromBinary(Json.FromValue(1e21))","a":"\"1000000000000000000000\""}
+{"q":"Text.FromBinary(Json.FromValue(1e-7))","a":"\"1E-07\""}
+{"q":"Text.FromBinary(Json.FromValue(12345678901234567890))","a":"\"12345678901234567890\""}
+{"q":"Text.FromBinary(Json.FromValue(#nan))","a":"\"null\""}
+{"q":"Text.FromBinary(Json.FromValue(#infinity))","a":"\"null\""}
+{"q":"Text.FromBinary(Json.FromValue(null))","a":"\"null\""}
+{"q":"Text.FromBinary(Json.FromValue(true))","a":"\"true\""}
+{"q":"Text.FromBinary(Json.FromValue(\"a\"\"b\\c/d#(lf)#(tab)ä€\uD83D\uDE00#(0001)\"))","a":"\"\\\"a\\\\\\\"b\\\\\\\\c\\\\/d\\\\u000a\\\\u0009\\\\u00e4\\\\u20ac\\\\ud83d\\\\ude00\\\\u0001\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(\"<>&'+`#(00A0)#(2028)#(007F)\"))","a":"\"\\\"<>&'+`\\\\u00a0\\\\u2028\\u007F\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue({1,\"a\",null,{2}}))","a":"\"[1,\\\"a\\\",null,[2]]\""}
+{"q":"Text.FromBinary(Json.FromValue([a = 1, b c = {}, d = []]))","a":"\"{\\\"a\\\":1,\\\"b c\\\":[],\\\"d\\\":{}}\""}
+{"q":"Text.FromBinary(Json.FromValue(#table({\"a\",\"b\"},{{1,\"x\"},{2,null}})))","a":"\"[{\\\"a\\\":1,\\\"b\\\":\\\"x\\\"},{\\\"a\\\":2,\\\"b\\\":null}]\""}
+{"q":"Text.FromBinary(Json.FromValue(#date(2024,1,2)))","a":"\"\\\"2024-01-02\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#time(1,2,3)))","a":"\"\\\"01:02:03\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#time(1,2,3.5)))","a":"\"\\\"01:02:03.5\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#datetime(2024,1,2,3,4,5)))","a":"\"\\\"2024-01-02T03:04:05\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#datetime(2024,1,2,3,4,5.25)))","a":"\"\\\"2024-01-02T03:04:05.25\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#datetimezone(2024,1,2,3,4,5,1,30)))","a":"\"\\\"2024-01-02T03:04:05+01:30\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#datetimezone(2024,1,2,3,4,5,0,0)))","a":"\"\\\"2024-01-02T03:04:05Z\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#duration(1,2,3,4.5)))","a":"\"\\\"P1DT2H3M4.5S\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#duration(0,0,0,0)))","a":"\"\\\"PT0S\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#binary({1,2,3})))","a":"\"\\\"AQID\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(type number))","a":"error Expression.Error | type number"}
+{"q":"Text.FromBinary(Json.FromValue(each _))","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"Text.FromBinary(Json.FromValue({error \"e\"}))","a":"error Expression.Error | e | null"}
+{"q":"Json.FromValue(\"ä\", TextEncoding.Unicode)","a":"binary 22005c00750030003000650034002200"}
+{"q":"Json.FromValue(\"ä\", TextEncoding.Utf8)","a":"binary 225c753030653422"}
+{"q":"Json.FromValue(\"ä\", TextEncoding.Windows)","a":"binary 225c753030653422"}
+{"q":"Diagnostics.Trace(TraceLevel.Information, \"a\", 5)","a":"5"}
+{"q":"Diagnostics.Trace(TraceLevel.Information, \"a\", () => 5, true)","a":"5"}
+{"q":"Diagnostics.Trace(TraceLevel.Information, \"a\", () => 5, false)","a":"function () as any"}
+{"q":"Diagnostics.Trace(TraceLevel.Information, () => \"a\", 5)","a":"error Expression.Error | [Value = function () as any, Type = type text]"}
+{"q":"Diagnostics.Trace(9, \"a\", 5)","a":"5"}
+{"q":"Diagnostics.ActivityId()","a":"\"b97d9c6b-06ce-4d69-b58c-a229370515af\""}
+{"q":"Diagnostics.CorrelationId()","a":"\"\""}
+{"q":"Variable.Value(\"a\")","a":"error Expression.Error | null"}
+{"q":"Variable.ValueOrDefault(\"a\")","a":"null"}
+{"q":"Variable.ValueOrDefault(\"a\", 5)","a":"5"}
+{"q":"Environment.FeatureSwitch(\"a\", 1)","a":"error Expression.Error | at 0:0:0:25"}
+{"q":"Module.Versions()","a":"<[Core = text]> [Core = \"2.160.1228.0\"]"}
+{"q":"Record.FieldNames(Module.Versions())","a":"<{text}> {\"Core\"}"}
+{"q":"Culture.Current","a":"\"de-DE\""}
+{"q":"List.Count(Record.FieldNames(#shared))","a":"863"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Required}, {2, BinaryFormat.Byte, BinaryOccurrence.Repeating}, {3, BinaryFormat.Byte, BinaryOccurrence.Optional}, {4, BinaryFormat.Byte, BinaryOccurrence.Repeating}}, (extra) => BinaryFormat.Byte)(#binary({1, 11, 2, 22, 2, 23, 5, 55, 1, 12}))","a":"{11, {22, 23}, null, {}}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Repeating, 0, (l) => List.Sum(l)}, {2, BinaryFormat.Byte, BinaryOccurrence.Optional, 123}})(#binary({1, 101, 1, 102}))","a":"{203, 123}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Required}})(#binary({}))","a":"error DataFormat.Error | 1"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Required}})(#binary({1, 11, 1, 12}))","a":"error DataFormat.Error | 1"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Required}})(#binary({5, 55}))","a":"error DataFormat.Error | 5"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Optional}, {2, BinaryFormat.Byte, BinaryOccurrence.Optional}}, null, 2)(#binary({1, 11, 2, 22, 1, 12}))","a":"error DataFormat.Error | 1"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Optional}, {2, BinaryFormat.Byte, BinaryOccurrence.Optional}}, null, 0)(#binary({1, 11, 0, 22, 1, 12}))","a":"{11, null}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Optional, null, (v) => v * 2}})(#binary({1, 11}))","a":"{22}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Repeating, null, (v) => v}})(#binary({}))","a":"{{}}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, 5}})(#binary({1, 11}))","a":"error Expression.Error | 5"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {})(#binary({}))","a":"{}"}
+{"q":"BinaryFormat.Group(BinaryFormat.Byte, {{1, BinaryFormat.Byte, BinaryOccurrence.Optional}, {1, BinaryFormat.Byte, BinaryOccurrence.Optional}})(#binary({1, 11}))","a":"error Expression.Error | {1, function (binary as binary) as any, 0}"}
+{"q":"BinaryFormat.Record([a = (x) => 1, b = BinaryFormat.Byte])(#binary({7}))","a":"[a = function (x as any) as any, b = 7]"}
+{"q":"BinaryFormat.Record([a = \"x\", b = null])(#binary({}))","a":"[a = \"x\", b = null]"}
+{"q":"BinaryFormat.Record([a = BinaryFormat.Byte, b = BinaryFormat.Byte])(#binary({7}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Record([a = BinaryFormat.ByteOrder(BinaryFormat.UnsignedInteger16, ByteOrder.LittleEndian), b = BinaryFormat.UnsignedInteger16])(#binary({1, 0, 1, 0}))","a":"[a = 1, b = 256]"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Record([a = BinaryFormat.UnsignedInteger16, b = BinaryFormat.UnsignedInteger16]), ByteOrder.LittleEndian)(#binary({1, 0, 1, 0}))","a":"[a = 1, b = 1]"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Double, ByteOrder.LittleEndian)(#binary({0, 0, 0, 0, 0, 0, 240, 63}))","a":"1"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Text(4, TextEncoding.Unicode), ByteOrder.LittleEndian)(#binary({65, 0, 66, 0}))","a":"\"AB\""}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Text(4, TextEncoding.BigEndianUnicode), ByteOrder.LittleEndian)(#binary({0, 65, 0, 66}))","a":"\"AB\""}
+{"q":"BinaryFormat.Text(5)(#binary({239, 187, 191, 65, 66}))","a":"\"AB\""}
+{"q":"BinaryFormat.Text(4)(#binary({255, 254, 65, 0}))","a":"\"A\""}
+{"q":"BinaryFormat.Text(2, TextEncoding.Ascii)(#binary({65, 228}))","a":"\"A?\""}
+{"q":"BinaryFormat.Text(-1)(b)","a":"error Expression.Error | -1"}
+{"q":"BinaryFormat.Text(null)(b)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"BinaryFormat.Text(\"a\")(b)","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"BinaryFormat.Text(1.5)(b)","a":"error Expression.Error | 1.5"}
+{"q":"BinaryFormat.Binary(-1)(b)","a":"error Expression.Error | -1"}
+{"q":"BinaryFormat.Binary(0)(b)","a":"binary "}
+{"q":"BinaryFormat.Binary(null)(b)","a":"binary 0102030405060708"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, 0)(b)","a":"{}"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, -1)(b)","a":"error Expression.Error | -1"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte)(#binary({}))","a":"{}"}
+{"q":"BinaryFormat.List(BinaryFormat.Null)(#binary({1}))","a":"{null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, ...}"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, \"a\")(b)","a":"error Expression.Error | \"a\""}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, each true)(#binary({1, 2, 3}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, each false)(#binary({1, 2, 3}))","a":"{1}"}
+{"q":"BinaryFormat.List(BinaryFormat.Byte, each 1)(#binary({1, 2, 3}))","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"BinaryFormat.Length(BinaryFormat.Byte, 2)(b)","a":"1"}
+{"q":"BinaryFormat.Length(BinaryFormat.UnsignedInteger32, 2)(b)","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Length(BinaryFormat.List(BinaryFormat.Byte), 50)(b)","a":"{1, 2, 3, 4, 5, 6, 7, 8}"}
+{"q":"BinaryFormat.Record([a = BinaryFormat.Length(BinaryFormat.Byte, 3), b = BinaryFormat.Byte])(b)","a":"[a = 1, b = 2]"}
+{"q":"BinaryFormat.Transform(BinaryFormat.Byte, 5)(b)","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"BinaryFormat.Transform(each 1, each _)(b)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"BinaryFormat.Choice(BinaryFormat.Byte, (n) => 5)(b)","a":"error Expression.Error | 5"}
+{"q":"BinaryFormat.Choice(BinaryFormat.Byte, (n) => BinaryFormat.Null)(b)","a":"null"}
+{"q":"BinaryFormat.7BitEncodedUnsignedInteger(#binary({128, 128}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.7BitEncodedUnsignedInteger(#binary({255, 255, 255, 255, 255, 255, 255, 255, 255, 1}))","a":"18446744073709551615"}
+{"q":"BinaryFormat.7BitEncodedSignedInteger(#binary({255, 255, 255, 255, 255, 255, 255, 255, 255, 1}))","a":"-9223372036854775808"}
+{"q":"BinaryFormat.7BitEncodedUnsignedInteger(#binary({255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Decimal(#binary({0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Decimal, ByteOrder.LittleEndian)(#binary({1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128}))","a":"-1"}
+{"q":"BinaryFormat.Single(#binary({127, 192, 0, 0}))","a":"#nan"}
+{"q":"BinaryFormat.Single(#binary({127, 128, 0, 0}))","a":"#infinity"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Byte, ByteOrder.LittleEndian)","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Byte(\"a\")","a":"error Expression.Error | [Value = \"a\", Type = type binary]"}
+{"q":"BinaryFormat.ByteOrder(5, ByteOrder.LittleEndian)","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"BinaryFormat.ByteOrder(each 5, ByteOrder.LittleEndian)(b)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"BinaryFormat.List(each 5, 2)(b)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"Json.Document(\"{a1:1}\")","a":"[a1 = 1]"}
+{"q":"Json.Document(\"{1:1}\")","a":"[1 = 1]"}
+{"q":"Json.Document(\"{a-b:1}\")","a":"error DataFormat.Error | [Value = \"-\", Position = 2]"}
+{"q":"Json.Document(\"{_a:1}\")","a":"[_a = 1]"}
+{"q":"Json.Document(\"{$a:1}\")","a":"[\"$a\" = 1]"}
+{"q":"Json.Document(\"{a b:1}\")","a":"error DataFormat.Error | [Value = \"b\", Position = 3]"}
+{"q":"Json.Document(\"{ä:1}\")","a":"[\"ä\" = 1]"}
+{"q":"Json.Document(\"{a.b:1}\")","a":"error DataFormat.Error | [Value = \".\", Position = 2]"}
+{"q":"Json.Document(\"{true:1}\")","a":"[true = 1]"}
+{"q":"Json.Document(\"{null:1}\")","a":"[null = 1]"}
+{"q":"Json.Document(\"{\"\"a\"\":1 \"\"b\"\":2}\")","a":"error DataFormat.Error | [Value = \"\\\"\", Position = 7]"}
+{"q":"Json.Document(\"[1,,2]\")","a":"error DataFormat.Error | [Value = \",\", Position = 3]"}
+{"q":"Json.Document(\"[,1]\")","a":"error DataFormat.Error | [Value = \",\", Position = 1]"}
+{"q":"Json.Document(\"[,]\")","a":"error DataFormat.Error | [Value = \",\", Position = 1]"}
+{"q":"Json.Document(\"{,}\")","a":"error DataFormat.Error | [Value = \",\", Position = 1]"}
+{"q":"Json.Document(\"{\"\"a\"\" 1}\")","a":"error DataFormat.Error | [Value = \"1\", Position = 5]"}
+{"q":"Json.Document(\"{\"\"a\"\":}\")","a":"error DataFormat.Error | [Value = \"}\", Position = 5]"}
+{"q":"Json.Document(\"{\"\"a\"\"}\")","a":"error DataFormat.Error | [Value = \"}\", Position = 4]"}
+{"q":"Json.Document(\"[1}\")","a":"error DataFormat.Error | [Value = \"}\", Position = 2]"}
+{"q":"Json.Document(\"{\"\"a\"\":1]\")","a":"error DataFormat.Error | [Value = \"]\", Position = 6]"}
+{"q":"Json.Document(\"\"\"\\q\"\"\")","a":"error DataFormat.Error | [Value = \"\\\\q\", Position = 2]"}
+{"q":"Json.Document(\"\"\"\\u12\"\"\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"\"\"\\u12G4\"\"\")","a":"error DataFormat.Error | [Value = \"G\", Position = 5]"}
+{"q":"Json.Document(\"\"\"\\b\\f\\r\"\"\")","a":"\"\\u0008\\u000C\\r\""}
+{"q":"Json.Document(\"'a'\")","a":"error DataFormat.Error | [Value = \"'\", Position = 0]"}
+{"q":"Json.Document(\"True\")","a":"error DataFormat.Error | [Value = \"T\", Position = 0]"}
+{"q":"Json.Document(\"nullx\")","a":"error DataFormat.Error | [Value = \"x\", Position = 4]"}
+{"q":"Json.Document(\"truefalse\")","a":"error DataFormat.Error | [Value = \"f\", Position = 4]"}
+{"q":"Json.Document(\"-\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"--1\")","a":"error DataFormat.Error | [Value = \"-\", Position = 1]"}
+{"q":"Json.Document(\"-1\")","a":"-1"}
+{"q":"Json.Document(\"-01\")","a":"error DataFormat.Error | [Value = \"1\", Position = 2]"}
+{"q":"Json.Document(\"1e\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"1e+\")","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(\"1E+2\")","a":"100"}
+{"q":"Json.Document(\"1e-400\")","a":"0"}
+{"q":"Json.Document(\"1.e2\")","a":"100"}
+{"q":"Json.Document(\"00\")","a":"error DataFormat.Error | [Value = \"0\", Position = 1]"}
+{"q":"Json.Document(\"0x10\")","a":"error DataFormat.Error | [Value = \"x\", Position = 1]"}
+{"q":"Json.Document(\"1a\")","a":"error DataFormat.Error | [Value = \"a\", Position = 1]"}
+{"q":"Json.Document(\"Infinity\")","a":"error DataFormat.Error | [Value = \"I\", Position = 0]"}
+{"q":"Json.Document(\"123456789012345678901234567890\")","a":"1.2345678901234568E+29"}
+{"q":"Json.Document(\"1234567890123456789012345678901234567890\")","a":"1.2345678901234568E+39"}
+{"q":"Json.Document(\"0.30000000000000004\")","a":"0.30000000000000004"}
+{"q":"Json.Document(\"1234567890.123456789\")","a":"1234567890.123456789"}
+{"q":"Json.Document(\"[1]x\")","a":"error DataFormat.Error | [Value = \"x\", Position = 3]"}
+{"q":"Json.Document(\"[1] \")","a":"{1}"}
+{"q":"Json.Document(\"#(feff)[1]\")","a":"error DataFormat.Error | [Value = \"\\uFEFF\", Position = 0]"}
+{"q":"Json.Document(\"#(00A0)1\")","a":"1"}
+{"q":"Json.Document(\"/* a */ 1\")","a":"error DataFormat.Error | [Value = \"/\", Position = 0]"}
+{"q":"Json.Document(\"[\"\"a\"\"b]\")","a":"error DataFormat.Error | [Value = \"b\", Position = 4]"}
+{"q":"Json.Document(\"{\"\"\"\"  :  1}\")","a":"[\"\" = 1]"}
+{"q":"Json.Document(\"{\"\"a\"\":{\"\"a\"\":{\"\"a\"\":[]}}}\")","a":"[a = [a = [a = {}]]]"}
+{"q":"Json.Document(Text.Repeat(\"[\", 100) & Text.Repeat(\"]\", 100))","a":"{{{{{{{{{{{{{{{{{{{{{...}}}}}}}}}}}}}}}}}}}}}"}
+{"q":"Json.Document(\"\"\"#(tab)\"\"\")","a":"\"\\t\""}
+{"q":"Json.Document(1)","a":"error Expression.Error | 1"}
+{"q":"Json.Document({1})","a":"error Expression.Error | {1}"}
+{"q":"Json.Document(#binary({}))","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(#binary({255, 254, 49, 0}))","a":"1"}
+{"q":"Json.Document(#binary({49, 0}))","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(#binary({0, 49}))","a":"error DataFormat.Error | null"}
+{"q":"Json.Document(#binary({34, 228, 34}))","a":"\"\\uFFFD\""}
+{"q":"Json.Document(\"[1]\", 5)","a":"{1}"}
+{"q":"Json.Document(\"[1]\", TextEncoding.Unicode)","a":"{1}"}
+{"q":"Value.Type(Json.Document(\"[1,2]\"))","a":"type list"}
+{"q":"Value.Type(Json.Document(\"{\"\"a\"\":1}\"))","a":"type [a = any]"}
+{"q":"Value.Metadata(Json.Document(\"{\"\"a\"\":1}\"))","a":"[]"}
+{"q":"Text.FromBinary(Json.FromValue(-0.0))","a":"\"0\""}
+{"q":"Text.FromBinary(Json.FromValue(123456789.123456789))","a":"\"123456789.123456789\""}
+{"q":"Text.FromBinary(Json.FromValue(1e15))","a":"\"1000000000000000\""}
+{"q":"Text.FromBinary(Json.FromValue(1e300))","a":"\"1E+300\""}
+{"q":"Text.FromBinary(Json.FromValue(0.30000000000000004))","a":"\"0.30000000000000004\""}
+{"q":"Text.FromBinary(Json.FromValue(1.10))","a":"\"1.1\""}
+{"q":"Text.FromBinary(Json.FromValue(#duration(-1,-2,0,0)))","a":"\"\\\"-P1DT2H\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#duration(0,1,0,0)))","a":"\"\\\"PT1H\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#duration(0,0,1,0)))","a":"\"\\\"PT1M\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#duration(400,0,0,0)))","a":"\"\\\"P400D\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue([a = [b = 1], a b = 2, #\"\"\"\" = 3]))","a":"\"{\\\"a\\\":{\\\"b\\\":1},\\\"a b\\\":2,\\\"\\\\\\\"\\\":3}\""}
+{"q":"Text.FromBinary(Json.FromValue([a = error \"e\"]))","a":"error Expression.Error | e | null"}
+{"q":"Text.FromBinary(Json.FromValue(#table({}, {{}, {}})))","a":"\"[{},{}]\""}
+{"q":"Text.FromBinary(Json.FromValue(\"\"))","a":"\"\\\"\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#date(1,1,1)))","a":"\"\\\"0001-01-01\\\"\""}
+{"q":"Text.FromBinary(Json.FromValue(#datetimezone(2024,1,2,3,4,5,-5,-30)))","a":"\"\\\"2024-01-02T03:04:05-05:30\\\"\""}
+{"q":"Json.FromValue(1, 5)","a":"error Expression.Error | 5"}
+{"q":"Json.FromValue(\"a\", TextEncoding.BigEndianUnicode)","a":"binary 002200610022"}
+{"q":"Uri.Parts(\"https://example.com/?d=%C3%A4+x\")[Query]","a":"<[d = text]> [d = \"ä x\"]"}
+{"q":"Uri.Parts(\"https://example.com/?a=b&&c=d\")[Query]","a":"error DataFormat.Error | \"?a=b&&c=d\""}
+{"q":"Uri.Parts(\"https://example.com/?a=b&\")[Query]","a":"error DataFormat.Error | \"?a=b&\""}
+{"q":"Uri.Parts(\"https://example.com/?a=b=c\")[Query]","a":"<[a = text]> [a = \"b=c\"]"}
+{"q":"Uri.Parts(\"https://example.com/?=c\")[Query]","a":"<[\"\" = text]> [\"\" = \"c\"]"}
+{"q":"Uri.Parts(\"https://example.com/?a%20b=c\")[Query]","a":"<[\"a b\" = text]> [\"a b\" = \"c\"]"}
+{"q":"Uri.Parts(\"https://example.com/?\")","a":"[Scheme = \"https\", Host = \"example.com\", Port = 443, Path = \"/\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"https://example.com/#\")","a":"[Scheme = \"https\", Host = \"example.com\", Port = 443, Path = \"/\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"https://example.com/a b/ä?x=ä\")","a":"[Scheme = \"https\", Host = \"example.com\", Port = 443, Path = \"/a%20b/%C3%A4\", Query = <[x = text]> [x = \"ä\"], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"https://example.com/%41%2f\")","a":"[Scheme = \"https\", Host = \"example.com\", Port = 443, Path = \"/A%2f\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"https://ex%41mple.com/\")","a":"error DataFormat.Error | \"https://ex%41mple.com/\""}
+{"q":"Uri.Parts(\"https://münchen.de/\")","a":"[Scheme = \"https\", Host = \"münchen.de\", Port = 443, Path = \"/\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"https://[::1]:80/\")","a":"[Scheme = \"https\", Host = \"[::1]\", Port = 80, Path = \"/\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"http://1.2.3.4/\")","a":"[Scheme = \"http\", Host = \"1.2.3.4\", Port = 80, Path = \"/\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"file:///C:/a/b.txt\")","a":"[Scheme = \"file\", Host = \"\", Port = -1, Path = \"C:/a/b.txt\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"C:\\a\\b.txt\")","a":"[Scheme = \"file\", Host = \"\", Port = -1, Path = \"C:/a/b.txt\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"\\\\server\\share\\a.txt\")","a":"[Scheme = \"file\", Host = \"server\", Port = -1, Path = \"/share/a.txt\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"mailto:a@b.de\")","a":"[Scheme = \"mailto\", Host = \"b.de\", Port = 25, Path = \"\", Query = [], Fragment = \"\", UserName = \"a\", Password = \"\"]"}
+{"q":"Uri.Parts(\"example.com:8080/a\")","a":"[Scheme = \"http\", Host = \"example.com\", Port = 8080, Path = \"/a\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"http://example.com:99999/\")","a":"error DataFormat.Error | \"http://example.com:99999/\""}
+{"q":"Uri.Parts(\"http://user@example.com/\")","a":"[Scheme = \"http\", Host = \"example.com\", Port = 80, Path = \"/\", Query = [], Fragment = \"\", UserName = \"user\", Password = \"\"]"}
+{"q":"Uri.Parts(\"http://us%40er:pa%3Ass@example.com/\")","a":"[Scheme = \"http\", Host = \"example.com\", Port = 80, Path = \"/\", Query = [], Fragment = \"\", UserName = \"us%40er\", Password = \"pa%3Ass\"]"}
+{"q":"Uri.Parts(\" http://example.com/ \")","a":"[Scheme = \"http\", Host = \"example.com\", Port = 80, Path = \"/\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"http://example.com/a#b#c\")","a":"[Scheme = \"http\", Host = \"example.com\", Port = 80, Path = \"/a\", Query = [], Fragment = \"b%23c\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"urn:isbn:1\")","a":"[Scheme = \"urn\", Host = \"\", Port = -1, Path = \"isbn:1\", Query = [], Fragment = \"\", UserName = \"\", Password = \"\"]"}
+{"q":"Uri.Parts(\"a b\")","a":"error DataFormat.Error | \"a b\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"c?x=1#f\")","a":"\"https://example.com/a/c?x=1#f\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"c d\")","a":"\"https://example.com/a/c%20d\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", \"//other.com/x\")","a":"\"https://other.com/x\""}
+{"q":"Uri.Combine(\"https://example.com/a/b?x=1\", \"c\")","a":"\"https://example.com/a/c\""}
+{"q":"Uri.Combine(\"https://example.com/a/b/c\", \"../../../../d\")","a":"\"https://example.com/d\""}
+{"q":"Uri.Combine(\"https://example.com/a\", \"#f\")","a":"\"https://example.com/a#f\""}
+{"q":"Uri.Combine(\"https://example.com/a/./b\", \"./c\")","a":"\"https://example.com/a/c\""}
+{"q":"Uri.Combine(\"https://EXAMPLE.com:443/A\", \"b\")","a":"\"https://example.com/b\""}
+{"q":"Uri.Combine(\"https://example.com/a/b\", null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Uri.Combine(\"file:///C:/a/b.txt\", \"c.txt\")","a":"\"file:///C:/a/c.txt\""}
+{"q":"Uri.Combine(\"https://example.com/\", \"%20\")","a":"\"https://example.com/%20\""}
+{"q":"Uri.Combine(\"https://example.com/\", \"http:c\")","a":"failed: 0x800A03EC"}
+{"q":"Uri.Combine(\"https://example.com/\", \"mailto:a@b.de\")","a":"error DataFormat.Error | \"mailto:a@b.de\""}
+{"q":"Uri.BuildQueryString([a = {}])","a":"\"\""}
+{"q":"Uri.BuildQueryString([a = {1}])","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Uri.BuildQueryString([a = \"\", b = \"x\"])","a":"\"a=&b=x\""}
+{"q":"Uri.EscapeDataString(\"#(lf)#(00A0)|\\^`{}[]<>\"\"\")","a":"\"%0A%C2%A0%7C%5C%5E%60%7B%7D%5B%5D%3C%3E%22\""}
+{"q":"Uri.EscapeDataString(\"#(D800)\")","a":"\"%EF%BF%BD\""}
+{"q":"Diagnostics.Trace(TraceLevel.Information, null, 5)","a":"error Expression.Error | [Value = null, Type = type anynonnull]"}
+{"q":"Diagnostics.Trace(TraceLevel.Information, \"a\", 5, true)","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"Diagnostics.Trace(TraceLevel.Information, \"a\", error \"e\")","a":"error Expression.Error | e | null"}
+{"q":"Text.Length(Diagnostics.ActivityId())","a":"36"}
+{"q":"Value.Type(Diagnostics.ActivityId())","a":"type text"}
+{"q":"BinaryEncoding.Type","a":"type number"}
+{"q":"TextEncoding.Type","a":"type number"}
+{"q":"Lines.ToBinary({\"a\", \"b\"})","a":"binary 610d0a620d0a"}
+{"q":"Lines.ToBinary({\"a\", \"b\"}, \"#(lf)\", TextEncoding.Unicode, true)","a":"binary fffe61000a0062000a00"}
+{"q":"Lines.ToText({\"a\", 1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Lines.ToText({})","a":"\"\""}
+{"q":"Lines.ToText({\"a\"}, null)","a":"\"a\\r\\n\""}
+{"q":"Binary.InferContentType(Text.ToBinary(\"a;b;c#(lf)1;2#(lf)#(lf)3;4;5\"))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 3, 3}, {\",\", 1, 1, 1, 3, 3}, {\"\\t\", 0, 1, 1, 3, 3}, {\"\\t\", 1, 1, 1, 3, 3}, {\";\", 0, 3, 3, 3, 2}, {\";\", 1, 3, 3, 3, 2}, {\":\", 0, 1, 1, 3, 3}, {\":\", 1, 1, 1, 3, 3}, {\"|\", 0, 1, 1, 3, 3}, {\"|\", 1, 1, 1, 3, 3}, {\"\\u0001\", 0, 1, 1, 3, 3}, {\"\\u0001\", 1, 1, 1, 3, 3}, {\"W\", 0, 1, 1, 3, 3}, {\"W\", 1, 1, 1, 3, 3}}]"}
+{"q":"Binary.InferContentType(Text.ToBinary(\"\"\"a;b\"\";c#(lf)1;2\"))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 2, 2}, {\",\", 1, 1, 1, 2, 2}, {\"\\t\", 0, 1, 1, 2, 2}, {\"\\t\", 1, 1, 1, 2, 2}, {\";\", 0, 2, 2, 2, 2}, {\";\", 1, 2, 2, 2, 2}, {\":\", 0, 1, 1, 2, 2}, {\":\", 1, 1, 1, 2, 2}, {\"|\", 0, 1, 1, 2, 2}, {\"|\", 1, 1, 1, 2, 2}, {\"\\u0001\", 0, 1, 1, 2, 2}, {\"\\u0001\", 1, 1, 1, 2, 2}, {\"W\", 0, 1, 1, 2, 2}, {\"W\", 1, 1, 1, 2, 2}}]"}
+{"q":"Binary.InferContentType(Text.ToBinary(\"a b#(tab)c\"))","a":"[Content.Type = \"text/csv\", Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 2, 2, 1, 1}, {\"\\t\", 1, 2, 2, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 3, 3, 1, 1}, {\"W\", 1, 3, 3, 1, 1}}]"}
+{"q":"Binary.InferContentType(#binary({0, 1, 2}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001, Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 1, 1, 1, 1}, {\"W\", 1, 1, 1, 1, 1}}]"}
+{"q":"Binary.InferContentType(#binary({65, 0, 66}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200, Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 1, 1, 1, 1}, {\"W\", 1, 1, 1, 1, 1}}]"}
+{"q":"Binary.InferContentType(null)","a":"error Expression.Error | [Value = null, Type = type binary]"}

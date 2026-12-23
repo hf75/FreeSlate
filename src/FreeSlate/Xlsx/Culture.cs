@@ -653,7 +653,7 @@ public sealed partial class Culture
     /// A text as it is compared: without the characters that count for nothing, the letters that stand for two
     /// written out ("ß" is "ss", "æ" is "ae", "þ" is "th", "ﬁ" is "fi").
     /// </summary>
-    static string Written(string text)
+    internal static string Written(string text)
     {
         var span = text.AsSpan();
         if (span.IndexOfAny(joined) < 0 && span.IndexOfAny(ignored) < 0)
@@ -718,12 +718,19 @@ public sealed partial class Culture
     /// All of it measured against Excel (tests/corpus/xlsx/questions/core/11, 28 to 30); the order of the characters
     /// that are neither letters nor digits nor measured signs is the system's here and Windows' own there.
     /// </summary>
-    internal int Compare(string a, string b)
+    internal int Compare(string a, string b) => Compare(compare, a, b, false, !UsualOrder);
+
+    /// <summary>
+    /// The same by the words of any region, and with the case of letters counting too where that is asked for, as the
+    /// comparers of Power Query do: between texts that are the same without it the small letter comes first. A region
+    /// with letters of its own (ch in Czech, aa in Danish) has them where its alphabet has them.
+    /// </summary>
+    internal static int Compare(CompareInfo compare, string a, string b, bool matchCase, bool hasOwnLetters = false)
     {
         if (a.Length == 0 || b.Length == 0)
             return a.Length.CompareTo(b.Length);
-        if (Simple(a) && Simple(b) && UsualOrder)
-            return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+        if (!hasOwnLetters && Simple(a) && Simple(b))
+            return string.Compare(a, b, StringComparison.OrdinalIgnoreCase) is var simple && simple != 0 || !matchCase ? simple : string.CompareOrdinal(b, a);
         (a, b) = (Written(a), Written(b));
         var (plainA, plainB) = (Plain(a), Plain(b));
         var order = compare.Compare(Ordered(plainA), Ordered(plainB), CompareOptions.IgnoreCase);
@@ -743,9 +750,17 @@ public sealed partial class Culture
             // something to Excel: a text with such a character comes after the same text without it.
             if (!string.Equals(oneA, oneB, StringComparison.Ordinal))
                 return oneA.Length != oneB.Length ? oneA.Length.CompareTo(oneB.Length) : string.CompareOrdinal(oneA, oneB);
+            if (matchCase && compare.Compare(Composed(plainA), Composed(plainB), CompareOptions.None) is var cased && cased != 0)
+                return cased;
         }
         return ReferenceEquals(plainA, a) && ReferenceEquals(plainB, b) ? 0 : Marks(a, b);
     }
+
+    /// <summary>What all texts share that are the same to <see cref="Compare(string, string)"/>, to find them by.</summary>
+    internal static string Key(string text) => Casing.Folded(Composed(Plain(Written(text))));
+
+    /// <summary>The same with hyphens and apostrophes in it, and with the case of letters where that counts: what a search looks for.</summary>
+    internal static string Letters(string text, bool ignoreCase) => Composed(Written(text)) is var letters && ignoreCase ? Casing.Folded(letters) : letters;
 
     static string Composed(string text)
     {
