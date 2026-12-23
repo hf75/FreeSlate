@@ -13,12 +13,12 @@ public sealed partial class PivotCache
     /// <summary>The number by which slicers and timelines name the cache; null where the file gives it none.</summary>
     internal uint? Identifier => Identity is { } element ? PivotMarkup.UInt(element, "pivotCacheId") : null;
 
-    /// <summary>Gives the cache its number, where it has none yet; part of a change.</summary>
-    internal void Identify(uint id)
+    /// <summary>Gives the cache its number, where it has none yet, or takes it away with null; part of a change.</summary>
+    internal void Identify(uint? id)
     {
         if (Identifier == id)
             return;
-        PivotMarkup.SetExtension(Root, IdentityUri, "pivotCacheDefinition", "pivotCacheId", id.ToString(CultureInfo.InvariantCulture), PivotMarkup.CacheOrder);
+        PivotMarkup.SetExtension(Root, IdentityUri, "pivotCacheDefinition", "pivotCacheId", id?.ToString(CultureInfo.InvariantCulture), PivotMarkup.CacheOrder);
         Write();
     }
 

@@ -70,7 +70,7 @@ sealed partial class PivotSource
         if (book.Tables[source] is { } table)
             return (table.Sheet, table.DataRange);
         var bang = source.LastIndexOf('!');
-        if (RangeRef.TryParse(source[(bang + 1)..], out var range))
+        if (RangeRef.TryParse(source.AsSpan(bang + 1), out var range))
         {
             // Refused by Excel, which reads whole columns as the source of a table ("whole columns").
             if (range.IsWholeColumns || range.IsWholeRows)

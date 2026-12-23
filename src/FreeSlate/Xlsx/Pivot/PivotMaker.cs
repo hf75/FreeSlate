@@ -99,7 +99,7 @@ namespace FreeSlate.Xlsx.Pivot
             source = source.Trim().TrimStart('=');
             var bang = source.LastIndexOf('!');
             var named = bang < 0 ? null : source[..bang].Trim('\'').Replace("''", "'", StringComparison.Ordinal);
-            if (RangeRef.TryParse(source[(bang + 1)..], out var range) && (bang >= 0 || book.Tables[source] == null))
+            if (RangeRef.TryParse(source.AsSpan(bang + 1), out var range) && (bang >= 0 || book.Tables[source] == null))
             {
                 var from = named == null ? sheet : book.Sheet(named);
                 if (from is not { HasCells: true })
@@ -146,7 +146,10 @@ namespace FreeSlate.Xlsx.Pivot
             var relationship = SheetParts.Add(package, book.PartName, part, package.ReadBytes(cache.Part, keep: true), book.PivotRelationship("pivotCacheDefinition"), Definition);
             SheetParts.CopyRelated(package, cache.Part, part);
             book.AddPivotCacheEntry(relationship);
-            return book.CacheOf(part);
+            var copy = book.CacheOf(part);
+            // The number is the one slicers name the other by.
+            copy.Identify(null);
+            return copy;
         }
 
         /// <summary>Copies a table's definition to a sheet, under a name, to share its cache: it is laid out by the caller. Conditional formats are none of the copy's.</summary>

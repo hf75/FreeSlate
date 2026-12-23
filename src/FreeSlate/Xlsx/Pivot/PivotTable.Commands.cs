@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Slicers;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Pivot;
@@ -39,13 +40,15 @@ public sealed partial class PivotTable
     /// Has this table summarize something else in the workbook, with a new cache of its own: it keeps the fields the new
     /// source has columns of the same names for, and what is set for the items it finds there. Other tables on its cache
     /// keep theirs. To change the source of all of them, change that of the cache (<see cref="PivotCache.SetSource(string)"/>).
+    /// The slicers and timelines of the table go along with it.
     /// </summary>
     /// <param name="source">What it summarizes: "Data!A1:F61", "Data!A:F", "Sales".</param>
-    /// <exception cref="InvalidOperationException">As for <see cref="PivotCache.Refresh()"/>.</exception>
+    /// <exception cref="InvalidOperationException">As for <see cref="PivotCache.Refresh()"/>, or slicers or timelines connect the table to others.</exception>
     public void SetSource(string source)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         var before = Cache;
+        SlicerSync.Alone(this);
         if (before.SourceKind is not (PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name) || !before.HasRecords)
         {
             // Nothing of a cache whose records come from elsewhere is of use to the new one but what the table sets.
@@ -72,6 +75,7 @@ public sealed partial class PivotTable
         var kept = Keep();
         var own = PivotMaker.Copy(before);
         PivotMaker.Relate(this, own);
+        SlicerSync.Moved(this, own);
         try
         {
             own.SetSource(source, forget: true);
@@ -80,6 +84,7 @@ public sealed partial class PivotTable
         {
             Restore(kept);
             PivotMaker.Relate(this, before);
+            SlicerSync.Moved(this, before);
             PivotMaker.Take(own);
             throw;
         }
@@ -87,8 +92,10 @@ public sealed partial class PivotTable
 
     /// <summary>
     /// Has the table summarize the records of another cache of the workbook, which other tables may share: it keeps the
-    /// fields the cache has ones of the same names for, with their items. A cache no table summarizes any longer goes.
+    /// fields the cache has ones of the same names for, with their items, and its slicers and timelines. A cache nothing
+    /// shows any longer goes.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The cache has no records, or slicers or timelines connect the table to others.</exception>
     public void SetCache(PivotCache cache)
     {
         ArgumentNullException.ThrowIfNull(cache);
@@ -99,6 +106,7 @@ public sealed partial class PivotTable
             return;
         if (!cache.HasRecords)
             throw new InvalidOperationException(NoData);
+        SlicerSync.Alone(this);
         var kept = Keep();
         try
         {
@@ -112,6 +120,7 @@ public sealed partial class PivotTable
                 }
                 var map = before.To(cache);
                 PivotMaker.Relate(this, cache);
+                SlicerSync.Moved(this, cache);
                 Follow(map);
                 // Of a calculated field the table did not know nothing is said about subtotals (measured: make p13).
                 for (var f = 0; f < cache.Fields.Count; f++)
@@ -125,9 +134,16 @@ public sealed partial class PivotTable
         {
             Restore(kept);
             PivotMaker.Relate(this, before);
+            SlicerSync.Moved(this, before);
             throw;
         }
-        if (before.PivotTables.Count == 0)
+        // A cache is listed among those of tables or, where only slicers show it, among the others; one nothing shows goes.
+        // The table's slicers have gone along, as they do with another source; Excel leaves them, and the cache with them,
+        // where the table was, though they name it still (make p14, "a table with a slicer takes the cache of another").
+        Workbook.ListPivotCache(cache);
+        if (SlicerSync.Keeps(before))
+            Workbook.ListPivotCache(before);
+        else if (before.PivotTables.Count == 0)
             PivotMaker.Take(before);
     }
 

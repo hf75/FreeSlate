@@ -245,15 +245,15 @@ public sealed class CalcWords : MakeWords
         if (Read(file, "xl/workbook.xml") is not { } book)
             yield break;
         var main = book.Name.Namespace;
+        var sheets = book.Element(main + "sheets")!.Elements().ToList();
+        // The scripts about pivot tables have a sheet of this name too, and tell its values themselves.
+        if ((string?)sheets[0].Attribute("name") != "Values" || file.Entries.Any(e => e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal)))
+            yield break;
         foreach (var name in new[] { "workbookPr", "calcPr", "fileRecoveryPr" })
         {
             foreach (var attribute in book.Element(main + name)?.Attributes().Where(a => !a.IsNamespaceDeclaration && !Usual.Contains(a.Name.LocalName)).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal) ?? Enumerable.Empty<XAttribute>())
                 yield return $"{name} {attribute.Name.LocalName}={attribute.Value}";
         }
-        var sheets = book.Element(main + "sheets")!.Elements().ToList();
-        // The scripts about pivot tables have a sheet of this name too, and tell its values themselves.
-        if ((string?)sheets[0].Attribute("name") != "Values" || file.Entries.Any(e => e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal)))
-            yield break;
         var relations = Read(file, "xl/_rels/workbook.xml.rels")!.Elements().ToDictionary(r => (string)r.Attribute("Id")!, r => (string)r.Attribute("Target")!);
         var texts = Read(file, "xl/sharedStrings.xml")?.Elements().Where(e => e.Name.LocalName == "si").Select(e => string.Concat(e.Descendants().Where(t => t.Name.LocalName == "t").Select(t => t.Value))).ToList() ?? [];
         foreach (var sheet in sheets)
