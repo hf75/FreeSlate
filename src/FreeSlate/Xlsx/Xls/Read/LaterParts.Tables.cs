@@ -59,6 +59,9 @@ sealed partial class LaterParts
             /// <summary>Where its data come from: 0 the sheet, 1 a server, 2 XML, 3 a query.</summary>
             public int Source;
 
+            /// <summary>The name of its part, once it has one.</summary>
+            public string? Part;
+
             /// <summary>The columns that go on with one formula, by their places.</summary>
             public readonly List<int> Calculated = [];
         }
@@ -103,8 +106,8 @@ sealed partial class LaterParts
             {
                 if (table.Filter is { } filter)
                     table.Table.AddFirst(filter);
-                var name = $"/xl/tables/table{++owner.tableParts}.xml";
-                list.Add(new XElement(Main + "tablePart", new XAttribute(Relations + "id", Add(name, table.Table, "table", "table"))));
+                table.Part = $"/xl/tables/table{++owner.tableParts}.xml";
+                list.Add(new XElement(Main + "tablePart", new XAttribute(Relations + "id", Add(table.Part, table.Table, "table", "table"))));
             }
             Put(list);
         }
@@ -156,6 +159,8 @@ sealed partial class LaterParts
                 return;
             }
             table.SetAttributeValue("id", owner.TableNumber(number));
+            if (source == 2 && read.Columns.Select(c => c.Element(Main + "xmlColumnPr")).FirstOrDefault(m => m != null) is { } map && owner.ConnectionOf(map) is > 0 and var connection)
+                table.SetAttributeValue("connectionId", Said(connection));
             table.Add(With(Element("tableColumns", ("count", count)), read.Columns));
             tables[number] = read;
         }
@@ -388,7 +393,7 @@ sealed partial class LaterParts
         {
             mapping.Name = Main + "xmlPr";
             singleCells ??= Element("singleXmlCells");
-            singleCells.Add(With(Element("singleXmlCell", ("id", owner.TableNumber(number)), ("r", new CellRef(range.Row, range.Column).ToString()), ("connectionId", 0)),
+            singleCells.Add(With(Element("singleXmlCell", ("id", owner.TableNumber(number)), ("r", new CellRef(range.Row, range.Column).ToString()), ("connectionId", owner.ConnectionOf(mapping))),
                 With(Element("xmlCellPr", ("id", (string?)column.Attribute("id")), ("uniqueName", (string?)column.Attribute("name"))), new XElement(mapping))));
         }
     }

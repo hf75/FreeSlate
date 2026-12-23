@@ -68,14 +68,19 @@ sealed partial class LaterParts
         Try(Formats);
         Try(Properties);
         Try(Views);
-        foreach (var (name, part) in SheetParts())
+        var sheets = new List<SheetRecords>();
+        foreach (var (name, part) in PartsOfSheets())
         {
             var index = book.Sheets.FindIndex(s => s.Name == name);
-            if (index < 0 || !part.StartsWith("/xl/worksheets/", StringComparison.Ordinal))
-                continue;
-            var sheet = new SheetRecords(this, index, part, Section(book.Sheets[index].Offset));
-            sheet.All();
+            if (index >= 0 && part.StartsWith("/xl/worksheets/", StringComparison.Ordinal))
+                sheets.Add(new SheetRecords(this, index, part, Section(book.Sheets[index].Offset)));
         }
+        // What fetches data is known before the sheets are written: they name its number.
+        Connections(sheets);
+        Try(XmlMaps);
+        Try(CustomXml);
+        foreach (var sheet in sheets)
+            sheet.All();
         Save();
     }
 
@@ -86,7 +91,7 @@ sealed partial class LaterParts
         {
             piece();
         }
-        catch (Exception e) when (e is InvalidDataException or FormatException or OverflowException)
+        catch (Exception e) when (e is InvalidDataException or FormatException or OverflowException or System.Xml.XmlException)
         {
         }
     }
@@ -146,7 +151,9 @@ sealed partial class LaterParts
         while (Continued(data, at) is > 0 and var head)
         {
             var end = Math.Min(data.Length, at + 4 + BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at + 2)));
-            breaks.Add((int)joined.Length);
+            // Only in the records of Excel 97 a text that goes on in the next says anew how its characters are stored.
+            if (head == 4)
+                breaks.Add((int)joined.Length);
             var from = Math.Min(at + head, end);
             joined.Write(data, from, end - from);
             at = end;
@@ -199,7 +206,7 @@ sealed partial class LaterParts
     ];
 
     /// <summary>The names of the sheets in their order with the part of each.</summary>
-    List<(string Name, string Part)> SheetParts()
+    List<(string Name, string Part)> PartsOfSheets()
     {
         var list = new List<(string, string)>();
         foreach (var sheet in Workbook.Element(Main + "sheets")?.Elements() ?? [])
@@ -287,6 +294,7 @@ sealed partial class LaterParts
             Try(CustomViews);
             Try(Watches);
             Try(Tables);
+            Try(QueryTables);
             Save();
         }
 
