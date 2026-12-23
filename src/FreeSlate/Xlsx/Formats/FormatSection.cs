@@ -224,8 +224,7 @@ sealed class FormatSection
 /// A notation format codes are written in: that of files (English) or that of a user's language, which has its own
 /// letters for days and years, its own separators and its own words ("TT.MM.JJJJ", "#.##0,00", "Standard", "[Rot]").
 /// </summary>
-sealed class Notation(char decimalSeparator, char groupSeparator, string dateSeparator, string general, string[] colors, string colorWord,
-    char year, char month, char day, char hour, char minute, char second, bool monthIsUpper, string currency, string timeSeparator = ":")
+sealed class Notation(char decimalSeparator, char groupSeparator, string dateSeparator, Language language, string currency, string timeSeparator = ":")
 {
     public readonly char Decimal = decimalSeparator, Group = groupSeparator;
 
@@ -243,16 +242,19 @@ sealed class Notation(char decimalSeparator, char groupSeparator, string dateSep
     /// <summary>What a time code writes between hours and minutes.</summary>
     public readonly char TimeSeparator = timeSeparator[0];
 
-    public readonly string General = general;
+    public readonly string General = language.General;
 
     /// <summary>The names of the eight colors with names, in the palette's order: black, white, red, green, blue, yellow, magenta, cyan.</summary>
-    public readonly string[] Colors = colors;
+    public readonly string[] Colors = language.Colors;
 
     /// <summary>The word before a color's number: [Color12].</summary>
-    public readonly string ColorWord = colorWord;
+    public readonly string ColorWord = language.ColorWord;
 
     /// <summary>The letters of the date tokens, in lower case.</summary>
-    public readonly char Year = year, Month = month, Day = day, Hour = hour, Minute = minute, Second = second;
+    public readonly char Year = Letter(language, 0), Month = Letter(language, 1), Day = Letter(language, 2),
+        Hour = Letter(language, 3), Minute = Letter(language, 4), Second = Letter(language, 5);
+
+    static char Letter(Language language, int place) => char.ToLowerInvariant(language.DateLetters[place]);
 
     /// <summary>Whether a character is a letter of the notation's dates, in either case.</summary>
     public bool IsDateLetter(char c)
@@ -262,7 +264,7 @@ sealed class Notation(char decimalSeparator, char groupSeparator, string dateSep
     }
 
     /// <summary>Whether a capital letter is the month and the small one minutes (German M and m); where not, the letter's place decides.</summary>
-    public readonly bool MonthIsUpper = monthIsUpper;
+    public readonly bool MonthIsUpper = char.IsUpper(language.DateLetters[1]);
 
     /// <summary>The currency sign that stands without quotes.</summary>
     public readonly string Currency = currency;
@@ -271,11 +273,10 @@ sealed class Notation(char decimalSeparator, char groupSeparator, string dateSep
     /// The notation an American Excel shows and takes: a dollar sign without quotes is the currency sign and stands for
     /// the user's currency, as the euro sign does in the German notation.
     /// </summary>
-    public static readonly Notation English = new('.', ',', "/", "General", ["Black", "White", "Red", "Green", "Blue", "Yellow", "Magenta", "Cyan"], "Color",
-        'y', 'm', 'd', 'h', 'm', 's', false, "$");
+    public static readonly Notation English = new('.', ',', "/", Language.English, "$");
 
     /// <summary>The notation of files: the English words and separators, and no currency sign of its own: a dollar sign is a dollar sign.</summary>
-    public static readonly Notation File = new('.', ',', "/", "General", English.Colors, "Color", 'y', 'm', 'd', 'h', 'm', 's', false, "");
+    public static readonly Notation File = new('.', ',', "/", Language.English, "");
 
     public bool IsEnglish => ReferenceEquals(this, English);
 }

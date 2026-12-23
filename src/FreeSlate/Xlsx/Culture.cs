@@ -9,24 +9,34 @@ namespace FreeSlate.Xlsx;
 /// text reads as a number or a date ("1,5" is one and a half in German and no number in English), and the order of
 /// texts. Excel takes all this from the user's settings, so the same workbook calculates differently on two machines;
 /// the engine takes it from <see cref="FreeSlate.Workbook.Culture"/>, English (United States) unless told otherwise.
+/// <para>
+/// Excel takes the words from its own language (the names of functions, error values, logical values) and the rest from
+/// the region Windows is set to (separators, the currency, how dates and times are written, the names of months, the
+/// notation of number formats). <see cref="Get(string)"/> gives both for one name, <see cref="Get(string, string)"/>
+/// each for a name of its own.
+/// </para>
 /// </summary>
 public sealed partial class Culture
 {
-    Culture(string name, char decimalSeparator, char groupSeparator, char listSeparator, string trueText, string falseText, string currency, bool dayFirst, string[] months, string[] shortMonths)
+    Culture(string name, string regionName, Language language, char decimalSeparator, char groupSeparator, char listSeparator, string currency, bool dayFirst, string[] months, string[] shortMonths)
     {
         DayFirst = dayFirst;
         Months = months;
         ShortMonths = shortMonths;
         Name = name;
+        RegionName = regionName;
+        Language = language;
         DecimalSeparator = decimalSeparator;
         GroupSeparator = groupSeparator;
+        blankGroups = IsBlank(groupSeparator);
         ListSeparator = listSeparator;
-        TrueText = trueText;
-        FalseText = falseText;
+        // Where the language separates the columns of an array by the region's decimal separator, a backslash stands in
+        // (documented as the alternate array separator; not measured).
+        ArrayColumnSeparator = language.ArrayColumns == decimalSeparator ? '\\' : language.ArrayColumns;
         CurrencySymbol = currency;
         try
         {
-            compare = CultureInfo.GetCultureInfo(name).CompareInfo;
+            compare = CultureInfo.GetCultureInfo(regionName).CompareInfo;
         }
         catch (CultureNotFoundException)
         {
@@ -35,8 +45,24 @@ public sealed partial class Culture
         }
     }
 
-    /// <summary>The culture's name as the web names it: "en-US", "de-DE".</summary>
+    /// <summary>The culture of a region's settings and a language's words.</summary>
+    Culture(string name, Region region, Language language)
+        : this(name, region.Name, language, region.Decimal, region.Group, region.List, region.Currency, region.DayFirst, region.Names.Months, region.Names.ShortMonths)
+    {
+        Region = region;
+    }
+
+    /// <summary>The culture's name as the web names it: "en-US", "de-DE"; that of its language where the region is another.</summary>
     public string Name { get; }
+
+    /// <summary>The name of the region whose separators, currency, dates and notation of formats the culture has: "de-CH".</summary>
+    public string RegionName { get; }
+
+    /// <summary>What Windows says of the region; null for the two regions measured from Excel, English (United States) and German (Germany).</summary>
+    internal Region? Region { get; }
+
+    /// <summary>The words of the culture's language.</summary>
+    internal Language Language { get; }
 
     /// <summary>What separates a number's whole part from its fraction.</summary>
     public char DecimalSeparator { get; }
@@ -44,55 +70,86 @@ public sealed partial class Culture
     /// <summary>What groups the digits of a large number by thousands.</summary>
     public char GroupSeparator { get; }
 
+    readonly bool blankGroups;
+
+    /// <summary>
+    /// Whether a typed character groups thousands: the culture's separator, and every blank where that is one: a French
+    /// Excel shows a narrow blank no keyboard has (not measured).
+    /// </summary>
+    internal bool Groups(char c) => c == GroupSeparator || blankGroups && IsBlank(c);
+
     /// <summary>What separates the arguments of a function as the user types them.</summary>
     public char ListSeparator { get; }
 
     /// <summary>The logical values as texts: what TRUE and FALSE become where a formula joins them to a text.</summary>
-    public string TrueText { get; }
+    public string TrueText => Language.True;
 
-    public string FalseText { get; }
+    public string FalseText => Language.False;
+
+    /// <summary>Whether a typed word is the culture's logical value, whatever the case of its letters.</summary>
+    internal bool IsTrue(ReadOnlySpan<char> word) => Language.Same(word, Language.True);
+
+    internal bool IsFalse(ReadOnlySpan<char> word) => Language.Same(word, Language.False);
 
     public string CurrencySymbol { get; }
 
     /// <summary>English (United States): the notation files use.</summary>
-    public static Culture EnUS { get; } = new("en-US", '.', ',', ',', "TRUE", "FALSE", "$", false,
+    public static Culture EnUS { get; } = new("en-US", "en-US", Language.English, '.', ',', ',', "$", false,
         ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
         ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
 
     /// <summary>German (Germany).</summary>
-    public static Culture DeDE { get; } = new("de-DE", ',', '.', ';', "WAHR", "FALSCH", "€", true,
+    public static Culture DeDE { get; } = new("de-DE", "de-DE", Language.German, ',', '.', ';', "€", true,
         ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
         ["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"])
     {
-        ArrayColumnSeparator = '.',
-        RowLetter = 'Z',
-        ColumnLetter = 'S',
-        OffsetOpen = '(',
-        OffsetClose = ')',
-        TableAll = "#Alle",
-        TableData = "#Daten",
-        TableHeaders = "#Kopfzeilen",
-        TableTotals = "#Ergebnisse",
-        TableThisRow = "#Diese Zeile",
-        FunctionNames = GermanFunctions(),
         ParameterNames = GermanParameters(),
-        ErrorNames =
-        [
-            (CellError.Value, "#WERT!"), (CellError.Reference, "#BEZUG!"), (CellError.Number, "#ZAHL!"), (CellError.NotAvailable, "#NV"),
-            (CellError.GettingData, "#DATEN_ABRUFEN"), (CellError.Spill, "#ÜBERLAUF!"), (CellError.Field, "#FELD!"),
-            // Measured: a cell shows #CALC! under its English name. The names of the errors no cell can be made to
-            // show here are the ones the conditions of COUNTIF know as names of errors (they compare with no cell);
-            // "#KALK!" and "#UNBEKANNT!" are texts like any other there, so those two errors keep their English names.
-            (CellError.Connect, "#VERBINDEN!"), (CellError.Blocked, "#BLOCKIERT!"), (CellError.Busy, "#BESCHÄFTIGT!"),
-        ],
     };
 
-    /// <summary>The culture of a name ("de-DE", "de"); English (United States) for names the engine has no data for.</summary>
+    static readonly Dictionary<(string, string), Culture> known = [];
+
+    /// <summary>
+    /// The culture of a name ("fr-CA", "fr"): the words of the language and what Windows says of the region. A region
+    /// unknown here is the main one of its language (<see cref="Regions"/> names those there are); English (United
+    /// States) for a language the engine has no data for.
+    /// </summary>
     public static Culture Get(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? DeDE : EnUS;
+        return Get(name, name);
     }
+
+    /// <summary>The culture of an Excel that speaks one language where Windows is set to the region of another: Get("en-US", "de-DE") calls SUM what it writes with a decimal comma.</summary>
+    /// <param name="language">The name of the language, with a country or without: "en-US", "pt-BR", "fr".</param>
+    /// <param name="region">The name of the region: "de-DE", "fr-CA".</param>
+    public static Culture Get(string language, string region)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        ArgumentNullException.ThrowIfNull(region);
+        // The two everyone starts with, without the table of regions.
+        if (Measured(language) is { } one && ReferenceEquals(one, Measured(region)))
+            return one;
+        var name = (Region.Nearest(language) ?? Region.Of("en-US")!).Name;
+        var settings = Region.Nearest(region) ?? Region.Of("en-US")!;
+        if (name == settings.Name && Measured(name) is { } own)
+            return own;
+        lock (known)
+        {
+            if (!known.TryGetValue((name, settings.Name), out var culture))
+                known[(name, settings.Name)] = culture = new Culture(name, settings, Language.Of(name));
+            return culture;
+        }
+
+        static Culture? Measured(string name) => name.ToLowerInvariant() switch
+        {
+            "en" or "en-us" => EnUS,
+            "de" or "de-de" => DeDE,
+            _ => null,
+        };
+    }
+
+    /// <summary>The names of the regions the engine has data for, the main one of each language before its others: "en-US", "de-DE", "fr-CA".</summary>
+    public static IReadOnlyList<string> Regions => Region.All;
 
     /// <summary>Whether a character is a blank a language groups thousands by: the plain one, the one that does not break, its narrow form.</summary>
     internal static bool IsBlank(char c) => c is ' ' or '\u00A0' or '\u202F';
@@ -175,7 +232,7 @@ public sealed partial class Culture
             return false;
         // What begins with a letter other than a month's name or the currency is no number: the common case, decided fast.
         var first = span[0];
-        if (char.IsLetter(first) && !IsMonthStart(first) && !span.StartsWith(CurrencySymbol, StringComparison.Ordinal))
+        if (char.IsLetter(first) && !IsMonthStart(first) && !span.StartsWith(CurrencySymbol, StringComparison.Ordinal) && !HalfFirst)
             return false;
         if (TryParsePlain(span, out number) || TryParseFraction(span, out number))
             return true;
@@ -321,7 +378,7 @@ public sealed partial class Culture
                 else if (!seenDecimal)
                     shift++;
             }
-            else if (c == GroupSeparator && !seenDecimal)
+            else if (!seenDecimal && Groups(c))
             {
                 // A group separator stands after a digit that counts and before at least three more: "0.123" is no number in German.
                 if (digits == 0 || count == 0 || grouped && sinceGroup < 3)
@@ -428,8 +485,11 @@ public sealed partial class Culture
             return true;
         }
         var slash = text.IndexOf('/');
-        var blank = text.IndexOf(' ');
-        if (slash < 0 || blank < 0 || blank > slash)
+        if (slash < 0)
+            return false;
+        // Where blanks group thousands, the last one before the fraction parts it from the whole number: "1 000 1/2".
+        var blank = blankGroups ? text[..slash].LastIndexOf(' ') : text.IndexOf(' ');
+        if (blank < 0 || blank > slash)
             return false;
         var negative = text[0] == '-';
         var whole = text[(negative ? 1 : 0)..blank];
@@ -443,7 +503,7 @@ public sealed partial class Culture
         }
         else if (below.EndsWith(CurrencySymbol, StringComparison.Ordinal) && Words.CurrencyAfter)
             below = below[..^CurrencySymbol.Length].TrimEnd(' ');
-        if (!Whole(whole, GroupSeparator, out var wholeValue) || !Digits(above) || !Digits(below))
+        if (!Whole(whole, this, out var wholeValue) || !Digits(above) || !Digits(below))
             return false;
         var divisor = double.Parse(below, NumberStyles.None, CultureInfo.InvariantCulture);
         if (divisor == 0)
@@ -459,7 +519,7 @@ public sealed partial class Culture
         static bool Digits(ReadOnlySpan<char> part) => part.Length is > 0 and <= 15 && !part.ContainsAnyExceptInRange('0', '9');
 
         // Digits, with a separator of thousands before three or more of them ("1.000 1/2").
-        static bool Whole(ReadOnlySpan<char> part, char group, out double value)
+        static bool Whole(ReadOnlySpan<char> part, Culture culture, out double value)
         {
             value = 0;
             Span<char> digits = stackalloc char[part.Length];
@@ -471,7 +531,7 @@ public sealed partial class Culture
                     digits[count++] = c;
                     since++;
                 }
-                else if (c == group && count > 0 && (!grouped || since >= 3))
+                else if (culture.Groups(c) && count > 0 && (!grouped || since >= 3))
                     (since, grouped) = (0, true);
                 else
                     return false;
@@ -662,7 +722,7 @@ public sealed partial class Culture
     {
         if (a.Length == 0 || b.Length == 0)
             return a.Length.CompareTo(b.Length);
-        if (Simple(a) && Simple(b))
+        if (Simple(a) && Simple(b) && UsualOrder)
             return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
         (a, b) = (Written(a), Written(b));
         var (plainA, plainB) = (Plain(a), Plain(b));
@@ -700,13 +760,39 @@ public sealed partial class Culture
         }
     }
 
-    /// <summary>Letters of the Latin alphabet without accents, digits and blanks: their order by character is the alphabet's.</summary>
+    /// <summary>Letters of the Latin alphabet without accents, digits and blanks: their order by character is the alphabet's where <see cref="UsualOrder"/> says so.</summary>
     static bool Simple(string text)
     {
         foreach (var c in text)
         {
             if (!(char.IsAsciiLetterOrDigit(c) || c == ' '))
                 return false;
+        }
+        return true;
+    }
+
+    bool? usualOrder;
+
+    /// <summary>
+    /// Whether the region orders the letters of the Latin alphabet as English does. Czech has "ch" behind "h", Danish "aa"
+    /// behind "z", Estonian "z" behind "s": there even plain texts go by the region's alphabet, which Windows has it from
+    /// and Excel asks (not measured).
+    /// </summary>
+    bool UsualOrder => usualOrder ??= Region == null || IsUsual(compare);
+
+    static bool IsUsual(CompareInfo compare)
+    {
+        // Every pair of letters has to stand behind the one before it: "cg", "ch", "ci".
+        Span<char> before = ['a', 'a'], pair = ['a', 'a'];
+        for (var first = 'a'; first <= 'z'; first++)
+        {
+            for (var second = 'a'; second <= 'z'; second++)
+            {
+                (pair[0], pair[1]) = (first, second);
+                if (!(first == 'a' && second == 'a') && compare.Compare(before, pair, CompareOptions.IgnoreCase) >= 0)
+                    return false;
+                pair.CopyTo(before);
+            }
         }
         return true;
     }

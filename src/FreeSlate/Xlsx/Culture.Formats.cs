@@ -10,7 +10,12 @@ public sealed partial class Culture
     FormatWords? words;
 
     /// <summary>What the culture gives number formats.</summary>
-    internal FormatWords Words => words ??= FormatWords.Of(this);
+    internal FormatWords Words => words ??= RegionName switch
+    {
+        "en-US" => FormatWords.American(Language),
+        "de-DE" => FormatWords.German(Language),
+        _ => FormatWords.Of(Region!, Language),
+    };
 }
 
 /// <summary>The names a language writes dates with.</summary>
@@ -44,15 +49,15 @@ sealed class DateNames(string[] months, string[] shortMonths, string[] days, str
 /// What a culture gives number formats: how its Excel shows dates, which formats stand behind the built-in format
 /// numbers, and the notation its users write format codes in ("TT.MM.JJJJ", "#.##0,00", "Standard", "[Rot]").
 /// </summary>
-sealed class FormatWords
+sealed partial class FormatWords
 {
     public DateNames Names = DateNames.English;
 
     /// <summary>What a date code's slash shows, and what a colon shows.</summary>
     public string DateSeparator = "/", TimeSeparator = ":";
 
-    /// <summary>The system's long date and time, in the notation of files: what [$-F800] and [$-F400] show.</summary>
-    public string LongDate = "dddd, mmmm d, yyyy", LongTime = "h:mm:ss AM/PM";
+    /// <summary>The system's long date and time, in the notation of files: what [$-F800] and [$-F400] show; and its short time, which stands in the headers of pages.</summary>
+    public string LongDate = "dddd, mmmm d, yyyy", LongTime = "h:mm:ss AM/PM", ShortTime = "h:mm AM/PM";
 
     /// <summary>
     /// The formats behind the built-in format numbers, in the notation of files; a dollar sign stands for the currency
@@ -126,21 +131,26 @@ sealed class FormatWords
     /// <summary>The words of English (United States), the language of files.</summary>
     public static readonly FormatWords English = new();
 
-    public static FormatWords Of(Culture culture)
+    /// <summary>The formats of the United States; the width of columns and the margins are the language's Excel's (whether they go by the region is not measured).</summary>
+    public static FormatWords American(Language language) =>
+        language.Name == "en" ? English : new FormatWords { ColumnDigits = language.ColumnDigits, PageMargin = language.PageMargin };
+
+    /// <summary>The formats of Germany, measured.</summary>
+    public static FormatWords German(Language language)
     {
-        if (!culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase))
-            return English;
+        const string currency = "€";
         var words = new FormatWords();
         words.Names = DateNames.German;
         words.DateSeparator = ".";
-        words.ColumnDigits = 10;
-        words.PageMargin = 0.787401575;
+        words.ColumnDigits = language.ColumnDigits;
+        words.PageMargin = language.PageMargin;
         words.LongDate = "dddd, d. mmmm yyyy";
         words.LongTime = "hh:mm:ss";
+        words.ShortTime = "hh:mm";
         // Measured: "5 €" brings the currency format with red negative numbers, as Excel writes it into the file.
         words.CurrencyAfter = true;
-        words.EntryCurrency = $"#,##0\\ \"{culture.CurrencySymbol}\";[Red]\\-#,##0\\ \"{culture.CurrencySymbol}\"";
-        words.EntryCurrencyDecimals = $"#,##0.00\\ \"{culture.CurrencySymbol}\";[Red]\\-#,##0.00\\ \"{culture.CurrencySymbol}\"";
+        words.EntryCurrency = $"#,##0\\ \"{currency}\";[Red]\\-#,##0\\ \"{currency}\"";
+        words.EntryCurrencyDecimals = $"#,##0.00\\ \"{currency}\";[Red]\\-#,##0.00\\ \"{currency}\"";
         words.SpelledOut = [5, 6, 7, 8, 41, 42, 43, 44];
         foreach (var (id, code) in new (int, string)[]
                  {
@@ -155,8 +165,7 @@ sealed class FormatWords
                      (44, "_-* #,##0.00 $_-;-* #,##0.00 $_-;_-* \"-\"?? $_-;_-@_-"),
                  })
             words.BuiltIn[id] = code;
-        words.Notation = new Notation(',', '.', ".", "Standard", ["Schwarz", "Weiß", "Rot", "Grün", "Blau", "Gelb", "Magenta", "Zyan"], "Farbe",
-            year: 'j', month: 'm', day: 't', hour: 'h', minute: 'm', second: 's', monthIsUpper: true, currency: culture.CurrencySymbol);
+        words.Notation = new Notation(',', '.', ".", Language.German, currency);
         return words;
     }
 }

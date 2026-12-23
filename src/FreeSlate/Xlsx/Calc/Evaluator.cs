@@ -1220,10 +1220,10 @@ sealed partial class Evaluator
                 logical = false;
                 return true;
             case Kind.Text:
-                if (string.Equals(one.Text, Culture.TrueText, StringComparison.OrdinalIgnoreCase))
+                if (Culture.IsTrue(one.Text))
                     return logical = true;
                 logical = false;
-                if (string.Equals(one.Text, Culture.FalseText, StringComparison.OrdinalIgnoreCase))
+                if (Culture.IsFalse(one.Text))
                     return true;
                 failure = Value.BadValue;
                 return false;

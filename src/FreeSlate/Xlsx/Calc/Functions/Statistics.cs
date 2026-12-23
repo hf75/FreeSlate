@@ -67,9 +67,9 @@ readonly struct Criterion
         }
         if (calc.TryNumber(operand, out var number))
             return new Criterion(test, Kind.Number, number, operand, calc);
-        if (string.Equals(operand, calc.Culture.TrueText, StringComparison.OrdinalIgnoreCase))
+        if (calc.Culture.IsTrue(operand))
             return new Criterion(test, Kind.Logical, 1, null, calc);
-        if (string.Equals(operand, calc.Culture.FalseText, StringComparison.OrdinalIgnoreCase))
+        if (calc.Culture.IsFalse(operand))
             return new Criterion(test, Kind.Logical, 0, null, calc);
         if (operand[0] == '#')
         {

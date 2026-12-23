@@ -354,7 +354,7 @@ sealed class FormulaParser
         foreach (var candidate in CellErrors.All)
         {
             var name = syntax.Culture?.ErrorText(candidate) ?? candidate.Text();
-            if (name.Length > best && string.Compare(text, position, name, 0, name.Length, StringComparison.OrdinalIgnoreCase) == 0)
+            if (name.Length > best && position + name.Length <= text.Length && syntax.Same(text.AsSpan(position, name.Length), name))
                 (best, error) = (name.Length, candidate);
         }
         return best;
@@ -414,9 +414,9 @@ sealed class FormulaParser
                 while (at < text.Length && char.IsLetter(text[at]))
                     at++;
                 var word = text.AsSpan(start, at - start);
-                if (word.Equals(syntax.Culture?.TrueText ?? "TRUE", StringComparison.OrdinalIgnoreCase))
+                if (syntax.Same(word, syntax.Culture?.TrueText ?? "TRUE"))
                     (value, written) = (true, "TRUE");
-                else if (word.Equals(syntax.Culture?.FalseText ?? "FALSE", StringComparison.OrdinalIgnoreCase))
+                else if (syntax.Same(word, syntax.Culture?.FalseText ?? "FALSE"))
                     (value, written) = (false, "FALSE");
                 else
                     throw Error($"'{word}' cannot stand in an array constant");
@@ -715,9 +715,9 @@ sealed class FormulaParser
                     return new TableRefNode(word, Specifier(Brackets()));
             }
         }
-        if (word.Equals(syntax.Culture?.TrueText ?? "TRUE", StringComparison.OrdinalIgnoreCase))
+        if (syntax.Same(word, syntax.Culture?.TrueText ?? "TRUE"))
             return new LogicalNode(true, syntax.Culture == null ? word : "TRUE");
-        if (word.Equals(syntax.Culture?.FalseText ?? "FALSE", StringComparison.OrdinalIgnoreCase))
+        if (syntax.Same(word, syntax.Culture?.FalseText ?? "FALSE"))
             return new LogicalNode(false, syntax.Culture == null ? word : "FALSE");
         return new NameNode(null, word);
     }
@@ -935,7 +935,7 @@ sealed class FormulaParser
             var word = item.Trim(' ');
             foreach (var (theirs, english) in new[] { (local.TableAll, "#All"), (local.TableData, "#Data"), (local.TableHeaders, "#Headers"), (local.TableTotals, "#Totals"), (local.TableThisRow, "#This Row") })
             {
-                if (word.Equals(theirs, StringComparison.OrdinalIgnoreCase))
+                if (local.Language.Same(word, theirs))
                     return english;
             }
             return item.ToString();

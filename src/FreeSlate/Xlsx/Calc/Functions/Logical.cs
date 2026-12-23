@@ -350,9 +350,9 @@ static partial class Functions
                     tally.Add(false);
                     break;
                 case Kind.Text:
-                    if (string.Equals(value.Text, tally.Culture.TrueText, StringComparison.OrdinalIgnoreCase))
+                    if (tally.Culture.IsTrue(value.Text))
                         tally.Add(true);
-                    else if (string.Equals(value.Text, tally.Culture.FalseText, StringComparison.OrdinalIgnoreCase))
+                    else if (tally.Culture.IsFalse(value.Text))
                         tally.Add(false);
                     break;
                 case Kind.Error:

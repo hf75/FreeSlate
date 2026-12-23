@@ -78,15 +78,15 @@ public sealed partial class Culture
     internal CellValue ReadEntry(string text, bool date1904, int year, bool slashIsDate, out EntryShape shape, bool file = false)
     {
         shape = EntryShape.None;
-        if (text.Equals(TrueText, StringComparison.OrdinalIgnoreCase))
+        if (IsTrue(text))
             return CellValue.From(true);
-        if (text.Equals(FalseText, StringComparison.OrdinalIgnoreCase))
+        if (IsFalse(text))
             return CellValue.From(false);
         if (text.StartsWith('#'))
         {
             foreach (var error in Typable)
             {
-                if (text.Equals(ErrorText(error), StringComparison.OrdinalIgnoreCase))
+                if (Language.Same(text, ErrorText(error)))
                     return CellValue.From(error);
             }
             return CellValue.From(text);

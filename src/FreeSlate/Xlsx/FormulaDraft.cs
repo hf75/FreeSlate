@@ -396,7 +396,7 @@ public sealed class FormulaDraft
         foreach (var error in CellErrors.All)
         {
             var name = culture.ErrorText(error);
-            if (Text.AsSpan(start).StartsWith(name, StringComparison.OrdinalIgnoreCase))
+            if (culture.Language.Begins(Text.AsSpan(start), name))
             {
                 Add(FormulaTokenKind.Error, start, at = start + name.Length);
                 return;
@@ -549,7 +549,7 @@ public sealed class FormulaDraft
         {
             // Cells that are gone (Data!#REF!).
             var gone = culture.ErrorText(CellError.Reference);
-            if (first > start && Text.AsSpan(first).StartsWith(gone, StringComparison.OrdinalIgnoreCase))
+            if (first > start && culture.Language.Begins(Text.AsSpan(first), gone))
             {
                 Add(FormulaTokenKind.Error, start, at = first + gone.Length);
                 return;
@@ -560,7 +560,7 @@ public sealed class FormulaDraft
         }
         else if (at < Text.Length && Text[at] == '(')
             Add(FormulaTokenKind.Function, start, at);
-        else if (first == start && (name.Equals(culture.TrueText, StringComparison.OrdinalIgnoreCase) || name.Equals(culture.FalseText, StringComparison.OrdinalIgnoreCase)))
+        else if (first == start && (culture.IsTrue(name) || culture.IsFalse(name)))
             Add(FormulaTokenKind.Logical, start, at);
         else if (first == start && book.Names.Find(name, sheet) == null && book.Tables[name] is { } table)
             Add(FormulaTokenKind.Table, start, at, new SheetRange(table.Sheet, table.DataRange));
