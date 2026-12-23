@@ -35,9 +35,9 @@ static class PackageParts
 
     /// <summary>
     /// Adds a part a source part names by a relationship of a kind (the last segment of its type) with its content
-    /// type; the relationship's type in full where it is none of the format's own.
+    /// type; the relationship's type in full where it is none of the format's own. Gives the relationship's id.
     /// </summary>
-    public static void Add(OpcPackage package, Dictionary<string, byte[]?> parts, string source, string name, string kind, string contentType, string? type = null)
+    public static string Add(OpcPackage package, Dictionary<string, byte[]?> parts, string source, string name, string kind, string contentType, string? type = null)
     {
         var relationshipsPart = OpcPackage.RelationshipsPart(source);
         var relationships = Read(package, parts, relationshipsPart, () => new XDocument(new XElement(Relationships + "Relationships")));
@@ -60,6 +60,7 @@ static class PackageParts
         types.Root!.Elements(ContentTypes + "Override").Where(o => string.Equals((string?)o.Attribute("PartName"), name, StringComparison.OrdinalIgnoreCase)).Remove();
         types.Root.Add(new XElement(ContentTypes + "Override", new XAttribute("PartName", name), new XAttribute("ContentType", contentType)));
         parts[OpcPackage.ContentTypesPart] = Bytes(types);
+        return "rId" + number;
     }
 
     /// <summary>Gives a part another content type.</summary>

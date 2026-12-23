@@ -57,8 +57,9 @@ static class FormulaWriter
                 text.Append(shown == null ? logical.Text : shown.Logical(logical.Value));
                 break;
             case ErrorNode error:
-                if (shown != null && error.Text.StartsWith(error.Value.Text(), StringComparison.OrdinalIgnoreCase))
-                    text.Append(shown.ErrorText(error.Value)).Append(error.Text, error.Value.Text().Length, error.Text.Length - error.Value.Text().Length);
+                // A reference that lost its cells keeps its sheet: Data!#REF! is Data!#BEZUG! in German.
+                if (shown != null && error.Text.LastIndexOf(error.Value.Text(), StringComparison.OrdinalIgnoreCase) is >= 0 and var word)
+                    text.Append(error.Text, 0, word).Append(shown.ErrorText(error.Value)).Append(error.Text.AsSpan(word + error.Value.Text().Length));
                 else
                     text.Append(error.Text);
                 break;

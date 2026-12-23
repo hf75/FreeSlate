@@ -11,6 +11,7 @@ static class Duplicates
     {
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
+        Refusals.Unshared(sheet.Workbook);
         columns ??= [.. Enumerable.Range(range.Column, range.Columns)];
         if (columns.Count == 0 || columns.Any(c => c < range.Column || c > range.LastColumn))
             throw new ArgumentException("The columns compared must be some of the range's.", nameof(columns));

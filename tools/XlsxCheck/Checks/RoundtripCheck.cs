@@ -176,9 +176,12 @@ public static class RoundtripCheck
         // A workbook that gets its first shared text gets the part for it, named by the content types and the workbook's relationships.
         var added = after.PartNames.Where(p => !names.Contains(p)).ToList();
         var gained = added.Count > 0 && added.All(p => IsStrings(after, p));
+        // Digital signatures go with the first change, named by the content types and the relationships of the package.
+        static bool IsSignature(string part) => part.StartsWith("/_xmlsignatures/", StringComparison.OrdinalIgnoreCase);
+        var signed = names.Any(IsSignature);
         foreach (var part in names)
         {
-            if (sheets.Contains(part) || IsStrings(before, part) || NamesPeople(part))
+            if (sheets.Contains(part) || IsStrings(before, part) || NamesPeople(part) || signed && (IsSignature(part) ? !after.Exists(part) : part is "/_rels/.rels" or OpcPackage.ContentTypesPart))
                 continue;
             if (gained && (part.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) || part.EndsWith("[Content_Types].xml", StringComparison.Ordinal)))
                 continue;
