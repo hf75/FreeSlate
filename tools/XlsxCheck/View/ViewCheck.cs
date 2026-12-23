@@ -53,6 +53,9 @@ public static class ViewCheck
                     if (!File.Exists(file))
                         continue;
                     var window = new SheetWindow(book.Sheets[s - 1], Width, Height) { Zoom = zoom };
+                    // Excel looks for errors in its spare time: a picture taken before that has no green corners.
+                    using (var picture = SKBitmap.Decode(file))
+                        book.BackgroundChecking = Checked(picture, Corners(window));
                     var png = SkiaScene.Png(window.Paint());
                     if (keep)
                         File.WriteAllBytes(Path.ChangeExtension(file, ".ours.png"), png);
@@ -85,6 +88,16 @@ public static class ViewCheck
         Baseline.Update("view", results);
         return missed > 0 ? 1 : 0;
     }
+
+    /// <summary>A pixel each of the cells in a window that fail one of the error checks, green where they are marked: the second one in, as wide borders cover the first.</summary>
+    internal static List<(int X, int Y)> Corners(SheetWindow window) =>
+        [.. window.Sheet.ErrorMarks(window.Visible).Select(m => window.Bounds(window.Sheet.MergedRange(m.Cell.Row, m.Cell.Column) ?? new RangeRef(m.Cell)))
+            .Where(b => b is { Width: > 2, Height: > 2, X: >= 0, Y: >= 0 })
+            .Select(b => b!.Value).Select(b => b is { Width: > 6, Height: > 6 } ? ((int)b.X + 1, (int)b.Y + 1) : ((int)b.X, (int)b.Y)).Where(p => p.Item1 < Width && p.Item2 < Height)];
+
+    /// <summary>Whether a picture shows one of these corners green.</summary>
+    internal static bool Checked(SKBitmap picture, List<(int X, int Y)> corners) =>
+        corners.Exists(c => c.X < picture.Width && c.Y < picture.Height && picture.GetPixel(c.X, c.Y) is { Red: < 16, Green: > 112 and < 144, Blue: < 16 });
 
     /// <summary>Every visible cell and object, asked for at the middle of the place the window gives it.</summary>
     static (int Asked, List<string> Lost) Hits(SheetWindow window)

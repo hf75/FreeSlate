@@ -127,6 +127,22 @@ public sealed class NumberFormat
     /// <summary>The section for texts, null where the code has none.</summary>
     internal FormatSection? TextSection => text;
 
+    /// <summary>Whether a section for numbers has a sign of a kind: a percent sign, an exponent, the stroke of a fraction.</summary>
+    internal bool Has(TokenKind kind)
+    {
+        foreach (var section in numeric)
+        {
+            if (section.Kind != SectionKind.Number)
+                continue;
+            foreach (var token in section.Tokens)
+            {
+                if (token.Kind == kind)
+                    return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>Whether the format is General and nothing else.</summary>
     public bool IsGeneral { get; }
 

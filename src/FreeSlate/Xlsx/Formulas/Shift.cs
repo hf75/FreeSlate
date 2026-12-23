@@ -188,7 +188,25 @@ abstract class NodeRewriter
     /// <summary>What becomes of a defined name a formula uses; the name itself where it stays.</summary>
     protected virtual Node Named(NameNode node) => node;
 
+    /// <summary>What stands in place of a part of any kind, with all that is in it; null where its parts are looked at one by one.</summary>
+    protected virtual Node? Instead(Node node) => null;
+
+    /// <summary>Told of every part that is written anew because something in it changed, with what was made of it.</summary>
+    protected virtual void Changed(Node was, Node now)
+    {
+    }
+
     protected Node Visit(Node node)
+    {
+        if (Instead(node) is { } other)
+            return other;
+        var now = Parts(node);
+        if (!ReferenceEquals(now, node))
+            Changed(node, now);
+        return now;
+    }
+
+    Node Parts(Node node)
     {
         switch (node)
         {
@@ -251,7 +269,7 @@ abstract class NodeRewriter
     {
         var chain = new List<BinaryNode>();
         Node first = binary;
-        while (first is BinaryNode link)
+        while (first is BinaryNode link && (chain.Count == 0 || Instead(link) == null))
         {
             chain.Add(link);
             first = link.Left;
@@ -266,6 +284,8 @@ abstract class NodeRewriter
             {
                 left = new BinaryNode(link.Op, left, right, link.OpSpace) { Space = link.Space };
                 changed = true;
+                if (i > 0)
+                    Changed(link, left);
             }
             else
                 left = link;
@@ -395,7 +415,7 @@ sealed class ReferenceRewriter(Workbook book, CellEdit edit) : NodeRewriter
 
         var kind = node.Kind;
         if (fate == Fate.Moved && kind != RefKind.Cell)
-            kind = area.IsWholeRows ? RefKind.Rows : area.IsWholeColumns ? RefKind.Columns : RefKind.Area;
+            kind = area.IsWholeRows && left.Absolute == right.Absolute ? RefKind.Rows : area.IsWholeColumns && top.Absolute == bottom.Absolute ? RefKind.Columns : RefKind.Area;
         var made = new RefNode { Space = node.Space, Sheet = newPrefix, Kind = kind };
         (made.Row1, made.RowAbsolute1) = Value(top, area.Row, newRow);
         (made.Row2, made.RowAbsolute2) = Value(bottom, area.LastRow, newRow);

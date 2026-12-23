@@ -311,8 +311,7 @@ static partial class Functions
             // A parameter that may be left out is written in brackets; files give it a prefix of its own instead.
             var (name, optional) = written[i] switch
             {
-                NameNode { Sheet: null } plain when plain.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase)
-                    => (CellRef.TryParse(plain.Name.AsSpan(6), out var at) ? Evaluator.CellName(at.Row, at.Column) : plain.Name[6..], true),
+                NameNode { Sheet: null } plain when plain.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase) => (plain.Name[6..], true),
                 NameNode { Sheet: null } plain => (Evaluator.Parameter(plain.Name), false),
                 RefNode { Sheet: null, Kind: RefKind.Cell } cell => (e.CellName(cell), false),
                 TableRefNode { Table: null or "" } typed when typed.Specifier is ['[', .. var inner, ']'] && inner.Length > 0 && inner.AsSpan().IndexOfAny(" []#@,") < 0

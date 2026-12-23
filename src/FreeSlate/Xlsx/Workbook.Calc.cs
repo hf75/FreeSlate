@@ -129,6 +129,21 @@ public sealed partial class Workbook
     /// </summary>
     public bool FillTableFormulas { get; set; } = true;
 
+    /// <summary>
+    /// Which of Excel's error checks are made (File, Options, Formulas: error checking rules), the usual ones unless told
+    /// otherwise. It is a choice of the program for its user, as in Excel, and no file keeps it.
+    /// </summary>
+    public ErrorCheck ErrorChecks { get; set; } = ErrorCheck.Usual;
+
+    /// <summary>
+    /// Whether windows mark the cells that fail a check with a green corner (Excel's "Enable background error
+    /// checking"); <see cref="Worksheet.ErrorMarks(int, int)"/> and <see cref="Worksheet.NextError"/> tell of them either way.
+    /// </summary>
+    public bool BackgroundChecking { get; set; } = true;
+
+    /// <summary>Counts the calculations: what is worked out from the cells' values holds until the next.</summary>
+    internal int Calculations { get; private set; }
+
     /// <summary>The other workbooks formulas refer to, with the values the file keeps of their cells.</summary>
     internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup);
 
@@ -139,6 +154,7 @@ public sealed partial class Workbook
     public void Calculate()
     {
         Calculator.CalculateAll();
+        Calculations++;
         WidenTyped();
     }
 
@@ -152,6 +168,7 @@ public sealed partial class Workbook
     public void Recalculate()
     {
         Calculator.Recalculate();
+        Calculations++;
         WidenTyped();
     }
 

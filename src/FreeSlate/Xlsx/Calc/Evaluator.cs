@@ -167,6 +167,7 @@ sealed partial class Evaluator
         (PlaceRow, PlaceColumn, Placed, Unavailable, Unknown, Missing, nested) = (0, 0, false, false, false, null, false);
         (scope, lambdaDepth, nameDepth, root, slot) = (null, 0, 0, null, '\0');
         outermost.Clear();
+        Trace?.Clear();
     }
 
     /// <summary>Notes that the formula cannot be calculated; the value given back in its place does not matter.</summary>
@@ -215,6 +216,8 @@ sealed partial class Evaluator
                     {
                         var reference = ResultCells = value.Reference;
                         value = reference.IsSingleCell ? Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column) : ToArray(reference);
+                        if (Trace != null)
+                            Note(top, value, reference);
                     }
                     if (!value.IsArray)
                         return Finish(value);
@@ -243,7 +246,9 @@ sealed partial class Evaluator
     /// operands are treated; <paramref name="single"/> that the result will be cut to one value, which IF and CHOOSE
     /// want to know before they choose.
     /// </summary>
-    public Value Eval(Node node, State state, bool single = false)
+    public Value Eval(Node node, State state, bool single = false) => Trace == null ? Part(node, state, single) : Traced(node, state, single);
+
+    Value Part(Node node, State state, bool single)
     {
         switch (node)
         {
@@ -312,7 +317,7 @@ sealed partial class Evaluator
     }
 
     /// <summary>Whether a part names the cells a formula fills: A1# as users write it, ANCHORARRAY(A1) as files do.</summary>
-    static bool IsSpill(Node node) =>
+    internal static bool IsSpill(Node node) =>
         node is PostfixNode { Op: '#' }
         || node is FunctionNode { Arguments.Length: 1 } function && Functions.Plain(function.Name).Equals("ANCHORARRAY", StringComparison.OrdinalIgnoreCase);
 
@@ -490,6 +495,17 @@ sealed partial class Evaluator
         nested |= state != State.Scalar || child != State.Scalar || cls is not ('v' or 'x' or 'V' or 'B' or 'G');
         var value = Eval(node, child, single);
         nested = outer;
+        if (value.Kind is not (Kind.Reference or Kind.Array))
+            return value;
+        var taken = Taken(node, cls, state, written, value);
+        if (Trace != null)
+            Note(node, taken, value.IsReference && !taken.IsReference ? value.Reference : null);
+        return taken;
+    }
+
+    /// <summary>What an argument's class takes of the cells or the several values its part came to.</summary>
+    Value Taken(Node node, char cls, State state, Written written, in Value value)
+    {
         switch (value.Kind)
         {
             case Kind.Reference:
@@ -1023,6 +1039,9 @@ sealed partial class Evaluator
         }
         if (target.IsError)
             return target;
+        // A name of cells calls none (measured: =Total(1) with Total for =Data!$A$1:$A$5 is #REF!).
+        if (target.IsReference)
+            return Value.BadReference;
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);
@@ -1057,12 +1076,14 @@ sealed partial class Evaluator
         return args.Failed ? args.Failure : result;
     }
 
-    /// <summary>A value called with arguments: LAMBDA(x, x + 1)(5).</summary>
+    /// <summary>A value called with arguments: LAMBDA(x, x + 1)(5). Cells are none to call (measured: =A1(1), =(A1)(1) and =30:30(1) are #REF!).</summary>
     Value Call(CallNode node, State state)
     {
         var target = Eval(node.Target, state);
         if (target.IsError)
             return target;
+        if (target.IsReference)
+            return Value.BadReference;
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);

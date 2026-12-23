@@ -19,10 +19,11 @@ static class TypedFormula
     /// Reads a typed formula, with or without the equals sign in front. A function's parentheses left open at its end
     /// are closed, as Excel closes them where a user types the formula; not where it reads one from a file.
     /// </summary>
+    /// <param name="byNumbers">Whether the formula names its cells by numbers (R1C1, in the culture's letters).</param>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true)
+    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool byNumbers = false)
     {
-        var syntax = Syntax.Typed(culture);
+        var syntax = Syntax.Typed(culture, byNumbers);
         for (var added = 0; ; added++)
         {
             try
@@ -67,6 +68,23 @@ static class TypedFormula
         if (Functions.Find(name) is not { } known || known.Is(FunctionFlags.Foreign))
             return Newer.Contains(name) ? "_xlfn." + name.ToUpperInvariant() : name;
         return Sheets.Contains(known.Name) ? "_xlfn._xlws." + known.Name : Newer.Contains(known.Name) ? "_xlfn." + known.Name : known.Name;
+    }
+
+    /// <summary>
+    /// Whether a formula of the file's notation has a name for what are rows and columns by numbers to Excel (R1C1, RC,
+    /// R[1]), besides those LET and LAMBDA give.
+    /// </summary>
+    public static bool NamesNumbers(ParsedFormula formula)
+    {
+        try
+        {
+            new Rewriter(Culture.EnUS, _ => true, _ => false, _ => null, given => given, _ => 0, _ => null, () => null, false).Node(formula.Root);
+            return false;
+        }
+        catch (FormulaException e)
+        {
+            return e.ByNumbers;
+        }
     }
 
     /// <summary>
@@ -214,10 +232,10 @@ static class TypedFormula
                     return Function(function);
                 case CallNode call:
                     return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
-                case NameNode name when culture.IsByNumbers(name.Name):
-                    throw new FormulaException($"'{name.Name}' is no name but rows or columns by their numbers", 0);
                 case NameNode { Sheet: null } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
+                case NameNode name when culture.IsByNumbers(Unmarked(name.Name)):
+                    throw Numbers(Unmarked(name.Name));
                 case NameNode { Sheet: null } name when table(name.Name) is { } alone:
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
                 case TableRefNode reference:
@@ -233,6 +251,8 @@ static class TypedFormula
         TableRefNode Reference(TableRefNode reference)
         {
             Table named;
+            if (culture.IsByNumbers(reference.Table))
+                throw Numbers(reference.Table!);
             if (string.IsNullOrEmpty(reference.Table))
                 named = own() ?? throw new FormulaException($"'{reference.Specifier}' names a column of the cell's table, and the cell lies in none", 0);
             else if (table(reference.Table) is { } known)
@@ -251,12 +271,16 @@ static class TypedFormula
 
         /// <summary>
         /// A prefix of sheets as Excel writes it anew: with the capitals the sheets have, in quotes where the names need
-        /// them ('tabelle1'!A1 is Tabelle1!A1); null where it is written so, or names no sheet of the workbook.
+        /// them ('tabelle1'!A1 is Tabelle1!A1); null where it is written so. A sheet the workbook has not gets its
+        /// quotes too (measured: =R!R1C1 is ='R'!$A$1).
         /// </summary>
         SheetPrefix? Named(SheetPrefix prefix)
         {
-            if (prefix.First == null || sheet(prefix.First) is not { } first)
+            if (prefix.First == null)
                 return null;
+            if (sheet(prefix.First) is not { } first)
+                return checks && prefix.Last == null && prefix.Text == prefix.First && Culture.EnUS.SheetName(prefix.First) is var quoted && quoted != prefix.Text
+                    ? new SheetPrefix(quoted, null, prefix.First, null) : null;
             var last = prefix.Last == null ? null : sheet(prefix.Last);
             if (prefix.Last != null && last == null)
                 return null;
@@ -297,8 +321,13 @@ static class TypedFormula
             return double.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value != 0;
         }
 
+        static FormulaException Numbers(string name) => new($"'{name}' is no name but rows or columns by their numbers", 0) { ByNumbers = true };
+
         Node Function(FunctionNode function)
         {
+            // In A1 a row or column before parentheses is no function either (=R(1), =Z(1) and =Two!ZS(1) in German).
+            if (culture.IsByNumbers(Unmarked(function.Name.AsSpan(function.Name.LastIndexOf('!') + 1).ToString())) && !Given(function.Name))
+                throw Numbers(function.Name);
             var plain = Functions.Plain(function.Name);
             var arguments = function.Arguments;
             var mark = given.Count;
@@ -343,12 +372,18 @@ static class TypedFormula
                     rewritten[^1] = Node(arguments[^1]);
             }
             else
+            {
                 rewritten = Arguments(arguments);
+                // A function named alone is nothing a range could stand for (measured: =DCOUNTA(Base,"Name",A1:A2) is
+                // refused where nothing in the workbook is called Base).
+                if (checks && Functions.Find(plain) is { } known && rewritten.Where((n, i) => known.Class(i) is 'F' or 'G' && n is NameNode name && name.Name.StartsWith(Eta, StringComparison.Ordinal)).Any())
+                    throw new FormulaException("There's a problem with this formula.", 0);
+            }
             given.RemoveRange(mark, given.Count - mark);
             // A name LET or LAMBDA gave, called as a function, is that name; one of no function of Excel's is written as
             // the workbook has it (a host's function as given, another as first typed).
             var called = Given(function.Name) ? Parameter + Declared(function.Name)
-                : Functions.Find(plain) == null && !defined(function.Name) ? spelled(function.Name)
+                : Functions.Find(plain) == null && !defined(function.Name) ? function.Name[..^Unmarked(function.Name).Length] + spelled(Unmarked(function.Name))
                 : Stored(function.Name);
             return new FunctionNode(called, rewritten, function.CloseSpace) { Gaps = function.Gaps, Space = function.Space };
         }
@@ -362,12 +397,16 @@ static class TypedFormula
         }
 
         static NameNode Named(NameNode name) =>
-            new(null, name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name.Name : Parameter + name.Name) { Space = name.Space };
+            new(null, name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name.Name : Parameter + Unmarked(name.Name)) { Space = name.Space };
 
-        static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name[Parameter.Length..] : name;
+        static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name[Parameter.Length..] : Unmarked(name);
+
+        /// <summary>A name typed by numbers without the prefix files write before one that reads as a cell in A1 (_xlnm.A1).</summary>
+        static string Unmarked(string name) => FormulaWriter.CellName(name) ?? name;
 
         bool Given(string name)
         {
+            name = Unmarked(name);
             foreach (var one in given)
             {
                 if (one.Equals(name, StringComparison.OrdinalIgnoreCase))
@@ -382,6 +421,7 @@ static class TypedFormula
         /// </summary>
         string Declared(string name)
         {
+            name = Unmarked(name);
             for (var i = given.Count - 1; i >= 0; i--)
             {
                 if (given[i].Equals(name, StringComparison.OrdinalIgnoreCase))

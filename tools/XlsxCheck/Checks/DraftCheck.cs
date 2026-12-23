@@ -6,8 +6,8 @@ using FreeSlate.Xlsx.Formulas;
 namespace XlsxCheck.Checks;
 
 /// <summary>
-/// Reads the formulas of the corpus as a user types them, in English and in German, piece by piece, and holds the
-/// pieces against what the parser makes of the whole formula: they cover the text, every parenthesis has its partner,
+/// Reads the formulas of the corpus as a user types them, in English and in German, with cells named by letters and by
+/// numbers, piece by piece, and holds the pieces against what the parser makes of the whole formula: they cover the text, every parenthesis has its partner,
 /// the functions are as many, and the cells named are the same. Half of a formula has to be read too, and the four
 /// ways of the dollar signs name the same cells.
 /// </summary>
@@ -46,9 +46,10 @@ public static class DraftCheck
             }
             using (book)
             {
-                foreach (var culture in (Culture[])[Culture.EnUS, Culture.DeDE])
+                foreach (var (culture, style) in ((Culture, ReferenceStyle)[])[(Culture.EnUS, ReferenceStyle.A1), (Culture.DeDE, ReferenceStyle.A1), (Culture.EnUS, ReferenceStyle.R1C1), (Culture.DeDE, ReferenceStyle.R1C1)])
                 {
                     book.Culture = culture;
+                    book.ReferenceStyle = style;
                     var seen = new HashSet<string>();
                     foreach (var sheet in book.Sheets)
                     {
@@ -72,7 +73,7 @@ public static class DraftCheck
 
     static string? Fault(Worksheet sheet, int row, int column, string text, Culture culture, ref int pieces)
     {
-        if (FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(culture)) is not { } parsed)
+        if (FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(culture, sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1)) is not { } parsed)
             return null;
         var draft = sheet.Draft(row, column, text);
         Interlocked.Add(ref pieces, draft.Tokens.Count);

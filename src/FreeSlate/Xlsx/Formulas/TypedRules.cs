@@ -21,16 +21,10 @@ static class TypedRules
     {
         var waiting = new Stack<Node>();
         waiting.Push(root);
-        // Where LET or LAMBDA gives a name like a cell's, Excel takes no cell's reference with a dollar sign (measured:
-        // LET(A1,2,$A$1) is refused).
-        var (cellNamed, fixedCell) = (false, false);
         while (waiting.TryPop(out var node))
         {
             switch (node)
             {
-                case RefNode { Sheet: null, Kind: RefKind.Cell } cell when cell.RowAbsolute1 || cell.ColumnAbsolute1:
-                    fixedCell = true;
-                    break;
                 case FunctionNode function:
                     Function(function, waiting);
                     break;
@@ -65,11 +59,15 @@ static class TypedRules
             {
                 var let = plain.Equals("LET", StringComparison.OrdinalIgnoreCase);
                 for (var i = 0; i < given.Arguments.Length - 1; i += let ? 2 : 1)
-                    cellNamed |= given.Arguments[i] is RefNode;
+                {
+                    // A cell gives no name. Where it is one of A1, the formula is read by numbers instead, where A1 is a
+                    // name and every other cell of it one too (measured: =LET(A1,2,SUM(A1,B2)) is =LET(A1,2,SUM(A1,'B2'))
+                    // and #NAME?; =LET(A1,2,$A$1) and =LET(r1,1,r1) are refused, by numbers they are none either).
+                    if (given.Arguments[i] is RefNode)
+                        throw new FormulaException(Problem, 0);
+                }
             }
         }
-        if (cellNamed && fixedCell)
-            throw new FormulaException(Problem, 0);
     }
 
     static void Function(FunctionNode function, Stack<Node> waiting)

@@ -1,0 +1,915 @@
+# Cells of tables: values their validation does not allow (check 8, with 11 for what Validation.Value says) and
+# those unlike their column's formula (check 9).
+
+== validations outside of tables
+A1 "Kind"
+B1 "Value"
+A2 2
+A3 3
+A4 4
+A5 5
+A6 6
+A7 7
+A8 8
+A9 9
+A10 10
+A11 11
+A12 12
+A13 13
+A14 14
+A15 15
+A16 16
+A17 17
+A18 18
+A19 19
+A20 20
+A21 21
+A22 22
+A23 23
+A24 24
+A25 25
+A26 26
+A27 27
+A28 28
+A29 29
+A30 30
+D2 "x"
+D3 "y"
+B2 "c"
+B4 "a"
+B6 9
+B8 3
+B10 0
+B12 "abcd"
+B14 5
+B16 5
+B18 "c"
+B20 "x"
+B22 "abc"
+B26 "A"
+B28 =9
+B30 ="c"
+B2 list a,b
+B4 list a,b
+B6 valid 1|1|1|5
+B8 valid 1|1|1|5
+B10 valid 2|5|1
+B12 valid 6|8|3
+B14 valid 7|1|=FALSE
+B16 valid 4|5|=DATE(2020,1,1)
+B18 list =$D$2:$D$4
+B20 list =$D$2:$D$4
+B22 valid 1|1|1|5
+B24 valid 1|1|1|5
+B26 list a,b
+B28 valid 1|1|1|5
+B30 list a,b
+? A1:B30
+> B2:11 B6:11 B10:11 B12:11 B14:11 B16:11 B18:11 B22:11 B26:11 B28:11 B30:11
+
+== validations in a table
+A1 "Kind"
+B1 "Value"
+A2 2
+A3 3
+A4 4
+A5 5
+A6 6
+A7 7
+A8 8
+A9 9
+A10 10
+A11 11
+A12 12
+A13 13
+A14 14
+A15 15
+A16 16
+A17 17
+A18 18
+A19 19
+A20 20
+A21 21
+A22 22
+A23 23
+A24 24
+A25 25
+A26 26
+A27 27
+A28 28
+A29 29
+A30 30
+D2 "x"
+D3 "y"
+A1:B30 table EcValid
+B2 "c"
+B4 "a"
+B6 9
+B8 3
+B10 0
+B12 "abcd"
+B14 5
+B16 5
+B18 "c"
+B20 "x"
+B22 "abc"
+B26 "A"
+B28 =9
+B30 ="c"
+B2 list a,b
+B4 list a,b
+B6 valid 1|1|1|5
+B8 valid 1|1|1|5
+B10 valid 2|5|1
+B12 valid 6|8|3
+B14 valid 7|1|=FALSE
+B16 valid 4|5|=DATE(2020,1,1)
+B18 list =$D$2:$D$4
+B20 list =$D$2:$D$4
+B22 valid 1|1|1|5
+B24 valid 1|1|1|5
+B26 list a,b
+B28 valid 1|1|1|5
+B30 list a,b
+? A1:B30
+> B2:8,11 B6:8,11 B10:8,11 B12:8,11 B14:8,11 B16:8,11 B18:8,11 B22:8,11 B26:8,11 B28:8,11 B30:8,11
+
+== a calculated column: filled in one cell
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4162
+B2 =[@n]*2
+? A1:C10
+>
+
+== a calculated column: filled at once
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4170
+B2:B8 =[@n]*2
+? A1:C10
+>
+
+== a calculated column: one formula else
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4178
+B2:B8 =[@n]*2
+B5 =[@n]*3
+? A1:C10
+>
+
+== a calculated column: one value
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4187
+B2:B8 =[@n]*2
+B5 7
+? A1:C10
+> B5:9
+
+== a calculated column: one text
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4196
+B2:B8 =[@n]*2
+B5 "x"
+? A1:C10
+> B5:9
+
+== a calculated column: one blank
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4205
+B2:B8 =[@n]*2
+B5 clear
+? A1:C10
+>
+
+== a calculated column: two else
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4214
+B2:B8 =[@n]*2
+B5 =[@n]*3
+B6 =[@n]*3
+? A1:C10
+>
+
+== a calculated column: most else
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4224
+B2:B8 =[@n]*2
+B3:B8 =[@n]*3
+? A1:C10
+> B3:9 B4:9 B5:9 B6:9 B7:9 B8:9
+
+== a calculated column: first and last
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4233
+B2:B8 =[@n]*2
+B2 =[@n]*3
+B8 1
+? A1:C10
+> B8:9
+
+== a calculated column: with cells
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4243
+B2:B8 =A2*2
+B5 =A5*3
+B7 =A3*2
+? A1:C10
+> B7:9
+
+== a calculated column: the same formula written otherwise
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4253
+B2:B8 =[@n]*2
+B5 =A5*2
+? A1:C10
+>
+
+== a calculated column: filled cell by cell
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4262
+B2 =[@n]*2
+B3 =[@n]*2
+B4 =[@n]*2
+B5 =[@n]*2
+B6 =[@n]*2
+B7 =[@n]*2
+B8 =[@n]*2
+? A1:C10
+>
+
+== a calculated column: absolute
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4276
+B2:B8 =$A$2*2
+B5 =$A$3*2
+? A1:C10
+>
+
+== a calculated column: two columns
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4285
+B2:B8 =[@n]*2
+C2:C8 =[@n]*3
+C5 =[@n]*2
+B4 =[@n]*3
+? A1:C10
+>
+
+== a calculated column: values first
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4296
+B2 1
+B3 2
+B4:B8 =[@n]*2
+? A1:C10
+>
+
+== a calculated column: values first, then one formula
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4306
+B2 1
+B3 2
+B5 =[@n]*2
+? A1:C10
+>
+
+== a calculated column: with a sum of a part
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A8 5
+A1:C8 table EcColumn4316
+B2:B8 =SUM(A2:A3)
+C2:C8 =SUM([n])
+? A1:C10
+> B2:5 B3:5 B4:5 B5:5 B6:5 B7:5 B8:5,7
+
+== validations of a table, more
+A1 "h"
+B1 "k"
+C1 "m"
+A2:A9 5
+B2 "x"
+B4 0
+B5 "5"
+B6 2.5
+B7 TRUE
+B8 typed #NV
+C2 "abc"
+C3 3
+C4 "3"
+C5 "a"
+C6 " a"
+C7 "a "
+C8 "A"
+A1:C9 table VaTable
+A1 valid 1|1|1|5
+B2:B9 valid 1|1|1|5
+B3 noblank
+B9 noblank
+C2:C9 list a,3,b
+C9 noblank
+E2 "abc"
+E2 valid 1|1|1|5
+? A1:E10
+> A1:8,11 B2:8,11 C2:8,11 E2:11 B3:8,11 B4:8,11 B6:8,11 B7:8,11 B8:8,11 C8:8,11 B9:8,11 C9:8,11
+
+== validations of a table, formulas
+A1 "h"
+B1 "k"
+A2:A9 5
+B2:B9 7
+E1:E3 5
+E2 clear
+A1:B9 table VbTable
+B2 valid 7|1|=A2>9
+B3 valid 7|1|=A3<9
+B4 valid 7|1|=1/0
+B5 valid 7|1|="x"
+B6 valid 1|1|=$E$1|=$E$3
+B7 valid 1|1|=$E$2|=$E$3
+B8 valid 1|7|=$E$2
+B9 valid 3|1|5|8
+A2 valid 1|3|5
+A3 valid 1|4|5
+A4 valid 1|2|1|5
+A5 valid 5|1|0|0.5
+A6 valid 2|3|5.0
+A7 valid 0|1|1
+? A1:B9
+> refused:B4 B2:8,11 A3:8,11 A4:8,11 A5:8,11 B5:8,11 B6:8,11 B9:8,11
+~ refused:B4 a rule whose formula is in error now is taken
+
+== a calculated column: one formula else after an exception
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn1
+B2:B12 =[@n]*2
+B12 1
+B5 =[@n]*3
+? A1:C14
+> B5:9 B12:9
+
+== a calculated column: two formulas else
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn2
+B2:B12 =[@n]*2
+B5:B6 =[@n]*3
+? A1:C14
+> B5:9 B6:9
+
+== a calculated column: two formulas else, apart from each other
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn3
+B2:B12 =[@n]*2
+B12 1
+B5 =[@n]*3
+B7 =[@n]*3
+? A1:C14
+> B5:9 B7:9 B12:9
+
+== a calculated column: a longer formula with cells else
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn4
+B2:B12 =A2*2
+B12 1
+B5 =A5*3
+B7 =$A$7*2
+B9 =A8*2
+? A1:C14
+> B5:9 B7:9 B9:9 B12:9
+
+== a calculated column: no column formula, formulas unlike
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn5
+B2 1
+B3 =A3*2
+B4 =A4*3
+B5 =A5*2
+? A1:C14
+> B4:4
+
+== a calculated column: an array and a spelled value
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn6
+B2:B12 =[@n]*2
+B12 1
+B5 array =[@n]*2
+B7 ="x"
+B9 TRUE
+B10 typed #NV
+? A1:C14
+> B7:9 B9:9 B10:9 B12:9
+
+== a calculated column: the total row
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn7
+B2:B12 =[@n]*2
+B13 =SUM(B2:B12)
+B14 =SUM(B2:B11)
+? A1:C14
+>
+
+== a calculated column: unlocked and with errors
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn8
+B2:B12 =[@n]/0
+B12 1
+B5 locked 0
+B6 locked 0
+? A1:C14
+> B2:1 B3:1 B4:1 B5:1,6 B6:1,6 B7:1 B8:1 B9:1 B10:1 B11:1 B12:9
+
+== a calculated column: ranges left out in a table
+A1 "n"
+B1 "twice"
+C1 "three"
+A2:A12 5
+A1:C12 table EdColumn9
+C2:C12 5
+B2 =SUM(A2:A11)
+A14 =SUM(A2:A11)
+B14 =SUM(A3:A12)
+C14 =SUM(A2:A12)
+? A1:C14
+> B2:5 B3:5 B4:5 B6:7 B7:7 B8:7 B9:7 B10:7 B11:7 B12:7 A14:5 B14:5
+
+== validations of a table: rules that name empty cells
+A1 "h"
+B1 "k"
+C1 "m"
+A2:A28 5
+B2 7
+B3 7
+B4 7
+B5 7
+B6 7
+B7 7
+B8 7
+B9 7
+B10 7
+B11 7
+B12 7
+B13 7
+B14 7
+B15 7
+B16 7
+B17 7
+B18 7
+B19 7
+B20 7
+B21 7
+B22 7
+B23 "x"
+B24 "x"
+B25 7
+B26 7
+B27 7
+B28 7
+A1:C28 table VcTable
+E1 5
+E3 5
+E4 5
+B2 valid 1|1|=$E$2|=$E$3
+B3 valid 1|1|=$E$3|=$E$2
+B4 valid 1|1|1|=$E$2
+B5 valid 1|1|=$E$2|5
+B6 valid 1|3|=$E$2
+B7 valid 1|6|=$E$2
+B8 valid 1|1|=$E$2|=$E$3
+B8 noblank
+B9 valid 1|3|=$E$2
+B9 noblank
+B10 valid 7|1|=B10<$E$2
+B11 valid 7|1|=B11<$E$2
+B11 noblank
+B12 valid 7|1|=$E$2
+B13 valid 7|1|=$E$2
+B13 noblank
+B14 valid 7|1|=$E$2>9
+B15 valid 7|1|=AND(B15>9,A15>1)
+B16 valid 7|1|=SUM($E$1:$E$3)>50
+B17 valid 7|1|=$E$2+100<B17
+B18 valid 1|3|=$E$2+5
+B19 list =$E$1:$E$3
+B20 list =$E$1:$E$3
+B20 noblank
+B21 list =$E$3:$E$4
+B22 list =$E$2
+B23 valid 1|3|=$E$2
+B24 valid 1|1|=$E$2|=$E$3
+B25 valid 7|1|=ISBLANK($E$2)=FALSE
+B26 valid 7|1|=C26>1
+B27 valid 7|1|=$C27>1
+B27 noblank
+B28 valid 1|1|=SUM($E$2)|=SUM($E$3)
+? A1:C29
+> B8:8,11 B9:8,11 B11:8,11 B13:8,11 B15:8,11 B16:8,11 B19:8,11 B20:8,11 B21:8,11 B22:8,11 B23:8,11 B24:8,11 B27:8,11 B28:8,11
+
+== validations of a table: head and total
+A1 "h"
+B1 "k"
+A2:A5 5
+B2:B5 5
+A1:B5 table VdTable
+A6 =SUM(A2:A5)
+B6 =SUM(B2:B5)
+A1:B7 valid 1|1|1|3
+D1 "x"
+D1:E3 valid 1|1|1|3
+D2 7
+? A1:E8
+> A1:8,11 B1:8,11 D1:11 A2:8,11 B2:8,11 D2:11 A3:8,11 B3:8,11 A4:8,11 B4:8,11 A5:8,11 B5:8,11 A6:11 B6:11
+
+== validations of a table: formulas that name empty cells
+A1 "h"
+B1 "k"
+C1 "m"
+A2:A38 5
+B2 7
+B3 7
+B4 7
+B5 7
+B6 7
+B7 7
+B8 7
+B9 7
+B10 7
+B11 7
+B12 7
+B13 7
+B14 7
+B15 7
+B16 7
+B17 7
+B18 7
+B19 7
+B20 7
+B21 7
+B22 7
+B23 7
+B24 7
+B25 7
+B26 7
+B27 7
+B28 7
+B29 7
+B30 7
+B31 7
+B32 7
+B33 7
+B34 7
+B35 7
+B36 7
+B37 7
+B38 7
+A1:C38 table VeTable
+E1 5
+E3 5
+E5 =""
+E6 "a"
+ec_free name =$here!$E$2
+B2 valid 7|1|=IF(1,B2>9,$E$2>1)
+B3 valid 7|1|=IF($E$2>1,B3>9,FALSE)
+B4 valid 7|1|=AND(B4>9,$E$2>1)
+B5 valid 7|1|=AND(B5>9,$E$2)
+B6 valid 7|1|=OR(B6>9,$E$2="a")
+B7 valid 7|1|=SUM($E$2,B7)>50
+B8 valid 7|1|=MAX($E$2)>B8
+B9 valid 7|1|=COUNTIF($E$1:$E$3,B9)>0
+B10 valid 7|1|=COUNTIF($E$1:$E$3,$E$2)>9
+B11 valid 7|1|=LEN($E$2)>1
+B12 valid 7|1|=VLOOKUP(B12,$E$1:$E$3,1,0)>9
+B13 valid 7|1|=INDEX($E$1:$E$3,2)>B13
+B14 valid 7|1|=OFFSET($E$1,1,0)>B14
+B15 valid 7|1|=ec_free>B15
+B16 valid 7|1|=INDIRECT("E2")>B16
+B17 valid 7|1|=IFERROR(1/$E$2,FALSE)
+B18 valid 7|1|=SUM($E$2:$E$2)>5
+B19 valid 7|1|=SUMPRODUCT(($E$1:$E$3>9)*1)>0
+B20 valid 7|1|=$E$1:$E$3>9
+B21 valid 7|1|=(($E$2))>9
+B22 valid 7|1|=-$E$2>9
+B23 valid 7|1|=$E$2%>9
+B24 valid 7|1|=ISNUMBER($E$2)
+B25 valid 7|1|=NOT($E$2=0)
+B26 valid 7|1|=CHOOSE(1,FALSE,$E$2)
+B27 valid 7|1|=CHOOSE(1,FALSE,$E$2+1)
+B28 valid 7|1|=$E$5>B28
+B29 valid 7|1|=$E$6>B29
+B30 valid 7|1|=N($E$2)>9
+B31 valid 7|1|=T($E$2)="a"
+B32 valid 7|1|=ROW($E$2)>9
+B33 valid 7|1|=COUNTBLANK($E$2)>9
+B34 valid 7|1|=MATCH(B34,$E$2,0)>9
+B35 valid 7|1|=EXACT($E$2,"a")
+B36 valid 7|1|=$C3>9
+B37 valid 7|1|=SUMIF($E$1:$E$3,$E$2)>99
+B38 valid 7|1|=B38=$E$2
+? A1:C39
+> refused:B12 refused:B34 B5:8,11 B7:8,11 B8:8,11 B9:8,11 B13:8,11 B14:8,11 B16:8,11 B18:8,11 B19:8,11 B20:8,11 B26:8,11 B30:8,11 B31:8,11 B32:8,11 B33:8,11
+~ refused:B12 a rule whose formula is in error now is taken
+~ refused:B34 a rule whose formula is in error now is taken
+
+== validations of a table: kinds that name empty cells
+A1 "h"
+B1 "k"
+C1 "m"
+A2:A17 5
+B2 7
+B3 7
+B4 7
+B5 7
+B6 "abc"
+B7 "abc"
+B8 7.5
+B9 TRUE
+B10 typed #NV
+B11 -7
+B12 7
+B13 7
+B14 7
+B15 7
+B16 7
+B17 7
+A1:C17 table VfTable
+E1 5
+E3 5
+E5 =""
+ec_free2 name =$here!$E$2
+B2 valid 2|3|=$E$2
+B3 valid 4|3|=$E$2
+B4 valid 5|3|=$E$2
+B5 valid 6|3|=$E$2
+B6 valid 6|3|=$E$2
+B7 valid 2|3|=$E$2
+B8 valid 1|3|=$E$2
+B9 valid 1|3|=$E$2
+B10 valid 1|3|=$E$2
+B11 valid 4|3|=$E$2
+B12 valid 1|3|=ec_free2
+B13 valid 1|2|=$E$2|=$E$2
+B14 valid 1|3|=$E$2&""
+B15 valid 1|3|=$E$5
+B16 list =$E$2:$E$3
+B17 list =ec_free2
+? A1:C18
+> B7:8,11 B8:8,11 B10:8,11 B15:8,11 B16:8,11
+
+== validations of a table: names and kinds of arguments
+A1 "h"
+B1 "k"
+A2:A30 5
+B2:B30 7
+A1:B30 table VgTable
+E1 5
+E3 5
+E4 5
+E5 =""
+eg_free name =$here!$E$2
+eg_range name =$here!$E$1:$E$3
+eg_full name =$here!$E$3:$E$4
+eg_off name =OFFSET($here!$E$1,1,0)
+eg_name name =eg_free
+eg_calc name =$here!$E$2+1
+eg_blanktext name =$here!$E$5
+B2 valid 7|1|=SUM(eg_free)>50
+B3 valid 7|1|=SUM(eg_range)>50
+B4 valid 7|1|=eg_free
+B5 valid 7|1|=AND(FALSE,eg_free)
+B6 list =eg_range
+B7 list =eg_full
+B8 list =eg_off
+B9 list =eg_name
+B10 valid 7|1|=eg_name>B10
+B11 valid 7|1|=eg_calc>B11
+B12 valid 7|1|=IF($E$2,TRUE,FALSE)
+B13 valid 7|1|=IF(1,$E$2)
+B14 valid 7|1|=IF(1,$E$2,0)>9
+B15 valid 7|1|=SWITCH($E$2,0,FALSE,TRUE)
+B16 valid 7|1|=IFS($E$2,FALSE,TRUE,FALSE)
+B17 valid 7|1|=DAYS($E$2,1)>9
+B18 valid 7|1|=BIN2DEC($E$2)>9
+B19 valid 7|1|=EDATE($E$2,1)>999
+B20 valid 7|1|=@$E$2>9
+B21 list =INDIRECT("E1:E3")
+B22 list =OFFSET($E$1,0,0,3)
+B23 list =eg_blanktext
+B24 list =eg_range
+B24 noblank
+B25 valid 7|1|=XOR($E$2,FALSE)
+B26 valid 7|1|=Other!$B$9>9
+B27 valid 7|1|=ROUND($E$2,0)>9
+B28 valid 7|1|=BITAND($E$2,1)>9
+B29 valid 7|1|=XLOOKUP($E$2,$E$3:$E$4,$E$3:$E$4,0)>9
+B30 valid 7|1|=eg_range>9
+? B2:B30
+> B7:8,11 B13:8,11 B14:8,11 B18:8,11 B19:8,11 B20:8,11 B21:8,11 B22:8,11 B24:8,11 B25:8,11
+
+== validations of a table: kinds of values
+A1 "h"
+B1 "k"
+A2:A26 5
+B2 TRUE
+B3 TRUE
+B4 FALSE
+B5 TRUE
+B6 TRUE
+B7 TRUE
+B8 TRUE
+B9 -7
+B10 -7
+B11 1.5
+B12 TRUE
+B13 typed #NV
+B14 typed #NV
+B15 TRUE
+B16 TRUE
+B17 5
+B18 '5
+B19 typed #NV
+B20 1E+300
+B21 7.0000000001
+B22 '7
+B23 '
+B24 5
+B25 "x"
+B26 -7
+A1:B26 table VhTable
+B2 valid 1|1|0|5
+B3 valid 2|1|0|5
+B4 valid 2|1|0|5
+B5 valid 4|7|0
+B6 valid 5|7|0
+B7 valid 6|3|4
+B8 valid 6|3|1
+B9 valid 4|8|5
+B10 valid 5|8|0.5
+B11 valid 5|7|0
+B12 valid 1|1|5|9
+B13 valid 6|3|3
+B14 valid 7|1|=TRUE
+B15 list 1,2
+B16 list WAHR,x
+B17 list 5,6
+B18 list 5,6
+B19 list a,#NV
+B20 valid 1|7|0
+B21 valid 1|7|0
+B22 valid 1|7|0
+B23 valid 1|7|0
+B24 valid 7|1|="WAHR"
+B25 valid 6|3|1
+B26 valid 1|8|5
+? B2:B26
+> refused:B5 B2:8,11 B3:8,11 B4:8,11 B8:8,11 B12:8,11 B13:8,11 B15:8,11 B18:3 B21:8,11 B22:3,8,11 B23:8,11
+~ refused:B5 a rule that never holds is taken
+
+== validations of a table: names of cells with empty texts
+A1 "h"
+B1 "k"
+A2:A17 5
+B2:B17 7
+A1:B17 table ViTable
+E1 5
+E2 5
+E3 =""
+E4 '
+E5 5
+eh_formula name =$here!$E$3
+eh_typed name =$here!$E$4
+eh_mixed name =$here!$E$1:$E$3
+eh_half name =$here!$E$5:$E$6
+eh_filled name =$here!$E$1:$E$2
+B2 list =eh_formula
+B3 list =eh_typed
+B4 list =eh_mixed
+B5 valid 7|1|=eh_formula<B5
+B6 valid 7|1|=SUM(eh_mixed)>50
+B7 valid 1|3|=eh_formula
+B8 valid 7|1|=eh_typed<B8
+B9 valid 7|1|=$E$3<B9
+B10 valid 7|1|=$E$4<B10
+B11 valid 7|1|=LEN($E$3)>9
+B12 valid 7|1|=IF($E$6>1,1,0)
+B13 list =IF($E$6=1,$E$1:$E$2,$E$5)
+B14 valid 7|1|=SUM(eh_half)>50
+B15 valid 7|1|=SUM(eh_filled)>50
+B16 valid 7|1|=SUM($E$5:eh_half)>50
+B17 valid 7|1|=ROWS(eh_half)>50
+? B2:B17
+> refused:B16 B9:8,11 B10:8,11 B11:8,11 B15:8,11
+~ refused:B16 a rule whose formula is in error now is taken
+
+== validations of a table: limits that are texts or logical values
+A1 "h"
+B1 "k"
+A2:A30 5
+B2:B30 7
+B20 TRUE
+B21 TRUE
+B22 TRUE
+B23 TRUE
+A1:B30 table VjTable
+E5 =""
+E6 "x"
+E7 TRUE
+E8 =1>2
+E9 '9
+B2 valid 1|3|=$E$5
+B3 valid 1|4|=$E$5
+B4 valid 1|5|=$E$5
+B5 valid 1|6|=$E$5
+B6 valid 1|7|=$E$5
+B7 valid 1|8|=$E$5
+B8 valid 1|1|1|=$E$5
+B9 valid 1|2|1|=$E$5
+B10 valid 1|1|=$E$5|9
+B11 valid 1|2|=$E$5|9
+B12 valid 1|6|=$E$6
+B13 valid 1|5|=$E$6
+B14 valid 1|6|=$E$7
+B15 valid 1|5|=$E$7
+B16 valid 1|3|=$E$8
+B17 valid 1|6|=$E$8
+B18 valid 1|6|=$E$9
+B19 valid 1|5|=$E$9
+B20 valid 1|3|=$E$7
+B21 valid 1|7|=$E$7
+B22 valid 1|6|=$E$6
+B23 valid 1|3|=$E$8
+B24 valid 6|3|=$E$6
+B25 valid 6|6|=$E$6
+B26 valid 1|1|1|=$E$9
+? B2:B26
+> B2:8,11 B4:8,11 B6:8,11 B9:8,11 B10:8,11 B13:8,11 B15:8,11 B16:8,11 B19:8,11 B22:8,11 B23:8,11 B24:8,11

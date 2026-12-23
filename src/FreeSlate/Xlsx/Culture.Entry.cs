@@ -69,7 +69,8 @@ public sealed partial class Culture
     /// A number may have blanks around it, a date or a time only after it. A fraction alone ("1/2") is a date in
     /// cells of the general format or one of dates and times, a fraction in others. What reads as nothing else is
     /// the text as typed. The shape tells the format the notation brings; an exponent beyond what Excel keeps brings
-    /// the scientific format to the text it stays.
+    /// the scientific format to the text it stays. Digits of other scripts are read as they are; the formats they bring
+    /// in Excel to be shown so again ([$-2000401]0 for "\u0665") are none the engine shows anything by, and it brings none.
     /// </summary>
     /// <param name="file">
     /// Whether the text is read from a text file, as Excel opens a CSV file: the currency counts only where the culture
@@ -95,13 +96,14 @@ public sealed partial class Culture
         // A percentage of money is no number ("5%€", "€5%").
         if (span.Length is 0 or > 255 || span.Contains('%') && (span.Contains(CurrencySymbol, StringComparison.Ordinal) || file && span.Contains('€')))
             return CellValue.From(text);
+        span = OwnDigits(span);
         if (!slashIsDate && TryParseSlash(span, out var number, out shape))
             return CellValue.From(number);
         if (TryParsePlain(span, out number, out shape, file))
             return CellValue.From(number);
         if (shape == EntryShape.Scientific)
             return CellValue.From(text);
-        if (TryParseFraction(span, out number, out shape))
+        if (TryParseFraction(span, alone: false, out number, out shape))
             return CellValue.From(number);
         // A date or a time begins the text: after a blank it is none.
         if (text[0] != ' ' && TryParseDate(span, date1904, year, out number, out shape))
