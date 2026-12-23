@@ -30,6 +30,9 @@ sealed class QueryFields
     /// <summary>The number the next column gets.</summary>
     public int Next { get; init; } = 1;
 
+    /// <summary>Whether the last refresh put the names of the columns above the rows.</summary>
+    public bool Headers { get; init; } = true;
+
     /// <summary>The source's columns the user has taken out now; the part lists them with those of before.</summary>
     public List<string> Deleted { get; init; } = [];
 
@@ -38,7 +41,7 @@ sealed class QueryFields
     public static QueryFields Read(QueryTable owner)
     {
         var refresh = owner.Now.Elements().FirstOrDefault(e => e.Name.LocalName == "queryTableRefresh");
-        var made = new QueryFields { Next = Math.Max(1, Number(refresh, "nextId", 1)) };
+        var made = new QueryFields { Next = Math.Max(1, Number(refresh, "nextId", 1)), Headers = (string?)refresh?.Attribute("headersInLastRefresh") is not ("0" or "false") };
         foreach (var field in refresh?.Elements().FirstOrDefault(e => e.Name.LocalName == "queryTableFields")?.Elements() ?? [])
         {
             var numbers = (string?)field.Attribute("rowNumbers") is "1" or "true";

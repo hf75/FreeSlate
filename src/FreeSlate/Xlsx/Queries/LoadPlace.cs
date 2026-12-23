@@ -31,15 +31,26 @@ public sealed class LoadPlace
     /// <summary>
     /// A table that begins in a cell. What stands there makes room: rows and columns are put in as Excel puts them in.
     /// </summary>
+    /// <param name="cell">The cell of the first header ("B3").</param>
     /// <param name="name">The table's name; null for one after the query's or the connection's.</param>
+    public static LoadPlace Table(Worksheet sheet, string cell, string? name = null) => Table(sheet, CellRef.Parse(cell), name);
+
+    /// <inheritdoc cref="Table(Worksheet, string, string?)"/>
     public static LoadPlace Table(Worksheet sheet, CellRef cell, string? name = null) => new(Kinds.Table, Checked(sheet, cell), cell, name);
 
     /// <summary>A plain range that begins in a cell, as Excel had before there were tables; text files and pages can go nowhere else.</summary>
+    public static LoadPlace Range(Worksheet sheet, string cell) => Range(sheet, CellRef.Parse(cell));
+
+    /// <inheritdoc cref="Range(Worksheet, string)"/>
     public static LoadPlace Range(Worksheet sheet, CellRef cell) => new(Kinds.Range, Checked(sheet, cell), cell);
 
     /// <summary>A pivot table that begins in a cell and summarizes the rows, which no sheet shows.</summary>
     /// <param name="sheet">The sheet; null for a new one.</param>
+    /// <param name="cell">The cell the report begins in ("A3").</param>
     /// <param name="name">The pivot table's name; null for the next one free.</param>
+    public static LoadPlace PivotTable(Worksheet? sheet, string cell, string? name = null) => PivotTable(sheet, CellRef.Parse(cell), name);
+
+    /// <inheritdoc cref="PivotTable(Worksheet?, string, string?)"/>
     public static LoadPlace PivotTable(Worksheet? sheet, CellRef cell, string? name = null) => new(Kinds.PivotTable, sheet == null ? null : Checked(sheet, cell), cell, name);
 
     /// <summary>Nowhere: other queries use it. The tables a query filled are taken away.</summary>

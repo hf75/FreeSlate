@@ -23,19 +23,18 @@ public sealed partial class Query
     /// Evaluates the query and puts its rows into a place it did not fill before, as Excel's "Close &amp; Load To" does: a
     /// table, a range, a pivot table. The places it fills already stay; "connection only" takes its tables away.
     /// </summary>
-    /// <param name="place">Where the rows go.</param>
+    /// <param name="place">Where the rows go; null for a table on a sheet of its own (<see cref="LoadPlace.NewSheet"/>).</param>
     /// <param name="options">What to do beside; null for nothing.</param>
     /// <param name="cancel">Ends the evaluation: nothing is changed then.</param>
     /// <exception cref="InvalidOperationException">The query ends in an error or gives no columns, or the place has no room; the message says it.</exception>
-    public Task<RefreshResult> LoadAsync(LoadPlace place, RefreshOptions? options = null, CancellationToken cancel = default)
+    public Task<RefreshResult> LoadAsync(LoadPlace? place = null, RefreshOptions? options = null, CancellationToken cancel = default)
     {
-        ArgumentNullException.ThrowIfNull(place);
         _ = Now;
-        return Loading.Load(this, place, options, cancel);
+        return Loading.Load(this, place ?? LoadPlace.NewSheet, options, cancel);
     }
 
     /// <summary>Does what <see cref="LoadAsync"/> does and waits for it (in a browser only the other one works with sources that take their time).</summary>
-    public RefreshResult Load(LoadPlace place, RefreshOptions? options = null, CancellationToken cancel = default) => Refreshing.Wait(() => LoadAsync(place, options, cancel));
+    public RefreshResult Load(LoadPlace? place = null, RefreshOptions? options = null, CancellationToken cancel = default) => Refreshing.Wait(() => LoadAsync(place, options, cancel));
 
     /// <summary>What the query gave when it was loaded last.</summary>
     public QueryResult LastResult => Now.Metadata.Text(name, "ResultType") switch

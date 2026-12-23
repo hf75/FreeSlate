@@ -107,7 +107,7 @@ sealed class SourceCells
         SourceType.Date => "m/d/yyyy",
         SourceType.DateTime or SourceType.DateTimeZone => "m/d/yyyy h:mm",
         SourceType.Time => "[$-F400]h:mm:ss AM/PM",
-        SourceType.Duration => culture.Words.DateSeparator == "." ? "d/hh:mm:ss" : "d.hh:mm:ss",
+        SourceType.Duration => culture.Words.DateSeparator == '.' ? "d/hh:mm:ss" : "d.hh:mm:ss",
         _ => null,
     };
 }

@@ -55,16 +55,15 @@ static class RangeFill
         var range = new RangeRef(old.Row, first + left, old.LastRow, first + right);
 
         var count = Math.Min(source.Rows, Grid.Rows - old.Row - heads);
-        var formulas = query.FillFormulas ? Beside(sheet, range, heads) : 0;
+        var formulas = query.FillFormulas ? Beside(sheet, range, heads) : [];
         range = Lines(query, range, heads + Math.Max(count, 1), at != null);
-        Write(query, source, range, columns, first, heads, count, at != null);
-        if (formulas > 0)
-            GoOn(sheet, range, formulas, heads, old.LastRow);
-        Describe(query, source, columns, fields, byName, keep, own, formulas);
+        Write(query, source, range, columns, first, heads, count, at != null || !fields.Headers);
+        GoOn(sheet, range, formulas, heads, old.LastRow);
+        Describe(query, source, columns, fields, byName, keep, own, formulas.Count);
         query.Cells(range, hidden: false);
         if (query.FitColumns)
         {
-            source.Fit(sheet, range);
+            source.Fit(sheet, range with { LastColumn = range.LastColumn + formulas.Count });
             TableEditor.RowsByContent(sheet, range.Row, range.LastRow);
         }
         RangeEditor.Done(sheet.Workbook, [sheet]);
@@ -249,7 +248,7 @@ static class RangeFill
 
     /// <summary>Writes the names and the rows into the columns the source fills.</summary>
     /// <param name="first">The sheet's column of the first of the columns.</param>
-    /// <param name="made">Whether the range is filled for the first time: only then are the names bold.</param>
+    /// <param name="made">Whether the range had no names before: only then are they bold.</param>
     static void Write(QueryTable query, RangeSource source, RangeRef range, List<Line> columns, int first, int heads, int count, bool made)
     {
         var (sheet, styles) = (query.Sheet, query.Sheet.Workbook.Styles);
@@ -288,21 +287,28 @@ static class RangeFill
 
     // ---------------------------------------------------------------- formulas beside the range
 
-    /// <summary>How many columns right beside the range have a formula in the first row, up to the first that has none.</summary>
-    static int Beside(Worksheet sheet, RangeRef range, int heads)
+    /// <summary>The formulas in the first row of the columns right beside the range, up to the first column that has none.</summary>
+    static List<string> Beside(Worksheet sheet, RangeRef range, int heads)
     {
-        var count = 0;
-        while (range.LastColumn + 1 + count < Grid.Columns && sheet.HasFormula(range.Row + heads, range.LastColumn + 1 + count))
-            count++;
-        return count;
+        var formulas = new List<string>();
+        while (range.LastColumn + 1 + formulas.Count < Grid.Columns && sheet.Formula(range.Row + heads, range.LastColumn + 1 + formulas.Count) is { } text)
+            formulas.Add(text);
+        return formulas;
     }
 
-    /// <summary>Gives the formulas of the first row to all rows, and takes them away beside rows that are gone; no cell moves for it (measured).</summary>
-    static void GoOn(Worksheet sheet, RangeRef range, int columns, int heads, int oldLast)
+    /// <summary>
+    /// Gives the formulas of the first row to all rows, and takes them and their formats away beside rows that are gone; no
+    /// cell moves for it. Where the first row itself is gone, its formulas read as they did before (measured: =C4*2 beside a
+    /// range of four rows that has one left).
+    /// </summary>
+    static void GoOn(Worksheet sheet, RangeRef range, List<string> formulas, int heads, int oldLast)
     {
         var first = range.Row + heads;
-        for (var c = range.LastColumn + 1; c <= range.LastColumn + columns; c++)
+        for (var i = 0; i < formulas.Count; i++)
         {
+            var c = range.LastColumn + 1 + i;
+            if (first == range.LastRow && first < oldLast && sheet.Formula(first, c) != formulas[i])
+                sheet.SetFormula(first, c, formulas[i]);
             if (sheet.Formula(first, c) is not { } text)
                 continue;
             if (first < range.LastRow)
@@ -311,7 +317,7 @@ static class RangeFill
             for (var r = first + 1; r <= range.LastRow; r++)
                 Look(sheet, r, c, sheet.FormatIndex(first, c));
             if (oldLast > range.LastRow)
-                RangeEditor.Overwrite(sheet, new RangeRef(range.LastRow + 1, c, oldLast, c), CellClear.Contents);
+                RangeEditor.Overwrite(sheet, new RangeRef(range.LastRow + 1, c, oldLast, c), CellClear.All, notes: false);
         }
     }
 
