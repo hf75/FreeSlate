@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Pivot;
 using XlsxCheck.Excel;
 
 namespace XlsxCheck.Make;
@@ -57,7 +58,70 @@ public sealed partial class ToolWords : MakeWords
                 sheet.Scenarios.CreateSummary([.. line.Words.SelectMany(w => Ranges(w))]);
                 return true;
         }
-        return Edited(book, sheet, line);
+        return Edited(book, sheet, line) || Consolidated(book, sheet, line);
+    }
+
+    /// <summary>
+    /// rows A1 "Item" "Jan" / "Pens" 1 / "Ink" _ puts values in, row by row; consolidate A1 function=sum top=1 left=1
+    /// links=1 "Q1!A1:D4" "Q2!A1:D5" puts ranges together.
+    /// </summary>
+    static bool Consolidated(Workbook book, Worksheet sheet, MakeLine line)
+    {
+        switch (line.Op)
+        {
+            case "rows":
+                foreach (var (row, column, value) in Rows(line))
+                {
+                    if (value is string text && text.StartsWith('='))
+                        sheet.SetFormula(row, column, text);
+                    else
+                        sheet.SetValue(row, column, value is "" ? CellValue.Empty : Value(value));
+                }
+                book.Recalculate();
+                return true;
+            case "consolidate":
+                // Rows of links tell the workbook by its file, which the check calls so.
+                book.FileName ??= "Book.xlsx";
+                sheet.Consolidate(line[0], [.. line.Words.Skip(1)], FunctionOf(line), line.Flag("top") ?? false, line.Flag("left") ?? false, line.Flag("links") ?? false);
+                book.Recalculate();
+                return true;
+        }
+        return false;
+    }
+
+    static IEnumerable<(int Row, int Column, object Value)> Rows(MakeLine line)
+    {
+        var start = RangeRef.Parse(line[0]);
+        var (row, column) = (start.Row, start.Column);
+        for (var i = 1; i < line.Words.Count; i++)
+        {
+            if (!line.Quoted.Contains(i) && line[i] == "/")
+                (row, column) = (row + 1, start.Column);
+            else if (!line.Quoted.Contains(i) && line[i] == "_")
+                column++;
+            else
+                yield return (row, column++, Plain(line, i));
+        }
+    }
+
+    /// <summary>The functions as files name them, with Excel's numbers for them.</summary>
+    static readonly (string Name, PivotFunction Function, int Number)[] functions =
+    [
+        ("sum", PivotFunction.Sum, -4157), ("count", PivotFunction.Count, -4112), ("average", PivotFunction.Average, -4106), ("max", PivotFunction.Max, -4136),
+        ("min", PivotFunction.Min, -4139), ("product", PivotFunction.Product, -4149), ("countNums", PivotFunction.CountNumbers, -4113), ("stdDev", PivotFunction.StdDev, -4155),
+        ("stdDevp", PivotFunction.StdDevP, -4156), ("var", PivotFunction.Var, -4164), ("varp", PivotFunction.VarP, -4165),
+    ];
+
+    static PivotFunction FunctionOf(MakeLine line) => functions.First(f => f.Name == (line.Get("function") ?? "sum")).Function;
+
+    /// <summary>A source as Excel's Consolidate takes it: in rows and columns by their numbers.</summary>
+    static string Numbered(string source)
+    {
+        var at = source.LastIndexOf('!') + 1;
+        if (!RangeRef.TryParse(source[at..], out var range))
+            return source;
+        var cells = range.Rows == Grid.Rows ? $"C{range.Column + 1}:C{range.LastColumn + 1}" : range.IsSingleCell ? $"R{range.Row + 1}C{range.Column + 1}" : $"R{range.Row + 1}C{range.Column + 1}:R{range.LastRow + 1}C{range.LastColumn + 1}";
+        return source[..at] + cells;
     }
 
     /// <summary>Edits, to see what follows them: insert-lines 1:2, delete-lines C:C, move-cells B2 D9, rename-sheet "New", copy-sheet Data, delete-sheet Data.</summary>
@@ -81,7 +145,8 @@ public sealed partial class ToolWords : MakeWords
                 book.RenameSheet(sheet, line[0]);
                 return true;
             case "copy-sheet":
-                book.CopySheet(sheet, before: sheet);
+                // Excel shows a copy at once.
+                book.CopySheet(sheet, before: sheet).Activate();
                 return true;
             case "delete-sheet":
                 book.DeleteSheet(book.Sheet(line[0])!);
@@ -162,6 +227,23 @@ public sealed partial class ToolWords : MakeWords
                 });
                 return true;
         }
+        switch (line.Op)
+        {
+            case "rows":
+                foreach (var (row, column, value) in Rows(line))
+                {
+                    if (value is string text && text.StartsWith('='))
+                        sheet.Cells[row + 1, column + 1].Formula2 = text;
+                    else
+                        sheet.Cells[row + 1, column + 1].Value2 = value;
+                }
+                return true;
+            case "consolidate":
+                Calculated(() => ExcelSession.Call((object)Range(0), "Consolidate",
+                    [("Sources", line.Words.Skip(1).Select(s => (object)Numbered(s)).ToArray()), ("Function", functions.First(f => f.Name == (line.Get("function") ?? "sum")).Number),
+                     ("TopRow", line.Flag("top") ?? false), ("LeftColumn", line.Flag("left") ?? false), ("CreateLinks", line.Flag("links") ?? false)]));
+                return true;
+        }
         return EditedExcel(book, sheet, line);
     }
 
@@ -197,7 +279,7 @@ public sealed partial class ToolWords : MakeWords
         var facts = new List<string>();
         foreach (var (name, root) in sheets)
             facts.AddRange(Children(root, "scenarios").SelectMany(ScenarioFacts).Select(f => $"{name}: {f}"));
-        if (facts.Count > 0)
+        if (facts.Count > 0 || sheets.Any(s => s.Root.Elements().Any(e => e.Name.LocalName is "dataConsolidate" or "customSheetViews")))
             facts.AddRange(Cells(file, sheets));
         return facts;
     }

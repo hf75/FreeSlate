@@ -23,7 +23,7 @@ public sealed partial class Worksheet
         }
     }
 
-    double FileWidth(int pixels) => Math.Truncate((double)pixels / Digit * 256) / 256;
+    internal double FileWidth(int pixels) => Math.Truncate((double)pixels / Digit * 256) / 256;
 
     /// <summary>The pixels of a digit of the default font, in which widths are counted.</summary>
     int Digit

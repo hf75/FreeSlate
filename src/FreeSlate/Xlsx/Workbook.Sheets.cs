@@ -115,6 +115,7 @@ public sealed partial class Workbook
         SheetEdits.Names(this, Names, rewriter);
         SheetEdits.Charts(this, rewriter);
         SheetEdits.PivotSources(this, sheet.Name, name);
+        Consolidator.Renamed(this, sheet.Name, name);
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();

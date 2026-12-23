@@ -1,0 +1,4458 @@
+# Excel 16.0.20625
+== functions	EC83E8F0B9A9
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+Sum: cell A1 filled number 2
+Sum: cell B1 filled number 2
+Sum: cell C1 filled number 2
+Sum: cell A2 filled number 2
+Sum: cell B2 filled number 3
+Sum: cell C2 filled number 2
+Sum: cell A3 filled number 2
+Sum: cell B3 filled number 3
+Sum: cell C3 filled number 3
+Sum: cell A4 filled number 3
+Sum: cell B4 filled number 3
+Sum: cell C4 filled number 3
+Sum: cell A7 filled number 2
+Sum: cell B7 filled number 2
+Sum: cell C7 filled number 2
+Sum: cell A8 filled number 2
+Sum: cell B8 filled number 3
+Sum: cell C8 filled number 2
+Sum: cell A9 filled number 2
+Sum: cell B9 filled number 2
+Sum: cell C9 filled number 2
+Sum: cell A10 filled number 3
+Sum: cell B10 filled number 3
+Sum: cell C10 filled number 3
+Sum: cell A13 filled number 2
+Sum: cell B13 filled number 2
+Sum: cell C13 filled number 2
+Sum: cell A14 filled number 2
+Sum: cell B14 filled number 3
+Sum: cell C14 filled number 2
+Sum: cell A15 filled number 2
+Sum: cell B15 filled number 3
+Sum: cell C15 filled number 3
+Sum: cell A16 filled number 3
+Sum: cell B16 filled number 3
+Sum: cell C16 filled number 3
+Sum: cell A19 filled number 2
+Sum: cell B19 filled number 2
+Sum: cell C19 filled number 2
+Sum: cell A20 filled number 2
+Sum: cell B20 filled number 3
+Sum: cell C20 filled number 2
+Sum: cell A21 filled number 2
+Sum: cell B21 filled number 3
+Sum: cell C21 filled number 3
+Sum: cell A22 filled number 3
+Sum: cell B22 filled number 3
+Sum: cell C22 filled number 3
+Sum: cell A25 filled number 2
+Sum: cell B25 filled number 2
+Sum: cell C25 filled number 2
+Sum: cell A26 filled number 2
+Sum: cell B26 filled number 3
+Sum: cell C26 filled number 2
+Sum: cell A27 filled number 2
+Sum: cell B27 filled number 3
+Sum: cell C27 filled number 3
+Sum: cell A28 filled number 3
+Sum: cell B28 filled number 3
+Sum: cell C28 filled number 3
+Sum: cell A31 filled number 2
+Sum: cell B31 filled number 2
+Sum: cell C31 filled number 2
+Sum: cell A32 filled number 2
+Sum: cell B32 filled number 3
+Sum: cell C32 filled number 2
+Sum: cell A33 filled number 2
+Sum: cell B33 filled number 3
+Sum: cell C33 filled number 3
+Sum: cell A34 filled number 3
+Sum: cell B34 filled number 3
+Sum: cell C34 filled number 3
+Sum: cell A37 filled number 2
+Sum: cell B37 filled number 2
+Sum: cell C37 filled number 2
+Sum: cell A38 filled number 2
+Sum: cell B38 filled number 3
+Sum: cell C38 filled number 2
+Sum: cell A39 filled number 2
+Sum: cell B39 filled number 3
+Sum: cell C39 filled number 3
+Sum: cell A40 filled number 3
+Sum: cell B40 filled number 3
+Sum: cell C40 filled number 3
+Sum: cell A43 filled number 2
+Sum: cell B43 filled number 2
+Sum: cell C43 filled number 2
+Sum: cell A44 filled number 2
+Sum: cell B44 filled number 3
+Sum: cell C44 filled number 2
+Sum: cell A45 filled number 2
+Sum: cell B45 filled number 3
+Sum: cell C45 filled number 3
+Sum: cell A46 filled number 3
+Sum: cell B46 filled number 3
+Sum: cell C46 filled number 3
+Sum: cell A49 filled number 2
+Sum: cell B49 filled number 2
+Sum: cell C49 filled number 2
+Sum: cell A50 filled number 2
+Sum: cell B50 filled number 3
+Sum: cell C50 filled number 2
+Sum: cell A51 filled number 2
+Sum: cell B51 filled number 3
+Sum: cell C51 filled number 3
+Sum: cell A52 filled number 3
+Sum: cell B52 filled number 3
+Sum: cell C52 filled number 3
+Sum: cell A55 filled number 2
+Sum: cell B55 filled number 2
+Sum: cell C55 filled number 2
+Sum: cell A56 filled number 2
+Sum: cell B56 filled number 3
+Sum: cell C56 filled number 2
+Sum: cell A57 filled number 2
+Sum: cell B57 filled number 3
+Sum: cell C57 filled number 3
+Sum: cell A58 filled number 3
+Sum: cell B58 filled number 3
+Sum: cell C58 filled number 3
+Sum: cell A61 filled number 2
+Sum: cell B61 filled number 2
+Sum: cell C61 filled number 2
+Sum: cell A62 filled number 2
+Sum: cell B62 filled number 3
+Sum: cell C62 filled number 2
+Sum: cell A63 filled number 2
+Sum: cell B63 filled number 3
+Sum: cell C63 filled number 3
+Sum: cell A64 filled number 3
+Sum: cell B64 filled number 3
+Sum: cell C64 filled number 3
+Sum: <dataConsolidate function=varp><dataRefs><dataRef ref=B2:D4 sheet=Q1/><dataRef ref=B2:D5 sheet=Q2/></dataRefs></dataConsolidate>
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value A1 11
+Sum: value B1 22
+Sum: value C1 33
+Sum: value A2 44
+Sum: value B2 50
+Sum: value C2 66
+Sum: value A3 77
+Sum: value B3 80
+Sum: value C3 90
+Sum: value A4 100
+Sum: value B4 200
+Sum: value C4 300
+Sum: value A7 2
+Sum: value B7 2
+Sum: value C7 2
+Sum: value A8 2
+Sum: value B8 1
+Sum: value C8 2
+Sum: value A9 2
+Sum: value B9 2
+Sum: value C9 2
+Sum: value A10 1
+Sum: value B10 1
+Sum: value C10 1
+Sum: value A13 5.5
+Sum: value B13 11
+Sum: value C13 16.5
+Sum: value A14 22
+Sum: value B14 50
+Sum: value C14 33
+Sum: value A15 38.5
+Sum: value B15 80
+Sum: value C15 90
+Sum: value A16 100
+Sum: value B16 200
+Sum: value C16 300
+Sum: value A19 10
+Sum: value B19 20
+Sum: value C19 30
+Sum: value A20 40
+Sum: value B20 50
+Sum: value C20 60
+Sum: value A21 70
+Sum: value B21 80
+Sum: value C21 90
+Sum: value A22 100
+Sum: value B22 200
+Sum: value C22 300
+Sum: value A25 1
+Sum: value B25 2
+Sum: value C25 3
+Sum: value A26 4
+Sum: value B26 50
+Sum: value C26 6
+Sum: value A27 7
+Sum: value B27 80
+Sum: value C27 90
+Sum: value A28 100
+Sum: value B28 200
+Sum: value C28 300
+Sum: value A31 10
+Sum: value B31 40
+Sum: value C31 90
+Sum: value A32 160
+Sum: value B32 50
+Sum: value C32 360
+Sum: value A33 490
+Sum: value B33 80
+Sum: value C33 90
+Sum: value A34 100
+Sum: value B34 200
+Sum: value C34 300
+Sum: value A37 2
+Sum: value B37 2
+Sum: value C37 2
+Sum: value A38 2
+Sum: value B38 1
+Sum: value C38 2
+Sum: value A39 2
+Sum: value B39 1
+Sum: value C39 1
+Sum: value A40 1
+Sum: value B40 1
+Sum: value C40 1
+Sum: value A43 6.36396103068
+Sum: value B43 12.7279220614
+Sum: value C43 19.091883092
+Sum: value A44 25.4558441227
+Sum: value B44 #DIV/0!
+Sum: value C44 38.1837661841
+Sum: value A45 44.5477272148
+Sum: value B45 #DIV/0!
+Sum: value C45 #DIV/0!
+Sum: value A46 #DIV/0!
+Sum: value B46 #DIV/0!
+Sum: value C46 #DIV/0!
+Sum: value A49 4.5
+Sum: value B49 9
+Sum: value C49 13.5
+Sum: value A50 18
+Sum: value B50 0
+Sum: value C50 27
+Sum: value A51 31.5
+Sum: value B51 0
+Sum: value C51 0
+Sum: value A52 0
+Sum: value B52 0
+Sum: value C52 0
+Sum: value A55 40.5
+Sum: value B55 162
+Sum: value C55 364.5
+Sum: value A56 648
+Sum: value B56 #DIV/0!
+Sum: value C56 1458
+Sum: value A57 1984.5
+Sum: value B57 #DIV/0!
+Sum: value C57 #DIV/0!
+Sum: value A58 #DIV/0!
+Sum: value B58 #DIV/0!
+Sum: value C58 #DIV/0!
+Sum: value A61 20.25
+Sum: value B61 81
+Sum: value C61 182.25
+Sum: value A62 324
+Sum: value B62 0
+Sum: value C62 729
+Sum: value A63 992.25
+Sum: value B63 0
+Sum: value C63 0
+Sum: value A64 0
+Sum: value B64 0
+Sum: value C64 0
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+== labels	6F1D1C2EA4FA
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+Sum: cell B1 filled
+Sum: cell C1 filled
+Sum: cell D1 filled
+Sum: cell E1 filled
+Sum: cell A2 filled
+Sum: cell B2 filled number 3
+Sum: cell C2 filled number 3
+Sum: cell D2 filled number 3
+Sum: cell A3 filled
+Sum: cell C3 filled
+Sum: cell A4 filled
+Sum: cell B4 filled number 3
+Sum: cell C4 filled number 2
+Sum: cell D4 filled number 2
+Sum: cell E4 filled number 2
+Sum: cell A5 filled
+Sum: cell B5 filled number 3
+Sum: cell C5 filled number 2
+Sum: cell D5 filled number 3
+Sum: cell E5 filled number 2
+Sum: cell A6 filled
+Sum: cell C6 filled number 2
+Sum: cell B10 filled
+Sum: cell C10 filled
+Sum: cell D10 filled
+Sum: cell E10 filled
+Sum: cell A11 filled
+Sum: cell B11 filled number 3
+Sum: cell C11 filled number 3
+Sum: cell D11 filled number 3
+Sum: cell A12 filled
+Sum: cell C12 filled
+Sum: cell A13 filled
+Sum: cell B13 filled number 3
+Sum: cell C13 filled number 2
+Sum: cell D13 filled number 2
+Sum: cell E13 filled number 2
+Sum: cell A14 filled
+Sum: cell B14 filled number 3
+Sum: cell C14 filled number 2
+Sum: cell D14 filled number 3
+Sum: cell E14 filled number 2
+Sum: cell A15 filled
+Sum: cell C15 filled number 2
+Sum: cell A20 filled
+Sum: cell A21 filled
+Sum: cell B21 filled number 3
+Sum: cell C21 filled number 3
+Sum: cell D21 filled number 3
+Sum: cell A22 filled
+Sum: cell A23 filled
+Sum: cell B23 filled
+Sum: cell A24 filled
+Sum: cell B24 filled number 2
+Sum: cell C24 filled number 2
+Sum: cell D24 filled number 2
+Sum: cell A25 filled
+Sum: cell B25 filled number 2
+Sum: cell C25 filled number 3
+Sum: cell D25 filled number 2
+Sum: cell A26 filled
+Sum: cell B26 filled number 2
+Sum: cell A30 filled
+Sum: cell B30 filled
+Sum: cell C30 filled
+Sum: cell D30 filled
+Sum: cell E30 filled
+Sum: cell F30 filled
+Sum: cell B31 filled number 3
+Sum: cell D31 filled number 2
+Sum: cell E31 filled number 2
+Sum: cell F31 filled number 2
+Sum: cell B32 filled number 3
+Sum: cell D32 filled number 2
+Sum: cell E32 filled number 3
+Sum: cell F32 filled number 2
+Sum: cell B33 filled number 3
+Sum: cell D33 filled number 2
+Sum: cell E33 filled number 3
+Sum: cell B34 filled number 3
+Sum: cell D34 filled number 3
+Sum: cell E34 filled number 3
+Sum: cell B40 filled
+Sum: cell C40 filled
+Sum: cell D40 filled
+Sum: cell E40 filled
+Sum: cell A41 filled
+Sum: cell B41 filled number 3
+Sum: cell C41 filled number 3
+Sum: cell D41 filled number 3
+Sum: cell A42 filled
+Sum: cell C42 filled
+Sum: cell A43 filled
+Sum: cell B43 filled number 3
+Sum: cell C43 filled number 2
+Sum: cell D43 filled number 2
+Sum: cell E43 filled number 2
+Sum: cell A44 filled
+Sum: cell B44 filled number 3
+Sum: cell C44 filled number 2
+Sum: cell D44 filled number 3
+Sum: cell E44 filled number 2
+Sum: cell A45 filled
+Sum: cell C45 filled number 2
+Sum: cell B50 filled
+Sum: cell C50 filled
+Sum: cell D50 filled
+Sum: cell E50 filled
+Sum: cell A51 filled
+Sum: cell B51 filled number 3
+Sum: cell C51 filled number 2
+Sum: cell D51 filled number 2
+Sum: cell E51 filled number 2
+Sum: cell A52 filled
+Sum: cell B52 filled number 3
+Sum: cell C52 filled number 2
+Sum: cell D52 filled number 3
+Sum: cell E52 filled number 2
+Sum: cell A53 filled
+Sum: cell C53 filled number 2
+Sum: cell B60 filled
+Sum: cell C60 filled
+Sum: cell A61 filled
+Sum: cell B61 filled number 2
+Sum: cell C61 filled number 2
+Sum: cell A62 filled
+Sum: cell B62 filled number 2
+Sum: cell C62 filled number 3
+Sum: cell B70 filled
+Sum: cell C70 filled
+Sum: cell A71 filled
+Sum: cell B71 filled number 3
+Sum: cell C71 filled number 3
+Sum: cell A72 filled
+Sum: cell B72 filled
+Sum: cell A73 filled
+Sum: cell B73 filled number 2
+Sum: cell C73 filled number 2
+Sum: cell A74 filled
+Sum: cell B74 filled number 2
+Sum: cell C74 filled number 3
+Sum: cell A75 filled
+Sum: cell B75 filled number 2
+Sum: cell B80 filled
+Sum: cell C80 filled
+Sum: cell D80 filled
+Sum: cell E80 filled
+Sum: cell A81 filled
+Sum: cell B81 filled number 3
+Sum: cell C81 filled number 2
+Sum: cell D81 filled number 2
+Sum: cell E81 filled number 2
+Sum: cell A82 filled
+Sum: cell B82 filled number 3
+Sum: cell C82 filled number 2
+Sum: cell D82 filled number 3
+Sum: cell E82 filled number 2
+Sum: cell A90 filled number 2
+Sum: cell B90 filled number 2
+Sum: cell A91 filled number 2
+Sum: cell B91 filled number 3
+Sum: cell A100 filled number 2
+Sum: cell B100 filled number 2
+Sum: cell A101 filled number 2
+Sum: cell B101 filled number 3
+Sum: cell A102 filled number 2
+Sum: cell B102 filled number 3
+Sum: cell A103 filled number 3
+Sum: cell B103 filled number 3
+Sum: cell A110 filled number 2
+Sum: cell B110 filled number 2
+Sum: cell C110 filled number 2
+Sum: cell A111 filled number 2
+Sum: cell B111 filled number 3
+Sum: cell C111 filled number 2
+Sum: <dataConsolidate><dataRefs><dataRef ref=B2:D4 sheet=Q1/><dataRef ref=B2:D5 sheet=Q2/></dataRefs></dataConsolidate>
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value B1 'Apr'
+Sum: value C1 'Jan'
+Sum: value D1 'Feb'
+Sum: value E1 'Mar'
+Sum: value A2 'Glue'
+Sum: value B2 50
+Sum: value C2 60
+Sum: value D2 40
+Sum: value A3 'Clips'
+Sum: value C3 1000
+Sum: value A4 'Pens'
+Sum: value B4 280
+Sum: value C4 2391
+Sum: value D4 172
+Sum: value E4 3
+Sum: value A5 'Ink'
+Sum: value B5 20
+Sum: value C5 34
+Sum: value D5 10
+Sum: value E5 6
+Sum: value A6 'Paper'
+Sum: value C6 7
+Sum: value B10 'Apr'
+Sum: value C10 'Jan'
+Sum: value D10 'Feb'
+Sum: value E10 'Mar'
+Sum: value A11 'Glue'
+Sum: value B11 50
+Sum: value C11 60
+Sum: value D11 40
+Sum: value A12 'Clips'
+Sum: value C12 1000
+Sum: value A13 'Pens'
+Sum: value B13 280
+Sum: value C13 2391
+Sum: value D13 172
+Sum: value E13 3
+Sum: value A14 'Ink'
+Sum: value B14 20
+Sum: value C14 34
+Sum: value D14 10
+Sum: value E14 6
+Sum: value A15 'Paper'
+Sum: value C15 7
+Sum: value A20 'Item'
+Sum: value A21 'Glue'
+Sum: value B21 40
+Sum: value C21 50
+Sum: value D21 60
+Sum: value A22 'Art'
+Sum: value A23 'Clips'
+Sum: value B23 1000
+Sum: value A24 'Pens'
+Sum: value B24 2171
+Sum: value C24 282
+Sum: value D24 393
+Sum: value A25 'Ink'
+Sum: value B25 14
+Sum: value C25 20
+Sum: value D25 36
+Sum: value A26 'Paper'
+Sum: value B26 7
+Sum: value A30 'Item'
+Sum: value B30 'Apr'
+Sum: value C30 'Art'
+Sum: value D30 'Jan'
+Sum: value E30 'Feb'
+Sum: value F30 'Mar'
+Sum: value B31 20
+Sum: value D31 343.666666667
+Sum: value E31 6
+Sum: value F31 3
+Sum: value B32 50
+Sum: value D32 688
+Sum: value E32 40
+Sum: value F32 6
+Sum: value B33 80
+Sum: value D33 48.5
+Sum: value E33 70
+Sum: value B34 200
+Sum: value D34 300
+Sum: value E34 100
+Sum: value B40 'Apr'
+Sum: value C40 'Jan'
+Sum: value D40 'Feb'
+Sum: value E40 'Mar'
+Sum: value A41 'Glue'
+Sum: value B41 50
+Sum: value C41 60
+Sum: value D41 40
+Sum: value A42 'Clips'
+Sum: value C42 1000
+Sum: value A43 'Pens'
+Sum: value B43 280
+Sum: value C43 2391
+Sum: value D43 172
+Sum: value E43 3
+Sum: value A44 'Ink'
+Sum: value B44 20
+Sum: value C44 34
+Sum: value D44 10
+Sum: value E44 6
+Sum: value A45 'Paper'
+Sum: value C45 7
+Sum: value B50 'Apr'
+Sum: value C50 'Jan'
+Sum: value D50 'Feb'
+Sum: value E50 'Mar'
+Sum: value A51 'Pens'
+Sum: value B51 280
+Sum: value C51 2391
+Sum: value D51 172
+Sum: value E51 3
+Sum: value A52 'Ink'
+Sum: value B52 20
+Sum: value C52 34
+Sum: value D52 10
+Sum: value E52 6
+Sum: value A53 'Paper'
+Sum: value C53 7
+Sum: value B60 'Jan'
+Sum: value C60 'Feb'
+Sum: value A61 'Pens'
+Sum: value B61 2391
+Sum: value C61 172
+Sum: value A62 'Ink'
+Sum: value B62 34
+Sum: value C62 10
+Sum: value B70 'Jan'
+Sum: value C70 'Feb'
+Sum: value A71 'Glue'
+Sum: value B71 60
+Sum: value C71 40
+Sum: value A72 'Clips'
+Sum: value B72 1000
+Sum: value A73 'Pens'
+Sum: value B73 2391
+Sum: value C73 172
+Sum: value A74 'Ink'
+Sum: value B74 34
+Sum: value C74 10
+Sum: value A75 'Paper'
+Sum: value B75 7
+Sum: value B80 'Apr'
+Sum: value C80 'Jan'
+Sum: value D80 'Feb'
+Sum: value E80 'Mar'
+Sum: value A81 'Pens'
+Sum: value B81 280
+Sum: value C81 2391
+Sum: value D81 172
+Sum: value E81 3
+Sum: value A82 'Ink'
+Sum: value B82 20
+Sum: value C82 34
+Sum: value D82 10
+Sum: value E82 6
+Sum: value A90 11
+Sum: value B90 22
+Sum: value A91 44
+Sum: value B91 50
+Sum: value A100 11
+Sum: value B100 22
+Sum: value A101 44
+Sum: value B101 50
+Sum: value A102 77
+Sum: value B102 80
+Sum: value A103 100
+Sum: value B103 200
+Sum: value A110 11
+Sum: value B110 22
+Sum: value C110 33
+Sum: value A111 44
+Sum: value B111 50
+Sum: value C111 66
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+== labels given	F2A323675331
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+Sum: cell B1 filled
+Sum: cell C1 filled
+Sum: cell A2 filled
+Sum: cell B2 filled number 2
+Sum: cell A3 filled
+Sum: cell B3 filled number 2
+Sum: cell C3 filled number 2
+Sum: cell B10 filled
+Sum: cell C10 filled
+Sum: cell A11 filled
+Sum: cell B11 filled number 2
+Sum: cell A12 filled
+Sum: cell B12 filled number 2
+Sum: cell C12 filled number 2
+Sum: cell A13 filled
+Sum: cell B13 filled number 3
+Sum: cell A14 filled
+Sum: cell B14 filled number 3
+Sum: cell A15 filled
+Sum: cell B15 filled number 2
+Sum: cell C15 filled number 2
+Sum: cell A16 filled
+Sum: cell B16 filled number 2
+Sum: cell C16 filled number 2
+Sum: cell A20 filled
+Sum: cell B20 filled number 2
+Sum: cell A21 filled
+Sum: cell B21 filled
+Sum: cell A30 filled
+Sum: cell B30 filled
+Sum: cell A31 filled number 2
+Sum: cell B31 filled
+Sum: cell A32 filled number 2
+Sum: cell A33 filled number 2
+Sum: cell A34 filled number 3
+Sum: cell A40 filled
+Sum: cell B40 filled
+Sum: cell C40 filled
+Sum: cell D40 filled
+Sum: cell E40 filled
+Sum: cell A41 filled
+Sum: cell B41 filled number 3
+Sum: cell C41 filled number 3
+Sum: cell D41 filled number 3
+Sum: cell A42 filled
+Sum: cell C42 filled
+Sum: cell A43 filled
+Sum: cell B43 filled number 3
+Sum: cell C43 filled number 2
+Sum: cell D43 filled number 2
+Sum: cell E43 filled number 2
+Sum: cell A44 filled
+Sum: cell B44 filled number 3
+Sum: cell C44 filled number 2
+Sum: cell D44 filled number 3
+Sum: cell E44 filled number 2
+Sum: cell A45 filled
+Sum: cell C45 filled number 2
+Sum: cell A50 filled
+Sum: cell B50 filled
+Sum: cell D50 filled
+Sum: cell A51 filled
+Sum: cell D51 filled number 3
+Sum: cell A52 filled
+Sum: cell D52 filled
+Sum: cell A53 filled
+Sum: cell B53 filled number 2
+Sum: cell D53 filled number 2
+Sum: cell A54 filled
+Sum: cell B54 filled number 2
+Sum: cell D54 filled number 2
+Sum: cell A55 filled
+Sum: cell D55 filled number 2
+Sum: cell A60 filled
+Sum: cell B60 filled number 2
+Sum: cell C60 filled number 2
+Sum: cell D60 filled
+Sum: cell A61 filled
+Sum: cell B61 filled
+Sum: cell C61 filled
+Sum: cell D61 filled
+Sum: cell B70 filled
+Sum: cell A71 filled
+Sum: cell B71 filled number 2
+Sum: cell A72 filled
+Sum: cell B72 filled number 2
+Sum: cell A73 filled
+Sum: cell A74 filled
+Sum: cell B74 filled number 2
+Sum: cell B80 filled
+Sum: cell C80 filled
+Sum: cell A81 filled
+Sum: cell A82 filled
+Sum: cell B82 filled number 2
+Sum: cell B90 filled
+Sum: cell C90 filled
+Sum: cell A92 filled
+Sum: cell B92 filled number 2
+Sum: cell C92 filled number 2
+Sum: cell A93 filled
+Sum: cell B93 filled number 2
+Sum: cell C93 filled number 2
+Sum: cell A94 filled
+Sum: cell B94 filled number 2
+Sum: cell C94 filled number 2
+Sum: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value B1 'Jan'
+Sum: value C1 'Mar'
+Sum: value A2 'Paper'
+Sum: value B2 7
+Sum: value A3 'Pens'
+Sum: value B3 2391
+Sum: value C3 3
+Sum: value B10 'Jan'
+Sum: value C10 'Mar'
+Sum: value A11 'Paper'
+Sum: value B11 7
+Sum: value A12 'P*'
+Sum: value B12 2398
+Sum: value C12 3
+Sum: value A13 '?lue'
+Sum: value B13 60
+Sum: value A14 'Glue'
+Sum: value B14 60
+Sum: value A15 'Pens'
+Sum: value B15 2391
+Sum: value C15 3
+Sum: value A16 'Ink'
+Sum: value B16 34
+Sum: value C16 6
+Sum: value A20 'Paper'
+Sum: value B20 7
+Sum: value A21 'Old'
+Sum: value B21 2
+Sum: value A30 'Jan'
+Sum: value B30 'Feb'
+Sum: value A31 1031
+Sum: value B31 2
+Sum: value A32 2064
+Sum: value A33 97
+Sum: value A34 300
+Sum: value A40 'corner'
+Sum: value B40 'Apr'
+Sum: value C40 'Jan'
+Sum: value D40 'Feb'
+Sum: value E40 'Mar'
+Sum: value A41 'Glue'
+Sum: value B41 50
+Sum: value C41 60
+Sum: value D41 40
+Sum: value A42 'Clips'
+Sum: value C42 1000
+Sum: value A43 'Pens'
+Sum: value B43 280
+Sum: value C43 2391
+Sum: value D43 172
+Sum: value E43 3
+Sum: value A44 'Ink'
+Sum: value B44 20
+Sum: value C44 34
+Sum: value D44 10
+Sum: value E44 6
+Sum: value A45 'Paper'
+Sum: value C45 7
+Sum: value A50 'corner'
+Sum: value B50 'Mar'
+Sum: value D50 'Jan'
+Sum: value A51 'Glue'
+Sum: value D51 60
+Sum: value A52 'Clips'
+Sum: value D52 1000
+Sum: value A53 'Pens'
+Sum: value B53 3
+Sum: value D53 2391
+Sum: value A54 'Ink'
+Sum: value B54 6
+Sum: value D54 34
+Sum: value A55 'Paper'
+Sum: value D55 7
+Sum: value A60 'Pens'
+Sum: value B60 2171
+Sum: value C60 282
+Sum: value D60 3
+Sum: value A61 'Ink'
+Sum: value B61 1
+Sum: value C61 2
+Sum: value D61 3
+Sum: value B70 'Jan'
+Sum: value A71 'Pens'
+Sum: value B71 2391
+Sum: value A72 'pens'
+Sum: value B72 2391
+Sum: value A73 '~*'
+Sum: value A74 'Ink'
+Sum: value B74 34
+Sum: value B80 'Jan'
+Sum: value C80 'old'
+Sum: value A81 'Nothing'
+Sum: value A82 'Pens'
+Sum: value B82 2391
+Sum: value B90 'J*'
+Sum: value C90 'Jan'
+Sum: value A92 '?????'
+Sum: value B92 1007
+Sum: value C92 1007
+Sum: value A93 'Pens'
+Sum: value B93 2391
+Sum: value C93 2391
+Sum: value A94 'Ink'
+Sum: value B94 34
+Sum: value C94 34
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+== kinds of labels	BBFBE81E0235
+sheet 1 Sum
+sheet 2 A
+sheet 3 B
+Sum: cell B1 filled
+Sum: cell C1 filled
+Sum: cell D1 filled
+Sum: cell I1 filled
+Sum: cell J1 filled
+Sum: cell N1 filled
+Sum: cell O1 filled
+Sum: cell P1 filled
+Sum: cell Q1 filled
+Sum: cell R1 filled
+Sum: cell A2 filled
+Sum: cell B2 filled
+Sum: cell C2 filled
+Sum: cell D2 filled
+Sum: cell H2 filled
+Sum: cell I2 filled
+Sum: cell J2 filled
+Sum: cell N2 filled
+Sum: cell O2 filled
+Sum: cell P2 filled
+Sum: cell Q2 filled
+Sum: cell R2 filled
+Sum: cell A3 filled
+Sum: cell B3 filled
+Sum: cell C3 filled
+Sum: cell D3 filled
+Sum: cell H3 filled
+Sum: cell I3 filled
+Sum: cell J3 filled
+Sum: cell N3 filled
+Sum: cell O3 filled
+Sum: cell A4 filled
+Sum: cell B4 filled
+Sum: cell H4 filled
+Sum: cell I4 filled
+Sum: cell J4 filled
+Sum: cell N4 filled
+Sum: cell A5 filled
+Sum: cell H5 filled
+Sum: cell I5 filled
+Sum: cell J5 filled
+Sum: cell N5 filled
+Sum: cell A6 filled
+Sum: cell H6 filled
+Sum: cell I6 filled
+Sum: cell J6 filled
+Sum: cell N6 filled
+Sum: cell A7 filled
+Sum: cell H7 filled
+Sum: cell I7 filled
+Sum: cell J7 filled
+Sum: cell N7 filled
+Sum: cell O7 filled
+Sum: cell A8 filled
+Sum: cell B8 filled
+Sum: cell H8 filled
+Sum: cell I8 filled
+Sum: cell J8 filled
+Sum: cell N8 filled
+Sum: cell O8 filled
+Sum: cell A9 filled
+Sum: cell B9 filled
+Sum: cell H9 filled
+Sum: cell I9 filled
+Sum: cell J9 filled
+Sum: cell N9 filled
+Sum: cell O9 filled
+Sum: cell A10 filled
+Sum: cell B10 filled
+Sum: cell H10 filled
+Sum: cell I10 filled
+Sum: cell J10 filled
+Sum: cell N10 filled
+Sum: cell O10 filled
+Sum: cell A11 filled
+Sum: cell B11 filled
+Sum: cell H11 filled
+Sum: cell I11 filled
+Sum: cell J11 filled
+Sum: cell N11 filled
+Sum: cell O11 filled
+Sum: cell A12 filled
+Sum: cell B12 filled
+Sum: cell H12 filled
+Sum: cell I12 filled
+Sum: cell J12 filled
+Sum: cell N12 filled
+Sum: cell O12 filled
+Sum: cell A13 filled
+Sum: cell B13 filled
+Sum: cell H13 filled
+Sum: cell I13 filled
+Sum: cell J13 filled
+Sum: cell N13 filled
+Sum: cell O13 filled
+Sum: cell A14 filled
+Sum: cell B14 filled
+Sum: cell N14 filled
+Sum: cell O14 filled
+Sum: cell P14 filled
+Sum: cell A15 filled
+Sum: cell B15 filled
+Sum: cell C15 filled
+Sum: cell N15 filled
+Sum: cell O15 filled
+Sum: cell A16 filled
+Sum: cell B16 filled
+Sum: cell N16 filled
+Sum: cell O16 filled
+Sum: cell A17 filled
+Sum: cell B17 filled
+Sum: cell N17 filled
+Sum: cell O17 filled
+Sum: cell A18 filled
+Sum: cell B18 filled
+Sum: cell N18 filled
+Sum: cell O18 filled
+Sum: cell A19 filled
+Sum: cell B19 filled
+Sum: cell N19 filled
+Sum: cell O19 filled
+Sum: cell P19 filled
+Sum: cell A20 filled
+Sum: cell B20 filled
+Sum: cell C20 filled
+Sum: cell N20 filled
+Sum: cell O20 filled
+Sum: cell P20 filled
+Sum: cell A21 filled
+Sum: cell B21 filled
+Sum: cell C21 filled
+Sum: cell N21 filled
+Sum: cell O21 filled
+Sum: cell P21 filled
+Sum: cell A22 filled
+Sum: cell B22 filled
+Sum: cell C22 filled
+Sum: cell N22 filled
+Sum: cell O22 filled
+Sum: cell P22 filled
+Sum: cell A23 filled
+Sum: cell B23 filled
+Sum: cell C23 filled
+Sum: cell N23 filled
+Sum: cell O23 filled
+Sum: cell P23 filled
+Sum: cell A24 filled
+Sum: cell B24 filled
+Sum: cell C24 filled
+Sum: cell N24 filled
+Sum: cell O24 filled
+Sum: cell P24 filled
+Sum: cell A25 filled
+Sum: cell B25 filled
+Sum: cell C25 filled
+Sum: cell N25 filled
+Sum: cell O25 filled
+Sum: cell P25 filled
+Sum: cell A26 filled
+Sum: cell B26 filled
+Sum: cell C26 filled
+Sum: cell N26 filled
+Sum: cell O26 filled
+Sum: cell P26 filled
+Sum: cell A27 filled
+Sum: cell B27 filled
+Sum: cell C27 filled
+Sum: cell N27 filled
+Sum: cell O27 filled
+Sum: cell P27 filled
+Sum: cell A28 filled
+Sum: cell B28 filled
+Sum: cell C28 filled
+Sum: cell N28 filled
+Sum: cell O28 filled
+Sum: cell P28 filled
+Sum: cell A29 filled
+Sum: cell B29 filled
+Sum: cell C29 filled
+Sum: cell N29 filled
+Sum: cell O29 filled
+Sum: cell P29 filled
+Sum: cell A30 filled
+Sum: cell B30 filled
+Sum: cell C30 filled
+Sum: <dataConsolidate leftLabels=1><dataRefs><dataRef ref=A2:E19 sheet=A/><dataRef ref=A1:C13 sheet=B/></dataRefs></dataConsolidate>
+A: cell B1 filled number 'dd/mm/yyyy'
+A: cell C1 filled
+A: cell D1 filled
+A: cell E1 filled
+A: cell A2 filled number 'dd/mm/yyyy'
+A: cell B2 filled
+A: cell C2 filled
+A: cell D2 filled
+A: cell E2 filled
+A: cell A3 filled
+A: cell B3 filled
+A: cell C3 filled
+A: cell D3 filled
+A: cell E3 filled
+A: cell A4 filled number 9
+A: cell B4 filled
+A: cell C4 filled
+A: cell E4 filled
+A: cell A5 formula
+A: cell B5 filled
+A: cell A6 formula
+A: cell B6 filled
+A: cell A7 formula
+A: cell B7 filled
+A: cell A8 filled
+A: cell B8 filled
+A: cell A9 filled
+A: cell B9 filled
+A: cell A10 filled
+A: cell B10 filled
+A: cell A11 filled
+A: cell B11 filled
+A: cell A12 filled
+A: cell B12 filled
+A: cell A13 filled
+A: cell B13 filled
+A: cell A14 filled
+A: cell B14 filled
+A: cell A15 filled
+A: cell B15 filled
+A: cell A16 filled
+A: cell B16 filled
+A: cell A17 filled
+A: cell B17 filled
+A: cell A18 formula
+A: cell B18 filled
+A: cell A19 filled
+A: cell B19 filled
+B: cell B1 filled
+B: cell C1 filled
+B: cell A2 filled
+B: cell B2 filled
+B: cell C2 filled
+B: cell A3 filled
+B: cell B3 filled
+B: cell C3 filled
+B: cell A4 filled
+B: cell B4 filled
+B: cell C4 filled
+B: cell A5 filled
+B: cell B5 filled
+B: cell C5 filled
+B: cell A6 filled
+B: cell B6 filled
+B: cell C6 filled
+B: cell A7 filled
+B: cell B7 filled
+B: cell C7 filled
+B: cell A8 filled
+B: cell B8 filled
+B: cell C8 filled
+B: cell A9 filled
+B: cell B9 filled
+B: cell C9 filled
+B: cell A10 filled
+B: cell B10 filled
+B: cell C10 filled
+B: cell A11 filled
+B: cell B11 filled
+B: cell C11 filled
+B: cell A12 filled
+B: cell B12 filled
+B: cell C12 filled
+B: cell A13 filled
+B: cell B13 filled
+B: cell C13 filled
+Sum: value B1 46053
+Sum: value C1 'dup'
+Sum: value D1 TRUE
+Sum: value I1 'dup'
+Sum: value J1 46053
+Sum: value N1 46054
+Sum: value O1 101
+Sum: value P1 202
+Sum: value Q1 3
+Sum: value R1 4
+Sum: value A2 46054
+Sum: value B2 201
+Sum: value C2 105
+Sum: value D2 4
+Sum: value H2 46054
+Sum: value I2 100
+Sum: value J2 200
+Sum: value N2 TRUE
+Sum: value O2 5
+Sum: value P2 6
+Sum: value Q2 7
+Sum: value R2 8
+Sum: value A3 TRUE
+Sum: value B3 5
+Sum: value C3 13
+Sum: value D3 8
+Sum: value H3 'WAHR'
+Sum: value I3 300
+Sum: value J3 400
+Sum: value N3 0.5
+Sum: value O3 9
+Sum: value A4 0.5
+Sum: value B4 9
+Sum: value H4 5
+Sum: value I4 1
+Sum: value J4 1
+Sum: value N4 #DIV/0!
+Sum: value A5 #DIV/0!
+Sum: value H5 1.5
+Sum: value I5 2
+Sum: value J5 2
+Sum: value N5 #N/A
+Sum: value A6 #N/A
+Sum: value H6 0.1
+Sum: value I6 3
+Sum: value J6 3
+Sum: value N6 #DIV/0!
+Sum: value A7 #DIV/0!
+Sum: value H7 46023
+Sum: value I7 4
+Sum: value J7 4
+Sum: value N7 '5'
+Sum: value O7 1
+Sum: value A8 '5'
+Sum: value B8 1
+Sum: value H8 7
+Sum: value I8 5
+Sum: value J8 5
+Sum: value N8 '1,50'
+Sum: value O8 2
+Sum: value A9 '1,50'
+Sum: value B9 2
+Sum: value H9 8
+Sum: value I9 6
+Sum: value J9 6
+Sum: value N9 '10%'
+Sum: value O9 3
+Sum: value A10 '10%'
+Sum: value B10 3
+Sum: value H10 100
+Sum: value I10 7
+Sum: value J10 7
+Sum: value N10 'D'
+Sum: value O10 4
+Sum: value A11 'D'
+Sum: value B11 4
+Sum: value H11 'Pens'
+Sum: value I11 8
+Sum: value J11 8
+Sum: value N11 ' 7'
+Sum: value O11 5
+Sum: value A12 ' 7'
+Sum: value B12 5
+Sum: value H12 '3'
+Sum: value I12 9
+Sum: value J12 9
+Sum: value N12 '8,0'
+Sum: value O12 6
+Sum: value A13 '8,0'
+Sum: value B13 6
+Sum: value H13 'A  B'
+Sum: value I13 10
+Sum: value J13 10
+Sum: value N13 '1E2'
+Sum: value O13 7
+Sum: value A14 '1E2'
+Sum: value B14 7
+Sum: value N14 'P*'
+Sum: value O14 16
+Sum: value P14 8
+Sum: value A15 'P*'
+Sum: value B15 16
+Sum: value C15 8
+Sum: value N15 '<5'
+Sum: value O15 9
+Sum: value A16 '<5'
+Sum: value B16 9
+Sum: value N16 ' '
+Sum: value O16 10
+Sum: value A17 ' '
+Sum: value B17 10
+Sum: value N17 ''
+Sum: value O17 11
+Sum: value A18 ''
+Sum: value B18 11
+Sum: value N18 'a b'
+Sum: value O18 12
+Sum: value A19 'a b'
+Sum: value B19 12
+Sum: value N19 'WAHR'
+Sum: value O19 300
+Sum: value P19 400
+Sum: value A20 'WAHR'
+Sum: value B20 400
+Sum: value C20 300
+Sum: value N20 5
+Sum: value O20 1
+Sum: value P20 1
+Sum: value A21 5
+Sum: value B21 1
+Sum: value C21 1
+Sum: value N21 1.5
+Sum: value O21 2
+Sum: value P21 2
+Sum: value A22 1.5
+Sum: value B22 2
+Sum: value C22 2
+Sum: value N22 0.1
+Sum: value O22 3
+Sum: value P22 3
+Sum: value A23 0.1
+Sum: value B23 3
+Sum: value C23 3
+Sum: value N23 46023
+Sum: value O23 4
+Sum: value P23 4
+Sum: value A24 46023
+Sum: value B24 4
+Sum: value C24 4
+Sum: value N24 7
+Sum: value O24 5
+Sum: value P24 5
+Sum: value A25 7
+Sum: value B25 5
+Sum: value C25 5
+Sum: value N25 8
+Sum: value O25 6
+Sum: value P25 6
+Sum: value A26 8
+Sum: value B26 6
+Sum: value C26 6
+Sum: value N26 100
+Sum: value O26 7
+Sum: value P26 7
+Sum: value A27 100
+Sum: value B27 7
+Sum: value C27 7
+Sum: value N27 'Pens'
+Sum: value O27 8
+Sum: value P27 8
+Sum: value A28 'Pens'
+Sum: value B28 8
+Sum: value C28 8
+Sum: value N28 '3'
+Sum: value O28 9
+Sum: value P28 9
+Sum: value A29 '3'
+Sum: value B29 9
+Sum: value C29 9
+Sum: value N29 'A  B'
+Sum: value O29 10
+Sum: value P29 10
+Sum: value A30 'A  B'
+Sum: value B30 10
+Sum: value C30 10
+A: value B1 46053
+A: value C1 'dup'
+A: value D1 'dup'
+A: value E1 TRUE
+A: value A2 46054
+A: value B2 1
+A: value C2 2
+A: value D2 3
+A: value E2 4
+A: value A3 TRUE
+A: value B3 5
+A: value C3 6
+A: value D3 7
+A: value E3 8
+A: value A4 0.5
+A: value B4 9
+A: value C4 'text'
+A: value E4 FALSE
+A: value A5 =1/0 -> #DIV/0!
+A: value B5 3
+A: value A6 =NA() -> #N/A
+A: value B6 4
+A: value A7 =1/0 -> #DIV/0!
+A: value B7 5
+A: value A8 '5'
+A: value B8 1
+A: value A9 '1,50'
+A: value B9 2
+A: value A10 '10%'
+A: value B10 3
+A: value A11 'D'
+A: value B11 4
+A: value A12 ' 7'
+A: value B12 5
+A: value A13 '8,0'
+A: value B13 6
+A: value A14 '1E2'
+A: value B14 7
+A: value A15 'P*'
+A: value B15 8
+A: value A16 '<5'
+A: value B16 9
+A: value A17 ' '
+A: value B17 10
+A: value A18 =T(5) -> ''
+A: value B18 11
+A: value A19 'a b'
+A: value B19 12
+B: value B1 'dup'
+B: value C1 46053
+B: value A2 46054
+B: value B2 100
+B: value C2 200
+B: value A3 'WAHR'
+B: value B3 300
+B: value C3 400
+B: value A4 5
+B: value B4 1
+B: value C4 1
+B: value A5 1.5
+B: value B5 2
+B: value C5 2
+B: value A6 0.1
+B: value B6 3
+B: value C6 3
+B: value A7 46023
+B: value B7 4
+B: value C7 4
+B: value A8 7
+B: value B8 5
+B: value C8 5
+B: value A9 8
+B: value B9 6
+B: value C9 6
+B: value A10 100
+B: value B10 7
+B: value C10 7
+B: value A11 'Pens'
+B: value B11 8
+B: value C11 8
+B: value A12 '3'
+B: value B12 9
+B: value C12 9
+B: value A13 'A  B'
+B: value B13 10
+B: value C13 10
+== kinds of values	E3930F4F4405
+sheet 1 Sum
+sheet 2 A
+sheet 3 B
+Sum: cell A1 filled
+Sum: cell B1 filled number 2 font<b/>
+Sum: cell C1 filled font<b/>
+Sum: cell D1 filled number '0.000' font<b/>
+Sum: cell E1 filled font<b/>
+Sum: cell A2 filled
+Sum: cell B2 filled number 2 font<b/>
+Sum: cell C2 number '0.0000' font<b/>
+Sum: cell D2 filled number '0.000' font<b/>
+Sum: cell E2 number '0.0000' font<b/>
+Sum: cell A3 filled
+Sum: cell B3 filled number 'dd/mm/yyyy' font<b/>
+Sum: cell C3 filled number 9 font<b/>
+Sum: cell D3 filled font<b/>
+Sum: cell E3 number '0.0000' font<b/>
+Sum: cell A4 filled
+Sum: cell B4 filled font<b/>
+Sum: cell C4 number '0.0000' font<b/>
+Sum: cell D4 number '0.0000' font<b/>
+Sum: cell E4 filled number '0.0' font<b/>
+Sum: cell A5 filled
+Sum: cell B5 number '0.0000' font<b/>
+Sum: cell C5 number '0.0000' font<b/>
+Sum: cell D5 number '0.0000' font<b/>
+Sum: cell E5 number '0.0000' font<b/>
+Sum: cell A8 filled
+Sum: cell B8 filled number 2
+Sum: cell C8 filled
+Sum: cell D8 filled number '0.000'
+Sum: cell E8 filled
+Sum: cell A9 filled
+Sum: cell B9 filled number 2
+Sum: cell C9 filled
+Sum: cell D9 filled number '0.000'
+Sum: cell A10 filled
+Sum: cell B10 filled number 'dd/mm/yyyy'
+Sum: cell C10 filled number 9
+Sum: cell D10 filled
+Sum: cell E10 filled number '0.0'
+Sum: cell A11 filled
+Sum: cell B11 filled
+Sum: cell E11 filled number '0.0'
+Sum: cell A12 filled
+Sum: cell B12 filled
+Sum: cell A15 filled
+Sum: cell B15 filled number 2
+Sum: cell C15 filled
+Sum: cell D15 filled number '0.000'
+Sum: cell E15 filled
+Sum: cell A16 filled
+Sum: cell B16 filled number 2
+Sum: cell D16 filled number '0.000'
+Sum: cell A17 filled
+Sum: cell B17 filled number 'dd/mm/yyyy'
+Sum: cell C17 filled number 9
+Sum: cell D17 filled
+Sum: cell A18 filled
+Sum: cell B18 filled
+Sum: cell E18 filled number '0.0'
+Sum: cell A19 filled
+Sum: cell A22 filled
+Sum: cell B22 filled number 2
+Sum: cell C22 filled
+Sum: cell D22 filled number '0.000'
+Sum: cell E22 filled
+Sum: cell A23 filled
+Sum: cell B23 filled number 2
+Sum: cell D23 filled number '0.000'
+Sum: cell A24 filled
+Sum: cell B24 filled number 'dd/mm/yyyy'
+Sum: cell C24 filled number 9
+Sum: cell D24 filled
+Sum: cell A25 filled
+Sum: cell B25 filled
+Sum: cell E25 filled number '0.0'
+Sum: cell A26 filled
+Sum: cell A29 filled
+Sum: cell B29 filled number 2
+Sum: cell C29 filled
+Sum: cell D29 filled number '0.000'
+Sum: cell E29 filled
+Sum: cell A30 filled
+Sum: cell B30 filled number 2
+Sum: cell D30 filled number '0.000'
+Sum: cell A31 filled
+Sum: cell B31 filled number 'dd/mm/yyyy'
+Sum: cell C31 filled number 9
+Sum: cell D31 filled
+Sum: cell A32 filled
+Sum: cell B32 filled
+Sum: cell E32 filled number '0.0'
+Sum: cell A33 filled
+Sum: cell A36 filled
+Sum: cell B36 filled number 2
+Sum: cell C36 filled
+Sum: cell D36 filled number '0.000'
+Sum: cell E36 filled
+Sum: cell A37 filled
+Sum: cell B37 filled number 2
+Sum: cell D37 filled number '0.000'
+Sum: cell A38 filled
+Sum: cell B38 filled number 'dd/mm/yyyy'
+Sum: cell C38 filled number 9
+Sum: cell D38 filled
+Sum: cell A39 filled
+Sum: cell B39 filled
+Sum: cell E39 filled number '0.0'
+Sum: cell A40 filled
+Sum: cell A43 filled
+Sum: cell B43 filled number 2
+Sum: cell C43 filled
+Sum: cell D43 filled number '0.000'
+Sum: cell E43 filled
+Sum: cell A44 filled
+Sum: cell B44 filled number 2
+Sum: cell D44 filled number '0.000'
+Sum: cell A45 filled
+Sum: cell B45 filled number 'dd/mm/yyyy'
+Sum: cell C45 filled number 9
+Sum: cell D45 filled
+Sum: cell A46 filled
+Sum: cell B46 filled
+Sum: cell E46 filled number '0.0'
+Sum: cell A47 filled
+Sum: cell A50 filled
+Sum: cell B50 filled number 2
+Sum: cell C50 filled
+Sum: cell D50 filled number '0.000'
+Sum: cell E50 filled
+Sum: cell A51 filled
+Sum: cell B51 filled number 2
+Sum: cell D51 filled number '0.000'
+Sum: cell A52 filled
+Sum: cell B52 filled number 'dd/mm/yyyy'
+Sum: cell C52 filled number 9
+Sum: cell D52 filled
+Sum: cell A53 filled
+Sum: cell B53 filled
+Sum: cell E53 filled number '0.0'
+Sum: cell A54 filled
+Sum: cell A57 filled
+Sum: cell B57 filled number 2
+Sum: cell C57 filled
+Sum: cell D57 filled number '0.000'
+Sum: cell E57 filled
+Sum: cell A58 filled
+Sum: cell B58 filled number 2
+Sum: cell D58 filled number '0.000'
+Sum: cell A59 filled
+Sum: cell B59 filled number 'dd/mm/yyyy'
+Sum: cell C59 filled number 9
+Sum: cell D59 filled
+Sum: cell A60 filled
+Sum: cell B60 filled
+Sum: cell E60 filled number '0.0'
+Sum: cell A61 filled
+Sum: cell A64 filled
+Sum: cell B64 filled number 2
+Sum: cell C64 filled
+Sum: cell D64 filled number '0.000'
+Sum: cell E64 filled
+Sum: cell A65 filled
+Sum: cell B65 filled number 2
+Sum: cell D65 filled number '0.000'
+Sum: cell A66 filled
+Sum: cell B66 filled number 'dd/mm/yyyy'
+Sum: cell C66 filled number 9
+Sum: cell D66 filled
+Sum: cell A67 filled
+Sum: cell B67 filled
+Sum: cell E67 filled number '0.0'
+Sum: cell A68 filled
+Sum: cell A71 filled
+Sum: cell B71 filled number 2
+Sum: cell C71 filled
+Sum: cell D71 filled number '0.000'
+Sum: cell E71 filled
+Sum: cell A72 filled
+Sum: cell B72 filled number 2
+Sum: cell D72 filled number '0.000'
+Sum: cell A73 filled
+Sum: cell B73 filled number 'dd/mm/yyyy'
+Sum: cell C73 filled number 9
+Sum: cell D73 filled
+Sum: cell A74 filled
+Sum: cell B74 filled
+Sum: cell E74 filled number '0.0'
+Sum: cell A75 filled
+Sum: <dataConsolidate function=varp leftLabels=1><dataRefs><dataRef ref=A1:E6 sheet=A/><dataRef ref=A1:E3 sheet=B/></dataRefs></dataConsolidate>
+A: cell A1 filled
+A: cell B1 filled number 2
+A: cell C1 filled
+A: cell D1 formula number '0.000'
+A: cell E1 filled
+A: row 2 hidden
+A: cell A2 filled
+A: cell B2 filled number 2
+A: cell C2 filled
+A: cell D2 formula number '0.000'
+A: cell A3 filled
+A: cell B3 filled number 2
+A: cell C3 filled
+A: cell D3 filled number '0.000'
+A: cell E3 filled
+A: cell A4 filled
+A: cell B4 filled number 'dd/mm/yyyy'
+A: cell C4 filled number 9
+A: cell D4 filled
+A: cell A5 filled
+A: cell A6 filled
+A: cell B6 filled
+B: cell A1 filled
+B: cell B1 filled
+B: cell C1 filled
+B: cell D1 formula
+B: cell E1 filled number '0.0'
+B: cell A2 filled
+B: cell B2 filled
+B: cell C2 filled
+B: cell D2 formula
+B: cell E2 filled number '0.0'
+B: cell A3 filled
+B: cell B3 filled
+B: cell E3 filled number '0.0'
+Sum: value A1 'a'
+Sum: value B1 2.77555756156E-17
+Sum: value C1 3
+Sum: value D1 #DIV/0!
+Sum: value E1 10
+Sum: value A2 'b'
+Sum: value B2 0.2
+Sum: value D2 #N/A
+Sum: value A3 'c'
+Sum: value B3 46054
+Sum: value C3 0.75
+Sum: value D3 #DIV/0!
+Sum: value A4 'd'
+Sum: value B4 2
+Sum: value E4 4
+Sum: value A5 'e'
+Sum: value A8 'a'
+Sum: value B8 3
+Sum: value C8 3
+Sum: value D8 3
+Sum: value E8 3
+Sum: value A9 'b'
+Sum: value B9 1
+Sum: value C9 1
+Sum: value D9 1
+Sum: value A10 'c'
+Sum: value B10 2
+Sum: value C10 2
+Sum: value D10 2
+Sum: value E10 1
+Sum: value A11 'd'
+Sum: value B11 1
+Sum: value E11 1
+Sum: value A12 'e'
+Sum: value B12 1
+Sum: value A15 'a'
+Sum: value B15 9.25185853854E-18
+Sum: value C15 1.5
+Sum: value D15 #DIV/0!
+Sum: value E15 5
+Sum: value A16 'b'
+Sum: value B16 0.2
+Sum: value D16 #N/A
+Sum: value A17 'c'
+Sum: value B17 23027
+Sum: value C17 0.375
+Sum: value D17 #DIV/0!
+Sum: value A18 'd'
+Sum: value B18 2
+Sum: value E18 4
+Sum: value A19 'e'
+Sum: value A22 'a'
+Sum: value B22 0.2
+Sum: value C22 2
+Sum: value D22 #DIV/0!
+Sum: value E22 7
+Sum: value A23 'b'
+Sum: value B23 0.2
+Sum: value D23 #N/A
+Sum: value A24 'c'
+Sum: value B24 46053
+Sum: value C24 0.5
+Sum: value D24 #DIV/0!
+Sum: value A25 'd'
+Sum: value B25 2
+Sum: value E25 4
+Sum: value A26 'e'
+Sum: value A29 'a'
+Sum: value B29 -0.3
+Sum: value C29 1
+Sum: value D29 #DIV/0!
+Sum: value E29 3
+Sum: value A30 'b'
+Sum: value B30 0.2
+Sum: value D30 #N/A
+Sum: value A31 'c'
+Sum: value B31 1
+Sum: value C31 0.25
+Sum: value D31 #DIV/0!
+Sum: value A32 'd'
+Sum: value B32 2
+Sum: value E32 4
+Sum: value A33 'e'
+Sum: value A36 'a'
+Sum: value B36 -0.006
+Sum: value C36 2
+Sum: value D36 #DIV/0!
+Sum: value E36 21
+Sum: value A37 'b'
+Sum: value B37 0.2
+Sum: value D37 #N/A
+Sum: value A38 'c'
+Sum: value B38 46053
+Sum: value C38 0.125
+Sum: value D38 #DIV/0!
+Sum: value A39 'd'
+Sum: value B39 2
+Sum: value E39 4
+Sum: value A40 'e'
+Sum: value A43 'a'
+Sum: value B43 3
+Sum: value C43 2
+Sum: value D43 1
+Sum: value E43 2
+Sum: value A44 'b'
+Sum: value B44 1
+Sum: value D44 0
+Sum: value A45 'c'
+Sum: value B45 2
+Sum: value C45 2
+Sum: value D45 1
+Sum: value A46 'd'
+Sum: value B46 1
+Sum: value E46 1
+Sum: value A47 'e'
+Sum: value A50 'a'
+Sum: value B50 0.264575131106
+Sum: value C50 0.707106781187
+Sum: value D50 #DIV/0!
+Sum: value E50 2.82842712475
+Sum: value A51 'b'
+Sum: value B51 #DIV/0!
+Sum: value D51 #N/A
+Sum: value A52 'c'
+Sum: value B52 32563.6814872
+Sum: value C52 0.176776695297
+Sum: value D52 #DIV/0!
+Sum: value A53 'd'
+Sum: value B53 #DIV/0!
+Sum: value E53 #DIV/0!
+Sum: value A54 'e'
+Sum: value A57 'a'
+Sum: value B57 0.216024689947
+Sum: value C57 0.5
+Sum: value D57 #DIV/0!
+Sum: value E57 2
+Sum: value A58 'b'
+Sum: value B58 0
+Sum: value D58 #N/A
+Sum: value A59 'c'
+Sum: value B59 23026
+Sum: value C59 0.125
+Sum: value D59 #DIV/0!
+Sum: value A60 'd'
+Sum: value B60 0
+Sum: value E60 0
+Sum: value A61 'e'
+Sum: value A64 'a'
+Sum: value B64 0.07
+Sum: value C64 0.5
+Sum: value D64 #DIV/0!
+Sum: value E64 8
+Sum: value A65 'b'
+Sum: value B65 #DIV/0!
+Sum: value D65 #N/A
+Sum: value A66 'c'
+Sum: value B66 1060393352
+Sum: value C66 0.03125
+Sum: value D66 #DIV/0!
+Sum: value A67 'd'
+Sum: value B67 #DIV/0!
+Sum: value E67 #DIV/0!
+Sum: value A68 'e'
+Sum: value A71 'a'
+Sum: value B71 0.0466666666667
+Sum: value C71 0.25
+Sum: value D71 #DIV/0!
+Sum: value E71 4
+Sum: value A72 'b'
+Sum: value B72 0
+Sum: value D72 #N/A
+Sum: value A73 'c'
+Sum: value B73 530196676
+Sum: value C73 0.015625
+Sum: value D73 #DIV/0!
+Sum: value A74 'd'
+Sum: value B74 0
+Sum: value E74 0
+Sum: value A75 'e'
+A: value A1 'a'
+A: value B1 0.1
+A: value C1 1
+A: value D1 =1/0 -> #DIV/0!
+A: value E1 't'
+A: value A2 'b'
+A: value B2 0.2
+A: value C2 'x'
+A: value D2 =NA() -> #N/A
+A: value A3 'a'
+A: value B3 -0.3
+A: value C3 TRUE
+A: value D3 5
+A: value E3 7
+A: value A4 'c'
+A: value B4 46053
+A: value C4 0.5
+A: value D4 1
+A: value A5 'd'
+A: value A6 'e'
+A: value B6 'x'
+B: value A1 'a'
+B: value B1 0.2
+B: value C1 2
+B: value D1 =NA() -> #N/A
+B: value E1 3
+B: value A2 'c'
+B: value B2 1
+B: value C2 0.25
+B: value D2 =1/0 -> #DIV/0!
+B: value E2 'y'
+B: value A3 'd'
+B: value B3 2
+B: value E3 4
+== links	4A14B4AC6360
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+Sum: default outlineLevelRow=1
+Sum: cols A:A width=2.855469 customWidth=1
+Sum: cols B:B width=8.570312 customWidth=1
+Sum: cell C1 filled
+Sum: cell D1 filled
+Sum: cell E1 filled
+Sum: cell F1 filled
+Sum: row 2 hidden level=1
+Sum: cell B2 filled
+Sum: cell C2 formula number 3
+Sum: cell D2 formula number 3
+Sum: cell E2 formula number 3
+Sum: row 3 collapsed
+Sum: cell A3 filled
+Sum: cell C3 formula number 3
+Sum: cell D3 formula number 3
+Sum: cell E3 formula number 3
+Sum: cell H3 filled
+Sum: row 4 hidden level=1
+Sum: cell B4 filled
+Sum: cell D4 formula
+Sum: row 5 collapsed
+Sum: cell A5 filled
+Sum: cell D5 formula
+Sum: row 6 hidden level=1
+Sum: cell B6 filled
+Sum: cell D6 formula number 2
+Sum: cell E6 formula number 2
+Sum: cell F6 formula number 2
+Sum: row 7 hidden collapsed level=1
+Sum: cell B7 filled
+Sum: cell C7 formula number 3
+Sum: cell D7 formula number 2
+Sum: cell E7 formula number 2
+Sum: row 8 hidden collapsed level=1
+Sum: cell C8 formula number 3
+Sum: cell D8 formula number 2
+Sum: cell E8 formula number 2
+Sum: row 9 hidden collapsed level=1
+Sum: cell B9 filled
+Sum: cell D9 formula number 2
+Sum: row 10 collapsed
+Sum: cell A10 filled
+Sum: cell C10 formula number 3
+Sum: cell D10 formula number 2
+Sum: cell E10 formula number 2
+Sum: cell F10 formula number 2
+Sum: cell H10 formula
+Sum: row 11 hidden level=1
+Sum: cell B11 filled
+Sum: cell D11 formula number 2
+Sum: cell F11 formula number 2
+Sum: row 12 hidden collapsed level=1
+Sum: cell B12 filled
+Sum: cell C12 formula number 3
+Sum: cell D12 formula number 2
+Sum: cell E12 formula number 3
+Sum: row 13 collapsed
+Sum: cell A13 filled
+Sum: cell C13 formula number 3
+Sum: cell D13 formula number 2
+Sum: cell E13 formula number 3
+Sum: cell F13 formula number 2
+Sum: row 14 hidden level=1
+Sum: cell B14 filled
+Sum: cell D14 formula number 2
+Sum: row 15 collapsed
+Sum: cell A15 filled
+Sum: cell D15 formula number 2
+Sum: <dataConsolidate leftLabels=1 link=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value C1 'Apr'
+Sum: value D1 'Jan'
+Sum: value E1 'Feb'
+Sum: value F1 'Mar'
+Sum: value B2 'Book'
+Sum: value C2 ='Q2'!$C$3 -> 50
+Sum: value D2 ='Q2'!$D$3 -> 60
+Sum: value E2 ='Q2'!$B$3 -> 40
+Sum: value A3 'Glue'
+Sum: value C3 =SUM(C2) -> 50
+Sum: value D3 =SUM(D2) -> 60
+Sum: value E3 =SUM(E2) -> 40
+Sum: value H3 'beside'
+Sum: value B4 'Book'
+Sum: value D4 ='Q3'!$C$3 -> 1000
+Sum: value A5 'Clips'
+Sum: value D5 =SUM(D4) -> 1000
+Sum: value B6 'Book'
+Sum: value D6 ='Q1'!$B$2 -> 1
+Sum: value E6 ='Q1'!$C$2 -> 2
+Sum: value F6 ='Q1'!$D$2 -> 3
+Sum: value B7 'Book'
+Sum: value C7 ='Q2'!$C$4 -> 80
+Sum: value D7 ='Q2'!$D$4 -> 90
+Sum: value E7 ='Q2'!$B$4 -> 70
+Sum: value C8 ='Q2'!$C$5 -> 200
+Sum: value D8 ='Q2'!$D$5 -> 300
+Sum: value E8 ='Q2'!$B$5 -> 100
+Sum: value B9 'Book'
+Sum: value D9 ='Q3'!$C$4 -> 2000
+Sum: value A10 'Pens'
+Sum: value C10 =SUM(C6:C9) -> 280
+Sum: value D10 =SUM(D6:D9) -> 2391
+Sum: value E10 =SUM(E6:E9) -> 172
+Sum: value F10 =SUM(F6:F9) -> 3
+Sum: value H10 =D10*2 -> 4782
+Sum: value B11 'Book'
+Sum: value D11 ='Q1'!$B$3 -> 4
+Sum: value F11 ='Q1'!$D$3 -> 6
+Sum: value B12 'Book'
+Sum: value C12 ='Q2'!$C$2 -> 20
+Sum: value D12 ='Q2'!$D$2 -> 30
+Sum: value E12 ='Q2'!$B$2 -> 10
+Sum: value A13 'Ink'
+Sum: value C13 =SUM(C11:C12) -> 20
+Sum: value D13 =SUM(D11:D12) -> 34
+Sum: value E13 =SUM(E11:E12) -> 10
+Sum: value F13 =SUM(F11:F12) -> 6
+Sum: value B14 'Book'
+Sum: value D14 ='Q1'!$B$4 -> 7
+Sum: value A15 'Paper'
+Sum: value D15 =SUM(D14) -> 7
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+== links otherwise	CCE61EB88526
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+sheet 5 Left
+sheet 6 Top
+sheet 7 Place
+sheet 8 Given
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Left: default outlineLevelRow=1
+Left: cols B:B width=2.855469 customWidth=1
+Left: cols C:C width=8.570312 customWidth=1
+Left: cell B2 filled
+Left: row 3 hidden level=1
+Left: cell C3 filled
+Left: cell D3 formula number 3
+Left: cell E3 formula number 3
+Left: cell F3 formula number 3
+Left: row 4 collapsed
+Left: cell B4 filled
+Left: cell D4 formula number 3
+Left: cell E4 formula number 3
+Left: cell F4 formula number 3
+Left: cell B5 filled
+Left: row 6 hidden level=1
+Left: cell C6 filled
+Left: cell D6 formula
+Left: row 7 collapsed
+Left: cell B7 filled
+Left: cell D7 formula
+Left: row 8 hidden level=1
+Left: cell C8 filled
+Left: cell D8 formula number 2
+Left: cell E8 formula number 2
+Left: cell F8 formula number 2
+Left: row 9 hidden collapsed level=1
+Left: cell C9 filled
+Left: cell D9 formula number 2
+Left: cell E9 formula number 2
+Left: cell F9 formula number 2
+Left: row 10 hidden collapsed level=1
+Left: cell D10 formula number 2
+Left: cell E10 formula number 2
+Left: cell F10 formula number 2
+Left: row 11 hidden collapsed level=1
+Left: cell C11 filled
+Left: cell D11 formula number 2
+Left: row 12 collapsed
+Left: cell B12 filled
+Left: cell D12 formula number 2
+Left: cell E12 formula number 2
+Left: cell F12 formula number 2
+Left: row 13 hidden level=1
+Left: cell C13 filled
+Left: cell D13 formula number 2
+Left: cell F13 formula number 2
+Left: row 14 hidden collapsed level=1
+Left: cell C14 filled
+Left: cell D14 formula number 2
+Left: cell E14 formula number 3
+Left: cell F14 formula number 2
+Left: row 15 collapsed
+Left: cell B15 filled
+Left: cell D15 formula number 2
+Left: cell E15 formula number 3
+Left: cell F15 formula number 2
+Left: row 16 hidden level=1
+Left: cell C16 filled
+Left: cell D16 formula number 2
+Left: row 17 collapsed
+Left: cell B17 filled
+Left: cell D17 formula number 2
+Left: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Top: default outlineLevelRow=1
+Top: cell B2 filled
+Top: cell C2 filled
+Top: cell D2 filled
+Top: cell E2 filled
+Top: cell F2 filled
+Top: cell G2 filled
+Top: row 3 hidden level=1
+Top: cell E3 formula number 2
+Top: cell F3 formula number 2
+Top: cell G3 formula number 2
+Top: row 4 hidden collapsed level=1
+Top: cell C4 formula number 3
+Top: cell E4 formula number 2
+Top: cell F4 formula number 2
+Top: row 5 hidden collapsed level=1
+Top: cell E5 formula number 2
+Top: row 6 collapsed
+Top: cell C6 formula number 3
+Top: cell E6 formula number 2
+Top: cell F6 formula number 2
+Top: cell G6 formula number 2
+Top: row 7 hidden level=1
+Top: cell E7 formula number 2
+Top: cell G7 formula number 2
+Top: row 8 hidden collapsed level=1
+Top: cell C8 formula number 3
+Top: cell E8 formula number 2
+Top: cell F8 formula number 3
+Top: row 9 hidden collapsed level=1
+Top: cell E9 formula number 2
+Top: row 10 collapsed
+Top: cell C10 formula number 3
+Top: cell E10 formula number 2
+Top: cell F10 formula number 3
+Top: cell G10 formula number 2
+Top: row 11 hidden level=1
+Top: cell E11 formula number 2
+Top: row 12 hidden collapsed level=1
+Top: cell C12 formula number 3
+Top: cell E12 formula number 2
+Top: cell F12 formula number 3
+Top: row 13 collapsed
+Top: cell C13 formula number 3
+Top: cell E13 formula number 2
+Top: cell F13 formula number 3
+Top: row 14 hidden level=1
+Top: cell C14 formula number 3
+Top: cell E14 formula number 3
+Top: cell F14 formula number 3
+Top: row 15 collapsed
+Top: cell C15 formula number 3
+Top: cell E15 formula number 3
+Top: cell F15 formula number 3
+Top: <dataConsolidate link=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Place: default outlineLevelRow=1
+Place: row 2 hidden level=1
+Place: cell B2 formula number 2
+Place: cell C2 formula number 2
+Place: cell D2 formula number 2
+Place: row 3 hidden collapsed level=1
+Place: cell B3 formula number 2
+Place: cell C3 formula number 2
+Place: cell D3 formula number 2
+Place: row 4 collapsed
+Place: cell B4 formula number 2
+Place: cell C4 formula number 2
+Place: cell D4 formula number 2
+Place: row 5 hidden level=1
+Place: cell B5 formula number 2
+Place: cell D5 formula number 2
+Place: row 6 hidden collapsed level=1
+Place: cell B6 formula number 2
+Place: cell C6 formula number 3
+Place: cell D6 formula number 2
+Place: row 7 collapsed
+Place: cell B7 formula number 2
+Place: cell C7 formula number 3
+Place: cell D7 formula number 2
+Place: row 8 hidden level=1
+Place: cell B8 formula number 2
+Place: row 9 hidden collapsed level=1
+Place: cell B9 formula number 2
+Place: cell C9 formula number 3
+Place: cell D9 formula number 3
+Place: row 10 collapsed
+Place: cell B10 formula number 2
+Place: cell C10 formula number 3
+Place: cell D10 formula number 3
+Place: row 11 hidden level=1
+Place: cell B11 formula number 3
+Place: cell C11 formula number 3
+Place: cell D11 formula number 3
+Place: row 12 collapsed
+Place: cell B12 formula number 3
+Place: cell C12 formula number 3
+Place: cell D12 formula number 3
+Place: <dataConsolidate function=average link=1><dataRefs><dataRef ref=B2:D4 sheet=Q1/><dataRef ref=B2:D5 sheet=Q2/></dataRefs></dataConsolidate>
+Given: default outlineLevelRow=1
+Given: cols A:A width=2.855469 customWidth=1
+Given: cols B:B width=8.570312 customWidth=1
+Given: cell C20 filled
+Given: cell D20 filled
+Given: row 21 hidden level=1
+Given: cell B21 filled
+Given: cell C21 formula number 2
+Given: cell D21 formula number 2
+Given: row 22 hidden collapsed level=1
+Given: cell C22 formula number 2
+Given: row 23 hidden collapsed level=1
+Given: cell B23 filled
+Given: cell C23 formula number 2
+Given: cell D23 formula number 2
+Given: row 24 hidden collapsed level=1
+Given: cell C24 formula number 2
+Given: cell D24 formula number 2
+Given: row 25 hidden collapsed level=1
+Given: cell B25 filled
+Given: cell C25 formula number 2
+Given: row 26 collapsed
+Given: cell A26 filled
+Given: cell C26 formula number 2
+Given: cell D26 formula number 2
+Given: cell A27 filled
+Given: row 28 hidden level=1
+Given: cell B28 filled
+Given: cell C28 formula number 2
+Given: row 29 hidden collapsed level=1
+Given: cell B29 filled
+Given: cell C29 formula number 2
+Given: cell D29 formula number 3
+Given: row 30 collapsed
+Given: cell A30 filled
+Given: cell C30 formula number 2
+Given: cell D30 formula number 3
+Given: <dataConsolidate leftLabels=1 link=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+Left: value B2 'Item'
+Left: value C3 'Book'
+Left: value D3 ='Q2'!$B$3 -> 40
+Left: value E3 ='Q2'!$C$3 -> 50
+Left: value F3 ='Q2'!$D$3 -> 60
+Left: value B4 'Glue'
+Left: value D4 =SUM(D3) -> 40
+Left: value E4 =SUM(E3) -> 50
+Left: value F4 =SUM(F3) -> 60
+Left: value B5 'Art'
+Left: value C6 'Book'
+Left: value D6 ='Q3'!$C$3 -> 1000
+Left: value B7 'Clips'
+Left: value D7 =SUM(D6) -> 1000
+Left: value C8 'Book'
+Left: value D8 ='Q1'!$B$2 -> 1
+Left: value E8 ='Q1'!$C$2 -> 2
+Left: value F8 ='Q1'!$D$2 -> 3
+Left: value C9 'Book'
+Left: value D9 ='Q2'!$B$4 -> 70
+Left: value E9 ='Q2'!$C$4 -> 80
+Left: value F9 ='Q2'!$D$4 -> 90
+Left: value D10 ='Q2'!$B$5 -> 100
+Left: value E10 ='Q2'!$C$5 -> 200
+Left: value F10 ='Q2'!$D$5 -> 300
+Left: value C11 'Book'
+Left: value D11 ='Q3'!$C$4 -> 2000
+Left: value B12 'Pens'
+Left: value D12 =SUM(D8:D11) -> 2171
+Left: value E12 =SUM(E8:E11) -> 282
+Left: value F12 =SUM(F8:F11) -> 393
+Left: value C13 'Book'
+Left: value D13 ='Q1'!$B$3 -> 4
+Left: value F13 ='Q1'!$D$3 -> 6
+Left: value C14 'Book'
+Left: value D14 ='Q2'!$B$2 -> 10
+Left: value E14 ='Q2'!$C$2 -> 20
+Left: value F14 ='Q2'!$D$2 -> 30
+Left: value B15 'Ink'
+Left: value D15 =SUM(D13:D14) -> 14
+Left: value E15 =SUM(E13:E14) -> 20
+Left: value F15 =SUM(F13:F14) -> 36
+Left: value C16 'Book'
+Left: value D16 ='Q1'!$B$4 -> 7
+Left: value B17 'Paper'
+Left: value D17 =SUM(D16) -> 7
+Top: value B2 'Item'
+Top: value C2 'Apr'
+Top: value D2 'Art'
+Top: value E2 'Jan'
+Top: value F2 'Feb'
+Top: value G2 'Mar'
+Top: value E3 ='Q1'!$B$2 -> 1
+Top: value F3 ='Q1'!$C$2 -> 2
+Top: value G3 ='Q1'!$D$2 -> 3
+Top: value C4 ='Q2'!$C$2 -> 20
+Top: value E4 ='Q2'!$D$2 -> 30
+Top: value F4 ='Q2'!$B$2 -> 10
+Top: value E5 ='Q3'!$C$3 -> 1000
+Top: value C6 =SUM(C3:C5) -> 20
+Top: value E6 =SUM(E3:E5) -> 1031
+Top: value F6 =SUM(F3:F5) -> 12
+Top: value G6 =SUM(G3:G5) -> 3
+Top: value E7 ='Q1'!$B$3 -> 4
+Top: value G7 ='Q1'!$D$3 -> 6
+Top: value C8 ='Q2'!$C$3 -> 50
+Top: value E8 ='Q2'!$D$3 -> 60
+Top: value F8 ='Q2'!$B$3 -> 40
+Top: value E9 ='Q3'!$C$4 -> 2000
+Top: value C10 =SUM(C7:C9) -> 50
+Top: value E10 =SUM(E7:E9) -> 2064
+Top: value F10 =SUM(F7:F9) -> 40
+Top: value G10 =SUM(G7:G9) -> 6
+Top: value E11 ='Q1'!$B$4 -> 7
+Top: value C12 ='Q2'!$C$4 -> 80
+Top: value E12 ='Q2'!$D$4 -> 90
+Top: value F12 ='Q2'!$B$4 -> 70
+Top: value C13 =SUM(C11:C12) -> 80
+Top: value E13 =SUM(E11:E12) -> 97
+Top: value F13 =SUM(F11:F12) -> 70
+Top: value C14 ='Q2'!$C$5 -> 200
+Top: value E14 ='Q2'!$D$5 -> 300
+Top: value F14 ='Q2'!$B$5 -> 100
+Top: value C15 =SUM(C14) -> 200
+Top: value E15 =SUM(E14) -> 300
+Top: value F15 =SUM(F14) -> 100
+Place: value B2 ='Q1'!$B$2 -> 1
+Place: value C2 ='Q1'!$C$2 -> 2
+Place: value D2 ='Q1'!$D$2 -> 3
+Place: value B3 ='Q2'!$B$2 -> 10
+Place: value C3 ='Q2'!$C$2 -> 20
+Place: value D3 ='Q2'!$D$2 -> 30
+Place: value B4 =AVERAGE(B2:B3) -> 5.5
+Place: value C4 =AVERAGE(C2:C3) -> 11
+Place: value D4 =AVERAGE(D2:D3) -> 16.5
+Place: value B5 ='Q1'!$B$3 -> 4
+Place: value D5 ='Q1'!$D$3 -> 6
+Place: value B6 ='Q2'!$B$3 -> 40
+Place: value C6 ='Q2'!$C$3 -> 50
+Place: value D6 ='Q2'!$D$3 -> 60
+Place: value B7 =AVERAGE(B5:B6) -> 22
+Place: value C7 =AVERAGE(C5:C6) -> 50
+Place: value D7 =AVERAGE(D5:D6) -> 33
+Place: value B8 ='Q1'!$B$4 -> 7
+Place: value B9 ='Q2'!$B$4 -> 70
+Place: value C9 ='Q2'!$C$4 -> 80
+Place: value D9 ='Q2'!$D$4 -> 90
+Place: value B10 =AVERAGE(B8:B9) -> 38.5
+Place: value C10 =AVERAGE(C8:C9) -> 80
+Place: value D10 =AVERAGE(D8:D9) -> 90
+Place: value B11 ='Q2'!$B$5 -> 100
+Place: value C11 ='Q2'!$C$5 -> 200
+Place: value D11 ='Q2'!$D$5 -> 300
+Place: value B12 =AVERAGE(B11) -> 100
+Place: value C12 =AVERAGE(C11) -> 200
+Place: value D12 =AVERAGE(D11) -> 300
+Given: value C20 'Jan'
+Given: value D20 'Feb'
+Given: value B21 'Book'
+Given: value C21 ='Q1'!$B$2 -> 1
+Given: value D21 ='Q1'!$C$2 -> 2
+Given: value C22 ='Q1'!$B$4 -> 7
+Given: value B23 'Book'
+Given: value C23 ='Q2'!$D$4 -> 90
+Given: value D23 ='Q2'!$B$4 -> 70
+Given: value C24 ='Q2'!$D$5 -> 300
+Given: value D24 ='Q2'!$B$5 -> 100
+Given: value B25 'Book'
+Given: value C25 ='Q3'!$C$4 -> 2000
+Given: value A26 'P*'
+Given: value C26 =SUM(C21:C25) -> 2398
+Given: value D26 =SUM(D21:D25) -> 172
+Given: value A27 'None'
+Given: value B28 'Book'
+Given: value C28 ='Q1'!$B$3 -> 4
+Given: value B29 'Book'
+Given: value C29 ='Q2'!$D$2 -> 30
+Given: value D29 ='Q2'!$B$2 -> 10
+Given: value A30 'I*'
+Given: value C30 =SUM(C28:C29) -> 34
+Given: value D30 =SUM(D28:D29) -> 10
+== functions of links	8B15B48464BB
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+Sum: default outlineLevelRow=1
+Sum: row 2 hidden level=1
+Sum: cell A2 formula number 2
+Sum: row 3 hidden collapsed level=1
+Sum: cell A3 formula number 2
+Sum: row 4 collapsed
+Sum: cell A4 formula number 2
+Sum: row 5 hidden level=1
+Sum: cell A5 formula number 2
+Sum: row 6 hidden collapsed level=1
+Sum: cell A6 formula number 2
+Sum: row 7 collapsed
+Sum: cell A7 formula number 2
+Sum: row 8 hidden level=1
+Sum: cell A8 formula number 2
+Sum: row 9 hidden collapsed level=1
+Sum: cell A9 formula number 2
+Sum: row 10 collapsed
+Sum: cell A10 formula number 2
+Sum: row 11 hidden level=1
+Sum: cell A11 formula number 2
+Sum: row 12 hidden collapsed level=1
+Sum: cell A12 formula number 2
+Sum: row 13 collapsed
+Sum: cell A13 formula number 2
+Sum: row 14 hidden level=1
+Sum: cell A14 formula number 2
+Sum: row 15 hidden collapsed level=1
+Sum: cell A15 formula number 2
+Sum: row 16 collapsed
+Sum: cell A16 formula number 2
+Sum: row 17 hidden level=1
+Sum: cell A17 formula number 2
+Sum: row 18 hidden collapsed level=1
+Sum: cell A18 formula number 2
+Sum: row 19 collapsed
+Sum: cell A19 formula number 2
+Sum: row 20 hidden level=1
+Sum: cell A20 formula number 2
+Sum: row 21 hidden collapsed level=1
+Sum: cell A21 formula number 2
+Sum: row 22 collapsed
+Sum: cell A22 formula number 2
+Sum: row 23 hidden level=1
+Sum: cell A23 formula number 2
+Sum: row 24 hidden collapsed level=1
+Sum: cell A24 formula number 2
+Sum: row 25 collapsed
+Sum: cell A25 formula number 2
+Sum: row 26 hidden level=1
+Sum: cell A26 formula number 2
+Sum: row 27 hidden collapsed level=1
+Sum: cell A27 formula number 2
+Sum: row 28 collapsed
+Sum: cell A28 formula number 2
+Sum: row 29 hidden level=1
+Sum: cell A29 formula number 2
+Sum: row 30 hidden collapsed level=1
+Sum: cell A30 formula number 2
+Sum: row 31 collapsed
+Sum: cell A31 formula number 2
+Sum: row 32 hidden level=1
+Sum: cell A32 formula number 2
+Sum: row 33 hidden collapsed level=1
+Sum: cell A33 formula number 2
+Sum: row 34 collapsed
+Sum: cell A34 formula number 2
+Sum: <dataConsolidate function=varp link=1><dataRefs><dataRef ref=B2 sheet=Q1/><dataRef ref=B2 sheet=Q2/></dataRefs></dataConsolidate>
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value A2 ='Q1'!$B$2 -> 1
+Sum: value A3 ='Q2'!$B$2 -> 10
+Sum: value A4 =SUM(A2:A3) -> 11
+Sum: value A5 ='Q1'!$B$2 -> 1
+Sum: value A6 ='Q2'!$B$2 -> 10
+Sum: value A7 =COUNTA(A5:A6) -> 2
+Sum: value A8 ='Q1'!$B$2 -> 1
+Sum: value A9 ='Q2'!$B$2 -> 10
+Sum: value A10 =AVERAGE(A8:A9) -> 5.5
+Sum: value A11 ='Q1'!$B$2 -> 1
+Sum: value A12 ='Q2'!$B$2 -> 10
+Sum: value A13 =MAX(A11:A12) -> 10
+Sum: value A14 ='Q1'!$B$2 -> 1
+Sum: value A15 ='Q2'!$B$2 -> 10
+Sum: value A16 =MIN(A14:A15) -> 1
+Sum: value A17 ='Q1'!$B$2 -> 1
+Sum: value A18 ='Q2'!$B$2 -> 10
+Sum: value A19 =PRODUCT(A17:A18) -> 10
+Sum: value A20 ='Q1'!$B$2 -> 1
+Sum: value A21 ='Q2'!$B$2 -> 10
+Sum: value A22 =COUNT(A20:A21) -> 2
+Sum: value A23 ='Q1'!$B$2 -> 1
+Sum: value A24 ='Q2'!$B$2 -> 10
+Sum: value A25 =STDEV(A23:A24) -> 6.36396103068
+Sum: value A26 ='Q1'!$B$2 -> 1
+Sum: value A27 ='Q2'!$B$2 -> 10
+Sum: value A28 =STDEVP(A26:A27) -> 4.5
+Sum: value A29 ='Q1'!$B$2 -> 1
+Sum: value A30 ='Q2'!$B$2 -> 10
+Sum: value A31 =VAR(A29:A30) -> 40.5
+Sum: value A32 ='Q1'!$B$2 -> 1
+Sum: value A33 ='Q2'!$B$2 -> 10
+Sum: value A34 =VARP(A32:A33) -> 20.25
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+== place	056FF1DFAFD0
+sheet 1 Sum
+sheet 2 A
+sheet 3 B
+sheet 4 Links
+name <definedName name=Total>Links!$E$6</definedName>
+Sum: cols C:C width=20.710938 customWidth=1
+Sum: cols D:D width=5.710938 customWidth=1
+Sum: cell C3 number '0.000' font<b/>
+Sum: cell D3 filled number '0.000' font<b/>
+Sum: cell E3 filled number '0.000' font<b/>
+Sum: cell F3 filled number '0.000' font<b/>
+Sum: cell G3 filled number '0.000' font<b/>
+Sum: cell C4 filled number '0.000' font<b/>
+Sum: cell D4 filled font<b/>
+Sum: cell E4 number '0.000' font<b/>
+Sum: cell F4 number '0.000' font<b/>
+Sum: cell G4 filled number '0.000' font<b/>
+Sum: cell M4 filled
+Sum: row 5 format <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sum: cell C5 filled number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sum: cell D5 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sum: cell E5 filled font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sum: cell F5 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sum: cell G5 filled number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sum: cell A6 filled
+Sum: cell C6 filled number '0.000' font<b/>
+Sum: cell D6 filled font<b/>
+Sum: cell E6 number '0.000' font<b/>
+Sum: cell F6 filled font<b/>
+Sum: cell G6 filled number '0.000' font<b/>
+Sum: cell C7 filled number '0.000' font<b/>
+Sum: cell D7 filled number '0.000' font<b/>
+Sum: cell E7 filled number '0.000' font<b/>
+Sum: cell F7 filled number '0.000' font<b/>
+Sum: cell G7 filled number '0.000' font<b/>
+Sum: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=A1:C3 sheet=A/><dataRef ref=A1:C3 sheet=B/></dataRefs></dataConsolidate>
+A: cell B1 filled
+A: cell C1 filled
+A: cell A2 filled
+A: cell B2 filled
+A: cell A3 filled
+A: cell C3 filled
+B: cell B1 filled
+B: cell C1 filled
+B: cell A2 filled
+B: cell B2 filled
+B: cell A3 filled
+B: cell B3 filled
+B: cell C3 filled
+Links: default outlineLevelRow=1
+Links: cols C:C width=2.855469 customWidth=1
+Links: cols D:D width=17.855469 customWidth=1
+Links: cols E:E width=5.710938 customWidth=1
+Links: cell C3 number '0.000' font<b/>
+Links: cell D3 number '0.000' font<b/>
+Links: cell E3 filled number '0.000' font<b/>
+Links: cell F3 filled number '0.000' font<b/>
+Links: cell G3 filled number '0.000' font<b/>
+Links: cell H3 filled number '0.000' font<b/>
+Links: row 4 hidden level=1
+Links: cell C4 number '0.000' font<b/>
+Links: cell D4 filled number '0.000' font<b/>
+Links: cell E4 formula font<b/>
+Links: cell F4 number '0.000' font<b/>
+Links: cell G4 number '0.000' font<b/>
+Links: cell H4 number '0.000' font<b/>
+Links: row 5 hidden collapsed level=1
+Links: cell C5 number '0.000' font<b/>
+Links: cell D5 filled number '0.000' font<b/>
+Links: cell E5 formula font<b/>
+Links: cell F5 number '0.000' font<b/>
+Links: cell G5 number '0.000' font<b/>
+Links: cell H5 number '0.000' font<b/>
+Links: row 6 collapsed
+Links: cell C6 filled number '0.000' font<b/>
+Links: cell D6 number '0.000' font<b/>
+Links: cell E6 formula font<b/>
+Links: cell F6 number '0.000' font<b/>
+Links: cell G6 number '0.000' font<b/>
+Links: cell H6 filled number '0.000' font<b/>
+Links: cell N6 filled
+Links: row 7 hidden level=1
+Links: cell C7 number '0.000' font<b/>
+Links: cell D7 filled number '0.000' font<b/>
+Links: cell E7 number '0.000' font<b/>
+Links: cell F7 formula font<b/>
+Links: cell G7 number '0.000' font<b/>
+Links: cell H7 number '0.000' font<b/>
+Links: row 8 collapsed format <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell C8 filled number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell D8 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell E8 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell F8 formula font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell G8 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell H8 filled number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: row 9 hidden level=1 format <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell C9 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell D9 filled number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell E9 formula font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell F9 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell G9 formula font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: cell H9 number '0.000' font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Links: row 10 collapsed
+Links: cell A10 filled
+Links: cell C10 filled number '0.000' font<b/>
+Links: cell D10 number '0.000' font<b/>
+Links: cell E10 formula font<b/>
+Links: cell F10 number '0.000' font<b/>
+Links: cell G10 formula font<b/>
+Links: cell H10 filled number '0.000' font<b/>
+Links: cell C11 filled number '0.000' font<b/>
+Links: cell D11 number '0.000' font<b/>
+Links: cell E11 filled number '0.000' font<b/>
+Links: cell F11 filled number '0.000' font<b/>
+Links: cell G11 filled number '0.000' font<b/>
+Links: cell H11 filled number '0.000' font<b/>
+Links: <dataConsolidate leftLabels=1 link=1 topLabels=1><dataRefs><dataRef ref=A1:C3 sheet=A/><dataRef ref=A1:C3 sheet=B/></dataRefs></dataConsolidate>
+Sum: value D3 'x'
+Sum: value E3 'y'
+Sum: value F3 'z'
+Sum: value G3 'right'
+Sum: value C4 'one'
+Sum: value D4 11
+Sum: value G4 'right'
+Sum: value M4 'far'
+Sum: value C5 'two'
+Sum: value E5 4
+Sum: value G5 'right'
+Sum: value A6 'left'
+Sum: value C6 'three'
+Sum: value D6 5
+Sum: value F6 6
+Sum: value G6 'right'
+Sum: value C7 'below'
+Sum: value D7 'below'
+Sum: value E7 'below'
+Sum: value F7 'below'
+Sum: value G7 'right'
+A: value B1 'x'
+A: value C1 'y'
+A: value A2 'one'
+A: value B2 1
+A: value A3 'two'
+A: value C3 4
+B: value B1 'x'
+B: value C1 'z'
+B: value A2 'one'
+B: value B2 10
+B: value A3 'three'
+B: value B3 5
+B: value C3 6
+Links: value E3 'x'
+Links: value F3 'y'
+Links: value G3 'z'
+Links: value H3 'right'
+Links: value D4 'Book'
+Links: value E4 =A!$B$2 -> 1
+Links: value D5 'Book'
+Links: value E5 =B!$B$2 -> 10
+Links: value C6 'one'
+Links: value E6 =SUM(E4:E5) -> 11
+Links: value H6 'right'
+Links: value N6 'far'
+Links: value D7 'Book'
+Links: value F7 =A!$C$3 -> 4
+Links: value C8 'two'
+Links: value F8 =SUM(F7) -> 4
+Links: value H8 'right'
+Links: value D9 'Book'
+Links: value E9 =B!$B$3 -> 5
+Links: value G9 =B!$C$3 -> 6
+Links: value A10 'left'
+Links: value C10 'three'
+Links: value E10 =SUM(E9) -> 5
+Links: value G10 =SUM(G9) -> 6
+Links: value H10 'right'
+Links: value C11 'below'
+Links: value E11 'below'
+Links: value F11 'below'
+Links: value G11 'below'
+Links: value H11 'right'
+== narrow	EE11BE1B2605
+sheet 1 Sum
+sheet 2 A
+sheet 3 B
+sheet 4 W0
+sheet 5 W1
+sheet 6 W2
+sheet 7 W3
+sheet 8 W4
+sheet 9 W5
+sheet 10 W6
+sheet 11 W7
+sheet 12 W8
+Sum: default outlineLevelRow=1
+Sum: cols A:B width=2.285156 customWidth=1
+Sum: row 2 hidden level=1
+Sum: cell B2 filled
+Sum: cell C2 formula
+Sum: row 3 hidden collapsed level=1
+Sum: cell B3 filled
+Sum: cell C3 formula
+Sum: row 4 collapsed
+Sum: cell A4 filled
+Sum: cell C4 formula
+Sum: row 5 hidden level=1
+Sum: cell B5 filled
+Sum: cell D5 formula
+Sum: row 6 collapsed
+Sum: cell A6 filled
+Sum: cell D6 formula
+Sum: row 7 hidden level=1
+Sum: cell B7 filled
+Sum: cell C7 formula
+Sum: cell D7 formula
+Sum: row 8 collapsed
+Sum: cell A8 filled
+Sum: cell C8 formula
+Sum: cell D8 formula
+Sum: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A1:C3 sheet=A/><dataRef ref=A1:C3 sheet=B/></dataRefs></dataConsolidate>
+A: cell B1 filled
+A: cell C1 filled
+A: cell A2 filled
+A: cell B2 filled
+A: cell A3 filled
+A: cell C3 filled
+B: cell B1 filled
+B: cell C1 filled
+B: cell A2 filled
+B: cell B2 filled
+B: cell A3 filled
+B: cell B3 filled
+B: cell C3 filled
+W0: default outlineLevelRow=1
+W0: cols B:C width=3.570312 customWidth=1
+W0: row 2 hidden level=1
+W0: cell C2 filled
+W0: cell D2 formula
+W0: row 3 collapsed
+W0: cell B3 filled
+W0: cell D3 formula
+W0: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W1: default outlineLevelRow=1
+W1: cols B:C width=4.285156 customWidth=1
+W1: row 2 hidden level=1
+W1: cell C2 filled
+W1: cell D2 formula
+W1: row 3 collapsed
+W1: cell B3 filled
+W1: cell D3 formula
+W1: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W2: default outlineLevelRow=1
+W2: cols B:C width=5 customWidth=1
+W2: row 2 hidden level=1
+W2: cell C2 filled
+W2: cell D2 formula
+W2: row 3 collapsed
+W2: cell B3 filled
+W2: cell D3 formula
+W2: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W3: default outlineLevelRow=1
+W3: cols B:C width=5.710938 customWidth=1
+W3: row 2 hidden level=1
+W3: cell C2 filled
+W3: cell D2 formula
+W3: row 3 collapsed
+W3: cell B3 filled
+W3: cell D3 formula
+W3: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W4: default outlineLevelRow=1
+W4: cols B:B width=2.855469 customWidth=1
+W4: cols C:C width=3 customWidth=1
+W4: row 2 hidden level=1
+W4: cell C2 filled
+W4: cell D2 formula
+W4: row 3 collapsed
+W4: cell B3 filled
+W4: cell D3 formula
+W4: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W5: default outlineLevelRow=1
+W5: cols B:B width=2.855469 customWidth=1
+W5: cols C:C width=3.570312 customWidth=1
+W5: row 2 hidden level=1
+W5: cell C2 filled
+W5: cell D2 formula
+W5: row 3 collapsed
+W5: cell B3 filled
+W5: cell D3 formula
+W5: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W6: default outlineLevelRow=1
+W6: cols B:B width=2.855469 customWidth=1
+W6: cols C:C width=4.285156 customWidth=1
+W6: row 2 hidden level=1
+W6: cell C2 filled
+W6: cell D2 formula
+W6: row 3 collapsed
+W6: cell B3 filled
+W6: cell D3 formula
+W6: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W7: default outlineLevelRow=1
+W7: cols B:B width=2.855469 customWidth=1
+W7: cols C:C width=5 customWidth=1
+W7: row 2 hidden level=1
+W7: cell C2 filled
+W7: cell D2 formula
+W7: row 3 collapsed
+W7: cell B3 filled
+W7: cell D3 formula
+W7: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+W8: default outlineLevelRow=1
+W8: cols B:B width=2.855469 customWidth=1
+W8: cols C:C width=5.710938 customWidth=1
+W8: row 2 hidden level=1
+W8: cell C2 filled
+W8: cell D2 formula
+W8: row 3 collapsed
+W8: cell B3 filled
+W8: cell D3 formula
+W8: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A2:B2 sheet=A/></dataRefs></dataConsolidate>
+Sum: value B2 'Book'
+Sum: value C2 =A!$B$2 -> 1
+Sum: value B3 'Book'
+Sum: value C3 =B!$B$2 -> 10
+Sum: value A4 'one'
+Sum: value C4 =SUM(C2:C3) -> 11
+Sum: value B5 'Book'
+Sum: value D5 =A!$C$3 -> 4
+Sum: value A6 'two'
+Sum: value D6 =SUM(D5) -> 4
+Sum: value B7 'Book'
+Sum: value C7 =B!$B$3 -> 5
+Sum: value D7 =B!$C$3 -> 6
+Sum: value A8 'three'
+Sum: value C8 =SUM(C7) -> 5
+Sum: value D8 =SUM(D7) -> 6
+A: value B1 'x'
+A: value C1 'y'
+A: value A2 'one'
+A: value B2 1
+A: value A3 'two'
+A: value C3 4
+B: value B1 'x'
+B: value C1 'z'
+B: value A2 'one'
+B: value B2 10
+B: value A3 'three'
+B: value B3 5
+B: value C3 6
+W0: value C2 'Book'
+W0: value D2 =A!$B$2 -> 1
+W0: value B3 'one'
+W0: value D3 =SUM(D2) -> 1
+W1: value C2 'Book'
+W1: value D2 =A!$B$2 -> 1
+W1: value B3 'one'
+W1: value D3 =SUM(D2) -> 1
+W2: value C2 'Book'
+W2: value D2 =A!$B$2 -> 1
+W2: value B3 'one'
+W2: value D3 =SUM(D2) -> 1
+W3: value C2 'Book'
+W3: value D2 =A!$B$2 -> 1
+W3: value B3 'one'
+W3: value D3 =SUM(D2) -> 1
+W4: value C2 'Book'
+W4: value D2 =A!$B$2 -> 1
+W4: value B3 'one'
+W4: value D3 =SUM(D2) -> 1
+W5: value C2 'Book'
+W5: value D2 =A!$B$2 -> 1
+W5: value B3 'one'
+W5: value D3 =SUM(D2) -> 1
+W6: value C2 'Book'
+W6: value D2 =A!$B$2 -> 1
+W6: value B3 'one'
+W6: value D3 =SUM(D2) -> 1
+W7: value C2 'Book'
+W7: value D2 =A!$B$2 -> 1
+W7: value B3 'one'
+W7: value D3 =SUM(D2) -> 1
+W8: value C2 'Book'
+W8: value D2 =A!$B$2 -> 1
+W8: value B3 'one'
+W8: value D3 =SUM(D2) -> 1
+== order	1BD511C082CE
+sheet 1 Sum
+sheet 2 Zeta
+sheet 3 alpha
+sheet 4 Beta
+sheet 5 Q1
+sheet 6 Q10
+sheet 7 Q2
+sheet 8 my sheet
+sheet 9 x_y
+sheet 10 Äpfel
+Sum: cell A1 filled
+Sum: cell B1 filled
+Sum: cell A2 filled
+Sum: cell B2 filled
+Sum: cell A3 filled
+Sum: cell B3 filled
+Sum: cell A4 filled
+Sum: cell B4 filled
+Sum: cell A5 filled
+Sum: cell B5 filled
+Sum: cell A6 filled
+Sum: cell B6 filled
+Sum: cell A7 filled
+Sum: cell B7 filled
+Sum: cell A8 filled
+Sum: cell B8 filled
+Sum: cell A9 filled
+Sum: cell B9 filled
+Sum: cell A10 filled
+Sum: cell B10 filled
+Sum: cell A11 filled
+Sum: cell B11 filled
+Sum: cell A12 filled
+Sum: cell B12 filled
+Sum: <dataConsolidate leftLabels=1><dataRefs><dataRef ref=A1:B1 sheet=alpha/><dataRef ref=A1:B1 sheet=Äpfel/><dataRef ref=A1:B1 sheet=Beta/><dataRef ref=A1:B1 sheet="my sheet"/><dataRef ref=A1:B1 sheet=Q1/><dataRef ref=A1:B1 sheet=Q10/><dataRef ref=A1:B1 sheet=Q2/><dataRef ref=A1:B1 sheet=x_y/><dataRef ref=A1:B1 sheet=Zeta/><dataRef ref=C5:D5 sheet=Zeta/><dataRef ref=A9:B9 sheet=Zeta/><dataRef ref=A10:B10 sheet=Zeta/></dataRefs></dataConsolidate>
+Zeta: cell A1 filled
+Zeta: cell B1 filled
+Zeta: cell C5 filled
+Zeta: cell D5 filled
+Zeta: cell A9 filled
+Zeta: cell B9 filled
+Zeta: cell A10 filled
+Zeta: cell B10 filled
+alpha: cell A1 filled
+alpha: cell B1 filled
+Beta: cell A1 filled
+Beta: cell B1 filled
+Q1: cell A1 filled
+Q1: cell B1 filled
+Q10: cell A1 filled
+Q10: cell B1 filled
+Q2: cell A1 filled
+Q2: cell B1 filled
+my sheet: cell A1 filled
+my sheet: cell B1 filled
+x_y: cell A1 filled
+x_y: cell B1 filled
+Äpfel: cell A1 filled
+Äpfel: cell B1 filled
+Sum: value A1 'alpha'
+Sum: value B1 1
+Sum: value A2 'Äpfel'
+Sum: value B2 1
+Sum: value A3 'Beta'
+Sum: value B3 1
+Sum: value A4 'my sheet'
+Sum: value B4 1
+Sum: value A5 'Q1'
+Sum: value B5 1
+Sum: value A6 'Q10'
+Sum: value B6 1
+Sum: value A7 'Q2'
+Sum: value B7 1
+Sum: value A8 'x_y'
+Sum: value B8 1
+Sum: value A9 'Zeta'
+Sum: value B9 1
+Sum: value A10 'Zeta C5'
+Sum: value B10 1
+Sum: value A11 'Zeta A9'
+Sum: value B11 1
+Sum: value A12 'Zeta A10'
+Sum: value B12 1
+Zeta: value A1 'Zeta'
+Zeta: value B1 1
+Zeta: value C5 'Zeta C5'
+Zeta: value D5 1
+Zeta: value A9 'Zeta A9'
+Zeta: value B9 1
+Zeta: value A10 'Zeta A10'
+Zeta: value B10 1
+alpha: value A1 'alpha'
+alpha: value B1 1
+Beta: value A1 'Beta'
+Beta: value B1 1
+Q1: value A1 'Q1'
+Q1: value B1 1
+Q10: value A1 'Q10'
+Q10: value B1 1
+Q2: value A1 'Q2'
+Q2: value B1 1
+my sheet: value A1 'my sheet'
+my sheet: value B1 1
+x_y: value A1 'x_y'
+x_y: value B1 1
+Äpfel: value A1 'Äpfel'
+Äpfel: value B1 1
+== names	AEA299DC4962
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+sheet 5 More
+name <definedName name=Alpha>'Q3'!$B$2:$C$4</definedName>
+name <definedName localSheetId=2 name=Another>'Q2'!$A$1:$D$2</definedName>
+name <definedName localSheetId=2 name=Local>'Q2'!$A$1:$D$5</definedName>
+name <definedName name=Whole>'Q1'!$A$1:$D$4</definedName>
+name <definedName name=Zone>'Q1'!$A$1:$D$4</definedName>
+Sum: cell B1 filled
+Sum: cell C1 filled
+Sum: cell D1 filled
+Sum: cell E1 filled
+Sum: cell A2 filled
+Sum: cell B2 filled number 3
+Sum: cell C2 filled number 3
+Sum: cell D2 filled number 3
+Sum: cell A3 filled
+Sum: cell B3 filled number 3
+Sum: cell C3 filled number 2
+Sum: cell D3 filled number 2
+Sum: cell E3 filled number 2
+Sum: cell A4 filled
+Sum: cell B4 filled number 3
+Sum: cell C4 filled number 2
+Sum: cell D4 filled number 3
+Sum: cell E4 filled number 2
+Sum: cell A5 filled
+Sum: cell C5 filled number 2
+Sum: cell B10 filled
+Sum: cell C10 filled
+Sum: cell D10 filled
+Sum: cell E10 filled
+Sum: cell A11 filled
+Sum: cell B11 filled number 3
+Sum: cell C11 filled number 3
+Sum: cell D11 filled number 3
+Sum: cell E11 filled number 2
+Sum: cell A12 filled
+Sum: cell B12 filled number 3
+Sum: cell C12 filled number 3
+Sum: cell D12 filled number 3
+Sum: cell A13 filled
+Sum: cell D13 filled
+Sum: cell A14 filled
+Sum: cell B14 filled number 3
+Sum: cell C14 filled number 3
+Sum: cell D14 filled number 3
+Sum: cell E14 filled number 2
+Sum: cell A15 filled
+Sum: cell D15 filled number 2
+Sum: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef name=Local sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/><dataRef name=Whole/></dataRefs></dataConsolidate>
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+More: cell B1 filled
+More: cell C1 filled
+More: cell D1 filled
+More: cell E1 filled
+More: cell F1 filled
+More: cell G1 filled
+More: cell H1 filled
+More: cell A2 filled
+More: cell C2 filled
+More: cell A3 filled
+More: cell C3 filled number 2
+More: cell D3 filled number 2
+More: cell E3 filled number 2
+More: cell F3 filled number 3
+More: cell G3 filled number 3
+More: cell H3 filled number 3
+More: cell A4 filled
+More: cell B4 filled number 3
+More: cell C4 filled number 2
+More: cell D4 filled number 3
+More: cell E4 filled number 2
+More: cell A5 filled
+More: cell C5 filled number 2
+More: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A3:D5 sheet=Q2/><dataRef name=Another sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/><dataRef name=Alpha/><dataRef name=Zone/></dataRefs></dataConsolidate>
+Sum: value B1 'Apr'
+Sum: value C1 'Jan'
+Sum: value D1 'Feb'
+Sum: value E1 'Mar'
+Sum: value A2 'Glue'
+Sum: value B2 50
+Sum: value C2 60
+Sum: value D2 40
+Sum: value A3 'Pens'
+Sum: value B3 280
+Sum: value C3 391
+Sum: value D3 172
+Sum: value E3 3
+Sum: value A4 'Ink'
+Sum: value B4 20
+Sum: value C4 34
+Sum: value D4 10
+Sum: value E4 6
+Sum: value A5 'Paper'
+Sum: value C5 7
+Sum: value B10 'Feb'
+Sum: value C10 'Apr'
+Sum: value D10 'Jan'
+Sum: value E10 'Mar'
+Sum: value A11 'Ink'
+Sum: value B11 10
+Sum: value C11 20
+Sum: value D11 34
+Sum: value E11 6
+Sum: value A12 'Glue'
+Sum: value B12 40
+Sum: value C12 50
+Sum: value D12 60
+Sum: value A13 'Clips'
+Sum: value D13 1000
+Sum: value A14 'pens'
+Sum: value B14 172
+Sum: value C14 280
+Sum: value D14 2391
+Sum: value E14 3
+Sum: value A15 'Paper'
+Sum: value D15 7
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+More: value B1 'Apr'
+More: value C1 'Jan'
+More: value D1 'Feb'
+More: value E1 'Mar'
+More: value F1 40
+More: value G1 50
+More: value H1 60
+More: value A2 'Clips'
+More: value C2 2000
+More: value A3 'Pens'
+More: value C3 4002
+More: value D3 4
+More: value E3 6
+More: value F3 170
+More: value G3 280
+More: value H3 390
+More: value A4 'Ink'
+More: value B4 20
+More: value C4 38
+More: value D4 10
+More: value E4 12
+More: value A5 'Paper'
+More: value C5 14
+== edits	02BBEEC0AE37
+sheet 1 Sum (2)
+sheet 2 Sum
+sheet 3 Q1
+sheet 4 Q2 new
+Sum (2): cell B3 filled
+Sum (2): cell C3 filled
+Sum (2): cell D3 filled
+Sum (2): cell E3 filled
+Sum (2): cell A4 filled
+Sum (2): cell B4 filled number 3
+Sum (2): cell C4 filled number 3
+Sum (2): cell D4 filled number 3
+Sum (2): cell A5 filled
+Sum (2): cell C5 filled
+Sum (2): cell A6 filled
+Sum (2): cell B6 filled number 3
+Sum (2): cell C6 filled number 2
+Sum (2): cell D6 filled number 2
+Sum (2): cell E6 filled number 2
+Sum (2): cell A7 filled
+Sum (2): cell B7 filled number 3
+Sum (2): cell C7 filled number 2
+Sum (2): cell D7 filled number 3
+Sum (2): cell E7 filled number 2
+Sum (2): cell A8 filled
+Sum (2): cell C8 filled number 2
+Sum (2): <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet="Q2 new"/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Sum: cell B3 filled
+Sum: cell C3 filled
+Sum: cell D3 filled
+Sum: cell E3 filled
+Sum: cell A4 filled
+Sum: cell B4 filled number 3
+Sum: cell C4 filled number 3
+Sum: cell D4 filled number 3
+Sum: cell A5 filled
+Sum: cell C5 filled
+Sum: cell A6 filled
+Sum: cell B6 filled number 3
+Sum: cell C6 filled number 2
+Sum: cell D6 filled number 2
+Sum: cell E6 filled number 2
+Sum: cell A7 filled
+Sum: cell B7 filled number 3
+Sum: cell C7 filled number 2
+Sum: cell D7 filled number 3
+Sum: cell E7 filled number 2
+Sum: cell A8 filled
+Sum: cell C8 filled number 2
+Sum: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet="Q2 new"/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Q1: cell A2 filled
+Q1: cell C2 filled font<b/>
+Q1: cell D2 filled font<b/>
+Q1: cell E2 filled font<b/>
+Q1: cell A3 filled
+Q1: cell C3 filled number 2
+Q1: cell D3 filled number 2
+Q1: cell E3 filled number 2
+Q1: cell A4 filled
+Q1: cell C4 filled number 2
+Q1: cell D4 number 2
+Q1: cell E4 filled number 2
+Q1: cell A5 filled
+Q1: cell C5 filled number 2
+Q1: cell D5 filled number 2
+Q1: cell E5 filled number 2
+Q2 new: cell A1 filled
+Q2 new: cell B1 filled
+Q2 new: cell C1 filled
+Q2 new: cell D1 filled
+Q2 new: cell A2 filled
+Q2 new: cell B2 filled number 3
+Q2 new: cell C2 filled number 3
+Q2 new: cell D2 filled number 3
+Q2 new: cell A3 filled
+Q2 new: cell B3 filled number 3
+Q2 new: cell C3 filled number 3
+Q2 new: cell D3 filled number 3
+Q2 new: cell A4 filled
+Q2 new: cell B4 filled number 3
+Q2 new: cell C4 filled number 3
+Q2 new: cell D4 filled number 3
+Q2 new: cell A5 filled
+Q2 new: cell B5 filled number 3
+Q2 new: cell C5 filled number 3
+Q2 new: cell D5 filled number 3
+Sum (2): value B3 'Apr'
+Sum (2): value C3 'Jan'
+Sum (2): value D3 'Feb'
+Sum (2): value E3 'Mar'
+Sum (2): value A4 'Glue'
+Sum (2): value B4 50
+Sum (2): value C4 60
+Sum (2): value D4 40
+Sum (2): value A5 'Clips'
+Sum (2): value C5 1000
+Sum (2): value A6 'Pens'
+Sum (2): value B6 280
+Sum (2): value C6 2391
+Sum (2): value D6 172
+Sum (2): value E6 3
+Sum (2): value A7 'Ink'
+Sum (2): value B7 20
+Sum (2): value C7 34
+Sum (2): value D7 10
+Sum (2): value E7 6
+Sum (2): value A8 'Paper'
+Sum (2): value C8 7
+Sum: value B3 'Apr'
+Sum: value C3 'Jan'
+Sum: value D3 'Feb'
+Sum: value E3 'Mar'
+Sum: value A4 'Glue'
+Sum: value B4 50
+Sum: value C4 60
+Sum: value D4 40
+Sum: value A5 'Clips'
+Sum: value C5 1000
+Sum: value A6 'Pens'
+Sum: value B6 280
+Sum: value C6 2391
+Sum: value D6 172
+Sum: value E6 3
+Sum: value A7 'Ink'
+Sum: value B7 20
+Sum: value C7 34
+Sum: value D7 10
+Sum: value E7 6
+Sum: value A8 'Paper'
+Sum: value C8 7
+Q1: value A2 'Item'
+Q1: value C2 'Jan'
+Q1: value D2 'Feb'
+Q1: value E2 'Mar'
+Q1: value A3 'Pens'
+Q1: value C3 1
+Q1: value D3 2
+Q1: value E3 3
+Q1: value A4 'Ink'
+Q1: value C4 4
+Q1: value E4 6
+Q1: value A5 'Paper'
+Q1: value C5 7
+Q1: value D5 'x'
+Q1: value E5 TRUE
+Q2 new: value A1 'Item'
+Q2 new: value B1 'Feb'
+Q2 new: value C1 'Apr'
+Q2 new: value D1 'Jan'
+Q2 new: value A2 'Ink'
+Q2 new: value B2 10
+Q2 new: value C2 20
+Q2 new: value D2 30
+Q2 new: value A3 'Glue'
+Q2 new: value B3 40
+Q2 new: value C3 50
+Q2 new: value D3 60
+Q2 new: value A4 'pens'
+Q2 new: value B4 70
+Q2 new: value C4 80
+Q2 new: value D4 90
+Q2 new: value A5 'Pens'
+Q2 new: value B5 100
+Q2 new: value C5 200
+Q2 new: value D5 300
+== edits of links	B3CDB92BA9A6
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2 new
+sheet 4 Q3
+Sum: default outlineLevelRow=1
+Sum: cols A:A width=2.855469 customWidth=1
+Sum: cols B:B width=8.570312 customWidth=1
+Sum: cell A1 filled
+Sum: row 2 hidden level=1
+Sum: cell B2 filled
+Sum: cell C2 formula number 3
+Sum: cell D2 formula number 3
+Sum: cell E2 formula number 3
+Sum: row 3 collapsed
+Sum: cell A3 filled
+Sum: cell C3 formula number 3
+Sum: cell D3 formula number 3
+Sum: cell E3 formula number 3
+Sum: cell A4 filled
+Sum: row 5 hidden level=1
+Sum: cell B5 filled
+Sum: cell C5 formula
+Sum: row 6 collapsed
+Sum: cell A6 filled
+Sum: cell C6 formula
+Sum: row 7 hidden level=1
+Sum: cell B7 filled
+Sum: cell C7 formula number 2
+Sum: cell D7 formula number 2
+Sum: cell E7 formula number 2
+Sum: row 8 hidden collapsed level=1
+Sum: cell B8 filled
+Sum: cell C8 formula number 2
+Sum: cell D8 formula number 2
+Sum: cell E8 formula number 2
+Sum: row 9 hidden collapsed level=1
+Sum: cell C9 formula number 2
+Sum: cell D9 formula number 2
+Sum: cell E9 formula number 2
+Sum: row 10 hidden collapsed level=1
+Sum: cell B10 filled
+Sum: cell C10 formula number 2
+Sum: row 11 collapsed
+Sum: cell A11 filled
+Sum: cell C11 formula number 2
+Sum: cell D11 formula number 2
+Sum: cell E11 formula number 2
+Sum: row 12 hidden level=1
+Sum: cell B12 filled
+Sum: cell C12 formula number 2
+Sum: cell E12 formula number 2
+Sum: row 13 hidden collapsed level=1
+Sum: cell B13 filled
+Sum: cell C13 formula number 2
+Sum: cell D13 formula number 3
+Sum: cell E13 formula number 2
+Sum: row 14 collapsed
+Sum: cell A14 filled
+Sum: cell C14 formula number 2
+Sum: cell D14 formula number 3
+Sum: cell E14 formula number 2
+Sum: row 15 hidden level=1
+Sum: cell B15 filled
+Sum: cell C15 formula number 2
+Sum: row 16 collapsed
+Sum: cell A16 filled
+Sum: cell C16 formula number 2
+Sum: <dataConsolidate leftLabels=1 link=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet="Q2 new"/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Q1: cell A2 filled
+Q1: cell B2 filled font<b/>
+Q1: cell C2 filled font<b/>
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 number 2
+Q1: cell C4 filled number 2
+Q1: cell A5 filled
+Q1: cell B5 filled number 2
+Q1: cell C5 filled number 2
+Q2 new: cell A1 filled
+Q2 new: cell B1 filled
+Q2 new: cell C1 filled
+Q2 new: cell D1 filled
+Q2 new: cell A2 filled
+Q2 new: cell B2 filled number 3
+Q2 new: cell C2 filled number 3
+Q2 new: cell D2 filled number 3
+Q2 new: cell A3 filled
+Q2 new: cell B3 filled number 3
+Q2 new: cell C3 filled number 3
+Q2 new: cell D3 filled number 3
+Q2 new: cell A4 filled
+Q2 new: cell B4 filled number 3
+Q2 new: cell C4 filled number 3
+Q2 new: cell D4 filled number 3
+Q2 new: cell A5 filled
+Q2 new: cell B5 filled number 3
+Q2 new: cell C5 filled number 3
+Q2 new: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value A1 'Item'
+Sum: value B2 'Book'
+Sum: value C2 ='Q2 new'!$B$3 -> 40
+Sum: value D2 ='Q2 new'!$C$3 -> 50
+Sum: value E2 ='Q2 new'!$D$3 -> 60
+Sum: value A3 'Glue'
+Sum: value C3 =SUM(C2) -> 40
+Sum: value D3 =SUM(D2) -> 50
+Sum: value E3 =SUM(E2) -> 60
+Sum: value A4 'Art'
+Sum: value B5 'Book'
+Sum: value C5 ='Q3'!$C$3 -> 1000
+Sum: value A6 'Clips'
+Sum: value C6 =SUM(C5) -> 1000
+Sum: value B7 'Book'
+Sum: value C7 ='Q1'!#REF! -> 1
+Sum: value D7 ='Q1'!$B$3 -> 2
+Sum: value E7 ='Q1'!$C$3 -> 3
+Sum: value B8 'Book'
+Sum: value C8 ='Q2 new'!$B$4 -> 70
+Sum: value D8 ='Q2 new'!$C$4 -> 80
+Sum: value E8 ='Q2 new'!$D$4 -> 90
+Sum: value C9 ='Q2 new'!$B$5 -> 100
+Sum: value D9 ='Q2 new'!$C$5 -> 200
+Sum: value E9 ='Q2 new'!$D$5 -> 300
+Sum: value B10 'Book'
+Sum: value C10 ='Q3'!$C$4 -> 2000
+Sum: value A11 'Pens'
+Sum: value C11 =SUM(C7:C10) -> 2171
+Sum: value D11 =SUM(D7:D10) -> 282
+Sum: value E11 =SUM(E7:E10) -> 393
+Sum: value B12 'Book'
+Sum: value C12 ='Q1'!#REF! -> 4
+Sum: value E12 ='Q1'!$C$4 -> 6
+Sum: value B13 'Book'
+Sum: value C13 ='Q2 new'!$B$2 -> 10
+Sum: value D13 ='Q2 new'!$C$2 -> 20
+Sum: value E13 ='Q2 new'!$D$2 -> 30
+Sum: value A14 'Ink'
+Sum: value C14 =SUM(C12:C13) -> 14
+Sum: value D14 =SUM(D12:D13) -> 20
+Sum: value E14 =SUM(E12:E13) -> 36
+Sum: value B15 'Book'
+Sum: value C15 ='Q1'!#REF! -> 7
+Sum: value A16 'Paper'
+Sum: value C16 =SUM(C15) -> 7
+Q1: value A2 'Item'
+Q1: value B2 'Feb'
+Q1: value C2 'Mar'
+Q1: value A3 'Pens'
+Q1: value B3 2
+Q1: value C3 3
+Q1: value A4 'Ink'
+Q1: value C4 6
+Q1: value A5 'Paper'
+Q1: value B5 'x'
+Q1: value C5 TRUE
+Q2 new: value A1 'Item'
+Q2 new: value B1 'Feb'
+Q2 new: value C1 'Apr'
+Q2 new: value D1 'Jan'
+Q2 new: value A2 'Ink'
+Q2 new: value B2 10
+Q2 new: value C2 20
+Q2 new: value D2 30
+Q2 new: value A3 'Glue'
+Q2 new: value B3 40
+Q2 new: value C3 50
+Q2 new: value D3 60
+Q2 new: value A4 'pens'
+Q2 new: value B4 70
+Q2 new: value C4 80
+Q2 new: value D4 90
+Q2 new: value A5 'Pens'
+Q2 new: value B5 100
+Q2 new: value C5 200
+Q2 new: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+== refused	D48EEF385001
+refused consolidate B2 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+refused consolidate A20 top=1 left=1 links=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+refused consolidate A10 top=1 left=1 "Q3!B2:C4"
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+Sum: cell B1 filled
+Sum: cell A2 filled
+Sum: cell B2 filled
+Sum: cell A3 filled
+Sum: cell B3 filled
+Sum: <sheetProtection objects=1 scenarios=1/>
+Sum: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Q1: cell B1 font<b/>
+Q1: cell C1 font<b/>
+Q1: cell D1 font<b/>
+Q1: cell G1 filled
+Q1: cell H1 filled
+Q1: cell I1 filled
+Q1: cell J1 filled
+Q1: cell B2 filled number 3
+Q1: cell C2 filled number 3
+Q1: cell D2 filled number 3
+Q1: cell F2 filled
+Q1: cell G2 filled number 3
+Q1: cell H2 filled number 3
+Q1: cell I2 filled number 3
+Q1: cell B3 filled number 3
+Q1: cell C3 filled number 3
+Q1: cell D3 filled number 3
+Q1: cell F3 filled
+Q1: cell G3 filled number 3
+Q1: cell H3 filled number 2
+Q1: cell I3 filled number 2
+Q1: cell J3 filled number 2
+Q1: cell B4 filled number 3
+Q1: cell C4 filled number 3
+Q1: cell D4 filled number 3
+Q1: cell F4 filled
+Q1: cell G4 filled number 3
+Q1: cell H4 filled number 2
+Q1: cell I4 filled number 3
+Q1: cell J4 filled number 2
+Q1: cell B5 filled number 3
+Q1: cell C5 filled number 3
+Q1: cell D5 filled number 3
+Q1: cell F5 filled
+Q1: cell H5 filled number 2
+Q1: cell G21 filled
+Q1: cell H21 filled
+Q1: cell I21 filled
+Q1: cell F22 filled
+Q1: cell G22 filled number 3
+Q1: cell H22 filled number 3
+Q1: cell I22 filled number 3
+Q1: cell F23 filled
+Q1: cell G23 filled number 3
+Q1: cell H23 filled number 3
+Q1: cell I23 filled number 3
+Q1: cell F24 filled
+Q1: cell G24 filled number 3
+Q1: cell H24 filled number 3
+Q1: cell I24 filled
+Q1: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=G22:H23 sheet=Q1/><dataRef ref=A1:D5 sheet=Q2/></dataRefs></dataConsolidate>
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell F1 <protection locked=0/>
+Q2: cell G1 filled <protection locked=0/>
+Q2: cell H1 <protection locked=0/>
+Q2: cell I1 <protection locked=0/>
+Q2: cell J1 <protection locked=0/>
+Q2: cell K1 <protection locked=0/>
+Q2: cell L1 <protection locked=0/>
+Q2: cell M1 <protection locked=0/>
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell F2 filled <protection locked=0/>
+Q2: cell G2 filled <protection locked=0/>
+Q2: cell H2 <protection locked=0/>
+Q2: cell I2 <protection locked=0/>
+Q2: cell J2 <protection locked=0/>
+Q2: cell K2 <protection locked=0/>
+Q2: cell L2 <protection locked=0/>
+Q2: cell M2 <protection locked=0/>
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell F3 filled <protection locked=0/>
+Q2: cell G3 filled <protection locked=0/>
+Q2: cell H3 <protection locked=0/>
+Q2: cell I3 <protection locked=0/>
+Q2: cell J3 <protection locked=0/>
+Q2: cell K3 <protection locked=0/>
+Q2: cell L3 <protection locked=0/>
+Q2: cell M3 <protection locked=0/>
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell F4 <protection locked=0/>
+Q2: cell G4 <protection locked=0/>
+Q2: cell H4 <protection locked=0/>
+Q2: cell I4 <protection locked=0/>
+Q2: cell J4 <protection locked=0/>
+Q2: cell K4 <protection locked=0/>
+Q2: cell L4 <protection locked=0/>
+Q2: cell M4 <protection locked=0/>
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q2: cell F5 <protection locked=0/>
+Q2: cell G5 <protection locked=0/>
+Q2: cell H5 <protection locked=0/>
+Q2: cell I5 <protection locked=0/>
+Q2: cell J5 <protection locked=0/>
+Q2: cell K5 <protection locked=0/>
+Q2: cell L5 <protection locked=0/>
+Q2: cell M5 <protection locked=0/>
+Q2: cell F6 <protection locked=0/>
+Q2: cell G6 <protection locked=0/>
+Q2: cell H6 <protection locked=0/>
+Q2: cell I6 <protection locked=0/>
+Q2: cell J6 <protection locked=0/>
+Q2: cell K6 <protection locked=0/>
+Q2: cell L6 <protection locked=0/>
+Q2: cell M6 <protection locked=0/>
+Q2: cell F7 <protection locked=0/>
+Q2: cell G7 <protection locked=0/>
+Q2: cell H7 <protection locked=0/>
+Q2: cell I7 <protection locked=0/>
+Q2: cell J7 <protection locked=0/>
+Q2: cell K7 <protection locked=0/>
+Q2: cell L7 <protection locked=0/>
+Q2: cell M7 <protection locked=0/>
+Q2: cell F8 <protection locked=0/>
+Q2: cell G8 <protection locked=0/>
+Q2: cell H8 <protection locked=0/>
+Q2: cell I8 <protection locked=0/>
+Q2: cell J8 <protection locked=0/>
+Q2: cell K8 <protection locked=0/>
+Q2: cell L8 <protection locked=0/>
+Q2: cell M8 <protection locked=0/>
+Q2: cell F9 <protection locked=0/>
+Q2: cell G9 <protection locked=0/>
+Q2: cell H9 <protection locked=0/>
+Q2: cell I9 <protection locked=0/>
+Q2: cell J9 <protection locked=0/>
+Q2: cell K9 <protection locked=0/>
+Q2: cell L9 <protection locked=0/>
+Q2: cell M9 <protection locked=0/>
+Q2: cell F10 <protection locked=0/>
+Q2: cell G10 <protection locked=0/>
+Q2: cell H10 <protection locked=0/>
+Q2: cell I10 <protection locked=0/>
+Q2: cell J10 <protection locked=0/>
+Q2: cell K10 <protection locked=0/>
+Q2: cell L10 <protection locked=0/>
+Q2: cell M10 <protection locked=0/>
+Q2: cell F11 <protection locked=0/>
+Q2: cell G11 <protection locked=0/>
+Q2: cell H11 <protection locked=0/>
+Q2: cell I11 <protection locked=0/>
+Q2: cell J11 <protection locked=0/>
+Q2: cell K11 <protection locked=0/>
+Q2: cell L11 <protection locked=0/>
+Q2: cell M11 <protection locked=0/>
+Q2: cell F12 <protection locked=0/>
+Q2: cell G12 <protection locked=0/>
+Q2: cell H12 <protection locked=0/>
+Q2: cell I12 <protection locked=0/>
+Q2: cell J12 <protection locked=0/>
+Q2: cell K12 <protection locked=0/>
+Q2: cell L12 <protection locked=0/>
+Q2: cell M12 <protection locked=0/>
+Q2: cell F13 <protection locked=0/>
+Q2: cell G13 <protection locked=0/>
+Q2: cell H13 <protection locked=0/>
+Q2: cell I13 <protection locked=0/>
+Q2: cell J13 <protection locked=0/>
+Q2: cell K13 <protection locked=0/>
+Q2: cell L13 <protection locked=0/>
+Q2: cell M13 <protection locked=0/>
+Q2: cell F14 <protection locked=0/>
+Q2: cell G14 <protection locked=0/>
+Q2: cell H14 <protection locked=0/>
+Q2: cell I14 <protection locked=0/>
+Q2: cell J14 <protection locked=0/>
+Q2: cell K14 <protection locked=0/>
+Q2: cell L14 <protection locked=0/>
+Q2: cell M14 <protection locked=0/>
+Q2: cell F15 <protection locked=0/>
+Q2: cell G15 <protection locked=0/>
+Q2: cell H15 <protection locked=0/>
+Q2: cell I15 <protection locked=0/>
+Q2: cell J15 <protection locked=0/>
+Q2: cell K15 <protection locked=0/>
+Q2: cell L15 <protection locked=0/>
+Q2: cell M15 <protection locked=0/>
+Q2: cell F16 <protection locked=0/>
+Q2: cell G16 <protection locked=0/>
+Q2: cell H16 <protection locked=0/>
+Q2: cell I16 <protection locked=0/>
+Q2: cell J16 <protection locked=0/>
+Q2: cell K16 <protection locked=0/>
+Q2: cell L16 <protection locked=0/>
+Q2: cell M16 <protection locked=0/>
+Q2: cell F17 <protection locked=0/>
+Q2: cell G17 <protection locked=0/>
+Q2: cell H17 <protection locked=0/>
+Q2: cell I17 <protection locked=0/>
+Q2: cell J17 <protection locked=0/>
+Q2: cell K17 <protection locked=0/>
+Q2: cell L17 <protection locked=0/>
+Q2: cell M17 <protection locked=0/>
+Q2: cell F18 <protection locked=0/>
+Q2: cell G18 <protection locked=0/>
+Q2: cell H18 <protection locked=0/>
+Q2: cell I18 <protection locked=0/>
+Q2: cell J18 <protection locked=0/>
+Q2: cell K18 <protection locked=0/>
+Q2: cell L18 <protection locked=0/>
+Q2: cell M18 <protection locked=0/>
+Q2: cell F19 <protection locked=0/>
+Q2: cell G19 <protection locked=0/>
+Q2: cell H19 <protection locked=0/>
+Q2: cell I19 <protection locked=0/>
+Q2: cell J19 <protection locked=0/>
+Q2: cell K19 <protection locked=0/>
+Q2: cell L19 <protection locked=0/>
+Q2: cell M19 <protection locked=0/>
+Q2: cell F20 <protection locked=0/>
+Q2: cell G20 <protection locked=0/>
+Q2: cell H20 <protection locked=0/>
+Q2: cell I20 <protection locked=0/>
+Q2: cell J20 <protection locked=0/>
+Q2: cell K20 <protection locked=0/>
+Q2: cell L20 <protection locked=0/>
+Q2: cell M20 <protection locked=0/>
+Q2: <sheetProtection objects=1 scenarios=1/>
+Q2: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value B1 'Jan'
+Sum: value A2 'Clips'
+Sum: value B2 1000
+Sum: value A3 'Pens'
+Sum: value B3 2000
+Q1: value G1 'Apr'
+Q1: value H1 'Jan'
+Q1: value I1 'Feb'
+Q1: value J1 'Mar'
+Q1: value B2 10
+Q1: value C2 20
+Q1: value D2 30
+Q1: value F2 'Glue'
+Q1: value G2 50
+Q1: value H2 60
+Q1: value I2 40
+Q1: value B3 40
+Q1: value C3 50
+Q1: value D3 60
+Q1: value F3 'Pens'
+Q1: value G3 280
+Q1: value H3 391
+Q1: value I3 172
+Q1: value J3 3
+Q1: value B4 70
+Q1: value C4 80
+Q1: value D4 90
+Q1: value F4 'Ink'
+Q1: value G4 20
+Q1: value H4 34
+Q1: value I4 10
+Q1: value J4 6
+Q1: value B5 100
+Q1: value C5 200
+Q1: value D5 300
+Q1: value F5 'Paper'
+Q1: value H5 7
+Q1: value G21 'Feb'
+Q1: value H21 'Apr'
+Q1: value I21 'Jan'
+Q1: value F22 'Ink'
+Q1: value G22 10
+Q1: value H22 20
+Q1: value I22 30
+Q1: value F23 'Glue'
+Q1: value G23 40
+Q1: value H23 50
+Q1: value I23 60
+Q1: value F24 'Pens'
+Q1: value G24 170
+Q1: value H24 280
+Q1: value I24 395
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value G1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value F2 'Clips'
+Q2: value G2 1000
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value F3 'Pens'
+Q2: value G3 2000
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
+== merged	D991F44A5A9B
+sheet 1 Sum
+sheet 2 Q1
+sheet 3 Q2
+sheet 4 Q3
+Sum: cell B1 filled
+Sum: cell C1 filled
+Sum: cell D1 filled
+Sum: cell E1 filled
+Sum: cell A2 filled
+Sum: cell B2 filled number 3
+Sum: cell C2 filled number 3
+Sum: cell D2 filled number 3
+Sum: cell A3 filled
+Sum: cell C3 filled
+Sum: cell A4 filled
+Sum: cell B4 filled number 3
+Sum: cell C4 filled number 2
+Sum: cell D4 filled number 2
+Sum: cell E4 filled number 2
+Sum: cell A5 filled
+Sum: cell B5 filled number 3
+Sum: cell C5 filled number 2
+Sum: cell D5 filled number 3
+Sum: cell E5 filled number 2
+Sum: cell A6 filled
+Sum: cell C6 filled number 2
+Sum: <dataConsolidate leftLabels=1 topLabels=1><dataRefs><dataRef ref=A1:D4 sheet=Q1/><dataRef ref=A1:D5 sheet=Q2/><dataRef ref=B2:C4 sheet=Q3/></dataRefs></dataConsolidate>
+Sum: <mergeCell ref=B2:C2/>
+Q1: cell A1 filled
+Q1: cell B1 filled font<b/>
+Q1: cell C1 filled font<b/>
+Q1: cell D1 filled font<b/>
+Q1: cell A2 filled
+Q1: cell B2 filled number 2
+Q1: cell C2 filled number 2
+Q1: cell D2 filled number 2
+Q1: cell A3 filled
+Q1: cell B3 filled number 2
+Q1: cell C3 number 2
+Q1: cell D3 filled number 2
+Q1: cell A4 filled
+Q1: cell B4 filled number 2
+Q1: cell C4 filled number 2
+Q1: cell D4 filled number 2
+Q2: cell A1 filled
+Q2: cell B1 filled
+Q2: cell C1 filled
+Q2: cell D1 filled
+Q2: cell A2 filled
+Q2: cell B2 filled number 3
+Q2: cell C2 filled number 3
+Q2: cell D2 filled number 3
+Q2: cell A3 filled
+Q2: cell B3 filled number 3
+Q2: cell C3 filled number 3
+Q2: cell D3 filled number 3
+Q2: cell A4 filled
+Q2: cell B4 filled number 3
+Q2: cell C4 filled number 3
+Q2: cell D4 filled number 3
+Q2: cell A5 filled
+Q2: cell B5 filled number 3
+Q2: cell C5 filled number 3
+Q2: cell D5 filled number 3
+Q3: cell B2 filled
+Q3: cell C2 filled
+Q3: cell B3 filled
+Q3: cell C3 filled
+Q3: cell B4 filled
+Q3: cell C4 filled
+Sum: value B1 'Apr'
+Sum: value C1 'Jan'
+Sum: value D1 'Feb'
+Sum: value E1 'Mar'
+Sum: value A2 'Glue'
+Sum: value B2 50
+Sum: value C2 60
+Sum: value D2 40
+Sum: value A3 'Clips'
+Sum: value C3 1000
+Sum: value A4 'Pens'
+Sum: value B4 280
+Sum: value C4 2391
+Sum: value D4 172
+Sum: value E4 3
+Sum: value A5 'Ink'
+Sum: value B5 20
+Sum: value C5 34
+Sum: value D5 10
+Sum: value E5 6
+Sum: value A6 'Paper'
+Sum: value C6 7
+Q1: value A1 'Item'
+Q1: value B1 'Jan'
+Q1: value C1 'Feb'
+Q1: value D1 'Mar'
+Q1: value A2 'Pens'
+Q1: value B2 1
+Q1: value C2 2
+Q1: value D2 3
+Q1: value A3 'Ink'
+Q1: value B3 4
+Q1: value D3 6
+Q1: value A4 'Paper'
+Q1: value B4 7
+Q1: value C4 'x'
+Q1: value D4 TRUE
+Q2: value A1 'Item'
+Q2: value B1 'Feb'
+Q2: value C1 'Apr'
+Q2: value D1 'Jan'
+Q2: value A2 'Ink'
+Q2: value B2 10
+Q2: value C2 20
+Q2: value D2 30
+Q2: value A3 'Glue'
+Q2: value B3 40
+Q2: value C3 50
+Q2: value D3 60
+Q2: value A4 'pens'
+Q2: value B4 70
+Q2: value C4 80
+Q2: value D4 90
+Q2: value A5 'Pens'
+Q2: value B5 100
+Q2: value C5 200
+Q2: value D5 300
+Q3: value B2 'Art'
+Q3: value C2 'Jan'
+Q3: value B3 'Clips'
+Q3: value C3 1000
+Q3: value B4 'Pens'
+Q3: value C4 2000
