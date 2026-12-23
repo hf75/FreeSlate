@@ -882,27 +882,32 @@ sealed partial class ProcedureCompiler
         }
     }
 
+    /// <summary>All values are worked out before the first is printed (measured): what a function called among them prints itself stands before them, and nothing is printed where one fails.</summary>
     void CompilePrint(PrintStatement print)
     {
-        var file = print.File == null ? Constant(VbaValue.Missing) : ReadAs(print.File, DataType.Integer);
-        if (!file.IsConstant)
+        var member = FileStatements.Module.Find(print.IsWrite ? "WriteItems" : "PrintItems")!;
+        var items = print.Items;
+        var count = 2 + 2 * items.Count;
+        var frame = Temps(FirstParameter + count);
+        var next = frame + FirstParameter;
+        Put(print.File == null ? Constant(VbaValue.Missing) : ReadAs(print.File, DataType.Integer));
+        Put(Constant(items.Count == 0 || items[^1].Sign == '\0'));
+        foreach (var item in items)
         {
-            var kept = Hidden(DataType.Integer);
-            Emit(Op.Move, kept, file.Slot);
-            file = file with { Slot = kept };
-        }
-        var name = print.IsWrite ? "WriteItem" : "PrintItem";
-        // One after the other: what an expression prints itself, or an error in it, comes behind what stands before it.
-        foreach (var item in print.Items)
-        {
-            top = firstTemp;
-            var value = item.Value == null ? Constant(VbaValue.Missing) : item.Kind == PrintItemKind.Value ? Plain(Read(item.Value)) : ReadAs(item.Value, DataType.Long);
+            Put(Constant((int)item.Kind | item.Sign << 8));
+            var value = item.Value == null ? Constant(VbaValue.Missing) : item.Kind == PrintItemKind.Value ? Plain(Read(item.Value)) : ReadAs(item.Value, DataType.Integer);
             if (item.Value != null)
                 NoValue(value, item.Value);
-            CallFile(name, print, [file, value, Constant((int)item.Kind | item.Sign << 8)]);
+            Put(value);
         }
-        if (print.Items.Count == 0 || print.Items[^1] is { Sign: '\0', Kind: PrintItemKind.Value } || print.Items[^1] is { Sign: '\0' })
-            CallFile("EndLine", print, [file, Constant(print.IsWrite)]);
+        Emit(Op.CallLibrary, frame, Link(member), (int)VbaMemberKinds.Method, count);
+        top = frame;
+
+        void Put(Operand operand)
+        {
+            Emit(Op.Move, next++, operand.Slot);
+            top = frame + FirstParameter + count;
+        }
     }
 
     void CompileFile(FileStatement statement)
@@ -942,6 +947,9 @@ sealed partial class ProcedureCompiler
                 {
                     top = firstTemp;
                     var place = Locate(argument!);
+                    // One that takes any value is Empty where nothing is left to read.
+                    if (place.Type.IsVariant)
+                        EmitLet(place, Constant(default), argument!, statement);
                     var item = CallFile("ReadItem", statement, [number, Constant((int)place.Type.Kind)]);
                     EmitLet(place, item, argument!, statement);
                 }
@@ -953,7 +961,7 @@ sealed partial class ProcedureCompiler
                 var slot = Temp();
                 if (place.Type.IsArray || place.Type.IsRecord || statement.Kind == FileKind.Put || !Refer(place, slot))
                     Emit(Op.Move, slot, Load(place).Slot);
-                CallFile(statement.Kind == FileKind.Get ? "GetItem" : "PutItem", statement, [number, position, new Operand(slot, DataType.Variant), Constant(place.Type.FixedLength > 0 || place.Type.Bounds != null)]);
+                CallFile(statement.Kind == FileKind.Get ? "GetItem" : "PutItem", statement, [number, position, new Operand(slot, DataType.Variant), Constant((int)(place.Type.IsVariant || place.Type.Kind is VbaKind.Empty or VbaKind.Null ? RecordForm.Variant : place.Type.FixedLength > 0 || place.Type.Bounds != null ? RecordForm.Fixed : RecordForm.Plain))]);
                 break;
             }
         }

@@ -11,7 +11,7 @@ static class FileStatements
     public static readonly VbaType Module = VbaType.Module("FileStatements", m =>
     {
         m.Sub("OpenFile(Path As Any, File As Any, Mode As Any, Access As Any, Lock As Any, Length As Any)", a =>
-            a.Machine.Files.Open(a[0].Characters, Whole(a, 1), (VbaWord)Whole(a, 2), (VbaFileAccess)Whole(a, 3), a.Has(5) ? Whole(a, 5) : 0));
+            a.Machine.Files.Open(a[0].Characters, Whole(a, 1), (VbaWord)Whole(a, 2), (VbaFileAccess)Whole(a, 3), (VbaFileAccess)Whole(a, 4), !a.Has(5) ? -1 : Whole(a, 5) is not 0 and var length ? length : throw VbaErrors.Invalid()));
         m.Sub("CloseFiles([File As Any])", a =>
         {
             if (a.Has(0))
@@ -19,17 +19,20 @@ static class FileStatements
             else
                 a.Machine.Files.CloseAll();
         });
-        m.Sub("PrintItem(File As Any, Value As Any, Code As Any)", Print);
-        m.Sub("WriteItem(File As Any, Value As Any, Code As Any)", Write);
-        m.Sub("EndLine(File As Any, IsWrite As Any)", a => Put(a, Line(a).End()));
+        m.Sub("PrintItems(File As Any, EndsLine As Any, Items As Any)", a => PrintAll(a, Print));
+        m.Sub("WriteItems(File As Any, EndsLine As Any, Items As Any)", a => PrintAll(a, Write));
         m.Sub("RenameFile(From As Any, To As Any)", Rename);
         m.Sub("SeekFile(File As Any, Position As Any)", a => File(a).Next = a.Region.ToLong(a[1]));
         m.Sub("SetWidth(File As Any, Width As Any)", a => VbaStandard.SetWidth(a, Whole(a, 1)));
-        m.Sub("LockFile(File As Any, First As Any, Last As Any, IsUnlock As Any)", a => File(a), "Nobody else has the file: there is nothing to do.");
+        m.Sub("LockFile(File As Any, First As Any, Last As Any, IsUnlock As Any)", a =>
+        {
+            var first = a.Has(1) ? Whole(a, 1) : 1;
+            a.Machine.Files.Lock(File(a), a.Has(1) ? first : 0, a.Has(2) ? Whole(a, 2) : a.Has(1) ? first : long.MaxValue, a[3].bits != 0);
+        });
         m.Function("ReadLine(File As Any) As String", ReadLine);
         m.Function("ReadItem(File As Any, Kind As Any)", ReadItem);
-        m.Sub("GetItem(File As Any, Position As Any, Variable As Any, IsFixed As Any)", a => Get(a));
-        m.Sub("PutItem(File As Any, Position As Any, Variable As Any, IsFixed As Any)", a => PutData(a));
+        m.Sub("GetItem(File As Any, Position As Any, Variable As Any, Form As Any)", a => Get(a));
+        m.Sub("PutItem(File As Any, Position As Any, Variable As Any, Form As Any)", a => PutData(a));
         m.Sub("CopyBytes(Target As Any, Source As Any)", a => RecordBytes.Copy(a[1].RecordValue, a[0].RecordValue));
     });
 
@@ -39,13 +42,32 @@ static class FileStatements
 
     // ---- Print and Write
 
-    static PrintLine Line(in VbaArguments a)
+    delegate void PrintItem(PrintLine line, PrintItemKind kind, char sign, in VbaValue value, VbaRegion region);
+
+    /// <summary>The items of a statement: the kind of each with the sign behind it, and its value. Where one cannot be printed, those before it are.</summary>
+    static void PrintAll(VbaArguments a, PrintItem print)
     {
-        if (!a.Has(0))
-            return a.Machine.Files.Immediate;
-        var file = File(a);
-        file.NeedPrinting();
-        return file.Line;
+        var line = a.Machine.Files.Immediate;
+        if (a.Has(0))
+        {
+            var file = File(a);
+            file.NeedPrinting();
+            line = file.Line;
+        }
+        var isThrough = false;
+        try
+        {
+            for (var i = 2; i + 1 < a.Count; i += 2)
+            {
+                var code = Whole(a, i);
+                print(line, (PrintItemKind)(code & 255), (char)(code >> 8), a[i + 1], a.Region);
+            }
+            isThrough = true;
+        }
+        finally
+        {
+            Put(a, line.End(isThrough && a[1].bits != 0));
+        }
     }
 
     /// <summary>Text for a file, or for the immediate window.</summary>
@@ -68,21 +90,26 @@ static class FileStatements
             a.Host.Print(text, endsLine: false);
     }
 
-    /// <summary>Print: numbers with a blank before (or a minus) and one behind, the rest as it is; a comma moves on to the next zone.</summary>
-    static void Print(VbaArguments a)
+    /// <summary>Print: numbers with a blank before (or a minus) and one behind, dates with one behind, the rest as it is; a comma moves on to the next zone.</summary>
+    static void Print(PrintLine line, PrintItemKind kind, char sign, in VbaValue value, VbaRegion region)
     {
-        var line = Line(a);
-        var code = Whole(a, 2);
-        var made = (PrintItemKind)(code & 255) switch
+        switch (kind)
         {
-            PrintItemKind.Spc => line.Blanks(a.Region.ToLong(a[1])),
-            PrintItemKind.Tab => a.Has(1) ? line.Tab(a.Region.ToLong(a[1])) : line.NextZone(),
-            PrintItemKind.Nothing => "",
-            _ => line.Add(Shown(a[1], a.Region)),
-        };
-        if ((char)(code >> 8) == ',')
-            made += line.NextZone();
-        Put(a, made);
+            case PrintItemKind.Spc:
+                line.Spaces((int)value.bits);
+                break;
+            case PrintItemKind.Tab when !value.IsMissing:
+                line.Tab((int)value.bits);
+                break;
+            case PrintItemKind.Tab:
+                line.NextZone();
+                break;
+            case PrintItemKind.Value:
+                line.Add(Shown(value, region));
+                break;
+        }
+        if (sign == ',')
+            line.NextZone();
     }
 
     static string Shown(in VbaValue value, VbaRegion region) => value.kind switch
@@ -90,23 +117,36 @@ static class FileStatements
         VbaKind.Null => "Null",
         VbaKind.Error => region.ErrorText(value.ErrorNumber),
         VbaKind.Array or VbaKind.Record or VbaKind.Object => throw VbaErrors.Mismatch(),
+        VbaKind.Date => region.ToText(value) + " ",
         _ when value.IsNumber => region.ToText(value) is var text && text[0] == '-' ? text + " " : " " + text + " ",
         _ => region.ToText(value),
     };
 
-    /// <summary>Write: values Input # reads again in every region: texts in quotation marks, dates as #2003-02-01#, a point in numbers.</summary>
-    static void Write(VbaArguments a)
+    /// <summary>
+    /// Write: values Input # reads again in every region: texts in quotation marks, dates as #2003-02-01#, a point in numbers. Commas stand between them, whatever sign the program wrote;
+    /// behind Spc and Tab(n) only where it wrote a comma, and a Tab without a number is one itself.
+    /// </summary>
+    static void Write(PrintLine line, PrintItemKind kind, char sign, in VbaValue value, VbaRegion region)
     {
-        var line = Line(a);
-        var code = Whole(a, 2);
-        var made = (PrintItemKind)(code & 255) switch
+        switch (kind)
         {
-            PrintItemKind.Spc => line.Blanks(a.Region.ToLong(a[1])),
-            PrintItemKind.Tab => a.Has(1) ? line.Tab(a.Region.ToLong(a[1])) : line.NextZone(),
-            PrintItemKind.Nothing => "",
-            _ => Written(a[1]),
-        };
-        Put(a, (char)(code >> 8) == '\0' ? made : made + ",");
+            case PrintItemKind.Spc:
+                line.Spaces((int)value.bits);
+                break;
+            case PrintItemKind.Tab when !value.IsMissing:
+                line.Tab((int)value.bits);
+                break;
+            case PrintItemKind.Tab:
+                line.Put(",");
+                break;
+            case PrintItemKind.Value:
+                line.Put(Written(value));
+                if (sign == ';')
+                    sign = ',';
+                break;
+        }
+        if (sign == ',')
+            line.Put(",");
     }
 
     static string Written(in VbaValue value)
@@ -122,114 +162,142 @@ static class FileStatements
             case VbaKind.Error:
                 return "#ERROR " + value.ErrorNumber.ToString(CultureInfo.InvariantCulture) + "#";
             case VbaKind.String:
-                return "\"" + value.Characters + "\"";
+                return "\"" + value.Characters.ToString().Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
             case VbaKind.Date:
                 var (day, second) = VbaDates.Split(value.Number);
                 var (year, month, number) = VbaDates.Parts(day);
                 var date = string.Create(CultureInfo.InvariantCulture, $"{year:0000}-{month:00}-{number:00}");
                 var time = string.Create(CultureInfo.InvariantCulture, $"{second / 3600:00}:{second / 60 % 60:00}:{second % 60:00}");
-                return "#" + (day == 0 ? time : second == 0 ? date : date + " " + time) + "#";
+                return "#" + (second == 0 ? date : date + " " + time) + "#";
             case VbaKind.Array or VbaKind.Record or VbaKind.Object:
                 throw VbaErrors.Mismatch();
             default:
-                return VbaRegion.English.ToText(value);
+                // Without the zero before the point: .5, -.5.
+                var shown = VbaRegion.English.ToText(value);
+                return shown.StartsWith("0.", StringComparison.Ordinal) ? shown[1..] : shown.StartsWith("-0.", StringComparison.Ordinal) ? "-" + shown[2..] : shown;
         }
     }
 
     // ---- Reading texts
 
-    static VbaValue ReadLine(VbaArguments a)
+    /// <summary>A file with something left to read, else error 62.</summary>
+    static OpenFile Reading(in VbaArguments a)
     {
         var file = File(a);
         file.NeedReading();
+        return file;
+    }
+
+    static VbaException PastEnd(OpenFile file)
+    {
+        file.IsPastEnd = true;
+        return VbaErrors.Raise(VbaErrors.PastEnd);
+    }
+
+    static VbaValue ReadLine(VbaArguments a)
+    {
+        var file = Reading(a);
         if (file.Peek() < 0)
-            throw VbaErrors.Raise(VbaErrors.PastEnd);
+            throw PastEnd(file);
         var bytes = new List<byte>();
-        while (file.Take() is var next and >= 0)
-        {
-            if (next == '\r')
-            {
-                if (file.Peek() == '\n')
-                    file.Take();
-                break;
-            }
-            bytes.Add((byte)next);
-        }
+        while (file.PeekInLine() >= 0)
+            bytes.Add((byte)file.Take());
+        file.EndLine();
         return VbaStandard.AnsiText([.. bytes]);
     }
 
     /// <summary>
-    /// Input #: the next item up to a comma or the end of the line, blanks before it left out; one in quotation marks as it stands, one
-    /// between "#" as the value it names.
+    /// Input #: the next item of a line, blanks before it left out. In quotation marks it ends with the second of them; else at a comma or at the end of the line (a line feed is none),
+    /// and what looks like a number ends at a blank too: "1 2" are two items. For a variable that takes any value a word is as much of a number as it begins with ("12abc" is 12), and
+    /// what stands between two "#" is the value Write # writes so.
     /// </summary>
     static VbaValue ReadItem(VbaArguments a)
     {
-        var file = File(a);
-        file.NeedReading();
+        var file = Reading(a);
         var kind = (VbaKind)Whole(a, 1);
-        while (file.Peek() is ' ' or '\t')
-            file.Take();
-        if (file.Peek() < 0)
-            throw VbaErrors.Raise(VbaErrors.PastEnd);
+        Blanks();
+        var first = file.Peek();
+        if (first < 0)
+            throw PastEnd(file);
         var bytes = new List<byte>();
-        if (file.Peek() == '"')
+        if (first == '"')
         {
             file.Take();
             while (file.Take() is var next and >= 0 && next != '"')
                 bytes.Add((byte)next);
-            // What stands between the mark and the comma is lost.
-            Skip();
-            return VbaStandard.AnsiText([.. bytes]);
+            Pass();
+            return kind is VbaKind.String or VbaKind.Variant ? VbaStandard.AnsiText([.. bytes]) : 0;
         }
-        var marked = file.Peek() == '#';
-        // A number ends at a blank too.
-        var isNumber = kind is not (VbaKind.String or VbaKind.Variant) && !marked;
-        while (file.Peek() is var c and >= 0 && c != ',' && c != '\r' && c != '\n' && !(isNumber && c == ' '))
-            bytes.Add((byte)file.Take());
-        Skip();
+        var isWord = kind != VbaKind.String && (first != '#' || kind is not (VbaKind.Variant or VbaKind.Boolean or VbaKind.Date));
+        Collect(isWord);
         var text = VbaStandard.AnsiText([.. bytes]);
-        if (marked && kind != VbaKind.String && Named(text.TrimEnd(' ')) is { } named)
-            return named;
-        if (kind == VbaKind.String)
-            return text;
-        if (text.Length == 0)
-            return default;
-        if (VbaRegion.English.TryParseDouble(text, out var number))
-            return kind == VbaKind.Variant ? Smallest(number) : number;
-        return kind == VbaKind.Variant ? text : 0;
+        if (!isWord)
+        {
+            Pass();
+            text = text.TrimEnd(' ');
+            if (kind == VbaKind.String)
+                return text;
+            var named = Named(text);
+            return kind switch
+            {
+                VbaKind.Variant => named ?? text,
+                VbaKind.Boolean => named is { kind: VbaKind.Boolean } ? named.Value : throw VbaErrors.Mismatch(),
+                VbaKind.Date => named is { kind: VbaKind.Date } ? named.Value : throw VbaErrors.Mismatch(),
+                _ => 0,
+            };
+        }
+        var number = NumberWord.Read(text, kind, out var isPlain, out var error);
+        if (kind == VbaKind.Variant && number is null)
+        {
+            // No number: a text, which goes on.
+            Collect(isWord: false);
+            Pass();
+            text = VbaStandard.AnsiText([.. bytes]).TrimEnd(' ');
+            return text.Length == 0 ? default(VbaValue) : text;
+        }
+        Pass();
+        if (kind == VbaKind.Variant)
+            return number!.Value;
+        // Numbers without a mark of their type are none for Boolean and Date (measured: error 6).
+        if (error == 0 && (isPlain && kind is VbaKind.Boolean or VbaKind.Date || kind == VbaKind.Date && number is { } date && a.Region.ToDouble(date) is <= VbaRegion.FirstDay - 1 or >= VbaRegion.LastDay + 1))
+            error = VbaErrors.Overflow;
+        return error != 0 ? throw VbaErrors.Raise(error) : number ?? 0;
 
-        void Skip()
+        void Blanks()
         {
             while (file.Peek() is ' ' or '\t')
                 file.Take();
+        }
+
+        void Collect(bool isWord)
+        {
+            while (file.PeekInLine() is var c and >= 0 && c != ',' && !(isWord && c is ' ' or '\t'))
+                bytes.Add((byte)file.Take());
+        }
+
+        // What stands between two items: blanks, and one comma or the end of a line.
+        void Pass()
+        {
+            Blanks();
             if (file.Peek() == ',')
                 file.Take();
-            else if (file.Peek() == '\r')
-            {
-                file.Take();
-                if (file.Peek() == '\n')
-                    file.Take();
-            }
-            else if (file.Peek() == '\n')
-                file.Take();
+            else if (file.PeekInLine() < 0)
+                file.EndLine();
         }
     }
-
-    static VbaValue Smallest(double number) => number == Math.Truncate(number) && Math.Abs(number) <= int.MaxValue ? Math.Abs(number) <= short.MaxValue ? VbaValue.Integer((short)number) : VbaValue.Long((int)number) : number;
 
     static VbaValue? Named(string text)
     {
         if (text.Length < 2 || text[^1] != '#')
             return null;
         var name = text[1..^1];
-        if (name.Equals("TRUE", StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (name.Equals("FALSE", StringComparison.OrdinalIgnoreCase))
-            return false;
-        if (name.Equals("NULL", StringComparison.OrdinalIgnoreCase))
+        // In capitals, as Write # writes them.
+        if (name is "TRUE" or "FALSE")
+            return name == "TRUE";
+        if (name == "NULL")
             return VbaValue.Null;
-        if (name.StartsWith("ERROR ", StringComparison.OrdinalIgnoreCase) && int.TryParse(name.AsSpan(6), NumberStyles.None, CultureInfo.InvariantCulture, out var number))
-            return VbaValue.Error(number);
+        if (name.StartsWith("ERROR ", StringComparison.Ordinal) && int.TryParse(name.AsSpan(6), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
+            return number >= 0 ? VbaValue.OfKind(VbaKind.Error, unchecked((int)0x800A0000) + number) : VbaValue.OfKind(VbaKind.Error, number);
         return VbaDates.TryRead(name, VbaRegion.English, out var date) ? VbaValue.Date(date) : (VbaValue?)null;
     }
 
@@ -238,7 +306,11 @@ static class FileStatements
     static void Rename(VbaArguments a)
     {
         var files = a.Machine.Files;
-        var (from, to) = (files.Whole(a[0].Characters), files.Whole(a[1].Characters));
+        if (a[0].Characters.Length == 0)
+            throw VbaErrors.Raise(VbaErrors.PathAccess);
+        if (a[1].Characters.Length == 0)
+            throw VbaErrors.Raise(VbaErrors.FileExists);
+        var (from, to) = (Path(a[0].Characters), Path(a[1].Characters));
         var there = files.System.Find(from) ?? throw VbaErrors.Raise(VbaErrors.FileNotFound);
         if (files.IsOpen(from))
             throw VbaErrors.Raise(VbaErrors.FileOpen);
@@ -246,52 +318,217 @@ static class FileStatements
             throw VbaErrors.Raise(VbaErrors.FileExists);
         if (there.IsFolder && char.ToUpperInvariant(from[0]) != char.ToUpperInvariant(to[0]))
             throw VbaErrors.Raise(VbaErrors.RenameAcross);
+        if (!files.HasFolder(to))
+            throw VbaErrors.Raise(VbaErrors.FileNotFound);
         files.System.Move(from, to);
+
+        // Signs for others are error 52, blanks alone 53, any other sign no name may have 5.
+        string Path(string path)
+        {
+            VbaStandard.NoSigns(path);
+            return files.Known(path) ?? throw VbaErrors.Invalid();
+        }
     }
 
     // ---- Get and Put
 
     /// <summary>The place a statement names: a record for Random, else a byte, both from 1.</summary>
-    static OpenFile At(in VbaArguments a, bool writes)
+    static OpenFile At(in VbaArguments a)
     {
         var file = File(a);
-        file.NeedRecords(writes);
+        file.NeedRecords();
         if (a.Has(1))
             file.Next = a.Region.ToLong(a[1]);
-        else if (file.Mode == VbaWord.Random && file.Stream.Position % file.RecordLength is var over and not 0)
-            file.Stream.Position += file.RecordLength - over;
         return file;
     }
 
+    /// <summary>Error 70 where another number of the same file keeps these bytes, or this record.</summary>
+    static void Check(in VbaArguments a, OpenFile file, long count)
+    {
+        var first = file.Next;
+        if (a.Machine.Files.IsLocked(file, file, first, file.Mode == VbaWord.Random ? first : first + Math.Max(0, count - 1)))
+            throw VbaErrors.Raise(VbaErrors.PermissionDenied);
+    }
+
+    /// <summary>
+    /// Put: of a variable declared as Variant, and of an expression that may be anything, the number of the type stands before the value; an array of a declared type is its elements alone.
+    /// </summary>
     static void PutData(in VbaArguments a)
     {
-        var file = At(a, writes: true);
+        var file = At(a);
         var isRandom = file.Mode == VbaWord.Random;
         var output = new MemoryStream();
+        var form = (RecordForm)Whole(a, 3);
         // The variable itself has no head where its type says how long it is; in a file of records a text of any length has one.
-        RecordBytes.Write(output, a[2], isRandom, a[3].bits != 0);
+        VbaException? failed = null;
+        try
+        {
+            if (form == RecordForm.Variant)
+                RecordBytes.Variant(output, a[2]);
+            else
+                RecordBytes.Write(output, a[2], isRandom, form == RecordForm.Fixed);
+        }
+        catch (VbaException e)
+        {
+            // What was written up to there stays.
+            failed = e;
+        }
         if (isRandom && output.Length > file.RecordLength)
             throw VbaErrors.Raise(VbaErrors.BadRecordLength);
+        if (output.Length > 0)
+        {
+            file.Need(writes: true);
+            Check(a, file, output.Length);
+        }
+        var start = file.Stream.Position;
         file.Stream.Write(output.GetBuffer(), 0, (int)output.Length);
         file.Changed();
+        if (isRandom)
+            file.Stream.Position = start + file.RecordLength;
+        if (failed != null)
+            throw failed;
     }
 
     static void Get(in VbaArguments a)
     {
-        var file = At(a, writes: false);
+        var file = At(a);
         var isRandom = file.Mode == VbaWord.Random;
         var start = file.Stream.Position;
-        var reader = new RecordBytes.Reader(file.Stream, isRandom ? file.RecordLength : long.MaxValue);
+        Check(a, file, 1);
+        var reader = new RecordBytes.Reader(file, isRandom ? file.RecordLength : long.MaxValue);
         ref var place = ref a.Raw(2);
         var kind = place.kind == VbaKind.Reference ? (VbaKind)place.high : place.kind;
         var value = a[2];
-        if (value.kind is VbaKind.Array or VbaKind.Record)
+        if (kind == VbaKind.Variant)
+            a.Set(2, default);
+        if (kind == VbaKind.Variant)
+            a.Set(2, RecordBytes.Read(reader, DataType.Variant, default, isRandom, false));
+        else if (value.kind is VbaKind.Array or VbaKind.Record)
             RecordBytes.Read(reader, value, isRandom);
         else
-            a.Set(2, RecordBytes.Read(reader, kind == VbaKind.Variant ? DataType.Variant : DataType.Of(kind), value, isRandom, a[3].bits != 0));
+            a.Set(2, RecordBytes.Read(reader, DataType.Of(kind), value, isRandom, (RecordForm)Whole(a, 3) == RecordForm.Fixed));
         file.IsPastEnd = reader.IsPastEnd;
         if (isRandom)
             file.Stream.Position = start + file.RecordLength;
+    }
+}
+
+/// <summary>How Put and Get see a variable: any value, one whose declaration says how long it is, or one declared as Variant.</summary>
+enum RecordForm { Plain, Fixed, Variant }
+
+/// <summary>Numbers as Input # reads them from the beginning of a word.</summary>
+static class NumberWord
+{
+    /// <summary>
+    /// The number a word begins with, in the smallest type that holds it exactly (measured): Integer, Long; with up to four decimals Currency; Double for whole numbers of up to 15 digits
+    /// and for all with an exponent; else Decimal. A sign of a type behind it decides instead: "1%", "1&amp;", "1^", "1!", "1#", "1@".
+    /// </summary>
+    /// <param name="word">The word, without blanks.</param>
+    /// <param name="wanted">What the variable holds, Variant for anything.</param>
+    /// <param name="isPlain">Whether neither a sign of a type nor "&amp;H" says what it is.</param>
+    /// <param name="error">What is wrong with a number: 6 where it is too large, for any type or for that of its sign, 13 where the type of its sign cannot hold its decimals ("1.5%").</param>
+    /// <returns>Null where the word begins with no number, or with one that is wrong.</returns>
+    public static VbaValue? Read(ReadOnlySpan<char> word, VbaKind wanted, out bool isPlain, out int error)
+    {
+        (isPlain, error) = (false, 0);
+        if (word.Length == 0)
+            return null;
+        if (word[0] == '&')
+            return Bits(word[1..], wanted == VbaKind.Variant, ref error);
+        var at = word[0] is '-' or '+' ? 1 : 0;
+        var whole = Digits(word, ref at);
+        var decimals = 0;
+        if (at < word.Length && word[at] == '.')
+        {
+            at++;
+            decimals = Digits(word, ref at);
+        }
+        if (whole + decimals == 0)
+            return null;
+        var mantissa = word[..at];
+        var hasExponent = false;
+        if (at < word.Length && word[at] is 'e' or 'E' or 'd' or 'D')
+        {
+            var next = at + 1;
+            if (next < word.Length && word[next] is '-' or '+')
+                next++;
+            if (Digits(word, ref next) > 0)
+                (at, hasExponent) = (next, true);
+        }
+        var text = word[..at].ToString().Replace('d', 'e').Replace('D', 'e');
+        var number = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
+        if (!double.IsFinite(number))
+        {
+            error = VbaErrors.Overflow;
+            return null;
+        }
+        var isExact = decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var exact);
+        if (at < word.Length && "%&^!#@".Contains(word[at]))
+        {
+            // What is too large for Single is still a number for a Double.
+            var mark = word[at] == '!' && wanted == VbaKind.Double ? '#' : word[at];
+            if (mark == '#' || mark == '!' && Math.Abs(number) <= float.MaxValue)
+                return mark == '#' ? number : VbaValue.Single((float)number);
+            var most = mark switch { '%' => short.MaxValue, '&' => int.MaxValue, _ => long.MaxValue };
+            var scaled = mark == '@' && Math.Abs(number) < 1e15 ? exact * 10000 : exact;
+            if (mark == '!' || !isExact && Math.Abs(number) > 1 || scaled > most || scaled < -most - 1m || mark == '@' && Math.Abs(number) >= 1e15)
+                error = VbaErrors.Overflow;
+            else if (!isExact || scaled != Math.Truncate(scaled))
+                error = VbaErrors.TypeMismatch;
+            else
+                return mark switch { '%' => VbaValue.Integer((short)scaled), '&' => VbaValue.Long((int)scaled), '^' => VbaValue.LongLong((long)scaled), _ => VbaValue.Currency((long)scaled) };
+            return null;
+        }
+        isPlain = true;
+        if (hasExponent)
+            return number;
+        // Zeros at the end of the decimals do not count.
+        if (mantissa.Contains('.'))
+        {
+            var shorter = mantissa.TrimEnd('0');
+            decimals = Math.Max(0, shorter.Length - shorter.IndexOf('.') - 1);
+        }
+        if (decimals == 0 && number is >= int.MinValue and <= int.MaxValue)
+            return number is >= short.MinValue and <= short.MaxValue ? VbaValue.Integer((short)number) : VbaValue.Long((int)number);
+        if (decimals == 0 && Math.Abs(number) < 1e15 || !isExact)
+            return number;
+        if (decimals is > 0 and <= 4 && Math.Abs(exact) < 1e15m && exact * 10000 is >= long.MinValue and <= long.MaxValue)
+            return VbaValue.Currency((long)(exact * 10000));
+        return VbaValue.Decimal(exact);
+    }
+
+    static int Digits(ReadOnlySpan<char> word, ref int at)
+    {
+        var start = at;
+        while (at < word.Length && char.IsAsciiDigit(word[at]))
+            at++;
+        return at - start;
+    }
+
+    /// <summary>"&amp;HFF", "&amp;O17", "&amp;17": up to 16 bits are an Integer, which FFFF makes -1; of more than 32 the lower ones count, for a variable that takes anything the lowest 16.</summary>
+    static VbaValue? Bits(ReadOnlySpan<char> word, bool isAny, ref int error)
+    {
+        var isHex = word.Length > 0 && word[0] is 'H' or 'h';
+        if (isHex || word.Length > 0 && word[0] is 'O' or 'o')
+            word = word[1..];
+        var (at, bits) = (0, 0UL);
+        for (; at < word.Length && (isHex ? char.IsAsciiHexDigit(word[at]) : word[at] is >= '0' and <= '7'); at++)
+        {
+            if (bits >> (isHex ? 60 : 61) != 0)
+            {
+                error = VbaErrors.Overflow;
+                return null;
+            }
+            bits = isHex ? bits << 4 | (uint)Convert.ToInt32(word[at].ToString(), 16) : bits << 3 | (uint)(word[at] - '0');
+        }
+        if (at == 0)
+            return null;
+        if (at < word.Length && word[at] == '^')
+            return VbaValue.LongLong((long)bits);
+        if (at < word.Length && word[at] == '&')
+            return VbaValue.Long((int)bits);
+        var value = bits <= ushort.MaxValue || isAny && bits > uint.MaxValue ? (short)bits : (int)bits;
+        return value is >= short.MinValue and <= short.MaxValue ? VbaValue.Integer((short)value) : VbaValue.Long(value);
     }
 }
 
@@ -299,7 +536,7 @@ static class FileStatements
 static class RecordBytes
 {
     /// <summary>Reads from a file, zeros behind its end.</summary>
-    public sealed class Reader(Stream stream, long most)
+    public sealed class Reader(OpenFile file, long most)
     {
         long left = most;
 
@@ -309,15 +546,25 @@ static class RecordBytes
         {
             if (count > left)
                 throw VbaErrors.Raise(VbaErrors.BadRecordLength);
+            if (count is < 0 or > 1 << 30)
+                throw VbaErrors.Raise(VbaErrors.OutOfMemory);
+            if (count > 0)
+                file.Need(writes: false);
             left -= count;
-            var there = Math.Max(0, stream.Length - stream.Position);
+            var stream = file.Stream;
+            var (at, there) = (stream.Position, (int)Math.Clamp(stream.Length - stream.Position, 0, count));
             if (count > there)
                 IsPastEnd = true;
             var bytes = new byte[count];
-            stream.ReadAtLeast(bytes.AsSpan(0, (int)Math.Min(there, count)), (int)Math.Min(there, count), throwOnEndOfStream: false);
+            stream.ReadAtLeast(bytes.AsSpan(0, there), there, throwOnEndOfStream: false);
+            // The place moves on by what was wanted, behind the end too.
+            stream.Position = at + count;
             return bytes;
         }
     }
+
+    /// <summary>Error 458: a type Visual Basic does not know.</summary>
+    const int UnknownType = 458;
 
     // ---- Files
 
@@ -335,10 +582,10 @@ static class RecordBytes
                 var text = VbaStandard.AnsiBytes(value.Characters);
                 if (heads && !isFixed)
                 {
-                    if (text.Length > ushort.MaxValue)
-                        throw VbaErrors.Raise(VbaErrors.BadRecordLength);
-                    BinaryPrimitives.WriteUInt16LittleEndian(bytes, (ushort)text.Length);
-                    output.Write(bytes[..2]);
+                    // From 65535 on that number stands first, then the length in four bytes.
+                    BinaryPrimitives.WriteUInt16LittleEndian(bytes, (ushort)Math.Min(text.Length, ushort.MaxValue));
+                    BinaryPrimitives.WriteInt32LittleEndian(bytes[2..], text.Length);
+                    output.Write(bytes[..(text.Length < ushort.MaxValue ? 2 : 6)]);
                 }
                 output.Write(text);
                 break;
@@ -383,13 +630,13 @@ static class RecordBytes
     }
 
     /// <summary>A Variant: the number of its type, then the value; Empty and Null are the number alone.</summary>
-    static void Variant(Stream output, in VbaValue value)
+    public static void Variant(Stream output, in VbaValue value)
     {
-        if (value.kind is VbaKind.Object or VbaKind.Record)
-            throw VbaErrors.Mismatch();
         Span<byte> head = stackalloc byte[2];
         BinaryPrimitives.WriteUInt16LittleEndian(head, (ushort)VbaInformation.VarType(value));
         output.Write(head);
+        if (value.kind is VbaKind.Object or VbaKind.Record)
+            throw VbaErrors.Mismatch();
         if (value.kind is not (VbaKind.Empty or VbaKind.Null))
             Write(output, value, true, false);
     }
@@ -418,8 +665,9 @@ static class RecordBytes
                 BinaryPrimitives.WriteInt32LittleEndian(bytes, (int)value.bits);
                 return 4;
             case VbaKind.Decimal:
-                // As in memory: two bytes free, the scale, the sign, the upper bits, the lower ones.
+                // As in memory: the number of the type, the scale, the sign, the upper bits, the lower ones.
                 bytes[..16].Clear();
+                bytes[0] = 14;
                 bytes[2] = (byte)(value.scale & 0x7F);
                 bytes[3] = (byte)(value.scale & 0x80);
                 BinaryPrimitives.WriteInt32LittleEndian(bytes[4..], value.high);
@@ -434,7 +682,8 @@ static class RecordBytes
     {
         VbaKind.Byte => VbaValue.Byte(bytes[0]),
         VbaKind.Integer => VbaValue.Integer(BinaryPrimitives.ReadInt16LittleEndian(bytes)),
-        VbaKind.Boolean => VbaValue.Boolean(BinaryPrimitives.ReadInt16LittleEndian(bytes) != 0),
+        // All 16 bits stay, as in a variable of Excel's: CInt shows them, any but 0 are True.
+        VbaKind.Boolean => VbaValue.OfKind(VbaKind.Boolean, BinaryPrimitives.ReadInt16LittleEndian(bytes)),
         VbaKind.Long => VbaValue.Long(BinaryPrimitives.ReadInt32LittleEndian(bytes)),
         VbaKind.Single => VbaValue.Single(BinaryPrimitives.ReadSingleLittleEndian(bytes)),
         VbaKind.Error => VbaValue.OfKind(VbaKind.Error, BinaryPrimitives.ReadInt32LittleEndian(bytes)),
@@ -453,6 +702,8 @@ static class RecordBytes
                 return Variant(reader);
             case VbaKind.String:
                 var length = heads && !isFixed ? BinaryPrimitives.ReadUInt16LittleEndian(reader.Take(2)) : type.FixedLength > 0 ? type.FixedLength : there.Characters.Length;
+                if (heads && !isFixed && length == ushort.MaxValue)
+                    length = BinaryPrimitives.ReadInt32LittleEndian(reader.Take(4));
                 return VbaStandard.AnsiText(reader.Take(length));
             case VbaKind.Object:
                 throw VbaErrors.Mismatch();
@@ -518,7 +769,7 @@ static class RecordBytes
         return kind is VbaKind.Empty or VbaKind.Null ? VbaValue.OfKind(kind, 0) : Read(reader, DataType.Of(Known(kind)), default, true, false);
 
         static VbaKind Known(VbaKind kind) => kind is VbaKind.Integer or VbaKind.Long or VbaKind.Single or VbaKind.Double or VbaKind.Currency or VbaKind.Date or VbaKind.String or VbaKind.Error or VbaKind.Boolean or VbaKind.Variant or VbaKind.Decimal
-            or VbaKind.Byte or VbaKind.LongLong ? kind : throw VbaErrors.Mismatch();
+            or VbaKind.Byte or VbaKind.LongLong ? kind : throw VbaErrors.Raise(kind is VbaKind.Object or VbaKind.Record ? VbaErrors.TypeMismatch : UnknownType);
     }
 
     // ---- Memory

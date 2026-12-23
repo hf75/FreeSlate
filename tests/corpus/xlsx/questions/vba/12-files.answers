@@ -1,4 +1,4 @@
-# hash=EC592024517C634C excel=16.0.20625 asked=2026-12-23
+# hash=DA66B86969A6192E excel=16.0.20625 asked=2026-12-23
 == Print_All
 E13
 E91
@@ -306,9 +306,8 @@ three
 $four
 $
 $ six 
-$ä€x
+$ä?x
 L1
-L82
 L46
 E62
 $
@@ -606,7 +605,6 @@ $x.tar.gz|
 $e|
 $e|
 $a.txt|b.txt|C.TXT|d.bas|e|long name.txt|read.txt|x.tar.gz|
-$Windows|
 $read.txt|
 $
 $e|
@@ -1008,6 +1006,1396 @@ E62
 $viafolder|
 I0
 I0
+== Print_Zones
+$13a\x0D
+b\x0D
+c\x0D
+
+$abc\x0D
+              \x0D
+d\x0D
+
+$abcdefghijklmnop\x0D
+d\x0D
+
+$a           b\x0D
+cd\x0D
+
+$ab           \x0D
+c            \x0D
+de   f\x0D
+
+$abc\x0D
+d\x0D
+e\x0D
+
+$14a\x0D
+b\x0D
+c\x0D
+
+$abc\x0D
+              \x0D
+d\x0D
+
+$abcdefghijklmnop\x0D
+d\x0D
+
+$a            b\x0D
+cd\x0D
+
+$ab            \x0D
+c             \x0D
+de   f\x0D
+
+$abc\x0D
+d\x0D
+e\x0D
+
+$15a\x0D
+b\x0D
+c\x0D
+
+$abc\x0D
+              d\x0D
+
+$abcdefghijklmnop\x0D
+d\x0D
+
+$a             b\x0D
+cd\x0D
+
+$ab             \x0D
+c              \x0D
+de   f\x0D
+
+$abc\x0D
+d\x0D
+e\x0D
+
+$27a\x0D
+b\x0D
+c\x0D
+
+$abc\x0D
+              d\x0D
+
+$abcdefghijklmnop\x0D
+d\x0D
+
+$a                         b\x0D
+cd\x0D
+
+$ab                         \x0D
+c                          \x0D
+de   f\x0D
+
+$abc\x0D
+d\x0D
+e\x0D
+
+$28a             b\x0D
+c\x0D
+
+$abc           \x0D
+d\x0D
+
+$abcdefghijklmnop\x0D
+d\x0D
+
+$a                          b\x0D
+cd\x0D
+
+$ab                          \x0D
+c                           \x0D
+de   f\x0D
+
+$abc           d\x0D
+e\x0D
+
+$29a             b\x0D
+c\x0D
+
+$abc           \x0D
+d\x0D
+
+$abcdefghijklmnop\x0D
+d\x0D
+
+$a                           b\x0D
+cd\x0D
+
+$ab                           \x0D
+c                            \x0D
+de   f\x0D
+
+$abc           d\x0D
+e\x0D
+
+$30a             b\x0D
+c\x0D
+
+$abc           \x0D
+d\x0D
+
+$abcdefghijklmnop\x0D
+d\x0D
+
+$a                            b\x0D
+cd\x0D
+
+$ab                            \x0D
+c                             \x0D
+de   f\x0D
+
+$abc           d\x0D
+e\x0D
+
+$42a             b             c\x0D
+
+$abc                         d\x0D
+
+$abcdefghijklmnop            d\x0D
+
+$a                                        b\x0D
+cd\x0D
+
+$ab                                        \x0D
+c                                         \x0D
+de   f\x0D
+
+$abc           d             e\x0D
+
+$0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13 11:13 12:13 13:14 14:13 15:13 16:13 17:13 18:13 19:13 20:13 21:13 22:13 23:13 24:13 25:13 26:13 27:13 28:13 29:13 30:13 31:13 
+L10
+$abc\x0D
+  x\x0D
+
+$abcx\x0D
+
+E6
+L0
+$abcx\x0D
+
+$abc  x  y\x0D
+
+$00:00:00 01.01.1900  0,5 -0,5 x 1E-20  1E+20  0 x\x0D
+
+$a 5            6 
+$ab            c             d
+== Write_More
+$         ,"x"\x0D
+
+$         "x",      "y"\x0D
+
+$   ,"x",  "y"\x0D
+
+$"x",\x0D
+"y"\x0D
+
+$"x",,,"y",,"z"\x0D
+
+$"x",  \x0D
+
+$  
+$"x",               
+$1,2,
+$1,,2\x0D
+
+$"x","y"\x0D
+
+$,,"x"\x0D
+
+$"abcdef","ghijkl",12345\x0D
+
+$.25,.25,.25,.25,-.25,.00001,1.23456789012346E+17,0,.3,.333333333333333,-.0001,1E+15,1E+16\x0D
+
+$#1800-01-02 06:00:00#,#1899-12-29 12:00:00#,#1899-12-31#,#1899-12-31#,#9999-12-31#,#2000-01-02 23:59:59#\x0D
+
+$,"x",,#NULL#\x0D
+
+$"a\x00b\x09c"\x0D
+
+E13
+E91
+E91
+$
+== Input_Odd
+$V N1,23456 <r> 
+$V C123456789012,5 <r> 
+$V C922337203685477,5807 <r> 
+$V N922337203685478,5 <r> 
+$V C1,5 <r> 
+$V I0 <r> 
+$V $- <r> 
+$V $+ <r> 
+$V $. <r> 
+$V C-0,5 <r> 
+$V $& <r> 
+$V $&H <r> 
+$V $&HG <r> 
+$V I-1 <r> 
+$V L65535 <r> 
+$V L131071 <r> 
+$V I-1 <r> 
+$V I-1 <r> 
+$V I511 <r> 
+$V I511 <r> 
+$V I31 <r> 
+$V I12 <abc,r> 
+$V I12 <r> 
+$V I1 <r> 
+$V I1 <r> 
+$V I3 <r> 
+$V I12 <PM,r> 
+$V I1 <r> 
+$V I1 < r> 
+$V I1 <?E62> 
+$V D100000 <r> 
+$V D100000 <r> 
+$V D100000 <r> 
+$V D0,00001 <r> 
+$V I1 <r> 
+$V I1 <r> 
+$V I1 <r> 
+$V D100 <r> 
+$V D1500 <r> 
+$V C0,1 <r> 
+$V C0,1 <r> 
+$V S1 <r> 
+$V S1,5 <r> 
+$V C1 <r> 
+$V C1,5 <r> 
+$V $1.5% <r> 
+$V $1.5& <r> 
+$V LL1 <r> 
+$V I32767 <r> 
+$V L32768 <r> 
+$V I-32768 <r> 
+$V L2147483647 <r> 
+$V D2147483648 <r> 
+$V L-2147483648 <r> 
+$V I1 <r> 
+$V I0 <r> 
+$V I1 <r> 
+$V $--1 <r> 
+$V $-abc <r> 
+$V $- 1 <r> 
+$V $+ 1 <r> 
+$V I1 <r> 
+$V I1 <r> 
+$V I0 <r> 
+$V I1 <r> 
+$V I-1 <r> 
+$V $True <r> 
+$V $False <r> 
+$V $$5 <r> 
+$V $(5) <r> 
+$V N12345678901234567890 <r> 
+$V N0,30000000000000004 <r> 
+$V D1,79769313486232E+308=7FEFFFFFFFFFFFFF E6 <r> 
+$V $1e309 <r> 
+== Input_Texts
+$V I1 <r> $ $1\x09r <?E62> 
+$V I1 <?E62> $ $1
+r <?E62> 
+$V I1 <r> $ $1 <r> 
+$V $abc
+r <?E62> $ $abc
+r <?E62> 
+$V $abc \x09 <r> $ $abc \x09 <r> 
+$V $a b  c <r> $ $a b  c <r> 
+$V $abc <?E62> $ $abc <?E62> 
+$V $abc <r> $ $abc <r> 
+$V $abc <x,r> $ $abc <x,r> 
+$V $a <"b",r> $ $a <"b",r> 
+$V $a"b <c"d,r> $ $a"b <c"d,r> 
+$V $ <r> $ $ <r> 
+$V $ a  <r> $ $ a  <r> 
+$V $a\x09b
+c <r> $ $a\x09b
+c <r> 
+$V B-1 <r> $ $#TRUE# <r> 
+$V $#TRUE#x <r> $ $#TRUE#x <r> 
+$V $#true# <r> $ $#true# <r> 
+$V $#True <r> $ $#True <r> 
+$V $# TRUE # <r> $ $# TRUE # <r> 
+$V $#TRUE # <r> $ $#TRUE # <r> 
+$V err 5 <r> $ $#ERROR 5# <r> 
+$V err-5 <r> $ $#ERROR -5# <r> 
+$V err-2146758288 <r> $ $#ERROR 70000# <r> 
+$V $#ERROR x# <r> $ $#ERROR x# <r> 
+$V $#ERROR# <r> $ $#ERROR# <r> 
+$V T36527,6277777778=40E1D5F416C16C17 <r> $ $#1/2/2000 3:04 PM# <r> 
+$V $#2000-13-01# <r> $ $#2000-13-01# <r> 
+$V T36527 <r> $ $#2000-1-2# <r> 
+$V T0 <r> $ $#12:00 AM# <r> 
+$V T4,51388888888889E-02=3FA71C71C71C71C7 <r> $ $#1.5# <r> 
+$V $#a <b#,r> $ $#a <b#,r> 
+$V $#2000-01-02 <r> $ $#2000-01-02 <r> 
+$V T36527 <r> $ $#Jan 2 2000# <r> 
+$V $## <r> $ $## <r> 
+$V Null <r> $ $#NULL# <r> 
+$V $#NULL# #TRUE# <r> $ $#NULL# #TRUE# <r> 
+$V Empty E62 <?E62> $ $? E62 <?E62> 
+$V $x <?E62> $ $x <?E62> 
+$V $xy <r> $ $xy <r> 
+$V Empty <r> $ $ <r> 
+$V Empty E62 <?E62> $ $? E62 <?E62> 
+$V Empty <r> $ $ <r> 
+$V Empty E62 <?E62> $ $? E62 <?E62> 
+$V Empty <r> $ $ <r> 
+$V Empty <?E62> $ $ <?E62> 
+$V Empty <> $ $ <> 
+$V $
+r <?E62> $ $
+r <?E62> 
+$V $r <?E62> $ $r <?E62> 
+$V $x <r> $ $x <r> 
+$V $\u00A0x\u00A0 <r> $ $\u00A0x\u00A0 <r> 
+$V $'a <r> $ $'a <r> 
+$V $a;b <r> $ $a;b <r> 
+$V $true <r> $ $true <r> 
+$V $null <r> $ $null <r> 
+$V $empty <r> $ $empty <r> 
+== Input_Kinds
+$I I0 <r> D D0 <r> B B-1 E6 <r> T T9 <r> 
+$I I1 <r> D D1 <r> B B-1 E6 <r> T T9 <r> 
+$I I-1 <r> D D-1 <r> B B-1 E6 <r> T T9 <r> 
+$I I1 <r> D D1,4 <r> B B-1 E6 <r> T T9 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I0 <r> D D0 <r> B B-1 <r> T T9 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T9 <r> 
+$I I0 <r> D D0 <r> B B-1 E13 <r> T T9 <r> 
+$I I0 <5#,r> D D0 <5#,r> B B-1 E13 <r> T T9 <r> 
+$I I0 <r> D D0 <r> B B-1 E13 <r> T T36527 <r> 
+$I I16 <r> D D16 <r> B B-1 <r> T T16 <r> 
+$I I-1 <r> D D-1 <r> B B-1 <r> T T-1 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I9 E6 <r> D D74565 <r> B B-1 <r> T T74565 <r> 
+$I I1 <r> D D1 <r> B B-1 E6 <r> T T9 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I1 <2,r> D D1 <2,r> B B-1 E6 <2,r> T T9 <2,r> 
+$I I100 <r> D D100 <r> B B-1 E6 <r> T T9 <r> 
+$I I9 E6 <r> D D9 <r> B B-1 E6 <r> T T9 <r> 
+$I I1 <r> D D1 <r> B B-1 E6 <r> T T9 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I9 E62 <?E62> D D9 <?E62> B B-1 E62 <?E62> T T9 <?E62> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$I I5 <r> D D5 <r> B B-1 <r> T T5 <r> 
+$I I5 <r> D D5 <r> B B-1 <r> T T5 <r> 
+$I I0 <r> D D0,5 <r> B B-1 E6 <r> T T9 <r> 
+$I I2 <r> D D1,5 <r> B B-1 E6 <r> T T9 <r> 
+$I I2 <r> D D2,5 <r> B B-1 E6 <r> T T9 <r> 
+$I I0 <r> D D-0,5 <r> B B-1 E6 <r> T T9 <r> 
+$I I0 <r> D D0 <r> B B-1 E13 <r> T T4,30555555555556E-02=3FA60B60B60B60B6 <r> 
+$I I0 <r> D D0 <r> B B-1 E13 <r> T T9 <r> 
+$I I9 E6 <r> D D99999 <r> B B-1 E6 <r> T T9 <r> 
+$I I5 <?E62> D D5 <?E62> B B-1 E6 <?E62> T T9 <?E62> 
+$I I5 <r> D D5 <r> B B-1 E6 <r> T T9 <r> 
+$I I0 <5,r> D D0 <5,r> B B0 <5,r> T T0 <5,r> 
+$I I5 <r> D D5 <r> B B-1 E6 <r> T T9 <r> 
+== Line_More
+$<?E62>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<?E62>
+$<>Falsch<?E62>Wahr
+$<ab>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<?E62>
+$<a>Falsch<b>Wahr
+$<x\x01\x1F\x7F\u0081>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<?E62>
+$<>Falsch<>Falsch
+$<a>Falsch <b>Wahr <?E62>Wahr <?E62>Wahr 
+$<a\x0Db>
+$<a>Falsch<b>Wahr
+$<a>Falsch <>Falsch <b>Wahr <?E62>Wahr 
+$<a\x0D\x0Db>
+$<a>Falsch<>Falsch
+$<a
+>Falsch <b>Wahr <?E62>Wahr <?E62>Wahr 
+$<a
+\x0Db>
+$<a
+>Falsch<b>Wahr
+$<a>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<a\x0D
+>
+$<a>Falsch<?E62>Wahr
+$<a>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<?E62>
+$<a\x1Ab>Falsch<c>Wahr
+$<?E62>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<?E62>
+$<\x1A>Wahr<?E62>Wahr
+$<?E62>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<>
+$<?E62>Wahr<?E62>Wahr
+$<>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<\x0D
+>
+$<>Falsch<?E62>Wahr
+$<ää>Wahr <?E62>Wahr <?E62>Wahr <?E62>Wahr 
+$<?E62>
+$<ä>Falsch<ä>Wahr
+== Places_All
+$0:1/1/Falsch 1:1/2/Falsch 126:1/127/Falsch 127:1/128/Falsch 128:1/129/Falsch 129:2/130/Falsch 255:2/256/Falsch 256:2/257/Falsch 257:3/258/Falsch 384:3/385/Falsch 599:5/600/Falsch 600:5/601/Wahr 
+$0:0/1/0/0 1:0/2/1/0 127:0/128/127/0 128:1/129/128/0 129:1/130/129/0 255:1/256/255/0 256:2/257/256/0 511:3/512/511/0 512:4/513/512/0 513:4/514/513/0 600:4/601/600/0 1024:8/1025/1024/0 1025:8/1026/1025/0 5000:39/5001/5000/0 
+$0:0/1/5 1:0/2/6 127:0/128/133 128:1/129/261 512:4/513/773 600:4/601/1373 
+L3
+L300
+L3
+L302
+I0
+L8
+L1000
+B-1
+B0
+L600
+L5
+L601
+B-1
+I0
+L4
+L6
+L20
+$61625864 65660000 00000000 00000000 00000059 
+I0
+L1
+L2
+$5A625864 65660000 00000000 00000000 00000059 
+L0
+L299
+L300
+L600
+B0
+L1999
+== Open_More
+I0
+I0
+E52
+E52
+E52
+E52
+E52
+E52
+E6
+E6
+I0
+I0
+I0
+I0
+E52
+I0
+E52
+E52
+I0
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E52
+E6
+E6
+E6
+I0
+E52
+E52
+E52
+E52
+E52
+I0
+E52
+E52
+I256
+I256
+E94
+E75
+$??
+I0
+$Zb
+E75
+E54
+$Zbc
+E54
+E54
+$Zbc
+$Zbc
+$Zbc
+E54
+E54
+E54
+E54
+I0
+E55
+E55
+E55
+E55
+I0
+E55
+I0
+E55
+E55
+I0
+E55
+E55
+E55
+E55
+E55
+E55
+E55
+I0
+I0
+E55
+E70
+L0
+E55
+E75
+E75
+I0
+E75
+I0
+I0
+E75
+E75
+E75
+E75
+E76
+E53
+E52
+I0
+E75
+E53
+E76
+E76
+E52
+E53
+I0
+$e|
+== Records_More
+L4
+L42
+L84
+L141
+L179
+L203
+L242
+L298
+L325
+L361
+L404
+L442
+L482
+$02000500 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 05000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 02006162 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 0C200100 02000000 00000000 02000100 08000100 78000000 00000000 00000000 00000000 00000000 01000200 00000000 00000200 01000800 01007800 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 08000100 78000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 0000
+L0
+L21
+L30
+L108
+L108
+L135
+L153
+L155
+L163
+Variant()[I1;$x]
+L21
+I1
+$x
+L30
+I25185
+B0
+I1
+$yes
+$Wahr
+E458
+Empty
+I0
+L8026488
+L8026496
+E13
+Integer()[I5;I6]
+L1
+I0
+E59
+$abc
+I0
+L3
+L22
+I0
+I0
+I0
+I0
+E70
+E52
+== Folders_More
+E75
+E76
+I0
+E75
+E76
+E76
+E76
+E76
+E76
+E75
+E76
+E76
+E75
+E76
+I0
+$.|..|d|f|
+E75
+I0
+E76
+E76
+E76
+E76
+E68
+E68
+I0
+E5
+E5
+E53
+E52
+E76
+E76
+E5
+E53
+L16
+I0
+L16
+I0
+E76
+E76
+E5
+E76
+E76
+E53
+E52
+E53
+E53
+E52
+E5
+I0
+L1
+L7
+L32
+E5
+E5
+L0
+E53
+E53
+E53
+E53
+E53
+E53
+E53
+I0
+$
+I0
+$F|
+I0
+E58
+E58
+E53
+E53
+E52
+E52
+E58
+E75
+I0
+$g|
+L1
+E70
+E76
+E75
+E75
+E52
+E52
+E75
+E75
+E76
+E75
+$
+I0
+L32
+E55
+E55
+E55
+== Fso_More
+$C:\\a. \\b.=C:\\a. \\b
+$C:\\a.=C:\\a
+$C:\\a =C:\\a
+$C:\\a. =C:\\a
+$C:\\a .=C:\\a
+$C:\\. .\\b=C:\\. \\b
+$C:\\...=C:\\
+$C:\\a\\...\\b=C:\\a\\...\\b
+$C:\\ a=C:\\ a
+$C:\\a \\b=C:\\a \\b
+$C:\\a.\\b=C:\\a\\b
+$C:\\a..\\b=C:\\a..\\b
+$C:\\a b. c=C:\\a b. c
+$\\\\srv\\share\\..\\x=\\\\srv\\share\\x
+$\\\\srv\\share=\\\\srv\\share
+$\\\\srv=\\\\srv
+$\\\\srv\\share\\a\\..\\..\\..\\b=\\\\srv\\share\\b
+$C:a=<C>\\a
+$C:\\con.txt=C:\\con.txt
+$C:\\a\\\\\\\\b=C:\\a\\b
+$C:\\a/../b=C:\\b
+$C:=<C>
+E5
+$y.txt
+E5
+$y.txt
+E5
+$y.txt
+I0
+$z.txt
+$<T>\\z.txt
+E58
+E58
+$z.txt
+$w|z.txt|
+$0:0=0/0
+$0:1=1/1
+$0:2=2/2
+$0:4=4/4
+$0:7=7/7
+$0:8=0/0
+$0:16=0/0
+$0:32=32/32
+$0:64=0/0
+$0:128=0/0
+$0:1024=0/0
+$0:2048=0/0
+$0:4096=0/0
+$0:-1=39/39
+$0:65536=0/0
+L16
+I0
+L18
+I0
+I0
+L16
+$freeslate-vba-questions
+B-1
+$
+$C:\\
+B-1
+B-1
+B0
+B-1
+$File
+E53
+L2
+L0
+E76
+== Print_Order
+$<b>abc\x0D
+
+$<a><b>ab\x0D
+
+$<b>ab         c\x0D
+
+E11
+$
+E11
+E11
+$a             c\x0D
+
+E6
+$d\x0D
+
+E13
+$d\x0D
+
+E13
+$ad\x0D
+
+$<b>"a","b","c"\x0D
+
+E11
+$"d"\x0D
+
+$abcdefghij\x0D
+  x\x0D
+
+$abcdefghij   \x0D
+x\x0D
+
+$abcdefghij   \x0D
+x\x0D
+
+$abcdefghij\x0D
+    x\x0D
+
+$abcdefghij\x0D
+  x\x0D
+
+$abcdefghijklm\x0D
+n x\x0D
+
+$abcdefghijklmnopqrst\x0D
+xy\x0D
+
+$abcdef\x0D
+ghi\x0D
+jklmnopqrst\x0D
+
+$ 1234567 \x0D
+ 1234567 \x0D
+
+$a\x0D
+bcd\x0D
+e\x0D
+
+$"abcdef"\x0D
+abc\x0D
+def\x0D
+
+$abc\x0D
+ 1 x
+$a\x09b\x01cde\x0D
+fg\x0D
+
+L4
+L0
+L3
+$abc\x0D
+abc\x0D
+d\x0D
+ 1 \x0D
+e\x0D
+
+I0
+E5
+I0
+L260
+== Input_More
+$V S1 <r> I I1 <r> D D1 <r> B B-1 <r> T T1 <r> 
+$V D1 <r> I I1 <r> D D1 <r> B B-1 <r> T T1 <r> 
+$V C1 <r> I I1 <r> D D1 <r> B B-1 <r> T T1 <r> 
+$V LL1 <r> I I1 <r> D D1 <r> B B-1 <r> T T1 <r> 
+$V S1,5 <r> I I2 <r> D D1,5 <r> B B-1 <r> T T1,5 <r> 
+$V D1,5 <r> I I2 <r> D D1,5 <r> B B-1 <r> T T1,5 <r> 
+$V $1.5% <r> I I9 E13 <r> D D9 <r> B B-1 E13 <r> T T9 <r> 
+$V C1,5 <r> I I2 <r> D D1,5 <r> B B-1 <r> T T1,5 <r> 
+$V I-5 <r> I I-5 <r> D D-5 <r> B B-1 <r> T T-5 <r> 
+$V I0 <r> I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$V $#a <r> I I0 <r> D D0 <r> B B-1 E13 <r> T T9 <r> 
+$V $# <r> I I0 <r> D D0 <r> B B-1 E13 <r> T T9 <r> 
+$V $#TRUE <r> I I0 <r> D D0 <r> B B-1 E13 <r> T T9 <r> 
+$V $#a# <r> I I0 <r> D D0 <r> B B-1 E13 <r> T T9 <r> 
+$V $1e5% <r> I I9 E6 <r> D D9 <r> B B-1 E6 <r> T T9 <r> 
+$V D100 <r> I I100 <r> D D100 <r> B B-1 <r> T T100 <r> 
+$V $70000% <r> I I9 E6 <r> D D9 <r> B B-1 E6 <r> T T9 <r> 
+$V I1 <r> I I1 <r> D D1 <r> B B-1 <r> T T1 <r> 
+$V I1 <r> I I1 <r> D D1 <r> B B-1 <r> T T1 <r> 
+$V L1 <r> I I1 <r> D D1 <r> B B-1 <r> T T1 <r> 
+$V $&Hx <r> I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$V $-&H1 <r> I I0 <r> D D0 <r> B B0 <r> T T0 <r> 
+$V I-32768 <r> 
+$V I-32768 <r> 
+$V L-2147483648 <r> 
+$V L2147483647 <r> 
+$V L65536 <r> 
+$V I-1 <r> 
+$V L65536 <r> 
+$V I26505 <r> 
+$V L-1 <r> 
+$V LL4294967295 <r> 
+$V LL-1 <r> 
+$V $&H <r> 
+$V $99999999999& <r> 
+$V D123456789012345 <r> 
+$V N1234567890123456 <r> 
+$V N9007199254740993 <r> 
+$V N1000000000000000 <r> 
+$V N100000000000000000000 <r> 
+$V N12345678901234567890123456789 <r> 
+$V N79228162514264337593543950335 <r> 
+$V D7,92281625142643E+28=45F0000000000000 <r> 
+$V D1,23456789012346E+32=469858F9996FADF3 <r> 
+$V N0,1234567890123456789012345679 <r> 
+$V N0,1234567890123456789012345679 <r> 
+$V I1 <r> 
+$V I1 <r> 
+$V N0,00001 <r> 
+$V N1,00005 <r> 
+$V N12345678901234,56789 <r> 
+$V N922337203685477,5808 <r> 
+$V C-922337203685477,5808 <r> 
+$V D0 <r> 
+$V $1e-5% <r> 
+$V D100000 <r> 
+$V C1,5 <r> 
+$V $1.23456@ <r> 
+$V $1d400 <r> 
+$V LL99999999999 <r> 
+$V LL9223372036854775807 <r> 
+$V $9223372036854775808^ <r> 
+$V $1e40! <r> 
+$V I12 <r> 
+$V C1,5 <r> 
+$V C1,5 <r> 
+== Dates_English
+$1/2/2000=2000-01-02 00:00:00
+$1-2-2000=2000-01-02 00:00:00
+$1.2.2000=#1.2.2000#
+$1/2=y 01-02 00:00:00
+$1-2=y 01-02 00:00:00
+$1.2=1899-12-30 01:02:00
+$1.13=1899-12-30 01:13:00
+$13.1=1899-12-30 13:01:00
+$13/2/2000=2000-02-13 00:00:00
+$2/13/2000=2000-02-13 00:00:00
+$13/2=y 02-13 00:00:00
+$13-2=y 02-13 00:00:00
+$2000/1/2=2000-01-02 00:00:00
+$2000-1-2=2000-01-02 00:00:00
+$2000.1.2=#2000.1.2#
+$2000/13/1=#2000/13/1#
+$2000/1/13=2000-01-13 00:00:00
+$2000/30/1=#2000/30/1#
+$2000/1=2000-01-01 00:00:00
+$2000-1=2000-01-01 00:00:00
+$1/2000=2000-01-01 00:00:00
+$13/2000=#13/2000#
+$1 2 2000=2000-01-02 00:00:00
+$1 2=y 01-02 00:00:00
+$13 1=y 01-13 00:00:00
+$2000 1 2=2000-01-02 00:00:00
+$1 2000=2000-01-01 00:00:00
+$Jan 2 2000=2000-01-02 00:00:00
+$January 2 2000=2000-01-02 00:00:00
+$2 Jan 2000=2000-01-02 00:00:00
+$2 January=y 01-02 00:00:00
+$Jan 2=y 01-02 00:00:00
+$Jan 2000=2000-01-01 00:00:00
+$Jan-2-2000=2000-01-02 00:00:00
+$2-Jan-2000=2000-01-02 00:00:00
+$2-Jan-00=2000-01-02 00:00:00
+$2Jan2000=#2Jan2000#
+$Jan2=#Jan2#
+$Jan 2/2000=2000-01-02 00:00:00
+$Jan/2/2000=2000-01-02 00:00:00
+$2/Jan/2000=2000-01-02 00:00:00
+$1/2/00=2000-01-02 00:00:00
+$1/2/29=2029-01-02 00:00:00
+$1/2/30=2030-01-02 00:00:00
+$1/2/49=2049-01-02 00:00:00
+$1/2/50=1950-01-02 00:00:00
+$1/2/99=1999-01-02 00:00:00
+$1/2/100=0100-01-02 00:00:00
+$1/2/1=2001-01-02 00:00:00
+$1/2/0=2000-01-02 00:00:00
+$1/2/01=2001-01-02 00:00:00
+$1/2/001=2001-01-02 00:00:00
+$1/2/0001=2001-01-02 00:00:00
+$1/2/2000 3:04=2000-01-02 03:04:00
+$1/2/2000 3:04:05=2000-01-02 03:04:05
+$1/2/2000 3:04 PM=2000-01-02 15:04:00
+$1/2/2000 3PM=2000-01-02 15:00:00
+$3:04 1/2/2000=2000-01-02 03:04:00
+$3:04 PM 1/2/2000=2000-01-02 15:04:00
+$3 PM 1/2/2000=2000-01-02 15:00:00
+$3:04=1899-12-30 03:04:00
+$3:04:05=1899-12-30 03:04:05
+$3:04 AM=1899-12-30 03:04:00
+$3 AM=1899-12-30 03:00:00
+$3AM=1899-12-30 03:00:00
+$3a=1899-12-30 03:00:00
+$3 p=1899-12-30 15:00:00
+$3 am=1899-12-30 03:00:00
+$3 Pm=1899-12-30 15:00:00
+$15:04=1899-12-30 15:04:00
+$15:04 PM=1899-12-30 15:04:00
+$15:04 AM=1899-12-30 15:04:00
+$15 PM=1899-12-30 15:00:00
+$0 AM=1899-12-30 00:00:00
+$0 PM=1899-12-30 12:00:00
+$12 AM=1899-12-30 00:00:00
+$12 PM=1899-12-30 12:00:00
+$12:00 AM=1899-12-30 00:00:00
+$12:00 PM=1899-12-30 12:00:00
+$24:00=#24:00#
+$23:59:59=1899-12-30 23:59:59
+$0:00=1899-12-30 00:00:00
+$3:60=#3:60#
+$3:04:60=#3:04:60#
+$3.04=1899-12-30 03:04:00
+$3.04.05=1899-12-30 03:04:05
+$3.04 PM=1899-12-30 15:04:00
+$1.2.3 PM=1899-12-30 13:02:03
+$Sun 1/2/2000=#Sun 1/2/2000#
+$Sunday January 2 2000=#Sunday January 2 2000#
+$Mon January 2 2000=#Mon January 2 2000#
+$Sunday=#Sunday#
+$2. Jan 2000=#2. Jan 2000#
+$2nd Jan 2000=#2nd Jan 2000#
+$2/29/2000=2000-02-29 00:00:00
+$2/29/1999=#2/29/1999#
+$2/29=2029-02-01 00:00:00
+$2/30=2030-02-01 00:00:00
+$13/13/2000=#13/13/2000#
+$0/1/2000=#0/1/2000#
+$1/0/2000=#1/0/2000#
+$1/32/2000=#1/32/2000#
+$32/1/2000=#32/1/2000#
+$1/32=2032-01-01 00:00:00
+$32/1=2032-01-01 00:00:00
+$12/31=y 12-31 00:00:00
+$31/12=y 12-31 00:00:00
+$12/31/9999=9999-12-31 00:00:00
+$1/1/100=0100-01-01 00:00:00
+$1/1/0100=0100-01-01 00:00:00
+$1/1/99=1999-01-01 00:00:00
+$1/1/10000=#1/1/10000#
+$Jan 1=y 01-01 00:00:00
+$Jan 32=2032-01-01 00:00:00
+$Jan 45=2045-01-01 00:00:00
+$32 Jan=2032-01-01 00:00:00
+$32 Jan 5=2032-01-05 00:00:00
+$Jan 5 32=2032-01-05 00:00:00
+$5 32 Jan=2032-01-05 00:00:00
+$Feb 29=2029-02-01 00:00:00
+$Feb 30=2030-02-01 00:00:00
+$Mar 2000 5=2000-03-05 00:00:00
+$2000 Jan 5=2000-01-05 00:00:00
+$May 5 5=2005-05-05 00:00:00
+$Sept 5 2000=2000-09-05 00:00:00
+$Sep 5 2000=2000-09-05 00:00:00
+$Septem 5 2000=2000-09-05 00:00:00
+$Januar 5 2000=2000-01-05 00:00:00
+$Mai 5 2000=#Mai 5 2000#
+$Ja 5 2000=#Ja 5 2000#
+$jan 5 2000=2000-01-05 00:00:00
+$JANUARY 5 2000=2000-01-05 00:00:00
+$ 1/2/2000=2000-01-02 00:00:00
+$1/2/2000 =2000-01-02 00:00:00
+$1 / 2 / 2000=2000-01-02 00:00:00
+$1/2/2000 3:04:05.5=#1/2/2000 3:04:05.5#
+$1/2/2000 3:4:5=2000-01-02 03:04:05
+$1/2 3:04=y 01-02 03:04:00
+$3:04 Jan 2=y 01-02 03:04:00
+$1-Jan-2000 3:04:05 pm=2000-01-01 15:04:05
+$1/2/2000 25:00=#1/2/2000 25:00#
+$1/2/2000 3:61=#1/2/2000 3:61#
+$1/2/2000 3=#1/2/2000 3#
+$1/2/2000 3 4=#1/2/2000 3 4#
+$1=#1#
+$45000=#45000#
+$0=#0#
+$1.5=1899-12-30 01:05:00
+$-1=#-1#
+$1:2:3:4=#1:2:3:4#
+$1//2=#1//2#
+$1/-2=#1/-2#
+$-1/2/2000=#-1/2/2000#
+$1/2-2000=2000-01-02 00:00:00
+$1-2/2000=2000-01-02 00:00:00
+$1.2/2000=#1.2/2000#
+$1/2.2000=#1/2.2000#
+$a=#a#
+$PM=#PM#
+$3:04 P=1899-12-30 15:04:00
+$3:04 A M=#3:04 A M#
+$3:04 a.m.=#3:04 a.m.#
+$3:04PM=1899-12-30 15:04:00
+$3:04:05PM=1899-12-30 15:04:05
+$T3:04=#T3:04#
+$2000-01-02T03:04:05=#2000-01-02T03:04:05#
+$20000102=#20000102#
+$1/2/2000 AM=#1/2/2000 AM#
+$AM 3:04=1899-12-30 03:04:00
+$PM 3=#PM 3#
+$3::04=#3::04#
+$3:=#3:#
+$:3=#:3#
+$1/=#1/#
+$/1=#/1#
+$1/2/=#1/2/#
+$1/2/2000/=#1/2/2000/#
+$1/2/2000 1/2/2000=#1/2/2000 1/2/2000#
+$Jan=#Jan#
+$Jan Feb=#Jan Feb#
+$1 Jan Feb=#1 Jan Feb#
+$Jan 1 Feb=#Jan 1 Feb#
+$1/2/2000 Jan=#1/2/2000 Jan#
+$1:2 3:4=#1:2 3:4#
+== Names_Plain
+$*=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+$*.*=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+$*.=a|ab|abc|ABCD|e|.x|
+$?=a|e|
+$??=a|ab|e|
+$???=a|ab|abc|e|
+$????=a|ab|abc|ABCD|e|
+$a*=a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|
+$a?=a|ab|
+$*c=a.b.c|abc|
+$*.?=.x|a|a.b.c|ab|abc|abc.d|ABCD|e|x.y|
+$*.??=.x|a|a.b.c|ab|abc|abc.d|ABCD|e|x.y|
+$*.???=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+$?.*=.x|a|a.b.c|a.txt.bak|e|x.y|
+$???.*=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|e|x.y|
+$*.*.*=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+$*b*=a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|
+$a.*.c=a.b.c|
+$a.b.?=a.b.c|
+$*.b*=a.b.c|a.txt.bak|
+$**=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+$*?=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+$?*=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+$?.=a|e|
+$??.=a|ab|e|
+$.*=.x|
+$*..=a|ab|abc|ABCD|e|.x|
+$a.=a|
+$abc.=abc|
+$x=
+$x.=
+$[a]=
+$a#=
+$abcdefg*=abcdefghi.jkl|
+$*jkl=abcdefghi.jkl|
+$a b*=a b.txt|
+$* *=a b.txt|
+$?.?=.x|a|e|x.y|
+$a?.?=a|ab|
+$a??.*=a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|
+$*.t*k=a.txt.bak|
+$*.*k=a.txt.bak|
+$a.t*=a.txt.bak|
+$?????.*=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|e|x.y|
+$*.?.*=.x|a|a.b.c|ab|abc|abc.d|ABCD|e|x.y|
+$*.b.c=a.b.c|
+$*b.c=a.b.c|
+$a*.=a|ab|abc|ABCD|
+$a*c.*=a.b.c|abc|abc.d|abc.def|
+$*a*.*=a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|
+$?.y=x.y|
+$.|..|.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|dir|dir.x|e|x.y|
+$.|..|a|ab|abc|ABCD|dir|e|.x|
+$dir|dir.x|
+$.x|dir.x|
+$.|..|a|e|
+$.|..|a|ab|e|
+$.|..|.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|dir|dir.x|e|x.y|
+$.|..|a|ab|abc|dir|e|
+$.|..|.x|
+$.|..|.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|dir|dir.x|e|x.y|
+== Names_Kinds
+L18
+L22
+$0=f0|f1|f32|f33|
+$1=f0|f1|f32|f33|
+$2=f0|f1|f2|f3|f32|f33|f34|
+$4=f0|f1|f32|f33|f4|
+$6=f0|f1|f2|f3|f32|f33|f34|f39|f4|f6|f7|
+$7=f0|f1|f2|f3|f32|f33|f34|f39|f4|f6|f7|
+$16=.|..|d|f0|f1|f32|f33|
+$18=.|..|d|f0|f1|f2|f3|f32|f33|f34|h|
+$20=.|..|d|f0|f1|f32|f33|f4|
+$22=.|..|d|f0|f1|f2|f3|f32|f33|f34|f39|f4|f6|f7|h|s|
+$23=.|..|d|f0|f1|f2|f3|f32|f33|f34|f39|f4|f6|f7|h|s|
+$32=f0|f1|f32|f33|
+$34=f0|f1|f2|f3|f32|f33|f34|
+$48=.|..|d|f0|f1|f32|f33|
+$64=E5
+$128=E5
+$256=E5
+$55=.|..|d|f0|f1|f2|f3|f32|f33|f34|f39|f4|f6|f7|h|s|
+$39=f0|f1|f2|f3|f32|f33|f34|f39|f4|f6|f7|
+== Names_Odd
+$.x
+$
+$freeslate-vba-questions
+$
+$
+E53
+E52
+E52
+E52
+E52
+E52
+$
+$
+$dir
+$.
+$x.y
+$.x
+$
+I0
+$abc
+$
+I0
+E5
+$
+I0
+E5
+== Names_Signs
+$<=a|ab|abc|ABCD|e|.x|
+$<.=a|ab|abc|ABCD|e|.x|
+$a<=a|ab|abc|ABCD|
+$<c=a.b.c|abc|
+$>=a|e|
+$>>>=a|ab|abc|e|
+$a>=a|ab|
+$a"b=
+$abc"=abc|
+$"x=.x|
+$<.b=
+$<"b=
+$<"*=.x|a|a b.txt|a.b.c|a.txt.bak|ab|abc|abc.d|abc.def|ABCD|abcdefghi.jkl|e|x.y|
+== Names_Short
+$*.xls=lange tabelle.xls|liste.xls|mappe.xlsx|neunstell.xls|x.y.xlsx|zeile.xlsm|
+$*.htm=seite.html|
+$m*.xls=mappe.xlsx|
+$mappe.xls=
+$MAPPE~1.XLS=mappe.xlsx|
+$*.xls?=lange tabelle.xls|liste.xls|mappe.xlsx|neunstell.xls|x.y.xlsx|zeile.xlsm|
+$*.xl=
+$lange*.xls=lange tabelle.xls|
+$longre~1=longreadme|
+$*.xls*=lange tabelle.xls|liste.xls|mappe.xlsx|neunstell.xls|x.y.xlsx|zeile.xlsm|
+$?????.xls=liste.xls|
+$??????????.xls=lange tabelle.xls|liste.xls|mappe.xlsx|neunstell.xls|x.y.xlsx|zeile.xlsm|
+$*.x=
+$*.=.hidden|longreadme|readme|
+$*.???=a.b|.hidden|k.jpeg|lange tabelle.xls|liste.xls|longreadme|mappe.xlsx|neunstell.xls|readme|seite.html|x.y.xlsx|zeile.xlsm|
+$*.????=a.b|.hidden|k.jpeg|lange tabelle.xls|liste.xls|longreadme|mappe.xlsx|neunstell.xls|readme|seite.html|x.y.xlsx|zeile.xlsm|
+$*.jpg=
+$*.jpe=k.jpeg|
+$n*.xls=neunstell.xls|
+$*~1.xls=lange tabelle.xls|mappe.xlsx|neunstell.xls|x.y.xlsx|zeile.xlsm|
+$k~1.jpe=
+$seite.htm=
+$*.xlsx=mappe.xlsx|x.y.xlsx|
+$*.xlsxx=
+$*l.xls=neunstell.xls|
+$?*.xls=lange tabelle.xls|liste.xls|mappe.xlsx|neunstell.xls|x.y.xlsx|zeile.xlsm|
+I0
+$.hidden|a.b|k.jpeg|lange tabelle.xls|liste.xls|longreadme|mappe.xlsx|neunstell.xls|readme|x.y.xlsx|zeile.xlsm|
+== Folders_Odd
+E5
+E53
+L1
+I0
+E5
+E52
+E53
+E53
+E76
+E5
+E53
+E5
+E5
+E53
+E53
+E53
+E53
+E53
+E5
+E5
+E53
+E53
+E53
+E52
+E52
+E53
+E76
+E53
+E76
+E76
+E52
+E52
+E76
+E76
+E76
+E76
+E52
+I0
+E55
+E76
+E76
+E76
+E76
+E76
+E53
+E53
+E76
+E76
+L1
+L1
+L6
+L6
+L6
+L11
+L11
+L11
+== Locks_All
+I0
+E70
+I0
+E70
+Y65
+I0
+Y49
+I0
+I0
+Y52
+E70
+E70
+I0
+I0
+E70
+E70
+I0
+E70
+I0
+E70
+E70
+I0
+I0
+E70
+I0
+I0
+E63
+E63
+E63
+I0
+I0
+I0
+E70
+E70
+I0
+I0
+I0
+I0
+I0
+I0
+I0
+I0
+I0
+I0
+E70
+I0
+E70
+I0
+E70
 == Stream_Files
 I0
 L0

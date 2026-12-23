@@ -187,7 +187,7 @@ public struct VbaValue
     public readonly VbaArray? AsArray => kind == VbaKind.Array ? (VbaArray)o! : null;
 
     /// <summary>The number of an error value (2042 for CVErr(2042)); 0 for what is none.</summary>
-    public readonly int ErrorNumber => kind == VbaKind.Error ? (int)(bits & 0xFFFF) : 0;
+    public readonly int ErrorNumber => kind != VbaKind.Error ? 0 : (uint)bits >> 16 == 0x800A ? (int)(bits & 0xFFFF) : (int)bits;
 
     /// <summary>The number in it as a double, without looking whether there is one.</summary>
     internal readonly double Number

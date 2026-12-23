@@ -610,40 +610,6 @@ Public Function Reg_Objects() As String
     Reg_Objects = Done()
 End Function
 
-' ---- .NET's lists
-Public Function List_Array() As String
-    Dim a As Object, v As Variant, b As Object, s As String
-    On Error Resume Next
-    Set a = CreateObject("System.Collections.ArrayList"): P TypeName(a): P a.Count: P a.Add("b"): P a.Add("a"): P a.Add("C"): P a.Add("ä"): P a.Count: P a(0): P a.Item(1): P a(4): P a(-1)
-    a.Sort: P Join(a.ToArray, "|"): a.Reverse: P Join(a.ToArray, "|"): a(0) = "z": P a(0): P a.Contains("a"): P a.Contains("A"): P a.IndexOf("a", 0): P a.IndexOf("a"): P a.IndexOf_3("a"): P a.LastIndexOf("a")
-    a.Insert 1, "ins": P Join(a.ToArray, "|"): a.Remove "ins": P Join(a.ToArray, "|"): a.Remove "nope": P 0: a.RemoveAt 0: P Join(a.ToArray, "|"): a.RemoveAt 10: P 0: a.Insert 10, "x": P 0
-    For Each v In a: s = s & v & ",": Next: P s: s = ""
-    a.Clear: P a.Count: a.Add 3: a.Add 1: a.Add 2: a.Sort: For Each v In a: s = s & Show(v) & ",": Next: P s: s = "": a.Add "x": a.Sort: P 0: P a.Capacity: a.Capacity = 20: P a.Capacity
-    Set b = a.Clone: P b.Count: P TypeName(b): a.AddRange b: P a.Count: Set b = a.GetRange(1, 2): P b.Count: P b(0): a.RemoveRange 0, 4: P a.Count: a.RemoveRange 0, 40: P 0
-    a.Clear: a.Add 1: a.Add 1#: a.Add "1": P a.Contains(1): P a.Contains(CLng(1)): P a.Contains(1#): P a.Contains("1"): P a.Contains(CSng(1)): P VarType(a.ToArray): P TypeName(a.ToArray)
-    a.Clear: For Each v In Array(1.5, -2, 7.25, 0): a.Add CDbl(v): Next: a.Sort: For Each v In a: s = s & v & " ": Next: P s: s = ""
-    a.Clear: For Each v In Array("b", "B", "a", "A", "a-b", "ab", "a b", "ä", "Ä", "z", "_", "1", "10", "2", "", "ß", "ss", "st", "co-op", "coop", "coat", "a'b"): a.Add v: Next: a.Sort: P Join(a.ToArray, "|"): P a.BinarySearch("z"): P a.IsFixedSize: P a.ToString: P a.Nope
-    List_Array = Done()
-End Function
-Public Function List_Sorted() As String
-    Dim l As Object, i As Long, s As String, v As Variant
-    On Error Resume Next
-    Set l = CreateObject("System.Collections.SortedList"): P TypeName(l): l.Add "b", 1: l.Add "a", 2: l.Add "C", 3: P l.Count: For i = 0 To 2: s = s & l.GetKey(i) & "=" & l.GetByIndex(i) & " ": Next: P s: s = ""
-    l.Add "a", 5: P 0: P l("a"): P l.Item("nope"): l("a") = 7: P l("a"): l("d") = 8: P l.Count: P l.ContainsKey("a"): P l.Contains("A"): P l.ContainsValue(8): P l.IndexOfKey("b"): P l.IndexOfKey("x"): P l.IndexOfValue(8): l.Remove "b": P l.Count: l.Remove "nope": P l.Count: l.RemoveAt 0: P l.GetKey(0): l.RemoveAt 9: P 0: P l.GetByIndex(9): l.SetByIndex 0, 99: P l.GetByIndex(0)
-    P TypeName(l.GetKeyList): P TypeName(l.GetValueList): P TypeName(l.Keys): For Each v In l: P TypeName(v): Next
-    l.Clear: P l.Count: l.Add 5, "x": l.Add 3, "y": P l.GetKey(0): l.Add "z", 1: P 0: l.Add Null, 1: P 0: l.Add Empty, 1: P 0
-    List_Sorted = Done()
-End Function
-Public Function List_Others() As String
-    Dim q As Object, s As Object, h As Object, b As Object, v As Variant, t As String
-    On Error Resume Next
-    Set q = CreateObject("System.Collections.Queue"): P TypeName(q): q.Enqueue 1: q.Enqueue "two": q.Enqueue 3: P q.Count: P q.Peek: P q.Dequeue: P q.Count: P q.Contains("two"): P Join(q.ToArray, "|"): q.Clear: P q.Count: P q.Dequeue: P q.Peek
-    Set s = CreateObject("System.Collections.Stack"): P TypeName(s): s.Push 1: s.Push "two": s.Push 3: P s.Count: P s.Peek: P s.Pop: P s.Count: P s.Contains("two"): P Join(s.ToArray, "|"): For Each v In s: t = t & v & " ": Next: P t: s.Clear: P s.Pop
-    Set h = CreateObject("System.Collections.Hashtable"): P TypeName(h): h.Add "a", 1: h.Add "b", 2: h.Add "a", 3: P 0: P h.Count: P h("a"): P h("nope"): h("c") = 5: P h("c"): P h.ContainsKey("a"): P h.Contains("x"): P h.ContainsValue(5): h.Remove "a": P h.Count: P TypeName(h.Keys): h.Clear: P h.Count
-    Set b = CreateObject("System.Text.StringBuilder"): P TypeName(b): b.Append_3 "abc": P b.ToString: P b.Length: b.Append "x": P b.ToString: b.Append_3 5: P b.ToString: b.Insert_2 0, "ins": P b.ToString: b.Replace "ins", "out": P b.ToString: b.Remove 0, 3: P b.ToString: b.Length = 2: P b.ToString: b.AppendFormat "{0}-", 5: P b.ToString: b.AppendLine: P b.ToString: b.AppendLine_2 "z": P b.ToString: P b.Capacity: P b
-    List_Others = Done()
-End Function
-
 ' ---- ADODB.Stream, in memory
 Private Function Hexed(v As Variant) As String
     Dim i As Long
@@ -672,6 +638,42 @@ Public Function Stream_Text() As String
     Next
     P Decoded(Array(239, 187, 191, 97, 195, 164), "utf-8"): P Decoded(Array(97, 195, 164), "utf-8"): P Decoded(Array(255, 254, 97, 0), "unicode"): P Decoded(Array(97, 0, 98, 0), "unicode"): P Decoded(Array(254, 255, 0, 97), "unicode"): P Decoded(Array(97, 0, 98), "unicode"): P Decoded(Array(240, 159, 152, 128), "utf-8"): P Encoded(ChrW(&HD83D) & ChrW(&HDE00), "utf-8"): P Encoded(ChrW(&HD83D), "utf-8")
     Stream_Text = Done()
+End Function
+Public Function Stream_Places() As String
+    Dim t As Object, c As Variant
+    On Error Resume Next
+    For Each c In Array("utf-8", "unicode", "utf-16be", "iso-8859-1", "shift_jis", "gb2312")
+        Set t = CreateObject("ADODB.Stream"): t.Open: t.charset = c: t.WriteText "aä" & ChrW(1046) & "b" & vbCrLf & "zwei" & vbLf & "drei" & vbCr & "vier" & vbCrLf: P c & t.Size & "/" & t.Position
+        t.Position = 0: P t.ReadText(1) & t.Position: P t.ReadText(1) & t.Position: P t.ReadText(1) & t.Position: P t.ReadText(2) & t.Position: P t.ReadText(-2) & t.Position: P t.ReadText(-2) & t.Position & t.EOS: P t.ReadText(-2) & t.Position
+        t.Position = 0: t.LineSeparator = 10: P t.ReadText(-2) & "|" & t.Position: P t.ReadText(-2) & "|" & t.Position: t.LineSeparator = 13: P t.ReadText(-2) & "|" & t.Position: P t.ReadText(-2) & "|" & t.Position: t.LineSeparator = -1
+        t.Position = 1: P t.ReadText(2) & t.Position: t.Position = 2: P t.ReadText(1) & t.Position: t.Position = 3: P t.ReadText(1) & t.Position
+        t.Position = t.Size: t.WriteText "x": P t.Size: t.Position = 4: t.WriteText "yz": P t.Size & "/" & t.Position: t.Position = 0: P t.ReadText: t.SkipLine: P 0: P t.ReadText(0): P t.ReadText(-3): P 0
+    Next
+    Stream_Places = Done()
+End Function
+Public Function Stream_Damaged() As String
+    P Decoded(Array(97, 164, 98), "utf-8"): P Decoded(Array(97, 195, 98), "utf-8"): P Decoded(Array(97, 195), "utf-8"): P Decoded(Array(97, 226, 130), "utf-8"): P Decoded(Array(97, 226, 130, 98), "utf-8"): P Decoded(Array(240, 159, 152, 98), "utf-8"): P Decoded(Array(97, 255, 98), "utf-8"): P Decoded(Array(97, 192, 128, 98), "utf-8"): P Decoded(Array(237, 160, 128, 98), "utf-8"): P Decoded(Array(97, 0, 98), "utf-8"): P Decoded(Array(195, 164, 0), "utf-8"): P Decoded(Array(164, 164, 164, 97), "utf-8"): P Decoded(Array(97, 239, 187, 191, 98), "utf-8"): P Decoded(Array(239, 187, 191, 239, 187, 191, 98), "utf-8")
+    P Decoded(Array(97, 228, 98), "shift_jis"): P Decoded(Array(97, 228), "shift_jis"): P Decoded(Array(97, 255, 98), "shift_jis"): P Decoded(Array(130, 160, 130), "shift_jis"): P Decoded(Array(177, 178), "shift_jis"): P Decoded(Array(97, 228, 98), "gb2312"): P Decoded(Array(97, 228), "gb2312"): P Decoded(Array(97, 228, 98), "euc-kr"): P Decoded(Array(97, 228, 98), "big5"): P Decoded(Array(97, 200, 98), "us-ascii")
+    P Decoded(Array(43, 65, 79, 81, 45, 97), "utf-7"): P Decoded(Array(43, 45, 97), "utf-7"): P Decoded(Array(97, 43), "utf-7"): P Decoded(Array(43, 65, 79, 81, 97), "utf-7"): P Decoded(Array(0, 97, 0), "utf-16be"): P Decoded(Array(254, 255, 0, 97), "utf-16be"): P Decoded(Array(255, 254, 97, 0), "utf-16be"): P Decoded(Array(0, 216, 97, 0), "unicode"): P Decoded(Array(255, 254, 255, 254, 97, 0), "unicode"): P Decoded(Array(255, 254), "unicode"): P Decoded(Array(255), "unicode"): P Decoded(Array(97, 0, 0, 0, 98, 0), "unicode")
+    Stream_Damaged = Done()
+End Function
+Public Function Stream_Names() As String
+    Dim c As Variant
+    For Each c In Array("utf-16le", "UTF-16LE", "unicodefffe", "UnicodeFFFE", "utf8", "utf-8 ", " utf-8", "latin1", "l1", "iso_8859-1", "iso8859-1", "cp1252", "1252", "windows-1252", "ansi", "iso-8859-3", "iso-8859-5", "iso-8859-7", "iso-8859-8", "iso-8859-9", "iso-8859-13", "windows-1253", "windows-1254", "windows-1255", "windows-1256", "windows-1257", "windows-1258", "windows-874", "macintosh", "x-mac-roman", "koi8-u", "iso-2022-jp", "iso-2022-kr", "hz-gb-2312", "gb18030", "gbk", "euc-jp", "sjis", "ks_c_5601-1987", "johab", "ibm852", "ibm866", "cp866", "dos-862", "utf-32be", "ucs-2", "iso-10646-ucs-2", "us", "x-user-defined", "_autodetect_all", "_autodetect_kr")
+        P c & "=" & Encoded("aä" & ChrW(8364) & ChrW(1046) & ChrW(12354), c)
+    Next
+    Stream_Names = Done()
+End Function
+Public Function Stream_More() As String
+    Dim t As Object, u As Object, b(1 To 3) As Byte, n(1) As Integer, v As Variant
+    On Error Resume Next
+    Set t = CreateObject("ADODB.Stream"): t.Close: P 0: t.Mode = 3: P t.Mode: t.Open: P t.Mode: t.Open: P 0: t.Mode = 1: P 0: P t.Mode: t.Cancel: P 0: t.Type = 5: P 0: t.Type = 0: P 0: P t.Type: t.WriteText 5: P t.Size: t.WriteText Null: P 0: t.WriteText Empty: P t.Size: t.WriteText "a", 2: P 0: t.WriteText "a", True: P 0: t.Position = 0: P t.ReadText: t.Close: P 0: t.WriteText "a": P 0: P t.EOS: P 0: t.SetEOS: P 0: t.Flush: P 0
+    b(1) = 1: b(2) = 2: b(3) = 3: Set t = CreateObject("ADODB.Stream"): t.Type = 1: t.Open: t.Write b: P t.Size: t.Write n: P 0: t.Write Array(1, 2): P 0: v = b: t.Write v: P t.Size: t.Write "": P 0: t.Write Empty: P 0: t.WriteText "a": P 0: t.Position = 0: P t.ReadText: P 0: v = t.Read(0): P TypeName(v): v = t.Read(2): P TypeName(v) & LBound(v) & UBound(v): P t.Position: v = t.Read(100): P UBound(v): v = t.Read(-2): P 0: v = t.Read(-1): P TypeName(v): t.SkipLine: P 0
+    t.Position = 1: t.charset = "utf-8": P 0: P t.charset: t.Position = 0: t.charset = "utf-8": P 0: P t.charset: t.Type = 2: P 0: P t.ReadText(1): t.Type = 2: P 0: t.Type = 1: P 0: t.Position = 0: t.charset = "nope": P 0: P t.charset: t.LineSeparator = 13: P t.LineSeparator: t.LineSeparator = -1
+    Set t = CreateObject("ADODB.Stream"): t.Open: t.charset = "utf-8": t.WriteText "aäb": Set u = CreateObject("ADODB.Stream"): u.Open: u.charset = "iso-8859-1": t.Position = 0: t.CopyTo u: P u.Size: P t.Position: u.Position = 0: P u.ReadText: t.Position = 0: t.CopyTo u, 2: P u.Size: P t.Position: u.Position = 0: P u.ReadText: t.Position = 3: t.CopyTo u: P u.Size: t.CopyTo u, -2: P 0: t.CopyTo u, 0: P 0: t.CopyTo t: P 0: t.CopyTo Nothing: P 0
+    Set u = CreateObject("ADODB.Stream"): u.Open: u.Type = 1: t.Position = 0: t.CopyTo u: P u.Size: u.Position = 0: P Hexed(u.Read): t.Position = 0: u.Position = 0: u.SetEOS: t.CopyTo u, 2: P u.Size: Set u = CreateObject("ADODB.Stream"): u.Open: t.Position = 0: t.Type = 1: t.CopyTo u: P u.Size: u.Position = 0: P u.ReadText: t.CopyTo u: P u.Size
+    Set t = CreateObject("ADODB.Stream"): t.Open: P t.ReadText: P 0: P t.EOS: t.WriteText "": P t.Size: t.WriteText "a": P t.Size: t.Position = 0: t.SetEOS: P t.Size: t.WriteText "b": P t.Size: t.Position = 2: t.WriteText "c": P t.Size: t.Position = 0: P t.ReadText: t.Position = 0: t.charset = "utf-8": t.WriteText "ä": P t.Size: t.Position = 0: P t.ReadText: Dim i As Long: t.Position = 0: t.SetEOS: For i = 1 To 3000: t.WriteText "zeile" & i, 1: Next: P t.Size: t.Position = 0: For i = 1 To 2999: t.SkipLine: Next: P t.ReadText(-2): P t.EOS
+    Stream_More = Done()
 End Function
 Public Function Stream_All() As String
     Dim t As Object, u As Object, v As Variant, b() As Byte

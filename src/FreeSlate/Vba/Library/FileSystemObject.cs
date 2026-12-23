@@ -20,7 +20,7 @@ sealed class FileSystemObject(VbaMachine? machine) : VbaObject
         t.Method("FolderExists(FolderSpec As String) As Boolean", (o, a) => o.Files.Find(a[0]) is { IsFolder: true }, "Whether there is a folder.");
         t.Method("GetAbsolutePathName(Path As String) As String", (o, a) => FilePaths.Whole(a[0].ToText() is { Length: > 0 } path ? path : ".", o.Files.Open.Folder) ?? a[0], "A path from its drive on, without \"..\".");
         t.Method("GetBaseName(Path As String) As String", (_, a) => Split(a[0]).Name is var name && name.LastIndexOf('.') is >= 0 and var point ? name[..point] : name, "The name at the end of a path, without its ending.");
-        t.Method("GetDrive(DriveSpec As String) As Drive", (o, a) => new DriveObject(o.Files, o.Files.Drive(a[0]) ?? throw (a[0].ToText().Length is 1 or 2 or 3 ? VbaErrors.Raise(VbaErrors.DeviceUnavailable) : VbaErrors.Invalid())), "A drive.");
+        t.Method("GetDrive(DriveSpec As String) As Drive", (o, a) => new DriveObject(o.Files, o.Files.Drive(a[0]) ?? throw VbaErrors.Raise(a[0].ToText() is { Length: 1 or 2 or 3 } text && char.IsAsciiLetter(text[0]) ? VbaErrors.DeviceUnavailable : VbaErrors.InvalidCall)), "A drive.");
         t.Method("GetDriveName(Path As String) As String", (_, a) => Split(a[0]).Drive, "The drive a path begins with.");
         t.Method("GetExtensionName(Path As String) As String", (_, a) => Split(a[0]).Name is var name && name.LastIndexOf('.') is >= 0 and var point ? name[(point + 1)..] : "", "What stands behind the last point of the name at the end of a path.");
         t.Method("GetFile(FilePath As String) As File", (o, a) => o.Files.File(a[0]), "A file.");
@@ -114,7 +114,7 @@ sealed class ScriptFiles(OpenFiles open)
 
     public static string NameOf(string path) => path[(path.LastIndexOf('\\') + 1)..];
 
-    public static string ParentOf(string path) => path.LastIndexOf('\\') is var last && last <= 0 ? "" : last == 2 && path[1] == ':' ? path[..3] : path[..last];
+    public static string ParentOf(string path) => path.LastIndexOf('\\') is var last && last <= 0 || path.Length == 3 && path[1] == ':' ? "" : last == 2 && path[1] == ':' ? path[..3] : path[..last];
 
     public VbaFileInfo? Find(string path) => FilePaths.Whole(path, open.Folder) is { } whole && !IsPattern(whole) ? open.System.Find(whole) : null;
 
@@ -153,7 +153,7 @@ sealed class ScriptFiles(OpenFiles open)
         }
         if (IsPattern(folder) || open.System.Find(folder) is not { IsFolder: true })
             throw VbaErrors.Raise(VbaErrors.PathNotFound);
-        var all = open.System.List(folder).Where(i => i.IsFolder == folders && FilePaths.Fits(i.Name, name)).Select(i => In(folder, i.Name)).ToList();
+        var all = open.Fitting(folder, name).Where(i => i.IsFolder == folders).Select(i => In(folder, i.Name)).ToList();
         return all.Count > 0 ? all : throw VbaErrors.Raise(otherwise);
     }
 
@@ -211,6 +211,9 @@ sealed class ScriptFiles(OpenFiles open)
         if (!FilePaths.IsName(name))
             throw VbaErrors.Invalid();
         var to = In(ParentOf(path), name);
+        // Its own name is taken as well.
+        if (to == path)
+            throw VbaErrors.Raise(VbaErrors.FileExists);
         Move(path, to);
         return to;
     }
@@ -374,7 +377,10 @@ abstract class FileItemObject(ScriptFiles files, string path) : VbaObject
 
     protected VbaFileInfo Info => files.Open.System.Find(Path) ?? throw VbaErrors.Raise(this is FileObject ? VbaErrors.FileNotFound : VbaErrors.PathNotFound);
 
-    protected string Name => ScriptFiles.NameOf(Path);
+    protected string Name => isGone ? throw VbaErrors.Invalid() : ScriptFiles.NameOf(Path);
+
+    /// <summary>Whether it was deleted by itself: then it has no name any more.</summary>
+    protected bool isGone;
 
     protected static void Describe<T>(VbaTypeBuilder<T> t, string what) where T : FileItemObject
     {
@@ -392,14 +398,13 @@ abstract class FileItemObject(ScriptFiles files, string path) : VbaObject
 
     void Mark(int attributes)
     {
-        if ((attributes & ~0x837) != 0)
-            throw VbaErrors.Invalid();
+        // What else is asked for (16, 64, 128 …) is passed over.
         var info = Info;
         files.Open.System.SetAttributes(Path, (attributes & 0x27) == 0 ? FileAttributes.Normal : (FileAttributes)(attributes & 0x27) | (info.IsFolder ? FileAttributes.Directory : 0));
     }
 
     /// <summary>A size is a Long as long as one holds it.</summary>
-    protected static VbaValue Sized(long size) => size <= int.MaxValue ? (int)size : (double)size;
+    protected static VbaValue Sized(long size) => size <= int.MaxValue ? VbaValue.Long((int)size) : (double)size;
 
     public override object Identity => Path;
 }
@@ -412,7 +417,7 @@ sealed class FileObject(ScriptFiles files, string path) : FileItemObject(files, 
         Describe(t, "file");
         t.Get("Size As Variant", o => Sized(o.Info.Length), "How many bytes it has.");
         t.Get("Type As String", (o, a) => o.Name.LastIndexOf('.') is >= 0 and var point && point < o.Name.Length - 1 ? o.Name[(point + 1)..].ToUpperInvariant() + (a.Region.IsGerman ? "-Datei" : " File") : a.Region.IsGerman ? "Datei" : "File", "What kind of file its ending says it is.");
-        t.Method("Delete([Force As Boolean = False])", (o, a) => o.Files.Delete(o.Path, a[0]), "Deletes the file.");
+        t.Method("Delete([Force As Boolean = False])", (o, a) => o.Delete(a[0]), "Deletes the file.");
         t.Method("Copy(Destination As String, [OverWriteFiles As Boolean = True])", (o, a) => o.Files.CopyFiles(o.Path, a[0], a[1]), "Copies the file.");
         t.Method("Move(Destination As String)", (o, a) => o.Move(a[0]), "Moves the file.");
         t.Method("OpenAsTextStream([IOMode As IOMode = 1], [Format As Tristate = 0]) As TextStream", (o, a) => o.Files.OpenText(o.Path, (int)a[0].bits, false, (int)a[1].bits), "Opens the file to read, write or append text.");
@@ -420,6 +425,12 @@ sealed class FileObject(ScriptFiles files, string path) : FileItemObject(files, 
     });
 
     public override VbaType Type => Described;
+
+    void Delete(bool force)
+    {
+        Files.Delete(Path, force);
+        isGone = true;
+    }
 
     void Move(string target)
     {

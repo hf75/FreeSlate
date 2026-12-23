@@ -92,7 +92,7 @@ public sealed partial class VbaCommand : ICheckCommand
                     (cells, mine) = ([excel], [ours]);
                 for (var j = 0; j < cells.Length; j++)
                 {
-                    if (cells[j] == mine[j])
+                    if (cells[j] == mine[j] || Described(cells[j]) is { } number && number == Described(mine[j]))
                         same++;
                     else if (IsClose(cells[j], mine[j]))
                         close++;
@@ -136,6 +136,12 @@ public sealed partial class VbaCommand : ICheckCommand
 
     [GeneratedRegex(@"^failed: (Laufzeitfehler '\d+'|Fehler beim Kompilieren)")]
     private static partial Regex Failure();
+
+    /// <summary>An error with its description behind it, "E92:For loop not initialized", without that: Excel's is German.</summary>
+    static string? Described(string cell) => cell.IndexOf('E') is >= 0 and var at && Description().Match(cell, at) is { Success: true } match ? cell[..match.Groups[1].Index] : null;
+
+    [GeneratedRegex(@"E-?\d+:(\p{L}[^;|]*)$")]
+    private static partial Regex Description();
 
     [GeneratedRegex(@"(^|: |Then )\s*P ")]
     private static partial Regex Noted();

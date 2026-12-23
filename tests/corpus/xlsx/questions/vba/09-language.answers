@@ -1,4 +1,4 @@
-# hash=80AB26DA1EAB8C74 excel=16.0.20625 asked=2026-12-23
+# hash=44BDF76EB88E83DC excel=16.0.20625 asked=2026-12-23
 == Cmp_Declared
 B-1
 B0
@@ -318,7 +318,7 @@ $$D E /0
 19: | 13 | VBAProject | text of 13 | 1000013 | Wahr
 20: | 440 | VBAProject | text of 440 | 1000440 | Wahr
 21: | 512 | VBAProject | text of 1000 | 1000095 | Wahr
-22: | -2147467259 | VBAProject | text of 440 and more | 1000440 | Wahr
+22: | -2147467259 | VBAProject | text of 440 | 1000440 | Wahr
 23: | 13 | VBAProject | text of 13 | 1000013 | Wahr
 24: | 53 | VBAProject | text of 53 | 1000053 | Wahr
 25: | 1004 | VBAProject | text of 1000 | 1000095 | Wahr
