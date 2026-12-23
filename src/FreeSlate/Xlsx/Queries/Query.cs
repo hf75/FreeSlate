@@ -84,6 +84,7 @@ public sealed class Query
             if (value == old)
                 return;
             queries.Check(value);
+            var loading = Workbook.Connections.Where(c => c.QueryName == old).ToList();
             queries.Change(mashup =>
             {
                 mashup.Section = mashup.Section.Rename(mashup.Section.Find(old), value);
@@ -91,7 +92,10 @@ public sealed class Query
                 if (mashup.Metadata.Time(value, "FillLastUpdated") != null)
                     mashup.Metadata.SetFlag(value, "NameUpdatedAfterFill", true);
             });
-            name = value;
+            // Read back, so that the query knows its name by what the part says and undoing gives it the old one.
+            _ = queries.Current;
+            foreach (var connection in loading)
+                connection.Follow(old, value);
         }
     }
 

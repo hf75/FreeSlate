@@ -92,7 +92,8 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
 
     /// <summary>
     /// Adds a connection, as Excel's Connections.Add2 does. A name that is taken gets a number behind it, an empty one is
-    /// Excel's word for a connection.
+    /// Excel's word for a connection. A password in the string for a driver of ODBC is left out as long as
+    /// <see cref="WorkbookConnection.SavePassword"/> is off; one in the string for a provider of OLE DB stays, as in Excel.
     /// </summary>
     /// <param name="name">Its name.</param>
     /// <param name="kind">What it connects to: OLE DB, ODBC, a text file, a page or a data feed. The others are made by what needs them.</param>
@@ -100,11 +101,13 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
     /// <param name="command">What is asked of the source; empty for a file or a page.</param>
     /// <param name="commandKind">What the command is.</param>
     /// <param name="description">What the connection is for.</param>
+    /// <exception cref="ArgumentException">A connection of the kind is made by what needs it.</exception>
     public WorkbookConnection Add(string name, ConnectionKind kind, string connection, string command = "", CommandKind commandKind = CommandKind.Sql, string description = "")
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(description);
         var type = kind switch
         {
             ConnectionKind.Odbc => 1,
@@ -119,15 +122,22 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
             switch (kind)
             {
                 case ConnectionKind.Text:
-                    element.Add(new XElement(main + "textPr", new XAttribute("sourceFile", XString.Encode(connection))));
+                    // The way Excel writes one of a text file: its platform's signs are read, no file is asked for.
+                    element.Add(new XElement(main + "textPr", new XAttribute("prompt", "0"), new XAttribute("sourceFile", XString.Encode(connection))));
                     break;
                 case ConnectionKind.Web:
-                    element.Add(new XElement(main + "webPr", new XAttribute("sourceData", "1"), new XAttribute("parsePre", "1"), new XAttribute("consecutive", "1"), new XAttribute("xl2000", "1"),
-                        new XAttribute("url", XString.Encode(connection))));
+                    element.Add(new XElement(main + "webPr", new XAttribute("xl2000", "1"), new XAttribute("url", XString.Encode(connection)), new XAttribute("htmlTables", "1")));
+                    break;
+                case ConnectionKind.DataFeed:
+                    element.Add(new XElement(main + "extLst", new XElement(main + "ext", new XAttribute(XNamespace.Xmlns + "x15", X15.NamespaceName), new XAttribute("uri", Extension),
+                        new XElement(X15 + "connection", new XAttribute("id", ""), new XElement(X15 + "dataFeedPr", new XAttribute("connection", XString.Encode(connection)),
+                            command.Length == 0 ? null : new XElement(X15 + "dbTables", new XElement(X15 + "dbTable", new XAttribute("name", XString.Encode(command)))))))));
                     break;
                 default:
-                    element.Add(new XElement(main + "dbPr", new XAttribute("connection", XString.Encode(connection)), command.Length == 0 ? null : new XAttribute("command", XString.Encode(command)),
-                        commandKind == CommandKind.Sql ? null : new XAttribute("commandType", (int)commandKind)));
+                    element.Add(new XElement(main + "dbPr", new XAttribute("connection", XString.Encode(kind == ConnectionKind.Odbc ? ConnectionWords.WithoutPassword(connection) : connection)),
+                        command.Length == 0 ? null : new XAttribute("command", XString.Encode(command)), commandKind == CommandKind.Sql ? null : new XAttribute("commandType", (int)commandKind)));
+                    if (commandKind == CommandKind.Cube)
+                        element.Add(new XElement(main + "olapPr", new XAttribute("sendLocale", "1"), new XAttribute("rowDrillCount", "1000")));
                     break;
             }
         });
@@ -141,7 +151,7 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
         Change(root =>
         {
             var main = root.Name.Namespace;
-            var element = new XElement(main + "connection", new XAttribute("id", id), new XAttribute("keepAlive", "1"), new XAttribute("name", XString.Encode(name)),
+            var element = new XElement(main + "connection", new XAttribute("id", id), new XAttribute("name", XString.Encode(name)),
                 description.Length == 0 ? null : new XAttribute("description", XString.Encode(description)), new XAttribute("type", type), new XAttribute("refreshedVersion", "0"),
                 new XAttribute("background", "1"));
             fill(element, main);
@@ -150,8 +160,8 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
         return Find(id)!;
     }
 
-    /// <summary>A name no other connection has: the one given, or with a number behind it, as Excel makes it free.</summary>
-    string Free(string name)
+    /// <summary>A name no other connection has: the one given, or with the smallest number behind it that makes it one of its own (measured: "ole" beside "Ole" and "Ole1" is "ole2").</summary>
+    internal string Free(string name)
     {
         if (name.Length == 0)
             name = Word;

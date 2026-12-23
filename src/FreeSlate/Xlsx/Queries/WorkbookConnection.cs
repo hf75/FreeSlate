@@ -137,6 +137,9 @@ public sealed class WorkbookConnection
         set => Set("description", string.IsNullOrEmpty(value) ? null : value);
     }
 
+    /// <summary>What the connection to the workbook's own data model says of its source, in files of every version.</summary>
+    internal const string ModelSource = "Data Model Connection";
+
     public ConnectionKind Kind
     {
         get
@@ -148,7 +151,7 @@ public sealed class WorkbookConnection
             {
                 1 => ConnectionKind.Odbc,
                 4 => Flag(Child("webPr"), "xml") ? ConnectionKind.XmlMap : ConnectionKind.Web,
-                5 => Flag(Newer, "model") ? ConnectionKind.Model : ConnectionKind.OleDb,
+                5 => Flag(Newer, "model") || FullConnectionString == ModelSource ? ConnectionKind.Model : ConnectionKind.OleDb,
                 6 or 103 => ConnectionKind.Text,
                 100 => ConnectionKind.OleDb,
                 101 => ConnectionKind.DataFeed,
@@ -355,6 +358,74 @@ public sealed class WorkbookConnection
 
     /// <summary>Takes all parameters away.</summary>
     public void ClearParameters() => Change(element => element.Elements().Where(e => e.Name.LocalName == "parameters").Remove());
+
+    /// <summary>Whether a table or a pivot table of the workbook takes its rows from the connection.</summary>
+    internal bool Used => Workbook.QueryTableParts.All.Any(q => q.ConnectionId == Id) || Workbook.PivotCaches.Any(c => c.ConnectionId == Id);
+
+    /// <summary>
+    /// Takes the connection out of the workbook. What was filled through it keeps its rows but cannot be refreshed any more;
+    /// the file keeps an empty connection for it, as Excel's does.
+    /// </summary>
+    public void Delete()
+    {
+        _ = Now;
+        if (Used)
+        {
+            // Measured: the element stays with its name and kind, marked, and says of the source nothing any more.
+            Change(element =>
+            {
+                element.SetAttributeValue("deleted", "1");
+                foreach (var child in element.Elements().Where(e => e.Name.LocalName is not ("dbPr" or "extLst")).ToList())
+                    child.Remove();
+                element.Elements().Where(e => e.Name.LocalName == "dbPr").Remove();
+                element.AddFirst(new XElement(element.Name.Namespace + "dbPr", new XAttribute("connection", ""), new XAttribute("command", "")));
+            });
+            return;
+        }
+        var id = Id.ToString(CultureInfo.InvariantCulture);
+        connections.Change(root => root.Elements().First(e => e.Name.LocalName == "connection" && (string?)e.Attribute("id") == id).Remove());
+        connections.Tidy();
+    }
+
+    /// <summary>
+    /// The connection loads into no table any more, but stays in the workbook: Excel forgets by what version it was refreshed
+    /// and, of a query's, what was asked of it (measured with ListObject.Unlink and by taking the table's sheet out).
+    /// </summary>
+    internal void Unused()
+    {
+        if (!Exists || Used)
+            return;
+        Change(element =>
+        {
+            element.SetAttributeValue("refreshedVersion", "0");
+            element.SetAttributeValue("background", "1");
+            element.SetAttributeValue("saveData", null);
+            if (QueryName == null || element.Elements().FirstOrDefault(e => e.Name.LocalName == "dbPr") is not { } source)
+                return;
+            source.SetAttributeValue("command", null);
+            source.SetAttributeValue("commandType", "0");
+        });
+    }
+
+    /// <summary>
+    /// The query the connection loads has another name: the string and the command say it, and the connection's own name and
+    /// description where they are those Excel gave them, as Excel's list of queries does it.
+    /// </summary>
+    internal void Follow(string old, string name)
+    {
+        var free = Name.EndsWith(" - " + old, StringComparison.Ordinal) ? connections.Free(Name[..^old.Length] + name) : null;
+        Change(element =>
+        {
+            if (free != null)
+                element.SetAttributeValue("name", XString.Encode(free));
+            if (Said(element, "description") is { } said && said.Contains($"'{old}'", StringComparison.Ordinal))
+                element.SetAttributeValue("description", XString.Encode(said.Replace($"'{old}'", $"'{name}'", StringComparison.Ordinal)));
+            var (source, attribute) = Source(element);
+            source!.SetAttributeValue(attribute, XString.Encode(ConnectionWords.With(Said(source, attribute) ?? "", "Location", name)));
+            if (Said(source, "command") is { } command)
+                source.SetAttributeValue("command", XString.Encode(command.Replace(ConnectionWords.CommandOf(old), ConnectionWords.CommandOf(name), StringComparison.Ordinal)));
+        });
+    }
 
     internal void Set(string attribute, string? value) => Change(element => element.SetAttributeValue(attribute, value == null ? null : XString.Encode(value)));
 

@@ -94,6 +94,9 @@ static class ConnectionWords
     public static string OfQuery(string query) =>
         $"Provider={WorkbookConnections.QueryProvider};Data Source=$Workbook$;Location={(query.AsSpan().IndexOfAny(";=\"' ") >= 0 ? "\"" + query.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"" : query)};Extended Properties=\"\"";
 
+    /// <summary>What a connection asks the provider of queries for: all of the query's rows.</summary>
+    public static string CommandOf(string query) => $"SELECT * FROM [{query.Replace("]", "]]", StringComparison.Ordinal)}]";
+
     /// <summary>The string with another value for a name.</summary>
     public static string With(string text, string name, string value)
     {
