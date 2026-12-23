@@ -82,7 +82,7 @@ static partial class Functions
                     for (var area = a.Has(1) ? a[1].Reference : null; ; area = area.Next)
                     {
                         var (top, left) = area == null ? (row, column) : (area.Range.Row, area.Range.Column);
-                        address.Append(prefix).Append('$').Append(CellRef.ColumnName(left)).Append('$').Append((top + 1).ToString(CultureInfo.InvariantCulture));
+                        address.Append(prefix).Append(Place(e.Book, top, left));
                         if (area?.Next == null)
                             break;
                         address.Append(culture.ListSeparator);
@@ -146,6 +146,10 @@ static partial class Functions
         }
     }
 
+    /// <summary>A cell's address the way the workbook names cells: $C$1, by numbers in German Z1S3 (measured; ADDRESS stays with A1).</summary>
+    static string Place(Workbook book, int row, int column) =>
+        new RangeRef(row, column, row, column).Address(style: book.ReferenceStyle, culture: book.Culture);
+
     /// <summary>INFO(kind): what Excel tells of itself and of the workbook's window.</summary>
     static Value Info(ref Args a)
     {
@@ -167,7 +171,7 @@ static partial class Functions
                 {
                     // The cell at the top left of the window, after "$A:" as for a sheet of Lotus 1-2-3.
                     var corner = book.ActiveSheet.Viewed().TopLeft;
-                    return Value.Of("$A:$" + CellRef.ColumnName(corner.Column) + "$" + (corner.Row + 1).ToString(CultureInfo.InvariantCulture));
+                    return Value.Of("$A:" + Place(book, corner.Row, corner.Column));
                 }
             case "osversion":
                 // What Excel 16 says on the 64 bits of Windows 10 and 11.

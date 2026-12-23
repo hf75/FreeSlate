@@ -10,6 +10,9 @@ sealed class FormulaException(string message, int position) : Exception(message)
 
     /// <summary>The formula ends where a parenthesis is still open: what Excel closes where a user types it.</summary>
     public bool Unclosed { get; init; }
+
+    /// <summary>The formula, written in A1, has a name that reads as rows and columns by numbers (R1C1): Excel then reads all of it so.</summary>
+    public bool ByNumbers { get; init; }
 }
 
 /// <summary>
@@ -20,7 +23,7 @@ sealed class FormulaException(string message, int position) : Exception(message)
 /// it separates them. References are read relative to the cell the formula is written for (see RefNode). With a
 /// culture's syntax it reads a formula as a user of that language types it, into the parts of the file's English.
 /// </summary>
-sealed class FormulaParser
+sealed partial class FormulaParser
 {
     readonly string text;
     readonly int row, column;
@@ -56,6 +59,9 @@ sealed class FormulaParser
             ? "_xludf." + word
             : word;
     }
+
+    /// <summary>Whether a word before a parenthesis is a function of Excel's.</summary>
+    bool IsFunction(int start, int end) => Calc.Functions.Find(Called(text[start..end])) != null;
 
     /// <summary>Reads a formula written for a cell; the text without the equals sign (one in front is passed over).</summary>
     /// <exception cref="FormulaException">The text is no formula.</exception>
@@ -184,9 +190,15 @@ sealed class FormulaParser
     /// <summary>Whether a character can begin a value: after a blank it makes the blank the intersection operator.</summary>
     static bool StartsOperand(char c) => char.IsLetter(c) || c is '$' or '_' or '\\' or '\'' or '[' or '(' or '#' or '@' || char.IsAsciiDigit(c);
 
-    /// <summary>Two cells joined by a colon with nothing between are one reference to an area.</summary>
-    static Node Fold(BinaryOp op, Node left, Node right, string space)
+    /// <summary>
+    /// Two cells joined by a colon with nothing between are one reference to an area. A name typed after the colon that
+    /// has the letters of a column stands between parentheses, or it would read as one (measured: =Total:A, where A is
+    /// a name, is =Total:(A), and so is =x:y typed by numbers =x:(y)).
+    /// </summary>
+    Node Fold(BinaryOp op, Node left, Node right, string space)
     {
+        if (op == BinaryOp.Range && syntax != Syntax.File && right is NameNode { Sheet: null } letters && CellRef.ColumnIndex(letters.Name) >= 0)
+            right = new ParenNode(new NameNode(null, letters.Name), "") { Space = letters.Space };
         if (op == BinaryOp.Range && space.Length == 0 && left is RefNode { Kind: RefKind.Cell } first && right is RefNode { Kind: RefKind.Cell, Sheet: null, Space.Length: 0 } last)
         {
             first.Kind = RefKind.Area;
@@ -224,7 +236,7 @@ sealed class FormulaParser
                 at++;
                 node = new PostfixNode(node, '#', "");
             }
-            else if (text[at] == '(' && node is ParenNode or FunctionNode or CallNode)
+            else if (text[at] == '(' && node is ParenNode or FunctionNode or CallNode or RefNode)
             {
                 at++;
                 var arguments = Arguments(out var close, out var gaps);
@@ -242,7 +254,7 @@ sealed class FormulaParser
         if (c == '"')
             return Text();
         if (char.IsAsciiDigit(c) || c == syntax.Decimal && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
-            return (Node?)RowsAt(at, null) ?? Number();
+            return (syntax.ByNumbers ? null : (Node?)RowsAt(at, null)) ?? Number();
         switch (c)
         {
             case '#': return ErrorValue();
@@ -368,8 +380,8 @@ sealed class FormulaParser
             throw Error("Unknown error value");
         at += length;
         var named = at;
-        // A reference whose sheet is gone reads #REF!A1: the rest belongs to the lost reference.
-        if (error == CellError.Reference)
+        // A reference whose sheet is gone reads #REF!A1: the rest belongs to the lost reference (=#REF!R1C1 Excel refuses).
+        if (error == CellError.Reference && !syntax.ByNumbers)
         {
             while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '$' or '_' or '.' || text[at] == ':' && at + 1 < text.Length && (char.IsLetterOrDigit(text[at + 1]) || text[at + 1] == '$')))
                 at++;
@@ -499,11 +511,12 @@ sealed class FormulaParser
     }
 
     /// <summary>
-    /// Whether a text can name something (a name, a table): a letter, an underscore or a backslash first, then letters,
-    /// digits, points, underscores, backslashes and question marks, 255 at most; no reference to a cell in either
-    /// notation (A1, R1C1, R, C).
+    /// Whether a text can name something (a name, a table) in a workbook of a culture: a letter, an underscore or a
+    /// backslash first, then letters, digits, points, underscores, backslashes and question marks, 255 at most; no
+    /// reference to a cell in either notation (A1, R1C1, R, C, in German Z1S1, Z, S; see Culture.IsByNumbers) and no
+    /// logical value of the language (measured: a German Excel takes TRUE for a name and refuses WAHR).
     /// </summary>
-    public static bool IsName(string text)
+    public static bool IsName(string text, Culture culture)
     {
         if (text.Length is 0 or > 255 || !IsNameStart(text[0]))
             return false;
@@ -512,23 +525,8 @@ sealed class FormulaParser
             if (!IsNameChar(c))
                 return false;
         }
-        if (CellRef.TryParse(text, out _))
-            return false;
-        // R, C, R1, C5, RC, R1C1: references where rows and columns are counted.
-        var i = 0;
-        if (text[i] is 'R' or 'r')
-        {
-            i++;
-            while (i < text.Length && char.IsAsciiDigit(text[i]))
-                i++;
-        }
-        if (i < text.Length && text[i] is 'C' or 'c')
-        {
-            i++;
-            while (i < text.Length && char.IsAsciiDigit(text[i]))
-                i++;
-        }
-        return i < text.Length;
+        return !CellRef.TryParse(text, out _) && !culture.IsByNumbers(text)
+               && !text.Equals(culture.TrueText, StringComparison.OrdinalIgnoreCase) && !text.Equals(culture.FalseText, StringComparison.OrdinalIgnoreCase);
     }
 
     static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';
@@ -570,8 +568,9 @@ sealed class FormulaParser
         if (i == digits || text[digits] == '0' || line > Grid.Rows)
             return -1;
         cellRow = (int)line - 1;
-        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales.
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!'))
+        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales; before a parenthesis only where a function has the
+        // name (measured: =A1(1) calls the cell and is #REF!, as a function of the user's named so is).
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] == '!' || text[i] == '(' && IsFunction(position, i)))
             return -1;
         return i;
     }
@@ -594,7 +593,7 @@ sealed class FormulaParser
         i++;
         if (!ColumnAt(ref i, out var last, out var lastAbsolute))
             return null;
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!' or '$'))
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '!' or '$' || text[i] == '(' && IsFunction(text.LastIndexOf(':', i) + 1, i)))
             return null;
         at = i;
         return new RefNode
@@ -681,7 +680,7 @@ sealed class FormulaParser
         if (After(null) is { } reference)
             return reference;
         if (text[at] == '$')
-            return RowsAt(at, null) ?? throw Error("'$' is not followed by a reference");
+            return (syntax.ByNumbers ? null : RowsAt(at, null)) ?? throw Error("'$' is not followed by a reference");
         var start = at;
         while (at < text.Length && IsNameChar(text[at]))
             at++;
@@ -719,12 +718,23 @@ sealed class FormulaParser
             return new LogicalNode(true, syntax.Culture == null ? word : "TRUE");
         if (word.Equals(syntax.Culture?.FalseText ?? "FALSE", StringComparison.OrdinalIgnoreCase))
             return new LogicalNode(false, syntax.Culture == null ? word : "FALSE");
-        return new NameNode(null, word);
+        return new NameNode(null, Stored(word));
     }
+
+    /// <summary>
+    /// A name as the parts keep it: one typed by numbers that reads as a cell in A1 (=A1 is a name there) with the
+    /// prefix files write before it, _xlnm.A1 (measured).
+    /// </summary>
+    string Stored(string name) => syntax.ByNumbers && CellRef.TryParse(name, out _) ? CellPrefix + name : name;
+
+    /// <summary>What files write before a name that would read as a cell.</summary>
+    internal const string CellPrefix = "_xlnm.";
 
     /// <summary>A reference at the current place, as it stands alone or after a sheet's exclamation mark: a cell, an area, columns, rows; null for anything else.</summary>
     Node? After(SheetPrefix? sheet)
     {
+        if (syntax.ByNumbers)
+            return ByNumbers(sheet);
         var end = CellAt(at, out var cellRow, out var cellColumn, out var rowAbsolute, out var columnAbsolute);
         if (end >= 0)
         {
@@ -776,7 +786,7 @@ sealed class FormulaParser
             var arguments = Arguments(out var close, out var gaps);
             return new FunctionNode(sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
         }
-        return new NameNode(sheet, name);
+        return new NameNode(sheet, Stored(name));
     }
 
     /// <summary>A sheet's name between quotes, with the reference after its exclamation mark.</summary>

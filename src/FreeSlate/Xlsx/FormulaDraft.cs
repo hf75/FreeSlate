@@ -64,25 +64,30 @@ public enum SuggestionKind
 public readonly record struct FormulaSuggestion(SuggestionKind Kind, string Text, FunctionDescription? Function = null);
 
 /// <summary>
-/// A formula while it is typed into a cell, in the language of the workbook, finished or not: its pieces and the cells
-/// they name, the function and argument at the caret, what a word begun could become, and the changes a formula bar
-/// makes for the user. A draft does not change; what changes the text gives another.
+/// A formula while it is typed into a cell, in the language of the workbook and with cells named the way it shows them
+/// (<see cref="Workbook.ReferenceStyle"/>), finished or not: its pieces and the cells they name, the function and
+/// argument at the caret, what a word begun could become, and the changes a formula bar makes for the user. A draft does
+/// not change; what changes the text gives another.
 /// <code>
 /// var draft = sheet.Draft("C1", "=SUM(A1:A3,ro");
 /// draft.PlaceAt(13);          // SUM, its second argument
 /// draft.Suggest(13);          // ROMAN, ROUND, ROUNDDOWN …
 /// </code>
 /// </summary>
-public sealed class FormulaDraft
+public sealed partial class FormulaDraft
 {
     readonly Worksheet sheet;
     readonly int row, column;
     readonly Culture culture;
+
+    /// <summary>Whether cells are named by numbers (R1C1).</summary>
+    readonly bool byNumbers;
     readonly List<FormulaToken> tokens = [];
 
     internal FormulaDraft(Worksheet sheet, int row, int column, string text)
     {
         (this.sheet, this.row, this.column, Text, culture) = (sheet, row, column, text, sheet.Workbook.Culture);
+        byNumbers = sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1;
         if (text.Length > 0 && text[0] is '=' or '+' or '-')
             Scan();
     }
@@ -193,7 +198,7 @@ public sealed class FormulaDraft
 
     /// <summary>
     /// Changes the dollar signs of the reference at a caret to the next of the four ways, as Excel's F4 does: A1, $A$1,
-    /// A$1, $A1; both ends of a range alike.
+    /// A$1, $A1; both ends of a range alike. By numbers these are RC[1], R30C5, R30C[1], RC5.
     /// </summary>
     /// <param name="caret">Where the caret stands afterwards: behind the reference.</param>
     public FormulaDraft CycleAbsolute(int position, out int caret)
@@ -205,6 +210,13 @@ public sealed class FormulaDraft
         var token = tokens[at];
         var written = Text.AsSpan(token.Start, token.Length);
         var first = written.LastIndexOf('!') + 1;
+        if (byNumbers)
+        {
+            if (Cycled(token.Start + first) is not { } cycled)
+                return this;
+            caret = token.Start + first + cycled.Length;
+            return With(token.Start + first, token.End, cycled);
+        }
         var ends = written[first..].ToString().Split(':');
         // Whole columns and whole rows have one sign to give.
         var letters = ends[0].Any(char.IsLetter);
@@ -247,7 +259,9 @@ public sealed class FormulaDraft
         var (start, end) = (position, position);
         if (TokenAt(position) is { Kind: FormulaTokenKind.Reference or FormulaTokenKind.Table } token && token.End == position)
             (start, end) = (token.Start, token.End);
-        var text = tables && InTable(cells) is { } part ? part : (cells.Sheet == sheet ? "" : culture.SheetName(cells.Sheet.Name) + "!") + cells.Range;
+        var text = tables && InTable(cells) is { } part ? part
+            : (cells.Sheet == sheet ? "" : culture.SheetName(cells.Sheet.Name) + "!")
+              + (byNumbers ? cells.Range.Address(false, false, ReferenceStyle.R1C1, new CellRef(row, column), culture) : cells.Range.ToString());
         caret = start + text.Length;
         return With(start, end, text);
     }
@@ -477,10 +491,20 @@ public sealed class FormulaDraft
         range = null;
         end = start;
         var first = Prefix(start, out var named);
+        if (byNumbers)
+        {
+            if (Numbers(first, out var behind) is not { } cells)
+                return false;
+            end = behind;
+            range = named != null ? new SheetRange(named, cells.Resolve(row, column)) : null;
+            return true;
+        }
         if (End(first) is not { } one)
             return false;
         var last = one;
-        if (one.At < Text.Length && Text[one.At] == ':' && End(one.At + 1) is { } two && (two.Row >= 0, two.Column >= 0) == (one.Row >= 0, one.Column >= 0))
+        // The sign of the cells a formula fills belongs to the cell before it alone: F5:F7# are two references.
+        if (one.At < Text.Length && Text[one.At] == ':' && End(one.At + 1) is { } two && (two.Row >= 0, two.Column >= 0) == (one.Row >= 0, one.Column >= 0)
+            && !(two.At < Text.Length && Text[two.At] == '#' && two is { Row: >= 0, Column: >= 0 }))
             last = two;
         else if (one.Row < 0 || one.Column < 0)
             return false;

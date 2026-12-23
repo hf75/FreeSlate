@@ -270,6 +270,16 @@ public static class Entries
         };
     }
 
+    /// <summary>A cell's value (Value2) as a line of the file has it.</summary>
+    public static string Value(object? value) => value switch
+    {
+        null => "",
+        double number => number.ToString("R", CultureInfo.InvariantCulture),
+        bool logical => logical ? "TRUE" : "FALSE",
+        int error => ErrorText(error),
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "",
+    };
+
     static string ErrorText(int error)
     {
         var code = error - unchecked((int)0x800A0000) - 2000;

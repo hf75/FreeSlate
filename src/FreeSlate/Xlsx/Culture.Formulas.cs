@@ -6,21 +6,23 @@ namespace FreeSlate.Xlsx;
 // taking formulas as Excel's formula bar does.
 public sealed partial class Culture
 {
-    /// <summary>What separates the columns of an array constant as the user types it: {1,2} in English, {1.2} in German.</summary>
-    internal char ArrayColumnSeparator { get; private init; } = ',';
+    /// <summary>What separates the columns of an array constant as the user types it: {1,2} in English, {1.2} in German (Excel's International(xlColumnSeparator)).</summary>
+    public char ArrayColumnSeparator { get; private init; } = ',';
 
-    /// <summary>What separates the rows of an array constant.</summary>
-    internal char ArrayRowSeparator { get; private init; } = ';';
+    /// <summary>What separates the rows of an array constant (International(xlRowSeparator)).</summary>
+    public char ArrayRowSeparator { get; private init; } = ';';
 
-    /// <summary>The letters that name a row and a column where cells are named by numbers: R1C1 in English, Z1S1 in German.</summary>
-    internal char RowLetter { get; private init; } = 'R';
+    /// <summary>The letter that names a row where cells are named by numbers: R1C1 in English, Z1S1 in German (International(xlUpperCaseRowLetter)).</summary>
+    public char RowLetter { get; private init; } = 'R';
 
-    internal char ColumnLetter { get; private init; } = 'C';
+    /// <summary>The letter that names a column where cells are named by numbers (International(xlUpperCaseColumnLetter)).</summary>
+    public char ColumnLetter { get; private init; } = 'C';
 
-    /// <summary>What stands around a row or column counted from the formula's own cell: R[1]C[1] in English, Z(1)S(1) in German.</summary>
-    internal char OffsetOpen { get; private init; } = '[';
+    /// <summary>What stands before a row or column counted from the formula's own cell: R[1]C[1] in English, Z(1)S(1) in German (International(xlLeftBracket)).</summary>
+    public char OffsetOpen { get; private init; } = '[';
 
-    internal char OffsetClose { get; private init; } = ']';
+    /// <summary>What stands behind a row or column counted from the formula's own cell (International(xlRightBracket)).</summary>
+    public char OffsetClose { get; private init; } = ']';
 
     /// <summary>The words that name a table's parts in a formula, with their hash signs: all, the data, the headers, the totals.</summary>
     internal string TableAll { get; private init; } = "#All";
@@ -157,12 +159,6 @@ public sealed partial class Culture
             return true;
         }
     }
-
-    /// <summary>
-    /// Whether a word is a row or a column by its number, or both, in the culture's letters (Z, Z1, S, ZS1 in German):
-    /// no name typed into a formula (measured: a German Excel takes no =Z).
-    /// </summary>
-    internal bool IsByNumbers(ReadOnlySpan<char> word) => ByNumbers(word, RowLetter, ColumnLetter);
 
     /// <summary>R, R1, C, C1, RC, R1C, RC1, R1C1.</summary>
     static bool ByNumbers(ReadOnlySpan<char> word, char row, char column)

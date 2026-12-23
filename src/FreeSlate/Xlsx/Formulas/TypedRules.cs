@@ -16,8 +16,9 @@ static class TypedRules
     const string TooMany = "You've entered too many arguments for this function.";
     const string Problem = "There's a problem with this formula.";
 
+    /// <param name="byNumbers">Whether the formula names its cells by numbers: a cell can then be no name of LET's (measured: =LET(rc,1,rc+1) is refused, =LET(a1,1,a1+1) is 2).</param>
     /// <exception cref="FormulaException">Excel does not take the formula.</exception>
-    public static void Check(Node root)
+    public static void Check(Node root, bool byNumbers = false)
     {
         var waiting = new Stack<Node>();
         waiting.Push(root);
@@ -68,7 +69,7 @@ static class TypedRules
                     cellNamed |= given.Arguments[i] is RefNode;
             }
         }
-        if (cellNamed && fixedCell)
+        if (cellNamed && (fixedCell || byNumbers))
             throw new FormulaException(Problem, 0);
     }
 

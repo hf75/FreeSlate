@@ -11,7 +11,7 @@ public sealed partial class Worksheet
 {
     /// <summary>
     /// Takes a text as a user types it into a cell of Excel in the workbook's language and confirms it. A formula
-    /// ("=SUMME(A1:A3)") is taken as <see cref="SetFormulaLocal(int, int, string)"/> takes it. A number may be written
+    /// ("=SUMME(A1:A3)") is taken as <see cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/> takes it. A number may be written
     /// with separators of thousands, a percent sign, the currency, an exponent, as a fraction ("1 1/2"), a date or a
     /// time ("1.5.2026", "Mai 2026", "12:30"); the culture's logical values and the error values of old are those. An
     /// apostrophe in front keeps the rest a text, and the cell's format keeps the apostrophe's mark. A cell of the
@@ -77,8 +77,7 @@ public sealed partial class Worksheet
         var kind = EntryKind(format, culture);
         if (text.Length > 1 && text[0] == '=')
         {
-            SetFormulaLocal(row, column, text);
-            TakeFormat(row, column, text);
+            TakeFormat(row, column, text, SetTyped(row, column, text, Workbook.ReferenceStyle, culture));
             return;
         }
         if (text.Length == 0)
@@ -103,10 +102,10 @@ public sealed partial class Worksheet
     /// cell's own is the general one or one of Excel's built-in formats for another kind of number (measured); and the
     /// look of a link where the formula makes one.
     /// </summary>
-    void TakeFormat(int row, int column, string formula)
+    void TakeFormat(int row, int column, string formula, ReferenceStyle style)
     {
         var culture = Workbook.Culture;
-        var root = TypedFormula.Read(formula, row, column, culture, true).Root;
+        var root = TypedFormula.Read(formula, row, column, culture, true, style == ReferenceStyle.R1C1).Root;
         if (BroughtFormat.IsLink(root) && Workbook.Styles.EnsureNamedStyle("Hyperlink", culture) is { } link)
             Restyle(new RangeRef(row, column, row, column), index => Workbook.Styles.EnsureNamed(index, link));
         if (BroughtFormat.Of(this, row, column, root) is not { } code)

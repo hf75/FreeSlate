@@ -1057,12 +1057,14 @@ sealed partial class Evaluator
         return args.Failed ? args.Failure : result;
     }
 
-    /// <summary>A value called with arguments: LAMBDA(x, x + 1)(5).</summary>
+    /// <summary>A value called with arguments: LAMBDA(x, x + 1)(5). Cells are none to call (measured: =A1(1), =(A1)(1) and =30:30(1) are #REF!).</summary>
     Value Call(CallNode node, State state)
     {
         var target = Eval(node.Target, state);
         if (target.IsError)
             return target;
+        if (target.IsReference)
+            return Value.BadReference;
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);

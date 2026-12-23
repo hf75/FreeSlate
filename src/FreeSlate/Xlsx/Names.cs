@@ -27,6 +27,20 @@ public sealed class DefinedName
     /// <summary>The name's formula as the file writes it, with the equals sign in front ("=Data!$A$2:$A$90").</summary>
     public string Formula => "=" + Text;
 
+    /// <summary>
+    /// The name's formula in the file's words with relative references as they read where a cell is the active one
+    /// (Excel's RefersTo and RefersToR1C1): they are counted from the cell that uses the name, so that a name for the
+    /// cell to the left is "=Data!C30" for D30 and "=Data!E40" for F40, and by numbers "=Data!RC[-1]" for both.
+    /// </summary>
+    public string RefersTo(CellRef active, ReferenceStyle style = ReferenceStyle.A1) =>
+        "=" + (Parts is { } parts ? FormulaWriter.Write(parts, active.Row, active.Column, style == ReferenceStyle.R1C1) : Text);
+
+    /// <summary>The name's formula as Excel shows it to a user of the workbook's language where a cell is the active one (RefersToLocal, RefersToR1C1Local).</summary>
+    /// <param name="style">How cells are named: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
+    /// <param name="culture">Another language than the workbook's.</param>
+    public string RefersToLocal(CellRef active, ReferenceStyle? style = null, Culture? culture = null) =>
+        "=" + (Parts is { } parts ? FormulaWriter.Show(parts, active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
+
     /// <summary>Whether the name is hidden from the user's lists of names.</summary>
     public bool Hidden
     {
@@ -164,16 +178,59 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     /// <summary>
     /// Gives a name a formula, written as the file writes it, with or without the equals sign ("=Data!$A$2:$A$90",
     /// "0.19"); a name there already takes the new formula. With a sheet the name belongs to that sheet. Excel refuses
-    /// a name with a space or other signs, one that begins with a digit, and one that reads as a cell (A1, R1C1).
+    /// a name with a space or other signs, one that begins with a digit, and one that reads as a cell, by letters or
+    /// by numbers, in English or the workbook's language (A1, R1C1, R, C; Z1S1, Z, S in German).
     /// </summary>
-    public DefinedName Set(string name, string formula, Worksheet? sheet = null)
+    /// <param name="style">How the formula names cells: in A1 relative references are written as they read at the sheet's first cell, by numbers as distances ("=Data!RC[-1]", the cell to the left of the one that uses the name).</param>
+    public DefinedName Set(string name, string formula, Worksheet? sheet = null, ReferenceStyle style = ReferenceStyle.A1)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
-        formula = TypedFormula.Prefixed(formula);
-        if (!FormulaParser.IsName(name) && !name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
+        formula = TypedFormula.Prefixed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style));
+        CheckName(name);
         return Put(name, formula, sheet);
+    }
+
+    /// <summary>
+    /// Gives a name a formula as a user types it in Excel's name manager: in the workbook's language ("=SUMME($A$1:$A$9)"),
+    /// relative references counted from the active cell, those without a sheet meant for the active one, whose name
+    /// Excel puts before them ("=SUMME(Data!$A$1:$A$9)"). A text that is no formula is a constant: a number or a text.
+    /// </summary>
+    /// <param name="active">The sheet on which the name is given.</param>
+    /// <param name="at">The active cell.</param>
+    /// <param name="sheet">The sheet the name belongs to; null for a name of the workbook.</param>
+    /// <param name="style">How the formula names cells: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
+    /// <param name="culture">Another language than the workbook's.</param>
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    public DefinedName SetLocal(string name, string formula, Worksheet active, CellRef at = default, Worksheet? sheet = null, ReferenceStyle? style = null, Culture? culture = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(formula);
+        ArgumentNullException.ThrowIfNull(active);
+        CheckName(name);
+        return Put(name, formula.StartsWith('=') ? Typed(formula) : Constant(formula) ?? "\"" + formula.Replace("\"", "\"\"") + "\"", sheet);
+
+        string Typed(string text) =>
+            FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture), at.Row, at.Column)), 0, 0);
+
+        // Measured: 5 is =5, abc is ="abc".
+        string? Constant(string text)
+        {
+            try
+            {
+                return Typed(text) is var written && FormulaParser.TryParse(written, 0, 0)?.Root is NumberNode or LogicalNode or UnaryNode { Operand: NumberNode } ? written : null;
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+        }
+    }
+
+    void CheckName(string name)
+    {
+        if (!FormulaParser.IsName(name, book.Culture) && !name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
     }
 
     /// <summary>Gives a name a formula, whatever the name is.</summary>

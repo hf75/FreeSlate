@@ -234,9 +234,11 @@ sealed class WindowPainter
     /// The headings: light gray, their labels in the default font centred over the columns, those of the rows as low as
     /// texts of that font stand in a cell, and thin lines between them that begin in the ground's color and grow darker towards the cells.
     /// Those of cells that are selected are darker, with a green edge beside the cells, those selected as a whole green.
+    /// Columns are named by their numbers where the workbook names cells so (R1C1).
     /// </summary>
     void Headings()
     {
+        var byNumbers = device.Sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1;
         var font = device.Sheet.Workbook.Styles.DefaultFont;
         var pixels = device.FontPixels(font.Size);
         var resolved = PrintMetrics.Font(device.FontName, font.Family, font.Bold, font.Italic);
@@ -259,7 +261,7 @@ sealed class WindowPainter
             {
                 if (state != Part.None)
                     Rect(from, top, to - 1 - from, at.HeadingHeight - 1, state == Part.Whole ? colors.WholeHeading : colors.SelectedHeading);
-                Label(CellRef.ColumnName(track.Lines[i]), from, to - 1, cellsTop - 1 - descent, state != Part.None ? colors.Selection : colors.HeadingText);
+                Label(byNumbers ? (track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(track.Lines[i]), from, to - 1, cellsTop - 1 - descent, state != Part.None ? colors.Selection : colors.HeadingText);
             }, (place, state) => Fade(place, top, cellsTop - 1, vertical: true, state))));
         }
         foreach (var track in at.Rows)

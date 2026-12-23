@@ -19,10 +19,11 @@ static class TypedFormula
     /// Reads a typed formula, with or without the equals sign in front. A function's parentheses left open at its end
     /// are closed, as Excel closes them where a user types the formula; not where it reads one from a file.
     /// </summary>
+    /// <param name="byNumbers">Whether the formula names its cells by numbers (R1C1, in the culture's letters).</param>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true)
+    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool byNumbers = false)
     {
-        var syntax = Syntax.Typed(culture);
+        var syntax = Syntax.Typed(culture, byNumbers);
         for (var added = 0; ; added++)
         {
             try
@@ -46,11 +47,12 @@ static class TypedFormula
     /// </summary>
     /// <param name="table">A table by its name.</param>
     /// <param name="own">The table the cell lies in.</param>
+    /// <param name="byNumbers">Whether the formula was typed with cells named by numbers.</param>
     /// <exception cref="FormulaException">A number is beyond what Excel keeps, or Excel does not take the formula (see <see cref="TypedRules"/>).</exception>
     public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs,
-        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null)
+        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null, bool byNumbers = false)
     {
-        TypedRules.Check(typed.Root);
+        TypedRules.Check(typed.Root, byNumbers);
         var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0), table ?? (_ => null), own ?? (() => null), table != null);
         var root = rewriter.Node(typed.Root);
         signs = rewriter.Signs;
@@ -67,6 +69,23 @@ static class TypedFormula
         if (Functions.Find(name) is not { } known || known.Is(FunctionFlags.Foreign))
             return Newer.Contains(name) ? "_xlfn." + name.ToUpperInvariant() : name;
         return Sheets.Contains(known.Name) ? "_xlfn._xlws." + known.Name : Newer.Contains(known.Name) ? "_xlfn." + known.Name : known.Name;
+    }
+
+    /// <summary>
+    /// Whether a formula of the file's notation has a name for what are rows and columns by numbers to Excel (R1C1, RC,
+    /// R[1]), besides those LET and LAMBDA give.
+    /// </summary>
+    public static bool NamesNumbers(ParsedFormula formula)
+    {
+        try
+        {
+            new Rewriter(Culture.EnUS, _ => true, _ => false, _ => null, given => given, _ => 0, _ => null, () => null, false).Node(formula.Root);
+            return false;
+        }
+        catch (FormulaException e)
+        {
+            return e.ByNumbers;
+        }
     }
 
     /// <summary>
@@ -214,10 +233,10 @@ static class TypedFormula
                     return Function(function);
                 case CallNode call:
                     return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
-                case NameNode name when culture.IsByNumbers(name.Name):
-                    throw new FormulaException($"'{name.Name}' is no name but rows or columns by their numbers", 0);
                 case NameNode { Sheet: null } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
+                case NameNode name when culture.IsByNumbers(name.Name):
+                    throw Numbers(name.Name);
                 case NameNode { Sheet: null } name when table(name.Name) is { } alone:
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
                 case TableRefNode reference:
@@ -233,6 +252,8 @@ static class TypedFormula
         TableRefNode Reference(TableRefNode reference)
         {
             Table named;
+            if (culture.IsByNumbers(reference.Table))
+                throw Numbers(reference.Table!);
             if (string.IsNullOrEmpty(reference.Table))
                 named = own() ?? throw new FormulaException($"'{reference.Specifier}' names a column of the cell's table, and the cell lies in none", 0);
             else if (table(reference.Table) is { } known)
@@ -297,8 +318,13 @@ static class TypedFormula
             return double.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value != 0;
         }
 
+        static FormulaException Numbers(string name) => new($"'{name}' is no name but rows or columns by their numbers", 0) { ByNumbers = true };
+
         Node Function(FunctionNode function)
         {
+            // In A1 a row or column before parentheses is no function either (=R(1), =Z(1) in German).
+            if (culture.IsByNumbers(function.Name) && !Given(function.Name))
+                throw Numbers(function.Name);
             var plain = Functions.Plain(function.Name);
             var arguments = function.Arguments;
             var mark = given.Count;
