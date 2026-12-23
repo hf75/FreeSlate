@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T12:42:45"}
+{"excel":"16.0.20625","asked":"2026-12-23T16:10:52"}
 {"q":"Number.From(1)","a":"1"}
 {"q":"Number.From(\"1\")","a":"1"}
 {"q":"Number.From(\"1,5\")","a":"1.5"}
@@ -717,3 +717,139 @@
 {"q":"Number.FromText(\"1.234,5\", \"xx\")","a":"error DataFormat.Error | \"xx\""}
 {"q":"Number.FromText(\"1.234,5\", \"de\")","a":"1234.5"}
 {"q":"Number.FromText(\"1,234.5\", \"\")","a":"1234.5"}
+{"q":"Number.ToText(1234.5, \"N1\", \"de_AT\")","a":"\"1\\u00A0234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"en_ZA\")","a":"\"1\\u00A0234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"xx_YY\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"DE_de\")","a":"\"1.234,5\""}
+{"q":"back(\"G\", {1234567.89, -1234567.89, 0.5, -0.5, 12, -1234, 1e30, 0.000025})","a":"{}"}
+{"q":"back(\"N\", {1234567.89, -1234567.89, 0.5, -0.5, 12, -1234, 1e20})","a":"{}"}
+{"q":"back(\"C\", {1234567.89, -1234567.89, 0.5, -0.5, 12, -1234, 1e20})","a":"{{\"is-IS\", {1234567.8899999999, -1234567.8899999999, 0.5, -0.5}}, {\"sr-Latn-RS\", {1234567.8899999999, -1234567.8899999999, 0.5, -0.5}}, {\"vi-VN\", {1234567.8899999999, -1234567.8899999999, 0.5, -0.5}}, {\"ja-JP\", {1234567.8899999999, -1234567.8899999999, 0.5, -0.5}}, {\"ko-KR\", {1234567.8899999999, -1234567.8899999999, 0.5, -0.5}}, {\"sq-AL\", {1234567.8899999999, -1234567.8899999999, 0.5, -0.5}}}"}
+{"q":"back(\"E\", {1250000, -1250000, 0.5, -0.5, 1e30, 0.000025})","a":"{}"}
+{"q":"back(\"F\", {1234567.89, -1234567.89, 0.5, -0.5, 12, -1234, 1e20})","a":"{}"}
+{"q":"back(\"N0\", {1234567, -1234567, 12, -1234, 0, 1e20})","a":"{}"}
+{"q":"back(\"C0\", {1234567, -1234567, 12, -1234, 0, 1e20})","a":"{}"}
+{"q":"back(\"P\", {0.25, -0.25, 12.5, 1234.5, -1234.5})","a":"{}"}
+{"q":"back(\"P0\", {0.25, -0.25, 12, -12})","a":"{}"}
+{"q":"back(\"0.00%\", {0.25, -0.25, 12.5, 1234.5, -1234.5})","a":"{}"}
+{"q":"back(\"#,##0.00\", {1234567.89, -1234567.89, 0.5})","a":"{}"}
+{"q":"back(\"#,##0.00%\", {0.25, -0.25, 12.5, 1234.5, -1234.5})","a":"{}"}
+{"q":"back(\"0.0E+0\", {1200000, -0.0012})","a":"{}"}
+{"q":"back(null, {1234567.89, -1234567.89, 0.5, 1e30, 0.000025})","a":"{}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"$5\", c) otherwise null) = 5)","a":"{\"en-US\", \"en-CA\", \"fr-CA\", \"es-MX\", \"arn-CL\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"€5\", c) otherwise null) = 5)","a":"{\"de-DE\", \"de-AT\", \"fr-FR\", \"it-IT\", \"es-ES\", \"pt-PT\", \"nl-NL\", \"nl-BE\", \"fi-FI\", \"sk-SK\", \"hr-HR\", \"sl-SI\", \"el-GR\", \"lt-LT\", \"lv-LV\", \"et-EE\", \"br-FR\", \"hsb-DE\", \"oc-FR\", \"sv-FI\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"5 €\", c) otherwise null) = 5)","a":"{\"de-DE\", \"de-AT\", \"fr-FR\", \"it-IT\", \"es-ES\", \"pt-PT\", \"nl-NL\", \"nl-BE\", \"fi-FI\", \"sk-SK\", \"hr-HR\", \"sl-SI\", \"el-GR\", \"lt-LT\", \"lv-LV\", \"et-EE\", \"br-FR\", \"hsb-DE\", \"oc-FR\", \"sv-FI\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"% 5\", c) otherwise null) <> 0.05)","a":"{}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"5%\", c) otherwise null) <> 0.05)","a":"{}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1 234\", c) otherwise null) = 1234)","a":"{\"en-ZA\", \"de-AT\", \"fr-CA\", \"pt-PT\", \"sv-SE\", \"nb-NO\", \"fi-FI\", \"pl-PL\", \"cs-CZ\", \"sk-SK\", \"hu-HU\", \"bg-BG\", \"ru-RU\", \"uk-UA\", \"lt-LT\", \"lv-LV\", \"et-EE\", \"ka-GE\", \"br-FR\", \"oc-FR\", \"ru-BY\", \"sq-AL\", \"st-ZA\", \"sv-FI\", \"tk-TM\", \"ts-ZA\", \"uz-Latn-UZ\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1#(00A0)234\", c) otherwise null) = 1234)","a":"{\"en-ZA\", \"de-AT\", \"fr-CA\", \"pt-PT\", \"sv-SE\", \"nb-NO\", \"fi-FI\", \"pl-PL\", \"cs-CZ\", \"sk-SK\", \"hu-HU\", \"bg-BG\", \"ru-RU\", \"uk-UA\", \"lt-LT\", \"lv-LV\", \"et-EE\", \"ka-GE\", \"br-FR\", \"oc-FR\", \"ru-BY\", \"sq-AL\", \"st-ZA\", \"sv-FI\", \"tk-TM\", \"ts-ZA\", \"uz-Latn-UZ\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1#(202F)234\", c) otherwise null) = 1234)","a":"{\"fr-FR\", \"fr-CH\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1'234\", c) otherwise null) = 1234)","a":"{}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1’234\", c) otherwise null) = 1234)","a":"{\"de-CH\", \"it-CH\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"NaN\", c) otherwise null) is null)","a":"{\"fi-FI\", \"ru-RU\", \"lv-LV\", \"ar-SA\", \"ar-EG\", \"fa-IR\", \"zh-TW\", \"ka-GE\", \"ar-001\", \"ar-MA\", \"ru-BY\", \"tk-TM\", \"to-TO\", \"uz-Latn-UZ\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"∞\", c) otherwise null) is null)","a":"{}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1,5\", c) otherwise null) <> 1.5)","a":"{\"en-US\", \"en-GB\", \"en-IN\", \"en-CA\", \"de-CH\", \"it-CH\", \"es-MX\", \"he-IL\", \"ar-SA\", \"ar-EG\", \"fa-IR\", \"ur-PK\", \"hi-IN\", \"bn-BD\", \"th-TH\", \"ja-JP\", \"ko-KR\", \"zh-CN\", \"zh-TW\", \"ar-001\", \"ar-MA\", \"ak-GH\", \"bn-IN\", \"gd-GB\", \"ha-Latn-NG\", \"ms-MY\", \"si-LK\", \"teo-KE\", \"to-TO\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1.5\", c) otherwise null) <> 1.5)","a":"{\"en-ZA\", \"de-DE\", \"de-AT\", \"fr-FR\", \"fr-CA\", \"it-IT\", \"es-ES\", \"pt-BR\", \"pt-PT\", \"nl-NL\", \"nl-BE\", \"da-DK\", \"sv-SE\", \"nb-NO\", \"fi-FI\", \"is-IS\", \"pl-PL\", \"cs-CZ\", \"sk-SK\", \"hu-HU\", \"ro-RO\", \"bg-BG\", \"hr-HR\", \"sl-SI\", \"sr-Latn-RS\", \"el-GR\", \"tr-TR\", \"ru-RU\", \"uk-UA\", \"lt-LT\", \"lv-LV\", \"et-EE\", \"fa-IR\", \"vi-VN\", \"id-ID\", \"az-Latn-AZ\", \"ka-GE\", \"arn-CL\", \"br-FR\", \"da-GL\", \"fr-MA\", \"hsb-DE\", \"mk-MK\", \"oc-FR\", \"ro-MD\", \"ru-BY\", \"sq-AL\", \"st-ZA\", \"sv-FI\", \"tk-TM\", \"ts-ZA\", \"uz-Latn-UZ\"}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"1/5\", c) otherwise null) <> null)","a":"{\"fa-IR\"}"}
+{"q":"List.Transform({\"en-US\", \"de-DE\", \"fr-FR\", \"de-CH\", \"ar-SA\", \"fa-IR\", \"sv-SE\", \"ja-JP\", \"hi-IN\"}, (c) => List.Transform({\"N\", \"C\", \"P\", \"G\"}, (f) => List.Transform({1234567.89, -0.5}, (v) => Value.FromText(Number.ToText(v, f, c), c))))","a":"{{{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234568, -1}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}, {{1234567.8899999999, -0.5}, {1234567.8899999999, -0.5}, {1234567.89, -0.5}, {1234567.8899999999, -0.5}}}"}
+{"q":"Number.FromText(\"-%5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"+%5\", \"en-US\")","a":"error DataFormat.Error | \"+%5\""}
+{"q":"Number.FromText(\"- %5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"-% 5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"- % 5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"%-5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"% -5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"(%5)\", \"en-US\")","a":"error DataFormat.Error | \"(%5)\""}
+{"q":"Number.FromText(\"%(5)\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"%5-\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"5-%\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"5%-\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"5% -\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"5 -%\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"-5 %\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"%5%\", \"en-US\")","a":"error DataFormat.Error | \"%5%\""}
+{"q":"Number.FromText(\"-%5-\", \"en-US\")","a":"error DataFormat.Error | \"-%5-\""}
+{"q":"Number.FromText(\"%+5\", \"en-US\")","a":"0.05"}
+{"q":"Number.FromText(\"+5%\", \"en-US\")","a":"0.05"}
+{"q":"Number.FromText(\"($5%)\", \"en-US\")","a":"error DataFormat.Error | \"($5%)\""}
+{"q":"Number.FromText(\"-$5%\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"%$5\", \"en-US\")","a":"0.05"}
+{"q":"Number.FromText(\"$%5\", \"en-US\")","a":"error DataFormat.Error | \"$%5\""}
+{"q":"Number.FromText(\"-$%5\", \"en-US\")","a":"error DataFormat.Error | \"-$%5\""}
+{"q":"Number.FromText(\"-%$5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"5%$\", \"en-US\")","a":"error DataFormat.Error | \"5%$\""}
+{"q":"Number.FromText(\"%.5\", \"en-US\")","a":"0.005"}
+{"q":"Number.FromText(\"%\", \"en-US\")","a":"error DataFormat.Error | \"%\""}
+{"q":"Number.FromText(\"-%\", \"en-US\")","a":"error DataFormat.Error | \"-%\""}
+{"q":"Number.FromText(\"5%#(00A0)\", \"en-US\")","a":"0.05"}
+{"q":"Number.FromText(\"#(00A0)%5\", \"en-US\")","a":"0.05"}
+{"q":"Number.FromText(\"-%#(00A0)5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"−%5\", \"en-US\")","a":"error DataFormat.Error | \"−%5\""}
+{"q":"Number.FromText(\"-%5\", \"tr-TR\")","a":"-0.05"}
+{"q":"Number.FromText(\"-% 5\", \"tr-TR\")","a":"-0.05"}
+{"q":"Number.FromText(\"%-5\", \"tr-TR\")","a":"-0.05"}
+{"q":"Number.FromText(\"- %5\", \"tr-TR\")","a":"-0.05"}
+{"q":"Number.FromText(\"%5-\", \"tr-TR\")","a":"-0.05"}
+{"q":"Number.FromText(\"-%-5\", \"en-US\")","a":"error DataFormat.Error | \"-%-5\""}
+{"q":"Number.FromText(\"-%+5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"-%(5)\", \"en-US\")","a":"0.05"}
+{"q":"Number.FromText(\"5%--\", \"en-US\")","a":"error DataFormat.Error | \"5%--\""}
+{"q":"Number.FromText(\"-5%-\", \"en-US\")","a":"error DataFormat.Error | \"-5%-\""}
+{"q":"Number.FromText(\"+5%-\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"(5)%-\", \"en-US\")","a":"0.05"}
+{"q":"Number.FromText(\"-5-%\", \"en-US\")","a":"error DataFormat.Error | \"-5-%\""}
+{"q":"Number.FromText(\"%5%-\", \"en-US\")","a":"error DataFormat.Error | \"%5%-\""}
+{"q":"Number.FromText(\"-5%%\", \"en-US\")","a":"error DataFormat.Error | \"-5%%\""}
+{"q":"Number.FromText(\"%%5\", \"en-US\")","a":"error DataFormat.Error | \"%%5\""}
+{"q":"Number.FromText(\"--%5\", \"en-US\")","a":"error DataFormat.Error | \"--%5\""}
+{"q":"Number.FromText(\"-%1e3\", \"en-US\")","a":"-10"}
+{"q":"Number.FromText(\"-%1,234.5\", \"en-US\")","a":"-12.345"}
+{"q":"Number.FromText(\"-% $5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"-%#(202F)5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"-%0\", \"en-US\")","a":"-0"}
+{"q":"Number.FromText(\"-%1e-30\", \"en-US\")","a":"-0"}
+{"q":"Number.FromText(\"-%123456789012345678901234567890\", \"en-US\")","a":"error Expression.Error | 1.2345678901234568E+29"}
+{"q":"Number.FromText(\"5%-\", \"tr-TR\")","a":"-0.05"}
+{"q":"Number.FromText(\"-%5\", \"sv-SE\")","a":"-0.05"}
+{"q":"Number.FromText(\"−%5\", \"sv-SE\")","a":"error DataFormat.Error | \"−%5\""}
+{"q":"Number.FromText(\"−5 %\", \"sv-SE\")","a":"error DataFormat.Error | \"−5 %\""}
+{"q":"Number.FromText(\"-%5\", \"he-IL\")","a":"-0.05"}
+{"q":"Number.FromText(\"-%5\", \"fa-IR\")","a":"-0.05"}
+{"q":"Number.FromText(\"-%5\", \"ar-SA\")","a":"-0.05"}
+{"q":"Number.FromText(\"-٪5\", \"ar-SA\")","a":"error DataFormat.Error | \"-٪5\""}
+{"q":"Number.FromText(\"-%5\", \"de-CH\")","a":"-0.05"}
+{"q":"Number.FromText(\"5 %-\", \"de-DE\")","a":"-0.05"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"-%5\", c) otherwise null) <> -0.05)","a":"{}"}
+{"q":"List.Select(places, (c) => (try Number.FromText(\"5% -\", c) otherwise null) <> -0.05)","a":"{}"}
+{"q":"Value.FromText(\"-%5\", \"en-US\")","a":"-0.05"}
+{"q":"Value.FromText(\"5%-\", \"de-DE\")","a":"-0.05"}
+{"q":"Percentage.From(\"-%5\", \"en-US\")","a":"-0.05"}
+{"q":"Int64.From(\"-%500\", \"en-US\")","a":"-5"}
+{"q":"Currency.From(\"- % 5\", \"en-US\")","a":"-0.05"}
+{"q":"Number.FromText(\"1e-30%\", \"en-US\")","a":"0"}
+{"q":"Number.FromText(\"%1e-30\", \"en-US\")","a":"0"}
+{"q":"Number.FromText(\"-1e-30%\", \"en-US\")","a":"-0"}
+{"q":"Number.FromText(\"123456789012345678901234567890%\", \"en-US\")","a":"error Expression.Error | 1.2345678901234568E+29"}
+{"q":"Number.FromText(\"%-123456789012345678901234567890\", \"en-US\")","a":"error Expression.Error | 1.2345678901234568E+29"}
+{"q":"Number.FromText(\"1e27%\", \"en-US\")","a":"10000000000000000000000000"}
+{"q":"Number.FromText(\"1e300%\", \"en-US\")","a":"error Expression.Error | 1.0000000000000001E+300"}
+{"q":"Number.FromText(\"NaN%\", \"en-US\")","a":"error Expression.Error | #nan"}
+{"q":"Number.FromText(\"%NaN\", \"en-US\")","a":"error Expression.Error | #nan"}
+{"q":"Number.FromText(\"-%NaN\", \"en-US\")","a":"error Expression.Error | #nan"}
+{"q":"Number.FromText(\"∞%\", \"en-US\")","a":"error Expression.Error | #infinity"}
+{"q":"Number.FromText(\"-∞%\", \"en-US\")","a":"error Expression.Error | #infinity"}
+{"q":"Number.FromText(\"0.12345678901234567890123456789%\", \"en-US\")","a":"0.0012345678901234567890123457"}
+{"q":"Number.FromText(\"12345678901234567890.123456789%\", \"en-US\")","a":"123456789012345678.90123456789"}
+{"q":"Number.FromText(\"0.1%\", \"en-US\")","a":"0.001"}
+{"q":"Number.FromText(\"1e-26%\", \"en-US\")","a":"1E-28"}
+{"q":"Number.FromText(\"5e-27%\", \"en-US\")","a":"0"}
+{"q":"Number.FromText(\"4e-28%\", \"en-US\")","a":"0"}
+{"q":"Number.FromText(\"33.333333333333333333333333%\", \"en-US\")","a":"0.33333333333333333333333333"}
+{"q":"Number.FromText(\"-%33.333333333333333333333333\", \"en-US\")","a":"-0.33333333333333333333333333"}
+{"q":"Number.FromText(\"-%5e-27\", \"en-US\")","a":"-0"}
+{"q":"Number.FromText(\"1234567890123456.7%\", \"en-US\")","a":"12345678901234.567"}
+{"q":"Number.FromText(\"79228162514264337593543950335%\", \"en-US\")","a":"792281625142643375935439503.35"}
+{"q":"Number.FromText(\"79228162514264337593543950336%\", \"en-US\")","a":"error Expression.Error | 79228162514264338000000000000"}
+{"q":"Number.FromText(\"33.333333333333333333333333%\", \"en-US\") * 3 = 1","a":"true"}
+{"q":"Value.Equals(Number.FromText(\"0.1%\", \"en-US\"), 0.001, Precision.Decimal)","a":"true"}
+{"q":"Number.FromText(\"0.1%\", \"en-US\") = 0.001","a":"true"}
+{"q":"Number.FromText(\"1234567.89%\", \"en-US\") = 12345.6789","a":"true"}

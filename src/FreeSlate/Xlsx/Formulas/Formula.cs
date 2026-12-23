@@ -58,11 +58,13 @@ sealed record DataTable
     public string Text => In(Culture.EnUS);
 
     /// <summary>The table as Excel shows it in a language (German: MEHRFACHOPERATION(;A1)).</summary>
-    public string In(Culture culture)
+    public string In(Culture culture, ReferenceStyle style = ReferenceStyle.A1)
     {
         var (name, comma) = (culture.FunctionName("TABLE"), culture.ListSeparator);
         var gone = culture.ErrorText(CellError.Reference);
-        var (one, two) = (Deleted1 ? gone : Input1, Deleted2 ? gone : Input2);
+        var (one, two) = (Deleted1 ? gone : Cell(Input1), Deleted2 ? gone : Cell(Input2));
+        string? Cell(string? input) =>
+            style == ReferenceStyle.R1C1 && CellRef.TryParse(input, out var cell) ? $"{culture.RowLetter}{cell.Row + 1}{culture.ColumnLetter}{cell.Column + 1}" : input;
         return TwoDimensional ? $"{name}({one}{comma}{two})" : RowInput ? $"{name}({one}{comma})" : $"{name}({comma}{one})";
     }
 }

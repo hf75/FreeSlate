@@ -1,0 +1,149 @@
+# Formulas in error (check 1) and in unlocked cells (check 6), and arrays.
+
+== errors of formulas that spill and of arrays
+A1:A3 =1/0
+C1 ={1;#N/A;3}
+E1:E3 array =NA()
+G1:G3 array ={1;#N/A;3}
+I1 =1/{1;0;2}
+K2 5
+K1 ={1;2;3}
+M1 =SEQUENCE(0)
+O1 =VLOOKUP(1,A1:B3,2,0)
+? A1:O3
+> A1:1 K1:1 M1:1 O1:1,7 A2:1 A3:1
+
+== unlocked
+A1:H9 locked 0
+A1 =1+1
+A3 5
+A5 =1/0
+A7:A9 array =5
+C1 ={1;2;3}
+E1 ="a"
+G1 old =5
+? A1:H9
+> A1:6 C1:6 E1:6 G1:6 A5:1,6 A7:6
+
+== formulas with errors
+ec_na name =NA()
+E1 =NA()
+E2 typed #NV
+E3 =1/0
+E4 typed #DIV/0!
+F1:G2 5
+E9 =VLOOKUP(9,F1:G2,2,0)
+A1 =NA()
+A3 =NA()+1
+A5 =IF(1,NA(),0)
+A7 =IF(0,NA(),1/0)
+A9 =IFERROR(1/0,NA())
+A11 =-NA()
+A13 =(NA())
+A15 =NA()&""
+A17 =SUM(NA())
+A19 =E1
+A21 =E2
+A23 =E3
+A25 =E4
+A27 =#N/A
+A29 =#N/A+1
+A31 =#DIV/0!
+A33 =#REF!
+A35 =#REF!+1
+A37 =#NAME?
+A39 =IF(1,#N/A)
+A41 =VLOOKUP(9,F1:G2,2,0)
+A43 =MATCH(9,F1:F2,0)
+A45 =VLOOKUP(9,F1:G2,2,0)+NA()
+A47 =IF(ISNA(NA()),VLOOKUP(9,F1:G2,2,0),1)
+A49 =INDEX(F1:F2,5)
+A51 =HLOOKUP(1,F1:G2,5)
+A53 =1/0
+A55 =#NULL!
+A57 =#NUM!
+A59 =#VALUE!
+A61 =SQRT(-1)
+A63 ="a"*1
+A65 =foo
+A67 =foo(1)
+A69 =F1 G1
+A71 =LOG(0)
+A73 =DATE(-1,1,1)
+A75 =CHAR(0)
+A77 =INDIRECT("x!")
+A79 =XLOOKUP(9,F1:F2,G1:G2)
+A81 =FILTER(F1:F2,F1:F2>9)
+A83 =CHOOSE(5,1)
+A85 =ERROR.TYPE(1)
+A87 =E1+1
+A89 =LET(x,NA(),x)
+A91 =ec_na
+A93 =LAMBDA(x,x)
+A95 =UNIQUE(NA())
+A97 =MODE.SNGL(F1:F2)
+A99 =E9
+? A1:A100
+> A7:1 A19:1 A21:1 A23:1 A25:1 A27:1 A29:1 A31:1 A33:1 A35:1 A37:1 A39:1 A41:1 A43:1 A49:1 A51:1 A53:1 A55:1 A57:1 A59:1 A61:1 A63:1 A65:1 A67:1 A69:1 A71:1 A73:1 A75:1 A77:1 A79:1 A81:1 A83:1 A85:1 A87:1 A91:1 A93:1 A99:1
+
+== unlocked on a protected sheet
+A1:C3 5
+E1 =A1
+E3 =A2
+E1:E5 locked 0
+E5 5
+G1 =1
+protect
+? A1:G5
+> refused:protect E1:6 E3:6
+
+== unlocked, the formula hidden
+E1 =5
+E1 locked 0
+E3 5
+E3 locked 0
+E5 =""
+E5 locked 0
+? A1:G5
+> E1:6 E5:6
+
+== unlocked, all cells of the sheet
+A1:C3 5
+A:XFD locked 0
+E1 =A1
+E3 =A2
+? A1:G5
+> E1:6 E3:6
+
+== unlocked in a table
+A1 "n"
+B1 "m"
+A2:A5 5
+A1:B5 table UnTable
+B2:B5 =[@n]*2
+B3 locked 0
+B4 locked 0
+? A1:B6
+> B3:6 B4:6
+
+== array formulas over several cells
+H1:H9 5
+J1:J3 0
+A1:A3 array =1/J1:J3
+B1:B3 array =H1:H3*2
+C1:C3 array =SUM(H1:H8)
+D1:D3 array =J5:J7
+E1:E3 locked 0
+E1:E3 array =H1:H3
+F1 ={"5";"6"}
+G1:G2 array ={"1.1.31";"5"}
+K1 =SUM(H1:H8)*{1;2}
+L1 =SUM(H1:H8)*{1}
+M1 =1/{0;0}
+N1:N3 number dd.mm.yyyy
+O1:O3 array =N1:N3
+P1 =SEQUENCE(3)
+Q1 =SUM(H1:H8)+ROW(H1)
+R1 =SUM(H1:H8)+ROW(H1:H1)
+? A1:R5
+> A1:1 D1:7 E1:6 L1:5 M1:1 O1:7,10 Q1:5 R1:5

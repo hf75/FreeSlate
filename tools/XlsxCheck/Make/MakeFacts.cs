@@ -183,7 +183,10 @@ public static class MakeFacts
                     foreach (var row in element.Elements())
                         Row(facts, row, formats, styled, zero, heights ? usual : double.NaN);
                     break;
-                case "mergeCells" or "conditionalFormatting" or "dataValidations" or "rowBreaks" or "colBreaks" or "ignoredErrors" or "protectedRanges" or "tableParts":
+                case "ignoredErrors":
+                    facts.AddRange(IgnoredErrors(element));
+                    break;
+                case "mergeCells" or "conditionalFormatting" or "dataValidations" or "rowBreaks" or "colBreaks" or "protectedRanges" or "tableParts":
                     var tag = element.Name.LocalName;
                     if (tag == "tableParts")
                         break;
@@ -385,6 +388,45 @@ public static class MakeFacts
 
     static string Rounded(string number) =>
         double.TryParse(number, NumberStyles.Float, Invariant, out var value) ? Math.Round(value, 6).ToString(Invariant) : number;
+
+    /// <summary>
+    /// The cells some checks are ignored for, as few rectangles row by row whatever rectangles the file has them in
+    /// (Excel leaves A1 A2:A3 as it came to be), and none for which nothing is ignored, which Excel lists too.
+    /// </summary>
+    static IEnumerable<string> IgnoredErrors(XElement element)
+    {
+        foreach (var checks in element.Elements().GroupBy(e => string.Concat(e.Attributes().Where(a => a.Name.LocalName != "sqref" && a.Value is "1" or "true").Select(a => $"{a.Name.LocalName}=1 ").Order(StringComparer.Ordinal))))
+        {
+            var areas = checks.SelectMany(e => RangeRef.TryParseList((string?)e.Attribute("sqref") ?? "", out var list) ? list : []).ToList();
+            if (checks.Key.Length == 0 || areas.Count == 0)
+                continue;
+            var cuts = areas.SelectMany(a => new[] { a.Row, a.LastRow + 1 }).Distinct().Order().ToList();
+            var (open, done) = (new List<RangeRef>(), new List<RangeRef>());
+            for (var i = 0; i < cuts.Count; i++)
+            {
+                var across = new List<(int First, int Last)>();
+                foreach (var area in areas.Where(a => a.Row <= cuts[i] && a.LastRow >= cuts[i]).OrderBy(a => a.Column))
+                {
+                    if (across.Count > 0 && area.Column <= across[^1].Last + 1)
+                        across[^1] = (across[^1].First, Math.Max(across[^1].Last, area.LastColumn));
+                    else
+                        across.Add((area.Column, area.LastColumn));
+                }
+                // What reaches as far across as above goes on, the rest ends.
+                var next = new List<RangeRef>();
+                foreach (var (first, last) in across)
+                {
+                    var at = open.FindIndex(o => o.Column == first && o.LastColumn == last);
+                    next.Add(new RangeRef(at < 0 ? cuts[i] : open[at].Row, first, cuts[i + 1] - 1, last));
+                    if (at >= 0)
+                        open.RemoveAt(at);
+                }
+                done.AddRange(open);
+                open = next;
+            }
+            yield return $"ignored {checks.Key}{string.Join(' ', done.OrderBy(d => d.Row).ThenBy(d => d.Column).Select(d => d.ToMarkup()))}";
+        }
+    }
 
     static string Sorted(string? sqref) => string.Join(" ", (sqref ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal));
 

@@ -63,11 +63,16 @@ sealed class ComparerEquality(MFunction comparer) : IEqualityComparer<MValue>
     /// <summary>The comparers of the library compare texts; of other values they know which are the same.</summary>
     readonly bool isOwn = comparer is CultureComparer or LibraryFunction { Name: "Comparer.Ordinal" or "Comparer.OrdinalIgnoreCase" };
 
+    public bool IsOwn => isOwn;
+
+    public MFunction Comparer => comparer;
+
     public bool Equals(MValue? a, MValue? b) => isOwn && !(a is MText && b is MText) ? MOperators.Equal(a!, b!) : comparer.Invoke(a!, b!) switch
     {
-        MNumber order => order.Double == 0,
+        MNumber order when isOwn => order.Double == 0,
         MLogical same => same.IsTrue,
-        var other => throw MException.NotOfType(other, MType.Number),
+        // One of a formula says yes or no, where those of the library tell an order (measured: Value.Compare is refused).
+        var other => throw MException.NotOfType(other, MType.Logical),
     };
 
     /// <summary>What <c>Comparer.Equals</c> says: only 0 is yes, and no answer is an error (measured with true, null and a text).</summary>
@@ -84,7 +89,8 @@ sealed class ComparerEquality(MFunction comparer) : IEqualityComparer<MValue>
 
 /// <summary>
 /// How values are told apart: what an <c>equationCriteria</c> says. It is a function of one parameter, which gives a key
-/// for each value, a comparer, which has two, or a list of both.
+/// for each value, a comparer, which every other function is taken for (Text.Lower, whose second parameter may be left
+/// out, too), or a list of both.
 /// </summary>
 sealed class Equation
 {
@@ -99,6 +105,28 @@ sealed class Equation
     public MValue Key(MValue value) => key == null ? value : key.Invoke(value);
 
     public bool Same(MValue a, MValue b) => Equality.Equals(Key(a), Key(b));
+
+    /// <summary>
+    /// The same for functions that look at each value once and find those like it: they take no comparers but the
+    /// library's (measured: List.Distinct with one of a formula is an error that names it, List.Contains takes it).
+    /// </summary>
+    public static Equation OfSets(MValue criteria) =>
+        Of(criteria) is var equation && equation.Equality is ComparerEquality { IsOwn: false } other ? throw MException.Expression("Only comparers of the library say which of many values are the same.", other.Comparer) : equation;
+
+    /// <summary>
+    /// Whether a key is among those of a list. A comparer of a formula is given the key first, then those of the list one
+    /// after the other; else they are found by what stands for them.
+    /// </summary>
+    public Func<MValue, bool> Among(MList list)
+    {
+        if (Equality is ComparerEquality { IsOwn: false })
+        {
+            MValue[] keys = [.. list.Values.Select(Key)];
+            return sought => Array.Exists(keys, key => Equality.Equals(sought, key));
+        }
+        var known = new HashSet<MValue>(list.Values.Select(Key), Equality);
+        return known.Contains;
+    }
 
     static readonly Equation Plain = new(null, ValueEquality.Default);
 
@@ -124,18 +152,21 @@ sealed class Equation
 
     static MFunction Function(MValue value) => value as MFunction ?? throw MException.NotOfType(value, MType.Function);
 
-    /// <summary>A function that takes two values compares them; one that takes one makes a key of it.</summary>
-    internal static bool IsComparer(MFunction function) => function.Signature is { Required: 2 } || function.Signature is { Required: < 2, Names.Count: > 1 } && function.Signature.Required == 0;
+    /// <summary>A function that takes one value and nothing else makes a key of it; all others are asked to compare.</summary>
+    internal static bool IsComparer(MFunction function) => function.Signature.Names.Count != 1;
 }
 
 /// <summary>
 /// The order of values: what a <c>comparisonCriteria</c> says. It is a direction (<c>Order.Descending</c>), a function
-/// of one parameter, which gives a key, one of two, which compares, or a list: of such functions, a direction behind each
-/// or none, and of lists like that. What comes first counts most.
+/// of one parameter, which gives a key, one of two, which compares, or a list: of a function that gives a key, a direction
+/// and a function that compares keys, where one of the last two may be missing; or of such functions and lists, of which
+/// the first counts most.
 /// </summary>
 /// <remarks>
-/// All measured: 0 is ascending and everything else in its place descending (5, true, "a"); an empty list leaves all as
-/// it is; a direction that stands alone in the outer list is an error, in an inner one it is an order of its own.
+/// All measured: 0 and null are ascending, any other number descending, and alone every other value is so too (true, "a",
+/// in an inner list even another list: {{{1}}}); to an empty list all values are the same; an inner list with one part
+/// says what that part says alone ({{1}}, {{(x, y) => …}}), in one with more the first gives the key; a direction in the
+/// outer list is an error; two functions of one parameter are two keys in the outer list, in an inner one the second compares.
 /// </remarks>
 sealed class Ordering
 {
@@ -155,40 +186,45 @@ sealed class Ordering
 
     readonly Rule[] rules;
 
-    public static Ordering Of(MValue criteria) => criteria switch
+    public static Ordering Of(MValue criteria) => new(criteria switch
     {
-        MNull => new([default]),
-        MFunction function => new([Of(function, false)]),
-        MList list => new([.. Read(list, false)]),
-        _ => new([new Rule(null, null, Descends(criteria))]),
+        MList list => Read(list),
+        _ => [Alone(criteria)],
+    });
+
+    /// <summary>What says the order alone: a function of exactly one parameter gives a key, any other compares, all else is a direction.</summary>
+    static Rule Alone(MValue criterion) => criterion switch
+    {
+        MFunction { Signature.Names.Count: 1 } key => new Rule(key, null, false),
+        MFunction comparer => new Rule(null, comparer, false),
+        _ => new Rule(null, null, criterion is not (MNull or MNumber { Double: 0 })),
     };
 
-    /// <summary>A function of exactly one parameter gives a key; all others are asked to compare.</summary>
-    static Rule Of(MFunction function, bool descends) => function.Signature.Names.Count == 1 ? new Rule(function, null, descends) : new Rule(null, function, descends);
-
-    static IEnumerable<Rule> Read(MList list, bool isInner)
+    static Rule[] Read(MList list)
     {
-        var parts = list.Values.ToArray();
-        for (var i = 0; i < parts.Length; i++)
+        MValue[] parts = [.. list.Values];
+        if (parts is [MFunction, MNumber or MFunction { Signature.Names.Count: not 1 }, ..])
+            return [One(parts, list)];
+        return Array.ConvertAll(parts, part => part switch
         {
-            switch (parts[i])
-            {
-                case MList inner:
-                    foreach (var rule in Read(inner, true))
-                        yield return rule;
-                    break;
-                case MFunction function:
-                    var directed = i + 1 < parts.Length && parts[i + 1] is not (MFunction or MList);
-                    yield return Of(function, directed && Descends(parts[++i]));
-                    break;
-                default:
-                    yield return isInner ? new Rule(null, null, Descends(parts[i])) : throw MException.NotOfType(parts[i], MType.Function);
-                    break;
-            }
-        }
+            MFunction key => new Rule(key, null, false),
+            MList inner => One([.. inner.Values], inner),
+            _ => throw MException.NotOfType(part, MType.Function),
+        });
     }
 
-    static bool Descends(MValue direction) => direction is not (MNull or MNumber { Double: 0 });
+    /// <summary>One thing the order goes by: a function that gives the key, a direction and a comparer of keys. What stands behind these is passed over (measured).</summary>
+    static Rule One(MValue[] parts, MList list)
+    {
+        if (parts.Length < 2)
+            return parts.Length == 1 ? Alone(parts[0]) : throw MException.Expression("A list that says how values are ordered holds a function or a direction.", list);
+        var key = Function(parts[0]);
+        var direction = parts[1] as MNumber;
+        var at = direction == null ? 1 : 2;
+        return new Rule(key, at == parts.Length ? null : Function(parts[at]), direction is { Double: not 0 });
+
+        static MFunction Function(MValue part) => part as MFunction ?? throw MException.NotOfType(part, MType.Function);
+    }
 
     /// <summary>What a comparer said: a whole number below, equal to or above zero.</summary>
     static int Said(MValue order) => order is MNumber ? Math.Sign(Call.Whole(order)) : throw MException.NotOfType(order, MType.Number);
@@ -204,26 +240,34 @@ sealed class Ordering
         return 0;
     }
 
-    /// <summary>Sorts items by their values. The keys are worked out once for each of them.</summary>
+    /// <summary>Sorts items by their values.</summary>
     public MReference[] Sorted(MReference[] items, CancellationToken cancel) => Sorted(items, i => i.Value, cancel);
+
+    /// <summary>What is sorted with its keys. Each is worked out when it is first compared, and once: a single item has none (measured by which error comes first).</summary>
+    sealed class Keyed<T>(T item, MValue value, int count)
+    {
+        readonly MValue?[] keys = new MValue?[count];
+
+        public T Item => item;
+
+        public MValue Key(Rule[] rules, int i) => keys[i] ??= rules[i].Of(value);
+    }
 
     /// <summary>Sorts what has values.</summary>
     public T[] Sorted<T>(T[] items, Func<T, MValue> value, CancellationToken cancel)
     {
-        if (rules.Length == 0)
-            return items;
-        if (rules is [var only])
+        if (rules is [{ Key: null } only])
         {
-            var keyed = Array.ConvertAll(items, i => (Key: only.Of(value(i)), Item: i));
-            Sort(keyed, (a, b) => only.Compare(a.Key, b.Key), cancel);
-            return Array.ConvertAll(keyed, k => k.Item);
+            var plain = Array.ConvertAll(items, i => (Value: value(i), Item: i));
+            Sort(plain, (a, b) => only.Compare(a.Value, b.Value), cancel);
+            return Array.ConvertAll(plain, p => p.Item);
         }
-        var ordered = Array.ConvertAll(items, i => (Keys: Array.ConvertAll(rules, r => r.Of(value(i))), Item: i));
+        var ordered = Array.ConvertAll(items, i => new Keyed<T>(i, value(i), rules.Length));
         Sort(ordered, (a, b) =>
         {
             for (var i = 0; i < rules.Length; i++)
             {
-                if (rules[i].Compare(a.Keys[i], b.Keys[i]) is var order && order != 0)
+                if (rules[i].Compare(a.Key(rules, i), b.Key(rules, i)) is var order && order != 0)
                     return order;
             }
             return 0;

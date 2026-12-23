@@ -4,12 +4,15 @@ using System.Text;
 namespace FreeSlate.Xlsx.Formulas;
 
 /// <summary>A formula that cannot be read: what is wrong and where.</summary>
-sealed class FormulaException(string message, int position) : Exception(message)
+sealed class FormulaException(string message, int position) : FormatException(message)
 {
     public int Position { get; } = position;
 
     /// <summary>The formula ends where a parenthesis is still open: what Excel closes where a user types it.</summary>
     public bool Unclosed { get; init; }
+
+    /// <summary>The formula, written in A1, has a name that reads as rows and columns by numbers (R1C1): Excel then reads all of it so.</summary>
+    public bool ByNumbers { get; init; }
 }
 
 /// <summary>
@@ -25,11 +28,12 @@ sealed partial class FormulaParser
     readonly string text;
     readonly int row, column;
     readonly Syntax syntax;
+    /// <summary>Whether two points may stand for a colon somewhere in the text.</summary>
+    readonly bool points;
 
     /// <summary>
-    /// Whether cells are read as names, but those with a dollar sign and those of a sheet: so Excel reads the whole of a
-    /// formula where LET or LAMBDA gives a name that is a cell's (measured: =LET(x1,1,x1+A1)+B1 is kept as
-    /// LET(_xlpm.x1,1,_xlpm.x1+_xlnm.A1)+_xlnm.B1, and A1 and B1 are names nobody gave).
+    /// Whether cells are read as names, but those with a dollar sign and those of a sheet, where LET or LAMBDA gives a name
+    /// that is a cell's (<see cref="GivesCell"/>) in a formula in the file's notation, without the prefix files have.
     /// </summary>
     readonly bool cellNames;
 
@@ -39,13 +43,14 @@ sealed partial class FormulaParser
 
     const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
 
-    FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames)
+    FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames = false)
     {
-        this.cellNames = cellNames;
         this.text = text;
         this.row = row;
         this.column = column;
         this.syntax = syntax;
+        this.cellNames = cellNames;
+        points = syntax.Points && text.Contains("..", StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -53,10 +58,11 @@ sealed partial class FormulaParser
     /// an English name the culture writes otherwise names a function of the user's, which files mark as one where
     /// Excel has a function of that name ("=SUM(1;2)" in German is _xludf.SUM, measured).
     /// </summary>
-    string Called(string word)
+    string Called(string word) => syntax.Culture is { } culture ? Called(word, culture) : word;
+
+    /// <inheritdoc cref="Called(string)"/>
+    internal static string Called(string word, Culture culture)
     {
-        if (syntax.Culture is not { } culture)
-            return word;
         var english = culture.EnglishFunction(word);
         if (!english.Equals(word, StringComparison.OrdinalIgnoreCase))
             return english;
@@ -67,6 +73,9 @@ sealed partial class FormulaParser
             ? "_xludf." + word
             : word;
     }
+
+    /// <summary>Whether a word before a parenthesis is a function of Excel's.</summary>
+    bool IsFunction(int start, int end) => Calc.Functions.Find(Called(text[start..end])) != null;
 
     /// <summary>Reads a formula written for a cell; the text without the equals sign (one in front is passed over).</summary>
     /// <exception cref="FormulaException">The text is no formula.</exception>
@@ -82,7 +91,7 @@ sealed partial class FormulaParser
         var trailing = parser.Whitespace();
         if (parser.at < text.Length)
             throw parser.Error($"Unexpected '{text[parser.at]}'");
-        return parser.cellGiven ? Parse(text, row, column, syntax, cellNames: true) : new ParsedFormula(root, trailing);
+        return parser.cellGiven ? Parse(text, row, column, syntax, cellNames: true) : new ParsedFormula(root, trailing) { CellsAreNames = cellNames };
     }
 
     public static ParsedFormula? TryParse(string text, int row, int column, Syntax? syntax = null)
@@ -109,9 +118,16 @@ sealed partial class FormulaParser
         return at == start || dense ? "" : text[start..at];
     }
 
-    /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep): what is read is walked by code that calls itself.</summary>
+    /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep), percent signs and calls follow one another: what is read is walked by code that calls itself.</summary>
     const int Deepest = 256;
     int depth;
+
+    /// <summary>
+    /// How many operators a formula may have. Excel holds a formula in 16,384 bytes (its specifications say), and each
+    /// operator takes one of them; a file that says more was not made by it.
+    /// </summary>
+    const int Most = 1 << 14;
+    int operators;
 
     Node Expression(int min, bool union)
     {
@@ -130,6 +146,7 @@ sealed partial class FormulaParser
     Node Operators(int min, bool union)
     {
         var left = Prefix();
+        var signs = 0;
         while (true)
         {
             var mark = at;
@@ -147,6 +164,9 @@ sealed partial class FormulaParser
                     at = mark;
                     return left;
                 }
+                if (++signs > Deepest)
+                    throw Error("The formula nests too deeply");
+                Counted();
                 at++;
                 left = new PostfixNode(left, '%', space);
                 continue;
@@ -174,9 +194,6 @@ sealed partial class FormulaParser
                 case ':':
                     // Two cells right beside a colon are an area before anything else is joined: A1:A3 : B2:B3 joins two areas.
                     (op, rank) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && CellAt(at + 1, out _, out _, out _, out _) >= 0 ? Area : Range);
-                    break;
-                case '.' when syntax.Culture != null && at + 1 < text.Length && text[at + 1] == '.':
-                    (op, rank, length) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && Points(at) ? Area : Range, 2);
                     break;
                 case '#' when SignedWord(at) is { } word and not "NOT":
                     // Lotus' own words bind least, one like the other, from left to right.
@@ -211,18 +228,32 @@ sealed partial class FormulaParser
         }
     }
 
+    void Counted()
+    {
+        if (++operators > Most)
+            throw Error("The formula is too long");
+    }
+
     /// <summary>Whether a character can begin a value: after a blank it makes the blank the intersection operator.</summary>
     static bool StartsOperand(char c) => char.IsLetter(c) || c is '$' or '_' or '\\' or '\'' or '[' or '(' or '#' or '@' || char.IsAsciiDigit(c);
 
-    /// <summary>Two cells joined by a colon with nothing between are one reference to an area.</summary>
-    static Node Fold(BinaryOp op, Node left, Node right, string space)
+    /// <summary>
+    /// Two cells joined by a colon with nothing between are one reference to an area. A name typed after the colon that
+    /// has the letters of a column stands between parentheses behind another name, or it would read as one (measured:
+    /// =Total:A, where A is a name, is =Total:(A), and so is =x:y typed by numbers =x:(y); behind anything else it
+    /// stays as it is: =C:A by numbers is =D:D:A).
+    /// </summary>
+    Node Fold(BinaryOp op, Node left, Node right, string space)
     {
+        if (op == BinaryOp.Range && syntax != Syntax.File && left is NameNode && right is NameNode { Sheet: null } letters && CellRef.ColumnIndex(letters.Name) >= 0)
+            right = new ParenNode(new NameNode(null, letters.Name), "") { Space = letters.Space };
         if (op == BinaryOp.Range && space.Length == 0 && left is RefNode { Kind: RefKind.Cell } first && right is RefNode { Kind: RefKind.Cell, Sheet: null, Space.Length: 0 } last)
         {
             first.Kind = RefKind.Area;
             (first.Row2, first.Column2, first.RowAbsolute2, first.ColumnAbsolute2) = (last.Row1, last.Column1, last.RowAbsolute1, last.ColumnAbsolute1);
             return first;
         }
+        Counted();
         return new BinaryNode(op, left, right, space);
     }
 
@@ -238,6 +269,8 @@ sealed partial class FormulaParser
         else if (c is '-' or '+' or '@')
         {
             at++;
+            if (c != '@')
+                signed = at;
             node = new UnaryNode(c, Expression(c == '@' ? Intersect : Union, union: false));
         }
         else if (c == '#' && SignedWord(at) == "NOT")
@@ -251,6 +284,7 @@ sealed partial class FormulaParser
     /// <summary>What may follow a value directly: the hash of a spilled range, and arguments that call it.</summary>
     Node Postfixes(Node node)
     {
+        var calls = 0;
         while (at < text.Length)
         {
             if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0 && SignedWord(at) == null)
@@ -258,8 +292,10 @@ sealed partial class FormulaParser
                 at++;
                 node = new PostfixNode(node, '#', "");
             }
-            else if (text[at] == '(' && node is ParenNode or FunctionNode or CallNode)
+            else if (text[at] == '(' && node is ParenNode or FunctionNode or CallNode or RefNode)
             {
+                if (++calls > Deepest)
+                    throw Error("The formula nests too deeply");
                 at++;
                 var arguments = Arguments(out var close, out var gaps);
                 node = new CallNode(node, arguments, close) { Gaps = gaps };
@@ -276,7 +312,7 @@ sealed partial class FormulaParser
         if (c == '"')
             return Text();
         if (char.IsAsciiDigit(c) || c == syntax.Decimal && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
-            return (Node?)RowsAt(at, null) ?? Number();
+            return (c == syntax.Decimal ? null : NumberedSheet()) ?? (syntax.ByNumbers ? null : (Node?)RowsAt(at, null)) ?? Number();
         switch (c)
         {
             case '#': return ErrorValue();
@@ -405,8 +441,9 @@ sealed partial class FormulaParser
             throw Error("Unknown error value");
         at += length;
         var named = at;
-        // A reference whose sheet is gone reads #REF!A1: the rest belongs to the lost reference.
-        if (error == CellError.Reference && !alone)
+        // A reference whose sheet is gone reads #REF!A1 in files: the rest belongs to the lost reference. Typed, Excel
+        // refuses it (measured: =#BEZUG!A1 in German, =#REF!R1C1 by numbers).
+        if (error == CellError.Reference && !alone && syntax.Culture == null && !syntax.ByNumbers)
         {
             while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '$' or '_' or '.' || text[at] == ':' && at + 1 < text.Length && (char.IsLetterOrDigit(text[at + 1]) || text[at + 1] == '$')))
                 at++;
@@ -536,44 +573,82 @@ sealed partial class FormulaParser
     }
 
     /// <summary>
-    /// Whether a text can name something (a name, a table): a letter, an underscore or a backslash first, then letters,
-    /// digits, points, underscores, backslashes and question marks, 255 at most; no reference to a cell in either
-    /// notation (A1, R1C1, R, C).
+    /// Whether a text can name something (a name, a table) in a workbook of a culture: a letter, an underscore or a
+    /// backslash first, then letters, digits, points, underscores, backslashes and question marks, 255 at most; no
+    /// reference to a cell in either notation (A1, R1C1, R, C, in German Z1S1, Z, S; see Culture.IsByNumbers) and no
+    /// logical value of the language (measured: a German Excel takes TRUE for a name and refuses WAHR). Refused as well
+    /// are a backslash with one more character (\a, \1; \ and \ab are names), two cells with points between them (A1.B2,
+    /// A1..B2, R1.R1, A1.R1C1), and whatever begins as the prefixes files write do (_xl, _xlx, _xla.b, _xlnm.Print_Area).
     /// </summary>
-    public static bool IsName(string text)
+    public static bool IsName(string text, Culture culture)
     {
-        if (text.Length is 0 or > 255 || !IsNameStart(text[0]))
+        if (text.Length is 0 or > 255 || !IsNameStart(text[0]) || text is ['\\', _] || text.StartsWith("_xl", StringComparison.OrdinalIgnoreCase) || IsCells(text, culture))
             return false;
         foreach (var c in text)
         {
             if (!IsNameChar(c))
                 return false;
         }
-        if (CellRef.TryParse(text, out _))
-            return false;
-        // R, C, R1, C5, RC, R1C1: references where rows and columns are counted.
-        var i = 0;
-        if (text[i] is 'R' or 'r')
-        {
-            i++;
-            while (i < text.Length && char.IsAsciiDigit(text[i]))
-                i++;
-        }
-        if (i < text.Length && text[i] is 'C' or 'c')
-        {
-            i++;
-            while (i < text.Length && char.IsAsciiDigit(text[i]))
-                i++;
-        }
-        return i < text.Length;
+        return !CellRef.TryParse(text, out _) && !culture.IsByNumbers(text) && !culture.IsTrue(text) && !culture.IsFalse(text);
     }
 
     static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';
     // The middle dots of Japanese words are letters to Excel.
     static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' or '\u30FB' or '\uFF65';
 
+    /// <summary>
+    /// Whether a word is a cell, points and a cell, and at most points and more behind them (A1.B2, A1..B2, A1...B2,
+    /// A1..B2..C3): no name can be given like it, and where one stands in a formula in A1, Excel shows it between
+    /// apostrophes (measured; A1..B, A1..B2x and XFE1.x are names like others). With a culture the second cell may be
+    /// one by numbers.
+    /// </summary>
+    internal static bool IsCells(string word, Culture? culture = null)
+    {
+        var point = word.IndexOf('.');
+        if (point <= 0 || !CellRef.TryParse(word.AsSpan(0, point), out _))
+            return false;
+        while (point < word.Length && word[point] == '.')
+            point++;
+        var end = word.IndexOf('.', point);
+        var second = word.AsSpan(point, (end < 0 ? word.Length : end) - point);
+        return CellRef.TryParse(second, out _) || culture?.IsByNumbers(second) == true;
+    }
+
+    /// <summary>
+    /// An area typed with two points for the colon, with blanks around them or without (measured: =A1..B2, =A1 .. B2 and
+    /// =$A$1..B2 are areas, =A1...B2 and =A1..B2x names, and so is what follows a colon, =A1:B2..C3); null where there is none.
+    /// </summary>
+    RefNode? AreaByPoints(SheetPrefix? sheet)
+    {
+        if (at > 0 && text[at - 1] == ':')
+            return null;
+        var i = CellAt(at, out var row1, out var column1, out var rowAbsolute1, out var columnAbsolute1, beforePoints: true);
+        if (i < 0)
+            return null;
+        i = Blanks(i);
+        if (i + 1 >= text.Length || text[i] != '.' || text[i + 1] != '.')
+            return null;
+        i = CellAt(Blanks(i + 2), out var row2, out var column2, out var rowAbsolute2, out var columnAbsolute2);
+        if (i < 0)
+            return null;
+        at = i;
+        var area = Cell(row1, column1, rowAbsolute1, columnAbsolute1, sheet);
+        area.Kind = RefKind.Area;
+        (area.Row2, area.Column2) = (rowAbsolute2 ? row2 : row2 - row, columnAbsolute2 ? column2 : column2 - column);
+        (area.RowAbsolute2, area.ColumnAbsolute2) = (rowAbsolute2, columnAbsolute2);
+        return area;
+
+        int Blanks(int from)
+        {
+            while (from < text.Length && text[from] == ' ')
+                from++;
+            return from;
+        }
+    }
+
     /// <summary>A cell reference at a place: the place behind it, or -1.</summary>
-    int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute, bool points = true)
+    /// <param name="beforePoints">Whether two points may follow it directly.</param>
+    int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute, bool beforePoints = false)
     {
         (cellRow, cellColumn, rowAbsolute, columnAbsolute) = (0, 0, false, false);
         var i = position;
@@ -607,9 +682,10 @@ sealed partial class FormulaParser
         if (i == digits || text[digits] == '0' || line > Grid.Rows)
             return -1;
         cellRow = (int)line - 1;
-        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales.
-        if (i < text.Length && (IsNameChar(text[i]) && !(points && Points(i)) || text[i] is '(' or '!'))
-            return -1;
+        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales; before a parenthesis only where a function has the
+        // name (measured: =A1(1) calls the cell and is #REF!, as a function of the user's named so is).
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] == '!' || text[i] == '(' && IsFunction(position, i)))
+            return beforePoints && text[i] == '.' && i + 1 < text.Length && text[i + 1] == '.' ? i : -1;
         return i;
     }
 
@@ -631,7 +707,7 @@ sealed partial class FormulaParser
         i++;
         if (!ColumnAt(ref i, out var last, out var lastAbsolute))
             return null;
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!' or '$'))
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '!' or '$' || text[i] == '(' && IsFunction(text.LastIndexOf(':', i) + 1, i)))
             return null;
         at = i;
         return new RefNode
@@ -718,7 +794,7 @@ sealed partial class FormulaParser
         if (!(cellNames && CellAt(at, out _, out _, out var fixedRow, out var fixedColumn) >= 0 && !fixedRow && !fixedColumn) && After(null) is { } reference)
             return reference;
         if (text[at] == '$')
-            return (Node?)RowsAt(at, null) ?? FixedName() ?? throw Error("'$' is not followed by a reference");
+            return (syntax.ByNumbers ? null : (Node?)RowsAt(at, null)) ?? FixedName() ?? throw Error("'$' is not followed by a reference");
         var start = at;
         while (at < text.Length && IsNameChar(text[at]))
             at++;
@@ -728,28 +804,35 @@ sealed partial class FormulaParser
             switch (text[at])
             {
                 case '!':
+                    Unquoted(word);
                     at++;
-                    var single = new SheetPrefix(word, null, word, null);
-                    return After(single) ?? NameAfter(single);
+                    return Behind(new SheetPrefix(Sheets(word, null), null, word, null));
                 case ':':
-                    // A range of sheets, Sheet1:Sheet3!A1.
+                    // A range of sheets, Sheet1:Sheet3!A1. Typed, a second name that begins with a digit makes none: the first
+                    // is a name then (measured: =SUM(Data:2024!A1) is =SUM(Data:'2024'!A1) and #NAME?).
                     var end = at + 1;
                     while (end < text.Length && IsNameChar(text[end]))
                         end++;
-                    if (end > at + 1 && end < text.Length && text[end] == '!')
+                    if (end > at + 1 && end < text.Length && text[end] == '!' && (syntax == Syntax.File || !char.IsAsciiDigit(text[at + 1])))
                     {
+                        Unquoted(word);
                         var last = text[(at + 1)..end];
                         at = end + 1;
-                        var prefix = new SheetPrefix(text[start..end], null, word, last);
-                        return After(prefix) ?? NameAfter(prefix);
+                        return Behind(new SheetPrefix(Sheets(word, last), null, word, last));
                     }
                     break;
                 case '(':
                     at++;
                     var arguments = Arguments(out var close, out var gaps);
+                    // One of nobody's typed by numbers may have a cell's name too: =FOO1(2) is ='FOO1'(2) in A1 (measured).
                     var called = Called(word);
-                    cellGiven |= !cellNames && GivesCell(called, arguments);
-                    return new FunctionNode(called, arguments, close) { Gaps = gaps };
+                    if (!cellNames && GivesCell(called, arguments))
+                    {
+                        if (syntax.Culture != null || syntax.ByNumbers)
+                            throw Error("A cell gives no name");
+                        cellGiven = true;
+                    }
+                    return new FunctionNode(Calc.Functions.Find(called) != null ? called : Stored(called), arguments, close) { Gaps = gaps };
                 case '[':
                     return new TableRefNode(word, Specifier(Brackets()));
             }
@@ -758,19 +841,40 @@ sealed partial class FormulaParser
             return new LogicalNode(true, syntax.Culture == null ? word : "TRUE");
         if (syntax.Same(word, syntax.Culture?.FalseText ?? "FALSE"))
             return new LogicalNode(false, syntax.Culture == null ? word : "FALSE");
-        return new NameNode(null, word);
+        return new NameNode(null, Stored(word));
     }
 
-    /// <summary>Whether LET or LAMBDA gives a name that is a cell's: LET(x1,1,x1+1), LAMBDA([x1],1).</summary>
-    static bool GivesCell(string function, Node[] arguments)
+    /// <summary>
+    /// A name as the parts keep it: one typed by numbers that reads as a cell in A1 (=A1 is a name there) with the
+    /// prefix files write before it, _xlnm.A1 (measured). So with a name that is a logical value in English and none in
+    /// the language typed in (=TRUE in German, shown as ='TRUE' in English): Excel itself writes 'TRUE' for it and does
+    /// not open the file again; _xlnm.TRUE it opens and reads as the name.
+    /// </summary>
+    string Stored(string name) => syntax.ByNumbers && CellRef.TryParse(name, out _) || syntax != Syntax.File && IsLogical(name) ? CellPrefix + name : name;
+
+    /// <summary>What files write before a name that would read as a cell or a logical value.</summary>
+    internal const string CellPrefix = "_xlnm.";
+
+    /// <summary>Whether a word is a logical value in the file's words.</summary>
+    internal static bool IsLogical(ReadOnlySpan<char> word) => word.Equals("TRUE", StringComparison.OrdinalIgnoreCase) || word.Equals("FALSE", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether LET or LAMBDA gives a name that is a cell's: LET(x1,1,x1+1), LAMBDA([x1],1). A formula in A1 that does, typed
+    /// or given by a program, Excel refuses and reads by numbers instead, where A1 is a name and every other cell of it
+    /// one too (measured: =LET(x1,1,x1+A1)+B1 is =LET(x1,1,x1+'A1')+'B1', kept as LET(_xlpm.x1,1,_xlpm.x1+_xlnm.A1)+_xlnm.B1,
+    /// and #NAME?, and in =LET(x1,1,x1+r1) stands the first row). By numbers it is refused where the name is a row or a
+    /// column in the letters of the language: =LET(r1,1,r1) in English, =LET(z1;1;z1) in German, which takes r1, as English
+    /// does z1.
+    /// </summary>
+    bool GivesCell(string function, Node[] arguments)
     {
         var step = function.EndsWith("LET", StringComparison.OrdinalIgnoreCase) ? 2 : function.EndsWith("LAMBDA", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         if (step == 0 || Calc.Functions.Plain(function).Length != (step == 2 ? 3 : 6))
             return false;
         for (var i = 0; i < arguments.Length - 1; i += step)
         {
-            if (arguments[i] is RefNode { Sheet: null, Kind: RefKind.Cell, RowAbsolute1: false, ColumnAbsolute1: false }
-                || arguments[i] is TableRefNode { Table: null or "", Specifier: ['[', .. var inner, ']'] } && CellRef.TryParse(inner, out _))
+            if (arguments[i] is RefNode { Sheet: null } cell && (syntax.ByNumbers || cell is { Kind: RefKind.Cell, RowAbsolute1: false, ColumnAbsolute1: false })
+                || arguments[i] is TableRefNode { Table: null or "", Specifier: ['[', .. var inner, ']'] } && (syntax.ByNumbers ? syntax.Letters.ReadsByNumbers(inner) : CellRef.TryParse(inner, out _)))
                 return true;
         }
         return false;
@@ -779,16 +883,19 @@ sealed partial class FormulaParser
     /// <summary>A reference at the current place, as it stands alone or after a sheet's exclamation mark: a cell, an area, columns, rows; null for anything else.</summary>
     Node? After(SheetPrefix? sheet)
     {
+        if (syntax.ByNumbers)
+            return ByNumbers(sheet);
+        if (points && AreaByPoints(sheet) is { } area)
+            return area;
         var end = CellAt(at, out var cellRow, out var cellColumn, out var rowAbsolute, out var columnAbsolute);
         if (end >= 0)
         {
             at = end;
             var cell = Cell(cellRow, cellColumn, rowAbsolute, columnAbsolute, sheet);
             // After a sheet the area belongs to it as a whole: Sheet1!A1:B2.
-            var join = at < text.Length && text[at] == ':' ? 1 : sheet != null && Points(at) ? 2 : 0;
-            if (sheet != null && join > 0)
+            if (sheet != null && at < text.Length && text[at] == ':')
             {
-                var second = CellAt(at + join, out var lastRow, out var lastColumn, out var lastRowAbsolute, out var lastColumnAbsolute);
+                var second = CellAt(at + 1, out var lastRow, out var lastColumn, out var lastRowAbsolute, out var lastColumnAbsolute);
                 if (second >= 0)
                 {
                     at = second;
@@ -829,6 +936,9 @@ sealed partial class FormulaParser
         if (at == start)
             throw Error("A sheet's name is followed by no reference");
         var name = text[start..at];
+        // =Data!WAHR is refused in German, =Data!TRUE in English (measured).
+        if (syntax.Culture is { } culture && (culture.IsTrue(name) || culture.IsFalse(name)))
+            throw Error("A sheet's name is followed by a logical value");
         if (at < text.Length && text[at] == '(')
         {
             // A function of a sheet's or another workbook's: a name that holds a LAMBDA, or a macro.
@@ -836,22 +946,23 @@ sealed partial class FormulaParser
             var arguments = Arguments(out var close, out var gaps);
             return new FunctionNode(sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
         }
-        // A table of another workbook: [1]!Sales[Amount].
-        if (at < text.Length && text[at] == '[')
+        // A table of another workbook: [1]!Sales[Amount], Rates.xlsx!Sales[Amount]; behind a sheet of this one it would be
+        // cells by numbers (Two!RC[1]), which are not read here.
+        if (at < text.Length && text[at] == '[' && (sheet.Book != null || sheet.First?.AsSpan().IndexOfAny(".\\/") >= 0))
             return new TableRefNode(sheet.Text + "!" + name, Specifier(Brackets()));
-        return new NameNode(sheet, name);
+        return new NameNode(sheet, Stored(name));
     }
 
     /// <summary>
-    /// A name between apostrophes at the current place of a typed formula, and where it ends: one that would be a cell
-    /// without them, or rows or columns by their numbers in the culture's letters (measured: a name z is shown as ='z' in
-    /// German, what is left of a cell beside a name of LET's that is one too, as =LET(x1;1;x1+'A1')); null for others.
+    /// A name between apostrophes at the current place of a typed formula, and where it ends: one that would be rows or
+    /// columns by their numbers in the culture's letters without them (measured: a name z is shown as ='z' in German);
+    /// null for others. Whether it is taken depends on the workbook (see <see cref="TypedFormula"/>).
     /// </summary>
     string? QuotedName(out int end)
     {
         end = text.IndexOf('\'', at + 1) + 1;
         return syntax.Culture is { } culture && end > at + 2 && (end == text.Length || text[end] is not ('\'' or '!'))
-               && text[(at + 1)..(end - 1)] is var name && culture.NeedsQuotes(name) ? name : null;
+               && text[(at + 1)..(end - 1)] is var name && culture.ReadsByNumbers(name) ? name : null;
     }
 
     /// <summary>A name that stood between apostrophes, or a call of the LAMBDA it holds.</summary>
@@ -861,7 +972,7 @@ sealed partial class FormulaParser
             return new NameNode(sheet, name) { Quoted = true };
         at++;
         var arguments = Arguments(out var close, out var gaps);
-        return new FunctionNode(sheet == null ? name : sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
+        return new FunctionNode(sheet == null ? name : sheet.Text + "!" + name, arguments, close) { Gaps = gaps, Quoted = true };
     }
 
     /// <summary>A sheet's name between quotes, with the reference after its exclamation mark; or a name that needs them.</summary>
@@ -893,8 +1004,7 @@ sealed partial class FormulaParser
         if (at >= text.Length || text[at] != '!')
             throw Error("A quoted name is followed by no exclamation mark");
         at++;
-        var prefix = Prefix(written, name.ToString());
-        return After(prefix) ?? NameAfter(prefix);
+        return Behind(Prefix(written, name.ToString()));
     }
 
     /// <summary>The parts of what stands before an exclamation mark, without its quotes: a workbook between brackets, a sheet or two.</summary>
@@ -959,8 +1069,7 @@ sealed partial class FormulaParser
             {
                 var written = text[start..end];
                 at = end + 1;
-                var prefix = Prefix(written, written);
-                return After(prefix) ?? NameAfter(prefix);
+                return Behind(Prefix(written, written));
             }
         }
         return new TableRefNode(null, Specifier(Brackets()));

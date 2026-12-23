@@ -143,19 +143,26 @@ sealed partial class Evaluator
                     lifts |= several;
                     return several;
                 }
-            case BinaryNode { Op: BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect } join:
-                {
-                    var left = Pass(join.Left, 'F', state, false);
-                    var right = Pass(join.Right, 'F', state, false);
-                    // The cells two ranges share are one cell where either is one.
-                    return join.Op != BinaryOp.Intersect || left && right;
-                }
             case BinaryNode binary:
                 {
-                    var left = Pass(binary.Left, 'v', state, false);
-                    var right = Pass(binary.Right, 'v', state, false);
-                    lifts |= left || right;
-                    return left || right;
+                    // Down the left side as it is calculated (see Binary).
+                    var (from, outer, cls) = (chain.Count, nested, binary.Joins ? 'F' : 'v');
+                    for (var next = binary; next != null; next = Below(next))
+                        chain.Add(next);
+                    if (chain.Count > from + 1)
+                        nested |= binary.Joins || state != State.Scalar;
+                    var several = Pass(chain[^1].Left, cls, state, false);
+                    for (var i = chain.Count - 1; i >= from; i--)
+                    {
+                        if (i == from)
+                            nested = outer;
+                        var right = Pass(chain[i].Right, cls, state, false);
+                        // The cells two ranges share are one cell where either is one.
+                        several = !binary.Joins ? several || right : chain[i].Op != BinaryOp.Intersect || several && right;
+                        lifts |= !binary.Joins && several;
+                    }
+                    chain.RemoveRange(from, chain.Count - from);
+                    return several;
                 }
             case FunctionNode function:
                 return Shape(function, state);

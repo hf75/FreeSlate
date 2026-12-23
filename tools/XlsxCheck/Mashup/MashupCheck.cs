@@ -91,6 +91,8 @@ static class MashupCheck
     /// <summary>What gives the answer the engine has for a question, written by the same function as Excel's.</summary>
     static Func<MashupQuestions.Question, string> Describer(MashupQuestions questions, DateTime when)
     {
+        if (questions.Queries.Count > 0)
+            return OfQueries(questions, when);
         var query = $"let\n    Describe = {MashupQuestions.Describe},\n    Names = #shared{questions.Named}\nin\n    (question as text) => Describe(() => Expression.Evaluate(question, Names), question, false)";
         return question =>
         {
@@ -115,4 +117,36 @@ static class MashupCheck
             }
         };
     }
+
+    /// <summary>The same for questions that are queries: all stand in one section, as those of a workbook do.</summary>
+    static Func<MashupQuestions.Question, string> OfQueries(MashupQuestions questions, DateTime when) => question =>
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        try
+        {
+            var section = new MashupSection();
+            foreach (var (name, text) in questions.Queries.Prepend(("Answers", questions.Query([question]))).Append((MashupQuestions.NameOf(0), question.Text)))
+            {
+                try
+                {
+                    section.Add(name, text);
+                }
+                catch (FreeSlate.Mashup.Syntax.MashupSyntaxException)
+                {
+                    section.Add(name, MashupQuestions.Refused);
+                }
+            }
+            var engine = new MashupEngine(new Asked(when), limit.Token);
+            engine.Load(section);
+            return ((MText)((MTable)engine.ValueOf("Answers")).At(0)!["v"]).Text;
+        }
+        catch (MException error)
+        {
+            return $"broken: {error.Message} | {error.Detail}";
+        }
+        catch (OperationCanceledException)
+        {
+            return "took too long";
+        }
+    };
 }
