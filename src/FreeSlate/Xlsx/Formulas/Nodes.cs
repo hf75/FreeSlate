@@ -120,6 +120,12 @@ sealed class CallNode(Node target, Node[] arguments, string closeSpace) : Node
     public string[]? Gaps;
 }
 
+/// <summary>What is shown in place of a part and is none itself: the value it came to, where a formula is looked at step by step.</summary>
+sealed class ShownNode(string text) : Node
+{
+    public readonly string Text = text;
+}
+
 /// <summary>
 /// What stands before the exclamation mark of a reference: a sheet, a range of sheets (Sheet1:Sheet3), and before them
 /// a workbook, which files name by its number among the external links ([1]).

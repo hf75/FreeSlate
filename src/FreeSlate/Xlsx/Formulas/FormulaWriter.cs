@@ -135,6 +135,9 @@ static partial class FormulaWriter
                 break;
             case MissingNode:
                 break;
+            case ShownNode instead:
+                text.Append(instead.Text);
+                break;
             case FunctionNode function:
                 if (shown != null && function.Arguments.Length == 1 && Calc.Functions.Plain(function.Name) is var plain
                     && (plain.Equals("SINGLE", StringComparison.OrdinalIgnoreCase) || plain.Equals("ANCHORARRAY", StringComparison.OrdinalIgnoreCase)))
@@ -213,8 +216,11 @@ static partial class FormulaWriter
     static void Number(StringBuilder text, double value, string written, Culture shown)
     {
         _ = written;
-        text.Append(shown.General(value, 21));
+        text.Append(Number(value, shown));
     }
+
+    /// <summary>A number as a formula shows it.</summary>
+    public static string Number(double value, Culture shown) => shown.General(value, 21);
 
     /// <summary>
     /// A reference into a table as Excel shows it: the words for the table's parts in the culture's language, the
