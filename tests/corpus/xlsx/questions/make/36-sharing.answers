@@ -1,0 +1,26 @@
+# Excel 16.0.20625
+== nothing said	81B34DBA3D5D
+sheet 1 Own
+== reading recommended	27011BE57EA6
+sheet 1 Own
+sharing readOnlyRecommended=1
+security 2
+== recommended and no more	FD04D16E6037
+sheet 1 Own
+== writing for those who know the password	35883ED59441
+sheet 1 Own
+sharing algorithmName=SHA-512 hashValue saltValue spinCount=100000 userName
+== both	3468011B1F11
+sheet 1 Own
+sharing algorithmName=SHA-512 hashValue readOnlyRecommended=1 saltValue spinCount=100000 userName
+security 2
+== the password taken away	00036EA4E40A
+sheet 1 Own
+sharing readOnlyRecommended=1
+security 2
+== final	0ADF111D40C1
+sheet 1 Own
+property contentStatus=Endgültig
+own property _MarkAsFinal bool=true
+== final no more	CB5A297B5363
+sheet 1 Own

@@ -1,0 +1,55 @@
+# Formulas of rules: other sheets, names, references that move, results that are no logical values, errors, comparisons.
+sheet Other
+A1 = [[1,"a"],[5,"b"],[3,"c"],[7,"d"]]
+name Limit = =Other!$A$3
+name Names = =Other!$B$1:$B$2
+sheet Rules
+A1 = [[2,2,"b",2,2,2],[4,4,"x",4,4,4],[6,6,"A",6,6,6],[8,8,null,8,8,8]]
+make condition A1:A4 formula "=A1>Other!A1" fill=#FFFF00
+make condition B1:B4 formula "=B1>Limit" fill=#FFFF00
+make condition C1:C4 formula "=COUNTIF(Names,C1)>0" fill=#FFFF00
+make condition D1:D4 formula "=SUM(Other!$A$1:$A$4)>$D1*2" fill=#FFFF00
+make condition E1:E4 cell greaterThan "=Other!$A$2" fill=#FFFF00
+make condition F1:F4 cell between "=Other!$A$1" "=Other!$A$2" fill=#FFFF00
+?looks A1:F4
+sheet Results
+A1 = [[1,1,1,1,1,1,1],[0,0,0,0,0,0,0],[-1,-1,-1,-1,-1,-1,-1],["x","x","x","x","x","x","x"],[null,null,null,null,null,null,null]]
+make condition A1:A5 formula "=A1" fill=#FFFF00
+make condition B1:B5 formula "=1/B1>0" fill=#FFFF00
+make condition C1:C5 formula "=""TRUE""" fill=#FFFF00
+make condition D1:D5 formula "=IF(D1=1,""x"",TRUE)" fill=#FFFF00
+make condition E1:E5 formula "=ROW()=3" fill=#FFFF00
+make condition F1:F5 formula "=INDIRECT(""F""&ROW())=0" fill=#FFFF00
+make condition G1:G5 formula "=OFFSET(G1,0,0)=""""" fill=#FFFF00
+?looks A1:G5
+sheet Compare
+A1 = [[1,1,1,1,1,1,1],["1","1","1","1","1","1","1"],["b","b","b","b","b","b","b"],[true,true,true,true,true,true,true],[null,null,null,null,null,null,null],["#N/A","#N/A","#N/A","#N/A","#N/A","#N/A","#N/A"],["B","B","B","B","B","B","B"],[0,0,0,0,0,0,0]]
+make condition A1:A8 cell equal 1 fill=#FFFF00
+make condition B1:B8 cell greaterThan 0 fill=#FFFF00
+make condition C1:C8 cell equal "b" fill=#FFFF00
+make condition D1:D8 cell notEqual 1 fill=#FFFF00
+make condition E1:E8 cell lessThan 1 fill=#FFFF00
+make condition F1:F8 cell between 2 0 fill=#FFFF00
+make condition G1:G8 cell notBetween 0 1 fill=#FFFF00
+?looks A1:G8
+sheet Texts
+A1 = [["abc","abc","abc","abc","abc","abc"],["ABC","ABC","ABC","ABC","ABC","ABC"],["a*c","a*c","a*c","a*c","a*c","a*c"],[12,12,12,12,12,12],[null,null,null,null,null,null],[" "," "," "," "," "," "],["#N/A","#N/A","#N/A","#N/A","#N/A","#N/A"],["xabc","xabc","xabc","xabc","xabc","xabc"]]
+make condition A1:A8 text contains "abc" fill=#FFFF00
+make condition B1:B8 text notContains "abc" fill=#FFFF00
+make condition C1:C8 text begins "a" fill=#FFFF00
+make condition D1:D8 text ends "c" fill=#FFFF00
+make condition E1:E8 text contains "a*c" fill=#FFFF00
+make condition F1:F8 blanks fill=#FFFF00
+make condition F1:F8 errors fill=#FF0000
+make condition F1:F8 noerrors color=#0000FF
+?looks A1:F8
+sheet Order
+A1 = [[1,1,1],[2,2,2],[3,3,3],[4,4,4]]
+make condition A1:A4 cell greaterThan 1 fill=#FFFF00
+make condition A1:A4 cell greaterThan 2 fill=#00FF00 bold=1
+make condition B1:B4 cell greaterThan 1 fill=#FFFF00 stop=1
+make condition B1:B4 cell greaterThan 2 fill=#00FF00 bold=1
+make condition C1:C4 cell greaterThan 2 fill=#00FF00 bold=1
+make condition C1:C4 cell greaterThan 3 color=#FF0000 first=1
+make format A1:C4 italic=1
+?looks A1:C4

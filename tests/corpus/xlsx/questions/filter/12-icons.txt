@@ -1,0 +1,110 @@
+# Filters by the icons of conditional formats: sets by their thresholds, reversed, icons picked from several sets,
+# several rules over one another, the sets that came with Excel 2010, cells without an icon, the same picture in
+# another set, a filter applied anew after a value changed.
+sheet Icons
+A1 = [["n","arrows","reversed","picked","two","triangles","two nones","stop","five"]]
+A2 = [[1,10,10,10,10,10,10,10,10],[2,2,2,2,2,2,2,2,2],[3,7,7,7,7,7,7,7,7],[4,"x",12,12,12,12,12,12,12],[5,null,4,4,4,4,4,4,4],[6,"#DIV/0!",9,9,9,9,9,9,9],[7,1,1,1,1,1,1,1,1],[8,6,6,6,6,6,6,6,6],[9,11,11,11,11,11,11,11,11],[10,3,3,3,3,3,3,3,3],[11,8,8,8,8,8,8,8,8],[12,0,0,0,0,0,0,0,0]]
+make condition B2:B13 icons 3Arrows
+make condition C2:C13 icons 5Rating reverse=1
+make condition D2:D13 icons 3Arrows pick=none,3Triangles:2,3Arrows:3
+make condition E2:E13 icons 3Flags
+make condition E2:E8 icons 5Boxes first=1
+make condition F2:F13 icons 3Triangles
+make condition G2:G13 icons 3Arrows
+make condition G2:G13 icons 3Signs first=1 pick=none,3Signs:2,none
+make condition H2:H13 icons 3Arrows
+make condition H2:H13 cell greaterThan 6 stop=1 first=1 fill=#FFFF00
+make condition I2:I13 icons 5Arrows
+A1:I13 filter 2 icon 3Arrows 1
+?markup
+A1:I13 filter 2 icon 3Arrows 2
+?markup
+A1:I13 filter 2 icon 3Arrows 3
+?markup
+A1:I13 filter 2 noicon
+?markup
+A1:I13 filter 2 icon 3Flags 1
+?markup
+A1:I13 filter 2 icon 5Arrows 5
+?markup
+A1:I13 filter 2
+A1:I13 filter 3 icon 5Rating 1
+?markup
+A1:I13 filter 3 icon 5Rating 2
+?markup
+A1:I13 filter 3 icon 5Rating 5
+?markup
+A1:I13 filter 3 icon 4Rating 1
+?markup
+A1:I13 filter 3
+A1:I13 filter 4 icon 3Arrows 3
+?markup
+A1:I13 filter 4 icon 3Triangles 2
+?markup
+A1:I13 filter 4 icon 3Arrows 1
+?markup
+A1:I13 filter 4 noicon
+?markup
+A1:I13 filter 4
+A1:I13 filter 5 icon 5Boxes 1
+?markup
+A1:I13 filter 5 icon 5Boxes 5
+?markup
+A1:I13 filter 5 icon 3Flags 1
+?markup
+A1:I13 filter 5 icon 3Flags 3
+?markup
+A1:I13 filter 5
+A1:I13 filter 6 icon 3Triangles 2
+?markup
+A1:I13 filter 6
+A1:I13 filter 7 icon 3Arrows 1
+?markup
+A1:I13 filter 7 icon 3Signs 2
+?markup
+A1:I13 filter 7 noicon
+?markup
+A1:I13 filter 7
+A1:I13 filter 8 icon 3Arrows 1
+?markup
+A1:I13 filter 8 icon 3Arrows 3
+?markup
+A1:I13 filter 8 noicon
+?markup
+A1:I13 filter 8
+A1:I13 filter 9 icon 5Arrows 2
+?markup
+A1:I13 filter 9 icon 4Arrows 2
+?markup
+A1:I13 filter 9 icon 3Arrows 2
+?markup
+A1:I13 filter 9 icon 3Arrows 1
+?markup
+A1:I13 filter 9
+A1:I13 filter 1 noicon
+?markup
+A1:I13 filter 1 icon 3Arrows 1
+?markup
+A1:I13 filter 1
+A1:I13 filter 2 icon 3Arrows 3
+B2 = 0
+B3 = 10
+reapply
+?markup
+A1:I13 filter 5 icon 3Flags 3
+?markup
+unfilter
+?markup
+sheet Table
+A1 = [["n","m"],[1,5],[2,6],[3,7],[4,1],[5,2]]
+make condition B2:B6 icons 3TrafficLights1
+make condition A2:A6 icons 3Stars
+table Icons = A1:B6
+Icons filter 2 icon 3TrafficLights1 1
+?tables
+Icons filter 1 icon 3Stars 3
+?tables
+Icons filter 1 noicon
+?tables
+showall Icons
+?tables

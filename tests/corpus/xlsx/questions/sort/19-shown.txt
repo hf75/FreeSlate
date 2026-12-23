@@ -1,0 +1,38 @@
+# Sorts by colors that cells show but do not have themselves: of conditional formats, color scales, table styles and
+# number formats.
+sheet Shown
+A1 = [["n","rule","own and rule","scale","ink","number"]]
+A2 = [[1,1,1,1,1,1],[2,2,2,2,2,-2],[3,3,3,3,3,3],[4,4,4,4,4,-4],[5,5,5,5,5,0],[6,"t","t","t","t","t"],[7,null,null,null,null,null]]
+make condition B2:B8 cell greaterThan 3 fill=#FFFF00
+make format C2:C4 fill=#FF0000 color=#0000FF
+make condition C3:C6 cell greaterThan 2 fill=#00FF00
+make condition D2:D8 scale min:#FF0000 max:#0000FF
+make condition E2:E8 cell greaterThan 3 color=#FF0000 bold=1
+make format F2:F8 number="0;[Red]-0"
+A1:F8 sort B fill FFFF00 ; header
+?cells A2:A8
+?markup
+A1:F8 sort A ; header
+A1:F8 sort C fill FF0000 ; header
+?cells A2:A8
+A1:F8 sort A ; header
+A1:F8 sort C fill 00FF00 ; header
+?cells A2:A8
+A1:F8 sort A ; header
+A1:F8 sort D fill 0000FF ; header
+?cells A2:A8
+A1:F8 sort A ; header
+A1:F8 sort E font FF0000 ; header
+?cells A2:A8
+A1:F8 sort A ; header
+A1:F8 sort F font FF0000 ; header
+?cells A2:A8
+sheet Styled
+A1 = [["n","m"],[1,5],[2,6],[3,7],[4,1],[5,2]]
+table Styled = A1:B6
+Styled sort A fill C0E6F5 desc
+?cells A2:A6
+Styled sort A fill DCE6F1 desc
+?cells A2:A6
+Styled sort A desc
+?cells A2:A6

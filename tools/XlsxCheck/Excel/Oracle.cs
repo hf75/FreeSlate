@@ -336,6 +336,13 @@ public static partial class Oracle
                         case StepKind.Operation:
                             Operate(book, sheet, step, refusedOperations);
                             break;
+                        case StepKind.Make:
+                            MakeStep(app, book, sheet, step, refusedOperations);
+                            break;
+                        case StepKind.Question when step.Mode == QuestionMode.Looks:
+                            excel.WaitReady();
+                            answers[step.Line] = Looks(step, sheet, refusedOperations);
+                            break;
                         case StepKind.Question when step.Mode == QuestionMode.Cells:
                             excel.WaitReady();
                             answers[step.Line] = Cells(step, sheet, refusedOperations);
