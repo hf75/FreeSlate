@@ -1,0 +1,522 @@
+# hash=665DAED1DCE55D2B excel=16.0.20625 asked=2026-12-23
+== Default_Ops
+I-12
+I-13
+B-1
+B0
+B-1
+B-1
+B-1
+I12
+B-1
+I13
+I13
+$12x
+I13
+I144
+D144
+I2
+B-1
+B0
+== Default_OpsTyped
+L-12
+L-13
+B-1
+B0
+B-1
+B-1
+B-1
+L12
+B-1
+L13
+L13
+$12x
+L13
+L144
+D144
+L2
+B-1
+B0
+== Function_1
+L2
+== Function_2
+$C
+== Function_3
+I12
+== Function_4
+$1
+== Function_5
+$2
+== Function_6
+I12
+== Function_7
+I12
+== Function_8
+I1
+== Function_9
+$12
+== Function_10
+L12
+== Function_11
+B-1
+== Function_12
+I12
+== Function_13
+$Deft
+== Function_14
+L2
+== Function_15
+B-1
+== Function_16
+B0
+== Function_17
+L9
+== Function_18
+B0
+== Function_19
+B0
+== Function_20
+B0
+== Function_21
+B0
+== Function_22
+B0
+== Function_23
+B-1
+== Function_24
+B0
+== Function_25
+D12
+== Function_26
+$ 12
+== Function_27
+I49
+== Function_28
+$12
+== Function_29
+$12,0
+== Function_30
+I12
+== Function_31
+$12-1
+== Function_32
+I12
+== Function_33
+I12
+== Function_34
+I12
+== Function_35
+$\x0C\x0C
+== Function_36
+$            |
+== Function_37
+T12
+== Function_38
+err 12
+== Function_39
+E438
+== Function_40
+B0
+== Function_41
+B0
+== Function_42
+$Thing
+== Default_Kinds
+B-1
+B-1
+B-1
+L0
+B-1
+L1
+B-1
+L8204
+$Deft
+B-1
+L10
+== Default_Loops
+I12
+I24
+I13
+$12
+L12
+$a12
+$same
+$same
+L12
+L13
+== Default_Let
+$$letDeft/0
+$$letDeft/0
+$$letDeft/0
+$$letThing/0
+$$letInteger/0
+$$setDeft/0
+$$letDeft/0
+$$letDeft/0
+$$letDeft/0
+$$letThing/0
+$$letInteger/0
+$$setDeft/0
+$$let12/0
+$$let12/0
+$$let12/0
+$$/438
+$$let12/0
+$$let12/0
+$$/13
+I12
+I12
+E438
+Deft
+I7
+I12
+I12
+E438
+Deft
+I8
+I12
+$$letDeft/0
+$$letDeft/0
+$$/450
+$$/450
+$$/450
+I6
+E438
+E438
+$$letDeft/0
+$$letThing/0
+$$letInteger/0
+$$setDeft/0
+$$letDeft/0
+$$letThing/0
+$$setDeft/0
+I12
+E438
+Thing
+== Default_SetLet
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Default_LetRead1
+E91
+== Default_LetRead2
+I5
+== Default_LetRead3
+L3
+== Default_LenOf
+L2
+== ByRef_1
+$changed
+$Deft
+== ByRef_2
+I77
+$Deft
+== ByRef_3
+$Deft
+$changed
+== ByRef_4
+$String
+== ByRef_5
+E438
+== ByRef_6
+L77
+$DeftL
+== ByRef_7
+E13
+$DeftL
+== ByRef_8
+E91
+== ByRef_9
+$Thing
+== ByRef_10
+$Thing
+== ByRef_11
+$Deft
+$Variant()
+== ByRef_12
+$Deft
+I1
+== ByRef_13
+$Integer
+== ByRef_14
+L1
+== Text_Same
+I0
+I0
+I0
+I0
+I0
+I0
+I0
+I1
+I1
+I1
+I0
+I0
+I0
+I0
+I-1
+I1
+I1
+I1
+I1
+I1
+I1
+I1
+I0
+I0
+I1
+I1
+I1
+I1
+I1
+I1
+I1
+I0
+I1
+I1
+== Late_Kinds
+E451
+E450
+E450
+E450
+E450
+I0
+E450
+I6
+E451
+Variant()[I5;I6;I7]
+Empty
+E451
+E450
+E450
+E438
+L5
+L5
+E438
+E450
+E438
+Thing
+E451
+Empty
+I0
+I7
+Empty
+I0
+$5=6
+$5=6
+$Integer
+E450
+$Error
+E448
+E438
+E438
+E438
+E448
+E448
+E450
+L12
+E13
+E449
+E449
+E450
+E449
+E13
+E13
+L22
+I0
+E451
+E451
+E450
+E424
+E424
+E451
+E451
+E451
+$Variant()
+I0
+I5
+E451
+I12
+I8
+E451
+E438
+E438
+E438
+E438
+E438
+== Late_Variant
+E424
+E424
+E91
+E424
+E424
+E424
+E13
+E13
+E13
+E13
+E91
+I2
+E9
+E9
+E9
+E9
+I7
+I3
+I0
+L5
+L7
+E438
+E451
+I5
+== Set_From
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+E13
+== Set_Odd1
+E13
+== Set_Odd2
+E13
+== Set_Odd3
+E13
+== Set_Odd4
+E13
+== Set_Odd5
+E13
+== Set_Odd6
+E13
+== Set_Odd7
+E13
+== Set_Odd8
+E13
+== Set_Odd9
+E13
+== Set_Typed
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E424
+E13
+== Order_Library
+$bc
+$bc
+$bc
+T37289
+$12
+L2
+L2
+L2
+L2
+$aabab
+L131586
+$12
+L2
+L2
+$02
+$2bcdefgh
+$2-2
+$2,2,2
+$2,2,2
+$2,2,2
+$2,2,2
+$2,2,2
+$1,2,2
+L2
+L2
+L2
+$02
+$01
+$2,2,2
+D0,67
+$2,2,2
+$2,2,2
+$2,2,2
+$bc
+I0
+== Order_Errors
+E13
+E11
+E13
+E13
+E11
+E13
+E13
+E11
+E13
+E13
+E11
+E13
+E13
+E13
+E5
+E5
+E11
+E13
+E13
+E11
+E11
+E11
+E13
+E11
+E11
+E13
+E11
+E13
+E11
+E5
+E11

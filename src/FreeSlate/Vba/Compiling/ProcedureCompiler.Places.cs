@@ -47,10 +47,13 @@ struct Place(PlaceKind kind, DataType type, int a = 0, int b = 0, int c = 0)
     public VariableSymbol? Variable;
     public CallTarget? Call;
 
-    /// <summary>For a value: whether it is nobody else's, so an array in it need not be copied.</summary>
-    public bool IsFresh;
+    /// <summary>For a value: whether it was made just now, and whether an array in it may be an object's all the same (see <see cref="Operand"/>).</summary>
+    public bool IsFresh, IsKept;
 
-    public static Place Of(Operand value) => new(PlaceKind.Value, value.Type, value.Slot) { IsFresh = value.IsFresh };
+    /// <summary>Whether it is a constant of a library.</summary>
+    public bool IsConstant;
+
+    public static Place Of(Operand value) => new(PlaceKind.Value, value.Type, value.Slot) { IsFresh = value.IsFresh, IsKept = value.IsKept };
 }
 
 /// <summary>Something that is called: a procedure of the program, a member of the host's, a name looked up when the program runs.</summary>
@@ -154,10 +157,12 @@ sealed partial class ProcedureCompiler
             case VariableSymbol variable:
                 return LocateVariable(variable);
             case ConstantSymbol constant:
-                program.Evaluate(constant, FindLocalConstant);
+                program.Evaluate(constant, FindLocal);
+                CheckSign(place, constant.Type);
                 return Place.Of(Constant(constant.Value, constant.Type));
             case VbaValue value:
-                return Place.Of(Constant(value));
+                CheckSign(place, DataType.Of(value.kind));
+                return Place.Of(Constant(value)) with { IsConstant = true };
             case ProcedureGroup group:
                 return Called(new CallTarget(place) { Group = group, Object = group.Module!.IsStandard || group.Module.IsDocument ? null : Me(place) });
             case DeclareSymbol declare:
@@ -165,9 +170,17 @@ sealed partial class ProcedureCompiler
             case GlobalMember global:
                 return Called(new CallTarget(place) { Member = global.Member, Library = global.Library });
             case VbaTypeMember { DeclaringType.IsModule: true } function:
-                // "Left$" is a function of its own beside "Left": one that gives a text.
-                if (suffix == '$' && function.DeclaringType.Library?.FindFunction(function.Name + "$") is { } text)
-                    function = text;
+                // "Left$" is a function of its own beside "Left": one that gives a text. "Left%" is none.
+                if (suffix != '\0' && function.DeclaringType.Library?.FindFunction(function.Name + "$") is { } text)
+                {
+                    if (suffix == '$')
+                        function = text;
+                    else if (!TakesAnySign(function.Name))
+                    {
+                        Note(isCalled ? VbaErrorCode.ProcedureNotDefined : VbaErrorCode.VariableNotDefined, place, name + suffix);
+                        return Nowhere;
+                    }
+                }
                 return Called(new CallTarget(place) { Member = function });
             case VbaTypeMember member:
                 return Called(new CallTarget(place) { Member = member, Object = Me(place) });
@@ -182,9 +195,6 @@ sealed partial class ProcedureCompiler
                 return Nowhere;
             case EnumSymbol or VbaEnumeration:
                 Note(VbaErrorCode.EnumNotVariable, place, name);
-                return Nowhere;
-            case TypeSymbol or VbaType:
-                Note(VbaErrorCode.TypeNotVariable, place, name);
                 return Nowhere;
             case VbaLibrary or VbaProject:
                 Note(VbaErrorCode.ProjectNotVariable, place, name);
@@ -201,7 +211,7 @@ sealed partial class ProcedureCompiler
         }
     }
 
-    ConstantSymbol? FindLocalConstant(string name) => localConstants.GetValueOrDefault(name);
+    Symbol? FindLocal(string name) => localConstants.TryGetValue(name, out var constant) ? constant : variables.GetValueOrDefault(name);
 
     Place LocateVariable(VariableSymbol variable) => new(variable.Storage switch
     {
@@ -228,7 +238,7 @@ sealed partial class ProcedureCompiler
             MemberExpression { Target: { } target, Bang: false } member when Namespace(target) is { } outer => FindInside(outer, member.Name),
             _ => null,
         };
-        return found is VbaLibrary or VbaProject or EnumSymbol or VbaEnumeration or VbaType { IsModule: true } or ProgramModule { IsStandard: true } or ProgramModule { IsClass: true, Source.HasDefaultInstance: false } ? found : null;
+        return found is VbaLibrary or VbaProject or EnumSymbol or VbaEnumeration or VbaType { IsModule: true } or ProgramModule { IsStandard: true } ? found : null;
     }
 
     object? FindInside(object owner, string name)
@@ -236,7 +246,8 @@ sealed partial class ProcedureCompiler
         switch (owner)
         {
             case VbaLibrary library:
-                return Program.FindIn(library, name);
+                // LBound and UBound belong to the language and to no library.
+                return library == Library.VbaStandard.Library && VbaWords.Find(name) is VbaWord.LBound or VbaWord.UBound ? null : Program.FindIn(library, name);
             case VbaProject:
                 return program.Find(name) ?? program.FindGlobal(name, module);
             case EnumSymbol own:
@@ -249,8 +260,9 @@ sealed partial class ProcedureCompiler
                 }
                 return null;
             case VbaType type:
-                return type.Find(name);
+                return type.Find(name) ?? (type.FindConstant(name, out var constant) ? constant : (object?)null);
             case ProgramModule other:
+                module.Use(other);
                 return other.Names.TryGetValue(name, out var symbol) && (symbol.Access != Access.Private || other == module) && (other.IsStandard || symbol is EnumSymbol or ConstantSymbol) ? symbol : null;
             default:
                 return null;
@@ -262,7 +274,7 @@ sealed partial class ProcedureCompiler
         if (member.Target != null && !member.Bang && Namespace(member.Target) is { } owner)
         {
             var found = FindInside(owner, member.Name);
-            if (found != null)
+            if (found != null && !IsType(found))
                 return LocateFound(found, member, member.Name, member.Suffix, isCalled: true);
             Note(owner is VbaLibrary ? VbaErrorCode.UnknownLibraryMember : VbaErrorCode.MemberNotFound, member, member.Name);
             return Nowhere;
@@ -279,7 +291,12 @@ sealed partial class ProcedureCompiler
         }
         if (member.Bang)
         {
-            // "a!b" is a("b") with a's default member.
+            // "a!b" is a("b") with a's default member. A record has none.
+            if (target.Type.IsRecord)
+            {
+                Note(VbaErrorCode.QualifierNotCollection, member);
+                return Nowhere;
+            }
             var place = Indexed(target, member, [new Argument(new LiteralExpression(member.NameStart, member.End, VbaValue.Text(member.Name)))]);
             return place;
         }
@@ -312,7 +329,10 @@ sealed partial class ProcedureCompiler
         {
             var index = type.Record!.Find(name);
             if (index >= 0)
+            {
+                CheckSign(place, type.Record.Fields[index].Type);
                 return new Place(PlaceKind.RecordField, type.Record.Fields[index].Type, target.Slot, index);
+            }
             Note(VbaErrorCode.MemberNotFound, place, name);
             return Nowhere;
         }
@@ -354,7 +374,9 @@ sealed partial class ProcedureCompiler
 
     Place LocateIndex(IndexExpression index)
     {
+        var noted = module.Errors.Count;
         var place = Locate(index.Target, isCalled: true);
+        FindBehind(noted, index.Arguments);
         if (place.Kind == PlaceKind.None)
         {
             // What is wrong in the arguments is said all the same.
@@ -373,8 +395,22 @@ sealed partial class ProcedureCompiler
         // "a()" is the array itself.
         if (index.Arguments.Count == 0 && place.Type.IsArray)
             return place;
+        // Of an array that a function without parameters gives, "f(1)" is no element: that is "f()(1)".
+        if (place is { Kind: PlaceKind.Call, Type.IsArray: true, Call: { Group: not null, Arguments: null } })
+        {
+            Note(VbaErrorCode.ArgumentCount, index, NameOf(index.Target));
+            return Nowhere;
+        }
+        if (!place.Type.IsArray && !MayBeObject(place.Type))
+        {
+            // What a member or a function without parameters gives takes no arguments; a variable that is no array is none.
+            Note(place.Kind is PlaceKind.Call or PlaceKind.FieldOf ? VbaErrorCode.ArgumentCount : VbaErrorCode.ExpectedArray, index, NameOf(index.Target));
+            return Nowhere;
+        }
         return Indexed(Load(place), index, index.Arguments);
     }
+
+    static string? NameOf(Expression expression) => expression switch { NameExpression name => name.Name, MemberExpression member => member.Name, IndexExpression index => NameOf(index.Target), _ => null };
 
     /// <summary>A value with arguments behind it: an element of an array, or what an object's default member gives.</summary>
     Place Indexed(Operand target, Expression place, List<Argument> arguments)
@@ -415,8 +451,14 @@ sealed partial class ProcedureCompiler
                 return called;
             }
         }
-        Note(target.Type.IsObject ? VbaErrorCode.ArgumentCount : VbaErrorCode.ExpectedArray, place, (place as IndexExpression)?.Target is NameExpression name ? name.Name : null);
-        return Nowhere;
+        // What a default member without parameters gave: "Err(1)".
+        if (!target.Type.IsObject)
+        {
+            Note(VbaErrorCode.ArgumentCount, place, NameOf(place));
+            return Nowhere;
+        }
+        // A class without a default member: that is an error when it runs (438).
+        return Called(new CallTarget(place) { Name = "", Object = target, Arguments = arguments });
     }
 
     Place Element(Operand array, Expression place, List<Argument> arguments)
@@ -452,7 +494,7 @@ sealed partial class ProcedureCompiler
             case PlaceKind.None:
                 return Constant(VbaValue.Empty, DataType.Variant);
             case PlaceKind.Value:
-                return new Operand(place.A, place.Type, place.IsFresh);
+                return new Operand(place.A, place.Type, place.IsFresh, false, place.IsKept);
             case PlaceKind.Slot:
                 if (place.Type.IsNew)
                     Emit(Op.EnsureNew, place.A, Link(place.Type.Class!), 0, Counts ? 1 : 0);

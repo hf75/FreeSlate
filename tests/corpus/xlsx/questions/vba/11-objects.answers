@@ -1,0 +1,195 @@
+# hash=14854848C0F34444 excel=16.0.20625 asked=2026-12-23
+== Object1 CE04501B
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Object2 952F31D6
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Object3 5CB15D40
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Object4 CAA7FB96
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Object5 DBB46B3A
+failed: Laufzeitfehler '13': Typen unverträglich
+== Object6 19B921B2
+failed: Fehler beim Kompilieren: Keine Zuweisung an Datenfeld möglich
+== Object7 5FED8DE7
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Object8 251D1F41
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object9 93889D32
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object10 763FFD54
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object11 942EB71A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object12 58D6541A
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Object13 451CD040
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts New
+== Object14 A35BF7AD
+failed: Laufzeitfehler '-2147221164 (80040154)': Klasse nicht registriert
+== Object15 A915EDF3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object16 829F3C02
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Object17 9890A52D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object18 8615E657
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object19 C4E424D4
+ok
+== Object20 6A710D5C
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Object21 978BC347
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Object22 F1BB0FD1
+failed: Laufzeitfehler '424': Objekt erforderlich
+== Object23 4D701924
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Object24 A43E832E
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Object25 6FDD99B4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object26 EEC86104
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object27 0948AD62
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Object28 89892B3B
+ok
+== Object29 DA571995
+ok
+== Object30 BF2D03FC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object31 D044B883
+failed: Fehler beim Kompilieren: With-Objekt muß einen benutzerdefinierten Typ oder den Typ Object oder Variant haben
+== Object32 9AD6F6F2
+failed: Fehler beim Kompilieren: With-Objekt muß einen benutzerdefinierten Typ oder den Typ Object oder Variant haben
+== Object33 AE51A9DF
+failed: Fehler beim Kompilieren: With-Objekt muß einen benutzerdefinierten Typ oder den Typ Object oder Variant haben
+== Object34 ED5C5C49
+ok
+== Object35 CBDD3AFF
+ok
+== Object36 C3958E56
+failed: Fehler beim Kompilieren: Unzulässiger oder nicht ausreichend definierter Verweis
+== Object37 8C685828
+failed: Fehler beim Kompilieren: Unzulässiger oder nicht ausreichend definierter Verweis
+== Object38 AB348BA0
+failed: Fehler beim Kompilieren: Unzulässiger oder nicht ausreichend definierter Verweis
+== Object39 28511162
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Object40 374B4366
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object41 E6EC0103
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== Object42 6367FE5C
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== Object43 1855387A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Object44 817C7A97
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Object45 1FEF5E2C
+ok
+== Object46 C74A7E82
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des AddressOf-Operators
+== Object47 4CBD24A0
+failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
+== Object48 DB8F1450
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Object49 BF04070B
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Object50 2BA233C2
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Object51 DD561160
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Object52 366A7C37
+failed: Fehler beim Kompilieren: Zuweisung an schreibgeschützte Eigenschaft nicht möglich
+== Object53 33A4E298
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Object54 48D03A8B
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Object55 56A5100B
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Object56 C6D2D158
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object57 1CC023FE
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Object58 7B899FF3
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object59 9288BAE7
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Object60 6F48B5E7
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Object61 F712B1C7
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Object62 BA734F04
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Object63 05F9D460
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Object64 EAAA8E4E
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Object65 B35FD3D2
+ok
+== Object66 48A3BD6E
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== Object67 13C6EB72
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== Object68 68C3F80F
+failed: Fehler beim Kompilieren: Prozedur anstelle einer Variablen erwartet
+== Object69 CC050B07
+failed: Fehler beim Kompilieren: Prozedur anstelle einer Variablen erwartet
+== Object70 B32FF545
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Object71 FCB3B678
+ok
+== Object72 1B8E1C78
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object73 DDE3060F
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object74 F625B4DE
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object75 F538057D
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Object76 A91B2F99
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Object77 35BC240A
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== Object78 0CF38DBA
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Object79 61A9B500
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Object80 5CDC1D74
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Object81 59EBC8CB
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Object82 D481DB44
+failed: Laufzeitfehler '13': Typen unverträglich
+== Object83 FA573640
+failed: Laufzeitfehler '13': Typen unverträglich
+== Object84 6C4493C9
+ok
+== Object85 62233595
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Object86 B469C6BA
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Object87 A508DE34
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Object88 EC3BC901
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Object89 979BDC2E
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Object90 79D08EA3
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Object91 9B30D507
+ok
+== Object92 4486BF3F
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Object93 08189257
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Object94 BA25B278
+failed: Laufzeitfehler '13': Typen unverträglich
+== Object95 C1BB5957
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Object96 CC8FC64D
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Object97 57645B03
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt

@@ -139,7 +139,7 @@ public static class MacroBook
 
     static bool IsClass(string source) => source.Contains("Attribute VB_Base = \"0{FCFB3D2A-", StringComparison.Ordinal);
 
-    static byte[] Ansi(string text) => Encoding.Latin1.GetBytes(text);
+    static byte[] Ansi(string text) => CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetBytes(text);
     static byte[] Two(int value) => [(byte)value, (byte)(value >> 8)];
 
     static byte[] Four(int value)

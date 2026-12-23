@@ -116,14 +116,22 @@ public static class MacroSession
         {
             if (!excel.Broken)
             {
-                if (inWorkbook)
+                try
                 {
-                    app.EnableEvents = false;
-                    app.Calculation = -4135;
+                    if (inWorkbook)
+                    {
+                        app.EnableEvents = false;
+                        app.Calculation = -4135;
+                    }
+                    app.AutomationSecurity = NoMacros;
+                    if (book != null)
+                        ExcelSession.Close(book);
                 }
-                app.AutomationSecurity = NoMacros;
-                if (book != null)
-                    ExcelSession.Close(book);
+                catch (COMException e) when (HasFallenOver(e))
+                {
+                    // It gave its answer and fell over behind it.
+                    excel.End();
+                }
             }
             Directory.Delete(own, recursive: true);
         }

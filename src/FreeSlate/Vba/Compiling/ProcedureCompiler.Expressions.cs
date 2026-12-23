@@ -20,6 +20,11 @@ sealed partial class ProcedureCompiler
     {
         var into = wanted;
         wanted = null;
+        if (!System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            Note(VbaErrorCode.TooComplex, expression);
+            return Constant(VbaValue.Empty);
+        }
         switch (expression)
         {
             case LiteralExpression literal:
@@ -30,7 +35,7 @@ sealed partial class ProcedureCompiler
             {
                 // Parentheses make a value of an object: "f (range)" hands on what is in the cell.
                 var inner = Read(parenthesized.Inner);
-                return MayBeObject(inner.Type) ? Plain(inner) : inner;
+                return inner.Type.IsObject && parenthesized.Inner is NewExpression ? Worth(inner, expression) : MayBeObject(inner.Type) ? Plain(inner) : inner;
             }
             case UnaryExpression unary:
                 return ReadUnary(unary, into);
@@ -57,15 +62,38 @@ sealed partial class ProcedureCompiler
         if (!MayBeObject(value.Type) || value.IsPlain)
             return value;
         var slot = Temp();
-        Emit(Op.Value, slot, value.Slot);
-        return new Operand(slot, DataType.Variant, value.IsFresh);
+        Emit(Op.Value, slot, value.Slot, value.Type.IsObject ? 2 : 0);
+        return new Operand(slot, DataType.Variant, value.IsFresh, true, value.IsKept);
     }
+
+    /// <summary>An operand whose type is an object's as what that is worth: of Nothing that is error 91, of a Variant that holds Nothing it is for the operator to say.</summary>
+    Operand Worth(Operand value) => value.Type.IsObject && !IsNothing(value) ? Plain(value) : value;
+
+    /// <summary>The same where an operator, a typed variable or a parameter needs the value: a class whose default member cannot do without arguments, as Collection's Item, has none.</summary>
+    Operand Worth(Operand value, Node place)
+    {
+        if (!value.Type.IsObject || IsNothing(value) || !DefaultAsks(value.Type))
+            return Worth(value);
+        Note(VbaErrorCode.ArgumentNotOptional, place);
+        return Constant(0);
+    }
+
+    static bool DefaultAsks(DataType type) => type.Class switch
+    {
+        VbaType host => host.Default?.ParameterList is { } parameters && Array.Exists(parameters, p => !p.IsOptional && !p.IsParamArray),
+        ProgramModule own => (own.DefaultMember?.Get ?? own.DefaultMember?.Call)?.Parameters is { } parameters && Array.Exists(parameters, p => !p.IsOptional && !p.IsParamArray),
+        _ => false,
+    };
+
+    /// <summary>Whether it is the word Nothing.</summary>
+    bool IsNothing(Operand value) => value.IsConstant && constants[~value.Slot].IsNothing;
 
     /// <summary>Works an expression out as one of a type, as an assignment to a variable of it does.</summary>
     Operand ReadAs(Expression expression, DataType type)
     {
         if (expression is LiteralExpression or UnaryExpression { Operand: LiteralExpression } && !type.IsVariant && !type.IsObject && !type.IsArray && !type.IsRecord && type.FixedLength == 0 && Known(expression) is { } value && (type.Kind != VbaKind.String || value.kind is VbaKind.Integer or VbaKind.Long or VbaKind.LongLong))
         {
+            // As a text "1.5" and "True" are written as the region of the run says: that is not known here.
             try
             {
                 return Constant(VbaRegion.English.Convert(value, type.Kind), type);
@@ -122,7 +150,13 @@ sealed partial class ProcedureCompiler
             return value;
         if (type.IsObject)
             return CoerceObject(value, type, place, into);
-        if (from.IsArray || type.IsArray || from.IsRecord || type.IsRecord)
+        // An array of bytes is a text where one is needed: "s = b".
+        if (IsNothing(value))
+        {
+            Note(VbaErrorCode.InvalidUseOfObject, place);
+            return Constant(type.IsArray || type.IsRecord ? VbaValue.Empty : type.Initial, type);
+        }
+        if ((from.IsArray || type.IsArray || from.IsRecord || type.IsRecord) && !(from.IsBytes && type.Kind == VbaKind.String))
         {
             if (from.IsVariant && type.IsArray || type.IsRecord && from.Record == type.Record && type.Record != null || type.IsArray && from.IsArray && from.Element!.Kind == type.Element!.Kind)
                 return value;
@@ -132,18 +166,19 @@ sealed partial class ProcedureCompiler
         if (type.FixedLength > 0)
         {
             var fitted = into >= 0 ? into : Temp();
-            var text = from.Kind == VbaKind.String ? value : Converted(value, DataType.Text, -1);
+            var text = from.Kind == VbaKind.String ? value : Converted(value, DataType.Text, -1, place);
             Emit(Op.Fit, fitted, text.Slot, type.FixedLength);
             return new Operand(fitted, type, true);
         }
         if (from.Kind == type.Kind)
             return value;
-        return Converted(value, type, into);
+        return Converted(value, type, into, place);
     }
 
-    Operand Converted(Operand value, DataType type, int into)
+    Operand Converted(Operand value, DataType type, int into, Node place)
     {
         var slot = into >= 0 ? into : Temp();
+        value = Worth(value, place);
         Emit(Op.Convert, slot, value.Slot, (int)type.Kind);
         return new Operand(slot, type, true);
     }
@@ -151,7 +186,7 @@ sealed partial class ProcedureCompiler
     Operand CoerceObject(Operand value, DataType type, Node place, int into)
     {
         var from = value.Type;
-        if (value.IsConstant && constants[~value.Slot].IsNothing)
+        if (IsNothing(value))
             return value;
         if (!from.IsObject && !from.IsVariant)
         {
@@ -173,10 +208,19 @@ sealed partial class ProcedureCompiler
         if (Known(unary) is { } known)
             return Constant(known);
         var operand = Read(unary.Operand);
+        if (operand.Type.IsArray && unary.Operator == Operator.Not)
+        {
+            // "Not Not a" is how programs ask whether an array has elements yet.
+            var said = Temp();
+            Emit(Op.NotArray, said, operand.Slot);
+            return new Operand(said, DataType.Of(VbaKind.LongLong), true);
+        }
         if (NoValue(operand, unary.Operand))
             return operand;
+        CheckNothing(operand, unary.Operand);
         if (unary.Operator == Operator.Plus)
             return Plain(operand);
+        operand = Worth(operand, unary.Operand);
         var type = operand.Type;
         var result = MayBeObject(type) ? DataType.Variant
             : unary.Operator == Operator.Not ? type.Kind is VbaKind.Boolean or VbaKind.Byte or VbaKind.Integer or VbaKind.LongLong ? type : type.Kind == VbaKind.Null ? DataType.Null : DataType.Long
@@ -199,7 +243,7 @@ sealed partial class ProcedureCompiler
     {
         // Sums and chains of "&" go to the left as deep as they are long: they are worked out one after the other.
         if (binary.Left is not BinaryExpression)
-            return ReadPair(binary, Read(binary.Left), into);
+            return ReadPair(binary, IsLate(binary.Left, binary.Right) ? null : Read(binary.Left), into);
         var chain = new Stack<BinaryExpression>();
         Expression first = binary;
         while (first is BinaryExpression next)
@@ -207,70 +251,122 @@ sealed partial class ProcedureCompiler
             chain.Push(next);
             first = next.Left;
         }
-        var value = Read(first);
+        Operand? value = IsLate(first, chain.Peek().Right) ? null : Read(first);
         while (chain.TryPop(out var step))
             value = ReadPair(step, value, chain.Count == 0 ? into : null);
-        return value;
+        return value!.Value;
     }
 
-    Operand ReadPair(BinaryExpression binary, Operand left, (int, DataType)? into)
+    /// <summary>
+    /// Whether an operand is read behind a call beside it: a variable, a field or an element that is a Variant is, so that "v + Change(v)" sees what the call made of v; one of
+    /// a type of its own is not.
+    /// </summary>
+    bool IsLate(Expression operand, Expression beside)
     {
-        // A variable that the right side may change is read before that.
+        while (operand is ParenthesizedExpression inner)
+            operand = inner.Inner;
+        return PeekType(operand) is { IsVariant: true } && MayCall(beside) && !MayCall(operand);
+    }
+
+    /// <summary>Both operands; the left one may be known already, null where it is to be read last.</summary>
+    (Operand Left, Operand Right) ReadBoth(BinaryExpression binary, Operand? known)
+    {
+        if (known is not { } left)
+        {
+            var second = Read(binary.Right);
+            return (Read(binary.Left), second);
+        }
+        // Any other variable that the right side may change is read before that.
         if (!left.IsConstant && !IsTemp(left.Slot) && MayCall(binary.Right))
         {
             var kept = Temp();
             Emit(Op.Move, kept, left.Slot);
             left = left with { Slot = kept };
         }
-        var right = Read(binary.Right);
+        return (left, Read(binary.Right));
+    }
+
+    Operand ReadPair(BinaryExpression binary, Operand? known, (int, DataType)? into)
+    {
+        var (left, right) = ReadBoth(binary, known);
         if (NoValue(left, binary.Left) || NoValue(right, binary.Right))
             return Constant(0);
         if (binary.Operator == Operator.Is)
         {
             if (!MayBeObject(left.Type) || !MayBeObject(right.Type))
-                Note(VbaErrorCode.ObjectRequired, MayBeObject(left.Type) ? binary.Right : binary.Left);
+                Note(VbaErrorCode.TypeMismatch, MayBeObject(left.Type) ? binary.Right : binary.Left);
             var same = Target(into, DataType.Boolean);
             Emit(Op.Is, same, left.Slot, right.Slot);
             return new Operand(same, DataType.Boolean, true);
         }
         CheckNothing(left, binary.Left);
         CheckNothing(right, binary.Right);
-        return EmitPair(binary.Operator, left, right, into);
+        return EmitPair(binary.Operator, Worth(left, binary.Left), Worth(right, binary.Right), into, binary.Grows);
+    }
+
+    /// <summary>Marks the operators of "s = s &amp; a &amp; b": what a loop joins to a text so is not to cost the whole text each time.</summary>
+    static void MarkGrowth(Expression target, Expression value)
+    {
+        if (value is not BinaryExpression { Operator: Operator.Concatenate or Operator.Add } last)
+            return;
+        var first = last;
+        while (first.Left is BinaryExpression { Operator: Operator.Concatenate or Operator.Add } inner)
+            first = inner;
+        if (!AreSame(target, first.Left))
+            return;
+        for (var one = last; ; one = (BinaryExpression)one.Left)
+        {
+            one.Grows = true;
+            if (one == first)
+                return;
+        }
+
+        // It is only about speed: that "a(f())" may be another element each time does not matter.
+        static bool AreSame(Expression a, Expression b) => (a, b) switch
+        {
+            (NameExpression x, NameExpression y) => x.Name.Equals(y.Name, StringComparison.OrdinalIgnoreCase),
+            (MemberExpression x, MemberExpression y) => x.Name.Equals(y.Name, StringComparison.OrdinalIgnoreCase) && (x.Target == null && y.Target == null || x.Target != null && y.Target != null && AreSame(x.Target, y.Target)),
+            (IndexExpression x, IndexExpression y) => AreSame(x.Target, y.Target),
+            (MeExpression, MeExpression) => true,
+            _ => false,
+        };
     }
 
     /// <summary>Nothing is no operand of anything but Is.</summary>
     void CheckNothing(Operand operand, Node place)
     {
-        if (operand.IsConstant && constants[~operand.Slot].IsNothing)
+        if (IsNothing(operand))
             Note(VbaErrorCode.InvalidUseOfObject, place);
     }
 
-    Operand EmitPair(Operator op, Operand left, Operand right, (int, DataType)? into)
+    Operand EmitPair(Operator op, Operand left, Operand right, (int, DataType)? into, bool grows = false)
     {
         var (x, y) = (left.Type, right.Type);
         // An object stands for the value of its default member: the machine asks for it where it meets one.
         if (MayBeObject(x) || MayBeObject(y))
-            return EmitVariants(op, left, right, into);
+            return EmitVariants(op, left, right, into, grows);
         var result = ResultOf(op, x.Kind, y.Kind);
         var slot = Target(into, result);
         var quick = Quick(op, x, y, result);
         if (quick != Op.None)
             Emit(quick, slot, left.Slot, right.Slot, quick is Op.CompareL or Op.CompareD ? (int)op : 0);
-        else if (op == Operator.Concatenate)
-            Emit(Op.Concatenate, slot, left.Slot, right.Slot);
+        // Two texts are joined by "+" as by "&".
+        else if (op == Operator.Concatenate || op == Operator.Add && x.Kind == VbaKind.String && y.Kind == VbaKind.String)
+            Emit(Op.Concatenate, slot, left.Slot, right.Slot, grows ? Execution.Growing : 0);
         else
-            Emit(Op.Binary, slot, left.Slot, right.Slot, (int)op | 256 | (module.ComparesText ? 512 : 0));
+            Emit(IsComparison(op) ? Op.Compare : Op.Binary, slot, left.Slot, right.Slot, (int)op | 256 | (IsComparison(op) ? 1024 : 0) | (module.ComparesText ? 512 : 0));
         return new Operand(slot, result, true);
     }
 
-    Operand EmitVariants(Operator op, Operand left, Operand right, (int, DataType)? into)
+    Operand EmitVariants(Operator op, Operand left, Operand right, (int, DataType)? into, bool grows)
     {
         var known = MayBeObject(left.Type) ? right.Type : left.Type;
         // A Variant beside something that is a number for sure gives no Null only where the Variant is none.
         var result = op == Operator.Concatenate && !MayBeObject(known) && known.Kind != VbaKind.Null ? DataType.Text : DataType.Variant;
         var slot = Target(into, result);
-        var quick = op switch { Operator.Add => Op.Add, Operator.Subtract => Op.Subtract, Operator.Multiply => Op.Multiply, Operator.Concatenate => Op.Concatenate, _ => Op.Binary };
-        Emit(quick, slot, left.Slot, right.Slot, (int)op | (module.ComparesText ? 512 : 0) | (IsComparison(op) && !known.IsVariant ? 1024 : 0));
+        var quick = op switch { Operator.Add => Op.Add, Operator.Subtract => Op.Subtract, Operator.Multiply => Op.Multiply, Operator.Concatenate => Op.Concatenate, _ => IsComparison(op) ? Op.Compare : Op.Binary };
+        var declared = !IsComparison(op) ? 0 : MayBeObject(left.Type) ? MayBeObject(right.Type) ? 0 : 1024 : 256;
+        Emit(quick, slot, left.Slot, right.Slot, (int)op | (module.ComparesText ? 512 : 0) | declared | (grows && quick == Op.Concatenate ? Execution.Growing : 0));
         return new Operand(slot, result, true, true);
     }
 
@@ -296,6 +392,9 @@ sealed partial class ProcedureCompiler
                 return result.Kind == VbaKind.Long && x.IsWhole && y.IsWhole ? Op.ModuloL : Op.None;
         }
         if (!IsComparison(op))
+            return Op.None;
+        // A Boolean beside a Byte and a Single beside a Double are compared as the narrower of the two.
+        if (x.Kind != y.Kind && (x.Kind is VbaKind.Boolean or VbaKind.Byte && y.Kind is VbaKind.Boolean or VbaKind.Byte || x.Kind is VbaKind.Single or VbaKind.Double && y.Kind is VbaKind.Single or VbaKind.Double))
             return Op.None;
         return x.IsWhole && y.IsWhole ? Op.CompareL : IsPlainNumber(x.Kind) && IsPlainNumber(y.Kind) ? Op.CompareD : Op.None;
     }
@@ -353,36 +452,57 @@ sealed partial class ProcedureCompiler
     /// <summary>Whether working out an expression may change a variable: a call may.</summary>
     bool MayCall(Expression expression) => expression switch
     {
-        LiteralExpression or MeExpression => false,
+        LiteralExpression or MeExpression or NewExpression => false,
         NameExpression name => Find(name.Name) is not (VariableSymbol { Type.IsNew: false } or ConstantSymbol or VbaValue or null),
         ParenthesizedExpression inner => MayCall(inner.Inner),
         UnaryExpression unary => MayCall(unary.Operand),
         BinaryExpression binary => MayCall(binary.Left) || MayCall(binary.Right),
-        IndexExpression { Target: NameExpression name } index when Find(name.Name) is VariableSymbol { Type.IsArray: true } => index.Arguments.Exists(a => a.Value != null && MayCall(a.Value)),
+        MemberExpression { Bang: false, Target: { } target } when PeekType(target) is { IsRecord: true } => MayCall(target),
+        IndexExpression { Target: NameExpression name } index when Find(name.Name) is var found && (found is VariableSymbol { Type.IsArray: true } || found is VbaTypeMember member && IsSimple(member))
+            => index.Arguments.Exists(a => a.Value != null && MayCall(a.Value)),
         _ => true,
     };
 
-    Operand ReadNew(NewExpression made)
+    static bool IsSimple(VbaTypeMember member) => IsStandard(member) && Simple.Contains(member.Name);
+
+    /// <summary>Whether it is a function of the library VBA.</summary>
+    static bool IsStandard(VbaTypeMember member) => member.DeclaringType is { IsModule: true } module && module.Library == Library.VbaStandard.Library;
+
+    /// <summary>
+    /// Functions Excel's compiler works out in place, so that they are no calls (measured by which of two failing arguments is reported: "f(CLng("x"), 1 / 0)" is error 11, "f(Hex("x"), 1 / 0)" 13).
+    /// CDec is a call.
+    /// </summary>
+    static readonly HashSet<string> Simple = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Abs", "CBool", "CByte", "CCur", "CDate", "CDbl", "CInt", "CLng", "CLngLng", "CLngPtr", "CSng", "CStr", "CVErr", "CVar", "Fix", "Int", "Len", "LenB", "Sgn", "LBound", "UBound", "StrComp",
+    };
+
+    /// <summary>New: an object in a slot of its own, or in that of the argument it is for.</summary>
+    Operand ReadNew(NewExpression made, int slot = -1, int kind = 0)
     {
         var type = program.FindType(made.Type, module);
         if (type.Class == null)
         {
-            if (made.Type.Word != VbaWord.None)
+            // An unknown name has been noted.
+            if (!type.IsVariant)
                 Note(VbaErrorCode.NewInvalid, made.Type);
             return Constant(VbaValue.Nothing);
         }
         program.CheckCreatable(type.Class, made.Type, module);
-        var slot = Temp();
-        Emit(Op.New, slot, Link(type.Class));
+        if (slot < 0)
+            slot = Temp();
+        Emit(Op.New, slot, Link(type.Class), 0, kind);
         return new Operand(slot, type, true);
     }
 
     Operand ReadTypeOf(TypeOfExpression typeOf)
     {
         var operand = Read(typeOf.Operand);
-        if (!MayBeObject(operand.Type))
-            Note(VbaErrorCode.ObjectRequired, typeOf.Operand);
         var type = program.FindType(typeOf.Type, module);
+        if (operand.Type.IsRecord)
+            return Constant(VbaValue.Boolean(operand.Type.Record == type.Record));
+        if (!MayBeObject(operand.Type))
+            Note(VbaErrorCode.TypeMismatch, typeOf.Operand);
         var slot = Temp();
         Emit(Op.TypeOf, slot, operand.Slot, type.Class == null ? -1 : Link(type.Class));
         return new Operand(slot, DataType.Boolean, true);
@@ -395,14 +515,7 @@ sealed partial class ProcedureCompiler
     {
         if (condition is BinaryExpression binary && IsComparison(binary.Operator))
         {
-            var left = Read(binary.Left);
-            if (!left.IsConstant && !IsTemp(left.Slot) && MayCall(binary.Right))
-            {
-                var kept = Temp();
-                Emit(Op.Move, kept, left.Slot);
-                left = left with { Slot = kept };
-            }
-            var right = Read(binary.Right);
+            var (left, right) = ReadBoth(binary, IsLate(binary.Left, binary.Right) ? null : Read(binary.Left));
             if (!NoValue(left, binary.Left) && !NoValue(right, binary.Right))
             {
                 CheckNothing(left, binary.Left);
@@ -410,13 +523,13 @@ sealed partial class ProcedureCompiler
                 var quick = MayBeObject(left.Type) || MayBeObject(right.Type) ? Op.None : Quick(binary.Operator, left.Type, right.Type, DataType.Boolean);
                 if (quick != Op.None)
                     return EmitJump(quick == Op.CompareL ? Op.JumpUnlessL : Op.JumpUnlessD, left.Slot, right.Slot, (int)binary.Operator);
-                var holds = EmitPair(binary.Operator, left, right, null);
+                var holds = EmitPair(binary.Operator, Worth(left, binary.Left), Worth(right, binary.Right), null);
                 return EmitJump(Op.JumpIfNot, holds.Slot);
             }
         }
         if (condition is UnaryExpression { Operator: Operator.Not } not && StaticType(not.Operand) == VbaKind.Boolean)
             return EmitJump(Op.JumpIf, Read(not.Operand).Slot);
-        var value = Read(condition);
+        var value = Worth(Read(condition));
         NoValue(value, condition);
         return EmitJump(Op.JumpIfNot, value.Slot);
     }

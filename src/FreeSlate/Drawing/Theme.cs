@@ -30,6 +30,17 @@ public sealed class Theme
         return theme;
     }
 
+    /// <summary>
+    /// The theme Excel gives a workbook without a theme part, the same but for its font for running text: Aptos Narrow
+    /// (measured with the fonts of the charts of four such workbooks that Excel saved as .xls).
+    /// </summary>
+    public static Theme ExcelDefault()
+    {
+        var theme = WordDefault();
+        theme.MinorLatin = "Aptos Narrow";
+        return theme;
+    }
+
     const string WordDefaultElements = """
         <a:themeElements xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
         <a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>

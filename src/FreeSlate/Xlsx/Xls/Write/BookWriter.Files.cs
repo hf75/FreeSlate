@@ -39,6 +39,7 @@ sealed partial class BookWriter
             root.Add(project);
         PivotStreams(root);
         CustomXml(root);
+        Storages(root);
         var maps = MapStream();
         if (maps != null)
             root.Set("XML", maps);

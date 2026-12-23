@@ -46,6 +46,29 @@ public static class GeometryEvaluator
 
     public static EvaluatedGeometry Evaluate(GeometryDefinition definition, double widthEmu, double heightEmu, IEnumerable<Guide>? adjustments = null)
     {
+        var vars = Variables(definition, widthEmu, heightEmu, adjustments);
+
+        var paths = definition.Paths.Select(p => new EvaluatedPath(Path(p, widthEmu, heightEmu, vars), p.Fill, p.Stroke, p.ExtrusionOk)).ToList();
+
+        double Px(string arg) => Units.ToPx(Value(arg, vars));
+        var rect = definition.TextRect;
+        return rect is { } r
+            ? new EvaluatedGeometry(paths, Px(r.L), Px(r.T), Px(r.R), Px(r.B))
+            : new EvaluatedGeometry(paths, 0, 0, Units.ToPx(widthEmu), Units.ToPx(heightEmu));
+    }
+
+    /// <summary>The places connectors hold on to for one shape size: where they are in EMU, and the angle in 60,000ths of a degree.</summary>
+    public static List<(double X, double Y, double Angle)> Sites(GeometryDefinition definition, double widthEmu, double heightEmu, IEnumerable<Guide>? adjustments = null)
+    {
+        if (definition.Sites.Count == 0)
+            return [];
+        var vars = Variables(definition, widthEmu, heightEmu, adjustments);
+        return [.. definition.Sites.Select(s => (Value(s.X, vars), Value(s.Y, vars), Value(s.Angle, vars)))];
+    }
+
+    /// <summary>The values of all names for one shape size: the built-in ones, the proportions and the guides.</summary>
+    static Dictionary<string, double> Variables(GeometryDefinition definition, double widthEmu, double heightEmu, IEnumerable<Guide>? adjustments)
+    {
         var vars = BuiltIns(widthEmu, heightEmu);
         var overrides = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var a in adjustments ?? [])
@@ -57,14 +80,7 @@ public static class GeometryEvaluator
             vars.TryAdd(name, Eval(formula, vars));
         foreach (var gd in definition.Guides)
             vars[gd.Name] = Eval(gd.Formula, vars);
-
-        var paths = definition.Paths.Select(p => new EvaluatedPath(Path(p, widthEmu, heightEmu, vars), p.Fill, p.Stroke, p.ExtrusionOk)).ToList();
-
-        double Px(string arg) => Units.ToPx(Value(arg, vars));
-        var rect = definition.TextRect;
-        return rect is { } r
-            ? new EvaluatedGeometry(paths, Px(r.L), Px(r.T), Px(r.R), Px(r.B))
-            : new EvaluatedGeometry(paths, 0, 0, Units.ToPx(widthEmu), Units.ToPx(heightEmu));
+        return vars;
     }
 
     static Dictionary<string, double> BuiltIns(double w, double h)

@@ -10,12 +10,12 @@ sealed partial class Program
 {
     readonly Dictionary<string, ProgramModule> byName = new(StringComparer.OrdinalIgnoreCase);
 
-    public Program(VbaProject project, IReadOnlyList<VbaLibrary> libraries)
+    public Program(VbaProject project, IReadOnlyList<VbaLibrary> libraries, Func<VbaModule, ModuleSyntax>? read = null)
     {
         (Project, Libraries, constants) = (project, libraries, project.Constants);
         foreach (var source in project.Modules)
         {
-            var module = new ProgramModule(this, source, VbaParser.Read(source.Name, source.Code, project.Constants));
+            var module = new ProgramModule(this, source, read?.Invoke(source) ?? VbaParser.Read(source.Name, source.Code, project.Constants, source.Kind == VbaModuleKind.Standard));
             Modules.Add(module);
             byName.TryAdd(source.Name, module);
         }
@@ -89,7 +89,7 @@ sealed partial class Program
     // ---- Types
 
     /// <summary>The type a declaration names; an unknown one is noted and taken for a Variant.</summary>
-    public DataType FindType(TypeReference reference, ProgramModule module, Func<string, ConstantSymbol?>? local = null)
+    public DataType FindType(TypeReference reference, ProgramModule module, Func<string, Symbol?>? local = null)
     {
         switch (reference.Word)
         {
@@ -119,15 +119,24 @@ sealed partial class Program
         {
             case DataType type:
                 return type;
-            case ProgramModule { IsStandard: true }:
+            case ProgramModule { IsStandard: true } or VbaType { IsModule: true }:
                 module.Note(VbaErrorCode.ModuleNotType, reference, reference.Name);
                 return DataType.Variant;
+            case VbaLibrary or VbaProject:
+                module.Note(VbaErrorCode.ProjectNotType, reference, reference.Name);
+                return DataType.Variant;
+            case Symbol[]:
+                module.Note(VbaErrorCode.AmbiguousName, reference, reference.Name);
+                return DataType.Variant;
             case ProgramModule other:
+                module.Use(other);
                 return DataType.Of(other);
             case TypeSymbol symbol:
+                module.Use(symbol.Module);
                 symbol.Module!.Bind(symbol);
                 return DataType.Of(symbol.Type);
-            case EnumSymbol:
+            case EnumSymbol symbol:
+                module.Use(symbol.Module);
                 return DataType.Long;
             default:
                 module.Note(VbaErrorCode.UnknownType, reference, reference.Library == null ? reference.Name : reference.Library + "." + reference.Name);
@@ -137,21 +146,29 @@ sealed partial class Program
 
     object? FindType(string name, ProgramModule module)
     {
-        if (module.Names.GetValueOrDefault(name) is TypeSymbol or EnumSymbol)
-            return module.Names[name];
+        if (module.FindType(name) is { } own)
+            return own;
         if (Find(name) is { IsStandard: false } made)
             return made;
+        Symbol? found = null;
         foreach (var other in Modules)
         {
-            if (other != module && other.IsStandard | other.IsClass && other.Names.GetValueOrDefault(name) is TypeSymbol or EnumSymbol && other.Names[name].Access == Access.Public)
-                return other.Names[name];
+            if (other == module || !(other.IsStandard | other.IsClass) || other.FindType(name) is not { Access: Access.Public } type)
+                continue;
+            if (found != null)
+                return new[] { found, type };
+            found = type;
         }
+        if (found != null)
+            return found;
         foreach (var library in Libraries)
         {
-            if (library.FindType(name) is { } found && found is VbaEnumeration or VbaType { IsModule: false })
-                return found is VbaType type ? DataType.Of(type) : DataType.Long;
+            if (library.FindType(name) is { } known)
+                return known switch { VbaType { IsModule: true } => known, VbaType type => DataType.Of(type), DataType alias => alias, _ => DataType.Long };
         }
-        return Find(name);
+        if (Find(name) is { } standard)
+            return standard;
+        return FindLibrary(name) is { } named ? named : name.Equals(Project.Name, StringComparison.OrdinalIgnoreCase) ? Project : null;
     }
 
     object? FindQualified(TypeReference reference, ProgramModule module)
@@ -159,14 +176,15 @@ sealed partial class Program
         if (reference.Project is { } project)
         {
             // "Project.Module.Type".
-            return project.Equals(Project.Name, StringComparison.OrdinalIgnoreCase) && Find(reference.Library!) is { } owner ? owner.Names.GetValueOrDefault(reference.Name) : null;
+            return project.Equals(Project.Name, StringComparison.OrdinalIgnoreCase) && Find(reference.Library!) is { } owner ? owner.FindType(reference.Name) : null;
         }
+        // The enumerations of a class are named without it.
         if (Find(reference.Library!) is { } other)
-            return other.Names.GetValueOrDefault(reference.Name) is { } symbol && (other == module || symbol.Access == Access.Public) ? symbol : null;
+            return other.FindType(reference.Name) is { } symbol && (other == module || other.IsStandard && symbol.Access == Access.Public) ? symbol : null;
         if (reference.Library!.Equals(Project.Name, StringComparison.OrdinalIgnoreCase))
             return Find(reference.Name) is { IsStandard: false } made ? made : FindType(reference.Name, module);
         var library = FindLibrary(reference.Library!);
-        return library?.FindType(reference.Name) switch { VbaType { IsModule: false } type => DataType.Of(type), VbaEnumeration => DataType.Long, _ => null };
+        return library?.FindType(reference.Name) switch { VbaType { IsModule: true } standard => standard, VbaType type => DataType.Of(type), VbaEnumeration => DataType.Long, DataType alias => alias, _ => null };
     }
 
     public VbaLibrary? FindLibrary(string name)
@@ -189,13 +207,22 @@ sealed partial class Program
     // ---- Constants
 
     /// <summary>What an expression of constants is worth; null, and an error noted, where it is none.</summary>
-    public (VbaValue Value, DataType Type)? Constant(Expression expression, ProgramModule module, Func<string, ConstantSymbol?>? local = null) => new ConstantReader(this, module, local).Read(expression);
+    /// <param name="expression">The expression.</param>
+    /// <param name="module">The module it stands in.</param>
+    /// <param name="local">Finds the names of the procedure it stands in.</param>
+    /// <param name="use">What it is for: a few things are taken in some places only.</param>
+    public (VbaValue Value, DataType Type)? Constant(Expression expression, ProgramModule module, Func<string, Symbol?>? local = null, ConstantUse use = ConstantUse.Value) => new ConstantReader(this, module, local, use).Read(expression);
 
     /// <summary>A whole number that has to be constant: a bound, a length.</summary>
-    public int? WholeConstant(Expression expression, ProgramModule module, Func<string, ConstantSymbol?>? local = null)
+    public int? WholeConstant(Expression expression, ProgramModule module, Func<string, Symbol?>? local = null, ConstantUse use = ConstantUse.Value, VbaErrorCode ofNull = VbaErrorCode.TypeMismatch)
     {
-        if (Constant(expression, module, local) is not { } constant)
+        if (Constant(expression, module, local, use) is not { } constant)
             return null;
+        if (constant.Value.IsNull)
+        {
+            module.Note(ofNull, expression);
+            return null;
+        }
         try
         {
             return VbaRegion.English.ToLong(constant.Value);
@@ -208,7 +235,7 @@ sealed partial class Program
     }
 
     /// <summary>Works out what a constant is, once.</summary>
-    public void Evaluate(ConstantSymbol symbol, Func<string, ConstantSymbol?>? local = null)
+    public void Evaluate(ConstantSymbol symbol, Func<string, Symbol?>? local = null)
     {
         if (symbol.IsKnown)
             return;
@@ -216,7 +243,8 @@ sealed partial class Program
         var syntax = symbol.Syntax;
         if (symbol.IsAsked)
         {
-            module.Note(VbaErrorCode.ConstantRequired, (Node?)syntax.Value ?? syntax);
+            // Within a module a constant behind another is not known to that one: this one goes through others.
+            module.Note(VbaErrorCode.CircularConstant, (Node?)syntax.Value ?? syntax, symbol.Name);
             symbol.IsKnown = true;
             return;
         }
@@ -225,11 +253,12 @@ sealed partial class Program
         {
             var number = 0;
             if (syntax.Value != null)
-                number = WholeConstant(syntax.Value, module, local) ?? 0;
+                number = WholeConstant(syntax.Value, module, local, ConstantUse.Member, VbaErrorCode.NullInvalid) ?? 0;
             else if (symbol.Before is { } before)
             {
                 Evaluate(before);
-                number = before.Value.bits == int.MaxValue ? Overflowed() : (int)before.Value.bits + 1;
+                // Behind the largest number the smallest goes on.
+                number = unchecked((int)before.Value.bits + 1);
             }
             (symbol.Value, symbol.IsKnown) = (number, true);
             return;
@@ -237,10 +266,11 @@ sealed partial class Program
         if (Constant(syntax.Value!, module, local) is { } constant)
         {
             var type = syntax.Type != null ? FindType(syntax.Type, module) : syntax.Suffix != '\0' ? ProgramModule.BySuffix(syntax.Suffix) : null;
-            if (type != null && (type.IsObject || type.IsRecord))
+            if (type != null ? type.IsObject || type.IsRecord : constant.Value.IsObject)
             {
-                module.Note(VbaErrorCode.InvalidConstantType, syntax.Type!);
-                type = null;
+                module.Note(VbaErrorCode.InvalidConstantType, (Node?)syntax.Type ?? syntax.Value!);
+                symbol.IsKnown = true;
+                return;
             }
             try
             {
@@ -256,12 +286,6 @@ sealed partial class Program
             symbol.Type = type ?? DataType.Of(symbol.Value.kind);
         }
         symbol.IsKnown = true;
-
-        int Overflowed()
-        {
-            module.Note(VbaErrorCode.Overflow, syntax);
-            return 0;
-        }
     }
 
     // ---- Names
@@ -284,8 +308,8 @@ sealed partial class Program
             // Of a class only its enumerations are seen without an object.
             if (!other.IsStandard && symbol is not (EnumSymbol or ConstantSymbol { Enum: not null }))
                 continue;
-            if (found != null)
-                return new[] { found, symbol };
+            if (found != null || other.Doubled.Contains(name))
+                return new[] { found ?? symbol, symbol };
             found = symbol;
         }
         return found ?? FindInLibraries(name);
@@ -299,7 +323,7 @@ sealed partial class Program
             if (FindIn(library, name) is not { } found)
                 continue;
             // A type is no value: a later library may have one of the name.
-            if (found is not (VbaEnumeration or VbaType { IsModule: false }))
+            if (found is not (VbaEnumeration or VbaType { IsModule: false } or DataType))
                 return found;
             type ??= found;
         }
@@ -335,10 +359,39 @@ sealed partial class Program
             variable.Handlers = new Dictionary<string, Procedure>(StringComparer.OrdinalIgnoreCase);
             foreach (var procedure in module.Procedures)
             {
-                if (procedure.Kind is ProcedureKind.Sub or ProcedureKind.Function && procedure.Name.Length > variable.Name.Length + 1 && procedure.Name.StartsWith(variable.Name, StringComparison.OrdinalIgnoreCase) && procedure.Name[variable.Name.Length] == '_')
-                    variable.Handlers.TryAdd(procedure.Name[(variable.Name.Length + 1)..], procedure);
+                if (procedure.Name.Length <= variable.Name.Length + 1 || !procedure.Name.StartsWith(variable.Name, StringComparison.OrdinalIgnoreCase) || procedure.Name[variable.Name.Length] != '_')
+                    continue;
+                var name = procedure.Name[(variable.Name.Length + 1)..];
+                CheckHandler(procedure, ParametersOf(variable.Type.Class, name));
+                if (procedure.Kind is ProcedureKind.Sub)
+                    variable.Handlers.TryAdd(name, procedure);
             }
         }
+        // A document's own events, and what a class does when an object is made and ends.
+        if (module.BaseType is { } document)
+        {
+            foreach (var raised in document.RaisedEvents)
+            {
+                if (module.Names.GetValueOrDefault(document.EventName + "_" + raised.Name) is ProcedureGroup handler)
+                    CheckHandler(handler.First, raised.ParameterList);
+            }
+        }
+        foreach (var name in new[] { "Class_Initialize", "Class_Terminate" })
+        {
+            if (module.Source.Kind == VbaModuleKind.Class && module.Names.GetValueOrDefault(name) is ProcedureGroup own)
+                CheckHandler(own.First, []);
+        }
+    }
+
+    /// <summary>The parameters of an event of a class or of a type of the host's; null where there is none of the name.</summary>
+    static IReadOnlyList<VbaParameter>? ParametersOf(IObjectType type, string name) => type is ProgramModule own ? own.Events.GetValueOrDefault(name)?.Parameters
+        : ((VbaType)type).RaisedEvents.FirstOrDefault(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.ParameterList;
+
+    /// <summary>A procedure that handles an event is a Sub with the event's parameters: as many, of the same types, by reference or not. Their names are its own.</summary>
+    static void CheckHandler(Procedure procedure, IReadOnlyList<VbaParameter>? parameters)
+    {
+        if (parameters != null && (procedure.Kind != ProcedureKind.Sub || !VbaParameter.AreSame(procedure.Parameters, parameters, withDefaults: true)))
+            procedure.Module.Note(VbaErrorCode.EventMismatch, procedure.Syntax!.NameStart, procedure.Syntax.NameStart + procedure.Name.Length, procedure.Name);
     }
 }
 

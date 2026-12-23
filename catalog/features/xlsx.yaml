@@ -105,8 +105,8 @@ areas:
           palette, sharing, protection, encryption with a password (RC4 CryptoAPI). What came after Excel 2003 goes into
           the records later versions leave for each other (XFExt, CF12, AutoFilter12, List12, SXAddl), so that they
           find it again. Workbook.CompatibilityIssues tells before saving what is lost, what only later versions see and
-          what looks different (Compatibility.cs). Not written: drawings, notes, controls and charts (chart sheets are
-          empty), the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
+          what looks different (Compatibility.cs). Drawings, notes, controls and charts: see `package.xls.drawings`. Not
+          written: the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
         office: >-
           Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
           of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
@@ -119,10 +119,38 @@ areas:
           without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
           one was at hand. Files the engine wrote (`XlsxCheck xlswrite`): Excel opens those of 298 workbooks of all
           features, and of 198 more drawn by lot, without repairing one; out of 213 of the 298 it reads in every respect
-          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lack only
-          notes, drawings or chart sheets, the rest differs in the order of conditional formats and in margins and
-          paper, where the engine keeps what Excel drops. All 2,205 workbooks of the collections that open are written
-          and read again. Checked without Excel by `XlsxCheck small xlswrite`.
+          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lacked only
+          notes, drawings or chart sheets, which were not written yet then, the rest differs in the order of conditional
+          formats and in margins and paper, where the engine keeps what Excel drops. All 2,205 workbooks of the
+          collections that open are written and read again. Checked without Excel by `XlsxCheck small xlswrite`.
+
+      - id: package.xls.drawings
+        title: Drawings, notes, controls and charts in .xls files
+        description: >-
+          What lies on the sheets of a workbook saved as a file of Excel 97 to 2003: shapes, connectors, groups, text
+          boxes, pictures, SmartArt, notes, form controls, embedded objects, charts on sheets, on charts and as sheets
+          of their own.
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Written as Office Art and BIFF records ([MS-ODRAW], [MS-XLS]; Xls/Write/Drawings, SheetArt the objects of a
+          sheet, DrawingStore the pictures and numbers of all; Xls/Write/Charts, ChartRecords a chart). What the format
+          cannot say of a shape stands beside it as a package (metroBlob), of a chart in the records later versions leave
+          for each other, so that they find it again; SmartArt becomes the shapes it is drawn with, with the original
+          beside them. The newer charts are left out, as Excel does; comments with answers become notes. Pictures only:
+          ActiveX controls whose properties are texts, linked objects, packages of a kind the format does not take, and
+          all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older
+          versions do not see and what is lost.
+        office: >-
+          `XlsxCheck xlsdraw` writes the 688 workbooks with drawings of the collections and of its own probes: Excel opens
+          and saves all but one, with which it says it is busy. Held against what it makes of its own .xls of the same
+          workbook (600 of them): all 679 charts are there, 564 of them alike in their whole markup, all 12 chart sheets, 63
+          connectors, 21 groups, 7 pieces of SmartArt, 103 form controls and 24 embedded files, 5,728 shapes for 5,732 and
+          340 pictures for 348. Of 35 windows of Excel with both files of 31 workbooks 32 are alike in every tile, 14,841
+          of 14,861 tiles (`xlsdraw shoot`). Not measured, as this Excel starts none: ActiveX controls. Read again by
+          the engine 7,961 of 8,573 objects and notes are as before (`xlsdraw back`); most of the others are slicers,
+          timelines and connectors, which come back as shapes. Checked without Excel by `XlsxCheck small xlsdraw`.
 
       - id: package.mce
         title: Markup compatibility and extension lists
@@ -4649,9 +4677,25 @@ areas:
           Forms with its 29 classes (1,034 members, three of them refused), the controls as they work, the painter and
           what the mouse and the keys do are in src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a
           FormWindow (IVbaHost.ShowForm), draws its Render, a scene of vectors in any size, and passes the mouse and
-          the keys on; the macro waits meanwhile. Checked by the questions in questions/vba/vbaforms (3,618 of 3,637
+          the keys on; the macro waits meanwhile. Checked by the questions in questions/vba/vbaforms (3,620 of 3,637
           answers as Excel gives them), by XlsxCheck dialogs (31 pictures of Excel's dialogs, mean difference 1.7 of
-          255, most of it the smoothing of letters) and small shown-dialogs.
+          255, most of it the smoothing of letters) and small shown-dialogs. As a language: VbaMachine compiles the
+          modules, a procedure when it is first called as Excel does, and runs them on a stack of its own: a run can
+          wait for its host (RunAsync), be stopped, be given a limit of steps, and be paused at breakpoints, single
+          steps and errors, with the calls, their variables, and lines evaluated where it stands (VbaPause). Compile
+          tells all errors of all modules with their places, in the order Excel finds them. A program describes
+          objects of its own in a line for each member (VbaLibrary, VbaType; a page of comments stands at VbaObject).
+          A macro does nothing outside the workbook unless IVbaHost lets it: messages, printing, files
+          (VbaMemoryFiles, VbaFolderFiles), programs, CreateObject, Declare are refused by default. The libraries VBA
+          and stdole have what programs see of them by their type libraries, but for the events of fonts; Scripting
+          (Dictionary, FileSystemObject), VBScript.RegExp, ADODB.Stream and the lists of .NET are written anew
+          (Vba/Library), the last after their documentation. For an editor, VbaEditor gives the tokens of a line,
+          writes lines as Office's editor does when they are left, lists the procedures and what may follow a dot or
+          stands in a call. Checked by XlsxCheck vba (36 files of questions with Excel's answers: 35,113 of 35,195 the
+          same, 45 close, 37 otherwise, each looked at), vba-lines (2,200 of 2,209 lines written as Excel saves them),
+          vba-parse (692 of 698 modules of the collections read; the others hold mistakes, or a Basic that is not
+          Office's), vba-speed, and the steps vba-objects, vba-lists, vba-editor and vba-debug of small. LongPtr is
+          LongLong; objects that hold each other stay until the program is reset, as in Excel.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
           of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
@@ -4668,13 +4712,20 @@ areas:
           before when a macro ends. MATCH, VLOOKUP, HLOOKUP, LOOKUP, SEARCH and the criteria of COUNTIF give #VALUE!
           for texts of more than 255 characters; FIND, XMATCH and XLOOKUP take them. Evaluate takes 255 characters and
           gives a row as an array of one dimension. A custom view is not made, shown or deleted while the workbook has
-          a table.
-          A dialog shown for the first time raises Enter of its first control, Layout and Activate in this order; one
-          that is unloaded QueryClose, what leaving the control with the keys raises (BeforeUpdate, AfterUpdate, Exit),
-          and Terminate. A click takes the focus first and raises MouseDown, MouseUp, Change, Click, BeforeUpdate and
-          AfterUpdate on a check box; the button Enter pushes gets the keys as by a click. A value goes to the cell of
-          its control before BeforeUpdate is raised. Places are kept in hundredths of a millimeter and drawn at whole
-          pixels.
+          a table. Excel compiles a procedure when it is called for the first time and tells one error: of the first
+          line with one, what does not read before what does not fit, the arguments of a call before the procedure, a
+          value before what takes it. The result of an operator goes by the types: Integer * Integer overflows at
+          32,768, that of two Variants becomes a Long or a Double; with + a text beside a number is a number, beside a
+          text a text. CInt, Round and the like go to the even number at a half. What stands in parentheses behind a
+          Variant is a variable: it goes ByRef and can be read into. An object of a class ends with its last
+          reference, before the next statement. Endless recursion ends in error 28. Ten million rounds of x = x + i *
+          0.5 take Excel 0.06 s and the engine 0.24 s, half a million letters joined one by one 4.5 s and 0.05 s. A
+          dialog shown for the first time raises Enter of its first control, Layout and Activate in this order; one
+          that is unloaded QueryClose, what leaving the control with the keys raises (BeforeUpdate, AfterUpdate,
+          Exit), and Terminate. A click takes the focus first and raises MouseDown, MouseUp, Change, Click,
+          BeforeUpdate and AfterUpdate on a check box; the button Enter pushes gets the keys as by a click. A value
+          goes to the cell of its control before BeforeUpdate is raised. Places are kept in hundredths of a millimeter
+          and drawn at whole pixels.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)

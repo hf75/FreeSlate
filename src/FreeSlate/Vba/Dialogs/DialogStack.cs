@@ -171,7 +171,8 @@ sealed class DialogStack(VbaMachine machine)
     {
         VbaInstance { Base: FormControl { Kind: VbaControlKind.Form, Dialog: { } dialog } } => dialog.EndedEarly ? throw VbaErrors.Raise(VbaErrors.ObjectNotSet) : dialog,
         FormControl { Kind: VbaControlKind.Form, Dialog: { } dialog } => dialog,
-        _ => throw VbaErrors.Raise(361),
+        // Error$(361) has no text; these two give one (measured).
+        _ => throw new VbaException(361, "Can't load or unload this object"),
     };
 
     /// <summary>UserForms.Add: a new dialog by the name of its module; error 424 where there is none.</summary>

@@ -1,0 +1,777 @@
+# hash=44BDF76EB88E83DC excel=16.0.20625 asked=2026-12-23
+== Cmp_Declared
+B-1
+B0
+B0
+B-1
+B0
+B0
+B-1
+B-1
+B0
+B-1
+B-1
+B0
+B-1
+B0
+B0
+B-1
+B-1
+B-1
+B0
+B-1
+B-1
+B0
+B-1
+B-1
+B0
+B0
+B-1
+B-1
+B-1
+B-1
+B0
+B0
+B0
+B-1
+B0
+B-1
+B0
+B0
+B-1
+B0
+B-1
+B0
+B0
+B0
+B-1
+B-1
+B-1
+B0
+B0
+B-1
+B-1
+B-1
+B0
+B-1
+B0
+B0
+B0
+B-1
+B0
+B-1
+B0
+B-1
+B-1
+B-1
+B0
+B-1
+B-1
+B0
+B-1
+B-1
+== Cmp_TextVariant
+01: | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 001010 | NNNNNN | 010001 | 010001 | E13E13E13E13E13E13
+10: | 001010 | 010001 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 010001 | 001010 | 001010 | NNNNNN | 001010 | 010001 | E13E13E13E13E13E13
+abc: | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | NNNNNN | 001010 | 100101 | E13E13E13E13E13E13
+: | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 100101 | NNNNNN | 010001 | 010001 | E13E13E13E13E13E13
+1,5: | 001010 | 010001 | 100101 | 100101 | 001010 | 001010 | 001010 | 001010 | 010001 | 001010 | 001010 | NNNNNN | 001010 | 010001 | E13E13E13E13E13E13
+True: | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 010001 | 001010 | 001010 | NNNNNN | 001010 | 010001 | E13E13E13E13E13E13
+Wahr: | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 100101 | 001010 | 001010 | NNNNNN | 001010 | 010001 | E13E13E13E13E13E13
+1E400: | 001010 | 010001 | 001010 | 001010 | 001010 | 001010 | 001010 | 001010 | 010001 | 001010 | 001010 | NNNNNN | 001010 | 010001 | E13E13E13E13E13E13
+02.01.2000: | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 100101 | 001010 | NNNNNN | 010001 | 010001 | E13E13E13E13E13E13
+-1: | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 010001 | 001010 | NNNNNN | 010001 | 010001 | E13E13E13E13E13E13
+1: | 100101 | 010001 | 010001 | 010001 | 100101 | 100101 | 100101 | 100101 | 010001 | 001010 | 001010 | NNNNNN | 100101 | 010001 | E13E13E13E13E13E13
+1,00: | 001010 | 010001 | 010001 | 010001 | 001010 | 001010 | 001010 | 001010 | 010001 | 001010 | 001010 | NNNNNN | 001010 | 010001 | E13E13E13E13E13E13
+== Cmp_NumberVariantText
+01: | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100
+10: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 100 | 011
+abc: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 011
+: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 011
+1,5: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 100 | 011
+True: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 100 | 011
+Wahr: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 100 | 011
+1E400: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 011
+02.01.2000: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 100 | 011
+-1: | 000 | 000 | 000 | 000 | 000 | 000 | 000 | 100 | 000
+1: | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100
+255: | 011 | 011 | 011 | 011 | 011 | 011 | 011 | 100 | 011
+&H1: | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100
+: | 000 | 000 | 000 | 000 | 000 | 000 | 000 | 011 | 000
+: | NNN | NNN | NNN | NNN | NNN | NNN | NNN | NNN | NNN
+== For_Variants
+I4
+L3
+D3
+L2
+D3,5
+L5
+I255
+L5
+I256
+L6
+L32768
+L2
+D4
+L3
+D4
+L3
+D4
+L3
+T36529
+L3
+C4
+L3
+T3
+L2
+I4
+L5
+I3
+L3
+D3
+L2
+L3
+L2
+L4
+L3
+I3
+L0
+I2
+L1
+I1
+L10
+I1
+L0
+I1
+L10
+D4
+L3
+I0
+L3
+I7
+L3
+D2147483648
+L2
+== For_Declared
+E6
+L6
+Y255
+L5
+E6
+L1
+E6
+L1
+E6
+L3
+I3
+L2
+I5
+L4
+E6
+L1
+I1
+L10
+I4
+L3
+D1,1=3FF1999999999999
+L11
+S1=3FF0000020000000
+L10
+C1,1
+L11
+T36529
+L3
+L11
+L5
+E6
+L2
+LL4
+L3
+I4
+L3
+L5
+L0
+I4
+L3
+$from to step 1 2 
+I2
+$11 12 21 22 
+I5
+L0
+== For_Errors
+$$to! body0 after1 /1000
+$$from! body1 after2 /1000
+$$step! body2 after2 /1000
+$$each! body after /92
+$$body after /92
+$$body1 in! body2 body3 after /1000
+$$in4 after5 /0
+$$out2 /0
+== Each_Things
+I1
+$x
+Null
+Empty
+Empty
+L0
+$a
+$b
+$c
+$b
+Empty
+E92
+L1
+I5
+$six
+I7
+Empty
+E92
+L1
+E92
+L1
+E10
+E10
+E10
+Variant()[I1;I2;I3]
+E92
+$1 2 3 4 5 6 
+$5 six 7 
+L0
+$1 2 3 10 20 30 100 200 
+L8
+L3
+Empty
+== Do_Loops
+L3
+L0
+L2
+L7
+L8
+L0
+L0
+L0
+L6
+L50
+E13
+$$while! body while! body while! body while! body after /1000
+$$body until! after /1000
+$$while! body while! body while! body while! body after /1000
+== Flow_If
+$$if! then after /1000
+$$if! then after /1000
+$$if! then1 then2 after /1000
+$$elseif! elseif after /1000
+$$select! after /1000
+$$case! casebad after /1000
+$$assign! 7 after /1000
+$$a b! after /1000
+$$in in2 after /91
+$$a b! then after /1000
+$$a b then /0
+$$r1 r! after /1000
+== Flow_Handlers
+$$a trouble 11 0 b done 0 /0
+$$a trouble 11 0 b done 0 /0
+$$a r1 r! trouble 1000 0 b done 0 /0
+$$trouble 5 0 done 0 /0
+$$trouble 11 0 0 /11
+$$0 trouble 11 20 0 done 0 /0
+$$trouble 7 30 falls end 7 /0
+$$11 0 0 0 0 11 0 /0
+$$trouble 11 30 0 other 11 never end 0 /0
+== Flow_Erl
+$$0 200 200 210 210 210 210 220 34463 34463 /5
+$$34463 300 /5
+== Flow_Alone
+$$/0
+$$/0
+$$A back /0
+$$B back /0
+$$back /0
+$$back /0
+$$back /5
+$$back /5
+$$B back /0
+$$B back /0
+$$B back /0
+$$C A C2 back /0
+$$D E /0
+== Raise_All
+1: | 5 | VBAProject | text of 5 | 1000005 | Wahr
+2: | 1000 | VBAProject | text of 1000 | 1000095 | Wahr
+3: | 5 | me | text of 5 | 1000005 | Wahr
+4: | -2147221503 | me | mine | 77 | Falsch
+5: | 5 | VBAProject | text of 5 | 1000005 | Wahr
+6: | -1 | VBAProject | text of 440 | 1000440 | Wahr
+7: | 5 | VBAProject | text of 5 | 1000005 | Wahr
+8: | 65535 | VBAProject | text of 1000 | 1000095 | Wahr
+9: | 5 | VBAProject | text of 5 | 1000005 | Wahr
+10: | 5 |  | text of 5 | 1000005 | Wahr
+11: | 11 | VBAProject | text of 11 | 1000011 | Wahr
+12: | 5 | VBAProject | text of 5 | 1000005 | Wahr
+13: | 1000 | VBAProject | text of 1000 | 1000095 | Wahr
+14: | 5 | VBAProject | text of 5 | 1000005 | Wahr
+15: | 11 | VBAProject | text of 11 | 1000011 | Wahr
+16: | 12 | VBAProject | text of 1000 | 1000095 | Wahr
+17: | 13 | me | text of 13 | 1000013 | Wahr
+18: | 11 | VBAProject | text of 11 | 1000011 | Wahr
+19: | 13 | VBAProject | text of 13 | 1000013 | Wahr
+20: | 440 | VBAProject | text of 440 | 1000440 | Wahr
+21: | 512 | VBAProject | text of 1000 | 1000095 | Wahr
+22: | -2147467259 | VBAProject | text of 440 | 1000440 | Wahr
+23: | 13 | VBAProject | text of 13 | 1000013 | Wahr
+24: | 53 | VBAProject | text of 53 | 1000053 | Wahr
+25: | 1004 | VBAProject | text of 1000 | 1000095 | Wahr
+0,,,0,
+11,,0,0
+0,,mine,0
+11,VBAProject,Wahr,Wahr,1000011
+== Order_Operands
+L12
+L22
+L23
+L13
+$11111
+B0
+B-1
+I22
+I22
+$111111
+B-1
+I22
+D13
+$11,11
+$11,11
+$11,11
+$11,11
+$11,11
+$11,11
+$11,11
+L16
+L17
+L5
+L11
+L1
+$$value index /0
+$1,1
+$$1 2 3 /0
+$1,1
+$$a b c /0
+I2
+$$a b c /0
+D2
+$$a b c d /0
+I0
+$$a b /0
+I1
+$$a b c /0
+L12
+E9
+I1
+== Call_All
+E13
+$changed
+E6
+$$Integer 2 /0
+L70000
+$$Integer 2 /0
+L70000
+$$Integer 2 /0
+L70000
+$$Long 3 /0
+L5
+$$Long 3 /0
+L5
+$$Long 3 /0
+L5
+L77
+L77
+L77
+L70000
+$$Integer 2 /0
+$ab  
+$ab  
+$ab+
+$ab
+L2
+L8
+L5
+$five
+L5
+$five
+$$/0
+E13
+$z
+D2,5
+$$0..4 Long /0
+$$0..0 Variant() /13
+$$0..0 Long() /13
+$1,Wahr,Error,0,Falsch,7,e,3,Falsch
+$1,Falsch,Integer,3,Falsch,4,x,9,Falsch
+$1,Wahr,Error,0,Falsch,5,e,3,Falsch
+$1,Wahr,Error,0,Falsch,7,y,3,Falsch
+$3,Wahr,Error,0,Falsch,7,y,3,Falsch
+$1,Falsch,Null,0,Falsch,7,e,3,Falsch
+$1,Wahr,Error,5,Falsch,7,e,3,Falsch
+E13
+$Falsch,1,Falsch,Integer,0,Falsch,7,e,3,Falsch
+$5,1,5,Wahr,36527
+$2,Wahr,Falsch,1,5
+E94
+== Call_More
+N2432902008176640000
+N10888869450418352160768000000
+E6
+L2
+L3
+L0
+L5
+L7
+E13
+L8
+$$let1=5 let1=7 let2=8 /0
+$$let9=1 /9
+== Deep_All
+E28
+B-1
+E28
+B-1
+E28
+== Array_All
+E9
+L-3
+L-1
+L5
+E9
+L1
+E9
+L-3
+L1
+L2
+E9
+L4
+E9
+L4
+E9
+E9
+L3
+L-1
+L3
+E9
+L0
+L0
+E9
+L9
+$Long()
+L8195
+$Long()
+L2
+L0
+$Long()
+$Long()
+L4
+E13
+$x
+$Variant()
+E9
+L0
+L1
+L-1
+L0
+L3
+L0
+L2
+$c
+L1
+L0
+L7
+E13
+$q
+$
+$abc
+$\x00\x00\x00
+L3
+E9
+I9
+B-1
+E10
+E10
+E10
+L2
+L40000
+== Type_All
+I0
+$
+L4
+I0
+Empty
+L3
+E9
+$x   
+B0
+B-1
+L5
+L7
+D1,5
+I1
+$t
+I9
+$\x00\x00\x00
+L3
+$ab |
+$abc
+$5  |
+B0
+B-1
+B-1
+$   |
+$x  |
+$  y|
+$abc
+$uvw
+$
+$  z
+Y4
+Y1
+L16909311
+I62
+I4
+I4
+I15
+I24
+I80
+I4
+L3
+I6
+L0
+L5
+L6
+L-1
+L255
+L6
+L5
+$Long
+L106
+L5
+$aXYdef
+$aXYd12
+$aXYd12
+E5
+E5
+$aXYd1q
+$aXYd1q
+E5
+$aZc
+$19345
+$String
+$Qbc
+$K z
+$5bc
+E94
+== Const_All
+$abcdef
+I7
+D3,5
+I-5
+L100000
+C1,2346
+Y200
+T37623
+B-1
+D1024
+I-1
+I-3
+$5
+$a5
+I14
+D1
+B0
+I-6
+I1
+B-1
+D2,5
+I2
+S1,5
+D1,4142135623731=3FF6A09E667F3BCD
+I255
+I-1
+I-32767
+B-1
+B-1
+== Literal_All
+I32767
+L32768
+L-32768
+L2147483647
+D2147483648
+I32767
+I-32768
+I-1
+L65536
+L-1
+L32768
+L65535
+I15
+I-1
+I15
+D1000
+D1
+D0,5
+D1,5
+D0,001
+D1000
+I5
+L5
+LL5
+S5
+D5
+C5
+D1E+300
+D1,23456789012346E+19=43E56A95319D63E1
+D0,1
+D9,99988867182683E-321
+LL9223372036854775807
+LL-1
+LL-9223372036854775808
+T52964
+T47120
+T47485
+T54425
+T18265
+T36162
+T36527
+T-657433
+T2958102
+T0,5625
+T0,708333333333333=3FE6AAAAAAAAAAAB
+T37623,1702083333=40E25EE57258BF26
+T1
+T0
+T-1,25
+E6
+E6
+D2
+I3
+D8
+I2
+B-1
+$a1
+D2
+D2
+I-2
+I-1
+B0
+I1
+$12
+== Conditional_All
+$VBA7
+$VBA6
+$Win64
+$Win32
+$not Unknown
+$Mine
+$Name1
+$more
+$VBA7=1
+$inner else
+$LongLong
+L1
+== Select_All
+$1,2
+Empty
+$3 To 6
+Empty
+$3 To 6
+Empty
+$else
+Empty
+$3 To 6
+Empty
+$>100
+Empty
+$else
+Empty
+$else
+Empty
+$else
+Empty
+$>100
+Empty
+$else
+Empty
+$else
+Empty
+$>100
+Empty
+$a To c
+$A,B
+$a To c
+$empty
+$>=y
+$5
+$$what 1 2 in /0
+$yes
+E6
+== With_All
+L2
+L3
+I1
+L0
+L3
+L6
+$in
+I5
+L9
+L0
+E9
+== Object_Operators
+E91
+E91
+E91
+E91
+E91
+E91
+E91
+B-1
+E91
+B-1
+B-1
+B0
+B0
+E450
+E450
+E450
+E450
+E450
+E450
+E450
+B0
+$Collection
+L9
+B-1
+B-1
+L9
+$Nothing
+B0
+E438
+E13
+E91
+E91
+B-1
+B-1
+E424
+E424
+E438
+E424
+E91
+I0
+E450
+I0
+== Limits_All
+$abc
+$abc123
+I1
+I2
+I3
+I4
+I6

@@ -90,7 +90,7 @@ public sealed class VbaFilesCommand : ICheckCommand
     static string NameOf(string file) => Path.GetRelativePath(Path.Combine(Repo.Data, "spec", "downloads"), file).Replace('\\', '/');
 
     /// <summary>The projects in a file: a part of a package, a storage of a compound file, which then is given whole.</summary>
-    static IEnumerable<(string Name, byte[] Bytes, bool Compound)> Projects(string file)
+    internal static IEnumerable<(string Name, byte[] Bytes, bool Compound)> Projects(string file)
     {
         var name = NameOf(file);
         var head = new byte[512];
