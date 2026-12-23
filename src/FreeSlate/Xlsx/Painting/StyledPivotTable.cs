@@ -22,13 +22,14 @@ namespace FreeSlate.Xlsx.Painting;
 /// </summary>
 sealed class StyledPivotTable : StyledRange
 {
+    // Measured with a style that gives each part a color of its own: a subtotal's row and an item's row lie over the columns of subtotals, those over the headers.
     static readonly TableStylePart[] strength =
     [
         TableStylePart.PageFieldLabels, TableStylePart.PageFieldValues, TableStylePart.TotalRow, TableStylePart.LastColumn,
         TableStylePart.FirstColumnSubheading, TableStylePart.SecondColumnSubheading, TableStylePart.ThirdColumnSubheading,
-        TableStylePart.FirstHeaderCell, TableStylePart.FirstSubtotalColumn, TableStylePart.SecondSubtotalColumn, TableStylePart.ThirdSubtotalColumn,
-        TableStylePart.FirstRowSubheading, TableStylePart.SecondRowSubheading, TableStylePart.ThirdRowSubheading,
-        TableStylePart.FirstSubtotalRow, TableStylePart.SecondSubtotalRow, TableStylePart.ThirdSubtotalRow, TableStylePart.BlankRow, TableStylePart.HeaderRow,
+        TableStylePart.FirstHeaderCell, TableStylePart.FirstRowSubheading, TableStylePart.SecondRowSubheading, TableStylePart.ThirdRowSubheading,
+        TableStylePart.FirstSubtotalRow, TableStylePart.SecondSubtotalRow, TableStylePart.ThirdSubtotalRow, TableStylePart.BlankRow,
+        TableStylePart.FirstSubtotalColumn, TableStylePart.SecondSubtotalColumn, TableStylePart.ThirdSubtotalColumn, TableStylePart.HeaderRow,
         TableStylePart.FirstColumn, TableStylePart.SecondRowStripe, TableStylePart.FirstRowStripe, TableStylePart.SecondColumnStripe, TableStylePart.FirstColumnStripe,
         TableStylePart.WholeTable,
     ];

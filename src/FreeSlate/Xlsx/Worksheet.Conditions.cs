@@ -352,7 +352,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Adds a rule to the newer part of the sheet's markup; gives the id it has there.</summary>
-    string AddExtended(string where, Func<string, XElement> make)
+    internal string AddExtended(string where, Func<string, XElement> make)
     {
         var made = "";
         SheetSections.ChangeExtension(this, ConditionExtension, "conditionalFormattings", list =>
@@ -384,7 +384,7 @@ public sealed partial class Worksheet
         }
     }
 
-    IEnumerable<int> Priorities() => RuleElements().Select(r => (int)(SheetSections.Number(r.Rule, "priority") ?? 0));
+    internal IEnumerable<int> Priorities() => RuleElements().Select(r => (int)(SheetSections.Number(r.Rule, "priority") ?? 0));
 
     /// <summary>Makes room for a rule before all others.</summary>
     void ShiftPriorities()

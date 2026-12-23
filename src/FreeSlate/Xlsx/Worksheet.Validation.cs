@@ -10,7 +10,7 @@ namespace FreeSlate.Xlsx;
 // Rules for what cells may be given (Data Validation).
 public sealed partial class Worksheet
 {
-    const string ValidationExtension = "{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}";
+    internal const string ValidationExtension = "{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}";
 
     static readonly string[] ValidationNames = ["none", "whole", "decimal", "list", "date", "time", "textLength", "custom"];
     internal static readonly string[] OperatorNames = ["between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
