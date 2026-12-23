@@ -25,6 +25,7 @@ public sealed class SlicerSteps : SmallSteps
         Columns();
         Scrolling();
         Protected();
+        Shared();
         Periods();
         Levels();
         Grips();
@@ -188,6 +189,38 @@ public sealed class SlicerSteps : SmallSteps
         book.Sheets[0].Protect();
         Refused<InvalidOperationException>("a table on a protected sheet", () => window.Click(140, Row(1)));
         Is("after it", "Center", Chosen(slicer.Cache));
+    }
+
+    /// <summary>In a shared workbook slicers and timelines are not changed, used or deleted; styles for them can be made (measured).</summary>
+    void Shared()
+    {
+        using var book = Book();
+        book.Tables.First().ConvertToRange();
+        var report = book.Sheets[1].AddPivotTable("A5", "Data!A1:E41", "First");
+        report.AddRowField("Region");
+        report.AddDataField("Qty");
+        var sheet = book.Sheets[2];
+        var slicer = sheet.AddSlicer(report, "Region", 10, 10);
+        var timeline = sheet.AddTimeline(report, "Date", 200, 10);
+        book.Share();
+        Refused<InvalidOperationException>("shared: a caption", () => slicer.Caption = "Other");
+        Refused<InvalidOperationException>("shared: the columns", () => slicer.Columns = 2);
+        Refused<InvalidOperationException>("shared: a style", () => slicer.StyleName = "SlicerStyleDark1");
+        Refused<InvalidOperationException>("shared: a choice", () => slicer.Cache.Choose("East"));
+        Refused<InvalidOperationException>("shared: the order", () => slicer.Cache.SortOrder = SlicerSortOrder.Descending);
+        Refused<InvalidOperationException>("shared: a filter more", () => sheet.AddSlicer(report, "Product", 10, 220));
+        Refused<InvalidOperationException>("shared: a period", () => timeline.Cache.SetRange(new DateTime(2024, 3, 1), new DateTime(2024, 4, 30)));
+        Refused<InvalidOperationException>("shared: a level", () => timeline.Level = TimelineLevel.Years);
+        Refused<InvalidOperationException>("shared: a report let go", () => slicer.Cache.RemovePivotTable(report));
+        Refused<InvalidOperationException>("shared: a slicer deleted", slicer.Delete);
+        Refused<InvalidOperationException>("shared: a filter deleted", timeline.Cache.Delete);
+        Is("shared: all is there still", (1, 1, 2), (book.SlicerCaches.Count, book.TimelineCaches.Count, sheet.Drawings.Count));
+        book.AddSlicerStyle("Mine");
+        book.DefaultSlicerStyle = "SlicerStyleDark2";
+        Is("shared: styles are made", ("Mine", "SlicerStyleDark2"), (book.Styles.SlicerStyle("Mine")!.Name, book.DefaultSlicerStyle));
+        book.StopSharing();
+        slicer.Cache.Choose("East");
+        Is("shared no longer", "East", Chosen(slicer.Cache));
     }
 
     /// <summary>Clicks on a timeline.</summary>
@@ -473,11 +506,11 @@ public sealed class SlicerSteps : SmallSteps
         var dates = book.Sheets[1].AddPivotTable("G5", "Sales", "Dates");
         dates.AddRowField("Date");
         dates.AddDataField("Qty");
-        dates.Field("Date").FilterDates(PivotDateFilter.Between, new DateTime(2024, 1, 1), new DateTime(2024, 6, 30));
+        dates.Field("Date")!.FilterDates(PivotDateFilter.Between, new DateTime(2024, 1, 1), new DateTime(2024, 6, 30));
         var timeline = sheet.AddTimeline(dates, "Date", 10, 250);
         Is("the period of a report before it had a timeline", "2024-01-01 2024-06-30", Period(timeline.Cache));
         Is("its level", TimelineLevel.Quarters, timeline.Level);
-        Is("the rows of the report", 14, Enumerable.Range(5, 60).TakeWhile(r => book.Sheets[1][r, 6].Kind == ValueKind.Number).Count());
+        Is("the rows of the report", 14, Enumerable.Range(5, 60).TakeWhile(r => book.Sheets[1][r, 6] is { Kind: ValueKind.Number }).Count());
         timeline.Cache.ClearFilter();
         Is("the period cleared", "all", Period(timeline.Cache));
     }

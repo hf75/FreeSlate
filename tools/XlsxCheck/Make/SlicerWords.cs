@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx;
@@ -445,6 +446,7 @@ public sealed class SlicerWords : MakeWords
     /// <summary>The parts of styles by Excel's numbers, in the order of the engine's.</summary>
     static readonly int[] Parts = [0, 1, 28, 29, 30, 31, 32, 34, 33, 35, 36, 37, 38, 39, 40, 41, 42];
 
+    [SupportedOSPlatform("windows")]
     static bool Asked(dynamic book, dynamic sheet, MakeLine line)
     {
         switch (line.Op)

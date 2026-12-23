@@ -187,11 +187,12 @@ static class SlicerParts
     public static void KeepCache(XElement extensions, string relationship, string number) =>
         List(extensions, KeptCaches, BookOrder, X14 + "pivotCaches", extensions.Name.Namespace + "pivotCache", relationship, number);
 
-    /// <summary>Refuses a name no filter can have, and one the workbook has given already.</summary>
+    /// <summary>Refuses a name no filter can have, one the workbook has given already, and any in a shared workbook.</summary>
     /// <param name="own">The name the filter has now; its letters may change from small ones to capitals.</param>
     public static void CheckName(Workbook book, string name, string own)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
+        Editing.Refusals.Unshared(book);
         if (!Formulas.FormulaParser.IsName(name))
             throw new ArgumentException($"'{name}' cannot be the name of a filter: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
         if (!string.Equals(name, own, StringComparison.OrdinalIgnoreCase) && Taken(book, name))

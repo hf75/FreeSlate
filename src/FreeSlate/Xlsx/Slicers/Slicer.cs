@@ -29,12 +29,13 @@ public sealed partial class Slicer
         entry.Change(e => SlicerParts.Set(e, Order, name, value));
     }
 
-    /// <summary>Refuses to change a slicer that is locked on a protected sheet.</summary>
+    /// <summary>Refuses to change a slicer that is locked on a protected sheet, or one of a shared workbook.</summary>
     internal void Changeable() => Changeable(Sheet, DrawingOrNull);
 
     internal static void Changeable(Worksheet sheet, SheetDrawing? drawing)
     {
         RangeEditor.Ready(sheet);
+        Refusals.Unshared(sheet.Workbook);
         if (IsHeldOn(sheet, drawing))
             throw new InvalidOperationException(Refusals.Protected);
     }

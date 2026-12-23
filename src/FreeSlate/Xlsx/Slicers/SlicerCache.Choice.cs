@@ -68,6 +68,7 @@ public sealed partial class SlicerCache
     /// <summary>Refuses to change a filter whose items only a server knows.</summary>
     void Changeable()
     {
+        Editing.Refusals.Unshared(Workbook);
         if (IsOlap)
             throw new InvalidOperationException("The filter is one of an OLAP source or the data model, whose server alone could answer another choice.");
     }

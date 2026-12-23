@@ -290,7 +290,7 @@ abstract partial class SheetPainter
         {
             for (var dots = 2; dots > 0; dots--)
             {
-                if (laid.Widths.Width(Dots[..dots]) <= room)
+                if (laid.Widths.Width(Dots.AsSpan(0, dots)) <= room)
                     return Dots[..dots];
             }
             return "";
@@ -299,7 +299,7 @@ abstract partial class SheetPainter
         while (end < text.Length)
         {
             var next = end + (char.IsHighSurrogate(text[end]) && end + 1 < text.Length ? 2 : 1);
-            left -= laid.Widths.Width(text[end..next]);
+            left -= laid.Widths.Width(text.AsSpan(end, next - end));
             if (left < 0)
                 break;
             end = next;
