@@ -159,6 +159,11 @@ static partial class FormulaWriter
                     text.Append(byNumbers && CellName(function.Name) is { } called ? called : function.Name);
                 else if (Calc.Functions.Find(function.Name) is { } known)
                     text.Append(shown.FunctionName(known.Name));
+                else if (function.Name.LastIndexOf('!') is > 0 and var mark)
+                {
+                    Sheets(text, FormulaParser.PrefixOf(function.Name[..mark]), shown, byNumbers);
+                    Name(text, function.Name[(mark + 1)..], shown, byNumbers);
+                }
                 else if (Calc.Functions.Plain(function.Name) is var given && ReferenceEquals(given, function.Name))
                     Name(text, shown.FunctionName(given), shown, byNumbers);
                 else
@@ -170,13 +175,13 @@ static partial class FormulaWriter
                 Arguments(text, call.Arguments, call.Gaps, call.CloseSpace, row, column, shown, cuts, byNumbers);
                 break;
             case RefNode reference:
-                Reference(text, reference, row, column, byNumbers ? shown ?? Culture.EnUS : null);
+                Reference(text, reference, row, column, shown, byNumbers);
                 break;
             case NameNode name:
                 if (name.Sheet != null)
-                    text.Append(name.Sheet.Text).Append('!');
+                    Sheets(text, name.Sheet, shown, byNumbers);
                 if (shown == null)
-                    text.Append(byNumbers && CellName(name.Name) is { } cell ? cell : name.Name);
+                    text.Append(byNumbers && CellName(name.Name) is { } cell ? FormulaParser.IsLogical(cell) ? "'" + cell + "'" : cell : name.Name);
                 else if (name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase))
                     text.Append('[').Append(name.Name, 6, name.Name.Length - 6).Append(']');
                 else if (name.Name.StartsWith("_xleta.", StringComparison.OrdinalIgnoreCase))
@@ -364,13 +369,38 @@ static partial class FormulaWriter
         _ => "",
     };
 
-    static void Reference(StringBuilder text, RefNode reference, int row, int column, Culture? numbers)
+    /// <summary>
+    /// The names of sheets and the exclamation mark behind them: as a file writes them, or as Excel shows them, between
+    /// quotes where a name would read as something else in the language and the way cells are named (measured: Z!A1 is
+    /// ='Z'!A1 in German, 'TRUE'!A1 is =TRUE!A1 there, 'A1'!A1 is =A1!R1C1 by numbers). Those of another workbook stay
+    /// as they are written. Sheets from one to the same are that one (Excel writes One:One!A1 as One!A1).
+    /// </summary>
+    static void Sheets(StringBuilder text, SheetPrefix sheets, Culture? shown, bool byNumbers)
     {
-        // Sheets from one to the same are that one (Excel writes One:One!A1 as One!A1).
-        if (reference.Sheet is { Book: null, First: { } first, Last: { } last } && string.Equals(first, last, StringComparison.OrdinalIgnoreCase))
-            text.Append(Culture.EnUS.SheetName(first)).Append('!');
-        else if (reference.Sheet != null)
-            text.Append(reference.Sheet.Text).Append('!');
+        var last = sheets.Last;
+        if (sheets.Book == null && last != null && string.Equals(sheets.First, last, StringComparison.OrdinalIgnoreCase))
+            last = null;
+        if (sheets.Book != null || sheets.First is not { } first || shown == null && !byNumbers && last == sheets.Last)
+            text.Append(sheets.Text);
+        else
+        {
+            var culture = shown ?? Culture.EnUS;
+            var plain = culture.SheetName(first, byNumbers) == first && (last == null || culture.SheetName(last, byNumbers) == last);
+            if (!plain)
+                text.Append('\'');
+            text.Append(plain ? first : first.Replace("'", "''"));
+            if (last != null)
+                text.Append(':').Append(plain ? last : last.Replace("'", "''"));
+            if (!plain)
+                text.Append('\'');
+        }
+        text.Append('!');
+    }
+
+    static void Reference(StringBuilder text, RefNode reference, int row, int column, Culture? shown, bool byNumbers)
+    {
+        if (reference.Sheet != null)
+            Sheets(text, reference.Sheet, shown, byNumbers);
         var (r1, r1Absolute) = (RefNode.At(reference.Row1, reference.RowAbsolute1, row, Grid.Rows), reference.RowAbsolute1);
         var (r2, r2Absolute) = (RefNode.At(reference.Row2, reference.RowAbsolute2, row, Grid.Rows), reference.RowAbsolute2);
         var (c1, c1Absolute) = (RefNode.At(reference.Column1, reference.ColumnAbsolute1, column, Grid.Columns), reference.ColumnAbsolute1);
@@ -390,9 +420,9 @@ static partial class FormulaWriter
             kind = RefKind.Rows;
         else if (kind == RefKind.Area && r1 == 0 && r2 == Grid.Rows - 1 && r1Absolute == r2Absolute)
             kind = RefKind.Columns;
-        if (numbers != null)
+        if (byNumbers)
         {
-            ByNumbers(text, kind, new Corner(r1, r1Absolute, c1, c1Absolute), new Corner(r2, r2Absolute, c2, c2Absolute), row, column, numbers);
+            ByNumbers(text, kind, new Corner(r1, r1Absolute, c1, c1Absolute), new Corner(r2, r2Absolute, c2, c2Absolute), row, column, shown ?? Culture.EnUS);
             return;
         }
         switch (kind)

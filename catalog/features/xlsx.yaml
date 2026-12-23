@@ -3199,8 +3199,8 @@ areas:
           Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a
           second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal,
           names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and
-          styles; held against Excel on 7,950 questions, 5,000 of them formulas of all other questions put into R1C1
-          in both languages and back (`XlsxCheck r1c1`: 47 known to differ, named with their reasons in
+          styles; held against Excel on 8,664 questions, 5,000 of them formulas of all other questions put into R1C1
+          in both languages and back (`XlsxCheck r1c1`: 72 known to differ, named with their reasons in
           questions/r1c1/known.tsv).
         office: >-
           Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+
@@ -3210,7 +3210,12 @@ areas:
           that leaves the sheet goes around its edge (RC[-4] in column D is RC[16380]). Whole rows and columns come of
           corners only where both have a dollar sign or none (R1C1:R1048576C1 is C1, $A1:XFD$1 stays). R1, C, RC2 and
           in German Z1S1 are refused as names in both styles; R0C0, R1048577 and RCx are names, and a formula in R1C1
-          may hold the name A1, shown as 'A1' in the other style. In files such names carry the prefix _xlnm.
+          may hold the name A1, shown as 'A1' in the other style. In files such names carry the prefix _xlnm. A sheet
+          whose name begins with a digit is typed without quotes too (`=2024!A1`, `=1.5!A1`, `=SUM(2024:2025!A1)`), but
+          not right behind a sign (`=-2024!A1`); so is one named as rows and columns are in the user's letters, but not
+          in English ones where the language has others (German takes `=Z1!A1`, refuses `=R1!A1`), nor as a logical
+          value of the language. Shown, a sheet stands between quotes where its name reads as something else in that
+          language and style ('Z'!A1 in German, Z!A1 in English; 'A1'!A1, by numbers A1!R1C1).
 
       - id: engine.references
         title: References
@@ -3653,7 +3658,9 @@ areas:
           where a workbook has it, which a German Excel does not even open, the engine takes it), and `=z*2` is
           `=30:30*2` in row 30. LET and LAMBDA may give any of them as they are (`=LET(z;1;z+1)`), but none that is a cell
           by its numbers in the language it is typed in (R1, C1, RC1 in English, Z1, S1, ZS1 in German, which takes R1),
-          nor a logical value of the language (measured: questions/languages/10, questions/r1c1/typed.tsv).
+          nor a logical value of the language (measured: questions/languages/10, questions/r1c1/typed.tsv). TRUE typed in
+          German is a name nobody has defined, and so are the English names of functions that have a German one
+          (`=SUM(1;2)` is #NAME? and stays SUM in every language); a file has the prefix _xludf. before such a function.
 
       - id: engine.fidelity
         title: Fidelity measurement

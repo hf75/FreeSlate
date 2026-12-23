@@ -15,7 +15,11 @@ sealed partial class Evaluator
             return Value.Of(new Reference(Sheet, range));
         if (prefix.Book != null)
             return Calc.External(this, prefix, range);
-        return Calc.Sheets(prefix, out var first, out var last) ? Value.Of(new Reference(first, range, last)) : Value.BadReference;
+        if (Calc.Sheets(prefix, out var first, out var last))
+            return Value.Of(new Reference(first, range, last));
+        // Two sheets of which the workbook has not both are, without quotes, a name and a cell to Excel (measured:
+        // =SUM(Data:Foo!A1) is #NAME?, ='Foo:Bar'!A1 is #REF!).
+        return prefix.Last != null && !prefix.Text.StartsWith('\'') && (Book.Sheet(prefix.First!) == null || Book.Sheet(prefix.Last) == null) ? Value.BadName : Value.BadReference;
     }
 
     /// <summary>The reference operators: the colon (the rectangle around both), the comma (all cells of both), the blank (the cells both have).</summary>

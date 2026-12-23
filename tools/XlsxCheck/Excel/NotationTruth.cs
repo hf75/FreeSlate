@@ -26,7 +26,7 @@ static class NotationTruth
                 var from = start;
                 Turn.With(excel =>
                 {
-                    dynamic book = Prepare(excel, kind == "formulas" ? NotationCheck.SheetsOf(lines) : []);
+                    dynamic book = Prepare(excel, NotationCheck.MoreSheets(kind, lines));
                     try
                     {
                         for (var i = from; i < end; i++)
@@ -63,6 +63,11 @@ static class NotationTruth
         {
             last = book.Worksheets.Add(Type.Missing, last);
             last.Name = name;
+            if (Array.IndexOf(NotationCheck.Named, name) is >= 0 and var at)
+            {
+                last.Range["A1"].Value2 = 100 + at;
+                last.Range["A2"].Value2 = 200 + at;
+            }
         }
         for (var r = 1; r <= 5; r++)
         {
@@ -93,7 +98,7 @@ static class NotationTruth
         string[] answers;
         switch (kind)
         {
-            case "typed":
+            case "typed" or "sheets":
                 {
                     question = question[..3];
                     object cell = data.Range[question[1]];

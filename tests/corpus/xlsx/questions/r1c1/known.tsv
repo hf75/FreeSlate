@@ -59,3 +59,33 @@ typed	Formula2	D30	=R1C1:B2
 typed	Formula2	D30	=A1..Two!B2
 typed	Formula2	D30	=A1:B2..C3
 typed	Formula2	D30	=A1:B2..
+# Two sheets of which one is missing: Excel keeps a name, a colon and a cell of the second sheet (Foo:'R1'!A1), or
+# names the missing one twice ('Foo:[Bar]Bar'!A1); the engine keeps the sheets as they were typed.
+typed	Formula2Local	D30	=Foo:Z!A1
+typed	Formula2	D30	=Foo:R1!A1
+typed	Formula2	D30	=Foo:R!A1
+typed	Formula2	D30	='Foo:R'!A1
+typed	Formula2	D30	=1Two:Foo!A1
+typed	Formula2R1C1	D30	=Foo:R!R1C1
+typed	Formula2R1C1	D30	=a1:Two!R1C1
+typed	Formula2R1C1	D30	=a1:1Two!R1C1
+sheets	Formula2	D30	=SUM('Foo:Bar'!A1)
+sheets	Formula2Local	D30	=SUMME(Foo:Bar!A1)
+sheets	Formula2Local	D30	=SUMME('Foo:Bar'!A1)
+sheets	Formula2R1C1	D30	=SUM(Foo:Bar!R1C1)
+sheets	Formula2R1C1	D30	=SUM('Foo:Bar'!R1C1)
+sheets	Formula2R1C1Local	D30	=SUMME(Foo:Bar!Z1S1)
+sheets	Formula2R1C1Local	D30	=SUMME('Foo:Bar'!Z1S1)
+# A sheet between quotes before a colon and another without them: to Excel a name and a cell, the engine refuses it.
+sheets	Formula2	D30	=SUM('2024':2025!A1)
+sheets	Formula2Local	D30	=SUMME('2024':2025!A1)
+sheets	Formula2R1C1	D30	=SUM('2024':2025!R1C1)
+sheets	Formula2R1C1Local	D30	=SUMME('2024':2025!Z1S1)
+# The workbook's name behind a sheet, as above.
+sheets	Formula2	D30	=2024!Total
+sheets	Formula2Local	D30	=2024!Total
+sheets	Formula2R1C1	D30	=2024!Total
+sheets	Formula2R1C1Local	D30	=2024!Total
+# By numbers a name, a colon and a call of a function nobody has: the engine's text of it in A1 reads as columns.
+typed	Formula2R1C1	D30	=a:b(1)
+typed	Formula2R1C1	D30	=IFERROR(x:y(1),5)

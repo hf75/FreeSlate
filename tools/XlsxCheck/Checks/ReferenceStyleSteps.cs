@@ -103,5 +103,50 @@ sealed class ReferenceStyleSteps : SmallSteps
         Is("an address of A1", false, RangeRef.TryParse("B3:D5", ReferenceStyle.R1C1, out _));
         Is("an address with its sheet", "Two!R3C2", book.Sheets[1].Address(RangeRef.Parse("B3"), style: ReferenceStyle.R1C1, external: true)[^8..]);
         Is("a formula converted", "=SUM(R1C1,RC[-1])", sheet.ConvertFormula("=SUM($A$1,B1)", ReferenceStyle.A1, ReferenceStyle.R1C1, CellRef.Parse("C1")));
+        NamesOfSheets();
+    }
+
+    /// <summary>Sheets whose names begin with a digit or read as something else (questions/r1c1/sheets.tsv has them all), and names that are words of English in German.</summary>
+    void NamesOfSheets()
+    {
+        using var book = Workbook.Create("Data", "2024", "2025", "R", "Z", "TRUE", "A1");
+        book.Culture = Culture.DeDE;
+        var sheet = book.Sheets[0];
+        foreach (var other in book.Sheets.Skip(1))
+            other["A1"] = 7;
+
+        string Typed(string text, ReferenceStyle? style = null)
+        {
+            sheet.SetFormulaLocal("B2", text, style: style);
+            return $"{sheet.Formula("B2")} {sheet.FormulaLocal("B2", ReferenceStyle.A1)} {sheet.FormulaLocal("B2", ReferenceStyle.R1C1)}";
+        }
+
+        Is("a sheet that is a number", "='2024'!A1 ='2024'!A1 ='2024'!Z(-1)S(-1)", Typed("=2024!A1"));
+        book.Calculate();
+        Is("its value", 7d, sheet["B2"].Number);
+        Is("two of them", "=SUM('2024:2025'!A1) =SUMME('2024:2025'!A1) =SUMME('2024:2025'!Z(-1)S(-1))", Typed("=SUMME(2024:2025!A1)"));
+        Is("behind a number and a sign", "=1-'2024'!A1 =1-'2024'!A1 =1-'2024'!Z(-1)S(-1)", Typed("=1-2024!A1"));
+        Refused<FormatException>("behind a sign alone", () => Typed("=-2024!A1"));
+        Is("a letter of German", "=Z!A1 ='Z'!A1 ='Z'!Z(-1)S(-1)", Typed("=Z!A1"));
+        Refused<FormatException>("a letter of English", () => Typed("=R!A1"));
+        Is("one between quotes", "='R'!A1 ='R'!A1 ='R'!Z(-1)S(-1)", Typed("='R'!A1"));
+        Is("a logical value of English", "='TRUE'!A1 =TRUE!A1 =TRUE!Z(-1)S(-1)", Typed("=TRUE!A1"));
+        Is("a cell", "='A1'!A1 ='A1'!A1 =A1!Z(-1)S(-1)", Typed("=A1!A1"));
+        Is("a cell by numbers", "='A1'!$A$1 ='A1'!$A$1 =A1!Z1S1", Typed("=A1!Z1S1", ReferenceStyle.R1C1));
+        Is("a function's English name", "=_xludf.SUM(1,2) =SUM(1;2) =SUM(1;2)", Typed("=SUM(1;2)"));
+        Is("a logical value's English name", "=_xlnm.TRUE =TRUE =TRUE", Typed("=TRUE"));
+        Is("and in English", "='TRUE'", sheet.FormulaLocal("B2", ReferenceStyle.A1, Culture.EnUS));
+        book.Calculate();
+        Is("a name nobody defined", CellError.Name, sheet["B2"].Error);
+        sheet.SetFormula("B3", "=SUM(2024:2025!A1)");
+        Is("given by a program", "=SUM('2024:2025'!A1)", sheet.Formula("B3"));
+
+        // A text that is no formula stays as a program gives it, as one of a file does; a user's is refused.
+        sheet.SetFormula("B4", "=SUM(");
+        book.Recalculate();
+        Is("no formula", "=SUM( Empty", $"{sheet.Formula("B4")} {sheet["B4"].Kind}");
+        Is("and no faults", ErrorCheck.None, sheet.ErrorChecks("B4"));
+        Refused<FormatException>("typed", () => Typed("=SUMME(A1:A]"));
+        Refused<FormatException>("by numbers", () => sheet.SetFormula("B4", "=SUM(", ReferenceStyle.R1C1));
     }
 }

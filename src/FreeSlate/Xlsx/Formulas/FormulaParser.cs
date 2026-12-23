@@ -4,7 +4,7 @@ using System.Text;
 namespace FreeSlate.Xlsx.Formulas;
 
 /// <summary>A formula that cannot be read: what is wrong and where.</summary>
-sealed class FormulaException(string message, int position) : Exception(message)
+sealed class FormulaException(string message, int position) : FormatException(message)
 {
     public int Position { get; } = position;
 
@@ -58,10 +58,11 @@ sealed partial class FormulaParser
     /// an English name the culture writes otherwise names a function of the user's, which files mark as one where
     /// Excel has a function of that name ("=SUM(1;2)" in German is _xludf.SUM, measured).
     /// </summary>
-    string Called(string word)
+    string Called(string word) => syntax.Culture is { } culture ? Called(word, culture) : word;
+
+    /// <inheritdoc cref="Called(string)"/>
+    internal static string Called(string word, Culture culture)
     {
-        if (syntax.Culture is not { } culture)
-            return word;
         var english = culture.EnglishFunction(word);
         if (!english.Equals(word, StringComparison.OrdinalIgnoreCase))
             return english;
@@ -255,6 +256,8 @@ sealed partial class FormulaParser
         if (c is '-' or '+' or '@')
         {
             at++;
+            if (c != '@')
+                signed = at;
             node = new UnaryNode(c, Expression(c == '@' ? Intersect : Union, union: false));
         }
         else
@@ -294,7 +297,7 @@ sealed partial class FormulaParser
         if (c == '"')
             return Text();
         if (char.IsAsciiDigit(c) || c == syntax.Decimal && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
-            return (syntax.ByNumbers ? null : (Node?)RowsAt(at, null)) ?? Number();
+            return (c == syntax.Decimal ? null : NumberedSheet()) ?? (syntax.ByNumbers ? null : (Node?)RowsAt(at, null)) ?? Number();
         switch (c)
         {
             case '#': return ErrorValue();
@@ -786,20 +789,21 @@ sealed partial class FormulaParser
             switch (text[at])
             {
                 case '!':
+                    Unquoted(word);
                     at++;
-                    var single = new SheetPrefix(word, null, word, null);
-                    return After(single) ?? NameAfter(single);
+                    return Behind(new SheetPrefix(Sheets(word, null), null, word, null));
                 case ':':
-                    // A range of sheets, Sheet1:Sheet3!A1.
+                    // A range of sheets, Sheet1:Sheet3!A1. Typed, a second name that begins with a digit makes none: the first
+                    // is a name then (measured: =SUM(Data:2024!A1) is =SUM(Data:'2024'!A1) and #NAME?).
                     var end = at + 1;
                     while (end < text.Length && IsNameChar(text[end]))
                         end++;
-                    if (end > at + 1 && end < text.Length && text[end] == '!')
+                    if (end > at + 1 && end < text.Length && text[end] == '!' && (syntax == Syntax.File || !char.IsAsciiDigit(text[at + 1])))
                     {
+                        Unquoted(word);
                         var last = text[(at + 1)..end];
                         at = end + 1;
-                        var prefix = new SheetPrefix(text[start..end], null, word, last);
-                        return After(prefix) ?? NameAfter(prefix);
+                        return Behind(new SheetPrefix(Sheets(word, last), null, word, last));
                     }
                     break;
                 case '(':
@@ -827,12 +831,17 @@ sealed partial class FormulaParser
 
     /// <summary>
     /// A name as the parts keep it: one typed by numbers that reads as a cell in A1 (=A1 is a name there) with the
-    /// prefix files write before it, _xlnm.A1 (measured).
+    /// prefix files write before it, _xlnm.A1 (measured). So with a name that is a logical value in English and none in
+    /// the language typed in (=TRUE in German, shown as ='TRUE' in English): Excel itself writes 'TRUE' for it and does
+    /// not open the file again; _xlnm.TRUE it opens and reads as the name.
     /// </summary>
-    string Stored(string name) => syntax.ByNumbers && CellRef.TryParse(name, out _) ? CellPrefix + name : name;
+    string Stored(string name) => syntax.ByNumbers && CellRef.TryParse(name, out _) || syntax != Syntax.File && IsLogical(name) ? CellPrefix + name : name;
 
-    /// <summary>What files write before a name that would read as a cell.</summary>
+    /// <summary>What files write before a name that would read as a cell or a logical value.</summary>
     internal const string CellPrefix = "_xlnm.";
+
+    /// <summary>Whether a word is a logical value in the file's words.</summary>
+    internal static bool IsLogical(ReadOnlySpan<char> word) => word.Equals("TRUE", StringComparison.OrdinalIgnoreCase) || word.Equals("FALSE", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Whether LET or LAMBDA gives a name that is a cell's: LET(x1,1,x1+1), LAMBDA([x1],1). A formula in A1 that does, typed
@@ -912,6 +921,9 @@ sealed partial class FormulaParser
         if (at == start)
             throw Error("A sheet's name is followed by no reference");
         var name = text[start..at];
+        // =Data!WAHR is refused in German, =Data!TRUE in English (measured).
+        if (syntax.Culture is { } culture && (culture.IsTrue(name) || culture.IsFalse(name)))
+            throw Error("A sheet's name is followed by a logical value");
         if (at < text.Length && text[at] == '(')
         {
             // A function of a sheet's or another workbook's: a name that holds a LAMBDA, or a macro.
@@ -973,8 +985,7 @@ sealed partial class FormulaParser
         if (at >= text.Length || text[at] != '!')
             throw Error("A quoted name is followed by no exclamation mark");
         at++;
-        var prefix = Prefix(written, name.ToString());
-        return After(prefix) ?? NameAfter(prefix);
+        return Behind(Prefix(written, name.ToString()));
     }
 
     /// <summary>The parts of what stands before an exclamation mark, without its quotes: a workbook between brackets, a sheet or two.</summary>
@@ -1039,8 +1050,7 @@ sealed partial class FormulaParser
             {
                 var written = text[start..end];
                 at = end + 1;
-                var prefix = Prefix(written, written);
-                return After(prefix) ?? NameAfter(prefix);
+                return Behind(Prefix(written, written));
             }
         }
         return new TableRefNode(null, Specifier(Brackets()));

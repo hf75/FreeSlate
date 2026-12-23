@@ -227,6 +227,8 @@ formulas.tsv     cell, Formula2, Formula2R1C1, Formula2R1C1Local: some thousands
                  chosen by `r1c1 collect`; the engine writes each in both languages and reads them back
 typed.tsv        member, cell, the text put into it; Formula2, Formula2Local, Formula2R1C1, Formula2R1C1Local and the value
                  the cell has then, or "refused"
+sheets.tsv       the same in a workbook whose sheets have names that begin with a digit or read as something else (2024, R,
+                 Z1S1, TRUE, A1), typed without quotes
 names.tsv        texts taken for names: the name, and "refused" or how Excel keeps it
 refers.tsv       formulas of names put in by each member of Name, as the four members show them from three active cells
 converted.tsv    Application.ConvertFormula: the formula, from and to which style, ToAbsolute, RelativeTo, the answer

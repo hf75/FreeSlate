@@ -419,7 +419,9 @@ public sealed partial class Worksheet
     /// Gives a cell a formula, written as the file writes it (English names, commas between arguments), with or without
     /// the equals sign in front; the prefixes files give newer functions (_xlfn.) may be left out. The cell keeps the
     /// value it has until the workbook is calculated. In the style R1C1 the formula names cells by numbers
-    /// ("=R[-1]C*2", Excel's FormulaR1C1); one in A1 that names cells so is read so too, as Excel reads it.
+    /// ("=R[-1]C*2", Excel's FormulaR1C1); one in A1 that names cells so is read so too, as Excel reads it. A text in A1
+    /// that is no formula is kept as it is written, as one of a file is, and calculates to nothing;
+    /// <see cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/> refuses it, in English too, as Excel does.
     /// </summary>
     /// <exception cref="FormatException">The formula names cells by numbers and cannot be read.</exception>
     public void SetFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)

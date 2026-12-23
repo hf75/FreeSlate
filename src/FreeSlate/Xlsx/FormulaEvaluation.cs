@@ -341,7 +341,7 @@ public sealed class FormulaEvaluation
                     if (text.Length > 0)
                         text.Append(culture.ListSeparator);
                     if (area.Sheet != Sheet)
-                        text.Append(culture.SheetName(area.Sheet.Name)).Append('!');
+                        text.Append(culture.SheetName(area.Sheet.Name, byNumbers)).Append('!');
                     text.Append(area.Range.Address(style: byNumbers ? ReferenceStyle.R1C1 : ReferenceStyle.A1, culture: culture));
                 }
                 return text.ToString();

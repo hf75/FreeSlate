@@ -25,7 +25,13 @@ public sealed partial class NotationCheck : ICheckCommand
     /// <summary>The sheets of the workbook the questions are asked in, the first the one with the values.</summary>
     internal static readonly string[] Sheets = ["Data", "Two", "My Sheet"];
 
-    /// <summary>The members of a cell a line of typed.tsv tells, in this order; the cell's value follows.</summary>
+    /// <summary>The sheets beside them for sheets.tsv, whose names read as something else, each with a number of its own in A1 and A2.</summary>
+    internal static readonly string[] Named =
+    [
+        "2024", "2025", "R", "C", "RC", "R1", "C1", "R1C1", "R1x", "RCx", "Z", "S", "ZS", "Z1", "Z1S1", "Z1x", "TRUE", "WAHR", "1Two", "1.5", "1E5", "0x", "1", "5", "A1", "End",
+    ];
+
+    /// <summary>The members of a cell a line of typed.tsv and sheets.tsv tells, in this order; the cell's value follows.</summary>
     internal static readonly string[] Shown = ["Formula2", "Formula2Local", "Formula2R1C1", "Formula2R1C1Local"];
 
     /// <summary>The active cells from which a line of refers.tsv tells a name's formula, and the members of the name it tells for each.</summary>
@@ -52,7 +58,7 @@ public sealed partial class NotationCheck : ICheckCommand
         {
             var kind = Path.GetFileNameWithoutExtension(file);
             var lines = File.ReadAllLines(file).Where(l => l.Length > 0 && l[0] != '#').ToList();
-            using var book = Book(kind == "formulas" ? SheetsOf(lines) : []);
+            using var book = Book(MoreSheets(kind, lines));
             var otherwise = new List<string>();
             var apart = 0;
             foreach (var line in lines)
@@ -88,7 +94,10 @@ public sealed partial class NotationCheck : ICheckCommand
     }
 
     /// <summary>How many columns of a line are the question; Excel's answers follow.</summary>
-    static int Asked(string kind) => kind switch { "names" => 1, "refers" or "formulas" => 2, "typed" => 3, _ => 5 };
+    static int Asked(string kind) => kind switch { "names" => 1, "refers" or "formulas" => 2, "typed" or "sheets" => 3, _ => 5 };
+
+    /// <summary>The sheets a kind of questions needs beside the three of all.</summary>
+    internal static IReadOnlyCollection<string> MoreSheets(string kind, IEnumerable<string> lines) => kind switch { "formulas" => SheetsOf(lines), "sheets" => Named, _ => [] };
 
     /// <summary>The workbook of the questions: values and a table on Data, the name Total, more sheets.</summary>
     internal static Workbook Book(IReadOnlyCollection<string> more)
@@ -112,6 +121,11 @@ public sealed partial class NotationCheck : ICheckCommand
             for (var c = 8; c < 11; c++)
                 data[r, c] = r + c + 2;
         }
+        for (var i = 0; i < Named.Length; i++)
+        {
+            if (book.Sheet(Named[i]) is { } named)
+                (named[0, 0], named[1, 0]) = (100 + i, 200 + i);
+        }
         data.AddTable("H10:K14", "Sales");
         book.FillTableFormulas = false;
         book.Names.Set("Total", "=Data!$A$1:$A$5");
@@ -123,7 +137,7 @@ public sealed partial class NotationCheck : ICheckCommand
         var data = book.Sheets[0];
         switch (kind)
         {
-            case "typed":
+            case "typed" or "sheets":
                 {
                     var (at, wanted) = (CellRef.Parse(line[1]), line[3..]);
                     string[] got;
