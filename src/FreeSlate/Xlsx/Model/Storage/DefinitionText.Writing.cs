@@ -48,11 +48,12 @@ static partial class DefinitionText
     }
 
     /// <summary>Gives an annotation another value, a text or an element; adds it where there is none.</summary>
-    public static void Note(this XElement of, string name, object value)
+    /// <param name="behind">The element annotations stand behind.</param>
+    public static void Note(this XElement of, string name, object value, string behind = "Description")
     {
         var notes = of.Child("Annotations");
         if (notes == null)
-            of.Child("Description")!.AddAfterSelf(notes = Definitions.New("Annotations"));
+            of.Child(behind)!.AddAfterSelf(notes = Definitions.New("Annotations"));
         var note = Definitions.Note(name, value);
         if (notes.Elements().FirstOrDefault(n => n.Text("Name") == name) is { } known)
             known.ReplaceWith(note);

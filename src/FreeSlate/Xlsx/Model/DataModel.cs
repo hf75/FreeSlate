@@ -85,6 +85,19 @@ public sealed partial class DataModel
     internal static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }
 
+/// <summary>Where the rows of a table of the data model come from.</summary>
+public enum ModelSourceKind
+{
+    /// <summary>From nowhere: its values were given, or a formula gives them.</summary>
+    None,
+    /// <summary>A table or a range of the workbook.</summary>
+    Worksheet,
+    /// <summary>A query of the workbook.</summary>
+    Query,
+    /// <summary>A database, a feed or a file, which the engine behind Excel asks itself.</summary>
+    External,
+}
+
 /// <summary>A table of the data model.</summary>
 public sealed class ModelTable
 {
@@ -97,6 +110,9 @@ public sealed class ModelTable
     /// <summary>The number the table has in the file, by which the workbook names it too; null for one that is in none yet.</summary>
     internal string? Id { get; set; }
 
+    /// <summary>The number of the object of the file that tells where a query or a database is, by which the workbook's connection names it; null for other tables.</summary>
+    internal string? DataSourceId { get; set; }
+
     public DataModel Model { get; }
 
     public string Name { get; internal set; }
@@ -108,6 +124,9 @@ public sealed class ModelTable
 
     /// <summary>For a table that a formula in DAX gives: the formula; null for one with data of its own.</summary>
     public string? Formula { get; set; }
+
+    /// <summary>Where its rows come from.</summary>
+    public ModelSourceKind SourceKind { get; set; }
 
     /// <summary>The name of the workbook's connection its rows come from; null where they come from none.</summary>
     public string? Connection { get; set; }

@@ -11,6 +11,9 @@ static class ModelIds
     /// <summary>What Excel leaves out of a name (measured with a column of each sign: "a.b" has the number "ab").</summary>
     const string Signs = "./\\:*?\"<>|'$&%;,=+![]{}`()";
 
+    /// <summary>The longest number (measured: that of a name of 100 characters is as long).</summary>
+    const int Longest = 100;
+
     /// <summary>A number for a name: without signs that mean something in the engine's languages or a file's name, and unlike those there are ("ab", "ab1", "ab2").</summary>
     public static string For(string name, ICollection<string> taken)
     {
@@ -22,8 +25,8 @@ static class ModelIds
         }
         // Files bear the number too, and some names are devices to Windows.
         var id = text.ToString().Trim();
-        if (id.Length > 80)
-            id = id[..(char.IsHighSurrogate(id[79]) ? 79 : 80)].TrimEnd();
+        if (id.Length > Longest)
+            id = id[..(char.IsHighSurrogate(id[Longest - 1]) ? Longest - 1 : Longest)].TrimEnd();
         if (id.Length == 0)
             id = "Column";
         else if (IsDevice(id))

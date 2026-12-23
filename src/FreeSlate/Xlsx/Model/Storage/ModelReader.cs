@@ -65,6 +65,12 @@ static class ModelReader
                 Storage = StorageObject.Read(StorageFile(group).Bytes()),
             };
             stored.Tables.Add(storage);
+            if (storage.Partition != null && DefinitionText.Object(storage.Partition, "Partition").Child("Source") is { } source && source.TypeOf() == "QueryBinding")
+            {
+                table.SourceKind = ModelSourceKind.External;
+                table.DataSourceId = source.Text("DataSourceID");
+                table.Source = Queried(source.Text("QueryDefinition"));
+            }
             ReadColumns(storage, dimension, shownAs);
             ReadHierarchies(storage, dimension, shownAs);
         }
@@ -153,6 +159,17 @@ static class ModelReader
                 }
             }
         }
+    }
+
+    /// <summary>What a query of a whole table asks for: Types in "SELECT [Types].* FROM [Types]", as Excel writes it for its own queries; any other query as it is.</summary>
+    static string Queried(string query)
+    {
+        var words = query.Trim();
+        var from = words.LastIndexOf(" FROM [", StringComparison.OrdinalIgnoreCase);
+        if (from < 0 || words[^1] != ']')
+            return words;
+        var name = words[(from + 6)..];
+        return words[..from].TrimEnd() == $"SELECT {name}.*" ? name[1..^1].Replace("]]", "]") : words;
     }
 
     /// <summary>The document that defines the object of a group: its first file.</summary>

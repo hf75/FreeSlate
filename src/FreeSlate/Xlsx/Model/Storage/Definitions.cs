@@ -21,9 +21,12 @@ static class Definitions
         select KeyValuePair.Create(twice ? $"ddl{version.Number}_{version.Number}" : $"ddl{version.Number}",
             (XNamespace)$"{Schemas}{version.Year}/engine/{version.Number}{(twice ? "/" + version.Number.ToString(CultureInfo.InvariantCulture) : "")}")));
 
-    /// <summary>What the engine calls the member that stands where a model has no measure, and the statements every script begins with.</summary>
-    const string NoMeasure = "__No measures defined",
-        FirstCommand = $"CALCULATE; \nCREATE MEMBER CURRENTCUBE.Measures.[{NoMeasure}] AS 1, VISIBLE = 0; \nALTER CUBE CURRENTCUBE UPDATE DIMENSION Measures, Default_Member = [{NoMeasure}]; ";
+    /// <summary>What the engine calls the member that stands where a model has no measure.</summary>
+    public const string NoMeasure = "__No measures defined";
+
+    /// <summary>The statements every script begins with.</summary>
+    const string FirstCommand =
+        $"CALCULATE; \nCREATE MEMBER CURRENTCUBE.Measures.[{NoMeasure}] AS 1, VISIBLE = 0; \nALTER CUBE CURRENTCUBE UPDATE DIMENSION Measures, Default_Member = [{NoMeasure}]; ";
 
     /// <summary>A name with the version it came with: "ddl200:ProcessingState".</summary>
     public static XName Name(string name) => name.IndexOf(':') is > 0 and var colon ? Versions[name[..colon]] + name[(colon + 1)..] : Engine + name;
@@ -94,9 +97,9 @@ static class Definitions
     public static string Time(DateTime time) => time.ToString("yyyy-MM-ddTHH:mm:ss.ffffff", CultureInfo.InvariantCulture);
 
     /// <summary>What every object begins with.</summary>
-    static XElement Object(string kind, string name, string id, int version, DateTime now) =>
+    static XElement Object(string kind, string name, string id, int version, DateTime now, string files = "") =>
         New(kind, New("Name", name), New("ID", id)).With(string.Create(CultureInfo.InvariantCulture,
-            $"CreatedTimestamp={Time(now)} LastSchemaUpdate={Time(now)} ObjectVersion={version} ObjectID={Backup.NewId()} Ordinal=0 PersistLocation=0 System=false DataFileList Description"));
+            $"CreatedTimestamp={Time(now)} LastSchemaUpdate={Time(now)} ObjectVersion={version} ObjectID={Backup.NewId()} Ordinal=0 PersistLocation=0 System=false")).And(files.Length > 0 ? New("DataFileList", files) : New("DataFileList"), New("Description"));
 
     /// <summary>A note Excel makes about an object: a name with a text or an element.</summary>
     public static XElement Note(string name, object value) => New("Annotation", New("Name", name), New("Value", value));
@@ -108,7 +111,7 @@ static class Definitions
         "AggregationStorage=Regular OnlineMode=Immediate").And(Typed("Source", "ProactiveCachingInheritedBinding").With("NotificationTechnique=Client"));
 
     public static XElement Database(string id, int language, DateTime now) =>
-        Document(Object("Database", "Microsoft_SQLServer_AnalysisServices", id, 0, now)
+        Document(Object("Database", "Microsoft_SQLServer_AnalysisServices", id, 0, now, ModelKey.FileName)
             .And(New("Annotations", Note("ClientCompatibilityLevel", "300")))
             .With($"LastProcessed={Time(now)} AggregationPrefix Language={language} Collation ddl400:DefaultCollationVersion=100 Visible=true MasterDataSourceID ProcessingPriority=0 " +
                   "ddl200_200:StorageEngineUsed=InMemory ddl200:CompatibilityLevel=1103 Translations")

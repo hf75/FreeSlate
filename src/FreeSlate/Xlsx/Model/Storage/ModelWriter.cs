@@ -154,7 +154,7 @@ sealed partial class ModelWriter
         ModelScript.Write(script.Object, model, stored);
 
         // The order in which Excel lists the objects.
-        var groups = new List<BackupGroup> { owner.ToGroup(), cube.ToGroup() };
+        var groups = new List<BackupGroup> { owner.ToGroup(stored != null ? null : [new BackupFile($"{owner.Folder}\\{ModelKey.FileName}", ModelKey.Create())]), cube.ToGroup() };
         foreach (var table in tables)
         {
             groups.Add(table.MeasureGroup.ToGroup());

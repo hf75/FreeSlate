@@ -1,3 +1,4 @@
+using System.Xml;
 using System.Xml.Linq;
 
 namespace FreeSlate.Xlsx.Model.Storage;
@@ -63,6 +64,10 @@ sealed partial class ModelWriter
             var relation = known.GetValueOrDefault(id) ?? Definitions.AttributeRelationship(id, RelationName(column.Name));
             if (table.Before(id) is { } before && before.Name != column.Name)
                 relation.Put("Name", RelationName(column.Name));
+            // Where rows of other tables look for a value, one row has it. Excel refuses a model that does not say so.
+            var one = Role(table, id) == ColumnRole.Sought;
+            if (one != (RoleBefore(table, id) == ColumnRole.Sought))
+                relation.Put("Cardinality", one ? "One" : "Many");
             return relation;
         })]);
         DescribeHierarchies(table);
@@ -105,7 +110,7 @@ sealed partial class ModelWriter
             was = null;
             // Excel names the columns of a table of the workbook like those of a sheet, by their places.
             if (!table.Query)
-                attribute.Note("ShortColumnId", CellRef.ColumnName(table.Table.Columns.ToList().IndexOf(column) + 1));
+                attribute.Note("ShortColumnId", CellRef.ColumnName(table.Table.Columns.ToList().IndexOf(column)));
         }
         else
         {
@@ -236,7 +241,7 @@ sealed partial class ModelWriter
         {
             if (own.TypeOf() == "DegenerateMeasureGroupDimension")
             {
-                Arrange(own.Child("Attributes")!, GroupAttributes(own, table, null, table.Id));
+                Arrange(own.Child("Attributes")!, GroupAttributes(own, table, null, XmlConvert.EncodeLocalName(table.Table.Name)));
                 wanted.Add(own);
             }
         }
@@ -252,7 +257,7 @@ sealed partial class ModelWriter
 
     /// <summary>The columns of a table as a measure group has them.</summary>
     /// <param name="sought">Of a table the group's own is related to, the column its rows are found by.</param>
-    /// <param name="own">The number of the group's own table; null for others.</param>
+    /// <param name="own">What the group calls its own table; null for others.</param>
     List<XElement> GroupAttributes(XElement dimension, WrittenTable table, string? sought, string? own)
     {
         var attributes = dimension.Child("Attributes")!;

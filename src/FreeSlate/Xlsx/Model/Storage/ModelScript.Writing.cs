@@ -102,18 +102,26 @@ static partial class ModelScript
                 ShowHelper(Add(), part, part == Helpers(measure.Name)[0] ? measure.Kpi!.TargetFormat : "");
         }
 
-        // The last one is that of the member that stands for no measure.
         XElement Add()
         {
-            var look = Definitions.New("CalculationProperty").With("CalculationReference CalculationType=Member Description FormatString ForeColor BackColor FontName FontSize FontFlags " +
-                "NonEmptyBehavior AssociatedMeasureGroupID DisplayFolder Language Translations");
-            if (looks.Elements().LastOrDefault() is { } last && last.Text("CalculationReference").StartsWith("Measures.", StringComparison.OrdinalIgnoreCase))
-                last.AddBeforeSelf(look);
-            else
-                looks.Add(look);
+            // The last one is that of the member that stands for no measure, which comes with the first measure.
+            if (looks.Elements().LastOrDefault() is not { } last || !last.Text("CalculationReference").StartsWith("Measures.", StringComparison.OrdinalIgnoreCase))
+            {
+                looks.Add(last = Look());
+                last.Put("CalculationReference", $"Measures.{ScriptText.Quote(Definitions.NoMeasure, '[', ']')}");
+                last.Put("Visible", "false", "Description");
+            }
+            var look = Look();
+            last.AddBeforeSelf(look);
             return look;
         }
+
+        static XElement Look() => Definitions.New("CalculationProperty").With("CalculationReference CalculationType=Member Description FormatString ForeColor BackColor FontName FontSize FontFlags " +
+            "NonEmptyBehavior AssociatedMeasureGroupID DisplayFolder Language Translations");
     }
+
+    /// <summary>What the look of a measure has its annotations behind.</summary>
+    const string LastOfLook = "Language";
 
     static bool Same(ModelKpi? a, ModelKpi? b) => a == null ? b == null : b != null && a.Target == b.Target && a.Status == b.Status && a.Trend == b.Trend
         && a.StatusPicture == b.StatusPicture && a.TrendPicture == b.TrendPicture && a.TargetFormat == b.TargetFormat;
@@ -246,7 +254,7 @@ static partial class ModelScript
             if (!measure.Implicit)
             {
                 Notes(look);
-                look.Note("Format", ModelFormats.Kept(measure.Format));
+                look.Note("Format", ModelFormats.Kept(measure.Format), LastOfLook);
             }
         }
     }
@@ -255,8 +263,8 @@ static partial class ModelScript
     {
         if (look.Child("Annotations") != null)
             return;
-        look.Note("Type", "User");
-        look.Note("IsPrivate", "False");
+        look.Note("Type", "User", LastOfLook);
+        look.Note("IsPrivate", "False", LastOfLook);
     }
 
     /// <summary>The goal, the state and the trend of a key figure are measures nobody sees.</summary>
@@ -266,6 +274,6 @@ static partial class ModelScript
         look.Put("Visible", "false", "Description");
         look.Put("FormatString", ScriptText.Quote(format, '\'', '\''));
         Notes(look);
-        look.Note("Format", ModelFormats.Kept(format));
+        look.Note("Format", ModelFormats.Kept(format), LastOfLook);
     }
 }
