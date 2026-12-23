@@ -15,7 +15,7 @@ abstract class GroupSet
     public readonly int Count;
 
     readonly Dictionary<ulong, (GroupSet Set, int[] Of)> wider = [];
-    readonly Dictionary<Expansion, int[]?> owners = [];
+    readonly Dictionary<(Expansion Table, Expansion? Own), int[]?> owners = [];
     (int[] Starts, int[] Rows)? sorted;
 
     protected GroupSet((ColumnStore? Source, int[] Codes)[] by, int[] groupOf, int count) => (this.by, this.groupOf, Count) = (by, groupOf, count);
@@ -50,14 +50,19 @@ abstract class GroupSet
     public abstract bool Touches(Expansion table);
 
     /// <summary>For each row of a table the one group whose filter lets it through, or as many as there are groups; null where it can be several.</summary>
-    public int[]? Owners(Expansion table)
+    /// <param name="table">The table as the filters see it that the rows are looked for with.</param>
+    public int[]? Owners(Expansion table, FilterContext filters)
     {
-        if (!owners.TryGetValue(table, out var known))
-            owners[table] = known = OwnersOf(table);
+        var own = Seen(filters);
+        if (!owners.TryGetValue((table, own), out var known))
+            owners[(table, own)] = known = OwnersOf(table, own);
         return known;
     }
 
-    protected abstract int[]? OwnersOf(Expansion table);
+    /// <summary>The table whose rows are in the groups, as some filters see it; null where there is none.</summary>
+    protected virtual Expansion? Seen(FilterContext filters) => null;
+
+    protected abstract int[]? OwnersOf(Expansion table, Expansion? own);
 
     /// <summary>What a group filters; null where nothing is left of it.</summary>
     /// <param name="removed">Columns whose filters were taken away since the groups were made.</param>
@@ -83,7 +88,7 @@ abstract class GroupSet
         if (!wider.TryGetValue(kept, out var known))
         {
             (ColumnStore?, int[] Codes)[] left = [.. by.Where((_, i) => (kept >> i & 1) != 0)];
-            var count = Tuples.Groups([.. left.Select(l => Array.TrueForAll(l.Codes, c => c >= 0) ? l.Codes : Array.ConvertAll(l.Codes, c => c + 1))], groupOf.Length, out var groups);
+            var count = Tuples.Groups([.. left.Select(l => Tuples.Risen(l.Codes))], groupOf.Length, out var groups);
             var of = new int[Count];
             for (var row = 0; row < groups.Length; row++)
                 of[groupOf[row]] = groups[row];
@@ -93,55 +98,6 @@ abstract class GroupSet
     }
 
     protected abstract GroupSet With((ColumnStore?, int[])[] by, int[] groupOf, int count);
-
-    /// <summary>The groups of a table by those of some columns of the model that it says something of.</summary>
-    /// <param name="chosen">What the table says of the columns its rows were chosen by (<see cref="TableNode.Chosen"/>).</param>
-    /// <param name="others">Filters that stand beside the table.</param>
-    public static List<GroupSet> Of(Schema schema, TableValue rows, IEnumerable<ColumnStore> columns, FilterContext filters, ColumnSet? chosen, ContextFilter[] others)
-    {
-        var by = new List<(ColumnStore? Source, int[] Codes)>();
-        foreach (var column in columns)
-        {
-            var (at, part) = Find(schema, column, filters);
-            if (at >= 0 || part >= 0)
-                by.Add((column, CodesOf(Summary.Vector(rows, at, column, part, filters), column, rows.Count)));
-        }
-        var count = Tuples.Groups([.. by.Select(b => Array.TrueForAll(b.Codes, c => c >= 0) ? b.Codes : Array.ConvertAll(b.Codes, c => c + 1))], rows.Count, out var groupOf);
-        return Of(schema, rows, [.. by], groupOf, count, filters, chosen, others);
-    }
-
-    /// <summary>The same, where the groups are made already.</summary>
-    public static List<GroupSet> Of(Schema schema, TableValue rows, (ColumnStore? Source, int[] Codes)[] by, int[] groupOf, int count, FilterContext filters, ColumnSet? chosen, ContextFilter[] others)
-    {
-        var sets = new List<GroupSet>();
-        foreach (var part in rows.Parts)
-            sets.Add(new RowGroups(part, filters.Expand(part.Table), by, groupOf, count, chosen, others));
-        var loose = new List<(ColumnStore Column, int[] Codes)>();
-        for (var i = 0; i < schema.Columns.Length; i++)
-        {
-            if (schema.Columns[i] is { Part: < 0, Source: { } source } && !loose.Exists(l => ReferenceEquals(l.Column, source)))
-                loose.Add((source, CodesOf(rows.Columns[i], source, rows.Count)));
-        }
-        if (loose.Count > 0)
-            sets.Add(new ValueGroups([.. loose.Select(l => l.Column)], [.. loose.Select(l => l.Codes)], by, groupOf, count));
-        return sets;
-    }
-
-    /// <summary>Whether a table says something of a column.</summary>
-    public static bool Names(Schema schema, ColumnStore column, FilterContext filters) => Find(schema, column, filters) is not (< 0, < 0);
-
-    static (int Column, int Part) Find(Schema schema, ColumnStore column, FilterContext filters) =>
-        schema.Find(column) is >= 0 and var at ? (at, -1) : (-1, Array.FindIndex(schema.Parts, p => filters.Expand(p).Reaches(column.Table)));
-
-    /// <summary>For each row the code in a column of the model; below zero for a value the column does not have.</summary>
-    public static int[] CodesOf(Vector vector, ColumnStore source, int count)
-    {
-        var codes = new int[count];
-        var same = ReferenceEquals(vector.Source, source);
-        for (var row = 0; row < count; row++)
-            codes[row] = same ? vector.Code(row) : source.Find(vector[row]);
-        return codes;
-    }
 }
 
 /// <summary>Groups of a table that has columns of the model by themselves: a group filters by the rows of values in it.</summary>
@@ -159,7 +115,7 @@ sealed class ValueGroups(ColumnStore[] columns, int[][] codes, (ColumnStore? Sou
 
     protected override GroupSet With((ColumnStore?, int[])[] by, int[] groupOf, int count) => new ValueGroups(columns, codes, by, groupOf, count);
 
-    protected override int[]? OwnersOf(Expansion table)
+    protected override int[]? OwnersOf(Expansion table, Expansion? _)
     {
         if (!Array.TrueForAll(columns, c => table.Reaches(c.Table)))
             return null;
@@ -185,25 +141,18 @@ sealed class ValueGroups(ColumnStore[] columns, int[][] codes, (ColumnStore? Sou
     }
 }
 
+/// <summary>By what the rows of a table of the model were chosen that are put into groups.</summary>
+/// <param name="Columns">The columns the condition asked for that chose them; null for rows that count by themselves, whatever chose them.</param>
+/// <param name="Values">Columns of which other filters say something that were joined with the rows.</param>
+/// <param name="Tables">Tables the rows belong to of which some rows were joined with them.</param>
+/// <param name="IsJoined">Whether anything was.</param>
+sealed record Choice(ColumnSet? Columns, ColumnStore[] Values, TableStore[] Tables, bool IsJoined);
+
 /// <summary>Groups of rows of a table of the model.</summary>
-sealed class RowGroups : GroupSet
+sealed class RowGroups(BaseRows rows, (ColumnStore? Source, int[] Codes)[] by, int[] groupOf, int count, Choice choice) : GroupSet(by, groupOf, count)
 {
-    readonly BaseRows rows;
-    readonly Expansion expansion;
-
-    /// <summary>The columns by which the rows were chosen; null for the rows themselves.</summary>
-    readonly ColumnSet? chosen;
-
-    /// <summary>Filters that stand beside the table in a SUMMARIZECOLUMNS and say something of its rows too.</summary>
-    readonly ContextFilter[] others;
-
-    readonly RowSet?[] sets;
-
-    public RowGroups(BaseRows rows, Expansion expansion, (ColumnStore? Source, int[] Codes)[] by, int[] groupOf, int count, ColumnSet? chosen, ContextFilter[] others) : base(by, groupOf, count)
-    {
-        (this.rows, this.expansion, this.chosen, sets) = (rows, expansion, chosen, new RowSet?[count]);
-        this.others = Array.FindAll(others, o => o.Columns.Any(c => expansion.Reaches(c.Table)));
-    }
+    readonly Expansion expansion = rows.Expansion;
+    readonly RowSet?[] sets = new RowSet?[count];
 
     public TableStore Table => expansion.Table;
 
@@ -211,18 +160,23 @@ sealed class RowGroups : GroupSet
 
     public override bool Touches(Expansion table) => Array.Exists(expansion.Tables, table.Reaches);
 
+    /// <summary>Whether a formula sees the table with the relationships by which the rows were read; by others they stay as they are (measured).</summary>
+    public bool IsSeenBy(Expansion table) => table.SameAs(expansion);
+
     /// <summary>The rows of the table that are in a group.</summary>
     public RowSet RowsOf(int group) => sets[group] ??= RowSet.Of(Table, Array.ConvertAll(RowsIn(group).ToArray(), row => rows[row]));
 
     protected override ContextFilter Made(int group)
     {
         var own = new RowsFilter(RowsOf(group), expansion);
-        return By.Any(c => expansion.Reaches(c.Table)) ? new GroupFilter(this, group, own) : own;
+        return choice.IsJoined || By.Any(c => expansion.Reaches(c.Table)) ? new GroupFilter(this, group, own) : own;
     }
 
-    protected override GroupSet With((ColumnStore?, int[])[] by, int[] groupOf, int count) => new RowGroups(rows, expansion, by, groupOf, count, chosen, others);
+    protected override GroupSet With((ColumnStore?, int[])[] by, int[] groupOf, int count) => new RowGroups(rows, by, groupOf, count, choice);
 
-    protected override int[]? OwnersOf(Expansion table)
+    protected override Expansion Seen(FilterContext filters) => filters.Expand(Table);
+
+    protected override int[]? OwnersOf(Expansion table, Expansion? seen)
     {
         if (!table.Reaches(Table))
             return null;
@@ -251,6 +205,14 @@ sealed class RowGroups : GroupSet
             for (var row = 0; row < twins.Length; row++)
                 own[row] = own[twins[row]];
         }
+        if (seen!.Agreeing(expansion) is { } agree)
+        {
+            for (var row = 0; row < agree.Length; row++)
+            {
+                if (!agree[row])
+                    own[row] = Count;
+            }
+        }
         if (ReferenceEquals(table.Table, Table))
             return own[..^1];
         return Array.ConvertAll(table.RowsIn(Table), row => own[row]);
@@ -258,48 +220,51 @@ sealed class RowGroups : GroupSet
 
     /// <summary>
     /// What the filter of a group lets through of the table itself once some columns are freed. Excel does not keep the rows then but what it needs of
-    /// them (measured, tests/corpus/xlsx/questions/dax/32, 35 and 37):
+    /// them (measured, tests/corpus/xlsx/questions/dax/32, 35, 37 and 38):
     /// - The rows of other tables the groups are made by, sales by the color of their product: the products of the group, until every column of
     ///   Products that makes the groups is freed. The table's own columns go one by one, unless relationships lead to it: then it is like the others.
-    /// - What the rows were chosen by, FILTER(Sales, Sales[Qty] > 3): the quantities there are in the group, days for a condition on the year. Only what
-    ///   frees the whole table frees these. A table that relationships lead to keeps its rows themselves then.
+    /// - What the rows were chosen by, FILTER(Sales, Sales[Qty] > 3): the quantities there are in the group, days for a condition on the year. A table
+    ///   that relationships lead to keeps its rows themselves then.
+    /// - What other filters say that were joined with the rows (<see cref="Cluster"/>): their columns until they are freed, the rows of their tables.
     /// - All this goes together: a product and a quantity count where a sale of the group has both. Rows of another table are told apart by the keys
     ///   that lead there: sales without a customer are others than those of one nobody knows.
     /// - Where nothing would be left one column stays: of the last table the rows belong to, that has one that is not freed, the first that is no key.
     ///   So the share of a color in SUMMARIZE(Sales, Products[Color], …) by ALL(Products) is one of the sales in the countries the color was sold to.
+    /// - Where one of the columns needed is freed itself, everything that is not counts: with ALL(Sales[Qty]) the sales as they are, with
+    ///   ALLEXCEPT(Sales, Sales[Discount]) the discounts there are in the group.
     /// </summary>
-    public void Left(int group, ColumnSet removed, FilterContext context, List<Condition> conditions)
+    public void Left(int group, ColumnSet removed, List<Condition> conditions)
     {
-        var (rows, by) = (RowsOf(group), chosen);
-        if (by != null)
+        var rows = RowsOf(group);
+        ColumnStore[] made = [.. By.Where(IsLeft)], values = Array.FindAll(choice.Values, IsLeft);
+        var tables = Array.FindAll(choice.Tables, t => Array.Exists(t.Columns, IsLeft));
+        var chosen = choice.Columns?.And(new ColumnSet().AddAll(values));
+        if (chosen != null && !(Table.Downs.Count > 0 && (tables.Length > 0 || Array.Exists(made, c => ReferenceEquals(c.Table, Table)) || Columns.Any(chosen.Contains))))
         {
-            // Another filter of the same call counts as a condition as long as it is there.
-            foreach (var other in others)
+            var together = Table.Columns.Where(c => chosen.Contains(c) || Array.IndexOf(made, c) >= 0).ToList();
+            foreach (var table in expansion.Tables.AsSpan(1))
             {
-                if (Array.Exists(context.Filters, f => ReferenceEquals(f, other)))
-                    by = by.And(new ColumnSet().AddAll(other.Columns));
+                if (Array.IndexOf(tables, table) >= 0 || Array.Exists(table.Columns, choice.Columns!.Contains) || Array.Exists(made, c => ReferenceEquals(c.Table, table)))
+                    together.Add(expansion.Over(table).From);
+                else
+                    together.AddRange(values.Where(c => ReferenceEquals(c.Table, table)));
+            }
+            for (var i = expansion.Tables.Length - 1; i >= 0 && together.Count == 0; i--)
+            {
+                var table = expansion.Tables[i];
+                var left = Array.FindAll(table.Columns, IsLeft);
+                if (left.Length > 0)
+                    together.Add(Array.Find(left, c => !table.Downs.Exists(r => ReferenceEquals(r.To, c))) ?? left[0]);
+            }
+            if (together.TrueForAll(IsLeft))
+            {
+                conditions.Add(As(rows, [.. together]));
+                return;
             }
         }
-        ColumnStore[] made = [.. By.Where(c => !removed.Contains(c))];
-        if (by == null || Table.Downs.Count > 0 && (Array.Exists(made, c => ReferenceEquals(c.Table, Table)) || Columns.Any(by.Contains)))
-        {
-            conditions.Add(new RowsCondition(new RowsFilter(rows, expansion).Seen));
-            return;
-        }
-        var together = Table.Columns.Where(c => by.Contains(c) || Array.IndexOf(made, c) >= 0).ToList();
-        foreach (var table in expansion.Tables.AsSpan(1))
-        {
-            if (Array.Exists(table.Columns, by.Contains) || Array.Exists(made, c => ReferenceEquals(c.Table, table)))
-                together.Add(expansion.Over(table).From);
-        }
-        for (var i = expansion.Tables.Length - 1; i >= 0 && together.Count == 0; i--)
-        {
-            var table = expansion.Tables[i];
-            var left = Array.FindAll(table.Columns, c => !removed.Contains(c));
-            if (left.Length > 0)
-                together.Add(Array.Find(left, c => !table.Downs.Exists(r => ReferenceEquals(r.To, c))) ?? left[0]);
-        }
-        conditions.Add(As(rows, [.. together]));
+        conditions.Add(new RowsCondition(new RowsFilter(rows, expansion, removed).Seen));
+
+        bool IsLeft(ColumnStore column) => !removed.Contains(column);
     }
 
     /// <summary>The rows that have in some columns, their own or those of tables they belong to, together what one of some rows has.</summary>
@@ -347,10 +312,12 @@ sealed class GroupFilter(RowGroups groups, int group, RowsFilter rows, ColumnSet
             rows.Restrict(table, context, conditions);
         else if (Rules(table, context))
         {
-            if (ReferenceEquals(table.Table, groups.Table))
-                groups.Left(group, removed, context, conditions);
-            else
+            if (!ReferenceEquals(table.Table, groups.Table))
                 conditions.Add(groups.Above(table, rows.Seen));
+            else if (groups.IsSeenBy(table))
+                groups.Left(group, removed, conditions);
+            else
+                rows.Restrict(table, context, conditions);
         }
     }
 

@@ -68,11 +68,24 @@ public sealed class DaxMix(int seed)
                 _ => One(Measures),
             };
         }
-        switch (random.Next(20))
+        switch (random.Next(23))
         {
             case 0:
             case 1:
                 return $"({Number(depth - 1, row)} {One("+", "-", "*")} {Number(depth - 1, row)})";
+            case 20:
+                return $"{One("TOTALYTD", "TOTALQTD", "TOTALMTD")}({Number(depth - 1, row)}, Dates[Date])";
+            case 21:
+                {
+                    var (table, own) = Table(depth - 1, row);
+                    return own.Texts.Length == 0 ? $"COUNTROWS({table})" : $"LEN(CONCATENATEX({table}, {One(own.Texts)}, \",\"))";
+                }
+            case 22:
+                {
+                    // A table that belongs to the row at hand, and what a row of it belongs to.
+                    var (one, many, related) = One(("Products", "Sales", "Customers[Limit]"), ("Customers", "Sales", "Products[Price]"), ("Dates", "Returns", "Products[Weight]"), ("Categories", "Products", "Categories[CategoryKey]"));
+                    return $"SUMX({one}, {One("SUMX", "MAXX", "COUNTX")}(RELATEDTABLE({many}), {One($"RELATED({related})", Number(depth - 2, row))}))";
+                }
             case 2:
                 return $"DIVIDE({Number(depth - 1, row)}, {Number(depth - 1, row)})";
             case 3:
@@ -162,7 +175,7 @@ public sealed class DaxMix(int seed)
             }
             return Column(One("VALUES", "VALUES", "DISTINCT", "ALL", "ALLSELECTED"));
         }
-        switch (random.Next(14))
+        switch (random.Next(18))
         {
             case 0:
             case 1:
@@ -171,6 +184,21 @@ public sealed class DaxMix(int seed)
                     var (table, own) = Table(depth - 1, row);
                     return ($"FILTER({table}, {Truth(depth - 1, own.And(row))})", own);
                 }
+            case 14:
+                {
+                    var column = One(Columns);
+                    return ($"{One("UNION", "INTERSECT", "EXCEPT")}({One("ALL", "VALUES")}({column.Name}), {One($"VALUES({column.Name})", $"FILTER(ALL({column.Name}), {Truth(depth - 1, Of(column).And(row))})")})", Of(column));
+                }
+            case 15:
+                return Values(depth, row);
+            case 16:
+                {
+                    var column = One(Columns);
+                    return ($"{One("FIRSTNONBLANK", "LASTNONBLANK")}({column.Name}, {Number(depth - 1, Of(column).And(row))})", Of(column));
+                }
+            case 17:
+                return (One("DATEADD(Dates[Date], -1, YEAR)", "DATEADD(Dates[Date], 1, QUARTER)", "PARALLELPERIOD(Dates[Date], -1, MONTH)", "DATESBETWEEN(Dates[Date], DATE(2022, 5, 1), DATE(2023, 6, 30))", "DATESINPERIOD(Dates[Date], DATE(2023, 3, 31), -3, MONTH)",
+                    "TREATAS(VALUES(Dates[Year]), Budget[Year])"), Row.None);
             case 3:
             case 4:
                 {
@@ -219,6 +247,18 @@ public sealed class DaxMix(int seed)
             default:
                 return Column(One("VALUES", "DISTINCT", "ALL"));
         }
+    }
+
+    /// <summary>Some values of one or two columns.</summary>
+    (string Text, Row Row) Values(int depth, Row row)
+    {
+        var (one, other) = (One(Columns), One(Columns));
+        if (one.Name == other.Name)
+            return ($"TREATAS({{{One(one.Values)}, {One(one.Values)}}}, {one.Name})", Of(one));
+        var both = Of(one).And(Of(other));
+        if (one.Name.Split('[')[0] == other.Name.Split('[')[0] && random.Next(2) == 0)
+            return ($"FILTER(ALL({one.Name}, {other.Name}), {Truth(Math.Min(depth - 1, 1), both.And(row))})", both);
+        return ($"TREATAS({{({One(one.Values)}, {One(other.Values)}), ({One(one.Values)}, {One(other.Values)}), ({One(one.Values)}, {One(other.Values)})}}, {one.Name}, {other.Name})", both);
     }
 
     /// <summary>Some rows of a table and the columns they can be grouped by: its own and those of tables they belong to.</summary>
@@ -304,9 +344,38 @@ public sealed class DaxMix(int seed)
             default:
                 {
                     var columns = Enumerable.Range(0, random.Next(1, 4)).Select(_ => One(Columns).Name).Distinct().ToArray();
-                    var filter = string.Concat(Enumerable.Range(0, Math.Max(random.Next(5) - 2, 0)).Select(_ => ", " + (random.Next(2) == 0 ? Table(1, Row.None).Text : Rows(1, Row.None).Text)));
+                    var filter = string.Concat(Enumerable.Range(0, Math.Max(random.Next(5) - 2, 0)).Select(_ => ", " + Kept(random.Next(3) switch
+                    {
+                        0 => Table(1, Row.None).Text,
+                        1 => Rows(1, Row.None).Text,
+                        _ => Values(1, Row.None).Text,
+                    })));
                     return $"SUMMARIZECOLUMNS({string.Join(", ", columns)}{filter}, \"x\", {Number(3, Row.None)}, \"y\", {One(Measures)})";
                 }
+        }
+    }
+
+    string Kept(string table) => random.Next(8) == 0 ? $"KEEPFILTERS({table})" : table;
+
+    /// <summary>Those that are good as questions: not too long, and neither an error nor too many rows to look at.</summary>
+    public IEnumerable<string> Short(DataModel model)
+    {
+        while (true)
+        {
+            var query = Next();
+            if (query.Length > 400)
+                continue;
+            DaxTable? table = null;
+            using var end = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            try
+            {
+                table = model.Evaluate("EVALUATE " + query, null, new DaxOptions { Cancellation = end.Token });
+            }
+            catch (Exception e) when (e is DaxException or OperationCanceledException)
+            {
+            }
+            if (table is { Rows: > 0 and <= 30 })
+                yield return query;
         }
     }
 

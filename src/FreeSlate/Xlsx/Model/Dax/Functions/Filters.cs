@@ -490,7 +490,7 @@ sealed class AllSelectedNode : TableNode
         if (table != null)
         {
             var rows = outside.Visible(table);
-            return TableValue.Of(table, rows.List == null && !rows.Blank ? null : rows.ToArray(true));
+            return TableValue.Of(table, rows.List == null && !rows.Blank ? null : rows.ToArray(true), filters);
         }
         var seen = outside.Visible(columns[0].Table);
         if (columns.Length > 1)

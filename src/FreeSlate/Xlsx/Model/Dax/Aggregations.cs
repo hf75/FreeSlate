@@ -533,7 +533,7 @@ sealed class IterateNode : ScalarNode
         var same = !block.Varies(value);
         if (same && table.RowsFor(block) is { } grouping)
         {
-            var rows = TableValue.Of(grouping.Rows.Table, grouping.Rows.ToArray(false));
+            var rows = TableValue.Of(grouping.Rows.Table, grouping.Rows.ToArray(false), block.Filters);
             var each = value.Values(RowBlock.Over(block.Frame, block.Filters, place, rows));
             var results = new ModelValue[grouping.Count];
             aggregation.Make(each, grouping.GroupOf, results, Type, block.Frame.Run);

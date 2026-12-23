@@ -37,21 +37,16 @@ sealed class TableValue(int count, Vector[] columns, BaseRows[] parts)
     public readonly BaseRows[] Parts = parts;
 
     Shadow? shadow;
-    Switches? switches;
 
     /// <summary>What all rows together filter, for ALLSELECTED.</summary>
-    public Shadow Shadow(Schema schema, FilterContext filters)
-    {
-        if (shadow == null || !ReferenceEquals(switches, filters.Switches))
-            (shadow, switches) = (new Shadow(() => TableArgument.Of(schema, this, filters)), filters.Switches);
-        return shadow;
-    }
+    public Shadow Shadow(Schema schema) => shadow ??= new Shadow(() => TableArgument.Of(schema, this));
 
     /// <summary>All or some rows of a table of the model.</summary>
     /// <param name="rows">Where they stand; null for all but the one for keys without partner.</param>
-    public static TableValue Of(TableStore table, int[]? rows)
+    /// <param name="filters">What the formula sees that reads them.</param>
+    public static TableValue Of(TableStore table, int[]? rows, FilterContext filters)
     {
-        var part = new BaseRows(table, rows);
+        var part = new BaseRows(filters.Expand(table), rows);
         return new TableValue(part.Count, [.. table.Columns.Select(c => new BaseVector(c, part))], [part]);
     }
 
@@ -90,10 +85,17 @@ sealed class TableValue(int count, Vector[] columns, BaseRows[] parts)
     }
 }
 
-/// <summary>Rows of a table of the model that stand in a table a formula made.</summary>
-sealed class BaseRows(TableStore table, int[]? rows)
+/// <summary>
+/// Rows of a table of the model that stand in a table a formula made. They belong to the rows of other tables by the relationships there were when they
+/// were read, whatever a formula says of relationships later (measured: VAR s = Sales RETURN CALCULATE(SUMX(s, RELATED(Dates[MonthNo])),
+/// USERELATIONSHIP(Sales[ShipDate], Dates[Date])) adds the months of the orders).
+/// </summary>
+sealed class BaseRows(Expansion expansion, int[]? rows)
 {
-    public readonly TableStore Table = table;
+    public readonly TableStore Table = expansion.Table;
+
+    /// <summary>The table with all tables its rows belong to.</summary>
+    public readonly Expansion Expansion = expansion;
 
     /// <summary>For each row which one of the table it is; null where they are all of it in their order.</summary>
     public readonly int[]? Rows = rows;
@@ -102,7 +104,7 @@ sealed class BaseRows(TableStore table, int[]? rows)
 
     public int this[int row] => Rows == null ? row : Rows[row];
 
-    public BaseRows Take(int[] places) => new(Table, Rows == null ? places : Array.ConvertAll(places, p => Rows[p]));
+    public BaseRows Take(int[] places) => new(Expansion, Rows == null ? places : Array.ConvertAll(places, p => Rows[p]));
 
     /// <summary>For each row the first of the table that is the same in every column.</summary>
     public int[] Identities()

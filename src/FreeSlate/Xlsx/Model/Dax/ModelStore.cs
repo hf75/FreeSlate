@@ -97,6 +97,23 @@ sealed class ModelStore
 
     /// <summary>The tables a row of a table belongs to by the relationships that are active.</summary>
     public Expansion Expand(TableStore table) => expansions[table.Index] ??= new Expansion(table, null);
+
+    readonly Dictionary<(Switches? Before, Relation Relation, Direction? Direction), Switches> switched = [];
+
+    /// <summary>What one more word about a relationship makes of those before; the same comes to the same, with all that was found out for it.</summary>
+    public Switches Switched(Switches? before, Relation relation, Direction? direction, Func<Switches> make)
+    {
+        lock (switched)
+        {
+            if (!switched.TryGetValue((before, relation, direction), out var known))
+            {
+                if (switched.Count > 1000)
+                    switched.Clear();
+                switched[(before, relation, direction)] = known = make();
+            }
+            return known;
+        }
+    }
 }
 
 /// <summary>
@@ -218,6 +235,44 @@ sealed class Expansion
 
     /// <summary>The relationship over which a table is reached.</summary>
     public Relation Over(TableStore table) => over[table.Index]!;
+
+    /// <summary>Whether rows of the table belong to the same rows of others as in another expansion of it.</summary>
+    public bool SameAs(Expansion other) => ReferenceEquals(this, other)
+        || ReferenceEquals(Table, other.Table) && Tables.Length == other.Tables.Length && Array.TrueForAll(Tables, t => ReferenceEquals(over[t.Index], other.over[t.Index]));
+
+    /// <summary>The tables that are reached here and in another expansion of the table, but over other relationships.</summary>
+    public TableStore[] Apart(Expansion other) => ReferenceEquals(this, other) ? [] : Array.FindAll(Tables, t => other.Reaches(t) && !IsSameWay(other, Table, t));
+
+    /// <summary>Whether from one of the tables to another the same relationships are taken here and in another expansion.</summary>
+    public bool IsSameWay(Expansion other, TableStore from, TableStore to)
+    {
+        for (; !ReferenceEquals(to, from); to = over[to.Index]!.From.Table)
+        {
+            if (over[to.Index] == null || !ReferenceEquals(over[to.Index], other.over[to.Index]))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// For each row whether it belongs to the same rows of all tables reached here and in another expansion of the table; null where all do. A row that
+    /// was read by other relationships filters by both: what the formula sees has to belong to the same ones (<see cref="RowsFilter"/>).
+    /// </summary>
+    public bool[]? Agreeing(Expansion other)
+    {
+        var apart = Apart(other);
+        if (apart.Length == 0)
+            return null;
+        var agree = new bool[Table.Rows];
+        Array.Fill(agree, true);
+        foreach (var table in apart)
+        {
+            var (here, there) = (RowsIn(table), other.RowsIn(table));
+            for (var row = 0; row < agree.Length; row++)
+                agree[row] &= here[row] == there[row];
+        }
+        return agree;
+    }
 }
 
 /// <summary>What a formula says about relationships while it is calculated: which are used that are not active, which are not, which filter both tables.</summary>
@@ -229,7 +284,9 @@ sealed class Switches
     Switches(Dictionary<Relation, (bool, Direction)> states) => this.states = states;
 
     /// <summary>Those before and one more to be used; others between the same tables are out of use then.</summary>
-    public static Switches Use(Switches? before, Relation relation)
+    public static Switches Use(Switches? before, Relation relation) => relation.From.Table.Model.Switched(before, relation, null, () => Used(before, relation));
+
+    static Switches Used(Switches? before, Relation relation)
     {
         var all = before == null ? [] : new Dictionary<Relation, (bool Used, Direction Direction)>(before.states);
         foreach (var other in relation.From.Table.Ups)
@@ -242,7 +299,10 @@ sealed class Switches
     }
 
     /// <summary>Those before and how one filters.</summary>
-    public static Switches Cross(Switches? before, Relation relation, Direction direction)
+    public static Switches Cross(Switches? before, Relation relation, Direction direction) =>
+        relation.From.Table.Model.Switched(before, relation, direction, () => Crossed(before, relation, direction));
+
+    static Switches Crossed(Switches? before, Relation relation, Direction direction)
     {
         var all = before == null ? [] : new Dictionary<Relation, (bool Used, Direction Direction)>(before.states);
         all[relation] = (all.TryGetValue(relation, out var own) && own.Used, direction);
@@ -253,7 +313,11 @@ sealed class Switches
     public Expansion Expand(TableStore table)
     {
         expansions ??= new Expansion?[table.Model.Tables.Length];
-        return expansions[table.Index] ??= new Expansion(table, this);
+        if (expansions[table.Index] is { } known)
+            return known;
+        // Where nothing is said of the relationships that lead on from the table it is the one there is without a word.
+        var (made, plain) = (new Expansion(table, this), table.Model.Expand(table));
+        return expansions[table.Index] = made.SameAs(plain) ? plain : made;
     }
 
     /// <summary>Whether filters follow the relationship.</summary>

@@ -33,8 +33,8 @@ public sealed class DaxCommand : ICheckCommand
             if (options.Contains("--write"))
             {
                 Console.WriteLine("model star");
-                for (var i = 0; i < count; i++)
-                    Console.WriteLine("? " + mix.Next());
+                foreach (var query in mix.Short(DaxBook.Read("star").Build()).Take(count))
+                    Console.WriteLine("? " + query);
                 return 0;
             }
             var (asked, errors, apart) = mix.Run(count, DaxBook.Read("star").Build(), Console.WriteLine);

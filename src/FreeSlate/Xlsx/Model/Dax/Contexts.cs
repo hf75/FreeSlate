@@ -22,18 +22,18 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
     {
         // The outermost first: a row further in filters the same columns anew.
         foreach (var (place, schema) in scopes)
-            filters = filters.With(Of(schema, frame.Tables[place], frame.Rows[place], filters));
+            filters = filters.With(Of(schema, frame.Tables[place], frame.Rows[place]));
         return filters;
     }
 
-    static List<ContextFilter> Of(Schema schema, TableValue table, int row, FilterContext filters)
+    static List<ContextFilter> Of(Schema schema, TableValue table, int row)
     {
         var made = new List<ContextFilter>(1);
-        var shadow = table.Shadow(schema, filters);
+        var shadow = table.Shadow(schema);
         foreach (var part in table.Parts)
         {
             var own = part[row];
-            made.Add(new RowsFilter(own >= part.Table.Rows ? new RowSet(part.Table, [], 0, true) : new RowSet(part.Table, [own], 1, false), filters.Expand(part.Table)).Of(shadow));
+            made.Add(new RowsFilter(own >= part.Table.Rows ? new RowSet(part.Table, [], 0, true) : new RowSet(part.Table, [own], 1, false), part.Expansion).Of(shadow));
         }
         for (var i = 0; i < schema.Columns.Length; i++)
         {
@@ -58,7 +58,7 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
             var columns = new ColumnSet();
             if (!block.Has(place))
             {
-                var common = Of(schema, table, block.Frame.Rows[place], filters);
+                var common = Of(schema, table, block.Frame.Rows[place]);
                 foreach (var filter in common)
                     columns.AddAll(filter.Columns);
                 filters = filters.With(common);
@@ -66,14 +66,14 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
                 continue;
             }
             var rows = block.RowsOf(place);
-            var shadow = table.Shadow(schema, filters);
+            var shadow = table.Shadow(schema);
             var own = new List<Key>();
             foreach (var part in table.Parts)
             {
                 var codes = new int[block.Count];
                 for (var i = 0; i < codes.Length; i++)
                     codes[i] = part[rows == null ? i : rows[i]];
-                own.Add(new Key(filters.Expand(part.Table), codes) { Shadow = shadow });
+                own.Add(new Key(part.Expansion, codes) { Shadow = shadow });
             }
             for (var c = 0; c < schema.Columns.Length; c++)
             {
@@ -258,7 +258,7 @@ sealed class TableArgument : FilterArgument
     {
         var rows = Table.Evaluate(f, c);
         // By what rows were chosen is only asked where rows are put into groups.
-        return Of(Table.Schema, rows, c, f.Run.Store.Groups && Table.Schema.Parts.Length == 1 ? Table.Chosen(f, c) : null);
+        return Of(Table.Schema, rows, f.Run.Store.Groups && Table.Schema.Parts.Length == 1 ? Table.Chosen(f, c) : null);
     }));
 
     /// <summary>Puts what the table filters to the others.</summary>
@@ -266,7 +266,7 @@ sealed class TableArgument : FilterArgument
 
     /// <summary>What a table filters: all rows of the tables of the model it is made of, and the columns that come from the model.</summary>
     /// <param name="chosen">The columns by which the rows of the model were chosen, where it is known (<see cref="TableNode.Chosen"/>).</param>
-    public static IReadOnlyList<ContextFilter> Of(Schema schema, TableValue table, FilterContext filters, ColumnSet? chosen = null)
+    public static IReadOnlyList<ContextFilter> Of(Schema schema, TableValue table, ColumnSet? chosen = null)
     {
         var (columns, codes) = (new List<ColumnStore>(), new List<int[]>());
         for (var i = 0; i < schema.Columns.Length; i++)
@@ -284,7 +284,7 @@ sealed class TableArgument : FilterArgument
         if (schema.Parts.Length == 1)
         {
             var rows = RowSet.Of(table.Parts[0]);
-            var whole = new RowsFilter(rows, filters.Expand(rows.Table)) { Chosen = chosen };
+            var whole = new RowsFilter(rows, table.Parts[0].Expansion) { Chosen = chosen };
             return columns.Count == 0 ? [whole] : [whole, TuplesFilter.Of([.. columns], [.. codes], table.Count)];
         }
         return columns.Count == 0 ? [] : [TuplesFilter.Of([.. columns], [.. codes], table.Count)];
@@ -351,9 +351,12 @@ sealed class ContextChange : Node
         if (transition != null)
             Rows |= transition.Rows;
         // Under other relationships the filters reach other tables.
-        if (Array.Exists(arguments, a => a is SwitchArgument))
+        if (IsSwitching)
             Reads = Everything;
     }
+
+    /// <summary>Whether it says something of relationships.</summary>
+    public bool IsSwitching => Array.Exists(arguments, a => a is SwitchArgument);
 
     ContextParts Parts(Frame frame, FilterContext filters)
     {
@@ -444,7 +447,11 @@ sealed class CalculateTableNode : TableNode
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) => body.Evaluate(frame, change.Apply(frame, filters));
 
-    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => body.Chosen(frame, change.Apply(frame, filters));
+    /// <summary>
+    /// Rows read by other relationships count as they are (measured: for SUMMARIZE(CALCULATETABLE(Sales, USERELATIONSHIP(Sales[ShipDate], Dates[Date])),
+    /// Dates[Year], …) ALL(Dates) leaves each year the sales shipped in it).
+    /// </summary>
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => change.IsSwitching ? null : body.Chosen(frame, change.Apply(frame, filters));
 
     public override BlockTable All(Block block) => block.Varies(this) && change.Apply(block) is { } inner ? body.All(inner) : base.All(block);
 }

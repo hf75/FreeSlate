@@ -14,7 +14,8 @@ static class Calculation
                 throw new DaxException(DaxError.Meaning, "The values of a column are of one type, but the formula gives several.", formula.Start, formula.Length);
             var body = binder.Finish(value, name);
             var frame = new Frame(run, body.Rows, body.Variables);
-            var values = value.Values(RowBlock.Over(frame, new FilterContext(program.Store, [], null), place, TableValue.Of(table, null)));
+            var all = new FilterContext(program.Store, [], null);
+            var values = value.Values(RowBlock.Over(frame, all, place, TableValue.Of(table, null, all)));
             return ModelData.From(type, values.Select(v => Fit(v, type, run)));
         }
         catch (DaxException e)

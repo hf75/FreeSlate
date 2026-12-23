@@ -824,7 +824,7 @@ sealed class ContainsNode : ScalarNode
         for (var i = 0; i < pairs.Length; i++)
         {
             sought[i] = pairs[i].Value.Evaluate(frame, filters);
-            vectors[i] = Summary.Vector(rows, pairs[i].Column, pairs[i].Source, pairs[i].Part, filters);
+            vectors[i] = Summary.Vector(rows, pairs[i].Column, pairs[i].Source, pairs[i].Part);
             // Of a column of the model the value is looked up once.
             codes[i] = -1;
             if (vectors[i].Source is { } source && (sought[i].IsBlank || DaxTypes.Of(sought[i]) == source.Type) && (codes[i] = source.Find(sought[i])) < 0)
@@ -937,7 +937,7 @@ sealed class NaturalJoinNode : TableNode
     {
         var (one, other) = (left.Evaluate(frame, filters), right.Evaluate(frame, filters));
         var known = new Dictionary<ModelValue[], List<int>>(new RowComparer(frame.Run.Collation));
-        var keys = Keys(other, filters, [.. common.Select(c => (c.Right, c.Table))], [.. shared.Select(s => s.Right), .. fromLeft.Select(f => f.Own)], fromRight);
+        var keys = Keys(other, [.. common.Select(c => (c.Right, c.Table))], [.. shared.Select(s => s.Right), .. fromLeft.Select(f => f.Own)], fromRight);
         for (var row = 0; row < other.Count; row++)
         {
             if (keys[row] is not { } key)
@@ -946,7 +946,7 @@ sealed class NaturalJoinNode : TableNode
                 known[key] = rows = [];
             rows.Add(row);
         }
-        keys = Keys(one, filters, [.. common.Select(c => (c.Left, c.Table))], [.. shared.Select(s => s.Left)], fromLeft, [.. fromRight.Select(f => f.Own)]);
+        keys = Keys(one, [.. common.Select(c => (c.Left, c.Table))], [.. shared.Select(s => s.Left)], fromLeft, [.. fromRight.Select(f => f.Own)]);
         var (first, second) = (new List<int>(), new List<int>());
         for (var row = 0; row < one.Count; row++)
         {
@@ -971,10 +971,10 @@ sealed class NaturalJoinNode : TableNode
     }
 
     /// <summary>What the rows of a table are joined by; null for one that belongs to none of a common table.</summary>
-    static ModelValue[]?[] Keys(TableValue rows, FilterContext filters, (int Part, TableStore Table)[] common, int[] shared, (int Part, ColumnStore Column, int Own)[] reached, params int[] last)
+    static ModelValue[]?[] Keys(TableValue rows, (int Part, TableStore Table)[] common, int[] shared, (int Part, ColumnStore Column, int Own)[] reached, params int[] last)
     {
-        var readers = Array.ConvertAll(common, c => new CodeReader(filters.Store.Expand(rows.Parts[c.Part].Table), c.Table));
-        var others = Array.ConvertAll(reached, r => new CodeReader(filters.Store.Expand(rows.Parts[r.Part].Table), r.Column));
+        var readers = Array.ConvertAll(common, c => rows.Parts[c.Part].Expansion is var own && own.Reaches(c.Table) ? new CodeReader(own, c.Table) : null);
+        var others = Array.ConvertAll(reached, r => rows.Parts[r.Part].Expansion is var own && own.Reaches(r.Column.Table) ? new CodeReader(own, r.Column) : null);
         var keys = new ModelValue[]?[rows.Count];
         for (var row = 0; row < keys.Length; row++)
         {
@@ -982,7 +982,7 @@ sealed class NaturalJoinNode : TableNode
             var there = true;
             for (var i = 0; i < common.Length && there; i++)
             {
-                var at = readers[i][rows.Parts[common[i].Part][row]];
+                var at = readers[i]?[rows.Parts[common[i].Part][row]] ?? common[i].Table.Rows;
                 there = at < common[i].Table.Rows;
                 key[i] = ModelValue.Of((long)at);
             }
@@ -990,7 +990,7 @@ sealed class NaturalJoinNode : TableNode
             foreach (var column in shared)
                 key[at2++] = Comparison.Plain(rows.Columns[column][row]);
             for (var i = 0; i < reached.Length; i++)
-                key[at2++] = Comparison.Plain(reached[i].Column.Values[others[i][rows.Parts[reached[i].Part][row]]]);
+                key[at2++] = Comparison.Plain(reached[i].Column.Values[others[i]?[rows.Parts[reached[i].Part][row]] ?? 0]);
             foreach (var column in last)
                 key[at2++] = Comparison.Plain(rows.Columns[column][row]);
             keys[row] = there ? key : null;

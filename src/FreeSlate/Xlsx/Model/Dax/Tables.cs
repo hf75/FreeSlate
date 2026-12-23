@@ -14,7 +14,7 @@ sealed class ModelTableNode : TableNode
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
         var rows = filters.Visible(Table);
-        return TableValue.Of(Table, rows.List == null && !(blank && rows.Blank) ? null : rows.ToArray(blank));
+        return TableValue.Of(Table, rows.List == null && !(blank && rows.Blank) ? null : rows.ToArray(blank), filters);
     }
 
     public override ColumnSet Chosen(Frame frame, FilterContext filters) => new ColumnSet().AddAll(filters.Filters.SelectMany(f => f.Reasons));
@@ -27,7 +27,7 @@ sealed class ModelTableNode : TableNode
             return base.All(block);
         // One table for each group, and an empty one for elements without rows.
         var (starts, places) = Tuples.Sorted(grouping.GroupOf, grouping.Count);
-        return new BlockTable(TableValue.Of(Table, Array.ConvertAll(places, p => grouping.Rows[p])), [.. starts, places.Length], Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
+        return new BlockTable(TableValue.Of(Table, Array.ConvertAll(places, p => grouping.Rows[p]), block.Filters), [.. starts, places.Length], Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
     }
 }
 
@@ -159,7 +159,7 @@ sealed class FilterNode : TableNode
     {
         if (block.Varies(condition) || condition.Changes || table.RowsFor(block) is not { } all)
             return null;
-        var rows = TableValue.Of(all.Rows.Table, all.Rows.ToArray(false));
+        var rows = TableValue.Of(all.Rows.Table, all.Rows.ToArray(false), block.Filters);
         try
         {
             return all.Take(Kept(block.Frame, block.Filters, rows));
@@ -306,7 +306,7 @@ sealed class AllNode(Schema schema, ColumnStore[] columns, TableStore? table, bo
     {
         if (table == null)
             return Of(columns, frame.Run, blank);
-        return TableValue.Of(table, blank && table.HasBlankRow ? RowSet.Everything(table).ToArray(true) : null);
+        return TableValue.Of(table, blank && table.HasBlankRow ? RowSet.Everything(table).ToArray(true) : null, filters);
     }
 
     /// <summary>The rows of values some columns of one table have together, each once.</summary>
@@ -526,7 +526,7 @@ sealed class GenerateNode : TableNode
     /// <summary>A row of blanks.</summary>
     public static TableValue Blank(Schema schema)
     {
-        var parts = Array.ConvertAll(schema.Parts, p => new BaseRows(p, [p.Rows]));
+        var parts = Array.ConvertAll(schema.Parts, p => new BaseRows(p.Model.Expand(p), [p.Rows]));
         return new TableValue(1, Array.ConvertAll(schema.Columns, c => c.Part >= 0 ? (Vector)new BaseVector(c.Source!, parts[c.Part]) : new ConstantVector(default)), parts);
     }
 
@@ -546,7 +546,7 @@ sealed class GenerateNode : TableNode
                 for (var row = 0; row < table.Count; row++)
                     rows[at++] = table.Parts[p][row];
             }
-            parts[p] = new BaseRows(schema.Parts[p], rows);
+            parts[p] = new BaseRows((tables.Find(t => t.Count > 0) ?? tables[0]).Parts[p].Expansion, rows);
         }
         var columns = new Vector[schema.Columns.Length];
         for (var c = 0; c < columns.Length; c++)

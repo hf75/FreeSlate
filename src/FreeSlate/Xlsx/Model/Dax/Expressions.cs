@@ -48,7 +48,7 @@ sealed class RelatedNode : ScalarNode
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
         var rows = frame.Tables[place].Parts[part];
-        var expansion = filters.Expand(rows.Table);
+        var expansion = rows.Expansion;
         return expansion.Reaches(column.Table) ? column.Value(expansion.RowIn(column.Table, rows[frame.Rows[place]])) : default;
     }
 
@@ -60,7 +60,7 @@ sealed class RelatedNode : ScalarNode
             return;
         }
         var rows = block.Frame.Tables[place].Parts[part];
-        var expansion = block.Filters.Expand(rows.Table);
+        var expansion = rows.Expansion;
         if (!expansion.Reaches(column.Table))
         {
             Array.Clear(values, 0, block.Count);

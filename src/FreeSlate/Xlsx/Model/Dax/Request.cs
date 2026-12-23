@@ -186,7 +186,7 @@ sealed class Request
     {
         var stores = Array.ConvertAll(columns, program.Store.Column);
         var ready = Read(formulas);
-        var cells = Dax.Cells.Of(stores, context, run);
+        var cells = Dax.Cells.Of(stores, context, new ContextParts(), run);
         var outside = new Shadow(() => []);
         var block = Block.Of(new Frame(run, ready.Body.Rows, ready.Body.Variables), context, [.. stores.Select((s, c) => new Key(s, cells.Codes[c]) { Shadow = outside })], cells.Count);
         var made = Calculate(ready, block);

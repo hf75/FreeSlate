@@ -206,7 +206,7 @@ sealed class Block
         {
             // Below zero stands a value the column does not have: a code like any other here.
             if ((node.Reads & key.Affects(Filters)) != 0)
-                codes.Add(Array.TrueForAll(key.Codes, c => c >= 0) ? key.Codes : Array.ConvertAll(key.Codes, c => c + 1));
+                codes.Add(Tuples.Risen(key.Codes));
         }
         foreach (var (place, list) in rows)
         {
@@ -554,7 +554,7 @@ sealed class Grouping
             {
                 if (!key.Groups.Touches(expansion))
                     continue;
-                if (!key.IsWhole || key.Groups.Owners(expansion) is not { } owners)
+                if (!key.IsWhole || key.Groups.Owners(expansion, block.Filters) is not { } owners)
                     return null;
                 readers.Add(new CodeReader(table, owners, key.Groups.Count + 1));
                 widths.Add(key.Groups.Count + 1);
@@ -564,8 +564,9 @@ sealed class Grouping
             var other = key.Table!.Table;
             if (expansion.Reaches(other) && key.IsWhole && other.Twins == null)
             {
-                readers.Add(new CodeReader(expansion, other));
-                widths.Add(other.Rows + 1);
+                // Rows that belong to others by the relationships there are now than when they were read count for none.
+                readers.Add(block.Filters.Expand(other).Agreeing(key.Table) is { } agree ? Agreed(expansion, other, agree) : new CodeReader(expansion, other));
+                widths.Add(other.Rows + 2);
                 codes.Add(key.Codes);
                 continue;
             }
@@ -581,5 +582,12 @@ sealed class Grouping
         for (var i = 0; i < readers.Count; i++)
             readers[i].Next(index, i, rows, groupOf);
         return new Grouping(rows, groupOf, index.Ids, Math.Max(index.Count, 1));
+    }
+
+    /// <summary>For each row of a table the row of another it belongs to, where that is one of some.</summary>
+    static CodeReader Agreed(Expansion from, TableStore other, bool[] some)
+    {
+        var rows = ReferenceEquals(from.Table, other) ? [.. Enumerable.Range(0, other.Rows)] : from.RowsIn(other);
+        return new CodeReader(from.Table, Array.ConvertAll(rows, row => row < some.Length && !some[row] ? other.Rows + 1 : row), other.Rows + 2);
     }
 }

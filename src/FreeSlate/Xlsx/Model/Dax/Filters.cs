@@ -258,7 +258,12 @@ sealed class TuplesFilter : ContextFilter
     }
 }
 
-/// <summary>A filter by rows of a table, as a formula that names the whole table makes it: it says something of every table these rows belong to.</summary>
+/// <summary>
+/// A filter by rows of a table, as a formula that names the whole table makes it: it says something of every table these rows belong to, by the
+/// relationships there were when they were read. Where a formula sees the table by others later, only rows are left that belong to the same rows by
+/// both (measured: CALCULATE([Total], FILTER(Sales, Sales[Qty] &gt; 5), USERELATIONSHIP(Sales[ShipDate], Dates[Date])) is the total of the sales that were
+/// shipped on the day of the order; with ALL(Dates) of all).
+/// </summary>
 sealed class RowsFilter : ContextFilter
 {
     public readonly RowSet Rows;
@@ -342,7 +347,9 @@ sealed class RowsFilter : ContextFilter
         var own = expansion.Table;
         if (ReferenceEquals(own, table.Table))
         {
-            if (!Seen.IsEverything)
+            if (Array.Exists(table.Apart(expansion), t => removed == null || Array.Exists(t.Columns, c => !removed.Contains(c))))
+                conditions.Add(Together(table, Array.FindAll(expansion.Tables, table.Reaches)));
+            else if (!Seen.IsEverything)
                 conditions.Add(new RowsCondition(Seen));
             return;
         }
@@ -354,35 +361,38 @@ sealed class RowsFilter : ContextFilter
             return;
         // Of tables that belong to one another the nearest says all.
         var near = Array.FindAll(common, t => !Array.Exists(common, o => o != t && context.Expand(o).Reaches(t)));
-        if (table.IsAbove(context, near))
-            return;
+        if (!table.IsAbove(context, near))
+            conditions.Add(Together(table, near));
+    }
+
+    /// <summary>What rows of a table have in some others, or in itself, goes together as in one of the filter's.</summary>
+    TupleCondition Together(Expansion table, TableStore[] tables)
+    {
         var readers = new List<(int[] Codes, int Width, CodeReader Reader)>();
-        foreach (var other in near)
+        foreach (var other in tables)
         {
-            if (removed == null || Array.Exists(other.Columns, c => !removed.Contains(c) && c.IsKey))
+            if (removed == null ? other.Twins == null : Array.Exists(other.Columns, c => !removed.Contains(c) && c.IsKey))
             {
-                var rows = expansion.RowsIn(other);
+                var rows = ReferenceEquals(other, expansion.Table) ? null : expansion.RowsIn(other);
                 readers.Add((Taken(rows, other.Rows), other.Rows + 1, new CodeReader(table, other)));
+                continue;
             }
-            else
+            foreach (var column in other.Columns)
             {
-                foreach (var column in other.Columns)
-                {
-                    if (!removed.Contains(column))
-                        readers.Add((Taken(new CodeReader(expansion, column).ToArray(), 0), column.Values.Length, new CodeReader(table, column)));
-                }
+                if (removed == null || !removed.Contains(column))
+                    readers.Add((Taken(new CodeReader(expansion, column).ToArray(), 0), column.Values.Length, new CodeReader(table, column)));
             }
         }
         var index = new TupleIndex([.. readers.Select(r => r.Codes)], [.. readers.Select(r => r.Width)], Rows.Total);
-        conditions.Add(new TupleCondition(index, [.. readers.Select(r => r.Reader)], table.Table));
+        return new TupleCondition(index, [.. readers.Select(r => r.Reader)], table.Table);
     }
 
-    /// <summary>What an array says of the rows of the filter.</summary>
-    int[] Taken(int[] all, int blank)
+    /// <summary>What an array says of the rows of the filter; without one the rows themselves.</summary>
+    int[] Taken(int[]? all, int blank)
     {
         var taken = new int[Rows.Total];
         for (var i = 0; i < taken.Length; i++)
-            taken[i] = Rows[i] < all.Length ? all[Rows[i]] : blank;
+            taken[i] = all == null ? Rows[i] : Rows[i] < all.Length ? all[Rows[i]] : blank;
         return taken;
     }
 }
