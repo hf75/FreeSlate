@@ -188,7 +188,7 @@ public sealed partial class VbaMachine
             foreach (var module in program.Modules)
                 module.Reset();
         }
-        candidates.Clear();
+        Loose.Clear();
         listeners.Clear();
         forms.Clear();
         Files.CloseAll();
@@ -315,7 +315,7 @@ public sealed partial class VbaMachine
         }
         var group = (ProcedureGroup)symbol;
         var procedure = (kinds & VbaMemberKinds.Set) != 0 ? group.Set : (kinds & VbaMemberKinds.Let) != 0 ? group.Let : ((kinds & VbaMemberKinds.Method) != 0 ? group.Call : null) ?? ((kinds & VbaMemberKinds.Get) != 0 ? group.Get : null);
-        return await FinishAsync(Begin(procedure ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember), made, arguments, hasValue ? 1 : 0));
+        return await FinishAsync(Begin(procedure ?? throw VbaErrors.Raise(VbaErrors.WrongArgumentCount), made, arguments, hasValue ? 1 : 0));
     }
 
     /// <summary>Makes an object of a class of the program, or of a form, as New does.</summary>
@@ -391,6 +391,8 @@ public sealed partial class VbaMachine
         {
             steps = 0;
             stopping = false;
+            Error.Clear();
+            Error.Line = 0;
         }
         Compile(procedure);
         var run = new Execution(this) { Below = active.Count > 0 ? active[^1] : null, IsNested = Running != null };

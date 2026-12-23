@@ -165,7 +165,7 @@ enum Op : ushort
     /// <summary>Error 10 where A holds an array a loop goes over.</summary>
     Unlocked,
 
-    /// <summary>For Each: A holds what is gone over in B.</summary>
+    /// <summary>For Each: A holds how far a loop over B is; C is 1 where B is nobody's, and then the slot behind A holds it.</summary>
     EachStart,
 
     /// <summary>A = the next of what B goes over; to C where there is none.</summary>
@@ -173,7 +173,7 @@ enum Op : ushort
 
     // ---- Calls
 
-    /// <summary>Calls the procedure of link B with a frame at slot A.</summary>
+    /// <summary>Calls the procedure of link B with a frame at slot A. What it gives is the argument for slot C of another call, where that is not 0; D as for New.</summary>
     Call,
 
     /// <summary>Calls the procedure of link B of the object in A + 1, or the one that implements it there.</summary>
@@ -197,7 +197,7 @@ enum Op : ushort
     /// <summary>A = the value of a name in brackets, link C, for the object in B; with B -1 for the application.</summary>
     Evaluate,
 
-    /// <summary>A = a new object of the class of link B.</summary>
+    /// <summary>A = a new object of the class of link B. D is 1 for the argument of a Variant, 2 for one of a ParamArray: see <see cref="Execution.PlaceOf(int, int)"/>.</summary>
     New,
 
     /// <summary>The variable in A, declared "As New", gets an object of the class of link B where it has none; D 1 where objects are counted.</summary>

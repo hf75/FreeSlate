@@ -66,7 +66,7 @@ sealed partial class VbaRegion
     /// <summary>The narrow forms of Katakana from U+FF65 on, by the letters they are.</summary>
     const string Katakana = "・ヲァィゥェォャュョッーアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン゛゜";
 
-    /// <summary>A text as VBA compares it by language, beyond what the cells do: wide letters are narrow ones, Hiragana is Katakana, a character 0 is not there.</summary>
+    /// <summary>A text as VBA compares it by language, beyond what the cells do: wide letters are narrow ones, Hiragana is Katakana, raised, lowered and circled digits are digits, a character 0 is not there.</summary>
     static string Narrow(string text)
     {
         var at = text.AsSpan().IndexOfAny(Other);
@@ -77,17 +77,24 @@ sealed partial class VbaRegion
         {
             var c = text[at];
             if (c != '\0')
-                made.Append(c switch { >= '\uFF01' and <= '\uFF5E' => (char)(c - 0xFEE0), '\u3000' => ' ', >= '\u3041' and <= '\u3096' => (char)(c + 0x60), >= '\uFF65' and <= '\uFF9F' => Katakana[c - 0xFF65], _ => c });
+                made.Append(c switch { >= '\uFF01' and <= '\uFF5E' => (char)(c - 0xFEE0), '\u3000' => ' ', '\u00B2' => '2', '\u00B3' => '3', '\u00B9' => '1', >= '\u2070' and <= '\u2079' => (char)(c - 0x2040), >= '\u2080' and <= '\u2089' => (char)(c - 0x2050), >= '\u2460' and <= '\u2468' => (char)(c - 0x242F), >= '\u3041' and <= '\u3096' => (char)(c + 0x60), >= '\uFF65' and <= '\uFF9F' => Katakana[c - 0xFF65], _ => c });
         }
         return made.ToString();
     }
 
+    /// <summary>A text by which others that are the same with Option Compare Text can be found: in small letters, those that stand for two written as two.</summary>
+    public string Fold(string text)
+    {
+        text = Lower(Narrow(text));
+        return text.AsSpan().IndexOfAny("ßæœþ") < 0 ? text : text.Replace("ß", "ss", StringComparison.Ordinal).Replace("æ", "ae", StringComparison.Ordinal).Replace("œ", "oe", StringComparison.Ordinal).Replace("þ", "th", StringComparison.Ordinal);
+    }
+
     static readonly System.Buffers.SearchValues<char> Other = System.Buffers.SearchValues.Create(
-        [.. "\0\u3000", .. Enumerable.Range(0xFF01, 0x5E).Select(c => (char)c), .. Enumerable.Range(0x3041, 0x56).Select(c => (char)c), .. Enumerable.Range(0xFF65, 59).Select(c => (char)c)]);
+        [.. "\0\u3000\u00B2\u00B3\u00B9\u2070", .. Enumerable.Range(0x2074, 6).Select(c => (char)c), .. Enumerable.Range(0x2080, 10).Select(c => (char)c), .. Enumerable.Range(0x2460, 9).Select(c => (char)c), .. Enumerable.Range(0xFF01, 0x5E).Select(c => (char)c), .. Enumerable.Range(0x3041, 0x56).Select(c => (char)c), .. Enumerable.Range(0xFF65, 59).Select(c => (char)c)]);
 
     /// <summary>A text in small letters (LCase), one for one.</summary>
-    public string Lower(string text) => Casing.Lower(text);
+    public string Lower(string text) => VbaLetters.Lower(text);
 
     /// <summary>A text in capital letters (UCase): "ß" stays, for there is no single letter for it.</summary>
-    public string Upper(string text) => Casing.Upper(text);
+    public string Upper(string text) => VbaLetters.Upper(text);
 }

@@ -100,7 +100,7 @@ sealed partial class Execution
 
     VbaValue Advance(in VbaValue value, in VbaValue step, bool typed)
     {
-        var next = VbaOperators.Add(value, step, typed, region);
+        var next = VbaOperators.Add(value, step, typed || value.kind == VbaKind.LongLong, region);
         return typed ? region.Convert(next, value.kind) : next;
     }
 

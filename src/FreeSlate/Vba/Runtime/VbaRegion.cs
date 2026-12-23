@@ -303,7 +303,8 @@ sealed partial class VbaRegion
         return double.TryParse(plain[..length], NumberStyles.Float, CultureInfo.InvariantCulture, out var approximate) && Math.Abs(approximate) < 1e-20;
     }
 
-    static bool IsBlank(char c) => c is ' ' or '\xA0' or >= '\t' and <= '\r';
+    /// <summary>A blank, a tab, the ends of lines, and the blanks of other widths.</summary>
+    static bool IsBlank(char c) => char.IsWhiteSpace(c);
 
     /// <summary>
     /// A text in hexadecimal or octal digits: "&amp;HFF", "&amp;O17", "&amp;17". Up to eight digits make 32 bits with a sign ("&amp;HFFFFFFFF" is -1),
@@ -379,7 +380,7 @@ sealed partial class VbaRegion
             else
                 break;
         }
-        var (digits, pointed) = (0, false);
+        var (digits, pointed, isZero) = (0, false, true);
         for (; at < end; at++)
         {
             var c = text[at];
@@ -387,6 +388,7 @@ sealed partial class VbaRegion
             {
                 plain[length++] = c;
                 digits++;
+                isZero &= c == '0';
             }
             else if (c == point && !pointed)
             {
@@ -413,9 +415,9 @@ sealed partial class VbaRegion
             }
             if (at == from)
                 return false;
-            // A large exponent is too large even for 0.
-            if (power > 9999 && !less)
-                plain[1] = '1';
+            // An exponent beyond a Double's is too large even for 0. (Of "0e300" Excel makes a number that has nothing to do with it; here it is 0.)
+            if (isZero && power > 308 && !less)
+                (plain[1], power) = ('1', 9999);
             plain[length++] = 'E';
             if (less)
                 plain[length++] = '-';

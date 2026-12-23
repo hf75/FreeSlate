@@ -420,7 +420,8 @@ Private Function Named(ByVal s As String) As String
     k = Err.Number: Named = s
     For Each n In Array(5, 9, 11, 440, 1000)
         z = Error$(n)
-        If s = z And n <> k Then Named = "text of " & n
+        If n = 440 Then s = Left$(s, IIf(Left$(s, Len(z)) = z, Len(z), Len(s)))
+        If s = z And (n <> k Or k > 100) Then Named = "text of " & n
     Next
     If k = 5 Or k = 9 Then If s <> "" And s <> "mine" And s = Error$(k) Then Named = "own text"
 End Function
@@ -467,7 +468,7 @@ Public Function Err_Texts() As String
     On Error Resume Next
     s = Named(Error$(5)) & " | " & Err.Number & " | " & Err.Description & vbLf
     Err.Raise 1000, "me", "mine"
-    s = s & Err.Description & " | " & Named(Error$(5)) & " | " & Err.Description & " | " & Error$ & " | " & Error(0) & " | " & Error$(1000) & " | " & Err.Number & vbLf
+    s = s & Err.Description & " | " & Named(Error$(5)) & " | " & Err.Description & " | " & Error$ & " | " & Error(0) & " | " & Named(Error$(1000)) & " | " & Err.Number & vbLf
     s = s & Named(Error$(-1)) & " | " & Err.Number & vbLf
     s = s & Error$(65536) & " | " & Err.Number & vbLf
     Err.Clear

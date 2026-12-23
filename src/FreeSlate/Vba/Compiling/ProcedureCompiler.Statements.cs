@@ -231,7 +231,7 @@ sealed partial class ProcedureCompiler
         {
             if (!fits)
                 Note(otherwise, plain);
-            Emit(Op.Return, 1);
+            Emit(Op.Return);
         }
     }
 
@@ -653,10 +653,11 @@ sealed partial class ProcedureCompiler
             Note(VbaErrorCode.ForEachVariable, loop.Variable);
         if (!group.Type.IsArray && !MayBeObject(group.Type) || group.Type.Element?.IsRecord == true)
             Note(VbaErrorCode.ForEachGroup, loop.Group);
-        var walk = Hidden();
+        // The slot behind that of the walk is for what it goes over, where only it has that: what a call gave lives until the procedure ends or comes here again.
+        var walk = Hidden(count: 2);
         walks.Add(walk);
         Emit(Op.Move, walk, Constant(VbaValue.Empty).Slot);
-        Emit(Op.EachStart, walk, group.Slot);
+        Emit(Op.EachStart, walk, group.Slot, group.IsFresh ? 1 : 0);
         top = firstTemp;
         var direct = place.Kind == PlaceKind.Slot && place.Type.IsVariant && !Counts;
         var none = Take();

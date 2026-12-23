@@ -5,9 +5,13 @@ namespace FreeSlate.Vba.Compiling;
 /// <summary>Where a value is and of which type: a slot of the frame, or a constant where the number is below 0.</summary>
 /// <param name="IsFresh">Whether it was made just now and is nobody else's: an array in it need not be copied.</param>
 /// <param name="IsPlain">Whether it is no object and no array for sure, though its type is Variant: what operators give.</param>
-readonly record struct Operand(int Slot, DataType Type, bool IsFresh = false, bool IsPlain = false)
+/// <param name="IsKept">Whether an array in it may be one an object keeps, though a call gave it: a Collection's item.</param>
+readonly record struct Operand(int Slot, DataType Type, bool IsFresh = false, bool IsPlain = false, bool IsKept = false)
 {
     public bool IsConstant => Slot < 0;
+
+    /// <summary>Whether an array in it is to be copied when it goes to a variable or a parameter.</summary>
+    public bool IsShared => !IsFresh || IsKept;
 }
 
 /// <summary>
@@ -44,6 +48,9 @@ sealed partial class ProcedureCompiler
 
     /// <summary>The slots in which For Each keeps what it goes over.</summary>
     readonly List<int> walks = [];
+
+    /// <summary>The slots no name leads to.</summary>
+    readonly List<int> hidden = [];
 
     readonly int firstTemp;
     int top, highest;
@@ -166,8 +173,12 @@ sealed partial class ProcedureCompiler
             target.Made = [.. target.Made, (ResultSlot, target.Result)];
         if (Counts)
         {
-            target.Counted = [.. locals.Select((type, i) => (Slot: FirstLocal + i, type)).Where(l => l.type.HoldsObjects).Select(l => l.Slot),
-                .. target.Parameters.Select((p, i) => (Slot: FirstParameter + i, p.Type, p.IsByRef)).Where(p => p.Type.HoldsObjects && !p.IsByRef).Select(p => p.Slot)];
+            // What For Each and With hold goes first, then the parameters and variables. (Excel goes through them by its table of names, "b" before "c" but "q" before "b": here it is
+            // the order of the declarations.)
+            target.Counted = [.. hidden.Where(slot => locals[slot - FirstLocal].HoldsObjects),
+                .. target.Parameters.Select((p, i) => (Slot: FirstParameter + i, p.Type, p.IsByRef)).Where(p => !p.IsByRef)
+                    .Concat(locals.Select((type, i) => (Slot: FirstLocal + i, Type: type, false)).Where(l => !hidden.Contains(l.Slot)))
+                    .Where(v => v.Type.HoldsObjects).Select(v => v.Slot)];
         }
         target.Variables = [.. shown];
         target.IsCompiled = true;
@@ -274,7 +285,10 @@ sealed partial class ProcedureCompiler
     {
         var slot = FirstLocal + locals.Count;
         for (var i = 0; i < count; i++)
+        {
             locals.Add(type ?? DataType.Variant);
+            hidden.Add(slot + i);
+        }
         CheckLine();
         return slot;
     }

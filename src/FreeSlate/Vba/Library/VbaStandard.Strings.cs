@@ -44,7 +44,7 @@ static partial class VbaStandard
             System.Array.Reverse(characters);
             return new string(characters);
         }, "A text from its end to its beginning.");
-        m.Function("StrComp(String1, String2, [Compare As VbCompareMethod])", a => a[0].IsNull || a[1].IsNull ? VbaValue.Null : VbaValue.Integer((short)Math.Sign(a.Region.Compare(Text(a, 0), Text(a, 1), ByText(a, 2)))),
+        m.Function("StrComp(String1, String2, [Compare As VbCompareMethod])", a => a[0].IsNull || a[1].IsNull ? VbaValue.Null : VbaValue.Integer((short)Math.Sign(VbaOperators.Order(a.Region.ToRawText(a[0]), a.Region.ToRawText(a[1]), a.Region, ByText(a, 2, refusesTwo: true)))),
             "The order of two texts: -1, 0 or 1.");
         m.Function("StrConv(String, Conversion As VbStrConv, [LocaleID As Long = 0])", Converted, "A text in other letters, or its bytes in the code page of the system.");
         m.Function("Len(Expression)", a => a[0].kind == VbaKind.Null ? VbaValue.Null : Length(a), "How many characters a text has; of a variable of another type, how many bytes.");
@@ -286,16 +286,17 @@ static partial class VbaStandard
         // An array of bytes is the text whose bytes they are.
         var raw = a[0].AsArray?.AsBytes is { } given ? OddText.From(given) : region.ToRawText(a[0]);
         var made = OddText.Of(raw);
+        // The letters go through the code page of the system: "Ω" comes out as "O", what the page has nothing for as "?".
         switch (conversion & 3)
         {
             case 1:
-                made = region.Upper(made);
+                made = AnsiText(AnsiBytes(region.Upper(AnsiText(AnsiBytes(made)))));
                 break;
             case 2:
-                made = region.Lower(made);
+                made = AnsiText(AnsiBytes(region.Lower(AnsiText(AnsiBytes(made)))));
                 break;
             case 3:
-                made = Proper(made, region);
+                made = Proper(AnsiText(AnsiBytes(made)), region);
                 break;
         }
         switch (conversion & ~3)

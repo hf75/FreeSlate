@@ -58,7 +58,7 @@ sealed partial class ProcedureCompiler
             return value;
         var slot = Temp();
         Emit(Op.Value, slot, value.Slot, value.Type.IsObject ? 2 : 0);
-        return new Operand(slot, DataType.Variant, value.IsFresh, true);
+        return new Operand(slot, DataType.Variant, value.IsFresh, true, value.IsKept);
     }
 
     /// <summary>An operand whose type is an object's as what that is worth: of Nothing that is error 91, of a Variant that holds Nothing it is for the operator to say.</summary>
@@ -388,17 +388,30 @@ sealed partial class ProcedureCompiler
     /// <summary>Whether working out an expression may change a variable: a call may.</summary>
     bool MayCall(Expression expression) => expression switch
     {
-        LiteralExpression or MeExpression => false,
+        LiteralExpression or MeExpression or NewExpression => false,
         NameExpression name => Find(name.Name) is not (VariableSymbol { Type.IsNew: false } or ConstantSymbol or VbaValue or null),
         ParenthesizedExpression inner => MayCall(inner.Inner),
         UnaryExpression unary => MayCall(unary.Operand),
         BinaryExpression binary => MayCall(binary.Left) || MayCall(binary.Right),
         MemberExpression { Bang: false, Target: { } target } when PeekType(target) is { IsRecord: true } => MayCall(target),
-        IndexExpression { Target: NameExpression name } index when Find(name.Name) is VariableSymbol { Type.IsArray: true } => index.Arguments.Exists(a => a.Value != null && MayCall(a.Value)),
+        IndexExpression { Target: NameExpression name } index when Find(name.Name) is var found && (found is VariableSymbol { Type.IsArray: true } || found is VbaTypeMember member && IsSimple(member))
+            => index.Arguments.Exists(a => a.Value != null && MayCall(a.Value)),
         _ => true,
     };
 
-    Operand ReadNew(NewExpression made)
+    static bool IsSimple(VbaTypeMember member) => member.DeclaringType is { IsModule: true } module && module.Library == Library.VbaStandard.Library && Simple.Contains(member.Name);
+
+    /// <summary>
+    /// Functions Excel's compiler works out in place, so that they are no calls (measured by which of two failing arguments is reported: "f(CLng("x"), 1 / 0)" is error 11, "f(Hex("x"), 1 / 0)" 13).
+    /// CDec is a call.
+    /// </summary>
+    static readonly HashSet<string> Simple = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Abs", "CBool", "CByte", "CCur", "CDate", "CDbl", "CInt", "CLng", "CLngLng", "CLngPtr", "CSng", "CStr", "CVErr", "CVar", "Fix", "Int", "Len", "LenB", "Sgn", "LBound", "UBound", "StrComp",
+    };
+
+    /// <summary>New: an object in a slot of its own, or in that of the argument it is for.</summary>
+    Operand ReadNew(NewExpression made, int slot = -1, int kind = 0)
     {
         var type = program.FindType(made.Type, module);
         if (type.Class == null)
@@ -408,8 +421,9 @@ sealed partial class ProcedureCompiler
             return Constant(VbaValue.Nothing);
         }
         program.CheckCreatable(type.Class, made.Type, module);
-        var slot = Temp();
-        Emit(Op.New, slot, Link(type.Class));
+        if (slot < 0)
+            slot = Temp();
+        Emit(Op.New, slot, Link(type.Class), 0, kind);
         return new Operand(slot, type, true);
     }
 

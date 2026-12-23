@@ -150,10 +150,17 @@ Private Function Runs(ByVal pattern As String) As String
 End Function
 Public Function Like_Ranges() As String
     Dim s As String, z As Variant
-    For Each z In Array("[a-c]", "[A-C]", "[a-z]", "[A-Z]", "[0-9]", "#", "[!a-z]", "[ä-ü]", "[à-ý]", "[ -/]", "[a-C]", "[A-c]", "[Z-a]", "[" & ChrW(945) & "-" & ChrW(969) & "]", "[ß]", "ß", "[æ]", "[ae]", "a", "[a]", "?", "[!a]", "[" & ChrW(0) & "-" & ChrW(255) & "]", "[a-]", "[-a]", "[a-c-e]", "[!]", "[!!]", "k", "[k]", "[i]", "ı", "ü", "[t-v]", "[z-ä]", "[ä-z]", "[s-t]", "[x-" & ChrW(382) & "]", "-", "[ -~]", "[!0-9a-z]")
+    For Each z In Array("[a-c]", "[A-C]", "[a-z]", "[A-Z]", "[0-9]", "#", "[!a-z]", "[ä-ü]", "[à-ý]", "[ -/]", "[a-C]", "[A-c]", "[Z-a]", "[" & ChrW(945) & "-" & ChrW(969) & "]", "[ß]", "ß", "[æ]", "[ae]", "a", "[a]", "?", "[!a]", "[" & ChrW(0) & "-" & ChrW(255) & "]", "[a-]", "[-a]", "[a-c-e]", "[!]", "[!!]", "k", "[k]", "[i]", ChrW(305), "ü", "[t-v]", "[z-ä]", "[ä-z]", "[s-t]", "[x-" & ChrW(382) & "]", "-", "[ -~]", "[!0-9a-z]")
         s = s & z & ":" & Runs(z) & vbLf
     Next
     Like_Ranges = s
+End Function
+Private Function B(ByVal a As String, ByVal pattern As String) As String
+    On Error Resume Next
+    B = IIf(a Like pattern, "1", "0") & " "
+End Function
+Public Function Like_Binary() As String
+    Like_Binary = B("ß", "ss") & B("ss", "ß") & B("ß", "s?") & B("ß", "?") & B("ß", "??") & B(ChrW(230), "ae") & B(ChrW(230), "a?") & B("ae", ChrW(230)) & B(ChrW(339), "oe") & B(ChrW(254), "th") & B("ae", "[" & ChrW(230) & "]") & B("e" & ChrW(769), ChrW(233))
 End Function
 Public Function Like_RangesByText() As String
     Dim o As New Texts2
@@ -175,10 +182,14 @@ Public Function Like_ByText4() As String
     Dim o As New Texts2
     Like_ByText4 = o.Some(4)
 End Function
+Public Function Like_ByText5() As String
+    Dim o As New Texts2
+    Like_ByText5 = o.Some(5)
+End Function
 
 ' ---- Cases of letters: where a run of letters begins, where it ends, by how much and with which step
 Private Function Cases(ByVal upper As Boolean) As String
-    Dim c As Long, d As Long, last As Long, lastD As Long, first As Long, n As Long, s As String, z As String
+    Dim c As Long, d As Long, last As Long, lastD As Long, first As Long, n As Long, s As String, z As String, by As Long
     last = -9
     For c = 0 To 65536
         d = 0
@@ -187,14 +198,14 @@ Private Function Cases(ByVal upper As Boolean) As String
             If Len(z) <> 1 Then s = s & Hex(c) & "?" & Len(z) & " " Else d = (AscW(z) And &HFFFF&) - c
         End If
         If c = 65536 Or d <> 0 Then
-            If c < 65536 And c - last <= 2 And d = lastD Then
-                last = c
+            If c < 65536 And d = lastD And (by = 0 And c - last <= 2 Or by > 0 And c - last = by) Then
+                by = c - last: last = c
             Else
                 If last >= 0 Then
-                    s = s & Hex(first) & "-" & Hex(last) & ":" & lastD & " ": n = n + 1
+                    s = s & Hex(first) & "-" & Hex(last) & "/" & by & ":" & lastD & " ": n = n + 1
                     If n Mod 16 = 0 Then s = s & vbLf
                 End If
-                first = c: last = c: lastD = d
+                first = c: last = c: lastD = d: by = 0
             End If
         End If
     Next
@@ -206,14 +217,16 @@ End Function
 Public Function Case_Lower() As String
     Case_Lower = Cases(False)
 End Function
-Public Function Case_Proper() As String
-    Dim c As Long, s As String, z As String, n As Long
-    For c = 128 To 65535
-        z = StrConv(ChrW(c), vbProperCase)
-        If z <> UCase(ChrW(c)) Then s = s & Hex(c) & "=" & Hex(AscW(z)) & " ": n = n + 1: If n Mod 32 = 0 Then s = s & vbLf
-        If n > 600 Then Exit For
+Public Function Case_ByStrConv() As String
+    Dim c As Variant, how As Variant, s As String, z As String
+    For Each how In Array(vbUpperCase, vbLowerCase, vbProperCase)
+        For Each c In Array(65, 97, 128, 131, 138, 154, 156, 159, 223, 228, 255, 256, 257, 304, 305, 339, 352, 353, 376, 402, 937, 969, 1046, 1078, 8364, 8482, 65345)
+            z = StrConv("x" & ChrW(c) & " " & ChrW(c), how)
+            s = s & Hex(c) & "=" & Hex(AscW(Mid(z, 2))) & "," & Hex(AscW(Mid(z, 4))) & " "
+        Next
+        s = s & vbLf
     Next
-    Case_Proper = s
+    Case_ByStrConv = s
 End Function
 
 ' ---- Numbers and dates in texts, once more
@@ -229,7 +242,8 @@ Private Function ReadDate(ByVal s As String) As Variant
 End Function
 Public Function Text_Powers() As String
     Dim s As Variant
-    For Each s In Array("0e300", "0e307", "0e308", "0e309", "0e310", "0e400", "0e1000", "0e4000", "0e4999", "0e5000", "0e9999", "0e10000", "0,0e400", "0,000001e310", "0,00000000000000000001e320", "1000e306", "0,0e99999", "1e308", "1e309", "0e-400", "0e-99999")
+    ' Not asked: "0e290" and "0e-290", of which Excel makes numbers that have nothing to do with 0
+    For Each s In Array("0e0", "0e1", "0e2", "0e5", "0e10", "0e15", "0e16", "0e22", "0e23", "0e30", "0e50", "0e100", "0e200", "0,0e1", "0,0e5", "00e5", "0,000e3", "0,000e2", "0,000e5", "0e-1", "0e-5", "-0e5", "0e00", "0e+5", "0d5", "0e309", "0e310", "0e400", "0e1000", "0e4000", "0e4999", "0e5000", "0e9999", "0e10000", "0,0e400", "0,000001e310", "0,00000000000000000001e320", "1000e306", "0,0e99999", "1e308", "1e309", "0e-400", "0e-99999")
         P Read(s)
     Next
     For Each s In Array("€5€", "€5-", "€5€€", "5€ -", "-5€€", "5-€€", "1e5 €", "€", "€€", "5€ €", "5 -€", "(5)€€", "€(5)€", "+€5", "€ 5", "- € 5", "5€ 5")
@@ -271,7 +285,7 @@ Private Function Runs(ByVal pattern As String) As String
 End Function
 Public Function Ranges() As String
     Dim s As String, z As Variant
-    For Each z In Array("[a-c]", "[A-C]", "[a-z]", "[A-Z]", "[0-9]", "#", "[!a-z]", "[ä-ü]", "[à-ý]", "[ -/]", "[a-C]", "[A-c]", "[Z-a]", "[" & ChrW(945) & "-" & ChrW(969) & "]", "[ß]", "ß", "[æ]", "[ae]", "a", "[a]", "?", "[!a]", "[" & ChrW(0) & "-" & ChrW(255) & "]", "[a-]", "[-a]", "[a-c-e]", "[!]", "[!!]", "k", "[k]", "[i]", "ı", "ü", "[t-v]", "[z-ä]", "[ä-z]", "[s-t]", "[x-" & ChrW(382) & "]", "-", "[ -~]", "[!0-9a-z]")
+    For Each z In Array("[a-c]", "[A-C]", "[a-z]", "[A-Z]", "[0-9]", "#", "[!a-z]", "[ä-ü]", "[à-ý]", "[ -/]", "[a-C]", "[A-c]", "[Z-a]", "[" & ChrW(945) & "-" & ChrW(969) & "]", "[ß]", "ß", "[æ]", "[ae]", "a", "[a]", "?", "[!a]", "[" & ChrW(0) & "-" & ChrW(255) & "]", "[a-]", "[-a]", "[a-c-e]", "[!]", "[!!]", "k", "[k]", "[i]", ChrW(305), "ü", "[t-v]", "[z-ä]", "[ä-z]", "[s-t]", "[x-" & ChrW(382) & "]", "-", "[ -~]", "[!0-9a-z]")
         s = s & z & ":" & Runs(z) & vbLf
     Next
     Ranges = s
@@ -280,15 +294,144 @@ Private Function L(ByVal a As String, ByVal b As String) As String
     On Error Resume Next
     L = IIf(a Like b, "1", "0")
     If Err.Number <> 0 Then L = "E" & Err.Number
-    L = L & IIf(a = b, "=", "-") & " "
+    L = L & IIf(a = b, "=", "-") & " | "
 End Function
 Public Function Some(ByVal which As Long) As String
-    Dim ae As String, sh As String, wide As String, hi As String, ka As String, acute As String, soft As String
-    ae = ChrW(230): sh = ChrW(173): wide = ChrW(65345): hi = ChrW(12354): ka = ChrW(12450): acute = "e" & ChrW(769): soft = "a" & sh & "b"
     Select Case which
-        Case 1: Some = L("ß", "ss") & L("ss", "ß") & L("Straße", "STRASSE") & L("ß", "s?") & L("ß", "?") & L("ß", "??") & L("ß", "s*") & L("ß", "[s]") & L("ß", "[s]s") & L("xß", "x*s") & L("ss", "[ß]") & L("ss", "?ß") & L("sß", "ßs")
-        Case 2: Some = L(ae, "ae") & L("ae", ae) & L(ae, "a?") & L(ae, "?") & L("a" & Chr$(0), "a") & L("a", "a" & Chr$(0)) & L(soft, "ab") & L("ab", soft) & L(soft, "a?b") & L("a-b", "ab") & L("ab", "a-b") & L("a'b", "ab")
-        Case 3: Some = L(wide, "a") & L("a", wide) & L(hi, ka) & L(ka, hi) & L("é", "e") & L("e", "é") & L(acute, "é") & L("é", acute) & L(acute, "?") & L(acute, "e?") & L(acute, "??") & L("²", "2") & L("½", "1")
-        Case 4: Some = L("ä", "[ä]") & L("Ä", "[ä]") & L("ä", "[a]") & L("K", ChrW(8490)) & L("i", "I") & L("ı", "i") & L("", "") & L("ab", "[a-b][b-a]") & L("AB", "a*b*") & L("aXbXc", "*x*x*") & L("ÄÖ", "äö") & L("ÿ", ChrW(376)) & L("œ", "oe") & L("þ", "th")
+        Case 1
+            Some = Some & L("ß", "ss")
+            Some = Some & L("ss", "ß")
+            Some = Some & L("Straße", "STRASSE")
+            Some = Some & L("ß", "s?")
+            Some = Some & L("ß", "?")
+            Some = Some & L("ß", "??")
+            Some = Some & L("ß", "s*")
+            Some = Some & L("ß", "[s]")
+            Some = Some & L("ß", "[s]s")
+            Some = Some & L("xß", "x*s")
+            Some = Some & L("ss", "[ß]")
+            Some = Some & L("ss", "?ß")
+            Some = Some & L("sß", "ßs")
+            Some = Some & L("ß", "[ß]")
+            Some = Some & L("ß", "[ßs]")
+            Some = Some & L("s", "[ß]")
+            Some = Some & L("s", "[ßs]")
+            Some = Some & L("sss", "[ß]s")
+            Some = Some & L("ß", "[!x]")
+            Some = Some & L("ß", "[!x][!x]")
+            Some = Some & L("ß", "*")
+            Some = Some & L("ß", "?*")
+            Some = Some & L("ß", "*?")
+            Some = Some & L("ß", "s")
+            Some = Some & L(ChrW(7838), "ss")
+            Some = Some & L("ß", "[r-t][r-t]")
+        Case 2
+            Some = Some & L("æ", "ae")
+            Some = Some & L("ae", "æ")
+            Some = Some & L("æ", "a?")
+            Some = Some & L("æ", "?")
+            Some = Some & L("æ", "[æ]")
+            Some = Some & L("ae", "[æ]")
+            Some = Some & L("Æ", "ae")
+            Some = Some & L(ChrW(339), "oe")
+            Some = Some & L("oe", ChrW(339))
+            Some = Some & L(ChrW(338), "oe")
+            Some = Some & L(ChrW(339), ChrW(338))
+            Some = Some & L(ChrW(339), "o?")
+            Some = Some & L(ChrW(339), "[o]e")
+            Some = Some & L("oe", "[" & ChrW(339) & "]")
+            Some = Some & L("þ", "th")
+            Some = Some & L("th", "þ")
+            Some = Some & L("Þ", "th")
+            Some = Some & L("þ", "t?")
+            Some = Some & L("ð", "d")
+            Some = Some & L("ø", "o")
+            Some = Some & L(ChrW(273), "d")
+            Some = Some & L(ChrW(322), "l")
+            Some = Some & L(ChrW(307), "ij")
+            Some = Some & L(ChrW(64257), "fi")
+            Some = Some & L(ChrW(454), "d" & ChrW(382))
+            Some = Some & L(ChrW(8230), "...")
+        Case 3
+            Some = Some & L("a" & ChrW(0), "a")
+            Some = Some & L("a", "a" & ChrW(0))
+            Some = Some & L("a­b", "ab")
+            Some = Some & L("ab", "a­b")
+            Some = Some & L("a­b", "a?b")
+            Some = Some & L("a-b", "ab")
+            Some = Some & L("ab", "a-b")
+            Some = Some & L("a'b", "ab")
+            Some = Some & L(ChrW(65345), "a")
+            Some = Some & L("a", ChrW(65345))
+            Some = Some & L(ChrW(12354), ChrW(12450))
+            Some = Some & L(ChrW(12450), ChrW(12354))
+            Some = Some & L("é", "e")
+            Some = Some & L("e", "é")
+            Some = Some & L("e" & ChrW(769), "é")
+            Some = Some & L("é", "e" & ChrW(769))
+            Some = Some & L("e" & ChrW(769), "?")
+            Some = Some & L("e" & ChrW(769), "e?")
+            Some = Some & L("²", "2")
+            Some = Some & L("½", "1")
+            Some = Some & L("ä", "[ä]")
+            Some = Some & L("Ä", "[ä]")
+            Some = Some & L("ä", "[a]")
+            Some = Some & L("K", ChrW(8490))
+            Some = Some & L(ChrW(8490), "k")
+            Some = Some & L("i", "I")
+        Case 5
+            Some = Some & L("ß", "[sß]")
+            Some = Some & L("ßs", "[sß]s")
+            Some = Some & L("sss", "[sß]s")
+            Some = Some & L("sss", "[ßs]s")
+            Some = Some & L("ß", "[!ß]")
+            Some = Some & L("ss", "[!ß]")
+            Some = Some & L("ss", "[!ß][!ß]")
+            Some = Some & L("ss", "[!ß]s")
+            Some = Some & L("ß", "[!æ]")
+            Some = Some & L("ß", "[!æ][!æ]")
+            Some = Some & L("ß", "[a-ß]")
+            Some = Some & L("ß", "[ß-ü]")
+            Some = Some & L("ä", "[ß-ü]")
+            Some = Some & L("ä", "[a-ß]")
+            Some = Some & L("t", "[ß-ü]")
+            Some = Some & L("t", "[a-ß]")
+            Some = Some & L("ßß", "*ß")
+            Some = Some & L("ßß", "*s")
+            Some = Some & L("ßß", "s*s")
+            Some = Some & L("ßß", "???")
+            Some = Some & L("ßß", "s???")
+            Some = Some & L("ßß", "s?s")
+            Some = Some & L("ßß", "s??")
+            Some = Some & L("ß1", "?#")
+            Some = Some & L("aß", "*?")
+            Some = Some & L("ß", "?[s]")
+        Case 4
+            Some = Some & L(ChrW(305), "i")
+            Some = Some & L("i", ChrW(305))
+            Some = Some & L(ChrW(304), "i")
+            Some = Some & L(ChrW(305), "I")
+            Some = Some & L("", "")
+            Some = Some & L("ab", "[a-b][b-a]")
+            Some = Some & L("AB", "a*b*")
+            Some = Some & L("aXbXc", "*x*x*")
+            Some = Some & L("ÄÖ", "äö")
+            Some = Some & L("ÿ", ChrW(376))
+            Some = Some & L(ChrW(937), ChrW(969))
+            Some = Some & L(ChrW(963), ChrW(962))
+            Some = Some & L(ChrW(931), ChrW(962))
+            Some = Some & L(ChrW(1046), ChrW(1078))
+            Some = Some & L(ChrW(453), ChrW(454))
+            Some = Some & L(ChrW(452), ChrW(454))
+            Some = Some & L("Å", ChrW(8491))
+            Some = Some & L("µ", ChrW(956))
+            Some = Some & L(" ", " ")
+            Some = Some & L(ChrW(8208), "-")
+            Some = Some & L("a", "[A-Z]")
+            Some = Some & L("Z", "[a-z]")
+            Some = Some & L("ß", "[a-z]")
+            Some = Some & L("ß", "[a-z][a-z]")
+            Some = Some & L("æ", "[a-z]")
+            Some = Some & L("æ", "#")
     End Select
 End Function

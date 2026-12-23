@@ -92,7 +92,8 @@ sealed partial class VbaParser
     {
         (lastParenthesis, beforeParenthesis) = (-1, null);
         var value = ReadPrimary();
-        while (true)
+        // Only names have members and arguments: "(New Thing).Number" is no expression.
+        while (value is not (ParenthesizedExpression or LiteralExpression))
         {
             var token = Current;
             if (token.Is('('))
@@ -116,8 +117,9 @@ sealed partial class VbaParser
                 (lastParenthesis, beforeParenthesis) = (-1, null);
             }
             else
-                return value;
+                break;
         }
+        return value;
     }
 
     /// <summary>The words that stand for a value or a function, though no name of a program's own.</summary>

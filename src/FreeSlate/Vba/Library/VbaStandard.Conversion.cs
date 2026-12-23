@@ -20,7 +20,7 @@ static partial class VbaStandard
         m.Function("CDate(Expression) As Date", a => VbaValue.Date(a.Region.ToDate(a[0])), "A value as a date.");
         m.Function("CVDate(Expression)", a => a[0].IsNull ? VbaValue.Null : VbaValue.Date(a.Region.ToDate(a[0])), "A value as a date in a Variant.");
         m.Function("CStr(Expression) As String", a => a[0].kind == VbaKind.Error ? a.Region.ErrorText(a[0].ErrorNumber) : a.Region.ToText(a[0]), "A value as a text.");
-        m.Function("CVar(Expression)", a => a[0], "A value as it is.");
+        m.Function("CVar(Expression As Any)", a => VbaRecord.CopyOf(a[0]), "A value as it is.");
         m.Function("CVErr(Expression)", a => a.Region.ToLong(Numbered(a[0])) is var number and >= 0 and <= 65535 ? VbaValue.Error(number) : throw VbaErrors.Invalid(), "An error as a value.");
         m.Function("Val(String As String) As Double", a => Value(Text(a, 0)), "The number a text begins with, always with a point.");
         Same2(m, "Hex", "Number", a => InDigits(a, 4), "A whole number in hexadecimal digits.");

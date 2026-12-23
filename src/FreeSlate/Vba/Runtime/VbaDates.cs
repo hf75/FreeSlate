@@ -129,7 +129,7 @@ static partial class VbaDates
 
     static void Skip(ReadOnlySpan<char> text, ref int at)
     {
-        while (at < text.Length && text[at] is ' ' or '\t' or '\xA0')
+        while (at < text.Length && char.IsWhiteSpace(text[at]))
             at++;
     }
 

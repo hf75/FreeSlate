@@ -62,9 +62,14 @@ public sealed partial class VbaCommand : ICheckCommand
             }
             catch (Exception e)
             {
-                got = ["failed: " + e.GetType().Name + ": " + e.Message + (e is VbaException { Places.Count: > 0 } v ? " at " + v.Places[0] : "")];
+                got = ["failed: " + (e is VbaException error ? $"Laufzeitfehler '{error.Number}'" : e is VbaCompileException ? "Fehler beim Kompilieren" : e.GetType().Name) + ": " + e.Message + (e is VbaException { Places.Count: > 0 } v ? " at " + v.Places[0] : "")];
+                // Excel says no more than which error it was.
+                if (wanted.Length == 1 && Failure().Match(wanted[0]) is { Success: true } excels && got[0].StartsWith(excels.Value, StringComparison.Ordinal))
+                    got = wanted;
                 if (e is not (VbaException or VbaCompileException or OperationCanceledException))
                     Console.WriteLine(e.ToString());
+                // As Excel's, the project stands as new after an error nobody caught.
+                machine.Reset();
             }
             var asked = Asked(file, module, function);
             for (var i = 0; i < Math.Max(wanted.Length, got.Length); i++)
@@ -81,7 +86,7 @@ public sealed partial class VbaCommand : ICheckCommand
                     else if (IsClose(cells[j], mine[j]))
                         close++;
                     else if (other++ < shown)
-                        Console.WriteLine($"  {function} {i + 1}{(j > 0 ? $" {cells[0]} {(j <= wanted.Length ? wanted[j - 1].Split(" | ")[0] : "")}" : "")}: Excel {cells[j]}, ours {mine[j]}{(asked.Count == wanted.Length ? "    " + asked[i] : "")}");
+                        Console.WriteLine($"  {function} {i + 1}{(j > 0 ? $" {cells[0]} {(j <= wanted.Length ? wanted[j - 1].Split(" | ")[0] : "")}" : "")}: Excel {cells[j]}, ours {mine[j]}{(asked.Count == wanted.Length && i < asked.Count ? "    " + asked[i] : "")}");
                 }
             }
         }
@@ -117,6 +122,9 @@ public sealed partial class VbaCommand : ICheckCommand
         var head = Regex.Match(source, @"Function " + function + @"\(\)[^\n]*\n(.*?)\nEnd Function", RegexOptions.Singleline | RegexOptions.IgnoreCase);
         return [.. head.Groups[1].Value.Split('\n').Where(l => Noted().IsMatch(l)).Select(l => l.Trim())];
     }
+
+    [GeneratedRegex(@"^failed: (Laufzeitfehler '\d+'|Fehler beim Kompilieren)")]
+    private static partial Regex Failure();
 
     [GeneratedRegex(@"(^|: |Then )\s*P ")]
     private static partial Regex Noted();

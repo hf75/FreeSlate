@@ -81,6 +81,8 @@ static partial class VbaDates
     {
         date = 0;
         var span = text.AsSpan();
+        if (span.IndexOf('\0') is >= 0 and var zero)
+            span = span[..zero];
         Span<int> numbers = stackalloc int[3];
         var (count, named, time, at) = (0, -1, double.NaN, 0);
         while (true)
@@ -90,7 +92,7 @@ static partial class VbaDates
                 break;
             if (IsTime(span, at))
             {
-                if (!double.IsNaN(time) || !ReadTimeOfDay(span, ref at, out time) || at < span.Length && !IsBlank(span[at]))
+                if (!double.IsNaN(time) || !ReadTimeOfDay(span, ref at, out time) || at < span.Length && !char.IsWhiteSpace(span[at]))
                     return false;
                 if (count == 0)
                     continue;
@@ -159,8 +161,6 @@ static partial class VbaDates
         }
         return 0;
     }
-
-    static bool IsBlank(char c) => c is ' ' or '\t' or '\xA0';
 
     /// <summary>Whether a time begins here: digits with a colon behind them, or with AM or PM, or one of these before digits.</summary>
     static bool IsTime(ReadOnlySpan<char> text, int at)

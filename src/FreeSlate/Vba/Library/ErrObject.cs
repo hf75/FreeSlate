@@ -14,6 +14,7 @@ sealed class ErrObject(VbaMachine machine) : VbaObject
         t.Method("Clear", o => o.Clear(), "Forgets the error.");
         t.Method("Raise(Number As Long, [Source], [Description], [HelpFile], [HelpContext])", (o, a) => throw o.Raised(a), "Raises an error.");
         t.Default("Number");
+        t.Extensible();
     });
 
     public override VbaType Type => Described;

@@ -437,6 +437,17 @@ static class VbaOperators
         _ => order >= 0,
     });
 
+    /// <summary>The order of two texts. Of one that ends in half a character the last byte counts as one.</summary>
+    public static int Order(object? a, object? b, VbaRegion region, bool text)
+    {
+        var order = region.Compare(OddText.Of(a), OddText.Of(b), text);
+        if (a is not OddText && b is not OddText || text && order != 0)
+            return order;
+        return string.CompareOrdinal(Whole(a), Whole(b));
+
+        static string Whole(object? text) => text is OddText odd ? odd.Characters + (char)odd.Last : (string?)text ?? "";
+    }
+
     /// <summary>The order of two values that are neither Null nor errors nor objects.</summary>
     public static int Order(in VbaValue a, in VbaValue b, Declared declared, VbaRegion region, bool text)
     {
@@ -444,7 +455,7 @@ static class VbaOperators
         if (x == VbaKind.String || y == VbaKind.String)
         {
             if (x == y || x == VbaKind.Empty || y == VbaKind.Empty)
-                return region.Compare(a.kind == VbaKind.Empty ? "" : a.Characters, b.kind == VbaKind.Empty ? "" : b.Characters, text);
+                return Order(a.kind == VbaKind.Empty ? "" : a.o, b.kind == VbaKind.Empty ? "" : b.o, region, text);
             // Of two Variants the text is more than any number. A text of a declared type is compared with the text of the Variant ("01" < CVar(1)), a
             // number of one with what the text in the Variant reads as; a text that is no number is more than it, no error.
             if (declared == Declared.None)

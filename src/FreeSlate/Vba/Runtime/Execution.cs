@@ -58,6 +58,15 @@ struct Frame
     /// <summary>Whether the handler is at work: another error goes to the caller.</summary>
     public bool Handling;
 
+    /// <summary>Whether it handles an event: an error it does not handle itself ends the run, whatever the procedure that raised the event says of errors.</summary>
+    public bool IsEvent;
+
+    /// <summary>Where what it gives stands in the order in which objects nobody takes end, 0 where that is its own place.</summary>
+    public int Order;
+
+    /// <summary>The objects nobody holds any more since its statement began.</summary>
+    public LetGoList? LetGo;
+
     /// <summary>An instruction to be done again when the procedure called for its operand has ended.</summary>
     public bool HasPending;
     public Instruction Pending;
@@ -118,6 +127,9 @@ sealed partial class Execution
     public int Depth => count;
 
     public ReadOnlySpan<Frame> Frames => frames.AsSpan(0, count);
+
+    /// <summary>What the statement of the innermost procedure lets go.</summary>
+    public LetGoList LetGoNow => count > 0 ? frames[count - 1].LetGo ??= new() : machine.Loose;
 
     /// <summary>What the first procedure gave, when it is done.</summary>
     public VbaValue Result => stack.Slots[0];
@@ -272,7 +284,7 @@ sealed partial class Execution
     }
 
     /// <summary>The innermost procedure ends; true where the run is done with it.</summary>
-    bool Leave(bool exits)
+    bool Leave()
     {
         ref var frame = ref frames[count - 1];
         var procedure = frame.Procedure;
@@ -282,24 +294,41 @@ sealed partial class Execution
         {
             // Objects only this procedure held end before the caller goes on. What it gives stays: the caller has it from now on.
             LetGo(ref frame);
-            if (machine.HasCandidates)
+            if (frame.LetGo is { IsEmpty: false })
             {
                 frame.Pc--;
                 if (Sweep())
                     return false;
             }
-            if (count > floor + 1 && procedure.Result.HoldsObjects)
-                machine.Drop(stack.Slots[frame.Base]);
         }
-        if (exits && frame.Handling)
+        // The end of a handler is the end of its error.
+        if (frame.Handling)
             machine.Error.Clear();
         goSubCount -= frame.GoSubs;
-        var (start, to) = (frame.Base, frame.ResultTo);
-        frame = default;
-        count--;
+        var (start, to, order) = (frame.Base, frame.ResultTo, frame.Order);
+        Pop();
         if (to >= 0)
             stack.Slots[to] = stack.Slots[start];
+        if (machine.Counts && count > floor && procedure.Result.HoldsObjects)
+            machine.Drop(stack.Slots[start], to >= 0 ? to : order != 0 ? order : start);
         return count == floor;
+    }
+
+    /// <summary>
+    /// The place of an argument in the order in which the objects end that nobody took: those in a ParamArray first, then those for parameters of a class, then those for
+    /// Variants, each from the first on.
+    /// </summary>
+    static int PlaceOf(int slot, int kind) => kind switch { 1 => slot + (1 << 24), 2 => slot - (1 << 24), _ => slot };
+
+    /// <summary>The innermost procedure is over; what it let go and a caller's expression still works with is the caller's.</summary>
+    void Pop()
+    {
+        ref var frame = ref frames[count - 1];
+        var rest = frame.LetGo;
+        frame = default;
+        count--;
+        if (rest is { IsEmpty: false })
+            LetGoNow.Take(rest);
     }
 
     void LetGo(ref Frame frame)
@@ -324,8 +353,7 @@ sealed partial class Execution
             if (machine.Counts)
                 LetGo(ref frame);
             goSubCount -= frame.GoSubs;
-            frame = default;
-            count--;
+            Pop();
         }
     }
 
@@ -354,7 +382,7 @@ sealed partial class Execution
             error.Places = Places();
         var handler = count - 1;
         while (handler >= floor && (frames[handler].Handler == 0 || frames[handler].Handling))
-            handler--;
+            handler = frames[handler].IsEvent ? -1 : handler - 1;
         machine.Error.Take(error, machine.Project.Name);
         if (handler < floor)
         {
@@ -411,6 +439,7 @@ sealed partial class Execution
     void SetHandler(ref Frame frame, int handler)
     {
         machine.Error.Clear();
+        machine.Error.Line = 0;
         if (handler == -2)
             frame.Handling = false;
         else

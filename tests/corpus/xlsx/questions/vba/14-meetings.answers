@@ -1,4 +1,4 @@
-# hash=99E238EDD05FF0BB excel=16.0.20625 asked=2026-12-23
+# hash=A18289E6DDC1BDC6 excel=16.0.20625 asked=2026-12-23
 == For_Types
 B: I I I L LL D D C N T D I E94 E91 E13
 Y: I Y I L LL D D C N T D Y E94 E91 E13
@@ -981,10 +981,9 @@ E13
 5 | VBAProject | mine | 1000005 | help
 5 |  |  | 1000005 | help
 5 | me | mine | 7 | f.chm
-1000 | me | mine | 1001000 | help
-1000 | VBAProject | mine | 1001000 | help
--2147221499 | VBAProject | Automatisierungsfehler
-Das Objekt muss ausgeführt werden, um diesen Vorgang durchzuführen.  | 1000440 | help
+1000 | me | text of 1000 | 1001000 | help
+1000 | VBAProject | text of 1000 | 1001000 | help
+-2147221499 | VBAProject | text of 440 | 1000440 | help
 -2147221499 | me | mine | 1000440 | help
 -2147220504 | me | text of 440 | 1000440 | help
 513 | me | mine | 1000513 | help
@@ -1083,7 +1082,7 @@ FFFB = FFFFFFFB text of 440
 0 = 5 other
 == Err_Texts
 text of 5 | 0 | 
-mine | text of 5 | mine | mine |  | mine | 1000
+mine | text of 5 | mine | mine |  | text of 1000 | 1000
 Anwendungs- oder objektdefinierter Fehler | 1000
  | 0
 == Err_Line

@@ -85,6 +85,7 @@ sealed partial class Execution
         {
             now.HasPending = false;
             i = now.Pending;
+            at = pc;
             goto again;
         }
     next:
@@ -206,6 +207,13 @@ sealed partial class Execution
             case Op.StoreReference:
             {
                 ref var place = ref Unsafe.Add(ref slots, i.A);
+                if (place.kind == VbaKind.Reference && place.high == (int)VbaKind.Object && At(ref slots, constants, i.B).kind != VbaKind.Object)
+                {
+                    now.Pc = pc;
+                    if (LetThrough(ByReference.Load(place).AsObject, At(ref slots, constants, i.B)) == Step.Waits)
+                        return Halt.Waiting;
+                    goto enter;
+                }
                 if (i.D != 0)
                     machine.Replace(ref place, At(ref slots, constants, i.B));
                 else if (place.kind == VbaKind.Reference)
@@ -292,6 +300,13 @@ sealed partial class Execution
                     Unsafe.As<double[]>(array.data)[position] = from.Number;
                 else if (array.type.Kind == VbaKind.Long)
                     Unsafe.As<int[]>(array.data)[position] = (int)from.bits;
+                else if (from.kind != VbaKind.Object && array.IsObjectsPlace(position))
+                {
+                    now.Pc = pc;
+                    if (LetThrough(array.Get(position).AsObject, from) == Step.Waits)
+                        return Halt.Waiting;
+                    goto enter;
+                }
                 else
                 {
                     if (i.D != 0)
@@ -586,7 +601,7 @@ sealed partial class Execution
                 goto next;
             case Op.EachStart:
                 now.Pc = pc;
-                StartEach(At(ref slots, constants, i.B), now.Base + i.A);
+                StartEach(At(ref slots, constants, i.B), now.Base + i.A, i.C != 0);
                 goto enter;
             case Op.EachNext:
                 if (NextOf(ref Unsafe.Add(ref slots, i.B), ref Unsafe.Add(ref slots, i.A)))
@@ -600,6 +615,8 @@ sealed partial class Execution
             {
                 now.Pc = pc;
                 Enter(Unsafe.As<Procedure>(links[i.B]), now.Base + i.A, -1);
+                if (i.C != 0)
+                    frames[count - 1].Order = PlaceOf(now.Base + i.C, i.D);
                 if (--budget >= 0)
                     goto enter;
                 pc = 0;
@@ -614,6 +631,8 @@ sealed partial class Execution
                 if (made.Class != called.Module)
                     called = Implementation(made, called);
                 Enter(called, now.Base + i.A, -1);
+                if (i.C != 0)
+                    frames[count - 1].Order = PlaceOf(now.Base + i.C, i.D);
                 if (--budget >= 0)
                     goto enter;
                 pc = 0;
@@ -650,7 +669,7 @@ sealed partial class Execution
                 goto next;
             case Op.New:
                 now.Pc = pc;
-                if (Make((IObjectType)links[i.B], ref Unsafe.Add(ref slots, i.A), false))
+                if (Make((IObjectType)links[i.B], ref Unsafe.Add(ref slots, i.A), false, PlaceOf(now.Base + i.A, i.D)))
                     goto enter;
                 goto next;
             case Op.EnsureNew:
@@ -685,7 +704,7 @@ sealed partial class Execution
                 goto next;
             case Op.Return:
                 now.Pc = pc;
-                if (Leave(i.A != 0))
+                if (Leave())
                     return Halt.Done;
                 goto enter;
             case Op.GoSub:
@@ -758,7 +777,7 @@ sealed partial class Execution
                 goto next;
             case Op.Sweep:
                 MemoryMarshal.CreateSpan(ref Unsafe.Add(ref slots, i.A), i.B).Clear();
-                if (!machine.HasCandidates)
+                if (now.LetGo is not { IsEmpty: false })
                     goto next;
                 // After Class_Terminate it comes here again, until nothing is left to end.
                 now.Pc = pc - 1;

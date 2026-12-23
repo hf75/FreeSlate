@@ -42,6 +42,8 @@ sealed class VbaInstance : VbaObject
 
     public bool Implements(VbaType type) => Class.Implemented.Exists(i => ReferenceEquals(i.Type, type)) || Class.BaseType?.Is(type) == true;
 
+    internal override bool HasDefault => Class.DefaultMember != null || Class.DefaultVariable != null || Base?.HasDefault == true;
+
     internal override VbaValue GetDefault() => Machine.GetDefault(this);
 
     internal override void Released(VbaMachine machine) => machine.Terminate(this);
