@@ -212,6 +212,11 @@ sealed class NewerCharts : MakeWords
             // A series that says the number its place gives it.
             foreach (var one in root.Descendants().Where(e => e.Name.LocalName == "series" && (string?)e.Attribute("formatIdx") == e.ElementsBeforeSelf(e.Name).Count().ToString(Invariant)))
                 one.Attribute("formatIdx")!.Remove();
+            // The number of the only axis, which no series names (a funnel's is 1 until Excel opens the file and saves it with 0),
+            // and the formula of a name that has none.
+            if (root.Descendants().Where(e => e.Name.LocalName == "axis").ToList() is [var only] && !root.Descendants().Any(e => e.Name.LocalName == "axisId"))
+                only.Attribute("id")?.Remove();
+            root.Descendants().Where(e => e.Name.LocalName == "f" && e.Parent!.Name.LocalName == "txData" && e.Value.Length == 0).ToList().ForEach(e => e.Remove());
             // Excel writes the halves of numbers it keeps.
             foreach (var number in root.Descendants().Attributes().Where(a => a.Value.Contains('.') && double.TryParse(a.Value, NumberStyles.Float, Invariant, out _)))
                 number.Value = Math.Round(double.Parse(number.Value, Invariant), 6).ToString(Invariant);

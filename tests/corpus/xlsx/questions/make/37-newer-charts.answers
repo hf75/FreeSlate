@@ -41,7 +41,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Anzahl</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == Treemap	80072EAF17C8
 sheet 1 Sheet1
@@ -272,7 +272,7 @@ Sheet1:   id => .xml
 newer <data id=0><numDim type=val><f dir=row>Sheet1!$A$1:$D$1</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == numbers in a row, Pareto	6CA3B809BFFD
 sheet 1 Sheet1
@@ -512,7 +512,7 @@ newer <data id=1><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=v
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Nord</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
 newer plot <series hidden=1 layoutId=funnel><tx><txData><f>Sheet1!$C$1</f><v>Süd</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=1/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == two columns, Treemap	A5995C37E86F
 sheet 1 Sheet1
@@ -1195,7 +1195,7 @@ newer style 395
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$6</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$6</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Betrag</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$4</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$4</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
@@ -1248,7 +1248,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$6</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$6</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t><tx><txData><f>Sheet1!$B$1</f><v>Betrag</v></txData></tx></title>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Betrag</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == no title	F6DF1B4C0288
 sheet 1 Sheet1
@@ -1405,7 +1405,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$6</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$6</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Betrag</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer <legend align=ctr overlay=0 pos=l/>
 newer style 419
 == ends of the value axis	CEDCB19B5B83
@@ -1634,7 +1634,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Anzahl</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis hidden=1 id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis hidden=1><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == a line at the axis	F22D873EC12E
 sheet 1 Sheet1
@@ -1678,7 +1678,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Anzahl</v></txData></tx><spPr><solidFill><srgbClr val=FF0000/></solidFill></spPr><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == a color of the theme	0F9CC0598F94
 sheet 1 Sheet1
@@ -1722,7 +1722,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Anzahl</v></txData></tx><spPr><ln w=25400><solidFill><srgbClr val=000000/></solidFill></ln></spPr><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == a point	5D6AC7AD394B
 sheet 1 Sheet1
@@ -1790,7 +1790,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Anzahl</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.5/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.5/><tickLabels/></axis>
 newer style 419
 == a gap of boxes	58F92FA39589
 sheet 1 Sheet1
@@ -2205,7 +2205,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Anzahl</v></txData></tx><dataLabels><visibility categoryName=1 seriesName=0 value=1/><separator>; </separator></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == labels of a histogram	44861AC4126B
 sheet 1 Sheet1
@@ -2461,7 +2461,7 @@ Sheet1:   id => .xml
 newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$6</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$6</f></numDim></data>
 newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Betrag</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
-newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
+newer plot <axis><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
 == sheet with a chart deleted	DDDF85133752
 sheet 1 Sheet1

@@ -256,6 +256,13 @@ static class ExtendedMarkup
     /// <summary>What Excel shows for the title of a chart or an axis that has no text of its own.</summary>
     public static string TitleWords(Culture culture, bool axis) => German(culture) ? axis ? "Achsentitel" : "Diagrammtitel" : axis ? "Axis Title" : "Chart Title";
 
+    /// <summary>
+    /// The box of a text whose letters are set, as Excel writes it: what does not fit is cut and ends in "…" (measured: without
+    /// vertOverflow the names below an axis go on over each other in lines of their own).
+    /// </summary>
+    public static XElement TextBody() => new(ChartXml.A + "bodyPr", new XAttribute("spcFirstLastPara", 1), new XAttribute("vertOverflow", "ellipsis"), new XAttribute("horzOverflow", "overflow"), new XAttribute("wrap", "square"),
+        new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0), new XAttribute("bIns", 0), new XAttribute("anchor", "ctr"), new XAttribute("anchorCtr", 1));
+
     /// <summary>The box that stands in place of a chart.</summary>
     public static XElement Note((long X, long Y, long Width, long Height) box, Culture culture)
     {

@@ -89,7 +89,7 @@ public sealed class ChartText
         var body = element.Element(Charts.ExtendedXml.Cx + "txPr");
         if (body == null && make)
         {
-            body = new XElement(Charts.ExtendedXml.Cx + "txPr", new XElement(A + "bodyPr", new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0), new XAttribute("bIns", 0)), new XElement(A + "lstStyle"));
+            body = new XElement(Charts.ExtendedXml.Cx + "txPr", Charts.ExtendedMarkup.TextBody(), new XElement(A + "lstStyle"));
             Put(element, body, Charts.ExtendedXml.OrderOf(element));
         }
         if (make)

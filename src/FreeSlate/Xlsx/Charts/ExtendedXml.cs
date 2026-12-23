@@ -99,7 +99,7 @@ static class ExtendedXml
     /// Brings the letters beside a text into the form Excel reads: a text of its own written out with them (it takes the
     /// text from there: a title whose letters came without it lost its words), else the look of what it makes up. Of a title
     /// without a text it does not make the words up once its letters are set, so that they have to be written, too, which
-    /// takes the language of the workbook.
+    /// takes the language of the workbook, and as the title's text, where Excel puts them when it saves such a file.
     /// </summary>
     public static void WriteOut(XElement piece, Culture? culture = null)
     {
@@ -107,6 +107,8 @@ static class ExtendedXml
             return;
         var said = piece.Element(Cx + "tx")?.Element(Cx + "rich") != null ? null : TextOf(piece)
             ?? (culture != null && piece.Name.LocalName == "title" ? ExtendedMarkup.TitleWords(culture, piece.Parent?.Name.LocalName == "axis") : null);
+        if (said != null && piece.Name.LocalName == "title" && piece.Element(Cx + "tx") == null)
+            Put(piece, Text(said, null), Title);
         if (body.Element(A + "p") is not { } line)
             body.Add(line = new XElement(A + "p"));
         if (line.Element(A + "pPr") is not { } usual)
