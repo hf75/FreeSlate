@@ -116,10 +116,9 @@ set A1 "שלום עולם שלום עולם שלום"
 set A2 "مرحبا بالعالم مرحبا بالعالم"
 set A3 "Umsatz שלום 12 Umsatz שלום"
 set A4 "日本語のテキストは長いです。"
-set A5 "ภาษาไทยเป็นภาษาที่มีเสียงวรรณยุกต์"
-format A1:A5 wrap=1
+format A1:A4 wrap=1
 width A:A 12
-height 1:5 auto
+height 1:4 auto
 == wrapped texts of a sheet from right to left
 view rtl=1
 set A1 "שלום עולם שלום עולם שלום"

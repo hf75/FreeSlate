@@ -30,20 +30,17 @@ static class ShapedWidths
             while (to < text.Length && levels[to] % 2 == levels[from] % 2)
                 to++;
             var piece = text[from..to];
+            // Letters from right to left move together where their font says so (Calibri's do), those from left to right never.
             var back = levels[from] % 2 == 1;
-            var set = font.GlyphsWithFeatures(piece, Plain, back);
-            // Letters from right to left move together where their font kerns them (Calibri's do), those from left to right never.
-            var kerned = back ? font.GlyphsWithFeatures(piece, Kerned, true) : set;
-            for (var k = 0; k < set.Length; k++)
+            foreach (var glyph in font.GlyphsWithFeatures(piece, back ? Kerned : Plain, back))
             {
-                var glyph = set[k];
                 if (glyph.Advance == 0 || glyph.Cluster >= piece.Length)
                     continue;
                 var c = piece[glyph.Cluster];
-                result[from + glyph.Cluster] += widths is SmallFontWidths || c >= '\u0590' && !own.ContainsKey(glyph.Id) ? (int)Math.Floor(glyph.Advance * pixels + 0.5)
-                    : widths.Width(c < '\u0590' ? c : own[glyph.Id]);
-                if (back && kerned.Length == set.Length)
-                    result[from + glyph.Cluster] += (int)Math.Floor((kerned[k].Advance - glyph.Advance) * pixels + 0.5);
+                var alone = (double)font.GlyphAdvance(glyph.Id) / font.UnitsPerEm;
+                result[from + glyph.Cluster] += widths is SmallFontWidths ? (int)Math.Floor(glyph.Advance * pixels + 0.5)
+                    : (c >= '\u0590' && !own.ContainsKey(glyph.Id) ? (int)Math.Floor(alone * pixels + 0.5) : widths.Width(c < '\u0590' ? c : own[glyph.Id]))
+                        + (back ? (int)Math.Floor((glyph.Advance - alone) * pixels + 0.5) : 0);
             }
             from = to;
         }

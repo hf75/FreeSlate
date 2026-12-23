@@ -1,4 +1,5 @@
-# Rows and columns fitted to texts that are turned or stacked in their cells and wrap. (Asked before any text or sheet from right to left: after one Excel lets the spaces at the ends of lines count.)
+# Rows and columns fitted to texts that are turned or stacked in their cells and wrap. (Asked before any text or sheet from right to left: after one
+# Excel lets the spaces at the ends of lines count. Letters stacked before they wrap keep the row as high as they made it.)
 == rows of turned texts that wrap
 set A1 "Umsatz im ersten Quartal"
 set A2 "Umsatz im ersten Quartal"
@@ -67,12 +68,12 @@ set A3 "Umsatz im Jahr"
 set A4 "Eins\nZwei"
 set A5 "Eins\nZwei"
 set A6 "Umsatz im Jahr"
-format A1:A6 rotation=stacked
 format A1 wrap=1
 format A2 h=justify
 format A3 v=distributed
 format A4 wrap=1
 format A5 wrap=0
+format A1:A6 rotation=stacked
 height 1:6 auto
 == columns of turned texts that wrap
 set A1 "Umsatz im ersten Quartal"

@@ -183,6 +183,9 @@ public static class MakeExcel
         if (Environment.GetEnvironmentVariable("MAKE_KEEP") is { Length: > 0 } keep)
             File.Copy(saved, Path.Combine(Directory.CreateDirectory(keep).FullName, block.Name.Replace(':', ' ') + ".xlsx"), true);
         File.Delete(saved);
+        // Of a block that sets nothing of calculation or links the file says there only what this session does.
+        if (!block.Lines.Exists(l => l.Op is "book" or "put" or "other" or "refer" or "refer-name"))
+            facts.RemoveAll(OfSession);
         return [.. refused, .. facts];
     }
 
