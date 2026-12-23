@@ -43,10 +43,11 @@ sealed class WindowPainter
             .Where(p => p.Rows.Lines.Length > 0 && p.Columns.Lines.Length > 0 && p.Rows.Size > 0 && p.Columns.Size > 0).ToList();
         foreach (var (rows, columns) in panes)
         {
-            var cells = ScreenPainter.Paint(at.Device, paint, colors, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, out var keeps);
+            var corners = painter.Drawn(() => painter.Corners(rows, columns));
+            var cells = ScreenPainter.Paint(at.Device, paint, colors, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, corners, out var keeps);
             scene.Keeps ??= keeps;
             painter.Clipped(rows, columns, 0, cells);
-            painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Marks(rows, columns)));
+            painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Buttons(rows, columns)));
         }
         if (at.View.Headings)
             painter.Headings();
@@ -114,8 +115,18 @@ sealed class WindowPainter
     /// <summary>The corner a filter's button in a cell begins at, from where the cell ends.</summary>
     public static (double X, double Y) FilterButton(double right, double bottom) => (right - 1 - ButtonSize, bottom - 2 - ButtonSize);
 
-    /// <summary>How many pixels the marks in the corners of cells are wide and high: 6, and as many as the zoom makes of them.</summary>
-    public static int MarkSize(ScreenDevice device) => (int)Math.Round(6 * device.Percent / 100, MidpointRounding.AwayFromZero);
+    /// <summary>
+    /// How many pixels the marks in the corners of cells are wide and high: 6, and as many as the zoom makes of them; in a
+    /// narrow column two less than it is wide (measured: 4 in a column of 6 pixels, 1 in one of 3, none in one of 2).
+    /// </summary>
+    public static int MarkSize(ScreenDevice device, RangeRef cells)
+    {
+        var size = (int)Math.Round(6 * device.Percent / 100, MidpointRounding.AwayFromZero);
+        var wide = 0;
+        for (var column = cells.Column; column <= cells.LastColumn && wide < size + 2; column++)
+            wide += device.ColumnWidth(column);
+        return Math.Clamp(wide - 2, 0, size);
+    }
 
     /// <summary>The cells the green corner of a cell or of the merged cells around it stands in; null where there is none.</summary>
     public static RangeRef? Marked(ScreenDevice device, int row, int column)
@@ -124,44 +135,58 @@ sealed class WindowPainter
         return device.Sheet.Checks.Marks(range.Row, range.Column) != ErrorCheck.None ? range : null;
     }
 
+    /// <summary>One of the marks in a cell's corner, which a low row cuts at its lower line.</summary>
+    void Corner(double top, double bottom, int size, uint color, Func<int, (double X, int Wide)> line)
+    {
+        for (var i = 0; i < size && top + i < bottom - 1; i++)
+        {
+            var (x, wide) = line(i);
+            Rect(x, top + i, wide, 1, color);
+        }
+    }
+
     /// <summary>The green corners of cells that fail one of Excel's error checks: a triangle at their top left, its first row as wide as it is high.</summary>
     void Errors(Track rows, Track columns)
     {
-        var size = MarkSize(device);
         for (var i = 0; i < rows.Lines.Length; i++)
         {
-            if (rows.At[i + 1] == rows.At[i] || device.Sheet.Cells.Row(rows.Lines[i]) is not { } row || columns.Lines.Length == 0)
+            if (rows.At[i + 1] == rows.At[i] || columns.Lines.Length == 0)
                 continue;
-            var at = row.Find(columns.Lines[0]);
-            for (at = at < 0 ? ~at : at; at < row.Count && row.Cells[at].Column is var column && column <= columns.Lines[^1]; at++)
+            foreach (var column in device.Sheet.Checks.Places(rows.Lines[i], columns.Lines[0], columns.Lines[^1]))
             {
                 var j = columns.First(column);
                 if (columns.Lines[j] != column || columns.At[j + 1] == columns.At[j] || Marked(device, rows.Lines[i], column) is not { } range || range.Column != column || range.Row != rows.Lines[i])
                     continue;
-                for (var line = 0; line < size; line++)
-                    Rect(columns.At[j], rows.At[i] + line, size - line, 1, colors.Error);
+                var (left, size) = (columns.At[j], MarkSize(device, range));
+                Corner(rows.At[i], rows.Span(range.Row, range.LastRow)?.To ?? rows.At[i + 1], size, colors.Error, line => (left, size - line));
             }
         }
     }
 
-    void Marks(Track rows, Track columns)
+    /// <summary>The marks in the corners of the cells, under what the cells show: of errors, of notes and of threads.</summary>
+    void Corners(Track rows, Track columns)
     {
-        if (device.Sheet.Workbook.BackgroundChecking)
+        if (device.Sheet.ShowsErrors)
             Errors(rows, columns);
         foreach (var (key, thread) in device.Notes.Select(k => (k, false)).Concat(device.Threads.Select(k => (k, true))))
         {
             var cell = Grid.Cell(key);
             var range = device.Sheet.MergedRange(cell.Row, cell.Column) ?? new RangeRef(cell);
-            if (columns.Span(range.Column, range.LastColumn) is not (_, var right) || rows.Span(range.Row, range.LastRow) is not (var top, _) || double.IsInfinity(right) || double.IsInfinity(top))
+            if (columns.Span(range.Column, range.LastColumn) is not (_, var right) || rows.Span(range.Row, range.LastRow) is not (var top, var bottom) || double.IsInfinity(right) || double.IsInfinity(top))
                 continue;
-            var size = MarkSize(device);
+            var size = MarkSize(device, range);
             // A note's mark is a triangle, that of a thread a block without its lower left corner.
-            for (var i = 0; i < size; i++)
+            Corner(top, bottom, size, thread ? colors.Comment : colors.Note, i =>
             {
                 var wide = thread ? Math.Min(size, 2 * (size - i)) : size - i;
-                Rect(right - 1 - wide, top + i, wide, 1, thread ? colors.Comment : colors.Note);
-            }
+                return (right - 1 - wide, wide);
+            });
         }
+    }
+
+    /// <summary>The buttons of filters, over the cells.</summary>
+    void Buttons(Track rows, Track columns)
+    {
         foreach (var (key, filters) in device.FilterButtons)
         {
             var cell = Grid.Cell(key);
@@ -282,10 +307,16 @@ sealed class WindowPainter
         // Beside outlines the corner is a pixel larger.
         var (beside, above) = (left > 0 ? 1 : 0, top > 0 ? 1 : 0);
         Rect(left - beside, top - above, at.HeadingWidth + beside - 1, at.HeadingHeight + above - 1, colors.Heading);
-        void Label(string text, double from, double to, double baseline, uint color)
+        // A label is cut where its row is too low for it or its column too narrow (measured).
+        void Label(string text, double from, double to, double baseline, double low, double high, uint color)
         {
-            var x = from + Math.Ceiling((to - from - widths.Width(text)) / 2);
-            items.Add(SheetPainter.Text(text, x, baseline, widths, resolved, pixels, pt, Rgb(color), false, false));
+            var wide = widths.Width(text);
+            var x = from + Math.Ceiling((to - from - wide) / 2);
+            var label = SheetPainter.Text(text, x, baseline, widths, resolved, pixels, pt, Rgb(color), false, false);
+            if (wide > to - from || high - low < pixels)
+                Clip(from, low, to - from, high - low, [label]);
+            else
+                items.Add(label);
         }
         foreach (var track in at.Columns)
         {
@@ -293,7 +324,7 @@ sealed class WindowPainter
             {
                 if (state != Part.None)
                     Rect(from, top, to - 1 - from, at.HeadingHeight - 1, state == Part.Whole ? colors.WholeHeading : colors.SelectedHeading);
-                Label(byNumbers ? (track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(track.Lines[i]), from, to - 1, cellsTop - 1 - descent, state != Part.None ? colors.Selection : colors.HeadingText);
+                Label(byNumbers ? (track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(track.Lines[i]), from, to - 1, cellsTop - 1 - descent, top, cellsTop - 1, state != Part.None ? colors.Selection : colors.HeadingText);
             }, (place, state) => Fade(place, top, cellsTop - 1, vertical: true, state))));
         }
         foreach (var track in at.Rows)
@@ -302,7 +333,7 @@ sealed class WindowPainter
             {
                 if (state != Part.None)
                     Rect(left, from, at.HeadingWidth - 1, to - 1 - from, state == Part.Whole ? colors.WholeHeading : colors.SelectedHeading);
-                Label((track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture), left, cellsLeft - 1, to - 1 - device.LeastGap,
+                Label((track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture), left, cellsLeft - 1, to - 1 - device.LeastGap, from, to - 1,
                     device.IsFiltered(track.Lines[i]) ? colors.FilteredRow : state != Part.None ? colors.Selection : colors.HeadingText);
             }, (place, state) => Fade(place, left, cellsLeft - 1, vertical: false, state))));
         }

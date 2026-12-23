@@ -415,7 +415,7 @@ sealed class ReferenceRewriter(Workbook book, CellEdit edit) : NodeRewriter
 
         var kind = node.Kind;
         if (fate == Fate.Moved && kind != RefKind.Cell)
-            kind = area.IsWholeRows ? RefKind.Rows : area.IsWholeColumns ? RefKind.Columns : RefKind.Area;
+            kind = area.IsWholeRows && left.Absolute == right.Absolute ? RefKind.Rows : area.IsWholeColumns && top.Absolute == bottom.Absolute ? RefKind.Columns : RefKind.Area;
         var made = new RefNode { Space = node.Space, Sheet = newPrefix, Kind = kind };
         (made.Row1, made.RowAbsolute1) = Value(top, area.Row, newRow);
         (made.Row2, made.RowAbsolute2) = Value(bottom, area.LastRow, newRow);

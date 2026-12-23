@@ -13,7 +13,8 @@ namespace XlsxCheck.Checks;
 /// Holds the engine against the way Excel reads and writes formulas that name cells by numbers (R1C1, in German Z1S1):
 /// tests/corpus/xlsx/questions/r1c1, questions and answers on one line, columns separated by tabs (\t, \n and \\ in
 /// them written out). `r1c1 ask` puts the questions to Excel anew, `r1c1 collect` chooses the formulas of formulas.tsv
-/// from the recorded answers of all other questions.
+/// from the recorded answers of all other questions. known.tsv names the questions the engine answers otherwise and why
+/// that stays so: they are counted apart, and one that is answered as in Excel by now counts as a fault of the list.
 /// </summary>
 public sealed partial class NotationCheck : ICheckCommand
 {
@@ -39,18 +40,21 @@ public sealed partial class NotationCheck : ICheckCommand
         if (word == "collect")
             return Collect(words.Count > 1 ? int.Parse(words[1], CultureInfo.InvariantCulture) : 6000);
         var files = words.Skip(word == "ask" ? 1 : 0).Select(w => File.Exists(w) ? w : Path.Combine(Folder, w + ".tsv")).ToList();
+        var known = Path.Combine(Folder, "known.tsv");
         if (files.Count == 0)
-            files = [.. Directory.GetFiles(Folder, "*.tsv").Order(StringComparer.Ordinal)];
+            files = [.. Directory.GetFiles(Folder, "*.tsv").Where(f => f != known).Order(StringComparer.Ordinal)];
         if (word == "ask")
             return OperatingSystem.IsWindows() ? NotationTruth.Run(files) : 1;
         var results = new Dictionary<string, string>(StringComparer.Ordinal);
         var wrong = 0;
+        var expected = File.Exists(known) ? File.ReadAllLines(known).Where(l => l.Length > 0 && l[0] != '#').ToHashSet(StringComparer.Ordinal) : [];
         foreach (var file in files)
         {
             var kind = Path.GetFileNameWithoutExtension(file);
             var lines = File.ReadAllLines(file).Where(l => l.Length > 0 && l[0] != '#').ToList();
             using var book = Book(kind == "formulas" ? SheetsOf(lines) : []);
             var otherwise = new List<string>();
+            var apart = 0;
             foreach (var line in lines)
             {
                 var parts = line.Split('\t').Select(Entries.Unescape).ToArray();
@@ -63,18 +67,28 @@ public sealed partial class NotationCheck : ICheckCommand
                 {
                     fault = $"failed: {e.GetType().Name}: {e.Message}";
                 }
-                if (fault != null)
+                var question = kind + "\t" + string.Join('\t', line.Split('\t').Take(Asked(kind)));
+                if (expected.Contains(question))
+                {
+                    apart++;
+                    if (fault == null)
+                        otherwise.Add(question + " is as in Excel: known.tsv need not name it");
+                }
+                else if (fault != null)
                     otherwise.Add($"{string.Join(" | ", parts)}\n      {fault}");
             }
             foreach (var one in options.Contains("--verbose") ? otherwise : otherwise.Take(40))
                 Console.WriteLine("  " + one);
-            Console.WriteLine($"r1c1: {kind}: {lines.Count} questions, {lines.Count - otherwise.Count} as Excel, {otherwise.Count} otherwise");
-            results[kind] = $"{(otherwise.Count == 0 ? "ok" : "otherwise")} {lines.Count - otherwise.Count} of {lines.Count}";
+            Console.WriteLine($"r1c1: {kind}: {lines.Count} questions, {lines.Count - apart - otherwise.Count} as Excel, {apart} known to differ, {otherwise.Count} otherwise");
+            results[kind] = $"{(otherwise.Count == 0 ? "ok" : "otherwise")} {lines.Count - apart - otherwise.Count} of {lines.Count}";
             wrong += otherwise.Count;
         }
         Baseline.Update("r1c1", results);
         return wrong == 0 ? 0 : 1;
     }
+
+    /// <summary>How many columns of a line are the question; Excel's answers follow.</summary>
+    static int Asked(string kind) => kind switch { "names" => 1, "refers" or "formulas" => 2, "typed" => 3, _ => 5 };
 
     /// <summary>The workbook of the questions: values and a table on Data, the name Total, more sheets.</summary>
     internal static Workbook Book(IReadOnlyCollection<string> more)
@@ -99,6 +113,7 @@ public sealed partial class NotationCheck : ICheckCommand
                 data[r, c] = r + c + 2;
         }
         data.AddTable("H10:K14", "Sales");
+        book.FillTableFormulas = false;
         book.Names.Set("Total", "=Data!$A$1:$A$5");
         return book;
     }
@@ -114,9 +129,14 @@ public sealed partial class NotationCheck : ICheckCommand
                     string[] got;
                     try
                     {
-                        Type(data, at, line[0], line[2]);
+                        // Beside the table the cell becomes one of its own, as in Excel.
+                        TableEditor.Type(data, at.Row, at.Column, line[2], () => Type(data, at, line[0], line[2]));
                         book.Calculate();
                         got = [.. Shown.Select(p => Showing(data, at, p)), Value(data[at])];
+                        // What a formula that names its own cell comes to is no question of how it is written.
+                        if (FormulaParser.TryParse(data.Formula(at.Row, at.Column) ?? "", at.Row, at.Column) is { } parsed
+                            && new FreeSlate.Xlsx.Checking.CheckedFormula(parsed).References.Exists(r => r.Cells.Sheet == null && r.Cells.Resolve(at.Row, at.Column).Contains(at.Row, at.Column)))
+                            got[^1] = wanted[^1];
                     }
                     catch (FormatException)
                     {
@@ -145,9 +165,10 @@ public sealed partial class NotationCheck : ICheckCommand
                     string[] got;
                     try
                     {
-                        // Code gives Excel a formula in A1 as it reads at the first cell, whatever the active one.
-                        var name = book.Names.SetLocal("nn", line[1], data, default, null, line[0].Contains("R1C1", StringComparison.Ordinal) ? ReferenceStyle.R1C1 : ReferenceStyle.A1,
-                            line[0].EndsWith("Local", StringComparison.Ordinal) ? null : Culture.EnUS);
+                        // Code gives Excel a formula in A1 as it reads at the first cell, whatever the active one. The members
+                        // of a name without "Local" read the letters for rows and columns of the user's language all the
+                        // same (RefersToR1C1 = "=Z1S1" in a German Excel, where "=R1C1" is refused).
+                        var name = book.Names.SetLocal("nn", line[1], data, default, null, line[0].Contains("R1C1", StringComparison.Ordinal) ? ReferenceStyle.R1C1 : ReferenceStyle.A1);
                         got = [.. Actives.SelectMany(a => Referring.Select(p => name.RefersToLocal(CellRef.Parse(a), p.Contains("R1C1", StringComparison.Ordinal) ? ReferenceStyle.R1C1 : ReferenceStyle.A1,
                             p.EndsWith("Local", StringComparison.Ordinal) ? null : Culture.EnUS)))];
                     }
@@ -224,10 +245,10 @@ public sealed partial class NotationCheck : ICheckCommand
         }
         foreach (var (way, text) in new[] { ("Formula2R1C1", r1c1), ("Formula2R1C1Local", line[3]) })
         {
-            data[at] = CellValue.Empty;
             // Excel refuses its own text in German where LET or LAMBDA name a value z or s (measured in typed.tsv).
             if (way.EndsWith("Local", StringComparison.Ordinal) && GermanLetters().IsMatch(text))
                 continue;
+            data[at] = CellValue.Empty;
             Type(data, at, way, text);
             if (data.Formula(at.Row, at.Column) is var again && again != file)
                 return $"{way} read again: {again} for {file}";

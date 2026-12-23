@@ -39,8 +39,9 @@ sealed partial class FormulaParser
                 i++;
             if (i >= text.Length || text[i] != syntax.Letters.OffsetClose)
             {
-                // Round brackets that hold anything else are arguments: in German =Z(1;2) calls the whole row.
-                if (syntax.Letters.OffsetOpen != '(')
+                // Round brackets that hold anything else are arguments: in German =Z(1;2) calls the whole row. A bracket
+                // left open after a number Excel does not close (=Z(1 is refused).
+                if (syntax.Letters.OffsetOpen != '(' || i >= text.Length)
                     throw Error("A distance in brackets is a whole number");
                 position++;
                 return Written.Own;

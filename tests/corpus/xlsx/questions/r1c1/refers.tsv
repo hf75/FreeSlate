@@ -138,3 +138,31 @@ RefersTo	+A1	refused
 RefersTo	(5)	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5
 RefersTo	{1,2}	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"
 RefersTo	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}
+RefersToLocal	@abc	refused
+RefersToLocal	+SUMME(1)	=+SUM(1)	=+SUMME(1)	=+SUM(1)	=+SUMME(1)	=+SUM(1)	=+SUMME(1)	=+SUM(1)	=+SUMME(1)	=+SUM(1)	=+SUMME(1)	=+SUM(1)	=+SUMME(1)
+RefersToLocal	-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)	=-(5)
+RefersToLocal	+1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1
+RefersToLocal	-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5	=-5-5
+RefersToLocal	+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"	=+"a"
+RefersToLocal	--5	=--5	=--5	=--5	=--5	=--5	=--5	=--5	=--5	=--5	=--5	=--5	=--5
+RefersToLocal	+Total	=+Total	=+Total	=+Total	=+Total	=+Total	=+Total	=+Total	=+Total	=+Total	=+Total	=+Total	=+Total
+RefersToLocal	-Data!A1	refused
+RefersToLocal	-$A$1	refused
+RefersToLocal	@Total	refused
+RefersToLocal	-WAHR	=-TRUE	=-WAHR	=-TRUE	=-WAHR	=-TRUE	=-WAHR	=-TRUE	=-WAHR	=-TRUE	=-WAHR	=-TRUE	=-WAHR
+RefersToLocal	+5€	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersToLocal	+1/2	=1/2	=1/2	=1/2	=1/2	=1/2	=1/2	=1/2	=1/2	=1/2	=1/2	=1/2	=1/2
+RefersToLocal	@5	refused
+RefersToLocal	@"a"	refused
+RefersToLocal	-A	=-A	=-A	=-A	=-A	=-A	=-A	=-A	=-A	=-A	=-A	=-A	=-A
+RefersToLocal	+B	=+B	=+B	=+B	=+B	=+B	=+B	=+B	=+B	=+B	=+B	=+B	=+B
+RefersToLocal	@R	refused
+RefersToLocal	-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b	=-a.b
+RefersToLocal	-a b	=-A B	=-A B	=-A B	=-A B	=-A B	=-A B	=-A B	=-A B	=-A B	=-A B	=-A B	=-A B
+RefersToLocal	+a+	refused
+RefersToLocal	-	="-"	="-"	="-"	="-"	="-"	="-"	="-"	="-"	="-"	="-"	="-"	="-"
+RefersToLocal	+	="+"	="+"	="+"	="+"	="+"	="+"	="+"	="+"	="+"	="+"	="+"	="+"
+RefersToLocal	@	="@"	="@"	="@"	="@"	="@"	="@"	="@"	="@"	="@"	="@"	="@"	="@"
+RefersToLocal	-1a	refused
+RefersToLocal	-SUMME	=-SUM	=-SUMME	=-SUM	=-SUMME	=-SUM	=-SUMME	=-SUM	=-SUMME	=-SUM	=-SUMME	=-SUM	=-SUMME
+RefersToLocal	-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)	=-x(1)

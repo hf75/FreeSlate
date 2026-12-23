@@ -215,7 +215,9 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
             FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture), at.Row, at.Column)), 0, 0);
 
         // Measured in German: 1.5 is =46143 (the first of May), 5% is =0.05, 1 1/2 is =1.5, WAHR is =TRUE and TRUE is
-        // ="TRUE", #NV is =#N/A, abc is ="abc", nothing is a formula of nothing, and +A1 is refused.
+        // ="TRUE", #NV is =#N/A, abc is ="abc", nothing is a formula of nothing; what begins with a sign and is no
+        // value is a formula as in a cell (-abc is =-abc), except that one of cells (+A1) is refused, and anything
+        // behind an at sign (@abc, @5); a sign alone is a text.
         string Constant(string text)
         {
             if (text.Length == 0)
@@ -226,7 +228,8 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
                 ValueKind.Number => FormulaWriter.Number(value.Number, Culture.EnUS),
                 ValueKind.Logical => value.Logical ? "TRUE" : "FALSE",
                 ValueKind.Error => value.Error.Text(),
-                _ when text[0] is '+' or '-' => throw new FormatException($"'{text}' is neither a formula nor a value."),
+                _ when text.Length > 1 && text[0] is '+' or '-' or '@' => text[0] == '@' || Typed("=" + text) is var signed && Editing.Mentions.Of(FormulaParser.Parse(signed, 0, 0)).Sheets.Count > 0
+                    ? throw new FormatException($"'{text}' is neither a formula nor a value.") : signed,
                 _ => "\"" + text.Replace("\"", "\"\"") + "\"",
             };
         }

@@ -6,7 +6,7 @@ namespace FreeSlate.Xlsx.Formulas;
 /// the user's language, in German with semicolons between arguments and a comma in numbers. Cells are named by the
 /// letters of their columns (A1) or by numbers (R1C1, in German Z1S1), whatever the language.
 /// </summary>
-sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColumn, Culture? culture = null, bool byNumbers = false)
+sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColumn, Culture? culture = null, bool byNumbers = false, bool points = false)
 {
     /// <summary>What separates a function's arguments, and references in a union.</summary>
     public readonly char Argument = argument;
@@ -24,16 +24,25 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     /// <summary>Whether cells are named by the numbers of their rows and columns, with the letters and brackets of the culture.</summary>
     public readonly bool ByNumbers = byNumbers;
 
+    /// <summary>
+    /// Whether two points between cells are the colon, as Excel takes them in A1 where a formula is typed or given by a
+    /// program (A1..B2, how spreadsheets before it wrote areas).
+    /// </summary>
+    public readonly bool Points = points;
+
     /// <summary>The culture whose letters and brackets name rows and columns by numbers.</summary>
     public Culture Letters => Culture ?? Culture.EnUS;
 
     /// <summary>The notation of the file.</summary>
     public static readonly Syntax File = new(',', '.', ';', ',');
 
+    /// <summary>The notation of the file as a program may write it: with points for the colon.</summary>
+    public static readonly Syntax FileByPoints = new(',', '.', ';', ',', null, false, true);
+
     /// <summary>The notation of the file with cells named by numbers.</summary>
     public static readonly Syntax FileByNumbers = new(',', '.', ';', ',', null, true);
 
     /// <summary>The notation a user of a culture types formulas in.</summary>
     public static Syntax Typed(Culture culture, bool byNumbers = false) =>
-        new(culture.ListSeparator, culture.DecimalSeparator, culture.ArrayRowSeparator, culture.ArrayColumnSeparator, culture, byNumbers);
+        new(culture.ListSeparator, culture.DecimalSeparator, culture.ArrayRowSeparator, culture.ArrayColumnSeparator, culture, byNumbers, !byNumbers);
 }

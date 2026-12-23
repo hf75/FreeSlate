@@ -272,7 +272,7 @@ public sealed partial class Worksheet
     /// workbook's order. For checks that give the engine the English formulas Excel was given.
     /// </summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    internal string ForFile(string formula, int row, int column) => "=" + Typed(formula, row, column, _ => true, out _, Culture.EnUS);
+    internal string ForFile(string formula, int row, int column) => "=" + TypedForFile(formula, row, column, ReferenceStyle.A1, Culture.EnUS);
 
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
     string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true, ReferenceStyle style = ReferenceStyle.A1)
@@ -283,7 +283,7 @@ public sealed partial class Worksheet
             var byNumbers = style == ReferenceStyle.R1C1;
             var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close, byNumbers), culture, kept,
                 name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
-                Workbook.Spelling, Place, name => Workbook.Names.Find(name, this) == null ? Workbook.Tables[name] : null, () => Workbook.Tables.At(this, row, column), byNumbers);
+                Workbook.Spelling, Place, name => Workbook.Names.Find(name, this) == null ? Workbook.Tables[name] : null, () => Workbook.Tables.At(this, row, column));
             return FormulaWriter.Write(parts, row, column);
         }
         catch (FormulaException e)

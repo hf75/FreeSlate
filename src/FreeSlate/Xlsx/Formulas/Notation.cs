@@ -17,6 +17,9 @@ static class Notation
     {
         if (style == ReferenceStyle.R1C1)
             return FromNumbers(text, row, column);
+        // Two points between cells are the colon to Excel (Range.Formula = "=SUM(A1..B2)" is =SUM(A1:B2)).
+        if (text.Contains("..", StringComparison.Ordinal) && FormulaParser.TryParse(text, row, column, Syntax.FileByPoints) is { } areas)
+            text = (text.StartsWith('=') ? "=" : "") + FormulaWriter.Write(areas, row, column);
         if (!MayNameNumbers(text) || FormulaParser.TryParse(text, row, column) is { } parts && !TypedFormula.NamesNumbers(parts))
             return text;
         return FormulaParser.TryParse(text, row, column, Syntax.FileByNumbers) is { } numbers && !TypedFormula.NamesNumbers(numbers)

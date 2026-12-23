@@ -37,7 +37,10 @@ static class ErrorChecksTruth
         return 0;
     }
 
-    /// <summary>Some sheets in one workbook, behind a sheet "Other" with values to refer to.</summary>
+    /// <summary>
+    /// Some sheets in one workbook, behind a sheet "Other" with values to refer to and one that translates: a cell that
+    /// was used once widens what Excel takes for the used cells of its sheet, and what it says of blank ones there.
+    /// </summary>
     static int Ask(ExcelSession excel, List<ErrorChecksCheck.Case> cases, int from, int to, Stopwatch clock)
     {
         dynamic book = excel.Application.Workbooks.Add();
@@ -46,10 +49,12 @@ static class ErrorChecksTruth
         {
             while ((int)book.Worksheets.Count > 1)
                 book.Worksheets[2].Delete();
-            dynamic last = book.Worksheets[1];
+            book.Worksheets[1].Name = "Spare";
+            dynamic last = book.Worksheets.Add(Type.Missing, book.Worksheets[1]);
             last.Name = "Other";
             last.Range["A1:A5"].Value2 = 7;
-            for (; at < to && (at == from || clock.Elapsed < Longest); at++)
+            // A reference over several sheets begins with "Other": nothing may stand between it and the sheet that has one.
+            for (; at < to && (at == from || clock.Elapsed < Longest && !cases[at].Steps.Exists(s => s.Value.Contains("$3d", StringComparison.Ordinal))); at++)
             {
                 last = book.Worksheets.Add(Type.Missing, last);
                 last.Name = "T" + (at + 1);
@@ -93,8 +98,9 @@ static class ErrorChecksTruth
             // Excel calculates as it goes along; a protected sheet refuses to be calculated alone.
         }
         var answer = new StringBuilder(refused.ToString());
-        // Empty cells and numbers fail nothing outside of tables (measured in cells.txt), and each question takes its time.
-        var all = asked.Steps.Exists(s => s.What is "table" or "list" or "valid");
+        // Empty cells and numbers fail nothing outside of tables (measured in the first round of questions), and each takes its time.
+        var rules = asked.Steps.Exists(s => s.What is "list" or "valid");
+        var all = rules || asked.Steps.Exists(s => s.What == "table");
         foreach (dynamic area in sheet.Range[asked.Asked].Areas)
         {
             object? formulas = ExcelSession.Get((object)area, "Formula"), values = ExcelSession.Get((object)area, "Value2");
@@ -113,6 +119,8 @@ static class ErrorChecksTruth
                         if ((bool)errors.Item[i].Value)
                             failed.Add(i);
                     }
+                    if (rules && !(bool)cell.Validation.Value)
+                        failed.Add(ErrorChecksCheck.Refused);
                     if (failed.Count > 0)
                         answer.Append((string)cell.Address[false, false]).Append(':').Append(string.Join(',', failed)).Append(' ');
                 }
@@ -123,10 +131,11 @@ static class ErrorChecksTruth
 
     static void Apply(dynamic book, dynamic sheet, string cells, string what, string value)
     {
-        value = value.Replace("$here", "'" + (string)sheet.Name + "'");
+        value = value.Replace("$here", "'" + (string)sheet.Name + "'").Replace("$3d", "'Other:" + (string)sheet.Name + "'");
         if (what == "name")
         {
-            ExcelSession.Call((object)book.Names, "Add", [("Name", cells), ("RefersTo", value)]);
+            // The German Excel reads RefersTo in German, whatever language the call is made in.
+            ExcelSession.Call((object)book.Names, "Add", [("Name", cells), ("RefersToLocal", Local(value))]);
             return;
         }
         dynamic range = sheet.Range[cells];
@@ -164,16 +173,6 @@ static class ErrorChecksTruth
                 {
                     // Type, how it is refused, the operator, and the formulas in the user's language.
                     var words = value.Split('|');
-                    string Local(string text)
-                    {
-                        if (!text.StartsWith('='))
-                            return what == "list" ? text.Replace(',', ';') : text.Replace('.', ',');
-                        dynamic spare = book.Worksheets["Other"].Range["XFD1048576"];
-                        ExcelSession.Set((object)spare, "Formula", text);
-                        var local = (string)spare.FormulaLocal;
-                        spare.Clear();
-                        return local;
-                    }
                     if (what == "list")
                         range.Validation.Add(3, 1, 1, Local(value));
                     else
@@ -211,6 +210,18 @@ static class ErrorChecksTruth
                 break;
             default:
                 throw new InvalidOperationException("errorchecks: no word " + what);
+        }
+
+        // A formula or a constant as the user's language has it.
+        string Local(string text)
+        {
+            if (!text.StartsWith('='))
+                return what == "list" ? text.Replace(',', ';') : text.Replace('.', ',');
+            dynamic spare = book.Worksheets["Spare"].Range["XFD1048576"];
+            ExcelSession.Set((object)spare, "Formula", text);
+            var local = (string)spare.FormulaLocal;
+            spare.Clear();
+            return local;
         }
     }
 }

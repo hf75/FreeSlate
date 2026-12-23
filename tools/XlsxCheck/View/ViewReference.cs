@@ -72,6 +72,9 @@ public static class ViewReference
         dynamic window = book.Windows[1];
         var handle = new IntPtr((int)window.Hwnd);
         var made = 0;
+        // Excel looks for errors in its spare time, some seconds after a sheet is shown: the pictures of the own workbooks
+        // wait until a cell that fails a check has its green corner.
+        using var ours = name.StartsWith("view/", StringComparison.Ordinal) ? FreeSlate.Workbook.Open(Repo.File(name), Repo.Password(name)) : null;
         try
         {
             window.WindowState = -4143; // xlNormal
@@ -95,25 +98,35 @@ public static class ViewReference
                         window.ScrollColumn = 1;
                     }
                     Thread.Sleep(made == 0 ? 2000 : 250);
-                    // The window is told that it is the active one, so that it draws its selection; no other window hears of it.
-                    var desk = FindWindowEx(handle, 0, "XLDESK", null);
-                    var cells = FindWindowEx(desk, 0, "EXCEL7", null);
-                    SendMessage(handle, 0x1C, 1, 0);
-                    SendMessage(handle, 0x86, 1, 0);
-                    SendMessage(handle, 6, 1, 0);
-                    SendMessage(cells, 7, 0, 0);
-                    window.RangeSelection.Select();
-                    RedrawWindow(handle, 0, 0, 0x181); // all of it, now
-                    Thread.Sleep(350);
-                    if (!GetWindowRect(handle, out var all) || !GetWindowRect(cells, out var area) || all.Left > -3000)
-                        throw new InvalidOperationException("Excel's window is not where it was put.");
-                    using var picture = Picture(handle, all.Right - all.Left, all.Bottom - all.Top);
-                    var cut = SKRectI.Create(area.Left - all.Left, area.Top - all.Top, ViewCheck.Width, ViewCheck.Height);
-                    using var part = new SKBitmap();
-                    if (!picture.ExtractSubset(part, cut))
-                        throw new InvalidOperationException("Excel's window is too small.");
-                    using var file = File.Create(ViewCheck.PictureOf(name, s, zoom));
-                    part.Encode(file, SKEncodedImageFormat.Png, 100);
+                    var corners = ours == null ? [] : ViewCheck.Corners(new FreeSlate.Xlsx.SheetWindow(ours.Sheets[s - 1], ViewCheck.Width, ViewCheck.Height) { Zoom = zoom });
+                    for (var waited = 0; ; waited++)
+                    {
+                        // The window is told that it is the active one, so that it draws its selection; no other window hears of it.
+                        var desk = FindWindowEx(handle, 0, "XLDESK", null);
+                        var cells = FindWindowEx(desk, 0, "EXCEL7", null);
+                        SendMessage(handle, 0x1C, 1, 0);
+                        SendMessage(handle, 0x86, 1, 0);
+                        SendMessage(handle, 6, 1, 0);
+                        SendMessage(cells, 7, 0, 0);
+                        window.RangeSelection.Select();
+                        RedrawWindow(handle, 0, 0, 0x181); // all of it, now
+                        Thread.Sleep(350);
+                        if (!GetWindowRect(handle, out var all) || !GetWindowRect(cells, out var area) || all.Left > -3000)
+                            throw new InvalidOperationException("Excel's window is not where it was put.");
+                        using var picture = Picture(handle, all.Right - all.Left, all.Bottom - all.Top);
+                        var cut = SKRectI.Create(area.Left - all.Left, area.Top - all.Top, ViewCheck.Width, ViewCheck.Height);
+                        using var part = new SKBitmap();
+                        if (!picture.ExtractSubset(part, cut))
+                            throw new InvalidOperationException("Excel's window is too small.");
+                        if (corners.Count > 0 && waited < 30 && !ViewCheck.Checked(part, corners))
+                        {
+                            Thread.Sleep(250);
+                            continue;
+                        }
+                        using var file = File.Create(ViewCheck.PictureOf(name, s, zoom));
+                        part.Encode(file, SKEncodedImageFormat.Png, 100);
+                        break;
+                    }
                     made++;
                 }
             }

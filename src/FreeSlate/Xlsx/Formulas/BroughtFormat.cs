@@ -130,7 +130,7 @@ sealed class BroughtFormat
     public static bool IsDate(string code) => NumberFormat.Parse(code).IsDateTime && (Holds(code, "ydYD") || !Holds(code, "hsHS"));
 
     /// <summary>Whether a format's code has one of some characters outside of texts, brackets and escapes.</summary>
-    public static bool Holds(string code, string characters)
+    static bool Holds(string code, string characters)
     {
         for (var i = 0; i < code.Length; i++)
         {

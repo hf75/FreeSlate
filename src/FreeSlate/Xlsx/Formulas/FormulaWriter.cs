@@ -58,8 +58,12 @@ static partial class FormulaWriter
                 text.Append(shown == null ? logical.Text : shown.Logical(logical.Value));
                 break;
             case ErrorNode error:
-                if (shown != null && error.Text.StartsWith(error.Value.Text(), StringComparison.OrdinalIgnoreCase))
-                    text.Append(shown.ErrorText(error.Value)).Append(error.Text, error.Value.Text().Length, error.Text.Length - error.Value.Text().Length);
+                // A lost reference with what is left of it: the sheet before it (Two!#REF!), the cells after it (#REF!A1).
+                if (shown != null && error.Text.LastIndexOf(error.Value.Text(), StringComparison.OrdinalIgnoreCase) is >= 0 and var named)
+                {
+                    var after = named + error.Value.Text().Length;
+                    text.Append(error.Text, 0, named).Append(shown.ErrorText(error.Value)).Append(error.Text, after, error.Text.Length - after);
+                }
                 else
                     text.Append(error.Text);
                 break;
@@ -378,12 +382,13 @@ static partial class FormulaWriter
             (c1, c1Absolute, c2, c2Absolute) = (c2, c2Absolute, c1, c1Absolute);
         // An area across every column is written as whole rows, one down every row as whole columns, as Excel shows and
         // writes them (measured, core/40-whole): A1:A1048576 is A:A, $A$1:$XFD$1 is $1:$1, A1:XFD1048576 is 1:1048576
-        // and A:XFD is $1:$1048576. The reference keeps its coordinates: copied, relative ones move and may leave the
+        // and A:XFD is $1:$1048576; but only where both ends have a dollar sign or none ($A1:XFD1 and A$1:A1048576 stay,
+        // $A1:XFD1048576 is $A:XFD). The reference keeps its coordinates: copied, relative ones move and may leave the
         // sheet (measured: A1:XFD1 copied two columns to the right is #REF!).
         var kind = reference.Kind;
-        if (kind is RefKind.Area or RefKind.Columns && c1 == 0 && c2 == Grid.Columns - 1)
+        if (kind is RefKind.Area or RefKind.Columns && c1 == 0 && c2 == Grid.Columns - 1 && c1Absolute == c2Absolute)
             kind = RefKind.Rows;
-        else if (kind == RefKind.Area && r1 == 0 && r2 == Grid.Rows - 1)
+        else if (kind == RefKind.Area && r1 == 0 && r2 == Grid.Rows - 1 && r1Absolute == r2Absolute)
             kind = RefKind.Columns;
         if (numbers != null)
         {

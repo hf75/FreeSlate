@@ -1,0 +1,59 @@
+# Questions of the files beside this one that the engine answers otherwise than Excel, and why: the kind, then the
+# columns of the question. The check counts them apart, and says so once one of them is answered as Excel does.
+# Application.ConvertFormula refuses every formula that names a table; the engine converts it.
+converted	=Sales[Qty]	A1	R1C1		D30
+converted	=Sales[Qty]	A1	R1C1	1	D30
+converted	=Sales[Qty]	A1	A1	1	D30
+converted	=Sales[Qty]	A1	R1C1	2	D30
+converted	=Sales[Qty]	A1	A1	2	D30
+converted	=Sales[Qty]	A1	R1C1	3	D30
+converted	=Sales[Qty]	A1	A1	3	D30
+converted	=Sales[Qty]	A1	R1C1	4	D30
+converted	=Sales[Qty]	A1	A1	4	D30
+converted	=SUM(Sales[Qty])*A1	A1	R1C1		D30
+converted	=SUM(Sales[Qty])*A1	A1	R1C1	1	D30
+converted	=SUM(Sales[Qty])*A1	A1	A1	1	D30
+converted	=SUM(Sales[Qty])*A1	A1	R1C1	2	D30
+converted	=SUM(Sales[Qty])*A1	A1	A1	2	D30
+converted	=SUM(Sales[Qty])*A1	A1	R1C1	3	D30
+converted	=SUM(Sales[Qty])*A1	A1	A1	3	D30
+converted	=SUM(Sales[Qty])*A1	A1	R1C1	4	D30
+converted	=SUM(Sales[Qty])*A1	A1	A1	4	D30
+# Print_Area is the name of the print area; a program can give the engine its built-in name, as files write it.
+names	_xlnm.Print_Area
+# RefersToR1C1Local refuses the one name that reads as a cell in A1; the engine takes it as RefersToR1C1 does.
+refers	RefersToR1C1Local	=A1
+# A name nothing defines is shown as it was first typed in the workbook; the engine keeps it as typed.
+refers	RefersToLocal	-a b
+# A name nothing defines is shown as it was first typed in the workbook; the engine keeps it as typed.
+typed	Formula2Local	D30	=a:b1
+# A name behind a sheet that is the workbook's is shown with the workbook; the engine keeps the sheet.
+typed	Formula2R1C1	D30	=Two!Total
+# A blank after a colon alone gets one before it, too.
+typed	Formula2R1C1	D30	=R1C1: C3
+# A name before a colon and a letter that is a column by numbers: the engine's text of it (A:D:D) reads as columns.
+typed	Formula2R1C1	D30	=A:C
+# More cells than Excel has room for: it calculates 0, the engine #SPILL!.
+typed	Formula2R1C1	D30	=R1:C3
+typed	Formula2R1C1	D30	=C1:R1
+typed	Formula2R1C1	D30	=R2:R4:C2
+typed	Formula2R1C1	D30	=C2:R3
+typed	Formula2R1C1	AA1	=R[-1]:R[1]
+# A point behind a cell and a word: a field of a data type (stocks, geography), which the engine does not know.
+typed	Formula2R1C1	D30	=R1C1.5
+typed	Formula2R1C1	D30	=R1.x
+typed	Formula2R1C1	D30	=R1C1.Price
+typed	Formula2	D30	=R1.5
+typed	Formula2	D30	=A1.5
+typed	Formula2	D30	=R1C1.5
+typed	Formula2	D30	=A1. .B2
+typed	Formula2	D30	=A1.B2
+typed	Formula2	D30	=A1.B2.C3
+typed	Formula2	D30	=AA1.x
+typed	Formula2	D30	=R1.R1
+# A word that is one of R1C1 before a colon, two points in what stands before a sheet or behind a colon: in A1 Excel
+# reads these as names of one kind or another, the engine as cells.
+typed	Formula2	D30	=R1C1:B2
+typed	Formula2	D30	=A1..Two!B2
+typed	Formula2	D30	=A1:B2..C3
+typed	Formula2	D30	=A1:B2..

@@ -85,6 +85,23 @@ public static class Entries
         "5E", "1,5E3", "1.000.000", "1.000.00", "1.000.000,5", "-1.234", "(1.234 €)", "1E+5", "1e-5", "5E+", "0,0", "-,5",
     ];
 
+    /// <summary>Digits of other scripts and what may stand around a fraction, typed into cells of the general format; how large its parts may be.</summary>
+    static readonly string[] Written =
+    [
+        "\u07c5", "\uff15", "\u00b2", "1 \u0661/\u0662", "\u0665E\u0662",
+        "\u20ac 1 1/2", "-\u20ac 1 1/2", "\u20ac -1 1/2", "+1 1/2", "- 1 1/2", "% 1 1/2", "%1 1/2", "-1 1/2 \u20ac", "(1 1/2) \u20ac", "\u20ac (1 1/2)", "(\u20ac 1 1/2)",
+        "(1 1/2%)", "(1 1/2)%", "-(1 1/2)", "(-1 1/2)", "\u20ac 1 1/2 \u20ac", "1 1/2 %", "$ 1 1/2",
+        "1 40000/5", "1 32768/5", "1 32767/5", "1 5/32767", "1 5/32768", "001 1/2", "1 001/2", "1 1/002", "1 000001/2", "1.000.000 1/2", "1 0/5",
+        "1  1/2", "1 +1/2", "1.00 1/2", "123456789012345 1/2", "1234567890123456 1/2", "12345678901234567890 1/2",
+    ];
+
+    /// <summary>Fractions alone, typed into cells of a number's format, where they are no dates.</summary>
+    static readonly string[] Slashed =
+    [
+        "1/2", "-1/2", "+1/2", "- 1/2", "\u20ac 1/2", "1/2 \u20ac", "% 1/2", "1/2%", "1/2 %", "(1/2)", "\u20ac (1/2)", "001/2", "1/002", "40000/5", "32768/5", "32767/5", "5/32767", "5/32768",
+        "1 /2", "1/ 2", "1/0", "0/5", "1/2/3", "1.000/5", "1,5/2", "\u0661/\u0662", " 1/2", "1/2 ",
+    ];
+
     /// <summary>
     /// More formats a cell has before, Excel's built-in ones of every kind and a few of a user's own, each with texts that
     /// tell which kind of entry changes it.
@@ -139,6 +156,10 @@ public static class Entries
                 asked.Add((format, text));
         foreach (var (first, second) in Sequences)
             asked.Add(("then:" + first, second));
+        foreach (var text in Written)
+            asked.Add(("Standard", text));
+        foreach (var text in Slashed)
+            asked.Add(("0,00", text));
         var lines = new StringBuilder();
         var answers = new List<(string Kind, string Value, string Local, string Text, string Prefix)>();
         var folder = Path.Combine(Path.GetTempPath(), "FreeSlate-entries-" + Environment.ProcessId);

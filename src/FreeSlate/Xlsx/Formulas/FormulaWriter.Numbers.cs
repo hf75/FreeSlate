@@ -43,20 +43,20 @@ static partial class FormulaWriter
     }
 
     /// <summary>The name of a formula typed by numbers that reads as a cell in A1, without the prefix files write before it (_xlnm.A1); null for any other.</summary>
-    static string? CellName(string name) =>
+    internal static string? CellName(string name) =>
         name.StartsWith(FormulaParser.CellPrefix, StringComparison.OrdinalIgnoreCase) && CellRef.TryParse(name.AsSpan(FormulaParser.CellPrefix.Length), out _)
             ? name[FormulaParser.CellPrefix.Length..] : null;
 
     /// <summary>
     /// A name as Excel shows it: between apostrophes where it reads as something else, a cell in A1 (a formula typed by
-    /// numbers can name A1), or rows and columns by their numbers in the culture's letters (Z1S1, S in German). It
-    /// takes none of these back from its user (measured: ='A1' is refused).
+    /// numbers can name A1) or cells with points between them (A1...B2), or rows and columns by their numbers in the
+    /// culture's letters (Z1S1, S in German). It takes none of these back from its user (measured: ='A1' is refused).
     /// </summary>
     static void Name(StringBuilder text, string name, Culture shown, bool byNumbers)
     {
         if (Calc.Evaluator.Parameter(name) is var parameter && !ReferenceEquals(parameter, name))
             text.Append(parameter);
-        else if (CellName(name) is var cell && (cell != null && !byNumbers || shown.ReadsByNumbers(cell ?? name)))
+        else if (CellName(name) is var cell && (!byNumbers && (cell != null || FormulaParser.IsCells(name)) || shown.ReadsByNumbers(cell ?? name)))
             text.Append('\'').Append(cell ?? name).Append('\'');
         else
             text.Append(cell ?? name);

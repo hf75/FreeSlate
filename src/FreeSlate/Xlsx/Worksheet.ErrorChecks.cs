@@ -28,6 +28,9 @@ public sealed partial class Worksheet
         }
     }
 
+    /// <summary>Whether a window shows the green corners.</summary>
+    internal bool ShowsErrors => Workbook.BackgroundChecking && !IsProtected;
+
     /// <summary>
     /// The checks a cell fails, whether they are on (<see cref="Workbook.ErrorChecks"/>) or not and ignored for the cell
     /// or not: Range.Errors(i).Value in Excel's object model. Values are those of the last calculation.
@@ -45,11 +48,14 @@ public sealed partial class Worksheet
         return ErrorChecks(place.Row, place.Column);
     }
 
-    /// <summary>The checks a cell's green corner stands for: those it fails that are on and that nobody ignores for it.</summary>
+    /// <summary>
+    /// The checks a cell's green corner stands for: those it fails that are on and that nobody ignores for it. None on a
+    /// protected sheet, where Excel shows no corners.
+    /// </summary>
     public ErrorCheck ErrorMarks(int row, int column)
     {
         Check(row, column);
-        return Checks.Marks(row, column);
+        return IsProtected ? ErrorCheck.None : Checks.Marks(row, column);
     }
 
     /// <inheritdoc cref="ErrorMarks(int, int)"/>
@@ -62,13 +68,11 @@ public sealed partial class Worksheet
     /// <summary>The cells of a range that have a green corner, row by row, with what it stands for.</summary>
     public IEnumerable<(CellRef Cell, ErrorCheck Checks)> ErrorMarks(RangeRef range)
     {
-        Load();
-        for (var row = Math.Max(0, range.Row); row <= range.LastRow && row < Cells.RowCount; row++)
+        if (IsProtected || Checks.Area?.Intersect(range) is not { } area)
+            yield break;
+        for (var row = area.Row; row <= area.LastRow; row++)
         {
-            if (Cells.Row(row) is not { } cells)
-                continue;
-            var at = cells.Find(range.Column);
-            for (at = at < 0 ? ~at : at; at < cells.Count && cells.Cells[at].Column is var column && column <= range.LastColumn; at++)
+            foreach (var column in Checks.Places(row, area.Column, area.LastColumn))
             {
                 if (Checks.Marks(row, column) is not ErrorCheck.None and var marks)
                     yield return (new CellRef(row, column), marks);
@@ -78,12 +82,12 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// The next cell with a green corner behind a cell, row by row, where Excel's command "Error Checking" goes; without
-    /// a cell the sheet's first. Null where there is none.
+    /// a cell the sheet's first. Null where there is none, and on a protected sheet, where the command cannot be chosen.
     /// </summary>
     /// <param name="back">Whether to go back: the last such cell before the given one, without one the sheet's last.</param>
     public CellRef? NextError(CellRef? from = null, bool back = false)
     {
-        if (UsedRange is not { } used)
+        if (Checks.Area is not { } used)
             return null;
         if (!back)
         {

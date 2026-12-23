@@ -1039,6 +1039,9 @@ sealed partial class Evaluator
         }
         if (target.IsError)
             return target;
+        // A name of cells calls none (measured: =Total(1) with Total for =Data!$A$1:$A$5 is #REF!).
+        if (target.IsReference)
+            return Value.BadReference;
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);

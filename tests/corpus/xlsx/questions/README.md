@@ -199,6 +199,47 @@ drawings each edit changes. `XlsxCheck edited` holds the engine against it, `Xls
 ?valid B2                        whether a cell's value is one its validation allows
 ```
 
+## Formulas with cells named by numbers
+
+`r1c1/` holds how Excel reads and writes formulas that name cells by numbers (R1C1, in German Z1S1), one question a line,
+columns separated by tabs (`XlsxCheck r1c1 ask` puts them to Excel, `XlsxCheck r1c1` holds the engine against the
+answers):
+
+```
+formulas.tsv     cell, Formula2, Formula2R1C1, Formula2R1C1Local: some thousands of the formulas of all other questions,
+                 chosen by `r1c1 collect`; the engine writes each in both languages and reads them back
+typed.tsv        member, cell, the text put into it; Formula2, Formula2Local, Formula2R1C1, Formula2R1C1Local and the value
+                 the cell has then, or "refused"
+names.tsv        texts taken for names: the name, and "refused" or how Excel keeps it
+refers.tsv       formulas of names put in by each member of Name, as the four members show them from three active cells
+converted.tsv    Application.ConvertFormula: the formula, from and to which style, ToAbsolute, RelativeTo, the answer
+addresses.tsv    Range.Address in both styles
+known.tsv        questions the engine answers otherwise and why that stays so; a run counts them apart
+```
+
+## Cells that fail Excel's error checks
+
+`errorchecks/` holds small sheets and which of its error checks Excel says their cells fail (`Range.Errors`). A sheet
+begins with `== name`; its lines are done one after the other:
+
+```
+A1 5                 what cells hold: a number, TRUE, "text", '5 (typed with an apostrophe), =formula ($here is the sheet's name)
+A1 old =A1:A3        a formula put in by Range.Formula; also: array (FormulaArray), typed (FormulaLocal, in German)
+A1 number 0.00       a number format; also: locked 0, hide (rows as 9:9), merge, clear, delete, insert, protect
+A1 list a,b          a validation by a list; "valid 1|3|=$E$5" one by type, operator and limits (Excel's numbers);
+                     "noblank" turns its choice to ignore blank cells off
+A1:B9 table Sales    a table
+total name =$A$1     a name
+A1 ignore 3          a check ignored
+? A1:C9              the cells asked about
+> C3:5,7 C5:1        the answer: cells and the checks they fail (1 to 10, in the order of XlErrorChecks; 11 stands for
+                     a value the cell's validation does not allow, Validation.Value); "refused:B4" is a line Excel did not take
+~ B4:8 why           a difference that is known and stays: a cell and a check, or a line only Excel refuses
+```
+
+`XlsxCheck errorchecks ask` puts them to Excel, `XlsxCheck errorchecks` holds `Worksheet.ErrorChecks` and `Accepts`
+against the answers.
+
 ## Making and formatting workbooks
 
 The scripts in `make/` hold what the public interface does to a workbook against what Excel does: each block (a line

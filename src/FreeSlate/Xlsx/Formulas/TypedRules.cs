@@ -16,22 +16,15 @@ static class TypedRules
     const string TooMany = "You've entered too many arguments for this function.";
     const string Problem = "There's a problem with this formula.";
 
-    /// <param name="byNumbers">Whether the formula names its cells by numbers: a cell can then be no name of LET's (measured: =LET(rc,1,rc+1) is refused, =LET(a1,1,a1+1) is 2).</param>
     /// <exception cref="FormulaException">Excel does not take the formula.</exception>
-    public static void Check(Node root, bool byNumbers = false)
+    public static void Check(Node root)
     {
         var waiting = new Stack<Node>();
         waiting.Push(root);
-        // Where LET or LAMBDA gives a name like a cell's, Excel takes no cell's reference with a dollar sign (measured:
-        // LET(A1,2,$A$1) is refused).
-        var (cellNamed, fixedCell) = (false, false);
         while (waiting.TryPop(out var node))
         {
             switch (node)
             {
-                case RefNode { Sheet: null, Kind: RefKind.Cell } cell when cell.RowAbsolute1 || cell.ColumnAbsolute1:
-                    fixedCell = true;
-                    break;
                 case FunctionNode function:
                     Function(function, waiting);
                     break;
@@ -66,11 +59,15 @@ static class TypedRules
             {
                 var let = plain.Equals("LET", StringComparison.OrdinalIgnoreCase);
                 for (var i = 0; i < given.Arguments.Length - 1; i += let ? 2 : 1)
-                    cellNamed |= given.Arguments[i] is RefNode;
+                {
+                    // A cell gives no name. Where it is one of A1, the formula is read by numbers instead, where A1 is a
+                    // name and every other cell of it one too (measured: =LET(A1,2,SUM(A1,B2)) is =LET(A1,2,SUM(A1,'B2'))
+                    // and #NAME?; =LET(A1,2,$A$1) and =LET(r1,1,r1) are refused, by numbers they are none either).
+                    if (given.Arguments[i] is RefNode)
+                        throw new FormulaException(Problem, 0);
+                }
             }
         }
-        if (cellNamed && (fixedCell || byNumbers))
-            throw new FormulaException(Problem, 0);
     }
 
     static void Function(FunctionNode function, Stack<Node> waiting)

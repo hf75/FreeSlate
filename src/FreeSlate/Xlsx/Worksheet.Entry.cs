@@ -166,8 +166,10 @@ public sealed partial class Worksheet
     static FormatKind EntryKind(string code, Culture culture)
     {
         var id = NumberFormat.BuiltInId(code);
-        if (id < 0 && culture.Words.BuiltInCode(NumberFormat.ToLocal(code, culture)) is { } american)
-            id = NumberFormat.BuiltInId(american);
+        // The formats of money are Excel's with the sign of the culture, too; a date written as the culture writes it
+        // (dd.mm.yyyy in German) is the user's own.
+        if (id < 0 && culture.Words.BuiltInCode(NumberFormat.ToLocal(code, culture)) is { } american && NumberFormat.BuiltInId(american) is (>= 5 and <= 8 or >= 41 and <= 44) and var money)
+            id = money;
         return id switch
         {
             0 => FormatKind.General,
@@ -189,11 +191,11 @@ public sealed partial class Worksheet
         if (EntryKind(code, culture) is not FormatKind.Fixed and var kind)
             return kind;
         var format = NumberFormat.Parse(code);
-        return format.IsDateTime ? BroughtFormat.IsDate(code) ? FormatKind.Date : FormatKind.Time
+        return format.IsDateTime && format.NumberSections[0].ShowsDate ? BroughtFormat.IsDate(code) ? FormatKind.Date : FormatKind.Time
             : format.IsText ? FormatKind.Text
-            : BroughtFormat.Holds(code, "%") ? FormatKind.Percent
-            : BroughtFormat.Holds(code, "Ee") ? FormatKind.Scientific
-            : BroughtFormat.Holds(code, "/") ? FormatKind.Fraction
+            : format.Has(TokenKind.Percent) ? FormatKind.Percent
+            : format.Has(TokenKind.Exponent) ? FormatKind.Scientific
+            : format.Has(TokenKind.Slash) ? FormatKind.Fraction
             : FormatKind.Fixed;
     }
 

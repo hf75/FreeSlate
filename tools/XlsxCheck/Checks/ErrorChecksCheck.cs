@@ -24,6 +24,9 @@ public sealed class ErrorChecksCheck : ICheckCommand
         public readonly List<(string Cells, string What, string Value)> Steps = [];
         public string Asked = "";
         public string? Answer;
+
+        /// <summary>What the engine answers otherwise and why that stays so: a cell and a check ("H3:10"), or a step Excel refuses and the engine takes ("refused:B4").</summary>
+        public readonly Dictionary<string, string> Known = new(StringComparer.Ordinal);
     }
 
     static string Folder => Path.Combine(Repo.Root, "tests", "corpus", "xlsx", "questions", "errorchecks");
@@ -47,6 +50,11 @@ public sealed class ErrorChecksCheck : ICheckCommand
                 cases[^1].Asked = line[1..].Trim();
             else if (line[0] == '>')
                 cases[^1].Answer = line[1..].Trim();
+            else if (line[0] == '~')
+            {
+                var known = line[1..].Trim().Split(' ', 2);
+                cases[^1].Known.Add(known[0], known.Length > 1 ? known[1] : throw new FormatException($"{path}: '{line}' gives no reason"));
+            }
             else
             {
                 var words = line.Trim().Split(' ', 3);
@@ -85,27 +93,41 @@ public sealed class ErrorChecksCheck : ICheckCommand
             return OperatingSystem.IsWindows() ? ErrorChecksTruth.Run(files) : 1;
         var lines = new SortedDictionary<string, string>(StringComparer.Ordinal);
         // For each check how many cells fail it in both, in Excel alone and in the engine alone.
-        var (both, excelOnly, engineOnly) = (new int[Checks + 1], new int[Checks + 1], new int[Checks + 1]);
-        var (sheets, alike) = (0, 0);
+        var (both, excelOnly, engineOnly) = (new int[Refused + 1], new int[Refused + 1], new int[Refused + 1]);
+        var (sheets, alike, apart, left) = (0, 0, 0, 0);
         foreach (var file in files)
         {
             var asked = Read(file).Where(c => c.Answer != null).ToList();
             var answers = asked.AsParallel().AsOrdered().WithDegreeOfParallelism(4).Select(ErrorChecksSheets.Ask).ToList();
             for (var i = 0; i < asked.Count; i++)
             {
-                var (excel, engine) = (Cells(asked[i].Answer!), Cells(answers[i]));
+                var (excel, engine) = (Cells(asked[i].Answer!), Cells(answers[i].Answer));
                 var otherwise = new List<string>();
+                var known = new HashSet<string>(asked[i].Known.Keys, StringComparer.Ordinal);
                 foreach (var cell in excel.Keys.Union(engine.Keys))
                 {
+                    // A cell whose formula the engine cannot work out has no value to be checked.
+                    if (answers[i].Missing.Contains(cell))
+                    {
+                        left++;
+                        continue;
+                    }
                     int[] theirs = excel.GetValueOrDefault(cell) ?? [], ours = engine.GetValueOrDefault(cell) ?? [];
                     foreach (var check in theirs.Union(ours).Order())
                     {
                         var (said, found) = (theirs.Contains(check), ours.Contains(check));
+                        if (said != found && known.Remove(check == 0 ? cell : $"{cell}:{check}"))
+                        {
+                            apart++;
+                            continue;
+                        }
                         (said && found ? both : said ? excelOnly : engineOnly)[check]++;
                         if (said != found)
                             otherwise.Add($"{cell}:{(said ? "-" : "+")}{check}");
                     }
                 }
+                // What was known to differ and does not any more is a fault of the list.
+                otherwise.AddRange(known.Select(k => $"{k}:as-Excel"));
                 sheets++;
                 if (otherwise.Count == 0)
                     alike++;
@@ -114,18 +136,18 @@ public sealed class ErrorChecksCheck : ICheckCommand
                 lines[$"{Path.GetFileNameWithoutExtension(file)}: {asked[i].Name}"] = otherwise.Count == 0 ? $"ok {excel.Count}" : $"otherwise {string.Join(' ', otherwise.Take(20))}";
             }
         }
-        for (var check = 0; check <= Checks; check++)
+        for (var check = 0; check <= Refused; check++)
         {
             if (both[check] + excelOnly[check] + engineOnly[check] > 0)
-                Console.WriteLine($"  {(check == 0 ? "refused" : "check " + check),-9} {both[check],6} cells as Excel, {excelOnly[check],4} in Excel alone, {engineOnly[check],4} in the engine alone");
+                Console.WriteLine($"  {(check == 0 ? "refused" : check == Refused ? "rules" : "check " + check),-9} {both[check],6} cells as Excel, {excelOnly[check],4} in Excel alone, {engineOnly[check],4} in the engine alone");
         }
-        Console.WriteLine($"errorchecks: {sheets} sheets, {alike} as Excel, {sheets - alike} otherwise");
+        Console.WriteLine($"errorchecks: {sheets} sheets, {alike} as Excel, {sheets - alike} otherwise; {apart} answers known to differ, {left} cells the engine does not calculate");
         Baseline.Update("errorchecks", lines);
         return 0;
     }
 
-    /// <summary>How many checks Excel has (XlErrorChecks).</summary>
-    const int Checks = 10;
+    /// <summary>Behind Excel's ten checks (XlErrorChecks), on sheets with validations: that the cell's value is none its rule allows (Range.Validation.Value), in a table or outside.</summary>
+    internal const int Refused = 11;
 
     /// <summary>An answer by cells: "A1:3 C6:5,9"; a step that was refused stands as the check 0 of its cells.</summary>
     static Dictionary<string, int[]> Cells(string answer)

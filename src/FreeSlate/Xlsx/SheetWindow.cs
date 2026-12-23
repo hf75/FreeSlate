@@ -393,8 +393,8 @@ public sealed class SheetWindow
             && ScreenPainter.PivotButton(at.Device, paint, Colors, cell.Row, cell.Column, label.X, label.Y) is { } sign
             && x >= sign.X && x < sign.X + sign.Size && y >= sign.Y && y < sign.Y + sign.Size)
             return new WindowHit(WindowPart.ItemButton, cell);
-        if (Sheet.Workbook.BackgroundChecking && WindowPainter.Marked(at.Device, cell.Row, cell.Column) is { } marked && Bounds(marked) is { } corner
-            && Math.Floor(x - corner.X) + Math.Floor(y - corner.Y) < WindowPainter.MarkSize(at.Device))
+        if (Sheet.ShowsErrors && WindowPainter.Marked(at.Device, cell.Row, cell.Column) is { } marked && Bounds(marked) is { } corner
+            && Math.Floor(x - corner.X) + Math.Floor(y - corner.Y) < WindowPainter.MarkSize(at.Device, marked))
             return new WindowHit(WindowPart.ErrorMark, marked.First);
         return new WindowHit(WindowPart.Cell, cell);
     }
