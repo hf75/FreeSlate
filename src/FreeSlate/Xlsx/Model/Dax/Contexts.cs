@@ -22,24 +22,25 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
     {
         // The outermost first: a row further in filters the same columns anew.
         foreach (var (place, schema) in scopes)
-            filters = filters.With(Of(schema, frame.Tables[place], frame.Rows[place], filters)).Within(frame.Shadows[place]);
+            filters = filters.With(Of(schema, frame.Tables[place], frame.Rows[place], filters));
         return filters;
     }
 
     static List<ContextFilter> Of(Schema schema, TableValue table, int row, FilterContext filters)
     {
         var made = new List<ContextFilter>(1);
+        var shadow = table.Shadow(schema, filters);
         foreach (var part in table.Parts)
         {
             var own = part[row];
-            made.Add(new RowsFilter(own >= part.Table.Rows ? new RowSet(part.Table, [], 0, true) : new RowSet(part.Table, [own], 1, false), filters.Expand(part.Table)));
+            made.Add(new RowsFilter(own >= part.Table.Rows ? new RowSet(part.Table, [], 0, true) : new RowSet(part.Table, [own], 1, false), filters.Expand(part.Table)).Of(shadow));
         }
         for (var i = 0; i < schema.Columns.Length; i++)
         {
             if (schema.Columns[i] is { Source: { } source, Part: < 0 } && table.Columns[i] is not RolledVector)
             {
                 var code = Code(table.Columns[i], source, row);
-                made.Add(new CodesFilter(new CodeSet(source, code < 0 ? [] : [code])));
+                made.Add(new CodesFilter(new CodeSet(source, code < 0 ? [] : [code])).Of(shadow));
             }
         }
         return made;
@@ -54,25 +55,25 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
         foreach (var (place, schema) in scopes)
         {
             var table = block.Frame.Tables[place];
-            var shadow = block.Frame.Shadows[place];
             var columns = new ColumnSet();
             if (!block.Has(place))
             {
                 var common = Of(schema, table, block.Frame.Rows[place], filters);
                 foreach (var filter in common)
                     columns.AddAll(filter.Columns);
-                filters = filters.With(common).Within(shadow);
+                filters = filters.With(common);
                 keys = Without(keys, columns);
                 continue;
             }
             var rows = block.RowsOf(place);
+            var shadow = table.Shadow(schema, filters);
             var own = new List<Key>();
             foreach (var part in table.Parts)
             {
                 var codes = new int[block.Count];
                 for (var i = 0; i < codes.Length; i++)
                     codes[i] = part[rows == null ? i : rows[i]];
-                own.Add(new Key(filters.Expand(part.Table), codes));
+                own.Add(new Key(filters.Expand(part.Table), codes) { Shadow = shadow });
             }
             for (var c = 0; c < schema.Columns.Length; c++)
             {
@@ -81,12 +82,12 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
                     var (vector, codes) = (table.Columns[c], new int[block.Count]);
                     for (var i = 0; i < codes.Length; i++)
                         codes[i] = Code(vector, source, rows == null ? i : rows[i]);
-                    own.Add(new Key(source, codes));
+                    own.Add(new Key(source, codes) { Shadow = shadow });
                 }
             }
             foreach (var key in own)
                 columns.AddAll(key.Columns);
-            filters = filters.With([], columns).Within(shadow);
+            filters = filters.With([], columns);
             keys = [.. Without(keys, columns), .. own];
         }
         return (filters, keys);
@@ -300,20 +301,26 @@ sealed class ContextChange : Node
             Rows |= transition.Rows;
     }
 
-    ContextParts Parts(Frame frame, FilterContext filters)
+    /// <param name="changed">The filters with those the rows at hand have become.</param>
+    ContextParts Parts(Frame frame, FilterContext filters, FilterContext changed, Key[] keys)
     {
-        // The arguments are worked out under the filters outside, not under one another's.
+        // The arguments are worked out under the filters outside, not under one another's; only ALLSELECTED looks at what the rows have become.
         var parts = new ContextParts();
         foreach (var argument in arguments)
-            argument.AddTo(parts, frame, filters);
+        {
+            if (argument is SelectedArgument selected)
+                selected.AddTo(parts, changed, keys);
+            else
+                argument.AddTo(parts, frame, filters);
+        }
         parts.FreeDates();
         return parts;
     }
 
     public FilterContext Apply(Frame frame, FilterContext filters)
     {
-        var parts = Parts(frame, filters);
-        return parts.Apply(transition == null ? filters : transition.Apply(frame, filters));
+        var changed = transition == null ? filters : transition.Apply(frame, filters);
+        return Parts(frame, filters, changed, []).Apply(changed);
     }
 
     /// <summary>The same for a block; null where the arguments are others for each element.</summary>
@@ -321,11 +328,11 @@ sealed class ContextChange : Node
     {
         foreach (var argument in arguments)
         {
-            if (block.Varies(argument))
+            if (argument is not SelectedArgument && block.Varies(argument))
                 return null;
         }
-        var parts = Parts(block.Frame, block.Filters);
         var (filters, keys) = transition == null ? (block.Filters, block.Keys) : transition.Apply(block);
+        var parts = Parts(block.Frame, block.Filters, filters, keys);
         return block.With(block.Frame, parts.Apply(filters), Transition.Without(keys, parts.Overridden), true);
     }
 }
@@ -424,7 +431,7 @@ static class RowBlock
     /// <summary>Puts a table at its place in the frame and gives its rows as a block.</summary>
     public static Block Over(Frame frame, FilterContext filters, int place, TableValue table)
     {
-        (frame.Tables[place], frame.Shadows[place]) = (table, filters);
+        frame.Tables[place] = table;
         return Block.Of(frame, filters, place, table.Count);
     }
 }

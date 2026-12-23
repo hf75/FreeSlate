@@ -52,14 +52,83 @@ sealed class ColumnSet
     }
 }
 
+/// <summary>
+/// All the rows gone over, of which one has become a filter. ALLSELECTED goes back to them: in the place of what stands for the row at hand comes what
+/// stands for every row (measured: ADDCOLUMNS(FILTER(VALUES(Products[Color]), Products[Color]<>"Red"), "a", CALCULATE([Total],
+/// ALLSELECTED(Products[Color]))) gives the total of all but the red ones).
+/// </summary>
+sealed class Shadow(Func<IReadOnlyList<ContextFilter>> make)
+{
+    IReadOnlyList<ContextFilter>? filters;
+
+    /// <summary>What all rows together filter.</summary>
+    public IReadOnlyList<ContextFilter> Filters => filters ??= make();
+
+    /// <summary>The filters on some columns as ALLSELECTED sees them: those a formula has set, and for rows that have become filters all of them.</summary>
+    public static List<ContextFilter> Back(ContextFilter[] filters, Key[] keys, ColumnSet columns)
+    {
+        var (back, shadows) = (new List<ContextFilter>(), new List<(Shadow Shadow, ColumnSet Columns)>());
+        foreach (var filter in filters)
+        {
+            if (filter.Only(columns) is not { } own)
+                continue;
+            if (own.Shadow == null)
+                back.Add(own);
+            else
+                Take(own.Shadow, own.Columns);
+        }
+        foreach (var key in keys)
+        {
+            if (key.Shadow != null)
+                Take(key.Shadow, key.Columns.Where(columns.Contains));
+        }
+        foreach (var (shadow, own) in shadows)
+        {
+            foreach (var filter in shadow.Filters)
+            {
+                if (!own.IsEmpty && filter.Only(own) is { } left)
+                    back.Add(left);
+            }
+        }
+        return back;
+
+        void Take(Shadow shadow, IEnumerable<ColumnStore> own)
+        {
+            var at = shadows.FindIndex(s => ReferenceEquals(s.Shadow, shadow));
+            if (at < 0)
+            {
+                at = shadows.Count;
+                shadows.Add((shadow, new ColumnSet()));
+            }
+            shadows[at].Columns.AddAll(own);
+        }
+    }
+}
+
 /// <summary>A filter of the model: which values, which rows of values or which rows of a table are left to see.</summary>
 abstract class ContextFilter
 {
+    /// <summary>For a filter that a row has become all the rows gone over; null for one that a formula has set.</summary>
+    public Shadow? Shadow { get; private set; }
+
+    /// <summary>The filter as one of the rows of a shadow.</summary>
+    public ContextFilter Of(Shadow? shadow)
+    {
+        Shadow = shadow;
+        return this;
+    }
+
     /// <summary>The columns it says something of.</summary>
     public abstract IEnumerable<ColumnStore> Columns { get; }
 
     /// <summary>What is left of it without some columns; null where nothing is.</summary>
-    public abstract ContextFilter? Without(ColumnSet columns);
+    public ContextFilter? Without(ColumnSet columns)
+    {
+        var left = Left(columns);
+        return left == null || ReferenceEquals(left, this) ? left : left.Of(Shadow);
+    }
+
+    protected abstract ContextFilter? Left(ColumnSet columns);
 
     /// <summary>What it says of some columns; null where nothing.</summary>
     public ContextFilter? Only(ColumnSet columns)
@@ -90,7 +159,7 @@ sealed class CodesFilter(CodeSet codes) : ContextFilter
     public ColumnStore Column => Codes.Column;
 
     public override IEnumerable<ColumnStore> Columns => [Codes.Column];
-    public override ContextFilter? Without(ColumnSet columns) => columns.Contains(Codes.Column) ? null : this;
+    protected override ContextFilter? Left(ColumnSet columns) => columns.Contains(Codes.Column) ? null : this;
     public override bool IsEmpty => Codes.Codes.Length == 0;
 
     public override void Restrict(Expansion table, FilterContext context, List<Condition> conditions)
@@ -118,7 +187,7 @@ sealed class TuplesFilter : ContextFilter
     public static ContextFilter Of(ColumnStore[] columns, int[][] codes, int count) =>
         columns.Length == 1 ? new CodesFilter(CodeSet.Of(columns[0], codes[0].AsSpan(0, count))) : new TuplesFilter(columns, codes, count);
 
-    public override ContextFilter? Without(ColumnSet without)
+    protected override ContextFilter? Left(ColumnSet without)
     {
         var left = Enumerable.Range(0, columns.Length).Where(i => !without.Contains(columns[i])).ToArray();
         return left.Length == 0 ? null : left.Length == columns.Length ? this : Of([.. left.Select(i => columns[i])], [.. left.Select(i => codes[i])], count);
@@ -158,7 +227,7 @@ sealed class RowsFilter : ContextFilter
     public override IEnumerable<ColumnStore> Columns => expansion.Tables.SelectMany(t => t.Columns).Where(c => removed == null || !removed.Contains(c));
     public override bool IsEmpty => Rows.Total == 0;
 
-    public override ContextFilter? Without(ColumnSet columns)
+    protected override ContextFilter? Left(ColumnSet columns)
     {
         var (touched, left) = (false, false);
         foreach (var column in Columns)

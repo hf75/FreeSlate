@@ -190,6 +190,9 @@ sealed class Key
     /// <summary>Columns of the table that are not filtered any more.</summary>
     readonly ColumnSet? removed;
 
+    /// <summary>What ALLSELECTED puts in its place.</summary>
+    public Shadow? Shadow { get; init; }
+
     public Key(ColumnStore column, int[] codes) => (Column, Codes) = (column, codes);
 
     public Key(Expansion table, int[] rows, ColumnSet? removed = null) => (Table, Codes, this.removed) = (table, rows, removed);
@@ -199,15 +202,16 @@ sealed class Key
 
     public IEnumerable<ColumnStore> Columns => Column != null ? [Column] : new RowsFilter(RowSet.Everything(Table!.Table), Table, removed).Columns;
 
-    public Key Take(int[] elements) => Column != null ? new Key(Column, Array.ConvertAll(elements, e => Codes[e])) : new Key(Table!, Array.ConvertAll(elements, e => Codes[e]), removed);
+    public Key Take(int[] elements) => Column != null ? new Key(Column, Array.ConvertAll(elements, e => Codes[e])) { Shadow = Shadow }
+        : new Key(Table!, Array.ConvertAll(elements, e => Codes[e]), removed) { Shadow = Shadow };
 
     public ContextFilter FilterAt(int element)
     {
         var code = Codes[element];
         if (Column != null)
-            return new CodesFilter(new CodeSet(Column, code < 0 ? [] : [code]));
+            return new CodesFilter(new CodeSet(Column, code < 0 ? [] : [code])).Of(Shadow);
         var table = Table!.Table;
-        return new RowsFilter(code >= table.Rows ? new RowSet(table, [], 0, true) : new RowSet(table, [code], 1, false), Table, removed);
+        return new RowsFilter(code >= table.Rows ? new RowSet(table, [], 0, true) : new RowSet(table, [code], 1, false), Table, removed).Of(Shadow);
     }
 
     /// <summary>What is left of it without some columns; null where nothing is.</summary>
@@ -217,7 +221,7 @@ sealed class Key
             return columns.Contains(Column) ? null : this;
         var filter = new RowsFilter(RowSet.Everything(Table!.Table), Table, removed);
         var left = filter.Without(columns);
-        return left == null ? null : ReferenceEquals(left, filter) ? this : new Key(Table, Codes, removed == null ? columns : removed.And(columns));
+        return left == null ? null : ReferenceEquals(left, filter) ? this : new Key(Table, Codes, removed == null ? columns : removed.And(columns)) { Shadow = Shadow };
     }
 }
 

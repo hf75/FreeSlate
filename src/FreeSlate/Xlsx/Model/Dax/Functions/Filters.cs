@@ -437,7 +437,7 @@ sealed class AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] col
 {
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
-        var outside = Outside(filters);
+        var outside = new FilterContext(filters.Store, [.. Shadow.Back(filters.Filters, [], Columns(filters))], filters.Switches);
         if (table != null)
         {
             var rows = outside.Visible(table);
@@ -449,8 +449,6 @@ sealed class AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] col
         var codes = ValuesNode.Codes(columns[0], seen, true);
         return new TableValue(codes.Length, [new CodeVector(columns[0], codes)], []);
     }
-
-    public static FilterContext Outside(FilterContext filters) => filters.Shadow ?? filters;
 
     /// <summary>The columns it speaks of.</summary>
     public ColumnSet Columns(FilterContext filters) => table != null ? new ColumnSet().Add(filters.Expand(table)) : new ColumnSet().AddAll(columns);
@@ -470,19 +468,14 @@ sealed class SelectedArgument : FilterArgument
 
     public SelectedArgument(AllSelectedNode? columns) => (this.columns, UsesFilters) = (columns?.Ready(), true);
 
-    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => AddTo(parts, filters, []);
+
+    /// <param name="keys">For a block what each element filters of its own.</param>
+    public void AddTo(ContextParts parts, FilterContext filters, Key[] keys)
     {
-        var outside = AllSelectedNode.Outside(filters);
         var speaks = columns?.Columns(filters) ?? ColumnSet.All;
         parts.Remove(speaks);
-        foreach (var filter in outside.Filters)
-        {
-            // What was filtered outside on these columns comes back.
-            if (columns == null)
-                parts.Kept.Add(filter);
-            else if (filter.Only(speaks) is { } own)
-                parts.Kept.Add(own);
-        }
+        parts.Kept.AddRange(Shadow.Back(filters.Filters, keys, speaks));
     }
 }
 

@@ -36,6 +36,17 @@ sealed class TableValue(int count, Vector[] columns, BaseRows[] parts)
     public readonly Vector[] Columns = columns;
     public readonly BaseRows[] Parts = parts;
 
+    Shadow? shadow;
+    Switches? switches;
+
+    /// <summary>What all rows together filter, for ALLSELECTED.</summary>
+    public Shadow Shadow(Schema schema, FilterContext filters)
+    {
+        if (shadow == null || !ReferenceEquals(switches, filters.Switches))
+            (shadow, switches) = (new Shadow(() => TableArgument.Of(schema, this, filters)), filters.Switches);
+        return shadow;
+    }
+
     /// <summary>All or some rows of a table of the model.</summary>
     /// <param name="rows">Where they stand; null for all but the one for keys without partner.</param>
     public static TableValue Of(TableStore table, int[]? rows)

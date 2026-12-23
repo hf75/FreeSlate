@@ -58,7 +58,6 @@ model star
 = CUSTOMDATA()=""
 = USERCULTURE()
 = USEROBJECTID()
-? DETAILROWS([Total])
 = TOCSV(Categories)
 = TOJSON(Categories)
 ? COLUMNSTATISTICS()

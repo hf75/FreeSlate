@@ -158,29 +158,20 @@ sealed class DaySpan
         return end > start ? codes[start..end] : [];
     }
 
-    /// <summary>The codes of some days; those the column does not have are left out.</summary>
-    public int[] Of(IEnumerable<double> wanted)
-    {
-        var found = new List<int>();
-        foreach (var day in wanted)
-        {
-            var at = Array.BinarySearch(days, day);
-            if (at >= 0)
-                found.Add(codes[at]);
-        }
-        return [.. found];
-    }
+    /// <summary>Whether no day of the column between the first seen and the last is missing among them.</summary>
+    public bool IsUnbroken => From(Last) - From(First) + 1 == Seen.Distinct().Count();
 
-    public bool Has(double day) => Array.BinarySearch(days, day) >= 0;
+    /// <summary>Whether the last day seen ends a month and the one before it is seen too.</summary>
+    public bool EndsMonth => DayShift.EndsMonth(Last) && Array.Exists(Seen, d => Math.Floor(d) == Math.Floor(Last) - 1);
 }
 
 /// <summary>A function that gives days of a column by those of it that are seen.</summary>
 abstract class DayNode : TableNode
 {
     readonly TableNode dates;
-    readonly ColumnStore? column;
+    readonly ColumnStore column;
 
-    protected DayNode(TableNode dates) : base(dates.Schema) => (this.dates, column) = (Uses(dates), dates.Schema.Columns[0].Source);
+    protected DayNode(TableNode dates) : base(dates.Schema) => (this.dates, column) = (Uses(dates), dates.Schema.Columns[0].Source!);
 
     protected static TableNode Dates(Binder b, CallSyntax call)
     {
@@ -190,7 +181,10 @@ abstract class DayNode : TableNode
         if (syntax is NameSyntax { Column: not null } && b.Transition() is not null)
             table = new CalculateTableNode(b.Change([]), table);
         var type = table.Schema.Columns[0].Type;
-        return type is DaxType.Date or DaxType.Blank ? table : throw Binder.Wrong($"{call.Name} needs dates here, not values of the type {type.Called()}.", syntax);
+        if (type is not (DaxType.Date or DaxType.Blank))
+            throw Binder.Wrong($"{call.Name} needs dates here, not values of the type {type.Called()}.", syntax);
+        // Days a formula wrote itself belong to no column (measured: FIRSTDATE({DATE(2024,1,1)}) is an error).
+        return table.Schema.Columns[0].Source != null ? table : throw Binder.Wrong($"{call.Name} needs the days of a column of the model.", syntax);
     }
 
     public sealed override TableValue Evaluate(Frame frame, FilterContext filters)
@@ -203,9 +197,7 @@ abstract class DayNode : TableNode
                 days.Add(value.Number);
         }
         days.Sort();
-        var (all, codes) = column != null ? column.Calendar : ([.. days.Distinct()], []);
-        if (column == null)
-            codes = [.. Enumerable.Range(0, all.Length)];
+        var (all, codes) = column.Calendar;
         int[] found;
         try
         {
@@ -215,7 +207,7 @@ abstract class DayNode : TableNode
         {
             throw Placed(e);
         }
-        return new TableValue(found.Length, [column != null ? new CodeVector(column, found) : new ValueVector(Array.ConvertAll(found, f => ModelValue.OfDate(all[f])))], []);
+        return new TableValue(found.Length, [new CodeVector(column, found)], []);
     }
 
     /// <summary>The codes of the days it gives.</summary>
@@ -281,10 +273,22 @@ static class DayShift
         return DaxDates.Number(DaxDates.AddMonths(date, months)) + DaxDates.Time(day);
     }
 
+    public static bool EndsMonth(double day) => DaxDates.Date(Math.Floor(day)) is var date && date.Day == DateTime.DaysInMonth(date.Year, date.Month);
+
+    /// <summary>The same where the last day of a month becomes the last of another.</summary>
+    public static double ByEnds(double day, long number, string interval)
+    {
+        var moved = By(day, number, interval);
+        return interval != "DAY" && EndsMonth(day) ? Period.Month.End(moved) + DaxDates.Time(day) : moved;
+    }
+
     public static Period? Of(string interval) => interval switch { "MONTH" => Period.Month, "QUARTER" => Period.Quarter, "YEAR" => Period.Year, _ => null };
 }
 
-/// <summary>DATESINPERIOD: a number of months or days from a day on, or back from it.</summary>
+/// <summary>
+/// DATESINPERIOD: a number of months or days from a day on, or back from it. From the last day of a month the last of another is reached (measured: a
+/// month from 28 February 2023 on are 31 days).
+/// </summary>
 sealed class DaysInPeriodNode : DayNode
 {
     readonly ScalarNode start, number;
@@ -302,12 +306,16 @@ sealed class DaysInPeriodNode : DayNode
         var (day, count) = (start.Evaluate(frame, filters), number.Evaluate(frame, filters).Whole);
         if (day.IsBlank || count == 0)
             return [];
-        var other = DayShift.By(day.Number, count, interval);
+        var other = DayShift.ByEnds(day.Number, count, interval);
         return count > 0 ? days.Between(day.Number, other - 1) : days.Between(other + 1, day.Number);
     }
 }
 
-/// <summary>DATEADD and SAMEPERIODLASTYEAR: the days seen, each moved; whole months become whole months.</summary>
+/// <summary>
+/// DATEADD and SAMEPERIODLASTYEAR: from the first day seen, moved, to the last. Those that are seen may leave out no day of the column. Where the last
+/// two of a month are among them, the days go on to the end of a longer month (documented and measured: 26 to 28 February a month on are 26 to 31
+/// March, the 28th alone is the 28th).
+/// </summary>
 sealed class MovedDaysNode : DayNode
 {
     readonly ScalarNode number;
@@ -320,16 +328,9 @@ sealed class MovedDaysNode : DayNode
         var count = number.Evaluate(frame, filters).Whole;
         if (days.IsEmpty)
             return [];
-        if (interval == "DAY")
-            return days.Of(days.Seen.Distinct().Select(d => d + count));
-        var moved = new SortedSet<double>();
-        var seen = days.Seen;
-        for (var i = 0; i < seen.Length; i++)
-        {
-            var day = seen[i];
-            moved.Add(DayShift.By(day, count, interval));
-        }
-        return days.Of(moved);
+        if (!days.IsUnbroken)
+            throw new DaxException(DaxError.Meaning, "Days can only be moved where none is missing between the first and the last.");
+        return days.Between(DayShift.By(days.First, count, interval), days.EndsMonth ? DayShift.ByEnds(days.Last, count, interval) : DayShift.By(days.Last, count, interval));
     }
 }
 

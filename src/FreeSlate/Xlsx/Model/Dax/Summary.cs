@@ -118,7 +118,7 @@ static class Summary
         {
             b.Subtotals = before;
         }
-        var schema = b.Distinct(new Schema([.. scope.Columns, .. names.Select((n, i) => new ColumnInfo(null, n, values[i].Type, Format: values[i].Format))]), call);
+        var schema = b.Distinct(new Schema([.. scope.Columns, .. names.Select((n, i) => DaxFunctions.Named(n, values[i].Type, values[i].Format))]), call);
         return new SummarizeNode(schema, table, [.. groups], steps, place, values);
 
         GroupColumn Column(Syntax syntax, int rolled)
@@ -145,7 +145,7 @@ static class Summary
         {
             b.Group = new CurrentGroupNode(table.Schema, b.Reserve());
             var values = b.Over(new Schema([.. groups.Select(g => g.Info)]), out var place, () => Array.ConvertAll(formulas, b.Scalar));
-            var schema = b.Distinct(new Schema([.. groups.Select(g => g.Info), .. names.Select((n, i) => new ColumnInfo(null, n, values[i].Type, Format: values[i].Format))]), call);
+            var schema = b.Distinct(new Schema([.. groups.Select(g => g.Info), .. names.Select((n, i) => DaxFunctions.Named(n, values[i].Type, values[i].Format))]), call);
             return new GroupByNode(schema, table, [.. groups], b.Group.Place, place, values);
         }
         finally
@@ -198,17 +198,10 @@ static class Summary
                 (ignored[i], formula) = (true, inner);
             values[i] = b.Inside(() => b.Scalar(formula));
         }
-        var columns = new List<ColumnInfo>();
-        foreach (var block in blocks)
-        {
-            for (var level = 0; level < block.Levels.Length; level++)
-            {
-                columns.AddRange(block.Levels[level].Select(c => ColumnInfo.Of(c)));
-                if (block.Names.Length > level && block.Names[level] is { } flag)
-                    columns.Add(new ColumnInfo(null, flag, DaxType.Logical));
-            }
-        }
-        columns.AddRange(names.Select((n, i) => new ColumnInfo(null, n, values[i].Type, Format: values[i].Format)));
+        // First all columns, then those that tell the totals, then the formulas (measured).
+        var columns = blocks.SelectMany(b => b.Levels).SelectMany(l => l).Select(c => ColumnInfo.Of(c)).ToList();
+        columns.AddRange(blocks.SelectMany(b => b.Names).Select(n => DaxFunctions.Named(n!, DaxType.Logical, "")));
+        columns.AddRange(names.Select((n, i) => DaxFunctions.Named(n, values[i].Type, values[i].Format)));
         return new SummarizeColumnsNode(b.Distinct(new Schema([.. columns]), call), [.. blocks], [.. filters], values, ignored);
     }
 
@@ -299,12 +292,12 @@ static class Summary
         }
         if (table == null)
             throw new DaxException(DaxError.Meaning, "ADDMISSINGITEMS needs a table.", call.Start, call.Length);
-        foreach (var column in groups)
+        foreach (var column in groups.Concat(all))
         {
             if (table.Schema.Find(column) < 0)
                 throw new DaxException(DaxError.Meaning, $"The table has no column {column}.", call.Start, call.Length);
         }
-        return new AddMissingNode(table, [.. all], [.. groups], [.. filters], [.. subtotals]);
+        return new AddMissingNode(table, [.. all], [.. filters], [.. subtotals]);
     }
 }
 
@@ -390,7 +383,7 @@ sealed class SummarizeNode : TableNode
             return new TableValue(count, columns[..groups.Length], []);
 
         var results = Array.ConvertAll(values, _ => new ModelValue[count]);
-        (frame.Tables[place], frame.Shadows[place]) = (made, filters);
+        frame.Tables[place] = made;
         // The rows of each group, one group's after the other's.
         var starts = new int[count + 1];
         foreach (var group in groupOf)
@@ -490,7 +483,7 @@ sealed class GroupByNode : TableNode
             (lists[groupOf[row]] ??= []).Add(row);
         var firsts = Array.ConvertAll(lists, l => l[0]);
         var columns = Array.ConvertAll(vectors, v => v.Take(firsts));
-        (frame.Tables[place], frame.Shadows[place], frame.Shadows[group]) = (new TableValue(count, columns, []), filters, filters);
+        frame.Tables[place] = new TableValue(count, columns, []);
         var results = Array.ConvertAll(values, _ => new ModelValue[count]);
         for (var g = 0; g < count; g++)
         {
@@ -584,9 +577,10 @@ sealed class SummarizeColumnsNode : TableNode
             }
         }
         var cells = Cells.Of([.. columns], context, frame.Run);
-        var block = Block.Of(frame, context, [.. cells.Codes.Select((codes, i) => new Key(columns[i], codes))], cells.Count);
+        // ALLSELECTED goes back to what the filters outside say of the columns.
+        var block = Block.Of(frame, context, [.. cells.Codes.Select((codes, i) => new Key(columns[i], codes) { Shadow = Outside(columns[i]) })], cells.Count);
         var results = Array.ConvertAll(values, v => v.Values(block));
-        // Rows where every formula gives a blank are left out; without formulas all stay.
+        // Rows where every formula gives a blank are left out; without formulas, or with none but those of IGNORE, all stay (measured).
         var kept = new List<int>(cells.Count);
         var asked = Enumerable.Range(0, values.Length).Where(i => !ignored[i]).ToArray();
         for (var row = 0; row < cells.Count; row++)
@@ -594,10 +588,8 @@ sealed class SummarizeColumnsNode : TableNode
             if (asked.Length == 0 || Array.Exists(asked, i => !results[i][row].IsBlank))
                 kept.Add(row);
         }
-        if (asked.Length == 0 && values.Length > 0 && ignored.Length > 0)
-            kept.Clear();
         int[] places = [.. kept];
-        var made = new List<Vector>();
+        var (made, flags) = (new List<Vector>(), new List<Vector>());
         var next = 0;
         for (var i = 0; i < blocks.Length; i++)
         {
@@ -614,9 +606,11 @@ sealed class SummarizeColumnsNode : TableNode
                     made.Add(new CodeVector(column, Array.ConvertAll(places, p => codes[p])));
                 }
                 if (blocks[i].Names.Length > level)
-                    made.Add(new ConstantVector(ModelValue.Of(level >= depth[i])));
+                    flags.Add(new ConstantVector(ModelValue.Of(level >= depth[i])));
             }
         }
+        made.AddRange(flags);
+        Shadow Outside(ColumnStore column) => new(() => [.. context.Filters.Select(f => f.Only(new ColumnSet().Add(column))).OfType<ContextFilter>()]);
         foreach (var result in results)
             made.Add(new ValueVector(Array.ConvertAll(places, p => result[p])));
         return new TableValue(places.Length, [.. made], []);
@@ -667,17 +661,20 @@ sealed class Cells(int[][] codes, int count)
     }
 }
 
-/// <summary>ADDMISSINGITEMS: to a table from SUMMARIZECOLUMNS the combinations of its columns that had no value.</summary>
+/// <summary>
+/// ADDMISSINGITEMS: to a table from SUMMARIZECOLUMNS the combinations of the columns shown whole that it does not have; the other columns of such a
+/// row are blank (measured).
+/// </summary>
 sealed class AddMissingNode : TableNode
 {
     readonly TableNode table;
-    readonly ColumnStore[] all, groups;
+    readonly ColumnStore[] all;
     readonly FilterArgument[] filters;
     readonly (ColumnStore[] Columns, string Name)[] subtotals;
 
-    public AddMissingNode(TableNode table, ColumnStore[] all, ColumnStore[] groups, FilterArgument[] filters, (ColumnStore[] Columns, string Name)[] subtotals) : base(table.Schema)
+    public AddMissingNode(TableNode table, ColumnStore[] all, FilterArgument[] filters, (ColumnStore[] Columns, string Name)[] subtotals) : base(table.Schema)
     {
-        (this.table, this.all, this.groups, this.filters, this.subtotals) = (Uses(table), all, groups, filters, subtotals);
+        (this.table, this.all, this.filters, this.subtotals) = (Uses(table), all, filters, subtotals);
         foreach (var filter in filters)
             Uses(filter);
         UsesFilters = true;
@@ -690,19 +687,18 @@ sealed class AddMissingNode : TableNode
         foreach (var filter in filters)
             filter.AddTo(parts, frame, context);
         var filtered = parts.Apply(context);
-        var places = Array.ConvertAll(groups, g => table.Schema.Find(g));
+        var places = Array.ConvertAll(all, g => table.Schema.Find(g));
         var known = new HashSet<ModelValue[]>(new RowComparer(frame.Run.Collation));
         for (var row = 0; row < rows.Count; row++)
         {
             if (!IsTotal(rows, row))
                 known.Add(Array.ConvertAll(places, p => rows.Columns[p][row]));
         }
-        // Items of columns that are not to be shown whole appear only as the table has them.
-        var cells = Cells.Of(groups, filtered, frame.Run);
+        var cells = Cells.Of(all, filtered, frame.Run);
         var missing = new List<int>();
         for (var row = 0; row < cells.Count; row++)
         {
-            if (!known.Contains(groups.Select((g, i) => g.Values[cells.Codes[i][row]]).ToArray()) && Shown(cells, row, rows, places))
+            if (!known.Contains(all.Select((g, i) => g.Values[cells.Codes[i][row]]).ToArray()))
                 missing.Add(row);
         }
         if (missing.Count == 0)
@@ -711,7 +707,7 @@ sealed class AddMissingNode : TableNode
         for (var c = 0; c < columns.Length; c++)
         {
             var group = Array.IndexOf(places, c);
-            columns[c] = group >= 0 ? new CodeVector(groups[group], [.. missing.Select(m => cells.Codes[group][m])])
+            columns[c] = group >= 0 ? new CodeVector(all[group], [.. missing.Select(m => cells.Codes[group][m])])
                 : new ConstantVector(Array.Exists(subtotals, s => DataModel.Same(s.Name, Schema.Columns[c].Name)) ? ModelValue.Of(false) : default);
         }
         return GenerateNode.Joined(Schema, [rows, new TableValue(missing.Count, columns, [])]);
@@ -723,20 +719,6 @@ sealed class AddMissingNode : TableNode
         {
             var at = Array.FindIndex(Schema.Columns, c => DataModel.Same(c.Name, name));
             if (at >= 0 && rows.Columns[at][row].Logical)
-                return true;
-        }
-        return false;
-    }
-
-    /// <summary>Whether the values of the columns that are not shown whole are there in the table.</summary>
-    bool Shown(Cells cells, int row, TableValue rows, int[] places)
-    {
-        var kept = Enumerable.Range(0, groups.Length).Where(i => !all.Contains(groups[i])).ToArray();
-        if (kept.Length == 0)
-            return true;
-        for (var r = 0; r < rows.Count; r++)
-        {
-            if (Array.TrueForAll(kept, i => rows.Columns[places[i]] is var vector && (vector.Source == groups[i] ? vector.Code(r) : groups[i].Find(vector[r])) == cells.Codes[i][row]))
                 return true;
         }
         return false;

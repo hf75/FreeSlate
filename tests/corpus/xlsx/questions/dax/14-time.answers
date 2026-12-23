@@ -77,3 +77,47 @@ MEASURE Sales[X] = [Total] ? CALCULATETABLE(STARTOFMONTH(Dates[Date]), Dates[Dat
 MEASURE Sales[X] = [Total] ? CALCULATETABLE(ENDOFMONTH(Dates[Date]), Dates[Date]=DATE(2023,5,9))	{Dates[Date]:date} 2023-05-31
 MEASURE Sales[X] = [Total] ? STARTOFYEAR(Dates[Date])	{Dates[Date]:date} 2022-01-01
 MEASURE Sales[X] = [Total] ? ENDOFYEAR(Dates[Date])	{Dates[Date]:date} 2024-12-31
+MEASURE Sales[X] = [Total] ? FIRSTDATE(Dates[Date])	{Dates[Date]:date} 2022-01-01
+MEASURE Sales[X] = [Total] ? LASTDATE(Dates[Date])	{Dates[Date]:date} 2024-12-31
+MEASURE Sales[X] = [Total] = FIRSTDATE(Dates[Date])	date 2022-01-01
+MEASURE Sales[X] = [Total] = LASTDATE(Dates[Date])	date 2024-12-31
+MEASURE Sales[X] = [Total] = CALCULATE(FIRSTDATE(Dates[Date]), Dates[Year]=2023)	date 2023-01-01
+MEASURE Sales[X] = [Total] = CALCULATE([Total], LASTDATE(Dates[Date]))	currency ~
+MEASURE Sales[X] = [Total] = CALCULATE([Total], FIRSTDATE(Sales[OrderDate]))	currency 5.75
+MEASURE Sales[X] = [Total] ? FIRSTDATE(Sales[OrderDate])	{Sales[OrderDate]:date} 2021-12-24
+MEASURE Sales[X] = [Total] ? LASTDATE(Sales[OrderDate])	{Sales[OrderDate]:date} 2024-11-05
+MEASURE Sales[X] = [Total] ? CALCULATETABLE(FIRSTDATE(Dates[Date]), Sales[Qty]=1)	{Dates[Date]:date} 2022-01-01
+MEASURE Sales[X] = [Total] ? DATESBETWEEN(Dates[Date], DATE(2023,5,30), DATE(2023,6,2))	{Dates[Date]:date} 2023-05-30 | 2023-05-31 | 2023-06-01 | 2023-06-02
+MEASURE Sales[X] = [Total] ? DATESBETWEEN(Dates[Date], DATE(2023,6,2), DATE(2023,5,30))	{Dates[Date]:date}
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESBETWEEN(Dates[Date], BLANK(), DATE(2022,1,10)))	whole 10
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESBETWEEN(Dates[Date], DATE(2024,12,1), BLANK()))	whole 31
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESBETWEEN(Dates[Date], BLANK(), BLANK()))	whole 1096
+MEASURE Sales[X] = [Total] = CALCULATE(COUNTROWS(DATESBETWEEN(Dates[Date], DATE(2023,5,30), DATE(2023,6,2))), Dates[Year]=2022)	whole 4
+MEASURE Sales[X] = [Total] ? DATESINPERIOD(Dates[Date], DATE(2023,5,30), 3, DAY)	{Dates[Date]:date} 2023-05-30 | 2023-05-31 | 2023-06-01
+MEASURE Sales[X] = [Total] ? DATESINPERIOD(Dates[Date], DATE(2023,5,30), -3, DAY)	{Dates[Date]:date} 2023-05-28 | 2023-05-29 | 2023-05-30
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2023,5,31), 1, MONTH))	whole 30
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2023,5,31), -1, MONTH))	whole 31
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2023,2,28), 1, MONTH))	whole 31
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2023,2,28), -1, MONTH))	whole 28
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2023,5,31), 1, QUARTER))	whole 92
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2023,5,31), -1, YEAR))	whole 365
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2021,12,30), 5, DAY))	whole 3
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], BLANK(), 5, DAY))	whole ~
+MEASURE Sales[X] = [Total] = COUNTROWS(DATESINPERIOD(Dates[Date], DATE(2023,5,31), 0, DAY))	whole ~
+MEASURE Sales[X] = [Total] = MINX(DATESINPERIOD(Dates[Date], DATE(2023,3,31), -1, MONTH), Dates[Date])	date 2023-03-01
+MEASURE Sales[X] = [Total] = MAXX(DATESINPERIOD(Dates[Date], DATE(2023,1,31), 1, MONTH), Dates[Date])	date 2023-02-27
+MEASURE Sales[X] = [Total] = CALCULATE([Total], DATESYTD(Dates[Date]), Dates[Year]=2023)	currency ~
+MEASURE Sales[X] = [Total] = CALCULATE(CALCULATE([Total], DATESYTD(Dates[Date])), Dates[Year]=2023, Dates[MonthNo]=6)	currency 3160.9
+MEASURE Sales[X] = [Total] = CALCULATE(CALCULATE([Total], FILTER(ALL(Dates[Date]), Dates[Date]<=DATE(2023,6,30))), Dates[Year]=2023)	currency 6105.75
+MEASURE Sales[X] = [Total] = CALCULATE(CALCULATE([Total], FILTER(ALL(Dates[Date]), Dates[Date]<=DATE(2023,6,30))), Dates[Year]=2023, Dates[Quarter]="Q1")	currency 6105.75
+MEASURE Sales[X] = [Total] = CALCULATE(CALCULATE([Total], Dates[Date]<=DATE(2023,6,30)), Dates[Year]=2023, Dates[Quarter]="Q1")	currency 6105.75
+MEASURE Sales[X] = [Total] = CALCULATE(CALCULATE([Total], Dates[Date]<=DATE(2023,6,30)), Dates[Quarter]="Q1")	currency 6105.75
+MEASURE Sales[X] = [Total] = CALCULATE(CALCULATE([Total], TREATAS({DATE(2023,6,30)},Dates[Date])), Dates[Quarter]="Q1")	currency ~
+MEASURE Sales[X] = [Total] = CALCULATE(CALCULATE([Total], DATESYTD(Sales[OrderDate])), Sales[OrderDate]>=DATE(2023,5,1))	currency 7110.75
+MEASURE Sales[X] = [Total] ? CALCULATETABLE(DATESMTD(Sales[OrderDate]), Sales[OrderDate]<DATE(2023,5,20))	{Sales[OrderDate]:date} 2023-05-02 | 2023-05-06 | 2023-05-09
+MEASURE Sales[X] = [Total] ? CALCULATETABLE(DATEADD(Sales[OrderDate], 1, DAY), Sales[OrderDate]<DATE(2022,3,20))	{Sales[OrderDate]:date} 2022-01-06 | 2022-01-14 | 2022-02-04 | 2022-02-06 | 2022-02-09 | 2022-02-12 | 2022-02-25 | 2022-03-18
+MEASURE Sales[X] = [Total] = FIRSTDATE({DATE(2024,1,1),DATE(2023,1,1)})	error formula
+MEASURE Sales[X] = [Total] ? SAMEPERIODLASTYEAR(FILTER(ALL(Dates[Date]), Dates[Date]>=DATE(2024,5,1) && Dates[Date]<=DATE(2024,5,3)))	{Dates[Date]:date} 2023-05-01 | 2023-05-02 | 2023-05-03
+MEASURE Sales[X] = [Total] ? DATEADD(FILTER(ALL(Dates[Date]), Dates[Date]>=DATE(2024,5,1) && Dates[Date]<=DATE(2024,5,3)), 1, MONTH)	{Dates[Date]:date} 2024-06-01 | 2024-06-02 | 2024-06-03
+MEASURE Sales[X] = [Total] ? DATESMTD(LASTDATE(Sales[OrderDate]))	{Sales[OrderDate]:date} 2024-11-02 | 2024-11-05
+MEASURE Sales[X] = [Total] ? ADDCOLUMNS(FILTER(VALUES(Dates[Date]), Dates[Date]>=DATE(2024,5,1) && Dates[Date]<=DATE(2024,5,3)), "p", PREVIOUSDAY(Dates[Date]), "a", CALCULATE(MAX(Dates[Date]), DATEADD(Dates[Date],-1,MONTH)), "e", ENDOFMONTH(Dates[Date]), "s", STARTOFMONTH(Dates[Date]), "l", LASTDATE(Dates[Date]))	{Dates[Date]:date, [p]:date, [a]:date, [e]:date, [s]:date, [l]:date} 2024-05-01; 2024-04-30; 2024-04-01; 2024-05-31; 2024-05-01; 2024-05-01 | 2024-05-02; 2024-05-01; 2024-04-02; 2024-05-31; 2024-05-01; 2024-05-02 | 2024-05-03; 2024-05-02; 2024-04-03; 2024-05-31; 2024-05-01; 2024-05-03

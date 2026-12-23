@@ -115,7 +115,7 @@ public static class DaxExcel
                 for (var i = 0; i < count; i++)
                     asked[i].Answers[DaxQuestions.Key(asked[i].Question)] = found[i];
             }
-            catch (Exception e) when (e is System.Runtime.InteropServices.COMException or System.Reflection.TargetInvocationException or ArgumentException)
+            catch (Exception e) when (IsRefused(e) || e is ArgumentException)
             {
                 // One of them is an error, and with it all: half of them, and the other half.
                 Several(first, count / 2, head);
@@ -173,7 +173,7 @@ public static class DaxExcel
         {
             return "unreadable";
         }
-        catch (Exception e) when (e is System.Runtime.InteropServices.COMException or System.Reflection.TargetInvocationException)
+        catch (Exception e) when (IsRefused(e))
         {
             if (question.Text.StartsWith('!'))
                 return "error";
@@ -188,11 +188,20 @@ public static class DaxExcel
                 Table(connection, question.Query[..evaluate] + $"EVALUATE ROW(\"v\", ISERROR({test}\n))", true);
                 return "error value";
             }
-            catch (Exception f) when (f is System.Runtime.InteropServices.COMException or System.Reflection.TargetInvocationException)
+            catch (Exception f) when (IsRefused(f))
             {
                 return "error formula";
             }
         }
+    }
+
+    /// <summary>Whether Excel answered with an error; otherwise it is gone, as after DETAILROWS of a measure without such rows.</summary>
+    static bool IsRefused(Exception e)
+    {
+        while (e is System.Reflection.TargetInvocationException { InnerException: { } inner })
+            e = inner;
+        // RPC_S_SERVER_UNAVAILABLE, RPC_S_CALL_FAILED, RPC_E_DISCONNECTED.
+        return e is System.Runtime.InteropServices.COMException && (uint)e.HResult is not (0x800706BA or 0x800706BE or 0x80010108);
     }
 
     static dynamic Build(ExcelSession session, DaxBook book)

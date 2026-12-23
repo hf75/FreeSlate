@@ -11,11 +11,6 @@ sealed class FilterContext
     public readonly Switches? Switches;
     readonly RowSet?[] visible;
 
-    /// <summary>
-    /// What ALLSELECTED goes back to: the filters under which the rows were found that have become filters here; null where there were none.
-    /// </summary>
-    public FilterContext? Shadow { get; private set; }
-
     Dictionary<Body, ModelValue>? measures;
 
     /// <summary>The value of a measure, where it was asked before under these filters.</summary>
@@ -26,13 +21,6 @@ sealed class FilterContext
     }
 
     public void Keep(Body measure, ModelValue value) => (measures ??= [])[measure] = value;
-
-    /// <summary>The same filters, made of rows that were found under others.</summary>
-    public FilterContext Within(FilterContext shadow)
-    {
-        Shadow = shadow;
-        return this;
-    }
 
     public FilterContext(ModelStore store, ContextFilter[] filters, Switches? switches)
     {
@@ -66,10 +54,10 @@ sealed class FilterContext
         filters.AddRange(added);
         if (kept != null)
             filters.AddRange(kept);
-        return new FilterContext(Store, [.. filters], Switches) { Shadow = Shadow };
+        return new FilterContext(Store, [.. filters], Switches);
     }
 
-    public FilterContext With(Switches? switches) => ReferenceEquals(switches, Switches) ? this : new FilterContext(Store, Filters, switches) { Shadow = Shadow };
+    public FilterContext With(Switches? switches) => ReferenceEquals(switches, Switches) ? this : new FilterContext(Store, Filters, switches);
 
     /// <summary>The rows of a table that are left to see.</summary>
     public RowSet Visible(TableStore table) => visible[table.Index] ??= See(table, null);

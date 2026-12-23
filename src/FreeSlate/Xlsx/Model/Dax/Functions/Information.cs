@@ -42,6 +42,8 @@ static partial class DaxFunctions
 
     static SeenNode Filtered(Binder b, CallSyntax call, Seen what)
     {
+        // A whole table is asked about by newer engines only.
+        b.Program.Newer |= call.Arguments[0] is NameSyntax { Column: null };
         if (call.Arguments[0] is NameSyntax { Column: null } name)
             return b.Table(name) is ModelTableNode table ? new SeenNode(what, null, table.Table) : throw Binder.Wrong($"{call.Name} needs a column or a table of the model.", name);
         return new SeenNode(what, b.Column(call.Arguments[0], call.Name), null);

@@ -312,12 +312,11 @@ sealed class CountAggregation(Counted counted, bool several = false) : Aggregati
     {
         var (codes, list, width) = (column.Codes, rows.List, column.Values.Length);
         var first = counted == Counted.DifferentValues ? 1 : 0;
-        // The row for keys without partner has a blank of its own.
+        // The row for keys without partner does not count, as it does in COUNTROWS(VALUES(…)) (measured).
         if (groups.IsEmpty)
         {
-            counts[0] = ValuesNode.Codes(column, rows, true).Length;
-            if (first == 1 && counts[0] > 0 && ValuesNode.Codes(column, rows, true).Contains(0))
-                counts[0]--;
+            var there = ValuesNode.Codes(column, rows, false);
+            counts[0] = there.Length - (first == 1 && there.Contains(0) ? 1 : 0);
             return;
         }
         if ((long)width * counts.Length <= Math.Max(1 << 20, 16L * rows.Count))

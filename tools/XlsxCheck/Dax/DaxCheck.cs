@@ -51,7 +51,10 @@ public static class DaxCheck
                 counts[(int)verdict]++;
                 lines[$"{name}: {key}"] = verdict == Verdict.Other ? $"otherwise {Shortened(got)}" : "ok";
                 if (list && verdict == Verdict.Other)
-                    Console.WriteLine($"{name} {question.Line}: {Shortened(question.Text)}\n    Excel  {Shortened(wanted)}\n    engine {Shortened(got)}{(reason.Length > 0 ? "   " + reason : "")}");
+                {
+                    var (excel, engine) = Difference(wanted, got);
+                    Console.WriteLine($"{name} {question.Line}: {Shortened(question.Text)}\n    Excel  {Shortened(excel)}\n    engine {Shortened(engine)}{(reason.Length > 0 ? "   " + reason : "")}");
+                }
             }
             for (var i = 0; i < counts.Length; i++)
                 totals[i] += counts[i];
@@ -63,7 +66,24 @@ public static class DaxCheck
         return totals[3] == 0 ? 0 : 2;
     }
 
-    static string Shortened(string text) => text.Length <= 320 ? text : text[..320] + "…";
+    static string Shortened(string text) => text.Length <= 480 ? text : text[..480] + "…";
+
+    /// <summary>Of two tables with the same columns the rows that only one of them has.</summary>
+    static (string Excel, string Engine) Difference(string wanted, string got)
+    {
+        if (!wanted.StartsWith('{') || !got.StartsWith('{'))
+            return (wanted, got);
+        var (a, b) = (DaxAnswer.Parse(wanted), DaxAnswer.Parse(got));
+        if (!a.Columns.SequenceEqual(b.Columns))
+            return (wanted, got);
+        return ($"{a.Count} rows, only here {Only(a.Rows, b.Rows)}", $"{b.Count} rows, only here {Only(b.Rows, a.Rows)}");
+
+        static string Only(List<string[]> rows, List<string[]> others)
+        {
+            var left = others.GroupBy(r => string.Join("; ", r)).ToDictionary(g => g.Key, g => g.Count());
+            return string.Join(" | ", rows.Select(r => string.Join("; ", r)).Where(r => !(left.TryGetValue(r, out var n) && n > 0 && (left[r] = n - 1) >= 0)));
+        }
+    }
 
     static string Ask(DataModel model, DaxQuestion question, out bool newer, out string reason)
     {

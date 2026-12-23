@@ -17,7 +17,7 @@ static partial class DaxFunctions
         all.Table("ROW", "s name, a expression, ...2", (b, call) =>
         {
             var (names, values) = Named(b, call.Arguments, null, out _);
-            return new RowNode(b.Distinct(new Schema([.. names.Select((n, i) => new ColumnInfo(null, n, values[i].Type, Format: values[i].Format))]), call), values);
+            return new RowNode(b.Distinct(new Schema([.. names.Select((n, i) => Named(n, values[i].Type, values[i].Format))]), call), values);
         });
         all.Table("CROSSJOIN", "a table, a other, ...", (b, call) =>
         {
@@ -90,6 +90,8 @@ static partial class DaxFunctions
         all.Special("ISEMPTY", "a table", (b, call) => new IsEmptyNode(b.Table(call.Arguments[0]!)));
         all.Special("RANKX", "a table, a expression, [a value], [a order], [a ties]", (b, call) => RankX(b, call), leavesOut: true);
         all.Special("CONCATENATEX", "a table, a expression, [s delimiter], [a key], [a order], ...2", (b, call) => ConcatenateX(b, call), leavesOut: true);
+        all.Special("ISONORAFTER", "a value, a start, [a order], ...", (b, call) => AfterNode.Of(b, call, true, Ascending), leavesOut: true);
+        all.Special("ISAFTER", "a value, a start, [a order], ...", (b, call) => AfterNode.Of(b, call, false, Ascending), true, true);
         all.Table("FIRSTNONBLANK", "a column, a expression", (b, call) => NonBlank(b, call, false));
         all.Table("LASTNONBLANK", "a column, a expression", (b, call) => NonBlank(b, call, true));
         all.Special("FIRSTNONBLANKVALUE", "a column, a expression", (b, call) => new NonBlankValueNode(NonBlank(b, call, false)), true);
@@ -101,8 +103,8 @@ static partial class DaxFunctions
         value is ColumnNode own && own.Place == place && table.Columns[own.Column] is { Source: { } source }
             ? Named(name, value.Type, value.Format, source) : Named(name, value.Type, value.Format);
 
-    /// <summary>A name may say a table: "Sales[Total]".</summary>
-    static ColumnInfo Named(string name, DaxType type, string format, ColumnStore? source = null)
+    /// <summary>A name may say a table: "Sales[Total]" (measured).</summary>
+    public static ColumnInfo Named(string name, DaxType type, string format, ColumnStore? source = null)
     {
         if (name.Length > 2 && name[^1] == ']' && name.IndexOf('[') is > 0 and var open)
             return new ColumnInfo(name[..open].Trim('\''), name[(open + 1)..^1], type, source, Format: format);
@@ -637,7 +639,60 @@ sealed class ConcatenateXNode : ScalarNode
     }
 }
 
-/// <summary>FIRSTNONBLANK and LASTNONBLANK: the first value of a column, in its order, for which a formula gives something.</summary>
+/// <summary>
+/// ISONORAFTER and ISAFTER: whether a row comes at or behind another in an order of several values, the first that differs telling. A blank stands
+/// before zero (measured).
+/// </summary>
+sealed class AfterNode : ScalarNode
+{
+    readonly (ScalarNode Value, ScalarNode Start, bool Descending)[] keys;
+    readonly bool same;
+
+    AfterNode((ScalarNode, ScalarNode, bool)[] keys, bool same) : base(DaxType.Logical)
+    {
+        (this.keys, this.same) = (keys, same);
+        foreach (var (value, start, _) in keys)
+        {
+            Uses(value);
+            Uses(start);
+        }
+    }
+
+    public static AfterNode Of(Binder b, CallSyntax call, bool same, Func<Binder, Syntax, bool> ascending)
+    {
+        var keys = new List<(ScalarNode, ScalarNode, bool)>();
+        for (var i = 0; i < call.Arguments.Length;)
+        {
+            if (i + 1 >= call.Arguments.Length || call.Arguments[i] is not { } value || call.Arguments[i + 1] is not { } start)
+                throw new DaxException(DaxError.Meaning, $"{call.Name} takes a value, where the order starts and perhaps ASC or DESC, one after the other.", call.Start, call.Length);
+            var (one, other) = (b.Scalar(value), b.Scalar(start));
+            if (!Comparison.Fits(one.Type, other.Type))
+                throw Binder.Wrong($"A {other.Type.Called()} is no place in an order of values of the type {one.Type.Called()}.", start);
+            i += 2;
+            var descending = false;
+            if (i < call.Arguments.Length && (call.Arguments[i] == null || b.Word(call.Arguments[i]) is "ASC" or "DESC"))
+                descending = call.Arguments[i++] is { } order && !ascending(b, order);
+            keys.Add((one, other, descending));
+        }
+        return new AfterNode([.. keys], same);
+    }
+
+    public override ModelValue Evaluate(Frame frame, FilterContext filters)
+    {
+        foreach (var (value, start, descending) in keys)
+        {
+            var by = frame.Run.Collation.Compare(value.Evaluate(frame, filters), start.Evaluate(frame, filters));
+            if (by != 0)
+                return ModelValue.Of(descending ? by < 0 : by > 0);
+        }
+        return ModelValue.Of(same);
+    }
+}
+
+/// <summary>
+/// FIRSTNONBLANK and LASTNONBLANK: the first value of a column, in its order, for which a formula gives something. A blank among the values is none
+/// (measured: FIRSTNONBLANK(Products[Color], 1) is "Black" where a product has no color).
+/// </summary>
 sealed class NonBlankNode : TableNode
 {
     readonly TableNode table;
@@ -664,7 +719,7 @@ sealed class NonBlankNode : TableNode
         var (column, best) = (rows.Columns[0], -1);
         for (var row = 0; row < rows.Count; row++)
         {
-            if (values[row].IsBlank)
+            if (values[row].IsBlank || column[row].IsBlank)
                 continue;
             if (best < 0 || frame.Run.Collation.Compare(column[row], column[best]) is var order && (last ? order > 0 : order < 0))
                 best = row;

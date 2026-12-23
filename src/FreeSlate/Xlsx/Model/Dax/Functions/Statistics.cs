@@ -47,10 +47,8 @@ static partial class DaxFunctions
         {
             var column = b.Column(call.Arguments[1], "RANK.EQ");
             var value = b.Scalar(call.Arguments[0]!);
-            if (!column.Type.IsNumber())
-                throw Binder.Wrong("RANK.EQ needs a column of numbers.", call.Arguments[1]!);
             if (!Comparison.Fits(value.Type, column.Type))
-                throw Binder.Wrong($"A {value.Type.Called()} has no place among numbers.", call.Arguments[0]!);
+                throw Binder.Wrong($"A {value.Type.Called()} has no place among values of the type {column.Type.Called()}.", call.Arguments[0]!);
             return new RankEqualNode(value, column, call.Arguments.Length < 3 || !Ascending(b, call.Arguments[2]!));
         });
 
@@ -310,7 +308,7 @@ sealed class ShareNode : ScalarNode
     }
 }
 
-/// <summary>RANK.EQ: the place of a value among those left to see in a column; one that is not there has none.</summary>
+/// <summary>RANK.EQ: the place of a value among those left to see in a column; one that is not there has none, nor has a blank (measured).</summary>
 sealed class RankEqualNode : ScalarNode
 {
     readonly ScalarNode value;
@@ -326,14 +324,16 @@ sealed class RankEqualNode : ScalarNode
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
         var wanted = value.Evaluate(frame, filters);
+        if (wanted.IsBlank)
+            return default;
         var rows = filters.Visible(column.Table);
-        var (number, before, there) = (wanted.Number, 0L, false);
+        var (before, there) = (0L, false);
         for (var i = 0; i < rows.Count; i++)
         {
             var other = column.Value(rows[i]);
-            if (other.IsBlank != wanted.IsBlank && (other.IsBlank || wanted.IsBlank))
+            if (other.IsBlank)
                 continue;
-            var order = other.Number.CompareTo(number);
+            var order = frame.Run.Collation.Compare(other, wanted);
             there |= order == 0;
             if (descending ? order > 0 : order < 0)
                 before++;
