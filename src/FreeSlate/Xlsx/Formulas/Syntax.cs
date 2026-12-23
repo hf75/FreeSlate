@@ -20,6 +20,9 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     /// </summary>
     public readonly Culture? Culture = culture;
 
+    /// <summary>Whether a word is one the notation has, in capital or small letters (those of the culture's language).</summary>
+    public bool Same(ReadOnlySpan<char> typed, string word) => Culture?.Language.Same(typed, word) ?? typed.Equals(word, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The notation of the file.</summary>
     public static readonly Syntax File = new(',', '.', ';', ',');
 
