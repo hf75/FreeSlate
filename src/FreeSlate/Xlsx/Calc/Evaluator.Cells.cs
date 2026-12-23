@@ -136,38 +136,6 @@ sealed partial class Evaluator
     /// single column the cell in the formula's row, of a single row the cell in the formula's column, of a block the
     /// cell in both; #VALUE! where the formula's row or column does not cross the range.
     /// </summary>
-    /// <summary>
-    /// A range of another workbook, whose values the file keeps as an array, cut to one cell as a range of this
-    /// workbook is: [1]Data!B:B in a formula of the older kind in row 3 is [1]Data!B3.
-    /// </summary>
-    Value Cut(RefNode node, ArrayValue values)
-    {
-        var range = node.Resolve(Row, Column);
-        int row, column;
-        if (range.IsSingleCell)
-            (row, column) = (range.Row, range.Column);
-        else if (range.Column == range.LastColumn)
-        {
-            if (Row < range.Row || Row > range.LastRow)
-                return Value.BadValue;
-            (row, column) = (Row, range.Column);
-        }
-        else if (range.Row == range.LastRow)
-        {
-            if (Column < range.Column || Column > range.LastColumn)
-                return Value.BadValue;
-            (row, column) = (range.Row, Column);
-        }
-        else
-        {
-            if (!range.Contains(Row, Column))
-                return Value.BadValue;
-            (row, column) = (Row, Column);
-        }
-        (row, column) = (row - range.Row, column - range.Column);
-        return row < values.Rows && column < values.Columns ? values[row, column] : Value.BadValue;
-    }
-
     public Value Intersect(Reference reference)
     {
         if (reference.Next != null)
@@ -292,7 +260,7 @@ sealed partial class Evaluator
                     return false;
                 continue;
             }
-            var sheets = Book.Sheets;
+            var sheets = area.Sheet.Workbook.Sheets;
             var (first, last) = (area.Sheet.Index, area.LastSheet.Index);
             for (var s = Math.Min(first, last); s <= Math.Max(first, last); s++)
             {
@@ -336,8 +304,12 @@ sealed partial class Evaluator
                         continue;
                     }
                 }
-                if (row.Cells[i].Kind != ValueKind.Empty && !visit(ref state, Calc.Seen(in row.Cells[i])))
-                    return false;
+                if (row.Cells[i].Kind != ValueKind.Empty)
+                {
+                    var value = Calc.Seen(in row.Cells[i]);
+                    if (!visit(ref state, cellsCount ? Counted(value) : value))
+                        return false;
+                }
                 i++;
             }
         }
@@ -374,6 +346,9 @@ sealed partial class Evaluator
 
         /// <summary>The numbers are gathered to be put in order (MEDIAN, LARGE): among the items of an array there is no place for a range.</summary>
         Listed = 8,
+
+        /// <summary>Of the texts and logical values <see cref="All"/> counts those in arrays do not count.</summary>
+        NotItems = 16,
     }
 
     struct Walk<T>
@@ -418,20 +393,21 @@ sealed partial class Evaluator
                 walk.Take(ref walk.State, value.Number);
                 return true;
             case Kind.Logical:
-                if (direct || (walk.How & Counting.All) != 0)
+                if (direct || itemsCount || (walk.How & (Counting.All | Counting.NotItems)) == Counting.All)
                     walk.Take(ref walk.State, value.Number);
                 return true;
             case Kind.Text:
                 if (direct)
                 {
-                    if (!Calc.TryNumber(value.Text, out var number))
+                    var number = 0.0;
+                    if (!Lotus && !Calc.TryNumber(value.Text, out number))
                     {
                         walk.Failure = Value.BadValue;
                         return false;
                     }
                     walk.Take(ref walk.State, number);
                 }
-                else if ((walk.How & Counting.All) != 0)
+                else if (itemsCount || (walk.How & (Counting.All | Counting.NotItems)) == Counting.All)
                     walk.Take(ref walk.State, 0);
                 return true;
             case Kind.Missing:

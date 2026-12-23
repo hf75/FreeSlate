@@ -10,7 +10,8 @@ namespace FreeSlate.Xlsx.Formulas;
 /// that of the formula's row) and tighter than all that calculates (-A1.Population, A1.Population%).</item>
 /// <item>Without brackets a field's name is a letter or a digit, then letters, digits and underscores (A1.1a, A1.Größe, A1.a_b);
 /// what goes on otherwise is a name as it was before there were fields: A1..Name, A1._a, A1.a? and A1.Name. are #NAME?, and so
-/// is A1.R1C1 (but (A1).R1C1 is a field). So is what stands where only a reference may: ROW(A1.Name), A1.Name:B2 and A1.Name#.
+/// is A1.R1C1 (but (A1).R1C1 is a field). A function's name is one (CHI2.INV in Swedish), before other parentheses a field is
+/// what it is elsewhere (=A1.Name(1) is #VALUE!). So is what stands where only a reference may: ROW(A1.Name), A1.Name:B2 and A1.Name#.
 /// A defined name takes a field in brackets only (Capital.[Name]; Capital.Name is a longer name), the names LET and LAMBDA give
 /// take both.</item>
 /// <item>In brackets an apostrophe stands before each apostrophe and bracket of the name, [Quote''s] and [a'[b]; Excel refuses
@@ -51,8 +52,13 @@ sealed partial class FormulaParser
                 return -1;
         }
         while (i < text.Length && text[i] == '.');
-        return i < text.Length && (IsNameChar(text[i]) || text[i] is '!' or '#' or ':') ? -1 : i;
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '!' or '#' or ':'))
+            return -1;
+        return cell && i < text.Length && text[i] == '(' && IsFunction(WordBefore(position) + text[position..i]) ? -1 : i;
     }
+
+    /// <summary>Whether a word names a function in the language of the formula: CHI2.INV( in Swedish, LOG10.LICZBY.ZESP( in Polish.</summary>
+    bool IsFunction(string word) => syntax.Culture is { } culture && Calc.Functions.Find(culture.EnglishFunction(word)) != null;
 
     /// <summary>Whether a word is a cell where rows and columns are counted, R1C1 (measured: A1.R1C1 is a name).</summary>
     static bool IsCounted(ReadOnlySpan<char> word)

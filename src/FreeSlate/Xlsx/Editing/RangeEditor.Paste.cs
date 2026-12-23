@@ -168,7 +168,9 @@ static partial class RangeEditor
         {
             TableEditor.Grow(target, placed, right: false);
             RangeTables.Settle(book, null, (target, placed), []);
+            book.ReadLinked(target, placed);
         }
+        target.Round(placed);
         Done(book, [target]);
         return placed;
     }

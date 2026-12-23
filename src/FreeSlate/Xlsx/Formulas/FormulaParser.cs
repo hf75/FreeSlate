@@ -25,12 +25,23 @@ sealed partial class FormulaParser
     readonly string text;
     readonly int row, column;
     readonly Syntax syntax;
+
+    /// <summary>
+    /// Whether cells are read as names, but those with a dollar sign and those of a sheet: so Excel reads the whole of a
+    /// formula where LET or LAMBDA gives a name that is a cell's (measured: =LET(x1,1,x1+A1)+B1 is kept as
+    /// LET(_xlpm.x1,1,_xlpm.x1+_xlnm.A1)+_xlnm.B1, and A1 and B1 are names nobody gave).
+    /// </summary>
+    readonly bool cellNames;
+
+    /// <summary>Whether such a name was met.</summary>
+    bool cellGiven;
     int at;
 
-    const int Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10;
+    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
 
-    FormulaParser(string text, int row, int column, Syntax syntax)
+    FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames)
     {
+        this.cellNames = cellNames;
         this.text = text;
         this.row = row;
         this.column = column;
@@ -62,16 +73,19 @@ sealed partial class FormulaParser
 
     /// <summary>Reads a formula written for a cell; the text without the equals sign (one in front is passed over).</summary>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Parse(string text, int row, int column, Syntax? syntax = null)
+    public static ParsedFormula Parse(string text, int row, int column, Syntax? syntax = null) => Parse(text, row, column, syntax ?? Syntax.File, cellNames: false);
+
+    static ParsedFormula Parse(string text, int row, int column, Syntax syntax, bool cellNames)
     {
-        var parser = new FormulaParser(text, row, column, syntax ?? Syntax.File);
+        var parser = new FormulaParser(text, row, column, syntax, cellNames);
         if (text.StartsWith('='))
             parser.at = 1;
-        var root = parser.Expression(0, union: true);
+        parser.dense = syntax is { Lotus: true } && Signed(text);
+        var root = parser.Expression(0, union: !parser.dense);
         var trailing = parser.Whitespace();
         if (parser.at < text.Length)
             throw parser.Error($"Unexpected '{text[parser.at]}'");
-        return new ParsedFormula(root, trailing);
+        return parser.cellGiven ? Parse(text, row, column, syntax, cellNames: true) : new ParsedFormula(root, trailing);
     }
 
     public static ParsedFormula? TryParse(string text, int row, int column, Syntax? syntax = null)
@@ -95,7 +109,7 @@ sealed partial class FormulaParser
         var start = at;
         while (at < text.Length && text[at] is ' ' or '\n' or '\r' or '\t' or '\u00A0')
             at++;
-        return at == start ? "" : text[start..at];
+        return at == start || dense ? "" : text[start..at];
     }
 
     /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep): what is read is walked by code that calls itself.</summary>
@@ -173,7 +187,23 @@ sealed partial class FormulaParser
                     rank = Comparison;
                     (op, length) = at + 1 < text.Length && text[at + 1] == '=' ? (BinaryOp.GreaterEqual, 2) : (BinaryOp.Greater, 1);
                     break;
-                case ':': (op, rank) = (BinaryOp.Range, Range); break;
+                case ':':
+                    // Two cells right beside a colon are an area before anything else is joined: A1:A3 : B2:B3 joins two areas.
+                    (op, rank) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && CellAt(at + 1, out _, out _, out _, out _) >= 0 ? Area : Range);
+                    break;
+                case '.' when syntax.Culture != null && at + 1 < text.Length && text[at + 1] == '.':
+                    (op, rank, length) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && Points(at) ? Area : Range, 2);
+                    break;
+                case '#' when SignedWord(at) is { } word and not "NOT":
+                    // Lotus' own words bind least, one like the other, from left to right.
+                    if (Joined < min)
+                    {
+                        at = mark;
+                        return left;
+                    }
+                    at += word.Length + 2;
+                    left = new FunctionNode(word, [left, Expression(Joined + 1, union)], "") { Space = space };
+                    continue;
                 default:
                     if (c == syntax.Argument && union)
                         (op, rank) = (BinaryOp.Union, Union);
@@ -222,11 +252,15 @@ sealed partial class FormulaParser
             throw Error("The formula ends where a value is expected");
         var c = text[at];
         Node node;
-        if (c is '-' or '+' or '@')
+        if (c == '@' && syntax.Lotus)
+            node = AtFunction();
+        else if (c is '-' or '+' or '@')
         {
             at++;
             node = new UnaryNode(c, Expression(c == '@' ? Intersect : Union, union: false));
         }
+        else if (c == '#' && SignedWord(at) == "NOT")
+            return Negated(space);
         else
             node = Postfixes(Primary());
         node.Space = space;
@@ -238,7 +272,7 @@ sealed partial class FormulaParser
     {
         while (at < text.Length)
         {
-            if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0)
+            if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0 && SignedWord(at) == null)
             {
                 at++;
                 node = new PostfixNode(node, '#', "");
@@ -268,7 +302,7 @@ sealed partial class FormulaParser
             case '{': return Array();
             case '(':
                 at++;
-                var inner = Expression(0, union: true);
+                var inner = Expression(0, union: !dense);
                 var close = Whitespace();
                 // Excel closes a function's parentheses left open where a user types a formula, not these (measured).
                 if (at >= text.Length)
@@ -368,18 +402,21 @@ sealed partial class FormulaParser
     /// <summary>The length of an error value's text at a place, 0 where there is none.</summary>
     int ErrorLength(int position, out CellError error)
     {
+        if (syntax.Culture is { } culture)
+            return culture.Language.ErrorAt(text.AsSpan(position), out error);
         error = default;
         var best = 0;
         foreach (var candidate in CellErrors.All)
         {
-            var name = syntax.Culture?.ErrorText(candidate) ?? candidate.Text();
-            if (name.Length > best && string.Compare(text, position, name, 0, name.Length, StringComparison.OrdinalIgnoreCase) == 0)
+            var name = candidate.Text();
+            if (name.Length > best && position + name.Length <= text.Length && syntax.Same(text.AsSpan(position, name.Length), name))
                 (best, error) = (name.Length, candidate);
         }
         return best;
     }
 
-    ErrorNode ErrorValue()
+    /// <summary>An error value, in an array constant without anything behind it: the point there may be the separator ({#RIF!.1} in Italian).</summary>
+    ErrorNode ErrorValue(bool alone = false)
     {
         var start = at;
         var length = ErrorLength(at, out var error);
@@ -388,7 +425,7 @@ sealed partial class FormulaParser
         at += length;
         var named = at;
         // A reference whose sheet is gone reads #REF!A1: the rest belongs to the lost reference.
-        if (error == CellError.Reference)
+        if (error == CellError.Reference && !alone)
         {
             while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '$' or '_' or '.' || text[at] == ':' && at + 1 < text.Length && (char.IsLetterOrDigit(text[at + 1]) || text[at + 1] == '$')))
                 at++;
@@ -416,7 +453,7 @@ sealed partial class FormulaParser
                 value = Text().Value;
             else if (c == '#')
             {
-                var error = ErrorValue();
+                var error = ErrorValue(alone: true);
                 (value, written) = (error.Value, error.Text);
             }
             else if (c is '-' or '+' || char.IsAsciiDigit(c) || c == syntax.Decimal)
@@ -433,9 +470,9 @@ sealed partial class FormulaParser
                 while (at < text.Length && char.IsLetter(text[at]))
                     at++;
                 var word = text.AsSpan(start, at - start);
-                if (word.Equals(syntax.Culture?.TrueText ?? "TRUE", StringComparison.OrdinalIgnoreCase))
+                if (syntax.Same(word, syntax.Culture?.TrueText ?? "TRUE"))
                     (value, written) = (true, "TRUE");
-                else if (word.Equals(syntax.Culture?.FalseText ?? "FALSE", StringComparison.OrdinalIgnoreCase))
+                else if (syntax.Same(word, syntax.Culture?.FalseText ?? "FALSE"))
                     (value, written) = (false, "FALSE");
                 else
                     throw Error($"'{word}' cannot stand in an array constant");
@@ -555,7 +592,7 @@ sealed partial class FormulaParser
     static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' or '\u30FB' or '\uFF65';
 
     /// <summary>A cell reference at a place: the place behind it, or -1.</summary>
-    int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute)
+    int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute, bool points = true)
     {
         (cellRow, cellColumn, rowAbsolute, columnAbsolute) = (0, 0, false, false);
         var i = position;
@@ -590,7 +627,7 @@ sealed partial class FormulaParser
             return -1;
         cellRow = (int)line - 1;
         // What goes on as a name is a name: A1B, LOG10(, Q1.Sales in a file.
-        if (i < text.Length && (GoesOn(i) || text[i] is '(' or '!'))
+        if (i < text.Length && (GoesOn(i) && !(points && Points(i)) || text[i] is '(' or '!'))
             return -1;
         return i;
     }
@@ -698,10 +735,10 @@ sealed partial class FormulaParser
     /// <summary>What begins with a letter or a dollar sign: a cell, columns, a sheet before its exclamation mark, a function, a table, TRUE or FALSE, a name.</summary>
     Node Word()
     {
-        if (After(null) is { } reference)
+        if (!(cellNames && CellAt(at, out _, out _, out var fixedRow, out var fixedColumn) >= 0 && !fixedRow && !fixedColumn) && After(null) is { } reference)
             return reference;
         if (text[at] == '$')
-            return RowsAt(at, null) ?? throw Error("'$' is not followed by a reference");
+            return (Node?)RowsAt(at, null) ?? FixedName() ?? throw Error("'$' is not followed by a reference");
         var start = at;
         while (at < text.Length && IsNameChar(text[at]))
             at++;
@@ -730,7 +767,9 @@ sealed partial class FormulaParser
                 case '(':
                     at++;
                     var arguments = Arguments(out var close, out var gaps);
-                    return new FunctionNode(Called(word), arguments, close) { Gaps = gaps };
+                    var called = Called(word);
+                    cellGiven |= !cellNames && GivesCell(called, arguments);
+                    return new FunctionNode(called, arguments, close) { Gaps = gaps };
                 case '[' when EndsBeforeField(word):
                     at--;
                     return new NameNode(null, word[..^1]);
@@ -738,11 +777,26 @@ sealed partial class FormulaParser
                     return new TableRefNode(word, Specifier(Brackets()));
             }
         }
-        if (word.Equals(syntax.Culture?.TrueText ?? "TRUE", StringComparison.OrdinalIgnoreCase))
+        if (syntax.Same(word, syntax.Culture?.TrueText ?? "TRUE"))
             return new LogicalNode(true, syntax.Culture == null ? word : "TRUE");
-        if (word.Equals(syntax.Culture?.FalseText ?? "FALSE", StringComparison.OrdinalIgnoreCase))
+        if (syntax.Same(word, syntax.Culture?.FalseText ?? "FALSE"))
             return new LogicalNode(false, syntax.Culture == null ? word : "FALSE");
         return new NameNode(null, word);
+    }
+
+    /// <summary>Whether LET or LAMBDA gives a name that is a cell's: LET(x1,1,x1+1), LAMBDA([x1],1).</summary>
+    static bool GivesCell(string function, Node[] arguments)
+    {
+        var step = function.EndsWith("LET", StringComparison.OrdinalIgnoreCase) ? 2 : function.EndsWith("LAMBDA", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        if (step == 0 || Calc.Functions.Plain(function).Length != (step == 2 ? 3 : 6))
+            return false;
+        for (var i = 0; i < arguments.Length - 1; i += step)
+        {
+            if (arguments[i] is RefNode { Sheet: null, Kind: RefKind.Cell, RowAbsolute1: false, ColumnAbsolute1: false }
+                || arguments[i] is TableRefNode { Table: null or "", Specifier: ['[', .. var inner, ']'] } && CellRef.TryParse(inner, out _))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>A reference at the current place, as it stands alone or after a sheet's exclamation mark: a cell, an area, columns, rows; null for anything else.</summary>
@@ -754,9 +808,10 @@ sealed partial class FormulaParser
             at = end;
             var cell = Cell(cellRow, cellColumn, rowAbsolute, columnAbsolute, sheet);
             // After a sheet the area belongs to it as a whole: Sheet1!A1:B2.
-            if (sheet != null && at < text.Length && text[at] == ':')
+            var join = at < text.Length && text[at] == ':' ? 1 : sheet != null && Points(at) ? 2 : 0;
+            if (sheet != null && join > 0)
             {
-                var second = CellAt(at + 1, out var lastRow, out var lastColumn, out var lastRowAbsolute, out var lastColumnAbsolute);
+                var second = CellAt(at + join, out var lastRow, out var lastColumn, out var lastRowAbsolute, out var lastColumnAbsolute);
                 if (second >= 0)
                 {
                     at = second;
@@ -784,6 +839,11 @@ sealed partial class FormulaParser
             return new ErrorNode(lost.Value, sheet.Text + "!" + lost.Text);
         }
         var start = at;
+        if (at < text.Length && text[at] == '\'' && QuotedName(out var end) is { } between)
+        {
+            at = end;
+            return Between(sheet, between);
+        }
         if (at < text.Length && IsNameStart(text[at]))
         {
             while (at < text.Length && IsNameChar(text[at]))
@@ -799,12 +859,42 @@ sealed partial class FormulaParser
             var arguments = Arguments(out var close, out var gaps);
             return new FunctionNode(sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
         }
+        // A table of another workbook: [1]!Sales[Amount].
+        if (at < text.Length && text[at] == '[')
+            return new TableRefNode(sheet.Text + "!" + name, Specifier(Brackets()));
         return new NameNode(sheet, name);
     }
 
-    /// <summary>A sheet's name between quotes, with the reference after its exclamation mark.</summary>
+    /// <summary>
+    /// A name between apostrophes at the current place of a typed formula, and where it ends: one that would be a cell
+    /// without them, or rows or columns by their numbers in the culture's letters (measured: a name z is shown as ='z' in
+    /// German, what is left of a cell beside a name of LET's that is one too, as =LET(x1;1;x1+'A1')); null for others.
+    /// </summary>
+    string? QuotedName(out int end)
+    {
+        end = text.IndexOf('\'', at + 1) + 1;
+        return syntax.Culture is { } culture && end > at + 2 && (end == text.Length || text[end] is not ('\'' or '!'))
+               && text[(at + 1)..(end - 1)] is var name && culture.NeedsQuotes(name) ? name : null;
+    }
+
+    /// <summary>A name that stood between apostrophes, or a call of the LAMBDA it holds.</summary>
+    Node Between(SheetPrefix? sheet, string name)
+    {
+        if (at >= text.Length || text[at] != '(')
+            return new NameNode(sheet, name) { Quoted = true };
+        at++;
+        var arguments = Arguments(out var close, out var gaps);
+        return new FunctionNode(sheet == null ? name : sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
+    }
+
+    /// <summary>A sheet's name between quotes, with the reference after its exclamation mark; or a name that needs them.</summary>
     Node Quoted()
     {
+        if (QuotedName(out var end) is { } between)
+        {
+            at = end;
+            return Between(null, between);
+        }
         var start = at++;
         var name = new StringBuilder();
         while (true)
@@ -846,6 +936,10 @@ sealed partial class FormulaParser
             ? new SheetPrefix(written, book, name[..colon], name[(colon + 1)..])
             : new SheetPrefix(written, book, name.Length > 0 ? name : null, null);
     }
+
+    /// <summary>The parts of what is written before the exclamation mark of a function's name or of a lost reference, with its quotes.</summary>
+    public static SheetPrefix PrefixOf(string written) =>
+        Prefix(written, written.Length > 1 && written[0] == '\'' && written[^1] == '\'' ? written[1..^1].Replace("''", "'") : written);
 
     /// <summary>The brackets at the current place with all they hold, nested ones too; an apostrophe makes the next character an ordinary one.</summary>
     string Brackets()
@@ -953,15 +1047,6 @@ sealed partial class FormulaParser
         return result.Append(']').ToString();
 
         // A part's word in English; a column's name as it is.
-        static string Word(ReadOnlySpan<char> item, Culture local)
-        {
-            var word = item.Trim(' ');
-            foreach (var (theirs, english) in new[] { (local.TableAll, "#All"), (local.TableData, "#Data"), (local.TableHeaders, "#Headers"), (local.TableTotals, "#Totals"), (local.TableThisRow, "#This Row") })
-            {
-                if (word.Equals(theirs, StringComparison.OrdinalIgnoreCase))
-                    return english;
-            }
-            return item.ToString();
-        }
+        static string Word(ReadOnlySpan<char> item, Culture local) => local.Language.TablePart(item.Trim(' ')) ?? item.ToString();
     }
 }

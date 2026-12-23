@@ -173,6 +173,12 @@ static partial class Functions
         if (a.Absent(index))
             return true;
         var value = a[index];
+        if (a.E.Lotus && value.Kind is Kind.Number or Kind.Logical)
+        {
+            // By the rules of Lotus 1-2-3 a number is no text.
+            a.Fail(Value.BadValue);
+            return false;
+        }
         if (!a.E.ToArray(value, out var array, out var failure))
         {
             a.Fail(failure);
@@ -462,6 +468,8 @@ static partial class Functions
         string text;
         switch (one.Kind)
         {
+            case Kind.Number or Kind.Empty when a.E.Lotus:
+                return Value.BadValue;
             case Kind.Number:
                 // A number is read as the text a formula makes of it, fifteen digits and the workbook's separators
                 // (measured: NUMBERVALUE(1/3) is 0.333333333333333, NUMBERVALUE(1.5, ".") 15, NUMBERVALUE(15, ",", "5") 1).

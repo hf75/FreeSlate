@@ -209,6 +209,8 @@ static partial class Functions
             {
                 Kind.Number => value,
                 Kind.Empty or Kind.Missing => Value.Zero,
+                Kind.Logical when a.E.Lotus => Value.Raw(value.Number),
+                Kind.Text when a.E.Lotus && value.Text.AsSpan().Trim(' ').IsEmpty => Value.Zero,
                 // Blanks around the text do not count here, not even before a date.
                 Kind.Text => a.E.Calc.TryNumber(value.Text.Trim(' '), out var number) ? Value.Raw(number) : Value.BadValue,
                 _ => Value.BadValue,

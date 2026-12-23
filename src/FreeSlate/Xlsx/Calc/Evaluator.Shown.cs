@@ -58,6 +58,13 @@ sealed partial class Evaluator
         return found;
     }
 
+    /// <summary>Whether a part of a plain formula may give several values as it is written, wherever it stands.</summary>
+    public bool MayBeSeveral(Node part)
+    {
+        (given, nested, lifts, root) = (null, false, false, null);
+        return Probe(part);
+    }
+
     /// <summary>
     /// Walks a part standing where a function takes an argument of a class, and marks it where one value is taken
     /// out of it. Says whether what the function is given may be several values.

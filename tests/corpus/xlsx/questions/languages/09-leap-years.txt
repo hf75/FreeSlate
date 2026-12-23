@@ -1,0 +1,13 @@
+# The fifteenth and sixteenth years of the Hijri cycle, blanks between the groups of digits.
+
+# eighth round: the sixteenth years of the Hijri cycle in both calendars; blanks between the groups of a number's digits
+? =TEXT(DATE({1918,1947,1976,2005,2034,2063},SEQUENCE(12,1,3),1),"[$-60401]T/M/JJJJ")
+? =TEXT(DATE({1918,1947,1976,2005,2034,2063},SEQUENCE(12,1,3),1),"[$-170401]T/M/JJJJ")
+? =TEXT(DATE({1917,1946,1975,2004,2033,2062},SEQUENCE(12,1,6),1),"B2T/M/JJJJ")
+? =NUMBERVALUE("1"&UNICHAR({32,160,8239,8201,8194,8195,8199,12288})&"234,5",",",UNICHAR({32;160;8239;8201}))
+? =NUMBERVALUE("1 234,5",","," ")
+? =NUMBERVALUE("1 234 567,5",",",".")
+? =NUMBERVALUE("1"&UNICHAR({160,8239,8201,12288,9})&"234,5",",",".")
+? =VALUE("1"&UNICHAR({32,160,8239,8201})&"234,5")
+? =NUMBERVALUE("1'234,5",",",UNICHAR({39;8217}))
+? =NUMBERVALUE("1"&UNICHAR(8217)&"234,5",",",UNICHAR({39;8217}))

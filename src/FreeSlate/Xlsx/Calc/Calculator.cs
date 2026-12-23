@@ -126,8 +126,8 @@ sealed partial class Calculator
     public Call? Host(string name) => hosted != null && hosted.TryGetValue(name, out var function) ? function : null;
 
     /// <summary>
-    /// A range of another workbook ([1]Sheet1!A1:B2): the values the file keeps of it, as an array. A link to this
-    /// workbook itself ([0]) is an ordinary reference.
+    /// A range of another workbook ([1]Sheet1!A1:B2): among the values the file keeps of it. A link to this workbook
+    /// itself ([0]) is an ordinary reference.
     /// </summary>
     public Value External(Evaluator evaluator, SheetPrefix prefix, RangeRef range)
     {
@@ -136,9 +136,7 @@ sealed partial class Calculator
             var first = prefix.First == null ? null : Book.Sheet(prefix.First);
             return first is { HasCells: true } ? Value.Of(new Reference(first, range)) : Value.BadReference;
         }
-        if (prefix.Last != null)
-            return Value.BadReference;
-        return Book.Links.Values(prefix.Book!, prefix.First, range);
+        return Book.Links.Refer(prefix, range);
     }
 
     /// <summary>A name of another workbook: where it stands for a range, the values the file keeps of that range.</summary>
@@ -149,17 +147,8 @@ sealed partial class Calculator
                 ? evaluator.Eval(own.Root, State.Arrays) : Value.BadName;
         if (Book.Links.Book(prefix.Book!) is not { } other)
             return Value.BadReference;
-        foreach (var (known, _, formula) in other.Names)
-        {
-            if (!string.Equals(known, name, StringComparison.OrdinalIgnoreCase) || formula == null)
-                continue;
-            var text = formula.StartsWith('=') ? formula[1..] : formula;
-            if (FormulaParser.TryParse(text, 0, 0) is { Root: RefNode { Sheet: { Book: null, First: { } sheet, Last: null } } reference })
-                return Book.Links.Values(prefix.Book!, sheet, reference.Resolve(0, 0));
-            break;
-        }
-        // What the name stands for is not kept in this file.
-        return evaluator.NotAvailable("a name of another workbook");
+        // What another program gives while it runs: the cell keeps what the file says.
+        return other.Kind != LinkSourceKind.Workbook ? evaluator.NotAvailable("a value of another program") : Book.Links.Named(other, prefix, name);
     }
 
     /// <summary>Whether there is room on the stack for another level of functions calling functions.</summary>
@@ -253,7 +242,11 @@ sealed partial class Calculator
     void MarkAll()
     {
         if (Stale)
+        {
             dependencies = null;
+            // Nor is it known what the data tables read of the changes.
+            tabled.Clear();
+        }
         Learn();
         waiting.Clear();
         Hid = false;
@@ -267,9 +260,13 @@ sealed partial class Calculator
         (marked, Stale, looped) = (true, false, null);
     }
 
-    /// <summary>Calculates every formula of the workbook anew, and then its data tables.</summary>
-    public void CalculateAll()
+    /// <summary>Whether the workbook, or a part of it, was calculated since it was opened.</summary>
+    public bool HasCalculated;
+
+    /// <summary>Calculates every formula of the workbook anew, and then its data tables unless those are to stay as they are.</summary>
+    public void CalculateAll(bool tables = true)
     {
+        HasCalculated = true;
         (Calculated, Changed, Kept, Faults, Circular, Iterated) = (0, 0, 0, 0, 0, null);
         Now = Book.Clock?.Invoke() ?? DateTime.Now;
         settled = false;
@@ -280,7 +277,12 @@ sealed partial class Calculator
             Pass();
             circles = looped is { Count: > 0 };
             Loops();
-            Tables();
+            if (tables)
+            {
+                Tables();
+                foreach (var sheet in Book.Sheets.Where(HasTables))
+                    Tabled(sheet, true);
+            }
             settled = true;
         }
         finally
@@ -350,7 +352,7 @@ sealed partial class Calculator
             {
                 var had = changed;
                 foreach (var (sheet, table) in tables)
-                    changed += Table(sheet, table);
+                    changed += Fill(sheet, table, Results(sheet, table));
                 Pass();
                 if (changed == had)
                     break;
@@ -365,10 +367,10 @@ sealed partial class Calculator
     }
 
     /// <summary>
-    /// One data table: its results, each with the workbook calculated anew from its input cells; #REF! throughout where
-    /// an input cell was deleted (measured). How many of its cells changed.
+    /// The results of a data table, row by row, each with the workbook calculated anew from its input cells, or its sheet
+    /// where that is calculated alone; #REF! throughout where an input cell was deleted (measured).
     /// </summary>
-    int Table(Worksheet sheet, DataTable table)
+    Value[] Results(Worksheet sheet, DataTable table)
     {
         var range = table.Range;
         var results = new Value[range.Count];
@@ -399,8 +401,13 @@ sealed partial class Calculator
                             Put(sheet, second, down[r]);
                         var (row, column) = table.TwoDimensional ? (range.Row - 1, range.Column - 1)
                             : table.RowInput ? (range.Row + r, range.Column - 1) : (range.Row - 1, range.Column + c);
-                        Stale = true;
-                        Refresh();
+                        if (part != null)
+                            Anew(sheet);
+                        else
+                        {
+                            Stale = true;
+                            Refresh();
+                        }
                         Settle(sheet, row, column);
                         results[r * range.Columns + c] = Read(sheet, row, column);
                     }
@@ -413,6 +420,13 @@ sealed partial class Calculator
                 Restore(sheet, first, kept1);
             }
         }
+        return results;
+    }
+
+    /// <summary>Gives the cells of a data table its results; how many of them changed.</summary>
+    int Fill(Worksheet sheet, DataTable table, Value[] results)
+    {
+        var range = table.Range;
         var before = Changed;
         for (var r = 0; r < range.Rows; r++)
         {
@@ -490,7 +504,7 @@ sealed partial class Calculator
             touched = true;
             return;
         }
-        if ((cell.Flags & CellFlags.Dirty) == 0)
+        if ((cell.Flags & CellFlags.Dirty) == 0 || part != null && Stands(sheet, row, column))
             return;
         if (looped != null && looped.Contains((sheet, Grid.Key(row, column))))
         {
@@ -499,7 +513,10 @@ sealed partial class Calculator
         }
         if (cell.HasFormula)
         {
-            Calculate(sheet, row, column);
+            if (part != null)
+                Within(sheet, row, column);
+            else
+                Calculate(sheet, row, column);
             return;
         }
         // A cell an array formula fills: that formula is calculated, which gives the cell its value.
@@ -694,6 +711,11 @@ sealed partial class Calculator
     /// <summary>Gives a cell its formula's result, where that is another value than the cell holds.</summary>
     void Store(Worksheet sheet, int row, int column, in Value value)
     {
+        if (Book.PrecisionAsDisplayed && value.Kind == Kind.Number && !value.Number.Equals(sheet.Rounded(value.Number, sheet.FormatIndex(row, column))))
+        {
+            Store(sheet, row, column, Value.Of(sheet.Rounded(value.Number, sheet.FormatIndex(row, column))));
+            return;
+        }
         ref var cell = ref sheet.Cells.Result(row, column);
         if (Unsafe.IsNullRef(in cell))
             cell = ref sheet.Cells.Ensure(row, column);
@@ -905,6 +927,22 @@ sealed partial class Calculator
         {
             evaluator.Begin(sheet, row, column, FormulaKind.Plain);
             return evaluator.Cuts(formula.Root, out several);
+        }
+        finally
+        {
+            level = mine;
+        }
+    }
+
+    /// <summary>Whether a part of a cell's plain formula may give several values as it is written: what an at sign before it cuts to one (see Evaluator.Cuts).</summary>
+    internal bool MayBeSeveral(Node part, Worksheet sheet, int row, int column)
+    {
+        var mine = level;
+        var evaluator = Take();
+        try
+        {
+            evaluator.Begin(sheet, row, column, FormulaKind.Plain);
+            return evaluator.MayBeSeveral(part);
         }
         finally
         {

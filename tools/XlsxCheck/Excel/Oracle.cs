@@ -189,6 +189,9 @@ public static partial class Oracle
                                 }
                                 break;
                             }
+                        case StepKind.Lotus:
+                            sheet!.TransitionExpEval = step.Text == "on";
+                            break;
                         case StepKind.Zoom:
                             sheet!.Activate();
                             book.Windows[1].Zoom = (double)step.Value!;

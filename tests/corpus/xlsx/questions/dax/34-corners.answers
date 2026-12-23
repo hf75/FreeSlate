@@ -1,0 +1,162 @@
+# Excel 16.0.20625, model types 914A6D92ECE0
+= CALCULATE(COUNTROWS(T), VALUE(T[Txt]) = 12)	error formula
+= CALCULATE(COUNTROWS(T), VALUE(T[Txt]) = 12, T[Id] = 7)	whole 1
+= CALCULATE(COUNTROWS(T), VALUE(T[Txt]) = 12, T[Id] > 5)	error formula
+= CALCULATE(COUNTROWS(T), T[Id] > 5, VALUE(T[Txt]) = 12)	error formula
+= CALCULATE(CALCULATE(COUNTROWS(T), VALUE(T[Txt]) = 12), T[Id] = 7)	whole 1
+= CALCULATE(CALCULATE(COUNTROWS(T), VALUE(T[Txt]) = 12), T[Txt] = "12")	error formula
+= CALCULATE(COUNTROWS(T), FILTER(ALL(T[Txt]), VALUE(T[Txt]) = 12), T[Id] = 7)	whole 1
+= CALCULATE(COUNTROWS(T), IFERROR(VALUE(T[Txt]), 0) = 12)	whole 1
+= CALCULATE(COUNTROWS(One), VALUE(T[Txt]) = 12)	whole 1
+= CALCULATE(COUNTROWS(T), 10 / T[Id] > 2)	whole 4
+= COUNTROWS(FILTER(SELECTCOLUMNS(T, "i", T[Id], "t", T[Txt]), [i] = 7 && VALUE([t]) = 12))	whole 1
+= COUNTROWS(FILTER(SELECTCOLUMNS(T, "i", T[Id], "t", T[Txt]), VALUE([t]) = 12 && [i] = 7))	error formula
+= COUNTROWS(FILTER({(1, "a"), (2, "12")}, [Value1] = 2 && VALUE([Value2]) = 12))	whole 1
+= COUNTROWS(FILTER(T, VALUE(T[Txt]) = 12 && T[Id] = 7))	whole 1
+= COUNTROWS(FILTER(T, AND(T[Id] = 7, VALUE(T[Txt]) = 12)))	whole 1
+= COUNTROWS(FILTER(T, NOT(T[Id] <> 7) && VALUE(T[Txt]) = 12))	whole 1
+= COUNTROWS(FILTER(T, IF(T[Id] = 7, VALUE(T[Txt]) = 12)))	whole 1
+= SUMX(T, IF(T[Id] = 7 && VALUE(T[Txt]) = 12, 1))	error formula
+= SUMX(T, IF(T[Id] = 7, IF(VALUE(T[Txt]) = 12, 1)))	whole 1
+? TOPN(1, FILTER(T, T[Id] = 7 && VALUE(T[Txt]) = 12), T[Id])	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE
+= 0/0 <> 0/0	logical TRUE
+= 0/0 <> 1	logical TRUE
+= 0/0 <= 1	logical FALSE
+= 0/0 >= 1	logical FALSE
+= 1 < 0/0	logical FALSE
+= 1 > 0/0	logical FALSE
+= 0/0 IN {0/0}	logical FALSE
+= 0/0 IN {1, 0/0}	logical FALSE
+= SWITCH(0/0, 0/0, 1, 2)	whole 2
+= MIN(1, 0/0)	decimal nan
+= MIN(0/0, 0/0)	decimal nan
+= MAX(1/0, 0/0)	decimal nan
+= MAX(0/0, 1/0)	decimal inf
+= MAX(BLANK(), 0/0)	decimal nan
+= MIN(0/0, BLANK())	decimal nan
+= COUNTROWS(DISTINCT({0/0, 0/0}))	whole 1
+= COUNTROWS(DISTINCT({0/0, 1, 1/0, 1/0}))	whole 3
+? TOPN(1, {1, 0/0, 3}, [Value])	{[Value]:decimal} nan
+? TOPN(1, {1, 0/0, 3}, [Value], ASC)	{[Value]:decimal} 1 | nan
+= CONCATENATEX({1, 0/0, 3, -1/0}, [Value], "|", [Value])	text "1|-nan(ind)|-inf|3"
+= RANKX({1, 0/0, 3}, [Value], 2)	whole 1
+= SUMX({0/0, 1}, [Value])	decimal nan
+= MINX({0/0, 1}, [Value])	decimal 1
+= MINX({0/0, 1, 5}, [Value])	decimal 1
+= MAXX({3, 0/0, 1}, [Value])	decimal 1
+= MAXX(T, T[Dec]/T[Int])	decimal 2000000000
+= MINX(T, T[Dec]/T[Int])	decimal -inf
+= MINX(T, T[Int]/T[Int])	decimal 1
+? SELECTCOLUMNS(T, "i", T[Id], "a", IF(T[Id] > 2, T[Log], TRUE()), "b", IF(T[Id] > 2, BLANK(), TRUE()), "c", IF(T[Id] > 2, T[Log]), "d", SWITCH(T[Id], 1, T[Log], 2, BLANK(), 3, TRUE()))	{[i]:whole, [a]:logical, [b]:logical, [c]:logical, [d]:logical} 3; ~; FALSE; ~; TRUE | 8; ~; FALSE; ~; FALSE | 2; TRUE; TRUE; FALSE; FALSE | 5; FALSE; FALSE; FALSE; FALSE | 7; FALSE; FALSE; FALSE; FALSE | 1; TRUE; TRUE; FALSE; TRUE | 4; TRUE; FALSE; TRUE; FALSE | 6; TRUE; FALSE; TRUE; FALSE
+= SWITCH(1, 1, BLANK(), TRUE())	logical FALSE
+= SWITCH(1, 1, TRUE(), BLANK())	logical TRUE
+= SWITCH(2, 1, TRUE(), BLANK())	logical FALSE
+= SWITCH(2, 1, TRUE())	logical FALSE
+= SWITCH(TRUE(), TRUE(), BLANK(), FALSE())	logical FALSE
+= SWITCH(TRUE(), FALSE(), 1, TRUE(), BLANK(), "a")	variant ~
+= IFERROR(BLANK(), TRUE())	logical FALSE
+= IFERROR(1/0, BLANK())	decimal ~
+= IF(TRUE(), IF(FALSE(), TRUE()), TRUE())	logical FALSE
+= IF(FALSE(), 1, BLANK())	whole ~
+= IF(FALSE(), TRUE(), BLANK())	logical FALSE
+= VAR b = BLANK() RETURN IF(TRUE(), b, TRUE())	logical FALSE
+= MOD(1125900000000, 1)	error value
+= MOD(1125899999999, 1)	whole 0
+= MOD(3377699999997, 3)	whole 0
+= MOD(3377700000000, 3)	error value
+= MOD(-1125900000001, 1)	error value
+= MOD(CURRENCY(100000000000), CURRENCY(0.01))	error value
+= MOD(DATE(2024,1,1), 7)	decimal 2
+= MOD(5.5, -2)	decimal -0.5
+= MOD(-5.5, 2)	decimal 0.5
+= MOD(-5, 3)	whole 1
+= MOD(5, -3)	whole -1
+= MOD(BLANK(), 5)	whole ~
+= MOD(5, BLANK())	error value
+= MOD(1, 0.1)	decimal 0.09999999999999995
+= MOD(10, 0.1)	decimal 0.09999999999999945
+= MOD("7,5", 2)	decimal 1.5
+= FLOOR(-0.3, 0.1)	decimal -0.30000000000000004
+= FLOOR(-0.7, -0.1)	decimal -0.7000000000000001
+= FLOOR(0.7, -0.1)	error value
+= FLOOR(7, 2)	whole 6
+= FLOOR(-7, 2)	whole -8
+= FLOOR(7.5, 2)	whole 6
+= FLOOR(DATE(2024,1,31), 7)	whole 45318
+= CEILING(-0.7, 0.1)	decimal -0.7000000000000001
+= CEILING(-0.7, -0.1)	decimal -0.7000000000000001
+= CEILING(0.3, 0.1)	decimal 0.30000000000000004
+= CEILING(2.5, 0)	whole 0
+= FLOOR(0, 0)	whole 0
+= MROUND(1.15, 0.1)	decimal 1.2000000000000002
+= MROUND(0.35, 0.1)	decimal 0.4
+= MROUND(-0.35, -0.1)	decimal -0.4
+= MROUND(6.05, 0.1)	decimal 6
+= MROUND(7.5, 5)	whole 10
+= MROUND(CURRENCY(0.35), 0.1)	currency 0.4
+= MROUND(CURRENCY(6.05), 0.1)	currency 6
+= FLOOR(CURRENCY(0.3), 0.1)	currency 0.3
+= FLOOR(CURRENCY(0.7), CURRENCY(0.1))	currency 0.7
+= CEILING(CURRENCY(0.61), 0.2)	currency 0.8
+= ISO.CEILING(0.3, 0.1)	decimal 0.30000000000000004
+= ISO.CEILING(-0.7, 0.2)	decimal -0.6000000000000001
+= ISO.CEILING(-0.7, -0.2)	decimal -0.6000000000000001
+= ISO.CEILING(4.3)	whole 5
+= ISO.CEILING(-4.3)	whole -4
+= LEFT("hello", "-0,5")	text ""
+= LEFT("hello", "2,500001")	text "hel"
+= LEFT("hello", "2,499999")	text "he"
+= LEFT("hello", CURRENCY(2.5))	text "hel"
+= LEFT("hello", CURRENCY(1.5))	text "he"
+= LEFT("hello", DATE(1900,1,1) + 0.5)	text "hel"
+= LEFT("hello", TRUE())	text "h"
+= LEFT("hello", "TRUE")	error value
+= LEFT("hello", "01.01.1900")	text "hello"
+= ROUND(1.255, "2")	decimal 1.26
+= FACT("3,5")	decimal 6
+= FACT(3.99)	decimal 6
+= PERCENTILEX.INC({1,1,1}, [Value], 0.3)	variant w1
+= PERCENTILEX.EXC({2,2,3,3}, [Value], 0.3)	variant w2
+= PERCENTILEX.INC({1,2}, [Value], 1)	variant w2
+= PERCENTILEX.INC({1.5,1.5}, [Value], 0.3)	decimal 1.5
+= MEDIANX({1,1,2,2}, [Value])	variant d1.5
+= SUMX(T, IF(T[Id] > 4, T[Cur], T[Dec]))	decimal 100111.5999
+= SUMX(T, IF(T[Id] > 4, T[Cur], IF(T[Id] > 2, T[Dec], T[Txt])))	variant d100109.9999
+= SUMX(T, IF(T[Id] > 4, T[Cur], IF(T[Id] > 2, T[Dat], T[Txt])))	variant t2298-02-05T05:59:51.360
+= SUMX(T, IF(T[Id] > 4, T[Int], IF(T[Id] > 2, T[Cur], T[Txt])))	variant w1000016.5
+= SUMX(T, IF(T[Id] > 4, T[Dec], IF(T[Id] > 2, T[Cur], T[Txt])))	variant d10000000006.75001
+= SUMX(T, IF(T[Id] > 4, T[Dat], IF(T[Id] > 2, T[Int], T[Txt])))	variant t2278-09-19T12:30:00
+= SUMX(T, IF(T[Id] > 4, T[Int], IF(T[Id] > 2, T[Dat], T[Txt])))	variant t4761-12-17T18:00:00
+= AVERAGEX(T, IF(T[Id] > 4, T[Cur], IF(T[Id] > 2, T[Int], T[Txt])))	variant w20022.5
+= AVERAGEX(T, IF(T[Id] > 4, T[Int], IF(T[Id] > 2, T[Cur], T[Txt])))	variant w200003.3
+= MAXX(T, IF(T[Id] > 4, T[Cur], IF(T[Id] > 2, T[Int], T[Txt])))	variant w99999.9999
+= MINX(T, IF(T[Id] > 4, T[Cur], IF(T[Id] > 2, T[Int], T[Txt])))	variant w0
+= PRODUCTX(T, IF(T[Id] > 4, T[Int], IF(T[Id] > 6, T[Cur], T[Txt])))	decimal 180000000
+= FORMAT(5, "0#0")	text "005"
+= FORMAT(0, "#")	text ""
+= FORMAT(0, "#,###")	text ""
+= FORMAT(0.5, "#.#")	text ",5"
+= FORMAT(0, "#.#")	text ","
+= FORMAT(-5, "0##")	text "-005"
+= FORMAT(5, "0#,##0")	text "00.005"
+= FORMAT(5, "00#")	text "005"
+= FORMAT(5, "#,0##")	text "005"
+= FORMAT(5, "0.0#0")	text "5,000"
+= FORMAT(5, "0.#0")	text "5,00"
+= FORMAT(5, "0.#0#")	text "5,00"
+= FORMAT(1234.5, "0;\#,##0")	text "1235"
+= FORMAT(-1234.5, "#,##0;#,##0")	text "1.235"
+= FORMAT(-1234.5, ";,0")	text ",1235"
+= FORMAT(-1234.5, "0; ,0")	text " 1.235"
+= FORMAT(-1234.5, "0;x,##0")	text "x1.235"
+= FORMAT(-1234.5, "x;x,0")	text "x,1235"
+= FORMAT(0, "0;0;x,0")	text "x0"
+= FORMAT(0, "0,;;x,0")	text "x0"
+= FORMAT(1234.5, "\y0")	text "y1235"
+= FORMAT(1234.5, "\d0")	text "d1235"
+= FORMAT(1234.5, "\d\0")	text "d0"
+= FORMAT(1234.5, """d""0")	text "d1235"
+= FORMAT(DATE(2024,1,31), "\d\a\y d")	text "day 31"
+= FORMAT(DATE(2024,1,31), "\0 d")	text "0 31"
+= FORMAT(1234.5, "\")	text ""
+= FORMAT(1234.5, "0\")	text "1235"

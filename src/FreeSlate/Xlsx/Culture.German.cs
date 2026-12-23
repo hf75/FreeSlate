@@ -5,7 +5,7 @@ namespace FreeSlate.Xlsx;
 public sealed partial class Culture
 {
     /// <summary>The functions whose German name differs from the English one, each English name followed by the German.</summary>
-    static string[] GermanFunctions() =>
+    internal static string[] GermanFunctions() =>
     [
         "ACCRINT", "AUFGELZINS", "ACCRINTM", "AUFGELZINSF", "ACOS", "ARCCOS", "ACOSH", "ARCCOSHYP", "ACOT", "ARCCOT", "ACOTH", "ARCCOTHYP",
         "ADDRESS", "ADRESSE", "AGGREGATE", "AGGREGAT", "AMORDEGRC", "AMORDEGRK", "AMORLINC", "AMORLINEARK", "AND", "UND", "ARABIC", "ARABISCH",

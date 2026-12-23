@@ -65,7 +65,7 @@ static class TypedRules
             {
                 var let = plain.Equals("LET", StringComparison.OrdinalIgnoreCase);
                 for (var i = 0; i < given.Arguments.Length - 1; i += let ? 2 : 1)
-                    cellNamed |= given.Arguments[i] is RefNode;
+                    cellNamed |= given.Arguments[i] is NameNode named && CellRef.TryParse(named.Name, out _);
             }
         }
         if (cellNamed && fixedCell)
@@ -266,13 +266,13 @@ static class TypedRules
         }
     }
 
-    /// <summary>A name a parameter or a name of LET is given by: a name, or a cell's (measured: LET(A1,2,3) is 3); null for anything else.</summary>
-    static string? Named(Node node) => node switch
-    {
-        NameNode { Sheet: null } name => name.Name,
-        RefNode { Sheet: null, Kind: RefKind.Cell, RowAbsolute1: false, ColumnAbsolute1: false } cell => $"{cell.Row1}|{cell.Column1}",
-        _ => null,
-    };
+    /// <summary>
+    /// A name a parameter or a name of LET is given by: a name, also a cell's (measured: LET(A1,2,3) is 3) but for the
+    /// cells that are rows or columns by their numbers too, in English letters in every language (measured: R1, C1 and RC10
+    /// are refused, Z1 and S1 taken by a German Excel); null for anything else.
+    /// </summary>
+    static string? Named(Node node) =>
+        node is NameNode { Sheet: null } name && !(CellRef.TryParse(name.Name, out _) && Culture.EnUS.IsByNumbers(name.Name)) ? name.Name : null;
 
     /// <summary>
     /// Whether a part of a formula can be a reference, where a function wants one (measured, classes/entry01 and

@@ -229,6 +229,9 @@ static partial class Functions
             RegisterUnits();
             RegisterFields();
             RegisterImages();
+            RegisterSmoothing();
+            RegisterClosed();
+            RegisterLotus();
             registered = true;
         }
     }
