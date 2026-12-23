@@ -155,6 +155,18 @@ static class ExtendedXml
             SheetSections.Child(parent, name, order).SetAttributeValue(attribute, value);
     }
 
+    /// <summary>
+    /// The format of numbers a <c>cx:numFmt</c> says, in the notation of files; null for one the numbers' cells give. These
+    /// parts alone keep it in the notation of the language of the Excel that wrote them, and Excel reads it in its own
+    /// (measured with a German one: it writes "0,00", and shows 9 by "0.0" as "09", as with a sign between thousands).
+    /// </summary>
+    public static string? FormatOf(XElement? format, Culture culture) =>
+        format == null || SheetSections.Flag(format, "sourceLinked", false) || (string?)format.Attribute("formatCode") is not { } code ? null : Formats.NumberFormat.FromLocal(code, culture) ?? code;
+
+    /// <summary>A format of numbers as these parts keep it (see <see cref="FormatOf"/>); null for that of the numbers' cells.</summary>
+    public static XElement Format(string? code, Culture culture) =>
+        new(Cx + "numFmt", new XAttribute("formatCode", code == null ? "General" : Formats.NumberFormat.ToLocal(code, culture)), new XAttribute("sourceLinked", code == null ? "1" : "0"));
+
     /// <summary>A number of an attribute that may also say "auto": null then.</summary>
     public static double? Number(XElement? element, string name) => SheetSections.Number(element, name);
 

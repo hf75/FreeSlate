@@ -2,6 +2,7 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Checks;
 
@@ -21,7 +22,7 @@ public sealed class ChartSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new Action[] { Newer, Followed, Copied, Kept, Untouched, Alone, Letters, Refusals, Undone })
+        foreach (var steps in new Action[] { Newer, Followed, Copied, Kept, Untouched, Alone, Letters, Single, Refusals, Undone })
         {
             try
             {
@@ -215,6 +216,38 @@ public sealed class ChartSteps : SmallSteps
         Is("the title has its words now", "Chart Title", opened.Title);
         opened.Text.FontSize = 10;
         Is("letters for all of it", (12.0, 10.0, 10.0), (opened.TitleText.FontSize, opened.ValueAxis!.Text.FontSize, opened.Series[0].LabelText.FontSize));
+    }
+
+    /// <summary>The labels of single points of the newer kinds, and formats of numbers, which their parts keep in the language of the workbook.</summary>
+    void Single()
+    {
+        using var book = Data();
+        var sheet = book.Sheets[0];
+        var chart = sheet.AddChart(ChartKind.Waterfall, "A1:B6", "E2:K16");
+        var series = chart.Series[0];
+        series.Point(1).Label = null;
+        series.Point(2).Label = series.Point(2).Label! with { Category = true, Position = DataLabelPosition.Center };
+        series.Point(3).LabelText.FontSize = 14;
+        series.Point(3).LabelLook.Fill = StyleColor.FromRgb(0xFFFF00);
+        using var again = Saved(book);
+        var opened = again.Sheets[0].Charts.Single().Series[0];
+        var usual = opened.Labels!;
+        Is("a label hidden", null, opened.Point(1).Label);
+        Is("a label with a name, elsewhere", usual with { Category = true, Position = DataLabelPosition.Center }, opened.Point(2).Label);
+        Is("a label with a look says what all say", usual, opened.Point(3).Label);
+        Is("letters of one label", (14.0, null), (opened.Point(3).LabelText.FontSize, opened.Point(0).LabelText.FontSize));
+        Is("the box of one label", (true, false), (opened.Point(3).LabelLook.Fill != null, opened.LabelLook.Fill != null));
+        opened.Point(1).Label = usual;
+        opened.Point(2).Label = usual;
+        Is("shown again, and as the others", (usual, usual), (opened.Point(1).Label, opened.Point(2).Label));
+        Is("nothing is left of what they said", false, Markup(again, ChartParts(again).Single()).Contains("dataLabelHidden", StringComparison.Ordinal));
+        Refused<InvalidOperationException>("a text of its own", () => opened.Point(1).Caption = "x");
+        Refused<InvalidOperationException>("a share", () => opened.Point(1).Label = usual with { Percent = true });
+        again.Culture = Culture.DeDE;
+        opened.Labels = usual with { NumberFormat = "#,##0.00" };
+        again.Sheets[0].Charts.Single().ValueAxis!.NumberFormat = "0.0";
+        Is("formats in the language of the workbook", (true, true), (Markup(again, ChartParts(again).Single()).Contains("formatCode=\"#.##0,00\"", StringComparison.Ordinal), Markup(again, ChartParts(again).Single()).Contains("formatCode=\"0,0\"", StringComparison.Ordinal)));
+        Is("and in the notation of files", ("#,##0.00", "0.0"), (opened.Labels!.NumberFormat, again.Sheets[0].Charts.Single().ValueAxis!.NumberFormat));
     }
 
     void Refusals()

@@ -129,22 +129,24 @@ static class ExtendedCharts
     }
 
     /// <summary>What the labels of a series say; null for none.</summary>
-    public static DataLabels? Labels(XElement series)
+    /// <param name="one">One of them that says something else: what it does not say it takes from the others.</param>
+    public static DataLabels? Labels(XElement series, Culture culture, XElement? one = null)
     {
         if (series.Element(Cx + "dataLabels") is not { } labels)
             return null;
-        var said = labels.Element(Cx + "visibility");
+        XElement? Piece(string name) => one?.Element(Cx + name) ?? labels.Element(Cx + name);
+        var said = Piece("visibility");
         var shown = new DataLabels
         {
-            Value = SheetSections.Flag(said, "value", false), Category = SheetSections.Flag(said, "categoryName", false), Series = SheetSections.Flag(said, "seriesName", false), Separator = labels.Element(Cx + "separator")?.Value,
-            Position = (DataLabelPosition)Math.Max(0, Array.IndexOf(ChartSeries.Places, (string?)labels.Attribute("pos"))),
-            NumberFormat = labels.Element(Cx + "numFmt") is { } format && !SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null,
+            Value = SheetSections.Flag(said, "value", false), Category = SheetSections.Flag(said, "categoryName", false), Series = SheetSections.Flag(said, "seriesName", false), Separator = Piece("separator")?.Value,
+            Position = (DataLabelPosition)Math.Max(0, Array.IndexOf(ChartSeries.Places, (string?)one?.Attribute("pos") ?? (string?)labels.Attribute("pos"))),
+            NumberFormat = FormatOf(Piece("numFmt"), culture),
         };
         return shown.Value || shown.Category || shown.Series ? shown : null;
     }
 
-    /// <summary>Gives the points of a series labels, or none. A share, a size of bubbles and the sign of the legend is nothing the newer kinds show.</summary>
-    public static void SetLabels(Chart chart, XElement series, DataLabels? labels)
+    /// <summary>Refuses what no label of the newer kinds shows: a share, a size of bubbles and the sign of the legend.</summary>
+    public static void CheckLabels(Chart chart, DataLabels? labels)
     {
         var kind = KindOf(chart.Region);
         // Every kind takes every other place (measured).
@@ -152,6 +154,13 @@ static class ExtendedCharts
             throw new InvalidOperationException($"The labels of a chart of the kind {kind} cannot stand there.");
         if (labels is { } more && (more.Percent || more.BubbleSize || more.LegendKey))
             throw new InvalidOperationException($"The labels of a chart of the kind {kind} show names and values alone.");
+    }
+
+    /// <summary>Gives the points of a series labels, or none.</summary>
+    public static void SetLabels(Chart chart, XElement series, DataLabels? labels)
+    {
+        var kind = KindOf(chart.Region);
+        CheckLabels(chart, labels);
         chart.Change(() =>
         {
             if (labels is not { } said || !(said.Value || said.Category || said.Series))
@@ -162,7 +171,7 @@ static class ExtendedCharts
             var made = SheetSections.Child(series, "dataLabels", Series);
             made.SetAttributeValue("pos", said.Position == DataLabelPosition.Automatic ? ExtendedMarkup.LabelPlace(kind) : ChartSeries.Places[(int)said.Position]);
             if (said.NumberFormat is { } code)
-                Put(made, new XElement(Cx + "numFmt", new XAttribute("formatCode", code), new XAttribute("sourceLinked", "0")), ExtendedXml.Labels);
+                Put(made, Format(code, chart.Sheet.Workbook.Culture), ExtendedXml.Labels);
             else
                 made.Elements(Cx + "numFmt").Remove();
             var visibility = SheetSections.Child(made, "visibility", ExtendedXml.Labels);

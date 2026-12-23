@@ -331,7 +331,7 @@ public sealed partial class ChartSeries
         get
         {
             if (Extended)
-                return ExtendedCharts.Labels(Element);
+                return ExtendedCharts.Labels(Element, chart.Sheet.Workbook.Culture);
             if (Element.Element(C + "dLbls") is not { } labels || Flag(labels, "delete", false))
                 return null;
             var shown = ReadLabels(labels);

@@ -20,6 +20,12 @@ static class ExtendedValues
         if (chart.Root is not { } root || root.Name.Namespace != Cx)
             return;
         ChartCaches.Renew(chart, sheet);
+        // The renderer takes formats of numbers in the notation of files, which these are not in (see ExtendedXml.FormatOf).
+        foreach (var format in root.Descendants(Cx + "numFmt"))
+        {
+            if (ExtendedXml.FormatOf(format, sheet.Workbook.Culture) is { } code)
+                format.SetAttributeValue("formatCode", code);
+        }
         foreach (var dimension in root.Descendants(Cx + "data").Elements().Where(e => e.Name.LocalName is "strDim" or "numDim").ToList())
         {
             if (dimension.Element(Cx + "f") is not { } formula || ExtendedNames.Resolve(sheet.Workbook, formula.Value) is not { } reference || ChartCells.Of(sheet, reference) is not { } cells)

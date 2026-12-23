@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx;
+using XlsxCheck.Excel;
 
 namespace XlsxCheck.Make;
 
@@ -93,6 +94,20 @@ sealed class NewerCharts : MakeWords
                         axis.DisplayUnitLabel = label;
                     return true;
                 }
+            // newer-format x|y|labels 0.00 : in the notation of files. These parts keep it in that of the language, which is German here.
+            case "newer-format":
+                {
+                    book.Culture = Culture.DeDE;
+                    var chart = Of(sheet, line);
+                    if (line[0] == "labels")
+                    {
+                        var series = chart.Series[Series(line) - 1];
+                        series.Labels = (series.Labels ?? new DataLabels { Value = true }) with { NumberFormat = line[1] };
+                    }
+                    else
+                        (line[0] == "x" ? chart.CategoryAxis : chart.ValueAxis)!.NumberFormat = line[1];
+                    return true;
+                }
             // newer-edit insert 3:4 | delete 3:4 | delete B:B | rename Name | copy | drop
             case "newer-edit":
                 {
@@ -167,6 +182,9 @@ sealed class NewerCharts : MakeWords
                     series.GeoProjectionType = (int)projection;
                 if (Choice<MapNames>(line, "names") is { } names)
                     series.RegionLabelOption = (int)names;
+                return true;
+            case "newer-format":
+                ExcelSession.Set((object)(line[0] switch { "labels" => series.DataLabels(), "x" => chart.Axes(1).TickLabels, _ => chart.Axes(2).TickLabels }), "NumberFormatLocal", FreeSlate.Xlsx.Formats.NumberFormat.ToLocal(line[1], Culture.DeDE));
                 return true;
             case "newer-units":
                 {

@@ -175,9 +175,15 @@ public sealed partial class ChartAxis
     /// <summary>The number format of the labels in the notation of files; null for that of the cells.</summary>
     public string? NumberFormat
     {
-        get => Element.Element(Element.Name.Namespace + "numFmt") is { } format && !SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null;
+        get => chart.Extended ? ExtendedXml.FormatOf(Element.Element(ExtendedXml.Cx + "numFmt"), chart.Sheet.Workbook.Culture)
+            : Element.Element(Element.Name.Namespace + "numFmt") is { } format && !SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null;
         set => chart.Change(() =>
         {
+            if (chart.Extended)
+            {
+                ExtendedXml.Put(Element, ExtendedXml.Format(value, chart.Sheet.Workbook.Culture), Pieces);
+                return;
+            }
             var format = SheetSections.Child(Element, "numFmt", Pieces);
             format.ReplaceAttributes(new XAttribute("formatCode", value ?? "General"), new XAttribute("sourceLinked", value == null ? "1" : "0"));
         });

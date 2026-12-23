@@ -212,13 +212,18 @@ public sealed partial class ChartSeries
     internal DataLabels? LabelOf(int index)
     {
         if (Extended)
-            return Labels;
+            return ExtendedLabels.Of(Element, index, chart.Sheet.Workbook.Culture);
         return OneLabel(index) is not { } one ? Labels : Flag(one, "delete", false) ? null : ReadLabels(one) is var said && (Says(said) || one.Element(C + "tx") != null) ? said : null;
     }
 
     internal void LabelOf(int index, DataLabels? value)
     {
-        chart.Classic("labels of single points");
+        if (Extended)
+        {
+            ExtendedCharts.CheckLabels(chart, value);
+            chart.Change(() => ExtendedLabels.Set(Element, index, value, chart.Sheet.Workbook.Culture));
+            return;
+        }
         if (value != null)
             CheckLabels(value);
         chart.Change(() =>
@@ -259,7 +264,7 @@ public sealed partial class ChartSeries
 
     internal void CaptionOf(int index, string? text, string? formula)
     {
-        chart.Classic("labels of single points");
+        chart.Classic("labels with a text of their own");
         var cell = formula == null ? null : ChartSource.Line(chart.Sheet, formula);
         chart.Change(() =>
         {
@@ -333,11 +338,17 @@ public sealed partial class ChartSeries
         }, true);
     }
 
-    internal ChartText LabelTextOf(int index) => new(() => OneLabel(index) ?? LabelElement, c => chart.Change(() =>
-    {
-        Lettered(LookedLabel(index));
-        c();
-    }), OnePieces) { Written = true };
+    internal ChartText LabelTextOf(int index) => Extended
+        ? new(() => ExtendedLabels.Own(Element, index, "txPr") ?? LabelElement, c => chart.Change(() =>
+        {
+            ExtendedLabels.Looked(Element, index, "txPr");
+            c();
+        }), ExtendedXml.Labels)
+        : new(() => OneLabel(index) ?? LabelElement, c => chart.Change(() =>
+        {
+            Lettered(LookedLabel(index));
+            c();
+        }), OnePieces) { Written = true };
 
     /// <summary>A text of its own, which so far looks as the labels do, takes their letters over to have some of its own: the first line all of them.</summary>
     static void Lettered(XElement label)
@@ -354,11 +365,17 @@ public sealed partial class ChartSeries
         }
     }
 
-    internal ShapeLook LabelLookOf(int index) => new(() => OneLabel(index) ?? LabelElement, "spPr", c => chart.Change(() =>
-    {
-        LookedLabel(index);
-        c();
-    }), 9525, OnePieces) { Home = chart.Home };
+    internal ShapeLook LabelLookOf(int index) => Extended
+        ? new(() => ExtendedLabels.Own(Element, index, "spPr") ?? LabelElement, "spPr", c => chart.Change(() =>
+        {
+            ExtendedLabels.Looked(Element, index, "spPr");
+            c();
+        }), 9525, ExtendedXml.Labels) { Home = chart.Home }
+        : new(() => OneLabel(index) ?? LabelElement, "spPr", c => chart.Change(() =>
+        {
+            LookedLabel(index);
+            c();
+        }), 9525, OnePieces) { Home = chart.Home };
 }
 
 public sealed partial class ChartPoint
