@@ -75,7 +75,7 @@ public sealed partial class Workbook : IDisposable
     /// </summary>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
     /// <exception cref="InvalidDataException">The file is no workbook, or it is damaged.</exception>
-    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password);
+    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password, SheetNameOfFile(path));
 
     internal OpcPackage Package { get; }
 

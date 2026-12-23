@@ -113,9 +113,33 @@ sealed class XlsName
     public int KeyboardShortcut;
     /// <summary>The sheet the name belongs to, from one; 0 for the workbook's.</summary>
     public int Sheet;
-    public byte[] Formula = [];
-    public byte[] Extra = [];
+
+    /// <summary>The entry of the list of sheets that says whose a local name of BIFF5 is.</summary>
+    public XlsExternSheet? Owner;
+
+    /// <summary>Whether the name is none of the workbook's: formulas may name it, the workbook does not list it.</summary>
+    public bool Dropped;
+    public XlsFormula Formula = new([], []);
     public string? Comment, Description, Help, Status;
+}
+
+/// <summary>
+/// An entry of the lists by which the formulas of files older than BIFF8 name sheets other than their own: an
+/// EXTERNSHEET record. The globals have such a list and each sheet one of its own.
+/// </summary>
+sealed class XlsExternSheet
+{
+    /// <summary>What it names: nothing (0), a sheet of this workbook (1), the sheet the list belongs to (2), another workbook's sheet (3), the functions of add-ins (4).</summary>
+    public int Kind;
+
+    /// <summary>The sheet's name.</summary>
+    public string Sheet = "";
+
+    /// <summary>Another workbook's place among the workbooks the formulas refer to, and the sheet's among its sheets.</summary>
+    public int SupBook = -1, SheetIndex = -1;
+
+    /// <summary>The names that follow it (EXTERNNAME records): the other workbook's, a DDE server's items, the add-ins' functions.</summary>
+    public List<XlsExternName> Names = [];
 }
 
 /// <summary>A formula of a cell, a shared formula or an array formula: its tokens and the data after them.</summary>
@@ -123,6 +147,10 @@ sealed class XlsFormula(byte[] tokens, byte[] extra)
 {
     public readonly byte[] Tokens = tokens;
     public readonly byte[] Extra = extra;
+
+    /// <summary>The list its numbers of sheets count in, in a file older than BIFF8; and how many names stand before the first its numbers of names count from.</summary>
+    public List<XlsExternSheet>? Sheets;
+    public int FirstName;
 }
 
 enum XlsValue : byte { Blank, Number, Text, Logical, Error, Formula }
@@ -189,8 +217,10 @@ sealed class XlsNote
     public int Row, Column, ObjectId;
     public bool Shown;
     public string Author = "";
+
+    /// <summary>The text of a note of BIFF5 and older, which holds it itself (<see cref="Own"/>); later ones have it in a box of the drawing.</summary>
     public string Text = "";
-    public (int At, int Font)[]? Runs;
+    public bool Own;
 }
 
 /// <summary>A rule of a conditional format (CF or CF12).</summary>
@@ -326,6 +356,8 @@ sealed class XlsSheet
     public int? TabColorIndex;
     public string? CodeName;
     public bool FilterMode;
+    /// <summary>The names of the cells that hold data fetched from elsewhere.</summary>
+    public List<string> Queries = [];
     public int? AutoFilterCount;
     public List<byte[]> AutoFilters = [];
     public List<byte[]> AutoFilters12 = [];
@@ -345,6 +377,7 @@ sealed class XlsSheet
 /// <summary>A workbook as its BIFF records give it.</summary>
 sealed class XlsBook
 {
+    /// <summary>The version of the records: 0x0600 for BIFF8 (Excel 97 and later), 0x0500 for BIFF5 (Excel 5.0 and 95), 0x0400, 0x0300 and 0x0200 for those of Excel 4, 3 and 2.</summary>
     public int Version = 0x0600;
     public int CodePage = 1200;
     public bool Date1904, PrecisionAsDisplayed, NoSaveExternalValues, Backup, Template;
@@ -384,9 +417,6 @@ sealed class XlsBook
     public int? FileSharingReadOnly;
     public bool RefreshAll;
 
-    /// <summary>The XF records are those of BIFF5 (one byte less of fields, other bit places).</summary>
-    public bool Biff5 => Version < 0x0600;
-
-    /// <summary>The encoding of a BIFF5 file's byte strings.</summary>
-    public System.Text.Encoding Encoding = System.Text.Encoding.Latin1;
+    /// <summary>The characters of the byte strings of a file older than BIFF8, in formulas as elsewhere; null for BIFF8.</summary>
+    public System.Text.Encoding? Characters;
 }

@@ -8,6 +8,7 @@ static class Rt
         ExternSheet = 0x0017, Lbl = 0x0018, WinProtect = 0x0019, VerticalPageBreaks = 0x001A, HorizontalPageBreaks = 0x001B,
         Note = 0x001C, Selection = 0x001D, Date1904 = 0x0022, ExternName = 0x0023, LeftMargin = 0x0026, RightMargin = 0x0027,
         TopMargin = 0x0028, BottomMargin = 0x0029, PrintRowCol = 0x002A, PrintGrid = 0x002B, FilePass = 0x002F, Font = 0x0031,
+        SheetHeader = 0x008F,
         Continue = 0x003C, Window1 = 0x003D, Backup = 0x0040, Pane = 0x0041, CodePage = 0x0042, Pls = 0x004D,
         DefColWidth = 0x0055, Xct = 0x0059, Crn = 0x005A, FileSharing = 0x005B, WriteAccess = 0x005C, Obj = 0x005D,
         Uncalced = 0x005E, CalcSaveRecalc = 0x005F, Template = 0x0060, Intl = 0x0061, ObjProtect = 0x0063, ColInfo = 0x007D,
@@ -30,11 +31,7 @@ static class Rt
         CfEx = 0x087B, XfCrc = 0x087C, XfExt = 0x087D, AutoFilter12 = 0x087E, Mtrsettings = 0x089A, Compat12 = 0x088C,
         Dxf = 0x088D, TableStyles = 0x088E, TableStyle = 0x088F, TableStyleElement = 0x0890, StyleExt = 0x0892,
         NamePublish = 0x0893, NameCmt = 0x0894, SortData = 0x0895, Theme = 0x0896, ForceFullCalculation = 0x08A3,
-        HeaderFooter = 0x089C, Plv = 0x088B, ClrtClient = 0x105C, Chart = 0x1002, Biff5Lbl = 0x0018,
-        // BIFF5 and older cells and names that BIFF8 writes otherwise.
-        Biff4Bof = 0x0409, Biff3Bof = 0x0209, Biff2Bof = 0x0009, BoundSheet5 = 0x0085, Biff5ExternSheet = 0x0017;
-
-    /// <summary>Whether a record of a sheet is one of a cell: what a row's cells are and what the reader takes as cells.</summary>
-    public static bool IsCell(ushort type) =>
-        type is Formula or Number or Label or BoolErr or Blank or Rk or MulRk or MulBlank or LabelSst or Rstring or 0x0003 or 0x0004 or 0x0006;
+        HeaderFooter = 0x089C, Plv = 0x088B, ClrtClient = 0x105C, Chart = 0x1002,
+        // The BOF records of the versions before BIFF5.
+        Biff4Bof = 0x0409, Biff3Bof = 0x0209, Biff2Bof = 0x0009;
 }

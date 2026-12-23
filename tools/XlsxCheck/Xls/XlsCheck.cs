@@ -45,7 +45,6 @@ public static class XlsCheck
 
     public static int Run(List<string> filters, bool verbose, bool wide = false)
     {
-        noteWidth = wide ? 4000 : 160;
         var work = new List<(string Name, string Xls, string? Xlsx)>();
         bool Wanted(string name) => filters.Count == 0 || filters.Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase));
         foreach (var name in XlsChoice.Chosen())
@@ -60,6 +59,13 @@ public static class XlsCheck
             if (Wanted("projects/" + name))
                 work.Add(("projects/" + name, XlsBooks.File(name), File.Exists(xlsx) ? xlsx : null));
         }
+        return Run("xls", work, verbose, wide);
+    }
+
+    /// <summary>Holds files against the .xlsx Excel saved of each (without one the engine only opens it) and remembers the outcome under the check's name.</summary>
+    internal static int Run(string check, List<(string Name, string Xls, string? Xlsx)> work, bool verbose, bool wide)
+    {
+        noteWidth = wide ? 4000 : 160;
         var results = new ConcurrentDictionary<string, Result>();
         var running = new ConcurrentDictionary<string, Stopwatch>();
         var clock = Stopwatch.StartNew();
@@ -118,14 +124,14 @@ public static class XlsCheck
                     Console.WriteLine($"    {note}");
             }
         }
-        Console.WriteLine($"xls: {work.Count} files, {opened} opened, {work.Count - opened} not; {held} held against Excel, {alike} alike in every respect; {cells:N0} cells, {same:N0} the same; {clock.Elapsed.TotalSeconds:F0} s");
+        Console.WriteLine($"{check}: {work.Count} files, {opened} opened, {work.Count - opened} not; {held} held against Excel, {alike} alike in every respect; {cells:N0} cells, {same:N0} the same; {clock.Elapsed.TotalSeconds:F0} s");
         foreach (var (category, (files, items)) in categories)
             Console.WriteLine($"  {category}: {items:N0} differences in {files} files");
         foreach (var (failure, count) in failures.OrderByDescending(f => f.Value).Take(12))
             Console.WriteLine($"  not opened ({count}): {failure}");
         foreach (var line in foreign.Take(20))
             Console.WriteLine($"  NOT THE ENGINE'S KIND OF EXCEPTION: {line}");
-        Baseline.Update("xls", lines);
+        Baseline.Update(check, lines);
         return 0;
     }
 
@@ -135,7 +141,9 @@ public static class XlsCheck
         Workbook mine;
         try
         {
-            mine = Repo.Opened(File.ReadAllBytes(xls), FreeSlate.Xlsx.WorkbookFormat.Excel97);
+            mine = Workbook.Open(xls);
+            if (mine.Format is not (WorkbookFormat.Excel97 or WorkbookFormat.OlderExcel))
+                throw new InvalidDataException($"The file was taken for {mine.Format}.");
             foreach (var sheet in mine.Sheets)
                 sheet.Load();
         }

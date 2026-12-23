@@ -4,10 +4,11 @@ using FreeSlate.Opc;
 namespace FreeSlate.Xlsx.Xls;
 
 /// <summary>
-/// An Excel 97-2003 file: a compound file ([MS-CFB]) whose stream "Workbook" holds the workbook's records. Before the
-/// compound file is read, its structures are checked for what a damaged or hostile file could make of them (chains
-/// of sectors that run in circles or outside the file, a table larger than the file), so reading it ends in an
-/// <see cref="InvalidDataException"/> and never in a loop or in memory beyond the file's size.
+/// An .xls file. That of Excel 97 to 2003 is a compound file ([MS-CFB]) whose stream "Workbook" holds the workbook's
+/// records, that of Excel 5.0 and 95 one with a stream "Book"; a file of Excel 2, 3 or 4 is the stream of records
+/// itself. Before a compound file is read, its structures are checked for what a damaged or hostile file could make of
+/// them (chains of sectors that run in circles or outside the file, a table larger than the file), so reading it ends
+/// in an <see cref="InvalidDataException"/> and never in a loop or in memory beyond the file's size.
 /// </summary>
 static class XlsFile
 {
@@ -15,16 +16,17 @@ static class XlsFile
     const uint Special = 0xFFFFFFFA;
 
     /// <summary>The workbook of an .xls file: its stream read, decrypted with the password where it is encrypted.</summary>
-    /// <exception cref="InvalidDataException">The file is no Excel 97-2003 workbook, or it is damaged.</exception>
+    /// <param name="sheetName">The name of the sheet of a file that is a single sheet (Excel 2, 3 and 4), which the file does not say.</param>
+    /// <exception cref="InvalidDataException">The file is no .xls workbook, or it is damaged.</exception>
     /// <exception cref="PasswordException">The workbook is encrypted and the password does not open it.</exception>
-    public static XlsBook Read(byte[] bytes, string? password)
+    public static XlsBook Read(byte[] bytes, string? password, string sheetName = "Sheet1")
     {
-        var stream = Stream(bytes, out var name);
-        if (name == "Book")
-            throw new InvalidDataException("The file is an Excel 5.0/95 workbook (BIFF5), which the reader does not take.");
-        stream = XlsCrypto.Decrypt(stream, password);
-        return XlsReader.Read(stream);
+        var stream = IsRecords(bytes) ? bytes : Stream(bytes, out _);
+        return XlsReader.Read(XlsCrypto.Decrypt(stream, password), sheetName);
     }
+
+    /// <summary>Whether a file is a stream of records itself, without a compound file around it: a BOF record begins it.</summary>
+    public static bool IsRecords(ReadOnlySpan<byte> bytes) => bytes is [0x09, 0x00 or 0x02 or 0x04 or 0x08, >= 4 and <= 32, 0x00, ..];
 
     /// <summary>The workbook stream of a compound file: "Workbook" (Excel 97 and later) or "Book" (Excel 5.0 and 95).</summary>
     public static byte[] Stream(byte[] bytes, out string name)

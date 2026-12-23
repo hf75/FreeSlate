@@ -12,6 +12,7 @@ namespace FreeSlate.Xlsx.Xls;
 sealed class XlsxStyles
 {
     readonly XlsBook book;
+    readonly (string Major, string Minor) themeFonts;
     readonly List<string> fonts = [];
     readonly Dictionary<string, int> fontIndex = [];
     readonly List<string> fills = [];
@@ -27,9 +28,11 @@ sealed class XlsxStyles
     readonly StringBuilder styleXfs = new();
     int cellCount, styleCount;
 
-    public XlsxStyles(XlsBook book)
+    /// <param name="book">The workbook read.</param>
+    /// <param name="themeFonts">The names of the theme's fonts for headings and for body text.</param>
+    public XlsxStyles(XlsBook book, (string Major, string Minor) themeFonts)
     {
-        this.book = book;
+        (this.book, this.themeFonts) = (book, themeFonts);
         Add(fills, fillIndex, "<fill><patternFill patternType=\"none\"/></fill>");
         Add(fills, fillIndex, "<fill><patternFill patternType=\"gray125\"/></fill>");
         cellIndex = new int[book.Xfs.Count];
@@ -56,12 +59,49 @@ sealed class XlsxStyles
             FontOf(null);
             Add(borders, borderIndex, "<border><left/><right/><top/><bottom/><diagonal/></border>");
         }
+        foreach (var xf in book.Xfs)
+            Inherit(xf);
         for (var i = 0; i < book.Xfs.Count; i++)
             Format(book.Xfs[i]);
         if (cellCount == 0)
         {
             cellXfs.Append("<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>");
             cellCount = 1;
+        }
+    }
+
+    /// <summary>
+    /// What a cell's format has of its style's colors in full: where it does not set an attribute group itself and has
+    /// the style's values in it, it is the style's color, though its record gives only the nearest of the palette
+    /// (measured with files of Excel 5.0/95, where Excel writes the styles' properties in full and the cells' not at all).
+    /// </summary>
+    void Inherit(XlsXf xf)
+    {
+        if (xf.Style || (uint)xf.Parent >= (uint)book.Xfs.Count || book.Xfs[xf.Parent] is not { Style: true } style)
+            return;
+        void Take(int type, bool same)
+        {
+            if (same && style.Full != null && style.Full.TryGetValue(type, out var color))
+                (xf.Full ??= []).TryAdd(type, color);
+        }
+        if (!xf.UsedFont && xf.Font == style.Font)
+        {
+            Take(13, true);
+            xf.FontScheme ??= style.FontScheme;
+        }
+        if (!xf.UsedFill && xf.Pattern == style.Pattern)
+        {
+            Take(4, xf.PatternColor == style.PatternColor);
+            Take(5, xf.BackgroundColor == style.BackgroundColor);
+            xf.Gradient ??= style.Gradient;
+        }
+        if (!xf.UsedBorder)
+        {
+            Take(7, xf.TopStyle == style.TopStyle && xf.TopColor == style.TopColor);
+            Take(8, xf.BottomStyle == style.BottomStyle && xf.BottomColor == style.BottomColor);
+            Take(9, xf.LeftStyle == style.LeftStyle && xf.LeftColor == style.LeftColor);
+            Take(10, xf.RightStyle == style.RightStyle && xf.RightColor == style.RightColor);
+            Take(11, xf.DiagonalStyle == style.DiagonalStyle && xf.DiagonalColor == style.DiagonalColor);
         }
     }
 
@@ -88,7 +128,9 @@ sealed class XlsxStyles
     // Fonts
 
     /// <summary>A font record by the number the formats give it: number 4 is never written, those after it count from 5.</summary>
-    public XlsFont? Font(int index)
+    public XlsFont? Font(int index) => Font(book, index);
+
+    public static XlsFont? Font(XlsBook book, int index)
     {
         if (index == 4 || index < 0)
             return null;
@@ -102,13 +144,26 @@ sealed class XlsxStyles
         XlsColor? color = null;
         if (xf?.Full != null && xf.Full.TryGetValue(13, out var full) && full.Kind != XlsColor.Unset)
             color = full;
-        return Add(fonts, fontIndex, FontMarkup(font, color, xf?.FontScheme, "font", "name"));
+        // A font of the theme has the name the theme gives it, whatever its record says (measured: Arial of a file whose
+        // theme has Calibri is Calibri). In a file of Excel 5.0/95 it is the record's font: of the theme only where
+        // the theme has the same.
+        var scheme = xf?.FontScheme;
+        string? name = null;
+        if (scheme is 1 or 2)
+        {
+            name = scheme == 1 ? themeFonts.Major : themeFonts.Minor;
+            if (book.Version < 0x0600 && !name.Equals(font?.Name, StringComparison.OrdinalIgnoreCase))
+                (scheme, name) = (null, null);
+        }
+        return Add(fonts, fontIndex, FontMarkup(font, color, scheme, "font", name));
     }
 
     /// <summary>The markup of a font, as a cell format's font (font, name) or a run's (rPr, rFont).</summary>
-    public string FontMarkup(XlsFont? font, XlsColor? fullColor, int? scheme, string element, string nameElement)
+    /// <param name="name">Another name than the font record's.</param>
+    public string FontMarkup(XlsFont? font, XlsColor? fullColor, int? scheme, string element, string? name = null)
     {
         font ??= new XlsFont();
+        name ??= font.Name;
         var markup = new StringBuilder("<").Append(element).Append('>');
         if (element == "rPr")
         {
@@ -132,7 +187,7 @@ sealed class XlsxStyles
                 markup.Append("<vertAlign val=\"").Append(font.Script == 1 ? "superscript" : "subscript").Append("\"/>");
             markup.Append("<sz val=\"").Append(Points(font.Height)).Append("\"/>");
             FontColor(markup, font, fullColor);
-            markup.Append("<rFont val=\"").Append(XmlOut.Escape(font.Name, attribute: true)).Append("\"/>");
+            markup.Append("<rFont val=\"").Append(XmlOut.Escape(name, attribute: true)).Append("\"/>");
         }
         else
         {
@@ -155,9 +210,10 @@ sealed class XlsxStyles
                 markup.Append("<vertAlign val=\"").Append(font.Script == 1 ? "superscript" : "subscript").Append("\"/>");
             markup.Append("<sz val=\"").Append(Points(font.Height)).Append("\"/>");
             FontColor(markup, font, fullColor);
-            markup.Append("<name val=\"").Append(XmlOut.Escape(font.Name, attribute: true)).Append("\"/>");
+            markup.Append("<name val=\"").Append(XmlOut.Escape(name, attribute: true)).Append("\"/>");
         }
-        if (font.Family != 0)
+        // Some files hold more in the family's byte than one of its five values: Excel then takes none (measured with 16 to 110).
+        if (font.Family is > 0 and <= 5)
             markup.Append("<family val=\"").Append(font.Family).Append("\"/>");
         if (font.Charset != 0)
             markup.Append("<charset val=\"").Append(font.Charset).Append("\"/>");

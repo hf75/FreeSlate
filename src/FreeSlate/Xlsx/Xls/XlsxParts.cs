@@ -36,7 +36,8 @@ sealed partial class XlsxParts
     {
         this.book = book;
         this.zip = zip;
-        styles = new XlsxStyles(book);
+        themePart = ThemeOf(book);
+        styles = new XlsxStyles(book, ThemeFonts(themePart));
         strings = [.. book.Strings];
         var number = 0;
         for (var i = 0; i < book.SupBooks.Count; i++)
@@ -98,12 +99,9 @@ sealed partial class XlsxParts
         foreach (var (supBook, external) in externalNumbers.OrderBy(e => e.Value))
             externalIds.Add(ExternalLink(book.SupBooks[supBook], external));
 
-        if (book.Theme is { } theme && ThemePart(theme) is { } themePart)
-        {
-            Entry("xl/theme/theme1.xml", themePart);
-            Override("/xl/theme/theme1.xml", "application/vnd.openxmlformats-officedocument.theme+xml");
-            BookRelationship("theme", "theme/theme1.xml");
-        }
+        Entry("xl/theme/theme1.xml", themePart);
+        Override("/xl/theme/theme1.xml", "application/vnd.openxmlformats-officedocument.theme+xml");
+        BookRelationship("theme", "theme/theme1.xml");
         var stringsPart = StringsPart();
         Entry("xl/styles.xml", styles.Part());
         Override("/xl/styles.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml");
@@ -135,29 +133,7 @@ sealed partial class XlsxParts
         return name;
     }
 
-    /// <summary>The theme part out of the THEME record's data: a package with the theme (theme/theme/theme1.xml) in it.</summary>
-    static byte[]? ThemePart(byte[] data)
-    {
-        try
-        {
-            using var archive = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
-            // The theme itself (theme/theme/theme1.xml), not the manager part or the relationships beside it.
-            var entry = archive.Entries.FirstOrDefault(e => Path.GetFileName(e.FullName).StartsWith("theme", StringComparison.OrdinalIgnoreCase)
-                                                            && e.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
-                                                            && !e.FullName.Contains("_rels", StringComparison.Ordinal)
-                                                            && !Path.GetFileName(e.FullName).StartsWith("themeManager", StringComparison.OrdinalIgnoreCase));
-            if (entry == null || entry.Length > 16 << 20)
-                return null;
-            using var stream = entry.Open();
-            using var copy = new MemoryStream();
-            stream.CopyTo(copy);
-            return copy.ToArray();
-        }
-        catch (InvalidDataException)
-        {
-        }
-        return null;
-    }
+    readonly byte[] themePart;
 
     // ------------------------------------------------------------------------------------------------------------
     // The workbook part
@@ -243,13 +219,14 @@ sealed partial class XlsxParts
         var written = new List<(string Name, int Sheet, string Markup)>();
         foreach (var name in book.Names)
         {
-            // The names a file gives Excel's newer functions are no names of the workbook's.
-            if (name.Name.StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase) || name.Name.Length == 0)
+            if (name.Dropped)
                 continue;
             var sheet = name.Sheet > 0 && name.Sheet <= book.Sheets.Count ? name.Sheet - 1 : -1;
-            var formula = name.Formula.Length == 0 ? "" : decoder.Text(new XlsFormula(name.Formula, name.Extra), FormulaPlace.Name, Math.Max(sheet, 0), 0, 0);
-            if (formula == null)
-                formula = "#REF!";
+            // A formula that cannot be read (one that names no entry of the list of sheets) is #N/A; one that calls a
+            // function of macro sheets goes with the name where the workbook has none (measured).
+            var formula = decoder.Text(name.Formula, FormulaPlace.Name, Math.Max(sheet, 0), 0, 0) ?? "#N/A";
+            if (decoder.CallsMacro && !book.Sheets.Any(s => s.Type == 1 || s.Substream == 0x40))
+                continue;
             var item = new StringBuilder("<definedName name=\"").Append(XmlOut.Escape(XString.Encode(name.Name), attribute: true)).Append('"');
             if (name.Comment is { Length: > 0 })
                 item.Append(" comment=\"").Append(XmlOut.Escape(name.Comment, attribute: true)).Append('"');
@@ -371,7 +348,7 @@ sealed partial class XlsxParts
             var end = i + 1 < ordered.Count ? ordered[i + 1].At : text.Length;
             if (end <= start)
                 continue;
-            markup.Raw("<r>").Raw(styles.FontMarkup(styles.Font(ordered[i].Font), null, null, "rPr", "rFont"));
+            markup.Raw("<r>").Raw(styles.FontMarkup(styles.Font(ordered[i].Font), null, null, "rPr"));
             Text(markup, text[start..end]);
             markup.Raw("</r>");
         }
@@ -1403,6 +1380,8 @@ sealed partial class XlsxParts
                 foreach (var note in sheet.Notes)
                 {
                     texts.TryGetValue(note.ObjectId, out var text);
+                    if (note.Own)
+                        text = (note.Text, null);
                     comments.Raw("<comment ref=\"").Raw(A1(Math.Min(note.Row, 65535), Math.Min(note.Column, 255))).Raw("\" authorId=\"")
                         .Number(authors.IndexOf(note.Author)).Raw("\"><text>");
                     owner.RichText(comments, text.Text ?? "", text.Runs);
