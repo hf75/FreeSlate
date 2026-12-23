@@ -80,8 +80,9 @@ static class ModelTexts
     /// The order of two texts, which is that of a worksheet but for hyphens and apostrophes (measured with all texts of up to three of twelve
     /// characters). Those at the end of a text count more than accents ("ä" comes before "a-"), and more of them come later. The others count last:
     /// a text without them comes first, then that where the first of them stands earlier ("a-bc" before "ab-c", which a worksheet has the other
-    /// way), and at one place the apostrophe before the hyphen. The order of two accents of one letter and that of other scripts is the system's; the
-    /// engine's differs in little (it has "å" behind "ä" and "ã", and ideographs by their numbers in Unicode).
+    /// way), and at one place the apostrophe before the hyphen. The letters of all alphabets, their accents, kana and Hangul stand as in a worksheet
+    /// (measured with every character alone and between two others). What differs is rare: some three hundred ideographs, which the engine has by
+    /// their numbers in Unicode, letters with a line below, signs of mathematics and drawing.
     /// </summary>
     static int Compare(Culture culture, string a, string b)
     {

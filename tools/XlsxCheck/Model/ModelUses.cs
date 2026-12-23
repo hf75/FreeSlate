@@ -56,9 +56,8 @@ static class ModelUses
     public static bool IsAsked(ModelColumn column) => column.Type != ModelType.Binary && column.Data.Distinct.Length <= Most;
 
     /// <summary>
-    /// The order of the values of a column. Texts with other than Latin letters or with signs that are on no keyboard are left out, the engine orders
-    /// them as the system does; those that count as alike ("Straße" and "STRASSE") are told by the numbers of their characters, as Excel gives them
-    /// in no order.
+    /// The order of the values of a column. Texts with ideographs or with signs that are on no keyboard are left out, for some of which the order is
+    /// not known; those that count as alike ("Straße" and "STRASSE") are told by the numbers of their characters, as Excel gives them in no order.
     /// </summary>
     public static string Order(ModelColumn column, IEnumerable<ModelValue> values)
     {
@@ -75,7 +74,10 @@ static class ModelUses
         }
         return $"order {column}: {List(told.Select(Member))}";
 
-        static bool IsKnown(char c) => c is >= ' ' and <= '~' or >= 'À' and <= 'ÿ' and not ('×' or '÷' or 'Å' or 'å');
+        // Latin, Greek, Cyrillic, Hebrew, Arabic, Hindi, Thai, Georgian, kana, Hangul.
+        static bool IsKnown(char c) => c is >= ' ' and <= '~' or >= 'À' and <= 'ž' and not ('×' or '÷')
+            || char.IsLetter(c) && c is >= 'Ά' and <= 'ώ' or >= 'А' and <= 'я' or >= 'א' and <= 'ת' or >= 'ء' and <= 'ي' or >= 'अ' and <= 'ह' or >= 'ก' and <= 'ฮ' or >= 'ა' and <= 'ჰ'
+                or >= 'ぁ' and <= 'ゖ' or >= 'ァ' and <= 'ヺ' or >= '가' and <= '힣';
     }
 
     public static string Related(string relationship, IEnumerable<string> rows) => $"rows {relationship}: {List(rows.Order(StringComparer.Ordinal))}";
