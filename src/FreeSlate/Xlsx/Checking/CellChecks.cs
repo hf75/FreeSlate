@@ -29,7 +29,7 @@ sealed partial class CellChecks(Worksheet sheet)
     {
         ref readonly var cell = ref sheet.Cells.Find(row, column);
         // What most cells of large sheets hold, numbers, fails nothing outside of a table.
-        if (Unsafe.IsNullRef(in cell) || !cell.HasFormula && cell.Kind != ValueKind.Text && (cell.Flags & CellFlags.ArrayPart) == 0 && Holder(row, column) == null)
+        if (Unsafe.IsNullRef(in cell) || !cell.HasFormula && cell.Kind != ValueKind.Text && Holder(row, column) == null)
             return ErrorCheck.None;
         if (on != book.ErrorChecks || marks.Count > Most)
         {
@@ -55,29 +55,24 @@ sealed partial class CellChecks(Worksheet sheet)
             return ErrorCheck.None;
         var cell = found;
         var failing = ErrorCheck.None;
-        // Of an array formula's range each cell has the formula, of what a dynamic one spilled only the first.
-        if (cell.HasFormula || (cell.Flags & CellFlags.ArrayPart) != 0 && sheet.HasFormula(row, column))
+        // Of the cells an array formula fills the first alone has the formula.
+        if (cell.Formula is { } formula)
         {
-            var formula = cell.Formula ?? (sheet.Filling(row, column) is ({ } first, _, _) ? sheet.Cells.Find(first.Row, first.Column).Formula : null);
-            var parts = formula == null ? null : Read(formula);
+            var parts = Read(formula);
             Test(ErrorCheck.EvaluatesToError, cell.Kind == ValueKind.Error && !(cell.Value.Error == CellError.NotAvailable && parts is { CallsNA: true }));
-            // Of an array formula's range the first cell alone has the formula to the other checks.
-            if (cell.HasFormula)
+            Test(ErrorCheck.UnlockedFormula, !book.Styles.CellFormat(cell.Style).Protection.Locked);
+            if (Wanted(ErrorCheck.InconsistentFormula))
+                Test(ErrorCheck.InconsistentFormula, Unlike(row, column));
+            if (parts != null)
             {
-                Test(ErrorCheck.UnlockedFormula, !book.Styles.CellFormat(cell.Style).Protection.Locked);
-                if (Wanted(ErrorCheck.InconsistentFormula))
-                    Test(ErrorCheck.InconsistentFormula, Unlike(row, column));
-                if (parts != null)
-                {
-                    if (Wanted(ErrorCheck.TextDate) && parts.Texts.Count > 0)
-                        Test(ErrorCheck.TextDate, parts.Texts.Exists(IsTextDate));
-                    if (Wanted(ErrorCheck.OmittedCells))
-                        Test(ErrorCheck.OmittedCells, LeavesOut(parts, row, column));
-                    if (Wanted(ErrorCheck.EmptyReference))
-                        Test(ErrorCheck.EmptyReference, NamesEmpty(parts, row, column));
-                    if (Wanted(ErrorCheck.MisleadingFormat) && parts.Alone is { } alone)
-                        Test(ErrorCheck.MisleadingFormat, Misleads(alone, row, column, cell.Style));
-                }
+                if (Wanted(ErrorCheck.TextDate) && parts.Texts.Count > 0)
+                    Test(ErrorCheck.TextDate, parts.Texts.Exists(IsTextDate));
+                if (Wanted(ErrorCheck.OmittedCells))
+                    Test(ErrorCheck.OmittedCells, LeavesOut(parts, row, column));
+                if (Wanted(ErrorCheck.EmptyReference))
+                    Test(ErrorCheck.EmptyReference, NamesEmpty(parts, row, column));
+                if (Wanted(ErrorCheck.MisleadingFormat) && parts.Alone is { } alone)
+                    Test(ErrorCheck.MisleadingFormat, Misleads(alone, row, column, cell.Style));
             }
         }
         else if (cell.Kind == ValueKind.Text && cell.Value.Text is { Length: > 0 } text)

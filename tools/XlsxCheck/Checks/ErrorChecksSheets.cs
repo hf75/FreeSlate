@@ -66,8 +66,9 @@ static class ErrorChecksSheets
         switch (what)
         {
             case "" when value.StartsWith('='):
-                // A formula given to one cell of a table is that of its column, one given to several cells at once is theirs alone.
-                book.FillTableFormulas = range.IsSingleCell;
+                // A formula given to one cell of a table is that of its column; one given to several cells at once is so
+                // where the column has none yet, else it is theirs alone.
+                book.FillTableFormulas = range.IsSingleCell || book.Tables.At(sheet, range.Row, range.Column) is { } table && table.Columns[range.Column - table.Range.Column].Formula == null;
                 foreach (var cell in Cells(range))
                     sheet.Enter(cell.Row, cell.Column, sheet.FormulaToLocal(value, cell, range.First));
                 book.FillTableFormulas = true;
@@ -79,9 +80,6 @@ static class ErrorChecksSheets
                     {
                         case bool said:
                             sheet.SetValue(cell.Row, cell.Column, said);
-                            break;
-                        case double number when sheet.Style(cell.Row, cell.Column).NumberFormatCode == "@":
-                            sheet.SetValue(cell.Row, cell.Column, number.ToString(CultureInfo.InvariantCulture));
                             break;
                         case double number:
                             sheet.SetValue(cell.Row, cell.Column, number);
