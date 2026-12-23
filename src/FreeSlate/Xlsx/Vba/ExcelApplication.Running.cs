@@ -33,7 +33,10 @@ public sealed partial class ExcelApplication
         if (known.Book.Macros is not { } project)
             return known.Machine = null;
         if (known.Machine is { } there && there.Project == project)
+        {
+            KnowControls(there, known.Book);
             return there;
+        }
         var machine = new VbaMachine(project, machineHost, known.Book.Culture);
         machine.Add(ExcelLibrary.Library, Global);
         machine.Add(OfficeLibrary.Library);
@@ -148,6 +151,7 @@ public sealed partial class ExcelApplication
     {
         if (--running > 0)
             return;
+        KeepControls();
         foreach (var known in opened.ToArray())
             Settle(known.Book);
         ScreenUpdating = true;

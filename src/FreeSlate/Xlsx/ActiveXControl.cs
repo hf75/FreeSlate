@@ -30,15 +30,18 @@ public sealed class ActiveXControl
     /// <summary>The part that says what the control is.</summary>
     string? Part => Kept.Link is { External: false } link && Book.Package.Exists(link.Target) ? link.Target : null;
 
+    /// <summary>The bytes of the parts that say what the control is: others as soon as anything of it is changed. Null where there are none.</summary>
+    internal (byte[] Own, byte[]? Data)? Bytes => Part is not { } part || Book.Package is not { } package ? null
+        : (package.ReadBytes(part, keep: true), package.Relationships(part).FirstOrDefault(r => !r.External && package.Exists(r.Target)) is { } link ? package.ReadBytes(link.Target, keep: true) : null);
+
     /// <summary>What the file says of the control; null for one it says nothing of that can be read.</summary>
-    VbaControl? Control
+    internal VbaControl? Control
     {
         get
         {
-            if (Part is not { } part)
+            if (Bytes is not var (bytes, data) || Part is not { } part)
                 return null;
             var package = Book.Package;
-            var (bytes, data) = (package.ReadBytes(part, keep: true), package.Relationships(part).FirstOrDefault(r => !r.External && package.Exists(r.Target)) is { } link ? package.ReadBytes(link.Target, keep: true) : null);
             if (ReferenceEquals(bytes, had) && ReferenceEquals(data, hadData))
                 return control;
             (had, hadData, control) = (bytes, data, null);
@@ -99,13 +102,16 @@ public sealed class ActiveXControl
 
     static InvalidOperationException Unknown() => new("The file does not say what the control is.");
 
-    /// <summary>Gives a property a value, and the control's parts what they say of it then.</summary>
-    void Put(string property, object? value)
+    /// <summary>Gives a property a value.</summary>
+    void Put(string property, object? value) => Change(control => control[property] = value);
+
+    /// <summary>Changes the control, and gives its parts what they say of it then.</summary>
+    internal void Change(Action<VbaControl> change)
     {
         var (changed, part, package) = (Control ?? throw Unknown(), Part!, Book.Package);
         // Whatever becomes of it, the next one who asks reads the parts again.
         had = null;
-        changed[property] = value;
+        change(changed);
         var document = package.ReadXml(part);
         var data = changed.ToPart(document.Root!, id => VbaControl.LinkedPart(package, part, id), picture => DrawingMarkup.AddPicture(package, part, picture));
         package.Replace(part, PackageParts.Bytes(document));

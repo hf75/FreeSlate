@@ -175,15 +175,15 @@ public sealed class ShownDialogSteps : SmallSteps
 
     static string End(Task<string> run) => run.WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
 
-    static void Wait(ValueTask task) => task.AsTask().WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
+    internal static void Wait(ValueTask task) => task.AsTask().WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
 
-    static void Key(FormWindow window, int key, FormModifiers modifiers = FormModifiers.None)
+    internal static void Key(FormWindow window, int key, FormModifiers modifiers = FormModifiers.None)
     {
         Wait(window.KeyAsync(key, modifiers));
         Wait(window.KeyUpAsync(key, modifiers));
     }
 
-    static void Type(FormWindow window, string text)
+    internal static void Type(FormWindow window, string text)
     {
         foreach (var letter in text)
         {
@@ -193,7 +193,7 @@ public sealed class ShownDialogSteps : SmallSteps
         }
     }
 
-    static void Click(FormWindow window, double x, double y)
+    internal static void Click(FormWindow window, double x, double y)
     {
         Wait(window.MoveAsync(x, y));
         Wait(window.PressAsync(x, y));
@@ -202,7 +202,7 @@ public sealed class ShownDialogSteps : SmallSteps
 
     static string Cells(MacroWorkbook workbook) => string.Join("|", new[] { "A1", "B1", "C1", "D1" }.Select(cell => workbook.Book.ActiveSheet[cell].ToString()));
 
-    static string Texts(PageScene scene) => string.Join(" ", All(scene.Items).OfType<TextItem>().Select(t => t.Text));
+    internal static string Texts(PageScene scene) => string.Join(" ", All(scene.Items).OfType<TextItem>().Select(t => t.Text));
 
     static IEnumerable<SceneItem> All(IEnumerable<SceneItem> items) => items.SelectMany(item => item is ClipItem clip ? All(clip.Items) : [item]);
 }
