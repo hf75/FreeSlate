@@ -4532,7 +4532,7 @@ areas:
           refused), the controls as they work, the painter and what the mouse and the keys do are in
           src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws
           its Render, a scene of vectors in any size, and passes the mouse and the keys on; the macro waits meanwhile.
-          Checked by the questions in questions/vba/vbaforms (3,618 of 3,637 answers as Excel gives them), by XlsxCheck
+          Checked by the questions in questions/vba/vbaforms (3,620 of 3,637 answers as Excel gives them), by XlsxCheck
           dialogs (31 pictures of Excel's dialogs, mean difference 1.7 of 255, most of it the smoothing of letters) and
           small shown-dialogs. As a language: VbaMachine compiles the modules, a procedure when it is first called as
           Excel does, and runs them on a stack of its own: a run can wait for its host (RunAsync), be stopped, be given
