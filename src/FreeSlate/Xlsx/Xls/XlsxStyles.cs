@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Xls;
@@ -12,6 +13,7 @@ namespace FreeSlate.Xlsx.Xls;
 sealed class XlsxStyles
 {
     readonly XlsBook book;
+    readonly (string Major, string Minor) themeFonts;
     readonly List<string> fonts = [];
     readonly Dictionary<string, int> fontIndex = [];
     readonly List<string> fills = [];
@@ -27,9 +29,11 @@ sealed class XlsxStyles
     readonly StringBuilder styleXfs = new();
     int cellCount, styleCount;
 
-    public XlsxStyles(XlsBook book)
+    /// <param name="book">The workbook read.</param>
+    /// <param name="themeFonts">The names of the theme's fonts for headings and for body text.</param>
+    public XlsxStyles(XlsBook book, (string Major, string Minor) themeFonts)
     {
-        this.book = book;
+        (this.book, this.themeFonts) = (book, themeFonts);
         Add(fills, fillIndex, "<fill><patternFill patternType=\"none\"/></fill>");
         Add(fills, fillIndex, "<fill><patternFill patternType=\"gray125\"/></fill>");
         cellIndex = new int[book.Xfs.Count];
@@ -56,12 +60,49 @@ sealed class XlsxStyles
             FontOf(null);
             Add(borders, borderIndex, "<border><left/><right/><top/><bottom/><diagonal/></border>");
         }
+        foreach (var xf in book.Xfs)
+            Inherit(xf);
         for (var i = 0; i < book.Xfs.Count; i++)
             Format(book.Xfs[i]);
         if (cellCount == 0)
         {
             cellXfs.Append("<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>");
             cellCount = 1;
+        }
+    }
+
+    /// <summary>
+    /// What a cell's format has of its style's colors in full: where it does not set an attribute group itself and has
+    /// the style's values in it, it is the style's color, though its record gives only the nearest of the palette
+    /// (measured with files of Excel 5.0/95, where Excel writes the styles' properties in full and the cells' not at all).
+    /// </summary>
+    void Inherit(XlsXf xf)
+    {
+        if (xf.Style || (uint)xf.Parent >= (uint)book.Xfs.Count || book.Xfs[xf.Parent] is not { Style: true } style)
+            return;
+        void Take(int type, bool same)
+        {
+            if (same && style.Full != null && style.Full.TryGetValue(type, out var color))
+                (xf.Full ??= []).TryAdd(type, color);
+        }
+        if (!xf.UsedFont && xf.Font == style.Font)
+        {
+            Take(13, true);
+            xf.FontScheme ??= style.FontScheme;
+        }
+        if (!xf.UsedFill && xf.Pattern == style.Pattern)
+        {
+            Take(4, xf.PatternColor == style.PatternColor);
+            Take(5, xf.BackgroundColor == style.BackgroundColor);
+            xf.Gradient ??= style.Gradient;
+        }
+        if (!xf.UsedBorder)
+        {
+            Take(7, xf.TopStyle == style.TopStyle && xf.TopColor == style.TopColor);
+            Take(8, xf.BottomStyle == style.BottomStyle && xf.BottomColor == style.BottomColor);
+            Take(9, xf.LeftStyle == style.LeftStyle && xf.LeftColor == style.LeftColor);
+            Take(10, xf.RightStyle == style.RightStyle && xf.RightColor == style.RightColor);
+            Take(11, xf.DiagonalStyle == style.DiagonalStyle && xf.DiagonalColor == style.DiagonalColor);
         }
     }
 
@@ -88,7 +129,9 @@ sealed class XlsxStyles
     // Fonts
 
     /// <summary>A font record by the number the formats give it: number 4 is never written, those after it count from 5.</summary>
-    public XlsFont? Font(int index)
+    public XlsFont? Font(int index) => Font(book, index);
+
+    public static XlsFont? Font(XlsBook book, int index)
     {
         if (index == 4 || index < 0)
             return null;
@@ -96,19 +139,67 @@ sealed class XlsxStyles
         return at < book.Fonts.Count ? book.Fonts[at] : null;
     }
 
+    /// <summary>The place of a font record's font among the workbook's fonts.</summary>
+    public int FontId(int index) => Font(index) is { } font ? Add(fonts, fontIndex, FontMarkup(font, null, null, "font")) : 0;
+
     int FontOf(XlsXf? xf)
     {
         var font = xf == null ? null : Font(xf.Font);
         XlsColor? color = null;
         if (xf?.Full != null && xf.Full.TryGetValue(13, out var full) && full.Kind != XlsColor.Unset)
             color = full;
-        return Add(fonts, fontIndex, FontMarkup(font, color, xf?.FontScheme, "font", "name"));
+        var (scheme, name) = SchemeOf(xf, font);
+        return Add(fonts, fontIndex, FontMarkup(font, color, scheme, "font", name));
+    }
+
+    /// <summary>
+    /// The theme's font a format's font is, with the name the theme gives it, whatever its record says (measured: Arial of
+    /// a file whose theme has Calibri is Calibri). In a file of Excel 5.0/95 it is the record's font: of the theme only
+    /// where the theme has the same.
+    /// </summary>
+    (int? Scheme, string? Name) SchemeOf(XlsXf? xf, XlsFont? font)
+    {
+        if (xf?.FontScheme is not (1 or 2) || (xf.FontScheme == 1 ? themeFonts.Major : themeFonts.Minor) is var name && book.Version < 0x0600 && !name.Equals(font?.Name, StringComparison.OrdinalIgnoreCase))
+            return (null, null);
+        return (xf.FontScheme, name);
+    }
+
+    /// <summary>The Normal style's font, whose digits columns are measured in.</summary>
+    public (string Name, double Size, bool Bold, bool Italic) Normal
+    {
+        get
+        {
+            var xf = book.Xfs.Count > 0 ? book.Xfs[0] : null;
+            var font = (xf == null ? null : Font(xf.Font)) ?? new XlsFont();
+            return (SchemeOf(xf, font).Name ?? font.Name, font.Height / 20.0, font.Weight >= 700, font.Italic);
+        }
+    }
+
+    readonly Dictionary<int, (int Above, int Below, bool Bottom)> lines = [];
+
+    /// <summary>
+    /// How far a line of a cell format's font reaches above its baseline and below it on a screen of 96 dots per inch, in
+    /// pixels, and whether texts stand at the bottom of their cells.
+    /// </summary>
+    /// <param name="xf">The number of the format's record; one that is none or a style's stands for the default format.</param>
+    public (int Above, int Below, bool Bottom) Line(int xf)
+    {
+        var index = Cell(xf);
+        if (lines.TryGetValue(index, out var line))
+            return line;
+        var record = Array.IndexOf(cellIndex, index) is >= 0 and var at ? book.Xfs[at] : null;
+        var font = (record == null ? null : Font(record.Font)) ?? new XlsFont();
+        var data = PrintMetrics.Font(SchemeOf(record, font).Name ?? font.Name, font.Family, font.Weight >= 700, font.Italic).Data;
+        var (above, below) = PrintMetrics.ScreenLine(data, TextMeasurer.PixelsPerEm(font.Height / 20.0));
+        return lines[index] = (above, below, record == null || record.Vertical == 2);
     }
 
     /// <summary>The markup of a font, as a cell format's font (font, name) or a run's (rPr, rFont).</summary>
-    public string FontMarkup(XlsFont? font, XlsColor? fullColor, int? scheme, string element, string nameElement)
+    /// <param name="name">Another name than the font record's.</param>
+    public string FontMarkup(XlsFont? font, XlsColor? fullColor, int? scheme, string element, string? name = null)
     {
         font ??= new XlsFont();
+        name ??= font.Name;
         var markup = new StringBuilder("<").Append(element).Append('>');
         if (element == "rPr")
         {
@@ -132,7 +223,7 @@ sealed class XlsxStyles
                 markup.Append("<vertAlign val=\"").Append(font.Script == 1 ? "superscript" : "subscript").Append("\"/>");
             markup.Append("<sz val=\"").Append(Points(font.Height)).Append("\"/>");
             FontColor(markup, font, fullColor);
-            markup.Append("<rFont val=\"").Append(XmlOut.Escape(font.Name, attribute: true)).Append("\"/>");
+            markup.Append("<rFont val=\"").Append(XmlOut.Escape(name, attribute: true)).Append("\"/>");
         }
         else
         {
@@ -155,9 +246,10 @@ sealed class XlsxStyles
                 markup.Append("<vertAlign val=\"").Append(font.Script == 1 ? "superscript" : "subscript").Append("\"/>");
             markup.Append("<sz val=\"").Append(Points(font.Height)).Append("\"/>");
             FontColor(markup, font, fullColor);
-            markup.Append("<name val=\"").Append(XmlOut.Escape(font.Name, attribute: true)).Append("\"/>");
+            markup.Append("<name val=\"").Append(XmlOut.Escape(name, attribute: true)).Append("\"/>");
         }
-        if (font.Family != 0)
+        // Some files hold more in the family's byte than one of its five values: Excel then takes none (measured with 16 to 110).
+        if (font.Family is > 0 and <= 5)
             markup.Append("<family val=\"").Append(font.Family).Append("\"/>");
         if (font.Charset != 0)
             markup.Append("<charset val=\"").Append(font.Charset).Append("\"/>");
@@ -349,7 +441,7 @@ sealed class XlsxStyles
         var font = FontOf(xf);
         var fill = FillOf(xf);
         var border = BorderOf(xf);
-        target.Append("<xf numFmtId=\"").Append(xf.Format).Append("\" fontId=\"").Append(font)
+        target.Append("<xf numFmtId=\"").Append(NumberFormatOf(xf.Format)).Append("\" fontId=\"").Append(font)
             .Append("\" fillId=\"").Append(fill).Append("\" borderId=\"").Append(border).Append('"');
         if (!xf.Style)
         {
@@ -431,17 +523,55 @@ sealed class XlsxStyles
         "60% - Accent5", "Accent6", "20% - Accent6", "40% - Accent6", "60% - Accent6", "Explanatory Text",
     ];
 
+    /// <summary>The number formats that have a code of their own in the package, by their numbers there.</summary>
+    readonly SortedDictionary<int, string> codes = [];
+
+    /// <summary>The numbers formats of the file have in the package where they are others.</summary>
+    readonly Dictionary<int, int> renumbered = [];
+
+    /// <summary>
+    /// The number a number format has in the package. A file says the codes of the formats for money (5 to 8 and 37 to
+    /// 44) in the currency of the machine it was written on, while a package's reader takes these numbers for the formats
+    /// of its own machine: they get numbers of their own there, as do codes under numbers that stand for something else
+    /// in a package. The numbers East Asian versions of Excel keep for their dates and times (27 to 36, 50 to 58) are the
+    /// short date and the time where the file has no code for them. All as Excel does it (measured).
+    /// </summary>
+    int NumberFormatOf(int id)
+    {
+        if (renumbered.TryGetValue(id, out var known))
+            return known;
+        if (!book.Formats.TryGetValue(id, out var code))
+            return renumbered[id] = id switch { >= 27 and <= 31 or 36 or >= 50 and <= 58 => 14, >= 32 and <= 35 => 21, _ => id };
+        code = Formats.NumberFormat.Filed(code);
+        if (id < 164)
+        {
+            var builtIn = Culture.EnUS.Words.BuiltIn.TryGetValue(id, out var usual) && id is not (>= 5 and <= 8 or >= 37 and <= 44);
+            if (id == 0 || builtIn && (id is 14 or 22 || code == Formats.NumberFormat.Filed(usual!)))
+                return renumbered[id] = id;
+            var given = codes.FirstOrDefault(c => c.Value == code);
+            if (given.Value != null)
+                return renumbered[id] = given.Key;
+            // After the numbers the file itself uses.
+            renumbered[id] = Math.Max(163, Math.Max(codes.Keys.DefaultIfEmpty(163).Max(), book.Formats.Keys.Max())) + 1;
+        }
+        else
+            renumbered[id] = id;
+        codes[renumbered[id]] = code;
+        return renumbered[id];
+    }
+
     /// <summary>The styles part.</summary>
     public byte[] Part()
     {
         var markup = new StringBuilder(XmlOut.Declaration);
         markup.Append("<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">");
-        var custom = book.FormatOrder.Where(id => id >= 164 && book.Formats.ContainsKey(id)).ToList();
-        if (custom.Count > 0)
+        foreach (var id in book.FormatOrder.Where(id => id >= 164))
+            NumberFormatOf(id);
+        if (codes.Count > 0)
         {
-            markup.Append("<numFmts count=\"").Append(custom.Count).Append("\">");
-            foreach (var id in custom)
-                markup.Append("<numFmt numFmtId=\"").Append(id).Append("\" formatCode=\"").Append(XmlOut.Escape(book.Formats[id], attribute: true)).Append("\"/>");
+            markup.Append("<numFmts count=\"").Append(codes.Count).Append("\">");
+            foreach (var (id, code) in codes)
+                markup.Append("<numFmt numFmtId=\"").Append(id).Append("\" formatCode=\"").Append(XmlOut.Escape(code, attribute: true)).Append("\"/>");
             markup.Append("</numFmts>");
         }
         List("fonts", fonts, markup);
