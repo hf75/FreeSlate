@@ -90,13 +90,14 @@ areas:
           One reader for all versions (Xls/XlsReader, FormulaDecoder), which makes the parts of a package of them
           (XlsxParts): cells, formulas with shared, array and table formulas, names and references to other sheets
           and files, formats, the palette, sizes, views, page setup, code pages, protection and files encrypted with
-          XOR or RC4, filters, validations, conditional formats, links, macro sheets; drawings of Office Art and the
-          objects of Excel 5.0, notes, form controls, embedded objects and pictures (Xls/Drawings), charts and chart
-          sheets (Xls/Charts). `WorkbookFormat.OlderExcel` tells a file older than Excel 97; those are read, not
+          XOR or RC4, filters, validations, conditional formats, links, macro sheets and dialogs; drawings of Office Art
+          and the objects of Excel 5.0, notes, form controls, embedded objects and pictures (Xls/Drawings), charts and
+          chart sheets (Xls/Charts). `WorkbookFormat.OlderExcel` tells a file older than Excel 97; those are read, not
           written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the
           engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
-          and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, ActiveX controls
-          (kept as pictures), dialog sheets of Excel 5.0.
+          and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the
+          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts, ActiveX controls (kept
+          as pictures).
         office: >-
           Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
           of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
@@ -104,8 +105,9 @@ areas:
           for Excel 5.0 and 95 273 files and 110,300 of 110,317 cells. Drawings and charts, whose markup is compared
           piece by piece: 708 of 879 anchors, 242 of 252 controls, 33 of 40 embedded objects and 74 of 138 charts
           alike. Today's Excel opens no file of Excel 2, 3 and 4 (its file block, left as it is) but still hands out
-          sheets in these formats to programs that link to them: of 453 such sheets each 436 (Excel 4), 438 (Excel 3)
-          and of 459 443 (Excel 2) read alike. Workbooks of Excel 4 were made after the documentation, no file of
+          sheets in these formats to programs that link to them: of 453 such sheets 438 each (Excel 4 and
+          Excel 3) and of 459 443 (Excel 2) read alike. Excel opens 439 packages made of old files with drawings
+          without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
           one was at hand.
 
       - id: package.mce

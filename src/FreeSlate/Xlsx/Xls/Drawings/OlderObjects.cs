@@ -226,6 +226,8 @@ sealed class OlderObjects(XlsDrawing drawing, int number)
                 EmptyFont = Word(50),
             };
             shape.Text = text;
+            if (shape.Form == 201)
+                (text.Pressed, text.Key) = (Word(64), Word(66));
             if ((options & 0x80) != 0)
                 Look.Set(0x0BF, 1, true);
             Name(at);

@@ -19,7 +19,7 @@ public sealed class OlderSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new[] { Oldest, Third, Fourth, () => FourthWorkbook(folder), () => Fifth(folder), () => Module(folder), Obfuscated, Damaged })
+        foreach (var steps in new[] { Oldest, Third, Fourth, () => FourthWorkbook(folder), () => Fifth(folder), () => Module(folder), () => Dialog(folder), Obfuscated, Damaged })
         {
             try
             {
@@ -309,6 +309,39 @@ public sealed class OlderSteps : SmallSteps
         var data = Begin(0x10).Add(0x0203, W(0, 1, 1), D(7)).Add(0x023E, W(0x06B6, 0, 0, 0, 0)).Add(0x000A).ToArray();
         var length = Globals(0, 0, 0).Length;
         return Globals(length, length + main.Length, length + main.Length + module.Length).Add(main).Add(module).Add(data).ToArray();
+    }
+
+    /// <summary>The records of a workbook with a sheet and a dialog, whose button is the one Enter presses and closes it.</summary>
+    static byte[] WorkbookWithDialog()
+    {
+        static Records Globals(int first, int second)
+        {
+            var records = Begin(0x05).Add(0x0042, W(1252));
+            for (var i = 0; i < 4; i++)
+                records.Add(0x0031, W(200, 0, 0x7FFF, 400, 0), B(0, 0, 0, 0), T("Arial"));
+            return records.Add(0x00E0, W(0, 0, 0xFFF5, 0x0020, 0x20C0, 0, 0, 0)).Add(0x00E0, W(0, 0, 0x0001, 0x0020, 0x20C0, 0, 0, 0)).Add(0x0293, W(0x8000), B(0, 0xFF))
+                .Add(0x0085, I(first), W(0), T("Main")).Add(0x0085, I(second), W(0), T("Dialog1")).Add(0x000A);
+        }
+        var main = Begin(0x10).Add(0x0203, W(0, 1, 1), D(7)).Add(0x023E, W(0x06B6, 0, 0, 0, 0)).Add(0x000A).ToArray();
+        byte[] look = [0x43, 0x43, 1, 0, 8, 0, 1, 0, 0, 0];
+        // Behind the turn of the text six bytes, then what the button does and its key.
+        var dialog = Begin(0x10).Add(0x0081, W(0x04D1))
+            .Add(0x005D, Object(7, 1, [10, 0, 4, 0, 14, 0, 6, 0], "", look, W(2, 0, 0, 0, 0, 0x0224, 0, 0, 0, 0, 0x09, 0, 0), "OK"u8.ToArray()))
+            .Add(0x023E, W(0x00B6, 0, 0, 0, 0)).Add(0x000A).ToArray();
+        var length = Globals(0, 0).Length;
+        return Globals(length, length + main.Length).Add(main).Add(dialog).ToArray();
+    }
+
+    void Dialog(string folder)
+    {
+        var path = Path.Combine(folder, "dialog.xls");
+        File.WriteAllBytes(path, CompoundFileWriter.Write(("Book", WorkbookWithDialog())));
+        using var book = Workbook.Open(path);
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(book.ToArray()));
+        string Part(string name) => zip.Entries.FirstOrDefault(e => e.FullName.StartsWith(name, StringComparison.Ordinal)) is { } entry ? new StreamReader(entry.Open()).ReadToEnd() : "";
+        var (sheet, controls) = (Part("xl/dialogsheets/sheet"), Part("xl/drawings/vmlDrawing"));
+        Is("Excel 5.0: a dialog", (true, false, true, true), (sheet.Contains("<dialogsheet ", StringComparison.Ordinal), sheet.Contains("<sheetData", StringComparison.Ordinal),
+            controls.Contains(">OK</font>", StringComparison.Ordinal), controls.Contains("<x:Default/><x:Dismiss/>", StringComparison.Ordinal)));
     }
 
     void Module(string folder)

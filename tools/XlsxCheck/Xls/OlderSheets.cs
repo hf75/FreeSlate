@@ -162,7 +162,7 @@ static class OlderSheets
             }
             // A name that speaks of other sheets or the workbook Excel writes as #N/A.
             var lost = mine.Names.Where(n => n.Text is "#N/A" or "=#N/A").Select(n => n.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var (names, excelNames) = (Names(mine, null, lost), Names(excel, b, lost));
+            var (names, excelNames) = (Names(mine, a, lost), Names(excel, b, lost));
             foreach (var name in names.Except(excelNames))
                 result.Differ("names", $"{name}, Excel has not");
             // The names of the workbook that do not speak of the sheet Excel leaves out.
@@ -199,12 +199,17 @@ static class OlderSheets
 
         /// <summary>
         /// The names a sheet sees that speak of it alone: the only ones that a file of one sheet can have. For version 2
-        /// Excel writes those that speak of another sheet as well, without a word of it.
+        /// Excel writes those that speak of another sheet as well, without a word of it. The sheet itself has no name in the
+        /// file, and none here. Names Excel makes up when it hands out a sheet (_1_AL2D663065, _1_PL3E0E4199, and those of
+        /// scenarios) are no names of the workbook.
         /// </summary>
-        List<string> Names(Workbook book, Worksheet? sheet, HashSet<string> lost) =>
-            [.. book.Names.Where(n => (sheet == null || n.Sheet == null || n.Sheet == sheet) && !lost.Contains(n.Name))
-                .Select(n => $"{n.Name}={(version == 2 ? Regex.Replace(Said(n.Text), @"[\w.]+!", "").Replace("XF", "I", StringComparison.Ordinal).Replace("1048576", "16384", StringComparison.Ordinal) : Said(n.Text))}")
+        List<string> Names(Workbook book, Worksheet sheet, HashSet<string> lost)
+        {
+            string Of(string text) => Said(text.Replace($"'{sheet.Name.Replace("'", "''", StringComparison.Ordinal)}'!", "", StringComparison.Ordinal).Replace(sheet.Name + "!", "", StringComparison.Ordinal));
+            return [.. book.Names.Where(n => (n.Sheet == null || n.Sheet == sheet) && !lost.Contains(n.Name) && !Regex.IsMatch(n.Name, "^(_1_[AP]L[0-9A-F]{8}|_scenchg\\d+|scen_(change|num|name\\d+|user\\d+|value\\d+))$"))
+                .Select(n => $"{n.Name}={(version == 2 ? Regex.Replace(Of(n.Text), @"[\w.]+!", "").Replace("XF", "I", StringComparison.Ordinal).Replace("1048576", "16384", StringComparison.Ordinal) : Of(n.Text))}")
                 .Order(StringComparer.Ordinal)];
+        }
 
         /// <summary>
         /// Whether the file has the rows' heights, the fonts' flags and the formats Excel gives a cell: for version 2 it

@@ -616,12 +616,17 @@ sealed partial class XlsxParts
                 markup.Raw(" xmlns:xm=\"http://schemas.microsoft.com/office/excel/2006/main\"");
             markup.Raw(">");
             SheetProperties(markup);
-            var cells = Settled(Cells());
-            Dimension(markup, cells);
+            // A dialog has no cells: only how its grid is spaced.
+            var cells = root == "dialogsheet" ? [] : Settled(Cells());
+            if (root != "dialogsheet")
+                Dimension(markup, cells);
             Views(markup);
             Format(markup);
-            Columns(markup);
-            SheetData(markup, cells);
+            if (root != "dialogsheet")
+            {
+                Columns(markup);
+                SheetData(markup, cells);
+            }
             // Excel calculates such a sheet when it opens the file; its own .xlsx of it says so for one sheet in six (measured).
             if (sheet.Uncalculated && sheet.Cells.Exists(c => c.Formula != null))
                 markup.Raw("<sheetCalcPr fullCalcOnLoad=\"1\"/>");

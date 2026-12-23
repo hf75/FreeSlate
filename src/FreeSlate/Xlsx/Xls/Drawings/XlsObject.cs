@@ -95,6 +95,12 @@ sealed class XlsTextBox
     public int Rotation;
     public bool Locked;
 
+    /// <summary>What a button is in a dialog: 1 the one Enter presses, 2 that of its help, 4 the one Escape presses, 8 one that closes it.</summary>
+    public int Pressed;
+
+    /// <summary>The character of the key that presses a button or leads to what a label names.</summary>
+    public int Key;
+
     /// <summary>The formula of the cell the text is taken from.</summary>
     public XlsFormula? Formula;
 }

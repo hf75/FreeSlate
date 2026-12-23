@@ -92,7 +92,7 @@ sealed partial class XlsxParts
                 }
                 if (role is Role.Control or Role.Embedded)
                 {
-                    if (shape.Anchor is { } place)
+                    if (shape.Anchor is { } place && !sheet.Dialog)
                         anchors.Append("<mc:AlternateContent><mc:Choice Requires=\"a14\">").Append(Anchored(place, shape, shapes.Hidden(shape))).Append("</mc:Choice><mc:Fallback/></mc:AlternateContent>");
                     continue;
                 }

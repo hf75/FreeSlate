@@ -62,6 +62,16 @@ sealed partial class XlsxParts
 
             if (shape.Text is { Locked: true } && o.Kind != XlsObject.GroupBox)
                 own["lockText"] = "1";
+            if (o.Kind is XlsObject.Button or XlsObject.Label && shape.Text is { } caption)
+            {
+                for (var i = 0; i < 4 && o.Kind == XlsObject.Button; i++)
+                {
+                    if ((caption.Pressed >> i & 1) != 0)
+                        Tell(i switch { 0 => "Default", 1 => "Help", 2 => "Cancel", _ => "Dismiss" });
+                }
+                if (Key(caption.Key) is { Length: > 0 } pressing)
+                    Tell("Accel", Number(pressing[0]));
+            }
             if (o.Part(0x12) is { } check)
             {
                 if (At(check, 0) is var state and (1 or 2))
@@ -227,6 +237,9 @@ sealed partial class XlsxParts
         /// <summary>The controls of the sheet, each with a part of its own; the element of the sheet's part, or nothing.</summary>
         string Controls()
         {
+            // Those of a dialog stand in the older drawing alone (measured).
+            if (sheet.Dialog)
+                return "";
             var markup = new StringBuilder();
             ShapeMarkup? shapes = null;
             foreach (var shape in Shapes)

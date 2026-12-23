@@ -66,7 +66,8 @@ sealed class XlsDrawing
         text.Vertical = options >> 4 & 7;
         text.Locked = (options & 0x200) != 0;
         text.Rotation = record.U16();
-        record.Skip(6);
+        (text.Pressed, text.Key) = (record.U16(), record.U16());
+        record.Skip(2);
         var count = record.U16();
         var size = record.U16();
         text.EmptyFont = record.Position + 2 <= end ? record.U16() : 0;
