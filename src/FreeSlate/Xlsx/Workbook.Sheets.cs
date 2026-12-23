@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 
@@ -87,6 +88,7 @@ public sealed partial class Workbook
         sheets.Remove(sheet);
         DropPivotCaches();
         SheetEdits.Charts(this, rewriter);
+        ExtendedNames.Sweep(this);
         if (change.Tables.Count > 0)
             TablesChanged();
         SheetsChanged();
@@ -197,13 +199,14 @@ public sealed partial class Workbook
         }
         SheetEdits.Sheets(this, [copy], rewriter);
         SheetEdits.Charts(this, rewriter, copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+        ExtendedNames.Copy(this, copies.Values, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);
         // The names of the sheet, and the workbook's that refer to it, to a table or to such names, belong to the copy
         // too, with all they say besides their formula; in them the names copied are named with the copy (measured: a
         // name of Sales[Qty] is copied along with any sheet, naming the copy's table where the sheet holds Sales; the
         // hidden _FilterDatabase stays hidden; Global5, =Global6, is 'Sheet2 (2)'!Global6 for a copy of Sheet2 where
         // Global6 is Sheet2!$B$1).
         var own = Names.Where(n => n.Sheet == sheet).ToList();
-        var touching = Names.Where(n => n.Sheet == null && n.Parts is { } parts && (SheetRewriter.Names(parts, sheet, sheets) || Mentions.Of(parts).Tables)).ToList();
+        var touching = Names.Where(n => n.Sheet == null && !ExtendedNames.Is(n.Name) && n.Parts is { } parts && (SheetRewriter.Names(parts, sheet, sheets) || Mentions.Of(parts).Tables)).ToList();
         var named = new HashSet<string>(touching.Select(n => n.Name), StringComparer.OrdinalIgnoreCase);
         for (var grown = true; grown;)
         {

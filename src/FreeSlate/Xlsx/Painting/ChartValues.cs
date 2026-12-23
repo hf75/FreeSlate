@@ -45,6 +45,10 @@ static class ChartValues
         }
     }
 
+    /// <summary>What the cells of a reference show, as a title and the name of a series take it; null for a reference that names no cells.</summary>
+    internal static string? Shown(Worksheet sheet, string reference) =>
+        Referenced(sheet, reference, false) is { } cells ? Texts(cells, true).Element(C + "pt")?.Element(C + "v")?.Value ?? "" : null;
+
     /// <summary>
     /// Texts of several levels: the lines of names beside the values, the innermost first. The values lie along them in a
     /// column (their names in columns) or in a row (theirs in rows).

@@ -59,7 +59,7 @@ public static class MakeFacts
                         facts.Add($"sheet {++number} {(string?)sheet.Attribute("name")}{((string?)sheet.Attribute("state") is { } state and not "visible" ? " " + state : "")}");
                     break;
                 case "definedNames":
-                    foreach (var name in element.Elements())
+                    foreach (var name in element.Elements().Where(n => !NewerCharts.Hidden((string?)n.Attribute("name"))))
                         facts.Add("name " + Canonical(name));
                     break;
                 case "bookViews":
@@ -459,6 +459,9 @@ public static class MakeFacts
         }
     }
 
+    /// <summary>What an element says (see <see cref="Canonical"/>), for the facts other files add.</summary>
+    internal static string Said(XElement element) => Canonical(element);
+
     /// <summary>An element as what it says: attributes by name without the defaults, elements without anything to say left out.</summary>
     static string Canonical(XElement element, Formats? formats = null)
     {
@@ -530,7 +533,7 @@ public static class MakeFacts
     static ZipArchiveEntry? Entry(ZipArchive zip, string part) =>
         zip.GetEntry(part) ?? zip.Entries.FirstOrDefault(e => string.Equals(e.FullName, part, StringComparison.OrdinalIgnoreCase));
 
-    static XElement? Xml(ZipArchive zip, string part)
+    internal static XElement? Xml(ZipArchive zip, string part)
     {
         if (Entry(zip, part) is not { } entry)
             return null;

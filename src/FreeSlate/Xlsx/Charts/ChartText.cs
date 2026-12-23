@@ -26,11 +26,15 @@ public sealed class ChartText
     /// <summary>The looks that say how the letters are: of the texts to come, and of those written out in a title.</summary>
     static IEnumerable<XElement> Looks(XElement element, string[] order, bool make)
     {
-        if (element.Element(C + "tx")?.Element(C + "rich") is { } rich)
+        // The newer kinds of charts say the same in a namespace of their own.
+        var ns = element.Name.Namespace;
+        var body = element.Element(ns + "txPr");
+        // Those write the letters of a title out beside its text, too.
+        foreach (var written in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), ns == Charts.ExtendedXml.Cx ? body : null })
         {
-            foreach (var paragraph in rich.Elements(A + "p"))
+            foreach (var paragraph in written?.Elements(A + "p") ?? [])
             {
-                if (paragraph.Element(A + "pPr")?.Element(A + "defRPr") is { } usual)
+                if (paragraph.Element(A + "pPr")?.Element(A + "defRPr") is { } usual && written != body)
                     yield return usual;
                 foreach (var run in paragraph.Elements(A + "r"))
                 {
@@ -41,10 +45,9 @@ public sealed class ChartText
                 }
             }
         }
-        var body = element.Element(C + "txPr");
-        if (body == null && make && (element.Element(C + "tx")?.Element(C + "rich") == null))
+        if (body == null && make && (element.Element(ns + "tx")?.Element(ns + "rich") == null))
         {
-            body = new XElement(C + "txPr", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "pPr", new XElement(A + "defRPr")), new XElement(A + "endParaRPr", new XAttribute("lang", "en-US"))));
+            body = new XElement(ns + "txPr", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "pPr", new XElement(A + "defRPr")), new XElement(A + "endParaRPr", new XAttribute("lang", "en-US"))));
             Put(element, body, order);
         }
         if (body?.Element(A + "p") is not { } first)
@@ -108,7 +111,8 @@ public sealed class ChartText
         get
         {
             var element = owner();
-            var body = (element.Element(C + "tx")?.Element(C + "rich") ?? element.Element(C + "txPr"))?.Element(A + "bodyPr");
+            var ns = element.Name.Namespace;
+            var body = (element.Element(ns + "tx")?.Element(ns + "rich") ?? element.Element(ns + "txPr"))?.Element(A + "bodyPr");
             return SheetSections.Number(body, "rot") is { } turned && Math.Abs(turned) <= 5400000 ? (int)Math.Round(-turned / 60000) : null;
         }
         set
@@ -118,8 +122,9 @@ public sealed class ChartText
             change(() =>
             {
                 var element = owner();
+                var ns = element.Name.Namespace;
                 _ = Looks(element, order, true).Count();
-                foreach (var body in new[] { element.Element(C + "tx")?.Element(C + "rich"), element.Element(C + "txPr") })
+                foreach (var body in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), element.Element(ns + "txPr") })
                     body?.Element(A + "bodyPr")?.SetAttributeValue("rot", (value is { } degrees ? -degrees * 60000L : -60000000).ToString(CultureInfo.InvariantCulture));
             });
         }

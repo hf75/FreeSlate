@@ -10,38 +10,54 @@ using static Charts.ChartXml;
 
 /// <summary>
 /// A chart on a sheet. It is changed in the file's own words: what this class does not know of a chart (of a later version,
-/// of another program) stays as it is.
+/// of another program) stays as it is. The kinds Excel 2016 brought (<see cref="ChartKind.Waterfall"/> and those after it)
+/// have fewer settings than the others: one a kind does not have reads as what it shows, and is refused.
 /// </summary>
-public sealed class Chart
+public sealed partial class Chart
 {
-    readonly string part;
-
-    internal Chart(SheetDrawing drawing, string part)
-    {
-        Drawing = drawing;
-        this.part = part;
-    }
+    internal Chart(SheetDrawing drawing) => Drawing = drawing;
 
     /// <summary>The object on the sheet the chart is: its name, its place, its size.</summary>
     public SheetDrawing Drawing { get; }
 
     public Worksheet Sheet => Drawing.Sheet;
 
-    internal XElement Root => Sheet.Workbook.Parts.Read(part).Root!;
+    /// <summary>The part the chart stands in: asked of the drawing each time, as another kind may stand in one of another sort.</summary>
+    internal string Part => Drawing.ChartPart ?? throw new InvalidOperationException("The chart was deleted.");
 
-    XElement Body => Root.Element(C + "chart") ?? throw new InvalidOperationException("The chart's part holds no chart.");
+    internal XElement Root => Sheet.Workbook.Parts.Read(Part).Root!;
 
-    internal XElement Plot => Body.Element(C + "plotArea") ?? throw new InvalidOperationException("The chart has no plot area.");
+    /// <summary>Whether the chart is of one of the newer kinds, whose parts are written in words of their own.</summary>
+    internal bool Extended => Root.Name.Namespace == ExtendedXml.Cx;
+
+    XElement Body => Root.Element(Root.Name.Namespace + "chart") ?? throw new InvalidOperationException("The chart's part holds no chart.");
+
+    internal XElement Plot => Body.Element(Body.Name.Namespace + "plotArea") ?? throw new InvalidOperationException("The chart has no plot area.");
+
+    /// <summary>What holds the series of a chart of a newer kind.</summary>
+    internal XElement? Region => Plot.Element(ExtendedXml.Cx + "plotAreaRegion");
 
     /// <summary>Changes the chart; the values it keeps of its cells are read anew where the references changed.</summary>
     internal void Change(Action change, bool values = false)
     {
         Sheet.Drawable();
+        var part = Part;
         var document = Sheet.Workbook.Parts.Read(part);
         change();
-        if (values)
+        var extended = document.Root!.Name.Namespace == ExtendedXml.Cx;
+        if (values && !extended)
             ChartValues.Fill(document, Sheet);
         Sheet.Workbook.Parts.Write(part, document);
+        // Names no chart refers to any more go.
+        if (values && extended)
+            ExtendedNames.Sweep(Sheet.Workbook);
+    }
+
+    /// <summary>Refuses a setting the newer kinds of charts do not have.</summary>
+    internal void Classic(string setting)
+    {
+        if (Extended)
+            throw new InvalidOperationException($"A chart of the kind {Kind} has no {setting}.");
     }
 
     /// <summary>Reads the values the chart keeps of its cells anew. Excel does so when it opens a workbook, other programs may not.</summary>
@@ -55,6 +71,8 @@ public sealed class Chart
     {
         get
         {
+            if (Extended)
+                return ExtendedXml.KindOf(Region);
             var groups = Groups;
             if (groups.Count == 2 && groups[0].Kind == ChartKind.Column && ChartMarkup.IsStock(groups[1].Kind))
                 return groups[1].Kind == ChartKind.StockOpenHighLowClose ? ChartKind.StockVolumeOpenHighLowClose : ChartKind.StockVolumeHighLowClose;
@@ -65,16 +83,20 @@ public sealed class Chart
         {
             if (value is < ChartKind.Column or >= ChartKind.Other)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "A chart is given a kind the list names.");
-            if (value != Kind)
+            if (value == Kind)
+                return;
+            if (Extended || ExtendedMarkup.Is(value))
+                ExtendedCharts.Convert(this, value);
+            else
                 ChartKinds.Convert(this, value);
         }
     }
 
     /// <summary>The groups of series drawn alike: one for a plain chart, one for each kind and each pair of axes of a combination.</summary>
-    public IReadOnlyList<ChartGroup> Groups => [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Select(e => new ChartGroup(this, e))];
+    public IReadOnlyList<ChartGroup> Groups => Region is { } region ? [new ChartGroup(this, region)] : [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Select(e => new ChartGroup(this, e))];
 
     /// <summary>The series in the order the chart shows them.</summary>
-    public IReadOnlyList<ChartSeries> Series => [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(this, s))];
+    public IReadOnlyList<ChartSeries> Series => Region is { } region ? [.. ExtendedXml.SeriesOf(region).Select(s => new ChartSeries(this, s))] : [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(this, s))];
 
     /// <summary>Adds a series of the kind of the last one.</summary>
     /// <param name="values">The cells of the values: B2:B5, Data!B2:B5, a defined name.</param>
@@ -87,6 +109,15 @@ public sealed class Chart
         var labels = categories == null ? null : ChartSource.Absolute(Sheet, categories);
         var large = sizes == null ? null : ChartSource.Absolute(Sheet, sizes);
         var cell = name?.StartsWith('=') == true ? ChartSource.Absolute(Sheet, name) : null;
+        Restore();
+        if (Extended)
+        {
+            if (large != null)
+                throw new InvalidOperationException("Only bubbles have sizes.");
+            XElement? added = null;
+            Change(() => added = ExtendedCharts.AddSeries(this, new SeriesSource(from, cell, labels), cell == null ? name : null), true);
+            return new ChartSeries(this, added!);
+        }
         var group = Plot.Elements().LastOrDefault(e => ChartXml.Groups.Contains(e.Name.LocalName)) ?? throw new InvalidOperationException("The chart has no plot area to add a series to.");
         var kind = KindOf(group);
         if (ChartMarkup.IsStock(kind) || kind == ChartKind.Other)
@@ -108,6 +139,13 @@ public sealed class Chart
         return new ChartSeries(this, made);
     }
 
+    /// <summary>A chart of a newer kind that lost its last series does not say its kind any more: it begins anew as one of columns.</summary>
+    void Restore()
+    {
+        if (Extended && Series.Count == 0)
+            ExtendedCharts.Exchange(this, ChartKind.Column, ChartMarkup.Chart(ChartKind.Column, ChartSource.Of(Sheet, [])));
+    }
+
     /// <summary>
     /// Gives the chart other cells to show, as Excel's dialog for choosing data does: the series it has keep their looks,
     /// more are added in the kind of the last, those left over go.
@@ -115,10 +153,16 @@ public sealed class Chart
     /// <param name="data">The cells with the names of their rows and columns (see <see cref="Worksheet.AddChart(ChartKind, string, string, bool?)"/>).</param>
     public void SetData(string data, bool? seriesInRows = null)
     {
+        Restore();
         var series = Series;
         var kind = Kind is ChartKind.Other ? series.Count > 0 ? series[^1].Kind : ChartKind.Column : Kind;
         var source = ChartSource.Read(Sheet, data, kind, seriesInRows);
         ChartMarkup.Check(kind, source.Series.Count);
+        if (Extended)
+        {
+            Change(() => ExtendedCharts.SetData(this, source), true);
+            return;
+        }
         Change(() =>
         {
             for (var i = 0; i < source.Series.Count; i++)
@@ -190,49 +234,82 @@ public sealed class Chart
     {
         get
         {
+            if (Extended)
+                return ExtendedXml.TextOf(Body.Element(ExtendedXml.Cx + "title"));
             if (Body.Element(C + "title") is not { } title)
                 return null;
             return title.Element(C + "tx") != null ? TitleOf(Body) : Series is [var only] ? only.Name : null;
         }
         set => Change(() =>
         {
+            if (Extended)
+            {
+                ExtendedCharts.SetTitle(this, Body, value, null, ExtendedXml.Body, ExtendedMarkup.Title);
+                return;
+            }
             SetTitle(Body, value, null, ChartXml.Body, () => ChartMarkup.Title());
             Set(Body, "autoTitleDeleted", value == null, ChartXml.Body);
-        });
+        }, Extended);
     }
 
     /// <summary>The cell the title shows: =Sheet1!$A$1; null for a text of its own.</summary>
     public string? TitleFormula
     {
-        get => TitleFormulaOf(Body);
+        get => Extended ? ExtendedCharts.FormulaOf(this, Body.Element(ExtendedXml.Cx + "title")) : TitleFormulaOf(Body);
         set
         {
             var formula = value == null ? null : ChartSource.Absolute(Sheet, value);
             Change(() =>
             {
+                if (Extended)
+                {
+                    ExtendedCharts.SetTitle(this, Body, null, formula, ExtendedXml.Body, ExtendedMarkup.Title);
+                    return;
+                }
                 SetTitle(Body, null, formula, ChartXml.Body, () => ChartMarkup.Title());
                 Set(Body, "autoTitleDeleted", formula == null, ChartXml.Body);
             }, true);
         }
     }
 
-    XElement TitleElement => Body.Element(C + "title") ?? throw new InvalidOperationException("The chart has no title.");
+    XElement TitleElement => Body.Element(Body.Name.Namespace + "title") ?? throw new InvalidOperationException("The chart has no title.");
+
+    /// <summary>The order the pieces of a title or of a legend stand in.</summary>
+    string[] TitleOrder => Extended ? ExtendedXml.Title : ChartXml.Title;
+
+    /// <summary>Whether the chart has a title, be it one Excel makes.</summary>
+    internal bool HasTitle => Body.Element(Body.Name.Namespace + "title") != null;
 
     /// <summary>Whether the title lies over the plot area, not above it.</summary>
-    public bool TitleOverlay { get => Flag(Body.Element(C + "title"), "overlay", false); set => Change(() => Set(TitleElement, "overlay", value, ChartXml.Title)); }
+    public bool TitleOverlay
+    {
+        get => Extended ? SheetSections.Flag(Body.Element(ExtendedXml.Cx + "title"), "overlay", false) : Flag(Body.Element(C + "title"), "overlay", false);
+        set => Change(() =>
+        {
+            if (Extended)
+                TitleElement.SetAttributeValue("overlay", value ? "1" : "0");
+            else
+                Set(TitleElement, "overlay", value, ChartXml.Title);
+        });
+    }
 
     /// <summary>How the letters of the title look.</summary>
-    public ChartText TitleText => new(() => TitleElement, c => Change(c), ChartXml.Title);
+    public ChartText TitleText => new(() => TitleElement, c => Change(c), TitleOrder);
 
-    public ShapeLook TitleLook => new(() => TitleElement, "spPr", c => Change(c), 9525, ChartXml.Title);
+    public ShapeLook TitleLook => new(() => TitleElement, "spPr", c => Change(c), 9525, TitleOrder);
 
     /// <summary>Where the legend stands; null for a chart without one.</summary>
     public LegendPosition? Legend
     {
-        get => Body.Element(C + "legend") is not { } legend ? null
+        get => Extended ? ExtendedCharts.Legend(Body) : Body.Element(C + "legend") is not { } legend ? null
             : Val(legend, "legendPos") switch { "b" => LegendPosition.Bottom, "t" => LegendPosition.Top, "l" => LegendPosition.Left, "tr" => LegendPosition.TopRight, _ => LegendPosition.Right };
         set => Change(() =>
         {
+            if (Extended)
+            {
+                ExtendedCharts.SetLegend(Body, value);
+                return;
+            }
             if (value is not { } position)
             {
                 Body.Elements(C + "legend").Remove();
@@ -250,38 +327,65 @@ public sealed class Chart
         });
     }
 
-    XElement LegendElement => Body.Element(C + "legend") ?? throw new InvalidOperationException("The chart has no legend.");
+    XElement LegendElement => Body.Element(Body.Name.Namespace + "legend") ?? throw new InvalidOperationException("The chart has no legend.");
+
+    string[] LegendOrder => Extended ? ExtendedXml.Title : ChartXml.Legend;
 
     /// <summary>Whether the legend lies over the plot area, not beside it.</summary>
-    public bool LegendOverlay { get => Flag(Body.Element(C + "legend"), "overlay", false); set => Change(() => Set(LegendElement, "overlay", value, ChartXml.Legend)); }
+    public bool LegendOverlay
+    {
+        get => Extended ? SheetSections.Flag(Body.Element(ExtendedXml.Cx + "legend"), "overlay", false) : Flag(Body.Element(C + "legend"), "overlay", false);
+        set => Change(() =>
+        {
+            if (Extended)
+                LegendElement.SetAttributeValue("overlay", value ? "1" : "0");
+            else
+                Set(LegendElement, "overlay", value, ChartXml.Legend);
+        });
+    }
 
-    public ChartText LegendText => new(() => LegendElement, c => Change(c), ChartXml.Legend);
+    public ChartText LegendText => new(() => LegendElement, c => Change(c), LegendOrder);
 
-    public ShapeLook LegendLook => new(() => LegendElement, "spPr", c => Change(c), 9525, ChartXml.Legend);
+    public ShapeLook LegendLook => new(() => LegendElement, "spPr", c => Change(c), 9525, LegendOrder);
 
     /// <summary>What the chart draws for empty cells.</summary>
     public EmptyCells EmptyCells
     {
-        get => Val(Body, "dispBlanksAs") switch { "gap" => EmptyCells.Gap, "span" => EmptyCells.Connect, _ => EmptyCells.Zero };
-        set => Change(() => Set(Body, "dispBlanksAs", value switch { EmptyCells.Gap => "gap", EmptyCells.Connect => "span", _ => "zero" }, ChartXml.Body));
+        get => Extended ? EmptyCells.Gap : Val(Body, "dispBlanksAs") switch { "gap" => EmptyCells.Gap, "span" => EmptyCells.Connect, _ => EmptyCells.Zero };
+        set => Change("choice of what empty cells show", () => Set(Body, "dispBlanksAs", value switch { EmptyCells.Gap => "gap", EmptyCells.Connect => "span", _ => "zero" }, ChartXml.Body));
     }
 
     /// <summary>Whether the chart shows the cells of hidden rows and columns too.</summary>
-    public bool ShowsHiddenCells { get => !Flag(Body, "plotVisOnly", true); set => Change(() => Set(Body, "plotVisOnly", !value, ChartXml.Body), true); }
+    public bool ShowsHiddenCells { get => !Extended && !Flag(Body, "plotVisOnly", true); set => Change("choice of showing hidden cells", () => Set(Body, "plotVisOnly", !value, ChartXml.Body), true); }
 
     /// <summary>The fill and the line of the whole chart, and those of the area the series are drawn in.</summary>
-    public ShapeLook Look => new(() => Root, "spPr", c => Change(c), 9525, Space);
+    public ShapeLook Look => new(() => Root, "spPr", c => Change(c), 9525, Extended ? ExtendedXml.Space : Space);
 
-    public ShapeLook PlotLook => new(() => Plot, "spPr", c => Change(c), 9525, ["layout", .. ChartXml.Groups, "catAx", "dateAx", "valAx", "serAx", "dTable", "spPr", "extLst"]);
+    public ShapeLook PlotLook => Extended
+        ? new(() => Region!.Element(ExtendedXml.Cx + "plotSurface") ?? new XElement(ExtendedXml.Cx + "plotSurface"), "spPr", c => Change(() =>
+        {
+            SheetSections.Child(Region!, "plotSurface", ExtendedXml.Region);
+            c();
+        }), 9525, ["spPr", "extLst"])
+        : new(() => Plot, "spPr", c => Change(c), 9525, ["layout", .. ChartXml.Groups, "catAx", "dateAx", "valAx", "serAx", "dTable", "spPr", "extLst"]);
 
     /// <summary>How the letters of the chart look where a piece of it says nothing else.</summary>
-    public ChartText Text => new(() => Root, c => Change(c), Space);
+    public ChartText Text => new(() => Root, c => Change(c), Extended ? ExtendedXml.Space : Space);
 
     /// <summary>Whether the corners of the chart are rounded.</summary>
-    public bool RoundedCorners { get => Flag(Root, "roundedCorners", false); set => Change(() => Set(Root, "roundedCorners", value, Space)); }
+    public bool RoundedCorners { get => !Extended && Flag(Root, "roundedCorners", false); set => Change("rounded corners", () => Set(Root, "roundedCorners", value, Space)); }
+
+    /// <summary>Changes a setting the newer kinds of charts do not have.</summary>
+    void Change(string setting, Action change, bool values = false)
+    {
+        Classic(setting);
+        Change(change, values);
+    }
 
     internal XElement? AxisElement(bool values, bool second)
     {
+        if (Extended)
+            return Plot.Elements(ExtendedXml.Cx + "axis").Where(a => (a.Element(ExtendedXml.Cx + "valScaling") != null) == values).Skip(second ? 1 : 0).FirstOrDefault();
         var groups = Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName) && e.Element(C + "axId") != null).ToList();
         if (groups.Count == 0)
             return null;
@@ -308,7 +412,7 @@ public sealed class Chart
     /// <summary>How a chart in three dimensions is turned, in degrees: up and down (-90 to 90), and around (0 to 360).</summary>
     public (int Elevation, int Around) View
     {
-        get => ((int)(Number(Body.Element(C + "view3D"), "rotX") ?? 15), (int)(Number(Body.Element(C + "view3D"), "rotY") ?? 20));
+        get => Extended ? default : ((int)(Number(Body.Element(C + "view3D"), "rotX") ?? 15), (int)(Number(Body.Element(C + "view3D"), "rotY") ?? 20));
         set
         {
             if (Body.Element(C + "view3D") is not { } view)
@@ -328,7 +432,7 @@ public sealed class Chart
 }
 
 /// <summary>The series of a chart drawn alike on the same axes, and what is said of them all.</summary>
-public sealed class ChartGroup
+public sealed partial class ChartGroup
 {
     readonly Chart chart;
     readonly XElement element;
@@ -339,11 +443,11 @@ public sealed class ChartGroup
         this.element = element;
     }
 
-    public ChartKind Kind => KindOf(element);
+    public ChartKind Kind => Extended ? chart.Kind : KindOf(element);
 
-    public IReadOnlyList<ChartSeries> Series => [.. element.Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(chart, s))];
+    public IReadOnlyList<ChartSeries> Series => Extended ? chart.Series : [.. element.Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(chart, s))];
 
-    public bool OnSecondAxis => ChartKinds.OnSecondAxis(chart, element);
+    public bool OnSecondAxis => !Extended && ChartKinds.OnSecondAxis(chart, element);
 
     int? Whole(string name) => (int?)Number(element, name);
 
@@ -357,7 +461,17 @@ public sealed class ChartGroup
     }
 
     /// <summary>The room between the columns of two categories, in percent of a column's width: 0 to 500.</summary>
-    public int? GapWidth { get => Whole("gapWidth"); set => Change("gapWidth", value, 0, 500, "barChart", "bar3DChart", "ofPieChart"); }
+    public int? GapWidth
+    {
+        get => Extended ? ExtendedGap : Whole("gapWidth");
+        set
+        {
+            if (Extended)
+                ExtendedGap = value;
+            else
+                Change("gapWidth", value, 0, 500, "barChart", "bar3DChart", "ofPieChart");
+        }
+    }
 
     /// <summary>How far the columns of one category lie over one another, in percent: -100 (apart) to 100 (one over the other).</summary>
     public int? Overlap { get => Whole("overlap"); set => Change("overlap", value, -100, 100, "barChart"); }
@@ -374,11 +488,12 @@ public sealed class ChartGroup
     /// <summary>Whether each point of a single series has a color of its own.</summary>
     public bool VariesColors
     {
-        get => Flag(element, "varyColors", true);
+        get => Extended ? Kind is ChartKind.Treemap or ChartKind.Sunburst : Flag(element, "varyColors", true);
         set
         {
             if (value == VariesColors)
                 return;
+            chart.Classic("choice of varied colors");
             chart.Change(() =>
             {
                 Set(element, "varyColors", value, Group);

@@ -5,7 +5,14 @@ using System.Xml.Linq;
 namespace FreeSlate.Xlsx.Charts;
 
 /// <summary>What a chart takes a series from: references as a chart keeps them (Sheet1!$B$2:$B$5), without an equals sign.</summary>
-sealed record SeriesSource(string Values, string? Name = null, string? Categories = null, string? Sizes = null, CategoryKind Kind = CategoryKind.Texts, int? Index = null);
+sealed record SeriesSource(string Values, string? Name = null, string? Categories = null, string? Sizes = null, CategoryKind Kind = CategoryKind.Texts, int? Index = null)
+{
+    /// <summary>The cell that names the categories, which a map tells Excel what sort of places they are by.</summary>
+    public string? CategoryName { get; init; }
+
+    /// <summary>Whether the values are words: a map gives each its color.</summary>
+    public bool Words { get; init; }
+}
 
 /// <summary>
 /// Charts as Excel begins them: the chart part of each kind with the looks a new chart of Excel has (measured from the
@@ -59,6 +66,10 @@ static class ChartMarkup
     public static string AxisTitle(string text, bool upright) =>
         $"<c:title><c:tx><c:rich><a:bodyPr rot=\"{(upright ? "-5400000" : "0")}\" spcFirstLastPara=\"1\" vertOverflow=\"ellipsis\" vert=\"horz\" wrap=\"square\" anchor=\"ctr\" anchorCtr=\"1\"/><a:lstStyle/>"
         + $"<a:p><a:pPr>{TextLook(1000, false)}</a:pPr><a:r><a:rPr lang=\"en-US\"/><a:t>{Escape(text)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/>{Properties(Plain)}{Texts(1000, false, upright ? "-5400000" : "0")}</c:title>";
+
+    /// <summary>The unit an axis counts in, written beside it: as its title.</summary>
+    public static string UnitLabel(bool upright) =>
+        $"<c:dispUnitsLbl><c:layout/>{Properties(Plain)}{Texts(1000, false, upright ? "-5400000" : "0")}</c:dispUnitsLbl>";
 
     public static string Legend(string position) => $"<c:legend><c:legendPos val=\"{position}\"/><c:overlay val=\"0\"/>{Properties(Plain)}{Texts(900, false)}</c:legend>";
 
@@ -243,6 +254,11 @@ static class ChartMarkup
     static string Around(int percent) => $"<a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">{Grey(percent)}<a:round/></a:ln>";
 
     static string Band(int index, bool wires) => wires ? $"<a:ln w=\"9525\" cap=\"rnd\">{Accent(index)}<a:round/></a:ln><a:effectLst/>" : $"{Accent(index)}<a:ln/><a:effectLst/><a:sp3d/>";
+
+    /// <summary>Puts the part of a chart into the package. The relationship by which the drawing names it.</summary>
+    public static string Add(Workbook book, string drawing, XDocument document) =>
+        Editing.SheetParts.Add(book.Package, drawing, Editing.SheetParts.Free(book.Package, "/xl/charts/chart", ".xml"), PackageParts.Bytes(document),
+            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml");
 
     /// <summary>Refuses series a kind of chart cannot be made of: a stock chart shows a fixed number of prices, a surface lies between series.</summary>
     public static void Check(ChartKind kind, int series)

@@ -152,18 +152,18 @@ public sealed partial class Worksheet
     /// <summary>Puts a chart of series known already on the sheet, at a place and in a size in points.</summary>
     internal Chart AddChart(ChartKind kind, ChartSource source, (double Left, double Top, double Width, double Height) box) => AddChart(kind, source, Points(box.Left, box.Top, box.Width, box.Height));
 
-    Chart AddChart(ChartKind kind, ChartSource source, (long, long, long, long) box)
+    Chart AddChart(ChartKind kind, ChartSource source, (long X, long Y, long Width, long Height) box)
     {
         Drawable();
         ChartMarkup.Check(kind, source.Series.Count);
+        if (ExtendedMarkup.Is(kind))
+        {
+            var made = ExtendedCharts.Make(this, kind, source);
+            return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => ExtendedMarkup.Frame(kind, id, name, ExtendedCharts.Add(Workbook, part, kind, made), box, Workbook.Culture)).Chart!;
+        }
         var document = ChartMarkup.Chart(kind, source);
         ChartValues.Fill(document, this);
-        return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) =>
-        {
-            var package = Workbook.Package;
-            var made = SheetParts.Free(package, "/xl/charts/chart", ".xml");
-            return DrawingMarkup.Chart(id, name, SheetParts.Add(package, part, made, PackageParts.Bytes(document), OfficeRelationships + "/chart", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"));
-        }).Chart!;
+        return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => DrawingMarkup.Chart(id, name, ChartMarkup.Add(Workbook, part, document))).Chart!;
     }
 
     /// <summary>Puts an object on the sheet over all others: anchored to the cells it lies over, named by its kind and number.</summary>
@@ -194,6 +194,13 @@ public sealed partial class Worksheet
 
     /// <summary>Takes an object off the sheet, with the parts it alone names; the last one takes the drawing with it.</summary>
     internal void RemoveDrawing(string part, XElement anchor)
+    {
+        RemoveObject(part, anchor);
+        // The hidden names by which a chart of a newer kind calls its cells go with it.
+        ExtendedNames.Sweep(Workbook);
+    }
+
+    void RemoveObject(string part, XElement anchor)
     {
         var package = Workbook.Package;
         var root = anchor.Parent!;

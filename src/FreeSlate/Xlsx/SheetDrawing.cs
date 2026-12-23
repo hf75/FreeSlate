@@ -215,6 +215,12 @@ public sealed class SheetDrawing
             transform.Element(A + "off")?.ReplaceAttributes(new XAttribute("x", x), new XAttribute("y", y));
             transform.Element(A + "ext")?.ReplaceAttributes(new XAttribute("cx", width), new XAttribute("cy", height));
         }
+        // What programs show that do not know the object lies where it does.
+        foreach (var instead in Anchor.Elements().Where(e => e.Name.LocalName == "AlternateContent").Elements().Where(e => e.Name.LocalName == "Fallback").Elements(Xdr + "sp").Elements(Xdr + "spPr").Elements(A + "xfrm"))
+        {
+            instead.Element(A + "off")?.ReplaceAttributes(new XAttribute("x", x), new XAttribute("y", y));
+            instead.Element(A + "ext")?.ReplaceAttributes(new XAttribute("cx", width), new XAttribute("cy", height));
+        }
         Seat(Across(degrees) ? (x + (width - height) / 2, y + (height - width) / 2, height, width) : (x, y, width, height), Placement);
     }
 
@@ -309,17 +315,42 @@ public sealed class SheetDrawing
         Sheet.RemoveDrawing(part, Anchor);
     }
 
-    /// <summary>The chart of an object that is one; null for others, and for the kinds of charts Excel 2016 brought.</summary>
-    public Chart? Chart
+    /// <summary>The chart of an object that is one; null for others.</summary>
+    public Chart? Chart => Kind == DrawingKind.Chart && ChartPart != null ? new Chart(this) : null;
+
+    /// <summary>The part of the chart the object is: of the kinds known for long, or of those Excel 2016 brought.</summary>
+    internal string? ChartPart => ChartRelationship is { } link ? link.Target : null;
+
+    Opc.Relationship? ChartRelationship =>
+        (string?)Data()?.Elements().FirstOrDefault(e => e.Name.LocalName == "chart" && (e.Name.NamespaceName.EndsWith("/2006/chart", StringComparison.Ordinal) || e.Name.Namespace == Charts.ExtendedXml.Cx))?.Attribute(R + "id") is { } relation
+        && Sheet.Workbook.Package.Relationship(part, relation) is { External: false } link && Sheet.Workbook.Package.Exists(link.Target) ? link : null;
+
+    /// <summary>
+    /// Puts another chart in the place of the one the object is, in a part and a frame of its own; the object keeps its place,
+    /// its name and what else is said of it. The part of the chart before goes with those it alone names.
+    /// </summary>
+    /// <param name="make">Gives the frame for the drawing's part, the object's number and name and its place in EMU.</param>
+    internal void Exchange(Func<string, int, string, (long X, long Y, long Width, long Height), XElement> make) => Change(() =>
     {
-        get
-        {
-            if ((string?)Data()?.Elements().FirstOrDefault(e => e.Name.LocalName == "chart" && e.Name.NamespaceName.EndsWith("/2006/chart", StringComparison.Ordinal))?.Attribute(R + "id") is not { } relation
-                || Sheet.Workbook.Package.Relationship(part, relation) is not { External: false } link || !Sheet.Workbook.Package.Exists(link.Target))
-                return null;
-            return new Chart(this, link.Target);
-        }
-    }
+        var (had, old) = (ChartRelationship, Named);
+        var frame = make(part, (int)(SheetSections.Number(old, "id") ?? 2), Name, Box(new DrawingEdits.Geometry(Sheet)));
+        var said = frame.DescendantsAndSelf(Xdr + "cNvPr").First();
+        said.ReplaceAttributes(old.Attributes());
+        said.ReplaceNodes(old.Nodes());
+        var held = Object(Anchor)!;
+        (held.Ancestors().FirstOrDefault(e => e.Name.LocalName == "AlternateContent" && e.Parent == Anchor) ?? held).ReplaceWith(frame);
+        if (had != null)
+            SheetParts.Remove(Sheet.Workbook.Package, part, had);
+    });
+
+    /// <summary>Says which version of drawings a program has to know to show the object, by the prefix and the namespace files name it by.</summary>
+    internal void Require((string Prefix, string Namespace) version) => Change(() =>
+    {
+        if (Anchor.Elements().Where(e => e.Name.LocalName == "AlternateContent").Elements().FirstOrDefault(e => e.Name.LocalName == "Choice") is not { } choice)
+            return;
+        choice.Attributes().Where(a => a.IsNamespaceDeclaration && a.Value.EndsWith("/chartex", StringComparison.Ordinal) || a.Name.LocalName == "Requires").Remove();
+        choice.Add(new XAttribute(XNamespace.Xmlns + version.Prefix, version.Namespace), new XAttribute("Requires", version.Prefix));
+    });
 
     /// <summary>The file of a picture as it was put in: PNG, JPEG, SVG and so on. Null for other objects.</summary>
     public byte[]? Picture

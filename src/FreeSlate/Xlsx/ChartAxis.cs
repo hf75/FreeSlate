@@ -7,7 +7,7 @@ namespace FreeSlate.Xlsx;
 using static Charts.ChartXml;
 
 /// <summary>An axis of a chart: the one of the categories, of the values, or of the series in depth.</summary>
-public sealed class ChartAxis
+public sealed partial class ChartAxis
 {
     readonly Chart chart;
     readonly string id;
@@ -15,10 +15,17 @@ public sealed class ChartAxis
     internal ChartAxis(Chart chart, XElement element)
     {
         this.chart = chart;
-        id = Val(element, "axId") ?? "";
+        id = chart.Extended ? (string?)element.Attribute("id") ?? "" : Val(element, "axId") ?? "";
     }
 
-    internal XElement Element => chart.Plot.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal) && Val(e, "axId") == id) ?? throw new InvalidOperationException("The chart has no such axis any more.");
+    /// <summary>Whether the axis is one of a chart of a newer kind, which says things in other words.</summary>
+    bool Extended => chart.Extended;
+
+    string[] Pieces => Extended ? ExtendedXml.Axis : Axis;
+
+    internal XElement Element => Extended
+        ? chart.Plot.Elements(ExtendedXml.Cx + "axis").FirstOrDefault(e => (string?)e.Attribute("id") == id) ?? throw new InvalidOperationException("The chart has no such axis any more.")
+        : chart.Plot.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal) && Val(e, "axId") == id) ?? throw new InvalidOperationException("The chart has no such axis any more.");
 
     /// <summary>The axis this one crosses.</summary>
     XElement? Other => Val(Element, "crossAx") is { } other ? chart.Plot.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal) && Val(e, "axId") == other) : null;
@@ -31,48 +38,103 @@ public sealed class ChartAxis
     /// <summary>Whether the axis shows dates, evenly by the days between them.</summary>
     public bool ShowsDates => Element.Name.LocalName == "dateAx";
 
+    /// <summary>Changes a setting the axes of the newer kinds of charts do not have.</summary>
+    void Change(string setting, Action change, bool values = false)
+    {
+        chart.Classic(setting + " for its axes");
+        chart.Change(change, values);
+    }
+
     /// <summary>Whether the axis shows; one hidden still has its scale.</summary>
     public bool Visible
     {
-        get => !Flag(Element, "delete", false);
-        set => chart.Change(() => Set(Element, "delete", !value, Axis));
+        get => Extended ? !SheetSections.Flag(Element, "hidden", false) : !Flag(Element, "delete", false);
+        set => chart.Change(() =>
+        {
+            if (Extended)
+                SheetSections.Flag(Element, "hidden", !value, false);
+            else
+                Set(Element, "delete", !value, Axis);
+        });
     }
 
     /// <summary>The text of the axis' title; null for none.</summary>
     public string? Title
     {
-        get => Chart.TitleOf(Element);
-        set => chart.Change(() => Chart.SetTitle(Element, value, null, Axis, () => ChartMarkup.AxisTitle("", Upright)));
+        get => Extended ? ExtendedXml.TextOf(Element.Element(ExtendedXml.Cx + "title")) : Chart.TitleOf(Element);
+        set => chart.Change(() =>
+        {
+            if (Extended)
+                ExtendedCharts.SetTitle(chart, Element, value, null, ExtendedXml.Axis, "<cx:title/>");
+            else
+                Chart.SetTitle(Element, value, null, Axis, () => ChartMarkup.AxisTitle("", Upright));
+        }, Extended);
     }
 
     /// <summary>The cell the axis' title shows: =Sheet1!$A$1; null for a text of its own.</summary>
     public string? TitleFormula
     {
-        get => Chart.TitleFormulaOf(Element);
-        set => chart.Change(() => Chart.SetTitle(Element, null, value == null ? null : ChartSource.Absolute(chart.Sheet, value), Axis, () => ChartMarkup.AxisTitle("", Upright)), true);
+        get => Extended ? ExtendedCharts.FormulaOf(chart, Element.Element(ExtendedXml.Cx + "title")) : Chart.TitleFormulaOf(Element);
+        set
+        {
+            var formula = value == null ? null : ChartSource.Absolute(chart.Sheet, value);
+            chart.Change(() =>
+            {
+                if (Extended)
+                    ExtendedCharts.SetTitle(chart, Element, null, formula, ExtendedXml.Axis, "<cx:title/>");
+                else
+                    Chart.SetTitle(Element, null, formula, Axis, () => ChartMarkup.AxisTitle("", Upright));
+            }, true);
+        }
     }
 
     /// <summary>How the letters of the axis' title look.</summary>
-    public ChartText TitleText => new(() => Element.Element(C + "title") ?? throw new InvalidOperationException("The axis has no title."), change => chart.Change(change), Charts.ChartXml.Title);
+    public ChartText TitleText => new(TitleElement, change => chart.Change(change), Extended ? ExtendedXml.Title : Charts.ChartXml.Title);
+
+    /// <summary>The fill and the line of the axis' title.</summary>
+    public ShapeLook TitleLook => new(TitleElement, "spPr", change => chart.Change(change), 9525, Extended ? ExtendedXml.Title : Charts.ChartXml.Title);
+
+    XElement TitleElement() => Element.Element(Element.Name.Namespace + "title") ?? throw new InvalidOperationException("The axis has no title.");
 
     /// <summary>Where the axis begins and ends, and how far its units are apart; null for what the values ask for. Dates count as days.</summary>
-    public double? Minimum { get => Number(Element.Element(C + "scaling"), "min"); set => Scale("min", value); }
+    public double? Minimum { get => Extended ? ExtendedXml.Number(Values, "min") : Number(Element.Element(C + "scaling"), "min"); set => Scale("min", value); }
 
-    public double? Maximum { get => Number(Element.Element(C + "scaling"), "max"); set => Scale("max", value); }
+    public double? Maximum { get => Extended ? ExtendedXml.Number(Values, "max") : Number(Element.Element(C + "scaling"), "max"); set => Scale("max", value); }
 
-    void Scale(string name, double? value) => chart.Change(() => Set(Scaling, name, value is { } given ? Charts.ChartXml.Text(Finite(given)) : null, Charts.ChartXml.Scaling));
+    void Scale(string name, double? value)
+    {
+        var text = value is { } given ? Charts.ChartXml.Text(Finite(given)) : null;
+        if (Extended)
+            Scaled(name, text);
+        else
+            chart.Change(() => Set(Scaling, name, text, Charts.ChartXml.Scaling));
+    }
+
+    /// <summary>The scale of the values of an axis of a newer kind; null for an axis of categories.</summary>
+    XElement? Values => Element.Element(ExtendedXml.Cx + "valScaling");
+
+    void Scaled(string name, string? text)
+    {
+        if (Values == null)
+            throw new InvalidOperationException("Only an axis of values has a scale.");
+        chart.Change(() => Values!.SetAttributeValue(name, text));
+    }
 
     static double Finite(double value) => double.IsFinite(value) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "An axis is scaled by numbers.");
 
-    public double? MajorUnit { get => Number(Element, "majorUnit"); set => Unit("majorUnit", value); }
+    public double? MajorUnit { get => Extended ? ExtendedXml.Number(Values, "majorUnit") : Number(Element, "majorUnit"); set => Unit("majorUnit", value); }
 
-    public double? MinorUnit { get => Number(Element, "minorUnit"); set => Unit("minorUnit", value); }
+    public double? MinorUnit { get => Extended ? ExtendedXml.Number(Values, "minorUnit") : Number(Element, "minorUnit"); set => Unit("minorUnit", value); }
 
     void Unit(string name, double? value)
     {
         if (value is not null and not > 0)
             throw new ArgumentOutOfRangeException(nameof(value), value, "The units of an axis are apart by more than nothing.");
-        chart.Change(() => Set(Element, name, value is { } unit ? Charts.ChartXml.Text(unit) : null, Axis));
+        var text = value is { } unit ? Charts.ChartXml.Text(unit) : null;
+        if (Extended)
+            Scaled(name, text);
+        else
+            chart.Change(() => Set(Element, name, text, Axis));
     }
 
     /// <summary>The base of a logarithmic scale, 2 to 1000; null for an even one.</summary>
@@ -83,6 +145,7 @@ public sealed class ChartAxis
         {
             if (value is < 2 or > 1000)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The base of a logarithmic scale lies between 2 and 1000.");
+            chart.Classic("logarithmic scale");
             Scale("logBase", value);
         }
     }
@@ -94,7 +157,7 @@ public sealed class ChartAxis
         set
         {
             if (value != Reversed)
-                chart.Change(() =>
+                Change("reversed order", () =>
                 {
                     Set(Scaling, "orientation", value ? "maxMin" : "minMax", Charts.ChartXml.Scaling);
                     Turn(Other);
@@ -112,29 +175,33 @@ public sealed class ChartAxis
     /// <summary>The number format of the labels in the notation of files; null for that of the cells.</summary>
     public string? NumberFormat
     {
-        get => Element.Element(C + "numFmt") is { } format && !SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null;
+        get => Element.Element(Element.Name.Namespace + "numFmt") is { } format && !SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null;
         set => chart.Change(() =>
         {
-            var format = SheetSections.Child(Element, "numFmt", Axis);
+            var format = SheetSections.Child(Element, "numFmt", Pieces);
             format.ReplaceAttributes(new XAttribute("formatCode", value ?? "General"), new XAttribute("sourceLinked", value == null ? "1" : "0"));
         });
     }
 
     /// <summary>Whether lines go through the chart at the axis' units.</summary>
-    public bool GridLines { get => Element.Element(C + "majorGridlines") != null; set => Grid("majorGridlines", value, 15); }
+    public bool GridLines { get => LinesOf("majorGridlines") != null; set => Grid("majorGridlines", value, 15); }
 
-    public bool MinorGridLines { get => Element.Element(C + "minorGridlines") != null; set => Grid("minorGridlines", value, 5); }
+    public bool MinorGridLines { get => LinesOf("minorGridlines") != null; set => Grid("minorGridlines", value, 5); }
+
+    XElement? LinesOf(string name) => Element.Element(Element.Name.Namespace + name);
 
     void Grid(string name, bool shown, int shade)
     {
-        if (shown == (Element.Element(C + name) != null))
+        if (shown == (LinesOf(name) != null))
             return;
         chart.Change(() =>
         {
-            if (shown)
-                Put(Element, ChartMarkup.Parse(ChartMarkup.Gridlines(name, shade)), Axis);
+            if (!shown)
+                LinesOf(name)!.Remove();
+            else if (Extended)
+                SheetSections.Child(Element, name, ExtendedXml.Axis);
             else
-                Element.Elements(C + name).Remove();
+                Put(Element, ChartMarkup.Parse(ChartMarkup.Gridlines(name, shade)), Axis);
         });
     }
 
@@ -143,21 +210,46 @@ public sealed class ChartAxis
 
     public ShapeLook MinorGridLineLook => Lines("minorGridlines");
 
-    ShapeLook Lines(string name) => new(() => Element.Element(C + name) ?? throw new InvalidOperationException("The axis has no such grid lines."), "spPr", change => chart.Change(change), 9525, ["spPr"]);
+    ShapeLook Lines(string name) => new(() => LinesOf(name) ?? throw new InvalidOperationException("The axis has no such grid lines."), "spPr", change => chart.Change(change), 9525, ["spPr"]);
 
     static TickMarks Marks(string? value, TickMarks usual) => value switch { "none" => TickMarks.None, "out" => TickMarks.Outside, "in" => TickMarks.Inside, "cross" => TickMarks.Cross, _ => usual };
 
     static string Marks(TickMarks marks) => marks switch { TickMarks.Outside => "out", TickMarks.Inside => "in", TickMarks.Cross => "cross", _ => "none" };
 
-    public TickMarks MajorTicks { get => Marks(Val(Element, "majorTickMark"), TickMarks.Cross); set => chart.Change(() => Set(Element, "majorTickMark", Marks(value), Axis)); }
+    public TickMarks MajorTicks { get => MarksOf("majorTickMark"); set => MarksOf("majorTickMark", value); }
 
-    public TickMarks MinorTicks { get => Marks(Val(Element, "minorTickMark"), TickMarks.Cross); set => chart.Change(() => Set(Element, "minorTickMark", Marks(value), Axis)); }
+    public TickMarks MinorTicks { get => MarksOf("minorTickMark"); set => MarksOf("minorTickMark", value); }
+
+    /// <summary>The newer kinds have no marks where they say nothing of them, the others marks across the axis.</summary>
+    TickMarks MarksOf(string name) => Extended ? Marks((string?)Element.Element(ExtendedXml.Cx + (name + "s"))?.Attribute("type"), TickMarks.None) : Marks(Val(Element, name), TickMarks.Cross);
+
+    void MarksOf(string name, TickMarks marks) => chart.Change(() =>
+    {
+        if (Extended)
+            ExtendedXml.Set(Element, name + "s", "type", Marks(marks), ExtendedXml.Axis);
+        else
+            Set(Element, name, Marks(marks), Axis);
+    });
 
     /// <summary>Where the axis has its labels.</summary>
     public TickLabels Labels
     {
-        get => Val(Element, "tickLblPos") switch { "low" => TickLabels.Low, "high" => TickLabels.High, "none" => TickLabels.None, _ => TickLabels.NextTo };
-        set => chart.Change(() => Set(Element, "tickLblPos", value switch { TickLabels.Low => "low", TickLabels.High => "high", TickLabels.None => "none", _ => "nextTo" }, Axis));
+        get => Extended ? Element.Element(ExtendedXml.Cx + "tickLabels") != null ? TickLabels.NextTo : TickLabels.None
+            : Val(Element, "tickLblPos") switch { "low" => TickLabels.Low, "high" => TickLabels.High, "none" => TickLabels.None, _ => TickLabels.NextTo };
+        set
+        {
+            if (value is TickLabels.Low or TickLabels.High)
+                chart.Classic("other side for the labels of its axes");
+            chart.Change(() =>
+            {
+                if (!Extended)
+                    Set(Element, "tickLblPos", value switch { TickLabels.Low => "low", TickLabels.High => "high", TickLabels.None => "none", _ => "nextTo" }, Axis);
+                else if (value == TickLabels.None)
+                    Element.Elements(ExtendedXml.Cx + "tickLabels").Remove();
+                else
+                    SheetSections.Child(Element, "tickLabels", ExtendedXml.Axis);
+            });
+        }
     }
 
     /// <summary>How many categories a label stands for, and a mark; null for what the room asks for.</summary>
@@ -169,7 +261,7 @@ public sealed class ChartAxis
     {
         if (value is < 1 or > 31999)
             throw new ArgumentOutOfRangeException(nameof(value), value, "One label or mark in 1 to 31999.");
-        chart.Change(() => Set(Element, name, value?.ToString(System.Globalization.CultureInfo.InvariantCulture), Axis));
+        Change("distance between labels or marks", () => Set(Element, name, value?.ToString(System.Globalization.CultureInfo.InvariantCulture), Axis));
     }
 
     /// <summary>
@@ -196,6 +288,7 @@ public sealed class ChartAxis
 
     void Cross(string? where, double? at)
     {
+        chart.Classic("place to cross");
         if (Other is not { } other)
             throw new InvalidOperationException("No axis crosses this one.");
         chart.Change(() =>
@@ -218,6 +311,7 @@ public sealed class ChartAxis
         get => Val(Element.Name.LocalName == "valAx" ? Element : Other, "crossBetween") != "midCat";
         set
         {
+            chart.Classic("place to cross");
             // It is the value axis that says where it crosses the categories.
             var axis = Element.Name.LocalName == "valAx" ? Element : Other ?? throw new InvalidOperationException("No axis crosses this one.");
             chart.Change(() => Set(axis, "crossBetween", value ? "between" : "midCat", Axis));
@@ -225,8 +319,8 @@ public sealed class ChartAxis
     }
 
     /// <summary>The look of the axis' line.</summary>
-    public ShapeLook Look => new(() => Element, "spPr", change => chart.Change(change), 9525, Axis);
+    public ShapeLook Look => new(() => Element, "spPr", change => chart.Change(change), 9525, Pieces);
 
     /// <summary>How the letters of the labels look.</summary>
-    public ChartText Text => new(() => Element, change => chart.Change(change), Axis);
+    public ChartText Text => new(() => Element, change => chart.Change(change), Pieces);
 }

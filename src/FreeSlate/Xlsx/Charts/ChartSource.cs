@@ -57,6 +57,15 @@ sealed class ChartSource
         }
         var (high, wide) = (rows.Count - headRows, columns.Count - headColumns);
         var inRows = byRows ?? high <= wide;
+        var map = kind == ChartKind.RegionMap;
+        if (map)
+        {
+            // A map needs places (measured): a single row of numbers is a place and the values of so many series, and of
+            // several lines of names only the first has the places, the others words that color them as values do.
+            inRows &= byRows == true || rows.Count > 1;
+            (headRows, headColumns) = (inRows ? Math.Min(headRows, 1) : headRows, inRows ? headColumns : Math.Min(headColumns, 1));
+            (high, wide) = (rows.Count - headRows, columns.Count - headColumns);
+        }
         var found = new ChartSource { Points = inRows ? wide : high };
         string Reference(List<int> r, List<int> c) => ChartSource.Reference(sheet, r, c);
         var names = headRows > 0 ? rows[..headRows] : [];
@@ -70,10 +79,13 @@ sealed class ChartSource
         string? Name(int line) => inRows ? sides.Count > 0 ? Reference([line], sides) : null : names.Count > 0 ? Reference(names, [line]) : null;
         var first = categories != null ? inRows ? (names[0], valueColumns[0]) : (valueRows[0], sides[0]) : default;
         var start = 0;
-        if (ChartMarkup.IsScatter(kind) && categories == null && lines.Count > 1)
+        // The cell that names the categories, which only a map keeps.
+        var corner = map && names.Count > 0 && sides.Count > 0 ? Reference([names[0]], [sides[0]]) : null;
+        if ((ChartMarkup.IsScatter(kind) || map) && categories == null && lines.Count > 1)
         {
-            // Pairs of numbers: the first line holds the x values.
+            // Pairs of numbers: the first line holds the x values; that of a map the places.
             categories = Values(lines[0]);
+            corner = map ? Name(lines[0]) : null;
             first = inRows ? (lines[0], valueColumns[0]) : (valueRows[0], lines[0]);
             levels = 1;
             start = 1;
@@ -89,8 +101,10 @@ sealed class ChartSource
         }
         found.ValueFormat = lines.Count > start ? sheet.Style(inRows ? lines[start] : valueRows[0], inRows ? valueColumns[0] : lines[start]).NumberFormatCode : "General";
         var bubbles = kind is ChartKind.Bubble or ChartKind.Bubble3D;
+        // A map colors its places by words where the first series holds some.
+        var words = map && lines.Count > start && (inRows ? sheet[lines[start], valueColumns[0]] : sheet[valueRows[0], lines[start]]).Kind == ValueKind.Text;
         for (var i = start; i < lines.Count; i += bubbles ? 2 : 1)
-            found.Series.Add(new SeriesSource(Values(lines[i]), Name(lines[i]), categories, bubbles && i + 1 < lines.Count ? Values(lines[i + 1]) : null, found.Kind));
+            found.Series.Add(new SeriesSource(Values(lines[i]), Name(lines[i]), categories, bubbles && i + 1 < lines.Count ? Values(lines[i + 1]) : null, found.Kind) { CategoryName = corner, Words = words });
         return found;
     }
 

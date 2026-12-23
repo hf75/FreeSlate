@@ -26,14 +26,20 @@ public static partial class MakeCheck
         foreach (var script in Scripts(filters))
         {
             var answers = MakeAnswers.Load(script);
-            foreach (var block in MakeBlock.Read(script).Where(b => !b.EngineOnly))
+            // Those no answer is held against are made only to be looked at.
+            foreach (var block in MakeBlock.Read(script).Where(b => keep != null || !b.EngineOnly))
             {
                 var name = $"{Path.GetFileNameWithoutExtension(script)}/{block.Name}";
                 if (!answers.TryGetValue(block.Name, out var answer) || answer.Hash != block.Hash)
                 {
-                    unasked++;
-                    Console.WriteLine($"  {name}: Excel was not asked yet (XlsxCheck make {Path.GetFileNameWithoutExtension(script)})");
-                    continue;
+                    answer = null;
+                    if (!block.EngineOnly)
+                    {
+                        unasked++;
+                        Console.WriteLine($"  {name}: Excel was not asked yet (XlsxCheck make {Path.GetFileNameWithoutExtension(script)})");
+                    }
+                    if (keep == null)
+                        continue;
                 }
                 List<string> mine;
                 try
@@ -48,6 +54,12 @@ public static partial class MakeCheck
                     mine = [$"failed: {e.GetType().Name}: {e.Message.Split('\n')[0]}"];
                     if (verbose)
                         Console.WriteLine(e);
+                }
+                if (answer == null)
+                {
+                    foreach (var refused in mine.Where(f => f.StartsWith("refused ", StringComparison.Ordinal) || f.StartsWith("failed", StringComparison.Ordinal)))
+                        Console.WriteLine($"  {name}: {refused}");
+                    continue;
                 }
                 results[name] = Compare(name, Compared(answer.Facts, block), Compared(mine, block), verbose);
                 _ = results[name] == "ok" ? same++ : different++;
