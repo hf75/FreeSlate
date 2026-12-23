@@ -84,6 +84,10 @@ public sealed partial class Workbook
     internal sealed class SheetContent
     {
         public required (string Name, string? Markup)[] Sections { get; init; }
+
+        /// <summary>The start of the sheet's root, which declares the names its sections use.</summary>
+        public required string Root { get; init; }
+
         public required IReadOnlyDictionary<long, CellExtra> Extras { get; init; }
         public required IReadOnlyDictionary<long, ArrayFormula> Arrays { get; init; }
         public required IReadOnlyDictionary<long, DataTable> DataTables { get; init; }
@@ -103,12 +107,12 @@ public sealed partial class Workbook
                 same = before!.Sections[i] == (sections[i].Name, sections[i].Markup);
             var (extras, arrays, tables) = (sheet.Extras.Copy(), sheet.Arrays.Copy(), sheet.DataTables.Copy());
             if (same && ReferenceEquals(extras, before!.Extras) && ReferenceEquals(arrays, before.Arrays) && ReferenceEquals(tables, before.DataTables)
-                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed && ReferenceEquals(before.Entered, sheet.EnteredView))
+                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed && before.Root == sheet.RootStart && ReferenceEquals(before.Entered, sheet.EnteredView))
                 return before;
             return new SheetContent
             {
                 Sections = same ? before!.Sections : sections.Select(s => (s.Name, s.Markup)).ToArray(), Extras = extras, Arrays = arrays, DataTables = tables, HidesNew = sheet.Cells.HidesNew,
-                Changed = sheet.Changed, Entered = sheet.EnteredView,
+                Changed = sheet.Changed, Root = sheet.RootStart, Entered = sheet.EnteredView,
             };
         }
 
@@ -153,6 +157,7 @@ public sealed partial class Workbook
             sheet.DataTables.Restore(DataTables);
             sheet.Cells.HidesNew = HidesNew;
             sheet.Changed = Changed;
+            sheet.RootStart = Root;
             return changed;
         }
     }
@@ -161,6 +166,7 @@ public sealed partial class Workbook
     internal State Take(State? before)
     {
         Keep();
+        Settle();
         WriteLinks();
         if (kept == null)
         {
