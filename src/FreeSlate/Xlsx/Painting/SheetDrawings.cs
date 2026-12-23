@@ -197,7 +197,7 @@ sealed class SheetDrawings
         var workbookPart = package.FirstRelationship("/", "officeDocument")?.Target;
         var theme = workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink && package.Exists(themeLink.Target)
             ? Theme.Load(package.ReadXml(themeLink.Target), themeLink.Target)
-            : Theme.WordDefault();
+            : Theme.ExcelDefault();
         var colors = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["bg1"] = "lt1", ["tx1"] = "dk1", ["bg2"] = "lt2", ["tx2"] = "dk2",

@@ -45,15 +45,7 @@ sealed class PictureStore
         var key = Convert.ToHexString(id);
         if (!numbers.TryGetValue(key, out var number))
         {
-            Picture? picture;
-            try
-            {
-                picture = Read(data, id);
-            }
-            catch (Exception e) when (e is InvalidDataException or FormatException or ArgumentException or IndexOutOfRangeException or OverflowException or NotSupportedException)
-            {
-                picture = null;
-            }
+            var picture = Known(data, id);
             if (picture != null)
                 pictures.Add(picture);
             number = picture == null ? 0 : pictures.Count;
@@ -62,6 +54,21 @@ sealed class PictureStore
         if (number > 0)
             pictures[number - 1].Uses++;
         return number;
+    }
+
+    /// <summary>The record of a picture that stands where it is used and not in a store; null for one the format cannot hold.</summary>
+    public static byte[]? Alone(byte[] data) => data.Length is 0 or > Largest ? null : Known(data, ManagedCrypto.Md5(data))?.Record;
+
+    static Picture? Known(byte[] data, byte[] id)
+    {
+        try
+        {
+            return Read(data, id);
+        }
+        catch (Exception e) when (e is InvalidDataException or FormatException or ArgumentException or IndexOutOfRangeException or OverflowException or NotSupportedException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The record of a picture; null for a kind that is not known.</summary>

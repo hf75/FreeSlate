@@ -67,6 +67,13 @@ sealed class ShapeLooks(ShapeProperties properties, ColorContext colors, Func<st
         return Shaded(element, context) ?? context.ResolveChild(holder) ?? RgbColor.Black;
     }
 
+    /// <summary>The color a color's element says.</summary>
+    public static RgbColor ColorOf(XElement element, ColorContext context) => Shaded(element, context) ?? context.Resolve(element);
+
+    /// <summary>The color an element holds; null where it holds none.</summary>
+    public static RgbColor? ColorIn(XElement? holder, ColorContext context) =>
+        holder?.Elements().FirstOrDefault(e => e.Name.LocalName is "schemeClr" or "srgbClr" or "sysClr" or "scrgbClr" or "prstClr" or "hslClr") is { } element ? ColorOf(element, context) : null;
+
     /// <summary>
     /// A color with what is done to it one after the other, or null where that is nothing special. Excel shades, tints and
     /// inverts in light as sRGB defines it: 5B9BD5 shaded to a half is 41719C, 3070C0 inverted FCECB7; gray weighs the
@@ -244,17 +251,20 @@ sealed class ShapeLooks(ShapeProperties properties, ColorContext colors, Func<st
     /// The picture a pattern is painted from: white where its color shows, black where the ground does. Excel has a PNG for
     /// fills and for lines a bitmap of one bit for each pixel, without which it does not know the pattern again.
     /// </summary>
-    int Tile(string name, bool line = false)
+    int Tile(string name, bool line = false) => Painted(name, line) is { } picture ? pixels(picture) : 0;
+
+    /// <summary>The picture a pattern is painted from; null for a pattern that is not known.</summary>
+    public static byte[]? Painted(string name, bool line = false)
     {
         if (!PatternPresets.Tiles.TryGetValue(name, out var rows))
-            return 0;
+            return null;
         if (line)
         {
             // Two colors, 72 pixels to an inch, eight rows of four bytes from the lowest up.
             var bits = new BiffWriter().I32(40).I32(8).I32(8).U16(1).U16(1).I32(0).I32(32).I32(0xB89).I32(0xB89).I32(2).I32(2).U32(0xFFFFFF).U32(0);
             for (var row = 7; row >= 0; row--)
                 bits.U8(~rows[row % rows.Length] & 0xFF).Zeros(3);
-            return pixels(bits.ToArray());
+            return bits.ToArray();
         }
         var rgba = new byte[8 * 8 * 4];
         for (var i = 0; i < 64; i++)
@@ -263,7 +273,7 @@ sealed class ShapeLooks(ShapeProperties properties, ColorContext colors, Func<st
             rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = ink ? (byte)0xFF : (byte)0;
             rgba[i * 4 + 3] = 0xFF;
         }
-        return pixels(Png.Encode(8, 8, rgba));
+        return Png.Encode(8, 8, rgba);
     }
 
     /// <summary>A picture that fills the shape; false for one that is not there or cannot be kept.</summary>

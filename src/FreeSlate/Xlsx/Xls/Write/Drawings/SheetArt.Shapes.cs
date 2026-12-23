@@ -218,6 +218,9 @@ sealed partial class BookWriter
                 case "pic":
                     PictureOf(element, stand);
                     break;
+                case "graphicFrame" when owner.ChartIn(part, element) is { } chart:
+                    ChartOf(element, chart, stand);
+                    break;
             }
         }
 

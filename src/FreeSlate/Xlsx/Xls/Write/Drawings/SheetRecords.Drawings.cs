@@ -33,7 +33,7 @@ sealed partial class BookWriter
                 return list;
             foreach (var section in sheet.Sections)
             {
-                if (section.Name.Length == 0 && section.Markup?.Contains("<" + name, StringComparison.Ordinal) == true && Newer(SheetMarkup.Parse(section.Markup), name) is { } newer)
+                if (section.Name.Length == 0 && section.Markup?.Contains("<" + name, StringComparison.Ordinal) == true && SheetMarkup.Parse(section.Markup) is { } kept && Newer(kept, name) is { } newer)
                     return newer;
             }
             return null;

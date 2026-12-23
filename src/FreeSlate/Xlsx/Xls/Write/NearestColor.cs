@@ -84,12 +84,15 @@ sealed class NearestColor
         {
             if (grey && !IsGrey(palette[i]))
                 continue;
-            var distance = Apart(rgb, palette[i], 16) + Apart(rgb, palette[i], 8) + Apart(rgb, palette[i], 0);
+            var distance = Apart(rgb, palette[i]);
             if (distance < least)
                 (best, least) = (i, distance);
         }
         return best;
     }
+
+    /// <summary>The differences in red, green and blue together.</summary>
+    public static int Apart(uint a, uint b) => Apart(a, b, 16) + Apart(a, b, 8) + Apart(a, b, 0);
 
     static int Apart(uint a, uint b, int shift) => Math.Abs((int)(a >> shift & 0xFF) - (int)(b >> shift & 0xFF));
 
@@ -99,5 +102,6 @@ sealed class NearestColor
         return (Math.Max(r, Math.Max(g, b)), Math.Min(r, Math.Min(g, b)));
     }
 
-    static bool IsGrey(uint rgb) => Ends(rgb) is var (largest, smallest) && largest - smallest <= 10;
+    /// <summary>Whether red, green and blue are as good as the same.</summary>
+    public static bool IsGrey(uint rgb) => Ends(rgb) is var (largest, smallest) && largest - smallest <= 10;
 }

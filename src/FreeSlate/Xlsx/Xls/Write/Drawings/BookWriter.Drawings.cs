@@ -20,7 +20,7 @@ sealed partial class BookWriter
             if (colors != null)
                 return colors;
             var part = Related(book.Part, "theme");
-            var theme = part != null && Markup(part) is { } root ? FreeSlate.Drawing.Theme.Load(new XDocument(root), part) : FreeSlate.Drawing.Theme.WordDefault();
+            var theme = part != null && Markup(part) is { } root ? FreeSlate.Drawing.Theme.Load(new XDocument(root), part) : FreeSlate.Drawing.Theme.ExcelDefault();
             var names = new Dictionary<string, string>(StringComparer.Ordinal) { ["bg1"] = "lt1", ["tx1"] = "dk1", ["bg2"] = "lt2", ["tx2"] = "dk2" };
             foreach (var name in (string[])["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"])
                 names[name] = name;
