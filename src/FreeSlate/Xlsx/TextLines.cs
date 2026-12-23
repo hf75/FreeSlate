@@ -7,6 +7,22 @@ namespace FreeSlate.Xlsx;
 readonly record struct TextSpan(string Text, FontWidths Widths, int Lean, int[]? Advances = null)
 {
     public int Width => Advances?.Sum() ?? Widths.Width(Text);
+
+    /// <summary>How wide each of some of its characters is.</summary>
+    public int[] WidthsOf(int start, int length)
+    {
+        if (Advances is { } own)
+            return own[start..(start + length)];
+        var widths = new int[length];
+        for (var k = 0; k < length; k++)
+        {
+            if (char.IsHighSurrogate(Text[start + k]) && k + 1 < length && char.IsLowSurrogate(Text[start + k + 1]))
+                widths[k++] = Widths.Width(char.ConvertToUtf32(Text[start + k - 1], Text[start + k]));
+            else
+                widths[k] = Widths.Width(Text[start + k]);
+        }
+        return widths;
+    }
 }
 
 /// <summary>A piece of a line of wrapped text: a part of one run's text and where it stands from the line's start.</summary>

@@ -133,12 +133,26 @@ sealed class SheetPrint : SheetDevice
             last = Math.Max(last, PrintMetrics.ScaledBaseline(Gap(data, font, PrintMetrics.PrinterSize(font.Size), line) - 1, Scale));
         }
         return (above + below, below, last);
+    }
 
-        int Gap(FontData data, CellFont font, int pixels, int line)
-        {
-            var (ascent, _, leading) = Vertical(data, pixels);
-            return line - ascent - leading - 3 + Accounting(font, pixels);
-        }
+    /// <summary>
+    /// The characters of stacked texts are as far apart as a font of the size they print in has its lines at 100 percent,
+    /// and as far above the cell's bottom: Arial of 10 points at 70 percent 76 pixels, not 72 (r-stacked).
+    /// </summary>
+    public override (int Height, int Below, int Last) StackedLine(CellFont font)
+    {
+        var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+        var pixels = FontPixels(font.Size);
+        var line = Scale == 100 ? Line100(font) : PrintMetrics.PrinterLine(data, pixels);
+        var gap = Gap(data, font, pixels, line);
+        return (line, gap, gap - 1);
+    }
+
+    /// <summary>What a line of so many pixels has below the baseline of a font.</summary>
+    int Gap(FontData data, CellFont font, int pixels, int line)
+    {
+        var (ascent, _, leading) = Vertical(data, pixels);
+        return line - ascent - leading - 3 + Accounting(font, pixels);
     }
 
     public override int RowGap(int row) => PrintMetrics.ScaledBaseline(Metrics.Baseline(Below(row)), Scale);
@@ -157,6 +171,16 @@ sealed class SheetPrint : SheetDevice
 
     /// <summary>The widest digit of the default font at the scale, in printer pixels.</summary>
     public int Digit => DigitAt(Scale);
+
+    /// <summary>At every scale turned texts are moved by as much as at 100 percent: 63 pixels a step for Calibri of 11 points (r-turned at 70 percent).</summary>
+    public override int TurnedIndentStep
+    {
+        get
+        {
+            var font = Sheet.Workbook.Styles.DefaultFont;
+            return 3 * Widths(FontName, font.Family, PrintMetrics.PrinterSize(font.Size), false, false).Width(' ');
+        }
+    }
 
     int DigitAt(int scale)
     {
@@ -222,8 +246,9 @@ sealed class SheetPrint : SheetDevice
     }
 
     /// <summary>
-    /// The printed range with the columns right of it that its rows' last texts flow into: Excel prints them too
-    /// (c-overflow's H12 flows onto a second page).
+    /// The printed range with the columns behind it that its rows' last texts are wide enough for: Excel prints them too
+    /// (c-overflow's H12 flows onto a second page), also where the text flows the other way, as from right to left or a
+    /// Hebrew one does (r-print).
     /// </summary>
     RangeRef Overflowed(RangeRef range)
     {
@@ -242,6 +267,11 @@ sealed class SheetPrint : SheetDevice
             var column = row.Cells[k].Column;
             var format = Style(r, column);
             var alignment = format.Alignment;
+            if (alignment.TextRotation is > 0 and < 180 and not 90)
+            {
+                last = Math.Max(last, Slanted(r, column, format));
+                continue;
+            }
             if (alignment.WrapText || alignment.ShrinkToFit || alignment.TextRotation != 0
                 || alignment.Horizontal is not (HorizontalAlignment.General or HorizontalAlignment.Left or HorizontalAlignment.Center)
                 || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed
@@ -249,7 +279,7 @@ sealed class SheetPrint : SheetDevice
                 continue;
             var font = format.Font;
             var widths = Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
-            var width = widths.Width(Sheet.Text(r, column, 100)) + widths.Lean;
+            var width = WidthOf(Sheet.Text(r, column, 100), font, widths) + widths.Lean;
             var padding = 4 + (widths.DigitWidth + 3) / 4;
             var edge = Column100(column);
             var end = alignment.Horizontal == HorizontalAlignment.Center ? (edge - width) / 2 + 4 + width : padding + width;
@@ -262,6 +292,42 @@ sealed class SheetPrint : SheetDevice
             last = Math.Max(last, c);
         }
         return new RangeRef(range.Row, range.Column, range.LastRow, last);
+    }
+
+    /// <summary>
+    /// The last column a slanted text lies over: its own, or one beside it that it reaches (r-turned, where the lines of a
+    /// text turned by 60 degrees need a page more); from right to left it is cut at its cell.
+    /// </summary>
+    int Slanted(int row, int column, CellFormat format)
+    {
+        var (font, alignment) = (format.Font, format.Alignment);
+        if (FromRight || alignment.Horizontal == HorizontalAlignment.Fill || Row100(row) == 0 || Sheet.MergedRanges.Any(m => m.Contains(row, column)))
+            return column;
+        var widths = Widths(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
+        var wraps = alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
+            || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed;
+        var edge = Column100(column);
+        var end = SheetPainter.SlantedEnd(new TextSpan(Sheet.Text(row, column, 100), widths, widths.Lean), alignment, wraps, Line100(font), edge, Row100(row), 4 + (widths.DigitWidth + 3) / 4, TurnedIndentStep);
+        while (end > edge && column + 1 < Grid.Columns)
+            edge += Column100(++column);
+        return column;
+    }
+
+    /// <summary>The printer pixels the characters of a text take at 100 percent, those its font lacks in the fonts that have them.</summary>
+    int WidthOf(string text, CellFont font, FontWidths widths)
+    {
+        if (MissingGlyphs.None(text))
+            return widths.Width(text);
+        var pixels = PrintMetrics.PrinterSize(font.Size);
+        var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+        var pieces = MissingGlyphs.Pieces(text, data, font.Bold, font.Italic) ?? [(0, text.Length, null)];
+        return pieces.Sum(piece =>
+        {
+            var part = text.Substring(piece.Start, piece.Length);
+            var (own, face) = piece.Family is { } family
+                ? (Widths(family, font.Family, pixels, font.Bold, font.Italic), PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data) : (widths, data);
+            return ShapedWidths.Of(part, face, own, pixels)?.Sum() ?? own.Width(part);
+        });
     }
 
     /// <summary>The rectangle from A1 to the last row and column that print something: a value, a fill or a border; merged cells count whole.</summary>

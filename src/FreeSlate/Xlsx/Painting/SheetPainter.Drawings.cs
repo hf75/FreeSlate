@@ -13,6 +13,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// <item>The page cuts them 4 pixels beyond its last column and row, at the margins before its first.</item>
 /// <item>Objects in print titles print on every page with them (d-layout's L4); a hidden column or row takes no room
 /// under an object (L5).</item>
+/// <item>On a sheet from right to left they stand at the turned places as they are, not mirrored.</item>
 /// </list>
 /// </summary>
 abstract partial class SheetPainter
@@ -23,21 +24,26 @@ abstract partial class SheetPainter
     /// <summary>How far right of and below a line between cells what is drawn over the cells begins.</summary>
     protected virtual int Shift => -4;
 
+    /// <summary>How far right of its turned place a drawing stands on a sheet from right to left.</summary>
+    protected virtual double DrawingsAside => 0;
+
     protected virtual void Drawings()
     {
         if (rows.Length == 0 || columns.Length == 0 || device.Drawings is not { } drawings)
             return;
         var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
+        double At(double left, double right) => flow.X(left, right - left) + DrawingsAside;
         foreach (var anchor in drawings.Anchors)
         {
             var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
             if (double.IsNaN(left + top + right + bottom) || right < pageLeft || left > pageRight || bottom < pageTop || top > pageBottom)
                 continue;
-            var drawn = drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
+            right = Math.Max(left, right);
+            var drawn = drawings.Render(anchor, paint, At(left, right) * Pt, top * Pt, (right - left) * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
             keeps ??= drawings.Pictures;
-            items.Add(new ClipItem(pageLeft * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
+            items.Add(new ClipItem(At(pageLeft, pageRight) * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
         }
     }
 

@@ -78,7 +78,9 @@ abstract partial class SheetPainter
         var backward = bar.RightToLeft is { } told && told != flow.FromRight;
         if (bar.Axis is { } share)
         {
-            var axis = backward ? right - Math.Ceiling(share * room) : left + Math.Ceiling(share * room);
+            // The next whole pixel; from right to left one more where it is one already (bars turned round).
+            var into = flow.FromRight ? Math.Floor(share * room) + 1 : Math.Ceiling(share * room);
+            var axis = backward ? right - into : left + into;
             var (line, before, after) = AxisAt(axis);
             Axis(line, y0, y1, Rgb(bar.AxisColor));
             // Negative values run left of the axis, positive ones right of it; right to left the other way round.

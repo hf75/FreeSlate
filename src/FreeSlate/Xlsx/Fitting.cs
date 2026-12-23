@@ -123,8 +123,9 @@ sealed class Fitting
             Above = up,
             Below = down,
             Angle = alignment.TextRotation switch { Stacked => Stacked, > 90 and <= 180 => alignment.TextRotation - 90, > 0 and <= 90 => alignment.TextRotation, _ => 0 },
-            Wraps = alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
-                || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed,
+            // A text that fills its cell does not wrap, whatever else its format says.
+            Wraps = alignment.Horizontal != HorizontalAlignment.Fill && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
+                || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed),
             Bottom = alignment.Vertical == VerticalAlignment.Bottom,
             Over = EdgeOf(format.Border.Top),
             Under = EdgeOf(format.Border.Bottom),
@@ -325,7 +326,7 @@ sealed class Fitting
             // A text turned upright wraps at the row's height, where the row has one set.
             var room = look.Angle switch
             {
-                0 => Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - indent,
+                0 => Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - indent * (BothSides(alignment.Horizontal) ? 2 : 1),
                 90 when sheet.Cells.Row(row) is { } own && (own.Flags & RowFlags.CustomHeight) != 0 => (int)Math.Round(own.Height * zoom / 75, MidpointRounding.AwayFromZero) - Held(0, digit),
                 _ => 0,
             };
@@ -408,12 +409,15 @@ sealed class Fitting
                 continue;
             }
             var width = content.Width;
+            var guides = look.Angle == 0 ? Guides(row, cell) : 0;
             if (look.Wraps && content.Wraps && range == null)
             {
-                var lines = Lines(content, look.Angle == 0 ? sheet.OwnPixels(cell.Column) - Held(0, digit) - sheet.Indent(look.Format.Alignment, 100) : 0);
+                var lines = Lines(content, look.Angle == 0 ? RoomOf(cell.Column, look.Format.Alignment, digit) : 0);
                 width = lines.Max(l => l.Width);
                 (a, b) = content.Stacked(lines);
+                guides *= lines.Count;
             }
+            a += guides;
             if (look.Angle == 90)
                 whole = Math.Max(whole, Held(width, digit));
             else if (look.Angle > 0)
@@ -430,6 +434,24 @@ sealed class Fitting
         // row when a line is drawn, and a file's row that is not marked gets no room for the lines its cells have.
         var marks = line?.Flags ?? RowFlags.None;
         return Math.Min(Math.Max(up + down, whole) + ((marks & RowFlags.ThickTop) != 0 ? 1 : 0) + ((marks & RowFlags.ThickBottom) != 0 ? 1 : 0), HighestRow);
+    }
+
+    /// <summary>The room for the lines of a text that wraps in a column, at 100 percent.</summary>
+    int RoomOf(int column, CellAlignment alignment, int digit) =>
+        sheet.OwnPixels(column) - Held(0, digit) - sheet.Indent(alignment, 100) * (BothSides(alignment.Horizontal) ? 2 : 1);
+
+    /// <summary>Whether the lines of a text that wraps keep its indent at both sides: those that are centred or reach from side to side do (r-align).</summary>
+    public static bool BothSides(HorizontalAlignment horizontal) =>
+        horizontal is HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous or HorizontalAlignment.Justify or HorizontalAlignment.Distributed;
+
+    /// <summary>What a line of a cell's phonetic guides takes over each line of its text, where the workbook shows them.</summary>
+    int Guides(int row, in Cell cell)
+    {
+        if (!book.DrawsPhonetics || cell.HasFormula || cell.TextItem is not Strings.RichText text || !sheet.ShowsPhonetic(row, cell.Column)
+            || Strings.PhoneticGuide.Of(text, styles.Fonts) is not { } guide)
+            return 0;
+        var (up, down) = Line(guide.Font ?? (styles.Fonts.Count > 0 ? styles.Fonts[0] : styles.DefaultFont));
+        return up + down;
     }
 
     /// <summary>The looks of a row's cells the sheet does not list, those of the row or of its columns, as far as they may need more than the default font.</summary>
@@ -471,7 +493,7 @@ sealed class Fitting
             if (cell.Kind == ValueKind.Text && cell.TextItem is Strings.RichText && ContentOf(row, cell.Column, cell, look) is { } content)
             {
                 reach = look.Wraps && content.Wraps && range == null
-                    ? content.Stacked(Lines(content, sheet.OwnPixels(cell.Column) - Held(0, Widths(look.Format.Font).DigitWidth) - sheet.Indent(look.Format.Alignment, 100))).Below
+                    ? content.Stacked(Lines(content, RoomOf(cell.Column, look.Format.Alignment, Widths(look.Format.Font).DigitWidth))).Below
                     : content.Line.Below;
             }
             down = Math.Max(down, reach);

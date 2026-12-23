@@ -69,6 +69,12 @@ sealed class PagePainter : SheetPainter
     /// </summary>
     protected override double Aside => flow.FromRight ? 8 : 0;
 
+    /// <summary>
+    /// Drawings begin 7 pixels left of where they are turned to, and where a sheet prints its gridlines and headings as much
+    /// further right as those lines (d-objects, d-extent and d-layout turned round).
+    /// </summary>
+    protected override double DrawingsAside => !flow.FromRight ? 0 : print.Settings.Gridlines || print.Settings.Headings ? 1 : -7;
+
     /// <summary>A page's scene: its cells, gridlines, headings, frame, header and footer.</summary>
     public static PageScene Paint(PrintPage page, PrintJob job, int number, string paper)
     {
@@ -166,7 +172,9 @@ sealed class PagePainter : SheetPainter
     {
         var width = widths.Width(text);
         (from, to) = flow.FromRight ? (flow.X(to), flow.X(from)) : (from, to);
-        var x = from + Math.Floor((to - from - width) / 2) + 4;
+        // 4 pixels right of the middle, on a sheet from right to left 3 left of it.
+        var room = Math.Floor((to - from - width) / 2);
+        var x = flow.FromRight ? to - room - 3 - width : from + room + 4;
         var label = Text(text, x, rowBottom - gap, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
         items.Add(new ClipItem(from * Pt, rowTop * Pt, (to - from) * Pt, (rowBottom - rowTop) * Pt, [label]));
     }

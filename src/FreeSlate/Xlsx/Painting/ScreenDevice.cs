@@ -125,6 +125,12 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     /// <summary>What of <see cref="ZoomedLine"/> lies above the baseline and what below it.</summary>
     public (int Above, int Below) ZoomedParts(CellFont font) => PrintMetrics.ScreenLine(Data(font), FontPixels(font.Size));
 
+    public override (int Height, int Below, int Last) StackedLine(CellFont font)
+    {
+        var (above, below) = ZoomedParts(font);
+        return (above + below, below, below);
+    }
+
     /// <summary>How far a step of an indent moves a text: three blanks of the default font at 100 percent.</summary>
     public override int IndentStep => PrintMetrics.Scaled(Sheet.IndentStep, Percent);
 

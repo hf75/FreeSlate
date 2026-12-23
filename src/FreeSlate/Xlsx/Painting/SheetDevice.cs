@@ -82,9 +82,12 @@ abstract class SheetDevice
 
     /// <summary>
     /// The height of a line of a font in the size it is drawn, where <see cref="LineHeight"/> is what a zoom makes of that
-    /// at 100 percent; the characters of stacked texts are so far apart.
+    /// at 100 percent.
     /// </summary>
     public virtual int ZoomedLine(CellFont font) => LineHeight(font);
+
+    /// <summary>The line of a character of a stacked text, as <see cref="LineOf"/> tells those of others: that of the font in the size it is drawn.</summary>
+    public abstract (int Height, int Below, int Last) StackedLine(CellFont font);
 
     /// <summary>How far a step of an indent moves a text: three blanks of the default font.</summary>
     public virtual int IndentStep
@@ -95,6 +98,9 @@ abstract class SheetDevice
             return 3 * Widths(FontName, font.Family, FontPixels(font.Size), false, false).Width(' ');
         }
     }
+
+    /// <summary>How far a step of an indent moves a turned text.</summary>
+    public virtual int TurnedIndentStep => IndentStep;
 
     /// <summary>The text a cell shows, fitted to its column as it is drawn.</summary>
     public virtual string Text(int row, int column) => Sheet.Text(row, column, 100);

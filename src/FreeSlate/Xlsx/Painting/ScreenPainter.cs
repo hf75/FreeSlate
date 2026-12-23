@@ -235,7 +235,7 @@ sealed class ScreenPainter : SheetPainter
 
     protected override bool ShrinksUntilItFits => true;
 
-    protected override (int Right, int Level, int Below) TurnedLess => (0, 0, 0);
+    protected override int TurnedLess => 0;
 
     protected override int Above(CellFont font) => Screen.Above(font);
 
@@ -279,31 +279,49 @@ sealed class ScreenPainter : SheetPainter
 
     protected override int LastLine(int own, int shared) => 2 * shared - own;
 
-    /// <summary>
-    /// Stacked characters stand in the middle of a column as wide as a line of their font is high at the zoom; the lines
-    /// are as high as those of the font in the size it has at the zoom, and at the bottom a pixel is left below them.
-    /// </summary>
-    protected override void Stacked(List<Laid> characters, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent)
+    protected override (double Top, double Bottom) TurnedRoom(double rowTop, double rowBottom, int padding, double sin)
     {
-        var wide = characters.Max(c => device.LineHeight(c.Run.Font));
-        var high = characters.Max(c => Screen.ZoomedLine(c.Run.Font));
-        var left = horizontal switch
+        var margin = Math.Floor(padding * sin + 0.5);
+        return (rowTop + margin, rowBottom - margin);
+    }
+
+    /// <summary>
+    /// Windows draws slanted letters from the middle of a pixel, and their lines so much lower than the printer's (the
+    /// middle of the ink of four fonts at 18 angles and four zooms, on the average; what is left is half a pixel).
+    /// </summary>
+    protected override (double X, double Y) TurnedBy(int degrees)
+    {
+        if (Math.Abs(degrees) == 90)
+            return (0, 0);
+        const double lower = 0.65;
+        var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+        return (0.5 + lower * sin, 0.5 + lower * cos);
+    }
+
+    protected override int AcrossMore => 0;
+
+    /// <summary>The columns of stacked characters may take the pixel of the line below their cell too.</summary>
+    protected override int StackedSpare(VerticalAlignment vertical) => base.StackedSpare(vertical) - 1;
+
+    /// <summary>
+    /// The lines of stacked characters are as high as those of the font in the size it has at the zoom, where their columns
+    /// are as wide as a line of it is high at the zoom; at the bottom a pixel is left below them.
+    /// </summary>
+    protected override double[] StackedBaselines(List<Laid> column, bool stretch, VerticalAlignment vertical, double rowTop, double rowBottom)
+    {
+        var high = column.Max(c => Screen.ZoomedLine(c.Run.Font));
+        var free = rowBottom + 1 - rowTop - high * column.Count;
+        var at = column.Select((c, k) => rowTop + k * high + Screen.Above(c.Run.Font)).ToArray();
+        if (stretch && Widened(column, at, (int)free))
+            return at;
+        var by = vertical switch
         {
-            HorizontalAlignment.Left => cellLeft + padding + indent,
-            HorizontalAlignment.Right => cellRight - padding - indent - wide,
-            _ => cellLeft + Math.Floor((cellRight - cellLeft - wide) / 2),
+            VerticalAlignment.Bottom => free - 2,
+            VerticalAlignment.Center => Math.Truncate((free - 1) / 2),
+            VerticalAlignment.Distributed => Math.Truncate((free + 1) / 2),
+            _ => 0,
         };
-        var free = rowBottom - rowTop - high * characters.Count;
-        var top = rowTop + vertical switch { VerticalAlignment.Top => 0, VerticalAlignment.Bottom => free - 1, _ => Math.Truncate(free / 2) };
-        var drawn = new List<SceneItem>();
-        foreach (var character in characters)
-        {
-            var (ascent, descent, _) = Vertical(character.Run.Font);
-            Draw(character, character.Run.Text, left + Math.Floor((wide - character.Width) / 2.0), top + (high - ascent - descent) / 2 + ascent, null, drawn);
-            top += high;
-        }
-        items.Add(new ClipItem(cellLeft * Pt, rowTop * Pt, (cellRight - cellLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
+        return Array.ConvertAll(at, y => y + by);
     }
 
     // ---------------------------------------------------------------- marks and drawings
