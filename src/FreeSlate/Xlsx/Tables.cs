@@ -52,6 +52,9 @@ public sealed class Table
     /// <summary>The part the table is read from.</summary>
     internal string Part { get; }
 
+    /// <summary>The number the table's part gives it, which formulas of binary workbooks name it by.</summary>
+    internal uint Number { get; private set; }
+
     /// <summary>The first and last row of the data.</summary>
     internal (int First, int Last) DataRows => (Range.Row + HeaderRows, Range.LastRow - TotalsRows);
 
@@ -76,6 +79,7 @@ public sealed class Table
     {
         var main = root.Name.Namespace;
         (Sheet, this.name, this.range) = (sheet, name, range);
+        this.Number = (uint)Math.Max(0, Number("id", 0));
         headerRows = Math.Clamp(Number("headerRowCount", 1), 0, 1);
         totalsRows = Math.Clamp(Number("totalsRowCount", 0), 0, 1);
         insertRow = (string?)root.Attribute("insertRow") is "1" or "true";

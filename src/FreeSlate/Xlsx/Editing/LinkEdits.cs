@@ -205,7 +205,7 @@ sealed class LinkUses : NodeRewriter
 
     protected override Node Table(TableRefNode table)
     {
-        if (table.Table is { } named && named.LastIndexOf('!') is > 0 and var mark && FormulaParser.Prefix(named[..mark]).Book is { } number && Place(number) is >= 0 and var link)
+        if (table.Table is { } named && named.LastIndexOf('!') is > 0 and var mark && FormulaParser.PrefixOf(named[..mark]).Book is { } number && Place(number) is >= 0 and var link)
             met.Add(link);
         return table;
     }
@@ -249,7 +249,7 @@ sealed class LinkRewriter(Func<SheetPrefix, SheetPrefix> change) : BookRewriter
         // [1]!Sales[Amount]
         if (table.Table is not { } named || named.LastIndexOf('!') is not (> 0 and var mark))
             return table;
-        var prefix = FormulaParser.Prefix(named[..mark]);
+        var prefix = FormulaParser.PrefixOf(named[..mark]);
         if (prefix.Book == null)
         {
             if (Files?.Invoke(prefix) is not { } file)

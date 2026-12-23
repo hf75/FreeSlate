@@ -27,7 +27,7 @@ sealed partial class FormulaParser
     readonly Syntax syntax;
     int at;
 
-    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10;
+    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
 
     FormulaParser(string text, int row, int column, Syntax syntax)
     {
@@ -158,8 +158,13 @@ sealed partial class FormulaParser
                     rank = Comparison;
                     (op, length) = at + 1 < text.Length && text[at + 1] == '=' ? (BinaryOp.GreaterEqual, 2) : (BinaryOp.Greater, 1);
                     break;
-                case ':': (op, rank) = (BinaryOp.Range, Range); break;
-                case '.' when syntax.Culture != null && at + 1 < text.Length && text[at + 1] == '.': (op, rank, length) = (BinaryOp.Range, Range, 2); break;
+                case ':':
+                    // Two cells right beside a colon are an area before anything else is joined: A1:A3 : B2:B3 joins two areas.
+                    (op, rank) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && CellAt(at + 1, out _, out _, out _, out _) >= 0 ? Area : Range);
+                    break;
+                case '.' when syntax.Culture != null && at + 1 < text.Length && text[at + 1] == '.':
+                    (op, rank, length) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && Points(at) ? Area : Range, 2);
+                    break;
                 case '#' when SignedWord(at) is { } word and not "NOT":
                     // Lotus' own words bind least, one like the other, from left to right.
                     if (Joined < min)
@@ -827,9 +832,6 @@ sealed partial class FormulaParser
         return After(prefix) ?? NameAfter(prefix);
     }
 
-    /// <summary>The parts of what stands before an exclamation mark, as it is written.</summary>
-    internal static SheetPrefix Prefix(string written) => Prefix(written, written is ['\'', .., '\''] ? written[1..^1].Replace("''", "'") : written);
-
     /// <summary>The parts of what stands before an exclamation mark, without its quotes: a workbook between brackets, a sheet or two.</summary>
     static SheetPrefix Prefix(string written, string name)
     {
@@ -846,6 +848,10 @@ sealed partial class FormulaParser
             ? new SheetPrefix(written, book, name[..colon], name[(colon + 1)..])
             : new SheetPrefix(written, book, name.Length > 0 ? name : null, null);
     }
+
+    /// <summary>The parts of what is written before the exclamation mark of a function's name or of a lost reference, with its quotes.</summary>
+    public static SheetPrefix PrefixOf(string written) =>
+        Prefix(written, written.Length > 1 && written[0] == '\'' && written[^1] == '\'' ? written[1..^1].Replace("''", "'") : written);
 
     /// <summary>The brackets at the current place with all they hold, nested ones too; an apostrophe makes the next character an ordinary one.</summary>
     string Brackets()

@@ -1,0 +1,226 @@
+# What the object library of the editor of VBA has: names, parameters and numbers, as VbaLibrary.Declares reads them (see NOTICE.md).
+enum vbextFileTypes vbextFileTypeForm = 0, vbextFileTypeModule, vbextFileTypeClass, vbextFileTypeProject, vbextFileTypeExe, vbextFileTypeFrx, vbextFileTypeRes, vbextFileTypeUserControl, vbextFileTypePropertyPage, vbextFileTypeDocObject, vbextFileTypeBinary, vbextFileTypeGroupProject, vbextFileTypeDesigners
+enum vbext_WindowType vbext_wt_CodeWindow = 0, vbext_wt_Designer, vbext_wt_Browser, vbext_wt_Watch, vbext_wt_Locals, vbext_wt_Immediate, vbext_wt_ProjectWindow, vbext_wt_PropertyWindow, vbext_wt_Find, vbext_wt_FindReplace, vbext_wt_Toolbox, vbext_wt_LinkedWindowFrame, vbext_wt_MainWindow, vbext_wt_ToolWindow = 15
+enum vbext_WindowState vbext_ws_Normal = 0, vbext_ws_Minimize, vbext_ws_Maximize
+enum vbext_ProjectType vbext_pt_HostProject = 100, vbext_pt_StandAlone
+enum vbext_ProjectProtection vbext_pp_none = 0, vbext_pp_locked
+enum vbext_VBAMode vbext_vm_Run = 0, vbext_vm_Break, vbext_vm_Design
+enum vbext_ComponentType vbext_ct_StdModule = 1, vbext_ct_ClassModule, vbext_ct_MSForm, vbext_ct_ActiveXDesigner = 11, vbext_ct_Document = 100
+enum vbext_ProcKind vbext_pk_Proc = 0, vbext_pk_Let, vbext_pk_Set, vbext_pk_Get
+enum vbext_CodePaneview vbext_cv_ProcedureView = 0, vbext_cv_FullModuleView
+enum vbext_RefKind vbext_rk_TypeLib = 0, vbext_rk_Project
+type AddIn
+ gld Description As String
+ g VBE As VBE
+ g Collection As Addins
+ g ProgId As String
+ g Guid As String
+ gl Connect As Boolean
+ gl Object As Object
+type Addins
+ md Item(index) As AddIn
+ g VBE As VBE
+ g Parent As Object
+ g Count As Long
+ m Update
+type Application hidden
+ g Version As String
+type CodeModule
+ g Parent As VBComponent
+ g VBE As VBE
+ glhd Name As String
+ m AddFromString(String As String)
+ m AddFromFile(FileName As String)
+ g Lines(StartLine As Long, Count As Long) As String
+ g CountOfLines As Long
+ m InsertLines(Line As Long, String As String)
+ m DeleteLines(StartLine As Long, [Count As Long = 1])
+ m ReplaceLine(Line As Long, String As String)
+ g ProcStartLine(ProcName As String, ProcKind As vbext_ProcKind) As Long
+ g ProcCountLines(ProcName As String, ProcKind As vbext_ProcKind) As Long
+ g ProcBodyLine(ProcName As String, ProcKind As vbext_ProcKind) As Long
+ g ProcOfLine(Line As Long, ByRef ProcKind As vbext_ProcKind) As String
+ g CountOfDeclarationLines As Long
+ m CreateEventProc(EventName As String, ObjectName As String) As Long
+ m Find(Target As String, ByRef StartLine As Long, ByRef StartColumn As Long, ByRef EndLine As Long, ByRef EndColumn As Long, [WholeWord As Boolean = False], [MatchCase As Boolean = False], [PatternSearch As Boolean = False]) As Boolean
+ g CodePane As CodePane
+type CodePane
+ g Collection As CodePanes
+ g VBE As VBE
+ g Window As Window
+ m GetSelection(ByRef StartLine As Long, ByRef StartColumn As Long, ByRef EndLine As Long, ByRef EndColumn As Long)
+ m SetSelection(StartLine As Long, StartColumn As Long, EndLine As Long, EndColumn As Long)
+ gl TopLine As Long
+ g CountOfVisibleLines As Long
+ g CodeModule As CodeModule
+ m Show
+ g CodePaneView As vbext_CodePaneview
+type CodePanes
+ g Parent As VBE
+ g VBE As VBE
+ md Item(index) As CodePane
+ g Count As Long
+ mn _NewEnum As Object
+ glh Current As CodePane
+type CommandBarEvents
+ e Click(CommandBarControl As Object, handled As Boolean, CancelDefault As Boolean)
+type Component
+ gh Application As Application
+ gh Parent As Components
+ gl IsDirty As Boolean
+ gl Name As String
+type Components
+ mhd Item(index) As Component
+ g Application As Application
+ g Parent As VBProject
+ g Count As Long
+ m Remove(Component As Component)
+ m Add(ComponentType As vbext_ComponentType) As Component
+ m Import(FileName As String) As Component
+ g VBE As VBE
+type Events
+ g ReferencesEvents(VBProject As VBProject) As ReferencesEvents
+ g CommandBarEvents(CommandBarControl As Object) As CommandBarEvents
+type LinkedWindows
+ g VBE As VBE
+ gh Parent As Window
+ md Item(index) As Window
+ g Count As Long
+ m Remove(Window As Window)
+ m Add(Window As Window)
+type ProjectTemplate
+ gh Application As Application
+ gh Parent As Application
+type Properties
+ md Item(index) As Property
+ gh Application As Application
+ g Parent As Object
+ g Count As Long
+ g VBE As VBE
+type Property
+ gld Value
+ gl IndexedValue(Index1, [Index2], [Index3], [Index4])
+ g NumIndices As Integer
+ gh Application As Application
+ gh Parent As Properties
+ g Name As String
+ g VBE As VBE
+ g Collection As Properties
+ gs Object As Object
+type Reference
+ g Collection As References
+ g VBE As VBE
+ g Name As String
+ g Guid As String
+ g Major As Long
+ g Minor As Long
+ g FullPath As String
+ g BuiltIn As Boolean
+ g IsBroken As Boolean
+ g Type As vbext_RefKind
+ g Description As String
+type References
+ g Parent As VBProject
+ g VBE As VBE
+ md Item(index) As Reference
+ g Count As Long
+ mn _NewEnum As Object
+ m AddFromGuid(Guid As String, Major As Long, Minor As Long) As Reference
+ m AddFromFile(FileName As String) As Reference
+ m Remove(Reference As Reference)
+ e ItemAdded(Reference As Reference)
+ e ItemRemoved(Reference As Reference)
+type ReferencesEvents
+ e ItemAdded(Reference As Reference)
+ e ItemRemoved(Reference As Reference)
+type SelectedComponents hidden
+ md Item(index As Long) As Component
+ g Application As Application
+ g Parent As VBProject
+ g Count As Long
+type VBComponent
+ g Saved As Boolean
+ gl Name As String
+ g Designer As Object
+ g CodeModule As CodeModule
+ g Type As vbext_ComponentType
+ m Export(FileName As String)
+ g VBE As VBE
+ g Collection As VBComponents
+ g HasOpenDesigner As Boolean
+ g Properties As Properties
+ m DesignerWindow As Window
+ m Activate
+ g DesignerID As String
+type VBComponents
+ md Item(index) As VBComponent
+ g Parent As VBProject
+ g Count As Long
+ m Remove(VBComponent As VBComponent)
+ m Add(ComponentType As vbext_ComponentType) As VBComponent
+ m Import(FileName As String) As VBComponent
+ g VBE As VBE
+ m AddCustom(ProgId As String) As VBComponent
+ mh AddMTDesigner([index As Long = 0]) As VBComponent
+type VBE
+ g Version As String
+ g VBProjects As VBProjects
+ g CommandBars As CommandBars
+ g CodePanes As CodePanes
+ g Windows As Windows
+ g Events As Events
+ gs ActiveVBProject As VBProject
+ g SelectedVBComponent As VBComponent
+ g MainWindow As Window
+ g ActiveWindow As Window
+ gs ActiveCodePane As CodePane
+ g Addins As Addins
+type VBProject
+ gh Application As Application
+ gh Parent As Application
+ gl HelpFile As String
+ gl HelpContextID As Long
+ gl Description As String
+ g Mode As vbext_VBAMode
+ g References As References
+ gl Name As String
+ g VBE As VBE
+ g Collection As VBProjects
+ g Protection As vbext_ProjectProtection
+ g Saved As Boolean
+ g VBComponents As VBComponents
+ m SaveAs(FileName As String)
+ m MakeCompiledFile
+ g Type As vbext_ProjectType
+ g FileName As String
+ gl BuildFileName As String
+type VBProjects
+ md Item(index) As VBProject
+ g VBE As VBE
+ g Parent As VBE
+ g Count As Long
+ m Add(Type As vbext_ProjectType) As VBProject
+ m Remove(lpc As VBProject)
+ m Open(bstrPath As String) As VBProject
+type Window
+ g VBE As VBE
+ g Collection As Windows
+ m Close
+ g Caption As String
+ gl Visible As Boolean
+ gl Left As Long
+ gl Top As Long
+ gl Width As Long
+ gl Height As Long
+ gl WindowState As vbext_WindowState
+ m SetFocus
+ g Type As vbext_WindowType
+ g LinkedWindows As LinkedWindows
+ g LinkedWindowFrame As Window
+ gh HWnd As Long
+type Windows
+ g VBE As VBE
+ g Parent As Application
+ md Item(index) As Window
+ g Count As Long
+ m CreateToolWindow(AddInInst As AddIn, ProgId As String, Caption As String, GuidPosition As String, ByRef DocObj As Object) As Window

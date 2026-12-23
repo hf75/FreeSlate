@@ -168,8 +168,9 @@ public static class RoundtripCheck
             catch (Exception e) when (e is InvalidDataException or KeyNotFoundException or InvalidOperationException) { return false; }
         }
         static bool IsStrings(OpcPackage package, string part) => Is(package, part, "sharedStrings", "sheetMetadata", "rdrichvalue");
-        // A workbook with that option is saved without the names in these (the steps of "small privacy").
-        bool NamesPeople(string part) => book.RemovesPersonalInformation && Is(before, part, "core-properties", "extended-properties", "comments", "threadedcomments", "person", "pivotCacheDefinition");
+        // A workbook with that option is saved without the names in these and without its folder (the steps of "small privacy").
+        bool NamesPeople(string part) =>
+            book.RemovesPersonalInformation && Is(before, part, "core-properties", "extended-properties", "comments", "threadedcomments", "person", "pivotCacheDefinition", "main+xml");
         var sheets = book.Sheets.Where(s => s.Part != null && s.HasCells).Select(s => s.Part!).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var names = before.PartNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
         // A workbook that gets its first shared text gets the part for it, named by the content types and the workbook's relationships.

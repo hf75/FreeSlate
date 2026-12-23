@@ -53,6 +53,9 @@ sealed class ExternalLinks
         return false;
     }
 
+    /// <summary>How many other workbooks the file names, those it does not have a part for too.</summary>
+    public int Count => Books.Count;
+
     /// <summary>The other workbook a formula names by its number; null where the file does not have it.</summary>
     public ExternalBook? Book(string number) =>
         int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 1 && index <= Books.Count ? Books[index - 1] : null;

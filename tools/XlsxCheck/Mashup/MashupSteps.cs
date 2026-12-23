@@ -1,0 +1,129 @@
+using FreeSlate.Mashup;
+using FreeSlate.Mashup.Syntax;
+
+namespace XlsxCheck.Mashup;
+
+/// <summary>Formulas of Power Query as a program works with them: their trees, changes of their text, runs that end early.</summary>
+public sealed class MashupSteps : SmallSteps
+{
+    public override string Name => "m";
+
+    public override void Run(string folder)
+    {
+        Formulas();
+        Sections();
+        Wrongs();
+        Runs();
+    }
+
+    void Formulas()
+    {
+        const string Text = "let\r\n    // where it comes from\r\n    Source = Orders, /* all of them */\r\n    #\"Paid Ones\" = Table.SelectRows(Source, each [Paid]),\r\n    First = Table.FirstN(#\"Paid Ones\", 10)\r\nin\r\n    First\r\n";
+        var formula = MashupFormula.Parse(Text);
+        Is("steps", "Source, Paid Ones, First", string.Join(", ", formula.Steps.Select(s => s.Name)));
+        Is("a step's expression", "Table.SelectRows(Source, each [Paid])", formula.Steps[1].Formula);
+        Is("the result", "First", formula.Result);
+        Is("names from outside", "Orders, Table.SelectRows, Table.FirstN", string.Join(", ", formula.OuterNames));
+        formula.RenameStep("Paid Ones", "Paid");
+        Is("a step renamed", Text.Replace("#\"Paid Ones\"", "Paid"), formula.Text);
+        formula.RenameStep("Paid", "Paid Ones");
+        Is("and back", Text, formula.Text);
+        formula.AddStep("Changed Type", "Table.Buffer(First) // kept");
+        Is("a step added", Text.Replace("10)\r\nin\r\n    First", "10),\r\n    #\"Changed Type\" = Table.Buffer(First) // kept\r\n\r\nin\r\n    #\"Changed Type\""), formula.Text);
+        formula.RemoveStep("Changed Type");
+        Is("and taken out, all but the comment behind it", Text.Replace("10)", "10) // kept"), formula.Text.Replace("\r\n\r\n", "\r\n"));
+        formula = MashupFormula.Parse(Text);
+        formula.AddStep("Kept", "Table.Buffer(#\"Paid Ones\")", "Paid Ones");
+        Is("a step between two", Text.Replace("[Paid]),\r\n    First = Table.FirstN(#\"Paid Ones\",", "[Paid]),\r\n    Kept = Table.Buffer(#\"Paid Ones\"),\r\n    First = Table.FirstN(Kept,"), formula.Text);
+        formula.RemoveStep("Kept");
+        Is("and taken out again", Text, formula.Text);
+        formula.RenameOuter("Orders", "Old Orders");
+        Is("a query renamed", Text.Replace("Orders", "#\"Old Orders\""), formula.Text);
+        Refused<InvalidOperationException>("the first step cannot go", () => formula.RemoveStep("Source"));
+        Refused<InvalidOperationException>("two steps of one name", () => formula.RenameStep("First", "Source"));
+        Refused<InvalidOperationException>("a step that hides a function", () => formula.RenameStep("First", "Table.SelectRows"));
+        Refused<MashupSyntaxException>("two expressions for one step", () => formula.SetStep("First", "1, b = 2"));
+
+        formula = MashupFormula.Parse("Orders");
+        formula.AddStep("Count", "Table.RowCount(Source)");
+        Is("a formula without steps", "let\n    Source = Orders,\n    Count = Table.RowCount(Source)\nin\n    Count", formula.Text);
+        formula = MashupFormula.Parse("let f = (n) => if n = 0 then 1 else n * @f(n - 1), g = [f = 2, h = f] in f(5)");
+        formula.RenameStep("f", "factorial");
+        Is("a function that calls itself", "let factorial = (n) => if n = 0 then 1 else n * @factorial(n - 1), g = [f = 2, h = f] in factorial(5)", formula.Text);
+        Refused<InvalidOperationException>("a name a parameter has", () => formula.RenameStep("factorial", "n"));
+        Is("nothing was changed by that", 2, formula.Steps.Count);
+        Is("names in types", "T, Number.From", string.Join(", ", MashupFormula.Parse("type table [a = T, b = nullable number] meta [c = Number.From]").OuterNames));
+    }
+
+    void Sections()
+    {
+        const string Text = "section Section1;\r\n\r\nshared Orders = #table({\"a\"}, {{1}});\r\n\r\n[ Description = \"only some\" ]\r\nshared #\"Some Orders\" = Table.FirstN(Orders, 1);\r\n\r\nhelper = 1;";
+        var section = MashupSection.Parse(Text);
+        Is("the name", "Section1", section.Name);
+        Is("members", "Orders, Some Orders, helper", string.Join(", ", section.Members.Select(m => m.Name)));
+        Is("what stands before one", "[ Description = \"only some\" ]", section.Members[1].Attributes);
+        Is("one that is not shared", false, section.Members[2].IsShared);
+        section.Rename("Orders", "All Orders");
+        Is("a member renamed", Text.Replace("Orders =", "#\"All Orders\" =").Replace("Some #\"All Orders\"", "Some Orders").Replace("(Orders", "(#\"All Orders\"").Replace("#\"Some #\"All Orders\" =", "#\"Some Orders\" ="), section.Text);
+        section.Rename("All Orders", "Orders");
+        Is("and back", Text, section.Text);
+        section.Add("New", "let a = 1 in a // one");
+        Is("a member added", Text + "\r\n\r\nshared New = let a = 1 in a // one\r\n;", section.Text);
+        section.SetFormula("New", "2");
+        section.Remove("New");
+        Is("and taken out", Text, section.Text);
+        section.SetAttributes("Some Orders", null);
+        Is("no attributes any more", Text.Replace("[ Description = \"only some\" ]\r\n", ""), section.Text);
+        section = new MashupSection();
+        section.Add("Query 1", "1", attributes: "[ Description = \"one\" ]");
+        Is("a new section", "section Section1;\r\n\r\n[ Description = \"one\" ]\r\nshared #\"Query 1\" = 1;\r\n", section.Text);
+        Refused<InvalidOperationException>("two members of one name", () => section.Add("Query 1", "2"));
+        Refused<MashupSyntaxException>("a formula is no section", () => MashupSection.Parse("1 + 1"));
+    }
+
+    void Wrongs()
+    {
+        try
+        {
+            MashupFormula.Parse("let\n  a = 1,\n  b = a +\nin b");
+        }
+        catch (MashupSyntaxException wrong)
+        {
+            Is("the place of an error", (3, 0), MashupSyntaxException.Place(wrong.Text, wrong.Errors[0].Start));
+        }
+        // Texts made to exhaust the stack end in an error, or are read.
+        foreach (var (open, close) in new[] { ("(", ")"), ("{", "}"), ("[a=", "]"), ("each ", ""), ("not ", ""), ("-", ""), ("let a = ", " in a"), ("if true then ", " else 1"), ("type {", "}"), ("f(", ")"), ("1 + (", ")") })
+        {
+            var text = string.Concat(Enumerable.Repeat(open, 100_000)) + "1" + string.Concat(Enumerable.Repeat(close, 100_000));
+            Steps1($"many times \"{open}\"", () => MashupFormula.Parse(text));
+        }
+    }
+
+    /// <summary>A step that only has to end, with an error of formulas or without.</summary>
+    void Steps1(string what, Action step)
+    {
+        try
+        {
+            step();
+        }
+        catch (Exception e) when (e is MashupSyntaxException or MException)
+        {
+        }
+        Is(what, true, true);
+    }
+
+    void Runs()
+    {
+        MValue Value(string formula) => new MashupEngine().Evaluate(formula);
+        Is("a sum", 6.0, ((MNumber)Value("List.Sum({1, 2, 3})")).Double);
+        Is("no clock", true, Value("(try DateTime.LocalNow())[HasError]") is MLogical { IsTrue: true });
+        Is("a million items", 499999500000.0, ((MNumber)Value("List.Sum(List.Transform({0..999999}, each _ + 0))")).Double);
+        Is("calls a hundred deep", 100.0, ((MNumber)Value("let f = (n) => if n = 0 then 0 else 1 + @f(n - 1) in f(100)")).Double);
+        Refused<MException>("calls without end", () => Value("let f = (n) => 1 + @f(n + 1) in f(0)"));
+        Refused<MException>("a value that needs itself", () => Value("let a = @a + 1 in a"));
+        using var time = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+        Refused<OperationCanceledException>("a run is cancelled", () => new MashupEngine(null, time.Token).Evaluate("List.Count(List.Generate(() => 0, each true, each _ + 1))"));
+        using var other = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+        Refused<OperationCanceledException>("a run in one function is cancelled", () => new MashupEngine(null, other.Token).Evaluate("List.Sum(List.Repeat({1}, 2000000000))"));
+    }
+}

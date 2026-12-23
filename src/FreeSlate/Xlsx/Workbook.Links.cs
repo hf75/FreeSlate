@@ -589,9 +589,10 @@ namespace FreeSlate
         /// The links' parts as they are saved: with the sheets formulas ask for in vain, no values at all where the workbook
         /// keeps none (<see cref="SaveLinkValues"/>), and the ways from the folder the workbook is in now. The places of the
         /// links the file does not have: those that came in since the workbook was opened and are used by nothing any more
-        /// (measured). The links behind them have other numbers in the file than here (<see cref="SavedFormula"/>).
+        /// (measured). The links behind them have other numbers in the file than here (<see cref="SavedFormula"/>); where
+        /// <paramref name="renumber"/> is false every link stays.
         /// </summary>
-        List<int> SaveLinks(Dictionary<string, byte[]?> parts)
+        List<int> SaveLinks(Dictionary<string, byte[]?> parts, bool renumber)
         {
             WriteLinks();
             var unused = new List<int>();
@@ -608,7 +609,7 @@ namespace FreeSlate
                     continue;
                 // What came in since is behind everything the file had: the formulas that name a link behind it came in since
                 // as well, and are written with the sheets that changed.
-                if (link.Touched && !uses![i].Any && (unused.Count == Links.Books.Count - 1 - i || link.New && i > fixedTo) && Package.Relationship(part, link.Id!) is { } relationship)
+                if (renumber && link.Touched && !uses![i].Any && (unused.Count == Links.Books.Count - 1 - i || link.New && i > fixedTo) && Package.Relationship(part, link.Id!) is { } relationship)
                 {
                     PackageParts.Remove(Package, parts, part, relationship);
                     parts[Opc.OpcPackage.RelationshipsPart(name)] = null;

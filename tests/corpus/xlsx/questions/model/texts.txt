@@ -1,0 +1,22 @@
+# Texts: many alike, few, long ones, of several scripts, with signs outside of the first 65,536, texts that differ in case only.
+query Texts <<
+let
+  t0 = Table.FromList(List.Numbers(0, 3000), Splitter.SplitByNothing(), {"Index"}),
+  t1 = Table.TransformColumnTypes(t0, {{"Index", Int64.Type}}),
+  name = Table.AddColumn(t1, "Name", each "Customer " & Text.From([Index]), type text),
+  greek = Table.AddColumn(name, "Greek", each Text.Combine(List.Transform({0..Number.Mod([Index], 12)}, (n) => Character.FromNumber(0x3B1 + Number.Mod([Index] * 31 + n * 17, 24)))) & Text.From([Index]), type text),
+  script = Table.AddColumn(greek, "Script", each Text.Combine(List.Transform({0..7}, (n) => Character.FromNumber(0x4E00 + Number.Mod([Index] * 31 + n * 1717, 0x5000)))), type text),
+  mixed = Table.AddColumn(script, "Mixed", each Text.Combine(List.Transform({0..Number.Mod([Index], 40)}, (n) => Character.FromNumber(0x20 + Number.Mod([Index] * 311 + n * 1717, 0xD000)))), type text),
+  few = Table.AddColumn(mixed, "Few", each {"red", "Red", "RED ", " red", "", null, "grün", "GRÜN", "Straße", "STRASSE", "e#(0301)", "é"}{Number.Mod([Index] * 5, 12)}, type text),
+  long = Table.AddColumn(few, "Long", each if Number.Mod([Index], 1000) = 7 then Text.Repeat("Ab" & Text.From([Index]) & " ", 1 + [Index]) else if Number.Mod([Index], 2) = 0 then null else "x", type text),
+  face = Table.AddColumn(long, "Face", each Character.FromNumber(0x1F600 + Number.Mod([Index], 60)) & Text.Repeat("z", Number.Mod([Index], 5)), type text),
+  odd = Table.AddColumn(face, "Odd", each Text.Combine(List.Transform({0..Number.Mod([Index], 9)}, (n) => Character.FromNumber(1 + Number.Mod([Index] * 7 + n * 5, 255)))), type text),
+  skew = Table.AddColumn(odd, "Skew", each Text.Repeat("a", Number.Mod([Index], 1500)) & (if [Index] < 1500 then "b" else "") & (if Number.Mod([Index], 500) = 1 then "cdefghijklmnopqrstuvwxyz0123456789" else ""), type text)
+in skew
+>>
+load Texts
+query Alike <<
+#table(type table [Index = Int64.Type, Case = text], {{1, "abc"}, {2, "ABC"}, {3, "Abc"}, {4, "abc "}, {5, "äbc"}, {6, "ÄBC"}, {7, "ａbc"}, {8, "a#(0308)bc"}, {9, "a-bc"}, {10, "a#(00AD)bc"}, {11, "あ"}, {12, "ア"},
+  {13, "I"}, {14, "i"}, {15, "ı"}, {16, "İ"}, {17, "Ǆ"}, {18, "ǅ"}, {19, "ǆ"}, {20, "Σ"}, {21, "σ"}, {22, "ς"}, {23, "a#(tab)b"}, {24, "a b"}, {25, "  lead"}, {26, "#(cr)#(lf)"}, {27, " "}, {28, " "}, {29, "ẞ"}, {30, "ß"}, {31, "ss"}})
+>>
+load Alike

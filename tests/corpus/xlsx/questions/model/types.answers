@@ -1,0 +1,105 @@
+# eabf86737dd58d7f Excel 16.0.20625
+table Types: 6 rows
+column Types[Id]: WholeNumber
+column Types[Whole]: WholeNumber
+column Types[Real]: DecimalNumber
+column Types[Money]: Currency; format #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+column Types[When]: Date; format General Date
+column Types[Day]: Date; format General Date
+column Types[Time]: Date; format General Date
+column Types[Flag]: TrueFalse; format "TRUE";"TRUE";"FALSE"
+column Types[Text]: Text
+column Types[Pct]: DecimalNumber
+column Types[Num]: DecimalNumber
+column Types[Zone]: Date; format General Date
+column Types[Span]: DecimalNumber
+column Types[Any]: Text
+column Types[Bin]: Binary
+measure Types[Sum of whole]; format #,0; = SUM(Types[Whole])
+measure Types[Rows]; format 0; = COUNTROWS(Types)
+measure Types[Cost]; format #,0.00 "EUR";-#,0.00 "EUR";#,0.00 "EUR"; about What it costs; = SUM(Types[Money])
+measure Types[Dollars]; format #,0 "USD";-#,0 "USD";#,0 "USD"; = SUM(Types[Money])
+measure Types[Quota]; format 0.0 %;-0.0 %;0.0 %; about A share, "quoted" & <marked>; = DIVIDE(1,3)
+measure Types[Quotas]; format #,0 %;-#,0 %;#,0 %; = DIVIDE(1000,3)
+measure Types[Three]; format #,0.000; = DIVIDE(1,3)
+measure Types[Four]; format 0.0000; = DIVIDE(1,3)
+measure Types[Tiny]; format 0.00E+000; = DIVIDE(1,3)
+measure Types[Is]; format "TRUE";"TRUE";"FALSE"; = 1=1
+measure Types[Then]; format General Date; = DATE(2024,1,1)
+measure Types[Day of it]; format Short Date; = DATE(2024,1,1)
+measure Types[Plain]; = IF(COUNTROWS(Types)>3,"many; or ""more""","few")
+table Blanks: 70 rows
+column Blanks[Index]: WholeNumber
+column Blanks[NoText]: Text
+column Blanks[NoWhole]: WholeNumber
+column Blanks[NoReal]: DecimalNumber
+column Blanks[NoMoney]: Currency; format #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+column Blanks[NoDay]: Date; format General Date
+column Blanks[NoFlag]: TrueFalse; format "TRUE";"TRUE";"FALSE"
+column Blanks[Text]: Text
+column Blanks[Whole]: WholeNumber
+column Blanks[Real]: DecimalNumber
+column Blanks[Money]: Currency; format #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+column Blanks[Day]: Date; format General Date
+column Blanks[Flag]: TrueFalse; format "TRUE";"TRUE";"FALSE"
+column Blanks[Big]: WholeNumber
+column Blanks[Empty]: Text
+column Blanks[Mostly]: Text
+column Blanks[Behind]: WholeNumber
+table Nothing: 0 rows
+column Nothing[Index]: WholeNumber
+column Nothing[Text]: Text
+column Nothing[Real]: DecimalNumber
+column Nothing[Money]: Currency; format #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+column Nothing[Day]: Date; format General Date
+column Nothing[Flag]: TrueFalse; format "TRUE";"TRUE";"FALSE"
+column Nothing[Bin]: Binary
+measure Nothing[None]; = COUNTROWS(Nothing)+0
+values Types[Id]: 1c5606bbeead3817
+values Types[Whole]: 7ddec3bb83d83fe1
+values Types[Real]: 62ff3d6ebf52e2d0
+values Types[Money]: c008518135719c86
+values Types[When]: dbd323a6c3515b3a
+values Types[Day]: 3ae6a31d5727a728
+values Types[Time]: 843273f950208123
+values Types[Flag]: 8176ddf8ed6d642c
+values Types[Text]: b43b63794e73218c
+values Types[Pct]: d241c7def26c7a87
+values Types[Num]: 02d37fa43fc35257
+values Types[Zone]: b21d6c320d6a1f20
+values Types[Span]: 2c14bcae35bb3641
+values Types[Any]: f88846bed366aee8
+values Types[Bin]: f64aa0c2ba65c3dd
+values Types: 8527cae3062a8353
+row Types: 1 | 10 | 1.5 | $12.3456 | 2024-01-31 12:30:15.000 | 2024-02-29 00:00:00.000 | 1899-12-30 06:00:00.000 | true | "alpha" | 0.25 | 1.25 | 2024-01-01 00:00:00.000 | 1.085462962962963 | "5" | x010203
+row Types: 2 | -5 | -1E+300 | $-0.0001 | 1899-12-30 00:00:00.000 | 1900-01-01 00:00:00.000 | 1899-12-30 23:59:59.000 | false | "beta" | 1.0 | 7.0 | 2024-06-01 00:00:00.000 | 1.1574074074074073E-05 | "x" | x
+row Types: 3 | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ~ | ~
+row Types: 4 | 9007199254740993 | 1E-300 | $922337203685477.5800 | 9999-12-31 23:59:59.000 | 1700-03-01 00:00:00.000 | 1899-12-30 00:00:01.000 | true | "" | -0.5 | 3.0 | 2024-01-01 00:00:00.000 | 100.0 | "TRUE" | xFF
+row Types: 5 | -9223372036854775807 | Infinity | $-922337203685477.5800 | 1601-01-01 00:00:00.500 | 1752-09-03 00:00:00.000 | 1899-12-30 12:00:00.250 | false | "alpha" | 1E-09 | 0.1 | ~ | -1.1574074074074073E-05 | "1,5" | x00000000
+row Types: 6 | 0 | 0.0 | $0.0000 | 1899-12-29 18:00:00.000 | 1899-12-31 00:00:00.000 | 1899-12-30 00:00:00.000 | ~ | "alpha" | 0.0 | NaN | ~ | 0.0 | ~ | x010203
+values Blanks[Index]: 1058766a416dd63d
+values Blanks[NoText]: f554863b3613abde
+values Blanks[NoWhole]: f554863b3613abde
+values Blanks[NoReal]: f554863b3613abde
+values Blanks[NoMoney]: f554863b3613abde
+values Blanks[NoDay]: f554863b3613abde
+values Blanks[NoFlag]: f554863b3613abde
+values Blanks[Text]: 5e22c02227aef45c
+values Blanks[Whole]: 2b3676103726d434
+values Blanks[Real]: 5acc753a05fedd64
+values Blanks[Money]: f1d39ffe1aacd10a
+values Blanks[Day]: 86f07cde9f22aed6
+values Blanks[Flag]: fb51d0f430570cfa
+values Blanks[Big]: bd196a8c648ca988
+values Blanks[Empty]: 21e8460fff969a90
+values Blanks[Mostly]: 2620b819ae48cf9e
+values Blanks[Behind]: 720c6c94a86d390a
+values Blanks: a609e715ee543ea6
+values Nothing[Index]: 0000000000000000
+values Nothing[Text]: 0000000000000000
+values Nothing[Real]: 0000000000000000
+values Nothing[Money]: 0000000000000000
+values Nothing[Day]: 0000000000000000
+values Nothing[Flag]: 0000000000000000
+values Nothing[Bin]: 0000000000000000
+values Nothing: 0000000000000000
