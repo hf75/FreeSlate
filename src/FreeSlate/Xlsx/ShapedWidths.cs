@@ -13,7 +13,7 @@ static class ShapedWidths
     static readonly ConditionalWeakTable<FontData, Dictionary<uint, char>> forms = [];
 
     /// <summary>The features of a font a cell's text goes without: Windows sets its characters one by one.</summary>
-    static readonly string[] Plain = ["-kern", "-liga", "-clig", "-calt", "-dlig", "-hlig"];
+    static readonly string[] Plain = ["-kern", "-liga", "-clig", "-calt", "-dlig", "-hlig"], Kerned = Plain[1..];
 
     /// <summary>The width of each character of a text; null for a text whose characters stand one after the other.</summary>
     public static int[]? Of(string text, FontData font, FontWidths widths, int pixels)
@@ -30,13 +30,20 @@ static class ShapedWidths
             while (to < text.Length && levels[to] % 2 == levels[from] % 2)
                 to++;
             var piece = text[from..to];
-            foreach (var glyph in font.GlyphsWithFeatures(piece, Plain, levels[from] % 2 == 1))
+            var back = levels[from] % 2 == 1;
+            var set = font.GlyphsWithFeatures(piece, Plain, back);
+            // Letters from right to left move together where their font kerns them (Calibri's do), those from left to right never.
+            var kerned = back ? font.GlyphsWithFeatures(piece, Kerned, true) : set;
+            for (var k = 0; k < set.Length; k++)
             {
+                var glyph = set[k];
                 if (glyph.Advance == 0 || glyph.Cluster >= piece.Length)
                     continue;
                 var c = piece[glyph.Cluster];
                 result[from + glyph.Cluster] += widths is SmallFontWidths || c >= '\u0590' && !own.ContainsKey(glyph.Id) ? (int)Math.Floor(glyph.Advance * pixels + 0.5)
                     : widths.Width(c < '\u0590' ? c : own[glyph.Id]);
+                if (back && kerned.Length == set.Length)
+                    result[from + glyph.Cluster] += (int)Math.Floor((kerned[k].Advance - glyph.Advance) * pixels + 0.5);
             }
             from = to;
         }

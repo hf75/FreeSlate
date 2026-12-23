@@ -22,12 +22,12 @@ namespace FreeSlate.Xlsx;
 /// with their font. Cells merged with cells beside them count one line, cells merged with cells below nothing.</item>
 /// <item>A thick or double line between two rows makes both a pixel higher, a line of medium width the row above it.</item>
 /// <item>A text turned by an angle counts with the box around its line, a text turned upright with its length, stacked
-/// letters a line for each.</item>
+/// letters a line for each; what becomes of those that wrap stands in Fitting.Turned.</item>
 /// <item>Excel fits a row again whenever one of its cells changes, and every row a file does not mark as set by hand when
 /// it opens the file, whether the file gives it a height or not.</item>
 /// </list>
 /// </summary>
-sealed class Fitting
+sealed partial class Fitting
 {
     /// <summary>The widest column and the highest row there are, in pixels.</summary>
     const int WidestColumn = 1790, HighestRow = 546;
@@ -72,6 +72,8 @@ sealed class Fitting
         public int Above, Below;
         /// <summary>How far its text is turned, in degrees from 1 to 90; 255 for stacked letters, 0 for a text lying as usual.</summary>
         public int Angle;
+        /// <summary>Whether a turned text falls instead of rising.</summary>
+        public bool Falls;
         public bool Wraps;
         /// <summary>Whether what the cell holds may make it higher than a line of its font.</summary>
         public bool Shapes => Wraps || Angle != 0;
@@ -123,6 +125,7 @@ sealed class Fitting
             Above = up,
             Below = down,
             Angle = alignment.TextRotation switch { Stacked => Stacked, > 90 and <= 180 => alignment.TextRotation - 90, > 0 and <= 90 => alignment.TextRotation, _ => 0 },
+            Falls = alignment.TextRotation is > 90 and <= 180,
             // A text that fills its cell does not wrap, whatever else its format says.
             Wraps = alignment.Horizontal != HorizontalAlignment.Fill && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
                 || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed),
@@ -166,7 +169,7 @@ sealed class Fitting
 
     /// <summary>
     /// The spans of a text in one format: one, or where its font lacks some of its characters one for each piece in the font
-    /// that has them, the last with the lean of a slanted font.
+    /// that has them, the last with the lean of the cell's font where that is slanted.
     /// </summary>
     IEnumerable<TextSpan> Spans(string text, CellFont font, FontWidths widths)
     {
@@ -182,7 +185,7 @@ sealed class Fitting
             var part = text.Substring(piece.Start, piece.Length);
             var own = piece.Family is { } family ? book.TextMeasurer.Shown(family, size, font.Bold, font.Italic, zoom, font.Family) : widths;
             var face = piece.Family is { } other ? PrintMetrics.Font(other, font.Family, font.Bold, font.Italic).Data : data;
-            return new TextSpan(part, own, k == pieces.Count - 1 ? own.Lean : 0, ShapedWidths.Of(part, face, own, pixels));
+            return new TextSpan(part, own, k == pieces.Count - 1 ? widths.Lean : 0, ShapedWidths.Of(part, face, own, pixels));
         });
     }
 
@@ -314,26 +317,18 @@ sealed class Fitting
             || ContentOf(row, column, cell, look) is not { } content)
             return 0;
         var digit = Widths(look.Format.Font).DigitWidth;
+        if (look.Angle != 0 && look.Wraps && content.Wraps)
+            return TurnedColumn(content, look, row, digit);
         var (above, below) = Zoomed(content.Line);
         if (look.Angle == Stacked)
             return Held(above + below - 2, digit);
-        var indent = look.Angle == 0 ? sheet.Indent(alignment, zoom) : 0;
+        // Distributed lines keep their indent at both sides (texts).
+        var indent = look.Angle == 0 ? sheet.Indent(alignment, zoom) * (alignment.Horizontal == HorizontalAlignment.Distributed ? 2 : 1) : 0;
         if (look.Angle == 0 && (tables ??= sheet.StyledTables).Labels.Find(row, column) is { } label)
             indent = (pivotButton ??= PivotButton.OnScreen(sheet, zoom)).Beside((digit + 3) / 4).Indent(label, indent);
         var width = content.Width;
         if (look.Wraps && content.Wraps)
-        {
-            // A text turned upright wraps at the row's height, where the row has one set.
-            var room = look.Angle switch
-            {
-                0 => Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - indent * (BothSides(alignment.Horizontal) ? 2 : 1),
-                90 when sheet.Cells.Row(row) is { } own && (own.Flags & RowFlags.CustomHeight) != 0 => (int)Math.Round(own.Height * zoom / 75, MidpointRounding.AwayFromZero) - Held(0, digit),
-                _ => 0,
-            };
-            var lines = Lines(content, room);
-            width = lines.Max(l => l.Width);
-            (above, below) = Zoomed(content.Stacked(lines));
-        }
+            width = Longest(Lines(content, Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - sheet.Indent(alignment, zoom) * (BothSides(alignment.Horizontal) ? 2 : 1)));
         if (look.Angle == 90)
             return Held(above + below - 1, digit);
         if (look.Angle > 0)
@@ -403,6 +398,11 @@ sealed class Fitting
             }
             var (a, b) = content.Line;
             var digit = Widths(look.Format.Font).DigitWidth;
+            if (look.Angle != 0 && look.Wraps && content.Wraps && range == null)
+            {
+                whole = Math.Max(whole, TurnedRow(content, look, cell.Column, digit));
+                continue;
+            }
             if (look.Angle == Stacked)
             {
                 whole = Math.Max(whole, content.Spans.Sum(s => s.Text.EnumerateRunes().Count()) * (a + b) + 2);
@@ -412,8 +412,7 @@ sealed class Fitting
             var guides = look.Angle == 0 ? Guides(row, cell) : 0;
             if (look.Wraps && content.Wraps && range == null)
             {
-                var lines = Lines(content, look.Angle == 0 ? RoomOf(cell.Column, look.Format.Alignment, digit) : 0);
-                width = lines.Max(l => l.Width);
+                var lines = Lines(content, RoomOf(cell.Column, look.Format.Alignment, digit));
                 (a, b) = content.Stacked(lines);
                 guides *= lines.Count;
             }

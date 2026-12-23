@@ -1,0 +1,361 @@
+# Sheets from right to left, the reading order of cells, effects of fonts, and the sizes of cells whose texts are written from right to left, turned, stacked or in signs their font lacks.
+== a sheet from right to left
+set A1 "Nord"
+view rtl=1
+== a sheet from right to left and back
+set A1 "Nord"
+view rtl=1
+view rtl=0
+== a sheet from right to left with a zoom
+view rtl=1 zoom=85 gridlines=0 row=5 column=3
+== the reading order of cells
+set A1 "Nord"
+set A2 "Nord"
+set A3 "Nord"
+set A4 "Nord"
+format A1 order=context
+format A2 order=ltr
+format A3 order=rtl
+format A4 order=rtl
+format A4 order=context
+== the reading order of a row and a column
+format 3:3 order=rtl
+format B:B order=ltr
+== a reading order beside other alignments
+set A1 "Nord"
+format A1 h=right wrap=1 rotation=45 indent=0
+format A1 order=rtl
+format A1 v=center
+== outlined and shadowed fonts
+set A1 "Nord"
+set A2 "Nord"
+set A3 "Nord"
+effects A1 outline=1
+effects A2 shadow=1
+effects A3 outline=1 shadow=1
+== an effect taken away
+set A1 "Nord"
+effects A1 outline=1 shadow=1
+effects A1 outline=0
+== effects of a bold font
+set A1 "Nord"
+format A1 bold=1 size=14
+effects A1 shadow=1
+format A1 bold=0
+== widths of Hebrew, Arabic and mixed texts
+set A1 "שלום עולם"
+set B1 "مرحبا بالعالم"
+set C1 "Umsatz שלום 12"
+set D1 "العربية 2024"
+set E1 "شركة"
+set F1 "ש"
+set G1 "לללללללללללללללללללללללללללללל"
+set H1 "سسسسسسسسسسسسسسسسسسسسسسسسسسسسسس"
+width A:H auto
+== the same widths, bold and larger
+set A1 "שלום עולם"
+set B1 "مرحبا بالعالم"
+set C1 "Umsatz שלום 12"
+set D1 "العربية 2024"
+format A1:D1 bold=1 size=14
+width A:D auto
+== the same widths, slanted
+set A1 "שלום עולם"
+set B1 "مرحبا بالعالم"
+set C1 "Umsatz שלום 12"
+set D1 "العربية 2024"
+format A1:D1 italic=1
+width A:D auto
+== the same widths in Arial and Times New Roman
+set A1 "שלום עולם"
+set B1 "مرحبا بالعالم"
+set C1 "שלום עולם"
+set D1 "مرحبا بالعالم"
+format A1:B1 font=Arial size=10
+format C1:D1 font="Times New Roman" size=12
+width A:D auto
+== the same widths from right to left
+view rtl=1
+set A1 "שלום עולם"
+set B1 "مرحبا بالعالم"
+set C1 "Umsatz שלום 12"
+set D1 "Umsatz im ersten Quartal"
+set E1 1234.5
+set F1 "Umsatz"
+format F1 h=right indent=2
+width A:F auto
+== widths of signs the font lacks
+set A1 "日本語のテキスト"
+set B1 "カタカナ"
+set C1 "中文文本"
+set D1 "한국어 문장"
+set E1 "ภาษาไทย"
+set F1 "हिन्दी"
+set G1 "→ ✓ ★"
+set H1 "😀😀"
+set I1 "Umsatz 日本語"
+width A:I auto
+== widths of signs the font lacks, in Arial
+set A1 "日本語のテキスト"
+set B1 "カタカナ"
+set C1 "中文文本"
+set D1 "한국어 문장"
+set E1 "ภาษาไทย"
+set F1 "→ ✓ ★"
+format A1:F1 font=Arial size=10
+width A:F auto
+== widths by the reading order
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im ersten Quartal"
+set B1 "שלום עולם"
+set C1 "Umsatz (2024)!"
+format A1:C2 order=rtl
+width A:C auto
+== wrapped texts from right to left
+set A1 "שלום עולם שלום עולם שלום"
+set A2 "مرحبا بالعالم مرحبا بالعالم"
+set A3 "Umsatz שלום 12 Umsatz שלום"
+set A4 "日本語のテキストは長いです。"
+set A5 "ภาษาไทยเป็นภาษาที่มีเสียงวรรณยุกต์"
+format A1:A5 wrap=1
+width A:A 12
+height 1:5 auto
+== wrapped texts of a sheet from right to left
+view rtl=1
+set A1 "שלום עולם שלום עולם שלום"
+set A2 "مرحبا بالعالم مرحبا بالعالم"
+set A3 "Umsatz im ersten Quartal des Jahres 2024"
+format A1:A3 wrap=1
+width A:A 12
+height 1:3 auto
+== rows of signs the font lacks
+set A1 "日本語"
+set A2 "ภาษาไทย"
+set A3 "→ ✓ ★"
+set A4 "😀"
+set A5 "שלום"
+set A6 "हिन्दी"
+height 1:6 auto
+== rows of repeated texts
+set A1 "Umsatz im ersten Quartal"
+set A2 "Eins\nZwei"
+set A3 "Umsatz im ersten Quartal"
+format A1:A2 h=fill wrap=1
+format A3 h=fill v=justify
+width A:A 12
+height 1:3 auto
+== columns of repeated texts
+set A1 "Umsatz im ersten Quartal"
+set B1 "Eins\nZwei"
+set C1 "Umsatz im ersten Quartal"
+format A1:B1 h=fill wrap=1
+format C1 h=fill
+width A:C auto
+== columns of texts with an indent at both sides
+set A1 "Umsatz"
+set B1 "Umsatz"
+set C1 "Umsatz"
+set D1 "Umsatz"
+format A1 h=distributed indent=2
+format B1 h=justify indent=0
+format C1 h=distributed indent=0
+format D1 h=fill
+width A:D auto
+== rows of texts that wrap beside an indent
+set A1 "Umsatz im ersten Quartal des Jahres"
+set A2 "Umsatz im ersten Quartal des Jahres"
+set A3 "Umsatz im ersten Quartal des Jahres"
+set A4 "Umsatz im ersten Quartal des Jahres"
+set A5 "Umsatz im ersten Quartal des Jahres"
+set A6 "Umsatz im ersten Quartal des Jahres"
+set A7 "Umsatz im ersten Quartal des Jahres"
+format A1:A7 wrap=1 indent=3
+format A1 h=left
+format A2 h=right
+format A3 h=center
+format A4 h=justify
+format A5 h=distributed
+format A6 h=across
+format A7 h=general
+width A:A 18
+height 1:7 auto
+== columns of texts beside an indent
+set A1 "Umsatz"
+set B1 "Umsatz"
+set C1 "Umsatz"
+set D1 "Umsatz"
+set E1 "Umsatz"
+set F1 "Umsatz"
+format A1:F1 indent=2
+format A1 h=center
+format B1 h=right
+format C1 h=left
+format D1 h=justify
+format E1 h=fill
+format F1 h=general
+width A:F auto
+== widths of Japanese in 15 fonts at 10
+set A1 "日本語日本語日本"
+set B1 "日本語日本語日本"
+set C1 "日本語日本語日本"
+set D1 "日本語日本語日本"
+set E1 "日本語日本語日本"
+set F1 "日本語日本語日本"
+set G1 "日本語日本語日本"
+set H1 "日本語日本語日本"
+set I1 "日本語日本語日本"
+set J1 "日本語日本語日本"
+set K1 "日本語日本語日本"
+set L1 "日本語日本語日本"
+set M1 "日本語日本語日本"
+set N1 "日本語日本語日本"
+set O1 "日本語日本語日本"
+format A1 font="MS Gothic" size=10
+format B1 font="MS Mincho" size=10
+format C1 font="MS PGothic" size=10
+format D1 font="SimSun" size=10
+format E1 font="NSimSun" size=10
+format F1 font="Meiryo" size=10
+format G1 font="Yu Gothic" size=10
+format H1 font="Malgun Gothic" size=10
+format I1 font="MingLiU" size=10
+format J1 font="Calibri" size=10
+format K1 font="Arial" size=10
+format L1 font="Times New Roman" size=10
+format M1 font="Courier New" size=10
+format N1 font="Segoe UI" size=10
+format O1 font="Cambria" size=10
+width A:O auto
+== widths of Japanese in 15 fonts at 11
+set A1 "日本語日本語日本"
+set B1 "日本語日本語日本"
+set C1 "日本語日本語日本"
+set D1 "日本語日本語日本"
+set E1 "日本語日本語日本"
+set F1 "日本語日本語日本"
+set G1 "日本語日本語日本"
+set H1 "日本語日本語日本"
+set I1 "日本語日本語日本"
+set J1 "日本語日本語日本"
+set K1 "日本語日本語日本"
+set L1 "日本語日本語日本"
+set M1 "日本語日本語日本"
+set N1 "日本語日本語日本"
+set O1 "日本語日本語日本"
+format A1 font="MS Gothic" size=11
+format B1 font="MS Mincho" size=11
+format C1 font="MS PGothic" size=11
+format D1 font="SimSun" size=11
+format E1 font="NSimSun" size=11
+format F1 font="Meiryo" size=11
+format G1 font="Yu Gothic" size=11
+format H1 font="Malgun Gothic" size=11
+format I1 font="MingLiU" size=11
+format J1 font="Calibri" size=11
+format K1 font="Arial" size=11
+format L1 font="Times New Roman" size=11
+format M1 font="Courier New" size=11
+format N1 font="Segoe UI" size=11
+format O1 font="Cambria" size=11
+width A:O auto
+== widths of Japanese in 15 fonts at 14
+set A1 "日本語日本語日本"
+set B1 "日本語日本語日本"
+set C1 "日本語日本語日本"
+set D1 "日本語日本語日本"
+set E1 "日本語日本語日本"
+set F1 "日本語日本語日本"
+set G1 "日本語日本語日本"
+set H1 "日本語日本語日本"
+set I1 "日本語日本語日本"
+set J1 "日本語日本語日本"
+set K1 "日本語日本語日本"
+set L1 "日本語日本語日本"
+set M1 "日本語日本語日本"
+set N1 "日本語日本語日本"
+set O1 "日本語日本語日本"
+format A1 font="MS Gothic" size=14
+format B1 font="MS Mincho" size=14
+format C1 font="MS PGothic" size=14
+format D1 font="SimSun" size=14
+format E1 font="NSimSun" size=14
+format F1 font="Meiryo" size=14
+format G1 font="Yu Gothic" size=14
+format H1 font="Malgun Gothic" size=14
+format I1 font="MingLiU" size=14
+format J1 font="Calibri" size=14
+format K1 font="Arial" size=14
+format L1 font="Times New Roman" size=14
+format M1 font="Courier New" size=14
+format N1 font="Segoe UI" size=14
+format O1 font="Cambria" size=14
+width A:O auto
+== widths of Hebrew and Arabic in Arial
+set A1 "ש"
+set B1 "שלום"
+set C1 "עולם"
+set D1 "שלום עולם"
+set E1 "לללל"
+set F1 "שלום a"
+set G1 "סוף"
+set H1 "سسس"
+set I1 "بالعالم"
+set J1 "العربية"
+set K1 "شركة"
+set L1 "لا"
+set M1 "لله"
+set N1 "سسسس سسسس"
+format A1:N1 font="Arial"
+width A:N auto
+== widths of Hebrew and Arabic in Times New Roman
+set A1 "ש"
+set B1 "שלום"
+set C1 "עולם"
+set D1 "שלום עולם"
+set E1 "לללל"
+set F1 "שלום a"
+set G1 "סוף"
+set H1 "سسس"
+set I1 "بالعالم"
+set J1 "العربية"
+set K1 "شركة"
+set L1 "لا"
+set M1 "لله"
+set N1 "سسسس سسسس"
+format A1:N1 font="Times New Roman"
+width A:N auto
+== widths of Hebrew and Arabic in Segoe UI
+set A1 "ש"
+set B1 "שלום"
+set C1 "עולם"
+set D1 "שלום עולם"
+set E1 "לללל"
+set F1 "שלום a"
+set G1 "סוף"
+set H1 "سسس"
+set I1 "بالعالم"
+set J1 "العربية"
+set K1 "شركة"
+set L1 "لا"
+set M1 "لله"
+set N1 "سسسس سسسس"
+format A1:N1 font="Segoe UI"
+width A:N auto
+== widths of Hebrew in Calibri, slanted and bold
+set A1 "ש"
+set B1 "שלום"
+set C1 "עולם"
+set D1 "שלום עולם"
+set E1 "לללל"
+set F1 "שלום a"
+set G1 "סוף"
+set H1 "ש"
+set I1 "שלום"
+set J1 "עולם"
+set K1 "שלום עולם"
+set L1 "לללל"
+set M1 "שלום a"
+set N1 "סוף"
+format A1:G1 italic=1
+format H1:N1 bold=1 size=14
+width A:N auto
