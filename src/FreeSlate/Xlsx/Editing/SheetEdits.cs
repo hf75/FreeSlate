@@ -371,8 +371,12 @@ static class SheetParts
     /// </summary>
     public static void Remove(OpcPackage package, string workbook, Relationship relationship)
     {
-        var gone = Reachable(package, relationship.Target, null);
-        var kept = Reachable(package, "/", relationship.Target);
+        var gone = Reachable(package, relationship.Target);
+        RangeEditor.Unrelate(package, workbook, relationship.Id);
+        var kept = Reachable(package, "/");
+        // A picture or an embedded file may be another sheet's too, which copies share: then only its name here goes.
+        if (kept.Contains(relationship.Target))
+            return;
         PackageEdits.Remove(package, workbook, relationship);
         var types = package.ReadXml(OpcPackage.ContentTypesPart);
         var any = false;
@@ -388,8 +392,8 @@ static class SheetParts
             package.Replace(OpcPackage.ContentTypesPart, PackageParts.Bytes(types));
     }
 
-    /// <summary>The parts reachable from a part by relationships, not going through the part to avoid.</summary>
-    static HashSet<string> Reachable(OpcPackage package, string start, string? avoid)
+    /// <summary>The parts reachable from a part by relationships.</summary>
+    static HashSet<string> Reachable(OpcPackage package, string start)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<string>([start]);
@@ -400,9 +404,7 @@ static class SheetParts
                 continue;
             foreach (var relationship in package.Relationships(part))
             {
-                if (relationship.External || avoid != null && string.Equals(relationship.Target, avoid, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                if (seen.Add(relationship.Target))
+                if (!relationship.External && seen.Add(relationship.Target))
                     queue.Enqueue(relationship.Target);
             }
         }

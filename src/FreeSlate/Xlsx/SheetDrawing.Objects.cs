@@ -30,6 +30,35 @@ public sealed partial class SheetDrawing
     /// <summary>The object with its copies in the sheet's parts; null for one of the drawing alone.</summary>
     internal KeptObject? Kept => stands == 0 ? null : Sheet.Objects.Find(stands) ?? throw new InvalidOperationException("The object was deleted.");
 
+    /// <summary>
+    /// Puts a copy of the object on a sheet of the workbook, its own or another, over all others there, as large as the
+    /// object and with its corner at a place in points (Shape.Copy and Worksheet.Paste; Shape.Duplicate). The copy goes
+    /// with what the object has: its macro, its link, the cells it names, for a control its settings. It gets the next
+    /// number of the sheet, and a name that is a kind with the object's number (Rectangle 1) goes on with the new one, as
+    /// those of objects do that are copied with their cells.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A member of a group, which is copied whole; the frame of a dialog; a sheet of another workbook; a dialog sheet for
+    /// an object of a sheet of cells, or the other way round; a protected sheet.
+    /// </exception>
+    public SheetDrawing CopyTo(Worksheet sheet, double left, double top)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        if (!ReferenceEquals(sheet.Workbook, Sheet.Workbook))
+            throw new InvalidOperationException($"The sheet {sheet.Name} belongs to another workbook.");
+        if (parent != null)
+            throw new InvalidOperationException("The object is a member of a group, which is copied whole.");
+        if (Kept?.ControlKind == ControlKind.Dialog || (sheet.Kind == SheetKind.Dialog) != (Sheet.Kind == SheetKind.Dialog))
+            throw new InvalidOperationException("The frame of a dialog stays on its sheet, and dialog sheets and sheets of cells do not take each other's objects.");
+        Sheet.Reached();
+        sheet.Drawable();
+        ObjectCopies.Put(sheet, Sheet, part, Anchor, Kept);
+        var copy = Kept is { Drawn: null } ? sheet.Drawings[^1]
+            : new SheetDrawing(sheet, sheet.DrawingPart!, DrawingAnchors.Of(sheet.Workbook.Parts.Read(sheet.DrawingPart!).Root!).Last());
+        (copy.Left, copy.Top) = (left, top);
+        return copy;
+    }
+
     // ---------------------------------------------------------------- what a click does
 
     /// <summary>

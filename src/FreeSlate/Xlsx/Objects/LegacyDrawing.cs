@@ -153,12 +153,7 @@ sealed partial class LegacyDrawing
     /// <summary>Puts a shape over all others, with the type it names where the drawing does not hold it yet.</summary>
     public LegacyShape Add(string markup, string typeId, string type)
     {
-        if (between.TrueForAll(b => !b.Contains($"id=\"{typeId}\"", StringComparison.Ordinal)))
-        {
-            // The types stand before the shapes; after the layout, whose ids they follow.
-            var at = between[0].IndexOf("</o:shapelayout>", StringComparison.Ordinal) is >= 0 and var layout ? layout + "</o:shapelayout>".Length : shapes.Count > 0 ? between[0].Length : Math.Max(0, between[0].LastIndexOf("</xml>", StringComparison.OrdinalIgnoreCase));
-            between[0] = between[0].Insert(at, type);
-        }
+        AddType(typeId, type);
         var last = between[^1];
         var end = last.LastIndexOf("</xml>", StringComparison.OrdinalIgnoreCase);
         if (end < 0)
@@ -168,6 +163,15 @@ sealed partial class LegacyDrawing
         var shape = new LegacyShape(this, markup);
         shapes.Add(shape);
         return shape;
+    }
+
+    /// <summary>Puts in a type for the drawing's shapes to name, where it does not hold it yet: before the shapes, after the layout.</summary>
+    public void AddType(string id, string type)
+    {
+        if (between.Exists(b => b.Contains($"id=\"{id}\"", StringComparison.Ordinal)))
+            return;
+        var at = between[0].IndexOf("</o:shapelayout>", StringComparison.Ordinal) is >= 0 and var layout ? layout + "</o:shapelayout>".Length : shapes.Count > 0 ? between[0].Length : Math.Max(0, between[0].LastIndexOf("</xml>", StringComparison.OrdinalIgnoreCase));
+        between[0] = between[0].Insert(at, type);
     }
 
     /// <summary>The markup of a type the drawing's shapes name; null for one it does not hold.</summary>

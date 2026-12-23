@@ -20,8 +20,8 @@ static partial class ObjectCopies
     static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
-    /// <summary>An object to copy as it is now: its anchor, the part that is in, its copies in other parts where it has some, and where it lies.</summary>
-    public sealed record Taken(XElement Anchor, string Part, KeptObject? Kept, Corner From, Corner To, DrawingPlacement Placement, long Width, long Height);
+    /// <summary>An object to copy as it is now: its sheet, its anchor, the part that is in, its copies in other parts where it has some, and where it lies.</summary>
+    public sealed record Taken(Worksheet Sheet, XElement Anchor, string Part, KeptObject? Kept, Corner From, Corner To, DrawingPlacement Placement, long Width, long Height);
 
     /// <summary>
     /// Whether an object goes along with a block of cells that is copied or moved: it lies in the block, or reaches out of
@@ -51,7 +51,7 @@ static partial class ObjectCopies
         {
             geometry ??= new DrawingEdits.Geometry(sheet);
             var ((x1, y1), (x2, y2)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
-            list.Add(new Taken(anchor, part, kept, from, to, placement, x2 - x1, y2 - y1));
+            list.Add(new Taken(sheet, anchor, part, kept, from, to, placement, x2 - x1, y2 - y1));
         }
         if (sheet.DrawingPart is { } part)
         {
@@ -157,15 +157,26 @@ static partial class ObjectCopies
         Put(target, objects, [.. objects.Select(o => Shifted(o, geometry, down, right))], geometry);
     }
 
-    /// <summary>Puts copies of objects at places of their own; their anchors in the drawing.</summary>
-    static List<XElement> Put(Worksheet target, List<Taken> objects, List<(Corner From, Corner To)> places, DrawingEdits.Geometry geometry)
+    /// <summary>Puts a copy of one object on a sheet, as large as it is and as far from the sheet's corner.</summary>
+    public static void Put(Worksheet target, Worksheet sheet, string part, XElement anchor, KeptObject? kept)
+    {
+        var geometry = new DrawingEdits.Geometry(sheet);
+        var (from, to, placement) = (kept != null ? kept.Corners() : Corners(anchor, () => geometry)) ?? (new Corner((0, 0, 0, 0)), new Corner((0, 0, 0, 0)), DrawingPlacement.Fixed);
+        var ((x1, y1), (x2, y2)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
+        var over = ReferenceEquals(sheet, target) ? geometry : new DrawingEdits.Geometry(target);
+        Put(target, [new Taken(sheet, anchor, part, kept, from, to, placement, x2 - x1, y2 - y1)], [(new Corner(over.Marker(x1, y1)), new Corner(over.Marker(x2, y2)))], over);
+    }
+
+    /// <summary>Puts copies of objects at places of their own.</summary>
+    static void Put(Worksheet target, List<Taken> objects, List<(Corner From, Corner To)> places, DrawingEdits.Geometry geometry)
     {
         var book = target.Workbook;
-        var drawing = target.MadeDrawing();
-        var root = book.Parts.Read(drawing).Root!;
+        // The controls of a dialog stand in its VML alone.
+        var drawing = objects.TrueForAll(o => o.Kept is { Drawn: null }) ? null : target.MadeDrawing();
+        var root = drawing == null ? null : book.Parts.Read(drawing).Root!;
         var (numbers, known, made) = (new Dictionary<string, string>(StringComparer.Ordinal), new Dictionary<string, string?>(StringComparer.Ordinal), new List<XElement>());
         var seats = new List<(int Id, Corner From, Corner To, DrawingPlacement Placement)>();
-        var next = Worksheet.NextShape(root);
+        var next = root == null ? 0 : Worksheet.NextShape(root);
         for (var i = 0; i < objects.Count; i++)
         {
             var one = objects[i];
@@ -174,7 +185,7 @@ static partial class ObjectCopies
             {
                 var id = Keep(kept, target, out var name);
                 seats.Add((id, places[i].From, places[i].To, one.Placement));
-                if (kept.Drawn == null)
+                if (kept.Drawn == null || drawing == null)
                     continue;
                 whole = new XElement(DrawingAnchors.Whole(one.Anchor));
                 Stand(whole, kept, id, name);
@@ -183,7 +194,16 @@ static partial class ObjectCopies
             {
                 whole = new XElement(DrawingAnchors.Whole(one.Anchor));
                 var given = new Dictionary<string, string>(StringComparer.Ordinal);
-                foreach (var named in whole.DescendantsAndSelf().Where(e => e.Name.LocalName == "cNvPr"))
+                // The controls of a group stand in other parts too.
+                var held = whole.Descendants().Where(e => e.Name.LocalName is "sp" or "pic" && SheetObjects.StandsFor(e) > 0).ToList();
+                foreach (var shape in held)
+                {
+                    if (one.Sheet.Objects.Find(SheetObjects.StandsFor(shape)) is not { } control)
+                        continue;
+                    var number = Keep(control, target, out var called);
+                    Stand(shape, control, number, called);
+                }
+                foreach (var named in whole.DescendantsAndSelf().Where(e => e.Name.LocalName == "cNvPr" && !held.Exists(h => e.Ancestors().Contains(h))))
                 {
                     var old = (string?)named.Attribute("id") ?? "";
                     if (!given.TryGetValue(old, out var number))
@@ -199,9 +219,9 @@ static partial class ObjectCopies
                 foreach (var anchor in Anchors(whole))
                     Seat(anchor, places[i].From, places[i].To);
             }
-            Relate(book.Package, one.Part, drawing, whole, known);
+            Relate(book.Package, one.Part, drawing!, whole, known);
             // A picture of cells may come to look otherwise than the one it is a copy of. It has no copy in the VML drawing.
-            LinkedPictures.Separate(book.Package, drawing, whole);
+            LinkedPictures.Separate(book.Package, drawing!, whole);
             whole.Descendants(Painting.LivePictures.A14 + "cameraTool").Attributes("spid").Remove();
             made.Add(whole);
         }
@@ -213,9 +233,12 @@ static partial class ObjectCopies
             else
                 end.Remove();
         }
-        root = book.Parts.Read(drawing).Root!;
-        root.Add(made);
-        book.Parts.Write(drawing, root.Document!);
+        if (drawing != null)
+        {
+            root = book.Parts.Read(drawing).Root!;
+            root.Add(made);
+            book.Parts.Write(drawing, root.Document!);
+        }
         target.MarkupChanged();
         target.Touch();
         var changed = new List<KeptObject>();
@@ -227,7 +250,6 @@ static partial class ObjectCopies
             changed.Add(copy);
         }
         SheetObjects.Save(target, changed);
-        return made;
     }
 
     static IEnumerable<XElement> Anchors(XElement whole) => whole.DescendantsAndSelf().Where(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor");
