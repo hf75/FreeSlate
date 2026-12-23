@@ -74,6 +74,7 @@ public sealed partial class Workbook
         CheckStructure();
         if (sheet.Visibility == SheetVisibility.Visible && sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
+        var module = SoundMacros == null ? null : sheet.Module;
         LoadAll();
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
         var rewriter = new SheetRewriter(change);
@@ -85,6 +86,8 @@ public sealed partial class Workbook
         if (sheet.Part != null && Package.Relationships(part).FirstOrDefault(r => !r.External && string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)) is { } relationship)
             SheetParts.Remove(Package, part, relationship);
         sheets.Remove(sheet);
+        if (module != null)
+            Macros!.Remove(module);
         DropPivotCaches();
         SheetEdits.Charts(this, rewriter);
         if (change.Tables.Count > 0)
@@ -167,6 +170,7 @@ public sealed partial class Workbook
         Check(sheet);
         var index = Place(before, after, true);
         CheckStructure();
+        var codeName = CodeNameOfCopy(sheet);
         LoadAll();
         var name = CopyName(sheet.Name);
         if (sheet.Part == null)
@@ -198,6 +202,7 @@ public sealed partial class Workbook
                 copy.Extras[key] = extra with { CellMetadata = 0, ValueMetadata = 0 };
             copy.Touch();
         }
+        CopyModule(sheet, copy, codeName);
         SheetEdits.Sheets(this, [copy], rewriter);
         SheetEdits.Charts(this, rewriter, copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
         // The names of the sheet, and the workbook's that refer to it, to a table or to such names, belong to the copy
