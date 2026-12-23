@@ -198,7 +198,7 @@ static partial class PivotFormats
         foreach (var format in table.Root.Element(main + "formats")?.Elements(main + "format") ?? [])
         {
             if (format.Element(main + "pivotArea") is { } area && PivotMarkup.Int(format, "dxfId") is { } id && (uint)id < (uint)styles.DifferentialFormats.Count)
-                list.Add(new PivotFormat(PivotArea.Read(area), Stylesheet.ChangeOver(styles.DifferentialFormats[id])));
+                list.Add(new PivotFormat(PivotArea.Read(area), Stylesheet.ChangeOver(styles.DifferentialFormats[id], styles)));
         }
         return list;
     }
