@@ -888,9 +888,26 @@ areas:
                    x15:timelineStyles, x15:timelineStyle, x15:timelineStyleElements, x15:timelineStyleElement, x15:dxfs]
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          SlicerStyle: Excel's 14 styles for slicers and 12 for timelines (Slicers/BuiltinSlicerStyles.cs, as Excel
+          writes them out when they are duplicated) and the workbook's own (Stylesheet.Slicers.cs). AddSlicerStyle,
+          AddTimelineStyle, DeleteSlicerStyle, DefaultSlicerStyle and DefaultTimelineStyle of the workbook and Format
+          of a style's part make, delete and change them, each step undone and redone. Scripts make/27 and 28, the
+          steps `XlsxCheck small slicers`, the sheets Own and Styles of print/l-slicers and l-timelines. Other than
+          Excel: the name of a built-in style is refused for one of the workbook's own (Excel takes it and ends when
+          it is offered for slicers), and the tiles of a timeline follow a changed font at once.
+        office: >-
+          An own style is a table style of the name, which holds the formats of the whole and of the header and counts
+          all of the parts, and an entry of the name with the other parts: in the extension
+          {EB79DEF2-80B8-43e5-95BD-54CBDDF9020C} for slicers, their formats in {46F421CA-312F-682f-3DD2-61675219B42D};
+          in {9260A510-F301-46a8-8635-F512D64BE5F5} for timelines, their formats in
+          {A0A4C193-F2C1-4fcb-8827-314CF55A85BB}. Every file has both lists with the default's name; a default that is
+          deleted is Excel's first one again. No built-in style gives the header a ground. The name of a font shows on
+          paper only, sizes in the window too. A timeline has a frame and a line below its header only where the four
+          lines of the whole are alike, thin and solid, and the cells are seen through one whose style says nothing of
+          the whole. Its tiles are twice as wide as the whole pixels of the widest label and 3 more: months 42 pixels
+          for 9 points, 34 for 7, 88 for 20. Measured with Excel 16.0.20625.
 
       - id: style.cellControls
         title: Cell controls and feature property bags
@@ -1421,9 +1438,35 @@ areas:
                    x15:slicerCachePivotTables, sle:slicer]
         priority: P2
         difficulty: 4
-        status: todo
+        status: partial
         strategy: >-
-          Kept; drawing them and letting a click filter is still to do.
+          Worksheet.AddSlicer and Slicers, Workbook.SlicerCaches, SlicerCache (the filter with its items), SlicerItem
+          and Slicer (Slicers/*, Workbook.Slicers.cs, Worksheet.Slicers.cs), for columns of tables and fields of pivot
+          tables. Choosing filters the table or all reports tied to the cache (Choose, ClearFilter,
+          SlicerItem.Chosen), a filter set there changes the slicer, other slicers show which items still have data
+          (CrossFilter). SheetWindow says what lies under a point and carries out clicks, drags and the wheel (Click,
+          Drag, Wheel); Painting/SheetPainter.Slicers.cs draws them in the window and on paper. Renaming, copying,
+          moving and deleting of the table, its columns, the report and the sheets are followed. Measured with 145
+          questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 255 steps of `XlsxCheck small
+          slicers`, and print/l-slicers in the window at 18 zooms and on pages. OLAP sources and the data model: shown
+          from what the file keeps, choosing is refused. Not done: the bar that calls a slicer out of date whose table
+          has no filter buttons (it has no items then); x15:slicerCachePivotTables and x15:slicerCacheOlapLevelName
+          are only kept. Other than Excel: an item that stands for several dates ("2025" of a column in yyyy) is
+          written with all of them, Excel writes the first; hidden items, pages, periods and label filters of other
+          fields count for "with data" at once.
+        office: >-
+          A slicer of a table keeps no items: they are the values of the column, their state that of the table's
+          filter. One of a pivot table keeps its items in the order shown, and its field has sorted items also off the
+          axes. The cache is listed in the workbook's extension {46BE6895-7355-4a93-B00E-2C351335B9C9} (tables) or
+          {BBE1A952-AA13-448e-AADC-164F8A28A991} (reports), with a name defined as #N/A ("Slicer_Region", in German
+          "Datenschnitt_Region"), and goes with its last slicer, its name too; the filter stays. A new slicer is 144
+          points wide and 198.75 high for Calibri of 11 points, its items 19. In the window it begins and ends at
+          whole EMU counted from the cells of its pane; its items' room is rounded twice, its columns share the pixels
+          left over. Printed without a window its rows keep their size, printed from a window at 96 pixels per inch
+          they are as much lower as the cells. A second slicer of a column shares the filter of the first. Refused: a
+          calculated field, a second filter of a field of the same report, a report of another pivot cache, choosing
+          on a protected sheet that does not allow filtering, and in a shared workbook every change, choice and
+          deletion, of timelines too (styles for them can be made there). Measured with Excel 16.0.20625.
 
       - id: pivot.timelines
         title: Timelines
@@ -1436,9 +1479,27 @@ areas:
                    x15:timelineCachePivotCaches, tsle:timeslicer]
         priority: P3
         difficulty: 4
-        status: todo
+        status: partial
         strategy: >-
-          Kept; drawing them and letting a click filter is still to do.
+          Worksheet.AddTimeline and Timelines, Workbook.TimelineCaches, TimelineCache (SetRange, ClearFilter, Start,
+          End, Bounds) and Timeline (level, scroll position, the parts shown) (Slicers/Timeline*.cs), for date fields
+          of pivot tables. SheetWindow carries out clicks on tiles, drags over them and of the grips, the levels and
+          the scroll bar. A date filter of the report changes the timeline and the other way round. Measured with the
+          script make/28-pivot-slicers, `XlsxCheck small slicers`, and print/l-timelines in the window at 18 zooms (at
+          75, 100, 130 and 200 percent every row where Excel has it) and on pages. The data model: shown, choosing is
+          refused. Not done: x15:timelineCachePivotCaches and x15:timelinePivotCacheDefinition are only kept; the
+          words for periods are measured in German only. Other than Excel: fields that hold no dates are refused
+          (Excel makes such timelines through COM, its dialog does not offer them); a date filter the report had
+          before stays when a timeline is made (Excel's report loses it while the timeline still shows it); a period
+          out of sight is scrolled to at once and not when the timeline is drawn next.
+        office: >-
+          A period is the report's filter `dateBetween`, or `dateEqual` for a day, with
+          {0605FD5F-26C8-4aeb-8148-2DB25E43C511} `useWholeDay="1"`, and stands in the cache's `state` with the bounds,
+          1 January of the first year to 1 January after the last. A filter that is no period stays in
+          `timelinePivotFilter`; the timeline names it and shows no tile as chosen. The level of the choice is the
+          largest whose tiles the period fills. A new timeline is 262.5 points wide and 108 high and ends with the
+          last day. The grips go to the border between tiles nearest to the mouse, of two alike near the earlier one.
+          Measured with Excel 16.0.20625.
 
       - id: pivot.consolidation
         title: Multiple consolidation ranges
@@ -2067,11 +2128,13 @@ areas:
         elements: [xdr:graphicFrame, xdr:nvGraphicFramePr, xdr:cNvGraphicFramePr, xdr:xfrm]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and
           Excel share (d-objects) and the values of their cells, hidden rows and columns left out unless the chart
-          shows them (d-charts). AddChart and Chart make and change them. Slicers and timelines are not drawn.
+          shows them (d-charts). AddChart and Chart make and change them. Slicers and timelines are drawn by the
+          sheet's own painter (pivot.slicers, pivot.timelines) and written with a shape for programs that do not know
+          them, whose words are the engine's own.
 
       - id: drawing.contentParts
         title: Ink and other content parts

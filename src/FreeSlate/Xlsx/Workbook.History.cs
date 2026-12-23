@@ -161,7 +161,8 @@ public sealed partial class Workbook
         {
             var root = new XElement(markup.Root!);
             var rest = new XElement(root);
-            rest.Elements().Where(e => e.Name.LocalName == "bookViews").Remove();
+            // Names and sheets are compared as such; their markup is only written when the workbook is saved.
+            rest.Elements().Where(e => e.Name.LocalName is "bookViews" or "definedNames" or "sheets").Remove();
             kept = (root, before != null && XNode.DeepEquals(rest, before.Rest) ? before.Rest : rest);
         }
         else if (before != null && !ReferenceEquals(kept.Value.Quiet, before.Rest) && XNode.DeepEquals(kept.Value.Quiet, before.Rest))
@@ -202,7 +203,7 @@ public sealed partial class Workbook
                 other = true;
             }
             if (parts.Any(p => p.Contains("table", StringComparison.OrdinalIgnoreCase) || Package.ContentType(p).Contains("table+xml", StringComparison.OrdinalIgnoreCase)))
-                TablesChanged();
+                ForgetTables();
             if (parts.Any(p => p.Contains("externalLink", StringComparison.OrdinalIgnoreCase)))
             {
                 links = null;
@@ -229,7 +230,7 @@ public sealed partial class Workbook
                 sheets.Add(sheet);
             }
             SheetsVersion++;
-            TablesChanged();
+            ForgetTables();
             other = true;
         }
         (sheetEntries, activeSheet) = (state.Entries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), state.Active);
