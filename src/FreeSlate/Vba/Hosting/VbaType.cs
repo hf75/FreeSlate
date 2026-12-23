@@ -45,6 +45,9 @@ public sealed class VbaType : IObjectType
         return new VbaType(name, type => describe(new VbaModuleBuilder(type)), isModule: true);
     }
 
+    /// <summary>The constants of a module.</summary>
+    internal List<(string Name, VbaValue Value)> Constants { get; } = [];
+
     /// <summary>The name declarations use: "Range".</summary>
     public string Name { get; }
 
@@ -69,6 +72,22 @@ public sealed class VbaType : IObjectType
     {
         Describe();
         return byName.GetValueOrDefault(name);
+    }
+
+    /// <summary>The value of a module's constant.</summary>
+    internal bool FindConstant(string name, out VbaValue value)
+    {
+        Describe();
+        foreach (var (known, there) in Constants)
+        {
+            if (known.Equals(name, StringComparison.OrdinalIgnoreCase))
+            {
+                value = there;
+                return true;
+            }
+        }
+        value = default;
+        return false;
     }
 
     /// <summary>The member meant where an object stands for a value, or has arguments of its own: "a = r", "r(1)".</summary>
@@ -169,6 +188,12 @@ public sealed class VbaType : IObjectType
             if (described)
                 return;
             describe(this);
+            // What For Each goes over is there for a class of the program's too, which gives it as its own: "Set NewEnum = kept.[_NewEnum]".
+            if (enumerate != null && !byName.ContainsKey("_NewEnum"))
+            {
+                var member = Add("_NewEnum As Object", null, VbaMemberKinds.Get);
+                (member.IsHidden, member.get) = (true, new GetCall<VbaObject>(o => new ItemWalk(o.Type.enumerate!(o).GetEnumerator())));
+            }
             Library?.Complete(this);
             described = true;
         }
@@ -509,6 +534,16 @@ public sealed class VbaModuleBuilder
     readonly VbaType type;
 
     internal VbaModuleBuilder(VbaType type) => this.type = type;
+
+    /// <summary>Constants: "vbRed" is what "ColorConstants.vbRed" is.</summary>
+    public void Constant(string name, VbaValue value) => type.Constants.Add((name, value));
+
+    /// <summary>Constants with whole numbers, written as an enumeration's: "vbBlack = 0, vbRed = 255".</summary>
+    public void Constants(string members)
+    {
+        foreach (var (name, value) in new VbaEnumeration("", members, "").Members)
+            type.Constants.Add((name, value));
+    }
 
     /// <summary>A function: "Len(Expression) As Long".</summary>
     [OverloadResolutionPriority(2)]

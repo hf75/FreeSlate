@@ -6,14 +6,18 @@ namespace FreeSlate.Vba.Syntax;
 /// </summary>
 sealed partial class VbaParser
 {
-    /// <summary>How deep blocks and expressions may stand in each other: a text is data, and nobody writes that.</summary>
-    const int MostNested = 200;
+    /// <summary>How deep blocks may stand in each other, and expressions: a text is data, and nobody writes that. (Office takes the 500 parentheses that fit into one line.)</summary>
+    const int MostNested = 1000, MostInExpression = 2000;
 
     readonly string name, text;
     readonly ModuleSyntax module;
     readonly List<VbaToken> tokens = [];
     readonly Dictionary<string, string> names = new(StringComparer.Ordinal);
     int at, depth;
+    bool isStandard;
+
+    /// <summary>How many of the module's procedures have no end: "End Sub" that stands alone behind them is not wrong, but one of theirs.</summary>
+    int unended;
 
     /// <summary>What is wrong in the statement being read: it is given up, the next line goes on.</summary>
     sealed class Refused(VbaErrorCode code, int start, int end, string? detail) : Exception
@@ -28,10 +32,14 @@ sealed partial class VbaParser
     }
 
     /// <summary>Reads a module; the constants are those of conditional compilation set for the project ("Trial = 1 : Level = 2").</summary>
-    public static ModuleSyntax Read(string name, string text, string constants = "")
+    /// <param name="name">The module's name, for the errors.</param>
+    /// <param name="text">Its text.</param>
+    /// <param name="constants">The project's constants.</param>
+    /// <param name="isStandard">Whether it is a standard module: of such there are no objects, so nothing in it raises events or has friends.</param>
+    public static ModuleSyntax Read(string name, string text, string constants = "", bool isStandard = false)
     {
         var (all, lineStarts) = VbaLexer.Read(text);
-        var parser = new VbaParser(name, text, all, lineStarts);
+        var parser = new VbaParser(name, text, all, lineStarts) { isStandard = isStandard };
         new Conditional(parser, constants).Run();
         parser.ReadModule();
         return parser.module;
@@ -88,6 +96,7 @@ sealed partial class VbaParser
     {
         if (!IsWord(word))
             return false;
+        Mark();
         at++;
         return true;
     }
@@ -121,7 +130,30 @@ sealed partial class VbaParser
 
     void Note(Refused refused) => Note(refused.What.Code, refused.What.Start, refused.What.End, refused.What.Detail);
 
-    internal void Note(VbaErrorCode code, int start, int end, string? detail = null) => module.Errors.Add(Error(module, name, code, start, end, detail));
+    internal void Note(VbaErrorCode code, int start, int end, string? detail = null, int foundAt = -1, bool ofModule = false, bool isUnread = false)
+    {
+        var error = Error(module, name, code, start, end, detail);
+        module.Errors.Add(error with { IsSyntax = true, FoundAt = foundAt >= 0 ? foundAt : error.Start, IsOfModule = ofModule, IsUnread = isUnread || VbaCompileError.MakesUnread(code) });
+    }
+
+    /// <summary>What an editor wants to know of the lines beside the tree; null where the module is to run.</summary>
+    LineMarks? marks;
+
+    /// <summary>Reads a module for an editor: all lines count, those too that conditional compilation leaves out.</summary>
+    public static (ModuleSyntax Module, LineMarks Marks) ReadLines(string name, string text, bool isStandard)
+    {
+        var (all, lineStarts) = VbaLexer.Read(text);
+        var parser = new VbaParser(name, text, all, lineStarts) { isStandard = isStandard, marks = new LineMarks() };
+        new Conditional(parser, "").Run();
+        parser.ReadModule();
+        return (parser.module, parser.marks);
+    }
+
+    /// <summary>The token here is a word of the language, though it could be a name elsewhere.</summary>
+    void Mark() => marks?.Words.Add(Current.Start);
+
+    /// <summary>What Office's editor writes behind the token just taken.</summary>
+    void Insert(string text) => marks?.After.TryAdd(tokens[at - 1].Start, text);
 
     internal static VbaCompileError Error(ModuleSyntax module, string name, VbaErrorCode code, int start, int end, string? detail)
     {
@@ -133,15 +165,24 @@ sealed partial class VbaParser
         return new VbaCompileError(name, code, VbaMessages.Of(code, detail), start, end - start, line, start - module.LineStarts[line]);
     }
 
-    /// <summary>Goes on behind the end of the line.</summary>
-    void SkipLine()
+    /// <summary>Goes on behind the end of the line; in a procedure only up to its end, where that stands in the rest of the line ("Sub A(): x = : End Sub").</summary>
+    void SkipLine(bool inProcedure = false)
     {
         depth = 0;
         while (!AtLineEnd)
+        {
             at++;
+            if (inProcedure && tokens[at - 1].Is(':') && AtProcedureEnd)
+                return;
+        }
         if (at < tokens.Count - 1)
             at++;
     }
+
+    bool AtProcedureEnd => Current is { Kind: VbaTokenKind.Keyword, Word: VbaWord.End } && Next.Word is VbaWord.Sub or VbaWord.Function or VbaWord.Property;
+
+    /// <summary>Whether the token here is the first of its line.</summary>
+    bool BeginsLine => at == 0 || tokens[at - 1].Kind == VbaTokenKind.EndOfLine;
 
     /// <summary>The statement has to end here.</summary>
     void NeedEnd()
@@ -166,11 +207,13 @@ sealed partial class VbaParser
         return names[made] = made;
     }
 
-    /// <summary>Takes a name a program gives itself: no word of the language, or one in brackets.</summary>
-    (string Name, char Suffix, int Start, int End) TakeName(VbaErrorCode otherwise = VbaErrorCode.ExpectedName)
+    /// <summary>Takes a name a program gives itself: no word of the language. In brackets only a type and the members of an enumeration can stand where they are declared.</summary>
+    (string Name, char Suffix, int Start, int End) TakeName(VbaErrorCode otherwise = VbaErrorCode.ExpectedName, bool canBeBracketed = false, bool isUse = false)
     {
         var token = Current;
-        if (token.Kind == VbaTokenKind.Bracketed)
+        if (!isUse)
+            marks?.Declared.Add(token.Start);
+        if (token.Kind == VbaTokenKind.Bracketed && canBeBracketed)
         {
             at++;
             return ((string)token.Value!, '\0', token.Start, token.End);
@@ -187,25 +230,39 @@ sealed partial class VbaParser
     {
         while (!AtFileEnd)
         {
+            // Behind the first procedure only others can stand, whatever else it is that does ("x = 1", "Option Explicit", "End Sub" once more).
+            var isBehind = module.Procedures.Count > 0 && !StartsProcedure() && !IsWord(VbaWord.Property);
             try
             {
                 if (AtEnd)
                     at++;
+                else if (AtProcedureEnd && unended > 0)
+                {
+                    unended--;
+                    at += 2;
+                    NeedEnd();
+                }
                 else
                     ReadDeclaration();
             }
             catch (Refused refused)
             {
-                Note(refused);
+                if (isBehind)
+                    Note(VbaErrorCode.OnlyCommentsAfterEnd, refused.What.Start, refused.What.End, isUnread: VbaCompileError.MakesUnread(refused.What.Code));
+                else
+                    Note(refused);
                 SkipLine();
             }
         }
     }
 
-    void Declared(Declaration declaration)
+    void Declared(Declaration declaration, bool hasEnd = true)
     {
-        NeedEnd();
-        if (module.Procedures.Count > 0 && declaration is not AttributeDeclaration)
+        // Behind a block without its end stands a procedure, in the next line.
+        if (hasEnd)
+            NeedEnd();
+        // What a class raises and implements it may say behind its procedures too.
+        if (module.Procedures.Count > 0 && current == null && declaration is not (AttributeDeclaration or EventDeclaration or ImplementsDeclaration))
             Note(VbaErrorCode.OnlyCommentsAfterEnd, declaration.Start, declaration.End);
         module.Declarations.Add(declaration);
     }
@@ -214,6 +271,7 @@ sealed partial class VbaParser
     {
         var token = Current;
         var start = token.Start;
+        var startsLine = BeginsLine;
         switch (token.Kind == VbaTokenKind.Keyword || token.Word == VbaWord.Attribute ? token.Word : VbaWord.None)
         {
             case VbaWord.Option:
@@ -230,11 +288,15 @@ sealed partial class VbaParser
                 return;
             case VbaWord.Implements:
                 at++;
+                if (Current.Kind == VbaTokenKind.Keyword)
+                    throw Unexpected(VbaErrorCode.ExpectedName);
                 var type = ReadType();
                 Declared(new ImplementsDeclaration(start, LastEnd, type));
                 return;
         }
         var access = Access.Default;
+        var isStatic = Try(VbaWord.Static);
+        token = Current;
         if (token.Kind == VbaTokenKind.Keyword)
         {
             access = token.Word switch
@@ -244,16 +306,25 @@ sealed partial class VbaParser
             if (access != Access.Default)
                 at++;
         }
-        var isStatic = Try(VbaWord.Static);
+        isStatic |= Try(VbaWord.Static);
         token = Current;
         switch (token.Word)
         {
             case VbaWord.Sub or VbaWord.Function when token.Kind == VbaTokenKind.Keyword:
-                ReadProcedure(start, access, isStatic);
-                return;
             case VbaWord.Property when Next.Word is VbaWord.Get or VbaWord.Let or VbaWord.Set && Next.Kind == VbaTokenKind.Keyword:
-                ReadProcedure(start, access, isStatic);
+                // A standard module has no friends.
+                if (access == Access.Friend && isStandard)
+                    Note(VbaErrorCode.Syntax, start, token.End, ofModule: true);
+                ReadProcedure(start, access, isStatic, startsLine);
                 return;
+            case VbaWord.Property when Next.Kind == VbaTokenKind.Name:
+                at++;
+                throw Unexpected(VbaErrorCode.Expected, "Get, Let, Set");
+        }
+        if (access == Access.Friend)
+            throw Unexpected(VbaErrorCode.Expected, "Function, Property, Sub");
+        switch (token.Word)
+        {
             case VbaWord.Dim when access == Access.Default && !isStatic:
                 at++;
                 Declared(ReadVariables(start, access, false));
@@ -274,10 +345,10 @@ sealed partial class VbaParser
                 at++;
                 Declared(ReadDeclare(start, access));
                 return;
-            case VbaWord.Event when token.Kind == VbaTokenKind.Keyword:
+            case VbaWord.Event when token.Kind == VbaTokenKind.Keyword && access is Access.Default or Access.Public:
                 at++;
-                var (name, _, _, _) = TakeName();
-                Declared(new EventDeclaration(start, LastEnd, access, name, ReadParameters()));
+                var (name, _, nameStart, _) = TakeName();
+                Declared(new EventDeclaration(start, LastEnd, access, name, ReadParameters(isEvent: true)) { NameStart = nameStart, End = LastEnd });
                 return;
             default:
                 if (access != Access.Default || isStatic)
@@ -299,9 +370,13 @@ sealed partial class VbaParser
         var start = token.Start;
         if (token.Is(VbaWord.End) && Next.Word is VbaWord.Sub or VbaWord.Function or VbaWord.Property)
             return new Refused(VbaErrorCode.OnlyCommentsAfterEnd, start, Next.End, null);
-        // A statement that can be read is one that stands in the wrong place, any other line is an error of its own.
+        // A statement that can be read is one that stands in the wrong place, any other line is an error of its own. Of a block only the head is read: it stands alone in its line, as does
+        // what would close it.
+        if (Closes(out _, out var error) && error != VbaErrorCode.None)
+            return new Refused(VbaErrorCode.InvalidOutsideProcedure, start, Current.End, null);
         var before = module.Errors.Count;
         var from = at;
+        onlyHead = beginsLine = true;
         try
         {
             ReadStatement();
@@ -310,6 +385,10 @@ sealed partial class VbaParser
         {
             return refused;
         }
+        finally
+        {
+            onlyHead = unclosed = false;
+        }
         if (module.Errors.Count > before)
             module.Errors.RemoveRange(before, module.Errors.Count - before);
         var end = Math.Max(LastEnd, start);
@@ -317,9 +396,14 @@ sealed partial class VbaParser
         return new Refused(VbaErrorCode.InvalidOutsideProcedure, start, end, null);
     }
 
+    /// <summary>Whether blocks are read as if nothing stood in them: <see cref="Outside"/> wants to know no more than whether they begin well.</summary>
+    bool onlyHead;
+
     OptionDeclaration ReadOption(int start)
     {
+        Mark();
         var token = Take();
+        Mark();
         switch (token.Word)
         {
             case VbaWord.Explicit:
@@ -342,10 +426,13 @@ sealed partial class VbaParser
     AttributeDeclaration ReadAttribute()
     {
         var start = Take().Start;
-        var (name, _, _, _) = TakeName();
+        var (name, _, _, _) = TakeName(isUse: true);
         string? target = null;
         if (Try('.'))
-            (target, (name, _, _, _)) = (name, TakeName());
+            (target, (name, _, _, _)) = (name, TakeName(isUse: true));
+        // Only what files say of modules and their members is taken for an attribute.
+        if (!name.StartsWith("VB_", StringComparison.OrdinalIgnoreCase))
+            throw new Refused(VbaErrorCode.Syntax, start, LastEnd, null);
         Need('=');
         var values = new List<VbaValue>();
         do
@@ -391,12 +478,15 @@ sealed partial class VbaParser
         }
     }
 
-    VariableDeclaration ReadVariables(int start, Access access, bool isStatic)
+    VariableDeclaration ReadVariables(int start, Access access, bool isStatic, bool isLocal = false)
     {
         var variables = new List<Declarator>();
         do
         {
-            var withEvents = Current is { Kind: VbaTokenKind.Keyword, Word: VbaWord.WithEvents };
+            var withEvents = !isLocal && Current is { Kind: VbaTokenKind.Keyword, Word: VbaWord.WithEvents };
+            // Office's editor shows it in red outside of a class.
+            if (withEvents && isStandard && marks != null)
+                throw Unexpected(VbaErrorCode.OnlyInObjectModule);
             if (withEvents)
                 at++;
             variables.Add(ReadVariable(withEvents));
@@ -408,6 +498,11 @@ sealed partial class VbaParser
     Declarator ReadVariable(bool withEvents = false)
     {
         var (name, suffix, start, nameEnd) = TakeName();
+        // What raises events is one object of a class that is named.
+        if (withEvents && !IsWord(VbaWord.As))
+            throw Unexpected(VbaErrorCode.Expected, "As");
+        if (withEvents && (Next.Kind == VbaTokenKind.Keyword && Next.Word != VbaWord.New || Next.Word == VbaWord.Object))
+            throw new Refused(VbaErrorCode.ExpectedName, Next.Start, Next.End, null);
         var bounds = Current.Is('(') ? ReadBounds() : null;
         var type = Try(VbaWord.As) ? ReadType(allowNew: true, allowLength: true) : null;
         if (type != null && suffix != '\0')
@@ -429,6 +524,8 @@ sealed partial class VbaParser
         }
         while (Try(','));
         Need(')');
+        if (bounds.Count > 60)
+            throw new Refused(VbaErrorCode.TooManyDimensions, bounds[60].Upper.Start, LastEnd - 1, null);
         return bounds;
     }
 
@@ -438,6 +535,9 @@ sealed partial class VbaParser
         do
         {
             var (name, suffix, nameStart, nameEnd) = TakeName();
+            // A constant is of a type of the language's own.
+            if (IsWord(VbaWord.As) && Next is { Kind: not VbaTokenKind.Keyword, Word: not VbaWord.Object })
+                throw new Refused(VbaErrorCode.Expected, Next.Start, Next.End, "a type");
             var type = Try(VbaWord.As) ? ReadType(allowLength: true) : null;
             if (type != null && suffix != '\0')
                 throw new Refused(VbaErrorCode.InvalidTypeCharacter, nameStart, nameEnd, null);
@@ -450,15 +550,22 @@ sealed partial class VbaParser
         return new ConstantDeclaration(start, LastEnd, access, constants);
     }
 
-    /// <summary>The name of a type behind As, Is, New or Implements.</summary>
-    TypeReference ReadType(bool allowNew = false, bool allowLength = false)
+    /// <summary>The name of a type behind As, Is, New or Implements; the length of a text is a number or a constant ("String * 5"), "Any" a type for Declare alone.</summary>
+    TypeReference ReadType(bool allowNew = false, bool allowLength = false, bool allowAny = false)
     {
         var start = Current.Start;
         var isNew = allowNew && Try(VbaWord.New);
         var token = Current;
+        // "As [Long]" is "As Long".
+        if (token.Kind == VbaTokenKind.Bracketed && !Next.Is('.') && VbaWords.Find((string)token.Value!) is var spelled && VbaWords.IsReserved(spelled))
+            token = new VbaToken(VbaTokenKind.Keyword, token.Start, token.Length, spelled);
+        // "As New Long" and "As New Object" are no declarations.
+        if (isNew && (token.Kind == VbaTokenKind.Keyword || token.Word == VbaWord.Object && !Next.Is('.')))
+            throw Unexpected(VbaErrorCode.ExpectedName);
         if (token.Kind == VbaTokenKind.Keyword && token.Word is VbaWord.Boolean or VbaWord.Byte or VbaWord.Currency or VbaWord.Date or VbaWord.Double or VbaWord.Integer or VbaWord.Long
-            or VbaWord.LongLong or VbaWord.LongPtr or VbaWord.Single or VbaWord.String or VbaWord.Variant or VbaWord.Any or VbaWord.Decimal)
+            or VbaWord.LongLong or VbaWord.LongPtr or VbaWord.Single or VbaWord.String or VbaWord.Variant || allowAny && token.Is(VbaWord.Any))
         {
+            Mark();
             at++;
             Expression? length = null;
             if (token.Word == VbaWord.String && Current.Is('*'))
@@ -466,11 +573,15 @@ sealed partial class VbaParser
                 if (!allowLength)
                     throw Unexpected(VbaErrorCode.ExpectedEndOfStatement);
                 at++;
+                if (Current.Kind != VbaTokenKind.Name && Current is not { Kind: VbaTokenKind.Number, Value: VbaValue { Kind: VbaKind.Integer or VbaKind.Long } })
+                    throw Unexpected(VbaErrorCode.ExpectedName);
                 length = ReadPostfix();
             }
             return new TypeReference(start, LastEnd, null, VbaWords.Text(token.Word)) { IsNew = isNew, Word = token.Word, Length = length };
         }
-        var (name, suffix, _, _) = TakeName(VbaErrorCode.Expected);
+        if (token.Word == VbaWord.Object && !Next.Is('.'))
+            Mark();
+        var (name, suffix, _, _) = TakeName(VbaErrorCode.Expected, canBeBracketed: true, isUse: true);
         if (suffix != '\0')
             throw new Refused(VbaErrorCode.Syntax, token.Start, token.End, null);
         string? library = null, project = null;
@@ -478,24 +589,27 @@ sealed partial class VbaParser
         {
             if (project != null)
                 throw Unexpected(VbaErrorCode.ExpectedEndOfStatement);
-            (project, library, name) = (library, name, TakeName().Name);
+            (project, library, name) = (library, name, TakeName(canBeBracketed: true, isUse: true).Name);
         }
         return new TypeReference(start, LastEnd, library, name) { IsNew = isNew, Project = project, Word = library == null && token.Word == VbaWord.Object ? VbaWord.Object : VbaWord.None };
     }
 
     void ReadTypeBlock(int start, Access access)
     {
-        var (name, _, _, _) = TakeName();
+        var (name, _, nameStart, _) = TakeName();
         var headEnd = LastEnd;
         NeedEnd();
         var fields = new List<Declarator>();
+        var before = module.Errors.Count;
+        var hasEnd = true;
         while (true)
         {
             try
             {
-                if (AtFileEnd)
+                if (AtFileEnd || AtProcedureEnd || StartsProcedure())
                 {
-                    Note(VbaErrorCode.TypeWithoutEnd, start, headEnd);
+                    Note(VbaErrorCode.TypeWithoutEnd, start, headEnd, ofModule: true);
+                    hasEnd = false;
                     break;
                 }
                 if (AtEnd)
@@ -505,11 +619,8 @@ sealed partial class VbaParser
                     at += 2;
                     break;
                 }
-                else if (Current.Kind == VbaTokenKind.Keyword && Next.Kind is VbaTokenKind.Keyword or VbaTokenKind.Name && Current.Word is VbaWord.Sub or VbaWord.Function or VbaWord.Public or VbaWord.Private or VbaWord.End)
-                {
-                    Note(VbaErrorCode.TypeWithoutEnd, start, headEnd);
-                    break;
-                }
+                else if (Current.Kind == VbaTokenKind.Keyword && Next.Kind is VbaTokenKind.Keyword or VbaTokenKind.Name && Next.Word != VbaWord.As)
+                    throw Unexpected(VbaErrorCode.InvalidInsideType);
                 else
                 {
                     // A word of the language can be a field's name.
@@ -517,9 +628,8 @@ sealed partial class VbaParser
                     if (token.Kind == VbaTokenKind.Keyword)
                         tokens[at] = new VbaToken(VbaTokenKind.Name, token.Start, token.Length, token.Word, token.Suffix, token.Value, token.Spaced);
                     var field = ReadVariable();
-                    if (field.Type == null)
+                    if (field.Type == null || !AtEnd)
                         throw new Refused(VbaErrorCode.InvalidInsideType, field.Start, field.End, null);
-                    NeedEnd();
                     fields.Add(field);
                 }
             }
@@ -529,24 +639,27 @@ sealed partial class VbaParser
                 SkipLine();
             }
         }
-        if (fields.Count == 0)
+        if (fields.Count == 0 && module.Errors.Count == before)
             Note(VbaErrorCode.EmptyType, start, headEnd);
-        Declared(new TypeDeclaration(start, LastEnd, access, name, fields));
+        Declared(new TypeDeclaration(start, LastEnd, access, name, fields) { NameStart = nameStart }, hasEnd);
     }
 
     void ReadEnumBlock(int start, Access access)
     {
-        var (name, _, _, _) = TakeName();
+        var (name, _, nameStart, _) = TakeName();
         var headEnd = LastEnd;
         NeedEnd();
         var members = new List<Declarator>();
+        var before = module.Errors.Count;
+        var hasEnd = true;
         while (true)
         {
             try
             {
-                if (AtFileEnd)
+                if (AtFileEnd || AtProcedureEnd || StartsProcedure())
                 {
-                    Note(VbaErrorCode.EnumWithoutEnd, start, headEnd);
+                    Note(VbaErrorCode.EnumWithoutEnd, start, headEnd, ofModule: true);
+                    hasEnd = false;
                     break;
                 }
                 if (AtEnd)
@@ -557,19 +670,15 @@ sealed partial class VbaParser
                     break;
                 }
                 else if (Current.Kind == VbaTokenKind.Keyword)
-                {
-                    if (Current.Word is not (VbaWord.Sub or VbaWord.Function or VbaWord.Public or VbaWord.Private or VbaWord.End))
-                        throw Unexpected(VbaErrorCode.InvalidInsideEnum);
-                    Note(VbaErrorCode.EnumWithoutEnd, start, headEnd);
-                    break;
-                }
+                    throw Unexpected(VbaErrorCode.InvalidInsideEnum);
                 else
                 {
-                    var (member, suffix, memberStart, memberEnd) = TakeName();
+                    var (member, suffix, memberStart, memberEnd) = TakeName(canBeBracketed: true);
                     if (suffix != '\0')
                         throw new Refused(VbaErrorCode.InvalidInsideEnum, memberStart, memberEnd, null);
                     var value = Try('=') ? ReadExpression() : null;
-                    NeedEnd();
+                    if (!AtEnd)
+                        throw Unexpected(VbaErrorCode.InvalidInsideEnum);
                     members.Add(new Declarator(memberStart, LastEnd, member, '\0') { NameEnd = memberEnd, Value = value });
                 }
             }
@@ -579,14 +688,17 @@ sealed partial class VbaParser
                 SkipLine();
             }
         }
-        if (members.Count == 0)
+        if (members.Count == 0 && module.Errors.Count == before)
             Note(VbaErrorCode.EmptyEnum, start, headEnd);
-        Declared(new EnumDeclaration(start, LastEnd, access, name, members));
+        Declared(new EnumDeclaration(start, LastEnd, access, name, members) { NameStart = nameStart }, hasEnd);
     }
 
     DeclareDeclaration ReadDeclare(int start, Access access)
     {
+        // Office of 64 bits takes no Declare that does not say it knows of them, whatever else is wrong with it.
         var safe = Try(VbaWord.PtrSafe);
+        if (!safe)
+            Note(VbaErrorCode.PtrSafeRequired, start, LastEnd);
         var isFunction = IsWord(VbaWord.Function);
         if (!isFunction && !IsWord(VbaWord.Sub))
             throw Unexpected(VbaErrorCode.Expected, "Function, Sub");
@@ -596,7 +708,9 @@ sealed partial class VbaParser
         Need(VbaWord.Lib);
         var library = TakeText();
         var alias = Try(VbaWord.Alias) ? TakeText() : null;
-        var parameters = ReadParameters();
+        if (!Current.Is('('))
+            Insert(" ()");
+        var parameters = ReadParameters(isDeclare: true);
         var type = isFunction && Try(VbaWord.As) ? ReadType() : null;
         if (type != null && Try('('))
         {
@@ -613,7 +727,13 @@ sealed partial class VbaParser
         return (string)Take().Value!;
     }
 
-    List<Parameter> ReadParameters()
+    /// <summary>
+    /// The parameters of a procedure, an event or a declared procedure. What is wrong with one that can be read all the same is noted, so that the procedure is known to its callers.
+    /// </summary>
+    /// <param name="isEvent">Events have neither optional parameters nor a ParamArray.</param>
+    /// <param name="isDeclare">A declared procedure may have "As Any", and others behind an optional one.</param>
+    /// <param name="values">How many parameters at the end take the value a property is given: they stand behind optional ones too.</param>
+    List<Parameter> ReadParameters(bool isEvent = false, bool isDeclare = false, int values = 0)
     {
         var parameters = new List<Parameter>();
         if (!Try('('))
@@ -623,15 +743,17 @@ sealed partial class VbaParser
         do
         {
             var start = Current.Start;
-            var optional = Try(VbaWord.Optional);
-            var (byValue, byReference) = (false, false);
-            var paramArray = false;
-            if (Try(VbaWord.ByVal))
-                byValue = true;
-            else if (Try(VbaWord.ByRef))
-                byReference = true;
-            if (Try(VbaWord.ParamArray))
+            var (optional, byValue, byReference, paramArray) = (false, false, false, false);
+            if (!isEvent && Try(VbaWord.ParamArray))
                 paramArray = true;
+            else
+            {
+                // "ByVal Optional a" is as good as "Optional ByVal a".
+                optional = !isEvent && Try(VbaWord.Optional);
+                byValue = Try(VbaWord.ByVal);
+                byReference = !byValue && Try(VbaWord.ByRef);
+                optional |= !optional && !isEvent && Try(VbaWord.Optional);
+            }
             var (name, suffix, nameStart, nameEnd) = TakeName();
             var isArray = false;
             if (Try('('))
@@ -639,9 +761,17 @@ sealed partial class VbaParser
                 Need(')');
                 isArray = true;
             }
-            var type = Try(VbaWord.As) ? ReadType() : null;
+            var type = Try(VbaWord.As) ? ReadType(allowAny: isDeclare) : null;
             if (type != null && suffix != '\0')
                 throw new Refused(VbaErrorCode.InvalidTypeCharacter, nameStart, nameEnd, null);
+            if (paramArray && (!isArray || suffix != '\0' || type != null && type.Word != VbaWord.Variant || Current.Is(',')))
+                Note(VbaErrorCode.ParamArrayInvalid, start, LastEnd);
+            else if (paramArray && !isDeclare && parameters.Exists(p => p.IsOptional))
+                Note(VbaErrorCode.ParamArrayWithOptional, start, LastEnd);
+            else if (isArray && optional)
+                Note(VbaErrorCode.InvalidOptionalType, start, LastEnd);
+            else if (isArray && byValue)
+                Note(VbaErrorCode.ArrayByValue, start, LastEnd);
             Expression? value = null;
             if (Current.Is('='))
             {
@@ -657,11 +787,21 @@ sealed partial class VbaParser
         }
         while (Try(','));
         Need(')');
+        if (parameters.Count > 60)
+            throw new Refused(VbaErrorCode.TooManyParameters, parameters[60].Start, parameters[60].End, null);
+        for (var i = 0; i < parameters.Count; i++)
+        {
+            var parameter = parameters[i];
+            // The value a property is given comes last and always.
+            if (i >= parameters.Count - values ? parameter.IsOptional || parameter.IsParamArray : !isDeclare && !parameter.IsOptional && !parameter.IsParamArray && i > 0 && parameters[i - 1].IsOptional)
+                Note(VbaErrorCode.OptionalWithoutParameter, parameter.Start, parameter.End);
+        }
         return parameters;
     }
 
-    void ReadProcedure(int start, Access access, bool isStatic)
+    void ReadProcedure(int start, Access access, bool isStatic, bool startsLine)
     {
+        Mark();
         var word = Take().Word;
         var kind = word == VbaWord.Sub ? ProcedureKind.Sub : word == VbaWord.Function ? ProcedureKind.Function : Take().Word switch
         {
@@ -669,10 +809,20 @@ sealed partial class VbaParser
         };
         var closing = word;
         ProcedureDeclaration procedure;
+        // Nothing stands before a procedure in its line.
+        if (!startsLine)
+            Note(VbaErrorCode.Syntax, start, LastEnd);
         try
         {
-            var (name, suffix, nameStart, _) = TakeName();
-            var parameters = ReadParameters();
+            var (name, suffix, nameStart, nameEnd) = TakeName();
+            var isSetter = kind is ProcedureKind.PropertyLet or ProcedureKind.PropertySet;
+            if (suffix != '\0' && kind is not (ProcedureKind.Function or ProcedureKind.PropertyGet))
+                Note(VbaErrorCode.InvalidTypeCharacter, nameEnd - 1, nameEnd);
+            if (!Current.Is('('))
+                Insert("()");
+            var parameters = ReadParameters(values: isSetter ? 1 : 0);
+            if (isSetter && parameters.Count == 0)
+                Note(VbaErrorCode.ArgumentRequiredForProperty, start, LastEnd);
             // "Sub A() Static" says the same as "Static Sub A()".
             TypeReference? type = null;
             if (kind is ProcedureKind.Function or ProcedureKind.PropertyGet && Try(VbaWord.As))
@@ -694,22 +844,31 @@ sealed partial class VbaParser
         {
             // The body is read all the same: its errors count too, and its end belongs to it.
             Note(refused);
-            SkipLine();
+            SkipLine(inProcedure: true);
             procedure = new ProcedureDeclaration(start, LastEnd, access, kind, "") { HeadEnd = LastEnd };
         }
         procedure.Body = ReadProcedureBody(procedure);
         procedure.FootStart = Current.Start;
-        if (IsWord(VbaWord.End) && Next.Word is VbaWord.Sub or VbaWord.Function or VbaWord.Property)
+        var missing = closing switch { VbaWord.Sub => VbaErrorCode.ExpectedEndSub, VbaWord.Function => VbaErrorCode.ExpectedEndFunction, _ => VbaErrorCode.ExpectedEndProperty };
+        if (AtProcedureEnd)
         {
             if (Next.Word != closing)
-                Note(closing switch { VbaWord.Sub => VbaErrorCode.ExpectedEndSub, VbaWord.Function => VbaErrorCode.ExpectedEndFunction, _ => VbaErrorCode.ExpectedEndProperty }, Current.Start, Next.End);
+                Note(missing, Current.Start, Next.End);
             at += 2;
+            if (!AtEnd)
+            {
+                // What stands behind it is wrong with this procedure, not with the module.
+                Note(Unexpected(VbaErrorCode.ExpectedEndOfStatement));
+                while (!AtLineEnd)
+                    at++;
+            }
         }
         else
-            Note(closing switch { VbaWord.Sub => VbaErrorCode.ExpectedEndSub, VbaWord.Function => VbaErrorCode.ExpectedEndFunction, _ => VbaErrorCode.ExpectedEndProperty }, procedure.Start, procedure.HeadEnd);
-        procedure.End = LastEnd;
+        {
+            Note(missing, procedure.Start, procedure.HeadEnd, foundAt: Math.Max(LastEnd, procedure.HeadEnd + 1));
+            unended++;
+        }
+        procedure.End = Math.Max(LastEnd, procedure.HeadEnd + 1);
         module.Procedures.Add(procedure);
-        if (!AtEnd)
-            throw Unexpected(VbaErrorCode.ExpectedEndOfStatement);
     }
 }

@@ -49,6 +49,7 @@ public sealed partial class VbaQuestions
         var modules = new List<(string Name, string Source)>();
         var functions = new List<(string, string)>();
         var (name, isClass, isDialog) = ("Module1", false, false);
+        var asksCompiler = text.StartsWith("' Compiled one by one", StringComparison.Ordinal);
         var body = new StringBuilder();
         foreach (var line in text.Split('\n'))
         {
@@ -73,7 +74,7 @@ public sealed partial class VbaQuestions
             modules.Add(("Hands", File.ReadAllText(System.IO.Path.Combine(Folder, "vbaforms", "_hands.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
         return new VbaQuestions
         {
-            Path = path, Modules = modules, Functions = functions, AsksCompiler = text.StartsWith("' Compiled one by one", StringComparison.Ordinal),
+            Path = path, Modules = modules, Functions = functions, AsksCompiler = asksCompiler,
             IsEachAlone = text.StartsWith("' Each in a workbook of its own", StringComparison.Ordinal),
             Hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16],
         };
@@ -85,10 +86,14 @@ public sealed partial class VbaQuestions
             // What stands before the first module may be a word about the file alone.
             if (source.Split('\n').All(l => l.Trim().Length == 0 || modules.Count == 0 && l.StartsWith('\'')))
                 return;
-            if (!isClass && !isDialog && !MacroBook.IsDocument(name))
+            if (!isClass && !isDialog && !MacroBook.IsDocument(name) && !(asksCompiler && name.Contains('_', StringComparison.Ordinal)))
             {
+                // The program that is to compile or not may hold functions of its own ("Function A()"): of the module "TName1" or "Name1" only "Name1" is the question.
                 foreach (Match m in Question().Matches(source))
-                    functions.Add((name, m.Groups[1].Value));
+                {
+                    if (!asksCompiler || name.Equals("T" + m.Groups[1].Value, StringComparison.OrdinalIgnoreCase) || name.Equals(m.Groups[1].Value, StringComparison.OrdinalIgnoreCase))
+                        functions.Add((name, m.Groups[1].Value));
+                }
             }
             modules.Add((name, isClass ? MacroBook.ClassHead + source : isDialog ? DialogBook.Head + source : source));
         }
@@ -98,9 +103,18 @@ public sealed partial class VbaQuestions
     private static partial Regex Question();
 
     /// <summary>
-    /// Whether the questions are which programs compile (the file begins with "' Compiled one by one"): each module is asked in a workbook of its own.
+    /// Whether the questions are which programs compile (the file begins with "' Compiled one by one"): each module is asked in a workbook of its own, with those that belong to it: their
+    /// names begin with its name and "_".
     /// </summary>
     public required bool AsksCompiler { get; init; }
+
+    /// <summary>The modules a question about compiling needs.</summary>
+    public (string Name, string Source)[] ModulesOf(string module) =>
+        AsksCompiler ? [.. Modules.Where(m => m.Name == module || m.Name == "Helpers" || m.Name.StartsWith(module + "_", StringComparison.Ordinal))] : [.. Modules];
+
+    /// <summary>A mark for the text of a module and those that belong to it: its answers are asked anew when it changes, not those of the whole file.</summary>
+    string Mark(string module) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(ModulesOf(module).Where(m => m.Name != "Helpers").Select(m => m.Source)))))[..8];
 
     /// <summary>The day on which Excel answered: what a text without a year means goes by it.</summary>
     public DateTime AskedOn => File.Exists(AnswersPath) && Asked().Match(File.ReadLines(AnswersPath).First()) is { Success: true } day
@@ -127,17 +141,23 @@ public sealed partial class VbaQuestions
                 answers[name] = lines[from..i];
             if (i < lines.Length)
                 (name, from) = (lines[i][3..], i + 1);
+            // Behind the name of a program that was compiled stands its mark; one that changed since has no answer.
+            if (AsksCompiler && i < lines.Length && name.Split(' ') is [var function, var mark])
+                name = Functions.FirstOrDefault(f => f.Function == function) is { Module: { } module } && Mark(module) == mark ? function : "";
         }
         return answers;
     }
 
-    public void Keep(IReadOnlyList<string> answers, string version)
+    /// <summary>Keeps answers beside the file, by function; where some are missing yet the file says so.</summary>
+    public void Keep(IReadOnlyDictionary<string, string[]> answers, string version)
     {
-        var text = new StringBuilder($"# hash={Hash} excel={version} asked={DateTime.Now:yyyy-MM-dd}\n");
-        for (var i = 0; i < answers.Count; i++)
+        var text = new StringBuilder($"# hash={(answers.Count == Functions.Count ? Hash : "unfinished")} excel={version} asked={DateTime.Now:yyyy-MM-dd}\n");
+        foreach (var (module, function) in Functions)
         {
-            text.Append("== ").Append(Functions[i].Function).Append('\n');
-            foreach (var line in Lines(answers[i]))
+            if (!answers.TryGetValue(function, out var lines))
+                continue;
+            text.Append("== ").Append(function).Append(AsksCompiler ? " " + Mark(module) : "").Append('\n');
+            foreach (var line in lines)
                 text.Append(line).Append('\n');
         }
         File.WriteAllText(AnswersPath, text.ToString(), new UTF8Encoding(false));
@@ -175,17 +195,20 @@ public sealed class VbaAskCommand : ICheckCommand
     {
         if (!OperatingSystem.IsWindows())
             return 1;
-        var files = VbaQuestions.All(words).Where(q => options.Contains("--redo") || q.Answers() == null).ToList();
+        var files = VbaQuestions.All(words).Where(q => options.Contains("--redo") || q.Answers() is not { } known || q.AsksCompiler && known.Values.Any(a => NoMacro(a.FirstOrDefault() ?? ""))).ToList();
         if (files.Count == 0)
         {
             Console.WriteLine("vba-ask: nothing new to ask");
             return 0;
         }
-        return OwnDesktop.IsHere ? Ask(files) : OwnDesktop.RunAgain();
+        return OwnDesktop.IsHere ? Ask(files, options.Contains("--redo")) : OwnDesktop.RunAgain();
     }
 
+    /// <summary>Whether Excel says that it cannot run the macro: it does not know it.</summary>
+    internal static bool NoMacro(string answer) => answer.StartsWith("failed: ", StringComparison.Ordinal) && answer.Contains("kann nicht ausgeführt werden", StringComparison.Ordinal);
+
     [SupportedOSPlatform("windows")]
-    static int Ask(List<VbaQuestions> files)
+    static int Ask(List<VbaQuestions> files, bool again)
     {
         using var turn = new ExcelTurn();
         turn.WaitOne();
@@ -198,25 +221,34 @@ public sealed class VbaAskCommand : ICheckCommand
             foreach (var file in files)
             {
                 var from = clock.Elapsed;
-                var answers = new List<string>();
-                var again = false;
-                while (answers.Count < file.Functions.Count)
+                var answers = file.AsksCompiler && !again ? file.Answers(current: false) ?? [] : [];
+                foreach (var function in answers.Where(a => NoMacro(a.Value.FirstOrDefault() ?? "")).Select(a => a.Key).ToList())
+                    answers.Remove(function);
+                var twice = false;
+                while (file.Functions.Where(f => !answers.ContainsKey(f.Function)).ToList() is { Count: > 0 } rest)
                 {
-                    var rest = file.Functions.Skip(answers.Count).ToList();
                     if (file.AsksCompiler)
                         rest = [.. rest.TakeWhile(f => f.Module == rest[0].Module)];
                     else if (file.IsEachAlone)
                         rest = [rest[0]];
-                    answers.AddRange(MacroSession.Run(excel, folder, [.. file.Modules.Where(m => !file.AsksCompiler || m.Name == rest[0].Module || m.Name == "Helpers")], [.. rest.Select(f => f.Module + "." + f.Function)], file.InWorkbook));
+                    var modules = file.ModulesOf(rest[0].Module);
+                    var said = MacroSession.Run(excel, folder, modules, [.. rest.Select(f => f.Module + "." + f.Function)], file.InWorkbook);
+                    // A module whose declarations are wrong has no macros for Excel: what is wrong with it is said where another module calls it.
+                    if (file.AsksCompiler && said is [var none] && NoMacro(none))
+                        said = MacroSession.Run(excel, folder, [.. modules, ("Caller", $"Public Function Called() As String\n    Called = {rest[0].Module}.{rest[0].Function}\nEnd Function\n")], ["Caller.Called"]);
+                    for (var i = 0; i < said.Count; i++)
+                        answers[rest[i].Function] = VbaQuestions.Lines(said[i]);
                     if (!excel.Broken)
                         continue;
                     // A program that does not compile or hangs takes its Excel with it: another goes on behind it. One at which Excel fell over is asked once more.
-                    var compiled = answers.Count == 0 || !MacroSession.IsCompileError(answers[^1]["failed: ".Length..]);
-                    if (compiled && !again && answers.Count > 0)
-                        answers.RemoveAt(answers.Count - 1);
+                    var compiled = said.Count == 0 || !MacroSession.IsCompileError(said[^1]["failed: ".Length..]);
+                    if (compiled && !twice && said.Count > 0)
+                        answers.Remove(rest[said.Count - 1].Function);
                     else if (compiled)
-                        Console.WriteLine($"{file.Name}: Excel stopped answering at {file.Functions[Math.Max(0, answers.Count - 1)].Function}: {answers.LastOrDefault()}");
-                    again = compiled && !again;
+                        Console.WriteLine($"{file.Name}: Excel stopped answering at {rest[Math.Max(0, said.Count - 1)].Function}: {said.LastOrDefault()}");
+                    twice = compiled && !twice;
+                    if (file.AsksCompiler)
+                        file.Keep(answers, excel.Version);
                     // Others wait for Excel too: nobody has it for longer than some minutes.
                     if ((clock.Elapsed - taken).TotalSeconds > 150)
                     {
@@ -228,7 +260,7 @@ public sealed class VbaAskCommand : ICheckCommand
                     excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
                 }
                 file.Keep(answers, excel.Version);
-                Console.WriteLine($"{file.Name}: {answers.Count} functions, {answers.Sum(a => VbaQuestions.Lines(a).Length)} answers, {answers.Count(a => a.StartsWith("failed: ", StringComparison.Ordinal))} refused or stopped, {(clock.Elapsed - from).TotalSeconds:0.0} s");
+                Console.WriteLine($"{file.Name}: {answers.Count} functions, {answers.Values.Sum(a => a.Length)} answers, {answers.Values.Count(a => a[0].StartsWith("failed: ", StringComparison.Ordinal))} refused or stopped, {(clock.Elapsed - from).TotalSeconds:0.0} s");
             }
             excel.Dispose();
         }

@@ -1,0 +1,625 @@
+# hash=EEDABB46F2F910C3 excel=16.0.20625 asked=2026-12-23
+== Contract1 25A5FB80
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract2 B2D21600
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract3 0235D69A
+ok
+== Contract4 14CCAB29
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract5 F9708DB9
+ok
+== Contract6 8D0A0D0A
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract7 F23555D9
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract8 079F7C97
+ok
+== Contract9 EF81DCC9
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract10 0DD7E103
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract11 8789AB23
+ok
+== Contract12 B6019600
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract13 579C5D27
+failed: Fehler beim Kompilieren: In diesem Objektmodul muß 'v' für die Schnittstelle 'TContract13_I' implementiert sein.
+== Contract14 0CBABB4E
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract15 8352DEF4
+ok
+== Contract16 5D18A3EB
+ok
+== Contract17 72C162EB
+ok
+== Contract18 EDED40EF
+ok
+== Contract19 AF145921
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: A
+== Contract20 0C1BAD9A
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: A
+== Contract21 BD0925F9
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract22 71C26F60
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract23 0F595F8A
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract24 26F53F99
+ok
+== Contract25 62A3E313
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract26 186994FA
+ok
+== Contract27 17F74782
+ok
+== Contract28 4807F918
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract29 C44A9A84
+ok
+== Contract30 C6765A3B
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Contract31 6E25742A
+ok
+== Contract32 4AAC1461
+failed: Fehler beim Kompilieren: In diesem Objektmodul muß 'Class_Initialize' für die Schnittstelle 'TContract32_I' implementiert sein.
+== Contract33 FF3C8671
+ok
+== Contract34 6C2D96BB
+failed: Fehler beim Kompilieren: In diesem Objektmodul muß 'A_B' für die Schnittstelle 'TContract34_I' implementiert sein.
+== Contract35 D3265D5A
+failed: Fehler beim Kompilieren: In diesem Objektmodul muß 'A_B' für die Schnittstelle 'TContract35_I' implementiert sein.
+== Contract36 CD4059A9
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Contract37 C882F017
+ok
+== Contract38 562D624D
+ok
+== Hears1 760E1A27
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Hears2 E2FD9F38
+ok
+== Hears3 CC4EFCD2
+ok
+== Hears4 FCAB1B82
+ok
+== Hears5 9F6A00EF
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Hears6 82163864
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Hears7 9EAB7EA2
+ok
+== Hears8 EAD55D43
+ok
+== Chain1 7E193BFD
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain2 0BC695CE
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain3 4836D68B
+ok
+== Chain4 F19E71A8
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain5 16E397D3
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain6 A5AA74BB
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain7 E50CED4B
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain8 1C8FA3E5
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain9 32650AF5
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain10 A8F0EB15
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain11 D57CC1CD
+ok
+== Chain12 CFEDFD00
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain13 C771A686
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain14 6EF67F1C
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain15 21D513DF
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain16 E4AF9455
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain17 C3932272
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain18 E3825EE6
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain19 97DC37E5
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain20 70245641
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain21 8F8198BA
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain22 AA6F9313
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain23 594FB983
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain24 7FAF1D8D
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: x
+== Chain25 CF95111B
+failed: Fehler beim Kompilieren: Erwartet: Ausdruck
+== Chain26 BF6493EE
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Chain27 8EB4DF7F
+ok
+== Chain28 0D073743
+ok
+== Chain29 A2161DF6
+ok
+== Chain30 3EAB9E97
+ok
+== Chain31 FC89D92E
+ok
+== Chain32 2FF22597
+ok
+== Chain33 33CFC8EA
+ok
+== Chain34 BDCAFD36
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Chain35 60BF1142
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Chain36 0F9FA17A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Chain37 4778F087
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Before1 915CDE63
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before2 FF27ABAE
+ok
+== Before3 1ABE80A3
+ok
+== Before4 258CC247
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before5 6243ACB3
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before6 F42D1DDD
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before7 930416A1
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before8 8367F55E
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before9 BB108FF0
+ok
+== Before10 2AF865DF
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before11 046FEF49
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before12 71035F2C
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before13 F4C09CB8
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Before14 EDF89FEF
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Before15 74239CB5
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Before16 758EB989
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Before17 68D1F5D9
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Before18 D97FD033
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Before19 7AF627A2
+failed: Fehler beim Kompilieren: Wechselseitige Abhängigkeit von Modulen
+== Before20 F8B9A71C
+ok
+== Before21 A99C9B9D
+ok
+== Before22 AB8996CC
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Before23 B80090B9
+ok
+== Named1 3200CFF4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Named2 A2D857A1
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Named3 B0648B97
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Named4 C2C33EC7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Named5 AE6128CB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Named6 86A4303C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Named7 AC1E00DC
+ok
+== Named8 34C6CABC
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Named9 57C8C368
+ok
+== Named10 87D183A0
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Named11 13ECE2FB
+ok
+== Named12 03616B48
+failed: Fehler beim Kompilieren: Erwartet: Ausdruck oder Anweisungsende
+== Named13 0E29E9FF
+failed: Fehler beim Kompilieren: Erwartet: Ausdruck oder Anweisungsende
+== Named14 ACF80A38
+ok
+== Named15 86E05E8B
+ok
+== Named16 FAC809FA
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Named17 1F6412C9
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Named18 02E8B8A6
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Named19 18D01194
+ok
+== Named20 50DD9473
+ok
+== Named21 8001C5E6
+ok
+== Named22 DD58B449
+ok
+== Named23 5E7A9C1C
+failed: Fehler beim Kompilieren: Mehrfache Verwendung der Deftyp-Anweisung
+== Named24 D4733825
+failed: Fehler beim Kompilieren: Mehrfache Verwendung der Deftyp-Anweisung
+== Named25 E1C57255
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: A
+== Named26 D621EA56
+failed: Der Remoteprozeduraufruf ist fehlgeschlagen. (0x800706BE)
+== Named27 C56428AF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Sign1 7238BC85
+ok
+== Sign2 8A8BE206
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign3 CB06ACD4
+ok
+== Sign4 624ACA57
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign5 67D27AA3
+ok
+== Sign6 4802AA70
+ok
+== Sign7 3179C5F2
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign8 08F6B3CC
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign9 B91BCC34
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Sign10 0F11019C
+ok
+== Sign11 2DE40D86
+ok
+== Sign12 1A0283F0
+ok
+== Sign13 23E99DDE
+ok
+== Sign14 B9CBD7D5
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign15 C0304828
+ok
+== Sign16 06C32831
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign17 B8801BB7
+ok
+== Sign18 B64839B5
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign19 669A22E7
+ok
+== Sign20 F78C2744
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign21 D205678B
+ok
+== Sign22 B7F433AF
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign23 9ED6C784
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign24 6059A507
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign25 78BC78C9
+ok
+== Sign26 63F07F28
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign27 FBB22B4C
+ok
+== Sign28 FDCF512C
+ok
+== Sign29 C67B54C5
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign30 E09DCFD6
+ok
+== Sign31 0C2632EA
+ok
+== Sign32 90594451
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign33 10DD1821
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign34 8C8F8CBF
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign35 FC10420A
+ok
+== Sign36 B4E2CCD7
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Sign37 71F1B094
+ok
+== Sign38 009C4182
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign39 256321ED
+ok
+== Sign40 6555D144
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign41 1AAA4669
+ok
+== Sign42 8C7DF4A8
+ok
+== Sign43 47E85E93
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Sign44 F2588FE9
+ok
+== Sign45 9A7E3421
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign46 F08FB001
+ok
+== Sign47 0DA83133
+ok
+== Sign48 CEEBE064
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Sign49 0793CC17
+ok
+== Sign50 F2E49963
+ok
+== Sign51 74771D57
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign52 30355D73
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Sign53 0D8118C0
+ok
+== Sign54 7822C683
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Sign55 BB911924
+ok
+== Sign56 5E63F131
+ok
+== Sign57 8EF71DE4
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign58 282F4B74
+ok
+== Sign59 6DD4663C
+ok
+== Sign60 894C9DD6
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Sign61 30EC50BC
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Sign62 3975C433
+ok
+== Move1 BA389852
+ok
+== Move2 987A6EAE
+ok
+== Move3 05AC8561
+ok
+== Move4 3936DABC
+ok
+== Move5 23564B0D
+ok
+== Move6 E68D978C
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move7 1E83FA5C
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move8 252FB2D3
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move9 57D45B46
+ok
+== Move10 BD5D3F18
+ok
+== Move11 97B70CA8
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move12 82F8A3FC
+ok
+== Move13 08869430
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move14 6456B3D4
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move15 ABBC823F
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move16 BEA94E22
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move17 43119F6C
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move18 556C0B90
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move19 19A1133A
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move20 DBF01140
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Move21 563C1E81
+failed: Fehler beim Kompilieren: Objektverweisvariable oder Variable eines benutzerdefinierten Typs, die einen Objektverweis enthält, unterstützt Get oder Put nicht
+== Move22 69ABEAD7
+failed: Fehler beim Kompilieren: Objektverweisvariable oder Variable eines benutzerdefinierten Typs, die einen Objektverweis enthält, unterstützt Get oder Put nicht
+== Move23 9DA0B9BB
+failed: Fehler beim Kompilieren: Objektverweisvariable oder Variable eines benutzerdefinierten Typs, die einen Objektverweis enthält, unterstützt Get oder Put nicht
+== Move24 3D7232A4
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move25 33D0428D
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move26 7C0B2F24
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move27 F433D553
+failed: Fehler beim Kompilieren: Objektverweisvariable oder Variable eines benutzerdefinierten Typs, die einen Objektverweis enthält, unterstützt Get oder Put nicht
+== Move28 67286A65
+failed: Fehler beim Kompilieren: Objektverweisvariable oder Variable eines benutzerdefinierten Typs, die einen Objektverweis enthält, unterstützt Get oder Put nicht
+== Move29 13E8F054
+failed: Laufzeitfehler '424': Objekt erforderlich
+== Move30 75C441D1
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move31 9F601AD9
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts Me
+== Move32 113E8DC6
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move33 66A5605A
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move34 B466B334
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move35 7F538D56
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move36 9B17CAE1
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move37 1F2A5925
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move38 008A5099
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move39 2CB5AC9A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move40 73A2C585
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move41 DAF7CAB9
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move42 E1825790
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move43 F2593412
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move44 A1917A4E
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move45 A3888D0A
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move46 5F92B00A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move47 380F9AE9
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move48 CA456882
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move49 47011C13
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move50 D5EFF4A2
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move51 B1AFBB58
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move52 60D0F6D7
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move53 971EED4C
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move54 C0CB9D74
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move55 88AE9E18
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move56 7F7D21FB
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move57 41B9DAFC
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Move58 FAD6E2BB
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move59 F952F046
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move60 37EFF036
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move61 B621D089
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move62 EC7F8782
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move63 BE30CA9C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move64 966D1232
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move65 56405F4A
+ok
+== Move66 2EDAC326
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move67 66122254
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move68 9A19FEDE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move69 740012EE
+failed: Laufzeitfehler '13': Typen unverträglich
+== Move70 322B18CF
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Move71 0F457D23
+failed: Laufzeitfehler '53': Datei nicht gefunden
+== Move72 4F753BFC
+failed: Laufzeitfehler '13': Typen unverträglich
+== Move73 67D670F9
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move74 B2694EA0
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move75 95645AD3
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move76 A2DACEDB
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move77 55C0F872
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move78 805082F1
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move79 FFE97A0F
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move80 A246D140
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move81 47084D13
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move82 CAC90BBE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move83 510481A5
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move84 B8A3094F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move85 22AB8089
+failed: Ausnahmefehler aufgetreten. (0x80020009 (DISP_E_EXCEPTION))
+== Move86 02EF77AA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move87 4BAFDD75
+ok
+== Move88 E5C1675E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move89 F4183629
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move90 4F0D12E8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move91 4B163A37
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move92 AACFD9C5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep1 E117F28E
+ok
+== Deep2 B6DF745A
+ok
+== Deep3 E4A4437A
+ok
+== Deep4 2CE8AF7A
+ok
+== Deep5 52650BA3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep6 3C9F6E59
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep7 41A49208
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep8 9B83FA9C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep9 78F60482
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep10 941BAF8F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep11 8CCA368A
+ok
+== Deep12 9112D844
+ok
+== Deep13 5E1A9223
+ok
+== Deep14 59FA6371
+ok
+== Deep15 0403789C
+ok
+== Deep16 8D37EB38
+ok
+== Deep17 0036F387
+ok
+== Deep18 932BE78F
+ok
+== Deep19 106ABADF
+ok
+== Deep20 33BFF7E6
+ok
+== Deep21 A54562BB
+failed: Laufzeitfehler '7': Nicht genügend Speicher
+== Deep22 83E6D4BD
+ok
+== Deep23 7C1F3745
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep24 A98BCF5B
+ok
+== Deep25 D4DB4F60
+failed: Fehler beim Kompilieren: Syntaxfehler

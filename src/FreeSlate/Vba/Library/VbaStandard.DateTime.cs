@@ -9,7 +9,7 @@ static partial class VbaStandard
         m.Get("Date", a => VbaValue.Date(VbaDates.FromDateTime(a.Region.Now().Date)), "The day.");
         m.Get("Date$", a => a.Region.Now().ToString("MM-dd-yyyy", System.Globalization.CultureInfo.InvariantCulture), "The day as a text, month-day-year.");
         m.Get("Time", a => VbaValue.Date(Math.Floor(a.Region.Now().TimeOfDay.TotalSeconds) / 86400), "The time of day.");
-        m.Get("Time$", a => a.Region.Now().ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), "The time of day as a text.");
+        m.Get("Time$ As String", a => a.Region.Now().ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), "The time of day as a text.");
         m.Let("Date", a => SetDay(a, a[0]));
         m.Let("Date$", a => SetDay(a, a[0]));
         m.Let("Time", a => SetTime(a, a[0]));
@@ -44,9 +44,12 @@ static partial class VbaStandard
     /// <summary>The first day of the week in an argument: 1 for Sunday; 0 or none given is the system's.</summary>
     static int FirstDay(in VbaArguments a, int index) => VbaDates.FirstDay(Long(a, index), a.Region);
 
-    static void SetDay(in VbaArguments a, in VbaValue value) => a.Host.SetClock(VbaDates.ToDateTime(VbaDates.Split(a.Region.ToDate(value)).Day).Add(a.Region.Now().TimeOfDay));
+    /// <summary>What the clock is set to: a date or its text, no number (measured: 13).</summary>
+    static VbaValue Settable(in VbaValue value) => value.kind is VbaKind.Date or VbaKind.String ? value : throw VbaErrors.Mismatch();
 
-    static void SetTime(in VbaArguments a, in VbaValue value) => a.Host.SetClock(a.Region.Now().Date.AddSeconds(VbaDates.Split(a.Region.ToDate(value)).Second));
+    static void SetDay(in VbaArguments a, in VbaValue value) => a.Host.SetClock(VbaDates.ToDateTime(VbaDates.Split(a.Region.ToDate(Settable(value))).Day).Add(a.Region.Now().TimeOfDay));
+
+    static void SetTime(in VbaArguments a, in VbaValue value) => a.Host.SetClock(a.Region.Now().Date.AddSeconds(VbaDates.Split(a.Region.ToDate(Settable(value))).Second));
 
     /// <summary>
     /// A day from a year, a month and a day of any size: month 13 is January of the next year. Years up to 49 are those of this century, up to 99 of the

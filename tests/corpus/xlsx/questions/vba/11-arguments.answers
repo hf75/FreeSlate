@@ -1,0 +1,221 @@
+# hash=29DD871777CD7470 excel=16.0.20625 asked=2026-12-23
+== Argument1 DF1E2EB3
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument2 602AE648
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument3 C0E0A357
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument4 400B0250
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument5 45F10D27
+failed: Fehler beim Kompilieren: Benanntes Argument nicht gefunden
+== Argument6 DB080BD5
+failed: Fehler beim Kompilieren: Benanntes Argument bereits angegeben
+== Argument7 D75647AA
+failed: Fehler beim Kompilieren: Benanntes Argument bereits angegeben
+== Argument8 C78192CC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument9 25876CD5
+ok
+== Argument10 0BCEFDDF
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument11 DAE421E0
+ok
+== Argument12 E791CA7E
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument13 AAE10C59
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument14 19CF82B7
+ok
+== Argument15 86A4247A
+ok
+== Argument16 99C097A7
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument17 97228728
+ok
+== Argument18 9600C14B
+ok
+== Argument19 B62F585A
+ok
+== Argument20 CA28FF10
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument21 C06DA956
+ok
+== Argument22 24699FCB
+ok
+== Argument23 20E7081C
+ok
+== Argument24 E4BD4844
+failed: Laufzeitfehler '13': Typen unverträglich
+== Argument25 B066EEF6
+failed: Laufzeitfehler '13': Typen unverträglich
+== Argument26 A3F633F3
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Argument27 72F3A3DB
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument28 AD87A354
+failed: Fehler beim Kompilieren: Unverträglicher Typ: Datenfeld oder benutzerdefinierter Typ erwartet
+== Argument29 8AD3040D
+failed: Fehler beim Kompilieren: Unverträglicher Typ: Datenfeld oder benutzerdefinierter Typ erwartet
+== Argument30 9D898B9F
+failed: Fehler beim Kompilieren: Unverträglicher Typ: Datenfeld oder benutzerdefinierter Typ erwartet
+== Argument31 1247A306
+ok
+== Argument32 128359DE
+failed: Fehler beim Kompilieren: Unverträglicher Typ: Datenfeld oder benutzerdefinierter Typ erwartet
+== Argument33 F9E84AAD
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== Argument34 AA7FFDAC
+ok
+== Argument35 CFCBE7BD
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument36 32B23295
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== Argument37 3C7EDB40
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Argument38 9BC40F4A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument39 F6BDF990
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Argument40 9F95CE4E
+ok
+== Argument41 EB6DBA12
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument42 BB8617F0
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Argument43 5F083511
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Argument44 B66D3D01
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== Argument45 6B161C03
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument46 3DACD103
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument47 B1AE8F18
+ok
+== Argument48 D2EA0934
+failed: Fehler beim Kompilieren: Benanntes Argument nicht gefunden
+== Argument49 4176E093
+failed: Fehler beim Kompilieren: Argument in ParamArray kann kein benanntes Argument sein
+== Argument50 5086315C
+ok
+== Argument51 E5889856
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Argument52 66E88A9A
+ok
+== Argument53 D1219D44
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument54 D930F648
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument55 04F3C307
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument56 2349FA6E
+ok
+== Argument57 544E2BFA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument58 22155615
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument59 0BB130B0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument60 3647309B
+ok
+== Argument61 464B7BA5
+ok
+== Argument62 3E6B44DD
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Argument63 96C07EBA
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument64 B510D6ED
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument65 5E798603
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument66 9E075F8A
+ok
+== Argument67 7D696B8C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument68 D8E15F2C
+ok
+== Argument69 9E683E4E
+ok
+== Argument70 77A85129
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument71 3FAC8F5E
+ok
+== Argument72 4001D6A8
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument73 955A541E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument74 90606CD5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument75 BE5260C9
+ok
+== Argument76 DC93046E
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument77 E946E68D
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument78 D624B983
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== Argument79 42C25766
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== Argument80 B9437177
+ok
+== Argument81 92112A13
+ok
+== Argument82 0CE63AA3
+ok
+== Argument83 E94135F2
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Argument84 E8347BB1
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Argument85 5861C08F
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument86 5F600E0A
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument87 D4CBE641
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument88 1AE31621
+failed: Fehler beim Kompilieren: Benanntes Argument nicht gefunden
+== Argument89 00807E06
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Argument90 DA0FB1F5
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument91 816BE604
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Argument92 A8201884
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Argument93 87D46E6E
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Argument94 D4A68875
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Argument95 668ABEDC
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument96 E3EC038A
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument97 28E1C6B1
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument98 691AAD1C
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument99 D1B1F216
+ok
+== Argument100 80C07031
+ok
+== Argument101 577E3471
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument102 512FDC0E
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== Argument103 666B6B64
+failed: Fehler beim Kompilieren: Benanntes Argument nicht gefunden
+== Argument104 4B76BDAE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument105 2B8F3B18
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument106 737757FF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument107 E4CFC7F3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument108 7FCCC611
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Argument109 B07AD47F
+ok
+== Argument110 9DD2132E
+failed: Fehler beim Kompilieren: Syntaxfehler

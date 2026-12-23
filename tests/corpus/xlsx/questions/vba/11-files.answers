@@ -1,0 +1,151 @@
+# hash=9C85AB3BD223427A excel=16.0.20625 asked=2026-12-23
+== File1 926E9EBC
+failed: Fehler beim Kompilieren: Objektverweisvariable oder Variable eines benutzerdefinierten Typs, die einen Objektverweis enthält, unterstützt Get oder Put nicht
+== File2 739445B5
+failed: Fehler beim Kompilieren: Objektverweisvariable oder Variable eines benutzerdefinierten Typs, die einen Objektverweis enthält, unterstützt Get oder Put nicht
+== File3 69C9663C
+ok
+== File4 5C4B61D2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File5 E4E1A476
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File6 48EDB52B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File7 B32846B5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File8 08E89E57
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File9 42016081
+ok
+== File10 E583AA57
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File11 4E7E77B0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File12 E78E6D52
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File13 0E93162C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File14 87FFF1B4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File15 96A1EAAC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File16 DD929B2F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File17 87821C62
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File18 9AD6458B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File19 2507561A
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== File20 5F9A674C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File21 A48E0894
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== File22 4159CD3E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File23 9EDC984E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File24 218F27DB
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File25 684D6438
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File26 543D0E62
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File27 29B7A311
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File28 98E1E492
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File29 7F5DFDFE
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File30 D5770982
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File31 1C47A970
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File32 D8361117
+ok
+== File33 9757FC31
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File34 4A32D925
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File35 2E1137C1
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File36 DB39B421
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File37 A03CCB67
+ok
+== File38 CC4CBDCE
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File39 F744A30B
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File40 74EE095D
+failed: Fehler beim Kompilieren: Typen unverträglich
+== File41 B643BC39
+failed: Fehler beim Kompilieren: Typen unverträglich
+== File42 C1E3CF08
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File43 0F1CD851
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File44 28BC6D0D
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File45 C64D66AF
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File46 BC217414
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File47 FE658348
+failed: Fehler beim Kompilieren: Typen unverträglich
+== File48 017D69C2
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== File49 2C8F69ED
+failed: Fehler beim Kompilieren: Typen unverträglich
+== File50 1DD3374D
+failed: Fehler beim Kompilieren: Typen unverträglich
+== File51 A1941A9E
+ok
+== File52 60DF8821
+failed: Fehler beim Kompilieren: LSet nur für Zeichenfolgen und benutzerdefinierten Typen zulässig
+== File53 1BB743F4
+ok
+== File54 A897D9E2
+failed: Fehler beim Kompilieren: RSet nur für Zeichenfolgen zulässig
+== File55 AFF2A5A3
+ok
+== File56 2128D98C
+ok
+== File57 DBD90E39
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== File58 430131A0
+failed: Fehler beim Kompilieren: Typen unverträglich
+== File59 48C7B7A2
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== File60 BECC449C
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== File61 9BE5844C
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== File62 4D0D86E9
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== File63 42A01758
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== File64 30533C0C
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== File65 F719C180
+failed: Fehler beim Kompilieren: Typen unverträglich
+== File66 033382BC
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File67 239EDAAF
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== File68 32AF51B3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File69 44BFC5D7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File70 B6E819C3
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== File71 FB251898
+failed: Fehler beim Kompilieren: Syntaxfehler
+== File72 47069C9B
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== File73 C8EEA9E3
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== File74 54D7C1F7
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== File75 48E985F5
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich

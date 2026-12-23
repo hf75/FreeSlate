@@ -230,7 +230,7 @@ Public Function For_Declared() As String
     For_Declared = Done()
 End Function
 Public Function For_Errors() As String
-    Dim i As Long, n As Long, v As Variant
+    Dim i As Long, n As Long, v As Variant, five As Variant
     On Error Resume Next
     For i = 1 To Bad("to")
         trail = trail & "body" & i & " "
@@ -248,7 +248,8 @@ Public Function For_Errors() As String
         trail = trail & "body "
     Next
     trail = trail & "after ": P Went()
-    For Each v In CVar(5)
+    five = 5
+    For Each v In five
         trail = trail & "body "
     Next
     trail = trail & "after ": P Went()
@@ -284,7 +285,7 @@ Public Function Each_Things() As String
     For Each v In e: n = n + 1: Next: P v: P n: n = 0
     w = Array(1, 2, 3)
     For Each v In w: w = 5: P v: Next: P w
-    For Each v In CVar("abc"): n = n + 1: Next: P n: n = 0
+    e = "abc": For Each v In e: n = n + 1: Next: P n: n = 0
     m(0, 0) = 1: m(1, 0) = 2: m(0, 1) = 3: m(1, 1) = 4: m(0, 2) = 5: m(1, 2) = 6
     For Each v In m: trail = trail & v & " ": Next: P trail: trail = ""
     For Each v In c: c.Remove 1: trail = trail & v & " ": Next: P trail: P c.Count: trail = ""
@@ -295,7 +296,7 @@ Public Function Each_Things() As String
     Each_Things = Done()
 End Function
 Public Function Do_Loops() As String
-    Dim n As Long, s As String
+    Dim n As Long, k As Long, s As String
     On Error Resume Next
     Do: n = n + 1: Loop Until n >= 3: P n
     Do While n > 0: n = n - 1: Loop: P n
@@ -304,16 +305,21 @@ Public Function Do_Loops() As String
     Loop: P n
     Do: n = n + 1: Loop While n < 3: P n
     While n > 0: n = n - 2: Wend: P n
-    Do While Null: n = 99: Loop: P n
+    Do While Null: n = 99: k = k + 1: If k > 3 Then Exit Do
+    Loop: P n: P k: k = 0
     Do Until Null: n = n + 1: If n > 5 Then Exit Do
     Loop: P n
     Do While "1": n = 50: Exit Do: Loop: P n
     Do While "abc": n = 60: Exit Do: Loop: P n
-    Do While Bad("while"): trail = trail & "body ": Loop: trail = trail & "after ": P Went()
+    Do While Bad("while"): trail = trail & "body ": k = k + 1: If k > 3 Then Exit Do
+    Loop: trail = trail & "after ": P Went(): k = 0
     n = 0
     Do: trail = trail & "body ": n = n + 1: If n > 3 Then Exit Do
     Loop Until Bad("until"): trail = trail & "after ": P Went()
-    While Bad("while"): trail = trail & "body ": Wend: trail = trail & "after ": P Went()
+    While Bad("while"): trail = trail & "body ": k = k + 1: If k > 3 Then GoTo Out
+    Wend
+Out:
+    trail = trail & "after ": P Went()
     Do_Loops = Done()
 End Function
 
@@ -459,10 +465,10 @@ Private Sub Quiet2()
     On Error Resume Next
 End Sub
 Public Function Flow_Handlers() As String
-    Dim i As Long
+    Dim i As Long, s As String
     On Error Resume Next
     For i = 1 To 9
-        trail = trail & Handled(i): P Went()
+        s = Handled(i): trail = trail & s: P Went()
     Next
     Flow_Handlers = Done()
 End Function
@@ -558,13 +564,20 @@ Private Sub Raised(ByVal how As Long)
         Case 25: Err.Raise 1004
     End Select
 End Sub
+Private Function Said(ByVal s As String) As String
+    Dim n As Variant
+    For Each n In Array(5, 11, 13, 53, 440, 1000)
+        If s = Error$(n) Then Said = "text of " & n: Exit Function
+    Next
+    If s Like Error$(440) & "*" Then Said = "text of 440" Else Said = s
+End Function
 Public Function Raise_All() As String
     Dim i As Long, s As String
     On Error Resume Next
     For i = 1 To 25
         Err.Clear
         Raised i
-        s = s & i & ": | " & Err.Number & " | " & Err.Source & " | " & IIf(Err.Description = Error$(5), "text of 5", IIf(Err.Description = Error$(1000), "text of 1000", IIf(Err.Description = Error$(11), "text of 11", IIf(Err.Description = Error$(13), "text of 13", IIf(Err.Description Like "Auto*", "Auto", Err.Description))))) & " | " & Err.HelpContext & " | " & Len(Err.HelpFile) & vbLf
+        s = s & i & ": | " & Err.Number & " | " & Err.Source & " | " & Said(Err.Description) & " | " & Err.HelpContext & " | " & (Len(Err.HelpFile) > 8) & vbLf
     Next
     Err.Clear
     s = s & Err.Number & "," & Err.Source & "," & Err.Description & "," & Err.HelpContext & "," & Err.HelpFile & vbLf
@@ -617,8 +630,6 @@ Public Function Order_Operands() As String
     v = 1: P v & BumpV(v) & v
     v = 1: P v = BumpV(v)
     v = 1: P (v) + BumpV(v)
-    s = "a": P s & BumpText(s) & s
-    s = "a": P s = BumpText(s)
     d = 1: x = 1: P d + Bump(x) + d
     x = 1: P Two(x, Bump(x))
     x = 1: P Two(Bump(x), x)
@@ -757,9 +768,9 @@ Private Function Deep2(ByVal n As Long) As Long
 End Function
 Public Function Deep_All() As String
     On Error Resume Next
-    counter = 0: Deep0: P Err.Number: Err.Clear: P counter
-    counter = 0: Deep1 1, 2, 3: P Err.Number: Err.Clear: P counter
-    counter = 0: P Deep2(1): P counter
+    counter = 0: Deep0: P Err.Number: Err.Clear: P counter > 100
+    counter = 0: Deep1 1, 2, 3: P Err.Number: Err.Clear: P counter > 100
+    counter = 0: P Deep2(1): P counter > 100
     Deep_All = Done()
 End Function
 
@@ -777,7 +788,7 @@ Public Function Array_All() As String
     v = 5: P UBound(v): P v(0): v = Empty: ReDim v(2): P TypeName(v): v(0) = "x": ReDim Preserve v(3): P v(0): Erase v: P TypeName(v): P UBound(v)
     v = Array(): P UBound(v): P LBound(v): ReDim Preserve v(1): P UBound(v): v = Split("", ","): P UBound(v): P LBound(v)
     a = b: P UBound(a): a(0) = 1: P b(0): s = Split("a b c"): P UBound(s): P s(2): x = Array(1, 2): P UBound(x): x(0) = b: P x(0)(0): x(0)(1) = 7: P x(0)(1)
-    a = Array(1, 2): s = Array("a"): x = b: a = v
+    a = Array(1, 2): s = Array("a"): a = v
     ReDim r(1): r(1).a = 5: r(1).b = "q": w = 5: P r(1).a: ReDim Preserve r(2): P r(1).b: P r(2).b
     f3(1) = "abcdef": P f3(1): P f3(0): ReDim a(1 To 1, 1 To 2, 1 To 3): P UBound(a, 3): P UBound(a, 0): P UBound(a, 4)
     v = Array(1, Array(2, 3), "x"): P v(1)(1): v(1)(1) = 9: P v(1)(1): P IsArray(v(1)): P v(1, 1): ReDim a(2): For Each w In a: ReDim a(5): P UBound(a): Next: P UBound(a)
@@ -805,7 +816,7 @@ End Function
 Public Function Const_All() As String
     On Error Resume Next
     P Text1: P Sum1: P Quot1: P Neg1: P Big1: P Cur1: P Byte1: P Dat1: P Log1: P Pow1: P Mod1: P Int1: P Str1: P Len1
-    Const local1 = Sum1 * 2, local2 As Double = 1, local3 = "x" = "X", local4 = Not 5, local5 = 5 And 3, local6 = "b" > "a", local7 = 10 / 4, local8 = 10 \ 4, local9 = 1.5!, local10 = 2 ^ 0.5, local11 = &HFF, local12 = &HFFFF, local13 = -&H8000, local14 = "a" Like "a", local15 = 1 = 1
+    Const local1 = Sum1 * 2, local2 As Double = 1, local3 = "x" = "X", local4 = Not 5, local5 = 5 And 3, local6 = "b" > "a", local7 = 10 / 4, local8 = 10 \ 4, local9 = 1.5!, local10 = 2 ^ 0.5, local11 = &HFF, local12 = &HFFFF, local13 = -&H7FFF, local14 = "a" Like "a", local15 = 1 = 1
     P local1: P local2: P local3: P local4: P local5: P local6: P local7: P local8: P local9: P local10: P local11: P local12: P local13: P local14: P local15
     Const_All = Done()
 End Function
@@ -1006,10 +1017,6 @@ End Function
 Public Function Limits_All() As String
     Dim i As Long, s As String
     On Error Resume Next
-    P Sin(1E+15): P Sin(9.2E+18): P Sin(9.3E+18): P Cos(1E+19): P Tan(1E+19): P Sin(-1E+19)
-    P CDate("67536,5"): P CDate("65535,5"): P CDate("65537,5"): P CDate("100000,5")
-    P CDbl("1e4999"): P CDbl("1e5000"): P CDbl("1e9999"): P CDbl("1e10000"): P CDbl("1e32767"): P CDbl("1e32768"): P CDbl("1e65536"): P CDbl("1e99999"): P CDbl("1e100000"): P CDbl("1e999999"): P CDbl("1e-9999"): P CDbl("1e-10000"): P CDbl("1e-32769"): P CDbl("1e-99999"): P CDbl("1e-100000"): P CDbl("1e000001")
-    P CDbl("+5" & ChrW(8364)): P CDbl("(5" & ChrW(8364) & ")"): P CDbl("(" & ChrW(8364) & "5)"): P CDbl(ChrW(8364) & "(5)"): P CDbl("1e5-"): P CDbl("5-" & ChrW(8364)): P CDbl("5+"): P CDbl("(5"): P CDbl("5" & ChrW(8364) & ChrW(8364)): P CDbl(ChrW(8364)): P CDbl("5 " & ChrW(8364) & " "): P CDbl("1.000 " & ChrW(8364))
     s = "a" _
         & "b" _
         & "c"

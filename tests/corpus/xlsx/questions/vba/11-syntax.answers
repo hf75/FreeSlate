@@ -1,0 +1,359 @@
+# hash=A83876562822D3AB excel=16.0.20625 asked=2026-12-23
+== Syntax1 413C8064
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax2 CD79AD31
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax3 FE45C73D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax4 37EE73B0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax5 3A717FA0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax6 9FCD98B2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax7 5F5D094B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax8 45C5A014
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax9 01A899AD
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax10 63FA83D6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax11 3E3A5D2D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax12 03BE4E09
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax13 327C2926
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax14 6FEADF4D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax15 41A62F6D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax16 964FDC75
+ok
+== Syntax17 7CC08ED5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax18 829F800A
+ok
+== Syntax19 FC4D993F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax20 2BD094D0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax21 B67810CF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax22 1C3D57BB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax23 E2BF58FE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax24 47633952
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax25 0EBA3483
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax26 496A8937
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax27 F8B6D828
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax28 73E4E90A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax29 E53960C2
+ok
+== Syntax30 22DAB197
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax31 6E712DC4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax32 EBCA823E
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Syntax33 7A89A3D2
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Syntax34 ABC0F472
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax35 DC47C357
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Syntax36 61CE4F32
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax37 EB2E3B30
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax38 7C138537
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax39 180B1DAF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax40 D2B9C2CC
+ok
+== Syntax41 794C834D
+ok
+== Syntax42 2D75A276
+ok
+== Syntax43 D6DF614C
+ok
+== Syntax44 FEDECBF2
+ok
+== Syntax45 81E2D484
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== Syntax46 B365C054
+failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
+== Syntax47 4A3586F0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax48 31986384
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax49 575229C3
+ok
+== Syntax50 6E84F582
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax51 D87F3886
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax52 2002215F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax53 E50A015A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax54 D8C95E94
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax55 16FC928F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax56 8D0F8461
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax57 E7C0A73E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax58 B9E5E2B0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax59 BC09175E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax60 192A6FAC
+ok
+== Syntax61 02888D9C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax62 0D005289
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax63 2DFCD38D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax64 A4A50639
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax65 7C11A5D5
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Syntax66 7340AC87
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax67 FBAEF4ED
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax68 1C0A06C6
+ok
+== Syntax69 377DAD16
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax70 AFD9EFD5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax71 B3D19A3B
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Syntax72 79434F5D
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Syntax73 47385808
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Syntax74 4A0AB589
+ok
+== Syntax75 EF4D1707
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Syntax76 68A273E4
+ok
+== Syntax77 4C36F715
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax78 22EA5D37
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax79 5988FA48
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax80 050C4080
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax81 A08AAB39
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax82 F0C159F8
+ok
+== Syntax83 F940A76E
+ok
+== Syntax84 C4DC320F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax85 8CAFEE1E
+failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
+== Syntax86 E12741F3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax87 7B1224DD
+ok
+== Syntax88 CFB9FC35
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax89 92DA0272
+failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
+== Syntax90 9D59FC78
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax91 D49FEDAB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax92 FE08C4EF
+failed: Laufzeitfehler '424': Objekt erforderlich
+== Syntax93 403B5DEC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax94 15C0614B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax95 32679E75
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax96 24C3B46D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax97 1980BA98
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax98 83D0602F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax99 1CBD99D1
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax100 08F2B5B2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax101 3FC112A8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax102 B1F8EC53
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax103 E084518A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax104 78EE031B
+failed: Laufzeitfehler '424': Objekt erforderlich
+== Syntax105 6F3A672A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax106 03FEA702
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Syntax107 E4F6D3D5
+ok
+== Syntax108 A6A47B9F
+ok
+== Syntax109 F4352E96
+ok
+== Syntax110 7383CA53
+ok
+== Syntax111 3DA77807
+ok
+== Syntax112 6C6841E4
+ok
+== Syntax113 5BA4286C
+ok
+== Syntax114 CE0ABF04
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax115 9ECC67DD
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax116 A2B7B27F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax117 2D184255
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax118 5E6BB9B9
+ok
+== Syntax119 5B0F28F5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax120 73326D34
+ok
+== Syntax121 3722A8F4
+ok
+== Syntax122 61CCB4BF
+ok
+== Syntax123 1DAEC85D
+ok
+== Syntax124 312F672A
+ok
+== Syntax125 63CBE13C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax126 F87E9952
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax127 45DFD2B8
+ok
+== Syntax128 9EC24FFE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax129 1D49FCD0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax130 898A7C2C
+ok
+== Syntax131 423C8B8A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax132 60524D3F
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Syntax133 2212C355
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax134 7337E46A
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Syntax135 5BE18A72
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax136 6C60E6C6
+ok
+== Syntax137 4EF6D8CA
+ok
+== Syntax138 F3F7D455
+ok
+== Syntax139 004A9142
+failed: Laufzeitfehler '13': Typen unverträglich
+== Syntax140 17C6C2E6
+failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
+== Syntax141 85851742
+ok
+== Syntax142 9654619F
+ok
+== Syntax143 C823EC56
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax144 1B12A79C
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Syntax145 9DE7900B
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Syntax146 D3D1418A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax147 444353E5
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Syntax148 B22C5AC4
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Syntax149 55C32074
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax150 9CCEF19A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax151 AFC48A8E
+ok
+== Syntax152 D84E54FA
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Syntax153 4DBD4B5C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax154 CA2ADDD1
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax155 F2D8EFC7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax156 3CF4024F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax157 431D1958
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax158 8698FD42
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Syntax159 7022D628
+ok
+== Syntax160 92906294
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Syntax161 BCBBBB5E
+ok
+== Syntax162 3E60DD30
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax163 E14B09F4
+failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
+== Syntax164 65B87AD6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax165 8D8708D4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax166 053702E9
+failed: Ausnahmefehler aufgetreten. (0x80020009 (DISP_E_EXCEPTION))
+== Syntax167 F1452493
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax168 98E5CBF4
+ok
+== Syntax169 1842CED4
+ok
+== Syntax170 BF132544
+ok
+== Syntax171 00170C1D
+ok
+== Syntax172 51560932
+ok
+== Syntax173 42FEE580
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax174 CD6DA57E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax175 66A4A0A0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Syntax176 A98176B6
+ok
+== Syntax177 F2E4A945
+ok
+== Syntax178 70733F30
+ok
+== Syntax179 C820FBCC
+failed: Fehler beim Kompilieren: Syntaxfehler
