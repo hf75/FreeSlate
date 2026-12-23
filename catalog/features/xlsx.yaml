@@ -342,7 +342,8 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Kept; the formulas keep the values the file has. See the connection seam.
+          Kept; the formulas keep the values the file has. LinkSources names them with their kind; updating, changing
+          and breaking them is refused. See the connection seam.
 
       - id: workbook.functionGroups
         title: Function groups
@@ -3249,8 +3250,8 @@ areas:
         strategy: >-
           Cells and ranges on any sheet, 3-D references, whole rows and columns, unions and intersections,
           names, table references, spilled ranges and the cached cells of other workbooks are values a formula
-          works with; INDIRECT, OFFSET and INDEX build them while calculating. Still to do: the gaps named
-          under links to other workbooks, and arrays of references inside array formulas.
+          works with; INDIRECT, OFFSET and INDEX build them while calculating. Still to do: arrays of references
+          inside array formulas.
 
       - id: engine.evaluation
         title: Formula evaluation
@@ -3751,7 +3752,8 @@ areas:
         status: partial
         strategy: >-
           Must stay pluggable later: every refresh, external reference and RTD call resolves through a source interface
-          the application implements; the default source serves the cached values.
+          the application implements; the default source serves the cached values. Other workbooks do so already:
+          Workbook.LinkOpener gives them.
 
       - id: engine.seam.online
         title: Online functions and linked data types (seam)
