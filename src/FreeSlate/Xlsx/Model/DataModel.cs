@@ -495,7 +495,7 @@ public sealed partial class ModelMeasure
     /// <summary>The table that lists it; its formula may use any.</summary>
     public ModelTable Table { get; }
 
-    public string Name { get; internal set; }
+    public string Name { get; set; }
 
     /// <summary>The formula, without an equals sign ("SUM(Sales[Amount])").</summary>
     public string Formula

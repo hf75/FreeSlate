@@ -134,7 +134,7 @@ sealed partial class ModelExcel(ExcelSession excel)
         _ => double.Parse(text, Plain),
     };
 
-    static dynamic Table(dynamic book, string name)
+    internal static dynamic Table(dynamic book, string name)
     {
         foreach (var table in book.Model.ModelTables)
         {
@@ -144,7 +144,7 @@ sealed partial class ModelExcel(ExcelSession excel)
         throw new InvalidOperationException("The model has no table " + name);
     }
 
-    static dynamic Column(dynamic book, string name)
+    internal static dynamic Column(dynamic book, string name)
     {
         var bracket = name.IndexOf('[', StringComparison.Ordinal);
         foreach (var column in Table(book, name[..bracket]).ModelTableColumns)
@@ -158,7 +158,7 @@ sealed partial class ModelExcel(ExcelSession excel)
     /// <summary>
     /// A formula in DAX as the object model takes it: in the notation of the user's settings, also from calls in English ("," there would be a decimal sign).
     /// </summary>
-    static string Local(dynamic book, string formula)
+    internal static string Local(dynamic book, string formula)
     {
         const int listSeparator = 5; // XlApplicationInternational
         if ((string)book.Application.International[listSeparator] != ";")
@@ -177,7 +177,7 @@ sealed partial class ModelExcel(ExcelSession excel)
     }
 
     /// <summary>table|name|formula|format|description; the formula in English notation.</summary>
-    static void AddMeasure(dynamic book, string[] parts)
+    internal static void AddMeasure(dynamic book, string[] parts)
     {
         var format = (parts.Length > 3 ? parts[3] : "").Split(':');
         dynamic model = book.Model;

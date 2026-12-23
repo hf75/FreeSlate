@@ -1,0 +1,769 @@
+# The data model of a workbook: tables and ranges of its sheets put into it, taken out and refreshed, relationships and
+# measures (the words are those of ModelWords). The facts tell the model, its connections, the names and the list of its tables.
+== a table
+base Data
+data A1 "Product|Color|Qty" "Pens|Blue|12" "Ink|Red|7.5" "Tape||3"
+table A1:C4 Sales
+to-model Sales
+== a range
+base Data
+data A1 "Product|Color|Qty" "Pens|Blue|12" "Ink|Red|7.5" "Tape||3"
+to-model Data!$A$1:$C$4
+== several ranges
+base Data "More data"
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+sheet "More data"
+data B3 "Region|Country" "North|Norway"
+to-model Data!$A$1:$B$3
+to-model Data!$E$1:$F$3
+to-model "'More data'!$B$3:$C$4"
+== a table named Range and a range
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Range
+to-model Range
+to-model Data!$E$1:$F$3
+== a range and then a table named Range
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Range
+to-model Data!$E$1:$F$3
+to-model Range
+== a table twice
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+to-model Sales
+== a range twice
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+to-model Data!$A$1:$B$3
+to-model Data!$A$1:$B$3
+== a header twice in a range
+base Data
+set A1 "Text"
+set B1 "text"
+set C1 "Text"
+data A2 "1|2|3"
+to-model Data!$A$1:$C$2
+== headers that are numbers
+base Data
+data A1 "5|0.5|0.5|0.3333333333333333|-2|1234567.891|1E+20|0.000012345|12345678901234"
+format C1 number="0%"
+format F1 number="#,##0.00"
+data A2 "1|2|3|4|5|6|7|8|9"
+to-model Data!$A$1:$I$2
+== headers that are dates
+base Data
+data A1 "45296|0.75|45296.5"
+format A1 number="yyyy-mm-dd"
+format B1 number="hh:mm"
+format C1 number="d.m.yy h:mm"
+data A2 "1|2|3"
+to-model Data!$A$1:$C$2
+== a logical header
+base Data
+set A1 TRUE
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header that is an error
+base Data
+set A1 =NA()
+data A2 "1"
+to-model Data!$A$1:$A$2
+== a header of blanks
+base Data
+set A1 " "
+data A2 "1"
+to-model Data!$A$1:$A$2
+== headers with signs
+base Data
+set A1 "two\nlines"
+set B1 "a\tb"
+set C1 "a[b]c"
+set D1 "'quoted"
+set E1 "a.b"
+set F1 "a!b"
+set G1 "  around  "
+set H1 "Column1"
+set I1 "a\"b"
+set J1 "="
+data A2 "1|2|3|4|5|6|7|8|9|10"
+to-model Data!$A$1:$J$2
+== headers with signs in a table
+base Data
+set A1 "two\nlines"
+set B1 "a\tb"
+set C1 "a[b]c"
+set D1 "'quoted"
+set E1 "a.b"
+set F1 "a!b"
+set G1 "  around  "
+set H1 " "
+set I1 "a\"b"
+data A2 "1|2|3|4|5|6|7|8|9"
+table A1:I2 Odd
+to-model Odd
+== a long header of a range
+base Data
+set A1 "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+set B1 "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789x"
+data A2 "1|2"
+to-model Data!$A$1:$B$2
+== a range of headers alone
+base Data
+data A1 "Product|Qty"
+to-model Data!$A$1:$B$1
+== a range with empty rows and columns
+base Data
+data A1 "Product||Qty" "Pens||12" "||" "Ink||7"
+to-model Data!$A$1:$D$8
+== a table without rows
+base Data
+data A1 "Product|Qty"
+table A1:B1 Sales
+to-model Sales
+== a table without headers
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+no-headers Sales
+to-model Sales
+== an empty range
+base Data
+to-model Data!$B$2:$C$4
+== a whole sheet of a table with totals
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+totals Sales
+to-model Sales
+== a table with filtered rows
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+table-filter Sales Product Ink
+to-model Sales
+== out of the model
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Product]
+measure Products Total "SUM(Sales[Qty])"
+measure Sales Colors "COUNTROWS(Products)"
+out-of-model Sales
+== the last table out of the model
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+out-of-model Sales
+== a range out of the model
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+to-model Data!$A$1:$B$3
+to-model Data!$E$1:$F$3
+out-of-model Bereich
+== other values
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales Total "SUM(Sales[Qty])"
+set B2 13
+set A3 "Tape"
+refresh-model Sales
+== other values without a refresh
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+set B2 13
+== a refresh of all
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Sales
+to-model Sales
+to-model Data!$E$1:$F$3
+set B2 13
+set F2 "Green"
+refresh-model
+== more rows and columns
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+table-resize Sales A1:C5
+set A4 "Tape"
+set B4 1
+set C1 "Price"
+set C2 1.25
+refresh-model Sales
+== a column renamed
+base Data
+data A1 "Product|Qty|Color" "Pens|12|Blue" "Ink|7|Red"
+table A1:C3 Sales
+to-model Sales
+measure Sales Total "SUM(Sales[Qty])"
+set B1 "Pieces"
+refresh-model Sales
+== a column taken out
+base Data
+data A1 "Product|Qty|Color" "Pens|12|Blue" "Ink|7|Red"
+table A1:C3 Sales
+to-model Sales
+delete-columns 2 1
+refresh-model Sales
+== columns in another order
+base Data
+data A1 "Product|Qty|Color" "Pens|12|Blue" "Ink|7|Red"
+table A1:C3 Sales
+to-model Sales
+data A1 "Color|Product|Qty" "Blue|Pens|12" "Red|Ink|7"
+refresh-model Sales
+== a column in between
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+insert-columns 2 1
+data B1 "Color" "Blue" "Red"
+refresh-model Sales
+== a column renamed and moved
+base Data
+data A1 "Key|Qty|Color" "1|12|Blue" "2|7|Red"
+data E1 "Key|Name" "1|Pens" "2|Ink"
+table A1:C3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+data A1 "Color|Number|Qty" "Blue|1|12" "Red|2|7"
+refresh-model Sales
+== two columns renamed
+base Data
+data A1 "Key|Qty|Color" "1|12|Blue" "2|7|Red"
+data E1 "Key|Name" "1|Pens" "2|Ink"
+table A1:C3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+data A1 "Number|Pieces"
+refresh-model Sales
+== two columns renamed and in another order
+base Data
+data A1 "Key|Qty|Color" "1|12|Blue" "2|7|Red"
+data E1 "Key|Name" "1|Pens" "2|Ink"
+table A1:C3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+data A1 "Pieces|Number" "12|1" "7|2"
+refresh-model Sales
+== a column renamed and one put before it
+base Data
+data A1 "Key|Qty" "1|12" "2|7"
+data E1 "Key|Name" "1|Pens" "2|Ink"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+table-resize Sales A1:C3
+data A1 "New|Number|Qty" "1|1|12" "1|2|7"
+refresh-model Sales
+== a key taken out
+base Data
+data A1 "Qty|Key" "12|1" "7|2"
+data E1 "Key|Name" "1|Pens" "2|Ink"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+table-resize Sales A1:A3
+refresh-model Sales
+== a key taken out before others
+base Data
+data A1 "Key|Qty|Color" "1|12|Blue" "2|7|Red"
+data E1 "Key|Name" "1|Pens" "2|Ink"
+table A1:C3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+data A1 "Qty|Color|Tint" "12|Blue|x" "7|Red|y"
+refresh-model Sales
+== a key renamed and of another type
+base Data
+data A1 "Key|Qty" "1|12" "2|7"
+data E1 "Key|Name" "1|Pens" "2|Ink"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+data A1 "Number" "a" "b"
+refresh-model Sales
+== a column named like a measure
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales Total "SUM(Sales[Qty])"
+table-resize Sales A1:C3
+data C1 "Total" "1" "2"
+refresh-model Sales
+== a column renamed as a measure is
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales Total "COUNTROWS(Sales)"
+set B1 "total"
+refresh-model
+== another type
+base Data
+data A1 "Product|Qty|Price" "Pens|12|1" "Ink|7|2"
+table A1:C3 Sales
+to-model Sales
+measure Sales Total "SUM(Sales[Qty])"
+set B2 "none"
+set C2 1.5
+refresh-model Sales
+== a table with another name
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+table-name Sales Orders
+set B2 13
+refresh-model
+== a table made a range
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+table-range Sales
+set B2 13
+refresh-model
+== a table that is gone refreshed alone
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+table-delete Sales
+refresh-model Sales
+== a table deleted beside another
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Product|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+table-delete Products
+set B2 13
+refresh-model
+== a table deleted
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+table-delete Sales
+refresh-model
+== rows and columns put in before a range
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+to-model Data!$A$1:$B$3
+insert-rows 1 2
+insert-columns 1 1
+set C4 13
+refresh-model
+== rows put into a range
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+to-model Data!$A$1:$B$3
+insert-rows 3 1
+set A3 "Tape"
+refresh-model
+== a range's sheet renamed
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+to-model Data!$A$1:$B$3
+rename-sheet "New name"
+set B2 13
+refresh-model
+== a range's rows deleted
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7" "Tape|1"
+to-model Data!$A$1:$B$4
+delete-rows 3 1
+refresh-model
+== a range deleted
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+to-model Data!$A$1:$B$3
+delete-rows 1 3
+refresh-model
+== a range's sheet deleted
+base Data Other
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+to-model Data!$A$1:$B$3
+sheet Other
+delete-sheet Data
+refresh-model
+== a table's sheet copied
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+copy-sheet Copy
+== a range's sheet copied
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+to-model Data!$A$1:$B$3
+copy-sheet Copy
+== relationships
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7" "Pens|1"
+data E1 "Name|Color" "Pens|Blue" "Ink|Red"
+data H1 "Color|Tint" "Blue|1" "Red|2"
+table A1:B4 Sales
+table E1:F3 Products
+table H1:I3 Colors
+to-model Sales
+to-model Products
+to-model Colors
+relate Sales[Product] Products[Name]
+relate Products[Color] Colors[Color]
+== a relationship the wrong way round
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7" "Pens|1"
+data E1 "Name|Color" "Pens|Blue" "Ink|Red"
+table A1:B4 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Products[Name] Sales[Product]
+== a relationship of columns with values twice
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7" "Pens|1"
+data E1 "Name|Color" "Pens|Blue" "Ink|Red" "Ink|Black"
+table A1:B4 Sales
+table E1:F4 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Name]
+== a relationship with a blank key
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7" "|1"
+data E1 "Name|Color" "Pens|Blue" "|Red"
+table A1:B4 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Name]
+== a relationship with several blank keys
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7" "|1"
+data E1 "Name|Color" "Pens|Blue" "|Red" "|Green"
+table A1:B4 Sales
+table E1:F4 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Name]
+== a relationship of keys that differ in case
+base Data
+data A1 "Product|Qty" "Pens|12" "pens|7"
+data E1 "Name|Color" "pens|Blue" "PENS|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Name]
+== a relationship of other types
+base Data
+data A1 "Key|Qty" "1|12" "2|7"
+data E1 "Key|Color" "a|Blue" "b|Red"
+data H1 "Key|Tint" "1.5|1" "2|2"
+table A1:B3 Sales
+table E1:F3 Products
+table H1:I3 Colors
+to-model Sales
+to-model Products
+to-model Colors
+relate Sales[Key] Products[Key]
+relate Sales[Key] Colors[Key]
+== a second relationship
+base Data
+data A1 "Ordered|Shipped|Qty" "1|2|12" "2|2|7"
+data E1 "Day|Name" "1|One" "2|Two"
+table A1:C3 Sales
+table E1:F3 Days
+to-model Sales
+to-model Days
+relate Sales[Ordered] Days[Day]
+relate Sales[Shipped] Days[Day]
+relation-active Sales[Shipped] Days[Day] 1
+== a second relationship beside one that sleeps
+base Data
+data A1 "Ordered|Shipped|Qty" "1|2|12" "2|2|7"
+data E1 "Day|Name" "1|One" "2|Two"
+table A1:C3 Sales
+table E1:F3 Days
+to-model Sales
+to-model Days
+relate Sales[Ordered] Days[Day] inactive
+relate Sales[Shipped] Days[Day]
+relation-active Sales[Ordered] Days[Day] 1
+== two relationships that sleep
+base Data
+data A1 "Ordered|Shipped|Qty" "1|2|12" "2|2|7"
+data E1 "Day|Name" "1|One" "2|Two"
+table A1:C3 Sales
+table E1:F3 Days
+to-model Sales
+to-model Days
+relate Sales[Ordered] Days[Day] inactive
+relate Sales[Shipped] Days[Day] inactive
+relation-active Sales[Ordered] Days[Day] 1
+unrelate Sales[Shipped] Days[Day]
+== tables that share two others
+base Data
+data A1 "Day|Product" "1|1" "2|2"
+data D1 "Day|Product" "1|1" "2|2"
+data G1 "Key|Name" "1|One" "2|Two"
+data J1 "Key|Name" "1|One" "2|Two"
+table A1:B3 Sales
+table D1:E3 Orders
+table G1:H3 Days
+table J1:K3 Products
+to-model Sales
+to-model Orders
+to-model Days
+to-model Products
+relate Sales[Day] Days[Key]
+relate Sales[Product] Products[Key]
+relate Orders[Day] Days[Key]
+relate Orders[Product] Products[Key]
+== two ways over two tables
+base Data
+data A1 "A|B" "1|1" "2|2"
+data D1 "Key|Next" "1|1" "2|2"
+data G1 "Key|Next" "1|1" "2|2"
+data J1 "Key|Name" "1|One" "2|Two"
+table A1:B3 Sales
+table D1:E3 Left
+table G1:H3 Right
+table J1:K3 End
+to-model Sales
+to-model Left
+to-model Right
+to-model End
+relate Sales[A] Left[Key]
+relate Sales[B] Right[Key]
+relate Left[Next] End[Key]
+relate Right[Next] End[Key]
+== the same relationship twice
+base Data
+data A1 "Ordered|Qty" "1|12" "2|7"
+data E1 "Day|Name" "1|One" "2|Two"
+table A1:B3 Sales
+table E1:F3 Days
+to-model Sales
+to-model Days
+relate Sales[Ordered] Days[Day]
+relate Sales[Ordered] Days[Day]
+== a relationship within a table
+base Data
+data A1 "Key|Parent" "1|2" "2|2"
+table A1:B3 Tree
+to-model Tree
+relate Tree[Parent] Tree[Key]
+== relationships in a circle
+base Data
+data A1 "A|B" "1|2" "2|1"
+data D1 "A|B" "1|2" "2|1"
+data G1 "A|B" "1|2" "2|1"
+table A1:B3 One
+table D1:E3 Two
+table G1:H3 Three
+to-model One
+to-model Two
+to-model Three
+relate One[A] Two[A]
+relate Two[B] Three[B]
+relate Three[A] One[B]
+== relationships in a circle that sleep
+base Data
+data A1 "A|B" "1|2" "2|1"
+data D1 "A|B" "1|2" "2|1"
+data G1 "A|B" "1|2" "2|1"
+table A1:B3 One
+table D1:E3 Two
+table G1:H3 Three
+to-model One
+to-model Two
+to-model Three
+relate One[A] Two[A]
+relate Two[B] Three[B] inactive
+relate Three[A] One[B]
+relation-active Two[B] Three[B] 1
+== two ways between tables
+base Data
+data A1 "A|B" "1|2" "2|1"
+data D1 "A|B" "1|2" "2|1"
+data G1 "A|B" "1|2" "2|1"
+table A1:B3 One
+table D1:E3 Two
+table G1:H3 Three
+to-model One
+to-model Two
+to-model Three
+relate One[A] Two[A]
+relate Two[B] Three[B]
+relate One[B] Three[A]
+== the way between tables made free and closed again
+base Data
+data A1 "A|B" "1|2" "2|1"
+data D1 "A|B" "1|2" "2|1"
+data G1 "A|B" "1|2" "2|1"
+table A1:B3 One
+table D1:E3 Two
+table G1:H3 Three
+to-model One
+to-model Two
+to-model Three
+relate One[A] Two[A] inactive
+relate Two[B] Three[B]
+relate One[B] Three[A]
+relation-active One[A] Two[A] 1
+relation-active One[B] Three[A] 0
+relation-active One[A] Two[A] 1
+unrelate Two[B] Three[B]
+relation-active One[B] Three[A] 1
+== values twice in a key after a refresh
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Name|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Name]
+set E3 "Pens"
+set F3 "Green"
+refresh-model Products
+== values twice in a key after a refresh of all
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Name|Color" "Pens|Blue" "Ink|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Name]
+set B2 13
+set E3 "Pens"
+refresh-model
+== a blank in a key after a refresh
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+data E1 "Name|Color" "Pens|Blue" "Ink|Red" "Tape|Grey"
+table A1:B3 Sales
+table E1:F4 Products
+to-model Sales
+to-model Products
+relate Sales[Product] Products[Name]
+empty E3:E4
+refresh-model
+== another type of a key after a refresh
+base Data
+data A1 "Key|Qty" "1|12" "2|7"
+data E1 "Key|Color" "1|Blue" "2|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+set E3 "two"
+refresh-model
+== a key's column gone after a refresh
+base Data
+data A1 "Key|Qty" "1|12" "2|7"
+data E1 "Key|Color" "1|Blue" "2|Red"
+table A1:B3 Sales
+table E1:F3 Products
+to-model Sales
+to-model Products
+relate Sales[Key] Products[Key]
+set E1 "Number"
+refresh-model
+== measures
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales Total "SUM(Sales[Qty])" about="All of it"
+measure Sales Twice "[Total]*2"
+measure Sales total "1"
+measure Sales Qty "1"
+measure Sales product "1"
+measure-formula Total "SUMX(Sales,Sales[Qty]*10)"
+== a measure renamed
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales Total "SUM(Sales[Qty])"
+measure Sales Twice "[Total]*2+Sales[Total]+LEN(""[Total]"")"
+measure-name Total "All of it"
+measure-name Twice Qty
+measure-name Twice "All of it"
+== a measure deleted
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales Total "SUM(Sales[Qty])"
+measure Sales Twice "[Total]*2"
+measure-delete Total
+== names of measures
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales "a[b]c" "1"
+measure Sales " around " "2"
+measure Sales "a.b,c;d'e""f" "3"
+measure Sales "Sales" "4"
+measure Sales "" "5"
+measure Sales "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789" "6"
+measure Sales "two\nlines" "7"
+== formulas of measures
+base Data
+data A1 "Product|Qty" "Pens|12" "Ink|7"
+table A1:B3 Sales
+to-model Sales
+measure Sales One "SUM("
+measure Sales Two "SUM(Sales[Nothing])"
+measure Sales Three "[Three]+1"
+measure Sales Four ""
+measure Sales Five "=SUM(Sales[Qty])"
+measure Sales Six "Sales[Qty]"
+measure Sales Seven "NOTHING(1)"
+measure Sales Eight "1+""a"""
+measure Sales Nine " SUM( Sales[Qty] ) "
