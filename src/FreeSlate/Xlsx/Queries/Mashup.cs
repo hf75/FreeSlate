@@ -391,6 +391,18 @@ sealed class MashupMetadata
         ItemOf(query)?.Remove();
     }
 
+    /// <summary>Gives another query what is said of one, its steps included.</summary>
+    public void Copy(string query, string name)
+    {
+        Remove(name);
+        foreach (var item in new[] { ItemOf(query) }.OfType<XElement>().Concat(StepsOf(query)).ToList())
+        {
+            var copy = new XElement(item);
+            copy.Element(Main + "ItemLocation")!.SetElementValue(Main + "ItemPath", Names(item) is [_, _, var step] ? Path(name) + "/" + step : Path(name));
+            Items.Add(copy);
+        }
+    }
+
     public void Rename(string query, string name)
     {
         foreach (var step in StepsOf(query).ToList())

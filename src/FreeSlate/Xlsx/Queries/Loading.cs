@@ -39,7 +39,7 @@ static class Loading
             return ModelLoading.Load(query, fetched);
         RefreshResult? result = null;
         // Each table has a connection of its own: two of them on one are refreshed as one (measured: only the first is filled).
-        book.AllOrNothing(() => result = Put(book, () => Connection(query) is { Used: false } free ? free : Added(query), fetched, place, TableName(book, query.Name), pane: true));
+        book.AllOrNothing(() => result = Put(book, () => Connection(query) is { Used: false } free ? free : book.Connections.AddFor(query), fetched, place, TableName(book, query.Name), pane: true));
         return result!;
     }
 
@@ -71,15 +71,6 @@ static class Loading
         return all.Find(c => !c.Used) ?? all.FirstOrDefault();
     }
 
-    /// <summary>Makes the connection a query loads through, as Excel names and describes it.</summary>
-    static WorkbookConnection Added(Query query)
-    {
-        var connections = query.Workbook.Connections;
-        var made = connections.Add(connections.QueryName(query.Name), ConnectionKind.OleDb, ConnectionWords.OfQuery(query.Name), ConnectionWords.CommandOf(query.Name), CommandKind.Sql,
-            connections.QueryDescription(query.Name));
-        made.KeepOpen = true;
-        return made;
-    }
 
     static RefreshResult Put(Workbook book, Func<WorkbookConnection> through, Fetched fetched, LoadPlace place, string name, bool pane)
     {
@@ -110,7 +101,7 @@ static class Loading
                 table.StyleName = TableStyle;
                 filled = book.QueryTableParts.Add(table.Part, QueryTables.FreeName(sheet), connection, headers: true, pane);
                 place.Settings?.Invoke(filled);
-                cut = TableEditor.Refresh(filled, Rows(fetched), fetched.Before, first: true);
+                cut = Refreshing.Put(filled, fetched, null, first: true);
                 Refreshing.Told(fetched, filled, cut);
                 break;
         }
@@ -158,7 +149,7 @@ static class Loading
         var book = query.Workbook;
         var connections = book.Connections.Where(c => c.QueryName == query.Name).ToList();
         if (connections.Count == 0)
-            Added(query);
+            book.Connections.AddFor(query);
         foreach (var place in book.QueryTableParts.All.Where(q => connections.Exists(c => c.Id == q.ConnectionId)).ToList())
         {
             var (sheet, range) = (place.Sheet, place.Range);

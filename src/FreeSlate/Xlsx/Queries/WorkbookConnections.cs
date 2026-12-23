@@ -166,6 +166,35 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
         return Find(id)!;
     }
 
+    /// <summary>Makes the connection a query loads through, as Excel names and describes it.</summary>
+    internal WorkbookConnection AddFor(Query query)
+    {
+        var made = Add(QueryName(query.Name), ConnectionKind.OleDb, ConnectionWords.OfQuery(query.Name), ConnectionWords.CommandOf(query.Name), CommandKind.Sql, QueryDescription(query.Name));
+        made.KeepOpen = true;
+        return made;
+    }
+
+    /// <summary>
+    /// The connection for the copy of a table: that of the query's copy (measured), or else one that says what the table's says
+    /// under a name of its own.
+    /// </summary>
+    internal WorkbookConnection Copy(WorkbookConnection connection, Query? query)
+    {
+        if (query != null)
+        {
+            var made = AddFor(query);
+            made.Refreshed(place: true);
+            return made;
+        }
+        var (id, name) = (All.Select(c => c.Id).DefaultIfEmpty(0).Max() + 1, Free(connection.Name));
+        var said = new XElement(connection.Now);
+        said.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
+        said.SetAttributeValue("id", id);
+        said.SetAttributeValue("name", XString.Encode(name));
+        Change(root => root.Add(said));
+        return Find(id)!;
+    }
+
     /// <summary>A name no other connection has: the one given, or with the smallest number behind it that makes it one of its own (measured: "ole" beside "Ole" and "Ole1" is "ole2").</summary>
     internal string Free(string name)
     {

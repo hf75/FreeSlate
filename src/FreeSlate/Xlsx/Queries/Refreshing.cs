@@ -42,7 +42,7 @@ static class Refreshing
     /// <summary>Fills the records of pivot tables, and lays the tables out anew.</summary>
     static RefreshResult Fill(PivotCache cache, Fetched fetched) => Do(fetched, null, cache, () =>
     {
-        cache.Refresh(Rows(fetched));
+        cache.Refill(Rows(fetched));
         Told(fetched, cache);
         return false;
     });
@@ -71,8 +71,9 @@ static class Refreshing
 
     /// <summary>Writes the rows into their cells.</summary>
     /// <param name="at">Where a range begins that is filled for the first time.</param>
-    public static bool Put(QueryTable place, Fetched fetched, CellRef? at) =>
-        place.Table != null ? TableEditor.Refresh(place, Rows(fetched), fetched.Before) : RangeFill.Refresh(place, fetched.Lines ?? new RowSource(fetched.Cells!), at);
+    /// <param name="first">Whether a table is filled for the first time.</param>
+    public static bool Put(QueryTable place, Fetched fetched, CellRef? at, bool first = false) => place.Workbook.QueryTableParts.Hold(place, () =>
+        place.Table != null ? TableEditor.Refresh(place, Rows(fetched), fetched.Before, first) : RangeFill.Refresh(place, fetched.Lines ?? new RowSource(fetched.Cells!), at));
 
     /// <summary>Has the connection and the query know what became of the rows.</summary>
     public static void Told(Fetched fetched, QueryTable place, bool cut)

@@ -459,6 +459,8 @@ static partial class RangeEditor
         Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
         Overwrite(sheet, range, what);
         if (what != CellClear.Formats)
+            sheet.Workbook.QueryTableParts.Emptied(sheet, range);
+        if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);
     }
@@ -1185,6 +1187,7 @@ static partial class RangeEditor
         var package = book.Package;
         var names = tables.ToDictionary(t => t.Old, t => t.Name, StringComparer.OrdinalIgnoreCase);
         var renamer = new Relocation { Tables = names };
+        var made = new List<string>();
         foreach (var (table, _, name, id) in tables)
         {
             var document = package.ReadXml(table.Part!);
@@ -1212,8 +1215,14 @@ static partial class RangeEditor
             var relationship = SheetParts.Add(package, target.Part, part, PackageParts.Bytes(document), TableType, TableContentType);
             AddTablePart(target, relationship);
             book.NewTable(part);
+            made.Add(part);
         }
         book.TablesChanged();
+        for (var i = 0; i < made.Count; i++)
+        {
+            if (Array.Find(book.QueryTableParts.All, q => ReferenceEquals(q.Table, tables[i].Table)) is { } query)
+                book.QueryTableParts.Copied(query, made[i], target);
+        }
     }
 
     /// <summary>Lists a table part among the sheet's tables.</summary>

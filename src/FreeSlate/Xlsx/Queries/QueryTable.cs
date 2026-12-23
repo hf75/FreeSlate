@@ -110,16 +110,23 @@ public sealed partial class QueryTable
         get => Table?.ShowHeaders ?? Flag("headers", true);
         set
         {
+            // A plain range learns of it by the next refresh.
             if (Table is { } table)
                 table.ShowHeaders = value;
-            Change(root =>
-            {
-                root.SetAttributeValue("headers", value ? null : "0");
-                // What the last refresh left at the head of the cells: a plain range learns of it only by the next one.
-                if (Table != null)
-                    root.Element(root.Name.Namespace + "queryTableRefresh")?.SetAttributeValue("headersInLastRefresh", value ? null : "0");
-            });
+            else
+                SetFlag("headers", value, true);
         }
+    }
+
+    /// <summary>What the part says of the headers.</summary>
+    internal bool HeadersSaid
+    {
+        get => Flag("headers", true);
+        set => Change(root =>
+        {
+            root.SetAttributeValue("headers", value ? null : "0");
+            root.Element(root.Name.Namespace + "queryTableRefresh")?.SetAttributeValue("headersInLastRefresh", value ? null : "0");
+        });
     }
 
     /// <summary>Whether the headers are bold where cells do not keep their formats: the format of old for tables from outside has them so.</summary>
@@ -229,7 +236,8 @@ public sealed partial class QueryTable
             Workbook.Names.Remove(cells, Sheet);
             if (Table is { } table)
                 QueryFields.Unlink(table);
-            connection?.Unused();
+            if (connection != null)
+                QueryTables.Left(connection);
             Workbook.Edited();
         });
     }

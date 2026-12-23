@@ -11,15 +11,15 @@ namespace FreeSlate.Xlsx.Queries;
 /// The places of a workbook that are filled from outside, by the parts that describe them: one a table names (Excel since
 /// 2007) or one the sheet names itself, whose cells a defined name of the sheet holds (ExternalData_1).
 /// </summary>
-sealed class QueryTables(Workbook book)
+sealed partial class QueryTables(Workbook book)
 {
     internal const string RelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/queryTable",
         ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.queryTable+xml";
 
     readonly Dictionary<string, QueryTable> known = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The package's changes and the list of sheets when the parts were looked for: looked for again only once those changed.</summary>
-    (object? Changes, int Sheets) seen = (null, -1);
+    /// <summary>The package's changes, the list of sheets and the tables when the parts were looked for: looked for again only once those changed.</summary>
+    (object? Changes, int Sheets, Tables? Tables) seen = (null, -1, null);
 
     QueryTable[] list = [];
 
@@ -28,7 +28,7 @@ sealed class QueryTables(Workbook book)
         get
         {
             var package = book.Package;
-            if (seen.Changes is { } changes && ReferenceEquals(changes, package.Changes) && seen.Sheets == book.SheetsVersion)
+            if (seen.Changes is { } changes && ReferenceEquals(changes, package.Changes) && seen.Sheets == book.SheetsVersion && ReferenceEquals(seen.Tables, book.Tables))
                 return list;
             var made = new List<QueryTable>();
             var gone = new HashSet<QueryTable>(known.Values);
@@ -42,7 +42,7 @@ sealed class QueryTables(Workbook book)
             }
             foreach (var one in gone)
                 one.Gone();
-            seen = (package.Changes, book.SheetsVersion);
+            seen = (package.Changes, book.SheetsVersion, book.Tables);
             return list = [.. made];
 
             void Find(string source, Worksheet sheet, Table? table)

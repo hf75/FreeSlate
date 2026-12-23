@@ -76,7 +76,7 @@ public sealed partial class WorkbookConnection
     /// <summary>What the part says of the connection, as it was read last; null once it is gone.</summary>
     internal XElement? Element;
 
-    XElement Now
+    internal XElement Now
     {
         get
         {

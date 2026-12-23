@@ -194,7 +194,7 @@ public sealed partial class Workbook
                 other = true;
             }
             if (parts.Any(p => p.Contains("table", StringComparison.OrdinalIgnoreCase) || Package.ContentType(p).Contains("table+xml", StringComparison.OrdinalIgnoreCase)))
-                TablesChanged();
+                TablesChanged(restored: true);
         }
         if (kept is not { } now || !ReferenceEquals(now.Root, state.Root))
         {
@@ -213,7 +213,7 @@ public sealed partial class Workbook
                 sheets.Add(sheet);
             }
             SheetsVersion++;
-            TablesChanged();
+            TablesChanged(restored: true);
             other = true;
         }
         (sheetEntries, activeSheet) = (state.Entries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), state.Active);

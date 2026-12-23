@@ -76,6 +76,7 @@ public sealed partial class Workbook
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         var module = SoundMacros == null ? null : sheet.Module;
         LoadAll();
+        var filling = QueryTableParts.Filling(sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
         var rewriter = new SheetRewriter(change);
         SheetEdits.Sheets(this, sheets.Where(s => s != sheet), rewriter);
@@ -93,6 +94,7 @@ public sealed partial class Workbook
         if (change.Tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        Xlsx.Queries.QueryTables.Left(filling);
     }
 
     /// <summary>
@@ -233,6 +235,7 @@ public sealed partial class Workbook
         if (tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        QueryTableParts.Copied(copy);
         return copy;
     }
 

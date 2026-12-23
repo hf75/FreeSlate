@@ -44,8 +44,12 @@ static class RangeFill
         else
             old = query.Range ?? throw new InvalidOperationException($"The cells {query.Name} filled are not known any more: the name for them is gone.");
 
-        var fields = QueryFields.Read(query);
-        var byName = at == null && source.Names != null && query.KeepColumns && fields.List.Exists(f => f.Bound);
+        var (fields, keep) = (QueryFields.Read(query), query.KeepColumns);
+        // The formulas beside the range have fields too, which are asked for anew each time.
+        var beside = fields.List.FindLastIndex(f => !f.Formulas || f.Filled) + 1;
+        var own = fields.List[beside..].ConvertAll(f => f.Id);
+        fields.List.RemoveRange(beside, own.Count);
+        var byName = at == null && source.Names != null && keep && fields.List.Exists(f => f.Bound);
         var (columns, first) = byName ? ByName(query, source, old, fields, numbers) : ByPlace(query, source, old, numbers, at != null);
         var (left, right) = (columns.FindIndex(c => c.Filled), columns.FindLastIndex(c => c.Filled));
         var range = new RangeRef(old.Row, first + left, old.LastRow, first + right);
@@ -53,10 +57,10 @@ static class RangeFill
         var count = Math.Min(source.Rows, Grid.Rows - old.Row - heads);
         var formulas = query.FillFormulas ? Beside(sheet, range, heads) : 0;
         range = Lines(query, range, heads + Math.Max(count, 1), at != null);
-        Write(query, source, range, columns, first, heads, count);
+        Write(query, source, range, columns, first, heads, count, at != null);
         if (formulas > 0)
             GoOn(sheet, range, formulas, heads, old.LastRow);
-        Describe(query, source, columns, fields, byName, formulas);
+        Describe(query, source, columns, fields, byName, keep, own, formulas);
         query.Cells(range, hidden: false);
         if (query.FitColumns)
         {
@@ -245,7 +249,8 @@ static class RangeFill
 
     /// <summary>Writes the names and the rows into the columns the source fills.</summary>
     /// <param name="first">The sheet's column of the first of the columns.</param>
-    static void Write(QueryTable query, RangeSource source, RangeRef range, List<Line> columns, int first, int heads, int count)
+    /// <param name="made">Whether the range is filled for the first time: only then are the names bold.</param>
+    static void Write(QueryTable query, RangeSource source, RangeRef range, List<Line> columns, int first, int heads, int count, bool made)
     {
         var (sheet, styles) = (query.Sheet, query.Sheet.Workbook.Styles);
         var whole = !columns.Exists(c => !c.Filled) && !columns.Where((c, i) => c.Source >= 0 && c.Source != i - columns.TakeWhile(l => l.Source < 0).Count()).Any();
@@ -260,7 +265,7 @@ static class RangeFill
                 continue;
             if (columns[i].Name is { } name)
                 sheet.PutValue(range.Row, first + i, CellValue.From(name));
-            if (query.BoldHeaders && (!keep || columns[i].Id == 0 && !query.KeepColumns))
+            if (query.BoldHeaders && (!keep || made))
                 Look(sheet, range.Row, first + i, styles.EnsureChanged(sheet.FormatIndex(range.Row, first + i), new FormatChange { Bold = true }));
         }
         var data = range.Row + heads;
@@ -313,22 +318,23 @@ static class RangeFill
     // ---------------------------------------------------------------- the part
 
     /// <summary>Writes down what fills the columns. Those not known again by their names are numbered anew each time; a text file and a page have none.</summary>
-    static void Describe(QueryTable query, RangeSource source, List<Line> columns, QueryFields fields, bool byName, int formulas)
+    /// <param name="keep">Whether the columns are to be known again by their names from now on.</param>
+    /// <param name="own">The numbers of the columns of formulas beside the range at the last refresh.</param>
+    static void Describe(QueryTable query, RangeSource source, List<Line> columns, QueryFields fields, bool byName, bool keep, List<int> own, int formulas)
     {
         if (source.Names == null)
             return;
         var next = byName ? fields.List.Select(f => f.Id + 1).Append(fields.Next).Max() : 1;
-        var made = columns.Select(c => new QueryField(byName && c.Id > 0 ? c.Id : next++, c.Name, 0, c.Numbers)).ToList();
+        var made = columns.Select(c => new QueryField(byName && c.Id > 0 ? c.Id : next++, c.Name, 0, c.Numbers) { Formulas = !c.Filled }).ToList();
         for (var i = 0; i < formulas; i++)
-            made.Add(new QueryField(next++, null, 0) { Formulas = true });
+            made.Add(new QueryField(byName && i < own.Count ? own[i] : next++, null, 0) { Formulas = true });
         new QueryFields { List = made, Next = next }.Write(query);
         query.Change(root =>
         {
             root.SetAttributeValue("headers", query.Headers ? null : "0");
             var refresh = root.Element(root.Name.Namespace + "queryTableRefresh")!;
             refresh.SetAttributeValue("headersInLastRefresh", query.Headers ? null : "0");
-            if (!query.KeepColumns)
-                refresh.SetAttributeValue("preserveSortFilterLayout", "0");
+            refresh.SetAttributeValue("preserveSortFilterLayout", keep ? null : "0");
         });
     }
 }

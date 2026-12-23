@@ -22,6 +22,7 @@ static class CellEditor
         foreach (var each in book.Sheets)
             each.Load();
         Refusals.Check(edit);
+        book.QueryTableParts.Edited(edit);
 
         var drawings = DrawingEdits.Before(edit);
         var rewriter = new ReferenceRewriter(book, edit) { Tables = TableEdits.Lost(edit) };

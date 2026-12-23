@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text;
 using FreeSlate.Mashup;
 using FreeSlate.Xlsx.Editing;
@@ -194,6 +195,33 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
             data.SetSteps(name, StepsOf(formula));
         });
         return this[name]!;
+    }
+
+    /// <summary>
+    /// Copies a query for the copy of its table: it gets the name with the next number that is free behind it in brackets
+    /// (measured by copying a sheet and a range: Sales, Sales (2), Sales (3)), and says what the query said of its last load.
+    /// </summary>
+    /// <param name="table">The name of the table it loads into.</param>
+    internal Query Copy(Query query, string table)
+    {
+        var (name, stem) = (query.Name, query.Name);
+        if (stem[^1] == ')' && stem.LastIndexOf(" (", StringComparison.Ordinal) is > 0 and var open && int.TryParse(stem.AsSpan(open + 2, stem.Length - open - 3), NumberStyles.None, CultureInfo.InvariantCulture, out _))
+            stem = stem[..open];
+        var free = stem;
+        for (var n = 2; free == stem || Array.Exists(All, q => string.Equals(q.Known, free, StringComparison.OrdinalIgnoreCase)); n++)
+            free = $"{stem} ({n.ToString(CultureInfo.InvariantCulture)})";
+        Change(mashup =>
+        {
+            var member = mashup.Section.Find(name);
+            mashup.Section = mashup.Section.Add(free, mashup.Section.Formula(member), mashup.Section.Description(member));
+            var data = mashup.Metadata;
+            data.Copy(name, free);
+            data.SetText(free, "QueryID", Guid.NewGuid().ToString());
+            data.SetFlag(free, "FillEnabled", true);
+            data.SetText(free, "FillObjectType", "Table");
+            data.SetText(free, "FillTarget", table);
+        });
+        return this[free]!;
     }
 
     internal static IEnumerable<string> StepsOf(string formula) => MLet.Read(formula)?.Steps.Select(s => s.Name.Value) ?? [];

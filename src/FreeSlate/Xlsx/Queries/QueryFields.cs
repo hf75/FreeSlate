@@ -30,6 +30,9 @@ sealed class QueryFields
     /// <summary>The number the next column gets.</summary>
     public int Next { get; init; } = 1;
 
+    /// <summary>The source's columns the user has taken out now; the part lists them with those of before.</summary>
+    public List<string> Deleted { get; init; } = [];
+
     static int Number(XElement? element, string attribute, int missing) => int.TryParse((string?)element?.Attribute(attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : missing;
 
     public static QueryFields Read(QueryTable owner)
@@ -83,7 +86,8 @@ sealed class QueryFields
         if (refresh == null)
             root.AddFirst(refresh = new XElement(main + "queryTableRefresh"));
         refresh.SetAttributeValue("nextId", Next);
-        var (left, right) = (List.TakeWhile(f => !f.Filled).Count(), List.AsEnumerable().Reverse().TakeWhile(f => !f.Filled).Count());
+        // Only tables tell how many of the columns at either end are the user's own.
+        var (left, right) = owner.Table == null ? (0, 0) : (List.TakeWhile(f => !f.Filled).Count(), List.AsEnumerable().Reverse().TakeWhile(f => !f.Filled).Count());
         refresh.SetAttributeValue("unboundColumnsLeft", left == 0 || left == List.Count ? null : left);
         refresh.SetAttributeValue("unboundColumnsRight", right == 0 || left == List.Count ? null : right);
         var fields = new XElement(main + "queryTableFields", new XAttribute("count", List.Count),
@@ -93,6 +97,13 @@ sealed class QueryFields
             old.ReplaceWith(fields);
         else
             refresh.AddFirst(fields);
+        if (Deleted.Count == 0)
+            return;
+        var deleted = refresh.Element(main + "queryTableDeletedFields");
+        if (deleted == null)
+            refresh.Element(main + "queryTableFields")!.AddAfterSelf(deleted = new XElement(main + "queryTableDeletedFields"));
+        deleted.Add(Deleted.Select(name => new XElement(main + "deletedField", new XAttribute("name", RangeTables.Markup(name)))));
+        deleted.SetAttributeValue("count", deleted.Elements().Count());
     });
 
     /// <summary>Makes a table that was filled from outside an ordinary one (measured with ListObject.Unlink).</summary>
