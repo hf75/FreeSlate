@@ -4639,6 +4639,21 @@ areas:
           any size, and passes the mouse and the keys on; the macro waits meanwhile. Checked by the questions in
           questions/vba/vbaforms (3,618 of 3,637 answers as Excel gives them), by XlsxCheck dialogs (31 pictures
           of Excel's dialogs, mean difference 1.7 of 255, most of it the smoothing of letters) and small shown-dialogs.
+          What is drawn and what is fetched has its objects for macros in src/FreeSlate/Xlsx/Vba (Drawings, Charts,
+          Pivot, Queries): Shapes, Shape and ShapeRange with groups, freeforms and their nodes, connectors, callouts,
+          TextFrame, TextFrame2 and TextRange2, fills, lines, shadows and the other effects, pictures and theme
+          colors; the old collections (Buttons, CheckBoxes, DropDowns, TextBoxes, Pictures, DrawingObjects and their
+          like) and ControlFormat with form controls, OLEObjects with embedded files; ChartObjects, Shapes.AddChart2,
+          Charts and Chart with series, points, labels, trend lines, error bars, axes, titles, groups and ChartFormat;
+          PivotCaches, PivotTables, fields, items, filters, calculated fields and items, SlicerCaches, Slicers and
+          timelines; QueryTables, Connections, Queries and RefreshAll. A member that is not done raises error 445 with
+          its name, and XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (4,131
+          answers as Excel gives them, 502 otherwise, most of them for want of what Range and the language get from
+          other packages) and small "drawn by macros". The objects of charts follow the documentation and the engine's
+          own charts; Excel was not asked questions about them. A text file of a query table is read from the files the
+          host has for macros, any other source answers through Connections.Sources, and Chart.Export asks the host
+          (IExcelHost.DrawChart). Missing for macros: SmartArt, 3-D models, XML maps, the clipboard of objects,
+          controls and documents of other programs made anew, shapes inside charts, the parts of cubes.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
           of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
@@ -4655,6 +4670,12 @@ areas:
           AfterUpdate on a check box; the button Enter pushes gets the keys as by a click. A value goes to the cell of
           its control before BeforeUpdate is raised. Places are kept in hundredths of a millimeter and drawn at whole
           pixels.
+          The same member gives another error number through a variable As Object (5) than through one of its type
+          (-2147024809); objects of dialogs give the second both ways. Macros see the names of new objects in English
+          ("Rectangle 1") where the file has them in the user's language. QueryTables.Add makes a table that counts at
+          once and has no ResultRange before the first Refresh; deleting it takes the connection of its text file
+          along, and a connection that is deleted while a table uses it is counted no more. PivotTableWizard makes
+          tables of version 0, and no table can be older than its cache.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)
