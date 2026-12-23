@@ -98,7 +98,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
 
         // Macros.
         t.Get("HasVBProject As Boolean", o => o.Book.Macros != null);
-        t.Get("VBASigned As Boolean", o => o.Book.Macros?.IsSigned() == true);
+        t.Get("VBASigned As Boolean", o => o.Book.Macros is { Signatures.Count: > 0 });
         t.Get("VBProject As VBProject", o => o.Excel.ProjectOf(o.Book));
         foreach (var name in new[] { "OnSave", "OnSheetActivate", "OnSheetDeactivate" })
             t.Let(name + " As String", (o, a, value) => o.Excel.SetMacroFor(o.Origin, name, value.ToText(), o.Excel.BookOf(a.Caller)));

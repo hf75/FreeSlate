@@ -17,7 +17,7 @@ public sealed class MacroSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new[] { () => Begun(folder), Named, Followed, Undone, Told, Locked, Scripts, () => Exported(folder), Damaged, Signed })
+        foreach (var steps in new[] { () => Begun(folder), Named, Followed, Undone, Told, Locked, Scripts, () => Exported(folder), Damaged, () => Signed(folder) })
         {
             try
             {
@@ -376,31 +376,93 @@ public sealed class MacroSteps : SmallSteps
         }
     }
 
-    /// <summary>What a signed project's parts become: they stay with the project as it is and go when it changes.</summary>
-    void Signed()
+    /// <summary>Signatures: who signed, whether the project is the one that was signed, and that they stay with a project nobody changes and go with a change.</summary>
+    void Signed(string folder)
     {
         using var book = Workbook.Create();
-        book.AddMacros().Add(VbaModuleKind.Standard, "Module1", "Sub A()\r\nEnd Sub\r\n");
-        var file = new MemoryStream();
-        file.Write(book.ToArray());
-        using (var zip = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
-        {
-            Put(zip, "xl/_rels/vbaProject.bin.rels", "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" "
-                                                     + "Type=\"http://schemas.microsoft.com/office/2006/relationships/vbaProjectSignature\" Target=\"vbaProjectSignature.bin\"/></Relationships>");
-            Put(zip, "xl/vbaProjectSignature.bin", "no signature");
-        }
-        using var signed = Workbook.Open(file.ToArray());
-        signed.Sheets[0].SetValue(0, 0, 5);
-        Is("cells do not touch the signature", true, Workbook.Open(signed.ToArray()).ReadPart("/xl/vbaProjectSignature.bin") != null);
-        signed.Macros!["Module1"]!.Code = "";
-        Is("a change of the code drops it", (true, true), Workbook.Open(signed.ToArray()) is var changed ? (changed.ReadPart("/xl/vbaProjectSignature.bin") == null, changed.ReadPart("/xl/_rels/vbaProject.bin.rels") == null) : default);
-        signed.RemoveMacros();
-        Is("and so does taking the project out", false, Workbook.Open(signed.ToArray()).PartNames.Any(p => p.Contains("vba", StringComparison.OrdinalIgnoreCase)));
+        var project = book.AddMacros();
+        project.Add(VbaModuleKind.Standard, "Module1", "Sub A()\r\nEnd Sub\r\n").Member("A").Description = "does nothing";
+        project.Add(VbaModuleKind.Form, "Dialog").Form!.Add(VbaControlKind.Frame).Add(VbaControlKind.TextBox);
+        var file = book.ToArray();
+        var original = Project(file);
+        var signer = new ProjectSigner(ProjectSigner.Certificate("CN=A signer, O=Example"));
 
-        static void Put(ZipArchive zip, string name, string text)
+        using var signed = Workbook.Open(ProjectSigner.Attach(file, All(signer)));
+        Is("a signature of every kind", "Legacy: A signer|Agile: A signer|V3: A signer", string.Join('|', signed.Macros!.Signatures));
+        Is("the certificate", true, signed.Macros.Signatures[0].Certificate!.Bytes.Span.SequenceEqual(signer.Signer.RawData));
+        signed.Sheets[0].SetValue(0, 0, 5);
+        using (var again = Workbook.Open(signed.ToArray()))
+            Is("cells do not touch the signatures", (3, true), (again.Macros!.Signatures.Count, again.Macros.Signatures.All(s => s.Holds)));
+        signed.Macros["Module1"]!.Code = "Sub B()\r\nEnd Sub\r\n";
+        Is("a change of the code drops them", 0, signed.Macros.Signatures.Count);
+        Is("and their parts", false, Workbook.Open(signed.ToArray()).PartNames.Any(p => p.Contains("ignature", StringComparison.Ordinal) || p.EndsWith("vbaProject.bin.rels", StringComparison.Ordinal)));
+        signed.Macros["Module1"]!.Code = "Sub A()\r\nEnd Sub\r\n";
+        Is("the code as it was has them again", 3, signed.Macros.Signatures.Count);
+        signed.RemoveMacros();
+        Is("no parts are left without the project", false, Workbook.Open(signed.ToArray()).PartNames.Any(p => p.Contains("vba", StringComparison.OrdinalIgnoreCase)));
+
+        // Signed was the project as it is above; the file has another one: every kind of signature sees more of it.
+        Holding("another line of code", "", p => p["Module1"]!.Code = "Sub B()\r\nEnd Sub\r\n");
+        Holding("another control in the dialog", "Legacy", p => p["Dialog"]!.Form!.Add(VbaControlKind.Label));
+        Holding("another description of a procedure", "Legacy Agile", p => p["Module1"]!.Member("A").Description = "does something");
+        Holding("the same project", "Legacy Agile V3", p => { });
+
+        // Ways to sign, and signatures that are none.
+        var service = ProjectSigner.Certificate("CN=A clock", purpose: "1.3.6.1.5.5.7.3.8");
+        Is("a time stamp", signer.Time, One(signer with { Service = service }).Time);
+        Is("the newer kind of time stamp", signer.Time, One(signer with { Service = service, Token = true }).Time);
+        Is("none", null, One(signer).Time);
+        Is("a key on a curve", "Legacy: Curve", One(new ProjectSigner(ProjectSigner.Certificate("CN=Curve", curve: true))).ToString());
+        Is("something else is signed", "The macros were changed after they were signed.", One(signer with { Before = b => [.. b, 1] }).Findings.Single());
+        var broken = signer.Sign(VbaSignatureKind.Legacy, original);
+        broken[36 + BitConverter.ToInt32(broken) - 9] ^= 1;
+        Is("another signature than the key's", "The signature was not made with the certificate it has, or it was changed.", Of((VbaSignatureKind.Legacy, broken)).Findings.Single());
+        Is("no signature at all", "Legacy: , The signature is damaged.", Of((VbaSignatureKind.Legacy, new byte[100])).ToString());
+
+        // Old workbooks have the signature among their properties, documents and decks as workbooks do.
+        var path = Path.Combine(folder, "signed.xls");
+        using (var plain = Workbook.Create())
+            plain.Save(path);
+        var old = CompoundStorage.Read(File.ReadAllBytes(path));
+        old.Add(CompoundStorage.Read(original).As("_VBA_PROJECT_CUR"));
+        var values = new (uint Property, byte[] Value)[] { (0x18, Headed(VbaSignatureKind.Legacy)), (0x19, Headed(VbaSignatureKind.Agile)), (0x1E, Headed(VbaSignatureKind.V3)) };
+        var properties = new PropertySet(PropertySet.DocumentSummary);
+        properties.Values.AddRange(values.Select(v => (v.Property, (object)v.Value)));
+        old.Set(PropertySet.DocumentSummaryStream, PropertySet.Write(properties));
+        using (var opened = Workbook.Open(old.ToArray()))
         {
-            using var stream = zip.CreateEntry(name).Open();
-            stream.Write(Encoding.UTF8.GetBytes(text));
+            Is("a signed .xls", "Legacy: A signer|Agile: A signer|V3: A signer", string.Join('|', opened.Macros!.Signatures));
+            Is("saved as .xlsm", "Legacy: A signer|Agile: A signer|V3: A signer", string.Join('|', Workbook.Open(opened.ToArray()).Macros!.Signatures));
+            Is("and its properties again", string.Join('|', values.Select(v => $"{v.Property} {Convert.ToHexString(v.Value)}")), string.Join('|', opened.Macros.SignatureValues().Select(v => $"{v.Property} {Convert.ToHexString(v.Value)}")));
+        }
+        Is("its project alone", 3, VbaProject.Read(old.ToArray()).Signatures.Count(s => s.Holds));
+        using (var package = OpcPackage.Open(ProjectSigner.Attach(file, All(signer))))
+            Is("the project of a package", 3, VbaProject.Read(package)!.Signatures.Count);
+
+        (VbaSignatureKind, byte[])[] All(ProjectSigner how) => [.. Enum.GetValues<VbaSignatureKind>().Select(k => (k, how.Sign(k, original)))];
+
+        byte[] Headed(VbaSignatureKind kind) => (signer with { Headed = true }).Sign(kind, original);
+
+        VbaSignature One(ProjectSigner how) => Of((VbaSignatureKind.Legacy, how.Sign(VbaSignatureKind.Legacy, original)));
+
+        VbaSignature Of((VbaSignatureKind, byte[]) signature)
+        {
+            using var package = OpcPackage.Open(ProjectSigner.Attach(file, signature));
+            return VbaProject.Read(package)!.Signatures.Single();
+        }
+
+        void Holding(string what, string wanted, Action<VbaProject> change)
+        {
+            using var other = Workbook.Open(file);
+            change(other.Macros!);
+            using var opened = Workbook.Open(ProjectSigner.Attach(other.ToArray(), All(signer)));
+            Is(what, wanted, string.Join(' ', opened.Macros!.Signatures.Where(s => s.Holds).Select(s => s.Kind)));
+        }
+
+        static byte[] Project(byte[] file)
+        {
+            using var opened = Workbook.Open(file);
+            return opened.ReadPart("/xl/vbaProject.bin")!;
         }
     }
 }

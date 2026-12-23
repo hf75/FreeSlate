@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using FreeSlate.Opc;
 using FreeSlate.Vba;
+using FreeSlate.Vba.Forms;
 using FreeSlate.Vba.Storage;
 
 namespace XlsxCheck.Vba;
@@ -10,8 +11,8 @@ namespace XlsxCheck.Vba;
 /// <summary>
 /// The projects of all files of the machine's collections (workbooks of every kind, documents, decks) as the engine reads and
 /// writes them: one nobody changes byte for byte the same; its texts put together again from what the engine tells of them; a
-/// changed one read again as what it was with the change; and damaged ones, cut short or with bytes changed, refused or read, never
-/// more. Excel runs none of them.
+/// changed one read again as what it was with the change; its dialogs the same way; and damaged ones, cut short or with bytes changed,
+/// refused or read, never more. Excel runs none of them. The controls that stand on sheets, pages and slides go the same way.
 /// </summary>
 public sealed class VbaFilesCommand : ICheckCommand
 {
@@ -23,7 +24,8 @@ public sealed class VbaFilesCommand : ICheckCommand
     {
         var damage = options.Contains("--damage") && words.Count > 0 && int.TryParse(words[^1], out var times) ? times : 0;
         var filters = damage > 0 ? words[..^1] : words;
-        var (projects, whole, modules, packed, damaged, refused) = (0, 0, 0, 0, 0, 0);
+        var (projects, whole, modules, packed, dialogs, controls, damaged, refused) = (0, 0, 0, 0, 0, 0, 0, 0);
+        var (alone, broken, declined) = (0, 0, 0);
         var said = new List<string>();
         var lines = new object();
         Parallel.ForEach(Files(filters), new ParallelOptions { MaxDegreeOfParallelism = 4 }, file =>
@@ -31,13 +33,14 @@ public sealed class VbaFilesCommand : ICheckCommand
             foreach (var (name, bytes, compound) in Projects(file))
             {
                 var found = new List<string>();
-                var (count, same) = (0, 0);
+                var (count, same, forms, inside) = (0, 0, 0, 0);
                 var read = false;
                 try
                 {
                     var project = VbaProject.Read(bytes);
                     read = true;
                     (count, same) = Check(project, bytes, compound, found);
+                    (forms, inside) = Dialogs(bytes, found);
                 }
                 catch (InvalidDataException e)
                 {
@@ -54,15 +57,24 @@ public sealed class VbaFilesCommand : ICheckCommand
                     if (found.Count == 0)
                         whole++;
                     (modules, packed, damaged, refused) = (modules + count, packed + same, damaged + tries, refused + no);
+                    (dialogs, controls) = (dialogs + forms, controls + inside);
                     said.AddRange(found.Select(w => $"{name}: {w}"));
                 }
+            }
+            var wrong = new List<string>();
+            var (some, tried, left) = PartControls.Check(file, damage, wrong);
+            lock (lines)
+            {
+                (alone, broken, declined) = (alone + some, broken + tried, declined + left);
+                said.AddRange(wrong.Select(w => $"{NameOf(file)}: {w}"));
             }
         });
         said.Sort(StringComparer.Ordinal);
         foreach (var line in said)
             Console.WriteLine(line);
-        Console.WriteLine($"{projects} projects, {whole} of them the same in every respect; {packed} of {modules} modules packed as Office packs them"
+        Console.WriteLine($"{projects} projects, {whole} of them the same in every respect; {packed} of {modules} modules packed as Office packs them; {dialogs} dialogs with {controls} controls"
                           + (damage > 0 ? $"; {damaged} damaged ones, {refused} refused, the others read" : ""));
+        Console.WriteLine($"{alone} controls on sheets, pages and slides" + (damage > 0 ? $"; {broken} damaged ones, {declined} refused, the others read" : ""));
         return said.Exists(s => s.Contains("FAILED", StringComparison.Ordinal)) ? 1 : 0;
     }
 
@@ -75,10 +87,12 @@ public sealed class VbaFilesCommand : ICheckCommand
             .Order(StringComparer.Ordinal).ToList();
     }
 
+    static string NameOf(string file) => Path.GetRelativePath(Path.Combine(Repo.Data, "spec", "downloads"), file).Replace('\\', '/');
+
     /// <summary>The projects in a file: a part of a package, a storage of a compound file, which then is given whole.</summary>
     static IEnumerable<(string Name, byte[] Bytes, bool Compound)> Projects(string file)
     {
-        var name = Path.GetRelativePath(Path.Combine(Repo.Data, "spec", "downloads"), file).Replace('\\', '/');
+        var name = NameOf(file);
         var head = new byte[512];
         using (var stream = File.OpenRead(file))
         {
@@ -169,6 +183,78 @@ public sealed class VbaFilesCommand : ICheckCommand
         return (directory.Modules.Count, same);
     }
 
+    /// <summary>The dialogs of a project: stored again byte for byte, every structure of theirs put together again as long as it was, and changed ones read as what they are.</summary>
+    static (int Dialogs, int Controls) Dialogs(byte[] bytes, List<string> said)
+    {
+        var project = VbaProject.Read(bytes);
+        var (dialogs, controls) = (0, 0);
+        foreach (var module in project.Modules.Where(m => m.Kind == VbaModuleKind.Form))
+        {
+            if (module.Form is not { } form)
+            {
+                said.Add($"the dialog of {module.Name} is missing");
+                continue;
+            }
+            dialogs++;
+            controls += form.All.Count();
+            if (!form.Write(module.Designer!.Name).Same(module.Designer))
+                said.Add($"the dialog of {module.Name} written unchanged is another");
+            foreach (var record in form.All.Prepend(form).SelectMany(Records))
+            {
+                if (record.Build().Length != record.ToArray().Length)
+                    said.Add($"a structure of the dialog of {module.Name} is not understood");
+            }
+        }
+        if (dialogs == 0)
+            return (0, 0);
+        if (project.IsChanged)
+            said.Add("changed by looking at its dialogs");
+
+        // A control more in each dialog, and every text of the others another one.
+        var wanted = new Dictionary<string, string>();
+        foreach (var form in project.Modules.Select(m => m.Form).OfType<VbaForm>())
+        {
+            foreach (var control in form.All.Where(c => c.HasProperty("Caption")).ToList())
+                control.Caption = "Changed & " + control.Caption;
+            form.Add(VbaControlKind.Frame, "AddedFrame").Add(VbaControlKind.TextBox, "AddedText").Value = "added";
+            wanted[form.Name] = Describe(form);
+        }
+        var again = VbaProject.Read(project.ToArray());
+        foreach (var (name, text) in wanted)
+        {
+            if (Describe(again[name]!.Form!) != text)
+                said.Add($"the changed dialog of {name} reads otherwise");
+        }
+        return (dialogs, controls);
+
+    }
+
+    /// <summary>The structures of a control.</summary>
+    internal static IEnumerable<FormRecord> Records(VbaControl control) =>
+        new[] { control.Site, control.Kind == VbaControlKind.Other ? null : control.Data, control.Look, control.Holder, control.StripSite, control.PagesRecord, control.FirstPage, control.Transition, control.Design }
+            .OfType<FormRecord>().Concat(control.Columns);
+
+    /// <summary>Everything the engine tells of a dialog, as text.</summary>
+    public static string Describe(VbaControl control)
+    {
+        var text = new StringBuilder($"{control.Kind}");
+        foreach (var name in control.PropertyNames)
+        {
+            text.Append(System.Globalization.CultureInfo.InvariantCulture, $"|{name}=").Append(control[name] switch
+            {
+                byte[] picture => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(picture))[..16],
+                IFormattable number => number.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
+                var other => other?.ToString() ?? "-",
+            });
+        }
+        foreach (var tab in control.Tabs)
+            text.Append($"|tab {tab.Name} {tab.Caption} {tab.ControlTipText} {tab.Tag} {tab.Accelerator} {tab.Visible} {tab.Enabled}");
+        text.Append('\n');
+        foreach (var inner in control.Controls)
+            text.Append(Describe(inner));
+        return text.ToString();
+    }
+
     /// <summary>
     /// The directory without the numbers by which Office tells its versions apart (cookies), which are random, and without the names of modules
     /// in Unicode, which files of Office 97 and of a Macintosh lack.
@@ -247,6 +333,21 @@ public sealed class VbaFilesCommand : ICheckCommand
             {
                 var project = VbaProject.Read(copy);
                 _ = Describe(project);
+                foreach (var module in project.Modules)
+                {
+                    try
+                    {
+                        if (module.Form is { } form)
+                        {
+                            _ = Describe(form);
+                            form.Add(VbaControlKind.MultiPage);
+                        }
+                    }
+                    catch (InvalidDataException)
+                    {
+                        // The dialog alone is damaged: the project goes on with it as it is.
+                    }
+                }
                 project.Add(VbaModuleKind.Standard, "AddedModule", "");
                 _ = project.ToArray();
             }

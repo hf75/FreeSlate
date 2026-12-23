@@ -62,7 +62,7 @@ public sealed partial class Workbook
         return Add(name, index);
     }
 
-    Worksheet Add(string name, int index)
+    internal Worksheet Add(string name, int index)
     {
         var part = SheetParts.Free(Package, "/xl/worksheets/sheet", ".xml");
         var main = markup.Root!.Name.NamespaceName;
@@ -76,6 +76,7 @@ public sealed partial class Workbook
         var sheet = new Worksheet(this, name, SheetKind.Worksheet, SheetVisibility.Visible, part);
         sheets.Insert(index, sheet);
         SheetsChanged();
+        Sharing(sheet, null);
         return sheet;
     }
 
@@ -90,6 +91,7 @@ public sealed partial class Workbook
     {
         Check(sheet);
         CheckStructure();
+        Refusals.Unshared(this);
         if (sheet.Visibility == SheetVisibility.Visible && sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         var module = SoundMacros == null ? null : sheet.Module;
@@ -128,6 +130,7 @@ public sealed partial class Workbook
             return;
         CheckStructure();
         LoadAll();
+        Sharing(sheet, name);
         var rewriter = new SheetRewriter(new SheetChange(SheetChangeKind.Rename, sheet, sheets.ToList()) { Name = name });
         SheetEdits.Sheets(this, sheets, rewriter);
         SheetEdits.Names(this, Names, rewriter);
@@ -188,6 +191,7 @@ public sealed partial class Workbook
         Check(sheet);
         var index = Place(before, after, true);
         CheckStructure();
+        Refusals.Unshared(this);
         var codeName = CodeNameOfCopy(sheet);
         LoadAll();
         var name = CopyName(sheet.Name);
@@ -376,16 +380,7 @@ public sealed partial class Workbook
     string SheetWord() => SheetWord(Culture);
 
     /// <summary>What a new sheet is called in a language, before its number.</summary>
-    internal static string SheetWord(Culture culture) => culture.Name.Split('-')[0].ToLowerInvariant() switch
-    {
-        "de" => "Tabelle",
-        "fr" => "Feuil",
-        "es" => "Hoja",
-        "it" => "Foglio",
-        "nl" => "Blad",
-        "pt" => "Planilha",
-        _ => "Sheet",
-    };
+    internal static string SheetWord(Culture culture) => culture.Language.Sheet;
 
     Dictionary<string, string> TablesOf(Worksheet sheet) =>
         Tables.Where(t => t.Sheet == sheet).ToDictionary(t => t.Name, t => t.Name, StringComparer.OrdinalIgnoreCase);

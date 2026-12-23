@@ -43,8 +43,10 @@ public sealed partial class DefinedNames
     }
 
     /// <summary>Puts a name's new name into formulas.</summary>
-    sealed class Renaming(Workbook book, DefinedNames names, DefinedName name, string to) : FormulaRewriter
+    sealed class Renaming(Workbook book, DefinedNames names, DefinedName name, string to) : BookRewriter
     {
+        public override bool Concerns(string text) => text.Contains(name.Name, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>The sheet of the formula; null for one of no sheet.</summary>
         public Worksheet? On;
 

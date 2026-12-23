@@ -1,3 +1,5 @@
+using FreeSlate.Vba;
+
 namespace FreeSlate.Xlsx.Xls;
 
 // What a BIFF file holds, as read from its records: the workbook's globals and each sheet's records, before they are
@@ -377,8 +379,9 @@ sealed class XlsBook
     public string? CodeName;
     public bool HasVba, Uncalced;
 
-    /// <summary>The project of its macros, as the file of its own it is in newer workbooks (vbaProject.bin).</summary>
+    /// <summary>The project of its macros, as the file of its own it is in newer workbooks (vbaProject.bin), and the signatures of it as these have them.</summary>
     public byte[]? Project;
+    public IReadOnlyList<(VbaSignatureKind Kind, byte[] Bytes)> ProjectSignatures = [];
     public int? RecalcId;
     public bool ForceFullCalculation;
     public bool? MultiThreaded;

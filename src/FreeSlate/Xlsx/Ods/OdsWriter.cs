@@ -189,8 +189,9 @@ sealed partial class OdsWriter
         Say("dc:description", properties.Comments);
         foreach (var word in (properties.Keywords ?? "").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             Say("meta:keyword", word);
-        Say("meta:initial-creator", properties.Author);
-        Say("dc:creator", properties.Author);
+        var people = !book.RemovesPersonalInformation;
+        Say("meta:initial-creator", people ? properties.Author : null);
+        Say("dc:creator", people ? properties.Author : null);
         Say("meta:creation-date", properties.Created?.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
         void Own(string name, string? text, string type = "string")
         {
@@ -198,8 +199,8 @@ sealed partial class OdsWriter
                 output.Start("meta:user-defined").Attr("meta:name", name).Attr("meta:value-type", type).Text(Clean(text)).End();
         }
         Own("Category", properties.Category);
-        Own("Company", properties.Company);
-        Own("Manager", properties.Manager);
+        Own("Company", people ? properties.Company : null);
+        Own("Manager", people ? properties.Manager : null);
         foreach (var (name, value) in book.CustomProperties)
         {
             switch (value)

@@ -1,0 +1,1238 @@
+# Excel 16.0.20625
+== what begins a formula	0440021D18BA
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 filled
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 filled
+Values: cell G7 filled
+Values: cell G8 filled
+Values: cell G9 filled
+Values: cell G10 filled
+Values: cell G11 formula
+Values: cell G12 filled
+Values: cell G13 formula
+Values: cell G14 filled
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 formula
+Values: cell G18 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 filled
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G24 formula
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 formula
+Values: cell G28 formula
+Values: cell G29 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 5 from A1+B1
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 '-A1'
+value Values!A3 3
+value Values!B3 6
+value Values!G3 5 from 5
+value Values!G4 'ab' from "a"&"b"
+value Values!G5 1 from A1
+value Values!G6 'A1'
+value Values!G7 'A1+1'
+value Values!G8 '5+3'
+value Values!G9 '(A1+B1)'
+value Values!G10 '1+@SUM(A1..A3)'
+value Values!G11 6 from SUM(A1:A3)
+value Values!G12 '-@SUM(A1..A3)'
+value Values!G13 1 from  A1
+value Values!G14 ' +A1'
+value Values!G15 -1 from -A1
+value Values!G16 1 from +A1
+value Values!G17 10 from (A1+B1)*2
+value Values!G18 TRUE from A1=1
+value Values!G19 3 from 1+2
+value Values!G20 0.5 from 0.5*A1
+value Values!G21 '$A$1'
+value Values!G22 6 from SUM(A1:A3)
+value Values!G23 5 from A1+B1
+value Values!G24 1 from A1
+value Values!G25 5 from 5
+value Values!G26 1 from A1
+value Values!G27 0.01 from A1%
+value Values!G28 12 from SUM(A1:A3)*2
+value Values!G29 TRUE from SUM(A1:A3)=6
+== what is none	E039C57B2C4A
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 filled
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 filled
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 filled
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 filled
+Values: cell G7 filled
+Values: cell G8 filled
+Values: cell G9 filled
+Values: cell G10 filled
+Values: cell G11 filled
+Values: cell G12 filled
+Values: cell G13 filled quoted
+Values: cell G14 filled
+Values: cell G15 filled number 9
+Values: cell G16 filled
+Values: cell G17 formula
+Values: cell G19 filled
+Values: cell G20 filled
+Values: cell G21 filled
+Values: cell G22 filled
+Values: cell G23 filled
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 '+'
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 '@'
+value Values!A3 3
+value Values!B3 6
+value Values!G3 '+A1+'
+value Values!G4 #NAME? from x
+value Values!G5 6 from SUM(A1:A3)
+value Values!G6 '@SUM'
+value Values!G7 '@SUM(A1..A3))'
+value Values!G8 '#A1'
+value Values!G9 '/A1'
+value Values!G10 '"abc'
+value Values!G11 '^abc'
+value Values!G12 '\-'
+value Values!G13 'abc'
+value Values!G14 -5
+value Values!G15 0.05
+value Values!G16 '.5+1'
+value Values!G17 #NULL! from A1 B1
+value Values!G19 '@A1'
+value Values!G20 '@5'
+value Values!G21 '@"a"'
+value Values!G22 '@(A1)'
+value Values!G23 '+@A1'
+== functions	73D59BC9792C
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+Values: cell G12 filled
+Values: cell G13 filled
+Values: cell G14 filled
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 formula
+Values: cell G18 filled
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 filled
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G24 formula number 14
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 formula
+Values: cell G28 formula
+Values: cell G29 formula
+Values: cell G31 filled
+Values: cell G32 formula
+Values: cell G33 formula
+Values: cell G34 formula
+Values: cell G35 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 3.141592653589793 from PI()
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 6.283185307179586 from PI()*2
+value Values!A3 3
+value Values!B3 6
+value Values!G3 #N/A from NA()
+value Values!G4 TRUE from TRUE()
+value Values!G5 FALSE from FALSE()
+value Values!G6 0 from RAND()*0
+value Values!G7 0 from INT(NOW())-INT(NOW())
+value Values!G8 0 from NOW()*0
+value Values!G9 3.141592653589793 from PI()
+value Values!G10 5 from ABS(-5)
+value Values!G11 0 from LN(1)
+value Values!G12 '@AVG(A1..A3)'
+value Values!G13 '@STD(A1..A3)'
+value Values!G14 '@UNKNOWN(1)'
+value Values!G15 2 from AVERAGE(A1:A3)
+value Values!G16 1 from STDEV(A1:A3)
+value Values!G17 3 from ROWS(A1:B3)
+value Values!G18 '@COLS(A1..B3)'
+value Values!G19 2 from COLUMNS(A1:B3)
+value Values!G20 5 from SUMIF(A1:A3,2,B1:B3)
+value Values!G21 '@S(A1)'
+value Values!G22 1 from N(A1)
+value Values!G23 '$A$1' from CELL("address",A1)
+value Values!G24 36162 from DATE(99,1,2)
+value Values!G25 36192 from DATEVALUE("1/2/1999")
+value Values!G26 1 from INT(NOW())+1-INT(NOW())
+value Values!G27 3.141592653589793 from PI()
+value Values!G28 6 from SUM(A1:A3)
+value Values!G29 10 from SUM(A1:A3,B1)
+value Values!G31 '@ERR'
+value Values!G32 6 from PI()*0+SUM(A1:A3)
+value Values!G33 0 from NOW()-NOW()
+value Values!G34 TRUE from ISNUMBER(A1)
+value Values!G35 2 from IFERROR(1/0,2)
+== counted from zero	EE4D59E43F77
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 filled
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 formula
+Values: cell G18 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G24 formula
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 filled
+Values: cell G28 formula
+Values: cell G29 formula
+Values: cell G30 formula
+Values: cell G31 formula
+Values: cell G32 formula number 9
+Values: cell G33 filled
+Values: cell G34 formula
+Values: cell G35 formula
+Values: cell G37 formula
+Values: cell G38 formula
+Values: cell G39 formula
+Values: cell G40 formula
+Values: cell G41 formula
+Values: cell G42 formula
+Values: cell G43 formula
+Values: cell G44 formula
+Values: cell G45 formula
+Values: cell G46 formula
+Values: cell G47 formula
+Values: cell G48 filled
+Values: cell G49 formula
+Values: cell G50 formula
+Values: cell G51 formula
+Values: cell G52 formula
+Values: cell G53 formula
+Values: cell G54 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 4 from VLOOKUP(1,A1:B3,2)
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 4 from VLOOKUP(1,A1:B3,B1-3+1)
+value Values!A3 3
+value Values!B3 6
+value Values!G3 4 from VLOOKUP(1,A1:B3,A1+1)
+value Values!G4 1 from VLOOKUP(1,A1:B3,1)
+value Values!G5 #VALUE! from VLOOKUP(1,A1:B3,0)
+value Values!G6 '@VLOOKUP(1,A1..B3,1,0)'
+value Values!G7 2 from HLOOKUP(1,A1:B3,2)
+value Values!G8 3 from HLOOKUP(1,A1:B3,A1+1+1)
+value Values!G9 2 from INDEX(A1:B3,2,1)
+value Values!G10 6 from INDEX(A1:B3,A1*2+1,A1+1)
+value Values!G11 1 from CHOOSE(1,1,2)
+value Values!G13 2 from CHOOSE(A1+1,1,2)
+value Values!G14 'b' from MID("abc",2,1)
+value Values!G15 'b' from MID("abc",A1+1,1)
+value Values!G16 'b' from MID("abc",2.5,1)
+value Values!G17 'b' from MID("abc",(A1=1)+1,1)
+value Values!G18 #VALUE! from MID("abc",-A1+1,1)
+value Values!G19 '' from MID("abc",(A1&"1")+1,1)
+value Values!G20 'b' from MID("abc",(A1)+1,1)
+value Values!G21 'a' from MID("abc",A1%+1,1)
+value Values!G22 'a' from MID("abc",1,1)
+value Values!G23 'b' from MID("abc",MID("123",1,1)+1,1)
+value Values!G24 'axc' from REPLACE("abc",2,1,"x")
+value Values!G25 1 from (FIND("a","ba",1)-1)
+value Values!G26 1 from (FIND("a","ba",A1)-1)
+value Values!G27 '@FIND("a","ba")'
+value Values!G28 2 from SEARCH("a","ba",1)
+value Values!G29 0 from (YEAR(5)-1900)
+value Values!G30 1 from (YEAR(A1)-1900)+1
+value Values!G31 #REF! from INDIRECT("5")
+value Values!G32 #NUM! from IRR(A1:A3,0.1)
+value Values!G33 '@IRR(A1..A3)'
+value Values!G34 'a' from MID("abc",1,1)
+value Values!G35 'a' from MID("abc",1,1)
+value Values!G37 'b' from MID("abc",2,1)
+value Values!G38 'a' from LEFT("abc",1)
+value Values!G39 'c' from RIGHT("abc",1)
+value Values!G40 2 from MONTH(45)
+value Values!G41 14 from DAY(45)
+value Values!G42 5 from OFFSET(A1:A1,1,1)
+value Values!G43 1 from INDIRECT("A1")
+value Values!G44 2 from MATCH(2,A1:A3,0)
+value Values!G45 5 from LOOKUP(2,A1:A3,B1:B3)
+value Values!G46 3 from LARGE(A1:A3,1)
+value Values!G47 5 from WEEKDAY(5)
+value Values!G48 '@ADDRESS(1,1)'
+value Values!G49 'ba' from SUBSTITUTE("aa","a","b",1)
+value Values!G50 97 from CODE("a")
+value Values!G51 'A' from CHAR(65)
+value Values!G52 1.6 from ROUND(1.55,1)
+value Values!G53 1 from MOD(-3,2)
+value Values!G54 2 from FREQUENCY(A1:A3,2)
+== databases	35C8F0E70050
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+Values: cell G12 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 filled
+Values: cell G16 filled
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 5 from DSUM(A1:B3,1,D1:D2)
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 #VALUE! from DSUM(A1:B3,"k",D1:D2)
+value Values!A3 3
+value Values!B3 6
+value Values!G3 11 from DSUM(A1:B3,A1+1,D1:D2)
+value Values!G4 2 from DCOUNT(A1:B3,2,D1:D2)
+value Values!G5 2 from DCOUNTA(A1:B3,2,D1:D2)
+value Values!G6 6 from DMAX(A1:B3,2,D1:D2)
+value Values!G7 5 from DMIN(A1:B3,2,D1:D2)
+value Values!G8 5.5 from DAVERAGE(A1:B3,2,D1:D2)
+value Values!G9 6 from DPRODUCT(A1:B3,1,D1:D2)
+value Values!G10 0.7071067811865476 from DSTDEV(A1:B3,2,D1:D2)
+value Values!G11 0.5 from DSTDEVP(A1:B3,2,D1:D2)
+value Values!G12 0.5 from DVAR(A1:B3,2,D1:D2)
+value Values!G13 0.25 from DVARP(A1:B3,2,D1:D2)
+value Values!G14 #NUM! from DGET(A1:B3,2,D1:D2)
+value Values!G15 '@DAVG(A1..B3,1,D1..D2)'
+value Values!G16 '@DSTD(A1..B3,1,D1..D2)'
+== and, or, not	57B84D3297E6
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 filled
+Values: cell G12 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 formula
+Values: cell G18 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 filled
+Values: cell G23 filled
+Values: cell G24 formula
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 filled
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 TRUE from AND(A1=1,B1=4)
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 TRUE from AND(AND(A1=1,B1=4),A2=2)
+value Values!A3 3
+value Values!B3 6
+value Values!G3 TRUE from AND(OR(A1=1,B1=4),A2=2)
+value Values!G4 TRUE from OR(AND(A1=1,B1=4),A2=2)
+value Values!G5 TRUE from OR(OR(A1=1,B1=4),A2=2)
+value Values!G6 2 from IF(NOT(A1),1,2)
+value Values!G7 2 from IF(NOT(A1=1),1,2)
+value Values!G8 2 from IF(AND(NOT(A1=1),B1=4),1,2)
+value Values!G9 1 from IF(NOT(NOT(A1)),1,2)
+value Values!G10 FALSE from NOT(A1)
+value Values!G11 '#NOT#A1'
+value Values!G12 1 from IF(AND(A1=1,(OR(B1=4,A2=2))),1,2)
+value Values!G13 TRUE from AND(A1=1,B1=4)
+value Values!G14 TRUE from AND((A1=1),(B1=4))
+value Values!G15 TRUE from AND(A1+1,B1)
+value Values!G16 TRUE from AND(A1,B1)
+value Values!G17 'a#AND#b' from "a#AND#b"
+value Values!G18 TRUE from AND(A1<>2,B1)
+value Values!G19 FALSE from NOT(A1)
+value Values!G20 FALSE from NOT(A1)
+value Values!G21 TRUE from AND(1,1)
+value Values!G22 '(A1=1)#AND#(B1=4)'
+value Values!G23 '+A1#AND#'
+value Values!G24 2 from IF(AND(A1>0,B1<3),1,2)
+value Values!G25 2 from (OR(A1,B1))+1
+value Values!G26 FALSE from AND(A1=1,NOT(B1))
+value Values!G27 'refused'
+== names	8FFAB7158319
+sheet 1 Values
+sheet 2 Other
+name <definedName name=f>Values!$A$1+1</definedName>
+name <definedName name=far>Other!$A$1:$A$2</definedName>
+name <definedName name=k>5</definedName>
+name <definedName localSheetId=0 name=local>Values!$A$2</definedName>
+name <definedName name=mixed>Values!$B2</definedName>
+name <definedName name=one>Values!$B$1</definedName>
+name <definedName name=rng>Values!$A$1:$A$3</definedName>
+name <definedName name=rows1>Values!$1:$2</definedName>
+name <definedName name=whole>Values!$A:$A</definedName>
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+Values: cell G12 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 formula
+Values: cell G18 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 formula
+Values: cell G28 formula
+Values: cell G29 formula
+Values: cell G30 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 4 from B1
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 4 from B1
+value Values!A3 3
+value Values!B3 6
+value Values!G3 7 from B1+A1:A3
+value Values!G4 6 from SUM(A1:A3)
+value Values!G5 4 from $B$1
+value Values!G6 6 from SUM($A$1:$A$3)
+value Values!G7 5 from k
+value Values!G8 6 from k+1
+value Values!G9 2 from f
+value Values!G10 #VALUE! from far
+value Values!G11 0 from SUM(far)
+value Values!G12 8 from B1*2
+value Values!G13 0 from mixed
+value Values!G14 10 from SUM(B1,A1:A3)
+value Values!G15 2 from A2
+value Values!G16 2 from A2
+value Values!G17 0.04 from B1%
+value Values!G18 -4 from -B1
+value Values!G19 16 from B1^2
+value Values!G20 0 from SUM(ONE:RNG)
+value Values!G21 #NAME? from SUM(one..rng)
+value Values!G22 #NULL! from SUM(A1:A3 B1:B3)
+value Values!G23 #NAME? from SUM(gone)
+value Values!G25 '4x' from B1&"x"
+value Values!G26 6 from SUM(Values!A1:A3)
+value Values!G27 0 from A:A
+value Values!G28 #VALUE! from 1:2
+value Values!G29 6 from SUM(A1:A3,Other!$A$1)
+value Values!G30 6 from f+B1
+== operators and references	64B9D2A23E2A
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G13 filled
+Values: cell G14 formula
+Values: cell G15 filled
+Values: cell G16 filled
+Values: cell G17 formula
+Values: cell G18 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 formula
+Values: cell G28 formula
+Values: cell G29 formula
+Values: cell G30 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 1 from A1^2
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 1 from -A1^2
+value Values!A3 3
+value Values!B3 6
+value Values!G3 1 from -A1^2
+value Values!G4 4 from -2^2
+value Values!G5 0.5 from 2^-1
+value Values!G6 '14' from A1&B1
+value Values!G7 TRUE from A1<>B1
+value Values!G8 12 from SUM(A1:B2)
+value Values!G9 12 from SUM(A1:$B$2)
+value Values!G10 6 from SUM(Values!A1:A3)
+value Values!G13 '@SUM(Values!A1..Values!A3)'
+value Values!G14 0 from Other!A1
+value Values!G15 '@SUM(A1..A3 A2..B2)'
+value Values!G16 '@SUM((A1..A2,B1))'
+value Values!G17 FALSE from A1>=B1
+value Values!G18 5 from A1--B1
+value Values!G19 6 from SUM(A1:A3)
+value Values!G20 6 from SUM(A1:A3)
+value Values!G21 3 from SUM({1,2})
+value Values!G22 1 from {1,2}
+value Values!G23 17 from SUM(1:2)
+value Values!G25 #NAME? from SUM(A..B)*0
+value Values!G26 6 from "5"+1
+value Values!G27 100 from 100
+value Values!G28 1.5 from 1.5
+value Values!G29 'a"b' from "a""b"
+value Values!G30 5 from A1*(B1+1)
+== at signs	ECF40FF62282
+sheet 1 Values
+sheet 2 Other
+name <definedName name=one>Values!$B$1</definedName>
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 filled
+Values: cell G4 filled
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 filled
+Values: cell G18 filled
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 0 from PI()*0
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 0 from PI()*0
+value Values!A3 3
+value Values!B3 6
+value Values!G3 'refused'
+value Values!G4 'refused'
+value Values!G5 3 from 1+MID("123",2,1)
+value Values!G6 21 from SUM(A1:A3)+SUM(B1:B3)
+value Values!G7 'b' from MID("abc",2,1)
+value Values!G8 2 from LEN(MID("123",2,2))
+value Values!G9 #VALUE! from SUM(_xleta.PI*0,1)
+value Values!G10 #VALUE! from _xleta.PI
+value Values!G11 TRUE from IF(A1=1,TRUE(),FALSE())
+value Values!G13 TRUE from IF(A1=1,TRUE,FALSE)
+value Values!G14 0 from INT(NOW())*0
+value Values!G15 0 from INT(NOW())*0
+value Values!G16 0 from INT(NOW())*0
+value Values!G17 '@SUM (A1..A3)'
+value Values!G18 '@ SUM(A1..A3)'
+value Values!G19 10 from SUM(A1:A3,B1)
+value Values!G20 'b' from MID("abc",2,1)
+value Values!G21 0 from (YEAR(5)-1900)
+value Values!G22 0 from IF(A1=1,,2)
+value Values!G23 6 from SUM(A1:A3,)
+== one more	10EABC456ED5
+sheet 1 Values
+sheet 2 Other
+name <definedName name=one>Values!$B$1</definedName>
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+Values: cell G12 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G24 formula
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 formula
+Values: cell G28 formula
+Values: cell G29 formula
+Values: cell G30 formula
+Values: cell G31 formula
+Values: cell G32 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 '' from MID("abc",A1+B1+1,1)
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 'c' from MID("abc",1+A1+1,1)
+value Values!A3 3
+value Values!B3 6
+value Values!G3 'a' from MID("abc",A1,1)
+value Values!G4 'b' from MID("abc",A1+1,1)
+value Values!G5 'a' from MID("abc",1-A1+1,1)
+value Values!G6 'b' from MID("abc",A1/1+1,1)
+value Values!G7 #VALUE! from MID("abc",0,1)
+value Values!G8 'b' from MID("abc",A1^2+1,1)
+value Values!G9 'b' from MID("abc",B1-3+1,1)
+value Values!G10 'b' from MID("abc","1"+1,1)
+value Values!G11 'b' from MID("abc",TRUE+1,1)
+value Values!G12 #N/A from MID("abc",#N/A+1,1)
+value Values!G13 'c' from MID("abc",A1--1+1,1)
+value Values!G14 'a' from MID("abc",{0,1}+1,1)
+value Values!G15 'a' from MID("abc",1.5,1)
+value Values!G16 #VALUE! from MID("abc",0.5,1)
+value Values!G19 'b' from MID("abc",AND(A1>0,B1>0)+1,1)
+value Values!G20 'a' from MID("abc",A1,1)
+value Values!G21 #VALUE! from MID("abc",A1-2+1,1)
+value Values!G22 'b' from MID("abc",A1+0+1,1)
+value Values!G23 'a' from MID("abc",(A1-1)+1,1)
+value Values!G24 'b' from MID("abc",A1*2,1)
+value Values!G25 'a' from MID("abc",-1+A1+1,1)
+value Values!G26 'a' from MID("abc",A1,1)
+value Values!G27 'a' from MID("abc",A1,1)
+value Values!G28 'b' from MID("abc",--1+1,1)
+value Values!G29 #VALUE! from MID("abc",-A1,1)
+value Values!G30 'a' from MID("abc",1%+1,1)
+value Values!G31 '' from MID("abc",SUM(A1,A2)+1,1)
+value Values!G32 #VALUE! from MID("abc",A1:A2+1,1)
+== unions and intersections	976F3D1473EC
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 filled
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 filled
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 filled
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 '@SUM(A1:A3 A2:B2)'
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 '@SUM((A1:A2,B1))'
+value Values!A3 3
+value Values!B3 6
+value Values!G3 2 from SUM(A1:A3 A2:B2)
+value Values!G4 2 from SUM(A1:A3 A2:B2)
+value Values!G5 7 from SUM((A1:A2,B1))
+value Values!G6 7 from SUM((A1:A2,B1))
+value Values!G7 '@SUM(A1..A3 A2:B2)'
+value Values!G8 3 from SUM((A1:A2))
+value Values!G9 7 from SUM(A1:A2,(B1))
+value Values!G10 #VALUE! from (A1:A2)
+value Values!G11 21 from SUM(A1:B2:C3)
+== numbers and dates as ever	A2B64ED5D672
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 filled
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 filled
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 filled
+Values: cell G4 filled number 3
+Values: cell G5 filled number 11
+Values: cell G6 filled
+Values: cell G7 filled
+Values: cell G8 formula
+Values: cell G9 filled
+Values: cell G10 formula
+Values: cell G11 filled
+Values: cell G12 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 filled number 9
+Values: cell G16 filled number 12
+Values: cell G17 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G24 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 '1/2/2020'
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 '5-3'
+value Values!A3 3
+value Values!B3 6
+value Values!G3 '10:30'
+value Values!G4 1000
+value Values!G5 500
+value Values!G6 TRUE
+value Values!G7 -5
+value Values!G8 5.5 from 5.5
+value Values!G9 #N/A
+value Values!G10 0.5 from 1/2
+value Values!G11 '+1,000'
+value Values!G12 TRUE from TRUE
+value Values!G13 0 from 10:30
+value Values!G14 0.00024752475247524753 from 1/2/2020
+value Values!G15 -0.05
+value Values!G16 1.5
+value Values!G17 -5 from -5
+value Values!G19 0.05 from 5%
+value Values!G20 5 from  5
+value Values!G21 5 from 5
+value Values!G22 0 from 0
+value Values!G23 7 from 7
+value Values!G24 TRUE from TRUE()
+== functions without parentheses	94BE23F2A284
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 formula
+Values: cell G11 formula
+Values: cell G12 formula
+Values: cell G13 formula
+Values: cell G14 formula
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 formula
+Values: cell G18 formula
+Values: cell G19 formula
+Values: cell G20 formula
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G24 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 1 from 1+PI()*0
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 3.141592653589793 from 1*PI()
+value Values!A3 3
+value Values!B3 6
+value Values!G3 2 from SUM(TRUE(),1)
+value Values!G4 3 from SUM(1+TRUE(),1)
+value Values!G5 0 from (PI()*0)
+value Values!G6 3.141592653589793 from (PI())
+value Values!G7 0 from -PI()*0
+value Values!G8 4.141592653589793 from 1+PI()
+value Values!G9 4.141592653589793 from 1+PI()*1
+value Values!G10 0 from SUM(1,TRUE())*0
+value Values!G11 0 from TRUE()-TRUE()*1
+value Values!G12 1 from IF(TRUE(),1,2)
+value Values!G13 2 from IF(TRUE()=1,1,2)
+value Values!G14 0.031415926535897934 from PI()%
+value Values!G15 3 from TRUE()+1+TRUE()
+value Values!G16 FALSE from NOT(TRUE())
+value Values!G17 TRUE from AND(TRUE(),A1)
+value Values!G18 TRUE from AND(A1,TRUE())
+value Values!G19 TRUE from AND(AND(A1,TRUE()),A2)
+value Values!G20 0 from PI()*0
+value Values!G21 1 from TRUE()*0+TRUE()
+value Values!G22 15.141592653589793 from PI()+SUM(A1:A3)*2
+value Values!G23 0 from NOW()*0+NOW()*0
+value Values!G24 4.141592653589793 from A1+PI()
+== several at signs	0186C0F8FE6C
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 11 from SUM(A1:A3)+AVERAGE(B1:B3)
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 2 from ROUND(SUM(A1:A3)/COUNT(A1:A3),1)
+value Values!A3 3
+value Values!B3 6
+value Values!G3 -10 from AVERAGE(A1:A3)-SUM(A1:A3)*2
+value Values!G4 3 from SUM(A1:A3)-COUNT(A1:A3)
+value Values!G5 6 from IF(AND(SUM(A1:A3)>5,COUNT(A1:A3)=3),SUM(A1:A3),0)
+value Values!G6 11 from SUM(A1:A3)+AVERAGE(B1:B3)
+value Values!G7 11 from SUM(A1:A3)+AVERAGE(B1:B3)
+value Values!G8 'bx' from LEFT(RIGHT("abc",2),1)&"x"
+value Values!G9 FALSE from SUM(A1:A3)>SUM(B1:B3)
+== capitals and blanks	4E6CF8596898
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell G4 formula
+Values: cell G5 formula
+Values: cell G6 formula
+Values: cell G7 formula
+Values: cell G8 formula
+Values: cell G9 formula
+Values: cell G10 filled
+Values: cell G11 filled
+Values: cell G12 formula
+Values: cell G13 filled
+Values: cell G14 formula
+Values: cell G15 formula
+Values: cell G16 formula
+Values: cell G17 formula
+Values: cell G18 formula
+Values: cell G19 formula
+Values: cell G20 filled
+Values: cell G21 formula
+Values: cell G22 formula
+Values: cell G23 formula
+Values: cell G24 formula
+Values: cell G25 formula
+Values: cell G26 formula
+Values: cell G27 formula
+Values: cell G28 formula
+Values: cell G29 formula
+Values: cell G30 formula
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 6 from MAX(B1:B3)
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 6 from SUM(A1:A3)
+value Values!A3 3
+value Values!B3 6
+value Values!G3 7 from SUM(A1:A3)+1
+value Values!G4 7 from SUM(A1:A3)+A1
+value Values!G5 #VALUE! from A1:A3
+value Values!G6 5 from SUM(A1+B1)
+value Values!G7 11 from SUM(A1:A3,B1)+1
+value Values!G8 'a ' from LEFT("a b",2)
+value Values!G9 'a b' from IF(A1=1,"a b",2)
+value Values!G10 '@SUM(SUM(A1:A3 A2:B2))'
+value Values!G11 '+SUM(@SUM(A1:A3 A2:B2))'
+value Values!G12 6 from SUM(A1:A3)
+value Values!G13 '@SUM(SUM((A1,B1)))'
+value Values!G14 1 from SUM((A1))
+value Values!G15 6 from SUM(A1:A3)
+value Values!G16 7 from SUM(A1:A3)+1
+value Values!G17 6 from SUM(A1:A3)
+value Values!G18 90 from SUM(A1:A3)*SUM(B1:B3)
+value Values!G19 5 from IF(A1=1,SUM(A1,B1),2)
+value Values!G20 '@SUM(A1..A3)+SUM(A1:A3 A2:B2)'
+value Values!G21 TRUE from  AND(A1=1, B1=4)
+value Values!G22 TRUE from A1 = 1
+value Values!G23 FALSE from NOT(  A1)
+value Values!G24 TRUE from AND(A1,SUM(A1:A3 A2:B2))
+value Values!G25 7 from SUM(A1:A3) + 1
+value Values!G26 10 from SUM( A1:A3, B1 )
+value Values!G27 TRUE from  OR(A1, B1)
+value Values!G28 #VALUE! from A1:A3
+value Values!G29 6 from SUM(A1:A3)
+value Values!G30 7 from SUM((A1:A2,B1))
+== dates typed	ABE5633D411D
+sheet 1 Values
+sheet 2 Other
+Values: <sheetPr transitionEntry=1/>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 filled
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 filled
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 filled
+Values: cell G4 filled
+Values: cell G5 filled
+Values: cell G6 filled
+Values: cell G7 filled
+Values: cell G8 filled
+Values: cell G9 filled number 9
+Values: cell G10 filled number 9
+Values: cell G11 filled number 11
+Values: cell G13 filled
+Values: cell G14 filled number 4
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 '5-Jan'
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 'Jan-99'
+value Values!A3 3
+value Values!B3 6
+value Values!G3 '2:30 PM'
+value Values!G4 '1/2'
+value Values!G5 '2020-01-02'
+value Values!G6 '1/2/2020 10:30'
+value Values!G7 'Jan 5, 2020'
+value Values!G8 '10:30:15'
+value Values!G9 -0.05
+value Values!G10 0.05
+value Values!G11 100
+value Values!G13 'January 2020'
+value Values!G14 1234.5
+== options that do not matter to it	11CBF9E98454
+sheet 1 Values
+sheet 2 Other
+name <definedName name=one>Values!$B$1</definedName>
+Values: cell A1 filled
+Values: cell B1 filled
+Values: cell D1 filled
+Values: cell E1 filled
+Values: cell G1 formula
+Values: cell H1 filled
+Values: cell I1 formula
+Values: cell A2 filled
+Values: cell B2 filled
+Values: cell D2 filled
+Values: cell E2 filled
+Values: cell G2 formula
+Values: cell H2 filled
+Values: cell I2 formula
+Values: cell A3 filled
+Values: cell B3 filled
+Values: cell G3 formula
+Values: cell H3 formula
+Values: cell I3 formula
+Values: cell H4 formula
+Values: cell H5 filled
+value Values!A1 1
+value Values!B1 4
+value Values!D1 'k'
+value Values!E1 'q'
+value Values!G1 1 from A1
+value Values!H1 '+A1'
+value Values!I1 6 from "5"+1
+value Values!A2 2
+value Values!B2 5
+value Values!D2 1
+value Values!E2 2
+value Values!G2 3.141592653589793 from PI()
+value Values!H2 '@PI'
+value Values!I2 #NAME? from SUM(rng)
+value Values!A3 3
+value Values!B3 6
+value Values!G3 4 from B1
+value Values!H3 4 from one
+value Values!I3 4 from B1
+value Values!H4 6 from SUM(A1:A3)
+value Values!H5 'refused'

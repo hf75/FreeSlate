@@ -3,11 +3,18 @@ using System.Globalization;
 namespace FreeSlate.Xlsx;
 
 // How texts read as dates and times, measured from Excel 16 in German ("1.5" is the first of May of the year it is read in,
-// "5.13" May 2013, "Jan 20" January 2020, "12:30,5" twelve and a half minutes).
+// "5.13" May 2013, "Jan 20" January 2020, "12:30,5" twelve and a half minutes). Other regions follow the same rules with
+// what Windows says of them, which is not measured: their names of months, also in the form beside a day ("15 января"),
+// their words for the halves of the day, the year before month and day where they write it first, what ends a date
+// ("25.5.2026 г." in Bulgarian), and the point between hours and minutes where they have it ("18.00" in Finnish). What a
+// region shows of a date and a time, and what its formula bar does, reads as the same again (XlsxCheck languages).
 public sealed partial class Culture
 {
     /// <summary>Whether a date's day stands before its month ("1.5." is the first of May), not after it (5/1).</summary>
     public bool DayFirst { get; }
+
+    /// <summary>Whether the region writes the year of a date first ("26-05-01" is the first of May there).</summary>
+    bool YearFirst => Region?.YearFirst == true;
 
     /// <summary>The months' names.</summary>
     internal string[] Months { get; }
@@ -31,10 +38,122 @@ public sealed partial class Culture
     {
         if (word.Length < 3)
             return 0;
+        var (ofDay, shortOfDay) = Region is { } region ? (region.Names.MonthsOfDay, region.Names.ShortMonthsOfDay) : (Months, ShortMonths);
         for (var m = 0; m < 12; m++)
         {
-            if (word.Equals(ShortMonths[m], StringComparison.CurrentCultureIgnoreCase) || Months[m].AsSpan().StartsWith(word, StringComparison.CurrentCultureIgnoreCase))
+            if (Short(word, ShortMonths[m]) || Months[m].AsSpan().StartsWith(word, StringComparison.OrdinalIgnoreCase)
+                || Short(word, shortOfDay[m]) || ofDay[m].AsSpan().StartsWith(word, StringComparison.OrdinalIgnoreCase))
                 return m + 1;
+        }
+        return 0;
+
+        // The point of a shortened name ("févr.") is read as what stands between the parts of a date.
+        static bool Short(ReadOnlySpan<char> word, string name) => word.Equals(name.AsSpan().TrimEnd('.'), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// The month a text begins with the name of, signs in the name and all: "may." in Spanish, "พ.ค." in Thai, "5-р сар" in
+    /// Mongolian; 1 to 12, and how long the name is. 0 where it begins with none, or in a region whose short names are
+    /// numbers.
+    /// </summary>
+    int MonthAt(ReadOnlySpan<char> text, out int length)
+    {
+        length = 0;
+        if (Region is not { Names: var names })
+            return 0;
+        var (month, longest) = (0, 0);
+        Look(names.ShortMonths, text);
+        Look(names.Months, text);
+        Look(names.ShortMonthsOfDay, text);
+        Look(names.MonthsOfDay, text);
+        length = longest;
+        return month;
+
+        void Look(string[] own, ReadOnlySpan<char> text)
+        {
+            for (var m = 0; m < 12; m++)
+            {
+                var name = own[m];
+                if (name.Length > longest && !(char.IsAsciiDigit(name[0]) && char.IsAsciiDigit(name[^1])) && Begins(text, name)
+                    && !(name.Length < text.Length && (IsWord(name[^1]) && IsWord(text[name.Length]) || char.IsAsciiDigit(name[^1]) && char.IsAsciiDigit(text[name.Length]))))
+                    (month, longest) = (m + 1, name.Length);
+            }
+        }
+
+        // The blanks of a name that do not break are plain ones in the text by now.
+        static bool Begins(ReadOnlySpan<char> text, string name)
+        {
+            if (text.Length < name.Length)
+                return false;
+            for (var i = 0; i < name.Length; i++)
+            {
+                if (!(IsBlank(name[i]) ? text[i] == ' ' : char.ToUpperInvariant(name[i]) == char.ToUpperInvariant(text[i])))
+                    return false;
+            }
+            return true;
+        }
+    }
+
+    /// <summary>Whether a character is a letter or one of the marks that make a syllable with it, as the vowels of Hindi do.</summary>
+    static bool IsWord(char c) => char.IsLetter(c) || c > 0x7F && char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
+
+    /// <summary>Whether a word is one for a half of the day: the region's own, AM or PM, A or P; and whether for the second.</summary>
+    bool IsHalf(ReadOnlySpan<char> word, out bool second)
+    {
+        second = word.Length > 0 && word[0] is 'P' or 'p';
+        if (Region is { } region)
+        {
+            if (Same(word, region.Names.Am))
+            {
+                second = false;
+                return true;
+            }
+            if (Same(word, region.Names.Pm))
+            {
+                second = true;
+                return true;
+            }
+        }
+        return word.Equals("AM", StringComparison.OrdinalIgnoreCase) || word.Equals("PM", StringComparison.OrdinalIgnoreCase)
+               || word.Equals("A", StringComparison.OrdinalIgnoreCase) || word.Equals("P", StringComparison.OrdinalIgnoreCase);
+
+        // The blanks in "a. m." count for nothing: those around a point are gone when the word is read.
+        static bool Same(ReadOnlySpan<char> word, string own)
+        {
+            var i = 0;
+            foreach (var c in own)
+            {
+                if (IsBlank(c))
+                    continue;
+                while (i < word.Length && IsBlank(word[i]))
+                    i++;
+                if (i >= word.Length || char.ToUpperInvariant(word[i++]) != char.ToUpperInvariant(c))
+                    return false;
+            }
+            return i == word.Length;
+        }
+    }
+
+    /// <summary>Where the word for a half of the day begins that a text ends with, two words in some regions ("po podne" in Bosnia); 0 where it ends with none.</summary>
+    int HalfEnd(ReadOnlySpan<char> text, out bool second)
+    {
+        var last = text.LastIndexOf(' ');
+        if (last > 0 && IsHalf(text[(last + 1)..], out second))
+            return last + 1;
+        second = false;
+        return last > 0 && text[..last].LastIndexOf(' ') is > 0 and var before && IsHalf(text[(before + 1)..], out second) ? before + 1 : 0;
+    }
+
+    /// <summary>Whether the region writes the half of the day before the time ("오후 2:05"), so that a time may begin with its word.</summary>
+    bool HalfFirst => Region?.ShortTime.StartsWith('t') == true;
+
+    /// <summary>How long the word for a half of the day is that a time begins with, no blank behind it ("下午6:00"); 0 where it begins with none.</summary>
+    int HalfAt(ReadOnlySpan<char> time)
+    {
+        foreach (var word in (ReadOnlySpan<string>)[Region!.Names.Am, Region.Names.Pm])
+        {
+            if (time.Length > word.Length && char.IsAsciiDigit(time[word.Length]) && time.StartsWith(word, StringComparison.OrdinalIgnoreCase))
+                return word.Length;
         }
         return 0;
     }
@@ -96,6 +215,14 @@ public sealed partial class Culture
     /// </summary>
     bool TryParseDate(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number, out EntryShape shape)
     {
+        if (Region != null && text.IndexOfAny('\u00A0', '\u202F') >= 0)
+        {
+            // Regions that write a blank before AM and PM that does not break read it like any other.
+            Span<char> plain = stackalloc char[text.Length];
+            text.Replace(plain, '\u00A0', ' ');
+            plain.Replace('\u202F', ' ');
+            return TryParseDate(plain, date1904, currentYear, out number, out shape);
+        }
         if (!text.Contains(' '))
             return TryParseTight(text, date1904, currentYear, out number, out shape);
         // Blanks around a separator do not count: "1 . 2 . 2026" is a date, "4 : 35" a time and "12:30 , 5" one with half a second.
@@ -109,7 +236,9 @@ public sealed partial class Culture
                 var end = i;
                 while (end < text.Length && text[end] == ' ')
                     end++;
-                if (length > 0 && Separates(tight[length - 1]) || end < text.Length && Separates(text[end]))
+                // The point that ends a region's dates stands apart from the time behind it: "25.5.2026. 18:00".
+                if (length > 0 && Separates(tight[length - 1]) && !(tight[length - 1] == '.' && Region?.DateEnd.EndsWith('.') == true && BeginsTime(text[end..]))
+                    || end < text.Length && Separates(text[end]))
                 {
                     i = end - 1;
                     continue;
@@ -120,9 +249,54 @@ public sealed partial class Culture
         return TryParseTight(tight[..length], date1904, currentYear, out number, out shape);
 
         bool Separates(char c) => c is ':' or '.' or '-' or '/' || c == DecimalSeparator;
+
+        bool BeginsTime(ReadOnlySpan<char> rest)
+        {
+            var next = rest.IndexOf(' ');
+            var first = next < 0 ? rest : rest[..next];
+            return first.Contains(':') || HalfFirst && IsHalf(first, out _);
+        }
     }
 
+    /// <summary>
+    /// Reads a date or a time without blanks around its separators. Where the region writes a point between hours and
+    /// minutes, that is read like the colon behind a date and beside a word for the half of the day; alone, what is a day
+    /// ("10.12") stays one, and what else could only be a month and a year is a time where it can be one ("5.30"). Not
+    /// measured.
+    /// </summary>
     bool TryParseTight(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number, out EntryShape shape)
+    {
+        if (Region is { TimeSeparator: not ':' and var point } && !text.Contains(':') && Clock(text, point, out var from, out var length))
+        {
+            if (length == text.Length && TryParseColons(text, date1904, currentYear, out number, out shape) && (shape != EntryShape.MonthYear || text[^2] > '5'))
+                return true;
+            Span<char> colons = stackalloc char[text.Length];
+            text.CopyTo(colons);
+            colons.Slice(from, length).Replace(point, ':');
+            return TryParseColons(colons, date1904, currentYear, out number, out shape);
+        }
+        return TryParseColons(text, date1904, currentYear, out number, out shape);
+
+        // The last word of the text that is no half of the day: one or two digits, then once or twice the sign with two.
+        bool Clock(ReadOnlySpan<char> text, char point, out int from, out int length)
+        {
+            var end = HalfEnd(text, out _) is > 0 and var half ? half - 1 : text.Length;
+            from = text[..end].LastIndexOf(' ') + 1;
+            length = end - from;
+            var word = text.Slice(from, length);
+            var hours = word.IndexOf(point);
+            if (hours is not (1 or 2))
+                return false;
+            for (var i = 0; i < word.Length; i++)
+            {
+                if (!char.IsAsciiDigit(word[i]) && !(word[i] == point && i > 0 && (i - hours) % 3 == 0))
+                    return i > hours && word[i] == DecimalSeparator && (i - hours) % 3 == 0;
+            }
+            return word.Length - hours is 3 or 6;
+        }
+    }
+
+    bool TryParseColons(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number, out EntryShape shape)
     {
         number = 0;
         shape = EntryShape.None;
@@ -130,10 +304,25 @@ public sealed partial class Culture
         var date = text;
         ReadOnlySpan<char> time = default, half = default;
         var lastBlank = text.LastIndexOf(' ');
-        if (lastBlank > 0 && IsHalf(text[(lastBlank + 1)..]))
+        var second = false;
+        if (HalfFirst && lastBlank > 0 && text[..lastBlank] is var before && before.LastIndexOf(' ') is var next && IsHalf(before[(next + 1)..], out second))
         {
-            half = text[(lastBlank + 1)..];
-            text = text[..lastBlank].TrimEnd(' ');
+            // "2026-05-01 오후 2:05"
+            half = before[(next + 1)..];
+            time = text[(lastBlank + 1)..];
+            date = next < 0 ? default : before[..next].TrimEnd(' ');
+        }
+        else if (HalfFirst && HalfAt(text[(lastBlank + 1)..]) is > 0 and var word)
+        {
+            half = text.Slice(lastBlank + 1, word);
+            IsHalf(half, out second);
+            time = text[(lastBlank + 1 + word)..];
+            date = lastBlank < 0 ? default : text[..lastBlank].TrimEnd(' ');
+        }
+        else if (HalfEnd(text, out second) is > 0 and var begins)
+        {
+            half = text[begins..];
+            text = text[..begins].TrimEnd(' ');
             lastBlank = text.LastIndexOf(' ');
             // With AM or PM the last part is the time, colon or not.
             if (lastBlank < 0)
@@ -170,7 +359,7 @@ public sealed partial class Culture
         }
         double fraction = 0;
         var clock = EntryShape.None;
-        if (time.Length > 0 && !TryParseTime(time, half, out fraction, out clock))
+        if (time.Length > 0 && !TryParseTime(time, half, second, out fraction, out clock))
             return false;
         if (date.Length == 0)
         {
@@ -190,10 +379,6 @@ public sealed partial class Culture
             _ => EntryShape.DateTime,
         };
         return true;
-
-        static bool IsHalf(ReadOnlySpan<char> word) =>
-            word.Equals("AM", StringComparison.OrdinalIgnoreCase) || word.Equals("PM", StringComparison.OrdinalIgnoreCase)
-            || word.Equals("A", StringComparison.OrdinalIgnoreCase) || word.Equals("P", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -201,7 +386,8 @@ public sealed partial class Culture
     /// fraction ("12:30,5" is minutes and seconds). One of the three may run beyond its range, up to 9999 (25:00 is a
     /// day and an hour); with AM or PM the hour is one of a clock's twelve.
     /// </summary>
-    bool TryParseTime(ReadOnlySpan<char> text, ReadOnlySpan<char> half, out double fraction, out EntryShape shape)
+    /// <param name="half">The word for a half of the day beside the time, if one stands there, and whether it is the second.</param>
+    bool TryParseTime(ReadOnlySpan<char> text, ReadOnlySpan<char> half, bool afternoon, out double fraction, out EntryShape shape)
     {
         fraction = 0;
         shape = EntryShape.None;
@@ -253,7 +439,6 @@ public sealed partial class Culture
         {
             if (hours > 12)
                 return false;
-            var afternoon = half[0] is 'P' or 'p';
             hours = hours == 12 ? (afternoon ? 12 : 0) : afternoon ? hours + 12 : hours;
         }
         fraction = (hours * 3600000.0 + minutes * 60000.0 + whole * 1000.0 + thousandths) / 86400000;
@@ -265,18 +450,33 @@ public sealed partial class Culture
         return true;
     }
 
-    /// <summary>A date without a time, and the format it brings.</summary>
+    /// <summary>A date without a time, and the format it brings; behind a whole date what ends one in the region ("2026. 05. 01.", "1.5.2026 г.").</summary>
     bool TryParseDay(ReadOnlySpan<char> text, bool date1904, int currentYear, out double serial, out EntryShape shape)
+    {
+        if (TryParseParts(text, date1904, currentYear, out serial, out shape))
+            return true;
+        return Region is { DateEnd: { Length: > 0 } end } && text.EndsWith(end.AsSpan().Trim(' '), StringComparison.OrdinalIgnoreCase)
+               && TryParseParts(text[..^end.AsSpan().Trim(' ').Length].TrimEnd(' '), date1904, currentYear, out serial, out shape)
+               && shape is EntryShape.Date or EntryShape.DayMonthYear;
+    }
+
+    bool TryParseParts(ReadOnlySpan<char> text, bool date1904, int currentYear, out double serial, out EntryShape shape)
     {
         serial = 0;
         shape = EntryShape.None;
         // The parts: numbers and at most one word, with a point, a hyphen, a slash or blanks between them.
         Span<Range> places = stackalloc Range[3];
-        var (count, word, i, comma) = (0, -1, 0, false);
+        var (count, word, month, i, comma) = (0, -1, 0, 0, false);
+        var points = Words.DateSeparator == '.';
         while (i < text.Length)
         {
             var start = i;
-            if (char.IsAsciiDigit(text[i]))
+            if (word < 0 && MonthAt(text[i..], out var length) is > 0 and var named)
+            {
+                i += length;
+                (month, word) = (named, count);
+            }
+            else if (char.IsAsciiDigit(text[i]))
             {
                 while (i < text.Length && char.IsAsciiDigit(text[i]))
                     i++;
@@ -285,7 +485,7 @@ public sealed partial class Culture
             {
                 if (word >= 0)
                     return false;
-                while (i < text.Length && char.IsLetter(text[i]))
+                while (i < text.Length && IsWord(text[i]))
                     i++;
                 word = count;
             }
@@ -316,7 +516,7 @@ public sealed partial class Culture
                 continue;
             }
             // A point separates the parts of a date only where the culture writes dates with points ("1.5.2026" is text in English).
-            if (separator is '-' or '/' || separator == '.' && Words.DateSeparator == ".")
+            if (separator is '-' or '/' || separator == '.' && points)
             {
                 i++;
                 if (separator == '.' && i < text.Length && text[i] == ' ' && (word >= 0 || NextIsWord(text[i..])))
@@ -330,7 +530,7 @@ public sealed partial class Culture
                 while (i < text.Length && text[i] == ' ')
                     i++;
             }
-            else if (char.IsLetter(separator) ? char.IsAsciiDigit(text[start]) : char.IsAsciiDigit(separator) && char.IsLetter(text[start]))
+            else if (char.IsLetter(separator) ? char.IsAsciiDigit(text[start]) : char.IsAsciiDigit(separator) && word == count - 1)
             {
                 // A number and a month's name need nothing between them: "1Feb2026".
                 continue;
@@ -346,8 +546,7 @@ public sealed partial class Culture
         }
         if (word >= 0)
         {
-            var month = Month(text[places[word]]);
-            if (month == 0)
+            if (month == 0 && (month = Month(text[places[word]])) == 0)
                 return false;
             if (count == 2 && word == 1)
             {
@@ -379,7 +578,7 @@ public sealed partial class Culture
             var second = text[places[1]];
             var third = text[places[2]];
             shape = EntryShape.Date;
-            if (first.Length == 4)
+            if (first.Length == 4 || YearFirst && third.Length <= 2)
                 return Year(first, out var y) && Small(second, out var m) && Small(third, out var d) && Day(y, m, d, date1904, out serial);
             if (!Small(first, out var a) || !Small(second, out var b) || !Year(third, out var year))
                 return false;
@@ -397,7 +596,7 @@ public sealed partial class Culture
             // A year written as nothing but zeros is none where the day comes first ("1.00" is no date in German, "Jan 00"
             // is January 2000, and so is "1/0" in English).
             shape = EntryShape.MonthYear;
-            return (!DayFirst || second.ContainsAnyExcept('0')) && Small(first, out var month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
+            return (!DayFirst || second.ContainsAnyExcept('0')) && Small(first, out month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
         }
         return false;
 

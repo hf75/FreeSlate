@@ -17,6 +17,4 @@ static class NotationShim
     public static string Address(this Worksheet sheet, RangeRef range, bool external) => new Vba.RangeObject(sheet, range).Address();
 
     public static string ConvertFormula(this Worksheet sheet, string formula, ReferenceStyle from, ReferenceStyle to) => throw new InvalidOperationException($"{sheet.Name}: {formula} cannot be read as {from} or written as {to} yet.");
-
-    public static bool IsSigned(this FreeSlate.Vba.VbaProject project) => project == null;
 }

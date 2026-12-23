@@ -31,6 +31,30 @@ sealed class SheetChange(SheetChangeKind kind, Worksheet sheet, List<Worksheet> 
     public Dictionary<string, string>? Tables;
 }
 
+/// <summary>Rewrites every formula of a workbook: those of cells, names, rules, tables and charts (see <see cref="SheetEdits"/>).</summary>
+abstract class BookRewriter : NodeRewriter
+{
+    /// <summary>Whether a formula of this text can come out changed: one that cannot is not read.</summary>
+    public virtual bool Concerns(string text) => true;
+
+    /// <summary>A cell's formula after the change; null where it stays.</summary>
+    public ParsedFormula? Cell(ParsedFormula formula, int row, int column) => Name(formula);
+
+    /// <summary>A defined name's or a chart's formula after the change; null where it stays.</summary>
+    public ParsedFormula? Name(ParsedFormula formula)
+    {
+        var root = Visit(formula.Root);
+        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
+    }
+
+    protected static RefNode With(RefNode node, SheetPrefix prefix) => new()
+    {
+        Space = node.Space, Sheet = prefix, Kind = node.Kind,
+        Row1 = node.Row1, Row2 = node.Row2, Column1 = node.Column1, Column2 = node.Column2,
+        RowAbsolute1 = node.RowAbsolute1, RowAbsolute2 = node.RowAbsolute2, ColumnAbsolute1 = node.ColumnAbsolute1, ColumnAbsolute2 = node.ColumnAbsolute2,
+    };
+}
+
 /// <summary>
 /// Rewrites references for a change of sheets (measured against Excel): a renamed sheet is named anew, quoted where its
 /// name needs quotes ('Sheet 3'!A1, 'A1'!A1, 'TRUE'!A1, 'x''y'!A1); a reference to a deleted sheet is #REF! (Excel
@@ -41,7 +65,7 @@ sealed class SheetChange(SheetChangeKind kind, Worksheet sheet, List<Worksheet> 
 /// behind May; Feb:Apr stays when Apr moves behind May). In a copy, references to the copied sheet name the copy, and
 /// a range of sheets that begins or ends with it is #REF!.
 /// </summary>
-sealed class SheetRewriter(SheetChange change) : FormulaRewriter
+sealed class SheetRewriter(SheetChange change) : BookRewriter
 {
     /// <summary>Whether a formula names the sheet given, alone or among a range of sheets, in a reference or before a name.</summary>
     public static bool Names(ParsedFormula formula, Worksheet sheet, List<Worksheet> order)
@@ -128,30 +152,8 @@ sealed class SheetRewriter(SheetChange change) : FormulaRewriter
     static Node Lost(RefNode node) => new ErrorNode(CellError.Reference, "#REF!") { Space = node.Space };
 }
 
-/// <summary>Rewrites whole formulas: those of cells, of names, charts and rules.</summary>
-abstract class FormulaRewriter : NodeRewriter
-{
-    /// <summary>A cell's formula after the change; null where it stays.</summary>
-    public virtual ParsedFormula? Cell(ParsedFormula formula, int row, int column) => Name(formula);
-
-    /// <summary>A defined name's or a chart's formula after the change; null where it stays.</summary>
-    public ParsedFormula? Name(ParsedFormula formula)
-    {
-        var root = Visit(formula.Root);
-        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
-    }
-
-    /// <summary>The same cells of another sheet.</summary>
-    protected static RefNode With(RefNode node, SheetPrefix prefix) => new()
-    {
-        Space = node.Space, Sheet = prefix, Kind = node.Kind,
-        Row1 = node.Row1, Row2 = node.Row2, Column1 = node.Column1, Column2 = node.Column2,
-        RowAbsolute1 = node.RowAbsolute1, RowAbsolute2 = node.RowAbsolute2, ColumnAbsolute1 = node.ColumnAbsolute1, ColumnAbsolute2 = node.ColumnAbsolute2,
-    };
-}
-
-/// <summary>Has formulas name other sheets in the place of some.</summary>
-sealed class SheetsReplaced(Workbook book, IReadOnlyDictionary<Worksheet, Worksheet> others) : FormulaRewriter
+/// <summary>Has formulas name other sheets in the place of some: those of sheets copied together refer to each other.</summary>
+sealed class SheetsReplaced(Workbook book, IReadOnlyDictionary<Worksheet, Worksheet> others) : BookRewriter
 {
     SheetPrefix? Other(SheetPrefix? prefix)
     {
@@ -169,7 +171,7 @@ sealed class SheetsReplaced(Workbook book, IReadOnlyDictionary<Worksheet, Worksh
 static class SheetEdits
 {
     /// <summary>Rewrites the formulas of the cells, the conditional formats, validations and tables of the sheets given.</summary>
-    public static void Sheets(Workbook book, IEnumerable<Worksheet> sheets, FormulaRewriter rewriter)
+    public static void Sheets(Workbook book, IEnumerable<Worksheet> sheets, BookRewriter rewriter)
     {
         foreach (var sheet in sheets)
         {
@@ -187,7 +189,7 @@ static class SheetEdits
         }
     }
 
-    static bool Cells(Worksheet sheet, FormulaRewriter rewriter)
+    static bool Cells(Worksheet sheet, BookRewriter rewriter)
     {
         var cells = sheet.Cells;
         Dictionary<(Formula, string), Formula>? made = null;
@@ -199,7 +201,7 @@ static class SheetEdits
             for (var i = 0; i < row.Count; i++)
             {
                 ref readonly var cell = ref row.Cells[i];
-                if (cell.Formula is not { } formula || FormulaText.Parts(formula) is not { } parts
+                if (cell.Formula is not { } formula || !rewriter.Concerns(formula.Text) || FormulaText.Parts(formula) is not { } parts
                     || rewriter.Cell(parts, r, cell.Column) is not { } rewritten)
                     continue;
                 var key = FormulaWriter.Write(rewritten, 0, 0);
@@ -214,7 +216,7 @@ static class SheetEdits
     }
 
     /// <summary>The formulas of conditional formats, validations and the extensions' sparklines and formats.</summary>
-    static bool Markup(Worksheet sheet, FormulaRewriter rewriter)
+    static bool Markup(Worksheet sheet, BookRewriter rewriter)
     {
         var changed = false;
         foreach (var section in sheet.Sections)
@@ -225,7 +227,7 @@ static class SheetEdits
             var any = false;
             foreach (var formula in element.Descendants().Where(e => e.Name.LocalName is "formula" or "formula1" or "formula2" or "f" && !e.HasElements))
             {
-                if (FormulaParser.TryParse(formula.Value, 0, 0) is not { } parsed || rewriter.Name(parsed) is not { } rewritten)
+                if (!rewriter.Concerns(formula.Value) || FormulaParser.TryParse(formula.Value, 0, 0) is not { } parsed || rewriter.Name(parsed) is not { } rewritten)
                     continue;
                 formula.Value = FormulaWriter.Write(rewritten, 0, 0);
                 any = true;
@@ -243,7 +245,7 @@ static class SheetEdits
     /// VLOOKUP([@[Row Labels]],FavoriteGUI!A:B,2,FALSE) is VLOOKUP(...,#REF!,2,FALSE) in the table; Excel shows
     /// VLOOKUP(...,#REF!A:B,2,FALSE) in its cells, and keeps #REF! there too).
     /// </summary>
-    static void Tables(Workbook book, Worksheet sheet, FormulaRewriter rewriter)
+    static void Tables(Workbook book, Worksheet sheet, BookRewriter rewriter)
     {
         if (sheet.Part is not { } part)
             return;
@@ -254,7 +256,7 @@ static class SheetEdits
             var any = false;
             foreach (var formula in document.Root!.Descendants().Where(e => e.Name.LocalName is "calculatedColumnFormula" or "totalsRowFormula"))
             {
-                if (FormulaParser.TryParse(formula.Value, 0, 0) is not { } parsed || rewriter.Cell(parsed, 0, 0) is not { } rewritten)
+                if (!rewriter.Concerns(formula.Value) || FormulaParser.TryParse(formula.Value, 0, 0) is not { } parsed || rewriter.Cell(parsed, 0, 0) is not { } rewritten)
                     continue;
                 formula.Value = FormulaWriter.Write(rewritten, 0, 0);
                 any = true;
@@ -265,12 +267,12 @@ static class SheetEdits
     }
 
     /// <summary>Rewrites the formulas of the defined names given.</summary>
-    public static void Names(Workbook book, IEnumerable<DefinedName> names, FormulaRewriter rewriter)
+    public static void Names(Workbook book, IEnumerable<DefinedName> names, BookRewriter rewriter)
     {
         var changed = false;
         foreach (var name in names.ToList())
         {
-            if (name.Parts is not { } parts || rewriter.Name(parts) is not { } rewritten)
+            if (!rewriter.Concerns(name.Text) || name.Parts is not { } parts || rewriter.Name(parts) is not { } rewritten)
                 continue;
             name.Text = FormulaWriter.Write(rewritten, 0, 0);
             name.Reset();
@@ -280,17 +282,21 @@ static class SheetEdits
             book.NamesChanged();
     }
 
+    /// <summary>The parts of the workbook's charts.</summary>
+    public static IEnumerable<string> ChartParts(OpcPackage package) =>
+        package.PartNames.Where(n => n.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".xml", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Rewrites the series formulas of the charts given (all of the workbook's where none are given).</summary>
-    public static void Charts(Workbook book, FormulaRewriter rewriter, IEnumerable<string>? parts = null)
+    public static void Charts(Workbook book, BookRewriter rewriter, IEnumerable<string>? parts = null)
     {
         var package = book.Package;
-        foreach (var chart in (parts ?? package.PartNames.Where(n => n.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))).ToList())
+        foreach (var chart in (parts ?? ChartParts(package)).ToList())
         {
             var document = package.ReadXml(chart);
             var any = false;
             foreach (var formula in document.Root!.Descendants().Where(e => e.Name.LocalName == "f" && !e.HasElements))
             {
-                if (FormulaParser.TryParse(formula.Value, 0, 0) is not { } parsed || rewriter.Name(parsed) is not { } rewritten)
+                if (!rewriter.Concerns(formula.Value) || FormulaParser.TryParse(formula.Value, 0, 0) is not { } parsed || rewriter.Name(parsed) is not { } rewritten)
                     continue;
                 formula.Value = FormulaWriter.Write(rewritten, 0, 0);
                 any = true;

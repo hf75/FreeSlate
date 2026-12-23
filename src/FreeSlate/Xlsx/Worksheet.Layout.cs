@@ -287,6 +287,7 @@ public sealed partial class Worksheet
     {
         Lines(first, last, Grid.Rows);
         Unprotected();
+        Refusals.Unshared(Workbook);
         if (by > 0 && Enumerable.Range(first, Math.Max(0, Math.Min(last, Cells.RowCount - 1) - first + 1)).Any(r => Cells.Row(r)?.OutlineLevel >= 7))
             throw new InvalidOperationException("An outline has no more than seven levels of groups.");
         ChangeRows(first, by > 0 ? last : Math.Min(last, Cells.RowCount - 1), row => row.OutlineLevel = (byte)Math.Clamp(row.OutlineLevel + by, 0, 7));
@@ -297,6 +298,7 @@ public sealed partial class Worksheet
     {
         Lines(first, last, Grid.Columns);
         Unprotected();
+        Refusals.Unshared(Workbook);
         var list = ColumnList.Read(this);
         if (by > 0 && list.Runs.Any(r => r.First <= last && r.Last >= first && r.Look.Level >= 7))
             throw new InvalidOperationException("An outline has no more than seven levels of groups.");
@@ -437,6 +439,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Unprotected();
+        Refusals.Unshared(Workbook);
         ChangeRows(range.Row, Math.Min(range.LastRow, Cells.RowCount - 1), row => (row.OutlineLevel, row.Flags) = (0, row.Flags & ~RowFlags.Collapsed));
         ChangeColumns(range.Column, range.LastColumn, look => look with { Level = 0, Collapsed = false });
         SheetSections.OutlineDepth(this, rows: true);
@@ -507,6 +510,7 @@ public sealed partial class Worksheet
         Checked(range);
         RangeEditor.Ready(this);
         Unprotected();
+        Refusals.Unshared(Workbook);
         if (Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, this) && t.Range.Intersects(range)))
             throw new InvalidOperationException(Refusals.Table);
         RangeEditor.Refuse(this, range, merges: false, contents: true);
@@ -624,6 +628,7 @@ public sealed partial class Worksheet
         Checked(range);
         RangeEditor.Ready(this);
         Unprotected();
+        Refusals.Unshared(Workbook);
         RangeEditor.Unmerge(this, range.Intersects);
         MarkupChanged();
         Touch();

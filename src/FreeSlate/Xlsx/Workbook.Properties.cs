@@ -81,8 +81,6 @@ public sealed partial class Workbook
                 (app + "Application", null), (app + "DocSecurity", null), (app + "ScaleCrop", null), (app + "HeadingPairs", null), (app + "TitlesOfParts", null),
                 (app + "Manager", given.Manager), (app + "Company", given.Company),
             ]);
-        if (changed)
-            Edited();
         return changed;
     }
 
@@ -200,6 +198,5 @@ public sealed partial class Workbook
         }
         WriteProperties(document ?? new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root), part, "/docProps/custom.xml",
             "application/vnd.openxmlformats-officedocument.custom-properties+xml", OfficeProperties + "relationships/custom-properties");
-        Edited();
     }
 }

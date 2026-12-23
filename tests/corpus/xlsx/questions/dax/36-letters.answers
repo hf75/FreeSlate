@@ -1,0 +1,78 @@
+# Excel 16.0.20625, model texts E2249C7F9BEC
+= FIND("ss", "ß", 1, 0)	whole 0
+= FIND("ss", "aß", 1, 0)	whole 2
+= FIND("ss", "ßa", 1, 0)	whole 1
+= FIND("ß", "ss", 1, 0)	whole 1
+= FIND("ß", "ass", 1, 0)	whole 2
+= FIND("ß", "sss", 1, 0)	whole 1
+= FIND("s", "ß", 1, 0)	whole 0
+= FIND("sst", "ßt", 1, 0)	whole 0
+= FIND("oe", "œ", 1, 0)	whole 0
+= FIND("fi", "ﬁn", 1, 0)	whole 1
+= SEARCH("ss", "ß", 1, 0)	whole 1
+= SEARCH("ss", "aß", 1, 0)	whole 2
+= SEARCH("ß", "ss", 1, 0)	whole 1
+= SEARCH("ß", "sss", 1, 0)	whole 1
+= SEARCH("s", "ß", 1, 0)	whole 0
+= SEARCH("SS", "ß", 1, 0)	whole 1
+? ADDCOLUMNS(FILTER(Words, SEARCH("ss", Words[Word], 1, 0) > 0), "f", FIND("ss", Words[Word], 1, 0), "s", SEARCH("ss", Words[Word], 1, 0))	{Words[Id]:whole, Words[Word]:text, [f]:whole, [s]:whole} 8; "Straße"; 5; 5 | 9; "strasse"; 5; 5 | 10; "strasse"; 5; 5 | 49; "ß"; 0; 1 | 50; "ss"; 1; 1
+= SUBSTITUTE("Straße", "ss", "x")	text "Strax"
+= SUBSTITUTE("strasse", "ß", "x")	text "straxse"
+= COUNTROWS(DISTINCT({"１", "1"}))	whole 2
+= COUNTROWS(DISTINCT({"Ａ", "a"}))	whole 2
+= COUNTROWS(DISTINCT({"ア", "あ"}))	whole 2
+= COUNTROWS(DISTINCT({"ｱ", "ア"}))	whole 2
+= COUNTROWS(DISTINCT({"½", "¼"}))	whole 2
+= COUNTROWS(DISTINCT({"é", "é"}))	whole 1
+= COUNTROWS(DISTINCT({"Å", "å"}))	whole 1
+= COUNTROWS(DISTINCT({"µ", "μ"}))	whole 2
+= COUNTROWS(DISTINCT({"ς", "σ", "Σ"}))	whole 1
+= COUNTROWS(DISTINCT({"ı", "i", "I", "İ"}))	whole 3
+= COUNTROWS(DISTINCT({"ǆ", "ǅ", "Ǆ"}))	whole 1
+= COUNTROWS(DISTINCT({"ø", "Ø", "o"}))	whole 2
+= COUNTROWS(DISTINCT({"a­b", "ab"}))	whole 2
+= COUNTROWS(DISTINCT({"a-b", "ab", "a‑b"}))	whole 3
+= COUNTROWS(DISTINCT({"æ", "ae", "Æ"}))	whole 2
+= COUNTROWS(DISTINCT({"ᵃ", "a"}))	whole 2
+= COUNTROWS(DISTINCT({"①", "1"}))	whole 2
+= COUNTROWS(UNION(DISTINCT({"a"}), DISTINCT({"A"})))	whole 2
+= COUNTROWS(INTERSECT({"²"}, {"2"}))	whole ~
+= COUNTROWS(INTERSECT({"ß"}, {"ss"}))	whole ~
+= COUNTROWS(EXCEPT({"²"}, {"2"}))	whole 1
+= COUNTROWS(GROUPBY({"²", "2"}, [Value]))	whole 2
+= COUNTROWS(FILTER({"²"}, [Value] = "2"))	whole 1
+= "²" IN {"2"}	logical TRUE
+= "ß" IN {"ss"}	logical TRUE
+= COUNTROWS(FILTER({"ß"}, [Value] IN {"ss"}))	whole 1
+= COUNTROWS(FILTER({"ß"}, [Value] = "ss"))	whole 1
+= CONTAINS({"ß"}, [Value], "ss")	logical TRUE
+= CONTAINS({"²"}, [Value], "2")	logical TRUE
+= CONTAINSROW({"ß"}, "ss")	logical TRUE
+= LOOKUPVALUE(Words[Id], Words[Word], "Ⅰ")	whole ~
+? SELECTCOLUMNS({"ß", "ss"}, "c", UNICODE([Value]))	{[c]:whole} 223 | 115
+? SELECTCOLUMNS({"é", "É", "e"}, "c", UNICODE([Value]))	{[c]:whole} 233 | 233 | 101
+? SELECTCOLUMNS({"²", "2"}, "c", UNICODE([Value]))	{[c]:whole} 178 | 50
+? SELECTCOLUMNS(UNION({"a"}, {"A"}), "c", UNICODE([Value]))	{[c]:whole} 97 | 97
+? SELECTCOLUMNS(DATATABLE("x", STRING, {{"a"}, {"A"}}), "c", UNICODE([x]))	{[c]:whole} 97 | 97
+? SELECTCOLUMNS(ADDCOLUMNS({1, 2}, "t", IF([Value] = 1, "a", "A")), "c", UNICODE([t]))	{[c]:whole} 97 | 97
+? SELECTCOLUMNS(FILTER({"a", "A"}, EXACT([Value], "A")), "c", UNICODE([Value]))	{[c]:whole}
+= CONCATENATEX({"a", "A"}, [Value])	text "aa"
+= CONCATENATEX({"a", UPPER("a")}, [Value])	text "aa"
+= CONCATENATEX(UNION({"a"}, {"A"}), [Value])	text "aa"
+= CONCATENATEX(ADDCOLUMNS({1, 2}, "t", IF([Value] = 1, "a", "A")), [t])	text "aa"
+= MAXX({"a", "A"}, [Value])	text "a"
+= MINX({"a", "A"}, [Value])	text "a"
+= MAXX({"A", "a"}, [Value])	text "A"
+= MINX({"A", "a"}, [Value])	text "A"
+? SELECTCOLUMNS(Words, "i", Words[Id], "c", UNICODE(UPPER(Words[Word])), "d", UNICODE(Words[Word]))	{[i]:whole, [c]:whole, [d]:whole} 1; 65; 97 | 2; 65; 97 | 3; 65; 97 | 4; 196; 228 | 5; 196; 228 | 6; 65; 97 | 7; 65; 97 | 8; 83; 83 | 9; 83; 115 | 10; 83; 115 | 11; 67; 99 | 12; 67; 99 | 13; 67; 99 | 14; 67; 99 | 15; 67; 99 | 16; 90; 122 | 17; 90; 122 | 18; 201; 233 | 19; 69; 101 | 20; 201; 233 | 21; 209; 241 | 22; 78; 110 | 23; 338; 338 | 24; 79; 111 | 25; 49; 49 | 26; 57; 57 | 27; 49; 49 | 28; 48; 48 | 29; 95; 95 | 30; 45; 45 | 31; 39; 39 | 32; 40; 40 | 33; 36; 36 | 34; 452; 454 | 35; 73; 305 | 36; 73; 73 | 37; 73; 73 | 38; 304; 304 | 39; 65; 97 | 40; 65; 97 | 41; 32; 32 | 42; 64257; 64257 | 43; 70; 102 | 44; ~; ~ | 45; ~; ~ | 46; 75; 75 | 47; 197; 197 | 48; 197; 197 | 49; 223; 223 | 50; 83; 115 | 51; 216; 248 | 52; 79; 111 | 53; 80; 112 | 54; 222; 254 | 55; 84; 116
+? TOPN(3, SELECTCOLUMNS(Words, "u", UPPER(Words[Word]) & "x"), [u], DESC)	{[u]:text} "x" | "x" | "ZEBRAx" | "ZEBRAx"
+= COUNTROWS(FILTER(CROSSJOIN(Words, SELECTCOLUMNS(Words, "w", Words[Word])), Words[Word] = [w]))	whole 93
+= COUNTROWS(FILTER(CROSSJOIN(VALUES(Words[Word]), SELECTCOLUMNS(VALUES(Words[Word]), "w", Words[Word] & "")), Words[Word] = [w]))	whole 56
+= COUNTROWS(FILTER(CROSSJOIN(SELECTCOLUMNS(Words, "v", Words[Word] & ""), SELECTCOLUMNS(Words, "w", Words[Word] & "")), [v] = [w]))	whole 93
+= COUNTROWS(FILTER(Words, Words[Word] = UPPER("straße")))	whole 1
+= COUNTROWS(FILTER(Words, Words[Word] = "stra" & "ße"))	whole 1
+= SUMX(Words, IF(Words[Word] = "ss", 1))	whole 1
+= SUMX(Words, IF(Words[Word] = "ss" && TRUE(), 1))	whole 1
+= SUMX(Words, SWITCH(Words[Word], "ss", 1, "strasse", 10))	whole 21
+= CALCULATE(COUNTROWS(Words), FILTER(ALL(Words[Word]), Words[Word] = "ss"))	whole 1
+= CALCULATE(COUNTROWS(Words), TREATAS({"ss"}, Words[Word]))	whole 1
