@@ -32,6 +32,9 @@ sealed class SheetPrint : SheetDevice
     public int Top { get; }
     public int Bottom { get; }
 
+    /// <summary>Whether the sheet's columns run from the right margin to the left.</summary>
+    public bool FromRight { get; }
+
     /// <summary>The paper's number (as pageSetup numbers it) the pages print on; its name for the scene.</summary>
     public int PaperNumber { get; }
 
@@ -54,6 +57,7 @@ sealed class SheetPrint : SheetDevice
         if (ignorePrintAreas)
             Settings.Areas = [];
         Metrics = new PrintMetrics(sheet.Workbook);
+        FromRight = sheet.View.RightToLeft;
         PaperNumber = Settings.PaperSize > 0 ? Settings.PaperSize : 9;
         var (width, height) = Settings.PaperMillimetres ?? Paper.Size(PaperNumber);
         var (w, h) = (Paper.Pixels(width), Paper.Pixels(height));

@@ -277,6 +277,8 @@ abstract partial class SheetPainter
             var rightTo = bottomRight.IsDouble ? y1 + start + Thin : bottomLeft.IsDouble ? y1 + outer : to;
             Line(x + start, leftFrom, Thin, leftTo - leftFrom, edge.Color, drawn);
             Line(x + inner, rightFrom, Thin, rightTo - rightFrom, edge.Color, drawn);
+            // No gridline shows between the two (c-borders-grid's E17).
+            covered.Add((x + start, Math.Min(leftFrom, rightFrom), outer - start, Math.Max(leftTo, rightTo) - Math.Min(leftFrom, rightFrom)));
             return;
         }
         var width = edge.Width;
@@ -302,6 +304,7 @@ abstract partial class SheetPainter
             var lowerTo = rightBelow.IsDouble ? x1 + start + Thin : rightAbove.IsDouble ? x1 + outer : to;
             Line(upperFrom, y + start, upperTo - upperFrom, Thin, edge.Color, drawn);
             Line(lowerFrom, y + inner, lowerTo - lowerFrom, Thin, edge.Color, drawn);
+            covered.Add((Math.Min(upperFrom, lowerFrom), y + start, Math.Max(upperTo, lowerTo) - Math.Min(upperFrom, lowerFrom), outer - start));
             return;
         }
         Stroke(edge, horizontal: true, y - edge.Width / 2, from, to, drawn);
@@ -316,14 +319,15 @@ abstract partial class SheetPainter
     {
         var width = edge.Width;
         var (dash, dot) = (Scaled(72), Scaled(24));
+        var aside = horizontal ? 0 : Aside;
         switch (edge.Style)
         {
             case BorderStyle.Dashed when device.Percent == 100:
                 // Thin dashes stand 4 pixels further along, the line's ends with them.
-                Dashes(horizontal, across, width, from + 4, to + 4, 32, 4, [(0, 24)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from + 4, to + 4, 32, 4, [(0, 24)], edge.Color, drawn, aside);
                 break;
             case BorderStyle.Dashed:
-                Dashes(horizontal, across, width, from, to, Scaled(32), 0, [(0, dot)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, Scaled(32), 0, [(0, dot)], edge.Color, drawn, aside);
                 break;
             case BorderStyle.MediumDashed:
                 Dashes(horizontal, across, width, from, to, Scaled(96), 0, [(0, dash)], edge.Color, drawn);
@@ -338,27 +342,33 @@ abstract partial class SheetPainter
                 Dashes(horizontal, across, width, from, to, dash + 5 * dot, 0, [(0, dash), (dash + dot, dot), (dash + 3 * dot, dot)], edge.Color, drawn);
                 break;
             case BorderStyle.Dotted when device.Percent != 100:
-                Dashes(horizontal, across, width, from, to, 2 * width, 0, [(0, width)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, 2 * width, 0, [(0, width)], edge.Color, drawn, aside);
                 break;
             case BorderStyle.Dotted:
             {
                 // Dots of 4 pixels with 4 of white between them, a pattern laid from the page's corner.
                 byte[] tile = horizontal ? [0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0] : [0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00];
                 var (x, y, w, h) = horizontal ? (from, across, to - from, (double)width) : (across, from, (double)width, to - from);
-                Tiled(tile, x, y, w, h, edge.Color, drawn);
+                Tiled(tile, x, y, w, h, edge.Color, drawn, aside);
                 break;
             }
             default:
                 if (horizontal)
                     Line(from, across, to - from, width, edge.Color, drawn);
                 else
-                    Line(across, from, width, to - from, edge.Color, drawn);
+                    Line(across, from, width, to - from, edge.Color, drawn, edge.Style is BorderStyle.Thin or BorderStyle.Hair ? aside : 0);
                 break;
         }
     }
 
+    /// <summary>
+    /// How much further right than elsewhere the lines of a thin pen between the columns stand of a sheet from right to
+    /// left: hairlines, thin, dashed and dotted ones, not those drawn as bands (see PagePainter).
+    /// </summary>
+    protected virtual double Aside => 0;
+
     /// <summary>A line's pixels in a pattern of 8 by 8 laid from the corner of what is drawn, white between them.</summary>
-    protected void Tiled(byte[] tile, double x, double y, double width, double height, RgbColor color, List<SceneItem> drawn)
+    protected void Tiled(byte[] tile, double x, double y, double width, double height, RgbColor color, List<SceneItem> drawn, double aside = 0)
     {
         if (width <= 0 || height <= 0)
             return;
@@ -367,7 +377,7 @@ abstract partial class SheetPainter
         var attributes = paint.Fill(fill, width * Css, height * Css, defs);
         if (defs.Length > 0)
             drawn.Add(new DefsItem(defs.ToString()));
-        drawn.Add(new ShapeRectItem(flow.X(x, width) * Css, y * Css, width * Css, height * Css, fill, null, attributes));
+        drawn.Add(new ShapeRectItem((flow.X(x, width) + aside) * Css, y * Css, width * Css, height * Css, fill, null, attributes));
         covered.Add((x, y, width, height));
     }
 
@@ -376,7 +386,7 @@ abstract partial class SheetPainter
     /// <paramref name="phase"/> on, cut to the line's ends.
     /// </summary>
     protected void Dashes(bool horizontal, double across, int width, double from, double to, int period, int phase, (int Start, int Length)[] dashes,
-        RgbColor color, List<SceneItem> drawn)
+        RgbColor color, List<SceneItem> drawn, double aside = 0)
     {
         if (to <= from)
             return;
@@ -392,7 +402,7 @@ abstract partial class SheetPainter
                 if (horizontal)
                     drawn.Add(new RectItem(flow.X(a, b - a) * Pt, across * Pt, (b - a) * Pt, width * Pt, color));
                 else
-                    drawn.Add(new RectItem(flow.X(across, width) * Pt, a * Pt, width * Pt, (b - a) * Pt, color));
+                    drawn.Add(new RectItem((flow.X(across, width) + aside) * Pt, a * Pt, width * Pt, (b - a) * Pt, color));
             }
         }
     }
@@ -408,21 +418,25 @@ abstract partial class SheetPainter
         var (lean, dash, dot) = (LineWidth(2), Scaled(72), Scaled(24));
         var (high, period) = (Math.Max(1, lean - 1), dash + 3 * dot);
         var paths = new List<PathItem>();
-        for (var start = Math.Floor((from - lean) / period) * period; start < to; start += period)
+        var (x, y, w, h) = horizontal ? (from, across, to - from, (double)high) : (across, from, (double)high, to - from);
+        // From right to left the slants lean as they do elsewhere, those between rows further right (c-borders turned round).
+        var aside = horizontal ? Aside : 0;
+        var left = flow.X(x, w) + aside;
+        for (var start = Math.Floor((from - lean) / period) * period; start < to + (flow.FromRight ? lean : 0); start += period)
         {
             foreach (var (offset, length) in ((int, int)[])[(0, dash), (dash + dot, dot)])
             {
                 var (a, b) = (start + offset, start + offset + length);
-                if (b + lean <= from || a >= to)
+                (a, b) = horizontal && flow.FromRight ? (flow.X(b) + aside, flow.X(a) + aside) : (a, b);
+                if (horizontal ? b + lean <= left || a >= left + w : b + lean <= from || a >= to)
                     continue;
                 (double X, double Y)[] corners = horizontal
                     ? [(a, across + high), (b, across + high), (b + lean, across), (a + lean, across)]
-                    : [(across + high, a), (across + high, b), (across, b + lean), (across, a + lean)];
+                    : [(left + high, a), (left + high, b), (left, b + lean), (left, a + lean)];
                 paths.Add(new PathItem(Polygon(corners), color, null, 0));
             }
         }
-        var (x, y, w, h) = horizontal ? (from, across, to - from, (double)high) : (across, from, (double)high, to - from);
-        drawn.Add(new ClipItem(flow.X(x, w) * Pt, y * Pt, w * Pt, h * Pt, [new PathsItem(paths)]));
+        drawn.Add(new ClipItem(left * Pt, y * Pt, w * Pt, h * Pt, [new PathsItem(paths)]));
         covered.Add((x, y, w, h));
     }
 
@@ -432,24 +446,25 @@ abstract partial class SheetPainter
         var path = new StringBuilder();
         foreach (var (x, y) in corners)
         {
-            path.Append(path.Length == 0 ? "M" : " L").Append(' ').Append((flow.X(x) * Pt).ToString("0.###", CultureInfo.InvariantCulture))
+            path.Append(path.Length == 0 ? "M" : " L").Append(' ').Append((x * Pt).ToString("0.###", CultureInfo.InvariantCulture))
                 .Append(' ').Append((y * Pt).ToString("0.###", CultureInfo.InvariantCulture));
         }
         return path.Append(" Z").ToString();
     }
 
     /// <summary>A solid line's pixels, which gridlines then leave out.</summary>
-    protected void Line(double x, double y, double width, double height, RgbColor color, List<SceneItem> drawn)
+    protected void Line(double x, double y, double width, double height, RgbColor color, List<SceneItem> drawn, double aside = 0)
     {
         if (width <= 0 || height <= 0)
             return;
-        drawn.Add(new RectItem(flow.X(x, width) * Pt, y * Pt, width * Pt, height * Pt, color));
+        drawn.Add(new RectItem((flow.X(x, width) + aside) * Pt, y * Pt, width * Pt, height * Pt, color));
         covered.Add((x, y, width, height));
     }
 
     /// <summary>
     /// The diagonal lines of the cells that have them, from corner to corner: bands as high as the line is wide, cut to
-    /// the cell (c-borders-meet's E21 to F23); a merged range's are its first cell's, across the range.
+    /// the cell (c-borders-meet's E21 to F23); a merged range's are its first cell's, across the range. On a sheet from
+    /// right to left a line up still rises from left to right (the same turned round).
     /// </summary>
     void Diagonals(List<SceneItem> drawn)
     {
@@ -473,7 +488,8 @@ abstract partial class SheetPainter
                     format = Format(i, j);
                 if (format?.Border is not { Diagonal.Style: not BorderStyle.None } border || !border.DiagonalUp && !border.DiagonalDown)
                     continue;
-                var (x0, y0, x1, y1) = (xs[j], ys[i], xs[lastColumn + 1], ys[lastRow + 1]);
+                var (x0, x1) = Turned(xs[j], xs[lastColumn + 1]);
+                var (y0, y1) = (ys[i], ys[lastRow + 1]);
                 if (x1 <= x0 || y1 <= y0)
                     continue;
                 var edge = EdgeOf(border.Diagonal);
@@ -482,7 +498,7 @@ abstract partial class SheetPainter
                     Diagonal(edge, x0, y1, x1, y0, lines);
                 if (border.DiagonalDown)
                     Diagonal(edge, x0, y0, x1, y1, lines);
-                drawn.Add(new ClipItem(flow.X(x0, x1 - x0) * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, lines));
+                drawn.Add(new ClipItem(x0 * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, lines));
             }
         }
     }
@@ -498,7 +514,7 @@ abstract partial class SheetPainter
         var cosine = Math.Abs(dx) / length;
         var (ux, uy) = (dx / length, dy / length);
         void Band(double from, double to, double height, RgbColor color) =>
-            lines.Add(new LineItem(flow.X(xa + ux * from) * Pt, (ya + uy * from) * Pt, flow.X(xa + ux * to) * Pt, (ya + uy * to) * Pt, height * cosine * Pt, color));
+            lines.Add(new LineItem((xa + ux * from) * Pt, (ya + uy * from) * Pt, (xa + ux * to) * Pt, (ya + uy * to) * Pt, height * cosine * Pt, color));
         if (edge.IsDouble)
         {
             Band(-5 * Thin, length + 5 * Thin, 3.25 * Thin, edge.Color);
