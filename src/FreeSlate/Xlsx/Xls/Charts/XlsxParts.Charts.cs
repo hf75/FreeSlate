@@ -25,6 +25,19 @@ sealed partial class XlsxParts
         // The codes of formats, the names of fonts and sheets of a damaged file may hold what markup cannot.
         foreach (var element in markup.DescendantsAndSelf())
         {
+            // What an element may ignore it names by a prefix, which has to be known where it stands: Excel refuses the
+            // whole workbook otherwise (measured). Colors that come from a shape's fill say so of their place in the palette.
+            if (element.Attribute(ChartWriter.Mc + "Ignorable") is { } ignorable)
+            {
+                foreach (var prefix in ignorable.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(p => element.GetNamespaceOfPrefix(p) == null).ToList())
+                {
+                    if (prefix == "a14")
+                        element.SetAttributeValue(XNamespace.Xmlns + prefix, "http://schemas.microsoft.com/office/drawing/2010/main");
+                    else
+                        ignorable.Value = string.Join(' ', ignorable.Value.Split(' ').Where(p => p != prefix));
+                }
+                element.SetAttributeValue(XNamespace.Xmlns + "mc", ChartWriter.Mc.NamespaceName);
+            }
             foreach (var attribute in element.Attributes())
             {
                 if (ShapeMarkup.Clean(attribute.Value) is var clean && clean.Length != attribute.Value.Length)
@@ -71,7 +84,8 @@ sealed partial class XlsxParts
             return null;
         var name = "drawing" + (++drawings).ToString(CultureInfo.InvariantCulture) + ".xml";
         Entry("xl/drawings/" + name, XmlOut.Declaration + "<c:userShapes xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:cdr=\"http://schemas.openxmlformats.org/drawingml/2006/chartDrawing\""
-            + " xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"" + OfficeRelationships + "\">" + anchors + "</c:userShapes>");
+            + " xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"" + OfficeRelationships + "\""
+            + " xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\">" + anchors + "</c:userShapes>");
         Override("/xl/drawings/" + name, "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml");
         if (relationships.Part is { } part)
             Entry("xl/drawings/_rels/" + name + ".rels", part);

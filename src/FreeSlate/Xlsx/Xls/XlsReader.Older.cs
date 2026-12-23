@@ -96,6 +96,39 @@ sealed partial class XlsReader
         return number == 1200 ? provider.GetEncoding(1252)! : provider.GetEncoding(number) ?? provider.GetEncoding(1252)!;
     }
 
+    /// <summary>
+    /// The settings of a printer (Windows' DEVMODE) of a file before BIFF8, whose names of the device and of the paper are
+    /// 32 bytes each, with names of 32 characters of 16 bits, as Excel keeps them since: it refuses to open a package with
+    /// the small ones (measured). Null for settings that do not say their own size.
+    /// </summary>
+    byte[]? LargerSettings(byte[] settings)
+    {
+        const int name = 32, form = 70;
+        if (settings.Length < 40)
+            return null;
+        var (size, more) = (BinaryPrimitives.ReadUInt16LittleEndian(settings.AsSpan(36)), BinaryPrimitives.ReadUInt16LittleEndian(settings.AsSpan(38)));
+        if (size < 40 || size is > form and < form + name || size + more > settings.Length)
+            return null;
+        var paper = size >= form + name;
+        var larger = new byte[size + more + (paper ? 2 : 1) * name];
+        Name(0, 0);
+        settings.AsSpan(name, Math.Min((int)size, form) - name).CopyTo(larger.AsSpan(2 * name));
+        BinaryPrimitives.WriteUInt16LittleEndian(larger.AsSpan(name + 36), (ushort)(size + (paper ? 2 : 1) * name));
+        if (paper)
+            Name(form, name + form);
+        var rest = paper ? form + name : Math.Min((int)size, form);
+        settings.AsSpan(rest, size + more - rest).CopyTo(larger.AsSpan(rest + (paper ? 2 : 1) * name));
+        return larger;
+
+        void Name(int from, int to)
+        {
+            var bytes = settings.AsSpan(from, name);
+            var end = bytes.IndexOf((byte)0);
+            var text = (book.Characters ?? Encoding.Latin1).GetString(end < 0 ? bytes : bytes[..end]);
+            Encoding.Unicode.GetBytes(text.AsSpan(0, Math.Min(text.Length, name - 1)), larger.AsSpan(to, 2 * name));
+        }
+    }
+
     /// <summary>Begins the lists of a substream that may have its own.</summary>
     void BeginLists(int sheet)
     {

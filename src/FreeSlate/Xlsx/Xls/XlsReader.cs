@@ -1260,6 +1260,8 @@ sealed partial class XlsReader
                     case Rt.Pls:
                         // Those of Windows begin with a zero; other numbers stand before what Macs or old drivers keep, which Excel drops (measured).
                         sheet.PrinterSettings = record.Length > 2 && record.U16() == 0 ? record.ToArray()[2..] : null;
+                        if (owner.Older && sheet.PrinterSettings is { } settings)
+                            sheet.PrinterSettings = owner.LargerSettings(settings);
                         break;
                     case Rt.HorizontalPageBreaks:
                         PageBreaks(sheet.RowBreaks);

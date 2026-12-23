@@ -16,7 +16,7 @@ sealed partial class XlsxParts
     {
         static readonly XNamespace C = "http://schemas.openxmlformats.org/drawingml/2006/chart";
         static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
-        static readonly XNamespace Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+        internal static readonly XNamespace Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
         static readonly XNamespace C14 = "http://schemas.microsoft.com/office/drawing/2007/8/2/chart";
 
         readonly ChartNode root = ChartNode.Tree(source.Records);

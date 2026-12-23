@@ -72,12 +72,21 @@ sealed partial class XlsxParts
                 data.Append("<x:DDE/>");
             if (storage.Stream("Package") is { } package && Kind(package) is { } kind)
                 return new EmbeddedObject(program, package, kind.Extension, kind.ContentType, true, flags, format, data.ToString());
-            var (extension, type) = storage.Stream("WordDocument") != null ? ("doc", "application/msword")
-                : storage.Stream("Workbook") != null || storage.Stream("Book") != null ? ("xls", "application/vnd.ms-excel")
-                : storage.Stream("PowerPoint Document") != null ? ("ppt", "application/vnd.ms-powerpoint")
-                : ("bin", "application/vnd.openxmlformats-officedocument.oleObject");
+            // Files of their programs are the documents of Word 97, Excel 97 and PowerPoint 97 alone, by their class; a chart of
+            // Graph or a single slide, whose streams have the same names, is an object like any other, and Excel refuses a
+            // package that says otherwise (measured).
+            var (extension, type) = storage.ClassId switch
+            {
+                var id when id == wordDocument => ("doc", "application/msword"),
+                var id when id == excelSheet => ("xls", "application/vnd.ms-excel"),
+                var id when id == powerPointShow => ("ppt", "application/vnd.ms-powerpoint"),
+                _ => ("bin", "application/vnd.openxmlformats-officedocument.oleObject"),
+            };
             return new EmbeddedObject(program, storage.As(CompoundStorage.RootName).ToArray(), extension, type, false, flags, format, data.ToString());
         }
+
+        /// <summary>The classes of the programs' documents ("Word.Document.8", "Excel.Sheet.8", "PowerPoint.Show.8").</summary>
+        static readonly Guid wordDocument = new("00020906-0000-0000-c000-000000000046"), excelSheet = new("00020820-0000-0000-c000-000000000046"), powerPointShow = new("64818d10-4f9b-11cf-86ea-00aa00b929e8");
 
         /// <summary>The class an object names itself ([MS-OLEDS] 2.3.8): after a head of 28 bytes the third of its texts, each behind its length.</summary>
         static string Program(CompoundStorage storage)

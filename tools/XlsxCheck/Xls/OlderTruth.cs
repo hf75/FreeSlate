@@ -92,7 +92,11 @@ public static class OlderTruth
         return 0;
     }
 
-    /// <summary>Has Excel open the packages the engine made of old files (the .xlsx files of a folder) and says which of them it repairs or refuses.</summary>
+    /// <summary>
+    /// Has Excel open the packages the engine made of old files (the .xlsx files of a folder) and says which of them it
+    /// repairs or refuses, and where it shows fewer shapes on a sheet than the package holds: a drawing it cannot read it
+    /// leaves out without a word.
+    /// </summary>
     public static int Opened(string folder)
     {
         var work = Directory.EnumerateFiles(folder, "*.xlsx").Select(Path.GetFullPath).Order(StringComparer.Ordinal).ToList();
@@ -109,12 +113,23 @@ public static class OlderTruth
                         try
                         {
                             session ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
-                            string? caption = null;
-                            With(session, file, book => caption = Excel.Edits.Repaired(book));
-                            if (caption == null)
+                            var problem = "";
+                            var shapes = XlsDrawings.Shapes(file);
+                            With(session, file, book =>
+                            {
+                                if (Excel.Edits.Repaired(book) != null)
+                                    problem = "repaired";
+                                foreach (dynamic sheet in ((dynamic)book).Worksheets)
+                                {
+                                    var (name, count) = ((string)sheet.Name, (int)sheet.Shapes.Count);
+                                    if (shapes.TryGetValue(name, out var held) && held != count)
+                                        problem += $" {name}: {count} shapes of {held}";
+                                }
+                            });
+                            if (problem.Length == 0)
                                 taken++;
                             else
-                                others.Add($"{Path.GetFileName(file)}: repaired");
+                                others.Add($"{Path.GetFileName(file)}: {problem}");
                         }
                         catch (Exception e) when (e is COMException or IOException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or System.Reflection.TargetInvocationException)
                         {

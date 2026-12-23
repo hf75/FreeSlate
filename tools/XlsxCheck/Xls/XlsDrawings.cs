@@ -47,6 +47,19 @@ public sealed partial class XlsDrawings : ICheckCommand
                 if (!excel.Entries.Any(e => e.FullName.StartsWith("xl/drawings/", StringComparison.Ordinal) || e.FullName.StartsWith("xl/embeddings/", StringComparison.Ordinal)))
                     return;
                 using var mine = new ZipArchive(new MemoryStream(XlsxParts.Write(XlsFile.Read(File.ReadAllBytes(item.Xls), null))));
+                // Excel leaves out a drawing whose markup is damaged without a word, and refuses a workbook where a part names a prefix it does not know.
+                foreach (var part in mine.Entries.Where(e => e.FullName.EndsWith(".xml", StringComparison.Ordinal) || e.FullName.EndsWith(".vml", StringComparison.Ordinal) || e.FullName.EndsWith(".rels", StringComparison.Ordinal)))
+                {
+                    using var stream = part.Open();
+                    foreach (var element in XElement.Load(stream).DescendantsAndSelf())
+                    {
+                        foreach (var prefix in element.Attributes().Where(a => a.Name.LocalName is "Ignorable" or "Requires").SelectMany(a => a.Value.Split(' ')))
+                        {
+                            if (element.GetNamespaceOfPrefix(prefix) == null)
+                                throw new InvalidDataException($"{part.FullName}: nothing tells what {prefix} stands for.");
+                        }
+                    }
+                }
                 Compare(new Parts(mine), new Parts(excel), result);
             }
             catch (Exception e) when (e is not OutOfMemoryException)
@@ -118,6 +131,24 @@ public sealed partial class XlsDrawings : ICheckCommand
             var of = Of("xl/workbook.xml");
             return [.. Read("xl/workbook.xml").Descendants().Where(e => e.Name.LocalName == "sheet").Select(e => ((string)e.Attribute("name")!, of[(string)e.Attributes().First(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)!].Target))];
         }
+    }
+
+    /// <summary>How many shapes a package holds on each of its worksheets: the anchors of its drawing and its notes.</summary>
+    internal static Dictionary<string, int> Shapes(string file)
+    {
+        using var zip = new ZipArchive(new MemoryStream(File.ReadAllBytes(file)));
+        var parts = new Parts(zip);
+        var result = new Dictionary<string, int>();
+        foreach (var (name, sheet) in parts.Sheets().Where(s => s.Part.StartsWith("xl/worksheets/", StringComparison.Ordinal)))
+        {
+            result[name] = parts.Of(sheet).Values.Sum(r => r.Type switch
+            {
+                "drawing" => parts.Read(r.Target).Descendants().Count(e => e.Name.LocalName.EndsWith("Anchor", StringComparison.Ordinal)),
+                "comments" => parts.Read(r.Target).Descendants().Count(e => e.Name.LocalName == "comment"),
+                _ => 0,
+            });
+        }
+        return result;
     }
 
     static void Compare(Parts mine, Parts excel, Result result)
