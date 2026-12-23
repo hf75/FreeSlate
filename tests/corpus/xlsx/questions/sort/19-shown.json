@@ -1,0 +1,11 @@
+{"hash":"d46d02900826d013","excel":"16.0.20625","asked":"2026-12-23T18:40:06","language":"list separator ','","decimal":","}
+{"q":"?cells A2:A8","at":"Shown!A2:A8","cells":[{"c":"A2","v":4},{"c":"A3","v":5},{"c":"A4","v":6},{"c":"A5","v":1},{"c":"A6","v":2},{"c":"A7","v":3},{"c":"A8","v":7}]}
+{"q":"?markup","at":"Shown","markup":["cf B2:B8 cellIs greaterThan 3","cf C3:C6 cellIs greaterThan 2","cf D2:D8 colorScale","cf E2:E8 cellIs greaterThan 3","<sortState ref=\"A2:F8\"><sortCondition dxfId=\"[<dxf><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFFFF00\"/><bgColor indexed=\"65\"/></patternFill></fill></dxf>]\" ref=\"B1:B8\" sortBy=\"cellColor\"/></sortState>"],"refusedSteps":{}}
+{"q":"?cells A2:A8","at":"Shown!A2:A8","cells":[{"c":"A2","v":1},{"c":"A3","v":2},{"c":"A4","v":3},{"c":"A5","v":4},{"c":"A6","v":5},{"c":"A7","v":6},{"c":"A8","v":7}]}
+{"q":"?cells A2:A8","at":"Shown!A2:A8","cells":[{"c":"A2","v":3},{"c":"A3","v":4},{"c":"A4","v":5},{"c":"A5","v":1},{"c":"A6","v":2},{"c":"A7","v":6},{"c":"A8","v":7}]}
+{"q":"?cells A2:A8","at":"Shown!A2:A8","cells":[{"c":"A2","v":5},{"c":"A3","v":1},{"c":"A4","v":2},{"c":"A5","v":3},{"c":"A6","v":4},{"c":"A7","v":6},{"c":"A8","v":7}]}
+{"q":"?cells A2:A8","at":"Shown!A2:A8","cells":[{"c":"A2","v":4},{"c":"A3","v":5},{"c":"A4","v":6},{"c":"A5","v":1},{"c":"A6","v":2},{"c":"A7","v":3},{"c":"A8","v":7}]}
+{"q":"?cells A2:A8","at":"Shown!A2:A8","cells":[{"c":"A2","v":1},{"c":"A3","v":2},{"c":"A4","v":3},{"c":"A5","v":4},{"c":"A6","v":5},{"c":"A7","v":6},{"c":"A8","v":7}]}
+{"q":"?cells A2:A6","at":"Styled!A2:A6","cells":[{"c":"A2","v":1},{"c":"A3","v":2},{"c":"A4","v":3},{"c":"A5","v":4},{"c":"A6","v":5}]}
+{"q":"?cells A2:A6","at":"Styled!A2:A6","cells":[{"c":"A2","v":1},{"c":"A3","v":2},{"c":"A4","v":3},{"c":"A5","v":4},{"c":"A6","v":5}]}
+{"q":"?cells A2:A6","at":"Styled!A2:A6","cells":[{"c":"A2","v":5},{"c":"A3","v":4},{"c":"A4","v":3},{"c":"A5","v":2},{"c":"A6","v":1}]}

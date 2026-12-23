@@ -179,6 +179,18 @@ each table's range, autoFilter and sortState, markup without namespaces and with
 `"refusedSteps"`, the lines Excel refused so far with its words; the check holds which lines the engine refused
 against them.
 
+## What rules show
+
+`conditions/`, `filter/12-icons`, `filter/13-shown`, `sort/18-icons` and `sort/19-shown` ask what cells look like with
+their rules applied, and how filters and sorts see it:
+
+```
+make condition A1:A9 duplicate fill=#FFFF00      a line of the scripts of "Making and formatting workbooks" done to the
+                                 sheet: a rule, a format, a style
+?looks A1:A9                     what each cell shows (Range.DisplayFormat): its fill, the font's color where it is not
+                                 black, bold, italic and struck out
+```
+
 ## Editing cells
 
 The files in `fill/`, `replace/`, `dedupe/`, `split/`, `subtotal/`, `tables/` and `taken/` do to a sheet what Excel's
@@ -291,7 +303,9 @@ in Excel's name). The later ones make sparklines, change the theme, change the d
 it, set document properties, and give cells formats and fonts their column has no room for. Those numbered 24 say how a
 workbook is calculated and what it says of itself, link it to other workbooks (which stand in a folder of their own while
 Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `Make/CalcWords.cs`, `Make/LinkWords.cs` and
-`Make/LotusWords.cs`.
+`Make/LotusWords.cs`. The scripts 34 to 36 take the rules of conditional formats one by one, make a workbook's own styles for
+tables and pivot tables, ask which formats a table gives its new rows, and how a file is shared; their words are in
+`Make/OwnWords.cs`.
 
 ## Pivot tables
 

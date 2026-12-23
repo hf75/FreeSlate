@@ -61,7 +61,7 @@ public static class MakeEngine
 
     static readonly string[] LineNames = ["none", "thin", "medium", "dashed", "dotted", "thick", "double", "hair", "mediumDashed", "dashDot", "mediumDashDot", "dashDotDot", "mediumDashDotDot", "slantDashDot"];
 
-    static BorderStyle LineStyle(string name) => Enum.Parse<BorderStyle>(name, ignoreCase: true);
+    internal static BorderStyle LineStyle(string name) => Enum.Parse<BorderStyle>(name, ignoreCase: true);
 
     static readonly Dictionary<string, HorizontalAlignment> Horizontal = new()
     {
@@ -69,7 +69,7 @@ public static class MakeEngine
         ["justify"] = HorizontalAlignment.Justify, ["across"] = HorizontalAlignment.CenterContinuous, ["distributed"] = HorizontalAlignment.Distributed,
     };
 
-    static FormatChange Look(MakeLine line, CellFill? had = null)
+    internal static FormatChange Look(MakeLine line, CellFill? had = null)
     {
         CellFill? fill = null;
         if (line.Has("pattern") || line.Has("fill") || line.Has("ink"))
@@ -505,7 +505,8 @@ public static class MakeEngine
                 Axis = line.Get("axis") switch { "middle" => DataBarAxis.Middle, _ => DataBarAxis.None },
                 Direction = line.Get("direction") switch { "ltr" => DataBarDirection.LeftToRight, "rtl" => DataBarDirection.RightToLeft, _ => DataBarDirection.Context },
             }),
-            "icons" => ConditionalRule.IconSet(new IconSetLook { Set = line[2], Reverse = line.Flag("reverse") ?? false, ShowValue = line.Flag("value") ?? true, Thresholds = [.. line.Words.Skip(3).Select(Threshold)] }),
+            "icons" => ConditionalRule.IconSet(new IconSetLook { Set = line[2], Reverse = line.Flag("reverse") ?? false, ShowValue = line.Flag("value") ?? true, Thresholds = [.. line.Words.Skip(3).Select(Threshold)],
+                Picks = [.. (line.Get("pick")?.Split(',') ?? []).Select(p => p == "none" ? IconPick.None : new IconPick(p[..p.IndexOf(':')], int.Parse(p[(p.IndexOf(':') + 1)..], CultureInfo.InvariantCulture)))] }),
             _ => throw new InvalidDataException($"Line {line.Number}: '{line[1]}' is no condition."),
         };
         var look = Look(line);

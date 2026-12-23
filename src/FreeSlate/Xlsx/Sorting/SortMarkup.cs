@@ -10,7 +10,8 @@ namespace FreeSlate.Xlsx.Sorting;
 /// sheet's cells (A1:B4 for A1:B1048576); columnSort where columns were sorted, caseSensitive with match case; a
 /// condition for each key over the range as it was given, headers and all (A1:A4, A1:A1048576), descending where it
 /// is, with the custom list's items joined by commas, a sort by a color naming a differential format of that color
-/// (see <see cref="ColorFormats"/>). A range that holds no cells is not sorted and keeps none.
+/// (see <see cref="ColorFormats"/>), one by an icon naming it (see <see cref="IconMarkup"/>). A range that holds no cells is
+/// not sorted and keeps none.
 /// </summary>
 static class SortMarkup
 {
@@ -49,6 +50,7 @@ static class SortMarkup
         if (matchCase)
             state.SetAttributeValue("caseSensitive", "1");
         state.SetAttributeValue("ref", data.ToMarkup());
+        var newer = false;
         foreach (var key in keys)
         {
             var line = rows ? given with { Column = key.Index, LastColumn = key.Index } : given with { Row = key.Index, LastRow = key.Index };
@@ -69,9 +71,15 @@ static class SortMarkup
                     break;
                 case SortOn.Icon:
                     condition.SetAttributeValue("sortBy", "icon");
+                    newer |= IconSetLook.IsNewer(key.IconSet);
                     break;
             }
             condition.SetAttributeValue("ref", line.ToMarkup());
+            if (IconMarkup.Named(key.On == SortOn.Icon ? key.IconSet : null, key.Icon) is { } icon)
+            {
+                condition.SetAttributeValue("iconSet", icon.Set);
+                condition.SetAttributeValue("iconId", icon.Index.ToString(CultureInfo.InvariantCulture));
+            }
             if (key.CustomOrder != null)
                 condition.SetAttributeValue("customList", string.Join(",", key.CustomOrder));
             if (key.On == SortOn.CellColor)
@@ -80,6 +88,8 @@ static class SortMarkup
                 condition.SetAttributeValue("dxfId", ColorFormats.SortFont(sheet.Workbook, key.Color));
             state.Add(condition);
         }
+        if (newer)
+            IconMarkup.Newer(state);
         return state;
     }
 }

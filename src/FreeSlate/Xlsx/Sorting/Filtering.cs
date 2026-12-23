@@ -72,7 +72,7 @@ static class Filtering
         if (field < 1 || field > area.Columns)
             throw new InvalidOperationException(Failed);
         var element = existing?.Element ?? new XElement(Main(sheet) + "autoFilter", new XAttribute("ref", area.ToMarkup()));
-        Set(sheet, area, element, field, criteria);
+        Set(element, field, criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria));
         var hidden = Apply(sheet, area, element);
         Hide(sheet, area, hidden);
         Write(sheet, element);
@@ -84,9 +84,6 @@ static class Filtering
     }
 
     /// <summary>Puts a column's filter in a filter's markup, in the order of the columns, in place of the one it had.</summary>
-    static void Set(Worksheet sheet, RangeRef area, XElement element, int field, ColumnFilter? criteria) =>
-        Set(element, field, criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria));
-
     static void Set(XElement element, int field, XElement? column)
     {
         var old = FilterReading.Column(element, field);
@@ -337,7 +334,7 @@ static class Filtering
             filter = new XElement(document.Root!.Name.Namespace + "autoFilter", new XAttribute("ref", area.ToMarkup()));
             document.Root.AddFirst(filter);
         }
-        Set(table.Sheet, area, filter, field, criteria);
+        Set(filter, field, criteria == null ? null : FilterColumns.Make(table.Sheet, area, field - 1, criteria, inTable: true));
         var hidden = Apply(table.Sheet, area, filter);
         Hide(table.Sheet, area, hidden);
         Write(table, document);

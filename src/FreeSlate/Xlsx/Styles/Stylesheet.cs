@@ -214,6 +214,9 @@ public sealed partial class Stylesheet
         if (Child(root, "tableStyles") is { } tableStyles)
             (sheet.DefaultTableStyle, sheet.DefaultPivotStyle) = ((string?)tableStyles.Attribute("defaultTableStyle"), (string?)tableStyles.Attribute("defaultPivotStyle"));
         sheet.ReadSlicerStyles(root);
+        // The name of a slicer's style stands among them too: that one is changed as what it is.
+        foreach (var style in sheet.tableStyles)
+            style.Owner = sheet.IsSlicerStyle(style.Name) ? null : sheet;
         // The workbook's own palette: its colors in the order of their numbers.
         if (Child(Child(root, "colors"), "indexedColors") is { } palette)
         {

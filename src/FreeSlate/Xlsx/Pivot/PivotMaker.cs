@@ -43,7 +43,7 @@ namespace FreeSlate.Xlsx.Pivot
                 new XAttribute("outline", "1"), new XAttribute("outlineData", "1"), new XAttribute("multipleFieldFilters", "0"),
                 new XElement(main + "location", new XAttribute("ref", new RangeRef(cell, cell).ToMarkup()), new XAttribute("firstHeaderRow", "1"), new XAttribute("firstDataRow", "1"), new XAttribute("firstDataCol", "0")),
                 new XElement(main + "pivotFields"),
-                new XElement(main + "pivotTableStyleInfo", new XAttribute("name", book.Styles.DefaultPivotStyle is { Length: > 0 } style ? style : "PivotStyleLight16"),
+                new XElement(main + "pivotTableStyleInfo", book.DefaultPivotStyle is { } style ? new XAttribute("name", style) : null,
                     new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"), new XAttribute("showRowStripes", "0"), new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1")));
             PivotMarkup.SetExtension(root, "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}", "pivotTableDefinition", "hideValuesRow", "1", PivotMarkup.TableOrder);
             var part = SheetParts.Free(package, "/xl/pivotTables/pivotTable", ".xml");

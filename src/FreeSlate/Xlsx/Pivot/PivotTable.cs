@@ -424,6 +424,14 @@ public sealed partial class PivotTable
     {
         if (Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
+        SetStyle(attribute, value);
+    }
+
+    /// <summary>Gives the table another style where its own was deleted, on a protected sheet too.</summary>
+    internal void Restyle(string name) => SetStyle("name", name.Length > 0 ? name : null);
+
+    void SetStyle(string attribute, string? value)
+    {
         if (StyleInfo is not { } info)
         {
             info = new XElement(Main + "pivotTableStyleInfo", new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),

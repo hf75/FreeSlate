@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Styles;
 
@@ -31,7 +32,7 @@ readonly record struct CellIcon(string Set, int Index);
 /// (f-scales).</item>
 /// </list>
 /// </summary>
-sealed class SheetConditions
+sealed partial class SheetConditions
 {
     const string X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
     const string Xm = "http://schemas.microsoft.com/office/excel/2006/main";
@@ -71,7 +72,20 @@ sealed class SheetConditions
         public string Icons = "3TrafficLights1";
         public bool Reverse;
         public List<(string Set, int Index)> Custom = [];
+        /// <summary>A data bar or icons that stand in place of the number.</summary>
+        public bool Hides;
+        NumberFormat? shown;
         public Figures? Figures;
+
+        public bool HasNumberFormat => Format is { } format && (format.NumberFormatCode != null || format.NumberFormatId >= 0);
+
+        /// <summary>The number format the rule gives; a differential format's is its code, whatever its number says.</summary>
+        public NumberFormat? NumberFormat(Workbook book) => shown ??= Format switch
+        {
+            { NumberFormatCode: { } code } => Formats.NumberFormat.TryParse(code, out var format) ? format : null,
+            { NumberFormatId: >= 0 and var id } => book.Styles.Format(id, book.Culture),
+            _ => null,
+        };
 
         public bool Covers(int row, int column)
         {
@@ -90,9 +104,8 @@ sealed class SheetConditions
         public double[] Sorted = [];
         public double Mean, Deviation;
         public bool HasError;
-        public Dictionary<double, int> Numbers = [];
-        public Dictionary<string, int> Texts = new(StringComparer.OrdinalIgnoreCase);
-        public int True, False;
+        /// <summary>For duplicates and uniques: how often each value is there.</summary>
+        public CountedValues? Counted;
         /// <summary>The thresholds worked out, for color scales, data bars and icon sets.</summary>
         public double[] Edges = [];
     }
@@ -163,6 +176,7 @@ sealed class SheetConditions
         conditions.rules.RemoveAll(rule => rule.Kind == Kind.None || rule.Ranges.Length == 0
                                            || rule.Kind is not (Kind.Scale or Kind.Bar or Kind.Icons) && rule.Format == null && !rule.Stop);
         conditions.rules.Sort((a, b) => a.Priority != b.Priority ? a.Priority.CompareTo(b.Priority) : a.Order.CompareTo(b.Order));
+        conditions.ChangesTexts = conditions.rules.Exists(r => r.Hides || r.HasNumberFormat);
         return conditions;
     }
 
@@ -248,11 +262,16 @@ sealed class SheetConditions
                 case "formula" or "f":
                     rule.Formulas.Add(child.Value);
                     break;
+                case "dxf":
+                    // A rule of the extensions has its format with it, as those whose formulas refer to other sheets.
+                    rule.Format = styles.ReadDifferential(child);
+                    break;
                 case "colorScale":
                     rule.Thresholds = Thresholds(child);
                     rule.Colors = [.. child.Elements().Where(e => e.Name.LocalName == "color").Select(ReadColor)];
                     break;
                 case "dataBar":
+                    rule.Hides = (string?)child.Attribute("showValue") is "0" or "false";
                     rule.Thresholds = Thresholds(child);
                     rule.Colors = [.. child.Elements().Where(e => e.Name.LocalName is "color" or "fillColor").Select(ReadColor)];
                     if (child.Name.NamespaceName == X14)
@@ -264,6 +283,7 @@ sealed class SheetConditions
                     }
                     break;
                 case "iconSet":
+                    rule.Hides = (string?)child.Attribute("showValue") is "0" or "false";
                     rule.Icons = (string?)child.Attribute("iconSet") ?? "3TrafficLights1";
                     rule.Reverse = Flag((string?)child.Attribute("reverse"));
                     rule.Thresholds = Thresholds(child);
@@ -355,6 +375,7 @@ sealed class SheetConditions
     public CellFormat Apply(int row, int column, CellFormat style, out DataBar? bar, out CellIcon? icon)
     {
         (bar, icon) = (null, null);
+        var iconed = false;
         FormatOverlay? overlay = null;
         var value = sheet[row, column];
         foreach (var rule in rules)
@@ -371,7 +392,9 @@ sealed class SheetConditions
                     bar ??= Bar(rule, value.Number);
                     break;
                 case Kind.Icons:
-                    icon ??= Icon(rule, value.Number);
+                    // The first set decides, also where it was told to show no icon (measured).
+                    icon = iconed ? icon : Icon(rule, value.Number);
+                    iconed = true;
                     break;
                 default:
                     if (rule.Format != null)
@@ -413,20 +436,13 @@ sealed class SheetConditions
                         var edge = rule.Above ? figures.Mean + rule.Deviations * figures.Deviation : figures.Mean - rule.Deviations * figures.Deviation;
                         return rule.Above ? value.Number > edge : value.Number < edge;
                     }
-                    var order = Fifteen(value.Number).CompareTo(Fifteen(figures.Mean));
+                    var order = CountedValues.Fifteen(value.Number).CompareTo(CountedValues.Fifteen(figures.Mean));
                     return order == 0 ? rule.Equal : rule.Above ? order > 0 : order < 0;
                 }
             case Kind.Duplicate or Kind.Unique:
                 {
-                    var figures = FiguresOf(rule);
-                    var times = value.Kind switch
-                    {
-                        ValueKind.Number => figures.Numbers.GetValueOrDefault(Fifteen(value.Number)),
-                        ValueKind.Text => figures.Texts.GetValueOrDefault(value.Text),
-                        ValueKind.Logical => value.Logical ? figures.True : figures.False,
-                        _ => 0,
-                    };
-                    return rule.Kind == Kind.Duplicate ? times > 1 : times == 1;
+                    // What is no duplicate is unique, a pattern that fits no text too (measured).
+                    return !value.IsEmpty && FiguresOf(rule).Counted!.Times(value) > 1 == (rule.Kind == Kind.Duplicate);
                 }
             default:
                 return false;
@@ -490,17 +506,14 @@ sealed class SheetConditions
         _ => false,
     };
 
-    /// <summary>A number to fifteen digits, as Excel compares them.</summary>
-    static double Fifteen(double number) =>
-        double.IsFinite(number) ? double.Parse(number.ToString("G15", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) : number;
-
     Figures FiguresOf(Rule rule)
     {
         if (rule.Figures is { } known)
             return known;
         var figures = new Figures();
         var numbers = new List<double>();
-        var counts = rule.Kind is Kind.Duplicate or Kind.Unique;
+        if (rule.Kind is Kind.Duplicate or Kind.Unique)
+            figures.Counted = new CountedValues(sheet.Workbook);
         foreach (var range in rule.Ranges)
         {
             for (var r = range.Row; r <= Math.Min(range.LastRow, sheet.Cells.RowCount - 1); r++)
@@ -511,26 +524,12 @@ sealed class SheetConditions
                 for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
                 {
                     var value = sheet[r, row.Cells[i].Column];
-                    switch (value.Kind)
-                    {
-                        case ValueKind.Number:
-                            numbers.Add(value.Number);
-                            if (counts)
-                                Count(figures.Numbers, Fifteen(value.Number));
-                            break;
-                        case ValueKind.Error:
-                            figures.HasError = true;
-                            break;
-                        case ValueKind.Logical when counts:
-                            if (value.Logical)
-                                figures.True++;
-                            else
-                                figures.False++;
-                            break;
-                        case ValueKind.Text when counts && value.Text.Length > 0:
-                            Count(figures.Texts, value.Text);
-                            break;
-                    }
+                    if (figures.Counted != null)
+                        figures.Counted.Add(value);
+                    else if (value.Kind == ValueKind.Number)
+                        numbers.Add(value.Number);
+                    else
+                        figures.HasError |= value.Kind == ValueKind.Error;
                 }
             }
         }
@@ -544,8 +543,6 @@ sealed class SheetConditions
                 figures.Edges = [.. rule.Thresholds.Select(t => Edge(rule, t, figures.Sorted))];
         }
         return rule.Figures = figures;
-
-        static void Count<T>(Dictionary<T, int> counts, T key) where T : notnull => counts[key] = counts.GetValueOrDefault(key) + 1;
     }
 
     /// <summary>Where a threshold stands among the numbers of the rule's cells.</summary>
@@ -591,6 +588,9 @@ sealed class SheetConditions
         if (count < 2)
             return null;
         var colors = rule.Colors.Take(count).Select(c => sheet.Workbook.Styles.Resolve(c) ?? 0u).ToArray();
+        // Where all numbers are the same, they have the highest one's color (measured).
+        if (value >= edges[count - 1] && edges[count - 1] <= edges[0])
+            return colors[count - 1] & 0xFFFFFF;
         if (value <= edges[0])
             return colors[0] & 0xFFFFFF;
         for (var k = 0; k + 1 < count; k++)

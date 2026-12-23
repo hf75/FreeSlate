@@ -35,7 +35,6 @@ public sealed partial class Worksheet
     /// Excel refuses it, the workbook unchanged: a field outside the range; a top filter of less than one or more than
     /// 500 cells or percent; a top filter or one by the average of a column without numbers.
     /// </exception>
-    /// <exception cref="NotSupportedException">A filter by the icons of formats by condition (still to come).</exception>
     public void AutoFilter(RangeRef range, int field, ColumnFilter? criteria) => Filtering.Filter(this, range, field, criteria);
 
     /// <inheritdoc cref="AutoFilter(RangeRef, int, ColumnFilter?)"/>
@@ -51,7 +50,6 @@ public sealed partial class Worksheet
     /// Applies the AutoFilter again to what the cells hold now (Excel's AutoFilter.ApplyFilter): the top and the average
     /// are counted anew, periods of dates against the workbook's clock (<see cref="Workbook.Clock"/>).
     /// </summary>
-    /// <exception cref="NotSupportedException">The filter has a column filtered by icons (still to come).</exception>
     public void ApplyFilter() => Filtering.Reapply(this);
 
     /// <summary>

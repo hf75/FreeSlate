@@ -624,6 +624,7 @@ static partial class RangeEditor
             cells.Ensure(r, c).Style = 0;
         Relined(sheet, range.Row, range.LastRow);
         sheet.Round(range);
+        TableLooks.Formatted(sheet, range);
     }
 
     /// <summary>The cells of a range the sheet does not have whose row or column gives them a format, with it; of a whole column the rows of a format alone.</summary>

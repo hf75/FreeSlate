@@ -128,6 +128,16 @@ public sealed record DataBarLook
     public int MaxLength { get; init; } = 100;
 }
 
+/// <summary>
+/// An icon picked for a place of an icon set, by the name of the set it is of and its number in it, from 1 for the lowest
+/// values; a set of null is no icon.
+/// </summary>
+public readonly record struct IconPick(string? Set, int Icon)
+{
+    /// <summary>No icon.</summary>
+    public static IconPick None => default;
+}
+
 /// <summary>An icon in the cell by where its value lies.</summary>
 public sealed record IconSetLook
 {
@@ -138,6 +148,12 @@ public sealed record IconSetLook
     public IReadOnlyList<Threshold> Thresholds { get; init; } = [];
 
     public bool Reverse { get; init; }
+
+    /// <summary>
+    /// The icons shown in place of the set's own, of any set or none (Excel's IconCriterion.Icon): one for each of the set's, the
+    /// lowest values' first; none for the set as it is. Excel takes no picked icons for a set that is turned round.
+    /// </summary>
+    public IReadOnlyList<IconPick> Picks { get; init; } = [];
 
     /// <summary>Whether the cell shows its value beside the icon.</summary>
     public bool ShowValue { get; init; } = true;
@@ -150,6 +166,9 @@ public sealed record IconSetLook
 
     /// <summary>The names of the sets there are; a set's name begins with the number of its icons.</summary>
     public static IReadOnlyList<string> Sets => Names;
+
+    /// <summary>Whether a set came with Excel 2010, which writes it for the programs that know it alone.</summary>
+    internal static bool IsNewer(string? set) => set is "3Stars" or "3Triangles" or "5Boxes";
 
     internal int Count => Set[0] - '0';
 
@@ -266,9 +285,16 @@ public sealed record ConditionalRule
         ConditionKind.DataBar when Bar == null => "The rule needs the look of its bar.",
         ConditionKind.Icons when Icons == null || !IconSetLook.Sets.Contains(Icons.Set) => "There is no such set of icons.",
         ConditionKind.Icons when Icons!.Thresholds.Count >= Icons.Count => "The set has fewer icons than the rule has thresholds.",
+        ConditionKind.Icons when Icons!.Picks.Count > 0 && Icons.Picks.Count != Icons.Count => "An icon is picked for each of the set's, or for none.",
+        ConditionKind.Icons when Icons!.Picks.Count > 0 && Icons.Reverse => "A set with picked icons is not turned round.",
+        ConditionKind.Icons when Icons!.Picks.Any(p => p.Set != null && (!IconSetLook.Sets.Contains(p.Set) || p.Icon < 1 || p.Icon > p.Set[0] - '0')) => "There is no such icon.",
         _ => null,
     };
 }
 
 /// <summary>A rule of a sheet's conditional formats: the cells it is for and its place in the order the rules are looked at.</summary>
-public sealed record ConditionalFormat(IReadOnlyList<RangeRef> Ranges, int Priority, ConditionalRule Rule);
+public sealed record ConditionalFormat(IReadOnlyList<RangeRef> Ranges, int Priority, ConditionalRule Rule)
+{
+    /// <summary>Where the rule stands in the sheet's markup, counted through its older and its newer part.</summary>
+    internal int Place { get; init; } = -1;
+}
