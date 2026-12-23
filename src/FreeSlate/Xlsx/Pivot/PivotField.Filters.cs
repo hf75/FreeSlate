@@ -219,6 +219,8 @@ public sealed partial class PivotField
             if (second != null)
                 filter.SetAttributeValue("stringValue2", PivotMarkup.Encode(second));
             filter.Add(new XElement(Main + "autoFilter", new XAttribute("ref", "A1"), new XElement(Main + "filterColumn", new XAttribute("colId", "0"), criteria)));
+            if (Slicers.TimelineCache.IsOfDates(type))
+                filter.Add(Slicers.TimelineCache.WholeDays(Main));
             list.Add(filter);
             list.SetAttributeValue("count", list.Elements().Count());
         });

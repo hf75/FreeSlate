@@ -128,7 +128,7 @@ sealed partial class RangeObject
         return CellValues.Of(values);
     }
 
-    VbaValue ReadFormula() => Sheet.Formula(Area.Row, Area.Column) is { } formula ? Sheet.Named(formula, Area.Row, Area.Column) : Read(true);
+    VbaValue ReadFormula() => Sheet.Formula(Area.Row, Area.Column) is { } formula ? Sheet.FormulaToLocal(formula, Area.First, null, ReferenceStyle.A1, Culture.EnUS) : Read(true);
 
     /// <summary>Gives the cells a value, a formula, or the values of an array.</summary>
     ValueTask Write(VbaValue value)

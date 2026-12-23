@@ -249,8 +249,14 @@ sealed class OdsChartWriter
             {
                 case Formulas.ParenNode paren:
                     return Take(paren.Inner);
-                case Formulas.BinaryNode { Op: Formulas.BinaryOp.Union } both:
-                    return Take(both.Left) && Take(both.Right);
+                case Formulas.BinaryNode { Op: Formulas.BinaryOp.Union }:
+                    var areas = new Stack<Formulas.Node>();
+                    for (; node is Formulas.BinaryNode { Op: Formulas.BinaryOp.Union } both; node = both.Left)
+                        areas.Push(both.Right);
+                    var taken = Take(node);
+                    while (taken && areas.TryPop(out var area))
+                        taken = Take(area);
+                    return taken;
                 case Formulas.RefNode { Sheet: { Book: null or "0", First: { } first, Last: null } } cells when book.Sheets.FirstOrDefault(s => s.Name.Equals(first, StringComparison.OrdinalIgnoreCase)) is { } sheet:
                     ranges.Add((sheet, cells.Resolve(0, 0)));
                     return true;
