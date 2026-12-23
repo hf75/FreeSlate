@@ -30,15 +30,15 @@ sealed class ScreenPainter : SheetPainter
     /// The cells of rows and columns, the first of them beginning at a pixel of the window; <paramref name="keeps"/> is
     /// what keeps the pictures the items name.
     /// </summary>
-    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, out object? keeps)
+    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, List<SceneItem> corners, out object? keeps)
     {
         var painter = new ScreenPainter(device, paint, colors, rows, columns, left - 1, top - 1);
-        painter.PaintCells(gridlines);
+        painter.PaintCells(gridlines, corners);
         keeps = painter.keeps;
         return painter.items;
     }
 
-    void PaintCells(bool gridlines)
+    void PaintCells(bool gridlines, List<SceneItem> corners)
     {
         Merges();
         Fills();
@@ -47,7 +47,11 @@ sealed class ScreenPainter : SheetPainter
         items = [];
         Marks();
         Sparklines();
+        // The marks in the cells' corners lie under their texts and borders (measured).
+        items.AddRange(corners);
         Texts();
+        for (var i = 0; i < rows.Length; i++)
+            Screen.RowGaps[rows[i]] = RowGap(i);
         var texts = items;
         items = under;
         var borders = Borders();
@@ -83,8 +87,12 @@ sealed class ScreenPainter : SheetPainter
     {
         var drawn = new List<SceneItem>();
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
+        // What slicers and timelines are drawn with, their patterns and dashes laid from the pane's corner.
+        var panels = device.Drawings?.Panels != null ? new ScreenPainter(device, paint, new SheetWindowColors(), [], [], 0, 0) { corner = (columns.At[0] - 1, rows.At[0] - 1) } : null;
         foreach (var (anchor, left, top, right, bottom) in Placed(device, rows, columns))
         {
+            if (panels?.Panel(anchor, left, top, right, bottom, drawn) == true)
+                continue;
             // A chart is laid out anew for each zoom, its lines on whole pixels.
             var chart = anchor.Shape.Name.LocalName == "graphicFrame";
             var (wide, high) = chart ? ((right - left) / scale, (bottom - top) / scale)
@@ -156,8 +164,22 @@ sealed class ScreenPainter : SheetPainter
 
     protected override double SparklineEdge(double place) => Math.Round(place);
 
+    /// <summary>Where patterns and dashes are laid from: the window's corner, but that of the pane for what lies over its cells.</summary>
+    (int X, int Y) corner;
+
+    protected override (int X, int Y) CellsAt => corner;
+
+    /// <summary>A tile so that the pattern laid with it begins at the corner.</summary>
+    byte[] FromCorner(byte[] tile)
+    {
+        var (x, y) = (corner.X & 7, corner.Y & 7);
+        return (x | y) == 0 ? tile : [.. Enumerable.Range(0, 8).Select(row => tile[(row - y) & 7]).Select(row => (byte)(row >> x | row << (8 - x)))];
+    }
+
     /// <summary>The tiles of the patterns on the screen, laid from the window's corner (c-patterns).</summary>
-    protected override byte[] Tile(FillPattern pattern) => pattern switch
+    protected override byte[] Tile(FillPattern pattern) => FromCorner(TileOf(pattern));
+
+    byte[] TileOf(FillPattern pattern) => pattern switch
     {
         FillPattern.MediumGray => [0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55],
         FillPattern.DarkGray => [0xEE, 0xBB, 0xEE, 0xBB, 0xEE, 0xBB, 0xEE, 0xBB],
@@ -185,11 +207,12 @@ sealed class ScreenPainter : SheetPainter
     protected override void Stroke(Edge edge, bool horizontal, double across, double from, double to, List<SceneItem> drawn)
     {
         var width = edge.Width;
+        var phase = horizontal ? corner.X : corner.Y;
         switch (edge.Style)
         {
             case BorderStyle.Hair or BorderStyle.Dotted or BorderStyle.Dashed:
             {
-                var tile = edge.Style == BorderStyle.Hair ? Hair : edge.Style == BorderStyle.Dotted ? Dots : Dashed;
+                var tile = FromCorner(edge.Style == BorderStyle.Hair ? Hair : edge.Style == BorderStyle.Dotted ? Dots : Dashed);
                 if (horizontal)
                     Tiled(tile, from, across, to - from, width, edge.Color, drawn);
                 else
@@ -197,17 +220,17 @@ sealed class ScreenPainter : SheetPainter
                 break;
             }
             case BorderStyle.MediumDashed:
-                Dashes(horizontal, across, width, from, to, 12, 0, [(0, 9)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, 12, phase, [(0, 9)], edge.Color, drawn);
                 break;
             case BorderStyle.DashDot or BorderStyle.MediumDashDot:
-                Dashes(horizontal, across, width, from, to, 18, 0, [(0, 9), (12, 3)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, 18, phase, [(0, 9), (12, 3)], edge.Color, drawn);
                 break;
             case BorderStyle.DashDotDot or BorderStyle.MediumDashDotDot:
-                Dashes(horizontal, across, width, from, to, 24, 0, [(0, 9), (12, 3), (18, 3)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, 24, phase, [(0, 9), (12, 3), (18, 3)], edge.Color, drawn);
                 break;
             case BorderStyle.SlantDashDot:
-                Dashes(horizontal, across, 1, from, to, 18, 0, [(1, 11), (13, 5)], edge.Color, drawn);
-                Dashes(horizontal, across + 1, 1, from, to, 18, 0, [(0, 10), (12, 4)], edge.Color, drawn);
+                Dashes(horizontal, across, 1, from, to, 18, phase, [(1, 11), (13, 5)], edge.Color, drawn);
+                Dashes(horizontal, across + 1, 1, from, to, 18, phase, [(0, 10), (12, 4)], edge.Color, drawn);
                 break;
             default:
                 base.Stroke(edge, horizontal, across, from, to, drawn);
@@ -242,6 +265,8 @@ sealed class ScreenPainter : SheetPainter
     protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
 
     protected override int LeastGap => Screen.LeastGap;
+
+    protected override int Foot(int row) => Screen.Foot(row);
 
     protected override int Raised(int pixels) => pixels / 2;
 

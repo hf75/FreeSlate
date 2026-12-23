@@ -58,13 +58,13 @@ sealed partial class XlsReader
         var address = digits > 0 ? name[..digits] + name[digits..].TrimStart('0') : name;
         if (CellRef.TryParse(address, out _) || name.StartsWith("_xl", StringComparison.OrdinalIgnoreCase))
             return "_" + name;
-        if (FormulaParser.IsName(name) || name.Length > 250)
+        if (FormulaParser.IsName(name, Culture.EnUS) || name.Length > 250)
             return name;
         var letters = name.ToCharArray();
         var changed = false;
         for (var i = 0; i < letters.Length; i++)
         {
-            if (!char.IsLetterOrDigit(letters[i]) && !FormulaParser.IsName("_" + letters[i]))
+            if (!char.IsLetterOrDigit(letters[i]) && !FormulaParser.IsName("_" + letters[i], Culture.EnUS))
                 (letters[i], changed) = ('_', true);
         }
         return changed ? string.Create(CultureInfo.InvariantCulture, $"_1{new string(letters)}") : name;

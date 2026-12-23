@@ -255,7 +255,7 @@ public static class FunctionsCheck
         }
     }
 
-    static void Put(Workbook book, Worksheet sheet, Step step, bool quoted = false)
+    internal static void Put(Workbook book, Worksheet sheet, Step step, bool quoted = false)
     {
         void Set(int row, int column, CellValue value)
         {
@@ -275,6 +275,9 @@ public static class FunctionsCheck
                         (book.MaxIterations, book.MaxChange) = (int.Parse(parts[0], CultureInfo.InvariantCulture), double.Parse(parts[1], CultureInfo.InvariantCulture));
                     break;
                 }
+            case StepKind.Lotus:
+                sheet.LotusEvaluation = step.Text == "on";
+                break;
             case StepKind.Value:
                 {
                     var cell = CellRef.Parse(step.Target);
@@ -581,11 +584,13 @@ public static class FunctionsCheck
                     shownOtherwise.Add($"{step.Source}\n      Excel  {shown}\n      engine {mine}");
             }
             // The formula typed as Excel shows it to its user: taken by the engine, it reads again as it was typed, in
-            // both languages. Where the answers do not say how it reads in Excel's language, it is typed in English.
+            // both languages, but for the few Excel shows and does not take back, which the engine has to refuse. Where the
+            // answers do not say how it reads in Excel's language, it is typed in English.
             if (step.Mode != QuestionMode.Array && answer.GetProperty("f").GetString() is { } english)
             {
                 var (typed, language) = answer.TryGetProperty("fl", out var local) && local.GetString() is { } own ? (own, book.Culture)
                     : (english, localKnown ? book.Culture : Culture.EnUS);
+                var refused = Languages.NamesIn.Of(sheet.Formula(target.Row, target.Column)!).Refused(language, name => book.Names.Find(name, sheet) != null);
                 Clear(sheet, target);
                 string again, againEnglish;
                 var before = book.Culture;
@@ -604,7 +609,7 @@ public static class FunctionsCheck
                 {
                     book.Culture = before;
                 }
-                if (again == typed && againEnglish == english)
+                if (refused ? againEnglish.Length == 0 : again == typed && againEnglish == english)
                     takenSame++;
                 else
                     takenOtherwise.Add($"{step.Source}\n      typed  {typed}\n      engine {again}\n             {againEnglish}");

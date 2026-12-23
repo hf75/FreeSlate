@@ -28,10 +28,12 @@ static partial class Functions
             return Value.Of(result);
         });
         Set("MAP", Map);
-        Set("REDUCE", static (ref Args a) => Fold(ref a, scan: false));
-        Set("SCAN", static (ref Args a) => Fold(ref a, scan: true));
-        Set("BYROW", static (ref Args a) => ByLine(ref a, rows: true));
-        Set("BYCOL", static (ref Args a) => ByLine(ref a, rows: false));
+        // Anything else in place of the function is #VALUE!, an error too (measured: =BYROW({1,2},#N/A), =MAP({1,2},#N/A)
+        // and =REDUCE(0,{1,2},nobody), where nobody is no name; GROUPBY gives the error itself).
+        Set("REDUCE", static (ref Args a) => Fold(ref a, scan: false), FunctionFlags.TakesErrors);
+        Set("SCAN", static (ref Args a) => Fold(ref a, scan: true), FunctionFlags.TakesErrors);
+        Set("BYROW", static (ref Args a) => ByLine(ref a, rows: true), FunctionFlags.TakesErrors);
+        Set("BYCOL", static (ref Args a) => ByLine(ref a, rows: false), FunctionFlags.TakesErrors);
         Set("MAKEARRAY", static (ref Args a) =>
         {
             var (state, e) = (a.E.Here, a.E);
@@ -39,7 +41,7 @@ static partial class Functions
             if (a.Failed)
                 return a.Failure;
             if (!a[2].IsLambda)
-                return a[2].IsError ? a[2] : Value.BadValue;
+                return Value.BadValue;
             // The sizes are whole numbers as they stand: one and a half rows are none, and neither are 1.99999999999 (measured).
             if (rows < 1 || columns < 1 || rows != Math.Floor(rows) || columns != Math.Floor(columns) || !Takes(a[2].Lambda, 2))
                 return Value.BadValue;
@@ -95,7 +97,7 @@ static partial class Functions
         var (state, e) = (a.E.Here, a.E);
         var count = a.Count - 1;
         if (count < 1 || !a[count].IsLambda)
-            return count >= 0 && a[count].IsError ? a[count] : Value.BadValue;
+            return Value.BadValue;
         var arrays = new ArrayValue[count];
         for (var i = 0; i < count; i++)
         {
@@ -130,7 +132,7 @@ static partial class Functions
     {
         var (state, e) = (a.E.Here, a.E);
         if (!a[2].IsLambda)
-            return a[2].IsError ? a[2] : Value.BadValue;
+            return Value.BadValue;
         if (!e.ToArray(a[1], out var array, out var failure))
             return failure;
         if (!Takes(a[2].Lambda, 2))
@@ -164,7 +166,7 @@ static partial class Functions
         if (a.Count < 2)
             return Value.BadCalculation;
         if (!a[1].IsLambda)
-            return a[1].IsError ? a[1] : Value.BadValue;
+            return Value.BadValue;
         if (!Block.From(e, a[0], out var block, out var failure))
             return failure;
         if (!Takes(a[1].Lambda, 1))

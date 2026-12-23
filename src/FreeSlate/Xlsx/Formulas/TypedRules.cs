@@ -21,16 +21,10 @@ static class TypedRules
     {
         var waiting = new Stack<Node>();
         waiting.Push(root);
-        // Where LET or LAMBDA gives a name like a cell's, Excel takes no cell's reference with a dollar sign (measured:
-        // LET(A1,2,$A$1) is refused).
-        var (cellNamed, fixedCell) = (false, false);
         while (waiting.TryPop(out var node))
         {
             switch (node)
             {
-                case RefNode { Sheet: null, Kind: RefKind.Cell } cell when cell.RowAbsolute1 || cell.ColumnAbsolute1:
-                    fixedCell = true;
-                    break;
                 case FunctionNode function:
                     Function(function, waiting);
                     break;
@@ -60,16 +54,7 @@ static class TypedRules
                     or CellError.Number or CellError.NotAvailable or CellError.GettingData) }:
                     throw new FormulaException(Problem, 0);
             }
-            if (node is FunctionNode { Arguments.Length: > 1 } given && Functions.Plain(given.Name) is var plain
-                && (plain.Equals("LET", StringComparison.OrdinalIgnoreCase) || plain.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase)))
-            {
-                var let = plain.Equals("LET", StringComparison.OrdinalIgnoreCase);
-                for (var i = 0; i < given.Arguments.Length - 1; i += let ? 2 : 1)
-                    cellNamed |= given.Arguments[i] is RefNode;
-            }
         }
-        if (cellNamed && fixedCell)
-            throw new FormulaException(Problem, 0);
     }
 
     static void Function(FunctionNode function, Stack<Node> waiting)
@@ -263,13 +248,8 @@ static class TypedRules
         }
     }
 
-    /// <summary>A name a parameter or a name of LET is given by: a name, or a cell's (measured: LET(A1,2,3) is 3); null for anything else.</summary>
-    static string? Named(Node node) => node switch
-    {
-        NameNode { Sheet: null } name => name.Name,
-        RefNode { Sheet: null, Kind: RefKind.Cell, RowAbsolute1: false, ColumnAbsolute1: false } cell => $"{cell.Row1}|{cell.Column1}",
-        _ => null,
-    };
+    /// <summary>A name a parameter or a name of LET is given by; null for anything else, cells too (see <see cref="FormulaParser"/> for names that are cells).</summary>
+    static string? Named(Node node) => node is NameNode { Sheet: null } name ? name.Name : null;
 
     /// <summary>
     /// Whether a part of a formula can be a reference, where a function wants one (measured, classes/entry01 and

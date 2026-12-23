@@ -58,12 +58,12 @@ static partial class Functions
 
     /// <summary>The numbers of a test's sample: logical values, texts and empty cells do not count, in ranges and in
     /// arrays alike (measured: Z.TEST({3,TRUE,2,6},4) is Z.TEST({3,2,6},4)).</summary>
-    static bool Sample(ArrayValue items, List<double> numbers, out Value failure)
+    static bool Sample(Evaluator e, ArrayValue items, List<double> numbers, out Value failure)
     {
         failure = default;
         for (long i = 0; i < items.Count; i++)
         {
-            var item = items.At(i);
+            var item = e.CountedItem(items.At(i));
             if (item.IsError)
             {
                 failure = item;
@@ -125,7 +125,7 @@ static partial class Functions
             return failure;
         var first = new List<double>();
         var second = new List<double>();
-        if (!Sample(one, first, out failure) || !Sample(two, second, out failure))
+        if (!Sample(a.E, one, first, out failure) || !Sample(a.E, two, second, out failure))
             return failure;
         if (first.Count < 2 || second.Count < 2)
             return Value.DivisionByZero;
@@ -180,7 +180,7 @@ static partial class Functions
         {
             var first = new List<double>();
             var second = new List<double>();
-            if (!Sample(one, first, out failure) || !Sample(two, second, out failure))
+            if (!Sample(a.E, one, first, out failure) || !Sample(a.E, two, second, out failure))
                 return failure;
             if (first.Count < 2 || second.Count < 2)
                 return Value.DivisionByZero;
@@ -226,7 +226,7 @@ static partial class Functions
             return a.Failure;
         if (single)
             numbers.Add(first);
-        else if (!TestItems(ref a, 0, out var items, out var failure) || !Sample(items, numbers, out failure))
+        else if (!TestItems(ref a, 0, out var items, out var failure) || !Sample(a.E, items, numbers, out failure))
             return failure;
         if (numbers.Count == 0)
             return Value.NA;

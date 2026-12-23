@@ -1,0 +1,15 @@
+# Chinese.
+# From no article: general, styles, #This Row.
+general=G/通用格式|常规|General
+colors=黑色|白色|红色|绿色|蓝色|黄色|洋红色|青色
+styles=加粗|倾斜|加粗 倾斜,加粗倾斜
+table=表
+column=列
+automatic=自动
+manual=手动
+#SPILL!=#溢出!
+#All=#全部
+#Data=#数据
+#Headers=#标题
+#Totals=#汇总
+#This Row=#此行

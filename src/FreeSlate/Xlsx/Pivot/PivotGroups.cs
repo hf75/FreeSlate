@@ -36,7 +36,7 @@ static class PivotGroups
     public static List<PivotValue> Dates(PivotGroupBy by, double start, double end, int days, Workbook book)
     {
         var culture = book.Culture;
-        var words = FormatWords.Of(culture);
+        var words = culture.Words;
         string Shown(double serial, int format) => book.Styles.Format(format, culture).Format(CellValue.From(serial), culture, book.Date1904).Text;
         string Day(double serial) => Shown(Math.Floor(serial), 14);
         var list = new List<PivotValue> { PivotValue.FromText("<" + Day(start)) };
@@ -68,7 +68,7 @@ static class PivotGroups
                     Add(book.Styles.Format(16, culture).Format(CellValue.From(LeapYear + day), culture, false).Text);
                 break;
             case PivotGroupBy.Hours:
-                var twelve = culture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+                var twelve = words.ShortTime.EndsWith("AM/PM", StringComparison.Ordinal);
                 for (var hour = 0; hour < 24; hour++)
                     Add(twelve ? $"{(hour + 11) % 12 + 1} {(hour < 12 ? words.Names.Am : words.Names.Pm)}" : hour.ToString("00", System.Globalization.CultureInfo.InvariantCulture));
                 break;

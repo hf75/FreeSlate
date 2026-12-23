@@ -174,27 +174,29 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// A cell's formula as the file writes it, with the equals sign in front ("=SUM(A1:A3)": functions by their English
-    /// names, arguments separated by commas); null for a cell without one.
+    /// names, arguments separated by commas); null for a cell without one. In the style R1C1 it is the same formula
+    /// with its cells named by numbers, as Excel's FormulaR1C1 gives it ("=SUM(R[-3]C:R[-1]C)").
     /// </summary>
-    public string? Formula(int row, int column)
+    public string? Formula(int row, int column, ReferenceStyle style = ReferenceStyle.A1)
     {
         Load();
         ref readonly var cell = ref Cells.Find(row, column);
         if (!Unsafe.IsNullRef(in cell) && cell.Formula is { } formula)
-            return "=" + (formula.Row == row && formula.Column == column ? formula.Text : FormulaText.At(formula, row, column));
+            return "=" + (style == ReferenceStyle.A1 && formula.Row == row && formula.Column == column ? formula.Text : FormulaText.At(formula, row, column, style));
         // A cell of an array formula's range reads as the formula itself; a cell of a data table as the table.
         if (Filling(row, column) is not var (first, array, table))
             return null;
         if (table != null)
-            return "=" + table.Text;
+            return "=" + table.In(Culture.EnUS, style);
         return array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole
-            ? "=" + whole.Text : null;
+            ? "=" + FormulaText.At(whole, first.Row, first.Column, style) : null;
     }
 
-    public string? Formula(string cell)
+    /// <inheritdoc cref="Formula(int, int, ReferenceStyle)"/>
+    public string? Formula(string cell, ReferenceStyle style = ReferenceStyle.A1)
     {
         var place = CellRef.Parse(cell);
-        return Formula(place.Row, place.Column);
+        return Formula(place.Row, place.Column, style);
     }
 
     /// <summary>
@@ -202,19 +204,23 @@ public sealed partial class Worksheet
     /// German "=SUMME(A1:A3;B1)" for the file's "=SUM(A1:A3,B1)" (functions by their names there, the culture's
     /// separators and decimal sign, none of the prefixes files give newer functions). Null for a cell without one.
     /// </summary>
-    public string? FormulaLocal(int row, int column) => Shown(row, column, Workbook.Culture, braces: false);
+    /// <param name="style">How cells are named: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out; by numbers "=SUMME(Z(-3)S:Z(-1)S;Z1S2)" in German.</param>
+    /// <param name="culture">Another language than the workbook's: <see cref="Culture.EnUS"/> gives what Excel's Formula2 and Formula2R1C1 do.</param>
+    public string? FormulaLocal(int row, int column, ReferenceStyle? style = null, Culture? culture = null) =>
+        Shown(row, column, culture ?? Workbook.Culture, braces: false, style ?? Workbook.ReferenceStyle);
 
-    public string? FormulaLocal(string cell)
+    /// <inheritdoc cref="FormulaLocal(int, int, ReferenceStyle?, Culture?)"/>
+    public string? FormulaLocal(string cell, ReferenceStyle? style = null, Culture? culture = null)
     {
         var place = CellRef.Parse(cell);
-        return FormulaLocal(place.Row, place.Column);
+        return FormulaLocal(place.Row, place.Column, style, culture);
     }
 
     /// <summary>
     /// A cell's formula as a culture shows it; with braces, an array formula entered for a range stands between
     /// them in each of the range's cells ("{=A1:B2*2}"), as the formula bar and FORMULATEXT have it.
     /// </summary>
-    internal string? Shown(int row, int column, Culture culture, bool braces)
+    internal string? Shown(int row, int column, Culture culture, bool braces, ReferenceStyle style = ReferenceStyle.A1)
     {
         Load();
         string? text = null;
@@ -229,7 +235,7 @@ public sealed partial class Worksheet
         else if (Filling(row, column) is var (first, array, table))
         {
             if (table != null)
-                (text, entered) = (table.In(culture), true);
+                (text, entered) = (table.In(culture, style), true);
             else if (array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole)
                 (text, entered) = (Show(whole, first.Row, first.Column, plain: false), true);
         }
@@ -243,7 +249,9 @@ public sealed partial class Worksheet
                 return FormulaText.At(formula, r, c);
             if (Workbook.Tables.At(this, r, c) is { } own)
                 parts = new OwnTableNames(own.Name).Of(parts);
-            return FormulaWriter.Show(parts, r, c, culture, plain ? Workbook.Calculator.Cuts(parts, this, r, c) : null);
+            if (formula.Text.Contains('['))
+                parts = Workbook.WithPaths(parts);
+            return FormulaWriter.Show(parts, r, c, culture, plain ? Workbook.Calculator.Cuts(parts, this, r, c) : null, style == ReferenceStyle.R1C1);
         }
     }
 
@@ -406,29 +414,34 @@ public sealed partial class Worksheet
         ref var cell = ref Formatted(row, column);
         Unlink(ref cell, row, column);
         cell.SetValue(value);
+        Round(row, column);
         Refit(row, row);
     }
 
     /// <summary>
     /// Gives a cell a formula, written as the file writes it (English names, commas between arguments), with or without
     /// the equals sign in front; the prefixes files give newer functions (_xlfn.) may be left out. The cell keeps the
-    /// value it has until the workbook is calculated.
+    /// value it has until the workbook is calculated. In the style R1C1 the formula names cells by numbers
+    /// ("=R[-1]C*2", Excel's FormulaR1C1); one in A1 that names cells so is read so too, as Excel reads it. A text in A1
+    /// that is no formula is kept as it is written, as one of a file is, and calculates to nothing;
+    /// <see cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/> refuses it, in English too, as Excel does.
     /// </summary>
-    public void SetFormula(int row, int column, string formula)
+    /// <exception cref="FormatException">The formula names cells by numbers and cannot be read.</exception>
+    public void SetFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
-        PutFormula(row, column, formula);
+        PutFormula(row, column, formula, style);
         TableEditor.Written(this, row, column);
     }
 
     /// <summary>Gives a cell a formula and leaves the tables alone, whose totals say what their cells hold.</summary>
-    internal void PutFormula(int row, int column, string formula)
+    internal void PutFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(row, column);
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
-        text = TypedFormula.Prefixed(text, row, column);
+        text = Workbook.Numbered(TypedFormula.Prefixed(Notation.Read(text, row, column, style), row, column), row, column);
         if (Workbook.Tables.Count > 0)
             text = Workbook.Tables.Named(text, this, row, column);
         CheckTied(new RangeRef(row, column, row, column));
@@ -447,15 +460,18 @@ public sealed partial class Worksheet
         Refit(row, row);
     }
 
-    public void SetFormula(string cell, string formula)
+    /// <inheritdoc cref="SetFormula(int, int, string, ReferenceStyle)"/>
+    public void SetFormula(string cell, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
         var place = CellRef.Parse(cell);
-        SetFormula(place.Row, place.Column, formula);
+        SetFormula(place.Row, place.Column, formula, style);
     }
 
     /// <summary>Takes from a cell what ties it to others before it gets a new content: its formula, an array or a data table it begins.</summary>
     void Unlink(ref Cell cell, int row, int column)
     {
+        if (Ignoring.Count > 0)
+            Checking.IgnoredErrors.Renewed(this, new RangeRef(row, column, row, column));
         if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.TableAnchor)) != 0)
             Workbook.FormulasChanged = true;
         if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.Remove(Grid.Key(row, column), out var filling))

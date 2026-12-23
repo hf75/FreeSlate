@@ -1,0 +1,34 @@
+# aa2b9d24ee51fecf Excel 16.0.20625
+table Orders: 3 rows
+column Orders[No]: WholeNumber
+column Orders[Item]: Text
+column Orders[N]: WholeNumber
+table Items: 2 rows
+column Items[Item]: Text
+column Items[Group]: Text
+column Items[Other]: Text
+table Groups: 2 rows
+column Groups[Group]: Text
+column Groups[Kind]: WholeNumber
+column Groups[Big]: TrueFalse
+relationship Orders[Item] -> Items[Item]
+relationship Items[Group] -> Groups[Group]; inactive
+values Orders[No]: 0e2b09ddf756bf0f
+values Orders[Item]: 7c7f5e346443c7c3
+values Orders[N]: 0e2afdddf7565f73
+values Orders: 89838bf62f4e506c
+row Orders: 1 | "a" | 5
+row Orders: 2 | "b" | 6
+row Orders: 3 | "a" | 7
+values Items[Item]: a8583a22ed45696f
+values Items[Group]: a865ca22ec8ea9e3
+values Items[Other]: a88b6c22eb998862
+values Items: 75569c4838e590fc
+row Items: "a" | "g" | "h"
+row Items: "b" | "h" | "h"
+values Groups[Group]: a865ca22ec8ea9e3
+values Groups[Kind]: 5ec75b93fa39d309
+values Groups[Big]: 11577bb279992851
+values Groups: d40c6e6dc30e1834
+row Groups: "g" | 1 | true
+row Groups: "h" | 2 | false

@@ -1,0 +1,13 @@
+# More rows than a segment holds.
+query Million <<
+let
+  t0 = Table.FromList(List.Numbers(0, 2200000), Splitter.SplitByNothing(), {"Index"}),
+  t1 = Table.TransformColumnTypes(t0, {{"Index", Int64.Type}}),
+  key = Table.AddColumn(t1, "Key", each Number.Mod([Index] * 7919, 1009), Int64.Type),
+  group = Table.AddColumn(key, "Group", each Text.Range("alpha beta gamma delta", Number.IntegerDivide([Index], 200000), 5), type text),
+  part = Table.AddColumn(group, "Part", each if Number.Mod([Index], 11) = 0 then null else Number.Mod([Index] * 31, 100003) / 100, type number),
+  day = Table.AddColumn(part, "Day", each #date(2000, 1, 1) + #duration(Number.IntegerDivide([Index], 300), 0, 0, 0), type date),
+  code = Table.AddColumn(day, "Code", each "N" & Text.From(Number.Mod([Index] * 7919, 70001)), type text)
+in code
+>>
+load Million

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using FreeSlate.Opc;
+using FreeSlate.Vba;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -26,8 +27,8 @@ static class XlsFile
         var book = XlsReader.Read(XlsCrypto.Decrypt(Stream(bytes, out _), password), sheetName);
         var root = new Lazy<CompoundStorage?>(() => Storages(bytes));
         book.Storage = name => root.Value?.Storage(name);
-        if (book.Version >= 0x0600)
-            book.Project = book.Storage("_VBA_PROJECT_CUR") is { } project && Vba.VbaProject.Find(project) != null ? project.As(CompoundStorage.RootName).ToArray() : null;
+        if (book.Version >= 0x0600 && root.Value is { } storages)
+            (book.Project, book.ProjectSignatures) = Project(storages);
         return book;
     }
 
@@ -44,6 +45,23 @@ static class XlsFile
         catch (InvalidDataException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// The project of the macros, a storage beside the workbook stream, as a file of its own, and its signatures, which are
+    /// among the workbook's properties; null where there is none, and for a damaged one, without which the workbook is read.
+    /// </summary>
+    static (byte[]? Project, IReadOnlyList<(VbaSignatureKind, byte[])> Signatures) Project(CompoundStorage root)
+    {
+        try
+        {
+            return root.Storage("_VBA_PROJECT_CUR") is { } project && VbaProject.Find(project) != null
+                ? (project.As(CompoundStorage.RootName).ToArray(), VbaProject.SignaturesOf(root.Stream(PropertySet.DocumentSummaryStream))) : (null, []);
+        }
+        catch (InvalidDataException)
+        {
+            return (null, []);
         }
     }
 

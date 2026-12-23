@@ -73,26 +73,21 @@ static class XlsbPackage
         return package;
     }
 
-    static void Convert(OpcPackage package, Diagnostics diagnostics)
+    /// <summary>
+    /// What the formulas of a binary workbook name: its sheets, links and names, the other workbooks' sheets and names
+    /// and the tables; and which sheet each sheet's part is.
+    /// </summary>
+    internal static Book Gather(OpcPackage package, string workbook, out Dictionary<string, int> sheetParts)
     {
-        var workbook = package.FirstRelationship("/", "officeDocument") is { External: false } main ? main.Target
-            : throw new InvalidDataException("The file is no workbook: its package names no main part.");
-        if (!package.Exists(workbook))
-            throw new InvalidDataException($"The file is no workbook: its main part {workbook} is missing.");
-        if (!string.Equals(package.ContentType(workbook), MainType, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("The file is no binary workbook: its main part is " + package.ContentType(workbook) + ".");
-
-        // What the formulas name: sheets, links, names, then the external workbooks' sheets and names and the tables.
         var book = new Book();
-        var workbookBytes = package.ReadBytes(workbook);
-        WorkbookPart.Gather(workbookBytes, book);
+        WorkbookPart.Gather(package.ReadBytes(workbook), book);
         foreach (var link in book.Links)
         {
             if (link.Kind == LinkKind.External && link.RelId != null && package.Relationship(workbook, link.RelId) is { External: false } r
                 && package.Exists(r.Target) && Binary(package, r.Target))
                 ExternalLinkPart.Gather(package.ReadBytes(r.Target), link);
         }
-        var sheetParts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        sheetParts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < book.SheetRelationships.Count; i++)
         {
             if (book.SheetRelationships[i] is { } id && package.Relationship(workbook, id) is { External: false } r && package.Exists(r.Target))
@@ -106,6 +101,19 @@ static class XlsbPackage
                     TablePart.Gather(package.ReadBytes(r.Target), book);
             }
         }
+        return book;
+    }
+
+    static void Convert(OpcPackage package, Diagnostics diagnostics)
+    {
+        var workbook = package.FirstRelationship("/", "officeDocument") is { External: false } main ? main.Target
+            : throw new InvalidDataException("The file is no workbook: its package names no main part.");
+        if (!package.Exists(workbook))
+            throw new InvalidDataException($"The file is no workbook: its main part {workbook} is missing.");
+        if (!string.Equals(package.ContentType(workbook), MainType, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The file is no binary workbook: its main part is " + package.ContentType(workbook) + ".");
+
+        var book = Gather(package, workbook, out var sheetParts);
 
         // The styles first: the runs of rich text name their fonts.
         var types = package.PartNames.Where(p => !p.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) && p != OpcPackage.ContentTypesPart)

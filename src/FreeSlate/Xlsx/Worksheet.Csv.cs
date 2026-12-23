@@ -245,7 +245,7 @@ public sealed partial class Worksheet
             foreach (var error in Enum.GetValues<CellError>())
             {
                 // Measured: no name of #BUSY! is read as the error.
-                if (error != CellError.Busy && text.Equals(culture.ErrorText(error), StringComparison.OrdinalIgnoreCase))
+                if (error != CellError.Busy && culture.Language.IsError(text, error))
                 {
                     SetValue(row, column, CellValue.From(error));
                     return;
@@ -281,7 +281,7 @@ public sealed partial class Worksheet
         string written;
         try
         {
-            written = Plain(text, row, column, culture, close: false, out _, out _);
+            written = Plain(text, row, column, culture, close: false, ReferenceStyle.A1, out _, out _);
         }
         catch (FormatException)
         {

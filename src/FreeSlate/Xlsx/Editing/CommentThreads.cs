@@ -130,6 +130,7 @@ static class CommentThreads
     /// <summary>Changes the comments of a thread, and the note that repeats them.</summary>
     static void Change(Worksheet sheet, string id, Action<XDocument, List<XElement>> change)
     {
+        Refusals.Unshared(sheet.Workbook);
         var package = sheet.Workbook.Package;
         if (sheet.Index < 0 || Part(sheet) is not { } part || package.ReadXml(part) is not { } document || Thread(document, id) is not { Count: > 0 } thread)
             throw new InvalidOperationException("The thread is no longer in the workbook.");
@@ -168,6 +169,7 @@ static class CommentThreads
 
     public static void Delete(Worksheet sheet, string id)
     {
+        Refusals.Unshared(sheet.Workbook);
         var package = sheet.Workbook.Package;
         if (sheet.Index < 0 || Part(sheet) is not { } part || package.ReadXml(part) is not { } document || Thread(document, id) is not { Count: > 0 } thread)
             throw new InvalidOperationException("The thread is no longer in the workbook.");

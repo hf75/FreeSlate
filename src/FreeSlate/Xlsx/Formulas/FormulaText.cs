@@ -16,6 +16,7 @@ static class FormulaText
     }
 
     /// <summary>The formula's text for a cell; a formula that cannot be read stays as it is written.</summary>
-    public static string At(Formula formula, int row, int column) =>
-        formula.Row == row && formula.Column == column || Parts(formula) is not { } parts ? formula.Text : FormulaWriter.Write(parts, row, column);
+    public static string At(Formula formula, int row, int column, ReferenceStyle style = ReferenceStyle.A1) =>
+        style == ReferenceStyle.A1 && formula.Row == row && formula.Column == column || Parts(formula) is not { } parts ? formula.Text
+            : FormulaWriter.Write(parts, row, column, style == ReferenceStyle.R1C1);
 }

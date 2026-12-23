@@ -107,12 +107,19 @@ static partial class Functions
         public long Values;
         public Value Failure;
 
+        /// <summary>Texts and logical values are numbers too (see <see cref="Worksheet.LotusEvaluation"/>).</summary>
+        public bool Texts;
+
         public void Take(in Value value, Passing passing)
         {
             switch (value.Kind)
             {
                 case Kind.Number:
+                case Kind.Logical when Texts:
                     Numbers.Add(value.Number);
+                    break;
+                case Kind.Text when Texts:
+                    Numbers.Add(0);
                     break;
                 case Kind.Error:
                     if ((passing & Passing.Errors) != 0)
@@ -157,7 +164,7 @@ static partial class Functions
                 return Value.BadValue;
         }
         var passing = Passing.Subtotals | (number > 100 ? Passing.Hidden : Passing.Filtered);
-        var gathered = new Gathered { Numbers = [] };
+        var gathered = new Gathered { Numbers = [], Texts = LotusCounts(a.E, calculation) };
         for (var i = 1; i < a.Count; i++)
             Walk(a.E, a[i].Reference, passing, ref gathered);
         return Summary(calculation, ref gathered);
@@ -194,7 +201,7 @@ static partial class Functions
         var passing = (option < 4 ? Passing.Subtotals : Passing.Nothing)
                       | ((option & 1) != 0 ? Passing.Hidden : Passing.Nothing)
                       | (option is 2 or 3 or 6 or 7 ? Passing.Errors : Passing.Nothing);
-        var gathered = new Gathered { Numbers = [] };
+        var gathered = new Gathered { Numbers = [], Texts = LotusCounts(a.E, calculation) };
         if (form)
         {
             ref readonly var data = ref a[2];
@@ -472,6 +479,11 @@ static partial class Functions
     /// <summary>Whether a part of a formula calls SUBTOTAL or AGGREGATE, or has a part that does.</summary>
     static bool Calls(Node node)
     {
+        for (; node is BinaryNode binary; node = binary.Left)
+        {
+            if (Calls(binary.Right))
+                return true;
+        }
         switch (node)
         {
             case FunctionNode function:
@@ -493,8 +505,6 @@ static partial class Functions
                         return true;
                 }
                 return false;
-            case BinaryNode binary:
-                return Calls(binary.Left) || Calls(binary.Right);
             case UnaryNode unary:
                 return Calls(unary.Operand);
             case PostfixNode postfix:

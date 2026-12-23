@@ -1,0 +1,12 @@
+syntax.txt	0xG	Excel goes on after a wrong token and names a second place; the engine names the first
+syntax.txt	let a. = 5 in a.	Excel names both wrong names; the engine names the first
+syntax.txt	[,]	Excel names the same place twice
+syntax.txt	(x as (type number)) => x	Excel goes on after the wrong type and names a second place; the engine names the first
+syntax.txt	#!"no code"	The value Excel gives for it breaks the function that describes values; the engine gives the error the next question shows
+syntax.txt	try #!"no code"	The error is the same, but Excel's record of it has other fields than those of all other errors
+operators.txt	4503599627370497.5 * 1	The number lies in the middle of two of double precision; Excel takes the lower one, the engine the even one
+operators.txt	2251799813685248.75 * 1	The number lies in the middle of two of double precision; Excel takes the lower one, the engine the even one
+text.txt	Logical.FromText(true)	The same error; Excel names type text in it, though the parameter is nullable
+text.txt	Guid.From(1)	The same error; Excel names type text in it, though the parameter is nullable
+binaries.txt	Diagnostics.ActivityId()	A number of its own for each run
+binaries.txt	List.Count(Record.FieldNames(#shared))	Excel counts two queries of the check itself

@@ -12,6 +12,9 @@ sealed class RecordReader(byte[] bytes)
 {
     int at;
 
+    /// <summary>The part the records are read from.</summary>
+    public byte[] Part => bytes;
+
     /// <summary>The type of the record read last.</summary>
     public int Type { get; private set; } = -1;
 
