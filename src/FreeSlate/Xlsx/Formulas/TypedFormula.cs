@@ -19,10 +19,11 @@ static class TypedFormula
     /// Reads a typed formula, with or without the equals sign in front. A function's parentheses left open at its end
     /// are closed, as Excel closes them where a user types the formula; not where it reads one from a file.
     /// </summary>
+    /// <param name="byNumbers">Whether the formula names its cells by numbers (R1C1, in the culture's letters).</param>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool lotus = false)
+    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool byNumbers = false, bool lotus = false)
     {
-        var syntax = Syntax.Typed(culture, lotus);
+        var syntax = Syntax.Typed(culture, byNumbers, lotus);
         for (var added = 0; ; added++)
         {
             try
@@ -43,11 +44,16 @@ static class TypedFormula
     /// written in the order the workbook has them (Sheet3:Sheet1!A1 is Sheet1:Sheet3!A1), where <paramref name="place"/>
     /// tells a sheet's place. A reference into a table names the table, that of the cell where it is typed without one
     /// ([@Qty]), and table and columns with their own capitals; a table typed alone stands for its data (Sales[]).
+    /// A name Excel shows between apostrophes, because it would be rows or columns by their numbers in the culture's
+    /// letters, it takes neither with them nor without (measured: a German Excel shows =z*2, given in English, as ='z'*2
+    /// and refuses that where it is typed). Here one that is defined is taken: no workbook of a German Excel defines a
+    /// name z, and it opens none that does, but one of an English Excel may.
     /// </summary>
+    /// <param name="defined">Whether the workbook has a name or a table of that name, or the sheet of a name a name of its own.</param>
     /// <param name="table">A table by its name.</param>
     /// <param name="own">The table the cell lies in.</param>
     /// <exception cref="FormulaException">A number is beyond what Excel keeps, or Excel does not take the formula (see <see cref="TypedRules"/>).</exception>
-    public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs,
+    public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, string?, bool> defined, out int signs,
         Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null)
     {
         TypedRules.Check(typed.Root);
@@ -70,10 +76,28 @@ static class TypedFormula
     }
 
     /// <summary>
+    /// Whether a formula of the file's notation has a name for what are rows and columns by numbers to Excel (R1C1, RC,
+    /// R[1]), besides those LET and LAMBDA give.
+    /// </summary>
+    public static bool NamesNumbers(ParsedFormula formula)
+    {
+        try
+        {
+            new Rewriter(Culture.EnUS, _ => true, (_, _) => false, _ => null, given => given, _ => 0, _ => null, () => null, false).Node(formula.Root);
+            return false;
+        }
+        catch (FormulaException e)
+        {
+            return e.ByNumbers;
+        }
+    }
+
+    /// <summary>
     /// A formula given in the grammar of files, with the prefixes files give the newer functions and the names of LET
     /// and LAMBDA where they were left out: STDEV.S(A1:A9) is _xlfn.STDEV.S(A1:A9) there, and Excel takes the bare name
     /// for a function of somebody else's.
     /// </summary>
+    /// <exception cref="FormatException">Beside the names of LET and LAMBDA stands one that is rows or columns by their numbers.</exception>
     public static string Prefixed(string text, int row = 0, int column = 0)
     {
         System.Text.StringBuilder? made = null;
@@ -103,8 +127,15 @@ static class TypedFormula
                 // Its names get a prefix wherever they stand: the formula has to be read for that.
                 if (FormulaParser.TryParse(text, row, column) is not { } parsed)
                     return text;
-                var rewriter = new Rewriter(Culture.EnUS, _ => true, _ => false, _ => null, given => given, _ => 0, _ => null, () => null, false);
-                return FormulaWriter.Write(new ParsedFormula(rewriter.Node(parsed.Root), parsed.Trailing), row, column);
+                var rewriter = new Rewriter(Culture.EnUS, _ => true, (_, _) => false, _ => null, given => given, _ => 0, _ => null, () => null, false);
+                try
+                {
+                    return FormulaWriter.Write(new ParsedFormula(rewriter.Node(parsed.Root), parsed.Trailing), row, column);
+                }
+                catch (FormulaException e)
+                {
+                    throw new FormatException(e.Message, e);
+                }
             }
             var prefix = Later.Contains(name) ? "_xlfn." : LaterSheets.Contains(name) ? "_xlfn._xlws." : null;
             if (prefix == null)
@@ -118,16 +149,13 @@ static class TypedFormula
     /// <summary>The prefix files write before the names LET and LAMBDA give.</summary>
     const string Parameter = "_xlpm.";
 
-    /// <summary>The prefix files write before a cell that is read as a name (=LET(x1,1,x1+A1) is kept as LET(_xlpm.x1,1,_xlpm.x1+_xlnm.A1)).</summary>
-    internal const string CellName = "_xlnm.";
-
     /// <summary>The prefix files write before a parameter of LAMBDA that may be left out, typed in brackets ([b]).</summary>
     const string Optional = "_xlop.";
 
     /// <summary>The prefix files write before a function named without parentheses, given to another (MAP(A1:A3,_xleta.ABS)).</summary>
     const string Eta = "_xleta.";
 
-    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined, Func<string, string?> sheet, Func<string, string> spelled, Func<string, int> place, Func<string, Table?> table, Func<Table?> own, bool checks)
+    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, string?, bool> defined, Func<string, string?> sheet, Func<string, string> spelled, Func<string, int> place, Func<string, Table?> table, Func<Table?> own, bool checks)
     {
         /// <summary>The names LET and LAMBDA give, where the part being rewritten stands, innermost last.</summary>
         readonly List<string> given = [];
@@ -217,19 +245,26 @@ static class TypedFormula
                     return Function(function);
                 case CallNode call:
                     return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
-                case NameNode { Sheet: null } name when Given(name.Name):
+                case NameNode { Quoted: true } name when CellRef.TryParse(name.Name, out _) || !defined(name.Name, name.Sheet?.First):
+                    throw Numbers(name.Name);
+                case NameNode { Sheet: null, Quoted: false } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
                 case NameNode { Sheet: null } name when CellRef.TryParse(name.Name, out _):
                     // A cell beside a name of LET's that is one too: a name, with the prefix of Excel's own (measured).
-                    return new NameNode(null, CellName + name.Name) { Space = name.Space };
-                case NameNode { Quoted: false } name when culture.IsByNumbers(name.Name):
-                    throw new FormulaException($"'{name.Name}' is no name but rows or columns by their numbers", 0);
+                    return new NameNode(null, FormulaParser.CellPrefix + name.Name) { Space = name.Space };
+                case NameNode { Quoted: false } name when culture.IsByNumbers(Unmarked(name.Name)):
+                    throw Numbers(Unmarked(name.Name));
                 case NameNode { Sheet: null } name when table(name.Name) is { } alone:
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
                 case TableRefNode reference:
                     return Reference(reference);
-                case NameNode { Sheet: null, Quoted: false } name when !defined(name.Name) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):
-                    return new NameNode(null, Eta + function.Name) { Space = name.Space };
+                case NameNode { Sheet: null, Quoted: false } name when !defined(name.Name, null) && FormulaParser.Called(name.Name, culture) is var called:
+                    // A function by its name in the language; by its English one it is a name nobody has defined where the
+                    // language has another (measured: =SUM in German is #NAME? and stays =SUM in English, =SUMME is the
+                    // function). Excel writes such a name as it is, and reads it with the prefix as the same.
+                    return called.StartsWith("_xludf.", StringComparison.Ordinal) ? new NameNode(null, called) { Space = name.Space }
+                        : Functions.Find(called) is { } real && !real.Is(FunctionFlags.Foreign) ? new NameNode(null, Eta + real.Name) { Space = name.Space }
+                        : node;
                 default:
                     return node;
             }
@@ -239,6 +274,8 @@ static class TypedFormula
         TableRefNode Reference(TableRefNode reference)
         {
             Table named;
+            if (culture.IsByNumbers(reference.Table))
+                throw Numbers(reference.Table!);
             if (string.IsNullOrEmpty(reference.Table))
                 named = own() ?? throw new FormulaException($"'{reference.Specifier}' names a column of the cell's table, and the cell lies in none", 0);
             else if (table(reference.Table) is { } known)
@@ -257,7 +294,7 @@ static class TypedFormula
 
         /// <summary>
         /// A prefix of sheets as Excel writes it anew: with the capitals the sheets have, in quotes where the names need
-        /// them ('tabelle1'!A1 is Tabelle1!A1); null where it is written so, or names no sheet of the workbook.
+        /// them ('tabelle1'!A1 is Tabelle1!A1); null where it is written so, or names a sheet the workbook has not.
         /// </summary>
         SheetPrefix? Named(SheetPrefix prefix)
         {
@@ -303,11 +340,18 @@ static class TypedFormula
             return double.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value != 0;
         }
 
+        static FormulaException Numbers(string name) => new($"'{name}' is no name but rows or columns by their numbers", 0) { ByNumbers = true };
+
         Node Function(FunctionNode function)
         {
+            // In A1 a row or column before parentheses is no function either (=R(1), =Z(1) and =Two!ZS(1) in German).
+            var mark = function.Name.LastIndexOf('!');
+            var bare = Unmarked(function.Name[(mark + 1)..]);
+            if (function.Quoted ? !defined(bare, mark < 0 ? null : FormulaParser.PrefixOf(function.Name[..mark]).First) : culture.IsByNumbers(bare) && !Given(function.Name))
+                throw Numbers(function.Name);
             var plain = Functions.Plain(function.Name);
             var arguments = function.Arguments;
-            var mark = given.Count;
+            var before = given.Count;
             Node[] rewritten;
             if (plain.Equals("LET", StringComparison.OrdinalIgnoreCase))
             {
@@ -315,7 +359,7 @@ static class TypedFormula
                 rewritten = new Node[arguments.Length];
                 for (var i = 0; i < arguments.Length; i++)
                 {
-                    if (i % 2 == 0 && i < arguments.Length - 1 && arguments[i] is NameNode { Sheet: null } name)
+                    if (i % 2 == 0 && i < arguments.Length - 1 && arguments[i] is NameNode { Sheet: null, Quoted: false } name)
                     {
                         rewritten[i] = Named(name);
                         given.Add(Bare(name.Name));
@@ -330,7 +374,7 @@ static class TypedFormula
                 rewritten = new Node[arguments.Length];
                 for (var i = 0; i < arguments.Length - 1; i++)
                 {
-                    if (arguments[i] is NameNode { Sheet: null } name)
+                    if (arguments[i] is NameNode { Sheet: null, Quoted: false } name)
                     {
                         rewritten[i] = Named(name);
                         given.Add(Bare(name.Name));
@@ -349,12 +393,18 @@ static class TypedFormula
                     rewritten[^1] = Node(arguments[^1]);
             }
             else
+            {
                 rewritten = Arguments(arguments);
-            given.RemoveRange(mark, given.Count - mark);
+                // A function named alone is nothing a range could stand for (measured: =DCOUNTA(Base,"Name",A1:A2) is
+                // refused where nothing in the workbook is called Base).
+                if (checks && Functions.Find(plain) is { } known && rewritten.Where((n, i) => known.Class(i) is 'F' or 'G' && n is NameNode name && name.Name.StartsWith(Eta, StringComparison.Ordinal)).Any())
+                    throw new FormulaException("There's a problem with this formula.", 0);
+            }
+            given.RemoveRange(before, given.Count - before);
             // A name LET or LAMBDA gave, called as a function, is that name; one of no function of Excel's is written as
             // the workbook has it (a host's function as given, another as first typed).
             var called = Given(function.Name) ? Parameter + Declared(function.Name)
-                : Functions.Find(plain) == null && !defined(function.Name) ? spelled(function.Name)
+                : Functions.Find(plain) == null && !defined(function.Name, null) ? function.Name[..^Unmarked(function.Name).Length] + spelled(Unmarked(function.Name))
                 : Stored(function.Name);
             return new FunctionNode(called, rewritten, function.CloseSpace) { Gaps = function.Gaps, Space = function.Space };
         }
@@ -368,12 +418,16 @@ static class TypedFormula
         }
 
         static NameNode Named(NameNode name) =>
-            new(null, name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name.Name : Parameter + name.Name) { Space = name.Space };
+            new(null, name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name.Name : Parameter + Unmarked(name.Name)) { Space = name.Space };
 
-        static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name[Parameter.Length..] : name;
+        static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name[Parameter.Length..] : Unmarked(name);
+
+        /// <summary>A name without the prefix files write before one that reads as a cell in A1 or a logical value (_xlnm.A1, _xlnm.TRUE).</summary>
+        static string Unmarked(string name) => FormulaWriter.CellName(name) ?? name;
 
         bool Given(string name)
         {
+            name = Unmarked(name);
             foreach (var one in given)
             {
                 if (one.Equals(name, StringComparison.OrdinalIgnoreCase))
@@ -388,6 +442,7 @@ static class TypedFormula
         /// </summary>
         string Declared(string name)
         {
+            name = Unmarked(name);
             for (var i = given.Count - 1; i >= 0; i--)
             {
                 if (given[i].Equals(name, StringComparison.OrdinalIgnoreCase))

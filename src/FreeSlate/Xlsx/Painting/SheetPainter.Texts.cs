@@ -323,11 +323,13 @@ abstract partial class SheetPainter
                 Rotated(laid, reading, wraps, kind == ValueKind.Number, alignment with { Vertical = vertical }, cellLeft, cellRight, rowTop, rowBottom, padding, feeds, ahead, merged != null, Reach);
             return;
         }
+        // At the bottom of its cell a text keeps off a wide line below the row, one of more lines in a cell of its own twice as far (e-marks).
+        var foot = vertical == VerticalAlignment.Bottom ? Foot(row) : 0;
         if (alignment.TextRotation == 0 && wraps)
         {
             if (j < 0)
                 return;
-            Wrapped(laid, reading, Lying(kind, cell.HasFormula, alignment, horizontal), vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift, shared: RowGap(i), merged: merged != null, guides: guides);
+            Wrapped(laid, reading, Lying(kind, cell.HasFormula, alignment, horizontal), vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift, shared: RowGap(i), merged: merged != null, guides: guides, foot: merged == null ? 2 * foot : foot);
             return;
         }
         var width = laid.Sum(l => l.Width);
@@ -441,12 +443,12 @@ abstract partial class SheetPainter
         // A text in runs stands as a line of one that wraps does. In merged cells the baseline is that of the first row, but
         // no lower than the text's own font has it.
         var line = rich || guides != null ? device.LineOf(laid.Select(l => l.Run.Font)) : default;
-        var baseline = rich || guides != null ? Baselines([(line.Height + (guides?.Height ?? 0), line.Below, line.Last)], vertical, rowTop, rowBottom, RowGap(i), merged != null)[0]
+        var baseline = rich || guides != null ? Baselines([(line.Height + (guides?.Height ?? 0), line.Below, line.Last)], vertical, rowTop, rowBottom, RowGap(i), merged != null, foot)[0]
             : vertical switch
             {
                 VerticalAlignment.Top => rowTop + Above(font),
                 VerticalAlignment.Center => Middle(font, rowTop, rowBottom, merged != null),
-                _ => rowBottom - (merged == null ? RowGap(i) : Math.Max(RowGap(i), Gap(font))),
+                _ => rowBottom - foot - (merged == null ? RowGap(i) : Math.Max(RowGap(i), Gap(font))),
             };
         var drawn = new List<SceneItem>();
         Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, shift > 0 ? cellRight - padding - shift : x + width, baseline, drawn);
@@ -561,7 +563,7 @@ abstract partial class SheetPainter
 
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
     void Wrapped(List<Laid> laid, Reading reading, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null)
+        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null, int foot = 0)
     {
         // Lines that are centred or reach from side to side keep their indent at both of them (r-align).
         var behind = Fitting.BothSides(horizontal) ? indent : 0;
@@ -576,7 +578,7 @@ abstract partial class SheetPainter
         var font = laid[0].Run.Font;
         var one = laid.Count == 1 ? device.LineOf([font]) : default;
         var heights = lines.Select((_, k) => laid.Count == 1 ? one : device.LineOf(TextLines.Runs(lines, k).Select(r => laid[r].Run.Font))).ToList();
-        var baselines = Baselines(guides == null ? heights : heights.ConvertAll(h => (h.Height + guides.Height, h.Below, h.Last)), vertical, rowTop, rowBottom, shared, merged);
+        var baselines = Baselines(guides == null ? heights : heights.ConvertAll(h => (h.Height + guides.Height, h.Below, h.Last)), vertical, rowTop, rowBottom, shared, merged, foot);
         // Within the padding at the left and what is left of it at the right, from right to left the other way round.
         var inner = (int)(cellRight - cellLeft) - 2 * padding + Slack;
         var first = cellLeft + padding - (flow.FromRight ? Slack : 0);
@@ -694,7 +696,7 @@ abstract partial class SheetPainter
     /// middle. In merged cells the last line reaches no less below its baseline than one of the default font does, and the
     /// row's baseline lies no lower than the line's own (lean, merged).
     /// </summary>
-    double[] Baselines(IReadOnlyList<(int Height, int Below, int Last)> lines, VerticalAlignment vertical, double rowTop, double rowBottom, int? shared, bool merged)
+    double[] Baselines(IReadOnlyList<(int Height, int Below, int Last)> lines, VerticalAlignment vertical, double rowTop, double rowBottom, int? shared, bool merged, int foot = 0)
     {
         var at = new double[lines.Count];
         at[0] = rowTop + lines[0].Height - lines[0].Below + TopRise;
@@ -728,7 +730,7 @@ abstract partial class SheetPainter
             {
                 var own = lines[shown - 1].Last;
                 var row = merged ? Math.Max(shared ?? own, own) : shared ?? own;
-                Move(rowBottom - LastLine(merged ? Math.Max(own, MergedGap) : own, row) - at[shown - 1]);
+                Move(rowBottom - foot - LastLine(merged ? Math.Max(own, MergedGap) : own, row) - at[shown - 1]);
             }
         }
         return at;
@@ -895,8 +897,11 @@ abstract partial class SheetPainter
     /// </summary>
     int Gap(CellFont font) => device.LineOf([font]).Below;
 
+    /// <summary>How much higher the texts at the bottom of a row's cells stand for a wide line below the row; a merged cell goes by its first row.</summary>
+    protected virtual int Foot(int row) => 0;
+
     /// <summary>How far above the bottom of a row its texts aligned to the bottom have the baseline they share.</summary>
-    int RowGap(int i)
+    protected int RowGap(int i)
     {
         if (!rowGaps.TryGetValue(rows[i], out var gap))
             rowGaps[rows[i]] = gap = device.RowGap(rows[i]);

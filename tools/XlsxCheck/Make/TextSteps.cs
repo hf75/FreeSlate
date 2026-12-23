@@ -131,6 +131,12 @@ public sealed class TextSteps : SmallSteps
         window.ScrollIntoView(RangeRef.Parse("AC50"));
         Is("a cell scrolled to is seen", true, window.Bounds(RangeRef.Parse("AC50")) is { } seen && seen.X >= 0 && seen.Right <= 900 && seen.Bottom <= 500);
         Is("the arrow keys' jumps stay those of the cells", "AD1", sheet.Jump("A1", Direction.Right).ToString());
+        window.ScrollTo(12, 5);
+        sheet.Enter(20, 9, "=1/0");
+        book.Recalculate();
+        var failed = window.Bounds(RangeRef.Parse("J21"))!.Value;
+        Is("a failed check has its corner at the right", WindowPart.ErrorMark, window.HitTest(failed.Right - 1.5, failed.Y + 1).Part);
+        Is("and none at the left", WindowPart.Cell, window.HitTest(failed.X + 1.5, failed.Y + 1).Part);
     }
 
     /// <summary>Slicers and timelines are turned round with the columns, and what the mouse does on them.</summary>

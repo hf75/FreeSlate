@@ -179,6 +179,9 @@ public static class MakeExcel
             ExcelSession.Close(book);
         }
         var facts = MakeFacts.Read(File.ReadAllBytes(saved), block.FitsRows);
+        // Words that ask for a workbook's calculation tell this Excel how to calculate first; the files of all others say how it was told to for the checks.
+        if (!(bool)excel.Application.CalculateBeforeSave && !block.Lines.Exists(l => l.Op == "book"))
+            facts.RemoveAll(OfSession);
         // A folder to keep what Excel made, to look at its markup.
         if (Environment.GetEnvironmentVariable("MAKE_KEEP") is { Length: > 0 } keep)
             File.Copy(saved, Path.Combine(Directory.CreateDirectory(keep).FullName, block.Name.Replace(':', ' ') + ".xlsx"), true);
@@ -751,7 +754,7 @@ public static class MakeExcel
             default:
                 if (DrawingsExcel.Apply(app, sheet, line, Path.GetTempPath(), new Func<string, int>(kind => ChartKinds[kind])))
                     break;
-                foreach (var words in Extensions.Words)
+                foreach (var words in Extensions.WordsOf(line))
                 {
                     if ((bool)words.Excel(app, book, sheet, line))
                         return;

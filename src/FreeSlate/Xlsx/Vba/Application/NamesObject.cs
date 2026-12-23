@@ -130,7 +130,7 @@ sealed class NameObject(DefinedName name) : BookPart(name.Book!)
     async ValueTask RenameAsync(string to)
     {
         // A name none can have is no error and changes nothing (measured).
-        if (!FormulaParser.IsName(to) || to == Name.Name)
+        if (!FormulaParser.IsName(to, Book.Culture) || to == Name.Name)
             return;
         Book.Names.Rename(Name, to);
         await Excel.Affected(Book);

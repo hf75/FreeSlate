@@ -132,9 +132,13 @@ sealed class PagePainter : SheetPainter
         }
     }
 
-    /// <summary>The row numbers and column letters, framed by lines of 8 pixels on the edges between them.</summary>
+    /// <summary>
+    /// The row numbers and column letters, framed by lines of 8 pixels on the edges between them. Columns are named by
+    /// their numbers, too, where the workbook names cells so (R1C1; measured with a workbook opened alone).
+    /// </summary>
     void Headings()
     {
+        var byNumbers = sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1;
         var font = styles.DefaultFont;
         var family = PrintMetrics.FamilyOf(font, styles);
         var pixels = print.FontPixels(font.Size);
@@ -164,7 +168,7 @@ sealed class PagePainter : SheetPainter
                 continue;
             if (j > 0)
                 Bar(xs[j] - 4, top, 8, headingBottom - top);
-            Label(CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, letterGap);
+            Label(byNumbers ? (columns[j] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, letterGap);
         }
     }
 
