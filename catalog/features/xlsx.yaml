@@ -118,12 +118,11 @@ areas:
           Excel 3) and of 459 443 (Excel 2) read alike. Excel opens 439 packages made of old files with drawings
           without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
           one was at hand. Files the engine wrote (`XlsxCheck xlswrite`): Excel opens those of 298 workbooks of all
-          features without repairing one, and reads out of 213 of them in every respect what it reads out of its own .xls of
-          the same workbook, 116,384 of 116,708 cells; of the others 31 lack only notes, drawings or chart sheets, the
-          rest differs in the order of conditional formats and in margins and paper, where the engine keeps what Excel
-          drops. All 2,205
-          workbooks of the collections that open are written and read again. Checked without Excel by `XlsxCheck
-          small xlswrite`.
+          features, and of 198 more drawn by lot, without repairing one; out of 213 of the 298 it reads in every respect
+          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lack only
+          notes, drawings or chart sheets, the rest differs in the order of conditional formats and in margins and
+          paper, where the engine keeps what Excel drops. All 2,205 workbooks of the collections that open are written
+          and read again. Checked without Excel by `XlsxCheck small xlswrite`.
 
       - id: package.mce
         title: Markup compatibility and extension lists
