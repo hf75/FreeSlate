@@ -68,6 +68,21 @@ public sealed partial class DataModel
         [.. Named((item as ModelTable)?.Name ?? (item as ModelColumn)?.Name ?? (item as ModelMeasure)?.Name)
             .Where(f => f.Names.Any(n => ReferenceEquals(n.Item, item))).Select(f => f.Formula.Owner).Distinct()];
 
+    /// <summary>What each formula names, with what it is of; or all that a query needs, down to the columns: then the owner is null.</summary>
+    internal IEnumerable<(object? Owner, ModelValue Text, object Item)> Needs(string? query)
+    {
+        var all = Named().SelectMany(f => f.Names.Select(n => n.Item).OfType<object>().Distinct().Select(item => (f.Formula.Owner, f.Formula.Text, Item: item))).ToList();
+        if (query == null)
+            return all.Select(n => ((object?)n.Owner, ModelValue.Of(n.Text), n.Item));
+        var names = new FormulaNames(this).In(DaxParser.Query(query), null, FormulaKind.Any, out var error);
+        if (error != null)
+            throw error;
+        var needed = names.Select(n => n.Item).OfType<object>().Distinct().ToList();
+        for (var i = 0; i < needed.Count; i++)
+            needed.AddRange(all.Where(n => ReferenceEquals(n.Owner, needed[i])).Select(n => n.Item).Except(needed).ToList());
+        return needed.Select(item => ((object?)null, ModelValue.Blank, item));
+    }
+
     /// <summary>Gives a table another name, in all formulas too.</summary>
     /// <exception cref="InvalidOperationException">There is one of the name, or a formula has a variable called so.</exception>
     public void Rename(ModelTable table, string name)

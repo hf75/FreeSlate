@@ -18,6 +18,103 @@ public sealed class DaxNewer : SmallSteps
         Windows(model);
         foreach (var wrong in Wrong)
             Refused<DaxException>(wrong, () => model.Evaluate("EVALUATE " + wrong));
+        About();
+    }
+
+    /// <summary>What a model says about itself, and which functions say why they have no answer.</summary>
+    void About()
+    {
+        var model = new DataModel { Language = 1031 };
+        var sales = model.AddTable("Sales Region");
+        var (day, amount) = (sales.AddColumn("Day", ModelData.From(ModelType.Date, [new DateTime(2024, 1, 5), new DateTime(2024, 1, 6), default(ModelValue)])), sales.AddColumn("Sales Amount", ModelData.From(ModelType.Currency, [ModelValue.OfMoney(100000), ModelValue.OfMoney(200000), ModelValue.OfMoney(100000)])));
+        (sales.Connection, sales.Source, sales.Description) = ("Query - Sales", "Sales", "All of them");
+        var days = model.AddTable("Days", "CALENDAR(DATE(2024, 1, 1), DATE(2024, 1, 31))");
+        days.DateColumn = days["Date"];
+        (days["Date"]!.Format, days.Hidden) = ("Short Date", true);
+        var text = days.AddColumn("Name", "FORMAT([Date], \"dddd\")");
+        text.SortBy = days.AddColumn("No", "WEEKDAY([Date], 2)");
+        days.AddHierarchy("Week", text, days["Date"]!);
+        model.Relate(day, days["Date"]!);
+        var total = sales.AddMeasure("Total", "SUM('Sales Region'[Sales Amount])");
+        (total.Format, total.Kpi) = ("#,0.00", new ModelKpi { Target = "50", Status = "IF([Total] < 50, -1, 1)", StatusPicture = "Three Symbols" });
+        sales.AddMeasure("Double", "[Total] * 2");
+        sales.AddMeasure("Wrong", "SUM([Nothing])");
+
+        Rows("tables", "SELECTCOLUMNS(INFO.TABLES(), \"n\", [Name], \"c\", [DataCategory], \"d\", [Description], \"h\", [IsHidden])", "Sales Region;;All of them;FALSE|Days;Time;;TRUE");
+        Rows("columns", "SELECTCOLUMNS(NATURALINNERJOIN(SELECTCOLUMNS(INFO.TABLES(), \"t\", [ID], \"Table\", [Name]), SELECTCOLUMNS(INFO.COLUMNS(), \"t\", [TableID], \"n\", [ExplicitName] & [InferredName], \"k\", [Type], \"d\", [InferredDataType])), \"x\", [Table] & \".\" & [n], \"k\", [k], \"d\", [d])",
+            "Sales Region.Day;1;9|Sales Region.Sales Amount;1;10|Days.Date;4;9|Days.Name;2;2|Days.No;2;6");
+        Rows("one table", "SELECTCOLUMNS(INFO.TABLES(\"Name\", \"days\"), \"n\", [Name])", "Days");
+        Rows("two restrictions", "VAR what = \"true\" RETURN SELECTCOLUMNS(INFO.VIEW.COLUMNS(), \"n\", [Name], \"by\", [SortByColumn], \"k\", [IsKey])", "Day;;FALSE|Sales Amount;;FALSE|Date;;TRUE|Name;No;FALSE|No;;FALSE");
+        Rows("by a value", "SELECTCOLUMNS(INFO.COLUMNS(\"IsKey\", \"true\", \"Type\", 4), \"n\", [InferredName])", "Date");
+        Rows("measures", "SELECTCOLUMNS(INFO.VIEW.MEASURES(), \"n\", [Name], \"t\", [DataType], \"s\", [State], \"k\", ISBLANK([KPIID]))", "Total;Currency;Ready;FALSE|Double;Currency;Ready;TRUE|Wrong;Variant;SemanticError;TRUE");
+        Rows("goals", "SELECTCOLUMNS(INFO.KPIS(), \"t\", [TargetExpression], \"p\", [StatusGraphic])", "50;Three Symbols");
+        Rows("levels", "SELECTCOLUMNS(INFO.LEVELS(), \"n\", [Name], \"o\", [Ordinal])", "Name;0|Date;1");
+        Rows("relationships", "SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), \"r\", [Relationship], \"a\", [IsActive])", "'Sales Region'[Day] *-->1 Days[Date];TRUE");
+        Rows("needs", "SELECTCOLUMNS(FILTER(INFO.DEPENDENCIES(), [REFERENCED_OBJECT_TYPE] <> \"TABLE\"), \"a\", [OBJECT], \"b\", [REFERENCED_OBJECT_TYPE] & \" \" & [REFERENCED_OBJECT])",
+            "Total;COLUMN Sales Amount|Total;MEASURE Total|Double;MEASURE Total|Name;COLUMN Date|No;COLUMN Date");
+        Rows("a query's needs", "SELECTCOLUMNS(INFO.CALCDEPENDENCY(\"QUERY\", \"EVALUATE { [Double] }\"), \"k\", [OBJECT_TYPE], \"b\", [REFERENCED_OBJECT])", "QUERY;Double|QUERY;Total|QUERY;Sales Region|QUERY;Sales Amount");
+        Rows("the model", "SELECTCOLUMNS(INFO.MODEL(), \"n\", [Name], \"c\", [Culture])", "Model;de-DE");
+        Rows("none", "ROW(\"r\", COUNTROWS(INFO.ROLES()), \"f\", COUNTROWS(FILTER(INFO.FUNCTIONS(), [FUNCTION_NAME] = \"SUMX\")))", ";1");
+        Rows("what is in columns", "FILTER(COLUMNSTATISTICS(), [Column Name] <> \"Date\")", "Sales Region;Day;2024-01-05;2024-01-06;3;|Sales Region;Sales Amount;10;20;2;|Days;Name;Dienstag;Sonntag;7;10|Days;No;1;7;7;");
+        Rows("the rows of a table", "ROW(\"n\", COUNTROWS(TABLEOF([Date of nothing])))", null);
+        Rows("a column's table", "ROW(\"n\", COUNTROWS(TABLEOF(Days[Date])), \"m\", COUNTROWS(TABLEOF([Total])))", "31;3");
+
+        // The tables of the documentation of NAMEOF, for a column, a table and a measure.
+        foreach (var (name, wanted) in new[] { ("'Sales Region'[Sales Amount]", "'Sales Region'|[Sales Amount]|-|-|'Sales Region'[Sales Amount]|[Sales Amount]|'Sales Region'"), ("Days", "'Days'|-|-|-|'Days'|'Days'|-"),
+            ("[Total]", "'Sales Region'|-|[Total]|-|'Sales Region'[Total]|[Total]|'Sales Region'") })
+        {
+            Is(name, wanted, string.Join("|", new[] { "TABLE", "COLUMN", "MEASURE", "CALENDAR", "FULL", "SELF", "PARENT" }.Select(part => Text(model, $"NAMEOF({name}, {part})"))));
+        }
+        foreach (var (name, part, wanted) in new[] { ("Days", "FULL", "'Days'|Days|Days"), ("Days[No]", "FULL", "'Days'[No]|-|Days[No]"), ("[Total]", "SELF", "[Total]|Total|Total"), ("'Sales Region'", "SELF", "'Sales Region'|Sales Region|'Sales Region'"),
+            ("'Sales Region'[Sales Amount]", "COLUMN", "[Sales Amount]|Sales Amount|[Sales Amount]") })
+        {
+            Is(name, wanted, string.Join("|", new[] { "ESCAPED", "UNESCAPED", "MINIMALLYESCAPED" }.Select(marks => Text(model, $"NAMEOF({name}, {part}, {marks})"))));
+        }
+        Is("a name", "'Days'[Date]", Text(model, "NAMEOF(Days[Date])"));
+
+        foreach (var never in new[] { "STARTOFWEEK(Days[Date])", "SELECTEDMEASURENAME()", "TEXTCONTAINS(Days[Name], \"a\")", "INFO.STORAGETABLES()" })
+            Is(never, DaxError.Missing, Error(() => model.Calculate($"COUNTROWS({never})")));
+
+        void Rows(string what, string table, string? wanted)
+        {
+            string? got = null;
+            try
+            {
+                var rows = model.Evaluate("EVALUATE " + table);
+                got = string.Join("|", Enumerable.Range(0, rows.Rows).Select(r => string.Join(";", Enumerable.Range(0, rows.Columns.Count).Select(c => Written(rows[r, c])))));
+            }
+            catch (DaxException) when (wanted == null)
+            {
+            }
+            Is(what, wanted, got);
+        }
+
+        static string Text(DataModel model, string formula)
+        {
+            try
+            {
+                return model.Calculate(formula).Text;
+            }
+            catch (DaxException)
+            {
+                return "-";
+            }
+        }
+
+        static string Written(ModelValue value) => value.IsBlank ? "" : value.Type == ModelType.Date ? DateTime.FromOADate(value.Number).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : value.ToString();
+
+        static DaxError? Error(Action action)
+        {
+            try
+            {
+                action();
+                return null;
+            }
+            catch (DaxException e)
+            {
+                return e.Error;
+            }
+        }
     }
 
     /// <summary>Two tables that have the same rows, in whatever order.</summary>

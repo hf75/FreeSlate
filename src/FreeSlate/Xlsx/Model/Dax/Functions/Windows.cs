@@ -43,10 +43,6 @@ static partial class DaxFunctions
         foreach (var name in new[] { "ORDERBY", "PARTITIONBY", "MATCHBY" })
             all.Special(name, "[a expression], ...", (_, call) => throw new DaxException(DaxError.Meaning, $"{call.Name} stands only in INDEX, OFFSET, WINDOW, RANK and ROWNUMBER."), true, true);
     }
-
-    static void AddInfo(Dictionary<string, DaxFunction> all)
-    {
-    }
 }
 
 /// <summary>What a window function looks for, which says by which columns the row at hand is found.</summary>

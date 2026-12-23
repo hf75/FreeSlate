@@ -299,6 +299,9 @@ sealed class DaxParser
                         return Direction();
                     case DaxWord.None or >= DaxWord.With:
                         return Following == Lexeme.Open ? Call() : Name();
+                    case DaxWord.Table or DaxWord.Column or DaxWord.Measure when Following is Lexeme.Comma or Lexeme.Close:
+                        // NAMEOF(Sales[Qty], TABLE): there they say what is asked for.
+                        return Name();
                 }
                 break;
         }
