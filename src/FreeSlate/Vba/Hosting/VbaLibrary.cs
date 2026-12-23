@@ -55,6 +55,22 @@ public sealed class VbaLibrary
         }
     }
 
+    /// <summary>
+    /// Names all the library has in the program it comes from. What nobody described is there by name then: programs that use it compile, and one that
+    /// comes to it gets error 445 (<see cref="VbaSupport.Missing"/>). The listing is a text of lines like these:
+    /// <code>
+    /// enum XlCalculation xlCalculationAutomatic = -4105, xlCalculationManual = -4135, xlCalculationSemiautomatic = 2
+    /// type Range
+    ///  gl Value([RangeValueDataType])
+    ///  m Insert([Shift], [CopyOrigin]) As Variant
+    ///  e Change(Target As Range)
+    /// </code>
+    /// A type's members follow it, each behind a blank and letters for what it is: g for a property that can be read, l for one that takes a value, s for one that
+    /// takes an object, m for a method, e for an event; h says that it is hidden, d that it is the default member, n that For Each uses it. "type Buttons hidden" is
+    /// a type kept for old programs. The listing is asked for when the library is first needed, and a type's part read when that type is.
+    /// </summary>
+    public void Declares(Func<string> listing) => declares = listing;
+
     /// <summary>Adds an enumeration: its members with their numbers, "xlA1 = 1, xlR1C1 = -4150".</summary>
     public void Enum(string name, string members, string description = "") => enumerations.Add(new VbaEnumeration(name, members, description));
 
@@ -66,6 +82,16 @@ public sealed class VbaLibrary
 
     /// <summary>Another library, whose types the signatures of this one name.</summary>
     public void Uses(VbaLibrary other) => used.Add(other);
+
+    /// <summary>
+    /// Types that others of the library take members over from (<see cref="VbaTypeBuilder{T}.Inherits"/>) and that programs do not see: their signatures are
+    /// read with the names of the library.
+    /// </summary>
+    public void Share(params ReadOnlySpan<VbaType> types)
+    {
+        foreach (var type in types)
+            type.Library ??= this;
+    }
 
     // ---- Asking
 
@@ -110,17 +136,117 @@ public sealed class VbaLibrary
         }
     }
 
-    void Describe()
+    internal void Describe()
     {
-        if (described)
+        if (described || reading.IsHeldByCurrentThread)
             return;
+        VbaType[] early;
         lock (reading)
         {
             if (described)
                 return;
             describe(this);
+            early = declares == null ? [] : [.. types.Where(t => t.Library == this && t.IsDescribed)];
+            if (declares != null)
+                ReadListing(declares());
             described = true;
         }
+        foreach (var type in early)
+            type.Complete();
+    }
+
+    // ---- What the listing names
+
+    Func<string>? declares;
+    string listing = "";
+    readonly Dictionary<string, (int Start, int End)> declared = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The names of the types the listing has, in its order, those kept for old programs told apart.</summary>
+    internal IReadOnlyList<(string Name, bool IsHidden)> DeclaredTypes => declaredTypes;
+
+    readonly List<(string Name, bool IsHidden)> declaredTypes = [];
+
+    /// <summary>Finds the types in the listing and adds the enumerations and those types nobody described.</summary>
+    void ReadListing(string text)
+    {
+        listing = text;
+        string? open = null;
+        var start = 0;
+        for (var at = 0; at < text.Length;)
+        {
+            var end = text.IndexOf('\n', at);
+            if (end < 0)
+                end = text.Length;
+            var line = text.AsSpan(at, end - at).TrimEnd('\r');
+            if (line.StartsWith("type "))
+            {
+                if (open != null)
+                    declared[open] = (start, at);
+                var words = line[5..].ToString().Split(' ');
+                (open, start) = (words[0], Math.Min(end + 1, text.Length));
+                declaredTypes.Add((open, words.Length > 1));
+            }
+            else if (line.StartsWith("enum "))
+            {
+                var rest = line[5..];
+                var blank = rest.IndexOf(' ');
+                var name = rest[..blank].ToString();
+                if (!enumerations.Exists(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                    enumerations.Add(new VbaEnumeration(name, rest[(blank + 1)..].ToString(), ""));
+            }
+            at = end + 1;
+        }
+        if (open != null)
+            declared[open] = (start, text.Length);
+        var known = types.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, _) in declaredTypes)
+        {
+            if (known.Add(name))
+                Add(new VbaType(name, static _ => { }));
+        }
+    }
+
+    /// <summary>The members the listing names for a type: signature, what can be done with it, whether it is hidden, the default, what For Each uses.</summary>
+    internal IEnumerable<(string Signature, VbaMemberKinds Kinds, bool IsHidden, bool IsDefault, bool IsEach)> Declared(string type)
+    {
+        if (!declared.TryGetValue(type, out var where))
+            yield break;
+        for (var at = where.Start; at < where.End;)
+        {
+            var end = listing.IndexOf('\n', at, where.End - at);
+            if (end < 0)
+                end = where.End;
+            // " gl Value([RangeValueDataType])"
+            var blank = at + 1 < end ? listing.IndexOf(' ', at + 1, end - at - 1) : -1;
+            if (blank > 0 && listing[at] == ' ')
+            {
+                var kinds = VbaMemberKinds.None;
+                bool hidden = false, isDefault = false, each = false;
+                for (var i = at + 1; i < blank; i++)
+                {
+                    switch (listing[i])
+                    {
+                        case 'g': kinds |= VbaMemberKinds.Get; break;
+                        case 'l': kinds |= VbaMemberKinds.Let; break;
+                        case 's': kinds |= VbaMemberKinds.Set; break;
+                        case 'm': kinds |= VbaMemberKinds.Method; break;
+                        case 'e': kinds |= VbaMemberKinds.Event; break;
+                        case 'h': hidden = true; break;
+                        case 'd': isDefault = true; break;
+                        case 'n': each = true; break;
+                    }
+                }
+                yield return (listing[(blank + 1)..end].TrimEnd('\r'), kinds, hidden, isDefault, each);
+            }
+            at = end + 1;
+        }
+    }
+
+    /// <summary>Gives a type the members the listing names for it and its description does not.</summary>
+    internal void Complete(VbaType type)
+    {
+        foreach (var (signature, kinds, isHidden, isDefault, _) in Declared(type.Name))
+            type.Declare(signature, kinds, isHidden, isDefault);
     }
 
     /// <summary>A type or an enumeration, by name.</summary>
