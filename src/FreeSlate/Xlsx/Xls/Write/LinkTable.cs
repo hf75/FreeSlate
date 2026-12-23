@@ -132,17 +132,19 @@ sealed class LinkTable
     /// <summary>The items of a link to a server's data with the values they had ([MS-XLS] 2.4.105, 2.5.107).</summary>
     static void Items(Support support, XElement link, bool dde)
     {
-        foreach (var item in link.Elements().Where(e => e.Name.LocalName is "ddeItems" or "oleItems").Elements())
+        // An item with values that is new in Excel 2010 stands beside the one of before.
+        static XElement Newest(XElement item) => item.Name.LocalName == "AlternateContent" ? item.Elements().FirstOrDefault()?.Elements().FirstOrDefault() ?? item : item;
+        foreach (var item in link.Elements().Where(e => e.Name.LocalName is "ddeItems" or "oleItems").Elements().Select(Newest))
         {
             bool Has(string attribute) => (string?)item.Attribute(attribute) is "1" or "true";
             var name = XString.Decode((string?)item.Attribute("name") ?? "0");
             var document = dde && Has("ole");
             var body = new BiffWriter();
-            // The format of the data kept: 0x1FF (all ten bits) for none that is known.
-            var format = document || !dde || Of(item, "values") == null ? 0x3FF : 0;
-            body.U16((Has("advise") ? 2 : 0) | (Has("preferPic") ? 4 : 0) | (document ? 8 : 0) | (dde ? 0 : 0x10) | format << 5 | (Has("icon") ? 0x8000 : 0));
+            // The format the data came in is not known: all ten bits, as Excel has them.
+            body.U16((Has("advise") ? 2 : 0) | (Has("preferPic") ? 4 : 0) | (document ? 8 : 0) | (dde ? 0 : 0x10) | 0x3FF << 5 | (Has("icon") ? 0x8000 : 0));
             body.U32(0).ShortText(Short(name));
-            if (!document && Of(item, "values") is { } values)
+            // Of a picture the values are not kept, nor are those that say nothing (measured).
+            if (!document && !Has("preferPic") && Of(item, "values") is { } values && values.Elements().Any(v => (string?)v.Attribute("t") != "nil"))
             {
                 var rows = Whole(values, "rows") ?? 1;
                 var columns = Whole(values, "cols") ?? 1;

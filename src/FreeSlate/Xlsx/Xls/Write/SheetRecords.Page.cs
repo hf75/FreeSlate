@@ -30,7 +30,8 @@ sealed partial class BookWriter
             Output.Record(Rt.HCenter, Flag(options, "horizontalCentered"));
             Output.Record(Rt.VCenter, Flag(options, "verticalCentered"));
             double Margin(string name, double usual) => Number(margins, name) is >= 0 and < 49 and { } value ? value : usual;
-            if (margins != null)
+            // A sheet that says none has those of a new one, which are not those the format takes for granted; Excel writes them, too.
+            if (margins != null || view == default)
             {
                 Output.Record(Rt.LeftMargin, Margin("left", 0.7));
                 Output.Record(Rt.RightMargin, Margin("right", 0.7));

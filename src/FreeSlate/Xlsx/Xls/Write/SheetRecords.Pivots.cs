@@ -321,14 +321,14 @@ sealed partial class BookWriter
 
     sealed partial class SheetRecords
     {
-        /// <summary>The part of a pivot table that is selected ([MS-XLS] 2.4.302 SxSelect), its pane as the sheet's own selection has it.</summary>
+        /// <summary>The part of a pivot table that is selected ([MS-XLS] 2.4.302 SxSelect). Its panes are numbered from the top left one on, not as those of the sheet's own selections (measured).</summary>
         void PivotSelection(XElement selection, List<XElement> fields, int[] rows, int[] columns)
         {
             int Line(string name) => Whole(selection, name, 0, 0xFFFF) ?? 0;
             var most = Line("max");
             // The line the selection was begun at is the one it was made to last as well: an .xlsx says only the first.
             var start = Math.Clamp(Line("start"), Math.Min(Line("min"), most), most);
-            Output.Begin(Rt.SxSelect).U16(0).U8(Child(View(0), "pane") == null ? 3 : PaneOf(selection, "pane")).U8(0).U16(PivotAxis(Text(selection, "axis")) & 7).U16(Line("dimension"));
+            Output.Begin(Rt.SxSelect).U16(0).U8(Text(selection, "pane") switch { "topRight" => 1, "bottomLeft" => 2, "bottomRight" => 3, _ => 0 }).U8(0).U16(PivotAxis(Text(selection, "axis")) & 7).U16(Line("dimension"));
             Output.U16(start).U16(start).U16(Math.Min(Line("min"), most)).U16(most);
             Output.U16(Line("activeRow")).U16(Line("activeCol")).U16(Line("previousRow")).U16(Line("previousCol"));
             Output.U16((Whole(selection, "click", 0, 31) ?? 0) | Marks(selection, ("label", 0x20, false), ("data", 0x40, false), ("showHeader", 0x80, false), ("extendable", 0x200, false))).End();
@@ -342,11 +342,12 @@ sealed partial class BookWriter
     /// </summary>
     void PivotRule(BiffWriter output, XElement? area, int[] rows, int[] columns, List<XElement>? fields)
     {
-        var references = Children(Child(area, "references"), "reference").ToList();
+        var references = References(area);
         var offset = Text(area, "offset") is { } place && RangeRef.TryParse(place, out var range) ? range : (RangeRef?)null;
         // No field is one behind the last; the data fields are the one before it.
         output.Begin(Rt.SxRule).U8(Whole(area, "fieldPosition", 0, 0xFE) ?? 0xFF).U8((Whole(area, "field", -2, 0xFD) ?? -1) & 0xFF);
-        output.U16(RuleMarks(area, offset != null) | (SheetRecords.Marks(area, ("cacheIndex", 0x4000, false)))).U16(0).U16(references.Count);
+        // The word the format calls reserved says since Excel 2007 whether the area is one of the outline (measured).
+        output.U16(RuleMarks(area, offset != null) | (SheetRecords.Marks(area, ("cacheIndex", 0x4000, false)))).U16(Flag(area, "outline", true) ? 2 : 0).U16(references.Count);
         if (offset is { } part)
             output.U8(part.Row).U8(part.LastRow).U8(part.Column).U8(part.LastColumn);
         output.End();
@@ -363,10 +364,19 @@ sealed partial class BookWriter
         }
     }
 
+    /// <summary>What an area is of, in the order of the fields, the data fields first, as Excel has them.</summary>
+    static List<XElement> References(XElement? area) => [.. Children(Child(area, "references"), "reference").OrderBy(SheetRecords.ReferenceField)];
+
     /// <summary>The axis, the kind and the other marks of an area, as both ways to write one have them.</summary>
-    static int RuleMarks(XElement? area, bool offset) =>
-        SheetRecords.PivotAxis(Text(area, "axis")) | SheetRecords.AreaKind(Text(area, "type")) << 4 | (offset ? 0x100 : 0)
-        | SheetRecords.Marks(area, ("dataOnly", 0x200, true), ("labelOnly", 0x400, false), ("grandRow", 0x800 | 0x2000, false), ("grandCol", 0x1000 | 0x8000, false));
+    static int RuleMarks(XElement? area, bool offset)
+    {
+        var kind = SheetRecords.AreaKind(Text(area, "type"));
+        var marks = SheetRecords.PivotAxis(Text(area, "axis")) | kind << 4 | (offset ? 0x100 : 0)
+            | SheetRecords.Marks(area, ("dataOnly", 0x200, true), ("labelOnly", 0x400, false), ("grandRow", 0x800 | 0x2000, false), ("grandCol", 0x1000 | 0x8000, false));
+        // The buttons of fields and the corner beside them have no data. Office refuses files that say so of them (measured
+        // with Excel's own), as it writes them where the .xlsx leaves out that they are labels.
+        return kind is 5 or 6 ? marks & ~0x200 | 0x400 : marks;
+    }
 
     /// <summary>The field of a reference (-2 for the data fields), the axis it is on, its place there, and the items named.</summary>
     static (int Field, int Axis, int Position, List<int> Items) Reference(XElement reference, int[] rows, int[] columns, List<XElement>? fields)
@@ -393,7 +403,7 @@ sealed partial class BookWriter
     /// <summary>The same area as later versions write it ([MS-XLS] 2.2.5.1.1.1.11 SxcSXrule class), with what they added.</summary>
     static void PivotRuleAdded(BiffWriter output, XElement area, int[] rows, int[] columns, List<XElement> fields)
     {
-        var references = Children(Child(area, "references"), "reference").ToList();
+        var references = References(area);
         var offset = Text(area, "offset") is { } place && RangeRef.TryParse(place, out var range) ? range : (RangeRef?)null;
         Addition(output, OfRule, 0x00).Zeros(6).End();
         Addition(output, OfRule, 0x13).Zeros(6).U32((uint)(RuleMarks(area, offset != null) | SheetRecords.Marks(area, ("collapsedLevelsAreSubtotals", 0x1_0000, false)))).U16(Flag(area, "outline", true) ? 2 : 0);
@@ -431,6 +441,14 @@ sealed partial class BookWriter
             Addition(Output, OfView, 0x02).U8(Whole(table, "createdVersion", 0, 255) ?? 0);
             Output.U16(1 | Marks(table, ("editData", 2, false), ("disableFieldList", 4, false), ("showMultipleLabel", 0x40, true)) | (Flag(table, "showCalcMbrs", true) ? 0 : 0x10)
                 | (Flag(table, "visualTotals", true) ? 0 : 0x20) | (Flag(table, "showDataDropDown", true) ? 0 : 0x100)).Zeros(3).End();
+            for (var i = 0; i < fields.Count; i++)
+            {
+                if (Flag(fields[i], "showDropDowns", true))
+                    continue;
+                AdditionText(Output, OfField2002, 0x00, PivotName(Text(data.Fields[i], "name")));
+                Addition(Output, OfField2002, 0x02).I32(1).U16(0).End();
+                Closing(Output, OfField2002);
+            }
             var layout = (uint)Marks(table, ("compact", 1, true), ("outline", 2, false), ("outlineData", 4, false), ("compactData", 8, true), ("published", 0x20, false),
                 ("printDrill", 0x20_0000, false), ("showMemberPropertyTips", 0x40_0000, true));
             layout |= (Flag(table, "gridDropZones") ? 0u : 0x10) | (Flag(table, "immersive", true) ? 0u : 0x40) | (Flag(table, "multipleFieldFilters", true) ? 0u : 0x80) | (Flag(table, "customListSort", true) ? 0u : 0x400)

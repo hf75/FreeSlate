@@ -75,8 +75,8 @@ sealed partial class BookWriter
             /// <summary>Whether the text holds signs that stand for others, or a ~ before one.</summary>
             bool Wild => Text.AsSpan().IndexOfAny('*', '?', '~') >= 0;
 
-            /// <summary>Whether a program may compare without looking for such signs.</summary>
-            public bool Simple => Kind is 0x0C or 0x0E || Kind == 6 && !Wild;
+            /// <summary>Whether a program may compare without looking for such signs: only where a text is to be the same.</summary>
+            public bool Simple => Kind is 0x0C or 0x0E || Kind == 6 && Sign == 2 && !Wild;
 
             /// <param name="later">Whether it stands in a record of later versions, which has the text's length at another place.</param>
             public void Write(BiffWriter output, bool later)

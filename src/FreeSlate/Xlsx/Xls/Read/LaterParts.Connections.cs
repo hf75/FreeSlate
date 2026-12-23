@@ -54,7 +54,8 @@ sealed partial class LaterParts
         var connection = connections.Find(c => stream > 0 ? c.Stream == stream : string.Equals(c.User, user, StringComparison.OrdinalIgnoreCase));
         if (connection == null)
         {
-            var called = stream > 0 ? "Connection" : user[(user.LastIndexOf('!') + 1)..];
+            // That of a range has the range's name; that of a pivot table the name of the file with the data, else Excel's word for one in the user's language (measured).
+            var called = stream == 0 ? user[(user.LastIndexOf('!') + 1)..] : FileName(query.File) is { Length: > 0 } file ? file : "Connection";
             var name = called;
             for (var n = 1; connections.Exists(c => string.Equals((string?)c.Element.Attribute("name"), Said(name), StringComparison.OrdinalIgnoreCase)); n++)
                 name = called + Said(n);
@@ -62,6 +63,12 @@ sealed partial class LaterParts
         }
         query.Complete(connection.Element);
         return connection;
+
+        static string FileName(string path)
+        {
+            var name = path[(path.LastIndexOfAny(['\\', '/']) + 1)..];
+            return name.LastIndexOf('.') is > 0 and var dot ? name[..dot] : name;
+        }
     }
 
     /// <summary>One connection of the globals.</summary>
@@ -212,7 +219,7 @@ sealed partial class LaterParts
             var (kind, position) = (record.I32(), record.I32());
             fields.Add(Element("textField", ("type", (uint)kind < (uint)TextFields.Length ? TextFields[kind] : null), ("position", Unless(position, 0))));
         }
-        return With(Element("textPr", ("prompt", Bit(flags, 0x10, true)), ("fileType", (flags >> 2 & 3) switch { 0 => "mac", 2 => "dos", _ => null }), ("codePage", CodePages.Of(flags) is not 1252 and var page ? page : null),
+        return With(Element("textPr", ("prompt", Bit(flags, 0x10, true)), ("fileType", (flags >> 2 & 3) switch { 0 => "mac", 2 => "dos", _ => null }), ("codePage", CodePages.Of(flags)),
             ("firstRow", Unless(first, 1)), ("sourceFile", Given(record.XLUnicodeString())), ("delimited", Bit(flags, 2, true)), ("decimal", point != '.' ? point.ToString() : null),
             ("thousands", thousands != ',' ? thousands.ToString() : null), ("tab", Bit(marks, 1, true)), ("space", Bit(marks, 2)), ("comma", Bit(marks, 4)), ("semicolon", Bit(marks, 8)),
             ("consecutive", Bit(marks, 0x20)), ("qualifier", (marks >> 6) switch { 1 => "singleQuote", 2 => "none", _ => null }), ("delimiter", (marks & 0x10) != 0 && custom != 0 ? custom.ToString() : null)),
@@ -256,6 +263,9 @@ sealed partial class LaterParts
 
         /// <summary>The command or the address of a page, what is sent to the page, the command as it was without its parameters, the address of an ODBC source.</summary>
         public string Text = "", Post = "", Server = "", Address = "", Local = "";
+
+        /// <summary>The file the data are read from, and the one the connection was made with, which the data of a pivot table say.</summary>
+        public string File = "", Made = "";
         public string? Tables;
         public XElement? TextFile;
         public List<XElement> Parameters = [];
@@ -266,7 +276,7 @@ sealed partial class LaterParts
         /// <summary>A connection of its own, as Excel makes one of a file without such records.</summary>
         public XElement Connection(string name)
         {
-            var element = LaterParts.Element("connection", ("id", 0), ("keepAlive", Bit(Marks, 1)), ("interval", Unless(Interval, 0)), ("name", name), ("type", Kind), ("refreshedVersion", Version),
+            var element = LaterParts.Element("connection", ("id", 0), ("sourceFile", Given(File)), ("odcFile", Given(Made)), ("keepAlive", Bit(Marks, 1)), ("interval", Unless(Interval, 0)), ("name", name), ("type", Kind), ("refreshedVersion", Version),
                 ("savePassword", Bit(Flags, 0x80)), ("new", Bit(Marks, 2)), ("background", Background ? true : null), ("refreshOnLoad", OnLoad ? true : null), ("saveData", Kept ? true : null));
             if (Kind == 4)
                 element.Add(Web(Marks, Command, (Flags & 0x100) != 0, Format, Tables, "", ""));

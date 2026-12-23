@@ -200,7 +200,8 @@ sealed partial class XlsReader
                     if (record.Length >= 8)
                     {
                         record.Skip(4);
-                        book.RecalcId = record.I32();
+                        // The bits above the number say which formulas the calculation knew (measured).
+                        book.RecalcId = record.I32() & 0x3FFFF;
                     }
                     break;
                 case Rt.Uncalced:

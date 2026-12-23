@@ -10,7 +10,7 @@ sealed partial class BookWriter
     sealed partial class SheetRecords
     {
         /// <summary>The functions of a row of totals, by their numbers in the format.</summary>
-        static readonly string[] Totals = ["none", "average", "count", "countNums", "max", "min", "sum", "stdDev", "var", "custom"];
+        static readonly string[] RowTotals = ["none", "average", "count", "countNums", "max", "min", "sum", "stdDev", "var", "custom"];
 
         /// <summary>The tables of the sheet that lie on the sheet the format has.</summary>
         IEnumerable<(XElement Markup, RangeRef Range)> SheetTables()
@@ -76,10 +76,12 @@ sealed partial class BookWriter
                 TableColumn(columns[i], i, range, filter, headers, source);
             Output.End();
             TableFormats(table, number);
+            // The filter ends before the row of totals.
+            var filtered = totals && range.LastRow > range.Row ? new RangeRef(range.Row, range.Column, range.LastRow - 1, range.LastColumn) : range;
             foreach (var column in Children(filter, "filterColumn"))
             {
                 if (Whole(column, "colId") is { } entry && entry < columns.Count && Read(column) is { Plain: false } conditions)
-                    LaterFilter(column, entry, conditions, range, number, default);
+                    LaterFilter(column, entry, conditions, filtered, number, default);
             }
             var style = Child(table, "tableStyleInfo");
             Output.BeginFuture(Rt.List12).U16(1).I32(number);
@@ -99,7 +101,7 @@ sealed partial class BookWriter
         void TableColumn(XElement column, int index, in RangeRef range, XElement? filter, bool headers, int source)
         {
             var filtered = Children(filter, "filterColumn").FirstOrDefault(f => Whole(f, "colId") == index);
-            var function = Math.Max(0, Array.IndexOf(Totals, Text(column, "totalsRowFunction") ?? "none"));
+            var function = Math.Max(0, Array.IndexOf(RowTotals, Text(column, "totalsRowFunction") ?? "none"));
             var formula = function == 9 && Child(column, "totalsRowFormula") is { } markup ? owner.Encode(markup.Value, TokenPlace.Name, Index, range.LastRow, range.Column + index) : null;
             var label = function == 0 && Text(column, "totalsRowLabel") is { Length: > 0 } given ? Cut(XString.Decode(given), 32_767) : null;
             var (total, data) = (Format(Text(column, "totalsRowDxfId")), Format(Text(column, "dataDxfId")));

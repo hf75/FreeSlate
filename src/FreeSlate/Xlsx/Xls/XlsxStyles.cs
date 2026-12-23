@@ -96,6 +96,9 @@ sealed class XlsxStyles
         return at < book.Fonts.Count ? book.Fonts[at] : null;
     }
 
+    /// <summary>The place of a font record's font among the workbook's fonts.</summary>
+    public int FontId(int index) => Font(index) is { } font ? Add(fonts, fontIndex, FontMarkup(font, null, null, "font", "name")) : 0;
+
     int FontOf(XlsXf? xf)
     {
         var font = xf == null ? null : Font(xf.Font);

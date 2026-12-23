@@ -283,7 +283,7 @@ sealed partial class LaterParts
         // --------------------------------------------------------------------------------------------------------
         // Selections and formats
 
-        static readonly string?[] PaneNames = ["bottomRight", "topRight", "bottomLeft"];
+        static readonly string?[] PaneNames = [null, "topRight", "bottomLeft", "bottomRight"];
 
         /// <summary>The part of a pivot table that is selected ([MS-XLS] 2.4.302 SxSelect).</summary>
         XElement PivotSelection(BiffRecord record, XElement? area)
@@ -291,9 +291,6 @@ sealed partial class LaterParts
             record.Skip(2);
             var pane = record.U8();
             record.Skip(1);
-            // The only pane of a sheet is the last one here, and the first one in an .xlsx (measured).
-            if (pane == 3 && !Root.Descendants(Main + "pane").Any())
-                pane = 0;
             var (axis, dimension, start) = (record.U16(), record.U16(), record.U16());
             // The line the selection was made to last has no place in an .xlsx.
             record.Skip(2);

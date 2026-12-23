@@ -169,16 +169,15 @@ sealed partial class BookWriter
             var root = data.Root;
             output.Record(Rt.SxStreamId, i + 1);
             output.Record(Rt.SxVs, data.Kind);
-            string? query = null;
+            XElement? connection = null;
             switch (data.Kind)
             {
                 case 1:
                     PivotSource(Child(data.Source, "worksheetSource"), data.Part);
                     break;
                 case 2:
-                    var connection = Connection(Whole(data.Source, "connectionId"), null, i + 1);
+                    connection = Connection(Whole(data.Source, "connectionId"), null, i + 1);
                     Query(output, connection, -1);
-                    query = Words(connection, "sourceFile");
                     break;
                 case 4:
                     PivotConsolidation(Child(data.Source, "consolidation"), data.Part);
@@ -192,11 +191,15 @@ sealed partial class BookWriter
             Addition(output, OfCache, 0x41).Zeros(6).End();
             Addition(output, OfCache, 0x34).I32(Flag(root, "enableRefresh", true) ? 1 : 0).U16(0).End();
             Mark(output, OfCache, 0xFF);
-            if (query != null)
+            if (data.Kind == 2)
             {
-                // The file the connection was read from.
-                if (query.Length > 0)
-                    AdditionText(output, OfQuery, 0x05, query);
+                // The file with the data, and the one the connection was made with.
+                if (Words(connection, "sourceFile") is { Length: > 0 } read)
+                    AdditionText(output, OfQuery, 0x05, read);
+                if (Words(connection, "odcFile") is { Length: > 0 } made)
+                    AdditionText(output, OfQuery, 0x06, made);
+                if (Whole(connection, "reconnectionMethod", 1, 3) is > 1 and { } method)
+                    Addition(output, OfQuery, 0x07).I32(method - 1).U16(0).End();
                 Closing(output, OfQuery);
             }
             Closing(output, OfCache);

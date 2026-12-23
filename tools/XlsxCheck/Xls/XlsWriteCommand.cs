@@ -36,7 +36,7 @@ sealed class XlsWriteCommand : ICheckCommand
                     {
                         using var book = Workbook.Open(from);
                         book.Culture = Spoken(options);
-                        book.Save(Directory.Exists(words[1]) ? Path.Combine(words[2], Path.GetFileNameWithoutExtension(from) + ".xls") : words[2]);
+                        book.Save(Directory.Exists(words[1]) ? Path.Combine(words[2], Path.GetFileNameWithoutExtension(from) + ".xls") : words[2], Password(options));
                     }
                     catch (Exception e) when (e is not OutOfMemoryException && Directory.Exists(words[1]))
                     {
@@ -49,7 +49,7 @@ sealed class XlsWriteCommand : ICheckCommand
                 Directory.CreateDirectory(words[2]);
                 foreach (var from in Directory.Exists(words[1]) ? Directory.GetFiles(words[1], "*.xls", SearchOption.AllDirectories) : [words[1]])
                 {
-                    var password = options.Where(o => o.StartsWith("--password=", StringComparison.Ordinal)).Select(o => o[11..]).FirstOrDefault();
+                    var password = Password(options);
                     try
                     {
                         var to = Path.Combine(words[2], (Directory.Exists(words[1]) ? Path.GetRelativePath(words[1], from) : Path.GetFileName(from)) + ".xlsx");
@@ -273,7 +273,7 @@ sealed class XlsWriteCommand : ICheckCommand
     {
         var target = Path.Combine(folder, "excel");
         Directory.CreateDirectory(target);
-        var password = options.Where(o => o.StartsWith("--password=", StringComparison.Ordinal)).Select(o => o[11..]).FirstOrDefault();
+        var password = Password(options);
         return Convert(Directory.GetFiles(folder).Where(f => Path.GetExtension(f) is ".xlsx" or ".xlsm" or ".xls" or ".xlsb").Order(StringComparer.Ordinal)
             .Select(f => (f, Path.Combine(target, Path.GetFileName(f) + (Path.GetExtension(f) == ".xls" ? ".xlsx" : ".xls")))), options.Contains("--redo"), password);
     }
@@ -352,6 +352,8 @@ sealed class XlsWriteCommand : ICheckCommand
         }
     }
 
+    static string? Password(List<string> options) => options.Where(o => o.StartsWith("--password=", StringComparison.Ordinal)).Select(o => o[11..]).FirstOrDefault();
+
     /// <summary>Has Excel open workbooks and save each in the other format; tells what the window's title says, where Excel shows that it repaired a file.</summary>
     [SupportedOSPlatform("windows")]
     static int Convert(IEnumerable<(string From, string To)> all, bool redo, string? password)
@@ -378,14 +380,14 @@ sealed class XlsWriteCommand : ICheckCommand
                         File.Delete(to);
                         var caption = session.Step(() =>
                         {
-                            dynamic book = session.Open(from);
+                            dynamic book = session.Open(from, password);
                             try
                             {
                                 var said = "";
                                 try { said = (string)book.Windows[1].Caption; }
                                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
                                 try { book.CheckCompatibility = false; } catch (COMException) { }
-                                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(to)), ("FileFormat", to.EndsWith(".xls", StringComparison.Ordinal) ? XlsTruth.Excel8 : XlsTruth.OpenXmlWorkbook), .. password == null ? [] : new (string, object)[] { ("Password", password) }]);
+                                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(to)), ("FileFormat", to.EndsWith(".xls", StringComparison.Ordinal) ? XlsTruth.Excel8 : XlsTruth.OpenXmlWorkbook), .. password == null || !to.EndsWith(".xls", StringComparison.Ordinal) ? [] : new (string, object)[] { ("Password", password) }]);
                                 session.WaitReady();
                                 return said;
                             }

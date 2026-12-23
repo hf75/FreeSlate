@@ -13,11 +13,10 @@ sealed partial class LaterParts
     {
         if (reader.Take(Rt.SxRule) is not { } rule)
             return null;
-        var (position, field, marks) = (rule.U8(), rule.U8(), rule.U16());
-        rule.Skip(2);
-        var count = rule.U16();
+        // Of the word the format calls reserved Excel 2007 and later use a bit (measured).
+        var (position, field, marks, lines, count) = (rule.U8(), rule.U8(), rule.U16(), rule.U16(), rule.U16());
         // The data fields are the field before none.
-        var area = Area(marks, field >= 0xFE ? field - 0x100 : field, position == 0xFF ? -1 : position, (marks & 0x100) != 0 ? Offset(rule) : null, lines: false);
+        var area = Area(marks, field >= 0xFE ? field - 0x100 : field, position == 0xFF ? -1 : position, (marks & 0x100) != 0 ? Offset(rule) : null, (lines & 2) != 0);
         for (; count > 0 && reader.Take(Rt.SxFilt) is { } filter; count--)
         {
             var (where, totals, items) = (filter.U32(), filter.U16(), filter.U16());

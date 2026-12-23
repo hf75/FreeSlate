@@ -308,8 +308,7 @@ sealed partial class BookWriter
         var kind = Text(text, "fileType") switch { "mac" => 0, "dos" => 2, _ => 1 };
         static char Mark(XElement? text, string name, char usual) => Words(text, name) is { Length: > 0 } given ? given[0] : usual;
         var custom = Mark(text, "delimiter", '\0');
-        // The page of characters has Excel's own numbers, of which 1 is that of Windows.
-        records.U16(Rt.TxtQry).U16(0).U16(1 | (Flag(text, "delimited", true) ? 2 : 0) | kind << 2 | (Flag(text, "prompt", true) ? 0x10 : 0) | (Whole(text, "codePage") is null or 1252 ? 0x8020 : 0)).U16(0);
+        records.U16(Rt.TxtQry).U16(0).U16(1 | (Flag(text, "delimited", true) ? 2 : 0) | kind << 2 | (Flag(text, "prompt", true) ? 0x10 : 0) | CodePages.Flags(Whole(text, "codePage"), kind)).U16(0);
         records.I32(Whole(text, "firstRow", 1) ?? 1);
         records.U8(SheetRecords.Marks(text, ("tab", 1, true), ("space", 2, false), ("comma", 4, false), ("semicolon", 8, false), ("consecutive", 0x20, false)) | (custom != '\0' ? 0x10 : 0)
             | Text(text, "qualifier") switch { "singleQuote" => 1, "none" => 2, _ => 0 } << 6);

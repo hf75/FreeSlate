@@ -175,6 +175,12 @@ sealed partial class LaterParts
                 case (OfCache, 0x34):
                     pivot.Refresh = data.I32();
                     break;
+                case (OfQuery, 0x05) when pivot.Query is { } query:
+                    query.File = AdditionText(additions, ref i);
+                    break;
+                case (OfQuery, 0x06) when pivot.Query is { } query:
+                    query.Made = AdditionText(additions, ref i);
+                    break;
             }
         }
         static int Version(int version) => version == 0xFF ? 0 : version;
@@ -259,7 +265,8 @@ sealed partial class LaterParts
         {
             if (pivot.Query is not { } query)
                 continue;
-            (query.Background, query.OnLoad, query.Kept) = ((pivot.Marks & 0x10) != 0, (pivot.Marks & 4) != 0, (pivot.Marks & 1) != 0);
+            // That the data are kept is said of them, not of the connection.
+            (query.Background, query.OnLoad, query.Kept) = ((pivot.Marks & 0x10) != 0, (pivot.Marks & 4) != 0, false);
             pivot.Connection = Connection("", pivot.Stream, query);
         }
     }

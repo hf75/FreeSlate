@@ -42,13 +42,11 @@ sealed partial class XlsxParts
         var number = 0;
         for (var i = 0; i < book.SupBooks.Count; i++)
         {
-            if (book.SupBooks[i].Kind == 0 && !IsDde(book.SupBooks[i]))
+            if (book.SupBooks[i].Kind == 0)
                 externalNumbers[i] = ++number;
         }
         decoder = new FormulaDecoder(book, i => externalNumbers.TryGetValue(i, out var n) ? n : 0);
     }
-
-    static bool IsDde(XlsSupBook supBook) => supBook.Sheets.Count == 0 && supBook.Names.Count > 0 && supBook.Names.All(n => n.IsDde || n.IsOle);
 
     static string A1(int row, int column) => new CellRef(row, column).ToString();
 
@@ -358,6 +356,8 @@ sealed partial class XlsxParts
         {
             markup.Raw("<si>");
             RichText(markup, text.Text, text.Runs);
+            if (text.Phonetic != null)
+                Phonetic(markup, text);
             markup.Raw("</si>");
         }
         markup.Raw("</sst>");
@@ -540,9 +540,12 @@ sealed partial class XlsxParts
                     break;
             }
         }
-        var text = path.ToString();
-        if (!said)
-            return text;
+        return said ? Address(path.ToString()) : path.ToString();
+    }
+
+    /// <summary>A path of the system as the address of a file, as packages have it: file:/// before drives and servers, some characters by their numbers.</summary>
+    internal static string Address(string text)
+    {
         if (text.Contains("://", StringComparison.Ordinal))
             return text.Replace('\\', '/').Replace(" ", "%20");
         text = text.Replace("%", "%25").Replace(" ", "%20").Replace("#", "%23");

@@ -80,8 +80,10 @@ sealed partial class LaterParts
         Connections(sheets);
         // The data of pivot tables name their connections, the tables the parts of their data.
         Try(PivotCaches);
+        Try(Servers);
         Try(XmlMaps);
         Try(CustomXml);
+        Try(WebPages);
         foreach (var sheet in sheets)
             sheet.All();
         Save();
@@ -299,6 +301,8 @@ sealed partial class LaterParts
             Try(Consolidation);
             Try(CustomViews);
             Try(Watches);
+            Try(IgnoredErrors);
+            Try(WebPages);
             Try(Tables);
             Try(QueryTables);
             Try(PivotTables);
