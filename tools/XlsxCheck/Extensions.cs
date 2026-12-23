@@ -60,8 +60,9 @@ public abstract class SmallSteps
 public abstract class MakeWords
 {
     /// <summary>
-    /// The scripts these words are for, by the beginning of their names ("23-"): there they come before those of all other
-    /// classes, elsewhere they are none, so that a word may mean another thing in another script. Null for words of every script.
+    /// The scripts these words are for, by the beginning of their names ("23-", or several: "45- 46-"): there they come before
+    /// those of all other classes, elsewhere they are none, so that a word may mean another thing in another script. Null for
+    /// words of every script.
     /// </summary>
     public virtual string? Scripts => null;
 
@@ -70,6 +71,9 @@ public abstract class MakeWords
 
     /// <summary>Does it with Excel, on the application, the workbook and the sheet of its object model.</summary>
     public abstract bool Excel(dynamic app, dynamic book, dynamic sheet, MakeLine line);
+
+    /// <summary>Whether a line asks for several changes one after the other, of which those before a refused one stay.</summary>
+    public virtual bool Several(MakeLine line) => false;
 
     /// <summary>What the engine's workbook of a block is given before it is saved, as Excel does it by itself then.</summary>
     public virtual void Finish(Workbook book) { }
@@ -90,7 +94,7 @@ public static class Extensions
 
     /// <summary>The classes whose words a line may have, those for its script first.</summary>
     public static IEnumerable<MakeWords> WordsOf(MakeLine line) =>
-        Words.Where(w => w.Scripts == null || line.Script.StartsWith(w.Scripts, StringComparison.Ordinal)).OrderBy(w => w.Scripts == null);
+        Words.Where(w => w.Scripts == null || w.Scripts.Split(' ').Any(s => line.Script.StartsWith(s, StringComparison.Ordinal))).OrderBy(w => w.Scripts == null);
 
     static List<T> All<T>() =>
         [.. typeof(Extensions).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(T).IsAssignableFrom(t))

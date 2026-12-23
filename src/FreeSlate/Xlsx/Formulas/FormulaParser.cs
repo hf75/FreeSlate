@@ -923,6 +923,9 @@ sealed partial class FormulaParser
             return new ErrorNode(lost.Value, sheet.Text + "!" + lost.Text);
         }
         var start = at;
+        // Data of another program whose name holds more than a name's characters: [1]!'!OLE_LINK1'.
+        if (at < text.Length && text[at] == '\'' && syntax.Culture == null && sheet.Book != null)
+            return new NameNode(sheet, ItemName()) { Quoted = true };
         if (at < text.Length && text[at] == '\'' && QuotedName(out var end) is { } between)
         {
             at = end;
@@ -963,6 +966,23 @@ sealed partial class FormulaParser
         end = text.IndexOf('\'', at + 1) + 1;
         return syntax.Culture is { } culture && end > at + 2 && (end == text.Length || text[end] is not ('\'' or '!'))
                && text[(at + 1)..(end - 1)] is var name && culture.ReadsByNumbers(name) ? name : null;
+    }
+
+    /// <summary>The name of another program's data between the apostrophes at the current place; one of its own is doubled there.</summary>
+    string ItemName()
+    {
+        var name = new StringBuilder();
+        while (true)
+        {
+            var quote = text.IndexOf('\'', ++at);
+            if (quote < 0)
+                throw Error("The name of another program's data has no closing quote");
+            name.Append(text, at, quote - at);
+            at = quote + 1;
+            if (at >= text.Length || text[at] != '\'')
+                return name.ToString();
+            name.Append('\'');
+        }
     }
 
     /// <summary>A name that stood between apostrophes, or a call of the LAMBDA it holds.</summary>

@@ -54,8 +54,8 @@ public sealed class TokenCheck : ICheckCommand
             : Directory.GetFiles(folder, "*.xls", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
                 .Select(p => (Name: Path.GetRelativePath(folder, p).Replace('\\', '/'), Path: p));
         var chosen = files.Where(f => File.Exists(f.Path) && (filters.Count == 0 || filters.Any(x => f.Name.Contains(x, StringComparison.OrdinalIgnoreCase)))).ToList();
-        var same = new int[8];
-        var other = new int[8];
+        var same = new int[Enum.GetValues<TokenPlace>().Length];
+        var other = new int[same.Length];
         var kinds = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         var books = 0;
         foreach (var (name, path) in chosen)
@@ -279,7 +279,7 @@ public sealed class TokenCheck : ICheckCommand
     internal static (FileNames Names, List<Written> Formulas) ReadXls(byte[] bytes)
     {
         var book = Biff.XlsFile.Read(bytes, null);
-        if (book.Biff5)
+        if (book.Version < 0x0600)
             throw new NotSupportedException("an older format");
         var names = new FileNames { Sheets = [.. book.Sheets.Select(s => s.Name)] };
         var number = 0;
@@ -337,8 +337,8 @@ public sealed class TokenCheck : ICheckCommand
         }
         foreach (var name in book.Names)
         {
-            if (name.Formula.Length > 0 && !name.Name.StartsWith("_xl", StringComparison.OrdinalIgnoreCase))
-                Add("name " + name.Name, TokenPlace.Name, name.Sheet - 1, 0, 0, new Biff.XlsFormula(name.Formula, name.Extra), Biff.FormulaPlace.Name);
+            if (name.Formula.Tokens.Length > 0 && !name.Name.StartsWith("_xl", StringComparison.OrdinalIgnoreCase))
+                Add("name " + name.Name, TokenPlace.Name, name.Sheet - 1, 0, 0, name.Formula, Biff.FormulaPlace.Name);
         }
         return (names, formulas);
 
@@ -348,7 +348,7 @@ public sealed class TokenCheck : ICheckCommand
             string? problem = null;
             try
             {
-                root = decoder.Parse(formula.Tokens, formula.Extra, kind, sheet, row, column);
+                root = decoder.Parse(formula, kind, sheet, row, column);
                 if (root == null)
                     return;
             }

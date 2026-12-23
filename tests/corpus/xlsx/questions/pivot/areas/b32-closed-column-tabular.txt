@@ -1,0 +1,50 @@
+# Cells of a table with two fields on the columns in tabular form, an item of the first closed.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+column C
+column D
+value N sum "Total N"
+layout tabular
+collapse C Cx
+
+cells A3
+cells B3
+cells C3
+cells D3
+cells E3
+cells F3
+cells G3
+cells A4
+cells B4
+cells C4
+cells D4
+cells E4
+cells F4
+cells G4
+cells A5
+cells B5
+cells C5
+cells D5
+cells E5
+cells F5
+cells G5
+cells A6
+cells B6
+cells C6
+cells D6
+cells E6
+cells F6
+cells G6
+cells B4:B5
+cells B4:C5
+cells B4:E5
+cells B6:B8
+cells C6:E8
+cells B6:C8
+cells B6:E8
+cells B4:B8
+cells C4:E4
+cells B5:E5
+cells B6:B9

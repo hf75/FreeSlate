@@ -30,12 +30,14 @@ sealed partial class PagePainter : SheetPainter
     /// <summary>The top left of what the page prints (with the headings) and of its cells.</summary>
     readonly double left, top, cellsLeft, cellsTop;
 
-    PagePainter(PrintPage page, PrintJob job, int[] rows, int[] columns, double left, double top)
-        : base(page.Sheet, job.Paint, new(page.Sheet.FromRight, page.Sheet.PageWidth), rows, columns, left + page.Sheet.HeadingWidth, top + page.Sheet.HeadingHeight)
+    PagePainter(PrintPage page, PrintJob job, double across, int[] rows, int[] columns, double left, double top)
+        : base(page.Sheet, job.Paint, new(page.Sheet.FromRight, across), rows, columns, left + page.Sheet.HeadingWidth, top + page.Sheet.HeadingHeight)
     {
         this.page = page;
         this.job = job;
         print = page.Sheet;
+        // A picture of cells has no pages before it.
+        repeated = print.Pivots?.Labels(page);
         (this.left, this.top) = (left, top);
         (cellsLeft, cellsTop) = (xs[0], ys[0]);
     }
@@ -51,7 +53,21 @@ sealed partial class PagePainter : SheetPainter
         var before = print.FromRight ? print.Right : print.Left;
         var left = settings.CenterHorizontally ? before + Math.Floor((print.PageWidth - print.Left - print.Right - width) / 2.0) - 4 : before + 4;
         var top = settings.CenterVertically ? print.Top + Math.Floor((print.PageHeight - print.Top - print.Bottom - height) / 2.0) - 4 : print.Top + 4;
-        return new PagePainter(page, job, rows, columns, left, top);
+        return new PagePainter(page, job, print.PageWidth, rows, columns, left, top);
+    }
+
+    /// <summary>
+    /// The cells a picture on a page shows, with the objects over them, as they print themselves: with the gridlines, the
+    /// headings and the frame their sheet prints. They begin at the corner of the scene; their size is in printer pixels.
+    /// </summary>
+    public static (List<SceneItem> Items, double Width, double Height) Picture(SheetPrint print, Html.SvgPaint paint, int[] rows, int[] columns, out object? keeps)
+    {
+        var page = new PrintPage(print, 0, new Span(rows[0], rows[^1], false), new Span(columns[0], columns[^1], false));
+        var painter = new PagePainter(page, new PrintJob("", "", default, print.Sheet.Workbook.Culture, paint), print.HeadingWidth + columns.Sum(print.ColumnWidth), rows, columns, 0, 0);
+        painter.Cells();
+        painter.Edges();
+        keeps = painter.keeps;
+        return (painter.items, painter.xs[^1], painter.ys[^1]);
     }
 
     /// <summary>Print titles stand beside the page's own columns, of which they are no neighbours.</summary>
@@ -100,6 +116,30 @@ sealed partial class PagePainter : SheetPainter
             Around();
             return;
         }
+        Cells();
+        Boxes();
+        Edges();
+        Around();
+    }
+
+    /// <summary>The page's header and footer.</summary>
+    void Around()
+    {
+        HeaderFooter.Draw(page, job, paint, items);
+        Keep(print.Pictures.Kept);
+    }
+
+    /// <summary>The headings beside the cells and the frame around them, where the sheet prints them.</summary>
+    void Edges()
+    {
+        if (print.Settings.Headings)
+            Headings();
+        if (print.Framed)
+            Frame();
+    }
+
+    void Cells()
+    {
         Merges();
         Fills();
         Marks();
@@ -110,19 +150,6 @@ sealed partial class PagePainter : SheetPainter
             Gridlines();
         items.AddRange(borders);
         Drawings();
-        Boxes();
-        if (print.Settings.Headings)
-            Headings();
-        if (print.Framed)
-            Frame();
-        Around();
-    }
-
-    /// <summary>The page's header and footer.</summary>
-    void Around()
-    {
-        HeaderFooter.Draw(page, job, paint, items);
-        Keep(print.Pictures.Kept);
     }
 
     /// <summary>
@@ -139,11 +166,10 @@ sealed partial class PagePainter : SheetPainter
         {
             var (x, y) = (print.Left + anchor.ColumnOffset / EmuPerPixel, print.Top + anchor.RowOffset / EmuPerPixel);
             var drawn = drawings.Render(anchor, paint, x * Pt, y * Pt, anchor.Width / EmuPerPixel * Pt, anchor.Height / EmuPerPixel * Pt);
-            if (drawn.Count == 0)
-                continue;
-            keeps ??= drawings.Pictures;
-            items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
+            if (drawn.Count > 0)
+                items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
         }
+        keeps = drawings.Pictures;
     }
 
     /// <summary>

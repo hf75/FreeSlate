@@ -1,0 +1,44 @@
+# Sorts by the icons of conditional formats: one icon first or last, several icons one after the other, cells without
+# an icon, the sets that came with Excel 2010, together with values and colors, in a table.
+sheet Icons
+A1 = [["n","arrows","reversed","boxes"]]
+A2 = [[1,10,10,10],[2,2,2,2],[3,7,7,7],[4,"x",12,12],[5,null,4,4],[6,"#DIV/0!",9,9],[7,1,1,1],[8,6,6,6],[9,11,11,11],[10,3,3,3],[11,8,8,8],[12,0,0,0]]
+make condition B2:B13 icons 3Arrows
+make condition C2:C13 icons 5Rating reverse=1
+make condition D2:D13 icons 5Boxes
+A1:D13 sort B icon 3Arrows 3 ; header
+?cells A2:D13
+?markup
+A1:D13 sort B icon 3Arrows 3 desc ; header
+?cells A2:D13
+?markup
+A1:D13 sort A ; header
+A1:D13 sort B noicon ; header
+?cells A2:D13
+?markup
+A1:D13 sort B noicon desc ; header
+?cells A2:D13
+?markup
+A1:D13 sort A ; header
+A1:D13 sort B icon 3Arrows 2, B icon 3Arrows 1, C icon 5Rating 5 ; header
+?cells A2:D13
+?markup
+A1:D13 sort A ; header
+A1:D13 sort D icon 5Boxes 1 desc, C desc ; header
+?cells A2:D13
+?markup
+A1:D13 sort C desc, D icon 5Boxes 1 desc, B fill FF0000 ; header
+?cells A2:D13
+?markup
+A1:D13 sort A ; header
+A1:D13 sort B icon 5Arrows 5 ; header
+?cells A2:D13
+?markup
+sheet Table
+A1 = [["n","m"],[1,5],[2,6],[3,7],[4,1],[5,2]]
+make condition B2:B6 icons 3TrafficLights1
+make condition A2:A6 icons 3Stars
+table Icons = A1:B6
+Icons sort B icon 3TrafficLights1 1, A icon 3Stars 3
+?cells A1:B6
+?tables

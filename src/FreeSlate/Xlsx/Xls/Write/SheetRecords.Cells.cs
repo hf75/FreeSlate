@@ -48,12 +48,29 @@ sealed partial class BookWriter
         void Columns(int widths)
         {
             Place(widths, Output.Length);
-            var format = Section("sheetFormatPr");
-            Output.Record(Rt.DefColWidth, Whole(format, "baseColWidth", 0, 255) ?? (format == null ? sheet.Workbook.Culture.Words.ColumnDigits : 8));
-            foreach (var (first, last, look) in Columned.Runs)
+            Output.Record(Rt.DefColWidth, sheet.Workbook.Culture.Words.ColumnDigits);
+            // A width of the sheet's own for columns nothing is said of stands with those, too (measured): what does not know
+            // the record for it sees it there, and Excel holds columns of another width against it.
+            var usual = OwnWidth() is { } own && own != UsualWidth() ? own : (int?)null;
+            var next = 0;
+            void Rest(int to)
             {
+                if (usual is { } wide && next <= to)
+                    Output.Begin(Rt.ColInfo).U16(next).U16(to).U16(wide).U16(StyleTable.Default).U32(0).End();
+            }
+            for (var i = 0; i < Columned.Runs.Count; i++)
+            {
+                var (first, last, look) = Columned.Runs[i];
                 if (first >= BookWriter.Columns)
                     continue;
+                // Neighbours that are alike stand together.
+                while (i + 1 < Columned.Runs.Count && Columned.Runs[i + 1] is var more && more.First == last + 1 && more.Look == look)
+                {
+                    last = more.Last;
+                    i++;
+                }
+                Rest(first - 1);
+                next = Math.Max(next, last + 1);
                 // Columns that go on beyond those of the format go, in it, past its own last one.
                 var end = Math.Min(last, BookWriter.Columns);
                 var width = (int)Math.Clamp(Math.Round((look.Width ?? sheet.DefaultWidth) * 256), 0, 0xFF00);
@@ -61,45 +78,73 @@ sealed partial class BookWriter
                 Output.U16((look.Hidden ? 1 : 0) | (look.Custom ? 2 : 0) | (look.BestFit ? 4 : 0) | (look.Phonetic ? 8 : 0) | (look.Level & 7) << 8 | (look.Collapsed ? 0x1000 : 0));
                 Output.U16(0).End();
             }
+            Rest(BookWriter.Columns);
         }
 
-        /// <summary>The width of columns nothing is said of, where the sheet gives one, in 256ths of a digit.</summary>
+        /// <summary>
+        /// The width of columns nothing is said of, in 256ths of a digit, where it is not the one Excel gives a new sheet in the
+        /// program's language: a German one has room for ten digits, those of a sheet that says nothing eight (measured).
+        /// </summary>
+        int? OwnWidth() =>
+            Section("sheetFormatPr") is { } format && (Number(format, "defaultColWidth") != null || (Whole(format, "baseColWidth", 0, 255) ?? 8) != sheet.Workbook.Culture.Words.ColumnDigits)
+                ? (int)Math.Clamp(Math.Round(sheet.DefaultWidth * 256), 0, 0xFF00) : null;
+
+        /// <summary>The width a new sheet's columns have in the program's language, in 256ths of a digit.</summary>
+        int UsualWidth()
+        {
+            var font = sheet.Workbook.Styles.DefaultFont;
+            var digit = sheet.Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+            return (int)(Xlsx.Worksheet.BasePixels(sheet.Workbook.Culture.Words.ColumnDigits, digit) * 256L / digit);
+        }
+
         void StandardWidth()
         {
-            if (Number(Section("sheetFormatPr"), "defaultColWidth") is { } width)
-                Output.Record(Rt.DxGCol, (int)Math.Clamp(Math.Round(width * 256), 0, 0xFF00));
+            if (OwnWidth() is { } width)
+                Output.Record(Rt.DxGCol, width);
         }
 
-        /// <summary>A height in the twentieths of a point the format counts in, no more than the 409.5 points a row can have.</summary>
-        static int Twips(double points) => (int)Math.Clamp(Math.Round(points * 20), 0, 8190);
+        /// <summary>
+        /// A height in the twentieths of a point the format counts in, cut off as Excel does (10.99 points as 219), no more than
+        /// the 409.5 points a row can have. Excel makes quarters of a pixel of it as it reads, and writes 218 here.
+        /// </summary>
+        static int Twips(double points) => (int)Math.Clamp(points * 20 + 1e-6, 0, 8190);
 
         void Cells(in RangeRef? bounds)
         {
             if (bounds is not { } used)
                 return;
+            Filled();
+            Sharing(used);
             ownRows = Sorting.NamedViewPart.OwnRows(sheet);
             var fitting = new Fitting(sheet);
             var standard = Twips(Number(Section("sheetFormatPr"), "defaultRowHeight") ?? 15);
+            var fixedHeight = Flag(Section("sheetFormatPr"), "customHeight");
+            var usual = Flag(Section("sheetFormatPr"), "zeroHeight") ? RowFlags.Hidden : 0;
             Span<int> starts = stackalloc int[Block];
             for (var block = used.Row; block <= used.LastRow; block += Block)
             {
                 var end = Math.Min(block + Block - 1, used.LastRow);
                 var first = -1;
+                var said = 0u;
+                Activate(block, end);
+                Merges(block, end);
                 for (var r = block; r <= end; r++)
                 {
-                    if (sheet.Cells.Row(r) is not { } row)
+                    if (RowAt(r) is not { } row || !Says(r, row, usual, fixedHeight))
                         continue;
+                    said |= 1u << (r - block);
                     if (first < 0)
                         first = Output.Length;
-                    RowRecord(r, row, double.IsNaN(row.Height) ? Twips(fitting.Row(r) * 0.75) : Twips(row.Height), standard);
+                    // Rows nothing is said of have the height the sheet gives them for good, where it does (measured).
+                    RowRecord(r, row, double.IsNaN(row.Height) ? fixedHeight ? standard : Twips(fitting.Row(r) * 0.75) : Twips(row.Height));
                 }
                 var count = 0;
                 for (var r = block; r <= end; r++)
                 {
-                    if (sheet.Cells.Row(r) is not { } row)
+                    if ((said >> (r - block) & 1) == 0)
                         continue;
                     starts[count++] = Output.Length;
-                    CellsOf(r, row);
+                    CellsOf(r, RowAt(r)!);
                 }
                 Place(blocks + 4 * ((block - used.Row) / Block), Output.Length);
                 var here = Output.Length;
@@ -114,7 +159,7 @@ sealed partial class BookWriter
         /// <summary>Which rows the sheet hides itself, where it is shown in a named view.</summary>
         Func<int, bool, bool>? ownRows;
 
-        void RowRecord(int r, Row row, int height, int standard)
+        void RowRecord(int r, Row row, int height)
         {
             var cells = row.Cells;
             var last = cells.Length;
@@ -124,12 +169,23 @@ sealed partial class BookWriter
             if (ownRows?.Invoke(r, (flags & RowFlags.Hidden) != 0) is { } hidden)
                 flags = hidden ? flags | RowFlags.Hidden : flags & ~RowFlags.Hidden;
             bool Has(RowFlags flag) => (flags & flag) != 0;
+            var own = IsFormatted(row);
             Output.Begin(Rt.Row).U16(r).U16(last > 0 ? cells[0].Column : 0).U16(last > 0 ? cells[last - 1].Column + 1 : 0).U16(height).U32(0);
             Output.U16((row.OutlineLevel & 7) | (Has(RowFlags.Collapsed) ? 0x10 : 0) | (Has(RowFlags.Hidden) ? 0x20 : 0) | (Has(RowFlags.CustomHeight) ? 0x40 : 0)
-                | (Has(RowFlags.CustomFormat) ? 0x80 : 0) | 0x100);
-            Output.U16((Has(RowFlags.CustomFormat) ? owner.styles.Cell(row.Style) & 0xFFF : StyleTable.Default) | (Has(RowFlags.ThickTop) ? 0x1000 : 0)
+                | (own ? 0x80 : 0) | 0x100);
+            Output.U16((own ? owner.styles.Cell(row.Style) & 0xFFF : StyleTable.Default) | (Has(RowFlags.ThickTop) ? 0x1000 : 0)
                 | (Has(RowFlags.ThickBottom) ? 0x2000 : 0) | (Has(RowFlags.Phonetic) ? 0x4000 : 0)).End();
         }
+
+        /// <summary>The format all columns have; -1 where they have several.</summary>
+        int? everywhere;
+
+        /// <summary>
+        /// Whether a row has a format of its own; the one all columns have is none. (Excel goes by the last column alone and
+        /// gives cells of the row in other columns the row's format one by one.)
+        /// </summary>
+        bool IsFormatted(Row row) => (row.Flags & RowFlags.CustomFormat) != 0
+            && owner.styles.Cell(row.Style) != (everywhere ??= Array.TrueForAll(Given, g => owner.styles.Cell(g) == owner.styles.Cell(Given[0])) ? owner.styles.Cell(Given[0]) : -1);
 
         /// <summary>A number as one of the four bytes most numbers fit into ([MS-XLS] 2.5.217 RkNumber): a whole number or the upper half of a number, as it is or a hundred times it.</summary>
         static bool Rk(double number, out uint rk)
@@ -183,12 +239,62 @@ sealed partial class BookWriter
             }
         }
 
+        /// <summary>The merged ranges from the top down, how many of them begin above the end of the block of rows being written, and those that reach into it.</summary>
+        RangeRef[]? merged;
+        int mergesBegun;
+        readonly List<RangeRef> near = [];
+
+        /// <summary>Finds the merged ranges of a block of rows; the blocks are asked for from the top down.</summary>
+        void Merges(int first, int last)
+        {
+            merged ??= [.. sheet.MergedRanges.OrderBy(m => m.Row)];
+            near.RemoveAll(m => m.LastRow < first);
+            for (; mergesBegun < merged.Length && merged[mergesBegun].Row <= last; mergesBegun++)
+            {
+                if (merged[mergesBegun].LastRow >= first)
+                    near.Add(merged[mergesBegun]);
+            }
+        }
+
+        /// <summary>Whether a cell is empty and as a missing one there would be; such a one is not written, but in merged ranges (Excel does so, too).</summary>
+        /// <param name="own">Whether the row has a format of its own.</param>
+        bool Nothing(int r, Row row, bool own, in Cell cell)
+        {
+            if (cell.Kind != ValueKind.Empty || cell.HasFormula || (cell.Flags & (CellFlags.ArrayPart | CellFlags.TableAnchor)) != 0
+                || owner.styles.Cell(cell.Style) != owner.styles.Cell(own ? row.Style : Given[cell.Column]))
+                return false;
+            foreach (var range in near)
+            {
+                if (range.Contains(r, cell.Column))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Whether something is said of a row or of a cell in it. One of which nothing is said is not written, whatever height
+        /// it had; where a height of the sheet holds for all others, being there says that the row fits its content (so in Excel).
+        /// </summary>
+        /// <param name="usual">What is said of the rows that are not there.</param>
+        /// <param name="fixedHeight">Whether they have a height of the sheet's.</param>
+        bool Says(int r, Row row, RowFlags usual, bool fixedHeight)
+        {
+            const RowFlags Said = RowFlags.CustomHeight | RowFlags.Hidden | RowFlags.Collapsed | RowFlags.ThickTop | RowFlags.ThickBottom | RowFlags.Phonetic;
+            var own = IsFormatted(row);
+            if (own || fixedHeight || row.OutlineLevel > 0 || (row.Flags & Said) != usual)
+                return true;
+            foreach (ref readonly var cell in row.Cells)
+            {
+                if (cell.Column < BookWriter.Columns && !Nothing(r, row, own, in cell))
+                    return true;
+            }
+            return false;
+        }
+
         void CellsOf(int r, Row row)
         {
             var cells = row.Cells;
-            // An empty cell that looks as a missing one there would is none (Excel leaves it out, too).
-            bool Nothing(in Cell cell) => cell.Kind == ValueKind.Empty && owner.styles.Cell(cell.Style) == owner.styles.Cell((row.Flags & RowFlags.CustomFormat) != 0 ? row.Style : Given[cell.Column])
-                && !cell.HasFormula && (cell.Flags & (CellFlags.ArrayPart | CellFlags.TableAnchor)) == 0;
+            var own = IsFormatted(row);
             for (var i = 0; i < cells.Length && cells[i].Column < BookWriter.Columns; i++)
             {
                 ref readonly var cell = ref cells[i];
@@ -197,7 +303,7 @@ sealed partial class BookWriter
                     if (FormulaCell(r, in cell))
                         continue;
                 }
-                if (Nothing(in cell))
+                if (Nothing(r, row, own, in cell))
                     continue;
                 switch (cell.Kind)
                 {
@@ -205,7 +311,7 @@ sealed partial class BookWriter
                         {
                             var end = i + 1;
                             while (end < cells.Length && cells[end].Column == cells[end - 1].Column + 1 && cells[end].Column < BookWriter.Columns
-                                   && cells[end] is { Kind: ValueKind.Empty, HasFormula: false } next && (next.Flags & (CellFlags.ArrayPart | CellFlags.TableAnchor)) == 0 && !Nothing(in next))
+                                   && cells[end] is { Kind: ValueKind.Empty, HasFormula: false } next && (next.Flags & (CellFlags.ArrayPart | CellFlags.TableAnchor)) == 0 && !Nothing(r, row, own, in next))
                                 end++;
                             if (end == i + 1)
                                 Output.Begin(Rt.Blank).U16(r).U16(cell.Column).U16(owner.styles.Cell(cell.Style)).End();

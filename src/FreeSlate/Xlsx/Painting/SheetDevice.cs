@@ -40,6 +40,9 @@ abstract class SheetDevice
 
     public Worksheet Sheet { get; }
 
+    /// <summary>Set where the sheet is painted for a picture of its cells: what keeps those from showing themselves without end.</summary>
+    public LiveNesting? Nesting { get; init; }
+
     /// <summary>The family Excel draws the workbook's default font in (a theme's font named by the theme).</summary>
     public string FontName { get; }
 
@@ -148,7 +151,7 @@ abstract class SheetDevice
     }
 
     /// <summary>The sheet's conditional formats as they are drawn.</summary>
-    public SheetConditions Conditions => conditions ??= SheetConditions.Read(Sheet);
+    public SheetConditions Conditions => conditions ??= Sheet.Conditions;
 
     /// <summary>The tables of the sheet whose styles format its cells.</summary>
     public SheetTables Tables => tables ??= Sheet.StyledTables;

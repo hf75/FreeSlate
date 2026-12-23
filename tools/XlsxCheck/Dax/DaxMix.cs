@@ -68,11 +68,24 @@ public sealed class DaxMix(int seed)
                 _ => One(Measures),
             };
         }
-        switch (random.Next(20))
+        switch (random.Next(23))
         {
             case 0:
             case 1:
                 return $"({Number(depth - 1, row)} {One("+", "-", "*")} {Number(depth - 1, row)})";
+            case 20:
+                return $"{One("TOTALYTD", "TOTALQTD", "TOTALMTD")}({Number(depth - 1, row)}, Dates[Date])";
+            case 21:
+                {
+                    var (table, own) = Table(depth - 1, row);
+                    return own.Texts.Length == 0 ? $"COUNTROWS({table})" : $"LEN(CONCATENATEX({table}, {One(own.Texts)}, \",\"))";
+                }
+            case 22:
+                {
+                    // A table that belongs to the row at hand, and what a row of it belongs to.
+                    var (one, many, related) = One(("Products", "Sales", "Customers[Limit]"), ("Customers", "Sales", "Products[Price]"), ("Dates", "Returns", "Products[Weight]"), ("Categories", "Products", "Categories[CategoryKey]"));
+                    return $"SUMX({one}, {One("SUMX", "MAXX", "COUNTX")}(RELATEDTABLE({many}), {One($"RELATED({related})", Number(depth - 2, row))}))";
+                }
             case 2:
                 return $"DIVIDE({Number(depth - 1, row)}, {Number(depth - 1, row)})";
             case 3:
@@ -162,7 +175,7 @@ public sealed class DaxMix(int seed)
             }
             return Column(One("VALUES", "VALUES", "DISTINCT", "ALL", "ALLSELECTED"));
         }
-        switch (random.Next(12))
+        switch (random.Next(18))
         {
             case 0:
             case 1:
@@ -171,6 +184,21 @@ public sealed class DaxMix(int seed)
                     var (table, own) = Table(depth - 1, row);
                     return ($"FILTER({table}, {Truth(depth - 1, own.And(row))})", own);
                 }
+            case 14:
+                {
+                    var column = One(Columns);
+                    return ($"{One("UNION", "INTERSECT", "EXCEPT")}({One("ALL", "VALUES")}({column.Name}), {One($"VALUES({column.Name})", $"FILTER(ALL({column.Name}), {Truth(depth - 1, Of(column).And(row))})")})", Of(column));
+                }
+            case 15:
+                return Values(depth, row);
+            case 16:
+                {
+                    var column = One(Columns);
+                    return ($"{One("FIRSTNONBLANK", "LASTNONBLANK")}({column.Name}, {Number(depth - 1, Of(column).And(row))})", Of(column));
+                }
+            case 17:
+                return (One("DATEADD(Dates[Date], -1, YEAR)", "DATEADD(Dates[Date], 1, QUARTER)", "PARALLELPERIOD(Dates[Date], -1, MONTH)", "DATESBETWEEN(Dates[Date], DATE(2022, 5, 1), DATE(2023, 6, 30))", "DATESINPERIOD(Dates[Date], DATE(2023, 3, 31), -3, MONTH)",
+                    "TREATAS(VALUES(Dates[Year]), Budget[Year])"), Row.None);
             case 3:
             case 4:
                 {
@@ -200,6 +228,14 @@ public sealed class DaxMix(int seed)
                     var (one, other) = (One(Columns), One(Columns));
                     return one.Name == other.Name ? ($"SUMMARIZE(Sales, {one.Name})", Of(one)) : ($"SUMMARIZE(Sales, {one.Name}, {other.Name})", Of(one).And(Of(other)));
                 }
+            case 11:
+            case 12:
+                {
+                    var (table, columns) = Rows(depth - 1, row);
+                    var (one, other) = (One(columns), One(columns));
+                    var name = Name();
+                    return ($"SUMMARIZE({table}, {one.Name}{(one.Name == other.Name ? "" : ", " + other.Name)}, \"{name}\", {Number(depth - 1, row)})", Of(one).And(new([$"[{name}]"], [])));
+                }
             case 9:
                 return ($"{One("DATESYTD", "DATESMTD", "SAMEPERIODLASTYEAR", "PREVIOUSMONTH", "LASTDATE", "NEXTYEAR")}(Dates[Date])", Row.None);
             case 10:
@@ -211,6 +247,36 @@ public sealed class DaxMix(int seed)
             default:
                 return Column(One("VALUES", "DISTINCT", "ALL"));
         }
+    }
+
+    /// <summary>Some values of one or two columns.</summary>
+    (string Text, Row Row) Values(int depth, Row row)
+    {
+        var (one, other) = (One(Columns), One(Columns));
+        if (one.Name == other.Name)
+            return ($"TREATAS({{{One(one.Values)}, {One(one.Values)}}}, {one.Name})", Of(one));
+        var both = Of(one).And(Of(other));
+        if (one.Name.Split('[')[0] == other.Name.Split('[')[0] && random.Next(2) == 0)
+            return ($"FILTER(ALL({one.Name}, {other.Name}), {Truth(Math.Min(depth - 1, 1), both.And(row))})", both);
+        return ($"TREATAS({{({One(one.Values)}, {One(other.Values)}), ({One(one.Values)}, {One(other.Values)}), ({One(one.Values)}, {One(other.Values)})}}, {one.Name}, {other.Name})", both);
+    }
+
+    /// <summary>Some rows of a table and the columns they can be grouped by: its own and those of tables they belong to.</summary>
+    (string Text, (string Name, bool IsText, string[] Values)[] Columns) Rows(int depth, Row row)
+    {
+        string[] reached = ["Products", "Categories", "Dates"];
+        var table = One("Sales", "Sales", "Sales", "Products", "Returns");
+        var own = Array.Find(Tables, t => t.Table == table).Row;
+        (string Name, bool IsText, string[] Values)[] columns = [.. Columns.Where(c => c.Name.Split('[')[0] is var from && (table == "Sales" || from != "Dates" || table == "Returns") && (from == table || table == "Sales" || reached.Contains(from)))];
+        var text = random.Next(7) switch
+        {
+            0 or 1 => $"FILTER({table}, {One(own.Numbers)} {One(">", "<=")} {One("3", "5", "10")})",
+            2 => $"FILTER({table}, {Truth(Math.Max(depth - 1, 0), own.And(row))})",
+            3 => $"CALCULATETABLE({table}{Filters(Math.Max(depth - 1, 0), row)})",
+            4 => One($"ALL({table})", $"ALLSELECTED({table})", $"TOPN(5, {table}, {One(own.Numbers)})"),
+            _ => table,
+        };
+        return (text, columns);
     }
 
     (string, Row) Column(string function)
@@ -277,37 +343,70 @@ public sealed class DaxMix(int seed)
                 return $"FILTER({Table(2, Row.None).Text}, {Truth(3, Row.None)})";
             default:
                 {
-                    var columns = Enumerable.Range(0, random.Next(1, 4)).Select(_ => One(Columns).Name).Distinct();
-                    var filter = random.Next(4) == 0 ? $", {Table(1, Row.None).Text}" : "";
+                    var columns = Enumerable.Range(0, random.Next(1, 4)).Select(_ => One(Columns).Name).Distinct().ToArray();
+                    var filter = string.Concat(Enumerable.Range(0, Math.Max(random.Next(5) - 2, 0)).Select(_ => ", " + Kept(random.Next(3) switch
+                    {
+                        0 => Table(1, Row.None).Text,
+                        1 => Rows(1, Row.None).Text,
+                        _ => Values(1, Row.None).Text,
+                    })));
                     return $"SUMMARIZECOLUMNS({string.Join(", ", columns)}{filter}, \"x\", {Number(3, Row.None)}, \"y\", {One(Measures)})";
                 }
         }
     }
 
-    /// <summary>Calculates formulas both ways and names those where the results differ.</summary>
+    string Kept(string table) => random.Next(8) == 0 ? $"KEEPFILTERS({table})" : table;
+
+    /// <summary>Those that are good as questions: not too long, and neither an error nor too many rows to look at.</summary>
+    public IEnumerable<string> Short(DataModel model)
+    {
+        while (true)
+        {
+            var query = Next();
+            if (query.Length > 400)
+                continue;
+            DaxTable? table = null;
+            using var end = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            try
+            {
+                table = model.Evaluate("EVALUATE " + query, null, new DaxOptions { Cancellation = end.Token });
+            }
+            catch (Exception e) when (e is DaxException or OperationCanceledException)
+            {
+            }
+            if (table is { Rows: > 0 and <= 30 })
+                yield return query;
+        }
+    }
+
+    /// <summary>Calculates formulas in all ways (<see cref="DaxCheck.Ways"/>) and names those where the results differ.</summary>
+    /// <param name="seconds">How long one may take; those that take longer count for nothing.</param>
     /// <returns>How many were calculated, how many of them gave an error, and how many differed.</returns>
-    public (int Asked, int Errors, int Apart) Run(int count, DataModel model, Action<string> tell)
+    public (int Asked, int Errors, int Apart) Run(int count, DataModel model, Action<string> tell, double seconds = 4)
     {
         var (asked, errors, apart) = (0, 0, 0);
         for (var i = 0; i < count; i++)
         {
             var query = Next();
             var watch = Stopwatch.StartNew();
-            if (Ask(false) is not { } many || Ask(true) is not { } single)
+            if (Ask(new DaxOptions()) is not { } many)
                 continue;
             asked++;
             errors += many.StartsWith("error", StringComparison.Ordinal) ? 1 : 0;
-            if (many == single)
-                continue;
-            apart++;
-            tell($"{query}\n    one by one {single}\n    at once    {many}");
-
-            string? Ask(bool single)
+            foreach (var (way, options) in DaxCheck.Ways)
             {
-                using var end = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+                if (Ask(options) is not { } other || DaxCheck.Same(other, many))
+                    continue;
+                apart++;
+                tell($"{query}\n    {way} {other}\n    at once    {many}");
+            }
+
+            string? Ask(DaxOptions options)
+            {
+                using var end = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
                 try
                 {
-                    return DaxCheck.Line(model.Evaluate("EVALUATE " + query, null, new DaxOptions { OneByOne = single, Cancellation = end.Token }), false);
+                    return DaxCheck.Line(model.Evaluate("EVALUATE " + query, null, new DaxOptions { OneByOne = options.OneByOne, MostCells = options.MostCells, Cancellation = end.Token }), false);
                 }
                 catch (DaxException e)
                 {

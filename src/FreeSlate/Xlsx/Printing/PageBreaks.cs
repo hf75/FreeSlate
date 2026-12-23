@@ -22,7 +22,6 @@ sealed class PageBreaks
     {
         var print = new SheetPrint(sheet);
         Scale = print.Scale;
-        var settings = print.Settings;
         var numbers = print.Pages.Select((page, i) => (page, i + 1)).ToDictionary(p => p.page, p => p.Item2);
         foreach (var pages in print.Pages.Where(p => p.Notes == null).GroupBy(p => p.Area))
         {
@@ -32,7 +31,7 @@ sealed class PageBreaks
             foreach (var rows in new[] { true, false })
             {
                 var (first, last) = rows ? (area.Row, area.LastRow) : (area.Column, area.LastColumn);
-                var byHand = settings.FitToPage ? [] : rows ? settings.RowBreaks : settings.ColumnBreaks;
+                var byHand = print.ByHand(rows);
                 Lines.AddRange(pages.Select(p => rows ? p.Rows.First : p.Columns.First).Distinct().Where(at => at > first).Order()
                     .Select(at => new PageLine(area, rows, at, byHand.Contains(at) ? PageLineKind.ByHand : PageLineKind.Automatic)));
             }

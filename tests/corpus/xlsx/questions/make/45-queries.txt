@@ -1,0 +1,424 @@
+# Queries and connections: adding, renaming and deleting them, where they load to and how what they give comes into cells.
+# An apostrophe in a formula stands for a quotation mark; a sheet "Noted" has the file tell what became of the queries (QueryWords).
+== queries
+query Sales "#table({'A'},{{1}})" about="What was sold"
+query "Two words" "let\n    Source = Sales,\n    Kept = Table.FirstN(Source, 1)\nin\n    Kept"
+query 1st "1"
+query let "2"
+query "a/b [c] %" "3"
+query Ümläut "4"
+== names that are none
+query a "1"
+query a.b "1"
+query "a""b" "1"
+query "" "1"
+query " " "1"
+query-name a b.c
+query-name a ""
+== names in small and large letters
+query x "1"
+query X "x + 1"
+query " lead" "2"
+query-name x X
+query-name x x
+== a query renamed that others name
+query Sales "#table({'Sales'},{{1}})"
+query User "let\n    /* Sales in a comment */ A = Sales, // Sales\n    B = Sales[Sales],\n    C = [Sales = 1, D = Sales],\n    D = let Sales = 5 in Sales,\n    E = (Sales) => Sales + 1,\n    F = (x) => Sales,\n    G = each [Sales],\n    H = 'Sales',\n    J = type table [Sales = number],\n    K = #'Sales',\n    N = Sales.x\nin\n    {A, B, C, D, E(1), F(1), H, J, K}"
+query-name Sales "Net sales"
+== names with and without quotation marks
+query One "1"
+query Two "One + 1"
+query-name One Umsatz_2024
+== a name that starts with a digit
+query One "1"
+query Two "One + 1"
+query-name One 2024
+== a name that is a word of the language
+query One "1"
+query Two "One + 1"
+query-name One each
+== texts that are no formula
+query Open "let x = "
+query Twice "1 1"
+query Empty ""
+query Blank "  1 + 1  "
+query Note "1 // note"
+query Good "1"
+== a query deleted that another names
+query One "1"
+query Two "One + 1"
+query-delete One
+== all queries deleted
+query One "1"
+query-delete One
+== what a query is for
+query One "1" about="first"
+query-about One "second and ""more"""
+query Two "2" about="gone"
+query-about Two ""
+== connections
+connect Ole oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere;Initial Catalog=Things" command="SELECT * FROM t" about="an OLE DB source"
+connect Odbc odbc "DSN=Nowhere;UID=me" command="SELECT 1"
+connect Cube oledb "Provider=MSOLAP;Data Source=nowhere" command=Sales kind=cube
+connect Table oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command=t kind=table
+connect Ole oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 2"
+connect ole oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 3"
+connect "" oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 4"
+== a connection changed
+connect Ole oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere;Initial Catalog=Things" command="SELECT * FROM t" about="an OLE DB source"
+connection Ole on-open=1 every=30 background=1 keep-open=0 sign-on=none
+connection Ole kind=table command=t about="other words"
+connection Ole name=Renamed
+== a connection left out of refresh all
+connect Ole oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 1"
+connection Ole with-all=0
+== passwords
+connect Ole oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere;User ID=x;Password=y" command="SELECT 1"
+connect Odbc odbc "DSN=Nowhere;UID=x;PWD=y" command="SELECT 1"
+connect Kept odbc "DSN=Nowhere;UID=x" command="SELECT 1"
+connection Kept save-password=1 string="DSN=Nowhere;UID=x;PWD=y"
+== a name taken
+connect One oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 1"
+connect Two oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 2"
+connection Two name=one
+== a connection deleted
+connect One oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 1"
+connect Two oledb "Provider=MSOLEDBSQL.1;Data Source=nowhere" command="SELECT 2"
+connection-delete One
+== a table
+base Noted
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,31)},{2,'b',#date(2024,2,29)}"
+fill B3 Pull
+noted
+== numbers and texts by their types
+base Noted
+rows Pull "Any=any,Text=text,Logical=logical,Number=number,Whole=Int64.Type,Small=Byte.Type,Share=Percentage.Type,Money=Currency.Type,Decimal=Decimal.Type" "{1,'a',true,1.5,7,8,0.25,1.25,2.5},{'b','c',false,-1e5,-7,255,1,1234.5678,-2.5},{null,null,null,null,null,null,null,null,null}"
+fill B3 Pull
+noted
+== whole numbers of every size
+base Noted
+rows Pull "A=Int8.Type,B=Int16.Type,C=Int32.Type,D=Int64.Type,E=Single.Type,F=Double.Type" "{1,2,3,4,5,6}"
+fill B3 Pull
+noted
+== dates and times by their types
+rows Pull "Date=date,Moment=datetime,Zone=datetimezone,Time=time,Span=duration,Any=any" "{#date(2024,1,31),#datetime(2024,1,31,12,30,15),#datetimezone(2024,1,31,12,30,0,2,0),#time(1,2,3),#duration(1,2,3,4),#date(2024,1,31)},{null,null,null,null,null,null},{#date(1900,2,28),#datetime(1900,3,1,6,0,0),#datetimezone(1999,12,31,23,0,0,-5,30),#time(23,59,59),#duration(0,0,0,1),#time(6,0,0)}"
+fill B3 Pull
+== values that do not fit their columns
+rows Pull "Whole=Int64.Type,Small=Byte.Type,Date=date,Moment=datetime,Text=text,Number=number,Logical=logical" "{1.5,300,#datetime(2024,1,1,1,0,0),#date(2024,1,1),5,true,1},{2,3,#date(2024,1,1),#datetime(2024,1,1,1,0,0),'t',6,false}"
+fill B3 Pull
+== texts that look like something else
+rows Pull "T=text" "{''},{null},{'=1+1'},{'12'},{'TRUE'},{' blank '},{'#N/A'},{'a#(cr)#(lf)b'}"
+fill B3 Pull
+== numbers no cell holds
+rows Pull "N=number" "{#infinity},{-#infinity},{#nan},{9007199254740993},{1e300}"
+fill B3 Pull
+== columns no cell holds
+query Pull "#table(type table [A=number,L=list,R=record,T=table,F=function,B=binary,Any=any],{{1,{1},[X=1],#table({'q'},{}),each 1,#binary({1}),{1}},{2,{},[],#table({'q'},{}),each 2,#binary({}),[X=1]}})"
+fill B3 Pull
+== names of columns
+query Pull "#table(type table [a=number,A=number,a2=number,#'x#(lf)y'=number,#' blank '=number,#'1/2'=number],{{1,2,3,4,5,6}})"
+fill B3 Pull
+== one value
+query Pull "42"
+fill B3 Pull
+== one date
+query Pull "#date(2024,1,31)"
+fill B3 Pull
+== a list
+query Pull "{1,'b',#date(2024,1,1),null}"
+fill B3 Pull
+== a record
+query Pull "[A=1,B='b',C=#date(2024,1,1)]"
+fill B3 Pull
+== no rows
+base Noted
+rows Pull "A=number,B=date" ""
+fill B3 Pull
+noted
+== errors in cells
+base Noted
+query Pull "#table(type table [A=number,B=number],{{1,error 'no'},{error 'no',2},{3,4}})"
+fill B3 Pull
+noted
+== queries over tables of the sheet
+set A1 "Name"
+set B1 "Qty"
+set A2 "Pens"
+set B2 3
+set A3 "Ink"
+set B3 4
+table A1:B3 Source
+name Rate "=Sheet1!$B$2"
+query Pull "let\n    Source = Excel.CurrentWorkbook(){[Name='Source']}[Content],\n    More = Table.AddColumn(Source, 'Twice', each [Qty] * 2, type number)\nin\n    More"
+query Rated "Excel.CurrentWorkbook(){[Name='Rate']}[Content]"
+fill D1 Pull
+fill I1 Rated
+width D:I 10
+== a range
+base Noted
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,31)},{2,'b',#date(2024,2,29)}"
+fill B3 Pull as=range
+noted
+== a range without the names of its columns, with numbers of its rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull as=range heads=0 numbers=1
+== a table with numbers of its rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull numbers=1
+== a table with settings
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull name=Other style=clear keep-columns=0 save=0
+== a table whose columns keep their widths
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull fit=0
+width B:B 10
+== a pivot table
+base Noted
+rows Pull "A=text,B=number,C=date,D=any" "{'x',1,#date(2024,1,31),1},{'y',2,#date(2024,2,29),'t'},{'x',3,null,true},{'',4.5,#date(2024,2,29),null}"
+fill A3 Pull as=pivot name=Report rows=A data=B
+noted
+== a pivot table's sheet renamed
+base Noted Report
+rows Pull "A=text,B=number" "{'x',1},{'y',2}"
+sheet Report
+fill A3 Pull as=pivot name=Sums rows=A data=B
+noted
+rename-sheet Other
+noted
+== two tables of a query
+rows Pull "A=number" "{1},{2}"
+fill B3 Pull name=One
+fill D3 Pull name=Two
+width D:D 10
+== columns make room for a table with numbers of its rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+set D4 "beside"
+fill B3 Pull numbers=1
+== rows make room for a table
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+set B4 "below"
+set C7 "more below"
+set D4 "beside"
+set F1 "=SUM(B4:B9)"
+fill B3 Pull
+== one row makes room for a table
+rows Pull "A=number,B=text" "{1,'a'}"
+set B4 "below"
+set C5 "below the second"
+fill B3 Pull
+== rows make room for a table, but not for the first one
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'}"
+set B5 "below"
+set C7 "more below"
+set D4 "beside"
+set F1 "=SUM(B4:B9)"
+set F2 "=SUM(B4:B4)"
+fill B3 Pull
+== columns make room for a table
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+set C5 "beside"
+set E5 "further away"
+set H1 "=SUM(C1:C9)"
+fill B3 Pull
+== columns make room for a table whose first cell is taken
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+set B3 "here"
+set B9 "below"
+fill B3 Pull
+== columns make room for a range
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+set B4 "below"
+set D4 "beside"
+fill B3 Pull as=range
+== formats where a table comes
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+format B4:C4 fill=#FFFF00
+format B5 bold=1
+fill B3 Pull
+== formats of many kinds where a table comes
+rows Pull "A=number,B=number,C=date,D=date,E=text,F=text" "{1,2,#date(2024,1,1),#date(2024,1,1),'a','b'},{3,4,#date(2024,1,2),#date(2024,1,2),'c','d'},{5,6,#date(2024,1,3),#date(2024,1,3),'e','f'},{7,8,#date(2024,1,4),#date(2024,1,4),'g','h'}"
+format B4 number=0.00
+format D4 bold=1 color=#FF0000
+format E4 number=yyyy
+format F4 h=right
+border G4 bottom thin
+fill B3 Pull
+== formats where a table of two rows comes
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+format B4:C4 fill=#FFFF00
+fill B3 Pull
+== formats where a table of one row comes
+rows Pull "A=number,B=text" "{1,'a'}"
+format B4:C4 fill=#FFFF00
+fill B3 Pull
+== a format of the first cell alone where a table comes
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+format B4 fill=#FFFF00
+fill B3 Pull
+== two colors where a table comes
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+format B4 fill=#FFFF00
+format C4 fill=#00FF00
+fill B3 Pull
+== numbers of two digits where a table comes
+rows Pull "A=number,B=number" "{1,2},{2,3},{3,4}"
+format B4:C4 number=0.00
+fill B3 Pull
+== three colors in the second column where a table comes
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+format C4 fill=#FFFF00
+format C5 fill=#00FF00
+fill B3 Pull
+== a format of the first cell where a table of one row comes
+rows Pull "A=number,B=number,C=text" "{1,2,'a'}"
+format B4 number=0.00 fill=#FFFF00
+fill B3 Pull
+== formats where a range comes
+rows Pull "A=number,B=number,C=text" "{1,2,'a'},{3,4,'c'},{5,6,'e'}"
+format B4 number=0.00 fill=#FFFF00
+format C4 bold=1
+format C6:D6 italic=1
+fill B3 Pull as=range
+== a cell beside the first column of a table with numbers of its rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+set C4 "beside"
+fill B3 Pull numbers=1
+== two cells beside a table with numbers of its rows
+rows Pull "A=number,B=text,C=text" "{1,'a','b'},{2,'b','c'}"
+set D4 "beside"
+set E5 "more"
+fill B3 Pull numbers=1
+== a cell where the last column of a table with numbers comes
+rows Pull "A=number,B=text,C=text" "{1,'a','b'},{2,'b','c'}"
+set E4 "beside"
+fill B3 Pull numbers=1
+== formats below where a table comes
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+format B5:C9 fill=#FFFF00
+fill B3 Pull
+== a table in another one
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+set A1 "x"
+set B1 "y"
+set A2 1
+set B2 2
+table A1:B2 There
+fill A2 Pull
+== a table right below another one
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+set A1 "x"
+set B1 "y"
+set A2 1
+set B2 2
+table A1:B2 There
+fill A3 Pull
+width A:B 10
+== a pivot table renamed
+base Noted
+rows Pull "A=text,B=number" "{'x',1},{'y',2}"
+fill A3 Pull as=pivot name=Report rows=A data=B
+noted
+report-name Report Sums
+noted
+== a pivot table taken out
+base Noted
+rows Pull "A=text,B=number" "{'x',1},{'y',2}"
+fill A3 Pull as=pivot name=Report rows=A data=B
+noted
+report-remove Report
+noted
+== a pivot table's sheet deleted
+base Noted Gone
+rows Pull "A=text,B=number" "{'x',1},{'y',2}"
+sheet Gone
+fill A3 Pull as=pivot name=Report rows=A data=B
+noted
+sheet Noted
+delete-sheet Gone
+noted
+== the table renamed
+base Noted
+rows Pull "A=number" "{1}"
+fill B3 Pull
+noted
+table-name Pull Other
+noted
+== the table renamed and refreshed
+base Noted
+rows Pull "A=number" "{1}"
+fill B3 Pull
+table-name Pull Other
+rows Pull "A=number" "{1},{2}"
+refill B3
+noted
+== the query deleted
+rows Pull "A=number" "{1}"
+fill B3 Pull
+query-delete Pull
+== the table deleted
+base Noted
+rows Pull "A=number" "{1}"
+fill B3 Pull
+noted
+table-delete Pull
+noted
+== the table made cells
+base Noted
+rows Pull "A=number" "{1}"
+fill B3 Pull
+noted
+table-range Pull
+noted
+== the table filled no more
+base Noted
+rows Pull "A=number" "{1}"
+fill B3 Pull
+noted
+unfill B3
+noted
+== the range filled no more
+rows Pull "A=number" "{1}"
+fill B3 Pull as=range
+unfill B3
+== the table's sheet deleted
+base Noted Gone
+rows Pull "A=number" "{1}"
+sheet Gone
+fill B3 Pull
+noted
+sheet Noted
+delete-sheet Gone
+noted
+== the range's sheet deleted
+base Noted Gone
+rows Pull "A=number" "{1}"
+sheet Gone
+fill B3 Pull as=range
+noted
+sheet Noted
+delete-sheet Gone
+noted
+== the table's sheet copied
+base Noted
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull
+noted
+copy-sheet Copy
+noted
+== the copy deleted
+base Noted
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull
+noted
+copy-sheet Copy
+noted
+delete-sheet Copy
+noted
+== the range's sheet copied
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull as=range
+copy-sheet Copy
+== a connection deleted that fills a table
+rows Pull "A=number" "{1}"
+fill B3 Pull
+connection-delete Verbindung

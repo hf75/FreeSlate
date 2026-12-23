@@ -61,7 +61,7 @@ static class Dxfn
     /// borders', 13 the font's) and its gradient take the place of the indexed ones.
     /// </summary>
     public static string Markup(byte[] data, XlsxStyles styles, Func<string, int>? formatIds = null,
-        IReadOnlyDictionary<int, XlsColor>? colors = null, XlsGradient? gradient = null)
+        IReadOnlyDictionary<int, XlsColor>? colors = null, XlsGradient? gradient = null, int scheme = 0)
     {
         var markup = new StringBuilder("<dxf>");
         if (data.Length < 6)
@@ -97,14 +97,14 @@ static class Dxfn
                 if (!Has(19) && at + 2 <= data.Length)
                 {
                     var id = data[at + 1];
-                    var code = Culture.EnUS.Words.BuiltIn.TryGetValue(id, out var builtIn) ? builtIn : "General";
+                    var code = Culture.EnUS.Words.BuiltIn.TryGetValue(FormatPlaces.Number(id), out var builtIn) ? builtIn : "General";
                     number = $"<numFmt numFmtId=\"{id}\" formatCode=\"{XmlOut.Escape(code, attribute: true)}\"/>";
                 }
                 at += 2;
             }
         }
         if (Has(26) && at + 118 <= data.Length)
-            Font(markup, span.Slice(at, 118), Full(colors, 13));
+            Font(markup, span.Slice(at, 118), Full(colors, 13), scheme);
         if (Has(26))
             at += 118;
         if (number != null)
@@ -153,6 +153,16 @@ static class Dxfn
             Side(sides, "right", !Has(11), (int)((first >> 4) & 0x0F), (int)((first >> 23) & 0x7F), Full(colors, 10));
             Side(sides, "top", !Has(12), (int)((first >> 8) & 0x0F), (int)(second & 0x7F), Full(colors, 7));
             Side(sides, "bottom", !Has(13), (int)((first >> 12) & 0x0F), (int)((second >> 7) & 0x7F), Full(colors, 8));
+            // The lines across the cell, which formats of tables can have.
+            if (!Has(14) || !Has(15))
+            {
+                if (!Has(15))
+                    sides.Insert("<border".Length, (first & 1u << 31) != 0 ? " diagonalUp=\"1\"" : " diagonalUp=\"0\"");
+                if (!Has(14))
+                    sides.Insert("<border".Length, (first & 1u << 30) != 0 ? " diagonalDown=\"1\"" : " diagonalDown=\"0\"");
+                if ((second >> 21 & 0x0F) != 0)
+                    Side(sides, "diagonal", true, (int)(second >> 21 & 0x0F), (int)(second >> 14 & 0x7F), Full(colors, 11));
+            }
             border = sides.Append("</border>").ToString();
             at += 8;
         }
@@ -230,8 +240,11 @@ static class Dxfn
         markup.Append("</").Append(element).Append('>');
     }
 
+    /// <summary>The bits of a font's style that stand behind bold and italic, in the order of the markup; the format names only the first ([MS-XLS] 2.5.247 Stxp, Ts).</summary>
+    static readonly (uint Bit, string Element)[] Styles = [(0x80, "strike"), (0x20, "condense"), (0x40, "extend"), (0x08, "outline"), (0x10, "shadow")];
+
     /// <summary>The font of a DXFN ([MS-XLS] 2.5.93 DXFFntD): what it sets of the style, weight, underline, position and color.</summary>
-    static void Font(StringBuilder markup, ReadOnlySpan<byte> font, XlsColor? full)
+    static void Font(StringBuilder markup, ReadOnlySpan<byte> font, XlsColor? full, int scheme)
     {
         // The name (64 bytes), then Stxp: height (4), style (4), weight (2), position (2), underline (1), family, charset, unused.
         var height = BinaryPrimitives.ReadInt32LittleEndian(font[64..]);
@@ -249,8 +262,11 @@ static class Dxfn
             inner.Append(weight >= 700 ? "<b/>" : "<b val=\"0\"/>");
         if ((styleNinch & 2) == 0)
             inner.Append((style & 2) != 0 ? "<i/>" : "<i val=\"0\"/>");
-        if ((styleNinch & 0x80) == 0)
-            inner.Append((style & 0x80) != 0 ? "<strike/>" : "<strike val=\"0\"/>");
+        foreach (var (bit, element) in Styles)
+        {
+            if ((styleNinch & bit) == 0)
+                inner.Append('<').Append(element).Append((style & bit) != 0 ? "/>" : " val=\"0\"/>");
+        }
         if (!underlineNinch && underline != 0xFF)
         {
             switch (underline)
@@ -272,12 +288,28 @@ static class Dxfn
                     break;
             }
         }
-        if (!scriptNinch && script is 1 or 2)
-            inner.Append("<vertAlign val=\"").Append(script == 1 ? "superscript" : "subscript").Append("\"/>");
+        if (!scriptNinch && script <= 2)
+            inner.Append("<vertAlign val=\"").Append(script switch { 1 => "superscript", 2 => "subscript", _ => "baseline" }).Append("\"/>");
         if (height > 0)
             inner.Append("<sz val=\"").Append((height / 20.0).ToString(CultureInfo.InvariantCulture)).Append("\"/>");
-        if (color != -1 && color != 0x7FFF)
+        if (color == 0x7FFF)
+            inner.Append("<color auto=\"1\"/>");
+        else if (color != -1)
             Color(inner, "color", color, full);
+        // Excel's own rules never set the face, formats of tables and rules of other programs do.
+        var named = font[0] is > 0 and < 32;
+        if (font[0] is var length && named)
+        {
+            var name = BiffRecord.Over(font[..64].ToArray(), 1).XLUnicodeStringNoCch(length);
+            inner.Append("<name val=\"").Append(XmlOut.Escape(Strings.XString.Encode(name), attribute: true)).Append("\"/>");
+            if (font[77] != 0)
+                inner.Append("<family val=\"").Append(font[77]).Append("\"/>");
+            if (font[78] != 0)
+                inner.Append("<charset val=\"").Append(font[78]).Append("\"/>");
+        }
+        // A face that is none of the theme's Excel marks as such.
+        if (named || scheme is 1 or 2)
+            inner.Append("<scheme val=\"").Append(scheme switch { 1 => "major", 2 => "minor", _ => "none" }).Append("\"/>");
         if (inner.Length > 0)
             markup.Append("<font>").Append(inner).Append("</font>");
     }

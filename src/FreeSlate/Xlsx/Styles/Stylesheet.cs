@@ -176,11 +176,13 @@ public sealed partial class Stylesheet
             }
         }
         foreach (var font in Children(root, "fonts", "font"))
-            sheet.fonts.Add(sheet.ReadFont(font));
+            sheet.fonts.Add(sheet.ReadFont(font, sheet.fonts.Count > 0 ? sheet.fonts[0] : null));
+        // The first fill is none, the second a pattern of grey dots, and the first border has no lines, whatever the file
+        // says of them: so Excel takes them (measured with red ones, which no cell shows).
         foreach (var fill in Children(root, "fills", "fill"))
-            sheet.fills.Add(ReadFill(fill));
+            sheet.fills.Add(sheet.fills.Count switch { 0 => new CellFill(), 1 => new CellFill { Pattern = FillPattern.Gray125 }, _ => ReadFill(fill) });
         foreach (var border in Children(root, "borders", "border"))
-            sheet.borders.Add(ReadBorder(border));
+            sheet.borders.Add(sheet.borders.Count == 0 ? new CellBorder() : ReadBorder(border));
         foreach (var format in Children(root, "cellStyleXfs", "xf"))
         {
             sheet.namedFormats.Add(sheet.ReadFormat(format, named: true));
@@ -214,6 +216,9 @@ public sealed partial class Stylesheet
         if (Child(root, "tableStyles") is { } tableStyles)
             (sheet.DefaultTableStyle, sheet.DefaultPivotStyle) = ((string?)tableStyles.Attribute("defaultTableStyle"), (string?)tableStyles.Attribute("defaultPivotStyle"));
         sheet.ReadSlicerStyles(root);
+        // The name of a slicer's style stands among them too: that one is changed as what it is.
+        foreach (var style in sheet.tableStyles)
+            style.Owner = sheet.IsSlicerStyle(style.Name) ? null : sheet;
         // The workbook's own palette: its colors in the order of their numbers.
         if (Child(Child(root, "colors"), "indexedColors") is { } palette)
         {
@@ -263,8 +268,9 @@ public sealed partial class Stylesheet
 
     static XElement? Child(XElement? parent, string name) => parent?.Elements().FirstOrDefault(e => e.Name.LocalName == name);
 
+    /// <summary>The entries of a list; of one written in several ways for different programs, the way for those that know no other.</summary>
     static IEnumerable<XElement> Children(XElement root, string list, string item) =>
-        Child(root, list)?.Elements().Where(e => e.Name.LocalName == item) ?? [];
+        (Child(root, list)?.Elements() ?? []).SelectMany(e => e.Name.LocalName == "AlternateContent" ? Child(e, "Fallback")?.Elements() ?? [] : [e]).Where(e => e.Name.LocalName == item);
 
     static int? Int(XElement? element, string attribute) =>
         int.TryParse((string?)element?.Attribute(attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
@@ -306,11 +312,12 @@ public sealed partial class Stylesheet
     /// A font. One of the theme (scheme) has the name the theme gives for Latin text, whatever name the file wrote
     /// beside it: that is the font Excel shows, and the name beside it is what the writer's language made of the theme.
     /// </summary>
-    CellFont ReadFont(XElement font) => new()
+    /// <param name="first">The workbook's first font, whose name and size a font has that says none (measured).</param>
+    CellFont ReadFont(XElement font, CellFont? first = null) => new()
     {
         Name = ((string?)Child(font, "scheme")?.Attribute("val") switch { "major" => MajorFont, "minor" => MinorFont, _ => null })
-               ?? (string?)Child(font, "name")?.Attribute("val") ?? "Calibri",
-        Size = Number(Child(font, "sz"), "val") ?? 11,
+               ?? (string?)Child(font, "name")?.Attribute("val") ?? first?.Name ?? "Calibri",
+        Size = Number(Child(font, "sz"), "val") ?? first?.Size ?? 11,
         Bold = On(Child(font, "b")),
         Italic = On(Child(font, "i")),
         Strike = On(Child(font, "strike")),
@@ -457,6 +464,12 @@ public sealed partial class Stylesheet
             Border = Child(format, "border") is { } border ? ReadBorder(border) : null,
             Alignment = ReadAlignment(Child(format, "alignment")),
             Protection = ReadProtection(Child(format, "protection")),
+            Scheme = Child(font, "scheme") == null ? null : ReadFont(font!).Scheme,
+            VerticalAlign = Child(font, "vertAlign") == null ? null : ReadFont(font!).VerticalAlign,
+            NamesPattern = Child(Child(format, "fill"), "patternFill")?.Attribute("patternType") != null,
+            Lines = Lines(Child(format, "border")),
+            EachCell = (string?)Child(format, "border")?.Attribute("outline") is "0" or "false",
+            Rest = Named(Child(format, "alignment"), Child(format, "protection")),
         };
 
         bool? Said(string name) => Child(font, name) is { } flag ? On(flag) : null;

@@ -171,7 +171,8 @@ sealed class PrintSettings
                         "portrait" => false,
                         _ => chart,
                     };
-                    Scale = Math.Clamp((int)(Number(reader.GetAttribute("scale")) ?? 100), 10, 400);
+                    // A scale of 0, as files of other programs have, prints like 100 (measured: sheets of 11 points).
+                    Scale = (int)(Number(reader.GetAttribute("scale")) ?? 100) is var scale and not 0 ? Math.Clamp(scale, 10, 400) : 100;
                     FitWidth = Math.Max(0, (int)(Number(reader.GetAttribute("fitToWidth")) ?? 1));
                     FitHeight = Math.Max(0, (int)(Number(reader.GetAttribute("fitToHeight")) ?? 1));
                     OverThenDown = reader.GetAttribute("pageOrder") == "overThenDown";

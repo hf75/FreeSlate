@@ -12,7 +12,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// Excel 16, XlsxCheck edits own/tabs…). What stands in a table's part is changed there and read again; the formulas of
 /// the workbook follow before that, while the table is still the one they name.
 /// </summary>
-static class TableEditor
+static partial class TableEditor
 {
     /// <summary>The functions of the totals row as files name them, by <see cref="TotalsFunction"/>.</summary>
     internal static readonly string[] FunctionWords = ["none", "sum", "average", "count", "countNums", "min", "max", "stdDev", "var", "custom"];
@@ -65,14 +65,18 @@ static class TableEditor
     /// Gives a column a name; one that has it already gets a number behind it (measured: Price typed over Qty makes the
     /// column Price of before Price2).
     /// </summary>
-    static void Rename(Table table, int index, string name)
+    static void Rename(Table table, int index, string name) => Rename(table, new Dictionary<int, string> { [index] = name });
+
+    /// <summary>The same for several columns, by their places.</summary>
+    static void Rename(Table table, Dictionary<int, string> given)
     {
         var columns = table.Columns;
-        var names = new Dictionary<int, string> { [index] = name };
+        var names = new Dictionary<int, string>(given);
+        var taken = given.Values.ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < columns.Count; i++)
         {
-            if (i != index && string.Equals(columns[i].Name, name, StringComparison.OrdinalIgnoreCase))
-                names[i] = RangeTables.Unique(columns[i].Name, columns.Where((_, k) => k != index && k != i).Select(c => c.Name).Append(name).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            if (!given.ContainsKey(i) && taken.Contains(columns[i].Name))
+                names[i] = RangeTables.Unique(columns[i].Name, columns.Where((_, k) => k != i && !given.ContainsKey(k)).Select(c => c.Name).Concat(names.Values).ToHashSet(StringComparer.OrdinalIgnoreCase));
         }
         var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (i, to) in names)
@@ -160,7 +164,7 @@ static class TableEditor
             }
             else
                 HideTotals(table);
-            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(made.LastRow, kept.Column));
+            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(made.LastRow, kept.Column), objects: false);
             var added = Take(table, made with { LastRow = last });
             TakeTotals(table, added);
         }
@@ -172,9 +176,9 @@ static class TableEditor
                 throw new InvalidOperationException(Refusals.OffSheet);
             HideTotals(table);
             var added = Take(table, made with { LastRow = last }, marks: false);
-            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(aside, kept.Column));
-            RangeEditor.Move(sheet, kept with { Row = last + 1, LastRow = was - 1 }, sheet, new CellRef(last + 2, kept.Column));
-            RangeEditor.Move(sheet, kept with { Row = aside, LastRow = aside }, sheet, new CellRef(last + 1, kept.Column));
+            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(aside, kept.Column), objects: false);
+            RangeEditor.Move(sheet, kept with { Row = last + 1, LastRow = was - 1 }, sheet, new CellRef(last + 2, kept.Column), objects: false);
+            RangeEditor.Move(sheet, kept with { Row = aside, LastRow = aside }, sheet, new CellRef(last + 1, kept.Column), objects: false);
             TakeTotals(table, added);
         }
         Done(sheet);
@@ -210,8 +214,10 @@ static class TableEditor
     /// (<see cref="RowStretch"/>), columns come and go, new rows are filled with the formulas of the calculated columns.
     /// </summary>
     /// <param name="marks">Whether formats by condition and validations follow the rows too, or stay with their cells.</param>
+    /// <param name="singles">Whether those of a single cell do so as well.</param>
+    /// <param name="conditioned">The last row formats by condition follow to, where that is not the last one of the data.</param>
     /// <returns>The places of the columns that are new.</returns>
-    static List<int> Take(Table table, RangeRef made, bool marks = true)
+    static List<int> Take(Table table, RangeRef made, bool marks = true, bool singles = false, int? conditioned = null)
     {
         var (sheet, book) = (table.Sheet, table.Sheet.Workbook);
         var (old, headers, totals) = (table.Range, table.HeaderRows, table.TotalsRows);
@@ -225,7 +231,7 @@ static class TableEditor
         {
             // Ranges in the columns the table had; where it has fewer from now on, in those it keeps (measured).
             var (from, to) = made.Columns < old.Columns ? (kept.Column, kept.LastColumn) : (old.Column, old.LastColumn);
-            var stretch = new RowStretch(sheet, from, to) { First = first, Header = old.Row, Last = last, NewFirst = first, NewLast = newLast, Marks = marks };
+            var stretch = new RowStretch(sheet, from, to) { First = first, Header = old.Row, Last = last, NewFirst = first, NewLast = newLast, Marks = marks, Singles = singles, Conditioned = conditioned };
             Follow(table, stretch, lost.Count > 0 ? TableEdits.Lost(book, [], new Dictionary<Table, HashSet<string>> { [table] = lost }) : null);
         }
         RangeEditor.Unmerge(sheet, made.Intersects);
@@ -294,6 +300,7 @@ static class TableEditor
             if (before[i].Formula is { } formula && column >= made.Column && column <= made.LastColumn)
                 Fill(sheet, new Formula(formula, first, column), before[i].Dynamic, last + 1, newLast, empty: true);
         }
+        TableLooks.Rows(table, last + 1, newLast);
         // Rows a filter hid that are none of the table's any more are shown, and so is what a column's filter hid that is gone.
         if (filtered)
         {
@@ -416,6 +423,7 @@ static class TableEditor
         if (at > first && at <= last)
         {
             CellEditor.Apply(new LineEdit(sheet, true, true, at, 1, range.Column, range.LastColumn) { Within = true });
+            TableLooks.Rows(table, at, at);
             return at;
         }
         if (at == first)
@@ -425,6 +433,7 @@ static class TableEditor
             if (table.HeaderRows == 0)
                 TakeAbove(table, range with { LastRow = range.LastRow + 1 });
             Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first + 1, Header = first + 1, Last = last + 1, NewFirst = first, NewLast = last + 1 }, null);
+            TableLooks.Rows(table, at, at);
             Done(sheet);
             return at;
         }
@@ -464,6 +473,7 @@ static class TableEditor
             Take(table, range with { LastRow = line.LastRow });
         else
             Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first, Header = range.Row, Last = last, NewFirst = first, NewLast = line.LastRow }, null);
+        TableLooks.Rows(table, at, line.LastRow);
         Done(sheet);
     }
 
@@ -544,6 +554,7 @@ static class TableEditor
         SheetMarkup.Extend(sheet, line with { Column = from, LastColumn = from }, line, false, SheetMarkup.Kinds.Conditions | SheetMarkup.Kinds.Validations, holding);
         if (place == 0 || place == count)
             Take(table, range with { LastColumn = range.LastColumn + 1 });
+        TableLooks.Column(table, place);
         var made = table.Columns[place];
         if (!string.IsNullOrEmpty(name))
             Rename(table, place, RangeTables.Unique(name, table.Columns.Where(c => c != made).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase)));
@@ -596,6 +607,7 @@ static class TableEditor
         });
         for (var i = 0; i < table.Columns.Count; i++)
             Head(table, i, table.Columns[i].Name);
+        TableLooks.Headers(table);
         Done(sheet);
     }
 
@@ -647,6 +659,7 @@ static class TableEditor
             FirstTotals(table);
         for (var i = 0; i < table.Columns.Count; i++)
             WriteTotal(table, i);
+        TableLooks.Totals(table);
         Done(sheet);
     }
 
@@ -687,7 +700,10 @@ static class TableEditor
         }
         Change(table, root => Say(Columns(root)[column.Index], function, label, formula));
         if (table.TotalsRows > 0)
+        {
             WriteTotal(table, column.Index);
+            TableLooks.Total(table, column.Index);
+        }
         Done(table.Sheet);
     }
 
@@ -886,6 +902,25 @@ static class TableEditor
         Done(sheet);
     }
 
+    /// <summary>
+    /// Takes the tables away all of whose cells are cleared of what they hold, header and totals among them, as the Delete key
+    /// does: what names them is #REF! (measured with ClearContents and Clear; a table that keeps its totals stays one).
+    /// </summary>
+    public static void Emptied(Worksheet sheet, RangeRef range)
+    {
+        var book = sheet.Workbook;
+        var gone = book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && range.Contains(t.Range)).ToHashSet();
+        if (gone.Count == 0)
+            return;
+        foreach (var table in gone)
+        {
+            if (Filtering.Range(table) != null)
+                Filtering.Remove(table);
+        }
+        Follow(gone.First(), null, TableEdits.Lost(book, gone, []));
+        RangeTables.Remove(book, gone);
+    }
+
     // ---------------------------------------------------------------- what is written and typed
 
     /// <summary>
@@ -1068,11 +1103,11 @@ static class TableEditor
         return Refusals.Protection(table.Sheet) == null ? table.Sheet.Workbook : throw new InvalidOperationException(Refusals.Protected);
     }
 
-    static List<XElement> Columns(XElement root) =>
+    internal static List<XElement> Columns(XElement root) =>
         [.. root.Element(root.Name.Namespace + "tableColumns")?.Elements(root.Name.Namespace + "tableColumn") ?? throw new InvalidOperationException("The table has no columns.")];
 
     /// <summary>Changes the table's part; the table is what it says from then on.</summary>
-    static void Change(Table table, Action<XElement> change)
+    internal static void Change(Table table, Action<XElement> change)
     {
         var book = table.Sheet.Workbook;
         var document = book.Package.ReadXml(table.Part);

@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -81,6 +82,7 @@ static partial class RangeEditor
         var pieces = Pieces(sheet, range, down, right);
         var notes = CommentEdits.Notes(sheet, range);
         var sparklines = RangeSparklines.Of(sheet, range);
+        var objects = ObjectCopies.Of(sheet, range);
 
         Overwrite(target, placed, CellClear.All, erase: true);
         Put(target, cells, formats);
@@ -89,6 +91,7 @@ static partial class RangeEditor
         AddPieces(target, pieces);
         CommentEdits.Copy(sheet, target, notes, down, right);
         RangeSparklines.Copy(sheet, target, sparklines, down, right);
+        ObjectCopies.Put(target, objects, down, right);
         if (landing)
             TableEditor.Grow(target, placed, right: false);
         RangeTables.Settle(book, null, (target, placed), []);
@@ -212,7 +215,8 @@ static partial class RangeEditor
 
     // ---------------------------------------------------------------- move
 
-    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination)
+    /// <param name="objects">Whether the pictures, shapes and controls over the cells go along.</param>
+    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination, bool objects = true)
     {
         var book = sheet.Workbook;
         var to = Place(range, destination);
@@ -243,11 +247,13 @@ static partial class RangeEditor
         var pieces = away ? Pieces(sheet, range, edit.Down, edit.Right) : [];
         var notes = away ? CommentEdits.Notes(sheet, range) : [];
         var sparklines = away ? RangeSparklines.Of(sheet, range) : [];
+        var filled = away ? book.QueryTableParts.Within(sheet, range) : [];
 
         // Cells that leave their table keep its looks where all of them come from it (measured).
         if (book.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range != range && t.Range.Contains(range) && !(ReferenceEquals(sheet, target) && t.Range.Intersects(edit.Destination))))
             TableEditor.OwnLooks(sheet, range, alone: true);
 
+        Objects.LinkedTexts.Keep(book);
         var rewriter = new ReferenceRewriter(book, edit) { Tables = gone.Count > 0 ? RangeTables.Gone(book, gone) : null };
         foreach (var each in book.Sheets)
         {
@@ -266,6 +272,7 @@ static partial class RangeEditor
             AddMerges(target, merges);
             AddLinks(sheet, target, links, edit.Down, edit.Right);
             AddPieces(target, pieces);
+            book.QueryTableParts.Moved(filled, target);
         }
         if (gone.Count > 0)
         {
@@ -275,11 +282,14 @@ static partial class RangeEditor
         else
             MoveTables(edit, tables, rewriter);
         RangeTables.Settle(book, (sheet, range), (target, edit.Destination), tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
-        MoveDrawings(edit);
         CommentEdits.Rewrite(edit);
         CommentEdits.Copy(sheet, target, notes, edit.Down, edit.Right, moved: true);
         RangeSparklines.Move(sheet, target, sparklines, edit.Down, edit.Right, rewriter);
+        // What objects name follows the cells before the objects do: a reference without a sheet that is not to a cell
+        // moved goes on without one on the other sheet (measured).
         ChartEdits.Rewrite(book, rewriter);
+        if (objects)
+            MoveDrawings(edit);
         PivotEdits.Rewrite(edit);
         XmlData.XmlBindings.Rewrite(edit);
         Sorting.NamedViewPart.Rewrite(edit);
@@ -390,69 +400,13 @@ static partial class RangeEditor
         book.TablesChanged();
     }
 
-    /// <summary>
-    /// Drawings anchored to cells that lie in the block go with it on its sheet (measured: a shape from B12 to D16
-    /// moves with B12:D16; a shape of fixed place stays).
-    /// </summary>
+    /// <summary>The objects that lie in the block go with it, to another sheet too (see ObjectCopies.Along).</summary>
     static void MoveDrawings(BlockMove edit)
     {
-        var sheet = edit.Sheet;
-        if (!edit.OnItsSheet || sheet.Part == null)
-            return;
-        var package = sheet.Workbook.Package;
-        foreach (var relationship in package.Relationships(sheet.Part).Where(r => r.Is("drawing") && !r.External && package.Exists(r.Target)).ToList())
-        {
-            var document = package.ReadXml(relationship.Target);
-            var changed = false;
-            foreach (var anchor in document.Root!.Elements().Where(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor"))
-            {
-                if ((string?)anchor.Attribute("editAs") == "absolute")
-                    continue;
-                var from = anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "from");
-                var to = anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "to");
-                if (from == null || Marker(from) is not var (fromRow, fromColumn, _, _))
-                    continue;
-                var (lastRow, lastColumn) = (fromRow, fromColumn);
-                if (to != null)
-                {
-                    if (Marker(to) is not var (toRow, toColumn, rowOffset, columnOffset))
-                        continue;
-                    // A shape that ends at a cell's very edge does not reach into it.
-                    (lastRow, lastColumn) = (rowOffset == 0 && toRow > fromRow ? toRow - 1 : toRow, columnOffset == 0 && toColumn > fromColumn ? toColumn - 1 : toColumn);
-                }
-                if (!edit.Block.Contains(fromRow, fromColumn) || !edit.Block.Contains(lastRow, lastColumn))
-                    continue;
-                foreach (var marker in new[] { from, to })
-                {
-                    if (marker == null)
-                        continue;
-                    Shift(marker, "row", edit.Down);
-                    Shift(marker, "col", edit.Right);
-                }
-                changed = true;
-            }
-            if (changed)
-                package.Replace(relationship.Target, PackageParts.Bytes(document));
-        }
-
-        static (int Row, int Column, long RowOffset, long ColumnOffset)? Marker(XElement marker)
-        {
-            var values = marker.Elements().ToDictionary(e => e.Name.LocalName, e => e.Value.Trim());
-            return values.TryGetValue("row", out var row) && values.TryGetValue("col", out var column)
-                && int.TryParse(row, NumberStyles.Integer, CultureInfo.InvariantCulture, out var r) && int.TryParse(column, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c)
-                ? (r, c, Long(values.GetValueOrDefault("rowOff")), Long(values.GetValueOrDefault("colOff")))
-                : null;
-        }
-
-        static long Long(string? text) => long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : 0;
-
-        static void Shift(XElement marker, string name, int by)
-        {
-            if (by == 0 || marker.Elements().FirstOrDefault(e => e.Name.LocalName == name) is not { } element
-                || !int.TryParse(element.Value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-                return;
-            element.Value = (value + by).ToString(CultureInfo.InvariantCulture);
-        }
+        if (edit.OnItsSheet)
+            ObjectCopies.Move(edit.Sheet, edit.Block, edit.Down, edit.Right);
+        else
+            ObjectCopies.Move(edit.Sheet, edit.Block, edit.Target, edit.Down, edit.Right);
     }
 
     // ---------------------------------------------------------------- clear
@@ -461,8 +415,20 @@ static partial class RangeEditor
     {
         Ready(sheet);
         Locked(sheet, range);
-        Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
+        // Pivot tables all of whose cells are cleared of their contents, their filters among them, are taken away.
+        var reports = what == CellClear.Formats ? [] : sheet.PivotTables.Where(t => range.Contains(t.TableRange)).ToList();
+        Refuse(sheet, range, merges: true, contents: what != CellClear.Formats, reports);
+        if (what != CellClear.Formats)
+            TableEditor.Emptied(sheet, range);
+        reports.ForEach(r => r.Remove());
         Overwrite(sheet, range, what);
+        if (what == CellClear.Contents)
+            sheet.Workbook.QueryTableParts.Emptied(sheet, range);
+        else
+        {
+            TableEditor.Formatted(sheet, range, null);
+            Pivot.PivotFormats.Cleared(sheet, range);
+        }
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);
@@ -515,6 +481,7 @@ static partial class RangeEditor
         };
         if (kinds != 0)
         {
+            Pivot.PivotConditions.Cleared(sheet, range);
             var edit = new Overwrite(sheet, range);
             SheetMarkup.Rewrite(sheet, edit, new ReferenceRewriter(sheet.Workbook, edit), kinds);
             if (all && notes)
@@ -608,6 +575,7 @@ static partial class RangeEditor
             cells.Ensure(r, c).Style = 0;
         Relined(sheet, range.Row, range.LastRow);
         sheet.Round(range);
+        TableLooks.Formatted(sheet, range);
     }
 
     /// <summary>The cells of a range the sheet does not have whose row or column gives them a format, with it; of a whole column the rows of a format alone.</summary>
@@ -750,6 +718,7 @@ static partial class RangeEditor
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
         sheet.Load();
+        sheet.Hold();
     }
 
     /// <summary>Locked cells of a protected sheet cannot be changed.</summary>
@@ -761,9 +730,10 @@ static partial class RangeEditor
 
     /// <summary>
     /// What cannot be taken from cells in part: a merged range, and of their contents an array formula or a data table;
-    /// nor can cells of a pivot table.
+    /// nor can cells of a pivot table, or those of its filters.
     /// </summary>
-    internal static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents)
+    /// <param name="whole">The pivot tables that are taken as a whole.</param>
+    internal static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents, List<Pivot.PivotTable>? whole = null)
     {
         if (merges && Merges(sheet).Any(m => Partly(range, m)))
             throw new InvalidOperationException(Refusals.Merged);
@@ -779,8 +749,11 @@ static partial class RangeEditor
             if (Partly(range, table.Range))
                 throw new InvalidOperationException(Refusals.DataTable);
         }
-        if (Refusals.PivotTables(sheet).Any(range.Intersects))
-            throw new InvalidOperationException(Refusals.Pivot);
+        foreach (var report in sheet.PivotTables)
+        {
+            if (whole?.Contains(report) != true && (range.Intersects(report.Location) || report.FilterCells.Any(range.Intersects)))
+                throw new InvalidOperationException(Refusals.Pivot);
+        }
     }
 
     /// <summary>Whether a range takes some cells of another and not all of them.</summary>
@@ -955,14 +928,12 @@ static partial class RangeEditor
         var groups = new List<(string Key, XElement Entry, string Kind, ParsedFormula?[] Trees, string?[] Formulas, List<RangeRef> Ranges)>();
         List<string>? differential = null;
         var count = 0;
-        foreach (var section in sheet.Sections.Where(s => s.Name is "conditionalFormatting" or "dataValidations" && s.Markup != null))
+        foreach (var section in sheet.Sections.Where(s => s.Name is "conditionalFormatting" or "dataValidations" or "extLst" && s.Markup != null))
         {
-            if (SheetMarkup.Parse(section.Markup!) is not { } element)
-                continue;
-            var conditions = section.Name == "conditionalFormatting";
-            foreach (var whole in conditions ? [element] : element.Elements().Where(e => e.Name.LocalName == "dataValidation").ToList())
+            foreach (var (whole, kind) in Ruled(section))
             {
-                if ((string?)whole.Attribute("sqref") is not { } text || !RangeRef.TryParseList(text, out var ranges) || ranges.Count == 0)
+                var conditions = kind is "conditionalFormatting" or NewerConditions;
+                if (Where(whole) is not { } text || !RangeRef.TryParseList(text, out var ranges) || ranges.Count == 0)
                     continue;
                 var parts = ranges.Select(r => r.Intersect(range)).OfType<RangeRef>().ToList();
                 if (parts.Count == 0)
@@ -980,7 +951,7 @@ static partial class RangeEditor
                     var formulas = FormulaTexts(entry, conditions);
                     var (top, left) = (ranges.Min(r => r.Row), ranges.Min(r => r.Column));
                     var parsed = formulas.Select(f => f is { Length: > 0 } ? FormulaParser.TryParse(f, top, left) : null).ToArray();
-                    var signature = section.Name + "\u0002" + Signature(entry, conditions, differential);
+                    var signature = kind + "\u0002" + Signature(entry, conditions, differential);
                     if (conditions && entry.Elements().Any(e => e.Name.LocalName == "cfRule" && (string?)e.Attribute("type") is "colorScale" or "dataBar" or "iconSet"))
                         signature += "\u0002" + count.ToString(CultureInfo.InvariantCulture);
                     foreach (var part in parts)
@@ -989,7 +960,7 @@ static partial class RangeEditor
                         var key = signature + "\u0002" + string.Join("\u0001", trees.Select((t, i) => t == null ? formulas[i] ?? "" : FormulaWriter.Write(t, 0, 0)));
                         var group = groups.FindIndex(g => g.Key == key);
                         if (group < 0)
-                            groups.Add((key, entry, section.Name, trees, formulas, [.. places(part)]));
+                            groups.Add((key, entry, kind, trees, formulas, [.. places(part)]));
                         else
                             groups[group].Ranges.AddRange(places(part));
                     }
@@ -1050,15 +1021,16 @@ static partial class RangeEditor
         }
         if (conditions)
         {
-            foreach (var holder in SheetMarkup.Formulas(copy))
+            foreach (var holder in RuleFormulas(copy))
                 holder.Set("");
         }
+        Unplaced(copy);
         return copy.ToString(SaveOptions.DisableFormatting);
     }
 
     /// <summary>The formulas of a format by condition (its rules' formulas and thresholds) or of a validation, in order.</summary>
     static string?[] FormulaTexts(XElement entry, bool conditions) => conditions
-        ? SheetMarkup.Formulas(entry).Select(h => (string?)h.Text).ToArray()
+        ? RuleFormulas(entry).Select(h => (string?)h.Text).ToArray()
         : [Child(entry, "formula1")?.Value, Child(entry, "formula2")?.Value];
 
     static XElement? Child(XElement element, string name) => element.Elements().FirstOrDefault(e => e.Name.LocalName == name);
@@ -1073,15 +1045,13 @@ static partial class RangeEditor
     {
         if (pieces.Count == 0 || sheet.Workbook.Refuses)
             return;
-        var priority = sheet.Sections.Where(s => s.Name == "conditionalFormatting" && s.Markup != null)
-            .Select(s => SheetMarkup.Parse(s.Markup!)).OfType<XElement>()
-            .SelectMany(e => e.Elements().Where(r => r.Name.LocalName == "cfRule"))
-            .Select(r => int.TryParse((string?)r.Attribute("priority"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var p) ? p : 0)
-            .DefaultIfEmpty(0).Max();
+        var priority = sheet.Priorities().DefaultIfEmpty(0).Max();
         foreach (var piece in pieces.Where(p => p.Kind == "conditionalFormatting"))
         {
             var made = new XElement(piece.Element);
             made.SetAttributeValue("sqref", SheetMarkup.Sqref(piece.Ranges));
+            // Cells copied from a pivot table are cells of the sheet.
+            made.SetAttributeValue("pivot", null);
             var holders = SheetMarkup.Formulas(made);
             for (var i = 0; i < holders.Count && i < piece.Formulas.Length; i++)
             {
@@ -1091,38 +1061,43 @@ static partial class RangeEditor
             foreach (var rule in made.Elements().Where(r => r.Name.LocalName == "cfRule"))
             {
                 rule.SetAttributeValue("priority", ++priority);
-                // A newer kind's part of the rule (a data bar's) lives in the sheet's extensions with the ranges it had.
-                rule.Elements().Where(e => e.Name.LocalName == "extLst").Remove();
+                // A newer kind's part of the rule (a data bar's) lives in the sheet's extensions.
+                CopyNewer(sheet, rule, pieces);
             }
             Insert(sheet, "conditionalFormatting", made.ToString(SaveOptions.DisableFormatting));
         }
+        AddNewer(sheet, pieces, ref priority);
         var validations = pieces.Where(p => p.Kind == "dataValidations").ToList();
         if (validations.Count == 0)
             return;
         var (section, element) = Section(sheet, "dataValidations");
         foreach (var piece in validations)
-        {
-            var made = new XElement(piece.Element);
-            made.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
-            var alike = element.Elements().Where(e => e.Name.LocalName == "dataValidation").FirstOrDefault(e => Alike(e, made, piece));
-            if (alike == null)
-            {
-                made.SetAttributeValue("sqref", SheetMarkup.Sqref(piece.Ranges));
-                SetFormulas(made, piece.Formulas);
-                element.Add(made);
-                continue;
-            }
-            // Joined: the formulas are written for the first cell of all the ranges.
-            RangeRef.TryParseList((string?)alike.Attribute("sqref") ?? "", out var had);
-            var (top, left) = (had!.Min(r => r.Row), had!.Min(r => r.Column));
-            var trees = FormulaTexts(alike, false).Select(f => f is { Length: > 0 } ? FormulaParser.TryParse(f, top, left) : null).ToArray();
-            // A rule given to more cells names them beside those it has, column by column (measured: A1:A3 A4:A5 B1:B3).
-            var all = given ? had!.Concat(piece.Ranges).OrderBy(r => r.Column).ThenBy(r => r.Row).ToList() : Blocks.Merge(had!.Concat(piece.Ranges).ToList());
-            var (newTop, newLeft) = (all.Min(r => r.Row), all.Min(r => r.Column));
-            alike.SetAttributeValue("sqref", SheetMarkup.Sqref(all));
-            SetFormulas(alike, trees.Select((t, i) => t == null ? null : FormulaWriter.Write(t, newTop, newLeft)).ToArray());
-        }
+            Join(element, piece, given);
         Write(sheet, section, element, "dataValidation");
+    }
+
+    /// <summary>Puts a validation into a list of the sheet's: into the one that reads alike, or behind them all.</summary>
+    static void Join(XElement list, Piece piece, bool given)
+    {
+        var made = new XElement(piece.Element);
+        made.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
+        var alike = list.Elements().Where(e => e.Name.LocalName == "dataValidation").FirstOrDefault(e => Alike(e, made, piece));
+        if (alike == null)
+        {
+            SetWhere(made, piece.Ranges);
+            SetFormulas(made, piece.Formulas);
+            list.Add(made);
+            return;
+        }
+        // Joined: the formulas are written for the first cell of all the ranges.
+        RangeRef.TryParseList(Where(alike) ?? "", out var had);
+        var (top, left) = (had!.Min(r => r.Row), had!.Min(r => r.Column));
+        var trees = FormulaTexts(alike, false).Select(f => f is { Length: > 0 } ? FormulaParser.TryParse(f, top, left) : null).ToArray();
+        // A rule given to more cells names them beside those it has, column by column (measured: A1:A3 A4:A5 B1:B3).
+        var all = given ? had!.Concat(piece.Ranges).OrderBy(r => r.Column).ThenBy(r => r.Row).ToList() : Blocks.Merge(had!.Concat(piece.Ranges).ToList());
+        var (newTop, newLeft) = (all.Min(r => r.Row), all.Min(r => r.Column));
+        SetWhere(alike, all);
+        SetFormulas(alike, trees.Select((t, i) => t == null ? null : FormulaWriter.Write(t, newTop, newLeft)).ToArray());
 
         static void SetFormulas(XElement validation, string?[] formulas)
         {
@@ -1130,7 +1105,7 @@ static partial class RangeEditor
             for (var i = 0; i < names.Length && i < formulas.Length; i++)
             {
                 if (formulas[i] != null && Child(validation, names[i]) is { } formula)
-                    formula.Value = formulas[i]!;
+                    (Child(formula, "f") ?? formula).Value = formulas[i]!;
             }
         }
     }
@@ -1141,12 +1116,12 @@ static partial class RangeEditor
     /// <summary>Whether a validation of the sheet is the one copied: alike but for its ranges, its formulas reading alike from the cells.</summary>
     static bool Alike(XElement validation, XElement made, Piece piece)
     {
-        if (!RangeRef.TryParseList((string?)validation.Attribute("sqref") ?? "", out var ranges) || ranges.Count == 0)
+        if (!RangeRef.TryParseList(Where(validation) ?? "", out var ranges) || ranges.Count == 0)
             return false;
         var (a, b) = (new XElement(validation), new XElement(made));
         foreach (var each in new[] { a, b })
         {
-            each.SetAttributeValue("sqref", null);
+            Unplaced(each);
             each.Attributes().Where(x => x.Name.LocalName == "uid").Remove();
             foreach (var formula in each.Elements().Where(e => e.Name.LocalName is "formula1" or "formula2"))
                 formula.Value = "";
@@ -1200,6 +1175,7 @@ static partial class RangeEditor
         var package = book.Package;
         var names = tables.ToDictionary(t => t.Old, t => t.Name, StringComparer.OrdinalIgnoreCase);
         var renamer = new Relocation { Tables = names };
+        var made = new List<string>();
         foreach (var (table, _, name, id) in tables)
         {
             var document = package.ReadXml(table.Part!);
@@ -1228,8 +1204,14 @@ static partial class RangeEditor
             var relationship = SheetParts.Add(package, target.Part, part, PackageParts.Bytes(document), TableType, TableContentType);
             AddTablePart(target, relationship);
             book.NewTable(part);
+            made.Add(part);
         }
         book.TablesChanged();
+        for (var i = 0; i < made.Count; i++)
+        {
+            if (Array.Find(book.QueryTableParts.All, q => ReferenceEquals(q.Table, tables[i].Table)) is { } query)
+                book.QueryTableParts.Copied(query, made[i], target);
+        }
     }
 
     /// <summary>Lists a table part among the sheet's tables.</summary>

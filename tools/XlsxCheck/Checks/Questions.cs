@@ -52,6 +52,8 @@ public enum StepKind
     Advanced,
     /// <summary>Another operation on the range: filled, replaced, its duplicates taken out (see <see cref="OperationLine"/>).</summary>
     Operation,
+    /// <summary>A line of the scripts of questions/make done on the sheet: "make condition A1:A9 duplicate fill=#FFFF00".</summary>
+    Make,
 }
 
 public enum QuestionMode
@@ -72,6 +74,8 @@ public enum QuestionMode
     Tables,
     /// <summary>No formula: where Excel leads from a cell or range (see <see cref="PlaceLine"/>).</summary>
     Place,
+    /// <summary>No formula: how the cells of a range are shown, conditional formats and table styles with them (Range.DisplayFormat).</summary>
+    Looks,
 }
 
 /// <summary>
@@ -226,7 +230,7 @@ public sealed partial class Questions
                 if (!CellOrRange().IsMatch(step.Target) || step.Target.Contains(':'))
                     throw new FormatException($"Line {number}: '{step.Target}' is no cell.");
             }
-            else if (Sorting(line, step, number))
+            else if (Looking(line, step, number) || Sorting(line, step, number))
             {
             }
             else if (line[0] == '?')

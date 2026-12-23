@@ -5,6 +5,8 @@ using FreeSlate.Html;
 using FreeSlate.Opc;
 using FreeSlate.Pptx;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Printing;
 
 namespace FreeSlate.Xlsx.Painting;
@@ -28,7 +30,46 @@ sealed class SheetDrawings
     /// Width by Height in EMU, wherever its cells print; its last cell is where that size ends on the screen.
     /// </summary>
     public sealed record Anchor(int Column, long ColumnOffset, int Row, long RowOffset, int ToColumn, long ToColumnOffset, int ToRow, long ToRowOffset,
-        bool Sized, long Width, long Height, XElement Shape, int Index = 0);
+        bool Sized, long Width, long Height, XElement Shape, int Index = 0)
+    {
+        /// <summary>The form control, ActiveX control or embedded object it is, which other parts of the sheet have too; null for others.</summary>
+        public KeptObject? Kept { get; init; }
+
+        /// <summary>The part whose relationships the shape names, where that is not the drawing.</summary>
+        public string? Source { get; init; }
+
+        /// <summary>The ground and the line around the picture of an embedded object; null for others.</summary>
+        public ObjectLook? Look { get; init; }
+
+        /// <summary>
+        /// Which of what a group holds it draws, by the order that lies in, where controls or embedded objects lie among it,
+        /// which are drawn on their own; null for a whole group and for any other object.
+        /// </summary>
+        public (int First, int End)? Among { get; init; }
+
+        /// <summary>How many objects of its group lie beneath it.</summary>
+        public int Layer => Among?.First ?? Kept?.Leaf ?? 0;
+
+        /// <summary>Of a control or an embedded object in a group the place of the group: on a sheet from right to left that is turned, not what lies in it.</summary>
+        public Anchor? Group { get; init; }
+
+        /// <summary>The cells a picture of cells shows; null for any other object.</summary>
+        public string? Cells { get; init; } = LivePictures.Reference(Shape);
+
+        /// <summary>How far the object is turned, in degrees.</summary>
+        public double Turn => turn ??= Shape.Name.LocalName == "graphicFrame" ? 0 : ObjectFrame.Of(Shape).Turn;
+
+        double? turn;
+
+        /// <summary>What the object covers as it is turned, of one that stands in such a box: a corner may reach beyond that.</summary>
+        public (double Left, double Top, double Right, double Bottom) Covers(double left, double top, double right, double bottom) =>
+            Turn == 0 ? (left, top, right, bottom) : ObjectFrame.In((left, top, right - left, bottom - top), Turn, false, false).Covers;
+
+        /// <summary>Whether the object shows cells, or a member of the group it is.</summary>
+        public bool Live => live ??= Cells != null || Shape.Name.LocalName == "grpSp" && Shape.Descendants(LivePictures.A14 + "cameraTool").Any();
+
+        bool? live;
+    }
 
     readonly Workbook book;
     readonly Worksheet sheet;
@@ -39,8 +80,16 @@ sealed class SheetDrawings
     /// <summary>The chart parts given the values of their cells for the renderer's context (see ChartValues).</summary>
     readonly HashSet<string> live = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>What keeps the pictures the drawn objects name (see Rendering.Pictures), for the scenes that show them.</summary>
-    public object? Pictures => presentation != null ? Rendering.Pictures.Taken(presentation) : null;
+    /// <summary>What keeps the pictures the drawn objects name (see Rendering.Pictures), for the scenes that show them, those in pictures of cells with them.</summary>
+    public object? Pictures => Anchors.Exists(a => a.Live) ? new[] { Taken, within } : Taken;
+
+    object? Taken => presentation != null ? Rendering.Pictures.Taken(presentation) : null;
+
+    readonly List<object> within = [];
+    LiveNesting? nesting;
+
+    /// <summary>Whether the objects are drawn for paper, and whether for a window itself rather than for a picture in it.</summary>
+    bool paper, window;
 
     /// <summary>The slicers and timelines among the objects; null where there are none.</summary>
     public Slicers.SlicerPanels? Panels { get; private init; }
@@ -68,28 +117,42 @@ sealed class SheetDrawings
     {
         var sheet = device.Sheet;
         var package = sheet.Workbook.Package;
-        if (sheet.Part is not { } sheetPart || package.FirstRelationship(sheetPart, "drawing") is not { External: false } relationship
-            || !package.Exists(relationship.Target))
+        if (sheet.Part is not { } sheetPart)
             return null;
-        XDocument document;
-        try
+        var kept = sheet.Objects.All;
+        XDocument? document = null;
+        var part = "";
+        if (package.FirstRelationship(sheetPart, "drawing") is { External: false } relationship && package.Exists(relationship.Target))
         {
-            document = package.ReadXml(relationship.Target);
+            try
+            {
+                document = package.ReadXml(relationship.Target);
+                part = relationship.Target;
+            }
+            catch (System.Xml.XmlException)
+            {
+            }
         }
-        catch (System.Xml.XmlException)
-        {
+        if (document == null && kept.Count == 0)
             return null;
-        }
         // What an alternative of a slicer says goes when the shape is taken that stands for it.
-        var panels = Slicers.SlicerPanels.Read(sheet, document);
+        var panels = document != null ? Slicers.SlicerPanels.Read(sheet, document) : null;
+        var drawings = new SheetDrawings(sheet, part) { Panels = panels, nesting = device.Nesting, paper = device.OnPaper, window = !device.OnPaper && device.Nesting == null };
+        if (kept.Count > 0)
+            drawings.Read(kept, device);
+        if (document?.Root is not { } root)
+            return drawings.Anchors.Count > 0 ? drawings : null;
+        DrawingAnchors.Number(root);
+        DrawingAnchors.Settle(root);
+        DrawingInk.Settle(sheet.Workbook, part, root);
         MarkupCompatibility.Process(document, chartEx: true);
-        var drawings = new SheetDrawings(sheet, relationship.Target) { Panels = panels };
-        var index = -1;
-        foreach (var anchor in document.Root?.Elements() ?? [])
+        foreach (var anchor in root.Elements())
         {
-            if (anchor.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor")
-                index++;
-            var shape = anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp");
+            // The shapes that stand for controls and embedded objects have been read with those.
+            if (kept.Count > 0 && SheetObjects.Stands(anchor) is > 0 and var id && sheet.Objects.Find(id) != null)
+                continue;
+            var index = DrawingAnchors.NumberOf(anchor);
+            var shape = anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp" or "contentPart");
             if (shape == null || device.OnPaper && anchor.Element(Xdr + "clientData")?.Attribute("fPrintsWithSheet")?.Value is "0" or "false"
                 || shape.Descendants().FirstOrDefault(e => e.Name.LocalName == "cNvPr")?.Attribute("hidden")?.Value is "1" or "true")
                 continue;
@@ -117,10 +180,85 @@ sealed class SheetDrawings
                     drawings.Anchors.Add(Sized(device, column, columnOffset, row, rowOffset, Long(ext, "cx"), Long(ext, "cy"), shape));
                     break;
             }
-            if (drawings.Anchors.Count > had)
-                drawings.Anchors[^1] = drawings.Anchors[^1] with { Index = index };
+            if (drawings.Anchors.Count == had)
+                continue;
+            var placed = drawings.Anchors[^1] with { Index = index };
+            drawings.Anchors.RemoveAt(had);
+            drawings.Anchors.AddRange(kept.Count > 0 && shape.Name.LocalName == "grpSp" ? drawings.Layers(placed) : [placed]);
         }
+        if (kept.Count > 0)
+            drawings.Anchors.Sort((a, b) => (a.Index, a.Layer).CompareTo((b.Index, b.Layer)));
         return drawings.Anchors.Count > 0 ? drawings : null;
+    }
+
+    /// <summary>
+    /// Takes a group apart where controls and embedded objects lie in it, which are drawn on their own: what lies beneath
+    /// the first of them is one part, what lies over that and beneath the next another, so that all lie as in the group.
+    /// </summary>
+    IEnumerable<Anchor> Layers(Anchor group)
+    {
+        // No group a hand has made changes between shapes and controls more often than this.
+        const int Most = 500;
+        var held = SheetDrawing.Leaves(group.Shape).ToList();
+        var own = Enumerable.Range(0, held.Count).Where(i => SheetObjects.StandsFor(held[i]) is > 0 and var id && sheet.Objects.Find(id)?.Grouped != null).ToList();
+        if (own.Count == 0)
+            return [group];
+        var (parts, first) = (new List<Anchor>(), 0);
+        foreach (var end in own.Append(held.Count))
+        {
+            if (end > first)
+            {
+                var last = parts.Count == Most ? held.Count : end;
+                var copy = new XElement(group.Shape);
+                foreach (var (leaf, shape) in SheetDrawing.Leaves(copy).ToList().Index())
+                {
+                    if (leaf < first || leaf >= last)
+                        shape.Remove();
+                }
+                parts.Add(group with { Shape = copy, Among = (first, last) });
+                if (last > end)
+                    break;
+            }
+            first = end + 1;
+        }
+        return parts;
+    }
+
+    /// <summary>The controls and embedded objects of the sheet, each at its number among the sheet's objects.</summary>
+    void Read(IReadOnlyList<KeptObject> kept, SheetDevice device)
+    {
+        var drawn = sheet.DrawingPart is { } drawing && book.Parts.Find(drawing)?.Root is { } root ? DrawingAnchors.Of(root).ToList() : [];
+        var undrawn = sheet.Objects.Undrawn.Select(k => k.Id).ToList();
+        foreach (var one in kept)
+        {
+            if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, _) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
+                continue;
+            var placed = new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
+                (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id));
+            // A picture of the VML alone, a line to sign on, keeps its size on paper, where an embedded object goes with its
+            // cells (measured: 191.6 points of 192 beside columns that print by 7 percent wider).
+            if (device.OnPaper && one.Kind == KeptKind.Picture)
+                placed = placed with { Sized = true, Width = Along(from.Column, from.ColumnOffset, to.Column, to.ColumnOffset, device.ScreenWidth), Height = Along(from.Row, from.RowOffset, to.Row, to.RowOffset, device.ScreenHeight) };
+            Anchors.Add(placed with
+            {
+                Kept = one,
+                Group = one is { Drawn: null, Group: { } group } && DrawingEdits.Marker(group, "from") is { } first && DrawingEdits.Marker(group, "to") is { } last
+                    ? new Anchor(first.Column, first.ColumnOffset, first.Row, first.RowOffset, last.Column, last.ColumnOffset, last.Row, last.RowOffset, false, 0, 0, group) : null,
+                Source = source,
+                Look = ObjectLook.Of(one),
+                // Files of before 2010 have a picture of cells in the VML alone.
+                Cells = one.Kind == KeptKind.Picture && one.Shape?.Field("FmlaPict")?.TrimStart('=') is { Length: > 0 } cells ? cells : null,
+            });
+        }
+    }
+
+    /// <summary>How far it is from a place in one column or row to one in another on the screen, in EMU.</summary>
+    static long Along(int first, long offset, int last, long lastOffset, Func<int, double> pixels)
+    {
+        var sum = Math.Min(lastOffset, pixels(last) * EmuPerPixel) - Math.Min(offset, pixels(first) * EmuPerPixel);
+        for (var i = first; i < last; i++)
+            sum += pixels(i) * EmuPerPixel;
+        return (long)Math.Max(0, sum);
     }
 
     /// <summary>A sized object's anchor, its last cell where its size ends from its first corner on the screen.</summary>
@@ -164,13 +302,122 @@ sealed class SheetDrawings
     /// </summary>
     public List<SceneItem> Render(Anchor anchor, SvgPaint paint, double x, double y, double width, double height)
     {
-        var shape = Presentation(new XElement(anchor.Shape));
+        // An object that lies across stands in a box as wide as it is high: that is what its anchor has (measured).
+        var own = anchor.Shape.Name.LocalName == "graphicFrame" ? default : ObjectFrame.Of(anchor.Shape);
+        var frame = ObjectFrame.In((x, y, width, height), own.Turn, own.Across, own.Down);
+        if (anchor.Cells is { } cells && Cells(anchor.Shape, cells, frame, paint) is { } live)
+            return live;
+        if (anchor is { Live: true, Cells: null })
+            return Grouped(anchor.Shape, frame, paint);
+        return Drawn(Renewed(anchor.Look?.Around(anchor.Shape) ?? anchor.Shape), paint, frame.X, frame.Y, frame.Width, frame.Height, anchor.Source);
+    }
+
+    /// <summary>A copy of a shape whose texts are what their cells show now.</summary>
+    XElement Renewed(XElement shape)
+    {
+        var copy = new XElement(shape);
+        LinkedTexts.Renew(copy, sheet);
+        return copy;
+    }
+
+    /// <summary>A picture of cells in a frame in points: its fill, the cells, its line; null where the picture the file keeps is shown.</summary>
+    List<SceneItem>? Cells(XElement picture, string cells, ObjectFrame frame, SvgPaint paint)
+    {
+        if (LivePictures.Dressed(sheet, picture, cells, nesting, paper) is { } dressed)
+        {
+            new ObjectFrame(0, 0, 0, 0, frame.Turn, frame.Across, frame.Down).Write(dressed);
+            return Drawn(dressed, paint, frame.X, frame.Y, frame.Width, frame.Height);
+        }
+        // Its image is played into a pixel of the window less than the frame has, at each zoom (measured), as all metafiles are.
+        var less = paper || presentation is not { Screen: > 0 and var screen } ? 0 : 0.75 / screen;
+        var image = frame with { Width = Math.Max(0, frame.Width - less), Height = Math.Max(0, frame.Height - less) };
+        return LivePictures.Draw(sheet, cells, image, LivePictures.Cut(picture), paint, nesting, within, paper) is not { } live ? null
+            : [.. Bare(picture, frame, paint, line: false), .. live, .. Bare(picture, frame, paint, line: true)];
+    }
+
+    /// <summary>A group with pictures of cells in it: those are painted where the group has them, between what lies beneath and over them.</summary>
+    List<SceneItem> Grouped(XElement group, ObjectFrame frame, SvgPaint paint)
+    {
+        var (items, waiting) = (new List<SceneItem>(), new HashSet<int>());
+        var members = Members(group, frame, 0).ToList();
+        void Rest()
+        {
+            if (waiting.Count == 0)
+                return;
+            var copy = Renewed(group);
+            var held = Members(copy, frame, 0).ToList();
+            for (var i = 0; i < held.Count; i++)
+            {
+                if (!waiting.Contains(i))
+                    held[i].Shape.Remove();
+            }
+            items.AddRange(Drawn(copy, paint, frame.X, frame.Y, frame.Width, frame.Height));
+            waiting.Clear();
+        }
+        for (var i = 0; i < members.Count; i++)
+        {
+            var (shape, at) = members[i];
+            if (LivePictures.Reference(shape) is not { } cells || SheetSections.Flag(shape.Descendants(Xdr + "cNvPr").First(), "hidden", false) || Cells(shape, cells, at, paint) is not { } live)
+            {
+                waiting.Add(i);
+                continue;
+            }
+            Rest();
+            items.AddRange(live);
+        }
+        Rest();
+        return items;
+    }
+
+    /// <summary>What a group in a frame holds, those of the groups in it in their place, each with the frame it has.</summary>
+    static IEnumerable<(XElement Shape, ObjectFrame Frame)> Members(XElement group, ObjectFrame frame, int depth)
+    {
+        foreach (var member in SheetDrawing.Held(group))
+        {
+            var at = frame.Out(group, ObjectFrame.Of(member));
+            if (member.Name.LocalName != "grpSp" || depth > 50)
+                yield return (member, at);
+            else
+            {
+                foreach (var inner in Members(member, at, depth + 1))
+                    yield return inner;
+            }
+        }
+    }
+
+    /// <summary>The fill of a picture's frame, or the line around it; nothing for a picture without. A shadow is that of the first of them.</summary>
+    List<SceneItem> Bare(XElement picture, ObjectFrame frame, SvgPaint paint, bool line)
+    {
+        if (picture.Element(Xdr + "spPr") is not { } look || (line ? look.Element(Ns.A + "ln") : look)?.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal)) is not { Name.LocalName: not "noFill" })
+            return [];
+        look = new XElement(look);
+        var filled = line && look.Elements().Any(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal) && e.Name.LocalName != "noFill");
+        look.Elements().Where(e => line ? e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal) || filled && e.Name.LocalName is "effectLst" or "effectDag" : e.Name.LocalName == "ln").Remove();
+        if (line)
+            look.Element(Ns.A + "ln")!.AddBeforeSelf(new XElement(Ns.A + "noFill"));
+        // As a picture still: the line of one lies around it (measured), that of a shape on its edge.
+        var shape = new XElement(Xdr + "pic", new XElement(Xdr + "nvPicPr", new XElement(Xdr + "cNvPr", new XAttribute("id", "1"), new XAttribute("name", "")), new XElement(Xdr + "cNvPicPr")), new XElement(Xdr + "blipFill"), look);
+        // Turned as the picture is, in a group with that.
+        (new ObjectFrame(0, 0, 0, 0, frame.Turn, frame.Across, frame.Down)).Write(shape);
+        var drawn = Drawn(shape, paint, frame.X, frame.Y, frame.Width, frame.Height);
+        // It has lost no image that would have to be told.
+        foreach (var box in drawn.OfType<BoxItem>())
+            box.Items.RemoveAll(i => i is MissingPictureItem);
+        return drawn;
+    }
+
+    /// <summary>The items of a shape of the drawing at a rectangle in points.</summary>
+    List<SceneItem> Drawn(XElement? shape, SvgPaint paint, double x, double y, double width, double height, string? source = null)
+    {
+        if (shape == null)
+            return [];
+        Presentation(shape);
         Place(shape, x, y, width, height);
         try
         {
             var drawn = Renderer(paint);
             Live(shape);
-            return drawn.RenderItems(shape, part);
+            return drawn.RenderItems(shape, source ?? part);
         }
         catch (Exception e) when (e is InvalidDataException or System.Xml.XmlException or KeyNotFoundException or FormatException)
         {
@@ -178,8 +425,8 @@ sealed class SheetDrawings
         }
     }
 
-    /// <summary>The objects as they were rendered last for a window, by their indexes.</summary>
-    readonly Dictionary<int, (double Width, double Height, double Screen, List<SceneItem> Drawn)> shown = [];
+    /// <summary>The objects as they were rendered last for a window.</summary>
+    readonly Dictionary<Anchor, (double Width, double Height, double Screen, List<SceneItem> Drawn)> shown = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// The items of an anchored object for a window: at a size in points, from the page's corner on, kept until another
@@ -187,12 +434,13 @@ sealed class SheetDrawings
     /// </summary>
     public List<SceneItem> Shown(Anchor anchor, SvgPaint paint, double width, double height, double screen)
     {
-        if (shown.TryGetValue(anchor.Index, out var had) && had.Width == width && had.Height == height && had.Screen == screen)
+        if (shown.TryGetValue(anchor, out var had) && had.Width == width && had.Height == height && had.Screen == screen)
             return had.Drawn;
         Renderer(paint);
         presentation!.Screen = screen;
-        var drawn = Render(anchor, paint, 0, 0, width, height);
-        shown[anchor.Index] = (width, height, screen, drawn);
+        // The frame of an embedded object follows the pixels of the screen (see ScreenPainter.Objects).
+        var drawn = Render(anchor.Look is { Dash: null } ? anchor with { Look = null } : anchor, paint, 0, 0, width, height);
+        shown[anchor] = (width, height, screen, drawn);
         return drawn;
     }
 
@@ -205,7 +453,7 @@ sealed class SheetDrawings
         if (renderer is { } made && ReferenceEquals(made.Paint, paint))
             return made.Renderer;
         var package = book.Package;
-        presentation = new PresentationContext(package) { Word = true, Excel = true, Culture = Language(book.Culture) };
+        presentation = new PresentationContext(package) { Word = true, Excel = true, Blends = window, Culture = Language(book.Culture) };
         live.Clear();
         var workbookPart = package.FirstRelationship("/", "officeDocument")?.Target;
         var theme = workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink && package.Exists(themeLink.Target)
@@ -217,7 +465,8 @@ sealed class SheetDrawings
             ["accent1"] = "accent1", ["accent2"] = "accent2", ["accent3"] = "accent3", ["accent4"] = "accent4",
             ["accent5"] = "accent5", ["accent6"] = "accent6", ["hlink"] = "hlink", ["folHlink"] = "folHlink",
         };
-        var drawn = new SlideRenderer(new SlideContext(presentation, part, theme, colors), paint);
+        // A sheet without a drawing may still have objects in its VML, whose pictures name their part themselves.
+        var drawn = new SlideRenderer(new SlideContext(presentation, part.Length > 0 || workbookPart == null ? part : workbookPart, theme, colors), paint);
         renderer = (paint, drawn);
         return drawn;
     }
@@ -263,17 +512,17 @@ sealed class SheetDrawings
     {
         foreach (var element in shape.DescendantsAndSelf())
         {
-            if (element.Name.Namespace == Xdr)
+            if (element.Name.Namespace == Xdr || element.Name.Namespace == DrawingInk.Xdr14)
                 element.Name = Ns.P + element.Name.LocalName;
         }
         return shape;
     }
 
-    /// <summary>Sets a shape's offset and size (a graphic frame's own transform, a group's or shape's in its properties).</summary>
+    /// <summary>Sets a shape's offset and size (a graphic frame's and ink's own transform, a group's or shape's in its properties).</summary>
     static void Place(XElement element, double x, double y, double w, double h)
     {
         XElement? xfrm;
-        if (element.Name == Ns.P + "graphicFrame")
+        if (element.Name == Ns.P + "graphicFrame" || element.Name == Ns.P + "contentPart")
         {
             xfrm = element.Element(Ns.P + "xfrm");
             if (xfrm == null)

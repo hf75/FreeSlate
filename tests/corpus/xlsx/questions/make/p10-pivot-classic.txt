@@ -1,0 +1,169 @@
+# Pivot tables without a style: the lines Excel gives their cells.
+
+== compact
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "set table TableStyle2 """""
+pivot-done
+
+== compact, refreshed
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "set table TableStyle2 """""
+pivot refresh
+pivot-done
+
+== outline
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "layout outline" "set table TableStyle2 """""
+pivot-done
+
+== tabular
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "layout tabular" "set table TableStyle2 """""
+pivot-done
+
+== outline, totals below
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout outline" "set field A LayoutSubtotalLocation bottom" "set table TableStyle2 """""
+pivot-done
+
+== compact, three fields
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "set table TableStyle2 """""
+pivot-done
+
+== tabular, three fields
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "layout tabular" "set table TableStyle2 """""
+pivot-done
+
+== compact, two data fields
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U" "set table TableStyle2 """""
+pivot-done
+
+== compact, two data fields on the rows
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows" "set table TableStyle2 """""
+pivot-done
+
+== tabular, two data fields on the rows
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U" "datapos rows" "layout tabular" "set table TableStyle2 """""
+pivot-done
+
+== two data fields, no columns
+base P
+pivot cube "row A" "value N sum T" "value M sum U" "set table TableStyle2 """""
+pivot-done
+
+== data fields alone
+base P
+pivot cube "value N sum T" "value M sum U" "set table TableStyle2 """""
+pivot-done
+
+== one data field alone
+base P
+pivot cube "value N sum T" "set table TableStyle2 """""
+pivot-done
+
+== columns alone
+base P
+pivot cube "column A" "column B" "value N sum T" "set table TableStyle2 """""
+pivot-done
+
+== labels alone
+base P
+pivot cube "row A" "row B" "column C" "set table TableStyle2 """""
+pivot-done
+
+== rows alone, tabular
+base P
+pivot cube "row A" "row B" "layout tabular" "set table TableStyle2 """""
+pivot-done
+
+== blank lines
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set field A LayoutBlankLine true" "set table TableStyle2 """""
+pivot-done
+
+== blank lines, tabular
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set field A LayoutBlankLine true" "set table TableStyle2 """""
+pivot-done
+
+== an item closed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "collapse A Ax" "set table TableStyle2 """""
+pivot-done
+
+== an item closed, tabular
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "layout tabular" "collapse A Ax" "collapse C Cx" "set table TableStyle2 """""
+pivot-done
+
+== no totals
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set table RowGrand false" "set table ColumnGrand false" "set field A Subtotals off" "set table TableStyle2 """""
+pivot-done
+
+== no totals, tabular
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set table RowGrand false" "set table ColumnGrand false" "set field A Subtotals off" "set table TableStyle2 """""
+pivot-done
+
+== filters
+base P
+pivot cube "page C" "page D" "row A" "value N sum T" "set table TableStyle2 """""
+pivot-done
+
+== no headers
+base P
+pivot cube "row A" "column C" "value N sum T" "set table DisplayFieldCaptions false" "set table TableStyle2 """""
+pivot-done
+
+== several totals
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set field A Subtotals sum count" "set table TableStyle2 """""
+pivot-done
+
+== several totals, compact
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set field A Subtotals sum count" "set table TableStyle2 """""
+pivot-done
+
+== labels repeated
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set field A RepeatLabels true" "set table TableStyle2 """""
+pivot-done
+
+== the first field tabular alone
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "set field A LayoutForm xlTabular" "set table TableStyle2 """""
+pivot-done
+
+== the second field tabular alone
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "set field B LayoutForm xlTabular" "set table TableStyle2 """""
+pivot-done
+
+== the classic layout
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set table InGridDropZones true" "set table TableStyle2 """""
+pivot-done
+
+== empty
+base P
+pivot cube "set table TableStyle2 """""
+pivot-done
+
+== a style again
+base P
+pivot cube "row A" "column C" "value N sum T" "set table TableStyle2 """"" "set table TableStyle2 PivotStyleLight16"
+pivot-done
+
+== a fill
+base P
+pivot cube "row A" "column C" "value N sum T" "set table TableStyle2 """""
+format B5 fill=#FFFF00
+pivot refresh
+pivot-done

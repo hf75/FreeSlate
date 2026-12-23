@@ -1,0 +1,118 @@
+# What a pivot table remembers of the borders its cells are given.
+== a value: thin around
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5 outline thin
+pivot refresh
+pivot-done
+== a value: thin around, not refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5 outline thin
+pivot-done
+== a value: a line below
+base P
+pivot cube "row A" "column C" "value N sum T"
+border C6 bottom thick color=#FF0000
+pivot refresh
+pivot-done
+== values: thin around
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5:C7 outline thin
+pivot refresh
+pivot-done
+== values: lines everywhere
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5:D8 all thin
+pivot refresh
+pivot-done
+== values: lines between
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5:D8 inside thin
+pivot refresh
+pivot-done
+== values: thick around, thin between
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5:D8 outline thick
+border B5:D8 inside thin
+pivot refresh
+pivot-done
+== the report: around
+base P
+pivot cube "row A" "column C" "value N sum T"
+border A3:D8 outline medium
+pivot refresh
+pivot-done
+== the report: everywhere
+base P
+pivot cube "row A" "column C" "value N sum T"
+border A3:D8 all thin
+pivot refresh
+pivot-done
+== the last row: a line above
+base P
+pivot cube "row A" "column C" "value N sum T"
+border A8:D8 top double
+pivot refresh
+pivot-done
+== the header: a line below
+base P
+pivot cube "row A" "column C" "value N sum T"
+border A4:D4 bottom medium
+pivot refresh
+pivot-done
+== labels: a line at the right
+base P
+pivot cube "row A" "column C" "value N sum T"
+border A5:A8 right thin
+pivot refresh
+pivot-done
+== an item with its values: around
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+border A5:D7 outline thin
+pivot refresh
+pivot-done
+== an item of a tabular report: around
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+border A5:E7 outline thin
+pivot refresh
+pivot-done
+== all of a column: around, an item hidden
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5:B7 outline thin
+pivot "hide A Ay"
+pivot-done
+== a value: crossed out
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5 down thin
+pivot refresh
+pivot-done
+== a value: a line and its removal
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5 outline thin
+border B5 outline none
+pivot refresh
+pivot-done
+== a line between two values from the other side
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5 right thin
+border C5 left none
+pivot refresh
+pivot-done
+== borders given with a format
+base P
+pivot cube "row A" "column C" "value N sum T"
+border B5:C6 all thin
+format B5:C6 fill=#FFFF00
+pivot refresh
+pivot-done

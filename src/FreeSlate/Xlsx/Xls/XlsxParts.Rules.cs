@@ -69,7 +69,7 @@ sealed partial class XlsxParts
         if (type is not ("colorScale" or "dataBar" or "iconSet") && rule.Dxf is { } formats)
         {
             // A rule that sets no format names none (measured).
-            var dxf = Dxfn.Markup(formats, styles, colors: rule.DxfColors, gradient: rule.DxfGradient);
+            var dxf = Dxfn.Markup(formats, styles, colors: rule.DxfColors, gradient: rule.DxfGradient, scheme: rule.DxfScheme);
             if (dxf != "<dxf></dxf>")
                 markup.Append(" dxfId=\"").Append(styles.Dxf(dxf)).Append('"');
         }
@@ -217,7 +217,7 @@ sealed partial class XlsxParts
             .Append(XmlOut.Escape(formula, attribute: false)).Append("</xm:f>");
         if (rule.Dxf is { } formats)
         {
-            var dxf = Dxfn.Markup(formats, styles, colors: rule.DxfColors, gradient: rule.DxfGradient);
+            var dxf = Dxfn.Markup(formats, styles, colors: rule.DxfColors, gradient: rule.DxfGradient, scheme: rule.DxfScheme);
             if (dxf != "<dxf></dxf>")
                 markup.Append("<x14:dxf>").Append(dxf, 5, dxf.Length - 11).Append("</x14:dxf>");
         }

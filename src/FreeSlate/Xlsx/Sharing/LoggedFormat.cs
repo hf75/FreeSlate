@@ -128,7 +128,7 @@ static class LoggedFormat
         try
         {
             var read = styles.ReadDifferential(element);
-            var change = Stylesheet.Changes(read);
+            var change = Stylesheet.Changes(read, styles);
             if (read.Alignment is { } alignment)
             {
                 change = change with

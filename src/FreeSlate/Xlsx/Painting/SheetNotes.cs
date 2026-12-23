@@ -177,7 +177,7 @@ sealed partial class SheetNotes
         using var reader = text.CreateReader();
         reader.MoveToContent();
         var read = RichText.Read(reader);
-        var runs = read is RichText rich ? rich.Runs(font) : [new RichTextRun(read as string ?? "", font)];
+        var runs = read is RichText rich ? rich.Runs(font, font) : [new RichTextRun(read as string ?? "", font)];
         // A tab takes no room (measured).
         return runs.ConvertAll(r => r.Text.AsSpan().ContainsAny('\r', '\t')
             ? r with { Text = r.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\t", "", StringComparison.Ordinal) } : r);
