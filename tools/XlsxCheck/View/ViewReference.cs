@@ -29,8 +29,7 @@ public static class ViewReference
             Console.Error.WriteLine("view-reference: another run has held Excel for 20 minutes; try again.");
             return 1;
         }
-        // Pixels are Excel's own, whatever the scale of the screens.
-        SetThreadDpiAwarenessContext(-4);
+        CountPixels();
         var failed = 0;
         try
         {
@@ -81,11 +80,7 @@ public static class ViewReference
         try
         {
             window.WindowState = -4143; // xlNormal
-            for (var i = 0; i < 2; i++)
-            {
-                SetWindowPos(handle, 0, -7000, 50, 1500, 1040, 0x14); // no other order, not activated
-                ShowWindow(handle, 4); // shown without being activated
-            }
+            PutAside(handle);
             for (var s = 1; s <= (int)book.Worksheets.Count; s++)
             {
                 dynamic sheet = book.Worksheets[s];
@@ -104,25 +99,7 @@ public static class ViewReference
                     var corners = ours == null ? [] : ViewCheck.Corners(new FreeSlate.Xlsx.SheetWindow(ours.Sheets[s - 1], ViewCheck.Width, ViewCheck.Height) { Zoom = zoom });
                     for (var waited = 0; ; waited++)
                     {
-                        // The window is told that it is the active one, so that it draws its selection; no other window hears of it.
-                        var desk = FindWindowEx(handle, 0, "XLDESK", null);
-                        var cells = FindWindowEx(desk, 0, "EXCEL7", null);
-                        SendMessage(handle, 0x1C, 1, 0);
-                        SendMessage(handle, 0x86, 1, 0);
-                        SendMessage(handle, 6, 1, 0);
-                        SendMessage(cells, 7, 0, 0);
-                        window.RangeSelection.Select();
-                        RedrawWindow(handle, 0, 0, 0x181); // all of it, now
-                        Thread.Sleep(350);
-                        if (!GetWindowRect(handle, out var all) || !GetWindowRect(cells, out var area) || all.Left > -3000)
-                            throw new InvalidOperationException("Excel's window is not where it was put.");
-                        using var picture = Picture(handle, all.Right - all.Left, all.Bottom - all.Top);
-                        // The headings stand at the left of the window, those of a sheet from right to left at its right.
-                        var left = (bool)sheet.DisplayRightToLeft ? area.Right - ViewCheck.Width : area.Left;
-                        var cut = SKRectI.Create(left - all.Left, area.Top - all.Top, ViewCheck.Width, ViewCheck.Height);
-                        using var part = new SKBitmap();
-                        if (!picture.ExtractSubset(part, cut))
-                            throw new InvalidOperationException("Excel's window is too small.");
+                        using var part = Cells(handle, (bool)sheet.DisplayRightToLeft, () => window.RangeSelection.Select());
                         if (corners.Count > 0 && waited < 30 && !ViewCheck.Checked(part, corners))
                         {
                             Thread.Sleep(250);
@@ -138,11 +115,50 @@ public static class ViewReference
         }
         finally
         {
-            ShowWindow(handle, 0);
+            Hide(handle);
             ExcelSession.Close(book);
         }
         ViewCheck.Write(name, new(PrintReference.Hash(Repo.File(name)), excel.Version, System.Globalization.CultureInfo.CurrentCulture.Name));
         return made;
+    }
+
+    /// <summary>Pixels are Excel's own from here on, whatever the scale of the screens.</summary>
+    internal static void CountPixels() => SetThreadDpiAwarenessContext(-4);
+
+    /// <summary>Puts a window beside the screens, where nobody sees it.</summary>
+    internal static void PutAside(IntPtr handle)
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            SetWindowPos(handle, 0, -7000, 50, 1500, 1040, 0x14); // no other order, not activated
+            ShowWindow(handle, 4); // shown without being activated
+        }
+    }
+
+    internal static void Hide(IntPtr handle) => ShowWindow(handle, 0);
+
+    /// <summary>A picture of the part of a window that shows the sheet, as large as the check looks at.</summary>
+    /// <param name="select">What is done once the window thinks it is the active one.</param>
+    internal static SKBitmap Cells(IntPtr handle, bool rightToLeft, Action? select)
+    {
+        // The window is told that it is the active one, so that it draws its selection; no other window hears of it.
+        var desk = FindWindowEx(handle, 0, "XLDESK", null);
+        var cells = FindWindowEx(desk, 0, "EXCEL7", null);
+        SendMessage(handle, 0x1C, 1, 0);
+        SendMessage(handle, 0x86, 1, 0);
+        SendMessage(handle, 6, 1, 0);
+        SendMessage(cells, 7, 0, 0);
+        select?.Invoke();
+        RedrawWindow(handle, 0, 0, 0x181); // all of it, now
+        Thread.Sleep(350);
+        if (!GetWindowRect(handle, out var all) || !GetWindowRect(cells, out var area) || all.Left > -3000)
+            throw new InvalidOperationException("Excel's window is not where it was put.");
+        using var picture = Picture(handle, all.Right - all.Left, all.Bottom - all.Top);
+        // The headings stand at the left of the window, those of a sheet from right to left at its right.
+        var left = rightToLeft ? area.Right - ViewCheck.Width : area.Left;
+        var cut = SKRectI.Create(left - all.Left, area.Top - all.Top, ViewCheck.Width, ViewCheck.Height);
+        using var part = new SKBitmap();
+        return picture.ExtractSubset(part, cut) ? part.Copy() : throw new InvalidOperationException("Excel's window is too small.");
     }
 
     static SKBitmap Picture(IntPtr window, int width, int height)

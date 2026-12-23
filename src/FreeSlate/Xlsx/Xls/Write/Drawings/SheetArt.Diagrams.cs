@@ -13,7 +13,8 @@ sealed partial class BookWriter
         /// <summary>
         /// SmartArt, which the format does not know: a group of the shapes the workbook keeps of the diagram as it was drawn
         /// last, and with it the diagram itself as a package, which Excel 2007 and later take. (Excel writes a picture of the
-        /// diagram and the same package.) A diagram without such shapes, as other programs write it, is an empty frame there.
+        /// diagram and the same package.) A diagram without such shapes, as Excel 2007 and other programs write it, is an empty
+        /// picture there: of a group that has none Excel does not take the diagram either (measured).
         /// </summary>
         /// <param name="names">The names of the diagram's parts.</param>
         void DiagramOf(XElement element, XElement names, in Stand stand)
@@ -27,6 +28,17 @@ sealed partial class BookWriter
             var shapes = saved != null ? owner.Markup(saved) : null;
             if (shapes != null)
                 Choose(shapes);
+            if (Child(shapes, "spTree")?.Elements().Any(IsObjectElement) != true)
+            {
+                var id = NewShape();
+                var properties = new ShapeProperties();
+                properties.Marks(Protection, 0x01FF_0000);
+                Named(properties, Facts(element), null, stand, null);
+                Keep(properties, element, stand, drawn);
+                Remember(Facts(element), id);
+                Add(id, ShapeForms.Picture, Typed, properties, stand.Spot, Known(8, FlagsOf(element, stand), o => o.U16(0x07).U16(2).U16(0xFFFF).U16(0x08).U16(2).U16(0)));
+                return;
+            }
 
             XNamespace xdr = element.Name.Namespace, a = "http://schemas.openxmlformats.org/drawingml/2006/main";
             var (width, height) = ((long)Math.Round(stand.Width), (long)Math.Round(stand.Height));

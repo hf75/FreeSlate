@@ -52,7 +52,7 @@ sealed partial class BookWriter
         /// <summary>The numbers of shapes by those they have in the drawing's part, which connectors name.</summary>
         readonly Dictionary<string, int> known = [];
 
-        /// <summary>The connectors that hold on to shapes: the shapes and sites at their ends.</summary>
+        /// <summary>The connectors: the shapes and sites they hold on to at their ends, if they do.</summary>
         readonly List<(int Connector, string? Start, int StartSite, string? End, int EndSite)> connections = [];
 
         SheetDevice? device;
@@ -205,12 +205,14 @@ sealed partial class BookWriter
         static void Part(BiffWriter output, ReadOnlySpan<byte> bytes, int before) =>
             output.Begin(before > 0 && before + bytes.Length > BiffWriter.Largest ? Rt.Continue : Rt.MsoDrawing).Bytes(bytes).End();
 
-        /// <summary>The rules of the connectors ([MS-ODRAW] 2.2.36): which shapes and which of their sites they hold on to.</summary>
+        /// <summary>
+        /// The rules of the connectors ([MS-ODRAW] 2.2.36): which shapes and which of their sites they hold on to. One that
+        /// holds on to nothing has a rule as well (measured): without it Excel takes it for a shape.
+        /// </summary>
         void Connections()
         {
             const int None = -1;
-            var rules = connections.Select(c => (c.Connector, Start: c.Start == null ? 0 : known.GetValueOrDefault(c.Start), c.StartSite, End: c.End == null ? 0 : known.GetValueOrDefault(c.End), c.EndSite))
-                .Where(c => c.Start != 0 || c.End != 0).ToList();
+            var rules = connections.Select(c => (c.Connector, Start: c.Start == null ? 0 : known.GetValueOrDefault(c.Start), c.StartSite, End: c.End == null ? 0 : known.GetValueOrDefault(c.End), c.EndSite)).ToList();
             if (rules.Count == 0)
                 return;
             var at = Open(Rules, rules.Count);
@@ -244,17 +246,24 @@ sealed partial class BookWriter
 
     /// <summary>
     /// The place of a shape: the cells its corners lie in with how far into them, in 1,024ths of a column's width and 256ths
-    /// of a row's height; or its rectangle in the coordinates of the group it belongs to.
+    /// of a row's height; or its rectangle in the coordinates of the group it belongs to, or in parts of the chart it lies on.
     /// </summary>
     /// <param name="Inner">Whether the shape belongs to a group.</param>
-    /// <param name="Moving">0 for a shape that moves and grows with its cells, 2 for one that only moves, 3 for one that stays.</param>
+    /// <param name="Moving">0 for a shape that moves and grows with its cells, 2 for one that only moves, 3 for one that stays; below 0 for one on a chart.</param>
     readonly record struct Spot(bool Inner, int Moving, int Left, int LeftPart, int Top, int TopPart, int Right, int RightPart, int Bottom, int BottomPart)
     {
         public static Spot Of(int left, int top, int right, int bottom) => new(true, 0, left, 0, top, 0, right, 0, bottom, 0);
 
+        public static Spot OnChart(int left, int top, int right, int bottom) => new(false, -1, left, 0, top, 0, right, 0, bottom, 0);
+
         public void Write(BiffWriter output)
         {
             const ushort ChildPlace = 0xF00F, CellPlace = 0xF010;
+            if (Moving < 0)
+            {
+                output.U16(0).U16(CellPlace).I32(18).U16(0).I32(Left).I32(Top).I32(Right).I32(Bottom);
+                return;
+            }
             if (Inner)
                 output.U16(0).U16(ChildPlace).I32(16).I32(Left).I32(Top).I32(Right).I32(Bottom);
             else

@@ -103,9 +103,8 @@ sealed partial class BookWriter
             const double LineHeight = 1.2, PlotShare = 0.8;
             var automatic = Math.Max(1, (int)Math.Ceiling(count * Usual.Font.Size * LineHeight / Math.Max(1, room * PlotShare)));
             var (labels, marks) = (Count(axis, "tickLblSkip", 1, 31_999), Count(axis, "tickMarkSkip", 1, 31_999));
-            // Names in groups stand between the marks, whatever the axis says.
-            // and those of a surface never do.
-            var between = !pair.Groups.Exists(g => g.Kind == "surface") && (Said(other, "crossBetween") != "midCat" || pair.Groups.Exists(g => !g.Solid && g.Series.Exists(s => s.HasLevels)));
+            // Names in groups stand between the marks, whatever the axis says, but not in charts with depth and surfaces.
+            var between = Said(other, "crossBetween") != "midCat" || pair.Groups.Exists(g => !g.Solid && g.Kind != "surface" && g.Series.Exists(s => s.HasLevels));
             static int Unit(string? name) => name switch { "months" => 1, "years" => 2, _ => 0 };
             AxisRecord(AlongAxis);
             Nest(() =>
@@ -424,11 +423,12 @@ sealed partial class BookWriter
             var place = Child(look, "bodyPr");
             var own = Number(place, "rot") is { } angle && Math.Abs(angle) <= 90 * 60_000 || BookWriter.Text(place, "vert") is not (null or "horz");
             var turn = own ? Turned(place, 0) : 0;
+            var finds = gone || marked && !own;
             var ink = owner.styles.FontShown(font.Number);
             var kind = turn switch { Standing.Stacked => 1, 90 => 2, 180 => 3, _ => 0 };
             output.Begin(Tick).U8(Mark(Said(axis, "majorTickMark") ?? (gone || !Unsaid ? "out" : "cross"))).U8(Mark(Said(axis, "minorTickMark") ?? (gone || !Unsaid ? "none" : "cross"))).U8(labels).U8(Clear).U32(Turned(owner.styles.Shown(ink))).Zeros(16);
-            output.U16((gone ? FindsColor | FindsGround : 0) | kind << 2 | (gone || marked && !own ? FindsTurn : 0)).U16(ink).U16(turn).End();
-            return new Standing(0, own ? 2 : 0, 0, turn);
+            output.U16((gone ? FindsColor | FindsGround : 0) | kind << 2 | (finds ? FindsTurn : 0)).U16(ink).U16(turn).End();
+            return new Standing(0, finds ? 0 : 2, 0, turn);
         }
     }
 }

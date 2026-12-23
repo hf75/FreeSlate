@@ -41,6 +41,8 @@ sealed partial class BookWriter
             if (Child(Section("sheetProtection"), "nothing") == null && Section("sheetProtection") is { } protection)
                 Output.Record(Rt.Protect, Flag(protection, "content"));
             var (width, height) = Sheet(Section("pageMargins"), Section("pageSetup"));
+            PivotLink(space);
+            Shapes(part, space, width, height);
             var chart = new ChartRecords(owner, part, space, index, Output, alone: true, Whole(View(0), "zoomScale", 10, 400) ?? 100);
             chart.Write(width, height);
             var windows = Math.Max(1, Children(Child(owner.root, "bookViews"), "workbookView").Count());
@@ -89,11 +91,32 @@ sealed partial class BookWriter
                 ? names.Where(n => margins?.Attribute(n.Item1) != null).Select(n => new XAttribute(n.Item2, Text(margins, n.Item1)!)) : []);
             ChartPage(null, Child(print, "headerFooter"), named, Child(print, "pageSetup"), AsShown);
             Output.Record(Rt.Protect, false);
+            PivotLink(space);
+            Shapes(part, space, width, height);
             var chart = new ChartRecords(owner, part, space, index, Output);
             chart.Write(width, height);
             chart.Last();
             Output.Record(Rt.Eof);
             return Output.ToArray();
+        }
+
+        /// <summary>The pivot table a chart shows, by its name behind that of its workbook and sheet, and whether the chart has buttons for its fields.</summary>
+        void PivotLink(XElement space)
+        {
+            const ushort PivotName = 0x0858, PivotMarks = 0x0859;
+            if (Child(Child(space, "pivotSource"), "name")?.Value is not { Length: > 0 and <= 255 } name)
+                return;
+            Output.Begin(PivotName).U16(PivotName).U16(0).U16(0).ShortText(name, true).End();
+            var buttons = Flag(space.Descendants().FirstOrDefault(e => e.Name.LocalName == "dropZonesVisible"), "val");
+            Output.Begin(PivotMarks).U16(PivotMarks).U16(0).U16(buttons ? 0 : 1).Zeros(6).End();
+        }
+
+        /// <summary>The shapes that lie on a chart, a drawing before the chart itself.</summary>
+        void Shapes(string part, XElement space, double width, double height)
+        {
+            var art = new SheetArt(owner, sheet, index, owner.art);
+            art.OnChart(part, space, width, height);
+            art.Write(Output);
         }
 
         /// <summary>Which records of the later versions a chart may have, as Excel says it ([MS-XLS] 2.4.49 ChartFrtInfo).</summary>

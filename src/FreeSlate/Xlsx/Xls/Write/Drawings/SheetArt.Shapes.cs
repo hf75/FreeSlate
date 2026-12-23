@@ -124,7 +124,7 @@ sealed partial class BookWriter
                     (toRow, toRowOffset) = Cell(row, rowOffset + (long)height, Rows, High);
                     break;
             }
-            var cells = new ShapePackage.Place(column, columnOffset, row, rowOffset, toColumn, toColumnOffset, toRow, toRowOffset);
+            var cells = new ShapePackage.Place(column, columnOffset, row, rowOffset, toColumn, toColumnOffset, toRow, toRowOffset, moving);
             return new Stand(SpotOf(cells, moving), width, height, anchor, cells, flags);
         }
 
@@ -227,7 +227,7 @@ sealed partial class BookWriter
                 case "pic":
                     PictureOf(element, stand);
                     break;
-                case "graphicFrame" when owner.ChartIn(part, element) is { } chart:
+                case "graphicFrame" when !onChart && owner.ChartIn(part, element) is { } chart:
                     ChartOf(element, chart, stand);
                     break;
                 case "graphicFrame" when element.Descendants().FirstOrDefault(e => e.Name.LocalName == "relIds") is { } names:
@@ -316,8 +316,7 @@ sealed partial class BookWriter
                 if (number == ShapeForms.Line)
                     properties.Marks(Path, 0x0001_0000);
                 var (start, end) = (Child(settings, "stCxn"), Child(settings, "endCxn"));
-                if (start != null || end != null)
-                    connections.Add((id, Text(start, "id"), Whole(start, "idx") ?? 0, Text(end, "id"), Whole(end, "idx") ?? 0));
+                connections.Add((id, Text(start, "id"), Whole(start, "idx") ?? 0, Text(end, "id"), Whole(end, "idx") ?? 0));
             }
             looks.Fill(own, style);
             looks.Line(own, style, open: form == null || number is ShapeForms.Line, locked: Flag(Child(settings, connector ? "cxnSpLocks" : "spLocks"), "noChangeArrowheads"));

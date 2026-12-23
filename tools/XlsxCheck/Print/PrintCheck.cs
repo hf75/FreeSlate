@@ -137,13 +137,13 @@ public static class PrintCheck
     }
 
     /// <summary>A rasterized page: its file, and its size as the PDF's page box gives it.</summary>
-    sealed record Page(string Path, int Width, int Height);
+    internal sealed record Page(string Path, int Width, int Height);
 
     /// <summary>
     /// Rasterizes a PDF's pages to page-001.png … with Windows' PDF renderer, in page order. Our pages are brought onto
     /// the pixels of Excel's (<paramref name="excel"/>) where their sizes agree, so that the comparison never resizes them.
     /// </summary>
-    static List<Page> Rasterize(string pdf, string folder, List<Page>? excel)
+    internal static List<Page> Rasterize(string pdf, string folder, List<Page>? excel)
     {
         if (Directory.Exists(folder))
             Directory.Delete(folder, true);

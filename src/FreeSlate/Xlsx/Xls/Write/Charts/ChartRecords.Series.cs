@@ -158,7 +158,8 @@ sealed partial class BookWriter
                 {
                     var linked = name.Name.LocalName == "strRef" ? FormulaOf(name) : null;
                     From(NameSource, linked != null ? FromCells : Typed, linked);
-                    Shown(name.Name.LocalName == "v" ? name.Value : string.Join(" ", CacheOf(name).Select(p => p.Text)));
+                    if ((name.Name.LocalName == "v" ? name.Value : string.Join(" ", CacheOf(name).Select(p => p.Text))) is { Length: > 0 } shown)
+                        Shown(shown);
                 }
                 SourceRecord(ValueSource, SourceOf(Child(one.Markup, isScatter ? "yVal" : "val")));
                 SourceRecord(CategorySource, SourceOf(Child(one.Markup, isScatter ? "xVal" : "cat")));

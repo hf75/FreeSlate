@@ -18,8 +18,8 @@ sealed partial class BookWriter
             if (owner.Markup(chart) is not { } space)
                 return;
             static double Size(double length) => (Math.Round(length / PixelSize) + 1) * Points;
-            var records = new SheetRecords(owner, sheet, index).Embedded(chart, space, Size(stand.Width), Size(stand.Height));
             var id = NewShape();
+            var records = new SheetRecords(owner, sheet, index).Embedded(chart, space, Size(stand.Width), Size(stand.Height));
             var properties = new ShapeProperties();
             var locks = Child(Child(element.Elements().FirstOrDefault(), "cNvGraphicFramePr"), "graphicFrameLocks");
             properties.Marks(Protection, locks != null ? 0x01E5_0104u : 0x0104_0104u);

@@ -15,7 +15,8 @@ namespace FreeSlate.Xlsx.Xls;
 static class ShapePackage
 {
     const string Parts = "http://schemas.microsoft.com/office/2006/relationships/", Kinds = "application/vnd.ms-office.";
-    const string Main = "http://schemas.openxmlformats.org/drawingml/2006/main", Sheet = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+    const string Main = "http://schemas.openxmlformats.org/drawingml/2006/main", Sheet = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
+        Chart = "http://schemas.openxmlformats.org/drawingml/2006/chart", OnChart = "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing";
     const string Relations = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
     const string Head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n", PackageRelations = "http://schemas.openxmlformats.org/package/2006/relationships";
@@ -35,7 +36,8 @@ static class ShapePackage
     };
 
     /// <summary>The cells a shape's corners lie in, with the offsets into them in EMU.</summary>
-    public readonly record struct Place(int Column, long ColumnOffset, int Row, long RowOffset, int ToColumn, long ToColumnOffset, int ToRow, long ToRowOffset);
+    /// <param name="Moving">0 for a shape that moves and grows with its cells, 2 for one that only moves, 3 for one that stays.</param>
+    public readonly record struct Place(int Column, long ColumnOffset, int Row, long RowOffset, int ToColumn, long ToColumnOffset, int ToRow, long ToRowOffset, int Moving = 0);
 
     /// <summary>The package of a shape; null for a kind that has none.</summary>
     /// <param name="shape">The shape's element.</param>
@@ -55,8 +57,9 @@ static class ShapePackage
         // The shapes of a group have packages of their own.
         if (copy.Name.LocalName == "grpSp")
             copy.Elements().Where(e => e.Name.LocalName is not ("nvGrpSpPr" or "grpSpPr")).Remove();
-        XNamespace xdr = Sheet;
-        var root = new XElement(xdr + (anchor == null ? "object" : "anchor"), new XAttribute(XNamespace.Xmlns + "xdr", Sheet));
+        // What holds the shape is of the sheet's namespace, or of the chart's it lies on.
+        var (outside, prefix) = shape.Name.NamespaceName == OnChart ? (Chart, "c") : (Sheet, "xdr");
+        var root = new XElement(XName.Get(anchor == null ? "object" : "anchor", outside), new XAttribute(XNamespace.Xmlns + prefix, outside));
         // Alternatives name what they need by the prefixes declared around them.
         foreach (var declared in shape.AncestorsAndSelf().Attributes().Where(a => a.IsNamespaceDeclaration && a.Name.LocalName != "xmlns"))
         {
@@ -133,7 +136,7 @@ static class ShapePackage
 
         var number = BookWriter.Text(shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr"), "id") ?? "0";
         var stood = anchor == null ? "" : string.Create(CultureInfo.InvariantCulture,
-            $"<a:xlAnchor><a:from row=\"{place.Row}\" col=\"{place.Column}\" rowOffset=\"{place.RowOffset}\" colOffset=\"{place.ColumnOffset}\"/><a:to row=\"{place.ToRow}\" col=\"{place.ToColumn}\" rowOffset=\"{place.ToRowOffset}\" colOffset=\"{place.ToColumnOffset}\"/></a:xlAnchor>");
+            $"<a:xlAnchor{((place.Moving & 1) != 0 ? " fMove=\"1\"" : "")}{((place.Moving & 2) != 0 ? " fResize=\"1\"" : "")}><a:from row=\"{place.Row}\" col=\"{place.Column}\" rowOffset=\"{place.RowOffset}\" colOffset=\"{place.ColumnOffset}\"/><a:to row=\"{place.ToRow}\" col=\"{place.ToColumn}\" rowOffset=\"{place.ToRowOffset}\" colOffset=\"{place.ToColumnOffset}\"/></a:xlAnchor>");
         var body = new StringBuilder(Head);
         body.Append("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>")
             .Append("<Default Extension=\"xml\" ContentType=\"application/xml\"/>");

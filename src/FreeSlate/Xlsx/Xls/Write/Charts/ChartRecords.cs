@@ -206,8 +206,9 @@ sealed partial class BookWriter
             FrameOf(Child(space, "spPr"), style.AreaLine, style.Area, Resizes, 2, marks: Says(space, "roundedCorners", Unsaid) ? Rounded : 0);
             foreach (var one in series)
                 SeriesOf(one);
-            // The plot area is not said to have a place where the user gave it none, so that every version finds its own.
-            var placed = LayoutOf(plot) is { ModeX: 2, ModeY: 2 };
+            // The plot area is not said to have a place where the user gave it none, so that every version finds its own. But where
+            // shapes lie on the chart Excel finds their places only if it is, though without a rectangle it still is its own (measured).
+            var placed = LayoutOf(plot) is { ModeX: 2, ModeY: 2 } || Child(space, "userShapes") != null;
             output.Begin(SheetProperties).U16(Allocated | (Says(chart, "plotVisOnly", owner.ProgramVersion is 0 or >= First) ? OnlyVisible : 0) | (alone ? Unsized : 0) | (placed ? Placed : 0)).U8(Blanks).U8(0).End();
             // What texts look like that do not say so: those at their usual size, and those that grow with the chart.
             var words = Child(space, "txPr");

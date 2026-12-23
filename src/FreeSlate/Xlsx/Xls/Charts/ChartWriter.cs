@@ -127,6 +127,7 @@ sealed partial class XlsxParts
         {
             var area = new XElement(C + "plotArea", PlotLayout());
             var axes = new List<XElement>();
+            var drawn = new List<(int Number, XElement Markup)>();
             foreach (var axisGroup in chart.All(ChartNode.AxisParent).Take(2))
             {
                 var second = axisGroup.U16(0) == 1;
@@ -134,8 +135,9 @@ sealed partial class XlsxParts
                 if (own.Count == 0)
                     continue;
                 axes.AddRange(Axes(axisGroup, own, second));
-                area.Add(own.Select(GroupMarkup));
+                drawn.AddRange(own.Select(g => (g.Number, GroupMarkup(g))));
             }
+            area.Add(drawn.OrderBy(g => g.Number).Select(g => g.Markup));
             area.Add(axes);
             if (chart.First(ChartNode.Dat) is { } table)
                 area.Add(DataTable(table));
