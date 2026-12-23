@@ -88,6 +88,10 @@ kinds := (regions, words) => let all = List.Transform(regions, (r) => sorted(r, 
 apart := (c, x, y) => if c(x & "b", y & "a") < 0 then " " else if c(x, y) = 0 then "=" else if c(x & "á", y & "a") < 0 then "," else ";"
 ranks := (r, letters) => let c = Comparer.FromCulture(r), s = List.Buffer(List.Sort(letters, c)) in Text.Combine(List.Transform(List.Positions(s), (i) => if i = 0 then s{0} else apart(c, s{i - 1}, s{i}) & s{i}))
 ranked := (regions, letters) => let all = List.Transform(regions, (r) => ranks(r, letters)), few = List.Distinct(all) in List.Transform(few, (k) => {k, Text.Combine(List.Transform(List.PositionOf(all, k, Occurrence.All), (i) => regions{i}), " ")})
+# The regions taken out of a question (List.RemoveItems) are those where Excel's answer is another and the engine's is not:
+# Ukrainian has the soft sign before the hard one, Chinese in Taiwan its first characters before Hangul, Japanese and Chinese
+# all of theirs among it, Uyghur the hamza of a yeh among its accents; French and its like look at the points of Hebrew from
+# the end; a mark that repeats an a does not make an å in Danish and Norwegian.
 all := places & north & {"ug-CN", "ps-AF", "sd-Arab-PK", "hi-IN", "ta-IN", "am-ET"}
 ? ranked(List.RemoveItems(all, {"zh-TW"}), {"a", "z", "α", "ω", "а", "я", "ա", "ა", "Ⰰ", "א", "ت", "अ", "অ", "க", "ก", "ᠠ", "Ꭰ", "አ", "ㄅ", "가", "一", "あ", "1", "٣", "$"})
 ? ranked(List.RemoveItems(all, {"ug-CN"}), {"ا", "أ", "إ", "آ", "ب", "پ", "ة", "ت", "ث", "ج", "چ", "ح", "خ", "د", "ر", "ز", "ژ", "س", "ش", "ص", "ع", "غ", "ف", "ق", "ك", "ک", "گ", "ل", "م", "ن", "ه", "و", "ؤ", "ى", "ي", "ی", "ئ", "ء"})
