@@ -144,3 +144,11 @@ delete-sheet Tabelle2
 activate P
 pivot "do table ListFormulas"
 pivot-details B4
+
+== sheets numbered: details, their table deleted, details
+base P
+pivot cube "row A" "value N sum T"
+pivot-details B5
+table-delete Tabelle1
+activate P
+pivot-details B4

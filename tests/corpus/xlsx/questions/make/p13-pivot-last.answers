@@ -2839,3 +2839,244 @@ Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== sheets numbered: details, their table deleted, details	75424F3D2CEB
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Tabelle1
+sheet 2 Tabelle2
+sheet 3 P
+sheet 4 Data
+Tabelle1: <sheetView><selection sqref=A1:F9/></sheetView>
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Tabelle2: <sheetView><selection sqref=A1:F9/></sheetView>
+Tabelle2: cell A1 filled
+Tabelle2: cell B1 filled
+Tabelle2: cell C1 filled
+Tabelle2: cell D1 filled
+Tabelle2: cell E1 filled
+Tabelle2: cell F1 filled
+Tabelle2: cell A2 filled
+Tabelle2: cell B2 filled
+Tabelle2: cell C2 filled
+Tabelle2: cell D2 filled
+Tabelle2: cell E2 filled
+Tabelle2: cell F2 filled
+Tabelle2: cell A3 filled
+Tabelle2: cell B3 filled
+Tabelle2: cell C3 filled
+Tabelle2: cell D3 filled
+Tabelle2: cell E3 filled
+Tabelle2: cell F3 filled
+Tabelle2: cell A4 filled
+Tabelle2: cell B4 filled
+Tabelle2: cell C4 filled
+Tabelle2: cell D4 filled
+Tabelle2: cell E4 filled
+Tabelle2: cell F4 filled
+Tabelle2: cell A5 filled
+Tabelle2: cell B5 filled
+Tabelle2: cell C5 filled
+Tabelle2: cell D5 filled
+Tabelle2: cell E5 filled
+Tabelle2: cell F5 filled
+Tabelle2: cell A6 filled
+Tabelle2: cell B6 filled
+Tabelle2: cell C6 filled
+Tabelle2: cell D6 filled
+Tabelle2: cell E6 filled
+Tabelle2: cell F6 filled
+Tabelle2: cell A7 filled
+Tabelle2: cell B7 filled
+Tabelle2: cell C7 filled
+Tabelle2: cell D7 filled
+Tabelle2: cell E7 filled
+Tabelle2: cell F7 filled
+Tabelle2: cell A8 filled
+Tabelle2: cell B8 filled
+Tabelle2: cell C8 filled
+Tabelle2: cell D8 filled
+Tabelle2: cell E8 filled
+Tabelle2: cell F8 filled
+Tabelle2: cell A9 filled
+Tabelle2: cell B9 filled
+Tabelle2: cell C9 filled
+Tabelle2: cell D9 filled
+Tabelle2: cell E9 filled
+Tabelle2: cell F9 filled
+Tabelle2: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell D1 filled
+Data: cell E1 filled
+Data: cell F1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell D3 filled
+Data: cell E3 filled
+Data: cell F3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell D4 filled
+Data: cell E4 filled
+Data: cell F4 filled
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled
+Data: cell F5 filled
+Data: cell A6 filled
+Data: cell B6 filled
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled
+Data: cell F6 filled
+Data: cell A7 filled
+Data: cell B7 filled
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 filled
+Data: cell F7 filled
+Data: cell A8 filled
+Data: cell B8 filled
+Data: cell C8 filled
+Data: cell D8 filled
+Data: cell E8 filled
+Data: cell F8 filled
+Data: cell A9 filled
+Data: cell B9 filled
+Data: cell C9 filled
+Data: cell D9 filled
+Data: cell E9 filled
+Data: cell F9 filled
+Data: cell A10 filled
+Data: cell B10 filled
+Data: cell C10 filled
+Data: cell D10 filled
+Data: cell E10 filled
+Data: cell F10 filled
+Data: cell A11 filled
+Data: cell B11 filled
+Data: cell C11 filled
+Data: cell D11 filled
+Data: cell E11 filled
+Data: cell F11 filled
+Data: cell A12 filled
+Data: cell B12 filled
+Data: cell C12 filled
+Data: cell D12 filled
+Data: cell E12 filled
+Data: cell F12 filled
+Data: cell A13 filled
+Data: cell B13 filled
+Data: cell C13 filled
+Data: cell D13 filled
+Data: cell E13 filled
+Data: cell F13 filled
+Data: cell A14 filled
+Data: cell B14 filled
+Data: cell C14 filled
+Data: cell D14 filled
+Data: cell E14 filled
+Data: cell F14 filled
+Data: cell A15 filled
+Data: cell B15 filled
+Data: cell C15 filled
+Data: cell D15 filled
+Data: cell E15 filled
+Data: cell F15 filled
+Data: cell A16 filled
+Data: cell B16 filled
+Data: cell C16 filled
+Data: cell D16 filled
+Data: cell E16 filled
+Data: cell F16 filled
+Data: cell A17 filled
+Data: cell B17 filled
+Data: cell C17 filled
+Data: cell D17 filled
+Data: cell E17 filled
+Data: cell F17 filled
+Data: cell A18 filled
+Data: cell B18 filled
+Data: cell C18 filled
+Data: cell D18 filled
+Data: cell E18 filled
+Data: cell F18 filled
+Data: cell A19 filled
+Data: cell B19 filled
+Data: cell C19 filled
+Data: cell D19 filled
+Data: cell E19 filled
+Data: cell F19 filled
+Data: cell A20 filled
+Data: cell B20 filled
+Data: cell C20 filled
+Data: cell D20 filled
+Data: cell E20 filled
+Data: cell F20 filled
+Data: cell A21 filled
+Data: cell B21 filled
+Data: cell C21 filled
+Data: cell D21 filled
+Data: cell E21 filled
+Data: cell F21 filled
+Data: cell A22 filled
+Data: cell B22 filled
+Data: cell C22 filled
+Data: cell D22 filled
+Data: cell E22 filled
+Data: cell F22 filled
+Data: cell A23 filled
+Data: cell B23 filled
+Data: cell C23 filled
+Data: cell D23 filled
+Data: cell E23 filled
+Data: cell F23 filled
+Data: cell A24 filled
+Data: cell B24 filled
+Data: cell C24 filled
+Data: cell D24 filled
+Data: cell E24 filled
+Data: cell F24 filled
+Data: cell A25 filled
+Data: cell B25 filled
+Data: cell C25 filled
+Data: cell D25 filled
+Data: cell E25 filled
+Data: cell F25 filled
+Tabelle2: table <table displayName=Tabelle2 id=2 name=Tabelle2 ref=A1:F9 totalsRowShown=0><autoFilter ref=A1:F9/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle2: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle2: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle2: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle2: values 4: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle2: values 5: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle2: values 6: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle2: values 7: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle2: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle2: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
