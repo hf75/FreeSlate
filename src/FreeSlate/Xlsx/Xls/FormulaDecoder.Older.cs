@@ -53,9 +53,9 @@ sealed partial class FormulaDecoder
 
         /// <summary>
         /// The tokens around a reference to another sheet in BIFF4 and older. Ahead of it the place in the list of sheets
-        /// stands behind four bytes that say nothing, in BIFF2 with a size of one byte after it (measured); BIFF3 and 4
-        /// take ten bytes and, behind it, four. For those no file was at hand: the place is looked for behind four and
-        /// behind six bytes.
+        /// stands behind four bytes that say nothing in BIFF2, with one more after it, behind six in BIFF3 and 4, with two,
+        /// to which today's Excel, which still hands out sheets in these versions, adds eight of its own (measured);
+        /// behind it BIFF2 has three bytes, the others four.
         /// </summary>
         void OuterSheet(int ptg)
         {
@@ -66,17 +66,11 @@ sealed partial class FormulaDecoder
                 BeginSheet();
                 return;
             }
-            Skip(4);
+            Skip(version < 0x0300 ? 4 : 6);
             int number = U16();
-            if (version < 0x0300)
-                Skip(1);
-            else
-            {
-                var second = U16();
-                if (number < 1 || formula.Sheets == null || number > formula.Sheets.Count)
-                    number = second;
-                Skip(2);
-            }
+            Skip(version < 0x0300 ? 1 : 2);
+            if (version >= 0x0300 && !Closed(at) && Closed(at + 8))
+                Skip(8);
             outerEntry = Entry(number);
             outer = outerEntry.Kind switch
             {
@@ -85,6 +79,15 @@ sealed partial class FormulaDecoder
                 3 => Other(outerEntry, outerEntry),
                 _ => null,
             };
+        }
+
+        /// <summary>Whether a single operand stands at a place of a formula of BIFF3 or 4 with the token behind it that ends what is of another sheet.</summary>
+        bool Closed(int place)
+        {
+            if (place >= tokens.Length || (tokens[place] & 0x60) == 0)
+                return false;
+            var size = (tokens[place] & 0x1F) switch { 0x03 => 10, 0x04 or 0x0A => 3, 0x05 or 0x0B => 6, _ => -1 };
+            return size >= 0 && place + 1 + size < tokens.Length && tokens[place + 1 + size] == 0x1B;
         }
 
         /// <summary>The sheets of another workbook from one entry of the list to another; the workbook alone where the entry names no sheet.</summary>

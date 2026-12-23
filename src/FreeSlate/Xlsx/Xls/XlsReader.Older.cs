@@ -198,7 +198,7 @@ sealed partial class XlsReader
         font.Underline = (flags & 0x04) != 0 ? 1 : 0;
         font.Condense = font.Extend = false;
         if (book.Version >= Biff3)
-            font.Color = record.U16();
+            font.Color = record.U16() switch { 24 => 64, 25 => 65, var index => index };
         // What Excel 16 writes behind the name is nothing of the font's.
         font.Name = record.ShortXLUnicodeString();
     }
@@ -573,7 +573,10 @@ sealed partial class XlsReader
 
     sealed partial class SheetReader
     {
-        /// <summary>The number of the cell format the next cell has where BIFF2's six bits do not hold it (an IXFE record before the cell).</summary>
+        /// <summary>
+        /// The number of the cell format of cells where BIFF2's six bits do not hold it: an IXFE record before the first of
+        /// them gives it, and stands until the next one (measured with what Excel 16 writes).
+        /// </summary>
         int nextXf = -1;
 
         /// <summary>The widths and formats BIFF2 gives columns apart from each other, by column.</summary>
@@ -583,12 +586,10 @@ sealed partial class XlsReader
         int Attributes()
         {
             var (protection, format, look) = (record.U8(), record.U8(), record.U8());
-            var given = nextXf;
-            nextXf = -1;
             if (book.Xfs.Count == 0 || owner.attributeXfs.Count > 0)
                 return owner.AttributeXf(protection, format, look);
             var number = protection & 0x3F;
-            return owner.firstXf + (number == 0x3F && given >= 0 ? given : number);
+            return owner.firstXf + (number == 0x3F && nextXf >= 0 ? nextXf : number);
         }
 
         XlsCell OldestCell()
@@ -650,7 +651,12 @@ sealed partial class XlsReader
                 case 0x0006 when book.Version < Biff3:
                     {
                         var cell = OldestCell();
-                        var formula = Result(record.Bytes(8));
+                        var value = record.Bytes(8);
+                        var formula = Result(value);
+                        // Today's Excel, which still hands out sheets in this format, writes the bare number of an error, and 1
+                        // for TRUE, in the place of the number: none that a formula gives (measured; FALSE is a 0 there).
+                        if (BinaryPrimitives.ReadInt64LittleEndian(value) is 1 or 0x07 or 0x0F or 0x17 or 0x1D or 0x24 or 0x2A)
+                            (formula.ValueKind, formula.Number, formula.Code) = (value[0] == 1 ? 2 : 3, 0, value[0]);
                         formula.AlwaysCalc = record.U8() == 1;
                         formula.Parsed = OldestParsed();
                         cell.Kind = XlsValue.Formula;
@@ -668,8 +674,8 @@ sealed partial class XlsReader
                         var number = record.U16();
                         record.Skip(4);
                         var height = record.U16();
-                        // A row without a height is hidden; the uppermost bit says it has the sheet's (measured).
-                        var row = new XlsRow { Height = height & 0x7FFF, Hidden = (height & 0x7FFF) == 0, CustomHeight = false };
+                        // A row without a height is hidden; the uppermost bit says its contents give it (measured).
+                        var row = new XlsRow { Height = height & 0x7FFF, Hidden = (height & 0x7FFF) == 0, CustomHeight = height is > 0 and < 0x8000 };
                         if (row.Hidden)
                             row.Height = -1;
                         if (record.Remaining >= 6 && record.U8() != 0)
@@ -767,12 +773,11 @@ sealed partial class XlsReader
         {
             if (widths == null && columnXfs == null)
                 return;
-            var standard = -1;
             foreach (var column in (widths?.Keys ?? Enumerable.Empty<int>()).Union(columnXfs?.Keys ?? Enumerable.Empty<int>()).Order())
             {
-                var width = widths != null && widths.TryGetValue(column, out var given) ? given : standard;
+                var width = widths != null && widths.TryGetValue(column, out var given) ? given : -1;
                 var xf = columnXfs != null && columnXfs.TryGetValue(column, out var format) ? format : 0;
-                var entry = new XlsColumn { First = column, Last = column, Width = width, Xf = xf, Custom = width != standard, Hidden = width == 0 };
+                var entry = new XlsColumn { First = column, Last = column, Width = width, Xf = xf, Custom = width >= 0, Hidden = width == 0 };
                 if (sheet.Columns.Count > 0 && sheet.Columns[^1] is var before && before.Last == column - 1 && before.Width == entry.Width && before.Xf == entry.Xf)
                     before.Last = column;
                 else

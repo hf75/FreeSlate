@@ -330,12 +330,12 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                     }
                 case 0x26:
                     // The area a calculation went through, then the expression that gives it: the expression stands for itself.
-                    Skip(4);
+                    Skip(version < 0x0300 ? 3 : 4);
                     SizeOperand();
                     MemoryExtra();
                     return;
                 case 0x27 or 0x28:
-                    Skip(4);
+                    Skip(version < 0x0300 ? 3 : 4);
                     SizeOperand();
                     return;
                 case 0x29:
@@ -789,8 +789,8 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 throw Damaged("an array has no rows");
             extraAt += 3;
             var count = (long)rows * columns;
-            // Each value takes nine bytes at least.
-            if (count * 4 > extra.Length - extraAt)
+            // Each value takes nine bytes, an empty text four, before BIFF8 two.
+            if (count * (Older ? 2 : 4) > extra.Length - extraAt)
                 throw Damaged("an array is longer than the formula");
             var items = new CellValue[count];
             var texts = new string[count];

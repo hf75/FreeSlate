@@ -972,7 +972,8 @@ sealed partial class XlsxParts
                 markup.Attribute("min", column.First + 1);
                 // A last column past the sheet's (256) stands for all columns to the end, as Excel reads it (measured).
                 markup.Attribute("max", column.Last > 255 ? Grid.Columns : column.Last + 1);
-                markup.Attribute("width", column.Width / 256.0);
+                // BIFF2 tells the formats of columns apart from their widths: one without a width has the sheet's.
+                markup.Attribute("width", (column.Width >= 0 ? column.Width : DefaultWidth() is >= 0 and var standard ? standard : ComputedWidth()) / 256.0);
                 var style = owner.styles.Cell(column.Xf);
                 if (style != 0)
                     markup.Attribute("style", style);
@@ -983,7 +984,7 @@ sealed partial class XlsxParts
                 if (column.BestFit)
                     markup.Raw(" bestFit=\"1\"");
                 // A width other than the default is one of the column's own, whatever the file says (measured).
-                if (!rest && (column.Custom || column.Width != DefaultWidth()))
+                if (!rest && (column.Custom || column.Width >= 0 && column.Width != DefaultWidth()))
                     markup.Raw(" customWidth=\"1\"");
                 if (column.Phonetic)
                     markup.Raw(" phonetic=\"1\"");
@@ -998,7 +999,7 @@ sealed partial class XlsxParts
 
         bool Plain(XlsColumn column) =>
             owner.styles.Cell(column.Xf) == 0 && !column.Hidden && column.Level == 0
-            && (column.Last > 255 || !column.Collapsed && !column.Custom && !column.BestFit && column.Width == DefaultWidth());
+            && (column.Last > 255 || !column.Collapsed && !column.Custom && !column.BestFit && (column.Width < 0 || column.Width == DefaultWidth()));
 
         void SheetData(XmlOut markup, List<XlsCell> cells)
         {
