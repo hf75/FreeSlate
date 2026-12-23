@@ -25,6 +25,7 @@ public sealed partial class TimelineCache
         {
             var filter = tables.Count > 0 ? tables[0].DateFilter(field) is { } other ? new XElement(other) : null : Filter(table);
             SlicerParts.Tie(Workbook, Part, Root, table);
+            table.ListItems(field);
             table.FilterDates(field, filter);
             table.Root.SetAttributeValue("minRefreshableVersion", "5");
         }));

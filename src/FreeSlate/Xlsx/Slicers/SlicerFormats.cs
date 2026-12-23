@@ -51,6 +51,30 @@ static class SlicerFormats
     /// <summary>The whole points a line of a font is high (<see cref="SlicerLayout.Points"/>).</summary>
     public static int Points(Stylesheet styles, CellFont font) => SlicerLayout.Points(PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, font.Size);
 
+    /// <summary>
+    /// The height of a new slicer, and that of its items, by the workbook's font in the sizes its usual style gives the header
+    /// and the items chosen, or the whole (measured: 333.75 and 34 points for a whole of 20 points, 213.75 and 19 for such a
+    /// header, 318.75 and 34 for such items chosen; the size of those not chosen, and the name of a font, make no difference).
+    /// </summary>
+    public static (double Height, double Row) Usual(Stylesheet styles)
+    {
+        var style = styles.SlicerStyle(styles.DefaultSlicerStyle);
+        int Lines(SlicerStylePart part) => Points(styles, styles.DefaultFont with { Size = style?[part]?.FontSize ?? style?[SlicerStylePart.Whole]?.FontSize ?? styles.DefaultFont.Size });
+        var items = Lines(SlicerStylePart.SelectedItemWithData);
+        return (SlicerLayout.UsualHeight(Lines(SlicerStylePart.Header), items), SlicerLayout.UsualRow(items));
+    }
+
+    /// <summary>The height of a new timeline (<see cref="TimelineLayout.UsualHeight"/>).</summary>
+    public static double UsualTimeline(Stylesheet styles)
+    {
+        var style = styles.TimelineStyle(styles.DefaultTimelineStyle);
+        double? Size(SlicerStylePart part) => style?[part]?.FontSize;
+        return TimelineLayout.UsualHeight(Size(SlicerStylePart.Header), Size(SlicerStylePart.SelectionLabel), Size(SlicerStylePart.TimeLevel), Size(SlicerStylePart.PeriodLabel1), Size(SlicerStylePart.PeriodLabel2));
+    }
+
+    /// <summary>The height of a timeline's header in pixels at 100 percent.</summary>
+    public static double Header(Stylesheet styles, Timeline timeline) => Math.Floor(TimelineLayout.HeaderHeight(Of(styles, StyleOf(timeline, styles), SlicerStylePart.Header).Font.Size));
+
     public static TimelineLayout Layout(SheetDevice device, Stylesheet styles, Timeline timeline, double left, double top, double right, double bottom, SlicerView? view)
     {
         var style = StyleOf(timeline, styles);

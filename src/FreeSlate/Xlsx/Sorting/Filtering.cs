@@ -468,6 +468,7 @@ static class Filtering
     internal static void Hide(Worksheet sheet, RangeRef area, HashSet<int> hidden)
     {
         var cells = sheet.Cells;
+        using var drawings = HeldDrawings.Of(sheet, area.Row + 1, null);
         for (var r = area.Row + 1; r <= Last(sheet, area); r++)
         {
             if (hidden.Contains(r))

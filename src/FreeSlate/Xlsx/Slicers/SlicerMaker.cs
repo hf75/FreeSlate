@@ -81,6 +81,7 @@ static class SlicerMaker
         var part = Tied(table, FilterKind.Timeline, root, id, () =>
         {
             table.Cache.Share(found.Index);
+            table.ListItems(found.Index);
             table.Root.SetAttributeValue("minRefreshableVersion", "5");
         });
         return book.TimelineCaches.First(c => c.Part == part);
@@ -109,6 +110,9 @@ static class SlicerMaker
         return part;
     }
 
+    /// <summary>What a new slicer or timeline is called: as its column, or the name its field has in the first of the reports (measured: "Area" for the field Region renamed so).</summary>
+    static string Title(string source, IReadOnlyList<PivotTable> tables) => tables.Count > 0 && tables[0].Field(source) is { IsValues: false, Caption: { Length: > 0 } caption } ? caption : source;
+
     /// <summary>The name of a new slicer or timeline: the one asked for, refused where another has it, or the next one free after that of its field.</summary>
     static string NameOf(Workbook book, string source, string? name)
     {
@@ -126,20 +130,20 @@ static class SlicerMaker
     /// </summary>
     public static Slicer Show(Worksheet sheet, SlicerCache cache, double left, double top, double? width, double? height, string? name, string? caption)
     {
-        var (book, source) = (Ready(sheet, cache.Workbook, name), cache.SourceName);
-        var called = NameOf(book, source, name);
-        var font = SlicerFormats.Points(book.Styles, book.Styles.DefaultFont);
+        var (book, title) = (Ready(sheet, cache.Workbook, name), Title(cache.SourceName, cache.PivotTables));
+        var called = NameOf(book, title, name);
+        var usual = SlicerFormats.Usual(book.Styles);
         var kind = cache.OfTable ? FilterKind.TableSlicer : FilterKind.PivotSlicer;
-        sheet.AddFrame(kind, called, left, top, width ?? 144, height ?? SlicerLayout.UsualHeight(font), () => SlicerFrames.Slicer(called, cache, caption ?? source, SlicerLayout.UsualRow(font)));
+        sheet.AddFrame(kind, called, left, top, width ?? 144, height ?? usual.Height, () => SlicerFrames.Slicer(called, cache, caption ?? title, usual.Row));
         return sheet.Slicer(called)!;
     }
 
-    /// <summary>Puts a timeline on a sheet: of months, 262.5 by 108 points without another size, scrolled to the last day or to the period chosen.</summary>
+    /// <summary>Puts a timeline on a sheet: 262.5 by 108 points without another size or style, scrolled to the last day or to the period chosen.</summary>
     public static Timeline Show(Worksheet sheet, TimelineCache cache, double left, double top, double? width, double? height, string? name, string? caption)
     {
-        var (book, source) = (Ready(sheet, cache.Workbook, name), cache.SourceName);
-        var called = NameOf(book, source, name);
-        sheet.AddFrame(FilterKind.Timeline, called, left, top, width ?? 262.5, height ?? 108, () => SlicerFrames.Timeline(called, cache, caption ?? source));
+        var (book, title) = (Ready(sheet, cache.Workbook, name), Title(cache.SourceName, cache.PivotTables));
+        var called = NameOf(book, title, name);
+        sheet.AddFrame(FilterKind.Timeline, called, left, top, width ?? 262.5, height ?? SlicerFormats.UsualTimeline(book.Styles), () => SlicerFrames.Timeline(called, cache, caption ?? title));
         var timeline = sheet.Timeline(called)!;
         timeline.Reveal();
         return timeline;

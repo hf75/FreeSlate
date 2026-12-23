@@ -154,7 +154,8 @@ public sealed partial class Workbook
         {
             var root = new XElement(markup.Root!);
             var rest = new XElement(root);
-            rest.Elements().Where(e => e.Name.LocalName == "bookViews").Remove();
+            // Names and sheets are compared as such; their markup is only written when the workbook is saved.
+            rest.Elements().Where(e => e.Name.LocalName is "bookViews" or "definedNames" or "sheets").Remove();
             kept = (root, before != null && XNode.DeepEquals(rest, before.Rest) ? before.Rest : rest);
         }
         else if (before != null && !ReferenceEquals(kept.Value.Quiet, before.Rest) && XNode.DeepEquals(kept.Value.Quiet, before.Rest))

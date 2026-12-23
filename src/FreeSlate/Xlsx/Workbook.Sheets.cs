@@ -228,8 +228,8 @@ public sealed partial class Workbook
         sheets.Insert(index, copy);
         if (tables.Count > 0)
             TablesChanged();
-        Xlsx.Slicers.SlicerEdits.Copied(sheet, copy, copies);
         SheetsChanged();
+        Xlsx.Slicers.SlicerEdits.Copied(sheet, copy, copies);
         return copy;
     }
 

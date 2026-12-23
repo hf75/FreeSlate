@@ -230,24 +230,28 @@ public sealed partial class SheetWindow
             return true;
         }
         // Where the mouse is let go beside the tiles, the first or the last in sight counts.
-        var y = (layout.TilesTop + layout.TilesBottom) / 2;
-        var let = layout.TileAt(Math.Clamp(toX, layout.TilesLeft, Math.Max(layout.TilesLeft, layout.TilesRight - 1)), y);
+        var x = Math.Clamp(toX, layout.TilesLeft, Math.Max(layout.TilesLeft, layout.TilesRight - 1));
         if (Handle(timeline, layout, fromX, fromY) is var (atEnd, _))
         {
-            // The end goes to the tile, not behind the other end: there it stays at the tile of that one. Not measured.
-            if (fromX != toX && let is { } tile && cache.Period is var (first, last))
+            // The end goes to the border between two tiles nearest to the mouse, but the tile of the other end stays in the
+            // period, which takes in the whole of the tiles it had only a part of (10 August to 20 September becomes August
+            // to October where its end is dragged a month on).
+            if (fromX != toX && cache.Period is var (first, last))
             {
                 Keep();
+                var border = layout.Border(x);
+                var (start, end) = (TimelineLayout.Start(first, layout.Level), TimelineLayout.Next(TimelineLayout.Start(last, layout.Level), layout.Level));
                 if (atEnd)
-                    cache.SetRange(first, Later(tile.End.AddDays(-1), TimelineLayout.Next(TimelineLayout.Start(first, layout.Level), layout.Level).AddDays(-1)), layout.Level);
+                    end = Later(border, TimelineLayout.Next(start, layout.Level));
                 else
-                    cache.SetRange(tile.Start < last ? tile.Start : TimelineLayout.Start(last, layout.Level), last, layout.Level);
+                    start = border < end ? border : TimelineLayout.Start(last, layout.Level);
+                cache.SetRange(start, end.AddDays(-1), layout.Level);
             }
             return true;
         }
         if (layout.TileAt(fromX, fromY) is { } from)
         {
-            var to = let ?? from;
+            var to = layout.TileAt(x, (layout.TilesTop + layout.TilesBottom) / 2) ?? from;
             Keep();
             cache.SetRange(from.Start <= to.Start ? from.Start : to.Start, Later(from.End, to.End).AddDays(-1), layout.Level);
             return true;

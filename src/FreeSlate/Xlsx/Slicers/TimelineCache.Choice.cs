@@ -42,8 +42,7 @@ public sealed partial class TimelineCache
         return new XElement(main + "filter", new XAttribute("fld", "0"), new XAttribute("type", first == last ? "dateEqual" : "dateBetween"), new XAttribute("evalOrder", "-1"),
             new XAttribute("id", "0"), new XAttribute("name", PivotMarkup.Encode(SourceName)),
             new XElement(main + "autoFilter", new XAttribute("ref", "A1"), new XElement(main + "filterColumn", new XAttribute("colId", "0"), criteria)),
-            new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", WholeDaysUri), new XAttribute(XNamespace.Xmlns + "x15", SlicerMarkup.X15.NamespaceName),
-                new XElement(SlicerMarkup.X15 + "pivotFilter", new XAttribute("useWholeDay", "1")))));
+            WholeDays(main));
 
         XElement Criterion(string? op, DateTime day)
         {
@@ -54,7 +53,9 @@ public sealed partial class TimelineCache
         }
     }
 
-    const string WholeDaysUri = "{0605FD5F-26C8-4aeb-8148-2DB25E43C511}";
+    /// <summary>What Excel adds to every filter of dates, a report's own too: that it goes by days, whatever their hours.</summary>
+    internal static XElement WholeDays(XNamespace main) => new(main + "extLst", new XElement(main + "ext", new XAttribute("uri", "{0605FD5F-26C8-4aeb-8148-2DB25E43C511}"),
+        new XAttribute(XNamespace.Xmlns + "x15", SlicerMarkup.X15.NamespaceName), new XElement(SlicerMarkup.X15 + "pivotFilter", new XAttribute("useWholeDay", "1"))));
 
     /// <summary>Shows all dates again, as the button in the timelines' header does.</summary>
     /// <inheritdoc cref="SetRange(DateTime, DateTime)"/>
@@ -88,6 +89,9 @@ public sealed partial class TimelineCache
             }
         });
     }
+
+    /// <summary>The largest steps the period chosen is made of; null without one, or for one of the calendar like this month.</summary>
+    internal TimelineLevel? Steps => FilterType is "dateBetween" or "dateEqual" && Period is var (first, last) ? LevelOf(first, last) : null;
 
     /// <summary>The largest steps a period is made of: years, quarters, months or days.</summary>
     static TimelineLevel LevelOf(DateTime first, DateTime last)
@@ -144,12 +148,18 @@ public sealed partial class TimelineCache
         }
         if (XNode.DeepEquals(root, Root))
             return;
-        var before = Period;
+        var before = (Period, FilterType);
         Workbook.Parts.Write(Part, new XDocument(root));
-        if (Period != before)
+        if ((Period, FilterType) == before)
+            return;
+        foreach (var timeline in Timelines)
         {
-            foreach (var timeline in Timelines)
-                timeline.Reveal();
+            // A filter that is no period leaves the steps of the one before (measured).
+            if (filter == null)
+                timeline.Selected(timeline.Level);
+            else if (Steps is { } steps)
+                timeline.Selected(steps);
+            timeline.Reveal(chosen: true);
         }
     }
 

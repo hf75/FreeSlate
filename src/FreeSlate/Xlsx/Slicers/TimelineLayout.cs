@@ -74,6 +74,22 @@ sealed class TimelineLayout
     /// <summary>How many days are in sight in a timeline of a width in pixels at 100 percent.</summary>
     public static double DaysIn(double width, TimelineLevel level) => Math.Max(0, width - 16) / DayWidth(level);
 
+    /// <summary>
+    /// The height of a new timeline in points, by the sizes the style itself gives the fonts of its header, of the period, the
+    /// level and the two rows of labels: 108 with those of Excel's own styles, 92.25 where it gives none (measured with 8, 14
+    /// and 20 points for each of them and for some together; the numbers are such that all of the heights come out).
+    /// </summary>
+    public static double UsualHeight(double? header, double? label, double? level, double? upper, double? lower)
+    {
+        var texts = Math.Max(label ?? 0, level ?? 0);
+        return Math.Floor(70.83 + HeaderHeight(header ?? 11) + (texts > 0 ? Line(texts) + 1.1 : 0) + Row(upper) + Row(lower)) * 0.75;
+
+        static double Row(double? size) => size is { } points ? Line(points) : 12.9;
+    }
+
+    /// <summary>The height a header takes with a font of a size, in pixels at 100 percent (measured: 27 for 11 points, 47 for 20).</summary>
+    public static double HeaderHeight(double points) => Math.Max(22, Em(points) * 5 / 3 + 2.83);
+
     /// <param name="scrolled">The first day in sight; null for the one the file says.</param>
     public TimelineLayout(SheetDevice device, Timeline timeline, (DateTime First, DateTime Last) bounds, Fonts fonts, double left, double top, double right, double bottom, DateTime? scrolled)
     {
@@ -150,6 +166,18 @@ sealed class TimelineLayout
     {
         var place = TilesLeft + (days - Scrolled) * day;
         return paper ? place : Math.Floor(place);
+    }
+
+    /// <summary>The day with which the tile begins that lies at the right of the border between two tiles nearest to a place; the earlier of two alike near (measured).</summary>
+    public DateTime Border(double x)
+    {
+        foreach (var tile in Tiles())
+        {
+            var (from, to) = (At((tile.Start - First).TotalDays), At((tile.End - First).TotalDays));
+            if (x < to)
+                return x - from <= to - x ? tile.Start : tile.End;
+        }
+        return End;
     }
 
     /// <summary>The gap at the end of a tile: two points on paper.</summary>

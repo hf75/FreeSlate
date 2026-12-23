@@ -109,11 +109,40 @@ public sealed partial class Stylesheet
 
     internal void Format(SlicerStyle style, SlicerStylePart part, FormatChange? look)
     {
+        if (look == null ? style[part] == null : look.Parts == FormatParts.None)
+            return;
         KeepSlicerStyles();
-        var markup = look == null || look.Parts == FormatParts.None ? null : DifferentialMarkup(look);
+        var markup = look == null ? null : DifferentialMarkup(style[part] is { } before ? After(Changes(before), look) : look);
         (style[part], style.Markup[(int)part], style.Changed) = (markup == null ? null : ReadDifferential(markup), markup, true);
         ShareSlicerStyles();
     }
+
+    /// <summary>Two changes as one: what the later one leaves out is as the earlier one says.</summary>
+    static FormatChange After(FormatChange first, FormatChange then) => new()
+    {
+        NumberFormat = then.NumberFormat ?? first.NumberFormat,
+        FontName = then.FontName ?? (then.FontScheme == null ? first.FontName : null),
+        FontScheme = then.FontScheme ?? (then.FontName == null ? first.FontScheme : null),
+        FontSize = then.FontSize ?? first.FontSize,
+        Bold = then.Bold ?? first.Bold,
+        Italic = then.Italic ?? first.Italic,
+        Strike = then.Strike ?? first.Strike,
+        Underline = then.Underline ?? first.Underline,
+        VerticalAlign = then.VerticalAlign ?? first.VerticalAlign,
+        FontColor = then.FontColor ?? first.FontColor,
+        Fill = then.Fill ?? first.Fill,
+        Border = then.Border ?? first.Border,
+        Horizontal = then.Horizontal ?? first.Horizontal,
+        Vertical = then.Vertical ?? first.Vertical,
+        WrapText = then.WrapText ?? first.WrapText,
+        ShrinkToFit = then.ShrinkToFit ?? first.ShrinkToFit,
+        Indent = then.Indent ?? first.Indent,
+        TextRotation = then.TextRotation ?? first.TextRotation,
+        ReadingOrder = then.ReadingOrder ?? first.ReadingOrder,
+        JustifyLastLine = then.JustifyLastLine ?? first.JustifyLastLine,
+        Locked = then.Locked ?? first.Locked,
+        FormulaHidden = then.FormulaHidden ?? first.FormulaHidden,
+    };
 
     /// <summary>Deletes a style; where it was the one of new slicers, that is Excel's again.</summary>
     internal void RemoveSlicerStyle(SlicerStyle style)

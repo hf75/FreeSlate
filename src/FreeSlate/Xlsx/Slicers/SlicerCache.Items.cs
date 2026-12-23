@@ -92,7 +92,8 @@ public sealed partial class SlicerCache
             else if (!places.TryGetValue(caption, out at))
             {
                 places[caption] = at = values.Count;
-                values.Add((caption, PivotValue.FromCell(value), r, false));
+                var dates = value.IsNumber && sheet.Style(r, place).NumberFormat(culture).IsDateTime;
+                values.Add((caption, dates ? PivotValue.FromDate(value.Number) : PivotValue.FromCell(value), r, false));
             }
             if (!values[at].HasData && others.TrueForAll(test => test(r)))
                 values[at] = values[at] with { HasData = true };
@@ -156,15 +157,16 @@ public sealed partial class SlicerCache
 
     /// <summary>
     /// The places of values in the order of the buttons: numbers and dates together by their value, texts (those of the
-    /// program's lists in the lists' order), logical values, errors, and the blank one last both ways (measured: -3, 0,
-    /// 12.5, a date, *, Center, west, FALSE, TRUE, #DIV/0!, blank). Groups are texts, too, whatever they are groups of:
-    /// 10-12, 1-3, 4-6; Jan, Feb, Mar by the list of the months.
+    /// program's lists in the lists' order), logical values, errors, and the blank one last (measured: -3, 0, 12.5, a date,
+    /// *, Center, west, FALSE, TRUE, #DIV/0!, blank). Descending the blank one of a table's column is still the last, that
+    /// of a pivot field the first (measured). Groups are texts, too, whatever they are groups of: 10-12, 1-3, 4-6; Jan, Feb,
+    /// Mar by the list of the months.
     /// </summary>
     int[] Order(IReadOnlyList<PivotValue> values)
     {
         var plain = values.Select(v => v.Kind == PivotValueKind.Date ? PivotValue.FromNumber(v.Number) : v).ToList();
         var order = PivotItemOrder.Sorted(plain, Workbook.Culture, SortByLists, SortOrder == SlicerSortOrder.Descending);
-        return [.. order.OrderBy(i => values[i].IsMissing)];
+        return OfTable ? [.. order.OrderBy(i => values[i].IsMissing)] : order;
     }
 
     /// <summary>The items in the order of their buttons, those without data last where they are to be.</summary>

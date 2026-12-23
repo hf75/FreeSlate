@@ -180,7 +180,8 @@ public sealed partial class Slicer
         {
             if (value != null && Sheet.Workbook.Styles.SlicerStyle(value) == null)
                 throw new ArgumentException($"The workbook has no slicer style {value}.", nameof(value));
-            Change("style", value == null ? null : PivotMarkup.Encode(value));
+            // The style new slicers get is not named: a file of Excel's has none then either.
+            Change("style", value == null || string.Equals(value, Sheet.Workbook.Styles.DefaultSlicerStyle, StringComparison.OrdinalIgnoreCase) ? null : PivotMarkup.Encode(value));
         }
     }
 

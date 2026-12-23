@@ -141,7 +141,7 @@ sealed class SlicerLayout
     public static double UsualRow(int font) => 1.25 * font + 1.5;
 
     /// <summary>The height of a new slicer in points: that of its header and of eight items (198.75 for Calibri of 11 points).</summary>
-    public static double UsualHeight(int font) => 8 * (UsualRow(font) + 2.25) + Math.Max(25.5, 1.25 * font + 11.25);
+    public static double UsualHeight(int header, int items) => 8 * (UsualRow(items) + 2.25) + Math.Max(25.5, 1.25 * header + 11.25);
 
     /// <summary>Where an item lies (its right and bottom end behind its last pixels), also above or below what is in sight; null for one there is no room for.</summary>
     public (int Left, int Top, int Right, int Bottom)? Item(int index)

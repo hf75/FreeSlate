@@ -240,6 +240,24 @@ static class SlicerParts
         return name;
     }
 
+    /// <summary>
+    /// The name of a copy: a number at the end of the name gives way to the next one after it that is free (measured: the
+    /// copy of "One 5" is "One 6"; copies of "Region" and "Region 1" are "Region 2" and "Region 3"; "Two7" gives "Two7 1").
+    /// </summary>
+    public static string CopyName(Workbook book, string name)
+    {
+        var digits = name.Length;
+        while (digits > 0 && char.IsAsciiDigit(name[digits - 1]))
+            digits--;
+        if (digits < 2 || name[digits - 1] != ' ' || !int.TryParse(name.AsSpan(digits), NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number > 1_000_000)
+            return FreeName(book, name);
+        string copy;
+        do
+            copy = string.Create(CultureInfo.InvariantCulture, $"{name.AsSpan(0, digits)}{++number}");
+        while (NameTaken(book, copy));
+        return copy;
+    }
+
     public static bool NameTaken(Workbook book, string name) => book.Slicer(name) != null || book.Timeline(name) != null;
 
     /// <summary>Adds a slicer or a timeline to its sheet's part of them, which is made where the sheet has none of the kind; the part.</summary>

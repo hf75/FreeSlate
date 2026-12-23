@@ -26,9 +26,10 @@ static class SlicerSync
         return [.. names.Select(name => IndexOf(fields, name)).Where(f => f >= 0 && f < count).Distinct()];
     }
 
-    /// <summary>Whether slicers filter a table by a field of a name.</summary>
+    /// <summary>Whether slicers or timelines filter a table by a field of a name.</summary>
     public static bool Filters(PivotTable table, string field) =>
-        table.Workbook.SlicerCaches.Any(c => !c.OfTable && string.Equals(c.SourceName, field, StringComparison.OrdinalIgnoreCase) && c.PivotTables.Contains(table));
+        table.Workbook.SlicerCaches.Any(c => !c.OfTable && string.Equals(c.SourceName, field, StringComparison.OrdinalIgnoreCase) && c.PivotTables.Contains(table))
+        || table.Workbook.TimelineCaches.Any(c => string.Equals(c.SourceName, field, StringComparison.OrdinalIgnoreCase) && c.PivotTables.Contains(table));
 
     /// <summary>The place of a field among a cache's, by its name; -1 for none.</summary>
     public static int IndexOf(IReadOnlyList<PivotCacheField> fields, string name)
@@ -96,7 +97,7 @@ static class SlicerSync
             return;
         foreach (var table in changed)
         {
-            foreach (var field in Fields(table, timelines: false))
+            foreach (var field in Fields(table, timelines: false).Union(Fields(table, timelines: true)))
             {
                 if (table.Definition.Fields[field].Axis == PivotAxis.None)
                     table.Arrange(field);

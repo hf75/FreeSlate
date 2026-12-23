@@ -78,11 +78,12 @@ public sealed class SlicerStyle
     internal bool Changed { get; set; }
 
     /// <summary>
-    /// Gives a part of the style another format, or, with null, none: then the part looks as the whole does. Slicers and
-    /// timelines with the style are drawn in it at once.
+    /// Changes how a part of the style looks: what the change leaves out stays as it was, and what the style never said
+    /// about the part is as in the whole. With null the part has no format of its own any more. Slicers and timelines with
+    /// the style are drawn in it at once.
     /// </summary>
     /// <param name="part">The part, one of those a slicer or a timeline has.</param>
-    /// <param name="look">The font's color, style and size, the fill and the lines; what is left out is that of the whole.</param>
+    /// <param name="look">The font's color, style and size, the fill and the lines; null for none of them.</param>
     /// <exception cref="ArgumentException">Slicers, or timelines, do not have the part.</exception>
     /// <exception cref="InvalidOperationException">The style is one of Excel's own, which stay as they are: a copy of it can be changed.</exception>
     public void Format(SlicerStylePart part, FormatChange? look)

@@ -80,9 +80,10 @@ static class SlicerFrames
         return element;
     }
 
+    /// <summary>A new timeline has tiles of months, or of the largest steps that make up a period chosen already (measured: quarters for a half year).</summary>
     public static XElement Timeline(string name, TimelineCache cache, string caption)
     {
-        var level = PivotMarkup.Text((int)TimelineLevel.Months);
+        var level = PivotMarkup.Text((int)(cache.Steps ?? TimelineLevel.Months));
         var element = new XElement(X15 + "timeline", new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute(Xr10 + "uid", SlicerParts.NewUid()), new XAttribute("cache", PivotMarkup.Encode(cache.Name)));
         if (caption.Length > 0)
             element.SetAttributeValue("caption", PivotMarkup.Encode(caption));
