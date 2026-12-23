@@ -1,0 +1,442 @@
+# Excel 16.0.20625
+== a sheet from right to left	A4002A3B51EA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView rightToLeft=1/>
+Sheet1: cell A1 filled
+== a sheet from right to left and back	F3260FEB52BB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+== a sheet from right to left with a zoom	78E8E8FADD8B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView rightToLeft=1 showGridLines=0 topLeftCell=C5 zoomScale=85 zoomScaleNormal=85/>
+== the reading order of cells	8BD6D9D71A3D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled <alignment readingOrder=1/>
+Sheet1: cell A3 filled <alignment readingOrder=2/>
+Sheet1: cell A4 filled
+== the reading order of a row and a column	2D261CC931D8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B <alignment readingOrder=1/>
+Sheet1: row 3 format <alignment readingOrder=2/>
+Sheet1: cell B3 <alignment readingOrder=1/>
+== a reading order beside other alignments	D5830D065F96
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled <alignment horizontal=right readingOrder=2 textRotation=45 vertical=center wrapText=1/>
+== outlined and shadowed fonts	346D0F315228
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<outline/>
+Sheet1: cell A2 filled font<shadow/>
+Sheet1: cell A3 filled font<outline/><shadow/>
+== an effect taken away	D04AEC7EA61E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<shadow/>
+== effects of a bold font	896EBFBDFFCC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<shadow/><sz val=14/>
+== widths of Hebrew, Arabic and mixed texts	99001BFDB79A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=9.285156 customWidth=1 bestFit=1
+Sheet1: cols B:B width=10 customWidth=1 bestFit=1
+Sheet1: cols C:C width=14.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=10.140625 customWidth=1 bestFit=1
+Sheet1: cols E:E width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=2.425781 customWidth=1 bestFit=1
+Sheet1: cols G:G width=31.570312 customWidth=1 bestFit=1
+Sheet1: cols H:H width=45.140625 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell C1 filled
+Sheet1: cell D1 filled
+Sheet1: cell E1 filled
+Sheet1: cell F1 filled
+Sheet1: cell G1 filled
+Sheet1: cell H1 filled
+== the same widths, bold and larger	B60FDA0ABB84
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12 customWidth=1 bestFit=1
+Sheet1: cols B:B width=12.855469 customWidth=1 bestFit=1
+Sheet1: cols C:C width=19.285156 customWidth=1 bestFit=1
+Sheet1: cols D:D width=13.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<b/><sz val=14/>
+Sheet1: cell B1 filled font<b/><sz val=14/>
+Sheet1: cell C1 filled font<b/><sz val=14/>
+Sheet1: cell D1 filled font<b/><sz val=14/>
+== the same widths, slanted	B5226108144C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=9.855469 customWidth=1 bestFit=1
+Sheet1: cols B:B width=12 customWidth=1 bestFit=1
+Sheet1: cols C:C width=15.285156 customWidth=1 bestFit=1
+Sheet1: cols D:D width=11.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<i/>
+Sheet1: cell B1 filled font<i/>
+Sheet1: cell C1 filled font<i/>
+Sheet1: cell D1 filled font<i/>
+== the same widths in Arial and Times New Roman	E57B4BA801E8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=8.710938 customWidth=1 bestFit=1
+Sheet1: cols B:B width=8.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=9.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=10 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell B1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell C1 filled font<sz val=12/><name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell D1 filled font<sz val=12/><name val="Times New Roman"/><family val=1/>-scheme
+== the same widths from right to left	8284F127E1EF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView rightToLeft=1/>
+Sheet1: cols A:A width=9.285156 customWidth=1 bestFit=1
+Sheet1: cols B:B width=10 customWidth=1 bestFit=1
+Sheet1: cols C:C width=14.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols E:E width=7 customWidth=1 bestFit=1
+Sheet1: cols F:F width=10 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell C1 filled
+Sheet1: cell D1 filled
+Sheet1: cell E1 filled
+Sheet1: cell F1 filled <alignment horizontal=right indent=2/>
+== widths of signs the font lacks	7F2E0407120A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=19.425781 customWidth=1 bestFit=1
+Sheet1: cols B:C width=10.140625 customWidth=1 bestFit=1
+Sheet1: cols D:D width=12.140625 customWidth=1 bestFit=1
+Sheet1: cols E:E width=9.855469 customWidth=1 bestFit=1
+Sheet1: cols F:F width=5.425781 customWidth=1 bestFit=1
+Sheet1: cols G:G width=7.285156 customWidth=1 bestFit=1
+Sheet1: cols H:H width=7 customWidth=1 bestFit=1
+Sheet1: cols I:I width=14.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell C1 filled
+Sheet1: cell D1 filled
+Sheet1: cell E1 filled
+Sheet1: cell F1 filled
+Sheet1: cell G1 filled
+Sheet1: cell H1 filled
+Sheet1: cell I1 filled
+== widths of signs the font lacks, in Arial	8F41EC0057AC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.140625 customWidth=1 bestFit=1
+Sheet1: cols B:C width=9 customWidth=1 bestFit=1
+Sheet1: cols D:D width=10.855469 customWidth=1 bestFit=1
+Sheet1: cols E:E width=8.710938 customWidth=1 bestFit=1
+Sheet1: cols F:F width=7 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell B1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell C1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell D1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell E1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell F1 filled font<sz val=10/><name val=Arial/>-scheme
+== widths by the reading order	7E2A104656EC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols B:B width=9.285156 customWidth=1 bestFit=1
+Sheet1: cols C:C width=14 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment readingOrder=2/>
+Sheet1: cell B1 filled <alignment readingOrder=2/>
+Sheet1: cell C1 filled <alignment readingOrder=2/>
+Sheet1: cell A2 filled <alignment readingOrder=2/>
+Sheet1: cell B2 <alignment readingOrder=2/>
+Sheet1: cell C2 <alignment readingOrder=2/>
+== wrapped texts from right to left	FC76911A70F9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment wrapText=1/>
+Sheet1: row 2 fitted=40
+Sheet1: cell A2 filled <alignment wrapText=1/>
+Sheet1: row 3 fitted=60
+Sheet1: cell A3 filled <alignment wrapText=1/>
+Sheet1: row 4 fitted=60
+Sheet1: cell A4 filled <alignment wrapText=1/>
+== wrapped texts of a sheet from right to left	85A881C66406
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView rightToLeft=1/>
+Sheet1: cols A:A width=12.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment wrapText=1/>
+Sheet1: row 2 fitted=40
+Sheet1: cell A2 filled <alignment wrapText=1/>
+Sheet1: row 3 fitted=80
+Sheet1: cell A3 filled <alignment wrapText=1/>
+== rows of signs the font lacks	2A0C4E98D5CB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+Sheet1: cell A3 filled
+Sheet1: cell A4 filled
+Sheet1: cell A5 filled
+Sheet1: cell A6 filled
+== rows of repeated texts	761E0815BA89
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12.710938 customWidth=1
+Sheet1: cell A1 filled <alignment horizontal=fill wrapText=1/>
+Sheet1: cell A2 filled <alignment horizontal=fill wrapText=1/>
+Sheet1: cell A3 filled <alignment horizontal=fill vertical=justify/>
+== columns of repeated texts	7C4B9CED80D0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols B:B width=10 customWidth=1 bestFit=1
+Sheet1: cols C:C width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment horizontal=fill wrapText=1/>
+Sheet1: cell B1 filled <alignment horizontal=fill wrapText=1/>
+Sheet1: cell C1 filled <alignment horizontal=fill/>
+== columns of texts with an indent at both sides	845572862FA7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=11 customWidth=1 bestFit=1
+Sheet1: cols B:D width=7.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment horizontal=distributed indent=2/>
+Sheet1: cell B1 filled <alignment horizontal=justify/>
+Sheet1: cell C1 filled <alignment horizontal=distributed/>
+Sheet1: cell D1 filled <alignment horizontal=fill/>
+== rows of texts that wrap beside an indent	51BD4B2311A9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=18.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment horizontal=left indent=3 wrapText=1/>
+Sheet1: row 2 fitted=60
+Sheet1: cell A2 filled <alignment horizontal=right indent=3 wrapText=1/>
+Sheet1: row 3 fitted=40
+Sheet1: cell A3 filled <alignment horizontal=center wrapText=1/>
+Sheet1: row 4 fitted=40
+Sheet1: cell A4 filled <alignment horizontal=justify wrapText=1/>
+Sheet1: row 5 fitted=80
+Sheet1: cell A5 filled <alignment horizontal=distributed indent=3 wrapText=1/>
+Sheet1: row 6 fitted=40
+Sheet1: cell A6 filled <alignment horizontal=centerContinuous wrapText=1/>
+Sheet1: row 7 fitted=40
+Sheet1: cell A7 filled <alignment wrapText=1/>
+== columns of texts beside an indent	F73FFC090D9F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=7.425781 customWidth=1 bestFit=1
+Sheet1: cols B:C width=10 customWidth=1 bestFit=1
+Sheet1: cols D:F width=7.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment horizontal=center/>
+Sheet1: cell B1 filled <alignment horizontal=right indent=2/>
+Sheet1: cell C1 filled <alignment horizontal=left indent=2/>
+Sheet1: cell D1 filled <alignment horizontal=justify/>
+Sheet1: cell E1 filled <alignment horizontal=fill/>
+Sheet1: cell F1 filled
+== widths of Japanese in 15 fonts at 10	4AC9B361383D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=17.140625 customWidth=1 bestFit=1
+Sheet1: cols C:D width=15.855469 customWidth=1 bestFit=1
+Sheet1: cols E:E width=17.140625 customWidth=1 bestFit=1
+Sheet1: cols F:H width=15.855469 customWidth=1 bestFit=1
+Sheet1: cols I:O width=17.140625 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=10/><name val="MS Gothic"/><family val=3/>-scheme
+Sheet1: cell B1 filled font<sz val=10/><name val="MS Mincho"/><family val=3/>-scheme
+Sheet1: cell C1 filled font<sz val=10/><name val="MS PGothic"/>-scheme
+Sheet1: cell D1 filled font<sz val=10/><name val=SimSun/>-family-scheme
+Sheet1: cell E1 filled font<sz val=10/><name val=NSimSun/><family val=3/>-scheme
+Sheet1: cell F1 filled font<sz val=10/><name val=Meiryo/>-scheme
+Sheet1: cell G1 filled font<sz val=10/><name val="Yu Gothic"/>-scheme
+Sheet1: cell H1 filled font<sz val=10/><name val="Malgun Gothic"/>-scheme
+Sheet1: cell I1 filled font<sz val=10/><name val=MingLiU/><family val=3/>-scheme
+Sheet1: cell J1 filled font<sz val=10/>
+Sheet1: cell K1 filled font<sz val=10/><name val=Arial/>-scheme
+Sheet1: cell L1 filled font<sz val=10/><name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell M1 filled font<sz val=10/><name val="Courier New"/><family val=3/>-scheme
+Sheet1: cell N1 filled font<sz val=10/><name val="Segoe UI"/>-scheme
+Sheet1: cell O1 filled font<sz val=10/><name val=Cambria/><family val=1/>-scheme
+== widths of Japanese in 15 fonts at 11	6644945CA248
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=19.425781 customWidth=1 bestFit=1
+Sheet1: cols C:D width=18.285156 customWidth=1 bestFit=1
+Sheet1: cols E:E width=19.425781 customWidth=1 bestFit=1
+Sheet1: cols F:F width=18.570312 customWidth=1 bestFit=1
+Sheet1: cols G:H width=18.285156 customWidth=1 bestFit=1
+Sheet1: cols I:L width=19.425781 customWidth=1 bestFit=1
+Sheet1: cols M:M width=19.710938 customWidth=1 bestFit=1
+Sheet1: cols N:O width=19.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<name val="MS Gothic"/><family val=3/>-scheme
+Sheet1: cell B1 filled font<name val="MS Mincho"/><family val=3/>-scheme
+Sheet1: cell C1 filled font<name val="MS PGothic"/>-scheme
+Sheet1: cell D1 filled font<name val=SimSun/>-family-scheme
+Sheet1: cell E1 filled font<name val=NSimSun/><family val=3/>-scheme
+Sheet1: cell F1 filled font<name val=Meiryo/>-scheme
+Sheet1: cell G1 filled font<name val="Yu Gothic"/>-scheme
+Sheet1: cell H1 filled font<name val="Malgun Gothic"/>-scheme
+Sheet1: cell I1 filled font<name val=MingLiU/><family val=3/>-scheme
+Sheet1: cell J1 filled
+Sheet1: cell K1 filled font<name val=Arial/>-scheme
+Sheet1: cell L1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell M1 filled font<name val="Courier New"/><family val=3/>-scheme
+Sheet1: cell N1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell O1 filled font<name val=Cambria/><family val=1/>-scheme
+== widths of Japanese in 15 fonts at 14	4BB380EEDEC8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=24.425781 customWidth=1 bestFit=1
+Sheet1: cols C:D width=23.285156 customWidth=1 bestFit=1
+Sheet1: cols E:E width=24.425781 customWidth=1 bestFit=1
+Sheet1: cols F:H width=23.285156 customWidth=1 bestFit=1
+Sheet1: cols I:O width=24.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=14/><name val="MS Gothic"/><family val=3/>-scheme
+Sheet1: cell B1 filled font<sz val=14/><name val="MS Mincho"/><family val=3/>-scheme
+Sheet1: cell C1 filled font<sz val=14/><name val="MS PGothic"/>-scheme
+Sheet1: cell D1 filled font<sz val=14/><name val=SimSun/>-family-scheme
+Sheet1: cell E1 filled font<sz val=14/><name val=NSimSun/><family val=3/>-scheme
+Sheet1: cell F1 filled font<sz val=14/><name val=Meiryo/>-scheme
+Sheet1: cell G1 filled font<sz val=14/><name val="Yu Gothic"/>-scheme
+Sheet1: cell H1 filled font<sz val=14/><name val="Malgun Gothic"/>-scheme
+Sheet1: cell I1 filled font<sz val=14/><name val=MingLiU/><family val=3/>-scheme
+Sheet1: cell J1 filled font<sz val=14/>
+Sheet1: cell K1 filled font<sz val=14/><name val=Arial/>-scheme
+Sheet1: cell L1 filled font<sz val=14/><name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell M1 filled font<sz val=14/><name val="Courier New"/><family val=3/>-scheme
+Sheet1: cell N1 filled font<sz val=14/><name val="Segoe UI"/>-scheme
+Sheet1: cell O1 filled font<sz val=14/><name val=Cambria/><family val=1/>-scheme
+== widths of Hebrew and Arabic in Arial	BA7D047CED65
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=2.425781 customWidth=1 bestFit=1
+Sheet1: cols B:B width=5.140625 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.855469 customWidth=1 bestFit=1
+Sheet1: cols D:D width=9.570312 customWidth=1 bestFit=1
+Sheet1: cols E:E width=5 customWidth=1 bestFit=1
+Sheet1: cols F:F width=6.855469 customWidth=1 bestFit=1
+Sheet1: cols G:G width=4 customWidth=1 bestFit=1
+Sheet1: cols H:H width=5 customWidth=1 bestFit=1
+Sheet1: cols I:I width=4.855469 customWidth=1 bestFit=1
+Sheet1: cols J:J width=5.710938 customWidth=1 bestFit=1
+Sheet1: cols K:K width=4.855469 customWidth=1 bestFit=1
+Sheet1: cols L:L width=2.140625 customWidth=1 bestFit=1
+Sheet1: cols M:M width=2.285156 customWidth=1 bestFit=1
+Sheet1: cols N:N width=11.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<name val=Arial/>-scheme
+Sheet1: cell B1 filled font<name val=Arial/>-scheme
+Sheet1: cell C1 filled font<name val=Arial/>-scheme
+Sheet1: cell D1 filled font<name val=Arial/>-scheme
+Sheet1: cell E1 filled font<name val=Arial/>-scheme
+Sheet1: cell F1 filled font<name val=Arial/>-scheme
+Sheet1: cell G1 filled font<name val=Arial/>-scheme
+Sheet1: cell H1 filled font<name val=Arial/>-scheme
+Sheet1: cell I1 filled font<name val=Arial/>-scheme
+Sheet1: cell J1 filled font<name val=Arial/>-scheme
+Sheet1: cell K1 filled font<name val=Arial/>-scheme
+Sheet1: cell L1 filled font<name val=Arial/>-scheme
+Sheet1: cell M1 filled font<name val=Arial/>-scheme
+Sheet1: cell N1 filled font<name val=Arial/>-scheme
+== widths of Hebrew and Arabic in Times New Roman	CD5BAB0C8392
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=2.285156 customWidth=1 bestFit=1
+Sheet1: cols B:B width=4.855469 customWidth=1 bestFit=1
+Sheet1: cols C:C width=4.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=9 customWidth=1 bestFit=1
+Sheet1: cols E:E width=4.425781 customWidth=1 bestFit=1
+Sheet1: cols F:F width=6.425781 customWidth=1 bestFit=1
+Sheet1: cols G:G width=3.570312 customWidth=1 bestFit=1
+Sheet1: cols H:H width=5 customWidth=1 bestFit=1
+Sheet1: cols I:I width=4.855469 customWidth=1 bestFit=1
+Sheet1: cols J:J width=5.710938 customWidth=1 bestFit=1
+Sheet1: cols K:K width=4.855469 customWidth=1 bestFit=1
+Sheet1: cols L:L width=2.140625 customWidth=1 bestFit=1
+Sheet1: cols M:M width=2.285156 customWidth=1 bestFit=1
+Sheet1: cols N:N width=11.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell B1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell C1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell D1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell E1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell F1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell G1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell H1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell I1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell J1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell K1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell L1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell M1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell N1 filled font<name val="Times New Roman"/><family val=1/>-scheme
+== widths of Hebrew and Arabic in Segoe UI	B2C9EF8D01A4
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=2.710938 customWidth=1 bestFit=1
+Sheet1: cols B:B width=5.855469 customWidth=1 bestFit=1
+Sheet1: cols C:C width=5.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=10.855469 customWidth=1 bestFit=1
+Sheet1: cols E:E width=5.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=7.570312 customWidth=1 bestFit=1
+Sheet1: cols G:G width=4.285156 customWidth=1 bestFit=1
+Sheet1: cols H:H width=7.285156 customWidth=1 bestFit=1
+Sheet1: cols I:I width=6.855469 customWidth=1 bestFit=1
+Sheet1: cols J:J width=7 customWidth=1 bestFit=1
+Sheet1: cols K:K width=5.570312 customWidth=1 bestFit=1
+Sheet1: cols L:L width=2.285156 customWidth=1 bestFit=1
+Sheet1: cols M:M width=3.140625 customWidth=1 bestFit=1
+Sheet1: cols N:N width=18 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell B1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell C1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell D1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell E1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell F1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell G1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell H1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell I1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell J1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell K1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell L1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell M1 filled font<name val="Segoe UI"/>-scheme
+Sheet1: cell N1 filled font<name val="Segoe UI"/>-scheme
+== widths of Hebrew in Calibri, slanted and bold	37CE2A33E9A9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=3 customWidth=1 bestFit=1
+Sheet1: cols B:B width=5.710938 customWidth=1 bestFit=1
+Sheet1: cols C:C width=5.285156 customWidth=1 bestFit=1
+Sheet1: cols D:D width=9.855469 customWidth=1 bestFit=1
+Sheet1: cols E:E width=5.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=7.285156 customWidth=1 bestFit=1
+Sheet1: cols G:G width=4.425781 customWidth=1 bestFit=1
+Sheet1: cols H:H width=3.285156 customWidth=1 bestFit=1
+Sheet1: cols I:I width=6.710938 customWidth=1 bestFit=1
+Sheet1: cols J:J width=6 customWidth=1 bestFit=1
+Sheet1: cols K:K width=12 customWidth=1 bestFit=1
+Sheet1: cols L:L width=5.855469 customWidth=1 bestFit=1
+Sheet1: cols M:M width=8.570312 customWidth=1 bestFit=1
+Sheet1: cols N:N width=5 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<i/>
+Sheet1: cell B1 filled font<i/>
+Sheet1: cell C1 filled font<i/>
+Sheet1: cell D1 filled font<i/>
+Sheet1: cell E1 filled font<i/>
+Sheet1: cell F1 filled font<i/>
+Sheet1: cell G1 filled font<i/>
+Sheet1: cell H1 filled font<b/><sz val=14/>
+Sheet1: cell I1 filled font<b/><sz val=14/>
+Sheet1: cell J1 filled font<b/><sz val=14/>
+Sheet1: cell K1 filled font<b/><sz val=14/>
+Sheet1: cell L1 filled font<b/><sz val=14/>
+Sheet1: cell M1 filled font<b/><sz val=14/>
+Sheet1: cell N1 filled font<b/><sz val=14/>

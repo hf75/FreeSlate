@@ -9,6 +9,9 @@ public sealed class MakeLine
 {
     public int Number;
     public string Source = "";
+
+    /// <summary>The name of the script the line stands in ("23-errors").</summary>
+    public string Script = "";
     public string Op = "";
     public readonly List<string> Words = [];
     public readonly Dictionary<string, string> Named = new(StringComparer.Ordinal);
@@ -116,6 +119,7 @@ public sealed class MakeBlock
             if (blocks.Count == 0)
                 throw new FormatException($"{path}, line {number}: a block begins with '== name'.");
             var parsed = MakeLine.Parse(line, number);
+            parsed.Script = Path.GetFileNameWithoutExtension(path);
             if (parsed.Op == "base")
                 blocks[^1].Sheets.AddRange(parsed.Words);
             else
@@ -126,16 +130,30 @@ public sealed class MakeBlock
         return blocks;
     }
 
-    /// <summary>A block only the engine makes: an Excel without a window on screen does not freeze panes. Excel opens what the engine made of it (XlsxCheck reopened).</summary>
-    public bool EngineOnly => Lines.Any(l => l.Op is "freeze" or "unfreeze");
+    /// <summary>
+    /// A block only the engine makes: an Excel without a window on screen does not freeze panes, and some things it lets nobody but
+    /// its user do (the block says engine-only). Excel opens what the engine made of it (XlsxCheck reopened).
+    /// </summary>
+    public bool EngineOnly => Lines.Any(l => l.Op is "freeze" or "unfreeze" or "engine-only");
 
     /// <summary>Whether the block fits rows to their content: their heights are compared then.</summary>
     public bool FitsRows => Lines.Exists(l => l.Op == "height" && l[1] == "auto");
 
-    /// <summary>The workbook a block begins with, as the engine makes a new one: both sides begin with the same file.</summary>
+    /// <summary>Whether the block begins with a workbook that lies beside the scripts.</summary>
+    public bool FromFile => Sheets is [var file] && file.EndsWith(".xlsx", StringComparison.Ordinal);
+
+    /// <summary>The workbook a block begins with, open.</summary>
+    public FreeSlate.Workbook Book() => FromFile ? FreeSlate.Workbook.Open(Base()) : FreeSlate.Workbook.Create([.. Sheets]);
+
+    /// <summary>
+    /// The workbook a block begins with, as the engine makes a new one, or one beside the scripts ("base views/views.xlsx"): both
+    /// sides begin with the same file.
+    /// </summary>
     public byte[] Base()
     {
-        using var book = FreeSlate.Workbook.Create([.. Sheets]);
+        if (FromFile)
+            return File.ReadAllBytes(Path.Combine(Repo.Corpus, "questions", "make", Sheets[0]));
+        using var book = Book();
         return book.ToArray();
     }
 }

@@ -229,7 +229,7 @@ sealed partial class PivotLayout
                 case "blank":
                     continue;
                 case "grand":
-                    Cell(row, left, GrandLabel(Rows, line), Style(FieldFormat(Rows.Fields[0])));
+                    Cell(row, left, GrandLabel(Rows, line), Style(FieldFormat(Rows.Fields[0]), left: InCompactColumn(0)));
                     continue;
                 case "data":
                     if (line.Path.Count == 0)
