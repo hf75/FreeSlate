@@ -22,7 +22,10 @@ public sealed partial class VbaModule
         if (Kind == VbaModuleKind.Class)
             Derive(OfClasses);
         else if (Kind == VbaModuleKind.Form)
+        {
             Derive(NewId() + NewId());
+            designer = VbaForm.New(this);
+        }
         static string NewId() => Guid.NewGuid().ToString("B").ToUpperInvariant();
     }
 
@@ -50,9 +53,6 @@ public sealed partial class VbaModule
 
     /// <summary>The lines about the module itself the file has beside those that the properties here say.</summary>
     internal List<(string Name, string Value)> Head { get; } = [];
-
-    /// <summary>For a dialog what its designer keeps of it: the form with its controls.</summary>
-    internal CompoundStorage? Designer { get; set; }
 
     /// <summary>The procedures and variables the project knows more of than the code says.</summary>
     public IReadOnlyList<VbaMember> Members => members.Where(m => m.Lines.Count > 0).ToList();
