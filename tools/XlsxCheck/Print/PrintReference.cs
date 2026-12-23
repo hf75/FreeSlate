@@ -72,18 +72,12 @@ public static partial class PrintReference
             Console.WriteLine($"print-reference: {there} made before, {skipped} skipped, nothing to do");
             return 0;
         }
-        // One Excel at a time: sessions of several working trees ask in turn (the oracle's mutex).
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try
+        // Runs of several working trees ask in turn.
+        using var turn = new ExcelTurn();
+        if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
         {
-            if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
-            {
-                Console.Error.WriteLine("print-reference: another run has held Excel for 20 minutes; try again.");
-                return 1;
-            }
-        }
-        catch (AbandonedMutexException)
-        {
+            Console.Error.WriteLine("print-reference: another run has held Excel for 20 minutes; try again.");
+            return 1;
         }
         var (made, empty, failed) = (0, 0, 0);
         try
@@ -138,7 +132,7 @@ public static partial class PrintReference
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
         }
         Console.WriteLine($"print-reference: {made} printed, {empty} with nothing to print, {failed} failed, {there} made before, {skipped} skipped");
         return failed == 0 ? 0 : 1;
