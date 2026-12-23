@@ -53,7 +53,7 @@ public abstract class MTable : MValue
     public static MTable Stream(MTableType layout, Func<IEnumerable<MRecord>> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        return new Streamed(layout, rows);
+        return new Streamed(layout.WithoutPartitionValues, rows);
     }
 
     /// <summary>The columns with their types, and the keys.</summary>
@@ -88,11 +88,22 @@ public abstract class MTable : MValue
     /// <summary>The row at a place; null where the table ends before it.</summary>
     public virtual MRecord? At(int index) => index < 0 ? null : Rows.Skip(index).FirstOrDefault();
 
-    /// <summary>The cells of a column from the first row on.</summary>
-    public virtual MList Column(int column)
+    /// <summary>
+    /// The cells of a column from the first row on. A row that is an error ends them with it, but for a table of this
+    /// column alone, where it is one of the cells (measured with <c>Table.Column</c>).
+    /// </summary>
+    public virtual MList Column(int column) => new Cells(this, column).Typed(Layout.Row.Fields[column].Type);
+
+    sealed class Cells(MTable table, int column) : MList
     {
-        var rows = this;
-        return MList.Stream(() => rows.Rows.Select(row => row[column])).Typed(Layout.Row.Fields[column].Type);
+        readonly MList items = Stream(() => table.Rows.Select(row => table.Columns.Count == 1 ? row[column] : row.TakenOut[column]));
+
+        public override IEnumerable<MReference> Items => items.Items;
+
+        // As many as there are rows, also where one of these is an error (measured).
+        public override bool TryCount(out long count) => table.TryCount(out count) || items.TryCount(out count);
+
+        public override MReference? At(int index) => items.At(index);
     }
 
     public override MKind Kind => MKind.Table;
@@ -129,6 +140,17 @@ public abstract class MTable : MValue
 
     sealed class Streamed(MTableType layout, Func<IEnumerable<MRecord>> rows) : MTable(layout)
     {
-        public override IEnumerable<MRecord> Rows => rows();
+        /// <summary>The rows worked out since one was asked for by its place, as <see cref="MList"/> keeps items; shared by all copies of the table.</summary>
+        readonly MList?[] kept = new MList?[1];
+
+        public override IEnumerable<MRecord> Rows => kept[0] is { } known ? known.Items.Cast<MRecord>() : rows();
+
+        public override bool TryCount(out long count)
+        {
+            count = 0;
+            return kept[0]?.TryCount(out count) ?? false;
+        }
+
+        public override MRecord? At(int index) => (kept[0] ??= MList.Stream(rows)).At(index) as MRecord;
     }
 }

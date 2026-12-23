@@ -36,6 +36,9 @@ public sealed class MException : Exception
     /// </summary>
     internal bool EndsRun { get; private init; }
 
+    /// <summary>Whether a view was to end in the error, so that the step is not done without it (<c>Table.ViewError</c>).</summary>
+    internal bool IsOfView { get; init; }
+
     // --- The errors the language itself raises -------------------------------------------------------------------
 
     internal const string ExpressionError = "Expression.Error";
@@ -65,6 +68,9 @@ public sealed class MException : Exception
     internal static MException Cyclic() => Expression("A value was needed to work out itself.");
 
     internal static MException NoMemory() => new(ExpressionError, "The formula needs more memory than there is.") { EndsRun = true };
+
+    /// <summary>A source wants to know who asks, or does not let the user in: Excel ends the run with it and shows its dialog for permissions.</summary>
+    internal static MException NotLetIn(string message, MValue detail) => new("DataSource.Error", message, detail) { EndsRun = true };
 
     internal static MException TooDeep() => new(ExpressionError, "The functions call each other too deeply.") { EndsRun = true };
 }

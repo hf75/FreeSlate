@@ -201,35 +201,37 @@ static class ListLibrary
             var occurrence = TextLibrary.OccurrenceOf(c, 2);
             var equation = Equation.Of(c[3]);
             var wanted = equation.Key(c[1]);
-            return Places(c.List(0), v => equation.Equality.Equals(equation.Key(v), wanted), occurrence);
+            return Places(c.List(0).Values, v => equation.Equality.Equals(equation.Key(v), wanted), occurrence);
         });
         to.Function("List.PositionOfAny", "(list as list, values as list, optional occurrence as nullable number, optional equationCriteria as any) as any", c =>
         {
             var occurrence = TextLibrary.OccurrenceOf(c, 2);
             var equation = Equation.Of(c[3]);
             var isWanted = equation.Among(c.List(1));
-            return Places(c.List(0), v => isWanted(equation.Key(v)), occurrence);
+            return Places(c.List(0).Values, v => isWanted(equation.Key(v)), occurrence);
         });
         to.Function("List.FindText", "(list as list, text as text) as list", c =>
         {
             var (list, text) = (c.List(0), c.Text(1));
-            return Kept(list, () => list.Items.Where(i => Holds(i.Value)));
-
-            bool Holds(MValue value) => value switch
-            {
-                MText found => found.Text.Contains(text, StringComparison.Ordinal),
-                MRecord record => record.Fields.ToArray().Any(f => Holds(f.Value)),
-                MList inner => inner.Values.Any(Holds),
-                _ => false,
-            };
+            return Kept(list, () => list.Items.Where(i => Finds(i.Value, text)));
         });
     }
 
+    /// <summary>Whether a text is somewhere in a value: in a text, a field of a record, an item of a list, but not in a table or a number (measured).</summary>
+    internal static bool Finds(MValue value, string text) => value switch
+    {
+        MText found => found.Text.Contains(text, StringComparison.Ordinal),
+        MRecord record => record.Fields.ToArray().Any(f => Finds(f.Value, text)),
+        MList inner => inner.Values.Any(i => Finds(i, text)),
+        _ => false,
+    };
+
     static HashSet<MValue> Keys(MList list, Equation equation) => new(list.Values.Select(equation.Key), equation.Equality);
 
-    static MValue Places(MList list, Func<MValue, bool> found, TextLibrary.Occurrence occurrence)
+    /// <summary>Where among some values those are that are looked for: the first, the last (-1 where there is none) or a list of all.</summary>
+    internal static MValue Places(IEnumerable<MValue> values, Func<MValue, bool> found, TextLibrary.Occurrence occurrence)
     {
-        var places = list.Values.Select((v, i) => (Found: found(v), Place: i)).Where(p => p.Found).Select(p => p.Place);
+        var places = values.Select((v, i) => (Found: found(v), Place: i)).Where(p => p.Found).Select(p => p.Place);
         return occurrence switch
         {
             TextLibrary.Occurrence.All => MList.Of([.. places.Select(p => MNumber.Of(p))]),
