@@ -36,6 +36,27 @@ public sealed partial class Worksheet
         return new SheetControl(this, AddControl(kind, ControlSizes.Of(kind, box), null));
     }
 
+    /// <summary>
+    /// Makes a group of objects of the sheet, form controls among them (ShapeRange.Group), which moves, grows and turns as
+    /// one: in the place of the uppermost of them, moving and growing with its cells. What is in it is changed by its
+    /// members (<see cref="SheetDrawing.Members"/>).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Fewer than two objects, one of another sheet or of another group, or one that cannot be in a group.</exception>
+    public SheetDrawing Group(params SheetDrawing[] objects)
+    {
+        ArgumentNullException.ThrowIfNull(objects);
+        Drawable();
+        if (objects.Any(o => o.Parent != null || !ReferenceEquals(o.Sheet, this)))
+            throw new InvalidOperationException("The objects of a group stand on the sheet itself.");
+        var held = Drawings.Where(d => objects.Any(o => o.IsSame(d))).ToList();
+        if (held.Count < 2)
+            throw new InvalidOperationException("A group has at least two objects.");
+        // Of a control the oldest files have only the VML: there is no shape to put into the group.
+        if (held.Exists(d => d.Kept is { } kept && (kept.Kind != KeptKind.Control || kept.Drawn == null)))
+            throw new InvalidOperationException("This object cannot be in a group.");
+        return SheetDrawing.Join(this, DrawingPart!, held);
+    }
+
     /// <summary>Makes a control in a box in EMU; its number.</summary>
     internal int AddControl(ControlKind kind, (long X, long Y, long Width, long Height) box, KeptObject? like)
     {

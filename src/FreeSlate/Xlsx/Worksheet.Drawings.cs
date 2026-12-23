@@ -208,11 +208,8 @@ public sealed partial class Worksheet
     /// The number the next object of a drawing gets. The shapes that stand for controls have numbers of their own and are
     /// not counted (measured: Button 1 has the id 1025, the shape made after it goes on from the shape before).
     /// </summary>
-    internal static int NextShape(XElement root)
-    {
-        var stand = DrawingAnchors.All(root).Where(a => SheetObjects.Stands(a) > 0).ToHashSet();
-        return Math.Max(2, root.Descendants().Where(e => e.Name.LocalName == "cNvPr" && (stand.Count == 0 || !e.Ancestors().Any(stand.Contains))).Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max() + 1);
-    }
+    internal static int NextShape(XElement root) =>
+        Math.Max(2, root.Descendants().Where(e => e.Name.LocalName == "cNvPr" && e.Parent?.Parent is { } shape && SheetObjects.StandsFor(shape) == 0).Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max() + 1);
 
     /// <summary>The sheet's drawing part, made where the sheet has none.</summary>
     internal string MadeDrawing()
@@ -234,11 +231,13 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Takes an object off the sheet, with the parts it alone names; the last one takes the drawing with it.</summary>
-    internal void RemoveDrawing(string part, XElement anchor)
+    internal void RemoveDrawing(string part, XElement anchor) => RemoveMarkup(part, DrawingAnchors.Whole(anchor));
+
+    /// <summary>Takes an element out of a drawing, an object's anchor or a member of a group, with the parts it alone names.</summary>
+    internal void RemoveMarkup(string part, XElement anchor)
     {
         var package = Workbook.Package;
-        anchor = DrawingAnchors.Whole(anchor);
-        var root = anchor.Parent!;
+        var root = anchor.AncestorsAndSelf().Last();
         static IEnumerable<string> Named(IEnumerable<XElement> elements) => elements.SelectMany(e => e.DescendantsAndSelf()).SelectMany(e => e.Attributes()).Where(a => a.Name.NamespaceName == OfficeRelationships).Select(a => a.Value);
         var own = Named([anchor]).Distinct().ToList();
         anchor.Remove();

@@ -23,6 +23,7 @@ static class CellEditor
             each.Load();
         Refusals.Check(edit);
 
+        Objects.LinkedTexts.Keep(book);
         var drawings = DrawingEdits.Before(edit);
         var rewriter = new ReferenceRewriter(book, edit) { Tables = TableEdits.Lost(edit) };
         foreach (var each in book.Sheets)

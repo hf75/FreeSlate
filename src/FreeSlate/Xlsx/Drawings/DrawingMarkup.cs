@@ -71,7 +71,7 @@ static class DrawingMarkup
         }
         var first = body.Element(A + "p");
         var paragraph = first?.Element(A + "pPr");
-        var letters = first?.Elements(A + "r").Select(r => r.Element(A + "rPr")).FirstOrDefault(r => r != null) ?? first?.Element(A + "endParaRPr");
+        var letters = first?.Elements().Where(e => e.Name.LocalName is "r" or "fld").Select(r => r.Element(A + "rPr")).FirstOrDefault(r => r != null) ?? first?.Element(A + "endParaRPr");
         body.Elements(A + "p").Remove();
         foreach (var line in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
         {

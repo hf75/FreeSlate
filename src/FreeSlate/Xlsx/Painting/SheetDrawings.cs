@@ -36,6 +36,9 @@ sealed class SheetDrawings
 
         /// <summary>The part whose relationships the shape names, where that is not the drawing.</summary>
         public string? Source { get; init; }
+
+        /// <summary>The cells a picture of cells shows; null for any other object. Files of before 2010 have such a picture in the VML alone.</summary>
+        public string? Cells { get; } = LivePictures.Reference(Shape);
     }
 
     readonly Workbook book;
@@ -47,8 +50,13 @@ sealed class SheetDrawings
     /// <summary>The chart parts given the values of their cells for the renderer's context (see ChartValues).</summary>
     readonly HashSet<string> live = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>What keeps the pictures the drawn objects name (see Rendering.Pictures), for the scenes that show them.</summary>
-    public object? Pictures => presentation != null ? Rendering.Pictures.Taken(presentation) : null;
+    /// <summary>What keeps the pictures the drawn objects name (see Rendering.Pictures), for the scenes that show them, those in pictures of cells with them.</summary>
+    public object? Pictures => Anchors.Exists(a => a.Cells != null) ? new[] { Taken, within } : Taken;
+
+    object? Taken => presentation != null ? Rendering.Pictures.Taken(presentation) : null;
+
+    readonly List<object> within = [];
+    LiveNesting? nesting;
 
     /// <summary>The anchored objects in the order they are drawn, the later over the earlier.</summary>
     public List<Anchor> Anchors { get; } = [];
@@ -83,7 +91,7 @@ sealed class SheetDrawings
         }
         if (document == null && kept.Count == 0)
             return null;
-        var drawings = new SheetDrawings(sheet, part);
+        var drawings = new SheetDrawings(sheet, part) { nesting = device.Nesting };
         if (kept.Count > 0)
             drawings.Read(kept, device);
         if (document?.Root is not { } root)
@@ -142,7 +150,7 @@ sealed class SheetDrawings
             if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, _) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
                 continue;
             Anchors.Add(new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
-                one.Drawn is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id)) { Kept = one, Source = source });
+                (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id)) { Kept = one, Source = source });
         }
     }
 
@@ -187,13 +195,41 @@ sealed class SheetDrawings
     /// </summary>
     public List<SceneItem> Render(Anchor anchor, SvgPaint paint, double x, double y, double width, double height)
     {
-        var shape = Presentation(new XElement(anchor.Shape));
+        if (anchor.Cells is { } cells)
+        {
+            var own = ObjectFrame.Of(anchor.Shape);
+            if (LivePictures.Draw(sheet, cells, ObjectFrame.In((x, y, width, height), own.Turn, own.Across, own.Down), LivePictures.Cut(anchor.Shape), paint, nesting, within) is { } live)
+                return [.. Drawn(Bare(anchor.Shape, line: false), paint, x, y, width, height), .. live, .. Drawn(Bare(anchor.Shape, line: true), paint, x, y, width, height)];
+        }
+        var shape = new XElement(anchor.Shape);
+        LinkedTexts.Renew(shape, sheet);
+        return Drawn(shape, paint, x, y, width, height, anchor.Source);
+    }
+
+    /// <summary>The fill of a picture's frame, or the line around it, as a shape of its own; null for a picture without.</summary>
+    static XElement? Bare(XElement picture, bool line)
+    {
+        if (picture.Element(Xdr + "spPr") is not { } look || (line ? look.Element(Ns.A + "ln") : look).Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal)) is not { Name.LocalName: not "noFill" })
+            return null;
+        look = new XElement(look);
+        look.Elements().Where(e => line ? e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal) : e.Name.LocalName is "ln" or "effectLst" or "effectDag").Remove();
+        if (line)
+            look.Element(Ns.A + "ln")!.AddBeforeSelf(new XElement(Ns.A + "noFill"));
+        return new XElement(Xdr + "sp", new XElement(Xdr + "nvSpPr", new XElement(Xdr + "cNvPr", new XAttribute("id", "1"), new XAttribute("name", "")), new XElement(Xdr + "cNvSpPr")), look);
+    }
+
+    /// <summary>The items of a shape of the drawing at a rectangle in points.</summary>
+    List<SceneItem> Drawn(XElement? shape, SvgPaint paint, double x, double y, double width, double height, string? source = null)
+    {
+        if (shape == null)
+            return [];
+        Presentation(shape);
         Place(shape, x, y, width, height);
         try
         {
             var drawn = Renderer(paint);
             Live(shape);
-            return drawn.RenderItems(shape, anchor.Source ?? part);
+            return drawn.RenderItems(shape, source ?? part);
         }
         catch (Exception e) when (e is InvalidDataException or System.Xml.XmlException or KeyNotFoundException or FormatException)
         {
@@ -201,8 +237,8 @@ sealed class SheetDrawings
         }
     }
 
-    /// <summary>The objects as they were rendered last for a window, by their indexes.</summary>
-    readonly Dictionary<int, (double Width, double Height, double Screen, List<SceneItem> Drawn)> shown = [];
+    /// <summary>The objects as they were rendered last for a window.</summary>
+    readonly Dictionary<Anchor, (double Width, double Height, double Screen, List<SceneItem> Drawn)> shown = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// The items of an anchored object for a window: at a size in points, from the page's corner on, kept until another
@@ -210,12 +246,12 @@ sealed class SheetDrawings
     /// </summary>
     public List<SceneItem> Shown(Anchor anchor, SvgPaint paint, double width, double height, double screen)
     {
-        if (shown.TryGetValue(anchor.Index, out var had) && had.Width == width && had.Height == height && had.Screen == screen)
+        if (shown.TryGetValue(anchor, out var had) && had.Width == width && had.Height == height && had.Screen == screen)
             return had.Drawn;
         Renderer(paint);
         presentation!.Screen = screen;
         var drawn = Render(anchor, paint, 0, 0, width, height);
-        shown[anchor.Index] = (width, height, screen, drawn);
+        shown[anchor] = (width, height, screen, drawn);
         return drawn;
     }
 

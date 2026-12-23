@@ -81,6 +81,14 @@ sealed class SheetObjects
             {
                 if (Stands(anchor) is var spid and > 0 && made.TryGetValue(spid, out var kept) && kept.Drawn == null)
                     kept.Drawn = anchor;
+                else if (made.Count > 0 && anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "grpSp") is { } group)
+                {
+                    foreach (var member in group.Descendants().Where(e => e.Name.LocalName == "sp"))
+                    {
+                        if (StandsFor(member) is var one and > 0 && made.TryGetValue(one, out var held) && held is { Drawn: null, Grouped: null })
+                            (held.Grouped, held.Group) = (member, anchor);
+                    }
+                }
             }
         }
         all.AddRange(made.Values.Where(k => k.IsWhole).OrderBy(k => k.Id));
@@ -92,7 +100,7 @@ sealed class SheetObjects
     public KeptObject? Find(int id) => all.Find(k => k.Id == id);
 
     /// <summary>Those the drawing has no shape for, in the order they lie.</summary>
-    public IEnumerable<KeptObject> Undrawn => all.Where(k => k.Drawn == null).OrderBy(k => k.Level).ThenBy(k => k.Id);
+    public IEnumerable<KeptObject> Undrawn => all.Where(k => k.Drawn == null && k.Grouped == null).OrderBy(k => k.Level).ThenBy(k => k.Id);
 
     // ---------------------------------------------------------------- the groups of option buttons
 
@@ -153,9 +161,12 @@ sealed class SheetObjects
     }
 
     /// <summary>The number of the VML shape a hidden shape of the drawing stands for (a14:compatExt); 0 for a shape of its own.</summary>
-    public static int Stands(XElement anchor)
+    public static int Stands(XElement anchor) => anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic") is { } shape ? StandsFor(shape) : 0;
+
+    /// <summary>The same of the shape itself, as one stands in a group.</summary>
+    public static int StandsFor(XElement shape)
     {
-        if (anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic")?.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr") is not { } named
+        if (shape.Name.LocalName is not ("sp" or "pic") || shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr") is not { } named
             || (string?)named.Descendants().FirstOrDefault(e => e.Name.LocalName == "compatExt")?.Attribute("spid") is not { } spid)
             return 0;
         var at = spid.LastIndexOf('s');
@@ -206,7 +217,7 @@ sealed class SheetObjects
         {
             if (kept.Took("settings") && kept.Link is { External: false } link && kept.Settings != null)
                 parts.Write(link.Target, parts.Read(link.Target));
-            drawing |= kept.Took("drawing") && kept.Drawn != null;
+            drawing |= kept.Took("drawing") && kept.Stand != null;
             if (kept.Took("legacy"))
                 legacy ??= kept.Shape?.Drawing;
             if (kept.Took("entry") && kept.Entry != null)
@@ -259,6 +270,14 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
 
     /// <summary>The object's hidden shape in the drawing; null for one the drawing does not have.</summary>
     public XElement? Drawn { get; set; }
+
+    /// <summary>The shape that stands for a control in a group of the drawing, and the anchor of that group; null for one that stands alone.</summary>
+    public XElement? Grouped { get; set; }
+
+    public XElement? Group { get; set; }
+
+    /// <summary>What the drawing has for the object: its anchor, or its shape in a group.</summary>
+    public XElement? Stand => Drawn ?? Grouped;
 
     /// <summary>What says where the object lies and whether it prints: controlPr or objectPr of its entry; null where the entry says nothing.</summary>
     public XElement? Properties => Entry?.Elements().FirstOrDefault(e => e.Name.LocalName is "controlPr" or "objectPr");

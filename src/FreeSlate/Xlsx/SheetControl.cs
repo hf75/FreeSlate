@@ -146,8 +146,10 @@ public sealed class SheetControl
     {
         get
         {
-            var kept = Kept;
-            return !HasText(Kind) ? [] : kept.Drawn is { } drawn ? ControlText.Body(drawn) is { } body ? ControlText.Read(body, Sheet.Workbook) : [] : kept.Shape is { } shape ? ControlText.Read(shape, Sheet.Workbook) : [];
+            var (kept, kind) = (Kept, Kind);
+            IReadOnlyList<RichTextRun> own = !HasText(kind) ? [] : kept.Stand is { } drawn ? ControlText.Body(drawn) is { } body ? ControlText.Read(body, Sheet.Workbook) : [] : kept.Shape is { } shape ? ControlText.Read(shape, Sheet.Workbook) : [];
+            // A button linked to a cell shows what the cell does, in the font the button has.
+            return kind == ControlKind.Button && kept.Shape?.Field("FmlaTxbx") is { Length: > 0 } link && LinkedTexts.Text(Sheet, link) is { } shown ? [new RichTextRun(shown, own is [var first, ..] ? first.Font : ControlText.Font(Sheet.Workbook, kind))] : own;
         }
     }
 
@@ -161,7 +163,7 @@ public sealed class SheetControl
         var vertical = VerticalTextAlignment;
         Change(kept =>
         {
-            if (kept.Drawn is { } drawn)
+            if (kept.Stand is { } drawn)
             {
                 foreach (var anchor in DrawingAnchors.Others(drawn).Prepend(drawn))
                 {
@@ -181,7 +183,7 @@ public sealed class SheetControl
     /// <summary>Where the text stands between the control's sides: Left, Center, Right, Justify or Distributed.</summary>
     public HorizontalAlignment TextAlignment
     {
-        get => Kept is { Drawn: { } drawn } && ControlText.Body(drawn) != null ? ControlText.Alignment(drawn).Horizontal
+        get => Kept is { Stand: { } drawn } && ControlText.Body(drawn) != null ? ControlText.Alignment(drawn).Horizontal
             : Kept.Shape?.Field("TextHAlign") is { } said && Enum.TryParse<HorizontalAlignment>(said, out var align) ? align : HorizontalAlignment.Left;
         set => Align(value, VerticalTextAlignment);
     }
@@ -189,7 +191,7 @@ public sealed class SheetControl
     /// <summary>Where the text stands between the control's top and bottom: Top, Center, Bottom, Justify or Distributed.</summary>
     public VerticalAlignment VerticalTextAlignment
     {
-        get => Kept is { Drawn: { } drawn } && ControlText.Body(drawn) != null ? ControlText.Alignment(drawn).Vertical
+        get => Kept is { Stand: { } drawn } && ControlText.Body(drawn) != null ? ControlText.Alignment(drawn).Vertical
             : Kept.Shape?.Field("TextVAlign") is { } said && Enum.TryParse<VerticalAlignment>(said, out var align) ? align : VerticalAlignment.Top;
         set => Align(TextAlignment, value);
     }
@@ -202,7 +204,7 @@ public sealed class SheetControl
         var runs = TextRuns;
         Change(kept =>
         {
-            if (kept.Drawn is { } drawn)
+            if (kept.Stand is { } drawn)
             {
                 foreach (var anchor in DrawingAnchors.Others(drawn).Prepend(drawn))
                     ControlText.Align(anchor, horizontal, vertical);
@@ -544,6 +546,9 @@ public sealed class SheetControl
         else
             Choose(selected ? [.. SelectedEntries, entry] : SelectedEntries.Where(e => e != entry));
     }
+
+    /// <summary>Lets a list in which several entries can be chosen have these chosen and no others.</summary>
+    internal void SelectOnly(IEnumerable<int> entries) => Choose(entries.Where(e => e >= 1 && e <= Count));
 
     // Excel writes the numbers the last first.
     void Choose(IEnumerable<int> entries) => Settle(_ => Put("multiSel", string.Join(", ", entries.Distinct().OrderDescending().Select(Int))));

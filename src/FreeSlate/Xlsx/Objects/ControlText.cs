@@ -23,7 +23,10 @@ static class ControlText
         return kind == ControlKind.Button ? new CellFont { Name = Printing.PrintMetrics.FamilyOf(usual, book.Styles), Size = usual.Size, Color = StyleColor.FromRgb(0) } : new CellFont { Name = "Segoe UI", Size = 8 };
     }
 
-    public static XElement? Body(XElement anchor) => anchor.Elements(Xdr + "sp").FirstOrDefault()?.Element(Xdr + "txBody");
+    /// <summary>The shape of a control's anchor; a control in a group is given by its shape.</summary>
+    internal static XElement? ShapeOf(XElement anchor) => anchor.Name == Xdr + "sp" ? anchor : anchor.Elements(Xdr + "sp").FirstOrDefault();
+
+    public static XElement? Body(XElement anchor) => ShapeOf(anchor)?.Element(Xdr + "txBody");
 
     // ---------------------------------------------------------------- the drawing
 
@@ -77,7 +80,7 @@ static class ControlText
     public static void Write(XElement anchor, IReadOnlyList<RichTextRun> runs, Workbook book, ControlKind kind)
     {
         var language = book.Culture.Name;
-        if (anchor.Elements(Xdr + "sp").FirstOrDefault() is not { } shape)
+        if (ShapeOf(anchor) is not { } shape)
             return;
         var body = shape.Element(Xdr + "txBody");
         if (runs.Count == 0)
@@ -388,7 +391,7 @@ static class LegacyColors
     /// </summary>
     public static bool Write(XElement anchor, LegacyShape shape, Workbook book)
     {
-        if (anchor.Elements(Xdr + "sp").FirstOrDefault()?.Element(Xdr + "spPr") is not { } look)
+        if (ControlText.ShapeOf(anchor)?.Element(Xdr + "spPr") is not { } look)
             return false;
         var changed = false;
         void Put(string name, string? value)
@@ -417,7 +420,7 @@ static class LegacyColors
     /// <summary>Takes a check box's or option button's fill and line over from the VML, which says both by what is not switched off.</summary>
     public static void Look(XElement anchor, XElement shape)
     {
-        if (anchor.Elements(Xdr + "sp").FirstOrDefault()?.Element(Xdr + "spPr") is not { } look)
+        if (ControlText.ShapeOf(anchor)?.Element(Xdr + "spPr") is not { } look)
             return;
         static bool On(XElement shape, string name, bool usual) => (string?)shape.Attribute(name) is { } said ? !said.StartsWith('f') : usual;
         static string? Rgb(string? said) => said == null ? null : said.IndexOf('[') is >= 0 and var at && int.TryParse(said.AsSpan(at + 1).TrimEnd(']'), NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index < 64

@@ -249,6 +249,7 @@ static partial class RangeEditor
         if (book.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range != range && t.Range.Contains(range) && !(ReferenceEquals(sheet, target) && t.Range.Intersects(edit.Destination))))
             TableEditor.OwnLooks(sheet, range, alone: true);
 
+        Objects.LinkedTexts.Keep(book);
         var rewriter = new ReferenceRewriter(book, edit) { Tables = gone.Count > 0 ? RangeTables.Gone(book, gone) : null };
         foreach (var each in book.Sheets)
         {

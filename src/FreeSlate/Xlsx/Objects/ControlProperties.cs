@@ -46,7 +46,8 @@ static class ControlProperties
     /// <summary>What a control's setting says: from its part, else from the VML; null for one that says nothing.</summary>
     public static string? Get(KeptObject kept, ControlKind kind, string name)
     {
-        if (kept.Settings is { } settings)
+        // Excel writes the cell a button shows into the VML alone (measured), though its part could say it.
+        if (kept.Settings is { } settings && (settings.Attribute(name) != null || name != "fmlaTxbx"))
             return (string?)settings.Attribute(name);
         if (kept.Shape?.Field(LegacyName(kind, name)) is not { } text)
             return null;
@@ -70,7 +71,7 @@ static class ControlProperties
     /// <summary>Sets one of a control's settings in both of its copies; null takes it out.</summary>
     public static void Set(KeptObject kept, ControlKind kind, string name, string? value)
     {
-        if (kept.Settings is { } settings && (string?)settings.Attribute(name) != value)
+        if (kept.Settings is { } settings && (string?)settings.Attribute(name) != value && (name != "fmlaTxbx" || settings.Attribute(name) != null))
         {
             Put(settings, name, value);
             kept.Changed("settings");

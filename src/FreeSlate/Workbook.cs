@@ -152,6 +152,12 @@ public sealed partial class Workbook : IDisposable
         if (WriteNames() | WriteSheets() | partChanged)
             parts[part] = WorkbookPart();
         SaveStyles(parts);
+        // Shapes show what their cells do; other programs show what the file says of them.
+        if (Revision > 0)
+        {
+            foreach (var (drawing, renewed) in Xlsx.Objects.LinkedTexts.Stale(this))
+                parts[drawing] = PackageParts.Bytes(renewed);
+        }
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);

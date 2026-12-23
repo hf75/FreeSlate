@@ -11,24 +11,6 @@ using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Painting;
 
-/// <summary>Which part of a control the mouse holds down.</summary>
-enum ControlPart
-{
-    None,
-    /// <summary>The control's face: a button's, the box of a check box, the button of a drop-down list.</summary>
-    Face,
-    /// <summary>The arrow at the upper or left end.</summary>
-    Back,
-    /// <summary>The arrow at the lower or right end.</summary>
-    Forth,
-    /// <summary>A scroll bar's trough before its thumb, and behind it.</summary>
-    PageBack,
-    PageForth,
-    Thumb,
-    /// <summary>An entry of a list.</summary>
-    Entry,
-}
-
 /// <summary>
 /// Draws form controls as Excel 16 draws them on the screen, measured in pictures of its window at 75, 100, 130 and 200
 /// percent: with lines of one pixel whatever the zoom, and signs of 12 or 13 pixels that are stretched with it. The signs
@@ -44,15 +26,16 @@ sealed partial class ControlPainter
     readonly SheetDevice device;
     readonly SheetControl control;
     readonly ControlPart pressed;
+    readonly OpenedList? opened;
     readonly double zoom, pt;
     readonly int left, top, right, bottom;
     /// <summary>The edges as they lie between pixels, by which texts are placed.</summary>
     readonly double x0, y0, x1, y1;
     readonly List<SceneItem> items = [];
 
-    ControlPainter(SheetDevice device, SheetControl control, ControlPart pressed, double left, double top, double right, double bottom)
+    ControlPainter(SheetDevice device, SheetControl control, ControlPart pressed, double left, double top, double right, double bottom, OpenedList? opened = null)
     {
-        (this.device, this.control, this.pressed) = (device, control, pressed);
+        (this.device, this.control, this.pressed, this.opened) = (device, control, pressed, opened);
         // On paper too the measures are pixels of the screen, so many of which are one of the printer's.
         (zoom, pt) = (device.Percent / 100 * (device.OnPaper ? 0.75 / device.Point : 1), device.Point);
         (x0, y0, x1, y1) = (left, top, right, bottom);
@@ -267,7 +250,7 @@ sealed partial class ControlPainter
         if (runs.Count == 0)
             return;
         var laid = runs.Select(r => new Laid(this, r, outlines: true)).ToList();
-        var inset = ControlText.Insets(control.Kept.Anchor);
+        var inset = ControlText.Insets(control.Kept.Stand ?? control.Kept.Anchor);
         var (begin, end, room) = (from + inset.Left * zoom, from + x1 - x0 - inset.Right * zoom, y1 - y0 - (inset.Top + inset.Bottom) * zoom);
         var lines = TextLines.Break([.. laid.Select(l => new TextSpan(l.Text, l.Widths, 0))], (int)Math.Max(1, (end - begin) / laid[0].Unit));
         var heights = lines.Select(line => (Above: Tallest(line, l => l.Ascent), Below: Tallest(line, l => l.Descent))).ToList();
@@ -421,21 +404,28 @@ sealed partial class ControlPainter
     /// 12.6, 16.4 and 25.8, and the line goes on 10.3, 12.5 and 17.6 pixels behind it. The baseline of the title is 7
     /// pixels below the line, 5 at 75 and 9 at 130 percent.
     /// </summary>
+    List<Laid> Titles() => [.. control.TextRuns.Select(r => new Laid(this, r, outlines: true))];
+
+    double TitleStart => x0 + 13.2 * zoom - 0.6;
+
+    /// <summary>Where the upper line of a group box goes on behind its title.</summary>
+    int TitleEnd(List<Laid> title) => Math.Min(right, Round(TitleStart + title.Sum(r => r.Width) + 6.7 * zoom + 3.6));
+
     void Group()
     {
-        var laid = control.TextRuns.Select(r => new Laid(this, r, outlines: true)).ToList();
+        var laid = Titles();
         if (laid.Count == 0)
         {
             Title(left, left);
             return;
         }
-        var (at, drawn) = (x0 + 13.2 * zoom - 0.6, new List<SceneItem>());
+        var (at, drawn) = (TitleStart, new List<SceneItem>());
         foreach (var run in laid)
         {
             run.Draw(0, run.Text.Length, at, Baseline(y0 + 7 * zoom), drawn);
             at += run.Width;
         }
-        Title(left + Scaled(8), Math.Min(right, Round(at + 6.7 * zoom + 3.6)));
+        Title(left + Scaled(8), TitleEnd(laid));
         // A title longer than the box goes on beyond it.
         items.AddRange(drawn);
 
@@ -466,13 +456,32 @@ sealed partial class ControlPainter
 
     static readonly CellFont EntryFont = new() { Name = "Segoe UI", Size = 8 };
 
+    /// <summary>What the frame of a list takes of its height, measured at 75, 100, 130 and 200 percent: 3, 2, 3 and 4 pixels.</summary>
+    int ListFrame => Round(2 * zoom) + (zoom < 1 ? 1 : 0);
+
+    /// <summary>
+    /// How a list lies: how wide its frame is, from where to where its bar goes, the entries it shows from the first one
+    /// on, of how many, how high each is, and where the first begins below the list's top.
+    /// </summary>
+    readonly record struct ListPlan(int Edge, int Bar, int BarEnd, int Top, int Bottom, int First, int Shown, int Count, double Pitch, double Begin);
+
+    ListPlan Plan(int count)
+    {
+        var sunken = opened == null && control.ThreeD;
+        var edge = sunken ? 2 : 1;
+        var shown = opened?.Shown ?? control.Kept.Lines((y1 - y0) / zoom);
+        // The bar is as wide as the screen's at the zoom, inside the frame; a line of white stays before it.
+        return new ListPlan(edge, right - Scaled(22) + (sunken ? 0 : 1), sunken ? right - 1 : right, top + edge, bottom - (sunken ? 1 : 0),
+            (opened?.First ?? control.FirstEntry) - 1, shown, count, (bottom - top - ListFrame) / (double)shown, 0.6 + ListFrame / 2.0);
+    }
+
     /// <summary>
     /// The entries that fit into the height share it, each a little higher than at 13 pixels: six of a list 82 pixels
     /// high begin 2, 15, 28, 42, 55 and 68 pixels below its top.
     /// </summary>
     void List()
     {
-        var sunken = control.ThreeD;
+        var sunken = opened == null && control.ThreeD;
         if (sunken)
             Sunken(left, top, right, bottom, White);
         else
@@ -480,19 +489,12 @@ sealed partial class ControlPainter
             Rect(left, top, right - left + 1, bottom - top + 1, White);
             Frame(left, top, right, bottom, Black);
         }
-        var edge = sunken ? 2 : 1;
-        // The bar is as wide as the screen's at the zoom, inside the frame; a line of white stays before it.
-        var bar = right - Scaled(22) + (sunken ? 0 : 1);
-        var last = sunken ? right - 1 : right;
         var entries = control.Items;
-        var chosen = control.SelectedEntries.ToHashSet();
-        var first = control.FirstEntry - 1;
-        var shown = control.Kept.Lines((y1 - y0) / zoom);
-        // What the frame takes was measured at 75, 100, 130 and 200 percent: 3, 2, 3 and 4 pixels.
-        var frame = Round(2 * zoom) + (zoom < 1 ? 1 : 0);
-        var (pitch, begin) = ((bottom - top - frame) / (double)shown, 0.6 + frame / 2.0);
+        var chosen = opened is { } open ? [open.Marked] : control.SelectedEntries.ToHashSet();
+        var (edge, bar, last, begins, stop, first, shown, _, pitch, begin) = Plan(entries.Count);
         var drawn = new List<SceneItem>();
-        var (from, to) = (left + edge, bar - 1);
+        // An open list without a bar has the room of the bar for its entries.
+        var (from, to) = (left + edge, opened != null && entries.Count <= shown ? right : bar - 1);
         for (var i = 0; i < shown && first + i < entries.Count; i++)
         {
             var (above, below) = (top + Round(begin + i * pitch), top + Round(begin + (i + 1) * pitch));
@@ -506,7 +508,8 @@ sealed partial class ControlPainter
             Entry(entries[first + i], left + edge + Scaled(4), above, pitch, on ? White : null, drawn);
         }
         items.Add(new ClipItem(from * pt, (top + 1) * pt, (to - from) * pt, (bottom - top - 1) * pt, drawn));
-        var (begins, stop) = (top + edge, bottom - (sunken ? 1 : 0));
+        if (opened != null && entries.Count <= shown)
+            return;
         Rect(bar, begins, last - bar, stop - begins, Face);
         if (entries.Count > shown)
             Knob(bar, begins, last, stop, true, shown / (double)entries.Count, (double)first / (entries.Count - shown));
@@ -529,17 +532,27 @@ sealed partial class ControlPainter
     }
 
     /// <summary>
+    /// The thumb of a bar so thick and so long: where it begins between the arrows' room at the bar's ends and how long it
+    /// is; as much of the room as a part of all is shown, 9 pixels at the least. Null for a bar without room for one.
+    /// </summary>
+    static (int At, int Length, int Room)? ThumbOf(int thick, int along, double part, double share)
+    {
+        var room = along - 2 * (thick + 1);
+        var length = Math.Max(9, (int)(room * part));
+        return room < length ? null : (thick + 1 + (int)((room - length) * Math.Clamp(share, 0, 1)), length, room);
+    }
+
+    /// <summary>
     /// The thumb of a bar: 14 pixels thinner than the bar and at least one, in its middle, between two arrows' room at its
     /// ends, which Excel leaves empty.
     /// </summary>
     void Knob(int x0, int y0, int x1, int y1, bool upright, double part, double share)
     {
         var (thick, along) = upright ? (x1 - x0, y1 - y0) : (y1 - y0, x1 - x0);
-        var (wide, room) = (Math.Max(1, thick - 14), along - 2 * (thick + 1));
-        var length = Math.Max(9, (int)(room * part));
-        if (room < length)
+        var wide = Math.Max(1, thick - 14);
+        if (ThumbOf(thick, along, part, share) is not var (at, length, _))
             return;
-        var (across, at) = ((thick - wide) / 2, thick + 1 + (int)((room - length) * Math.Clamp(share, 0, 1)));
+        var across = (thick - wide) / 2;
         if (upright)
         {
             Rect(x0 + across, y0 + at, wide, length, Thumb);
@@ -559,9 +572,11 @@ sealed partial class ControlPainter
             Rect(x0 + 1, y0, x1 - x0, y1 - y0 + 1, Face);
         else
             Rect(x0, y0 + 1, x1 - x0 + 1, y1 - y0, Face);
-        var (least, most) = (control.Minimum, control.Maximum);
-        Knob(upright ? x0 + 1 : x0, upright ? y0 : y0 + 1, upright ? x1 + 1 : x1 + 1, upright ? y1 + 1 : y1 + 1, upright, 0, most > least ? (double)(control.Value - least) / (most - least) : 0);
+        Knob(upright ? x0 + 1 : x0, upright ? y0 : y0 + 1, x1 + 1, y1 + 1, upright, 0, BarShare);
     }
+
+    /// <summary>How far a scroll bar stands between its least and its greatest number.</summary>
+    double BarShare => control.Minimum is var least && control.Maximum is var most && most > least ? (double)(control.Value - least) / (most - least) : 0;
 
     /// <summary>The triangle of an arrow in a button.</summary>
     void Arrow(int x0, int y0, int width, int height, bool up)

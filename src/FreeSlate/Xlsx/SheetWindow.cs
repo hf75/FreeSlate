@@ -116,7 +116,23 @@ public enum WindowPart
 /// What lies at a place of a sheet's window: a cell, the row or column of a heading (its other number is 0), or an
 /// object over the cells; the level in the outline of a group or of a numbered button.
 /// </summary>
-public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0);
+public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0)
+{
+    /// <summary>The member of a group that lies there, where Drawing is the group; null for an object that is none.</summary>
+    public SheetDrawing? Member { get; init; }
+
+    /// <summary>What of a form control lies there (see <see cref="SheetWindow.Press"/>).</summary>
+    public ControlPart Control { get; init; }
+
+    /// <summary>The number of the entry of a list that lies there, from 1 on; 0 for none.</summary>
+    public int Entry { get; init; }
+
+    /// <summary>The macro a click there calls, empty for none: that of the object, of a group that of its member there. The program runs it, or nobody.</summary>
+    public string Macro => (Member ?? Drawing)?.Macro ?? "";
+
+    /// <summary>Where a click on the object there leads; null for nowhere. A member of a group without a link has that of the group.</summary>
+    public ObjectLink? Link => Member?.Link ?? Drawing?.Link;
+}
 
 /// <summary>
 /// A window onto a sheet as Excel shows it on the screen: the cells from where it is scrolled to, as large as the zoom
@@ -129,7 +145,7 @@ public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default,
 /// PageScene scene = window.Paint();
 /// </code>
 /// </summary>
-public sealed class SheetWindow
+public sealed partial class SheetWindow
 {
     readonly SvgPaint paint = new();
     ScreenDevice? device;
@@ -349,6 +365,8 @@ public sealed class SheetWindow
     {
         if (x < 0 || y < 0 || x >= width || y >= height)
             return default;
+        if (OpenAt(x, y) is { } opened)
+            return opened;
         var at = Current;
         if (x < at.Left || y < at.Top)
             return OutlineAt(at, x, y);
@@ -367,8 +385,8 @@ public sealed class SheetWindow
                 return new WindowHit(WindowPart.RowEdge, new CellRef(edge, 0));
             return Line(at.Rows, y) is >= 0 and var row ? new WindowHit(WindowPart.RowHeading, new CellRef(row, 0)) : default;
         }
-        if (DrawingAt(at, x, y) is { } drawing)
-            return new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing);
+        if (ObjectAt(at, x, y) is { } drawing)
+            return drawing;
         var cell = new CellRef(Line(at.Rows, y), Line(at.Columns, x));
         if (ShowSelection && Sheet.Selection is [var selected] && Bounds(selected) is { } frame)
         {
@@ -420,15 +438,6 @@ public sealed class SheetWindow
             }
         }
         return default;
-    }
-
-    /// <summary>The object that lies over the others at a place.</summary>
-    SheetDrawing? DrawingAt(WindowLayout at, double x, double y)
-    {
-        if (at.Device.Drawings == null || at.Rows.FirstOrDefault(t => y >= t.Start && y < t.End) is not { } rows || at.Columns.FirstOrDefault(t => x >= t.Start && x < t.End) is not { } columns)
-            return null;
-        var hit = ScreenPainter.Placed(at.Device, rows, columns).LastOrDefault(p => x >= p.Left - 1 && x < p.Right + 1 && y >= p.Top - 1 && y < p.Bottom + 1).Anchor;
-        return hit != null && Sheet.Drawings is var all && hit.Index < all.Count ? all[hit.Index] : null;
     }
 
     /// <summary>Where an object lies in the window (of one that lies in several panes, its place in the last); null for one the window shows nothing of.</summary>
@@ -552,7 +561,8 @@ public sealed class SheetWindow
         var at = Current;
         var point = at.Device.Point;
         var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point };
-        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection ? Sheet.Selection : [], Sheet.ActiveCell);
+        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection ? Sheet.Selection : [], Sheet.ActiveCell, Pressed);
+        scene.Items.AddRange(OpenItems());
         return scene;
     }
 }

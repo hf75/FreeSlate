@@ -35,7 +35,7 @@ sealed class WindowPainter
         this.active = device.Sheet.MergedRange(active.Row, active.Column) ?? new RangeRef(active);
     }
 
-    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active)
+    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active, (int Id, ControlPart Part)? pressed = null)
     {
         var painter = new WindowPainter(scene, at, colors, selection, active);
         painter.Rect(0, 0, at.Width, at.Height, colors.Ground);
@@ -54,7 +54,7 @@ sealed class WindowPainter
         foreach (var (rows, columns) in panes)
         {
             painter.Selection(rows, columns);
-            var objects = ScreenPainter.Objects(at.Device, paint, rows, columns, out var keeps);
+            var objects = ScreenPainter.Objects(at.Device, paint, rows, columns, out var keeps, pressed);
             scene.Keeps ??= keeps;
             painter.Clipped(rows, columns, 0, objects);
         }

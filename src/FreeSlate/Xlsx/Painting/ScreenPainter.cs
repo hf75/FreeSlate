@@ -80,7 +80,7 @@ sealed class ScreenPainter : SheetPainter
     /// <summary>
     /// The objects over a pane's cells: each rendered in the size it has at 100 percent, and scaled to where it lies.
     /// </summary>
-    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, Track rows, Track columns, out object? keeps)
+    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, Track rows, Track columns, out object? keeps, (int Id, ControlPart Part)? pressed = null)
     {
         var drawn = new List<SceneItem>();
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
@@ -88,7 +88,7 @@ sealed class ScreenPainter : SheetPainter
         {
             if (anchor.Kept is { Kind: KeptKind.Control } control)
             {
-                drawn.AddRange(ControlPainter.OnScreen(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom));
+                drawn.AddRange(ControlPainter.OnScreen(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom, pressed is { } hold && hold.Id == control.Id ? hold.Part : ControlPart.None));
                 continue;
             }
             // A chart is laid out anew for each zoom, its lines on whole pixels.
@@ -100,7 +100,7 @@ sealed class ScreenPainter : SheetPainter
             if (shown.Count == 0)
                 continue;
             // The outlines of shapes run through the middle of the pixels where they are an odd number of pixels wide.
-            var middle = !chart && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
+            var middle = !chart && anchor.Cells == null && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
             drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left) * css / wide : 1, high > 0 ? (bottom - top) * css / high : 1)), shown));
         }
         keeps = drawn.Count > 0 ? device.Drawings!.Pictures : null;
