@@ -21,7 +21,7 @@ public enum ColumnFilterKind
     /// <summary>The cells whose font has a color, or the automatic one.</summary>
     FontColor,
 
-    /// <summary>The cells a format by condition gives an icon.</summary>
+    /// <summary>The cells a conditional format gives an icon, or none.</summary>
     Icon,
 }
 
@@ -137,10 +137,17 @@ public sealed class ColumnFilter
 
     public DynamicFilter Dynamic { get; private init; }
 
-    /// <summary>For the colors: red, green and blue (0xRRGGBB); null for no fill, or for the automatic font color.</summary>
+    /// <summary>
+    /// For the colors: red, green and blue (0xRRGGBB); null for no fill, or for the automatic font color. What conditional
+    /// formats show counts before a cell's own color, a color scale's too; the colors of table styles and of number formats
+    /// (<c>[Red]</c>) do not count (measured).
+    /// </summary>
     public uint? Color { get; private init; }
 
-    /// <summary>For <see cref="ColumnFilterKind.Icon"/>: the icon set's name as files write it (3Arrows) and the icon's number in it, from 1.</summary>
+    /// <summary>
+    /// For <see cref="ColumnFilterKind.Icon"/>: the icon set's name as files write it (3Arrows, see <see cref="IconSetLook.Sets"/>)
+    /// and the icon's number in it, from 1 for the lowest values; null for the cells without an icon.
+    /// </summary>
     public string? IconSet { get; private init; }
 
     /// <inheritdoc cref="IconSet"/>
@@ -205,10 +212,19 @@ public sealed class ColumnFilter
     /// <summary>Keeps the cells whose font has a color (0xRRGGBB), or the automatic color where it is null.</summary>
     public static ColumnFilter Font(uint? color) => new(ColumnFilterKind.FontColor) { Color = color };
 
-    /// <summary>Keeps the cells a format by condition gives an icon of a set (3Arrows, 5Rating), numbered from 1.</summary>
+    /// <summary>
+    /// Keeps the cells a conditional format gives an icon of a set (3Arrows, 5Rating), numbered from 1 for the icon of the
+    /// lowest values. An icon counts by the set it is of, also where a rule picks it out of another: the same picture of
+    /// another set is another icon.
+    /// </summary>
+    /// <exception cref="ArgumentException">There is no such icon.</exception>
     public static ColumnFilter WithIcon(string iconSet, int icon)
     {
         ArgumentException.ThrowIfNullOrEmpty(iconSet);
+        Sorting.IconMarkup.Named(iconSet, icon);
         return new ColumnFilter(ColumnFilterKind.Icon) { IconSet = iconSet, Icon = icon };
     }
+
+    /// <summary>Keeps the cells that show no icon (Excel's xlFilterNoIcon): those no icon set holds for, texts, empty cells and errors among them.</summary>
+    public static ColumnFilter WithoutIcon() => new(ColumnFilterKind.Icon);
 }

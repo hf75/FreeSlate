@@ -27,7 +27,7 @@ static class FilterColumns
 
     // ---------------------------------------------------------------- making
 
-    public static XElement Make(Worksheet sheet, RangeRef area, int colId, ColumnFilter criteria)
+    public static XElement Make(Worksheet sheet, RangeRef area, int colId, ColumnFilter criteria, bool inTable = false)
     {
         var main = XNamespace.Get(sheet.MainNamespace);
         var column = new XElement(main + "filterColumn", new XAttribute("colId", colId.ToString(CultureInfo.InvariantCulture)));
@@ -68,7 +68,8 @@ static class FilterColumns
                 column.Add(new XElement(main + "colorFilter", new XAttribute("dxfId", ColorFormats.FilterFont(sheet.Workbook, criteria.Color)), new XAttribute("cellColor", "0")));
                 break;
             default:
-                throw new NotSupportedException("Filtering by the icons of formats by condition is still to come.");
+                column.Add(IconMarkup.Filter(main, criteria.IconSet, criteria.Icon, inTable));
+                break;
         }
         if (criteria.Field != null)
             OfField(column, criteria.Field);
@@ -473,7 +474,9 @@ static class FilterColumns
                 case "colorFilter":
                     return ColorTest(sheet, column, child);
                 case "iconFilter":
-                    throw new NotSupportedException("Filtering by the icons of formats by condition is still to come.");
+                    return IconMarkup.Test(sheet, column, child);
+                case "AlternateContent" when IconMarkup.Chosen(child) is { } chosen:
+                    return Test(sheet, area, column, chosen);
                 case "extLst":
                     foreach (var ext in child.Elements().Where(e => e.Name.LocalName == "ext"))
                     {
@@ -819,7 +822,8 @@ static class FilterColumns
     /// <summary>
     /// A filter by a color: the cells filled with the color of the differential format's fill, or without a fill where
     /// it has none; with cellColor="0" the cells whose font has that color, or the automatic color (the Normal font's,
-    /// measured: cells of the Normal font are kept by the automatic color).
+    /// measured: cells of the Normal font are kept by the automatic color). The colors are those the cells show
+    /// (<see cref="Sorter.FillColor"/>).
     /// </summary>
     static Func<int, bool>? ColorTest(Worksheet sheet, int column, XElement filter)
     {

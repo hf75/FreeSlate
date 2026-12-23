@@ -222,9 +222,9 @@ public static class FunctionsCheck
             if (next >= answers.Count)
                 yield break;
             var answer = answers[next++].RootElement;
-            if (step.Mode is QuestionMode.Cells or QuestionMode.Markup or QuestionMode.Tables or QuestionMode.Place)
+            if (step.Mode is QuestionMode.Cells or QuestionMode.Markup or QuestionMode.Tables or QuestionMode.Place or QuestionMode.Looks)
             {
-                var (same, said) = SortFilterSteps.Ask(book, sheet, step, answer);
+                var (same, said) = step.Mode == QuestionMode.Looks ? LookSteps.Ask(book, sheet, step, answer) : SortFilterSteps.Ask(book, sheet, step, answer);
                 yield return (step, same switch { true => Outcome.Same, false => Outcome.Different, _ => Outcome.NotCalculated }, said);
                 continue;
             }
@@ -402,6 +402,9 @@ public static class FunctionsCheck
                 }
             case StepKind.Sort or StepKind.Filter or StepKind.ShowAll or StepKind.Reapply or StepKind.Unfilter or StepKind.Advanced or StepKind.Operation:
                 SortFilterSteps.Apply(book, sheet, step);
+                break;
+            case StepKind.Make:
+                LookSteps.Apply(book, sheet, step);
                 break;
         }
     }

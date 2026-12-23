@@ -6,13 +6,16 @@ public enum SortOn
     /// <summary>The cells' values.</summary>
     Values,
 
-    /// <summary>The cells' fill: the lines whose cell has the key's color come first (last where the key is descending).</summary>
+    /// <summary>
+    /// The cells' fill: the lines whose cell has the key's color come first (last where the key is descending). What
+    /// conditional formats show counts before a cell's own fill, that of a table's style not at all.
+    /// </summary>
     CellColor,
 
     /// <summary>The color of the cells' font, as <see cref="CellColor"/> does with the fill.</summary>
     FontColor,
 
-    /// <summary>The icon a format by condition gives the cells, as <see cref="CellColor"/> does with the fill.</summary>
+    /// <summary>The icon a conditional format gives the cells, as <see cref="CellColor"/> does with the fill.</summary>
     Icon,
 }
 

@@ -60,7 +60,7 @@ static class Sorter
             if (key.Field != null && (key.CustomOrder != null || key.On != SortOn.Values))
                 throw new ArgumentException("A field of entities is sorted by its values alone, not by a list or a color.", nameof(keys));
             if (key.On == SortOn.Icon)
-                throw new NotSupportedException("Sorting by the icons of formats by condition is still to come.");
+                IconMarkup.Named(key.IconSet, key.Icon);
         }
 
         // In a named view the rows of a filter are sorted for the view alone.
@@ -134,6 +134,7 @@ static class Sorter
         for (var k = 0; k < keys.Length; k++)
         {
             var key = keys[k];
+            var icon = key.On == SortOn.Icon ? IconMarkup.Named(key.IconSet, key.Icon) : null;
             var column = new SortOrder.Item[lines.Count];
             for (var i = 0; i < lines.Count; i++)
             {
@@ -142,6 +143,7 @@ static class Sorter
                 {
                     SortOn.CellColor => SortOrder.Marked(FillColor(sheet, r, c) == key.Color),
                     SortOn.FontColor => SortOrder.Marked(FontColor(sheet, r, c) == key.Color),
+                    SortOn.Icon => SortOrder.Marked(sheet.Conditions.IconAt(r, c) == icon),
                     _ when key.CustomOrder != null => SortOrder.Listed(sheet[r, c], key, book, culture),
                     _ => SortOrder.Of(sheet[r, c], key, book),
                 };
@@ -282,20 +284,27 @@ static class Sorter
             && m.TextRotation == n.TextRotation;
     }
 
-    /// <summary>The red, green and blue of a cell's fill; null for a cell without one.</summary>
+    /// <summary>
+    /// The red, green and blue of the fill a cell shows; null for a cell without one: what its conditional formats give it, a
+    /// color scale among them, before its own (measured, tests/corpus/xlsx/questions/filter/13-shown and sort/19-shown). The
+    /// fills of table styles do not count: a filter of a banded table by its band's color keeps nothing, one by no fill the bands.
+    /// </summary>
     internal static uint? FillColor(Worksheet sheet, int row, int column)
     {
-        var fill = sheet.Style(row, column).Fill;
+        var fill = sheet.Conditions.FillAt(row, column) ?? sheet.Style(row, column).Fill;
         if (fill.Pattern == Styles.FillPattern.None)
             return null;
         return fill.Foreground is { } color ? sheet.Workbook.Styles.Resolve(color) ?? 0xFFFFFF : 0xFFFFFF;
     }
 
-    /// <summary>The red, green and blue of a cell's font; null for the automatic color.</summary>
+    /// <summary>
+    /// The red, green and blue of the font a cell shows, as its conditional formats give it or its own; null for the automatic
+    /// color. The colors of number formats (<c>[Red]</c>) do not count (measured).
+    /// </summary>
     /// <param name="automatic">Whether the Normal font's color counts as the automatic one, as a filter by the automatic color takes it.</param>
     internal static uint? FontColor(Worksheet sheet, int row, int column, bool automatic = false)
     {
-        var color = sheet.Style(row, column).Font.Color;
+        var color = sheet.Conditions.InkAt(row, column) ?? sheet.Style(row, column).Font.Color;
         if (color is not { } given)
             return null;
         var styles = sheet.Workbook.Styles;

@@ -113,7 +113,7 @@ public static partial class Oracle
             dynamic cells = line.Columns
                 ? sheet.Range[sheet.Cells[key.Index + 1, left], sheet.Cells[key.Index + 1, left + columns - 1]]
                 : sheet.Range[sheet.Cells[top, key.Index + 1], sheet.Cells[top + rows - 1, key.Index + 1]];
-            var on = key.Fill != null ? 1 : key.Font != null ? 2 : key.IconSet != null ? 3 : 0;
+            var on = key.Fill != null ? 1 : key.Font != null ? 2 : key.IconSet != null || key.NoIcon ? 3 : 0;
             var arguments = new List<(string, object)> { ("Key", (object)cells), ("SortOn", on), ("Order", key.Descending ? 2 : 1), ("DataOption", key.Numbers ? 1 : 0) };
             if (key.List != null)
                 arguments.Add(("CustomOrder", key.List));
