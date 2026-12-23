@@ -751,7 +751,7 @@ public static class MakeExcel
             default:
                 if (DrawingsExcel.Apply(app, sheet, line, Path.GetTempPath(), new Func<string, int>(kind => ChartKinds[kind])))
                     break;
-                foreach (var words in Extensions.Words)
+                foreach (var words in Extensions.WordsOf(line))
                 {
                     if ((bool)words.Excel(app, book, sheet, line))
                         return;

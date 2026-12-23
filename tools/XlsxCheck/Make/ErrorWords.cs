@@ -10,6 +10,8 @@ namespace XlsxCheck.Make;
 /// </summary>
 sealed class ErrorWords : MakeWords
 {
+    public override string Scripts => "23-";
+
     static ErrorCheck Checks(MakeLine line)
     {
         var checks = ErrorCheck.None;
