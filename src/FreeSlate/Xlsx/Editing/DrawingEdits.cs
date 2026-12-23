@@ -137,7 +137,7 @@ sealed class DrawingEdits
         return ((int)Part("col"), Part("colOff"), (int)Part("row"), Part("rowOff"));
     }
 
-    static bool Set(XElement anchor, string name, (int Column, long ColumnOffset, int Row, long RowOffset) value)
+    internal static bool Set(XElement anchor, string name, (int Column, long ColumnOffset, int Row, long RowOffset) value)
     {
         var marker = anchor.Elements().FirstOrDefault(e => e.Name.LocalName == name);
         if (marker == null || Marker(anchor, name) == value)
@@ -162,7 +162,9 @@ sealed class DrawingEdits
         /// <summary>The pixels of a row without a height of its own.</summary>
         public int DefaultRow => defaultRow;
 
-        public Geometry(Worksheet sheet)
+        /// <param name="sheet">The sheet.</param>
+        /// <param name="rows">How many rows to look at, where the places below them are not asked for; <see cref="Reach"/> looks at more.</param>
+        public Geometry(Worksheet sheet, int rows = Grid.Rows)
         {
             this.sheet = sheet;
             sheet.MarkupChanged();
@@ -171,8 +173,15 @@ sealed class DrawingEdits
             fitting = new Fitting(sheet);
             defaultRow = fitting.Unlisted;
             rowTop.Add(0);
-            for (var r = 0; r < sheet.Cells.RowCount; r++)
+            for (var r = 0; r < Math.Min(sheet.Cells.RowCount, rows); r++)
                 rowTop.Add(rowTop[^1] + RowPixels(r) * PixelEmus);
+        }
+
+        /// <summary>Looks at so many rows more that they reach below a place.</summary>
+        public void Reach(long y)
+        {
+            while (rowTop.Count <= sheet.Cells.RowCount && rowTop[^1] <= y)
+                rowTop.Add(rowTop[^1] + RowPixels(rowTop.Count - 1) * PixelEmus);
         }
 
         int RowPixels(int r)
@@ -186,8 +195,12 @@ sealed class DrawingEdits
 
         long Top(int row) => row < rowTop.Count ? rowTop[row] : rowTop[^1] + (long)(row - rowTop.Count + 1) * defaultRow * PixelEmus;
 
-        public (long X, long Y) Place((int Column, long ColumnOffset, int Row, long RowOffset) marker) =>
-            (columnLeft[Math.Clamp(marker.Column, 0, Grid.Columns)] + marker.ColumnOffset, Top(Math.Clamp(marker.Row, 0, Grid.Rows)) + marker.RowOffset);
+        /// <summary>A corner's place: in its cell, at the far edge of one that is smaller now than the corner is inside.</summary>
+        public (long X, long Y) Place((int Column, long ColumnOffset, int Row, long RowOffset) marker)
+        {
+            var (column, row) = (Math.Clamp(marker.Column, 0, Grid.Columns), Math.Clamp(marker.Row, 0, Grid.Rows));
+            return (columnLeft[column] + Math.Min(marker.ColumnOffset, columnLeft[Math.Min(column + 1, Grid.Columns)] - columnLeft[column]), Top(row) + Math.Min(marker.RowOffset, Top(row + 1) - Top(row)));
+        }
 
         public (int Column, long ColumnOffset, int Row, long RowOffset) Marker(long x, long y)
         {

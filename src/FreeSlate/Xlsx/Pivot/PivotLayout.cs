@@ -263,7 +263,7 @@ sealed partial class PivotLayout
         for (var f = 0; f < definition.Fields.Count; f++)
         {
             var field = definition.Fields[f];
-            if (field.Axis == PivotAxis.None)
+            if (field.Axis == PivotAxis.None || f == apart)
                 continue;
             var hidden = Hidden(f);
             var chosen = -1;
@@ -277,6 +277,7 @@ sealed partial class PivotLayout
             }
             tests.Add((Places(f), hidden, chosen));
         }
+        Sliced(tests);
         var included = new List<int>(records.Count);
         for (var r = 0; r < records.Count; r++)
         {

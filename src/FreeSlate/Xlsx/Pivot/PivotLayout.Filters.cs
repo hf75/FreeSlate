@@ -53,7 +53,7 @@ sealed partial class PivotLayout
         var hidden = items.Select(i => i.Hidden).ToArray();
         if (definition.Fields[field].Axis is PivotAxis.Row or PivotAxis.Column)
         {
-            foreach (var filter in definition.Filters.Where(f => f.Field == field && !f.OfValues && f.Criteria != null))
+            foreach (var filter in definition.Filters.Where(f => f.Field == field && !f.OfValues && f.Criteria != null && !(AsksRecords(field) && Slicers.TimelineCache.IsOfDates(f.Type))))
             {
                 var test = FilterColumns.Values(table.Sheet, filter.Criteria!);
                 for (var p = 0; test != null && p < hidden.Length; p++)
@@ -66,7 +66,7 @@ sealed partial class PivotLayout
                     var cell = items[p].Caption != null ? items[p].Caption!
                         : value.Kind == PivotValueKind.Missing && dates ? words.Blank
                         : dates && value.Kind is PivotValueKind.Date or PivotValueKind.Logical or PivotValueKind.Error ? PivotText.Label(value, book, FieldFormat(field))
-                        : value.ToCell();
+                        : Asked(filter, value);
                     hidden[p] |= !test(cell, value.Kind == PivotValueKind.Date);
                 }
             }
