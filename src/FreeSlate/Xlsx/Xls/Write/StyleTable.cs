@@ -21,9 +21,6 @@ sealed partial class StyleTable
     /// <summary>A format names its style with twelve bits, all of them set in a style's own.</summary>
     const int NoParent = 0xFFF;
 
-    /// <summary>The place of a workbook's first own number format in the list Excel keeps, behind the built-in ones.</summary>
-    const int OwnFormats = 36;
-
     /// <summary>The cell formats a file can number.</summary>
     const int MostFormats = 65_000;
 
@@ -189,7 +186,8 @@ sealed partial class StyleTable
     /// <summary>The number of a code that has one in every version and language; a workbook may define it once more under a number of its own (LibreOffice does).</summary>
     public static int? Common(string code) => code switch
     {
-        "0" => 1, "0.00" => 2, "#,##0" => 3, "#,##0.00" => 4, "0%" => 9, "0.00%" => 10, "0.00E+00" => 11, "# ?/?" => 12, "# ??/??" => 13, "##0.0E+0" => 48, "@" => 49,
+        "0" => 1, "0.00" => 2, "#,##0" => 3, "#,##0.00" => 4, "0%" => 9, "0.00%" => 10, "0.00E+00" => 11, "# ?/?" or "#\\ ?/?" => 12, "# ??/??" or "#\\ ??/??" => 13,
+        "h:mm AM/PM" or "h:mm\\ AM/PM" => 18, "h:mm:ss AM/PM" or "h:mm:ss\\ AM/PM" => 19, "mm:ss" => 45, "[h]:mm:ss" => 46, "mm:ss.0" => 47, "##0.0E+0" => 48, "@" => 49,
         _ => code.Length == 0 || code.Equals("General", StringComparison.OrdinalIgnoreCase) ? 0 : null,
     };
 
@@ -394,17 +392,18 @@ sealed partial class StyleTable
         foreach (var (xf, count, properties) in extensions)
             output.BeginFuture(Rt.XfExt).U16(0).U16(xf).U16(0).U16(count).Bytes(properties).End();
         var differential = part?.Elements().FirstOrDefault(e => e.Name.LocalName == "dxfs")?.Elements().Where(e => e.Name.LocalName == "dxf") ?? [];
-        // Differential formats name a number format by its place in Excel's own list: 36 built-in ones, then those of the
-        // workbook (measured: 36 for the one numbered 164). Office refuses files with numbers there that no format has.
+        // Office refuses files where a differential format has the number of a format that is not in the file.
         var places = new Dictionary<string, int>();
         foreach (var (_, code) in formats)
-            places.TryAdd(code, OwnFormats + places.Count);
+            places.TryAdd(code, FormatPlaces.Own + places.Count);
         int Place(int id, string? code)
         {
-            if (code == null || id is >= 0 and < OwnFormats)
-                return Math.Clamp(id, 0, 163);
+            if (code == null)
+                return Math.Clamp(id, 0, FormatPlaces.Own - 1);
+            if (Common(code) is { } common)
+                return FormatPlaces.Place(common);
             if (!places.TryGetValue(code, out var place))
-                places[code] = place = OwnFormats + places.Count;
+                places[code] = place = FormatPlaces.Own + places.Count;
             return Math.Min(place, 163);
         }
         foreach (var format in differential)

@@ -97,7 +97,7 @@ static class Dxfn
                 if (!Has(19) && at + 2 <= data.Length)
                 {
                     var id = data[at + 1];
-                    var code = Culture.EnUS.Words.BuiltIn.TryGetValue(id, out var builtIn) ? builtIn : "General";
+                    var code = Culture.EnUS.Words.BuiltIn.TryGetValue(FormatPlaces.Number(id), out var builtIn) ? builtIn : "General";
                     number = $"<numFmt numFmtId=\"{id}\" formatCode=\"{XmlOut.Escape(code, attribute: true)}\"/>";
                 }
                 at += 2;

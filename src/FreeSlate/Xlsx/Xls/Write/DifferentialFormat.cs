@@ -53,10 +53,10 @@ sealed class DifferentialFormat
         {
             unset = unset & ~(1u << 19) | 1u << 25;
             var code = (string?)number.Attribute("formatCode") ?? "";
-            // One of Excel's own formats goes by its number, whatever the file says it looks like (measured: 19 with dd/mm/yyyy).
-            var own = Whole((string?)number.Attribute("numFmtId"));
-            if ((own is >= 1 and <= 22 or >= 37 and <= 49 ? own : StyleTable.Common(code)) is { } common)
-                blocks.U8(0).U8(common);
+            // The code decides, not the number beside it (measured: 0.000 numbered 19 stays 0.000). What is a built-in format of
+            // the program's own language Excel names by its place, too, here dates keep the look the workbook gives them.
+            if (StyleTable.Common(code) is { } common)
+                blocks.U8(0).U8(FormatPlaces.Place(common));
             else
             {
                 kind |= 1;
