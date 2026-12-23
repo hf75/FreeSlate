@@ -89,13 +89,17 @@ public sealed partial class ExcelApplication
         if (name.AsObject is RangeObject cells)
             return cells;
         sheet ??= ActiveWorkbook?.Sheets.FirstOrDefault(s => s.HasCells) ?? throw ExcelErrors.ObjectFailed("Evaluate", "Application");
-        if (Calculated(sheet, name.ToText()) is not { } value)
+        // Excel takes no longer text (measured).
+        if (name.ToText() is not { Length: <= 255 } text || Calculated(sheet, text) is not { } value)
             return VbaValue.Error(2015);
         if (value.IsReference)
             return CellsOf(value.Reference) is { } found ? found : VbaValue.Error(2023);
         if (!value.IsArray)
             return CellValues.Of(value.ToCell());
         var array = value.Array;
+        // One row is an array of one dimension: Evaluate("{1,2,3}")(3) is 3 (measured).
+        if (array.Rows == 1)
+            return CellValues.List([.. Enumerable.Range(0, array.Columns).Select(c => CellValues.Of(array[0, c].ToCell()))]);
         var values = new CellValue[array.Rows, array.Columns];
         for (var r = 0; r < array.Rows; r++)
         {
@@ -108,13 +112,14 @@ public sealed partial class ExcelApplication
     /// <summary>The cells all of some ranges have in common; Nothing where there are none.</summary>
     internal VbaValue Intersect(VbaArguments a)
     {
-        var first = a.Range(0);
+        // Nothing among them is error 5 (measured).
+        var first = a.RangeOrNull(0) ?? throw ExcelErrors.Invalid();
         IReadOnlyList<RangeRef> common = first.Areas;
         for (var i = 1; i < a.Count; i++)
         {
             if (!a.Has(i))
                 continue;
-            var other = a.Range(i);
+            var other = a.RangeOrNull(i) ?? throw ExcelErrors.Invalid();
             if (other.Sheet != first.Sheet)
                 throw ExcelErrors.ObjectFailed("Intersect", "Global");
             common = AreaLists.Common(common, other.Areas);

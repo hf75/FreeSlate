@@ -59,7 +59,7 @@ public sealed partial class Culture
     public string RegionName { get; }
 
     /// <summary>What Windows says of the region; null for the two regions measured from Excel, English (United States) and German (Germany).</summary>
-    internal Region? Region { get; }
+    internal Region? Region { get; init; }
 
     /// <summary>The words of the culture's language.</summary>
     internal Language Language { get; }

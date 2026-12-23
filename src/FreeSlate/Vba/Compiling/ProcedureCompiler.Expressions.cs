@@ -64,7 +64,7 @@ sealed partial class ProcedureCompiler
     /// <summary>Works an expression out as one of a type, as an assignment to a variable of it does.</summary>
     Operand ReadAs(Expression expression, DataType type)
     {
-        if (expression is LiteralExpression or UnaryExpression { Operand: LiteralExpression } && !type.IsVariant && !type.IsObject && !type.IsArray && !type.IsRecord && type.FixedLength == 0 && Known(expression) is { } value)
+        if (expression is LiteralExpression or UnaryExpression { Operand: LiteralExpression } && !type.IsVariant && !type.IsObject && !type.IsArray && !type.IsRecord && type.FixedLength == 0 && Known(expression) is { } value && (type.Kind != VbaKind.String || value.kind is VbaKind.Integer or VbaKind.Long or VbaKind.LongLong))
         {
             try
             {

@@ -26,7 +26,7 @@ public sealed class History
 
     sealed class Step(string? name, Workbook.State before)
     {
-        public readonly string? Name = name;
+        public string? Name = name;
 
         /// <summary>What the workbook held beside its rows as the step began.</summary>
         public readonly Workbook.State Before = before;
@@ -90,6 +90,22 @@ public sealed class History
     bool Changed(Step step, Workbook.State now) => book.Keep().Edited || !now.Holds(step.Before);
 
     bool OpenChanged => open != null && (book.Keep().Edited || Changed(open, book.Take(open.Before)));
+
+    /// <summary>Whether steps are kept: one was begun.</summary>
+    internal bool IsKept => open != null;
+
+    /// <summary>
+    /// Begins a step where the open one has changed something already; one that has not, which a program may have begun just now, gets the name where it has none. Nothing where no steps are kept.
+    /// </summary>
+    internal void Part(string name)
+    {
+        if (open == null)
+            return;
+        if (OpenChanged)
+            Begin(name);
+        else
+            open.Name ??= name;
+    }
 
     /// <summary>Whether there is a step to undo.</summary>
     public bool CanUndo => done.Count > 0 || OpenChanged;

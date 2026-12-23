@@ -110,7 +110,7 @@ public sealed partial class ExcelApplication
     {
         var machine = Ready(book, procedure, enables);
         var guard = machine.Guard;
-        running++;
+        Begin(procedure);
         try
         {
             // What a function of a formula runs may change nothing either.
@@ -126,6 +126,8 @@ public sealed partial class ExcelApplication
         {
             machine.Guard = guard;
             Ended();
+            if (IsQuitting && running == 0)
+                await LeaveAsync();
         }
     }
 
@@ -133,7 +135,7 @@ public sealed partial class ExcelApplication
     {
         var machine = Ready(book, procedure, enables: true);
         var guard = machine.Guard;
-        running++;
+        Begin(procedure);
         try
         {
             machine.Guard = calling != null ? FormulaGuard.Instance : null;
@@ -148,6 +150,9 @@ public sealed partial class ExcelApplication
         {
             machine.Guard = guard;
             Ended();
+            // Where the host answers later, the rest of it goes on by itself.
+            if (IsQuitting && running == 0)
+                _ = LeaveAsync().AsTask();
         }
     }
 
@@ -170,7 +175,21 @@ public sealed partial class ExcelApplication
     /// <summary>Whether a macro runs.</summary>
     public bool IsRunning => running > 0;
 
-    /// <summary>A run has ended. After the last of them what was put off is calculated, and the screen shows it.</summary>
+    bool alerted;
+
+    /// <summary>
+    /// A run begins. The first of them is a step of its own for the program that keeps steps (<see cref="Workbook.History"/>): it can take back what a macro did, which Excel cannot.
+    /// </summary>
+    void Begin(string procedure)
+    {
+        if (running++ > 0 || calling != null)
+            return;
+        alerted = DisplayAlerts;
+        foreach (var known in opened)
+            known.Book.History.Part(procedure);
+    }
+
+    /// <summary>A run has ended. After the last of them what was put off is calculated, the screen shows it, and Excel asks its questions again.</summary>
     void Ended()
     {
         if (--running > 0 || calling != null)
@@ -178,6 +197,8 @@ public sealed partial class ExcelApplication
         foreach (var known in opened.ToArray())
             Settle(known.Book);
         ScreenUpdating = true;
+        DisplayAlerts |= alerted;
+        KeptOf(Object.KeptBy).Remove("StatusBar");
     }
 
     /// <summary>What the project of a workbook calls to run its macros.</summary>

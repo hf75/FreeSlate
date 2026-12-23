@@ -84,6 +84,12 @@ public sealed partial class ExcelApplication
             SettleAll();
         var before = CalculatesItself;
         Calculation = mode;
+        // All workbooks have the mode, and save it: they ask to be saved for it (measured).
+        foreach (var known in opened)
+        {
+            known.Book.CalculationMode = ModeOf(mode);
+            known.Book.Saved = false;
+        }
         Host.SettingChanged(this, "Calculation");
         if (!before && CalculatesItself)
             await CalculateAsync();

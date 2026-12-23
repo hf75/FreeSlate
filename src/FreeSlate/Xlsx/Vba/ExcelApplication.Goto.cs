@@ -4,7 +4,7 @@ using FreeSlate.Xlsx.Vba;
 
 namespace FreeSlate.Xlsx;
 
-// Application.Goto: cells a macro or the user goes to, and back from.
+// Application.Goto: cells a macro or the user goes to, and back from; and Application.ConvertFormula.
 public sealed partial class ExcelApplication
 {
     readonly List<RangeObject> left = [];
@@ -14,7 +14,7 @@ public sealed partial class ExcelApplication
     {
         left.RemoveAll(l => !l.Exists);
         if (!index.IsMissing)
-            return ArgumentReading.Place(index, left.Count, _ => null) is >= 0 and var place ? left[place] : throw ExcelErrors.OutOfRange();
+            return ArgumentReading.Place(index, left.Count, _ => null) is >= 0 and var place ? left[place] : throw ExcelErrors.Failed();
         // Without an index they are an array (measured: UBound is their number).
         return CellValues.List(left.ConvertAll(l => (VbaValue)l));
     }
@@ -56,5 +56,30 @@ public sealed partial class ExcelApplication
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// ConvertFormula: a formula with its cells named the other way, or with rows and columns that stay or move. One that cannot be read is Error 2015; sheets are named with their workbook then ("=Sheet1!A1*2" is
+    /// "=[Book.xlsm]Sheet1!RC*2"; both measured). Relative references count from the active cell where no other is given.
+    /// </summary>
+    internal VbaValue Converted(VbaArguments a)
+    {
+        var from = Style(a[1]);
+        var to = a.Has(2) ? Style(a[2]) : from;
+        (bool, bool)? absolute = !a.Has(3) ? null : a[3].ToInt32() switch { 1 => (true, true), 2 => (true, false), 3 => (false, true), 4 => (false, false), _ => throw Refused() };
+        var cell = a.Has(4) ? a.Range(4) : Selection as RangeObject;
+        var sheet = cell?.Sheet ?? active?.Sheets.FirstOrDefault(s => s.HasCells) ?? throw Refused();
+        try
+        {
+            return sheet.ConvertFormula(a[0].ToText(), from, to, a.Has(4) ? cell!.Area.First : sheet.ActiveCell, absolute, NameOf(sheet.Workbook));
+        }
+        catch (FormatException)
+        {
+            return VbaValue.Error(2015);
+        }
+
+        static ReferenceStyle Style(VbaValue style) => style.ToInt32() switch { 1 => ReferenceStyle.A1, -4150 => ReferenceStyle.R1C1, _ => throw Refused() };
+
+        static VbaException Refused() => ExcelErrors.MethodFailed("ConvertFormula", "Application");
     }
 }

@@ -53,6 +53,7 @@ public sealed partial class ExcelApplication
     {
         book.Culture = Culture;
         book.Clock = () => Host.Now;
+        GiveOptions(book);
         var before = active;
         TakeIn(book, format);
         active = before;
@@ -436,6 +437,9 @@ public sealed partial class ExcelApplication
             return false;
         }
         Settle(book);
+        // What the user calculates himself is calculated before it is saved, where the option says so.
+        if (!CalculatesItself && book.CalculatesBeforeSaving && book.NeedsCalculation)
+            await CalculateAsync();
         var done = await save();
         if (done)
             book.Saved = true;
@@ -500,6 +504,22 @@ public sealed partial class ExcelApplication
     /// <param name="a">The arguments.</param>
     /// <param name="book">The workbook.</param>
     /// <param name="isSheet">Whether it is SaveAs of a sheet, which lacks AccessMode and ConflictResolution.</param>
+    /// <summary>Application.Save: saves the workbook in front, under a name where one is given.</summary>
+    internal async ValueTask SaveFrontAsync(VbaArguments a)
+    {
+        var book = active ?? throw ExcelErrors.MethodFailed("Save", "Application");
+        if (a.Text(0) is not { Length: > 0 } name)
+        {
+            await SaveAsync(a, book);
+            return;
+        }
+        var path = PathOf(a, name);
+        if (!formats.Any(f => f.Ending == EndingOf(path)))
+            path += formats.First(f => f.Number == Find(book).Format).Ending;
+        await AskToReplaceAsync(path, book);
+        await SaveAsAsync(book, path);
+    }
+
     internal async ValueTask SaveAsAsync(VbaArguments a, Workbook book, bool isSheet = false)
     {
         // Filename, FileFormat, Password, WriteResPassword, ReadOnlyRecommended, CreateBackup, AccessMode, ConflictResolution, AddToMru, TextCodepage, TextVisualLayout, Local
