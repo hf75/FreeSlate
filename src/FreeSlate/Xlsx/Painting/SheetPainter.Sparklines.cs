@@ -21,6 +21,8 @@ namespace FreeSlate.Xlsx.Painting;
 /// lie above (below) it; win/loss columns reach from the middle to the top or the bottom.</item>
 /// <item>A line is the group's weight wide with round ends and joins, cut off at the top of the values' room (and 6
 /// pixels below its bottom); its markers are diamonds that grow with the weight, drawn whole.</item>
+/// <item>On a date axis the slots are those of the days, months or years from the first date to the last (see
+/// SheetSparklines.Values), and a column is five sevenths of one wide (n-sparks).</item>
 /// <item>The axis is a band 8 pixels high across the slots through zero (win/loss: the middle), under a line and over
 /// columns. Of the colors a value can take the later wins: markers, negative, first, last, high, low.</item>
 /// </list>
@@ -63,6 +65,9 @@ abstract partial class SheetPainter
     /// <summary>What is added to the places of a sparkline's line and markers: half a pixel on the screen, where a line runs through the middle of its pixels.</summary>
     protected virtual double SparklineRise => 0;
 
+    /// <summary>The top and the height of a sparkline's axis about a place: on the screen whole pixels, as many wherever it lies.</summary>
+    protected virtual (double From, double High) SparklineAxis(double at, double thick) => (at - thick / 2, thick);
+
     /// <summary>An edge of a sparkline's column: on the screen on a whole pixel.</summary>
     protected virtual double SparklineEdge(double place) => place;
 
@@ -72,15 +77,16 @@ abstract partial class SheetPainter
         var group = line.Group;
         if (group.Type != SheetSparklines.Kind.Line)
             y1 += SparklineFoot;
-        var values = sparklines.Values(line);
+        var plot = sparklines.Values(line);
+        var values = plot.Values;
         if (values.Length == 0 || x1 - x0 <= 0 || y1 - y0 <= 0 || sparklines.Axis(line, values) is not (var low, var high))
             return;
         // Measured on the printer: a pixel of its 600 to the inch, at the size the sheet is drawn at.
         var scale = device.Percent / 100.0 * (Paper.Point / Pt);
-        var slot = (x1 - x0 - 25 * scale) / values.Length;
+        var slot = (x1 - x0 - 25 * scale) / plot.Count;
         if (slot <= 0)
             return;
-        double X(int k) => x0 + 12.5 * scale + (k + 0.5) * slot;
+        double X(int k) => x0 + 12.5 * scale + (plot.Slot(k) + 0.5) * slot;
         var (top, bottom) = (y0 + 25 * scale, y1 - 25 * scale);
         if (bottom < top)
             (top, bottom) = ((y0 + y1) / 2, (y0 + y1) / 2);
@@ -135,7 +141,7 @@ abstract partial class SheetPainter
                 var markers = new List<PathItem>();
                 for (var k = 0; k < values.Length; k++)
                 {
-                    if (values[k] is not { } v || Marked(group, values, k, v, null) is not { } mark)
+                    if (values[k] is not { } v || Marked(group, plot, k, v, null) is not { } mark)
                         continue;
                     var (cx, cy) = (X(k) + SparklineRise, y(v) + SparklineRise);
                     markers.Add(new PathItem(
@@ -159,18 +165,21 @@ abstract partial class SheetPainter
                         : (Math.Min(y(v), ground), Math.Max(y(v), ground));
                     if (to - from <= 0)
                         continue;
-                    var color = Marked(group, values, k, v, series) ?? series;
+                    var color = Marked(group, plot, k, v, series) ?? series;
                     // On the screen a column is at least a pixel high, away from its base.
                     var (upper, lower, left, right) = (SparklineEdge(from), SparklineEdge(to), SparklineEdge(X(k) - width / 2), SparklineEdge(X(k) + width / 2));
                     if (lower <= upper && to <= ground)
                         upper = lower - 1;
                     else if (lower <= upper)
                         lower = upper + 1;
+                    // Days of a long time are thinner than a pixel.
+                    right = Math.Max(right, left + scale);
                     drawn.Add(new RectItem(left * Pt, upper * Pt, (right - left) * Pt, (lower - upper) * Pt, color));
                 }
                 var at = group.Type == SheetSparklines.Kind.WinLoss ? middle : high > low && low <= 0 && high >= 0 ? ground : double.NaN;
                 if (axis is { } over && !double.IsNaN(at))
-                    drawn.Add(Axis(at, over));
+                    // Where it lies for a line of the same values.
+                    drawn.Add(Axis(bottom > top ? at - SparklineFoot * (at - top) / (bottom - top) : at, over));
                 break;
             }
         }
@@ -179,26 +188,29 @@ abstract partial class SheetPainter
 
         RectItem Axis(double at, RgbColor color)
         {
-            var from = SparklineEdge(at - thick / 2);
-            var high = SparklineEdge(at + thick / 2) - from;
-            return new RectItem((x0 + 12.5 * scale) * Pt, from * Pt, (x1 - x0 - 25 * scale) * Pt, (high > 0 ? high : 1) * Pt, color);
+            var (from, high) = SparklineAxis(at, thick);
+            return new RectItem((x0 + 12.5 * scale) * Pt, from * Pt, (x1 - x0 - 25 * scale) * Pt, high * Pt, color);
         }
     }
 
     /// <summary>
     /// The color a value of a sparkline takes beyond its series' (a line's marker, a column's color), the later of
     /// those that hold winning: markers (lines only), negative, first, last, high, low; or <paramref name="otherwise"/>.
+    /// On a date axis all values of the first date are the first (measured), so those of the last one are the last.
     /// </summary>
-    RgbColor? Marked(SheetSparklines.Group group, double?[] values, int k, double value, RgbColor? otherwise)
+    RgbColor? Marked(SheetSparklines.Group group, SheetSparklines.Plot plot, int k, double value, RgbColor? otherwise)
     {
         var color = otherwise;
+        var values = plot.Values;
+        bool At(int end) => plot.Slot(end) == plot.Slot(k);
         if (group.Markers && group.Type == SheetSparklines.Kind.Line)
             color = Color(group.MarkerColor, Color(group.Series, SparklineSeries));
         if (group.Negative && value < 0)
             color = Color(group.NegativeColor, SparklineNegative);
-        if (group.First && Array.FindIndex(values, v => v != null) == k)
+        var first = group.First && At(Array.FindIndex(values, v => v != null));
+        if (first)
             color = Color(group.FirstColor, Color(group.Series, SparklineSeries));
-        if (group.Last && Array.FindLastIndex(values, v => v != null) == k)
+        if (group.Last && At(Array.FindLastIndex(values, v => v != null)) && !(first && plot.Slots != null))
             color = Color(group.LastColor, Color(group.Series, SparklineSeries));
         if ((group.High || group.Low) && SheetSparklines.Extent(values) is (var lowest, var highest))
         {

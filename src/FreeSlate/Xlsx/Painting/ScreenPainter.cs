@@ -19,7 +19,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// top a pixel is left above the font's ascent; in the middle the font's height is centred in the cell with its line.</item>
 /// </list>
 /// </summary>
-sealed class ScreenPainter : SheetPainter
+sealed partial class ScreenPainter : SheetPainter
 {
     readonly SheetWindowColors colors;
 
@@ -166,6 +166,10 @@ sealed class ScreenPainter : SheetPainter
     protected override double SparklineRise => 0.5;
 
     protected override double SparklineEdge(double place) => Math.Round(place);
+
+    /// <summary>About the pixel line next to its place (n-sparks, d-sparks: 1, 1, 2 and 3 pixels high at 75, 100, 130 and 200 percent).</summary>
+    protected override (double From, double High) SparklineAxis(double at, double thick) =>
+        Math.Max(1, Math.Round(thick)) is var high ? (Math.Round(at) - Math.Floor(high / 2), high) : default;
 
     /// <summary>Where patterns and dashes are laid from: the window's corner, but that of the pane for what lies over its cells.</summary>
     (int X, int Y) corner;
