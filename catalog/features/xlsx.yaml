@@ -93,16 +93,17 @@ areas:
           Formulas/TokenWriter, which writes the tokens of .xls as well. Workbook.Save("x.xlsb"),
           ToArray(WorkbookFormat.Binary) and FileOf, with a password and with macros. All kinds of sheets, styles,
           tables, rules of both generations, pivot tables with their records, slicers, timelines, connections, data
-          models, links, custom views, rich values and the history of shared workbooks. Extensions Excel does not know
-          are left out, as Excel does. Left out as well: a few extensions of pivot caches and filters no file at hand
-          has (sources of caches, refreshing by itself, conditions of filters by rich values); references to the sheet
-          a name is used on (!A1) become #REF!; formulas of a history that name other workbooks, which Excel cannot
-          save itself.
+          models, links, custom views, rich values, check boxes and the history of shared workbooks. Extensions Excel
+          does not know are left out, as Excel does, and so are the parts with the settings of form controls, which
+          the old drawing has. Left out as well: a few extensions of pivot caches and filters no file at hand has
+          (sources of caches, refreshing by itself, conditions of filters by rich values), and whether a user's view
+          shows the icons of data types; references to the sheet a name is used on (!A1) become #REF!; formulas of a
+          history that name other workbooks, which Excel cannot save itself.
         office: >-
-          Held against Excel's own .xlsb of 300 workbooks of the projects and some hundred made for it: 665,932 records
-          the same, 9,043 of the same kind with other bytes (unused bits, identities, numbers Excel gives anew), and
-          the tokens of 37,945 of 37,955 formulas byte for byte. Of 2,206 workbooks written and read again 1,737 are
-          the same in everything and none loses what Excel keeps; 2,135 of 2,143 made by scripts. Excel opens all it was
+          Held against Excel's own .xlsb of 300 workbooks of the projects and some hundred made for it: 665,962 records
+          the same, 9,027 of the same kind with other bytes (unused bits, identities, numbers Excel gives anew), and
+          the tokens of 37,945 of 37,955 formulas byte for byte. Of 2,266 workbooks written and read again 1,757 are
+          the same in everything and none loses what Excel keeps; 2,478 of 2,505 made by scripts. Excel opens all it was
           given without repairing one (`XlsxCheck xlsbwrite back`, `made`, `records`, `excel`). A million cells take two
           seconds.
 
