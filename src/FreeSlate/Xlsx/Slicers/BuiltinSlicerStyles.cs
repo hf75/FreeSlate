@@ -19,12 +19,13 @@ static class BuiltinSlicerStyles
     /// </summary>
     static readonly (string Name, int First, int Count, bool Timeline, string Parts)[] families =
     [
-        ("SlicerStyleLight", 1, 6, false, "whole ct LRTB-a|head b ct B-a|on c#000000 fa+60 LRTB-#999999|on0 c#828282 fa+80 LRTB-#999999|off c#000000 f#FFFFFF LRTB-#CCCCCC|off0 c#959595 f#FFFFFF LRTB-#E0E0E0|" + Hovered),
-        ("SlicerStyleDark", 1, 6, false, "whole ct LRTB-a|head b ct B-a|on cg fa LRTB-a|on0 ca-25 fa+60 LRTB-a+60|off c#000000 f#BFBFBF LRTB-#BFBFBF|off0 c#959595 f#D9D9D9 LRTB-#D9D9D9|" + Hovered),
-        ("SlicerStyleOther", 1, 1, false, "whole ct LRTB-g-50|head b ct B-g-35|on c#000000 fg-35 LRTB-#999999|on0 ct fg-15 LRTB-#999999|off c#000000 f#FFFFFF LRTB-#CCCCCC|off0 c#959595 f#FFFFFF LRTB-#E0E0E0|" + Hovered),
-        ("SlicerStyleOther", 2, 1, false, "whole ct|head b ct|on c#000000 f#A5C5EA>#DCE9F8 LRTB-#999999|on0 c#828282 fg-15 LRTB-#999999|off c#000000 f#F6F6F6>#E0E0E0 LRTB-#CCCCCC|off0 c#959595 f#F6F6F6 LRTB-#E0E0E0|" + Hovered),
-        ("TimeSlicerStyleLight", 1, 6, true, "whole ct LRTB-a|head b s11 ct|label s10 ca-25|level s9 ct+50|upper s9 ct+50|lower s9 ct+50|in fa+60>a|out fg-15|gap fa+40"),
-        ("TimeSlicerStyleDark", 1, 6, true, "whole ct LRTB-a|head b s11 ct|label s10 ca-25|level s9 ct+50|upper s9 ct+50|lower s9 ct+50|in fa>a-50|out fg-25|gap fa+40"),
+        ("SlicerStyleLight", 1, 6, false, "whole ct LRTB-a|head b ct B-a|off c#000000 f#FFFFFF LRTB-#CCCCCC|off0 c#828282 f#FFFFFF LRTB-#E0E0E0|on c#000000 fa+60 LRTB-#999999|on0 c#828282 fa+80 LRTB-#CCCCCC|" + Hovered),
+        ("SlicerStyleDark", 1, 6, false, "whole ct LRTB-a|head b ct B-a|off c#000000 f#C0C0C0 LRTB-#C0C0C0|off0 c#959595 f#DFDFDF LRTB-#DFDFDF|on cg fa LRTB-a|on0 ca-25 fa+60 LRTB-a+60|" + Hovered),
+        ("SlicerStyleOther", 1, 1, false, "whole ct LRTB-g-50|head b ct B-g-35|off c#000000 fg LRTB-#CCCCCC|off0 c#959595 fg LRTB-#E0E0E0|on c#000000 fg-25 LRTB-#999999|on0 ct fg-15 LRTB-#CCCCCC|" + Hovered),
+        ("SlicerStyleOther", 2, 1, false, "whole ct LRTB-#4F81BD|head b ct B-#4F81BD|off c#000000 f#E8EBEE>#F8F8FA LRTB-#CCCCCC|off0 c#828282 f#F2F4F6>#FEFEFE LRTB-#E0E0E0|on c#000000 f#A3BBDF>#CADEF6 LRTB-#999999|on0 c#828282 f#D1E0F5>#E9F2FB LRTB-#CCCCCC"
+            + "|over ct f#F8E162>#FCF7F4 LRTB-#999999|over0 ct f#F8E162>#FCF7F4 LRTB-#999999|overon ct f#F8E162>#FCF7F4 LRTB-#999999|overon0 ct f#F8E162>#FCF7F4 LRTB-#999999"),
+        ("TimeSlicerStyleLight", 1, 6, true, "whole ct LRTB-a|head b s11 ct|label s10 ca-25|level s9 ct+50|upper s9 ct+50|lower s9 ct+50|in fa+60>a|out fg-15>g-15|gap fa+40"),
+        ("TimeSlicerStyleDark", 1, 6, true, "whole ct LRTB-a|head b s11 ct|label s10 ca-25|level s9 ct+50|upper s9 ct+50|lower s9 ct+50|in fa>a-50|out fg-25>g-25|gap fa+40"),
     ];
 
     const string Hovered = "over c#000000 f#F8E162>#FCF7E0 LRTB-#999999|over0 c#000000 f#F8E162>#FCF7E0 LRTB-#999999|overon c#000000 f#F8E162>#FCF7E0 LRTB-#999999|overon0 c#000000 f#F8E162>#FCF7E0 LRTB-#999999";

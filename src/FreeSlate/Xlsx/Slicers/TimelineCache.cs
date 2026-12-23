@@ -34,11 +34,43 @@ public sealed partial class TimelineCache
     (DateTime Start, DateTime End)? Range(string name) =>
         State.Child(name) is { } range && SlicerMarkup.Day((string?)range.Attribute("startDate")) is { } start && SlicerMarkup.Day((string?)range.Attribute("endDate")) is { } end ? (start, end) : null;
 
+    /// <summary>
+    /// Whether the filter lets not all dates through. Only what a filter of dates in the report says counts: items hidden
+    /// there one by one do not show in timelines.
+    /// </summary>
+    public bool IsFiltered => FilterType != "unknown";
+
+    /// <summary>
+    /// The first and the last day the filter lets through; null where it filters nothing, or asks for something else than a
+    /// period ("before 1 May"). Files name the day after the last one for the periods that go with the calendar (this month).
+    /// </summary>
+    internal (DateTime First, DateTime Last)? Period =>
+        !IsFiltered || Range("selection") is not { } range ? null : (range.Start, FilterType is "dateBetween" or "dateEqual" || range.End <= range.Start ? range.End : range.End.AddDays(-1));
+
     /// <summary>The first day of the period the filter lets through; null where it filters nothing.</summary>
-    public DateTime? Start => Range("selection")?.Start;
+    public DateTime? Start => Period?.First;
 
     /// <summary>The last day of the period the filter lets through; null where it filters nothing.</summary>
-    public DateTime? End => Range("selection")?.End;
+    public DateTime? End => Period?.Last;
+
+    /// <summary>What a timeline writes of the period, which was chosen in steps of a level, or of a filter that is none.</summary>
+    internal string PeriodName(TimelineWords words, TimelineLevel level) =>
+        !IsFiltered ? words.All : Period is var (first, last) ? words.Period(first, last, level) : words.Other(FilterType, Asked) ?? words.All;
+
+    /// <summary>The days a filter of the report that is no period asks for: those of its criteria.</summary>
+    List<DateTime> Asked
+    {
+        get
+        {
+            var days = new List<DateTime>();
+            foreach (var criterion in State.Child("timelinePivotFilter").Child("autoFilter").Children("filterColumn").SelectMany(c => c.Child("customFilters").Children("customFilter")))
+            {
+                if (PivotMarkup.Double(criterion, "val") is { } serial && DateSerial.ToDateTime(serial, Workbook.Date1904) is { } day)
+                    days.Add(day);
+            }
+            return days;
+        }
+    }
 
     /// <summary>The days a timeline reaches over: from the first of January of the first year with a date to the end of the last year.</summary>
     public (DateTime First, DateTime Last) Bounds => Range("bounds") is { } range ? (range.Start, range.End > range.Start ? range.End.AddDays(-1) : range.End) : (new DateTime(1900, 1, 1), new DateTime(1900, 12, 31));

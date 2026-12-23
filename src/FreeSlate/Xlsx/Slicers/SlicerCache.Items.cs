@@ -25,9 +25,14 @@ public sealed partial class SlicerCache
     }
 
     (int Revision, int Writes, Culture Culture) known;
-    readonly Dictionary<int, IReadOnlyList<SlicerItem>> lists = [];
+    readonly Dictionary<int, (IReadOnlyList<SlicerItem> All, IReadOnlyList<SlicerItem> Shown)> lists = [];
 
-    internal IReadOnlyList<SlicerItem> ItemsOf(int level)
+    internal IReadOnlyList<SlicerItem> ItemsOf(int level) => Lists(level).All;
+
+    /// <summary>The items slicers have buttons for: without those that are not to be shown.</summary>
+    internal IReadOnlyList<SlicerItem> ShownOf(int level) => Lists(level).Shown;
+
+    (IReadOnlyList<SlicerItem> All, IReadOnlyList<SlicerItem> Shown) Lists(int level)
     {
         // The cells and the filters are looked through once for all slicers and all of what is drawn of them.
         var now = (Workbook.Revision, Workbook.Parts.Writes, Workbook.Culture);
@@ -37,7 +42,11 @@ public sealed partial class SlicerCache
             known = now;
         }
         if (!lists.TryGetValue(level, out var items))
-            lists[level] = items = OfTable ? TableItems() : IsOlap ? OlapItems(level) : PivotItems();
+        {
+            var all = OfTable ? TableItems() : IsOlap ? OlapItems(level) : PivotItems();
+            var (hides, lost) = (CrossFilter == SlicerCrossFilter.Hidden, !ShowsLostItems);
+            lists[level] = items = (all, hides || lost ? all.FindAll(i => (!hides || i.HasData) && (!lost || !i.IsLost)) : all);
+        }
         return items;
     }
 
@@ -47,11 +56,12 @@ public sealed partial class SlicerCache
     /// The values of the table's column, each once by the text its first cell shows (letters in either case and blanks
     /// around it alike), as the list of the table's filter has them. Chosen are those the column's filter names; a filter
     /// of another kind (a condition, the top ones, a color) chooses none (measured: with more than 5 all items of the
-    /// column are bare). With data are those in a row that all other columns' filters let through.
+    /// column are bare). With data are those in a row that all other columns' filters let through. A table without the
+    /// buttons of its filter has no items for slicers (Excel shows a bar in their place that calls the slicer out of date).
     /// </summary>
     List<SlicerItem> TableItems()
     {
-        if (Column is not { } column || Table is not { } table)
+        if (Column is not { } column || Table is not { } table || Filtering.Markup(table) == null)
             return [];
         var (sheet, culture) = (table.Sheet, Workbook.Culture);
         sheet.Load();
@@ -93,7 +103,7 @@ public sealed partial class SlicerCache
     }
 
     /// <summary>The text of a cell as filters know it: as its number format shows it, without the blanks around it.</summary>
-    static string Shown(Worksheet sheet, int row, int column, in CellValue value)
+    internal static string Shown(Worksheet sheet, int row, int column, in CellValue value)
     {
         var book = sheet.Workbook;
         var text = value.IsText ? value.Text : sheet.Style(row, column).NumberFormat(book.Culture).Format(value, book.Culture, book.Date1904).Text;
@@ -165,23 +175,39 @@ public sealed partial class SlicerCache
     List<SlicerItem> PivotItems()
     {
         var items = new List<SlicerItem>();
-        var field = PivotField;
-        var values = field?.TableItems ?? [];
+        if (PivotField is not { } field)
+            return items;
+        var values = field.TableItems;
+        var names = Names(field);
         var seen = new HashSet<int>();
         foreach (var element in Data.Child("items").Children("i"))
         {
             if (PivotMarkup.Int(element, "x") is not { } index || (uint)index >= (uint)values.Count || !seen.Add(index))
                 continue;
-            items.Add(new SlicerItem(this, index, Label(values[index]), values[index], PivotMarkup.Flag(element, "s", false), !PivotMarkup.Flag(element, "nd", false)));
+            var caption = names.GetValueOrDefault(index) ?? PivotText.Label(values[index], Workbook, field.NumberFormatId);
+            items.Add(new SlicerItem(this, index, caption, values[index], PivotMarkup.Flag(element, "s", false), !PivotMarkup.Flag(element, "nd", false), lost: field.IsLost(index)));
         }
         return items;
     }
 
+    /// <summary>
+    /// The names the first of the pivot tables gives the field's items, by their places among the cache's. All others have
+    /// their values as names, numbers and dates in the number format of the source's column (measured: that of the field in
+    /// the report plays no part).
+    /// </summary>
+    Dictionary<int, string> Names(PivotCacheField field)
+    {
+        var names = new Dictionary<int, string>();
+        foreach (var item in PivotTables.FirstOrDefault()?.Definition.Fields.ElementAtOrDefault(field.Index)?.Items ?? [])
+        {
+            if (item is { Type: "data", Caption: { } name })
+                names.TryAdd(item.Index, name);
+        }
+        return names;
+    }
+
     /// <summary>The field of the pivot cache the items are of; null where the cache or the field is gone.</summary>
     internal PivotCacheField? PivotField => PivotCache is { } cache && SourceName is var name ? cache.Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)) : null;
-
-    /// <summary>An item's caption: the name the first pivot table gives it, or its value.</summary>
-    string Label(PivotValue value) => PivotText.Label(value, Workbook);
 
     // ---------------------------------------------------------------- OLAP
 

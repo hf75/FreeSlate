@@ -1,3 +1,4 @@
+using FreeSlate.Text;
 using FreeSlate.Xlsx.Painting;
 
 namespace FreeSlate.Xlsx.Slicers;
@@ -6,9 +7,9 @@ namespace FreeSlate.Xlsx.Slicers;
 /// Where the parts of a slicer lie in its box, in a device's pixels, measured in pictures of Excel's window at 75, 100, 130
 /// and 200 percent and on its pages; all numbers are pixels at 100 percent:
 /// <list type="bullet">
-/// <item>9 are left around the header and the items. The header is as high as its font asks: five thirds of its size and
-/// 2.83, at least 22.9 (measured: 22, 27, 33 and 47 for Calibri of 8, 11, 14 and 20 points); its line is the last row of
-/// it, the items begin 5 below. Without a header they begin 9 below the frame.</item>
+/// <item>9 are left around the header and the items. The header is as high as its font asks, at least 22.9 (measured: 22,
+/// 27, 33 and 47 for Calibri of 8, 11, 14 and 20 points); its line is the last row of it, the items begin 5 below. Without
+/// a header they begin 9 below the frame.</item>
 /// <item>The items' columns share the room, 3 apart; what does not divide goes to the last ones, a pixel each. An item is
 /// as high as the slicer says, in whole pixels, and the next one stands 3 below.</item>
 /// <item>Where not all rows fit, a scroll bar 17 wide takes 22 of the room. Its thumb runs between two arrows, for which
@@ -72,7 +73,7 @@ sealed class SlicerLayout
 
     static double UnitOf(SheetDevice device) => device.OnPaper ? 0.75 / device.Point * device.Percent / 100 : device.Percent / 100;
 
-    /// <param name="font">The size of the header's font in points.</param>
+    /// <param name="font">How high the header's font is (<see cref="Points"/>).</param>
     /// <param name="stretch">How much higher than on the screen the cells below the box are printed; 1 on a screen.</param>
     /// <param name="scrolled">The row of items a window was scrolled to; null for the one the file says.</param>
     public SlicerLayout(SheetDevice device, Slicer slicer, int count, double font, double left, double top, double right, double bottom, double stretch, int? scrolled)
@@ -118,8 +119,29 @@ sealed class SlicerLayout
         FirstRow = HasBar ? Math.Clamp(scrolled ?? slicer.FirstItem / Columns, 0, LastFirstRow) : 0;
     }
 
-    /// <summary>The height of a header down to its line in pixels at 100 percent, of the size of its font in points.</summary>
-    static double HeaderHeight(double font) => Math.Max(22.9, font * 96 / 72 * 5 / 3 + 2.83);
+    /// <summary>
+    /// The height of a header down to its line in pixels at 100 percent, of the whole points its font is high: measured in
+    /// pictures for Calibri and through the height new slicers have in workbooks of other fonts.
+    /// </summary>
+    static double HeaderHeight(double font) => Math.Max(22.9, font * 5 / 3 + 3.93);
+
+    /// <summary>
+    /// The whole points a line of a font is high, as far as slicers ask: those of its ascent and those of its descent on a
+    /// screen of 96 pixels per inch, each rounded up. Measured with eight fonts of 8 to 24 points: 14 for Calibri of 11
+    /// points, 15 for Aptos Narrow, 13 for Arial of 10, but one less for Calibri of 8 and 9 and Arial of 8, one more for
+    /// Aptos Narrow of 12.
+    /// </summary>
+    public static int Points(FontData font, double size)
+    {
+        var (ascent, descent) = font.GdiMetrics(TextMeasurer.PixelsPerEm(size));
+        return (int)(Math.Ceiling(ascent * 0.75) + Math.Ceiling(descent * 0.75));
+    }
+
+    /// <summary>The height of an item of a new slicer in points, in a workbook whose font is so many points high: 19 for Calibri of 11 points.</summary>
+    public static double UsualRow(int font) => 1.25 * font + 1.5;
+
+    /// <summary>The height of a new slicer in points: that of its header and of eight items (198.75 for Calibri of 11 points).</summary>
+    public static double UsualHeight(int font) => 8 * (UsualRow(font) + 2.25) + Math.Max(25.5, 1.25 * font + 11.25);
 
     /// <summary>Where an item lies (its right and bottom end behind its last pixels), also above or below what is in sight; null for one there is no room for.</summary>
     public (int Left, int Top, int Right, int Bottom)? Item(int index)
@@ -208,6 +230,8 @@ sealed class SlicerLayout
     }
 
     /// <summary>The caption begins where the items do and ends before the buttons.</summary>
+    public double TextLeft => paper ? left + Margin * unit : ItemsLeft;
+
     public double CaptionRight => right - 60 * unit;
 
     /// <summary>The room for the caption: from below the frame to the header's line.</summary>

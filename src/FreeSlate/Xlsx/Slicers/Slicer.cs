@@ -56,8 +56,11 @@ public sealed partial class Slicer
     /// <summary>The level of an OLAP hierarchy the slicer shows, from 0; 0 for all others.</summary>
     public int Level => Math.Max(0, PivotMarkup.Int(Element, "level") ?? 0);
 
-    /// <summary>The items the slicer shows, in their order: those of its filter, of an OLAP source those of its level.</summary>
-    public IReadOnlyList<SlicerItem> Items => CacheOrNull is { } cache ? cache.ItemsOf(Level) : [];
+    /// <summary>
+    /// The items the slicer shows, in their order: those of its filter, of an OLAP source those of its level, without the
+    /// ones that are not to be shown (<see cref="SlicerCrossFilter.Hidden"/>, <see cref="SlicerCache.ShowsLostItems"/>).
+    /// </summary>
+    public IReadOnlyList<SlicerItem> Items => CacheOrNull is { } cache ? cache.ShownOf(Level) : [];
 
     /// <summary>The slicer as an object on its sheet: its place, its size, what becomes of it when cells move.</summary>
     /// <exception cref="InvalidOperationException">The sheet's drawing has no object for it.</exception>

@@ -111,7 +111,7 @@ sealed class SlicerEntry
     }
 
     /// <summary>The name the element had when it was looked at last.</summary>
-    public string Name { get; private set; }
+    public string Name { get; private set; } = "";
 
     public XElement Element => Find() ?? throw new InvalidOperationException("The slicer was deleted.");
 

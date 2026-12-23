@@ -5,9 +5,9 @@ namespace FreeSlate.Xlsx.Slicers;
 /// <summary>An item of the filter slicers show: a value of the column or the field, as its button names it. It tells what was when it was asked for.</summary>
 public sealed class SlicerItem
 {
-    internal SlicerItem(SlicerCache cache, int index, string caption, PivotValue value, bool chosen, bool hasData, int row = -1, string? unique = null)
+    internal SlicerItem(SlicerCache cache, int index, string caption, PivotValue value, bool chosen, bool hasData, int row = -1, string? unique = null, bool lost = false)
     {
-        (Cache, Index, Caption, Value, Chosen, HasData, Row, UniqueName) = (cache, index, caption, value, chosen, hasData, row, unique);
+        (Cache, Index, Caption, Value, Chosen, HasData, Row, UniqueName, IsLost) = (cache, index, caption, value, chosen, hasData, row, unique, lost);
     }
 
     public SlicerCache Cache { get; }
@@ -29,6 +29,9 @@ public sealed class SlicerItem
 
     /// <summary>Whether the other filters of the table or the pivot tables leave anything of the item.</summary>
     public bool HasData { get; }
+
+    /// <summary>Whether the source of the pivot tables no longer has the item, which their cache still knows.</summary>
+    public bool IsLost { get; }
 
     /// <summary>The name an OLAP source knows the item by; null for others.</summary>
     public string? UniqueName { get; }
