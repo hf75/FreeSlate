@@ -22,6 +22,8 @@ public static class MacroBook
     /// <summary>A workbook with one sheet ("Sheet1") and modules, each a name and its source text; one named "ThisWorkbook" or "Sheet1" is the code behind that.</summary>
     public static byte[] Make(params ReadOnlySpan<(string Name, string Source)> modules)
     {
+        if (DialogBook.Has(modules))
+            return DialogBook.Make(modules);
         using var file = new MemoryStream();
         using (var zip = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: true))
         {

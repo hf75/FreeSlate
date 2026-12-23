@@ -1,0 +1,210 @@
+# hash=5F6E3538CA752858 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== PageByCode
+UserForm Initialize
+---
+P1 Enter
+Pj Enter
+P1 Change 1
+back
+Pi Enter
+P1 Change 0
+UserForm QueryClose 0 1
+P1 Exit no 0
+Pi Exit no
+Pj Exit no 
+UserForm Terminate
+== ByCode
+UserForm Initialize
+---
+text
+T1 Change a
+same
+value
+T1 Change b
+check
+K1 Change yes
+K1 Click yes
+same
+off
+K1 Change no
+K1 Click no
+option
+O1 Change yes
+O1 Click yes
+other
+O1 Change no
+O2 Change yes
+O2 Click yes
+off
+O2 Change no
+toggle
+G1 Change yes
+G1 Click yes
+list
+L1 Change 2
+L1 Click 2
+same
+value
+L1 Change 1
+L1 Click 1
+none
+L1 Change -1
+add
+selected
+L1 Change 1
+L1 Click 1
+remove before
+remove it
+L1 Change 0
+L1 Click 0
+clear
+L1 Change -1
+combo
+D1 Change two
+D1 Click two
+text
+D1 Change two
+D1 Change x
+text in list
+D1 Change one
+D1 Click one
+value
+D1 Change two
+D1 Click two
+empty
+D1 Change 
+clear
+drop list
+D2 Change two
+D2 Click two
+value
+D2 Change one
+D2 Click one
+none
+D2 Change 
+scroll
+S1 Change 5
+same
+max
+S1 Change 3
+spin
+N1 Change 5
+button
+B1 Click
+tab
+Y1 Change 1
+caption
+add control
+UserForm AddControl New1
+in frame
+F1 AddControl New2
+in page
+P1 AddControl 0 New3
+remove control
+UserForm RemoveControl New1
+zoom
+UserForm Zoom 150
+again
+UserForm Zoom 150
+move
+size
+UserForm Resize
+scroll
+UserForm Scroll 0 8 0 20
+scroll method
+UserForm Scroll 1 2 -4 4
+enabled
+UserForm QueryClose 0 1
+UserForm Terminate
+== Focus
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+active T1
+same
+other
+T1 Exit no 
+T2 Enter
+check
+T2 Exit no 
+K1 Enter
+button
+K1 Exit no no
+B1 Enter
+in frame
+B1 Exit no
+F1 Enter
+Fi Enter
+F1 Fi
+in page
+F1 Exit no
+P1 Enter
+Pi Enter
+P1 Pi
+out
+P1 Exit no 0
+T1 Enter
+T1
+frame
+T1 Exit no 
+F1 Enter
+F1
+label
+label error 2110
+disabled
+disabled error 2110
+hidden
+hidden error 2110
+other page
+other page error 2110
+disable the active one
+F1 Exit no
+T1 Enter
+T1 Exit no 
+K1 Enter
+K1
+hide the active one
+K1 Exit no no
+O1 Enter
+O1
+change text while in it
+O1 Exit no no
+T1 Enter
+T1 Change new
+T1 BeforeUpdate no new
+T1 AfterUpdate new
+T1 Exit no new
+O1 Enter
+remove the active one
+UserForm AddControl Gone
+O1 Exit no no
+UserForm RemoveControl Gone
+UserForm QueryClose 0 1
+Fi Exit no 
+Pi Exit no
+UserForm Terminate
+== FocusBeforeShown
+UserForm Initialize
+active error 91
+B1 Enter
+B1
+show
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+B1
+hidden
+B1 Exit no
+T2 Enter
+UserForm Activate
+T2
+UserForm QueryClose 0 1
+T2 Exit no 
+UserForm Terminate
