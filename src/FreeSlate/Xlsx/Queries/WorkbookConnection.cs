@@ -394,11 +394,12 @@ public sealed partial class WorkbookConnection
 
     /// <summary>
     /// The connection loads into no table any more, but stays in the workbook: Excel forgets by what version it was refreshed
-    /// and, of a query's, what was asked of it (measured with ListObject.Unlink and by taking the table's sheet out).
+    /// and, of a query's, what was asked of it (measured with ListObject.Unlink, with a table and with its sheet taken out).
+    /// Not so the connection it made for a query itself ("Query - Sales"), which stays as it is.
     /// </summary>
     internal void Unused()
     {
-        if (!Exists || Used)
+        if (!Exists || Used || QueryName is { } query && Name.EndsWith(" - " + query, StringComparison.Ordinal))
             return;
         Change(element =>
         {
