@@ -53,7 +53,7 @@ public sealed partial class PivotTable
     /// <summary>Changes the table's definition and lays the table out.</summary>
     internal void Change(Action change)
     {
-        if (!Cache.HasRecords)
+        if (!Cache.HasRecords && Answers == null)
             throw new InvalidOperationException(NoData);
         PivotChange.Run(Workbook, [this], Cache, change);
     }
@@ -61,9 +61,10 @@ public sealed partial class PivotTable
     /// <summary>Changes the cache with the tables that share it, and lays all of them out.</summary>
     internal void ChangeCache(Action change)
     {
-        if (!Cache.HasRecords)
+        var tables = Cache.PivotTables;
+        if (!Cache.HasRecords && tables.Any(t => t.Answers == null))
             throw new InvalidOperationException(NoData);
-        PivotChange.Run(Workbook, Cache.PivotTables, Cache, change);
+        PivotChange.Run(Workbook, tables, Cache, change);
     }
 
     void SetFlag(string name, bool value, bool fallback) => Change(() => Root.SetAttributeValue(name, value == fallback ? null : value ? "1" : "0"));

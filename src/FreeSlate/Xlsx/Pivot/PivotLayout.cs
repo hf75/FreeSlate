@@ -93,6 +93,10 @@ sealed partial class PivotLayout
     readonly PivotCache cache;
     readonly IReadOnlyList<PivotCacheField> cacheFields;
     readonly PivotRecords records;
+
+    /// <summary>What gives the items and values of a table without records; null where the layout makes them of the records.</summary>
+    readonly PivotAnswers? answers;
+
     readonly Workbook book;
     readonly PivotWords words;
     readonly int dataCount;
@@ -112,7 +116,8 @@ sealed partial class PivotLayout
         onlyCounts = definition.DataFields.All(d => d.Function is PivotFunction.Count or PivotFunction.CountNumbers);
         cache = table.Cache;
         cacheFields = cache.Fields;
-        records = cache.Records;
+        answers = table.Answers;
+        records = answers != null ? PivotRecords.Empty(cacheFields.Count) : cache.Records;
         book = table.Workbook;
         words = PivotWords.For(book.Culture);
         dataCount = definition.DataFields.Count;
@@ -120,8 +125,12 @@ sealed partial class PivotLayout
             throw new InvalidDataException($"The pivot table {definition.Name} has more fields than its cache.");
         places = new int[]?[definition.Fields.Count];
         ReadItemFormulas();
-        Included = Filter();
-        FilterValues();
+        Included = [];
+        if (answers == null)
+        {
+            Included = Filter();
+            FilterValues();
+        }
         Rows = MakeAxis(rows: true);
         Columns = MakeAxis(rows: false);
     }
@@ -331,6 +340,15 @@ sealed partial class PivotLayout
             return;
         var field = axis.Fields[level];
         var definitionField = definition.Fields[field];
+        if (answers != null)
+        {
+            foreach (var place in answers.Items(axis.Rows, node, field))
+            {
+                if ((uint)place < (uint)definitionField.Items.Count)
+                    Put(place, new Node { Field = field, Place = place, Level = level, Parent = node, Id = nodes++ });
+            }
+            return;
+        }
         var fieldPlaces = Places(field);
         var children = new Dictionary<int, Node>();
         foreach (var r in node.Records)
@@ -359,15 +377,20 @@ sealed partial class PivotLayout
                     continue;
                 child = new Node { Field = field, Place = p, Level = level, Parent = node, Id = nodes++ };
             }
-            child.Collapsed = !item.ShowDetail && level < axis.LastReal;
+            Put(p, child);
+        }
+        if (definitionField.SortByData >= 0 && definitionField.SortType != "manual" && definitionField.SortByData < dataCount)
+            SortByValue(node, definitionField.SortByData, definitionField.SortType == "descending");
+
+        void Put(int place, Node child)
+        {
+            child.Collapsed = !definitionField.Items[place].ShowDetail && level < axis.LastReal;
             node.Children.Add(child);
             if (nodes > MaxNodes)
                 throw new InvalidOperationException($"The pivot table {definition.Name} has more items than a sheet has room for.");
             if (!child.Collapsed)
                 Grow(axis, child, level + 1);
         }
-        if (definitionField.SortByData >= 0 && definitionField.SortType != "manual" && definitionField.SortByData < dataCount)
-            SortByValue(node, definitionField.SortByData, definitionField.SortType == "descending");
     }
 
     const int MaxNodes = 4_000_000;
@@ -440,7 +463,7 @@ sealed partial class PivotLayout
     void Blocks(Axis axis)
     {
         var level = axis.Fields.Count - 1;
-        if (axis.LastReal != level || axis.Fields.Count(f => f >= 0) < 2 || definition.Fields[axis.Fields[level]].Subtotals is not { Count: > 0 } functions || Closed(axis.Root))
+        if (answers != null || axis.LastReal != level || axis.Fields.Count(f => f >= 0) < 2 || definition.Fields[axis.Fields[level]].Subtotals is not { Count: > 0 } functions || Closed(axis.Root))
             return;
         var all = new Node { Id = nodes++ };
         all.Records.AddRange(axis.Root.Records);

@@ -12,11 +12,23 @@ public sealed partial class Worksheet
         get
         {
             if (Part == null)
-                return [];
+                return Sheetless is { } own ? [own] : [];
             var package = Workbook.Package;
             return package.Relationships(Part).Where(r => r.Is("pivotTable") && !r.External && package.Exists(r.Target))
                 .Select(r => Workbook.TableOf(this, r.Target)).ToList();
         }
+    }
+
+    /// <summary>The pivot table without a sheet whose cells the sheet shows, being none of the workbook's sheets; null for these.</summary>
+    internal PivotTable? Sheetless { get; set; }
+
+    /// <summary>A pivot table writes into the sheet: what is calculated of it is to be calculated anew, but nothing is of a table's without a sheet.</summary>
+    void PivotEdited()
+    {
+        if (Sheetless == null)
+            Edited();
+        else
+            Load();
     }
 
     /// <summary>The sheet's pivot table of a name (letters in either case); null where it has none.</summary>
@@ -28,7 +40,7 @@ public sealed partial class Worksheet
     /// <summary>Empties the cells of a range a pivot table is laid out in anew: their values and their formats.</summary>
     internal void ClearPivotCells(RangeRef range)
     {
-        Edited();
+        PivotEdited();
         for (var row = range.Row; row <= range.LastRow; row++)
         {
             if (Cells.Row(row) is null)
@@ -50,7 +62,7 @@ public sealed partial class Worksheet
     internal void SetPivotCell(int row, int column, CellValue value, int style)
     {
         Check(row, column);
-        Edited();
+        PivotEdited();
         if (value.IsEmpty && style == 0)
         {
             ref var existing = ref Cells.Edit(row, column);

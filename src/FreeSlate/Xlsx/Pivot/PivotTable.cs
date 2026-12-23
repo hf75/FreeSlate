@@ -17,9 +17,21 @@ public sealed partial class PivotTable
         Part = part;
     }
 
+    /// <summary>The sheet the table stands on; for a table without a sheet (<see cref="Workbook.SheetlessPivotTables"/>) one of its own that shows its cells and is none of the workbook's.</summary>
     public Worksheet Sheet { get; }
 
+    /// <summary>Whether the table stands on a sheet of the workbook.</summary>
+    public bool OnSheet => Sheet.Sheetless == null;
+
     public Workbook Workbook => Sheet.Workbook;
+
+    KeptAnswers? kept;
+
+    /// <summary>
+    /// What gives the table its items and values where its cache keeps no records: what the workbook is told to ask
+    /// (<see cref="Workbook.PivotAnswers"/>), else what a table without a sheet keeps in its part; null for a table of records.
+    /// </summary>
+    internal PivotAnswers? Answers => Workbook.PivotAnswers?.Invoke(this) ?? (OnSheet || Cache.HasRecords ? null : kept ??= new KeptAnswers(this));
 
     internal string Part { get; }
 

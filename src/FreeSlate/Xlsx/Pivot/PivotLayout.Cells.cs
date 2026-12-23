@@ -117,6 +117,12 @@ sealed partial class PivotLayout
         }
         Frame();
         Definition();
+        if (!table.OnSheet)
+        {
+            KeepValues();
+            table.Write();
+            return;
+        }
         table.Write();
         PivotFormats.Lay(table);
         PivotConditions.Lay(table);
@@ -169,6 +175,8 @@ sealed partial class PivotLayout
     /// <summary>The format of a cell of the table: a number format, how its label stands, the button of a field.</summary>
     int Style(int numberFormat, Stand stand = Stand.General, int indent = 0, bool button = false)
     {
+        if (!table.OnSheet)
+            (stand, indent, button) = (Stand.General, 0, false);
         if (numberFormat == 0 && stand == Stand.General && !button)
             return 0;
         var key = (numberFormat, indent, stand, button);
@@ -459,6 +467,8 @@ sealed partial class PivotLayout
     /// <summary>The value of a cell: the data field's summary where its row and column meet, shown as the data field says.</summary>
     CellValue Value(Line row, Line column, int d)
     {
+        if (answers != null)
+            return answers.Value(this, row, column, d);
         var data = definition.DataFields[d];
         CellValue value;
         var own = row.Function ?? column.Function;
@@ -553,7 +563,7 @@ sealed partial class PivotLayout
     // Labels
 
     string FieldCaption(int field) =>
-        field < 0 ? definition.DataCaption : definition.Fields[field].Caption ?? (field < cacheFields.Count ? cacheFields[field].Name : "");
+        field < 0 ? definition.DataCaption : definition.Fields[field].Caption ?? (field < cacheFields.Count ? cacheFields[field].Caption : "");
 
     string DataName(int d) => (uint)d < (uint)dataCount ? definition.DataFields[d].Name : "";
 
@@ -568,8 +578,8 @@ sealed partial class PivotLayout
     {
         var item = definition.Fields[field].Items[place];
         var own = FieldFormat(field);
-        if (item.Caption != null)
-            return (item.Caption, own);
+        if ((item.Caption ?? cacheFields[field].ItemCaption(item.Index)) is { } caption)
+            return (caption, own);
         var value = ItemValue(field, item);
         return value.Kind switch
         {
@@ -595,8 +605,8 @@ sealed partial class PivotLayout
     string ItemText(Node node)
     {
         var item = definition.Fields[node.Field].Items[node.Place];
-        if (item.Caption != null)
-            return item.Caption;
+        if ((item.Caption ?? cacheFields[node.Field].ItemCaption(item.Index)) is { } caption)
+            return caption;
         var value = ItemValue(node.Field, item);
         return value.Kind == PivotValueKind.Missing ? words.Blank
             : PivotText.Label(value, book, FieldFormat(node.Field));
@@ -614,7 +624,7 @@ sealed partial class PivotLayout
         {
             // With several data fields the label names the data field's source, not its caption (measured: p179, p187).
             var source = line.Data >= 0 ? definition.DataFields[line.Data].Field : -1;
-            return $"{item} {(source < 0 ? words.Function(function) : words.Caption(function, source < cacheFields.Count ? cacheFields[source].Name : ""))}";
+            return $"{item} {(source < 0 ? words.Function(function) : words.Caption(function, source < cacheFields.Count ? cacheFields[source].Caption : ""))}";
         }
         if (dataBelow)
             return $"{item} {DataName(line.Data)}";

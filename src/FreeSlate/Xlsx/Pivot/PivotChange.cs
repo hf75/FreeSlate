@@ -20,6 +20,8 @@ static class PivotChange
             if (Refusals.Protection(sheet) is { } protection && (string?)protection.Attribute("pivotTables") is not ("0" or "false"))
                 throw new InvalidOperationException(Refusals.Protected);
         }
+        if (tables.Any(t => t.Answers is KeptAnswers))
+            throw new InvalidOperationException("The PivotTable report takes its values from the data model.");
         var kept = tables.Select(t => (Table: t, Bytes: t.Keep(), Before: t.Filled)).ToList();
         var definition = cache?.Keep();
         try
@@ -31,6 +33,8 @@ static class PivotChange
                 table.Write();
             }
             PivotLayout.Apply([.. kept.Where(k => !k.Table.ManualUpdate).Select(k => (k.Table, (List<RangeRef>?)k.Before))]);
+            foreach (var (table, _, _) in kept.Where(k => !k.Table.OnSheet))
+                SheetlessCharts.Follow(table);
         }
         catch
         {

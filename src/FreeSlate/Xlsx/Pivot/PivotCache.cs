@@ -311,7 +311,7 @@ public sealed partial class PivotCache
     internal int CreatedVersion => PivotMarkup.Int(Root, "createdVersion") ?? 0;
 
     /// <summary>The pivot tables of the workbook that summarize this cache.</summary>
-    public IReadOnlyList<PivotTable> PivotTables => Workbook.PivotTables.Where(t => t.CacheOrNull == this).ToList();
+    public IReadOnlyList<PivotTable> PivotTables => Workbook.PivotTables.Concat(Workbook.SheetlessPivotTables).Where(t => t.CacheOrNull == this).ToList();
 
     public override string ToString() => $"PivotCache {Id} ({Source})";
 
@@ -338,6 +338,16 @@ public sealed class PivotCacheField
     XNamespace Main => Element.Name.Namespace;
 
     public string Name => PivotMarkup.Decode((string?)Element.Attribute("name")) ?? "";
+
+    /// <summary>What tables call the field that have no name of their own for it: that of a field of a data model or a server is its caption, for its name reads "[Table].[Column].[Column]".</summary>
+    internal string Caption => PivotMarkup.Decode((string?)Element.Attribute("caption")) ?? Name;
+
+    Dictionary<int, string>? captions;
+
+    /// <summary>What tables call an item of a field of a server, whose value is the name the server knows it by (c); null where it is its value.</summary>
+    internal string? ItemCaption(int item) =>
+        (captions ??= (SharedItems?.Elements() ?? []).Select((e, i) => (Text: PivotMarkup.Decode((string?)e.Attribute("c")), Index: i)).Where(x => x.Text != null).ToDictionary(x => x.Index, x => x.Text!))
+        .GetValueOrDefault(item);
 
     /// <summary>A calculated field's formula as the file writes it ("=Amount/Units"); null for others.</summary>
     public string? Formula => PivotMarkup.Decode((string?)Element.Attribute("formula"));
