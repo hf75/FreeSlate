@@ -285,6 +285,7 @@ sealed partial class Binder
                 if (IsAbove(parts[part], column.Table))
                 {
                     read?.Add(column);
+                    direct |= Node.Bit(scopes[i].Place);
                     return new RelatedNode(scopes[i].Place, part, column);
                 }
             }

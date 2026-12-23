@@ -6,7 +6,7 @@ static class Calculation
     /// <summary>The values a formula gives for the rows of a table, as the data of a column.</summary>
     public static ModelData Column(Program program, Run run, TableStore table, Syntax formula, string name)
     {
-        var binder = new Binder(program, table);
+        var binder = new Binder(program, table) { Calculated = table };
         try
         {
             var value = binder.Over(Schema.Of(table), out var place, () => binder.Scalar(formula));

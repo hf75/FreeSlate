@@ -99,7 +99,8 @@ sealed class Transition(Transition.Row[] scopes)
         return left;
     }
 
-    static int Code(Vector vector, ColumnStore source, int row) => ReferenceEquals(vector.Source, source) ? vector.Code(row) : source.Find(vector[row]);
+    /// <summary>The code of a value in a column of the model; below zero where the column does not have it.</summary>
+    public static int Code(Vector vector, ColumnStore source, int row) => ReferenceEquals(vector.Source, source) ? vector.Code(row) : source.Find(vector[row]);
 
     /// <summary>The same for a block: filters common to all, and what each element filters of its own.</summary>
     public (FilterContext Filters, Key[] Keys) Apply(Block block)

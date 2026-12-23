@@ -319,6 +319,7 @@ sealed partial class Binder
 
     ColumnNode Reads(ColumnNode column)
     {
+        direct |= Node.Bit(column.Place);
         if (column.Info.Source is { } source)
             read?.Add(source);
         return column;
