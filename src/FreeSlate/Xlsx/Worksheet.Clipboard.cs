@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text;
+using FreeSlate.Rendering;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -9,9 +11,12 @@ namespace FreeSlate.Xlsx;
 // Within workbooks CopyCells and MoveCells take everything along.
 public sealed partial class Worksheet
 {
+    const long MostPictures = 16 << 20;
+
     /// <summary>
     /// The cells of a range as text for other programs: what each shows, tabs between the cells and a line break after
-    /// each row; a text that holds one of these stands between quotation marks. Rows a filter hides are left out.
+    /// each row; a text that holds one of these stands between quotation marks. A picture in a cell is its alternative text
+    /// and a check box TRUE or FALSE, as Excel saves them in files of text. Rows a filter hides are left out.
     /// </summary>
     public string CopyText(RangeRef range)
     {
@@ -23,7 +28,7 @@ public sealed partial class Worksheet
             {
                 if (column > range.Column)
                     text.Append('\t');
-                var shown = Text(row, column, 100);
+                var shown = ShowsNoText(row, column) ? Called(row, column) : Text(row, column, 100);
                 if (shown.AsSpan().IndexOfAny('\t', '\n', '\r') >= 0)
                     text.Append('"').Append(shown.Replace("\"", "\"\"", StringComparison.Ordinal)).Append('"');
                 else
@@ -39,7 +44,7 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// The cells of a range as a table in HTML with the look they show (<see cref="DisplayFormat(int, int)"/>): fonts,
-    /// colors, fills, lines, alignment, merged cells, links. Rows a filter hides and hidden columns are left out.
+    /// colors, fills, lines, alignment, merged cells, links, pictures in cells. Rows a filter hides and hidden columns are left out.
     /// </summary>
     public string CopyHtml(RangeRef range)
     {
@@ -47,6 +52,7 @@ public sealed partial class Worksheet
         var rows = Copied(range).ToList();
         var columns = Enumerable.Range(range.Column, range.LastColumn - range.Column + 1).Where(c => !IsColumnHidden(c)).ToList();
         var links = Hyperlinks;
+        var sent = 0L;
         var html = new StringBuilder("<table style=\"border-collapse:collapse\">\n<colgroup>");
         foreach (var column in columns)
             html.Append($"<col style=\"width:{ColumnPixels(column)}px\">");
@@ -61,8 +67,9 @@ public sealed partial class Worksheet
                     continue;
                 var spans = merged is { } spanned
                     ? Span("rowspan", rows.Count(r => r >= spanned.Row && r <= spanned.LastRow)) + Span("colspan", columns.Count(c => c >= spanned.Column && c <= spanned.LastColumn)) : "";
-                var text = Text(row, column, 100);
-                var shown = RichText(row, column) is { } rich && rich.Text == text && TextRuns(row, column) is { Count: > 0 } runs
+                // Excel writes the logical value of a check box and the picture of a cell (measured with a range published as HTML).
+                var text = ShowsNoText(row, column) ? Called(row, column) : Text(row, column, 100);
+                var shown = this[row, column].Rich?.Picture is { } picture && Image(picture, row, column) is { } drawn ? drawn : RichText(row, column) is { } rich && rich.Text == text && TextRuns(row, column) is { Count: > 0 } runs
                     ? string.Concat(runs.Select((run, i) => i == 0 ? Encoded(run.Text) : $"<span style=\"{WebUtility.HtmlEncode(Look(run.Font))}\">{Encoded(run.Text)}</span>"))
                     : Encoded(text);
                 if (links.FirstOrDefault(l => l.Range.Contains(row, column)) is { Address: { Length: > 0 } address })
@@ -72,6 +79,15 @@ public sealed partial class Worksheet
             html.Append("</tr>\n");
         }
         return html.Append("</table>\n").ToString();
+
+        // As large as the cell lets it be; pictures beyond 16 MB together are given as their alternative texts.
+        string? Image(CellPicture picture, int row, int column)
+        {
+            if (picture.Shown is not { } own || Pictures.Get(own.Source) is not { } file || (sent += file.Bytes.Length) > MostPictures)
+                return null;
+            var scale = Math.Min(ColumnPixels(column) / own.Width, RowHeight(row) * 96 / 72 / own.Height);
+            return $"<img src=\"{Pictures.DataUri(own.Source)}\" alt=\"{WebUtility.HtmlEncode(picture.Description)}\" width=\"{Math.Max(1, (int)(own.Width * scale))}\" height=\"{Math.Max(1, (int)(own.Height * scale))}\">";
+        }
 
         static string Span(string name, int count) => count > 1 ? $" {name}=\"{count}\"" : "";
 
@@ -210,7 +226,8 @@ public sealed partial class Worksheet
             HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => "center",
             HorizontalAlignment.Right => "right",
             HorizontalAlignment.Justify or HorizontalAlignment.Distributed => "justify",
-            _ => this[row, column].Kind switch { ValueKind.Number => "right", ValueKind.Logical or ValueKind.Error => "center", _ => null },
+            _ when this[row, column].Rich?.Picture != null => null,
+            _ => RichShown.Of(this[row, column], Workbook.Culture).Kind switch { ValueKind.Number => "right", ValueKind.Logical or ValueKind.Error => "center", _ => null },
         };
         if (across != null)
             css.Append(";text-align:").Append(across);

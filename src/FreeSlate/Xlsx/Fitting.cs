@@ -3,6 +3,7 @@ using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -20,6 +21,8 @@ namespace FreeSlate.Xlsx;
 /// <item>A row is as high as its cells' lines, each with its highest letters, reach above the baseline and below it (<see cref="PrintMetrics.ScreenLine"/>),
 /// the furthest of both, the default row at least; texts not aligned to the bottom count by themselves. Empty cells count
 /// with their font. Cells merged with cells beside them count one line, cells merged with cells below nothing.</item>
+/// <item>A check box is as wide as its font is high and up to 2 pixels more, a cell that shows an empty one asks for
+/// nothing, nor does a picture. The icon of a data type takes the height of the font and a pixel beside the text.</item>
 /// <item>A thick or double line between two rows makes both a pixel higher, a line of medium width the row above it.</item>
 /// <item>A text turned by an angle counts with the box around its line, a text turned upright with its length, stacked
 /// letters a line for each; what becomes of those that wrap stands in Fitting.Turned.</item>
@@ -45,6 +48,7 @@ sealed partial class Fitting
     Dictionary<long, RangeRef>? merged;
     Dictionary<long, bool>? buttons;
     int? unlisted;
+    bool? typeIcons;
     readonly double zoom;
     Fitting? plain;
 
@@ -230,8 +234,8 @@ sealed partial class Fitting
 
     Content? ContentOf(int row, int column, in Cell cell, Look look)
     {
-        var value = cell.Value;
-        var shown = sheet.Whole(value, row, column);
+        var shown = sheet.Whole(cell.Value, row, column);
+        var value = RichShown.Of(cell.Value, book.Culture);
         var text = value.Kind == ValueKind.Text ? ShownText.Cut(shown.Text) : shown.Text;
         if (text.Length == 0)
             return null;
@@ -272,6 +276,20 @@ sealed partial class Fitting
     internal static int Margin(int digit) => 2 * Side(digit) + 1;
 
     static int Side(int digit) => (digit + 3) / 4;
+
+    int Pixels(CellFont font) => Math.Max(1, (int)Math.Round(font.Size * zoom / 75, MidpointRounding.AwayFromZero));
+
+    /// <summary>What the icon of a data type takes beside the text of its cell: the height of the font and a pixel at 100 percent.</summary>
+    int Icon(in Cell cell, Look look) => cell.Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } && look.Angle == 0 && (typeIcons ??= sheet.View.DataTypeIcons)
+        ? Pixels(look.Format.Font) + Math.Max(1, Worksheet.Zoomed(1, zoom)) : 0;
+
+    /// <summary>What a check box asks of its column: its side, which is the height of the font, up to 2 pixels more (measured with fonts of 6 to 40 points), and the margin.</summary>
+    int Box(CellFont font)
+    {
+        var side = Pixels(font);
+        var more = side switch { < 12 => 2, 12 or 14 => 1, 13 => 0, _ => (side % 8) switch { 0 or 2 => 1, 1 => 0, _ => 2 } };
+        return side + more + Margin(Widths(font).DigitWidth) + 1;
+    }
 
     /// <summary>The cell a text of so many pixels needs: its margin, and room for a text that turns out wider elsewhere.</summary>
     static int Held(int width, int digit) => width + Margin(digit) + Math.Max(2, width / 35);
@@ -352,8 +370,11 @@ sealed partial class Fitting
     {
         var look = LookOf(row, cell);
         var alignment = look.Format.Alignment;
-        if (alignment.Horizontal == HorizontalAlignment.CenterContinuous || !Flat && Merged(row, column) is { } range && range.LastColumn > range.Column
-            || ContentOf(row, column, cell, look) is not { } content)
+        if (alignment.Horizontal == HorizontalAlignment.CenterContinuous || !Flat && Merged(row, column) is { } range && range.LastColumn > range.Column)
+            return 0;
+        if (cell.Kind == ValueKind.Logical && look.Format.Control == CellControl.CheckBox)
+            return Box(look.Format.Font) + Button(row, column, cell, HorizontalAlignment.General);
+        if (ContentOf(row, column, cell, look) is not { } content)
             return 0;
         var digit = Widths(look.Format.Font).DigitWidth;
         if (look.Angle != 0 && look.Wraps && content.Wraps && !Flat)
@@ -365,9 +386,10 @@ sealed partial class Fitting
         var indent = look.Angle == 0 ? sheet.Indent(alignment, zoom) * (alignment.Horizontal == HorizontalAlignment.Distributed ? 2 : 1) : 0;
         if (look.Angle == 0 && (tables ??= sheet.StyledTables).Labels.Find(row, column) is { } label)
             indent = (pivotButton ??= PivotButton.OnScreen(sheet, zoom)).Beside((digit + 3) / 4).Indent(label, indent);
+        indent += Icon(cell, look);
         var width = content.Width;
         if (look.Wraps && content.Wraps && !Flat)
-            width = Longest(Lines(content, Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - sheet.Indent(alignment, zoom) * (BothSides(alignment.Horizontal) ? 2 : 1)));
+            width = Longest(Lines(content, Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - sheet.Indent(alignment, zoom) * (BothSides(alignment.Horizontal) ? 2 : 1) - Icon(cell, look)));
         if (look.Angle == 90)
             return Held(above + below - 1, digit);
         if (look.Angle > 0)
@@ -428,7 +450,8 @@ sealed partial class Fitting
             var range = Merged(row, cell.Column);
             if (range is { } r && (apart || r.LastRow > r.Row))
                 continue;
-            if (cell.Kind == ValueKind.Empty || cell.Kind != ValueKind.Text && look.Angle == 0 || !look.Shapes && cell.TextItem is not Strings.RichText)
+            var kind = RichShown.Kind(cell, book.Culture);
+            if (kind == ValueKind.Empty || kind != ValueKind.Text && look.Angle == 0 || !look.Shapes && cell.TextItem is not Strings.RichText)
             {
                 Plain(look);
                 continue;
@@ -454,7 +477,7 @@ sealed partial class Fitting
             var guides = look.Angle == 0 ? Guides(row, cell) : 0;
             if (look.Wraps && content.Wraps && range == null)
             {
-                var lines = Lines(content, RoomOf(cell.Column, look.Format.Alignment, digit));
+                var lines = Lines(content, RoomOf(cell.Column, look.Format.Alignment, digit) - Icon(cell, look));
                 (a, b) = content.Stacked(lines);
                 guides *= lines.Count;
             }
@@ -513,37 +536,57 @@ sealed partial class Fitting
     /// <summary>
     /// How far the cells of a row reach below the baseline their texts at the bottom share, in pixels at 100 percent (see
     /// PrintMetrics.ScreenLine): the furthest of all that are aligned to the bottom, empty ones and those the sheet does not
-    /// list among them, the default font at the least; not of turned texts nor of cells merged with cells below them, of a
-    /// text that wraps its last line's (gaps).
+    /// list among them by the row's format or their columns'; not of turned cells, also empty ones, nor of cells merged with
+    /// cells below them; of a text in several fonts these and the cell's own, of one that wraps its last line's (gaps, v-rows).
+    /// So the default font counts but where the whole row has a smaller one, whose texts of 8 points stand lower than those in
+    /// General cells of 11, and where nothing else does.
     /// </summary>
     /// <param name="lowered">Takes the fonts of the lowered letters in texts of several fonts among them.</param>
     public int Below(int row, List<CellFont>? lowered = null)
     {
         var line = sheet.Cells.Row(row);
-        var down = below;
-        Others(line, look => down = look.Bottom ? Math.Max(down, look.Below) : down);
+        var down = -1;
+        void Count(Look look) => down = look is { Bottom: true, Angle: 0 } ? Math.Max(down, look.Below) : down;
+        if ((line == null || (line.Flags & RowFlags.CustomFormat) == 0) && AllFormatted)
+        {
+            foreach (var (first, last, look) in Formatted)
+            {
+                if (line == null || Listed(line, first, last) <= last - first)
+                    Count(look);
+            }
+        }
+        else
+        {
+            if (line == null || (line.Flags & RowFlags.CustomFormat) == 0)
+                down = below;
+            Others(line, Count);
+        }
         for (var k = 0; line != null && k < line.Count; k++)
         {
             ref readonly var cell = ref line.Cells[k];
             var look = LookOf(row, cell);
-            if (!look.Bottom || look.Angle != 0 && cell.Kind != ValueKind.Empty)
+            if (!look.Bottom || look.Angle != 0)
                 continue;
             var range = Merged(row, cell.Column);
             if (range is { } r && r.LastRow > r.Row)
                 continue;
             var reach = look.Below;
-
             if (cell.Kind == ValueKind.Text && cell.TextItem is Strings.RichText rich && ContentOf(row, cell.Column, cell, look) is { } content)
             {
                 lowered?.AddRange(rich.Runs(look.Format.Font, sheet.Workbook.Styles.DefaultFont).Select(r => r.Font).Where(f => f.VerticalAlign == FontVerticalAlign.Subscript));
-                reach = look.Wraps && content.Wraps && range == null
+                reach = Math.Max(reach, look.Wraps && content.Wraps && range == null
                     ? content.Stacked(Lines(content, RoomOf(cell.Column, look.Format.Alignment, Widths(look.Format.Font).DigitWidth))).Below
-                    : content.Line.Below;
+                    : content.Line.Below);
             }
             down = Math.Max(down, reach);
         }
-        return down;
+        return down < 0 ? below : down;
     }
+
+    bool? allFormatted;
+
+    /// <summary>Whether every column of the sheet has a format of its own, so that no cell has the default one.</summary>
+    bool AllFormatted => allFormatted ??= Formatted.Sum(r => r.Last - r.First + 1) >= Grid.Columns;
 
     readonly Dictionary<int, (Edge Over, Edge Under)> edges = [];
 

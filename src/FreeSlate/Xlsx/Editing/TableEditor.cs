@@ -321,14 +321,14 @@ static partial class TableEditor
     /// <summary>What a sort names of the table's rows of data, as they are now; columns that are gone leave it.</summary>
     static void Sorted(XElement sort, RangeRef data)
     {
-        foreach (var target in sort.Elements().Where(e => e.Name.LocalName == "sortCondition").Append(sort).ToList())
+        foreach (var target in SortMarkup.Conditions(sort).Append(sort).ToList())
         {
             if ((string?)target.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var range))
                 continue;
             if (target == sort)
                 target.SetAttributeValue("ref", data.ToMarkup());
             else if (range.Column < data.Column || range.LastColumn > data.LastColumn)
-                target.Remove();
+                SortMarkup.Remove(target);
             else
                 target.SetAttributeValue("ref", (range with { Row = data.Row, LastRow = data.LastRow }).ToMarkup());
         }
@@ -436,6 +436,7 @@ static partial class TableEditor
         {
             // Ranges over all rows of data hold the new first one too; nothing else reaches over it.
             CellEditor.Apply(new LineEdit(sheet, true, true, at, 1, range.Column, range.LastColumn) { Plain = true });
+            CellEditor.SharedFormats(sheet, at, new RangeRef(first + 1, range.Column, last + 1, range.LastColumn));
             if (table.HeaderRows == 0)
                 TakeAbove(table, range with { LastRow = range.LastRow + 1 });
             Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first + 1, Header = first + 1, Last = last + 1, NewFirst = first, NewLast = last + 1 }, null);
@@ -998,7 +999,7 @@ static partial class TableEditor
         if (sheet.Formula(row, column) is { } formula)
         {
             var result = sheet.Workbook.Evaluate(formula, sheet, row, column);
-            return result.IsEmpty ? "0" : RangeTables.Text(result);
+            return result.IsEmpty ? "0" : RangeTables.Text(result, sheet.Workbook);
         }
         var value = sheet[row, column];
         return value.IsEmpty ? "" : value.IsText ? value.Text : sheet.Text(row, column);

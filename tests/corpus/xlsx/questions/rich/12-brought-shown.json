@@ -1,0 +1,24 @@
+{"hash":"220e81868dc7a584","excel":"16.0.20625","asked":"2026-12-23T14:33:46","language":"list separator ','","decimal":","}
+{"q":"?cells H10","at":"Sheet1!H10","cells":[{"c":"H10","v":3600.5,"f":"=A1.Pop","fmt":"0.0\" dxf\""}]}
+{"q":"?cells M14","at":"Sheet1!M14","cells":[{"c":"M14","v":0.125,"f":"=A1.Size","fmt":"0.00\" prop\""}]}
+{"q":"?cells R18","at":"Sheet1!R18","cells":[{"c":"R18","v":{"e":"#FIELD!"},"f":"=@A1:A2.Size","rich":"#FELD!"}]}
+{"q":"?cells H22","at":"Sheet1!H22","cells":[{"c":"H22","v":{"e":"#FIELD!"},"f":"=@A1:A2.Pop","rich":"#FELD!"}]}
+{"q":"?cells M26","at":"Sheet1!M26","cells":[{"c":"M26","v":0.125,"f":"=A1:A2.Size","fmt":"0.00\" prop\""}]}
+{"q":"?cells R30","at":"Sheet1!R30","cells":[{"c":"R30","v":0.25,"f":"=A1.Size*2","fmt":"0.00\" prop\""}]}
+{"q":"?cells H34","at":"Sheet1!H34","cells":[{"c":"H34","v":-0.125,"f":"=-A1.Size","fmt":"0.00\" prop\""}]}
+{"q":"?cells M38","at":"Sheet1!M38","cells":[{"c":"M38","v":0.00125,"f":"=A1.Size%","fmt":"0.00\" prop\""}]}
+{"q":"?cells R42","at":"Sheet1!R42","cells":[{"c":"R42","v":1.125,"f":"=1+A1.Size","fmt":"0.00\" prop\""}]}
+{"q":"?cells H46","at":"Sheet1!H46","cells":[{"c":"H46","v":"0,125x","f":"=A1.Size&\"x\""}]}
+{"q":"?cells M50","at":"Sheet1!M50","cells":[{"c":"M50","v":false,"f":"=A1.Size=1"}]}
+{"q":"?cells R54","at":"Sheet1!R54","cells":[{"c":"R54","v":7,"f":"=XLOOKUP(21,A1:A2.Pop,A1:A2.Size)"}]}
+{"q":"?cells H58","at":"Sheet1!H58","cells":[{"c":"H58","v":0.125,"f":"=IFERROR(A1.Size,0)"}]}
+{"q":"?cells M62","at":"Sheet1!M62","cells":[{"c":"M62","v":0.125,"f":"=SORT(A1:A2.Size)"}]}
+{"q":"?cells R66","at":"Sheet1!R66","cells":[{"c":"R66","v":0.125,"f":"=SUM(A1.Size)","fmt":"0.00\" prop\""}]}
+{"q":"?cells H70","at":"Sheet1!H70","cells":[{"c":"H70","v":0.017857142857142856,"f":"=A1.Size/A2.Size","fmt":"0.00\" prop\""}]}
+{"q":"?cells M74","at":"Sheet1!M74","cells":[{"c":"M74","v":0.015625,"f":"=A1.Size^2","fmt":"0.00\" prop\""}]}
+{"q":"?cells R78","at":"Sheet1!R78","cells":[{"c":"R78","v":0.125,"f":"=(A1.Size)","fmt":"0.00\" prop\""}]}
+{"q":"?cells H82","at":"Sheet1!H82","cells":[{"c":"H82","v":0.25,"f":"=((A1.Size))*2","fmt":"0.00\" prop\""}]}
+{"q":"?cells M86","at":"Sheet1!M86","cells":[{"c":"M86","v":0,"f":"=A1.Size-A1.Size","fmt":"0.00\" prop\""}]}
+{"q":"?cells R90","at":"Sheet1!R90","cells":[{"c":"R90","v":0.125,"f":"=ABS(A1.Size)"}]}
+{"q":"?cells H94","at":"Sheet1!H94","cells":[{"c":"H94","v":21.125,"f":"=A1.Size+A2.Pop","fmt":"0.00\" prop\""}]}
+{"q":"?cells M98","at":"Sheet1!M98","cells":[{"c":"M98","v":21.125,"f":"=A2.Pop+A1.Size","fmt":"0.0\" dxf\""}]}

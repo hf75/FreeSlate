@@ -119,7 +119,7 @@ sealed partial class BookWriter
                         if (cell.Kind != ValueKind.Empty || cell.HasFormula)
                             Lost(CompatibilityProblem.CellsBeyondSheet, CompatibilityLoss.Content, place);
                     }
-                    else if (cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number > CellError.GettingData
+                    else if (cell.Rich != null || cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number > CellError.GettingData
                         || (cell.Flags & CellFlags.Extra) != 0 && sheet.Extras.TryGetValue(Grid.Key(r, cell.Column), out var extra) && extra.ValueMetadata != 0)
                         Lost(CompatibilityProblem.LaterValues, CompatibilityLoss.Content, place);
                 }

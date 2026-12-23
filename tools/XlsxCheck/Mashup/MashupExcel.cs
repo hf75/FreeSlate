@@ -16,6 +16,9 @@ public sealed class MashupExcel : IDisposable
     ExcelSession? excel;
     dynamic? book, table;
 
+    /// <summary>The file the queries stand in, a copy of which is opened; null for a new workbook.</summary>
+    string? home;
+
     public MashupExcel()
     {
         if (!turn.WaitOne(TimeSpan.FromMinutes(30)))
@@ -78,10 +81,10 @@ public sealed class MashupExcel : IDisposable
         dynamic app = excel!.Application;
         if (book == null)
         {
-            dynamic made = app.Workbooks.Add();
+            dynamic made = home == null ? app.Workbooks.Add() : app.Workbooks.Open(home, 0, true);
             made.Queries.FastCombine = true;
             made.Queries.Add("Answers", query);
-            dynamic sheet = made.Worksheets[1];
+            dynamic sheet = home == null ? made.Worksheets[1] : made.Worksheets.Add();
             dynamic listed = sheet.ListObjects.Add(0, "OLEDB;Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Answers;Extended Properties=\"\"", Type.Missing, 1, sheet.Range["A1"]);
             listed.QueryTable.CommandType = 2;
             listed.QueryTable.CommandText = "SELECT * FROM [Answers]";
@@ -118,6 +121,13 @@ public sealed class MashupExcel : IDisposable
 
     void Close()
     {
+        CloseBook();
+        excel?.Dispose();
+        excel = null;
+    }
+
+    void CloseBook()
+    {
         if (excel is { Broken: false } && book != null)
         {
             try
@@ -129,8 +139,6 @@ public sealed class MashupExcel : IDisposable
             }
         }
         (book, table) = (null, null);
-        excel?.Dispose();
-        excel = null;
     }
 
     public void Dispose()
@@ -146,6 +154,12 @@ public sealed class MashupExcel : IDisposable
     public Dictionary<string, string> Ask(MashupQuestions file, IReadOnlyList<MashupQuestions.Question> questions, bool messages = false)
     {
         const int Batch = 250, Characters = 24000;
+        var stands = file.Workbook == null ? null : Path.Combine(MashupFiles.Folder, file.Workbook);
+        if (stands != home)
+        {
+            CloseBook();
+            home = stands;
+        }
         var answers = new Dictionary<string, string>(StringComparer.Ordinal);
         var work = new Stack<List<MashupQuestions.Question>>();
         var batch = new List<MashupQuestions.Question>();
@@ -180,7 +194,7 @@ public sealed class MashupExcel : IDisposable
                 continue;
             }
             for (var i = 0; i < some.Count; i++)
-                answers[some[i].Text] = rows == null ? "failed: " + failure : rows.GetValueOrDefault(i, "nothing");
+                answers[some[i].Text] = MashupFiles.Without(rows == null ? "failed: " + failure : rows.GetValueOrDefault(i, "nothing"));
         }
         return answers;
     }

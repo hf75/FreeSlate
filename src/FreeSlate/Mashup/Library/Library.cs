@@ -12,7 +12,7 @@ delegate MValue LibraryCode(Call call);
 static class Library
 {
     /// <summary>The groups, in the order they are added.</summary>
-    static readonly Action<LibraryBuilder>[] Groups = [MissingLibrary.Add, LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, TextFunctionLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, BinaryFormatLibrary.Add, JsonLibrary.Add, SurroundingsLibrary.Add, GeographyLibrary.Add, ViewLibrary.Add, TableLibrary.Add];
+    static readonly Action<LibraryBuilder>[] Groups = [MissingLibrary.Add, LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, TextFunctionLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, BinaryFormatLibrary.Add, JsonLibrary.Add, SurroundingsLibrary.Add, GeographyLibrary.Add, ViewLibrary.Add, TableLibrary.Add, SourceLibrary.Add];
 
     static readonly LibraryBuilder Members = Build();
 
@@ -48,8 +48,16 @@ sealed class LibraryBuilder
     /// <param name="name">Its name.</param>
     /// <param name="signature">Its parameters and result as M writes them: "(list as list, optional precision as nullable number) as any".</param>
     /// <param name="code">What it does. The number of arguments and their kinds were checked before; one left out is null.</param>
-    public void Function(string name, [StringSyntax("M")] string signature, LibraryCode code) =>
+    public void Function(string name, [StringSyntax("M")] string signature, LibraryCode code)
+    {
+        functions[name] = (signature, code);
         members[name] = (engine, called) => new LibraryFunction(engine, called, new Lazy<MFunctionType>(() => Signature(signature), LazyThreadSafetyMode.None), code);
+    }
+
+    readonly Dictionary<string, (string Signature, LibraryCode Code)> functions = new(StringComparer.Ordinal);
+
+    /// <summary>Puts other code around that of a function that was added before.</summary>
+    public void Around(string name, Func<LibraryCode, LibraryCode> around) => Function(name, functions[name].Signature, around(functions[name].Code));
 
     /// <summary>A value that is always the same: a type, a constant.</summary>
     public void Value(string name, MValue value) => members[name] = (_, _) => value;
@@ -93,6 +101,8 @@ sealed class LibraryFunction(MashupEngine engine, string name, Lazy<MFunctionTyp
 
     /// <summary>One function for all engines and all its copies.</summary>
     internal override object Identity => code;
+
+    internal override Reading? Reads => Reading.Whole;
 
     /// <summary>Another function of the same library.</summary>
     public MValue Other(string name) => Library.Find(engine, name)!;

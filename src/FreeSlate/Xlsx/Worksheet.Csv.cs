@@ -1,5 +1,6 @@
 using System.Text;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx;
 
@@ -37,7 +38,9 @@ public sealed partial class Worksheet
                     var value = this[row, column];
                     if (value.IsEmpty)
                         continue;
-                    var shown = Style(row, column).NumberFormat(culture).Format(value, culture, Workbook.Date1904).Text;
+                    var format = Style(row, column).NumberFormat(culture);
+                    // A rich value as the text its cell shows, a picture as its alternative text (measured).
+                    var shown = value.Rich is { } rich ? RichShown.Text(rich, format, culture, Workbook.Date1904) : format.Format(value, culture, Workbook.Date1904).Text;
                     if (shown.AsSpan().IndexOfAny(separator, culture.ListSeparator, '"') >= 0 || shown.AsSpan().IndexOfAny('\t', '\r', '\n') >= 0)
                         text.Append('"').Append(shown.Replace("\"", "\"\"", StringComparison.Ordinal)).Append('"');
                     else

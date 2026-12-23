@@ -97,6 +97,12 @@ public sealed class SortField
     /// </summary>
     public IReadOnlyList<string>? CustomOrder { get; init; }
 
+    /// <summary>
+    /// The name of a field, for a key that sorts by a field of the entities in the cells (Excel's SubField, "Population");
+    /// null for one that sorts by the cells themselves. Cells whose value has no such field come where errors do.
+    /// </summary>
+    public string? Field { get; init; }
+
     /// <summary>Texts that read as numbers are sorted as those numbers (Excel's xlSortTextAsNumbers).</summary>
     public bool TextAsNumbers { get; init; }
 

@@ -64,13 +64,17 @@ public readonly struct PivotValue : IEquatable<PivotValue>
         _ => CellValue.Empty,
     };
 
-    /// <summary>A cell's value as a cache holds it; a number shown as a date becomes a date where the field holds dates.</summary>
+    /// <summary>
+    /// A cell's value as a cache holds it; a number shown as a date becomes a date where the field holds dates. The errors newer
+    /// than caches (#FIELD!, #CALC!) are #VALUE! there: Excel shows them in a table but cannot save it, and opens no file whose
+    /// cache names one (measured).
+    /// </summary>
     public static PivotValue FromCell(in CellValue value) => value.Kind switch
     {
         ValueKind.Number => FromNumber(value.Number),
         ValueKind.Text => FromText(value.Text),
         ValueKind.Logical => FromLogical(value.Logical),
-        ValueKind.Error => FromError(value.Error),
+        ValueKind.Error => FromError(value.IsRichError ? CellError.Value : value.Error),
         _ => Missing,
     };
 

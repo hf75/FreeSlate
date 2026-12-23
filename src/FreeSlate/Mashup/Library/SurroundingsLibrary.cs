@@ -34,21 +34,7 @@ static class SurroundingsLibrary
     static void Addresses(LibraryBuilder to)
     {
         to.Function("Uri.EscapeDataString", "(data as text) as text", c => MText.Of(Uri.EscapeDataString(c.Text(0))));
-        to.Function("Uri.BuildQueryString", "(query as record) as text", c =>
-        {
-            var query = c.Record(0);
-            var text = new StringBuilder();
-            for (var i = 0; i < query.Count; i++)
-            {
-                // A list stands for a name that comes several times.
-                foreach (var value in query[i].Value is MList list ? list.Values : [query[i].Value])
-                {
-                    text.Append(text.Length > 0 ? "&" : "").Append(Uri.EscapeDataString(query.Names[i])).Append('=')
-                        .Append(Uri.EscapeDataString((value as MText ?? throw MException.NotOfType(value, MType.Text)).Text));
-                }
-            }
-            return MText.Of(text.ToString());
-        });
+        to.Function("Uri.BuildQueryString", "(query as record) as text", c => MText.Of(Query(c.Record(0))));
         to.Function("Uri.Combine", "(baseUri as text, relativeUri as text) as text", c =>
         {
             var from = Absolute(c.Text(0)) ?? throw NoAddress(c[0]);
@@ -74,6 +60,22 @@ static class SurroundingsLibrary
         if (text.IndexOf(':') is var colon && colon > 0 && text.AsSpan(0, colon).Contains('.') && colon + 1 < text.Length && char.IsAsciiDigit(text[colon + 1]))
             text = "http://" + text;
         return Uri.TryCreate(text, UriKind.Absolute, out var address) || !text.Contains("://") && Uri.TryCreate("http://" + text, UriKind.Absolute, out address) ? address : null;
+    }
+
+    /// <summary>What stands behind the question mark of an address for the fields of a record.</summary>
+    internal static string Query(MRecord query)
+    {
+        var text = new StringBuilder();
+        for (var i = 0; i < query.Count; i++)
+        {
+            // A list stands for a name that comes several times.
+            foreach (var value in query[i].Value is MList list ? list.Values : [query[i].Value])
+            {
+                text.Append(text.Length > 0 ? "&" : "").Append(Uri.EscapeDataString(query.Names[i])).Append('=')
+                    .Append(Uri.EscapeDataString((value as MText ?? throw MException.NotOfType(value, MType.Text)).Text));
+            }
+        }
+        return text.ToString();
     }
 
     /// <summary>The fields of a query; values of one name stand in one text, with commas between them.</summary>

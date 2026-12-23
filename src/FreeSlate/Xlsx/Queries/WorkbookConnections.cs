@@ -83,8 +83,9 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>
-    /// What answers for the connections when they are refreshed. The engine itself opens no database, no file and no address:
-    /// a program adds here what it lets a workbook reach. Each is asked in turn until one gives a table.
+    /// What answers for the connections when they are refreshed, and for the files, addresses and databases the formulas of
+    /// queries ask for (<see cref="QueryHost"/>). The engine itself opens none of them: a program adds here what it lets a
+    /// workbook reach. Each is asked in turn until one gives an answer.
     /// </summary>
     public IList<IConnectionSource> Sources { get; } = [];
 

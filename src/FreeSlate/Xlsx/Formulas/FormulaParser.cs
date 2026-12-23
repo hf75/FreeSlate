@@ -41,7 +41,7 @@ sealed partial class FormulaParser
     bool cellGiven;
     int at;
 
-    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
+    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Field = 9, Intersect = 10, Range = 11, Area = 12;
 
     FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames = false)
     {
@@ -58,7 +58,15 @@ sealed partial class FormulaParser
     /// an English name the culture writes otherwise names a function of the user's, which files mark as one where
     /// Excel has a function of that name ("=SUM(1;2)" in German is _xludf.SUM, measured).
     /// </summary>
-    string Called(string word) => syntax.Culture is { } culture ? Called(word, culture) : word;
+    string Called(string word)
+    {
+        if (syntax.Culture is not { } culture)
+            return word;
+        // What files write for a field is typed with a dot (measured: =_FV(A1,"Name") is refused).
+        if (Calc.Functions.Plain(word).Equals(Calc.Functions.FieldNotation, StringComparison.OrdinalIgnoreCase))
+            throw Error("That function isn't valid.");
+        return Called(word, culture);
+    }
 
     /// <inheritdoc cref="Called(string)"/>
     internal static string Called(string word, Culture culture)
@@ -171,6 +179,19 @@ sealed partial class FormulaParser
                 left = new PostfixNode(left, '%', space);
                 continue;
             }
+            if (c == '.' && left is not NumberNode && FieldsAt(at) is > 0 and var end)
+            {
+                if (Field < min)
+                {
+                    at = mark;
+                    return left;
+                }
+                left = Fields(left, end);
+                // What is called with arguments behind a field is the field's value (A1.Name(1)).
+                if (at < text.Length && text[at] == '(')
+                    left = Postfixes(left);
+                continue;
+            }
             BinaryOp op;
             int rank, length = 1;
             switch (c)
@@ -223,7 +244,10 @@ sealed partial class FormulaParser
                 return left;
             }
             at += length;
+            var before = names;
+            names |= op == BinaryOp.Range && left is NameNode;
             var right = Expression(rank + 1, union);
+            names = before;
             left = Fold(op, left, right, space);
         }
     }
@@ -682,9 +706,9 @@ sealed partial class FormulaParser
         if (i == digits || text[digits] == '0' || line > Grid.Rows)
             return -1;
         cellRow = (int)line - 1;
-        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales; before a parenthesis only where a function has the
-        // name (measured: =A1(1) calls the cell and is #REF!, as a function of the user's named so is).
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] == '!' || text[i] == '(' && IsFunction(position, i)))
+        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales in a file; before a parenthesis only where a function has
+        // the name (measured: =A1(1) calls the cell and is #REF!, as a function of the user's named so is).
+        if (i < text.Length && (GoesOn(i) || text[i] == '!' || text[i] == '(' && IsFunction(position, i)))
             return beforePoints && text[i] == '.' && i + 1 < text.Length && text[i + 1] == '.' ? i : -1;
         return i;
     }
@@ -707,7 +731,8 @@ sealed partial class FormulaParser
         i++;
         if (!ColumnAt(ref i, out var last, out var lastAbsolute))
             return null;
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '!' or '$' || text[i] == '(' && IsFunction(text.LastIndexOf(':', i) + 1, i)))
+        // A field takes a dollar sign before the last column (measured: =$A:$A.Name is one, =A:A.Name a name after a colon).
+        if (i < text.Length && ((lastAbsolute ? GoesOn(i) : IsNameChar(text[i])) || text[i] is '!' or '$' || text[i] == '(' && IsFunction(text.LastIndexOf(':', i) + 1, i)))
             return null;
         at = i;
         return new RefNode
@@ -752,7 +777,7 @@ sealed partial class FormulaParser
         i++;
         if (!RowAt(ref i, out var last, out var lastAbsolute))
             return null;
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] == syntax.Decimal && syntax.Decimal != syntax.Argument && i + 1 < text.Length && char.IsAsciiDigit(text[i + 1])))
+        if (i < text.Length && (GoesOn(i) || text[i] == syntax.Decimal && syntax.Decimal != syntax.Argument && i + 1 < text.Length && char.IsAsciiDigit(text[i + 1])))
             return null;
         at = i;
         return new RefNode
@@ -833,6 +858,10 @@ sealed partial class FormulaParser
                         cellGiven = true;
                     }
                     return new FunctionNode(Calc.Functions.Find(called) != null ? called : Stored(called), arguments, close) { Gaps = gaps };
+                case '[' when EndsBeforeField(word):
+                    at--;
+                    word = word[..^1];
+                    break;
                 case '[':
                     return new TableRefNode(word, Specifier(Brackets()));
             }

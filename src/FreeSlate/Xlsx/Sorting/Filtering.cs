@@ -578,7 +578,8 @@ static class Filtering
         var hidden = new HashSet<int>();
         if (tests.Count == 0)
             return hidden;
-        for (var r = area.Row + 1; r <= Last(sheet, area); r++)
+        var last = Last(sheet, area);
+        for (var r = area.Row + 1; r <= last; r++)
         {
             foreach (var test in tests)
             {
@@ -602,7 +603,8 @@ static class Filtering
         sheet.Hold();
         var cells = sheet.Cells;
         using var drawings = HeldDrawings.Of(sheet, area.Row + 1, null);
-        for (var r = area.Row + 1; r <= Last(sheet, area); r++)
+        var last = Last(sheet, area);
+        for (var r = area.Row + 1; r <= last; r++)
         {
             if (hidden.Contains(r))
                 cells.EnsureRow(r).Flags |= RowFlags.Hidden;

@@ -40,7 +40,7 @@ sealed partial class Calculator
     // Reading cells
 
     /// <summary>A stored cell's value as formulas see it.</summary>
-    public static Value ValueOf(in Cell cell) => cell.Kind switch
+    public static Value ValueOf(in Cell cell) => cell.Rich is { } rich ? Value.Of(rich) : cell.Kind switch
     {
         ValueKind.Number => Value.Raw(cell.Number),
         ValueKind.Text => Value.Of(cell.TextItem as string ?? cell.TextItem!.ToString()!),
@@ -48,6 +48,12 @@ sealed partial class Calculator
         ValueKind.Error => Value.Fail((CellError)(byte)cell.Number),
         _ => Value.Empty,
     };
+
+    /// <summary>Whether cells are read for a function that has no use for rich values: an entity, a picture, a link is #VALUE! to it, a number with fields of its own the number.</summary>
+    public bool Plainly;
+
+    /// <summary>A stored cell's value as the function being calculated sees it.</summary>
+    public Value Seen(in Cell cell) => Plainly ? ValueOf(in cell).Plain : ValueOf(in cell);
 
     /// <summary>A cell's value for a formula; a cell still to be calculated is calculated first. An empty value for a cell the sheet does not have.</summary>
     public Value Read(Worksheet sheet, int row, int column)
@@ -64,7 +70,7 @@ sealed partial class Calculator
             if (Unsafe.IsNullRef(in cell))
                 return Value.Empty;
         }
-        return ValueOf(in cell);
+        return Seen(in cell);
     }
 
     /// <summary>Reads a sheet that was not needed before; where a calculation is under way, its formulas are part of it.</summary>
@@ -539,6 +545,8 @@ sealed partial class Calculator
         cell.Flags = (cell.Flags | CellFlags.Busy) & ~CellFlags.Dirty;
         depth++;
         var mine = level;
+        var plainly = Plainly;
+        Plainly = false;
         var (done, loop, outer) = (false, false, touched);
         touched = false;
         // The cells an array formula fills come and go by the calculation, not by the user.
@@ -594,6 +602,7 @@ sealed partial class Calculator
         finally
         {
             journal?.Calculating = calculating;
+            Plainly = plainly;
             level = mine;
             depth--;
             touched |= outer;
@@ -728,7 +737,7 @@ sealed partial class Calculator
         sheet.Touch();
     }
 
-    static bool Same(in Cell cell, in Value value) => value.Kind switch
+    static bool Same(in Cell cell, in Value value) => (value.Rich ?? cell.Rich) != null ? SameRich(cell, value) : value.Kind switch
     {
         Kind.Number => cell.Kind == ValueKind.Number && cell.Number.Equals(value.Number),
         Kind.Text => cell.Kind == ValueKind.Text && cell.TextItem is string text && string.Equals(text, value.Text, StringComparison.Ordinal),
@@ -736,6 +745,10 @@ sealed partial class Calculator
         Kind.Error => cell.Kind == ValueKind.Error && cell.Number == value.Number,
         _ => cell.Kind == ValueKind.Empty,
     };
+
+    /// <summary>Whether a cell holds a rich value a formula gives; an error keeps what the file says about it as long as it is the same error.</summary>
+    static bool SameRich(in Cell cell, in Value value) => value.Rich is { } rich ? cell.Rich is { } held && held.Shows(rich)
+        : cell.Kind == ValueKind.Error && value.Kind == Kind.Error && cell.Number == value.Number;
 
     /// <summary>
     /// An array formula entered for a range: its result is spread over the range (one value fills it, a single row or

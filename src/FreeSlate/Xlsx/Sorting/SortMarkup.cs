@@ -11,10 +11,37 @@ namespace FreeSlate.Xlsx.Sorting;
 /// condition for each key over the range as it was given, headers and all (A1:A4, A1:A1048576), descending where it
 /// is, with the custom list's items joined by commas, a sort by a color naming a differential format of that color
 /// (see <see cref="ColorFormats"/>), one by an icon naming it (see <see cref="IconMarkup"/>). A range that holds no cells is
-/// not sorted and keeps none.
+/// not sorted and keeps none. A key by a field of entities is a condition of Excel's extensions, each in a list of
+/// extensions of its own.
 /// </summary>
 static class SortMarkup
 {
+    /// <summary>The extension with a condition by a field of rich values, as Excel 16 writes it (measured).</summary>
+    const string RichSortUri = "{0FC57C36-975A-43D2-8416-536B9B585D1B}";
+
+    static readonly XNamespace Rich = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2";
+
+    /// <summary>The conditions of a sort: its own, and those by a field of rich values in its extensions.</summary>
+    internal static IEnumerable<XElement> Conditions(XElement sort) => sort.Elements().SelectMany(e => e.Name.LocalName switch
+    {
+        "sortCondition" => [e],
+        "extLst" => e.Descendants().Where(d => d.Name.LocalName == "richSortCondition"),
+        _ => Enumerable.Empty<XElement>(),
+    });
+
+    /// <summary>Takes a condition out of a sort, with the extension that holds nothing besides.</summary>
+    internal static void Remove(XElement condition)
+    {
+        var holder = condition.Parent;
+        condition.Remove();
+        while (holder is { HasElements: false, Name.LocalName: "ext" or "extLst" })
+        {
+            var outer = holder.Parent;
+            holder.Remove();
+            holder = outer;
+        }
+    }
+
     /// <param name="classic">A sort as Excel's Range.Sort writes it (the one that guesses headers): each condition names the key's first cell (A1).</param>
     public static void Write(Worksheet sheet, RangeRef data, RangeRef given, SortField[] keys, bool matchCase, bool rows, bool classic = false)
     {
@@ -58,6 +85,13 @@ static class SortMarkup
                 line = cells;
             else if (classic)
                 line = line with { LastRow = line.Row, LastColumn = line.Column };
+            if (key.Field != null)
+            {
+                state.Add(new XElement(main + "extLst", new XElement(main + "ext", new XAttribute(XNamespace.Xmlns + "xlrd2", Rich.NamespaceName), new XAttribute("uri", RichSortUri),
+                    new XElement(Rich + "richSortCondition", key.Descending ? new XAttribute("descending", "1") : null, new XAttribute("ref", line.ToMarkup()),
+                        new XAttribute("richSortKey", key.Field)))));
+                continue;
+            }
             var condition = new XElement(main + "sortCondition");
             if (key.Descending)
                 condition.SetAttributeValue("descending", "1");

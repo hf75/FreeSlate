@@ -6,7 +6,7 @@ namespace FreeSlate.Xlsx.Formulas;
 /// The number format a formula typed into a cell brings along: that of the first cell it adds, takes away or hands to a
 /// function like SUM or ROUND, or the one a function has for its results (a date for TODAY, money for PMT, a percentage
 /// for IRR). Whatever multiplies, divides or joins brings none, and a date taken from a date is a number of days.
-/// Measured from Excel 16 (tests/corpus/xlsx/questions/taken).
+/// The format of a field goes before all of these. Measured from Excel 16 (tests/corpus/xlsx/questions/taken and rich).
 /// </summary>
 sealed class BroughtFormat
 {
@@ -24,8 +24,26 @@ sealed class BroughtFormat
     public static string? Of(Worksheet sheet, int row, int column, Node root)
     {
         var found = new BroughtFormat(sheet, row, column);
-        return found.Read(root) && !(found.dates > 1 && IsDate(found.code!)) ? found.code : null;
+        return found.OfField(root, false) ?? (found.Read(root) && !(found.dates > 1 && IsDate(found.code!)) ? found.code : null);
     }
+
+    /// <summary>
+    /// The format the first field in a formula is shown in by its entity, which goes before those of cells and functions
+    /// (measured: =A5.Pop, =B1+A5.Pop, =TODAY()+A5.Pop, =A5.Pop*B1, =A5.Pop^2, =FIELDVALUE(A5,"Pop")%): not inside a function, but
+    /// SUM of a single thing is none to Excel (=SUM(A5.Pop)*2); not where values are compared or joined; and no percentage in a product.
+    /// </summary>
+    string? OfField(Node node, bool product) => node switch
+    {
+        ParenNode paren => OfField(paren.Inner, product),
+        UnaryNode { Op: '+' or '-' } unary => OfField(unary.Operand, product),
+        PostfixNode { Op: '%' } percent => OfField(percent.Operand, true),
+        BinaryNode { Op: BinaryOp.Add or BinaryOp.Subtract } sum => OfField(sum.Left, product) ?? OfField(sum.Right, product),
+        BinaryNode { Op: BinaryOp.Multiply or BinaryOp.Divide or BinaryOp.Power } part => OfField(part.Left, true) ?? OfField(part.Right, true),
+        FunctionNode function when Field(function) is var (held, field) => Of(held)?.FormatOf(field) is { } format && NumberFormat.TryParse(format, out _)
+            && !NumberFormat.Parse(format).IsGeneral && !(product && Holds(format, "%")) ? format : null,
+        FunctionNode { Arguments: [var only] } function when Calc.Functions.Find(function.Name)?.Name == "SUM" => OfField(only, product),
+        _ => null,
+    };
 
     /// <summary>Whether a formula makes a link for certain: HYPERLINK stands in it, and in no part it may pass over (measured with IF and IFERROR).</summary>
     public static bool IsLink(Node node)
@@ -87,8 +105,25 @@ sealed class BroughtFormat
         }
     }
 
+    /// <summary>
+    /// The value a field is read from, as far as the formula tells: that of a reference's first cell, or a field of it
+    /// (measured: (A5).Pop, INDEX(A1:A5,5).Pop and LET(x,A5,x.Pop) bring nothing).
+    /// </summary>
+    RichValue? Of(Node node) => node switch
+    {
+        RefNode { Sheet: null } reference when reference.Resolve(row, column) is var range => sheet[range.Row, range.Column].Rich,
+        FunctionNode function when Field(function) is var (value, name) => Of(value)?.Field(name).Rich,
+        _ => null,
+    };
+
+    /// <summary>The value and the name of a field a formula reads, with a dot or with the function FIELDVALUE.</summary>
+    static (Node Value, string Name)? Field(FunctionNode function) => FormulaParser.FieldOf(function) is var (value, name, _) ? (value, name)
+        : function.Arguments is [var held, TextNode field] && Calc.Functions.Plain(function.Name).Equals("FIELDVALUE", StringComparison.OrdinalIgnoreCase) ? (held, field.Value) : null;
+
     bool Read(FunctionNode function)
     {
+        if (Field(function) != null)
+            return true;
         switch (Calc.Functions.Find(function.Name)?.Name)
         {
             case "TODAY" or "DATE":

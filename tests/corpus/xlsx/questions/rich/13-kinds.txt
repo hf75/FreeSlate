@@ -1,0 +1,132 @@
+book kinds.xlsx
+# In every column numbers and below them one value of a kind: which of them the filters by numbers take.
+sheet Numbers
+A1:A6 filter 1 top 2
+?markup
+unfilter
+A1:A6 filter 1 above
+?markup
+unfilter
+A1:A6 filter 1 bottom 50%
+?markup
+unfilter
+B1:B6 filter 1 top 2
+?markup
+unfilter
+B1:B6 filter 1 above
+?markup
+unfilter
+B1:B6 filter 1 bottom 50%
+?markup
+unfilter
+C1:C6 filter 1 top 2
+?markup
+unfilter
+C1:C6 filter 1 above
+?markup
+unfilter
+C1:C6 filter 1 bottom 50%
+?markup
+unfilter
+D1:D6 filter 1 top 2
+?markup
+unfilter
+D1:D6 filter 1 above
+?markup
+unfilter
+D1:D6 filter 1 bottom 50%
+?markup
+unfilter
+E1:E6 filter 1 top 2
+?markup
+unfilter
+E1:E6 filter 1 above
+?markup
+unfilter
+E1:E6 filter 1 bottom 50%
+?markup
+unfilter
+F1:F6 filter 1 top 2
+?markup
+unfilter
+F1:F6 filter 1 above
+?markup
+unfilter
+F1:F6 filter 1 bottom 50%
+?markup
+unfilter
+G1:G6 filter 1 top 2
+?markup
+unfilter
+G1:G6 filter 1 above
+?markup
+unfilter
+G1:G6 filter 1 bottom 50%
+?markup
+unfilter
+H1:H6 filter 1 top 2
+?markup
+unfilter
+H1:H6 filter 1 above
+?markup
+unfilter
+H1:H6 filter 1 bottom 50%
+?markup
+unfilter
+I1:I6 filter 1 top 2
+?markup
+unfilter
+I1:I6 filter 1 above
+?markup
+unfilter
+I1:I6 filter 1 bottom 50%
+?markup
+unfilter
+J1:J6 filter 1 top 2
+?markup
+unfilter
+J1:J6 filter 1 above
+?markup
+unfilter
+J1:J6 filter 1 bottom 50%
+?markup
+unfilter
+# Sorts by a field where all kinds stand below each other, and with a list of one's own.
+sheet Fields
+A1:B20 sort A field "Source"; header
+?cells A2:B20
+A1:B20 sort B; header
+A1:B20 sort A field "Source" desc; header
+?cells A2:B20
+A1:B20 sort B; header
+A1:B20 sort A field "Size"; header
+?cells A2:B20
+A1:B20 sort B; header
+A1:B20 sort A; header
+?cells A2:B20
+A1:B20 sort B; header
+A1:B20 sort A desc; header
+?cells A2:B20
+A1:B20 sort B; header
+A1:B20 sort A list "Omega,Alpha picture,Eta page,wordy,42"; header
+?cells A2:B20
+A1:B20 sort B; header
+A1:B20 sort A list "Omega,Alpha picture,Eta page,wordy,42" desc; header
+?cells A2:B20
+A1:B20 sort B; header
+?complete A21 "Om"
+?complete A21 "omega"
+?complete A21 "Alp"
+?complete A21 "Be"
+?complete A21 "Ga"
+?complete A21 "Et"
+?complete A21 "wo"
+?complete A21 "4"
+?complete A21 "12"
+?complete A21 "#F"
+?complete A21 "#N"
+?complete A21 "pl"
+?complete A21 "W"
+?complete A21 "Si"
+?complete A21 "A"
+?complete A21 "Beta p"

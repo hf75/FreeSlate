@@ -102,6 +102,12 @@ public sealed class ColumnFilter
 
     public ColumnFilterKind Kind { get; }
 
+    /// <summary>
+    /// The name of the field the filter asks of the entities in the cells ("Population"), in just these letters; null for one
+    /// that asks the cells themselves. A cell whose value has no such field is not kept.
+    /// </summary>
+    public string? Field { get; private init; }
+
     /// <summary>The values kept: texts as the cells show them, in their number formats, letters in either case alike.</summary>
     public IReadOnlyList<string> Values { get; private init; } = [];
 
@@ -165,6 +171,23 @@ public sealed class ColumnFilter
     {
         ArgumentNullException.ThrowIfNull(values);
         return new ColumnFilter(ColumnFilterKind.Values) { Values = [.. values], Blanks = blanks, Dates = [.. dates ?? []] };
+    }
+
+    /// <summary>
+    /// The same filter by a field of the entities in the cells instead of by what the cells show (Excel's SubField):
+    /// Matching("&gt;1000000").OfField("Population"). The condition &lt;&gt; and the periods of dates ask no field (measured:
+    /// Excel forgets it with them); colors and icons are the cells' own.
+    /// </summary>
+    public ColumnFilter OfField(string name)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        if (Kind is ColumnFilterKind.CellColor or ColumnFilterKind.FontColor or ColumnFilterKind.Icon)
+            throw new InvalidOperationException("Only values are filtered by a field, not colors or icons.");
+        return new ColumnFilter(Kind)
+        {
+            Field = name, Values = Values, Blanks = Blanks, Dates = Dates, Criteria1 = Criteria1, Criteria2 = Criteria2, Or = Or, Bottom = Bottom, Percent = Percent, Count = Count,
+            Dynamic = Dynamic,
+        };
     }
 
     /// <summary>

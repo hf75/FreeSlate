@@ -1,5 +1,6 @@
 using System.Text;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Sorting;
 
 namespace FreeSlate.Xlsx.Editing;
@@ -82,10 +83,17 @@ sealed class Finder
         _ => sheet.Entered(r, c, culture),
     };
 
+    /// <summary>A cell's rich value where its text and fields are looked at, null for any other cell: of a formula its text is, where contents are looked for.</summary>
+    RichValue? Rich(int r, int c) =>
+        !Beside && sheet[r, c].Rich is { Kind: not RichKind.Error } rich && !(options.In == FindIn.Values ? sheet.ColumnHidden(c) : sheet.HasFormula(r, c)) ? rich : null;
+
     bool Fits(int r, int c)
     {
         if (options.Format is { } format && !format(sheet.Style(r, c)))
             return false;
+        // A rich value is found by any of its words, never by a text it is to be as a whole (measured).
+        if (Rich(r, c) is { } rich)
+            return wanted == null ? options.Format != null : !options.WholeCell && RichShown.Words(rich, sheet.Workbook.Culture, sheet.Workbook.Date1904, options.In != FindIn.Values).Any(wanted.Found);
         if (wanted == null)
             return options.Format != null || string.IsNullOrEmpty(Text(r, c)) && sheet.Filling(r, c) == null;
         return Text(r, c) is { Length: > 0 } text && wanted.Found(text);
@@ -152,6 +160,8 @@ sealed class Finder
         {
             if (wanted == null)
                 changes.Add((cell, replacement));
+            else if (Rich(cell.Row, cell.Column) != null)
+                continue;
             else if (sheet.Entered(cell.Row, cell.Column, culture) is { } text && wanted.Replaced(text, replacement) is { } changed && changed != text)
                 changes.Add((cell, changed));
         }

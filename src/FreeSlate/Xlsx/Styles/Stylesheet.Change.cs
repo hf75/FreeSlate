@@ -329,18 +329,47 @@ public sealed partial class Stylesheet
         }
         var markup = cellFormatMarkup[like] is { } old ? new XElement(old) : NewFormat(named: false);
         Write(markup, parts, quoted, named, own);
-        cellFormats.Add(Format(parts, quoted, from.PivotButton, named, own));
+        cellFormats.Add(Format(parts, quoted, from.PivotButton, named, own, from.Control));
         cellFormatMarkup.Add(markup);
         addedCellFormats.Add(markup);
         return cellFormats.Count - 1;
     }
 
-    /// <summary>What a format says beyond the parts (a cell shown as a check box), which formats made from it keep.</summary>
-    string? Extension(int index) =>
-        cellFormatMarkup[index] is { HasElements: true } markup ? markup.Elements().FirstOrDefault(e => e.Name.LocalName == "extLst")?.ToString(SaveOptions.DisableFormatting) : null;
-
-    CellFormat Format(Makeup parts, bool quoted, bool button, int named, FormatParts own) => new(this)
+    /// <summary>The place of the cell format that is another one with a check box, or without a control; added where the workbook has none such.</summary>
+    internal int EnsureCheckBox(int index, bool box)
     {
+        Begin();
+        if ((uint)index >= (uint)cellFormats.Count)
+            index = 0;
+        var from = cellFormats[index];
+        if (from.Control == (box ? CellControl.CheckBox : CellControl.None))
+            return index;
+        var markup = cellFormatMarkup[index] is { } old ? new XElement(old) : NewFormat(named: false);
+        controls.Put(markup, box);
+        var (parts, extension) = (Of(from), Extension(markup));
+        for (var i = 0; i < cellFormats.Count; i++)
+        {
+            var other = cellFormats[i];
+            if (Of(other) == parts && other.NamedFormatIndex == from.NamedFormatIndex && other.QuotePrefix == from.QuotePrefix && other.PivotButton == from.PivotButton && other.Own == from.Own
+                && Extension(cellFormatMarkup[i]) == extension)
+                return i;
+        }
+        cellFormats.Add(Format(parts, from.QuotePrefix, from.PivotButton, from.NamedFormatIndex, from.Own, box ? CellControl.CheckBox : CellControl.None));
+        cellFormatMarkup.Add(markup);
+        addedCellFormats.Add(markup);
+        HasCheckBoxes |= box;
+        return cellFormats.Count - 1;
+    }
+
+    /// <summary>What a format says beyond the parts (a cell shown as a check box), which formats made from it keep.</summary>
+    string? Extension(int index) => Extension(cellFormatMarkup[index]);
+
+    static string? Extension(XElement? format) =>
+        format is { HasElements: true } markup ? markup.Elements().FirstOrDefault(e => e.Name.LocalName == "extLst")?.ToString(SaveOptions.DisableFormatting) : null;
+
+    CellFormat Format(Makeup parts, bool quoted, bool button, int named, FormatParts own, CellControl control = CellControl.None) => new(this)
+    {
+        Control = control,
         NumberFormatId = parts.Number, FontId = parts.Font, FillId = parts.Fill, BorderId = parts.Border,
         Font = fonts[Math.Min(parts.Font, fonts.Count - 1)], Fill = fills[Math.Min(parts.Fill, fills.Count - 1)], Border = borders[Math.Min(parts.Border, borders.Count - 1)],
         Alignment = parts.Alignment, Protection = parts.Protection, NamedFormatIndex = named, QuotePrefix = quoted, PivotButton = button,
@@ -535,7 +564,7 @@ public sealed partial class Stylesheet
             return;
         var markup = cellFormatMarkup[index] ??= NewFormat(named: false);
         Write(markup, parts, from.QuotePrefix, named, own);
-        cellFormats[index] = Format(parts, from.QuotePrefix, from.PivotButton, named, own);
+        cellFormats[index] = Format(parts, from.QuotePrefix, from.PivotButton, named, own, from.Control);
         if (index < cellFormats.Count - addedCellFormats.Count)
             replacedCellFormats.Add(index);
     }

@@ -20,7 +20,8 @@ public sealed partial class ExcelApplication
     /// </summary>
     async ValueTask AnswerAsync(Func<ValueTask> work)
     {
-        Begin("Dialog");
+        if (running++ == 0)
+            KeepSettings();
         try
         {
             await work();

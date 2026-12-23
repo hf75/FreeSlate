@@ -22,15 +22,18 @@ readonly struct Criterion
     readonly double number;
     readonly string? text;
     readonly Wildcards? wildcards;
+
+    /// <summary>The entity, picture or link a cell must hold: one of the same content.</summary>
+    readonly RichValue? rich;
     readonly Culture culture;
     readonly Calculator calc;
 
     /// <summary>By the rules of Lotus 1-2-3: a number, "=7" too, asks for no text that reads as it, and "&lt;>x" for texts alone.</summary>
     readonly bool lotus;
 
-    Criterion(Test test, Kind kind, double number, string? text, Calculator calc, bool lotus = false)
+    Criterion(Test test, Kind kind, double number, string? text, Calculator calc, bool lotus = false, RichValue? rich = null)
     {
-        (this.test, this.kind, this.number, this.text, this.calc, this.lotus) = (test, kind, number, text, calc, lotus);
+        (this.test, this.kind, this.number, this.text, this.calc, this.lotus, this.rich) = (test, kind, number, text, calc, lotus, rich);
         culture = calc.Culture;
         // A tilde is a sign like any other to Lotus.
         wildcards = text != null && Wildcards.Has(text) ? new Wildcards(lotus ? text.Replace("~", "~~", StringComparison.Ordinal) : text) : null;
@@ -48,6 +51,8 @@ readonly struct Criterion
                 return new Criterion(Test.Equal, Kind.Logical, criterion.Number, null, calc, lotus);
             case Kind.Error:
                 return new Criterion(Test.Equal, Kind.Error, criterion.Number, null, calc, lotus);
+            case Kind.Rich:
+                return new Criterion(Test.Equal, Kind.Rich, 0, null, calc, lotus, criterion.Rich);
             case Kind.Text:
                 break;
             default:
@@ -120,6 +125,8 @@ readonly struct Criterion
             case Kind.Lambda:
                 // The name of an error that compares with no cell: only "<>" holds, and for every cell.
                 return test == Test.NotEqual;
+            case Kind.Rich:
+                return cell.IsRich && cell.Rich == rich;
             case Kind.Empty:
                 // "=": cells that hold nothing; "<>": cells that hold something; another sign alone asks for no cell.
                 return test switch
@@ -361,6 +368,8 @@ static partial class Functions
                 var value = data[r, c];
                 if (value.IsError)
                     return value;
+                if (value.IsRich)
+                    return Value.BadValue;
                 if (!value.IsNumber)
                     continue;
                 tally.Add(value.Number);
