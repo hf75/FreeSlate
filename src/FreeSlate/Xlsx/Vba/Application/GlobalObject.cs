@@ -25,6 +25,10 @@ sealed class GlobalObject(ExcelApplication excel) : ExcelObject
         t.Get("ActiveWorkbook As Workbook", o => o.Excel.ActiveWorkbook is { } book ? new WorkbookObject(book) : VbaValue.Nothing);
         t.Get("ThisWorkbook As Workbook", (o, a) => o.Excel.BookOf(a.Caller) is { } book ? new WorkbookObject(book) : throw ExcelErrors.ObjectFailed("ThisWorkbook", "Application"));
         t.Get("Selection As Object", o => o.Excel.Selection);
+        t.Get("ActiveChart As Chart", o => o.Excel.ChartInFront(o.Excel.ActiveWorkbook));
+        t.Get("ActiveWindow As Window", o => o.Excel.ActiveWorkbook is { } book ? new WindowObject(book) : VbaValue.Nothing);
+        t.Get("Windows As Windows", o => new WindowsObject(o.Excel));
+        t.Get("Names As Names", o => new NamesObject(Front(o, "Names")));
         t.Get("Workbooks As Workbooks", o => new WorkbooksObject(o.Excel));
         t.Get("Sheets As Sheets", o => new SheetsObject(Front(o, "Sheets"), SheetGroup.All));
         t.Get("Worksheets As Sheets", o => new SheetsObject(Front(o, "Worksheets"), SheetGroup.Worksheets));
@@ -36,7 +40,7 @@ sealed class GlobalObject(ExcelApplication excel) : ExcelObject
         t.Get("Rows As Range", o => WorksheetObject.All(Cells(o, "Rows"), RangeKind.Rows));
         t.Get("Columns As Range", o => WorksheetObject.All(Cells(o, "Columns"), RangeKind.Columns));
         t.Get("Range(Cell1, [Cell2]) As Range", (o, a) => WorksheetObject.Range(Cells(o, "Range"), a, "Global"));
-        t.Method("Calculate", o => o.Excel.Calculate());
+        t.Method("Calculate", async (o, _) => await o.Excel.CalculateAsync());
         t.Method($"Intersect(Arg1 As Range, Arg2 As Range, {Descriptions.Numbered("Arg", 3, 30)}) As Range", (o, a) => o.Excel.Intersect(a));
         t.Method($"Union(Arg1 As Range, Arg2 As Range, {Descriptions.Numbered("Arg", 3, 30)}) As Range", (o, a) => o.Excel.Union(a));
         t.Method("Evaluate(Name)", (o, a) => o.Excel.Evaluate(o.Excel.ActiveSheet, a[0]));

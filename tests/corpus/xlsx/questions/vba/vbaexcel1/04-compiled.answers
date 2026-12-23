@@ -1,0 +1,139 @@
+# hash=AB4520944BE94178 excel=16.0.20625 asked=2026-12-23
+== UnknownOfApplication
+E438
+== UnknownOfWorkbook
+E438
+E438
+== UnknownOfThisWorkbook
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfCodeName
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfWorksheet
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfChart
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfRange
+E438
+== UnknownOfFont
+E438
+== UnknownOfWindow
+E438
+== UnknownOfWorkbooks
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfSheets
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfFunctions
+E438
+== UnknownOfShape
+E91
+== UnknownOfNames
+E438
+== UnknownOfFill
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfCommandBar
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfBarControl
+E91
+== UnknownOfBarButton
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== UnknownOfPivotTable
+E91
+== UnknownOfListObject
+E91
+== UnknownBracket
+E438
+D5
+== UnknownLate
+E438
+E438
+E438
+E438
+== FunctionsOfApplication
+D6
+D7
+err 2042
+D0
+D3
+E438
+== ReadOnlyEarly
+failed: Fehler beim Kompilieren: Zuweisung an schreibgeschützte Eigenschaft nicht möglich
+== ReadOnlyLate
+E450
+I0
+== ReadOnlyRange
+E424
+== DefaultOfObject
+D5
+Range
+Range
+Range
+== DefaultMissing
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== DefaultOfWindow
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== DefaultOfFont
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== DefaultOfSheet
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== DefaultOfName
+$=Sheet1!$A$1
+Name
+== TooManyArguments
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== NamedWrongEarly
+failed: Fehler beim Kompilieren: Benanntes Argument nicht gefunden
+== NamedWrongLate
+E448
+E450
+== MissingEarly
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== NewWorkbook
+failed: Laufzeitfehler '-2147221164 (80040154)': Klasse nicht registriert
+== NewRange
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts New
+== NewWorksheet
+failed: Laufzeitfehler '430': Klasse unterstützt keine Automatisierung oder unterstützt erwartete Schnittstelle nicht
+== ValAsVariable
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== ValAsArgument
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== NameAsVariable
+$place
+L0
+== RedimUnknown
+$31
+$32
+== RedimTyped
+$31
+== BytesOfText
+L5
+$abc
+== SetMissing
+E91
+E91
+== TypesByName
+$$A$1
+L-4162
+L-4121
+L-4159
+$Microsoft Excel
+D2
+L-1
+L6
+$Long
+== TypeOfAll
+B-1
+B0
+B-1
+B-1
+B-1
+B-1
+B-1
+B-1
+B-1
+B-1
+== WithObjects
+D9
+$$B$2
+D6
+D2

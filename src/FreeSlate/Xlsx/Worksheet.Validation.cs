@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Checking;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 
@@ -95,6 +96,7 @@ public sealed partial class Worksheet
         foreach (var range in ranges)
             Checked(range);
         Unprotected();
+        Refusals.Unshared(Workbook);
         var at = new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
         if (rule.Fault() is { } fault)
             throw new ArgumentException(fault, nameof(rule));
@@ -165,6 +167,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Unprotected();
+        Refusals.Unshared(Workbook);
         CutValidations(range);
         MarkupChanged();
         Touch();
@@ -232,10 +235,11 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The cells a rule's formula names for a cell; null where it names none.</summary>
-    NamedCells? Named(string? formula, CellRef origin, int row, int column)
+    NamedCells? Named(string? formula, CellRef origin, int row, int column) =>
+        !string.IsNullOrWhiteSpace(formula) && FormulaParser.TryParse(formula, origin.Row, origin.Column) is { } parts ? Named(parts, row, column) : null;
+
+    NamedCells? Named(ParsedFormula parts, int row, int column)
     {
-        if (string.IsNullOrWhiteSpace(formula) || FormulaParser.TryParse(formula, origin.Row, origin.Column) is not { } parts)
-            return null;
         try
         {
             return Workbook.Calculator.Refer(parts, this, row, column) is { } cells ? new NamedCells(cells.Sheet, cells.Range) : null;
@@ -261,11 +265,33 @@ public sealed partial class Worksheet
         }
     }
 
+    /// <summary>The sheet's rules with their cells, read once for many cells.</summary>
+    internal sealed record RuleSet(List<(DataValidation Rule, List<RangeRef> Ranges, CellRef Origin)> Rules);
+
+    internal RuleSet ReadRules() =>
+        new([.. ValidationElements().Select(e => (ReadValidation(e.Element), e.Ranges, new CellRef(e.Ranges.Min(r => r.Row), e.Ranges.Min(r => r.Column))))]);
+
+    /// <summary><see cref="Accepts"/> with rules read before.</summary>
+    internal bool Passes(int row, int column, CellValue value, RuleSet rules)
+    {
+        foreach (var (rule, ranges, origin) in rules.Rules)
+        {
+            if (ranges.Exists(r => r.Contains(row, column)))
+                return Allows(rule, origin, row, column, value);
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Whether a rule allows a cell a value, as Excel finds it (measured by Range.Validation.Value and the check for
+    /// values a table's rule does not allow): an empty text is no blank, a logical value is more than any number as in
+    /// a formula, a text no number even where it reads as one, and a formula that gives the word for TRUE is right.
+    /// </summary>
     bool Allows(DataValidation rule, CellRef origin, int row, int column, CellValue value)
     {
         if (rule.Kind == ValidationKind.Any)
             return true;
-        if (value.IsEmpty || value.Kind == ValueKind.Text && value.Text.Length == 0)
+        if (value.IsEmpty)
             return rule.IgnoreBlank;
         switch (rule.Kind)
         {
@@ -273,41 +299,54 @@ public sealed partial class Worksheet
                 // The entries of a text are compared letter by letter, those of cells whatever their case.
                 if (rule.First is ['"', .., '"'])
                     return rule.First[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Split(',').Any(item => item.Trim() == Entered(value).Trim());
-                return Worked(rule.First, origin, row, column, value) is not { } list || list.Any(item => Alike(item, value));
+                return MeetsBlank(rule.First) || Worked(rule.First, origin, row, column, value) is not { } list || list.Any(item => Alike(item, value));
             case ValidationKind.Custom:
-                return Worked(rule.First, origin, row, column, value) is not [var said, ..] || said switch { { Kind: ValueKind.Logical } => said.Logical, { Kind: ValueKind.Number } => said.Number != 0, _ => false };
+                return MeetsBlank(rule.First) || Worked(rule.First, origin, row, column, value) is not [var said, ..] || said switch
+                {
+                    { Kind: ValueKind.Logical } => said.Logical,
+                    { Kind: ValueKind.Number } => said.Number != 0,
+                    { Kind: ValueKind.Text } => Workbook.Culture.IsTrue(said.Text),
+                    _ => false,
+                };
             default:
-                double number;
-                if (rule.Kind == ValidationKind.TextLength)
-                    number = Entered(value).Length;
-                else if (value.Kind != ValueKind.Number || rule.Kind == ValidationKind.Whole && value.Number != Math.Floor(value.Number) || rule.Kind is ValidationKind.Date or ValidationKind.Time && value.Number < 0)
+                if (rule.Kind == ValidationKind.TextLength && value.Kind != ValueKind.Error)
+                    value = CellValue.From(Entered(value).Length);
+                else if (value.Kind != ValueKind.Logical && (value.Kind != ValueKind.Number || rule.Kind == ValidationKind.Whole && value.Number != Math.Floor(value.Number)))
                     return false;
-                else
-                    number = value.Number;
-                if (Bound(rule.First) is not { } low)
+                if (MeetsBlank(rule.First) || MeetsBlank(rule.Second) || Bound(rule.First) is not { } low)
                     return true;
-                double? high = rule.Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween ? Bound(rule.Second) : null;
+                var own = Place(value);
+                var last = rule.Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween ? Bound(rule.Second) : null;
                 return rule.Operator switch
                 {
-                    ComparisonOperator.Between => high == null || number >= low && number <= high,
-                    ComparisonOperator.NotBetween => high == null || number < low || number > high,
-                    ComparisonOperator.Equal => number == low,
-                    ComparisonOperator.NotEqual => number != low,
-                    ComparisonOperator.GreaterThan => number > low,
-                    ComparisonOperator.LessThan => number < low,
-                    ComparisonOperator.GreaterThanOrEqual => number >= low,
-                    _ => number <= low,
+                    ComparisonOperator.Between => last is not { } high || own.CompareTo(low) >= 0 && own.CompareTo(high) <= 0,
+                    ComparisonOperator.NotBetween => last is not { } high || own.CompareTo(low) < 0 || own.CompareTo(high) > 0,
+                    ComparisonOperator.Equal => own == low,
+                    ComparisonOperator.NotEqual => own != low,
+                    ComparisonOperator.GreaterThan => own.CompareTo(low) > 0,
+                    ComparisonOperator.LessThan => own.CompareTo(low) < 0,
+                    ComparisonOperator.GreaterThanOrEqual => own.CompareTo(low) >= 0,
+                    _ => own.CompareTo(low) <= 0,
                 };
         }
 
-        double? Bound(string? formula) => double.TryParse(formula, NumberStyles.Float, CultureInfo.InvariantCulture, out var constant) ? constant
-            : Worked(formula, origin, row, column, value) is [{ Kind: ValueKind.Number } found, ..] ? found.Number : null;
+        bool MeetsBlank(string? formula) =>
+            rule.IgnoreBlank && !string.IsNullOrWhiteSpace(formula) && FormulaParser.TryParse(formula, origin.Row, origin.Column) is { } parts && NamesBlank(parts, rule.Kind != ValidationKind.List, row, column);
+
+        // Values of several kinds are compared as in formulas: numbers lie below texts, those below FALSE and TRUE (measured
+        // with limits that are such cells: 7 is less than "", and TRUE is not equal to FALSE).
+        static (int Kind, double Number) Place(CellValue value) =>
+            value.Kind switch { ValueKind.Number => (0, value.Number), ValueKind.Text => (1, 0), _ => (2, value.Logical ? 1 : 0) };
+
+        (int Kind, double Number)? Bound(string? formula) => double.TryParse(formula, NumberStyles.Float, CultureInfo.InvariantCulture, out var constant) ? (0, constant)
+            : Worked(formula, origin, row, column, value) is [{ Kind: ValueKind.Number or ValueKind.Text or ValueKind.Logical } found, ..] ? Place(found) : null;
 
         string Entered(CellValue value) => value.Kind switch
         {
             ValueKind.Text => value.Text,
             ValueKind.Number => Workbook.Culture.General(value.Number),
             ValueKind.Logical => Workbook.Culture.Logical(value.Logical),
+            ValueKind.Error => Workbook.Culture.ErrorText(value.Error),
             _ => "",
         };
 
@@ -318,6 +357,45 @@ public sealed partial class Worksheet
             ValueKind.Logical => item.Logical == value.Logical,
             _ => false,
         };
+    }
+
+    /// <summary>
+    /// Whether a rule that ignores blanks allows everything for what its formula names (measured): a single blank cell
+    /// the formula takes as a value (=B2&lt;$E$2 with nothing in E2, whatever would come of it), or a name, wherever it
+    /// stands, for cells of which one is blank or for a formula that takes such a cell (=Choices over E1:E3 as a list,
+    /// which Excel's help tells of). Not blank cells that a function or a list is given as they are (=SUM($E$1:$E$3)>5,
+    /// =$E$1:$E$3).
+    /// </summary>
+    bool NamesBlank(ParsedFormula formula, bool value, int row, int column, int depth = 0)
+    {
+        foreach (var node in TakenValues.Of(formula, value))
+        {
+            if (Named(new ParsedFormula(node, ""), row, column) is { } cells)
+            {
+                if (HasBlank(cells, node is NameNode))
+                    return true;
+            }
+            else if (node is NameNode { Sheet: null } name && depth < 8 && (Workbook.Names.Find(name.Name, this) ?? Workbook.Names.Find(name.Name, null)) is { Parts: { } parts }
+                     && NamesBlank(parts, true, row, column, depth + 1))
+                return true;
+        }
+        return false;
+
+        // Of the cells behind a name an empty text is a blank too.
+        static bool HasBlank(NamedCells cells, bool named)
+        {
+            if (cells.Range.LastRow >= cells.Sheet.Cells.RowCount)
+                return true;
+            for (var r = cells.Range.Row; r <= cells.Range.LastRow; r++)
+            {
+                for (var c = cells.Range.Column; c <= cells.Range.LastColumn; c++)
+                {
+                    if (!cells.Sheet.Cells.TryGet(r, c, out var cell) || cell.Kind == ValueKind.Empty && !cell.HasFormula || named && cell.Kind == ValueKind.Text && cell.Value.Text.Length == 0)
+                        return true;
+                }
+            }
+            return false;
+        }
     }
 
     /// <summary>

@@ -54,6 +54,7 @@ public sealed partial class Workbook
         public Dictionary<Worksheet, XElement>? Entries { get; init; }
         public Worksheet? Active { get; init; }
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
+        public required FreeSlate.Xlsx.Sharing.SharedState Shared { get; init; }
         public required MacroState Macros { get; init; }
 
         /// <summary>What is known of the links to other workbooks beside what their parts say.</summary>
@@ -67,7 +68,8 @@ public sealed partial class Workbook
         /// <summary>Whether the state is another one in nothing but what the window shows and what the calculation did.</summary>
         public bool Holds(State other)
         {
-            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets) || !Macros.Same(other.Macros))
+            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets)
+                || Shared != other.Shared || !Macros.Same(other.Macros))
                 return false;
             foreach (var (sheet, content) in Contents)
             {
@@ -159,7 +161,8 @@ public sealed partial class Workbook
         {
             var root = new XElement(markup.Root!);
             var rest = new XElement(root);
-            rest.Elements().Where(e => e.Name.LocalName == "bookViews").Remove();
+            // Names and sheets are compared as such; their markup is only written when the workbook is saved.
+            rest.Elements().Where(e => e.Name.LocalName is "bookViews" or "definedNames" or "sheets").Remove();
             kept = (root, before != null && XNode.DeepEquals(rest, before.Rest) ? before.Rest : rest);
         }
         else if (before != null && !ReferenceEquals(kept.Value.Quiet, before.Rest) && XNode.DeepEquals(kept.Value.Quiet, before.Rest))
@@ -172,7 +175,7 @@ public sealed partial class Workbook
             Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
-            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Macros = TakeMacros(before?.Macros),
+            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared, Macros = TakeMacros(before?.Macros),
             Links = links == null ? linkStories : links.Tell(),
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
@@ -200,7 +203,7 @@ public sealed partial class Workbook
                 other = true;
             }
             if (parts.Any(p => p.Contains("table", StringComparison.OrdinalIgnoreCase) || Package.ContentType(p).Contains("table+xml", StringComparison.OrdinalIgnoreCase)))
-                TablesChanged();
+                ForgetTables();
             if (parts.Any(p => p.Contains("externalLink", StringComparison.OrdinalIgnoreCase)))
             {
                 links = null;
@@ -227,7 +230,7 @@ public sealed partial class Workbook
                 sheets.Add(sheet);
             }
             SheetsVersion++;
-            TablesChanged();
+            ForgetTables();
             other = true;
         }
         (sheetEntries, activeSheet) = (state.Entries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), state.Active);
@@ -241,6 +244,7 @@ public sealed partial class Workbook
             sheet.ValuesChanged();
         }
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
+        shared = state.Shared;
         RestoreMacros(state.Macros, parts.Any(p => string.Equals(p, MacrosPart, StringComparison.OrdinalIgnoreCase)));
         if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
             ToFront(window.Front);

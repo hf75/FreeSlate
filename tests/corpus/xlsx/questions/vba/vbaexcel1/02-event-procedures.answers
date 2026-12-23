@@ -1,0 +1,95 @@
+# hash=3899366A510A0838 excel=16.0.20625 asked=2026-12-23
+== ChangesItself
+sheet A1
+sheet A2
+sheet A3
+sheet A4
+end A4
+book A4 of Worksheet
+end A3
+book A3 of Worksheet
+end A2
+book A2 of Worksheet
+end A1
+book A1 of Worksheet
+234
+== ChangesQuietly
+sheet A1
+end A1
+book A1 of Worksheet
+1
+== MakesUpperCase
+sheet C5
+end C5
+book C5 of Worksheet
+ABC
+== KnowsItself
+sheet C5
+Sheet1 Wahr Wahr Wahr
+end C5
+book C5 of Worksheet
+== LooksWhere
+sheet A1:C2
+$B$1:$B$2
+end A1:C2
+book A1:C2 of Worksheet
+sheet D7
+outside
+end D7
+book D7 of Worksheet
+== UnqualifiedNames
+sheet C5
+selection E1
+Sheet1 Sheet1 $E$1
+end C5
+book C5 of Worksheet
+== SelectedMeanwhile
+sheet C5
+$A$1 $A$1
+end C5
+book C5 of Worksheet
+== StopsWithError
+failed: Laufzeitfehler '1000': stop
+== SelectsAgain
+selection C5
+selection A1
+$A$1
+== ListenersInOrder
+first sheet C5
+second sheet C5
+sheet C5
+end C5
+first own C5
+second own C5
+book C5 of Worksheet
+second app C5
+first app C5
+== ListenerGone
+first sheet C5
+sheet C5
+end C5
+book C5 of Worksheet
+sheet C6
+end C6
+book C6 of Worksheet
+sheet C7
+end C7
+book C7 of Worksheet
+== CalculatedValue
+calculate 42
+sheet A1
+end A1
+book A1 of Worksheet
+== CalledByName
+sheet B1
+end B1
+book B1 of Worksheet
+calculate 7
+== OwnMembers
+8 1 10 2 2
+== SaveStopped
+before save WahrFalsch
+after save Falsch
+Falsch
+== CodeNames
+Sheet1 ThisWorkbook Worksheet Workbook 1

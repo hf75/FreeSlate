@@ -219,6 +219,49 @@ drawings each edit changes. `XlsxCheck edited` holds the engine against it, `Xls
 ?valid B2                        whether a cell's value is one its validation allows
 ```
 
+## Formulas with cells named by numbers
+
+`r1c1/` holds how Excel reads and writes formulas that name cells by numbers (R1C1, in German Z1S1), one question a line,
+columns separated by tabs (`XlsxCheck r1c1 ask` puts them to Excel, `XlsxCheck r1c1` holds the engine against the
+answers):
+
+```
+formulas.tsv     cell, Formula2, Formula2R1C1, Formula2R1C1Local: some thousands of the formulas of all other questions,
+                 chosen by `r1c1 collect`; the engine writes each in both languages and reads them back
+typed.tsv        member, cell, the text put into it; Formula2, Formula2Local, Formula2R1C1, Formula2R1C1Local and the value
+                 the cell has then, or "refused"
+sheets.tsv       the same in a workbook whose sheets have names that begin with a digit or read as something else (2024, R,
+                 Z1S1, TRUE, A1), typed without quotes
+names.tsv        texts taken for names: the name, and "refused" or how Excel keeps it
+refers.tsv       formulas of names put in by each member of Name, as the four members show them from three active cells
+converted.tsv    Application.ConvertFormula: the formula, from and to which style, ToAbsolute, RelativeTo, the answer
+addresses.tsv    Range.Address in both styles
+known.tsv        questions the engine answers otherwise and why that stays so; a run counts them apart
+```
+
+## Cells that fail Excel's error checks
+
+`errorchecks/` holds small sheets and which of its error checks Excel says their cells fail (`Range.Errors`). A sheet
+begins with `== name`; its lines are done one after the other:
+
+```
+A1 5                 what cells hold: a number, TRUE, "text", '5 (typed with an apostrophe), =formula ($here is the sheet's name)
+A1 old =A1:A3        a formula put in by Range.Formula; also: array (FormulaArray), typed (FormulaLocal, in German)
+A1 number 0.00       a number format; also: locked 0, hide (rows as 9:9), merge, clear, delete, insert, protect
+A1 list a,b          a validation by a list; "valid 1|3|=$E$5" one by type, operator and limits (Excel's numbers);
+                     "noblank" turns its choice to ignore blank cells off
+A1:B9 table Sales    a table
+total name =$A$1     a name
+A1 ignore 3          a check ignored
+? A1:C9              the cells asked about
+> C3:5,7 C5:1        the answer: cells and the checks they fail (1 to 10, in the order of XlErrorChecks; 11 stands for
+                     a value the cell's validation does not allow, Validation.Value); "refused:B4" is a line Excel did not take
+~ B4:8 why           a difference that is known and stays: a cell and a check, or a line only Excel refuses
+```
+
+`XlsxCheck errorchecks ask` puts them to Excel, `XlsxCheck errorchecks` holds `Worksheet.ErrorChecks` and `Accepts`
+against the answers.
+
 ## Making and formatting workbooks
 
 The scripts in `make/` hold what the public interface does to a workbook against what Excel does: each block (a line
@@ -256,6 +299,55 @@ Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `M
 (`corpus`): what their fields, items and cells are, and what `GETPIVOTDATA` finds. `XlsxCheck pivot` holds the engine
 against them in five parts: the model it reads, the cells it lays out, refreshing, making the same tables through the
 public interface, and `GETPIVOTDATA`.
+
+## Digital signatures
+
+`signatures.tsv` holds what Excel says of workbooks the checks make and sign themselves (`Signed/SignatureCases`), each with
+something of its own: another hash or kind of key, a part changed, added or left out, a certificate that has run out. A line is
+a signature: the case, the verdicts on the content and on the certificate, who signed, who gave the certificate, the text on the
+line, the comment. `signatures-links.tsv` holds which relationships have to be signed: the type, the part that has one, the
+verdict with it signed and with it left out. `XlsxCheck signatures-truth [case…]` and `XlsxCheck signatures-truth links` ask
+Excel; `XlsxCheck small signatures` holds the engine against the answers.
+
+## The history of a shared workbook
+
+The scripts in `history/` change a shared workbook as several users do and ask what its history says then. A block begins
+with a workbook of two sheets: `Data` with 1 to 12 in A1:A12, t1 to t12 in B1:B12, `=A5*2` in C2 and `=SUM(A4:A6)` in C3,
+and `More` with `=Data!A5+1` in A1. Its lines are those of `make/` and `sheet`, `set`, `enter`, `clear`, `array`, `insert`,
+`delete`, `move`, `add-sheet`, `rename` and others (`HistoryEngine.Do`):
+
+```
+== row, moved out
+name Total =Data!$A$1:$A$5       what stands before the first user is done before the workbook is shared
+by Ann                           the lines after it are Ann's; the workbook is saved at the end of them
+insert 5:5
+set A5 1
+by Ben
+open                             closes the workbook and opens it again: Excel remembers more of what was done in it than the file
+move A5 F9
+? list                           a question: the changes as Excel's sheet "History" lists them
+? reject who=Ann ; open ; list   commands on a copy one after the other: list, accept and reject, for a part of the changes
+                                 with when=review, when=saved, when=turn2 (from the day on the second user saved it), who=Ann,
+                                 where=A1:A9 (of the sheet that is shown; "sheet More" shows another) or where=More!A1; "open"
+                                 opens the saved workbook anew
+! cell name Total\t=1            what the engine says otherwise of the question above it, and why in a comment: the fact that
+                                 stands in place of Excel's with the same beginning up to the tab, or is there as well; without
+                                 a tab Excel's is left out. "! - log" leaves out all facts that begin so, "! + log …" has one
+                                 in their place
+```
+
+`XlsxCheck history-truth [block…]` asks Excel about blocks that are new or changed (`--redo` about all) and keeps its answers
+beside the script (`.answers`): what each user's save wrote into the logs, what the cells hold otherwise, the lines of each list.
+Excel writes the name of its own user into the history; the answers have the users of the script, whose saves are a day apart
+within the last three weeks (Excel drops older ones), and "Zoe" for the one who asks. Of a block that is about formats the cells say as
+well how a certain number looks in them, whether they are bold or italic, and their fill. Excel lays out its lists for the
+default printer: as long as that does not answer no list is asked for.
+
+`XlsxCheck small history` holds the engine against them, twice for each question: on the history the engine wrote for the same
+changes and on the one Excel wrote. Not held against each other are changes of formats and notes, which Excel logs without
+listing them, what the formats in a log consist of, and the references a rejection says it gave back (the cells show them).
+`XlsxCheck history-truth --engine` has Excel answer the questions on the engine's workbooks, which it has to open without
+repairing them.
 
 ## Pages and pictures of the screen
 

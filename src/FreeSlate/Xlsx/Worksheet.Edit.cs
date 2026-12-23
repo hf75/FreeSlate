@@ -112,6 +112,7 @@ public sealed partial class Worksheet
         columns = null;
         merged = null;
         conditions = null;
+        ignoring = null;
         lotus = null;
     }
 }

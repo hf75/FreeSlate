@@ -234,6 +234,7 @@ public sealed partial class Culture
         var first = span[0];
         if (char.IsLetter(first) && !IsMonthStart(first) && !span.StartsWith(CurrencySymbol, StringComparison.Ordinal) && !HalfFirst)
             return false;
+        span = OwnDigits(span);
         if (TryParsePlain(span, out number) || TryParseFraction(span, out number))
             return true;
         // A date or a time begins the text: after a blank it is none, though a number is one (" 5" + 1 is 6).
@@ -248,7 +249,35 @@ public sealed partial class Culture
     {
         number = 0;
         var span = text.AsSpan().Trim(' ');
-        return span.Length is > 0 and <= 255 && TryParseDate(span, date1904, year, out number);
+        return span.Length is > 0 and <= 255 && TryParseDate(OwnDigits(span), date1904, year, out number);
+    }
+
+    /// <summary>The zeros of the scripts whose digits Excel reads: Arabic (two), Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam, Thai, Lao, Tibetan, Burmese, Khmer, Mongolian.</summary>
+    const string Zeros = "\u0660\u06F0\u0966\u09E6\u0A66\u0AE6\u0B66\u0BE6\u0C66\u0CE6\u0D66\u0E50\u0ED0\u0F20\u1040\u17E0\u1810";
+
+    /// <summary>
+    /// A text with the digits of other scripts as 0 to 9, which is how Excel reads them wherever a text is a number,
+    /// also mixed ("1\u0665" is 15; measured script by script: those of N'Ko, the wide ones of East Asian text and
+    /// raised or lowered ones are no digits).
+    /// </summary>
+    static ReadOnlySpan<char> OwnDigits(ReadOnlySpan<char> text)
+    {
+        var at = text.IndexOfAnyInRange('\u0660', '\u1819');
+        if (at < 0)
+            return text;
+        var own = text.ToArray();
+        for (; at < own.Length; at++)
+        {
+            foreach (var zero in Zeros)
+            {
+                if (own[at] - zero is >= 0 and <= 9)
+                {
+                    own[at] = (char)('0' + own[at] - zero);
+                    break;
+                }
+            }
+        }
+        return own;
     }
 
     /// <summary>The smallest number Excel keeps; what reads as less is zero.</summary>
@@ -465,60 +494,59 @@ public sealed partial class Culture
         return before == Words.CurrencyAfter ? EntryShape.None : decimals ? EntryShape.CurrencyDecimals : EntryShape.Currency;
     }
 
-    bool TryParseFraction(ReadOnlySpan<char> text, out double number) => TryParseFraction(text, out number, out _);
+    bool TryParseFraction(ReadOnlySpan<char> text, out double number) => TryParseFraction(text, alone: false, out number, out _);
 
     /// <summary>
-    /// A whole number and a fraction with a blank between, "1 1/2", the whole number with separators of thousands or
-    /// without; a percent sign or the currency may follow. Typed into a cell it brings a fraction's format, of two
-    /// digits where the fraction is below ten or more ("1 1/16"), or a percentage's with decimals (measured).
+    /// A whole number and a fraction with one blank between, "1 1/2", the whole number with separators of thousands or
+    /// without; the marks around it are those of other numbers ("+1 1/2", "€ -1 1/2", "% 1 1/2", "(1 1/2) €"), and
+    /// neither part of the fraction is above 32767 nor has more than five digits. Typed into a cell it brings a
+    /// fraction's format, of two digits where the fraction is below ten or more ("1 1/16"), or a percentage's with
+    /// decimals (measured).
     /// </summary>
-    bool TryParseFraction(ReadOnlySpan<char> text, out double number, out EntryShape shape)
+    bool TryParseFraction(ReadOnlySpan<char> text, bool alone, out double number, out EntryShape shape)
     {
         number = 0;
         shape = EntryShape.None;
+        if (text.Length > 255 || !text.Contains('/'))
+            return false;
+        var (negative, signed, money, percent) = (false, false, false, false);
+        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+            return false;
         // In parentheses the whole is negative: "(1 1/2)".
-        if (text.Length > 2 && text[0] == '(' && text[^1] == ')' && text[1] != '(' && text[1] != '-')
+        if (text.Length > 2 && text[0] == '(' && text[^1] == ')')
         {
-            if (!TryParseFraction(text[1..^1], out number, out shape))
+            if (signed)
                 return false;
-            number = -number;
-            return true;
+            (negative, signed) = (true, true);
+            text = text[1..^1];
+            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+                return false;
         }
         var slash = text.IndexOf('/');
-        if (slash < 0)
-            return false;
         // Where blanks group thousands, the last one before the fraction parts it from the whole number: "1 000 1/2".
-        var blank = blankGroups ? text[..slash].LastIndexOf(' ') : text.IndexOf(' ');
-        if (blank < 0 || blank > slash)
+        var blank = alone || slash < 0 ? -1 : blankGroups ? text[..slash].LastIndexOf(' ') : text.IndexOf(' ');
+        var whole = 0.0;
+        if (percent && money || slash < 0 || !alone && (blank < 0 || blank > slash || !Whole(text[..blank], this, out whole))
+            || !Part(text[(blank + 1)..slash], out var above) || !Part(text[(slash + 1)..], out var divisor) || divisor == 0 || alone && above == 0)
             return false;
-        var negative = text[0] == '-';
-        var whole = text[(negative ? 1 : 0)..blank];
-        var above = text[(blank + 1)..slash];
-        var below = text[(slash + 1)..];
-        var percent = false;
-        if (below.Length > 0 && below[^1] == '%')
-        {
-            percent = true;
-            below = below[..^1].TrimEnd(' ');
-        }
-        else if (below.EndsWith(CurrencySymbol, StringComparison.Ordinal) && Words.CurrencyAfter)
-            below = below[..^CurrencySymbol.Length].TrimEnd(' ');
-        if (!Whole(whole, this, out var wholeValue) || !Digits(above) || !Digits(below))
-            return false;
-        var divisor = double.Parse(below, NumberStyles.None, CultureInfo.InvariantCulture);
-        if (divisor == 0)
-            return false;
-        number = wholeValue + double.Parse(above, NumberStyles.None, CultureInfo.InvariantCulture) / divisor;
+        number = whole + above / divisor;
         if (percent)
             number /= 100;
-        if (negative)
+        if (negative && number != 0)
             number = -number;
         shape = percent ? EntryShape.PercentDecimals : divisor >= 10 ? EntryShape.FractionWide : EntryShape.Fraction;
         return true;
 
-        static bool Digits(ReadOnlySpan<char> part) => part.Length is > 0 and <= 15 && !part.ContainsAnyExceptInRange('0', '9');
+        static bool Part(ReadOnlySpan<char> part, out double value)
+        {
+            value = 0;
+            if (part.Length is 0 or > 5 || part.ContainsAnyExceptInRange('0', '9'))
+                return false;
+            value = double.Parse(part, NumberStyles.None, CultureInfo.InvariantCulture);
+            return value <= short.MaxValue;
+        }
 
-        // Digits, with a separator of thousands before three or more of them ("1.000 1/2").
+        // Digits, with a separator of thousands before three or more of them ("1.000 1/2"); the first fifteen count.
         static bool Whole(ReadOnlySpan<char> part, Culture culture, out double value)
         {
             value = 0;
@@ -536,41 +564,21 @@ public sealed partial class Culture
                 else
                     return false;
             }
-            if (count is 0 or > 15 || grouped && since < 3)
+            if (count == 0 || grouped && since < 3)
                 return false;
-            value = double.Parse(digits[..count], NumberStyles.None, CultureInfo.InvariantCulture);
+            digits = digits[..count].TrimStart('0');
+            if (digits.Length > 15)
+                digits[15..].Fill('0');
+            value = digits.Length == 0 ? 0 : double.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
             return true;
         }
     }
 
     /// <summary>
-    /// A fraction alone, "1/2", as a cell takes it whose format is no date, time or general one (there it is a date):
-    /// a minus may stand before it, a percent sign after it.
+    /// A fraction alone, "1/2", as a cell takes it whose format makes no date of it: with the same marks and limits,
+    /// except that nothing above the stroke is none ("0/5" is a text, "1 0/5" is 1).
     /// </summary>
-    static bool TryParseSlash(ReadOnlySpan<char> text, out double number, out EntryShape shape)
-    {
-        (number, shape) = (0, EntryShape.None);
-        var negative = text.Length > 0 && text[0] == '-';
-        if (negative)
-            text = text[1..];
-        var percent = text.Length > 0 && text[^1] == '%';
-        if (percent)
-            text = text[..^1].TrimEnd(' ');
-        var slash = text.IndexOf('/');
-        if (slash <= 0 || slash > 15 || text.Length - slash - 1 is <= 0 or > 15
-            || text[..slash].ContainsAnyExceptInRange('0', '9') || text[(slash + 1)..].ContainsAnyExceptInRange('0', '9'))
-            return false;
-        var divisor = double.Parse(text[(slash + 1)..], NumberStyles.None, CultureInfo.InvariantCulture);
-        if (divisor == 0)
-            return false;
-        number = double.Parse(text[..slash], NumberStyles.None, CultureInfo.InvariantCulture) / divisor;
-        if (percent)
-            number /= 100;
-        if (negative)
-            number = -number;
-        shape = percent ? EntryShape.PercentDecimals : divisor >= 10 ? EntryShape.FractionWide : EntryShape.Fraction;
-        return true;
-    }
+    bool TryParseSlash(ReadOnlySpan<char> text, out double number, out EntryShape shape) => TryParseFraction(text, alone: true, out number, out shape);
 
     /// <summary>
     /// Whether two texts are the same where formulas compare them (the = of a formula, the condition of COUNTIF, what
