@@ -343,6 +343,29 @@ public sealed class SheetDrawing
             SheetParts.Remove(Sheet.Workbook.Package, part, had);
     });
 
+    /// <summary>The object's element for a drawing of another sheet, which names the chart's part by a relationship of its own.</summary>
+    internal XElement Frame(string drawing, int number, string name)
+    {
+        var link = ChartRelationship ?? throw new InvalidOperationException("The object is no chart.");
+        var held = Shape;
+        var made = new XElement(held.Ancestors().FirstOrDefault(e => e.Name.LocalName == "AlternateContent" && e.Parent == Anchor) ?? held);
+        var id = SheetParts.Relate(Sheet.Workbook.Package, drawing, link.Target, link.Type);
+        foreach (var chart in made.DescendantsAndSelf().Where(e => e.Name.LocalName == "chart").Attributes(R + "id"))
+            chart.Value = id;
+        var said = made.DescendantsAndSelf(Xdr + "cNvPr").First();
+        said.SetAttributeValue("id", number.ToString(CultureInfo.InvariantCulture));
+        said.SetAttributeValue("name", name);
+        return made;
+    }
+
+    /// <summary>Takes the object off its sheet and leaves the chart's part to the other drawing that names it.</summary>
+    internal void Release()
+    {
+        if (ChartRelationship is { } link)
+            RangeEditor.Unrelate(Sheet.Workbook.Package, part, link.Id);
+        Sheet.RemoveDrawing(part, Anchor);
+    }
+
     /// <summary>Says which version of drawings a program has to know to show the object, by the prefix and the namespace files name it by.</summary>
     internal void Require((string Prefix, string Namespace) version) => Change(() =>
     {

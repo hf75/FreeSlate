@@ -225,6 +225,8 @@ public enum ErrorAmount
     /// <summary>So many standard deviations of the series.</summary>
     StandardDeviation,
     StandardError,
+    /// <summary>An amount for each point, from cells or written out.</summary>
+    Custom,
 }
 
 /// <summary>Bars that show how far a series' values may be off.</summary>
@@ -237,4 +239,10 @@ public sealed record ErrorBars(ErrorAmount Amount, double Value = 1)
 
     /// <summary>Whether the bars end in a cross line.</summary>
     public bool Cap { get; init; } = true;
+
+    /// <summary>For amounts of their own: the cells of those the bars go up by, or numbers in braces: Data!C2:C5, {1,2,3}. Null for none.</summary>
+    public string? PlusValues { get; init; }
+
+    /// <summary>The same for those the bars go down by.</summary>
+    public string? MinusValues { get; init; }
 }

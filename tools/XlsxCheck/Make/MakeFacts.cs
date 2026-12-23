@@ -311,6 +311,12 @@ public static class MakeFacts
         root.Descendants().Attributes("altLang").ToList().ForEach(a => a.Remove());
         // Whether a dialog keeps the shape of an object: Excel says so of pictures the user puts in, not of those a program does.
         root.Descendants().Attributes("noChangeAspect").ToList().ForEach(a => a.Remove());
+        // The fields in the labels of a chart are numbered at random, and what stands in them until they are filled is in the program's language.
+        foreach (var field in root.Descendants().Where(e => e.Name.LocalName == "fld" && e.Elements().Any(t => t.Name.LocalName == "t" && t.Value.StartsWith('['))).ToList())
+        {
+            field.Attribute("id")?.Remove();
+            field.Elements().First(e => e.Name.LocalName == "t").Value = "";
+        }
         // The look of an axis that does not show: Excel forgets it, the engine keeps it for the day it shows again.
         root.Descendants().Where(e => e.Name.LocalName is "spPr" or "txPr" && e.Parent!.Elements().Any(d => d.Name.LocalName == "delete" && (string?)d.Attribute("val") == "1")).ToList().ForEach(e => e.Remove());
         // Places are in units of which 12700 are a point: one or two of them off is the same place.

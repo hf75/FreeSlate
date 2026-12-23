@@ -18,7 +18,7 @@ public sealed partial class Chart
     internal Chart(SheetDrawing drawing) => Drawing = drawing;
 
     /// <summary>The object on the sheet the chart is: its name, its place, its size.</summary>
-    public SheetDrawing Drawing { get; }
+    public SheetDrawing Drawing { get; private set; }
 
     public Worksheet Sheet => Drawing.Sheet;
 
@@ -46,7 +46,7 @@ public sealed partial class Chart
         change();
         var extended = document.Root!.Name.Namespace == ExtendedXml.Cx;
         if (values && !extended)
-            ChartValues.Fill(document, Sheet);
+            ChartCaches.Renew(document, Sheet);
         Sheet.Workbook.Parts.Write(part, document);
         // Names no chart refers to any more go.
         if (values && extended)
@@ -105,10 +105,10 @@ public sealed partial class Chart
     /// <param name="sizes">The cells of the sizes of bubbles.</param>
     public ChartSeries AddSeries(string values, string? name = null, string? categories = null, string? sizes = null)
     {
-        var from = ChartSource.Absolute(Sheet, values);
+        var from = ChartSource.Line(Sheet, values);
         var labels = categories == null ? null : ChartSource.Absolute(Sheet, categories);
-        var large = sizes == null ? null : ChartSource.Absolute(Sheet, sizes);
-        var cell = name?.StartsWith('=') == true ? ChartSource.Absolute(Sheet, name) : null;
+        var large = sizes == null ? null : ChartSource.Line(Sheet, sizes);
+        var cell = name?.StartsWith('=') == true ? ChartSource.Line(Sheet, name) : null;
         Restore();
         if (Extended)
         {
@@ -122,9 +122,9 @@ public sealed partial class Chart
         var kind = KindOf(group);
         if (ChartMarkup.IsStock(kind) || kind == ChartKind.Other)
             throw new InvalidOperationException("This kind of chart takes no more series.");
-        var all = Series;
+        var all = AllSeries;
         var index = all.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
-        var source = new SeriesSource(from, cell, labels, large, labels == null ? CategoryKind.Texts : ChartSource.KindOf(Sheet, labels, from));
+        var source = new SeriesSource(from, cell, labels, large, labels == null ? CategoryKind.Texts : ChartSource.KindOf(Sheet, labels));
         var made = ChartMarkup.Parse(ChartMarkup.Series(kind, source, index, ChartSource.Of(Sheet, [source]).Points));
         Change(() =>
         {
@@ -154,6 +154,8 @@ public sealed partial class Chart
     public void SetData(string data, bool? seriesInRows = null)
     {
         Restore();
+        foreach (var hidden in AllSeries.Where(s => s.Filtered).ToList())
+            hidden.Filtered = false;
         var series = Series;
         var kind = Kind is ChartKind.Other ? series.Count > 0 ? series[^1].Kind : ChartKind.Column : Kind;
         var source = ChartSource.Read(Sheet, data, kind, seriesInRows);
@@ -173,7 +175,7 @@ public sealed partial class Chart
                     series[i].Take(from);
                     continue;
                 }
-                var index = Series.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
+                var index = AllSeries.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
                 var made = ChartMarkup.Parse(ChartMarkup.Series(kind, from, index, source.Points));
                 var group = Plot.Elements().Last(e => ChartXml.Groups.Contains(e.Name.LocalName));
                 if (group.Elements(C + "ser").LastOrDefault() is { } last)
@@ -296,7 +298,7 @@ public sealed partial class Chart
     /// <summary>How the letters of the title look.</summary>
     public ChartText TitleText => new(() => TitleElement, c => Change(c), TitleOrder);
 
-    public ShapeLook TitleLook => new(() => TitleElement, "spPr", c => Change(c), 9525, TitleOrder);
+    public ShapeLook TitleLook => new(() => TitleElement, "spPr", c => Change(c), 9525, TitleOrder) { Home = Home };
 
     /// <summary>Where the legend stands; null for a chart without one.</summary>
     public LegendPosition? Legend
@@ -346,7 +348,7 @@ public sealed partial class Chart
 
     public ChartText LegendText => new(() => LegendElement, c => Change(c), LegendOrder);
 
-    public ShapeLook LegendLook => new(() => LegendElement, "spPr", c => Change(c), 9525, LegendOrder);
+    public ShapeLook LegendLook => new(() => LegendElement, "spPr", c => Change(c), 9525, LegendOrder) { Home = Home };
 
     /// <summary>What the chart draws for empty cells.</summary>
     public EmptyCells EmptyCells
@@ -359,15 +361,15 @@ public sealed partial class Chart
     public bool ShowsHiddenCells { get => !Extended && !Flag(Body, "plotVisOnly", true); set => Change("choice of showing hidden cells", () => Set(Body, "plotVisOnly", !value, ChartXml.Body), true); }
 
     /// <summary>The fill and the line of the whole chart, and those of the area the series are drawn in.</summary>
-    public ShapeLook Look => new(() => Root, "spPr", c => Change(c), 9525, Extended ? ExtendedXml.Space : Space);
+    public ShapeLook Look => new(() => Root, "spPr", c => Change(c), 9525, Extended ? ExtendedXml.Space : Space) { Home = Home };
 
     public ShapeLook PlotLook => Extended
         ? new(() => Region!.Element(ExtendedXml.Cx + "plotSurface") ?? new XElement(ExtendedXml.Cx + "plotSurface"), "spPr", c => Change(() =>
         {
             SheetSections.Child(Region!, "plotSurface", ExtendedXml.Region);
             c();
-        }), 9525, ["spPr", "extLst"])
-        : new(() => Plot, "spPr", c => Change(c), 9525, ["layout", .. ChartXml.Groups, "catAx", "dateAx", "valAx", "serAx", "dTable", "spPr", "extLst"]);
+        }), 9525, ["spPr", "extLst"]) { Home = Home }
+        : new(() => Plot, "spPr", c => Change(c), 9525, PlotOrder) { Home = Home };
 
     /// <summary>How the letters of the chart look where a piece of it says nothing else.</summary>
     public ChartText Text => new(() => Root, c => Change(c), Extended ? ExtendedXml.Space : Space);

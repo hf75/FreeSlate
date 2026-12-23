@@ -1,6 +1,9 @@
 using System.Globalization;
+using System.IO.Compression;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Styles;
 using XlsxCheck.Excel;
 
 namespace XlsxCheck.Make;
@@ -31,6 +34,12 @@ sealed class ChartWords : MakeWords
                 return true;
             case "clear":
                 sheet.Range[line[0]].ClearContents();
+                return true;
+            // cells-name Rest "=OFFSET(…)" "=OFFSET(…)": a name with a formula of several arguments, which this Excel takes in the
+            // notation of rows and columns alone; the other it reads as its own language's.
+            case "cells-name":
+                book.Names.Add(line[0], "=1");
+                book.Names.Item(line[0]).RefersToR1C1 = line[2];
                 return true;
         }
         if (!line.Op.StartsWith("chart-", StringComparison.Ordinal))
@@ -219,6 +228,11 @@ sealed class ChartWords : MakeWords
                     dynamic label = point.DataLabel;
                     if (line.Get("text") is { } text)
                         label.Text = text.Replace('\n', '\r');
+                    if (line.Get("cell") is { } cell)
+                        label.Formula = "=" + cell;
+                    // A cell's text among others: 6 is a field of a formula.
+                    if (line.Get("field") is { } field)
+                        label.Format.TextFrame2.TextRange.InsertChartField(6, "=" + field);
                     if (line.Get("position") is { } position)
                         label.Position = DrawingsExcel.LabelPlaces[position];
                     if (line.Flag("value") is { } value)
@@ -385,16 +399,26 @@ sealed class ChartWords : MakeWords
                 {
                     dynamic piece = line[0] switch { "plot" or "inside" => chart.PlotArea, "legend" => chart.Legend, _ => chart.ChartTitle };
                     var inside = line[0] == "inside" ? "Inside" : "";
-                    foreach (var (key, name) in new[] { ("left", "Left"), ("top", "Top"), ("width", "Width"), ("height", "Height") })
+                    // Before it was asked for a place, a chart in a hidden window has none.
+                    _ = piece.Left;
+                    // The size first: Excel refuses a place from which the piece would reach beyond the chart.
+                    foreach (var (key, name) in new[] { ("width", "Width"), ("height", "Height"), ("left", "Left"), ("top", "Top") })
                     {
                         if (line.Number_(key) is { } at)
                             ExcelSession.Set((object)piece, inside + name, at);
                     }
                     return true;
                 }
-            // chart-order 2 1 : another series in front
+            // chart-names categories=none|all|N series=none|all|N: the level of the cells beside the values that names them
+            case "chart-names":
+                static int Level(string word) => word switch { "all" => -1, "none" => -3, _ => int.Parse(word, CultureInfo.InvariantCulture) };
+                if (line.Get("categories") is { } categories)
+                    chart.CategoryLabelLevel = Level(categories);
+                if (line.Get("series") is { } named)
+                    chart.SeriesNameLevel = Level(named);
+                return true;
             case "chart-gap-depth":
-                chart.ChartGroups(1).GapDepth = Whole(line[0]);
+                chart.GapDepth = Whole(line[0]);
                 return true;
             default:
                 return false;
@@ -421,6 +445,34 @@ sealed class ChartWords : MakeWords
         return $"{cells[..cut]}R{range.Row + 1}C{range.Column + 1}:R{range.LastRow + 1}C{range.LastColumn + 1}";
     }
 
+    static double Parse(string text) => double.Parse(text, Invariant);
+
+    static void Fill(ShapeLook look, string color)
+    {
+        if (color == "none")
+            look.Filled = false;
+        else
+            look.Fill = MakeEngine.Color(color);
+    }
+
+    static void Line(ShapeLook look, MakeLine line, string color = "color")
+    {
+        if (line.Get(color) == "none")
+            look.Lined = false;
+        else if (line.Get(color) is { } given)
+            look.LineColor = MakeEngine.Color(given);
+        if (line.Number_("width") is { } wide)
+            look.LineWidth = wide;
+    }
+
+    static MarkerSymbol Symbol(string name) => Enum.Parse<MarkerSymbol>(name, true);
+
+    static DataLabelPosition Place(string name) => name switch
+    {
+        "center" => DataLabelPosition.Center, "insideEnd" => DataLabelPosition.InsideEnd, "insideBase" => DataLabelPosition.InsideBase, "outsideEnd" => DataLabelPosition.OutsideEnd,
+        "above" => DataLabelPosition.Above, "below" => DataLabelPosition.Below, "left" => DataLabelPosition.Left, "right" => DataLabelPosition.Right, _ => DataLabelPosition.BestFit,
+    };
+
     public override bool Engine(Workbook book, Worksheet sheet, MakeLine line)
     {
         switch (line.Op)
@@ -431,8 +483,374 @@ sealed class ChartWords : MakeWords
             case "clear":
                 sheet.ClearCells(line[0], CellClear.Contents);
                 return true;
+            case "cells-name":
+                book.Names.Set(line[0], line[1]);
+                return true;
+        }
+        if (!line.Op.StartsWith("chart-", StringComparison.Ordinal))
+            return false;
+        // A chart alone on its sheet is the first of that.
+        var chart = line.Get("on") is { } own ? book.Sheet(own)!.Charts.First() : sheet.Charts.ElementAtOrDefault(Whole(line.Get("chart") ?? "1") - 1) ?? throw new InvalidOperationException("There is no such chart.");
+        ChartSeries Series(int word = 0) => chart.AllSeries[Whole(line[word]) - 1];
+        ChartGroup Group() => chart.Groups[Whole(line[0]) - 1];
+        switch (line.Op)
+        {
+            case "chart-table":
+                {
+                    chart.DataTable = line[0] == "1" ? new ChartTable { HorizontalLines = line.Flag("h") ?? true, VerticalLines = line.Flag("v") ?? true, Outline = line.Flag("outline") ?? true, LegendKeys = line.Flag("keys") ?? true } : null;
+                    return true;
+                }
+            case "chart-lines":
+                {
+                    var group = Group();
+                    if (line.Flag("updown") is { } bars)
+                        group.UpDownBars = bars;
+                    if (line.Get("up") is { } up)
+                        Fill(group.UpBarLook, up);
+                    if (line.Get("down") is { } down)
+                        Fill(group.DownBarLook, down);
+                    if (line.Number_("between") is { } between)
+                        group.GapWidth = (int)between;
+                    if (line.Flag("highlow") is { } high)
+                    {
+                        group.HighLowLines = high;
+                        if (high)
+                            Line(group.HighLowLineLook, line);
+                    }
+                    if (line.Flag("drop") is { } drop)
+                    {
+                        group.DropLines = drop;
+                        if (drop)
+                            Line(group.DropLineLook, line);
+                    }
+                    if (line.Flag("series") is { } joined)
+                    {
+                        group.SeriesLines = joined;
+                        if (joined)
+                            Line(group.SeriesLineLook, line);
+                    }
+                    return true;
+                }
+            case "chart-split":
+                {
+                    var group = Group();
+                    if (line.Words.Count > 1)
+                        group.Split = new PieSplit(line[1] switch { "position" => PieSplitKind.Position, "value" => PieSplitKind.Value, "percent" => PieSplitKind.Percent, _ => PieSplitKind.Chosen }, line.Words.Count > 2 ? Parse(line[2]) : 0);
+                    if (line.Number_("second") is { } second)
+                        group.SecondPlotSize = (int)second;
+                    if (line.Number_("gap") is { } gap)
+                        group.GapWidth = (int)gap;
+                    foreach (var point in line.Get("points")?.Split(',') ?? [])
+                        chart.Series[0].Point(Whole(point) - 1).InSecondPlot = true;
+                    return true;
+                }
+            case "chart-bubbles":
+                {
+                    var group = Group();
+                    if (line.Get("by") is { } by)
+                        group.SizesAreWidths = by == "width";
+                    if (line.Flag("negative") is { } negative)
+                        group.ShowsNegativeBubbles = negative;
+                    if (line.Number_("scale") is { } scale)
+                        group.BubbleScale = (int)scale;
+                    return true;
+                }
+            case "chart-view":
+                if (line.Flag("right") is { } right)
+                    chart.RightAngleAxes = right;
+                if (line.Number_("elevation") is { } elevation)
+                    chart.View = ((int)elevation, chart.View.Around);
+                if (line.Number_("around") is { } around)
+                    chart.View = (chart.View.Elevation, (int)around);
+                if (line.Number_("perspective") is { } perspective)
+                    chart.Perspective = (int)perspective;
+                if (line.Number_("depth") is { } depth)
+                    chart.DepthPercent = (int)depth;
+                if (line.Flag("auto") == true)
+                    chart.HeightPercent = null;
+                if (line.Number_("height") is { } height)
+                    chart.HeightPercent = (int)height;
+                if (line.Number_("between") is { } apart)
+                    chart.Groups[0].GapDepth = (int)apart;
+                return true;
+            case "chart-gap-depth":
+                chart.Groups[0].GapDepth = Whole(line[0]);
+                return true;
+            case "chart-wall":
+                foreach (var wall in line[0] switch { "floor" => new[] { chart.Floor }, "side" => [chart.SideWall], "back" => [chart.BackWall], _ => [chart.SideWall, chart.BackWall] })
+                {
+                    if (line.Get("fill") is { } fill)
+                        Fill(wall.Look, fill);
+                    Line(wall.Look, line, "line");
+                    if (line.Number_("thickness") is { } thickness)
+                        wall.Thickness = (int)thickness;
+                }
+                return true;
+            case "chart-trend-look":
+                {
+                    var (series, index) = (Series(), Whole(line[1]) - 1);
+                    if (line.Flag("delete") == true)
+                    {
+                        series.DeleteTrendline(index);
+                        return true;
+                    }
+                    Line(series.TrendlineLook(index), line);
+                    if (line.Get("dash") is { } dash)
+                        series.TrendlineLook(index).LineDash = Enum.Parse<LineDash>(dash, true);
+                    if (line.Get("name") is { } name)
+                        series.SetTrendline(index, series.Trendlines[index] with { Name = name });
+                    return true;
+                }
+            case "chart-errors-more":
+                {
+                    var (series, across) = (Series(), line[1] == "x");
+                    void Give(ErrorBars? bars)
+                    {
+                        if (across)
+                            series.HorizontalErrorBars = bars;
+                        else
+                            series.ErrorBars = bars;
+                    }
+                    if (line[2] == "none")
+                    {
+                        // Excel takes both away at once.
+                        (series.ErrorBars, series.HorizontalErrorBars) = (null, null);
+                        return true;
+                    }
+                    static string Own(string? cells) => cells ?? "{0}";
+                    var amount = line[2] switch { "fixed" => ErrorAmount.Fixed, "percent" => ErrorAmount.Percent, "deviation" => ErrorAmount.StandardDeviation, "own" => ErrorAmount.Custom, _ => ErrorAmount.StandardError };
+                    Give(new ErrorBars(amount, line.Number_("value") ?? 1)
+                    {
+                        Plus = line.Get("include") != "minus", Minus = line.Get("include") != "plus", Cap = line.Flag("cap") ?? true,
+                        PlusValues = amount == ErrorAmount.Custom ? Own(line.Get("plus")) : null, MinusValues = amount == ErrorAmount.Custom ? Own(line.Get("minus")) : null,
+                    });
+                    Line(across ? series.HorizontalErrorBarLook : series.ErrorBarLook, line);
+                    return true;
+                }
+            case "chart-labels":
+                {
+                    var series = Series();
+                    // Excel's labels begin with the values.
+                    series.Labels ??= new DataLabels { Value = true };
+                    if (line.Get("cells") is { } cells)
+                        series.LabelCells = cells == "none" ? null : cells;
+                    if (line.Flag("value") is { } value)
+                        series.Labels = series.Labels! with { Value = value };
+                    if (line.Flag("leaders") is { } leaders)
+                        series.LeaderLines = leaders;
+                    if (line.Has("color") || line.Has("width"))
+                        Line(series.LeaderLineLook, line);
+                    if (line.Get("fill") is { } fill)
+                        Fill(series.LabelLook, fill);
+                    return true;
+                }
+            case "chart-label":
+                {
+                    var point = Series().Point(Whole(line[1]) - 1);
+                    if (line.Flag("shown") == false)
+                    {
+                        point.Label = null;
+                        return true;
+                    }
+                    if (line.Flag("shown") == true)
+                        point.Label ??= new DataLabels { Value = true };
+                    if (line.Get("text") is { } text)
+                        point.Caption = text;
+                    if (line.Get("cell") is { } cell)
+                        point.CaptionFormula = cell;
+                    if (line.Has("field"))
+                        throw new InvalidOperationException("A label with the text of a cell among others has no interface.");
+                    if (line.Has("position") || line.Has("value") || line.Has("category") || line.Has("series"))
+                    {
+                        var said = point.Label ?? new DataLabels();
+                        point.Label = said with
+                        {
+                            Position = line.Get("position") is { } position ? Place(position) : said.Position, Value = line.Flag("value") ?? said.Value, Category = line.Flag("category") ?? said.Category, Series = line.Flag("series") ?? said.Series,
+                        };
+                    }
+                    Letters(point.LabelText, line);
+                    if (line.Get("fill") is { } fill)
+                        Fill(point.LabelLook, fill);
+                    return true;
+                }
+            case "chart-point":
+                {
+                    var point = Series().Point(Whole(line[1]) - 1);
+                    if (line.Get("marker") is { } marker)
+                        point.Marker = Symbol(marker);
+                    if (line.Number_("size") is { } size)
+                        point.MarkerSize = (int)size;
+                    if (line.Get("color") is { } color)
+                        Fill(point.Look, color);
+                    if (line.Has("line") || line.Has("width"))
+                        Line(point.Look, line, "line");
+                    if (line.Number_("explosion") is { } explosion)
+                        point.Explosion = (int)explosion;
+                    return true;
+                }
+            case "chart-filter":
+                Series().Filtered = line[1] == "1";
+                return true;
+            case "chart-filter-category":
+                chart.FilterCategory(Whole(line[0]) - 1, line[1] == "1");
+                return true;
+            case "chart-fill":
+                {
+                    var parts = line[0].Split(':');
+                    var look = parts[0] switch
+                    {
+                        "chart" => chart.Look, "plot" => chart.PlotLook, "legend" => chart.LegendLook, "title" => chart.TitleLook, "point" => chart.AllSeries[Whole(parts[1]) - 1].Point(Whole(parts[2]) - 1).Look, _ => chart.AllSeries[Whole(parts[1]) - 1].Look,
+                    };
+                    if (line.Get("pattern") is { } pattern)
+                        look.Pattern = new PatternFill(PatternNames[pattern], line.Get("fore") is { } fore ? MakeEngine.Color(fore) : null, line.Get("back") is { } back ? MakeEngine.Color(back) : null);
+                    if (line.Get("from") is { } from)
+                        look.Gradient = new GradientFill { Degree = line.Number_("angle") ?? 0, Stops = [new GradientStop(0, MakeEngine.Color(from)), new GradientStop(1, MakeEngine.Color(line.Get("to")!))] };
+                    if (line.Has("picture"))
+                        look.SetPicture(DrawingsExcel.Picture(24, 16, 96), line.Get("layout") switch { "stack" => PictureLayout.Stack, "scale" => PictureLayout.StackByUnit, _ => PictureLayout.Stretch }, line.Number_("unit") ?? 1);
+                    if (line.Number_("transparency") is { } transparency)
+                        look.Transparency = transparency;
+                    return true;
+                }
+            case "chart-shape":
+                Series().Shape = Enum.Parse<ColumnShape>(line[1], true);
+                return true;
+            case "chart-time":
+                {
+                    var axis = (line[0] == "x" ? chart.CategoryAxis : chart.ValueAxis)!;
+                    static AxisTimeUnit Unit(string name) => Enum.Parse<AxisTimeUnit>(name, true);
+                    if (line.Get("type") is { } type)
+                        axis.Kind = Enum.Parse<AxisKind>(type, true);
+                    if (line.Get("base") is { } unit)
+                        axis.BaseUnit = unit == "auto" ? null : Unit(unit);
+                    if (line.Get("major") is { } major)
+                        (axis.MajorUnit, axis.MajorTimeUnit) = (Parse(major[..major.IndexOf(':')]), Unit(major[(major.IndexOf(':') + 1)..]));
+                    if (line.Get("minor") is { } minor)
+                        (axis.MinorUnit, axis.MinorTimeUnit) = (Parse(minor[..minor.IndexOf(':')]), Unit(minor[(minor.IndexOf(':') + 1)..]));
+                    return true;
+                }
+            case "chart-ticks":
+                {
+                    var axis = (line[0] == "x" ? chart.CategoryAxis : chart.ValueAxis)!;
+                    if (line.Number_("offset") is { } offset)
+                        axis.LabelOffset = (int)offset;
+                    if (line.Get("align") is { } align)
+                        axis.LabelAlignment = Enum.Parse<LabelAlignment>(align, true);
+                    if (line.Flag("levels") is { } levels)
+                        axis.ShowsLevels = levels;
+                    if (line.Get("rotation") is { } rotation)
+                    {
+                        if (rotation == "stacked")
+                            axis.Text.Stacked = true;
+                        else
+                            axis.Text.Rotation = rotation switch { "up" => 90, "down" => -90, "none" => 0, _ => Whole(rotation) };
+                    }
+                    return true;
+                }
+            case "chart-letters":
+                Letters(line[0] switch
+                {
+                    "title" => chart.TitleText, "legend" => chart.LegendText, "x" => chart.CategoryAxis!.Text, "y" => chart.ValueAxis!.Text, "xtitle" => chart.CategoryAxis!.TitleText, "ytitle" => chart.ValueAxis!.TitleText, "table" => chart.DataTableText,
+                    "unit" => chart.ValueAxis!.DisplayUnitText, "chart" => chart.Text, var labels => chart.AllSeries[Whole(labels[(labels.IndexOf(':') + 1)..]) - 1].LabelText,
+                }, line);
+                return true;
+            case "chart-entry":
+                chart.HiddenLegendEntries = [.. chart.HiddenLegendEntries, Whole(line[0]) - 1];
+                return true;
+            case "chart-corners":
+                chart.RoundedCorners = line[0] == "1";
+                return true;
+            case "chart-move":
+                if (line.Get("sheet") is { } alone)
+                    chart.MoveToNewSheet(alone);
+                else
+                    chart.MoveTo(book.Sheet(line.Get("to")!)!);
+                return true;
+            case "chart-place":
+                {
+                    // In points, from the edge of the chart: Excel keeps a room of a few points around all pieces.
+                    var (wide, high) = (chart.Drawing.Width * 0.75, chart.Drawing.Height * 0.75);
+                    double? Part(string key, double whole) => line.Number_(key) / whole;
+                    var place = new ChartPlace(Part("left", wide) ?? 0, Part("top", high) ?? 0, Part("width", wide), Part("height", high)) { Inside = line[0] == "inside" };
+                    if (line[0] == "legend")
+                        chart.LegendPlace = place;
+                    else if (line[0] == "title")
+                        chart.TitlePlace = place;
+                    else
+                        chart.PlotPlace = place;
+                    return true;
+                }
+            case "chart-names":
+                if (line.Get("categories") is { } categories)
+                {
+                    if (categories == "none")
+                        chart.ShowsCategoryNames = false;
+                    else
+                        chart.CategoryNameLevel = categories == "all" ? null : Whole(categories);
+                }
+                if (line.Get("series") is { } named)
+                    chart.ShowsSeriesNames = named != "none";
+                return true;
             default:
                 return false;
+        }
+    }
+
+    static readonly Dictionary<string, ShapePattern> PatternNames = new()
+    {
+        ["pct5"] = ShapePattern.Percent5, ["pct20"] = ShapePattern.Percent20, ["pct50"] = ShapePattern.Percent50, ["dkHorz"] = ShapePattern.DarkHorizontal, ["dkVert"] = ShapePattern.DarkVertical, ["dkUpDiag"] = ShapePattern.DarkDiagonalUp,
+        ["smCheck"] = ShapePattern.SmallCheckerBoard, ["trellis"] = ShapePattern.Trellis, ["ltHorz"] = ShapePattern.LightHorizontal, ["ltUpDiag"] = ShapePattern.LightDiagonalUp, ["smGrid"] = ShapePattern.SmallGrid,
+        ["wdUpDiag"] = ShapePattern.WideDiagonalUp, ["lgGrid"] = ShapePattern.LargeGrid, ["horzBrick"] = ShapePattern.HorizontalBrick, ["lgCheck"] = ShapePattern.LargeCheckerBoard, ["zigZag"] = ShapePattern.ZigZag,
+        ["plaid"] = ShapePattern.Plaid, ["weave"] = ShapePattern.Weave, ["wave"] = ShapePattern.Wave,
+    };
+
+    static void Letters(ChartText text, MakeLine line)
+    {
+        if (line.Get("font") is { } font)
+            text.FontName = font;
+        if (line.Number_("size") is { } size)
+            text.FontSize = size;
+        if (line.Flag("bold") is { } bold)
+            text.Bold = bold;
+        if (line.Flag("italic") is { } italic)
+            text.Italic = italic;
+        if (line.Get("color") is { } color)
+            text.Color = MakeEngine.Color(color);
+        if (line.Number_("rotation") is { } rotation)
+            text.Rotation = (int)rotation;
+    }
+
+    /// <summary>What the extensions of charts say of their cells and labels, for which the other facts have no room.</summary>
+    static readonly HashSet<string> Kept =
+    [
+        "filteredSeriesTitle", "filteredCategoryTitle", "datalabelsRange", "fullRef", "levelRef", "formulaRef", "dlblFieldTable", "xForSave", "showDataLabelsRange", "showLeaderLines", "leaderLines",
+        "filteredBarSeries", "filteredLineSeries", "filteredAreaSeries", "filteredPieSeries", "filteredScatterSeries", "filteredRadarSeries", "filteredBubbleSeries", "filteredSurfaceSeries",
+    ];
+
+    /// <summary>
+    /// A line for each piece an extension of a chart says, with the series and the element it stands in. The first line says how
+    /// many charts there are: answers from before these facts do not have it, and are compared without them.
+    /// </summary>
+    public override IEnumerable<string> Facts(ZipArchive file)
+    {
+        var parts = file.Entries.Where(e => e.FullName.StartsWith("xl/charts/chart", StringComparison.OrdinalIgnoreCase) && !e.FullName.StartsWith("xl/charts/chartEx", StringComparison.OrdinalIgnoreCase) && e.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(e => e.FullName, StringComparer.Ordinal).ToList();
+        if (parts.Count == 0)
+            yield break;
+        yield return $"kept in charts: {parts.Count}";
+        foreach (var part in parts)
+        {
+            var root = MakeFacts.Xml(file, part.FullName)!;
+            // Numbers given at random, and what the language of the program says.
+            foreach (var number in root.Descendants().Where(e => e.Name.LocalName == "txfldGUID"))
+                number.Value = "";
+            root.Descendants().Where(e => e.Name.LocalName == "uniqueId").ToList().ForEach(e => e.Remove());
+            foreach (var piece in root.Descendants().Where(e => Kept.Contains(e.Name.LocalName) && e.Parent!.Name.LocalName == "ext").ToList())
+            {
+                var holder = piece.Parent!.Parent!.Parent!;
+                var where = string.Join(" ", holder.AncestorsAndSelf().Reverse().Where(e => e.Name.LocalName is "ser" or "dLbls" or "dLbl" or "cat" or "val" or "xVal" or "yVal" or "tx" or "bubbleSize" || e.Name.LocalName.EndsWith("Chart", StringComparison.Ordinal))
+                    .Select(e => e.Name.LocalName + (e.Elements().FirstOrDefault(i => i.Name.LocalName == "idx") is { } idx ? " " + (string?)idx.Attribute("val") : "")));
+                yield return $"kept {where}: {MakeFacts.Said(piece)}";
+            }
         }
     }
 }

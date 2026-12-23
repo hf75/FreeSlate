@@ -268,7 +268,7 @@ static class SheetEdits
         {
             var document = package.ReadXml(chart);
             var any = false;
-            foreach (var formula in document.Root!.Descendants().Where(e => e.Name.LocalName == "f" && !e.HasElements))
+            foreach (var formula in document.Root!.Descendants().Where(e => e.Name.LocalName is "f" or "sqref" && !e.HasElements))
             {
                 if (FormulaParser.TryParse(formula.Value, 0, 0) is not { } parsed || rewriter.Name(parsed) is not { } rewritten)
                     continue;

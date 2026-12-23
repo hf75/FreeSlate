@@ -179,6 +179,7 @@ chart Column A1:B4
 chart-errors-more 1 y own plus=Sheet1!C2:C4 minus=Sheet1!D2:D4
 data C3 3
 clear D4
+calculate
 == error bars of cells one way
 data A1 "|Nord|mehr" "Q1|5|1" "Q2|8|2" "Q3|6|0.5"
 chart Line A1:B4
@@ -213,6 +214,7 @@ data D3 "neu"
 data D4 12.5
 format D4 number=0.00
 clear D2
+calculate
 == labels of cells taken away
 data A1 "|Nord|Süd|Text" "Q1|5|7|eins" "Q2|8|3|zwei" "Q3|6|9|drei"
 chart Column A1:C4
@@ -296,6 +298,7 @@ chart Line A1:D4
 chart-filter 2 1
 data C3 33
 data C1 "West"
+calculate
 == a series filtered and shown again
 data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3"
 chart Column A1:D4
@@ -320,6 +323,7 @@ chart Column A1:C5
 chart-filter-category 2 1
 chart-filter-category 4 1
 data B5 11
+calculate
 == a category filtered and shown again
 data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3"
 chart Column A1:D4
@@ -471,16 +475,16 @@ chart-entry 3
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 chart-corners 1
-== the plot area moved
+== the plot area put at a place
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 object 1 width=360 height=216
-chart-place plot left=36 top=54 width=180 height=108
-== the inside of the plot area moved
+chart-place plot left=40 top=54 width=180 height=108
+== the inside of the plot area put at a place
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 object 1 width=360 height=216
-chart-place inside left=72 top=54 width=180 height=108
+chart-place inside left=80 top=54 width=180 height=108
 == the title and the legend moved
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
@@ -497,6 +501,7 @@ data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 chart-move sheet=Bild
 data B3 80
+calculate
 == onto another sheet
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4 at=C3:J20
@@ -514,3 +519,49 @@ chart-move sheet=Bild
 data A1 "Posten|Betrag" "Anfang|100" "Ein|50" "Ende|150"
 chart Waterfall A1:B4 at=F2:M17
 chart-move to=Sheet2
+== labels of cells beside all else
+data A1 "|Nord|Süd|Text" "Q1|5|7|eins" "Q2|8|3|" "Q3|6|9|drei"
+chart Column A1:C4
+chart-series 1 labels=value,category,series position=insideEnd separator=" / " format=0.0
+chart-labels 1 cells=Sheet1!$D$2:$D$4
+== labels of cells beside one with a text
+data A1 "|Nord|Süd|Text" "Q1|5|7|eins" "Q2|8|3|zwei" "Q3|6|9|drei"
+chart Column A1:C4
+chart-labels 1 cells=Sheet1!$D$2:$D$4
+chart-label 1 2 text=anders
+== labels of cells beside a pie
+data A1 "|Anteil|Text" "a|50|eins" "b|30|zwei" "c|10|drei"
+chart Pie A1:B4
+chart-series 1 labels=percent,category
+chart-labels 1 cells=Sheet1!$C$2:$C$4
+== labels of cells at points
+data A1 "x|y|Text" "1|5|eins" "2|8|zwei" "4|6|drei" "5|7|vier"
+chart Scatter A1:B5
+chart-series 1 labels=value,category
+chart-labels 1 cells=Sheet1!$C$2:$C$5
+== a series filtered with a category
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|1|2|3"
+chart Column A1:D5
+chart-filter 2 1
+chart-filter-category 3 1
+data C2 77
+calculate
+== a series filtered on the second axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|1|2|3"
+chart Column A1:D5
+chart-series 2 kind=Line axis=2
+chart-filter 2 1
+== a category filtered of two levels
+data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
+chart Column A1:D5
+chart-filter-category 2 1
+== a category filtered beside labels of cells
+data A1 "|Nord|Süd|Text" "Q1|5|7|eins" "Q2|8|3|zwei" "Q3|6|9|drei" "Q4|1|2|vier"
+chart Column A1:C5
+chart-labels 1 cells=Sheet1!$D$2:$D$5
+chart-filter-category 2 1
+== the kind changed with a series filtered
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|1|2|3"
+chart Column A1:D5
+chart-filter 2 1
+chart-kind Line

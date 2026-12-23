@@ -105,6 +105,35 @@ public sealed class ChartText
         });
     }
 
+    /// <summary>Whether the letters stand one beneath the other.</summary>
+    public bool Stacked
+    {
+        get
+        {
+            var element = owner();
+            var ns = element.Name.Namespace;
+            return (string?)(element.Element(ns + "tx")?.Element(ns + "rich") ?? element.Element(ns + "txPr"))?.Element(A + "bodyPr")?.Attribute("vert") is "wordArtVert";
+        }
+        set
+        {
+            if (value != Stacked)
+                Turn(value ? 0 : null, value ? "wordArtVert" : "horz");
+        }
+    }
+
+    void Turn(int? rotation, string way) => change(() =>
+    {
+        var element = owner();
+        var ns = element.Name.Namespace;
+        _ = Looks(element, order, true).Count();
+        foreach (var body in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), element.Element(ns + "txPr") })
+        {
+            body?.Element(A + "bodyPr")?.SetAttributeValue("rot", (rotation is { } degrees ? -degrees * 60000L : -60000000).ToString(CultureInfo.InvariantCulture));
+            if (body?.Element(A + "bodyPr") is { } said && (way != "horz" || said.Attribute("vert") != null))
+                said.SetAttributeValue("vert", way);
+        }
+    });
+
     /// <summary>How far the texts are turned, counterclockwise in degrees from -90 to 90; null where Excel turns them as the room asks.</summary>
     public int? Rotation
     {
@@ -119,14 +148,7 @@ public sealed class ChartText
         {
             if (value is < -90 or > 90)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "Texts of a chart are turned by -90 to 90 degrees.");
-            change(() =>
-            {
-                var element = owner();
-                var ns = element.Name.Namespace;
-                _ = Looks(element, order, true).Count();
-                foreach (var body in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), element.Element(ns + "txPr") })
-                    body?.Element(A + "bodyPr")?.SetAttributeValue("rot", (value is { } degrees ? -degrees * 60000L : -60000000).ToString(CultureInfo.InvariantCulture));
-            });
+            Turn(value, "horz");
         }
     }
 }

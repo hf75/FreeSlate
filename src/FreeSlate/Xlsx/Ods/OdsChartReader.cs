@@ -94,7 +94,7 @@ sealed class OdsChartReader
         var made = Kind(kind, said, parts.Where(p => p.Class == kind).ToList());
         if (made is >= ChartKind.StockHighLowClose and <= ChartKind.StockVolumeOpenHighLowClose && parts.Count != (made == ChartKind.StockHighLowClose ? 3 : 4))
             made = ChartKind.Line;
-        var source = ChartSource.Of(sheet, parts.Select(p => new SeriesSource(p.Values, p.Name, p.Places, p.Sizes, p.Places == null ? CategoryKind.Texts : ChartSource.KindOf(sheet, p.Places, p.Values))));
+        var source = ChartSource.Of(sheet, parts.Select(p => new SeriesSource(p.Values, p.Name, p.Places, p.Sizes, p.Places == null ? CategoryKind.Texts : ChartSource.KindOf(sheet, p.Places))));
         var result = sheet.AddChart(made, source, (box.Left, box.Top, box.Width > 0 ? box.Width : 360, box.Height > 0 ? box.Height : 216));
         Try(() => Whole(result, said, plot));
         foreach (var (axis, of) in new[] { (Axis("x", false), result.CategoryAxis), (Axis("y", false), result.ValueAxis) })

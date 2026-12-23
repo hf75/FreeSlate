@@ -238,10 +238,7 @@ static class ChartMarkup
             case <= ChartKind.RadarFilled:
                 return $"<c:radarChart><c:radarStyle val=\"{(kind == ChartKind.RadarFilled ? "filled" : "marker")}\"/><c:varyColors val=\"0\"/>{all}{labels}{axes}</c:radarChart>";
             case <= ChartKind.StockVolumeOpenHighLowClose:
-                var bars = kind is ChartKind.StockOpenHighLowClose or ChartKind.StockVolumeOpenHighLowClose
-                    ? $"<c:upDownBars><c:gapWidth val=\"150\"/><c:upBars>{Properties($"<a:solidFill><a:schemeClr val=\"lt1\"/></a:solidFill>{Around(65)}<a:effectLst/>")}</c:upBars>"
-                      + $"<c:downBars>{Properties($"<a:solidFill><a:schemeClr val=\"dk1\"><a:lumMod val=\"75000\"/><a:lumOff val=\"25000\"/></a:schemeClr></a:solidFill>{Around(65)}<a:effectLst/>")}</c:downBars></c:upDownBars>"
-                    : "";
+                var bars = kind is ChartKind.StockOpenHighLowClose or ChartKind.StockVolumeOpenHighLowClose ? UpDownBars(150) : "";
                 return $"<c:stockChart>{all}{labels}{Gridlines("hiLowLines", 75)}{bars}{axes}</c:stockChart>";
             default:
                 var element = kind is ChartKind.Contour or ChartKind.ContourWireframe ? "surfaceChart" : "surface3DChart";
@@ -356,9 +353,20 @@ static class ChartMarkup
     }
 
     /// <param name="direction">Whether the bars say that they go along the values: those of columns do so of themselves.</param>
-    public static string Errors(ErrorBars bars, string amount, bool direction) =>
-        $"<c:errBars>{(direction ? "<c:errDir val=\"y\"/>" : "")}<c:errBarType val=\"{(bars.Plus ? bars.Minus ? "both" : "plus" : "minus")}\"/><c:errValType val=\"{amount}\"/><c:noEndCap val=\"{(bars.Cap ? "0" : "1")}\"/>"
-        + $"{(bars.Amount == ErrorAmount.StandardError ? "" : $"<c:val val=\"{Number(bars.Value)}\"/>")}{Properties($"<a:noFill/>{Fine(65)}<a:effectLst/>")}</c:errBars>";
+    /// <param name="across">Whether the bars go along the x values.</param>
+    /// <param name="own">The amounts of each point, where those are given.</param>
+    public static string Errors(ErrorBars bars, string amount, bool direction, bool across = false, string own = "") =>
+        $"<c:errBars>{(direction ? $"<c:errDir val=\"{(across ? "x" : "y")}\"/>" : "")}<c:errBarType val=\"{(bars.Plus ? bars.Minus ? "both" : "plus" : "minus")}\"/><c:errValType val=\"{amount}\"/><c:noEndCap val=\"{(bars.Cap ? "0" : "1")}\"/>{own}"
+        + $"{(bars.Amount is ErrorAmount.StandardError or ErrorAmount.Custom ? "" : $"<c:val val=\"{Number(bars.Value)}\"/>")}{Properties($"<a:noFill/>{Fine(65)}<a:effectLst/>")}</c:errBars>";
+
+    /// <summary>The bars between the first and the last line of a chart: light ones up, dark ones down.</summary>
+    public static string UpDownBars(int gap) =>
+        $"<c:upDownBars><c:gapWidth val=\"{Int(gap)}\"/><c:upBars>{Properties($"<a:solidFill><a:schemeClr val=\"lt1\"/></a:solidFill>{Around(65)}<a:effectLst/>")}</c:upBars>"
+        + $"<c:downBars>{Properties($"<a:solidFill><a:schemeClr val=\"dk1\"><a:lumMod val=\"75000\"/><a:lumOff val=\"25000\"/></a:schemeClr></a:solidFill>{Around(65)}<a:effectLst/>")}</c:downBars></c:upDownBars>";
+
+    /// <summary>The table of its values a chart begins with.</summary>
+    public static string Table =>
+        $"<c:dTable><c:showHorzBorder val=\"1\"/><c:showVertBorder val=\"1\"/><c:showOutline val=\"1\"/><c:showKeys val=\"1\"/>{Properties($"<a:noFill/>{Fine(15)}<a:effectLst/>")}{Texts(900, false)}</c:dTable>";
 
     /// <summary>A slice of a pie: the color of its place, parted from the next by a line of the background's color.</summary>
     public static string Slice(int index, bool solid) => solid

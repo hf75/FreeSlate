@@ -20,7 +20,7 @@ public enum LineDash
 }
 
 /// <summary>The fill and the line of a shape, a picture or a piece of a chart. A color of null is one the object's style gives.</summary>
-public sealed class ShapeLook
+public sealed partial class ShapeLook
 {
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     static readonly string[] Order = ["xfrm", "custGeom", "prstGeom", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill", "ln", "effectLst", "effectDag", "scene3d", "sp3d", "extLst"];

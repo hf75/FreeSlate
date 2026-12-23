@@ -29,7 +29,9 @@ public sealed partial class Worksheet
     /// <summary>Refuses a change to an object where the sheet and its objects are protected.</summary>
     internal void Drawable()
     {
-        RangeEditor.Ready(this);
+        // The chart of a sheet of its own can be changed, too.
+        if (Kind != SheetKind.Chart)
+            RangeEditor.Ready(this);
         if (Refusals.Protection(this) is { } protection && SheetSections.Flag(protection, "objects", false))
             throw new InvalidOperationException(Refusals.Protected);
     }
@@ -162,7 +164,7 @@ public sealed partial class Worksheet
             return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => ExtendedMarkup.Frame(kind, id, name, ExtendedCharts.Add(Workbook, part, kind, made), box, Workbook.Culture)).Chart!;
         }
         var document = ChartMarkup.Chart(kind, source);
-        ChartValues.Fill(document, this);
+        ChartCaches.Renew(document, this);
         return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => DrawingMarkup.Chart(id, name, ChartMarkup.Add(Workbook, part, document))).Chart!;
     }
 

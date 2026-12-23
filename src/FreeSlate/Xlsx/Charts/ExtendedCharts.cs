@@ -114,7 +114,7 @@ static class ExtendedCharts
     {
         var (values, places) = (ReferenceOf(chart, series, false) ?? "", ReferenceOf(chart, series, true));
         var data = DataOf(series);
-        return new SeriesSource(values, null, places, null, places == null ? CategoryKind.Texts : ChartSource.KindOf(chart.Sheet, places, values), index)
+        return new SeriesSource(values, null, places, null, places == null ? CategoryKind.Texts : ChartSource.KindOf(chart.Sheet, places), index)
         {
             CategoryName = ExtendedNames.Resolve(chart.Sheet.Workbook, DimensionOf(data, true)?.Element(Cx + "nf")?.Value), Words = DimensionOf(data, false)?.Name.LocalName == "strDim",
         };
@@ -293,9 +293,17 @@ static class ExtendedCharts
     /// Takes a series out of its chart with its data. Those left keep their numbers, and with them their colors; where the only
     /// one shown goes, the next one shows.
     /// </summary>
-    public static void Remove(Chart chart, XElement series)
+    public static void Remove(Chart chart, XElement series) => Remove(chart.Region!, series);
+
+    static void Remove(XElement region, XElement series)
     {
-        var region = chart.Region!;
+        Drop(region, series);
+        if (!ExtendedMarkup.ShowsAll(KindOf(region)) && SeriesOf(region).ToList() is [var next, ..] left && left.TrueForAll(s => SheetSections.Flag(s, "hidden", false)))
+            next.SetAttributeValue("hidden", null);
+    }
+
+    static void Drop(XElement region, XElement series)
+    {
         foreach (var one in region.Elements(Cx + "series").ToList())
             one.SetAttributeValue("formatIdx", Int(IndexOf(one)));
         var place = region.Elements(Cx + "series").ToList().IndexOf(series);
@@ -308,12 +316,73 @@ static class ExtendedCharts
         {
             // A chart without any series has no data and no axes, but still its title and its legend (measured).
             region.Parent!.Elements(Cx + "axis").Remove();
-            chart.Root.Elements(Cx + "chartData").Remove();
+            region.Document!.Root!.Elements(Cx + "chartData").Remove();
             return;
         }
-        if (!ExtendedMarkup.ShowsAll(KindOf(region)) && SeriesOf(region).ToList() is [var next, ..] left && left.TrueForAll(s => SheetSections.Flag(s, "hidden", false)))
-            next.SetAttributeValue("hidden", null);
         Renumber(region);
+    }
+
+    static bool Lost(Workbook book, string? formula) =>
+        ExtendedNames.Resolve(book, formula) is { } reference && ChartValues.Split(reference.Trim('(', ')')).All(r => r.Contains("#REF!", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// What an edit of cells leaves of the charts whose cells it took (measured): a series whose values went goes itself, and
+    /// with it a line of sums on it; the others keep their numbers, and where the one shown went, the next one shows. Categories
+    /// and names of no cells any more stay as Sheet1!#REF!, the name with an empty text.
+    /// </summary>
+    public static void Settle(Workbook book) => Each(book, root =>
+    {
+        if (root.Element(Cx + "chart")?.Element(Cx + "plotArea")?.Element(Cx + "plotAreaRegion") is not { } region)
+            return false;
+        var changed = false;
+        foreach (var series in SeriesOf(region).Where(s => Lost(book, DimensionOf(DataOf(s), false)?.Element(Cx + "f")?.Value)).ToList())
+        {
+            Remove(region, series);
+            changed = true;
+        }
+        foreach (var text in root.Descendants(Cx + "txData").Where(d => d.Element(Cx + "v") is { Value.Length: > 0 } && Lost(book, d.Element(Cx + "f")?.Value)))
+        {
+            text.Element(Cx + "v")!.Value = "";
+            changed = true;
+        }
+        return changed;
+    });
+
+    /// <summary>
+    /// What a sheet that goes leaves of the charts of its cells on other sheets (measured): the series stay with what they are
+    /// called, but without any references, and with values of no points.
+    /// </summary>
+    public static void Unhook(Workbook book, Worksheet sheet) => Each(book, root =>
+    {
+        bool Of(string? formula) => ExtendedNames.Resolve(book, formula) is { } reference
+            && ChartValues.Split(reference.Trim('(', ')')).All(r => string.Equals(ChartValues.SheetOf(r).Sheet, sheet.Name, StringComparison.OrdinalIgnoreCase));
+
+        var lost = root.Descendants().Where(e => (e.Name == Cx + "f" || e.Name == Cx + "nf") && Of(e.Value)).ToList();
+        foreach (var formula in lost)
+        {
+            var from = formula.Parent!;
+            formula.Remove();
+            if (from.Name.LocalName is not ("strDim" or "numDim") || formula.Name.LocalName == "nf")
+                continue;
+            from.Elements(Cx + "lvl").Remove();
+            from.AddFirst(new XElement(Cx + "lvl", new XAttribute("ptCount", "0")));
+        }
+        return lost.Count > 0;
+    });
+
+    /// <summary>Has every chart of a newer kind changed by an edit; false from it leaves the part as it is.</summary>
+    static void Each(Workbook book, Func<XElement, bool> change)
+    {
+        var any = false;
+        foreach (var part in ExtendedNames.Parts(book).ToList())
+        {
+            if (!book.Package.ContentType(part).Contains("chartex", StringComparison.OrdinalIgnoreCase) || book.Parts.Read(part).Root is not { } root || root.Name.Namespace != Cx || !change(root))
+                continue;
+            book.Parts.Write(part, root.Document!);
+            any = true;
+        }
+        if (any)
+            ExtendedNames.Sweep(book);
     }
 
     /// <summary>Counts the data of the series through, names the owners of the lines of sums by their places, and leaves out the numbers that say no more than the place.</summary>
@@ -401,7 +470,7 @@ static class ExtendedCharts
         else
         {
             var document = ChartMarkup.Chart(kind, source);
-            ChartValues.Fill(document, sheet);
+            ChartCaches.Renew(document, sheet);
             Exchange(chart, kind, document);
         }
         if (!titled)

@@ -76,6 +76,7 @@ public sealed partial class Workbook
         if (sheet.Visibility == SheetVisibility.Visible && sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         LoadAll();
+        ExtendedCharts.Unhook(this, sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
         var rewriter = new SheetRewriter(change);
         SheetEdits.Sheets(this, sheets.Where(s => s != sheet), rewriter);

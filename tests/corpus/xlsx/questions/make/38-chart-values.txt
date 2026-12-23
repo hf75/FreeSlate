@@ -1,14 +1,17 @@
 # The values a chart keeps of its cells: what Excel writes when the cells changed after the chart was made.
+# Excel writes the values anew that a chart shows, and a hidden one shows them when it calculates: hence the last line of each.
 == a number changed
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:C5
 data B3 99.5
+calculate
 == a number that has many digits
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 data B2 0.1
 set B3 "=1/3"
 data B4 123456789012.345
+calculate
 == very large and very small
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|7"
 chart Column A1:B5
@@ -16,6 +19,7 @@ data B2 1E+100
 data B3 -1.5E-9
 data B4 1E+20
 data B5 12345678901234567
+calculate
 == through calculation
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 set E1 2
@@ -29,32 +33,39 @@ data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:C5
 clear B3
 clear C2:C3
+calculate
 == all emptied
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 clear B2:B4
+calculate
 == the first and the last emptied
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 clear B2
 clear B5
+calculate
 == a word among numbers
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 data B3 Wort
+calculate
 == only words for values
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 data B2 eins zwei drei
+calculate
 == a number as text among numbers
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 format B3 number=@
 set B3 "12"
+calculate
 == an empty text of a formula
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 set B3 "="""""
+calculate
 == errors among numbers
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1" "Q5|3" "Q6|3"
 chart Column A1:B7
@@ -62,226 +73,273 @@ set B3 "=NA()"
 set B4 "=1/0"
 set B5 "=WURZEL"
 set B6 "=SQRT(-1)"
+calculate
 == an error first
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Line A1:B4
 set B2 "=NA()"
+calculate
 == logical values
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 set B3 TRUE
 set B4 FALSE
+calculate
 == formats of the numbers
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 format B2:B5 number=0.00
+calculate
 == one number formatted
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 format B4 number=0%
+calculate
 == the first number formatted
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 format B2 number=0.0
+calculate
 == the first formatted and empty
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 format B2 number=0.0
 clear B2
+calculate
 == money and dates
 data A1 "|Nord|Süd" "Q1|5|45292" "Q2|8|45293" "Q3|6|45294"
 chart Column A1:C4
-format B2:B4 number="#,##0.00\ \""EUR\"""
-format C2:C4 number=dd/mm/yyyy
+format B2:B4 number="#,##0.00 ""EUR"""
+format C2:C4 number=yyyy-mm-dd
+calculate
 == several formats
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 format B2:B3 number=0.00
 format B4 number=0%
 format B5 number="0.00E+00"
+calculate
 == a name changed
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 data A3 Neu
 data B1 Ost
+calculate
 == names emptied
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 clear A3
 clear B1
+calculate
 == all names emptied
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 clear A2:A4
+calculate
 == the last name emptied
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 clear A4
+calculate
 == names become numbers
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 data A2 2020 2021 2022
+calculate
 == one name becomes a number
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 data A3 2021
+calculate
 == the first name becomes a number
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 data A2 2021
+calculate
 == numbers become names
 data A1 "|Nord" "2020|5" "2021|8" "2022|6"
 chart Column A1:B4
 data A2 a b c
+calculate
 == one number becomes a name
 data A1 "|Nord" "2020|5" "2021|8" "2022|6"
 chart Column A1:B4
 data A3 b
+calculate
 == the first number becomes a name
 data A1 "|Nord" "2020|5" "2021|8" "2022|6"
 chart Column A1:B4
 data A2 b
+calculate
 == numbers that name formatted
 data A1 "|Nord" "2020|5" "2021|8" "2022|6"
 chart Column A1:B4
 format A2:A4 number=0.0
+calculate
 == numbers among names formatted
 data A1 "|Nord" "Q1|5" "0.5|8" "2022|6"
 format A3 number=0%
 format A4 number="#,##0.00"
 chart Column A1:B4
+calculate
 == a logical value and an error as names
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
 chart Column A1:B5
 set A3 TRUE
 set A4 "=NA()"
 set A5 "=1/0"
+calculate
 == dates as names
 data A1 "|Nord" "45292|5" "45293|8" "45294|6"
 format A2:A4 number=yyyy-mm-dd
 chart Column A1:B4
 data A3 45400
+calculate
 == dates become words
 data A1 "|Nord" "45292|5" "45293|8" "45294|6"
 format A2:A4 number=yyyy-mm-dd
 chart Column A1:B4
 data A2 a b c
 format A2:A4 number=General
+calculate
 == words become dates
 data A1 "|Nord" "a|5" "b|8" "c|6"
 chart Column A1:B4
 data A2 45292 45293 45294
 format A2:A4 number=yyyy-mm-dd
+calculate
 == names with breaks and blanks
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 data A2 " vorn"
 data A3 "zwei\nZeilen"
+format A3 wrap=1
 data A4 "hinten "
+calculate
 == a name of the series that is a number
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 data B1 2024
 data C1 0.25
 format C1 number=0.0%
+calculate
 == a name of the series that is an error
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 set B1 "=NA()"
 set C1 TRUE
+calculate
 == a series named by two cells
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:B3
 data D1 "Ost|2024"
 chart-series 1 name==Sheet1!$D$1:$E$1
 data D1 "West|2025"
+calculate
 == a series named by three cells one of them empty
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:B3
 data D1 "Ost||2024"
 chart-series 1 name==Sheet1!$D$1:$F$1
 data F1 2025
+calculate
 == levels changed
 data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
 chart Column A1:D5
 data A4 2030
 data B3 "Neu"
 data C3 1
+calculate
 == levels emptied
 data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
 chart Column A1:D5
 clear A4
 clear B5
+calculate
 == levels filled in
 data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
 chart Column A1:D5
 data A3 2023
 data A5 x
+calculate
 == three levels
 data A1 "|||Nord" "DE|2023|Q1|5" "||Q2|8" "|2024|Q1|6" "FR|2023|Q2|9" "||Q3|7"
 chart Column A1:D6
 data B4 2025
 data A5 IT
 format B2 number=0.0
+calculate
 == levels in rows
 data A1 "|2023||2024|" "|H1|H2|H1|H2" "Nord|5|7|8|6"
 chart Column A1:E3 by=rows
 data D1 2030
 data C2 Neu
+calculate
 == a row hidden
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:C5
 hide 3:3
+calculate
 == a row hidden and shown again
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:C5
 hide 3:4
 data B2 11
 unhide 3:4
+calculate
 == a row hidden before
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 hide 3:3
 chart Column A1:C5
 data B3 77
+calculate
 == a column hidden
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:C5
 hide C:C
+calculate
 == the column of the names hidden
-data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
-chart Column A1:C5
-hide A:A
+data B1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column B1:D5
+hide B:B
+calculate
 == all rows hidden
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:C5 at=F10:M25
 hide 2:5
+calculate
 == the row of the names of the series hidden
-data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
-chart Column A1:C5
-hide 1:1
+data A2 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A2:C6
+hide 2:2
+calculate
 == hidden rows shown by the chart
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:C5
 chart-options hidden=1
 hide 3:3
 data B3 12
+calculate
 == levels with a row hidden
 data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
 chart Column A1:D5
 hide 4:4
+calculate
 == a title of a cell
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 data E1 "Titel"
 chart-title =Sheet1!$E$1
 data E1 "Neuer Titel"
+calculate
 == a title of a number
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 data E1 12.5
-format E1 number="0.00 \""kg\"""
+format E1 number="0.00 ""kg"""
 chart-title =Sheet1!$E$1
 data E1 13.75
+calculate
 == a title of a date and of an empty cell
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
@@ -290,18 +348,21 @@ format E1 number=dd/mm/yyyy
 chart-title =Sheet1!$E$1
 chart-axis x title==Sheet1!$E$2
 data E1 45300
+calculate
 == a title emptied
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 data E1 "Titel"
 chart-title =Sheet1!$E$1
 clear E1
+calculate
 == a title of two cells
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 data E1 "Titel|zwei"
 chart-title =Sheet1!$E$1:$F$1
 data F1 "drei"
+calculate
 == titles of axes of cells
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
@@ -309,12 +370,14 @@ data E1 "Orte|Mengen"
 chart-axis x title==Sheet1!$E$1
 chart-axis y title==Sheet1!$F$1
 data E1 "Städte|Stück"
+calculate
 == a title of an error
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 data E1 "Titel"
 chart-title =Sheet1!$E$1
 set E1 "=NA()"
+calculate
 == values of another sheet
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 sheet Sheet2
@@ -322,148 +385,179 @@ data A1 "x|1" "y|2"
 chart Column A1:B2
 chart-series 1 values==Sheet1!$B$2:$B$3 categories==Sheet1!$A$2:$A$3 name==Sheet1!$B$1
 sheet Sheet1
+activate
 data A2 "Neu|50"
 data B1 "Ost"
+calculate
 == a defined name
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 name Mengen "=Sheet1!$C$2:$C$4"
 chart Column A1:B4
 chart-series 1 values==Sheet1!Mengen
 data C3 33
+calculate
 == a defined name changed to other cells
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 name Mengen "=Sheet1!$C$2:$C$4"
 chart Column A1:B4
 chart-series 1 values==Sheet1!Mengen
 name Mengen "=Sheet1!$B$2:$B$3"
+calculate
 == a defined name that calculates
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
-name Mengen "=OFFSET(Sheet1!$C$2,0,0,COUNT(Sheet1!$C$2:$C$9),1)"
+cells-name Mengen "=OFFSET(Sheet1!$C$2,0,0,COUNT(Sheet1!$C$2:$C$9),1)" "=OFFSET(Sheet1!R2C3,0,0,COUNT(Sheet1!R2C3:R9C3),1)"
 chart Column A1:B4
 chart-series 1 values==Sheet1!Mengen
 data C5 44
+calculate
 == a defined name that calculates an array
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 name Doppelt "=Sheet1!$C$2:$C$4*2"
 chart Column A1:B4
 chart-series 1 values==Sheet1!Doppelt
 data C3 10
+calculate
 == areas apart
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:A5,C1:C5
 data C4 90
+calculate
 == values of areas apart
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
 chart Column A1:B5
 chart-series 1 values==(Sheet1!$B$2:$B$3,Sheet1!$B$5) categories==(Sheet1!$A$2:$A$3,Sheet1!$A$5)
 data B5 90
 data A5 "Q9"
+calculate
 == more cells than the sheet has
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B9
 data B4 60
+calculate
 == whole columns
 data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
 chart Column A1:B4
 chart-series 1 values==Sheet1!$B:$B categories==Sheet1!$A:$A
 data B4 60
+calculate
 == a block of rows and columns
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:B4
 chart-series 1 values==Sheet1!$B$2:$C$4
 data C3 30
+calculate
 == cells of a row
 data A1 "|Q1|Q2|Q3" "Nord|5|7|8" "Süd|3|2|1"
 chart Column A1:D3 by=rows
 data C2 70
 data C1 Neu
+calculate
 == points
 data A1 "x|y" "1|5" "2|8" "4|6"
 chart Scatter A1:B4
 data A3 2.5
 data B4 60
+calculate
 == points of words
 data A1 "x|y" "1|5" "2|8" "4|6"
 chart Scatter A1:B4
 data A3 Wort
+calculate
 == points with an x emptied
 data A1 "x|y" "1|5" "2|8" "4|6"
 chart Scatter A1:B4
 clear A3
+calculate
 == points with all x words
 data A1 "x|y" "1|5" "2|8" "4|6"
 chart Scatter A1:B4
 data A2 a b c
+calculate
 == bubbles
 data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9"
 chart Bubble A1:C4
 data C3 12
 data A3 3
+calculate
 == a pie
 data A1 "|Anteil" "a|5" "b|8" "c|6"
 chart Pie A1:B4
 data B3 1
 data B1 "Teil"
+calculate
 == a stock
 data A1 "Tag|Hoch|Tief|Schluss" "45292|10|5|7" "45293|11|6|8" "45294|12|7|9"
 format A2:A4 number=yyyy-mm-dd
 chart StockHighLowClose A1:D4
 data B3 15
+calculate
 == two charts of the same cells
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 chart Line A1:C3 at=F20:M35
 data C3 55
+calculate
 == a series moved to the second axes
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 chart Column A1:C3
 chart-series 2 kind=Line axis=2
 data C3 55
 data A2 Neu
+calculate
 == a waterfall
 data A1 "Posten|Betrag" "Anfang|100" "Ein|50" "Ende|150"
 chart Waterfall A1:B4 at=F2:M17
 data B1 "Summe"
 data B3 70
+calculate
 == a waterfall with a title of a cell
 data A1 "Posten|Betrag" "Anfang|100" "Ein|50" "Ende|150"
 data E1 "Titel"
 chart Waterfall A1:B4 at=F2:M17
 chart-title =Sheet1!$E$1
 data E1 "Neuer Titel"
+calculate
 == a waterfall named by nothing
 data A1 "Posten|Betrag" "Anfang|100" "Ein|50" "Ende|150"
 chart Waterfall A1:B4 at=F2:M17
 clear B1
+calculate
 == a map
 data A1 "Land|Wert" "Deutschland|10" "Frankreich|20" "Italien|15"
 chart RegionMap A1:B4 at=F2:M17
 data B1 "Menge"
+calculate
 == rows put in
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 newer-edit insert 3:3
 data A3 "Neu|44|45"
+calculate
 == rows put in and left empty
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 newer-edit insert 3:3
+calculate
 == rows deleted
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 newer-edit delete 3:3
+calculate
 == all rows deleted
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4 at=F10:M25
 newer-edit delete 1:4
+calculate
 == a sheet renamed
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 newer-edit rename "Neu hier"
+calculate
 == a sheet copied
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 newer-edit copy
+calculate
 == a sheet with the values deleted
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
 sheet Sheet2
@@ -472,3 +566,387 @@ chart Column A1:B2
 chart-series 1 values==Sheet1!$B$2:$B$3 categories==Sheet1!$A$2:$A$3 name==Sheet1!$B$1
 sheet Sheet1
 newer-edit drop
+calculate
+== the second of the formats at an empty cell
+data A1 "|Nord|Süd" "Q1|5|5" "Q2|6|6" "Q3|7|7" "Q4|8|8"
+format B2 number=0.00
+format B3 number=0%
+format C3 number=0%
+chart Line A1:C5 by=columns
+clear B3
+clear C3
+calculate
+== the second of the formats in a hidden row
+data A1 "|Nord|Süd" "Q1|5|5" "Q2|6|6" "Q3|7|7" "Q4|8|8"
+format B2 number=0.00
+format B3 number=0%
+format C3 number=0%
+format C4 number=#,##0
+chart Line A1:C5 by=columns
+hide 3:3
+calculate
+== the first of the formats in a hidden row
+data A1 "|Nord|Süd" "Q1|5|5" "Q2|6|6" "Q3|7|7" "Q4|8|8"
+format B2 number=0.00
+format B3 number=0%
+format C4 number=#,##0
+chart Line A1:C5 by=columns
+hide 2:2
+calculate
+== formats of areas apart
+data A1 "|Nord" "Q1|5" "Q2|6" "Q3|7" "Q4|8"
+format B2 number=0.00
+format B4 number=0%
+chart Line A1:B5 by=columns
+chart-series 1 values==(Sheet1!$B$2,Sheet1!$B$4:$B$5)
+calculate
+== errors among numbers that name
+data A1 "|Nord" "2020|5" "2021|8" "2022|6" "2023|1"
+chart Column A1:B5
+set A3 "=1/0"
+set A4 "=NA()"
+calculate
+== an error first among numbers that name
+data A1 "|Nord" "2020|5" "2021|8" "2022|6" "2023|1"
+chart Column A1:B5
+set A2 "=1/0"
+calculate
+== empty texts among names
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|1"
+chart Column A1:B5
+set A3 "=REPT(1,0)"
+set A5 "=REPT(1,0)"
+calculate
+== an empty text among numbers that name
+data A1 "|Nord" "2020|5" "2021|8" "2022|6"
+chart Column A1:B4
+set A3 "=REPT(1,0)"
+calculate
+== logical values as names
+data A1 "|Nord" "2020|5" "2021|8" "2022|6"
+chart Column A1:B4
+set A2 TRUE
+set A3 FALSE
+set A4 TRUE
+calculate
+== errors and logical values in levels
+data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
+chart Column A1:D5
+set A4 "=NA()"
+set B3 TRUE
+data B4 0.1
+clear B5
+data A5 7
+calculate
+== empty texts in levels
+data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
+chart Column A1:D5
+set A3 "=REPT(1,0)"
+set B5 "=REPT(1,0)"
+calculate
+== labels of cells with an error
+data A1 "|Nord|Süd|Text" "Q1|5|7|eins" "Q2|8|3|zwei" "Q3|6|9|drei"
+chart Column A1:C4
+chart-labels 1 cells=Sheet1!$D$2:$D$4 value=0
+set D2 "=NA()"
+set D3 TRUE
+set D4 "=REPT(1,0)"
+calculate
+== error bars of errors and words
+data A1 "|Nord|mehr|weniger" "Q1|5|1|0.5" "Q2|8|2|1" "Q3|6|0.5|1.5"
+chart Column A1:B4
+chart-errors-more 1 y own plus=Sheet1!C2:C4 minus=Sheet1!D2:D4
+set C2 "=NA()"
+set C3 "=1/0"
+data D3 Wort
+calculate
+== error bars of a single cell
+data A1 "|Nord|mehr|weniger" "Q1|5|1|0.5" "Q2|8|2|1" "Q3|6|0.5|1.5"
+chart Column A1:B4
+chart-errors-more 1 y own plus=Sheet1!C2 minus=Sheet1!D2
+data C2 0.25
+calculate
+== dates with one empty
+data A1 "|Nord" "45292|5" "45293|8" "45294|6"
+format A2:A4 number=yyyy-mm-dd
+chart Column A1:B4
+clear A2
+calculate
+== a number among dates
+data A1 "|Nord" "45292|5" "45293|8" "45294|6"
+format A2:A4 number=yyyy-mm-dd
+chart Column A1:B4
+format A3 number=0
+calculate
+== dates after a number
+data A1 "|Nord" "45292|5" "45293|8" "45294|6"
+format A2:A4 number=yyyy-mm-dd
+chart Column A1:B4
+format A2 number=0
+calculate
+== a chart of one point
+data A1 "|Nord" "Q1|5" "Q2|8"
+chart Column A1:B3
+chart-series 1 values==Sheet1!$B$2 categories==Sheet1!$A$2
+data B2 7
+format B2 number=0.0
+calculate
+== long numbers as names
+data A1 "|Nord" "x|5" "y|8" "z|6"
+chart Column A1:B4
+data A2 1234567.891
+data A3 0.000012345
+data A4 1E+15
+calculate
+== formats of series on both axes
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+chart-series 2 kind=Line axis=2
+format B2:B4 number=0.0
+format C2:C4 number=0%
+calculate
+== the second series formatted
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+format C2:C4 number=0%
+calculate
+== formats of points
+data A1 "x|y" "1|5" "2|8" "4|6"
+chart Scatter A1:B4 by=columns
+format A2:A4 number=0.0
+format B2:B4 number=0%
+calculate
+== small and large numbers
+data A1 "|Nord" "a|0.09" "b|0.0167" "c|0.001" "d|0.096" "e|0.05" "f|0.25" "g|1000000" "h|100000000000000000000"
+chart Column A1:B9
+data B2 0.01
+set B5 "=1/30"
+set B9 "=10^16"
+set B8 "=10^15+0.5"
+calculate
+== a word in a formatted column of names
+data A1 "|Nord" "2020|5" "2021|8" "2022|6"
+format A2:A4 number=0.0
+chart Column A1:B4
+data A2 a
+calculate
+== points with the x hidden
+data B1 "x|y" "1|5" "2|8" "4|6"
+chart Scatter B1:C4 by=columns
+hide B:B
+calculate
+== points with the x deleted
+data B1 "x|y" "1|5" "2|8" "4|6"
+chart Scatter B1:C4 by=columns
+newer-edit delete B:B
+calculate
+== bubbles with the sizes hidden
+data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9"
+chart Bubble A1:C4 by=columns
+hide C:C
+calculate
+== bubbles with their sizes changed
+data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9" "5|7|2"
+chart Bubble A1:C5 by=columns
+data C3 12
+clear C4
+calculate
+== a title whose cell is deleted
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
+chart Column A1:C3
+data E9 "Titel"
+chart-title =Sheet1!$E$9
+chart-axis x title==Sheet1!$E$9
+newer-edit delete 9:9
+calculate
+== a title of a hidden cell
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
+chart Column A1:C3
+data E9 "Titel"
+chart-title =Sheet1!$E$9
+hide 9:9
+data E9 "Neu"
+calculate
+== labels of cells that are deleted
+data A1 "|Nord|Text" "Q1|5|eins" "Q2|8|zwei" "Q3|6|drei"
+chart Column A1:B4
+chart-labels 1 cells=Sheet1!$C$2:$C$4 value=1
+newer-edit delete C:C
+calculate
+== labels of cells in a hidden row
+data A1 "|Nord|Text" "Q1|5|eins" "Q2|8|zwei" "Q3|6|drei"
+chart Column A1:B4
+chart-labels 1 cells=Sheet1!$C$2:$C$4 value=1
+hide 3:3
+calculate
+== labels of cells in a hidden column
+data A1 "|Nord|Text" "Q1|5|eins" "Q2|8|zwei" "Q3|6|drei"
+chart Column A1:B4
+chart-labels 1 cells=Sheet1!$C$2:$C$4 value=1
+hide C:C
+calculate
+== error bars of cells that are deleted
+data A1 "|Nord|mehr|weniger" "Q1|5|1|0.5" "Q2|8|2|1" "Q3|6|0.5|1.5"
+chart Column A1:B4
+chart-errors-more 1 y own plus=Sheet1!C2:C4 minus=Sheet1!D2:D4
+newer-edit delete C:C
+calculate
+== a label of a cell
+data A1 "|Nord|Text" "Q1|5|eins" "Q2|8|zwei" "Q3|6|drei"
+chart Column A1:B4
+chart-label 1 2 shown=1
+chart-label 1 2 cell=Sheet1!$C$3
+data C3 "anders"
+calculate
+== a label with the text of a cell in it
+data A1 "|Nord|Text" "Q1|5|eins" "Q2|8|zwei" "Q3|6|drei"
+chart Column A1:B4
+chart-label 1 2 shown=1
+chart-label 1 2 field=Sheet1!$C$3
+data C3 "anders"
+calculate
+== all rows of numbers that name hidden
+data A1 "|Nord" "2020|5" "2021|8" "2022|6"
+chart Column A1:B4
+hide 2:4
+calculate
+== all rows of levels hidden
+data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
+chart Column A1:D5
+hide 2:5
+calculate
+== dates around a radar
+data A1 "|Nord" "45292|5" "45293|8" "45294|6"
+format A2:A4 number=yyyy-mm-dd
+chart Radar A1:B4
+data B2 7
+calculate
+== words become dates around a radar
+data A1 "|Nord" "a|5" "b|8" "c|6"
+chart Radar A1:B4
+data A2 45292 45293 45294
+format A2:A4 number=yyyy-mm-dd
+calculate
+== times as names
+data A1 "|Nord" "0.25|5" "0.5|8" "0.75|6"
+format A2:A4 number=h:mm;@
+chart Line A1:B4
+data B2 7
+calculate
+== words become times
+data A1 "|Nord" "a|5" "b|8" "c|6"
+chart Line A1:B4
+data A2 0.25 0.5 0.75
+format A2:A4 number=h:mm;@
+calculate
+== as many rows as columns with dates
+data A1 "Tag|Hoch|Tief|Schluss" "45292|10|5|7" "45293|11|6|8" "45294|12|7|9"
+format A2:A4 number=yyyy-mm-dd
+chart Column A1:D4
+calculate
+== as many rows as columns with words
+data A1 "Tag|Hoch|Tief|Schluss" "Mo|10|5|7" "Di|11|6|8" "Mi|12|7|9"
+chart Column A1:D4
+calculate
+== a stock with as many rows as columns
+data A1 "|Hoch|Tief|Schluss" "Mo|10|5|7" "Di|11|6|8" "Mi|12|7|9"
+chart StockHighLowClose A1:D4
+calculate
+== a stock with more prices than days
+data A1 "Tag|Hoch|Tief|Schluss" "Mo|10|5|7" "Di|11|6|8"
+chart StockHighLowClose A1:D3
+calculate
+== no names by the level
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+chart-names categories=none
+data A3 Neu
+calculate
+== no names of series by the level
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+chart-names series=none
+data B1 Neu
+calculate
+== one of two levels of names
+data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
+chart Column A1:D5
+chart-names categories=0
+data B3 Neu
+calculate
+== the other of two levels of names
+data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
+chart Column A1:D5
+chart-names categories=1
+data A4 2025
+calculate
+== bubbles beneath their names
+data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9" "5|7|2"
+chart Bubble A1:C5
+== bubbles beneath their names in rows
+data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9" "5|7|2"
+chart Bubble A1:C5 by=rows
+== bubbles in rows
+data A1 "1|2|4|5" "5|8|6|7" "3|12|9|4"
+chart Bubble A1:D3
+== bubbles in rows beside their names
+data A1 "x|1|2|4|5" "y|5|8|6|7" "Größe|3|12|9|4"
+chart Bubble A1:E3
+== bubbles beside names of points
+data A1 "|x|y|Größe" "a|1|5|3" "b|2|8|12" "c|4|6|9" "d|5|7|2"
+chart Bubble A1:D5
+== bubbles with an empty corner
+data A1 "|y|Größe" "1|5|3" "2|8|12" "4|6|9" "5|7|2"
+chart Bubble A1:C5
+== bubbles of two series beneath names
+data A1 "x|y|Größe|y2|Größe2" "1|5|3|6|1" "2|8|6|7|2" "4|6|9|8|3" "5|7|2|9|4" "6|7|2|9|4" "7|7|2|9|4"
+chart Bubble A1:E7
+== bubbles of a single column beneath a name
+data A1 "y" "5" "8" "6"
+chart Bubble A1:A4
+== bubbles of two columns beneath names
+data A1 "x|y" "1|5" "2|8" "4|6"
+chart Bubble A1:B4
+== points of a square
+data A1 "x|y|z" "1|5|7" "2|8|3" "4|6|9"
+chart Scatter A1:C4
+== points of a square with an empty corner
+data A1 "|y|z" "1|5|7" "2|8|3"
+chart Scatter A1:C3
+== points of more columns than rows
+data A1 "x|y|z" "1|5|7" "2|8|3"
+chart Scatter A1:C3
+== as many rows as columns with dates above
+data A1 "|45292|45293|45294" "Nord|5|7|2" "Süd|8|3|4" "West|6|9|1"
+format B1:D1 number=yyyy-mm-dd
+chart Column A1:D4
+== as many rows as columns with dates on both sides
+data A1 "|45292|45293|45294" "45292|5|7|2" "45293|8|3|4" "45294|6|9|1"
+format B1:D1 number=yyyy-mm-dd
+format A2:A4 number=yyyy-mm-dd
+chart Column A1:D4
+== more columns than rows with dates
+data A1 "Tag|Hoch|Tief|Schluss" "45292|10|5|7" "45293|11|6|8"
+format A2:A3 number=yyyy-mm-dd
+chart Column A1:D3
+== as many rows as columns with times
+data A1 "Zeit|Hoch|Tief|Schluss" "0.25|10|5|7" "0.5|11|6|8" "0.75|12|7|9"
+format A2:A4 number=h:mm;@
+chart Column A1:D4
+== a title of deleted cells of another sheet
+base Sheet1 Data
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3"
+chart Column A1:C3
+sheet Data
+data A1 "Titel"
+sheet Sheet1
+chart-title =Data!$A$1
+calculate
+sheet Data
+newer-edit drop
+calculate
+== points with words for x deleted
+data A1 "x|y" "a|5" "b|8" "c|6"
+chart Scatter A1:B4
+newer-edit delete A:A
+calculate

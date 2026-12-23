@@ -194,7 +194,7 @@ static class ChartValues
     }
 
     /// <summary>What a defined name stands for, the sheet's own name before the workbook's.</summary>
-    static string? Named(Workbook book, Worksheet sheet, string name)
+    internal static string? Named(Workbook book, Worksheet sheet, string name)
     {
         string? found = null;
         foreach (var defined in book.Names)

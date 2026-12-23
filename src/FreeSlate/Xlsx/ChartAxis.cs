@@ -92,7 +92,7 @@ public sealed partial class ChartAxis
     public ChartText TitleText => new(TitleElement, change => chart.Change(change), Extended ? ExtendedXml.Title : Charts.ChartXml.Title);
 
     /// <summary>The fill and the line of the axis' title.</summary>
-    public ShapeLook TitleLook => new(TitleElement, "spPr", change => chart.Change(change), 9525, Extended ? ExtendedXml.Title : Charts.ChartXml.Title);
+    public ShapeLook TitleLook => new(TitleElement, "spPr", change => chart.Change(change), 9525, Extended ? ExtendedXml.Title : Charts.ChartXml.Title) { Home = chart.Home };
 
     XElement TitleElement() => Element.Element(Element.Name.Namespace + "title") ?? throw new InvalidOperationException("The axis has no title.");
 
@@ -319,7 +319,7 @@ public sealed partial class ChartAxis
     }
 
     /// <summary>The look of the axis' line.</summary>
-    public ShapeLook Look => new(() => Element, "spPr", change => chart.Change(change), 9525, Pieces);
+    public ShapeLook Look => new(() => Element, "spPr", change => chart.Change(change), 9525, Pieces) { Home = chart.Home };
 
     /// <summary>How the letters of the labels look.</summary>
     public ChartText Text => new(() => Element, change => chart.Change(change), Pieces);

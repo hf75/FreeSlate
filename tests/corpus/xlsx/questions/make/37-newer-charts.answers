@@ -2319,7 +2319,7 @@ newer plot <axis id=0><catScaling gapWidth=0/><tickLabels/></axis>
 newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
 newer plot <axis id=2><valScaling max=1 min=0/><units unit=percentage/><tickLabels/></axis>
 newer style 366
-== rows inserted	5A7B6EE922C6
+== rows inserted	26156672AFD6
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled
@@ -2343,7 +2343,7 @@ newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
 newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
 newer <legend align=ctr overlay=0 pos=t/>
 newer style 395
-== rows deleted	0130C57EA674
+== rows deleted	812143217BFD
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled
@@ -2363,7 +2363,7 @@ newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
 newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
 newer <legend align=ctr overlay=0 pos=t/>
 newer style 395
-== all rows deleted	C97B60135346
+== all rows deleted	C87FE8A51104
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: drawing <twoCellAnchor><from><col>5</col><colOff>0</colOff><row>0</row><rowOff>0</rowOff></from><to><col>13</col><colOff>0</colOff><row>11</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
@@ -2395,9 +2395,7 @@ newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
 newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
 newer <legend align=ctr overlay=0 pos=t/>
 newer style 395
-== sheet copied	EB08C7C7903D
-bookview activeTab=1
-bookview firstSheet=1
+== a sheet copied	EB08C7C7903D
 sheet 1 Sheet1
 sheet 2 Sheet1 (2)
 sheet 3 Sheet2
@@ -2465,8 +2463,179 @@ newer <title align=ctr overlay=0 pos=t/>
 newer plot <series layoutId=funnel><tx><txData><f>Sheet1!$B$1</f><v>Betrag</v></txData></tx><dataLabels><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/></series>
 newer plot <axis id=1><catScaling gapWidth=0.06/><tickLabels/></axis>
 newer style 419
-== sheet with a chart deleted	1F6A39AA0063
+== sheet with a chart deleted	DDDF85133752
 sheet 1 Sheet1
-== data on another sheet	8ADF9F336A6B
-refused chart Waterfall Sheet1!A1:B6
-sheet 1 Daten
+== the sheet of the cells dropped	289BE027DF8D
+sheet 1 Sheet2
+Sheet2: drawing <twoCellAnchor><from><col>5</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>13</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet2:   id => .xml
+newer <data id=0><strDim type=cat><lvl ptCount=0/></strDim><numDim type=val><lvl ptCount=0/></numDim></data>
+newer <title align=ctr overlay=0 pos=t><tx><txData><v>Titel</v></txData></tx></title>
+newer plot <series layoutId=waterfall><tx><txData><v>Betrag</v></txData></tx><dataLabels pos=outEnd><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/><layoutPr><subtotals/></layoutPr></series>
+newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
+newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
+newer <legend align=ctr overlay=0 pos=t/>
+newer style 395
+== the column of the values deleted	9935F867D51F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+Sheet1: cell A3 filled
+Sheet1: cell A4 filled
+Sheet1: cell A5 filled
+Sheet1: cell A6 filled
+Sheet1: drawing <twoCellAnchor><from><col>4</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>12</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <title align=ctr overlay=0 pos=t/>
+newer <legend align=ctr overlay=0 pos=t/>
+newer style 395
+== the column of the names deleted	617650C1913F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+Sheet1: cell A3 filled
+Sheet1: cell A4 filled
+Sheet1: cell A5 filled
+Sheet1: cell A6 filled
+Sheet1: drawing <twoCellAnchor><from><col>4</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>12</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <data id=0><strDim type=cat><f>Sheet1!#REF!</f></strDim><numDim type=val><f>Sheet1!$A$2:$A$6</f></numDim></data>
+newer <title align=ctr overlay=0 pos=t/>
+newer plot <series layoutId=waterfall><tx><txData><f>Sheet1!$A$1</f><v>Betrag</v></txData></tx><dataLabels pos=outEnd><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/><layoutPr><subtotals/></layoutPr></series>
+newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
+newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
+newer <legend align=ctr overlay=0 pos=t/>
+newer style 395
+== the second of two columns deleted	57144603A4A8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+Sheet1: cell A5 filled
+Sheet1: cell B5 filled
+Sheet1: drawing <twoCellAnchor><from><col>4</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>12</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
+newer <title align=ctr overlay=0 pos=t/>
+newer plot <series layoutId=waterfall><tx><txData><f>Sheet1!$B$1</f><v>Nord</v></txData></tx><dataLabels pos=outEnd><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/><layoutPr><subtotals/></layoutPr></series>
+newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
+newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
+newer <legend align=ctr overlay=0 pos=t/>
+newer style 395
+== the first of two columns deleted	B14AEDADDAE3
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+Sheet1: cell A5 filled
+Sheet1: cell B5 filled
+Sheet1: drawing <twoCellAnchor><from><col>4</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>12</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$5</f></numDim></data>
+newer <title align=ctr overlay=0 pos=t/>
+newer plot <series formatIdx=1 layoutId=waterfall><tx><txData><f>Sheet1!$B$1</f><v>Süd</v></txData></tx><dataLabels pos=outEnd><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/><layoutPr><subtotals/></layoutPr></series>
+newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
+newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
+newer <legend align=ctr overlay=0 pos=t/>
+newer style 395
+== a column of boxes deleted	6DB4C3C67D2A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+Sheet1: cell A5 filled
+Sheet1: cell B5 filled
+Sheet1: cell A6 filled
+Sheet1: cell B6 filled
+Sheet1: cell A7 filled
+Sheet1: cell B7 filled
+Sheet1: cell A8 filled
+Sheet1: cell B8 filled
+Sheet1: cell A9 filled
+Sheet1: cell B9 filled
+Sheet1: drawing <twoCellAnchor><from><col>4</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>12</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$9</f></strDim><numDim type=val><f>Sheet1!$B$2:$B$9</f></numDim></data>
+newer <title align=ctr overlay=0 pos=t/>
+newer plot <series formatIdx=1 layoutId=boxWhisker><tx><txData><f>Sheet1!$B$1</f><v>Süd</v></txData></tx><dataId val=0/><layoutPr><visibility meanLine=0 meanMarker=1 nonoutliers=0 outliers=1/><statistics quartileMethod=exclusive/></layoutPr></series>
+newer plot <axis id=0><catScaling gapWidth=1/><tickLabels/></axis>
+newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
+newer style 406
+== the values of a Pareto chart deleted	481D12E0B262
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+Sheet1: cell A3 filled
+Sheet1: cell A4 filled
+Sheet1: cell A5 filled
+Sheet1: drawing <twoCellAnchor><from><col>4</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>12</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <title align=ctr overlay=0 pos=t/>
+newer style 366
+== the head of a column deleted	17171BC3DEA7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+Sheet1: cell A5 filled
+Sheet1: cell B5 filled
+Sheet1: drawing <twoCellAnchor><from><col>5</col><colOff>0</colOff><row>0</row><rowOff>0</rowOff></from><to><col>13</col><colOff>0</colOff><row>16</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <data id=0><strDim type=cat><f>Sheet1!$A$1:$A$5</f></strDim><numDim type=val><f>Sheet1!$B$1:$B$5</f></numDim></data>
+newer <title align=ctr overlay=0 pos=t/>
+newer plot <series layoutId=waterfall><tx><txData><f>Sheet1!#REF!</f><v/></txData></tx><dataLabels pos=outEnd><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/><layoutPr><subtotals/></layoutPr></series>
+newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
+newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
+newer <legend align=ctr overlay=0 pos=t/>
+newer style 395
+== a column put between	0E4C11F6C928
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell C1 filled
+Sheet1: cell A2 filled
+Sheet1: cell C2 filled
+Sheet1: cell A3 filled
+Sheet1: cell C3 filled
+Sheet1: cell A4 filled
+Sheet1: cell C4 filled
+Sheet1: cell A5 filled
+Sheet1: cell C5 filled
+Sheet1: cell A6 filled
+Sheet1: cell C6 filled
+Sheet1: drawing <twoCellAnchor><from><col>6</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>14</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.microsoft.com/office/drawing/2014/chartex><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1:   id => .xml
+newer <data id=0><strDim type=cat><f>Sheet1!$A$2:$A$6</f></strDim><numDim type=val><f>Sheet1!$C$2:$C$6</f></numDim></data>
+newer <title align=ctr overlay=0 pos=t/>
+newer plot <series layoutId=waterfall><tx><txData><f>Sheet1!$C$1</f><v>Betrag</v></txData></tx><dataLabels pos=outEnd><visibility categoryName=0 seriesName=0 value=1/></dataLabels><dataId val=0/><layoutPr><subtotals/></layoutPr></series>
+newer plot <axis id=0><catScaling gapWidth=0.5/><tickLabels/></axis>
+newer plot <axis id=1><valScaling/><majorGridlines/><tickLabels/></axis>
+newer <legend align=ctr overlay=0 pos=t/>
+newer style 395

@@ -92,12 +92,12 @@ sealed class ChartSource
         }
         if (categories != null)
         {
-            var value = sheet[first.Item1, first.Item2];
-            found.Kind = levels > 1 ? CategoryKind.Levels : value.Kind == ValueKind.Number ? CategoryKind.Numbers : CategoryKind.Texts;
-            var style = sheet.Style(first.Item1, first.Item2);
+            var cells = ChartCells.Of(home, categories)?.Read(false);
+            var numbers = levels == 1 && cells is { HasText: false };
+            found.Kind = levels > 1 ? CategoryKind.Levels : numbers ? CategoryKind.Numbers : CategoryKind.Texts;
             // Points have a format of their x values only where those are numbers.
-            found.CategoryFormat = value.Kind == ValueKind.Number ? style.NumberFormatCode : ChartMarkup.IsScatter(kind) ? null : "General";
-            found.Dates = found.Kind == CategoryKind.Numbers && style.NumberFormat(sheet.Workbook.Culture).IsDateTime;
+            found.CategoryFormat = numbers ? cells!.FirstFormat : ChartMarkup.IsScatter(kind) ? null : "General";
+            found.Dates = numbers && cells!.AreDates;
         }
         found.ValueFormat = lines.Count > start ? sheet.Style(inRows ? lines[start] : valueRows[0], inRows ? valueColumns[0] : lines[start]).NumberFormatCode : "General";
         var bubbles = kind is ChartKind.Bubble or ChartKind.Bubble3D;
@@ -122,11 +122,11 @@ sealed class ChartSource
             found.Points = (int)Math.Min(range.Count, 1 << 16);
             found.ValueFormat = sheet.Style(range.Row, range.Column).NumberFormatCode;
         }
-        if (first.Categories is { } categories && Cells(home, categories) is var (named, names))
+        if (first.Categories is { } categories && ChartCells.Of(home, categories)?.Read(false) is { } cells)
         {
-            var number = named[names.Row, names.Column].Kind == ValueKind.Number;
-            found.CategoryFormat = number ? named.Style(names.Row, names.Column).NumberFormatCode : "General";
-            found.Dates = number && found.Kind == CategoryKind.Numbers && named.Style(names.Row, names.Column).NumberFormat(named.Workbook.Culture).IsDateTime;
+            var numbers = found.Kind == CategoryKind.Numbers && !cells.HasText;
+            found.CategoryFormat = numbers ? cells.FirstFormat : "General";
+            found.Dates = numbers && cells.AreDates;
         }
         return found;
     }
@@ -161,14 +161,17 @@ sealed class ChartSource
         return areas.Count == 1 ? areas[0] : $"({string.Join(",", areas)})";
     }
 
-    /// <summary>How the categories a reference names are kept: numbers where the first cell holds one, levels where it takes in several lines.</summary>
-    public static CategoryKind KindOf(Worksheet home, string categories, string? values)
+    /// <summary>How the categories a reference names are kept: texts where one of the cells holds one, else numbers; levels where it takes in several lines.</summary>
+    public static CategoryKind KindOf(Worksheet home, string categories) => ChartCells.Of(home, categories) is not { } cells ? CategoryKind.Texts
+        : cells.IsBlock ? CategoryKind.Levels : cells.Read(false).HasText ? CategoryKind.Texts : CategoryKind.Numbers;
+
+    /// <summary>A reference as a chart keeps it whose cells stand in one line, as Excel wants those of names, values, sizes and labels.</summary>
+    public static string Line(Worksheet home, string reference)
     {
-        if (Cells(home, categories) is not var (sheet, range))
-            return CategoryKind.Texts;
-        if (range.LastRow > range.Row && range.LastColumn > range.Column)
-            return CategoryKind.Levels;
-        return sheet[range.Row, range.Column].Kind == ValueKind.Number ? CategoryKind.Numbers : CategoryKind.Texts;
+        var formula = Absolute(home, reference);
+        if (ChartCells.Of(home, formula) is { HasBlock: true })
+            throw new InvalidOperationException("The cells of a name, of values, sizes and labels stand in one row or in one column.");
+        return formula;
     }
 
     /// <summary>Rows and columns of cells as a chart names them: Sheet1!$B$2:$C$5, areas apart in brackets.</summary>

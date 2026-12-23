@@ -1,0 +1,391 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Charts;
+
+namespace FreeSlate.Xlsx;
+
+using static Charts.ChartXml;
+
+// Labels beside what the values themselves say: the texts of cells, lines that lead to them, and those of single points.
+public sealed partial class ChartSeries
+{
+    static readonly XNamespace C15 = ChartExtensions.C15;
+
+    /// <summary>
+    /// The cells whose texts the labels show, one for each point, before what else they say: Sheet1!$D$2:$D$5; null for none.
+    /// A series without labels gets some that show nothing but these.
+    /// </summary>
+    public string? LabelCells
+    {
+        get => !Extended && ChartExtensions.Flag(Element.Element(C + "dLbls"), "showDataLabelsRange") ? ChartExtensions.Find(Element, "datalabelsRange")?.Element(C15 + "f")?.Value : null;
+        set
+        {
+            chart.Classic("labels of cells");
+            var formula = value == null ? null : ChartSource.Line(chart.Sheet, value);
+            if (formula == null && LabelCells == null)
+                return;
+            chart.Change(() =>
+            {
+                ChartExtensions.Remove(Element, "datalabelsRange");
+                if (formula == null)
+                {
+                    var had = Element.Element(C + "dLbls")!;
+                    foreach (var one in had.Elements(C + "dLbl").Where(l => ChartExtensions.Find(l, "xForSave") != null).ToList())
+                        one.Remove();
+                    ChartExtensions.Remove(had, "showDataLabelsRange");
+                    if (!Shown.Any(s => Flag(had, s, true)) && had.Element(C + "dLbl") == null)
+                        had.Remove();
+                    return;
+                }
+                var labels = Element.Element(C + "dLbls");
+                if (labels == null || Flag(labels, "delete", false))
+                {
+                    labels = Label(false);
+                }
+                ChartExtensions.SetLabel(labels, "showDataLabelsRange", true);
+                if (ChartExtensions.Find(labels, "showLeaderLines") == null)
+                    ChartExtensions.SetLabel(labels, "showLeaderLines", false);
+                var range = ChartExtensions.Made(new XElement(C15 + "datalabelsRange", new XElement(C15 + "f", formula)));
+                // It stands behind names that are put aside.
+                if (ChartExtensions.List(Element).Elements(C + "ext").LastOrDefault(e => e.Elements().Any(p => p.Name == C15 + "filteredSeriesTitle" || p.Name == C15 + "filteredCategoryTitle")) is { } aside)
+                    aside.AddAfterSelf(range);
+                else
+                    ChartExtensions.List(Element).AddFirst(range);
+            }, true);
+        }
+    }
+
+    /// <summary>What labels can show of a point, as the file names it.</summary>
+    static readonly string[] Shown = ["showVal", "showCatName", "showSerName", "showPercent", "showBubbleSize"];
+
+    /// <summary>Gives the series labels, made anew: of its values, or of nothing for now.</summary>
+    XElement Label(bool values)
+    {
+        var made = ChartMarkup.Parse(ChartMarkup.Labels);
+        if (!values)
+            Set(made, "showVal", false, ChartXml.Labels);
+        Put(Element, made, Series);
+        // The lines to labels drawn away from their slices are those of the series now.
+        if (Group.Element(C + "dLbls") is { } common && common.Element(C + "showLeaderLines") != null)
+            Set(common, "showLeaderLines", false, ChartXml.Labels);
+        return made;
+    }
+
+    /// <summary>The labels of the series for those of one point: made to show nothing, where the series has none.</summary>
+    internal XElement LabelsOfPoints()
+    {
+        if (Element.Element(C + "dLbls") is { } had && !Flag(had, "delete", false))
+            return had;
+        var made = Label(false);
+        made.Elements(C + "showLeaderLines").Remove();
+        SetLeaders(made, true);
+        return made;
+    }
+
+    bool OfPie => Group.Name.LocalName is "pieChart" or "pie3DChart" or "ofPieChart" or "doughnutChart";
+
+    /// <summary>Whether a line leads from a point to a label that was moved away from it, or that a pie has no room for beside its slice.</summary>
+    public bool LeaderLines
+    {
+        get => !Extended && Element.Element(C + "dLbls") is { } labels && (OfPie ? Flag(labels, "showLeaderLines", false) : ChartExtensions.Flag(labels, "showLeaderLines"));
+        set
+        {
+            chart.Classic("lines to its labels");
+            var labels = Element.Element(C + "dLbls") ?? throw new InvalidOperationException("The series has no labels.");
+            chart.Change(() => SetLeaders(labels, value));
+        }
+    }
+
+    void SetLeaders(XElement labels, bool shown)
+    {
+        var look = ChartMarkup.Parse(ChartMarkup.Gridlines("leaderLines", 35));
+        if (OfPie)
+        {
+            Set(labels, "showLeaderLines", shown, ChartXml.Labels);
+            if (!shown)
+                labels.Elements(C + "leaderLines").Remove();
+            else if (labels.Element(C + "leaderLines") == null)
+                Put(labels, look, ChartXml.Labels);
+            return;
+        }
+        ChartExtensions.SetLabel(labels, "showLeaderLines", shown);
+        if (!shown)
+            ChartExtensions.Remove(labels, "leaderLines");
+        else if (ChartExtensions.Find(labels, "leaderLines") == null)
+            ChartExtensions.PutLabel(labels, new XElement(C15 + "leaderLines", look.Elements()));
+    }
+
+    /// <summary>The look of the lines to the labels.</summary>
+    public ShapeLook LeaderLineLook => new(() => Element.Element(C + "dLbls") is { } labels && (OfPie ? labels.Element(C + "leaderLines") : ChartExtensions.Find(labels, "leaderLines")) is { } lines ? lines
+        : throw new InvalidOperationException("No lines lead to the labels of the series."), "spPr", c => chart.Change(c), 9525, ["spPr"]) { Home = chart.Home };
+
+    static DataLabels ReadLabels(XElement labels) => new()
+    {
+        Value = Flag(labels, "showVal", true), Category = Flag(labels, "showCatName", true), Series = Flag(labels, "showSerName", true), Percent = Flag(labels, "showPercent", true),
+        BubbleSize = Flag(labels, "showBubbleSize", true), LegendKey = Flag(labels, "showLegendKey", true), Separator = labels.Element(C + "separator")?.Value,
+        Position = (DataLabelPosition)Math.Max(0, Array.IndexOf(Places, Val(labels, "dLblPos"))),
+        NumberFormat = labels.Element(C + "numFmt") is { } format && !Editing.SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null,
+    };
+
+    static bool Says(DataLabels labels) => labels.Value || labels.Category || labels.Series || labels.Percent || labels.BubbleSize;
+
+    static void WriteLabels(XElement made, DataLabels labels, string[] order)
+    {
+        made.Elements(C + "delete").Remove();
+        if (labels.NumberFormat is { } code)
+            Put(made, new XElement(C + "numFmt", new XAttribute("formatCode", code), new XAttribute("sourceLinked", "0")), order);
+        else
+            made.Elements(C + "numFmt").Remove();
+        Set(made, "dLblPos", labels.Position == DataLabelPosition.Automatic ? null : Places[(int)labels.Position], order);
+        foreach (var (name, shown) in new[] { ("showLegendKey", labels.LegendKey), ("showVal", labels.Value), ("showCatName", labels.Category), ("showSerName", labels.Series), ("showPercent", labels.Percent), ("showBubbleSize", labels.BubbleSize) })
+            Set(made, name, shown, order);
+        made.Elements(C + "separator").Remove();
+        if (labels.Separator is { } between)
+            Put(made, new XElement(C + "separator", between), order);
+    }
+
+    void CheckLabels(DataLabels labels)
+    {
+        if (Array.IndexOf(Allowed(Group), labels.Position) < 0)
+            throw new InvalidOperationException($"The labels of a chart of the kind {Kind} cannot stand there.");
+    }
+
+    // --- The label of one point -----------------------------------------------------------------------------------------
+
+    /// <summary>The order the pieces of the label of one point stand in.</summary>
+    static readonly string[] OnePieces = ["idx", "delete", "layout", "tx", "numFmt", "spPr", "txPr", "dLblPos", "showLegendKey", "showVal", "showCatName", "showSerName", "showPercent", "showBubbleSize", "separator", "extLst"];
+
+    /// <summary>The label of a point where it has one of its own: not one Excel writes out for older versions.</summary>
+    XElement? OneLabel(int index) => Element.Element(C + "dLbls")?.Elements(C + "dLbl").FirstOrDefault(l => Number(l, "idx") == index && ChartExtensions.Find(l, "xForSave") == null);
+
+    XElement MakeLabel(int index)
+    {
+        if (OneLabel(index) is { } had && !Flag(had, "delete", false))
+            return had;
+        var labels = LabelsOfPoints();
+        labels.Elements(C + "dLbl").Where(l => Number(l, "idx") == index).ToList().ForEach(l => l.Remove());
+        var made = new XElement(C + "dLbl", new XElement(C + "idx", new XAttribute("val", index.ToString(CultureInfo.InvariantCulture))));
+        foreach (var piece in labels.Elements().Where(e => e.Name.LocalName is "numFmt" or "dLblPos" or "showLegendKey" or "showVal" or "showCatName" or "showSerName" or "showPercent" or "showBubbleSize" or "separator"))
+            made.Add(new XElement(piece));
+        if (labels.Elements(C + "dLbl").LastOrDefault(l => Number(l, "idx") < index) is { } before)
+            before.AddAfterSelf(made);
+        else
+            labels.AddFirst(made);
+        return made;
+    }
+
+    /// <summary>A label with the looks of all, for one that gets a look of its own.</summary>
+    XElement LookedLabel(int index)
+    {
+        var made = MakeLabel(index);
+        foreach (var name in new[] { "spPr", "txPr" })
+        {
+            if (made.Element(C + name) == null && Element.Element(C + "dLbls")!.Element(C + name) is { } usual)
+                Put(made, new XElement(usual), OnePieces);
+        }
+        return made;
+    }
+
+    internal DataLabels? LabelOf(int index)
+    {
+        if (Extended)
+            return Labels;
+        return OneLabel(index) is not { } one ? Labels : Flag(one, "delete", false) ? null : ReadLabels(one) is var said && (Says(said) || one.Element(C + "tx") != null) ? said : null;
+    }
+
+    internal void LabelOf(int index, DataLabels? value)
+    {
+        chart.Classic("labels of single points");
+        if (value != null)
+            CheckLabels(value);
+        chart.Change(() =>
+        {
+            if (value is { } asked && Says(asked))
+            {
+                WriteLabels(MakeLabel(index), asked, OnePieces);
+                return;
+            }
+            var labels = Element.Element(C + "dLbls");
+            if (labels == null)
+                return;
+            labels.Elements(C + "dLbl").Where(l => Number(l, "idx") == index).ToList().ForEach(l => l.Remove());
+            if (Labels == null && LabelCells == null)
+            {
+                // The last of them leaves none behind.
+                if (labels.Element(C + "dLbl") == null)
+                    labels.Remove();
+                return;
+            }
+            var gone = new XElement(C + "dLbl", new XElement(C + "idx", new XAttribute("val", index.ToString(CultureInfo.InvariantCulture))), new XElement(C + "delete", new XAttribute("val", "1")));
+            if (labels.Elements(C + "dLbl").LastOrDefault(l => Number(l, "idx") < index) is { } before)
+                before.AddAfterSelf(gone);
+            else
+                labels.AddFirst(gone);
+        }, LabelCells != null);
+    }
+
+    internal string? CaptionOf(int index)
+    {
+        if (Extended || OneLabel(index)?.Element(C + "tx") is not { } text)
+            return null;
+        return text.Element(C + "rich") is { } rich ? string.Join("\n", rich.Elements(A + "p").Select(p => string.Concat(p.Elements().Select(e => e.Name.LocalName == "br" ? "\n" : e.Element(A + "t")?.Value ?? ""))))
+            : ChartCaches.FormulaOf(text) is { } cell && Painting.ChartValues.Shown(chart.Sheet, cell) is { } shown ? shown : text.Descendants(C + "v").FirstOrDefault()?.Value;
+    }
+
+    internal string? CaptionFormulaOf(int index) => !Extended && ChartCaches.FormulaOf(OneLabel(index)?.Element(C + "tx")) is { } cell ? "=" + cell : null;
+
+    internal void CaptionOf(int index, string? text, string? formula)
+    {
+        chart.Classic("labels of single points");
+        var cell = formula == null ? null : ChartSource.Line(chart.Sheet, formula);
+        chart.Change(() =>
+        {
+            if (text == null && cell == null)
+            {
+                OneLabel(index)?.Elements(C + "tx").Remove();
+                return;
+            }
+            var label = MakeLabel(index);
+            // A label nobody asked to show anything shows its text for the value.
+            if (!Shown.Any(s => Flag(label, s, true)))
+                Set(label, "showVal", true, OnePieces);
+            if (cell != null)
+                Put(label, new XElement(C + "tx", new XElement(C + "strRef", new XElement(C + "f", cell))), OnePieces);
+            else
+            {
+                var had = label.Element(C + "tx")?.Element(C + "rich");
+                var body = had?.Element(A + "bodyPr") ?? label.Element(C + "txPr")?.Element(A + "bodyPr") ?? new XElement(A + "bodyPr");
+                var look = had?.Element(A + "p")?.Element(A + "pPr") ?? label.Element(C + "txPr")?.Element(A + "p")?.Element(A + "pPr");
+                var letters = had?.Descendants(A + "rPr").FirstOrDefault() ?? new XElement(A + "rPr", new XAttribute("lang", "en-US"));
+                Put(label, new XElement(C + "tx", new XElement(C + "rich", new XElement(body), new XElement(A + "lstStyle"), text!.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')
+                    .Select(line => new XElement(A + "p", look == null ? null : new XElement(look), line.Length > 0 ? new XElement(A + "r", new XElement(letters), new XElement(A + "t", line)) : null)))), OnePieces);
+            }
+            ChartExtensions.SetLabel(label, "showDataLabelsRange", false);
+        }, true);
+    }
+
+    internal ChartText LabelTextOf(int index) => new(() => OneLabel(index) ?? LabelElement, c => chart.Change(() =>
+    {
+        LookedLabel(index);
+        c();
+    }), OnePieces);
+
+    internal ShapeLook LabelLookOf(int index) => new(() => OneLabel(index) ?? LabelElement, "spPr", c => chart.Change(() =>
+    {
+        LookedLabel(index);
+        c();
+    }), 9525, OnePieces) { Home = chart.Home };
+}
+
+public sealed partial class ChartPoint
+{
+    /// <summary>What the label of the point says: something of its own, or what those of the series do. Null for a point without a label.</summary>
+    public DataLabels? Label { get => series.LabelOf(Index); set => series.LabelOf(Index, value); }
+
+    /// <summary>A text of its own the label of the point shows in place of its values, lines apart by line breaks; null for none.</summary>
+    public string? Caption { get => series.CaptionOf(Index); set => series.CaptionOf(Index, value, null); }
+
+    /// <summary>The cell whose text the label of the point shows: =Sheet1!$A$1; null for none.</summary>
+    public string? CaptionFormula { get => series.CaptionFormulaOf(Index); set => series.CaptionOf(Index, null, value); }
+
+    /// <summary>How the letters of the point's label look.</summary>
+    public ChartText LabelText => series.LabelTextOf(Index);
+
+    public ShapeLook LabelLook => series.LabelLookOf(Index);
+
+    // --- The sign at the point ------------------------------------------------------------------------------------------
+
+    /// <summary>The marker of the point, made with the look of the series' own.</summary>
+    XElement MarkerMade()
+    {
+        var made = Made(false);
+        if (made.Element(C + "marker") is { } marker && marker.Element(C + "spPr") != null)
+            return marker;
+        var look = series.Element.Element(C + "marker")?.Element(C + "spPr") is { } usual ? new XElement(usual) : ChartMarkup.Parse(ChartMarkup.MarkerLook(series.Index));
+        marker = new XElement(C + "marker", new XElement(C + "symbol", new XAttribute("val", "circle")), new XElement(C + "size", new XAttribute("val", "5")), look);
+        Put(made, marker, Point);
+        return marker;
+    }
+
+    XElement? MarkerOwn => Own?.Element(C + "marker") ?? series.Element.Element(C + "marker");
+
+    /// <summary>The sign at the point of a line.</summary>
+    public MarkerSymbol Marker
+    {
+        get => series.Extended ? MarkerSymbol.None : ChartSeries.SymbolOf(MarkerOwn);
+        set
+        {
+            if (!series.Drawn || series.Extended)
+                throw new InvalidOperationException("Only the points of a line have markers.");
+            chart.Change(() =>
+            {
+                if (value == MarkerSymbol.None)
+                {
+                    Put(Made(false), new XElement(C + "marker", new XElement(C + "symbol", new XAttribute("val", "none"))), Point);
+                    return;
+                }
+                var marker = MarkerMade();
+                if (value == MarkerSymbol.Automatic)
+                    marker.Elements(C + "symbol").Remove();
+                else
+                    Set(marker, "symbol", value.ToString().ToLowerInvariant(), ChartXml.Marker);
+                if (series.Element.Parent?.Name.LocalName == "lineChart")
+                    Set(series.Element.Parent, "marker", true, Group);
+            });
+        }
+    }
+
+    /// <summary>The size of the point's marker in points, 2 to 72.</summary>
+    public int MarkerSize
+    {
+        get => (int)(Number(MarkerOwn, "size") ?? 5);
+        set
+        {
+            if (value is < 2 or > 72)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "A marker is 2 to 72 points large.");
+            if (Marker == MarkerSymbol.None)
+                throw new InvalidOperationException("The point has no marker.");
+            var symbol = Val(MarkerOwn, "symbol");
+            chart.Change(() =>
+            {
+                var own = Own?.Element(C + "marker") != null;
+                var marker = MarkerMade();
+                if (!own)
+                    Set(marker, "symbol", symbol, ChartXml.Marker);
+                Set(marker, "size", value.ToString(CultureInfo.InvariantCulture), ChartXml.Marker);
+            });
+        }
+    }
+
+    /// <summary>The fill and the line of the point's marker.</summary>
+    public ShapeLook MarkerLook => new(() => MarkerOwn ?? throw new InvalidOperationException("The point has no marker."), "spPr", c => chart.Change(() =>
+    {
+        MarkerMade();
+        c();
+    }), 9525, ChartXml.Marker) { Home = chart.Home };
+
+    /// <summary>Whether the point of a pie with a second plot stands in that one. The points are chosen one by one then (<see cref="PieSplitKind.Chosen"/>).</summary>
+    public bool InSecondPlot
+    {
+        get => series.Element.Parent is { Name.LocalName: "ofPieChart" } group && Val(group, "splitType") == "cust" && (group.Element(C + "custSplit")?.Elements(C + "secondPiePt").Any(p => (string?)p.Attribute("val") == Index.ToString(CultureInfo.InvariantCulture)) ?? false);
+        set
+        {
+            if (series.Extended || series.Element.Parent is not { Name.LocalName: "ofPieChart" } group)
+                throw new InvalidOperationException("Only a pie with a second plot has points in it.");
+            chart.Change(() =>
+            {
+                Set(group, "splitType", "cust", Group);
+                Set(group, "splitPos", null, Group);
+                var chosen = Editing.SheetSections.Child(group, "custSplit", Group);
+                chosen.Elements(C + "secondPiePt").Where(p => (string?)p.Attribute("val") == Index.ToString(CultureInfo.InvariantCulture)).Remove();
+                if (!value)
+                    return;
+                var made = new XElement(C + "secondPiePt", new XAttribute("val", Index.ToString(CultureInfo.InvariantCulture)));
+                if (chosen.Elements(C + "secondPiePt").LastOrDefault(p => Editing.SheetSections.Number(p, "val") < Index) is { } before)
+                    before.AddAfterSelf(made);
+                else
+                    chosen.AddFirst(made);
+            });
+        }
+    }
+}
