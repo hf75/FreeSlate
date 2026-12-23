@@ -469,9 +469,14 @@ static partial class Functions
                     if (Moves(reference))
                         moving.Add(reference);
                     break;
-                case BinaryNode binary:
-                    Collect(binary.Left);
-                    Collect(binary.Right);
+                case BinaryNode:
+                    // Down the left side without calling itself: a sum of a thousand terms is a thousand operators deep.
+                    var rights = new Stack<Node>();
+                    for (; node is BinaryNode binary; node = binary.Left)
+                        rights.Push(binary.Right);
+                    Collect(node);
+                    while (rights.TryPop(out var right))
+                        Collect(right);
                     break;
                 case UnaryNode unary:
                     Collect(unary.Operand);
@@ -545,12 +550,19 @@ static partial class Functions
                         (at.Row1, at.Column1, at.Row2, at.Column2) = (cells.Row, cells.Column, cells.LastRow, cells.LastColumn);
                         return at;
                     }
-                case BinaryNode binary:
+                case BinaryNode:
                     {
-                        var left = Copy(binary.Left, outside, moved, ref index);
-                        var right = Copy(binary.Right, outside, moved, ref index);
-                        return ReferenceEquals(left, binary.Left) && ReferenceEquals(right, binary.Right)
-                            ? binary : new BinaryNode(binary.Op, left, right, binary.OpSpace) { Space = binary.Space };
+                        var links = new Stack<BinaryNode>();
+                        for (; node is BinaryNode link; node = link.Left)
+                            links.Push(link);
+                        var left = Copy(node, outside, moved, ref index);
+                        while (links.TryPop(out var binary))
+                        {
+                            var right = Copy(binary.Right, outside, moved, ref index);
+                            left = ReferenceEquals(left, binary.Left) && ReferenceEquals(right, binary.Right)
+                                ? binary : new BinaryNode(binary.Op, left, right, binary.OpSpace) { Space = binary.Space };
+                        }
+                        return left;
                     }
                 case UnaryNode unary:
                     {

@@ -126,7 +126,7 @@ public readonly record struct CellRef(int Row, int Column) : IComparable<CellRef
 /// A rectangle of cells: its first and last row and column, counted from zero and both included; written as Excel
 /// writes it, "B3:D7", whole columns as "B:D" and whole rows as "3:7".
 /// </summary>
-public readonly record struct RangeRef(int Row, int Column, int LastRow, int LastColumn)
+public readonly partial record struct RangeRef(int Row, int Column, int LastRow, int LastColumn)
 {
     public RangeRef(CellRef cell) : this(cell.Row, cell.Column, cell.Row, cell.Column) { }
 

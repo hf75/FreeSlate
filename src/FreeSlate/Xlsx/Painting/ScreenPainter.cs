@@ -30,15 +30,15 @@ sealed class ScreenPainter : SheetPainter
     /// The cells of rows and columns, the first of them beginning at a pixel of the window; <paramref name="keeps"/> is
     /// what keeps the pictures the items name.
     /// </summary>
-    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, out object? keeps)
+    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, List<SceneItem> corners, out object? keeps)
     {
         var painter = new ScreenPainter(device, paint, colors, rows, columns, left - 1, top - 1);
-        painter.PaintCells(gridlines);
+        painter.PaintCells(gridlines, corners);
         keeps = painter.keeps;
         return painter.items;
     }
 
-    void PaintCells(bool gridlines)
+    void PaintCells(bool gridlines, List<SceneItem> corners)
     {
         Merges();
         Fills();
@@ -47,7 +47,11 @@ sealed class ScreenPainter : SheetPainter
         items = [];
         Marks();
         Sparklines();
+        // The marks in the cells' corners lie under their texts and borders (measured).
+        items.AddRange(corners);
         Texts();
+        for (var i = 0; i < rows.Length; i++)
+            Screen.RowGaps[rows[i]] = RowGap(i);
         var texts = items;
         items = under;
         var borders = Borders();
@@ -261,6 +265,8 @@ sealed class ScreenPainter : SheetPainter
     protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
 
     protected override int LeastGap => Screen.LeastGap;
+
+    protected override int Foot(int row) => Screen.Foot(row);
 
     protected override int Raised(int pixels) => pixels / 2;
 
