@@ -14,9 +14,13 @@ public sealed partial class Culture
 }
 
 /// <summary>The names a language writes dates with.</summary>
-sealed class DateNames(string[] months, string[] shortMonths, string[] days, string[] shortDays, string am = "AM", string pm = "PM")
+sealed class DateNames(string[] months, string[] shortMonths, string[] days, string[] shortDays, string am = "AM", string pm = "PM",
+    string[]? monthsOfDay = null, string[]? shortMonthsOfDay = null)
 {
     public readonly string[] Months = months, ShortMonths = shortMonths;
+
+    /// <summary>The months' names beside a day, where the language has another form for them: "15 января", not "январь".</summary>
+    public readonly string[] MonthsOfDay = monthsOfDay ?? months, ShortMonthsOfDay = shortMonthsOfDay ?? shortMonths;
 
     /// <summary>The days of the week from Sunday on.</summary>
     public readonly string[] Days = days, ShortDays = shortDays;
@@ -44,8 +48,8 @@ sealed class FormatWords
 {
     public DateNames Names = DateNames.English;
 
-    /// <summary>What a date code's slash shows.</summary>
-    public string DateSeparator = "/";
+    /// <summary>What a date code's slash shows, and what a colon shows.</summary>
+    public string DateSeparator = "/", TimeSeparator = ":";
 
     /// <summary>The system's long date and time, in the notation of files: what [$-F800] and [$-F400] show.</summary>
     public string LongDate = "dddd, mmmm d, yyyy", LongTime = "h:mm:ss AM/PM";
@@ -151,7 +155,7 @@ sealed class FormatWords
                      (44, "_-* #,##0.00 $_-;-* #,##0.00 $_-;_-* \"-\"?? $_-;_-@_-"),
                  })
             words.BuiltIn[id] = code;
-        words.Notation = new Notation(',', '.', '.', "Standard", ["Schwarz", "Weiß", "Rot", "Grün", "Blau", "Gelb", "Magenta", "Zyan"], "Farbe",
+        words.Notation = new Notation(',', '.', ".", "Standard", ["Schwarz", "Weiß", "Rot", "Grün", "Blau", "Gelb", "Magenta", "Zyan"], "Farbe",
             year: 'j', month: 'm', day: 't', hour: 'h', minute: 'm', second: 's', monthIsUpper: true, currency: culture.CurrencySymbol);
         return words;
     }

@@ -94,6 +94,9 @@ public sealed partial class Culture
         return name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? DeDE : EnUS;
     }
 
+    /// <summary>Whether a character is a blank a language groups thousands by: the plain one, the one that does not break, its narrow form.</summary>
+    internal static bool IsBlank(char c) => c is ' ' or '\u00A0' or '\u202F';
+
     readonly CompareInfo compare;
 
     public override string ToString() => Name;

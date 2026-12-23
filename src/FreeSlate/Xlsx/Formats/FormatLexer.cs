@@ -86,7 +86,7 @@ static class FormatLexer
                 default:
                     if (c == notation.Decimal)
                         tokens.Add(new FormatToken { Kind = TokenKind.Point, Text = c.ToString(), Raw = c.ToString() });
-                    else if (c == notation.Group)
+                    else if (c == notation.Group || notation.BlankGroups && Culture.IsBlank(c) && Groups(code, i, tokens))
                         tokens.Add(new FormatToken { Kind = TokenKind.Comma, Text = c.ToString(), Raw = c.ToString() });
                     else if (notation.Currency.Length > 0 && string.CompareOrdinal(code, i, notation.Currency, 0, notation.Currency.Length) == 0)
                     {
@@ -95,7 +95,7 @@ static class FormatLexer
                         i += notation.Currency.Length;
                         continue;
                     }
-                    else if (char.IsAsciiLetter(c))
+                    else if (char.IsAsciiLetter(c) || c > 0x7F && (notation.IsDateLetter(c) || code.AsSpan(i).StartsWith(notation.General, StringComparison.OrdinalIgnoreCase)))
                     {
                         var taken = Letters(code, i, tokens, notation);
                         if (taken == 0)
@@ -116,6 +116,22 @@ static class FormatLexer
             i++;
         }
         return sections.ToArray();
+    }
+
+    /// <summary>
+    /// Whether a blank typed in a notation that groups thousands by a blank that does not break stands for that one:
+    /// right behind a place for a digit, with another place behind it, the end of the section or a text in quotes
+    /// ("# ##0", and "0 " or "0 \"k€\"", which divide by a thousand); before anything else it is a blank ("# ##0,00 €").
+    /// After Microsoft's French and Portuguese articles on TEXT; not measured.
+    /// </summary>
+    static bool Groups(string code, int at, List<FormatToken> tokens)
+    {
+        if (tokens.Count == 0 || !tokens[^1].IsDigit && tokens[^1].Kind != TokenKind.Comma)
+            return false;
+        var next = at + 1;
+        while (next < code.Length && Culture.IsBlank(code[next]))
+            next++;
+        return next == code.Length || code[next] is '0' or '#' or '?' or ';' or '"';
     }
 
     /// <summary>Reads what begins with a letter: a word, a date token, or a letter that shows as it is. The count of characters taken; 0 where Excel refuses the letter.</summary>
@@ -219,11 +235,11 @@ static class FormatLexer
             return true;
         }
         var first = char.ToLowerInvariant(content[0]);
-        if (first is 'h' or 'm' or 's' && content.All(c => char.ToLowerInvariant(c) == first))
+        if ((first == notation.Hour || first == notation.Minute || first == notation.Second) && content.All(c => char.ToLowerInvariant(c) == first))
         {
             tokens.Add(new FormatToken
             {
-                Kind = first == 'h' ? TokenKind.ElapsedHours : first == 'm' ? TokenKind.ElapsedMinutes : TokenKind.ElapsedSeconds,
+                Kind = first == notation.Hour ? TokenKind.ElapsedHours : first == notation.Minute ? TokenKind.ElapsedMinutes : TokenKind.ElapsedSeconds,
                 Count = content.Length, Raw = raw,
             });
             return true;
@@ -455,10 +471,13 @@ static class FormatLexer
                         others++;
                         break;
                     }
-                    result.Add(Separator(token, notation));
+                    result.Add(Separator(token, tokens, result, ref i, notation));
                     break;
                 case TokenKind.Comma or TokenKind.Slash:
-                    result.Add(Separator(token, notation));
+                    result.Add(Separator(token, tokens, result, ref i, notation));
+                    break;
+                case TokenKind.Literal when token.Raw.Length == 1 && (token.Raw[0] == ':' || elapsed + others > 0 && (token.Raw[0] == notation.DateSeparator || token.Raw[0] == notation.TimeSeparator)):
+                    result.Add(Separator(token, tokens, result, ref i, notation));
                     break;
                 case TokenKind.Zero or TokenKind.Hash or TokenKind.Question:
                     return false;
@@ -525,9 +544,24 @@ static class FormatLexer
         };
     }
 
-    /// <summary>A point, comma or slash of a date code: the date separator where it is the notation's character for it, else itself.</summary>
-    static FormatToken Separator(FormatToken token, Notation notation) =>
-        token.Raw[0] == notation.DateSeparator ? token with { Kind = TokenKind.DateSeparator } : token with { Kind = TokenKind.Literal, Text = token.Raw };
+    /// <summary>
+    /// A sign of a date code that may stand for one of the separators: a colon, and between two parts of a time the
+    /// notation's own sign for it, is the time separator, the notation's sign for the date separator is that one
+    /// (with the blank behind it where the notation has one there), and any other shows as it is.
+    /// </summary>
+    static FormatToken Separator(FormatToken token, List<FormatToken> tokens, List<FormatToken> before, ref int i, Notation notation)
+    {
+        var sign = token.Raw[0];
+        if (sign == ':' || sign == notation.TimeSeparator && before.Count > 0 && IsTime(before[^1].Kind) && i + 1 < tokens.Count && IsTime(tokens[i + 1].Kind))
+            return token with { Kind = TokenKind.TimeSeparator };
+        if (sign != notation.DateSeparator)
+            return token with { Kind = TokenKind.Literal, Text = token.Raw };
+        if (notation.DateBetween.Length > 1 && i + 1 < tokens.Count && tokens[i + 1].Raw.Length == 1 && Culture.IsBlank(tokens[i + 1].Raw[0]))
+            i++;
+        return token with { Kind = TokenKind.DateSeparator };
+
+        static bool IsTime(TokenKind kind) => kind is TokenKind.Hour or TokenKind.Minute or TokenKind.Second or TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds;
+    }
 
     static bool FinishNumber(FormatSection section, List<FormatToken> tokens, Notation notation)
     {

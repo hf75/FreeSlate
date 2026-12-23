@@ -557,6 +557,9 @@ struct FormatWriter(Culture culture)
                 case TokenKind.DateSeparator:
                     text.Append(words.DateSeparator);
                     break;
+                case TokenKind.TimeSeparator:
+                    text.Append(words.TimeSeparator);
+                    break;
                 default:
                     Common(token);
                     break;

@@ -48,6 +48,8 @@ enum TokenKind : byte
     Buddhist,
     /// <summary>What a date code's slash shows: the date separator of the user's country.</summary>
     DateSeparator,
+    /// <summary>What a date code's colon shows: the time separator of the user's country.</summary>
+    TimeSeparator,
     /// <summary>m before the rule has said whether it is a month or minutes.</summary>
     MonthOrMinute,
 }
@@ -222,13 +224,24 @@ sealed class FormatSection
 /// A notation format codes are written in: that of files (English) or that of a user's language, which has its own
 /// letters for days and years, its own separators and its own words ("TT.MM.JJJJ", "#.##0,00", "Standard", "[Rot]").
 /// </summary>
-sealed class Notation(char decimalSeparator, char groupSeparator, char dateSeparator, string general, string[] colors, string colorWord,
-    char year, char month, char day, char hour, char minute, char second, bool monthIsUpper, string currency)
+sealed class Notation(char decimalSeparator, char groupSeparator, string dateSeparator, string general, string[] colors, string colorWord,
+    char year, char month, char day, char hour, char minute, char second, bool monthIsUpper, string currency, string timeSeparator = ":")
 {
     public readonly char Decimal = decimalSeparator, Group = groupSeparator;
 
-    /// <summary>The character a date code writes for the date separator.</summary>
-    public readonly char DateSeparator = dateSeparator;
+    /// <summary>
+    /// Whether thousands are grouped by a blank that does not break: users type the one of their keyboard, which counts
+    /// for it where it can (see <see cref="FormatLexer"/>).
+    /// </summary>
+    public readonly bool BlankGroups = Culture.IsBlank(groupSeparator);
+
+    /// <summary>The character a date code writes for the date separator, and the whole of it: ". " in Slovak.</summary>
+    public readonly char DateSeparator = dateSeparator[0];
+
+    public readonly string DateBetween = dateSeparator;
+
+    /// <summary>What a time code writes between hours and minutes.</summary>
+    public readonly char TimeSeparator = timeSeparator[0];
 
     public readonly string General = general;
 
@@ -241,6 +254,13 @@ sealed class Notation(char decimalSeparator, char groupSeparator, char dateSepar
     /// <summary>The letters of the date tokens, in lower case.</summary>
     public readonly char Year = year, Month = month, Day = day, Hour = hour, Minute = minute, Second = second;
 
+    /// <summary>Whether a character is a letter of the notation's dates, in either case.</summary>
+    public bool IsDateLetter(char c)
+    {
+        c = char.ToLowerInvariant(c);
+        return c == Year || c == Month || c == Day || c == Hour || c == Minute || c == Second;
+    }
+
     /// <summary>Whether a capital letter is the month and the small one minutes (German M and m); where not, the letter's place decides.</summary>
     public readonly bool MonthIsUpper = monthIsUpper;
 
@@ -251,11 +271,11 @@ sealed class Notation(char decimalSeparator, char groupSeparator, char dateSepar
     /// The notation an American Excel shows and takes: a dollar sign without quotes is the currency sign and stands for
     /// the user's currency, as the euro sign does in the German notation.
     /// </summary>
-    public static readonly Notation English = new('.', ',', '/', "General", ["Black", "White", "Red", "Green", "Blue", "Yellow", "Magenta", "Cyan"], "Color",
+    public static readonly Notation English = new('.', ',', "/", "General", ["Black", "White", "Red", "Green", "Blue", "Yellow", "Magenta", "Cyan"], "Color",
         'y', 'm', 'd', 'h', 'm', 's', false, "$");
 
     /// <summary>The notation of files: the English words and separators, and no currency sign of its own: a dollar sign is a dollar sign.</summary>
-    public static readonly Notation File = new('.', ',', '/', "General", English.Colors, "Color", 'y', 'm', 'd', 'h', 'm', 's', false, "");
+    public static readonly Notation File = new('.', ',', "/", "General", English.Colors, "Color", 'y', 'm', 'd', 'h', 'm', 's', false, "");
 
     public bool IsEnglish => ReferenceEquals(this, English);
 }

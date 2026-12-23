@@ -352,6 +352,9 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles)
                 case TokenKind.DateSeparator or TokenKind.Slash:
                     literal.Append(culture.Words.DateSeparator);
                     break;
+                case TokenKind.TimeSeparator:
+                    literal.Append(culture.Words.TimeSeparator);
+                    break;
                 case TokenKind.Point:
                     literal.Append('.');
                     break;

@@ -35,8 +35,9 @@ static class FormatTranslator
             }
             var date = section.Kind == SectionKind.Date;
             var begun = false;
-            foreach (ref readonly var token in section.Tokens.AsSpan())
+            for (var t = 0; t < section.Tokens.Length; t++)
             {
+                ref readonly var token = ref section.Tokens[t];
                 switch (token.Kind)
                 {
                     case TokenKind.Literal:
@@ -54,7 +55,7 @@ static class FormatTranslator
                             code.Append("\\$");
                         }
                         else
-                            Literal(code, token.Text!, to, date, begun, filed);
+                            Literal(code, token.Text!, to, date, begun, filed, to.BlankGroups && !date && Counts(section, t, to));
                         break;
                     case TokenKind.Currency:
                         // Files have the sign itself, between quotes.
@@ -73,7 +74,19 @@ static class FormatTranslator
                         code.Append(to.Decimal).Append('0', token.Count);
                         break;
                     case TokenKind.DateSeparator:
-                        code.Append(to.DateSeparator);
+                        code.Append(to.DateBetween);
+                        break;
+                    case TokenKind.TimeSeparator:
+                        code.Append(to.TimeSeparator);
+                        break;
+                    case TokenKind.ElapsedHours when from.Hour != to.Hour:
+                        code.Append('[').Append(to.Hour, token.Count).Append(']');
+                        break;
+                    case TokenKind.ElapsedMinutes when from.Minute != to.Minute:
+                        code.Append('[').Append(to.Minute, token.Count).Append(']');
+                        break;
+                    case TokenKind.ElapsedSeconds when from.Second != to.Second:
+                        code.Append('[').Append(to.Second, token.Count).Append(']');
                         break;
                     case TokenKind.General:
                         code.Append(to.General);
@@ -118,12 +131,31 @@ static class FormatTranslator
     /// <summary>The letter of a day, month or year as the notation writes it: capital where capital and small letters differ in meaning.</summary>
     static char Letter(char letter, Notation notation) => notation.MonthIsUpper ? char.ToUpperInvariant(letter) : letter;
 
+    /// <summary>
+    /// Whether a blank that shows as one would count for the separator of thousands where it stands (see <see
+    /// cref="FormatLexer"/>): right behind a place for a digit, and before the section's end, another place or a text in quotes.
+    /// </summary>
+    static bool Counts(FormatSection section, int at, Notation to)
+    {
+        if (at == 0 || !section.Tokens[at - 1].IsDigit)
+            return false;
+        for (var next = at + 1; next < section.Tokens.Length; next++)
+        {
+            ref readonly var token = ref section.Tokens[next];
+            if (token.Kind == TokenKind.Literal && token.Text == " ")
+                continue;
+            return token.IsDigit || token.Raw.Length > 0 && token.Raw[0] == '"' && token.Text != to.Currency;
+        }
+        return true;
+    }
+
     /// <summary>A character that shows as it is, with a backslash where the notation would read it as something else.</summary>
-    static void Literal(StringBuilder code, string text, Notation to, bool date, bool begun, bool filed)
+    /// <param name="counts">A blank would be read as the separator of thousands here.</param>
+    static void Literal(StringBuilder code, string text, Notation to, bool date, bool begun, bool filed, bool counts)
     {
         foreach (var c in text)
         {
-            if (NeedsEscape(c, to, date, begun) || filed && c is not ('$' or '²' or '³') && !(date && c == ':') && !(char.IsAsciiDigit(c) && Denominator(code)))
+            if (NeedsEscape(c, to, date, begun) || counts && c == ' ' || filed && c is not ('$' or '²' or '³') && !(date && c == ':') && !(char.IsAsciiDigit(c) && Denominator(code)))
                 code.Append('\\');
             code.Append(c);
         }
@@ -143,17 +175,20 @@ static class FormatTranslator
     static bool NeedsEscape(char c, Notation notation, bool date, bool begun)
     {
         if (char.IsAsciiLetter(c))
-        {
-            var lower = char.ToLowerInvariant(c);
-            return lower == notation.Year || lower == notation.Month || lower == notation.Day || lower == notation.Hour
-                   || lower == notation.Minute || lower == notation.Second || lower is 'e' or 'g' or 'b' or 'n' or 'a' or 'r';
-        }
+            return notation.IsDateLetter(c) || char.ToLowerInvariant(c) is 'e' or 'g' or 'b' or 'n' or 'a' or 'r';
+        if (c > 0x7F && char.IsLetter(c))
+            return notation.IsDateLetter(c) || char.ToLowerInvariant(c) == char.ToLowerInvariant(notation.General[0]);
         // Within a date a point and a comma are written as they are, as Excel writes them: a point between the pieces
         // of a German date reads as the date separator then, which shows as a point.
         if (date && c is '.' or ',')
             return !begun && c == notation.Decimal;
         if (date && c == '/')
             return !begun || notation.DateSeparator == '/';
+        // A sign other than the point that the notation has between the parts of a date (the hyphen in Dutch).
+        if (date && c == notation.DateSeparator)
+            return begun;
+        if (date && c == ':')
+            return notation.TimeSeparator != ':';
         return c is '0' or '#' or '?' or '%' or '/' or '@' or '*' or '_' or '\\' or '"' or '[' or ']' or ';' || c == ':' && !date
                || c == notation.Decimal || c == notation.Group || notation.Currency.Length == 1 && c == notation.Currency[0];
     }

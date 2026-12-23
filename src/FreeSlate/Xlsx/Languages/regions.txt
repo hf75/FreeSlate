@@ -1,0 +1,457 @@
+# What Windows says of its regions: the separators, the currency, how dates and times are written, the names of months and
+# days. Written by a script from Windows' own data (read through .NET, without what a user changed). The regions of a
+# language stand together, its main one first. A line holds, with tabs between: the region's name; its number in hexadecimal
+# (1000 for the many that have none of their own); the decimal, the group and the list separator in one word (_ is a blank
+# that does not break, ~ a narrow one); the currency; where it stands with positive and with negative numbers, by Windows'
+# numbers for that; the short and the long date, the short and the long time in Windows' letters; the words for the two
+# halves of the day; the region whose names it has. A line that begins with = holds the names of a region: the months, the
+# form they have beside a day where it is another, the short months, theirs beside a day, the days from Sunday on, the
+# short days.
+af-ZA	436	,_;	R	0 1	yyyy-MM-dd	dddd dd MMMM yyyy	HH:mm	HH:mm:ss	vm.	nm.	af-ZA
+ar-SA	401	.,;	⃁	2 12	dd/MM/yy	dd/MMMM/yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
+ar-001	1000	.,;	XDR	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
+ar-AE	3801	.,;	د.إ.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-BH	3C01	.,;	د.ب.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-BH
+ar-DJ	1000	.,;	Fdj	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
+ar-DZ	1401	.,;	د.ج.‏	3 8	dd-MM-yyyy	dd MMMM, yyyy	H:mm	H:mm:ss	ص	م	ar-DZ
+ar-EG	C01	.,;	ج.م.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-ER	1000	.,;	Nfk	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
+ar-IL	1000	.,;	₪	3 8	d/M/yyyy	dddd، d MMMM yyyy	H:mm	H:mm:ss	ص	م	ar-001
+ar-IQ	801	.,;	د.ع.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
+ar-JO	2C01	.,;	د.ا.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
+ar-KM	1000	.,;	CF	3 8	d/M/yyyy	dddd، d MMMM yyyy	HH:mm	HH:mm:ss	ص	م	ar-001
+ar-KW	3401	.,;	د.ك.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-LB	3001	.,;	ل.ل.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
+ar-LY	1001	.,;	د.ل.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-MA	1801	.,;	د.م.‏	3 8	dd-MM-yyyy	dd MMMM, yyyy	H:mm	H:mm:ss	ص	م	ar-MA
+ar-MR	1000	,.;	أ.م.	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-MR
+ar-OM	2001	.,;	ر.ع.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-PS	1000	.,;	₪	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-PS
+ar-QA	4001	.,;	ر.ق.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-SD	1000	.,;	ج.س.	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
+ar-SO	1000	.,;	S	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
+ar-SS	1000	.,;	£	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
+ar-SY	2801	.,;	ل.س.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
+ar-TD	1000	.,;	FCFA	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
+ar-TN	1C01	.,;	د.ت.‏	3 8	dd-MM-yyyy	dd MMMM, yyyy	H:mm	H:mm:ss	ص	م	ar-DZ
+ar-YE	2401	.,;	ر.ي.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+az-Latn-AZ	42C	,.;	₼	3 8	dd.MM.yyyy	d MMMM yyyy, dddd	HH:mm	HH:mm:ss	AM	PM	az-Latn-AZ
+be-BY	423	,_;	Br	3 8	dd.MM.yy	d MMMM yyyy	HH:mm	HH:mm:ss			be-BY
+bg-BG	402	,_;	лв.	3 8	d.M.yyyy 'г.'	dd MMMM yyyy 'г.'	H:mm	H:mm:ss			bg-BG
+bn-BD	845	.,,	৳	1 5	d/M/yyyy	dddd, d MMMM, yyyy	h:mm tt	h:mm:ss tt	AM	PM	bn-BD
+bn-IN	445	.,,	₹	2 12	dd-MM-yy	dd MMMM yyyy	HH.mm	HH.mm.ss	AM	PM	bn-IN
+bs-Latn-BA	141A	,.;	KM	3 8	d. M. yyyy.	dddd, d. MMMM yyyy.	HH:mm	HH:mm:ss	AM	PM	bs-Latn-BA
+bs-Cyrl-BA	201A	,.;	КМ	3 8	d.M.yyyy	d. MMMM yyyy	H:mm	H:mm:ss			bs-Cyrl-BA
+ca-ES	403	,.;	€	3 8	d/M/yyyy	dddd, d MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	ca-ES
+ca-AD	1000	,.;	€	3 8	d/M/yyyy	dddd, d MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	ca-ES
+ca-ES-valencia	803	,.;	€	3 8	d/M/yyyy	dddd, d MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	ca-ES
+ca-FR	1000	,.;	€	3 8	d/M/yyyy	dddd, d MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	ca-ES
+ca-IT	1000	,.;	€	3 8	d/M/yyyy	dddd, d MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	ca-ES
+cs-CZ	405	,_;	Kč	3 8	dd.MM.yyyy	dddd d. MMMM yyyy	H:mm	H:mm:ss	dop.	odp.	cs-CZ
+cy-GB	452	.,;	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	cy-GB
+da-DK	406	,.;	kr.	3 8	dd-MM-yyyy	d. MMMM yyyy	HH:mm	HH:mm:ss			da-DK
+da-GL	1000	,.;	kr.	3 8	dd.MM.yyyy	dddd 'den' d. MMMM yyyy	HH.mm	HH.mm.ss	AM	PM	da-GL
+de-DE	407	,.;	€	3 8	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss			de-DE
+de-AT	C07	,_;	€	2 9	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	de-AT
+de-BE	1000	,.;	€	3 8	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	de-BE
+de-CH	807	.’;	CHF	2 2	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	de-BE
+de-IT	1000	,.;	€	3 8	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	de-AT
+de-LI	1407	.’;	CHF	2 9	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	de-BE
+de-LU	1007	,.;	€	3 8	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	de-BE
+el-GR	408	,.;	€	3 8	d/M/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	πμ	μμ	el-GR
+el-CY	1000	,.;	€	3 8	d/M/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	π.μ.	μ.μ.	el-CY
+en-US	409	.,,	$	0 0	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-001	1000	.,,	XDR	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-029	2409	.,,	EC$	0 1	dd/MM/yyyy	dddd, dd MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	en-US
+en-150	1000	.,,	XDR	3 8	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-AE	4C09	.,,	AED	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-AG	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-AI	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-AS	1000	.,,	$	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-AT	1000	,.,	€	2 9	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-AU	C09	.,,	$	0 1	d/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-BB	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-BE	1000	,.,	€	3 8	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-BI	1000	.,,	FBu	0 1	M/d/yyyy	dddd, MMMM d, yyyy	HH:mm	HH:mm:ss	AM	PM	en-US
+en-BM	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-BS	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-BW	1000	.,,	P	0 1	dd/MM/yyyy	dddd, dd MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-BZ	2809	.,,	$	0 1	dd/MM/yyyy	dddd, dd MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-CA	1009	.,,	$	0 1	yyyy-MM-dd	MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-CC	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-CH	1000	.’,	CHF	2 2	dd.MM.yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-CK	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-CM	1000	.,,	FCFA	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-CX	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-CY	1000	.,,	€	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-DE	1000	,.,	€	3 8	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-DK	1000	,.,	kr.	3 8	dd/MM/yyyy	dddd, d MMMM yyyy	HH.mm	HH.mm.ss	am	pm	en-001
+en-DM	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-ER	1000	.,,	Nfk	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-FI	1000	,_,	€	3 8	dd/MM/yyyy	dddd, d MMMM yyyy	H.mm	H.mm.ss	am	pm	en-001
+en-FJ	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-FK	1000	.,,	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-FM	1000	.,,	US$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-GB	809	.,,	£	0 1	dd/MM/yyyy	dd MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	en-US
+en-GD	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-GG	1000	.,,	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-GH	1000	.,,	GH₵	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-GI	1000	.,,	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-GM	1000	.,,	D	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-GU	1000	.,,	$	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-GY	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-HK	3C09	.,,	$	0 1	d/M/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-ID	3809	,.;	Rp	0 1	dd/MM/yyyy	dddd, dd MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	en-US
+en-IE	1809	.,,	€	0 1	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-IL	1000	.,,	₪	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	H:mm	H:mm:ss	am	pm	en-001
+en-IM	1000	.,,	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-IN	4009	.,,	₹	2 12	dd-MM-yyyy	dd MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	en-US
+en-IO	1000	.,,	US$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-JE	1000	.,,	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-JM	2009	.,,	$	0 1	d/M/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-KE	1000	.,,	Ksh	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-KI	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-KN	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-KY	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-LC	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-LR	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-LS	1000	.,,	R	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-MG	1000	.,,	Ar	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-MH	1000	.,,	$	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-MO	1000	.,,	MOP$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-MP	1000	.,,	$	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-MS	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-MT	1000	.,,	€	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-MU	1000	.,,	Rs	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-MV	1000	.,,	Rf	2 9	d-M-yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-MW	1000	.,,	MK	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-MY	4409	.,,	RM	0 1	d/M/yyyy	dddd, d MMMM, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-NA	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-NF	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-NG	1000	.,,	₦	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-NL	1000	,.,	€	2 12	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-NR	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-NU	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-NZ	1409	.,,	$	0 1	d/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-PG	1000	.,,	K	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-PH	3409	.,,	₱	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-PK	1000	.,,	Rs	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-PN	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-PR	1000	.,,	$	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-PW	1000	.,,	US$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-RW	1000	.,,	RF	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-SB	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-SC	1000	.,,	SR	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-SD	1000	.,,	SDG	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-SE	1000	,_,	kr	3 8	yyyy-MM-dd	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-SG	4809	.,,	$	0 1	d/M/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-SH	1000	.,,	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-SI	1000	,.,	€	3 15	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-SL	1000	.,,	Le	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-SS	1000	.,,	£	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-SX	1000	.,,	NAf.	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-SZ	1000	.,,	E	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-TC	1000	.,,	US$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-TK	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-TO	1000	.,,	T$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-TT	2C09	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-TV	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-TZ	1000	.,,	TSh	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-UG	1000	.,,	USh	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-UM	1000	.,,	$	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-VC	1000	.,,	$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-VG	1000	.,,	US$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-VI	1000	.,,	$	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	en-US
+en-VU	1000	.,,	VT	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-WS	1000	.,,	WS$	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-ZA	1C09	,_,	R	0 1	yyyy/MM/dd	dddd, dd MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+en-ZM	1000	.,,	K	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	am	pm	en-001
+en-ZW	3009	.,,	US$	0 1	d/M/yyyy	dddd, dd MMMM yyyy	HH:mm	HH:mm:ss	am	pm	en-001
+es-ES	C0A	,.;	€	3 8	dd/MM/yyyy	dddd, d' de 'MMMM' de 'yyyy	H:mm	H:mm:ss			es-ES
+es-419	580A	.,;	XDR	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-AR	2C0A	,.;	$	2 9	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-BO	400A	,.;	Bs	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-BR	1000	.,;	R$	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-BZ	1000	.,;	$	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-CL	340A	,.;	$	0 2	dd-MM-yyyy	dddd, d 'de' MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	es-CL
+es-CO	240A	,.;	$	2 9	d/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	h:mm tt	h:mm:ss tt	a. m.	p. m.	es-CL
+es-CR	140A	,_;	₡	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-CU	5C0A	.,;	$	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-DO	1C0A	.,;	$	0 0	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	h:mm tt	h:mm:ss tt	a. m.	p. m.	es-419
+es-EC	300A	,.;	$	0 2	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	es-419
+es-GQ	1000	,.;	FCFA	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	es-419
+es-GT	100A	.,;	Q	0 1	d/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-HN	480A	.,;	L	0 1	d/M/yyyy	dddd dd 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-MX	80A	.,,	$	0 1	dd/MM/yyyy	dddd, d' de 'MMMM' de 'yyyy	hh:mm tt	hh:mm:ss tt	a. m.	p. m.	es-MX
+es-NI	4C0A	.,;	C$	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-PA	180A	.,;	B/.	0 1	MM/dd/yyyy	dddd, d 'de' MMMM 'de' yyyy	h:mm tt	h:mm:ss tt	a. m.	p. m.	es-419
+es-PE	280A	.,;	S/	2 9	d/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-PE
+es-PH	1000	,.;	₱	3 8	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	h:mm tt	h:mm:ss tt	a. m.	p. m.	es-419
+es-PR	500A	.,;	$	0 1	MM/dd/yyyy	dddd, d 'de' MMMM 'de' yyyy	h:mm tt	h:mm:ss tt	a. m.	p. m.	es-419
+es-PY	3C0A	,.;	₲	2 12	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-PY
+es-SV	440A	.,;	$	0 1	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a. m.	p. m.	es-419
+es-US	540A	.,,	$	0 0	M/d/yyyy	dddd, MMMM dd, yyyy	h:mm tt	h:mm:ss tt	AM	PM	es-US
+es-UY	380A	,.;	$	2 9	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	H:mm	H:mm:ss	a. m.	p. m.	es-PE
+es-VE	200A	,.;	Bs.S	0 2	d/M/yyyy	dddd, d 'de' MMMM 'de' yyyy	h:mm tt	h:mm:ss tt	a. m.	p. m.	es-PY
+et-EE	425	,_;	€	3 8	dd.MM.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	et-EE
+eu-ES	42D	,.;	€	3 8	yyyy/M/d	yyyy('e')'ko' MMMM'ren' d('a'), dddd	HH:mm	HH:mm:ss	AM	PM	eu-ES
+fa-IR	429	/,؛	ريال	1 6	dd/MM/yyyy	dddd, d MMMM yyyy	hh:mm tt	hh:mm:ss tt	ق.ظ	ب.ظ	fa-IR
+fi-FI	40B	,_;	€	3 8	d.M.yyyy	dddd d. MMMM yyyy	H.mm	H.mm.ss	ap.	ip.	fi-FI
+fil-PH	464	.,;	₱	0 1	M/d/yyyy	dddd, MMMM d, yyyy	h:mm tt	h:mm:ss tt	AM	PM	fil-PH
+fr-FR	40C	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss			fr-FR
+fr-029	1C0C	,~;	EC$	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-BE	80C	,.;	€	3 8	dd-MM-yy	dddd d MMMM yyyy	HH:mm	HH:mm:ss			fr-FR
+fr-BF	1000	,~;	F CFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-BI	1000	,~;	FBu	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-BJ	1000	,~;	F CFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-BL	1000	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-CA	C0C	,_;	$	3 15	yyyy-MM-dd	d MMMM yyyy	HH:mm	HH:mm:ss			fr-FR
+fr-CD	240C	,~;	FC	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-CF	1000	,~;	FCFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-CG	1000	,~;	FCFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-CH	100C	,~;	CHF	3 8	dd.MM.yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-CI	300C	,~;	F CFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-CM	2C0C	,~;	FCFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	mat.	soir	fr-FR
+fr-DJ	1000	,~;	Fdj	3 8	dd/MM/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	fr-FR
+fr-DZ	1000	,~;	DA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	fr-FR
+fr-GA	1000	,~;	FCFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-GF	1000	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-GN	1000	,~;	FG	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-GP	1000	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-GQ	1000	,~;	FCFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-HT	3C0C	,~;	G	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-KM	1000	,~;	CF	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-LU	140C	,.;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-MA	380C	,.;	DH	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-MA
+fr-MC	180C	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-MF	1000	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-MG	1000	,~;	Ar	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-ML	340C	,~;	F CFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-MQ	1000	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-MR	1000	,~;	UM	3 8	dd/MM/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	fr-FR
+fr-MU	1000	,~;	Rs	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-NC	1000	,~;	FCFP	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-NE	1000	,~;	F CFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-PF	1000	,~;	FCFP	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-PM	1000	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-RE	200C	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-RW	1000	,~;	RF	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-SC	1000	,~;	SR	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-SN	280C	,~;	F CFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-SY	1000	,~;	LS	3 8	dd/MM/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	fr-FR
+fr-TD	1000	,~;	FCFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	fr-FR
+fr-TG	1000	,~;	F CFA	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-TN	1000	,~;	DT	3 8	dd/MM/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	fr-FR
+fr-VU	1000	,~;	VT	3 8	dd/MM/yyyy	dddd d MMMM yyyy	h:mm tt	h:mm:ss tt	AM	PM	fr-FR
+fr-WF	1000	,~;	FCFP	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+fr-YT	1000	,~;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	fr-FR
+ga-IE	83C	.,;	€	0 1	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	r.n.	i.n.	ga-IE
+gl-ES	456	,.;	€	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	gl-ES
+gu-IN	447	.,,	₹	0 12	dd-MM-yy	dd MMMM yyyy	HH:mm	HH:mm:ss	પૂર્વ મધ્યાહ્ન	ઉત્તર મધ્યાહ્ન	gu-IN
+he-IL	40D	.,,	₪	2 2	dd/MM/yyyy	dddd dd MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	he-IL
+hi-IN	439	.,,	₹	0 12	dd-MM-yyyy	dd MMMM yyyy	HH:mm	HH:mm:ss	पूर्वाह्न	अपराह्न	hi-IN
+hi-Latn-IN	1000	.,;	₹	0 1	dd/MM/yyyy	dddd, d MMMM, yyyy	h:mm tt	h:mm:ss tt	AM	PM	hi-Latn-IN
+hr-HR	41A	,.;	€	3 8	d.M.yyyy.	d. MMMM yyyy.	H:mm	H:mm:ss			hr-HR
+hr-BA	101A	,.;	KM	3 8	d. M. yyyy.	dddd, d. MMMM yyyy.	HH:mm	HH:mm:ss	AM	PM	hr-BA
+hu-HU	40E	,_;	Ft	3 8	yyyy. MM. dd.	yyyy. MMMM d., dddd	H:mm	H:mm:ss	de.	du.	hu-HU
+hy-AM	42B	.,,	֏	3 8	dd.MM.yyyy	d MMMM, yyyy	HH:mm	HH:mm:ss			hy-AM
+id-ID	421	,.;	Rp	0 1	dd/MM/yyyy	dddd, dd MMMM yyyy	HH.mm	HH.mm.ss	AM	PM	id-ID
+is-IS	40F	,.;	kr.	3 8	d.M.yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	f.h.	e.h.	is-IS
+it-IT	410	,.;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss			it-IT
+it-CH	810	.’;	CHF	2 2	dd.MM.yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	it-IT
+it-SM	1000	,.;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	it-IT
+it-VA	1000	,.;	€	3 8	dd/MM/yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	it-IT
+ja-JP	411	.,,	¥	0 1	yyyy/MM/dd	yyyy'年'M'月'd'日'	H:mm	H:mm:ss	午前	午後	ja-JP
+ka-GE	437	,_;	₾	3 8	dd.MM.yyyy	dddd, dd MMMM, yyyy	HH:mm	HH:mm:ss	AM	PM	ka-GE
+kk-KZ	43F	,_;	₸	3 8	dd.MM.yyyy	yyyy 'ж'. d MMMM, dddd	HH:mm	HH:mm:ss	AM	PM	kk-KZ
+km-KH	453	.,,	៛	1 5	dd/MM/yy	d MMMM yyyy	H:mm	HH:mm:ss	ព្រឹក	ល្ងាច	km-KH
+kn-IN	44B	.,,	₹	0 12	dd-MM-yy	dd MMMM yyyy	HH:mm	HH:mm:ss	ಪೂರ್ವಾಹ್ನ	ಅಪರಾಹ್ನ	kn-IN
+ko-KR	412	.,,	₩	0 1	yyyy-MM-dd	yyyy'년' M'월' d'일' dddd	tt h:mm	tt h:mm:ss	오전	오후	ko-KR
+ko-KP	1000	.,;	₩	0 1	yyyy. M. d.	yyyy년 M월 d일 dddd	tt h:mm	tt h:mm:ss	오전	오후	ko-KP
+lb-LU	46E	,_;	€	3 8	dd.MM.yy	d. MMMM yyyy	HH:mm	HH:mm:ss			lb-LU
+lo-LA	454	,.;	₭	0 2	d/M/yyyy	dddd ທີ d MMMM gg yyyy	H:mm	H:mm:ss	ກ່ອນທ່ຽງ	ຫຼັງທ່ຽງ	lo-LA
+lt-LT	427	,_;	€	3 8	yyyy-MM-dd	yyyy 'm'. MMMM d 'd'., dddd	HH:mm	HH:mm:ss	priešpiet	popiet	lt-LT
+lv-LV	426	,_;	€	3 8	dd.MM.yyyy	dddd, yyyy. 'gada' d. MMMM	HH:mm	HH:mm:ss	priekšp.	pēcp.	lv-LV
+mk-MK	42F	,.;	ден.	3 8	d.M.yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	претпл.	попл.	mk-MK
+ml-IN	44C	.,;	₹	0 1	d/M/yyyy	yyyy, MMMM d, dddd	h:mm tt	h:mm:ss tt	AM	PM	ml-IN
+mn-MN	450	.,;	₮	2 9	yyyy.MM.dd	yyyy 'оны' MMMM'ын' d, dddd 'гараг'	HH:mm	HH:mm:ss	ү.ө.	ү.х.	mn-MN
+mr-IN	44E	.,,	₹	0 12	dd-MM-yyyy	dd MMMM yyyy	HH:mm	HH:mm:ss	म.पू.	म.नं.	mr-IN
+ms-MY	43E	.,;	RM	0 1	d/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	PG	PTG	ms-MY
+ms-BN	83E	,.;	$	2 9	d/MM/yyyy	dd MMMM yyyy	h:mm tt	h:mm:ss tt	PG	PTG	ms-MY
+ms-ID	1000	,.;	Rp	0 1	dd/MM/yyyy	dddd, dd MMMM yyyy	HH.mm	HH.mm.ss	PG	PTG	ms-MY
+ms-SG	1000	.,;	$	0 1	d/MM/yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	PG	PTG	ms-MY
+mt-MT	43A	.,;	€	0 1	dd/MM/yyyy	dddd, d 'ta'’ MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	mt-MT
+nb-NO	414	,_;	kr	2 12	dd.MM.yyyy	dddd d. MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	nb-NO
+nb-SJ	1000	,_;	kr	2 12	dd.MM.yyyy	dddd d. MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	nb-NO
+ne-NP	461	.,,	रु	2 9	M/d/yyyy	dddd, MMMM dd, yyyy	h:mm tt	h:mm:ss tt	पूर्वाह्न	अपराह्न	ne-NP
+nl-NL	413	,.;	€	2 12	d-M-yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss			nl-NL
+nl-AW	1000	,.;	Afl.	2 12	dd-MM-yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	nl-NL
+nl-BE	813	,.;	€	2 12	d/MM/yyyy	dddd d MMMM yyyy	H:mm	H:mm:ss			nl-NL
+nl-BQ	1000	,.;	$	2 12	dd-MM-yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	nl-NL
+nl-CW	1000	,.;	NAf.	2 12	dd-MM-yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	nl-NL
+nl-SR	1000	,.;	$	2 12	dd-MM-yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	nl-NL
+nl-SX	1000	,.;	NAf.	2 12	dd-MM-yyyy	dddd d MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	nl-NL
+nn-NO	814	,_;	kr	3 8	dd.MM.yyyy	dddd d. MMMM yyyy	HH:mm	HH:mm:ss	f.m.	e.m.	nn-NO
+pa-IN	446	.,,	₹	2 12	dd-MM-yy	dd MMMM yyyy dddd	tt hh:mm	tt hh:mm:ss	ਸਵੇਰ	ਸ਼ਾਮ	pa-IN
+pl-PL	415	,_;	zł	3 8	d.MM.yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	pl-PL
+pt-BR	416	,.;	R$	2 9	dd/MM/yyyy	dddd, d' de 'MMMM' de 'yyyy	HH:mm	HH:mm:ss			pt-BR
+pt-AO	1000	,_;	Kz	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-CH	1000	,_;	CHF	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-CV	1000	,_;	​	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-GQ	1000	,_;	FCFA	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-GW	1000	,_;	F CFA	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-LU	1000	,_;	€	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-MO	1000	,_;	MOP$	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	h:mm tt	h:mm:ss tt	a.m.	p.m.	pt-AO
+pt-MZ	1000	,_;	MTn	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-PT	816	,_;	€	3 8	dd/MM/yyyy	d' de 'MMMM' de 'yyyy	HH:mm	HH:mm:ss			pt-BR
+pt-ST	1000	,_;	Db	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+pt-TL	1000	,_;	$	3 8	dd/MM/yyyy	dddd, d 'de' MMMM 'de' yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	pt-AO
+ro-RO	418	,.;	lei	3 8	dd.MM.yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	ro-RO
+ro-MD	818	,.;	L	3 8	dd.MM.yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	a.m.	p.m.	ro-MD
+ru-RU	419	,_;	₽	3 8	dd.MM.yyyy	d MMMM yyyy 'г.'	H:mm	H:mm:ss			ru-RU
+ru-BY	1000	,_;	Br	3 8	dd.MM.yyyy	dddd, d MMMM yyyy 'г'.	HH:mm	HH:mm:ss	AM	PM	ru-BY
+ru-KG	1000	,_;	сом	3 8	dd.MM.yyyy	dddd, d MMMM yyyy 'г'.	HH:mm	HH:mm:ss	AM	PM	ru-BY
+ru-KZ	1000	,_;	₸	3 8	dd.MM.yyyy	dddd, d MMMM yyyy 'г'.	HH:mm	HH:mm:ss	AM	PM	ru-BY
+ru-MD	819	,_;	L	3 8	dd.MM.yyyy	dddd, d MMMM yyyy 'г'.	HH:mm	HH:mm:ss	AM	PM	ru-BY
+ru-UA	1000	,_;	₴	3 8	dd.MM.yyyy	dddd, d MMMM yyyy 'г'.	HH:mm	HH:mm:ss	AM	PM	ru-BY
+sk-SK	41B	,_;	€	3 8	d. M. yyyy	dddd d. MMMM yyyy	H:mm	H:mm:ss	AM	PM	sk-SK
+sl-SI	424	,.;	€	3 8	d. MM. yyyy	dddd, d. MMMM yyyy	HH:mm	HH:mm:ss	dop.	pop.	sl-SI
+sq-AL	41C	,_;	Lekë	3 8	d.M.yyyy	dddd, d MMMM yyyy	h:mm tt	h:mm:ss tt	p.d.	m.d.	sq-AL
+sr-Latn-RS	241A	,.;	RSD	3 8	d.M.yyyy.	dddd, d. MMMM yyyy.	HH:mm	HH:mm:ss	AM	PM	sr-Latn-RS
+sr-Cyrl-BA	1C1A	,.;	КМ	3 8	d.M.yyyy.	d. MMMM yyyy	H:mm	H:mm:ss			sr-Cyrl-BA
+sr-Cyrl-ME	301A	,.;	€	3 8	d.M.yyyy.	d. MMMM yyyy.	H:mm	H:mm:ss			sr-Cyrl-ME
+sr-Cyrl-RS	281A	,.;	дин.	3 8	dd.MM.yyyy.	d. MMMM yyyy.	H:mm	H:mm:ss			sr-Cyrl-RS
+sr-Cyrl-XK	1000	,.;	€	3 8	d.M.yyyy.	dddd, d. MMMM yyyy.	HH:mm	HH:mm:ss	AM	PM	sr-Cyrl-XK
+sr-Latn-BA	181A	,.;	KM	3 8	d.M.yyyy.	dddd, d. MMMM yyyy.	HH:mm	HH:mm:ss	prije podne	po podne	sr-Latn-BA
+sr-Latn-ME	2C1A	,.;	€	3 8	d.M.yyyy.	dddd, d. MMMM yyyy.	HH:mm	HH:mm:ss	prije podne	po podne	sr-Latn-ME
+sr-Latn-XK	1000	,.;	€	3 8	d.M.yyyy.	dddd, d. MMMM yyyy.	HH:mm	HH:mm:ss	AM	PM	sr-Latn-XK
+sv-SE	41D	,_;	kr	3 8	yyyy-MM-dd	'den 'd MMMM yyyy	HH:mm	HH:mm:ss			sv-SE
+sv-AX	1000	,_;	€	3 8	yyyy-MM-dd	dddd d MMMM yyyy	HH:mm	HH:mm:ss	fm	em	sv-AX
+sv-FI	81D	,_;	€	3 8	yyyy-MM-dd	dddd d MMMM yyyy	HH:mm	HH:mm:ss	fm	em	sv-AX
+sw-KE	441	.,;	Ksh	0 1	dd/MM/yyyy	dddd, d MMMM yyyy	HH:mm	HH:mm:ss	AM	PM	sw-KE
+ta-IN	449	.,,	₹	2 12	dd-MM-yyyy	dd MMMM yyyy	HH:mm	HH:mm:ss	காலை	மாலை	ta-IN
+te-IN	44A	.,;	₹	0 1	dd-MM-yyyy	d, MMMM yyyy, dddd	h:mm tt	h:mm:ss tt	AM	PM	te-IN
+th-TH	41E	.,,	฿	0 1	d/M/yyyy	d MMMM yyyy	H:mm	H:mm:ss	AM	PM	th-TH
+tr-TR	41F	,.;	₺	0 1	d.MM.yyyy	d MMMM yyyy dddd	HH:mm	HH:mm:ss	ÖÖ	ÖS	tr-TR
+tr-CY	1000	,.;	€	0 1	d.MM.yyyy	d MMMM yyyy dddd	h:mm tt	h:mm:ss tt	ÖÖ	ÖS	tr-TR
+uk-UA	422	,_;	₴	3 8	dd.MM.yyyy	d MMMM yyyy' р.'	H:mm	H:mm:ss			uk-UA
+ur-PK	420	.,;	Rs	0 1	dd/MM/yyyy	dd MMMM, yyyy	h:mm tt	h:mm:ss tt	AM	PM	ur-PK
+uz-Latn-UZ	443	,_;	soʻm	3 8	dd/MM/yyyy	dddd, d-MMMM, yyyy	HH:mm	HH:mm:ss	TO	TK	uz-Latn-UZ
+vi-VN	42A	,.,	₫	3 8	dd/MM/yyyy	dd MMMM yyyy	h:mm tt	h:mm:ss tt	SA	CH	vi-VN
+zh-CN	804	.,,	¥	0 2	yyyy/M/d	yyyy'年'M'月'd'日'	H:mm	H:mm:ss	上午	下午	zh-CN
+zh-HK	C04	.,,	HK$	0 0	d/M/yyyy	yyyy'年'M'月'd'日'	H:mm	H:mm:ss	上午	下午	zh-HK
+zh-Hans-HK	1000	.,;	$	0 1	d/M/yyyy	yyyy年M月d日dddd	tth:mm	tth:mm:ss	上午	下午	zh-CN
+zh-Hans-MO	1000	.,;	MOP$	0 1	d/M/yyyy	yyyy年M月d日dddd	tth:mm	tth:mm:ss	上午	下午	zh-CN
+zh-MO	1404	.,,	MOP	0 1	d/M/yyyy	yyyy'年'M'月'd'日'	H:mm	H:mm:ss	上午	下午	zh-HK
+zh-SG	1004	.,,	$	0 1	d/M/yyyy	yyyy'年'M'月'd'日'	tt h:mm	tt h:mm:ss	上午	下午	zh-SG
+zh-TW	404	.,,	NT$	0 1	yyyy/M/d	yyyy'年'M'月'd'日'	tt hh:mm	tt hh:mm:ss	上午	下午	zh-HK
+=af-ZA	Januarie|Februarie|Maart|April|Mei|Junie|Julie|Augustus|September|Oktober|November|Desember		Jan.|Feb.|Mrt.|Apr.|Mei|Jun.|Jul.|Aug.|Sep.|Okt.|Nov.|Des.		Sondag|Maandag|Dinsdag|Woensdag|Donderdag|Vrydag|Saterdag	So.|Ma.|Di.|Wo.|Do.|Vr.|Sa.
+=ar-SA	محرم|صفر|ربيع الأول|ربيع الثاني|جمادى الأولى|جمادى الثانية|رجب|شعبان|رمضان|شوال|ذو القعدة|ذو الحجة		محرم|صفر|ربيع الأول|ربيع الثاني|جمادى الأولى|جمادى الثانية|رجب|شعبان|رمضان|شوال|ذو القعدة|ذو الحجة		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-001	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-AE	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-BH	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-DZ	جانفييه|فيفرييه|مارس|أفريل|مي|جوان|جوييه|أوت|سبتمبر|أكتوبر|نوفمبر|ديسمبر		جانفييه|فيفرييه|مارس|أفريل|مي|جوان|جوييه|أوت|سبتمبر|أكتوبر|نوفمبر|ديسمبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-IQ	كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول		كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-MA	يناير|فبراير|مارس|أبريل|ماي|يونيو|يوليوز|غشت|شتنبر|أكتوبر|نونبر|دجنبر		يناير|فبراير|مارس|أبريل|ماي|يونيو|يوليوز|غشت|شتنبر|أكتوبر|نونبر|دجنبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-MR	يناير|فبراير|مارس|إبريل|مايو|يونيو|يوليو|أغشت|شتمبر|أكتوبر|نوفمبر|دجمبر		يناير|فبراير|مارس|إبريل|مايو|يونيو|يوليو|أغشت|شتمبر|أكتوبر|نوفمبر|دجمبر		الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-PS	كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول		كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول		الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=az-Latn-AZ	yanvar|fevral|mart|aprel|may|iyun|iyul|avqust|sentyabr|oktyabr|noyabr|dekabr		yan|fev|mar|apr|may|iyn|iyl|avq|sen|okt|noy|dek		bazar|bazar ertəsi|çərşənbə axşamı|çərşənbə|cümə axşamı|cümə|şənbə	B.|B.E.|Ç.A.|Ç.|C.A.|C.|Ş.
+=be-BY	студзень|люты|сакавік|красавік|май|чэрвень|ліпень|жнівень|верасень|кастрычнік|лістапад|снежань	студзеня|лютага|сакавіка|красавіка|мая|чэрвеня|ліпеня|жніўня|верасня|кастрычніка|лістапада|снежня	студз|лют|сак|крас|май|чэрв|ліп|жн|вер|кастр|ліст|снеж		нядзеля|панядзелак|аўторак|серада|чацвер|пятніца|субота	нд|пн|аўт|ср|чц|пт|сб
+=bg-BG	януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември		яну|фев|мар|апр|май|юни|юли|авг|сеп|окт|ное|дек		неделя|понеделник|вторник|сряда|четвъртък|петък|събота	нед|пон|вт|ср|четв|пет|съб
+=bn-BD	জানুয়ারী|ফেব্রুয়ারী|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর		জানু|ফেব|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর	জানু|ফেব|মার্চ|এপ্রি|মে|জুন|জুল|আগ|সেপ|অক্টো|নভে|ডিসে	রবিবার|সোমবার|মঙ্গলবার|বুধবার|বৃহস্পতিবার|শুক্রবার|শনিবার	রবি|সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র|শনি
+=bn-IN	জানুয়ারী|ফেব্রুয়ারী|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর		জানু.|ফেব্রু.|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগ.|সেপ্টে.|অক্টো.|নভে.|ডিসে.		রবিবার|সোমবার|মঙ্গলবার|বুধবার|বৃহস্পতিবার|শুক্রবার|শনিবার	রবি.|সোম.|মঙ্গল.|বুধ.|বৃহস্পতি.|শুক্র.|শনি.
+=bs-Latn-BA	januar|februar|mart|april|maj|juni|juli|august|septembar|oktobar|novembar|decembar		jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec		nedjelja|ponedjeljak|utorak|srijeda|četvrtak|petak|subota	ned|pon|uto|sri|čet|pet|sub
+=bs-Cyrl-BA	јануар|фебруар|март|април|мај|јун|јул|август|септембар|октобар|новембар|децембар		јан|феб|мар|апр|мај|јун|јул|авг|сеп|окт|нов|дец		недјеља|понедјељак|уторак|сриједа|четвртак|петак|субота	нед|пон|уто|сре|чет|пет|суб
+=ca-ES	gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre	de gener|de febrer|de març|d’abril|de maig|de juny|de juliol|d’agost|de setembre|d’octubre|de novembre|de desembre	gen.|febr.|març|abr.|maig|juny|jul.|ag.|set.|oct.|nov.|des.	de gen.|de febr.|de març|d’abr.|de maig|de juny|de jul.|d’ag.|de set.|d’oct.|de nov.|de des.	diumenge|dilluns|dimarts|dimecres|dijous|divendres|dissabte	dg.|dl.|dt.|dc.|dj.|dv.|ds.
+=cs-CZ	leden|únor|březen|duben|květen|červen|červenec|srpen|září|říjen|listopad|prosinec	ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince	led|úno|bře|dub|kvě|čvn|čvc|srp|zář|říj|lis|pro		neděle|pondělí|úterý|středa|čtvrtek|pátek|sobota	ne|po|út|st|čt|pá|so
+=cy-GB	Ionawr|Chwefror|Mawrth|Ebrill|Mai|Mehefin|Gorffennaf|Awst|Medi|Hydref|Tachwedd|Rhagfyr		Ion|Chw|Maw|Ebr|Mai|Meh|Gor|Awst|Medi|Hyd|Tach|Rhag	Ion|Chwef|Maw|Ebr|Mai|Meh|Gorff|Awst|Medi|Hyd|Tach|Rhag	Dydd Sul|Dydd Llun|Dydd Mawrth|Dydd Mercher|Dydd Iau|Dydd Gwener|Dydd Sadwrn	Sul|Llun|Maw|Mer|Iau|Gwe|Sad
+=da-DK	januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december		jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec		søndag|mandag|tirsdag|onsdag|torsdag|fredag|lørdag	sø|ma|ti|on|to|fr|lø
+=da-GL	januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december		jan.|feb.|mar.|apr.|maj|jun.|jul.|aug.|sep.|okt.|nov.|dec.		søndag|mandag|tirsdag|onsdag|torsdag|fredag|lørdag	søn.|man.|tirs.|ons.|tors.|fre.|lør.
+=de-DE	Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember		Jan|Feb|Mrz|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez		Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag	So|Mo|Di|Mi|Do|Fr|Sa
+=de-AT	Jänner|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember		Jän|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez	Jän.|Feb.|März|Apr.|Mai|Juni|Juli|Aug.|Sep.|Okt.|Nov.|Dez.	Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag	So|Mo|Di|Mi|Do|Fr|Sa
+=de-BE	Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember		Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez	Jan.|Feb.|März|Apr.|Mai|Juni|Juli|Aug.|Sept.|Okt.|Nov.|Dez.	Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag	So|Mo|Di|Mi|Do|Fr|Sa
+=el-GR	Ιανουάριος|Φεβρουάριος|Μάρτιος|Απρίλιος|Μάιος|Ιούνιος|Ιούλιος|Αύγουστος|Σεπτέμβριος|Οκτώβριος|Νοέμβριος|Δεκέμβριος	Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου	Ιαν|Φεβ|Μαρ|Απρ|Μαϊ|Ιουν|Ιουλ|Αυγ|Σεπ|Οκτ|Νοε|Δεκ		Κυριακή|Δευτέρα|Τρίτη|Τετάρτη|Πέμπτη|Παρασκευή|Σάββατο	Κυρ|Δευ|Τρι|Τετ|Πεμ|Παρ|Σαβ
+=el-CY	Ιανουάριος|Φεβρουάριος|Μάρτιος|Απρίλιος|Μάιος|Ιούνιος|Ιούλιος|Αύγουστος|Σεπτέμβριος|Οκτώβριος|Νοέμβριος|Δεκέμβριος	Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου	Ιαν|Φεβ|Μάρ|Απρ|Μάι|Ιούν|Ιούλ|Αύγ|Σεπ|Οκτ|Νοέ|Δεκ	Ιαν|Φεβ|Μαρ|Απρ|Μαΐ|Ιουν|Ιουλ|Αυγ|Σεπ|Οκτ|Νοε|Δεκ	Κυριακή|Δευτέρα|Τρίτη|Τετάρτη|Πέμπτη|Παρασκευή|Σάββατο	Κυρ|Δευ|Τρί|Τετ|Πέμ|Παρ|Σάβ
+=en-US	January|February|March|April|May|June|July|August|September|October|November|December		Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec		Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday	Sun|Mon|Tue|Wed|Thu|Fri|Sat
+=en-001	January|February|March|April|May|June|July|August|September|October|November|December		Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept|Oct|Nov|Dec		Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday	Sun|Mon|Tue|Wed|Thu|Fri|Sat
+=es-ES	enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sep.|oct.|nov.|dic.		domingo|lunes|martes|miércoles|jueves|viernes|sábado	do.|lu.|ma.|mi.|ju.|vi.|sá.
+=es-419	enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre		ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic		domingo|lunes|martes|miércoles|jueves|viernes|sábado	dom|lun|mar|mié|jue|vie|sáb
+=es-CL	enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sept.|oct.|nov.|dic.	ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic	domingo|lunes|martes|miércoles|jueves|viernes|sábado	dom|lun|mar|mié|jue|vie|sáb
+=es-MX	enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sep.|oct.|nov.|dic.		domingo|lunes|martes|miércoles|jueves|viernes|sábado	dom.|lun.|mar.|mié.|jue.|vie.|sáb.
+=es-PE	Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Setiembre|Octubre|Noviembre|Diciembre	enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|octubre|noviembre|diciembre	Ene.|Feb.|Mar.|Abr.|May.|Jun.|Jul.|Ago.|Set.|Oct.|Nov.|Dic.	ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|set.|oct.|nov.|dic.	domingo|lunes|martes|miércoles|jueves|viernes|sábado	dom|lun|mar|mié|jue|vie|sáb
+=es-PY	enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sept.|oct.|nov.|dic.		domingo|lunes|martes|miércoles|jueves|viernes|sábado	dom|lun|mar|mié|jue|vie|sáb
+=es-US	enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre		ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic		domingo|lunes|martes|miércoles|jueves|viernes|sábado	dom|lun|mar|mié|jue|vie|sáb
+=et-EE	jaanuar|veebruar|märts|aprill|mai|juuni|juuli|august|september|oktoober|november|detsember		jaan|veebr|märts|apr|mai|juuni|juuli|aug|sept|okt|nov|dets		pühapäev|esmaspäev|teisipäev|kolmapäev|neljapäev|reede|laupäev	P|E|T|K|N|R|L
+=eu-ES	urtarrila|otsaila|martxoa|apirila|maiatza|ekaina|uztaila|abuztua|iraila|urria|azaroa|abendua		urt.|ots.|mar.|api.|mai.|eka.|uzt.|abu.|ira.|urr.|aza.|abe.		igandea|astelehena|asteartea|asteazkena|osteguna|ostirala|larunbata	ig.|al.|ar.|az.|og.|or.|lr.
+=fa-IR	فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند		فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند		يكشنبه|دوشنبه|سه شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه	يكشنبه|دوشنبه|سه شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه
+=fi-FI	tammikuu|helmikuu|maaliskuu|huhtikuu|toukokuu|kesäkuu|heinäkuu|elokuu|syyskuu|lokakuu|marraskuu|joulukuu	tammikuuta|helmikuuta|maaliskuuta|huhtikuuta|toukokuuta|kesäkuuta|heinäkuuta|elokuuta|syyskuuta|lokakuuta|marraskuuta|joulukuuta	tammi|helmi|maalis|huhti|touko|kesä|heinä|elo|syys|loka|marras|joulu	tammik.|helmik.|maalisk.|huhtik.|toukok.|kesäk.|heinäk.|elok.|syysk.|lokak.|marrask.|jouluk.	sunnuntai|maanantai|tiistai|keskiviikko|torstai|perjantai|lauantai	su|ma|ti|ke|to|pe|la
+=fil-PH	Enero|Pebrero|Marso|Abril|Mayo|Hunyo|Hulyo|Agosto|Setyembre|Oktubre|Nobyembre|Disyembre		Ene|Peb|Mar|Abr|May|Hun|Hul|Ago|Set|Okt|Nob|Dis		Linggo|Lunes|Martes|Miyerkules|Huwebes|Biyernes|Sabado	Lin|Lun|Mar|Miy|Huw|Biy|Sab
+=fr-FR	janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre		janv.|févr.|mars|avr.|mai|juin|juil.|août|sept.|oct.|nov.|déc.		dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi	dim.|lun.|mar.|mer.|jeu.|ven.|sam.
+=fr-MA	janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre		jan.|fév.|mar.|avr.|mai|jui.|juil.|août|sept.|oct.|nov.|déc.		dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi	dim.|lun.|mar.|mer.|jeu.|ven.|sam.
+=ga-IE	Eanáir|Feabhra|Márta|Aibreán|Bealtaine|Meitheamh|Iúil|Lúnasa|Meán Fómhair|Deireadh Fómhair|Samhain|Nollaig		Ean|Feabh|Márta|Aib|Beal|Meith|Iúil|Lún|MFómh|DFómh|Samh|Noll		Dé Domhnaigh|Dé Luain|Dé Máirt|Dé Céadaoin|Déardaoin|Dé hAoine|Dé Sathairn	Domh|Luan|Máirt|Céad|Déar|Aoine|Sath
+=gl-ES	Xaneiro|Febreiro|Marzo|Abril|Maio|Xuño|Xullo|Agosto|Setembro|Outubro|Novembro|Decembro	xaneiro|febreiro|marzo|abril|maio|xuño|xullo|agosto|setembro|outubro|novembro|decembro	Xan.|Feb.|Mar.|Abr.|Maio|Xuño|Xul.|Ago.|Set.|Out.|Nov.|Dec.	xan.|feb.|mar.|abr.|maio|xuño|xul.|ago.|set.|out.|nov.|dec.	domingo|luns|martes|mércores|xoves|venres|sábado	Dom.|Luns|Mar.|Mér.|Xov.|Ven.|Sáb.
+=gu-IN	જાન્યુઆરી|ફેબ્રુઆરી|માર્ચ|એપ્રિલ|મે|જૂન|જુલાઈ|ઑગસ્ટ|સપ્ટેમ્બર|ઑક્ટોબર|નવેમ્બર|ડિસેમ્બર		જાન્યુ|ફેબ્રુ|માર્ચ|એપ્રિલ|મે|જૂન|જુલાઈ|ઑગ|સપ્ટે|ઑક્ટો|નવે|ડિસે		રવિવાર|સોમવાર|મંગળવાર|બુધવાર|ગુરુવાર|શુક્રવાર|શનિવાર	રવિ|સોમ|મંગળ|બુધ|ગુરુ|શુક્ર|શનિ
+=he-IL	ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר		ינו|פבר|מרץ|אפר|מאי|יונ|יול|אוג|ספט|אוק|נוב|דצמ		יום ראשון|יום שני|יום שלישי|יום רביעי|יום חמישי|יום שישי|שבת	יום א|יום ב|יום ג|יום ד|יום ה|יום ו|שבת
+=hi-IN	जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितम्बर|अक्तूबर|नवम्बर|दिसम्बर		जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितम्बर|अक्तूबर|नवम्बर|दिसम्बर		रविवार|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार	रवि.|सोम.|मंगल.|बुध.|गुरु.|शुक्र.|शनि.
+=hi-Latn-IN	January|February|March|April|May|June|July|August|September|October|November|December		Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec		Raviwaar|Somwaar|Mangalwaar|Budhwaar|Guruwaar|Shukrawaar|Shaniwaar	Ravi|Som|Mangal|Budh|Guru|Shukra|Shani
+=hr-HR	siječanj|veljača|ožujak|travanj|svibanj|lipanj|srpanj|kolovoz|rujan|listopad|studeni|prosinac	siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenog|prosinca	sij|vlj|ožu|tra|svi|lip|srp|kol|ruj|lis|stu|pro		nedjelja|ponedjeljak|utorak|srijeda|četvrtak|petak|subota	ned|pon|uto|sri|čet|pet|sub
+=hr-BA	siječanj|veljača|ožujak|travanj|svibanj|lipanj|srpanj|kolovoz|rujan|listopad|studeni|prosinac	siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenoga|prosinca	sij|velj|ožu|tra|svi|lip|srp|kol|ruj|lis|stu|pro		nedjelja|ponedjeljak|utorak|srijeda|četvrtak|petak|subota	ned|pon|uto|sri|čet|pet|sub
+=hu-HU	január|február|március|április|május|június|július|augusztus|szeptember|október|november|december		jan.|febr.|márc.|ápr.|máj.|jún.|júl.|aug.|szept.|okt.|nov.|dec.		vasárnap|hétfő|kedd|szerda|csütörtök|péntek|szombat	V|H|K|Sze|Cs|P|Szo
+=hy-AM	Հունվար|Փետրվար|Մարտ|Ապրիլ|Մայիս|Հունիս|Հուլիս|Օգոստոս|Սեպտեմբեր|Հոկտեմբեր|Նոյեմբեր|Դեկտեմբեր	հունվարի|փետրվարի|մարտի|ապրիլի|մայիսի|հունիսի|հուլիսի|օգոստոսի|սեպտեմբերի|հոկտեմբերի|նոյեմբերի|դեկտեմբերի	Հնվ|Փտվ|Մրտ|Ապր|Մյս|Հնս|Հլս|Օգս|Սպտ|Հկտ|Նյմ|Դկտ		Կիրակի|Երկուշաբթի|Երեքշաբթի|Չորեքշաբթի|Հինգշաբթի|Ուրբաթ|Շաբաթ	Կիր|Երկ|Երք|Չրք|Հնգ|Ուր|Շբթ
+=id-ID	Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember		Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des		Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu	Min|Sen|Sel|Rab|Kam|Jum|Sab
+=is-IS	janúar|febrúar|mars|apríl|maí|júní|júlí|ágúst|september|október|nóvember|desember		jan.|feb.|mar.|apr.|maí|jún.|júl.|ágú.|sep.|okt.|nóv.|des.		sunnudagur|mánudagur|þriðjudagur|miðvikudagur|fimmtudagur|föstudagur|laugardagur	sun.|mán.|þri.|mið.|fim.|fös.|lau.
+=it-IT	gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre		gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic		domenica|lunedì|martedì|mercoledì|giovedì|venerdì|sabato	dom|lun|mar|mer|gio|ven|sab
+=ja-JP	1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月		1|2|3|4|5|6|7|8|9|10|11|12		日曜日|月曜日|火曜日|水曜日|木曜日|金曜日|土曜日	日|月|火|水|木|金|土
+=ka-GE	იანვარი|თებერვალი|მარტი|აპრილი|მაისი|ივნისი|ივლისი|აგვისტო|სექტემბერი|ოქტომბერი|ნოემბერი|დეკემბერი		იან|თებ|მარ|აპრ|მაი|ივნ|ივლ|აგვ|სექ|ოქტ|ნოე|დეკ		კვირა|ორშაბათი|სამშაბათი|ოთხშაბათი|ხუთშაბათი|პარასკევი|შაბათი	კვი|ორშ|სამ|ოთხ|ხუთ|პარ|შაბ
+=kk-KZ	Қаңтар|Ақпан|Наурыз|Сәуір|Мамыр|Маусым|Шілде|Тамыз|Қыркүйек|Қазан|Қараша|Желтоқсан	қаңтар|ақпан|наурыз|сәуір|мамыр|маусым|шілде|тамыз|қыркүйек|қазан|қараша|желтоқсан	қаң.|ақп.|нау.|сәу.|мам.|мау.|шіл.|там.|қыр.|қаз.|қар.|жел.		жексенбі|дүйсенбі|сейсенбі|сәрсенбі|бейсенбі|жұма|сенбі	жс|дс|сс|ср|бс|жм|сб
+=km-KH	មករា|កុម្ភៈ|មិនា|មេសា|ឧសភា|មិថុនា|កក្កដា|សីហា|កញ្ញា|តុលា|វិច្ឆិកា|ធ្នូ		១|២|៣|៤|៥|៦|៧|៨|៩|១០|១១|១២		ថ្ងៃអាទិត្យ|ថ្ងៃច័ន្ទ|ថ្ងៃអង្គារ|ថ្ងៃពុធ|ថ្ងៃព្រហស្បតិ៍|ថ្ងៃសុក្រ|ថ្ងៃសៅរ៍	អាទិ.|ច.|អ.|ពុ|ព្រហ.|សុ.|ស.
+=kn-IN	ಜನವರಿ|ಫೆಬ್ರವರಿ|ಮಾರ್ಚ್|ಏಪ್ರೀಲ್|ಮೇ|ಜೂನ್|ಜುಲೈ|ಆಗಸ್ಟ್|ಸೆಪ್ಟಂಬರ್|ಅಕ್ಟೋಬರ್|ನವೆಂಬರ್|ಡಿಸೆಂಬರ್		ಜನವರಿ|ಫೆಬ್ರವರಿ|ಮಾರ್ಚ್|ಎಪ್ರಿಲ್|ಮೇ|ಜೂನ್|ಜುಲೈ|ಆಗಸ್ಟ್|ಸೆಪ್ಟಂಬರ್|ಅಕ್ಟೋಬರ್|ನವೆಂಬರ್|ಡಿಸೆಂಬರ್		ಭಾನುವಾರ|ಸೋಮವಾರ|ಮಂಗಳವಾರ|ಬುಧವಾರ|ಗುರುವಾರ|ಶುಕ್ರವಾರ|ಶನಿವಾರ	ಭಾನು.|ಸೋಮ.|ಮಂಗಳ.|ಬುಧ.|ಗುರು.|ಶುಕ್ರ.|ಶನಿ.
+=ko-KR	1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월		1|2|3|4|5|6|7|8|9|10|11|12		일요일|월요일|화요일|수요일|목요일|금요일|토요일	일|월|화|수|목|금|토
+=ko-KP	1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월		1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월		일요일|월요일|화요일|수요일|목요일|금요일|토요일	일|월|화|수|목|금|토
+=lb-LU	Januar|Februar|Mäerz|Abrëll|Mee|Juni|Juli|August|September|Oktober|November|Dezember		Jan|Feb|Mäe|Abr|Mee|Jun|Jul|Aug|Sep|Okt|Nov|Dez		Sonndeg|Méindeg|Dënschdeg|Mëttwoch|Donneschdeg|Freideg|Samschdeg	Son|Méi|Dën|Mët|Don|Fre|Sam
+=lo-LA	ມັງກອນ|ກຸມພາ|ມີນາ|ເມສາ|ພຶດສະພາ|ມິຖຸນາ|ກໍລະກົດ|ສິງຫາ|ກັນຍາ|ຕຸລາ|ພະຈິກ|ທັນວາ		ມ.ກ.|ກ.ພ.|ມ.ນ.|ມ.ສ.|ພ.ພ.|ມິ.ຖ.|ກ.ລ.|ສ.ຫ.|ກ.ຍ.|ຕ.ລ.|ພ.ຈ.|ທ.ວ.		ວັນອາທິດ|ວັນຈັນ|ວັນອັງຄານ|ວັນພຸດ|ວັນພະຫັດ|ວັນສຸກ|ວັນເສົາ	ອາທິດ|ຈັນ|ອັງຄານ|ພຸດ|ພະຫັດ|ສຸກ|ເສົາ
+=lt-LT	sausis|vasaris|kovas|balandis|gegužė|birželis|liepa|rugpjūtis|rugsėjis|spalis|lapkritis|gruodis	sausio|vasario|kovo|balandžio|gegužės|birželio|liepos|rugpjūčio|rugsėjo|spalio|lapkričio|gruodžio	saus.|vas.|kov.|bal.|geg.|birž.|liep.|rugp.|rugs.|spal.|lapkr.|gruod.		sekmadienis|pirmadienis|antradienis|trečiadienis|ketvirtadienis|penktadienis|šeštadienis	sk|pr|an|tr|kt|pn|št
+=lv-LV	janvāris|februāris|marts|aprīlis|maijs|jūnijs|jūlijs|augusts|septembris|oktobris|novembris|decembris		janv.|febr.|marts|apr.|maijs|jūn.|jūl.|aug.|sept.|okt.|nov.|dec.		svētdiena|pirmdiena|otrdiena|trešdiena|ceturtdiena|piektdiena|sestdiena	Svētd.|Pirmd.|Otrd.|Trešd.|Ceturtd.|Piektd.|Sestd.
+=mk-MK	јануари|февруари|март|април|мај|јуни|јули|август|септември|октомври|ноември|декември		јан.|фев.|мар.|апр.|мај|јун.|јул.|авг.|септ.|окт.|ноем.|дек.		недела|понеделник|вторник|среда|четврток|петок|сабота	нед.|пон.|вто.|сре.|чет.|пет.|саб.
+=ml-IN	ജനുവരി|ഫെബ്രുവരി|മാർച്ച്|ഏപ്രിൽ|മേയ്|ജൂൺ|ജൂലൈ|ഓഗസ്റ്റ്|സെപ്റ്റംബർ|ഒക്‌ടോബർ|നവംബർ|ഡിസംബർ		ജനു|ഫെബ്രു|മാർ|ഏപ്രി|മേയ്|ജൂൺ|ജൂലൈ|ഓഗ|സെപ്റ്റം|ഒക്ടോ|നവം|ഡിസം		ഞായറാഴ്‌ച|തിങ്കളാഴ്‌ച|ചൊവ്വാഴ്ച|ബുധനാഴ്‌ച|വ്യാഴാഴ്‌ച|വെള്ളിയാഴ്‌ച|ശനിയാഴ്‌ച	ഞായർ|തിങ്കൾ|ചൊവ്വ|ബുധൻ|വ്യാഴം|വെള്ളി|ശനി
+=mn-MN	Нэгдүгээр сар|Хоёрдугаар сар|Гуравдугаар сар|Дөрөвдүгээр сар|Тавдугаар сар|Зургаадугаар сар|Долоодугаар сар|Наймдугаар сар|Есдүгээр сар|Аравдугаар сар|Арван нэгдүгээр сар|Арван хоёрдугаар сар	нэгдүгээр сар|хоёрдугаар сар|гуравдугаар сар|дөрөвдүгээр сар|тавдугаар сар|зургаадугаар сар|долоодугаар сар|наймдугаар сар|есдүгээр сар|аравдугаар сар|арван нэгдүгээр сар|арван хоёрдугаар сар	1-р сар|2-р сар|3-р сар|4-р сар|5-р сар|6-р сар|7-р сар|8-р сар|9-р сар|10-р сар|11-р сар|12-р сар		ням|даваа|мягмар|лхагва|пүрэв|баасан|бямба	Ня|Да|Мя|Лх|Пү|Ба|Бя
+=mr-IN	जानेवारी|फेब्रुवारी|मार्च|एप्रिल|मे|जून|जुलै|ऑगस्ट|सप्टेंबर|ऑक्टोबर|नोव्हेंबर|डिसेंबर		जाने.|फेब्रु.|मार्च|एप्रि|मे|जून|जुलै|ऑग.|सप्टें.|ऑक्टो.|नोव्हें.|डिसें.		रविवार|सोमवार|मंगळवार|बुधवार|गुरुवार|शुक्रवार|शनिवार	रवि.|सोम.|मंगळ.|बुध.|गुरु.|शुक्र.|शनि.
+=ms-MY	Januari|Februari|Mac|April|Mei|Jun|Julai|Ogos|September|Oktober|November|Disember		Jan|Feb|Mac|Apr|Mei|Jun|Jul|Ogo|Sep|Okt|Nov|Dis		Ahad|Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu	Ahd|Isn|Sel|Rab|Kha|Jum|Sab
+=mt-MT	Jannar|Frar|Marzu|April|Mejju|Ġunju|Lulju|Awwissu|Settembru|Ottubru|Novembru|Diċembru		Jan|Fra|Mar|Apr|Mej|Ġun|Lul|Aww|Set|Ott|Nov|Diċ		Il-Ħadd|It-Tnejn|It-Tlieta|L-Erbgħa|Il-Ħamis|Il-Ġimgħa|Is-Sibt	Ħad|Tne|Tli|Erb|Ħam|Ġim|Sib
+=nb-NO	januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember		jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des	jan.|feb.|mar.|apr.|mai|jun.|jul.|aug.|sep.|okt.|nov.|des.	søndag|mandag|tirsdag|onsdag|torsdag|fredag|lørdag	søn.|man.|tir.|ons.|tor.|fre.|lør.
+=ne-NP	जनवरी|फेब्रुअरी|मार्च|अप्रिल|मे|जून|जुलाई|अगस्त|सेप्टेम्बर|अक्टोबर|नोभेम्बर|डिसेम्बर		जन|फेब|मार्च|अप्रिल|मे|जून|जुलाई|अग|सेप्ट|अक्ट|नोभ|डिस		आइतवार|सोमवार|मङ्गलवार|बुधवार|बिहीवार|शुक्रवार|शनिवार	आइत|सोम|मङ्गल|बुध|बिही|शुक्र|शनि
+=nl-NL	januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december		jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec		zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag	zo|ma|di|wo|do|vr|za
+=nn-NO	januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember		jan.|feb.|mars|apr.|mai|juni|juli|aug.|sep.|okt.|nov.|des.		søndag|måndag|tysdag|onsdag|torsdag|fredag|laurdag	søn|mån|tys|ons|tor|fre|lau
+=pa-IN	ਜਨਵਰੀ|ਫ਼ਰਵਰੀ|ਮਾਰਚ|ਅਪ੍ਰੈਲ|ਮਈ|ਜੂਨ|ਜੁਲਾਈ|ਅਗਸਤ|ਸਤੰਬਰ|ਅਕਤੂਬਰ|ਨਵੰਬਰ|ਦਸੰਬਰ		ਜਨਵਰੀ|ਫ਼ਰਵਰੀ|ਮਾਰਚ|ਅਪ੍ਰੈਲ|ਮਈ|ਜੂਨ|ਜੁਲਾਈ|ਅਗਸਤ|ਸਤੰਬਰ|ਅਕਤੂਬਰ|ਨਵੰਬਰ|ਦਸੰਬਰ		ਐਤਵਾਰ|ਸੋਮਵਾਰ|ਮੰਗਲਵਾਰ|ਬੁੱਧਵਾਰ|ਵੀਰਵਾਰ|ਸ਼ੁੱਕਰਵਾਰ|ਸ਼ਨਿੱਚਰਵਾਰ	ਐਤ.|ਸੋਮ.|ਮੰਗਲ.|ਬੁੱਧ.|ਵੀਰ.|ਸ਼ੁਕਰ.|ਸ਼ਨਿੱਚਰ.
+=pl-PL	styczeń|luty|marzec|kwiecień|maj|czerwiec|lipiec|sierpień|wrzesień|październik|listopad|grudzień	stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia	sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|lis|gru		niedziela|poniedziałek|wtorek|środa|czwartek|piątek|sobota	niedz.|pon.|wt.|śr.|czw.|pt.|sob.
+=pt-BR	janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro		jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez		domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado	dom|seg|ter|qua|qui|sex|sáb
+=pt-AO	janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro		jan.|fev.|mar.|abr.|mai.|jun.|jul.|ago.|set.|out.|nov.|dez.		domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado	domingo|segunda|terça|quarta|quinta|sexta|sábado
+=ro-RO	ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie		ian.|feb.|mar.|apr.|mai|iun.|iul.|aug.|sept.|oct.|nov.|dec.		duminică|luni|marți|miercuri|joi|vineri|sâmbătă	dum.|lun.|mar.|mie.|joi|vin.|sâm.
+=ro-MD	ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie		ian.|feb.|mar.|apr.|mai|iun.|iul.|aug.|sept.|oct.|nov.|dec.		duminică|luni|marți|miercuri|joi|vineri|sâmbătă	Dum|Lun|Mar|Mie|Joi|Vin|Sâm
+=ru-RU	Январь|Февраль|Март|Апрель|Май|Июнь|Июль|Август|Сентябрь|Октябрь|Ноябрь|Декабрь	января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря	янв|фев|мар|апр|май|июн|июл|авг|сен|окт|ноя|дек	янв|фев|мар|апр|мая|июн|июл|авг|сен|окт|ноя|дек	воскресенье|понедельник|вторник|среда|четверг|пятница|суббота	Вс|Пн|Вт|Ср|Чт|Пт|Сб
+=ru-BY	январь|февраль|март|апрель|май|июнь|июль|август|сентябрь|октябрь|ноябрь|декабрь	января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря	янв.|февр.|март|апр.|май|июнь|июль|авг.|сент.|окт.|нояб.|дек.	янв.|февр.|мар.|апр.|мая|июн.|июл.|авг.|сент.|окт.|нояб.|дек.	воскресенье|понедельник|вторник|среда|четверг|пятница|суббота	вс|пн|вт|ср|чт|пт|сб
+=sk-SK	január|február|marec|apríl|máj|jún|júl|august|september|október|november|december	januára|februára|marca|apríla|mája|júna|júla|augusta|septembra|októbra|novembra|decembra	jan|feb|mar|apr|máj|jún|júl|aug|sep|okt|nov|dec		nedeľa|pondelok|utorok|streda|štvrtok|piatok|sobota	ne|po|ut|st|št|pi|so
+=sl-SI	januar|februar|marec|april|maj|junij|julij|avgust|september|oktober|november|december		jan.|feb.|mar.|apr.|maj|jun.|jul.|avg.|sep.|okt.|nov.|dec.		nedelja|ponedeljek|torek|sreda|četrtek|petek|sobota	ned.|pon.|tor.|sre.|čet.|pet.|sob.
+=sq-AL	janar|shkurt|mars|prill|maj|qershor|korrik|gusht|shtator|tetor|nëntor|dhjetor		jan|shk|mar|pri|maj|qer|korr|gush|sht|tet|nën|dhj		e diel|e hënë|e martë|e mërkurë|e enjte|e premte|e shtunë	die|hën|mar|mër|enj|pre|sht
+=sr-Latn-RS	januar|februar|mart|april|maj|jun|jul|avgust|septembar|oktobar|novembar|decembar		jan|feb|mar|apr|maj|jun|jul|avg|sep|okt|nov|dec		nedelja|ponedeljak|utorak|sreda|četvrtak|petak|subota	ned|pon|uto|sre|čet|pet|sub
+=sr-Cyrl-BA	јануар|фебруар|март|април|мај|јуни|јули|август|септембар|октобар|новембар|децембар		јан|феб|мар|апр|мај|јун|јул|авг|сеп|окт|нов|дец		недјеља|понедјељак|уторак|сриједа|четвртак|петак|субота	нед|пон|уто|сри|чет|пет|суб
+=sr-Cyrl-ME	јануар|фебруар|март|април|мај|јун|јул|август|септембар|октобар|новембар|децембар		јан|феб|мар|апр|мај|јун|јул|авг|сеп|окт|нов|дец		недеља|понедјељак|уторак|сриједа|четвртак|петак|субота	нед|пон|уто|сри|чет|пет|суб
+=sr-Cyrl-RS	јануар|фебруар|март|април|мај|јун|јул|август|септембар|октобар|новембар|децембар		јан.|феб.|март|апр.|мај|јун|јул|авг.|септ.|окт.|нов.|дец.		недеља|понедељак|уторак|среда|четвртак|петак|субота	нед.|пон.|ут.|ср.|чет.|пет.|суб.
+=sr-Cyrl-XK	јануар|фебруар|март|април|мај|јун|јул|август|септембар|октобар|новембар|децембар		јан|феб|март|апр|мај|јун|јул|авг|септ|окт|нов|дец		недеља|понедељак|уторак|среда|четвртак|петак|субота	нед|пон|уто|сре|чет|пет|суб
+=sr-Latn-BA	januar|februar|mart|april|maj|jun|jul|avgust|septembar|oktobar|novembar|decembar		jan|feb|mar|apr|maj|jun|jul|avg|sep|okt|nov|dec		nedjelja|ponedjeljak|utorak|srijeda|četvrtak|petak|subota	ned|pon|uto|sri|čet|pet|sub
+=sr-Latn-ME	januar|februar|mart|april|maj|jun|jul|avgust|septembar|oktobar|novembar|decembar		jan|feb|mart|apr|maj|jun|jul|avg|sept|okt|nov|dec		nedjelja|ponedeljak|utorak|srijeda|četvrtak|petak|subota	ned|pon|uto|sre|čet|pet|sub
+=sr-Latn-XK	januar|februar|mart|april|maj|jun|jul|avgust|septembar|oktobar|novembar|decembar		jan|feb|mart|apr|maj|jun|jul|avg|sept|okt|nov|dec		nedelja|ponedeljak|utorak|sreda|četvrtak|petak|subota	ned|pon|uto|sre|čet|pet|sub
+=sv-SE	januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december		jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec		söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag	sön|mån|tis|ons|tor|fre|lör
+=sv-AX	januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december		jan.|feb.|mars|apr.|maj|juni|juli|aug.|sep.|okt.|nov.|dec.		söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag	sön|mån|tis|ons|tors|fre|lör
+=sw-KE	Januari|Februari|Machi|Aprili|Mei|Juni|Julai|Agosti|Septemba|Oktoba|Novemba|Desemba		Jan|Feb|Mac|Apr|Mei|Jun|Jul|Ago|Sep|Okt|Nov|Des		Jumapili|Jumatatu|Jumanne|Jumatano|Alhamisi|Ijumaa|Jumamosi	Jumapili|Jumatatu|Jumanne|Jumatano|Alhamisi|Ijumaa|Jumamosi
+=ta-IN	ஜனவரி|பிப்ரவரி|மார்ச்|ஏப்ரல்|மே|ஜூன்|ஜூலை|ஆகஸ்ட்|செப்டம்பர்|அக்டோபர்|நவம்பர்|டிசம்பர்		ஜனவரி|பிப்ரவரி|மார்ச்|ஏப்ரல்|மே|ஜூன்|ஜூலை|ஆகஸ்ட்|செப்டம்பர்|அக்டோபர்|நவம்பர்|டிசம்பர்		ஞாயிற்றுக்கிழமை|திங்கள்கிழமை|செவ்வாய்க்கிழமை|புதன்கிழமை|வியாழக்கிழமை|வெள்ளிக்கிழமை|சனிக்கிழமை	ஞாயிறு|திங்கள்|செவ்வாய்|புதன்|வியாழன்|வெள்ளி|சனி
+=te-IN	జనవరి|ఫిబ్రవరి|మార్చి|ఏప్రిల్|మే|జూన్|జులై|ఆగస్టు|సెప్టెంబర్|అక్టోబర్|నవంబర్|డిసెంబర్		జన|ఫిబ్ర|మార్చి|ఏప్రి|మే|జూన్|జులై|ఆగ|సెప్టెం|అక్టో|నవం|డిసెం		ఆదివారం|సోమవారం|మంగళవారం|బుధవారం|గురువారం|శుక్రవారం|శనివారం	ఆది|సోమ|మంగళ|బుధ|గురు|శుక్ర|శని
+=th-TH	มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม		ม.ค.|ก.พ.|มี.ค.|เม.ย.|พ.ค.|มิ.ย.|ก.ค.|ส.ค.|ก.ย.|ต.ค.|พ.ย.|ธ.ค.		อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์	อา.|จ.|อ.|พ.|พฤ.|ศ.|ส.
+=tr-TR	Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık		Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara		Pazar|Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi	Paz|Pzt|Sal|Çar|Per|Cum|Cmt
+=uk-UA	січень|лютий|березень|квітень|травень|червень|липень|серпень|вересень|жовтень|листопад|грудень	січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня	Січ|Лют|Бер|Кві|Тра|Чер|Лип|Сер|Вер|Жов|Лис|Гру	січ|лют|бер|кві|тра|чер|лип|сер|вер|жов|лис|гру	неділя|понеділок|вівторок|середа|четвер|п'ятниця|субота	Нд|Пн|Вт|Ср|Чт|Пт|Сб
+=ur-PK	جنوری|فروری|مارچ|اپریل|مئی|جون|جولائی|اگست|ستمبر|اکتوبر|نومبر|دسمبر		جنوری|فروری|مارچ|اپریل|مئی|جون|جولائی|اگست|ستمبر|اکتوبر|نومبر|دسمبر		اتوار|پير|منگل|بدھ|جمعرات|جمعه|هفته	اتوار|پير|منگل|بدھ|جمعرات|جمعه|هفته
+=uz-Latn-UZ	Yanvar|Fevral|Mart|Aprel|May|Iyun|Iyul|Avgust|Sentabr|Oktabr|Noyabr|Dekabr	yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr	Yan|Fev|Mar|Apr|May|Iyn|Iyl|Avg|Sen|Okt|Noy|Dek	yan|fev|mar|apr|may|iyn|iyl|avg|sen|okt|noy|dek	yakshanba|dushanba|seshanba|chorshanba|payshanba|juma|shanba	Yak|Dush|Sesh|Chor|Pay|Jum|Shan
+=vi-VN	Tháng Giêng|Tháng Hai|Tháng Ba|Tháng Tư|Tháng Năm|Tháng Sáu|Tháng Bảy|Tháng Tám|Tháng Chín|Tháng Mười|Tháng Mười Một|Tháng Mười Hai		Thg1|Thg2|Thg3|Thg4|Thg5|Thg6|Thg7|Thg8|Thg9|Thg10|Thg11|Thg12		Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy	CN|T2|T3|T4|T5|T6|T7
+=zh-CN	一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月		星期日|星期一|星期二|星期三|星期四|星期五|星期六	周日|周一|周二|周三|周四|周五|周六
+=zh-HK	一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		星期日|星期一|星期二|星期三|星期四|星期五|星期六	週日|週一|週二|週三|週四|週五|週六
+=zh-SG	一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		星期日|星期一|星期二|星期三|星期四|星期五|星期六	周日|周一|周二|周三|周四|周五|周六
