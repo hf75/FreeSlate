@@ -1,0 +1,68 @@
+# Cells of a table with a filter that shows one item.
+data cube
+source Data!A1:F25
+place P!A3
+page C
+page D
+row A
+column B
+value N sum "Total N"
+filter C Cy
+
+cells A1
+cells B1
+cells A2
+cells B2
+cells A4
+cells B4
+cells C4
+cells D4
+cells A5
+cells B5
+cells C5
+cells D5
+cells A6
+cells B6
+cells C6
+cells D6
+cells A7
+cells B7
+cells C7
+cells D7
+cells A8
+cells B8
+cells C8
+cells D8
+cells A9
+cells B9
+cells C9
+cells D9
+cells A1:B2
+cells A1:A2
+cells B1:B2
+cells A1:D9
+cells A4:D9
+cells B6:D9
+cells B6:C8
+cells A1:B4
+pick "C" 0
+pick "C" 1
+pick "C" 2
+pick "C[Cy]" 0
+pick "C[Cy]" 1
+pick "C[Cy]" 2
+pick "C[Cx]" 0
+pick "C[Cx]" 1
+pick "C[Cx]" 2
+pick "D" 0
+pick "D" 1
+pick "D" 2
+pick "Cy" 0
+pick "Cy" 1
+pick "Cy" 2
+pick "Ax Cy" 0
+pick "Ax Cy" 1
+pick "Ax Cy" 2
+pick "Ax" 0
+pick "Ax" 1
+pick "Ax" 2

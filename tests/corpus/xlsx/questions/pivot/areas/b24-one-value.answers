@@ -1,0 +1,42 @@
+# 16.0.20625
+# 204B0A0D78A42DA2
+== cells A3
+format dataOnly=0 labelOnly=1 outline=0 axis=axisValues fieldPosition=0
+== cells B3
+no format
+== cells A4
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells B4
+no format
+== cells A3:A4
+format type=all dataOnly=0 outline=0 fieldPosition=0
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 axis=axisValues fieldPosition=0
+== cells A3:B4
+format type=all dataOnly=0 outline=0 fieldPosition=0
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 axis=axisValues fieldPosition=0
+== pick "" 0
+selected A3:A4
+fills A3:A4
+format type=all dataOnly=0 outline=0 fieldPosition=0
+== pick "" 1
+selected A3
+fills A3
+format type=all dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "" 2
+selected A4
+fills A4
+format type=all outline=0 fieldPosition=0
+== pick "Values" 0
+selected A4
+fills A4
+format dataOnly=0 outline=0 fieldPosition=0 -2:*
+== pick "Values" 1
+refused
+fills none
+no format
+== pick "Values" 2
+selected A4
+fills A4
+format outline=0 fieldPosition=0 -2:*

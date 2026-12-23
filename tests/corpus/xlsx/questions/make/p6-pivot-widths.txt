@@ -1,0 +1,226 @@
+# How wide the columns of a pivot table get when it is laid out: in every form, with captions, filters, formats.
+
+== compact
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+pivot-done
+
+== compact, no columns
+base P
+pivot cube "row A" "row B" "value N sum T"
+pivot-done
+
+== tabular
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+pivot-done
+
+== tabular, refreshed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+pivot refresh
+pivot-done
+
+== tabular, no columns
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular"
+pivot refresh
+pivot-done
+
+== tabular, one field
+base P
+pivot cube "row A" "column C" "value N sum T" "layout tabular"
+pivot refresh
+pivot-done
+
+== tabular, three fields
+base P
+pivot cube "row A" "row B" "row D" "column C" "value N sum T" "layout tabular"
+pivot refresh
+pivot-done
+
+== outline, three fields
+base P
+pivot cube "row A" "row B" "row D" "column C" "value N sum T" "layout outline"
+pivot refresh
+pivot-done
+
+== outline, two fields
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout outline"
+pivot refresh
+pivot-done
+
+== tabular, then a second field
+base P
+pivot cube "row A" "column C" "value N sum T" "layout tabular" "row B"
+pivot refresh
+pivot-done
+
+== tabular, then a second field, all tabular again
+base P
+pivot cube "row A" "column C" "value N sum T" "layout tabular" "row B" "layout tabular"
+pivot refresh
+pivot-done
+
+== the first field tabular alone
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set field A LayoutForm xlTabular"
+pivot refresh
+pivot-done
+
+== the second field tabular alone
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set field B LayoutForm xlTabular"
+pivot refresh
+pivot-done
+
+== tabular, narrowed by hand, refreshed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+width A:A 3
+width D:D 3
+pivot refresh
+pivot-done
+
+== tabular, widened by hand, refreshed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+width A:A 40
+width D:D 40
+width G:G 40
+pivot refresh
+pivot-done
+
+== tabular, a caption of the rows
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set table CompactLayoutRowHeader ""A caption of the rows that is long""" "layout tabular"
+pivot refresh
+pivot-done
+
+== compact, a caption of the rows
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set table CompactLayoutRowHeader ""A caption of the rows that is long"""
+pivot refresh
+pivot-done
+
+== compact, a caption of the columns
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set table CompactLayoutColumnHeader ""A caption of the columns that is long"""
+pivot refresh
+pivot-done
+
+== a long name of the values
+base P
+pivot cube "row A" "row B" "column C" "value N sum ""A name of the values that is long"""
+pivot refresh
+pivot-done
+
+== a long name of the values, tabular
+base P
+pivot cube "row A" "row B" "column C" "value N sum ""A name of the values that is long""" "layout tabular"
+pivot refresh
+pivot-done
+
+== a long name of the values, no columns
+base P
+pivot cube "row A" "row B" "value N sum ""A name of the values that is long"""
+pivot refresh
+pivot-done
+
+== a long name of a field, tabular
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set field A Caption ""A name of a field that is long"""
+pivot refresh
+pivot-done
+
+== a long name of a column field, tabular
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set field C Caption ""A name of a field that is long"""
+pivot refresh
+pivot-done
+
+== two data fields
+base P
+pivot cube "row A" "row B" "value N sum T" "value N count ""How many of them"""
+pivot refresh
+pivot-done
+
+== two data fields and columns
+base P
+pivot cube "row A" "column C" "value N sum T" "value N count ""How many of them"""
+pivot refresh
+pivot-done
+
+== filters
+base P
+pivot cube "row A" "column C" "value N sum T" "page B" "page D"
+pivot refresh
+pivot-done
+
+== a filter with a long name
+base P
+pivot cube "row A" "column C" "value N sum T" "page B" "set field B Caption ""A name of a filter that is long"""
+pivot refresh
+pivot-done
+
+== a filter with a long name and no rows
+base P
+pivot cube "value N sum T" "page B" "set field B Caption ""A name of a filter that is long"""
+pivot refresh
+pivot-done
+
+== without rows
+base P
+pivot cube "column C" "value N sum T"
+pivot refresh
+pivot-done
+
+== values alone
+base P
+pivot cube "value N sum T"
+pivot refresh
+pivot-done
+
+== a number beside the table
+base P
+pivot cube "row A" "column C" "value N sum T"
+set A20 "A text below the table that is long"
+set F5 "A text beside the table that is long"
+pivot refresh
+pivot-done
+
+== an item closed and opened
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "collapse A Ax"
+pivot-done
+
+== labels indented far
+base P
+pivot cube "row A" "row B" "row D" "column C" "value N sum T" "set table CompactRowIndent 10"
+pivot refresh
+pivot-done
+
+== headers off
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set table DisplayFieldCaptions false"
+pivot refresh
+pivot-done
+
+== headers off, tabular
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set table DisplayFieldCaptions false"
+pivot refresh
+pivot-done
+
+== two column fields, tabular
+base P
+pivot cube "row A" "column C" "column D" "value N sum T" "layout tabular"
+pivot refresh
+pivot-done
+
+== total labels bold in the style
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set table TableStyle2 PivotStyleMedium9"
+pivot refresh
+pivot-done

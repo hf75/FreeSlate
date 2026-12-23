@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using XlsxCheck.Checks;
+using XlsxCheck.Pivots;
 
 namespace XlsxCheck.Excel;
 
@@ -187,14 +188,15 @@ public static class PivotTruth
     }
 
     /// <summary>Plays the lines of a script against a workbook open in Excel, through its object model in English.</summary>
-    sealed class Player(object book)
+    internal sealed class Player(object book)
     {
         object? table;
         object? cache;
         object? asked;
         int tables, questions;
+        readonly List<object> consolidated = [];
 
-        object Table => table ?? throw new FormatException("no pivot table made yet: a 'place' line comes first");
+        internal object Table => table ?? throw new FormatException("no pivot table made yet: a 'place' line comes first");
 
         public void Do(PivotStep step)
         {
@@ -203,6 +205,27 @@ public static class PivotTruth
                 case "source":
                     cache = Call(Get(book, "PivotCaches"), "Create", Database, SourceText(step), Version);
                     break;
+                case "consolidate":
+                    // The range, or a name of one, and its items.
+                    consolidated.Add(new object[] { !step.Arg(0).Contains('!') ? step.Arg(0) : SourceText(step) is string text ? text : Whole(step.Arg(0)) }.Concat(step.Args[1..]).ToArray());
+                    break;
+                case "place" when consolidated.Count > 0:
+                    {
+                        const int consolidation = 3;
+                        cache = Call(Get(book, "PivotCaches"), "Create", consolidation, consolidated.ToArray(), Version);
+                        consolidated.Clear();
+                        Do(step);
+                        break;
+                    }
+                case "do":
+                    {
+                        var (target, rest) = Target(step);
+                        if (rest[0] == "ChangePivotCache")
+                            Call(target, rest[0], Call(Get(book, "PivotCaches"), "Create", Database, rest[1], Version)!);
+                        else
+                            Call(target, rest[0], [.. rest[1..].Select(Constant)]);
+                        break;
+                    }
                 case "table" when step.Args.Length >= 2:
                     {
                         // A table (list object) over a range, named.
@@ -370,6 +393,14 @@ public static class PivotTruth
             return $"{Get(sheet, "Name")}!{Get(range, "Address", true, true, -4150)}";
         }
 
+        /// <summary>Whole columns by their first and last cell: ranges to consolidate are given as texts alone.</summary>
+        string Whole(string columns)
+        {
+            var (sheet, range) = Range(columns);
+            var first = (int)Get(range, "Column")!;
+            return FormattableString.Invariant($"{Get(sheet, "Name")}!R1C{first}:R1048576C{first + (int)Get(Get(range, "Columns"), "Count")! - 1}");
+        }
+
         (object Sheet, object Range) Range(string text)
         {
             var bang = text.LastIndexOf('!');
@@ -402,16 +433,7 @@ public static class PivotTruth
         /// <summary>set table|field F|data D Property value: a property as Excel's object model names it.</summary>
         void SetProperty(PivotStep step)
         {
-            var (target, rest) = step.Arg(0) switch
-            {
-                "table" => (Table, step.Args[1..]),
-                "field" => (Call(Table, "PivotFields", step.Arg(1))!, step.Args[2..]),
-                "data" => (Call(Get(Table, "DataFields"), "Item", step.Arg(1))!, step.Args[2..]),
-                "item" => (Call(Call(Table, "PivotFields", step.Arg(1)), "PivotItems", step.Arg(2))!, step.Args[3..]),
-                "cache" => (Get(Table, "PivotCache")!, step.Args[1..]),
-                "values" => (Get(Table, "DataPivotField")!, step.Args[1..]),
-                _ => throw new FormatException(step.Text),
-            };
+            var (target, rest) = Target(step);
             if (rest.Length < 2)
                 throw new FormatException(step.Text);
             var property = rest[0];
@@ -427,6 +449,18 @@ public static class PivotTruth
             }
             Set(target, property, property is "NumberFormat" or "Caption" ? rest[1] : Constant(rest[1]));
         }
+
+        /// <summary>The object a line sets or calls something of, and the words after it.</summary>
+        (object Target, string[] Words) Target(PivotStep step) => step.Arg(0) switch
+        {
+            "table" => (Table, step.Args[1..]),
+            "field" => (Call(Table, "PivotFields", step.Arg(1))!, step.Args[2..]),
+            "data" => (Call(Get(Table, "DataFields"), "Item", step.Arg(1))!, step.Args[2..]),
+            "item" => (Call(Call(Table, "PivotFields", step.Arg(1)), "PivotItems", step.Arg(2))!, step.Args[3..]),
+            "cache" => (Get(Table, "PivotCache")!, step.Args[1..]),
+            "values" => (Get(Table, "DataPivotField")!, step.Args[1..]),
+            _ => throw new FormatException(step.Text),
+        };
 
         void Group(PivotStep step)
         {
@@ -455,6 +489,8 @@ public static class PivotTruth
     {
         if (word is "true" or "false")
             return word == "true";
+        if (word == "missing")
+            return Type.Missing;
         if (int.TryParse(word, NumberStyles.Integer, CultureInfo.InvariantCulture, out var whole))
             return whole;
         if (double.TryParse(word, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
@@ -487,13 +523,9 @@ public static class PivotTruth
 
     static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
-    /// <summary>A property, or a method Excel's object model reads like one (PivotCaches(), DataFields()).</summary>
-    static object? Get(object? target, string name, params object[] args) => Invoke(target, name, BindingFlags.GetProperty | BindingFlags.InvokeMethod, args);
+    static object? Get(object? target, string name, params object[] args) => Com.Get(target, name, args);
 
-    static object? Call(object? target, string name, params object[] args) => Invoke(target, name, BindingFlags.InvokeMethod | BindingFlags.GetProperty, args);
-
-    static object? Invoke(object? target, string name, BindingFlags flags, object[] args) =>
-        Busy(() => target!.GetType().InvokeMember(name, flags, null, target, args, null, English, null));
+    static object? Call(object? target, string name, params object[] args) => Com.Call(target, name, args);
 
     /// <summary>A call to Excel, made again while Excel says it is busy (a pivot table refreshing), for up to a minute.</summary>
     static T Busy<T>(Func<T> call)
@@ -538,8 +570,7 @@ public static class PivotTruth
         }
     }
 
-    static void Set(object? target, string name, object value) =>
-        target!.GetType().InvokeMember(name, BindingFlags.SetProperty, null, target, [value], null, English, null);
+    static void Set(object? target, string name, object value) => Com.Set(target, name, value);
 
     /// <summary>The corpus's workbooks with pivot tables: refreshed by Excel, cache by cache, and saved.</summary>
     static int Corpus(List<string> filters, bool redo)

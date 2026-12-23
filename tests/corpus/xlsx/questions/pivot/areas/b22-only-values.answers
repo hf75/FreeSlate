@@ -1,0 +1,86 @@
+# 16.0.20625
+# D039A17DEA3A4249
+== cells A3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0
+== cells B3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1
+== cells C3
+no format
+== cells A4
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0
+== cells B4
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1
+== cells C4
+no format
+== cells A3:B4
+format type=all dataOnly=0 outline=0 fieldPosition=0
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1
+== cells A3:C4
+format type=all dataOnly=0 outline=0 fieldPosition=0
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1
+== cells A4:B4
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells A3:B3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1
+== pick "" 0
+selected A3:B4
+fills A3:B4
+format type=all dataOnly=0 outline=0 fieldPosition=0
+== pick "" 1
+selected A3:B3
+fills A3:B3
+format type=all dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "" 2
+selected A4:B4
+fills A4:B4
+format type=all outline=0 fieldPosition=0
+== pick "Values" 0
+selected A3:B4
+fills A3:B4
+format dataOnly=0 outline=0 fieldPosition=0 -2:*
+== pick "Values" 1
+selected A3:B3
+fills A3:B3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:*
+== pick "Values" 2
+selected A4:B4
+fills A4:B4
+format outline=0 fieldPosition=0 -2:*
+== pick "Values['Total M']" 0
+selected B3:B4
+fills B3:B4
+format dataOnly=0 outline=0 fieldPosition=0 -2:1
+== pick "Values['Total M']" 1
+selected B3
+fills B3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1
+== pick "Values['Total M']" 2
+selected B4
+fills B4
+format outline=0 fieldPosition=0 -2:1
+== pick "Column Grand Total" 0
+selected A4,A4:B4
+fills A4:B4
+format dataOnly=0 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 1
+selected A4
+fills A4
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 2
+selected A4:B4
+fills A4:B4
+format grandRow=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 0
+refused
+fills none
+no format
+== pick "Row Grand Total" 1
+refused
+fills none
+no format
+== pick "Row Grand Total" 2
+refused
+fills none
+no format
