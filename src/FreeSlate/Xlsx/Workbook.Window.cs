@@ -61,7 +61,8 @@ public sealed partial class Workbook
         }
     }
 
-    void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
+    /// <summary>Puts a sheet in front, whether its tab shows or not: a macro can activate a hidden sheet, which a user cannot (measured).</summary>
+    internal void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
     {
         var index = sheets.IndexOf(sheet);
         EnsureWindow().SetAttributeValue("activeTab", index == 0 ? null : index.ToString(CultureInfo.InvariantCulture));

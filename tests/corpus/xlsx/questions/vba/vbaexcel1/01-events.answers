@@ -1,4 +1,4 @@
-# hash=53B5C915E082248C excel=16.0.20625 asked=2026-12-23
+# hash=602C29D375544D49 excel=16.0.20625 asked=2026-12-23
 == ValueEntered
 app AfterCalculate
 sheet Change B2
@@ -374,3 +374,203 @@ app SheetSelectionChange Sheet1 C7
 sheet FollowHyperlink Sheet1!C7
 book SheetFollowHyperlink first Sheet1!C7
 app SheetFollowHyperlink first Sheet1!C7
+== SheetCopiedOut
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== SheetMovedOut
+app NewWorkbook other
+book WindowDeactivate
+app WindowDeactivate own
+book Deactivate
+app WorkbookDeactivate own
+app WorkbookActivate other
+app WindowActivate other
+app SheetActivate other
+app AfterCalculate
+- moved
+== SheetCopiedToOther
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== SheetMovedToOther
+book WindowDeactivate
+app WindowDeactivate own
+book Deactivate
+app WorkbookDeactivate own
+app WorkbookActivate other
+app WindowActivate other
+app SheetDeactivate other
+app SheetActivate other
+app AfterCalculate
+- moved
+== LastSheetMoved
+book Activate
+app WorkbookActivate own
+book WindowActivate
+app WindowActivate own
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+app AfterCalculate
+== SheetsCopied
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+sheet Activate
+book SheetActivate other
+app SheetActivate other
+app AfterCalculate
+- copied
+app AfterCalculate
+- moved
+book SheetBeforeDelete other
+app SheetBeforeDelete other
+sheet BeforeDelete
+book SheetBeforeDelete other
+app SheetBeforeDelete other
+sheet Deactivate
+book SheetDeactivate other
+app SheetDeactivate other
+sheet Activate
+book SheetActivate first
+app SheetActivate first
+app AfterCalculate
+== SeveralCalculated
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+book SheetCalculate other
+app SheetCalculate other
+book SheetCalculate other
+app SheetCalculate other
+app AfterCalculate
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+- entered
+app AfterCalculate
+book SheetChange other C1
+app SheetChange other C1
+- elsewhere
+app AfterCalculate
+== ReadFromOther
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+app SheetChange other A1
+- entered 5
+== ContentsReadCleared
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+app AfterCalculate
+- cleared
+app AfterCalculate
+sheet Change A2
+book SheetChange first A2
+app SheetChange first A2
+- entered
+sheet Change A2
+book SheetChange first A2
+app SheetChange first A2
+sheet Change A1
+book SheetChange first A1
+app SheetChange first A1
+sheet Calculate
+book SheetCalculate first
+app SheetCalculate first
+app AfterCalculate
+== CommandsOnReadCells
+clear: Calculate; Change A1; after; 
+clear formats: Calculate; Change A1; after; 
+insert: Change A1; Calculate; after; 
+delete: Calculate; Change A1; after; 
+delete row: Calculate; Change 1:1; after; 
+insert row: Change 2:2; Calculate; after; 
+fill down: Calculate; Change A1:A3; after; 
+autofill: Calculate; SelectionChange A1:A4; Change A3:A4; after; 
+replace: Change A3; Change A4; Calculate; after; 
+copy: Change A3; Calculate; after; 
+sort: Calculate; after; 
+remove duplicates: Change A1:A4; Calculate; after; 
+merge: Calculate; after; 
+== MoreCommandsOnReadCells
+array: Calculate; Change A2; after; 
+formula: Calculate; after; Change A2; 
+hide: Calculate; after; 
+filter: Calculate; after; 
+filter off: Calculate; after; 
+name: Calculate; after; 
+read name: Calculate; after; Change C10; 
+name led elsewhere: Calculate; after; 
+name gone: Calculate; after; 
+goal: Calculate; Calculate; Calculate; Calculate; Calculate; Calculate; Calculate; after; 
+== CalculatedFromAnotherSheet
+book SheetCalculate Second made
+app SheetCalculate Second made
+sheet Calculate
+book SheetCalculate Sheet1
+app SheetCalculate Sheet1
+book SheetCalculate Third made
+app SheetCalculate Third made
+app AfterCalculate
+sheet Change A1
+book SheetChange Sheet1 A1
+app SheetChange Sheet1 A1
+- entered
+book SheetCalculate Second made
+app SheetCalculate Second made
+sheet Calculate
+book SheetCalculate Sheet1
+app SheetCalculate Sheet1
+book SheetCalculate Third made
+app SheetCalculate Third made
+app AfterCalculate
+book SheetChange Second made A1
+app SheetChange Second made A1
+- in the middle
+book SheetCalculate Second made
+app SheetCalculate Second made
+sheet Calculate
+book SheetCalculate Sheet1
+app SheetCalculate Sheet1
+book SheetCalculate Third made
+app SheetCalculate Third made
+app AfterCalculate
+== SheetsAddedAfter
+book NewSheet other
+app WorkbookNewSheet own other
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+book NewSheet other
+app WorkbookNewSheet own other
+book SheetDeactivate other
+app SheetDeactivate other
+book SheetActivate other
+app SheetActivate other
+book NewSheet other
+app WorkbookNewSheet own other
+book SheetDeactivate other
+app SheetDeactivate other
+book SheetActivate other
+app SheetActivate other
+21
+== HiddenSheetActivated
+sheet Deactivate
+book SheetDeactivate first
+app SheetDeactivate first
+book SheetActivate other
+app SheetActivate other
+- activated 2
+book SheetDeactivate other
+app SheetDeactivate other
+sheet Activate
+book SheetActivate first
+app SheetActivate first
+1

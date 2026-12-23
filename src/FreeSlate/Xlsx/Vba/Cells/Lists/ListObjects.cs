@@ -197,11 +197,12 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
         }
         Own.ShowTotals = true;
         var row = Own.Range with { Row = Own.Range.LastRow };
-        await Excel.Altered(sheet, row);
+        var told = new List<(Worksheet, RangeRef[])> { (sheet, [row]) };
         if (!sheet[row.Row, row.Column].IsEmpty)
-            await Excel.Altered(sheet, new RangeRef(row.First));
+            told.Add((sheet, [new RangeRef(row.First)]));
         if (row.Columns > 1 && sheet.HasFormula(row.Row, row.LastColumn))
-            await Excel.Altered(sheet, new RangeRef(row.Last));
+            told.Add((sheet, [new RangeRef(row.Last)]));
+        await Excel.PlacedAsync([.. told]);
     }
 
     public override VbaType Type => Described;
@@ -221,9 +222,7 @@ sealed class ListColumnsObject(Table table) : SheetPart(table.Sheet)
                 throw ExcelErrors.OutOfRange();
             var column = o.Own.AddColumn(a.Has(0) ? a[0].ToInt32() - 1 : null);
             var cells = column.Range;
-            await o.Excel.Altered(o.Own.Sheet, cells);
-            if (o.Own.HeaderRows > 0)
-                await o.Excel.Altered(o.Own.Sheet, new RangeRef(cells.First));
+            await o.Excel.PlacedAsync(o.Own.HeaderRows > 0 ? [(o.Own.Sheet, [cells]), (o.Own.Sheet, [new RangeRef(cells.First)])] : [(o.Own.Sheet, [cells])]);
             return new ListColumnObject(column);
         });
         t.Inherits(Shared);
@@ -303,7 +302,7 @@ sealed class ListColumnObject(TableColumn column) : SheetPart(column.Table.Sheet
             own.Name = name;
         else
             table.Sheet.ClearCells(cell, CellClear.Contents);
-        await Excel.Altered(table.Sheet, cell);
+        await Excel.Changed(table.Sheet, cell);
     }
 
     public override VbaType Type => Described;
@@ -359,7 +358,7 @@ sealed class ListRowsObject(Table table) : SheetPart(table.Sheet)
             throw ExcelErrors.OutOfRange();
         var row = Own.AddRow(a.Has(0) && a[0].ToInt32() <= Count ? a[0].ToInt32() - 1 : null);
         var made = Row(row - Own.DataRange.Row);
-        await Excel.Altered(Own.Sheet, Own.Range with { Row = row, LastRow = row });
+        await Excel.Placed(Own.Sheet, Own.Range with { Row = row, LastRow = row });
         return made;
     }
 

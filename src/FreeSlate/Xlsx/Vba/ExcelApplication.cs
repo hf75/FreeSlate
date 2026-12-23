@@ -52,6 +52,18 @@ public sealed partial class ExcelApplication
 
         /// <inheritdoc cref="Password"/>
         public bool HasPassword { get; set; }
+
+        /// <summary>Whether it is an add-in: a workbook without a window, which Workbooks does not count, whose functions formulas of all others call.</summary>
+        public bool IsAddIn { get; set; }
+
+        /// <summary>What the other open workbooks held when their values were brought over the last time.</summary>
+        public Dictionary<Workbook, object> Followed { get; } = [];
+
+        /// <summary>What opens the workbooks its formulas name.</summary>
+        public Func<string, Workbook?>? LinkOpener { get; init; }
+
+        /// <summary>The functions of modules its formulas can call.</summary>
+        public FormulaFunctions? Functions { get; set; }
     }
 
     /// <summary>Excel without a workbook.</summary>
@@ -90,15 +102,16 @@ public sealed partial class ExcelApplication
     /// <summary>The workbooks that are open, in the order they were opened in.</summary>
     public IReadOnlyList<Workbook> Workbooks => opened.ConvertAll(o => o.Book);
 
-    internal int BookCount => opened.Count;
-
-    internal Workbook BookAt(int index) => opened[index].Book;
+    /// <summary>The workbooks as Workbooks counts them: without the add-ins, which it finds by their names all the same.</summary>
+    internal IReadOnlyList<Workbook> BooksShown => [.. opened.Where(o => !o.IsAddIn).Select(o => o.Book)];
 
     /// <summary>
     /// Opens a workbook in the application and brings it to the front: macros find it in Workbooks. Its own macros do not run by that.
     /// </summary>
+    /// <param name="book">The workbook.</param>
+    /// <param name="isReadOnly">Whether macros may save it only under another name.</param>
     /// <exception cref="InvalidOperationException">The workbook is open in another application.</exception>
-    public void Open(Workbook book)
+    public void Open(Workbook book, bool isReadOnly = false)
     {
         ArgumentNullException.ThrowIfNull(book);
         if (book.Application == this)
@@ -108,12 +121,17 @@ public sealed partial class ExcelApplication
         }
         if (book.Application != null)
             throw new InvalidOperationException("The workbook is open in another application.");
-        opened.Add(new Opened(book)
+        var known = new Opened(book)
         {
             Name = book.Culture.Info.NewBook + (++made).ToString(System.Globalization.CultureInfo.InvariantCulture),
             Format = book.FileName is { } path ? FormatOf(path) : book.Format switch { WorkbookFormat.Binary => 50, WorkbookFormat.Excel97 => 56, WorkbookFormat.OpenDocument => 60, _ => book.Macros != null ? 52 : 51 },
-        });
+            LinkOpener = source => Source(book, source), IsReadOnly = isReadOnly,
+        };
+        opened.Add(known);
         book.Application = this;
+        book.LinkOpener ??= known.LinkOpener;
+        book.Calculator.Macros = known.Functions = new FormulaFunctions(this, known);
+        FunctionsChanged();
         Bring(book);
     }
 
@@ -129,7 +147,7 @@ public sealed partial class ExcelApplication
     readonly List<Workbook> windows = [];
 
     /// <summary>The workbooks as Windows counts them: the one in front first.</summary>
-    internal IReadOnlyList<Workbook> BooksByWindow => windows;
+    internal IReadOnlyList<Workbook> BooksByWindow => windows.Exists(IsAddIn) ? windows.FindAll(w => !IsAddIn(w)) : windows;
 
     /// <summary>How many workbooks were opened: new ones are numbered by that.</summary>
     int made;
@@ -145,6 +163,10 @@ public sealed partial class ExcelApplication
         opened.Remove(known);
         windows.Remove(book);
         book.Application = null;
+        book.Calculator.Macros = null;
+        FunctionsChanged();
+        if (book.LinkOpener == known.LinkOpener)
+            book.LinkOpener = null;
         if (active == book)
             active = windows.Find(w => w.WindowShown);
     }
@@ -181,7 +203,7 @@ public sealed partial class ExcelApplication
     {
         VbaObject? made = null;
         MakeSheet(sheet, ref made);
-        return made ?? new WorksheetObject(sheet);
+        return made ?? (sheet.Kind == SheetKind.Chart ? new ChartSheetObject(sheet) : new WorksheetObject(sheet));
     }
 
     /// <summary>The object of a sheet that is no worksheet, by whoever describes charts.</summary>

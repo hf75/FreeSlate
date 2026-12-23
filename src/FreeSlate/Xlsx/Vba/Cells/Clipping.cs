@@ -83,9 +83,7 @@ sealed class CellsClipping(RangeObject source, bool cut) : Clipping
         foreach (var place in places)
             written.Add(blocks is [var only] ? sheet.CopyCells(only.Cells, target, place, options) : Put(sheet, blocks, rows, columns, target, place, options));
         RangeRef[] all = [.. written];
-        await excel.Pasted(this, target, all);
-        if (!all.SequenceEqual(to.Areas))
-            await excel.SeemsSelectedAsync(target, all);
+        await excel.Pasted(this, target, all, !all.SequenceEqual(to.Areas));
         return all;
     }
 
@@ -134,13 +132,14 @@ sealed class CellsClipping(RangeObject source, bool cut) : Clipping
         var (excel, sheet, area, target) = (source.Excel, source.Sheet, source.Area, to.Sheet);
         if (to.HasSeveral)
             throw ExcelErrors.Failed("That command cannot be used on multiple selections.");
-        var place = to.Area.First;
+        // What stood there is gone afterwards, and the range that named it with it.
+        var named = to.Area;
+        var place = named.First;
         sheet.MoveCells(area, target, place);
         if (ReferenceEquals(excel.Clipping, this))
             excel.Clip(null);
         var there = new RangeRef(place.Row, place.Column, place.Row + area.Rows - 1, place.Column + area.Columns - 1);
-        await excel.Altered(sheet, area);
-        await excel.Altered(target, there);
+        await excel.PlacedAsync([(sheet, [area]), (target, [there])], there == named ? null : [there]);
         return there;
     }
 
@@ -185,7 +184,7 @@ sealed class CellsClipping(RangeObject source, bool cut) : Clipping
                 target.SetFormula(r, c, "=" + name + from.Address(area.IsSingleCell, area.IsSingleCell));
             }
         }
-        await excel.Pasted(this, target, there);
+        await excel.Pasted(this, target, [there]);
         return [there];
     }
 
@@ -215,7 +214,6 @@ sealed class CellsClipping(RangeObject source, bool cut) : Clipping
         sheet.MoveCells(left, target, room.First);
         RangeObject.TakeOut(sheet, left, sideways);
         excel.Clip(null);
-        await excel.Altered(sheet, left);
-        await excel.Altered(target, room);
+        await excel.PlacedAsync([(sheet, [left]), (target, [room])]);
     }
 }

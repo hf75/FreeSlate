@@ -83,7 +83,7 @@ namespace FreeSlate
         string? linkFolder;
 
         /// <summary>The path of another workbook as Excel shows it; the name alone where it lies in a folder of Excel's own, or nowhere.</summary>
-        string PathOf(ExternalBook link) => link.Kind != LinkSourceKind.Workbook || link.Elsewhere ? link.Address
+        internal string PathOf(ExternalBook link) => link.Kind != LinkSourceKind.Workbook || link.Elsewhere ? link.Address
             : LinkPath.Shown(linkFolder == null && link.Ways.Whole is { } whole ? whole : link.Address, linkFolder);
 
         /// <summary>
@@ -406,13 +406,15 @@ namespace FreeSlate
         /// </summary>
         internal string Numbered(string text, int row, int column)
         {
-            if (!NamesFile(text))
+            // The functions of an add-in are typed as if they were the workbook's own, and lead to its file.
+            Func<string, string?>? addIns = Calculator.Macros is { } macros && text.Contains('(') ? macros.AddInWith : null;
+            if (addIns == null && !NamesFile(text))
                 return text;
             if (text.StartsWith('='))
                 return "=" + Numbered(text[1..], row, column);
             if (FormulaParser.TryParse(text, row, column) is not { } parts)
                 return text;
-            var named = new LinkRewriter(prefix => prefix.Book is { } book && !IsNumber(book) ? By(book, prefix) : prefix) { Files = FileOf }.Name(parts) ?? parts;
+            var named = new LinkRewriter(prefix => prefix.Book is { } book && !IsNumber(book) ? By(book, prefix) : prefix) { Files = FileOf, AddIns = addIns }.Name(parts) ?? parts;
             Read(named, row, column);
             return ReferenceEquals(named, parts) ? text : FormulaWriter.Write(named, row, column);
         }
@@ -548,9 +550,23 @@ namespace FreeSlate
             }
         }
 
-        /// <summary>A formula with the numbers of other workbooks replaced by their paths, as Excel shows it.</summary>
-        internal ParsedFormula WithPaths(ParsedFormula parts) =>
-            new LinkRewriter(prefix => Links.Book(prefix.Book!) is { Kind: LinkSourceKind.Workbook } link && PathOf(link) is { Length: > 0 } path ? LinkRewriter.Shown(path, prefix) : prefix).Name(parts) ?? parts;
+        /// <summary>
+        /// A formula with the numbers of other workbooks replaced by their paths, as Excel shows it, and that of the workbook itself by its name
+        /// (Sales.xlsm!Rate(A1)); functions of an add-in that is open stand alone.
+        /// </summary>
+        internal ParsedFormula WithPaths(ParsedFormula parts)
+        {
+            return new LinkRewriter(Shown) { StandAlone = Calculator.Macros is { } macros ? prefix => Path(prefix) is { } path && macros.IsAddIn(path) : null }.Name(parts) ?? parts;
+
+            string? Path(SheetPrefix prefix) => Links.Book(prefix.Book!) is { Kind: LinkSourceKind.Workbook } link && PathOf(link) is { Length: > 0 } path ? path : null;
+
+            SheetPrefix Shown(SheetPrefix prefix)
+            {
+                if (prefix.Book == "0")
+                    return BookName(Culture) is { } own ? LinkRewriter.Shown(own, prefix) : prefix;
+                return Path(prefix) is { } path ? LinkRewriter.Shown(Application?.ShownAs(path, this) ?? path, prefix) : prefix;
+            }
+        }
 
         // ------------------------------------------------------------------------------------------------------
         // The links' parts

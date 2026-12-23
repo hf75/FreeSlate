@@ -81,6 +81,17 @@ sealed class ExternalBook
         taken.AddRange(story.Taken);
     }
 
+    /// <summary>The link with what is known of it for another workbook, in whose file it is not yet.</summary>
+    public ExternalBook Moved()
+    {
+        var made = new ExternalBook { Kind = Kind, Ways = Ways, PathType = PathType, Missing = Missing, Lacks = Lacks, New = true, Changed = true, Touched = true, Updated = Updated, holder = holder };
+        made.Sheets.AddRange(Sheets);
+        made.Names.AddRange(Names);
+        made.held.AddRange(held);
+        made.taken.AddRange(taken);
+        return made;
+    }
+
     public int SheetIndex(string name) => Sheets.FindIndex(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The kept cells of a sheet by its number; null where a reference to it is #REF!.</summary>

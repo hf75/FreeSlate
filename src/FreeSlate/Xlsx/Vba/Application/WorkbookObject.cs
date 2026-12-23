@@ -10,7 +10,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
 
     const string Exporting = "Type As XlFixedFormatType, [Filename], [Quality], [IncludeDocProperties], [IgnorePrintAreas], [From], [To], [OpenAfterPublish], [FixedFormatExtClassPtr]";
 
-    const string NoServer = "needs a server that holds the workbook", NoMail = "needs a program for mail", NoChanges = "needs the list of changes of a shared workbook";
+    const string NoServer = "needs a server that holds the workbook", NoMail = "needs a program for mail";
 
     /// <summary>What another window of the workbook is refused with.</summary>
     public const string OneWindow = "cannot be done: a workbook has one window here";
@@ -38,7 +38,8 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Property("Password As String", _ => "********", (o, value) => o.Excel.SetPassword(o.Book, value.ToText()));
         t.Property("WritePassword As String", _ => "********", (o, value) => ExcelApplication.SetWritePassword(o.Book, value.ToText()));
         t.Get("WriteReserved As Boolean", o => o.Book.IsWriteReserved);
-        t.Get("WriteReservedBy As String", o => o.Book.IsWriteReserved ? o.Book.WriteReservedBy ?? "" : throw ExcelErrors.CannotGet("WriteReservedBy", "Workbook"));
+        // Whoever may write into the file: the user, but where he opened it to read (measured).
+        t.Get("WriteReservedBy As String", o => o.Book.IsWriteReserved ? o.Book.WriteReservedBy ?? "" : o.Excel.IsReadOnly(o.Book) ? throw ExcelErrors.CannotGet("WriteReservedBy", "Workbook") : o.Excel.UserName);
         t.Method("Save", async (o, a) => await o.Excel.SaveAsync(a, o.Book));
         t.Method($"SaveAs({Saving}, [Local], [WorkIdentity])", async (o, a) => await o.Excel.SaveAsAsync(a, o.Book));
         t.Method($"_SaveAs({Saving}, [Local])", async (o, a) => await o.Excel.SaveAsAsync(a, o.Book));
@@ -47,11 +48,9 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Method("Close([SaveChanges], [Filename], [RouteWorkbook])", async (o, a) => { await o.Excel.CloseAsync(o.Book, a.Has(0) ? a.Flag(0, false) : null, a.Text(1) is { } name ? ExcelApplication.PathOf(a, name) : null); });
         t.Method("RunAutoMacros(Which As XlRunAutoMacro)", async (o, a) => await o.Excel.RunAutoAsync(o.Book, a[0].ToInt32() switch { 1 => "Auto_Open", 2 => "Auto_Close", 3 => "Auto_Activate", 4 => "Auto_Deactivate", _ => throw ExcelErrors.MethodFailed("RunAutoMacros", "Workbook") }));
         t.Method("ChangeFileAccess(Mode As XlFileAccess, [WritePassword], [Notify])", (o, a) => o.Excel.SetReadOnly(o.Book, a[0].ToInt32() == 3));
-        t.Method("ExclusiveAccess() As Boolean", _ => true);
-        t.Get("CreateBackup As Boolean", _ => false);
         t.Get("IsInplace As Boolean", _ => false);
         t.Method("UpdateFromFile", _ => { });
-        t.Harmless("ExclusiveAccess, CreateBackup, IsInplace, UpdateFromFile");
+        t.Harmless("IsInplace, UpdateFromFile");
 
         // Its sheets and windows.
         t.Method("Activate", async (o, _) => await o.Excel.ActivateAsync(o.Book));
@@ -125,7 +124,12 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Kept("ShowConflictHistory As Boolean", false);
         t.Kept("TemplateRemoveExtData As Boolean", false);
         t.Kept("UpdateRemoteReferences As Boolean", true);
-        t.Kept("AcceptLabelsInFormulas As Boolean", false);
+        // Formulas that name columns by their headings went with Excel 2007.
+        t.Property("AcceptLabelsInFormulas As Boolean", _ => false, (_, value) =>
+        {
+            if (value.ToBoolean())
+                throw ExcelErrors.CannotSet("AcceptLabelsInFormulas", "Workbook");
+        });
         t.Kept("AccuracyVersion As Long", 0);
         t.Kept("CompatibilityVersion As Long", 1);
         t.Kept("ExternalCodeServiceTimeout As Long", 0);

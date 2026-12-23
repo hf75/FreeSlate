@@ -223,6 +223,7 @@ sealed partial class Calculator
     {
         if (Frozen)
             return;
+        Macros?.Look();
         if (!Stale && marked)
         {
             if (!Follows || Book.Journal!.Pending!.Count == 0 && !Hid || settled && Reach(everyTime: false))
@@ -243,6 +244,7 @@ sealed partial class Calculator
         }
         Learn();
         waiting.Clear();
+        Restless.Clear();
         Hid = false;
         foreach (var sheet in Book.Sheets)
         {
@@ -260,6 +262,7 @@ sealed partial class Calculator
     /// <summary>Calculates every formula of the workbook anew, and then its data tables unless those are to stay as they are.</summary>
     public void CalculateAll(bool tables = true)
     {
+        Macros?.Look();
         HasCalculated = true;
         (Calculated, Changed, Kept, Faults, Circular, Iterated) = (0, 0, 0, 0, 0, null);
         Now = Book.Clock?.Invoke() ?? DateTime.Now;
@@ -574,7 +577,7 @@ sealed partial class Calculator
         {
             throw;
         }
-        catch (Exception fault) when (fault is not OutOfMemoryException)
+        catch (Exception fault) when (fault is not (OutOfMemoryException or OperationCanceledException))
         {
             // A fault of the engine's own: the cell keeps its value, the calculation goes on.
             Faults++;

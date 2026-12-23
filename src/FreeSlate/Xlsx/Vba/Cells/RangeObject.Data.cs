@@ -291,7 +291,7 @@ sealed partial class RangeObject
         Excel.Settle(Book);
         var there = Sheet;
         there.RemoveDuplicates(area, columns, a.Whole(1, 2) == 1);
-        await Excel.Altered(there, area);
+        await Excel.Placed(there, area);
     }
 
     // ---- Subtotals

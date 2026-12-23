@@ -173,8 +173,11 @@ sealed partial class Evaluator
         outermost.Clear();
         chain.Clear();
         Trace?.Clear();
-        (Lotus, cellsCount, itemsCount) = (sheet.LotusEvaluation, false, false);
+        (Lotus, cellsCount, itemsCount, CallsMacro) = (sheet.LotusEvaluation, false, false, false);
     }
+
+    /// <summary>Whether the formula has called a function of a macro's (<see cref="Calculator.Restless"/>).</summary>
+    public bool CallsMacro;
 
     /// <summary>Notes that the formula cannot be calculated; the value given back in its place does not matter.</summary>
     public Value NotAvailable(string what)
@@ -1057,10 +1060,12 @@ sealed partial class Evaluator
         Value target;
         if (Scope.Find(scope, Parameter(name)) is { } local)
             target = local.Value;
-        else if (Book.Names.Find(name, Sheet) is { } defined)
+        else if (Book.Names.Find(name, Sheet) is { IsMacro: false } defined)
             target = Named(defined, state);
-        else if (Calc.Host(Hosted(name)) is { } host)
+        else if ((Calc.Host(Hosted(name)) ?? Calc.Macros?.Find(Hosted(name))) is { } host)
             return CallHost(host, node, state);
+        else if (Calc.Macros is { KnowsAll: true })
+            return Value.BadName;
         else
         {
             Unknown = true;
@@ -1077,7 +1082,7 @@ sealed partial class Evaluator
     }
 
     /// <summary>The name of a host's function as files write it: a function with the name of one of Excel's newer ones marked as _xludf.CONCAT.</summary>
-    static string Hosted(string name) => name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase) ? name[7..] : Functions.Plain(name);
+    internal static string Hosted(string name) => name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase) ? name[7..] : Functions.Plain(name);
 
     /// <summary>The items of an array as values, the cells of items that are references read.</summary>
     internal ArrayValue Read(ArrayValue array)

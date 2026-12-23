@@ -120,7 +120,7 @@ sealed partial class RangeObject
         var format = a.Whole(1, 0) == 1 ? InsertFormat.After : InsertFormat.Before;
         foreach (var area in sideways ? areas.OrderByDescending(r => r.Column) : areas.OrderByDescending(r => r.Row))
             PutIn(sheet, area, sideways, format);
-        await Excel.Altered(sheet, [.. areas]);
+        await Excel.Placed(sheet, [.. areas]);
         return true;
     }
 
@@ -209,7 +209,6 @@ sealed partial class RangeObject
     async ValueTask<VbaValue> FillAsync(Direction way)
     {
         var areas = Areas;
-        var filled = new List<RangeRef>();
         foreach (var area in areas)
         {
             var left = way is Direction.Down or Direction.Up && !area.IsSingleCell ? Visible([area]) : [area];
@@ -242,16 +241,9 @@ sealed partial class RangeObject
                         break;
                 }
             }
-            filled.Add(way switch
-            {
-                Direction.Down when area.Rows > 1 => area with { Row = area.Row + 1 },
-                Direction.Up when area.Rows > 1 => area with { LastRow = area.LastRow - 1 },
-                Direction.Right when area.Columns > 1 => area with { Column = area.Column + 1 },
-                Direction.Left when area.Columns > 1 => area with { LastColumn = area.LastColumn - 1 },
-                _ => area,
-            });
         }
-        await Excel.Altered(sheet, [.. filled]);
+        // Those the others were filled from are told of as well (measured).
+        await Excel.Altered(sheet, [.. areas]);
         return true;
     }
 
@@ -281,9 +273,8 @@ sealed partial class RangeObject
             _ => throw ExcelErrors.MethodFailed("AutoFill", "Range"),
         });
         var there = sheet;
-        await Excel.SeemsSelectedAsync(there, whole);
-        await Excel.Altered(there, whole.LastRow > from.LastRow ? whole with { Row = from.LastRow + 1 } : whole.Row < from.Row ? whole with { LastRow = from.Row - 1 }
-            : whole.LastColumn > from.LastColumn ? whole with { Column = from.LastColumn + 1 } : whole with { LastColumn = from.Column - 1 });
+        await Excel.FilledAsync(there, whole.LastRow > from.LastRow ? whole with { Row = from.LastRow + 1 } : whole.Row < from.Row ? whole with { LastRow = from.Row - 1 }
+            : whole.LastColumn > from.LastColumn ? whole with { Column = from.LastColumn + 1 } : whole with { LastColumn = from.Column - 1 }, whole);
         return true;
     }
 

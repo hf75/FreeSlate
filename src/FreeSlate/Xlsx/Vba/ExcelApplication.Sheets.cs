@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Vba;
 
@@ -41,7 +42,8 @@ public sealed partial class ExcelApplication
         for (var i = 0; i < count; i++)
         {
             var front = book.ActiveSheet;
-            last = Make(book, made, after != null ? null : before ?? (last ?? front), after);
+            // Each goes to the place that was said, before those made already: the last stands first (measured).
+            last = Make(book, made, after != null ? null : last ?? before ?? front, after);
             book.SelectSheets([last], last);
             if (made == SheetKind.Chart)
                 await RaiseAsync(book, "NewChart", "WorkbookNewChart", ObjectOf(last));
@@ -82,17 +84,24 @@ public sealed partial class ExcelApplication
         if ((before ?? after) is not { } beside)
         {
             Settle(book);
-            await NewOfAsync(book.CopySheetsToNew(sheets));
+            await NewOfAsync(book.CopySheetsToNew(sheets, NameOf(book)), book);
             return;
         }
         var target = beside.Workbook;
         var front = target.ActiveSheet;
         Settle(book);
-        var copies = target == book ? book.CopySheets(sheets, before, after) : target.TakeSheets(sheets, before, after);
-        foreach (var copy in copies)
-            Join(copy);
-        target.SelectSheets([.. copies.Where(c => c.Visibility == SheetVisibility.Visible).DefaultIfEmpty(front)]);
-        await ArrivedAsync(target, front);
+        var copies = target == book ? book.CopySheets(sheets, before, after) : target.TakeSheets(sheets, before, after, NameOf(book));
+        EnableLike(book, target);
+        await ArrivedAsync(target, front, copies);
+    }
+
+    /// <summary>Of sheets that came into a workbook or moved in it the first comes to the front, and is the only one selected (measured).</summary>
+    ValueTask ArrivedAsync(Workbook book, Worksheet front, IReadOnlyList<Worksheet> sheets)
+    {
+        foreach (var sheet in sheets)
+            Join(sheet);
+        book.SelectSheets([sheets.FirstOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? front]);
+        return ArrivedAsync(book, front);
     }
 
     /// <summary>Moves sheets before or after another; into a new workbook where no place is said. They come to the front.</summary>
@@ -125,41 +134,65 @@ public sealed partial class ExcelApplication
                 if (last != null)
                     last = sheet;
             }
-            book.SelectSheets([.. sheets.Where(s => s.Visibility == SheetVisibility.Visible).DefaultIfEmpty(front)]);
-            await ArrivedAsync(book, front);
+            await ArrivedAsync(book, front, [.. sheets.OrderBy(s => s.Index)]);
             return;
         }
-        if (book.Sheets.Count(s => s.Visibility == SheetVisibility.Visible && !sheets.Contains(s)) == 0)
-            throw ExcelErrors.Failed("A workbook must keep at least one visible sheet.");
-        // To another workbook: copied there and deleted here.
-        await CopySheetsAsync(sheets, a, type);
-        foreach (var sheet in sheets.ToArray())
-            book.DeleteSheet(sheet);
-        await Affected(book);
+        Settle(book);
+        if ((before ?? after) is not { } there)
+        {
+            var made = book.MoveSheetsToNew(sheets, NameOf(book), book.Culture.Info.NewBook + (this.made + 1).ToString(CultureInfo.InvariantCulture));
+            Pend(book);
+            await NewOfAsync(made, book);
+            return;
+        }
+        var target = there.Workbook;
+        front = target.ActiveSheet;
+        var closes = !book.Sheets.Any(s => s.Visibility == SheetVisibility.Visible && !sheets.Contains(s));
+        var moved = target.MoveSheetsHere(sheets, before, after, NameOf(book), NameOf(target));
+        EnableLike(book, target);
+        if (closes)
+        {
+            // A workbook whose last sheet went is not there any more, and nobody hears of that (measured).
+            Close(book);
+            active = null;
+            await ArrivedAsync(target, front, moved);
+            return;
+        }
+        Pend(book);
+        await ArrivedAsync(target, front, moved);
     }
 
-    /// <summary>Sheets were copied or moved: another may be in front, and the formulas are calculated.</summary>
+    /// <summary>Sheets were copied or moved: another may be in front, of another workbook, and the formulas are calculated; the events come in this order (measured).</summary>
     async ValueTask ArrivedAsync(Workbook book, Worksheet front)
     {
         Pend(book);
-        if (book.ActiveSheet != front)
-            await FrontAsync(front, book.ActiveSheet);
         if (book != active)
             await ActivateAsync(book);
+        if (book.ActiveSheet != front)
+            await FrontAsync(front, book.ActiveSheet);
         await CalculatedAsync(book);
     }
 
-    /// <summary>A workbook that was made of sheets of another is a new one.</summary>
-    async ValueTask NewOfAsync(Workbook book)
+    /// <summary>What code sheets brought along runs where that of their workbook did.</summary>
+    void EnableLike(Workbook from, Workbook to)
+    {
+        if (AllowsMacros(from) && to.Macros != null && Find(to).Machine == null)
+            EnableMacros(to);
+    }
+
+    /// <summary>A workbook that was made of sheets of another is a new one; its sheet hears that it is in front (measured).</summary>
+    async ValueTask NewOfAsync(Workbook book, Workbook from)
     {
         book.Clock = () => Host.Now;
         var before = active;
         TakeIn(book, book.Macros != null ? 52 : 51);
+        EnableLike(from, book);
         // It was never saved.
         book.Saved = false;
         active = before;
         await RaiseAsync(Object, "NewWorkbook", new WorkbookObject(book));
         await ActivateAsync(book);
+        await RaiseAsync(book.ActiveSheet, "Activate", "SheetActivate");
         await CalculatedAsync(book);
     }
 
@@ -175,8 +208,7 @@ public sealed partial class ExcelApplication
         if (sheets.Any(s => !s.HasCells || s.UsedRange != null)
             && !await ConfirmAsync("Microsoft Excel will permanently delete what you selected. Do you want to continue?", 1 + 48, VbaMessageButton.Ok))
             return false;
-        foreach (var sheet in sheets.ToArray())
-            await DeleteSheetAsync(sheet);
+        await DeleteAsync(sheets);
         return true;
     }
 

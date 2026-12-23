@@ -46,15 +46,15 @@ sealed partial class RangeObject
         t.Get("DirectDependents As Range", o => o.Traced(true, false));
         t.Get("Precedents As Range", o => o.Traced(false, true));
         t.Get("DirectPrecedents As Range", o => o.Traced(false, false));
-        t.Method("Calculate", o =>
+        t.Method("Calculate", async (o, _) =>
         {
-            o.Excel.Calculate(o);
-            return true;
+            await o.Excel.CalculateAsync(o);
+            return (VbaValue)true;
         });
-        t.Method("CalculateRowMajorOrder", o =>
+        t.Method("CalculateRowMajorOrder", async (o, _) =>
         {
-            o.Excel.Calculate(o);
-            return true;
+            await o.Excel.CalculateAsync(o);
+            return (VbaValue)true;
         });
         t.Method("Dirty", o => o.Excel.Dirty(o));
 
@@ -167,7 +167,7 @@ sealed partial class RangeObject
         {
             throw ExcelErrors.CannotSet("FormulaArray", "Range");
         }
-        return Excel.Changed(sheet, first);
+        return Excel.Altered(sheet, first);
     }
 
     /// <summary>True where the first cell belongs to an array formula or a data table, or no cell does (False); Null where only others do.</summary>

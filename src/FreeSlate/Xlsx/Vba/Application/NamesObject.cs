@@ -147,7 +147,7 @@ sealed class NameObject(DefinedName name) : BookPart(name.Book!)
     {
         var style = isByNumbers ? ReferenceStyle.R1C1 : ReferenceStyle.A1;
         var active = name.Book!.ActiveSheet is { HasCells: true } sheet ? sheet.ActiveCell : default;
-        return isLocal ? name.RefersToLocal(active, style) : name.RefersTo(active, style);
+        return name.RefersToLocal(active, style, isLocal ? null : Culture.EnUS);
     }
 
     /// <summary>Gives a name what the arguments of Names.Add say, which has them in four places: in A1 and by numbers, in English and in the user's language.</summary>
@@ -170,7 +170,7 @@ sealed class NameObject(DefinedName name) : BookPart(name.Book!)
         try
         {
             if (value.AsObject is RangeObject cells)
-                return book.Names.Set(name, "=" + string.Join(",", cells.Areas.Select(area => cells.Sheet.Address(area, external: false) is var address ? Culture.EnUS.SheetName(cells.Sheet.Name) + "!" + address : "")), sheet);
+                return book.Names.Set(name, "=" + string.Join(",", cells.Areas.Select(area => Culture.EnUS.SheetName(cells.Sheet.Name) + "!" + area.Address())), sheet);
             if (value.AsArray is { } many)
                 return book.Names.Set(name, "=" + Constant(many), sheet);
             if (!value.IsText)

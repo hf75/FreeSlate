@@ -17,7 +17,10 @@ static class SheetWriter
         public RangeRef Range;
     }
 
-    public static byte[] Write(Worksheet sheet, SharedStrings strings)
+    /// <param name="sheet">The sheet.</param>
+    /// <param name="strings">Where its texts go.</param>
+    /// <param name="holder">The workbook whose part it becomes; its own where none is given.</param>
+    public static byte[] Write(Worksheet sheet, SharedStrings strings, Workbook? holder = null)
     {
         var output = new XmlOut();
         output.Raw(XmlOut.Declaration).Raw(sheet.RootStart);
@@ -30,7 +33,7 @@ static class SheetWriter
             switch (section.Name)
             {
                 case "sheetData":
-                    WriteData(output, sheet, strings, own);
+                    WriteData(output, sheet, strings, own, holder);
                     wrote = true;
                     break;
                 case "dimension":
@@ -47,7 +50,7 @@ static class SheetWriter
         return output.ToArray();
     }
 
-    static void WriteData(XmlOut output, Worksheet sheet, SharedStrings strings, string own)
+    static void WriteData(XmlOut output, Worksheet sheet, SharedStrings strings, string own, Workbook? holder)
     {
         var cells = sheet.Cells;
         // A sheet shown in a named view is written with the rows hidden it hides itself.
@@ -108,12 +111,13 @@ static class SheetWriter
                     case ValueKind.Error: output.Raw(" t=\"e\""); break;
                 }
                 var extra = (cell.Flags & CellFlags.Extra) != 0 ? sheet.Extras.GetValueOrDefault(Grid.Key(r, c)) : null;
-                var (cm, vm) = (extra?.CellMetadata ?? 0, extra?.ValueMetadata ?? 0);
+                // Another workbook has metadata of its own, where these numbers mean something else.
+                var (cm, vm) = holder != null ? (0u, 0u) : (extra?.CellMetadata ?? 0, extra?.ValueMetadata ?? 0);
                 // What the cell's own markup cannot say stands in the workbook's metadata: that a formula is a dynamic array, which of the newer errors a value is.
                 if (cm == 0 && (cell.Flags & CellFlags.ArrayAnchor) != 0 && sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) is { Dynamic: true })
-                    cm = sheet.Workbook.Metadata.DynamicArray();
+                    cm = (holder ?? sheet.Workbook).Metadata.DynamicArray();
                 if (vm == 0 && cell.Kind == ValueKind.Error)
-                    vm = sheet.Workbook.Metadata.ErrorValue((CellError)(byte)cell.Number);
+                    vm = (holder ?? sheet.Workbook).Metadata.ErrorValue((CellError)(byte)cell.Number);
                 if (cm != 0)
                     output.Attribute("cm", (int)cm);
                 if (vm != 0)

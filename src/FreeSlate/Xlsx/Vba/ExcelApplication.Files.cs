@@ -142,6 +142,21 @@ public sealed partial class ExcelApplication
         return book;
     }
 
+    /// <summary>GetObject with a file: the workbook, which stays behind the others in a hidden window; null for a file that is none, or not there.</summary>
+    internal async ValueTask<Workbook?> OpenBehindAsync(string path)
+    {
+        if (Host.Files is not { } files || opened.Select(o => o.Machine).FirstOrDefault(m => m != null) is not { } machine)
+            return null;
+        path = machine.Files.Whole(path);
+        if (opened.Find(o => string.Equals(o.Book.FileName, path, StringComparison.OrdinalIgnoreCase)) is { } there)
+            return there.Book;
+        if (files.Find(path) is not { IsFolder: false } || IsText(path) && EndingOf(path) != ".csv")
+            return null;
+        var book = Read(path, null, null, "Open");
+        await OpenedAsync(book, path, shows: false);
+        return book;
+    }
+
     /// <summary>What Excel does when a workbook is there: WorkbookOpen, then the other one's leaving and its own coming to the front, and the calculation.</summary>
     async ValueTask<Opened> OpenedAsync(Workbook book, string path, bool shows = true, bool isReadOnly = false)
     {
@@ -201,13 +216,17 @@ public sealed partial class ExcelApplication
         if (lines.Count > Grid.Rows)
             lines.RemoveRange(Grid.Rows, lines.Count - Grid.Rows);
         var book = Workbook.Create(SheetNameOf(path));
+        // Days are read the American way unless Local says the user's, but the point of numbers is the user's all the same (measured in German: 1,5 is a number, 01.02.2020 and 3.4 are texts).
         book.Culture = a.Flag(17, false) ? Culture : Culture.EnUS;
         book.Clock = () => Host.Now;
         var sheet = book.Sheets[0];
         for (var row = 0; row < lines.Count; row++)
             sheet.SetValue(row, 0, lines[row]);
         if (lines.Count > 0)
-            sheet.TextToColumns(new RangeRef(0, 0, lines.Count - 1, 0), new CellRef(0, 0), TextOptions(a, book.Culture, dataType: 3, qualifier: 4, consecutive: 5, separators: 6, fields: 12, points: 14));
+        {
+            var options = TextOptions(a, book.Culture, dataType: 3, qualifier: 4, consecutive: 5, separators: 6, fields: 12, points: 14);
+            sheet.TextToColumns(new RangeRef(0, 0, lines.Count - 1, 0), new CellRef(0, 0), options with { DecimalSeparator = options.DecimalSeparator ?? Culture.DecimalSeparator, ThousandsSeparator = options.ThousandsSeparator ?? Culture.GroupSeparator });
+        }
         await OpenedAsync(book, path);
     }
 
@@ -372,7 +391,7 @@ public sealed partial class ExcelApplication
 
     async ValueTask<bool> SaveAsAsync(Opened known, string path, int format, string? password, string? writePassword, Culture culture)
     {
-        var files = FilesNeeded();
+        FilesNeeded();
         if (known.Format != format || !string.Equals(known.Book.FileName, path, StringComparison.OrdinalIgnoreCase))
         {
             if (opened.Exists(o => o != known && string.Equals(o.Book.FileName, path, StringComparison.OrdinalIgnoreCase)))
@@ -384,15 +403,30 @@ public sealed partial class ExcelApplication
             known.HasPassword = !string.IsNullOrEmpty(password);
             if (writePassword != null)
                 known.Book.ReserveWriting(writePassword);
-            Write(files, path, Bytes(known, format, culture));
-            (known.Format, known.Book.FileName, known.IsReadOnly) = (format, path, false);
-            // A text file has one sheet, and that the name of the file, as it will be when it is opened again (measured).
-            if (FormatIsText(format) && known.Book.Sheets.All(s => s == known.Book.ActiveSheet || !string.Equals(s.Name, SheetNameOf(path), StringComparison.OrdinalIgnoreCase)) && !known.Book.IsProtected)
-                known.Book.RenameSheet(known.Book.ActiveSheet, SheetNameOf(path));
+            Store(known, path, format, culture);
         });
     }
 
-    async ValueTask<bool> SavedAsync(Opened known, Action save)
+    /// <summary>Writes a workbook into a file, which is its own from then on.</summary>
+    void Store(Opened known, string path, int format, Culture culture)
+    {
+        Write(FilesNeeded(), path, Bytes(known, format, culture));
+        var readers = ReadersOf(known);
+        (known.Format, known.Book.FileName, known.IsReadOnly) = (format, path, false);
+        foreach (var (reader, source) in readers)
+            reader.ChangeLink(source, path, known.Book);
+        // A text file has one sheet, and that the name of the file, as it will be when it is opened again (measured).
+        if (FormatIsText(format) && known.Book.Sheets.All(s => s == known.Book.ActiveSheet || !string.Equals(s.Name, SheetNameOf(path), StringComparison.OrdinalIgnoreCase)) && !known.Book.IsProtected)
+            known.Book.RenameSheet(known.Book.ActiveSheet, SheetNameOf(path));
+    }
+
+    ValueTask<bool> SavedAsync(Opened known, Action save) => SavedAsync(known, () =>
+    {
+        save();
+        return new ValueTask<bool>(true);
+    });
+
+    async ValueTask<bool> SavedAsync(Opened known, Func<ValueTask<bool>> save)
     {
         var book = known.Book;
         // SaveAsUI says whether Excel asks for a name.
@@ -402,10 +436,11 @@ public sealed partial class ExcelApplication
             return false;
         }
         Settle(book);
-        save();
-        book.Saved = true;
-        await RaiseAsync(book, "AfterSave", "WorkbookAfterSave", true);
-        return true;
+        var done = await save();
+        if (done)
+            book.Saved = true;
+        await RaiseAsync(book, "AfterSave", "WorkbookAfterSave", done);
+        return done;
     }
 
     static bool FormatIsText(int format) => format is 6 or 62 or 22 or 23 or 24 or -4158 or 19 or 20 or 21 or 42;
@@ -440,8 +475,25 @@ public sealed partial class ExcelApplication
         var known = Find(book);
         if (book.FileName == null)
             await SaveAsAsync(known, PathOf(a, NameOf(book) + formats.First(f => f.Number == known.Format).Ending), known.Format, null, null, Culture);
-        else
+        else if (!known.IsReadOnly)
             await SaveAsync(book);
+        else
+        {
+            // One that was opened to be read only is saved elsewhere: where the user says, or, with alerts off, under its name in the folder that is always tried first (measured).
+            var path = PathOf(a, NameOf(book));
+            await SavedAsync(known, async () =>
+            {
+                if (DisplayAlerts)
+                {
+                    var ending = EndingOf(path);
+                    if (await Host.ChooseFiles(new ExcelFileQuestion(ExcelFileChoice.Save, "Save As", NameOf(book), [("*" + ending, "*" + ending)])) is not [var chosen, ..])
+                        return false;
+                    path = chosen;
+                }
+                Store(known, path, known.Format, Culture);
+                return true;
+            });
+        }
     }
 
     /// <summary>Workbook.SaveAs and Worksheet.SaveAs: the parameters of Excel.</summary>

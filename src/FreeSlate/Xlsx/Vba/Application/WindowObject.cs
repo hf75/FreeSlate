@@ -288,7 +288,8 @@ sealed class WindowsObject(ExcelApplication excel, Workbook? book = null) : Exce
 
     public override VbaObject? Parent => book != null ? new WorkbookObject(book) : excel.Object;
 
-    IReadOnlyList<Workbook> Books => book != null ? [book] : excel.BooksByWindow;
+    // An add-in has none (measured).
+    IReadOnlyList<Workbook> Books => book != null ? excel.IsAddIn(book) ? [] : [book] : excel.BooksByWindow;
 
     WindowObject Item(VbaValue index)
     {

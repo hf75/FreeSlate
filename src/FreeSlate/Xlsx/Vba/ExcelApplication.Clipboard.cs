@@ -16,10 +16,14 @@ public sealed partial class ExcelApplication
     internal void Clip(Clipping? what) => clipping = what;
 
     /// <summary>Cells were changed by putting in what was copied: it can be put in again, unless it was cut.</summary>
-    internal ValueTask Pasted(Clipping what, Worksheet sheet, params ReadOnlySpan<RangeRef> target)
+    /// <param name="what">What was put in.</param>
+    /// <param name="sheet">Where.</param>
+    /// <param name="target">The cells.</param>
+    /// <param name="seemsSelected">Whether procedures are told that the cells were selected: where they are others than the macro named (measured).</param>
+    internal ValueTask Pasted(Clipping what, Worksheet sheet, RangeRef[] target, bool seemsSelected = false)
     {
         var kept = ReferenceEquals(clipping, what) && !what.IsCut;
-        var told = Altered(sheet, target);
+        var told = seemsSelected ? PlacedAsync([(sheet, target)], target) : Placed(sheet, target);
         if (kept)
             clipping = what;
         return told;

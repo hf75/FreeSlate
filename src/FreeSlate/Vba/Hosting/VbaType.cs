@@ -128,6 +128,9 @@ public sealed class VbaType : IObjectType
     /// <summary>What was said of members only the listing of the library describes: why they are not done, or null for an event that is raised.</summary>
     internal Dictionary<string, (VbaSupport Support, string? Reason)>? told;
 
+    /// <summary>Why nothing is done of what the listing names besides; null where nothing was said of that.</summary>
+    internal string? rest;
+
     internal VbaTypeMember? defaultMember;
     internal string? eventName;
     internal Func<VbaMachine?, VbaObject>? create;
@@ -199,7 +202,7 @@ public sealed class VbaType : IObjectType
         {
             if (Events.Exists(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
                 return;
-            Events.Add(new VbaTypeMember(this, signature, null) { Kinds = kinds, IsHidden = isHidden, Support = told?.TryGetValue(name, out var raised) == true ? raised.Support : VbaSupport.Missing });
+            Events.Add(new VbaTypeMember(this, signature, null) { Kinds = kinds, IsHidden = isHidden, Support = told?.TryGetValue(name, out var raised) == true ? raised.Support : rest != null ? VbaSupport.Refused : VbaSupport.Missing });
             return;
         }
         const VbaMemberKinds Reading = VbaMemberKinds.Get | VbaMemberKinds.Method, Writing = VbaMemberKinds.Let | VbaMemberKinds.Set;
@@ -225,7 +228,7 @@ public sealed class VbaType : IObjectType
             return;
         }
         var member = Add(signature, null, kinds);
-        var (support, reason) = told?.TryGetValue(name, out var known) == true ? known : (VbaSupport.Missing, null);
+        var (support, reason) = told?.TryGetValue(name, out var known) == true ? known : (rest != null ? VbaSupport.Refused : VbaSupport.Missing, rest);
         (member.IsHidden, member.Support) = (isHidden, support);
         Refuse(member, reason);
         if (isDefault)
@@ -353,6 +356,22 @@ public sealed class VbaTypeBuilder<T> where T : class
         Let(signature, let);
     }
 
+    /// <summary>A property whose change the program may have to wait for: procedures of events run on it.</summary>
+    [OverloadResolutionPriority(1)]
+    public void Property(string signature, Func<T, VbaValue> get, Func<T, VbaValue, ValueTask> let, string? description = null)
+    {
+        Get(signature, get, description);
+        Let(signature, (o, _, value) => let(o, value));
+    }
+
+    /// <summary>The same with parameters.</summary>
+    [OverloadResolutionPriority(1)]
+    public void Property(string signature, Func<T, VbaArguments, VbaValue> get, Func<T, VbaArguments, VbaValue, ValueTask> let, string? description = null)
+    {
+        Get(signature, get, description);
+        Let(signature, let);
+    }
+
     /// <summary>
     /// A property that keeps what it is given, converted to the type of its signature, and does nothing else (<see cref="VbaSupport.Harmless"/>).
     /// </summary>
@@ -470,6 +489,10 @@ public sealed class VbaTypeBuilder<T> where T : class
     /// <param name="members">The names.</param>
     /// <param name="reason">What the text of the error says of them: "needs a printer".</param>
     public void Refused(string members, string reason) => Tell(members, VbaSupport.Refused, reason);
+
+    /// <summary>All that the listing of the library has besides what is described is not done, for one reason.</summary>
+    /// <param name="reason">What the text of the error says: "needs a printer".</param>
+    public void RefusesRest(string reason) => type.rest = reason;
 
     /// <summary>Events the listing of the library has and the host raises, by their names with commas between.</summary>
     public void Raises(string events) => Tell(events, VbaSupport.Works, null);

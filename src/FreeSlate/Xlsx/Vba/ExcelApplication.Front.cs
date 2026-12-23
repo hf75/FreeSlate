@@ -88,12 +88,17 @@ public sealed partial class ExcelApplication
     /// are selected and this is one of them, they stay so.
     /// </summary>
     /// <exception cref="InvalidOperationException">The sheet is hidden, or its workbook is not open in this application.</exception>
-    public async ValueTask ActivateAsync(Worksheet sheet)
+    public ValueTask ActivateAsync(Worksheet sheet) => ActivateAsync(sheet, evenHidden: false);
+
+    /// <summary>Activate of a macro, which brings a hidden sheet to the front as well (measured: ActiveSheet is it then, though its tab does not show).</summary>
+    internal async ValueTask ActivateAsync(Worksheet sheet, bool evenHidden)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         var book = sheet.Workbook;
         var before = book.ActiveSheet;
-        if (before != sheet)
+        if (before != sheet && evenHidden && sheet.Visibility != SheetVisibility.Visible)
+            book.ToFront(sheet);
+        else if (before != sheet)
             book.SelectSheets(book.SelectedSheets.Contains(sheet) ? book.SelectedSheets : [sheet], sheet);
         await ActivateAsync(book);
         if (before != sheet)
@@ -167,24 +172,32 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>
-    /// Deletes a sheet with the events Excel raises: SheetBeforeDelete of the workbook, SheetDeactivate for the sheet, whether it was in front or not, Activate of the one that takes its place, and the
-    /// calculation (measured).
+    /// Deletes a sheet with the events Excel raises: BeforeDelete, Deactivate of the sheet, whether it was in front or not, Activate of the one that takes its place, and the calculation (measured).
     /// </summary>
     /// <exception cref="InvalidOperationException">It is the last sheet that shows, or the workbook is protected.</exception>
-    public async ValueTask DeleteSheetAsync(Worksheet sheet)
+    public ValueTask DeleteSheetAsync(Worksheet sheet)
     {
         ArgumentNullException.ThrowIfNull(sheet);
-        var book = sheet.Workbook;
+        return DeleteAsync([sheet]);
+    }
+
+    /// <summary>Deletes sheets of a workbook together: BeforeDelete comes for each, for the last of them first, the rest once (measured).</summary>
+    async ValueTask DeleteAsync(IReadOnlyList<Worksheet> sheets)
+    {
+        var book = sheets[0].Workbook;
         // What cannot be deleted is refused before anybody hears of it.
-        if (book.IsProtected || sheet.Visibility == SheetVisibility.Visible && book.Sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
-            book.DeleteSheet(sheet);
-        await RaiseSharedAsync(book, "SheetBeforeDelete", ObjectOf(sheet));
-        await RaiseSharedAsync(book, "SheetDeactivate", ObjectOf(sheet));
-        if (!book.Sheets.Contains(sheet))
-            return;
+        if (book.IsProtected)
+            throw new InvalidOperationException("The structure of the workbook is protected.");
+        if (!book.Sheets.Any(s => s.Visibility == SheetVisibility.Visible && !sheets.Contains(s)))
+            throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
+        var ordered = sheets.OrderByDescending(s => s.Index).ToArray();
+        foreach (var sheet in ordered)
+            await RaiseAsync(sheet, "BeforeDelete", "SheetBeforeDelete");
         var before = book.ActiveSheet;
-        book.DeleteSheet(sheet);
-        if (book == active && before == sheet)
+        await RaiseAsync(sheets.Contains(before) ? before : ordered[^1], "Deactivate", "SheetDeactivate");
+        foreach (var sheet in ordered.Where(book.Sheets.Contains))
+            book.DeleteSheet(sheet);
+        if (book == active && !book.Sheets.Contains(before))
             SelectedObject = null;
         if (book.ActiveSheet != before)
             await RaiseAsync(book.ActiveSheet, "Activate", "SheetActivate");

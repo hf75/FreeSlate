@@ -23,15 +23,24 @@ sealed partial class RangeObject
         t.Property("MergeCells", o => o.Merged, (o, value) =>
         {
             if (value.IsNull)
-                return;
+                return default;
             if (value.ToBoolean())
                 o.Merge(false);
             else
                 o.Unmerge();
+            return o.Excel.Affected(o.Book);
         });
         t.Get("MergeArea As Range", o => !o.HasSeveral && o.Area.IsSingleCell ? o.On(o.sheet.MergedRange(o.Area.Row, o.Area.Column) ?? o.Area) : throw ExcelErrors.Failed());
-        t.Method("Merge([Across])", (o, a) => o.Merge(a.Flag(0, false)));
-        t.Method("UnMerge", o => o.Unmerge());
+        t.Method("Merge([Across])", (o, a) =>
+        {
+            o.Merge(a.Flag(0, false));
+            return o.Excel.Affected(o.Book);
+        });
+        t.Method("UnMerge", (o, _) =>
+        {
+            o.Unmerge();
+            return o.Excel.Affected(o.Book);
+        });
 
         // Of columns and rows of several sizes the first one's (measured, though Excel's documentation says Null).
         t.Property("ColumnWidth", o => o.Sheet.ColumnWidth(o.first.Column), (o, value) => o.SetColumnWidth(value));
@@ -46,7 +55,11 @@ sealed partial class RangeObject
             foreach (var area in value.ToBoolean() ? o.Areas : [])
                 o.sheet.SetRowHeight(area.Row, area.LastRow, null);
         });
-        t.Property("Hidden", o => o.Hidden, (o, value) => o.Hide(value.ToBoolean()));
+        t.Property("Hidden", o => o.Hidden, (o, value) =>
+        {
+            o.Hide(value.ToBoolean());
+            return o.Excel.Affected(o.Book);
+        });
         t.Method("AutoFit As Variant", o => o.Fit());
     }
 

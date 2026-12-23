@@ -152,12 +152,11 @@ sealed partial class RangeObject
             return true;
         if (!Excel.Listens("Change", "SheetChange"))
         {
-            await Excel.Altered(sheet, [.. changed.Select(c => new RangeRef(c))]);
+            await Excel.Placed(sheet, [.. changed.Select(c => new RangeRef(c))]);
             return true;
         }
         var there = sheet;
-        foreach (var cell in changed)
-            await Excel.Altered(there, new RangeRef(cell));
+        await Excel.PlacedAsync([.. changed.Select(c => (there, new[] { new RangeRef(c) }))]);
         return true;
     }
 

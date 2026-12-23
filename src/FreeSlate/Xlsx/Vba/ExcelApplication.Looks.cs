@@ -57,12 +57,15 @@ public sealed partial class ExcelApplication
     /// <summary>Excel's own styles, by their numbers, that macros took from a workbook. Files say nothing of that: such a style is there again when a workbook is opened.</summary>
     internal HashSet<int> StylesTaken(Workbook book) => stylesTaken.GetOrCreateValue(book);
 
-    /// <summary>Calculates the formulas of some cells: at once and no others, those that read them when the workbook is calculated next.</summary>
-    internal void Calculate(RangeObject cells)
+    /// <summary>
+    /// Calculates the formulas of some cells: at once and no others, those that read them when the workbook is calculated next. Calculate is not raised for it, AfterCalculate is (measured).
+    /// </summary>
+    internal ValueTask CalculateAsync(RangeObject cells)
     {
         foreach (var area in cells.Areas)
             cells.Sheet.Calculate(area);
         Pend(cells.Book);
+        return Watched().Calculations ? RaiseAsync(Object, "AfterCalculate") : default;
     }
 
     /// <summary>The formulas of some cells are calculated with the workbook's next calculation, whether anything they read changed or not.</summary>
