@@ -10,9 +10,9 @@ namespace FreeSlate.Xlsx.Painting;
 /// <summary>
 /// A data bar as a cell prints it. Length is the part of its room the bar takes: of the cell's width, or, with an
 /// axis, of the side of the axis its value stands on. Axis is where the axis stands, as a part of the width from the
-/// side the bars start at. Colors are 0xRRGGBB.
+/// side the bars start at. RightToLeft is the direction the rule gives, null for that of the sheet. Colors are 0xRRGGBB.
 /// </summary>
-sealed record DataBar(double Length, double? Axis, bool Negative, bool RightToLeft, uint Fill, uint? Border, bool Gradient, uint AxisColor);
+sealed record DataBar(double Length, double? Axis, bool Negative, bool? RightToLeft, uint Fill, uint? Border, bool Gradient, uint AxisColor);
 
 /// <summary>An icon of an icon set: the set's name and the icon's place in it, the lowest values' first.</summary>
 readonly record struct CellIcon(string Set, int Index);
@@ -63,7 +63,8 @@ sealed class SheetConditions
         public bool Percent, Bottom, Above = true, Equal;
         public List<Threshold> Thresholds = [];
         public List<StyleColor> Colors = [];
-        public bool Legacy = true, Border, Gradient = true, RightToLeft, NegativeSameFill, NegativeSameBorder = true;
+        public bool Legacy = true, Border, Gradient = true, NegativeSameFill, NegativeSameBorder = true;
+        public bool? RightToLeft;
         public int MinLength = 10, MaxLength = 90;
         public string Axis = "automatic";
         public StyleColor? BorderColor, NegativeFill, NegativeBorder, AxisColor;
@@ -284,7 +285,7 @@ sealed class SheetConditions
         rule.MaxLength = Whole((string?)bar.Attribute("maxLength")) ?? 90;
         rule.Border = Flag((string?)bar.Attribute("border"));
         rule.Gradient = (string?)bar.Attribute("gradient") is not ("0" or "false");
-        rule.RightToLeft = (string?)bar.Attribute("direction") == "rightToLeft";
+        rule.RightToLeft = (string?)bar.Attribute("direction") switch { "rightToLeft" => true, "leftToRight" => false, _ => null };
         rule.Axis = (string?)bar.Attribute("axisPosition") ?? "automatic";
         rule.NegativeSameFill = Flag((string?)bar.Attribute("negativeBarColorSameAsPositive"));
         rule.NegativeSameBorder = (string?)bar.Attribute("negativeBarBorderColorSameAsPositive") is not ("0" or "false");

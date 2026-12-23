@@ -274,19 +274,23 @@ abstract partial class SheetPainter
                 }
             }
             if (stacked.Count > 0)
-                Stacked(stacked, alignment.Horizontal == HorizontalAlignment.General ? HorizontalAlignment.Center : horizontal, vertical,
+                Stacked(stacked, alignment.Horizontal == HorizontalAlignment.General ? HorizontalAlignment.Center : Across(horizontal), vertical,
                     cellLeft, cellRight, rowTop, rowBottom, padding, indent);
             return;
         }
         if (alignment.TextRotation is > 0 and <= 180)
         {
             var degrees = alignment.TextRotation <= 90 ? alignment.TextRotation : 90 - alignment.TextRotation;
-            // A text that rises falls on a sheet from right to left and the other way round, but for quarter turns; what
-            // decides the side a text without an alignment stands at is the angle it is given (c-rotate turned round).
             var side = alignment.Horizontal;
             if (side == HorizontalAlignment.General)
-                side = degrees is > 0 and < 90 || degrees == (flow.FromRight ? 90 : -90) ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-            Rotated(laid, flow.FromRight && Math.Abs(degrees) != 90 ? -degrees : degrees, side, vertical, cellLeft, cellRight, rowTop, rowBottom, padding);
+                side = degrees is > 0 and < 90 or -90 ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            // On a sheet from right to left a text that rises falls and the other way round, at the side it has on any other;
+            // a quarter turn stays as it is, but at the other side (c-rotate and screen turned round).
+            if (Math.Abs(degrees) == 90)
+                side = Across(side);
+            else
+                degrees *= flow.Step;
+            Rotated(laid, degrees, side, vertical, cellLeft, cellRight, rowTop, rowBottom, padding);
             return;
         }
         if (alignment.TextRotation == 0 && (alignment.WrapText
@@ -379,6 +383,10 @@ abstract partial class SheetPainter
         }
         items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
     }
+
+    /// <summary>The side an upright text aligned to one stands at: on a sheet from right to left, unlike a text lying as usual, at the other.</summary>
+    HorizontalAlignment Across(HorizontalAlignment side) => !flow.FromRight ? side
+        : side switch { HorizontalAlignment.Left => HorizontalAlignment.Right, HorizontalAlignment.Right => HorizontalAlignment.Left, _ => side };
 
     /// <summary>The button of a pivot table's label before its text, in the middle of a line of the text's font.</summary>
     void Button(PivotLabel? label, CellFont font, int padding, double x, double baseline, List<SceneItem> drawn)
