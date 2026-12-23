@@ -11,9 +11,9 @@ namespace FreeSlate.Xlsx.Painting;
 /// <summary>
 /// A data bar as a cell prints it. Length is the part of its room the bar takes: of the cell's width, or, with an
 /// axis, of the side of the axis its value stands on. Axis is where the axis stands, as a part of the width from the
-/// side the bars start at. Colors are 0xRRGGBB.
+/// side the bars start at. RightToLeft is the direction the rule gives, null for that of the sheet. Colors are 0xRRGGBB.
 /// </summary>
-sealed record DataBar(double Length, double? Axis, bool Negative, bool RightToLeft, uint Fill, uint? Border, bool Gradient, uint AxisColor);
+sealed record DataBar(double Length, double? Axis, bool Negative, bool? RightToLeft, uint Fill, uint? Border, bool Gradient, uint AxisColor);
 
 /// <summary>An icon of an icon set: the set's name and the icon's place in it, the lowest values' first.</summary>
 readonly record struct CellIcon(string Set, int Index);
@@ -66,7 +66,8 @@ sealed class SheetConditions
         public bool Percent, Bottom, Above = true, Equal;
         public List<Threshold> Thresholds = [];
         public List<StyleColor> Colors = [];
-        public bool Legacy = true, Border, Gradient = true, RightToLeft, NegativeSameFill, NegativeSameBorder = true;
+        public bool Legacy = true, Border, Gradient = true, NegativeSameFill, NegativeSameBorder = true;
+        public bool? RightToLeft;
         public int MinLength = 10, MaxLength = 90;
         public string Axis = "automatic";
         public StyleColor? BorderColor, NegativeFill, NegativeBorder, AxisColor;
@@ -74,6 +75,9 @@ sealed class SheetConditions
         public bool Reverse;
         public List<(string Set, int Index)> Custom = [];
         public Figures? Figures;
+        /// <summary>For a rule of a pivot table that takes the items of its rows or columns by themselves: which cells those are, and the rule for each lot of them.</summary>
+        public Pivot.ConditionGroups? Groups;
+        public readonly Dictionary<CellRef, Rule> Parts = [];
 
         public bool Covers(int row, int column)
         {
@@ -114,7 +118,7 @@ sealed class SheetConditions
     public static SheetConditions Read(Worksheet sheet)
     {
         var conditions = new SheetConditions(sheet);
-        var main = new List<(string? Cells, List<XElement> Rules)>();
+        var main = new List<(string? Cells, List<XElement> Rules, bool Pivot)>();
         var extended = new List<(string? Cells, List<XElement> Rules)>();
         foreach (var section in sheet.Sections)
         {
@@ -128,7 +132,7 @@ sealed class SheetConditions
                     if (format.Name.NamespaceName == X14)
                         extended.Add((format.Elements().FirstOrDefault(e => e.Name.LocalName == "sqref")?.Value, found));
                     else
-                        main.Add(((string?)format.Attribute("sqref"), found));
+                        main.Add(((string?)format.Attribute("sqref"), found, Flag((string?)format.Attribute("pivot"))));
                 }
             }
         }
@@ -144,12 +148,14 @@ sealed class SheetConditions
         }
         var used = new HashSet<XElement>();
         var order = 0;
-        foreach (var (cells, found) in main)
+        foreach (var (cells, found, pivot) in main)
         {
             var read = new List<Rule>();
             foreach (var element in found)
             {
                 var rule = conditions.ReadRule(element, order++);
+                if (pivot && rule.Kind is Kind.Top or Kind.Average)
+                    rule.Groups = Pivot.PivotConditions.GroupsOf(sheet, rule.Priority);
                 var link = element.Descendants().FirstOrDefault(e => e.Name.LocalName == "id" && e.Name.NamespaceName == X14)?.Value;
                 if (link != null && byId.TryGetValue(link, out var more))
                 {
@@ -291,7 +297,7 @@ sealed class SheetConditions
         rule.MaxLength = Whole((string?)bar.Attribute("maxLength")) ?? 90;
         rule.Border = Flag((string?)bar.Attribute("border"));
         rule.Gradient = (string?)bar.Attribute("gradient") is not ("0" or "false");
-        rule.RightToLeft = (string?)bar.Attribute("direction") == "rightToLeft";
+        rule.RightToLeft = (string?)bar.Attribute("direction") switch { "rightToLeft" => true, "leftToRight" => false, _ => null };
         rule.Axis = (string?)bar.Attribute("axisPosition") ?? "automatic";
         rule.NegativeSameFill = Flag((string?)bar.Attribute("negativeBarColorSameAsPositive"));
         rule.NegativeSameBorder = (string?)bar.Attribute("negativeBarBorderColorSameAsPositive") is not ("0" or "false");
@@ -351,7 +357,10 @@ sealed class SheetConditions
     public void Forget()
     {
         foreach (var rule in rules)
+        {
             rule.Figures = null;
+            rule.Parts.Clear();
+        }
     }
 
     /// <summary>
@@ -402,7 +411,7 @@ sealed class SheetConditions
                 return Test(rule) is { } test && Truthy(Evaluate(test, row, column));
             case Kind.Top:
                 {
-                    var sorted = FiguresOf(rule).Sorted;
+                    var sorted = FiguresOf(rule, row, column).Sorted;
                     if (value.Kind != ValueKind.Number || sorted.Length == 0)
                         return false;
                     // So many of the values, or so many percent of them, rounded down, one at least; values equal to the last one count too.
@@ -412,7 +421,7 @@ sealed class SheetConditions
             case Kind.Average:
                 {
                     // Entities and pictures among the cells leave the rule without an average (measured).
-                    var figures = FiguresOf(rule);
+                    var figures = FiguresOf(rule, row, column);
                     if (value.Kind != ValueKind.Number || figures.Sorted.Length == 0 || figures.HasRich)
                         return false;
                     if (rule.Deviations > 0)
@@ -527,6 +536,22 @@ sealed class SheetConditions
     /// <summary>A number to fifteen digits, as Excel compares them.</summary>
     static double Fifteen(double number) =>
         double.IsFinite(number) ? double.Parse(number.ToString("G15", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) : number;
+
+    /// <summary>What a rule knows about the cells it compares a cell with.</summary>
+    Figures FiguresOf(Rule rule, int row, int column)
+    {
+        if (rule.Groups?.Of(row, column) is not { } cells)
+            return FiguresOf(rule);
+        if (!rule.Parts.TryGetValue(cells.First, out var part))
+            rule.Parts[cells.First] = part = new Rule { Kind = rule.Kind, Ranges = [.. rule.Ranges.Select(r => r.Intersect(cells)).OfType<RangeRef>()] };
+        var figures = FiguresOf(part);
+        // An average is taken only of items that all have a number: of six reps one without a value in a region leaves the
+        // whole region unmarked (measured: p4, "the average of the fields for columns, shown"), while the highest ones
+        // are found among those that have one.
+        return part.Kind == Kind.Average && figures.Sorted.Length < part.Ranges.Sum(r => r.Rows * r.Columns) ? NoFigures : figures;
+    }
+
+    static readonly Figures NoFigures = new();
 
     Figures FiguresOf(Rule rule)
     {

@@ -1,0 +1,308 @@
+# The options of pivot tables, of their fields and of their caches: what the table shows with them, and what the file says.
+
+== labels merged, tabular
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "layout tabular" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, compact
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, outline
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "layout outline" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, three fields, no subtotals
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "layout tabular" "set field A Subtotals off" "set field B Subtotals off" "set table MergeLabels true"
+pivot refresh
+pivot-done values
+
+== labels merged, two data fields
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U" "layout tabular" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, two data fields on the rows
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U" "datapos rows" "layout tabular" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, an item closed
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set table MergeLabels true" "collapse A Ax"
+pivot-done values
+
+== labels merged and no more
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "layout tabular" "set table MergeLabels true" "set table MergeLabels false"
+pivot-done values
+
+== labels merged and repeated
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set table MergeLabels true" "set field A RepeatLabels true"
+pivot-done values
+
+== filters, two below each other
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "page Rep" "page Units" "page Date" "set table PageFieldWrapCount 2"
+pivot-done values
+
+== filters, three below each other
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "page Rep" "page Units" "page Date" "set table PageFieldWrapCount 3"
+pivot-done values
+
+== filters over, then down, two in a row
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "page Rep" "page Units" "page Date" "set table PageFieldOrder 2" "set table PageFieldWrapCount 2"
+pivot-done values
+
+== filters over, then down, three in a row
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "page Rep" "page Units" "page Date" "set table PageFieldOrder 2" "set table PageFieldWrapCount 3"
+pivot-done values
+
+== filters over, then down
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "page Rep" "page Units" "set table PageFieldOrder 2"
+pivot-done values
+
+== filters beside each other beside a wide table
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T" "page Product" "page Units" "set table PageFieldWrapCount 1" "filter Product Elderberries"
+pivot-done values
+
+== totals with the items a filter hides
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "page D" "set field D EnableMultiplePageItems true" "hide D Dx" "set table SubtotalHiddenPageItems true"
+pivot-done values
+
+== totals with the items a filter of one hides
+base P
+pivot cube "row A" "row B" "value N sum T" "page D" "filter D Dx" "set table SubtotalHiddenPageItems true"
+pivot refresh
+pivot-done values
+
+== lists of Excel sort
+base P
+pivot calendar "row Month" "column Day" "value N sum T"
+pivot-done values
+
+== lists of Excel do not sort
+base P
+pivot calendar "row Month" "column Day" "value N sum T" "set table SortUsingCustomLists false"
+pivot refresh
+pivot-done values
+
+== lists of Excel do not sort, sorted anew
+base P
+pivot calendar "row Month" "column Day" "value N sum T" "set table SortUsingCustomLists false" "sort Month ascending" "sort Day descending"
+pivot-done values
+
+== lists of Excel do not sort, from the beginning
+base P
+pivot calendar "set table SortUsingCustomLists false" "row Month" "column Word" "value N sum T"
+pivot-done values
+
+== two filters of a field at a time
+base P
+pivot sales "row Rep" "value Amount sum T" "set table AllowMultipleFilters true" "pfilter Rep xlCaptionDoesNotEqual Ann" "pfilter Rep xlTopCount 3 T"
+pivot-done values
+
+== two filters of a field, one at a time
+base P
+pivot sales "row Rep" "value Amount sum T" "pfilter Rep xlCaptionDoesNotEqual Ann" "pfilter Rep xlTopCount 3 T"
+pivot-done values
+
+== a filter and items chosen, at a time
+base P
+pivot sales "row Rep" "value Amount sum T" "set table AllowMultipleFilters true" "hide Rep Bob" "pfilter Rep xlTopCount 3 T"
+pivot-done values
+
+== the row of the values' names shown
+base P
+pivot cube "row A" "value N sum T" "value M sum U" "set table ShowValuesRow true"
+pivot-done values
+
+== the row of the values' names shown, tabular
+base P
+pivot cube "row A" "value N sum T" "value M sum U" "layout tabular" "set table ShowValuesRow true"
+pivot-done values
+
+== the row of the values' names hidden with columns
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U" "set table ShowValuesRow false"
+pivot-done values
+
+== the classic layout
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, tabular, no columns
+base P
+pivot cube "row A" "row B" "value N sum T" "page D" "set table InGridDropZones true" "layout tabular"
+pivot-done values
+
+== the classic layout, two data fields
+base P
+pivot cube "row A" "value N sum T" "value M sum U" "set table InGridDropZones true" "layout tabular"
+pivot-done values
+
+== the classic layout, nothing in it
+base P
+pivot cube "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, rows alone
+base P
+pivot cube "row A" "set table InGridDropZones true"
+pivot-done values
+
+== labels repeated all over
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "layout tabular" "do table RepeatAllLabels 2"
+pivot-done values
+
+== labels repeated and no more
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "layout tabular" "do table RepeatAllLabels 2" "do table RepeatAllLabels 1"
+pivot-done values
+
+== subtotals at the bottom
+base P
+pivot cube "row A" "row B" "value N sum T" "do table SubtotalLocation 2"
+pivot-done values
+
+== subtotals at the top, outline
+base P
+pivot cube "row A" "row B" "value N sum T" "layout outline" "do table SubtotalLocation 2" "do table SubtotalLocation 1"
+pivot-done values
+
+== pages end after items
+base P
+pivot cube "row A" "row B" "value N sum T" "set field A LayoutPageBreak true"
+pivot-done values
+
+== pages end after items, tabular, a line left blank
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set field A LayoutPageBreak true" "set field A LayoutBlankLine true"
+pivot refresh
+pivot-done values
+
+== titles printed on each page
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set table PrintTitles true" "set table RepeatItemsOnEachPrintedPage false"
+pivot-done values
+
+== refreshed on opening, no data saved
+base P
+pivot cube "row A" "value N sum T" "set cache RefreshOnFileOpen true" "set table SaveData false"
+pivot-done values
+
+== refreshed on opening
+base P
+pivot cube "row A" "value N sum T" "set cache RefreshOnFileOpen true"
+pivot-done values
+
+== no items kept that the data lost
+base P
+pivot cube "row A" "value N sum T" "set cache MissingItemsLimit 0" "change Data!A2 Aw" "change Data!A3 Aw" "refresh"
+pivot-done values
+
+== as many items kept as can be
+base P
+pivot cube "row A" "value N sum T" "set cache MissingItemsLimit 1048576"
+pivot-done values
+
+== not to be refreshed
+base P
+pivot cube "row A" "value N sum T" "set cache EnableRefresh false"
+pivot refresh
+pivot-done values
+
+== texts about the table
+base P
+pivot cube "row A" "value N sum T" "set table AlternativeText ""A title""" "set table Summary ""What it is about""" "set table Tag Mine" "set table GrandTotalName All"
+pivot-done values
+
+== styles of old
+base P
+pivot cube "row A" "value N sum T" "page D" "set table PageFieldStyle Good" "set table VacatedStyle Bad" "set table SmallGrid false"
+pivot-done values
+
+== what the window shows of the table
+base P
+pivot cube "row A" "row B" "value N sum T" "set table DisplayContextTooltips false" "set table DisplayImmediateItems false" "set table FieldListSortAscending true" "set table ShowDrillIndicators false" "set table PrintDrillIndicators true"
+pivot-done values
+
+== what the window lets be done
+base P
+pivot cube "row A" "row B" "value N sum T" "set table EnableDrilldown false" "set table EnableFieldDialog false" "set table EnableFieldList false" "set table EnableWizard false" "set table EnableDataValueEditing true"
+pivot-done values
+
+== what a cube alone has
+base P
+pivot cube "row A" "value N sum T" "set table DisplayMemberPropertyTooltips true" "set table TotalsAnnotation true" "set table VisualTotals false" "set table DisplayEmptyRow true"
+pivot-done values
+
+== where a field may be dragged
+base P
+pivot cube "row A" "row B" "value N sum T" "set field A DragToColumn false" "set field A DragToData false" "set field A DragToHide false" "set field A DragToPage false" "set field B DragToRow false"
+pivot-done values
+
+== a field that shows no list
+base P
+pivot cube "row A" "row B" "value N sum T" "set field A EnableItemSelection false" "set field A IncludeNewItemsInFilter true" "set field B ShowAllItems true"
+pivot-done values
+
+== the name of subtotals
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "set field A SubtotalName ""All of it""" "set field A Subtotals sum count"
+pivot-done values
+
+== the name of subtotals with the item's
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set field A SubtotalName ""All of ? there""" "set table GrandTotalName ""Every ?"""
+pivot-done values
+
+== a sheet for each item of a filter
+base P
+pivot cube "row A" "column B" "value N sum T" "page C" "do table ShowPages C"
+pivot-done values
+
+== a sheet for each item of a filter, formats and another filter
+base P
+pivot cube "row A" "value N sum T" "page C" "page D" "filter D Dx" "filter C Cx"
+format B5:B8 fill=#FFFF00
+pivot "do table ShowPages C"
+pivot-done values
+
+== a sheet for each item of a filter that hides one
+base P
+pivot cube "row A" "value N sum T" "page B" "set field B EnableMultiplePageItems true" "hide B By" "do table ShowPages B"
+pivot-done values
+
+== the table cleared
+base P
+pivot cube "row A" "column B" "value N sum T" "page C" "filter C Cx" "sort A descending" "do table ClearTable"
+pivot-done values
+
+== the filters cleared
+base P
+pivot cube "row A" "column B" "value N sum T" "page C" "filter C Cx" "hide A Ax" "pfilter B xlCaptionEquals Bx" "do table ClearAllFilters"
+pivot-done values
+
+== the formulas listed
+base P
+pivot cube "row A" "column B" "value N sum T" "calcfield Half =N/2" "calcitem A Axy ""=Ax+Ay""" "do table ListFormulas"
+pivot-done values
+
+== added in one go
+base P
+pivot cube "value N sum T" "do table AddFields A B C"
+pivot-done values

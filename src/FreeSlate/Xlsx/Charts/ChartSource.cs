@@ -24,39 +24,27 @@ sealed class ChartSource
     /// <summary>The number format of the categories where those are numbers; null without categories.</summary>
     public string? CategoryFormat { get; private set; }
 
-    public string ValueFormat { get; private set; } = "General";
+    /// <summary>The number format of the values; null for a chart without any.</summary>
+    public string? ValueFormat { get; private set; } = "General";
     public bool Dates { get; private set; }
 
     /// <param name="byRows">Whether the rows are the series; null for what Excel makes of the range's shape: the longer side has the points.</param>
     public static ChartSource Read(Worksheet home, string data, ChartKind kind, bool? byRows)
     {
         var (sheet, rows, columns) = Lines(home, data);
-        CellValue At(int r, int c) => sheet[rows[r], columns[c]];
-        bool Empty(int r, int c) => At(r, c).Kind == ValueKind.Empty;
-        // A date names a category as a text does, and so do an entity, a link and a picture.
-        bool Names(int r, int c) => At(r, c).Kind == ValueKind.Text || At(r, c) is { Kind: ValueKind.Error, Rich.Kind: not RichKind.Error } || At(r, c).Kind == ValueKind.Number && sheet.Style(rows[r], columns[c]).NumberFormat(sheet.Workbook.Culture).IsDateTime;
-        int headRows, headColumns;
-        if (Empty(0, 0) && rows.Count > 1 && columns.Count > 1)
+        // An empty cell gives a chart without series, to add some to.
+        if (rows.Count == 1 && columns.Count == 1 && sheet[rows[0], columns[0]].Kind == ValueKind.Empty)
+            return new ChartSource { ValueFormat = null };
+        var (headRows, headColumns, inRows, leads) = ChartCut.Of(sheet, rows, columns, kind, byRows);
+        var map = kind == ChartKind.RegionMap;
+        if (map)
         {
-            // The empty corner tells how many rows and columns of names there are.
-            (headRows, headColumns) = (1, 1);
-            while (headRows < rows.Count - 1 && Empty(headRows, 0))
-                headRows++;
-            while (headColumns < columns.Count - 1 && Empty(0, headColumns))
-                headColumns++;
-        }
-        else
-        {
-            // A single row begins with the name of its series, if with any.
-            headColumns = rows.Count == 1 && columns.Count > 1 && Names(0, 0) ? 1 : 0;
-            while (headColumns < columns.Count - 1 && Enumerable.Range(1, rows.Count - 1).All(r => Names(r, headColumns) || Empty(r, headColumns)) && Enumerable.Range(1, rows.Count - 1).Any(r => Names(r, headColumns)))
-                headColumns++;
-            headRows = 0;
-            while (headRows < rows.Count - 1 && Enumerable.Range(headColumns, columns.Count - headColumns).All(c => Names(headRows, c)))
-                headRows++;
+            // The columns of a map are its series whatever the range's shape (measured: A1:E2 is a place and the values of four
+            // series), and of several lines of names only the first has the places, the others words that color them as values do.
+            inRows = byRows == true;
+            (headRows, headColumns) = (inRows ? Math.Min(headRows, 1) : headRows, inRows ? headColumns : Math.Min(headColumns, 1));
         }
         var (high, wide) = (rows.Count - headRows, columns.Count - headColumns);
-        var inRows = byRows ?? high <= wide;
         var found = new ChartSource { Points = inRows ? wide : high };
         string Reference(List<int> r, List<int> c) => ChartSource.Reference(sheet, r, c);
         var names = headRows > 0 ? rows[..headRows] : [];
@@ -68,29 +56,32 @@ sealed class ChartSource
         var lines = inRows ? valueRows : valueColumns;
         string Values(int line) => inRows ? Reference([line], valueColumns) : Reference(valueRows, [line]);
         string? Name(int line) => inRows ? sides.Count > 0 ? Reference([line], sides) : null : names.Count > 0 ? Reference(names, [line]) : null;
-        var first = categories != null ? inRows ? (names[0], valueColumns[0]) : (valueRows[0], sides[0]) : default;
         var start = 0;
-        if (ChartMarkup.IsScatter(kind) && categories == null && lines.Count > 1)
+        // The cell that names the categories, which only a map keeps.
+        var corner = map && names.Count > 0 && sides.Count > 0 ? Reference([names[0]], [sides[0]]) : null;
+        if (categories == null && lines.Count > 1 && (leads || map))
         {
-            // Pairs of numbers: the first line holds the x values.
+            // The first line holds the x values; that of a map the places.
             categories = Values(lines[0]);
-            first = inRows ? (lines[0], valueColumns[0]) : (valueRows[0], lines[0]);
+            corner = map ? Name(lines[0]) : null;
             levels = 1;
             start = 1;
         }
         if (categories != null)
         {
-            var value = sheet[first.Item1, first.Item2];
-            found.Kind = levels > 1 ? CategoryKind.Levels : value.Kind == ValueKind.Number ? CategoryKind.Numbers : CategoryKind.Texts;
-            var style = sheet.Style(first.Item1, first.Item2);
+            var cells = ChartCells.Of(home, categories)?.Read(false);
+            var numbers = levels == 1 && cells is { HasText: false };
+            found.Kind = levels > 1 ? CategoryKind.Levels : numbers ? CategoryKind.Numbers : CategoryKind.Texts;
             // Points have a format of their x values only where those are numbers.
-            found.CategoryFormat = value.Kind == ValueKind.Number ? style.NumberFormatCode : ChartMarkup.IsScatter(kind) ? null : "General";
-            found.Dates = found.Kind == CategoryKind.Numbers && style.NumberFormat(sheet.Workbook.Culture).IsDateTime;
+            found.CategoryFormat = numbers ? cells!.FirstFormat : ChartMarkup.IsScatter(kind) ? null : "General";
+            found.Dates = numbers && cells!.AreDates;
         }
         found.ValueFormat = lines.Count > start ? sheet.Style(inRows ? lines[start] : valueRows[0], inRows ? valueColumns[0] : lines[start]).NumberFormatCode : "General";
         var bubbles = kind is ChartKind.Bubble or ChartKind.Bubble3D;
+        // A map colors its places by words where the first series holds some.
+        var words = map && lines.Count > start && (inRows ? sheet[lines[start], valueColumns[0]] : sheet[valueRows[0], lines[start]]).Kind == ValueKind.Text;
         for (var i = start; i < lines.Count; i += bubbles ? 2 : 1)
-            found.Series.Add(new SeriesSource(Values(lines[i]), Name(lines[i]), categories, bubbles && i + 1 < lines.Count ? Values(lines[i + 1]) : null, found.Kind));
+            found.Series.Add(new SeriesSource(Values(lines[i]), Name(lines[i]), categories, bubbles && i + 1 < lines.Count ? Values(lines[i + 1]) : null, found.Kind) { CategoryName = corner, Words = words });
         return found;
     }
 
@@ -100,7 +91,7 @@ sealed class ChartSource
         var found = new ChartSource();
         found.Series.AddRange(series);
         if (found.Series.Count == 0)
-            return found;
+            return new ChartSource { ValueFormat = null };
         var first = found.Series[0];
         found.Kind = first.Kind;
         if (Cells(home, first.Values) is var (sheet, range))
@@ -108,11 +99,11 @@ sealed class ChartSource
             found.Points = (int)Math.Min(range.Count, 1 << 16);
             found.ValueFormat = sheet.Style(range.Row, range.Column).NumberFormatCode;
         }
-        if (first.Categories is { } categories && Cells(home, categories) is var (named, names))
+        if (first.Categories is { } categories && ChartCells.Of(home, categories)?.Read(false) is { } cells)
         {
-            var number = named[names.Row, names.Column].Kind == ValueKind.Number;
-            found.CategoryFormat = number ? named.Style(names.Row, names.Column).NumberFormatCode : "General";
-            found.Dates = number && found.Kind == CategoryKind.Numbers && named.Style(names.Row, names.Column).NumberFormat(named.Workbook.Culture).IsDateTime;
+            var numbers = found.Kind == CategoryKind.Numbers && !cells.HasText;
+            found.CategoryFormat = numbers ? cells.FirstFormat : "General";
+            found.Dates = numbers && cells.AreDates;
         }
         return found;
     }
@@ -147,14 +138,17 @@ sealed class ChartSource
         return areas.Count == 1 ? areas[0] : $"({string.Join(",", areas)})";
     }
 
-    /// <summary>How the categories a reference names are kept: numbers where the first cell holds one, levels where it takes in several lines.</summary>
-    public static CategoryKind KindOf(Worksheet home, string categories, string? values)
+    /// <summary>How the categories a reference names are kept: texts where one of the cells holds one, else numbers; levels where it takes in several lines.</summary>
+    public static CategoryKind KindOf(Worksheet home, string categories) => ChartCells.Of(home, categories) is not { } cells ? CategoryKind.Texts
+        : cells.IsBlock ? CategoryKind.Levels : cells.Read(false).HasText ? CategoryKind.Texts : CategoryKind.Numbers;
+
+    /// <summary>A reference as a chart keeps it whose cells stand in one line, as Excel wants those of names, values, sizes and labels.</summary>
+    public static string Line(Worksheet home, string reference)
     {
-        if (Cells(home, categories) is not var (sheet, range))
-            return CategoryKind.Texts;
-        if (range.LastRow > range.Row && range.LastColumn > range.Column)
-            return CategoryKind.Levels;
-        return sheet[range.Row, range.Column].Kind == ValueKind.Number ? CategoryKind.Numbers : CategoryKind.Texts;
+        var formula = Absolute(home, reference);
+        if (ChartCells.Of(home, formula) is { HasBlock: true })
+            throw new InvalidOperationException("The cells of a name, of values, sizes and labels stand in one row or in one column.");
+        return formula;
     }
 
     /// <summary>Rows and columns of cells as a chart names them: Sheet1!$B$2:$C$5, areas apart in brackets.</summary>

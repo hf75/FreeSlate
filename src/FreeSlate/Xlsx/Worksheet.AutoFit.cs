@@ -28,12 +28,27 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Makes the columns of a range as wide as the contents of the range's cells need.</summary>
-    public void AutoFitColumns(RangeRef range)
+    public void AutoFitColumns(RangeRef range) => AutoFitColumns(range, null);
+
+    /// <param name="widest">How many pixels a column gets at most.</param>
+    internal void AutoFitColumns(RangeRef range, int widest) => AutoFitColumns(range, needed =>
+    {
+        for (var i = 0; i < needed.Length; i++)
+            needed[i] = Math.Min(needed[i], widest);
+    });
+
+    /// <summary>
+    /// Makes the columns of a range as wide as its cells need, after a change of the pixels found for each: 0 leaves a column
+    /// as it is. <paramref name="flat"/> has merged cells count like others, and texts that wrap with all they say on one line;
+    /// <paramref name="report"/> has numbers count as in a pivot table (<see cref="Fitting.Report"/>).
+    /// </summary>
+    internal void AutoFitColumns(RangeRef range, Action<int[]>? change, bool flat = false, bool report = false)
     {
         Checked(range);
         Formattable("formatColumns");
         Load();
-        var needed = new Fitting(this, Zoom).Columns(range.Column, range.LastColumn, range.Row, range.LastRow);
+        var needed = new Fitting(this, Zoom) { Flat = flat, Report = report }.Columns(range.Column, range.LastColumn, range.Row, range.LastRow);
+        change?.Invoke(needed);
         for (var i = 0; i < needed.Length; i++)
         {
             if (needed[i] > 0)

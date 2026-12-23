@@ -56,7 +56,7 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     /// number keep off that line, whatever height the row has; those at the top and in the middle do not, nor do turned
     /// and stacked ones; a merged cell goes by its first row (measured at 75, 100, 130 and 200 percent).
     /// </summary>
-    public int Lift(int row) => Sheet.Cells.Row(row) is { } line && (line.Flags & RowFlags.ThickBottom) != 0 ? (int)Math.Round(Percent / 100, MidpointRounding.AwayFromZero) : 0;
+    public int Foot(int row) => Sheet.Cells.Row(row) is { } line && (line.Flags & RowFlags.ThickBottom) != 0 ? (int)Math.Round(Percent / 100, MidpointRounding.AwayFromZero) : 0;
 
     public override int LineHeight(CellFont font)
     {
@@ -75,22 +75,48 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     FontData Data(CellFont font) => PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
 
     /// <summary>
-    /// How far below the line above its cell the baseline of a text at the top stands: a pixel more than its font's
-    /// ascent at 100 percent, a half pixel of the zoom left out.
+    /// How far below the line above its cell the baseline of a text at the top stands: its font's size at the zoom, or its
+    /// ascent where that is higher (14 fonts at 13 sizes).
     /// </summary>
-    public int Above(CellFont font) => (int)Math.Ceiling((1 + Vertical(Data(font), TextMeasurer.PixelsPerEm(font.Size)).Ascent) * Percent / 100 - 0.5);
+    public int Above(CellFont font)
+    {
+        var pixels = FontPixels(font.Size);
+        return Math.Max(pixels, Vertical(Data(font), pixels).Ascent);
+    }
 
     /// <summary>
     /// How far above the line below its cell the baseline of a text at the bottom stands: 2 pixels more than its font
     /// reaches below (see PrintMetrics.ScreenLine) at 100 percent, and with the line scaled as the row is.
     /// </summary>
-    public int Gap(CellFont font) => PrintMetrics.Scaled(3 + Line(font).Below, Percent) - 1;
+    public int Gap(CellFont font) => GapOf(Line(font).Below);
 
     /// <summary>What a line of a font in the size it has at the zoom takes below its baseline, and how far below it a check box beside the font's texts reaches.</summary>
     public (int Line, int Box) Below(CellFont font)
     {
         var pixels = FontPixels(font.Size);
         return (PrintMetrics.ScreenLine(Data(font), pixels).Below, pixels < Small ? 0 : Math.Max(0, Vertical(Data(font), pixels).Descent - 2));
+    }
+
+    public override int RowGap(int row) => GapOf(Below(row));
+
+    /// <summary>The gap of the default font, which the row numbers leave.</summary>
+    public int LeastGap => Gap(Sheet.Workbook.Styles.DefaultFont);
+
+    int GapOf(int below) => PrintMetrics.Scaled(3 + below, Percent) - 1;
+
+    /// <summary>
+    /// The height a line of texts in some fonts takes in a cell, the furthest of them above the baseline and the furthest
+    /// below it scaled as a row is, and how much of it lies below.
+    /// </summary>
+    public override (int Height, int Below, int Last) LineOf(IEnumerable<CellFont> fonts)
+    {
+        var (above, below) = (0, 0);
+        foreach (var font in fonts)
+        {
+            var line = Line(font);
+            (above, below) = (Math.Max(above, line.Above), Math.Max(below, line.Below));
+        }
+        return (PrintMetrics.Scaled(above + below, Percent), GapOf(below), GapOf(below));
     }
 
     /// <summary>
@@ -110,8 +136,17 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
 
     public override int ZoomedLine(CellFont font)
     {
-        var (above, below) = PrintMetrics.ScreenLine(Data(font), FontPixels(font.Size));
+        var (above, below) = ZoomedParts(font);
         return above + below;
+    }
+
+    /// <summary>What of <see cref="ZoomedLine"/> lies above the baseline and what below it.</summary>
+    public (int Above, int Below) ZoomedParts(CellFont font) => PrintMetrics.ScreenLine(Data(font), FontPixels(font.Size));
+
+    public override (int Height, int Below, int Last) StackedLine(CellFont font)
+    {
+        var (above, below) = ZoomedParts(font);
+        return (above + below, below, below);
     }
 
     /// <summary>How far a step of an indent moves a text: three blanks of the default font at 100 percent.</summary>

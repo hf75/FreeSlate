@@ -63,6 +63,13 @@ static class Sorter
                 throw new NotSupportedException("Sorting by the icons of formats by condition is still to come.");
         }
 
+        // In a named view the rows of a filter are sorted for the view alone.
+        if (rows && sheet.EnteredView != null && NamedViewPart.Sort(sheet, table, range, keys, matchCase))
+        {
+            Filtering.Done(sheet);
+            return;
+        }
+
         // A range is sorted as far as the sheet has cells: it ends at the last row and column that have any, merged
         // cells counted whole (measured: A1:B100 sorts A1:B4, A1:XFD4 A1:C4, A1:B1048576 A1:B10 where Z10 has a value
         // and A1:B6 where the cells are A3:B6 or where A5:A6 is merged with a value in A5; C3:D5 of a sheet with cells
@@ -93,29 +100,8 @@ static class Sorter
         }
 
         var book = sheet.Workbook;
-        var culture = book.Culture;
-        var items = new SortOrder.Item[keys.Count][];
         var ordered = keys.ToArray();
-        for (var k = 0; k < ordered.Length; k++)
-        {
-            var key = ordered[k];
-            var column = new SortOrder.Item[lines.Count];
-            for (var i = 0; i < lines.Count; i++)
-            {
-                var (r, c) = rows ? (lines[i], key.Index) : (key.Index, lines[i]);
-                column[i] = key.On switch
-                {
-                    SortOn.CellColor => SortOrder.Marked(FillColor(sheet, r, c) == key.Color),
-                    SortOn.FontColor => SortOrder.Marked(FontColor(sheet, r, c) == key.Color),
-                    _ when key.CustomOrder != null => SortOrder.Listed(sheet[r, c], key, book, culture),
-                    _ => SortOrder.Of(sheet[r, c], key, book),
-                };
-            }
-            items[k] = column;
-        }
-        var order = Enumerable.Range(0, lines.Count).ToArray();
-        Array.Sort(order, new SortOrder(ordered, items, culture, matchCase));
-
+        var order = Order(sheet, lines, ordered, matchCase, rows);
         var moved = new Dictionary<int, int>();
         for (var i = 0; i < order.Length; i++)
         {
@@ -139,6 +125,37 @@ static class Sorter
         book.FormulasChanged = true;
         book.Touched();
     }
+
+    /// <summary>The places in a list of rows or columns of the first, the second and so on in the order of keys.</summary>
+    static int[] Order(Worksheet sheet, List<int> lines, SortField[] keys, bool matchCase, bool rows)
+    {
+        var (book, culture) = (sheet.Workbook, sheet.Workbook.Culture);
+        var items = new SortOrder.Item[keys.Length][];
+        for (var k = 0; k < keys.Length; k++)
+        {
+            var key = keys[k];
+            var column = new SortOrder.Item[lines.Count];
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var (r, c) = rows ? (lines[i], key.Index) : (key.Index, lines[i]);
+                column[i] = key.On switch
+                {
+                    SortOn.CellColor => SortOrder.Marked(FillColor(sheet, r, c) == key.Color),
+                    SortOn.FontColor => SortOrder.Marked(FontColor(sheet, r, c) == key.Color),
+                    _ when key.CustomOrder != null => SortOrder.Listed(sheet[r, c], key, book, culture),
+                    _ => SortOrder.Of(sheet[r, c], key, book),
+                };
+            }
+            items[k] = column;
+        }
+        var order = Enumerable.Range(0, lines.Count).ToArray();
+        Array.Sort(order, new SortOrder(keys, items, culture, matchCase));
+        return order;
+    }
+
+    /// <summary>Rows in the order of keys; no cell moves.</summary>
+    internal static List<int> Ordered(Worksheet sheet, List<int> rows, List<SortField> keys, bool matchCase) =>
+        [.. Order(sheet, rows, [.. keys], matchCase, true).Select(i => rows[i])];
 
     /// <summary>
     /// What Excel refuses to sort (measured): part of an array formula, also one the range holds whole that reaches

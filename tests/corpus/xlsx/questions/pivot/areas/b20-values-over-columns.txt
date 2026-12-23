@@ -1,0 +1,106 @@
+# Cells of a table with two data fields on the columns and a field within them.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+column C
+value N sum "Total N"
+value M sum "Total M"
+datapos columns 1
+
+cells A3
+cells B3
+cells C3
+cells D3
+cells E3
+cells F3
+cells G3
+cells A4
+cells B4
+cells C4
+cells D4
+cells E4
+cells F4
+cells G4
+cells A5
+cells B5
+cells C5
+cells D5
+cells E5
+cells F5
+cells G5
+cells A6
+cells B6
+cells C6
+cells D6
+cells E6
+cells F6
+cells G6
+cells A7
+cells B7
+cells C7
+cells D7
+cells E7
+cells F7
+cells G7
+cells A8
+cells B8
+cells C8
+cells D8
+cells E8
+cells F8
+cells G8
+cells A9
+cells B9
+cells C9
+cells D9
+cells E9
+cells F9
+cells G9
+cells B4:C4
+cells B4:G4
+cells B5:G5
+cells B4:G5
+cells B4:C5
+cells B5:C5
+cells B6:C9
+cells B6:B9
+cells B6:G9
+cells B6:E9
+cells B6:G6
+cells C6:C8
+cells B9:G9
+cells F4:G5
+cells F4:G9
+cells F6:G9
+cells F6:F9
+cells F4:F9
+cells A3:G9
+cells D3:G3
+pick "Values['Total M']" 0
+pick "Values['Total M']" 1
+pick "Values['Total M']" 2
+pick "Cx 'Total M'" 0
+pick "Cx 'Total M'" 1
+pick "Cx 'Total M'" 2
+pick "'Total M' Cx" 0
+pick "'Total M' Cx" 1
+pick "'Total M' Cx" 2
+pick "Values" 0
+pick "Values" 1
+pick "Values" 2
+pick "C[Cx]" 0
+pick "C[Cx]" 1
+pick "C[Cx]" 2
+pick "Row Grand Total" 0
+pick "Row Grand Total" 1
+pick "Row Grand Total" 2
+pick "'Total M' 'Row Grand Total'" 0
+pick "'Total M' 'Row Grand Total'" 1
+pick "'Total M' 'Row Grand Total'" 2
+pick "Column Grand Total" 0
+pick "Column Grand Total" 1
+pick "Column Grand Total" 2
+pick "" 0
+pick "" 1
+pick "" 2

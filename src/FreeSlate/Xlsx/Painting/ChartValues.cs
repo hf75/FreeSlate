@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Charts;
 
 namespace FreeSlate.Xlsx.Painting;
 
@@ -43,7 +44,37 @@ static class ChartValues
             source.Element(C + "multiLvlStrCache")?.Remove();
             formula.AddAfterSelf(Levels(cells, source.Ancestors(C + "ser").FirstOrDefault()));
         }
+        // An x that became a text makes texts of all of them, and numbers alone are numbers again.
+        foreach (var source in root.Descendants(C + "xVal").Elements().Where(s => s.Name == C + "numRef" || s.Name == C + "strRef").ToList())
+        {
+            if (source.Element(C + "f") is not { } formula || Referenced(sheet, formula.Value, visibleOnly) is not { Count: > 0 } cells)
+                continue;
+            var words = cells.Any(c => c.Sheet[c.Row, c.Column] is { Kind: ValueKind.Text, Text.Length: > 0 });
+            if (words != (source.Name == C + "strRef"))
+                source.ReplaceWith(new XElement(C + (words ? "strRef" : "numRef"), new XElement(C + "f", formula.Value), words ? Texts(cells, false) : Numbers(cells)));
+        }
+        // Labels that show cells: a cell for each point, and those named in the text of a label.
+        foreach (var source in root.Descendants(ChartExtensions.C15 + "f").Where(f => f.Parent?.Name.LocalName is "datalabelsRange" or "dlblFTEntry").ToList())
+        {
+            if (Referenced(sheet, source.Value, visibleOnly) is not { } cells)
+                continue;
+            var texts = Texts(cells, false);
+            if (source.Parent!.Name.LocalName == "datalabelsRange")
+            {
+                source.Parent.Elements(ChartExtensions.C15 + "dlblRangeCache").Remove();
+                source.AddAfterSelf(new XElement(ChartExtensions.C15 + "dlblRangeCache", texts.Elements()));
+            }
+            else if (source.Ancestors(C + "dLbl").FirstOrDefault()?.Descendants(Ns.A + "fld").FirstOrDefault(f => (string?)f.Attribute("id") == source.Parent.Element(ChartExtensions.C15 + "txfldGUID")?.Value)?.Element(Ns.A + "t") is { } shown)
+                shown.Value = texts.Element(C + "pt")?.Element(C + "v")?.Value ?? "";
+        }
+        // How many points stand beside a pie is told where Excel is left to choose: a third of them (ChartGroup.Second).
+        foreach (var pie in root.Descendants(C + "ofPieChart").Where(p => p.Element(C + "splitPos") == null && ChartXml.Val(p, "splitType") is null or "auto" or "pos").ToList())
+            ChartXml.Set(pie, "splitPos", ChartXml.Text(ChartGroup.Second(pie).Count), ChartXml.Group);
     }
+
+    /// <summary>What the cells of a reference show, as a title and the name of a series take it; null for a reference that names no cells.</summary>
+    internal static string? Shown(Worksheet sheet, string reference) =>
+        Referenced(sheet, reference, false) is { } cells ? Texts(cells, true).Element(C + "pt")?.Element(C + "v")?.Value ?? "" : null;
 
     /// <summary>
     /// Texts of several levels: the lines of names beside the values, the innermost first. The values lie along them in a
@@ -194,7 +225,7 @@ static class ChartValues
     }
 
     /// <summary>What a defined name stands for, the sheet's own name before the workbook's.</summary>
-    static string? Named(Workbook book, Worksheet sheet, string name)
+    internal static string? Named(Workbook book, Worksheet sheet, string name)
     {
         string? found = null;
         foreach (var defined in book.Names)

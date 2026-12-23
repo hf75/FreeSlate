@@ -161,7 +161,7 @@ public sealed partial class Stylesheet
 
     // ---------------------------------------------------------------- the lists
 
-    int EnsureFont(CellFont font)
+    internal int EnsureFont(CellFont font)
     {
         var at = fonts.IndexOf(font);
         if (at >= 0)
@@ -251,13 +251,14 @@ public sealed partial class Stylesheet
         var (name, scheme, family, charset) = (font.Name, font.Scheme, font.Family, font.Charset);
         if (change.FontScheme is { } themed && themed != FontScheme.None)
             (name, scheme, family) = ((themed == FontScheme.Major ? MajorFont : MinorFont) ?? font.Name, themed, 2);
-        else if (change.FontName is { } given && (given != font.Name || font.Scheme != FontScheme.None))
+        // A font named as it is already stays the theme's (measured), unless it is said to be none of the theme's.
+        else if (change.FontName is { } given && (given != font.Name || font.Scheme != FontScheme.None && change.FontScheme == FontScheme.None))
             (name, scheme, family, charset) = (given, FontScheme.None, FamilyOf(given), given is "Symbol" or "Wingdings" or "Webdings" or "Wingdings 2" or "Wingdings 3" ? 2 : -1);
         return new CellFont
         {
             Name = name, Scheme = scheme, Family = family, Charset = charset,
             Size = change.FontSize ?? font.Size, Bold = change.Bold ?? font.Bold, Italic = change.Italic ?? font.Italic, Strike = change.Strike ?? font.Strike,
-            Outline = font.Outline, Shadow = font.Shadow, Condense = font.Condense, Extend = font.Extend,
+            Outline = change.FontOutline ?? font.Outline, Shadow = change.FontShadow ?? font.Shadow, Condense = change.FontCondense ?? font.Condense, Extend = change.FontExtend ?? font.Extend,
             Underline = change.Underline ?? font.Underline, VerticalAlign = change.VerticalAlign ?? font.VerticalAlign,
             Color = change.FontColor is { } color ? color.Kind == ColorKind.Automatic ? null : color : font.Color,
         };
@@ -270,7 +271,10 @@ public sealed partial class Stylesheet
         "Aptos Serif", "Sitka Text",
     };
 
-    static readonly HashSet<string> Modern = new(StringComparer.OrdinalIgnoreCase) { "Courier New", "Consolas", "Lucida Console", "Lucida Sans Typewriter", "Cascadia Code", "Cascadia Mono", "Courier", "OCR A Extended", "Aptos Mono" };
+    static readonly HashSet<string> Modern = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Courier New", "Consolas", "Lucida Console", "Lucida Sans Typewriter", "Cascadia Code", "Cascadia Mono", "Courier", "OCR A Extended", "Aptos Mono", "MS Gothic", "MS Mincho", "NSimSun", "MingLiU",
+    };
 
     static readonly HashSet<string> Script = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -278,8 +282,11 @@ public sealed partial class Stylesheet
         "Vladimir Script", "Bradley Hand ITC", "Ink Free",
     };
 
-    /// <summary>The family a font belongs to, as files number it (measured: 1 for Times New Roman and Cambria, 3 for Courier New, 2 for Arial, Segoe UI and Verdana).</summary>
-    static int FamilyOf(string name) => Roman.Contains(name) ? 1 : Modern.Contains(name) ? 3 : Script.Contains(name) ? 4 : 2;
+    /// <summary>
+    /// The family a font belongs to, as files number it (measured: 1 for Times New Roman and Cambria, 3 for Courier New and MS Gothic,
+    /// 2 for Arial, Segoe UI, Verdana, MS PGothic and Meiryo, none for SimSun).
+    /// </summary>
+    static int FamilyOf(string name) => Roman.Contains(name) ? 1 : Modern.Contains(name) ? 3 : Script.Contains(name) ? 4 : name.Equals("SimSun", StringComparison.OrdinalIgnoreCase) ? 0 : 2;
 
     /// <summary>
     /// An alignment with a change made as Excel makes it (measured): a cell aligned neither left, right nor distributed has

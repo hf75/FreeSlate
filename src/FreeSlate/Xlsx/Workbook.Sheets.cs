@@ -1,6 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 
@@ -66,11 +68,15 @@ public sealed partial class Workbook
     {
         var part = SheetParts.Free(Package, "/xl/worksheets/sheet", ".xml");
         var main = markup.Root!.Name.NamespaceName;
+        // The margins above and below are those of the language: 0.75 inches, in German 2 cm; the columns are 8 digits wide,
+        // in German 10 (measured: make, p5).
+        var margin = Culture.Words.PageMargin.ToString("0.######", CultureInfo.InvariantCulture);
+        var digits = Culture.Words.ColumnDigits is not 8 and var wide ? $" baseColWidth=\"{wide.ToString(CultureInfo.InvariantCulture)}\"" : "";
         var bytes = System.Text.Encoding.UTF8.GetBytes(
             "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
             + $"<worksheet xmlns=\"{main}\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
-            + "<dimension ref=\"A1\"/><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>"
-            + "<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/></worksheet>");
+            + $"<dimension ref=\"A1\"/><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews><sheetFormatPr{digits} defaultRowHeight=\"15\"/>"
+            + $"<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"{margin}\" bottom=\"{margin}\" header=\"0.3\" footer=\"0.3\"/></worksheet>");
         SheetsChanging();
         SheetParts.Add(Package, this.part, part, bytes, WorksheetType, WorksheetContent);
         var sheet = new Worksheet(this, name, SheetKind.Worksheet, SheetVisibility.Visible, part);
@@ -96,6 +102,7 @@ public sealed partial class Workbook
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         var module = SoundMacros == null ? null : sheet.Module;
         LoadAll();
+        ExtendedCharts.Unhook(this, sheet);
         Xlsx.Slicers.SlicerEdits.Deleting(sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
         var rewriter = new SheetRewriter(change);
@@ -111,6 +118,7 @@ public sealed partial class Workbook
             Macros!.Remove(module);
         DropPivotCaches();
         SheetEdits.Charts(this, rewriter);
+        ExtendedNames.Sweep(this);
         if (change.Tables.Count > 0)
             TablesChanged();
         SheetsChanged();
@@ -137,16 +145,21 @@ public sealed partial class Workbook
         SheetEdits.Names(this, Names, rewriter);
         SheetEdits.Charts(this, rewriter);
         SheetEdits.PivotSources(this, sheet.Name, name);
+        Consolidator.Renamed(this, sheet.Name, name);
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();
     }
 
+    /// <summary>Whether a sheet can have a name.</summary>
+    static bool IsSheetName([NotNullWhen(true)] string? name) =>
+        name is { Length: > 0 and <= 31 } && name.AsSpan().IndexOfAny(":\\/?*[]") < 0 && name[0] != '\'' && name[^1] != '\'';
+
     /// <summary>Refuses a name no sheet can have, and one another sheet has.</summary>
     void CheckSheetName(string name, Worksheet? own)
     {
         ArgumentNullException.ThrowIfNull(name);
-        if (name.Length == 0 || name.Length > 31 || name.AsSpan().IndexOfAny(":\\/?*[]") >= 0 || name[0] == '\'' || name[^1] == '\'')
+        if (!IsSheetName(name))
             throw new InvalidOperationException($"'{name}' cannot be the name of a sheet: it has to have 1 to 31 characters, none of : \\ / ? * [ ], and no apostrophe at either end.");
         if (sheets.Any(s => s != own && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Another sheet is called {name} already.");
@@ -204,8 +217,10 @@ public sealed partial class Workbook
         var type = Package.Relationships(this.part).First(r => string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)).Type;
         SheetParts.Add(Package, this.part, part, bytes, type, Package.ContentType(sheet.Part));
         var copies = SheetParts.CopyRelated(Package, sheet.Part, part);
+        Xlsx.XmlData.XmlBindings.Renumber(this, part, copies);
         var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part);
         var tables = CopyTables(sheet, copies);
+        Xlsx.Sorting.NamedViewPart.Copied(this, part, copies);
         foreach (var copied in copies.Values)
             NewTable(copied);
         var order = sheets.ToList();
@@ -216,6 +231,8 @@ public sealed partial class Workbook
         {
             copy.Load();
             Unselect(copy);
+            // Custom views know nothing of a sheet made after them (measured).
+            copy.Sections.RemoveAll(s => s.Name == "customSheetViews");
             SingleMerges(copy);
             // Nothing is ignored for the cells of a copy (measured).
             if (copy.Sections.RemoveAll(s => s.Name == "ignoredErrors") > 0)
@@ -228,13 +245,14 @@ public sealed partial class Workbook
         CopyModule(sheet, copy, codeName);
         SheetEdits.Sheets(this, [copy], rewriter);
         SheetEdits.Charts(this, rewriter, [.. copies.Values]);
+        ExtendedNames.Copy(this, copies.Values, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);
         // The names of the sheet, and the workbook's that refer to it, to a table or to such names, belong to the copy
         // too, with all they say besides their formula; in them the names copied are named with the copy (measured: a
         // name of Sales[Qty] is copied along with any sheet, naming the copy's table where the sheet holds Sales; the
         // hidden _FilterDatabase stays hidden; Global5, =Global6, is 'Sheet2 (2)'!Global6 for a copy of Sheet2 where
         // Global6 is Sheet2!$B$1).
         var own = Names.Where(n => n.Sheet == sheet).ToList();
-        var touching = Names.Where(n => n.Sheet == null && n.Parts is { } parts && (SheetRewriter.Names(parts, sheet, sheets) || Mentions.Of(parts).Tables)).ToList();
+        var touching = Names.Where(n => n.Sheet == null && !ExtendedNames.Is(n.Name) && n.Parts is { } parts && (SheetRewriter.Names(parts, sheet, sheets) || Mentions.Of(parts).Tables)).ToList();
         var named = new HashSet<string>(touching.Select(n => n.Name), StringComparer.OrdinalIgnoreCase);
         for (var grown = true; grown;)
         {
@@ -283,8 +301,7 @@ public sealed partial class Workbook
         }
         var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var names = Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = Tables.Select(t => t.Part).Where(p => p != null && Package.Exists(p))
-            .Select(p => int.TryParse((string?)Package.ReadXml(p!).Root!.Attribute("id"), out var n) ? n : 0).DefaultIfEmpty(0).Max();
+        var id = Math.Max(TableMaker.NextId(this), Xlsx.XmlData.XmlBindings.HighestCell(Package, copies[sheet.Part!]) + 1) - 1;
         foreach (var (original, made) in copies.Where(c => c.Key.Contains("/tables/", StringComparison.OrdinalIgnoreCase))
                      .OrderBy(c => listed.IndexOf(c.Key) is >= 0 and var at ? at : int.MaxValue))
         {
@@ -312,9 +329,10 @@ public sealed partial class Workbook
     void DropPivotCaches()
     {
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var sheet in sheets.Where(s => s.Part != null))
+        // Those without a sheet belong to the workbook itself.
+        foreach (var owner in sheets.Where(s => s.Part != null).Select(s => s.Part!).Append(part))
         {
-            foreach (var table in Package.Relationships(sheet.Part!).Where(r => r.Is("pivotTable") && !r.External && Package.Exists(r.Target)))
+            foreach (var table in Package.Relationships(owner).Where(r => r.Is("pivotTable") && !r.External && Package.Exists(r.Target)))
                 used.UnionWith(Package.Relationships(table.Target).Where(r => r.Is("pivotCacheDefinition") && !r.External).Select(r => r.Target));
         }
         var root = markup.Root!;

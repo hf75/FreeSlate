@@ -151,7 +151,7 @@ public sealed partial class PivotField
     public bool RepeatLabels
     {
         get => Definition?.RepeatLabels ?? false;
-        set => Change(e => PivotMarkup.SetExtension(e, "{2946ED86-A175-432a-8AC1-64E0C546D7DE}", "pivotField", "fillDownLabels", value ? "1" : null, PivotMarkup.FieldOrder));
+        set => Change(e => SetRepeated(e, value));
     }
 
     /// <summary>Whether the field shows items for which there are no records where it stands.</summary>
@@ -287,6 +287,9 @@ public sealed partial class PivotField
             throw new InvalidOperationException("Only a field with items of its own can have a calculated one.");
         if (field.Group != null)
             throw new InvalidOperationException("You cannot add a calculated item to a grouped field.");
+        // Measured: refused for a field the table does not show (make p12) and for one of its filters (make p13).
+        if (Orientation is not (PivotAxis.Row or PivotAxis.Column))
+            throw new InvalidOperationException("Only a field on the rows or the columns of the table can have a calculated item.");
         var cache = Table.Cache;
         Table.ChangeCache(() =>
         {
@@ -443,7 +446,11 @@ public sealed partial class PivotDataField
         set
         {
             var id = value == null ? 0 : Table.Workbook.Styles.EnsureNumberFormat(value);
-            Change(e => e.SetAttributeValue("numFmtId", id == 0 ? null : PivotMarkup.Text(id)));
+            Change(e =>
+            {
+                e.SetAttributeValue("numFmtId", id == 0 ? null : PivotMarkup.Text(id));
+                PivotFormats.Numbered(Table, Index, value);
+            });
         }
     }
 

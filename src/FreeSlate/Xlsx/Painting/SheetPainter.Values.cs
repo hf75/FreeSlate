@@ -56,7 +56,7 @@ abstract partial class SheetPainter
     /// The lines around a cell of the page, or around the cells it is merged with, also where those begin before the page
     /// or go on behind it.
     /// </summary>
-    (double Left, double Top, double Right, double Bottom) Lines(int i, int j, RangeRef? merged)
+    (double Left, double Top, double Right, double Bottom) Around(int i, int j, RangeRef? merged)
     {
         if (merged is not { } range)
             return (xs[j], ys[i], xs[j + 1], ys[i + 1]);
@@ -73,6 +73,15 @@ abstract partial class SheetPainter
                 end++;
             return (at[here], at[end + 1]);
         }
+    }
+
+    /// <summary>The room a text would have between those lines, turned round on a sheet from right to left.</summary>
+    (double Left, double Top, double Right, double Bottom) RoomOf(int i, int j, RangeRef? merged)
+    {
+        var lines = Around(i, j, merged);
+        var (left, right) = Turned(lines.Left, lines.Right);
+        ((left, right), var (top, bottom)) = (Room(left, right), Room(lines.Top, lines.Bottom));
+        return (left, top, right, bottom);
     }
 
     /// <summary>Draws the pictures and check boxes of merged cells that begin before the page, each from the first of them on it.</summary>
@@ -101,7 +110,7 @@ abstract partial class SheetPainter
         {
             if (cell.Rich?.Picture is not { } picture)
                 return false;
-            Picture(picture, Style(row, column), Lines(i, j, merged), column, row);
+            Picture(picture, Style(row, column), Around(i, j, merged), column, row);
             return true;
         }
         if (!Boxed(row, column, merged))
@@ -113,8 +122,9 @@ abstract partial class SheetPainter
     /// <summary>Puts an item into a rectangle of the page's pixels, cut at its edges and those of the page's cells.</summary>
     void Clipped(double left, double top, double right, double bottom, List<SceneItem> drawn)
     {
-        (left, top) = (Math.Max(left, xs[0] + Shift), Math.Max(top, ys[0] + Shift));
-        (right, bottom) = (Math.Min(right, xs[^1] + Shift + 1), Math.Min(bottom, ys[^1] + Shift + 1));
+        var (first, last) = flow.FromRight ? (flow.X(xs[^1] + Shift + 1), flow.X(xs[0] + Shift)) : (xs[0] + Shift, xs[^1] + Shift + 1);
+        (left, top) = (Math.Max(left, first), Math.Max(top, ys[0] + Shift));
+        (right, bottom) = (Math.Min(right, last), Math.Min(bottom, ys[^1] + Shift + 1));
         if (right > left && bottom > top)
             items.Add(new ClipItem(left * Pt, top * Pt, (right - left) * Pt, (bottom - top) * Pt, drawn));
     }
@@ -126,6 +136,8 @@ abstract partial class SheetPainter
         if (picture.Shown is not { } shown)
             return;
         var (left, top, right, bottom) = (lines.Left + Shift + 1, lines.Top + Shift + 1, lines.Right + Shift, lines.Bottom + Shift);
+        if (flow.FromRight)
+            (left, right) = (flow.X(right), flow.X(left));
         var (wide, high) = (right - left, bottom - top);
         if (wide < 1 || high < 1)
             return;
@@ -151,9 +163,10 @@ abstract partial class SheetPainter
             return;
         var x = format.Alignment.Horizontal switch
         {
-            HorizontalAlignment.Right => Math.Max(left, right - width),
             HorizontalAlignment.Center => left + Math.Max(0, Math.Floor((wide - width) / 2 + 0.5)),
-            _ => left,
+            HorizontalAlignment.Right => Math.Max(left, right - width),
+            HorizontalAlignment.Left => left,
+            _ => flow.FromRight ? Math.Max(left, right - width) : left,
         };
         var y = bottom - height;
         if (height <= high && format.Alignment.Vertical == VerticalAlignment.Top)
@@ -234,32 +247,14 @@ abstract partial class SheetPainter
         _ => left + Math.Ceiling((right - left - side) / 2),
     };
 
-    /// <summary>
-    /// How far above the bottom of a row that prints a check box the baseline of its texts stands: Excel takes the distance it has
-    /// on the screen, as much larger as the default font's is on paper (4, 5, 6, 9 and 10 pixels print as 27, 34, 41, 61 and 68).
-    /// </summary>
-    protected virtual int BoxedGap(int i, int gap)
-    {
-        var standard = Below(styles.DefaultFont);
-        var most = GroundedFonts(i).Select(Below).DefaultIfEmpty(standard).Max();
-        return Inset + (int)Math.Round((double)most * (Gap(styles.DefaultFont) - Inset) / standard, MidpointRounding.AwayFromZero);
-
-        int Below(CellFont font) => 2 + PrintMetrics.ScreenLine(PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, font).Below;
-    }
-
-    /// <summary>Whether a cell shows a check box: where its format says so and it holds a logical value, or nothing and the device shows that.</summary>
-    bool ShowsBox(in Cell cell) => styles.HasCheckBoxes && (cell.Kind == ValueKind.Logical && !(device.Formulas && cell.HasFormula) || cell.Kind == ValueKind.Empty && ShowsEmptyBoxes) &&
-        styles.CellFormat(cell.Style).Control == CellControl.CheckBox;
-
     /// <summary>Where the check box of a cell of the page stands, and its side, in the device's pixels.</summary>
     protected (double X, double Y, double Side) BoxAt(int i, int j, RangeRef? merged, CellFormat format)
     {
         var font = Level(format.Font);
-        var lines = Lines(i, j, merged);
-        var ((left, right), (top, bottom)) = (Room(lines.Left, lines.Right), Room(lines.Top, lines.Bottom));
+        var (left, top, right, bottom) = RoomOf(i, j, merged);
         double side = device.FontPixels(font.Size);
         return (BoxLeft(format.Alignment.Horizontal, left, right, Padding(Lay(new RichTextRun("", font))), side),
-            BoxTop(format.Alignment.Vertical, font, top, bottom, merged == null ? RowGap(i) : null, side), side);
+            BoxTop(format.Alignment.Vertical, font, top, bottom, merged == null ? RowGap(i) + Foot(rows[i]) : null, side), side);
     }
 
     /// <summary>The font a check box or an icon goes by: raised letters and their like do nothing to them.</summary>
@@ -284,8 +279,7 @@ abstract partial class SheetPainter
         if (ticked == null)
             color = Faded(color);
         var (x, y, side) = BoxAt(i, j, merged, format);
-        var lines = Lines(i, j, merged);
-        var ((left, right), (top, bottom)) = (Room(lines.Left, lines.Right), Room(lines.Top, lines.Bottom));
+        var (left, top, right, bottom) = RoomOf(i, j, merged);
         Shape(BoxPath(x, y, side, ticked == true), color, side, left, top, right, bottom);
     }
 
@@ -348,12 +342,12 @@ abstract partial class SheetPainter
     protected virtual int IconBefore => 2;
 
     /// <summary>
-    /// The icon of a data type at the left of its cell. Excel has icons for some kinds of data; all of them are drawn here as
+    /// The icon of a data type at the side of its cell the sheet begins at. Excel has icons for some kinds of data; all of them are drawn here as
     /// the one it has for the others, two layers.
     /// </summary>
     void TypeIcon(int i, CellFormat format, double left, double top, double right, double bottom, bool merged)
     {
-        var (x, y, side) = IconAt(i, format, left, top, bottom, merged);
+        var (x, y, side) = IconAt(i, format, left, top, right, bottom, merged);
         Shape(LayersPath(x, y, side), Color(format.Font.Color, Ink), side, left, top, right, bottom);
     }
 
@@ -361,12 +355,13 @@ abstract partial class SheetPainter
     /// Where the icon of a data type stands between the edges of its cell, and its side: like a check box beside a single line of
     /// the cell's font, at the top, in the middle or at the bottom, there also where the lines are spread over the cell and in merged cells.
     /// </summary>
-    (double X, double Y, double Side) IconAt(int i, CellFormat format, double left, double top, double bottom, bool merged)
+    (double X, double Y, double Side) IconAt(int i, CellFormat format, double left, double top, double right, double bottom, bool merged)
     {
         var font = Level(format.Font);
         double side = device.FontPixels(font.Size);
         var vertical = !merged && format.Alignment.Vertical is VerticalAlignment.Top or VerticalAlignment.Center ? format.Alignment.Vertical : VerticalAlignment.Bottom;
-        return (left + Padding(Lay(new RichTextRun("", font))) - IconBefore, BoxTop(vertical, font, top, bottom, merged ? null : RowGap(i), side), side);
+        var before = Padding(Lay(new RichTextRun("", font))) - IconBefore;
+        return (flow.FromRight ? right - before - side : left + before, BoxTop(vertical, font, top, bottom, merged ? null : RowGap(i) + Foot(rows[i]), side), side);
     }
 
     /// <summary>The place of the icon of a cell of the page, in the device's pixels; null for one that shows none.</summary>
@@ -378,9 +373,8 @@ abstract partial class SheetPainter
         var format = Format(i, j) ?? Style(rows[i], columns[j]);
         if (!HasIcon(cell, format))
             return null;
-        var lines = Lines(i, j, merged);
-        var ((left, _), (top, bottom)) = (Room(lines.Left, lines.Right), Room(lines.Top, lines.Bottom));
-        return IconAt(i, format, left, top, bottom, merged != null);
+        var (left, top, right, bottom) = RoomOf(i, j, merged);
+        return IconAt(i, format, left, top, right, bottom, merged != null);
     }
 
     /// <summary>

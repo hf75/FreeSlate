@@ -23,7 +23,11 @@ public sealed partial class PivotCache
     /// </summary>
     /// <param name="source">What it summarizes: "Data!A1:F61", "Data!A:F", "Sales".</param>
     /// <exception cref="InvalidOperationException">As for <see cref="Refresh()"/>.</exception>
-    public void SetSource(string source)
+    public void SetSource(string source) => SetSource(source, forget: false);
+
+    /// <param name="source">What the cache summarizes from now on.</param>
+    /// <param name="forget">Whether items the new source does not hold are gone at once, as they are for a table that gets a new cache.</param>
+    internal void SetSource(string source, bool forget)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         if (SourceKind is not (PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name))
@@ -31,12 +35,14 @@ public sealed partial class PivotCache
         // A range without a sheet's name is one of the sheet of the first pivot table.
         var sheet = PivotTables.Count > 0 ? PivotTables[0].Sheet : Workbook.Sheets[0];
         var made = PivotMaker.Source(Workbook, sheet, source, Main);
-        Refresh(() => WorksheetSource!.ReplaceWith(made));
+        Refresh(() => WorksheetSource!.ReplaceWith(made), forget);
     }
 
     /// <summary>Refreshes the cache, after a change of what it is made of.</summary>
-    internal void Refresh(Action? before)
+    internal void Refresh(Action? before, bool forget = false)
     {
+        if (!AllowRefresh)
+            throw new InvalidOperationException("The PivotTable report is set not to be refreshed.");
         PivotChange.Run(Workbook, PivotTables, this, () =>
         {
             before?.Invoke();
@@ -48,20 +54,20 @@ public sealed partial class PivotCache
                 foreach (var table in PivotTables)
                     table.Upgrade();
             }
-            var map = Renew(PivotSource.Read(this));
+            var map = Renew(PivotSource.Read(this), forget);
             foreach (var table in PivotTables)
-                table.Follow(map);
+                table.Follow(map, listing: forget);
         });
     }
 
     /// <summary>Makes the cache's fields and records of what the source holds, and says where the fields and items went.</summary>
-    internal PivotRemap Renew(PivotSource source)
+    internal PivotRemap Renew(PivotSource source, bool forget = false)
     {
         var main = Main;
         var old = Fields.ToList();
         var columns = source.Names.Length;
         var date1904 = Workbook.Date1904;
-        var keepLost = PivotMarkup.Int(Root, "missingItemsLimit") is not 0;
+        var keepLost = forget ? 0 : MissingItemsLimit ?? int.MaxValue;
         // Only fields that a table has on an axis, or shows values relative to, keep their values as items, and only on an
         // axis do they keep those the source lost (measured: p098, p119, p138 and the corpus's refreshed tables).
         var (listed, onAxis) = (new HashSet<int>(), new HashSet<int>());
@@ -109,28 +115,37 @@ public sealed partial class PivotCache
             element.SetAttributeValue("name", PivotMarkup.Encode(source.Names[c]));
             element.SetAttributeValue("numFmtId", PivotMarkup.Text(source.Formats[c]));
             var column = source.Values[c];
-            var shares = before != null && (listed.Contains(before.Index) || before.Group != null);
+            var shares = source.Shared || before != null && (listed.Contains(before.Index) || before.Group != null);
             List<SharedItem>? shared = null;
             if (shares)
             {
                 var (made, index) = PivotItems.Share(column);
                 items[c] = index;
                 shared = [.. made.Select(v => new SharedItem(v))];
+            }
+            if (shares && before != null)
+            {
+                var made = shared!.Select(s => s.Value).ToList();
                 var places = new Dictionary<PivotValue, int>(PivotValueComparer.Instance);
                 for (var i = 0; i < made.Count; i++)
                     places[made[i]] = i;
-                var map = itemMap[before!.Index] = new int[before.Items.Count];
-                var calculated = new List<int>();
+                var map = itemMap[before.Index] = new int[before.Items.Count];
+                var calculated = (before.SharedItems?.Elements() ?? []).Take(map.Length).Select((e, i) => (e, i)).Where(x => PivotMarkup.Flag(x.e, "f", false)).Select(x => x.i).ToList();
+                var counted = calculated.ToHashSet();
+                // A field with calculated items keeps all it ever had, for they may count them (measured: make p13, "another
+                // source, a calculated item"), unless the cache is told to keep none ("no items kept, but for a calculated one").
+                var (lost, keep) = (0, calculated.Count > 0 && (forget || keepLost > 0) ? int.MaxValue : keepLost);
                 for (var i = 0; i < map.Length; i++)
                 {
-                    if (Marked(before, i, "f"))
-                        calculated.Add(i);
-                    else if (places.TryGetValue(before.Items[i], out var place) || Later(before.Items[i]) is { } later && places.TryGetValue(later, out place))
+                    if (counted.Contains(i))
+                        continue;
+                    if (places.TryGetValue(before.Items[i], out var place) || Later(before.Items[i]) is { } later && places.TryGetValue(later, out place))
                         map[i] = place;
                     // Dates the source lost Excel forgets at once, whatever the cache's limit (p189 and the corpus).
-                    else if (keepLost && onAxis.Contains(before.Index) && before.Items[i].Kind != PivotValueKind.Date)
+                    else if (lost < keep && onAxis.Contains(before.Index) && before.Items[i].Kind != PivotValueKind.Date)
                     {
-                        map[i] = places[before.Items[i]] = shared.Count;
+                        lost++;
+                        map[i] = places[before.Items[i]] = shared!.Count;
                         shared.Add(new SharedItem(before.Items[i], Lost: true));
                     }
                     else
@@ -138,11 +153,13 @@ public sealed partial class PivotCache
                 }
                 foreach (var i in calculated)
                 {
-                    map[i] = shared.Count;
+                    map[i] = shared!.Count;
                     shared.Add(new SharedItem(before.Items[i], Calculated: true));
                 }
+                if (calculated.Count > 0 && Enumerable.Range(0, map.Length).Where(i => map[i] < 0 && before.Items[i].Kind == PivotValueKind.Text).ToList() is { Count: > 0 } gone)
+                    Forget(before.Name, [.. gone.Select(i => before.Items[i].Text)]);
             }
-            else
+            if (!shares)
             {
                 items[c] = new int[source.Count];
                 Array.Fill(items[c]!, -1);
@@ -222,9 +239,20 @@ public sealed partial class PivotCache
         return new PivotRemap { Fields = fieldMap, Items = itemMap };
     }
 
-    /// <summary>Whether an attribute of an item of the shared items is set, whatever tables list in their place.</summary>
-    static bool Marked(PivotCacheField field, int item, string attribute) =>
-        field.SharedItems?.Elements().ElementAtOrDefault(item) is { } element && PivotMarkup.Flag(element, attribute, false);
+    /// <summary>Puts an error where the formulas of calculated items count items that are gone, as Excel does.</summary>
+    void Forget(string field, HashSet<string> items)
+    {
+        foreach (var element in Root.Element(Main + "calculatedItems")?.Elements(Main + "calculatedItem") ?? [])
+        {
+            if (PivotMarkup.Decode((string?)element.Attribute("formula")) is not { } formula)
+                continue;
+            var left = PivotFormula.Items(formula, (of, name) =>
+                (of == null || of.Equals(field, StringComparison.OrdinalIgnoreCase)) && items.Contains(name) ? "#NAME?"
+                : of == null ? PivotFormula.Quoted(name) : PivotFormula.Quoted(of) + "[" + PivotFormula.Quoted(name) + "]");
+            if (left != null)
+                element.SetAttributeValue("formula", PivotMarkup.Encode(left));
+        }
+    }
 
     /// <summary>A date a second later: other programs cut off the part of a second that Excel rounds, and Excel knows such dates again.</summary>
     static PivotValue? Later(PivotValue value) => value.Kind == PivotValueKind.Date ? PivotValue.FromDate(value.Number + 1.0 / 86400) : null;
@@ -333,6 +361,34 @@ public sealed partial class PivotCache
 
     /// <summary>The formula of a calculated item.</summary>
     internal string? ItemFormula(int field, int item) => PivotMarkup.Decode((string?)FormulaOf(field, item)?.Attribute("formula"));
+
+    /// <summary>The calculated items of all fields, in the order they are solved in: the field and the item by their places, and the formula.</summary>
+    internal IEnumerable<(int Field, int Item, string Formula)> CalculatedItems =>
+        from formula in Root.Element(Main + "calculatedItems")?.Elements(Main + "calculatedItem") ?? []
+        let reference = formula.Descendants(Main + "reference").FirstOrDefault()
+        let item = reference?.Element(Main + "x")
+        where item != null
+        select (PivotMarkup.Int(reference, "field") ?? 0, PivotMarkup.Int(item, "v") ?? 0, PivotMarkup.Decode((string?)formula.Attribute("formula")) ?? "");
+
+    /// <summary>Where the fields of this cache and their items are in another one: fields by their names, items by their values.</summary>
+    internal PivotRemap To(PivotCache other)
+    {
+        var (fields, others) = (Fields, other.Fields);
+        var map = new PivotRemap { Fields = new int[fields.Count], Items = new int[]?[fields.Count] };
+        for (var f = 0; f < fields.Count; f++)
+        {
+            var there = others.FirstOrDefault(o => string.Equals(o.Name, fields[f].Name, StringComparison.OrdinalIgnoreCase));
+            map.Fields[f] = there?.Index ?? -1;
+            if (there == null)
+                continue;
+            var places = new Dictionary<PivotValue, int>(PivotValueComparer.Instance);
+            var items = there.TableItems;
+            for (var i = 0; i < items.Count; i++)
+                places.TryAdd(items[i], i);
+            map.Items[f] = [.. fields[f].TableItems.Select(i => places.GetValueOrDefault(i, -1))];
+        }
+        return map;
+    }
 
     /// <summary>Adds a calculated item behind a field's shared items, with its formula.</summary>
     internal void AddCalculatedItem(int field, string name, string formula)

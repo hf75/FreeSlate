@@ -2,6 +2,7 @@ using FreeSlate.Drawing;
 using FreeSlate.Html;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
+using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Painting;
@@ -10,7 +11,9 @@ namespace FreeSlate.Xlsx.Painting;
 /// Draws a part of a sheet, some of its rows and columns, as Excel draws it: on a page of the printer
 /// (Printing.PagePainter) or on the screen (ScreenPainter). Both draw the same cells by the same rules in pixels of
 /// their own; where Excel draws them otherwise on the one than on the other, the painters say how. All places are those
-/// of the lines between the cells: on the printer a cell begins with its line, on the screen after it.
+/// of the lines between the cells: on the printer a cell begins with its line, on the screen after it. The places of a
+/// sheet from right to left are those it would have from left to right, turned round where something is drawn (see
+/// <see cref="SheetFlow"/>); only the texts are laid out in the turned cells.
 /// </summary>
 abstract partial class SheetPainter
 {
@@ -22,6 +25,9 @@ abstract partial class SheetPainter
 
     /// <summary>The points of one of the device's pixels, and its CSS pixels: the unit of the rectangles of shapes in a scene.</summary>
     protected readonly double Pt, Css;
+
+    /// <summary>The way the columns run.</summary>
+    protected SheetFlow flow;
 
     /// <summary>The rows and columns of the part, in order, and the lines before each and after the last, in pixels.</summary>
     protected readonly int[] rows, columns;
@@ -35,8 +41,8 @@ abstract partial class SheetPainter
     protected readonly CellFormat?[,] formats;
     readonly RangeRef?[,] merges;
 
-    /// <summary>The merged ranges that go through each row of the page, also beside its columns.</summary>
-    readonly List<RangeRef>?[] merged;
+    /// <summary>The labels of pivot tables a page repeats in empty cells, by the cells' places in the sheet; null for none.</summary>
+    protected Dictionary<(int Row, int Column), RepeatedLabel>? repeated;
 
     /// <summary>The data bars and icons of the part's cells, by their indexes in the part.</summary>
     readonly DataBar?[,] bars;
@@ -89,10 +95,11 @@ abstract partial class SheetPainter
 
     protected virtual RgbColor Ground => RgbColor.White;
 
-    protected SheetPainter(SheetDevice device, SvgPaint paint, int[] rows, int[] columns, double left, double top)
+    protected SheetPainter(SheetDevice device, SvgPaint paint, SheetFlow flow, int[] rows, int[] columns, double left, double top)
     {
         this.device = device;
         this.paint = paint;
+        this.flow = flow;
         this.rows = rows;
         this.columns = columns;
         sheet = device.Sheet;
@@ -142,7 +149,6 @@ abstract partial class SheetPainter
                 }
             }
         }
-        merged = new List<RangeRef>?[rows.Length];
         foreach (var range in sheet.MergedRanges)
         {
             for (var i = -1; i <= rows.Length; i++)
@@ -150,8 +156,6 @@ abstract partial class SheetPainter
                 var row = SheetRow(i);
                 if (row < range.Row || row > range.LastRow)
                     continue;
-                if (i >= 0 && i < rows.Length)
-                    (merged[i] ??= []).Add(range);
                 for (var j = -1; j <= columns.Length; j++)
                 {
                     var column = SheetColumn(j);
@@ -333,6 +337,5 @@ abstract partial class SheetPainter
     protected void Rect(double x, double y, double width, double height) => Rect(x, y, width, height, RgbColor.Black);
 
     protected void Rect(double x, double y, double width, double height, RgbColor color) =>
-        items.Add(new RectItem(x * Pt, y * Pt, width * Pt, height * Pt, color));
-
+        items.Add(new RectItem(flow.X(x, width) * Pt, y * Pt, width * Pt, height * Pt, color));
 }

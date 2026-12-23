@@ -66,7 +66,23 @@ public enum ChartKind
     /// <summary>A surface seen from above.</summary>
     Contour,
     ContourWireframe,
-    /// <summary>A chart this list does not name: a combination, or one of the kinds Excel 2016 brought (<see cref="SheetDrawing.Kind"/> tells a chart all the same).</summary>
+    /// <summary>Columns that begin where the ones before end: how a sum comes about. This kind and those after it are the ones Excel 2016 and 2019 brought.</summary>
+    Waterfall,
+    /// <summary>Bars beneath one another, each in the middle: how many are left from step to step.</summary>
+    Funnel,
+    /// <summary>Rectangles within those of their groups, as large as the values.</summary>
+    Treemap,
+    /// <summary>Rings of groups around their parts.</summary>
+    Sunburst,
+    /// <summary>Columns that count the values of intervals.</summary>
+    Histogram,
+    /// <summary>A histogram, or sums of categories, from the largest to the smallest, with a line of their sums.</summary>
+    Pareto,
+    /// <summary>Boxes that show how values spread: their quartiles, their mean and what lies far off.</summary>
+    BoxWhisker,
+    /// <summary>A map whose countries or regions are filled by their values.</summary>
+    RegionMap,
+    /// <summary>A chart this list does not name: a combination of several kinds.</summary>
     Other,
 }
 
@@ -209,6 +225,8 @@ public enum ErrorAmount
     /// <summary>So many standard deviations of the series.</summary>
     StandardDeviation,
     StandardError,
+    /// <summary>An amount for each point, from cells or written out.</summary>
+    Custom,
 }
 
 /// <summary>Bars that show how far a series' values may be off.</summary>
@@ -221,4 +239,10 @@ public sealed record ErrorBars(ErrorAmount Amount, double Value = 1)
 
     /// <summary>Whether the bars end in a cross line.</summary>
     public bool Cap { get; init; } = true;
+
+    /// <summary>For amounts of their own: the cells of those the bars go up by, or numbers in braces: Data!C2:C5, {1,2,3}. Null for none.</summary>
+    public string? PlusValues { get; init; }
+
+    /// <summary>The same for those the bars go down by.</summary>
+    public string? MinusValues { get; init; }
 }

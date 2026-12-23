@@ -50,7 +50,9 @@ abstract partial class SheetPainter
                     while (bottom < rows.Length && rows[bottom] <= merged.LastRow)
                         bottom++;
                 }
-                Sparkline(sparklines, line, xs[j] + 1 + Shift, ys[i] + 1 + Shift, xs[right] + Shift, ys[bottom] + Shift);
+                // Its values run from left to right also where the sheet runs from right to left (d-sparks turned round).
+                var (left, end) = Turned(xs[j], xs[right]);
+                Sparkline(sparklines, line, left + 1 + Shift, ys[i] + 1 + Shift, end + Shift, ys[bottom] + Shift);
             }
         }
     }
