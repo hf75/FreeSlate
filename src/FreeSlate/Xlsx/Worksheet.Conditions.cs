@@ -48,6 +48,7 @@ public sealed partial class Worksheet
         {
             if (FormulaParser.TryParse(formula!, at.Row, at.Column) == null)
                 throw new FormatException($"'{formula}' is no formula.");
+            Workbook.CheckNoLink(formula!, at.Row, at.Column);
         }
         var priority = 1 + Priorities().DefaultIfEmpty(0).Max();
         if (first)

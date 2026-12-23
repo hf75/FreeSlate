@@ -205,7 +205,7 @@ static class SheetWriter
             output.Raw("/>");
             return;
         }
-        var text = own ? formula.Text : FormulaText.At(formula, r, c);
+        var text = sheet.Workbook.SavedFormula(own ? formula.Text : FormulaText.At(formula, r, c));
         output.Raw(NeedsPreserve(text) ? " xml:space=\"preserve\">" : ">").Text(text).Raw("</f>");
     }
 
@@ -223,7 +223,8 @@ static class SheetWriter
                 if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayAnchor)) != CellFlags.Formula || cell.Formula is not { } formula)
                     continue;
                 var c = cell.Column;
-                if (formula.Row == r && formula.Column == c)
+                // One that reads another workbook Excel writes for every cell (measured).
+                if (formula.Row == r && formula.Column == c || ExternalLinks.NamesOne(formula.Text))
                     continue;
                 groups ??= new Dictionary<Formula, Group>(ReferenceEqualityComparer.Instance);
                 if (groups.TryGetValue(formula, out var group))

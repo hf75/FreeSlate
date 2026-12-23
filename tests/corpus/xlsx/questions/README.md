@@ -31,6 +31,8 @@ B3:E8 datatable A1,B1            a data table over the range (what-if analysis),
 iterate 100 0.001                iterative calculation on, with the most iterations and the smallest change; "iterate
                                  off" turns it off. Excel calculates after every cell it is given, every question and
                                  every question emptied, and for a sheet added and named; the replay does as often
+lotus on                         the sheet's formulas calculated by the rules of Lotus 1-2-3; "lotus off" as Excel's
+                                 own again
 
 ? =SUM(A1:A3)                    a question: the formula at a free cell of the current sheet
 ?legacy =A1:A3*2                 the same as a formula of older files
@@ -55,12 +57,13 @@ shows it}`; a result of several values has `"rows"`, `"columns"` and its values 
 The folders: `core` holds what the calculation itself does (values, operators, references, names, arrays, the
 functions the engine began with), `classes` what each function does with a range, an array or a missing argument
 where it expects one value, `names` the German names of the functions and the signs of the language, `formats`
-what cells show (below), `languages` what number formats make of tags that name a language, a calendar or digits
-(`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`) and which names `LET` may give, `info` what `CELL` and
-`INFO` tell of cells and of Excel (its files use the lines about formats, alignment and protection below, which the
-engine's check gives its cells too). Questions about the machine do not belong here: their answers name the one who
-asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of a
-workbook that was never saved.
+what cells show (below), `ets` the forecasts by exponential smoothing (`FORECAST.ETS` and its kin), `lotus` what sheets
+calculated by the rules of Lotus 1-2-3 give, `languages` what number formats make of tags that name a language, a
+calendar or digits (`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`) and which names `LET` may give, `info` what
+`CELL` and `INFO` tell of cells and of Excel (its files use the lines about formats, alignment and protection below,
+which the engine's check gives its cells too). Questions about the machine do not belong here: their answers name the
+one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of
+a workbook that was never saved.
 
 ## Questions about formats
 
@@ -242,7 +245,10 @@ to their contents (`width B auto`, `height 3 auto`). What Excel wrote into its o
 `XlsxCheck fitted` fits every row of the corpus's workbooks and holds the heights against those in the files (on
 2026-12-23: 95,888 of 95,969 rows of 819 workbooks as Excel; most of the others stand in files another program wrote
 in Excel's name). The later ones make sparklines, change the theme, change the default font with the widths that follow
-it, set document properties, and give cells formats and fonts their column has no room for.
+it, set document properties, and give cells formats and fonts their column has no room for. Those numbered 24 say how a
+workbook is calculated and what it says of itself, link it to other workbooks (which stand in a folder of their own while
+Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `Make/CalcWords.cs`, `Make/LinkWords.cs` and
+`Make/LotusWords.cs`.
 
 ## Pivot tables
 

@@ -130,7 +130,10 @@ public sealed partial class Workbook
     public bool FillTableFormulas { get; set; } = true;
 
     /// <summary>The other workbooks formulas refer to, with the values the file keeps of their cells.</summary>
-    internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup);
+    internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup, linkStories);
+
+    /// <summary>What is known of the links beside their parts, while these are not read again after the workbook was given an earlier state.</summary>
+    Dictionary<string, ExternalBook.Story>? linkStories;
 
     /// <summary>
     /// Calculates every formula of the workbook anew. A formula the engine cannot calculate (a function it does not
@@ -146,8 +149,9 @@ public sealed partial class Workbook
     /// Calculates what changed since the last calculation: the formulas that read changed cells, those that read these,
     /// and the ones with functions calculated every time (NOW, RAND, OFFSET, INDIRECT). The first call calculates the
     /// whole workbook and follows from then on what changes; the whole is calculated, too, after changes of names,
-    /// sheets, tables and settings, after rows were put in or taken out, and in workbooks with data tables or circular
-    /// references. The results are those <see cref="Calculate"/> gives.
+    /// sheets, tables and settings, after rows were put in or taken out, where a data table reads what changed, and in
+    /// workbooks with circular references. The results are those <see cref="Calculate"/> gives, but for the data tables of a
+    /// workbook calculated but for these (<see cref="FreeSlate.CalculationMode"/>), which keep theirs.
     /// </summary>
     public void Recalculate()
     {
@@ -253,7 +257,9 @@ public sealed partial class Workbook
     }
 
     /// <summary>The workbook part as it is to be saved, where its markup changed.</summary>
-    byte[] WorkbookPart()
+    byte[] WorkbookPart() => WorkbookPart(markup);
+
+    static byte[] WorkbookPart(XDocument markup)
     {
         using var buffer = new MemoryStream();
         using (var writer = System.Xml.XmlWriter.Create(buffer, new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false) }))
