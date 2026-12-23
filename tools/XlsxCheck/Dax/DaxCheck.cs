@@ -81,7 +81,10 @@ public static class DaxCheck
     }
 
     /// <summary>Other ways to calculate that have to give the same: one row and one cell after the other, and the cells of a grouping some at a time.</summary>
-    internal static readonly (string Name, DaxOptions Options)[] Ways = [("one by one", new() { OneByOne = true }), ("few cells ", new() { MostCells = 4 })];
+    internal static readonly (string Name, DaxOptions Options)[] Ways = [("one by one", new() { OneByOne = true, UserName = User }), ("few cells ", new() { MostCells = 4, UserName = User })];
+
+    /// <summary>Who asks: Excel's user has a name too.</summary>
+    const string User = "somebody";
 
     /// <summary>Whether two results are the same but for the order of their rows.</summary>
     internal static bool Same(string one, string other)
@@ -118,7 +121,7 @@ public static class DaxCheck
         reason = "";
         try
         {
-            var table = model.Evaluate(question.Query, null, options);
+            var table = model.Evaluate(question.Query, null, options ?? new DaxOptions { UserName = User });
             newer = FreeSlate.Xlsx.Model.Dax.Query.WasNewer;
             return Line(table, question.Scalar);
         }
