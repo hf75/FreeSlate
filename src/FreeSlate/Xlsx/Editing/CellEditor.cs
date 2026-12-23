@@ -22,6 +22,7 @@ static class CellEditor
         foreach (var each in book.Sheets)
             each.Load();
         Refusals.Check(edit);
+        book.Sharing(edit);
 
         Objects.LinkedTexts.Keep(book);
         var drawings = DrawingEdits.Before(edit);

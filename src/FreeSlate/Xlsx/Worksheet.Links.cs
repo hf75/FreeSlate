@@ -65,6 +65,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Formattable("insertHyperlinks");
+        Refusals.Unshared(Workbook);
         if (keepFormats)
             RangeEditor.RemoveLinks(this, range);
         else
@@ -85,6 +86,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Formattable("insertHyperlinks");
+        Refusals.Unshared(Workbook);
         RangeEditor.Locked(this, range);
         if (Part == null)
             throw new InvalidOperationException($"The sheet {Name} has no part.");

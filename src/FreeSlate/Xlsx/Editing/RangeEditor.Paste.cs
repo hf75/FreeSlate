@@ -119,7 +119,7 @@ static partial class RangeEditor
                 Contents(target, area);
             else if (kind == PasteKind.Notes)
                 CommentEdits.Rewrite(new Overwrite(target, area));
-            else
+            else if (!book.Refuses)
             {
                 if (kind == PasteKind.Formats)
                     RemoveMerges(target, area);
@@ -172,7 +172,9 @@ static partial class RangeEditor
         {
             TableEditor.Grow(target, placed, right: false);
             RangeTables.Settle(book, null, (target, placed), []);
+            book.ReadLinked(target, placed);
         }
+        target.Round(placed);
         Done(book, [target]);
         return placed;
     }

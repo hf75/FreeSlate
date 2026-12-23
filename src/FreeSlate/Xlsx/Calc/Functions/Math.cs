@@ -164,7 +164,7 @@ static partial class Functions
                     count++;
                     break;
                 case Kind.Text:
-                    if (a.E.Calc.TryNumber(value.Text, out _))
+                    if (a.E.Lotus || a.E.Calc.TryNumber(value.Text, out _))
                         count++;
                     break;
                 case Kind.Reference:

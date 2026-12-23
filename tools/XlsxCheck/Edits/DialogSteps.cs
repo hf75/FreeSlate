@@ -6,7 +6,7 @@ namespace XlsxCheck.Edits;
 /// <summary>Dialog sheets: one made and changed, its controls clicked, the sheet copied, all of it undone, saved and read again.</summary>
 sealed class DialogSteps : SmallSteps
 {
-    public override string Name => "dialogs";
+    public override string Name => "dialogsheets";
 
     static string Told(Worksheet sheet) => string.Join("; ", sheet.Controls.Select(c => FormattableString.Invariant($"{c.Name} {c.Kind} '{c.Text}' {c.Drawing.Left:0.##},{c.Drawing.Top:0.##} {c.Drawing.Width:0.##}x{c.Drawing.Height:0.##}")));
 

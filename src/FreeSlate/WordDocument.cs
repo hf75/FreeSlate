@@ -1656,8 +1656,14 @@ public sealed partial class WordDocument : IEditableDocument
         package.Replace(context.MainPart, main);
         var changes = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         Unnamed(new PartText(main).Text, changes);
-        package.Save(output, changes);
+        package.Save(output, PackageSignatures.Settled(package, changes));
     }
+
+    /// <summary>Whether the file has digital signatures, which a document saved changed loses, as in Word: a host asks before the first change.</summary>
+    public bool IsSigned => PackageSignatures.Any(package);
+
+    /// <summary>The digital signatures the document was opened with, held against the file as it was opened (see Workbook.VerifySignatures).</summary>
+    public IReadOnlyList<PackageSignature> VerifySignatures(SignatureTrust? trust = null) => PackageSignatures.Read(package, trust);
 
     /// <summary>
     /// What editing left unnamed taken out of a save, among the changes (see Unrelated): of the relationships a part names by

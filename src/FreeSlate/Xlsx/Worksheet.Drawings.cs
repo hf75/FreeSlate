@@ -65,6 +65,7 @@ public sealed partial class Worksheet
     internal void Drawable()
     {
         Reached();
+        Refusals.Unshared(Workbook);
         if (Refusals.Protection(this) is { } protection && SheetSections.Flag(protection, "objects", false))
             throw new InvalidOperationException(Refusals.Protected);
     }

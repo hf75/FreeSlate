@@ -141,13 +141,13 @@ abstract class SheetDevice
         return Conditions.IsEmpty ? format : Conditions.Apply(row, column, format, out _, out _);
     }
 
-    /// <summary>The sheet's drawing with the objects that are drawn; null for a sheet without such objects.</summary>
+    /// <summary>The sheet's drawing with the objects that are drawn; null for a sheet without such objects, and in a workbook that shows none.</summary>
     public SheetDrawings? Drawings
     {
         get
         {
             if (!drawingsRead)
-                (drawings, drawingsRead) = (SheetDrawings.Read(this), true);
+                (drawings, drawingsRead) = (Sheet.Workbook.ObjectDisplay == ObjectDisplay.None ? null : SheetDrawings.Read(this), true);
             return drawings;
         }
     }

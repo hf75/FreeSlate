@@ -20,7 +20,7 @@ sealed class FormulaException(string message, int position) : Exception(message)
 /// it separates them. References are read relative to the cell the formula is written for (see RefNode). With a
 /// culture's syntax it reads a formula as a user of that language types it, into the parts of the file's English.
 /// </summary>
-sealed class FormulaParser
+sealed partial class FormulaParser
 {
     readonly string text;
     readonly int row, column;
@@ -37,7 +37,7 @@ sealed class FormulaParser
     bool cellGiven;
     int at;
 
-    const int Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
+    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
 
     FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames)
     {
@@ -77,7 +77,8 @@ sealed class FormulaParser
         var parser = new FormulaParser(text, row, column, syntax, cellNames);
         if (text.StartsWith('='))
             parser.at = 1;
-        var root = parser.Expression(0, union: true);
+        parser.dense = syntax is { Lotus: true } && Signed(text);
+        var root = parser.Expression(0, union: !parser.dense);
         var trailing = parser.Whitespace();
         if (parser.at < text.Length)
             throw parser.Error($"Unexpected '{text[parser.at]}'");
@@ -105,7 +106,7 @@ sealed class FormulaParser
         var start = at;
         while (at < text.Length && text[at] is ' ' or '\n' or '\r' or '\t' or '\u00A0')
             at++;
-        return at == start ? "" : text[start..at];
+        return at == start || dense ? "" : text[start..at];
     }
 
     /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep): what is read is walked by code that calls itself.</summary>
@@ -174,6 +175,19 @@ sealed class FormulaParser
                     // Two cells right beside a colon are an area before anything else is joined: A1:A3 : B2:B3 joins two areas.
                     (op, rank) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && CellAt(at + 1, out _, out _, out _, out _) >= 0 ? Area : Range);
                     break;
+                case '.' when syntax.Culture != null && at + 1 < text.Length && text[at + 1] == '.':
+                    (op, rank, length) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && Points(at) ? Area : Range, 2);
+                    break;
+                case '#' when SignedWord(at) is { } word and not "NOT":
+                    // Lotus' own words bind least, one like the other, from left to right.
+                    if (Joined < min)
+                    {
+                        at = mark;
+                        return left;
+                    }
+                    at += word.Length + 2;
+                    left = new FunctionNode(word, [left, Expression(Joined + 1, union)], "") { Space = space };
+                    continue;
                 default:
                     if (c == syntax.Argument && union)
                         (op, rank) = (BinaryOp.Union, Union);
@@ -219,11 +233,15 @@ sealed class FormulaParser
             throw Error("The formula ends where a value is expected");
         var c = text[at];
         Node node;
-        if (c is '-' or '+' or '@')
+        if (c == '@' && syntax.Lotus)
+            node = AtFunction();
+        else if (c is '-' or '+' or '@')
         {
             at++;
             node = new UnaryNode(c, Expression(c == '@' ? Intersect : Union, union: false));
         }
+        else if (c == '#' && SignedWord(at) == "NOT")
+            return Negated(space);
         else
             node = Postfixes(Primary());
         node.Space = space;
@@ -235,7 +253,7 @@ sealed class FormulaParser
     {
         while (at < text.Length)
         {
-            if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0)
+            if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0 && SignedWord(at) == null)
             {
                 at++;
                 node = new PostfixNode(node, '#', "");
@@ -265,7 +283,7 @@ sealed class FormulaParser
             case '{': return Array();
             case '(':
                 at++;
-                var inner = Expression(0, union: true);
+                var inner = Expression(0, union: !dense);
                 var close = Whitespace();
                 // Excel closes a function's parentheses left open where a user types a formula, not these (measured).
                 if (at >= text.Length)
@@ -555,7 +573,7 @@ sealed class FormulaParser
     static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' or '\u30FB' or '\uFF65';
 
     /// <summary>A cell reference at a place: the place behind it, or -1.</summary>
-    int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute)
+    int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute, bool points = true)
     {
         (cellRow, cellColumn, rowAbsolute, columnAbsolute) = (0, 0, false, false);
         var i = position;
@@ -590,7 +608,7 @@ sealed class FormulaParser
             return -1;
         cellRow = (int)line - 1;
         // What goes on as a name is a name: A1B, LOG10(, Q1.Sales.
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!'))
+        if (i < text.Length && (IsNameChar(text[i]) && !(points && Points(i)) || text[i] is '(' or '!'))
             return -1;
         return i;
     }
@@ -700,7 +718,7 @@ sealed class FormulaParser
         if (!(cellNames && CellAt(at, out _, out _, out var fixedRow, out var fixedColumn) >= 0 && !fixedRow && !fixedColumn) && After(null) is { } reference)
             return reference;
         if (text[at] == '$')
-            return RowsAt(at, null) ?? throw Error("'$' is not followed by a reference");
+            return (Node?)RowsAt(at, null) ?? FixedName() ?? throw Error("'$' is not followed by a reference");
         var start = at;
         while (at < text.Length && IsNameChar(text[at]))
             at++;
@@ -767,9 +785,10 @@ sealed class FormulaParser
             at = end;
             var cell = Cell(cellRow, cellColumn, rowAbsolute, columnAbsolute, sheet);
             // After a sheet the area belongs to it as a whole: Sheet1!A1:B2.
-            if (sheet != null && at < text.Length && text[at] == ':')
+            var join = at < text.Length && text[at] == ':' ? 1 : sheet != null && Points(at) ? 2 : 0;
+            if (sheet != null && join > 0)
             {
-                var second = CellAt(at + 1, out var lastRow, out var lastColumn, out var lastRowAbsolute, out var lastColumnAbsolute);
+                var second = CellAt(at + join, out var lastRow, out var lastColumn, out var lastRowAbsolute, out var lastColumnAbsolute);
                 if (second >= 0)
                 {
                     at = second;
@@ -817,6 +836,9 @@ sealed class FormulaParser
             var arguments = Arguments(out var close, out var gaps);
             return new FunctionNode(sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
         }
+        // A table of another workbook: [1]!Sales[Amount].
+        if (at < text.Length && text[at] == '[')
+            return new TableRefNode(sheet.Text + "!" + name, Specifier(Brackets()));
         return new NameNode(sheet, name);
     }
 
