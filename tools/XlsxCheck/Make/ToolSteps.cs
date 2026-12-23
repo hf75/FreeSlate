@@ -28,6 +28,7 @@ public sealed class ToolSteps : SmallSteps
         Damaged();
         Others();
         Consolidated();
+        InSharedBooks();
         HostileXml();
         XmlNumbers();
         Opened();
@@ -395,6 +396,46 @@ public sealed class ToolSteps : SmallSteps
         Refused<ArgumentException>("no sources", () => sum.Consolidate(RangeRef.Parse("A1"), []));
         Refused<ArgumentException>("no cells", () => sum.Consolidate("A1", ["Here!Nowhere"]));
         Refused<InvalidOperationException>("onto itself", () => here.Consolidate("A1", ["Here!A1:B3"]));
+    }
+
+    /// <summary>What Excel refuses while a workbook is shared, and what it does (measured one by one).</summary>
+    void InSharedBooks()
+    {
+        using var book = Workbook.Create("Data", "Second", "Empty");
+        var (data, second, empty) = (book.Sheets[0], book.Sheets[1], book.Sheets[2]);
+        (data["A1"], data["B1"], data["A2"], data["B2"]) = ("x", 1, "y", 2);
+        (second["A1"], second["B1"]) = ("x", 5);
+        data.SetFormula("B3", "B1+B2");
+        var scenario = data.Scenarios.Add("S", "B1:B2", [3, 4], user: "Ann");
+        data.Scenarios.Add("Last", "B1:B2", [30, 40]);
+        second.Scenarios.Add("T", "B1", [6]);
+        book.CustomViews.Add("V");
+        book.Share();
+        Refused<InvalidOperationException>("a scenario made", () => data.Scenarios.Add("New", "B1"));
+        Refused<InvalidOperationException>("a scenario changed", () => scenario.Change("B1:B2", [5, 6]));
+        Refused<InvalidOperationException>("a scenario's note", () => scenario.Comment = "c");
+        Refused<InvalidOperationException>("a scenario's name", () => scenario.Name = "S2");
+        Refused<InvalidOperationException>("a scenario deleted", () => scenario.Delete());
+        Refused<InvalidOperationException>("scenarios merged", () => data.Scenarios.Merge(second));
+        Refused<InvalidOperationException>("a map", () => book.XmlMaps.Add("<a><b>1</b></a>"));
+        Refused<InvalidOperationException>("a document without a map", () => empty.ImportXml("K1", "<a><b>1</b></a>"));
+        scenario.Show();
+        Is("a scenario shown", (3.0, 4.0), (data["B1"].Number, data["B2"].Number));
+        var report = data.Scenarios.CreateSummary("B3");
+        Is("a report", (4, 3.0, 7.0), (book.Sheets.Count, data["B1"].Number, data["B3"].Number));
+        Is("consolidated", "A1:B2", empty.Consolidate("A1", ["Data!A1:B2", "Second!A1:B1"], leftLabels: true).ToString());
+        Is("consolidated with links", "F1:H5", empty.Consolidate("F1", ["Data!A1:B2", "Second!A1:B1"], leftLabels: true, links: true).ToString());
+        book.CustomViews.Add("W");
+        book.CustomViews["V"]!.Show();
+        book.CustomViews["W"]!.Delete();
+        data.NamedSheetViews.Add("N").Name = "N2";
+        data.NamedSheetViews["N2"]!.Duplicate();
+        data.NamedSheetViews["N2"]!.Delete();
+        Is("views", (1, "N2 (2)"), (book.CustomViews.Count, Names(data)));
+        using var again = Workbook.Open(book.ToArray());
+        Is("saved", (4, 7.0), (again.Sheets.Count, again.Sheet("Data")!["B3"].Number));
+        // What the report tried out is none of the workbook's history.
+        Is("changes told of", "B1, B2", string.Join(", ", again.TrackedChanges().Where(c => c.Sheet?.Name == "Data").Select(c => $"{c.Place}")));
     }
 
     /// <summary>XML that means harm, or none at all, is refused, and leaves no map behind.</summary>

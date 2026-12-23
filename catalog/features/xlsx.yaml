@@ -660,8 +660,9 @@ areas:
           the comment stands who made a scenario and who changed it when, one line for a day. Merged scenarios whose
           name is taken get the day behind it ("Best 12/23/2026", then "Best 12/23/2026 1"). A cell deleted leaves its
           scenario, a scenario without cells is gone. On a protected sheet locked ones can be neither changed nor
-          deleted. The report is a new sheet before this one with an outline, names of cells where they have one, and
-          the results of each scenario as values.
+          deleted; in a shared workbook scenarios can be shown and reported on, and nothing else. The report is a new
+          sheet before this one with an outline, names of cells where they have one, and the results of each scenario
+          as values.
 
       - id: sheet.consolidation
         title: Data consolidation settings
@@ -1710,8 +1711,9 @@ areas:
           types: lists by their items, unions by the first member that fits, `--04-15` as the day of 1900, 24:00:00 as
           1; an `anyURI` becomes a hyperlink, a text of several lines wraps. A document that does not fit the schema
           is imported all the same and answers "validation failed", one too long for the sheet "elements truncated". A
-          map deleted leaves plain tables, a copied sheet keeps its bindings. Of a document without a schema Excel
-          makes one: elements that come twice repeat, a value all of whose samples are whole numbers is an integer.
+          map deleted leaves plain tables, a copied sheet keeps its bindings. A workbook with a map cannot be shared,
+          nor a shared one get a map. Of a document without a schema Excel makes one: elements that come twice repeat,
+          a value all of whose samples are whole numbers is an integer.
 
       - id: external.dataModel
         title: Data model references

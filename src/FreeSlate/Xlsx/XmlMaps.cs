@@ -60,9 +60,9 @@ public sealed class XmlMaps : IReadOnlyList<XmlMap>
     /// shows. The map is called by its root element ("orders_Map"). Schemas it refers to by an address are not fetched.
     /// </summary>
     /// <param name="schema">The text of the schema or of the document.</param>
-    /// <param name="root">The element documents begin with; the schema's first where none is given.</param>
+    /// <param name="root">The element documents begin with; it can be left out where the schema has only one such element.</param>
     /// <exception cref="FormatException">The text is no XML, or has a document type (DTD).</exception>
-    /// <exception cref="InvalidOperationException">The schema has no such root element.</exception>
+    /// <exception cref="InvalidOperationException">The schema has no such root element, or several and none is named; or the workbook is shared.</exception>
     public XmlMap Add(string schema, string? root = null)
     {
         var element = XmlText.Read(schema);
@@ -72,6 +72,7 @@ public sealed class XmlMaps : IReadOnlyList<XmlMap>
 
     internal XmlMap Add(IReadOnlyList<XElement> schemas, string? root)
     {
+        Editing.Refusals.Unshared(book);
         var roots = new SchemaSet(schemas.Take(1)).Roots.ToList();
         if (root == null && roots.Count > 1)
             throw new InvalidOperationException($"The schema has several elements a document can begin with ({string.Join(", ", roots.Take(10).Select(r => r.Name.LocalName))}): one has to be named.");

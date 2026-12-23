@@ -285,6 +285,8 @@ public sealed partial class Scenarios : IReadOnlyList<Scenario>
 
     internal void Change(string name, Action<XElement> change)
     {
+        // In a shared workbook scenarios are shown and reported on, and that is all (measured).
+        Refusals.Unshared(sheet.Workbook);
         CheckLocked(Find(name) ?? throw new InvalidOperationException($"The sheet has no scenario {name}."));
         SheetSections.Change(sheet, Section, all => change(all.Elements().First(e => e.Name.LocalName == "scenario" && Same(NameOf(e), name))));
         sheet.Workbook.Touched();
@@ -306,6 +308,7 @@ public sealed partial class Scenarios : IReadOnlyList<Scenario>
         CheckName(name);
         if (comment != null)
             CheckComment(comment);
+        Refusals.Unshared(sheet.Workbook);
         RangeEditor.Ready(sheet);
         if (Find(name) != null)
             throw new InvalidOperationException($"The sheet has a scenario {name} already.");
@@ -341,6 +344,7 @@ public sealed partial class Scenarios : IReadOnlyList<Scenario>
 
     internal void Delete(string name)
     {
+        Refusals.Unshared(sheet.Workbook);
         CheckLocked(Find(name) ?? throw new InvalidOperationException($"The sheet has no scenario {name}."));
         SheetSections.Change(sheet, Section, all => Remove(all, all.Elements().First(e => e.Name.LocalName == "scenario" && Same(NameOf(e), name))));
         sheet.Workbook.Touched();
@@ -392,6 +396,7 @@ public sealed partial class Scenarios : IReadOnlyList<Scenario>
         ArgumentNullException.ThrowIfNull(source);
         if (ReferenceEquals(source, sheet))
             throw new InvalidOperationException("The scenarios are to come from another sheet.");
+        Refusals.Unshared(sheet.Workbook);
         RangeEditor.Ready(sheet);
         var others = source.Scenarios.Elements().ToList();
         if (others.Count == 0)

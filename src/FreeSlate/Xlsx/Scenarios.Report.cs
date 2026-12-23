@@ -60,6 +60,9 @@ public sealed partial class Scenarios
                 columns.Add(Read());
             });
         }
+        // The formulas hold what the last scenario gave: back to what the cells say themselves.
+        if (book.CalculationMode != CalculationMode.Manual)
+            book.Recalculate();
         var words = book.Culture.Language.Scenarios;
         var report = book.AddSheet(Free(words.Summary), before: sheet);
         Write(report, words, all, changing, shown, columns, formats);
