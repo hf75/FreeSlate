@@ -68,6 +68,7 @@ sealed partial class LaterParts
         Try(Formats);
         Try(Properties);
         Try(Views);
+        Try(PivotData);
         var sheets = new List<SheetRecords>();
         foreach (var (name, part) in PartsOfSheets())
         {
@@ -77,6 +78,8 @@ sealed partial class LaterParts
         }
         // What fetches data is known before the sheets are written: they name its number.
         Connections(sheets);
+        // The data of pivot tables name their connections, the tables the parts of their data.
+        Try(PivotCaches);
         Try(XmlMaps);
         Try(CustomXml);
         foreach (var sheet in sheets)
@@ -267,6 +270,9 @@ sealed partial class LaterParts
     /// <summary>What a bit says where it is not what the format takes for granted; else nothing.</summary>
     static object? Bit(long flags, long bit, bool usual = false) => (flags & bit) != 0 != usual ? !usual : null;
 
+    /// <summary>What a bit says that takes something away: "no" where it is set, else nothing.</summary>
+    static object? Off(long flags, long bit) => (flags & bit) != 0 ? false : null;
+
     /// <summary>A number unless it is the usual one, which goes without saying.</summary>
     static object? Unless(int value, int usual) => value == usual ? null : value;
 
@@ -295,6 +301,7 @@ sealed partial class LaterParts
             Try(Watches);
             Try(Tables);
             Try(QueryTables);
+            Try(PivotTables);
             Save();
         }
 

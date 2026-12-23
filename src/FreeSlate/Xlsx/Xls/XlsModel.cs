@@ -37,6 +37,9 @@ sealed class XlsXf
 {
     public int Font, Format;
     public bool Locked, Hidden, Style, Prefix;
+
+    /// <summary>Whether its cells hold a button of a pivot table.</summary>
+    public bool Button;
     public int Parent;
     public int Horizontal, Vertical, Rotation, Indent, ReadingOrder;
     public bool Wrap, JustifyLast, Shrink;

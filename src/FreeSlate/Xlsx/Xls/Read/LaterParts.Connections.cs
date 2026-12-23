@@ -35,7 +35,11 @@ sealed partial class LaterParts
         foreach (var record in globals.Where(r => r.Type == Rt.DConn))
             Try(() => connections.Add(Connection(record)));
         foreach (var sheet in sheets)
+        {
             Try(sheet.FindQueries);
+            Try(sheet.FindPivots);
+        }
+        PivotConnections();
         if (connections.Count == 0)
             return;
         var ordered = connections.OrderBy(c => (string?)c.Element.Attribute("name"), StringComparer.OrdinalIgnoreCase).ToList();
@@ -50,9 +54,10 @@ sealed partial class LaterParts
         var connection = connections.Find(c => stream > 0 ? c.Stream == stream : string.Equals(c.User, user, StringComparison.OrdinalIgnoreCase));
         if (connection == null)
         {
-            var name = user[(user.LastIndexOf('!') + 1)..];
+            var called = stream > 0 ? "Connection" : user[(user.LastIndexOf('!') + 1)..];
+            var name = called;
             for (var n = 1; connections.Exists(c => string.Equals((string?)c.Element.Attribute("name"), Said(name), StringComparison.OrdinalIgnoreCase)); n++)
-                name = user[(user.LastIndexOf('!') + 1)..] + Said(n);
+                name = called + Said(n);
             connections.Add(connection = new() { Element = query.Connection(name), User = stream > 0 ? null : user, Stream = stream });
         }
         query.Complete(connection.Element);

@@ -65,6 +65,23 @@ static partial class XlsCrypto
             return new Seal([1, 0, 1, 0, 1, 0, .. salt, .. cipher.Transform(verifier), .. cipher.Transform(Md5(verifier))], key);
         }
 
+        /// <summary>The encryption by RC4 a workbook that could be read is encrypted by; null for a workbook without, and for one obfuscated by XOR.</summary>
+        /// <param name="stream">The workbook's stream, whose FILEPASS record says how.</param>
+        /// <param name="password">The password that opened it; null for Excel's own.</param>
+        public static Seal? Of(byte[] stream, string? password)
+        {
+            if (FilePass(stream) is not (>= 0 and var at))
+                return null;
+            var body = stream.AsSpan(at + 4, Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(stream.AsSpan(at + 2)), stream.Length - at - 4)).ToArray();
+            var key = body switch
+            {
+                [1, 0, 1, 0, 1, 0, ..] => Rc4Keys(body, password ?? DefaultPassword),
+                [1, 0, 2 or 3 or 4, 0, 2, 0, ..] => CryptoApiKeys(body, password ?? DefaultPassword),
+                _ => null,
+            };
+            return key == null ? null : new Seal(body, key);
+        }
+
         /// <summary>RC4 by a CryptoAPI provider with a key of 128 bits, as Excel 16 encrypts with a password ([MS-OFFCRYPTO] 2.3.5.1).</summary>
         public static Seal For(string password)
         {
@@ -85,8 +102,9 @@ static partial class XlsCrypto
         }
 
         /// <summary>
-        /// Encrypts the records of a stream in place: their data with the key stream at their place in it, block by block of
-        /// 1024 bytes. Their heads stay plain, and so do the records that say how to read the others ([MS-XLS] 2.2.10).
+        /// Encrypts the records of a stream in place, or decrypts them, which is the same: their data with the key stream at
+        /// their place in it, block by block of 1024 bytes. Their heads stay plain, and so do the records that say how to read
+        /// the others ([MS-XLS] 2.2.10).
         /// </summary>
         /// <param name="stream">The stream.</param>
         /// <param name="whole">Whether all its records are encrypted; else those after the FILEPASS record.</param>

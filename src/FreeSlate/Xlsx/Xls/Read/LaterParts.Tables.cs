@@ -38,7 +38,7 @@ sealed partial class LaterParts
     sealed partial class SheetRecords
     {
         /// <summary>The functions of a row of totals, by their numbers in the format.</summary>
-        static readonly string?[] Totals = [null, "average", "count", "countNums", "max", "min", "sum", "stdDev", "var", "custom"];
+        static readonly string?[] RowTotals = [null, "average", "count", "countNums", "max", "min", "sum", "stdDev", "var", "custom"];
 
         /// <summary>The kinds of data of XML schemas in the order of their numbers from 0x2101 on.</summary>
         static readonly string[] XmlKinds =
@@ -175,7 +175,7 @@ sealed partial class LaterParts
             var name = single ? source : record.XLUnicodeString();
             var (total, data) = (FormatOf(record, totalSize), FormatOf(record, dataSize));
             var column = Element("tableColumn", ("id", number), ("uniqueName", source is "0" or "" || table.Source == 0 ? null : source), ("name", name),
-                ("totalsRowFunction", (uint)function < (uint)Totals.Length ? Totals[function] : null));
+                ("totalsRowFunction", (uint)function < (uint)RowTotals.Length ? RowTotals[function] : null));
             table.Columns.Add(column);
             XElement? later = null, formula = null;
             string? label = null, headerStyle = null;

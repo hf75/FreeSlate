@@ -5,6 +5,7 @@ using FreeSlate.Opc;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Pivot;
 using FreeSlate.Xlsx.Strings;
+using static FreeSlate.Xlsx.Xls.PivotNumbers;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -12,8 +13,6 @@ namespace FreeSlate.Xlsx.Xls;
 // its own in the storage _SX_DB_CUR (2.1.7.12).
 sealed partial class BookWriter
 {
-    const string PivotStorage = "_SX_DB_CUR";
-
     /// <summary>The most fields the data of a pivot table has in the format, and the most items a field has.</summary>
     const int MostPivotFields = 256, MostPivotItems = 32_500;
 
@@ -136,12 +135,6 @@ sealed partial class BookWriter
     // ------------------------------------------------------------------------------------------------------------
     // What later versions added
 
-    /// <summary>The classes of what later versions say of pivot tables ([MS-XLS] 2.5.260).</summary>
-    const int OfView = 0x00, OfCache = 0x03, OfQuery = 0x06, OfRule = 0x0C, OfRuleFilter = 0x0D, OfAutoSort = 0x12, OfField = 0x17, OfFormats = 0x1A, OfFormat = 0x1B, OfFilters = 0x1C, OfFilter = 0x1D;
-
-    /// <summary>What marks the version what follows is from, and the end of a class.</summary>
-    const int VersionMark = 0x01, EndMark = 0xFF;
-
     /// <summary>Begins a record of what later versions added: its class and what it says of it.</summary>
     static BiffWriter Addition(BiffWriter output, int kind, int what) => output.Begin(Rt.SxAddl, Rt.ContinueFrt).U16(Rt.SxAddl).U16(0).U8(kind).U8(what);
 
@@ -253,7 +246,7 @@ sealed partial class BookWriter
     {
         if (Pivots.Count == 0)
             return;
-        var storage = root.Add(new CompoundStorage(PivotStorage));
+        var storage = root.Add(new CompoundStorage(Storage));
         for (var i = 0; i < Pivots.Count; i++)
         {
             var stream = PivotStream(Pivots[i], i + 1);
@@ -361,6 +354,7 @@ sealed partial class BookWriter
                 | (Flag(list, "containsSemiMixedTypes", true) ? 0x80 : 0) | (numbers || dates ? 0x100 : 0) | (shared.Count > 255 ? 0x200 : 0) | (Flag(list, "containsNonDate", true) ? 0x400 : 0)
                 | (dates ? 0x800 : 0) | (shared.Count > 0 && data.Kind != 0x10 ? 0x1000 : 0);
         }
+        flags |= (Flag(field, "serverField") ? 0x2000 : 0) | (Flag(field, "uniqueList", true) ? 0 : 0x4000);
         var different = formula != null ? records.Count : !data.Own[f] ? groups.Count : groups.Count > 0 ? groups.Count : shared.Count > 0 ? shared.Count
             : Enumerable.Range(0, records.Count).Select(r => records.Value(r, f, shared)).Distinct(SameItem.Rule).Count();
         // Of values it keeps no list of Excel counts thirty different ones and says that there are more (measured).
@@ -380,8 +374,7 @@ sealed partial class BookWriter
         }
         if (range != null)
         {
-            string[] steps = ["range", "seconds", "minutes", "hours", "days", "months", "quarters", "years"];
-            var step = Math.Max(0, Array.IndexOf(steps, Text(range, "groupBy") ?? "range"));
+            var step = Math.Max(0, Array.IndexOf(Steps, Text(range, "groupBy") ?? "range"));
             stream.Record(Rt.SxRng, (Flag(range, "autoStart", true) ? 1 : 0) | (Flag(range, "autoEnd", true) ? 2 : 0) | step << 2);
             if (step == 0 && range.Attribute("startDate") == null)
             {
@@ -437,9 +430,6 @@ sealed partial class BookWriter
 
     // ------------------------------------------------------------------------------------------------------------
     // Formulas of calculated fields and items
-
-    /// <summary>A name in the formula of a calculated field or item: a field, and of it perhaps an item, by its place or by how far it stands from the one the formula is for.</summary>
-    readonly record struct PivotTerm(int Field, int Item, bool Placed, bool Relative);
 
     /// <summary>The formula of a calculated field, which names fields ([MS-XLS] 2.4.286 SxFmla, 2.4.294 SxName).</summary>
     byte[] PivotFieldFormula(PivotData data, string formula)

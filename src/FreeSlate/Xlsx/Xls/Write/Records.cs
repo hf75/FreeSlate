@@ -14,7 +14,7 @@ static partial class Rt
         SxTbl = 0x00D0, SxTbrgiitm = 0x00D1, SxTbpg = 0x00D2, SxStreamId = 0x00D5, SxRng = 0x00D8, SxIsxoper = 0x00D9, DbQuery = 0x00DC,
         SxVs = 0x00E3, SxRule = 0x00F0, SxEx = 0x00F1, SxFilt = 0x00F2, SxDxf = 0x00F4, SxItm = 0x00F5, SxName = 0x00F6, SxPair = 0x00F8,
         SxFmla = 0x00F9, SxFormat = 0x00FB, SxSelect = 0x00F7, SxVdEx = 0x0100, SxFormula = 0x0103, SxDbEx = 0x0122, SxFdbType = 0x01BB, QsiSxTag = 0x0802,
-        SxViewEx9 = 0x0810,
+        SxViewEx = 0x080C, SxViewEx9 = 0x0810,
         // Data of connections: ranges and pivot tables that show it.
         DbQueryExt = 0x0803, ExtString = 0x0804, TxtQry = 0x0805, Qsir = 0x0806, Qsif = 0x0807, OleDbConn = 0x080A;
 }

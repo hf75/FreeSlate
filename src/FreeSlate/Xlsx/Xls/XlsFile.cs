@@ -26,6 +26,12 @@ static class XlsFile
         stream = XlsCrypto.Decrypt(stream, password);
         var book = XlsReader.Read(stream);
         (book.Records, book.File) = (stream, Storages(bytes));
+        // The data of pivot tables are encrypted with the workbook, each of their streams as one from its beginning on (measured).
+        if (book.File?.Storage(PivotNumbers.Storage) is { } pivots && XlsCrypto.Seal.Of(stream, password) is { } seal)
+        {
+            foreach (var (_, data) in pivots.Streams)
+                seal.Encrypt(data, whole: true);
+        }
         (book.Project, book.ProjectSignatures) = Project(book.File);
         return book;
     }

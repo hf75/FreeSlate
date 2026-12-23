@@ -70,6 +70,21 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         return root == null ? null : FormulaWriter.Write(new ParsedFormula(root, ""), row, column);
     }
 
+    /// <summary>The formula of a calculated field or item of a pivot table, which names what stands in a list of its own (PtgSxName, [MS-XLS] 2.5.198.91).</summary>
+    /// <param name="formula">The formula.</param>
+    /// <param name="names">What the formula says for a place in the list.</param>
+    public string? Text(XlsFormula formula, Func<uint, string> names)
+    {
+        try
+        {
+            return new State(this, formula.Tokens, formula.Extra, FormulaPlace.Cell, 0, 0, 0) { Names = names }.Run() is { } root ? FormulaWriter.Write(new ParsedFormula(root, ""), 0, 0) : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The parts of a formula; null for one that is nothing but a reference to the formula of another cell (PtgExp, PtgTbl).</summary>
     /// <exception cref="FormatException">The tokens are damaged or of a kind the reader does not take.</exception>
     public Node? Parse(byte[] tokens, byte[] extra, FormulaPlace place, int sheet, int row, int column, bool local = false)
@@ -85,6 +100,9 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
     {
         /// <summary>Whether references of the formula's own sheet go without its name.</summary>
         public bool Local;
+
+        /// <summary>What the formula of a pivot table names, by its place in the table's list.</summary>
+        public Func<uint, string>? Names;
 
         readonly Stack<(Node Node, int Depth)> stack = new();
         int at;
@@ -233,7 +251,10 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                     Push(new TextNode(ShortString()), 1);
                     return;
                 case 0x18:
-                    throw Damaged("it holds a label of the natural language formulas");
+                    if (Names == null || U8() != 0x1D)
+                        throw Damaged("it holds a label of the natural language formulas");
+                    Push(new NameNode(null, Names(U32())), 1);
+                    return;
                 case 0x19:
                     Attribute();
                     return;

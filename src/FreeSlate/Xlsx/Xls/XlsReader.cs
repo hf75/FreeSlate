@@ -318,6 +318,7 @@ sealed partial class XlsReader
         var fill = record.U16();
         xf.PatternColor = fill & 0x7F;
         xf.BackgroundColor = (fill >> 7) & 0x7F;
+        xf.Button = !xf.Style && (fill & 0x4000) != 0;
         return xf;
     }
 

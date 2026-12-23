@@ -2,32 +2,15 @@ using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Styles;
 using FreeSlate.Xlsx.Strings;
+using static FreeSlate.Xlsx.Xls.PivotNumbers;
 
 namespace FreeSlate.Xlsx.Xls;
 
 sealed partial class BookWriter
 {
-    /// <summary>The kinds of totals in the order a field's marks count them ([MS-XLS] 2.4.314 Sxvd), after which its items are typed, too; the first is the one the data's own function gives.</summary>
-    static readonly string[] PivotTotals = ["default", "sum", "countA", "avg", "max", "min", "product", "count", "stdDev", "stdDevP", "var", "varP"];
-
     // The pivot tables of a sheet ([MS-XLS] 2.1.7.20.5, PIVOTVIEW): what Excel 97 knows of them, then what later versions added.
     sealed partial class SheetRecords
     {
-        /// <summary>The place an item takes that is none: all items of a page, an empty place in a line.</summary>
-        const int AllItems = 0x7FFD, NoItem = 0x7FFF;
-
-        /// <summary>The kinds of the lines of a pivot table, by their number ([MS-XLS] 2.5.259 SXLIItem).</summary>
-        static readonly string[] Lines = ["data", "default", "sum", "countA", "count", "avg", "max", "min", "product", "stdDev", "stdDevP", "var", "varP", "grand", "blank"];
-
-        /// <summary>How data are shown, by number ([MS-XLS] 2.4.278 SXDI).</summary>
-        static readonly string[] Shown = ["normal", "difference", "percent", "percentDiff", "runTotal", "percentOfRow", "percentOfCol", "percentOfTotal", "index"];
-
-        /// <summary>The functions data are put together by, by number.</summary>
-        static readonly string[] Functions = ["sum", "count", "average", "max", "min", "product", "countNums", "stdDev", "stdDevp", "var", "varp"];
-
-        /// <summary>The kinds of areas of a pivot table, by number.</summary>
-        static readonly string[] Areas = ["none", "normal", "data", "all", "origin", "button", "topRight"];
-
         /// <summary>The number of an area's kind; the standard calls topEnd what Excel writes as topRight.</summary>
         internal static int AreaKind(string? kind) => kind == "topEnd" ? 6 : Math.Max(0, Array.IndexOf(Areas, kind ?? "normal"));
 
@@ -204,8 +187,8 @@ sealed partial class BookWriter
         void PivotField(XElement field, PivotData data, int index)
         {
             var totals = 0;
-            for (var i = 0; i < PivotTotals.Length; i++)
-                totals |= Flag(field, PivotTotals[i] + "Subtotal", i == 0) ? 1 << i : 0;
+            for (var i = 0; i < Totals.Length; i++)
+                totals |= Flag(field, Totals[i] + "Subtotal", i == 0) ? 1 << i : 0;
             var items = Children(Child(field, "items"), "item").ToList();
             var axis = PivotAxis(Text(field, "axis")) | (Flag(field, "dataField") ? 8 : 0);
             Output.Begin(Rt.SxVd).U16(axis).U16(System.Numerics.BitOperations.PopCount((uint)totals)).U16(totals).U16(items.Count);
@@ -213,7 +196,7 @@ sealed partial class BookWriter
             Output.End();
             foreach (var item in items)
             {
-                var kind = Math.Max(0, Array.IndexOf(PivotTotals, Text(item, "t") ?? "data") + 1);
+                var kind = Math.Max(0, Array.IndexOf(Totals, Text(item, "t") ?? "data") + 1);
                 Output.Begin(Rt.SxVi).U16(kind).U16((Flag(item, "h") ? 1 : 0) | (Flag(item, "sd", true) ? 0 : 2) | (Flag(item, "f") ? 8 : 0) | (Flag(item, "m") ? 0x10 : 0));
                 Output.U16(kind == 0 ? Whole(item, "x", 0, 0x7EF4) ?? 0 : -1);
                 MaybeText(Maybe(Text(item, "n"), 254));
@@ -261,7 +244,7 @@ sealed partial class BookWriter
             // plain values stand there, without the number format that was for the others (measured).
             var later = BookWriter.Extension(value, "{E15A36E0-9728-4e99-A89B-3F7291B0FE68}") is { } extension && extension.Elements().Any(e => Text(e, "pivotShowAs") != null);
             Output.U16(Math.Max(0, Array.IndexOf(Shown, Text(value, "showDataAs") ?? "normal"))).U16(Whole(value, "baseField", 0, fields - 1) ?? 0);
-            Output.U16(Whole(value, "baseItem") switch { 1_048_828 => 0x7FFB, 1_048_829 => 0x7FFC, >= 0 and <= 0x7EF4 and var item => item, _ => 0 });
+            Output.U16(Whole(value, "baseItem") switch { 1_048_828 => Previous, 1_048_829 => Next, >= 0 and <= 0x7EF4 and var item => item, _ => 0 });
             Output.U16(owner.styles.NumberFormat(later ? 0 : Whole(value, "numFmtId") ?? 0));
             MaybeText(Maybe(Text(value, "name"), 255));
             Output.End();
@@ -343,8 +326,10 @@ sealed partial class BookWriter
         {
             int Line(string name) => Whole(selection, name, 0, 0xFFFF) ?? 0;
             var most = Line("max");
+            // The line the selection was begun at is the one it was made to last as well: an .xlsx says only the first.
+            var start = Math.Clamp(Line("start"), Math.Min(Line("min"), most), most);
             Output.Begin(Rt.SxSelect).U16(0).U8(Child(View(0), "pane") == null ? 3 : PaneOf(selection, "pane")).U8(0).U16(PivotAxis(Text(selection, "axis")) & 7).U16(Line("dimension"));
-            Output.U16(Math.Clamp(Line("start"), Math.Min(Line("min"), most), most)).U16(Math.Min(Line("count"), most)).U16(Math.Min(Line("min"), most)).U16(most);
+            Output.U16(start).U16(start).U16(Math.Min(Line("min"), most)).U16(most);
             Output.U16(Line("activeRow")).U16(Line("activeCol")).U16(Line("previousRow")).U16(Line("previousCol"));
             Output.U16((Whole(selection, "click", 0, 31) ?? 0) | Marks(selection, ("label", 0x20, false), ("data", 0x40, false), ("showHeader", 0x80, false), ("extendable", 0x200, false))).End();
             owner.PivotRule(Output, Child(selection, "pivotArea"), rows, columns, fields);
@@ -359,8 +344,8 @@ sealed partial class BookWriter
     {
         var references = Children(Child(area, "references"), "reference").ToList();
         var offset = Text(area, "offset") is { } place && RangeRef.TryParse(place, out var range) ? range : (RangeRef?)null;
-        var field = Whole(area, "field", 0, 0xFE);
-        output.Begin(Rt.SxRule).U8(Whole(area, "fieldPosition", 0, 0xFE) ?? 0xFF).U8(field ?? 0xFF);
+        // No field is one behind the last; the data fields are the one before it.
+        output.Begin(Rt.SxRule).U8(Whole(area, "fieldPosition", 0, 0xFE) ?? 0xFF).U8((Whole(area, "field", -2, 0xFD) ?? -1) & 0xFF);
         output.U16(RuleMarks(area, offset != null) | (SheetRecords.Marks(area, ("cacheIndex", 0x4000, false)))).U16(0).U16(references.Count);
         if (offset is { } part)
             output.U8(part.Row).U8(part.LastRow).U8(part.Column).U8(part.LastColumn);
@@ -400,8 +385,8 @@ sealed partial class BookWriter
     static int ReferenceTotals(XElement reference)
     {
         var totals = 0;
-        for (var i = 0; i < PivotTotals.Length; i++)
-            totals |= Flag(reference, PivotTotals[i] + "Subtotal") ? 2 << i : 0;
+        for (var i = 0; i < Totals.Length; i++)
+            totals |= Flag(reference, Totals[i] + "Subtotal") ? 2 << i : 0;
         return totals == 0 ? 1 : totals;
     }
 
@@ -510,14 +495,6 @@ sealed partial class BookWriter
             Closing(Output, OfFormats);
         }
 
-        /// <summary>The kinds of filters of pivot tables in the order of their numbers from 1 on ([MS-XLS] 2.5.258 SxFT).</summary>
-        static readonly string[] PivotFilterKinds = ["count", "percent", "sum", "captionEqual", "captionNotEqual", "captionBeginsWith", "captionNotBeginsWith", "captionEndsWith", "captionNotEndsWith",
-            "captionContains", "captionNotContains", "captionGreaterThan", "captionGreaterThanOrEqual", "captionLessThan", "captionLessThanOrEqual", "captionBetween", "captionNotBetween",
-            "valueEqual", "valueNotEqual", "valueGreaterThan", "valueGreaterThanOrEqual", "valueLessThan", "valueLessThanOrEqual", "valueBetween", "valueNotBetween",
-            "dateEqual", "dateOlderThan", "dateNewerThan", "dateBetween", "tomorrow", "today", "yesterday", "nextWeek", "thisWeek", "lastWeek", "nextMonth", "thisMonth", "lastMonth",
-            "nextQuarter", "thisQuarter", "lastQuarter", "nextYear", "thisYear", "lastYear", "yearToDate", "Q1", "Q2", "Q3", "Q4", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12",
-            "dateNotEqual", "dateOlderThanOrEqual", "dateNewerThanOrEqual", "dateNotBetween"];
-
         /// <summary>The kind the filter of the items themselves has that goes with a filter of dates ([MS-XLS] 2.5.41 CFT).</summary>
         static int ItemFilter(int kind) => kind switch
         {
@@ -530,13 +507,13 @@ sealed partial class BookWriter
 
         void PivotFilters(XElement table, int fields, int values)
         {
-            var filters = Children(Child(table, "filters"), "filter").Where(f => Array.IndexOf(PivotFilterKinds, Text(f, "type")) >= 0 && Whole(f, "fld") < fields).ToList();
+            var filters = Children(Child(table, "filters"), "filter").Where(f => Array.IndexOf(FilterKinds, Text(f, "type")) >= 0 && Whole(f, "fld") < fields).ToList();
             if (filters.Count == 0)
                 return;
             Addition(Output, OfFilters, 0x00).I32(filters.Count).U16(0).End();
             foreach (var filter in filters)
             {
-                var kind = Array.IndexOf(PivotFilterKinds, Text(filter, "type")) + 1;
+                var kind = Array.IndexOf(FilterKinds, Text(filter, "type")) + 1;
                 Addition(Output, OfFilter, 0x00).I32(Whole(filter, "id") ?? 0).U16(0).End();
                 Addition(Output, OfFilter, 0x38).Zeros(6).I32(Whole(filter, "fld") ?? 0).I32(kind is >= 4 and <= 0x11 ? Whole(filter, "mpFld", 0, fields - 1) ?? -1 : -1).I32(kind).I32(-1);
                 // The data field a filter of values asks, and no measure of a cube; both nothing (0) for the others.
