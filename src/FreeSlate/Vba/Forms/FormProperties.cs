@@ -66,7 +66,7 @@ static class FormProperties
         }
         foreach (var property in kind switch
                  {
-                     Form or Frame or Page => Surface(kind),
+                     Form or VbaControlKind.Frame or Page => Surface(kind),
                      Image => OfImage(),
                      ScrollBar or SpinButton => OfBar(kind),
                      TabStrip or MultiPage => OfTabs(),
@@ -128,7 +128,7 @@ static class FormProperties
             foreach (var property in Bordered())
                 yield return property;
         }
-        if (kind == Frame)
+        if (kind == VbaControlKind.Frame)
         {
             yield return Words("Caption", Data);
             yield return Bit("Enabled", Data, "BooleanProperties", 2);
