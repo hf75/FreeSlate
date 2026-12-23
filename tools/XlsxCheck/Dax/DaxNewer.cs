@@ -16,7 +16,7 @@ public sealed class DaxNewer : SmallSteps
         foreach (var (newer, older) in Pairs)
             Same(model, newer, older);
         Windows(model);
-        foreach (var wrong in Wrong)
+        foreach (var wrong in Refused)
             Refused<DaxException>(wrong, () => model.Evaluate("EVALUATE " + wrong));
         About();
     }
@@ -38,7 +38,7 @@ public sealed class DaxNewer : SmallSteps
         var total = sales.AddMeasure("Total", "SUM('Sales Region'[Sales Amount])");
         (total.Format, total.Kpi) = ("#,0.00", new ModelKpi { Target = "50", Status = "IF([Total] < 50, -1, 1)", StatusPicture = "Three Symbols" });
         sales.AddMeasure("Double", "[Total] * 2");
-        sales.AddMeasure("Wrong", "SUM([Nothing])");
+        sales.AddMeasure("Refused", "SUM([Nothing])");
 
         Rows("tables", "SELECTCOLUMNS(INFO.TABLES(), \"n\", [Name], \"c\", [DataCategory], \"d\", [Description], \"h\", [IsHidden])", "Sales Region;;All of them;FALSE|Days;Time;;TRUE");
         Rows("columns", "SELECTCOLUMNS(NATURALINNERJOIN(SELECTCOLUMNS(INFO.TABLES(), \"t\", [ID], \"Table\", [Name]), SELECTCOLUMNS(INFO.COLUMNS(), \"t\", [TableID], \"n\", [ExplicitName] & [InferredName], \"k\", [Type], \"d\", [InferredDataType])), \"x\", [Table] & \".\" & [n], \"k\", [k], \"d\", [d])",
@@ -46,7 +46,7 @@ public sealed class DaxNewer : SmallSteps
         Rows("one table", "SELECTCOLUMNS(INFO.TABLES(\"Name\", \"days\"), \"n\", [Name])", "Days");
         Rows("two restrictions", "VAR what = \"true\" RETURN SELECTCOLUMNS(INFO.VIEW.COLUMNS(), \"n\", [Name], \"by\", [SortByColumn], \"k\", [IsKey])", "Day;;FALSE|Sales Amount;;FALSE|Date;;TRUE|Name;No;FALSE|No;;FALSE");
         Rows("by a value", "SELECTCOLUMNS(INFO.COLUMNS(\"IsKey\", \"true\", \"Type\", 4), \"n\", [InferredName])", "Date");
-        Rows("measures", "SELECTCOLUMNS(INFO.VIEW.MEASURES(), \"n\", [Name], \"t\", [DataType], \"s\", [State], \"k\", ISBLANK([KPIID]))", "Total;Currency;Ready;FALSE|Double;Currency;Ready;TRUE|Wrong;Variant;SemanticError;TRUE");
+        Rows("measures", "SELECTCOLUMNS(INFO.VIEW.MEASURES(), \"n\", [Name], \"t\", [DataType], \"s\", [State], \"k\", ISBLANK([KPIID]))", "Total;Currency;Ready;FALSE|Double;Currency;Ready;TRUE|Refused;Variant;SemanticError;TRUE");
         Rows("goals", "SELECTCOLUMNS(INFO.KPIS(), \"t\", [TargetExpression], \"p\", [StatusGraphic])", "50;Three Symbols");
         Rows("levels", "SELECTCOLUMNS(INFO.LEVELS(), \"n\", [Name], \"o\", [Ordinal])", "Name;0|Date;1");
         Rows("relationships", "SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), \"r\", [Relationship], \"a\", [IsActive])", "'Sales Region'[Day] *-->1 Days[Date];TRUE");
@@ -160,7 +160,7 @@ public sealed class DaxNewer : SmallSteps
             "ADDCOLUMNS(Sales, \"n\", VAR c = RELATED(Products[Color]) RETURN COUNTROWS(FILTER(Sales, RELATED(Products[Color]) == c && Sales[SaleKey] <= EARLIER(Sales[SaleKey]))))"),
     ];
 
-    static readonly string[] Wrong =
+    static readonly string[] Refused =
     [
         "INDEX(1, Products, PARTITIONBY(Products[Color]), PARTITIONBY(Products[Price]))", "INDEX(1)", "INDEX(1, ORDERBY([Total]))", "INDEX(1, ORDERBY(Products[Color], ASC, Regions[Region], ASC))",
         "OFFSET(1, ROW(\"a\", 1))", "WINDOW(1, ABS, 2, REL, ROW(\"a\", 1))", "WINDOW(1, ABS)", "ORDERBY(Products[Color])", "ROW(\"x\", PARTITIONBY(Products[Color]))", "INDEX(1, Products, ORDERBY(Products[Price], UPWARDS))",

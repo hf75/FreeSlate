@@ -360,7 +360,7 @@ public sealed class ModelTable
             if (this[made[i].Name] is { } known)
                 known.Data = made[i].Data;
             else
-                columns.Insert(Math.Min(i, columns.Count), new ModelColumn(this, made[i].Name, made[i].Data));
+                columns.Insert(Math.Min(i, columns.Count), new ModelColumn(this, made[i].Name, made[i].Data.Loaded(true)));
         }
         // Columns that formulas add to the table are blank until they are calculated for its new rows.
         var rows = made.Length == 0 ? 0 : made[0].Data.Count;
