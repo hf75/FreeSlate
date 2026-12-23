@@ -1,0 +1,634 @@
+# Sheets whose names read as something else, typed without quotes, in a workbook that has them (see README). In English by letters.
+Formula2	D30	=R!A1	='R'!A1	='R'!A1	='R'!R[-29]C[-3]	='R'!Z(-29)S(-3)	102
+Formula2	D30	=C!A1	='C'!A1	='C'!A1	='C'!R[-29]C[-3]	='C'!Z(-29)S(-3)	103
+Formula2	D30	=RC!A1	='RC'!A1	='RC'!A1	='RC'!R[-29]C[-3]	='RC'!Z(-29)S(-3)	104
+Formula2	D30	=R1!A1	='R1'!A1	='R1'!A1	='R1'!R[-29]C[-3]	='R1'!Z(-29)S(-3)	105
+Formula2	D30	=C1!A1	='C1'!A1	='C1'!A1	='C1'!R[-29]C[-3]	='C1'!Z(-29)S(-3)	106
+Formula2	D30	=R1C1!A1	='R1C1'!A1	='R1C1'!A1	='R1C1'!R[-29]C[-3]	='R1C1'!Z(-29)S(-3)	107
+Formula2	D30	=R1x!A1	refused
+Formula2	D30	=RCx!A1	=RCx!A1	=RCx!A1	=RCx!R[-29]C[-3]	=RCx!Z(-29)S(-3)	109
+Formula2	D30	=Z!A1	=Z!A1	='Z'!A1	=Z!R[-29]C[-3]	='Z'!Z(-29)S(-3)	110
+Formula2	D30	=S!A1	=S!A1	='S'!A1	=S!R[-29]C[-3]	='S'!Z(-29)S(-3)	111
+Formula2	D30	=ZS!A1	=ZS!A1	='ZS'!A1	=ZS!R[-29]C[-3]	='ZS'!Z(-29)S(-3)	112
+Formula2	D30	=Z1!A1	='Z1'!A1	='Z1'!A1	=Z1!R[-29]C[-3]	='Z1'!Z(-29)S(-3)	113
+Formula2	D30	=Z1S1!A1	=Z1S1!A1	='Z1S1'!A1	=Z1S1!R[-29]C[-3]	='Z1S1'!Z(-29)S(-3)	114
+Formula2	D30	=Z1x!A1	=Z1x!A1	='Z1x'!A1	=Z1x!R[-29]C[-3]	='Z1x'!Z(-29)S(-3)	115
+Formula2	D30	=A1!A1	='A1'!A1	='A1'!A1	=A1!R[-29]C[-3]	=A1!Z(-29)S(-3)	124
+Formula2	D30	=Two!A1	=Two!A1	=Two!A1	=Two!R[-29]C[-3]	=Two!Z(-29)S(-3)	0
+Formula2	D30	=TRUE!A1	refused
+Formula2	D30	=WAHR!A1	=WAHR!A1	='WAHR'!A1	=WAHR!R[-29]C[-3]	='WAHR'!Z(-29)S(-3)	117
+Formula2	D30	=SUM(Data:R!A1)	=SUM('Data:R'!A1)	=SUMME('Data:R'!A1)	=SUM('Data:R'!R[-29]C[-3])	=SUMME('Data:R'!Z(-29)S(-3))	304
+Formula2	D30	=SUM(Data:C!A1)	=SUM('Data:C'!A1)	=SUMME('Data:C'!A1)	=SUM('Data:C'!R[-29]C[-3])	=SUMME('Data:C'!Z(-29)S(-3))	407
+Formula2	D30	=SUM(Data:RC!A1)	=SUM('Data:RC'!A1)	=SUMME('Data:RC'!A1)	=SUM('Data:RC'!R[-29]C[-3])	=SUMME('Data:RC'!Z(-29)S(-3))	511
+Formula2	D30	=SUM(Data:R1!A1)	=SUM('Data:R1'!A1)	=SUMME('Data:R1'!A1)	=SUM('Data:R1'!R[-29]C[-3])	=SUMME('Data:R1'!Z(-29)S(-3))	616
+Formula2	D30	=SUM(Data:C1!A1)	=SUM('Data:C1'!A1)	=SUMME('Data:C1'!A1)	=SUM('Data:C1'!R[-29]C[-3])	=SUMME('Data:C1'!Z(-29)S(-3))	722
+Formula2	D30	=SUM(Data:R1C1!A1)	=SUM('Data:R1C1'!A1)	=SUMME('Data:R1C1'!A1)	=SUM('Data:R1C1'!R[-29]C[-3])	=SUMME('Data:R1C1'!Z(-29)S(-3))	829
+Formula2	D30	=SUM(Data:R1x!A1)	=SUM('Data:R1x'!A1)	=SUMME('Data:R1x'!A1)	=SUM('Data:R1x'!R[-29]C[-3])	=SUMME('Data:R1x'!Z(-29)S(-3))	937
+Formula2	D30	=SUM(Data:RCx!A1)	=SUM(Data:RCx!A1)	=SUMME(Data:RCx!A1)	=SUM(Data:RCx!R[-29]C[-3])	=SUMME(Data:RCx!Z(-29)S(-3))	1046
+Formula2	D30	=SUM(Data:Z!A1)	=SUM(Data:Z!A1)	=SUMME('Data:Z'!A1)	=SUM(Data:Z!R[-29]C[-3])	=SUMME('Data:Z'!Z(-29)S(-3))	1156
+Formula2	D30	=SUM(Data:S!A1)	=SUM(Data:S!A1)	=SUMME('Data:S'!A1)	=SUM(Data:S!R[-29]C[-3])	=SUMME('Data:S'!Z(-29)S(-3))	1267
+Formula2	D30	=SUM(Data:ZS!A1)	=SUM(Data:ZS!A1)	=SUMME('Data:ZS'!A1)	=SUM(Data:ZS!R[-29]C[-3])	=SUMME('Data:ZS'!Z(-29)S(-3))	1379
+Formula2	D30	=SUM(Data:Z1!A1)	=SUM('Data:Z1'!A1)	=SUMME('Data:Z1'!A1)	=SUM(Data:Z1!R[-29]C[-3])	=SUMME('Data:Z1'!Z(-29)S(-3))	1492
+Formula2	D30	=SUM(Data:Z1S1!A1)	=SUM(Data:Z1S1!A1)	=SUMME('Data:Z1S1'!A1)	=SUM(Data:Z1S1!R[-29]C[-3])	=SUMME('Data:Z1S1'!Z(-29)S(-3))	1606
+Formula2	D30	=SUM(Data:Z1x!A1)	=SUM(Data:Z1x!A1)	=SUMME('Data:Z1x'!A1)	=SUM(Data:Z1x!R[-29]C[-3])	=SUMME('Data:Z1x'!Z(-29)S(-3))	1721
+Formula2	D30	=SUM(Data:A1!A1)	=SUM('Data:A1'!A1)	=SUMME('Data:A1'!A1)	=SUM(Data:A1!R[-29]C[-3])	=SUMME(Data:A1!Z(-29)S(-3))	2801
+Formula2	D30	=SUM(Data:Two!A1)	=SUM(Data:Two!A1)	=SUMME(Data:Two!A1)	=SUM(Data:Two!R[-29]C[-3])	=SUMME(Data:Two!Z(-29)S(-3))	1
+Formula2	D30	=SUM(Data:TRUE!A1)	=SUM('Data:TRUE'!A1)	=SUMME(Data:TRUE!A1)	=SUM('Data:TRUE'!R[-29]C[-3])	=SUMME(Data:TRUE!Z(-29)S(-3))	1837
+Formula2	D30	=SUM(Data:WAHR!A1)	=SUM(Data:WAHR!A1)	=SUMME('Data:WAHR'!A1)	=SUM(Data:WAHR!R[-29]C[-3])	=SUMME('Data:WAHR'!Z(-29)S(-3))	1954
+Formula2	D30	=SUM(R:End!A1)	=SUM('R:End'!A1)	=SUMME('R:End'!A1)	=SUM('R:End'!R[-29]C[-3])	=SUMME('R:End'!Z(-29)S(-3))	2724
+Formula2	D30	=SUM(C:End!A1)	=SUM('C:End'!A1)	=SUMME('C:End'!A1)	=SUM('C:End'!R[-29]C[-3])	=SUMME('C:End'!Z(-29)S(-3))	2622
+Formula2	D30	=SUM(RC:End!A1)	=SUM('RC:End'!A1)	=SUMME('RC:End'!A1)	=SUM('RC:End'!R[-29]C[-3])	=SUMME('RC:End'!Z(-29)S(-3))	2519
+Formula2	D30	=SUM(R1:End!A1)	=SUM(R1:End!A1)	=SUMME(R1:End!A1)	=SUM(R[-29]C[14]:End!R[-29]C[-3])	=SUMME(Z(-29)S(14):End!Z(-29)S(-3))	#VALUE!
+Formula2	D30	=SUM(C1:End!A1)	=SUM(C1:End!A1)	=SUMME(C1:End!A1)	=SUM(R[-29]C[-1]:End!R[-29]C[-3])	=SUMME(Z(-29)S(-1):End!Z(-29)S(-3))	#VALUE!
+Formula2	D30	=SUM(R1C1:End!A1)	=SUM('R1C1:End'!A1)	=SUMME('R1C1:End'!A1)	=SUM('R1C1:End'!R[-29]C[-3])	=SUMME('R1C1:End'!Z(-29)S(-3))	2204
+Formula2	D30	=SUM(R1x:End!A1)	refused
+Formula2	D30	=SUM(RCx:End!A1)	=SUM(RCx:End!A1)	=SUMME(RCx:End!A1)	=SUM(RCx:End!R[-29]C[-3])	=SUMME(RCx:End!Z(-29)S(-3))	1989
+Formula2	D30	=SUM(Z:End!A1)	=SUM(Z:End!A1)	=SUMME('Z:End'!A1)	=SUM(Z:End!R[-29]C[-3])	=SUMME('Z:End'!Z(-29)S(-3))	1880
+Formula2	D30	=SUM(S:End!A1)	=SUM(S:End!A1)	=SUMME('S:End'!A1)	=SUM(S:End!R[-29]C[-3])	=SUMME('S:End'!Z(-29)S(-3))	1770
+Formula2	D30	=SUM(ZS:End!A1)	=SUM(ZS:End!A1)	=SUMME('ZS:End'!A1)	=SUM(ZS:End!R[-29]C[-3])	=SUMME('ZS:End'!Z(-29)S(-3))	1659
+Formula2	D30	=SUM(Z1:End!A1)	=SUM(Z1:End!A1)	=SUMME(Z1:End!A1)	=SUM(R[-29]C[22]:End!R[-29]C[-3])	=SUMME(Z(-29)S(22):End!Z(-29)S(-3))	#VALUE!
+Formula2	D30	=SUM(Z1S1:End!A1)	=SUM(Z1S1:End!A1)	=SUMME('Z1S1:End'!A1)	=SUM(Z1S1:End!R[-29]C[-3])	=SUMME('Z1S1:End'!Z(-29)S(-3))	1434
+Formula2	D30	=SUM(Z1x:End!A1)	=SUM(Z1x:End!A1)	=SUMME('Z1x:End'!A1)	=SUM(Z1x:End!R[-29]C[-3])	=SUMME('Z1x:End'!Z(-29)S(-3))	1320
+Formula2	D30	=SUM(A1:End!A1)	=SUM(A1:End!A1)	=SUMME(A1:End!A1)	=SUM(R[-29]C[-3]:End!R[-29]C[-3])	=SUMME(Z(-29)S(-3):End!Z(-29)S(-3))	#VALUE!
+Formula2	D30	=SUM(Two:End!A1)	=SUM(Two:End!A1)	=SUMME(Two:End!A1)	=SUM(Two:End!R[-29]C[-3])	=SUMME(Two:End!Z(-29)S(-3))	2925
+Formula2	D30	=SUM(TRUE:End!A1)	refused
+Formula2	D30	=SUM(WAHR:End!A1)	=SUM(WAHR:End!A1)	=SUMME('WAHR:End'!A1)	=SUM(WAHR:End!R[-29]C[-3])	=SUMME('WAHR:End'!Z(-29)S(-3))	1089
+Formula2	D30	=2024!A1	='2024'!A1	='2024'!A1	='2024'!R[-29]C[-3]	='2024'!Z(-29)S(-3)	100
+Formula2	D30	=2024:2025!A1	='2024:2025'!A1	='2024:2025'!A1	='2024:2025'!R[-29]C[-3]	='2024:2025'!Z(-29)S(-3)	#REF!
+Formula2	D30	=1Two!A1	='1Two'!A1	='1Two'!A1	='1Two'!R[-29]C[-3]	='1Two'!Z(-29)S(-3)	118
+Formula2	D30	=1.5!A1	='1.5'!A1	='1.5'!A1	='1.5'!R[-29]C[-3]	='1.5'!Z(-29)S(-3)	119
+Formula2	D30	=1E5!A1	='1E5'!A1	='1E5'!A1	='1E5'!R[-29]C[-3]	='1E5'!Z(-29)S(-3)	120
+Formula2	D30	=1e5!A1	='1E5'!A1	='1E5'!A1	='1E5'!R[-29]C[-3]	='1E5'!Z(-29)S(-3)	120
+Formula2	D30	=0x!A1	='0x'!A1	='0x'!A1	='0x'!R[-29]C[-3]	='0x'!Z(-29)S(-3)	121
+Formula2	D30	=1!A1	='1'!A1	='1'!A1	='1'!R[-29]C[-3]	='1'!Z(-29)S(-3)	122
+Formula2	D30	=01!A1	='01'!A1	='01'!A1	='01'!R[-29]C[-3]	='01'!Z(-29)S(-3)	#REF!
+Formula2	D30	=1.!A1	='1.'!A1	='1.'!A1	='1.'!R[-29]C[-3]	='1.'!Z(-29)S(-3)	#REF!
+Formula2	D30	=1_a!A1	='1_a'!A1	='1_a'!A1	='1_a'!R[-29]C[-3]	='1_a'!Z(-29)S(-3)	#REF!
+Formula2	D30	=1?a!A1	refused
+Formula2	D30	=.5!A1	refused
+Formula2	D30	=1048577!A1	='1048577'!A1	='1048577'!A1	='1048577'!R[-29]C[-3]	='1048577'!Z(-29)S(-3)	#REF!
+Formula2	D30	=2026!A1	='2026'!A1	='2026'!A1	='2026'!R[-29]C[-3]	='2026'!Z(-29)S(-3)	#REF!
+Formula2	D30	=2024! A1	='2024'!A1	='2024'!A1	='2024'!R[-29]C[-3]	='2024'!Z(-29)S(-3)	100
+Formula2	D30	=2024 !A1	refused
+Formula2	D30	=2024!	refused
+Formula2	D30	=2024!#REF!	='2024'!#REF!	='2024'!#BEZUG!	='2024'!#REF!	='2024'!#BEZUG!	#REF!
+Formula2	D30	=2024!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	1
+Formula2	D30	=2024!foo	='2024'!foo	='2024'!foo	='2024'!foo	='2024'!foo	#NAME?
+Formula2	D30	=2024!$A1	='2024'!$A1	='2024'!$A1	='2024'!R[-29]C1	='2024'!Z(-29)S1	100
+Formula2	D30	=2024!A1:A2	='2024'!A1:A2	='2024'!A1:A2	='2024'!R[-29]C[-3]:R[-28]C[-3]	='2024'!Z(-29)S(-3):Z(-28)S(-3)	100
+Formula2	D30	=2024!A1:2024!A2	='2024'!A1:'2024'!A2	='2024'!A1:'2024'!A2	='2024'!R[-29]C[-3]:'2024'!R[-28]C[-3]	='2024'!Z(-29)S(-3):'2024'!Z(-28)S(-3)	100
+Formula2	D30	=2024!A1:2025!A1	='2024'!A1:'2025'!A1	='2024'!A1:'2025'!A1	='2024'!R[-29]C[-3]:'2025'!R[-29]C[-3]	='2024'!Z(-29)S(-3):'2025'!Z(-29)S(-3)	#VALUE!
+Formula2	D30	=2024!A1 2025!A1	='2024'!A1 '2025'!A1	='2024'!A1 '2025'!A1	='2024'!R[-29]C[-3] '2025'!R[-29]C[-3]	='2024'!Z(-29)S(-3) '2025'!Z(-29)S(-3)	#VALUE!
+Formula2	D30	=2024!A1#	='2024'!A1#	='2024'!A1#	='2024'!R[-29]C[-3]#	='2024'!Z(-29)S(-3)#	#REF!
+Formula2	D30	=2024!A1%	='2024'!A1%	='2024'!A1%	='2024'!R[-29]C[-3]%	='2024'!Z(-29)S(-3)%	1
+Formula2	D30	=2024!A1&1Two!A1	='2024'!A1&'1Two'!A1	='2024'!A1&'1Two'!A1	='2024'!R[-29]C[-3]&'1Two'!R[-29]C[-3]	='2024'!Z(-29)S(-3)&'1Two'!Z(-29)S(-3)	100118
+Formula2	D30	=1+2024!A1+1	=1+'2024'!A1+1	=1+'2024'!A1+1	=1+'2024'!R[-29]C[-3]+1	=1+'2024'!Z(-29)S(-3)+1	102
+Formula2	D30	=1-2024!A1	=1-'2024'!A1	=1-'2024'!A1	=1-'2024'!R[-29]C[-3]	=1-'2024'!Z(-29)S(-3)	-99
+Formula2	D30	=-2024!A1	refused
+Formula2	D30	=+2024!A1	refused
+Formula2	D30	=--2024!A1	refused
+Formula2	D30	=1--2024!A1	refused
+Formula2	D30	=2*-2024!A1	refused
+Formula2	D30	=-1Two!A1	refused
+Formula2	D30	=-0x!A1	refused
+Formula2	D30	=-(2024!A1)	=-('2024'!A1)	=-('2024'!A1)	=-('2024'!R[-29]C[-3])	=-('2024'!Z(-29)S(-3))	-100
+Formula2	D30	=-2024:2025!A1	=-'2024:2025'!A1	=-'2024:2025'!A1	=-'2024:2025'!R[-29]C[-3]	=-'2024:2025'!Z(-29)S(-3)	#REF!
+Formula2	D30	=@2024!A1	=@'2024'!A1	=@'2024'!A1	=@'2024'!R[-29]C[-3]	=@'2024'!Z(-29)S(-3)	100
+Formula2	D30	=2024-01!A1	=2024-'01'!A1	=2024-'01'!A1	=2024-'01'!R[-29]C[-3]	=2024-'01'!Z(-29)S(-3)	#REF!
+Formula2	D30	=1e5+2024!A1	=100000+'2024'!A1	=100000+'2024'!A1	=100000+'2024'!R[-29]C[-3]	=100000+'2024'!Z(-29)S(-3)	100100
+Formula2	D30	=SUM(2024!1:2)	=SUM('2024'!1:2)	=SUMME('2024'!1:2)	=SUM('2024'!R[-29]:R[-28])	=SUMME('2024'!Z(-29):Z(-28))	300
+Formula2	D30	=SUM(2024! 1:2)	=SUM('2024'!1:2)	=SUMME('2024'!1:2)	=SUM('2024'!R[-29]:R[-28])	=SUMME('2024'!Z(-29):Z(-28))	300
+Formula2	D30	=SUM(2024!A:A)	=SUM('2024'!A:A)	=SUMME('2024'!A:A)	=SUM('2024'!C[-3])	=SUMME('2024'!S(-3))	300
+Formula2	D30	=SUM(2024!$A$1:$A$2)	=SUM('2024'!$A$1:$A$2)	=SUMME('2024'!$A$1:$A$2)	=SUM('2024'!R1C1:R2C1)	=SUMME('2024'!Z1S1:Z2S1)	300
+Formula2	D30	=SUM(1,2024!A1)	=SUM(1,'2024'!A1)	=SUMME(1;'2024'!A1)	=SUM(1,'2024'!R[-29]C[-3])	=SUMME(1;'2024'!Z(-29)S(-3))	101
+Formula2	D30	=SUM(1.5,2024!A1)	=SUM(1.5,'2024'!A1)	=SUMME(1,5;'2024'!A1)	=SUM(1.5,'2024'!R[-29]C[-3])	=SUMME(1,5;'2024'!Z(-29)S(-3))	101.5
+Formula2	D30	=SUM(2024!A1,2025!A1)	=SUM('2024'!A1,'2025'!A1)	=SUMME('2024'!A1;'2025'!A1)	=SUM('2024'!R[-29]C[-3],'2025'!R[-29]C[-3])	=SUMME('2024'!Z(-29)S(-3);'2025'!Z(-29)S(-3))	201
+Formula2	D30	=IF(1,2024!A1,0)	=IF(1,'2024'!A1,0)	=WENN(1;'2024'!A1;0)	=IF(1,'2024'!R[-29]C[-3],0)	=WENN(1;'2024'!Z(-29)S(-3);0)	100
+Formula2	D30	=SUM(2024:2025!A1)	=SUM('2024:2025'!A1)	=SUMME('2024:2025'!A1)	=SUM('2024:2025'!R[-29]C[-3])	=SUMME('2024:2025'!Z(-29)S(-3))	201
+Formula2	D30	=SUM(2025:2024!A1)	=SUM('2024:2025'!A1)	=SUMME('2024:2025'!A1)	=SUM('2024:2025'!R[-29]C[-3])	=SUMME('2024:2025'!Z(-29)S(-3))	201
+Formula2	D30	=SUM(2024:End!A1)	=SUM('2024:End'!A1)	=SUMME('2024:End'!A1)	=SUM('2024:End'!R[-29]C[-3])	=SUMME('2024:End'!Z(-29)S(-3))	2925
+Formula2	D30	=SUM(End:2024!A1)	=SUM(End:'2024'!A1)	=SUMME(End:'2024'!A1)	=SUM(End:'2024'!R[-29]C[-3])	=SUMME(End:'2024'!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(2024:Data!A1)	=SUM('Data:2024'!A1)	=SUMME('Data:2024'!A1)	=SUM('Data:2024'!R[-29]C[-3])	=SUMME('Data:2024'!Z(-29)S(-3))	101
+Formula2	D30	=SUM(Data:2024!A1)	=SUM(Data:'2024'!A1)	=SUMME(Data:'2024'!A1)	=SUM(Data:'2024'!R[-29]C[-3])	=SUMME(Data:'2024'!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(Data:1Two!A1)	=SUM(Data:'1Two'!A1)	=SUMME(Data:'1Two'!A1)	=SUM(Data:'1Two'!R[-29]C[-3])	=SUMME(Data:'1Two'!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(1Two:End!A1)	=SUM('1Two:End'!A1)	=SUMME('1Two:End'!A1)	=SUM('1Two:End'!R[-29]C[-3])	=SUMME('1Two:End'!Z(-29)S(-3))	972
+Formula2	D30	=SUM(1Two:0x!A1)	=SUM('1Two:0x'!A1)	=SUMME('1Two:0x'!A1)	=SUM('1Two:0x'!R[-29]C[-3])	=SUMME('1Two:0x'!Z(-29)S(-3))	478
+Formula2	D30	=SUM(1:0x!A1)	=SUM('0x:1'!A1)	=SUMME('0x:1'!A1)	=SUM('0x:1'!R[-29]C[-3])	=SUMME('0x:1'!Z(-29)S(-3))	243
+Formula2	D30	=SUM(1:5!A1)	=SUM('1:5'!A1)	=SUMME('1:5'!A1)	=SUM('1:5'!R[-29]C[-3])	=SUMME('1:5'!Z(-29)S(-3))	245
+Formula2	D30	=SUM(1:2024!A1)	=SUM('2024:1'!A1)	=SUMME('2024:1'!A1)	=SUM('2024:1'!R[-29]C[-3])	=SUMME('2024:1'!Z(-29)S(-3))	2553
+Formula2	D30	=SUM(1.5:1E5!A1)	=SUM('1.5:1E5'!A1)	=SUMME('1.5:1E5'!A1)	=SUM('1.5:1E5'!R[-29]C[-3])	=SUMME('1.5:1E5'!Z(-29)S(-3))	239
+Formula2	D30	=SUM(2024:1Two!A1)	=SUM('2024:1Two'!'A1')	=SUMME('2024:1Two'!'A1')	=SUM('2024:1Two'!A1)	=SUMME('2024:1Two'!A1)	#NAME?
+Formula2	D30	=SUM(2024:1.5!A1)	=SUM('2024:1.5'!'A1')	=SUMME('2024:1.5'!'A1')	=SUM('2024:1.5'!A1)	=SUMME('2024:1.5'!A1)	#NAME?
+Formula2	D30	=SUM(2024:1E5!A1)	=SUM('2024:1E5'!'A1')	=SUMME('2024:1E5'!'A1')	=SUM('2024:1E5'!A1)	=SUMME('2024:1E5'!A1)	#NAME?
+Formula2	D30	=SUM(2024:0x!A1)	=SUM('2024:0x'!A1)	=SUMME('2024:0x'!A1)	=SUM('2024:0x'!R[-29]C[-3])	=SUMME('2024:0x'!Z(-29)S(-3))	2431
+Formula2	D30	=SUM(2024:R!A1)	=SUM('2024:R'!A1)	=SUMME('2024:R'!A1)	=SUM('2024:R'!R[-29]C[-3])	=SUMME('2024:R'!Z(-29)S(-3))	303
+Formula2	D30	=SUM(2024:R1C1!A1)	=SUM('2024:R1C1'!A1)	=SUMME('2024:R1C1'!A1)	=SUM('2024:R1C1'!R[-29]C[-3])	=SUMME('2024:R1C1'!Z(-29)S(-3))	828
+Formula2	D30	=SUM(2024:Z1S1!A1)	=SUM('2024:Z1S1'!A1)	=SUMME('2024:Z1S1'!A1)	=SUM('2024:Z1S1'!R[-29]C[-3])	=SUMME('2024:Z1S1'!Z(-29)S(-3))	1605
+Formula2	D30	=SUM(2024:TRUE!A1)	=SUM('2024:TRUE'!A1)	=SUMME('2024:TRUE'!A1)	=SUM('2024:TRUE'!R[-29]C[-3])	=SUMME('2024:TRUE'!Z(-29)S(-3))	1836
+Formula2	D30	=SUM(2024:WAHR!A1)	=SUM('2024:WAHR'!A1)	=SUMME('2024:WAHR'!A1)	=SUM('2024:WAHR'!R[-29]C[-3])	=SUMME('2024:WAHR'!Z(-29)S(-3))	1953
+Formula2	D30	=SUM(2024:A1!A1)	=SUM('2024:A1'!A1)	=SUMME('2024:A1'!A1)	=SUM('2024:A1'!R[-29]C[-3])	=SUMME('2024:A1'!Z(-29)S(-3))	2800
+Formula2	D30	=SUM(2024 :2025!A1)	refused
+Formula2	D30	=SUM(2024: 2025!A1)	refused
+Formula2	D30	=SUM(2024:2025!A1:A2)	=SUM('2024:2025'!A1:A2)	=SUMME('2024:2025'!A1:A2)	=SUM('2024:2025'!R[-29]C[-3]:R[-28]C[-3])	=SUMME('2024:2025'!Z(-29)S(-3):Z(-28)S(-3))	602
+Formula2	D30	=SUM('2024':2025!A1)	=SUM('2024':'2025'!A1)	=SUMME('2024':'2025'!A1)	=SUM('2024':'2025'!R[-29]C[-3])	=SUMME('2024':'2025'!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(2024:'2025'!A1)	refused
+Formula2	D30	=SUM(1 2!A1)	refused
+Formula2	D30	={1,2024}	={1,2024}	={1.2024}	={1,2024}	={1.2024}	1
+Formula2	D30	=2024!R1C1	='2024'!$A$1	='2024'!$A$1	='2024'!R1C1	='2024'!Z1S1	100
+Formula2	D30	=2024!Z1S1	='2024'!Z1S1	='2024'!'Z1S1'	='2024'!Z1S1	='2024'!'Z1S1'	#NAME?
+Formula2	D30	=SUM(2024:1Two!R1C1)	=SUM('2024:1Two'!$A$1)	=SUMME('2024:1Two'!$A$1)	=SUM('2024:1Two'!R1C1)	=SUMME('2024:1Two'!Z1S1)	2071
+Formula2	D30	=SUM(2024:1Two!Z1S1)	=SUM('2024:1Two'!Z1S1)	=SUMME('2024:1Two'!'Z1S1')	=SUM('2024:1Two'!Z1S1)	=SUMME('2024:1Two'!'Z1S1')	#NAME?
+Formula2	D30	=Data! A1	=Data!A1	=Data!A1	=Data!R[-29]C[-3]	=Data!Z(-29)S(-3)	1
+Formula2	D30	='Data'! A1	=Data!A1	=Data!A1	=Data!R[-29]C[-3]	=Data!Z(-29)S(-3)	1
+Formula2	D30	=Data:Two!A1	=Data:Two!A1	=Data:Two!A1	=Data:Two!R[-29]C[-3]	=Data:Two!Z(-29)S(-3)	#REF!
+Formula2	D30	=SUM(Data :Two!A1)	=SUM(Data :Two!A1)	=SUMME(Data :Two!A1)	=SUM(Data :Two!R[-29]C[-3])	=SUMME(Data :Two!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(Data: Two!A1)	=SUM(Data: Two!A1)	=SUMME(Data: Two!A1)	=SUM(Data: Two!R[-29]C[-3])	=SUMME(Data: Two!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(Data:Foo!A1)	=SUM(Data:Foo!A1)	=SUMME(Data:Foo!A1)	=SUM(Data:Foo!R[-29]C[-3])	=SUMME(Data:Foo!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(Foo:Data!A1)	=SUM(Foo:Data!A1)	=SUMME(Foo:Data!A1)	=SUM(Foo:Data!R[-29]C[-3])	=SUMME(Foo:Data!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM(Foo:Bar!A1)	=SUM(Foo:Bar!A1)	=SUMME(Foo:Bar!A1)	=SUM(Foo:Bar!R[-29]C[-3])	=SUMME(Foo:Bar!Z(-29)S(-3))	#NAME?
+Formula2	D30	=SUM('Foo:Bar'!A1)	=SUM('Foo:[Bar]Bar'!A1)	=SUMME('Foo:[Bar]Bar'!A1)	=SUM('Foo:[Bar]Bar'!R[-29]C[-3])	=SUMME('Foo:[Bar]Bar'!Z(-29)S(-3))	#REF!
+Formula2	D30	=Foo!A1	=Foo!A1	=Foo!A1	=Foo!R[-29]C[-3]	=Foo!Z(-29)S(-3)	#REF!
+Formula2	D30	=Z!foo	=Z!foo	='Z'!foo	=Z!foo	='Z'!foo	#NAME?
+Formula2	D30	=Z!foo(1)	=Z!foo(1)	='Z'!foo(1)	=Z!foo(1)	='Z'!foo(1)	#NAME?
+Formula2	D30	=A1!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
+Formula2	D30	=A1!foo(1)	='A1'!foo(1)	='A1'!foo(1)	=A1!foo(1)	=A1!foo(1)	#NAME?
+Formula2	D30	=TRUE!foo	refused
+Formula2	D30	=WAHR!foo	=WAHR!foo	='WAHR'!foo	=WAHR!foo	='WAHR'!foo	#NAME?
+Formula2	D30	=TRUE!foo(1)	refused
+Formula2	D30	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	#NAME?
+Formula2	D30	='TRUE'!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	#NAME?
+Formula2	D30	='A1'!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
+# In German.
+Formula2Local	D30	=R!A1	refused
+Formula2Local	D30	=C!A1	refused
+Formula2Local	D30	=RC!A1	refused
+Formula2Local	D30	=R1!A1	refused
+Formula2Local	D30	=C1!A1	refused
+Formula2Local	D30	=R1C1!A1	refused
+Formula2Local	D30	=R1x!A1	refused
+Formula2Local	D30	=RCx!A1	=RCx!A1	=RCx!A1	=RCx!R[-29]C[-3]	=RCx!Z(-29)S(-3)	109
+Formula2Local	D30	=Z!A1	=Z!A1	='Z'!A1	=Z!R[-29]C[-3]	='Z'!Z(-29)S(-3)	110
+Formula2Local	D30	=S!A1	=S!A1	='S'!A1	=S!R[-29]C[-3]	='S'!Z(-29)S(-3)	111
+Formula2Local	D30	=ZS!A1	=ZS!A1	='ZS'!A1	=ZS!R[-29]C[-3]	='ZS'!Z(-29)S(-3)	112
+Formula2Local	D30	=Z1!A1	='Z1'!A1	='Z1'!A1	=Z1!R[-29]C[-3]	='Z1'!Z(-29)S(-3)	113
+Formula2Local	D30	=Z1S1!A1	=Z1S1!A1	='Z1S1'!A1	=Z1S1!R[-29]C[-3]	='Z1S1'!Z(-29)S(-3)	114
+Formula2Local	D30	=Z1x!A1	refused
+Formula2Local	D30	=A1!A1	='A1'!A1	='A1'!A1	=A1!R[-29]C[-3]	=A1!Z(-29)S(-3)	124
+Formula2Local	D30	=Two!A1	=Two!A1	=Two!A1	=Two!R[-29]C[-3]	=Two!Z(-29)S(-3)	0
+Formula2Local	D30	=TRUE!A1	='TRUE'!A1	=TRUE!A1	='TRUE'!R[-29]C[-3]	=TRUE!Z(-29)S(-3)	116
+Formula2Local	D30	=WAHR!A1	refused
+Formula2Local	D30	=SUMME(Data:R!A1)	=SUM('Data:R'!A1)	=SUMME('Data:R'!A1)	=SUM('Data:R'!R[-29]C[-3])	=SUMME('Data:R'!Z(-29)S(-3))	304
+Formula2Local	D30	=SUMME(Data:C!A1)	=SUM('Data:C'!A1)	=SUMME('Data:C'!A1)	=SUM('Data:C'!R[-29]C[-3])	=SUMME('Data:C'!Z(-29)S(-3))	407
+Formula2Local	D30	=SUMME(Data:RC!A1)	=SUM('Data:RC'!A1)	=SUMME('Data:RC'!A1)	=SUM('Data:RC'!R[-29]C[-3])	=SUMME('Data:RC'!Z(-29)S(-3))	511
+Formula2Local	D30	=SUMME(Data:R1!A1)	=SUM('Data:R1'!A1)	=SUMME('Data:R1'!A1)	=SUM('Data:R1'!R[-29]C[-3])	=SUMME('Data:R1'!Z(-29)S(-3))	616
+Formula2Local	D30	=SUMME(Data:C1!A1)	=SUM('Data:C1'!A1)	=SUMME('Data:C1'!A1)	=SUM('Data:C1'!R[-29]C[-3])	=SUMME('Data:C1'!Z(-29)S(-3))	722
+Formula2Local	D30	=SUMME(Data:R1C1!A1)	=SUM('Data:R1C1'!A1)	=SUMME('Data:R1C1'!A1)	=SUM('Data:R1C1'!R[-29]C[-3])	=SUMME('Data:R1C1'!Z(-29)S(-3))	829
+Formula2Local	D30	=SUMME(Data:R1x!A1)	=SUM('Data:R1x'!A1)	=SUMME('Data:R1x'!A1)	=SUM('Data:R1x'!R[-29]C[-3])	=SUMME('Data:R1x'!Z(-29)S(-3))	937
+Formula2Local	D30	=SUMME(Data:RCx!A1)	=SUM(Data:RCx!A1)	=SUMME(Data:RCx!A1)	=SUM(Data:RCx!R[-29]C[-3])	=SUMME(Data:RCx!Z(-29)S(-3))	1046
+Formula2Local	D30	=SUMME(Data:Z!A1)	=SUM(Data:Z!A1)	=SUMME('Data:Z'!A1)	=SUM(Data:Z!R[-29]C[-3])	=SUMME('Data:Z'!Z(-29)S(-3))	1156
+Formula2Local	D30	=SUMME(Data:S!A1)	=SUM(Data:S!A1)	=SUMME('Data:S'!A1)	=SUM(Data:S!R[-29]C[-3])	=SUMME('Data:S'!Z(-29)S(-3))	1267
+Formula2Local	D30	=SUMME(Data:ZS!A1)	=SUM(Data:ZS!A1)	=SUMME('Data:ZS'!A1)	=SUM(Data:ZS!R[-29]C[-3])	=SUMME('Data:ZS'!Z(-29)S(-3))	1379
+Formula2Local	D30	=SUMME(Data:Z1!A1)	=SUM('Data:Z1'!A1)	=SUMME('Data:Z1'!A1)	=SUM(Data:Z1!R[-29]C[-3])	=SUMME('Data:Z1'!Z(-29)S(-3))	1492
+Formula2Local	D30	=SUMME(Data:Z1S1!A1)	=SUM(Data:Z1S1!A1)	=SUMME('Data:Z1S1'!A1)	=SUM(Data:Z1S1!R[-29]C[-3])	=SUMME('Data:Z1S1'!Z(-29)S(-3))	1606
+Formula2Local	D30	=SUMME(Data:Z1x!A1)	=SUM(Data:Z1x!A1)	=SUMME('Data:Z1x'!A1)	=SUM(Data:Z1x!R[-29]C[-3])	=SUMME('Data:Z1x'!Z(-29)S(-3))	1721
+Formula2Local	D30	=SUMME(Data:A1!A1)	=SUM('Data:A1'!A1)	=SUMME('Data:A1'!A1)	=SUM(Data:A1!R[-29]C[-3])	=SUMME(Data:A1!Z(-29)S(-3))	2801
+Formula2Local	D30	=SUMME(Data:Two!A1)	=SUM(Data:Two!A1)	=SUMME(Data:Two!A1)	=SUM(Data:Two!R[-29]C[-3])	=SUMME(Data:Two!Z(-29)S(-3))	1
+Formula2Local	D30	=SUMME(Data:TRUE!A1)	=SUM('Data:TRUE'!A1)	=SUMME(Data:TRUE!A1)	=SUM('Data:TRUE'!R[-29]C[-3])	=SUMME(Data:TRUE!Z(-29)S(-3))	1837
+Formula2Local	D30	=SUMME(Data:WAHR!A1)	=SUM(Data:WAHR!A1)	=SUMME('Data:WAHR'!A1)	=SUM(Data:WAHR!R[-29]C[-3])	=SUMME('Data:WAHR'!Z(-29)S(-3))	1954
+Formula2Local	D30	=SUMME(R:End!A1)	refused
+Formula2Local	D30	=SUMME(C:End!A1)	refused
+Formula2Local	D30	=SUMME(RC:End!A1)	refused
+Formula2Local	D30	=SUMME(R1:End!A1)	=SUM(R1:End!A1)	=SUMME(R1:End!A1)	=SUM(R[-29]C[14]:End!R[-29]C[-3])	=SUMME(Z(-29)S(14):End!Z(-29)S(-3))	#VALUE!
+Formula2Local	D30	=SUMME(C1:End!A1)	=SUM(C1:End!A1)	=SUMME(C1:End!A1)	=SUM(R[-29]C[-1]:End!R[-29]C[-3])	=SUMME(Z(-29)S(-1):End!Z(-29)S(-3))	#VALUE!
+Formula2Local	D30	=SUMME(R1C1:End!A1)	refused
+Formula2Local	D30	=SUMME(R1x:End!A1)	refused
+Formula2Local	D30	=SUMME(RCx:End!A1)	=SUM(RCx:End!A1)	=SUMME(RCx:End!A1)	=SUM(RCx:End!R[-29]C[-3])	=SUMME(RCx:End!Z(-29)S(-3))	1989
+Formula2Local	D30	=SUMME(Z:End!A1)	=SUM(Z:End!A1)	=SUMME('Z:End'!A1)	=SUM(Z:End!R[-29]C[-3])	=SUMME('Z:End'!Z(-29)S(-3))	1880
+Formula2Local	D30	=SUMME(S:End!A1)	=SUM(S:End!A1)	=SUMME('S:End'!A1)	=SUM(S:End!R[-29]C[-3])	=SUMME('S:End'!Z(-29)S(-3))	1770
+Formula2Local	D30	=SUMME(ZS:End!A1)	=SUM(ZS:End!A1)	=SUMME('ZS:End'!A1)	=SUM(ZS:End!R[-29]C[-3])	=SUMME('ZS:End'!Z(-29)S(-3))	1659
+Formula2Local	D30	=SUMME(Z1:End!A1)	=SUM(Z1:End!A1)	=SUMME(Z1:End!A1)	=SUM(R[-29]C[22]:End!R[-29]C[-3])	=SUMME(Z(-29)S(22):End!Z(-29)S(-3))	#VALUE!
+Formula2Local	D30	=SUMME(Z1S1:End!A1)	=SUM(Z1S1:End!A1)	=SUMME('Z1S1:End'!A1)	=SUM(Z1S1:End!R[-29]C[-3])	=SUMME('Z1S1:End'!Z(-29)S(-3))	1434
+Formula2Local	D30	=SUMME(Z1x:End!A1)	refused
+Formula2Local	D30	=SUMME(A1:End!A1)	=SUM(A1:End!A1)	=SUMME(A1:End!A1)	=SUM(R[-29]C[-3]:End!R[-29]C[-3])	=SUMME(Z(-29)S(-3):End!Z(-29)S(-3))	#VALUE!
+Formula2Local	D30	=SUMME(Two:End!A1)	=SUM(Two:End!A1)	=SUMME(Two:End!A1)	=SUM(Two:End!R[-29]C[-3])	=SUMME(Two:End!Z(-29)S(-3))	2925
+Formula2Local	D30	=SUMME(TRUE:End!A1)	=SUM('TRUE:End'!A1)	=SUMME(TRUE:End!A1)	=SUM('TRUE:End'!R[-29]C[-3])	=SUMME(TRUE:End!Z(-29)S(-3))	1205
+Formula2Local	D30	=SUMME(WAHR:End!A1)	refused
+Formula2Local	D30	=2024!A1	='2024'!A1	='2024'!A1	='2024'!R[-29]C[-3]	='2024'!Z(-29)S(-3)	100
+Formula2Local	D30	=2024:2025!A1	='2024:2025'!A1	='2024:2025'!A1	='2024:2025'!R[-29]C[-3]	='2024:2025'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=1Two!A1	='1Two'!A1	='1Two'!A1	='1Two'!R[-29]C[-3]	='1Two'!Z(-29)S(-3)	118
+Formula2Local	D30	=1.5!A1	='1.5'!A1	='1.5'!A1	='1.5'!R[-29]C[-3]	='1.5'!Z(-29)S(-3)	119
+Formula2Local	D30	=1E5!A1	='1E5'!A1	='1E5'!A1	='1E5'!R[-29]C[-3]	='1E5'!Z(-29)S(-3)	120
+Formula2Local	D30	=1e5!A1	='1E5'!A1	='1E5'!A1	='1E5'!R[-29]C[-3]	='1E5'!Z(-29)S(-3)	120
+Formula2Local	D30	=0x!A1	='0x'!A1	='0x'!A1	='0x'!R[-29]C[-3]	='0x'!Z(-29)S(-3)	121
+Formula2Local	D30	=1!A1	='1'!A1	='1'!A1	='1'!R[-29]C[-3]	='1'!Z(-29)S(-3)	122
+Formula2Local	D30	=01!A1	='01'!A1	='01'!A1	='01'!R[-29]C[-3]	='01'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=1.!A1	='1.'!A1	='1.'!A1	='1.'!R[-29]C[-3]	='1.'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=1_a!A1	='1_a'!A1	='1_a'!A1	='1_a'!R[-29]C[-3]	='1_a'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=1?a!A1	refused
+Formula2Local	D30	=.5!A1	refused
+Formula2Local	D30	=1048577!A1	='1048577'!A1	='1048577'!A1	='1048577'!R[-29]C[-3]	='1048577'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=2026!A1	='2026'!A1	='2026'!A1	='2026'!R[-29]C[-3]	='2026'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=2024! A1	='2024'!A1	='2024'!A1	='2024'!R[-29]C[-3]	='2024'!Z(-29)S(-3)	100
+Formula2Local	D30	=2024 !A1	refused
+Formula2Local	D30	=2024!	refused
+Formula2Local	D30	=2024!#BEZUG!	='2024'!#REF!	='2024'!#BEZUG!	='2024'!#REF!	='2024'!#BEZUG!	#REF!
+Formula2Local	D30	=2024!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	1
+Formula2Local	D30	=2024!foo	='2024'!foo	='2024'!foo	='2024'!foo	='2024'!foo	#NAME?
+Formula2Local	D30	=2024!$A1	='2024'!$A1	='2024'!$A1	='2024'!R[-29]C1	='2024'!Z(-29)S1	100
+Formula2Local	D30	=2024!A1:A2	='2024'!A1:A2	='2024'!A1:A2	='2024'!R[-29]C[-3]:R[-28]C[-3]	='2024'!Z(-29)S(-3):Z(-28)S(-3)	100
+Formula2Local	D30	=2024!A1:2024!A2	='2024'!A1:'2024'!A2	='2024'!A1:'2024'!A2	='2024'!R[-29]C[-3]:'2024'!R[-28]C[-3]	='2024'!Z(-29)S(-3):'2024'!Z(-28)S(-3)	100
+Formula2Local	D30	=2024!A1:2025!A1	='2024'!A1:'2025'!A1	='2024'!A1:'2025'!A1	='2024'!R[-29]C[-3]:'2025'!R[-29]C[-3]	='2024'!Z(-29)S(-3):'2025'!Z(-29)S(-3)	#VALUE!
+Formula2Local	D30	=2024!A1 2025!A1	='2024'!A1 '2025'!A1	='2024'!A1 '2025'!A1	='2024'!R[-29]C[-3] '2025'!R[-29]C[-3]	='2024'!Z(-29)S(-3) '2025'!Z(-29)S(-3)	#VALUE!
+Formula2Local	D30	=2024!A1#	='2024'!A1#	='2024'!A1#	='2024'!R[-29]C[-3]#	='2024'!Z(-29)S(-3)#	#REF!
+Formula2Local	D30	=2024!A1%	='2024'!A1%	='2024'!A1%	='2024'!R[-29]C[-3]%	='2024'!Z(-29)S(-3)%	1
+Formula2Local	D30	=2024!A1&1Two!A1	='2024'!A1&'1Two'!A1	='2024'!A1&'1Two'!A1	='2024'!R[-29]C[-3]&'1Two'!R[-29]C[-3]	='2024'!Z(-29)S(-3)&'1Two'!Z(-29)S(-3)	100118
+Formula2Local	D30	=1+2024!A1+1	=1+'2024'!A1+1	=1+'2024'!A1+1	=1+'2024'!R[-29]C[-3]+1	=1+'2024'!Z(-29)S(-3)+1	102
+Formula2Local	D30	=1-2024!A1	=1-'2024'!A1	=1-'2024'!A1	=1-'2024'!R[-29]C[-3]	=1-'2024'!Z(-29)S(-3)	-99
+Formula2Local	D30	=-2024!A1	refused
+Formula2Local	D30	=+2024!A1	refused
+Formula2Local	D30	=--2024!A1	refused
+Formula2Local	D30	=1--2024!A1	refused
+Formula2Local	D30	=2*-2024!A1	refused
+Formula2Local	D30	=-1Two!A1	refused
+Formula2Local	D30	=-0x!A1	refused
+Formula2Local	D30	=-(2024!A1)	=-('2024'!A1)	=-('2024'!A1)	=-('2024'!R[-29]C[-3])	=-('2024'!Z(-29)S(-3))	-100
+Formula2Local	D30	=-2024:2025!A1	=-'2024:2025'!A1	=-'2024:2025'!A1	=-'2024:2025'!R[-29]C[-3]	=-'2024:2025'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=@2024!A1	=@'2024'!A1	=@'2024'!A1	=@'2024'!R[-29]C[-3]	=@'2024'!Z(-29)S(-3)	100
+Formula2Local	D30	=2024-01!A1	=2024-'01'!A1	=2024-'01'!A1	=2024-'01'!R[-29]C[-3]	=2024-'01'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=1e5+2024!A1	=100000+'2024'!A1	=100000+'2024'!A1	=100000+'2024'!R[-29]C[-3]	=100000+'2024'!Z(-29)S(-3)	100100
+Formula2Local	D30	=SUMME(2024!1:2)	=SUM('2024'!1:2)	=SUMME('2024'!1:2)	=SUM('2024'!R[-29]:R[-28])	=SUMME('2024'!Z(-29):Z(-28))	300
+Formula2Local	D30	=SUMME(2024! 1:2)	=SUM('2024'!1:2)	=SUMME('2024'!1:2)	=SUM('2024'!R[-29]:R[-28])	=SUMME('2024'!Z(-29):Z(-28))	300
+Formula2Local	D30	=SUMME(2024!A:A)	=SUM('2024'!A:A)	=SUMME('2024'!A:A)	=SUM('2024'!C[-3])	=SUMME('2024'!S(-3))	300
+Formula2Local	D30	=SUMME(2024!$A$1:$A$2)	=SUM('2024'!$A$1:$A$2)	=SUMME('2024'!$A$1:$A$2)	=SUM('2024'!R1C1:R2C1)	=SUMME('2024'!Z1S1:Z2S1)	300
+Formula2Local	D30	=SUMME(1;2024!A1)	=SUM(1,'2024'!A1)	=SUMME(1;'2024'!A1)	=SUM(1,'2024'!R[-29]C[-3])	=SUMME(1;'2024'!Z(-29)S(-3))	101
+Formula2Local	D30	=SUMME(1,5;2024!A1)	=SUM(1.5,'2024'!A1)	=SUMME(1,5;'2024'!A1)	=SUM(1.5,'2024'!R[-29]C[-3])	=SUMME(1,5;'2024'!Z(-29)S(-3))	101.5
+Formula2Local	D30	=SUMME(2024!A1;2025!A1)	=SUM('2024'!A1,'2025'!A1)	=SUMME('2024'!A1;'2025'!A1)	=SUM('2024'!R[-29]C[-3],'2025'!R[-29]C[-3])	=SUMME('2024'!Z(-29)S(-3);'2025'!Z(-29)S(-3))	201
+Formula2Local	D30	=WENN(1;2024!A1;0)	=IF(1,'2024'!A1,0)	=WENN(1;'2024'!A1;0)	=IF(1,'2024'!R[-29]C[-3],0)	=WENN(1;'2024'!Z(-29)S(-3);0)	100
+Formula2Local	D30	=SUMME(2024:2025!A1)	=SUM('2024:2025'!A1)	=SUMME('2024:2025'!A1)	=SUM('2024:2025'!R[-29]C[-3])	=SUMME('2024:2025'!Z(-29)S(-3))	201
+Formula2Local	D30	=SUMME(2025:2024!A1)	=SUM('2024:2025'!A1)	=SUMME('2024:2025'!A1)	=SUM('2024:2025'!R[-29]C[-3])	=SUMME('2024:2025'!Z(-29)S(-3))	201
+Formula2Local	D30	=SUMME(2024:End!A1)	=SUM('2024:End'!A1)	=SUMME('2024:End'!A1)	=SUM('2024:End'!R[-29]C[-3])	=SUMME('2024:End'!Z(-29)S(-3))	2925
+Formula2Local	D30	=SUMME(End:2024!A1)	=SUM(End:'2024'!A1)	=SUMME(End:'2024'!A1)	=SUM(End:'2024'!R[-29]C[-3])	=SUMME(End:'2024'!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(2024:Data!A1)	=SUM('Data:2024'!A1)	=SUMME('Data:2024'!A1)	=SUM('Data:2024'!R[-29]C[-3])	=SUMME('Data:2024'!Z(-29)S(-3))	101
+Formula2Local	D30	=SUMME(Data:2024!A1)	=SUM(Data:'2024'!A1)	=SUMME(Data:'2024'!A1)	=SUM(Data:'2024'!R[-29]C[-3])	=SUMME(Data:'2024'!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(Data:1Two!A1)	=SUM(Data:'1Two'!A1)	=SUMME(Data:'1Two'!A1)	=SUM(Data:'1Two'!R[-29]C[-3])	=SUMME(Data:'1Two'!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(1Two:End!A1)	=SUM('1Two:End'!A1)	=SUMME('1Two:End'!A1)	=SUM('1Two:End'!R[-29]C[-3])	=SUMME('1Two:End'!Z(-29)S(-3))	972
+Formula2Local	D30	=SUMME(1Two:0x!A1)	=SUM('1Two:0x'!A1)	=SUMME('1Two:0x'!A1)	=SUM('1Two:0x'!R[-29]C[-3])	=SUMME('1Two:0x'!Z(-29)S(-3))	478
+Formula2Local	D30	=SUMME(1:0x!A1)	=SUM('0x:1'!A1)	=SUMME('0x:1'!A1)	=SUM('0x:1'!R[-29]C[-3])	=SUMME('0x:1'!Z(-29)S(-3))	243
+Formula2Local	D30	=SUMME(1:5!A1)	=SUM('1:5'!A1)	=SUMME('1:5'!A1)	=SUM('1:5'!R[-29]C[-3])	=SUMME('1:5'!Z(-29)S(-3))	245
+Formula2Local	D30	=SUMME(1:2024!A1)	=SUM('2024:1'!A1)	=SUMME('2024:1'!A1)	=SUM('2024:1'!R[-29]C[-3])	=SUMME('2024:1'!Z(-29)S(-3))	2553
+Formula2Local	D30	=SUMME(1.5:1E5!A1)	=SUM('1.5:1E5'!A1)	=SUMME('1.5:1E5'!A1)	=SUM('1.5:1E5'!R[-29]C[-3])	=SUMME('1.5:1E5'!Z(-29)S(-3))	239
+Formula2Local	D30	=SUMME(2024:1Two!A1)	=SUM('2024:1Two'!'A1')	=SUMME('2024:1Two'!'A1')	=SUM('2024:1Two'!A1)	=SUMME('2024:1Two'!A1)	#NAME?
+Formula2Local	D30	=SUMME(2024:1.5!A1)	=SUM('2024:1.5'!'A1')	=SUMME('2024:1.5'!'A1')	=SUM('2024:1.5'!A1)	=SUMME('2024:1.5'!A1)	#NAME?
+Formula2Local	D30	=SUMME(2024:1E5!A1)	=SUM('2024:1E5'!'A1')	=SUMME('2024:1E5'!'A1')	=SUM('2024:1E5'!A1)	=SUMME('2024:1E5'!A1)	#NAME?
+Formula2Local	D30	=SUMME(2024:0x!A1)	=SUM('2024:0x'!A1)	=SUMME('2024:0x'!A1)	=SUM('2024:0x'!R[-29]C[-3])	=SUMME('2024:0x'!Z(-29)S(-3))	2431
+Formula2Local	D30	=SUMME(2024:R!A1)	=SUM('2024:R'!A1)	=SUMME('2024:R'!A1)	=SUM('2024:R'!R[-29]C[-3])	=SUMME('2024:R'!Z(-29)S(-3))	303
+Formula2Local	D30	=SUMME(2024:R1C1!A1)	=SUM('2024:R1C1'!A1)	=SUMME('2024:R1C1'!A1)	=SUM('2024:R1C1'!R[-29]C[-3])	=SUMME('2024:R1C1'!Z(-29)S(-3))	828
+Formula2Local	D30	=SUMME(2024:Z1S1!A1)	=SUM('2024:Z1S1'!A1)	=SUMME('2024:Z1S1'!A1)	=SUM('2024:Z1S1'!R[-29]C[-3])	=SUMME('2024:Z1S1'!Z(-29)S(-3))	1605
+Formula2Local	D30	=SUMME(2024:TRUE!A1)	=SUM('2024:TRUE'!A1)	=SUMME('2024:TRUE'!A1)	=SUM('2024:TRUE'!R[-29]C[-3])	=SUMME('2024:TRUE'!Z(-29)S(-3))	1836
+Formula2Local	D30	=SUMME(2024:WAHR!A1)	=SUM('2024:WAHR'!A1)	=SUMME('2024:WAHR'!A1)	=SUM('2024:WAHR'!R[-29]C[-3])	=SUMME('2024:WAHR'!Z(-29)S(-3))	1953
+Formula2Local	D30	=SUMME(2024:A1!A1)	=SUM('2024:A1'!A1)	=SUMME('2024:A1'!A1)	=SUM('2024:A1'!R[-29]C[-3])	=SUMME('2024:A1'!Z(-29)S(-3))	2800
+Formula2Local	D30	=SUMME(2024 :2025!A1)	refused
+Formula2Local	D30	=SUMME(2024: 2025!A1)	refused
+Formula2Local	D30	=SUMME(2024:2025!A1:A2)	=SUM('2024:2025'!A1:A2)	=SUMME('2024:2025'!A1:A2)	=SUM('2024:2025'!R[-29]C[-3]:R[-28]C[-3])	=SUMME('2024:2025'!Z(-29)S(-3):Z(-28)S(-3))	602
+Formula2Local	D30	=SUMME('2024':2025!A1)	=SUM('2024':'2025'!A1)	=SUMME('2024':'2025'!A1)	=SUM('2024':'2025'!R[-29]C[-3])	=SUMME('2024':'2025'!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(2024:'2025'!A1)	refused
+Formula2Local	D30	=SUMME(1 2!A1)	refused
+Formula2Local	D30	={1.2024}	={1,2024}	={1.2024}	={1,2024}	={1.2024}	1
+Formula2Local	D30	=2024!R1C1	refused
+Formula2Local	D30	=2024!Z1S1	='2024'!$A$1	='2024'!$A$1	='2024'!R1C1	='2024'!Z1S1	100
+Formula2Local	D30	=SUMME(2024:1Two!R1C1)	refused
+Formula2Local	D30	=SUMME(2024:1Two!Z1S1)	=SUM('2024:1Two'!$A$1)	=SUMME('2024:1Two'!$A$1)	=SUM('2024:1Two'!R1C1)	=SUMME('2024:1Two'!Z1S1)	2071
+Formula2Local	D30	=Data! A1	=Data!A1	=Data!A1	=Data!R[-29]C[-3]	=Data!Z(-29)S(-3)	1
+Formula2Local	D30	='Data'! A1	=Data!A1	=Data!A1	=Data!R[-29]C[-3]	=Data!Z(-29)S(-3)	1
+Formula2Local	D30	=Data:Two!A1	=Data:Two!A1	=Data:Two!A1	=Data:Two!R[-29]C[-3]	=Data:Two!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=SUMME(Data :Two!A1)	=SUM(Data :Two!A1)	=SUMME(Data :Two!A1)	=SUM(Data :Two!R[-29]C[-3])	=SUMME(Data :Two!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(Data: Two!A1)	=SUM(Data: Two!A1)	=SUMME(Data: Two!A1)	=SUM(Data: Two!R[-29]C[-3])	=SUMME(Data: Two!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(Data:Foo!A1)	=SUM(Data:Foo!A1)	=SUMME(Data:Foo!A1)	=SUM(Data:Foo!R[-29]C[-3])	=SUMME(Data:Foo!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(Foo:Data!A1)	=SUM(Foo:Data!A1)	=SUMME(Foo:Data!A1)	=SUM(Foo:Data!R[-29]C[-3])	=SUMME(Foo:Data!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME(Foo:Bar!A1)	=SUM(Foo:'Foo:[Bar]Bar'!A1)	=SUMME(Foo:'Foo:[Bar]Bar'!A1)	=SUM(Foo:'Foo:[Bar]Bar'!R[-29]C[-3])	=SUMME(Foo:'Foo:[Bar]Bar'!Z(-29)S(-3))	#NAME?
+Formula2Local	D30	=SUMME('Foo:Bar'!A1)	=SUM('Foo:[Bar]Bar'!A1)	=SUMME('Foo:[Bar]Bar'!A1)	=SUM('Foo:[Bar]Bar'!R[-29]C[-3])	=SUMME('Foo:[Bar]Bar'!Z(-29)S(-3))	#REF!
+Formula2Local	D30	=Foo!A1	=Foo!A1	=Foo!A1	=Foo!R[-29]C[-3]	=Foo!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=Z!foo	=Z!foo	='Z'!foo	=Z!foo	='Z'!foo	#NAME?
+Formula2Local	D30	=Z!foo(1)	=Z!foo(1)	='Z'!foo(1)	=Z!foo(1)	='Z'!foo(1)	#NAME?
+Formula2Local	D30	=A1!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
+Formula2Local	D30	=A1!foo(1)	='A1'!foo(1)	='A1'!foo(1)	=A1!foo(1)	=A1!foo(1)	#NAME?
+Formula2Local	D30	=TRUE!foo	='TRUE'!foo	=TRUE!foo	='TRUE'!foo	=TRUE!foo	#NAME?
+Formula2Local	D30	=WAHR!foo	refused
+Formula2Local	D30	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	#NAME?
+Formula2Local	D30	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	#NAME?
+Formula2Local	D30	='TRUE'!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	#NAME?
+Formula2Local	D30	='A1'!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
+# In English by numbers.
+Formula2R1C1	D30	=R!R1C1	='R'!$A$1	='R'!$A$1	='R'!R1C1	='R'!Z1S1	102
+Formula2R1C1	D30	=C!R1C1	='C'!$A$1	='C'!$A$1	='C'!R1C1	='C'!Z1S1	103
+Formula2R1C1	D30	=RC!R1C1	='RC'!$A$1	='RC'!$A$1	='RC'!R1C1	='RC'!Z1S1	104
+Formula2R1C1	D30	=R1!R1C1	='R1'!$A$1	='R1'!$A$1	='R1'!R1C1	='R1'!Z1S1	105
+Formula2R1C1	D30	=C1!R1C1	='C1'!$A$1	='C1'!$A$1	='C1'!R1C1	='C1'!Z1S1	106
+Formula2R1C1	D30	=R1C1!R1C1	='R1C1'!$A$1	='R1C1'!$A$1	='R1C1'!R1C1	='R1C1'!Z1S1	107
+Formula2R1C1	D30	=R1x!R1C1	refused
+Formula2R1C1	D30	=RCx!R1C1	=RCx!$A$1	=RCx!$A$1	=RCx!R1C1	=RCx!Z1S1	109
+Formula2R1C1	D30	=Z!R1C1	=Z!$A$1	='Z'!$A$1	=Z!R1C1	='Z'!Z1S1	110
+Formula2R1C1	D30	=S!R1C1	=S!$A$1	='S'!$A$1	=S!R1C1	='S'!Z1S1	111
+Formula2R1C1	D30	=ZS!R1C1	=ZS!$A$1	='ZS'!$A$1	=ZS!R1C1	='ZS'!Z1S1	112
+Formula2R1C1	D30	=Z1!R1C1	='Z1'!$A$1	='Z1'!$A$1	=Z1!R1C1	='Z1'!Z1S1	113
+Formula2R1C1	D30	=Z1S1!R1C1	=Z1S1!$A$1	='Z1S1'!$A$1	=Z1S1!R1C1	='Z1S1'!Z1S1	114
+Formula2R1C1	D30	=Z1x!R1C1	=Z1x!$A$1	='Z1x'!$A$1	=Z1x!R1C1	='Z1x'!Z1S1	115
+Formula2R1C1	D30	=A1!R1C1	='A1'!$A$1	='A1'!$A$1	=A1!R1C1	=A1!Z1S1	124
+Formula2R1C1	D30	=Two!R1C1	=Two!$A$1	=Two!$A$1	=Two!R1C1	=Two!Z1S1	0
+Formula2R1C1	D30	=TRUE!R1C1	refused
+Formula2R1C1	D30	=WAHR!R1C1	=WAHR!$A$1	='WAHR'!$A$1	=WAHR!R1C1	='WAHR'!Z1S1	117
+Formula2R1C1	D30	=SUM(Data:R!R1C1)	=SUM('Data:R'!$A$1)	=SUMME('Data:R'!$A$1)	=SUM('Data:R'!R1C1)	=SUMME('Data:R'!Z1S1)	304
+Formula2R1C1	D30	=SUM(Data:C!R1C1)	=SUM('Data:C'!$A$1)	=SUMME('Data:C'!$A$1)	=SUM('Data:C'!R1C1)	=SUMME('Data:C'!Z1S1)	407
+Formula2R1C1	D30	=SUM(Data:RC!R1C1)	=SUM('Data:RC'!$A$1)	=SUMME('Data:RC'!$A$1)	=SUM('Data:RC'!R1C1)	=SUMME('Data:RC'!Z1S1)	511
+Formula2R1C1	D30	=SUM(Data:R1!R1C1)	=SUM('Data:R1'!$A$1)	=SUMME('Data:R1'!$A$1)	=SUM('Data:R1'!R1C1)	=SUMME('Data:R1'!Z1S1)	616
+Formula2R1C1	D30	=SUM(Data:C1!R1C1)	=SUM('Data:C1'!$A$1)	=SUMME('Data:C1'!$A$1)	=SUM('Data:C1'!R1C1)	=SUMME('Data:C1'!Z1S1)	722
+Formula2R1C1	D30	=SUM(Data:R1C1!R1C1)	=SUM('Data:R1C1'!$A$1)	=SUMME('Data:R1C1'!$A$1)	=SUM('Data:R1C1'!R1C1)	=SUMME('Data:R1C1'!Z1S1)	829
+Formula2R1C1	D30	=SUM(Data:R1x!R1C1)	=SUM('Data:R1x'!$A$1)	=SUMME('Data:R1x'!$A$1)	=SUM('Data:R1x'!R1C1)	=SUMME('Data:R1x'!Z1S1)	937
+Formula2R1C1	D30	=SUM(Data:RCx!R1C1)	=SUM(Data:RCx!$A$1)	=SUMME(Data:RCx!$A$1)	=SUM(Data:RCx!R1C1)	=SUMME(Data:RCx!Z1S1)	1046
+Formula2R1C1	D30	=SUM(Data:Z!R1C1)	=SUM(Data:Z!$A$1)	=SUMME('Data:Z'!$A$1)	=SUM(Data:Z!R1C1)	=SUMME('Data:Z'!Z1S1)	1156
+Formula2R1C1	D30	=SUM(Data:S!R1C1)	=SUM(Data:S!$A$1)	=SUMME('Data:S'!$A$1)	=SUM(Data:S!R1C1)	=SUMME('Data:S'!Z1S1)	1267
+Formula2R1C1	D30	=SUM(Data:ZS!R1C1)	=SUM(Data:ZS!$A$1)	=SUMME('Data:ZS'!$A$1)	=SUM(Data:ZS!R1C1)	=SUMME('Data:ZS'!Z1S1)	1379
+Formula2R1C1	D30	=SUM(Data:Z1!R1C1)	=SUM('Data:Z1'!$A$1)	=SUMME('Data:Z1'!$A$1)	=SUM(Data:Z1!R1C1)	=SUMME('Data:Z1'!Z1S1)	1492
+Formula2R1C1	D30	=SUM(Data:Z1S1!R1C1)	=SUM(Data:Z1S1!$A$1)	=SUMME('Data:Z1S1'!$A$1)	=SUM(Data:Z1S1!R1C1)	=SUMME('Data:Z1S1'!Z1S1)	1606
+Formula2R1C1	D30	=SUM(Data:Z1x!R1C1)	=SUM(Data:Z1x!$A$1)	=SUMME('Data:Z1x'!$A$1)	=SUM(Data:Z1x!R1C1)	=SUMME('Data:Z1x'!Z1S1)	1721
+Formula2R1C1	D30	=SUM(Data:A1!R1C1)	=SUM('Data:A1'!$A$1)	=SUMME('Data:A1'!$A$1)	=SUM(Data:A1!R1C1)	=SUMME(Data:A1!Z1S1)	2801
+Formula2R1C1	D30	=SUM(Data:Two!R1C1)	=SUM(Data:Two!$A$1)	=SUMME(Data:Two!$A$1)	=SUM(Data:Two!R1C1)	=SUMME(Data:Two!Z1S1)	1
+Formula2R1C1	D30	=SUM(Data:TRUE!R1C1)	=SUM('Data:TRUE'!$A$1)	=SUMME(Data:TRUE!$A$1)	=SUM('Data:TRUE'!R1C1)	=SUMME(Data:TRUE!Z1S1)	1837
+Formula2R1C1	D30	=SUM(Data:WAHR!R1C1)	=SUM(Data:WAHR!$A$1)	=SUMME('Data:WAHR'!$A$1)	=SUM(Data:WAHR!R1C1)	=SUMME('Data:WAHR'!Z1S1)	1954
+Formula2R1C1	D30	=SUM(R:End!R1C1)	=SUM(30:30:End!$A$1)	=SUMME(30:30:End!$A$1)	=SUM(R:End!R1C1)	=SUMME(Z:End!Z1S1)	#VALUE!
+Formula2R1C1	D30	=SUM(C:End!R1C1)	=SUM(D:D:End!$A$1)	=SUMME(D:D:End!$A$1)	=SUM(C:End!R1C1)	=SUMME(S:End!Z1S1)	#VALUE!
+Formula2R1C1	D30	=SUM(RC:End!R1C1)	=SUM(D30:End!$A$1)	=SUMME(D30:End!$A$1)	=SUM(RC:End!R1C1)	=SUMME(ZS:End!Z1S1)	#VALUE!
+Formula2R1C1	D30	=SUM(R1:End!R1C1)	=SUM($1:$1:End!$A$1)	=SUMME($1:$1:End!$A$1)	=SUM(R1:End!R1C1)	=SUMME(Z1:End!Z1S1)	#VALUE!
+Formula2R1C1	D30	=SUM(C1:End!R1C1)	=SUM($A:$A:End!$A$1)	=SUMME($A:$A:End!$A$1)	=SUM(C1:End!R1C1)	=SUMME(S1:End!Z1S1)	#VALUE!
+Formula2R1C1	D30	=SUM(R1C1:End!R1C1)	=SUM($A$1:End!$A$1)	=SUMME($A$1:End!$A$1)	=SUM(R1C1:End!R1C1)	=SUMME(Z1S1:End!Z1S1)	#VALUE!
+Formula2R1C1	D30	=SUM(R1x:End!R1C1)	refused
+Formula2R1C1	D30	=SUM(RCx:End!R1C1)	=SUM(RCx:End!$A$1)	=SUMME(RCx:End!$A$1)	=SUM(RCx:End!R1C1)	=SUMME(RCx:End!Z1S1)	1989
+Formula2R1C1	D30	=SUM(Z:End!R1C1)	=SUM(Z:End!$A$1)	=SUMME('Z:End'!$A$1)	=SUM(Z:End!R1C1)	=SUMME('Z:End'!Z1S1)	1880
+Formula2R1C1	D30	=SUM(S:End!R1C1)	=SUM(S:End!$A$1)	=SUMME('S:End'!$A$1)	=SUM(S:End!R1C1)	=SUMME('S:End'!Z1S1)	1770
+Formula2R1C1	D30	=SUM(ZS:End!R1C1)	=SUM(ZS:End!$A$1)	=SUMME('ZS:End'!$A$1)	=SUM(ZS:End!R1C1)	=SUMME('ZS:End'!Z1S1)	1659
+Formula2R1C1	D30	=SUM(Z1:End!R1C1)	=SUM('Z1:End'!$A$1)	=SUMME('Z1:End'!$A$1)	=SUM(Z1:End!R1C1)	=SUMME('Z1:End'!Z1S1)	1547
+Formula2R1C1	D30	=SUM(Z1S1:End!R1C1)	=SUM(Z1S1:End!$A$1)	=SUMME('Z1S1:End'!$A$1)	=SUM(Z1S1:End!R1C1)	=SUMME('Z1S1:End'!Z1S1)	1434
+Formula2R1C1	D30	=SUM(Z1x:End!R1C1)	=SUM(Z1x:End!$A$1)	=SUMME('Z1x:End'!$A$1)	=SUM(Z1x:End!R1C1)	=SUMME('Z1x:End'!Z1S1)	1320
+Formula2R1C1	D30	=SUM(A1:End!R1C1)	=SUM('A1:End'!$A$1)	=SUMME('A1:End'!$A$1)	=SUM(A1:End!R1C1)	=SUMME(A1:End!Z1S1)	249
+Formula2R1C1	D30	=SUM(Two:End!R1C1)	=SUM(Two:End!$A$1)	=SUMME(Two:End!$A$1)	=SUM(Two:End!R1C1)	=SUMME(Two:End!Z1S1)	2925
+Formula2R1C1	D30	=SUM(TRUE:End!R1C1)	refused
+Formula2R1C1	D30	=SUM(WAHR:End!R1C1)	=SUM(WAHR:End!$A$1)	=SUMME('WAHR:End'!$A$1)	=SUM(WAHR:End!R1C1)	=SUMME('WAHR:End'!Z1S1)	1089
+Formula2R1C1	D30	=2024!R1C1	='2024'!$A$1	='2024'!$A$1	='2024'!R1C1	='2024'!Z1S1	100
+Formula2R1C1	D30	=2024:2025!R1C1	='2024:2025'!$A$1	='2024:2025'!$A$1	='2024:2025'!R1C1	='2024:2025'!Z1S1	#REF!
+Formula2R1C1	D30	=1Two!R1C1	='1Two'!$A$1	='1Two'!$A$1	='1Two'!R1C1	='1Two'!Z1S1	118
+Formula2R1C1	D30	=1.5!R1C1	='1.5'!$A$1	='1.5'!$A$1	='1.5'!R1C1	='1.5'!Z1S1	119
+Formula2R1C1	D30	=1E5!R1C1	='1E5'!$A$1	='1E5'!$A$1	='1E5'!R1C1	='1E5'!Z1S1	120
+Formula2R1C1	D30	=1e5!R1C1	='1E5'!$A$1	='1E5'!$A$1	='1E5'!R1C1	='1E5'!Z1S1	120
+Formula2R1C1	D30	=0x!R1C1	='0x'!$A$1	='0x'!$A$1	='0x'!R1C1	='0x'!Z1S1	121
+Formula2R1C1	D30	=1!R1C1	='1'!$A$1	='1'!$A$1	='1'!R1C1	='1'!Z1S1	122
+Formula2R1C1	D30	=01!R1C1	='01'!$A$1	='01'!$A$1	='01'!R1C1	='01'!Z1S1	#REF!
+Formula2R1C1	D30	=1.!R1C1	='1.'!$A$1	='1.'!$A$1	='1.'!R1C1	='1.'!Z1S1	#REF!
+Formula2R1C1	D30	=1_a!R1C1	='1_a'!$A$1	='1_a'!$A$1	='1_a'!R1C1	='1_a'!Z1S1	#REF!
+Formula2R1C1	D30	=1?a!R1C1	refused
+Formula2R1C1	D30	=.5!R1C1	refused
+Formula2R1C1	D30	=1048577!R1C1	='1048577'!$A$1	='1048577'!$A$1	='1048577'!R1C1	='1048577'!Z1S1	#REF!
+Formula2R1C1	D30	=2026!R1C1	='2026'!$A$1	='2026'!$A$1	='2026'!R1C1	='2026'!Z1S1	#REF!
+Formula2R1C1	D30	=2024! A1	='2024'!'A1'	='2024'!'A1'	='2024'!A1	='2024'!A1	#NAME?
+Formula2R1C1	D30	=2024 !R1C1	refused
+Formula2R1C1	D30	=2024!	refused
+Formula2R1C1	D30	=2024!#REF!	='2024'!#REF!	='2024'!#BEZUG!	='2024'!#REF!	='2024'!#BEZUG!	#REF!
+Formula2R1C1	D30	=2024!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	1
+Formula2R1C1	D30	=2024!foo	='2024'!foo	='2024'!foo	='2024'!foo	='2024'!foo	#NAME?
+Formula2R1C1	D30	=2024!RC1	='2024'!$A30	='2024'!$A30	='2024'!RC1	='2024'!ZS1	0
+Formula2R1C1	D30	=2024!R1C1:R2C1	='2024'!$A$1:$A$2	='2024'!$A$1:$A$2	='2024'!R1C1:R2C1	='2024'!Z1S1:Z2S1	100
+Formula2R1C1	D30	=2024!R1C1:2024!R2C1	='2024'!$A$1:'2024'!$A$2	='2024'!$A$1:'2024'!$A$2	='2024'!R1C1:'2024'!R2C1	='2024'!Z1S1:'2024'!Z2S1	100
+Formula2R1C1	D30	=2024!R1C1:2025!R1C1	='2024'!$A$1:'2025'!$A$1	='2024'!$A$1:'2025'!$A$1	='2024'!R1C1:'2025'!R1C1	='2024'!Z1S1:'2025'!Z1S1	#VALUE!
+Formula2R1C1	D30	=2024!R1C1 2025!R1C1	='2024'!$A$1 '2025'!$A$1	='2024'!$A$1 '2025'!$A$1	='2024'!R1C1 '2025'!R1C1	='2024'!Z1S1 '2025'!Z1S1	#VALUE!
+Formula2R1C1	D30	=2024!R1C1#	='2024'!$A$1#	='2024'!$A$1#	='2024'!R1C1#	='2024'!Z1S1#	#REF!
+Formula2R1C1	D30	=2024!R1C1%	='2024'!$A$1%	='2024'!$A$1%	='2024'!R1C1%	='2024'!Z1S1%	1
+Formula2R1C1	D30	=2024!R1C1&1Two!R1C1	='2024'!$A$1&'1Two'!$A$1	='2024'!$A$1&'1Two'!$A$1	='2024'!R1C1&'1Two'!R1C1	='2024'!Z1S1&'1Two'!Z1S1	100118
+Formula2R1C1	D30	=1+2024!R1C1+1	=1+'2024'!$A$1+1	=1+'2024'!$A$1+1	=1+'2024'!R1C1+1	=1+'2024'!Z1S1+1	102
+Formula2R1C1	D30	=1-2024!R1C1	=1-'2024'!$A$1	=1-'2024'!$A$1	=1-'2024'!R1C1	=1-'2024'!Z1S1	-99
+Formula2R1C1	D30	=-2024!R1C1	refused
+Formula2R1C1	D30	=+2024!R1C1	refused
+Formula2R1C1	D30	=--2024!R1C1	refused
+Formula2R1C1	D30	=1--2024!R1C1	refused
+Formula2R1C1	D30	=2*-2024!R1C1	refused
+Formula2R1C1	D30	=-1Two!R1C1	refused
+Formula2R1C1	D30	=-0x!R1C1	refused
+Formula2R1C1	D30	=-(2024!R1C1)	=-('2024'!$A$1)	=-('2024'!$A$1)	=-('2024'!R1C1)	=-('2024'!Z1S1)	-100
+Formula2R1C1	D30	=-2024:2025!R1C1	=-'2024:2025'!$A$1	=-'2024:2025'!$A$1	=-'2024:2025'!R1C1	=-'2024:2025'!Z1S1	#REF!
+Formula2R1C1	D30	=@2024!R1C1	=@'2024'!$A$1	=@'2024'!$A$1	=@'2024'!R1C1	=@'2024'!Z1S1	100
+Formula2R1C1	D30	=2024-01!R1C1	=2024-'01'!$A$1	=2024-'01'!$A$1	=2024-'01'!R1C1	=2024-'01'!Z1S1	#REF!
+Formula2R1C1	D30	=1e5+2024!R1C1	=100000+'2024'!$A$1	=100000+'2024'!$A$1	=100000+'2024'!R1C1	=100000+'2024'!Z1S1	100100
+Formula2R1C1	D30	=SUM(2024!R1:R2)	=SUM('2024'!$1:$2)	=SUMME('2024'!$1:$2)	=SUM('2024'!R1:R2)	=SUMME('2024'!Z1:Z2)	300
+Formula2R1C1	D30	=SUM(2024! R1:R2)	=SUM('2024'!$1:$2)	=SUMME('2024'!$1:$2)	=SUM('2024'!R1:R2)	=SUMME('2024'!Z1:Z2)	300
+Formula2R1C1	D30	=SUM(2024!C1)	=SUM('2024'!$A:$A)	=SUMME('2024'!$A:$A)	=SUM('2024'!C1)	=SUMME('2024'!S1)	300
+Formula2R1C1	D30	=SUM(2024!R1C1:R2C1)	=SUM('2024'!$A$1:$A$2)	=SUMME('2024'!$A$1:$A$2)	=SUM('2024'!R1C1:R2C1)	=SUMME('2024'!Z1S1:Z2S1)	300
+Formula2R1C1	D30	=SUM(1,2024!R1C1)	=SUM(1,'2024'!$A$1)	=SUMME(1;'2024'!$A$1)	=SUM(1,'2024'!R1C1)	=SUMME(1;'2024'!Z1S1)	101
+Formula2R1C1	D30	=SUM(1.5,2024!R1C1)	=SUM(1.5,'2024'!$A$1)	=SUMME(1,5;'2024'!$A$1)	=SUM(1.5,'2024'!R1C1)	=SUMME(1,5;'2024'!Z1S1)	101.5
+Formula2R1C1	D30	=SUM(2024!R1C1,2025!R1C1)	=SUM('2024'!$A$1,'2025'!$A$1)	=SUMME('2024'!$A$1;'2025'!$A$1)	=SUM('2024'!R1C1,'2025'!R1C1)	=SUMME('2024'!Z1S1;'2025'!Z1S1)	201
+Formula2R1C1	D30	=IF(1,2024!R1C1,0)	=IF(1,'2024'!$A$1,0)	=WENN(1;'2024'!$A$1;0)	=IF(1,'2024'!R1C1,0)	=WENN(1;'2024'!Z1S1;0)	100
+Formula2R1C1	D30	=SUM(2024:2025!R1C1)	=SUM('2024:2025'!$A$1)	=SUMME('2024:2025'!$A$1)	=SUM('2024:2025'!R1C1)	=SUMME('2024:2025'!Z1S1)	201
+Formula2R1C1	D30	=SUM(2025:2024!R1C1)	=SUM('2024:2025'!$A$1)	=SUMME('2024:2025'!$A$1)	=SUM('2024:2025'!R1C1)	=SUMME('2024:2025'!Z1S1)	201
+Formula2R1C1	D30	=SUM(2024:End!R1C1)	=SUM('2024:End'!$A$1)	=SUMME('2024:End'!$A$1)	=SUM('2024:End'!R1C1)	=SUMME('2024:End'!Z1S1)	2925
+Formula2R1C1	D30	=SUM(End:2024!R1C1)	=SUM(End:'2024'!$A$1)	=SUMME(End:'2024'!$A$1)	=SUM(End:'2024'!R1C1)	=SUMME(End:'2024'!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(2024:Data!R1C1)	=SUM('Data:2024'!$A$1)	=SUMME('Data:2024'!$A$1)	=SUM('Data:2024'!R1C1)	=SUMME('Data:2024'!Z1S1)	101
+Formula2R1C1	D30	=SUM(Data:2024!R1C1)	=SUM(Data:'2024'!$A$1)	=SUMME(Data:'2024'!$A$1)	=SUM(Data:'2024'!R1C1)	=SUMME(Data:'2024'!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(Data:1Two!R1C1)	=SUM(Data:'1Two'!$A$1)	=SUMME(Data:'1Two'!$A$1)	=SUM(Data:'1Two'!R1C1)	=SUMME(Data:'1Two'!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(1Two:End!R1C1)	=SUM('1Two:End'!$A$1)	=SUMME('1Two:End'!$A$1)	=SUM('1Two:End'!R1C1)	=SUMME('1Two:End'!Z1S1)	972
+Formula2R1C1	D30	=SUM(1Two:0x!R1C1)	=SUM('1Two:0x'!$A$1)	=SUMME('1Two:0x'!$A$1)	=SUM('1Two:0x'!R1C1)	=SUMME('1Two:0x'!Z1S1)	478
+Formula2R1C1	D30	=SUM(1:0x!R1C1)	=SUM('0x:1'!$A$1)	=SUMME('0x:1'!$A$1)	=SUM('0x:1'!R1C1)	=SUMME('0x:1'!Z1S1)	243
+Formula2R1C1	D30	=SUM(1:5!R1C1)	=SUM('1:5'!$A$1)	=SUMME('1:5'!$A$1)	=SUM('1:5'!R1C1)	=SUMME('1:5'!Z1S1)	245
+Formula2R1C1	D30	=SUM(1:2024!R1C1)	=SUM('2024:1'!$A$1)	=SUMME('2024:1'!$A$1)	=SUM('2024:1'!R1C1)	=SUMME('2024:1'!Z1S1)	2553
+Formula2R1C1	D30	=SUM(1.5:1E5!R1C1)	=SUM('1.5:1E5'!$A$1)	=SUMME('1.5:1E5'!$A$1)	=SUM('1.5:1E5'!R1C1)	=SUMME('1.5:1E5'!Z1S1)	239
+Formula2R1C1	D30	=SUM(2024:1Two!R1C1)	=SUM('2024:1Two'!$A$1)	=SUMME('2024:1Two'!$A$1)	=SUM('2024:1Two'!R1C1)	=SUMME('2024:1Two'!Z1S1)	2071
+Formula2R1C1	D30	=SUM(2024:1.5!R1C1)	=SUM('2024:1.5'!$A$1)	=SUMME('2024:1.5'!$A$1)	=SUM('2024:1.5'!R1C1)	=SUMME('2024:1.5'!Z1S1)	2190
+Formula2R1C1	D30	=SUM(2024:1E5!R1C1)	=SUM('2024:1E5'!$A$1)	=SUMME('2024:1E5'!$A$1)	=SUM('2024:1E5'!R1C1)	=SUMME('2024:1E5'!Z1S1)	2310
+Formula2R1C1	D30	=SUM(2024:0x!R1C1)	=SUM('2024:0x'!$A$1)	=SUMME('2024:0x'!$A$1)	=SUM('2024:0x'!R1C1)	=SUMME('2024:0x'!Z1S1)	2431
+Formula2R1C1	D30	=SUM(2024:R!R1C1)	=SUM('2024:R'!$A$1)	=SUMME('2024:R'!$A$1)	=SUM('2024:R'!R1C1)	=SUMME('2024:R'!Z1S1)	303
+Formula2R1C1	D30	=SUM(2024:R1C1!R1C1)	=SUM('2024:R1C1'!$A$1)	=SUMME('2024:R1C1'!$A$1)	=SUM('2024:R1C1'!R1C1)	=SUMME('2024:R1C1'!Z1S1)	828
+Formula2R1C1	D30	=SUM(2024:Z1S1!R1C1)	=SUM('2024:Z1S1'!$A$1)	=SUMME('2024:Z1S1'!$A$1)	=SUM('2024:Z1S1'!R1C1)	=SUMME('2024:Z1S1'!Z1S1)	1605
+Formula2R1C1	D30	=SUM(2024:TRUE!R1C1)	=SUM('2024:TRUE'!$A$1)	=SUMME('2024:TRUE'!$A$1)	=SUM('2024:TRUE'!R1C1)	=SUMME('2024:TRUE'!Z1S1)	1836
+Formula2R1C1	D30	=SUM(2024:WAHR!R1C1)	=SUM('2024:WAHR'!$A$1)	=SUMME('2024:WAHR'!$A$1)	=SUM('2024:WAHR'!R1C1)	=SUMME('2024:WAHR'!Z1S1)	1953
+Formula2R1C1	D30	=SUM(2024:A1!R1C1)	=SUM('2024:A1'!$A$1)	=SUMME('2024:A1'!$A$1)	=SUM('2024:A1'!R1C1)	=SUMME('2024:A1'!Z1S1)	2800
+Formula2R1C1	D30	=SUM(2024 :2025!R1C1)	refused
+Formula2R1C1	D30	=SUM(2024: 2025!R1C1)	refused
+Formula2R1C1	D30	=SUM(2024:2025!R1C1:R2C1)	=SUM('2024:2025'!$A$1:$A$2)	=SUMME('2024:2025'!$A$1:$A$2)	=SUM('2024:2025'!R1C1:R2C1)	=SUMME('2024:2025'!Z1S1:Z2S1)	602
+Formula2R1C1	D30	=SUM('2024':2025!R1C1)	=SUM('2024':'2025'!$A$1)	=SUMME('2024':'2025'!$A$1)	=SUM('2024':'2025'!R1C1)	=SUMME('2024':'2025'!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(2024:'2025'!R1C1)	refused
+Formula2R1C1	D30	=SUM(1 2!R1C1)	refused
+Formula2R1C1	D30	={1,2024}	={1,2024}	={1.2024}	={1,2024}	={1.2024}	1
+Formula2R1C1	D30	=2024!Z1S1	='2024'!Z1S1	='2024'!'Z1S1'	='2024'!Z1S1	='2024'!'Z1S1'	#NAME?
+Formula2R1C1	D30	=SUM(2024:1Two!Z1S1)	=SUM('2024:1Two'!Z1S1)	=SUMME('2024:1Two'!'Z1S1')	=SUM('2024:1Two'!Z1S1)	=SUMME('2024:1Two'!'Z1S1')	#NAME?
+Formula2R1C1	D30	=Data! A1	=Data!'A1'	=Data!'A1'	=Data!A1	=Data!A1	#NAME?
+Formula2R1C1	D30	='Data'! A1	=Data!'A1'	=Data!'A1'	=Data!A1	=Data!A1	#NAME?
+Formula2R1C1	D30	=Data:Two!R1C1	=Data:Two!$A$1	=Data:Two!$A$1	=Data:Two!R1C1	=Data:Two!Z1S1	#REF!
+Formula2R1C1	D30	=SUM(Data :Two!R1C1)	=SUM(Data :Two!$A$1)	=SUMME(Data :Two!$A$1)	=SUM(Data :Two!R1C1)	=SUMME(Data :Two!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(Data: Two!R1C1)	=SUM(Data: Two!$A$1)	=SUMME(Data: Two!$A$1)	=SUM(Data: Two!R1C1)	=SUMME(Data: Two!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(Data:Foo!R1C1)	=SUM(Data:Foo!$A$1)	=SUMME(Data:Foo!$A$1)	=SUM(Data:Foo!R1C1)	=SUMME(Data:Foo!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(Foo:Data!R1C1)	=SUM(Foo:Data!$A$1)	=SUMME(Foo:Data!$A$1)	=SUM(Foo:Data!R1C1)	=SUMME(Foo:Data!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM(Foo:Bar!R1C1)	=SUM(Foo:'Foo:[Bar]Bar'!$A$1)	=SUMME(Foo:'Foo:[Bar]Bar'!$A$1)	=SUM(Foo:'Foo:[Bar]Bar'!R1C1)	=SUMME(Foo:'Foo:[Bar]Bar'!Z1S1)	#NAME?
+Formula2R1C1	D30	=SUM('Foo:Bar'!R1C1)	=SUM('Foo:[Bar]Bar'!$A$1)	=SUMME('Foo:[Bar]Bar'!$A$1)	=SUM('Foo:[Bar]Bar'!R1C1)	=SUMME('Foo:[Bar]Bar'!Z1S1)	#REF!
+Formula2R1C1	D30	=Foo!R1C1	=Foo!$A$1	=Foo!$A$1	=Foo!R1C1	=Foo!Z1S1	#REF!
+Formula2R1C1	D30	=Z!foo	=Z!foo	='Z'!foo	=Z!foo	='Z'!foo	#NAME?
+Formula2R1C1	D30	=Z!foo(1)	=Z!foo(1)	='Z'!foo(1)	=Z!foo(1)	='Z'!foo(1)	#NAME?
+Formula2R1C1	D30	=A1!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
+Formula2R1C1	D30	=A1!foo(1)	='A1'!foo(1)	='A1'!foo(1)	=A1!foo(1)	=A1!foo(1)	#NAME?
+Formula2R1C1	D30	=TRUE!foo	refused
+Formula2R1C1	D30	=WAHR!foo	=WAHR!foo	='WAHR'!foo	=WAHR!foo	='WAHR'!foo	#NAME?
+Formula2R1C1	D30	=TRUE!foo(1)	refused
+Formula2R1C1	D30	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	#NAME?
+Formula2R1C1	D30	='TRUE'!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	#NAME?
+Formula2R1C1	D30	='A1'!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
+# In German by numbers.
+Formula2R1C1Local	D30	=R!Z1S1	refused
+Formula2R1C1Local	D30	=C!Z1S1	refused
+Formula2R1C1Local	D30	=RC!Z1S1	refused
+Formula2R1C1Local	D30	=R1!Z1S1	refused
+Formula2R1C1Local	D30	=C1!Z1S1	refused
+Formula2R1C1Local	D30	=R1C1!Z1S1	refused
+Formula2R1C1Local	D30	=R1x!Z1S1	refused
+Formula2R1C1Local	D30	=RCx!Z1S1	=RCx!$A$1	=RCx!$A$1	=RCx!R1C1	=RCx!Z1S1	109
+Formula2R1C1Local	D30	=Z!Z1S1	=Z!$A$1	='Z'!$A$1	=Z!R1C1	='Z'!Z1S1	110
+Formula2R1C1Local	D30	=S!Z1S1	=S!$A$1	='S'!$A$1	=S!R1C1	='S'!Z1S1	111
+Formula2R1C1Local	D30	=ZS!Z1S1	=ZS!$A$1	='ZS'!$A$1	=ZS!R1C1	='ZS'!Z1S1	112
+Formula2R1C1Local	D30	=Z1!Z1S1	='Z1'!$A$1	='Z1'!$A$1	=Z1!R1C1	='Z1'!Z1S1	113
+Formula2R1C1Local	D30	=Z1S1!Z1S1	=Z1S1!$A$1	='Z1S1'!$A$1	=Z1S1!R1C1	='Z1S1'!Z1S1	114
+Formula2R1C1Local	D30	=Z1x!Z1S1	refused
+Formula2R1C1Local	D30	=A1!Z1S1	='A1'!$A$1	='A1'!$A$1	=A1!R1C1	=A1!Z1S1	124
+Formula2R1C1Local	D30	=Two!Z1S1	=Two!$A$1	=Two!$A$1	=Two!R1C1	=Two!Z1S1	0
+Formula2R1C1Local	D30	=TRUE!Z1S1	='TRUE'!$A$1	=TRUE!$A$1	='TRUE'!R1C1	=TRUE!Z1S1	116
+Formula2R1C1Local	D30	=WAHR!Z1S1	refused
+Formula2R1C1Local	D30	=SUMME(Data:R!Z1S1)	=SUM('Data:R'!$A$1)	=SUMME('Data:R'!$A$1)	=SUM('Data:R'!R1C1)	=SUMME('Data:R'!Z1S1)	304
+Formula2R1C1Local	D30	=SUMME(Data:C!Z1S1)	=SUM('Data:C'!$A$1)	=SUMME('Data:C'!$A$1)	=SUM('Data:C'!R1C1)	=SUMME('Data:C'!Z1S1)	407
+Formula2R1C1Local	D30	=SUMME(Data:RC!Z1S1)	=SUM('Data:RC'!$A$1)	=SUMME('Data:RC'!$A$1)	=SUM('Data:RC'!R1C1)	=SUMME('Data:RC'!Z1S1)	511
+Formula2R1C1Local	D30	=SUMME(Data:R1!Z1S1)	=SUM('Data:R1'!$A$1)	=SUMME('Data:R1'!$A$1)	=SUM('Data:R1'!R1C1)	=SUMME('Data:R1'!Z1S1)	616
+Formula2R1C1Local	D30	=SUMME(Data:C1!Z1S1)	=SUM('Data:C1'!$A$1)	=SUMME('Data:C1'!$A$1)	=SUM('Data:C1'!R1C1)	=SUMME('Data:C1'!Z1S1)	722
+Formula2R1C1Local	D30	=SUMME(Data:R1C1!Z1S1)	=SUM('Data:R1C1'!$A$1)	=SUMME('Data:R1C1'!$A$1)	=SUM('Data:R1C1'!R1C1)	=SUMME('Data:R1C1'!Z1S1)	829
+Formula2R1C1Local	D30	=SUMME(Data:R1x!Z1S1)	=SUM('Data:R1x'!$A$1)	=SUMME('Data:R1x'!$A$1)	=SUM('Data:R1x'!R1C1)	=SUMME('Data:R1x'!Z1S1)	937
+Formula2R1C1Local	D30	=SUMME(Data:RCx!Z1S1)	=SUM(Data:RCx!$A$1)	=SUMME(Data:RCx!$A$1)	=SUM(Data:RCx!R1C1)	=SUMME(Data:RCx!Z1S1)	1046
+Formula2R1C1Local	D30	=SUMME(Data:Z!Z1S1)	=SUM(Data:Z!$A$1)	=SUMME('Data:Z'!$A$1)	=SUM(Data:Z!R1C1)	=SUMME('Data:Z'!Z1S1)	1156
+Formula2R1C1Local	D30	=SUMME(Data:S!Z1S1)	=SUM(Data:S!$A$1)	=SUMME('Data:S'!$A$1)	=SUM(Data:S!R1C1)	=SUMME('Data:S'!Z1S1)	1267
+Formula2R1C1Local	D30	=SUMME(Data:ZS!Z1S1)	=SUM(Data:ZS!$A$1)	=SUMME('Data:ZS'!$A$1)	=SUM(Data:ZS!R1C1)	=SUMME('Data:ZS'!Z1S1)	1379
+Formula2R1C1Local	D30	=SUMME(Data:Z1!Z1S1)	=SUM('Data:Z1'!$A$1)	=SUMME('Data:Z1'!$A$1)	=SUM(Data:Z1!R1C1)	=SUMME('Data:Z1'!Z1S1)	1492
+Formula2R1C1Local	D30	=SUMME(Data:Z1S1!Z1S1)	=SUM(Data:Z1S1!$A$1)	=SUMME('Data:Z1S1'!$A$1)	=SUM(Data:Z1S1!R1C1)	=SUMME('Data:Z1S1'!Z1S1)	1606
+Formula2R1C1Local	D30	=SUMME(Data:Z1x!Z1S1)	=SUM(Data:Z1x!$A$1)	=SUMME('Data:Z1x'!$A$1)	=SUM(Data:Z1x!R1C1)	=SUMME('Data:Z1x'!Z1S1)	1721
+Formula2R1C1Local	D30	=SUMME(Data:A1!Z1S1)	=SUM('Data:A1'!$A$1)	=SUMME('Data:A1'!$A$1)	=SUM(Data:A1!R1C1)	=SUMME(Data:A1!Z1S1)	2801
+Formula2R1C1Local	D30	=SUMME(Data:Two!Z1S1)	=SUM(Data:Two!$A$1)	=SUMME(Data:Two!$A$1)	=SUM(Data:Two!R1C1)	=SUMME(Data:Two!Z1S1)	1
+Formula2R1C1Local	D30	=SUMME(Data:TRUE!Z1S1)	=SUM('Data:TRUE'!$A$1)	=SUMME(Data:TRUE!$A$1)	=SUM('Data:TRUE'!R1C1)	=SUMME(Data:TRUE!Z1S1)	1837
+Formula2R1C1Local	D30	=SUMME(Data:WAHR!Z1S1)	=SUM(Data:WAHR!$A$1)	=SUMME('Data:WAHR'!$A$1)	=SUM(Data:WAHR!R1C1)	=SUMME('Data:WAHR'!Z1S1)	1954
+Formula2R1C1Local	D30	=SUMME(R:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(C:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(RC:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(R1:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(C1:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(R1C1:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(R1x:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(RCx:End!Z1S1)	=SUM(RCx:End!$A$1)	=SUMME(RCx:End!$A$1)	=SUM(RCx:End!R1C1)	=SUMME(RCx:End!Z1S1)	1989
+Formula2R1C1Local	D30	=SUMME(Z:End!Z1S1)	=SUM(30:30:End!$A$1)	=SUMME(30:30:End!$A$1)	=SUM(R:End!R1C1)	=SUMME(Z:End!Z1S1)	#VALUE!
+Formula2R1C1Local	D30	=SUMME(S:End!Z1S1)	=SUM(D:D:End!$A$1)	=SUMME(D:D:End!$A$1)	=SUM(C:End!R1C1)	=SUMME(S:End!Z1S1)	#VALUE!
+Formula2R1C1Local	D30	=SUMME(ZS:End!Z1S1)	=SUM(D30:End!$A$1)	=SUMME(D30:End!$A$1)	=SUM(RC:End!R1C1)	=SUMME(ZS:End!Z1S1)	#VALUE!
+Formula2R1C1Local	D30	=SUMME(Z1:End!Z1S1)	=SUM($1:$1:End!$A$1)	=SUMME($1:$1:End!$A$1)	=SUM(R1:End!R1C1)	=SUMME(Z1:End!Z1S1)	#VALUE!
+Formula2R1C1Local	D30	=SUMME(Z1S1:End!Z1S1)	=SUM($A$1:End!$A$1)	=SUMME($A$1:End!$A$1)	=SUM(R1C1:End!R1C1)	=SUMME(Z1S1:End!Z1S1)	#VALUE!
+Formula2R1C1Local	D30	=SUMME(Z1x:End!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(A1:End!Z1S1)	=SUM('A1:End'!$A$1)	=SUMME('A1:End'!$A$1)	=SUM(A1:End!R1C1)	=SUMME(A1:End!Z1S1)	249
+Formula2R1C1Local	D30	=SUMME(Two:End!Z1S1)	=SUM(Two:End!$A$1)	=SUMME(Two:End!$A$1)	=SUM(Two:End!R1C1)	=SUMME(Two:End!Z1S1)	2925
+Formula2R1C1Local	D30	=SUMME(TRUE:End!Z1S1)	=SUM('TRUE:End'!$A$1)	=SUMME(TRUE:End!$A$1)	=SUM('TRUE:End'!R1C1)	=SUMME(TRUE:End!Z1S1)	1205
+Formula2R1C1Local	D30	=SUMME(WAHR:End!Z1S1)	refused
+Formula2R1C1Local	D30	=2024!Z1S1	='2024'!$A$1	='2024'!$A$1	='2024'!R1C1	='2024'!Z1S1	100
+Formula2R1C1Local	D30	=2024:2025!Z1S1	='2024:2025'!$A$1	='2024:2025'!$A$1	='2024:2025'!R1C1	='2024:2025'!Z1S1	#REF!
+Formula2R1C1Local	D30	=1Two!Z1S1	='1Two'!$A$1	='1Two'!$A$1	='1Two'!R1C1	='1Two'!Z1S1	118
+Formula2R1C1Local	D30	=1.5!Z1S1	='1.5'!$A$1	='1.5'!$A$1	='1.5'!R1C1	='1.5'!Z1S1	119
+Formula2R1C1Local	D30	=1E5!Z1S1	='1E5'!$A$1	='1E5'!$A$1	='1E5'!R1C1	='1E5'!Z1S1	120
+Formula2R1C1Local	D30	=1e5!Z1S1	='1E5'!$A$1	='1E5'!$A$1	='1E5'!R1C1	='1E5'!Z1S1	120
+Formula2R1C1Local	D30	=0x!Z1S1	='0x'!$A$1	='0x'!$A$1	='0x'!R1C1	='0x'!Z1S1	121
+Formula2R1C1Local	D30	=1!Z1S1	='1'!$A$1	='1'!$A$1	='1'!R1C1	='1'!Z1S1	122
+Formula2R1C1Local	D30	=01!Z1S1	='01'!$A$1	='01'!$A$1	='01'!R1C1	='01'!Z1S1	#REF!
+Formula2R1C1Local	D30	=1.!Z1S1	='1.'!$A$1	='1.'!$A$1	='1.'!R1C1	='1.'!Z1S1	#REF!
+Formula2R1C1Local	D30	=1_a!Z1S1	='1_a'!$A$1	='1_a'!$A$1	='1_a'!R1C1	='1_a'!Z1S1	#REF!
+Formula2R1C1Local	D30	=1?a!Z1S1	refused
+Formula2R1C1Local	D30	=.5!Z1S1	refused
+Formula2R1C1Local	D30	=1048577!Z1S1	='1048577'!$A$1	='1048577'!$A$1	='1048577'!R1C1	='1048577'!Z1S1	#REF!
+Formula2R1C1Local	D30	=2026!Z1S1	='2026'!$A$1	='2026'!$A$1	='2026'!R1C1	='2026'!Z1S1	#REF!
+Formula2R1C1Local	D30	=2024! A1	='2024'!'A1'	='2024'!'A1'	='2024'!A1	='2024'!A1	#NAME?
+Formula2R1C1Local	D30	=2024 !Z1S1	refused
+Formula2R1C1Local	D30	=2024!	refused
+Formula2R1C1Local	D30	=2024!#BEZUG!	='2024'!#REF!	='2024'!#BEZUG!	='2024'!#REF!	='2024'!#BEZUG!	#REF!
+Formula2R1C1Local	D30	=2024!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	1
+Formula2R1C1Local	D30	=2024!foo	='2024'!foo	='2024'!foo	='2024'!foo	='2024'!foo	#NAME?
+Formula2R1C1Local	D30	=2024!ZS1	='2024'!$A30	='2024'!$A30	='2024'!RC1	='2024'!ZS1	0
+Formula2R1C1Local	D30	=2024!Z1S1:Z2S1	='2024'!$A$1:$A$2	='2024'!$A$1:$A$2	='2024'!R1C1:R2C1	='2024'!Z1S1:Z2S1	100
+Formula2R1C1Local	D30	=2024!Z1S1:2024!Z2S1	='2024'!$A$1:'2024'!$A$2	='2024'!$A$1:'2024'!$A$2	='2024'!R1C1:'2024'!R2C1	='2024'!Z1S1:'2024'!Z2S1	100
+Formula2R1C1Local	D30	=2024!Z1S1:2025!Z1S1	='2024'!$A$1:'2025'!$A$1	='2024'!$A$1:'2025'!$A$1	='2024'!R1C1:'2025'!R1C1	='2024'!Z1S1:'2025'!Z1S1	#VALUE!
+Formula2R1C1Local	D30	=2024!Z1S1 2025!Z1S1	='2024'!$A$1 '2025'!$A$1	='2024'!$A$1 '2025'!$A$1	='2024'!R1C1 '2025'!R1C1	='2024'!Z1S1 '2025'!Z1S1	#VALUE!
+Formula2R1C1Local	D30	=2024!Z1S1#	='2024'!$A$1#	='2024'!$A$1#	='2024'!R1C1#	='2024'!Z1S1#	#REF!
+Formula2R1C1Local	D30	=2024!Z1S1%	='2024'!$A$1%	='2024'!$A$1%	='2024'!R1C1%	='2024'!Z1S1%	1
+Formula2R1C1Local	D30	=2024!Z1S1&1Two!Z1S1	='2024'!$A$1&'1Two'!$A$1	='2024'!$A$1&'1Two'!$A$1	='2024'!R1C1&'1Two'!R1C1	='2024'!Z1S1&'1Two'!Z1S1	100118
+Formula2R1C1Local	D30	=1+2024!Z1S1+1	=1+'2024'!$A$1+1	=1+'2024'!$A$1+1	=1+'2024'!R1C1+1	=1+'2024'!Z1S1+1	102
+Formula2R1C1Local	D30	=1-2024!Z1S1	=1-'2024'!$A$1	=1-'2024'!$A$1	=1-'2024'!R1C1	=1-'2024'!Z1S1	-99
+Formula2R1C1Local	D30	=-2024!Z1S1	refused
+Formula2R1C1Local	D30	=+2024!Z1S1	refused
+Formula2R1C1Local	D30	=--2024!Z1S1	refused
+Formula2R1C1Local	D30	=1--2024!Z1S1	refused
+Formula2R1C1Local	D30	=2*-2024!Z1S1	refused
+Formula2R1C1Local	D30	=-1Two!Z1S1	refused
+Formula2R1C1Local	D30	=-0x!Z1S1	refused
+Formula2R1C1Local	D30	=-(2024!Z1S1)	=-('2024'!$A$1)	=-('2024'!$A$1)	=-('2024'!R1C1)	=-('2024'!Z1S1)	-100
+Formula2R1C1Local	D30	=-2024:2025!Z1S1	=-'2024:2025'!$A$1	=-'2024:2025'!$A$1	=-'2024:2025'!R1C1	=-'2024:2025'!Z1S1	#REF!
+Formula2R1C1Local	D30	=@2024!Z1S1	=@'2024'!$A$1	=@'2024'!$A$1	=@'2024'!R1C1	=@'2024'!Z1S1	100
+Formula2R1C1Local	D30	=2024-01!Z1S1	=2024-'01'!$A$1	=2024-'01'!$A$1	=2024-'01'!R1C1	=2024-'01'!Z1S1	#REF!
+Formula2R1C1Local	D30	=1e5+2024!Z1S1	=100000+'2024'!$A$1	=100000+'2024'!$A$1	=100000+'2024'!R1C1	=100000+'2024'!Z1S1	100100
+Formula2R1C1Local	D30	=SUMME(2024!Z1:Z2)	=SUM('2024'!$1:$2)	=SUMME('2024'!$1:$2)	=SUM('2024'!R1:R2)	=SUMME('2024'!Z1:Z2)	300
+Formula2R1C1Local	D30	=SUMME(2024! Z1:Z2)	=SUM('2024'!$1:$2)	=SUMME('2024'!$1:$2)	=SUM('2024'!R1:R2)	=SUMME('2024'!Z1:Z2)	300
+Formula2R1C1Local	D30	=SUMME(2024!S1)	=SUM('2024'!$A:$A)	=SUMME('2024'!$A:$A)	=SUM('2024'!C1)	=SUMME('2024'!S1)	300
+Formula2R1C1Local	D30	=SUMME(2024!Z1S1:Z2S1)	=SUM('2024'!$A$1:$A$2)	=SUMME('2024'!$A$1:$A$2)	=SUM('2024'!R1C1:R2C1)	=SUMME('2024'!Z1S1:Z2S1)	300
+Formula2R1C1Local	D30	=SUMME(1;2024!Z1S1)	=SUM(1,'2024'!$A$1)	=SUMME(1;'2024'!$A$1)	=SUM(1,'2024'!R1C1)	=SUMME(1;'2024'!Z1S1)	101
+Formula2R1C1Local	D30	=SUMME(1,5;2024!Z1S1)	=SUM(1.5,'2024'!$A$1)	=SUMME(1,5;'2024'!$A$1)	=SUM(1.5,'2024'!R1C1)	=SUMME(1,5;'2024'!Z1S1)	101.5
+Formula2R1C1Local	D30	=SUMME(2024!Z1S1;2025!Z1S1)	=SUM('2024'!$A$1,'2025'!$A$1)	=SUMME('2024'!$A$1;'2025'!$A$1)	=SUM('2024'!R1C1,'2025'!R1C1)	=SUMME('2024'!Z1S1;'2025'!Z1S1)	201
+Formula2R1C1Local	D30	=WENN(1;2024!Z1S1;0)	=IF(1,'2024'!$A$1,0)	=WENN(1;'2024'!$A$1;0)	=IF(1,'2024'!R1C1,0)	=WENN(1;'2024'!Z1S1;0)	100
+Formula2R1C1Local	D30	=SUMME(2024:2025!Z1S1)	=SUM('2024:2025'!$A$1)	=SUMME('2024:2025'!$A$1)	=SUM('2024:2025'!R1C1)	=SUMME('2024:2025'!Z1S1)	201
+Formula2R1C1Local	D30	=SUMME(2025:2024!Z1S1)	=SUM('2024:2025'!$A$1)	=SUMME('2024:2025'!$A$1)	=SUM('2024:2025'!R1C1)	=SUMME('2024:2025'!Z1S1)	201
+Formula2R1C1Local	D30	=SUMME(2024:End!Z1S1)	=SUM('2024:End'!$A$1)	=SUMME('2024:End'!$A$1)	=SUM('2024:End'!R1C1)	=SUMME('2024:End'!Z1S1)	2925
+Formula2R1C1Local	D30	=SUMME(End:2024!Z1S1)	=SUM(End:'2024'!$A$1)	=SUMME(End:'2024'!$A$1)	=SUM(End:'2024'!R1C1)	=SUMME(End:'2024'!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(2024:Data!Z1S1)	=SUM('Data:2024'!$A$1)	=SUMME('Data:2024'!$A$1)	=SUM('Data:2024'!R1C1)	=SUMME('Data:2024'!Z1S1)	101
+Formula2R1C1Local	D30	=SUMME(Data:2024!Z1S1)	=SUM(Data:'2024'!$A$1)	=SUMME(Data:'2024'!$A$1)	=SUM(Data:'2024'!R1C1)	=SUMME(Data:'2024'!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(Data:1Two!Z1S1)	=SUM(Data:'1Two'!$A$1)	=SUMME(Data:'1Two'!$A$1)	=SUM(Data:'1Two'!R1C1)	=SUMME(Data:'1Two'!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(1Two:End!Z1S1)	=SUM('1Two:End'!$A$1)	=SUMME('1Two:End'!$A$1)	=SUM('1Two:End'!R1C1)	=SUMME('1Two:End'!Z1S1)	972
+Formula2R1C1Local	D30	=SUMME(1Two:0x!Z1S1)	=SUM('1Two:0x'!$A$1)	=SUMME('1Two:0x'!$A$1)	=SUM('1Two:0x'!R1C1)	=SUMME('1Two:0x'!Z1S1)	478
+Formula2R1C1Local	D30	=SUMME(1:0x!Z1S1)	=SUM('0x:1'!$A$1)	=SUMME('0x:1'!$A$1)	=SUM('0x:1'!R1C1)	=SUMME('0x:1'!Z1S1)	243
+Formula2R1C1Local	D30	=SUMME(1:5!Z1S1)	=SUM('1:5'!$A$1)	=SUMME('1:5'!$A$1)	=SUM('1:5'!R1C1)	=SUMME('1:5'!Z1S1)	245
+Formula2R1C1Local	D30	=SUMME(1:2024!Z1S1)	=SUM('2024:1'!$A$1)	=SUMME('2024:1'!$A$1)	=SUM('2024:1'!R1C1)	=SUMME('2024:1'!Z1S1)	2553
+Formula2R1C1Local	D30	=SUMME(1.5:1E5!Z1S1)	=SUM('1.5:1E5'!$A$1)	=SUMME('1.5:1E5'!$A$1)	=SUM('1.5:1E5'!R1C1)	=SUMME('1.5:1E5'!Z1S1)	239
+Formula2R1C1Local	D30	=SUMME(2024:1Two!Z1S1)	=SUM('2024:1Two'!$A$1)	=SUMME('2024:1Two'!$A$1)	=SUM('2024:1Two'!R1C1)	=SUMME('2024:1Two'!Z1S1)	2071
+Formula2R1C1Local	D30	=SUMME(2024:1.5!Z1S1)	=SUM('2024:1.5'!$A$1)	=SUMME('2024:1.5'!$A$1)	=SUM('2024:1.5'!R1C1)	=SUMME('2024:1.5'!Z1S1)	2190
+Formula2R1C1Local	D30	=SUMME(2024:1E5!Z1S1)	=SUM('2024:1E5'!$A$1)	=SUMME('2024:1E5'!$A$1)	=SUM('2024:1E5'!R1C1)	=SUMME('2024:1E5'!Z1S1)	2310
+Formula2R1C1Local	D30	=SUMME(2024:0x!Z1S1)	=SUM('2024:0x'!$A$1)	=SUMME('2024:0x'!$A$1)	=SUM('2024:0x'!R1C1)	=SUMME('2024:0x'!Z1S1)	2431
+Formula2R1C1Local	D30	=SUMME(2024:R!Z1S1)	=SUM('2024:R'!$A$1)	=SUMME('2024:R'!$A$1)	=SUM('2024:R'!R1C1)	=SUMME('2024:R'!Z1S1)	303
+Formula2R1C1Local	D30	=SUMME(2024:R1C1!Z1S1)	=SUM('2024:R1C1'!$A$1)	=SUMME('2024:R1C1'!$A$1)	=SUM('2024:R1C1'!R1C1)	=SUMME('2024:R1C1'!Z1S1)	828
+Formula2R1C1Local	D30	=SUMME(2024:Z1S1!Z1S1)	=SUM('2024:Z1S1'!$A$1)	=SUMME('2024:Z1S1'!$A$1)	=SUM('2024:Z1S1'!R1C1)	=SUMME('2024:Z1S1'!Z1S1)	1605
+Formula2R1C1Local	D30	=SUMME(2024:TRUE!Z1S1)	=SUM('2024:TRUE'!$A$1)	=SUMME('2024:TRUE'!$A$1)	=SUM('2024:TRUE'!R1C1)	=SUMME('2024:TRUE'!Z1S1)	1836
+Formula2R1C1Local	D30	=SUMME(2024:WAHR!Z1S1)	=SUM('2024:WAHR'!$A$1)	=SUMME('2024:WAHR'!$A$1)	=SUM('2024:WAHR'!R1C1)	=SUMME('2024:WAHR'!Z1S1)	1953
+Formula2R1C1Local	D30	=SUMME(2024:A1!Z1S1)	=SUM('2024:A1'!$A$1)	=SUMME('2024:A1'!$A$1)	=SUM('2024:A1'!R1C1)	=SUMME('2024:A1'!Z1S1)	2800
+Formula2R1C1Local	D30	=SUMME(2024 :2025!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(2024: 2025!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(2024:2025!Z1S1:Z2S1)	=SUM('2024:2025'!$A$1:$A$2)	=SUMME('2024:2025'!$A$1:$A$2)	=SUM('2024:2025'!R1C1:R2C1)	=SUMME('2024:2025'!Z1S1:Z2S1)	602
+Formula2R1C1Local	D30	=SUMME('2024':2025!Z1S1)	=SUM('2024':'2025'!$A$1)	=SUMME('2024':'2025'!$A$1)	=SUM('2024':'2025'!R1C1)	=SUMME('2024':'2025'!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(2024:'2025'!Z1S1)	refused
+Formula2R1C1Local	D30	=SUMME(1 2!Z1S1)	refused
+Formula2R1C1Local	D30	={1.2024}	={1,2024}	={1.2024}	={1,2024}	={1.2024}	1
+Formula2R1C1Local	D30	=Data! A1	=Data!'A1'	=Data!'A1'	=Data!A1	=Data!A1	#NAME?
+Formula2R1C1Local	D30	='Data'! A1	=Data!'A1'	=Data!'A1'	=Data!A1	=Data!A1	#NAME?
+Formula2R1C1Local	D30	=Data:Two!Z1S1	=Data:Two!$A$1	=Data:Two!$A$1	=Data:Two!R1C1	=Data:Two!Z1S1	#REF!
+Formula2R1C1Local	D30	=SUMME(Data :Two!Z1S1)	=SUM(Data :Two!$A$1)	=SUMME(Data :Two!$A$1)	=SUM(Data :Two!R1C1)	=SUMME(Data :Two!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(Data: Two!Z1S1)	=SUM(Data: Two!$A$1)	=SUMME(Data: Two!$A$1)	=SUM(Data: Two!R1C1)	=SUMME(Data: Two!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(Data:Foo!Z1S1)	=SUM(Data:Foo!$A$1)	=SUMME(Data:Foo!$A$1)	=SUM(Data:Foo!R1C1)	=SUMME(Data:Foo!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(Foo:Data!Z1S1)	=SUM(Foo:Data!$A$1)	=SUMME(Foo:Data!$A$1)	=SUM(Foo:Data!R1C1)	=SUMME(Foo:Data!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME(Foo:Bar!Z1S1)	=SUM(Foo:'Foo:[Bar]Bar'!$A$1)	=SUMME(Foo:'Foo:[Bar]Bar'!$A$1)	=SUM(Foo:'Foo:[Bar]Bar'!R1C1)	=SUMME(Foo:'Foo:[Bar]Bar'!Z1S1)	#NAME?
+Formula2R1C1Local	D30	=SUMME('Foo:Bar'!Z1S1)	=SUM('Foo:[Bar]Bar'!$A$1)	=SUMME('Foo:[Bar]Bar'!$A$1)	=SUM('Foo:[Bar]Bar'!R1C1)	=SUMME('Foo:[Bar]Bar'!Z1S1)	#REF!
+Formula2R1C1Local	D30	=Foo!Z1S1	=Foo!$A$1	=Foo!$A$1	=Foo!R1C1	=Foo!Z1S1	#REF!
+Formula2R1C1Local	D30	=Z!foo	=Z!foo	='Z'!foo	=Z!foo	='Z'!foo	#NAME?
+Formula2R1C1Local	D30	=Z!foo(1)	=Z!foo(1)	='Z'!foo(1)	=Z!foo(1)	='Z'!foo(1)	#NAME?
+Formula2R1C1Local	D30	=A1!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
+Formula2R1C1Local	D30	=A1!foo(1)	='A1'!foo(1)	='A1'!foo(1)	=A1!foo(1)	=A1!foo(1)	#NAME?
+Formula2R1C1Local	D30	=TRUE!foo	='TRUE'!foo	=TRUE!foo	='TRUE'!foo	=TRUE!foo	#NAME?
+Formula2R1C1Local	D30	=WAHR!foo	refused
+Formula2R1C1Local	D30	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	#NAME?
+Formula2R1C1Local	D30	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	='R'!foo(1)	#NAME?
+Formula2R1C1Local	D30	='TRUE'!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	='TRUE'!foo(1)	=TRUE!foo(1)	#NAME?
+Formula2R1C1Local	D30	='A1'!foo	='A1'!foo	='A1'!foo	=A1!foo	=A1!foo	#NAME?
