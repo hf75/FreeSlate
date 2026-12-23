@@ -7,6 +7,8 @@ namespace FreeSlate.Xlsx.Vba;
 /// <summary>FillFormat: how something is filled.</summary>
 sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, places)
 {
+    static readonly string[] Alignments = ["tl", "t", "tr", "l", "ctr", "r", "bl", "b", "br"];
+
     public static readonly VbaType Described = VbaType.Of<FillObject>("FillFormat", t =>
     {
         t.Property("Visible As MsoTriState", o => o.Tri(p => Fill(p).Visible), (o, value) =>
@@ -110,7 +112,6 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
         t.Inherits(Shared);
     });
 
-    static readonly string[] Alignments = ["tl", "t", "tr", "l", "ctr", "r", "bl", "b", "br"];
 
     static FillFormat Fill(FormatPlace place) => new(place);
 

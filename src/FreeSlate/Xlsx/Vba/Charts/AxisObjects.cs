@@ -311,11 +311,11 @@ sealed class TickLabelsObject(AxisObject axis) : ChartPiece(axis.Holder)
 sealed class ChartLineObject(ChartPiece owner, string type, Func<Chart, ShapeLook> look, Action<Chart> remove) : ChartPiece(owner.Holder)
 {
     public static readonly VbaType Grid = VbaType.Of<ChartLineObject>("Gridlines", t => { DescribePiece(t, Has.Name | Has.Border | Has.Delete | Has.Properties); t.Inherits(Shared); }),
-        HighLow = Lines("HiLoLines"), Drop = Lines("DropLines"),
+        HighLow = LinesOf("HiLoLines"), Drop = LinesOf("DropLines"),
         Series = VbaType.Of<ChartLineObject>("SeriesLines", t => { DescribePiece(t, Has.Name | Has.Border | Has.Delete | Has.Properties); t.Inherits(Shared); }),
         Leader = VbaType.Of<ChartLineObject>("LeaderLines", t => { DescribePiece(t, Has.Border | Has.Delete); t.Inherits(Shared); }), Up = Bars("UpBars"), Down = Bars("DownBars");
 
-    static VbaType Lines(string name) => VbaType.Of<ChartLineObject>(name, t => { DescribePiece(t, Has.Name | Has.Border | Has.Delete); t.Inherits(Shared); });
+    static VbaType LinesOf(string name) => VbaType.Of<ChartLineObject>(name, t => { DescribePiece(t, Has.Name | Has.Border | Has.Delete); t.Inherits(Shared); });
 
     static VbaType Bars(string name) => VbaType.Of<ChartLineObject>(name, t => { DescribePiece(t, Has.Look | Has.Delete | Has.Properties); t.Inherits(Shared); });
 

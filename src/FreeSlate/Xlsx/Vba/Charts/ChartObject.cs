@@ -16,7 +16,7 @@ partial class ChartObject(SheetDrawing drawing) : SheetObject(drawing.Sheet), ID
     {
         Describe(t, "Chart");
         // As an object among cells it has less of a sheet: what only sheets have raises error 1004.
-        Told("Name As String", o => $"{o.Sheet.Name} {ShapeNames.Told(o.Drawing)}");
+        Told("Name As String", o => $"{o.Sheet.Name} {o.Drawing.Name}");
         Told("CodeName As String", _ => "");
         Told("Visible As XlSheetVisibility", o => o.Drawing.Hidden ? 0 : -1);
         foreach (var signature in new[] { "Index As Long", "Next As Object", "Previous As Object", "Tab As Tab", "PrintedCommentPages As Long" })

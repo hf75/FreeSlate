@@ -51,6 +51,10 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         DrawingKind.Shape when drawing.IsTextBox => 17,
         DrawingKind.Shape when drawing.Preset == null => 5,
         DrawingKind.Shape => KindOf(drawing) switch { >= 109 and <= 124 => 2, _ => 1 },
+        DrawingKind.Control => 8,
+        DrawingKind.ActiveX => 12,
+        DrawingKind.Embedded => drawing.Embedded?.IsLinked == true ? 10 : 7,
+        DrawingKind.Ink => 22,
         _ => drawing.IsSmartArt ? 24 : drawing.IsSlicer ? 25 : 1,
     };
 

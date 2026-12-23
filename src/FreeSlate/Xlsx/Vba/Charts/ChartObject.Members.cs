@@ -14,7 +14,7 @@ partial class ChartObject
         t.Method("AutoFormat(Gallery As Long, [Format])", (o, a) => o.Chart.Kind = ChartGroupObject.OfType(a[0].ToInt32()) ?? ChartChoices.KindOf(a[0])?.Kind ?? throw ExcelErrors.MethodFailed("AutoFormat", "Chart"));
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Chart.Kind), (o, value) => o.Chart.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Chart"));
         t.Property("SubType As Long", o => ChartGroupObject.IsPercent(o.Chart.Kind) ? 3 : ChartGroupObject.IsStacked(o.Chart.Kind) ? 2 : 1, (_, _) => throw ExcelErrors.CannotSet("SubType", "Chart"));
-        t.Method("SetSourceData(Source As Range, [PlotBy])", (o, a) => o.Chart.SetData(ChartReferences.Of(a.Object<RangeObject>(0)), ByRows(a, 1)));
+        t.Method("SetSourceData(Source As Range, [PlotBy])", (o, a) => o.Chart.SetData(ChartReferences.Of(a.Range(0)), ByRows(a, 1)));
         t.Property("PlotBy As XlRowCol", o => o.IsByRows ? 1 : 2, (o, value) =>
         {
             var rows = value.ToInt32() switch { 1 => true, 2 => false, _ => throw ExcelErrors.CannotSet("PlotBy", "Chart") };
@@ -199,7 +199,7 @@ partial class ChartObject
     {
         var chart = Chart;
         if (a.Has(0))
-            chart.SetData(ChartReferences.Of(a.Object<RangeObject>(0)), ByRows(a, 3));
+            chart.SetData(ChartReferences.Of(a.Range(0)), ByRows(a, 3));
         if (a.Has(1))
             chart.Kind = ChartGroupObject.OfType(a[1].ToInt32()) ?? ChartChoices.KindOf(a[1])?.Kind ?? throw ExcelErrors.MethodFailed("ChartWizard", "Chart");
         if (a.Has(6))

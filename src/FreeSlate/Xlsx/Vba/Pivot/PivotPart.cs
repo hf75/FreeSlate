@@ -184,7 +184,7 @@ static class PivotPlaces
     static string ByNumbers(string source, Culture culture)
     {
         var at = source.LastIndexOf('!') + 1;
-        return RangeRef.TryParse(source[at..], out var range)
+        return RangeRef.TryParse(source.AsSpan(at), out var range)
             ? source[..at] + string.Create(CultureInfo.InvariantCulture, $"{culture.RowLetter}{range.Row + 1}{culture.ColumnLetter}{range.Column + 1}:{culture.RowLetter}{range.LastRow + 1}{culture.ColumnLetter}{range.LastColumn + 1}") : source;
     }
 

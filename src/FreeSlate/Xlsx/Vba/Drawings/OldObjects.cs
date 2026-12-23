@@ -30,7 +30,7 @@ abstract class OldSet(Worksheet sheet, string kind) : SheetPart(sheet), IDrawn
     }
 
     /// <summary>The texts of the objects that have one, and where the looks of the objects and of their letters are said.</summary>
-    public IReadOnlyList<DrawingText> Texts => [.. Drawings.Where(d => d.Kind == DrawingKind.Shape).Select(d => d.Words)];
+    public IReadOnlyList<DrawingText> Texts => [.. Drawings.Where(d => d.HasWords).Select(d => d.Words)];
 
     public LookPlaces Looks => new(Book, _ => [.. Drawings.Select(ShapeObject.PlaceOf)]);
 
@@ -143,17 +143,14 @@ static partial class OldMembers
             t.Get("Characters([Start], [Length]) As Characters", (o, a) => DrawnCharactersObject.Of(o, o.Book, o.Texts, a));
     }
 
-    /// <summary>OnAction, Formula, Enabled, Copy, and what buttons, boxes and lists have.</summary>
-    public static void DescribeControls<T>(VbaTypeBuilder<T> t, string kind) where T : OldSet
-    {
-    }
-
-    public static string TextOf(SheetDrawing drawing) => drawing.Kind == DrawingKind.Shape ? drawing.Words.Text : "";
+    public static string TextOf(SheetDrawing drawing) => drawing.HasWords ? drawing.Words.Text : drawing.Control?.Text ?? "";
 
     public static void SetText(SheetDrawing drawing, string text)
     {
-        if (drawing.Kind == DrawingKind.Shape)
+        if (drawing.HasWords)
             drawing.Words.Replace(0, drawing.Words.Length, text);
+        else
+            drawing.Control?.Text = text;
     }
 }
 
@@ -235,14 +232,13 @@ sealed class OldObject : OldSet
 
 static partial class OldMembers
 {
-    /// <summary>The type of a control; null for what is none.</summary>
-    public static string? ControlKind(SheetDrawing drawing) => null;
-
     /// <summary>The objects that are none of the shapes of old: charts and embedded files.</summary>
     public static void FindOther(SheetDrawing drawing, ref VbaObject? other)
     {
         if (drawing.Kind == DrawingKind.Chart)
             other = new ChartFrameObject(drawing);
+        else if (EmbeddedObjects.Fits(drawing))
+            other = new OleObject(drawing);
     }
 
     public static void FindSelected(SheetDrawing drawing, ref VbaObject? other)
@@ -332,13 +328,5 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
         var made = Sheet.AddPicture(picture, left, top);
         made.LinkTo(ExcelApplication.PathOf(a, a[0].ToText()));
         return OldObject.Of(Sheet.Renumber(made));
-    }
-}
-
-static partial class OldMembers
-{
-    /// <summary>Add of the kinds of controls.</summary>
-    public static void DescribeAdding(VbaTypeBuilder<OldObjects> t, string kind)
-    {
     }
 }

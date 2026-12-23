@@ -8,6 +8,12 @@ static partial class ExcelLibrary
 {
     static partial void AddDrawings(VbaLibrary l)
     {
+        l.Add(ControlFormatObject.Described);
+        l.Add(OleFormatObject.Described);
+        l.Add(LinkFormatObject.Described);
+        l.Add(ShapeLinkObject.Described);
+        l.Add(OleObject.Described);
+        l.Add(OleObjects.Described);
         l.Add(ShapesObject.Described);
         l.Add(ShapeObject.Described);
         l.Add(ShapeRangeObject.Described);
@@ -83,6 +89,7 @@ sealed partial class WorksheetObject
             t.Method(plural + "([Index]) As Object", (o, a) => OldObjects.Of(o.Sheet, plural, a));
             t.Hide(plural);
         }
+        t.Method("OLEObjects([Index]) As Object", (o, a) => new OleObjects(o.Sheet) is var all && a.Has(0) ? all.Call("Item", a[0]) : all);
     }
 }
 
