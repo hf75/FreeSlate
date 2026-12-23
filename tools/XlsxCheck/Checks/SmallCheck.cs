@@ -119,7 +119,10 @@ static class SmallCheck
         Is("what .ods opens as", WorkbookFormat.OpenDocument, Workbook.Open(ods).Format);
         Is("a cell of .ods", 42.0, Workbook.Open(ods).Sheets[0]["A2"].Number);
         Refused<NotSupportedException>(".ods with a password", () => Made().Save(ods, "a"));
-        Refused<NotSupportedException>(".xlsb", () => Made().Save(Path.Combine(folder, "kind.xlsb")));
+        var binary = Path.Combine(folder, "kind.xlsb");
+        Made().Save(binary);
+        Is("what .xlsb opens as", WorkbookFormat.Binary, Workbook.Open(binary).Format);
+        Is("a cell of .xlsb", 42.0, Workbook.Open(binary).Sheets[0]["A2"].Number);
     }
 
     static void Comments()

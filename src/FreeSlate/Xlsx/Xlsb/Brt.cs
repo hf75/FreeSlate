@@ -60,6 +60,7 @@ static class Brt
     public const int Str = 59;
     public const int ColInfo = 60;
     public const int CellRString = 62;
+    public const int CalcChainItem = 63;
     public const int DVal = 64;
     public const int SxvcellNum = 65;
     public const int SxvcellStr = 66;
@@ -462,6 +463,8 @@ static class Brt
     public const int VolErr = 525;
     public const int VolStr = 526;
     public const int VolBool = 527;
+    public const int BeginCalcChain = 528;
+    public const int EndCalcChain = 529;
     public const int BeginSortState = 530;
     public const int EndSortState = 531;
     public const int BeginSortCond = 532;

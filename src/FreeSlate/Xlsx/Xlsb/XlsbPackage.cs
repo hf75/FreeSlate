@@ -261,7 +261,7 @@ static class XlsbPackage
     const string RelationshipsNs = "http://schemas.openxmlformats.org/package/2006/relationships";
 
     /// <summary>A relationships part with its targets renamed as the parts are, without the binary index and the parts that went.</summary>
-    static byte[] Relationships(byte[] bytes, string source, Dictionary<string, string> renamed, HashSet<string> dropped)
+    internal static byte[] Relationships(byte[] bytes, string source, Dictionary<string, string> renamed, HashSet<string> dropped)
     {
         XDocument document;
         using (var stream = new MemoryStream(bytes, writable: false))
@@ -269,10 +269,15 @@ static class XlsbPackage
         var directory = source == "/" ? "/" : source[..(source.LastIndexOf('/') + 1)];
         foreach (var relationship in document.Root!.Elements(XName.Get("Relationship", RelationshipsNs)).ToList())
         {
-            if ((string?)relationship.Attribute("Type") == BinaryIndex)
+            if ((string?)relationship.Attribute("Type") is { } type)
             {
-                relationship.Remove();
-                continue;
+                if (type == BinaryIndex)
+                {
+                    relationship.Remove();
+                    continue;
+                }
+                if (Transitional(type) is { } other)
+                    relationship.SetAttributeValue("Type", other);
             }
             if (string.Equals((string?)relationship.Attribute("TargetMode"), "External", StringComparison.OrdinalIgnoreCase))
                 continue;
@@ -283,16 +288,37 @@ static class XlsbPackage
                 relationship.Remove();
                 continue;
             }
-            if (renamed.ContainsKey(resolved) && target.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
-                relationship.SetAttributeValue("Target", target[..^4] + ".xml");
+            if (!renamed.TryGetValue(resolved, out var name))
+                continue;
+            // The name is written as before where only its extension is another.
+            var (was, now) = (Path.GetExtension(resolved), Path.GetExtension(name));
+            relationship.SetAttributeValue("Target",
+                target.EndsWith(was, StringComparison.OrdinalIgnoreCase) && string.Equals(resolved[..^was.Length] + now, name, StringComparison.OrdinalIgnoreCase) ? target[..^was.Length] + now
+                : Uri.EscapeDataString(name).Replace("%2F", "/"));
         }
-        var settings = new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = false };
-        using var output = new MemoryStream();
-        using (var writer = System.Xml.XmlWriter.Create(output, settings))
+        return Written(document);
+    }
+
+    /// <summary>The type of a relationship of Strict's as the transitional format names it, which is the only one a binary workbook is of; null for any other.</summary>
+    static string? Transitional(string type)
+    {
+        const string strict = "http://purl.oclc.org/ooxml/officeDocument/relationships/";
+        if (!type.StartsWith(strict, StringComparison.Ordinal))
+            return null;
+        return "http://schemas.openxmlformats.org/officeDocument/2006/relationships/" + type[strict.Length..] switch
         {
-            document.Declaration = new XDeclaration("1.0", "UTF-8", "yes");
+            "extendedProperties" => "extended-properties",
+            "customProperties" => "custom-properties",
+            var kind => kind,
+        };
+    }
+
+    static byte[] Written(XDocument document)
+    {
+        document.Declaration = new XDeclaration("1.0", "UTF-8", "yes");
+        using var output = new MemoryStream();
+        using (var writer = System.Xml.XmlWriter.Create(output, new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = false }))
             document.Save(writer);
-        }
         return output.ToArray();
     }
 
@@ -318,9 +344,10 @@ static class XlsbPackage
 
     /// <summary>
     /// The content types part for the parts as they are: the defaults the package had (but the binary workbook's), and an
-    /// override for every part its extension does not tell.
+    /// override for every part its extension does not tell. In a binary workbook the extension .bin stands for the
+    /// workbook's own part, as Excel writes it.
     /// </summary>
-    static byte[] ContentTypes(byte[] original, Dictionary<string, string> parts)
+    internal static byte[] ContentTypes(byte[] original, Dictionary<string, string> parts, bool binary = false)
     {
         XDocument document;
         using (var stream = new MemoryStream(original, writable: false))
@@ -331,6 +358,8 @@ static class XlsbPackage
             ["rels"] = "application/vnd.openxmlformats-package.relationships+xml",
             ["xml"] = "application/xml",
         };
+        if (binary)
+            defaults["bin"] = MainType;
         foreach (var d in document.Root!.Elements(ns + "Default"))
         {
             var extension = (string?)d.Attribute("Extension") ?? "";
@@ -349,10 +378,6 @@ static class XlsbPackage
                 continue;
             root.Add(new XElement(ns + "Override", new XAttribute("PartName", name), new XAttribute("ContentType", type)));
         }
-        var settings = new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = false };
-        using var output = new MemoryStream();
-        using (var writer = System.Xml.XmlWriter.Create(output, settings))
-            new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root).Save(writer);
-        return output.ToArray();
+        return Written(new XDocument(root));
     }
 }

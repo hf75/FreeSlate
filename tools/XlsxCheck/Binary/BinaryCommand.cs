@@ -1,0 +1,83 @@
+using System.Diagnostics;
+using FreeSlate;
+using FreeSlate.Xlsx;
+using XlsxCheck.Checks;
+
+namespace XlsxCheck.Binary;
+
+/// <summary>
+/// The check of writing .xlsb. "records" writes the workbooks Excel saved in both formats (questions/xlsb/books.txt,
+/// from its .xlsx) and holds the records against those of Excel's .xlsb of the same session.
+/// </summary>
+public sealed class BinaryCommand : ICheckCommand
+{
+    public string Name => "xlsbwrite";
+    public string Help => "[records] [part of a name …] [--part=…] [--show=N] [--keep=folder]: writes workbooks as .xlsb; records: against the records of Excel's own .xlsb of the same workbooks";
+
+    public int Run(List<string> words, List<string> options)
+    {
+        string? Option(string name) => options.Find(o => o.StartsWith($"--{name}=", StringComparison.Ordinal))?[(name.Length + 3)..];
+        var show = Option("show") is { } s ? int.Parse(s) : 2;
+        var what = words.Count > 0 && words[0] is "records" ? words[0] : "records";
+        var filters = words.Where(w => w != what).ToList();
+        return what switch
+        {
+            _ => Records(filters, show, Option("part") is { } parts ? [.. parts.Split(',')] : [], Option("keep")),
+        };
+    }
+
+    static int Records(List<string> filters, int show, List<string> parts, string? keep)
+    {
+        var compare = new RecordCompare(show, parts);
+        var (books, failed) = (0, 0);
+        var time = Stopwatch.StartNew();
+        var others = new Dictionary<string, (int Count, string First)>(StringComparer.Ordinal);
+        foreach (var name in XlsbBooks.Chosen().Where(n => filters.Count == 0 || filters.Any(f => n.Contains(f, StringComparison.OrdinalIgnoreCase))))
+        {
+            var folder = XlsbBooks.Folder("corpus/" + name);
+            var (source, excel) = (Path.Combine(folder, "excel.xlsx"), Path.Combine(folder, "excel.xlsb"));
+            if (!File.Exists(source) || !File.Exists(excel))
+                continue;
+            books++;
+            byte[] written;
+            try
+            {
+                using var book = Repo.Opened(File.ReadAllBytes(source), WorkbookFormat.OpenXml);
+                written = book.ToArray(WorkbookFormat.Binary);
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                failed++;
+                Console.WriteLine($"  {name}: {e.GetType().Name}: {e.Message}\n{(show > 2 ? e.StackTrace : e.StackTrace?.Split('\n').FirstOrDefault())}");
+                continue;
+            }
+            if (keep != null)
+            {
+                var path = Path.Combine(keep, name.Replace('/', '_') + ".xlsb");
+                Directory.CreateDirectory(keep);
+                File.WriteAllBytes(path, written);
+            }
+            foreach (var line in compare.Compare(name, File.ReadAllBytes(excel), written))
+            {
+                var (count, first) = others.GetValueOrDefault(line, (0, name));
+                others[line] = (count + 1, first);
+            }
+        }
+        Console.WriteLine("parts:");
+        foreach (var (line, (count, first)) in others.OrderByDescending(o => o.Value.Count))
+            Console.WriteLine($"  {count,4} {line} ({first})");
+        Console.WriteLine("records (the same, differing, missing, more):");
+        foreach (var (key, counts) in compare.Counts.Where(c => c.Value[1] + c.Value[2] + c.Value[3] > 0))
+            Console.WriteLine($"  {key}: {string.Join(' ', counts)}");
+        Console.WriteLine("differences:");
+        foreach (var (what, (count, examples)) in compare.Differences.OrderByDescending(d => d.Value.Count))
+        {
+            Console.WriteLine($"  {count,6} {what}");
+            foreach (var example in examples)
+                Console.WriteLine($"        {example}");
+        }
+        long Sum(int column) => compare.Counts.Sum(c => (long)c.Value[column]);
+        Console.WriteLine($"xlsbwrite records: {books} workbooks, {failed} not written; records {Sum(0)} the same, {Sum(1)} differ, {Sum(2)} missing, {Sum(3)} more; {time.Elapsed.TotalSeconds:0} s");
+        return failed == 0 ? 0 : 1;
+    }
+}

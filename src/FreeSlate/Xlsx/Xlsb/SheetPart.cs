@@ -1007,13 +1007,18 @@ static partial class SheetPart
         return text.ToString();
     }
 
-    /// <summary>The first cell of an UncheckedSqRfX, which the relative references of its formulas count from.</summary>
+    /// <summary>The first row and the first column of the areas of an UncheckedSqRfX, which the relative references of its formulas count from.</summary>
     internal static (int Row, int Column) First(ReadOnlySpan<byte> sqrfx)
     {
-        if (sqrfx.Length < 20 || BinaryPrimitives.ReadUInt32LittleEndian(sqrfx) == 0)
+        if (sqrfx.Length < 20 || BinaryPrimitives.ReadUInt32LittleEndian(sqrfx) is not (> 0 and var count))
             return (0, 0);
-        return (Math.Clamp(BinaryPrimitives.ReadInt32LittleEndian(sqrfx[4..]), 0, Grid.Rows - 1),
-            Math.Clamp(BinaryPrimitives.ReadInt32LittleEndian(sqrfx[12..]), 0, Grid.Columns - 1));
+        var (row, column) = (Grid.Rows - 1, Grid.Columns - 1);
+        for (var at = 4; count > 0 && at + 16 <= sqrfx.Length; at += 16, count--)
+        {
+            row = Math.Min(row, BinaryPrimitives.ReadInt32LittleEndian(sqrfx[at..]));
+            column = Math.Min(column, BinaryPrimitives.ReadInt32LittleEndian(sqrfx[(at + 8)..]));
+        }
+        return (Math.Max(row, 0), Math.Max(column, 0));
     }
 
     /// <summary>An RkNumber: thirty bits of an integer or of a double's high bits, divided by 100 where it says so.</summary>

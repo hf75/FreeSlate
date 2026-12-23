@@ -10,21 +10,21 @@ namespace FreeSlate.Xlsx.Xlsb;
 /// </summary>
 static class StylesPart
 {
-    static readonly string[] Patterns =
+    internal static readonly string[] Patterns =
     [
         "none", "solid", "mediumGray", "darkGray", "lightGray", "darkHorizontal", "darkVertical", "darkDown", "darkUp", "darkGrid",
         "darkTrellis", "lightHorizontal", "lightVertical", "lightDown", "lightUp", "lightGrid", "lightTrellis", "gray125", "gray0625",
     ];
 
-    static readonly string[] BorderStyles =
+    internal static readonly string[] BorderStyles =
     [
         "none", "thin", "medium", "dashed", "dotted", "thick", "double", "hair", "mediumDashed", "dashDot", "mediumDashDot", "dashDotDot",
         "mediumDashDotDot", "slantDashDot",
     ];
 
-    static readonly string[] Horizontal = ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"];
+    internal static readonly string[] Horizontal = ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"];
 
-    static readonly string[] Vertical = ["top", "center", "bottom", "justify", "distributed"];
+    internal static readonly string[] Vertical = ["top", "center", "bottom", "justify", "distributed"];
 
     internal static readonly string[] TableElements =
     [
@@ -35,13 +35,13 @@ static class StylesPart
         "thirdRowSubheading", "pageFieldLabels", "pageFieldValues",
     ];
 
-    static readonly string[] SlicerElements =
+    internal static readonly string[] SlicerElements =
     [
         "unselectedItemWithData", "selectedItemWithData", "unselectedItemWithNoData", "selectedItemWithNoData",
         "hoveredUnselectedItemWithData", "hoveredSelectedItemWithData", "hoveredUnselectedItemWithNoData", "hoveredSelectedItemWithNoData",
     ];
 
-    static readonly string[] TimelineElements =
+    internal static readonly string[] TimelineElements =
     [
         "selectionLabel", "timeLevel", "periodLabel1", "periodLabel2", "selectedTimeBlock", "unselectedTimeBlock", "selectedTimeBlockSpace",
     ];
@@ -567,6 +567,14 @@ static class StylesPart
     /// <summary>A rule's formats (XFProps): font, number format, fill, alignment, border, protection, as dxf writes them.</summary>
     internal static void Dxf(Markup xml, ref Fields data, string prefix = "")
     {
+        xml.Start(prefix + "dxf");
+        DxfContent(xml, ref data);
+        xml.End();
+    }
+
+    /// <summary>What stands in a differential format.</summary>
+    internal static void DxfContent(Markup xml, ref Fields data)
+    {
         data.Skip(2);
         var count = data.U16();
         var props = new List<(int Type, byte[] Data)>(count);
@@ -578,7 +586,6 @@ static class StylesPart
                 throw new InvalidDataException("A format's property is cut short.");
             props.Add((type, data.Bytes(size - 4).ToArray()));
         }
-        xml.Start(prefix + "dxf");
         // Font.
         if (props.Exists(p => p.Type is 5 or >= 0x18 and <= 0x25))
         {
@@ -719,7 +726,6 @@ static class StylesPart
                 xml.Attr("hidden", hidden[0] != 0 ? "1" : "0");
             xml.End();
         }
-        xml.End();
 
         byte[]? Find(int type)
         {

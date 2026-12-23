@@ -77,8 +77,6 @@ static class CommentsPart
 /// </summary>
 static class CalcChainPart
 {
-    const int Item = 63;
-
     public static byte[] ToXml(byte[] part)
     {
         var xml = new Markup();
@@ -86,7 +84,7 @@ static class CalcChainPart
         var reader = new RecordReader(part);
         while (reader.Read())
         {
-            if (reader.Type != Item)
+            if (reader.Type != Brt.CalcChainItem)
                 continue;
             var data = reader.Data;
             var sheet = data.I32();

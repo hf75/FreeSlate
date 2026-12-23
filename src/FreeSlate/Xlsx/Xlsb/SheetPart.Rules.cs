@@ -11,9 +11,9 @@ static partial class SheetPart
         public int Row, Column;
     }
 
-    static readonly string[] Operators = ["", "between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
+    internal static readonly string[] Operators = ["", "between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
 
-    static readonly string[] TimePeriods = ["today", "yesterday", "last7Days", "thisWeek", "lastWeek", "lastMonth", "tomorrow", "nextWeek", "nextMonth", "thisMonth"];
+    internal static readonly string[] TimePeriods = ["today", "yesterday", "last7Days", "thisWeek", "lastWeek", "lastMonth", "tomorrow", "nextWeek", "nextMonth", "thisMonth"];
 
     internal static readonly string[] IconSets =
     [
@@ -21,15 +21,18 @@ static partial class SheetPart
         "4RedToBlack", "4Rating", "4TrafficLights", "5Arrows", "5ArrowsGray", "5Rating", "5Quarters", "3Stars", "3Triangles", "5Boxes",
     ];
 
-    static readonly string[] ValueObjects = ["", "num", "min", "max", "percent", "percentile", "", "formula", "autoMin", "autoMax"];
+    /// <summary>The sets of icons as a field of a record names them.</summary>
+    internal static readonly string IconValues = "=" + string.Join('|', IconSets);
+
+    internal static readonly string[] ValueObjects = ["", "num", "min", "max", "percent", "percentile", "", "formula", "autoMin", "autoMax"];
 
     static readonly string[] ValidationTypes = ["none", "whole", "decimal", "list", "date", "time", "textLength", "custom"];
 
     static readonly string[] ValidationOperators = ["between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
 
-    static readonly string[] ImeModes = ["noControl", "off", "on", "disabled", "hiragana", "fullKatakana", "halfKatakana", "fullAlpha", "halfAlpha", "fullHangul", "halfHangul"];
+    static readonly string[] ImeModes = ["noControl", "on", "off", "disabled", "hiragana", "fullKatakana", "halfKatakana", "fullAlpha", "halfAlpha", "fullHangul", "halfHangul"];
 
-    static readonly string[] DynamicFilters =
+    internal static readonly string[] DynamicFilters =
     [
         "null", "aboveAverage", "belowAverage", "", "", "", "", "", "tomorrow", "today", "yesterday", "nextWeek", "thisWeek", "lastWeek", "nextMonth",
         "thisMonth", "lastMonth", "nextQuarter", "thisQuarter", "lastQuarter", "nextYear", "thisYear", "lastYear", "yearToDate", "Q1", "Q2", "Q3",
@@ -67,62 +70,12 @@ static partial class SheetPart
                     var has3 = data.U32() != 0;
                     var text = data.NullableText();
                     xml.Start("cfRule");
-                    string? op = null, period = null;
-                    bool? above = null;
-                    var equal = false;
-                    var stdDev = 0;
-                    switch (kind)
+                    RuleKind(xml, kind, template, parameter, flags, text, m =>
                     {
-                        case 1:
-                            xml.Attr("type", "cellIs");
-                            op = parameter > 0 && parameter < Operators.Length ? Operators[parameter] : "between";
-                            break;
-                        case 2:
-                            switch (template)
-                            {
-                                case 7: xml.Attr("type", "uniqueValues"); break;
-                                case 8:
-                                    switch (parameter)
-                                    {
-                                        case 1: xml.Attr("type", "notContainsText"); op = "notContains"; break;
-                                        case 2: xml.Attr("type", "beginsWith"); op = "beginsWith"; break;
-                                        case 3: xml.Attr("type", "endsWith"); op = "endsWith"; break;
-                                        default: xml.Attr("type", "containsText"); op = "containsText"; break;
-                                    }
-                                    break;
-                                case 9: xml.Attr("type", "containsBlanks"); break;
-                                case 10: xml.Attr("type", "notContainsBlanks"); break;
-                                case 11: xml.Attr("type", "containsErrors"); break;
-                                case 12: xml.Attr("type", "notContainsErrors"); break;
-                                case >= 0x0F and <= 0x18:
-                                    xml.Attr("type", "timePeriod");
-                                    period = parameter >= 0 && parameter < TimePeriods.Length ? TimePeriods[parameter] : "today";
-                                    break;
-                                case 0x19: xml.Attr("type", "aboveAverage"); stdDev = parameter; break;
-                                case 0x1A: xml.Attr("type", "aboveAverage"); above = false; stdDev = parameter; break;
-                                case 0x1B: xml.Attr("type", "duplicateValues"); break;
-                                case 0x1D: xml.Attr("type", "aboveAverage"); equal = true; break;
-                                case 0x1E: xml.Attr("type", "aboveAverage"); above = false; equal = true; break;
-                                default: xml.Attr("type", "expression"); break;
-                            }
-                            break;
-                        case 3: xml.Attr("type", "colorScale"); break;
-                        case 4: xml.Attr("type", "dataBar"); break;
-                        case 5: xml.Attr("type", "top10"); break;
-                        case 6: xml.Attr("type", "iconSet"); break;
-                        default: xml.Attr("type", "expression"); break;
-                    }
-                    if (dxf != uint.MaxValue)
-                        xml.Attr("dxfId", dxf);
-                    xml.Attr("priority", priority).Flag("stopIfTrue", (flags & 2) != 0);
-                    if (above == false)
-                        xml.Attr("aboveAverage", "0");
-                    if (kind == 5)
-                        xml.Flag("percent", (flags & 16) != 0).Flag("bottom", (flags & 8) != 0);
-                    xml.Attr("operator", op).Escaped("text", template == 8 ? text : null).Attr("timePeriod", period);
-                    if (kind == 5)
-                        xml.Attr("rank", parameter);
-                    xml.Attr("stdDev", stdDev, 0).Flag("equalAverage", equal);
+                        if (dxf != uint.MaxValue)
+                            m.Attr("dxfId", dxf);
+                        m.Attr("priority", priority);
+                    });
                     if (has1)
                         xml.Raw("<formula>" + WorkbookPart.FormulaContent(Formula(ref data, context, state.Row, state.Column, FormulaPlace.Shared)) + "</formula>");
                     if (has2)
@@ -186,6 +139,86 @@ static partial class SheetPart
         }
     }
 
+    /// <summary>The attributes that say what a rule is, from its kind (CFType), its template (CFTemp), its parameter and its flags.</summary>
+    /// <param name="place">Writes the rule's format and place among the others, which stand behind its type.</param>
+    internal static void RuleKind(Markup xml, int kind, int template, int parameter, int flags, string? text, Action<Markup>? place)
+    {
+        string? op = null, period = null;
+        bool? above = null;
+        var equal = false;
+        var stdDev = 0;
+        switch (kind)
+        {
+            case 1:
+                xml.Attr("type", "cellIs");
+                op = parameter > 0 && parameter < Operators.Length ? Operators[parameter] : "between";
+                break;
+            case 2:
+                switch (template)
+                {
+                    case 7: xml.Attr("type", "uniqueValues"); break;
+                    case 8:
+                        switch (parameter)
+                        {
+                            case 1: xml.Attr("type", "notContainsText"); op = "notContains"; break;
+                            case 2: xml.Attr("type", "beginsWith"); op = "beginsWith"; break;
+                            case 3: xml.Attr("type", "endsWith"); op = "endsWith"; break;
+                            default: xml.Attr("type", "containsText"); op = "containsText"; break;
+                        }
+                        break;
+                    case 9: xml.Attr("type", "containsBlanks"); break;
+                    case 10: xml.Attr("type", "notContainsBlanks"); break;
+                    case 11: xml.Attr("type", "containsErrors"); break;
+                    case 12: xml.Attr("type", "notContainsErrors"); break;
+                    case >= 0x0F and <= 0x18:
+                        xml.Attr("type", "timePeriod");
+                        period = parameter >= 0 && parameter < TimePeriods.Length ? TimePeriods[parameter] : "today";
+                        break;
+                    case 0x19: xml.Attr("type", "aboveAverage"); stdDev = parameter; break;
+                    case 0x1A: xml.Attr("type", "aboveAverage"); above = false; stdDev = parameter; break;
+                    case 0x1B: xml.Attr("type", "duplicateValues"); break;
+                    case 0x1D: xml.Attr("type", "aboveAverage"); equal = true; break;
+                    case 0x1E: xml.Attr("type", "aboveAverage"); above = false; equal = true; break;
+                    default: xml.Attr("type", "expression"); break;
+                }
+                break;
+            case 3: xml.Attr("type", "colorScale"); break;
+            case 4: xml.Attr("type", "dataBar"); break;
+            case 5: xml.Attr("type", "top10"); break;
+            case 6: xml.Attr("type", "iconSet"); break;
+            default: xml.Attr("type", "expression"); break;
+        }
+        place?.Invoke(xml);
+        xml.Flag("stopIfTrue", (flags & 2) != 0);
+        if (above == false)
+            xml.Attr("aboveAverage", "0");
+        if (kind == 5)
+            xml.Flag("percent", (flags & 16) != 0).Flag("bottom", (flags & 8) != 0);
+        xml.Attr("operator", op).Escaped("text", template == 8 ? text : null).Attr("timePeriod", period);
+        if (kind == 5)
+            xml.Attr("rank", parameter);
+        xml.Attr("stdDev", stdDev, 0).Flag("equalAverage", equal);
+    }
+
+    /// <summary>The attributes that say what a validation allows and how it speaks, from the flags of its record.</summary>
+    internal static void ValidationKind(Markup xml, uint flags)
+    {
+        var kind = (int)(flags & 15);
+        var style = (int)((flags >> 4) & 7);
+        var ime = (int)((flags >> 10) & 0xFF);
+        var op = (int)((flags >> 20) & 15);
+        if (kind != 0)
+            xml.Attr("type", kind < ValidationTypes.Length ? ValidationTypes[kind] : "none");
+        if (style != 0)
+            xml.Attr("errorStyle", style == 1 ? "warning" : "information");
+        if (ime != 0)
+            xml.Attr("imeMode", ime < ImeModes.Length ? ImeModes[ime] : "noControl");
+        if (op != 0 && kind is not (0 or 3 or 7))
+            xml.Attr("operator", op < ValidationOperators.Length ? ValidationOperators[op] : "between");
+        xml.Flag("allowBlank", (flags & 0x100) != 0).Flag("showDropDown", (flags & 0x200) != 0).Flag("showInputMessage", (flags & 0x40000) != 0)
+            .Flag("showErrorMessage", (flags & 0x80000) != 0);
+    }
+
     static void Validation(Markup xml, ref Fields data, SheetContext context, string? uid, string? list)
     {
         var flags = data.U32();
@@ -196,22 +229,9 @@ static partial class SheetPart
         var error = data.NullableText();
         var promptTitle = data.NullableText();
         var prompt = data.NullableText();
-        var kind = (int)(flags & 15);
-        var style = (int)((flags >> 4) & 7);
-        var ime = (int)((flags >> 10) & 0xFF);
-        var op = (int)((flags >> 20) & 15);
         xml.Start("dataValidation");
-        if (kind != 0)
-            xml.Attr("type", kind < ValidationTypes.Length ? ValidationTypes[kind] : "none");
-        if (style != 0)
-            xml.Attr("errorStyle", style == 1 ? "warning" : "information");
-        if (ime != 0)
-            xml.Attr("imeMode", ime < ImeModes.Length ? ImeModes[ime] : "noControl");
-        if (op != 0 && kind is not (0 or 3 or 7))
-            xml.Attr("operator", op < ValidationOperators.Length ? ValidationOperators[op] : "between");
-        xml.Flag("allowBlank", (flags & 0x100) != 0).Flag("showDropDown", (flags & 0x200) != 0).Flag("showInputMessage", (flags & 0x40000) != 0)
-            .Flag("showErrorMessage", (flags & 0x80000) != 0).Escaped("errorTitle", errorTitle).Escaped("error", error)
-            .Escaped("promptTitle", promptTitle).Escaped("prompt", prompt).Attr("sqref", sqref).Attr("xr:uid", uid);
+        ValidationKind(xml, flags);
+        xml.Escaped("errorTitle", errorTitle).Escaped("error", error).Escaped("promptTitle", promptTitle).Escaped("prompt", prompt).Attr("sqref", sqref).Attr("xr:uid", uid);
         var first = data.Left >= 4 ? Formula(ref data, context, row, column, FormulaPlace.Shared) : "";
         var second = data.Left >= 4 ? Formula(ref data, context, row, column, FormulaPlace.Shared) : "";
         if (list != null)
