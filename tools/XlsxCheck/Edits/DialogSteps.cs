@@ -112,6 +112,8 @@ sealed class DialogSteps : SmallSteps
             return string.Join(", ", drawing.Descendants().Where(e => e.Name.LocalName == "FirstButton").Select(e => (string?)e.Parent!.Parent!.Attribute("id")));
         }
         Is("the first of each", "_x0000_s1028, _x0000_s1031", Marked());
+        var words = Texts(book.Pages(form.Name).SelectMany(p => p.Items)).ToList();
+        Is("on paper", true, new[] { "Dialogfeldtitel", "Abbrechen", two.Text }.All(words.Contains));
         one.Drawing.Delete();
         Is("without the first", "_x0000_s1029, _x0000_s1031", Marked());
         book.History.Undo();

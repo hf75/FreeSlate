@@ -21,16 +21,16 @@ sealed partial class ControlPainter
     {
         var laid = runs.Select(r => new Laid(this, r, outlines: false)).ToList();
         var edge = control.Kind == ControlKind.EditBox ? 2 : 0;
-        var (begin, end) = (Math.Floor(from) + 2 + edge, x1 - 2 - edge);
+        var (begin, end) = (Math.Floor(from) + Scaled(2 + edge), x1 - Scaled(2 + edge));
         var lines = TextLines.Break([.. laid.Select(l => new TextSpan(l.Text, l.Widths, 0))], (int)Math.Max(1, end - begin));
         var pitch = laid.Max(l => l.Ascent + l.Descent) + (edge > 0 ? 1 : 0);
         var high = lines.Count * pitch;
-        var first = control.Kind == ControlKind.Dialog ? 0 : 2;
+        var first = control.Kind == ControlKind.Dialog ? 0 : Scaled(2);
         var y = control.VerticalTextAlignment switch
         {
-            VerticalAlignment.Center or VerticalAlignment.Distributed => top + (control.Kind == ControlKind.Button ? 0 : 1) + Math.Floor(Math.Max(0, bottom - top - high) / 2),
+            VerticalAlignment.Center or VerticalAlignment.Distributed => top + (control.Kind == ControlKind.Button ? 0 : Scaled(1)) + Math.Floor(Math.Max(0, bottom - top - high) / 2),
             VerticalAlignment.Bottom => bottom - first - high,
-            _ => top + 1 + first,
+            _ => top + Scaled(1) + first,
         } + shift;
         var drawn = new List<SceneItem>();
         foreach (var line in lines)

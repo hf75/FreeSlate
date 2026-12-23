@@ -51,6 +51,15 @@ sealed partial class ControlPainter
                 Outline(left, top, right, bottom, Fine, Black);
                 Texts(x0);
                 break;
+            case ControlKind.Dialog:
+                // Not measured, as Excel could not be had to print a dialog sheet: flat as the rest, without the dots.
+                var bar = 16 * zoom;
+                Rect(left, top, right - left, bottom - top, White);
+                Rect(left, top, right - left, bar, TitleBar);
+                Rect(left, top + bar, right - left, Fine, Black);
+                Outline(left, top, right, bottom, Fine, Black);
+                Texts(x0);
+                break;
             case ControlKind.ListBox:
                 PrintList();
                 break;
