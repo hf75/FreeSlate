@@ -39,6 +39,52 @@ public sealed class LinkSteps : SmallSteps
         Elsewhere();
         Refusing();
         Formats();
+        Programs();
+    }
+
+    /// <summary>What another program gives (DDE): kept with its last value, named among the links, and not run.</summary>
+    void Programs()
+    {
+        const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", Office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+        using var made = Workbook.Create("Data");
+        made.Sheets[0].SetFormula("A1", "1+1");
+        made.Calculate();
+        using var bytes = new MemoryStream();
+        bytes.Write(made.ToArray());
+        using (var file = new ZipArchive(bytes, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            Change(file, "[Content_Types].xml", "</Types>", "<Override PartName=\"/xl/externalLinks/externalLink1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml\"/></Types>");
+            Change(file, "xl/_rels/workbook.xml.rels", "</Relationships>", $"<Relationship Id=\"rLink\" Type=\"{Office}/externalLink\" Target=\"externalLinks/externalLink1.xml\"/></Relationships>");
+            Change(file, "xl/workbook.xml", "</sheets>", $"</sheets><externalReferences><externalReference xmlns:r=\"{Office}\" r:id=\"rLink\"/></externalReferences>");
+            Change(file, "xl/worksheets/sheet1.xml", "<f>1+1</f><v>2</v>", "<f>[1]!Price*2</f><v>84</v>");
+            using var link = new StreamWriter(file.CreateEntry("xl/externalLinks/externalLink1.xml").Open());
+            link.Write($"<externalLink xmlns=\"{Main}\"><ddeLink ddeService=\"Quotes\" ddeTopic=\"Exchange\"><ddeItems><ddeItem name=\"Price\" advise=\"1\"><values><value><val>42</val></value></values></ddeItem></ddeItems></ddeLink></externalLink>");
+        }
+        using var book = Workbook.Open(bytes.ToArray());
+        var data = book.Sheets[0];
+        Is("a link to another program", "Dde Quotes|Exchange", string.Join(", ", book.LinkSources.Select(s => $"{s.Kind} {s.Path}")));
+        book.Calculate();
+        Is("its formulas keep their values", 84.0, data["A1"].Number);
+        var source = book.LinkSources[0].Path;
+        Refused<InvalidOperationException>("bringing its values over", () => book.UpdateLink(source, Other(1)));
+        Refused<InvalidOperationException>("leading it to a file", () => book.ChangeLink(source, Rates, Other(1)));
+        Refused<InvalidOperationException>("breaking it", () => book.BreakLink(source));
+        data["B1"] = 1.0;
+        book.Recalculate();
+        using var again = Workbook.Open(book.ToArray());
+        Is("and it is saved with the workbook", ("=[1]!Price*2", 84.0, "Quotes|Exchange"), (again.Sheets[0].Formula("A1"), again.Sheets[0]["A1"].Number, again.LinkSources.FirstOrDefault()?.Path));
+
+        static void Change(ZipArchive file, string part, string old, string with)
+        {
+            string text;
+            using (var reader = new StreamReader(file.GetEntry(part)!.Open()))
+                text = reader.ReadToEnd();
+            if (!text.Contains(old, StringComparison.Ordinal))
+                throw new InvalidDataException($"{part} has no {old}");
+            file.GetEntry(part)!.Delete();
+            using var writer = new StreamWriter(file.CreateEntry(part).Open());
+            writer.Write(text.Replace(old, with, StringComparison.Ordinal));
+        }
     }
 
     /// <summary>The links in the files of other formats.</summary>
