@@ -14,6 +14,7 @@ public sealed class MashupCommand : ICheckCommand
                          Excel's; --list names what differs, --all also what is known to and what Excel was not asked
         m ask [file…]    ask Excel for the values of expressions that are new or changed; --redo asks all again
         m try file…      ask Excel and print what it answers, without keeping it; --messages with the words of its errors
+        m files          make the files the questions read (questions/m/files) anew
         """;
 
     static string Folder => Path.Combine(Repo.Corpus, "questions", "m");
@@ -22,6 +23,11 @@ public sealed class MashupCommand : ICheckCommand
     {
         Console.OutputEncoding = Encoding.UTF8;
         var command = words.FirstOrDefault();
+        if (command == "files")
+        {
+            MashupFiles.Make();
+            return 0;
+        }
         if (command is "ask" or "try")
         {
             if (!OperatingSystem.IsWindows())
@@ -57,6 +63,7 @@ public sealed class MashupCommand : ICheckCommand
         foreach (var file in files)
         {
             var questions = MashupQuestions.Read(file);
+            using var web = questions.Asked.Exists(q => MashupWeb.IsAsked(q.Text)) || questions.Names.Exists(n => MashupWeb.IsAsked(n.Text)) ? new MashupWeb() : null;
             if (show)
                 Console.WriteLine(questions.Query(questions.Asked));
             var answers = excel.Ask(questions, questions.Asked, messages);
@@ -82,6 +89,7 @@ public sealed class MashupCommand : ICheckCommand
                 if (open.Count > 0)
                 {
                     excel ??= new MashupExcel();
+                    using var web = open.Exists(q => MashupWeb.IsAsked(q.Text)) || questions.Names.Exists(n => MashupWeb.IsAsked(n.Text)) ? new MashupWeb() : null;
                     foreach (var (question, answer) in excel.Ask(questions, open))
                         known[question] = MashupQuestions.Undocumented(answer);
                 }

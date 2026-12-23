@@ -181,7 +181,9 @@ public static class SortFilterMarkup
                     text.Append(attribute.Value);
                 text.Append('"');
             }
-            var children = element.Elements().Where(e => e.Name.LocalName != "extLst" || element.Name.LocalName == "filterColumn").ToList();
+            // Of the extensions those that ask a field of the cells' entities: a filter's, a sort's.
+            var children = element.Elements().Where(e => e.Name.LocalName != "extLst" || element.Name.LocalName == "filterColumn"
+                || element.Name.LocalName == "sortState" && e.Descendants().Any(d => d.Name.LocalName == "richSortCondition")).ToList();
             if (children.Count == 0 && element.Value.Length == 0)
             {
                 text.Append("/>");

@@ -1,3 +1,5 @@
+using FreeSlate.Xlsx.Rich;
+
 namespace FreeSlate.Xlsx.Calc;
 
 // XLOOKUP and XMATCH.
@@ -137,8 +139,8 @@ static partial class Functions
     }
 
     /// <summary>
-    /// The order of a value XLOOKUP and XMATCH look through and the value looked up: numbers before texts before
-    /// logical values, then errors, and empty cells after everything (measured: XMATCH(9,{1,#N/A,5,7},1) finds the
+    /// The order of a value XLOOKUP and XMATCH look through and the value looked up: numbers before texts before entities,
+    /// pictures and links (as SORT has them) before logical values, then errors, and empty cells after everything (measured: XMATCH(9,{1,#N/A,5,7},1) finds the
     /// error, and so does an empty cell looking for the next smaller value). Numbers are compared as they are, to the
     /// last binary digit (measured: 0.1+0.2 is not 0.3 to them, nor 1+1E-15 one); errors in the order of their codes
     /// (measured: XMATCH(9,{1,#N/A,#DIV/0!},1) is 3, #DIV/0! being the next larger value).
@@ -151,8 +153,9 @@ static partial class Functions
         return a switch
         {
             1 => culture.Compare(cell.Text, lookup.Text),
-            0 or 2 => cell.Number.CompareTo(lookup.Number),
-            3 => ((byte)cell.Error).CompareTo((byte)lookup.Error),
+            2 => RichShown.Compare(cell.Rich!, lookup.Rich!, culture),
+            0 or 3 => cell.Number.CompareTo(lookup.Number),
+            4 => ((byte)cell.Error).CompareTo((byte)lookup.Error),
             _ => 0,
         };
 
@@ -160,9 +163,10 @@ static partial class Functions
         {
             Kind.Number => 0,
             Kind.Text => 1,
-            Kind.Logical => 2,
-            Kind.Empty or Kind.Missing => 4,
-            _ => 3,
+            Kind.Rich => 2,
+            Kind.Logical => 3,
+            Kind.Empty or Kind.Missing => 5,
+            _ => 4,
         };
     }
 
@@ -182,6 +186,7 @@ static partial class Functions
         {
             Kind.Text => pattern != null ? pattern.Match(cell.Text, culture) : culture.Same(cell.Text, lookup.Text),
             Kind.Number or Kind.Logical => cell.Number == lookup.Number,
+            Kind.Rich => cell.Rich == lookup.Rich,
             _ => false,
         };
     }
@@ -198,7 +203,7 @@ static partial class Functions
     /// </summary>
     static int Seek(Evaluator e, in Value lookup, in Block block, bool vertical, int match, int search)
     {
-        if (lookup.Kind is not (Kind.Number or Kind.Text or Kind.Logical or Kind.Empty or Kind.Missing))
+        if (lookup.Kind is not (Kind.Number or Kind.Text or Kind.Logical or Kind.Rich or Kind.Empty or Kind.Missing))
             return -1;
         if (search is 2 or -2)
             return Halve(e, lookup, block, vertical, match, search < 0);

@@ -39,6 +39,14 @@ sealed class MachineHost(ExcelApplication application, IVbaHost host) : IVbaHost
         await host.DoEvents();
     }
 
+    public void ShowForm(FormWindow window) => host.ShowForm(window);
+
+    public void PrintForm(FormWindow window) => host.PrintForm(window);
+
+    public ValueTask<string?> ReadClipboard() => host.ReadClipboard();
+
+    public ValueTask WriteClipboard(string text) => host.WriteClipboard(text);
+
     public VbaObject? CreateObject(string className, string server) => host.CreateObject(className, server) ?? Own(className);
 
     public async ValueTask<VbaObject?> GetObject(string? path, string? className) => await host.GetObject(path, className) ?? (string.IsNullOrEmpty(path) && className != null ? Own(className) : null);

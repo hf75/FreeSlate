@@ -272,8 +272,8 @@ sealed partial class Calculator
         Tabled(sheet, false);
     }
 
-    static bool SameValue(in Cell a, in Cell b) => a.Kind == b.Kind && a.Number.Equals(b.Number)
-        && a.Held is var x && b.Held is var y && (ReferenceEquals(x, y) || x?.ToString() == y?.ToString() && Equals(x as CubeResult, y as CubeResult));
+    static bool SameValue(in Cell a, in Cell b) => a.Kind == b.Kind && a.Number.Equals(b.Number) && ReferenceEquals(a.Rich, b.Rich) && Equals(a.Cube, b.Cube)
+        && (a.Kind != ValueKind.Text || a.TextItem is var x && b.TextItem is var y && (ReferenceEquals(x, y) || x?.ToString() == y?.ToString()));
 
     /// <summary>A cell differs: its formula is to be calculated, and what reads it.</summary>
     void Mark(Worksheet sheet, int row, int column, bool formula)

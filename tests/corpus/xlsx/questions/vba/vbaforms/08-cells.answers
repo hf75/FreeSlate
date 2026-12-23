@@ -1,0 +1,74 @@
+# hash=F519EB518A6B51EA excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== FromTheSheet
+Initialize 12,5 yes -1 7 c
+controls 12,5 yes -1 7 c 3
+cell changes
+T1 Change 99
+cell A1 99
+controls 99 yes 1 7 c 3
+K1 Change no
+K1 Click no
+cell A2 0
+cell A3 d
+cell A4 50
+cell A5 1
+controls 99 no 3 50 a 1
+cell C4 new
+controls 99 no 3 50 a 1
+== ToTheSheet
+Initialize 12,5 yes -1 7 c
+changed by code
+T1 Change text
+K1 Change no
+K1 Click no
+cells Double:12,5 Boolean:WAHR String:b Double:7 Double:3
+unloaded
+cells Double:12,5 Boolean:WAHR String:b Double:7 Double:3
+== ByKeys
+Initialize 12,5 yes -1 7 c
+T1 Enter
+typed
+T1 Change 12,53
+T1 Change 12,53,
+T1 Change 12,53,5
+cells Double:12,5 Boolean:WAHR String:b Double:7 Double:3
+cell A1 12,53,5
+T1 BeforeUpdate no 12,53,5
+T1 AfterUpdate 12,53,5
+T1 Exit no 12,53,5
+K1 Enter
+cells String:12,53,5 Boolean:WAHR String:b Double:7 Double:3
+space
+K1 Change no
+K1 Click no
+cell A2 no
+K1 BeforeUpdate no no
+K1 AfterUpdate no
+cells String:12,53,5 Boolean:FALSCH String:b Double:7 Double:3
+K1 Exit no no
+cells String:12,53,5 Boolean:FALSCH String:b Double:7 Double:3
+cell A3 c
+cells String:12,53,5 Boolean:FALSCH String:c Double:7 Double:3
+cells String:12,53,5 Boolean:FALSCH String:c Double:7 Double:3
+T1 Enter
+T1 Change 
+emptied
+cell A1 Empty
+T1 BeforeUpdate no 
+T1 AfterUpdate 
+T1 Exit no 
+cells Empty: Boolean:FALSCH String:c Double:7 Double:3
+== Later
+Initialize 12,5 yes -1 7 c
+12,5 Sheet1!A1
+12,5
+nowhere error 380
+two cells error 380
+12,5
+2 OneCell
+3
+cell D3 2
+2
+=1+1

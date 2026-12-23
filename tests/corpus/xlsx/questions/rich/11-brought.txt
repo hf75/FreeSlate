@@ -1,0 +1,94 @@
+book formats.xlsx
+# Which number format a typed formula brings along from fields and from cells with rich values (typed in German).
+H40 op enter "=A5.Pop"
+?cells H40
+M44 op enter "=A5.Size"
+?cells M44
+R48 op enter "=A5.Name"
+?cells R48
+H52 op enter "=A5.Plain"
+?cells H52
+M56 op enter "=A5.Km"
+?cells M56
+R60 op enter "=B5.Pop"
+?cells R60
+H64 op enter "=B5.Plain"
+?cells H64
+M68 op enter "=B5.Name"
+?cells M68
+R72 op enter "=A5.Pop+A5.Size"
+?cells R72
+H76 op enter "=A5.Plain+A5.Pop"
+?cells H76
+M80 op enter "=SUMME(A5.Pop;A5.Size)"
+?cells M80
+R84 op enter "=A6.City.Pop"
+?cells R84
+H88 op enter "=A6.[City].Size"
+?cells H88
+M92 op enter "=(A5).Pop"
+?cells M92
+R96 op enter "=A5:A6.Pop"
+?cells R96
+H100 op enter "=A6:A5.Pop"
+?cells H100
+M104 op enter "=FELDWERT(A5;\"Pop\")"
+?cells M104
+R108 op enter "=FELDWERT(B5;\"Pop\")"
+?cells R108
+H112 op enter "=WENN(WAHR;A5.Pop)"
+?cells H112
+M116 op enter "=A5.Km*2"
+?cells M116
+R120 op enter "=A7.Grid"
+?cells R120
+H124 op enter "=A7.Grid.Pop"
+?cells H124
+M128 op enter "=INDEX(A7.Grid;1;1).Pop"
+?cells M128
+R132 op enter "=INDEX(A1:A5;5).Pop"
+?cells R132
+H136 op enter "=LET(x;A5;x.Pop)"
+?cells H136
+M140 op enter "=A5.Pop&\"\""
+?cells M140
+R144 op enter "=A1"
+?cells R144
+H148 op enter "=B1"
+?cells H148
+M152 op enter "=A1+B1"
+?cells M152
+R156 op enter "=A4+0"
+?cells R156
+H160 op enter "=A2*2"
+?cells H160
+M164 op enter "=MAX(A5.Pop)"
+?cells M164
+R168 op enter "=RUNDEN(A5.Pop;1)"
+?cells R168
+H172 op enter "=G5.Pop"
+?cells H172
+M176 op enter "=A5.Nope"
+?cells M176
+R180 op enter "=@A5:A6.Pop"
+?cells R180
+H184 op enter "=A5.pop"
+?cells H184
+M188 op enter "=A2"
+?cells M188
+R192 op enter "=A3"
+?cells R192
+H196 op enter "=A4"
+?cells H196
+M200 op enter "=A5"
+?cells M200
+R204 op enter "=A7"
+?cells R204
+H208 op enter "=B2"
+?cells H208
+M212 op enter "=B3"
+?cells M212
+R216 op enter "=B4"
+?cells R216
+H220 op enter "=B5"
+?cells H220

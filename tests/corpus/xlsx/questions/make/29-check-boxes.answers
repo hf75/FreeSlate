@@ -1,0 +1,549 @@
+# Excel 16.0.20625
+== empty cells	A8B19FA9F19A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+Sheet1: box B5 FALSE
+== cells with values	A3BFB0AF7CFB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+Sheet1: cell B6 formula
+Sheet1: cell B7 formula
+Sheet1: cell B8 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 TRUE
+Sheet1: box B3 FALSE
+Sheet1: box B4 5
+Sheet1: box B5 'yes'
+Sheet1: box B6 TRUE of a formula
+Sheet1: box B7 2 of a formula
+Sheet1: box B8 FALSE
+== formats stay	89B95FC340AC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled number 2 font<b/><sz val=14/><color rgb=FFC00000/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill> <border><left style=thin></left><right style=thin></right><top style=thin></top></border> <alignment horizontal=center/>
+Sheet1: cell B3 filled number 49 <border><left style=thin></left><right style=thin></right></border>
+Sheet1: cell B4 filled number ';;;' <border><left style=thin></left><right style=thin></right><bottom style=thin></bottom></border>
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+== formats given to boxes	7985059908C4
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled number 2
+Sheet1: cell B3 filled font<b/><sz val=16/><color theme=4/>
+Sheet1: cell B4 filled <alignment horizontal=right indent=1 vertical=top/>
+Sheet1: cell B5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+Sheet1: box B5 FALSE
+== formats taken away	B550677DF33A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+== contents taken away	7A5E78B712CF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B6 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 empty
+Sheet1: box B3 empty
+Sheet1: box B4 empty
+Sheet1: box B6 FALSE
+== twice the same	3569C844F9C5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 TRUE
+Sheet1: box B4 FALSE
+== merged before	E0A358E6F1A9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: <mergeCell ref=B2:C3/>
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box C2 empty
+Sheet1: box B3 empty
+Sheet1: box C3 empty
+== merged after	6B2D3EB7D116
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: <mergeCell ref=B2:C3/>
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 TRUE
+Sheet1: box C2 empty
+Sheet1: box B3 empty
+Sheet1: box C3 empty
+== merged and taken apart	516B9DE322DC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box C2 empty
+Sheet1: box B3 empty
+Sheet1: box C3 empty
+== values set	2ECF1ECF9052
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 formula
+Sheet1: cell B6 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 TRUE
+Sheet1: box B3 1
+Sheet1: box B4 FALSE
+Sheet1: box B5 FALSE of a formula
+Sheet1: box B6 'x'
+== copied	B6197DA91D63
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell D2 filled
+Sheet1: cell F2 filled
+Sheet1: cell G2 filled
+Sheet1: cell B3 filled
+Sheet1: cell D3 filled
+Sheet1: cell F3 filled
+Sheet1: cell G3 filled
+Sheet1: cell B4 filled
+Sheet1: cell D4 filled
+Sheet1: cell F4 filled
+Sheet1: cell G4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box D2 FALSE
+Sheet1: box F2 TRUE
+Sheet1: box G2 TRUE
+Sheet1: box B3 TRUE
+Sheet1: box D3 TRUE
+Sheet1: box F3 TRUE
+Sheet1: box G3 TRUE
+Sheet1: box B4 FALSE
+Sheet1: box D4 FALSE
+Sheet1: box F4 TRUE
+Sheet1: box G4 TRUE
+== a plain cell copied onto one	74CF67333C8A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+== moved	177D46A33D94
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell D3 filled
+Sheet1: cell D4 filled
+Sheet1: cell D5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box D3 FALSE
+Sheet1: box D4 TRUE
+Sheet1: box D5 FALSE
+== moved to the other sheet	7DB419712FB1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell A8 filled
+Sheet1: cell A9 filled
+Sheet2: cell A1 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 TRUE
+Sheet1: box A8 FALSE
+Sheet1: box A9 TRUE
+== filled down	22291AF45ACA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+Sheet1: cell B6 filled
+Sheet1: cell B7 filled
+Sheet1: cell B8 filled
+Sheet1: cell B9 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 TRUE
+Sheet1: box B4 FALSE
+Sheet1: box B5 TRUE
+Sheet1: box B6 FALSE
+Sheet1: box B7 TRUE
+Sheet1: box B8 FALSE
+Sheet1: box B9 TRUE
+== one filled down	A1C64E1DBB4A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 TRUE
+Sheet1: box B3 TRUE
+Sheet1: box B4 TRUE
+Sheet1: box B5 TRUE
+== rows inserted among them	E692EDAD21CF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+Sheet1: cell B6 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+Sheet1: box B5 TRUE
+Sheet1: box B6 FALSE
+== a row inserted above the first	288DC6D64A20
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B3 TRUE
+Sheet1: box B4 FALSE
+Sheet1: box B5 FALSE
+== a row inserted below the last	242596CD8515
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+Sheet1: box B5 FALSE
+== a row inserted between a box and a plain cell	BD32DB9528C0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+== columns inserted among them	4789B3E6A3F7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell C2 filled
+Sheet1: cell D2 filled
+Sheet1: cell E2 filled
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell D4 filled
+Sheet1: cell E4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box C2 FALSE
+Sheet1: box D2 FALSE
+Sheet1: box E2 FALSE
+Sheet1: box B3 TRUE
+Sheet1: box C3 FALSE
+Sheet1: box D3 FALSE
+Sheet1: box E3 FALSE
+Sheet1: box B4 FALSE
+Sheet1: box C4 FALSE
+Sheet1: box D4 FALSE
+Sheet1: box E4 FALSE
+== a column inserted before the first	95F1FB358F3B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell C2 filled
+Sheet1: cell C3 filled
+Sheet1: cell C4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box C2 FALSE
+Sheet1: box C3 FALSE
+Sheet1: box C4 FALSE
+== rows and columns deleted	7754C866D6FB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell C2 filled
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box C2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box C3 FALSE
+Sheet1: box B4 FALSE
+Sheet1: box C4 FALSE
+== a table's rows and columns	A216A245D800
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell C1 filled
+Sheet1: cell B2 filled
+Sheet1: cell C2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+Sheet1: cell C4 filled
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box C2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box C3 FALSE
+Sheet1: box B4 TRUE
+Sheet1: box C4 FALSE
+Sheet1: box B5 FALSE
+Sheet1: box C5 FALSE
+== a row put first into a table with boxes	4E7643CC4BFF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell B2 filled font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+== a table whose first row alone has a box	8AD71BCC6E20
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B3 FALSE
+== a table whose last row alone has a box	AE37CB7C5261
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell A4 filled
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B4 FALSE
+Sheet1: box B5 FALSE
+== formats of a table's new rows	699C20ED13F8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell C1 filled
+Sheet1: cell A2 font<b/>
+Sheet1: cell A3 filled font<b/>
+Sheet1: cell B3 font<i/>
+Sheet1: cell A4 font<b/>
+Sheet1: cell B4 font<i/>
+Sheet1: cell A5 filled font<b/>
+Sheet1: cell C5 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell A6 font<b/>
+Sheet1: cell C6 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== a table of one row with a box	8F1A02E52790
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+== a protected sheet that lets formats change	7E1F8DDFAAE5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled <protection locked=0/>
+Sheet1: cell B3 filled <protection locked=0/>
+Sheet1: <sheetProtection formatCells=0 objects=1 scenarios=1/>
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+== a hidden row and column	894C4FA3569C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B customWidth=1 hidden=1
+Sheet1: cell B2 filled
+Sheet1: row 3 hidden
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+== validation and conditions beside boxes	6BF8405AA437
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=B2 sqref=B2:B4/></sheetView>
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: cell B4 filled
+Sheet1: cf B2:B4 <cfRule look={<fill><patternFill><bgColor rgb=FFC6EFCE/></patternFill></fill>} priority=1 type=expression><formula>B2</formula></cfRule>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=B2:B4 type=list><formula1>"TRUE,FALSE"</formula1></dataValidation>
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet1: box B3 FALSE
+Sheet1: box B4 FALSE
+== boxes on two sheets	17D3044B54E0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet2: cell A1 filled
+Sheet2: cell A2 filled
+bag Checkbox
+bag XFControls
+bag XFComplement
+bag XFComplements
+Sheet1: box B2 FALSE
+Sheet2: box A1 TRUE
+Sheet2: box A2 FALSE

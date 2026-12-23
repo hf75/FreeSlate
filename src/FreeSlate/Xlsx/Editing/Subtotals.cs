@@ -178,7 +178,9 @@ static class Subtotals
     }
 
     /// <summary>What a cell shows: rows that show the same in the column grouped by are of one group (measured: 1 and 1.00 are not).</summary>
-    static string Shown(Worksheet sheet, int row, int column) => sheet[row, column] is { IsEmpty: false } value ? sheet.Shown(value, row, column, 1 << 15, 100) : "";
+    // 12.5 with a format of its own and without are one group, and so are an entity and a text alike (measured).
+    static string Shown(Worksheet sheet, int row, int column) => sheet[row, column] is not { IsEmpty: false } value ? ""
+        : value.Rich != null || sheet.ShowsNoText(row, column) ? sheet.Called(row, column) : sheet.Shown(value, row, column, 1 << 15, 100);
 
     static bool IsTotal(Worksheet sheet, int row, RangeRef range) => Enumerable.Range(range.Column, range.Columns).Any(c => Total(sheet, row, c) != null);
 

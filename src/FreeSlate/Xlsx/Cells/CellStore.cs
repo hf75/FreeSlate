@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Calc.Cubes;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Cells;
 
@@ -26,19 +27,19 @@ enum CellFlags : byte
     Busy = 128,
 }
 
-/// <summary>A formula's text value with the formula: a cell has room for one of the two, see Cell.Item.</summary>
+/// <summary>A formula's text or rich value with the formula: a cell has room for one of the two, see Cell.Item.</summary>
 sealed class TextResult(Formula formula, object text)
 {
     public readonly Formula Formula = formula;
 
-    /// <summary>The text, a string; what a cube function gave (CubeResult), beside a number too.</summary>
+    /// <summary>The text, a string, or a RichValue; what a cube function gave (CubeResult), beside a number too.</summary>
     public object Text = text;
 }
 
 /// <summary>
 /// A cell as a sheet stores it, 24 bytes: its value (a number, or 0 or 1 for a logical value, or an error's code, in
-/// Number; a text, a string or a RichText, in Item), its formula (in Item, with a text value in a TextResult), the
-/// index of its format and its column.
+/// Number; a text, a string or a RichText, in Item; a rich value, whatever kind of value stands for it, in Item too),
+/// its formula (in Item, with a text or a rich value in a TextResult), the index of its format and its column.
 /// </summary>
 struct Cell
 {
@@ -54,18 +55,21 @@ struct Cell
     public readonly Formula? Formula => (Flags & CellFlags.Formula) == 0 ? null : Item as Formula ?? ((TextResult)Item!).Formula;
 
     /// <summary>
-    /// What the cell holds beside its number and its formula, for another that is to be the same: a text as it is stored, and for a text or a number a cube
-    /// function gave a CubeResult, which has the text too; null for other values.
+    /// What a cell holds beside its number and its formula: a text (a string or a RichText), a RichValue, for a text or a number a cube function gave a
+    /// CubeResult, which has the text too, or nothing.
     /// </summary>
-    public readonly object? Held => Kind is not (ValueKind.Text or ValueKind.Number) ? null : (Flags & CellFlags.Formula) == 0 ? Item : (Item as TextResult)?.Text;
+    public readonly object? Held => (Flags & CellFlags.Formula) == 0 ? Item : (Item as TextResult)?.Text;
 
     /// <summary>What stands behind a text or a number a cube function gave; null for every other value.</summary>
-    public readonly CubeResult? Cube => Held as CubeResult;
+    public readonly CubeResult? Cube => Item == null ? null : Held as CubeResult;
 
     /// <summary>A text value as it is stored: a string or a RichText; null for other values.</summary>
-    public readonly object? TextItem => Kind != ValueKind.Text ? null : Held is var held && held is CubeResult cube ? cube.Text : held;
+    public readonly object? TextItem => Kind != ValueKind.Text ? null : Held switch { RichValue rich => rich.Basic.Text, CubeResult cube => cube.Text, var held => held };
 
-    public readonly CellValue Value => Kind switch
+    /// <summary>The rich value a cell holds, null for a plain value.</summary>
+    public readonly RichValue? Rich => Item == null ? null : Held as RichValue;
+
+    public readonly CellValue Value => Rich is { } rich ? CellValue.From(rich) : Kind switch
     {
         ValueKind.Number => CellValue.From(Number),
         ValueKind.Text => CellValue.From(TextItem as string ?? TextItem!.ToString()!),
@@ -83,6 +87,12 @@ static class CellWriting
     {
         var formula = cell.Formula;
         cell.Kind = value.Kind;
+        if (value.Rich is { } rich)
+        {
+            cell.Number = value.Kind == ValueKind.Error ? (double)value.Error : value.Number;
+            cell.Item = formula == null ? rich : new TextResult(formula, rich);
+            return;
+        }
         switch (value.Kind)
         {
             case ValueKind.Text:
@@ -115,6 +125,26 @@ static class CellWriting
         var formula = cell.Formula;
         (cell.Kind, cell.Number) = (kind, kind == ValueKind.Text ? 0 : number);
         cell.Item = formula == null ? cube : new TextResult(formula, cube);
+    }
+
+    /// <summary>
+    /// Gives a cell read from a file the rich value its metadata names; false where the cell says another value than the
+    /// one that stands for it. An error of which the file says no more than which it is becomes a plain one.
+    /// </summary>
+    public static bool Hold(this ref Cell cell, RichValue rich)
+    {
+        if (cell.Kind != rich.Basic.Kind || cell.Item is RichText)
+            return false;
+        if (rich.Error is { } error)
+        {
+            cell.Number = (double)error;
+            if (rich.IsPlainError)
+                return true;
+        }
+        else if (cell.Kind == ValueKind.Text ? rich.Basic.Text != cell.Item as string : cell.Kind != ValueKind.Error && rich.Basic.Number != cell.Number)
+            return false;
+        cell.Item = rich;
+        return true;
     }
 
     /// <summary>Gives the cell a formula, or takes it away with null, and leaves it its value.</summary>

@@ -4,6 +4,7 @@ using System.Xml;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Painting;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -134,6 +135,26 @@ public sealed partial class Worksheet
         if (Cells.Row(row) is { } line && (line.Flags & RowFlags.CustomFormat) != 0)
             return line.Style;
         return Column(column)?.Style ?? 0;
+    }
+
+    /// <summary>The formats of cells the sheet does not have in rows without a format of their own: runs of columns from the first to the last.</summary>
+    internal List<(int First, int Last, int Style)> ColumnFormats()
+    {
+        LoadColumns();
+        var formats = new List<(int, int, int)>();
+        var next = 0;
+        foreach (var run in columns!.OrderBy(c => c.First))
+        {
+            if (run.Last < next)
+                continue;
+            if (run.First > next)
+                formats.Add((next, run.First - 1, 0));
+            formats.Add((Math.Max(next, run.First), run.Last, run.Style));
+            next = run.Last + 1;
+        }
+        if (next < Grid.Columns)
+            formats.Add((next, Grid.Columns - 1, 0));
+        return formats;
     }
 
     /// <summary>
@@ -301,12 +322,13 @@ public sealed partial class Worksheet
     /// rule that holds may give the cell another number format, and a data bar or an icon set may stand alone, without
     /// the number.
     /// </summary>
-    internal string Shown(in CellValue value, int row, int column, int pixels, double zoom)
+    internal string Shown(in CellValue given, int row, int column, int pixels, double zoom)
     {
         var style = Workbook.Styles.CellFormat(FormatIndex(row, column));
-        if (FormatOf(value, row, column, style) is not { } format)
+        if (FormatOf(given, row, column, style) is not { } format)
             return "";
         var culture = Workbook.Culture;
+        var value = RichShown.Of(given, culture);
         // A text through a format without a section for texts is the text.
         if (value.Kind == ValueKind.Text && format.IsGeneral)
             return ShownText.Cut(value.Text);
@@ -333,15 +355,21 @@ public sealed partial class Worksheet
         return ShownText.Of(format, value, culture, Workbook.Date1904, pixels, font, constant: !HasFormula(row, column), layout);
     }
 
-    /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows nothing.</summary>
+    /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows no text.</summary>
     NumberFormat? FormatOf(in CellValue value, int row, int column, CellFormat style)
     {
-        if (value.Kind == ValueKind.Empty || IsPicture(row, column))
+        if (value.Kind == ValueKind.Empty || value.Rich?.Picture != null || value.Kind == ValueKind.Logical && style.Control == CellControl.CheckBox)
             return null;
         var culture = Workbook.Culture;
         var format = style.NumberFormat(culture);
+        // A number with a format of its own is shown in that where the cell has none; the text of an entity or a link as it is,
+        // whatever the cell's format says of texts (measured, "x"@ and ;;;).
+        if (value.Rich is { ShownFormat: { } own } && format.IsGeneral)
+            format = own;
+        else if (value.Kind == ValueKind.Error && value.Rich is { Kind: not RichKind.Error })
+            return NumberFormat.General;
         // A value out of a cube has the format of its measure where the cell has none; that of the cell stays General.
-        if (format.IsGeneral && value.Kind == ValueKind.Number && Cells.Find(row, column) is var cell && !Unsafe.IsNullRef(in cell) && cell.Cube is { } cube)
+        if (value.Rich == null && format.IsGeneral && value.Kind == ValueKind.Number && Cells.Find(row, column) is var cell && !Unsafe.IsNullRef(in cell) && cell.Cube is { } cube)
             format = cube.Format.Shown(culture) ?? format;
         if (value.Kind != ValueKind.Error && Conditions.ChangesTexts)
         {
@@ -360,7 +388,7 @@ public sealed partial class Worksheet
     /// <summary>What a value shows in a cell before the column's width decides about it: the text of its number format, whole.</summary>
     internal FormattedValue Whole(in CellValue value, int row, int column) =>
         FormatOf(value, row, column, Workbook.Styles.CellFormat(FormatIndex(row, column))) is { } format
-            ? format.Format(value, Workbook.Culture, Workbook.Date1904, GeneralNumber.MostCells)
+            ? format.Format(RichShown.Of(value, Workbook.Culture), Workbook.Culture, Workbook.Date1904, GeneralNumber.MostCells)
             : new FormattedValue("");
 
     /// <summary>The pixels a cell's indent takes from its room: for each step as many as the zoom makes of <see cref="IndentStep"/>.</summary>
@@ -400,13 +428,6 @@ public sealed partial class Worksheet
     /// </summary>
     internal void ValuesChanged() => conditions?.Forget();
 
-    /// <summary>Whether the cell holds a picture: its value is one in place of the error the file writes for older versions, and the cell shows no text.</summary>
-    bool IsPicture(int row, int column)
-    {
-        if (Extras.Count == 0 || !Extras.TryGetValue(Grid.Key(row, column), out var extra) || extra.ValueMetadata == 0)
-            return false;
-        return Workbook.Metadata.Value(extra.ValueMetadata) is { Structure.Type: "_localImage" };
-    }
 
     /// <summary>The text a cell shows, by the cell's name, "B3".</summary>
     public string Text(string cell)

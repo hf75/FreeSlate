@@ -374,7 +374,7 @@ static partial class RangeEditor
             var root = document.Root!;
             var range = Offset(table.Range, edit.Down, edit.Right);
             root.SetAttributeValue("ref", range.ToMarkup());
-            foreach (var element in root.Descendants().Where(e => e.Name.LocalName is "autoFilter" or "sortState" or "sortCondition").ToList())
+            foreach (var element in root.Descendants().Where(e => e.Name.LocalName is "autoFilter" or "sortState" or "sortCondition" or "richSortCondition").ToList())
             {
                 if ((string?)element.Attribute("ref") is { } text && RangeRef.TryParse(text, out var area))
                     element.SetAttributeValue("ref", Offset(area, edit.Down, edit.Right).ToMarkup());
@@ -1187,7 +1187,7 @@ static partial class RangeEditor
             root.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
             var range = Offset(table.Range, down, right);
             root.SetAttributeValue("ref", range.ToMarkup());
-            foreach (var element in root.Descendants().Where(e => e.Name.LocalName is "autoFilter" or "sortState" or "sortCondition").ToList())
+            foreach (var element in root.Descendants().Where(e => e.Name.LocalName is "autoFilter" or "sortState" or "sortCondition" or "richSortCondition").ToList())
             {
                 if ((string?)element.Attribute("ref") is { } text && RangeRef.TryParse(text, out var area))
                     element.SetAttributeValue("ref", Offset(area, down, right).ToMarkup());

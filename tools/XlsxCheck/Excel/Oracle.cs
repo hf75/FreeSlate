@@ -578,6 +578,7 @@ public static partial class Oracle
                     json.WriteEndArray();
                 }
                 json.WriteString("t", (string)first.Text);
+                Rich(json, range, rows, columns);
                 var formula = Convert.ToString(first.Formula2, System.Globalization.CultureInfo.InvariantCulture) ?? "";
                 json.WriteString("f", formula);
                 // The formula in Excel's own language, as the formula bar shows it and FORMULATEXT gives it.
@@ -596,6 +597,38 @@ public static partial class Oracle
         }
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
+
+    /// <summary>
+    /// The texts of the cells that hold rich values (entities, pictures, links, numbers with a format of their own), whose
+    /// values are errors or plain ones: a text for a single cell, a list of them for several, null among them for a plain value.
+    /// </summary>
+    static void Rich(Utf8JsonWriter json, dynamic range, int rows, int columns)
+    {
+        if (range.HasRichDataType is false)
+            return;
+        json.WritePropertyName("rich");
+        if (rows * (long)columns == 1)
+        {
+            json.WriteStringValue(RichText(range));
+            return;
+        }
+        json.WriteStartArray();
+        for (var r = 1; r <= rows; r++)
+        {
+            for (var c = 1; c <= columns; c++)
+            {
+                if (RichText(range.Cells[r, c]) is string text)
+                    json.WriteStringValue(text);
+                else
+                    json.WriteNullValue();
+            }
+        }
+        json.WriteEndArray();
+    }
+
+    /// <summary>What a cell shows that holds a rich value, a picture its alternative text; null for a plain value.</summary>
+    static string? RichText(dynamic cell) =>
+        cell.HasRichDataType is not true ? null : (string)cell.Text is { Length: > 0 } text || cell.HasFormula is true ? (string)cell.Text : Convert.ToString(cell.Formula2, System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Enters an array formula for a range. FormulaArray reads its text in Excel's own language (function names,

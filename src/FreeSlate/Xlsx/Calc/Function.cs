@@ -55,7 +55,13 @@ enum FunctionFlags : ushort
     TakesCells = 1024,
 
     /// <summary>The function asks a cube: the result is another when the cube's tables or measures change (CUBEVALUE).</summary>
-    Cube = 2048,
+    Cube = 4096,
+
+    /// <summary>
+    /// The function looks at rich values or passes them on (TYPE, INDEX, SORT, FIELDVALUE); to every other an entity,
+    /// a picture or a link is #VALUE!, given alone, in a range or in an array.
+    /// </summary>
+    TakesRich = 2048,
 }
 
 /// <summary>A worksheet function calculated from its arguments' values.</summary>
@@ -226,6 +232,8 @@ static partial class Functions
             RegisterComplex();
             RegisterBessel();
             RegisterUnits();
+            RegisterFields();
+            RegisterImages();
             RegisterSmoothing();
             RegisterClosed();
             RegisterLotus();
@@ -292,7 +300,7 @@ static partial class Functions
     {
         var (function, source) = (Known(name), Known(of));
         (function.Call, function.Form) = (source.Call, source.Form);
-        function.Flags |= source.Flags & (FunctionFlags.TakesErrors | FunctionFlags.KeepsReferences);
+        function.Flags |= source.Flags & (FunctionFlags.TakesErrors | FunctionFlags.TakesRich | FunctionFlags.KeepsReferences);
     }
 }
 

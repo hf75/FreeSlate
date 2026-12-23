@@ -44,6 +44,10 @@ static class Operators
                     return left;
                 if (right.IsError)
                     return right;
+                // An entity, a picture or a link is equal to one of the same content and to nothing else (measured: ="Berlin"
+                // is FALSE for the entity that shows Berlin); it has no place in an order (#VALUE!).
+                if ((left.IsRich || right.IsRich) && op is BinaryOp.Equal or BinaryOp.NotEqual && (left.IsRich || Comparable(left)) && (right.IsRich || Comparable(right)))
+                    return Value.Of(SameRich(left, right) == (op == BinaryOp.Equal));
                 if (!Comparable(left) || !Comparable(right))
                     return Value.BadValue;
                 var order = Compare(left, right, calc.Culture);
@@ -58,6 +62,8 @@ static class Operators
                 });
         }
     }
+
+    static bool SameRich(in Value left, in Value right) => left.IsRich && right.IsRich && left.Rich == right.Rich;
 
     static bool Comparable(in Value value) => value.Kind is Kind.Empty or Kind.Number or Kind.Text or Kind.Logical or Kind.Missing;
 
@@ -274,5 +280,5 @@ static class Operators
 
     /// <summary>Whether two values are equal as the equals sign finds them.</summary>
     public static bool Same(in Value left, in Value right, Culture culture) =>
-        !left.IsError && !right.IsError && Comparable(left) && Comparable(right) && Compare(left, right, culture) == 0;
+        left.IsRich || right.IsRich ? SameRich(left, right) : !left.IsError && !right.IsError && Comparable(left) && Comparable(right) && Compare(left, right, culture) == 0;
 }

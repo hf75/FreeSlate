@@ -1,0 +1,339 @@
+{"excel":"16.0.20625","asked":"2026-12-23T13:37:25"}
+{"q":"Table.FromRecords({[a = 1, b = \"x\"], [a = 2, b = \"y\"]})","a":"table [a = any, b = any] {{1, \"x\"}, {2, \"y\"}}"}
+{"q":"Table.FromRecords({})","a":"table [] {}"}
+{"q":"Table.FromRecords({[]})","a":"table [] {{}}"}
+{"q":"Table.FromRecords({[], []})","a":"table [] {{}, {}}"}
+{"q":"Table.FromRecords({[], [a = 1]})","a":"table [] {{}, {}}"}
+{"q":"Table.FromRecords({[a = 1], []})","a":"table [a = any] {{1}, {error Expression.Error | []}}"}
+{"q":"Table.FromRecords({[a = 1], [b = 2]})","a":"table [a = any] {{1}, {error Expression.Error | [b = 2]}}"}
+{"q":"Table.FromRecords({[a = 1], [a = 2, b = 3]})","a":"table [a = any] {{1}, {2}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [b = 3, a = 4]})","a":"table [a = any, b = any] {{1, 2}, {4, 3}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 4]})","a":"table [a = any, b = any] {{1, 2}, {error Expression.Error | [a = 4], error Expression.Error | [a = 4]}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 4]}){0}","a":"[a = 1, b = 2]"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 4]}){1}","a":"error Expression.Error | [a = 4]"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 4]})[a]","a":"{1, error Expression.Error | [a = 4]}"}
+{"q":"Table.RowCount(Table.FromRecords({[a = 1, b = 2], [a = 4]}))","a":"2"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 3, b = 4]}, {\"b\"})","a":"table [b = any] {{2}, {4}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 3, b = 4]}, {\"b\", \"a\"})","a":"table [b = any, a = any] {{2, 1}, {4, 3}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 3, b = 4]}, {\"b\", \"c\"})","a":"table [b = any, c = any] {{error Expression.Error | [a = 1, b = 2], error Expression.Error | [a = 1, b = 2]}, {error Expression.Error | [a = 3, b = 4], error Expression.Error | [a = 3, b = 4]}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 3, b = 4]}, {\"b\", \"c\"}, MissingField.Error)","a":"table [b = any, c = any] {{error Expression.Error | [a = 1, b = 2], error Expression.Error | [a = 1, b = 2]}, {error Expression.Error | [a = 3, b = 4], error Expression.Error | [a = 3, b = 4]}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 3, b = 4]}, {\"b\", \"c\"}, MissingField.UseNull)","a":"table [b = any, c = any] {{2, null}, {4, null}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 3, b = 4]}, {\"b\", \"c\"}, MissingField.Ignore)","a":"error Expression.Error | 1"}
+{"q":"Table.FromRecords({[a = 1, b = 2], [a = 3]}, null, MissingField.UseNull)","a":"table [a = any, b = any] {{1, 2}, {3, null}}"}
+{"q":"Table.FromRecords({[a = 1], [a = 3, b = 4]}, null, MissingField.UseNull)","a":"table [a = any] {{1}, {3}}"}
+{"q":"Table.FromRecords({[a = 1], [b = 4]}, null, MissingField.UseNull)","a":"table [a = any] {{1}, {null}}"}
+{"q":"Table.FromRecords({[a = 1], [b = 4]}, null, MissingField.Ignore)","a":"error Expression.Error | 1"}
+{"q":"Table.FromRecords({[a = 1]}, null, 3)","a":"error Expression.Error | 3"}
+{"q":"Table.FromRecords({[a = 1]}, null, null)","a":"table [a = any] {{1}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2]}, type table [b = number])","a":"table [b = number] {{2}}"}
+{"q":"Table.FromRecords({[a = 1, b = 2]}, type table [b = number, c = nullable text], MissingField.UseNull)","a":"error Expression.Error | null"}
+{"q":"Table.FromRecords({[a = 1, b = 2]}, type table [b = number, c = text], MissingField.UseNull)","a":"error Expression.Error | null"}
+{"q":"Table.FromRecords({[a = 1]}, type table [a = text])","a":"table [a = text] {{1}}"}
+{"q":"Table.FromRecords({[a = 1]}, type table [a = number])","a":"table [a = number] {{1}}"}
+{"q":"Table.FromRecords({[a = 1]}, type table)","a":"table {{}}"}
+{"q":"Table.FromRecords({[a = 1]}, type [a = number])","a":"error Expression.Error | type [a = number]"}
+{"q":"Table.FromRecords({[a = 1]}, type {number})","a":"error Expression.Error | type {number}"}
+{"q":"Table.FromRecords({[a = 1]}, type number)","a":"error Expression.Error | type number"}
+{"q":"Table.FromRecords({[a = 1]}, \"a\")","a":"error Expression.Error | \"a\""}
+{"q":"Table.FromRecords({[a = 1]}, 1)","a":"table [Column1 = any] {{error Expression.Error | [a = 1]}}"}
+{"q":"Table.FromRecords({[a = 1]}, 2)","a":"table [Column1 = any, Column2 = any] {{error Expression.Error | [a = 1], error Expression.Error | [a = 1]}}"}
+{"q":"Table.FromRecords({[a = 1]}, {})","a":"table [] {{}}"}
+{"q":"Table.FromRecords({[a = 1]}, {\"a\", \"a\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.FromRecords({[a = 1]}, {1})","a":"error Expression.Error | {1}"}
+{"q":"Table.FromRecords({[a = 1]}, {\"a\", 1})","a":"error Expression.Error | {\"a\", 1}"}
+{"q":"Table.FromRecords({[a = 1]}, {{\"a\", type number}})","a":"error Expression.Error | {{\"a\", type number}}"}
+{"q":"Table.FromRecords({[a = 1]}, [a = 1])","a":"error Expression.Error | [a = 1]"}
+{"q":"Table.FromRecords({}, {\"a\", \"b\"})","a":"table [a = any, b = any] {}"}
+{"q":"Table.FromRecords({}, type table [a = number])","a":"table [a = number] {}"}
+{"q":"Table.FromRecords({1})","a":"error Expression.Error | [Value = 1, Type = type record]"}
+{"q":"Table.FromRecords({null})","a":"error Expression.Error | [Value = null, Type = type record]"}
+{"q":"Table.FromRecords({{1}})","a":"error Expression.Error | [Value = {1}, Type = type record]"}
+{"q":"Table.FromRecords({[a = 1], 2})","a":"table [a = any] {{1}, {error Expression.Error | [Value = 2, Type = type record]}}"}
+{"q":"Table.FromRecords({[a = 1], null})","a":"table [a = any] {{1}, {error Expression.Error | [Value = null, Type = type record]}}"}
+{"q":"Table.FromRecords({[a = 1], 2}){1}","a":"error Expression.Error | [Value = 2, Type = type record]"}
+{"q":"Table.FromRecords({[a = 1], 2}){0}","a":"[a = 1]"}
+{"q":"Table.FromRecords({[a = 1], error \"x\"})","a":"table [a = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromRecords({error \"x\", [a = 1]})","a":"error Expression.Error | x | null"}
+{"q":"Table.FromRecords({error \"x\", [a = 1]}, {\"a\"})","a":"table [a = any] {{error Expression.Error | x | null}, {1}}"}
+{"q":"Table.FromRecords({error \"x\", [a = 1]}, {\"a\"}){1}","a":"[a = 1]"}
+{"q":"Table.FromRecords({[a = error \"x\", b = 1]})","a":"table [a = any, b = any] {{error Expression.Error | x | null, 1}}"}
+{"q":"Table.FromRecords(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.FromRecords([a = 1])","a":"error Expression.Error | [Value = [a = 1], Type = type list]"}
+{"q":"Table.FromRecords({Value.ReplaceType([a = 1], type [a = number])})","a":"table [a = any] {{1}}"}
+{"q":"Table.FromRecords({Value.ReplaceType([a = 1], type [a = number]), [a = 2]})","a":"table [a = any] {{1}, {2}}"}
+{"q":"Table.FromRecords({[a = 2], Value.ReplaceType([a = 1], type [a = number])})","a":"table [a = any] {{2}, {1}}"}
+{"q":"Table.FromRecords(Value.ReplaceType({[a = 1]}, type {[a = number]}))","a":"table [a = any] {{1}}"}
+{"q":"Table.FromRecords(Value.ReplaceType({[a = 1, b = 2]}, type {[a = number]}))","a":"table [a = any, b = any] {{1, 2}}"}
+{"q":"Table.FromRecords(Value.ReplaceType({[a = 1]}, type {[a = number, b = text]}))","a":"table [a = any] {{1}}"}
+{"q":"Table.FromRecords(Value.ReplaceType({[a = 1]}, type {record}))","a":"table [a = any] {{1}}"}
+{"q":"Table.FromRecords(Value.ReplaceType({}, type {[a = number]}))","a":"table [] {}"}
+{"q":"Table.FromRecords(Value.ReplaceType({[a = 1]}, type {[a = number]}), {\"a\"})","a":"table [a = any] {{1}}"}
+{"q":"Table.FromRecords({[a = 1 meta [m = 2]]})","a":"table [a = any] {{1 meta [m = 2]}}"}
+{"q":"Table.FromRecords({[a = 1] meta [m = 2]})","a":"table [a = any] {{1}}"}
+{"q":"Value.Metadata(Table.FromRecords({[a = 1] meta [m = 2]}){0})","a":"[]"}
+{"q":"Value.Metadata(Table.FromRecords({[a = 1]} meta [m = 2]))","a":"[]"}
+{"q":"Table.FromRecords(count(5))","a":"table [a = any, b = any] {{1, \"1\"}, {2, \"2\"}, {3, \"3\"}, {4, \"4\"}, {5, \"5\"}}"}
+{"q":"Table.FromRecords({[#\"a b\" = 1, #\"\" = 2]})","a":"table [\"a b\" = any, \"\" = any] {{1, 2}}"}
+{"q":"Table.FromRecords({[a = [b = 1]], [a = {1, 2}]})","a":"table [a = any] {{[b = 1]}, {{1, 2}}}"}
+{"q":"Table.FromRows({{1, 2}, {3, 4}})","a":"table [Column1 = any, Column2 = any] {{1, 2}, {3, 4}}"}
+{"q":"Table.FromRows({})","a":"table [] {}"}
+{"q":"Table.FromRows({{}})","a":"table [] {{}}"}
+{"q":"Table.FromRows({{}, {}})","a":"table [] {{}, {}}"}
+{"q":"Table.FromRows({{1}, {2, 3}})","a":"table [Column1 = any] {{1}, {error Expression.Error | {2, 3}}}"}
+{"q":"Table.FromRows({{1, 2}, {3}})","a":"table [Column1 = any, Column2 = any] {{1, 2}, {error Expression.Error | {3}, error Expression.Error | {3}}}"}
+{"q":"Table.FromRows({{1, 2}, {3}}){1}","a":"error Expression.Error | {3}"}
+{"q":"Table.FromRows({{1, 2}, {3}}){0}","a":"[Column1 = 1, Column2 = 2]"}
+{"q":"Table.FromRows({{1, 2}, {3}})[Column1]","a":"error Expression.Error | {3}"}
+{"q":"Table.RowCount(Table.FromRows({{1, 2}, {3}}))","a":"2"}
+{"q":"Table.FromRows({{1, 2}}, {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, 2}}"}
+{"q":"Table.FromRows({{1, 2}}, {\"a\"})","a":"table [a = any] {{error Expression.Error | {1, 2}}}"}
+{"q":"Table.FromRows({{1, 2}}, {\"a\", \"b\", \"c\"})","a":"table [a = any, b = any, c = any] {{error Expression.Error | {1, 2}, error Expression.Error | {1, 2}, error Expression.Error | {1, 2}}}"}
+{"q":"Table.FromRows({{1, 2}, {3, 4}}, 2)","a":"table [Column1 = any, Column2 = any] {{1, 2}, {3, 4}}"}
+{"q":"Table.FromRows({{1, 2}, {3, 4}}, 1)","a":"table [Column1 = any] {{error Expression.Error | {1, 2}}, {error Expression.Error | {3, 4}}}"}
+{"q":"Table.FromRows({{1, 2}, {3, 4}}, 3)","a":"table [Column1 = any, Column2 = any, Column3 = any] {{error Expression.Error | {1, 2}, error Expression.Error | {1, 2}, error Expression.Error | {1, 2}}, {error Expression.Error | {3, 4}, error Expression.Error | {3, 4}, error Expression.Error | {3, 4}}}"}
+{"q":"Table.FromRows({{1, 2}, {3, 4}}, 0)","a":"table [] {{}, {}}"}
+{"q":"Table.FromRows({{1, 2}, {3, 4}}, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.FromRows({{1, 2}, {3, 4}}, 2.5)","a":"error Expression.Error | 2.5"}
+{"q":"Table.FromRows({{1, 2}}, type table [a = number, b = nullable text])","a":"table [a = number, b = nullable text] {{1, 2}}"}
+{"q":"Table.FromRows({{1, 2}}, type table [a = number])","a":"table [a = number] {{error Expression.Error | {1, 2}}}"}
+{"q":"Table.FromRows({{1, 2}}, type table)","a":"table {{}}"}
+{"q":"Table.FromRows({{}}, type table)","a":"table {{}}"}
+{"q":"Table.FromRows({{1, 2}}, type [a = number, b = number])","a":"error Expression.Error | type [a = number, b = number]"}
+{"q":"Table.FromRows({{1, 2}}, type number)","a":"error Expression.Error | type number"}
+{"q":"Table.FromRows({{1, 2}}, \"a\")","a":"error Expression.Error | \"a\""}
+{"q":"Table.FromRows({{1, 2}}, null)","a":"table [Column1 = any, Column2 = any] {{1, 2}}"}
+{"q":"Table.FromRows({{1, 2}}, {\"a\", \"a\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.FromRows({{1, 2}}, {1, 2})","a":"error Expression.Error | {1, 2}"}
+{"q":"Table.FromRows({{1, 2}}, {\"a\", null})","a":"error Expression.Error | {\"a\", null}"}
+{"q":"Table.FromRows({{1, 2}}, {{\"a\", type number}, {\"b\", type text}})","a":"error Expression.Error | {{\"a\", type number}, {\"b\", type text}}"}
+{"q":"Table.FromRows({{1, 2}}, {\"a\", {\"b\", type text}})","a":"error Expression.Error | {\"a\", {\"b\", type text}}"}
+{"q":"Table.FromRows({{1, 2}}, {type number, type text})","a":"error Expression.Error | {type number, type text}"}
+{"q":"Table.FromRows({{1, 2}}, {})","a":"table [] {{}}"}
+{"q":"Table.FromRows({{1, 2}}, [a = 1, b = 2])","a":"error Expression.Error | [a = 1, b = 2]"}
+{"q":"Table.FromRows({}, {\"a\", \"b\"})","a":"table [a = any, b = any] {}"}
+{"q":"Table.FromRows({}, 2)","a":"table [Column1 = any, Column2 = any] {}"}
+{"q":"Table.FromRows({}, type table [a = number])","a":"table [a = number] {}"}
+{"q":"Table.FromRows({1})","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Table.FromRows({1, 2}, {\"a\"})","a":"table [a = any] {{error Expression.Error | [Value = 1, Type = type list]}, {error Expression.Error | [Value = 2, Type = type list]}}"}
+{"q":"Table.FromRows({null})","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.FromRows({{1}, null})","a":"table [Column1 = any] {{1}, {error Expression.Error | [Value = null, Type = type list]}}"}
+{"q":"Table.FromRows({{1}, 2})","a":"table [Column1 = any] {{1}, {error Expression.Error | [Value = 2, Type = type list]}}"}
+{"q":"Table.FromRows({{1}, 2}){1}","a":"error Expression.Error | [Value = 2, Type = type list]"}
+{"q":"Table.FromRows({error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"Table.FromRows({{1}, error \"x\"})","a":"table [Column1 = any] {{1}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromRows({{1}, error \"x\"}){0}","a":"[Column1 = 1]"}
+{"q":"Table.FromRows({{error \"x\", 1}})","a":"table [Column1 = any, Column2 = any] {{error Expression.Error | x | null, 1}}"}
+{"q":"Table.FromRows({[a = 1]})","a":"error Expression.Error | [Value = [a = 1], Type = type list]"}
+{"q":"Table.FromRows({[a = 1]}, {\"a\"})","a":"table [a = any] {{error Expression.Error | [Value = [a = 1], Type = type list]}}"}
+{"q":"Table.FromRows({\"ab\"}, {\"a\", \"b\"})","a":"table [a = any, b = any] {{error Expression.Error | [Value = \"ab\", Type = type list], error Expression.Error | [Value = \"ab\", Type = type list]}}"}
+{"q":"Table.FromRows(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.FromRows({{1, 2}} meta [m = 1])","a":"table [Column1 = any, Column2 = any] {{1, 2}}"}
+{"q":"Table.FromRows(Value.ReplaceType({{1, 2}}, type {{number}}))","a":"table [Column1 = any, Column2 = any] {{1, 2}}"}
+{"q":"Table.FromRows(Value.ReplaceType({{1, 2}}, type {{number}}), {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, 2}}"}
+{"q":"Table.FromRows({List.Transform({1, 2}, each _ * 2), {5, error \"x\"}}, {\"a\", \"b\"})","a":"table [a = any, b = any] {{2, 4}, {5, error Expression.Error | x | null}}"}
+{"q":"Table.FromRows(List.Transform({1, 2}, each {_, _ * _}), {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, 1}, {2, 4}}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}})","a":"table [Column1 = any, Column2 = any] {{1, 3}, {2, 4}}"}
+{"q":"Table.FromColumns({})","a":"table [] {}"}
+{"q":"Table.FromColumns({{}})","a":"table [Column1 = any] {}"}
+{"q":"Table.FromColumns({{}, {}})","a":"table [Column1 = any, Column2 = any] {}"}
+{"q":"Table.FromColumns({{1, 2, 3}, {4}})","a":"table [Column1 = any, Column2 = any] {{1, 4}, {2, null}, {3, null}}"}
+{"q":"Table.FromColumns({{1}, {4, 5, 6}})","a":"table [Column1 = any, Column2 = any] {{1, 4}, {null, 5}, {null, 6}}"}
+{"q":"Table.FromColumns({{1, 2}, {}})","a":"table [Column1 = any, Column2 = any] {{1, null}, {2, null}}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, 3}, {2, 4}}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, {\"a\"})","a":"error Expression.Error | {\"a\"}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, {\"a\", \"b\", \"c\"})","a":"error Expression.Error | {\"a\", \"b\", \"c\"}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, 2)","a":"table [Column1 = any, Column2 = any] {{1, 3}, {2, 4}}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, 3)","a":"error Expression.Error | 3"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, 1)","a":"error Expression.Error | 1"}
+{"q":"Table.FromColumns({{1, 2}, {3}}, type table [a = number, b = number])","a":"table [a = number, b = number] {{1, 3}, {2, null}}"}
+{"q":"Table.FromColumns({{1, 2}, {3}}, type table [a = number, b = nullable number])","a":"table [a = number, b = nullable number] {{1, 3}, {2, null}}"}
+{"q":"Table.FromColumns({{1, 2}, {3}}, type table [a = number, b = any])","a":"table [a = number, b = any] {{1, 3}, {2, null}}"}
+{"q":"Table.FromColumns({{1, 2}, {3}}, type table [a = number])","a":"error Expression.Error | type table [a = number]"}
+{"q":"Table.FromColumns({{1, 2}, {3}}, type table)","a":"error Expression.Error | type table"}
+{"q":"Table.FromColumns({{1, 2}, {3}}, type table [a = number, b = number, c = number])","a":"error Expression.Error | type table [a = number, b = number, c = number]"}
+{"q":"Table.FromColumns({{1, 2}}, \"a\")","a":"error Expression.Error | \"a\""}
+{"q":"Table.FromColumns({{1, 2}}, {1})","a":"error Expression.Error | {1}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, {\"a\", \"a\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.FromColumns({{1, 2}}, {{\"a\", type number}})","a":"error Expression.Error | {{\"a\", type number}}"}
+{"q":"Table.FromColumns({}, {\"a\", \"b\"})","a":"error Expression.Error | {\"a\", \"b\"}"}
+{"q":"Table.FromColumns({}, type table [a = number])","a":"error Expression.Error | type table [a = number]"}
+{"q":"Table.FromColumns({1})","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Table.FromColumns({{1}, 2})","a":"error Expression.Error | [Value = 2, Type = type list]"}
+{"q":"Table.FromColumns({{1}, null})","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.FromColumns({{1}, error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"Table.FromColumns({{1, error \"x\"}, {2}})","a":"table [Column1 = any, Column2 = any] {{1, 2}, {error Expression.Error | x | null, null}}"}
+{"q":"Table.FromColumns({{1, error \"x\"}, {2}}){1}","a":"[Column1 = error Expression.Error | x | null, Column2 = null]"}
+{"q":"Table.FromColumns(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.FromColumns({Value.ReplaceType({1, 2}, type {number}), {3, 4}})","a":"table [Column1 = nullable number, Column2 = any] {{1, 3}, {2, 4}}"}
+{"q":"Table.FromColumns({Value.ReplaceType({1, 2}, type {number}), Value.ReplaceType({3}, type {number})})","a":"table [Column1 = nullable number, Column2 = nullable number] {{1, 3}, {2, null}}"}
+{"q":"Table.FromColumns({Value.ReplaceType({1, 2}, type {number}), Value.ReplaceType({3}, type {number})}, {\"a\", \"b\"})","a":"table [a = nullable number, b = nullable number] {{1, 3}, {2, null}}"}
+{"q":"Table.FromColumns({t[a], t[b]})","a":"table [Column1 = nullable number, Column2 = nullable text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.FromColumns({t[a], t[b]}, {\"x\", \"y\"})","a":"table [x = nullable number, y = nullable text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.FromColumns(Table.ToColumns(t), Value.Type(t))","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.FirstN(Table.FromColumns({List.Generate(() => 1, each true, each _ + 1), {5}}), 3)","a":"table [Column1 = any, Column2 = any] {{1, 5}, {2, null}, {3, null}}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, {\"a\", null})","a":"error Expression.Error | {\"a\", null}"}
+{"q":"Table.FromColumns({{1, 2}, {3, 4}}, null)","a":"table [Column1 = any, Column2 = any] {{1, 3}, {2, 4}}"}
+{"q":"Table.FromList({\"a,b\", \"c,d\"})","a":"table [Column1 = any, Column2 = any] {{\"a\", \"b\"}, {\"c\", \"d\"}}"}
+{"q":"Table.FromList({\"a,b\", \"c\"})","a":"table [Column1 = any, Column2 = any] {{\"a\", \"b\"}, {\"c\", \"\"}}"}
+{"q":"Table.FromList({\"a\", \"c,d\"})","a":"table [Column1 = any] {{\"a\"}, {error DataFormat.Error | [Count = 1]}}"}
+{"q":"Table.FromList({\"a,b\", \"c,d,e\"})","a":"table [Column1 = any, Column2 = any] {{\"a\", \"b\"}, {error DataFormat.Error | [Count = 2], error DataFormat.Error | [Count = 2]}}"}
+{"q":"Table.FromList({})","a":"table [] {}"}
+{"q":"Table.FromList({\"\"})","a":"table [Column1 = any] {{\"\"}}"}
+{"q":"Table.FromList({null})","a":"table [] {{}}"}
+{"q":"Table.FromList({\"a\", null, \"b\"})","a":"table [Column1 = any] {{\"a\"}, {\"\"}, {\"b\"}}"}
+{"q":"Table.FromList({1, 2})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.FromList({1, 2}, null)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.FromList({\"a,b\"}, null, {\"x\", \"y\"})","a":"table [x = any, y = any] {{\"a\", \"b\"}}"}
+{"q":"Table.FromList({\"a,b\"}, null, {\"x\"})","a":"table [x = any] {{error DataFormat.Error | [Count = 1]}}"}
+{"q":"Table.FromList({\"a,b\"}, null, {\"x\", \"y\", \"z\"})","a":"table [x = any, y = any, z = any] {{\"a\", \"b\", \"\"}}"}
+{"q":"Table.FromList({\"a,b\", \"c\"}, null, 2)","a":"table [Column1 = any, Column2 = any] {{\"a\", \"b\"}, {\"c\", \"\"}}"}
+{"q":"Table.FromList({\"a,b\", \"c\"}, null, 3)","a":"table [Column1 = any, Column2 = any, Column3 = any] {{\"a\", \"b\", \"\"}, {\"c\", \"\", \"\"}}"}
+{"q":"Table.FromList({\"a,b\", \"c\"}, null, 1)","a":"table [Column1 = any] {{error DataFormat.Error | [Count = 1]}, {\"c\"}}"}
+{"q":"Table.FromList({\"a,b\"}, null, type table [x = text, y = text])","a":"table [x = text, y = text] {{\"a\", \"b\"}}"}
+{"q":"Table.FromList({\"a\"}, null, type table [x = text, y = text])","a":"table [x = text, y = text] {{\"a\", \"\"}}"}
+{"q":"Table.FromList({\"a\"}, null, type table [x = text, y = nullable text])","a":"table [x = text, y = nullable text] {{\"a\", \"\"}}"}
+{"q":"Table.FromList({\"a\"}, null, type table)","a":"table {{}}"}
+{"q":"Table.FromList({\"a\", \"b,c\"}, null, {\"x\", \"y\"}, \"none\")","a":"table [x = any, y = any] {{\"a\", \"\"}, {\"b\", \"c\"}}"}
+{"q":"Table.FromList({\"a\", \"b,c,d\"}, null, {\"x\", \"y\"}, \"none\")","a":"table [x = any, y = any] {{\"a\", \"\"}, {error DataFormat.Error | [Count = 2], error DataFormat.Error | [Count = 2]}}"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, {\"x\", \"y\"}, null, ExtraValues.List)","a":"table [x = any, optional y = list] {{\"a\", {\"b\", \"c\", \"d\"}}}"}
+{"q":"Table.FromList({\"a,b,c,d\", \"e\", \"f,g\"}, null, {\"x\", \"y\"}, null, ExtraValues.List)","a":"table [x = any, optional y = list] {{\"a\", {\"b\", \"c\", \"d\"}}, {\"e\", {}}, {\"f\", {\"g\"}}}"}
+{"q":"Table.FromList({\"a,b,c,d\", \"e\", \"f,g\"}, null, {\"x\", \"y\"}, \"none\", ExtraValues.List)","a":"table [x = any, optional y = list] {{\"a\", {\"b\", \"c\", \"d\"}}, {\"e\", {}}, {\"f\", {\"g\"}}}"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, {\"x\", \"y\"}, null, ExtraValues.Error)","a":"table [x = any, y = any] {{error DataFormat.Error | [Count = 2], error DataFormat.Error | [Count = 2]}}"}
+{"q":"Table.FromList({\"a,b\", \"a,b,c,d\"}, null, {\"x\", \"y\"}, null, ExtraValues.Error)","a":"table [x = any, y = any] {{\"a\", \"b\"}, {error DataFormat.Error | [Count = 2], error DataFormat.Error | [Count = 2]}}"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, {\"x\", \"y\"}, null, ExtraValues.Ignore)","a":"table [x = any, y = any] {{\"a\", \"b\"}}"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, {\"x\", \"y\"}, null, 3)","a":"error Expression.Error | 3"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, {\"x\"}, null, ExtraValues.List)","a":"table [optional x = list] {{{\"a\", \"b\", \"c\", \"d\"}}}"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, null, null, ExtraValues.List)","a":"table [Column1 = any, Column2 = any, Column3 = any, Column4 = any, optional Column5 = list] {{\"a\", \"b\", \"c\", \"d\", {}}}"}
+{"q":"Table.FromList({\"a,b\", \"a,b,c,d\"}, null, null, null, ExtraValues.List)","a":"table [Column1 = any, Column2 = any, optional Column3 = list] {{\"a\", \"b\", {}}, {\"a\", \"b\", {\"c\", \"d\"}}}"}
+{"q":"Table.FromList({\"a,b\", \"a,b,c,d\"}, null, null, null, ExtraValues.Ignore)","a":"table [Column1 = any, Column2 = any] {{\"a\", \"b\"}, {\"a\", \"b\"}}"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, type table [x = text, y = text], null, ExtraValues.List)","a":"table [x = text, optional y = list] {{\"a\", {\"b\", \"c\", \"d\"}}}"}
+{"q":"Table.FromList({\"a,b,c,d\"}, null, type table [x = text, y = list], null, ExtraValues.List)","a":"table [x = text, optional y = list] {{\"a\", {\"b\", \"c\", \"d\"}}}"}
+{"q":"Table.FromList({1, 2, 3}, Splitter.SplitByNothing())","a":"table [Column1 = any] {{1}, {2}, {3}}"}
+{"q":"Table.FromList({1, 2, 3}, Splitter.SplitByNothing(), null, null, ExtraValues.Error)","a":"table [Column1 = any] {{1}, {2}, {3}}"}
+{"q":"Table.FromList({1, 2, 3}, Splitter.SplitByNothing(), {\"n\"}, null, ExtraValues.Error)","a":"table [n = any] {{1}, {2}, {3}}"}
+{"q":"Table.FromList({1, {2, 3}, [a = 1]}, Splitter.SplitByNothing(), {\"n\"})","a":"table [n = any] {{1}, {{2, 3}}, {[a = 1]}}"}
+{"q":"Table.FromList({\"a;b\", \"c;d\"}, Splitter.SplitTextByDelimiter(\";\"), {\"x\", \"y\"})","a":"table [x = nullable text, y = nullable text] {{\"a\", \"b\"}, {\"c\", \"d\"}}"}
+{"q":"Table.FromList({\"a;b\", 1}, Splitter.SplitTextByDelimiter(\";\"), {\"x\", \"y\"})","a":"table [x = nullable text, y = nullable text] {{\"a\", \"b\"}, {error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text]}}"}
+{"q":"Table.FromList({\"a;b\", 1, null}, Splitter.SplitTextByDelimiter(\";\"), {\"x\", \"y\"}){1}","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.FromList({1, 2}, each {_, _ + 1})","a":"table [Column1 = any, Column2 = any] {{1, 2}, {2, 3}}"}
+{"q":"Table.FromList({1, 2}, each {_, _ + 1}, {\"x\", \"y\"})","a":"table [x = any, y = any] {{1, 2}, {2, 3}}"}
+{"q":"Table.FromList({1, 2}, each {_, _ + 1}, type table [x = number, y = number])","a":"table [x = number, y = number] {{1, 2}, {2, 3}}"}
+{"q":"Table.FromList({1, 2}, each if _ = 1 then {1, 2} else {3})","a":"table [Column1 = any, Column2 = any] {{1, 2}, {3, null}}"}
+{"q":"Table.FromList({1, 2}, each if _ = 1 then {1} else {3, 4})","a":"table [Column1 = any] {{1}, {error DataFormat.Error | [Count = 1]}}"}
+{"q":"Table.FromList({1, 2}, each _)","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Table.FromList({1, 2}, each _, {\"x\"})","a":"table [x = any] {{error Expression.Error | [Value = 1, Type = type list]}, {error Expression.Error | [Value = 2, Type = type list]}}"}
+{"q":"Table.FromList({1, 2}, each error \"x\", {\"x\"})","a":"table [x = any] {{error Expression.Error | x | null}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromList({1, 2}, each null, {\"x\"})","a":"table [x = any] {{error Expression.Error | [Value = null, Type = type list]}, {error Expression.Error | [Value = null, Type = type list]}}"}
+{"q":"Table.FromList({1, 2}, each {error \"x\", _}, {\"x\", \"y\"})","a":"table [x = any, y = any] {{error Expression.Error | x | null, 1}, {error Expression.Error | x | null, 2}}"}
+{"q":"Table.FromList({error \"x\", \"a\"}, null, {\"x\"})","a":"table [x = any] {{error Expression.Error | x | null}, {\"a\"}}"}
+{"q":"Table.FromList({\"a\", error \"x\"}, null, {\"x\"})","a":"table [x = any] {{\"a\"}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromList({\"a\", error \"x\"})","a":"table [Column1 = any] {{\"a\"}, {error Expression.Error | x | null}}"}
+{"q":"Table.FromList({[a = 1, b = 2], [a = 3, b = 4]}, Record.FieldValues, {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Table.FromList({[a = 1, b = 2], [a = 3, b = 4]}, Record.FieldValues, 2)","a":"table [Column1 = any, Column2 = any] {{1, 2}, {3, 4}}"}
+{"q":"Table.FromList({\"\"\"a,b\"\",c\"})","a":"table [Column1 = any, Column2 = any] {{\"a,b\", \"c\"}}"}
+{"q":"Table.FromList({\"a,\"\"b\"})","a":"table [Column1 = any, Column2 = any] {{\"a\", \"b\"}}"}
+{"q":"Table.FromList({\"a#(tab)b\"})","a":"table [Column1 = any] {{\"a\\tb\"}}"}
+{"q":"Table.FromList({\"a,b\"}, null, \"x\")","a":"error Expression.Error | \"x\""}
+{"q":"Table.FromList({\"a,b\"}, null, {\"x\", \"x\"})","a":"error Expression.Error | [Name = \"x\", Value = null]"}
+{"q":"Table.FromList({\"a,b\"}, null, {1, 2})","a":"error Expression.Error | {1, 2}"}
+{"q":"Table.FromList({\"a,b\"}, null, 0)","a":"table [] {{}}"}
+{"q":"Table.FromList({\"a,b\"}, null, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.FromList({\"a,b\"}, null, {{\"x\", type text}, {\"y\", type text}})","a":"error Expression.Error | {{\"x\", type text}, {\"y\", type text}}"}
+{"q":"Table.FromList({}, null, {\"x\"})","a":"table [x = any] {}"}
+{"q":"Table.FromList({}, null, 2)","a":"table [Column1 = any, Column2 = any] {}"}
+{"q":"Table.FromList(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.FromList(Value.ReplaceType({\"a,b\"}, type {text}))","a":"table [Column1 = any, Column2 = any] {{\"a\", \"b\"}}"}
+{"q":"Table.FromList(Value.ReplaceType({1, 2}, type {number}), Splitter.SplitByNothing())","a":"table [Column1 = any] {{1}, {2}}"}
+{"q":"Table.FromList(Value.ReplaceType({1, 2}, type {number}), Splitter.SplitByNothing(), {\"x\"})","a":"table [x = any] {{1}, {2}}"}
+{"q":"Table.FromList({\"a,b\"}, \"x\")","a":"error Expression.Error | [Value = \"x\", Type = type nullable function]"}
+{"q":"Table.FromList({\"a,b\"}, (x, y) => {x, y})","a":"error Expression.Error | [Pattern = null, Arguments = {\"a,b\"}]"}
+{"q":"Table.FromList({\"a,b\"}, () => {1})","a":"error Expression.Error | [Pattern = null, Arguments = {\"a,b\"}]"}
+{"q":"Table.FromList({1.5, true, #date(2020,1,2)}, Splitter.SplitByNothing())","a":"table [Column1 = any] {{1.5}, {true}, {date 2020-01-02}}"}
+{"q":"Table.FromValue(1)","a":"table [Value = number] {{1}}"}
+{"q":"Table.FromValue(\"x\")","a":"table [Value = text] {{\"x\"}}"}
+{"q":"Table.FromValue(null)","a":"table [Value = null] {{null}}"}
+{"q":"Table.FromValue(true)","a":"table [Value = logical] {{true}}"}
+{"q":"Table.FromValue(#date(2020, 1, 2))","a":"table [Value = date] {{date 2020-01-02}}"}
+{"q":"Table.FromValue({1, 2})","a":"table [Value = any] {{1}, {2}}"}
+{"q":"Table.FromValue({})","a":"table [Value = any] {}"}
+{"q":"Table.FromValue({{1}, {2}})","a":"table [Value = any] {{{1}}, {{2}}}"}
+{"q":"Table.FromValue({{1, 2}, {3, 4}})","a":"table [Value = any] {{{1, 2}}, {{3, 4}}}"}
+{"q":"Table.FromValue({[a = 1], [a = 2]})","a":"table [Value = any] {{[a = 1]}, {[a = 2]}}"}
+{"q":"Table.FromValue({[a = 1], [b = 2]})","a":"table [Value = any] {{[a = 1]}, {[b = 2]}}"}
+{"q":"Table.FromValue({[a = 1], 2})","a":"table [Value = any] {{[a = 1]}, {2}}"}
+{"q":"Table.FromValue({1, \"a\", null})","a":"table [Value = any] {{1}, {\"a\"}, {null}}"}
+{"q":"Table.FromValue([a = 1, b = \"x\"])","a":"table [Name = text, Value = any] {{\"a\", 1}, {\"b\", \"x\"}}"}
+{"q":"Table.FromValue([])","a":"table [Name = text, Value = any] {}"}
+{"q":"Table.FromValue(t)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.FromValue(n)","a":"table [a = number, b = text] {}"}
+{"q":"Table.FromValue(type number)","a":"table [Value = type] {{type number}}"}
+{"q":"Table.FromValue(each _)","a":"table [Value = function (_ as any) as any] {{function (_ as any) as any}}"}
+{"q":"Table.FromValue(#binary({1, 2}))","a":"table [Value = binary] {{binary 0102}}"}
+{"q":"Table.FromValue(1, [DefaultColumnName = \"x\"])","a":"table [x = number] {{1}}"}
+{"q":"Table.FromValue({1, 2}, [DefaultColumnName = \"x\"])","a":"table [x = any] {{1}, {2}}"}
+{"q":"Table.FromValue([a = 1], [DefaultColumnName = \"x\"])","a":"table [Name = text, Value = any] {{\"a\", 1}}"}
+{"q":"Table.FromValue(1, [DefaultColumnName = null])","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Table.FromValue(1, [DefaultColumnName = 5])","a":"error Expression.Error | [Value = 5, Type = type text]"}
+{"q":"Table.FromValue(1, [DefaultColumnName = \"\"])","a":"table [\"\" = number] {{1}}"}
+{"q":"Table.FromValue(1, [Other = 5])","a":"error Expression.Error | null"}
+{"q":"Table.FromValue(1, [])","a":"table [Value = number] {{1}}"}
+{"q":"Table.FromValue(1, null)","a":"table [Value = number] {{1}}"}
+{"q":"Table.FromValue(Value.ReplaceType({1, 2}, type {number}))","a":"table [Value = any] {{1}, {2}}"}
+{"q":"Table.FromValue(Value.ReplaceType({[a = 1]}, type {[a = number]}))","a":"table [Value = any] {{[a = 1]}}"}
+{"q":"Table.FromValue({error \"x\", 1})","a":"table [Value = any] {{error Expression.Error | x | null}, {1}}"}
+{"q":"Table.FromValue(error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"Table.FromValue(1 meta [m = 1])","a":"table [Value = number] {{1 meta [m = 1]}}"}
+{"q":"Table.FromValue(Value.ReplaceType(1, Int64.Type))","a":"table [Value = Int64.Type] {{<Int64.Type> 1}}"}
+{"q":"#table({\"a\", \"b\"}, {{1, 2}})","a":"table [a = any, b = any] {{1, 2}}"}
+{"q":"#table(type table [a = number], {{1}, {\"x\"}})","a":"table [a = number] {{1}, {\"x\"}}"}
+{"q":"#table({\"a\"}, {})","a":"table [a = any] {}"}
+{"q":"#table({}, {})","a":"table [] {}"}
+{"q":"#table({}, {{}, {}})","a":"table [] {{}, {}}"}
+{"q":"Table.RowCount(#table({}, {{}, {}}))","a":"2"}
+{"q":"#table(null, {})","a":"table [] {}"}
+{"q":"#table({{\"a\", type number}}, {{1}})","a":"error Expression.Error | {{\"a\", type number}}"}
+{"q":"#table(type table [a = number] meta [m = 1], {{1}})","a":"table [a = number] {{1}}"}
+{"q":"#table({\"a\"}, {{1}, {2}}) meta [m = 1]","a":"table [a = any] {{1}, {2}} meta [m = 1]"}
+{"q":"Table.ToRows(t)","a":"{{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.ToRows(n)","a":"{}"}
+{"q":"Table.ToRows(e)","a":"{{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.ToRows(r)","a":"{{1, \"x\"}, error Expression.Error | null, {3, \"z\"}}"}
+{"q":"Table.ToRows(r){0}","a":"{1, \"x\"}"}
+{"q":"Table.ToRows(r){1}","a":"error Expression.Error | null"}
+{"q":"Table.ToRows(#table({}, {{}, {}}))","a":"{{}, {}}"}
+{"q":"Table.ToRecords(t)","a":"<{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"]}"}
+{"q":"Table.ToRecords(n)","a":"<{[a = number, b = text]}> {}"}
+{"q":"Table.ToRecords(e)","a":"<{[a = any, b = any]}> {[a = 1, b = error Expression.Error | null], [a = 2, b = \"y\"], [a = error Expression.Error | null, b = \"z\"]}"}
+{"q":"Table.ToRecords(r)","a":"<{[a = any, b = any]}> {[a = 1, b = \"x\"], error Expression.Error | null, [a = 3, b = \"z\"]}"}
+{"q":"Table.ToRecords(r){0}","a":"[a = 1, b = \"x\"]"}
+{"q":"Value.Type(Table.ToRecords(t))","a":"type {[a = number, b = text]}"}
+{"q":"Value.Type(Table.ToRecords(t){0})","a":"type [a = any, b = any]"}
+{"q":"Value.Type(Table.ToRows(t))","a":"type list"}
+{"q":"Value.Type(Table.ToRows(t){0})","a":"type list"}
+{"q":"Table.ToColumns(t)","a":"{<{number}> {1, 2, 3}, <{text}> {\"x\", \"y\", \"z\"}}"}
+{"q":"Table.ToColumns(n)","a":"{<{number}> {}, <{text}> {}}"}
+{"q":"Table.ToColumns(e)","a":"{{1, 2, error Expression.Error | null}, {error Expression.Error | null, \"y\", \"z\"}}"}
+{"q":"Table.ToColumns(r)","a":"{error Expression.Error | null, error Expression.Error | null}"}
+{"q":"Value.Type(Table.ToColumns(t))","a":"type list"}
+{"q":"Value.Type(Table.ToColumns(t){0})","a":"type {number}"}
+{"q":"Table.ToColumns(#table({}, {{}, {}}))","a":"{}"}
+{"q":"Table.ToList(t)","a":"{error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text]}"}
+{"q":"Table.ToList(Table.TransformColumnTypes(t, {{\"a\", type text}}))","a":"{\"1,x\", \"2,y\", \"3,z\"}"}
+{"q":"Table.ToList(#table({\"a\", \"b\"}, {{\"1\", \"x\"}, {\"2\", \"y\"}}))","a":"{\"1,x\", \"2,y\"}"}
+{"q":"Table.ToList(#table({\"a\", \"b\"}, {{\"1\", \"x,y\"}, {\"2\", null}}))","a":"{\"1,\\\"x,y\\\"\", \"2,\"}"}
+{"q":"Table.ToList(#table({\"a\", \"b\"}, {{1, \"x\"}, {\"2\", \"y\"}}))","a":"{error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text]}"}
+{"q":"Table.ToList(t, each _)","a":"{{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.ToList(t, each _{1})","a":"{\"x\", \"y\", \"z\"}"}
+{"q":"Table.ToList(t, each List.Count(_))","a":"{2, 2, 2}"}
+{"q":"Table.ToList(t, Combiner.CombineTextByDelimiter(\";\"))","a":"{error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text]}"}
+{"q":"Table.ToList(#table({\"a\", \"b\"}, {{\"1\", \"x\"}, {\"2\", \"y\"}}), Combiner.CombineTextByDelimiter(\";\"))","a":"{\"1;x\", \"2;y\"}"}
+{"q":"Table.ToList(t, each error \"x\")","a":"{error Expression.Error | x | null, error Expression.Error | x | null, error Expression.Error | x | null}"}
+{"q":"Table.ToList(t, null)","a":"{error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text], error Expression.Error | [Value = 1, Type = type text]}"}
+{"q":"Table.ToList(n)","a":"{}"}
+{"q":"Table.ToList(r, each _)","a":"{{1, \"x\"}, error Expression.Error | null, error Expression.Error | null}"}
+{"q":"Table.ToList(e, each _)","a":"{{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | null, \"z\"}}"}
+{"q":"Value.Type(Table.ToList(t, each _))","a":"type list"}
+{"q":"Value.Type(Table.ToList(#table({\"a\"}, {{\"1\"}})))","a":"type list"}
+{"q":"Table.ToRows(null)","a":"error Expression.Error | [Value = null, Type = type table]"}
+{"q":"Table.ToRecords(1)","a":"error Expression.Error | [Value = 1, Type = type table]"}
+{"q":"Table.ToColumns({1})","a":"error Expression.Error | [Value = {1}, Type = type table]"}

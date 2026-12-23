@@ -4,8 +4,8 @@ using FreeSlate.Xlsx.Formulas;
 namespace FreeSlate.Xlsx.Calc;
 
 /// <summary>
-/// What a value in a calculation is: the five kinds a cell holds (numbered as <see cref="ValueKind"/> numbers them), and
-/// four more that only formulas see.
+/// What a value in a calculation is: the five kinds a cell holds (numbered as <see cref="ValueKind"/> numbers them), a
+/// rich value, and four more that only formulas see.
 /// </summary>
 enum Kind : byte
 {
@@ -15,6 +15,12 @@ enum Kind : byte
     Text = ValueKind.Text,
     Logical = ValueKind.Logical,
     Error = ValueKind.Error,
+    /// <summary>
+    /// A rich value that is no number, text, logical value or error: an entity, a picture, a link (see <see cref="RichValue"/>).
+    /// It is no error, but gives #VALUE! where a number, a text or a logical value is asked for. A rich value that is one
+    /// of these has the kind of what it is, with the rich value in <see cref="Value.Item"/>.
+    /// </summary>
+    Rich,
     /// <summary>An argument left out: the place between two commas.</summary>
     Missing,
     /// <summary>Several values in rows and columns (see <see cref="ArrayValue"/>).</summary>
@@ -35,7 +41,10 @@ readonly struct Value
     /// <summary>A number; 1 or 0 for a logical value; an error's code.</summary>
     public readonly double Number;
 
-    /// <summary>A text (string), an ArrayValue, a Reference or a Lambda; of a text or a number a cube function gave what stands behind it (CubeResult).</summary>
+    /// <summary>
+    /// A text (string), an ArrayValue, a Reference or a Lambda; a RichValue of any kind of single value; of a text or a number a cube function gave what
+    /// stands behind it (CubeResult).
+    /// </summary>
     public readonly object? Item;
 
     public readonly Kind Kind;
@@ -77,6 +86,22 @@ readonly struct Value
     public static Value Of(Reference reference) => new(Kind.Reference, 0, reference);
     public static Value Of(Lambda lambda) => new(Kind.Lambda, 0, lambda);
 
+    /// <summary>
+    /// A rich value: of the kind of the number, text, logical value or error it stands for, else of a kind of its own. What
+    /// Excel does not know how to show is #UNKNOWN! to formulas too.
+    /// </summary>
+    public static Value Of(RichValue rich)
+    {
+        var basic = rich.Basic;
+        return basic.Kind switch
+        {
+            ValueKind.Number => new Value(Kind.Number, basic.Number, rich),
+            ValueKind.Text => new Value(Kind.Text, 0, rich),
+            ValueKind.Logical => new Value(Kind.Logical, basic.Number, rich),
+            _ => rich.IsUnknown ? new Value(Kind.Error, (double)CellError.Unknown, rich) : new Value(rich.Kind == RichKind.Error ? Kind.Error : Kind.Rich, (double)basic.Error, rich),
+        };
+    }
+
     /// <summary>An error value.</summary>
     public static Value Fail(CellError error) => new(Kind.Error, (double)error, null);
 
@@ -101,6 +126,7 @@ readonly struct Value
     public bool IsText => Kind == Kind.Text;
     public bool IsLogical => Kind == Kind.Logical;
     public bool IsError => Kind == Kind.Error;
+    public bool IsRich => Kind == Kind.Rich;
     public bool IsMissing => Kind == Kind.Missing;
     public bool IsArray => Kind == Kind.Array;
     public bool IsReference => Kind == Kind.Reference;
@@ -110,10 +136,21 @@ readonly struct Value
     public bool IsScalar => Kind <= Kind.Missing;
 
     /// <summary>The text of a text value.</summary>
-    public string Text => Item as string ?? ((CubeResult)Item!).Text;
+    public string Text => Item as string ?? (Item as CubeResult)?.Text ?? ((RichValue)Item!).Basic.Text;
 
     /// <summary>What a cube function gave beside the text or the number; null for every other value.</summary>
     public CubeResult? Cube => Item as CubeResult;
+
+    /// <summary>The rich value a single value is, null for a plain one.</summary>
+    public RichValue? Rich => Item as RichValue;
+
+    /// <summary>The value as others calculate with it: a number, a text or a logical value without its fields and its format; #VALUE! for a rich value that is none of these.</summary>
+    public Value Plain => Item is not RichValue rich ? this : Kind switch
+    {
+        Kind.Text => new Value(Kind.Text, 0, rich.Basic.Text),
+        Kind.Rich => BadValue,
+        _ => new Value(Kind, Number, null),
+    };
 
     /// <summary>The logical value of a logical value.</summary>
     public bool Logical => Number != 0;
@@ -124,7 +161,7 @@ readonly struct Value
     public Lambda Lambda => (Lambda)Item!;
 
     /// <summary>A cell's value as a calculation sees it.</summary>
-    public static Value From(in CellValue value) => value.Kind switch
+    public static Value From(in CellValue value) => value.Rich is { } rich ? Of(rich) : value.Kind switch
     {
         ValueKind.Number => new Value(Kind.Number, value.Number, null),
         ValueKind.Text => new Value(Kind.Text, 0, value.Text),
@@ -134,7 +171,7 @@ readonly struct Value
     };
 
     /// <summary>The value as a cell holds it; what a cell cannot hold (several values, a reference, a function) is #VALUE!.</summary>
-    public CellValue ToCell() => Kind switch
+    public CellValue ToCell() => Item is RichValue rich ? CellValue.From(rich) : Kind switch
     {
         Kind.Number => CellValue.From(Number),
         Kind.Text => CellValue.From(Text),
@@ -145,9 +182,9 @@ readonly struct Value
         _ => CellValue.From(CellError.Value),
     };
 
-    /// <summary>Whether two values of one cell are the same value: the same kind, the same number, the same characters.</summary>
+    /// <summary>Whether two values of one cell are the same value: the same kind, the same number, the same characters, the same rich value.</summary>
     public bool Same(in Value other) =>
-        Kind == other.Kind && (Kind == Kind.Text ? string.Equals(Text, other.Text, StringComparison.Ordinal) : Kind > Kind.Missing ? ReferenceEquals(Item, other.Item) : Number.Equals(other.Number));
+        Kind == other.Kind && (Kind == Kind.Error || Rich == other.Rich) && (Kind == Kind.Text ? string.Equals(Text, other.Text, StringComparison.Ordinal) : Kind > Kind.Missing ? ReferenceEquals(Item, other.Item) : Number.Equals(other.Number));
 
     public override string ToString() => Kind switch
     {
@@ -155,6 +192,7 @@ readonly struct Value
         Kind.Text => "\"" + Text + "\"",
         Kind.Logical => Number != 0 ? "TRUE" : "FALSE",
         Kind.Error => Error.Text(),
+        Kind.Rich => Item!.ToString()!,
         Kind.Empty => "(empty)",
         Kind.Missing => "(missing)",
         Kind.Array => $"{{{Array.Rows}x{Array.Columns}}}",

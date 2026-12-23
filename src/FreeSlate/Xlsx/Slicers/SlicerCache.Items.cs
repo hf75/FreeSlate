@@ -93,7 +93,9 @@ public sealed partial class SlicerCache
             {
                 places[caption] = at = values.Count;
                 var dates = value.IsNumber && sheet.Style(r, place).NumberFormat(culture).IsDateTime;
-                values.Add((caption, dates ? PivotValue.FromDate(value.Number) : PivotValue.FromCell(value), r, false));
+                // An entity, a picture or a number with a format of its own stands among the texts by what it shows (measured:
+                // 12.5, "#FIELD!", "12.500", "A flag", "Berlin", TRUE, #VALUE!, #N/A).
+                values.Add((caption, value.Rich != null || value.IsRichError ? PivotValue.FromText(caption) : dates ? PivotValue.FromDate(value.Number) : PivotValue.FromCell(value), r, false));
             }
             if (!values[at].HasData && others.TrueForAll(test => test(r)))
                 values[at] = values[at] with { HasData = true };
@@ -106,6 +108,8 @@ public sealed partial class SlicerCache
     /// <summary>The text of a cell as filters know it: as its number format shows it, without the blanks around it.</summary>
     internal static string Shown(Worksheet sheet, int row, int column, in CellValue value)
     {
+        if (value.Rich != null || value.IsRichError)
+            return FilterColumns.Shown(sheet, row, column);
         var book = sheet.Workbook;
         var text = value.IsText ? value.Text : sheet.Style(row, column).NumberFormat(book.Culture).Format(value, book.Culture, book.Date1904).Text;
         return text.Trim(' ');

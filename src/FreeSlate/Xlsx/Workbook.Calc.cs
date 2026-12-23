@@ -161,6 +161,7 @@ public sealed partial class Workbook
     /// </summary>
     public void Calculate()
     {
+        awaited = false;
         Calculator.CalculateAll();
         Calculations++;
         WidenTyped();
@@ -176,6 +177,11 @@ public sealed partial class Workbook
     /// </summary>
     public void Recalculate()
     {
+        if (awaited)
+        {
+            awaited = false;
+            Edited();
+        }
         Calculator.Recalculate();
         Calculations++;
         WidenTyped();
