@@ -83,7 +83,7 @@ namespace FreeSlate
         string? linkFolder;
 
         /// <summary>The path of another workbook as Excel shows it; the name alone where it lies in a folder of Excel's own, or nowhere.</summary>
-        internal string PathOf(ExternalBook link) => link.Kind != LinkSourceKind.Workbook || link.Elsewhere ? link.Address
+        internal string PathOf(ExternalBook link) => link.Kind != LinkSourceKind.Workbook ? link.Address : link.Elsewhere ? LinkPath.Read(link.Address)
             : LinkPath.Shown(linkFolder == null && link.Ways.Whole is { } whole ? whole : link.Address, linkFolder);
 
         /// <summary>
@@ -346,6 +346,8 @@ namespace FreeSlate
                 Lead(made, target ?? PathOf(link));
             foreach (var sheet in opened?.Sheets ?? [])
                 made.Sheets.Add(sheet.Name);
+            // The macros objects call stay among the names, which stand for nothing.
+            made.Names.AddRange(link.Names.Where(n => n is { Formula: null, Sheet: < 0 }));
             foreach (var (name, sheet) in use.Names)
             {
                 var owner = sheet < 0 ? null : opened?.Sheet(link.Sheets[sheet]);

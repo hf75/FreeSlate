@@ -31,7 +31,7 @@ sealed partial class OdsWriter
 
     void Draw(Markup output, Worksheet sheet, SheetDrawing drawing)
     {
-        if (drawing.Kind is DrawingKind.Group or DrawingKind.Other or DrawingKind.Slicer or DrawingKind.Timeline)
+        if (drawing.Kind is DrawingKind.Group or DrawingKind.Other or DrawingKind.Control or DrawingKind.ActiveX or DrawingKind.Embedded or DrawingKind.Slicer or DrawingKind.Timeline)
             return;
         var (left, top) = (drawing.Left, drawing.Top);
         double? endX = null, endY = null;
@@ -71,7 +71,8 @@ sealed partial class OdsWriter
         }
         switch (drawing.Kind)
         {
-            case DrawingKind.Picture:
+            // Of what only another program can draw the picture that is kept of it goes along.
+            case DrawingKind.Picture or DrawingKind.Embedded or DrawingKind.ActiveX or DrawingKind.Ink:
                 {
                     if (drawing.Picture is not { Length: > 8 } bytes)
                         return;

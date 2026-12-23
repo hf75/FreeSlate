@@ -202,6 +202,31 @@ public sealed partial class ExcelObjects
         Is("the file keeps the formula and its value", "=Tax(A1) 58", again.Sheets[0].Formula(0, 1) + " " + again.Sheets[0]["B1"].Number);
     }
 
+    /// <summary>Sheets that go to another workbook, with what names cells on them.</summary>
+    void Elsewhere()
+    {
+        Workbook Charted(string name, double first)
+        {
+            var book = Workbook.Create();
+            var sheet = book.Sheets[0];
+            sheet.Name = name;
+            for (var i = 0; i < 4; i++)
+                (sheet[i, 0], sheet[i, 1]) = ("p" + i, first + i);
+            sheet.AddChart(ChartKind.Waterfall, "A1:B4", "D2:J15");
+            sheet.AddControl(ControlKind.CheckBox, 700, 20, 90, 20).LinkedCell = "$A$9";
+            return book;
+        }
+        var (one, two) = (Charted("One", 1), Charted("Two", 11));
+        var taken = one.TakeSheets([two.Sheets[0]], after: one.Sheets[0])[0];
+        Is("the chart of a sheet taken over names its cells", "Two!$B$1:$B$4 11", $"{taken.Charts.First().Series[0].Values} {taken["B1"].Number}");
+        Is("that of the sheet there stays", "One!$B$1:$B$4", one.Sheets[0].Charts.First().Series[0].Values);
+        var read = Workbook.Open(one.ToArray());
+        Is("in the file too", "One!$B$1:$B$4 Two!$B$1:$B$4", string.Join(" ", read.Sheets.Select(s => s.Charts.First().Series[0].Values)));
+        Is("and their controls", "$A$9 $A$9", string.Join(" ", read.Sheets.Select(s => s.Controls[0].LinkedCell)));
+        var both = one.CopySheetsToNew([.. one.Sheets]);
+        Is("two in a workbook of their own", "One!$B$1:$B$4 Two!$B$1:$B$4", string.Join(" ", both.Sheets.Select(s => s.Charts.First().Series[0].Values)));
+    }
+
     void Parts()
     {
         var book = Workbook.Create();

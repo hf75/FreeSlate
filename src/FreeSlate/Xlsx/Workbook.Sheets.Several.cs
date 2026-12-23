@@ -3,8 +3,10 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate;
 
@@ -30,7 +32,15 @@ public sealed partial class Workbook
             var rewriter = new SheetsReplaced(this, copies);
             SheetEdits.Sheets(this, copies.Values, rewriter);
             SheetEdits.Names(this, Names.Where(n => n.Sheet is { } own && copies.ContainsValue(own)), rewriter);
-            SheetEdits.Charts(this, rewriter, ChartsOf(copies.Values));
+            foreach (var copy in copies.Values.Where(c => c.Part != null))
+            {
+                var parts = SheetParts.Reachable(Package, copy.Part!, null).ToList();
+                SheetEdits.Charts(this, rewriter, parts.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+                ExtendedNames.Copy(this, parts, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);
+            }
+            ExtendedNames.Sweep(this);
+            // What controls, texts of cells and pictures of cells name, too (measured: the box of Two linked to One!$C$1 is linked to 'One (2)'!$C$1 in Two (2)).
+            ObjectEdits.Formulas(copies.Values, (parsed, _) => rewriter.Name(parsed));
             Edited();
         }
         return [.. copies.Values];
@@ -49,6 +59,13 @@ public sealed partial class Workbook
 
     /// <summary>The parts of the charts on sheets.</summary>
     IEnumerable<string> ChartsOf(IEnumerable<Worksheet> from) => from.Where(s => s.Part != null).SelectMany(s => SheetParts.Reachable(Package, s.Part!, null)).Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)).Distinct();
+
+    /// <summary>Has a rewriter write what the charts, controls, texts and pictures of cells on sheets name.</summary>
+    void Pictured(IReadOnlyCollection<Worksheet> on, BookRewriter rewriter)
+    {
+        SheetEdits.Charts(this, rewriter, ChartsOf(on));
+        ObjectEdits.Formulas(on, (parsed, _) => rewriter.Name(parsed));
+    }
 
     // ---------------------------------------------------------------- to a new workbook
 
@@ -116,7 +133,7 @@ public sealed partial class Workbook
             var rewriter = new SheetsAbroad(this, gone.Contains, prefix => By(there.FileName ?? name, prefix.First == null ? prefix : new SheetPrefix("", null, called[prefix.First], prefix.Last == null ? null : called[prefix.Last])));
             SheetEdits.Sheets(this, stay, rewriter);
             SheetEdits.Names(this, Names.Where(n => n.Sheet is not { } own || !gone.Contains(own)), rewriter);
-            SheetEdits.Charts(this, rewriter, ChartsOf(stay));
+            Pictured(stay, rewriter);
             foreach (var sheet in stay.Where(s => s.HasCells))
                 ReadLinked(sheet, new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1));
         }
@@ -156,6 +173,7 @@ public sealed partial class Workbook
             sheets.Remove(sheet);
         }
         DropPivotCaches();
+        ExtendedNames.Sweep(this);
         TablesChanged();
         SheetsChanged();
     }
@@ -195,7 +213,7 @@ public sealed partial class Workbook
         // The names anything on the sheets uses, and those that use these.
         var everywhere = new NamesUsed();
         SheetEdits.Sheets(made, kept, everywhere);
-        SheetEdits.Charts(made, everywhere, made.ChartsOf(kept));
+        made.Pictured(kept, everywhere);
         for (var grown = -1; grown < everywhere.Names.Count;)
         {
             grown = everywhere.Names.Count;
@@ -215,7 +233,7 @@ public sealed partial class Workbook
             var rewriter = new SheetsAbroad(made, left.Contains, prefix => made.By(FileName ?? name ?? Culture.Info.NewBook + "1", prefix));
             SheetEdits.Sheets(made, kept, rewriter);
             SheetEdits.Names(made, made.Names.Where(n => n.Sheet is not { } own || !left.Contains(own)), rewriter);
-            SheetEdits.Charts(made, rewriter, made.ChartsOf(kept));
+            made.Pictured(kept, rewriter);
             foreach (var sheet in kept.Where(s => s.HasCells))
                 made.ReadLinked(sheet, new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1));
             made.LeadMacros(this, kept, name);
@@ -370,6 +388,9 @@ public sealed partial class Workbook
             sheet.Touch();
         }
         TakeNames(from, places);
+        ExtendedNames.Take(from, this, parts.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+        foreach (var sheet in made.Where(s => s.HasCells))
+            ObjectEdits.Renumber(sheet);
         TablesChanged();
         SheetsChanged();
         return made;
@@ -503,7 +524,7 @@ public sealed partial class Workbook
     /// <summary>Gives the names of another workbook's sheets to these ones here (see <see cref="TakeSheets"/> for which).</summary>
     void TakeNames(Workbook from, Dictionary<Worksheet, Worksheet> places)
     {
-        foreach (var defined in from.Names.ToList())
+        foreach (var defined in from.Names.Where(n => !ExtendedNames.Is(n.Name)).ToList())
         {
             if (defined.Sheet is { } own)
             {
