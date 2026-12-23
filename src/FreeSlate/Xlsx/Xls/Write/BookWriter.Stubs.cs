@@ -19,9 +19,5 @@ sealed partial class BookWriter
 
     void PivotCaches() { }
 
-    void Views() { }
-
     void Metadata() { }
-
-    (byte[] Tokens, byte[] Extra) Encode(DefinedName name) => ([0x1C, 0x1D], []);
 }

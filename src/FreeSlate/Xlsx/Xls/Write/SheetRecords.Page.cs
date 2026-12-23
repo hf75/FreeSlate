@@ -50,7 +50,7 @@ sealed partial class BookWriter
             Output.End();
         }
 
-        static string Cut(string text, int most) => text.Length > most ? text[..most] : text;
+        public static string Cut(string text, int most) => text.Length > most ? text[..most] : text;
 
         /// <summary>The settings of the printer as its driver keeps them, in the part the page setup names.</summary>
         void Printer(XElement? setup)
@@ -83,9 +83,7 @@ sealed partial class BookWriter
             // Those that are not in use are kept, too.
             string Of(string name) => Cut(Strings.XString.Decode(Child(texts, name)?.Value ?? ""), 255);
             string[] all = [Of("evenHeader"), Of("evenFooter"), Of("firstHeader"), Of("firstFooter")];
-            Span<byte> number = stackalloc byte[16];
-            view.TryWriteBytes(number);
-            Output.BeginFuture(Rt.HeaderFooter).Bytes(number);
+            Guid16(Output.BeginFuture(Rt.HeaderFooter), view);
             Output.U16((even ? 1 : 0) | (first ? 2 : 0) | (Flag(texts, "scaleWithDoc", true) ? 4 : 0) | (Flag(texts, "alignWithMargins", true) ? 8 : 0));
             foreach (var text in all)
                 Output.U16(text.Length);
