@@ -8,7 +8,7 @@ static class TableLibrary
 {
     public static void Add(LibraryBuilder to)
     {
-        to.Function("Table.ColumnNames", "(table as table) as list", c => MList.OfTexts(c.Table(0).Columns));
+        to.Function("Table.ColumnNames", "(table as table) as list", c => MList.OfTexts(c.Table(0).Columns).Typed(MType.Text));
         to.Function("Table.ColumnCount", "(table as table) as number", c => MNumber.Of(c.Table(0).Columns.Count));
         to.Function("Table.RowCount", "(table as table) as number", c => MNumber.Of(c.Table(0).Count));
         to.Function("Table.IsEmpty", "(table as table) as logical", c => MLogical.Of(!c.Table(0).Rows.Any()));

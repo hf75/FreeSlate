@@ -145,6 +145,6 @@ sealed class CultureComparer(MFunctionType signature, CompareInfo words, bool ig
             // The letter I is the great form of ı, and i the small one of İ.
             text = text.Replace('I', '\u0131').Replace('\u0130', 'i');
         }
-        return Xlsx.Culture.Letters(text, ignoreCase);
+        return Xlsx.Culture.Letters(words, text, ignoreCase);
     }
 }
