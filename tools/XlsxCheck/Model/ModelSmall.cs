@@ -14,6 +14,7 @@ sealed class ModelSmall : SmallSteps
         foreach (var name in ModelMade.Names.Where(n => n != "rows"))
             Round(name, Path.Combine(folder, name + ".xlsx"));
         Changes();
+        KeyFigures();
         Refusals();
         Parts(folder);
         Damage();
@@ -56,7 +57,7 @@ sealed class ModelSmall : SmallSteps
         Change("the format of a column", star, "Sales.1.dim.xml", m => m["Sales"]!["Price"]!.Format = "#,0.00");
         Change("a description", star, "Items.1.dim.xml", m => m["Items"]!.Description = "What there is");
         Change("a hidden table", star, "Model.0.cub.xml", m => m["Items"]!.Hidden = true);
-        Change("a hidden column", star, "Model.0.cub.xml", m => m["Items"]!["Weight"]!.Hidden = true);
+        Change("a hidden column", star, "Items.1.dim.xml Model.0.cub.xml", m => m["Items"]!["Weight"]!.Hidden = true);
         Change("another name of a table", star, "Items.0.det.xml Items.1.dim.xml Items.1.prt.xml MdxScript.0.scr.xml Model.0.cub.xml", m => m["Items"]!.Name = "Goods");
         Change("another name of a column", star, "Items.1.dim.xml", m => m["Items"]!["Weight"]!.Name = "Kilograms");
         Change("a relationship that sleeps", star, "Sales.0.det.xml", m => m.Relationships[0].Active = false);
@@ -68,6 +69,70 @@ sealed class ModelSmall : SmallSteps
         Change("a table taken away", star, "-Kinds", m => m.Remove(m["Dates"]!), partly: true);
         Change("a level less", levels, "+U$Days$Calendar Days.0.tbl.xml Days.1.dim.xml", m => m["Days"]!.Hierarchies[0].Levels.RemoveAt(2));
         Change("another order", levels, "+H$Days$Month +U$Days$Calendar +U$Days$Days_of_months Days.0.det.xml Days.0.tbl.xml Days.1.dim.xml Days.1.prt.xml", m => m["Days"]!["Month"]!.SortBy = null);
+    }
+
+    /// <summary>
+    /// A key figure as Power Pivot writes it, with a statement of its own: it stays as long as it says what the model says. Its goal is a measure made
+    /// for it, or one of the user's.
+    /// </summary>
+    void KeyFigures()
+    {
+        using var made = ModelMade.Of("goals");
+        foreach (var goal in new[] { "_Revenue Goal", "Budget" })
+        {
+            var statement = $"CREATE KPI CURRENTCUBE.[Revenue] AS Measures.[Revenue], ASSOCIATED_MEASURE_GROUP = 'Sales', GOAL = Measures.[{goal}], STATUS = Measures.[_Revenue Status], STATUS_GRAPHIC = 'Three Traffic Lights Rimmed';";
+            var part = Rewritten(ModelFile.Write(made.Model), "MdxScript", script =>
+            {
+                // The note this engine makes a key figure with goes, the statement comes; what is left of "_Revenue Goal" is a measure like others where the goal is another.
+                var note = script.IndexOf("<Name>FreeSlate.KeyFigure</Name>", StringComparison.Ordinal);
+                var end = script.LastIndexOf("</Text>", note, StringComparison.Ordinal);
+                note = script.LastIndexOf("<Annotation>", note, StringComparison.Ordinal);
+                var rest = script[(script.IndexOf("</Annotation>", note, StringComparison.Ordinal) + "</Annotation>".Length)..];
+                return script[..end] + statement + "\n" + script[end..note] + rest;
+            });
+            var read = ModelFile.Read(part);
+            var revenue = read.Measure("Revenue")!;
+            Is($"a key figure with {goal}", $"{(goal[0] == '_' ? "100" : "[Budget]")} / IF([Revenue]<50,-1,IF([Revenue]<80,0,1)) /  / Three Traffic Lights Rimmed / {(goal[0] == '_' ? "0" : "")}",
+                revenue.Kpi is { } kpi ? $"{kpi.Target} / {kpi.Status} / {kpi.Trend} / {kpi.StatusPicture} / {kpi.TargetFormat}" : null);
+            Is($"a key figure with {goal}, unchanged", true, ReferenceEquals(ModelFile.Write(read), read.Stored!.Part));
+
+            revenue.Formula = "0+" + revenue.Formula;
+            revenue.Kpi!.Status = "1";
+            Is($"a key figure with {goal} and another state", "the same, with its statement", Again(read, statement));
+            revenue.Kpi.StatusPicture = "Five Bars Colored";
+            Is($"a key figure with {goal} and another picture", "the same", Again(read, statement));
+            revenue.Name = "Turnover";
+            Is($"a key figure with {goal} and another name", "the same", Again(read, statement));
+            revenue.Kpi = null;
+            Is($"a key figure with {goal} no more", "the same", Again(read, statement));
+        }
+
+        // Names somebody has taken are left alone.
+        var orders = made.Model.Measure("Orders")!;
+        orders.Kpi!.Trend = "";
+        made.Model["Sales"]!.AddMeasure("_Orders Goal", "1");
+        made.Model["Sales"]!.AddMeasure("_Orders Trend", "2");
+        Is("a key figure whose names are taken", "the same", Again(made.Model, "CREATE KPI"));
+
+        // What comes of a model that is written and read again.
+        static string Again(DataModel model, string statement)
+        {
+            var part = ModelFile.Write(model);
+            var script = System.Text.Encoding.UTF8.GetString(Files(part).Single(f => f.Key.StartsWith("MdxScript", StringComparison.Ordinal)).Value.Bytes());
+            return Difference(Facts(model), Facts(ModelFile.Read(part))) is { Length: > 0 } others ? others : "the same" + (script.Contains(statement, StringComparison.Ordinal) ? ", with its statement" : "");
+        }
+    }
+
+    /// <summary>A part with another text in the file whose name begins so.</summary>
+    static byte[] Rewritten(byte[] part, string file, Func<string, string> change)
+    {
+        var backup = Backup.Read(part);
+        var groups = backup.Groups.Select(g => g with
+        {
+            Files = [.. g.Files.Select(f => f.Name.Split('\\')[^1].StartsWith(file, StringComparison.Ordinal)
+                ? new BackupFile(f.Name, System.Text.Encoding.UTF8.GetBytes(change(System.Text.Encoding.UTF8.GetString(f.Bytes())))) : f)],
+        }).ToList();
+        return Backup.Write(groups, backup.DatabaseId, "Microsoft_SQLServer_AnalysisServices", backup.Language, new DateTime(2024, 1, 31));
     }
 
     /// <param name="files">

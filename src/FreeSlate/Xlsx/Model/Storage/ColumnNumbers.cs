@@ -218,7 +218,8 @@ sealed class ColumnNumbers
         return a.Type switch
         {
             ModelType.Text => texts(a.Text, b.Text),
-            ModelType.DecimalNumber or ModelType.Date => a.Number.CompareTo(b.Number),
+            // What is no number comes last (measured: questions/model/types).
+            ModelType.DecimalNumber or ModelType.Date => double.IsNaN(a.Number) || double.IsNaN(b.Number) ? double.IsNaN(a.Number).CompareTo(double.IsNaN(b.Number)) : a.Number.CompareTo(b.Number),
             // Bytes stand in the order of the text of Base64 they are kept as.
             ModelType.Binary => string.CompareOrdinal(Convert.ToBase64String(a.Bytes), Convert.ToBase64String(b.Bytes)),
             _ => a.Whole.CompareTo(b.Whole),

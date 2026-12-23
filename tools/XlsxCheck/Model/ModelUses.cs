@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreeSlate.Xlsx.Model;
 using FreeSlate.Xlsx.Model.Storage;
 
@@ -21,7 +22,7 @@ static class ModelUses
             {
                 // A table rows of others look for in vain has one more row, a blank one, which stands last.
                 if (IsAsked(column))
-                    facts.Add(Order(column.ToString(), Shown(column).Select(ModelFacts.Text).Concat(IsBroken(table) ? ["~"] : [])));
+                    facts.Add(Order(column, Shown(column).Concat(IsBroken(table) ? [ModelValue.Blank] : [])));
             }
             foreach (var hierarchy in table.Hierarchies)
                 facts.AddRange(Members(hierarchy));
@@ -54,7 +55,29 @@ static class ModelUses
 
     public static bool IsAsked(ModelColumn column) => column.Type != ModelType.Binary && column.Data.Distinct.Length <= Most;
 
-    public static string Order(string column, IEnumerable<string> values) => $"order {column}: {List(values)}";
+    /// <summary>
+    /// The order of the values of a column. Texts with other than Latin letters or with signs that are on no keyboard are left out, the engine orders
+    /// them as the system does; those that count as alike ("Straße" and "STRASSE") are told by the numbers of their characters, as Excel gives them
+    /// in no order.
+    /// </summary>
+    public static string Order(ModelColumn column, IEnumerable<ModelValue> values)
+    {
+        var told = values.Where(v => v.IsBlank || v.Type != ModelType.Text || v.Text.All(IsKnown)).ToList();
+        if (column.Type == ModelType.Text)
+        {
+            var order = ModelTexts.Order(column.Table.Model.Language, false);
+            for (int from = 0, to = 1; from < told.Count; from = to++)
+            {
+                while (to < told.Count && !told[from].IsBlank && !told[to].IsBlank && order(told[from].Text, told[to].Text) == 0)
+                    to++;
+                told.Sort(from, to - from, Comparer<ModelValue>.Create((a, b) => string.CompareOrdinal(a.Text, b.Text)));
+            }
+        }
+        return $"order {column}: {List(told.Select(Member))}";
+
+        static bool IsKnown(char c) => c is >= ' ' and <= '~' or >= 'À' and <= 'ÿ' and not ('×' or '÷' or 'Å' or 'å');
+    }
+
     public static string Related(string relationship, IEnumerable<string> rows) => $"rows {relationship}: {List(rows.Order(StringComparer.Ordinal))}";
     public static string Level(string hierarchy, string level, IEnumerable<string> members) => $"members {hierarchy}[{level}]: {List(members)}";
 
@@ -72,6 +95,17 @@ static class ModelUses
         }
         return $"{all.Count} {sum:x16}";
     }
+
+    /// <summary>
+    /// A value as MDX tells it: an empty text has no key, as a blank has none, numbers have fifteen digits and times no fractions of a second.
+    /// </summary>
+    public static string Member(ModelValue value) => value.IsBlank ? "~" : value.Type switch
+    {
+        ModelType.Text when value.Text.Length == 0 => "~",
+        ModelType.DecimalNumber => value.Number.ToString("G15", CultureInfo.InvariantCulture),
+        ModelType.Date => DateTime.FromOADate(value.Number).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+        _ => ModelFacts.Text(value),
+    };
 
     /// <summary>The distinct values of a column in the order field lists show them in.</summary>
     static List<ModelValue> Shown(ModelColumn column)
@@ -115,7 +149,7 @@ static class ModelUses
                 .OrderBy(m => data[m.First()], Comparer<ModelValue>.Create((a, b) => Compare(a, b, keys, texts))).Select(m => m.ToList()))];
             if (groups.Count > Most)
                 yield break;
-            yield return Level(hierarchy.ToString(), name, groups.Select(g => ModelFacts.Text(data[g[0]])));
+            yield return Level(hierarchy.ToString(), name, groups.Select(g => Member(data[g[0]])));
         }
     }
 }

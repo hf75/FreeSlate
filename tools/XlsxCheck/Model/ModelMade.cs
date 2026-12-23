@@ -87,6 +87,32 @@ sealed class ModelMade : IDisposable
         return copy;
     }
 
+    /// <summary>
+    /// The model as Excel sees it, which does not know the key figures this engine writes: measures nobody sees tell goal, state and trend. Nor does
+    /// it know the formula of a table.
+    /// </summary>
+    public static DataModel SeenByExcel(DataModel of)
+    {
+        if (of.Measures.All(m => m.Kpi == null) && of.Tables.All(t => t.Formula == null))
+            return of;
+        var copy = Copy(of);
+        foreach (var table in copy.Tables)
+            table.Formula = null;
+        foreach (var measure in copy.Measures.Where(m => m.Kpi != null).ToList())
+        {
+            var kpi = measure.Kpi!;
+            foreach (var (part, formula, format) in ((string, string, string)[])[("Goal", kpi.Target, kpi.TargetFormat), ("Status", kpi.Status, ""), ("Trend", kpi.Trend, "")])
+            {
+                if (formula.Length == 0)
+                    continue;
+                var helper = measure.Table.AddMeasure($"_{measure.Name} {part}", formula);
+                (helper.Hidden, helper.Format) = (true, format);
+            }
+            measure.Kpi = null;
+        }
+        return copy;
+    }
+
     /// <summary>A table of the model, with its rows on a sheet too unless it comes from nowhere: 'text, d2024-01-31, true, $1.5, x00FF, numbers.</summary>
     ModelTable Table(string name, string headers, string[] rows, bool loose = false)
     {
@@ -231,6 +257,15 @@ sealed class ModelMade : IDisposable
         Computed(sales, "Big", "IF(Sales[Count]>2,Sales[Count])", ModelType.WholeNumber, row => sales["Count"]!.Data[row] is { Whole: > 2 } count ? count : ModelValue.Blank);
         Computed(sales, "Late", "Sales[Shipped]>Sales[Date]", ModelType.TrueFalse, row => ModelValue.Of(sales["Shipped"]!.Data[row].Number > sales["Date"]!.Data[row].Number));
         Computed(sales, "Next", "Sales[Date]+1", ModelType.Date, row => ModelValue.OfDate(sales["Date"]!.Data[row].Number + 1));
+        // Calculated columns may be what a relationship goes by, and what another is sorted by, only not one they are calculated of: Excel's engine
+        // takes that for a circle and answers nothing about such a model.
+        var items = Table("Items", "Name Group", ["'ink 'Office", "'pen 'Office", "'tea 'Food"]);
+        Computed(items, "Key", "UPPER(Items[Name])", ModelType.Text, row => ModelValue.Of(items["Name"]!.Data[row].Text.ToUpperInvariant()));
+        Computed(items, "Place", "SWITCH(Items[Name],\"tea\",1,\"pen\",2,3)", ModelType.WholeNumber, row => ModelValue.Of(items["Name"]!.Data[row].Text switch { "tea" => 1L, "pen" => 2, _ => 3 }));
+        items["Key"]!.SortBy = items["Place"];
+        items["Place"]!.Hidden = true;
+        Model.Relate(sales["Upper"]!, items["Key"]!);
+        Table("Many", "Item Count", ["'Tea 7", "'Ink 12"], loose: true).Formula = "SELECTCOLUMNS(FILTER(Sales,Sales[Count]>5),\"Item\",Sales[Item],\"Count\",Sales[Count])";
 
         static void Computed(ModelTable table, string name, string formula, ModelType type, Func<int, ModelValue> value) =>
             table.AddColumn(name, ModelData.From(type, Enumerable.Range(0, table.Rows).Select(value))).Formula = formula;

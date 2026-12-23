@@ -48,6 +48,8 @@ sealed class ModelCommand : ICheckCommand
             {
                 var facts = ModelFacts.Of(ModelFile.Read(Part(script.Workbook)));
                 results[script.Name] = Compare(script.Name, answers, facts, verbose);
+                if (results[script.Name] == "ok" && Touched(script.Workbook) is { Count: > 0 } touched)
+                    results[script.Name] = "written back as it is, it changes " + string.Join(", ", touched);
                 if (verbose)
                     Console.WriteLine($"  {script.Name}: {facts.Count} facts in {clock.ElapsedMilliseconds} ms");
             }
@@ -60,6 +62,30 @@ sealed class ModelCommand : ICheckCommand
             Console.WriteLine($"{name}: {result}");
         Console.WriteLine($"model: {results.Values.Count(r => r == "ok")} of {results.Count} as Excel tells them");
         return results.Values.Count(r => r != "ok");
+    }
+
+    /// <summary>The parts of a workbook that say something else when its model is put into it as it was read.</summary>
+    static List<string> Touched(string workbook)
+    {
+        Dictionary<string, byte[]> plain = Saved(false), written = Saved(true);
+        return [.. plain.Keys.Union(written.Keys).Where(p => !plain.TryGetValue(p, out var a) || !written.TryGetValue(p, out var b) || !a.AsSpan().SequenceEqual(b))];
+
+        Dictionary<string, byte[]> Saved(bool put)
+        {
+            using var book = Workbook.Open(workbook);
+            if (put)
+                book.WriteModel(book.ReadModel());
+            using var parts = new ZipArchive(new MemoryStream(book.ToArray()));
+            var result = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            foreach (var part in parts.Entries)
+            {
+                using var content = part.Open();
+                var bytes = new MemoryStream();
+                content.CopyTo(bytes);
+                result.Add(part.FullName, bytes.ToArray());
+            }
+            return result;
+        }
     }
 
     public static string Compare(string name, List<string> wanted, List<string> got, bool verbose)
