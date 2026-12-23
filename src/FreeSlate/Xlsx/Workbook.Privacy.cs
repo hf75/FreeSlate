@@ -104,6 +104,9 @@ public sealed partial class Workbook
         }
     }
 
+    /// <summary>What somebody is called in a file: by the name, or as everybody is where people are left out. For writers that do not go by the parts.</summary>
+    internal string? Person(string? name) => RemovesPersonalInformation && !string.IsNullOrEmpty(name) ? Somebody : name;
+
     // What Excel in English calls everybody then ("Autor" in German), and the person of every comment.
     const string Somebody = "Author", Nobody = "{00000000-0000-0000-0000-000000000000}";
 }

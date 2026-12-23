@@ -68,6 +68,19 @@ sealed class ExternalBook
     // What was brought over since the workbook was opened: a cell there without a value is known to be empty.
     readonly List<(int Sheet, RangeRef Range)> taken = [];
 
+    /// <summary>What is known of a link beside what its part says: how it came in and what happened to it since the workbook was opened.</summary>
+    public sealed record Story(bool New, bool Touched, bool Updated, bool Missing, bool Lacks, (int Sheet, RangeRef Range)[] Taken);
+
+    /// <summary>The link's story, kept with a state of the workbook; null where there is none to tell.</summary>
+    public Story? Tell() => New || Touched || Updated || Missing || Lacks ? new Story(New, Touched, Updated, Missing, Lacks, [.. taken]) : null;
+
+    /// <summary>The link was read anew from the part it had in a state of the workbook, to which this story belongs.</summary>
+    public void Recall(Story story)
+    {
+        (New, Touched, Updated, Missing, Lacks) = (story.New, story.Touched, story.Updated, story.Missing, story.Lacks);
+        taken.AddRange(story.Taken);
+    }
+
     public int SheetIndex(string name) => Sheets.FindIndex(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The kept cells of a sheet by its number; null where a reference to it is #REF!.</summary>

@@ -597,7 +597,7 @@ namespace FreeSlate
             WriteLinks();
             var unused = new List<int>();
             var moved = Folder != linkFolder;
-            if (links == null && SaveLinkValues && !moved || Links.Books.Count == 0)
+            if (links == null && linkStories == null && SaveLinkValues && !moved || Links.Books.Count == 0)
                 return unused;
             var main = markup.Root!.Name.Namespace;
             var uses = Links.Books.Exists(l => l.Touched) ? LinkUses.Of(this) : null;

@@ -130,7 +130,10 @@ public sealed partial class Workbook
     public bool FillTableFormulas { get; set; } = true;
 
     /// <summary>The other workbooks formulas refer to, with the values the file keeps of their cells.</summary>
-    internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup);
+    internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup, linkStories);
+
+    /// <summary>What is known of the links beside their parts, while these are not read again after the workbook was given an earlier state.</summary>
+    Dictionary<string, ExternalBook.Story>? linkStories;
 
     /// <summary>
     /// Calculates every formula of the workbook anew. A formula the engine cannot calculate (a function it does not

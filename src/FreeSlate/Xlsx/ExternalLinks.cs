@@ -19,7 +19,8 @@ sealed class ExternalLinks
     /// <summary>Whether links came in, went or hold something else than their parts: these are to be written.</summary>
     public bool Changed;
 
-    public ExternalLinks(Workbook book, string part, XDocument markup)
+    /// <param name="stories">What is known of the links beside their parts, where these are those of an earlier state of the workbook (<see cref="Tell"/>).</param>
+    public ExternalLinks(Workbook book, string part, XDocument markup, Dictionary<string, ExternalBook.Story>? stories)
     {
         var root = markup.Root!;
         var main = root.Name.Namespace;
@@ -28,8 +29,22 @@ sealed class ExternalLinks
             var id = reference.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;
             var relationship = id == null ? null : book.Package.Relationship(part, id);
             Books.Add(relationship is { External: false } && book.Package.Exists(relationship.Target) ? ExternalBook.Read(book, relationship.Target, id!) : new ExternalBook { Id = id });
+            if (id != null && stories?.GetValueOrDefault(id) is { } story)
+                Books[^1].Recall(story);
         }
         Renewed();
+    }
+
+    /// <summary>What is known of the links beside their parts, by the ids of the relationships that name these: a state of the workbook keeps it.</summary>
+    public Dictionary<string, ExternalBook.Story>? Tell()
+    {
+        Dictionary<string, ExternalBook.Story>? stories = null;
+        foreach (var book in Books)
+        {
+            if (book.Id is { } id && book.Tell() is { } story)
+                (stories ??= [])[id] = story;
+        }
+        return stories;
     }
 
     /// <summary>What references found out about sheets of other workbooks holds as long as this stays; no two objects have the same.</summary>

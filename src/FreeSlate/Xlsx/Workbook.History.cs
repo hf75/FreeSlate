@@ -56,6 +56,9 @@ public sealed partial class Workbook
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
         public required MacroState Macros { get; init; }
 
+        /// <summary>What is known of the links to other workbooks beside what their parts say.</summary>
+        public Dictionary<string, ExternalBook.Story>? Links { get; init; }
+
         /// <summary>What the sheets read so far hold beside their rows; a sheet read later is added then.</summary>
         public Dictionary<Worksheet, SheetContent> Contents { get; } = [];
 
@@ -170,6 +173,7 @@ public sealed partial class Workbook
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
             Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Macros = TakeMacros(before?.Macros),
+            Links = links == null ? linkStories : links.Tell(),
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
             state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
@@ -183,6 +187,7 @@ public sealed partial class Workbook
     internal void Restore(State state, State? window = null)
     {
         var other = false;
+        linkStories = state.Links;
         var parts = Package.Restore(state.Package);
         if (parts.Count > 0)
         {
@@ -228,9 +233,11 @@ public sealed partial class Workbook
         (sheetEntries, activeSheet) = (state.Entries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), state.Active);
         foreach (var (sheet, content) in state.Contents)
         {
+            var lotus = sheet.LotusEvaluation;
             if (content.Restore(sheet, window?.Contents.GetValueOrDefault(sheet)))
                 other |= content.DataTables.Count > 0;
             sheet.MarkupChanged();
+            other |= sheet.LotusEvaluation != lotus;
             sheet.ValuesChanged();
         }
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;

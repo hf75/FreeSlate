@@ -57,8 +57,9 @@ shows it}`; a result of several values has `"rows"`, `"columns"` and its values 
 The folders: `core` holds what the calculation itself does (values, operators, references, names, arrays, the
 functions the engine began with), `classes` what each function does with a range, an array or a missing argument
 where it expects one value, `names` the German names of the functions and the signs of the language, `formats`
-what cells show (below), `info` what `CELL` and `INFO` tell of cells and of Excel (its files use the lines about
-formats, alignment and protection below, which the engine's check gives its cells too). Questions about the machine
+what cells show (below), `ets` the forecasts by exponential smoothing (`FORECAST.ETS` and its kin), `lotus` what sheets
+calculated by the rules of Lotus 1-2-3 give, `info` what `CELL` and `INFO` tell of cells and of Excel (its files use the
+lines about formats, alignment and protection below, which the engine's check gives its cells too). Questions about the machine
 do not belong here: their answers name the one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`),
 not the answer, and `CELL("filename")` only of a workbook that was never saved.
 
@@ -242,7 +243,10 @@ to their contents (`width B auto`, `height 3 auto`). What Excel wrote into its o
 `XlsxCheck fitted` fits every row of the corpus's workbooks and holds the heights against those in the files (on
 2026-12-23: 95,888 of 95,969 rows of 819 workbooks as Excel; most of the others stand in files another program wrote
 in Excel's name). The later ones make sparklines, change the theme, change the default font with the widths that follow
-it, set document properties, and give cells formats and fonts their column has no room for.
+it, set document properties, and give cells formats and fonts their column has no room for. Those numbered 24 say how a
+workbook is calculated and what it says of itself, link it to other workbooks (which stand in a folder of their own while
+Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `Make/CalcWords.cs`, `Make/LinkWords.cs` and
+`Make/LotusWords.cs`.
 
 ## Pivot tables
 

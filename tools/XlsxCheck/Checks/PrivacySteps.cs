@@ -24,6 +24,9 @@ public sealed class PrivacySteps : SmallSteps
         var saved = Bytes(book);
         Is("no name is left", "", string.Join(", ", people.Where(p => Says(saved, p))));
         Is("the setting is kept", true, Workbook.Open(saved).RemovesPersonalInformation);
+        Is("nor in an OpenDocument spreadsheet", "", string.Join(", ", people.Where(p => Says(book.ToArray(WorkbookFormat.OpenDocument), p))));
+        var old = book.ToArray(WorkbookFormat.Excel97);
+        Is("nor in a file of Excel 97", "", string.Join(", ", people.Where(p => old.AsSpan().IndexOf(Encoding.Latin1.GetBytes(p)) >= 0 || old.AsSpan().IndexOf(Encoding.Unicode.GetBytes(p)) >= 0)));
         Is("the opened workbook keeps the names", ("Ann Author", "Nick Note", "Cal Comment"), (book.Properties.Author, book.Sheets[0].Note(0, 0)!.Author, book.Sheets[0].Comment("A2")!.Author));
 
         var again = Workbook.Open(saved);
