@@ -1,0 +1,434 @@
+# Slicers of tables. The sheet "Sliced" has the list, which gives these scripts facts of their own (SlicerWords);
+# "sales A1 table=Sales" writes it: Region, Product, Date and Qty in twelve rows, one of them without a region.
+== a slicer
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+== of a date and a number
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Date at=300,15
+slicer Sales Qty at=460,15 width=120 height=150
+== with a name and a caption
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15 name=Where caption="Which region?"
+slicer Sales Product at=460,15 caption=""
+== two of a column
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Region at=460,15
+sheet Shown
+another Region at=10,10 caption=Again
+== a column that is not there
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Colour at=300,15
+== a name taken
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15 name=One
+slicer Sales Product at=460,15 name=one
+== names of filters
+base Sliced Shown
+data A1 "Net sales|A&B (x)|1st|Größe-2|a.b|$" "1|2|3|4|5|6" "7|8|9|10|11|12"
+table A1:F3 Odd
+slicer Odd "Net sales" at=300,15
+slicer Odd "A&B (x)" at=310,25
+slicer Odd 1st at=320,35
+slicer Odd Größe-2 at=330,45
+slicer Odd a.b at=340,55
+slicer Odd $ at=350,65
+== how it looks
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer-set Region columns=3 row=20 style=SlicerStyleDark3 header=0
+== size and place
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer-set Region left=350 top=45 width=200 height=100
+== fixed and not locked
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Product at=460,15
+slicer-set Region fixed=1
+slicer-set Product locked=0
+== fixed no more
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer-set Region fixed=1
+slicer-set Region fixed=0 style=SlicerStyleLight1
+== renamed
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer-set Region name="The place" caption=Where
+filter-set "The place" name=Places
+filter-set "The place" name="No name"
+== settings of the filter
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Product at=460,15
+slicer Sales Date at=620,15
+filter-set Region descending=1 lists=0
+filter-set Product cross=none
+filter-set Date cross=place
+== items without data left out
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+filter-set Region cross=hidden
+== shown again
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+filter-set Region cross=hidden descending=1
+filter-set Region cross=first descending=0
+== one chosen
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North
+== some chosen, the blank one too
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region West (Leer) East
+== taken away and given again
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+take Region North South
+give Region South
+== the last one taken away
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North
+take Region North
+== all given again
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+take Region North
+give Region North
+== all of two columns
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Product at=460,15
+choose Region North East
+choose Product Pens
+choose-all Region
+== dates chosen
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Date at=300,15
+choose Date 2023-12-05 2024-03-05 2025-02-17 2023-11-14
+== numbers chosen
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Qty at=300,15
+choose Qty 12 7 20
+== the table's own filter
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+table-filter Sales Region North East
+take Region North
+== a filter of another kind
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Qty at=300,15
+table-filter Sales Qty top=3
+choose Qty 5
+== a filter of another kind, one taken away
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Qty at=300,15
+table-filter Sales Qty top=3
+take Qty 5
+== the table shows all
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North
+table-show Sales
+== sorted with a filter
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North East
+table-sort Sales Qty
+== the slicer deleted
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North
+slicer-delete Region
+== one of two deleted
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Region at=460,15
+slicer-delete Region
+== the filter deleted
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Region at=460,15
+choose Region North
+filter-delete Region
+== another filter stays
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Product at=460,15
+choose Product Ink
+slicer-delete Region
+== the column renamed
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Product at=460,15 caption=What
+table-column Sales Region Area
+table-column Sales Product Thing
+== the column's header typed
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+set A1 "Area"
+== the table renamed
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+table-name Sales Sold
+rename-sheet Board
+rename-sheet Sliced
+== the column deleted
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+slicer Sales Product at=180,15
+choose Region North
+choose Product Pens
+sheet Sliced
+delete-columns 1 1
+== the column deleted beside its slicer
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Product at=460,15
+choose Region North
+choose Product Pens Ink
+delete-columns 1 1
+== the only slicer's column deleted
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North
+delete-columns 1 1
+== the table made a range
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North
+table-range Sales
+== the table deleted
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+choose Region North
+table-delete Sales
+== the table without the column
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Qty at=300,15
+slicer Sales Region at=460,15
+table-resize Sales A1:C13
+== rows and columns inserted
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+insert-rows 1 3
+insert-columns 1 1
+== rows deleted
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,40
+choose Region North South
+delete-rows 2 2
+== a new value
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+choose Region North
+set A3 "Center"
+give Region Center
+== the slicers' sheet copied
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+slicer Sales Product at=180,15
+choose Region North
+copy-sheet Copy
+== the sheet of both copied
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+slicer Sales Region at=460,15 caption=Again
+choose Region North East
+copy-sheet Copy
+sheet Copy
+choose "Region 2" South
+== copied twice
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15 name="One 5"
+slicer Sales Product at=180,15 name=Two7
+slicer Sales Qty at=340,15 name="7"
+copy-sheet Copy
+sheet Shown
+copy-sheet Copy2
+== the table's sheet copied
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+choose Region North
+sheet Sliced
+copy-sheet Copy
+== the slicers' sheet deleted
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Product at=300,15
+sheet Shown
+slicer Sales Region at=20,15
+slicer Sales Product at=180,15
+choose Region North
+delete-sheet Shown
+== the table's sheet deleted
+base Data Sliced
+sales A1 table=Sales
+slicer Sales Product at=300,15
+sheet Sliced
+slicer Sales Region at=20,15
+delete-sheet Data
+== rows and columns of other sizes
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,40
+slicer Sales Product at=470,7
+hide 4:6
+height 3:3 30
+width F:F 20
+hide H:H
+== rows hidden and shown again
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,40
+hide 2:5
+unhide 4:5
+height 8:9 6
+== the slicers' sheet renamed
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+rename-sheet Board
+== protected, not allowed to filter
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+sheet Sliced
+protect
+choose Region North
+== protected, allowed to filter
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+sheet Sliced
+protect filter=1
+choose Region North
+== a slicer on a protected sheet
+base Sliced Shown
+sales A1 table=Sales
+sheet Shown
+slicer Sales Region at=20,15
+slicer Sales Product at=180,15
+slicer-set Product locked=0
+protect objects=1
+slicer-set Region caption=One
+slicer-set Product caption=Two
+filter-set Region descending=1
+slicer Sales Qty at=340,15
+slicer-delete Region
+slicer-delete Product
+== a style of the workbook's own
+base Sliced Shown
+sales A1 table=Sales
+slicer-style Mine
+slicer Sales Region at=300,15
+slicer-set Region style=Mine
+style-part Mine Whole fill=FFF2CC color=7F6000 lines=BF9000
+style-part Mine Header bold=1
+style-part Mine SelectedItemWithData fill=BF9000 color=FFFFFF
+style-part Mine HoveredSelectedItemWithNoData italic=1
+style-part Mine UnselectedItemWithData lines=BF9000
+== a copy of one of Excel's styles
+base Sliced Shown
+sales A1 table=Sales
+slicer-style Mine from=SlicerStyleDark2
+style-part Mine SelectedItemWithData fill=00B050
+style-part Mine UnselectedItemWithNoData none=1
+slicer Sales Region at=300,15
+slicer-set Region style=Mine
+== the style of new slicers
+base Sliced Shown
+sales A1 table=Sales
+slicer Sales Region at=300,15
+style-usual SlicerStyleDark3
+slicer Sales Product at=460,15
+slicer-set Region style=SlicerStyleDark3
+slicer-set Product style=SlicerStyleLight1
+== a style deleted
+base Sliced Shown
+sales A1 table=Sales
+slicer-style Mine from=SlicerStyleLight2
+slicer-style Other
+style-usual Mine
+slicer Sales Region at=300,15
+slicer Sales Product at=460,15
+slicer-set Product style=Other
+style-gone Other
+style-gone Mine
+== a style with a name that is taken
+base Sliced Shown
+sales A1 table=Sales
+slicer-style Mine
+slicer-style mine
+timeline-style Mine
+== styles in order
+base Sliced Shown
+sales A1 table=Sales
+slicer-style Zebra
+style-part Zebra Header fill=112233
+style-part Zebra SelectedItemWithNoData fill=334455
+timeline-style Middle
+style-part Middle SelectedTimeBlock fill=445566
+style-part Middle Whole color=0000FF
+slicer-style Apple
+style-part Apple UnselectedItemWithData bold=1
