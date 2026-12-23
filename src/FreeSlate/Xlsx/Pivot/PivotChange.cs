@@ -14,6 +14,7 @@ static class PivotChange
     /// <param name="change">The change of the definitions.</param>
     public static void Run(Workbook book, IReadOnlyList<PivotTable> tables, PivotCache? cache, Action change)
     {
+        Refusals.Unshared(book);
         foreach (var sheet in tables.Select(t => t.Sheet).Distinct())
         {
             RangeEditor.Ready(sheet);

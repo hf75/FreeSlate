@@ -40,6 +40,18 @@ public sealed partial class ExcelApplication
 
         /// <summary>Cells were changed, or names, or sheets, and the formulas are still to be calculated.</summary>
         public bool IsPending { get; set; }
+
+        /// <summary>The kind of file it was read from or saved as last, by Excel's number (XlFileFormat).</summary>
+        public int Format { get; set; } = 51;
+
+        /// <summary>Whether it was opened to be read only.</summary>
+        public bool IsReadOnly { get; set; }
+
+        /// <summary>The password its file is protected with, where a macro gave it; and whether it has one.</summary>
+        public string? Password { get; set; }
+
+        /// <inheritdoc cref="Password"/>
+        public bool HasPassword { get; set; }
     }
 
     /// <summary>Excel without a workbook.</summary>
@@ -91,15 +103,33 @@ public sealed partial class ExcelApplication
         ArgumentNullException.ThrowIfNull(book);
         if (book.Application == this)
         {
-            active = book;
+            Bring(book);
             return;
         }
         if (book.Application != null)
             throw new InvalidOperationException("The workbook is open in another application.");
-        opened.Add(new Opened(book) { Name = book.Culture.Info.NewBook + (++made).ToString(System.Globalization.CultureInfo.InvariantCulture) });
+        opened.Add(new Opened(book)
+        {
+            Name = book.Culture.Info.NewBook + (++made).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Format = book.FileName is { } path ? FormatOf(path) : book.Format switch { WorkbookFormat.Binary => 50, WorkbookFormat.Excel97 => 56, WorkbookFormat.OpenDocument => 60, _ => book.Macros != null ? 52 : 51 },
+        });
         book.Application = this;
+        Bring(book);
+    }
+
+    /// <summary>Puts a workbook before all others without any event.</summary>
+    void Bring(Workbook book)
+    {
+        windows.Remove(book);
+        windows.Insert(0, book);
         active = book;
     }
+
+    /// <summary>The workbooks by their windows, the one that was in front last first.</summary>
+    readonly List<Workbook> windows = [];
+
+    /// <summary>The workbooks as Windows counts them: the one in front first.</summary>
+    internal IReadOnlyList<Workbook> BooksByWindow => windows;
 
     /// <summary>How many workbooks were opened: new ones are numbered by that.</summary>
     int made;
@@ -113,9 +143,10 @@ public sealed partial class ExcelApplication
     {
         var known = Find(book);
         opened.Remove(known);
+        windows.Remove(book);
         book.Application = null;
         if (active == book)
-            active = opened.Count > 0 ? opened[^1].Book : null;
+            active = windows.Find(w => w.WindowShown);
     }
 
     Opened Find(Workbook book)
@@ -133,9 +164,10 @@ public sealed partial class ExcelApplication
         get => active;
         set
         {
-            if (value != null)
-                Find(value);
-            active = value;
+            if (value == null)
+                active = null;
+            else
+                Bring(Find(value).Book);
         }
     }
 

@@ -35,7 +35,7 @@ sealed partial class OdsWriter
         foreach (var sheet in book.Sheets)
         {
             sheet.Load();
-            if (Refusals.Protection(sheet) is { } protection && Passwords.Has(protection, ""))
+            if (Refusals.ProtectionOf(sheet) is { } protection && Passwords.Has(protection, ""))
                 throw new InvalidOperationException($"The sheet {sheet.Name} is protected with a password, which an OpenDocument file cannot carry over. Take the protection away first.");
         }
         return new OdsWriter(book).Package();

@@ -78,7 +78,8 @@ public sealed partial class VbaQuestions
         {
             var source = body.ToString();
             body.Clear();
-            if (source.Trim().Length == 0)
+            // What stands before the first module may be a word about the file alone.
+            if (source.Split('\n').All(l => l.Trim().Length == 0 || modules.Count == 0 && l.StartsWith('\'')))
                 return;
             if (!isClass && !MacroBook.IsDocument(name))
             {
