@@ -113,10 +113,10 @@ sealed class SheetDrawings
         var part = "";
         if (package.FirstRelationship(sheetPart, "drawing") is { External: false } relationship && package.Exists(relationship.Target))
         {
-            part = relationship.Target;
             try
             {
-                document = package.ReadXml(part);
+                document = package.ReadXml(relationship.Target);
+                part = relationship.Target;
             }
             catch (System.Xml.XmlException)
             {

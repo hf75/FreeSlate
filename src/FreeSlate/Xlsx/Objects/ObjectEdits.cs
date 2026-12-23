@@ -75,9 +75,8 @@ static partial class ObjectEdits
     static void Drawn(Worksheet sheet, Func<string?, string?> follow)
     {
         var book = sheet.Workbook;
-        if (sheet.DrawingPart is not { } part || !Names(book.Package.ReadBytes(part, keep: true)))
+        if (sheet.DrawingPart is not { } part || !Names(book.Package.ReadBytes(part, keep: true)) || book.Parts.Find(part) is not { } document)
             return;
-        var document = book.Parts.Read(part);
         var changed = false;
         foreach (var attribute in document.Root!.Descendants().Attributes().Where(a => a.Name.LocalName is "textlink" or "cellRange" && a.Value.Length > 0))
         {
@@ -145,9 +144,8 @@ static partial class ObjectEdits
                 section.Markup = ShapeId().Replace(markup, m => "shapeId=\"" + Given(m.Groups[1].Value) + "\"");
         }
         var book = copy.Workbook;
-        if (copy.DrawingPart is { } drawing)
+        if (copy.DrawingPart is { } drawing && book.Parts.Find(drawing) is { } document)
         {
-            var document = book.Parts.Read(drawing);
             var changed = false;
             foreach (var named in document.Root!.Descendants().Where(e => e.Name.LocalName == "cNvPr"))
             {

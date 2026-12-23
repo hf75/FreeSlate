@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Html;
 using FreeSlate.Metafiles;
@@ -35,16 +34,9 @@ static class DrawingInk
     public static string? PartOf(Workbook book, string drawing, XElement shape)
     {
         if (!Names(shape) || (string?)shape.Attribute(XName.Get("id", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")) is not { } id
-            || book.Package.Relationship(drawing, id) is not { External: false } link || !book.Package.Exists(link.Target))
+            || book.Package.Relationship(drawing, id) is not { External: false } link)
             return null;
-        try
-        {
-            return Pptx.Ink.IsInk(book.Parts.Read(link.Target)) ? link.Target : null;
-        }
-        catch (XmlException)
-        {
-            return null;
-        }
+        return book.Parts.Find(link.Target) is { } ink && Pptx.Ink.IsInk(ink) ? link.Target : null;
     }
 
     /// <summary>Puts the ink of a drawing that is about to be painted in the place of its alternatives; where there is none to draw, the picture for older versions stays.</summary>

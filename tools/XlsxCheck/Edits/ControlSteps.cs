@@ -161,6 +161,38 @@ public sealed class ControlSteps : SmallSteps
             Is($"settings {what}", ("ListBox CheckBox", "L1:L5", 2, ControlState.On), (string.Join(' ', sheet.Controls.Select(c => c.Kind)), sheet.Controls[0].InputRange, sheet.Controls[0].Value, sheet.Controls[1].State));
             Is("the sheet shows them", true, new SheetWindow(sheet, 400, 300).Paint().Items.Count > 0);
         }
+
+        // A drawing that is no XML takes its shapes along, but nothing that stands elsewhere too.
+        saved = new MemoryStream();
+        using (var book = Workbook.Create("Sheet"))
+        {
+            var sheet = book.Sheets[0];
+            sheet["L1"] = "Apple";
+            sheet.AddShape("rect", 200, 20, 60, 40);
+            sheet.AddControl(ControlKind.CheckBox, 20, 100, 90, 20);
+            sheet.AddEmbedded("words"u8.ToArray(), "words.txt", 20, 140);
+            sheet.SetNote("B2", "a note");
+            book.Save(saved);
+        }
+        using (var package = OpcPackage.Open(saved.ToArray()))
+        {
+            package.Replace("/xl/drawings/drawing1.xml", "<wsDr textlink=\"TxLink\" cameraTool"u8.ToArray());
+            saved = new MemoryStream();
+            package.Save(saved);
+        }
+        using (var book = Workbook.Open(saved.ToArray()))
+        {
+            var sheet = book.Sheets[0];
+            Is("beside a damaged drawing", "Control Embedded", string.Join(' ', sheet.Drawings.Select(d => d.Kind)));
+            Is("what is left is shown", true, new SheetWindow(sheet, 400, 300).Paint().Items.Count > 0);
+            sheet.InsertRows(0, 1);
+            sheet.SetRowHeight("3", 40);
+            Is("and goes along with its cells", 139.5, sheet.Drawings[0].Top);
+            saved = new MemoryStream();
+            book.Save(saved);
+            using var package = OpcPackage.Open(saved.ToArray());
+            Is("the drawing is kept", "<wsDr textlink=\"TxLink\" cameraTool", System.Text.Encoding.UTF8.GetString(package.ReadBytes("/xl/drawings/drawing1.xml")));
+        }
     }
 }
 
