@@ -1,0 +1,230 @@
+# 16.0.20625
+# 5F4203DD4594D7A3
+== area type=origin dataOnly=0 labelOnly=1 outline=0
+fills A3:C3
+== area type=topRight dataOnly=0 labelOnly=1 outline=0
+fills E3:F3
+== area dataOnly=0 labelOnly=1 grandRow=1 outline=0
+fills A26:C26
+== area dataOnly=0 grandRow=1 outline=0
+fills A26:F26
+== area dataOnly=0 labelOnly=1 grandCol=1 outline=0
+fills F4
+== area dataOnly=0 grandCol=1 outline=0
+fills F4:F26
+== area type=all dataOnly=0 labelOnly=1 outline=0
+fills A3:F4,A5:C26
+== area outline=0 collapsedLevelsAreSubtotals=1
+fills D5:F26
+== area dataOnly=0 labelOnly=1 0:1
+fills A12:A17
+== area dataOnly=0 0:1
+fills A12:A17,D12:F12
+== area 0:1
+fills D12:F12
+== area 0:*
+fills D5:F5,D12:F12,D19:F19
+== area collapsedLevelsAreSubtotals=1 0:1
+fills D18:F18
+== area 0(defaultSubtotal):1
+fills D18:F18
+== area dataOnly=0 labelOnly=1 0(defaultSubtotal):1
+fills A18:C18
+== area dataOnly=0 0(defaultSubtotal):1
+fills A18:F18
+== area dataOnly=0 labelOnly=1 outline=0 0:1
+fills A12:A17
+== area dataOnly=0 outline=0 0:1
+fills A12:A17,D12:F17
+== area outline=0 0:1
+fills D12:F17
+== area outline=0 0:*
+fills D5:F10,D12:F17,D19:F24
+== area outline=0 collapsedLevelsAreSubtotals=1 0:1
+fills D18:F18
+== area outline=0 0(defaultSubtotal):1
+fills D18:F18
+== area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):1
+fills A18:C18
+== area dataOnly=0 outline=0 0(defaultSubtotal):1
+fills A18:F18
+== area dataOnly=0 labelOnly=1 1:1
+fills B8:B9,B15:B16,B22:B23
+== area dataOnly=0 1:1
+fills B8:B9,D8:F8,B15:B16,D15:F15,B22:B23,D22:F22
+== area 1:1
+fills D8:F8,D15:F15,D22:F22
+== area 1:*
+fills D5:F5,D8:F8,D12:F12,D15:F15,D19:F19,D22:F22
+== area collapsedLevelsAreSubtotals=1 1:1
+fills D10:F10,D17:F17,D24:F24
+== area 1(defaultSubtotal):1
+fills D10:F10,D17:F17,D24:F24
+== area dataOnly=0 labelOnly=1 1(defaultSubtotal):1
+fills B10:C10,B17:C17,B24:C24
+== area dataOnly=0 1(defaultSubtotal):1
+fills B10:F10,B17:F17,B24:F24
+== area dataOnly=0 labelOnly=1 outline=0 1:1
+fills B8:B9,B15:B16,B22:B23
+== area dataOnly=0 outline=0 1:1
+fills B8:B9,D8:F9,B15:B16,D15:F16,B22:B23,D22:F23
+== area outline=0 1:1
+fills D8:F9,D15:F16,D22:F23
+== area outline=0 1:*
+fills D5:F6,D8:F9,D12:F13,D15:F16,D19:F20,D22:F23
+== area outline=0 collapsedLevelsAreSubtotals=1 1:1
+fills D10:F10,D17:F17,D24:F24
+== area outline=0 1(defaultSubtotal):1
+fills D10:F10,D17:F17,D24:F24
+== area dataOnly=0 labelOnly=1 outline=0 1(defaultSubtotal):1
+fills B10:C10,B17:C17,B24:C24
+== area dataOnly=0 outline=0 1(defaultSubtotal):1
+fills B10:F10,B17:F17,B24:F24
+== area dataOnly=0 labelOnly=1 2:1
+fills C6,C9,C13,C16,C20,C23
+== area dataOnly=0 2:1
+fills C6:F6,C9:F9,C13:F13,C16:F16,C20:F20,C23:F23
+== area 2:1
+fills D6:F6,D9:F9,D13:F13,D16:F16,D20:F20,D23:F23
+== area 2:*
+fills D5:F6,D8:F9,D12:F13,D15:F16,D19:F20,D22:F23
+== area collapsedLevelsAreSubtotals=1 2:1
+fills D6:F6,D9:F9,D13:F13,D16:F16,D20:F20,D23:F23
+== area 2(defaultSubtotal):1
+fills none
+== area dataOnly=0 labelOnly=1 2(defaultSubtotal):1
+fills none
+== area dataOnly=0 2(defaultSubtotal):1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 2:1
+fills C6,C9,C13,C16,C20,C23
+== area dataOnly=0 outline=0 2:1
+fills C6:F6,C9:F9,C13:F13,C16:F16,C20:F20,C23:F23
+== area outline=0 2:1
+fills D6:F6,D9:F9,D13:F13,D16:F16,D20:F20,D23:F23
+== area outline=0 2:*
+fills D5:F6,D8:F9,D12:F13,D15:F16,D19:F20,D22:F23
+== area outline=0 collapsedLevelsAreSubtotals=1 2:1
+fills D6:F6,D9:F9,D13:F13,D16:F16,D20:F20,D23:F23
+== area outline=0 2(defaultSubtotal):1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 2(defaultSubtotal):1
+fills none
+== area dataOnly=0 outline=0 2(defaultSubtotal):1
+fills none
+== area outline=0 0(selected=0):1 1(defaultSubtotal):0
+fills D14:F14
+== area outline=0 0:1 1(selected=0,defaultSubtotal):0
+fills D14:F14
+== area dataOnly=0 outline=0 0:1 1(selected=0,defaultSubtotal):0
+fills D14:F14
+== area outline=0 0:1 1(selected=0):0
+fills D12:F13
+== area dataOnly=0 outline=0 0:1 1(selected=0):0
+fills D12:F13
+== area dataOnly=0 labelOnly=1 outline=0 0:1 1(selected=0):0
+fills none
+== area dataOnly=0 labelOnly=1 0:1 1(selected=0):0
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0:1 1:0
+fills B12:B13
+== area dataOnly=0 outline=0 0:1 1:0
+fills B12:B13,D12:F13
+== area dataOnly=0 labelOnly=1 0:1 1:0
+fills B12:B13
+== area dataOnly=0 0:1 1:0
+fills B12:B13,D12:F12
+== area dataOnly=0 labelOnly=1 outline=0 0(selected=0):1 2:0
+fills C12,C15
+== area dataOnly=0 labelOnly=1 outline=0 0:1 2:0
+fills C12,C15
+== area dataOnly=0 labelOnly=1 outline=0 1:0 2:0
+fills C5,C12,C19
+== area outline=0 1:0 2:0
+fills D5:F5,D12:F12,D19:F19
+== area 1:0 2:0
+fills D5:F5,D12:F12,D19:F19
+== area 0:1 2:0
+fills D12:F12,D15:F15
+== area 0(selected=0):1 2:0
+fills D12:F12,D15:F15
+== area dataOnly=0 labelOnly=1 outline=0 0:1 2(selected=0):0
+fills none
+== area dataOnly=0 outline=0 0:1 2(selected=0):0
+fills D12:F12,D15:F15
+== area outline=0 0(selected=0):1
+fills D12:F17
+== area 0(selected=0):1
+fills none
+== area collapsedLevelsAreSubtotals=1 0(selected=0):1
+fills D18:F18
+== area outline=0 collapsedLevelsAreSubtotals=1 0(selected=0):1
+fills D18:F18
+== area outline=0 collapsedLevelsAreSubtotals=1 0(selected=0):1 1:0
+fills D14:F14
+== area collapsedLevelsAreSubtotals=1 0(selected=0):1 1:0
+fills D14:F14
+== area outline=0 collapsedLevelsAreSubtotals=1 0(selected=0):1 1(selected=0):0
+fills D14:F14
+== area collapsedLevelsAreSubtotals=1 0(selected=0):1 1(selected=0):0
+fills D14:F14
+== area collapsedLevelsAreSubtotals=1 0:1 1(selected=0):0
+fills D14:F14
+== area outline=0 0(selected=0,defaultSubtotal):1 1(selected=0,defaultSubtotal):0
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0:1 1(selected=0,defaultSubtotal):0
+fills none
+== area dataOnly=0 labelOnly=1 0:1 1(selected=0,defaultSubtotal):0
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A1
+fills A12
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=IV1
+fills A12
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A2
+fills A13
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=IV2
+fills A13
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A3
+fills A14
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=IV3
+fills A14
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A256
+fills A17
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A1:A2
+fills A12:A13
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=IV1:IV2
+fills A12:A13
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=IV2:IV256
+fills A13:A17
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A2:A256
+fills A13:A17
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=B1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=B2
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A1:B1
+fills A12
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A1:IV1
+fills A12
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=IV3:IV256
+fills A14:A17
+== area dataOnly=0 labelOnly=1 outline=0 0:1 offset=A9
+fills none
+== area dataOnly=0 labelOnly=1 0:1 offset=A2
+fills A13
+== area dataOnly=0 labelOnly=1 0:1 offset=IV2
+fills A13
+== area dataOnly=0 labelOnly=1 0:1 offset=A256
+fills A17
+== area dataOnly=0 labelOnly=1 outline=0 0:* offset=IV2
+fills A6,A13,A20
+== area dataOnly=0 labelOnly=1 outline=0 1:0 offset=IV2
+fills B6,B13,B20
+== area dataOnly=0 labelOnly=1 outline=0 0(selected=0):1 1:0 offset=IV256
+fills B13
+== area outline=0 0:1 offset=A2
+fills D13
+== area dataOnly=0 outline=0 0:1 offset=A2
+fills A13,D13
+== area outline=0 0:1 offset=IV256
+fills F17

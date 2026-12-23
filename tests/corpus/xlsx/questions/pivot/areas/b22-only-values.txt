@@ -1,0 +1,32 @@
+# Cells of a table with data fields only.
+data cube
+source Data!A1:F25
+place P!A3
+value N sum "Total N"
+value M sum "Total M"
+
+cells A3
+cells B3
+cells C3
+cells A4
+cells B4
+cells C4
+cells A3:B4
+cells A3:C4
+cells A4:B4
+cells A3:B3
+pick "" 0
+pick "" 1
+pick "" 2
+pick "Values" 0
+pick "Values" 1
+pick "Values" 2
+pick "Values['Total M']" 0
+pick "Values['Total M']" 1
+pick "Values['Total M']" 2
+pick "Column Grand Total" 0
+pick "Column Grand Total" 1
+pick "Column Grand Total" 2
+pick "Row Grand Total" 0
+pick "Row Grand Total" 1
+pick "Row Grand Total" 2

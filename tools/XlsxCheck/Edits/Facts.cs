@@ -319,7 +319,19 @@ public static partial class Facts
                 var id = chart.Attributes().FirstOrDefault(a => a.Name.LocalName == "id")?.Value;
                 if (id != null && package.Relationship(part, id) is { External: false } relation && package.Exists(relation.Target))
                 {
-                    var formulas = package.ReadXml(relation.Target).Root!.Descendants().Where(e => e.Name.LocalName == "f").Select(f => Formula(f.Value));
+                    var root = package.ReadXml(relation.Target).Root!;
+                    // Names whose cells were deleted stand aside in an extension once Excel has calculated, which it has not in the
+                    // workbooks held against ours: in their old place they say the same.
+                    foreach (var aside in root.Descendants().Where(e => e.Name.LocalName is "filteredSeriesTitle" or "filteredCategoryTitle").ToList())
+                    {
+                        var series = aside.Ancestors().First(e => e.Name.LocalName == "ser");
+                        aside.Remove();
+                        if (aside.Name.LocalName == "filteredCategoryTitle" && series.Elements().FirstOrDefault(e => e.Name.LocalName is "val" or "yVal") is { } values)
+                            values.AddBeforeSelf(aside);
+                        else
+                            series.AddFirst(aside);
+                    }
+                    var formulas = root.Descendants().Where(e => e.Name.LocalName == "f" || e.Name.LocalName == "sqref" && e.Parent!.Name.LocalName == "formulaRef").Select(f => Formula(f.Value));
                     Add(facts, "chart", sheet, $"{name}|{string.Join("|", formulas)}");
                 }
             }

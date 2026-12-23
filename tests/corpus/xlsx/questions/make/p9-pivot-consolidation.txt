@@ -1,0 +1,97 @@
+# Pivot tables of several ranges with labels above and on the left: the cache made of them, and the table laid out.
+# The ranges are named in alphabetical order: Excel brings them into it, but leaves their items where they were.
+
+== two ranges, one filter
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3"
+pivot-done values
+
+== two ranges, no filter
+base P
+pivot quarters "consolidate North!A1:D4" "consolidate South!A1:E5" "place P!A3"
+pivot-done values
+
+== one range
+base P
+pivot quarters "consolidate North!A1:D4 North" "place P!A3"
+pivot-done values
+
+== three ranges, two filters
+base P
+pivot quarters "consolidate North!A1:C3 Up Second" "consolidate North!A1:D4 Up First" "consolidate South!A1:E5 Down First" "place P!A3"
+pivot-done values
+
+== two ranges, four filters
+base P
+pivot quarters "consolidate North!A1:D4 a b c d" "consolidate South!A1:E5 e f g h" "place P!A3"
+pivot-done values
+
+== two ranges, one without an item
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5" "place P!A3"
+pivot-done values
+
+== two ranges, one with an empty item
+base P
+pivot quarters "consolidate North!A1:D4 North x" "consolidate South!A1:E5 """" y" "place P!A3"
+pivot-done values
+
+== values of all kinds
+base P
+pivot quarters "consolidate West!A1:D6 West" "place P!A3"
+pivot-done values
+
+== values of all kinds and others
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate West!A1:D6 West" "place P!A3"
+pivot-done values
+
+== more columns and rows than there are cells
+base P
+pivot quarters "consolidate North!A1:F8 North" "place P!A3"
+pivot-done values
+
+== whole columns
+base P
+pivot quarters "consolidate North!A:D North" "consolidate South!A:E South" "place P!A3"
+pivot-done values
+
+== a range of labels alone
+base P
+pivot quarters "consolidate North!A1:A4 North" "place P!A3"
+pivot-done values
+
+== a range of headers alone
+base P
+pivot quarters "consolidate North!A1:D1 North" "place P!A3"
+pivot-done values
+
+== names of ranges
+base P
+pivot quarters "name Upper North!$A$1:$D$4" "table Lower South!A1:E5" "consolidate Lower South" "consolidate Upper North" "place P!A3"
+pivot-done values
+
+== refreshed
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3" "change North!B2 100" "change South!A3 Maps" "change South!C1 May" "refresh"
+pivot-done values
+
+== refreshed, a value a text
+base P
+pivot quarters "consolidate North!A1:D4 North" "place P!A3" "change North!B2 none" "refresh"
+pivot-done values
+
+== refreshed, filtered
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3" "change South!A3 Maps" "refresh" "layout tabular"
+pivot-done values
+
+== refreshed, nothing changed
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3" "refresh"
+pivot-done values
+
+== placed below
+base P
+pivot quarters "consolidate North!A1:D4 a b c d" "place P!C7"
+pivot-done values

@@ -115,6 +115,7 @@ sealed partial class BookWriter
                 return;
             Filled();
             Sharing(used);
+            ownRows = Sorting.NamedViewPart.OwnRows(sheet);
             var fitting = new Fitting(sheet);
             var standard = Twips(Number(Section("sheetFormatPr"), "defaultRowHeight") ?? 15);
             var fixedHeight = Flag(Section("sheetFormatPr"), "customHeight");
@@ -155,6 +156,9 @@ sealed partial class BookWriter
             }
         }
 
+        /// <summary>Which rows the sheet hides itself, where it is shown in a named view.</summary>
+        Func<int, bool, bool>? ownRows;
+
         void RowRecord(int r, Row row, int height)
         {
             var cells = row.Cells;
@@ -162,6 +166,8 @@ sealed partial class BookWriter
             while (last > 0 && cells[last - 1].Column >= BookWriter.Columns)
                 last--;
             var flags = row.Flags;
+            if (ownRows?.Invoke(r, (flags & RowFlags.Hidden) != 0) is { } hidden)
+                flags = hidden ? flags | RowFlags.Hidden : flags & ~RowFlags.Hidden;
             bool Has(RowFlags flag) => (flags & flag) != 0;
             var own = IsFormatted(row);
             Output.Begin(Rt.Row).U16(r).U16(last > 0 ? cells[0].Column : 0).U16(last > 0 ? cells[last - 1].Column + 1 : 0).U16(height).U32(0);

@@ -26,18 +26,22 @@ public sealed partial class SheetWindow
         return panels;
     }
 
-    /// <summary>The slicer or the timeline that lies over the other objects at a place; null for none.</summary>
+    /// <summary>A place of the window as slicers and timelines are laid out: as if their sheet ran from left to right.</summary>
+    double LaidOut(double x) => Current.Flow is { FromRight: true } flow ? Math.BitDecrement(ScreenPainter.PanelsOf(flow).X(x)) : x;
+
+    /// <summary>The slicer or the timeline that lies over the other objects at a place, given as it is drawn; null for none. Its parts are laid out (<see cref="LaidOut"/>).</summary>
     SlicerPanel? PanelAt(double x, double y)
     {
         if (x < 0 || y < 0 || x >= width || y >= height)
             return null;
         var at = Current;
-        if (x < at.CellsLeft || y < at.CellsTop || PanelsOf(at) is not { } panels || Topmost(at, x, y) is not { Anchor: { } anchor } box || !panels.Has(anchor.Index) || anchor.Index >= Sheet.Drawings.Count)
+        if (PanelsOf(at) is not { } panels || Pane(at, x, y) is not var (rows, columns) || Topmost(at, x, y) is not { Anchor: { } anchor } box || !panels.Has(anchor.Index) || anchor.Index >= Sheet.Drawings.Count)
             return null;
         var (drawing, styles) = (Sheet.Drawings[anchor.Index], Sheet.Workbook.Styles);
         // It lies in a pane, whose cells begin a pixel after the line before them.
-        var (rows, columns) = (at.Rows.First(t => y >= t.Start && y < t.End), at.Columns.First(t => x >= t.Start && x < t.End));
         var cells = (columns.At[0] - 1, rows.At[0] - 1);
+        if (ScreenPainter.PanelsOf(at.Flow) is { FromRight: true } flow)
+            (box.Left, box.Right) = (flow.X(box.Right), flow.X(box.Left));
         try
         {
             if (panels.Slicer(anchor.Index) is { } slicer)
@@ -57,6 +61,7 @@ public sealed partial class SheetWindow
     {
         if (PanelAt(x, y) is not { } panel)
             return hit;
+        x = LaidOut(x);
         if (panel is { Slicer: { } slicer, Buttons: { } buttons })
         {
             return buttons.HasHeader && SlicerLayout.IsOver(buttons.Several, x, y) ? hit with { Part = WindowPart.SeveralButton }
@@ -102,7 +107,7 @@ public sealed partial class SheetWindow
         set
         {
             var had = slicers.Pointer.Index;
-            slicers.Pointer = value is var (x, y) && PanelAt(x, y) is { Drawing: var drawing } ? (drawing.Index, x, y) : (-1, 0, 0);
+            slicers.Pointer = value is var (x, y) && PanelAt(x, y) is { Drawing: var drawing } ? (drawing.Index, LaidOut(x), y) : (-1, 0, 0);
             PointerShows = had >= 0 || slicers.Pointer.Index >= 0;
         }
     }
@@ -126,7 +131,7 @@ public sealed partial class SheetWindow
     /// </summary>
     /// <inheritdoc cref="Click"/>
     public bool Drag(double fromX, double fromY, double toX, double toY, bool control = false, bool shift = false) => PanelAt(fromX, fromY) is { Answers: true } panel
-        && (panel is { Slicer: { } slicer, Buttons: { } buttons } ? Drag(slicer, buttons, fromX, fromY, toX, toY, control, shift) : Drag(panel.Timeline!, panel.Tiles!, fromX, fromY, toX, toY));
+        && (panel is { Slicer: { } slicer, Buttons: { } buttons } ? Drag(slicer, buttons, LaidOut(fromX), fromY, LaidOut(toX), toY, control, shift) : Drag(panel.Timeline!, panel.Tiles!, LaidOut(fromX), fromY, LaidOut(toX), toY));
 
     /// <summary>Scrolls the slicer at a place as the wheel of the mouse does: by three rows of items a notch, down or, negative, up.</summary>
     /// <returns>False where no slicer with a scroll bar is at the place: the wheel scrolls the cells there.</returns>

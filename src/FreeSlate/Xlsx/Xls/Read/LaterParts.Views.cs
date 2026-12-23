@@ -135,10 +135,7 @@ sealed partial class LaterParts
                         break;
                     case Rt.HorizontalPageBreaks or Rt.VerticalPageBreaks:
                         for (var count = one.U16(); count > 0 && one.Remaining >= 6; count--)
-                        {
-                            (one.Type == Rt.HorizontalPageBreaks ? page.RowBreaks : page.ColumnBreaks).Add(one.U16());
-                            one.Skip(4);
-                        }
+                            (one.Type == Rt.HorizontalPageBreaks ? page.RowBreaks : page.ColumnBreaks).Add((one.U16(), one.U16(), one.U16()));
                         break;
                     case Rt.Header:
                         page.Header = one.Length > 0 ? one.XLUnicodeString() : null;
@@ -181,7 +178,7 @@ sealed partial class LaterParts
                         break;
                 }
             }
-            foreach (var element in owner.parts.Printing(page, index))
+            foreach (var element in owner.parts.Page(page, index))
             {
                 if (printed || element.Name.LocalName == "printOptions")
                     view.Add(element);
@@ -220,7 +217,7 @@ sealed partial class LaterParts
             var names = owner.book.Names.Where(n => n.Sheet == index + 1).ToList();
             if ((names.Find(n => string.Equals(n.Name, name, StringComparison.OrdinalIgnoreCase)) ?? names.Find(n => n.BuiltIn && n.Name is "_FilterDatabase" or "\u000D")) is not { } found)
                 return null;
-            var text = owner.Decoder.Text(new XlsFormula(found.Formula, found.Extra), FormulaPlace.Name, index, 0, 0) ?? "";
+            var text = owner.Decoder.Text(found.Formula, FormulaPlace.Name, index, 0, 0) ?? "";
             return RangeRef.TryParse(text[(text.LastIndexOf('!') + 1)..].Replace("$", ""), out var range) ? range : null;
         }
 

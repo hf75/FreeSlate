@@ -281,6 +281,8 @@ static partial class RangeEditor
         RangeSparklines.Move(sheet, target, sparklines, edit.Down, edit.Right, rewriter);
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
+        XmlData.XmlBindings.Rewrite(edit);
+        Sorting.NamedViewPart.Rewrite(edit);
         Done(book, edit.Sheets);
     }
 
@@ -459,8 +461,13 @@ static partial class RangeEditor
     {
         Ready(sheet);
         Locked(sheet, range);
-        Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
+        // Pivot tables all of whose cells are cleared of their contents, their filters among them, are taken away.
+        var reports = what == CellClear.Formats ? [] : sheet.PivotTables.Where(t => range.Contains(t.TableRange)).ToList();
+        Refuse(sheet, range, merges: true, contents: what != CellClear.Formats, reports);
+        reports.ForEach(r => r.Remove());
         Overwrite(sheet, range, what);
+        if (what != CellClear.Contents)
+            Pivot.PivotFormats.Cleared(sheet, range);
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);
@@ -513,6 +520,7 @@ static partial class RangeEditor
         };
         if (kinds != 0)
         {
+            Pivot.PivotConditions.Cleared(sheet, range);
             var edit = new Overwrite(sheet, range);
             SheetMarkup.Rewrite(sheet, edit, new ReferenceRewriter(sheet.Workbook, edit), kinds);
             if (all && notes)
@@ -759,9 +767,10 @@ static partial class RangeEditor
 
     /// <summary>
     /// What cannot be taken from cells in part: a merged range, and of their contents an array formula or a data table;
-    /// nor can cells of a pivot table.
+    /// nor can cells of a pivot table, or those of its filters.
     /// </summary>
-    internal static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents)
+    /// <param name="whole">The pivot tables that are taken as a whole.</param>
+    internal static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents, List<Pivot.PivotTable>? whole = null)
     {
         if (merges && Merges(sheet).Any(m => Partly(range, m)))
             throw new InvalidOperationException(Refusals.Merged);
@@ -777,8 +786,11 @@ static partial class RangeEditor
             if (Partly(range, table.Range))
                 throw new InvalidOperationException(Refusals.DataTable);
         }
-        if (Refusals.PivotTables(sheet).Any(range.Intersects))
-            throw new InvalidOperationException(Refusals.Pivot);
+        foreach (var report in sheet.PivotTables)
+        {
+            if (whole?.Contains(report) != true && (range.Intersects(report.Location) || report.FilterCells.Any(range.Intersects)))
+                throw new InvalidOperationException(Refusals.Pivot);
+        }
     }
 
     /// <summary>Whether a range takes some cells of another and not all of them.</summary>
@@ -1080,6 +1092,8 @@ static partial class RangeEditor
         {
             var made = new XElement(piece.Element);
             made.SetAttributeValue("sqref", SheetMarkup.Sqref(piece.Ranges));
+            // Cells copied from a pivot table are cells of the sheet.
+            made.SetAttributeValue("pivot", null);
             var holders = SheetMarkup.Formulas(made);
             for (var i = 0; i < holders.Count && i < piece.Formulas.Length; i++)
             {
@@ -1176,11 +1190,8 @@ static partial class RangeEditor
         var made = new List<(Table, string, string, int)>();
         if (tables.Count == 0)
             return made;
-        var package = book.Package;
         var names = book.Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = book.Tables.Select(t => t.Part).Where(p => p != null && package.Exists(p))
-            .Select(p => int.TryParse((string?)package.ReadXml(p!).Root!.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0)
-            .DefaultIfEmpty(0).Max();
+        var id = TableMaker.NextId(book) - 1;
         foreach (var table in tables)
         {
             var number = ++id + 1;
@@ -1208,6 +1219,7 @@ static partial class RangeEditor
             root.SetAttributeValue("id", id);
             root.SetAttributeValue("name", name);
             root.SetAttributeValue("displayName", name);
+            XmlData.XmlBindings.Unbind(root);
             root.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
             var range = Offset(table.Range, down, right);
             root.SetAttributeValue("ref", range.ToMarkup());

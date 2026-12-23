@@ -9,12 +9,12 @@ static class DrawingsExcel
 {
     const int None = -4142;
 
-    static readonly Dictionary<string, int> Symbols = new()
+    internal static readonly Dictionary<string, int> Symbols = new()
     {
         ["none"] = None, ["automatic"] = -4105, ["circle"] = 8, ["square"] = 1, ["diamond"] = 2, ["triangle"] = 3, ["x"] = -4168, ["star"] = 5, ["dot"] = -4118, ["dash"] = -4115, ["plus"] = 9,
     };
 
-    static readonly Dictionary<string, int> LabelPlaces = new()
+    internal static readonly Dictionary<string, int> LabelPlaces = new()
     {
         ["center"] = -4108, ["insideEnd"] = 3, ["insideBase"] = 4, ["outsideEnd"] = 2, ["above"] = 0, ["below"] = 1, ["left"] = -4131, ["right"] = -4152, ["bestFit"] = 5,
     };
@@ -196,7 +196,7 @@ static class DrawingsExcel
 
     static double[] Numbers(string text) => [.. text.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture))];
 
-    static void Fill(dynamic fill, string color)
+    internal static void Fill(dynamic fill, string color)
     {
         if (color == "none")
             fill.Visible = 0;
@@ -204,7 +204,7 @@ static class DrawingsExcel
             Color(fill.ForeColor, color);
     }
 
-    static void Color(dynamic target, string color)
+    internal static void Color(dynamic target, string color)
     {
         if (color[0] == '#')
             target.RGB = MakeExcel.Bgr(color);
@@ -218,7 +218,7 @@ static class DrawingsExcel
         }
     }
 
-    static void Line(dynamic target, string? color, double? weight)
+    internal static void Line(dynamic target, string? color, double? weight)
     {
         if (color == "none")
             target.Visible = 0;

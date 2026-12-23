@@ -1,0 +1,31 @@
+# 53729af0a5437885 Excel 16.0.20625
+table Sales: 5 rows
+column Sales[Day]: Date
+column Sales[At]: Date
+column Sales[Amount]: DecimalNumber
+column Sales[Day (Jahr)]: Text; = FORMAT([Day], "yyyy")
+column Sales[Day (Quartal)]: Text; = CONCATENATE("Quartal", INT((MONTH([Day]) + 2) / 3))
+column Sales[Day (Monatsindex)]: WholeNumber; hidden; = MONTH([Day])
+column Sales[Day (Monat)]: Text; sorted by Day (Monatsindex); = FORMAT([Day], "MMM")
+column Sales[At (Jahr)]: Text; = FORMAT([At], "yyyy")
+column Sales[At (Quartal)]: Text; = CONCATENATE("Quartal", INT((MONTH([At]) + 2) / 3))
+column Sales[At (Monatsindex)]: WholeNumber; hidden; = MONTH([At])
+column Sales[At (Monat)]: Text; sorted by At (Monatsindex); = FORMAT([At], "MMM")
+measure Sales[Summe von Amount]; hidden; = SUM('Sales'[Amount])
+values Sales[Day]: 28b19717f09873ca
+values Sales[At]: f9434beaf9f3f2d7
+values Sales[Amount]: 4c0854826701c2ef
+values Sales[Day (Jahr)]: 1ba1dad45aa44282
+values Sales[Day (Quartal)]: 50acc80a5c03264a
+values Sales[Day (Monatsindex)]: 1e1c73ed0e5487d1
+values Sales[Day (Monat)]: 99ed3bca9ca95d95
+values Sales[At (Jahr)]: 1b9b52d45ae550bc
+values Sales[At (Quartal)]: 50c0b40a5893515c
+values Sales[At (Monatsindex)]: 6cf2a471f1916c25
+values Sales[At (Monat)]: 3116ae874f35eefc
+values Sales: 3803c154eec8da6f
+row Sales: 2022-11-30 00:00:00.000 | 2024-01-31 08:15:00.000 | 1.0 | "2022" | "Quartal4" | 11 | "Nov" | "2024" | "Quartal1" | 1 | "Jan"
+row Sales: 2024-01-31 00:00:00.000 | 2024-01-31 09:20:30.000 | 2.5 | "2024" | "Quartal1" | 1 | "Jan" | "2024" | "Quartal1" | 1 | "Jan"
+row Sales: 2024-02-29 00:00:00.000 | 2024-01-31 09:59:59.000 | 3.0 | "2024" | "Quartal1" | 2 | "Feb" | "2024" | "Quartal1" | 1 | "Jan"
+row Sales: 2024-10-05 00:00:00.000 | ~ | 5.0 | "2024" | "Quartal4" | 10 | "Okt" | "" | "Quartal0" | ~ | ""
+row Sales: ~ | 2024-01-31 23:00:00.000 | 4.0 | "" | "Quartal0" | ~ | "" | "2024" | "Quartal1" | 1 | "Jan"

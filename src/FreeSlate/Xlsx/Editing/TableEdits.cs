@@ -205,7 +205,7 @@ static class TableEdits
             {
                 name = TableEditor.NewName(table.Sheet.Workbook, name, names);
                 names.Add(name);
-                var made = new XElement(main + "tableColumn", new XAttribute("id", ++id), new XAttribute("name", RangeTables.Markup(name)));
+                var made = new XElement(main + "tableColumn", new XAttribute("id", ++id), XmlData.XmlBindings.UniqueName(root, id), new XAttribute("name", RangeTables.Markup(name)));
                 anchor.AddAfterSelf(made);
                 anchor = made;
                 if (table.HeaderRows > 0)

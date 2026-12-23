@@ -10,7 +10,7 @@ sealed partial class XlsxParts
     internal FormulaDecoder Formulas => decoder;
 
     /// <summary>The elements of a page's settings (options, margins, setup, headers, breaks), as a sheet has them.</summary>
-    internal IEnumerable<XElement> Printing(XlsSheet page, int index)
+    internal IEnumerable<XElement> Page(XlsSheet page, int index)
     {
         var markup = new XmlOut();
         markup.Raw("<page xmlns=\"" + Main + "\">");

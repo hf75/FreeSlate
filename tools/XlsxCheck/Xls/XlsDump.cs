@@ -12,7 +12,8 @@ public static class XlsDump
 {
     public static int Run(string path, List<string> types)
     {
-        var stream = XlsFile.Stream(File.ReadAllBytes(path), out var name);
+        var (bytes, name) = (File.ReadAllBytes(path), "the file itself");
+        var stream = XlsFile.IsRecords(bytes) ? bytes : XlsFile.Stream(bytes, out name);
         var wanted = types.Select(t => int.Parse(t.Replace("0x", ""), NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToHashSet();
         Console.WriteLine($"{name}: {stream.Length} bytes");
         var depth = 0;
@@ -21,7 +22,7 @@ public static class XlsDump
             var type = BinaryPrimitives.ReadUInt16LittleEndian(stream.AsSpan(at));
             var size = BinaryPrimitives.ReadUInt16LittleEndian(stream.AsSpan(at + 2));
             var body = stream.AsSpan(at + 4, Math.Min(size, stream.Length - at - 4));
-            if (type == 0x0809)
+            if (type is 0x0809 or 0x0409 or 0x0209 or 0x0009)
                 depth++;
             if (wanted.Count == 0 || wanted.Contains(type))
             {

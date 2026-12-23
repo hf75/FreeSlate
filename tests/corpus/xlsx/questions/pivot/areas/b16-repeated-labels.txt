@@ -1,0 +1,43 @@
+# Cells of a table with two fields on the rows in tabular form that repeats the labels.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+column C
+value N sum "Total N"
+layout tabular
+set field A RepeatLabels true
+
+cells A5
+cells B5
+cells C5
+cells D5
+cells E5
+cells A6
+cells B6
+cells C6
+cells D6
+cells E6
+cells A7
+cells B7
+cells C7
+cells D7
+cells E7
+cells A8
+cells B8
+cells C8
+cells D8
+cells E8
+cells A5:A6
+cells A5:A7
+cells A5:B6
+cells A5:E7
+cells A6:E6
+cells A5:A14
+pick "A[Ax]" 0
+pick "A[Ax]" 1
+pick "A[Ax]" 2
+pick "Bx" 0
+pick "Bx" 1
+pick "Bx" 2

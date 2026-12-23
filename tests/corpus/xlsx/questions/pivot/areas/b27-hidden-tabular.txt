@@ -1,0 +1,33 @@
+# Cells of a table in tabular form with hidden items.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+column C
+value N sum "Total N"
+layout tabular
+hide B By
+hide A Az
+
+cells A5
+cells B5
+cells C5
+cells D5
+cells E5
+cells A6
+cells B6
+cells C6
+cells D6
+cells E6
+cells C5:E6
+cells C5:E8
+cells A5:A8
+cells A5:B6
+cells A5:A7
+cells C5:D8
+cells B7
+cells C6:E8
+cells A5:E8
+cells A5:E6
+cells C5:E5

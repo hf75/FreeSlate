@@ -118,9 +118,33 @@ sealed class XlsName
     public int KeyboardShortcut;
     /// <summary>The sheet the name belongs to, from one; 0 for the workbook's.</summary>
     public int Sheet;
-    public byte[] Formula = [];
-    public byte[] Extra = [];
+
+    /// <summary>The entry of the list of sheets that says whose a local name of BIFF5 is.</summary>
+    public XlsExternSheet? Owner;
+
+    /// <summary>Whether the name is none of the workbook's: formulas may name it, the workbook does not list it.</summary>
+    public bool Dropped;
+    public XlsFormula Formula = new([], []);
     public string? Comment, Description, Help, Status;
+}
+
+/// <summary>
+/// An entry of the lists by which the formulas of files older than BIFF8 name sheets other than their own: an
+/// EXTERNSHEET record. The globals have such a list and each sheet one of its own.
+/// </summary>
+sealed class XlsExternSheet
+{
+    /// <summary>What it names: nothing (0), a sheet of this workbook (1), the sheet the list belongs to (2), another workbook's sheet (3), the functions of add-ins (4).</summary>
+    public int Kind;
+
+    /// <summary>The sheet's name.</summary>
+    public string Sheet = "";
+
+    /// <summary>Another workbook's place among the workbooks the formulas refer to, and the sheet's among its sheets.</summary>
+    public int SupBook = -1, SheetIndex = -1;
+
+    /// <summary>The names that follow it (EXTERNNAME records): the other workbook's, a DDE server's items, the add-ins' functions.</summary>
+    public List<XlsExternName> Names = [];
 }
 
 /// <summary>A formula of a cell, a shared formula or an array formula: its tokens and the data after them.</summary>
@@ -128,6 +152,10 @@ sealed class XlsFormula(byte[] tokens, byte[] extra)
 {
     public readonly byte[] Tokens = tokens;
     public readonly byte[] Extra = extra;
+
+    /// <summary>The list its numbers of sheets count in, in a file older than BIFF8; and how many names stand before the first its numbers of names count from.</summary>
+    public List<XlsExternSheet>? Sheets;
+    public int FirstName;
 }
 
 enum XlsValue : byte { Blank, Number, Text, Logical, Error, Formula }
@@ -193,12 +221,17 @@ sealed class XlsNote
 {
     public int Row, Column, ObjectId;
     public bool Shown;
+
+    /// <summary>Whether the row or the column of its cell was hidden when the workbook was saved.</summary>
+    public bool RowHidden, ColumnHidden;
+
     public string Author = "";
+
+    /// <summary>The text of a note of BIFF5 and older, which holds it itself (<see cref="Own"/>); later ones have it in a box of the drawing.</summary>
     public string Text = "";
-    public (int At, int Font)[]? Runs;
+    public bool Own;
 }
 
-/// <summary>A rule of a conditional format (CF or CF12).</summary>
 /// <summary>
 /// A rule of a conditional format: one of a CF record ([MS-XLS] 2.4.42) with what a CFEx record adds to it, or one of a
 /// CF12 record (2.4.43).
@@ -271,6 +304,26 @@ sealed class XlsValidation
     public List<(int Row1, int Column1, int Row2, int Column2)> Ranges = [];
 }
 
+/// <summary>A window of a workbook: its place and size, which parts of its frame it shows, and the sheet it shows.</summary>
+sealed class XlsWindow
+{
+    public int X, Y, Width = 0x3000, Height = 0x2000, Flags = 0x38, ActiveSheet, FirstSheet, TabRatio = 600;
+}
+
+/// <summary>How a window shows a sheet: from which cell on, in which panes, with what selected and at which zoom.</summary>
+sealed class XlsView
+{
+    public int Flags = 0x06B6;
+    public int TopRow, LeftColumn, GridColor = 64;
+    public int ZoomPageBreak, ZoomNormal;
+    public int? Zoom, PageLayoutZoom;
+    public (int X, int Y, int TopRow, int LeftColumn, int Active)? Pane;
+
+    /// <summary>What is selected in each pane: its cell, which of its ranges the cell belongs to, the ranges.</summary>
+    public List<(int Pane, int Row, int Column, int Index, List<(int Row1, int Row2, int Column1, int Column2)> Ranges)> Selections = [];
+    public bool PageLayoutView, RulerHidden, WhitespaceHidden;
+}
+
 /// <summary>A sheet: its name and kind as the workbook lists it, and what its own records say.</summary>
 sealed class XlsSheet
 {
@@ -286,8 +339,10 @@ sealed class XlsSheet
     public List<XlsCell> Cells = [];
     public Dictionary<int, XlsRow> Rows = [];
     public List<XlsColumn> Columns = [];
-    public int DefaultColumnWidth = 8;
-    public int DefaultRowHeight = 255;
+    /// <summary>How many digits columns have that say nothing of theirs; null where the file does not say it.</summary>
+    public int? DefaultColumnWidth;
+    /// <summary>The height of rows that say nothing of theirs, in twentieths of a point; -1 where the file does not say it.</summary>
+    public int DefaultRowHeight = -1;
     public bool DefaultRowCustom, DefaultRowHidden, DefaultThickTop, DefaultThickBottom;
     public double? BaseColumnWidth;
     public List<(int Row1, int Column1, int Row2, int Column2)> Merged = [];
@@ -301,15 +356,8 @@ sealed class XlsSheet
     public List<XlsRangeFormula> ArrayFormulas = [];
     public List<XlsRangeFormula> Tables = [];
 
-    // The window.
-    public int WindowFlags = 0x06B6;
-    public int TopRow, LeftColumn, GridColor = 64;
-    public int ZoomPageBreak, ZoomNormal;
-    public int? Zoom;
-    public (int X, int Y, int TopRow, int LeftColumn, int Active)? Pane;
-    public List<(int Pane, int Row, int Column, int Index, List<(int Row1, int Row2, int Column1, int Column2)> Ranges)> Selections = [];
-    public bool PageLayoutView, RulerHidden, WhitespaceHidden;
-    public int? PageLayoutZoom;
+    /// <summary>How the workbook's windows show the sheet, in their order.</summary>
+    public List<XlsView> Views = [];
 
     // What WsBool says.
     public int WsBool = 0x04C1;
@@ -317,34 +365,54 @@ sealed class XlsSheet
 
     // Printing.
     public string? Header, Footer;
-    public bool HCenter, VCenter, PrintHeadings, PrintGridlines, GridSet;
+    public bool HCenter, VCenter, PrintHeadings, PrintGridlines, GridSet = true;
     public double? LeftMargin, RightMargin, TopMargin, BottomMargin;
     public byte[]? Setup;
     public byte[]? HeaderFooter;
-    public List<int> RowBreaks = [], ColumnBreaks = [];
+    /// <summary>The breaks between pages: the row or column a page begins at, the first and last column or row it goes through (-1 for all).</summary>
+    public List<(int At, int First, int Last)> RowBreaks = [], ColumnBreaks = [];
     public byte[]? PrinterSettings;
 
     // Protection.
     public bool Protected, ObjectsProtected, ScenariosProtected;
     public int PasswordHash;
     public byte[]? ProtectionOptions;
-    public List<byte[]> ProtectedRanges = [];
+
+    /// <summary>The ranges a password or a right opens for changes: the name, the hash of the password, who may (a security descriptor).</summary>
+    public List<(string Name, int Hash, byte[]? Rights, List<(int Row1, int Column1, int Row2, int Column2)> Ranges)> ProtectedRanges = [];
 
     public XlsColor? TabColor;
     public int? TabColorIndex;
     public string? CodeName;
     public bool FilterMode;
+    /// <summary>The names of the cells of tables that hold data fetched from elsewhere.</summary>
+    public List<string> Queries = [];
     public int? AutoFilterCount;
-    public List<byte[]> AutoFilters = [];
-    public List<byte[]> AutoFilters12 = [];
+    public List<XlsFilterColumn> Filter = [];
+    public List<XlsSort> Sorts = [];
+
+    /// <summary>Whether the sheet was saved without calculating it first.</summary>
+    public bool Uncalculated;
+
+    /// <summary>The font, the characters and the alignment of phonetic guides new texts get.</summary>
+    public (int Font, int Flags)? Phonetic;
+
+    /// <summary>Which warnings of Excel's are not shown in which cells: a bit each.</summary>
+    public List<(uint Errors, List<(int Row1, int Column1, int Row2, int Column2)> Ranges)> IgnoredErrors = [];
 
     // Calculation settings (the first sheet's are the workbook's).
     public int? CalcMode, CalcCount, CalcRefMode, CalcIterate, CalcSaveRecalc;
     public double? CalcDelta;
 
-    /// <summary>The drawing records of the sheet joined (pictures, charts, shapes, the boxes of notes) and the objects after them.</summary>
-    public List<byte[]> Drawing = [];
-    public List<(int Id, int Kind, byte[] Data, string? Text, (int At, int Font)[]? Runs)> Objects = [];
+    /// <summary>The pictures, charts, shapes, controls and the boxes of notes.</summary>
+    public readonly XlsDrawing Drawing = new();
+
+    /// <summary>The chart of a sheet that is one.</summary>
+    public XlsChart? Chart;
+
+    /// <summary>The pictures of the header and the footer; the record of the picture behind the cells.</summary>
+    public XlsDrawing? HeaderPictures;
+    public byte[]? Background;
 
     /// <summary>The tables of the sheet (Feature11/Feature12 records), as their records gave them.</summary>
     public List<byte[]> TableRecords = [];
@@ -353,18 +421,22 @@ sealed class XlsSheet
 /// <summary>A workbook as its BIFF records give it.</summary>
 sealed class XlsBook
 {
-    /// <summary>The stream the workbook was read from, decrypted, and the file it stands in: what is not kept here is read from them later (see LaterParts).</summary>
+    /// <summary>The stream the workbook was read from, decrypted, and the file it stands in, of files of Excel 97 and later: what is not kept here is read from them later (see LaterParts).</summary>
     public byte[]? Records;
     public Opc.CompoundStorage? File;
 
+    /// <summary>The version of the records: 0x0600 for BIFF8 (Excel 97 and later), 0x0500 for BIFF5 (Excel 5.0 and 95), 0x0400, 0x0300 and 0x0200 for those of Excel 4, 3 and 2.</summary>
     public int Version = 0x0600;
     public int CodePage = 1200;
+
+    /// <summary>Whether Excel for Windows wrote the file last, as far as it says.</summary>
+    public bool ByExcel;
     public bool Date1904, PrecisionAsDisplayed, NoSaveExternalValues, Backup, Template;
     public int HideObjects;
     public int Country = 1, CountrySettings;
 
-    // The window of the workbook.
-    public int WindowX, WindowY, WindowWidth = 0x3000, WindowHeight = 0x2000, WindowFlags = 0x38, ActiveSheet, FirstSheet, SelectedSheets = 1, TabRatio = 600;
+    /// <summary>The windows of the workbook: one at least.</summary>
+    public List<XlsWindow> Windows = [new()];
 
     public bool StructureProtected, WindowsProtected, RevisionsProtected;
     public int BookPasswordHash, RevisionPasswordHash;
@@ -397,12 +469,15 @@ sealed class XlsBook
     public bool? MultiThreaded;
     public int? ThreadCount;
     public byte[]? DrawingGroup;
+
+    /// <summary>The same for the pictures of headers and footers.</summary>
+    public byte[]? HeaderPictures;
+
+    /// <summary>Finds a storage beside the workbook's stream by its name: an object of another program kept in the file.</summary>
+    public Func<string, Opc.CompoundStorage?>? Storage;
     public int? FileSharingReadOnly;
     public bool RefreshAll;
 
-    /// <summary>The XF records are those of BIFF5 (one byte less of fields, other bit places).</summary>
-    public bool Biff5 => Version < 0x0600;
-
-    /// <summary>The encoding of a BIFF5 file's byte strings.</summary>
-    public System.Text.Encoding Encoding = System.Text.Encoding.Latin1;
+    /// <summary>The characters of the byte strings of a file older than BIFF8, in formulas as elsewhere; null for BIFF8.</summary>
+    public System.Text.Encoding? Characters;
 }

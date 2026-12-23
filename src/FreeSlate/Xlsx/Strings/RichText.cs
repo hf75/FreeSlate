@@ -129,7 +129,8 @@ public sealed class RichText
         return runs;
     }
 
-    IEnumerable<XElement> Elements()
+    /// <summary>The children of the string item; none of markup that is none.</summary>
+    internal IEnumerable<XElement> Elements()
     {
         try
         {
@@ -197,6 +198,10 @@ public sealed class RichText
             Bold = Flag("b"),
             Italic = Flag("i"),
             Strike = Flag("strike"),
+            Outline = Flag("outline"),
+            Shadow = Flag("shadow"),
+            Condense = Flag("condense"),
+            Extend = Flag("extend"),
             Underline = underline,
             VerticalAlign = Value("vertAlign") switch
             {

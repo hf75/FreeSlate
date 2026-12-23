@@ -225,8 +225,10 @@ sealed partial class LaterParts
     /// <summary>Puts an element among those of a root where the schema has it: behind the last of those that come before it or are like it.</summary>
     static void Put(XElement root, XElement element, string[] order)
     {
-        var place = Array.IndexOf(order, element.Name.LocalName);
-        var before = root.Elements().LastOrDefault(e => Array.IndexOf(order, e.Name.LocalName) is var at && at >= 0 && at <= place);
+        // What stands in two ways for older and newer programs (mc:AlternateContent) has the place of what it is about.
+        int Place(XElement e) => Array.IndexOf(order, e.Name.LocalName == "AlternateContent" ? e.Elements().Elements().FirstOrDefault()?.Name.LocalName : e.Name.LocalName);
+        var place = Place(element);
+        var before = root.Elements().LastOrDefault(e => Place(e) is var at && at >= 0 && at <= place);
         if (before != null)
             before.AddAfterSelf(element);
         else
@@ -301,7 +303,6 @@ sealed partial class LaterParts
             Try(Consolidation);
             Try(CustomViews);
             Try(Watches);
-            Try(IgnoredErrors);
             Try(WebPages);
             Try(Tables);
             Try(QueryTables);
