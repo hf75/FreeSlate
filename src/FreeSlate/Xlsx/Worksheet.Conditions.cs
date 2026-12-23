@@ -75,21 +75,22 @@ public sealed partial class Worksheet
     /// <summary>Whether a formula of a rule names cells of another sheet: such a rule stands in the newer part of the sheet's markup alone (measured).</summary>
     bool NamesOthers(ConditionalRule rule, CellRef at)
     {
-        IEnumerable<string?> formulas = [rule.First, rule.Second, rule.Text is ['=', .. var text] ? text : null, .. rule.Colors.Select(c => c.At.Value), rule.Bar?.Lowest.Value, rule.Bar?.Highest.Value, .. rule.Icons?.Thresholds.Select(t => t.Value) ?? []];
-        return formulas.Any(f => f != null && f.Contains('!') && FormulaParser.TryParse(f, at.Row, at.Column) is { } parts
+        return Formulas(rule).Any(f => f != null && f.Contains('!') && FormulaParser.TryParse(f, at.Row, at.Column) is { } parts
             && Mentions.Of(parts).Sheets.Exists(s => s.Book != null || s.Last != null || !string.Equals(s.First, Name, StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>Writes a rule for cells into the part of the sheet's markup it belongs to.</summary>
     void WriteRule(ConditionalRule rule, CellRef at, string where, int priority)
     {
+        rule = Plainly(rule);
         var cell = at.ToString();
         XNamespace main = MainNamespace;
         var made = new XElement(main + "cfRule");
         void Set(string name, string? value) => made.SetAttributeValue(name, value);
         void Formula(string text) => made.Add(new XElement(main + "formula", TypedFormula.Prefixed(text, at.Row, at.Column)));
         // Three sets and the picking of icons came with Excel 2010, as did rules that name cells of other sheets: the newer part of the markup holds them.
-        var newer = NamesOthers(rule, at) || rule.Icons is { } icons && (IconSetLook.IsNewer(icons.Set) || icons.Picks.Count > 0);
+        // A text that is a formula's stands there too, whatever cells it names (measured).
+        var newer = NamesOthers(rule, at) || rule.Text is ['=', ..] || rule.Icons is { } icons && (IconSetLook.IsNewer(icons.Set) || icons.Picks.Count > 0);
         Set("type", TypeOf(rule));
         var look = rule.Kind is not (ConditionKind.ColorScale or ConditionKind.DataBar or ConditionKind.Icons) && rule.Look is { } given && given.Parts != FormatParts.None ? rule.Look : null;
         if (look != null && !newer)
@@ -288,6 +289,68 @@ public sealed partial class Worksheet
             Color(x14, "negativeBorderColor", bar.NegativeBorder), bar.Axis != DataBarAxis.None ? Color(x14, "axisColor", bar.AxisColor) : null);
     }
 
+    /// <summary>
+    /// A formula without the name of the sheet it stands on: the rules of the sheet First say $A$1 where First!$A$1 was asked for (measured).
+    /// </summary>
+    string? Plainly(string? formula)
+    {
+        if (formula == null || !formula.Contains('!'))
+            return formula;
+        var plain = new StringBuilder();
+        for (var i = 0; i < formula.Length;)
+        {
+            var start = i;
+            if (formula[i] is '"' or '\'')
+            {
+                var mark = formula[i++];
+                while (i < formula.Length && (formula[i] != mark || i + 1 < formula.Length && formula[i + 1] == mark))
+                    i += formula[i] == mark ? 2 : 1;
+                i = Math.Min(i + 1, formula.Length);
+            }
+            else if (char.IsLetterOrDigit(formula[i]) || formula[i] is '_')
+            {
+                while (i < formula.Length && (char.IsLetterOrDigit(formula[i]) || formula[i] is '_' or '.'))
+                    i++;
+            }
+            else
+            {
+                plain.Append(formula[i++]);
+                continue;
+            }
+            var word = formula[start..i];
+            // The second sheet of a span ("First:Last!A1") stays, and so does one of another workbook.
+            if (i < formula.Length && formula[i] == '!' && (start == 0 || formula[start - 1] is not (':' or ']')) && string.Equals(word[0] == '\'' ? word[1..^1].Replace("''", "'") : word, Name, StringComparison.OrdinalIgnoreCase))
+                i++;
+            else
+                plain.Append(word);
+        }
+        return plain.ToString();
+    }
+
+    ConditionalRule Plainly(ConditionalRule rule)
+    {
+        if (!Formulas(rule).Any(f => f?.Contains('!') == true))
+            return rule;
+        Threshold Limit(Threshold limit) => limit with { Value = Plainly(limit.Value) };
+        return rule with
+        {
+            First = Plainly(rule.First), Second = Plainly(rule.Second), Text = rule.Text is ['=', ..] ? Plainly(rule.Text) : rule.Text, Colors = [.. rule.Colors.Select(c => c with { At = Limit(c.At) })],
+            Bar = rule.Bar is { } bar ? bar with { Lowest = Limit(bar.Lowest), Highest = Limit(bar.Highest) } : null, Icons = rule.Icons is { } icons ? icons with { Thresholds = [.. icons.Thresholds.Select(Limit)] } : null,
+        };
+    }
+
+    static IEnumerable<string?> Formulas(ConditionalRule rule) =>
+        [rule.First, rule.Second, rule.Text is ['=', .. var text] ? text : null, .. rule.Colors.Select(c => c.At.Value), rule.Bar?.Lowest.Value, rule.Bar?.Highest.Value, .. rule.Icons?.Thresholds.Select(t => t.Value) ?? []];
+
+    /// <summary>Puts a rule into the newer part of the markup: there too rules for the same cells stand together (measured).</summary>
+    static void PutExtended(XElement list, XElement made, string where)
+    {
+        if (list.Elements().LastOrDefault(e => e.Name.LocalName == "conditionalFormatting" && (string?)e.Attribute("pivot") is not ("1" or "true") && CellsOf(e) == where) is { } same && same.Elements().LastOrDefault(e => e.Name.LocalName == "cfRule") is { } last)
+            last.AddAfterSelf(made);
+        else
+            list.Add(new XElement(XName.Get("conditionalFormatting", SheetSections.X14), made, new XElement(XName.Get("sqref", SheetSections.Xm), where)));
+    }
+
     /// <summary>Adds a rule to the newer part of the sheet's markup; gives the id it has there.</summary>
     string AddExtended(string where, Func<string, XElement> make)
     {
@@ -300,7 +363,7 @@ public sealed partial class Worksheet
             do
                 made = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"{Part}#{where}#{number++}")).AsSpan(0, 16)).ToString("B").ToUpperInvariant();
             while (used.Contains(made));
-            list.Add(new XElement(XName.Get("conditionalFormatting", SheetSections.X14), make(made), new XElement(XName.Get("sqref", SheetSections.Xm), where)));
+            PutExtended(list, make(made), where);
         });
         return made;
     }

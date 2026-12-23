@@ -78,9 +78,7 @@ public sealed partial class Worksheet
             if (element.Name.NamespaceName != SheetSections.X14)
                 PutRule(element, where);
             else
-            {
-                SheetSections.ChangeExtension(this, ConditionExtension, "conditionalFormattings", list => list.Add(new XElement(XName.Get("conditionalFormatting", SheetSections.X14), element, new XElement(XName.Get("sqref", SheetSections.Xm), where))));
-            }
+                SheetSections.ChangeExtension(this, ConditionExtension, "conditionalFormattings", list => PutExtended(list, element, where));
         }
         MarkupChanged();
         Touch();

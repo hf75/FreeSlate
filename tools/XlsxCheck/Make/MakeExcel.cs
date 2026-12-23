@@ -183,6 +183,9 @@ public static class MakeExcel
         if (Environment.GetEnvironmentVariable("MAKE_KEEP") is { Length: > 0 } keep)
             File.Copy(saved, Path.Combine(Directory.CreateDirectory(keep).FullName, block.Name.Replace(':', ' ') + ".xlsx"), true);
         File.Delete(saved);
+        // The checks' Excel calculates by hand and not before it saves: no answer where no line asks how the workbook is calculated.
+        if (!block.Lines.Exists(l => l.Op is "book" or "put"))
+            facts.RemoveAll(f => f.StartsWith("calcPr ", StringComparison.Ordinal) && OfSession(f));
         return [.. refused, .. facts];
     }
 
