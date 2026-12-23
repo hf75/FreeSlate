@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -120,44 +119,82 @@ static class FuzzyWords
     public static int Reach(int length) => (int)((length + 2) * Most + 1e-9);
 
     /// <summary>
-    /// What it costs to take the word on the right for that on the left; infinity where they are not alike. With n letters on
-    /// the left, x of them put in, left out or exchanged, it is (w^(x/n) - 1) / w, where w is 2, but 16 where the words begin
-    /// with different letters. Two neighbours that changed places count 0.9 instead of 2, as the first two 1.4. Numbers count
-    /// as if they had two digits more, and with changed places 1, at the beginning 2; which digit is another makes no difference.
+    /// What it costs to take the word on the right for that on the left, which is some edits away from it: with n letters on the
+    /// left and x edits it is (w^(x/n) - 1) / w, where w is 2, but 16 where the words begin with different letters. Numbers
+    /// count as if they had two digits more; which digit is another makes no difference.
     /// </summary>
-    public static double Cost(string left, string right)
+    public static double Cost(string left, string right, int edits)
+    {
+        var weight = left[0] == right[0] || IsNumber(left) && IsNumber(right) ? 2.0 : 16;
+        return (Math.Pow(weight, Part(left, right, edits)) - 1) / weight;
+    }
+
+    static double Part(string left, string right, int edits) => edits / 10.0 / (IsNumber(left) && IsNumber(right) ? left.Length + 2 : left.Length);
+
+    /// <summary>
+    /// How many edits the word on the right is away from that on the left, in tenths; null where they are not alike. A letter
+    /// put in, left out or exchanged is one. Two neighbours that changed places are 0.9, the first two 1.4 (of numbers 1 and
+    /// 1.5).
+    /// </summary>
+    /// <remarks>
+    /// A letter that moved by two places is one too, not two: "abdecfghij" and "abecdfghij" are as near to "abcdefghij" as
+    /// "abdefghij" is. The second one it passed may be another (two edits: "abdxcfghij", "abecxfghij"), the first may not
+    /// (three: "abexdfghij"). That is so for numbers, and for words from the third letter on (all measured).
+    /// </remarks>
+    public static int? Edits(string left, string right)
     {
         if (left == right)
             return 0;
         var (n, m) = (left.Length, right.Length);
         if (Math.Max(n, m) > Longest || Math.Abs(n - m) > Reach(n))
-            return double.PositiveInfinity;
-        var isNumber = IsNumber(left) && IsNumber(right);
+            return null;
+        // What both begin and end with alike costs nothing.
+        var (start, end) = (left.AsSpan().CommonPrefixLength(right), 0);
+        while (end < Math.Min(n, m) - start && left[n - 1 - end] == right[m - 1 - end])
+            end++;
+        var edits = Apart(left.AsSpan(start, n - start - end), right.AsSpan(start, m - start - end), start, IsNumber(left) && IsNumber(right));
+        return Part(left, right, edits) <= Most + 1e-9 ? edits : null;
+    }
 
-        // How far what is left of both from each place on is apart, in tenths.
-        var width = m + 3;
-        var rented = ArrayPool<int>.Shared.Rent((n + 3) * width);
-        var rest = rented.AsSpan(0, (n + 3) * width);
-        for (var i = n; i >= 0; i--)
+    /// <summary>How far two texts are apart that stand behind the same letters.</summary>
+    static int Apart(ReadOnlySpan<char> left, ReadOnlySpan<char> right, int start, bool areNumbers)
+    {
+        var (n, m) = (left.Length, right.Length);
+        if (n == 0 || m == 0)
+            return 10 * (n + m);
+        // How far what is left of both from each place on is apart: for a place on the left and the three after it.
+        var width = m + 1;
+        Span<int> rows = stackalloc int[4 * (Longest + 1)];
+        var next = rows[..width];
+        var after = rows.Slice(width, width);
+        var third = rows.Slice(2 * width, width);
+        var rest = rows.Slice(3 * width, width);
+        for (var j = 0; j <= m; j++)
+            next[j] = 10 * (m - j);
+        for (var i = n - 1; i >= 0; i--)
         {
-            for (var j = m; j >= 0; j--)
+            rest[m] = 10 * (n - i);
+            for (var j = m - 1; j >= 0; j--)
             {
-                if (i == n || j == m)
-                {
-                    rest[i * width + j] = 10 * (n - i + m - j);
-                    continue;
-                }
-                var least = Math.Min(rest[(i + 1) * width + j], rest[i * width + j + 1]) + 10;
-                least = Math.Min(least, rest[(i + 1) * width + j + 1] + (left[i] == right[j] ? 0 : 10));
+                var least = Math.Min(Math.Min(next[j], rest[j + 1]) + 10, next[j + 1] + (left[i] == right[j] ? 0 : 10));
                 if (i + 1 < n && j + 1 < m && left[i] == right[j + 1] && left[i + 1] == right[j])
-                    least = Math.Min(least, rest[(i + 2) * width + j + 2] + (i == 0 && j == 0 ? isNumber ? 20 : 14 : isNumber ? 10 : 9));
-                rest[i * width + j] = least;
+                    least = Math.Min(least, after[j + 2] + (areNumbers ? 10 : 9) + (start + i + j == 0 ? 5 : 0));
+                if (i + 2 < n && j + 2 < m && (areNumbers || start + Math.Min(i, j) >= 2))
+                {
+                    if (left[i] == right[j + 2] && left[i + 1] == right[j])
+                        least = Math.Min(least, third[j + 3] + (left[i + 2] == right[j + 1] ? 10 : 20));
+                    if (left[i] == right[j + 1] && left[i + 2] == right[j])
+                        least = Math.Min(least, third[j + 3] + (left[i + 1] == right[j + 2] ? 10 : 20));
+                }
+                rest[j] = least;
             }
+            var free = third;
+            third = after;
+            after = next;
+            next = rest;
+            rest = free;
         }
-        var part = rest[0] / 10.0 / (isNumber ? n + 2 : n);
-        ArrayPool<int>.Shared.Return(rented);
-        var weight = isNumber || left[0] == right[0] ? 2.0 : 16;
-        return part > Most + 1e-9 ? double.PositiveInfinity : (Math.Pow(weight, part) - 1) / weight;
+        return next[0];
     }
 
     /// <summary>The least that turns a word with some characters into one with others.</summary>

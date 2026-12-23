@@ -45,7 +45,7 @@ readonly record struct FuzzyWord(string Text, int Column);
 /// that are 0.83); here all are found.
 /// </para>
 /// </remarks>
-sealed class FuzzyTexts
+sealed partial class FuzzyTexts
 {
     /// <summary>One text on the right, however many rows have it.</summary>
     sealed class Entry(int[] words)
@@ -55,6 +55,9 @@ sealed class FuzzyTexts
 
         /// <summary>The words by which it is found.</summary>
         public int[] Leading { get; set; } = [];
+
+        /// <summary>What all words count together.</summary>
+        public double Weight { get; set; }
     }
 
     /// <summary>Words on the left that stand for words on the right.</summary>
@@ -90,10 +93,9 @@ sealed class FuzzyTexts
     readonly double unknown;
 
     /// <param name="texts">The words of each row; none for one that is like no other.</param>
-    /// <param name="isOnce">Whether rows of the same words count as one for how much a word counts, as where they are brought together.</param>
     /// <param name="options">What was asked for.</param>
     /// <param name="cancel">Ends the work.</param>
-    public FuzzyTexts(IReadOnlyList<FuzzyWord[]> texts, bool isOnce, FuzzyOptions options, CancellationToken cancel)
+    public FuzzyTexts(IReadOnlyList<FuzzyWord[]> texts, FuzzyOptions options, CancellationToken cancel)
     {
         (this.options, this.cancel) = (options, cancel);
         entryOf = new int[texts.Count];
@@ -111,13 +113,14 @@ sealed class FuzzyTexts
             entryOf[row] = place;
             var entry = entries[place];
             entry.Rows.Add(row);
-            for (var i = 0; i < entry.Words.Length && !(isOnce && entry.Rows.Count > 1); i++)
+            for (var i = 0; i < entry.Words.Length; i++)
             {
                 if (Array.IndexOf(entry.Words, entry.Words[i]) == i)
                     counts[entry.Words[i]]++;
             }
         }
-        rows = isOnce ? entries.Count : texts.Count;
+        rows = texts.Count;
+        marks = new int[entries.Count];
         longest = lengths.Count == 0 ? 0 : lengths.Keys.Max(k => k.Length);
         unknown = Weight(2);
         for (var i = 0; i < entries.Count; i++)
@@ -125,6 +128,7 @@ sealed class FuzzyTexts
             entries[i].Leading = Leading([.. entries[i].Words.Select(w => (WeightOf(w), w))]);
             foreach (var word in entries[i].Leading.Distinct())
                 leading[word].Add(i);
+            entries[i].Weight = entries[i].Words.Sum(WeightOf);
         }
         for (var i = 0; options.IgnoresSpace && i < entries.Count; i++)
         {
@@ -219,24 +223,56 @@ sealed class FuzzyTexts
     /// </summary>
     int[] Leading(List<(double Weight, int Word)> words)
     {
-        words.Sort((a, b) => a.Word < 0 || b.Word < 0 ? (a.Word < 0 ? 0 : 1).CompareTo(b.Word < 0 ? 0 : 1) : a.Weight != b.Weight ? b.Weight.CompareTo(a.Weight) : a.Word.CompareTo(b.Word));
-        double all = words.Sum(w => w.Weight), before = 0;
+        var count = Lead(words);
+        return [.. words.Take(count).Select(w => w.Word)];
+    }
+
+    /// <summary>Brings these words to the front, and tells how many they are.</summary>
+    int Lead(List<(double Weight, int Word)> words)
+    {
+        if (words.Count > 1)
+            words.Sort(static (a, b) => a.Word < 0 || b.Word < 0 ? (a.Word < 0 ? 0 : 1).CompareTo(b.Word < 0 ? 0 : 1) : a.Weight != b.Weight ? b.Weight.CompareTo(a.Weight) : a.Word.CompareTo(b.Word));
+        double all = 0, before = 0;
+        foreach (var (weight, _) in words)
+            all += weight;
         // From 0.8 on so many that no pair is missed: of what both have together at least 2t - 1 is in both. Below as exact
         // numbers: at 0.3 a word before which 7 of 10 stand is not one of them, at 0.6 one before which 2 of 5 do is (measured).
         var over = options.Threshold < 0.8 ? 1 - options.Threshold : 2 * (1 - options.Threshold) + 1e-9;
         var count = 0;
         while (count < words.Count && (count == 0 || Math.FusedMultiplyAdd(over, all, -before) >= 0))
             before += words[count++].Weight;
-        return [.. words.Take(count).Select(w => w.Word)];
+        return count;
     }
 
+    /// <summary>Whether an entry has one of the words by which a text is found that has these; changes their order.</summary>
+    bool IsLed(List<(double Weight, int Word)> words, Entry entry)
+    {
+        var count = Lead(words);
+        for (var i = 0; i < count; i++)
+        {
+            if (entry.Leading.Contains(words[i].Word))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>How many words beside itself one is taken for.</summary>
+    const int MostAlike = 10;
+
     /// <summary>The words on the right that are like one, what each costs with it.</summary>
+    /// <remarks>
+    /// More than ten beside itself are not looked at, whatever the threshold: "texture" finds of "textura" to "texturz" itself,
+    /// "textura" and those from "texturp" to "texturx". These are the first when all that are like it, in the order of their
+    /// characters, are sorted by their edits as .NET sorts, which up to 16 leaves those of as many as they are and mixes more
+    /// (measured with 26, 100 and 1000). Another first letter makes no difference here, only in what the word costs.
+    /// </remarks>
     List<(int Word, double Cost)> Like(FuzzyWord word)
     {
         if (likes.TryGetValue(word, out var found))
             return found;
         cancel.ThrowIfCancellationRequested();
-        found = [];
+        var alike = new List<(int Word, int Edits)>();
+        var self = ids.GetValueOrDefault(word, -1);
         var text = word.Text;
         var reach = FuzzyWords.Reach(text.Length);
         var signature = FuzzyWords.Signature(text);
@@ -246,10 +282,18 @@ sealed class FuzzyTexts
                 continue;
             foreach (var id in some)
             {
-                if (FuzzyWords.LeastEdits(signature, signatures[id]) <= reach && FuzzyWords.Cost(text, words[id].Text) is var cost && cost < 1)
-                    found.Add((id, cost));
+                if (id != self && FuzzyWords.LeastEdits(signature, signatures[id]) <= reach && FuzzyWords.Edits(text, words[id].Text) is { } edits)
+                    alike.Add((id, edits));
             }
         }
+        if (alike.Count > 1)
+        {
+            alike.Sort((a, b) => string.CompareOrdinal(words[a.Word].Text, words[b.Word].Text));
+            alike.Sort(static (a, b) => a.Edits.CompareTo(b.Edits));
+        }
+        found = [.. alike.Take(MostAlike).Select(a => (a.Word, FuzzyWords.Cost(text, words[a.Word].Text, a.Edits)))];
+        if (self >= 0)
+            found.Add((self, 0));
         likes.Add(word, found);
         return found;
     }
@@ -270,8 +314,18 @@ sealed class FuzzyTexts
         public Dictionary<int, List<(int Start, int Length, double Cost)>> Wanted { get; } = [];
 
         /// <summary>What was found at a place of an entry, not by a word alone.</summary>
-        public Dictionary<int, List<Link>> Found { get; } = [];
+        public Dictionary<int, List<Link>> Found { get; init; } = [];
+
+        /// <summary>What all words count together.</summary>
+        public double Weight { get; set; }
     }
+
+    // What is filled anew for each text or pair.
+    readonly List<Link> links = [];
+    readonly List<(double Weight, int Word)> written = [];
+    readonly List<int> candidates = [];
+    readonly int[] marks;
+    int mark;
 
     Left Take(FuzzyWord[] text)
     {
@@ -314,6 +368,7 @@ sealed class FuzzyTexts
                 }
             }
         }
+        left.Weight = left.Weights.Sum();
         return left;
 
         void Want(int word, int start, int length, double cost) => Of(left.Wanted, word).Add((start, length, cost));
@@ -322,18 +377,30 @@ sealed class FuzzyTexts
     }
 
     /// <summary>The entries that can be like a text: those found by a word it has, or by what is written otherwise.</summary>
-    IEnumerable<int> Candidates(Left left)
+    List<int> Candidates(Left left)
     {
-        var candidates = new HashSet<int>(left.Found.Keys);
+        candidates.Clear();
+        mark++;
+        Add(left.Found.Keys);
         // Without words written otherwise it is known before which of the text's own words another must be found by.
         var isPlain = left.Found.Count == 0 && left.Wanted.All(w => w.Value.TrueForAll(p => p.Length == 1 && p.Cost == 0));
         var own = isPlain ? Leading([.. left.Known]) : null;
         foreach (var word in left.Wanted.Keys)
         {
             if (own == null || own.Contains(word))
-                candidates.UnionWith(leading[word]);
+                Add(leading[word]);
         }
         return candidates;
+
+        void Add(IEnumerable<int> some)
+        {
+            foreach (var entry in some)
+            {
+                if (marks[entry] != mark)
+                    candidates.Add(entry);
+                marks[entry] = mark;
+            }
+        }
     }
 
     /// <summary>How alike a text and an entry are; null where they are less than the threshold asks for, or not looked at.</summary>
@@ -343,27 +410,42 @@ sealed class FuzzyTexts
     /// 0.95). The other way round, for the share of the right that is on the left, each word on the right takes the most like
     /// one (all measured).
     /// </remarks>
-    double? Likeness(Left left, int entry)
+    /// <param name="left">The text.</param>
+    /// <param name="entry">The entry.</param>
+    /// <param name="isLed">Whether they have to have one of the words in common by which a text is found.</param>
+    double? Likeness(Left left, int entry, bool isLed = true)
     {
         var parts = entries[entry].Words;
-        var links = left.Found.TryGetValue(entry, out var found) ? new List<Link>(found) : [];
+        links.Clear();
+        written.Clear();
+        var isPlain = left.Words.Length <= 64;
+        if (left.Found.Count > 0 && left.Found.TryGetValue(entry, out var found))
+        {
+            links.AddRange(found);
+            isPlain = false;
+        }
+        ulong taken = 0;
         for (var place = 0; place < parts.Length; place++)
         {
-            if (left.Wanted.TryGetValue(parts[place], out var wanted))
+            if (!left.Wanted.TryGetValue(parts[place], out var wanted))
+                continue;
+            foreach (var (start, length, cost) in wanted)
             {
-                foreach (var (start, length, cost) in wanted)
-                    links.Add(new Link(start, length, place, 1, cost));
+                links.Add(new Link(start, length, place, 1, cost));
+                isPlain &= wanted.Count == 1 && length == 1 && (taken & 1UL << start) == 0;
+                taken |= 1UL << start;
             }
         }
         if (links.Count == 0)
             return null;
+        if (isPlain && Plain(left, entries[entry], isLed) is var (isKnown, alike) && isKnown)
+            return alike;
         Span<bool> isTaken = stackalloc bool[256], isFound = stackalloc bool[256];
         isTaken = left.Words.Length > 256 ? new bool[left.Words.Length] : isTaken[..left.Words.Length];
         isFound = parts.Length > 256 ? new bool[parts.Length] : isFound[..parts.Length];
 
         links.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Length + a.Width != b.Length + b.Width ? (b.Length + b.Width).CompareTo(a.Length + a.Width) : a.Place.CompareTo(b.Place));
         // The text as it would be with the words of the right: by the first of these it must be found.
-        var written = new List<(double Weight, int Word)>();
         var (both, costs) = Matched(links, isTaken, isFound, written);
         double onlyLeft = 0, onlyRight = 0;
         for (var i = 0; i < left.Words.Length; i++)
@@ -378,7 +460,7 @@ sealed class FuzzyTexts
             if (!isFound[i])
                 onlyRight += WeightOf(parts[i]);
         }
-        if (!Leading(written).Intersect(entries[entry].Leading).Any())
+        if (isLed && !IsLed(written, entries[entry]))
             return null;
         var (ofLeft, ofAll) = (both / (both + costs + onlyLeft), both / (both + costs + onlyLeft + onlyRight));
 
@@ -392,10 +474,7 @@ sealed class FuzzyTexts
             if (!isFound[i])
                 onlyRight += WeightOf(parts[i]);
         }
-        var share = Math.Max(ofLeft, both / (both + costs + onlyRight));
-        // Written like this it is as with Excel for those that are as alike as is asked for: at 0.8 the pair with 0.6 of all is
-        // not found, at 0.7 that with 0.4 is (measured with nine shares).
-        return ofAll >= 2 * options.Threshold - share ? (share + ofAll) / 2 : null;
+        return Mean(Math.Max(ofLeft, both / (both + costs + onlyRight)), ofAll);
 
         // What is matched counts as the words on the right do.
         (double Both, double Costs) Matched(List<Link> links, Span<bool> isTaken, Span<bool> isFound, List<(double, int)>? written)
@@ -421,6 +500,49 @@ sealed class FuzzyTexts
         }
     }
 
+    /// <summary>
+    /// The same where each word stands for one of the other text at most, and none but one is written otherwise: then there is
+    /// nothing to choose. Not known are those of which more are written otherwise.
+    /// </summary>
+    (bool IsKnown, double? Likeness) Plain(Left left, Entry right, bool isLed)
+    {
+        double both = 0, costs = 0, onlyLeft = left.Weight;
+        ulong taken = 0;
+        foreach (var link in links)
+        {
+            if (link.Cost > 0 && costs > 0)
+            {
+                written.Clear();
+                return (false, null);
+            }
+            var weight = WeightOf(right.Words[link.Place]);
+            both += weight;
+            costs += weight * link.Cost;
+            onlyLeft -= left.Weights[link.Start];
+            taken |= 1UL << link.Start;
+            written.Add((weight, right.Words[link.Place]));
+        }
+        var onlyRight = right.Weight - both;
+        var (ofLeft, ofRight) = (both / (both + costs + onlyLeft), both / (both + costs + onlyRight));
+        if (Mean(Math.Max(ofLeft, ofRight), both / (both + costs + onlyLeft + onlyRight)) is { } likeness)
+        {
+            for (var i = 0; i < left.Words.Length; i++)
+            {
+                if ((taken & 1UL << i) == 0)
+                    written.Add(left.Known[i]);
+            }
+            if (!isLed || IsLed(written, right))
+                return (true, likeness);
+        }
+        return (true, null);
+    }
+
+    /// <summary>
+    /// The mean of two shares, if it is as much as is asked for. Written like this it is as with Excel for those that are just
+    /// that alike: at 0.8 the pair with 0.6 of all is not found, at 0.7 that with 0.4 is (measured with nine shares).
+    /// </summary>
+    double? Mean(double share, double ofAll) => ofAll >= 2 * options.Threshold - share ? (share + ofAll) / 2 : null;
+
     /// <summary>The rows on the right that are like a text, the most alike first, those alike in the order of the table.</summary>
     public List<(int Row, double Likeness)> Like(FuzzyWord[] text)
     {
@@ -438,48 +560,6 @@ sealed class FuzzyTexts
             made.RemoveRange(options.Most, made.Count - options.Most);
         return made;
     }
-
-    /// <summary>
-    /// The rows brought together: for each a number that all have that belong to it. Two belong together where the later one is
-    /// like the earlier, looked at from this, or else from the later one ("abce" stands for "abcefg", though it is less like
-    /// this than the other way round), and so do all that hang together by such pairs, though the ends of the chain be not alike.
-    /// </summary>
-    /// <param name="alike">How alike the pairs are that hold them together, by the first rows of both texts.</param>
-    public int[] Clusters(out Dictionary<int, List<(int Row, double Likeness)>> alike)
-    {
-        alike = [];
-        var seen = new HashSet<(int, int)>();
-        var first = Enumerable.Range(0, entries.Count).ToArray();
-        for (var i = 0; i < entries.Count; i++)
-        {
-            cancel.ThrowIfCancellationRequested();
-            var left = Take(Array.ConvertAll(entries[i].Words, w => words[w]));
-            foreach (var other in Candidates(left))
-            {
-                // What the earlier one found already counts as it was seen from there.
-                if (other == i || other < i && seen.Contains((other, i)) || Likeness(left, other) is not { } likeness)
-                    continue;
-                seen.Add((i, other));
-                first[Math.Max(Top(i), Top(other))] = Math.Min(Top(i), Top(other));
-                Of(alike, entries[i].Rows[0]).Add((entries[other].Rows[0], likeness));
-                Of(alike, entries[other].Rows[0]).Add((entries[i].Rows[0], likeness));
-            }
-        }
-        return [.. entryOf.Select((entry, row) => entry < 0 ? row : entries[Top(entry)].Rows[0])];
-
-        int Top(int entry)
-        {
-            while (first[entry] != entry)
-                entry = first[entry] = first[first[entry]];
-            return entry;
-        }
-    }
-
-    /// <summary>Whether a row has a word at all.</summary>
-    public bool HasWords(int row) => entryOf[row] >= 0;
-
-    /// <summary>The first row with the same words as one.</summary>
-    public int FirstOf(int row) => entryOf[row] < 0 ? row : entries[entryOf[row]].Rows[0];
 
     /// <summary>What Excel shows of a likeness: two digits, the rest cut off.</summary>
     /// <param name="likeness">The likeness.</param>

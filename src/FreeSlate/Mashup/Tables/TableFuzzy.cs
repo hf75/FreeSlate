@@ -111,7 +111,7 @@ static class TableFuzzy
         public IEnumerable<(MRecord? Left, int LeftPlace, MRecord? Right, double? Likeness)> Rows()
         {
             MRecord[] rights = [.. Right.Rows.Select(r => r.TakenOut)];
-            var texts = new FuzzyTexts([.. rights.Select(r => Words(r, RightKeys, Options.IgnoresCase))], false, Options, Cancel);
+            var texts = new FuzzyTexts([.. rights.Select(r => Words(r, RightKeys, Options.IgnoresCase))], Options, Cancel);
             var found = new List<(MRecord Left, int Place, int Right, double Likeness)>();
             var isFound = new bool[rights.Length];
             var alone = new List<(MRecord Row, int Place)>();
@@ -252,54 +252,31 @@ static class TableFuzzy
 
     /// <summary>What rows were brought together.</summary>
     /// <param name="Rows">All rows of the table.</param>
-    /// <param name="Cluster">For each row the number of what it belongs to.</param>
-    /// <param name="Standing">For each such number the row whose text stands for all: that most of them have, the first of those had by as many.</param>
-    /// <param name="Alike">How alike the texts are that hold them together, by the first rows that have them.</param>
-    /// <param name="First">For each row the first with the same words.</param>
-    sealed record Clusters(MRecord[] Rows, int[] Cluster, Dictionary<int, int> Standing, Dictionary<int, List<(int Row, double Likeness)>> Alike, int[] First)
+    /// <param name="First">For each row the first with the same text.</param>
+    /// <param name="Standing">For each row the one whose text stands for all that belong together: the same for all of them.</param>
+    /// <param name="Likeness">For each row how alike its text is to that one.</param>
+    sealed record Clusters(MRecord[] Rows, int[] First, int[] Standing, double[] Likeness)
     {
         public static Clusters Of(MTable table, int[] places, FuzzyOptions options, CancellationToken cancel)
         {
             MRecord[] rows = [.. table.Rows.Select(r => r.TakenOut)];
-            var texts = new FuzzyTexts([.. rows.Select(r => Words(r, places, options.IgnoresCase))], true, options, cancel);
-            var clusters = texts.Clusters(out var alike);
-            int[] first = [.. Enumerable.Range(0, rows.Length).Select(texts.FirstOf)];
-            // Rows without a word are together where they are the same; null is the same as an empty text.
-            var empties = new Dictionary<string, int>(StringComparer.Ordinal);
-            var counts = new Dictionary<(int Cluster, string Text), (int First, int Count)>();
+            // Texts that differ in case only, or in the order of their words, are different ones, each with its number of rows
+            // (measured); null is the same as an empty text.
+            var known = new Dictionary<string, int>(StringComparer.Ordinal);
+            var (first, counts, textOf) = (new List<int>(), new List<int>(), new int[rows.Length]);
             for (var i = 0; i < rows.Length; i++)
             {
                 var text = string.Join('\0', places.Select(p => rows[i][p].Value is MText part ? part.Text : ""));
-                if (!texts.HasWords(i) && !empties.TryAdd(text, i))
-                    clusters[i] = first[i] = empties[text];
-                counts[(clusters[i], text)] = counts.TryGetValue((clusters[i], text), out var known) ? (known.First, known.Count + 1) : (i, 1);
-            }
-            var standing = new Dictionary<int, (int First, int Count)>();
-            foreach (var ((cluster, _), text) in counts)
-            {
-                if (!standing.TryGetValue(cluster, out var best) || text.Count > best.Count || text.Count == best.Count && text.First < best.First)
-                    standing[cluster] = text;
-            }
-            return new Clusters(rows, clusters, standing.ToDictionary(s => s.Key, s => s.Value.First), alike, first);
-        }
-
-        /// <summary>How alike each row is to what it came by to the text that stands for all of them.</summary>
-        public Dictionary<int, double> Likenesses()
-        {
-            var likenesses = new Dictionary<int, double>();
-            foreach (var standing in Standing.Values)
-            {
-                // From that text on, always along the pair that is the most alike.
-                var open = new PriorityQueue<int, double>([(First[standing], -1)]);
-                while (open.TryDequeue(out var row, out var unlike))
+                if (!known.TryGetValue(text, out textOf[i]))
                 {
-                    if (!likenesses.TryAdd(row, -unlike))
-                        continue;
-                    foreach (var (other, likeness) in Alike.GetValueOrDefault(row) ?? [])
-                        open.Enqueue(other, Math.Max(unlike, -likeness));
+                    known.Add(text, textOf[i] = first.Count);
+                    first.Add(i);
+                    counts.Add(0);
                 }
+                counts[textOf[i]]++;
             }
-            return likenesses;
+            var together = new FuzzyTexts([.. first.Select(i => Words(rows[i], places, options.IgnoresCase))], options, cancel).Together(counts);
+            return new Clusters(rows, [.. textOf.Select(t => first[t])], [.. textOf.Select(t => first[together[t].Standing])], [.. textOf.Select(t => together[t].Likeness)]);
         }
     }
 
@@ -318,14 +295,13 @@ static class TableFuzzy
         return MTable.Stream(layout, () =>
         {
             var clusters = Clusters.Of(table, places, options, call.Engine.Cancellation);
-            var likenesses = options.Name == null ? null : clusters.Likenesses();
             return clusters.Rows.Select((row, i) =>
             {
                 // A null stays one; an empty text among more nulls would get null, which a column of texts does not have.
-                var text = row[places[0]].Value is MNull own ? own : clusters.Rows[clusters.Standing[clusters.Cluster[i]]][places[0]].Value;
+                var text = row[places[0]].Value is MNull own ? own : clusters.Rows[clusters.Standing[i]][places[0]].Value;
                 if (text is MNull && row[places[0]].Value is not MNull)
                     throw MException.NotOfType(text, type.NonNullable);
-                return new MRecord(layout.Columns, likenesses == null ? [.. row.Fields, text] : [.. row.Fields, text, MNumber.Of(FuzzyTexts.Shown(likenesses[clusters.First[i]], true))]);
+                return new MRecord(layout.Columns, options.Name == null ? [.. row.Fields, text] : [.. row.Fields, text, MNumber.Of(FuzzyTexts.Shown(clusters.Likeness[i], true))]);
             });
         });
     }
@@ -339,15 +315,17 @@ static class TableFuzzy
         var options = Read(call, 3, false);
         var columns = MKeys.Of([.. names, .. aggregates.Select(a => a.Name)]);
         var layout = MTableType.Of(MRecordType.Exactly(columns, [.. places.Select(p => table.Layout.Row.Fields[p]), .. aggregates.Select(a => new MField(a.Type))], false));
-        // The largest groups come first, of those of one size the one that begins first; what their rows are of nothing says.
+        // First come the groups of several texts, then texts alone that several rows have, then those of one row, each sort in the
+        // order in which they begin. In a group the rows of the text that stands for it come first, then those of each other text
+        // in the order in which the texts begin (all measured). What the rows are of nothing says.
         var held = MTableType.OfAny(table.Columns);
         return MTable.Stream(layout, () =>
         {
             var clusters = Clusters.Of(table, places, options, call.Engine.Cancellation);
-            return clusters.Rows.Select((row, i) => (Row: row, Cluster: clusters.Cluster[i])).GroupBy(r => r.Cluster, r => r.Row).OrderByDescending(g => g.Count()).Select(g =>
+            return Enumerable.Range(0, clusters.Rows.Length).GroupBy(i => clusters.Standing[i]).OrderBy(g => g.Any(i => clusters.First[i] != g.Key) ? 0 : g.Count() > 1 ? 1 : 2).Select(g =>
             {
-                var inner = MTable.Of(held, [.. g]);
-                return new MRecord(columns, [.. places.Select(p => clusters.Rows[clusters.Standing[g.Key]][p]), .. aggregates.Select(a => MDelayed.Of(() => a.Function.Invoke(inner)))]);
+                var inner = MTable.Of(held, [.. g.OrderBy(i => clusters.First[i] == g.Key ? -1 : clusters.First[i]).Select(i => clusters.Rows[i])]);
+                return new MRecord(columns, [.. places.Select(p => clusters.Rows[g.Key][p]), .. aggregates.Select(a => MDelayed.Of(() => a.Function.Invoke(inner)))]);
             });
         });
     }
