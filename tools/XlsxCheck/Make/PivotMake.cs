@@ -504,7 +504,7 @@ sealed class PivotMake : MakeWords
                     {
                         // The built-in formats of dates and times are written with the code they have in the language of the program.
                         var code = (string?)formats[(int)id].Elements().FirstOrDefault(e => e.Name.LocalName == "numFmt")?.Attribute("formatCode") ?? "none";
-                        id.Value = code switch { "m/d/yyyy" or "dd/mm/yyyy" => "14", "h:mm:ss" or "hh:mm:ss" => "21", "m/d/yyyy h:mm" or "dd/mm/yyyy\\ hh:mm" => "22", _ => code };
+                        id.Value = code switch { "m/d/yyyy" or "dd/mm/yyyy" => "14", "h:mm:ss" or "hh:mm:ss" => "21", "m/d/yyyy h:mm" or "m/d/yyyy\\ h:mm" or "dd/mm/yyyy\\ hh:mm" => "22", _ => code };
                     }
                 }
                 yield return $"{sheet}: table {MakeFacts.Canonical(table)}";
