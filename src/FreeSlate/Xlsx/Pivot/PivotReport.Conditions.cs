@@ -71,7 +71,7 @@ sealed partial class PivotReport
     }
 
     /// <summary>The data field a cell of the values shows; -1 for one that shows none.</summary>
-    int DataAt(CellRef cell)
+    internal int DataAt(CellRef cell)
     {
         var (row, column) = (cell.Row - data.Row, cell.Column - data.Column);
         if (definition.DataFields.Count == 0 || (uint)row >= (uint)rows.Lines.Length || (uint)column >= (uint)columns.Lines.Length)

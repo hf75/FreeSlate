@@ -8,8 +8,8 @@ public sealed partial class Workbook
     /// <summary>
     /// Fetches everything anew that comes from outside the workbook, as Excel's "Refresh All" does: every connection that fills
     /// a table, a range or a pivot table is asked (<see cref="WorkbookConnection.RefreshWithAll"/>), all of them for the
-    /// workbook as it is now; then their rows are put down; then the pivot tables over data of the workbook are refreshed,
-    /// new rows among it.
+    /// workbook as it is now; then their rows are put down; then the tables of the data model are filled anew, with the pivot
+    /// tables on it, and the pivot tables over data of the workbook are refreshed, new rows among it.
     /// </summary>
     /// <param name="options">What to do beside; null for nothing.</param>
     /// <param name="cancel">Ends the refresh while the sources are asked: nothing is changed then.</param>
@@ -27,10 +27,16 @@ public sealed partial class Workbook
             options?.Progress?.Report(connection);
             answers.Add(await Fetching.Fetch(connection, cancel).ConfigureAwait(true));
         }
+        // The tables of the data model: all, or those of the connections asked for.
+        List<Xlsx.Model.ModelTable> modeled = [];
+        if (HasModel)
+            modeled = [.. (options?.Which is { } which ? Connections.Where(which).SelectMany(ModelLoading.Tables) : Model.Tables.Where(t => t.SourceKind is Xlsx.Model.ModelSourceKind.Worksheet or Xlsx.Model.ModelSourceKind.Query)).Distinct()];
+        var rows = await ModelLoading.Fetch(this, modeled, options, cancel).ConfigureAwait(true);
         cancel.ThrowIfCancellationRequested();
         if (options?.Step is { } step)
             History.Begin(step);
         var results = answers.SelectMany(Refreshing.Apply).ToList();
+        results.AddRange(ModelLoading.Apply(this, modeled, rows));
         if (options?.Which != null)
             return results;
         Recalculate();

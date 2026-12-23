@@ -17,6 +17,19 @@ public sealed partial class TimelineCache
         var tables = PivotTables;
         if (tables.Contains(table))
             return;
+        if (Entry is { } entry)
+        {
+            if (!table.IsOnModel || table.Workbook != Workbook)
+                throw new InvalidOperationException($"The pivot table {table.Name} is not on the data model the filter {Name} is of.");
+            SlicerParts.Whole(Workbook, Part, () => PivotChange.Run(Workbook, [table], null, () =>
+            {
+                var asked = tables.Count > 0 ? tables[0].DateFilter(entry) is { } other ? new XElement(other) : null : Filter(table);
+                SlicerParts.Tie(Workbook, Part, Root, table);
+                table.FilterDates(ModelRenewal.Join(table.Cache, entry)[0], asked);
+                table.Root.SetAttributeValue("minRefreshableVersion", "5");
+            }));
+            return;
+        }
         SlicerParts.CheckTie(Workbook, table, CacheId, Name);
         var field = SlicerSync.IndexOf(table.Cache.Fields, SourceName);
         if (field < 0)
@@ -59,7 +72,12 @@ public sealed partial class TimelineCache
 
     void Untie(IReadOnlyList<PivotTable> tables)
     {
-        var field = SlicerSync.IndexOf(tables[0].Cache.Fields, SourceName);
+        var field = FieldOf(tables[0]);
+        if (Entry is { } entry)
+        {
+            SlicerParts.Release(Workbook, Part, Root, tables, [.. tables.Where(t => t.DateFilter(entry) != null)]);
+            return;
+        }
         var filtered = field < 0 ? [] : tables.Where(t => t.Definition.Fields[field].Axis == PivotAxis.None && t.DateFilter(field) != null).ToList();
         SlicerParts.Release(Workbook, Part, Root, tables, filtered);
     }
@@ -85,7 +103,8 @@ public sealed partial class TimelineCache
     /// <summary>Takes away what the file has of the filter and its timelines; whatever it filters stays as it is.</summary>
     internal void Remove()
     {
-        var cache = PivotCache;
+        // On the data model timelines have a cache of their own.
+        var cache = IsOnModel ? Workbook.PivotCaches.FirstOrDefault(c => c.Identifier == CacheId) : PivotCache;
         foreach (var timeline in Timelines)
             timeline.Take();
         SlicerParts.RemoveCache(Workbook, Part, Name);

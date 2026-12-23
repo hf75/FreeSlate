@@ -30,7 +30,10 @@ sealed class Fetched
 
     public DateTime Time { get; init; }
 
-    public int Rows => Cells?.Rows.Count ?? Lines?.Rows ?? 0;
+    /// <summary>In how many rows an error stands in place of a value.</summary>
+    public int Failing => Cells?.Errors ?? (Table?.Rows as IReadOnlyList<object?[]>)?.Count(r => Array.Exists(r, v => v is SourceError)) ?? 0;
+
+    public int Rows => Cells?.Rows.Count ?? Lines?.Rows ?? (Table?.Rows as IReadOnlyList<object?[]>)?.Count ?? 0;
 }
 
 /// <summary>
@@ -66,6 +69,8 @@ static class Fetching
             foreach (var column in query.LastColumns)
                 before[column.Name] = column.Type;
             table = await book.Queries.Evaluator.Evaluate(book, query.Name, cancel).ConfigureAwait(true);
+            if (!cells)
+                table = new SourceTable(table.Columns, table.Rows.ToList()) { Result = table.Result };
             return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Cells = cells ? SourceCells.Of(table, Grid.Rows, cancel) : null, Before = before, Time = Now(book) };
         }
         catch (Exception e) when (!Cancelled(e, cancel))

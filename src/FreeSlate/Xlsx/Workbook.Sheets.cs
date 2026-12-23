@@ -284,7 +284,8 @@ public sealed partial class Workbook
         // hidden _FilterDatabase stays hidden; Global5, =Global6, is 'Sheet2 (2)'!Global6 for a copy of Sheet2 where
         // Global6 is Sheet2!$B$1).
         var own = Names.Where(n => n.Sheet == sheet).ToList();
-        var touching = Names.Where(n => n.Sheet == null && !ExtendedNames.Is(n.Name) && n.Parts is { } parts && (SheetRewriter.Names(parts, sheet, sheets) || Mentions.Of(parts).Tables)).ToList();
+        // The hidden names by which the data model finds its tables stay alone (measured).
+        var touching = Names.Where(n => n.Sheet == null && !ExtendedNames.Is(n.Name) && !Xlsx.Model.ModelParts.IsPlace(n) && n.Parts is { } parts && (SheetRewriter.Names(parts, sheet, sheets) || Mentions.Of(parts).Tables)).ToList();
         var named = new HashSet<string>(touching.Select(n => n.Name), StringComparer.OrdinalIgnoreCase);
         for (var grown = true; grown;)
         {

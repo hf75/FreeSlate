@@ -16,6 +16,8 @@ static class SlicerSync
     /// <summary>The fields of a table that slicers filter, or timelines, by their places in its cache.</summary>
     public static IReadOnlyCollection<int> Fields(PivotTable table, bool timelines)
     {
+        if (table.IsOnModel)
+            return [];
         var names = timelines
             ? table.Workbook.TimelineCaches.Where(c => c.PivotTables.Contains(table)).Select(c => c.SourceName).ToList()
             : table.Workbook.SlicerCaches.Where(c => !c.OfTable && c.PivotTables.Contains(table)).Select(c => c.SourceName).ToList();
@@ -25,6 +27,11 @@ static class SlicerSync
         var count = table.Definition.Fields.Count;
         return [.. names.Select(name => IndexOf(fields, name)).Where(f => f >= 0 && f < count).Distinct()];
     }
+
+    /// <summary>The hierarchies of the data model slicers filter a table by, or timelines, by their names in MDX: [Products].[Color].</summary>
+    public static List<string> Hierarchies(PivotTable table, bool timelines = false) => None(table.Workbook) ? [] : timelines
+        ? [.. table.Workbook.TimelineCaches.Where(c => c.PivotTables.Contains(table)).Select(c => c.SourceName)]
+        : [.. table.Workbook.SlicerCaches.Where(c => c.IsOlap && c.PivotTables.Contains(table)).Select(c => c.SourceName)];
 
     /// <summary>Whether slicers or timelines filter a table by a field of a name.</summary>
     public static bool Filters(PivotTable table, string field) =>
@@ -130,7 +137,35 @@ static class SlicerSync
         }
         foreach (var cache in book.SlicerCaches.Where(c => !c.OfTable && !c.IsOlap))
             Share(cache.PivotTables, cache.SourceName, (table, field) => table.Picked(field), (a, b) => a == null ? b == null : b != null && a.SetEquals(b), (table, field, picked) => table.Pick(field, picked));
-        foreach (var cache in book.TimelineCaches)
+        foreach (var cache in book.SlicerCaches.Where(c => c.IsOnModel))
+        {
+            var tied = cache.PivotTables;
+            if (tied.Count < 2 || cache.Entry is not { } entry || tied.FirstOrDefault(changed.Contains) is not { } first)
+                continue;
+            var (names, except) = first.Choice(entry);
+            foreach (var table in tied)
+            {
+                if (table == first || table.Choice(entry) is var (own, without) && without == except && own.ToHashSet().SetEquals(names))
+                    continue;
+                keep(table);
+                table.Choose(entry, names.Count > 0 ? ModelRenewal.LevelOf(entry, names[0]) : 1, names, except);
+            }
+        }
+        foreach (var cache in book.TimelineCaches.Where(c => c.IsOnModel))
+        {
+            var tied = cache.PivotTables;
+            if (tied.Count < 2 || cache.Entry is not { } entry || tied.FirstOrDefault(changed.Contains) is not { } first)
+                continue;
+            var wanted = first.DateFilter(entry);
+            foreach (var table in tied)
+            {
+                if (table == first || SameFilter(table.DateFilter(entry), wanted))
+                    continue;
+                keep(table);
+                table.FilterDates(ModelRenewal.Join(table.Cache, entry)[0], wanted == null ? null : new XElement(wanted));
+            }
+        }
+        foreach (var cache in book.TimelineCaches.Where(c => !c.IsOnModel))
             Share(cache.PivotTables, cache.SourceName, (table, field) => table.DateFilter(field), SameFilter, (table, field, filter) => table.FilterDates(field, filter));
 
         void Share<T>(IReadOnlyList<PivotTable> tables, string name, Func<PivotTable, int, T?> what, Func<T?, T?, bool> same, Action<PivotTable, int, T?> give) where T : class
@@ -165,6 +200,8 @@ static class SlicerSync
             return;
         foreach (var cache in book.SlicerCaches.Where(c => !c.OfTable && !c.IsOlap && c.PivotTables.Any(changed.Contains)).ToList())
             cache.Renew();
+        foreach (var cache in book.SlicerCaches.Where(c => c.IsOnModel && c.PivotTables.Any(changed.Contains)).ToList())
+            cache.RenewMembers();
         foreach (var cache in book.TimelineCaches.Where(c => c.PivotTables.Any(changed.Contains)).ToList())
             cache.Renew();
     }

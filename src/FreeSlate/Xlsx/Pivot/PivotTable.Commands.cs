@@ -20,8 +20,8 @@ public sealed partial class PivotTable
     public void PlaceFields(IReadOnlyList<string>? rows, IReadOnlyList<string>? columns = null, IReadOnlyList<string>? filters = null, bool add = false)
     {
         var placed = new[] { (rows, PivotAxis.Row), (columns, PivotAxis.Column), (filters, PivotAxis.Page) }
-            .SelectMany(given => (given.Item1 ?? []).Select(name => (Need(name).Index, given.Item2))).ToList();
-        if (placed.Select(p => p.Index).Distinct().Count() < placed.Count)
+            .SelectMany(given => (given.Item1 ?? []).Select(name => (Entry: IsOnModel ? Meant(name).Entry : null, Index: IsOnModel ? -1 : Need(name).Index, Axis: given.Item2))).ToList();
+        if (placed.Select(p => (p.Entry, p.Index)).Distinct().Count() < placed.Count)
             throw new ArgumentException("A field stands in one place.");
         Change(() =>
         {
@@ -31,8 +31,13 @@ public sealed partial class PivotTable
                 foreach (var index in definition.RowFields.Concat(definition.ColumnFields).Concat(definition.PageFields.Select(p => p.Field)).Where(f => f >= 0).ToList())
                     Place(index, PivotAxis.None);
             }
-            foreach (var (index, axis) in placed)
-                Place(index, axis);
+            foreach (var (entry, index, axis) in placed)
+            {
+                if (entry != null)
+                    PlaceEntry(entry, axis);
+                else
+                    Place(index, axis);
+            }
         });
     }
 

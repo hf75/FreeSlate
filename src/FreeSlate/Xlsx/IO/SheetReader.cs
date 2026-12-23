@@ -265,6 +265,12 @@ static class SheetReader
         // The value's metadata leads to what the cell's own text only stands for: one of the errors older versions do not know, or a rich value.
         if (extra is { ValueMetadata: > 0 } && sheet.Workbook.Metadata.Value(extra.ValueMetadata) is { } rich && cell.Hold(rich))
             extra = extra with { ValueMetadata = 0 };
+        // What stands behind a text or a number a cube function gave belongs to the value and goes with it.
+        else if (extra is { ValueMetadata: > 0 } && sheet.Workbook.Metadata.Cube(extra.ValueMetadata) is { } cube && (cell.Kind == ValueKind.Number || cell.Item is string))
+        {
+            cell.Item = cell.Kind == ValueKind.Number ? cube : cube.Showing((string)cell.Item!);
+            extra = extra with { ValueMetadata = 0 };
+        }
         if (formula != null)
             cell.SetFormula(formula);
         if (extra is { IsEmpty: false })

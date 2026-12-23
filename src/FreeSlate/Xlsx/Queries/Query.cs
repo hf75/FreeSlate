@@ -97,6 +97,7 @@ public sealed partial class Query
             _ = queries.Current;
             foreach (var connection in loading)
                 connection.Follow(old, value);
+            ModelLoading.Follow(Workbook, old, value);
         }
     }
 

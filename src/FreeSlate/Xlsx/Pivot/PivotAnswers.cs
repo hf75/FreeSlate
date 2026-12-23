@@ -22,6 +22,22 @@ abstract class PivotAnswers
 
     /// <summary>The value of a data field where a row and a column of the table meet, as the data field shows it; empty where there is none.</summary>
     public abstract CellValue Value(PivotLayout layout, PivotLayout.Line row, PivotLayout.Line column, int data);
+
+    /// <summary>The value of a data field where two items meet, as it is before it is shown as a share or a difference.</summary>
+    public virtual CellValue Plain(PivotLayout.Node row, PivotLayout.Node column, int data) => default;
+
+    /// <summary>The number format of a cell whose data field has none of its own; null for none.</summary>
+    public virtual int? Format(PivotLayout.Node row, PivotLayout.Node column, int data) => null;
+
+    /// <summary>
+    /// The place among the fields of an axis of the one whose items show inside an item: a member of a hierarchy that is closed has the next
+    /// hierarchy's inside it, not those of its own next level. The number of the fields where nothing shows inside.
+    /// </summary>
+    /// <param name="level">The first place that may be.</param>
+    public virtual int Next(bool rows, PivotLayout.Node around, List<int> fields, int level) => level;
+
+    /// <summary>Whether an item shows nothing inside it though there are fields; null where the definition says so.</summary>
+    public virtual bool? Closed(bool rows, PivotLayout.Node node) => null;
 }
 
 /// <summary>

@@ -8,11 +8,17 @@ sealed partial class PivotLayout
     /// <summary>The value of a data field where two nodes meet, by the data field's own function (no subtotal's).</summary>
     CellValue Plain(Node row, Node column, int d)
     {
+        if (answers != null)
+            return answers.Plain(row, column, d);
         var data = definition.DataFields[d];
         if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
             return Calculated(row, column, data.Field);
         return Combined(row, column, data.Field).Result(data.Function, onlyCounts);
     }
+
+    /// <summary>The value of a data field where two nodes meet, shown as the data field says.</summary>
+    internal CellValue Shown(Node row, Node column, int d) =>
+        definition.DataFields[d].ShowAs == PivotShowAs.Normal ? Plain(row, column, d) : Shown(row, column, d, Plain(row, column, d));
 
     /// <summary>A value shown as the data field says: <paramref name="value"/> is the cell's own.</summary>
     CellValue Shown(Node row, Node column, int d, CellValue value)

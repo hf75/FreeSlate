@@ -14,7 +14,7 @@ public sealed partial class SlicerCache
     /// <see cref="CrossFilter"/> says so. Items the slicers do not show (<see cref="SlicerCrossFilter.Hidden"/>) are among
     /// them; <see cref="Slicer.Items"/> has the others alone.
     /// </summary>
-    public IReadOnlyList<SlicerItem> Items => ItemsOf(IsOlap ? Slicers.FirstOrDefault()?.Level ?? 0 : 0);
+    public IReadOnlyList<SlicerItem> Items => ItemsOf(IsOlap ? Slicers.FirstOrDefault()?.Level ?? 1 : 0);
 
     /// <summary>An item by its caption (letters in either case); null where the filter has none such.</summary>
     public SlicerItem? Item(string caption)

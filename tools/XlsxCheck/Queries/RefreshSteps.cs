@@ -92,7 +92,7 @@ sealed class RefreshSteps : SmallSteps
         Is("through a connection that fills nothing", "2 Data!B2:C3", $"{book.Connections.Count} {range.Table}");
         var pivot = query.Load(LoadPlace.PivotTable(null, "A3", "Report"));
         Is("a pivot table on a sheet of its own", "Sales 2024 (2) 2", $"{pivot.Records!.PivotTables[0].Sheet.Name} {pivot.Records.RecordCount}");
-        Refused<NotSupportedException>("the data model", () => query.Load(LoadPlace.Model));
+        Refused<NotSupportedException>("a connection that is no query into the data model", () => book.Connections.Add("x", ConnectionKind.OleDb, "Provider=x").Load(LoadPlace.Model));
     }
 
     /// <summary>What a query knows of its last load.</summary>

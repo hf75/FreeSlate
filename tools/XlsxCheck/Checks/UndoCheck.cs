@@ -167,6 +167,14 @@ public static class UndoCheck
             if (entry.FullName.EndsWith("sharedStrings.xml", StringComparison.OrdinalIgnoreCase))
                 continue;
             using var stream = entry.Open();
+            // A data model is written with the time, and new tables in it with numbers of their own: what counts is what it says.
+            if (entry.FullName.EndsWith("model/item.data", StringComparison.OrdinalIgnoreCase))
+            {
+                using var model = new MemoryStream();
+                stream.CopyTo(model);
+                parts[entry.FullName] = string.Join('\n', XlsxCheck.Model.ModelFacts.Of(FreeSlate.Xlsx.Model.ModelFile.Read(model.ToArray())));
+                continue;
+            }
             if (!entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) && !entry.FullName.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
             {
                 parts[entry.FullName] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));

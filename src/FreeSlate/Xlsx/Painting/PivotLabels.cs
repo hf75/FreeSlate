@@ -73,7 +73,8 @@ readonly record struct PivotButton(int Before, int Size, int After, int Step)
 /// <list type="bullet">
 /// <item>An item has a button where another field but the values lies inside its own, in the rows and in the columns, unless
 /// the table shows none. In a column of compact labels all of them keep the button's room, and step inwards by more
-/// than an indent, so that a label stands behind the button above it; a table whose steps are wider keeps its indents.</item>
+/// than an indent, so that a label stands behind the button above it; a table whose steps are wider keeps its indents.
+/// A member of a data model's hierarchy has one where others are below it, shown or not.</item>
 /// <item>A table of which a row field has the form of an outline has no gridlines inside.</item>
 /// <item>A field is filtered at its caption, compact ones together at the caption of all; a filter above the table at
 /// what it shows. A table that hides its captions has no such buttons but those of its filters.</item>
@@ -124,6 +125,10 @@ sealed class PivotLabels
     /// <summary>The level of the innermost field but the values: items inside it there are none.</summary>
     static int Innermost(List<int> fields) => fields.FindLastIndex(f => f >= 0);
 
+    /// <summary>Whether an item has a button: something can be inside it.</summary>
+    static bool Opens(PivotFrame frame, List<int> fields, int last, int level, int item) => fields[level] >= 0
+        && (level < last || frame.Field(fields[level]) is { } field && (uint)item < (uint)field.Items.Count && field.Items[item].Children);
+
     static bool Closed(PivotFrame frame, List<int> fields, int level, int item) =>
         frame.Field(fields[level]) is { } field && (uint)item < (uint)field.Items.Count && !field.Items[item].ShowDetail;
 
@@ -133,9 +138,9 @@ sealed class PivotLabels
         var last = Innermost(fields);
         // The columns in which a label has a button.
         var roomy = new HashSet<int>();
-        for (var level = 0; level < last; level++)
+        for (var level = 0; level <= last; level++)
         {
-            if (fields[level] >= 0)
+            if (fields[level] >= 0 && (level < last || frame.Field(fields[level]) is { } field && field.Items.Exists(i => i.Children)))
                 roomy.Add(frame.Places[level]);
         }
         if (roomy.Count == 0)
@@ -153,7 +158,7 @@ sealed class PivotLabels
             {
                 if (line.Item(level) is not (>= 0 and var item) || !roomy.Contains(frame.Places[level]))
                     continue;
-                var button = level < last && fields[level] >= 0;
+                var button = Opens(frame, fields, last, level, item);
                 var compact = frame.Leaders[level] != level || level + 1 < fields.Count && frame.Leaders[level + 1] == frame.Leaders[level];
                 if (button || compact)
                     labels[Grid.Key(frame.Data.Row + i, frame.Body.Column + frame.Places[level])] =
@@ -166,12 +171,12 @@ sealed class PivotLabels
     {
         var fields = frame.Definition.ColumnFields;
         var last = Innermost(fields);
-        for (var i = 0; i < frame.Columns.Length && last > 0; i++)
+        for (var i = 0; i < frame.Columns.Length && last >= 0; i++)
         {
             var line = frame.Columns[i];
-            for (var level = Math.Max(0, line.First); level <= line.Level && level < last; level++)
+            for (var level = Math.Max(0, line.First); level <= line.Level && level <= last; level++)
             {
-                if (line.Item(level) is >= 0 and var item && fields[level] >= 0)
+                if (line.Item(level) is >= 0 and var item && Opens(frame, fields, last, level, item))
                     labels[Grid.Key(frame.LabelRow(level), frame.Data.Column + i)] = new PivotLabel(true, Closed(frame, fields, level, item), -1, frame.Definition.PrintDrill);
             }
         }
@@ -185,7 +190,7 @@ sealed class PivotLabels
             for (var column = whole.Column; column <= whole.LastColumn; column++)
             {
                 if (PivotFrame.Filter(definition, whole, row, column, out var second) is >= 0 and var index && second)
-                    Add(row, column, [definition.PageFields[index].Field], definition.PageFields[index].Item >= 0);
+                    Add(row, column, [definition.PageFields[index].Field], definition.PageFields[index].ShowsOne);
             }
         }
         if (!definition.ShowHeaders)
@@ -220,7 +225,7 @@ sealed class PivotLabels
                 if (frame.Field(index) is not { ShowDropDown: true } field)
                     continue;
                 any = true;
-                filtered |= field.Items.Exists(i => i.Hidden && i.Type == "data") || definition.FilteredFields.Contains(index);
+                filtered |= field.IsPicked || definition.FilteredFields.Contains(index);
             }
             if (any)
                 fields[Grid.Key(row, column)] = filtered;

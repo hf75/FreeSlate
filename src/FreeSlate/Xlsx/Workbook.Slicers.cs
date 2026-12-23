@@ -114,7 +114,7 @@ public sealed partial class Workbook
 
     /// <summary>The entry of a pivot cache no pivot table summarizes, but slicers show, among the workbook's extensions; null where it is none.</summary>
     XElement? KeptCacheEntry(string relationshipId) =>
-        markup.Root!.Child("extLst").Children("ext").Where(e => string.Equals((string?)e.Attribute("uri"), SlicerMarkup.KeptCaches, StringComparison.OrdinalIgnoreCase))
+        markup.Root!.Child("extLst").Children("ext").Where(e => (string?)e.Attribute("uri") is { } uri && (uri.Equals(SlicerMarkup.KeptCaches, StringComparison.OrdinalIgnoreCase) || uri.Equals(SlicerMarkup.KeptTimelineCaches, StringComparison.OrdinalIgnoreCase)))
             .SelectMany(e => e.Descendants()).FirstOrDefault(e => e.Name.LocalName == "pivotCache" && RelationshipId(e) == relationshipId);
 
     /// <summary>
@@ -138,7 +138,7 @@ public sealed partial class Workbook
         else
         {
             RemovePivotCacheEntry(relationship.Id);
-            ChangeExtensions(e => SlicerParts.KeepCache(e, relationship.Id, number));
+            ChangeExtensions(e => SlicerParts.KeepCache(e, relationship.Id, number, cache.IsTimelineData));
         }
     }
 

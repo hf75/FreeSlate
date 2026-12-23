@@ -3,6 +3,7 @@ using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Model;
 
 namespace FreeSlate;
 
@@ -56,6 +57,7 @@ public sealed partial class Workbook
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
         public required FreeSlate.Xlsx.Sharing.SharedState Shared { get; init; }
         public required MacroState Macros { get; init; }
+        public required ModelState Model { get; init; }
 
         /// <summary>What is known of the links to other workbooks beside what their parts say.</summary>
         public Dictionary<string, ExternalBook.Story>? Links { get; init; }
@@ -69,7 +71,7 @@ public sealed partial class Workbook
         public bool Holds(State other)
         {
             if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets)
-                || Shared != other.Shared || !Macros.Same(other.Macros))
+                || Shared != other.Shared || !Macros.Same(other.Macros) || !Model.Same(other.Model))
                 return false;
             foreach (var (sheet, content) in Contents)
             {
@@ -167,6 +169,7 @@ public sealed partial class Workbook
     {
         Keep();
         Settle();
+        var data = TakeModel(before?.Model);
         WriteLinks();
         if (kept == null)
         {
@@ -186,7 +189,7 @@ public sealed partial class Workbook
             Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
-            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared, Macros = TakeMacros(before?.Macros),
+            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared, Macros = TakeMacros(before?.Macros), Model = data,
             Links = links == null ? linkStories : links.Tell(),
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
@@ -283,6 +286,7 @@ public sealed partial class Workbook
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
         shared = state.Shared;
         RestoreMacros(state.Macros, parts.Any(p => string.Equals(p, MacrosPart, StringComparison.OrdinalIgnoreCase)));
+        RestoreModel(state.Model, parts.Any(p => string.Equals(p, ModelParts.PartOf(Package, part), StringComparison.OrdinalIgnoreCase)));
         if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
             ToFront(window.Front);
         Revision++;

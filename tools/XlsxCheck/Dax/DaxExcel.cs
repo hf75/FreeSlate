@@ -196,7 +196,7 @@ public static class DaxExcel
     }
 
     /// <summary>Whether Excel answered with an error; otherwise it is gone, as after DETAILROWS of a measure without such rows.</summary>
-    static bool IsRefused(Exception e)
+    internal static bool IsRefused(Exception e)
     {
         while (e is System.Reflection.TargetInvocationException { InnerException: { } inner })
             e = inner;

@@ -118,6 +118,8 @@ static class SheetWriter
                     cm = (holder ?? sheet.Workbook).Metadata.DynamicArray();
                 if (cell.Rich is { } rich)
                     vm = (holder ?? sheet.Workbook).Metadata.NumberOf(rich);
+                else if (cell.Cube is { } cube)
+                    vm = (holder ?? sheet.Workbook).Metadata.CubeValue(cube);
                 else if (vm == 0 && cell.Kind == ValueKind.Error)
                     vm = (holder ?? sheet.Workbook).Metadata.ErrorValue((CellError)(byte)cell.Number);
                 if (cm != 0)

@@ -99,6 +99,15 @@ public static partial class MakeCheck
             if (fact.StartsWith("bookview firstSheet=", StringComparison.Ordinal))
                 continue;
             var said = selects ? fact : Selection().Replace(fact, "");
+            // Excel gives the hidden names of a model in a file it opened a number, and takes it away the next time.
+            if (block.Given.Count > 0)
+                said = ModelPlace().Replace(said, "$1");
+            // What cube functions show Excel has not fetched yet when it saves a file it made (#N/A stands there); XlsxCheck cube holds the values.
+            if (said.Contains("=CUBE", StringComparison.Ordinal))
+                said = Fetched().Replace(said, "$1 ");
+            // The members chosen of a field Excel lists in an order that is another one from run to run.
+            if (said.Contains("FROM (SELECT ({", StringComparison.Ordinal))
+                said = Chosen().Replace(said, m => $"FROM (SELECT ({{{string.Join(", ", m.Groups[1].Value.Split(", ").Order(StringComparer.Ordinal))}}})");
             // The text a chart of a newer kind keeps beside a cell stays the old one in an Excel without a window; the engine's says what the cell does.
             if (changes && said.StartsWith("newer", StringComparison.Ordinal))
                 said = Beside().Replace(said, "$1");
@@ -125,6 +134,15 @@ public static partial class MakeCheck
 
     [GeneratedRegex("<selection[^>]*/>")]
     private static partial Regex Selection();
+
+    [GeneratedRegex(@"(_xlcn\.WorksheetConnection_\w*[A-Za-z])1\b")]
+    private static partial Regex ModelPlace();
+
+    [GeneratedRegex(@"(=CUBE[^|]*?) -> [^|]*")]
+    private static partial Regex Fetched();
+
+    [GeneratedRegex(@"FROM \(SELECT \(\{([^{}]*)\}\)")]
+    private static partial Regex Chosen();
 
     [GeneratedRegex("(<txData><f[^>]*>[^<]*</f>)(<v>[^<]*</v>|<v/>)")]
     private static partial Regex Beside();
