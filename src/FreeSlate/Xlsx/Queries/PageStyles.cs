@@ -8,8 +8,8 @@ namespace FreeSlate.Xlsx.Queries;
 /// <summary>How a piece of a page looks: its font, and what holds for the line it stands in.</summary>
 readonly record struct PageLook()
 {
-    /// <summary>The size in points: a page's text has 10 where it says nothing (measured).</summary>
-    public double Size { get; init; } = 10;
+    /// <summary>The size in points; null for the one the workbook's cells have.</summary>
+    public double? Size { get; init; }
 
     public string? Font { get; init; }
     public bool Bold { get; init; }
@@ -25,6 +25,9 @@ readonly record struct PageLook()
     public VerticalAlignment Vertical { get; init; } = VerticalAlignment.Center;
 
     public int Indent { get; init; }
+
+    /// <summary>The angle the text is turned by, as a cell's format counts it.</summary>
+    public int Rotation { get; init; }
 
     /// <summary>Whether a line outside of tables is more than text: its cell is aligned as a table's then (measured for headings, lists and paragraphs with an alignment).</summary>
     public bool Placed { get; init; }
@@ -49,7 +52,8 @@ readonly record struct PageFrame(uint? Fill, string? Number, PageEdge? Left, Pag
 /// <summary>
 /// What the elements of a page and its style sheets say of looks, as far as Excel's web queries heed it (measured on pages
 /// made for it, XlsxCheck make 46): the elements for headings, emphasis and fonts, their attributes, and rules of the page
-/// for elements, classes and names. What a rule hides is shown all the same.
+/// for elements, classes and names. What a rule hides is shown all the same. A rule for a class is one for elements that name
+/// this class alone, with nothing around it, and what a page says of its body is passed over (both measured).
 /// </summary>
 sealed class PageStyles
 {
@@ -57,18 +61,34 @@ sealed class PageStyles
     static readonly double[] Sizes = [7.5, 10, 12, 13.5, 18, 24, 36];
 
     /// <summary>
-    /// The font of text whose letters are all as wide. Excel takes the one of its settings for pages, whatever that is on a
-    /// computer; this is what the setting is to begin with.
+    /// Which of the sizes the page's own text has: the second, but the third where it has 12 points. Sizes with a sign count
+    /// from it, and the elements big and small are the next and the one before, whatever stands around them (measured).
     /// </summary>
-    const string Fixed = "Courier New";
+    readonly int own;
+
+    double Big => Sizes[own];
+
+    double Small => Sizes[own - 2];
 
     readonly Dictionary<string, List<(string Property, string Value)>> rules = new(StringComparer.OrdinalIgnoreCase);
 
-    public PageStyles(PageNode page)
+    readonly PageFonts fonts;
+
+    /// <param name="normal">The size of the font of the workbook's cells.</param>
+    public PageStyles(PageNode page, PageFonts fonts, double normal)
     {
+        this.fonts = fonts;
+        Normal = fonts.Size ?? normal;
+        own = fonts.Size == 12 ? 3 : 2;
         foreach (var sheet in Within(page).Where(n => n.Name == "style"))
             Read(string.Concat(sheet.Children.Select(c => c.Text)));
     }
+
+    /// <summary>The size text has that says nothing of it.</summary>
+    double Normal { get; }
+
+    /// <summary>The look of a page's text before anything is said.</summary>
+    public PageLook Plain => new() { Size = fonts.Size };
 
     /// <summary>An element and all it holds, in the order of the page.</summary>
     public static IEnumerable<PageNode> Within(PageNode node)
@@ -171,11 +191,11 @@ sealed class PageStyles
         if (rules.Count > 0)
         {
             Add(element.Name);
-            var classes = element["class"]?.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries) ?? [];
-            foreach (var one in classes)
-                Add("." + one);
-            foreach (var one in classes)
-                Add(element.Name + "." + one);
+            if (element["class"] is { Length: > 0 } named)
+            {
+                Add("." + named);
+                Add(element.Name + "." + named);
+            }
             if (element["id"] is { Length: > 0 } id)
             {
                 Add("#" + id);
@@ -190,16 +210,19 @@ sealed class PageStyles
     /// <summary>The look of what an element holds.</summary>
     public PageLook Look(PageNode element, PageLook around)
     {
+        if (element.Name is "html" or "body")
+            return around;
+        var left = around.Horizontal == HorizontalAlignment.General ? HorizontalAlignment.Left : around.Horizontal;
         var look = element.Name switch
         {
             "b" or "strong" => around with { Bold = true },
             "i" or "em" or "cite" or "dfn" or "var" => around with { Italic = true },
             "u" => around with { Underline = true },
             "s" or "strike" => around with { Strike = true },
-            "big" => around with { Size = Step(around.Size, 1) },
-            "small" => around with { Size = Step(around.Size, -1) },
-            "tt" or "code" or "kbd" or "samp" => around with { Font = Fixed },
-            "pre" or "xmp" => around with { Font = Fixed, Keep = true, Placed = true },
+            "big" => around with { Size = Big },
+            "small" => around with { Size = Small },
+            "tt" or "code" or "kbd" or "samp" => around with { Font = fonts.Fixed, Size = fonts.FixedSize },
+            "pre" or "xmp" => around with { Font = fonts.Fixed, Size = fonts.FixedSize, Keep = true, OneLine = true, Placed = true },
             "sub" => around with { Raised = FontVerticalAlign.Subscript },
             "sup" => around with { Raised = FontVerticalAlign.Superscript },
             "h1" => around with { Size = 24, Bold = true, Placed = true },
@@ -212,13 +235,13 @@ sealed class PageStyles
             "caption" => around with { Horizontal = HorizontalAlignment.Center, OneLine = true },
             "center" => around with { Horizontal = HorizontalAlignment.Center, Placed = true },
             "address" => around with { Italic = true, Placed = true },
-            "ul" or "ol" or "menu" or "dir" or "dd" or "blockquote" => around with { Horizontal = HorizontalAlignment.Left, Indent = around.Indent + 1, Placed = true },
+            "ul" or "ol" or "menu" or "dir" or "dd" or "blockquote" => around with { Horizontal = left, Indent = around.Indent + 1, Placed = true },
             "font" => Font(element, around),
-            // A table begins anew with places, not with fonts.
-            "table" => around with { Horizontal = HorizontalAlignment.General, Vertical = VerticalAlignment.Center, Indent = 0, Placed = false, OneLine = false, Keep = false },
+            // Of what stands around it a table has the name of the font alone (measured).
+            "table" => Plain with { Font = around.Font },
             _ => around,
         };
-        if (element.Name is not ("table" or "img" or "caption") && element["align"] is { } place && Place(place) is { } horizontal)
+        if (element.Name is not ("table" or "img" or "caption") && element["align"] is { } place && Place(place) is { } horizontal and not HorizontalAlignment.Justify)
             look = look with { Horizontal = horizontal, Placed = true };
         if (element["valign"] is { } height && Height(height) is { } vertical)
             look = look with { Vertical = vertical };
@@ -229,12 +252,11 @@ sealed class PageStyles
         return look;
     }
 
-    static PageLook Font(PageNode element, PageLook look)
+    PageLook Font(PageNode element, PageLook look)
     {
         if (element["size"]?.Trim() is { Length: > 0 } size && int.TryParse(size, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
         {
-            // With a sign the size counts from that of the page's text, the second.
-            var step = Math.Clamp(size[0] is '+' or '-' ? 2 + (long)number : number, 1, Sizes.Length);
+            var step = Math.Clamp(size[0] is '+' or '-' ? own + (long)number : number, 1, Sizes.Length);
             look = look with { Size = Sizes[step - 1] };
         }
         if (element["color"] is { } color && Color(color) is { } said)
@@ -244,18 +266,7 @@ sealed class PageStyles
         return look;
     }
 
-    static double Step(double size, int by)
-    {
-        var nearest = 0;
-        for (var i = 1; i < Sizes.Length; i++)
-        {
-            if (Math.Abs(Sizes[i] - size) < Math.Abs(Sizes[nearest] - size))
-                nearest = i;
-        }
-        return Sizes[Math.Clamp(nearest + by, 0, Sizes.Length - 1)];
-    }
-
-    static PageLook Apply(PageLook look, PageLook around, string property, string value, string name)
+    PageLook Apply(PageLook look, PageLook around, string property, string value, string name)
     {
         switch (property)
         {
@@ -266,7 +277,7 @@ sealed class PageStyles
             case "font-style":
                 return look with { Italic = value.ToLowerInvariant() is "italic" or "oblique" };
             case "font-size":
-                return Points(value, around.Size) is { } size ? look with { Size = size } : look;
+                return Points(value, around.Size ?? Normal) is { } size ? look with { Size = size } : look;
             case "font-family":
                 return Family(value) is { } family ? look with { Font = family } : look;
             case "font":
@@ -280,6 +291,15 @@ sealed class PageStyles
                 if (value.Equals("sub", StringComparison.OrdinalIgnoreCase) || value.Equals("super", StringComparison.OrdinalIgnoreCase))
                     return look with { Raised = value.Length == 3 ? FontVerticalAlign.Subscript : FontVerticalAlign.Superscript };
                 return Height(value) is { } vertical ? look with { Vertical = vertical } : look;
+            case "padding" or "padding-left" or "padding-right" or "margin-left" when name is "td" or "th":
+                // Nine pixels are one step of a cell's indent, whichever side they are said of (measured).
+                var sides = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var steps = sides.Length == 0 ? 0 : (int)Math.Min(((Points(sides[^1], around.Size ?? Normal, 0) ?? 0) / 0.75 + 0.01) / 9, 250);
+                return steps == 0 ? look : look with { Indent = steps, Horizontal = look.Horizontal == HorizontalAlignment.General ? HorizontalAlignment.Left : look.Horizontal };
+            case "layout-flow" when value.StartsWith("vertical", StringComparison.OrdinalIgnoreCase):
+                return look with { Rotation = 255 };
+            case "mso-rotate" when int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var angle) && angle is >= -90 and <= 90:
+                return look with { Rotation = angle };
             case "white-space":
                 return value.ToLowerInvariant() switch
                 {
@@ -295,7 +315,7 @@ sealed class PageStyles
     }
 
     /// <summary>A font in one: its style and weight, its size, then its name.</summary>
-    static PageLook Shorthand(PageLook look, PageLook around, string value)
+    PageLook Shorthand(PageLook look, PageLook around, string value)
     {
         look = look with { Bold = false, Italic = false };
         var words = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -306,7 +326,7 @@ sealed class PageStyles
                 look = look with { Italic = true };
             else if (word is "bold" or "bolder" || word is [>= '6' and <= '9', '0', '0'])
                 look = look with { Bold = true };
-            else if (Points(word.Split('/')[0], around.Size) is { } size && word is not [_, '0', '0'])
+            else if (Points(word.Split('/')[0], around.Size ?? Normal) is { } size && word is not [_, '0', '0'])
             {
                 look = look with { Size = size };
                 return Family(string.Join(' ', words.Skip(i + 1))) is { } family ? look with { Font = family } : look;
@@ -317,9 +337,9 @@ sealed class PageStyles
 
     static HorizontalAlignment? Place(string value) => value.Trim().ToLowerInvariant() switch
     {
-        "left" or "start" => HorizontalAlignment.Left,
+        "left" => HorizontalAlignment.Left,
         "center" or "middle" => HorizontalAlignment.Center,
-        "right" or "end" => HorizontalAlignment.Right,
+        "right" => HorizontalAlignment.Right,
         "justify" => HorizontalAlignment.Justify,
         _ => null,
     };
@@ -328,36 +348,40 @@ sealed class PageStyles
     {
         "top" => VerticalAlignment.Top,
         "middle" or "center" => VerticalAlignment.Center,
-        "bottom" or "baseline" => VerticalAlignment.Bottom,
+        "bottom" => VerticalAlignment.Bottom,
         _ => null,
     };
 
-    /// <summary>The first name of a list of fonts; null for one that names a kind of fonts only.</summary>
+    /// <summary>The first name of a list of fonts; for one that names a kind of fonts only the one Excel takes (measured but for fantasy).</summary>
     static string? Family(string value)
     {
         var first = value.Split(',')[0].Trim().Trim('"', '\'').Trim();
         return first.ToLowerInvariant() switch
         {
-            "" or "serif" or "sans-serif" or "cursive" or "fantasy" or "inherit" or "initial" or "system-ui" => null,
-            "monospace" => Fixed,
+            "" or "fantasy" or "inherit" or "initial" or "system-ui" => null,
+            "serif" => "Times New Roman",
+            "sans-serif" => "Arial",
+            "monospace" => "Courier New",
+            "cursive" => "Comic Sans MS",
             _ => first.Length > 31 ? null : first,
         };
     }
 
-    /// <summary>A length in points; em, ex and per cent count from another.</summary>
-    static double? Points(string value, double of)
+    /// <summary>A length in points, or a word for a size (all measured); em, ex and per cent count from another.</summary>
+    double? Points(string value, double of, double least = 1)
     {
         value = value.Trim().ToLowerInvariant();
         switch (value)
         {
-            case "xx-small" or "x-small": return Sizes[0];
-            case "small": return Sizes[1];
-            case "medium": return Sizes[2];
-            case "large": return Sizes[3];
-            case "x-large": return Sizes[4];
-            case "xx-large": return Sizes[5];
-            case "smaller": return Step(of, -1);
-            case "larger": return Step(of, 1);
+            case "xx-small": return 8;
+            case "x-small": return 10;
+            case "small": return 12;
+            case "medium": return 14;
+            case "large": return 18;
+            case "x-large": return 24;
+            case "xx-large": return 36;
+            case "smaller": return Small;
+            case "larger": return Big;
         }
         var end = value.Length;
         while (end > 0 && !char.IsAsciiDigit(value[end - 1]) && value[end - 1] != '.')
@@ -369,7 +393,7 @@ sealed class PageStyles
             "pt" => number, "px" => number * 0.75, "in" => number * 72, "cm" => number * 72 / 2.54, "mm" => number * 72 / 25.4, "pc" => number * 12,
             "em" or "rem" => number * of, "ex" => number * of / 2, "%" => number * of / 100, _ => null,
         };
-        return points is >= 1 and <= 409 ? Math.Round(points.Value * 4, MidpointRounding.AwayFromZero) / 4 : null;
+        return points >= least && points <= 409 ? Math.Round(points.Value * 4, MidpointRounding.AwayFromZero) / 4 : null;
     }
 
     /// <summary>A color as a page names it: #ff0000, #f00, rgb(255, 0, 0), red, and, as in old pages, without the #.</summary>
@@ -403,6 +427,8 @@ sealed class PageStyles
     public PageFrame Frame(PageNode element)
     {
         var frame = new PageFrame { Fill = element["bgcolor"] is { } color ? Color(color) : null };
+        // The lines above, at the right, below and at the left, as style sheets count them.
+        var sides = new Side[4];
         foreach (var (property, value) in Said(element))
         {
             switch (property)
@@ -411,31 +437,55 @@ sealed class PageStyles
                     frame = frame with { Fill = Color(value) ?? frame.Fill };
                     break;
                 case "background":
-                    foreach (var word in value.Contains('(') ? [value] : value.Split(' '))
+                    foreach (var word in Words(value))
                         frame = frame with { Fill = Color(word) ?? frame.Fill };
                     break;
                 case "mso-number-format":
                     frame = frame with { Number = Number(value) };
                     break;
                 case "border":
-                    var all = Edge(value);
-                    frame = frame with { Left = all, Top = all, Right = all, Bottom = all };
-                    break;
-                case "border-left":
-                    frame = frame with { Left = Edge(value) };
+                    Array.Fill(sides, Line(value));
                     break;
                 case "border-top":
-                    frame = frame with { Top = Edge(value) };
+                    sides[0] = Line(value);
                     break;
                 case "border-right":
-                    frame = frame with { Right = Edge(value) };
+                    sides[1] = Line(value);
                     break;
                 case "border-bottom":
-                    frame = frame with { Bottom = Edge(value) };
+                    sides[2] = Line(value);
+                    break;
+                case "border-left":
+                    sides[3] = Line(value);
+                    break;
+                case "border-width" or "border-style" or "border-color":
+                    var words = Words(value.ToLowerInvariant()).ToArray();
+                    for (var i = 0; i < 4 && words.Length > 0; i++)
+                    {
+                        // A side of which nothing is said is as the one across, or as the first.
+                        var word = words[i < words.Length ? i : Math.Max(i - 2, 0) < words.Length ? Math.Max(i - 2, 0) : 0];
+                        if (property == "border-style")
+                            sides[i].Style = word;
+                        else if (property == "border-color")
+                            sides[i].Color = Color(word) ?? 0;
+                        else
+                            sides[i].Width = Thickness(word);
+                    }
                     break;
             }
         }
-        return frame;
+        return frame with { Top = Edge(sides[0]), Right = Edge(sides[1]), Bottom = Edge(sides[2]), Left = Edge(sides[3]) };
+    }
+
+    /// <summary>What a style sheet says of a line; one it says nothing of has no style.</summary>
+    struct Side
+    {
+        public string? Style;
+
+        /// <summary>The width in points; that of 1px where nothing is said (measured for a style alone).</summary>
+        public double? Width;
+
+        public uint Color;
     }
 
     /// <summary>The line of a table's attribute border: 1 is thin, 2 medium, more thick (measured).</summary>
@@ -449,40 +499,52 @@ sealed class PageStyles
         return width == 0 ? null : new PageEdge(width switch { 1 => BorderStyle.Thin, 2 => BorderStyle.Medium, _ => BorderStyle.Thick }, color);
     }
 
-    /// <summary>
-    /// A line of a style sheet: 1px is of medium width and 2px thick (measured), half a point, as Excel's own pages have it, thin.
-    /// None for a side without one.
-    /// </summary>
-    static PageEdge? Edge(string value)
+    static Side Line(string value)
     {
-        var (width, style, color) = (2.25, "none", 0u);
+        var side = new Side { Style = "none" };
         foreach (var word in Words(value.ToLowerInvariant()))
         {
             if (word is "none" or "hidden" or "solid" or "dotted" or "dashed" or "double" or "groove" or "ridge" or "inset" or "outset")
-                style = word;
-            else if (word is "thin" or "medium" or "thick")
-                width = word switch { "thin" => 0.75, "medium" => 2.25, _ => 3.75 };
-            else if (word == "0")
-                width = 0;
-            else if (Width(word) is { } points)
-                width = points;
+                side.Style = word;
+            else if (Thickness(word) is { } width)
+                side.Width = width;
             else if (Color(word) is { } said)
-                color = said;
+                side.Color = said;
         }
-        if (style is "none" or "hidden" || width <= 0)
+        return side;
+    }
+
+    /// <summary>
+    /// A line of a style sheet: 1px is of medium width and 2px thick (measured), half a point, as Excel's own pages have it, thin.
+    /// Null for a side of which nothing is said, no line for one that is to have none.
+    /// </summary>
+    static PageEdge? Edge(Side side)
+    {
+        if (side.Style == null)
+            return null;
+        var width = side.Width ?? 0.75;
+        if (side.Style is "none" or "hidden" || width <= 0)
             return new PageEdge(BorderStyle.None, 0);
         var (thin, medium) = (width <= 0.5, width <= 1);
-        return new PageEdge(style switch
+        return new PageEdge(side.Style switch
         {
             "double" => BorderStyle.Double,
             "dotted" => thin ? BorderStyle.Hair : BorderStyle.Dotted,
             "dashed" => thin ? BorderStyle.Dashed : BorderStyle.MediumDashed,
             _ => thin ? BorderStyle.Thin : medium ? BorderStyle.Medium : BorderStyle.Thick,
-        }, color);
+        }, side.Color);
     }
 
-    static double? Width(string word)
+    /// <summary>The width of a line in points; null for a word that is none.</summary>
+    static double? Thickness(string word)
     {
+        switch (word)
+        {
+            case "0": return 0;
+            case "thin": return 0.75;
+            case "medium": return 2.25;
+            case "thick": return 3.75;
+        }
         var unit = word.Length > 2 ? word[^2..] : "";
         return unit is "px" or "pt" && double.TryParse(word.AsSpan(0, word.Length - 2), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? unit == "px" ? number * 0.75 : number : null;
     }

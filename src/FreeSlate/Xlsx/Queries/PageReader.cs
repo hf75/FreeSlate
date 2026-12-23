@@ -29,6 +29,27 @@ sealed class PageNode
 }
 
 /// <summary>
+/// The fonts a page has by the set of its characters, as Excel's settings for pages have them to begin with (asked; the
+/// settings are the user's and stand in no file): the size of its text, null for that of the workbook's cells, which pages in
+/// the sets of the west, the east of Europe and Greece have in spite of the setting (measured), and the font of text whose
+/// letters are all as wide, with its size.
+/// </summary>
+readonly record struct PageFonts(double? Size, string Fixed, double FixedSize)
+{
+    public static PageFonts Of(string set) => set switch
+    {
+        "utf-8" or "utf8" or "utf-16" or "unicode" => new(10, "Arial Unicode MS", 10),
+        "gb2312" or "gbk" or "gb18030" or "x-gbk" or "hz-gb-2312" => new(12, "SimSun", 12),
+        "big5" or "big5-hkscs" => new(12, "MingLiU", 12),
+        "shift_jis" or "shift-jis" or "x-sjis" or "sjis" or "windows-31j" or "euc-jp" or "iso-2022-jp" => new(11, "MS Gothic", 11),
+        "euc-kr" or "ks_c_5601-1987" or "ks_c_5601" or "iso-2022-kr" => new(11, "DotumChe", 11),
+        "iso-8859-15" => new(null, "Arial Unicode MS", 10),
+        "windows-874" or "tis-620" or "iso-8859-11" => new(null, "Tahoma", 10),
+        _ => new(null, "Courier New", 10),
+    };
+}
+
+/// <summary>
 /// Reads the text of a web page into its elements. Pages are written by hand and by bad programs: an element whose end nobody
 /// wrote ends where one begins that cannot stand in it (a cell at the next cell, a paragraph at the next block), an end
 /// without a beginning counts for nothing, and nothing ends a cell but its row and its table.
@@ -287,9 +308,10 @@ static class PageReader
     /// The text of a page. The marks at its beginning count, then the set it names itself. A page that names none is read by
     /// the code page 1252, unless its bytes are such as only UTF-8 has: what a server says of them is not known here.
     /// </summary>
-    public static string Decode(byte[] bytes)
+    public static string Decode(byte[] bytes, out PageFonts fonts)
     {
         var from = bytes.AsSpan();
+        fonts = PageFonts.Of("utf-8");
         if (from.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]))
             return Encoding.UTF8.GetString(from[3..]);
         if (from.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xFE]))
@@ -304,6 +326,7 @@ static class PageReader
             var length = rest.IndexOfAny(" \"'>;/");
             set = (length < 0 ? rest : rest[..length]).ToString().ToLowerInvariant();
         }
+        fonts = PageFonts.Of(set);
         if (set is "utf-8" or "utf8" || set.Length == 0 && Encoded(from))
             return Encoding.UTF8.GetString(from);
         // What calls itself Latin 1 is the code page 1252 in all browsers.

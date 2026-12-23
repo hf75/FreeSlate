@@ -98,7 +98,7 @@ static class Fetching
             {
                 if (await source.Fetch(request, cancel).ConfigureAwait(true) is not { } bytes)
                     continue;
-                RangeSource lines = text != null ? TextImport.Read(bytes, text, cancel) : WebImport.Read(bytes, web!, cancel);
+                RangeSource lines = text != null ? TextImport.Read(bytes, text, cancel) : WebImport.Read(bytes, web!, book.Styles.DefaultFont.Size, cancel);
                 return new Fetched { Workbook = book, Connection = connection, Lines = lines, Time = Now(book) };
             }
         }

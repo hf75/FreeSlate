@@ -49,6 +49,9 @@ sealed class PageLine(PageLook look)
     public string Text => string.Concat(Runs.Select(r => r.Text)).Replace('\u00A0', ' ');
 }
 
+/// <summary>How a row of a cell, or an empty one of the page, looks: nothing is said without a look, and its font may be none of the row's.</summary>
+readonly record struct PageRow(PageLook? Look, bool Font);
+
 /// <summary>The cells of the sheet a cell of a table takes, with what is said of all of them.</summary>
 sealed class PageBox
 {
@@ -57,16 +60,21 @@ sealed class PageBox
     public int Rows { get; init; }
     public int Columns { get; init; }
 
-    /// <summary>The look of the cell; null for a place of the table no cell stands at.</summary>
-    public PageLook? Look { get; init; }
+    /// <summary>How its first rows look, as many as it holds lines; those of tables in it have looks of their own.</summary>
+    public PageRow[] Looks { get; init; } = [];
+
+    /// <summary>How the rows below look; nothing for a place of the table no cell stands at.</summary>
+    public PageRow Rest { get; init; }
 
     public PageFrame Frame { get; init; }
 
     /// <summary>Whether the cells are one: they hold a line at most.</summary>
     public bool Joined { get; init; }
 
-    /// <summary>Whether a table stands in it, whose cells have looks of their own: this one's lines are around them all the same (measured).</summary>
-    public bool Holds { get; init; }
+    /// <summary>Whether it is the title of a table.</summary>
+    public bool Caption { get; init; }
+
+    public PageRow Look(int row) => row < Looks.Length ? Looks[row] : Rest;
 
     /// <summary>What the page says the cell holds in place of its text: a number (num), a text (str) or a formula (fmla), as Excel writes its own pages.</summary>
     public (string Kind, string Value)? Said { get; init; }
@@ -77,11 +85,14 @@ sealed class PageBox
 /// for it, XlsxCheck make 46):
 /// - Each line of text is a cell of the first column. A block begins a line and ends one; around paragraphs, headings, lists,
 ///   quotations and prepared text stands an empty row, one between two of them; a line across the page is a row with an
-///   empty one below; a table stands right below what comes before it.
+///   empty one below; a table stands right below what comes before it. Such a row has the places of what the block stands in,
+///   that before a list those of the list.
 /// - A table's columns and rows are as many of the sheet's as the most its cells need: a line break makes a row, a table within
 ///   a cell spreads over the columns, the first of the cell's own columns being the wider ones. The other cells take
 ///   all those columns and rows.
-/// - Lists keep the empty row below them within a table's cell, where paragraphs do not.
+/// - Within a table's cell paragraphs have no empty row behind them; the other blocks have, even at its end. Rows line breaks
+///   make and those behind a block look as the text that follows, bold where that is. The rows below what a cell holds look
+///   as its last line, and as the cell without a font where the last thing was a block. A cell with a line at most is one.
 /// - Items of ordered lists have their number before them. Pictures are the text that stands for them, fields are nothing.
 /// </summary>
 sealed class PageLayout
@@ -98,14 +109,17 @@ sealed class PageLayout
 
     public List<PageBox> Boxes { get; } = [];
 
+    /// <summary>The empty rows of the page outside of tables that have places: those in lists, and in what is centered.</summary>
+    public List<(int Row, PageLook Look)> Gaps { get; } = [];
+
     public int Rows { get; private set; }
 
     public int Columns { get; private set; } = 1;
 
     /// <param name="split">Whether the lines of prepared text are taken apart at tabs, and whether several count as one.</param>
-    PageLayout(PageNode page, string address, bool split, bool joined, CancellationToken cancel)
+    PageLayout(PageNode page, string address, bool split, bool joined, PageStyles styles, CancellationToken cancel)
     {
-        (styles, this.split, this.joined, this.cancel) = (new PageStyles(page), split, joined, cancel);
+        (this.styles, this.split, this.joined, this.cancel) = (styles, split, joined, cancel);
         Uri.TryCreate(address, UriKind.Absolute, out this.address);
         // The place from which the page counts its links may be another than its own.
         if (PageStyles.Within(page).FirstOrDefault(n => n.Name == "base" && n["href"] != null) is { } from && Uri.TryCreate(this.address, from["href"], out var based))
@@ -113,21 +127,21 @@ sealed class PageLayout
     }
 
     /// <summary>Lays out a whole page.</summary>
-    public static PageLayout Of(PageNode page, WebSettings settings, CancellationToken cancel)
+    public static PageLayout Of(PageNode page, PageStyles styles, WebSettings settings, CancellationToken cancel)
     {
-        var layout = new PageLayout(page, settings.Address, settings.SplitPreformatted, settings.Joined, cancel);
+        var layout = new PageLayout(page, settings.Address, settings.SplitPreformatted, settings.Joined, styles, cancel);
         var flow = new Flow(layout);
         if (settings.TablesOnly)
         {
             foreach (var node in Chosen(page, settings.Tables))
             {
-                flow.Space();
+                flow.Part();
                 flow.Add(node, layout.Around(node));
                 flow.End();
             }
         }
         else
-            flow.Add(page, new PageLook());
+            flow.Add(page, styles.Plain);
         flow.End();
         layout.Rows = flow.Rows;
         layout.Columns = Math.Max(flow.Columns, 1);
@@ -137,7 +151,7 @@ sealed class PageLayout
 
     /// <summary>
     /// The tables a query takes, in the order of the page: all that lie in no other, or those named. Prepared text counts
-    /// as a table; tables within others have numbers of their own (measured).
+    /// as a table but has no name; tables within others have numbers of their own (measured).
     /// </summary>
     static IEnumerable<PageNode> Chosen(PageNode page, IReadOnlyList<string> names)
     {
@@ -145,7 +159,8 @@ sealed class PageLayout
         foreach (var node in PageStyles.Within(page).Where(n => n.Name is "table" or "pre"))
         {
             number++;
-            if (names.Count == 0 ? !Inside(node) : names.Any(n => int.TryParse(n, NumberStyles.None, CultureInfo.InvariantCulture, out var at) ? at == number : string.Equals(n, node["id"] ?? node["name"], StringComparison.OrdinalIgnoreCase)))
+            var named = node.Name == "table" ? node["id"] ?? node["name"] : null;
+            if (names.Count == 0 ? !Inside(node) : names.Any(n => int.TryParse(n, NumberStyles.None, CultureInfo.InvariantCulture, out var at) ? at == number : string.Equals(n, named, StringComparison.OrdinalIgnoreCase)))
                 yield return node;
         }
     }
@@ -166,7 +181,7 @@ sealed class PageLayout
         var above = new Stack<PageNode>();
         for (var around = node.Parent; around != null; around = around.Parent)
             above.Push(around);
-        return above.Aggregate(new PageLook(), (look, one) => styles.Look(one, look));
+        return above.Aggregate(styles.Plain, (look, one) => styles.Look(one, look));
     }
 
     // ---------------------------------------------------------------- places
@@ -184,6 +199,8 @@ sealed class PageLayout
             }
             if (piece.Table is { } table)
                 Place(table, row, column);
+            else if (box == null && piece is { Cells: null, Row.Look: { Placed: true } look })
+                Gaps.Add((row, look));
             row += piece.Rows;
         }
     }
@@ -194,12 +211,14 @@ sealed class PageLayout
         foreach (var cell in table.Cells)
         {
             var (top, left) = (row + rows[cell.Row], column + columns[cell.Column]);
-            var holds = cell.Flow?.Pieces.Exists(p => p.Table != null) == true;
-            var single = !holds && cell.Flow is not { Pieces: { Count: > 1 } or [{ Cells.Count: > 1 }] };
+            // The first piece may be a line, all others are nothing but empty rows.
+            var single = cell.Flow?.Pieces is not { } pieces || !pieces.Exists(p => p.Table != null || p.Ruled || p.Cells?.Count > 1) && pieces.FindLastIndex(p => p.Cells != null) <= 0;
+            var line = single && cell.Flow?.Pieces[0].Cells is [var only] ? only : null;
             var box = new PageBox
             {
                 Row = top, Column = left, Rows = rows[cell.Row + cell.Rows] - rows[cell.Row], Columns = columns[cell.Column + cell.Columns] - columns[cell.Column],
-                Look = cell.Look, Frame = Framed(table, cell), Joined = single, Holds = holds, Said = single ? cell.Said : null,
+                Looks = single ? [] : cell.Flow!.Looks(), Rest = line != null ? new PageRow(line.Look, true) : single ? new PageRow(cell.Look, false) : cell.Flow!.Rest,
+                Frame = Framed(table, cell), Joined = single, Caption = cell.Caption, Said = single ? cell.Said : null,
             };
             Boxes.Add(box);
             if (cell.Flow != null)
@@ -244,8 +263,16 @@ sealed class PageLayout
         public List<PageLine>? Cells;
         public Table? Table;
 
+        /// <summary>How an empty row looks; said by what comes next as long as it is open.</summary>
+        public PageRow Row;
+
+        public bool Open;
+
         /// <summary>Whether it is an empty row a line break made, which serves as the one before a paragraph too.</summary>
         public bool Broken;
+
+        /// <summary>Whether it is a line across the page, of which nothing is seen.</summary>
+        public bool Ruled;
 
         public int Rows => Table?.Rows ?? 1;
 
@@ -276,8 +303,8 @@ sealed class PageLayout
         public int Rows, Columns;
     }
 
-    /// <summary>The lines and tables one below the other that a page, or a cell of a table, holds.</summary>
-    sealed class Flow(PageLayout layout, bool cell = false)
+    /// <summary>The lines and tables one below the other that a page holds, or a cell of a table that looks so.</summary>
+    sealed class Flow(PageLayout layout, PageLook? cell = null)
     {
         public List<Piece> Pieces { get; } = [];
 
@@ -285,10 +312,24 @@ sealed class PageLayout
 
         public int Columns { get; private set; }
 
-        PageLine? line;
+        /// <summary>How the rows of a cell look below all it holds.</summary>
+        public PageRow Rest { get; private set; }
 
-        /// <summary>Whether an empty row is wanted before what comes next, and whether a list wanted it.</summary>
-        bool space, listed;
+        PageLine? line, last;
+
+        /// <summary>Whether an empty row is wanted before what comes next.</summary>
+        bool space;
+
+        /// <summary>What that row looks as where the beginning of a block wants it, or, outside of tables, the end of one; null where the text that follows says it.</summary>
+        PageLook? before;
+
+        /// <summary>Whether the last thing was a block, and whether that has an empty row below it at the end of a cell too.</summary>
+        bool ended, below;
+
+        /// <summary>Whether a block has begun, before which the line breaks at the beginning of a cell count for nothing, and how many there were.</summary>
+        bool begun;
+
+        int breaks;
 
         /// <summary>The number of an item of a list, which stands before its text.</summary>
         string? mark;
@@ -304,11 +345,22 @@ sealed class PageLayout
                 throw new InvalidOperationException("The page has more rows than a sheet.");
         }
 
-        void Settle()
+        /// <summary>
+        /// Puts the empty row that is wanted, and says of all that wait for it how they look: as the text that comes now, or, where
+        /// a block does, as what that stands in, without a font. Outside of cells they never have a font.
+        /// </summary>
+        void Settle(PageLook around, bool text)
         {
             if (space && Pieces.Count > 0 && !Pieces[^1].Broken)
-                Put(new Piece());
-            (space, listed) = (false, false);
+                Put(new Piece { Open = true });
+            Say(new PageRow(before ?? around, text && before == null && cell != null));
+            (space, before, ended, below) = (false, null, false, false);
+        }
+
+        void Say(PageRow look)
+        {
+            for (var i = Pieces.Count - 1; i >= 0 && Pieces[i].Open; i--)
+                (Pieces[i].Row, Pieces[i].Open) = (look, false);
         }
 
         /// <summary>Ends the line that is written.</summary>
@@ -316,31 +368,53 @@ sealed class PageLayout
         {
             if (line == null)
                 return;
-            if (line.Loose && line.Runs[^1].Text is var last)
+            if (line.Loose && line.Runs[^1].Text is var text)
             {
-                last.Length--;
-                if (last.Length == 0 && line.Runs.Count > 1)
+                text.Length--;
+                if (text.Length == 0 && line.Runs.Count > 1)
                     line.Runs.RemoveAt(line.Runs.Count - 1);
             }
             Put(new Piece { Cells = layout.split && line.Prepared ? layout.Split(line) : [line] });
-            line = null;
+            (last, line) = (line, null);
         }
 
-        /// <summary>Has an empty row stand before what comes next.</summary>
-        public void Space()
+        /// <summary>Has an empty row stand between what there is and what comes next.</summary>
+        public void Part()
         {
             Close();
             space = true;
         }
 
+        /// <summary>Begins a block with an empty row before it, which has the places of what is given.</summary>
+        void Begin(PageLook around)
+        {
+            Close();
+            (space, before, begun) = (true, around, true);
+        }
+
+        /// <summary>Ends a block, with an empty row behind it in cells too or not.</summary>
+        void Finish(PageLook around, bool always)
+        {
+            Close();
+            (space, before, ended, below) = (space || always || cell == null, cell == null ? around : null, true, below || always);
+        }
+
         public void End()
         {
             Close();
-            if (cell && listed && Pieces.Count > 0)
-                Put(new Piece());
-            (space, listed) = (false, false);
+            if (cell is not { } place)
+                return;
+            Rest = ended || last == null ? new PageRow(place, false) : new PageRow(last.Look, true);
+            Say(Rest);
+            // Line breaks alone are rows all the same.
+            for (var i = Pieces.Count == 0 ? breaks : below ? 1 : 0; i > 0; i--)
+                Put(new Piece { Row = new PageRow(place, false) });
         }
 
+        /// <summary>
+        /// A line break ends the line that is written and is a row where there is none. In a cell (measured) one right behind
+        /// a paragraph ends just that, and those at the beginning are nothing where a text follows.
+        /// </summary>
         void Break()
         {
             if (line != null)
@@ -348,15 +422,41 @@ sealed class PageLayout
                 Close();
                 return;
             }
-            Settle();
-            Put(new Piece { Broken = true });
+            if (cell != null && Pieces.Count == 0 && !begun)
+            {
+                breaks++;
+                return;
+            }
+            if (cell != null && ended && !space)
+            {
+                ended = false;
+                return;
+            }
+            if (space && Pieces.Count > 0 && !Pieces[^1].Broken)
+                Put(new Piece { Open = true });
+            (space, ended, below) = (false, false, false);
+            Put(new Piece { Broken = true, Open = true });
+        }
+
+        /// <summary>How the rows of a cell look, those of tables excepted.</summary>
+        public PageRow[] Looks()
+        {
+            var made = new PageRow[Rows];
+            var row = 0;
+            foreach (var piece in Pieces)
+            {
+                if (piece.Table == null)
+                    made[row] = piece.Cells is [var one, ..] ? new PageRow(one.Look, true) : piece.Row;
+                row += piece.Rows;
+            }
+            return made;
         }
 
         PageLine Line(PageLook look, bool prepared = false)
         {
             if (line != null)
                 return line;
-            Settle();
+            Settle(look, text: true);
             line = new PageLine(look) { Prepared = prepared };
             if (mark != null)
                 line.Append(mark, look);
@@ -427,7 +527,8 @@ sealed class PageLayout
                     Write(node.Text, around);
                 return;
             }
-            var look = layout.styles.Look(node, around);
+            // A table in a cell has not even the font of that.
+            var look = layout.styles.Look(node, node.Name == "table" && cell != null ? around with { Font = null } : around);
             switch (node.Name)
             {
                 case "head" or "script" or "style" or "title" or "template" or "noscript" or "noembed" or "noframes" or "select" or "datalist" or "svg" or "math" or "audio" or "video" or "canvas" or "iframe":
@@ -437,9 +538,9 @@ sealed class PageLayout
                     return;
                 case "hr":
                     Close();
-                    Settle();
-                    Put(new Piece());
-                    space = true;
+                    Settle(around, text: false);
+                    Put(new Piece { Ruled = true });
+                    (space, ended, below, begun) = (true, true, true, true);
                     return;
                 case "img":
                     if (node["alt"] is { Length: > 0 } shown)
@@ -448,35 +549,38 @@ sealed class PageLayout
                 case "table":
                     var table = layout.Read(node, look, around);
                     Close();
-                    Settle();
+                    before = null;
+                    Settle(around, text: false);
                     if (table != null)
                         Put(new Piece { Table = table });
+                    (ended, begun) = (true, true);
                     return;
                 case "a" when node["href"] is { Length: > 0 } target && node.Children.Count > 0:
-                    var before = Pieces.Count;
+                    var count = Pieces.Count;
                     Children(node, look);
-                    if ((line ?? (Pieces.Count > before ? Pieces[^1].Cells?[^1] : null)) is { } linked)
+                    if ((line ?? (Pieces.Count > count ? Pieces[^1].Cells?[^1] : null)) is { } linked)
                     {
                         linked.Links++;
                         linked.Link = target;
                     }
                     return;
                 case "p" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "blockquote" or "pre" or "xmp":
-                    Space();
+                    Begin(around);
                     Children(node, look);
-                    Space();
+                    Finish(around, always: node.Name != "p");
                     return;
                 case "ul" or "ol" or "menu" or "dir" or "dl":
                     if (lists == 0)
-                        Space();
+                        Begin(node.Name == "dl" ? around : look);
                     else
                         Close();
                     lists++;
                     List(node, look);
                     lists--;
-                    Close();
                     if (lists == 0)
-                        (space, listed) = (true, true);
+                        Finish(around, always: true);
+                    else
+                        Close();
                     return;
                 case "address" or "article" or "aside" or "center" or "dd" or "details" or "div" or "dt" or "fieldset" or "figcaption" or "figure" or "footer" or "form" or "header" or "legend" or "li"
                     or "main" or "nav" or "section" or "summary":
@@ -586,7 +690,7 @@ sealed class PageLayout
                     break;
                 var cellLook = styles.Look(one, lineLook);
                 var own = styles.Frame(one);
-                var flow = new Flow(this, cell: true);
+                var flow = new Flow(this, cellLook);
                 foreach (var child in one.Children)
                     flow.Add(child, cellLook);
                 flow.End();
@@ -612,7 +716,7 @@ sealed class PageLayout
             row++;
             columns = Math.Max(columns, 1);
             var captionLook = styles.Look(caption, look);
-            var flow = new Flow(this, cell: true);
+            var flow = new Flow(this, captionLook);
             foreach (var child in caption.Children)
                 flow.Add(child, captionLook);
             flow.End();
@@ -637,27 +741,15 @@ sealed class PageLayout
         return table;
     }
 
-    /// <summary>Gives columns or rows the room their cells need: first the cells of one alone, then what others lack, from the first of their own on.</summary>
+    /// <summary>
+    /// Gives columns or rows the room their cells need: first the cells of one alone; of one over several the first gets what the
+    /// cell needs beyond one for each of the others, however many those take themselves (measured: 8 lines over rows of 1, 2 and 1
+    /// lines make rows of 6, 2 and 1).
+    /// </summary>
     static void Widen(int[] sizes, IEnumerable<(int At, int Count, int Needed)> cells)
     {
-        var wide = new List<(int At, int Count, int Needed)>();
-        foreach (var one in cells)
-        {
-            if (one.Count == 1)
-                sizes[one.At] = Math.Max(sizes[one.At], one.Needed);
-            else if (one.Needed > one.Count)
-                wide.Add(one);
-        }
-        foreach (var (at, count, needed) in wide)
-        {
-            var lacks = needed - sizes.AsSpan(at, count).ToArray().Sum();
-            for (var i = 0; i < count && lacks > 0; i++)
-            {
-                var more = (lacks + count - i - 1) / (count - i);
-                sizes[at + i] += more;
-                lacks -= more;
-            }
-        }
+        foreach (var (at, count, needed) in cells)
+            sizes[at] = Math.Max(sizes[at], needed - (count - 1));
     }
 
     /// <summary>The places of a table up to which those without a cell are looked for.</summary>

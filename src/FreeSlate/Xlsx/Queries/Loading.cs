@@ -90,8 +90,6 @@ static class Loading
                 break;
             case LoadPlace.Kinds.Range:
                 filled = book.QueryTableParts.Add(sheet.Part!, QueryTables.FreeName(sheet), connection, headers: true, pane: false);
-                if (connection.Web is { Formats: not WebFormats.None })
-                    filled.KeepFormats = false;
                 place.Settings?.Invoke(filled);
                 cut = Refreshing.Put(filled, fetched, place.Cell);
                 Refreshing.Told(fetched, filled, cut);
