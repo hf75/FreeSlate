@@ -142,7 +142,19 @@ public static class MakeExcel
         dynamic book = excel.Open(path);
         try
         {
-            book.SaveAs(Filename: saved, FileFormat: 51, AddToMru: false);
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    book.SaveAs(Filename: saved, FileFormat: 51, AddToMru: false);
+                    break;
+                }
+                catch (COMException e) when (e.HResult == unchecked((int)0x800AC472) && attempt < 50)
+                {
+                    // Excel still refreshes what the file asks for on opening, and takes no orders meanwhile.
+                    Thread.Sleep(200);
+                }
+            }
         }
         finally
         {

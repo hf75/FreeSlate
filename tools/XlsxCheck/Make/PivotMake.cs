@@ -71,6 +71,8 @@ sealed class PivotMake : MakeWords
     /// <summary>The scripts p1, p2 and so on: some of the words others have too, and mean something of their own by them.</summary>
     public override string Scripts => "p";
 
+    public override bool Several(MakeLine line) => line.Op is "pivot" or "pivot-scope";
+
     public override bool Engine(Workbook book, Worksheet sheet, MakeLine line)
     {
         var made = last is { } known && ReferenceEquals(known.Book, book);

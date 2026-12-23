@@ -36,7 +36,7 @@ public static class UndoCheck
         {
             var bytes = edit.Bytes();
             // All edits of a workbook one after the other, as far as they still can be made.
-            var steps = edit.Ops.Where(o => o.Kind != "sheet").Select(o => (o.ToString().Replace('\t', ' '), (Action<Workbook>)(book => EditedCheck.Apply(book, o)))).ToList();
+            var steps = edit.Ops.Where(o => o.Kind != "sheet").Select(o => (o.ToString().Replace('\t', ' '), (Action<Workbook>)(book => EditedCheck.Apply(book, o)), false)).ToList();
             foreach (var touched in (bool[])[false, true])
                 Play(edit.Name + (touched ? " (all sheets read)" : ""), () => Workbook.Open(bytes), steps, touched, tally);
         }
@@ -44,7 +44,7 @@ public static class UndoCheck
         {
             foreach (var block in MakeBlock.Read(script))
             {
-                var steps = new List<(string, Action<Workbook>)>();
+                var steps = new List<(string, Action<Workbook>, bool)>();
                 var name = block.Sheets[0];
                 foreach (var line in block.Lines)
                 {
@@ -53,7 +53,7 @@ public static class UndoCheck
                     else
                     {
                         var on = name;
-                        steps.Add((line.Source, book => MakeEngine.Apply(book, book.Sheet(on) ?? throw new InvalidOperationException("no sheet " + on), line)));
+                        steps.Add((line.Source, book => MakeEngine.Apply(book, book.Sheet(on) ?? throw new InvalidOperationException("no sheet " + on), line), Extensions.WordsOf(line).Any(w => w.Several(line))));
                     }
                 }
                 Play($"{Path.GetFileNameWithoutExtension(script)}/{block.Name}", () => Workbook.Create([.. block.Sheets]), steps, false, tally);
@@ -62,7 +62,8 @@ public static class UndoCheck
         foreach (var script in PivotScript.All(filters))
         {
             PivotCheck.ApiPlayer? player = null;
-            var steps = script.Steps.Select(s => ($"{s.Verb} {string.Join(' ', s.Args)}", (Action<Workbook>)(book => (player ??= new PivotCheck.ApiPlayer(book)).Do(s)))).ToList();
+            // Where the values stand is two calls, the first of which was taken.
+            var steps = script.Steps.Select(s => ($"{s.Verb} {string.Join(' ', s.Args)}", (Action<Workbook>)(book => (player ??= new PivotCheck.ApiPlayer(book)).Do(s)), s.Verb == "datapos")).ToList();
             Play(script.Name, () =>
             {
                 player = null;
@@ -75,7 +76,8 @@ public static class UndoCheck
         return tally.Failed == 0 ? 0 : 1;
     }
 
-    static void Play(string name, Func<Workbook> open, List<(string Name, Action<Workbook> Do)> steps, bool touched, Tally tally)
+    /// <param name="steps">The steps, and whether one is several calls: refused, it may have changed something nevertheless.</param>
+    static void Play(string name, Func<Workbook> open, List<(string Name, Action<Workbook> Do, bool Several)> steps, bool touched, Tally tally)
     {
         tally.Books++;
         try
@@ -85,6 +87,7 @@ public static class UndoCheck
             var asked = new DateTime(2026, 12, 1, 10, 30, 0);
             book.Clock = () => asked;
             book.Calculator.Pinned = true;
+            book.History.Limit = Math.Max(book.History.Limit, steps.Count);
             if (touched)
                 book.TouchAll();
             book.Recalculate();
@@ -106,8 +109,7 @@ public static class UndoCheck
                 // What the arrays fill follows the calculation.
                 book.Recalculate();
                 states.Add(State(book));
-                // Where the values stand is two calls, the first of which was taken.
-                if (refused && !steps[i].Name.StartsWith("datapos ", StringComparison.Ordinal) && Difference(states[^2], states[^1], false) is { } changed)
+                if (refused && !steps[i].Several && Difference(states[^2], states[^1], false) is { } changed)
                     tally.Fail($"{name}: {steps[i].Name}: refused, and yet changed: {changed}");
                 Calculate(book, $"{name}: {steps[i].Name}", tally);
             }
