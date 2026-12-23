@@ -122,7 +122,16 @@ static partial class DaxFunctions
     {
         switch (call.Name.ToUpperInvariant())
         {
-            case "ALL" or "REMOVEFILTERS" when !keeps:
+            case ("ALL" or "ALLNOBLANKROW" or "ALLEXCEPT" or "ALLSELECTED" or "REMOVEFILTERS") and var name when keeps:
+                // It is looked at all the same, for what is wrong in it.
+                if (name == "REMOVEFILTERS")
+                    Filter(b, call, false);
+                else if (call.Arguments.Length > 0)
+                    b.Table(call);
+                else
+                    b.Program.Newer |= name == "ALL";
+                return new NoArgument();
+            case "ALL" or "REMOVEFILTERS":
                 if (call.Arguments.Length == 0)
                 {
                     b.Program.Newer = true;
@@ -131,12 +140,12 @@ static partial class DaxFunctions
                 if (call.Arguments is [NameSyntax { Column: null } only])
                     return b.Table(only) is ModelTableNode table ? new RemovingArgument(table.Table, []) : throw Binder.Wrong($"{call.Name} needs a table of the model or columns of one.", only);
                 return new RemovingArgument(null, Columns(b, call.Arguments, call.Name.ToUpperInvariant()));
-            case "ALLEXCEPT" when !keeps:
+            case "ALLEXCEPT":
                 {
                     var (table, except) = Except(b, call);
                     return new RemovingArgument(table, except);
                 }
-            case "ALLSELECTED" when !keeps:
+            case "ALLSELECTED":
                 return new SelectedArgument(call.Arguments.Length == 0 ? null : AllSelected(b, call));
             case "ALLCROSSFILTERED":
                 return b.Table(call.Arguments[0]!) is ModelTableNode crossed ? new CrossedArgument(crossed.Table) : throw Binder.Wrong("ALLCROSSFILTERED needs a table of the model.", call.Arguments[0]!);

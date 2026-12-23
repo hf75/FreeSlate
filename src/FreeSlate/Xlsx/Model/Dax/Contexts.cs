@@ -519,6 +519,19 @@ sealed class RemovingArgument : FilterArgument
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => parts.Remove(Freed(filters));
 }
 
+/// <summary>
+/// ALL and its kin in KEEPFILTERS: what is filtered stays, and nothing is filtered (measured: with Products[Color] = "Red" outside,
+/// CALCULATE(COUNTROWS(Products), KEEPFILTERS(ALL(Products))) counts the red ones, and without it ISFILTERED(Products[Color]) is FALSE there).
+/// </summary>
+sealed class NoArgument : FilterArgument
+{
+    public override ColumnSet Frees(Origins all) => ColumnSet.None;
+
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
+    {
+    }
+}
+
 /// <summary>USERELATIONSHIP and CROSSFILTER.</summary>
 sealed class SwitchArgument(Relation relation, Direction? direction) : FilterArgument
 {

@@ -24,7 +24,11 @@ sealed class Cluster
     /// <summary>A column of the model by itself.</summary>
     /// <param name="Codes">For each row the code; below zero for a value the column does not have.</param>
     /// <param name="IsApart">Whether it stands in one table with rows that belong to its table, and has nothing to do with them.</param>
-    readonly record struct Value(ColumnStore Column, int[] Codes, bool IsApart);
+    readonly record struct Value(ColumnStore Column, int[] Codes, bool IsApart)
+    {
+        /// <summary>Whether no filter names it: it is there for the cells.</summary>
+        public bool IsAdded { get; init; }
+    }
 
     /// <summary>The columns of each of the tables that has only values; null for one with rows.</summary>
     readonly List<(ColumnStore[]? Columns, ContextParts Made)> tables;
@@ -144,6 +148,33 @@ sealed class Cluster
 
     ColumnStore[] ColumnsOf(TableStore table) => [.. values.Select(v => v.Column).Where(c => ReferenceEquals(c.Table, table))];
 
+    /// <summary>The tables of columns that count by themselves, not by rows that belong to them.</summary>
+    IEnumerable<TableStore> Loose => values.Where(v => v.IsApart || !Array.Exists(parts, p => p.Reaches(v.Column))).Select(v => v.Column.Table).Distinct();
+
+    /// <summary>How many tables there are of which it has values and the cells columns.</summary>
+    public int Shares(IEnumerable<ColumnStore> cells) => Loose.Count(t => cells.Any(c => ReferenceEquals(c.Table, t)));
+
+    /// <summary>
+    /// The cluster with the columns of the cells it does not name itself, of tables it has values of: what stands together with these in a row of the
+    /// table (measured, tests/corpus/xlsx/questions/dax/56: with the months 6 and 12 of red and 12 of blue there are for colors and quarters red in Q2,
+    /// red in Q4 and blue in Q4; in the first ALL(Dates[Quarter]) leaves month 6).
+    /// </summary>
+    /// <param name="rows">The rows of a table that are left to see.</param>
+    public Cluster With(IEnumerable<ColumnStore> cells, Func<TableStore, RowSet> rows, Run run)
+    {
+        var joined = this;
+        foreach (var table in Loose)
+        {
+            ColumnStore[] more = [.. cells.Where(c => ReferenceEquals(c.Table, table) && !Names(c)).Distinct()];
+            if (more.Length == 0)
+                continue;
+            ColumnStore[] all = [.. ColumnsOf(table), .. more];
+            var there = AllNode.Distinct(all, rows(table), true);
+            joined = joined.With(new Cluster([], [], [.. all.Select((c, i) => new Value(c, CodesOf(there.Columns[i], c, there.Count), false) { IsAdded = Array.IndexOf(more, c) >= 0 })], there.Count), run);
+        }
+        return joined;
+    }
+
     static int[] Read(BaseRows rows, CodeReader reader)
     {
         var codes = new int[rows.Count];
@@ -196,7 +227,7 @@ sealed class Cluster
         }
         // Values that belong to rows of one of the tables are in what these say.
         if (Array.Exists(values, v => v.IsApart || !Array.Exists(parts, p => p.Reaches(v.Column))))
-            sets.Add(new ValueGroups(Array.ConvertAll(values, v => v.Column), Array.ConvertAll(values, v => v.Codes), by, groupOf, number));
+            sets.Add(new ValueGroups(Array.ConvertAll(values, v => v.Column), Array.ConvertAll(values, v => v.Codes), [.. values.Where(v => v.IsAdded).Select(v => v.Column)], by, groupOf, number));
         return sets;
     }
 

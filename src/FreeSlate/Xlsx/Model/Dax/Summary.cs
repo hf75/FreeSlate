@@ -188,16 +188,11 @@ static class Summary
                     break;
                 case CallSyntax { Name: var function } visual when function.Equals("NONVISUAL", StringComparison.OrdinalIgnoreCase):
                     b.Program.Newer = true;
-                    filters.Add(b.Filter(visual.Arguments[0]!));
+                    filters.Add(Filter(b, visual.Arguments[0]!, "SUMMARIZECOLUMNS", true));
                     break;
                 case { } filter:
-                    {
-                        var made = b.Filter(filter);
-                        if (made is not TableArgument && !made.Keeps)
-                            throw Binder.Wrong("SUMMARIZECOLUMNS takes tables as filters.", filter);
-                        filters.Add(made);
-                        break;
-                    }
+                    filters.Add(Filter(b, filter, "SUMMARIZECOLUMNS", true));
+                    break;
                 default:
                     throw new DaxException(DaxError.Meaning, "SUMMARIZECOLUMNS needs a column or a table here.", call.Start, call.Length);
             }
@@ -220,6 +215,29 @@ static class Summary
         return new SummarizeColumnsNode(b.Distinct(new Schema([.. columns]), call, blocks.Sum(b => b.Levels.Sum(l => l.Length))), [.. blocks], [.. filters], values, ignored);
     }
 
+    /// <summary>
+    /// A filter of the functions that make cells: a table. ALL and ALLEXCEPT free what is filtered outside, as in CALCULATE; ALLNOBLANKROW does nothing,
+    /// nor does any of them in KEEPFILTERS; ALLSELECTED gives a table like others, there too (measured).
+    /// </summary>
+    /// <param name="keeps">Whether the function takes KEEPFILTERS.</param>
+    static FilterArgument Filter(Binder b, Syntax filter, string function, bool keeps)
+    {
+        var kept = filter is CallSyntax { Arguments: [{ }], Name: var around } && around.Equals("KEEPFILTERS", StringComparison.OrdinalIgnoreCase);
+        var inner = kept ? ((CallSyntax)filter).Arguments[0]! : filter;
+        if (kept && !keeps)
+            throw Binder.Wrong($"{function} does not take KEEPFILTERS.", filter);
+        switch (inner is CallSyntax call ? call.Name.ToUpperInvariant() : "")
+        {
+            case "ALLSELECTED":
+                return new TableArgument(b.Table(inner)) { Keeps = kept };
+            case "ALLNOBLANKROW":
+                b.Table(inner);
+                return new NoArgument();
+        }
+        var made = b.Filter(filter);
+        return made is TableArgument or RemovingArgument or NoArgument ? made : throw Binder.Wrong($"{function} takes tables as filters.", filter);
+    }
+
     /// <summary>ROLLUPADDISSUBTOTAL: columns, each with the name of the one that tells totals over it, and filters of the totals between them.</summary>
     static SummaryBlock Rollup(Binder b, CallSyntax call)
     {
@@ -238,7 +256,7 @@ static class Summary
                     Level([.. group.Arguments.Select(a => b.Column(a, "ROLLUPGROUP"))], ref i);
                     break;
                 case var filter:
-                    pending = b.Filter(filter);
+                    pending = Filter(b, filter!, "ROLLUPADDISSUBTOTAL", true);
                     break;
             }
         }
@@ -301,7 +319,7 @@ static class Summary
                     table = b.Table(other);
                     break;
                 case { } filter:
-                    filters.Add(b.Filter(filter));
+                    filters.Add(Filter(b, filter, "ADDMISSINGITEMS", false));
                     break;
             }
         }
@@ -583,6 +601,12 @@ sealed class SummarizeColumnsNode : TableNode
         foreach (var cluster in clusters)
         {
             ColumnStore[] by = [.. columns.Where(cluster.Names).Distinct()];
+            if (by.Length == 0 && cluster.Shares(columns) > (cluster.Only == null ? 0 : 1))
+            {
+                // One that names no column of the cells filters all of them alike; but cells are only those that have one of its rows.
+                var there = cluster.With(columns, t => Cells.Listed(t, context, all), frame.Run);
+                sets.Add(there.Groups([.. columns.Where(there.Names).Distinct()])[0]);
+            }
             if (by.Length == 0 && cluster.Only is { } only)
             {
                 plain.Add(only);
@@ -600,6 +624,11 @@ sealed class SummarizeColumnsNode : TableNode
             }
             if (rest == null)
                 continue;
+            if (by.Length > 0)
+            {
+                rest = rest.With(columns, t => Cells.Listed(t, context, all), frame.Run);
+                by = [.. columns.Where(rest.Names).Distinct()];
+            }
             var own = rest.Groups(by);
             if (by.Length == 0)
             {
@@ -796,7 +825,7 @@ sealed class Cells
     /// belong to: that is for the values of the cells (measured: SUMMARIZECOLUMNS(Products[Color], TREATAS({"Tools"}, Categories[Category]), "n", 1) has
     /// all colors, CALCULATETABLE(SUMMARIZECOLUMNS(Products[Color], "n", 1), Categories[Category] = "Tools") those of tools).
     /// </summary>
-    static RowSet Listed(TableStore table, FilterContext context, ContextParts filters)
+    public static RowSet Listed(TableStore table, FilterContext context, ContextParts filters)
     {
         var (own, parts) = (new ColumnSet().Add(table), new ContextParts());
         foreach (var filter in filters.Added.Concat(filters.Kept))

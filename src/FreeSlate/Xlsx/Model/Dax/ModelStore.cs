@@ -271,6 +271,15 @@ sealed class Expansion
     /// <summary>The relationship over which a table is reached.</summary>
     public Relation Over(TableStore table) => over[table.Index]!;
 
+    /// <summary>The relationship by which the rows of this table itself lead to another, over how many ever.</summary>
+    public Relation Towards(TableStore table)
+    {
+        var relation = over[table.Index]!;
+        while (!ReferenceEquals(relation.From.Table, Table))
+            relation = over[relation.From.Table.Index]!;
+        return relation;
+    }
+
     /// <summary>Whether rows of the table belong to the same rows of others as in another expansion of it.</summary>
     public bool SameAs(Expansion other) => ReferenceEquals(this, other)
         || ReferenceEquals(Table, other.Table) && Tables.Length == other.Tables.Length && Array.TrueForAll(Tables, t => ReferenceEquals(over[t.Index], other.over[t.Index]));

@@ -101,8 +101,18 @@ abstract class GroupSet
 }
 
 /// <summary>Groups of a table that has columns of the model by themselves: a group filters by the rows of values in it.</summary>
-sealed class ValueGroups(ColumnStore[] columns, int[][] codes, (ColumnStore? Source, int[] Codes)[] by, int[] groupOf, int count) : GroupSet(by, groupOf, count)
+sealed class ValueGroups : GroupSet
 {
+    readonly ColumnStore[] columns, added;
+    readonly int[][] codes;
+
+    /// <param name="added">Those of the columns that are there for the groups alone, and are nothing without them.</param>
+    public ValueGroups(ColumnStore[] columns, int[][] codes, ColumnStore[] added, (ColumnStore? Source, int[] Codes)[] by, int[] groupOf, int count) : base(by, groupOf, count)
+    {
+        int[] kept = [.. Enumerable.Range(0, columns.Length).Where(i => Array.IndexOf(added, columns[i]) < 0 || Array.Exists(by, b => ReferenceEquals(b.Source, columns[i])))];
+        (this.columns, this.codes, this.added) = (Array.ConvertAll(kept, i => columns[i]), Array.ConvertAll(kept, i => codes[i]), added);
+    }
+
     public override IEnumerable<ColumnStore> Columns => columns;
 
     public override bool Touches(Expansion table) => Array.Exists(columns, c => table.Reaches(c.Table));
@@ -113,7 +123,7 @@ sealed class ValueGroups(ColumnStore[] columns, int[][] codes, (ColumnStore? Sou
         return TuplesFilter.Of(columns, Array.ConvertAll(codes, own => Array.ConvertAll(rows, row => own[row])), rows.Length);
     }
 
-    protected override GroupSet With((ColumnStore?, int[])[] by, int[] groupOf, int count) => new ValueGroups(columns, codes, by, groupOf, count);
+    protected override GroupSet With((ColumnStore?, int[])[] by, int[] groupOf, int count) => new ValueGroups(columns, codes, added, by, groupOf, count);
 
     protected override int[]? OwnersOf(Expansion table, Expansion? _)
     {
@@ -244,7 +254,9 @@ sealed class RowGroups(BaseRows rows, (ColumnStore? Source, int[] Codes)[] by, i
             var together = Table.Columns.Where(c => chosen.Contains(c) || Array.IndexOf(made, c) >= 0).ToList();
             foreach (var table in expansion.Tables.AsSpan(1))
             {
-                if (Array.IndexOf(tables, table) >= 0 || Array.Exists(table.Columns, choice.Columns!.Contains) || Array.Exists(made, c => ReferenceEquals(c.Table, table)))
+                if (Array.Exists(table.Columns, choice.Columns!.Contains) || Array.Exists(made, c => ReferenceEquals(c.Table, table)))
+                    together.Add(expansion.Towards(table).From);
+                else if (Array.IndexOf(tables, table) >= 0)
                     together.Add(expansion.Over(table).From);
                 else
                     together.AddRange(values.Where(c => ReferenceEquals(c.Table, table)));
