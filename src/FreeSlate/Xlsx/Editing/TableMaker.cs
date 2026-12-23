@@ -112,7 +112,7 @@ static class TableMaker
             var text = value.IsEmpty ? "" : value.IsText ? value.Text : sheet.Text(area.Row, column);
             names[c] = text.Length == 0 ? RangeTables.Unique(RangeTables.Word(sheet.Workbook), taken, numbered: true) : RangeTables.Unique(text, taken);
             taken.Add(names[c]);
-            if (!value.IsText || value.Text != names[c] || sheet.HasFormula(area.Row, column))
+            if (!value.IsText || value.Rich != null || value.Text != names[c] || sheet.HasFormula(area.Row, column))
                 sheet.PutValue(area.Row, column, CellValue.From(names[c]));
         }
         return names;

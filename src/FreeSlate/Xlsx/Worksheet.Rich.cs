@@ -1,5 +1,7 @@
+using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Rich;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
 
@@ -40,4 +42,21 @@ public sealed partial class Worksheet
 
     /// <inheritdoc cref="DataTypeToText(RangeRef)"/>
     public void DataTypeToText(string range) => DataTypeToText(RangeRef.Parse(range));
+
+    /// <summary>
+    /// The name commands call a cell by (measured with the labels of subtotals and the categories of charts): an entity and a link
+    /// have their text, a picture its alternative text, a check box is its logical value, and a number has the format of its cell,
+    /// whatever its own is (12.5 with the format 0.000 is 12.5).
+    /// </summary>
+    internal string Called(int row, int column)
+    {
+        var value = this[row, column];
+        var culture = Workbook.Culture;
+        return value.IsEmpty ? "" : value.Rich is { Basic.Kind: ValueKind.Error } rich ? RichShown.Text(rich, culture, Workbook.Date1904)
+            : Style(row, column).NumberFormat(culture).Format(value.Plain, culture, Workbook.Date1904).Text;
+    }
+
+    /// <summary>Whether a cell shows something that is no text: a picture or a check box.</summary>
+    internal bool ShowsNoText(int row, int column) =>
+        this[row, column] is var value && (value.Rich?.Picture != null || value.Kind == ValueKind.Logical && Style(row, column).Control == CellControl.CheckBox);
 }

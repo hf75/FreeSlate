@@ -558,8 +558,10 @@ sealed partial class OdsWriter
                 text = culture.Logical(value.Logical);
                 break;
             case ValueKind.Error:
-                line.Attr("office:value-type", "error").Attr("office:string-value", value.Error.Text()).Attr("calcext:value-type", "error");
-                text = culture.ErrorText(value.Error);
+                // The newer errors are #VALUE! there, as entities and pictures are (measured: #CALC!, #FIELD!, #BLOCKED!).
+                var error = value.IsRichError ? CellError.Value : value.Error;
+                line.Attr("office:value-type", "error").Attr("office:string-value", error.Text()).Attr("calcext:value-type", "error");
+                text = culture.ErrorText(error);
                 break;
             case ValueKind.Text:
                 line.Attr("office:value-type", "string");

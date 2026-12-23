@@ -1,4 +1,6 @@
 using System.Globalization;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx.Pivot;
 
@@ -92,9 +94,7 @@ sealed class PivotSource
         for (var c = 0; c < names.Length; c++)
         {
             var value = sheet[range.Row, range.Column + c];
-            var text = value.IsText ? value.Text
-                : value.IsEmpty ? ""
-                : styles.Format(sheet.Style(range.Row, range.Column + c).NumberFormatId, book.Culture).Format(value, book.Culture, book.Date1904).Text;
+            var text = value.IsText ? value.Text : sheet.Called(range.Row, range.Column + c);
             if (text.Length == 0)
                 throw new InvalidOperationException(NoList);
             names[c] = Unique(text, taken);
@@ -129,7 +129,9 @@ sealed class PivotSource
                 Formatted(c, cell.Style);
                 if (cell.Kind == ValueKind.Empty)
                     continue;
-                var value = PivotValue.FromCell(cell.Value);
+                // Entities, links and pictures by their texts. Excel tells two entities of one text apart, and its labels hold the
+                // entities themselves (measured), which a cache of a file has no place for: it keeps them as Berlin2 and Berlin3.
+                var value = cell.Kind == ValueKind.Error && cell.Rich is { Kind: not RichKind.Error } thing ? PivotValue.FromText(RichShown.Text(thing, book.Culture, book.Date1904)) : PivotValue.FromCell(cell.Value);
                 if (value.Kind == PivotValueKind.Number && value.Number is >= 0 and < LastDay)
                 {
                     if (!dates.TryGetValue(cell.Style, out var date))

@@ -4,6 +4,7 @@ using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx;
 
@@ -219,7 +220,7 @@ public sealed partial class Worksheet
                     .Select(item => (item, culture.ReadEntry(item, Workbook.Date1904, (Workbook.Clock?.Invoke() ?? DateTime.Now).Year, true, out _)))];
             var origin = new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
             if (Named(rule.First, origin, row, column) is { } cells)
-                return [.. cells.Cells().Select(c => (cells.Sheet.Text(c.Row, c.Column, 100), cells.Sheet[c.Row, c.Column]))];
+                return [.. cells.Cells().Select(c => (cells.Sheet.ShowsNoText(c.Row, c.Column) ? cells.Sheet.Called(c.Row, c.Column) : cells.Sheet.Text(c.Row, c.Column, 100), cells.Sheet[c.Row, c.Column]))];
             return Worked(rule.First, origin, row, column, this[row, column]) is { } values
                 ? [.. values.Select(v => (v.Kind == ValueKind.Number ? culture.General(v.Number) : v.Kind == ValueKind.Logical ? culture.Logical(v.Logical) : v.Text, v))] : [];
         }
@@ -310,15 +311,18 @@ public sealed partial class Worksheet
             ValueKind.Text => value.Text,
             ValueKind.Number => Workbook.Culture.General(value.Number),
             ValueKind.Logical => Workbook.Culture.Logical(value.Logical),
+            // Entities, links and pictures by their texts, as #N/A by its own (measured).
+            ValueKind.Error => value.Rich is { } rich ? RichShown.Text(rich, Workbook.Culture, Workbook.Date1904) : Workbook.Culture.ErrorText(value.Error),
             _ => "",
         };
 
+        // An entity, a link and a picture are in a list of cells that has the same one, not one of the same text; an error is in none (measured).
         static bool Alike(CellValue item, CellValue value) => item.Kind == value.Kind && item.Kind switch
         {
             ValueKind.Text => string.Equals(item.Text, value.Text, StringComparison.OrdinalIgnoreCase),
             ValueKind.Number => item.Number == value.Number,
             ValueKind.Logical => item.Logical == value.Logical,
-            _ => false,
+            _ => item.Rich is { Kind: not RichKind.Error } thing && thing == value.Rich,
         };
     }
 

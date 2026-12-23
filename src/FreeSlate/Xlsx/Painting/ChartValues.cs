@@ -62,7 +62,8 @@ static class ChartValues
 
     /// <summary>
     /// A cache of numbers: the first cell's number format, a point for each cell with a value. A text counts as zero
-    /// and so does an error other than #N/A, as Excel plots them; an empty cell and #N/A give no point.
+    /// and so does an error other than #N/A, an entity and a picture, as Excel plots them, TRUE as one; an empty cell and
+    /// #N/A give no point.
     /// </summary>
     static XElement Numbers(List<(Worksheet Sheet, int Row, int Column)> cells)
     {
@@ -74,7 +75,7 @@ static class ChartValues
             var value = sheet[row, column];
             double? number = value.Kind switch
             {
-                ValueKind.Number => value.Number,
+                ValueKind.Number or ValueKind.Logical => value.Number,
                 ValueKind.Empty => null,
                 ValueKind.Error when value.Error == CellError.NotAvailable => null,
                 _ => 0,
@@ -85,7 +86,10 @@ static class ChartValues
         return cache;
     }
 
-    /// <summary>A cache of texts: each cell's value as the cell shows it; a series' name is the texts of its cells in one.</summary>
+    /// <summary>
+    /// A cache of texts: each cell's value as the cell shows it, a picture as its alternative text, a check box as its logical
+    /// value; a series' name is the texts of its cells in one.
+    /// </summary>
     static XElement Texts(List<(Worksheet Sheet, int Row, int Column)> cells, bool name)
     {
         var texts = new List<string?>(cells.Count);
@@ -96,7 +100,7 @@ static class ChartValues
             {
                 ValueKind.Empty => null,
                 ValueKind.Text => value.Text,
-                _ => sheet.Style(row, column).NumberFormat(sheet.Workbook.Culture).Format(value, sheet.Workbook.Culture, sheet.Workbook.Date1904).Text,
+                _ => sheet.Called(row, column),
             });
         }
         if (name)

@@ -1960,16 +1960,23 @@ areas:
           to the parts of xl/richData (RichParts); CellValue.Rich and Worksheet.RichValue give a cell's. A program makes
           entities, linked texts, formatted numbers, values with fields of their own, arrays and pictures and assigns
           them to cells. Formulas pass them on and read their fields (A1.Population, FIELDVALUE); copying, filling,
-          sorting, filtering, finding, conditions, completion, CSV and DataTypeToText treat them as Excel does. Checked
-          by 1,570 questions on workbooks made by hand after the specification (questions/rich) and 76 steps of `small
-          rich`. Values of types unknown to the engine (Python objects) are kept and shown by their fallback.
+          sorting, filtering, finding, conditions, completion, validation, subtotals, headers of tables, charts, CSV,
+          OpenDocument and DataTypeToText treat them as Excel does. Checked by 1,570 questions on workbooks made by hand
+          after the specification (questions/rich) and 105 steps of `small rich`. Values of types unknown to the engine
+          (Python objects) are kept and shown by their fallback. A pivot table takes them by their texts: its labels hold
+          these, not the entities, and two entities of one text are one item.
         office: >-
           To formulas an entity, a picture and a link are #VALUE! (error 2015 through COM) for all but the functions
           that pass values on; a number, a text or a logical value with fields is what it is without. Two are equal by
           their text and fields. Numbers, texts, links, pictures by their alternative text, entities, web pictures,
           TRUE, errors, empty cells is the order of a sort; entities of one text stand in an order of Excel's own, the
           engine keeps the one they had. In a file the cell holds #VALUE! with `vm`; before a calculation Excel shows
-          that #VALUE! in cells with formulas, the engine the value the file keeps.
+          that #VALUE! in cells with formulas, the engine the value the file keeps. Charts name points by the texts of
+          entities and links and the alternative texts of pictures and plot these as 0; subtotals group by the same
+          texts, a number by the format of its cell alone; a header of a table becomes the text shown; a list of cells
+          allows the entity itself, a list of words one called so. The advanced filter takes all of them, and #FIELD!
+          and #CALC!, for #VALUE!. Labels of a pivot table are the entities; its cache keeps names for them (Berlin2)
+          and its records in a part of their own (richPivotRecords); with #FIELD! in it Excel cannot save the workbook.
 
       - id: richvalue.types
         title: Rich value types and key flags

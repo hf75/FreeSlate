@@ -10,7 +10,7 @@ namespace XlsxCheck.Checks;
 /// Entities, links and numbers with formats or fields of their own: made by a program, kept in the file, read by formulas,
 /// carried along by what is done to their cells; as measured with Excel.
 /// </summary>
-sealed class RichValueSteps : SmallSteps
+sealed partial class RichValueSteps : SmallSteps
 {
     public override string Name => "rich";
 
@@ -37,6 +37,7 @@ sealed class RichValueSteps : SmallSteps
         Shown();
         Suggested();
         Fitted();
+        Commanded();
     }
 
     void Made(string file)

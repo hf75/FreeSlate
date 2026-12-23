@@ -879,7 +879,7 @@ static class TableEditor
         if (sheet.Formula(row, column) is { } formula)
         {
             var result = sheet.Workbook.Evaluate(formula, sheet, row, column);
-            return result.IsEmpty ? "0" : RangeTables.Text(result);
+            return result.IsEmpty ? "0" : RangeTables.Text(result, sheet.Workbook);
         }
         var value = sheet[row, column];
         return value.IsEmpty ? "" : value.IsText ? value.Text : sheet.Text(row, column);

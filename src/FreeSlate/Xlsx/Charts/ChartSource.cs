@@ -33,8 +33,8 @@ sealed class ChartSource
         var (sheet, rows, columns) = Lines(home, data);
         CellValue At(int r, int c) => sheet[rows[r], columns[c]];
         bool Empty(int r, int c) => At(r, c).Kind == ValueKind.Empty;
-        // A date names a category as a text does.
-        bool Names(int r, int c) => At(r, c).Kind == ValueKind.Text || At(r, c).Kind == ValueKind.Number && sheet.Style(rows[r], columns[c]).NumberFormat(sheet.Workbook.Culture).IsDateTime;
+        // A date names a category as a text does, and so do an entity, a link and a picture.
+        bool Names(int r, int c) => At(r, c).Kind == ValueKind.Text || At(r, c) is { Kind: ValueKind.Error, Rich.Kind: not RichKind.Error } || At(r, c).Kind == ValueKind.Number && sheet.Style(rows[r], columns[c]).NumberFormat(sheet.Workbook.Culture).IsDateTime;
         int headRows, headColumns;
         if (Empty(0, 0) && rows.Count > 1 && columns.Count > 1)
         {
