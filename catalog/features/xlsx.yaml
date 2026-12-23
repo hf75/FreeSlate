@@ -475,7 +475,10 @@ areas:
           Pages come in the same order and number as from left to right with their columns from the right; thin
           vertical lines lie 8 pixels of the printer (600 dpi) further right than the mirror image, but not those of
           slicers, objects 7 further left (one further right with gridlines or headings). The left and the right
-          section of a header or footer change sides only where it holds a letter from right to left.
+          section of a header or footer change sides only where it holds a letter from right to left. Where a pivot
+          table prints its buttons Excel lays them over the first letters of their labels; here they stand behind the
+          labels, as in the window. The other texts of such rows stand 7 pixels lower, from left to right too (not
+          followed).
 
       - id: sheet.mergedCells
         title: Merged cells
