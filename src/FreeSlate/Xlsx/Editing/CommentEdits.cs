@@ -372,7 +372,7 @@ static class PivotEdits
                 continue;
             var document = package.ReadXml(part);
             var changed = false;
-            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName == "worksheetSource"))
+            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName is "worksheetSource" or "rangeSet"))
             {
                 if (!string.Equals((string?)source.Attribute("sheet"), sheet.Name, StringComparison.OrdinalIgnoreCase)
                     || (string?)source.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var range))

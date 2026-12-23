@@ -174,7 +174,7 @@ abstract partial class SheetPainter
     {
         var row = rows[i];
         ref readonly var cell = ref sheet.Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(in cell) && cell.Kind != ValueKind.Empty)
+        if (!Unsafe.IsNullRef(in cell) && cell.Kind != ValueKind.Empty || repeated != null && repeated.ContainsKey((row, column)))
             return false;
         var j = PageColumn(column);
         if (j >= 0)
@@ -192,8 +192,17 @@ abstract partial class SheetPainter
     {
         var row = rows[i];
         ref readonly var cell = ref sheet.Cells.Find(row, column);
+        RepeatedLabel? repeats = null;
         if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
-            return;
+        {
+            // The label of a pivot table's item that goes on from the page before shows in the format of the empty cell.
+            if (j < 0 || repeated == null || !repeated.TryGetValue((row, column), out var other))
+                return;
+            repeats = other;
+            cell = ref sheet.Cells.Find(other.Row, other.Column);
+            if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
+                return;
+        }
         var kind = cell.Kind;
         if (j < 0)
         {
@@ -203,7 +212,8 @@ abstract partial class SheetPainter
                     return;
             }
         }
-        var text = device.Formulas ? device.Written(row, column) : device.Text(row, column);
+        var (fromRow, fromColumn) = repeats is { } origin ? (origin.Row, origin.Column) : (row, column);
+        var text = device.Formulas ? device.Written(fromRow, fromColumn) : device.Text(fromRow, fromColumn);
         if (text.Length == 0)
             return;
         var format = (j >= 0 ? Format(i, j) : null) ?? Style(row, column);
@@ -213,9 +223,9 @@ abstract partial class SheetPainter
         if (device.Formulas && (cell.HasFormula || kind != ValueKind.Text))
             alignment = alignment with { Horizontal = HorizontalAlignment.Left, Vertical = VerticalAlignment.Bottom, WrapText = false, ShrinkToFit = false, TextRotation = 0, Indent = 0 };
         var reading = Reading.Of(text, alignment);
-        var guides = alignment.TextRotation == 0 && reading.Plain && kind == ValueKind.Text ? GuidesOf(row, column, text) : null;
+        var guides = alignment.TextRotation == 0 && reading.Plain && kind == ValueKind.Text ? GuidesOf(fromRow, fromColumn, text) : null;
         var font = format.Font;
-        var runs = Runs(row, column, text, font, out var rich);
+        var runs = Runs(fromRow, fromColumn, text, font, out var rich);
         // A text that fills its cell does not wrap, whatever else its format says.
         var wraps = alignment.Horizontal != HorizontalAlignment.Fill && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
             || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed);
@@ -276,7 +286,8 @@ abstract partial class SheetPainter
         // The padding goes by the cell's own font as it prints (a superscript's smaller one).
         var own = Lay(new RichTextRun("", font));
         var padding = Padding(own);
-        var label = device.Labels.Find(row, column);
+        var label = repeats is not { } again ? device.Labels.Find(row, column)
+            : again.Inset && device.Labels.Find(again.Row, again.Column) is { } first ? first with { Button = false } : null;
         // From right to left the number of a pivot table's label is too wide without room for its button, too.
         if (label != null && flow.FromRight && merged == null && horizontal == HorizontalAlignment.Right && kind == ValueKind.Number && laid.Sum(l => l.Width) > cellRight - cellLeft - 2 * padding - ButtonBeside(padding).Room)
             (signs, horizontal, label) = (true, HorizontalAlignment.Center, null);

@@ -314,7 +314,7 @@ static class SheetEdits
         {
             var document = package.ReadXml(part);
             var any = false;
-            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName == "worksheetSource"))
+            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName is "worksheetSource" or "rangeSet"))
             {
                 if ((string?)source.Attribute("sheet") is { } sheet && string.Equals(sheet, oldName, StringComparison.OrdinalIgnoreCase))
                 {
@@ -368,6 +368,15 @@ static class SheetParts
             new XAttribute("Id", "rId" + number), new XAttribute("Type", type), new XAttribute("Target", Relative(source, name))));
         package.Replace(relationshipsPart, PackageParts.Bytes(relationships));
         return "rId" + number;
+    }
+
+    /// <summary>Takes a relationship of a part away, the part it names left where it is.</summary>
+    public static void Unrelate(OpcPackage package, string source, string id)
+    {
+        var part = OpcPackage.RelationshipsPart(source);
+        var relationships = package.ReadXml(part);
+        relationships.Root!.Elements(Relationships + "Relationship").Where(r => (string?)r.Attribute("Id") == id).Remove();
+        package.Replace(part, PackageParts.Bytes(relationships));
     }
 
     static void SetType(OpcPackage package, string name, string contentType)

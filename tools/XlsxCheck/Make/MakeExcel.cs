@@ -31,29 +31,36 @@ public static class MakeExcel
                 var blocks = MakeBlock.Read(script);
                 var answers = MakeAnswers.Load(script);
                 var version = "";
-                foreach (var block in blocks)
+                try
                 {
-                    if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
-                        continue;
-                    excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
-                    version = "Excel " + excel.Version;
-                    try
+                    foreach (var block in blocks)
                     {
-                        answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
-                        asked++;
-                    }
-                    catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
-                    {
-                        failed++;
-                        Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");
-                        if (excel.Broken)
-                            excel = null;
-                        else
-                            excel.CloseAll();
+                        if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
+                            continue;
+                        excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
+                        version = "Excel " + excel.Version;
+                        try
+                        {
+                            answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
+                            asked++;
+                        }
+                        catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
+                        {
+                            failed++;
+                            Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");
+                            if (excel.Broken)
+                                excel = null;
+                            else
+                                excel.CloseAll();
+                        }
                     }
                 }
-                if (version.Length > 0)
-                    MakeAnswers.Save(script, blocks, answers, version);
+                finally
+                {
+                    // What was answered stays, whatever stopped the rest.
+                    if (version.Length > 0)
+                        MakeAnswers.Save(script, blocks, answers, version);
+                }
             }
         }
         finally
@@ -135,7 +142,19 @@ public static class MakeExcel
         dynamic book = excel.Open(path);
         try
         {
-            book.SaveAs(Filename: saved, FileFormat: 51, AddToMru: false);
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    book.SaveAs(Filename: saved, FileFormat: 51, AddToMru: false);
+                    break;
+                }
+                catch (COMException e) when (e.HResult == unchecked((int)0x800AC472) && attempt < 50)
+                {
+                    // Excel still refreshes what the file asks for on opening, and takes no orders meanwhile.
+                    Thread.Sleep(200);
+                }
+            }
         }
         finally
         {
@@ -279,7 +298,7 @@ public static class MakeExcel
     };
 
     /// <summary>The look of cells, of a named style or of a conditional format: font, fill, number format, alignment, protection, all the same words.</summary>
-    static void Look(dynamic target, MakeLine line, bool condition = false)
+    internal static void Look(dynamic target, MakeLine line, bool condition = false)
     {
         dynamic font = target.Font;
         if (line.Get("font") is { } name)
