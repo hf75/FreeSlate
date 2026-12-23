@@ -34,7 +34,7 @@ public sealed partial class Workbook : IDisposable
         var main = root.Name.Namespace;
         if (root.Name.LocalName != "workbook")
             throw new InvalidDataException($"The file is no workbook: its main part is a {root.Name.LocalName}.");
-        Date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
+        date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
         // The version of Excel's ways the workbook was made for, in an extension of its own.
         foreach (var extension in root.Element(main + "extLst")?.Elements(main + "ext") ?? [])
         {
@@ -83,9 +83,6 @@ public sealed partial class Workbook : IDisposable
     internal PartCache Parts => pieces ??= new PartCache(Package);
 
     PartCache? pieces;
-
-    /// <summary>Whether the workbook counts its days from 1 January 1904 (workbooks of Excel for the Mac of old) and not from 1900.</summary>
-    public bool Date1904 { get; }
 
     /// <summary>
     /// The version of Excel's ways of calculating the workbook was made for. Excel changes how some functions work

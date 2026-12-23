@@ -199,6 +199,7 @@ public sealed partial class Workbook
         {
             other |= kept?.Quiet is not { } rest || !ReferenceEquals(rest, state.Rest) && !XNode.DeepEquals(rest, state.Rest);
             markup.Root!.ReplaceWith(new XElement(state.Root));
+            date1904 = Setting("date1904", false);
             kept = (state.Root, state.Rest);
         }
         other |= Names.Restore(state.Names);
