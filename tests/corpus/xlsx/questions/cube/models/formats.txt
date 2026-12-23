@@ -1,0 +1,35 @@
+# Columns with formats, which the captions of members follow.
+base types
+column T[Int plain] = T[Int]
+format T[Int plain] = 0
+column T[Int long] = T[Int]
+format T[Int long] = #,0
+column T[Int two] = T[Int]
+format T[Int two] = 0.00
+column T[Dec two] = T[Dec]
+format T[Dec two] = 0.00
+column T[Dec share] = T[Dec]
+format T[Dec share] = 0.0%;-0.0%;0.0%
+column T[Dec power] = T[Dec]
+format T[Dec power] = 0.00E+000
+column T[Dec money] = T[Dec]
+format T[Dec money] = #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+column T[Cur two] = T[Cur]
+format T[Cur two] = #,0.00
+column T[Cur plain] = T[Cur]
+format T[Cur plain] = 0
+column T[Dat general] = T[Dat]
+format T[Dat general] = General Date
+column T[Dat short] = T[Dat]
+format T[Dat short] = Short Date
+column T[Dat long] = T[Dat]
+format T[Dat long] = Long Date
+column T[Dat iso] = T[Dat]
+format T[Dat iso] = yyyy-MM-dd
+column T[Dat time] = T[Dat]
+format T[Dat time] = Long Time
+column T[Dat month] = T[Dat]
+format T[Dat month] = MMMM yyyy
+column T[Log words] = T[Log]
+format T[Log words] = "yes";"yes";"no"
+measure T[n] = COUNTROWS(T)

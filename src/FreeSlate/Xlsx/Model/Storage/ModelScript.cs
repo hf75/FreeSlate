@@ -13,6 +13,13 @@ static partial class ModelScript
 
     sealed record Indicator(string Name, string Goal, string Status, string Trend, string StatusPicture, string TrendPicture);
 
+    /// <summary>
+    /// The annotation of a measure that makes it a key figure, with the pictures of its state and its trend. Files of Excel have a statement for this
+    /// (CREATE KPI), but Excel opens no file with such a statement that it has not written itself: sixteen ways to write it, with all that is known of
+    /// it, were refused. The measures for goal, state and trend are written as Excel does; only the pictures are out of its sight.
+    /// </summary>
+    const string Pictures = "KeyFigurePictures";
+
     /// <summary>Puts the measures of a script into the tables of the model.</summary>
     public static void Read(XElement script, DataModel model)
     {
@@ -25,6 +32,18 @@ static partial class ModelScript
                 Read(statement.Text, made, measures, indicators);
         }
 
+        var looks = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
+        foreach (var look in script.Items("CalculationProperties").Where(IsOfMeasure))
+            looks.TryAdd(Reference(look.Text("CalculationReference")), look);
+        // Those made here have no statement of their own.
+        foreach (var measure in measures)
+        {
+            if (indicators.Exists(i => DataModel.Same(i.Name, measure.Name)) || looks.GetValueOrDefault(measure.Name).Annotation(Pictures)?.Value.Split('|') is not [var status, var trend])
+                continue;
+            var parts = Array.ConvertAll(Helpers(measure.Name), h => measures.Exists(m => DataModel.Same(m.Name, h)) ? h : "");
+            indicators.Add(new Indicator(measure.Name, parts[0], parts[1], parts[2], status, trend));
+        }
+
         // The formulas of a key figure's goal, state and trend are measures of their own, which field lists do not show.
         var helpers = new Dictionary<string, Measure>(StringComparer.OrdinalIgnoreCase);
         foreach (var indicator in indicators)
@@ -35,10 +54,6 @@ static partial class ModelScript
                     helpers[name] = helper;
             }
         }
-        var looks = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
-        foreach (var look in script.Items("CalculationProperties"))
-            looks.TryAdd(Reference(look.Text("CalculationReference")), look);
-
         foreach (var measure in measures)
         {
             if (helpers.ContainsKey(measure.Name) || model[measure.Table] is not { } table || model.Measure(measure.Name) != null || table[measure.Name] != null || measure.Name.Length == 0)
@@ -71,6 +86,9 @@ static partial class ModelScript
         // The format is an expression of the script: a text in quotation marks.
         static string Format(XElement look) => look.Text("FormatString") is ['\'' or '"', ..] quoted ? new ScriptText.Reader(quoted).Name() : look.Text("FormatString");
     }
+
+    /// <summary>Whether a look is that of a measure, not that of its key figure: KPIs.[Total].</summary>
+    static bool IsOfMeasure(XElement look) => !look.Text("CalculationReference").StartsWith("KPIs.", StringComparison.OrdinalIgnoreCase);
 
     static void Read(string statement, bool made, List<Measure> measures, List<Indicator> indicators)
     {

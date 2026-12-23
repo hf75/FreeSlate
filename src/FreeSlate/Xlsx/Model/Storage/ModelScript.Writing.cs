@@ -16,6 +16,13 @@ static partial class ModelScript
     {
         XElement commands = script.Child("Commands")!, looks = script.Child("CalculationProperties")!;
         var before = stored?.Measures.Keys.ToDictionary(m => m.Name, StringComparer.OrdinalIgnoreCase) ?? [];
+        // The key figures Excel made: those it takes with their statement.
+        var figures = new List<Indicator>();
+        foreach (var command in commands.Elements())
+        {
+            foreach (var statement in ScriptText.Statements(command.Text("Text")))
+                Read(statement.Text, false, [], figures);
+        }
         // Which measures of the file are what they were, by what they were called.
         var changed = new List<(ModelMeasure Measure, ModelMeasure? Was)>();
         var gone = new Dictionary<string, ModelMeasure>(before, StringComparer.OrdinalIgnoreCase);
@@ -69,7 +76,7 @@ static partial class ModelScript
         }
         foreach (var (measure, was) in changed)
         {
-            var command = Command(measure);
+            var command = Command(measure, was != null && figures.Exists(f => DataModel.Same(f.Name, was.Name)));
             if (was != null && places.TryGetValue(was.Name, out var place))
                 place.AddBeforeSelf(command);
             else
@@ -83,7 +90,7 @@ static partial class ModelScript
 
         // How they are shown.
         var known = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
-        foreach (var look in looks.Elements())
+        foreach (var look in looks.Elements().Where(IsOfMeasure))
             known.TryAdd(Reference(look.Text("CalculationReference")), look);
         foreach (var (measure, was) in kept)
             Show(known.GetValueOrDefault(measure.Name) ?? Add(), measure, was);
@@ -102,7 +109,12 @@ static partial class ModelScript
                 look.Remove();
                 look = null;
             }
-            Show(look ?? Add(), measure, look == null ? null : was);
+            var shown = look == null ? null : was;
+            Show(look ??= Add(), measure, shown);
+            if (measure.Kpi is { } kpi && !(was != null && figures.Exists(f => DataModel.Same(f.Name, was.Name))))
+                look.Note(Pictures, kpi.StatusPicture + "|" + kpi.TrendPicture, LastOfLook);
+            else
+                look.Child("Annotations")?.Elements().FirstOrDefault(n => n.Text("Name") == Pictures)?.Remove();
             foreach (var (part, _) in Parts(measure).Where(p => p.Name != measure.Name))
                 ShowHelper(Add(), part, part == Helpers(measure.Name)[0] ? measure.Kpi!.TargetFormat : "");
         }
@@ -159,7 +171,8 @@ static partial class ModelScript
     }
 
     /// <summary>The command that creates a measure, as Excel writes it.</summary>
-    static XElement Command(ModelMeasure measure)
+    /// <param name="figure">Whether the measure is a key figure by a statement Excel wrote.</param>
+    static XElement Command(ModelMeasure measure, bool figure)
     {
         var text = new StringBuilder();
         if (measure.Implicit)
@@ -182,7 +195,7 @@ static partial class ModelScript
             }
             text.Append("CREATE MEASURE ").Append(measure.Implicit ? "[Model]." : "").Append(table).Append(ScriptText.Quote(name, '[', ']')).Append('=').Append(closed).Append(";\n");
         }
-        if (measure.Kpi is { } kpi)
+        if (figure && measure.Kpi is { } kpi)
         {
             var name = ScriptText.Quote(measure.Name, '[', ']');
             text.Append("CREATE KPI CURRENTCUBE.").Append(name).Append(" AS Measures.").Append(name).Append(", ASSOCIATED_MEASURE_GROUP = ").Append(table);

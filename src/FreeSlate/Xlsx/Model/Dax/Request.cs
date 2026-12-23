@@ -227,7 +227,7 @@ sealed class Request
     }
 
     /// <summary>For each code of a column where it stands in the order the column is shown in: by itself, or by the column it is sorted by.</summary>
-    int[] Order(ColumnStore column)
+    public static int[] Order(ColumnStore column)
     {
         if (column.Model?.SortBy is not { } model || Array.Find(column.Table.Columns, c => ReferenceEquals(c.Model, model)) is not { } by)
             return column.Ranks;
