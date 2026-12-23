@@ -64,9 +64,10 @@ static partial class Functions
         Set("ISEVEN", static (ref Args a) => Parity(ref a) is { } odd ? Value.Of(!odd) : a.Failure);
         Set("ISODD", static (ref Args a) => Parity(ref a) is { } odd ? Value.Of(odd) : a.Failure);
         Set("ISFORMULA", static (ref Args a) => OfCells(ref a, static (sheet, row, column) => sheet.HasFormula(row, column)));
-        // The formula as Excel shows it in the workbook's language, an array formula between its braces.
+        // The formula as Excel shows it in the workbook's language and way to name cells (=ZS(-2)+ZS(-1) by numbers in
+        // German, measured), an array formula between its braces.
         Set("FORMULATEXT", static (ref Args a) => OfCells(ref a, static (sheet, row, column) =>
-            sheet.Shown(row, column, sheet.Workbook.Culture, braces: true) is { } text ? Value.Of(text) : Value.NA));
+            sheet.Shown(row, column, sheet.Workbook.Culture, braces: true, sheet.Workbook.ReferenceStyle) is { } text ? Value.Of(text) : Value.NA));
         Set("SHEET", static (ref Args a) =>
         {
             if (!a.Has(0))

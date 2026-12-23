@@ -1,4 +1,5 @@
 using FreeSlate.Text;
+using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Styles;
 
@@ -24,6 +25,9 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     List<RangeRef>? filtered = like?.filtered;
     HashSet<long>? notes = like?.notes;
 
+    /// <summary>How far above its lower line the baseline stands that each row's texts share, for the rows whose cells were drawn: the numbers in the headings stand on it.</summary>
+    public Dictionary<int, int> RowGaps { get; } = [];
+
     public override double Point { get; } = 72 / dpi;
 
     public override double Percent { get; } = zoom * dpi / 96;
@@ -46,6 +50,13 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
 
     public override FontWidths Widths(string family, int kind, int pixels, bool bold, bool italic, int full = 0) =>
         Math.Max(pixels, full) < Small ? Sheet.Workbook.TextMeasurer.Font(TextMeasurer.SmallFonts, pixels * 0.75, bold, italic) : base.Widths(family, kind, pixels, bold, italic);
+
+    /// <summary>
+    /// How many pixels a row is higher for a line of medium width or more below it: the texts at its bottom and its
+    /// number keep off that line, whatever height the row has; those at the top and in the middle do not, nor do turned
+    /// and stacked ones; a merged cell goes by its first row (measured at 75, 100, 130 and 200 percent).
+    /// </summary>
+    public int Lift(int row) => Sheet.Cells.Row(row) is { } line && (line.Flags & RowFlags.ThickBottom) != 0 ? (int)Math.Round(Percent / 100, MidpointRounding.AwayFromZero) : 0;
 
     public override int LineHeight(CellFont font)
     {

@@ -43,8 +43,11 @@ abstract partial class SheetPainter
                     boxed |= ShowsBox(cell) && !Spans(i, cell.Column);
             }
         }
-        return rowGaps[row] = boxed ? BoxedGap(i, gap) : gap;
+        return rowGaps[row] = (boxed ? BoxedGap(i, gap) : gap) + Lift(row);
     }
+
+    /// <summary>How much higher the shared baseline stands for a wide line below the row, whose room the row's height has.</summary>
+    protected virtual int Lift(int row) => 0;
 
     /// <summary>
     /// How far above the bottom of its cell the baseline of a text aligned to it stands, or that of its last line, whose own letters
@@ -52,13 +55,17 @@ abstract partial class SheetPainter
     /// that of the first as far above their bottom, or as its letters need it. Texts Excel composes, those that wrap and those of
     /// several formats, it moves up by what the row's largest letters need more than theirs, and then by as much again: beside
     /// letters of 20 points "nx" of 9 stands 4 pixels above the shared baseline in a window and 25 on paper, in merged cells a
-    /// pixel less in a window and 8 on paper (v-lines, with letters of 6 to 14 points beside 16, 20 and 28).
+    /// pixel less in a window and 8 on paper (v-lines, with letters of 6 to 14 points beside 16, 20 and 28). So does a wide line
+    /// below the row move them twice as far as plain ones, those in merged cells once.
     /// </summary>
     int Foot(int i, RangeRef? merged, int own, bool composed)
     {
         var shared = RowGap(i);
         if (merged != null)
-            return Math.Max(own, shared) + (composed ? Math.Max(0, shared - own + LastRise - Math.Max(1, MergedLess)) : 0);
+        {
+            var lift = Lift(rows[i]);
+            return Math.Max(own + lift, shared) + (composed ? Math.Max(0, shared - lift - own + LastRise - Math.Max(1, MergedLess)) : 0);
+        }
         return shared + (composed ? Math.Max(0, shared - own) + LastRise : 0);
     }
 

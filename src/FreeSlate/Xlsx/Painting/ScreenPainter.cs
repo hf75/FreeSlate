@@ -30,15 +30,15 @@ sealed class ScreenPainter : SheetPainter
     /// The cells of rows and columns, the first of them beginning at a pixel of the window; <paramref name="keeps"/> is
     /// what keeps the pictures the items name.
     /// </summary>
-    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, out object? keeps)
+    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, List<SceneItem> corners, out object? keeps)
     {
         var painter = new ScreenPainter(device, paint, colors, rows, columns, left - 1, top - 1);
-        painter.PaintCells(gridlines);
+        painter.PaintCells(gridlines, corners);
         keeps = painter.keeps;
         return painter.items;
     }
 
-    void PaintCells(bool gridlines)
+    void PaintCells(bool gridlines, List<SceneItem> corners)
     {
         Merges();
         Fills();
@@ -47,7 +47,11 @@ sealed class ScreenPainter : SheetPainter
         items = [];
         Marks();
         Sparklines();
+        // The marks in the cells' corners lie under their texts and borders (measured).
+        items.AddRange(corners);
         Texts();
+        for (var i = 0; i < rows.Length; i++)
+            Screen.RowGaps[rows[i]] = RowGap(i);
         var texts = items;
         items = under;
         var borders = Borders();
@@ -120,16 +124,6 @@ sealed class ScreenPainter : SheetPainter
                 sum += size(i);
             return Math.Max(0, sum);
         }
-    }
-
-    /// <summary>How far above the bottoms of rows the baselines stand that their texts share, for the numbers in the headings.</summary>
-    public static int[] Baselines(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows)
-    {
-        var painter = new ScreenPainter(device, paint, colors, rows, [], 0, 0);
-        var gaps = new int[rows.Length];
-        for (var i = 0; i < gaps.Length; i++)
-            gaps[i] = painter.RowGap(i);
-        return gaps;
     }
 
     protected override int LineWidth(int thins) => thins;
@@ -280,6 +274,8 @@ sealed class ScreenPainter : SheetPainter
     protected override int Gap(CellFont font) => Screen.Gap(font);
 
     protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
+
+    protected override int Lift(int row) => Screen.Lift(row);
 
     protected override int Raised(int pixels) => pixels / 2;
 

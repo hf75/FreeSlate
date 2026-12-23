@@ -974,11 +974,13 @@ sealed partial class Calculator
         }
     }
 
-    public Value? Evaluate(ParsedFormula formula, Worksheet sheet, int row, int column, FormulaKind kind, RangeRef? range, out string? missing)
+    /// <param name="trace">Is given the parts of the formula as they are worked out, for the first cell of an array formula's range; null where nobody asks.</param>
+    public Value? Evaluate(ParsedFormula formula, Worksheet sheet, int row, int column, FormulaKind kind, RangeRef? range, out string? missing, List<Evaluator.Worked>? trace = null)
     {
         Refresh();
         var mine = level;
         var evaluator = Take();
+        evaluator.Trace = trace;
         try
         {
             while (true)
@@ -990,6 +992,7 @@ sealed partial class Calculator
                     missing = evaluator.Missing;
                     if (evaluator.Unavailable)
                         return null;
+                    evaluator.Trace = null;
                     if (kind != FormulaKind.Array || range is not { IsSingleCell: false } whole)
                         return value;
                     // The result laid over the range; where every cell takes its own values, each is calculated on its own.
@@ -1019,6 +1022,7 @@ sealed partial class Calculator
         }
         finally
         {
+            evaluator.Trace = null;
             level = mine;
         }
     }

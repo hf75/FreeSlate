@@ -142,7 +142,7 @@ static class TableMaker
     /// <summary>Refuses a name that is none for a table, or that another table or a name of the workbook has.</summary>
     internal static void CheckName(Workbook book, string name)
     {
-        if (name.Length is 0 or > 255 || !FormulaParser.IsName(name))
+        if (name.Length is 0 or > 255 || !FormulaParser.IsName(name, book.Culture))
             throw new InvalidOperationException(BadName);
         if (book.Tables[name] != null || book.Names[name] != null)
             throw new InvalidOperationException(TakenName);

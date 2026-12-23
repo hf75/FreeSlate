@@ -134,6 +134,25 @@ sealed class FormatSection
     public string Blanks => blanks ??= string.Concat(Tokens.Where(t => t.Kind == TokenKind.Blank).Select(t => t.Text));
     public SectionKind Kind;
 
+    /// <summary>
+    /// Whether the section shows a date or a time to what tells formats of dates from others: an hour of half a day alone
+    /// and a year of the Buddhist era alone are none (measured with the error check for misleading formats: h AM/PM and b
+    /// are no date, h, h:mm AM/PM, dd AM/PM and e are).
+    /// </summary>
+    public bool ShowsDate
+    {
+        get
+        {
+            foreach (var token in Tokens)
+            {
+                if (token.Kind is TokenKind.Year or TokenKind.Month or TokenKind.Day or TokenKind.Minute or TokenKind.Second or TokenKind.ElapsedHours or TokenKind.ElapsedMinutes
+                        or TokenKind.ElapsedSeconds or TokenKind.Era or TokenKind.EraYear || token.Kind == TokenKind.Hour && !TwelveHours)
+                    return true;
+            }
+            return false;
+        }
+    }
+
     /// <summary>The color's number among the 56 of a workbook's palette; 0 for none.</summary>
     public int Color;
 

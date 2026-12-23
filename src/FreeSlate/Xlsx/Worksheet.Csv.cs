@@ -284,7 +284,7 @@ public sealed partial class Worksheet
         string written;
         try
         {
-            written = Plain(text, row, column, culture, close: false, out _, out _);
+            written = Plain(text, row, column, culture, close: false, ReferenceStyle.A1, out _, out _);
         }
         catch (FormatException)
         {

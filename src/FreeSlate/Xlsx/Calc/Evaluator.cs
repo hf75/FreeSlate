@@ -136,14 +136,15 @@ sealed partial class Evaluator
 
     void Outermost(Node node)
     {
+        while (node is BinaryNode { Joins: false } operation)
+        {
+            Outermost(operation.Right);
+            node = operation.Left;
+        }
         switch (node)
         {
             case ParenNode paren:
                 Outermost(paren.Inner);
-                break;
-            case BinaryNode { Op: not (BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect) } binary:
-                Outermost(binary.Left);
-                Outermost(binary.Right);
                 break;
             case UnaryNode unary:
                 Outermost(unary.Operand);
@@ -159,6 +160,9 @@ sealed partial class Evaluator
 
     int lambdaDepth, nameDepth;
 
+    /// <summary>The operators under way, down the left sides of the formula's parts: a sum of a thousand terms is a thousand operators deep.</summary>
+    readonly List<BinaryNode> chain = [];
+
     /// <summary>Makes the evaluator ready for a formula of a cell.</summary>
     public void Begin(Worksheet sheet, int row, int column, FormulaKind kind, RangeRef? range = null)
     {
@@ -167,6 +171,8 @@ sealed partial class Evaluator
         (PlaceRow, PlaceColumn, Placed, Unavailable, Unknown, Missing, nested) = (0, 0, false, false, false, null, false);
         (scope, lambdaDepth, nameDepth, root, slot) = (null, 0, 0, null, '\0');
         outermost.Clear();
+        chain.Clear();
+        Trace?.Clear();
         (Lotus, cellsCount, itemsCount) = (sheet.LotusEvaluation, false, false);
     }
 
@@ -216,6 +222,8 @@ sealed partial class Evaluator
                     {
                         var reference = ResultCells = value.Reference;
                         value = reference.IsSingleCell ? Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column) : ToArray(reference);
+                        if (Trace != null)
+                            Note(top, value, reference);
                     }
                     if (!value.IsArray)
                         return Finish(value);
@@ -244,7 +252,9 @@ sealed partial class Evaluator
     /// operands are treated; <paramref name="single"/> that the result will be cut to one value, which IF and CHOOSE
     /// want to know before they choose.
     /// </summary>
-    public Value Eval(Node node, State state, bool single = false)
+    public Value Eval(Node node, State state, bool single = false) => Trace == null ? Part(node, state, single) : Traced(node, state, single);
+
+    Value Part(Node node, State state, bool single)
     {
         switch (node)
         {
@@ -309,7 +319,7 @@ sealed partial class Evaluator
     }
 
     /// <summary>Whether a part names the cells a formula fills: A1# as users write it, ANCHORARRAY(A1) as files do.</summary>
-    static bool IsSpill(Node node) =>
+    internal static bool IsSpill(Node node) =>
         node is PostfixNode { Op: '#' }
         || node is FunctionNode { Arguments.Length: 1 } function && Functions.Plain(function.Name).Equals("ANCHORARRAY", StringComparison.OrdinalIgnoreCase);
 
@@ -487,6 +497,17 @@ sealed partial class Evaluator
         nested |= state != State.Scalar || child != State.Scalar || cls is not ('v' or 'x' or 'V' or 'B' or 'G');
         var value = Eval(node, child, single);
         nested = outer;
+        if (value.Kind is not (Kind.Reference or Kind.Array))
+            return value;
+        var taken = Taken(node, cls, state, written, value);
+        if (Trace != null)
+            Note(node, taken, value.IsReference && !taken.IsReference ? value.Reference : null);
+        return taken;
+    }
+
+    /// <summary>What an argument's class takes of the cells or the several values its part came to.</summary>
+    Value Taken(Node node, char cls, State state, Written written, in Value value)
+    {
         switch (value.Kind)
         {
             case Kind.Reference:
@@ -544,19 +565,38 @@ sealed partial class Evaluator
 
     Value Binary(BinaryNode node, State state, bool last)
     {
-        switch (node.Op)
+        var cls = node.Joins ? 'F' : 'v';
+        if (Below(node) is not { } below)
+            return Work(node, Operand(node.Left, cls, state), Operand(node.Right, cls, state), last);
+        // Down the left side without calling itself, from the first operator at its end: each is calculated as the left
+        // operand of the next (see Operand), which hands its own state on.
+        var (from, outer) = (chain.Count, nested);
+        for (var next = below; next != null; next = Below(next))
+            chain.Add(next);
+        nested |= node.Joins || state != State.Scalar;
+        var value = Operand(chain[^1].Left, cls, state);
+        for (var i = chain.Count - 1; i >= from; i--)
         {
-            case BinaryOp.Range:
-            case BinaryOp.Union:
-            case BinaryOp.Intersect:
-                return Join(node, state);
+            below = chain[i];
+            value = Work(below, value, Operand(below.Right, cls, state), false);
+            if (Trace == null)
+                continue;
+            Note(below, value);
+            if (value.Kind is Kind.Reference or Kind.Array)
+                Note(below, value);
         }
-        var left = Operand(node.Left, 'v', state);
-        var right = Operand(node.Right, 'v', state);
-        if (!left.IsArray && !right.IsArray)
-            return Apply(node.Op, left, right, last);
-        return Lift(node.Op, left, right, last);
+        chain.RemoveRange(from, chain.Count - from);
+        nested = outer;
+        return Work(node, value, Operand(node.Right, cls, state), last);
     }
+
+    /// <summary>The operator that gives another its left operand, where both work out values or both join references.</summary>
+    static BinaryNode? Below(BinaryNode node) => Bare(node.Left) is BinaryNode left && left.Joins == node.Joins ? left : null;
+
+    Value Work(BinaryNode node, in Value left, in Value right, bool last) =>
+        node.Joins ? Join(node.Op, left, right)
+        : !left.IsArray && !right.IsArray ? Apply(node.Op, left, right, last)
+        : Lift(node.Op, left, right, last);
 
     /// <summary>An operator worked over arrays item by item; a single value serves every item.</summary>
     Value Lift(BinaryOp op, in Value left, in Value right, bool last)
@@ -642,14 +682,19 @@ sealed partial class Evaluator
         // arrays and gives its first value.
         if (Mode == FormulaKind.Plain)
             state = Child('R', state, operand, false);
-        else if (Mode == FormulaKind.Array && operand is BinaryNode { Op: not (BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect) } binary)
+        else if (Mode == FormulaKind.Array && operand is BinaryNode { Joins: false } binary)
         {
             // In an array formula Excel keeps the sign with the first part of a calculation: {=SUM(@(B1:B3+A1:A3))}
             // adds the one cell of B1:B3 to each of A1:A3 (measured with formulas entered through Excel, which shows
             // them as @B1:B3+A1:A3; what it makes of such a formula read from a file is not known).
-            var left = Single(binary.Left, state);
-            var right = Operand(binary.Right, 'v', state);
-            return !left.IsArray && !right.IsArray ? Apply(binary.Op, left, right, false) : Lift(binary.Op, left, right, false);
+            var from = chain.Count;
+            for (var next = binary; next != null; next = Below(next))
+                chain.Add(next);
+            var first = Single(chain[^1].Left, state);
+            for (var i = chain.Count - 1; i >= from; i--)
+                first = Work(chain[i], first, Operand(chain[i].Right, 'v', state), false);
+            chain.RemoveRange(from, chain.Count - from);
+            return first;
         }
         var value = Eval(operand, state, single: Mode == FormulaKind.Plain);
         if (value.IsReference)
@@ -1020,6 +1065,9 @@ sealed partial class Evaluator
         }
         if (target.IsError)
             return target;
+        // A name of cells calls none (measured: =Total(1) with Total for =Data!$A$1:$A$5 is #REF!).
+        if (target.IsReference)
+            return Value.BadReference;
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);
@@ -1054,12 +1102,14 @@ sealed partial class Evaluator
         return args.Failed ? args.Failure : result;
     }
 
-    /// <summary>A value called with arguments: LAMBDA(x, x + 1)(5).</summary>
+    /// <summary>A value called with arguments: LAMBDA(x, x + 1)(5). Cells are none to call (measured: =A1(1), =(A1)(1) and =30:30(1) are #REF!).</summary>
     Value Call(CallNode node, State state)
     {
         var target = Eval(node.Target, state);
         if (target.IsError)
             return target;
+        if (target.IsReference)
+            return Value.BadReference;
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);
