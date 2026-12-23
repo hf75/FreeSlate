@@ -63,7 +63,8 @@ sealed partial class CellChecks(Worksheet sheet)
         if (cell.Formula is { } formula)
         {
             var parts = Read(formula);
-            Test(ErrorCheck.EvaluatesToError, cell.Kind == ValueKind.Error && !(cell.Value.Error == CellError.NotAvailable && parts is { CallsNA: true }));
+            // An entity, a picture or a link is no error, though files keep #VALUE! for it.
+            Test(ErrorCheck.EvaluatesToError, cell.Kind == ValueKind.Error && cell.Value.Rich is not { Kind: not RichKind.Error } && !(cell.Value.Error == CellError.NotAvailable && parts is { CallsNA: true }));
             Test(ErrorCheck.UnlockedFormula, !book.Styles.CellFormat(cell.Style).Protection.Locked);
             if (Asked(ErrorCheck.InconsistentFormula) && calculated == null)
                 Test(ErrorCheck.InconsistentFormula, Unlike(row, column));

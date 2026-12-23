@@ -27,6 +27,8 @@ public enum FormulaTokenKind
     Table,
     /// <summary>A function's name; the parenthesis after it is a piece of its own.</summary>
     Function,
+    /// <summary>A field of the value before it, with its dot: .Population, .[First name]; the dot alone while the name is still to come.</summary>
+    Field,
     Space,
     /// <summary>What no formula holds at that place.</summary>
     Unknown,
@@ -58,6 +60,8 @@ public enum SuggestionKind
     Column,
     /// <summary>A word for a part of a table: #All, #Headers.</summary>
     Part,
+    /// <summary>A field of the rich value before the dot.</summary>
+    Field,
 }
 
 /// <summary>What a word being typed could become.</summary>
@@ -144,7 +148,7 @@ public sealed partial class FormulaDraft
 
     /// <summary>
     /// What the word before a caret could become: functions, names and tables that begin with it, by the alphabet; behind
-    /// a table's bracket its columns and the words for its parts.
+    /// a table's bracket its columns and the words for its parts; behind the dot after a rich value its fields.
     /// </summary>
     public IReadOnlyList<FormulaSuggestion> Suggest(int position)
     {
@@ -153,6 +157,12 @@ public sealed partial class FormulaDraft
             return list;
         var word = Text[start..position];
         var book = sheet.Workbook;
+        if (token.Kind == FormulaTokenKind.Field)
+        {
+            foreach (var name in FieldsBefore(token))
+                Offer(SuggestionKind.Field, name);
+            return list;
+        }
         if (token.Kind == FormulaTokenKind.Table && Text.AsSpan(token.Start, position - token.Start).Contains('['))
         {
             if (TableOf(token) is not { } table)
@@ -194,6 +204,13 @@ public sealed partial class FormulaDraft
         caret = position;
         if (TokenAt(position) is not { } token || Word(token, position) is not { } start)
             return this;
+        if (token.Kind == FormulaTokenKind.Field && suggestion.Kind == SuggestionKind.Field)
+        {
+            // The whole name, in brackets where it needs them.
+            var field = "." + FormulaParser.FieldName(suggestion.Text, bracketed: false);
+            caret = token.Start + field.Length;
+            return With(token.Start, token.End, field);
+        }
         var end = position;
         while (end < token.End && (char.IsLetterOrDigit(Text[end]) || Text[end] is '_' or '.'))
             end++;
@@ -283,6 +300,8 @@ public sealed partial class FormulaDraft
     int? Word(FormulaToken token, int position)
     {
         var written = Text.AsSpan(token.Start, position - token.Start);
+        if (token.Kind == FormulaTokenKind.Field)
+            return written.EndsWith("]") ? null : token.Start + (written.StartsWith(".[") ? 2 : 1);
         if (token.Kind == FormulaTokenKind.Table && written.IndexOf('[') >= 0)
         {
             var at = written.LastIndexOfAny('[', '@');
@@ -379,6 +398,8 @@ public sealed partial class FormulaDraft
             }
             else if (braces > 0 ? c == culture.ArrayColumnSeparator || c == culture.ArrayRowSeparator : c == culture.ListSeparator)
                 Add(FormulaTokenKind.Separator, start, ++at);
+            else if (c == '.' && Field(start, out at))
+                Add(FormulaTokenKind.Field, start, at);
             // Where rows of an array are separated by colons, as in Russian, {1:2} holds two numbers and not two rows of the sheet.
             else if (!(braces > 0 && culture.ArrayRowSeparator == ':') && Cells(start, out at, out var range))
                 Add(FormulaTokenKind.Reference, start, at, range);
@@ -580,8 +601,8 @@ public sealed partial class FormulaDraft
             return null;
         if (row < 0 && column < 0 || at > 0 && Text[at - 1] == '$')
             return null;
-        // LOG10( is a function, A1! a sheet, A1B a name.
-        return at < Text.Length && (char.IsLetterOrDigit(Text[at]) || Text[at] is '_' or '.' or '(' or '!' or '[' or '\\' or '$') ? null : (row, column, at);
+        // LOG10( is a function, A1! a sheet, A1B a name; A1.Name is a cell and a field of its value.
+        return at < Text.Length && (char.IsLetterOrDigit(Text[at]) || Text[at] is '_' or '(' or '!' or '[' or '\\' or '$' || Text[at] == '.' && !Fielded(at)) ? null : (row, column, at);
     }
 
     /// <summary>Reads a function's name, a logical value, a name or a table.</summary>

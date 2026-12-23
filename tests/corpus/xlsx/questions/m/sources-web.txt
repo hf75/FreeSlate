@@ -1,0 +1,150 @@
+# Addresses of the web: what is asked, and what the answers become. The site stands in tools/XlsxCheck/Mashup/MashupWeb.cs.
+got := (path, optional options) => Text.FromBinary(if options = null then Web.Contents("%WEB%" & path) else Web.Contents("%WEB%" & path, options))
+# Answers of all sorts.
+? Web.Contents("%WEB%/answer?text=hello&type=text/plain")
+? got("/answer?text=hello&type=text/plain")
+? Value.Metadata(Web.Contents("%WEB%/answer?text=hello&type=text/plain"))
+? Value.Metadata(Web.Contents("%WEB%/answer?text=hello&type=text/plain;%20charset=utf-8&header=X-A:1&header=X-A:2&header=Set-Cookie:a=1&header=ETag:%22x%22&header=Last-Modified:Mon,%2001%20Jan%202024%2000:00:00%20GMT", [Headers = [Accept = "a/b"], Query = [q = "1"]]))
+? Value.Metadata(Web.Contents("%WEB%", [RelativePath = "answer", Query = [text = "a b", type = "text/csv"]]))[[Content.Type], [Content.Name], [Response.Status]]
+? Value.Metadata(Web.Contents("%WEB%", [RelativePath = "answer", Query = [text = "a b", type = "text/csv"]]))[Content.Uri]()
+? Value.Metadata(Web.Contents("%WEB%/answer/file.csv?text=a", []))[[Content.Type], [Content.Name], [Response.Status]]
+? Value.Metadata(Web.Contents("%WEB%/answer?text=a&header=Content-Disposition:attachment;%20filename=%22my.csv%22"))[Content.Name]
+? got("/answer?status=404&text=x")
+? got("/answer?status=404&text=x&reason=Gone%20Away")
+? got("/answer?status=404&text=x", [ManualStatusHandling = {404}])
+? Value.Metadata(Web.Contents("%WEB%/answer?status=404&text=x", [ManualStatusHandling = {404}]))[Response.Status]
+? got("/answer?status=404&text=x", [ManualStatusHandling = {400}])
+? got("/answer?status=400&text=x")
+? got("/answer?status=405&text=x")
+? got("/answer?status=409&text=x")
+? got("/answer?status=410&text=x")
+? got("/answer?status=418&text=x&reason=Teapot")
+? got("/answer?status=429&text=x")
+? got("/answer?status=500&text=x")
+? got("/answer?status=501&text=x")
+? got("/answer?status=502&text=x")
+? got("/answer?status=503&text=x")
+? got("/answer?status=504&text=x")
+? got("/answer?status=204")
+? got("/answer?status=201&text=x")
+? got("/answer?status=206&text=x")
+? got("/answer?status=302&header=Location:/answer%3Ftext%3Dthere")
+? Value.Metadata(Web.Contents("%WEB%/answer?status=302&header=Location:/answer%3Ftext%3Dthere"))[Content.Uri]()
+? got("/answer?status=302&header=Location:/answer%3Ftext%3Dthere", [ManualStatusHandling = {302}])
+? got("/answer?status=304")
+? got("/echo/-/a b/ä?q=ö%20x&r=1+2#frag")
+? got("/echo/-", [RelativePath = "a b/ä", Query = [q = "ö x", r = "1+2", s = "a&b=c", t = {"1", "2"}]])
+? got("/echo/accept,content-type,x-a,user-agent,accept-encoding,cache-control,connection/")
+? got("/echo/accept,content-type,x-a,user-agent/", [Headers = [#"X-A" = "1", Accept = "text/x", #"User-Agent" = "me"]])
+? got("/echo/accept,content-type,content-length/", [Content = Text.ToBinary("a=1&b=ä")])
+? got("/echo/accept,content-type/", [Content = Text.ToBinary("{}"), Headers = [#"Content-Type" = "application/json"]])
+? got("/echo/content-type/", [Content = #binary({})])
+? got("/echo/x-a/", [Headers = [#"X-A" = 1]])
+? got("/echo/x-a/", [Headers = [#"X-A" = null]])
+? got("/echo/x-a/", [Headers = [#"X-A" = ""]])
+? got("/echo/x-a/", [Headers = [#"X-A" = {"1", "2"}]])
+? got("/echo/x-a/", [Headers = [#"X A" = "1"]])
+? got("/echo/host/", [Headers = [Host = "a"]])
+? got("/echo/range/", [Headers = [Range = "bytes=0-1"]])
+? got("/echo/content-type/", [Headers = [#"Content-Type" = "a/b"]])
+? got("/echo/-/", [IsRetry = true, Timeout = #duration(0, 0, 1, 0), ExcludedFromCacheKey = {"X"}])
+? got("/echo/-/", [Timeout = #duration(0, 0, 0, 0)])
+? Text.FromBinary(Web.Contents("%WEB%/answer?latin=%C3%A4&type=text/plain;%20charset=iso-8859-1"))
+? Csv.Document(Web.Contents("%WEB%/answer?latin=%C3%A4;b&type=text/csv;%20charset=iso-8859-1"))
+? Csv.Document(Web.Contents("%WEB%/answer?text=%C3%A4,b&type=text/csv"))
+? Lines.FromBinary(Web.Contents("%WEB%/answer?latin=%C3%A4&type=text/plain;%20charset=iso-8859-1"))
+? Json.Document(Web.Contents("%WEB%/answer?text={%22a%22:[1,%22%C3%A4%22]}&type=application/json"))
+? Json.Document(Web.Contents("%WEB%/answer?latin={%22a%22:[1,%22%C3%A4%22]}&type=application/json;%20charset=iso-8859-1"))
+? Xml.Tables(Web.Contents("%WEB%/answer?text=<a><b>1</b><b>2</b></a>&type=text/xml"))
+? Excel.Workbook(Web.Contents("%WEB%/answer?file=names.xlsx"))[[Name], [Kind]]
+? Web.Headers("%WEB%/answer?text=hello&type=text/plain&header=X-A:1")
+? Value.Metadata(Web.Headers("%WEB%/answer?text=hello&type=text/plain&header=X-A:1"))
+? Web.Headers("%WEB%/answer?status=404&text=hello")
+? Web.Headers("%WEB%/answer?status=404&text=hello", [ManualStatusHandling = {404}])
+? Web.Headers("%WEB%/echo/x-a/", [Headers = [#"X-A" = "1"], Query = [a = "1"]])
+? Binary.Length(Web.Contents("%WEB%/answer?text=hello"))
+? Web.Contents("%WEB%/answer?text=hello") = Web.Contents("%WEB%/answer?text=hello")
+? Text.FromBinary(Binary.Range(Web.Contents("%WEB%/answer?text=hello"), 1, 2))
+? Binary.InferContentType(Web.Contents("%WEB%/answer?text=a,b&type=text/x"))
+? Web.Contents("%WEB%/answer?text=hello")
+? got("/answer?status=407&text=x")
+info := (path, optional options) => Value.Metadata(if options = null then Web.Contents("%WEB%" & path) else Web.Contents("%WEB%" & path, options))
+# Headers, options and how addresses are put together.
+? info("/answer?text=a&type=text/plain&header=Accept-Ranges:v0&header=Access-Control-Allow-Origin:v1&header=Age:v2&header=Allow:v3&header=Cache-Control:v4&header=Content-Disposition:v5&header=Content-Encoding-X:v6&header=Content-Language:v7&header=Content-Location:v8&header=Content-MD5:v9&header=Content-Range:v10&header=ETag:v12&header=Link:v15&header=Location:v16&header=Pragma:v17&header=Proxy-Authenticate:v18&header=Retry-After:v19&header=Server:v20&header=Set-Cookie:v21&header=Trailer:v22&header=Upgrade:v23&header=Vary:v24&header=Via:v25&header=Warning:v26&header=WWW-Authenticate:v27&header=X-Powered-By:v28&header=X-Next:v29&header=X-RateLimit-Remaining:v30&header=x-ms-continuation:v31&header=OData-Version:v32&header=DataServiceVersion:v33&header=Request-Id:v34&header=Total-Count:v35&header=X-Total-Count:v36&header=Preference-Applied:v37&header=NextLink:v38&header=next-page:v39&header=Date:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Expires:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Last-Modified:Mon,%2001%20Jan%202024%2000:00:00%20GMT")[Headers]
+? Web.Headers("%WEB%/answer?text=a&type=text/plain&header=Accept-Ranges:v0&header=Access-Control-Allow-Origin:v1&header=Age:v2&header=Allow:v3&header=Cache-Control:v4&header=Content-Disposition:v5&header=Content-Encoding-X:v6&header=Content-Language:v7&header=Content-Location:v8&header=Content-MD5:v9&header=Content-Range:v10&header=ETag:v12&header=Link:v15&header=Location:v16&header=Pragma:v17&header=Proxy-Authenticate:v18&header=Retry-After:v19&header=Server:v20&header=Set-Cookie:v21&header=Trailer:v22&header=Upgrade:v23&header=Vary:v24&header=Via:v25&header=Warning:v26&header=WWW-Authenticate:v27&header=X-Powered-By:v28&header=X-Next:v29&header=X-RateLimit-Remaining:v30&header=x-ms-continuation:v31&header=OData-Version:v32&header=DataServiceVersion:v33&header=Request-Id:v34&header=Total-Count:v35&header=X-Total-Count:v36&header=Preference-Applied:v37&header=NextLink:v38&header=next-page:v39&header=Date:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Expires:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Last-Modified:Mon,%2001%20Jan%202024%2000:00:00%20GMT")
+? info("/answer?text=a&header=link:a&header=link:b&header=LINK:c")[Headers]
+? info("/answer?text={%22a%22:1}")[Content.Type]
+? info("/answer?text=<html></html>")[Content.Type]
+? info("/answer?text=<a/>")[Content.Type]
+? info("/answer?text=a,b")[Content.Type]
+? info("/answer?file=names.xlsx")[Content.Type]
+? info("/answer?text=")[Content.Type]
+? info("/answer/x.json?text=a")[Content.Type]
+? info("/answer/x.xlsx?file=names.xlsx")[Content.Type]
+? info("/answer?text=a&type=TEXT/Plain;charset=x")[Content.Type]
+? info("/answer?text=a&type=nonsense")[Content.Type]
+? info("/answer?text=a&type=a/b;c=d;e")[[Content.Type], [Headers]]
+? info("/answer?text=a&type=application/json;%20odata.metadata=minimal")[[Content.Type], [Headers]]
+? info("/answer?text=a", [])[Request.Options]
+? info("/answer?text=a", [Content = #binary({1})])[Request.Options]
+? info("/answer?text=a", [Query = null])[Request.Options]
+? info("/answer?text=a", [Headers = null])[Request.Options]
+? got("/answer?text=a", [Query = null, RelativePath = null, Headers = null, Timeout = null, IsRetry = null, ManualStatusHandling = null, ExcludedFromCacheKey = null, Content = null])
+? got("/echo/-/", [RelativePath = 1])
+? got("/echo/-/", [Headers = 1])
+? got("/echo/-/", [Headers = {}])
+? got("/echo/-/", [Timeout = 1])
+? got("/echo/-/", [IsRetry = 1])
+? got("/echo/-/", [Content = "a"])
+? got("/echo/-/", [ManualStatusHandling = 404])
+? got("/echo/-/", [ManualStatusHandling = {"404"}])
+? got("/echo/-/", [Other = 1])
+? got("/echo/x-a,x-b/", [Headers = [#"X-B" = "1", #"X-A" = " a "]])
+? got("/echo/x-a/", [Headers = [#"X-A" = "ä€"]])
+? got("/echo/x-a/", [Headers = [#"X-A" = "a#(lf)b"]])
+? got("/echo/x-a/", [Headers = [#"X-A" = "1", #"x-a" = "2"]])
+? got("/echo/x-a/", [Headers = [#"" = "1"]])
+? got("/echo/content-length/", [Headers = [#"Content-Length" = "1"]])
+? got("/echo/connection/", [Headers = [Connection = "close"]])
+? got("/echo/cookie/", [Headers = [Cookie = "a=b"]])
+? got("/echo/referer/", [Headers = [Referer = "http://a"]])
+? got("/echo/authorization/", [Headers = [Authorization = "Bearer x"]])
+? got("/echo/date/", [Headers = [Date = "Mon, 01 Jan 2024 00:00:00 GMT"]])
+? got("/echo/expect/", [Headers = [Expect = "100-continue"]])
+? got("/echo/if-modified-since/", [Headers = [#"If-Modified-Since" = "Mon, 01 Jan 2024 00:00:00 GMT"]])
+? got("/echo/accept-encoding/", [Headers = [#"Accept-Encoding" = "identity"]])
+? got("/echo/proxy-connection/", [Headers = [#"Proxy-Connection" = "a"]])
+? got("/echo/x-a/", [Headers = [#"X-A" = "1" meta [a = 1]]])
+? got("/echo/user-agent,range/", [Headers = [#"User-Agent" = "", Range = "x"]])
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/?a=1", [Query = [b = "2"]]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/?a=1", [Query = [a = "2"]]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [RelativePath = "y"]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x/", [RelativePath = "y/"]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [RelativePath = "/y"]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [RelativePath = "y?a=1&b=2"]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [RelativePath = "y?a=1", Query = [b = "2"]]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x?c=3", [RelativePath = "y?a=1", Query = [b = "2"]]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x?c=3", [RelativePath = "y"]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [RelativePath = "../z"]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [Query = [a = {}, b = null, c = "1"]]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [Query = [a = "'()!*~ $,/:@?%"]]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x", [RelativePath = "a%20b%2Fc'()!*~$,:@;=&"]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/x%2Fy/%41/é?q='()!*~ $,/:@?%25;"))
+? Text.FromBinary(Web.Contents("HTTP://LocalHost:47811/echo/-/"))
+? info("/answer/a/b.txt?status=404&x=1#f")
+? try got("/answer?status=404") catch (e) => e[Message.Parameters]
+? try got("/answer?status=404") catch (e) => Record.FieldNames(e)
+? try got("/answer?status=404") catch (e) => [a = e[Reason], b = e[Message.Format]]
+# What is looked at when, names that are there twice, what an answer looks like.
+? List.Transform({"Query", "RelativePath", "Headers", "Timeout", "IsRetry", "ManualStatusHandling", "ExcludedFromCacheKey", "Content", "ApiKeyName"}, (n) => try got("/answer?text=a", Record.FromList({null}, {n})) catch (e) => e[Detail])
+? List.Transform({[Headers = [Host = "a"]], [Headers = [a = 1]], [Other = 1], [Query = [a = null]], [ManualStatusHandling = {"a"}], [RelativePath = 1], [ExcludedFromCacheKey = {1}], [Timeout = 1]}, (o) => try (Web.Contents("%WEB%/echo/-/", o) is binary) catch (e) => "at once")
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/?c=3&A=1&%61=5", [Query = [a = "2"]]))
+? Text.FromBinary(Web.Contents("%WEB%/echo/-/?q=1", [RelativePath = "y?q=2&q=3", Query = [q = {"4", "5"}]]))
+? info("/answer?text=a&header=SERVER:x&header=etag:y&header=age:1&header=Age:2")[Headers]
+? List.Transform({"text=<table><tr><td>1</td></tr></table>", "text=<p>x</p>", "text=<HTML>", "text=text <html>", "text=<!DOCTYPE html>", "text=<?xml version=%221.0%22?><a/>", "text=<head></head>", "text=<body>", "text=<div>", "text=<!-- a --><html>", "text=%EF%BB%BFa", "text=   a", "text=%0A"}, (q) => info("/answer?" & q)[Content.Type])
+? List.Transform({"%25PDF-1.4%0A1", "%89PNG%0D%0A%1A%0A%00%00%00%0DIHDR", "GIF89a%01%00%01%00", "%FF%D8%FF%E0%00%10JFIF%00", "%00%01%02%03", "PK%03%04abc", "a%00b", "%E4", "a%01b", "a%1Bb", "%FF%FEa%00", "%1F%8B%08%00", "{%5Crtf1 a}", "BM%00%00%00%00", "%D0%CF%11%E0%A1%B1%1A%E1", "II*%00", "%00%00%01%00", "ID3", "RIFF%00%00%00%00WAVE"}, (q) => info("/answer?latin=" & q)[Content.Type])
+? Html.Table(Web.Contents("%WEB%/answer?latin=<p>%C3%A4</p>&type=text/html;%20charset=iso-8859-1"), {{"a", "p"}})
+? Html.Table(Web.Contents("%WEB%/answer?text=<p>%C3%A4</p>&type=text/html;%20charset=utf-8"), {{"a", "p"}})
+? Table.ToRows(Csv.Document(Web.Contents("%WEB%/answer?text=a,b%0A1,2&type=text/csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.None]))
+? {try got("/answer?status=404&n=1") catch (e) => 1, try got("/answer?status=404&n=1") catch (e) => 2, got("/answer?text=a&n=2"), got("/answer?text=a&n=2", [IsRetry = true]), got("/answer?text=a&n=2", [IsRetry = true])}
+? got("/echo/if-modified-since/", [Headers = [#"If-Modified-Since" = #datetime(2024, 1, 2, 3, 4, 5)]])

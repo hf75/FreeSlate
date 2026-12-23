@@ -441,14 +441,17 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Gives a cell a formula and leaves the tables alone, whose totals say what their cells hold.</summary>
-    internal void PutFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
+    /// <param name="style">How the formula names cells, as a program writes it; null for one read before, in the file's own notation.</param>
+    internal void PutFormula(int row, int column, string formula, ReferenceStyle? style = ReferenceStyle.A1)
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(row, column);
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
-        text = Workbook.Numbered(TypedFormula.Prefixed(Notation.Read(text, row, column, style), row, column), row, column);
+        if (style is { } given)
+            text = Notation.Read(text, row, column, given, name => Workbook.Names.Find(name, this) != null);
+        text = Workbook.Numbered(TypedFormula.Prefixed(text, row, column), row, column);
         if (Workbook.Tables.Count > 0)
             text = Workbook.Tables.Named(text, this, row, column);
         CheckTied(new RangeRef(row, column, row, column));

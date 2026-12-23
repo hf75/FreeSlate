@@ -241,6 +241,11 @@ static class TypedFormula
                     }
                 case ParenNode paren:
                     return new ParenNode(Node(paren.Inner), paren.CloseSpace) { Space = paren.Space };
+                case FunctionNode { Word: { } word } field when defined(word, null):
+                    return Node(new NameNode(null, word) { Space = field.Space });
+                case FunctionNode { Arguments: [NameNode { Sheet: null, Quoted: false } own, ..] } field when FormulaParser.FieldOf(field) != null && !Given(own.Name) && culture.IsByNumbers(own.Name) && !own.Name.AsSpan().ContainsAnyInRange('0', '9'):
+                    // The formula's own row or column is a name before a field (measured: =RC.[Name] is ='RC'.[Name] and #FIELD!).
+                    return field;
                 case FunctionNode function:
                     return Function(function);
                 case CallNode call:
@@ -249,6 +254,8 @@ static class TypedFormula
                     throw Numbers(name.Name);
                 case NameNode { Sheet: null, Quoted: false } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
+                case NameNode { Sheet: null } name when given.Count > 0 && !defined(name.Name, null) && FormulaParser.Fields(name, Given) is { } fields:
+                    return Node(fields);
                 case NameNode { Sheet: null } name when CellRef.TryParse(name.Name, out _):
                     // A cell beside a name of LET's that is one too: a name, with the prefix of Excel's own (measured).
                     return new NameNode(null, FormulaParser.CellPrefix + name.Name) { Space = name.Space };
@@ -465,7 +472,7 @@ static class TypedFormula
         "ERFC.PRECISE", "EXPAND", "EXPON.DIST", "F.DIST", "F.DIST.RT", "F.INV", "F.INV.RT", "F.TEST", "FIELDVALUE",
         "FILTERXML", "FLOOR.MATH", "FLOOR.PRECISE", "FORECAST.ETS", "FORECAST.ETS.CONFINT", "FORECAST.ETS.SEASONALITY",
         "FORECAST.ETS.STAT", "FORECAST.LINEAR", "FORMULATEXT", "GAMMA", "GAMMA.DIST", "GAMMA.INV", "GAMMALN.PRECISE",
-        "GAUSS", "GROUPBY", "HSTACK", "HYPGEOM.DIST", "IFNA", "IFS", "IMCOSH", "IMCOT", "IMCSC", "IMCSCH", "IMSEC",
+        "GAUSS", "GROUPBY", "HSTACK", "HYPGEOM.DIST", "IFNA", "IFS", "IMAGE", "IMCOSH", "IMCOT", "IMCSC", "IMCSCH", "IMSEC",
         "IMSECH", "IMSINH", "IMTAN", "ISFORMULA", "ISOMITTED", "ISOWEEKNUM", "LAMBDA", "LET", "LOGNORM.DIST",
         "LOGNORM.INV", "MAKEARRAY", "MAP", "MAXIFS", "MINIFS", "MODE.MULT", "MODE.SNGL", "MUNIT", "NEGBINOM.DIST",
         "NORM.DIST", "NORM.INV", "NORM.S.DIST", "NORM.S.INV", "NUMBERVALUE", "PDURATION", "PERCENTILE.EXC",

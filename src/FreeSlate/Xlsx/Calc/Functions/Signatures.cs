@@ -180,6 +180,9 @@ static partial class Functions
         ("FALSE", 0, 0, "", 0),
         ("FDIST", 3, 3, "vvv", 0),
         ("FIELDVALUE", 2, 2, "VV", Array),
+        // What files write for =A1.Population and =A1.[Population], whose TRUE says so. Of several cells an older formula takes one
+        // where ABS does: SUM(A1:A4.Population) adds one, SUMPRODUCT(A1:A4.Population) all (measured, questions/rich/19-older).
+        ("_FV", 2, 3, "vvv", 0),
         ("FILTER", 3, 4, "AAT+T", Array),
         ("FILTERXML", 2, 2, "vv", Array),
         ("FIND", 2, 3, "vvv", 0),
@@ -231,6 +234,7 @@ static partial class Functions
         ("IFNA", 2, 2, "TR", Single),
         ("IFS", 2, 254, "+TR", Array),
         ("IMABS", 1, 1, "x", 0),
+        ("IMAGE", 1, 5, "vvvvv", 0),
         ("IMAGINARY", 1, 1, "x", 0),
         ("IMARGUMENT", 1, 1, "x", 0),
         ("IMCONJUGATE", 1, 1, "x", 0),

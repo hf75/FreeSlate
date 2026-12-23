@@ -591,6 +591,17 @@ public static class MakeFacts
     static ZipArchiveEntry? Entry(ZipArchive zip, string part) =>
         zip.GetEntry(part) ?? zip.Entries.FirstOrDefault(e => string.Equals(e.FullName, part, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>The sheets of a saved workbook with their names, for words that tell more of them.</summary>
+    internal static IEnumerable<(string Name, XElement Root)> Sheets(ZipArchive zip)
+    {
+        var relations = Relations(zip, "xl/workbook.xml");
+        foreach (var sheet in Xml(zip, "xl/workbook.xml")!.Elements().Where(e => e.Name.LocalName == "sheets").Elements())
+        {
+            if (relations.TryGetValue((string?)sheet.Attribute(XName.Get("id", OfficeRelationships)) ?? "", out var relation) && Xml(zip, relation.Target) is { } root)
+                yield return ((string?)sheet.Attribute("name") ?? "", root);
+        }
+    }
+
     internal static XElement? Xml(ZipArchive zip, string part)
     {
         if (Entry(zip, part) is not { } entry)

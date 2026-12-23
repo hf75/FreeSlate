@@ -1,5 +1,6 @@
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -47,7 +48,8 @@ public sealed record FindOptions
 public sealed partial class Worksheet
 {
     /// <summary>
-    /// What Excel's formula bar shows of a cell and a user edits, in the workbook's language: the formula; a number
+    /// What Excel's formula bar shows of a cell and a user edits, in the workbook's language: the formula, its cells
+    /// named as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>); a number
     /// with all its digits, a percentage as one, a date or time in the system's form with the time to the second; a
     /// logical value or an error value by its name; a text, with the apostrophe in front where one keeps it a text.
     /// <see cref="Enter(int, int, string)"/> takes it back.
@@ -56,7 +58,7 @@ public sealed partial class Worksheet
     {
         Check(row, column);
         Load();
-        var text = Entered(row, column) ?? "";
+        var text = FormulaLocal(row, column) ?? Entered(row, column) ?? "";
         return !HasFormula(row, column) && this[row, column].IsText && Style(row, column).QuotePrefix ? "'" + text : text;
     }
 
@@ -76,6 +78,9 @@ public sealed partial class Worksheet
         if (value.IsEmpty || Filling(row, column) != null)
             return null;
         var culture = Workbook.Culture;
+        // An entity or a link by its text, a picture by its alternative text (measured from Range.Formula).
+        if (value.Rich is { Kind: not (RichKind.FormattedNumber or RichKind.Annotated or RichKind.Error) } rich)
+            return RichShown.Text(rich, culture, Workbook.Date1904);
         return value.Kind switch
         {
             ValueKind.Number => EntryNumber(value.Number, Style(row, column).NumberFormat(culture), culture, Workbook.Date1904),

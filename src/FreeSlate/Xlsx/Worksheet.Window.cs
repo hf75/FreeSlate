@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -46,6 +47,9 @@ public sealed record SheetView
     /// <summary>The ruler of the page layout.</summary>
     public bool Ruler { get; init; } = true;
 
+    /// <summary>Whether cells that hold a data type (<see cref="RichKind.Entity"/>) show its icon before their text.</summary>
+    public bool DataTypeIcons { get; init; } = true;
+
     /// <summary>The first cell the window shows; of a sheet with panes the first of the upper left one.</summary>
     public CellRef TopLeft { get; init; }
 }
@@ -74,7 +78,7 @@ public sealed partial class Worksheet
                 Mode = mode, Zoom = (int)(SheetSections.Number(view, "zoomScale") ?? 100), GridLines = SheetSections.Flag(view, "showGridLines", true),
                 GridColor = SheetSections.Flag(view, "defaultGridColor", true) ? null : (int)(SheetSections.Number(view, "colorId") ?? 64), Headings = SheetSections.Flag(view, "showRowColHeaders", true),
                 Zeros = SheetSections.Flag(view, "showZeros", true), Formulas = SheetSections.Flag(view, "showFormulas", false), RightToLeft = SheetSections.Flag(view, "rightToLeft", false),
-                OutlineSymbols = SheetSections.Flag(view, "showOutlineSymbols", true), Ruler = SheetSections.Flag(view, "showRuler", true),
+                OutlineSymbols = SheetSections.Flag(view, "showOutlineSymbols", true), Ruler = SheetSections.Flag(view, "showRuler", true), DataTypeIcons = RichMarkup.ShowsIcons(view),
                 TopLeft = CellRef.TryParse((string?)view?.Attribute("topLeftCell"), out var corner) ? corner : default,
             };
         }
@@ -113,6 +117,8 @@ public sealed partial class Worksheet
                 SheetSections.Flag(view, "rightToLeft", value.RightToLeft, false);
                 SheetSections.Flag(view, "showOutlineSymbols", value.OutlineSymbols, true);
                 SheetSections.Flag(view, "showRuler", value.Ruler, true);
+                if (value.DataTypeIcons != had.DataTypeIcons)
+                    RichMarkup.ShowIcons(view, value.DataTypeIcons);
                 view.SetAttributeValue("topLeftCell", value.TopLeft == default ? null : value.TopLeft.ToString());
             });
             // The sheet's properties say of the outline's buttons too whether they show (measured).

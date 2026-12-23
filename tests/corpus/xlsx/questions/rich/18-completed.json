@@ -1,0 +1,36 @@
+{"hash":"7197ff8eac925f76","excel":"16.0.20625","asked":"2026-12-23T15:47:49","language":"list separator ','","decimal":","}
+{"q":"?complete H3 \"D\"","at":"Sheet1!H3","is":"Dates"}
+{"q":"?complete J3 \"wo\"","at":"Sheet1!J3","is":"words"}
+{"q":"?complete L3 \"AB\"","at":"Sheet1!L3","is":""}
+{"q":"?complete L3 \"AB\"","at":"Sheet1!L3","is":"abc"}
+{"q":"?complete N3 \"Be\"","at":"Sheet1!N3","is":""}
+{"q":"?complete P3 \"Be\"","at":"Sheet1!P3","is":"Berlin"}
+{"q":"?complete R3 \"Be\"","at":"Sheet1!R3","is":"Berlin"}
+{"q":"?complete T3 \"wo\"","at":"Sheet1!T3","is":"words"}
+{"q":"?complete V5 \"s\"","at":"Sheet1!V5","is":"same"}
+{"q":"?complete X5 \"2 o\"","at":"Sheet1!X5","is":"2 of"}
+{"q":"?complete Z4 \"tw\"","at":"Sheet1!Z4","is":"two"}
+{"q":"?complete AB5 \"W\"","at":"Sheet1!AB5","is":""}
+{"q":"?complete AB5 \"WA\"","at":"Sheet1!AB5","is":""}
+{"q":"?complete AB5 \"TR\"","at":"Sheet1!AB5","is":""}
+{"q":"?complete AD6 \"#N\"","at":"Sheet1!AD6","is":""}
+{"q":"?complete AD6 \"#D\"","at":"Sheet1!AD6","is":""}
+{"q":"?complete AD6 \"5\"","at":"Sheet1!AD6","is":""}
+{"q":"?complete AF8 \"wi\"","at":"Sheet1!AF8","is":""}
+{"q":"?complete AF8 \"Bi\"","at":"Sheet1!AF8","is":""}
+{"q":"?complete AF8 \"pa\"","at":"Sheet1!AF8","is":""}
+{"q":"?complete AF8 \"A p\"","at":"Sheet1!AF8","is":""}
+{"q":"?complete AF8 \"Lo\"","at":"Sheet1!AF8","is":""}
+{"q":"?complete AI4 \"ab\"","at":"Sheet1!AI4","is":""}
+{"q":"?complete AI4 \"ab\"","at":"Sheet1!AI4","is":"Abc"}
+{"q":"?complete AK3 \"ab\"","at":"Sheet1!AK3","is":""}
+{"q":"?complete AM4 \"ab\"","at":"Sheet1!AM4","is":""}
+{"q":"?complete AM4 \"y\"","at":"Sheet1!AM4","is":"y"}
+{"q":"?complete AO4 \"ab\"","at":"Sheet1!AO4","is":""}
+{"q":"?complete AO4 \"x\"","at":"Sheet1!AO4","is":"x"}
+{"q":"?complete AR4 \"ab\"","at":"Sheet1!AR4","is":"abc"}
+{"q":"?complete AU5 \"ABC\"","at":"Sheet1!AU5","is":"ABC"}
+{"q":"?complete AW4 \"ab\"","at":"Sheet1!AW4","is":"abd"}
+{"q":"?complete AY8 \"ab\"","at":"Sheet1!AY8","is":""}
+{"q":"?complete AY6 \"ab\"","at":"Sheet1!AY6","is":""}
+{"q":"?complete AY4 \"ab\"","at":"Sheet1!AY4","is":""}

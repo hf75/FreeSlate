@@ -1,0 +1,89 @@
+book values.xlsx
+# Filters of a column that holds every kind of rich value; the first cell is its head.
+A1:B18 filter 1 "A wide one"
+?markup
+unfilter
+A1:B18 filter 1 "Bild"
+?markup
+unfilter
+A1:B18 filter 1 "=*wide*"
+?markup
+unfilter
+A1:B18 filter 1 "A web one"
+?markup
+unfilter
+A1:B18 filter 1 "Berlin page"
+?markup
+unfilter
+A1:B18 filter 1 "#WERT!"
+?markup
+unfilter
+A1:B18 filter 1 "#VALUE!"
+?markup
+unfilter
+A1:B18 filter 1 "Berlin"
+?markup
+unfilter
+A1:B18 filter 1 "42"
+?markup
+unfilter
+A1:B18 filter 1 "#FELD!"
+?markup
+unfilter
+A1:B18 filter 1 "#FIELD!"
+?markup
+unfilter
+A1:B18 filter 1 "word"
+?markup
+unfilter
+A1:B18 filter 1 ">B"
+?markup
+unfilter
+A1:B18 filter 1 "<>*e*"
+?markup
+unfilter
+A1:B18 filter 1 "12,500"
+?markup
+unfilter
+A1:B18 filter 1 "12,5"
+?markup
+unfilter
+A1:B18 filter 1 "12.5"
+?markup
+unfilter
+A1:B18 filter 1 ">10"
+?markup
+unfilter
+A1:B18 filter 1 "<=12.5"
+?markup
+unfilter
+A1:B18 filter 1 "="
+?markup
+unfilter
+A1:B18 filter 1 "<>"
+?markup
+unfilter
+A1:B18 filter 1 "TRUE"
+?markup
+unfilter
+A1:B18 filter 1 "WAHR"
+?markup
+unfilter
+A1:B18 filter 1 values "Berlin", "12,500", "42", blank
+?markup
+unfilter
+A1:B18 filter 1 field "Source" "book"
+?markup
+unfilter
+A1:B18 filter 1 field "Name" "Berlin"
+?markup
+unfilter
+A1:B18 filter 1 field "Text" "A wide one"
+?markup
+unfilter
+A1:B18 filter 1 field "Source" "<>book"
+?markup
+unfilter
+A1:B18 filter 1 field "field" "Mayor"
+?markup
+unfilter

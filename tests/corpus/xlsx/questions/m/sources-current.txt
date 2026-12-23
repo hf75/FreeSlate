@@ -1,0 +1,35 @@
+# The workbook the query stands in.
+! names.xlsx
+w := Table.SelectRows(Excel.CurrentWorkbook(), each not Text.Contains([Name], "Answers") and not Text.StartsWith([Name], "Tabelle_"))
+? w[Name]
+? Table.RowCount(w)
+? Value.Type(Excel.CurrentWorkbook())
+? Table.Keys(Excel.CurrentWorkbook())
+? Value.Metadata(Excel.CurrentWorkbook())
+? Value.Type(Excel.CurrentWorkbook)
+? Table.TransformRows(w, each {[Name], (try [Content])})
+? Table.TransformRows(w, each {[Name], (try Value.Type([Content]))})
+? Excel.CurrentWorkbook(){[Name = "Sales"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "sales"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Box"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "One"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "One"]}[Content]{0}[Column1]
+? Excel.CurrentWorkbook(){[Name = "Nothing"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Constant"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Moving"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Two_areas"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Column"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Unused"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Local"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Data!Local"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Secret"]}[Content]
+? Excel.CurrentWorkbook(){[Name = "Bare"]}[Content]
+? w{0}[Name]
+? Excel.CurrentWorkbook(1)
+? Table.Keys(Excel.CurrentWorkbook(){[Name = "Sales"]}[Content])
+? Value.Metadata(Excel.CurrentWorkbook(){[Name = "Sales"]}[Content])
+? Table.TransformColumnTypes(Excel.CurrentWorkbook(){[Name = "Sales"]}[Content], {{"Item", type text}, {"Price", type number}, {"Day", type date}})
+? Table.SelectRows(Excel.CurrentWorkbook(){[Name = "Sales"]}[Content], each [Price] > 2)
+? Value.Type(Excel.CurrentWorkbook(){[Name = "Sales"]}[Content]{0}[Day])
+? Table.RowCount(Excel.CurrentWorkbook(){[Name = "Column"]}[Content])
+? {(try Excel.CurrentWorkbook(){[Name = "Secret"]}[Content])[Error][Reason], (try Excel.CurrentWorkbook(){[Name = "Nothing"]}[Content])[Error][Reason]}

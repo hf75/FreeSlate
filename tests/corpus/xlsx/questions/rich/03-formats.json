@@ -1,0 +1,38 @@
+{"hash":"09764b868af43edc","excel":"16.0.20625","asked":"2026-12-23T14:49:20","language":"list separator ','","decimal":","}
+{"q":"? =A5.Pop","at":"Sheet1!ZZ1001","v":3600.5,"t":"3600,50 km","f":"=A5.Pop","format":"0,00 \"km\""}
+{"q":"? =A5.Size","at":"Sheet1!ZZ1201","v":0.125,"t":"12,5%","f":"=A5.Size","format":"0,0%"}
+{"q":"? =A5.Name","at":"Sheet1!ZZ1401","v":"Berlin","t":"Berlin","f":"=A5.Name","format":"0,00 \"km\""}
+{"q":"? =A5.Plain","at":"Sheet1!ZZ1601","v":2,"t":"2","f":"=A5.Plain"}
+{"q":"? =A5.Km","at":"Sheet1!ZZ1801","v":12.5,"t":"12,5","rich":"12,5","f":"=A5.Km"}
+{"q":"? =B5.Pop","at":"Sheet1!ZZ2001","v":3600.5,"t":"3600,50 km","f":"=B5.Pop","format":"0,00 \"km\""}
+{"q":"? =B5.Plain","at":"Sheet1!ZZ2201","v":2,"t":"2","f":"=B5.Plain"}
+{"q":"? =B5.Name","at":"Sheet1!ZZ2401","v":"Berlin","t":"Berlin","f":"=B5.Name","format":"0,00 \"km\""}
+{"q":"? =A5.Pop+A5.Size","at":"Sheet1!ZZ2601","v":3600.625,"t":"3600,63 km","f":"=A5.Pop+A5.Size","format":"0,00 \"km\""}
+{"q":"? =A5.Plain+A5.Pop","at":"Sheet1!ZZ2801","v":3602.5,"t":"3602,50 km","f":"=A5.Plain+A5.Pop","format":"0,00 \"km\""}
+{"q":"? =SUM(A5.Pop,A5.Size)","at":"Sheet1!ZZ3001","v":3600.625,"t":"3600,625","f":"=SUM(A5.Pop,A5.Size)","fl":"=SUMME(A5.Pop;A5.Size)"}
+{"q":"? =A6.City.Pop","at":"Sheet1!ZZ3201","v":3600.5,"t":"3600,50 km","f":"=A6.City.Pop","format":"0,00 \"km\""}
+{"q":"? =A6.[City].Size","at":"Sheet1!ZZ3401","v":0.125,"t":"12,5%","f":"=A6.[City].Size","format":"0,0%"}
+{"q":"? =(A5).Pop","at":"Sheet1!ZZ3601","v":3600.5,"t":"3600,5","f":"=(A5).Pop"}
+{"q":"? =A5:A6.Pop","at":"Sheet1!ZZ3801","rows":2,"columns":1,"v":[3600.5,{"e":"#FIELD!"}],"t":"3600,50 km","rich":[null,"#FELD!"],"f":"=A5:A6.Pop","format":"0,00 \"km\""}
+{"q":"? =A6:A5.Pop","at":"Sheet1!ZZ4001","rows":2,"columns":1,"v":[3600.5,{"e":"#FIELD!"}],"t":"3600,50 km","rich":[null,"#FELD!"],"f":"=A5:A6.Pop","format":"0,00 \"km\""}
+{"q":"? =FIELDVALUE(A5,\"Pop\")","at":"Sheet1!ZZ4201","v":3600.5,"t":"3600,50 km","f":"=FIELDVALUE(A5,\"Pop\")","fl":"=FELDWERT(A5;\"Pop\")","format":"0,00 \"km\""}
+{"q":"? =FIELDVALUE(B5,\"Pop\")","at":"Sheet1!ZZ4401","v":3600.5,"t":"3600,50 km","f":"=FIELDVALUE(B5,\"Pop\")","fl":"=FELDWERT(B5;\"Pop\")","format":"0,00 \"km\""}
+{"q":"? =IF(TRUE,A5.Pop)","at":"Sheet1!ZZ4601","v":3600.5,"t":"3600,5","f":"=IF(TRUE,A5.Pop)","fl":"=WENN(WAHR;A5.Pop)"}
+{"q":"? =A5.Km*2","at":"Sheet1!ZZ4801","v":25,"t":"25","f":"=A5.Km*2"}
+{"q":"? =A7.Grid","at":"Sheet1!ZZ5001","rows":2,"columns":2,"v":[{"e":"#VALUE!"},{"e":"#VALUE!"},3,12.5],"t":"Berlin","rich":["Berlin","Outer",null,"12,5"],"f":"=A7.Grid"}
+{"q":"? =A7.Grid.Pop","at":"Sheet1!ZZ5201","rows":2,"columns":2,"v":[3600.5,{"e":"#FIELD!"},{"e":"#FIELD!"},{"e":"#FIELD!"}],"t":"3600,5","rich":[null,"#FELD!","#FELD!","#FELD!"],"f":"=A7.Grid.Pop"}
+{"q":"? =INDEX(A7.Grid,1,1).Pop","at":"Sheet1!ZZ5401","v":3600.5,"t":"3600,5","f":"=INDEX(A7.Grid,1,1).Pop","fl":"=INDEX(A7.Grid;1;1).Pop"}
+{"q":"? =INDEX(A7.Grid,1,1)","at":"Sheet1!ZZ5601","v":{"e":"#VALUE!"},"t":"Berlin","rich":"Berlin","f":"=INDEX(A7.Grid,1,1)","fl":"=INDEX(A7.Grid;1;1)"}
+{"q":"? =INDEX(A1:A5,5).Pop","at":"Sheet1!ZZ5801","v":3600.5,"t":"3600,5","f":"=INDEX(A1:A5,5).Pop","fl":"=INDEX(A1:A5;5).Pop"}
+{"q":"? =LET(x,A5,x.Pop)","at":"Sheet1!ZZ6001","v":3600.5,"t":"3600,5","f":"=LET(x,A5,x.Pop)","fl":"=LET(x;A5;x.Pop)"}
+{"q":"? =A5.Pop&\"\"","at":"Sheet1!ZZ6201","v":"3600,5","t":"3600,5","f":"=A5.Pop&\"\""}
+{"q":"? =A1","at":"Sheet1!ZZ6401","v":12.5,"t":"12,500","rich":"12,500","f":"=A1"}
+{"q":"? =A1+B1","at":"Sheet1!ZZ6601","v":25,"t":"25,00","f":"=A1+B1","format":"0,00"}
+{"q":"? =A4+0","at":"Sheet1!ZZ6801","v":12.5,"t":"12,5","f":"=A4+0"}
+{"q":"? =A2*2","at":"Sheet1!ZZ7001","v":25,"t":"25","f":"=A2*2"}
+{"q":"? =MAX(A5.Pop)","at":"Sheet1!ZZ7201","v":3600.5,"t":"3600,5","f":"=MAX(A5.Pop)"}
+{"q":"? =ROUND(A5.Pop,1)","at":"Sheet1!ZZ7401","v":3600.5,"t":"3600,5","f":"=ROUND(A5.Pop,1)","fl":"=RUNDEN(A5.Pop;1)"}
+{"q":"? =G5.Pop","at":"Sheet1!ZZ7601","v":3600.5,"t":"3600,50 km","f":"=G5.Pop","format":"0,00 \"km\""}
+{"q":"? =A5.Nope","at":"Sheet1!ZZ7801","v":{"e":"#FIELD!"},"t":"#FELD!","rich":"#FELD!","f":"=A5.Nope"}
+{"q":"? =@A5:A6.Pop","at":"Sheet1!ZZ8001","v":{"e":"#FIELD!"},"t":"#FELD!","rich":"#FELD!","f":"=@A5:A6.Pop"}
+{"q":"? =A5.pop","at":"Sheet1!ZZ8201","v":3600.5,"t":"3600,50 km","f":"=A5.pop","format":"0,00 \"km\""}

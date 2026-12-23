@@ -1,0 +1,86 @@
+book cities.xlsx
+# Sorts by a field of the entities (Excel's SubField); B tells the order, by which the rows are put back.
+A1:C11 sort A; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A desc; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Name"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Name" desc; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Population"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Population" desc; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Capital"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Capital" desc; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Country", A field "Population" desc; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Country" desc, B desc; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Mayor.Age"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "#5#Mayor#3#Age"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Mayor"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Nothing"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "name"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "_DisplayString"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A list "Oslo,Lyon"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Founded"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort A field "Founded" numbers; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort B field "Name"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header
+A1:C11 sort C desc, A field "Name"; header
+?cells A2:B11
+?markup
+A1:C11 sort B; header

@@ -1,0 +1,10 @@
+book values.xlsx
+# Texts replaced: only cells that hold them as plain texts change.
+A1:A18 op replace "Berlin" "Bonn"
+?cells A1:A18
+A1:A18 op replace "42" "43"
+?cells A15:A18
+A1:A18 op replace "word" "words" whole
+?cells A15:A18
+A1:A18 op replace "1" "2"
+?cells A8:A11

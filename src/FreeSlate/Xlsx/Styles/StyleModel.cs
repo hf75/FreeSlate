@@ -326,6 +326,9 @@ public sealed class CellFormat
     /// <summary>The cell shows a pivot table's button.</summary>
     public bool PivotButton { get; init; }
 
+    /// <summary>What the cell shows in place of a value's text: a check box.</summary>
+    public CellControl Control { get; init; }
+
     /// <summary>Which parts the format sets itself and does not take from its named style when that changes; of a named style's format, which parts the style includes.</summary>
     public bool ApplyNumberFormat { get; init; }
     public bool ApplyFont { get; init; }

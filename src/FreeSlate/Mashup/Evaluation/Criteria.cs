@@ -61,7 +61,9 @@ sealed class ValueEquality : IEqualityComparer<MValue>
 sealed class ComparerEquality(MFunction comparer) : IEqualityComparer<MValue>
 {
     /// <summary>The comparers of the library compare texts; of other values they know which are the same.</summary>
-    readonly bool isOwn = comparer is CultureComparer or LibraryFunction { Name: "Comparer.Ordinal" or "Comparer.OrdinalIgnoreCase" };
+    readonly bool isOwn = IsOfLibrary(comparer);
+
+    internal static bool IsOfLibrary(MFunction comparer) => comparer is CultureComparer or LibraryFunction { Name: "Comparer.Ordinal" or "Comparer.OrdinalIgnoreCase" };
 
     public bool IsOwn => isOwn;
 

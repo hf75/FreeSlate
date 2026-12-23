@@ -236,7 +236,8 @@ public sealed partial class PivotCache
         }
         PutFields(elements);
         SetRecords(PivotRecords.Make(source.Count, items, values));
-        Root.SetAttributeValue("invalid", null);
+        // Versions that do not know the records of entities and pictures (richInfo) are to read the source themselves.
+        Root.SetAttributeValue("invalid", RecordsPart != null && Root.Attribute(XName.Get("id", RelationshipsNamespace)) == null ? "1" : null);
         // Who refreshed it last the file no longer knows.
         Root.SetAttributeValue("refreshedBy", null);
         Root.SetAttributeValue("refreshedDate", PivotMarkup.Text(DateSerial.FromDateTime(Workbook.Clock?.Invoke() ?? DateTime.Now, false)));

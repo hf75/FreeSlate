@@ -158,7 +158,8 @@ static partial class Functions
             }
             return joined.Result.Length > Operators.LongestText ? Value.BadCalculation : joined.Result.ToString();
         });
-        Set("EXACT", static (ref Args a) => string.Equals(a.Text(0), a.Text(1), StringComparison.Ordinal));
+        // An entity or a picture has no text to compare: #CALC! (measured).
+        Set("EXACT", static (ref Args a) => a[0].IsRich || a[1].IsRich ? Value.BadCalculation : string.Equals(a.Text(0), a.Text(1), StringComparison.Ordinal));
         Set("REPT", static (ref Args a) =>
         {
             var (text, times) = (a.Text(0), a.Number(1));

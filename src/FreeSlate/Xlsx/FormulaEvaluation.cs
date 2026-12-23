@@ -2,6 +2,7 @@ using System.Text;
 using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx;
 
@@ -340,6 +341,9 @@ public sealed class FormulaEvaluation
                 return culture.Logical(value.Logical);
             case Kind.Error:
                 return culture.ErrorText(value.Error);
+            // An entity, a picture or a link by what its cell shows (not measured).
+            case Kind.Rich:
+                return RichShown.Text(value.Rich!, culture, Sheet.Workbook.Date1904);
             case Kind.Array:
                 return Shown(value.Array);
             case Kind.Reference:

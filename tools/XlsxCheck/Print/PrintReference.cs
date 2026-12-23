@@ -154,6 +154,9 @@ public static partial class PrintReference
             var layout = Path.Combine(Path.GetDirectoryName(pdf)!, "layout.json");
             if (File.Exists(layout))
                 File.Delete(layout);
+            // Formulas over entities and pictures print as #VALUE! and struck out until Excel has calculated them itself.
+            if (Path.GetFileName(path).StartsWith("v-", StringComparison.Ordinal))
+                app.Calculate();
             try
             {
                 book.ExportAsFixedFormat(Type: TypePdf, Filename: Path.GetFullPath(pdf), Quality: QualityStandard, IncludeDocProperties: false,
