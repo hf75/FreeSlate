@@ -1,0 +1,450 @@
+{"excel":"16.0.20625","asked":"2026-12-23T13:40:22"}
+{"q":"Table.First(t)","a":"[a = 1, b = \"x\"]"}
+{"q":"Table.First(n)","a":"null"}
+{"q":"Table.First(n, 5)","a":"5"}
+{"q":"Table.First(n, [a = 1])","a":"[a = 1]"}
+{"q":"Table.First(t, 5)","a":"[a = 1, b = \"x\"]"}
+{"q":"Table.First(r)","a":"[a = 1, b = \"x\"]"}
+{"q":"Table.First(Table.Skip(r, 1))","a":"error Expression.Error | null"}
+{"q":"Value.Type(Table.First(t))","a":"type [a = any, b = any]"}
+{"q":"Table.FirstValue(t)","a":"1"}
+{"q":"Table.FirstValue(n)","a":"null"}
+{"q":"Table.FirstValue(n, 5)","a":"5"}
+{"q":"Table.FirstValue(#table({}, {{}}))","a":"null"}
+{"q":"Table.FirstValue(#table({}, {{}}), 7)","a":"7"}
+{"q":"Table.FirstValue(#table({}, {}), 7)","a":"7"}
+{"q":"Table.FirstValue(#table({\"b\"}, {{error \"x\"}}))","a":"error Expression.Error | x | null"}
+{"q":"Table.Last(t)","a":"[a = 5, b = \"y\"]"}
+{"q":"Table.Last(n)","a":"null"}
+{"q":"Table.Last(n, 5)","a":"5"}
+{"q":"Table.Last(r)","a":"[a = 3, b = \"z\"]"}
+{"q":"Table.Last(Table.FirstN(r, 2))","a":"error Expression.Error | null"}
+{"q":"Table.SingleRow(t)","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.SingleRow(n)","a":"error Expression.Error | at "}
+{"q":"Table.SingleRow(Table.FirstN(t, 1))","a":"[a = 1, b = \"x\"]"}
+{"q":"Table.SingleRow(Table.FirstN(r, 1))","a":"[a = 1, b = \"x\"]"}
+{"q":"Table.SingleRow(Table.Range(r, 1, 1))","a":"error Expression.Error | null"}
+{"q":"t{0}","a":"[a = 1, b = \"x\"]"}
+{"q":"t{9}","a":"error Expression.Error | table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"t{9}?","a":"null"}
+{"q":"t{-1}","a":"error Expression.Error | [Value = table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}, Index = -1]"}
+{"q":"t{[a = 2]}","a":"[a = 2, b = \"y\"]"}
+{"q":"t{[b = \"x\"]}","a":"error Expression.Error | [Key = [b = \"x\"], Table = table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}]"}
+{"q":"t{[b = \"w\"]}","a":"error Expression.Error | [Key = [b = \"w\"], Table = table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}]"}
+{"q":"t{[b = \"w\"]}?","a":"null"}
+{"q":"t{[z = 1]}","a":"error Expression.Error | [Key = [z = 1], Table = table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}]"}
+{"q":"t{[]}","a":"error Expression.Error | [Key = [], Table = table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}]"}
+{"q":"r{1}","a":"error Expression.Error | null"}
+{"q":"r{2}","a":"[a = 3, b = \"z\"]"}
+{"q":"r{[a = 3]}","a":"error Expression.Error | null"}
+{"q":"r{[a = 1]}","a":"error Expression.Error | null"}
+{"q":"Table.FirstN(t, 2)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}}"}
+{"q":"Table.FirstN(t, 0)","a":"table [a = number, b = text] {}"}
+{"q":"Table.FirstN(t, 9)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.FirstN(t, -1)","a":"error Expression.Error | table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.FirstN(t, 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"Table.FirstN(t, null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"Table.FirstN(t, \"a\")","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"Table.FirstN(t, each [a] < 3)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}}"}
+{"q":"Table.FirstN(t, each [a] > 3)","a":"table [a = number, b = text] {}"}
+{"q":"Table.FirstN(t, each null)","a":"error Expression.Error | [Value = null, Type = type logical]"}
+{"q":"Table.FirstN(t, each 1)","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"Table.FirstN(t, each error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"Table.FirstN(k, 2)","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}}"}
+{"q":"Table.FirstN(t, 9999999999)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.LastN(t, 2)","a":"table [a = number, b = text] {{4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.LastN(t, 0)","a":"table [a = number, b = text] {}"}
+{"q":"Table.LastN(t, 9)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.LastN(t, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.LastN(t, null)","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.LastN(t, each [a] > 3)","a":"table [a = number, b = text] {{4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.LastN(t, each [a] < 3)","a":"table [a = number, b = text] {}"}
+{"q":"Table.LastN(t, each [b] <> \"z\")","a":"table [a = number, b = text] {{4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.LastN(k, 2)","a":"table [a = number, b = text] key a {{4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.LastN(r, 2)","a":"table [a = any, b = any] {{error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.LastN(r, each true)","a":"error Expression.Error | null"}
+{"q":"Table.Skip(t)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(t, 2)","a":"table [a = number, b = text] {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(t, 0)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(t, 9)","a":"table [a = number, b = text] {}"}
+{"q":"Table.Skip(t, -1)","a":"error Expression.Error | table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(t, null)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(t, each [a] < 3)","a":"table [a = number, b = text] {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(t, each [a] > 3)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(k, 2)","a":"table [a = number, b = text] key a {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Skip(r, 1)","a":"table [a = any, b = any] {{error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.RemoveFirstN(t)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveFirstN(t, 2)","a":"table [a = number, b = text] {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveFirstN(t, each [a] < 3)","a":"table [a = number, b = text] {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveFirstN(t, null)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveLastN(t)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}}"}
+{"q":"Table.RemoveLastN(t, 2)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.RemoveLastN(t, 9)","a":"table [a = number, b = text] {}"}
+{"q":"Table.RemoveLastN(t, 0)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveLastN(t, null)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}}"}
+{"q":"Table.RemoveLastN(t, -1)","a":"error Expression.Error | table [a = number, b = text] {{5, \"y\"}, {4, \"x\"}, {3, \"z\"}, {2, \"y\"}, {1, \"x\"}}"}
+{"q":"Table.RemoveLastN(t, each [a] > 3)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.RemoveLastN(t, each [a] < 3)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveLastN(k, 1)","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}}"}
+{"q":"Table.Range(t, 1)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Range(t, 1, 2)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.Range(t, 1, 0)","a":"table [a = number, b = text] {}"}
+{"q":"Table.Range(t, 9)","a":"table [a = number, b = text] {}"}
+{"q":"Table.Range(t, 1, 99)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Range(t, -1)","a":"error Expression.Error | table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Range(t, 1, -1)","a":"error Expression.Error | table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Range(t, 1, null)","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Range(t, 0.5, 1)","a":"error Expression.Error | 0.5"}
+{"q":"Table.Range(k, 1, 2)","a":"table [a = number, b = text] key a {{2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.RemoveRows(t, 1)","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveRows(t, 1, 2)","a":"table [a = number, b = text] {{1, \"x\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveRows(t, 1, 0)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveRows(t, 1, 99)","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.RemoveRows(t, 9)","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.RemoveRows(t, 9, 1)","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.RemoveRows(t, 5)","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.RemoveRows(t, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.RemoveRows(t, 1, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.RemoveRows(t, 1, null)","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveRows(k, 1)","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.AlternateRows(t, 1, 1, 1)","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"z\"}, {5, \"y\"}}"}
+{"q":"Table.AlternateRows(t, 0, 1, 1)","a":"table [a = number, b = text] {{2, \"y\"}, {4, \"x\"}}"}
+{"q":"Table.AlternateRows(t, 0, 2, 1)","a":"table [a = number, b = text] {{3, \"z\"}}"}
+{"q":"Table.AlternateRows(t, 1, 1, 2)","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"z\"}, {4, \"x\"}}"}
+{"q":"Table.AlternateRows(t, 2, 1, 0)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}}"}
+{"q":"Table.AlternateRows(t, 1, 0, 1)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.AlternateRows(t, 1, 0, 0)","a":"table [a = number, b = text] {{1, \"x\"}}"}
+{"q":"Table.AlternateRows(t, 9, 1, 1)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.AlternateRows(t, -1, 1, 1)","a":"error Expression.Error | -1"}
+{"q":"Table.AlternateRows(t, 1, -1, 1)","a":"error Expression.Error | -1"}
+{"q":"Table.AlternateRows(t, 1, 1, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.AlternateRows(k, 1, 1, 1)","a":"table [a = number, b = text] key a {{1, \"x\"}, {3, \"z\"}, {5, \"y\"}}"}
+{"q":"Table.Repeat(t, 2)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}, {1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Repeat(t, 0)","a":"table [] {}"}
+{"q":"Table.Repeat(t, 1)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Repeat(t, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.Repeat(k, 2)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}, {1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Repeat(n, 3)","a":"table [a = number, b = text] {}"}
+{"q":"Table.Repeat(t, 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"Table.RowCount(Table.Repeat(t, 1000))","a":"5000"}
+{"q":"Table.ReverseRows(t)","a":"table [a = number, b = text] {{5, \"y\"}, {4, \"x\"}, {3, \"z\"}, {2, \"y\"}, {1, \"x\"}}"}
+{"q":"Table.ReverseRows(n)","a":"table [a = number, b = text] {}"}
+{"q":"Table.ReverseRows(k)","a":"table [a = number, b = text] key a {{5, \"y\"}, {4, \"x\"}, {3, \"z\"}, {2, \"y\"}, {1, \"x\"}}"}
+{"q":"Table.ReverseRows(r)","a":"table [a = any, b = any] {{3, \"z\"}, {error Expression.Error | null, error Expression.Error | null}, {1, \"x\"}}"}
+{"q":"Table.Split(t, 2)","a":"{table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}}, table [a = number, b = text] {{3, \"z\"}, {4, \"x\"}}, table [a = number, b = text] {{5, \"y\"}}}"}
+{"q":"Table.Split(t, 9)","a":"{table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}}"}
+{"q":"Table.Split(t, 0)","a":"error Expression.Error | 0"}
+{"q":"Table.Split(t, -1)","a":"error Expression.Error | -1"}
+{"q":"Table.Split(n, 2)","a":"{}"}
+{"q":"Table.Split(k, 3)","a":"{table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}, table [a = number, b = text] key a {{4, \"x\"}, {5, \"y\"}}}"}
+{"q":"Table.Split(t, 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"Value.Type(Table.Split(t, 2))","a":"type list"}
+{"q":"Table.SplitAt(t, 2)","a":"{table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}}, table [a = number, b = text] {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}}"}
+{"q":"Table.SplitAt(t, 0)","a":"{table [a = number, b = text] {}, table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}}"}
+{"q":"Table.SplitAt(t, 9)","a":"{table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}, table [a = number, b = text] {}}"}
+{"q":"Table.SplitAt(t, -1)","a":"{table [a = number, b = text] {}, table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}}"}
+{"q":"Table.SplitAt(k, 2)","a":"{table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}}, table [a = number, b = text] key a {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}}"}
+{"q":"Value.Type(Table.SplitAt(t, 2))","a":"type list"}
+{"q":"Table.InsertRows(t, 1, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 0, {[a = 9, b = \"n\"], [a = 8, b = \"m\"]})","a":"table [a = number, b = text] {{9, \"n\"}, {8, \"m\"}, {1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 5, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}, {9, \"n\"}}"}
+{"q":"Table.InsertRows(t, 6, {[a = 9, b = \"n\"]})","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.InsertRows(t, -1, {[a = 9, b = \"n\"]})","a":"error Expression.Error | -1"}
+{"q":"Table.InsertRows(t, 1, {})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {[b = \"n\", a = 9]})","a":"table [a = number, b = text] {{1, \"x\"}, {9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {[a = 9]})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | [a = 9], error Expression.Error | [a = 9]}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {[a = 9, b = \"n\", c = 1]})","a":"table [a = number, b = text] {{1, \"x\"}, {9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {[a = 9, c = 1]})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | [a = 9, c = 1], error Expression.Error | [a = 9, c = 1]}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {[a = \"text\", b = 5]})","a":"table [a = number, b = text] {{1, \"x\"}, {\"text\", 5}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {{9, \"n\"}})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | [Value = {9, \"n\"}, Type = type record], error Expression.Error | [Value = {9, \"n\"}, Type = type record]}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {9})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | [Value = 9, Type = type record], error Expression.Error | [Value = 9, Type = type record]}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {null})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | [Value = null, Type = type record], error Expression.Error | [Value = null, Type = type record]}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {error \"x\"})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | x | null, error Expression.Error | x | null}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(t, 1, {[a = error \"x\", b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | x | null, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(k, 1, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.InsertRows(n, 0, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{9, \"n\"}}"}
+{"q":"Table.InsertRows(n, 1, {[a = 9, b = \"n\"]})","a":"error Expression.Error | at "}
+{"q":"Table.InsertRows(t, 1, [a = 9, b = \"n\"])","a":"error Expression.Error | [Value = [a = 9, b = \"n\"], Type = type list]"}
+{"q":"Table.ReplaceRows(t, 1, 2, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {9, \"n\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceRows(t, 1, 0, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceRows(t, 1, 2, {})","a":"table [a = number, b = text] {{1, \"x\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceRows(t, 1, 99, {[a = 9, b = \"n\"]})","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.ReplaceRows(t, 5, 0, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}, {9, \"n\"}}"}
+{"q":"Table.ReplaceRows(t, 6, 0, {[a = 9, b = \"n\"]})","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.ReplaceRows(t, 9, 1, {[a = 9, b = \"n\"]})","a":"error Expression.Error | <{[a = number, b = text]}> {[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.ReplaceRows(t, -1, 1, {[a = 9, b = \"n\"]})","a":"error Expression.Error | -1"}
+{"q":"Table.ReplaceRows(t, 1, -1, {[a = 9, b = \"n\"]})","a":"error Expression.Error | -1"}
+{"q":"Table.ReplaceRows(t, 1, 1, {[a = 9]})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | [a = 9], error Expression.Error | [a = 9]}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceRows(t, 1, 1, {{9, \"n\"}})","a":"table [a = number, b = text] {{1, \"x\"}, {error Expression.Error | [Value = {9, \"n\"}, Type = type record], error Expression.Error | [Value = {9, \"n\"}, Type = type record]}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceRows(k, 1, 1, {[a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{1, \"x\"}, {9, \"n\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.SelectRows(t, each [a] > 2)","a":"table [a = number, b = text] {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.SelectRows(t, each false)","a":"table [a = number, b = text] {}"}
+{"q":"Table.SelectRows(t, each null)","a":"table [a = number, b = text] {}"}
+{"q":"Table.SelectRows(t, each 1)","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"Table.SelectRows(t, each \"true\")","a":"error Expression.Error | [Value = \"true\", Type = type logical]"}
+{"q":"Table.SelectRows(t, each [z])","a":"error Expression.Error | [a = 1, b = \"x\"]"}
+{"q":"Table.SelectRows(t, each if [a] = 3 then error \"three\" else true)","a":"error Expression.Error | three | null"}
+{"q":"Table.FirstN(Table.SelectRows(t, each if [a] = 3 then error \"three\" else true), 2)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}}"}
+{"q":"Table.RowCount(Table.SelectRows(t, each if [a] = 3 then error \"three\" else true))","a":"error Expression.Error | three | null"}
+{"q":"Table.SelectRows(t, (row) => row[a] = 1)","a":"table [a = number, b = text] {{1, \"x\"}}"}
+{"q":"Table.SelectRows(t, () => true)","a":"error Expression.Error | [Pattern = null, Arguments = {[a = 1, b = \"x\"]}]"}
+{"q":"Table.SelectRows(k, each [a] > 2)","a":"table [a = number, b = text] key a {{3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.SelectRows(e, each [a] = 1)","a":"error Expression.Error | w | null"}
+{"q":"Table.SelectRows(e, each true)","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.SelectRows(r, each true)","a":"table [a = any, b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.SelectRows(r, each [a] = 1)","a":"error Expression.Error | null"}
+{"q":"Table.SelectRows(r, each try [a] = 1 otherwise true)","a":"error Expression.Error | null"}
+{"q":"Table.MatchesAllRows(t, each [a] > 0)","a":"true"}
+{"q":"Table.MatchesAllRows(t, each [a] > 1)","a":"false"}
+{"q":"Table.MatchesAllRows(n, each false)","a":"true"}
+{"q":"Table.MatchesAllRows(t, each null)","a":"true"}
+{"q":"Table.MatchesAllRows(t, each 1)","a":"error Expression.Error | [Operator = \"not\", Value = 1]"}
+{"q":"Table.MatchesAnyRows(t, each [a] > 4)","a":"true"}
+{"q":"Table.MatchesAnyRows(t, each [a] > 5)","a":"false"}
+{"q":"Table.MatchesAnyRows(n, each true)","a":"false"}
+{"q":"Table.MatchesAnyRows(t, each null)","a":"false"}
+{"q":"Table.MatchesAnyRows(t, each 1)","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"Table.FindText(t, \"x\")","a":"table [a = number, b = text] {{1, \"x\"}, {4, \"x\"}}"}
+{"q":"Table.FindText(t, \"X\")","a":"table [a = number, b = text] {}"}
+{"q":"Table.FindText(t, \"\")","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.FindText(#table({\"a\", \"b\"}, {{\"axb\", 1}, {[c = \"x\"], 2}, {{\"x\"}, 3}, {5, \"nothing\"}, {#table({\"q\"}, {{\"x\"}}), 4}, {null, 5}}), \"x\")","a":"table [a = any, b = any] {{\"axb\", 1}, {[c = \"x\"], 2}, {{\"x\"}, 3}}"}
+{"q":"Table.FindText(k, \"x\")","a":"table [a = number, b = text] key a {{1, \"x\"}, {4, \"x\"}}"}
+{"q":"Table.FindText(e, \"y\")","a":"error Expression.Error | x | null"}
+{"q":"Table.FindText(#table({\"a\"}, {{12}, {21}}), \"1\")","a":"table [a = any] {}"}
+{"q":"Table.SelectRowsWithErrors(e)","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.SelectRowsWithErrors(e, {\"a\"})","a":"table [a = any, b = any] {{error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.SelectRowsWithErrors(e, {\"b\"})","a":"table [a = any, b = any] {{1, error Expression.Error | null}}"}
+{"q":"Table.SelectRowsWithErrors(e, {})","a":"table [a = any, b = any] {}"}
+{"q":"Table.SelectRowsWithErrors(e, {\"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.SelectRowsWithErrors(e, {\"a\", \"a\"})","a":"table [a = any, b = any] {{error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.SelectRowsWithErrors(t)","a":"table [a = number, b = text] {}"}
+{"q":"Table.SelectRowsWithErrors(r)","a":"table [a = any, b = any] {{error Expression.Error | null, error Expression.Error | null}}"}
+{"q":"Table.SelectRowsWithErrors(k)","a":"table [a = number, b = text] key a {}"}
+{"q":"Table.SelectRowsWithErrors(e, null)","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.RemoveRowsWithErrors(e)","a":"table [a = any, b = any] {{2, \"y\"}}"}
+{"q":"Table.RemoveRowsWithErrors(e, {\"a\"})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}}"}
+{"q":"Table.RemoveRowsWithErrors(e, {\"b\"})","a":"table [a = any, b = any] {{2, \"y\"}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.RemoveRowsWithErrors(e, {})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.RemoveRowsWithErrors(e, {\"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.RemoveRowsWithErrors(r)","a":"table [a = any, b = any] {{1, \"x\"}, {3, \"z\"}}"}
+{"q":"Table.RemoveRowsWithErrors(k)","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.SelectRowsWithErrors(#table({\"a\"}, {{{error \"x\"}}, {[b = error \"x\"]}, {#table({\"q\"}, {{error \"x\"}})}}))","a":"table [a = any] {}"}
+{"q":"Table.Distinct(u)","a":"table [a = any, b = any] key a+b {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}, {1, \"y\"}}"}
+{"q":"Table.Distinct(u, \"a\")","a":"table [a = any, b = any] key a {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}}"}
+{"q":"Table.Distinct(u, {\"a\"})","a":"table [a = any, b = any] key a {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}}"}
+{"q":"Table.Distinct(u, {\"b\"})","a":"table [a = any, b = any] key b {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}}"}
+{"q":"Table.Distinct(u, {\"a\", \"b\"})","a":"table [a = any, b = any] key a+b {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}, {1, \"y\"}}"}
+{"q":"Table.Distinct(u, {\"b\", Comparer.OrdinalIgnoreCase})","a":"table [a = any, b = any] {{1, \"x\"}, {null, \"y\"}}"}
+{"q":"Table.Distinct(u, {{\"b\", Comparer.OrdinalIgnoreCase}})","a":"table [a = any, b = any] {{1, \"x\"}, {null, \"y\"}}"}
+{"q":"Table.Distinct(u, {{\"b\", Comparer.OrdinalIgnoreCase}, \"a\"})","a":"error Expression.Error | {{\"b\", function (x as any, y as any) as number}, \"a\"}"}
+{"q":"Table.Distinct(u, {{\"b\", Comparer.OrdinalIgnoreCase}, {\"a\", Comparer.Ordinal}})","a":"table [a = any, b = any] {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}, {1, \"y\"}}"}
+{"q":"Table.Distinct(u, {{\"a\", Comparer.Ordinal}})","a":"table [a = any, b = any] {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}}"}
+{"q":"Table.Distinct(u, {each [a], Comparer.Ordinal})","a":"table [a = any, b = any] {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}}"}
+{"q":"Table.Distinct(u, each [a])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"Table.Distinct(u, each [b])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"Table.Distinct(u, {each [b]})","a":"error Expression.Error | {function (_ as any) as any}"}
+{"q":"Table.Distinct(u, (x, y) => x[b] = y[b])","a":"error Expression.Error | function (x as any, y as any) as any"}
+{"q":"Table.Distinct(u, (x, y) => Value.Compare(x[b], y[b]))","a":"error Expression.Error | function (x as any, y as any) as any"}
+{"q":"Table.Distinct(u, Comparer.OrdinalIgnoreCase)","a":"table [a = any, b = any] {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}, {1, \"y\"}}"}
+{"q":"Table.Distinct(u, {\"x\"})","a":"error Expression.Error | {\"x\"}"}
+{"q":"Table.Distinct(u, {})","a":"table [a = any, b = any] {{1, \"x\"}}"}
+{"q":"Table.Distinct(u, 1)","a":"error Expression.Error | 1"}
+{"q":"Table.Distinct(u, null)","a":"table [a = any, b = any] key a+b {{1, \"x\"}, {2, \"X\"}, {null, \"y\"}, {1, \"y\"}}"}
+{"q":"Table.Distinct(n)","a":"table [a = number, b = text] key a+b {}"}
+{"q":"Table.Distinct(e)","a":"error Expression.Error | null"}
+{"q":"Table.Distinct(e, \"b\")","a":"error Expression.Error | null"}
+{"q":"Table.Distinct(r)","a":"error Expression.Error | null"}
+{"q":"Table.Distinct(k)","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Distinct(k, \"b\")","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.IsDistinct(u)","a":"false"}
+{"q":"Table.IsDistinct(t)","a":"true"}
+{"q":"Table.IsDistinct(t, \"b\")","a":"false"}
+{"q":"Table.IsDistinct(t, \"a\")","a":"true"}
+{"q":"Table.IsDistinct(t, {\"a\", \"b\"})","a":"true"}
+{"q":"Table.IsDistinct(t, each [b])","a":"false"}
+{"q":"Table.IsDistinct(n)","a":"true"}
+{"q":"Table.IsDistinct(u, {\"b\", Comparer.OrdinalIgnoreCase})","a":"false"}
+{"q":"Table.IsDistinct(e)","a":"error Expression.Error | null"}
+{"q":"Table.Contains(t, [a = 1, b = \"x\"])","a":"true"}
+{"q":"Table.Contains(t, [b = \"x\", a = 1])","a":"true"}
+{"q":"Table.Contains(t, [a = 1, b = \"y\"])","a":"false"}
+{"q":"Table.Contains(t, [a = 1])","a":"true"}
+{"q":"Table.Contains(t, [a = 1], \"a\")","a":"true"}
+{"q":"Table.Contains(t, [a = 1], {\"a\"})","a":"true"}
+{"q":"Table.Contains(t, [b = \"X\"], {\"b\", Comparer.OrdinalIgnoreCase})","a":"true"}
+{"q":"Table.Contains(t, [b = \"X\"], {{\"b\", Comparer.OrdinalIgnoreCase}})","a":"error Expression.Error | {{function (_ as any) as any, function (x as any, y as any) as number}}"}
+{"q":"Table.Contains(t, [b = \"X\"], each [b])","a":"false"}
+{"q":"Table.Contains(t, [a = 1, b = \"Q\"], each [a])","a":"true"}
+{"q":"Table.Contains(t, [a = 1, b = \"Q\"], (x, y) => x[a] = y[a])","a":"true"}
+{"q":"Table.Contains(t, [a = 1, b = \"x\", c = 5])","a":"false"}
+{"q":"Table.Contains(t, [z = 1], \"z\")","a":"error Expression.Error | [a = 1, b = \"x\"]"}
+{"q":"Table.Contains(n, [a = 1, b = \"x\"])","a":"false"}
+{"q":"Table.Contains(e, [a = 2, b = \"y\"])","a":"true"}
+{"q":"Table.Contains(e, [a = 1, b = \"y\"])","a":"error Expression.Error | null"}
+{"q":"Table.ContainsAll(t, {[a = 1, b = \"x\"], [a = 2, b = \"y\"]})","a":"true"}
+{"q":"Table.ContainsAll(t, {[a = 1, b = \"x\"], [a = 2, b = \"x\"]})","a":"false"}
+{"q":"Table.ContainsAll(t, {[a = 1, b = \"x\"], [a = 2, b = \"x\"]}, \"b\")","a":"true"}
+{"q":"Table.ContainsAll(t, {})","a":"true"}
+{"q":"Table.ContainsAll(t, {1})","a":"error Expression.Error | [Value = 1, Type = type record]"}
+{"q":"Table.ContainsAny(t, {[a = 1, b = \"q\"], [a = 2, b = \"y\"]})","a":"true"}
+{"q":"Table.ContainsAny(t, {[a = 1, b = \"q\"], [a = 2, b = \"q\"]})","a":"false"}
+{"q":"Table.ContainsAny(t, {[a = 1, b = \"q\"], [a = 2, b = \"q\"]}, \"a\")","a":"true"}
+{"q":"Table.ContainsAny(t, {})","a":"false"}
+{"q":"Table.PositionOf(t, [a = 4, b = \"x\"])","a":"3"}
+{"q":"Table.PositionOf(t, [a = 4, b = \"y\"])","a":"-1"}
+{"q":"Table.PositionOf(t, [b = \"x\"], Occurrence.First, \"b\")","a":"0"}
+{"q":"Table.PositionOf(t, [b = \"x\"], Occurrence.Last, \"b\")","a":"3"}
+{"q":"Table.PositionOf(t, [b = \"x\"], Occurrence.All, \"b\")","a":"{0, 3}"}
+{"q":"Table.PositionOf(t, [b = \"q\"], Occurrence.All, \"b\")","a":"{}"}
+{"q":"Table.PositionOf(t, [b = \"q\"], Occurrence.Last, \"b\")","a":"-1"}
+{"q":"Table.PositionOf(t, [b = \"x\"], null, \"b\")","a":"0"}
+{"q":"Table.PositionOf(t, [b = \"x\"], 5, \"b\")","a":"{0, 3}"}
+{"q":"Table.PositionOf(t, [b = \"x\"], \"a\", \"b\")","a":"error Expression.Error | [Value = \"a\", Type = type nullable number]"}
+{"q":"Table.PositionOf(t, [b = \"x\"])","a":"-1"}
+{"q":"Table.PositionOfAny(t, {[a = 4, b = \"x\"], [a = 2, b = \"y\"]})","a":"1"}
+{"q":"Table.PositionOfAny(t, {[a = 4, b = \"x\"], [a = 2, b = \"y\"]}, Occurrence.Last)","a":"3"}
+{"q":"Table.PositionOfAny(t, {[a = 4, b = \"x\"], [a = 2, b = \"y\"]}, Occurrence.All)","a":"{1, 3}"}
+{"q":"Table.PositionOfAny(t, {[b = \"x\"], [b = \"z\"]}, Occurrence.All, \"b\")","a":"{0, 2, 3}"}
+{"q":"Table.PositionOfAny(t, {}, Occurrence.All)","a":"{}"}
+{"q":"Table.PositionOfAny(t, {}, Occurrence.First)","a":"-1"}
+{"q":"Table.PositionOfAny(t, {[a = 9, b = \"x\"]})","a":"-1"}
+{"q":"Table.RemoveMatchingRows(t, {[a = 1, b = \"x\"]})","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(t, {[a = 1]})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(t, {[a = 1]}, \"a\")","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(t, {[b = \"x\"], [b = \"z\"]}, \"b\")","a":"table [a = number, b = text] {{2, \"y\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(t, {[b = \"X\"]}, {\"b\", Comparer.OrdinalIgnoreCase})","a":"table [a = number, b = text] {{2, \"y\"}, {3, \"z\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(t, {[b = \"X\"]}, {{\"b\", Comparer.OrdinalIgnoreCase}})","a":"error Expression.Error | {{function (_ as any) as any, function (x as any, y as any) as number}}"}
+{"q":"Table.RemoveMatchingRows(t, {})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(t, {[a = 1, b = \"x\", c = 1]})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(t, {1})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(k, {[a = 1, b = \"x\"]})","a":"table [a = number, b = text] key a {{2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.RemoveMatchingRows(e, {[a = 2, b = \"y\"]})","a":"error Expression.Error | null"}
+{"q":"Table.ReplaceMatchingRows(t, {{[a = 1, b = \"x\"], [a = 9, b = \"n\"]}})","a":"table [a = number, b = text] {{9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {{[a = 1, b = \"x\"], [a = 9, b = \"n\"]}, {[a = 2, b = \"y\"], [a = 8, b = \"m\"]}})","a":"table [a = number, b = text] {{9, \"n\"}, {8, \"m\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {[a = 1, b = \"x\"], [a = 9, b = \"n\"]})","a":"table [a = number, b = text] {{9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {{[a = 1], [a = 9, b = \"n\"]}}, \"a\")","a":"table [a = number, b = text] {{9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {{[b = \"x\"], [a = 9, b = \"n\"]}}, \"b\")","a":"table [a = number, b = text] {{9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {9, \"n\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {{[a = 1, b = \"x\"], [a = 9]}})","a":"table [a = number, b = text] {{error Expression.Error | [a = 9], error Expression.Error | [a = 9]}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {{[a = 1, b = \"x\"], [b = \"n\", a = 9]}})","a":"table [a = number, b = text] {{9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {})","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.ReplaceMatchingRows(t, {{[a = 1, b = \"x\"]}})","a":"error Expression.Error | {{[a = 1, b = \"x\"]}}"}
+{"q":"Table.ReplaceMatchingRows(k, {{[a = 1, b = \"x\"], [a = 9, b = \"n\"]}})","a":"table [a = number, b = text] key a {{9, \"n\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Sort(s, \"n\")","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"a\", 1}, {1, \"b\", 5}, {2, \"A\", 4}, {3, \"b\", 0}, {3, \"a\", 3}}"}
+{"q":"Table.Sort(s, {\"n\"})","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"a\", 1}, {1, \"b\", 5}, {2, \"A\", 4}, {3, \"b\", 0}, {3, \"a\", 3}}"}
+{"q":"Table.Sort(s, {{\"n\", Order.Descending}})","a":"table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"a\", 1}, {1, \"b\", 5}, {null, \"B\", 2}}"}
+{"q":"Table.Sort(s, {\"n\", Order.Descending})","a":"table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"a\", 1}, {1, \"b\", 5}, {null, \"B\", 2}}"}
+{"q":"Table.Sort(s, {{\"n\", Order.Ascending}, {\"c\", Order.Descending}})","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"b\", 5}, {1, \"a\", 1}, {2, \"A\", 4}, {3, \"b\", 0}, {3, \"a\", 3}}"}
+{"q":"Table.Sort(s, {\"n\", \"c\"})","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"a\", 1}, {1, \"b\", 5}, {2, \"A\", 4}, {3, \"a\", 3}, {3, \"b\", 0}}"}
+{"q":"Table.Sort(s, {{\"n\"}, {\"c\"}})","a":"error Expression.Error | {{\"n\"}, {\"c\"}}"}
+{"q":"Table.Sort(s, {{\"n\"}, \"c\"})","a":"error Expression.Error | {{\"n\"}, \"c\"}"}
+{"q":"Table.Sort(s, {{\"n\", Order.Descending}, \"c\"})","a":"table [n = nullable number, c = text, i = number] {{3, \"a\", 3}, {3, \"b\", 0}, {2, \"A\", 4}, {1, \"a\", 1}, {1, \"b\", 5}, {null, \"B\", 2}}"}
+{"q":"Table.Sort(s, {\"n\", {\"c\", Order.Descending}})","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"b\", 5}, {1, \"a\", 1}, {2, \"A\", 4}, {3, \"b\", 0}, {3, \"a\", 3}}"}
+{"q":"Table.Sort(s, {{\"n\", Order.Descending}, {\"c\", Order.Ascending}, {\"i\", Order.Descending}})","a":"table [n = nullable number, c = text, i = number] {{3, \"a\", 3}, {3, \"b\", 0}, {2, \"A\", 4}, {1, \"a\", 1}, {1, \"b\", 5}, {null, \"B\", 2}}"}
+{"q":"Table.Sort(s, each [i])","a":"table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {1, \"a\", 1}, {null, \"B\", 2}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"b\", 5}}"}
+{"q":"Table.Sort(s, {each [i], Order.Descending})","a":"table [n = nullable number, c = text, i = number] {{1, \"b\", 5}, {2, \"A\", 4}, {3, \"a\", 3}, {null, \"B\", 2}, {1, \"a\", 1}, {3, \"b\", 0}}"}
+{"q":"Table.Sort(s, {{each [i], Order.Descending}})","a":"table [n = nullable number, c = text, i = number] {{1, \"b\", 5}, {2, \"A\", 4}, {3, \"a\", 3}, {null, \"B\", 2}, {1, \"a\", 1}, {3, \"b\", 0}}"}
+{"q":"Table.Sort(s, {{each Text.Lower([c]), Order.Ascending}, {each [i], Order.Descending}})","a":"table [n = nullable number, c = text, i = number] {{2, \"A\", 4}, {3, \"a\", 3}, {1, \"a\", 1}, {1, \"b\", 5}, {null, \"B\", 2}, {3, \"b\", 0}}"}
+{"q":"Table.Sort(s, (x, y) => Value.Compare(x[i], y[i]))","a":"table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {1, \"a\", 1}, {null, \"B\", 2}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"b\", 5}}"}
+{"q":"Table.Sort(s, (x, y) => Value.Compare(y[i], x[i]))","a":"table [n = nullable number, c = text, i = number] {{1, \"b\", 5}, {2, \"A\", 4}, {3, \"a\", 3}, {null, \"B\", 2}, {1, \"a\", 1}, {3, \"b\", 0}}"}
+{"q":"Table.Sort(s, {(x, y) => Value.Compare(x[i], y[i]), Order.Descending})","a":"table [n = nullable number, c = text, i = number] {{error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}]}, {error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}]}, {error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}]}, {error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}]}, {error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}]}, {error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}], error Expression.Error | [Pattern = null, Arguments = {[n = 1, c = \"a\", i = 1]}]}}"}
+{"q":"Table.Sort(s, {{\"c\", Comparer.OrdinalIgnoreCase}, {\"i\", Order.Descending}})","a":"error Expression.Error | {{\"c\", function (x as any, y as any) as number}, {\"i\", 1}}"}
+{"q":"Table.Sort(s, {{\"c\", Comparer.OrdinalIgnoreCase, Order.Descending}})","a":"error Expression.Error | {{\"c\", function (x as any, y as any) as number, 1}}"}
+{"q":"Table.Sort(s, {})","a":"error Expression.Error | table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {1, \"a\", 1}, {null, \"B\", 2}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"b\", 5}}"}
+{"q":"Table.Sort(s, {{}})","a":"error Expression.Error | {{}}"}
+{"q":"Table.Sort(s, null)","a":"error Expression.Error | null"}
+{"q":"Table.Sort(s, \"x\")","a":"error Expression.Error | \"x\""}
+{"q":"Table.Sort(s, {\"x\"})","a":"error Expression.Error | {\"x\"}"}
+{"q":"Table.Sort(s, 1)","a":"error Expression.Error | 1"}
+{"q":"Table.Sort(s, Order.Descending)","a":"error Expression.Error | 1"}
+{"q":"Table.Sort(s, {{\"n\", 5}})","a":"error Expression.Error | {{\"n\", 5}}"}
+{"q":"Table.Sort(s, {{\"n\", null}})","a":"error Expression.Error | {{\"n\", null}}"}
+{"q":"Table.Sort(s, {{\"n\", \"x\"}})","a":"error Expression.Error | {{\"n\", \"x\"}}"}
+{"q":"Table.Sort(s, {{\"n\", Order.Ascending}, {\"n\", Order.Descending}})","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"a\", 1}, {1, \"b\", 5}, {2, \"A\", 4}, {3, \"b\", 0}, {3, \"a\", 3}}"}
+{"q":"Table.Sort(Table.AddKey(s, {\"i\"}, true), \"n\")","a":"table [n = nullable number, c = text, i = number] key i {{null, \"B\", 2}, {1, \"a\", 1}, {1, \"b\", 5}, {2, \"A\", 4}, {3, \"b\", 0}, {3, \"a\", 3}}"}
+{"q":"Table.Sort(n, \"a\")","a":"table [a = number, b = text] {}"}
+{"q":"Table.Sort(e, \"a\")","a":"table [a = any, b = any] {{error Expression.Error | null, error Expression.Error | null}, {error Expression.Error | null, error Expression.Error | null}, {error Expression.Error | null, error Expression.Error | null}}"}
+{"q":"Table.Sort(e, \"b\")","a":"table [a = any, b = any] {{error Expression.Error | null, error Expression.Error | null}, {error Expression.Error | null, error Expression.Error | null}, {error Expression.Error | null, error Expression.Error | null}}"}
+{"q":"Table.Sort(r, \"a\")","a":"table [a = any, b = any] {{error Expression.Error | null, error Expression.Error | null}, {error Expression.Error | null, error Expression.Error | null}, {error Expression.Error | null, error Expression.Error | null}}"}
+{"q":"Table.Sort(#table({\"a\"}, {{1}, {\"a\"}, {null}, {#date(2020,1,1)}, {true}, {2}, {\"B\"}}), \"a\")","a":"table [a = any] {{null}, {date 2020-01-01}, {1}, {2}, {true}, {\"B\"}, {\"a\"}}"}
+{"q":"Table.Sort(#table({\"a\"}, {{1}, {{1}}}), \"a\")","a":"table [a = any] {{1}, {{1}}}"}
+{"q":"Table.Sort(#table({\"a\"}, {{{1}}, {1}}), \"a\")","a":"table [a = any] {{error Expression.Error | [Operator = \"<\", Left = {1}, Right = 1]}, {error Expression.Error | [Operator = \"<\", Left = {1}, Right = 1]}}"}
+{"q":"Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\")[b]","a":"{0, 21, 15, 24, 12, 27, 18, 30, 9, 6, 33, 3, 36, 39, 28, 34, 25, 22, 37, 31, 40, 16, 1, 13, 10, 4, 19, 7, 17, 38, 2, 35, 5, 8, 29, 11, 26, 14, 23, 32, 20}"}
+{"q":"Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..15}, each {0, _})), \"a\")[b]","a":"{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}"}
+{"q":"Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..16}, each {0, _})), \"a\")[b]","a":"{0, 14, 13, 12, 11, 10, 9, 15, 8, 6, 5, 4, 3, 2, 1, 7, 16}"}
+{"q":"Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..16}, each {0, _})), {{\"a\", Order.Descending}})[b]","a":"{0, 14, 13, 12, 11, 10, 9, 15, 8, 6, 5, 4, 3, 2, 1, 7, 16}"}
+{"q":"Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), {{\"a\", Order.Descending}})[b]","a":"{20, 38, 2, 23, 35, 5, 32, 8, 17, 29, 11, 14, 26, 25, 31, 34, 37, 28, 22, 40, 1, 16, 4, 13, 10, 19, 7, 39, 3, 36, 6, 33, 30, 12, 27, 15, 24, 18, 21, 9, 0}"}
+{"q":"Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_ * 7, 5), Number.Mod(_, 2)})), {{\"a\", Order.Descending}, {\"b\", Order.Ascending}})","a":"table [a = any, b = any] {{4, 0}, {4, 0}, {4, 0}, {4, 0}, {4, 1}, {4, 1}, {4, 1}, {4, 1}, {3, 0}, {3, 0}, {3, 0}, {3, 0}, {3, 1}, {3, 1}, {3, 1}, {3, 1}, {2, 0}, {2, 0}, {2, 0}, {2, 0}, {2, 1}, {2, 1}, {2, 1}, {2, 1}, {1, 0}, {1, 0}, {1, 0}, {1, 0}, {1, 1}, {1, 1}, {1, 1}, {1, 1}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 1}, {0, 1}, {0, 1}, {0, 1}}"}
+{"q":"Table.FirstN(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\"), 10)[b]","a":"{12, 9, 24, 6, 0, 18, 21, 39, 15, 36}"}
+{"q":"Table.FirstN(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), {{\"a\", Order.Descending}}), 10)[b]","a":"{5, 23, 26, 2, 8, 20, 14, 17, 38, 35}"}
+{"q":"Table.FirstN(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\"), 20)[b]","a":"{24, 39, 27, 6, 30, 21, 0, 18, 12, 3, 33, 36, 9, 15, 25, 13, 1, 40, 37, 28}"}
+{"q":"Table.First(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\"))","a":"[a = 0, b = 39]"}
+{"q":"Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\"){0}","a":"[a = 0, b = 0]"}
+{"q":"Table.Range(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\"), 5, 5)[b]","a":"{27, 18, 30, 9, 6}"}
+{"q":"Table.Skip(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\"), 30)[b]","a":"{2, 35, 5, 8, 29, 11, 26, 14, 23, 32, 20}"}
+{"q":"Table.Sort(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), {{\"b\", Order.Descending}}), \"a\")[b]","a":"{0, 18, 24, 15, 27, 12, 30, 9, 21, 6, 36, 3, 39, 33, 19, 7, 13, 4, 16, 10, 40, 22, 37, 34, 1, 28, 31, 25, 26, 29, 11, 32, 8, 17, 35, 5, 23, 38, 2, 14, 20}"}
+{"q":"Table.Buffer(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\"))[b]","a":"{0, 21, 15, 24, 12, 27, 18, 30, 9, 6, 33, 3, 36, 39, 28, 34, 25, 22, 37, 31, 40, 16, 1, 13, 10, 4, 19, 7, 17, 38, 2, 35, 5, 8, 29, 11, 26, 14, 23, 32, 20}"}
+{"q":"Table.Distinct(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), {{\"b\", Order.Descending}}), \"a\")","a":"table [a = any, b = any] key a {{2, 2}, {1, 1}, {0, 0}}"}
+{"q":"Table.Max(s, \"n\")","a":"[n = 3, c = \"a\", i = 3]"}
+{"q":"Table.Max(s, {\"n\", Order.Descending})","a":"[n = null, c = \"B\", i = 2]"}
+{"q":"Table.Max(s, {{\"n\", Order.Descending}, {\"c\", Order.Ascending}})","a":"[n = null, c = \"B\", i = 2]"}
+{"q":"Table.Max(s, each [i])","a":"[n = 1, c = \"b\", i = 5]"}
+{"q":"Table.Max(s, \"c\")","a":"[n = 1, c = \"b\", i = 5]"}
+{"q":"Table.Max(n, \"a\")","a":"null"}
+{"q":"Table.Max(n, \"a\", 5)","a":"5"}
+{"q":"Table.Max(s, null)","a":"error Expression.Error | null"}
+{"q":"Table.Max(s, \"x\")","a":"error Expression.Error | \"x\""}
+{"q":"Table.Min(s, \"n\")","a":"[n = null, c = \"B\", i = 2]"}
+{"q":"Table.Min(s, \"c\")","a":"[n = 2, c = \"A\", i = 4]"}
+{"q":"Table.Min(s, {\"n\", Order.Descending})","a":"[n = 3, c = \"a\", i = 3]"}
+{"q":"Table.Min(s, {\"n\", \"c\"})","a":"[n = null, c = \"B\", i = 2]"}
+{"q":"Table.Min(n, \"a\", [a = 1])","a":"[a = 1]"}
+{"q":"Table.MaxN(s, \"n\", 2)","a":"table [n = nullable number, c = text, i = number] {{3, \"a\", 3}, {3, \"b\", 0}}"}
+{"q":"Table.MaxN(s, \"n\", 4)","a":"table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"b\", 5}}"}
+{"q":"Table.MaxN(s, \"n\", 0)","a":"table [n = nullable number, c = text, i = number] {}"}
+{"q":"Table.MaxN(s, \"n\", 99)","a":"table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"b\", 5}, {1, \"a\", 1}, {null, \"B\", 2}}"}
+{"q":"Table.MaxN(s, \"n\", -1)","a":"error Expression.Error | table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {3, \"a\", 3}, {2, \"A\", 4}, {1, \"a\", 1}, {1, \"b\", 5}, {null, \"B\", 2}}"}
+{"q":"Table.MaxN(s, \"n\", null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"Table.MaxN(s, \"n\", each [n] > 1)","a":"table [n = nullable number, c = text, i = number] {{3, \"b\", 0}, {3, \"a\", 3}, {2, \"A\", 4}}"}
+{"q":"Table.MaxN(s, {\"n\", Order.Descending}, 2)","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"b\", 5}}"}
+{"q":"Table.MaxN(s, {{\"n\", Order.Ascending}, {\"i\", Order.Ascending}}, 3)","a":"table [n = nullable number, c = text, i = number] {{3, \"a\", 3}, {3, \"b\", 0}, {2, \"A\", 4}}"}
+{"q":"Table.MaxN(n, \"a\", 2)","a":"table [a = number, b = text] {}"}
+{"q":"Table.MinN(s, \"n\", 2)","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"b\", 5}}"}
+{"q":"Table.MinN(s, \"n\", 4)","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"b\", 5}, {1, \"a\", 1}, {2, \"A\", 4}}"}
+{"q":"Table.MinN(s, \"n\", each [n] = null or [n] < 3)","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"a\", 1}, {1, \"b\", 5}, {2, \"A\", 4}}"}
+{"q":"Table.MinN(s, {\"n\", Order.Descending}, 2)","a":"table [n = nullable number, c = text, i = number] {{3, \"a\", 3}, {3, \"b\", 0}}"}
+{"q":"Table.MinN(s, {{\"n\", Order.Ascending}, {\"i\", Order.Ascending}}, 3)","a":"table [n = nullable number, c = text, i = number] {{null, \"B\", 2}, {1, \"a\", 1}, {1, \"b\", 5}}"}
+{"q":"Table.MinN(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\", 10)[b]","a":"{12, 9, 24, 6, 0, 18, 21, 39, 15, 36}"}
+{"q":"Table.MaxN(#table({\"a\", \"b\"}, List.Transform({0..40}, each {Number.Mod(_, 3), _})), \"a\", 10)[b]","a":"{5, 23, 26, 2, 8, 20, 14, 17, 38, 35}"}
+{"q":"Table.MaxN(Table.AddKey(s, {\"i\"}, true), \"n\", 2)","a":"table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}, error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}}}, {error Expression.Error | table [n = nullable number, c = text, i = number] key i {{3, \"a\", 3}, {3, \"b\", 0}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error Expression.Error | ..., error Expression.Error | ..., error Expression.Error | ...}, {error"}
+{"q":"Table.MaxN(r, \"a\", 2)","a":"table [a = any, b = any] {{error Expression.Error | null, error Expression.Error | null}, {error Expression.Error | null, error Expression.Error | null}}"}
+{"q":"Table.Max(e, \"a\")","a":"error Expression.Error | null"}
+{"q":"Table.Buffer(t)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Buffer(k)","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Buffer(e)","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | null, \"z\"}}"}
+{"q":"Table.Buffer(r)","a":"table [a = any, b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.Buffer(t, [BufferMode = BufferMode.Delayed])","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Buffer(t, [BufferMode = BufferMode.Eager])","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Buffer(t, [BufferMode = 7])","a":"error Expression.Error | 7"}
+{"q":"Table.Buffer(t, [])","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.Buffer(t, [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Table.Buffer(#table({\"a\"}, {{{error \"x\"}}}))","a":"table [a = any] {{{error Expression.Error | x | null}}}"}
+{"q":"Table.StopFolding(t)","a":"table [a = number, b = text] {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.StopFolding(k)","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}, {4, \"x\"}, {5, \"y\"}}"}
+{"q":"Table.StopFolding(e)","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | null, \"z\"}}"}
+{"q":"Table.ApproximateRowCount(t)","a":"5"}
+{"q":"Table.ApproximateRowCount(Table.SelectRows(t, each [a] > 2))","a":"error DataSource.Error | \"\""}
+{"q":"Table.RowCount(t)","a":"5"}
+{"q":"Table.RowCount(n)","a":"0"}
+{"q":"Table.RowCount(r)","a":"3"}
+{"q":"Table.IsEmpty(t)","a":"false"}
+{"q":"Table.IsEmpty(n)","a":"true"}
+{"q":"Table.IsEmpty(#table({}, {{}}))","a":"false"}
+{"q":"Table.TransformRows(t, each [a])","a":"{1, 2, 3, 4, 5}"}
+{"q":"Table.TransformRows(t, each _)","a":"{[a = 1, b = \"x\"], [a = 2, b = \"y\"], [a = 3, b = \"z\"], [a = 4, b = \"x\"], [a = 5, b = \"y\"]}"}
+{"q":"Table.TransformRows(t, each [a = [a] * 2])","a":"{[a = 2], [a = 4], [a = 6], [a = 8], [a = 10]}"}
+{"q":"Table.TransformRows(r, each [a])","a":"{1, error Expression.Error | null, 3}"}
+{"q":"Table.TransformRows(r, each 1)","a":"{1, error Expression.Error | null, 1}"}
+{"q":"Table.TransformRows(n, each 1)","a":"{}"}
+{"q":"Table.TransformRows(t, each error \"x\")","a":"{error Expression.Error | x | null, error Expression.Error | x | null, error Expression.Error | x | null, error Expression.Error | x | null, error Expression.Error | x | null}"}
+{"q":"Value.Type(Table.TransformRows(t, each [a]))","a":"type list"}
+{"q":"Value.Type(Table.TransformRows(t, (row) as number => row[a]))","a":"type list"}

@@ -10,3 +10,11 @@ text.txt	Logical.FromText(true)	The same error; Excel names type text in it, tho
 text.txt	Guid.From(1)	The same error; Excel names type text in it, though the parameter is nullable
 binaries.txt	Diagnostics.ActivityId()	A number of its own for each run
 binaries.txt	List.Count(Record.FieldNames(#shared))	Excel counts two queries of the check itself
+tables-columns.txt	Table.CombineColumnsToRecord(s, "m", {"a", "b"}, [DisplayNameColumn = "a"])	The record's metadata are there in both; the function that describes values does not see them in Excel
+tables-columns.txt	Table.CombineColumnsToRecord(s, "m", {"a", "b"}, [DisplayNameColumn = "a", TypeName = "Person"])	The record's metadata are there in both; the function that describes values does not see them in Excel
+tables-left.txt	let q = () => Record.Field(d{0}, "m"), x = try q() in {Value.Metadata(x[Value]), x[Value]}	The record's metadata are there in both; the function that describes values does not see them in Excel
+tables-left.txt	d{0}	The record's metadata are there in both; the function that describes values does not see them in Excel
+tables-left.txt	d{0}[m]	The record's metadata are there in both; the function that describes values does not see them in Excel
+tables-left.txt	d[m]	The record's metadata are there in both; the function that describes values does not see them in Excel
+tables-rows.txt	Table.MaxN(Table.AddKey(s, {"i"}, true), "n", 2)	Excel breaks on the key: its answer holds an error that holds the table that holds the error
+tables-steps.txt	firsts(Table.Join(l2(9), "i", r(12, g), "k", JoinKind.Inner, JoinAlgorithm.LeftIndex), {1, 2, 3, 4})	The first rows of a join whose algorithm is asked for by name; the engine takes the usual one for it

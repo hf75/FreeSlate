@@ -22,6 +22,24 @@ static class TextFunctionLibrary
         to.Function("Replacer.ReplaceValue", "(value as any, old as any, new as any) as any", c => MOperators.Equal(c[0], c[1]) ? c[2] : c[0]);
     }
 
+    // --- Lines of a CSV file --------------------------------------------------------------------------------------
+
+    /// <summary>The parts of a line of a CSV file, null for none: what tables do with lists where nobody says how to split.</summary>
+    internal static MReference[] Line(MValue line) => line switch
+    {
+        MNull => [],
+        MText text => [.. Split(text.Text, true, false, (place, _) => Fits(text.Text, place, ",")).Select(MText.Of)],
+        _ => throw MException.NotOfType(line, MType.Text),
+    };
+
+    /// <summary>The line of a CSV file that holds some texts.</summary>
+    internal static MText Line(MReference[] parts) => MText.Of(TextLibrary.Together(parts.Select(p => p.Value switch
+    {
+        MText text => Quoted(text.Text, ","),
+        MNull => "",
+        var other => throw MException.NotOfType(other, MType.Text),
+    }), ","));
+
     // --- Apart ----------------------------------------------------------------------------------------------------
 
     /// <summary>

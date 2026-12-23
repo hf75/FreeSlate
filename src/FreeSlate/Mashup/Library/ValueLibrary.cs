@@ -181,6 +181,6 @@ static class ValueLibrary
     {
         if (layout.Columns.Count != table.Columns.Count)
             throw MException.NotOfType(table, layout);
-        return MTable.Stream(layout, () => table.Rows.Select(row => new MRecord(layout.Columns, row.FieldArray)));
+        return new TypedTable(table, layout);
     }
 }

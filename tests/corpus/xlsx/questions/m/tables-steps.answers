@@ -1,0 +1,528 @@
+{"excel":"16.0.20625","asked":"2026-12-23T15:15:08"}
+{"q":"show(Table.ExpandTableColumn(j, \"n\", {\"k\", \"w\"}))","a":"\"0,0,0,0 4,2,4,5 2,1,2,6 0,0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(j, \"n\", {}))","a":"\"0,0 4,2 2,1 0,0\""}
+{"q":"show(Table.ExpandTableColumn(j, \"n\", {\"w\", \"k\"}, {\"x\", \"y\"}))","a":"\"0,0,0,0 4,2,5,4 2,1,6,2 0,0,7,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(j, each [v] >= 0), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(j, each not Table.IsEmpty([n])), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(j, each true), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RenameColumns(j, {\"n\", \"m\"}), \"m\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RenameColumns(j, {\"i\", \"m\"}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RemoveColumns(j, {\"i\"}), \"n\", {\"w\"}))","a":"\"0,0 2,5 1,6 0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectColumns(j, {\"n\", \"v\"}), \"n\", {\"w\"}))","a":"\"0,0 5,2 6,1 7,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.ReorderColumns(j, {\"n\", \"i\"}), \"n\", {\"w\"}))","a":"\"0,0,0 5,2,4 6,1,2 7,0,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(j, \"p\", each 0), \"n\", {\"w\"}))","a":"\"0,0,0,0 4,2,5,0 2,1,6,0 0,0,7,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(j, \"p\", each [v] + 1), \"n\", {\"w\"}))","a":"\"0,0,0,1 4,2,5,3 2,1,6,2 0,0,7,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(j, \"p\", each Table.RowCount([n])), \"n\", {\"w\"}))","a":"\"0,0,0,2 0,0,7,2 2,1,6,1 4,2,5,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.DuplicateColumn(j, \"v\", \"p\"), \"n\", {\"w\"}))","a":"\"0,0,0,0 4,2,5,2 2,1,6,1 0,0,7,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumnTypes(j, {\"v\", type text}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {\"v\", each _ * 2}), \"n\", {\"w\"}))","a":"\"0,0,0 4,4,5 2,2,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {\"n\", each _}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.ReplaceValue(j, 1, 5, Replacer.ReplaceValue, {\"v\"}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,5,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Buffer(j), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.StopFolding(j), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j, {\"v\", Order.Descending}), \"n\", {\"w\"}))","a":"\"4,2,5 2,1,6 0,0,0 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(j, 2), \"n\", {\"w\"}))","a":"\"0,0,0 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(j, 9), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Skip(j, 0), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Skip(j, 1), \"n\", {\"w\"}))","a":"\"4,2,5 2,1,6\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(j, \"v\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddIndexColumn(j, \"x\"), \"n\", {\"w\"}))","a":"\"0,0,0,0 0,0,7,0 2,1,6,1 4,2,5,2\""}
+{"q":"show(Table.ExpandTableColumn(Table.FillDown(j, {\"i\"}), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.PrefixColumns(j, \"q\"), \"q.n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Combine({j}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Combine({j, j}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7 0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(j & j, \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7 0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RemoveRowsWithErrors(j), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddKey(j, {\"v\"}, true), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Value.ReplaceType(j, type table [i = number, v = number, n = table]), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(j meta [x = 1], \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddJoinColumn(l(3, f), \"i\", r(10, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", () => r(10, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.SelectRows(l(9, f), each [v] < 3), \"i\", Table.SelectRows(r(20, g), each [w] < 10), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Buffer(l(3, f)), \"i\", Table.Buffer(r(10, g)), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RenameColumns(Table.AddColumn(Table.SelectColumns(j, {\"v\", \"n\"}), \"p\", each 1), {\"v\", \"z\"}), \"n\", {\"w\"}))","a":"\"0,0,1 2,5,1 1,6,1 0,7,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.Inner), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.RightOuter), \"n\", {\"w\"}))","a":"\"0,0,0 -,-,1 -,-,2 -,-,3 -,-,4 4,2,5 2,1,6 0,0,7 -,-,8 -,-,9\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.FullOuter), \"n\", {\"w\"}))","a":"\"0,0,0 -,-,1 -,-,2 -,-,3 -,-,4 4,2,5 2,1,6 0,0,7 -,-,8 -,-,9\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.LeftAnti), \"n\", {\"w\"}))","a":"\"\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.RightAnti), \"n\", {\"w\"}))","a":"\"-,-,1 -,-,2 -,-,3 -,-,4 -,-,8 -,-,9\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.LeftSemi), \"n\", {\"w\"}))","a":"\"0,0,- 2,1,- 4,2,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.RightSemi), \"n\", {\"w\"}))","a":"\"-,-,0 -,-,5 -,-,6 -,-,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RenameColumns(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.FullOuter), {\"i\", \"z\"}), \"n\", {\"w\"}))","a":"\"0,0,0 -,-,1 -,-,2 -,-,3 -,-,4 4,2,5 2,1,6 0,0,7 -,-,8 -,-,9\""}
+{"q":"show(Table.AggregateTableColumn(j, \"n\", {{\"w\", List.Sum, \"s\"}, {\"w\", List.Count, \"c\"}}))","a":"\"0,0,7,2 2,1,6,1 4,2,5,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(l(3, f), \"n\", (o) => Table.SelectRows(r(10, g), (i) => i[k] = o[i])), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.Group(l(10, f), \"i\", {\"n\", each _}), \"n\", {\"v\"}))","a":"\"0,0 0,5 2,1 2,6 4,2 4,7 1,3 1,8 3,4 3,9\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.ExpandTableColumn(j, \"n\", {\"w\"}), \"w\", r(8, h), \"k\", \"m\"), \"m\", {\"w\"}, {\"w2\"}))","a":"\"0,0,0,0 0,0,0,4 4,2,5,- 2,1,6,- 0,0,7,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.ExpandTableColumn(Table.NestedJoin(j, \"v\", r(8, h), \"k\", \"m\"), \"m\", {\"w\"}, {\"w2\"}), \"n\", {\"w\"}))","a":"\"0,0,0,0 0,0,0,4 2,1,6,3 2,1,6,7 4,2,5,2 4,2,5,6 0,0,7,0 0,0,7,4\""}
+{"q":"show(Table.ExpandTableColumn(Table.ExpandTableColumn(Table.NestedJoin(j, \"v\", r(8, h), \"k\", \"m\"), \"n\", {\"w\"}), \"m\", {\"w\"}, {\"w2\"}))","a":"\"0,0,0,0 0,0,0,4 0,0,7,0 0,0,7,4 4,2,5,2 2,1,6,3 4,2,5,6 2,1,6,7\""}
+{"q":"show(Table.NestedJoin(d, \"i\", e, \"k\", \"n\", JoinKind.LeftOuter))","a":"\"1,a,(1,10 1,11) 1,a,(1,10 1,11) 2,b,() 1,a,(1,10 1,11)\""}
+{"q":"show(Table.NestedJoin(d, \"i\", e, \"k\", \"n\", JoinKind.Inner))","a":"\"1,a,(1,10 1,11) 1,a,(1,10 1,11) 1,a,(1,10 1,11)\""}
+{"q":"show(Table.NestedJoin(d, \"i\", e, \"k\", \"n\", JoinKind.RightOuter))","a":"\"1,a,(1,10 1,11) 1,a,(1,10 1,11) 1,a,(1,10 1,11) -,-,(3,30)\""}
+{"q":"show(Table.NestedJoin(d, \"i\", e, \"k\", \"n\", JoinKind.FullOuter))","a":"\"1,a,(1,10 1,11) 1,a,(1,10 1,11) 1,a,(1,10 1,11) 2,b,(-,-) -,-,(3,30)\""}
+{"q":"show(Table.NestedJoin(d, \"i\", e, \"k\", \"n\", JoinKind.LeftSemi))","a":"\"1,a,(-,-) 1,a,(-,-) 1,a,(-,-)\""}
+{"q":"show(Table.NestedJoin(d, \"i\", e, \"k\", \"n\", JoinKind.LeftAnti))","a":"\"2,b,(-,-)\""}
+{"q":"show(Table.NestedJoin(#table({\"i\", \"v\"}, {{null, null}, {1, \"a\"}}), \"i\", e, \"k\", \"n\", JoinKind.FullOuter))","a":"\"1,a,(1,10 1,11) -,-,(3,30) -,-,(-,-)\""}
+{"q":"show(Table.NestedJoin(#table({\"i\", \"v\"}, {{1, \"a\"}, {null, null}}), \"i\", e, \"k\", \"n\", JoinKind.RightOuter))","a":"\"1,a,(1,10 1,11) -,-,(3,30)\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > lim))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each lim < [v]))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, (row) => row[v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each _[v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Record.Field(_, \"v\") > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each not ([v] <= 2)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] <> null and [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 or [v] = null))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Number.Mod([v], 10) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Contains({3 .. 9}, [v])))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Text.Length(Text.PadStart(\"\", [v], \"x\")) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each if [v] > 2 then true else false))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each try [v] > 2 otherwise false))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each let y = [v] in y > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [[v]][v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each ((y) => y > 2)([v])))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Sum({[v], 1}) > 3))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] = null))","a":"\"2,1,- 4,2,- 1,3,- 2,6,- 4,7,- 1,8,-\""}
+{"q":"show(Table.SelectRows(x, each [w] <> null))","a":"\"0,0,0 3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] = 0))","a":"\"0,0,0 0,5,0\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] = null))","a":"\"1,3,- 2,6,- 4,7,- 1,8,-\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] <> null))","a":"\"0,5,0 3,4,2 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 or [w] = 0))","a":"\"0,0,0 1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [i] > 0))","a":"\"2,1,- 4,2,- 1,3,- 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [i] = 3))","a":"\"3,4,2 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.SelectRows(x, each [v] > 1), each [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.RenameColumns(x, {\"v\", \"z\"}), each [z] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.RemoveColumns(x, {\"i\"}), each [v] > 2))","a":"\"3,- 5,0 4,2 6,- 7,- 8,- 9,2\""}
+{"q":"show(Table.SelectRows(Table.ReorderColumns(x, {\"w\", \"i\"}), each [v] > 2))","a":"\"-,3,1 0,5,0 2,4,3 -,6,2 -,7,4 -,8,1 2,9,3\""}
+{"q":"show(Table.SelectRows(Table.TransformColumnTypes(x, {\"v\", Int64.Type}), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.TransformColumnTypes(x, {\"i\", Int64.Type}), each [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.TransformColumns(x, {\"v\", each _ * 1}), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.TransformColumns(x, {\"i\", each _ * 1}), each [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.AddColumn(x, \"p\", each 1), each [v] > 2))","a":"\"1,3,-,1 0,5,0,1 3,4,2,1 2,6,-,1 4,7,-,1 1,8,-,1 3,9,2,1\""}
+{"q":"show(Table.SelectRows(Table.AddColumn(x, \"p\", each [v] * 2), each [p] > 4))","a":"\"1,3,-,6 3,4,2,8 0,5,0,10 2,6,-,12 4,7,-,14 1,8,-,16 3,9,2,18\""}
+{"q":"show(Table.SelectRows(Table.AddColumn(x, \"p\", each [v] * 2), each [v] > 2))","a":"\"1,3,-,6 0,5,0,10 3,4,2,8 2,6,-,12 4,7,-,14 1,8,-,16 3,9,2,18\""}
+{"q":"show(Table.SelectRows(Table.DuplicateColumn(x, \"v\", \"p\"), each [p] > 2))","a":"\"1,3,-,3 0,5,0,5 3,4,2,4 2,6,-,6 4,7,-,7 1,8,-,8 3,9,2,9\""}
+{"q":"show(Table.SelectRows(Table.ReplaceValue(x, 1, 5, Replacer.ReplaceValue, {\"i\"}), each [v] > 2))","a":"\"5,3,- 0,5,0 3,4,2 2,6,- 4,7,- 5,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.AddIndexColumn(x, \"p\"), each [v] > 2))","a":"\"1,3,-,3 3,4,2,4 0,5,0,5 2,6,-,6 4,7,-,7 1,8,-,8 3,9,2,9\""}
+{"q":"show(Table.SelectRows(Table.Buffer(x), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.Sort(x, \"i\"), each [v] > 2))","a":"\"0,5,0 1,3,- 1,8,- 2,6,- 3,4,2 3,9,2 4,7,-\""}
+{"q":"show(Table.SelectRows(Table.Distinct(x, {\"i\", \"v\"}), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.Distinct(x), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.FillDown(x, {\"w\"}), each [v] > 2))","a":"\"1,3,0 3,4,2 0,5,0 2,6,0 4,7,0 1,8,0 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.Combine({x, x}), each [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2 1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.FirstN(x, 9), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,-\""}
+{"q":"show(Table.SelectRows(Table.Skip(x, 1), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.ExpandTableColumn(Table.NestedJoin(x, \"v\", r(5, h), \"k\", \"m\"), \"m\", {\"w\"}, {\"w2\"}), each [v] > 2))","a":"\"1,3,-,1 0,5,0,- 3,4,2,- 2,6,-,- 4,7,-,- 1,8,-,- 3,9,2,-\""}
+{"q":"show(Table.SelectRows(Table.ExpandTableColumn(Table.NestedJoin(x, \"v\", r(5, h), \"k\", \"m\"), \"m\", {\"w\"}, {\"w2\"}), each [w2] <> null))","a":"\"0,0,0,0 0,0,0,4 2,1,-,3 1,3,-,1 4,2,-,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.LeftOuter), each [v] > 2))","a":"\"1,3,-,- 0,5,0,0 3,4,3,2 2,6,-,- 4,7,-,- 1,8,-,- 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\"), each [v] > 0))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.FullOuter), each [v] > 2))","a":"\"1,3,-,- 3,4,3,2 0,5,0,0 2,6,-,- 4,7,-,- 1,8,-,- 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.FullOuter), each [v] = null or [v] > 2))","a":"\"1,3,-,- 3,4,3,2 0,5,0,0 2,6,-,- 4,7,-,- 1,8,-,- 3,9,3,2 -,-,5,1\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.RightOuter), each [v] > 2))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\"), each [w] > 4))","a":"\"0,0,0,7 4,2,4,5 2,1,2,6\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\", JoinKind.LeftOuter), each [w] > 4))","a":"\"4,2,4,5 2,1,2,6 0,0,0,7\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\", JoinKind.RightOuter), each [w] > 4))","a":"\"0,0,0,7 4,2,4,5 2,1,2,6 -,-,5,8 -,-,3,9\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\", JoinKind.FullOuter), each [w] > 4))","a":"\"4,2,4,5 2,1,2,6 0,0,0,7 -,-,5,8 -,-,3,9\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\"), each [w] > 4 and [v] > 0))","a":"\"2,1,2,6 4,2,4,5\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\"), each [w] > [v] + 4))","a":"\"2,1,2,6 0,0,0,7\""}
+{"q":"show(Table.SelectRows(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.Inner), \"n\", {\"w\"}), each [w] > 4))","a":"\"0,0,7 4,2,5 2,1,6\""}
+{"q":"show(Table.SelectRows(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\"), \"n\", {\"w\"}), each [w] > 4))","a":"\"4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.FirstN(k, 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.SelectRows(k, each [b] > 3), 5))","a":"\"0,15 0,6 0,12 0,39 0,9\""}
+{"q":"show(Table.FirstN(Table.AddColumn(k, \"c\", each 1), 5))","a":"\"0,3,1 0,0,1 0,9,1 0,39,1 0,6,1\""}
+{"q":"show(Table.FirstN(Table.SelectColumns(k, {\"b\", \"a\"}), 5))","a":"\"3,0 0,0 9,0 39,0 6,0\""}
+{"q":"show(Table.FirstN(Table.RenameColumns(k, {\"b\", \"z\"}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.ReorderColumns(s, {\"b\", \"a\"}), 5))","a":"\"3,0 0,0 9,0 39,0 6,0\""}
+{"q":"show(Table.FirstN(Table.DuplicateColumn(s, \"b\", \"c\"), 5))","a":"\"0,3,3 0,0,0 0,9,9 0,39,39 0,6,6\""}
+{"q":"show(Table.FirstN(Table.PrefixColumns(s, \"p\"), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.TransformColumns(s, {\"b\", each _ + 1}), 5))","a":"\"0,4 0,1 0,10 0,40 0,7\""}
+{"q":"show(Table.FirstN(Table.TransformColumns(s, {\"a\", each _ + 1}), 5))","a":"\"1,3 1,0 1,9 1,39 1,6\""}
+{"q":"show(Table.FirstN(Table.TransformColumnTypes(s, {\"b\", type text}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.TransformColumnTypes(s, {\"b\", Int64.Type}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.TransformColumnTypes(s, {\"a\", Int64.Type}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.ReplaceValue(s, 1, 5, Replacer.ReplaceValue, {\"b\"}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.AddIndexColumn(s, \"c\"), 5))","a":"\"0,0,0 0,21,1 0,15,2 0,24,3 0,12,4\""}
+{"q":"show(Table.FirstN(Table.FillDown(s, {\"b\"}), 5))","a":"\"0,0 0,21 0,15 0,24 0,12\""}
+{"q":"show(Table.FirstN(Table.StopFolding(s), 5))","a":"\"0,0 0,21 0,15 0,24 0,12\""}
+{"q":"show(Table.FirstN(Table.AddKey(s, {\"b\"}, true), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Value.ReplaceType(s, type table [a = number, b = number]), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.RemoveRowsWithErrors(s), 5))","a":"\"0,0 0,21 0,15 0,24 0,12\""}
+{"q":"show(Table.FirstN(Table.Combine({s}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.Sort(s, \"a\"), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(s, each [b] <> 12))","a":"\"0,0 0,21 0,15 0,24\""}
+{"q":"show(Table.Range(s, 0))","a":"\"0,0 0,21 0,15 0,24 0,12 0,27 0,18 0,30 0,9 0,6 0,33 0,3 0,36 0,39 1,28 1,34 1,25 1,22 1,37 1,31 1,40 1,16 1,1 1,13 1,10 1,4 1,19 1,7 2,17 2,38 2,2 2,35 2,5 2,8 2,29 2,11 2,26 2,14 2,23 2,32 2,20\""}
+{"q":"show(Table.Skip(s, 0))","a":"\"0,0 0,21 0,15 0,24 0,12 0,27 0,18 0,30 0,9 0,6 0,33 0,3 0,36 0,39 1,28 1,34 1,25 1,22 1,37 1,31 1,40 1,16 1,1 1,13 1,10 1,4 1,19 1,7 2,17 2,38 2,2 2,35 2,5 2,8 2,29 2,11 2,26 2,14 2,23 2,32 2,20\""}
+{"q":"show(Table.FirstN(s, 3))","a":"\"0,3 0,39 0,36\""}
+{"q":"Table.FirstN(s, 3){0}","a":"[a = 0, b = 3]"}
+{"q":"Table.First(Table.FirstN(s, 3))","a":"[a = 0, b = 39]"}
+{"q":"show(Table.RemoveLastN(s, 36))","a":"\"0,0 0,21 0,15 0,24 0,12\""}
+{"q":"show(Table.SplitAt(s, 3){0})","a":"\"0,0 0,21 0,15\""}
+{"q":"show(Table.Split(s, 3){0})","a":"\"0,3 0,39 0,36\""}
+{"q":"show(Table.MinN(s, \"a\", each [a] < 1))","a":"\"0,0 0,21 0,15 0,24 0,12 0,27 0,18 0,30 0,9 0,6 0,33 0,3 0,36 0,39\""}
+{"q":"show(Table.MaxN(s, \"a\", 3))","a":"\"2,38 2,20 2,32\""}
+{"q":"show(Table.MinN(s, \"b\", 3))","a":"\"0,0 1,1 2,2\""}
+{"q":"show(Table.Group(Table.Sort(Table.Sort(#table({\"a\", \"b\"}, List.Transform({0 .. 20}, each {Number.Mod(_ * 7, 5), _})), {\"b\", Order.Descending}), \"a\"), \"a\", {{\"l\", each [b]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.SelectRows(u, each [b] > 2), \"a\", {{\"l\", each [b]}}))","a":"\"1,{3,8,13,18} 3,{4,9,14,19} 0,{5,10,15,20} 2,{6,11,16} 4,{7,12,17}\""}
+{"q":"show(Table.Group(Table.AddColumn(u, \"c\", each 1), \"a\", {{\"l\", each [b]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.SelectColumns(u, {\"b\", \"a\"}), \"a\", {{\"l\", each [b]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.RenameColumns(u, {\"b\", \"z\"}), \"a\", {{\"l\", each [z]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.RenameColumns(u, {\"a\", \"z\"}), \"z\", {{\"l\", each [b]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.TransformColumnTypes(u, {\"a\", type text}), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(Table.TransformColumns(u, {\"a\", each _ + 1}), \"a\", {{\"l\", each [b]}}))","a":"\"1,{20,15,10,5,0} 4,{19,14,9,4} 2,{18,13,8,3} 5,{17,12,7,2} 3,{16,11,6,1}\""}
+{"q":"show(Table.Group(Table.AddIndexColumn(u, \"c\"), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(Table.FirstN(u, 12), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10} 3,{19,14,9} 1,{18,13} 4,{17,12} 2,{16,11}\""}
+{"q":"show(Table.Group(Table.Skip(u, 2), \"a\", {{\"l\", each [b]}}))","a":"\"1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1} 0,{15,10,5,0} 3,{14,9,4}\""}
+{"q":"show(Table.Group(Table.Distinct(u), \"a\", {{\"l\", each [b]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.FillDown(u, {\"b\"}), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(Table.StopFolding(u), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(Table.RemoveRowsWithErrors(u), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(Table.Combine({u, u}), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0,20,15,10,5,0} 3,{19,14,9,4,19,14,9,4} 1,{18,13,8,3,18,13,8,3} 4,{17,12,7,2,17,12,7,2} 2,{16,11,6,1,16,11,6,1}\""}
+{"q":"show(Table.Group(u, \"a\", {{\"l\", each [b]}}, GroupKind.Global, (x, y) => Value.Compare(x, y)))","a":"\"0,{0,15,5,10,20} 1,{18,8,3,13} 2,{6,16,1,11} 3,{14,4,9,19} 4,{7,17,2,12}\""}
+{"q":"show(Table.Group(u, \"a\", {{\"l\", each [b]}}, GroupKind.Global, Comparer.OrdinalIgnoreCase))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(u, {}, {{\"l\", each [b]}}))","a":"\"{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}\""}
+{"q":"show(Table.Group(u, \"a\", {{\"t\", each Table.First(_)[b]}}))","a":"\"0,0 2,1 4,2 1,3 3,4\""}
+{"q":"show(Table.Group(#table({\"a\", \"b\"}, List.Transform({0 .. 50}, each {Number.Mod(_ * 7, 23), _})), \"a\", {{\"l\", each [b]}}))","a":"\"0,{0,23,46} 7,{1,24,47} 14,{2,25,48} 21,{3,26,49} 5,{4,27,50} 12,{5,28} 19,{6,29} 3,{7,30} 10,{8,31} 17,{9,32} 1,{10,33} 8,{11,34} 15,{12,35} 22,{13,36} 6,{14,37} 13,{15,38} 20,{16,39} 4,{17,40} 11,{18,41} 18,{19,42} 2,{20,43} 9,{21,44} 16,{22,45}\""}
+{"q":"show(Table.Distinct(#table({\"a\", \"b\"}, List.Transform({0 .. 50}, each {Number.Mod(_ * 7, 23), _})), \"a\"))","a":"\"0,0 7,1 14,2 21,3 5,4 12,5 19,6 3,7 10,8 17,9 1,10 8,11 15,12 22,13 6,14 13,15 20,16 4,17 11,18 18,19 2,20 9,21 16,22\""}
+{"q":"show(Table.Pivot(Table.TransformColumnTypes(u, {\"a\", type text}), {\"1\", \"2\"}, \"a\", \"b\", List.Count))","a":"\"4,4\""}
+{"q":"show(Table.UnpivotOtherColumns(Table.FirstN(u, 3), {\"a\"}, \"c\", \"d\"))","a":"\"0,b,20 3,b,19 1,b,18\""}
+{"q":"show(Table.AddRankColumn(#table({\"a\", \"b\"}, List.Transform({0 .. 40}, each {Number.Mod(_, 3), _})), \"r\", \"a\"))","a":"\"0,0,1 0,21,1 0,15,1 0,24,1 0,12,1 0,27,1 0,18,1 0,30,1 0,9,1 0,6,1 0,33,1 0,3,1 0,36,1 0,39,1 1,28,15 1,34,15 1,25,15 1,22,15 1,37,15 1,31,15 1,40,15 1,16,15 1,1,15 1,13,15 1,10,15 1,4,15 1,19,15 1,7,15 2,17,29 2,38,29 2,2,29 2,35,29 2,5,29 2,8,29 2,29,29 2,11,29 2,26,29 2,14,29 2,23,29 2,32,29 2,20,29\""}
+{"q":"show(Table.AddRankColumn(u, \"r\", \"a\"))","a":"\"0,20,1 0,5,1 0,15,1 0,10,1 0,0,1 1,3,6 1,13,6 1,8,6 1,18,6 2,11,10 2,1,10 2,6,10 2,16,10 3,9,14 3,19,14 3,4,14 3,14,14 4,12,18 4,17,18 4,7,18 4,2,18\""}
+{"q":"show(Table.FirstN(Table.AddRankColumn(s, \"r\", \"a\"), 5))","a":"\"0,0,1 0,21,1 0,15,1 0,24,1 0,12,1\""}
+{"q":"show(Table.Distinct(Table.TransformColumns(u, {\"b\", each _ + 1}), \"a\"))","a":"\"0,21 3,20 1,19 4,18 2,17\""}
+{"q":"show(Table.Distinct(Table.ReplaceValue(u, 1, 5, Replacer.ReplaceValue, {\"b\"}), \"a\"))","a":"\"0,20 3,19 1,18 4,17 2,16\""}
+{"q":"show(Table.Distinct(Table.StopFolding(u), \"a\"))","a":"\"0,20 3,19 1,18 4,17 2,16\""}
+{"q":"show(Table.Distinct(Table.Sort(u, \"a\"), \"a\"))","a":"\"0,0 1,3 2,1 3,4 4,2\""}
+{"q":"show(Table.Distinct(Table.Distinct(u, \"b\"), \"a\"))","a":"\"3,4 1,3 4,2 2,1 0,0\""}
+{"q":"show(Table.Distinct(Table.Combine({u, u}), \"a\"))","a":"\"3,4 1,3 4,2 2,1 0,0\""}
+{"q":"show(Table.Distinct(Table.ExpandTableColumn(Table.NestedJoin(u, \"a\", r(3, g), \"k\", \"n\"), \"n\", {\"w\"}), \"a\"))","a":"\"3,4,2 1,3,- 4,2,- 2,1,- 0,0,0\""}
+{"q":"show(Table.RemoveMatchingRows(u, {[a = 1]}, \"a\"))","a":"\"0,20 3,19 4,17 2,16 0,15 3,14 4,12 2,11 0,10 3,9 4,7 2,6 0,5 3,4 4,2 2,1 0,0\""}
+{"q":"show(Table.ReverseRows(Table.FirstN(s, 5)))","a":"\"0,6 0,39 0,9 0,0 0,3\""}
+{"q":"show(Table.Join(down(l(3, f), \"v\"), \"i\", r(10, g), \"k\"))","a":"\"0,0,0,0 4,2,4,5 2,1,2,6 0,0,0,7\""}
+{"q":"show(Table.Join(down(l(3, f), \"v\"), \"i\", r(10, g), \"k\", JoinKind.LeftOuter))","a":"\"0,0,0,0 4,2,4,5 2,1,2,6 0,0,0,7\""}
+{"q":"show(Table.Join(down(l(3, f), \"v\"), \"i\", r(10, g), \"k\", JoinKind.RightOuter))","a":"\"0,0,0,0 -,-,5,1 -,-,3,2 -,-,1,3 -,-,6,4 4,2,4,5 2,1,2,6 0,0,0,7 -,-,5,8 -,-,3,9\""}
+{"q":"show(Table.Join(down(l(3, f), \"v\"), \"i\", r(10, g), \"k\", JoinKind.FullOuter))","a":"\"0,0,0,0 -,-,5,1 -,-,3,2 -,-,1,3 -,-,6,4 4,2,4,5 2,1,2,6 0,0,0,7 -,-,5,8 -,-,3,9\""}
+{"q":"show(Table.Join(l(10, f), \"i\", down(r(3, g), \"w\"), \"k\"))","a":"\"0,0,0,0 3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.Join(l(3, f), \"i\", down(r(10, g), \"w\"), \"k\", JoinKind.LeftOuter))","a":"\"0,0,0,7 2,1,2,6 4,2,4,5 0,0,0,0\""}
+{"q":"show(Table.Join(l(3, f), \"i\", down(r(10, g), \"w\"), \"k\", JoinKind.RightOuter))","a":"\"0,0,0,7 -,-,3,9 2,1,2,6 -,-,5,8 4,2,4,5 -,-,6,4 -,-,1,3 -,-,3,2 -,-,5,1 0,0,0,0\""}
+{"q":"show(Table.Join(down(l(3, f), \"v\"), \"i\", down(r(10, g), \"w\"), \"k\"))","a":"\"2,1,2,6 0,0,0,7 4,2,4,5 0,0,0,0\""}
+{"q":"show(Table.Join(down(l(3, f), \"v\"), \"i\", r(10, g), \"k\", JoinKind.Inner, JoinAlgorithm.LeftHash))","a":"\"0,0,0,0 4,2,4,5 2,1,2,6 0,0,0,7\""}
+{"q":"show(Table.Join(down(l(10, f), \"v\"), \"i\", r(3, g), \"k\", JoinKind.LeftSemi))","a":"\"3,9,-,- 0,5,-,- 3,4,-,- 0,0,-,-\""}
+{"q":"show(Table.NestedJoin(l(3, f), \"i\", down(r(10, g), \"w\"), \"k\", \"n\"))","a":"\"0,0,(0,7 0,0) 2,1,(2,6) 4,2,(4,5)\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(down(l(3, f), \"v\"), \"i\", r(10, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"4,2,5 2,1,6 0,0,0 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", down(r(10, g), \"w\"), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(Table.NestedJoin(l(3, f), \"i\", r(60, g), \"k\", \"n\"), \"i\"), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,49 0,0,42 0,0,35 0,0,21 0,0,14 0,0,28 0,0,7 0,0,56 2,1,27 2,1,55 2,1,34 2,1,13 2,1,41 2,1,6 2,1,48 2,1,20 4,2,12 4,2,26 4,2,33 4,2,40 4,2,47 4,2,5 4,2,54 4,2,19\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l(3, f), \"i\"), \"i\", r(60, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,49 0,0,42 0,0,35 0,0,21 0,0,14 0,0,28 0,0,7 0,0,56 2,1,27 2,1,55 2,1,34 2,1,13 2,1,41 2,1,6 2,1,48 2,1,20 4,2,12 4,2,26 4,2,33 4,2,40 4,2,47 4,2,5 4,2,54 4,2,19\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j, each -[v]), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.FirstN(Table.Join(Table.Sort(l(40, h), \"i\"), \"i\", r(3, g), \"k\", JoinKind.LeftOuter), 5))","a":"\"0,0,0,0 0,36,0,0 0,32,0,0 0,4,0,0 0,28,0,0\""}
+{"q":"show(Table.FirstN(Table.NestedJoin(Table.Sort(l(40, h), \"i\"), \"i\", r(3, g), \"k\", \"n\"), 5))","a":"\"0,36,(0,0) 0,4,(0,0) 0,8,(0,0) 0,0,(0,0) 0,32,(0,0)\""}
+{"q":"show(Table.FirstN(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l(40, h), \"i\"), \"i\", r(3, g), \"k\", \"n\"), \"n\", {\"w\"}), 5))","a":"\"0,36,0 0,4,0 0,8,0 0,0,0 0,32,0\""}
+{"q":"show(Table.Group(Table.Join(down(l(12, h), \"v\"), \"i\", r(3, g), \"k\", JoinKind.LeftOuter), \"i\", {{\"l\", each [v]}}))","a":"\"1,{11,7,3} 0,{8,4,0} 2,{10,6,2} 3,{9,5,1}\""}
+{"q":"show(Table.Group(Table.NestedJoin(down(l(12, h), \"v\"), \"i\", r(3, g), \"k\", \"n\"), \"i\", {{\"l\", each [v]}}))","a":"\"0,{0,4,8} 3,{1,5,9} 2,{2,6,10} 1,{3,7,11}\""}
+{"q":"show(Table.Group(Table.ExpandTableColumn(Table.NestedJoin(down(l(12, h), \"v\"), \"i\", r(3, g), \"k\", \"n\"), \"n\", {\"w\"}), \"i\", {{\"l\", each [v]}}))","a":"\"0,{0,4,8} 3,{1,5,9} 2,{2,6,10} 1,{3,7,11}\""}
+{"q":"show(Table.Distinct(Table.NestedJoin(down(l(12, h), \"v\"), \"i\", r(3, g), \"k\", \"n\"), \"i\"))","a":"\"1,3,() 2,2,() 3,1,(3,2) 0,0,(0,0)\""}
+{"q":"show(Table.FirstN(Table.AddColumn(Table.TransformColumns(s, {\"b\", each _ + 1}), \"c\", each 1), 5))","a":"\"0,4,1 0,1,1 0,10,1 0,40,1 0,7,1\""}
+{"q":"show(Table.FirstN(Table.SelectColumns(Table.TransformColumns(s, {\"b\", each _ + 1}), {\"a\", \"b\"}), 5))","a":"\"0,4 0,1 0,10 0,40 0,7\""}
+{"q":"show(Table.FirstN(Table.SelectColumns(Table.TransformColumns(s, {\"b\", each _ + 1}), \"b\"), 5))","a":"\"1 22 16 25 13\""}
+{"q":"show(Table.FirstN(Table.TransformColumns(Table.SelectColumns(s, \"b\"), {\"b\", each _ + 1}), 5))","a":"\"1 22 16 25 13\""}
+{"q":"show(Table.FirstN(Table.TransformColumns(Table.TransformColumns(s, {\"b\", each _ + 1}), {\"b\", each _ + 1}), 5))","a":"\"0,5 0,2 0,11 0,41 0,8\""}
+{"q":"show(Table.FirstN(Table.TransformColumns(s, {\"b\", each let y = _ in y + 1}), 5))","a":"\"0,4 0,1 0,10 0,40 0,7\""}
+{"q":"show(Table.FirstN(Table.SelectRows(Table.TransformColumns(s, {\"b\", each _ + 1}), each [b] > 3), 5))","a":"\"0,22 0,16 0,25 0,13 0,28\""}
+{"q":"show(Table.FirstN(Table.Combine({s, s}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.SelectRows(s, each let y = [b] in y > 3), 5))","a":"\"0,15 0,6 0,12 0,39 0,9\""}
+{"q":"show(Table.FirstN(Table.SelectRows(s, each [b] > 3 and (try true otherwise false)), 5))","a":"\"0,15 0,6 0,12 0,39 0,9\""}
+{"q":"show(Table.FirstN(Table.AddColumn(s, \"c\", each let y = 1 in y), 5))","a":"\"0,3,1 0,0,1 0,9,1 0,39,1 0,6,1\""}
+{"q":"show(Table.FirstN(Table.AddColumn(s, \"c\", each try 1 otherwise 2), 5))","a":"\"0,3,1 0,0,1 0,9,1 0,39,1 0,6,1\""}
+{"q":"show(Table.FirstN(Table.AddColumn(s, \"c\", each Record.FieldCount(_)), 5))","a":"\"0,3,2 0,0,2 0,9,2 0,39,2 0,6,2\""}
+{"q":"show(Table.FirstN(Table.Distinct(s, \"b\"), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.ReplaceErrorValues(s, {\"b\", 0}), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.SplitColumn(Table.TransformColumnTypes(s, {\"b\", type text}), \"b\", Splitter.SplitTextByDelimiter(\",\"), 1), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.CombineColumns(Table.TransformColumnTypes(s, {\"b\", type text}), {\"b\"}, Combiner.CombineTextByDelimiter(\",\"), \"c\"), 5))","a":"\"0,3 0,0 0,9 0,39 0,6\""}
+{"q":"show(Table.FirstN(Table.RemoveMatchingRows(s, {[b = 3]}, \"b\"), 5))","a":"\"0,0 0,21 0,15 0,24 0,12\""}
+{"q":"show(Table.FirstN(Table.ReplaceMatchingRows(s, {{[b = 3], [a = 9, b = 9]}}, \"b\"), 5))","a":"\"0,0 0,21 0,15 0,24 0,12\""}
+{"q":"show(Table.FirstN(Table.ExpandListColumn(Table.AddColumn(s, \"c\", each {1}), \"c\"), 5))","a":"\"0,0,1 0,21,1 0,15,1 0,24,1 0,12,1\""}
+{"q":"show(Table.FirstN(Table.ExpandRecordColumn(Table.AddColumn(s, \"c\", each [x = 1]), \"c\", {\"x\"}), 5))","a":"\"0,3,1 0,0,1 0,9,1 0,39,1 0,6,1\""}
+{"q":"show(Table.Skip(Table.AddColumn(s, \"c\", each 1), 36))","a":"\"2,26,1 2,14,1 2,23,1 2,32,1 2,20,1\""}
+{"q":"show(Table.Group(Table.AddColumn(u, \"c\", each let y = 1 in y), \"a\", {{\"l\", each [b]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.SelectRows(u, each let y = [b] in y > 2), \"a\", {{\"l\", each [b]}}))","a":"\"1,{3,8,13,18} 3,{4,9,14,19} 0,{5,10,15,20} 2,{6,11,16} 4,{7,12,17}\""}
+{"q":"show(Table.Group(Table.DuplicateColumn(u, \"b\", \"c\"), \"a\", {{\"l\", each [b]}}))","a":"\"0,{0,5,10,15,20} 2,{1,6,11,16} 4,{2,7,12,17} 1,{3,8,13,18} 3,{4,9,14,19}\""}
+{"q":"show(Table.Group(Table.SelectColumns(u, \"a\"), \"a\", {{\"l\", each Table.RowCount(_)}}))","a":"\"0,5 3,4 1,4 4,4 2,4\""}
+{"q":"show(Table.Group(Table.AddKey(u, {\"b\"}, true), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(Value.ReplaceType(u, type table [a = number, b = number]), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(Table.TransformColumnTypes(u, {\"b\", type text}), \"a\", {{\"l\", each [b]}}))","a":"\"0,{20,15,10,5,0} 3,{19,14,9,4} 1,{18,13,8,3} 4,{17,12,7,2} 2,{16,11,6,1}\""}
+{"q":"show(Table.Group(u, \"a\", {{\"l\", each [b]}}, GroupKind.Global, (x, y) => Value.Compare(y, x)))","a":"\"4,{2,7,17,12} 3,{14,4,9,19} 2,{16,1,6,11} 1,{13,8,3,18} 0,{0,10,5,15,20}\""}
+{"q":"show(Table.Group(#table({\"a\", \"b\"}, List.Transform({0 .. 20}, each {Number.Mod(_ * 7, 5), _})), \"a\", {{\"l\", each [b]}}, GroupKind.Global, (x, y) => Value.Compare(x, y)))","a":"\"0,{0,15,5,10,20} 1,{18,8,3,13} 2,{6,16,1,11} 3,{14,4,9,19} 4,{7,17,2,12}\""}
+{"q":"show(Table.Group(#table({\"a\", \"b\"}, List.Transform({0 .. 40}, each {Number.Mod(_ * 7, 5), _})), \"a\", {{\"l\", each [b]}}, GroupKind.Global, (x, y) => 0))","a":"\"0,{0,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,21,39,20,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,40}\""}
+{"q":"show(Table.Group(#table({\"a\", \"b\"}, List.Transform({0 .. 40}, each {Number.Mod(_ * 7, 5), _})), {\"a\"}, {{\"l\", each [b]}}, GroupKind.Global, (x, y) => Value.Compare(x[a], y[a])))","a":"\"0,{0,35,30,25,15,10,20,40,5} 1,{38,33,28,3,18,23,8,13} 2,{16,31,1,21,6,11,36,26} 3,{4,29,24,34,39,19,14,9} 4,{37,27,2,12,22,17,32,7}\""}
+{"q":"show(Table.Distinct(Table.SelectColumns(u, \"a\"), \"a\"))","a":"\"0 3 1 4 2\""}
+{"q":"show(Table.Distinct(Table.AddKey(u, {\"b\"}, true), \"a\"))","a":"\"3,4 1,3 4,2 2,1 0,0\""}
+{"q":"show(Table.Distinct(Table.TransformColumns(u, {\"a\", each _ + 1}), \"b\"))","a":"\"1,20 4,19 2,18 5,17 3,16 1,15 4,14 2,13 5,12 3,11 1,10 4,9 2,8 5,7 3,6 1,5 4,4 2,3 5,2 3,1 1,0\""}
+{"q":"show(Table.Sort(s, each Text.Lower([b])))","a":"error Expression.Error | [Value = 0, Type = type nullable text]"}
+{"q":"show(Table.FirstN(Table.Sort(s, each let y = [b] in -y), 5))","a":"\"1,40 0,39 2,38 1,37 0,36\""}
+{"q":"Table.RowCount(Table.Sort(s, each error \"x\"))","a":"41"}
+{"q":"Table.RowCount(Table.Buffer(Table.Sort(s, each error \"x\")))","a":"error Expression.Error | x | null"}
+{"q":"Table.RowCount(Table.Buffer(Table.Sort(s, each [zz])))","a":"error Expression.Error | [a = 0, b = 0]"}
+{"q":"Table.RowCount(Table.Buffer(Table.Sort(s, each let y = [zz] in y)))","a":"error Expression.Error | [a = 0, b = 0]"}
+{"q":"Table.RowCount(Table.Buffer(Table.Sort(s, each Text.Lower([b]))))","a":"error Expression.Error | [Value = 0, Type = type nullable text]"}
+{"q":"Table.RowCount(Table.Buffer(Table.Sort(s, each let y = [b] in Text.Lower(y))))","a":"error Expression.Error | [Value = 0, Type = type nullable text]"}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {\"i\", each _ * 2}), \"n\", {\"w\"}))","a":"\"0,0,0 8,2,5 4,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumnTypes(j, {\"i\", type text}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.ReplaceValue(j, 2, 5, Replacer.ReplaceValue, {\"i\"}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 5,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(j, each let y = [v] in y >= 0), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(j, each [v] >= 0 and (try true otherwise false)), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(j, \"p\", each let y = 1 in y), \"n\", {\"w\"}))","a":"\"0,0,0,1 4,2,5,1 2,1,6,1 0,0,7,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(j, \"p\", each try 1 otherwise 2), \"n\", {\"w\"}))","a":"\"0,0,0,1 0,0,7,1 2,1,6,1 4,2,5,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(j, \"p\", each Record.FieldCount(_)), \"n\", {\"w\"}))","a":"\"0,0,0,3 0,0,7,3 2,1,6,3 4,2,5,3\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(j, \"p\", each if [v] = 0 then 1 else 2), \"n\", {\"w\"}))","a":"\"0,0,0,1 4,2,5,2 2,1,6,2 0,0,7,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {\"v\", each let y = _ in y}), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {\"n\", each Table.FirstN(_, 9)}), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {\"n\", Table.Buffer}), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {{\"v\", each _ * 2, type number}}), \"n\", {\"w\"}))","a":"\"0,0,0 4,4,5 2,2,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.TransformColumns(j, {}, each _), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RenameColumns(j, {{\"i\", \"v\"}, {\"v\", \"i\"}}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.ReverseRows(j), \"n\", {\"w\"}))","a":"\"4,2,5 2,1,6 0,0,0 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.LastN(j, 3), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.RemoveLastN(j, 1), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6\""}
+{"q":"show(Table.ExpandTableColumn(Table.Range(j, 0, 3), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Range(j, 1, 2), \"n\", {\"w\"}))","a":"\"4,2,5 2,1,6\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(j, each [v] < 5), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.Skip(j, each [v] < 0), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.RemoveMatchingRows(j, {[v = 5]}, \"v\"), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(j, {\"i\", \"v\"}), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(j, {{\"v\", Comparer.Ordinal}}), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(j), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.ReplaceErrorValues(j, {\"v\", 0}), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.CombineColumns(Table.TransformColumnTypes(j, {{\"i\", type text}, {\"v\", type text}}), {\"i\", \"v\"}, Combiner.CombineTextByDelimiter(\"+\"), \"z\"), \"n\", {\"w\"}))","a":"\"0+0,0 0+0,7 2+1,6 4+2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.SplitColumn(Table.TransformColumnTypes(j, {\"v\", type text}), \"v\", Splitter.SplitTextByDelimiter(\"+\"), 1), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.DuplicateColumn(j, \"n\", \"m\"), \"m\", {\"w\"}, {\"x\"}))","a":"\"0,0,(0,0 0,7),0 4,2,(4,5),5 2,1,(2,6),6 0,0,(0,0 0,7),7\""}
+{"q":"show(Table.ExpandTableColumn(Table.RemoveColumns(Table.DuplicateColumn(j, \"n\", \"m\"), {\"n\"}), \"m\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.ExpandRecordColumn(Table.AddColumn(j, \"q\", each [x = 1]), \"q\", {\"x\"}), \"n\", {\"w\"}))","a":"\"0,0,0,1 0,0,7,1 2,1,6,1 4,2,5,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.ExpandListColumn(Table.AddColumn(j, \"q\", each {1, 2}), \"q\"), \"n\", {\"w\"}))","a":"\"0,0,0,1 0,0,7,1 0,0,0,2 0,0,7,2 2,1,6,1 2,1,6,2 4,2,5,1 4,2,5,2\""}
+{"q":"show(Table.ExpandTableColumn(Table.Repeat(j, 1), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectColumns(j, {\"n\"}), \"n\", {\"w\"}))","a":"\"0 5 6 7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Join(j, \"v\", r(8, h), \"k\"), \"n\", {\"w\"}, {\"x\"}))","a":"\"0,0,0,0,0 0,0,0,0,4 2,1,6,1,3 2,1,6,1,7 4,2,5,2,2 4,2,5,2,6 0,0,7,0,0 0,0,7,0,4\""}
+{"q":"show(Table.ExpandTableColumn(Table.Join(j, \"v\", r(8, h), \"k\", JoinKind.LeftOuter), \"n\", {\"w\"}, {\"x\"}))","a":"\"0,0,0,0,0 0,0,0,0,4 2,1,6,1,3 2,1,6,1,7 4,2,5,2,2 4,2,5,2,6 0,0,7,0,0 0,0,7,0,4\""}
+{"q":"show(Table.ExpandTableColumn(Table.Join(r(8, h), \"k\", j, \"v\"), \"n\", {\"w\"}, {\"x\"}))","a":"\"0,0,0,0,0 0,4,0,0,0 1,3,2,1,6 1,7,2,1,6 2,2,4,2,5 2,6,4,2,5 0,0,0,0,7 0,4,0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(Table.NestedJoin(l(10, f), \"i\", r(3, g), \"k\", \"n\", JoinKind.Inner), each [v] > 0), \"n\", {\"w\"}))","a":"\"3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.Inner), \"p\", each [v]), \"n\", {\"w\"}))","a":"\"0,0,0,0 4,2,5,2 2,1,6,1 0,0,7,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.AddColumn(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.FullOuter), \"p\", each [v]), \"n\", {\"w\"}))","a":"\"0,0,0,0 -,-,1,- -,-,2,- -,-,3,- -,-,4,- 4,2,5,2 2,1,6,1 0,0,7,0 -,-,8,- -,-,9,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.NestedJoin(l(3, f), \"i\", r(10, g), \"k\", \"n\", JoinKind.Inner), 2), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 4,2,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.SelectRows(j, each [v] > 0), 1), \"n\", {\"w\"}))","a":"\"2,1,6\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(Table.FirstN(j, 2), each [v] > 0), \"n\", {\"w\"}))","a":"\"2,1,6\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", Table.NestedJoin(r(10, g), \"w\", r(8, h), \"k\", \"m\"), \"k\", \"n\"), \"n\", {\"w\", \"m\"}))","a":"\"0,0,0,(0,0 0,4) 4,2,5,() 2,1,6,() 0,0,7,()\""}
+{"q":"show(Table.ExpandTableColumn(Table.ExpandTableColumn(Table.NestedJoin(l(3, f), \"i\", Table.NestedJoin(r(10, g), \"w\", r(8, h), \"k\", \"m\"), \"k\", \"n\"), \"n\", {\"w\", \"m\"}), \"m\", {\"w\"}, {\"w2\"}))","a":"\"0,0,0,0 0,0,0,4 4,2,5,- 2,1,6,- 0,0,7,-\""}
+{"q":"show(Table.SelectRows(x, each [x = [v]][x] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each {[v]}{0} > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] is number and [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each ([v] as number) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each ([v] ?? 0) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each fn([v])))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each fn2([v])))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each fn3(_)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, fn3))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, fn4))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v]? > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > List.Max({1, 2})))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > List.Max({1, 2, [i] - 9})))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.MatchesAny({3 .. 9}, (q) => q = [v])))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.AnyTrue({[v] > 2, false})))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Record.FieldValues(_){1} > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Record.FieldOrDefault(_, \"v\", 0) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Record.HasFields(_, \"v\") and [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and true))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each ([v] > 2) = true))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each -[v] < -2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Text.From([v]) > \"2\"))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each \"a\" & Text.From([v]) > \"a2\"))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each #duration([v], 0, 0, 0) > #duration(2, 0, 0, 0)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Value.Compare([v], 2) = 1))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 meta [q = 1]))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and (try [i] > -1 otherwise false)))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each (try true otherwise false) and [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [i] > -1 and [w] <> 7))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] <> 7 and [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, (row as record) as logical => row[v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Table.RowCount(#table({\"q\"}, {{1}, {2}})) < [v]))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > (if [i] = 9 then 9 else 2)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each if [w] = 7 then false else [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Date.AddDays(#date(2020, 1, 1), [v]) > #date(2020, 1, 3)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Contains({3 .. 9}, [v]) and [w] = null))","a":"\"1,3,- 2,6,- 4,7,- 1,8,-\""}
+{"q":"show(Table.SelectRows(x, each List.Contains({[v]}, 3) or [v] > 3))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Function.Invoke(fn, {[v]})))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > Record.Field([lim = 2], \"lim\")))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > [lim = 2][lim]))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > {2}{0}))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] = 5 or [v] = 4))","a":"\"3,4,2 0,5,0\""}
+{"q":"show(Table.SelectRows(x, each [v] >= 4 and [v] <= 5))","a":"\"3,4,2 0,5,0\""}
+{"q":"show(Table.SelectRows(x, each Character.FromNumber(48 + [v]) > \"2\"))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] > -1))","a":"\"0,5,0 3,4,2 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] <> 7))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] <> null and [v] > 2))","a":"\"3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] > -1 and [v] > 2))","a":"\"3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] = null and [v] > 0))","a":"\"2,1,- 4,2,- 1,3,- 2,6,- 4,7,- 1,8,-\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [i] > -1))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [i] > -1 and [w] <> null))","a":"\"3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] <> null and [i] > -1))","a":"\"0,5,0 3,4,2 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and ([w] = null or [w] > -1)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] <> 0))","a":"\"1,3,- 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and not ([w] = null)))","a":"\"0,5,0 3,4,2 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] <> null and [w] <> 7))","a":"\"3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] * 2 <> null))","a":"\"0,5,0 3,4,2 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.SelectRows(x, each [w] <> 7), each [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.SelectRows(x, each [w] <> null), each [v] > 2))","a":"\"3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.SelectRows(x, each [w] > -1), each [v] > 2))","a":"\"3,4,2 0,5,0 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.FullOuter), each [v] > 2 and [w] <> null))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.FullOuter), each [v] <> null and [v] > 2))","a":"\"1,3,-,- 3,4,3,2 0,5,0,0 2,6,-,- 4,7,-,- 1,8,-,- 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.RightOuter), each [v] <> null and [v] > 0))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.RightOuter), each [w] <> 7 and [v] > 0))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.Inner), each [w] <> 7 and [v] > 0))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.Inner), each [w] + [v] <> 7 and [v] > 0))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.Inner), each [w] + [v] <> 7 and (try [v] > 0 otherwise false)))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\", JoinKind.Inner, JoinAlgorithm.LeftHash), each [v] > 0))","a":"\"0,5,0,0 3,4,3,2 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", Table.RenameColumns(r(3, g), {\"k\", \"i\"}), \"i\"), each [i] = 0 and [v] > 0))","a":"\"0,5,0\""}
+{"q":"show(Table.SelectRows(x, each List.Max({[v], 1}) > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Min({[v], 99}) > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Average({[v], [v]}) > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Product({[v], 1}) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Sum({[v]}) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Sum({1, [v]}) > 3))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Sum({[v] - 1, 1}) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Sum({[v], [i]}) > [i] + 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Count({[v], 1}) > 1 and [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.NonNullCount({[v], 1}) > 1 and [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Contains({3, 4, 5, 6, 7, 8, 9, [v]}, 3) and [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.First({[v]}) > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Text.Combine({Text.From([v]), \"\"}) > \"2\"))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.StandardDeviation({[v], 0}) > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.Median({[v], [v]}) > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each List.IsEmpty({[v]}) = false and [v] > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and (error \"x\")))","a":"error Expression.Error | x | null"}
+{"q":"show(Table.SelectRows(x, each [v] > lim and Record.Field([a = [v]], \"a\") > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > (() => 2)()))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > (let two = 2 in two)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > (let two = lim in two)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > Number.From(DateTime.LocalNow()) * 0 + 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Value.Is([v], type number) and [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Value.Type([v]) = type number and [v] > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Record.FieldOrDefault(_, \"v\") > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Record.Field(_, Text.Lower(\"V\")) > 2))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each Record.Field(_, if [v] = 0 then \"i\" else \"v\") > 2))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each _[v] > 2 and _ <> null))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j2, each -[v]), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 0,5,0 0,5,7 2,1,6 2,6,6 4,2,5 4,7,5 3,4,2 3,4,9 1,3,3 1,8,3 1,3,10 1,8,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j2, (a, b) => Value.Compare(b[v], a[v])), \"n\", {\"w\"}))","a":"\"1,8,3 1,8,10 4,7,5 2,6,6 0,5,0 0,5,7 3,4,2 3,4,9 1,3,3 1,3,10 4,2,5 2,1,6 0,0,0 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j2, {{\"v\", Order.Descending}}), \"n\", {\"w\"}))","a":"\"1,8,3 1,8,10 4,7,5 2,6,6 0,5,0 0,5,7 3,4,2 3,4,9 1,3,3 1,3,10 4,2,5 2,1,6 0,0,0 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j2, each [i]), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 0,5,0 0,5,7 1,3,3 1,8,3 1,3,10 1,8,10 2,1,6 2,6,6 3,4,2 3,4,9 4,2,5 4,7,5\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j2, {each [i], {each -[v], 0}}), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,7 0,5,0 0,5,7 2,1,6 2,6,6 4,2,5 4,7,5 3,4,2 3,4,9 1,3,3 1,8,3 1,3,10 1,8,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j3, \"i\"), \"n\", {\"w\"}))","a":"\"0,0,0 0,0,1 0,15,0 0,15,1 0,5,0 0,5,1 0,10,0 0,10,1 1,3,0 1,3,1 1,8,0 1,8,1 1,18,0 1,18,1 1,13,0 1,13,1 2,1,0 2,1,1 2,16,0 2,16,1 2,6,0 2,6,1 2,11,0 2,11,1 3,14,0 3,14,1 3,9,0 3,9,1 3,4,0 3,4,1 3,19,0 3,19,1 4,7,0 4,7,1 4,2,0 4,2,1 4,17,0 4,17,1 4,12,0 4,12,1\""}
+{"q":"show(Table.ExpandTableColumn(Table.Sort(j3, each -[i]), \"n\", {\"w\"}))","a":"\"4,17,0 4,17,1 4,2,0 4,2,1 4,12,0 4,12,1 4,7,0 4,7,1 3,9,0 3,9,1 3,14,0 3,14,1 3,19,0 3,19,1 3,4,0 3,4,1 2,11,0 2,11,1 2,16,0 2,16,1 2,1,0 2,1,1 2,6,0 2,6,1 1,8,0 1,8,1 1,18,0 1,18,1 1,13,0 1,13,1 1,3,0 1,3,1 0,5,0 0,5,1 0,10,0 0,10,1 0,15,0 0,15,1 0,0,0 0,0,1\""}
+{"q":"show(Table.ExpandListColumn(Table.Sort(Table.AddColumn(l2(20), \"n\", each {0, 1}), \"i\"), \"n\"))","a":"\"0,0,0 0,0,1 0,15,0 0,15,1 0,5,0 0,5,1 0,10,0 0,10,1 1,3,0 1,3,1 1,8,0 1,8,1 1,18,0 1,18,1 1,13,0 1,13,1 2,1,0 2,1,1 2,16,0 2,16,1 2,6,0 2,6,1 2,11,0 2,11,1 3,14,0 3,14,1 3,9,0 3,9,1 3,4,0 3,4,1 3,19,0 3,19,1 4,7,0 4,7,1 4,2,0 4,2,1 4,17,0 4,17,1 4,12,0 4,12,1\""}
+{"q":"show(Table.ExpandRecordColumn(Table.Sort(Table.AddColumn(l2(20), \"n\", each [w = 1]), \"i\"), \"n\", {\"w\"}))","a":"\"0,0,1 0,15,1 0,5,1 0,10,1 1,3,1 1,8,1 1,18,1 1,13,1 2,1,1 2,16,1 2,6,1 2,11,1 3,14,1 3,9,1 3,4,1 3,19,1 4,7,1 4,2,1 4,17,1 4,12,1\""}
+{"q":"show(Table.FirstN(Table.ExpandRecordColumn(Table.Sort(Table.AddColumn(l2(20), \"n\", each [w = 1]), \"i\"), \"n\", {\"w\"}), 4))","a":"\"0,5,1 0,15,1 0,10,1 0,0,1\""}
+{"q":"show(Table.FirstN(Table.ExpandListColumn(Table.Sort(Table.AddColumn(l2(20), \"n\", each {0, 1}), \"i\"), \"n\"), 4))","a":"\"0,0,0 0,0,1 0,15,0 0,15,1\""}
+{"q":"show(Table.FirstN(Table.ExpandTableColumn(Table.Sort(j3, \"i\"), \"n\", {\"w\"}), 4))","a":"\"0,0,0 0,0,1 0,15,0 0,15,1\""}
+{"q":"show(Table.AggregateTableColumn(Table.Sort(j3, \"i\"), \"n\", {{\"w\", List.Sum, \"s\"}}))","a":"\"0,0,1 0,15,1 0,5,1 0,10,1 1,3,1 1,8,1 1,18,1 1,13,1 2,1,1 2,16,1 2,6,1 2,11,1 3,14,1 3,9,1 3,4,1 3,19,1 4,7,1 4,2,1 4,17,1 4,12,1\""}
+{"q":"show(Table.NestedJoin(Table.Sort(l2(20), each -[i]), \"i\", r(3, g), \"k\", \"n\"))","a":"\"4,17,() 4,2,() 4,12,() 4,7,() 3,9,(3,2) 3,14,(3,2) 3,19,(3,2) 3,4,(3,2) 2,11,() 2,16,() 2,1,() 2,6,() 1,8,() 1,18,() 1,13,() 1,3,() 0,5,(0,0) 0,10,(0,0) 0,15,(0,0) 0,0,(0,0)\""}
+{"q":"show(Table.FirstN(Table.NestedJoin(Table.Sort(l2(20), each -[i]), \"i\", r(3, g), \"k\", \"n\"), 4))","a":"\"4,17,() 4,2,() 4,12,() 4,7,()\""}
+{"q":"show(Table.NestedJoin(Table.Sort(l2(20), \"i\"), \"i\", r(3, g), \"k\", \"n\", JoinKind.Inner))","a":"\"0,0,(0,0) 0,15,(0,0) 0,5,(0,0) 0,10,(0,0) 3,14,(3,2) 3,9,(3,2) 3,4,(3,2) 3,19,(3,2)\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l2(20), \"i\"), \"i\", r(3, g), \"k\", \"n\", JoinKind.Inner), \"n\", {\"w\"}))","a":"\"0,0,0 0,5,0 0,10,0 0,15,0 3,4,2 3,9,2 3,14,2 3,19,2\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l2(20), \"i\"), \"i\", r(3, g), \"k\", \"n\", JoinKind.FullOuter), \"n\", {\"w\"}))","a":"\"-,-,1 0,15,0 0,5,0 0,10,0 0,0,0 1,18,- 1,8,- 1,3,- 1,13,- 2,6,- 2,16,- 2,1,- 2,11,- 3,14,2 3,4,2 3,9,2 3,19,2 4,7,- 4,17,- 4,2,- 4,12,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l2(20), each -[i]), \"i\", r(3, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,0,0 2,1,- 4,2,- 1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2 0,10,0 2,11,- 4,12,- 1,13,- 3,14,2 0,15,0 2,16,- 4,17,- 1,18,- 3,19,2\""}
+{"q":"show(Table.NestedJoin(Table.Sort(l2(20), {\"v\", Order.Descending}), \"i\", r(3, g), \"k\", \"n\"))","a":"\"3,19,(3,2) 1,18,() 4,17,() 2,16,() 0,15,(0,0) 3,14,(3,2) 1,13,() 4,12,() 2,11,() 0,10,(0,0) 3,9,(3,2) 1,8,() 4,7,() 2,6,() 0,5,(0,0) 3,4,(3,2) 1,3,() 4,2,() 2,1,() 0,0,(0,0)\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.RemoveColumns(j2, {\"i\"}), 2), \"n\", {\"w\"}))","a":"\"0,0 1,6 0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.RenameColumns(j2, {\"i\", \"z\"}), 2), \"n\", {\"w\"}))","a":"\"0,0,0 2,1,6 0,0,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.AddColumn(j2, \"p\", each [v]), 2), \"n\", {\"w\"}))","a":"\"0,0,0,0 2,1,6,1 0,0,7,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.TransformColumns(j2, {\"v\", each _ + 1}), 2), \"n\", {\"w\"}))","a":"\"0,1,0 2,2,6 0,1,7\""}
+{"q":"show(Table.ExpandTableColumn(Table.Skip(Table.TransformColumns(j2, {\"v\", each _ + 1}), 2), \"n\", {\"w\"}))","a":"\"4,3,5 4,8,5 0,6,0 0,6,7 1,4,3 1,9,3 3,5,2 2,7,6 3,5,9 1,4,10 1,9,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.Skip(Table.RemoveColumns(j2, {\"i\"}), 2), \"n\", {\"w\"}))","a":"\"2,5 7,5 5,0 5,7 3,3 8,3 4,2 6,6 4,9 3,10 8,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(Table.RenameColumns(j2, {\"i\", \"z\"}), \"z\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 3,4,2 1,3,3 2,1,6 0,0,7 3,4,9 1,3,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(Table.TransformColumns(j2, {\"v\", each _ + 1}), \"i\"), \"n\", {\"w\"}))","a":"\"0,1,0 4,3,5 3,5,2 1,4,3 2,2,6 0,1,7 3,5,9 1,4,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(Table.AddColumn(j2, \"p\", each [v] + 1), \"i\"), \"n\", {\"w\"}))","a":"\"0,0,0,1 4,2,5,3 3,4,2,5 1,3,3,4 2,1,6,2 0,0,7,1 3,4,9,5 1,3,10,4\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(Table.AddKey(j2, {\"v\"}, true), each [v] > 1), \"n\", {\"w\"}))","a":"\"4,2,5 1,3,3 1,3,10 3,4,2 3,4,9 0,5,0 0,5,7 2,6,6 4,7,5 1,8,3 1,8,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(Table.NestedJoin(l2(9), \"i\", r(12, g), \"k\", \"n\", JoinKind.Inner), each [v] > 1), \"n\", {\"w\"}))","a":"\"4,2,5 4,7,5 0,5,0 0,5,7 1,3,3 1,8,3 3,4,2 2,6,6 3,4,9 1,3,10 1,8,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.SelectRows(Table.NestedJoin(l2(9), \"i\", r(12, g), \"k\", \"n\", JoinKind.FullOuter), each [v] > 1), \"n\", {\"w\"}))","a":"\"0,5,0 0,5,7 2,6,6 4,2,5 4,7,5 3,4,2 3,4,9 1,3,3 1,3,10 1,8,3 1,8,10\""}
+{"q":"show(Table.ExpandTableColumn(Table.Distinct(Table.NestedJoin(l2(9), \"i\", r(12, g), \"k\", \"n\", JoinKind.Inner), \"i\"), \"n\", {\"w\"}))","a":"\"0,0,0 4,2,5 3,4,2 1,3,3 2,1,6 0,0,7 3,4,9 1,3,10\""}
+{"q":"show(Table.Distinct(Table.ExpandTableColumn(j2, \"n\", {\"w\"}), \"i\"))","a":"\"0,0,0 2,1,6 4,2,5 3,4,2 1,3,3\""}
+{"q":"show(Table.Distinct(Table.ExpandTableColumn(j2, \"n\", {\"w\"}), {\"i\", \"v\"}))","a":"\"0,0,0 0,5,0 2,1,6 2,6,6 4,2,5 4,7,5 3,4,2 1,3,3 1,8,3\""}
+{"q":"show(Table.Distinct(Table.Join(l2(9), \"i\", r(12, g), \"k\"), \"v\"))","a":"\"0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6 4,2,4,5 4,7,4,5 3,4,3,2 1,3,1,3 1,8,1,3\""}
+{"q":"show(Table.Distinct(Table.Join(l2(9), \"i\", r(12, g), \"k\"), \"w\"))","a":"\"0,0,0,0 0,0,0,7 2,1,2,6 4,2,4,5 3,4,3,2 3,4,3,9 1,3,1,3 1,3,1,10\""}
+{"q":"show(Table.Distinct(Table.Join(l2(9), \"i\", r(12, g), \"k\"), {\"v\", \"w\"}))","a":"\"0,0,0,0 0,0,0,7 0,5,0,0 0,5,0,7 2,1,2,6 2,6,2,6 4,2,4,5 4,7,4,5 3,4,3,2 3,4,3,9 1,3,1,3 1,8,1,3 1,3,1,10 1,8,1,10\""}
+{"q":"show(Table.FirstN(Table.ExpandTableColumn(j2, \"n\", {\"w\"}), 3))","a":"\"0,0,0 0,0,7 0,5,0\""}
+{"q":"show(Table.FirstN(Table.Join(l2(9), \"i\", r(12, g), \"k\"), 3))","a":"\"0,0,0,0 3,4,3,2 1,3,1,3\""}
+{"q":"Table.RowCount(Table.Sort(s, each [zz]))","a":"41"}
+{"q":"Table.RowCount(Table.FirstN(Table.Sort(s, each [zz]), 3))","a":"error Expression.Error | [a = 0, b = 0]"}
+{"q":"Table.RowCount(Table.FirstN(Table.Sort(s, each error \"x\"), 3))","a":"3"}
+{"q":"Table.RowCount(Table.FirstN(Table.Sort(s, each [zz]), 300))","a":"error Expression.Error | [a = 0, b = 0]"}
+{"q":"Table.RowCount(Table.Skip(Table.Sort(s, each [zz]), 3))","a":"error Expression.Error | [a = 0, b = 0]"}
+{"q":"Table.RowCount(Table.Skip(Table.Sort(s, each error \"x\"), 3))","a":"38"}
+{"q":"Table.RowCount(Table.AddColumn(Table.Sort(s, each error \"x\"), \"c\", each 1))","a":"41"}
+{"q":"Table.RowCount(Table.SelectRows(Table.Sort(s, each error \"x\"), each [a] = 1))","a":"14"}
+{"q":"Table.IsEmpty(Table.Sort(s, each error \"x\"))","a":"error Expression.Error | x | null"}
+{"q":"Table.First(Table.Sort(s, each error \"x\"))","a":"error Expression.Error | x | null"}
+{"q":"Table.ColumnNames(Table.Sort(s, each [zz]))","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Table.Sort(s, each [zz]){0}","a":"error Expression.Error | [a = 0, b = 0]"}
+{"q":"Table.Sort(s, each error \"x\"){0}","a":"error Expression.Error | x | null"}
+{"q":"List.Count(Table.ToRows(Table.Sort(s, each error \"x\")))","a":"error Expression.Error | x | null"}
+{"q":"Table.RowCount(Table.Sort(s, (x, y) => null))","a":"41"}
+{"q":"Table.RowCount(Table.FirstN(Table.Sort(s, (x, y) => null), 3))","a":"3"}
+{"q":"Table.RowCount(Table.Group(Table.Sort(s, each error \"x\"), \"a\", {}))","a":"3"}
+{"q":"Table.RowCount(Table.Distinct(Table.Sort(s, each error \"x\"), \"a\"))","a":"3"}
+{"q":"Table.RowCount(Table.MaxN(s, each [zz], 3))","a":"error Expression.Error | [a = 0, b = 0]"}
+{"q":"Table.RowCount(Table.MaxN(s, each error \"x\", 3))","a":"3"}
+{"q":"firsts(jk(JoinKind.Inner), {0, 1, 2, 3, 4, 5})","a":"\" | 0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 1,3,1,3\""}
+{"q":"firsts(jk(JoinKind.Inner), {6, 7, 8, 9, 14, 20})","a":"\"0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6 4,2,4,5 3,4,3,2 | 0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6 4,2,4,5 3,4,3,2 1,3,1,3 | 0,0,0,0 0,0,0,7 0,5,0,0 0,5,0,7 2,1,2,6 2,6,2,6 4,2,4,5 4,7,4,5 | 0,0,0,0 0,0,0,7 0,5,0,0 0,5,0,7 2,1,2,6 2,6,2,6 4,2,4,5 4,7,4,5 3,4,3,2 | 0,0,0,0 0,0,0,7 0,5,0,0 0,5,0,7 2,1,2,6 2,6,2,6 4,2,4,5 4,7,4,5 3,4,3,2 3,4,3,9 1,3,1,3 1,8,1,3 1,3,1,10 1,8,1,10 | 0,0,0,0 0,0,0,7 0,5,0,0 0,5,0,7 2,1,2,6 2,6,2,6 4,2,4,5 4,7,4,5 3,4,3,2 3,4,3,9 1,3,1,3 1,8,1,3 1,3,1,10 1,8,1,10\""}
+{"q":"firsts(jk(JoinKind.LeftOuter), {1, 2, 3, 4, 5, 6})","a":"\"0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6 4,2,4,5 3,4,3,2\""}
+{"q":"firsts(jk(JoinKind.RightOuter), {1, 2, 3, 4, 5, 6})","a":"\"0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6 4,2,4,5 3,4,3,2\""}
+{"q":"firsts(jk(JoinKind.FullOuter), {1, 2, 3, 4, 5, 6})","a":"\"0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6 4,2,4,5 3,4,3,2\""}
+{"q":"firsts(jk(JoinKind.LeftAnti), {1, 2, 3})","a":"\" |  | \""}
+{"q":"firsts(jk(JoinKind.RightAnti), {1, 2, 3})","a":"\"-,-,5,1 | -,-,5,1 -,-,6,4 | -,-,5,1 -,-,6,4 -,-,5,8\""}
+{"q":"firsts(jk(JoinKind.LeftSemi), {1, 2, 3, 4})","a":"\"0,0,-,- | 0,0,-,- 2,1,-,- | 0,0,-,- 2,1,-,- 4,2,-,- | 0,0,-,- 2,1,-,- 4,2,-,- 1,3,-,-\""}
+{"q":"firsts(jk(JoinKind.RightSemi), {1, 2, 3, 4})","a":"\"-,-,0,0 | -,-,0,0 -,-,3,2 | -,-,0,0 -,-,3,2 -,-,1,3 | -,-,0,0 -,-,3,2 -,-,1,3 -,-,4,5\""}
+{"q":"firsts(Table.Join(l2(9), \"i\", r(12, g), \"k\", JoinKind.Inner, JoinAlgorithm.PairwiseHash), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2\""}
+{"q":"firsts(Table.Join(l2(9), \"i\", r(12, g), \"k\", JoinKind.Inner, JoinAlgorithm.LeftHash), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 0,5,0,0 | 0,0,0,0 0,5,0,0 3,4,3,2 | 0,0,0,0 0,5,0,0 3,4,3,2 1,3,1,3\""}
+{"q":"firsts(Table.Join(l2(9), \"i\", r(12, g), \"k\", JoinKind.Inner, JoinAlgorithm.LeftIndex), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 0,5,0,0 | 0,0,0,0 0,5,0,0 2,1,2,6 | 0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6\""}
+{"q":"firsts(Table.ExpandTableColumn(Table.NestedJoin(l2(9), \"i\", r(12, g), \"k\", \"n\", JoinKind.Inner), \"n\", {\"w\"}), {1, 2, 3, 4, 5})","a":"\"0,0,0 | 0,0,0 0,0,7 | 0,0,0 0,0,7 0,5,0 | 0,0,0 0,0,7 0,5,0 0,5,7 | 0,0,0 0,0,7 0,5,0 0,5,7 2,1,6\""}
+{"q":"firsts(Table.ExpandTableColumn(Table.NestedJoin(l2(9), \"i\", r(12, g), \"k\", \"n\", JoinKind.LeftOuter), \"n\", {\"w\"}), {1, 2, 3, 4, 5})","a":"\"0,0,0 | 0,0,0 0,0,7 | 0,0,0 0,0,7 0,5,0 | 0,0,0 0,0,7 0,5,0 0,5,7 | 0,0,0 0,0,7 0,5,0 0,5,7 2,1,6\""}
+{"q":"firsts(Table.ExpandTableColumn(Table.NestedJoin(l2(9), \"i\", r(12, g), \"k\", \"n\", JoinKind.RightOuter), \"n\", {\"w\"}), {1, 2, 3, 4, 5})","a":"\"0,0,0 | 0,0,0 0,0,7 | 0,0,0 0,0,7 0,5,0 | 0,0,0 0,0,7 0,5,0 0,5,7 | 0,0,0 0,0,7 0,5,0 0,5,7 2,1,6\""}
+{"q":"show(Table.FromRecords({Table.First(jk(JoinKind.Inner))}))","a":"\"0,0,0,0\""}
+{"q":"show(Table.FromRecords({jk(JoinKind.Inner){1}}))","a":"\"0,0,0,7\""}
+{"q":"show(Table.Skip(jk(JoinKind.Inner), 2))","a":"\"0,5,0,0 0,5,0,7 2,1,2,6 2,6,2,6 4,2,4,5 4,7,4,5 3,4,3,2 3,4,3,9 1,3,1,3 1,8,1,3 1,3,1,10 1,8,1,10\""}
+{"q":"show(Table.Range(jk(JoinKind.Inner), 1, 2))","a":"\"0,0,0,7 0,5,0,0\""}
+{"q":"show(Table.Range(jk(JoinKind.Inner), 0, 3))","a":"\"0,0,0,0 3,4,3,2 1,3,1,3\""}
+{"q":"firsts(Table.SelectRows(jk(JoinKind.Inner), each [v] > 0), {1, 2, 3, 4})","a":"\"1,3,1,3 | 1,3,1,3 3,4,3,2 | 0,5,0,0 1,3,1,3 3,4,3,2 | 0,5,0,0 4,2,4,5 1,3,1,3 3,4,3,2\""}
+{"q":"firsts(Table.SelectRows(jk(JoinKind.Inner), each [v] + [w] > 2), {1, 2, 3, 4})","a":"\"0,0,0,7 | 0,0,0,7 0,5,0,0 | 0,0,0,7 0,5,0,0 0,5,0,7 | 0,0,0,7 0,5,0,0 0,5,0,7 2,1,2,6\""}
+{"q":"firsts(Table.SelectColumns(jk(JoinKind.Inner), {\"v\", \"w\"}), {1, 2, 3, 4})","a":"\"0,0 | 0,0 0,7 | 0,0 0,7 5,0 | 0,0 0,7 5,0 5,7\""}
+{"q":"firsts(Table.RenameColumns(jk(JoinKind.Inner), {\"v\", \"z\"}), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2\""}
+{"q":"firsts(Table.AddColumn(jk(JoinKind.Inner), \"p\", each [v]), {1, 2, 3, 4})","a":"\"0,0,0,0,0 | 0,0,0,0,0 1,3,1,3,3 | 0,0,0,0,0 3,4,3,2,4 1,3,1,3,3 | 0,0,0,0,0 0,5,0,0,5 4,2,4,5,2 3,4,3,2,4\""}
+{"q":"firsts(Table.Distinct(jk(JoinKind.Inner), \"v\"), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 0,5,0,0 | 0,0,0,0 0,5,0,0 2,1,2,6 | 0,0,0,0 0,5,0,0 2,1,2,6 2,6,2,6\""}
+{"q":"firsts(Table.AddIndexColumn(jk(JoinKind.Inner), \"p\"), {1, 2, 3, 4})","a":"\"0,0,0,0,0 | 0,0,0,0,0 0,0,0,7,1 | 0,0,0,0,0 0,0,0,7,1 0,5,0,0,2 | 0,0,0,0,0 0,0,0,7,1 0,5,0,0,2 0,5,0,7,3\""}
+{"q":"firsts(Table.FirstN(jk(JoinKind.Inner), 4), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2\""}
+{"q":"firsts(Table.Buffer(jk(JoinKind.Inner)), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 0,0,0,7 | 0,0,0,0 0,0,0,7 0,5,0,0 | 0,0,0,0 0,0,0,7 0,5,0,0 0,5,0,7\""}
+{"q":"firsts(Table.Combine({jk(JoinKind.Inner), jk(JoinKind.Inner)}), {1, 2, 3, 4})","a":"\"0,0,0,0 | 0,0,0,0 1,3,1,3 | 0,0,0,0 3,4,3,2 1,3,1,3 | 0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2\""}
+{"q":"show(Table.FirstN(jk(JoinKind.Inner), each [v] < 5))","a":"\"0,0,0,0 0,0,0,7\""}
+{"q":"List.Transform(Table.Split(jk(JoinKind.Inner), 5), show)","a":"{\"0,0,0,0 0,5,0,0 4,2,4,5 3,4,3,2 1,3,1,3\", \"2,6,2,6 4,2,4,5 4,7,4,5 3,4,3,2 3,4,3,9\", \"1,3,1,3 1,8,1,3 1,3,1,10 1,8,1,10\"}"}
+{"q":"firsts(Table.Join(l2(12), \"i\", r(4, each 0), \"k\"), {1, 2, 3, 4, 5, 6})","a":"\"0,0,0,0 | 0,0,0,0 0,0,0,1 | 0,0,0,0 0,0,0,1 0,0,0,2 | 0,0,0,0 0,0,0,1 0,0,0,2 0,0,0,3 | 0,0,0,0 0,0,0,1 0,0,0,2 0,0,0,3 0,5,0,0 | 0,0,0,0 0,0,0,1 0,0,0,2 0,0,0,3 0,5,0,0 0,5,0,1\""}
+{"q":"firsts(Table.Join(l2(4), \"i\", r(12, each Number.Mod(_ * 2, 5)), \"k\"), {1, 2, 3, 4, 5, 6})","a":"\"0,0,0,0 | 0,0,0,0 2,1,2,1 | 0,0,0,0 2,1,2,1 4,2,4,2 | 0,0,0,0 2,1,2,1 4,2,4,2 1,3,1,3 | 0,0,0,0 2,1,2,1 4,2,4,2 1,3,1,3 0,0,0,5 | 0,0,0,0 2,1,2,1 4,2,4,2 1,3,1,3 0,0,0,5 2,1,2,6\""}
+{"q":"firsts(Table.Join(l2(12), \"i\", r(4, each 3 - _), \"k\"), {1, 2, 3, 4, 5, 6})","a":"\"2,1,2,1 | 0,0,0,3 2,1,2,1 | 0,0,0,3 2,1,2,1 1,3,1,2 | 0,0,0,3 3,4,3,0 2,1,2,1 1,3,1,2 | 0,0,0,3 3,4,3,0 2,1,2,1 1,3,1,2 0,5,0,3 | 0,0,0,3 3,4,3,0 2,1,2,1 1,3,1,2 0,5,0,3 2,6,2,1\""}
+{"q":"firsts(Table.Join(jk(JoinKind.Inner), \"v\", r(5, h), \"k\", JoinKind.Inner), {1})","a":"error Expression.Error | type table [k = any, w = any]"}
+{"q":"firsts(Table.Join(Table.PrefixColumns(jk(JoinKind.Inner), \"q\"), \"q.v\", r(5, h), \"k\", JoinKind.Inner), {1, 2, 3, 4, 5})","a":"\"0,0,0,0,0,0 | 0,0,0,0,0,0 0,0,0,7,0,0 | 0,0,0,0,0,0 0,0,0,0,0,4 0,0,0,7,0,0 | 0,0,0,0,0,0 0,0,0,0,0,4 0,0,0,7,0,0 0,0,0,7,0,4 | 0,0,0,0,0,0 0,0,0,0,0,4 0,0,0,7,0,0 0,0,0,7,0,4 2,1,2,6,1,3\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and [w] <> 7 and [i] > -1 and [i] < 9))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] <> 7 and [v] > 2 and [i] > -1 and [i] < 9))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [i] > -1 and [v] > 2 and [w] <> 7 and [i] < 9))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each ([v] > 2 and [i] > -1) and ([w] <> 7 and [i] < 9)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each ([w] <> 7 and [i] > -1) and ([v] > 2 and [i] < 9)))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [v] > 2 and ([w] <> 7 and [i] > -1)))","a":"\"1,3,- 0,5,0 3,4,2 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(x, each [w] <> 7 and ([v] > 2 and [i] > -1)))","a":"\"1,3,- 3,4,2 0,5,0 2,6,- 4,7,- 1,8,- 3,9,2\""}
+{"q":"show(Table.SelectRows(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\"), each [v] + [w] > -1), each [v] > 2))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\"), each [v] + [w] > -1 and [v] > 2))","a":"\"3,4,3,2 0,5,0,0 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(10, f), \"i\", r(3, g), \"k\"), each [v] > 2 and [v] + [w] > -1))","a":"\"0,5,0,0 3,4,3,2 3,9,3,2\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\"), each [v] + [w] > -1 and [w] > 4))","a":"\"4,2,4,5 2,1,2,6 0,0,0,7\""}
+{"q":"show(Table.SelectRows(Table.Join(l(3, f), \"i\", r(10, g), \"k\"), each [w] > 4 and [v] + [w] > -1))","a":"\"0,0,0,7 4,2,4,5 2,1,2,6\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l2(20), \"i\"), \"i\", r(3, g), \"k\", \"n\", JoinKind.RightOuter), \"n\", {\"w\"}))","a":"\"-,-,1 0,0,0 0,5,0 0,10,0 0,15,0 3,4,2 3,9,2 3,14,2 3,19,2\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l2(20), \"i\"), \"i\", r(3, g), \"k\", \"n\", JoinKind.LeftAnti), \"n\", {\"w\"}))","a":"\"1,3,- 1,8,- 1,13,- 1,18,- 2,1,- 2,6,- 2,11,- 2,16,- 4,2,- 4,7,- 4,12,- 4,17,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l2(20), \"i\"), \"i\", r(3, g), \"k\", \"n\", JoinKind.LeftSemi), \"n\", {\"w\"}))","a":"\"0,0,- 0,5,- 0,10,- 0,15,- 3,4,- 3,9,- 3,14,- 3,19,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(l2(20), (a, b) => Value.Compare(b[i], a[i])), \"i\", r(3, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"4,17,- 4,2,- 4,12,- 4,7,- 3,9,2 3,14,2 3,19,2 3,4,2 2,11,- 2,16,- 2,1,- 2,6,- 1,8,- 1,18,- 1,13,- 1,3,- 0,5,0 0,10,0 0,15,0 0,0,0\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.NestedJoin(Table.Sort(l2(20), \"i\"), \"i\", r(3, g), \"k\", \"n\"), 5), \"n\", {\"w\"}))","a":"\"0,15,0 0,5,0 0,10,0 0,0,0 1,18,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.FirstN(Table.Sort(Table.NestedJoin(l2(20), \"i\", r(3, g), \"k\", \"n\"), \"i\"), 5), \"n\", {\"w\"}))","a":"\"0,15,0 0,5,0 0,10,0 0,0,0 1,18,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.FirstN(Table.Sort(l2(20), \"i\"), 5), \"i\", r(3, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"0,15,0 0,5,0 0,10,0 0,0,0 1,18,-\""}
+{"q":"show(Table.ExpandTableColumn(Table.NestedJoin(Table.Sort(Table.Sort(l2(20), \"i\"), {\"v\", 1}), \"i\", r(3, g), \"k\", \"n\"), \"n\", {\"w\"}))","a":"\"3,19,2 1,18,- 4,17,- 2,16,- 0,15,0 3,14,2 1,13,- 4,12,- 2,11,- 0,10,0 3,9,2 1,8,- 4,7,- 2,6,- 0,5,0 3,4,2 1,3,- 4,2,- 2,1,- 0,0,0\""}
+{"q":"show(Table.Group(Table.ExpandTableColumn(Table.Sort(j2, each -[v]), \"n\", {\"w\"}), \"i\", {{\"l\", each [v]}}))","a":"\"0,{0,0,5,5} 2,{1,6} 4,{2,7} 3,{4,4} 1,{3,8,3,8}\""}
+{"q":"show(Table.FirstN(Table.ExpandTableColumn(Table.Sort(j2, \"v\"), \"n\", {\"w\"}), 5))","a":"\"0,0,0 0,0,7 2,1,6 4,2,5 1,3,10\""}
+{"q":"show(Table.FirstN(Table.ExpandTableColumn(Table.Sort(j2, each -[v]), \"n\", {\"w\"}), 5))","a":"\"0,0,0 0,0,7 0,5,0 0,5,7 2,1,6\""}

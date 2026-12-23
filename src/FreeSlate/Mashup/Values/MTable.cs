@@ -88,11 +88,11 @@ public abstract class MTable : MValue
     /// <summary>The row at a place; null where the table ends before it.</summary>
     public virtual MRecord? At(int index) => index < 0 ? null : Rows.Skip(index).FirstOrDefault();
 
-    /// <summary>The cells of a column from the first row on.</summary>
+    /// <summary>The cells of a column from the first row on. A row that is an error ends them with it (measured: <c>Table.Column</c> of such a table is an error).</summary>
     public virtual MList Column(int column)
     {
         var rows = this;
-        return MList.Stream(() => rows.Rows.Select(row => row[column])).Typed(Layout.Row.Fields[column].Type);
+        return MList.Stream(() => rows.Rows.Select(row => row.TakenOut[column])).Typed(Layout.Row.Fields[column].Type);
     }
 
     public override MKind Kind => MKind.Table;
@@ -129,6 +129,17 @@ public abstract class MTable : MValue
 
     sealed class Streamed(MTableType layout, Func<IEnumerable<MRecord>> rows) : MTable(layout)
     {
-        public override IEnumerable<MRecord> Rows => rows();
+        /// <summary>The rows worked out since one was asked for by its place, as <see cref="MList"/> keeps items; shared by all copies of the table.</summary>
+        readonly MList?[] kept = new MList?[1];
+
+        public override IEnumerable<MRecord> Rows => kept[0] is { } known ? known.Items.Cast<MRecord>() : rows();
+
+        public override bool TryCount(out long count)
+        {
+            count = 0;
+            return kept[0]?.TryCount(out count) ?? false;
+        }
+
+        public override MRecord? At(int index) => (kept[0] ??= MList.Stream(rows)).At(index) as MRecord;
     }
 }

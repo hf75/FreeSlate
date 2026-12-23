@@ -14,6 +14,21 @@ public abstract class MFunction : MValue
     /// <summary>What stands for the function where two are compared: they are the same where this is equal.</summary>
     internal virtual object Identity => this;
 
+    /// <summary>What the function gives whatever it is given (<c>each true</c>); null where nobody knows without calling it.</summary>
+    internal virtual MValue? Constant => null;
+
+    /// <summary>Whether the function gives back what it is given, whatever that is (<c>each _</c>).</summary>
+    internal virtual bool IsIdentity => false;
+
+    /// <summary>The field the function gives of its argument, where it does nothing else (<c>each [a]</c>).</summary>
+    internal virtual string? Field => null;
+
+    /// <summary>What the function looks at of its first argument; null where its text does not tell.</summary>
+    internal virtual Reading? Reads => null;
+
+    /// <summary>For a condition others that say the same together: <c>each [a] > 1 and [b] > 2</c> is two of them.</summary>
+    internal virtual IReadOnlyList<MFunction> Conjuncts => [this];
+
     public sealed override MKind Kind => MKind.Function;
 
     protected override MType PlainType => Signature;

@@ -138,103 +138,27 @@ static class MissingLibrary
         SqlExpression.ToExpression(sql as text, environment as record) as text
         Sybase.Database(server as text, database as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical]) as table
         Table.AddFuzzyClusterColumn(table as table, columnName as text, newColumnName as text, optional options as nullable [optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
-        Table.AddIndexColumn(table as table, newColumnName as text, optional initialValue as nullable number, optional increment as nullable number, optional columnType as nullable type) as table
-        Table.AddJoinColumn(table1 as table, key1 as any, table2 as any, key2 as any, newColumnName as text) as table
-        Table.AddRankColumn(table as table, newColumnName as text, comparisonCriteria as any, optional options as nullable [optional RankKind = nullable number]) as table
-        Table.AggregateTableColumn(table as table, column as text, aggregations as list) as table
-        Table.AlternateRows(table as table, offset as number, skip as number, take as number) as table
-        Table.ApproximateRowCount(table as table) as number
-        Table.Buffer(table as table, optional options as nullable [optional BufferMode = nullable number]) as table
-        Table.ClearDown(table as table, columns as list) as table
-        Table.ColumnsOfType(table as table, listOfTypes as list) as list
         Table.Combine(tables as list, optional columns as any) as table
-        Table.CombineColumns(table as table, sourceColumns as list, combiner as function, column as text) as table
-        Table.CombineColumnsToRecord(table as table, newColumnName as text, sourceColumns as list, optional options as nullable record) as table
         Table.ConformToPageReader(table as table, shapingFunction as function) as table
-        Table.Contains(table as table, row as record, optional equationCriteria as any) as logical
-        Table.ContainsAll(table as table, rows as list, optional equationCriteria as any) as logical
-        Table.ContainsAny(table as table, rows as list, optional equationCriteria as any) as logical
         Table.DemoteHeaders(table as table) as table
-        Table.Distinct(table as table, optional equationCriteria as any) as table
-        Table.DuplicateColumn(table as table, columnName as text, newColumnName as text, optional columnType as nullable type) as table
-        Table.ExpandListColumn(table as table, column as text) as table
-        Table.ExpandRecordColumn(table as table, column as text, fieldNames as list, optional newColumnNames as nullable list) as table
-        Table.ExpandTableColumn(table as table, column as text, columnNames as list, optional newColumnNames as nullable list) as table
-        Table.FillDown(table as table, columns as list) as table
-        Table.FillUp(table as table, columns as list) as table
         Table.FilterWithDataTable(table as table, dataTableIdentifier as text) as any
-        Table.FindText(table as table, text as text) as table
-        Table.First(table as table, optional default as any) as any
-        Table.FirstValue(table as table, optional default as any) as any
-        Table.FromColumns(lists as list, optional columns as any) as table
-        Table.FromList(list as list, optional splitter as nullable function, optional columns as any, optional default as any, optional extraValues as nullable number) as table
         Table.FromPartitions(partitionColumn as text, partitions as list, optional partitionColumnType as nullable type) as table
-        Table.FromRecords(records as list, optional columns as any, optional missingField as nullable number) as table
-        Table.FromRows(rows as list, optional columns as any) as table
-        Table.FromValue(value as any, optional options as nullable record) as table
         Table.FuzzyGroup(table as table, key as any, aggregatedColumns as list, optional options as nullable [optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
         Table.FuzzyJoin(table1 as table, key1 as any, table2 as table, key2 as any, optional joinKind as nullable number, optional joinOptions as nullable [optional ConcurrentRequests = nullable number, optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional NumberOfMatches = nullable number, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
         Table.FuzzyNestedJoin(table1 as table, key1 as any, table2 as table, key2 as any, newColumnName as text, optional joinKind as nullable number, optional joinOptions as nullable [optional ConcurrentRequests = nullable number, optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional NumberOfMatches = nullable number, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
         Table.Group(table as table, key as any, aggregatedColumns as list, optional groupKind as nullable number, optional comparer as nullable function) as table
-        Table.HasColumns(table as table, columns as any) as logical
-        Table.InsertRows(table as table, offset as number, rows as list) as table
-        Table.IsDistinct(table as table, optional comparisonCriteria as any) as logical
-        Table.Join(table1 as table, key1 as any, table2 as table, key2 as any, optional joinKind as nullable number, optional joinAlgorithm as nullable number, optional keyEqualityComparers as nullable list) as table
         Table.Keys(table as table) as list
-        Table.Last(table as table, optional default as any) as any
-        Table.LastN(table as table, countOrCondition as any) as table
-        Table.MatchesAllRows(table as table, condition as function) as logical
-        Table.MatchesAnyRows(table as table, condition as function) as logical
-        Table.Max(table as table, comparisonCriteria as any, optional default as any) as any
-        Table.MaxN(table as table, comparisonCriteria as any, countOrCondition as any) as table
-        Table.Min(table as table, comparisonCriteria as any, optional default as any) as any
-        Table.MinN(table as table, comparisonCriteria as any, countOrCondition as any) as table
-        Table.NestedJoin(table1 as table, key1 as any, table2 as any, key2 as any, newColumnName as text, optional joinKind as nullable number, optional keyEqualityComparers as nullable list) as table
         Table.Partition(table as table, column as text, groups as number, hash as function) as list
         Table.PartitionKey(table as table) as nullable list
         Table.PartitionValues(table as table) as table
         Table.Pivot(table as table, pivotValues as {text}, attributeColumn as text, valueColumn as text, optional aggregationFunction as nullable function) as table
-        Table.PositionOf(table as table, row as record, optional occurrence as any, optional equationCriteria as any) as any
-        Table.PositionOfAny(table as table, rows as list, optional occurrence as nullable number, optional equationCriteria as any) as any
-        Table.PrefixColumns(table as table, prefix as text) as table
         Table.Profile(table as table, optional additionalAggregates as nullable list) as table
         Table.PromoteHeaders(table as table, optional options as nullable record) as table
-        Table.Range(table as table, offset as number, optional count as nullable number) as table
-        Table.RemoveColumns(table as table, columns as any, optional missingField as nullable number) as table
-        Table.RemoveFirstN(table as table, optional countOrCondition as any) as table
-        Table.RemoveLastN(table as table, optional countOrCondition as any) as table
-        Table.RemoveMatchingRows(table as table, rows as list, optional equationCriteria as any) as table
-        Table.RemoveRows(table as table, offset as number, optional count as nullable number) as table
-        Table.RemoveRowsWithErrors(table as table, optional columns as nullable list) as table
-        Table.RenameColumns(table as table, renames as list, optional missingField as nullable number) as table
-        Table.ReorderColumns(table as table, columnOrder as list, optional missingField as nullable number) as table
-        Table.Repeat(table as table, count as number) as table
-        Table.ReplaceErrorValues(table as table, errorReplacement as list) as table
         Table.ReplaceKeys(table as table, keys as list) as table
-        Table.ReplaceMatchingRows(table as table, replacements as list, optional equationCriteria as any) as table
         Table.ReplacePartitionKey(table as table, partitionKey as nullable list) as table
         Table.ReplaceRelationshipIdentity(value as any, identity as text) as any
-        Table.ReplaceRows(table as table, offset as number, count as number, rows as list) as table
-        Table.ReplaceValue(table as table, oldValue as any, newValue as any, replacer as function, columnsToSearch as list) as table
-        Table.ReverseRows(table as table) as table
         Table.Schema(table as table) as table
-        Table.SelectColumns(table as table, columns as any, optional missingField as nullable number) as table
-        Table.SelectRowsWithErrors(table as table, optional columns as nullable list) as table
-        Table.SingleRow(table as table) as record
-        Table.Skip(table as table, optional countOrCondition as any) as table
-        Table.Sort(table as table, comparisonCriteria as any) as table
-        Table.Split(table as table, pageSize as Int32.Type) as list
-        Table.SplitAt(table as table, count as Int64.Type) as list
-        Table.SplitColumn(table as table, sourceColumn as text, splitter as function, optional columnNamesOrNumber as any, optional default as any, optional extraColumns as any) as table
-        Table.StopFolding(table as table) as table
-        Table.ToColumns(table as table) as list
-        Table.ToList(table as table, optional combiner as nullable function) as list
-        Table.ToRecords(table as table) as list
-        Table.ToRows(table as table) as list
-        Table.TransformColumnNames(table as table, nameGenerator as function, optional options as nullable record) as table
         Table.TransformColumnTypes(table as table, typeTransformations as list, optional culture as any) as table
-        Table.TransformColumns(table as table, transformOperations as list, optional defaultTransformation as nullable function, optional missingField as nullable number) as table
-        Table.TransformRows(table as table, transform as function) as list
         Table.Transpose(table as table, optional columns as any) as table
         Table.Unpivot(table as table, pivotColumns as {text}, attributeColumn as text, valueColumn as text) as table
         Table.UnpivotOtherColumns(table as table, pivotColumns as {text}, attributeColumn as text, valueColumn as text) as table

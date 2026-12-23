@@ -193,43 +193,7 @@ static class MOperators
     }
 
     /// <summary>The rows of one table and then those of another, under the columns of both; what one lacks is null.</summary>
-    static MTable Joined(MTable a, MTable b)
-    {
-        var layout = Joined(a.Layout, b.Layout);
-        var columns = layout.Columns;
-        var places = b.Columns.Select(columns.IndexOf).ToArray();
-        var same = columns.Same(b.Columns);
-        return MTable.Stream(layout, Rows);
-
-        IEnumerable<MRecord> Rows()
-        {
-            foreach (var row in a.Rows)
-            {
-                if (row.Count == columns.Count)
-                {
-                    yield return new MRecord(columns, row.FieldArray);
-                    continue;
-                }
-                var cells = new MReference[columns.Count];
-                row.Fields.CopyTo(cells);
-                Array.Fill(cells, MNull.Value, row.Count, cells.Length - row.Count);
-                yield return new MRecord(columns, cells);
-            }
-            foreach (var row in b.Rows)
-            {
-                if (same)
-                {
-                    yield return new MRecord(columns, row.FieldArray);
-                    continue;
-                }
-                var cells = new MReference[columns.Count];
-                Array.Fill(cells, MNull.Value);
-                for (var i = 0; i < places.Length; i++)
-                    cells[places[i]] = row[i];
-                yield return new MRecord(columns, cells);
-            }
-        }
-    }
+    static MTable Joined(MTable a, MTable b) => AppendedTable.Of(Joined(a.Layout, b.Layout), a, b);
 
     // --- Comparing ------------------------------------------------------------------------------------------------
 
@@ -424,6 +388,8 @@ static class MOperators
     static MValue Row(MTable table, MRecord key, bool optional)
     {
         MRecord? found = null;
+        // The errors show the table without its keys (measured).
+        MValue Told() => new MRecord(("Key", key), ("Table", table.WithType(table.Layout.WithoutKeys())));
         var places = key.Names.Select(table.Columns.IndexOf).ToArray();
         if (!places.Contains(-1))
         {
@@ -435,11 +401,11 @@ static class MOperators
                 if (!fits)
                     continue;
                 if (found != null)
-                    throw MException.Expression("The key fits more than one row of the table.", new MRecord(("Key", key), ("Table", table)));
+                    throw MException.Expression("The key fits more than one row of the table.", Told());
                 found = row;
             }
         }
-        return (MValue?)found ?? (optional ? MNull.Value : throw MException.Expression("The key fits no row of the table.", new MRecord(("Key", key), ("Table", table))));
+        return (MValue?)found ?? (optional ? MNull.Value : throw MException.Expression("The key fits no row of the table.", Told()));
     }
 
     /// <summary>The operator x[y]: a field of a record, a column of a table.</summary>
@@ -506,12 +472,6 @@ static class MOperators
         }
         // A key goes on being one as long as all its columns are there.
         var layout = MTableType.Of(MRecordType.Exactly(names, fields, false), [.. table.Layout.Keys.Where(k => k.Columns.All(names.Contains))]);
-        return MTable.Stream(layout, () => table.Rows.Select(row =>
-        {
-            var cells = new MReference[places.Length];
-            for (var i = 0; i < cells.Length; i++)
-                cells[i] = places[i] < 0 ? MNull.Value : row[places[i]];
-            return new MRecord(names, cells);
-        }));
+        return TableTools.Chosen(table, layout, places);
     }
 }

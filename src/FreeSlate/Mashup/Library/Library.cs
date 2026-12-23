@@ -94,6 +94,8 @@ sealed class LibraryFunction(MashupEngine engine, string name, Lazy<MFunctionTyp
     /// <summary>One function for all engines and all its copies.</summary>
     internal override object Identity => code;
 
+    internal override Reading? Reads => Reading.Whole;
+
     public override MValue Invoke(params MValue[] arguments) => code(new Call(engine, name, Checked(arguments)));
 }
 
