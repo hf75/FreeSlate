@@ -176,15 +176,6 @@ sealed class Query
             for (var row = 0; row < column.Length; row++)
                 column[row] = vector[row];
             values[c] = column;
-            // Texts a formula made that differ only in their case are shown as the first of them (measured: {"a", "A"} gives "a" twice).
-            if (vector.Source != null || schema.Columns[c].Type is not (DaxType.Text or DaxType.Variant))
-                continue;
-            var known = new Dictionary<string, ModelValue>(run.Collation);
-            for (var row = 0; row < column.Length; row++)
-            {
-                if (column[row].Kind == ModelValue.TextKind && !known.TryAdd(column[row].Text, column[row]))
-                    column[row] = known[column[row].Text];
-            }
         }
         var columns = schema.Columns.Select(c => new DaxColumn(c.FullName, c.Type.Column(), c.Format, c.Source?.Model));
         return new DaxTable([.. columns], values, rows.Count, run.Culture);

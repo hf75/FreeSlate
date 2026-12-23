@@ -38,7 +38,7 @@ static partial class DaxFunctions
             var from = Math.Min(start - 1, text.Length);
             return ModelValue.Of(string.Concat(text.AsSpan(0, from), a[3].Text, text.AsSpan(from + Math.Min(count, text.Length - from))));
         });
-        all.Plain("SUBSTITUTE", "s text, s old_text, s new_text, [i instance]", DaxType.Text, (a, _) => a[0].IsBlank ? default : ModelValue.Of(Substituted(a)));
+        all.Plain("SUBSTITUTE", "s text, s old_text, s new_text, [i instance]", DaxType.Text, (a, run) => a[0].IsBlank ? default : ModelValue.Of(Substituted(a, run.Collation)));
         all.Plain("CONCATENATE", "s text, s other", DaxType.Text, (a, _) => a[0].IsBlank && a[1].IsBlank ? default : ModelValue.Of(a[0].Text + a[1].Text));
         all.Plain("COMBINEVALUES", "s delimiter, s value, s other, ...", DaxType.Text, (a, _) =>
         {
@@ -105,10 +105,7 @@ static partial class DaxFunctions
         return text;
     }
 
-    /// <summary>
-    /// A text without blanks before and behind it, and with one where there are several. Where none stands before it, one behind it stays
-    /// (measured: TRIM("a  ") is "a ").
-    /// </summary>
+    /// <summary>A text without blanks before and behind it, and with one where there are several.</summary>
     static string Trimmed(string text)
     {
         var trimmed = new StringBuilder(text.Length);
@@ -117,28 +114,37 @@ static partial class DaxFunctions
             if (c != ' ' || trimmed.Length > 0 && trimmed[^1] != ' ')
                 trimmed.Append(c);
         }
-        if (trimmed.Length > 0 && trimmed[^1] == ' ' && text[0] == ' ')
+        if (trimmed.Length > 0 && trimmed[^1] == ' ')
             trimmed.Length--;
         return trimmed.ToString();
     }
 
-    static string Substituted(ReadOnlySpan<ModelValue> a)
+    static string Substituted(ReadOnlySpan<ModelValue> a, Collation collation)
     {
         var (text, old, by) = (a[0].Text, a[1].Text, a[2].Text);
         if (a.Length > 3 && a[3].Whole < 1)
             throw new DaxException(DaxError.Value, "SUBSTITUTE counts from 1 on which one is replaced.");
         if (old.Length == 0)
             return text;
-        if (a.Length < 4)
+        if (Ascii.IsValid(text) && Ascii.IsValid(old) && a.Length < 4)
             return text.Replace(old, by, StringComparison.Ordinal);
-        var at = -1;
-        for (var n = a[3].Whole; n > 0; n--)
+        // As many characters go as the old text has, also where fewer or more of them say the same (measured: "Straße" without "ss" is "Stra",
+        // "strasse" without "ß" is "strase").
+        var (made, from) = (new StringBuilder(), 0);
+        for (var n = 1L; ; n++)
         {
-            at = text.IndexOf(old, at + 1, StringComparison.Ordinal);
+            var at = FindNode.At(text, old, from, false, collation);
             if (at < 0)
-                return text;
+                return made.Append(text, from, text.Length - from).ToString();
+            var end = Math.Min(at + old.Length, text.Length);
+            if (a.Length < 4 || n == a[3].Whole)
+                made.Append(text, from, at - from).Append(by);
+            else
+                made.Append(text, from, end - from);
+            if (a.Length > 3 && n == a[3].Whole)
+                return made.Append(text, end, text.Length - end).ToString();
+            from = end;
         }
-        return string.Concat(text.AsSpan(0, at), by, text.AsSpan(at + old.Length));
     }
 }
 
@@ -190,7 +196,8 @@ sealed class FindNode : ScalarNode
             return -1;
         }
         var plain = text.IndexOf(what, start, loose ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-        if (Ascii.IsValid(text) && Ascii.IsValid(what))
+        // FIND finds nothing in a text with fewer characters (measured: "ss" is in "aß", not in "ß").
+        if (Ascii.IsValid(text) && Ascii.IsValid(what) || !loose && what.Length > text.Length)
             return plain;
         // Letters that stand for two are found by the two and the other way round (measured: "ss" in "Straße").
         var last = plain < 0 ? text.Length : plain;

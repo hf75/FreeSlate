@@ -152,6 +152,9 @@ static class Comparison
         if (op == Operator.StrictEqual)
             return Identical(a, b, collation);
         var order = Order(a, b, collation, op is Operator.Equal or Operator.NotEqual);
+        // Of what is no number (0/0) nothing holds but that it is another (measured: 0/0 = 0/0, 0/0 < 1 and 0/0 > 1 are FALSE).
+        if (order == None)
+            return op == Operator.NotEqual;
         return op switch
         {
             Operator.Equal => order == 0,
@@ -162,6 +165,9 @@ static class Comparison
             _ => order >= 0,
         };
     }
+
+    /// <summary>Where one of two values is no number.</summary>
+    const int None = int.MinValue;
 
     /// <summary>Which of two values comes first; a blank counts as zero, as the empty text, as FALSE.</summary>
     static int Order(in ModelValue a, in ModelValue b, Collation collation, bool same)
@@ -181,12 +187,15 @@ static class Comparison
             return a.Whole.CompareTo(b.Whole);
         if (kind == ModelValue.BinaryKind)
             return a.Bytes.AsSpan().SequenceCompareTo(b.Bytes);
-        return a.Number.CompareTo(b.Number);
+        var (x, y) = (a.Number, b.Number);
+        return x < y ? -1 : x > y ? 1 : x == y ? 0 : None;
     }
 
     /// <summary>Whether two values are the same, a blank only with a blank; 1 and 1.0 are.</summary>
-    public static bool Identical(in ModelValue a, in ModelValue b, Collation collation) =>
-        a.IsBlank || b.IsBlank ? a.IsBlank && b.IsBlank : Order(a, b, collation, true) == 0;
+    /// <param name="strict">Whether texts are where they would be one value of a column.</param>
+    public static bool Identical(in ModelValue a, in ModelValue b, Collation collation, bool strict = false) =>
+        a.IsBlank || b.IsBlank ? a.IsBlank && b.IsBlank
+        : strict && a.Kind == ModelValue.TextKind && b.Kind == ModelValue.TextKind ? collation.Equals(a.Text, b.Text) : Order(a, b, collation, true) == 0;
 
     /// <summary>A value as it is looked up among others: all numbers of one type.</summary>
     public static ModelValue Plain(in ModelValue value) =>

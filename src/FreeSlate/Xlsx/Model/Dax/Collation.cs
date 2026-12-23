@@ -7,7 +7,7 @@ namespace FreeSlate.Xlsx.Model.Dax;
 /// How a model compares its texts, by its language. Two comparisons are at work, both measured (tests/corpus/xlsx/questions/dax/04). Between two
 /// values of a formula, letters in either case are the same, and so are a character and its wide, small or raised form ("１", "²" and "2"), the
 /// two Japanese alphabets, and a letter that stands for two and the two ("ß" and "ss"); letters with an accent are others. Among the values of a
-/// column "Straße" and "strasse" stay two: there texts are one only where they are of one length.
+/// column only the case does not count: there "Straße" and "strasse", "１" and "1" stay two.
 /// </summary>
 sealed class Collation(Culture culture) : IEqualityComparer<string>, IEqualityComparer<ModelValue>, IComparer<ModelValue>
 {
@@ -31,15 +31,14 @@ sealed class Collation(Culture culture) : IEqualityComparer<string>, IEqualityCo
     /// <summary>Whether two texts are one value of a column.</summary>
     public bool Equals(string? a, string? b)
     {
-        if (ReferenceEquals(a, b))
-            return true;
-        if (a == null || b == null)
-            return false;
-        return a.Length == b.Length && Alike(a, b);
+        // The sign for a millionth is no Greek letter here (measured).
+        return ReferenceEquals(a, b) || a != null && b != null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase) && a.IndexOf('µ', StringComparison.Ordinal) == b.IndexOf('µ', StringComparison.Ordinal);
     }
 
-    public int GetHashCode(string text) =>
-        string.GetHashCode(Ascii.IsValid(text) ? text : Culture.Alike(Narrow(text)), StringComparison.OrdinalIgnoreCase);
+    public int GetHashCode(string text) => string.GetHashCode(text, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A value to look up where texts are the same as they are to operators (see <see cref="Alike"/>).</summary>
+    public ModelValue Key(in ModelValue value) => value.Kind == ModelValue.TextKind && !Ascii.IsValid(value.Text) ? ModelValue.Of(Culture.Alike(Narrow(value.Text))) : value;
 
     /// <summary>Whether two values of a column are one: the same type and the same value; a blank is nothing but a blank.</summary>
     public bool Equals(ModelValue a, ModelValue b)

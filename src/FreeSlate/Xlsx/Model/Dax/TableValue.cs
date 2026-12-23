@@ -156,6 +156,21 @@ abstract class Vector
 /// <summary>Values of its own.</summary>
 sealed class ValueVector(ModelValue[] values) : Vector
 {
+    /// <summary>
+    /// The values of a column that a formula makes: texts that differ only in their case are written as the first of them (measured:
+    /// CONCATENATEX({"a", "A"}, [Value]) is "aa").
+    /// </summary>
+    public static ValueVector Of(ModelValue[] values, Collation collation)
+    {
+        Dictionary<string, ModelValue>? known = null;
+        for (var i = 0; i < values.Length && values.Length > 1; i++)
+        {
+            if (values[i].Kind == ModelValue.TextKind && !(known ??= new(collation)).TryAdd(values[i].Text, values[i]))
+                values[i] = known[values[i].Text];
+        }
+        return new ValueVector(values);
+    }
+
     public override ModelValue this[int row] => values[row];
     public override Vector Take(int[] places) => new ValueVector(Array.ConvertAll(places, p => values[p]));
 }

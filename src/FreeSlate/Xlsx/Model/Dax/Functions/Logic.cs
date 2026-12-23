@@ -63,12 +63,15 @@ sealed class IfNode : ScalarNode
         {
             throw Placed(e);
         }
-        var chosen = holds ? then : otherwise;
-        return chosen == null ? Nothing : Conversion.To(chosen.Evaluate(frame, filters), Type, frame.Run);
+        return Chosen(holds ? then : otherwise, Type, frame, filters);
     }
 
-    /// <summary>What a missing second value gives: a blank, for a logical one FALSE (measured).</summary>
-    ModelValue Nothing => Type == DaxType.Logical ? ModelValue.Of(false) : default;
+    /// <summary>What a missing value gives, and BLANK() in the place of one: a blank, where the others are logical ones FALSE (measured).</summary>
+    public static ModelValue Missing(DaxType type) => type == DaxType.Logical ? ModelValue.Of(false) : default;
+
+    /// <summary>One of several values as the type they have together.</summary>
+    public static ModelValue Chosen(ScalarNode? node, DaxType type, Frame frame, FilterContext filters) =>
+        node == null || node.Type == DaxType.Blank ? Missing(type) : Conversion.To(node.Evaluate(frame, filters), type, frame.Run);
 
     public override void Fill(Block block, ModelValue[] values)
     {
@@ -89,10 +92,10 @@ sealed class IfNode : ScalarNode
         {
             if (places.Count == 0)
                 return;
-            if (node == null)
+            if (node == null || node.Type == DaxType.Blank)
             {
                 foreach (var place in places)
-                    values[place] = Nothing;
+                    values[place] = Missing(Type);
                 return;
             }
             var results = places.Count == block.Count ? values : new ModelValue[places.Count];
@@ -110,6 +113,9 @@ sealed class SwitchNode : ScalarNode
     readonly ScalarNode[] cases, results;
     readonly ScalarNode? otherwise;
 
+    /// <summary>Whether the value is one of a column of the model, which is another than a text that only says the same (see <see cref="CompareNode"/>).</summary>
+    readonly bool strict;
+
     public SwitchNode(ScalarNode value, ScalarNode[] cases, ScalarNode[] results, ScalarNode? otherwise) :
         base(results.Select(r => r.Type).Append(otherwise?.Type ?? DaxType.Blank).Aggregate(DaxTypes.Common))
     {
@@ -117,6 +123,7 @@ sealed class SwitchNode : ScalarNode
         foreach (var part in cases.Concat(results))
             Uses(part);
         Format = results[0].Format;
+        strict = CompareNode.IsOfModel(value);
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
@@ -124,10 +131,10 @@ sealed class SwitchNode : ScalarNode
         var sought = value.Evaluate(frame, filters);
         for (var i = 0; i < cases.Length; i++)
         {
-            if (Comparison.Identical(sought, cases[i].Evaluate(frame, filters), frame.Run.Collation))
-                return Conversion.To(results[i].Evaluate(frame, filters), Type, frame.Run);
+            if (Comparison.Identical(sought, cases[i].Evaluate(frame, filters), frame.Run.Collation, strict && cases[i].IsFixed))
+                return IfNode.Chosen(results[i], Type, frame, filters);
         }
-        return otherwise == null ? default : Conversion.To(otherwise.Evaluate(frame, filters), Type, frame.Run);
+        return IfNode.Chosen(otherwise, Type, frame, filters);
     }
 
     public override void Fill(Block block, ModelValue[] values)
@@ -146,7 +153,7 @@ sealed class SwitchNode : ScalarNode
             cases[i].Fill(open, found);
             var (hit, left) = (new List<int>(), new List<int>());
             for (var k = 0; k < places.Length; k++)
-                (Comparison.Identical(sought[places[k]], found[k], block.Frame.Run.Collation) ? hit : left).Add(k);
+                (Comparison.Identical(sought[places[k]], found[k], block.Frame.Run.Collation, strict && cases[i].IsFixed) ? hit : left).Add(k);
             Give(results[i], hit);
             if (hit.Count == 0)
                 continue;
@@ -161,7 +168,10 @@ sealed class SwitchNode : ScalarNode
             if (chosen.Count == 0)
                 return;
             var given = new ModelValue[chosen.Count];
-            node?.Fill(chosen.Count == open.Count ? open : open.Take([.. chosen]), given);
+            if (node == null || node.Type == DaxType.Blank)
+                Array.Fill(given, IfNode.Missing(Type));
+            else
+                node.Fill(chosen.Count == open.Count ? open : open.Take([.. chosen]), given);
             for (var i = 0; i < given.Length; i++)
                 values[places[chosen[i]]] = Conversion.To(given[i], Type, block.Frame.Run);
         }
@@ -177,7 +187,8 @@ sealed class IfErrorNode : ScalarNode
         (this.value, this.otherwise, Format) = (Uses(value), Uses(otherwise), value.Format);
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) =>
-        IsErrorNode.Try(value, frame, filters, out var result) ? Conversion.To(result, Type, frame.Run) : Conversion.To(otherwise.Evaluate(frame, filters), Type, frame.Run);
+        value.Type == DaxType.Blank ? IfNode.Missing(Type)
+        : IsErrorNode.Try(value, frame, filters, out var result) ? Conversion.To(result, Type, frame.Run) : IfNode.Chosen(otherwise, Type, frame, filters);
 
     public override void Fill(Block block, ModelValue[] values)
     {

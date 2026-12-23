@@ -118,6 +118,9 @@ sealed class ContextParts
 
     public ColumnSet? Removed;
 
+    /// <summary>Filters that can only be made once the others are there, and whether they join those there are.</summary>
+    public readonly List<Func<FilterContext, (IReadOnlyList<ContextFilter> Filters, bool Keeps)>> Later = [];
+
     /// <summary>Relationships that are used, or filter otherwise than they do by themselves.</summary>
     public readonly List<(Relation Relation, Direction? Direction)> Switches = [];
 
@@ -143,6 +146,12 @@ sealed class ContextParts
     {
         if (Switches.Count > 0)
             filters = filters.With(Switch(filters.Switches));
+        foreach (var later in Later)
+        {
+            var (made, keeps) = later(filters.With(Added, Removed, Kept));
+            (keeps ? Kept : Added).AddRange(made);
+        }
+        Later.Clear();
         return Added.Count == 0 && Kept.Count == 0 && Removed == null ? filters : filters.With(Added, Removed, Kept);
     }
 
@@ -200,22 +209,24 @@ sealed class ConditionArgument : FilterArgument
             Rows &= ~Bit(place);
     }
 
-    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => (Keeps ? parts.Kept : parts.Added).AddRange(Known(frame, filters, Make));
-
-    IReadOnlyList<ContextFilter> Make(Frame frame, FilterContext filters)
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {
-        var table = AllNode.Of(columns, frame.Run);
-        var block = RowBlock.Over(frame, filters, place, table);
-        var holds = condition.Values(block);
-        var codes = Array.ConvertAll(table.Columns, _ => new List<int>());
-        for (var row = 0; row < table.Count; row++)
+        try
         {
-            if (!Conversion.Logical(holds[row], frame.Run).Logical)
-                continue;
-            for (var i = 0; i < codes.Length; i++)
-                codes[i].Add(table.Columns[i].Code(row));
+            (Keeps ? parts.Kept : parts.Added).AddRange(Known(frame, filters, (f, c) => Of(f, c, AllNode.Of(columns, f.Run))));
         }
-        return [TuplesFilter.Of(columns, Array.ConvertAll(codes, c => c.ToArray()), codes[0].Count)];
+        catch (DaxException e) when (e.Error == DaxError.Value)
+        {
+            // An error counts only where the other filters leave a value it comes from (measured: CALCULATE(COUNTROWS(T), T[Id] = 7,
+            // VALUE(T[Txt]) = 12) is 1 although other texts are no numbers).
+            parts.Later.Add((context => (Of(frame, filters, AllNode.Distinct(columns, context.With([], new ColumnSet().AddAll(columns)).Visible(columns[0].Table), true)), Keeps)));
+        }
+    }
+
+    IReadOnlyList<ContextFilter> Of(Frame frame, FilterContext filters, TableValue values)
+    {
+        var kept = RowBlock.Meeting(condition, frame, filters, place, values);
+        return [TuplesFilter.Of(columns, Array.ConvertAll(values.Columns, c => Array.ConvertAll(kept, row => c.Code(row))), kept.Length)];
     }
 }
 
@@ -434,6 +445,30 @@ sealed class MeasureNode : ScalarNode
 /// <summary>The rows of a table a formula goes over.</summary>
 static class RowBlock
 {
+    /// <summary>The rows for which a condition holds.</summary>
+    public static int[] Meeting(ScalarNode condition, Frame frame, FilterContext filters, int place, TableValue table)
+    {
+        int[]? kept = null;
+        var rows = table;
+        foreach (var part in ConditionsNode.InTurn(condition, table.Parts.Length > 0, frame, filters))
+        {
+            if (rows.Count == 0)
+                break;
+            var holds = part.Values(Over(frame, filters, place, rows));
+            var (left, count) = (new int[rows.Count], 0);
+            for (var row = 0; row < holds.Length; row++)
+            {
+                if (Conversion.Logical(holds[row], frame.Run).Logical)
+                    left[count++] = kept == null ? row : kept[row];
+            }
+            if (count == rows.Count)
+                continue;
+            kept = left[..count];
+            rows = table.Take(kept);
+        }
+        return kept ?? [.. Enumerable.Range(0, table.Count)];
+    }
+
     /// <summary>Puts a table at its place in the frame and gives its rows as a block.</summary>
     public static Block Over(Frame frame, FilterContext filters, int place, TableValue table)
     {

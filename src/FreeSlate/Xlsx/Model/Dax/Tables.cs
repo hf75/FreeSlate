@@ -64,7 +64,7 @@ sealed class WrittenNode : TableNode
             var values = new ModelValue[rows.Length];
             for (var r = 0; r < values.Length; r++)
                 values[r] = rows[r][c].Evaluate(frame, filters);
-            columns[c] = new ValueVector(values);
+            columns[c] = ValueVector.Of(values, frame.Run.Collation);
         }
         return new TableValue(rows.Length, columns, []);
     }
@@ -98,23 +98,14 @@ sealed class FilterNode : TableNode
 
     int[] Kept(Frame frame, FilterContext filters, TableValue rows)
     {
-        if (rows.Count == 0)
-            return [];
-        var holds = condition.Values(RowBlock.Over(frame, filters, place, rows));
-        var (kept, count) = (new int[rows.Count], 0);
         try
         {
-            for (var row = 0; row < kept.Length; row++)
-            {
-                if (Conversion.Logical(holds[row], frame.Run).Logical)
-                    kept[count++] = row;
-            }
+            return RowBlock.Meeting(condition, frame, filters, place, rows);
         }
         catch (DaxException e)
         {
             throw Placed(e);
         }
-        return count == kept.Length ? kept : kept[..count];
     }
 
     /// <summary>For cells that differ by their filters: the condition is looked at once for each row, where it does not depend on them.</summary>
@@ -302,7 +293,7 @@ sealed class AddColumnsNode : TableNode
         for (var i = 0; i < added.Length; i++)
         {
             // A column taken over keeps what it is: its values filter the column of the model they come from.
-            added[i] = values[i] is ColumnNode own && own.Place == place ? Loose(rows.Columns[own.Column]) : new ValueVector(values[i].Values(block));
+            added[i] = values[i] is ColumnNode own && own.Place == place ? Loose(rows.Columns[own.Column]) : ValueVector.Of(values[i].Values(block), frame.Run.Collation);
         }
         return only ? new TableValue(rows.Count, added, []) : new TableValue(rows.Count, [.. rows.Columns, .. added], rows.Parts);
 
@@ -408,7 +399,7 @@ sealed class GenerateNode : TableNode
             if (found.Count > 0)
                 made.Add(found);
         }
-        return rows.Take([.. first]).With(Joined(other.Schema, made));
+        return rows.Take([.. first]).With(Joined(other.Schema, made, frame.Run.Collation));
     }
 
     /// <summary>A row of blanks.</summary>
@@ -419,7 +410,7 @@ sealed class GenerateNode : TableNode
     }
 
     /// <summary>The rows of several tables of the same columns, one after the other.</summary>
-    public static TableValue Joined(Schema schema, List<TableValue> tables)
+    public static TableValue Joined(Schema schema, List<TableValue> tables, Collation collation)
     {
         if (tables.Count == 1)
             return tables[0];
@@ -462,7 +453,7 @@ sealed class GenerateNode : TableNode
                 for (var row = 0; row < table.Count; row++)
                     values[at++] = table.Columns[c][row];
             }
-            columns[c] = new ValueVector(values);
+            columns[c] = ValueVector.Of(values, collation);
         }
         return new TableValue(count, columns, parts);
     }
@@ -491,7 +482,7 @@ sealed class UnionNode : TableNode
             // Of a type of its own a column's values become the common one's.
             made.Add(new TableValue(table.Count, [.. table.Columns.Select((c, k) => To(c, tables[i].Schema.Columns[k].Type, Schema.Columns[k].Type, table.Count, frame.Run))], []));
         }
-        return GenerateNode.Joined(Schema, made);
+        return GenerateNode.Joined(Schema, made, frame.Run.Collation);
     }
 
     static Vector To(Vector vector, DaxType type, DaxType common, int count, Run run)

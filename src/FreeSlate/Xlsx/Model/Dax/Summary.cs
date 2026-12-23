@@ -371,7 +371,7 @@ sealed class SummarizeNode : TableNode
                 break;
             levels.Add(Level(frame, filters, rows, vectors, level));
         }
-        return levels.Count == 1 ? levels[0] : GenerateNode.Joined(Schema, levels);
+        return levels.Count == 1 ? levels[0] : GenerateNode.Joined(Schema, levels, frame.Run.Collation);
     }
 
     TableValue Level(Frame frame, FilterContext filters, TableValue rows, Vector[] vectors, int level)
@@ -412,7 +412,7 @@ sealed class SummarizeNode : TableNode
             for (var i = 0; i < values.Length; i++)
                 results[i][group] = values[i].Evaluate(frame, own);
         }
-        return new TableValue(count, [.. columns.AsSpan(0, groups.Length), .. results.Select(r => new ValueVector(r))], []);
+        return new TableValue(count, [.. columns.AsSpan(0, groups.Length), .. results.Select(r => ValueVector.Of(r, frame.Run.Collation))], []);
     }
 
     /// <summary>
@@ -504,7 +504,7 @@ sealed class GroupByNode : TableNode
             for (var i = 0; i < values.Length; i++)
                 results[i][g] = values[i].Evaluate(frame, filters);
         }
-        return new TableValue(count, [.. columns, .. results.Select(r => new ValueVector(r))], []);
+        return new TableValue(count, [.. columns, .. results.Select(r => ValueVector.Of(r, frame.Run.Collation))], []);
     }
 }
 
@@ -568,7 +568,7 @@ sealed class SummarizeColumnsNode : TableNode
             if (at < 0)
                 break;
         }
-        return made.Count == 1 ? made[0] : GenerateNode.Joined(Schema, made);
+        return made.Count == 1 ? made[0] : GenerateNode.Joined(Schema, made, frame.Run.Collation);
     }
 
     TableValue Level(Frame frame, FilterContext context, int[] depth)
@@ -721,7 +721,7 @@ sealed class AddMissingNode : TableNode
             columns[c] = group >= 0 ? new CodeVector(all[group], [.. missing.Select(m => cells.Codes[group][m])])
                 : new ConstantVector(Array.Exists(subtotals, s => DataModel.Same(s.Name, Schema.Columns[c].Name)) ? ModelValue.Of(false) : default);
         }
-        return GenerateNode.Joined(Schema, [rows, new TableValue(missing.Count, columns, [])]);
+        return GenerateNode.Joined(Schema, [rows, new TableValue(missing.Count, columns, [])], frame.Run.Collation);
     }
 
     bool IsTotal(TableValue rows, int row)

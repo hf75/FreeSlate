@@ -74,10 +74,10 @@ static partial class DaxFunctions
         });
         all.Plain("MOD", "a number, a divisor", types => types.Contains(DaxType.Currency) ? DaxType.Currency : types.All(t => t is DaxType.Whole or DaxType.Blank) ? DaxType.Whole : DaxType.Decimal, Remainder);
 
-        all.Plain("CEILING", "n number, n significance", Stepped, (a, _) => ToStep(a, Step.Up));
-        all.Plain("FLOOR", "n number, n significance", Stepped, (a, _) => ToStep(a, Step.Down));
-        all.Plain("MROUND", "n number, n multiple", Stepped, (a, _) => ToStep(a, Step.Nearest));
-        all.Plain("ISO.CEILING", "n number, [n significance]", Stepped, (a, _) => ToStep(a, Step.Above));
+        all.Plain("CEILING", "n number, n significance", Stepped, (a, run) => ToStep(a, Step.Up, run));
+        all.Plain("FLOOR", "n number, n significance", Stepped, (a, run) => ToStep(a, Step.Down, run));
+        all.Plain("MROUND", "n number, n multiple", Stepped, (a, run) => ToStep(a, Step.Nearest, run));
+        all.Plain("ISO.CEILING", "n number, [n significance]", Stepped, (a, run) => ToStep(a, Step.Above, run));
 
         // Bits of whole numbers. Written from the documentation of newer engines.
         all.Plain("BITAND", "i number, i other", DaxType.Whole, (a, _) => ModelValue.Of(a[0].Whole & a[1].Whole), true);
@@ -214,16 +214,17 @@ static partial class DaxFunctions
     static DaxType Stepped(DaxType[] types) =>
         types[0] == DaxType.Currency ? DaxType.Currency : types.Length == 1 || types[1] is DaxType.Whole or DaxType.Blank ? DaxType.Whole : DaxType.Decimal;
 
-    static ModelValue ToStep(ReadOnlySpan<ModelValue> a, Step how)
+    /// <summary>
+    /// A number brought to a multiple of a step as the functions of worksheets do it, which mind how decimals are kept (measured: FLOOR(0.3,0.1) is
+    /// 0.30000000000000004 and not 0.2).
+    /// </summary>
+    static ModelValue ToStep(ReadOnlySpan<ModelValue> a, Step how, Run run)
     {
         if (a[0].IsBlank)
             return default;
-        var money = a[0].Kind == ModelValue.MoneyKind;
-        // Money is worked on in its smallest units: MROUND of 2.55 to tenths is 2.6 for money, and 6.05 becomes 6 (measured).
-        var number = money ? a[0].Whole : Finite(a[0].Number);
+        // For money too (measured: MROUND of 2.55 to tenths is 2.6, and 6.05 becomes 6).
+        var number = Finite(a[0].Number);
         var step = a.Length == 1 ? 1 : Finite(a[1].Number);
-        if (money)
-            step *= 10000;
         if (how == Step.Above)
             step = Math.Abs(step);
         double result;
@@ -234,44 +235,32 @@ static partial class DaxFunctions
         else if (step < 0 && number > 0 || how == Step.Nearest && number < 0 != step < 0)
             throw new DaxException(DaxError.Value, "The number and the step need the same sign.");
         else
-        {
-            var times = number / step;
-            result = step * how switch
-            {
-                Step.Down => Math.Floor(times),
-                Step.Nearest => Math.Round(times, MidpointRounding.AwayFromZero),
-                _ => Math.Ceiling(times),
-            };
-        }
-        if (money)
-            return Conversion.Money(result / 10000);
+            result = run.Sheet(how switch { Step.Down => "FLOOR", Step.Nearest => "MROUND", Step.Above => "ISO.CEILING", _ => "CEILING" }, number, step);
+        if (a[0].Kind == ModelValue.MoneyKind)
+            return Conversion.Money(result);
         return a.Length == 1 || a[1].Kind is 0 or ModelValue.WholeKind ? Conversion.Whole(result) : ModelValue.Of(result + 0.0);
     }
 
-    /// <summary>What is left of a division, with the sign of the divisor.</summary>
+    /// <summary>
+    /// What is left of a division, with the sign of the divisor, as worksheets have it: with an error where the divisor goes into the number too often
+    /// (measured: MOD(9007199254740993,10)).
+    /// </summary>
     static ModelValue Remainder(ReadOnlySpan<ModelValue> a, Run run)
     {
         var (x, y) = (a[0], a[1]);
-        if (x.Kind is 0 or ModelValue.WholeKind or ModelValue.MoneyKind && y.Kind is 0 or ModelValue.WholeKind or ModelValue.MoneyKind)
+        var money = x.Kind == ModelValue.MoneyKind || y.Kind == ModelValue.MoneyKind;
+        var (number, by) = (Conversion.Number(x, run), Conversion.Number(y, run));
+        if (money)
         {
-            var money = x.Kind == ModelValue.MoneyKind || y.Kind == ModelValue.MoneyKind;
-            var (number, by) = (Units(x, money), Units(y, money));
-            if (by == 0)
-                throw new DaxException(DaxError.Value, "MOD cannot divide by zero.");
-            if (x.IsBlank)
-                return default;
-            var rest = by == -1 ? 0 : number % by;
-            if (rest != 0 && rest < 0 != by < 0)
-                rest += by;
-            return money ? ModelValue.OfMoney(rest) : ModelValue.Of(rest);
+            // In the smallest units, so that no decimals are lost.
+            (number, by) = (x.Kind == ModelValue.MoneyKind ? x.Whole : number * 10000, y.Kind == ModelValue.MoneyKind ? y.Whole : by * 10000);
         }
-        var (dividend, divisor) = (Conversion.Number(x, run), Conversion.Number(y, run));
-        if (divisor == 0)
+        if (by == 0)
             throw new DaxException(DaxError.Value, "MOD cannot divide by zero.");
-        var left = dividend - divisor * Math.Floor(dividend / divisor);
-        return x.IsBlank ? default : x.Kind == ModelValue.MoneyKind || y.Kind == ModelValue.MoneyKind ? Conversion.Money(left) : ModelValue.Of(Finite(left));
-
-        static long Units(in ModelValue value, bool money) => money && value.Kind != ModelValue.MoneyKind ? value.Whole * 10000 : value.Whole;
+        if (x.IsBlank)
+            return default;
+        var left = run.Sheet("MOD", number, by);
+        return money ? Conversion.Money(left / 10000) : x.Kind == ModelValue.WholeKind && y.Kind is 0 or ModelValue.WholeKind ? Conversion.Whole(left) : ModelValue.Of(left);
     }
 
     static long Divisors(ReadOnlySpan<ModelValue> numbers, Func<long, long, long> of)

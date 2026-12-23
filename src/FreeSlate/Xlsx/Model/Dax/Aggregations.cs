@@ -69,6 +69,8 @@ sealed class SumAggregation(bool average) : Aggregation
             results[group] = Result(type, sums[group], wholes[group], counts[group]);
     }
 
+    static long Units(in ModelValue value) => value.Kind == ModelValue.MoneyKind ? value.Whole : checked(value.Whole * 10000);
+
     /// <summary>Of values of several types the numbers: the sum has the type that adding them one after the other gives.</summary>
     void Several(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, ModelValue[] results)
     {
@@ -82,7 +84,8 @@ sealed class SumAggregation(bool average) : Aggregation
             var (a, b) = (DaxTypes.Of(sum), DaxTypes.Of(values[i]));
             results[group] = counts[group]++ == 0 ? values[i]
                 : a == b && a == DaxType.Whole ? ModelValue.Of(sum.Whole + values[i].Whole)
-                : a == b && a == DaxType.Currency ? ModelValue.OfMoney(sum.Whole + values[i].Whole)
+                // Whole numbers join money (measured: SUMX(T, IF(T[Id]>4, T[Cur], IF(T[Id]>2, T[Int], T[Txt]))) is an amount of money).
+                : a is DaxType.Currency or DaxType.Whole && b is DaxType.Currency or DaxType.Whole ? ModelValue.OfMoney(Units(sum) + Units(values[i]))
                 : a == DaxType.Date || b == DaxType.Date ? ModelValue.OfDate(sum.Number + values[i].Number)
                 : ModelValue.Of(sum.Number + values[i].Number);
         }
@@ -173,7 +176,11 @@ sealed class SumAggregation(bool average) : Aggregation
 }
 
 /// <summary>MIN, MAX and what iterates like them; with <paramref name="logical"/> MINA and MAXA, which count true and false as 1 and 0.</summary>
-sealed class ExtremeAggregation(bool highest, bool logical = false) : Aggregation
+/// <param name="none">
+/// Whether what is no number (0/0) counts. Among the rows of a table of the model it does not; of other tables it takes the place of what came before
+/// and leaves it to what comes behind (measured: MAXX({1/0,0/0},[Value]) is none, MAXX({0/0,1},[Value]) is 1).
+/// </param>
+sealed class ExtremeAggregation(bool highest, bool logical = false, bool none = false) : Aggregation
 {
     public override DaxType Type(DaxType values) => values switch
     {
@@ -195,14 +202,16 @@ sealed class ExtremeAggregation(bool highest, bool logical = false) : Aggregatio
                 continue;
             if (logical && value.Kind is ModelValue.LogicalKind or ModelValue.TextKind)
                 value = ModelValue.Of(value.Kind == ModelValue.TextKind ? 0 : value.Whole);
-            // Of values of several types only the numbers count, and what is no number (0/0) never does (measured).
-            if (type == DaxType.Variant && value.Kind is ModelValue.LogicalKind or ModelValue.TextKind || value.Kind == ModelValue.DecimalKind && double.IsNaN(value.Number))
+            // Of values of several types only the numbers count (measured).
+            if (type == DaxType.Variant && value.Kind is ModelValue.LogicalKind or ModelValue.TextKind || !none && IsNone(value))
                 continue;
             ref var best = ref results[group];
-            if (best.IsBlank || run.Collation.Compare(value, best) is var order && (highest ? order > 0 : order < 0))
+            if (best.IsBlank || none && (IsNone(value) || IsNone(best)) || run.Collation.Compare(value, best) is var order && (highest ? order > 0 : order < 0))
                 best = value;
         }
     }
+
+    public static bool IsNone(in ModelValue value) => value.Kind == ModelValue.DecimalKind && double.IsNaN(value.Number);
 
     public override void Make(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, ModelValue[] results, DaxType type, Run run)
     {

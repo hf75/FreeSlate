@@ -47,10 +47,11 @@ static partial class DaxFunctions
                     return new AggregateNode(aggregation, b.Column(call.Arguments[0], name));
                 return new ExtremeOfTwoNode(b.Scalar(call.Arguments[0]!), b.Scalar(call.Arguments[1]!), highest);
             });
+            var loose = new ExtremeAggregation(highest, false, true);
             all.Special(name + "X", "a table, a expression, [b variant]", (b, call) =>
             {
                 b.Program.Newer |= call.Arguments.Length > 2;
-                return Iterate(b, call, aggregation);
+                return Iterate(b, call, (table, _) => table.Schema.Parts.Length > 0 ? aggregation : loose);
             });
         }
     }
@@ -105,7 +106,11 @@ sealed class ExtremeOfTwoNode : ScalarNode
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
         var (a, b) = (left.Evaluate(frame, filters), right.Evaluate(frame, filters));
-        var first = highest ? Comparison.Holds(Operator.GreaterEqual, a, b, frame.Run.Collation) : Comparison.Holds(Operator.LessEqual, a, b, frame.Run.Collation);
+        // Beside what is no number the second counts, whichever it is, but no blank (measured: MAX(0/0,1) and MIN(0/0,1) are 1, MAX(1,0/0) and
+        // MIN(0/0,BLANK()) are none).
+        if (b.IsBlank && ExtremeAggregation.IsNone(a))
+            return Conversion.To(a, Type, frame.Run);
+        var first = Comparison.Holds(highest ? Operator.GreaterEqual : Operator.LessEqual, a, b, frame.Run.Collation);
         return Conversion.To(first ? a : b, Type, frame.Run);
     }
 }

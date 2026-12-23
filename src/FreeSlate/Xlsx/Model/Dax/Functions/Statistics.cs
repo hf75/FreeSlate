@@ -261,8 +261,8 @@ sealed class ShareAggregation(string name, double share, bool inside, bool blank
             throw Beyond();
         var low = (int)Math.Floor(at);
         var part = at - low;
-        // The middle of two that are the same is that one, a whole number too; a percentile there is a decimal number (measured).
-        if (part == 0 || low + 1 >= list.Length || name.StartsWith("MEDIAN", StringComparison.Ordinal) && list[low].Number == list[low + 1].Number)
+        // What lies between two that are the same is that one, a whole number too, but not between a blank and zero (measured).
+        if (part == 0 || low + 1 >= list.Length || list[low].Number == list[low + 1].Number && list[low].Kind == list[low + 1].Kind)
             return list[low].IsBlank ? type == DaxType.Decimal ? ModelValue.Of(0.0) : type == DaxType.Currency ? ModelValue.OfMoney(0) : ModelValue.Of(0L) : list[low];
         var result = list[low].Number + part * (list[low + 1].Number - list[low].Number);
         return type == DaxType.Currency ? Conversion.Money(result) : ModelValue.Of(result);

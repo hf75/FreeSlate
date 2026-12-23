@@ -220,6 +220,9 @@ static class Conversion
                 {
                     ModelValue.WholeKind => value,
                     ModelValue.LogicalKind => ModelValue.Of(value.Whole),
+                    // The half of a text goes to the even number, that of a number away from zero (measured: LEFT("hello","2,5") is "he",
+                    // LEFT("hello",2.5) is "hel").
+                    ModelValue.TextKind => Whole(Math.Round(Number(value, run), MidpointRounding.ToEven)),
                     _ => Whole(Number(value, run)),
                 };
             case DaxType.Decimal:

@@ -102,7 +102,10 @@ static class DaxFormat
         {
             case '\\':
                 if (++at < format.Length)
-                    into?.Append(format[at++]);
+                {
+                    into?.Append(format[at]);
+                    at++;
+                }
                 return true;
             case '"':
                 for (at++; at < format.Length && format[at] != '"'; at++)
@@ -391,9 +394,10 @@ static class DaxFormat
                     section.Parts.Add(new Part('.', ""));
                     at++;
                     break;
-                case ',' when section.Before > 0 || section.HasPoint || section.Parts.Count > 0:
+                case ',' when section.Before > 0 || section.HasPoint || section.Parts.Count > 0 || sections.Exists(s => s.Before > 0):
                     // Between digits it groups them by thousands, behind the last before the point it divides by a thousand, behind the point it
-                    // says nothing (measured).
+                    // says nothing. Before the first digit of all it is a sign like others (measured: -1234.5 as "0;\#,##0" is #1.235, 1234.5 as
+                    // "\#,##0" is #,1235).
                     if (!section.HasPoint)
                         commas++;
                     at++;
@@ -564,9 +568,18 @@ static class DaxFormat
     static void Put(StringBuilder text, Section section, Result number, Culture culture)
     {
         var (whole, fraction) = (number.Whole, number.Fraction);
+        // Before a 0 behind the point a # writes zeros too (measured: 5 as "0.#0#" is 5,00).
+        var (written, least) = (0, 0);
+        foreach (var part in section.Parts.SkipWhile(p => p.Kind != '.'))
+        {
+            if (part.Kind is '0' or '#')
+                written++;
+            if (part.Kind == '0')
+                least = written;
+        }
         // Digits beyond the places stand at the first of them.
         var place = Math.Max(section.Before, whole.Length);
-        var (after, begun, inFraction) = (0, false, false);
+        var (after, begun, inFraction, zeros) = (0, false, false, false);
         var significant = fraction.TrimEnd('0').Length;
         foreach (var part in section.Parts)
         {
@@ -574,11 +587,13 @@ static class DaxFormat
             {
                 case '0' or '#' when !inFraction:
                     var some = begun ? 1 : place - section.Before + 1;
+                    // Behind a 0 a # writes zeros too (measured: 5 as "0##" is 005).
+                    zeros |= part.Kind == '0';
                     for (begun = true; some > 0; some--)
                     {
                         place--;
                         var has = place < whole.Length;
-                        if (!has && part.Kind == '#')
+                        if (!has && !zeros)
                             continue;
                         text.Append(has ? whole[whole.Length - 1 - place] : '0');
                         if (section.Grouped && place > 0 && place % 3 == 0)
@@ -586,7 +601,7 @@ static class DaxFormat
                     }
                     break;
                 case '0' or '#':
-                    if (part.Kind == '0' || after < significant)
+                    if (after < least || after < significant)
                         text.Append(fraction[after]);
                     after++;
                     break;

@@ -314,7 +314,7 @@ static partial class DaxFunctions
             for (var c = 0; c < cells.Length; c++)
                 values[c][r] = Known(cells[c], columns[c].Type, run);
         }
-        return new KnownTableNode(b.Distinct(new Schema([.. columns]), call), new TableValue(rows.Rows.Length, [.. values.Select(v => new ValueVector(v))], []));
+        return new KnownTableNode(b.Distinct(new Schema([.. columns]), call), new TableValue(rows.Rows.Length, [.. values.Select(v => ValueVector.Of(v, run.Collation))], []));
     }
 
     /// <summary>A value as DATATABLE takes it: written as it is, with a sign or BLANK() at the most.</summary>
@@ -785,17 +785,21 @@ sealed class ContainsNode : ScalarNode
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
         var rows = table.Evaluate(frame, filters);
-        var (sought, vectors) = (new ModelValue[pairs.Length], new Vector[pairs.Length]);
+        var (sought, vectors, codes) = (new ModelValue[pairs.Length], new Vector[pairs.Length], new int[pairs.Length]);
         for (var i = 0; i < pairs.Length; i++)
         {
             sought[i] = pairs[i].Value.Evaluate(frame, filters);
             vectors[i] = Summary.Vector(rows, pairs[i].Column, pairs[i].Source, pairs[i].Part, filters);
+            // Of a column of the model the value is looked up once.
+            codes[i] = -1;
+            if (vectors[i].Source is { } source && (sought[i].IsBlank || DaxTypes.Of(sought[i]) == source.Type) && (codes[i] = source.Find(sought[i])) < 0)
+                return ModelValue.Of(false);
         }
         for (var row = 0; row < rows.Count; row++)
         {
             var fits = true;
             for (var i = 0; i < sought.Length && fits; i++)
-                fits = Comparison.Identical(sought[i], vectors[i][row], frame.Run.Collation);
+                fits = codes[i] >= 0 ? vectors[i].Code(row) == codes[i] : Comparison.Identical(sought[i], vectors[i][row], frame.Run.Collation);
             if (fits)
                 return ModelValue.Of(true);
         }

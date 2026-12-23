@@ -357,13 +357,31 @@ sealed class CompareNode : ScalarNode
     readonly Operator op;
     readonly ScalarNode left, right;
 
-    public CompareNode(Operator op, ScalarNode left, ScalarNode right) : base(DaxType.Logical) => (this.op, this.left, this.right) = (op, Uses(left), Uses(right));
+    /// <summary>
+    /// Whether texts are the same only where they would be one value of a column: so = and &lt;&gt; compare a column of the model with a text that is
+    /// the same everywhere (measured: Words[Word] = "Straße" does not find "strasse", Words[Word] &amp; "" = "Straße" does).
+    /// </summary>
+    readonly bool strict;
+
+    public CompareNode(Operator op, ScalarNode left, ScalarNode right) : base(DaxType.Logical)
+    {
+        (this.op, this.left, this.right) = (op, Uses(left), Uses(right));
+        strict = op is Operator.Equal or Operator.NotEqual && (IsOfModel(left) && right.IsFixed || IsOfModel(right) && left.IsFixed);
+    }
+
+    public static bool IsOfModel(ScalarNode node) => node is ColumnNode { Type: DaxType.Text, Info.Source: not null };
+
+    /// <summary>Whether it compares a column of the model with what is the same everywhere: such conditions are looked at first.</summary>
+    public bool IsPlain => left is ColumnNode { Info.Source: not null } && right.IsFixed || right is ColumnNode { Info.Source: not null } && left.IsFixed;
+
+    ModelValue Holds(in ModelValue a, in ModelValue b, Collation collation) =>
+        ModelValue.Of(strict && a.Kind == ModelValue.TextKind && b.Kind == ModelValue.TextKind ? collation.Equals(a.Text, b.Text) == (op == Operator.Equal) : Comparison.Holds(op, a, b, collation));
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
         try
         {
-            return ModelValue.Of(Comparison.Holds(op, left.Evaluate(frame, filters), right.Evaluate(frame, filters), frame.Run.Collation));
+            return Holds(left.Evaluate(frame, filters), right.Evaluate(frame, filters), frame.Run.Collation);
         }
         catch (DaxException e)
         {
@@ -389,7 +407,7 @@ sealed class CompareNode : ScalarNode
             {
                 ref var value = ref known[vector.Code(rows == null ? i : rows[i])];
                 if (value.IsBlank)
-                    value = ModelValue.Of(Comparison.Holds(op, vector[rows == null ? i : rows[i]], other, block.Frame.Run.Collation));
+                    value = Holds(vector[rows == null ? i : rows[i]], other, block.Frame.Run.Collation);
                 values[i] = value;
             }
             return;
@@ -399,13 +417,14 @@ sealed class CompareNode : ScalarNode
         right.Fill(block, others);
         var collation = block.Frame.Run.Collation;
         for (var i = 0; i < block.Count; i++)
-            values[i] = ModelValue.Of(Comparison.Holds(op, values[i], others[i], collation));
+            values[i] = Holds(values[i], others[i], collation);
     }
 }
 
 /// <summary>
 /// &amp;&amp; and ||. What is the same everywhere is looked at first, and where one of these parts decides, an error in another does not count (measured:
-/// "a" || TRUE() is TRUE, "a" &amp;&amp; BLANK() is FALSE); the others go from left to right, and no further than needed.
+/// "a" || TRUE() is TRUE, "a" &amp;&amp; BLANK() is FALSE). Of the others all are calculated: an error in one is an error of the whole, whatever the
+/// first says (measured: with a W of 3 and an S of "a" both One[W] = 4 &amp;&amp; VALUE(One[S]) = 1 and One[W] = 3 || VALUE(One[S]) = 1 are errors).
 /// </summary>
 sealed class ConditionsNode : ScalarNode
 {
@@ -468,9 +487,10 @@ sealed class ConditionsNode : ScalarNode
             throw known.Error;
         if (known.Open == null)
             return known.Value;
-        ModelValue value = default;
+        var holds = all;
         foreach (var part in known.Open)
         {
+            ModelValue value;
             try
             {
                 value = Conversion.Logical(part.Evaluate(frame, filters), frame.Run);
@@ -483,9 +503,25 @@ sealed class ConditionsNode : ScalarNode
             if (known.Open.Length == 1)
                 return value;
             if (value.Logical != all)
-                return ModelValue.Of(!all);
+                holds = !all;
         }
-        return ModelValue.Of(all);
+        return ModelValue.Of(holds);
+    }
+
+    /// <summary>
+    /// The conditions by which rows are chosen one after the other: those that &amp;&amp; joins, each of which is looked at only for the rows the ones
+    /// before have left (measured: FILTER(T, T[Id] = 7 &amp;&amp; VALUE(T[Txt]) = 12) gives a row although other texts are no numbers).
+    /// </summary>
+    /// <param name="sorted">
+    /// Whether the rows are those of a table of the model: then what compares a column with a value comes first, wherever it stands (measured:
+    /// VALUE(T[Txt]) = 12 &amp;&amp; T[Id] = 7 is no error, for a table a formula made it is).
+    /// </param>
+    public static ScalarNode[] InTurn(ScalarNode condition, bool sorted, Frame frame, FilterContext filters)
+    {
+        if (condition is not ConditionsNode { all: true } conditions || conditions.Known(frame, filters) is not { Error: null, Open: { Length: > 1 } open })
+            return [condition];
+        var parts = open.SelectMany(part => InTurn(part, sorted, frame, filters));
+        return [.. sorted ? parts.OrderBy(p => p is CompareNode { IsPlain: true } ? 0 : 1) : parts];
     }
 
     public override void Fill(Block block, ModelValue[] values)
@@ -502,31 +538,19 @@ sealed class ConditionsNode : ScalarNode
                 values[i] = Conversion.Logical(values[i], block.Frame.Run);
             return;
         }
-        // What the first parts have decided is not asked further.
-        var (open, count) = (block, block.Count);
-        int[]? places = null;
-        for (var i = 0; i < parts.Length && count > 0; i++)
+        var holds = new bool[block.Count];
+        Array.Fill(holds, all);
+        foreach (var part in parts)
         {
-            var found = new ModelValue[count];
-            parts[i].Fill(open, found);
-            var left = new List<int>();
-            for (var k = 0; k < count; k++)
+            part.Fill(block, values);
+            for (var i = 0; i < holds.Length; i++)
             {
-                var decided = Conversion.Logical(found[k], block.Frame.Run).Logical != all;
-                if (decided || i == parts.Length - 1)
-                    values[places == null ? k : places[k]] = ModelValue.Of(decided != all);
-                else
-                    left.Add(k);
-            }
-            if (i == parts.Length - 1 || left.Count == 0)
-                break;
-            if (left.Count < count)
-            {
-                open = open.Take([.. left]);
-                places = places == null ? [.. left] : [.. left.Select(k => places[k])];
-                count = left.Count;
+                if (Conversion.Logical(values[i], block.Frame.Run).Logical != all)
+                    holds[i] = !all;
             }
         }
+        for (var i = 0; i < holds.Length; i++)
+            values[i] = ModelValue.Of(holds[i]);
     }
 }
 
@@ -595,11 +619,15 @@ sealed class InNode : ScalarNode
     readonly ScalarNode[] values;
     readonly TableNode table;
 
+    /// <summary>For each value whether it is one of a column of the model beside texts that are the same everywhere (see <see cref="CompareNode"/>).</summary>
+    readonly bool[] strict;
+
     public InNode(ScalarNode[] values, TableNode table) : base(DaxType.Logical)
     {
         (this.values, this.table) = (values, Uses(table));
         foreach (var value in values)
             Uses(value);
+        strict = Array.ConvertAll(values, v => table.IsFixed && CompareNode.IsOfModel(v));
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
@@ -610,7 +638,7 @@ sealed class InNode : ScalarNode
         {
             var found = true;
             for (var i = 0; i < sought.Length && found; i++)
-                found = Comparison.Identical(sought[i], rows.Columns[i][row], frame.Run.Collation);
+                found = Comparison.Identical(sought[i], rows.Columns[i][row], frame.Run.Collation, strict[i]);
             if (found)
                 return ModelValue.Of(true);
         }
@@ -629,7 +657,7 @@ sealed class InNode : ScalarNode
         var collation = block.Frame.Run.Collation;
         var known = new HashSet<ModelValue[]>(new RowComparer(collation));
         for (var row = 0; row < rows.Count; row++)
-            known.Add(Array.ConvertAll(rows.Columns, c => Comparison.Plain(c[row])));
+            known.Add(Key(c => rows.Columns[c][row]));
         var columns = Array.ConvertAll(values, v =>
         {
             var filled = new ModelValue[block.Count];
@@ -637,7 +665,15 @@ sealed class InNode : ScalarNode
             return filled;
         });
         for (var i = 0; i < block.Count; i++)
-            results[i] = ModelValue.Of(known.Contains(Array.ConvertAll(columns, c => Comparison.Plain(c[i]))));
+            results[i] = ModelValue.Of(known.Contains(Key(c => columns[c][i])));
+
+        ModelValue[] Key(Func<int, ModelValue> value)
+        {
+            var key = new ModelValue[strict.Length];
+            for (var c = 0; c < key.Length; c++)
+                key[c] = strict[c] ? Comparison.Plain(value(c)) : collation.Key(Comparison.Plain(value(c)));
+            return key;
+        }
     }
 }
 
