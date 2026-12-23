@@ -4573,10 +4573,13 @@ areas:
           Rename, Delete, Formula, Description, Steps, Parameter, groups, what the last load brought (LastResult,
           LastRows, LastErrors, LastColumns, LastLoaded). Query.Load is "Load To": a table, a plain range, a pivot
           table, only a connection; Refresh runs the queries through MashupEngine, over the workbook's own tables and
-          names (Excel.CurrentWorkbook) as they stood before the refresh. Workbook.Queries.Evaluator takes another
-          evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck make`, `XlsxCheck small queries` and `small
-          refreshing`, `XlsxCheck queries excel`, in which Excel lists and refreshes the queries of the engine's files,
-          and `XlsxCheck queries --damage`. Left: loading into the data model.
+          names (Excel.CurrentWorkbook) as they stood before the refresh. Files, addresses and databases asked in their
+          own language come from Workbook.Connections.Sources, as for connections (QueryHost, ConnectionRequest.Function);
+          a program that knows folders, headers of answers or the tables of a database derives from QueryHost.
+          Workbook.Queries.Evaluator takes another evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck
+          make`, `XlsxCheck small queries`, `small refreshing` and `small m-refresh`, `XlsxCheck queries excel`, in which
+          Excel lists and refreshes the queries of the engine's files, and `XlsxCheck queries --damage`. Left: loading
+          into the data model; a query waits for its sources, which a browser cannot.
         office: >-
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal

@@ -100,19 +100,14 @@ public static class MashupTables
         ArgumentNullException.ThrowIfNull(reader);
         var columns = new MashupColumn[reader.FieldCount];
         var isDay = new bool[columns.Length];
-        var known = new HashSet<string>();
+        var names = Once(Enumerable.Range(0, columns.Length).Select(reader.GetName));
         for (var i = 0; i < columns.Length; i++)
         {
-            var (name, type, kind) = (reader.GetName(i), reader.GetFieldType(i), reader.GetDataTypeName(i));
-            if (name.Length == 0)
-                name = $"Column{i + 1}";
-            var once = name;
-            for (var number = 1; !known.Add(once); number++)
-                once = $"{name}.{number}";
+            var (type, kind) = (reader.GetFieldType(i), reader.GetDataTypeName(i));
             // A reader has no type of its own for these two.
             isDay[i] = type == typeof(DateTime) && kind.Equals("date", StringComparison.OrdinalIgnoreCase);
             var isTime = type == typeof(TimeSpan) && kind.StartsWith("time", StringComparison.OrdinalIgnoreCase);
-            columns[i] = new(once, isDay[i] ? typeof(DateOnly) : isTime ? typeof(TimeOnly) : type);
+            columns[i] = new(names[i], isDay[i] ? typeof(DateOnly) : isTime ? typeof(TimeOnly) : type);
         }
         var rows = new List<object?[]>();
         while (reader.Read())
@@ -130,6 +125,20 @@ public static class MashupTables
             rows.Add(values);
         }
         return Of(columns, rows, key);
+    }
+
+    /// <summary>The names of the columns a database gives, each once: one that is there already gets a number, one that is empty its place.</summary>
+    internal static string[] Once(IEnumerable<string> names)
+    {
+        var known = new HashSet<string>();
+        return [.. names.Select((name, i) =>
+        {
+            var first = name.Length == 0 ? $"Column{i + 1}" : name;
+            var once = first;
+            for (var number = 1; !known.Add(once); number++)
+                once = $"{first}.{number}";
+            return once;
+        })];
     }
 
     /// <summary>
