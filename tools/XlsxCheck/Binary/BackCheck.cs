@@ -79,6 +79,8 @@ static class BackCheck
                 Workbook again;
                 try
                 {
+                    // Every sheet counts as changed, so that what follows its cells (the values charts keep) is as in the .xlsx it is held against.
+                    book.TouchAll();
                     written = book.ToArray(WorkbookFormat.Binary);
                     engine = XlsbPackage.Open(written, diagnostics);
                     again = Repo.Opened(written, WorkbookFormat.Binary);
@@ -133,7 +135,6 @@ static class BackCheck
                         }
                     }
                     // What saving it as .xlsx gives, every sheet written from what it is: the state both files stand for.
-                    book.TouchAll();
                     using var before = OpcPackage.Open(book.ToArray());
                     lock (compare)
                     {
