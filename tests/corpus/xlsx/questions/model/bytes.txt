@@ -1,0 +1,9 @@
+# Bytes: none, few, more than fit a line of Base64, many.
+query Pictures <<
+let
+  Lengths = {0, 1, 2, 3, 56, 57, 58, 114, 115, 1000, 20000},
+  Bytes = List.Buffer(List.Transform({0..19999}, (i) => Number.Mod(i * 7 + 3, 256))),
+  Source = #table(type table [Length = Int64.Type, Bytes = binary], List.Transform(Lengths, (n) => {n, Binary.FromList(List.FirstN(Bytes, n))}) & {{-1, null}})
+in Source
+>>
+load Pictures
