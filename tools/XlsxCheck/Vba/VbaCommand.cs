@@ -84,7 +84,7 @@ public sealed partial class VbaCommand : ICheckCommand
                     else if (IsClose(cells[j], mine[j]))
                         close++;
                     else if (other++ < shown)
-                        Console.WriteLine($"  {function} {i + 1}{(j > 0 ? $" {cells[0]} {(j <= wanted.Length ? wanted[j - 1].Split(" | ")[0] : "")}" : "")}: Excel {cells[j]}, ours {mine[j]}{(asked.Count == wanted.Length ? "    " + asked[i] : "")}");
+                        Console.WriteLine($"  {function} {i + 1}{(j > 0 ? $" {cells[0]} {(j <= wanted.Length ? wanted[j - 1].Split(" | ")[0] : "")}" : "")}: Excel {cells[j]}, ours {mine[j]}{(asked.Count == wanted.Length && i < asked.Count ? "    " + asked[i] : "")}");
                 }
             }
         }

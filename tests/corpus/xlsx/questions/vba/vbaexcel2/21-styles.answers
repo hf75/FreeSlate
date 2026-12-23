@@ -1,0 +1,339 @@
+# hash=8CB9F47C41ECE37E excel=16.0.20625 asked=2026-12-23
+== Styles_Of_Its_Own
+$20 % - Akzent1|20 % - Akzent1|FalschWahrFalschFalschWahrFalsch
+$20 % - Akzent2|20 % - Akzent2|FalschWahrFalschFalschWahrFalsch
+$20 % - Akzent3|20 % - Akzent3|FalschWahrFalschFalschWahrFalsch
+$20 % - Akzent4|20 % - Akzent4|FalschWahrFalschFalschWahrFalsch
+$20 % - Akzent5|20 % - Akzent5|FalschWahrFalschFalschWahrFalsch
+$20 % - Akzent6|20 % - Akzent6|FalschWahrFalschFalschWahrFalsch
+$40 % - Akzent1|40 % - Akzent1|FalschWahrFalschFalschWahrFalsch
+$40 % - Akzent2|40 % - Akzent2|FalschWahrFalschFalschWahrFalsch
+$40 % - Akzent3|40 % - Akzent3|FalschWahrFalschFalschWahrFalsch
+$40 % - Akzent4|40 % - Akzent4|FalschWahrFalschFalschWahrFalsch
+$40 % - Akzent5|40 % - Akzent5|FalschWahrFalschFalschWahrFalsch
+$40 % - Akzent6|40 % - Akzent6|FalschWahrFalschFalschWahrFalsch
+$60 % - Akzent1|60 % - Akzent1|FalschWahrFalschFalschWahrFalsch
+$60 % - Akzent2|60 % - Akzent2|FalschWahrFalschFalschWahrFalsch
+$60 % - Akzent3|60 % - Akzent3|FalschWahrFalschFalschWahrFalsch
+$60 % - Akzent4|60 % - Akzent4|FalschWahrFalschFalschWahrFalsch
+$60 % - Akzent5|60 % - Akzent5|FalschWahrFalschFalschWahrFalsch
+$60 % - Akzent6|60 % - Akzent6|FalschWahrFalschFalschWahrFalsch
+$Akzent1|Akzent1|FalschWahrFalschFalschWahrFalsch
+$Akzent2|Akzent2|FalschWahrFalschFalschWahrFalsch
+$Akzent3|Akzent3|FalschWahrFalschFalschWahrFalsch
+$Akzent4|Akzent4|FalschWahrFalschFalschWahrFalsch
+$Akzent5|Akzent5|FalschWahrFalschFalschWahrFalsch
+$Akzent6|Akzent6|FalschWahrFalschFalschWahrFalsch
+$Ausgabe|Ausgabe|FalschWahrFalschWahrWahrFalsch
+$Berechnung|Berechnung|FalschWahrFalschWahrWahrFalsch
+$Comma [0]|Dezimal [0]|WahrFalschFalschFalschFalschFalsch
+$Eingabe|Eingabe|FalschWahrFalschWahrWahrFalsch
+$Ergebnis|Ergebnis|FalschWahrFalschWahrFalschFalsch
+$Erklärender Text|Erklärender Text|FalschWahrFalschFalschFalschFalsch
+$Gut|Gut|FalschWahrFalschFalschWahrFalsch
+$Comma|Komma|WahrFalschFalschFalschFalschFalsch
+$Neutral|Neutral|FalschWahrFalschFalschWahrFalsch
+$Notiz|Notiz|FalschFalschFalschWahrWahrFalsch
+$Percent|Prozent|WahrFalschFalschFalschFalschFalsch
+$Schlecht|Schlecht|FalschWahrFalschFalschWahrFalsch
+$Normal|Standard|WahrWahrWahrWahrWahrWahr
+$Überschrift|Überschrift|FalschWahrFalschFalschFalschFalsch
+$Überschrift 1|Überschrift 1|FalschWahrFalschWahrFalschFalsch
+$Überschrift 2|Überschrift 2|FalschWahrFalschWahrFalschFalsch
+$Überschrift 3|Überschrift 3|FalschWahrFalschWahrFalschFalsch
+$Überschrift 4|Überschrift 4|FalschWahrFalschFalschFalschFalsch
+$Verknüpfte Zelle|Verknüpfte Zelle|FalschWahrFalschWahrFalschFalsch
+$Currency|Währung|WahrFalschFalschFalschFalschFalsch
+$Currency [0]|Währung [0]|WahrFalschFalschFalschFalschFalsch
+$Warnender Text|Warnender Text|FalschWahrFalschFalschFalschFalsch
+$Zelle überprüfen|Zelle überprüfen|FalschWahrFalschWahrWahrFalsch
+E9
+E9
+$Gut
+$Percent
+$Prozent
+$Zelle überprüfen
+E9
+$Workbook
+Null
+L-4142
+L-4142
+D24832
+$Aptos Narrow
+L1
+L1
+E1004
+E94
+B-1
+L-4128
+$Standard
+B0
+L-5002
+B-1
+B-1
+B0
+D24832
+$Zelle überprüfen
+== Changed_Styles
+D20
+D9
+D9
+B0
+D65535
+D65535
+B-1
+L45
+B0
+L2
+L-4160
+$0.00
+L1
+L1
+L-4142
+L-4119
+L1
+$Mine
+Style
+E424
+D20
+D11
+$Percent
+B-1
+$Normal
+$General
+$
+E1004
+$Percent
+$Good
+B0
+D16777215
+B-1
+B-1
+!1004
+== What_Find_Looks_For
+$Application
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+D0
+Null
+Null
+Null
+Null
+Null
+Null
+$Nothing
+Null
+Null
+Null
+Null
+L-4142
+D0
+B-1
+B0
+$Fett
+D12
+$0.00
+$0,00
+D255
+Null
+L3
+L1
+L1
+L-4108
+Null
+B-1
+B0
+B-1
+B0
+Null
+Null
+Null
+Null
+D0
+Null
+$Application
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+E1004
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+D0
+Null
+Null
+Null
+Null
+Null
+Null
+$Nothing
+Null
+Null
+Null
+Null
+L-4142
+D0
+B-1
+B0
+$Fett
+D12
+$0.00
+$0,00
+D255
+Null
+L3
+L1
+L1
+L-4108
+Null
+B-1
+B0
+E1004
+E1004
+Null
+Null
+Null
+Null
+D0
+Null
+$A2
+$A2
+$A3
+$-
+$A3
+$A3
+$A2
+$-
+$-
+$-
+$A5
+$A2
+$A6
+$A2
+$-
+$A2
+$-
+$-
+B-1
+$$x|$y|$x|$x|$x|$x
+L1
+L1
+B-1
+B0
+L17
+B-1
+L-4142
+E445
+Null
+== As_They_Begin
+D0
+D16777215
+L1
+D1
+D8544277
+L5
+D0
+D16777215
+L1
+D1
+D8544277
+L5
+D0
+D0
+D16777215
+D255
+L3
+L1
+D65280
+L1
+L-4119
+L-4115
+L-4118
+L4
+L-4142
+L1
+L-4119
+L-4115
+L-4118
+L4
+L-4142
+$1 1 1 16 10 16 30
+$2 2 1 16 10 15 30
+$3 3 1 16 10 14 30
+$4 4 1 16 10 13 30
+$
+L16
+$Hello
+$llo wide world
+$ now
+$Hello wide world now
+$!
+$Hello wide world now!
+$
+$ wide world now!
+$New
+$New
+Null
+$
+L0
+$abc
+E1004
+$5
+$'
+$7
+$
+E1004
+$$abc|$abc
+E1004
+E1004
+E1004
+B0
+E1004
+E450
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+B-1
+E1004
+E1004

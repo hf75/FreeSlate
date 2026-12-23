@@ -1,0 +1,292 @@
+# hash=4CC2BD782789C541 excel=16.0.20625 asked=2026-12-23
+== Lines_That_Differ
+$L1/L2/L-4105/D0
+L1
+L2
+D0
+L-4105
+E5
+D0
+$L1/L2/L-4105/D0
+$L1/L2/L-4105/D0
+$L1/L2/L-4105/D0
+$L-4142/L2/L-4142/D0
+Null
+Null
+E5
+D0
+E5
+D8421631
+$L1/L2/L3/D255
+$L1/L2/L14/D8544277
+$L1/L2/L-4105/D8421504
+$L-4142/L2/L-4142/D0
+$L1/L2/L-4105/D8421504
+!9
+L6
+D0,499984740745262
+D10008819
+$2 then 1: 1 2
+$2 then -4115: -4115 2
+$2 then 4: 4 2
+$2 then 5: 5 2
+$2 then -4118: -4118 2
+$2 then -4119: -4119 4
+$2 then 13: 13 -4138
+$-4138 then 1: 1 -4138
+$-4138 then -4115: -4115 -4138
+$-4138 then 4: 4 -4138
+$-4138 then 5: 5 -4138
+$-4138 then -4118: -4118 2
+$-4138 then -4119: -4119 4
+$-4138 then 13: 13 -4138
+$4 then 1: 1 4
+$4 then -4115: -4115 2
+$4 then 4: 4 2
+$4 then 5: 5 2
+$4 then -4118: -4118 2
+$4 then -4119: -4119 4
+$4 then 13: 13 -4138
+$1 then 1: 1 1
+$1 then -4115: -4115 2
+$1 then 4: 4 2
+$1 then 5: 5 2
+$1 then -4118: -4118 2
+$1 then -4119: -4119 4
+$1 then 13: 13 -4138
+$1 then 4: 1 4
+$1 then 2: 1 2
+$-4115 then 4: 1 4
+$-4115 then 2: -4115 2
+$4 then 4: 1 4
+$4 then 2: 4 2
+$5 then 4: 1 4
+$5 then 2: 5 2
+$-4118 then 4: 1 4
+$-4118 then 2: -4118 2
+$-4119 then 4: -4119 4
+$-4119 then 2: 1 2
+$13 then 4: 1 4
+$13 then 2: 1 2
+L-4138
+$L1/L2/L-4105/D8421504
+$L1/L2/L-4105/D8421504
+$L-4142/L2/L-4142/D0
+$L1/L2/L-4105/D0
+$L-4142/L2/L-4142/D0
+$L1/L2/L-4105/D0
+$L1/L2/L-4105/D0
+L1
+$L1/L2/L-4105/D0
+L1
+L1
+L1
+Null
+B-1
+L1
+L1
+L1
+L2
+D0
+== Looks_That_Differ
+D0
+Null
+L0
+L-4105
+Null
+Null
+L0
+D0
+Null
+Null
+Null
+D0
+L6
+D0,499984740745262
+L1
+L40
+L6
+L6
+L17
+L6
+L7
+D-0,499984740745262
+L1193229
+L51
+L-4142
+!9
+!5
+!9
+!13
+!13
+!13
+L1
+D16777215
+L255
+L-4105
+$Nothing
+Null
+E91
+D8544277
+L5
+D0,499984740745262
+D0,25
+D0,1
+D0,25
+D1
+L2
+!1004
+D400
+D-90
+L2
+E5
+D0
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+L2
+L-4131
+L2
+L-4152
+L0
+!1004
+B-1
+B-1
+!1004
+!450
+!450
+$Normal
+Null
+Null
+D20
+Null
+B0
+B0
+L3
+== Steps_And_Places
+$B6
+$E3
+$B2
+$A3
+$D5
+$E6
+$D6
+$B4
+$B4
+$B3
+$B3
+$C3
+$C5
+$B4:D4
+$B10
+$B11
+$C7
+L270
+E1004
+L66
+E1004
+$A1:B2
+$Sheet1
+$B1
+$B1
+$B1
+$F9
+$B3:D4
+$B3
+$B3:D4
+$D4
+$A1:B2
+$A1
+== Gone_Through
+$4 0
+$4 0
+$4 0
+!9
+$4 2
+$1 0
+L48
+$3 D2|D4|D6|Empty|Empty|Empty
+$3 D2|D4|D6|Empty|Empty|Empty
+== Names_Of_Cells
+B-1
+$Feb =Data!$B$3:$C$3
+$Jan =Data!$B$2:$C$2
+$North =Data!$B$2:$B$3
+$South_1 =Data!$C$2:$C$3
+B-1
+L4
+B-1
+$=SUM(North)
+$=SUM(Jan)+North
+$=Jan North*2
+B-1
+$$Feb;$=Data!$B$3:$C$3|$Jan;$=Data!$B$2:$C$2|$North;$=Data!$B$2:$B$3|$South_1;$=Data!$C$2:$C$3|Empty;Empty
+L1
+!1004
+B-1
+$$Feb;$=Data!$B$3:$C$3|$Jan;$=Data!$B$2:$C$2
+B-1
+$B2:B3
+$B2
+B-1
+B-1
+$E1
+$Z9
+Range L1
+Range B2
+B-1
+L0
+L0
+L0
+B-1
+$$The quick brown fox;Empty|$jumps over the lazy dog;Empty|$and runs;Empty|Empty;Empty|Empty;Empty|Empty;Empty
+B0
+L0
+$
+$x
+$
+$CellControl
+L0
+L2
+B0
+Empty
+$
+L0
+B-1
+E1004
+E1004
+$XPath
+$
+E-2147467259
+$SoundNote
+$SmartTags
+E1004
+E1004
+E1004
+E1004
+E1004
+E91
+$Phonetic
+$
+B0
+E91
+E91
+E91
+E1004
+B-1
+E1004
+E1004
+E1004
+E1004
+E1004
+B-1
+B-1
+L1
+B-1
+$$a|$b|$c
+Empty
+$Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty
