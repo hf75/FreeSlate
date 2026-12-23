@@ -128,11 +128,15 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
             switch (kind)
             {
                 case ConnectionKind.Text:
-                    // The way Excel writes one of a text file: its platform's signs are read, no file is asked for.
-                    element.Add(new XElement(main + "textPr", new XAttribute("prompt", "0"), new XAttribute("sourceFile", XString.Encode(connection))));
+                    // The way Excel writes one of a text file: no file is asked for, numbers are read as the user writes them.
+                    var (point, thousands) = (book.Culture.DecimalSeparator, book.Culture.GroupSeparator);
+                    element.Add(new XElement(main + "textPr", new XAttribute("prompt", "0"), new XAttribute("sourceFile", XString.Encode(connection)),
+                        point == '.' ? null : new XAttribute("decimal", XString.Encode(point.ToString())), thousands == ',' ? null : new XAttribute("thousands", XString.Encode(thousands.ToString())),
+                        new XElement(main + "textFields", new XElement(main + "textField"))));
                     break;
                 case ConnectionKind.Web:
-                    element.Add(new XElement(main + "webPr", new XAttribute("xl2000", "1"), new XAttribute("url", XString.Encode(connection)), new XAttribute("htmlTables", "1")));
+                    // As QueryTables.Add makes one of an address: all tables of the page, with all of their formats (measured).
+                    element.Add(new XElement(main + "webPr", new XAttribute("xl2000", "1"), new XAttribute("url", XString.Encode(connection)), new XAttribute("htmlTables", "1"), new XAttribute("htmlFormat", "all")));
                     break;
                 case ConnectionKind.DataFeed:
                     element.Add(new XElement(main + "extLst", new XElement(main + "ext", new XAttribute(XNamespace.Xmlns + "x15", X15.NamespaceName), new XAttribute("uri", Extension),

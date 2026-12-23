@@ -156,11 +156,14 @@ sealed partial class QueryTables
     public List<WorkbookConnection> Filling(Worksheet sheet) => book.Connections.Count == 0 ? []
         : [.. All.Where(q => ReferenceEquals(q.Sheet, sheet)).Select(q => q.Connection).Concat(book.PivotCaches.Select(c => c.Connection)).OfType<WorkbookConnection>().Distinct()];
 
-    /// <summary>Has those of the connections given that fill nothing any more say so.</summary>
+    /// <summary>
+    /// The sheet with what connections filled is gone: the queries of those that fill nothing any more say so; the
+    /// connections themselves stay as they are, other than where a table goes (measured).
+    /// </summary>
     public static void Left(IEnumerable<WorkbookConnection> connections)
     {
         foreach (var connection in connections.Where(c => c.Exists && !c.Used))
-            Left(connection);
+            connection.Query?.OnlyConnected();
     }
 
     /// <summary>The plain ranges that lie in a block of cells.</summary>

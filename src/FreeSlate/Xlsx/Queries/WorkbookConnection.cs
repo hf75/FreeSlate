@@ -270,7 +270,10 @@ public sealed partial class WorkbookConnection
         set => Set("keepAlive", value ? "1" : null);
     }
 
-    /// <summary>Whether the password goes into the file, where anyone can read it.</summary>
+    /// <summary>
+    /// Whether the password goes into the file, where anyone can read it. Where it does not, an ODBC connection loses the one
+    /// a new string has at once, as there is no place to remember it: say this before the string is set.
+    /// </summary>
     public bool SavePassword
     {
         get => Flag(Now, "savePassword");

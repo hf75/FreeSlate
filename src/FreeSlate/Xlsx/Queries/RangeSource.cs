@@ -27,7 +27,7 @@ abstract class RangeSource
     public virtual void WriteColumn(Worksheet sheet, int source, int row, int column, int rows) => throw new NotSupportedException();
 
     /// <summary>Makes the columns of the range as wide as what it holds needs, and what stands right below it.</summary>
-    public virtual void Fit(Worksheet sheet, RangeRef range) => sheet.AutoFitColumns(TableEditor.Fitted(range));
+    public virtual void Fit(Worksheet sheet, RangeRef range) => sheet.FitFilled(TableEditor.Fitted(range));
 }
 
 /// <summary>The rows of a table from outside for a plain range.</summary>

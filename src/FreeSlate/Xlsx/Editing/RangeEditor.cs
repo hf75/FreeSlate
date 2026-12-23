@@ -459,9 +459,13 @@ static partial class RangeEditor
         Ready(sheet);
         Locked(sheet, range);
         Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
+        if (what != CellClear.Formats)
+            TableEditor.Emptied(sheet, range);
         Overwrite(sheet, range, what);
         if (what == CellClear.Contents)
             sheet.Workbook.QueryTableParts.Emptied(sheet, range);
+        else
+            TableEditor.Formatted(sheet, range, null);
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);

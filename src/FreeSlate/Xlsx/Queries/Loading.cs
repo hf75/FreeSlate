@@ -11,7 +11,8 @@ static class Loading
     const string TableStyle = "TableStyleMedium7";
 
     /// <summary>Loads a query (measured with what Excel's own list of queries writes into files, and with ListObjects.Add).</summary>
-    public static async Task<RefreshResult> Load(Query query, LoadPlace place, RefreshOptions? options, CancellationToken cancel)
+    /// <param name="through">The connection to load through; null for any that fills nothing yet.</param>
+    public static async Task<RefreshResult> Load(Query query, LoadPlace place, RefreshOptions? options, CancellationToken cancel, WorkbookConnection? through = null)
     {
         var book = query.Workbook;
         if (place.Kind == LoadPlace.Kinds.ConnectionOnly)
@@ -22,7 +23,7 @@ static class Loading
             book.AllOrNothing(() => TakeAway(query));
             return new RefreshResult(book.Connections.FirstOrDefault(c => c.QueryName == query.Name) ?? kept) { Time = Fetching.Now(book) };
         }
-        var known = Connection(query);
+        var known = through ?? Connection(query);
         if (known != null)
             options?.Progress?.Report(known);
         book.Recalculate();
@@ -39,7 +40,7 @@ static class Loading
             return ModelLoading.Load(query, fetched);
         RefreshResult? result = null;
         // Each table has a connection of its own: two of them on one are refreshed as one (measured: only the first is filled).
-        book.AllOrNothing(() => result = Put(book, () => Connection(query) is { Used: false } free ? free : book.Connections.AddFor(query), fetched, place, TableName(book, query.Name), pane: true));
+        book.AllOrNothing(() => result = Put(book, () => (through ?? Connection(query)) is { Used: false } free ? free : book.Connections.AddFor(query), fetched, place, TableName(book, query.Name), pane: true));
         return result!;
     }
 
@@ -60,7 +61,7 @@ static class Loading
         if (fetched.Error is { } error)
             throw new InvalidOperationException(error);
         RefreshResult? result = null;
-        book.AllOrNothing(() => result = Put(book, () => connection, fetched, place, TableName(book, connection.Name), pane: false));
+        book.AllOrNothing(() => result = Put(book, () => connection.Used && place.Kind != LoadPlace.Kinds.PivotTable ? book.Connections.Copy(connection, null) : connection, fetched, place, TableName(book, connection.Name), pane: false));
         return result!;
     }
 
@@ -71,12 +72,11 @@ static class Loading
         return all.Find(c => !c.Used) ?? all.FirstOrDefault();
     }
 
-
     static RefreshResult Put(Workbook book, Func<WorkbookConnection> through, Fetched fetched, LoadPlace place, string name, bool pane)
     {
-        var sheet = place.Sheet ?? NewSheet(book, fetched.Query?.Name ?? through().Name);
-        RangeEditor.Ready(sheet);
         var connection = through();
+        var sheet = place.Sheet ?? NewSheet(book, fetched.Query?.Name ?? connection.Name);
+        RangeEditor.Ready(sheet);
         connection.Asked(fetched.Query);
         QueryTable? filled = null;
         PivotCache? records = null;

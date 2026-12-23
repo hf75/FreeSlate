@@ -30,7 +30,9 @@ public sealed partial class WorkbookConnection
 
     /// <summary>
     /// Puts the connection's rows into a place, as Excel's "Import Data" does: a table, a range, a pivot table; what a text
-    /// file or a page gives can only be a range.
+    /// file or a page gives can only be a range. A table or range is filled through this connection where it fills nothing
+    /// yet, else through one like it with a name of its own, as in Excel (measured with ListObjects.Add over a connection
+    /// that has a table).
     /// </summary>
     /// <param name="place">Where the rows go.</param>
     /// <param name="options">What to do beside; null for nothing.</param>
@@ -40,7 +42,7 @@ public sealed partial class WorkbookConnection
     {
         ArgumentNullException.ThrowIfNull(place);
         _ = Now;
-        return Query is { } query ? Loading.Load(query, place, options, cancel) : Loading.Load(this, place, options, cancel);
+        return Query is { } query ? Loading.Load(query, place, options, cancel, this) : Loading.Load(this, place, options, cancel);
     }
 
     /// <summary>Does what <see cref="LoadAsync"/> does and waits for it (in a browser only the other one works with sources that take their time).</summary>

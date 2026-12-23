@@ -38,11 +38,16 @@ public sealed class TextSettings
         set => Set("sourceFile", value);
     }
 
-    /// <summary>Whether signs separate the columns; else each has a width (<see cref="Widths"/>).</summary>
+    /// <summary>Whether signs separate the columns; else each has a width (<see cref="Widths"/>), which are forgotten once signs do.</summary>
     public bool Delimited
     {
         get => Flag("delimited", true);
-        set => SetFlag("delimited", value, true);
+        set
+        {
+            SetFlag("delimited", value, true);
+            if (value && Widths.Count > 0)
+                SetFields(Types, []);
+        }
     }
 
     /// <summary>Whether tabs separate columns, blanks, commas, semicolons.</summary>
@@ -111,8 +116,9 @@ public sealed class TextSettings
         get => (string?)element.Attribute("codePage") != null ? Number("codePage", 1252) : (string?)element.Attribute("fileType") == "mac" ? 10000 : 1252;
         set => Change(e =>
         {
-            e.SetAttributeValue("fileType", null);
-            e.SetAttributeValue("codePage", value.ToString(CultureInfo.InvariantCulture));
+            // Excel names the set of the Macintosh as a kind of files (measured).
+            e.SetAttributeValue("fileType", value == 10000 ? "mac" : null);
+            e.SetAttributeValue("codePage", value is 10000 or 1252 ? null : value.ToString(CultureInfo.InvariantCulture));
         });
     }
 
@@ -120,13 +126,13 @@ public sealed class TextSettings
     public string DecimalSeparator
     {
         get => Said("decimal", ".");
-        set => Set("decimal", value);
+        set => Set("decimal", value == "." ? null : value);
     }
 
     public string ThousandsSeparator
     {
         get => Said("thousands", ",");
-        set => Set("thousands", value);
+        set => Set("thousands", value == "," ? null : value);
     }
 
     /// <summary>Whether the user is asked for the file each time.</summary>

@@ -64,7 +64,7 @@ static class TextSplitter
             {
                 for (i++; i < text.Length; i++)
                 {
-                    if (text[i] == options.Quote && (i + 1 >= text.Length || text[++i] != options.Quote))
+                    if (text[i] == options.Quote && (++i >= text.Length || text[i] != options.Quote))
                         break;
                     field.Append(text[i]);
                 }

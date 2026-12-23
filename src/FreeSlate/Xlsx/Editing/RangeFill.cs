@@ -155,13 +155,17 @@ static class RangeFill
                 (columns[at], found[i]) = (columns[at] with { Source = i }, true);
             }
         }
-        var place = columns.FindIndex(c => c.Name != null);
+        // Where the last column was that a source filled: new ones come there where none of them stays (measured: A, Own, C, D
+        // that become X, Y are Own, X, Y).
+        var place = columns.FindLastIndex(c => c.Name != null);
         for (var i = columns.Count - 1; i >= 0; i--)
         {
             if (columns[i] is not ({ Name: not null, Source: < 0 } or { Numbers: true }) || columns[i].Numbers && numbers)
                 continue;
             CellEditor.Apply(new LineEdit(sheet, false, false, first + i, 1, old.Row, old.LastRow));
             columns.RemoveAt(i);
+            if (i < place)
+                place--;
         }
         if (numbers && !columns.Exists(c => c.Numbers))
         {
@@ -232,9 +236,7 @@ static class RangeFill
             return made;
         CellEditor.Apply(new LineEdit(sheet, true, true, last, more, bandFirst, bandLast));
         // The first of the new lines has the place of the last one, and its formats (measured).
-        for (var c = range.Column; c <= range.LastColumn; c++)
-            Look(sheet, last, c, sheet.FormatIndex(last + more, c));
-        TableEditor.Conditioned(sheet, range with { Row = last, LastRow = last }, last + more);
+        TableEditor.LookLike(sheet, new RangeRef(last, bandFirst, last, bandLast), last + more);
         return made;
     }
 
@@ -339,6 +341,9 @@ static class RangeFill
         {
             root.SetAttributeValue("headers", query.Headers ? null : "0");
             var refresh = root.Element(root.Name.Namespace + "queryTableRefresh")!;
+            // Columns counted by their places are none the user took out any more (measured).
+            if (!byName)
+                System.Xml.Linq.Extensions.Remove(refresh.Elements(root.Name.Namespace + "queryTableDeletedFields"));
             refresh.SetAttributeValue("headersInLastRefresh", query.Headers ? null : "0");
             refresh.SetAttributeValue("preserveSortFilterLayout", keep ? null : "0");
         });

@@ -113,15 +113,14 @@ sealed class WebImport : RangeSource
 
     /// <summary>
     /// Makes the columns as wide as the cells of tables need, prepared text, cells over several columns and all text outside
-    /// of tables excepted. One that needed more than the width of the sheet's other columns gets that (all measured: 40
-    /// letters in a column 50 wide make it 10.71).
+    /// of tables excepted (measured).
     /// </summary>
     public override void Fit(Worksheet sheet, RangeRef range)
     {
         foreach (var (column, pixels) in needed)
         {
             if (pixels > 0 && column >= range.Column && column <= range.LastColumn)
-                sheet.FitColumn(column, pixels);
+                sheet.FitFilled(column, pixels);
         }
     }
 

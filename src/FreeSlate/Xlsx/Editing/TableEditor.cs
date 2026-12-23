@@ -214,8 +214,10 @@ static partial class TableEditor
     /// (<see cref="RowStretch"/>), columns come and go, new rows are filled with the formulas of the calculated columns.
     /// </summary>
     /// <param name="marks">Whether formats by condition and validations follow the rows too, or stay with their cells.</param>
+    /// <param name="singles">Whether those of a single cell do so as well.</param>
+    /// <param name="conditioned">The last row formats by condition follow to, where that is not the last one of the data.</param>
     /// <returns>The places of the columns that are new.</returns>
-    static List<int> Take(Table table, RangeRef made, bool marks = true)
+    static List<int> Take(Table table, RangeRef made, bool marks = true, bool singles = false, int? conditioned = null)
     {
         var (sheet, book) = (table.Sheet, table.Sheet.Workbook);
         var (old, headers, totals) = (table.Range, table.HeaderRows, table.TotalsRows);
@@ -229,7 +231,7 @@ static partial class TableEditor
         {
             // Ranges in the columns the table had; where it has fewer from now on, in those it keeps (measured).
             var (from, to) = made.Columns < old.Columns ? (kept.Column, kept.LastColumn) : (old.Column, old.LastColumn);
-            var stretch = new RowStretch(sheet, from, to) { First = first, Header = old.Row, Last = last, NewFirst = first, NewLast = newLast, Marks = marks };
+            var stretch = new RowStretch(sheet, from, to) { First = first, Header = old.Row, Last = last, NewFirst = first, NewLast = newLast, Marks = marks, Singles = singles, Conditioned = conditioned };
             Follow(table, stretch, lost.Count > 0 ? TableEdits.Lost(book, [], new Dictionary<Table, HashSet<string>> { [table] = lost }) : null);
         }
         RangeEditor.Unmerge(sheet, made.Intersects);
@@ -841,6 +843,25 @@ static partial class TableEditor
         RangeTables.Remove(book, [table]);
         RangeEditor.Overwrite(sheet, range, CellClear.All);
         Done(sheet);
+    }
+
+    /// <summary>
+    /// Takes the tables away all of whose cells are cleared of what they hold, header and totals among them, as the Delete key
+    /// does: what names them is #REF! (measured with ClearContents and Clear; a table that keeps its totals stays one).
+    /// </summary>
+    public static void Emptied(Worksheet sheet, RangeRef range)
+    {
+        var book = sheet.Workbook;
+        var gone = book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && range.Contains(t.Range)).ToHashSet();
+        if (gone.Count == 0)
+            return;
+        foreach (var table in gone)
+        {
+            if (Filtering.Range(table) != null)
+                Filtering.Remove(table);
+        }
+        Follow(gone.First(), null, TableEdits.Lost(book, gone, []));
+        RangeTables.Remove(book, gone);
     }
 
     // ---------------------------------------------------------------- what is written and typed

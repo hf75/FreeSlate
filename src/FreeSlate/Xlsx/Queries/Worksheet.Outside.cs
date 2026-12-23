@@ -18,15 +18,27 @@ public sealed partial class Worksheet
     /// </summary>
     public IReadOnlyList<QueryTable> QueryTables => [.. Workbook.QueryTableParts.All.Where(q => ReferenceEquals(q.Sheet, this))];
 
-    /// <summary>Makes a column as wide as something in it needs, or as wide as the sheet's others where that is more than they are.</summary>
-    internal void FitColumn(int column, int pixels)
+    /// <summary>The most characters a column is wide that is fitted to what a refresh puts into it.</summary>
+    const int FilledCharacters = 80;
+
+    /// <summary>Makes the columns of a range as wide as its cells need that a refresh has written, within <see cref="FitFilled(int, int)"/>'s limit.</summary>
+    internal void FitFilled(RangeRef range)
     {
-        // Excel counts the margin of a cell twice here (measured: 85 pixels where the others have 80).
-        var most = DefaultPixels() + 5;
-        if (pixels > most && OwnPixels(column) == DefaultPixels())
-            return;
-        ChangeColumns(column, column, look => look with { Width = FileWidth(Math.Min(pixels, most)), Custom = true, BestFit = pixels <= most, Hidden = false });
+        Load();
+        var needed = new Fitting(this, Zoom).Columns(range.Column, range.LastColumn, range.Row, range.LastRow);
+        for (var i = 0; i < needed.Length; i++)
+        {
+            if (needed[i] > 0)
+                FitFilled(range.Column + i, needed[i]);
+        }
     }
+
+    /// <summary>
+    /// Makes a column as wide as what a refresh has written into it needs, 80 characters at most (measured: 568 pixels where a
+    /// digit has 7, 808 where it has 10). Excel also stops at two thirds of its window, of which nothing is known here.
+    /// </summary>
+    internal void FitFilled(int column, int pixels) =>
+        ChangeColumns(column, column, look => look with { Width = FileWidth(Math.Min(pixels, FilledCharacters * Digit + 8)), Custom = true, BestFit = true, Hidden = false });
 
     /// <summary>Gives cells links to addresses outside the workbook, all at once.</summary>
     internal void PutLinks(IReadOnlyList<(int Row, int Column, string Target)> links)
