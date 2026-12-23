@@ -87,7 +87,7 @@ public static class MacroSession
         }
     }
 
-    static bool IsCompileError(string text) => text.StartsWith("Fehler beim Kompilieren", StringComparison.Ordinal) || text.StartsWith("Compile error", StringComparison.Ordinal);
+    public static bool IsCompileError(string text) => text.StartsWith("Fehler beim Kompilieren", StringComparison.Ordinal) || text.StartsWith("Compile error", StringComparison.Ordinal);
 
     [DllImport("user32.dll")]
     static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);

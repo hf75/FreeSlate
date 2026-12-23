@@ -79,6 +79,13 @@ public sealed partial class VbaQuestions
     /// </summary>
     public required bool AsksCompiler { get; init; }
 
+    /// <summary>The day on which Excel answered: what a text without a year means goes by it.</summary>
+    public DateTime AskedOn => File.Exists(AnswersPath) && Asked().Match(File.ReadLines(AnswersPath).First()) is { Success: true } day
+        ? DateTime.ParseExact(day.Groups[1].Value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + TimeSpan.FromHours(12) : DateTime.Today;
+
+    [GeneratedRegex(@"asked=(\d{4}-\d\d-\d\d)")]
+    private static partial Regex Asked();
+
     /// <summary>Excel's answers as kept, by function; null where the file has none or was changed since.</summary>
     public Dictionary<string, string[]>? Answers(bool current = true)
     {
@@ -168,34 +175,32 @@ public sealed class VbaAskCommand : ICheckCommand
             foreach (var file in files)
             {
                 var from = clock.Elapsed;
-                List<string> answers;
-                if (file.AsksCompiler)
+                var answers = new List<string>();
+                var again = false;
+                while (answers.Count < file.Functions.Count)
                 {
-                    answers = [];
-                    foreach (var (module, function) in file.Functions)
+                    var rest = file.Functions.Skip(answers.Count).ToList();
+                    if (file.AsksCompiler)
+                        rest = [.. rest.TakeWhile(f => f.Module == rest[0].Module)];
+                    answers.AddRange(MacroSession.Run(excel, folder, [.. file.Modules.Where(m => !file.AsksCompiler || m.Name == rest[0].Module || m.Name == "Helpers")], [.. rest.Select(f => f.Module + "." + f.Function)]));
+                    if (!excel.Broken)
+                        continue;
+                    // A program that does not compile or hangs takes its Excel with it: another goes on behind it. One at which Excel fell over is asked once more.
+                    var compiled = answers.Count == 0 || !MacroSession.IsCompileError(answers[^1]["failed: ".Length..]);
+                    if (compiled && !again && answers.Count > 0)
+                        answers.RemoveAt(answers.Count - 1);
+                    else if (compiled)
+                        Console.WriteLine($"{file.Name}: Excel stopped answering at {file.Functions[Math.Max(0, answers.Count - 1)].Function}: {answers.LastOrDefault()}");
+                    again = compiled && !again;
+                    // Others wait for Excel too: nobody has it for longer than some minutes.
+                    if ((clock.Elapsed - taken).TotalSeconds > 150)
                     {
-                        answers.AddRange(MacroSession.Run(excel, folder, [.. file.Modules.Where(m => m.Name == module || m.Name == "Helpers")], [module + "." + function]));
-                        if (!excel.Broken)
-                            continue;
-                        // Others wait for Excel too: nobody has it for longer than some minutes.
-                        if ((clock.Elapsed - taken).TotalSeconds > 150)
-                        {
-                            turn.Release();
-                            Thread.Sleep(2000);
-                            turn.WaitOne();
-                            taken = clock.Elapsed;
-                        }
-                        excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
+                        turn.Release();
+                        Thread.Sleep(2000);
+                        turn.WaitOne();
+                        taken = clock.Elapsed;
                     }
-                }
-                else
-                    answers = MacroSession.Run(excel, folder, [.. file.Modules], [.. file.Functions.Select(f => f.Module + "." + f.Function)]);
-                if (excel.Broken)
-                {
-                    // One program that hangs takes its Excel with it: the next file gets another.
-                    Console.WriteLine($"{file.Name}: Excel stopped answering at {file.Functions[Math.Max(0, answers.Count - 1)].Function}: {answers.LastOrDefault()}");
                     excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
-                    continue;
                 }
                 file.Keep(answers, excel.Version);
                 Console.WriteLine($"{file.Name}: {answers.Count} functions, {answers.Sum(a => VbaQuestions.Lines(a).Length)} answers, {answers.Count(a => a.StartsWith("failed: ", StringComparison.Ordinal))} refused or stopped, {(clock.Elapsed - from).TotalSeconds:0.0} s");
