@@ -327,10 +327,17 @@ areas:
         elements: [x:bookViews, x:workbookView]
         priority: P1
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
           The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties
-          of Workbook; the place and size of windows are kept.
+          of Workbook. Workbook.Windows tells every window's place, size, bars and whether it is minimized,
+          ChangeWindow sets them, NewWindow and CloseWindow open and close more of them with their views of each sheet
+          (Worksheet.ViewIn), WindowCaption gives their titles (`XlsxCheck small pages`).
+        office: >-
+          New Window opens one as large as the first, 19.5 points to the right and below, with the usual width of the
+          tabs and the same sheet in front. Its views are those of a new sheet, whatever the first window shows (zoom,
+          gridlines, headings, mode, frozen panes); only the direction from right to left is taken over. With several
+          windows the title ends in two spaces, a hyphen, two spaces and the number.
 
       - id: workbook.customViews
         title: Custom views
@@ -536,8 +543,10 @@ areas:
           formulas as Excel's window does. A sheet from right to left (SheetView.RightToLeft) is laid out as any other
           and turned round in one place (SheetFlow in Painting/WindowLayout), for windows, their hit tests and places,
           and for pages (Printing/SheetPrint). Measured with the workbooks r-… of tests/corpus/xlsx/view and print;
-          `XlsxCheck small texts` holds the turned places against those from left to right. The page break and page
-          layout views are still to do.
+          `XlsxCheck small texts` holds the turned places against those from left to right. The preview of the page
+          breaks (Painting/WindowPainter.Breaks, Worksheet.PageLines and MovePageLine) and the page layout
+          (Painting/PageLayout, SheetWindow.Pages) are drawn, hit and scrolled (n-breaks, n-layout). Headers are not
+          edited in the page layout, its rulers are not dragged.
         office: >-
           The window of a sheet from right to left is the mirror image of the other to the pixel: gridlines, borders
           left and right, fills, headings, outline, panes, frames, fill handle, marks of notes and of failed checks,
@@ -633,7 +642,7 @@ areas:
         strategy: >-
           Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page
           order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print).
-          Printing notes is still to do.
+          Notes print as they are shown or on pages of their own at the end (Printing/NotePages, n-notes, n-notes-end).
 
       - id: sheet.headerFooter
         title: Headers and footers
@@ -650,7 +659,8 @@ areas:
           the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes,
           styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the
           first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML
-          drawing (legacyDrawingHF). The pictures' cropping and color adjustments are still to do.
+          drawing (legacyDrawingHF) with their cropping, brightness, contrast, gray and black and white (n-heads).
+          Their gamma is still to do.
         office: >-
           Files hold the codes in English letters. Asked in German, Excel's object model has German ones (`&S von &A`
           is `&P von &N`), which `PageText.ToLocal` and `FromLocal` turn over; other languages' letters are not known.
@@ -674,9 +684,13 @@ areas:
         elements: [x:picture, a15:backgroundPr]
         priority: P2
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved; the screen view does not draw it yet.
+          Worksheet.SetBackgroundPicture and BackgroundPicture; the window tiles it behind gridlines and fills
+          (Painting/ScreenDevice.Background, n-ground), pages do not print it.
+        office: >-
+          A pixel of the picture is one of the screen at every zoom, whatever resolution the picture says; the tiles
+          begin at the sheet's corner, also in panes and scrolled windows.
 
       - id: sheet.customViews
         title: Custom views of a sheet
@@ -2062,7 +2076,9 @@ areas:
         difficulty: 3
         status: partial
         strategy: >-
-          SetNote, Notes and their boxes, which follow edits; the marks are drawn. Printing notes is still to do.
+          SetNote, Notes and their boxes, which follow edits; the marks are drawn. The window draws the boxes of the
+          notes that are shown and of the one under the pointer (SheetWindow.PointedNote, NoteBounds; Painting/SheetNotes),
+          pages those that are shown or all notes behind the sheet (n-notes, n-notes-end).
 
       - id: annotation.threaded
         title: Threaded comments
@@ -2130,8 +2146,8 @@ areas:
         status: partial
         strategy: >-
           Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the
-          attribute), as gaps or spanned, hidden cells left out unless shown, right to left. A date axis still spaces the
-          values evenly. Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is
+          attribute), as gaps or spanned, hidden cells left out unless shown, right to left, and values spaced by their
+          dates in days, months or years (n-sparks). Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is
           not copied.
 
       - id: sparkline.colors
@@ -2415,7 +2431,11 @@ areas:
         strategy: >-
           Printed as Excel 16 prints them (d-charts): one page, across the paper where the sheet names no orientation,
           the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as
-          on worksheets. The screen view and protection are still to do.
+          on worksheets. SheetWindow shows them on a page in the middle of the window, as large as there is room
+          (SheetWindow.ZoomToFit) or at their zoom; Worksheet.View keeps both. Protection is still to do.
+        office: >-
+          The page in the window is the paper less its margins, the chart lies five pixels at 100 percent inside it
+          whatever size its drawing gives it, and fitting takes a whole percentage.
 
       - id: sheetkind.dialogSheets
         title: Dialog sheets
@@ -4347,8 +4367,8 @@ areas:
         strategy: >-
           SheetWindow draws any window of a sheet as a scene (SVG, Skia) and tells what lies under a point, measured
           in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and
-          filter buttons, formulas instead of values, the green corners of error checks, sheets from right to left (see
-          sheet.views). The page views are still to do.
+          filter buttons, formulas instead of values, the green corners of error checks, sheets from right to left, the
+          page views (see sheet.views), boxes of notes, pictures behind the cells and chart sheets.
         office: >-
           The green corner of a failed check is 6 pixels large and as many as the zoom makes of them, in a narrow
           column two less than it is wide; it lies over fills and the corner of a note, under texts and borders. In a
