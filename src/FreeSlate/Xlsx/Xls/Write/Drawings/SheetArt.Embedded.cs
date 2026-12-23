@@ -1,7 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
-using FreeSlate.Vba;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -141,7 +140,9 @@ sealed partial class BookWriter
             else if (element != null && target != null && owner.Root(target) is { } control)
             {
                 var type = Guid.TryParse(Text(control, "classid") ?? control.Attributes().FirstOrDefault(a => a.Name.LocalName == "classid")?.Value, out var known) ? known : Guid.Empty;
-                var data = RelationshipId(control) is { } content && owner.book.Package.Relationship(target, content) is { External: false } part && owner.Exists(part.Target) ? owner.Bytes(part.Target) : Properties(target);
+                var data = RelationshipId(control) is { } content && owner.book.Package.Relationship(target, content) is { External: false } part && owner.Exists(part.Target) ? owner.Bytes(part.Target) : null;
+                // A control whose part has its properties as texts stays the picture of it: with a stream made of them Excel
+                // refused the file (measured with two workbooks).
                 if (data != null && data.Length > 0)
                 {
                     marks |= IsControl;
@@ -181,23 +182,6 @@ sealed partial class BookWriter
                 if (formula != null)
                     o.U16(0x09).U16(formula.Length).Bytes(formula);
             }));
-        }
-
-        /// <summary>
-        /// What a control keeps whose part has its properties as texts: the same as it writes into a stream, behind its class.
-        /// Null for a control of another program, and for one that holds others.
-        /// </summary>
-        byte[]? Properties(string control)
-        {
-            try
-            {
-                var read = VbaControl.FromPart(owner.book.Package, control);
-                return read.Kind is VbaControlKind.Other or VbaControlKind.Frame or VbaControlKind.MultiPage ? null : [.. read.ClassId.ToByteArray(), .. read.WriteOwn()];
-            }
-            catch (Exception e) when (e is InvalidDataException or XmlException or FormatException or NotSupportedException)
-            {
-                return null;
-            }
         }
 
         /// <summary>The start of what leads to an object's content ([MS-XLS] 2.5.198.83 PtgTbl, 2.5.202 PictFmlaEmbedInfo): a formula that is none, and the name of the object's program.</summary>

@@ -209,7 +209,16 @@ sealed partial class BookWriter
                 summed.U16(at);
                 Sum(summed, number);
             }
-            var markup = Markup(own, "richFrt", t => new string('x', t.Length));
+            // A run without letters does not belong there: with one Excel leaves out the whole chart without a word (measured).
+            var said = new XElement(own);
+            foreach (var run in said.Descendants().Where(e => e.Name.LocalName is "r" or "fld" && Child(e, "t")?.Value is null or "").ToList())
+            {
+                var paragraph = run.Parent!;
+                run.Remove();
+                if (paragraph.Elements().All(e => e.Name.LocalName == "pPr"))
+                    paragraph.Add(new XElement(A + "endParaRPr", new XAttribute("lang", "en-US")));
+            }
+            var markup = Markup(said, "richFrt", t => new string('x', t.Length));
             Later(RichMarkup).U32(StyleTable.Sum(summed.Written)).I32(markup.Length).Bytes(markup).End();
         }
 

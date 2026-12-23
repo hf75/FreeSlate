@@ -111,7 +111,7 @@ sealed partial class BookWriter
                 var author = Whole(comment, "authorId") is { } number && (uint)number < (uint)authors.Count ? authors[number] : "";
                 var (text, fonts) = Words(Child(comment, "text"));
                 if (threads[cell].FirstOrDefault() is { } thread && CommentThreads.Read(sheet, thread) is { Comments.Count: > 0 } said)
-                    (author, (text, fonts)) = (said.Comments[0].Author, Said(said.Comments));
+                    (author, (text, fonts)) = (owner.book.Person(said.Comments[0].Author) ?? "", Said(said.Comments));
                 Write(cell, author, text, fonts, boxes.TryGetValue(cell, out var box) ? box.Shape : VmlShape.Of(UsualBox), old ?? "", Uid(comment, cell));
             }
         }
@@ -161,7 +161,7 @@ sealed partial class BookWriter
 
         static string Cut(string text, int most) => text.Length <= most ? text : text[..(char.IsHighSurrogate(text[most - 1]) ? most - 1 : most)];
 
-        /// <summary>A thread as the text of a note: each comment under the name of who wrote it.</summary>
+        /// <summary>A thread as the text of a note: each comment under the name of who wrote it, where names are kept.</summary>
         (string Text, List<(int Start, int Font)> Fonts) Said(IReadOnlyList<CellComment> comments)
         {
             var font = new CellFont { Name = "Segoe UI", Size = 9, Family = 2, Color = new StyleColor(ColorKind.Indexed, 81) };
@@ -172,10 +172,11 @@ sealed partial class BookWriter
             {
                 if (text.Length > 0)
                     text.Append('\n');
-                if (text.Length + comment.Author.Length + comment.Text.Length + 3 > LongestNote)
+                var who = owner.book.Person(comment.Author) ?? "";
+                if (text.Length + who.Length + comment.Text.Length + 3 > LongestNote)
                     break;
                 fonts.Add((text.Length, bold));
-                text.Append(comment.Author).Append(":\n");
+                text.Append(who).Append(":\n");
                 if (comment.Text.Length == 0)
                     continue;
                 fonts.Add((text.Length, plain));
