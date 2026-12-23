@@ -8,11 +8,14 @@ static partial class SheetMarkup
 {
     /// <summary>
     /// The formats by condition and validations of cells that others are filled from reach over those: a rule of A3:A4
-    /// filled down to A10 is one of A3:A10, one of B3 with B3:B4 filled down to B9 one of B3 B5 B7 B9 (measured).
+    /// filled down to A10 is one of A3:A10, one of B3 with B3:B4 filled down to B9 one of B3 B5 B7 B9 (measured). In a
+    /// shared workbook they stay as they are (measured).
     /// </summary>
     /// <param name="holding">A cell the ranges have to hold for it; null for all of them.</param>
     public static void Extend(Worksheet sheet, RangeRef source, RangeRef placed, bool down, Kinds kinds, CellRef? holding = null)
     {
+        if (sheet.Workbook.Refuses)
+            return;
         foreach (var section in sheet.Sections.Where(s => s.Markup != null).ToList())
         {
             var wanted = section.Name switch

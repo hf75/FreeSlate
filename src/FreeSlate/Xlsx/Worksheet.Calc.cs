@@ -213,6 +213,7 @@ public sealed partial class Worksheet
         if (results.Count > 1 << 22)
             throw new ArgumentException("The range of a data table is too large.", nameof(range));
         CheckTied(results);
+        Editing.Refusals.Unshared(Workbook);
         Edited();
         // What the cells held makes way, arrays and tables they began with all their cells; then the table takes them.
         for (var r = results.Row; r <= results.LastRow; r++)
@@ -228,7 +229,8 @@ public sealed partial class Worksheet
             for (var c = results.Column; c <= results.LastColumn; c++)
             {
                 ref var held = ref Cells.Ensure(r, c);
-                (held.Kind, held.Number, held.Item) = (ValueKind.Empty, 0, null);
+                // Zeros until it is calculated, as in Excel.
+                (held.Kind, held.Number, held.Item) = (ValueKind.Number, 0, null);
                 held.Flags = (held.Flags & ~(CellFlags.ArrayPart | CellFlags.TableAnchor)) | (r == results.Row && c == results.Column ? CellFlags.TableAnchor : CellFlags.ArrayPart);
             }
         }

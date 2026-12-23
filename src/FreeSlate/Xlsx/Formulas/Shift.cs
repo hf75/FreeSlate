@@ -188,6 +188,12 @@ abstract class NodeRewriter
     /// <summary>What becomes of a defined name a formula uses; the name itself where it stays.</summary>
     protected virtual Node Named(NameNode node) => node;
 
+    /// <summary>What becomes of an error value written into the formula, a lost reference among them; the error itself where it stays.</summary>
+    protected virtual Node Error(ErrorNode node) => node;
+
+    /// <summary>What becomes of a function whose arguments are rewritten; the function itself where it stays.</summary>
+    protected virtual Node Called(FunctionNode function) => function;
+
     /// <summary>What stands in place of a part of any kind, with all that is in it; null where its parts are looked at one by one.</summary>
     protected virtual Node? Instead(Node node) => null;
 
@@ -216,6 +222,8 @@ abstract class NodeRewriter
                 return Table(table);
             case NameNode named:
                 return Named(named);
+            case ErrorNode error:
+                return Error(error);
             case BinaryNode binary:
                 return Binary(binary);
             case UnaryNode unary:
@@ -234,9 +242,9 @@ abstract class NodeRewriter
                 return ReferenceEquals(inner, paren.Inner) ? paren : new ParenNode(inner, paren.CloseSpace) { Space = paren.Space };
             }
             case FunctionNode function:
-                return Arguments(function.Arguments) is { } passed
+                return Called(Arguments(function.Arguments) is { } passed
                     ? new FunctionNode(function.Name, passed, function.CloseSpace) { Space = function.Space, Gaps = function.Gaps }
-                    : function;
+                    : function);
             case CallNode call:
             {
                 var target = Visit(call.Target);

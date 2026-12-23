@@ -19,7 +19,7 @@ public sealed partial class Culture
     /// sheets, where it is typed without quotes (measured in a German Excel): a logical value of the language (=TRUE!A1 in
     /// English, =WAHR!A1 in German), and what no name may be because it reads as rows and columns by numbers, but for
     /// those in the letters of the language and nothing else: German refuses =R!A1, =R1!A1, =R1C1!A1 and =R1x!A1 and
-    /// takes =Z!A1 and =Z1S1!A1, English takes the first three and refuses =R1x!A1 (=Z1x!A1 in German is taken to be the same).
+    /// takes =Z!A1 and =Z1S1!A1, and refuses =Z1x!A1 as English refuses =R1x!A1.
     /// </summary>
     internal bool HidesSheet(ReadOnlySpan<char> word) =>
         IsTrue(word) || IsFalse(word) || IsByNumbers(word) && !ByNumbers(word, RowLetter, ColumnLetter);

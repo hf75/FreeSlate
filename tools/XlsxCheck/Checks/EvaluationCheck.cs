@@ -126,8 +126,12 @@ public sealed class EvaluationCheck : ICheckCommand
         return null;
     }
 
-    static ParsedFormula? TypedText(string text, Worksheet sheet, int row, int column) =>
-        FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(sheet.Workbook.Culture, sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1));
+    static ParsedFormula? TypedText(string text, Worksheet sheet, int row, int column)
+    {
+        var parts = FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(sheet.Workbook.Culture, sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1));
+        // Another workbook is shown by its path and calculated by its number.
+        return parts == null || !text.Contains('[') ? parts : FormulaParser.TryParse(sheet.Workbook.Numbered(FormulaWriter.Write(parts, row, column), row, column), row, column);
+    }
 
     /// <summary>An empty cell is shown as 0, which a formula may treat otherwise.</summary>
     static bool HasBlank(SheetRange cells)

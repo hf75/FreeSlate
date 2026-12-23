@@ -16,7 +16,7 @@ public sealed class DefinedName
         Text = text;
     }
 
-    public string Name { get; }
+    public string Name { get; internal set; }
 
     /// <summary>The sheet the name belongs to; null for a name of the workbook.</summary>
     public Worksheet? Sheet { get; }
@@ -39,7 +39,7 @@ public sealed class DefinedName
     /// <param name="style">How cells are named: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
     /// <param name="culture">Another language than the workbook's.</param>
     public string RefersToLocal(CellRef active, ReferenceStyle? style = null, Culture? culture = null) =>
-        "=" + (Parts is { } parts ? FormulaWriter.Show(parts, active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
+        "=" + (Parts is { } parts ? FormulaWriter.Show(Book != null && Text.Contains('[') ? Book.WithPaths(parts) : parts, active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
 
     /// <summary>Whether the name is hidden from the user's lists of names.</summary>
     public bool Hidden
@@ -94,11 +94,11 @@ public sealed class DefinedName
 
     internal void Reset() => parsed = null;
 
-    internal DefinedNames.Kept Keep() => new(this, Text, hidden, comment);
+    internal DefinedNames.Kept Keep() => new(this, Name, Text, hidden, comment);
 
     internal void Restore(in DefinedNames.Kept kept)
     {
-        (Text, hidden, comment) = (kept.Text, kept.Hidden, kept.Comment);
+        (Name, Text, hidden, comment) = (kept.Called, kept.Text, kept.Hidden, kept.Comment);
         Reset();
     }
 
@@ -106,7 +106,7 @@ public sealed class DefinedName
 }
 
 /// <summary>The defined names of a workbook.</summary>
-public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
+public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
 {
     readonly Workbook book;
     readonly List<DefinedName> names = [];
@@ -123,7 +123,7 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     internal DefinedNames(Workbook book) => this.book = book;
 
     /// <summary>A name with what it says at a moment.</summary>
-    internal readonly record struct Kept(DefinedName Name, string Text, bool Hidden, string? Comment);
+    internal readonly record struct Kept(DefinedName Name, string Called, string Text, bool Hidden, string? Comment);
 
     internal Kept[] Take()
     {
@@ -186,9 +186,8 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
-        formula = TypedFormula.Prefixed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style));
         CheckName(name);
-        return Put(name, formula, sheet);
+        return Put(name, book.Numbered(TypedFormula.Prefixed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style)), 0, 0), sheet);
     }
 
     /// <summary>
@@ -209,7 +208,7 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
         ArgumentNullException.ThrowIfNull(formula);
         ArgumentNullException.ThrowIfNull(active);
         CheckName(name);
-        return Put(name, formula.StartsWith('=') ? Typed(formula) : Constant(formula), sheet);
+        return Put(name, formula.StartsWith('=') ? book.Numbered(Typed(formula), 0, 0) : Constant(formula), sheet);
 
         string Typed(string text) =>
             FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture), at.Row, at.Column)), 0, 0);

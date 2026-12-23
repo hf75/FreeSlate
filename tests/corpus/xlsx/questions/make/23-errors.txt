@@ -2,13 +2,13 @@
 # ignore RANGE n… and regard RANGE n…: cell by cell, n as XlErrorChecks numbers the checks. Where two checks are ignored for
 # exactly the same cells, Excel writes none of them into the file (a fault of this version): no block asks for that.
 == a number as text
-typed A1 "'5"
+enter A1 "'5"
 ignore A1 3
 == an error
 set A1 =1/0
 ignore A1 1
 == a text date
-typed A1 "'1.1.31"
+enter A1 "'1.1.31"
 ignore A1 2
 == a formula unlike its neighbours
 set A1 =H1*2
@@ -43,126 +43,126 @@ ignore A1 3
 == an empty cell
 ignore C3 1
 == a column
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 == a row
-typed A1:E1 "'5"
+enter A1:E1 "'5"
 ignore A1:E1 3
 == a block
-typed A1:C4 "'5"
+enter A1:C4 "'5"
 ignore A1:C4 3
 == cells apart
-typed A1:E5 "'5"
+enter A1:E5 "'5"
 ignore A1 3
 ignore C3 3
 ignore E5 3
 == a corner
-typed A1:D4 "'5"
+enter A1:D4 "'5"
 ignore A1:A4 3
 ignore B4:D4 3
 == two checks of areas that overlap
-typed A1:C6 "'5"
+enter A1:C6 "'5"
 ignore A1:A5 3
 ignore A3:C6 1
 == a cell regarded again
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 regard A3 3
 == all regarded again
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 regard A1:A5 3
 == one of two checks regarded again
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3 1
 regard A1:A3 1
 == a column from below
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A3 3
 ignore A2 3
 ignore A1 3
 == a row put in
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 insert-rows 3:3
 == rows put in above
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 insert-rows 1:2
 == rows taken out
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 delete-rows 2:3
 == all rows taken out
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 delete-rows 1:5
 == a column put in
-typed A1:C2 "'5"
+enter A1:C2 "'5"
 ignore A1:C2 3
 insert-columns B:B
 == copied
-typed A1 "'5"
+enter A1 "'5"
 ignore A1 3
 copy-cells A1 C3
 == copied over
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 set C1 7
 copy-cells C1 A2
 == moved
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 move-cells A2 D5
 == moved over
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 set C1 7
 move-cells C1 A2
 == filled down
-typed A1 "'5"
+enter A1 "'5"
 ignore A1 3
 fill-down A1:A4
 == cleared
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 clear A2
 == cleared of everything
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 clear-all A2
 == another value
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 set A2 7
 == another text
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
-typed A2 "'6"
+enter A2 "'6"
 == sorted
-typed A1 "'3"
-typed A2 "'1"
-typed A3 "'2"
+enter A1 "'3"
+enter A2 "'1"
+enter A3 "'2"
 ignore A1 3
 sort A1:A3
 == a sheet copied
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 copy-sheet
 == on a protected sheet
-typed A1 "'5"
+enter A1 "'5"
 protect
 ignore A1 3
 == the same text again
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
-typed A2 "'5"
+enter A2 "'5"
 == another format
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 format A2 number=0.00
 == formats cleared
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 clear-formats A2
 == another result
@@ -172,48 +172,48 @@ set B2 "=1/A1"
 ignore B1:B2 1
 set A1 5
 == a row put in below
-typed A1:A5 "'5"
+enter A1:A5 "'5"
 ignore A1:A5 3
 insert-rows 6:6
 == cells put in, shifted down
-typed A1:D5 "'5"
+enter A1:D5 "'5"
 ignore A1:D5 3
 insert-cells B2:C3 down
 == cells put in, shifted right
-typed A1:D5 "'5"
+enter A1:D5 "'5"
 ignore A1:D5 3
 insert-cells B2:C3 right
 == cells taken out, shifted up
-typed A1:D5 "'5"
+enter A1:D5 "'5"
 ignore A1:D5 3
 delete-cells B2:C3 up
 == cells taken out, shifted left
-typed A1:D5 "'5"
+enter A1:D5 "'5"
 ignore A1:D5 3
 delete-cells B2:C3 left
 == a column taken out
-typed A1:D5 "'5"
+enter A1:D5 "'5"
 ignore A1:D5 3
 delete-columns B:B
 == moved as a whole
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 move-cells A1:A3 C5
 == filled over
-typed A1:A4 "'5"
+enter A1:A4 "'5"
 ignore A1:A4 3
 fill-down A1:A4
 == sorted, the first row stays
-typed A1 "'1"
-typed A2 "'3"
-typed A3 "'2"
+enter A1 "'1"
+enter A2 "'3"
+enter A3 "'2"
 ignore A1:A3 3
 sort A1:A3
 == merged
-typed A1:B2 "'5"
+enter A1:B2 "'5"
 ignore A1:B2 3
 merge A1:B2
 == two checks of cells that differ
-typed A1:A3 "'5"
+enter A1:A3 "'5"
 ignore A1:A3 3
 ignore A2 1

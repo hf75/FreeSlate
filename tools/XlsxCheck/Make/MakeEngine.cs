@@ -37,6 +37,8 @@ public static class MakeEngine
                     Console.WriteLine($"    {block.Name}: {line.Source}: {e.Message}");
             }
         }
+        foreach (var words in Extensions.Words)
+            words.Finish(book);
         var file = book.ToArray();
         return ([.. refused, .. MakeFacts.Read(file, block.FitsRows)], file);
     }

@@ -41,7 +41,7 @@ sealed partial class FormulaParser
     bool cellGiven;
     int at;
 
-    const int Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
+    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
 
     FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames = false)
     {
@@ -86,7 +86,8 @@ sealed partial class FormulaParser
         var parser = new FormulaParser(text, row, column, syntax, cellNames);
         if (text.StartsWith('='))
             parser.at = 1;
-        var root = parser.Expression(0, union: true);
+        parser.dense = syntax is { Lotus: true } && Signed(text);
+        var root = parser.Expression(0, union: !parser.dense);
         var trailing = parser.Whitespace();
         if (parser.at < text.Length)
             throw parser.Error($"Unexpected '{text[parser.at]}'");
@@ -114,7 +115,7 @@ sealed partial class FormulaParser
         var start = at;
         while (at < text.Length && text[at] is ' ' or '\n' or '\r' or '\t' or '\u00A0')
             at++;
-        return at == start ? "" : text[start..at];
+        return at == start || dense ? "" : text[start..at];
     }
 
     /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep), percent signs and calls follow one another: what is read is walked by code that calls itself.</summary>
@@ -194,6 +195,16 @@ sealed partial class FormulaParser
                     // Two cells right beside a colon are an area before anything else is joined: A1:A3 : B2:B3 joins two areas.
                     (op, rank) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && CellAt(at + 1, out _, out _, out _, out _) >= 0 ? Area : Range);
                     break;
+                case '#' when SignedWord(at) is { } word and not "NOT":
+                    // Lotus' own words bind least, one like the other, from left to right.
+                    if (Joined < min)
+                    {
+                        at = mark;
+                        return left;
+                    }
+                    at += word.Length + 2;
+                    left = new FunctionNode(word, [left, Expression(Joined + 1, union)], "") { Space = space };
+                    continue;
                 default:
                     if (c == syntax.Argument && union)
                         (op, rank) = (BinaryOp.Union, Union);
@@ -253,13 +264,17 @@ sealed partial class FormulaParser
             throw Error("The formula ends where a value is expected");
         var c = text[at];
         Node node;
-        if (c is '-' or '+' or '@')
+        if (c == '@' && syntax.Lotus)
+            node = AtFunction();
+        else if (c is '-' or '+' or '@')
         {
             at++;
             if (c != '@')
                 signed = at;
             node = new UnaryNode(c, Expression(c == '@' ? Intersect : Union, union: false));
         }
+        else if (c == '#' && SignedWord(at) == "NOT")
+            return Negated(space);
         else
             node = Postfixes(Primary());
         node.Space = space;
@@ -272,7 +287,7 @@ sealed partial class FormulaParser
         var calls = 0;
         while (at < text.Length)
         {
-            if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0)
+            if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0 && SignedWord(at) == null)
             {
                 at++;
                 node = new PostfixNode(node, '#', "");
@@ -304,7 +319,7 @@ sealed partial class FormulaParser
             case '{': return Array();
             case '(':
                 at++;
-                var inner = Expression(0, union: true);
+                var inner = Expression(0, union: !dense);
                 var close = Whitespace();
                 // Excel closes a function's parentheses left open where a user types a formula, not these (measured).
                 if (at >= text.Length)
@@ -779,7 +794,7 @@ sealed partial class FormulaParser
         if (!(cellNames && CellAt(at, out _, out _, out var fixedRow, out var fixedColumn) >= 0 && !fixedRow && !fixedColumn) && After(null) is { } reference)
             return reference;
         if (text[at] == '$')
-            return (syntax.ByNumbers ? null : RowsAt(at, null)) ?? throw Error("'$' is not followed by a reference");
+            return (syntax.ByNumbers ? null : (Node?)RowsAt(at, null)) ?? FixedName() ?? throw Error("'$' is not followed by a reference");
         var start = at;
         while (at < text.Length && IsNameChar(text[at]))
             at++;
@@ -931,6 +946,10 @@ sealed partial class FormulaParser
             var arguments = Arguments(out var close, out var gaps);
             return new FunctionNode(sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
         }
+        // A table of another workbook: [1]!Sales[Amount], Rates.xlsx!Sales[Amount]; behind a sheet of this one it would be
+        // cells by numbers (Two!RC[1]), which are not read here.
+        if (at < text.Length && text[at] == '[' && (sheet.Book != null || sheet.First?.AsSpan().IndexOfAny(".\\/") >= 0))
+            return new TableRefNode(sheet.Text + "!" + name, Specifier(Brackets()));
         return new NameNode(sheet, Stored(name));
     }
 

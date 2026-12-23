@@ -21,9 +21,9 @@ static class TypedFormula
     /// </summary>
     /// <param name="byNumbers">Whether the formula names its cells by numbers (R1C1, in the culture's letters).</param>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool byNumbers = false)
+    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool byNumbers = false, bool lotus = false)
     {
-        var syntax = Syntax.Typed(culture, byNumbers);
+        var syntax = Syntax.Typed(culture, byNumbers, lotus);
         for (var added = 0; ; added++)
         {
             try

@@ -33,6 +33,9 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     /// <summary>The culture whose letters and brackets name rows and columns by numbers.</summary>
     public Culture Letters => Culture ?? Culture.EnUS;
 
+    /// <summary>Whether what Lotus 1-2-3 had is read too: @SUM(A1..A3), @PI, #AND#.</summary>
+    public bool Lotus { get; init; }
+
     /// <summary>Whether a word is one the notation has, in capital or small letters (those of the culture's language).</summary>
     public bool Same(ReadOnlySpan<char> typed, string word) => Culture?.Language.Same(typed, word) ?? typed.Equals(word, StringComparison.OrdinalIgnoreCase);
 
@@ -46,6 +49,6 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     public static readonly Syntax FileByNumbers = new(',', '.', ';', ',', null, true);
 
     /// <summary>The notation a user of a culture types formulas in.</summary>
-    public static Syntax Typed(Culture culture, bool byNumbers = false) =>
-        new(culture.ListSeparator, culture.DecimalSeparator, culture.ArrayRowSeparator, culture.ArrayColumnSeparator, culture, byNumbers, !byNumbers);
+    public static Syntax Typed(Culture culture, bool byNumbers = false, bool lotus = false) =>
+        new(culture.ListSeparator, culture.DecimalSeparator, culture.ArrayRowSeparator, culture.ArrayColumnSeparator, culture, byNumbers, !byNumbers) { Lotus = lotus };
 }

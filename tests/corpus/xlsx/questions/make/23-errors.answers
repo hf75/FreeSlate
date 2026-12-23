@@ -1,5 +1,5 @@
 # Excel 16.0.20625
-== a number as text	357E36EEEA3E
+== a number as text	5A0BE0482060
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -9,7 +9,7 @@ sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 formula
 Sheet1: ignored evalError=1 A1
-== a text date	6C15F7888D0C
+== a text date	EE91D9198437
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -66,7 +66,7 @@ Sheet1: ignored numberStoredAsText=1 A1
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: ignored evalError=1 C3
-== a column	8864FA5E369F
+== a column	F3ED16091A68
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -75,7 +75,7 @@ Sheet1: cell A3 filled quoted
 Sheet1: cell A4 filled quoted
 Sheet1: cell A5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A5
-== a row	CDEFADDDA87E
+== a row	B102003B9440
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -84,7 +84,7 @@ Sheet1: cell C1 filled quoted
 Sheet1: cell D1 filled quoted
 Sheet1: cell E1 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:E1
-== a block	17A083446611
+== a block	8B0891FEE4C7
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -100,7 +100,7 @@ Sheet1: cell A4 filled quoted
 Sheet1: cell B4 filled quoted
 Sheet1: cell C4 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:C4
-== cells apart	9CB551D1303A
+== cells apart	E6584F7D68AC
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -129,7 +129,7 @@ Sheet1: cell C5 filled quoted
 Sheet1: cell D5 filled quoted
 Sheet1: cell E5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 C3 E5
-== a corner	AEFA3038C290
+== a corner	842C9FE853D3
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -149,7 +149,7 @@ Sheet1: cell B4 filled quoted
 Sheet1: cell C4 filled quoted
 Sheet1: cell D4 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A3 A4:D4
-== two checks of areas that overlap	A575CAA84F59
+== two checks of areas that overlap	8DBC56155F05
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -173,7 +173,7 @@ Sheet1: cell C6 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A2
 Sheet1: ignored evalError=1 numberStoredAsText=1 A3:A5
 Sheet1: ignored evalError=1 B3:C5 A6:C6
-== a cell regarded again	6E87C5C149FD
+== a cell regarded again	47C35878EAAA
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -182,7 +182,7 @@ Sheet1: cell A3 filled quoted
 Sheet1: cell A4 filled quoted
 Sheet1: cell A5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A2 A4:A5
-== all regarded again	A642CADFF7A2
+== all regarded again	74381CDB5AC7
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -190,21 +190,21 @@ Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: cell A4 filled quoted
 Sheet1: cell A5 filled quoted
-== one of two checks regarded again	3F757D089DE7
+== one of two checks regarded again	306F331ADA26
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A3
-== a column from below	B5A5273D5E30
+== a column from below	9B13B5731142
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A3
-== a row put in	1FC5C1043629
+== a row put in	9A69350F90D0
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -214,7 +214,7 @@ Sheet1: cell A4 filled quoted
 Sheet1: cell A5 filled quoted
 Sheet1: cell A6 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A2 A4:A6
-== rows put in above	767D81C6E235
+== rows put in above	FF7C062CA7A6
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A3 filled quoted
@@ -223,17 +223,17 @@ Sheet1: cell A5 filled quoted
 Sheet1: cell A6 filled quoted
 Sheet1: cell A7 filled quoted
 Sheet1: ignored numberStoredAsText=1 A3:A7
-== rows taken out	E7A1DDEB0F53
+== rows taken out	006FAD23E576
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A3
-== all rows taken out	7E9B02C1518A
+== all rows taken out	797D896B2D42
 sheet 1 Sheet1
 sheet 2 Sheet2
-== a column put in	C61B9AAD01E7
+== a column put in	5BD9A82489C4
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -245,13 +245,13 @@ Sheet1: cell B2 quoted
 Sheet1: cell C2 filled quoted
 Sheet1: cell D2 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A2 C1:D2
-== copied	015D627DF762
+== copied	D4A6787A1B98
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell C3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1
-== copied over	231921A37788
+== copied over	FF201FF077C0
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -259,21 +259,21 @@ Sheet1: cell C1 filled
 Sheet1: cell A2 filled
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 A3
-== moved	A3D48168B4A9
+== moved	9E3FC391C31F
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: cell D5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 A3
-== moved over	6C420B67EA75
+== moved over	BB03D36B447F
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 A3
-== filled down	8D2D7B3F1FAF
+== filled down	978BD4001063
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -281,41 +281,41 @@ Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: cell A4 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1
-== cleared	EA71924C323A
+== cleared	C689698CAF59
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 A3
-== cleared of everything	1A55D992F4C4
+== cleared of everything	63189370C5E1
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 A3
-== another value	CD8F747F218A
-sheet 1 Sheet1
-sheet 2 Sheet2
-Sheet1: cell A1 filled quoted
-Sheet1: cell A2 filled quoted
-Sheet1: cell A3 filled quoted
-Sheet1: ignored numberStoredAsText=1 A1 A3
-== another text	8BB641782744
+== another value	37E58BBFE460
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 A3
-== sorted	5FB2F65CD1D0
+== another text	38FA01576DD0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled quoted
+Sheet1: cell A2 filled quoted
+Sheet1: cell A3 filled quoted
+Sheet1: ignored numberStoredAsText=1 A1 A3
+== sorted	7304C1B7AE3E
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: <sortState ref=A1:A3><sortCondition ref=A1/></sortState>
-== a sheet copied	10F7090F934D
+== a sheet copied	69DD687A4DDB
 sheet 1 Sheet1
 sheet 2 Sheet1 (2)
 sheet 3 Sheet2
@@ -326,27 +326,27 @@ Sheet1: ignored numberStoredAsText=1 A1:A3
 Sheet1 (2): cell A1 filled quoted
 Sheet1 (2): cell A2 filled quoted
 Sheet1 (2): cell A3 filled quoted
-== on a protected sheet	74AB02804EDD
+== on a protected sheet	4B6967E3F5B4
 refused ignore A1 3
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: <sheetProtection objects=1 scenarios=1/>
-== the same text again	9FCFDDEC4CC4
+== the same text again	3E97BF3A492E
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1 A3
-== another format	24D86666F7B0
+== another format	6A63092D5074
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled number 2 quoted
 Sheet1: cell A3 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:A3
-== formats cleared	EA6E84F09942
+== formats cleared	91F4E31DD4E4
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -360,7 +360,7 @@ Sheet1: cell A1 filled
 Sheet1: cell B1 formula
 Sheet1: cell B2 formula
 Sheet1: ignored evalError=1 B1:B2
-== a row put in below	F5A69DC4A982
+== a row put in below	251CE99FA072
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -370,7 +370,7 @@ Sheet1: cell A4 filled quoted
 Sheet1: cell A5 filled quoted
 Sheet1: cell A6 quoted
 Sheet1: ignored numberStoredAsText=1 A1:A5
-== cells put in, shifted down	8AFEB3154145
+== cells put in, shifted down	1D3584E5A0D7
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -398,7 +398,7 @@ Sheet1: cell C6 filled quoted
 Sheet1: cell B7 filled quoted
 Sheet1: cell C7 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:D1 A2:A3 D2:D3 A4:D5 B6:C7
-== cells put in, shifted right	D899327B3B46
+== cells put in, shifted right	839A6A0E0B40
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -426,7 +426,7 @@ Sheet1: cell B5 filled quoted
 Sheet1: cell C5 filled quoted
 Sheet1: cell D5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:D1 A2:A3 D2:F3 A4:D5
-== cells taken out, shifted up	F150CAB7ADA4
+== cells taken out, shifted up	6C99427CEBE2
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -446,7 +446,7 @@ Sheet1: cell D4 filled quoted
 Sheet1: cell A5 filled quoted
 Sheet1: cell D5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:D3 A4:A5 D4:D5
-== cells taken out, shifted left	92C585F2A17D
+== cells taken out, shifted left	7CEC6B3A473B
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -466,7 +466,7 @@ Sheet1: cell B5 filled quoted
 Sheet1: cell C5 filled quoted
 Sheet1: cell D5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:D1 A2:B3 A4:D5
-== a column taken out	0A66F0C31ACA
+== a column taken out	DA8EDF6DBE8C
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -485,13 +485,13 @@ Sheet1: cell A5 filled quoted
 Sheet1: cell B5 filled quoted
 Sheet1: cell C5 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1:C5
-== moved as a whole	BF05DDCD15C1
+== moved as a whole	CFB4A3928572
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell C5 filled quoted
 Sheet1: cell C6 filled quoted
 Sheet1: cell C7 filled quoted
-== filled over	4DA3AB570195
+== filled over	5434DAA4BF56
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -499,14 +499,14 @@ Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: cell A4 filled quoted
 Sheet1: ignored numberStoredAsText=1 A1
-== sorted, the first row stays	336017FEE78D
+== sorted, the first row stays	908D66875992
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
 Sheet1: cell A2 filled quoted
 Sheet1: cell A3 filled quoted
 Sheet1: <sortState ref=A1:A3><sortCondition ref=A1/></sortState>
-== merged	1ABFEFC8A8D4
+== merged	8CC63A8446BF
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted
@@ -515,7 +515,7 @@ Sheet1: cell A2 quoted
 Sheet1: cell B2 quoted
 Sheet1: <mergeCell ref=A1:B2/>
 Sheet1: ignored numberStoredAsText=1 A1
-== two checks of cells that differ	D7B81E8F2EE2
+== two checks of cells that differ	6613C72F52BD
 sheet 1 Sheet1
 sheet 2 Sheet2
 Sheet1: cell A1 filled quoted

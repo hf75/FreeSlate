@@ -26,6 +26,8 @@ public sealed partial class Worksheet
             return formula;
         if (Workbook.Tables.At(this, at.Row, at.Column) is { } own)
             parts = new OwnTableNames(own.Name).Of(parts);
+        if (text.Contains('['))
+            parts = Workbook.WithPaths(parts);
         return sign + FormulaWriter.Show(parts, at.Row, at.Column, culture ?? Workbook.Culture, null, (style ?? Workbook.ReferenceStyle) == ReferenceStyle.R1C1);
     }
 

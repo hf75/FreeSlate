@@ -25,28 +25,34 @@ readonly struct Criterion
     readonly Culture culture;
     readonly Calculator calc;
 
-    Criterion(Test test, Kind kind, double number, string? text, Calculator calc)
+    /// <summary>By the rules of Lotus 1-2-3: a number, "=7" too, asks for no text that reads as it, and "&lt;>x" for texts alone.</summary>
+    readonly bool lotus;
+
+    Criterion(Test test, Kind kind, double number, string? text, Calculator calc, bool lotus = false)
     {
-        (this.test, this.kind, this.number, this.text, this.calc) = (test, kind, number, text, calc);
+        (this.test, this.kind, this.number, this.text, this.calc, this.lotus) = (test, kind, number, text, calc, lotus);
         culture = calc.Culture;
-        wildcards = text != null && Wildcards.Has(text) ? new Wildcards(text) : null;
+        // A tilde is a sign like any other to Lotus.
+        wildcards = text != null && Wildcards.Has(text) ? new Wildcards(lotus ? text.Replace("~", "~~", StringComparison.Ordinal) : text) : null;
     }
 
-    public static Criterion Of(in Value criterion, Calculator calc)
+    public static Criterion Of(in Value criterion, Calculator calc, bool lotus = false)
     {
+        if (lotus && criterion.IsText && Lotus(criterion.Text, calc) is { } asked)
+            return asked;
         switch (criterion.Kind)
         {
             case Kind.Number:
-                return new Criterion(Test.Equal, Kind.Number, criterion.Number, null, calc);
+                return new Criterion(Test.Equal, Kind.Number, criterion.Number, null, calc, lotus);
             case Kind.Logical:
-                return new Criterion(Test.Equal, Kind.Logical, criterion.Number, null, calc);
+                return new Criterion(Test.Equal, Kind.Logical, criterion.Number, null, calc, lotus);
             case Kind.Error:
-                return new Criterion(Test.Equal, Kind.Error, criterion.Number, null, calc);
+                return new Criterion(Test.Equal, Kind.Error, criterion.Number, null, calc, lotus);
             case Kind.Text:
                 break;
             default:
                 // An empty cell as a criterion is a zero.
-                return new Criterion(Test.Equal, Kind.Number, 0, null, calc);
+                return new Criterion(Test.Equal, Kind.Number, 0, null, calc, lotus);
         }
         var written = criterion.Text;
         var (test, length) = written switch
@@ -63,14 +69,14 @@ readonly struct Criterion
         if (operand.Length == 0)
         {
             // "=" alone asks for empty cells, "<>" alone for cells that hold something; an empty text for cells empty or holding one.
-            return new Criterion(test, length == 0 ? Kind.Text : Kind.Empty, 0, "", calc);
+            return new Criterion(test, length == 0 ? Kind.Text : Kind.Empty, 0, "", calc, lotus);
         }
         if (calc.TryNumber(operand, out var number))
-            return new Criterion(test, Kind.Number, number, operand, calc);
+            return new Criterion(test, Kind.Number, number, operand, calc, lotus);
         if (calc.Culture.IsTrue(operand))
-            return new Criterion(test, Kind.Logical, 1, null, calc);
+            return new Criterion(test, Kind.Logical, 1, null, calc, lotus);
         if (calc.Culture.IsFalse(operand))
-            return new Criterion(test, Kind.Logical, 0, null, calc);
+            return new Criterion(test, Kind.Logical, 0, null, calc, lotus);
         if (operand[0] == '#')
         {
             // An error value by its name in the workbook's language. The older errors compare by their numbers. The
@@ -78,11 +84,30 @@ readonly struct Criterion
             // is such a name in English wherever it is written; the culture's own names for #CALC! and #UNKNOWN! are
             // texts like any other (measured in German: "#KALK!" counts the cells that hold this text).
             if (operand.Equals("#CALC!", StringComparison.OrdinalIgnoreCase) || operand.Equals("#PYTHON!", StringComparison.OrdinalIgnoreCase))
-                return new Criterion(test, Kind.Lambda, 0, null, calc);
+                return new Criterion(test, Kind.Lambda, 0, null, calc, lotus);
             if (calc.Culture.TryParseError(operand, out var error) && error is not (CellError.Calculation or CellError.Unknown))
-                return new Criterion(test, error <= CellError.GettingData ? Kind.Error : Kind.Lambda, (double)error, null, calc);
+                return new Criterion(test, error <= CellError.GettingData ? Kind.Error : Kind.Lambda, (double)error, null, calc, lotus);
         }
-        return new Criterion(test, Kind.Text, 0, operand, calc);
+        return new Criterion(test, Kind.Text, 0, operand, calc, lotus);
+    }
+
+    /// <summary>
+    /// What a text asks for by the rules of Lotus 1-2-3, where they differ (measured): without a sign in front it is a text,
+    /// whatever it reads as ("7" takes the text "7" and no number); a tilde in front asks for the texts that are others ("~a*"
+    /// takes "b"), and so does "&lt;>" before anything ("&lt;>7" takes every text but "7", and no number); "~" alone asks for
+    /// the texts that are not empty.
+    /// </summary>
+    static Criterion? Lotus(string written, Calculator calc)
+    {
+        if (written.Length == 0)
+            return null;
+        if (written[0] == '~')
+            return new Criterion(Test.NotEqual, Kind.Text, 0, written[1..], calc, lotus: true);
+        if (written.StartsWith("<>", StringComparison.Ordinal))
+            return written.Length == 2 ? null : new Criterion(Test.NotEqual, Kind.Text, 0, written[2..], calc, lotus: true);
+        if (written[0] is not ('=' or '<' or '>'))
+            return new Criterion(Test.Equal, Kind.Text, 0, written, calc, lotus: true);
+        return null;
     }
 
     /// <summary>Whether the criterion counts empty cells too.</summary>
@@ -110,7 +135,7 @@ readonly struct Criterion
                         Kind.Number => true,
                         // A text that reads as the number is equal to it, and still counts as unequal to it:
                         // "=23" takes the text "23", and so does "<>23".
-                        Kind.Text when test == Test.Equal => calc.TryNumber(cell.Text, out var read) && read == number ? null : false,
+                        Kind.Text when test == Test.Equal && !lotus => calc.TryNumber(cell.Text, out var read) && read == number ? null : false,
                         _ => false,
                     };
                     if (order == null)
@@ -161,6 +186,8 @@ readonly struct Criterion
                 }
             default:
                 {
+                    if (lotus && test == Test.NotEqual && (cell.Kind != Kind.Text || text!.Length == 0))
+                        return cell.IsText && cell.Text.Length > 0;
                     if (text!.Length == 0)
                         return cell.IsEmpty || cell.IsText && cell.Text.Length == 0;
                     if (cell.Kind != Kind.Text)
@@ -284,7 +311,7 @@ static partial class Functions
             if (ranges[i].Rows != ranges[0].Rows || ranges[i].Columns != ranges[0].Columns)
                 return Value.BadValue;
             var criterion = e.One(a[criteria + 2 * i + 1]);
-            tests[i] = Criterion.Of(criterion, e.Calc);
+            tests[i] = Criterion.Of(criterion, e.Calc, e.Lotus);
         }
         var (rows, columns) = (ranges[0].Rows, ranges[0].Columns);
         Block data = default;

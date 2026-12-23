@@ -104,6 +104,37 @@ sealed class ReferenceStyleSteps : SmallSteps
         Is("an address with its sheet", "Two!R3C2", book.Sheets[1].Address(RangeRef.Parse("B3"), style: ReferenceStyle.R1C1, external: true)[^8..]);
         Is("a formula converted", "=SUM(R1C1,RC[-1])", sheet.ConvertFormula("=SUM($A$1,B1)", ReferenceStyle.A1, ReferenceStyle.R1C1, CellRef.Parse("C1")));
         NamesOfSheets();
+        OfAnotherWorkbook();
+    }
+
+    /// <summary>Formulas with cells and names of another workbook, which the file has by a number and everything shown by its path.</summary>
+    void OfAnotherWorkbook()
+    {
+        using var rates = Workbook.Create("Data");
+        rates.Sheets[0]["B2"] = 11;
+        rates.Sheets[0]["B3"] = 21;
+        rates.Names.Set("Rate", "=Data!$B$2");
+        using var book = Workbook.Create("One");
+        book.Culture = Culture.DeDE;
+        book.ReferenceStyle = ReferenceStyle.R1C1;
+        book.LinkOpener = _ => rates;
+        var sheet = book.Sheets[0];
+        sheet["A1"] = 2;
+        sheet.Enter("B2", "=[Rates.xlsx]Data!Z(1)S*INDEX([Rates.xlsx]Data!Z1S1:Z3S3;2;Z(-1)S(-1))+Rates.xlsx!Rate");
+        book.Recalculate();
+        Is("another workbook in the file", "=[1]Data!B3*INDEX([1]Data!$A$1:$C$3,2,A1)+[1]!Rate", sheet.Formula("B2"));
+        Is("its values", 242d, sheet["B2"].Number);
+        var steps = sheet.EvaluateSteps("B2");
+        Is("no way into its cells", null, steps.StepIn());
+        var parts = new List<string>();
+        for (; !steps.IsDone; steps.Evaluate())
+            parts.Add(steps.Part);
+        Is("steps through it", "[Rates.xlsx]Data!Z(1)S | Z(-1)S(-1) | INDEX([Rates.xlsx]Data!Z1S1:Z3S3;2;2) | [Rates.xlsx]Data!Z2S2 | 21*11 | Rates.xlsx!Rate | 231+11", string.Join(" | ", parts));
+        var far = book.Names.SetLocal("Far", "=[Rates.xlsx]Data!Z(1)S(1)", sheet, CellRef.Parse("B2"));
+        Is("a name in the file", "=[1]Data!B2", far.Formula);
+        Is("a name as it is shown", "=[Rates.xlsx]Data!Z(1)S(1)", far.RefersToLocal(CellRef.Parse("F40")));
+        Is("a formula as it is shown", "=[Rates.xlsx]Data!Z(1)S", sheet.FormulaToLocal("=[1]Data!B3", CellRef.Parse("B2")));
+        Is("one link for all of them", 1, book.LinkSources.Count);
     }
 
     /// <summary>Sheets whose names begin with a digit or read as something else (questions/r1c1/sheets.tsv has them all), and names that are words of English in German.</summary>
