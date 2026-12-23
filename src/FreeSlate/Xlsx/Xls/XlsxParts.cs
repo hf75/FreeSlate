@@ -52,7 +52,7 @@ sealed partial class XlsxParts
         var number = 0;
         for (var i = 0; i < book.SupBooks.Count; i++)
         {
-            if (book.SupBooks[i].Kind == 0 && !IsDde(book.SupBooks[i]))
+            if (book.SupBooks[i].Kind == 0)
                 externalNumbers[i] = ++number;
         }
         decoder = new FormulaDecoder(book, i => externalNumbers.TryGetValue(i, out var n) ? n : 0);
@@ -78,17 +78,19 @@ sealed partial class XlsxParts
         return tabs.Length > 0 && tabs[active] < 0 ? Array.FindIndex(tabs, t => t >= 0) : active;
     }
 
-    static bool IsDde(XlsSupBook supBook) => supBook.Sheets.Count == 0 && supBook.Names.Count > 0 && supBook.Names.All(n => n.IsDde || n.IsOle);
-
     static string A1(int row, int column) => new CellRef(row, column).ToString();
 
     /// <summary>The package of a workbook read from a BIFF file, as the bytes of a zip archive.</summary>
     public static byte[] Write(XlsBook book)
     {
         using var buffer = new MemoryStream();
+        XlsxParts parts;
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
-            new XlsxParts(book, zip).Write();
-        return buffer.ToArray();
+        {
+            parts = new XlsxParts(book, zip);
+            parts.Write();
+        }
+        return LaterParts.Add(book, parts, buffer.ToArray());
     }
 
     void Entry(string name, byte[] content)
@@ -370,6 +372,8 @@ sealed partial class XlsxParts
         {
             markup.Raw("<si>");
             RichText(markup, text.Text, text.Runs);
+            if (text.Phonetic != null)
+                Phonetic(markup, text);
             markup.Raw("</si>");
         }
         markup.Raw("</sst>");
@@ -496,21 +500,20 @@ sealed partial class XlsxParts
 
     /// <summary>
     /// The path of an external workbook from the encoded form of a SUPBOOK record ([MS-XLS] 2.5.277 VirtPath): a
-    /// drive, the same drive, folders down and up, given by characters below a blank. The first \u0001 says only that the
-    /// path is written so: without another sign behind it the file lies beside the workbook.
+    /// drive, the same drive, folders down and up, given by characters below a blank. As Excel has it in a package:
+    /// file:/// before drives and servers, folders of others parted by /, blanks as %20.
     /// </summary>
-    static string ExternalPath(string encoded)
+    internal static string ExternalPath(string encoded)
     {
         if (encoded.Length == 0)
             return encoded;
+        // The first \u0001 says only that the path is encoded. How it begins says one more character below a blank; without one
+        // it begins beside the workbook (measured: \u0001refs\u0003airport.xls is refs/airport.xls there).
+        var said = encoded.Length > 1 && encoded[0] == '\u0001';
+        if (said)
+            encoded = encoded[1..];
         var path = new StringBuilder();
         var at = 0;
-        if (encoded[0] == '\u0001')
-        {
-            if (encoded.Length == 1)
-                return "";
-            encoded = encoded[1..];
-        }
         if (encoded[0] == '\u0001')
         {
             at = 1;
@@ -553,8 +556,16 @@ sealed partial class XlsxParts
                     break;
             }
         }
-        var text = path.ToString();
-        return text.Contains("://", StringComparison.Ordinal) ? text : text.Length > 2 && text[1] == ':' ? "file:///" + text : text;
+        return said ? Address(path.ToString()) : path.ToString();
+    }
+
+    /// <summary>A path of the system as the address of a file, as packages have it: file:/// before drives and servers, some characters by their numbers.</summary>
+    internal static string Address(string text)
+    {
+        if (text.Contains("://", StringComparison.Ordinal))
+            return text.Replace('\\', '/').Replace(" ", "%20");
+        text = text.Replace("%", "%25").Replace(" ", "%20").Replace("#", "%23");
+        return text.Length > 2 && text[1] == ':' || text.StartsWith(@"\\", StringComparison.Ordinal) ? "file:///" + text : text.Replace('\\', '/');
     }
 
     // ------------------------------------------------------------------------------------------------------------

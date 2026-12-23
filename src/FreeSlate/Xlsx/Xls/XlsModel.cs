@@ -37,6 +37,9 @@ sealed class XlsXf
 {
     public int Font, Format;
     public bool Locked, Hidden, Style, Prefix;
+
+    /// <summary>Whether its cells hold a button of a pivot table.</summary>
+    public bool Button;
     public int Parent;
     public int Horizontal, Vertical, Rotation, Indent, ReadingOrder;
     public bool Wrap, JustifyLast, Shrink;
@@ -244,6 +247,9 @@ sealed class XlsRule
     public Dictionary<int, XlsColor>? DxfColors;
     public XlsGradient? DxfGradient;
 
+    /// <summary>Which font of the theme the format's font is: 1 that of headings, 2 that of the text.</summary>
+    public int DxfScheme;
+
     /// <summary>The priority the file gives, 0 where it gives none.</summary>
     public int Priority;
     public bool StopIfTrue;
@@ -415,6 +421,10 @@ sealed class XlsSheet
 /// <summary>A workbook as its BIFF records give it.</summary>
 sealed class XlsBook
 {
+    /// <summary>The stream the workbook was read from, decrypted, and the file it stands in, of files of Excel 97 and later: what is not kept here is read from them later (see LaterParts).</summary>
+    public byte[]? Records;
+    public Opc.CompoundStorage? File;
+
     /// <summary>The version of the records: 0x0600 for BIFF8 (Excel 97 and later), 0x0500 for BIFF5 (Excel 5.0 and 95), 0x0400, 0x0300 and 0x0200 for those of Excel 4, 3 and 2.</summary>
     public int Version = 0x0600;
     public int CodePage = 1200;

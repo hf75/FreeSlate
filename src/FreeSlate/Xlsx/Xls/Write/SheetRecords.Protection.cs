@@ -67,17 +67,22 @@ sealed partial class BookWriter
             Output.BeginFuture(Rt.FeatHdr).U16(ErrorFeature).U8(1).U32(0).End();
             foreach (var (cells, kinds) in errors)
             {
-                Feature(ErrorFeature, 4, cells);
-                Output.I32(kinds).End();
+                foreach (var some in cells.Chunk(MostRanges))
+                {
+                    Feature(ErrorFeature, 4, some);
+                    Output.I32(kinds).End();
+                }
             }
         }
 
-        /// <summary>Begins the record of a shared feature of cells; a record holds no more ranges than fit into it beside what it says of them.</summary>
-        void Feature(int kind, int size, List<RangeRef> cells)
+        /// <summary>So many ranges fit into a record beside what it says of them.</summary>
+        const int MostRanges = 900;
+
+        /// <summary>Begins the record of a shared feature of cells.</summary>
+        void Feature(int kind, int size, IReadOnlyList<RangeRef> cells)
         {
-            const int Most = 900;
-            Output.BeginFuture(Rt.Feat, Rt.ContinueFrt).U16(kind).U8(0).U32(0).U16(Math.Min(Most, cells.Count)).I32(size).U16(0);
-            foreach (var range in cells.Take(Most))
+            Output.BeginFuture(Rt.Feat, Rt.ContinueFrt).U16(kind).U8(0).U32(0).U16(Math.Min(MostRanges, cells.Count)).I32(size).U16(0);
+            foreach (var range in cells.Take(MostRanges))
                 Ref8(range);
         }
 
