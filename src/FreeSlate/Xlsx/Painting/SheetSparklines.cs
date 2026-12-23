@@ -24,9 +24,25 @@ sealed class SheetSparklines
     /// <summary>Where an end of the value axis lies: at the sparkline's own value, at its group's, or where the group says.</summary>
     public enum AxisKind { Individual, Group, Custom }
 
+    /// <summary>
+    /// What a sparkline shows: a number for each of its cells or null for none, and on a date axis the slots they stand in,
+    /// of so many, from left to right; Slots is null where every value has its own.
+    /// </summary>
+    public sealed record Plot(double?[] Values, long[]? Slots, long Count)
+    {
+        /// <summary>The slot of a value.</summary>
+        public long Slot(int k) => Slots != null ? Slots[k] : k;
+    }
+
     /// <summary>A sparkline group: what its sparklines are and show, and in which colors.</summary>
     public sealed class Group
     {
+        /// <summary>The cells of the dates its values stand at, one for each; null where they stand one after the other.</summary>
+        public (Worksheet Sheet, RangeRef Range)? Dates;
+
+        /// <summary>Those dates, read once; null for a cell without a number.</summary>
+        public double?[]? Days;
+
         public Kind Type;
         public double LineWeight = 0.75;
         public bool Markers, High, Low, First, Last, Negative, Axis, ShowHidden, RightToLeft;
@@ -65,9 +81,11 @@ sealed class SheetSparklines
                 foreach (var groupElement in element.DescendantsAndSelf(X14 + "sparklineGroup"))
                 {
                     var group = ReadGroup(groupElement);
+                    if ((string?)groupElement.Attribute("dateAxis") is "1" or "true" && Source(sheet, groupElement.Element(Xm + "f")?.Value) is ({ } from, { } at))
+                        group.Dates = (from, at);
                     foreach (var item in groupElement.Elements(X14 + "sparklines").Elements(X14 + "sparkline"))
                     {
-                        if (item.Element(Xm + "sqref")?.Value.Trim() is not { } at || !RangeRef.TryParse(at, out var cell))
+                        if (item.Element(Xm + "sqref")?.Value.Trim() is not { } place || !RangeRef.TryParse(place, out var cell))
                             continue;
                         var (source, range) = Source(sheet, item.Element(Xm + "f")?.Value);
                         var line = new Sparkline(group, source, range);
@@ -160,16 +178,9 @@ sealed class SheetSparklines
         return sheet != null && RangeRef.TryParse(text, out var range) ? (sheet, range) : (null, null);
     }
 
-    /// <summary>
-    /// A sparkline's values, one for each of its cells, the first first (the last first from right to left): a number, null
-    /// for an empty cell (zero where such cells show zero), and NaN for #N/A, a place without a value that a line passes
-    /// whatever empty cells show. All else counts as in a chart: TRUE and a check box with a tick 1, texts, FALSE, other
-    /// errors, entities, links and pictures zero (v-sparks). Cells of hidden rows and columns are left out unless the group shows them.
-    /// </summary>
-    public double?[] Values(Sparkline line)
+    /// <summary>What the cells of a range hold for a group, one after the other. Those of hidden rows and columns are left out unless the group shows them.</summary>
+    static List<double?> Read(Group group, Worksheet sheet, RangeRef range, Func<CellValue, double?> number)
     {
-        if (line.Source is not { } sheet || line.Range is not { } range)
-            return [];
         // A reference to whole rows or columns reads as far as the sheet has cells.
         if ((long)(range.LastRow - range.Row + 1) * (range.LastColumn - range.Column + 1) > 1 << 16)
         {
@@ -177,7 +188,6 @@ sealed class SheetSparklines
                 return [];
             range = used;
         }
-        var group = line.Group;
         var values = new List<double?>();
         for (var row = range.Row; row <= range.LastRow; row++)
         {
@@ -187,20 +197,71 @@ sealed class SheetSparklines
             {
                 if (!group.ShowHidden && sheet.ColumnPixels(column) == 0)
                     continue;
-                var value = sheet[row, column];
-                values.Add(value.Kind switch
-                {
-                    ValueKind.Number => value.Number,
-                    ValueKind.Empty => group.Blanks == Blanks.Zero ? 0 : null,
-                    ValueKind.Logical => value.Logical ? 1 : 0,
-                    ValueKind.Error when value.Error == CellError.NotAvailable => double.NaN,
-                    _ => 0,
-                });
+                values.Add(number(sheet[row, column]));
             }
         }
+        return values;
+    }
+
+    /// <summary>
+    /// What a sparkline shows, from left to right: a number, null for an empty cell (zero where such cells show zero), and NaN
+    /// for #N/A, a place without a value that a line passes whatever empty cells show. All else counts as in a chart: TRUE and
+    /// a check box with a tick 1, texts, FALSE, other errors, entities, links and pictures zero (v-sparks). On a date axis a value stands at the day of its date, whatever
+    /// the order of the cells; those without a number for a date are left out, those of one day stand over each other in
+    /// the order of their cells. The axis counts the days from the first date to the last; where no two dates lie less
+    /// than four weeks apart it counts months, and years where no two lie less than one apart, as the axis of a chart does.
+    /// </summary>
+    public Plot Values(Sparkline line)
+    {
+        if (line.Source is not { } sheet || line.Range is not { } range)
+            return new Plot([], null, 0);
+        var group = line.Group;
+        var values = Read(group, sheet, range, value => value.Kind switch
+        {
+            ValueKind.Number => value.Number,
+            ValueKind.Empty => group.Blanks == Blanks.Zero ? 0 : null,
+            ValueKind.Logical => value.Logical ? 1 : 0,
+            ValueKind.Error when value.Error == CellError.NotAvailable => double.NaN,
+            _ => 0,
+        });
+        if (group.Dates is not var (from, at))
+        {
+            if (group.RightToLeft)
+                values.Reverse();
+            return new Plot([.. values], null, values.Count);
+        }
+        var dates = group.Days ??= [.. Read(group, from, at, value => value.Kind == ValueKind.Number ? value.Number : null)];
+        var dated = new List<(double Day, double? Value)>();
+        for (var k = 0; k < Math.Min(values.Count, dates.Length); k++)
+        {
+            if (dates[k] is { } date && Math.Abs(date) < 1e9)
+                dated.Add((Math.Floor(date), values[k]));
+        }
+        if (dated.Count == 0)
+            return new Plot([], null, 0);
+        dated = [.. dated.OrderBy(d => d.Day)];
+        var (first, last, step) = (dated[0].Day, dated[^1].Day, double.PositiveInfinity);
+        for (var k = 1; k < dated.Count; k++)
+        {
+            if (dated[k].Day > dated[k - 1].Day)
+                step = Math.Min(step, dated[k].Day - dated[k - 1].Day);
+        }
+        long Unit(double day)
+        {
+            if (step is < 28 or double.PositiveInfinity || first < 0 || last > 2958465)
+                return (long)day;
+            var date = DateSerial.ToDate((int)day, from.Workbook.Date1904);
+            return step < 365 ? date.Year * 12L + date.Month : date.Year;
+        }
+        var slots = dated.ConvertAll(d => Unit(d.Day) - Unit(first));
+        var count = slots[^1] + 1;
         if (group.RightToLeft)
-            values.Reverse();
-        return [.. values];
+        {
+            dated.Reverse();
+            slots.Reverse();
+            slots = slots.ConvertAll(s => count - 1 - s);
+        }
+        return new Plot([.. dated.Select(d => d.Value)], [.. slots], count);
     }
 
     /// <summary>The ends of a sparkline's value axis: its own lowest and highest values, its group's, or those the group sets.</summary>
@@ -212,7 +273,7 @@ sealed class SheetSparklines
         {
             foreach (var other in group.Lines)
             {
-                if (Extent(Values(other)) is not { } extent)
+                if (Extent(Values(other).Values) is not { } extent)
                     continue;
                 group.Extent = group.Extent is { } known ? (Math.Min(known.Low, extent.Low), Math.Max(known.High, extent.High)) : extent;
             }

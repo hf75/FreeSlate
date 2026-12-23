@@ -83,7 +83,11 @@ sealed class SheetPrint : SheetDevice
         }
         var ranges = Ranges();
         if (ranges.Count == 0)
+        {
+            Scale = Settings.FitToPage ? 100 : Settings.Scale;
+            NotePages.Add(this);
             return;
+        }
         lastRow = ranges.Max(r => r.LastRow);
         if (Settings.FitToPage && (Settings.FitWidth > 0 || Settings.FitHeight > 0))
             Scale = Fit(ranges);
@@ -95,6 +99,7 @@ sealed class SheetPrint : SheetDevice
             while (Pages.Count > 1 && !Shows(Pages[^1]))
                 Pages.RemoveAt(Pages.Count - 1);
         }
+        NotePages.Add(this);
     }
 
     SheetPrint(Worksheet sheet, LiveNesting nesting)
@@ -108,6 +113,10 @@ sealed class SheetPrint : SheetDevice
 
     /// <summary>The printer for cells of a sheet that a picture on a page shows, in their own size; without pages.</summary>
     public static SheetPrint ForPicture(Worksheet sheet, LiveNesting nesting) => new(sheet, nesting);
+
+    /// <summary>The boxes of the notes that print where the sheet shows them: none in a draft, nor in a workbook that shows none.</summary>
+    public IEnumerable<SheetNotes.Box> PrintedBoxes =>
+        Settings.Notes == PrintedNotes.AsDisplayed && !Settings.Draft && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b.Shown) : [];
 
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)
@@ -271,13 +280,13 @@ sealed class SheetPrint : SheetDevice
     }
 
     /// <summary>
-    /// A printed range widened by the objects that print with the sheet and by its sparklines: Excel prints from A1 to
-    /// the cell each object's last corner lies in, also where that corner lies on the cell's edge, and to each cell with
-    /// a sparkline, also on a sheet with nothing else (d-extent, d-sparks).
+    /// A printed range widened by the objects that print with the sheet, the boxes of notes among them, and by its
+    /// sparklines: Excel prints from A1 to the cell each object's last corner lies in, also where that corner lies on the
+    /// cell's edge, and to each cell with a sparkline, also on a sheet with nothing else (d-extent, d-sparks, n-notes).
     /// </summary>
     RangeRef? WithDrawings(RangeRef? range)
     {
-        foreach (var anchor in Drawings?.Anchors ?? [])
+        foreach (var anchor in (Drawings?.Anchors ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)))
         {
             var reach = new RangeRef(0, 0, anchor.ToRow, anchor.ToColumn);
             range = range is { } cells ? cells.Union(reach) : reach;
@@ -343,7 +352,7 @@ sealed class SheetPrint : SheetDevice
     bool Shows(PrintPage page)
     {
         var range = new RangeRef(page.Rows.First, page.Columns.First, page.Rows.Last, page.Columns.Last);
-        if ((Drawings?.Anchors ?? []).Any(a => range.Intersects(new RangeRef(a.Row, a.Column, a.ToRow, a.ToColumn)))
+        if ((Drawings?.Anchors ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)).Any(a => range.Intersects(new RangeRef(a.Row, a.Column, a.ToRow, a.ToColumn)))
             || (Sparklines?.Cells ?? []).Any(c => range.Contains(c.Row, c.Column)) || Sheet.MergedRanges.Any(m => range.Intersects(m)))
             return true;
         var styles = Sheet.Workbook.Styles;
@@ -465,13 +474,15 @@ sealed class SheetPrint : SheetDevice
         return 10;
     }
 
+    /// <summary>The breaks set by hand that count: fitted to so many pages down, a sheet goes on over those of its rows, and over those of its columns fitted to so many across.</summary>
+    public List<int> ByHand(bool rows) => Settings.FitToPage && (rows ? Settings.FitHeight : Settings.FitWidth) > 0 ? [] : rows ? Settings.RowBreaks : Settings.ColumnBreaks;
+
+    /// <summary>The rows or columns that begin a page whatever room the one before has.</summary>
+    List<int> Breaks(bool rows) => rows && Pivots is { Breaks.Count: > 0 } pivots ? [.. ByHand(rows).Union(pivots.Breaks).Order()] : ByHand(rows);
+
     void Paginate(List<RangeRef> ranges, int scale, bool breaks, List<PrintPage> pages)
     {
-        // Fitted to so many pages down, a sheet goes on over the breaks of its rows, and over those of its columns fitted to so many across.
-        List<int> rowBreaks = breaks && !(Settings.FitToPage && Settings.FitHeight > 0) ? Settings.RowBreaks : [];
-        List<int> columnBreaks = breaks && !(Settings.FitToPage && Settings.FitWidth > 0) ? Settings.ColumnBreaks : [];
-        if (breaks && Pivots is { Breaks.Count: > 0 } pivots)
-            rowBreaks = [.. rowBreaks.Union(pivots.Breaks).Order()];
+        List<int> rowBreaks = breaks ? Breaks(rows: true) : [], columnBreaks = breaks ? Breaks(rows: false) : [];
         var width = PageWidth - Left - Right - 8 - HeadingWidthAt(scale);
         var height = PageHeight - Top - Bottom - 8 - HeadingHeightAt(scale);
         for (var area = 0; area < ranges.Count; area++)
@@ -510,9 +521,10 @@ sealed class SheetPrint : SheetDevice
     /// Rows or columns broken into pages: each page takes those that fit into the room, at least one, and ends before a
     /// break set by hand; the titles take room from every page that does not begin among them.
     /// </summary>
-    static List<Span> Split((int First, int Last) span, Func<int, int> size, int room, List<int> breaks, (int First, int Last)? titles)
+    static List<Span> Split((int First, int Last) span, Func<int, int> size, int room, List<int> breaks, (int First, int Last)? titles) => [.. Cut(span, size, room, breaks, titles)];
+
+    static IEnumerable<Span> Cut((int First, int Last) span, Func<int, int> size, int room, List<int> breaks, (int First, int Last)? titles)
     {
-        var pages = new List<Span>();
         var titleSize = 0;
         if (titles is { } t)
         {
@@ -538,12 +550,39 @@ sealed class SheetPrint : SheetDevice
                 used += extent;
                 position++;
             }
-            pages.Add(new Span(start, position - 1, withTitles));
+            yield return new Span(start, position - 1, withTitles);
             if (position == start)
                 position++;
         }
-        return pages;
     }
+
+    /// <summary>The largest whole percentage up to the sheet's own at which rows (or columns) fit on one page, with the titles it repeats; 10 at the least.</summary>
+    public int ScaleFor(bool rows, int first, int last)
+    {
+        Func<int, int> size = rows ? Row100 : Column100;
+        for (var scale = Scale; scale > 10; scale--)
+        {
+            var room = rows ? PageHeight - Top - Bottom - 8 - HeadingHeightAt(scale) : PageWidth - Left - Right - 8 - HeadingWidthAt(scale);
+            if ((rows ? Settings.TitleRows : Settings.TitleColumns) is { } titles && first > titles.Last)
+            {
+                for (var line = titles.First; line <= titles.Last; line++)
+                    room -= PrintMetrics.Scaled(size(line), scale);
+            }
+            for (var line = first; line <= last && room >= 0; line++)
+                room -= PrintMetrics.Scaled(size(line), scale);
+            if (room >= 0)
+                return scale;
+        }
+        return 10;
+    }
+
+    /// <summary>The rows (or columns) of page after page from the sheet's first to its last one, as the page layout shows them: whatever it prints.</summary>
+    public IEnumerable<Span> Strips(bool rows) => rows
+        ? Cut((0, Grid.Rows - 1), r => PrintMetrics.Scaled(Row100(r), Scale), PageHeight - Top - Bottom - 8 - HeadingHeight, Breaks(rows), Settings.TitleRows)
+        : Cut((0, Grid.Columns - 1), c => PrintMetrics.Scaled(Column100(c), Scale), PageWidth - Left - Right - 8 - HeadingWidth, Breaks(rows), Settings.TitleColumns);
+
+    /// <summary>The last row and column that would print without a print area; -1 for a sheet without any.</summary>
+    public (int Row, int Column) LastUsed => WithDrawings(Printed(Sheet) is { } cells ? Overflowed(cells) : null) is { } used ? (used.LastRow, used.LastColumn) : (-1, -1);
 }
 
 /// <summary>A run of rows or of columns on a page, from First to Last; with the print titles before it where it has them.</summary>
@@ -560,6 +599,9 @@ sealed class PrintPage(SheetPrint sheet, int area, Span rows, Span columns)
     public Span Rows { get; } = rows;
 
     public Span Columns { get; } = columns;
+
+    /// <summary>The lines of notes a page after the sheet's cells prints; null for a page of cells.</summary>
+    public List<NotePages.Line>? Notes { get; init; }
 
     /// <summary>The page's number among its sheet's pages, from 1; and the number it prints (&amp;P).</summary>
     public int Index { get; set; }

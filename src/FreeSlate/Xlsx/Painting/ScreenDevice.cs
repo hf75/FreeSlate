@@ -13,7 +13,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// zoom.
 /// </summary>
 /// <param name="like">A device the same sheet was shown on at another zoom: what it has read of the sheet is taken over.</param>
-sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice? like = null) : SheetDevice(sheet, like)
+sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice? like = null) : SheetDevice(sheet, like)
 {
     /// <summary>The size in pixels below which Excel takes Windows' small letters for every font (8 points).</summary>
     const int Small = 11;
@@ -35,7 +35,7 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     public override int ColumnWidth(int column)
     {
         if (!columns.TryGetValue(column, out var width))
-            columns[column] = width = PrintMetrics.Scaled(Pixels(column), Percent);
+            columns[column] = width = PrintMetrics.Scaled(Paper != null ? (int)Math.Round(Paper.Column100(column) * 96 / 600.0) : Pixels(column), Percent);
         return width;
     }
 

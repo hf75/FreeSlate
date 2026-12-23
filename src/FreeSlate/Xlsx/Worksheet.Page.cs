@@ -302,7 +302,7 @@ public sealed partial class Worksheet
     /// pages begin and end, for a view of the page breaks.
     /// </summary>
     public IReadOnlyList<RangeRef> PageRanges(bool ignorePrintAreas = false) =>
-        !HasCells ? [] : [.. new SheetPrint(this, ignorePrintAreas).Pages.Select(p => new RangeRef(p.Rows.First, p.Columns.First, p.Rows.Last, p.Columns.Last))];
+        !HasCells ? [] : [.. new SheetPrint(this, ignorePrintAreas).Pages.Where(p => p.Notes == null).Select(p => new RangeRef(p.Rows.First, p.Columns.First, p.Rows.Last, p.Columns.Last))];
 
     /// <summary>The rows that begin a new page by hand, from 0.</summary>
     public IReadOnlyList<int> RowBreaks => PrintSettings.Read(this).RowBreaks;

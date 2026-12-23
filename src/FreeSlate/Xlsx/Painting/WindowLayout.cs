@@ -1,3 +1,5 @@
+using FreeSlate.Xlsx.Printing;
+
 namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
@@ -155,6 +157,12 @@ sealed class WindowLayout
 
     /// <summary>Whether the panes stand beside each other because the window is split, not because rows or columns are frozen.</summary>
     public required bool Split { get; init; }
+
+    /// <summary>The pages where the window shows the page layout: Rows and Columns are then those of each page.</summary>
+    public PageLayout? Pages { get; init; }
+
+    /// <summary>The pages of the sheet where the window shows its page breaks.</summary>
+    public PageBreaks? Breaks => View.Mode == SheetViewMode.PageBreaks ? Device.Breaks : null;
 
     public int CellsLeft => Left + HeadingWidth;
     public int CellsTop => Top + HeadingHeight;
