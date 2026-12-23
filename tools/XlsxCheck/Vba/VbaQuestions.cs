@@ -52,7 +52,7 @@ public sealed partial class VbaQuestions
             modules.Add(("Helpers", File.ReadAllText(System.IO.Path.Combine(Folder, "_helpers.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
         return new VbaQuestions
         {
-            Path = path, Modules = modules, Functions = functions,
+            Path = path, Modules = modules, Functions = functions, AsksCompiler = text.StartsWith("' Compiled one by one", StringComparison.Ordinal),
             Hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16],
         };
 
@@ -73,6 +73,11 @@ public sealed partial class VbaQuestions
 
     [GeneratedRegex(@"^(?:Public )?(?:Static )?Function (\w+)\(\)", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
     private static partial Regex Question();
+
+    /// <summary>
+    /// Whether the questions are which programs compile (the file begins with "' Compiled one by one"): each module is asked in a workbook of its own.
+    /// </summary>
+    public required bool AsksCompiler { get; init; }
 
     /// <summary>Excel's answers as kept, by function; null where the file has none or was changed since.</summary>
     public Dictionary<string, string[]>? Answers(bool current = true)
@@ -159,15 +164,36 @@ public sealed class VbaAskCommand : ICheckCommand
         try
         {
             var excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
+            var taken = clock.Elapsed;
             foreach (var file in files)
             {
                 var from = clock.Elapsed;
-                var answers = MacroSession.Run(excel, folder, [.. file.Modules], [.. file.Functions.Select(f => f.Module + "." + f.Function)]);
+                List<string> answers;
+                if (file.AsksCompiler)
+                {
+                    answers = [];
+                    foreach (var (module, function) in file.Functions)
+                    {
+                        answers.AddRange(MacroSession.Run(excel, folder, [.. file.Modules.Where(m => m.Name == module || m.Name == "Helpers")], [module + "." + function]));
+                        if (!excel.Broken)
+                            continue;
+                        // Others wait for Excel too: nobody has it for longer than some minutes.
+                        if ((clock.Elapsed - taken).TotalSeconds > 150)
+                        {
+                            turn.Release();
+                            Thread.Sleep(2000);
+                            turn.WaitOne();
+                            taken = clock.Elapsed;
+                        }
+                        excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
+                    }
+                }
+                else
+                    answers = MacroSession.Run(excel, folder, [.. file.Modules], [.. file.Functions.Select(f => f.Module + "." + f.Function)]);
                 if (excel.Broken)
                 {
                     // One program that hangs takes its Excel with it: the next file gets another.
                     Console.WriteLine($"{file.Name}: Excel stopped answering at {file.Functions[Math.Max(0, answers.Count - 1)].Function}: {answers.LastOrDefault()}");
-                    excel.Dispose();
                     excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
                     continue;
                 }

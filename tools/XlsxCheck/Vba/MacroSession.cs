@@ -15,8 +15,8 @@ public static class MacroSession
     const int AllowMacros = 1, NoMacros = 3;
 
     /// <summary>
-    /// Runs functions of the modules, which take nothing, and gives what each returns. One that does not compile or ends in
-    /// an error gives "failed: " with what Excel's dialog says; the rest of the module then runs no more, as in Excel.
+    /// Runs functions of the modules, which take nothing, and gives what each returns. One that ends in an error gives "failed: " with what
+    /// Excel's dialog says; one that does not compile too, and ends the session (<see cref="ExcelSession.Broken"/>).
     /// </summary>
     public static List<string> Run(ExcelSession excel, string folder, (string Name, string Source)[] modules, IReadOnlyList<string> functions)
     {
@@ -29,25 +29,23 @@ public static class MacroSession
         object? book = null;
         var said = "";
         // What waits for a click is read and clicked away meanwhile: the call that shows it does not return before. A program that does not
-        // compile leaves the editor standing in it: that ends when its window is closed, about which Excel asks once more.
-        var (looking, stands) = (new Lock(), 0);
+        // compile leaves the editor standing in it, from where only a user gets it out: that Excel is ended.
+        var looking = new Lock();
         using var watch = new Timer(_ =>
         {
             if (!looking.TryEnter())
                 return;
             try
             {
-                var dialogs = OwnDesktop.Dialogs(process);
-                foreach (var (text, close) in dialogs)
+                foreach (var (text, close) in OwnDesktop.Dialogs(process))
                 {
                     if (said.Length == 0)
                         said = text;
-                    close();
+                    if (IsCompileError(text))
+                        excel.End();
+                    else
+                        close();
                 }
-                if (dialogs.Count > 0)
-                    stands = 1;
-                else if (stands > 0 && said.Length > 0 && ++stands > 3)
-                    OwnDesktop.CloseEditor(process);
             }
             finally
             {
@@ -62,7 +60,7 @@ public static class MacroSession
             var answers = new List<string>();
             foreach (var function in functions)
             {
-                (said, stands) = ("", 0);
+                said = "";
                 try
                 {
                     var answer = excel.Step(() => Convert.ToString((object?)app.Run($"'{name}'!{function}"), System.Globalization.CultureInfo.InvariantCulture) ?? "");
@@ -88,6 +86,8 @@ public static class MacroSession
             File.Delete(path);
         }
     }
+
+    static bool IsCompileError(string text) => text.StartsWith("Fehler beim Kompilieren", StringComparison.Ordinal) || text.StartsWith("Compile error", StringComparison.Ordinal);
 
     [DllImport("user32.dll")]
     static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
