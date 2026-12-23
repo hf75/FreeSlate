@@ -20,7 +20,7 @@ static class ModelFacts
         var facts = new List<string>();
         foreach (var table in model.Tables)
         {
-            facts.Add(Table(table.Name, table.Rows, table.Hidden, table.Description, table.DateColumn?.Name));
+            facts.Add(Table(table.Name, table.Rows, table.Hidden, table.Description, table.DateColumn?.Name, table.Formula));
             foreach (var column in table.Columns)
                 facts.Add(Column(table.Name, column.Name, column.Type, column.Format, column.Hidden, column.Category, column.SortBy?.Name, column.Description, column.Formula));
             foreach (var measure in table.Measures)
@@ -53,7 +53,8 @@ static class ModelFacts
         return facts;
     }
 
-    public static string Table(string name, int rows, bool hidden, string description, string? dates) => $"table {name}: {rows.ToString(Plain)} rows" + Rest(("hidden", hidden ? "" : null), ("dates", dates), ("about", Some(description)));
+    public static string Table(string name, int rows, bool hidden, string description, string? dates, string? formula = null) =>
+        $"table {name}: {rows.ToString(Plain)} rows" + Rest(("hidden", hidden ? "" : null), ("dates", dates), ("about", Some(description)), ("=", formula));
 
     public static string Column(string table, string name, ModelType type, string format, bool hidden, string category, string? sortBy, string description, string? formula) =>
         $"column {table}[{name}]: {type}" + Rest(("format", Some(format)), ("hidden", hidden ? "" : null), ("category", Some(category)), ("sorted by", sortBy), ("about", Some(description)), ("=", formula));

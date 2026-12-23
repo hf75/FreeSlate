@@ -1,0 +1,63 @@
+# 0e8711330a862cba Excel 16.0.20625
+table A: 1 rows
+column A[Key]: WholeNumber
+column A[Other]: WholeNumber
+table Model: 1 rows
+column Model[Key]: WholeNumber
+column Model[Other]: WholeNumber
+measure Model[Model]; = 1
+measure Model[Values]; = 2
+measure Model[Measures]; = 3
+measure Model[KPIs]; = 4
+measure Model[Name]; = 5
+measure Model[Key9]; = 6
+table KPIs: 1 rows
+column KPIs[Key]: WholeNumber
+column KPIs[Other]: WholeNumber
+table Values: 1 rows
+column Values[Key]: WholeNumber
+column Values[Other]: WholeNumber
+table Name: 1 rows
+column Name[Key]: WholeNumber
+column Name[Other]: WholeNumber
+table All: 1 rows
+column All[Key]: WholeNumber
+column All[Other]: WholeNumber
+table RowNumber: 1 rows
+column RowNumber[Key]: WholeNumber
+column RowNumber[Other]: WholeNumber
+table System: 1 rows
+column System[Key]: WholeNumber
+column System[Other]: WholeNumber
+values A[Key]: af63ad49fd1cf6cb
+values A[Other]: af63af49fd1cda71
+values A: 74fca856a75676b9
+row A: 0 | 2
+values Model[Key]: af63ac49fd1cf898
+values Model[Other]: af63af49fd1cda71
+values Model: 3caddf5547a93b27
+row Model: 1 | 2
+values KPIs[Key]: af63af49fd1cda71
+values KPIs[Other]: af63af49fd1cda71
+values KPIs: e278565e99b23f7b
+row KPIs: 2 | 2
+values Values[Key]: af63ae49fd1cec06
+values Values[Other]: af63af49fd1cda71
+values Values: 43de5d568584ac9c
+row Values: 3 | 2
+values Name[Key]: af63a949fd1cdf87
+values Name[Other]: af63af49fd1cda71
+values Name: 719c5457337528e0
+row Name: 4 | 2
+values All[Key]: af63a849fd1cd654
+values All[Other]: af63af49fd1cda71
+values All: 67c77b57812ecd23
+row All: 5 | 2
+values RowNumber[Key]: af63ab49fd1cc32d
+values RowNumber[Other]: af63af49fd1cda71
+values RowNumber: 830a32511ae35073
+row RowNumber: 6 | 2
+values System[Key]: af63aa49fd1cc5f2
+values System[Other]: af63af49fd1cda71
+values System: 6f8ac957c1ae8759
+row System: 7 | 2
