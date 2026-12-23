@@ -25,16 +25,10 @@ public sealed partial class Worksheet
     {
         Load();
         var found = new List<(int Row, int Column, string Text)>();
-        if (UsedRange?.Intersect(range) is { } area)
+        foreach (var (r, c) in Held([Checked(range)]))
         {
-            for (var r = area.Row; r <= area.LastRow; r++)
-            {
-                for (var c = area.Column; c <= area.LastColumn; c++)
-                {
-                    if (this[r, c].Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } rich && !HasFormula(r, c))
-                        found.Add((r, c, RichShown.Text(rich, Workbook.Culture, Workbook.Date1904)));
-                }
-            }
+            if (this[r, c].Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } rich && !HasFormula(r, c))
+                found.Add((r, c, RichShown.Text(rich, Workbook.Culture, Workbook.Date1904)));
         }
         if (found.Count == 0)
             throw new InvalidOperationException("The range holds no entity to make a text of.");

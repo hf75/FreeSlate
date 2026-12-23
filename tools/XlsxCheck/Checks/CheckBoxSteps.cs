@@ -50,6 +50,7 @@ sealed class CheckBoxSteps : SmallSteps
         Made();
         Toggled();
         Deleted();
+        Whole();
         Guarded();
         Inserted();
         Carried();
@@ -112,6 +113,30 @@ sealed class CheckBoxSteps : SmallSteps
         sheet.AddCheckBoxes("H1:H2");
         book.History.Undo();
         Is("boxes undone", "[F] [5] [x] [F]|- -", State(sheet, "A1:A4") + "|" + State(sheet, "H1:H2"));
+    }
+
+    /// <summary>A whole sheet selected: only what is on it takes time.</summary>
+    void Whole()
+    {
+        var (_, sheet) = New("A1=TRUE", "C3=5", "F1048576=x");
+        var all = RangeRef.Parse("A1:XFD1048576");
+        sheet.AddCheckBoxes("A1:B2");
+        Is("the whole sheet unticked", true, sheet.Toggle(all));
+        Is("only boxes", "[F] [F] - [F] [F] - - - 5", State(sheet, "A1:C3"));
+        sheet.Toggle(all);
+        sheet.DeleteContents(all);
+        Is("the whole sheet deleted", "[F] [F] - [F] [F] - - - -", State(sheet, "A1:C3"));
+        Is("its last row, too", "-", State(sheet, "F1048576"));
+        sheet.DeleteContents(all);
+        Is("deleted again", "- - - - - - - - -", State(sheet, "A1:C3"));
+        sheet.AddCheckBoxes("B:B");
+        sheet.DeleteContents("B:B");
+        Is("a column's boxes are gone from its cells", "- -", State(sheet, "B1:B2"));
+        var (book, boxed) = New("A1=TRUE");
+        boxed.Restyle(all, index => book.Styles.EnsureCheckBox(index, true));
+        Refused<InvalidOperationException>("more boxes than one command changes", () => boxed.Toggle(all));
+        Refused<InvalidOperationException>("deleting them", () => boxed.DeleteContents(all));
+        Is("they stay", "[T] [-]", State(boxed, "A1:B1"));
     }
 
     void Deleted()

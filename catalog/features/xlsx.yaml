@@ -908,7 +908,7 @@ areas:
           what the space bar and a click do, DeleteContents what the Delete key does, SheetWindow finds the box under a
           point (WindowPart.CheckBox). Filling, copying, inserting rows and columns, clearing, tables and AutoFit treat
           boxes as Excel does, `Painting/SheetPainter.Values.cs` draws them on screen and paper. Checked by script 29 of
-          questions/make (34 blocks, also opened and saved by Excel), 74 steps of `small boxes` and v-boxes among the
+          questions/make (34 blocks, also opened and saved by Excel), 83 steps of `small boxes` and v-boxes among the
           pages and windows. Not written: the format of a table's column with a box (`dataDxfId` with
           `xfpb:DXFComplement`), which Excel keeps beside the cells; not told: controls of other kinds, which no program
           writes yet (CellControl.Unknown).
@@ -1246,7 +1246,7 @@ areas:
         status: done
         strategy: >-
           SortField.Field and ColumnFilter.Field (or OfField) name the field, a path of names for a field of a field.
-          Written as Excel writes them, read from its files, applied again (Reapply). Checked by the questions in
+          Written as Excel writes them, read from its files, applied again (ApplyFilter). Checked by the questions in
           questions/rich (05, 06, 07, 13, 15 and 17: 350 of them, markup included). A list of values with wildcards,
           which Excel writes for a condition "=*n*", is taken as the pattern it was; Excel takes it by the letter once
           it has read the file.
@@ -1966,10 +1966,10 @@ areas:
         office: >-
           To formulas an entity, a picture and a link are #VALUE! (error 2015 through COM) for all but the functions
           that pass values on; a number, a text or a logical value with fields is what it is without. Two are equal by
-          their text and fields, entities of one text sort by a digest of their content. Numbers, texts, links, pictures
-          by their alternative text, entities, web pictures, TRUE, errors, empty cells is the order of a sort. In a file
-          the cell holds #VALUE! with `vm`; before a calculation Excel shows that #VALUE! in cells with formulas, the
-          engine the value the file keeps.
+          their text and fields. Numbers, texts, links, pictures by their alternative text, entities, web pictures,
+          TRUE, errors, empty cells is the order of a sort; entities of one text stand in an order of Excel's own, the
+          engine keeps the one they had. In a file the cell holds #VALUE! with `vm`; before a calculation Excel shows
+          that #VALUE! in cells with formulas, the engine the value the file keeps.
 
       - id: richvalue.types
         title: Rich value types and key flags

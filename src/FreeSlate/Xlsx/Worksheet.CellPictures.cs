@@ -105,18 +105,16 @@ public sealed partial class Worksheet
         Drawable();
         Checked(range);
         var found = new List<(CellRef Cell, int Nth, CellPicture Picture, byte[] File, (double Width, double Height) Size)>();
-        for (var column = range.Column; column <= range.LastColumn; column++)
+        foreach (var column in Held([range]).Where(c => this[c].Rich?.Picture != null).GroupBy(c => c.Column).OrderBy(c => c.Key))
         {
             var nth = 0;
-            for (var row = range.Row; row <= Math.Min(range.LastRow, Cells.RowCount - 1); row++)
+            foreach (var cell in column)
             {
-                if (this[row, column].Rich?.Picture is not { } picture)
-                    continue;
-                if (picture.Data is not { } file || DrawingMarkup.PictureType(file) == null)
+                if (this[cell].Rich?.Picture is not { Data: { } file } picture || DrawingMarkup.PictureType(file) == null)
                     throw new InvalidOperationException("The picture of a cell is not there.");
-                if (!asReference && !CanEdit(row, column))
+                if (!asReference && !CanEdit(cell.Row, cell.Column))
                     throw new InvalidOperationException(Refusals.Protected);
-                found.Add((new CellRef(row, column), nth++, picture, file, PictureSize(file)));
+                found.Add((cell, nth++, picture, file, PictureSize(file)));
             }
         }
         if (!asReference)

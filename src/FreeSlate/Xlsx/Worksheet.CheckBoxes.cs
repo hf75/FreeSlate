@@ -8,7 +8,7 @@ namespace FreeSlate.Xlsx;
 // Check boxes in cells: a part of a cell's format that shows TRUE and FALSE as a box, and what the keys of Excel's window do to them.
 public sealed partial class Worksheet
 {
-    /// <summary>The most cells that are made check boxes at a time: sixteen whole columns.</summary>
+    /// <summary>The most cells that are made check boxes, ticked or cleared of them at a time: sixteen whole columns.</summary>
     const long MostCheckBoxes = 16L * Grid.Rows;
 
     /// <summary>
@@ -59,7 +59,7 @@ public sealed partial class Worksheet
     /// an error; hidden ones change, too (all measured).
     /// </summary>
     /// <returns>False where Excel begins to edit the active cell instead: it is no check box, or holds something else than TRUE and FALSE.</returns>
-    /// <exception cref="InvalidOperationException">The sheet is protected and one of the cells selected locked.</exception>
+    /// <exception cref="InvalidOperationException">The sheet is protected and one of the cells selected locked, or there are more check boxes than sixteen columns have.</exception>
     public bool Toggle(IReadOnlyList<RangeRef> selection, CellRef active)
     {
         ArgumentNullException.ThrowIfNull(selection);
@@ -72,7 +72,7 @@ public sealed partial class Worksheet
             return false;
         foreach (var range in selection)
             RangeEditor.Locked(this, range);
-        PutLogical(BoxesIn(selection).Where(c => CheckBoxAt(c.Row, c.Column) != null).ToList(), !ticked);
+        PutLogical(BoxesIn(selection).FindAll(c => CheckBoxAt(c.Row, c.Column) != null), !ticked);
         return true;
     }
 
@@ -102,7 +102,7 @@ public sealed partial class Worksheet
             RangeEditor.Locked(this, Checked(range));
             RangeEditor.Refuse(this, range, merges: true, contents: true);
         }
-        var boxes = Workbook.Styles.HasCheckBoxes ? BoxesIn(selection).ToList() : [];
+        var boxes = Workbook.Styles.HasCheckBoxes ? BoxesIn(selection) : [];
         var unticked = boxes.Count > 0 && !Held(selection).Any(c => this[c.Row, c.Column] is var value
             && (HasFormula(c.Row, c.Column) || !value.IsLogical || value.Logical || Style(c.Row, c.Column).Control != CellControl.CheckBox));
         foreach (var range in selection)
@@ -118,7 +118,7 @@ public sealed partial class Worksheet
                 {
                     if (Cells.Row(r) is not { Count: > 0 } || Cells.Edit(r) is not { } row)
                         continue;
-                    for (var i = row.Find(range.Column) is var at && at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
+                    for (var i = First(row, range.Column); i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
                     {
                         if (Workbook.Styles.CellFormat(row.Cells[i].Style).Control == CellControl.CheckBox)
                             row.Cells[i].Style = Workbook.Styles.EnsureCheckBox(row.Cells[i].Style, false);
@@ -145,26 +145,68 @@ public sealed partial class Worksheet
         return Boxed(row, column) && (merged is not { } range || Boxed(range.LastRow, range.LastColumn));
     }
 
-    /// <summary>The cells of ranges that are check boxes by their formats, of merged ones the first, each once.</summary>
-    IEnumerable<CellRef> BoxesIn(IReadOnlyList<RangeRef> ranges)
+    /// <summary>
+    /// The cells of ranges that are check boxes by their formats, of merged ones the first, each once. What the sheet does not
+    /// have is told by the formats of its rows and columns, so that a whole sheet selected takes no longer than what is on it.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">There are more than one command changes.</exception>
+    List<CellRef> BoxesIn(IReadOnlyList<RangeRef> ranges)
     {
         var known = new Dictionary<int, bool>();
         bool Boxed(int index) => known.TryGetValue(index, out var box) ? box : known[index] = Workbook.Styles.CellFormat(index).Control == CellControl.CheckBox;
+        var boxes = new List<CellRef>();
+        var seen = 0L;
+        var formats = ColumnFormats().FindAll(f => Boxed(f.Style));
         for (var i = 0; i < ranges.Count; i++)
         {
             var range = ranges[i];
+            var before = ranges.Take(i).Where(range.Intersects).ToList();
             var merges = MergedRanges.Where(range.Intersects).ToList();
-            for (var r = range.Row; r <= range.LastRow; r++)
+            var columns = formats.FindAll(f => f.First <= range.LastColumn && f.Last >= range.Column);
+            var last = columns.Count > 0 ? range.LastRow : Math.Min(range.LastRow, Cells.RowCount - 1);
+            for (var r = range.Row; r <= last; r++)
             {
-                for (var c = range.Column; c <= range.LastColumn; c++)
+                var row = Cells.Row(r);
+                if (row != null)
                 {
-                    if (!Boxed(FormatIndex(r, c)) || merges.Exists(m => m.Contains(r, c) && (m.Row != r || m.Column != c)) || ranges.Take(i).Any(o => o.Contains(r, c)))
-                        continue;
-                    yield return new CellRef(r, c);
+                    for (var at = First(row, range.Column); at < row.Count && row.Cells[at].Column <= range.LastColumn; at++)
+                    {
+                        if (Boxed(row.Cells[at].Style))
+                            Add(r, row.Cells[at].Column);
+                    }
+                }
+                if (row != null && (row.Flags & RowFlags.CustomFormat) != 0)
+                {
+                    if (Boxed(row.Style))
+                        Missing(r, row, range.Column, range.LastColumn);
+                    continue;
+                }
+                foreach (var run in columns)
+                    Missing(r, row, Math.Max(run.First, range.Column), Math.Min(run.Last, range.LastColumn));
+            }
+
+            void Missing(int r, Row? row, int first, int last)
+            {
+                for (var c = first; c <= last; c++)
+                {
+                    if (row == null || row.Find(c) < 0)
+                        Add(r, c);
                 }
             }
+
+            void Add(int r, int c)
+            {
+                if (++seen > MostCheckBoxes)
+                    throw new InvalidOperationException("So many check boxes cannot be changed at a time.");
+                if (!merges.Exists(m => m.Contains(r, c) && (m.Row != r || m.Column != c)) && !before.Exists(o => o.Contains(r, c)))
+                    boxes.Add(new CellRef(r, c));
+            }
         }
+        return boxes;
     }
+
+    /// <summary>The place of the first cell of a row from a column on.</summary>
+    static int First(Row row, int column) => row.Find(column) is var at && at < 0 ? ~at : at;
 
     /// <summary>The cells of ranges that hold something.</summary>
     IEnumerable<CellRef> Held(IReadOnlyList<RangeRef> ranges)
@@ -175,7 +217,7 @@ public sealed partial class Worksheet
             {
                 if (Cells.Row(r) is not { Count: > 0 } row)
                     continue;
-                for (var i = row.Find(range.Column) is var at && at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
+                for (var i = First(row, range.Column); i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
                 {
                     if (row.Cells[i].Kind != ValueKind.Empty || row.Cells[i].HasFormula)
                         yield return new CellRef(r, row.Cells[i].Column);
