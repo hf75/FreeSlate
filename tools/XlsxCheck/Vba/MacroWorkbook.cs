@@ -80,11 +80,10 @@ sealed class MacroWorkbook
     {
         Application.Machine(Book)!.StepLimit = 50_000_000;
         AsUsed();
-        // A run that takes longer gives others their turn between its slices; one that does not end is stopped.
+        // Under load a long run lets others work in between; one that does not end is stopped, and one that waits for the user never ends.
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         var task = Application.RunAsync(function, [], limit.Token).AsTask();
-        // One that waits for the user never ends.
-        if (!task.IsCompleted && !Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(70))).ContinueWith(_ => task.IsCompleted, TaskScheduler.Default).GetAwaiter().GetResult())
+        if (!task.IsCompleted && !Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(62))).ContinueWith(_ => task.IsCompleted, TaskScheduler.Default).GetAwaiter().GetResult())
             throw new InvalidOperationException("The host answers at once.");
         var answer = task.GetAwaiter().GetResult();
         // What a procedure raised that a key or a click had called.
