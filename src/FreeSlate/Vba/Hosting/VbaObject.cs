@@ -88,7 +88,7 @@ public abstract class VbaObject
     public void Let(string member, VbaValue value, params ReadOnlySpan<VbaValue> arguments) => Type.Need(member, VbaMemberKinds.Let | VbaMemberKinds.Set).Call(this, null, VbaMemberKinds.Let | VbaMemberKinds.Set, [.. arguments, value]);
 
     /// <summary>Whether it has a default member.</summary>
-    internal virtual bool HasDefault => Type.Default != null;
+    internal virtual bool HasDefault => Type.Default is { } member && !Array.Exists(member.ParameterList, static p => !p.IsOptional && !p.IsParamArray);
 
     /// <summary>What the object is worth where a value is needed: what its default member gives.</summary>
     /// <exception cref="VbaException">Error 438: it has no default member.</exception>

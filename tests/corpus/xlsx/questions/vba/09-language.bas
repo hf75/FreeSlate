@@ -569,7 +569,7 @@ Private Function Said(ByVal s As String) As String
     For Each n In Array(5, 11, 13, 53, 440, 1000)
         If s = Error$(n) Then Said = "text of " & n: Exit Function
     Next
-    If s Like Error$(440) & "*" Then Said = "text of 440 and more" Else Said = s
+    If s Like Error$(440) & "*" Then Said = "text of 440" Else Said = s
 End Function
 Public Function Raise_All() As String
     Dim i As Long, s As String

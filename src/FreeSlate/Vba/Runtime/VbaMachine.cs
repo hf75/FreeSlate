@@ -512,6 +512,13 @@ public sealed partial class VbaMachine
         }
     }
 
+    /// <summary>Lets others have a turn in the middle of a member that works for long, where the run does that and its slice of time is over.</summary>
+    internal async ValueTask Breathe()
+    {
+        if (active.Count > 0 && active[^1].IsSliceOver)
+            await Task.Yield();
+    }
+
     /// <summary>End: whatever else runs and waits is over too, and variables are as at the beginning.</summary>
     void EndAll()
     {

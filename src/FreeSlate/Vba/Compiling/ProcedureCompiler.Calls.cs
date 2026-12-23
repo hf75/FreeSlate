@@ -518,7 +518,7 @@ sealed partial class ProcedureCompiler
         if (value is { } given)
             Emit(Op.Move, frame + FirstParameter + arguments.Count, given.Value.Slot);
         links.Add(new LateCall(call.Name!, kinds, [.. names], isStatement));
-        Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, call.Place is MemberExpression { Bang: true } ? 2 : 0, arguments.Count + more);
+        Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, call.Place is MemberExpression { Bang: true } ? 2 : call.Object!.Value is { IsFresh: true } or { IsKept: true } ? 3 : 0, arguments.Count + more);
         top = frame + 1;
         return new Operand(frame, DataType.Variant, true, IsKept: true);
     }
@@ -655,7 +655,8 @@ sealed partial class ProcedureCompiler
     /// <summary>"Set a = b": the object was worked out before.</summary>
     void EmitSet(Place place, Operand value, Node target, Node source)
     {
-        if (!MayBeObject(value.Type))
+        // "Set v = Null" and "Set v = Empty" are errors only when they run.
+        if (!MayBeObject(value.Type) && value.Type.Kind is not (VbaKind.Null or VbaKind.Empty))
         {
             Note(VbaErrorCode.ObjectRequired, source);
             return;
@@ -678,7 +679,7 @@ sealed partial class ProcedureCompiler
             return;
         }
         var slot = place.Kind == PlaceKind.Slot && !Counts ? place.A : Temp();
-        Emit(Op.SetObject, slot, value.Slot, type.Class == null || value.Type.Class == type.Class ? -1 : Link(type.Class));
+        Emit(Op.SetObject, slot, value.Slot, type.Class == null || value.Type.Class == type.Class ? -1 : Link(type.Class), type.IsVariant ? 1 : 0);
         if (slot != place.A || place.Kind != PlaceKind.Slot)
             StoreRaw(place, slot);
     }
@@ -704,6 +705,8 @@ sealed partial class ProcedureCompiler
             // A property described with one way to take a value takes objects by it too.
             if ((member.Kinds & (VbaMemberKinds.Set | VbaMemberKinds.Let)) != 0)
                 EmitMember(call, member, arguments, (member.Kinds & VbaMemberKinds.Set) != 0 ? VbaMemberKinds.Set : VbaMemberKinds.Let, (value, source));
+            else if (MayBeObject(member.Result) && (member.Kinds & (VbaMemberKinds.Get | VbaMemberKinds.Method)) != 0)
+                EmitLate(new CallTarget(call.Place) { Name = "", Object = EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method) }, [], VbaMemberKinds.Set, (value, source), true);
             else
                 Note((member.Kinds & VbaMemberKinds.Get) != 0 ? VbaErrorCode.AssignToReadOnly : VbaErrorCode.AssignToFunction, call.Place, member.Name);
         }

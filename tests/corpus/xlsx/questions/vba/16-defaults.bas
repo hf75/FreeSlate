@@ -594,6 +594,145 @@ Public Function Late_Variant() As String
     Set v = t: r = Empty: r = v.Number: P r: v.Number = 7: P t.Number: r = v(1): P r: Set v = d: r = v(1): P r: v = 5: P v
     Late_Variant = Done()
 End Function
+Public Function Set_From() As String
+    Dim v As Variant, x As Variant, c As New Collection, a As Variant, d As Object, f(2) As Variant, t As New Thing, o As Object, l As Variant
+    On Error Resume Next
+    x = 5: c.Add 5: c.Add "a": c.Add Empty: c.Add Null: c.Add CVErr(3): c.Add Array(1): a = Array(1, 2): Set d = c: Set o = t: Set l = c
+    Set v = x: P 0
+    Set v = c(1): P 0
+    Set v = c(2): P 0
+    Set v = c(3): P 0
+    Set v = c(4): P 0
+    Set v = c(5): P 0
+    Set v = c(6): P 0
+    Set v = c.Item(1): P 0
+    Set v = d(1): P 0
+    Set v = d.Item(1): P 0
+    Set v = d(3): P 0
+    Set v = a(0): P 0
+    Set v = f(0): P 0
+    Set v = t.Any2(1): P 0
+    Set v = t.Any2(): P 0
+    Set v = t.Items(): P 0
+    Set v = t.Items: P 0
+    Set v = o.Any2(1): P 0
+    Set v = o.Number: P 0
+    Set v = o.Items: P 0
+    Set v = l(1): P 0
+    Set_From = Done()
+End Function
+Public Function Set_Odd1() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = (x): P 0
+    Set_Odd1 = Done()
+End Function
+Public Function Set_Odd2() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = IIf(True, 5, 6): P 0
+    Set_Odd2 = Done()
+End Function
+Public Function Set_Odd3() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = Array(1): P 0
+    Set_Odd3 = Done()
+End Function
+Public Function Set_Odd4() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = CVar(5): P 0
+    Set_Odd4 = Done()
+End Function
+Public Function Set_Odd5() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = t.Items()(1): P 0
+    Set_Odd5 = Done()
+End Function
+Public Function Set_Odd6() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = x + 1: P 0
+    Set_Odd6 = Done()
+End Function
+Public Function Set_Odd7() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = (c(1)): P 0
+    Set_Odd7 = Done()
+End Function
+Public Function Set_Odd8() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = Null: P 0
+    Set_Odd8 = Done()
+End Function
+Public Function Set_Odd9() As String
+    Dim v As Variant, x As Variant, c As New Collection, t As New Thing
+    On Error Resume Next
+    x = 5: c.Add 5
+    Set v = Empty: P 0
+    Set_Odd9 = Done()
+End Function
+Public Function Set_Typed() As String
+    Dim v As Object, x As Variant, c As New Collection, a As Variant, d As Object, f(2) As Variant, t As New Thing, o As Object, l As Variant, w As Thing
+    On Error Resume Next
+    x = 5: c.Add 5: c.Add "a": c.Add Empty: c.Add Null: c.Add CVErr(3): c.Add Array(1): c.Add New Collection: a = Array(1, 2): Set d = c: Set o = t: Set l = c
+    Set v = x: P 0
+    Set v = c(1): P 0
+    Set v = c(2): P 0
+    Set v = c(3): P 0
+    Set v = c(4): P 0
+    Set v = c(5): P 0
+    Set v = c(6): P 0
+    Set v = c.Item(1): P 0
+    Set v = d(1): P 0
+    Set v = d.Item(1): P 0
+    Set v = d(3): P 0
+    Set v = a(0): P 0
+    Set v = f(0): P 0
+    Set v = t.Any2(1): P 0
+    Set v = t.Any2(): P 0
+    Set v = t.Items(): P 0
+    Set v = t.Items: P 0
+    Set v = o.Any2(1): P 0
+    Set v = o.Number: P 0
+    Set v = o.Items: P 0
+    Set v = l(1): P 0
+    Set w = x: P 0
+    Set w = c(1): P 0
+    Set w = c(2): P 0
+    Set w = c(3): P 0
+    Set w = c(4): P 0
+    Set w = c(5): P 0
+    Set w = c(6): P 0
+    Set w = c.Item(1): P 0
+    Set w = d(1): P 0
+    Set w = d.Item(1): P 0
+    Set w = d(3): P 0
+    Set w = a(0): P 0
+    Set w = f(0): P 0
+    Set w = t.Any2(1): P 0
+    Set w = t.Any2(): P 0
+    Set w = t.Items(): P 0
+    Set w = t.Items: P 0
+    Set w = o.Any2(1): P 0
+    Set w = o.Number: P 0
+    Set w = o.Items: P 0
+    Set w = l(1): P 0
+    Set w = c(7): P 0
+    Set_Typed = Done()
+End Function
 Public Function Order_Library() As String
     Dim i As Long, s As String, r As Variant, c As New Collection, v As Variant, a(5) As Long, t As New Thing, o As Object, n As Variant
     On Error Resume Next

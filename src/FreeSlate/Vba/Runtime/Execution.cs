@@ -231,12 +231,15 @@ sealed partial class Execution
     /// <summary>Gives everything up: the run was stopped or an exception of the host's goes through it.</summary>
     public void Abort() => Unwind(floor);
 
+    /// <summary>Whether others are to have a turn now.</summary>
+    public bool IsSliceOver => sliceEnd != long.MaxValue && Stopwatch.GetTimestamp() >= sliceEnd;
+
     /// <summary>Looks around: whether somebody wants it to stop, whether the slice is over.</summary>
     bool Look()
     {
         machine.Count(given - Math.Max(budget, 0));
         given = budget = machine.LeftSteps < Quantum ? (int)machine.LeftSteps : Quantum;
-        return sliceEnd != long.MaxValue && Stopwatch.GetTimestamp() >= sliceEnd;
+        return IsSliceOver;
     }
 
     // ---- Frames

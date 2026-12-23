@@ -50,8 +50,6 @@ Public Function Coll_Each() As String
     Next: P s: s = "": n = 0
     For Each v In c: s = s & v: n = n + 1: If n = 2 Then c.Add 50, Before:=1
     Next: P s: s = "": n = 0
-    For Each v In c: s = s & v: n = n + 1: If n = 2 Then Set c = Numbered(7)
-    Next: P s: s = ""
     Set c = Numbered(1, 2, 3)
     For Each v In c: For Each w In c: s = s & v & w & " ": Next: Next: P s: s = ""
     For Each v In c: v = 5: Next: P Keyed(c)
@@ -86,6 +84,213 @@ Public Function Coll_LateItem() As String
     On Error Resume Next
     Set c = New Collection: c.Add 5: c(1) = 6: P c(1): Set c(1) = c: P 0: c.Item(1) = 7: P c(1): c.Count = 5: P 0
     Coll_LateItem = Done()
+End Function
+
+Public Function Coll_Empty() As String
+    Dim c As New Collection, r As Variant
+    On Error Resume Next
+    r = c(1): P 0
+    r = c(0): P 0
+    r = c(-1): P 0
+    r = c("a"): P 0
+    r = c.Item(1): P 0
+    c.Remove 1: P 0
+    c.Remove 0: P 0
+    c.Remove "a": P 0
+    c.Remove Null: P 0
+    c.Add 1, , 1: P 0
+    c.Add 1, , , 1: P 0
+    c.Add 1, , "a": P 0
+    c.Add 1, , 0: P 0
+    c.Add 1: r = c(2): P 0
+    r = c(0): P 0
+    c.Remove 2: P 0
+    c.Remove 0: P 0
+    r = c("a"): P 0
+    c.Remove "a": P 0
+    Coll_Empty = Done()
+End Function
+Private Sub Same2(ByVal x As String, ByVal y As String)
+    Dim c As New Collection, d As Object, s As String, v As Variant
+    On Error Resume Next
+    Set d = CreateObject("Scripting.Dictionary"): d.CompareMode = 1
+    s = IIf(StrComp(x, y, vbTextCompare) = 0, "S", "-")
+    c.Add 1, x: Err.Clear: v = Empty: v = c(y): s = s & IIf(IsEmpty(v), "-", "C"): Err.Clear
+    d.Add x, 1: s = s & IIf(d.Exists(y), "D", "-"): Err.Clear
+    P s
+End Sub
+Public Function Coll_Same() As String
+    Same2 "a-b", "ab"
+    Same2 "a" & ChrW(173) & "b", "ab"
+    Same2 "co-op", "coop"
+    Same2 "a'b", "ab"
+    Same2 "a" & ChrW(0) & "b", "ab"
+    Same2 ChrW(228), "a" & ChrW(776)
+    Same2 ChrW(233), "e" & ChrW(769)
+    Same2 ChrW(339), "oe"
+    Same2 ChrW(230), "ae"
+    Same2 ChrW(254), "th"
+    Same2 ChrW(307), "ij"
+    Same2 ChrW(178), "2"
+    Same2 ChrW(9312), "1"
+    Same2 ChrW(-143), ChrW(12450)
+    Same2 ChrW(12354), ChrW(12450)
+    Same2 ChrW(-118) & ChrW(-98), ChrW(12496)
+    Same2 ChrW(-1279), "fi"
+    Same2 ChrW(8547), "IV"
+    Same2 ChrW(8451), ChrW(176) & "C"
+    Same2 ChrW(962), ChrW(963)
+    Same2 ChrW(304), "i"
+    Same2 ChrW(305), "i"
+    Same2 ChrW(8490), "k"
+    Same2 ChrW(8491), ChrW(229)
+    Same2 ChrW(454), "d" & ChrW(382)
+    Same2 ChrW(8230), "..."
+    Same2 ChrW(189), "1/2"
+    Same2 "a" & ChrW(8203) & "b", "ab"
+    Same2 "a" & ChrW(8201) & "b", "a b"
+    Same2 "a" & ChrW(9) & "b", "a b"
+    Same2 ChrW(8722), "-"
+    Same2 ChrW(8208), "-"
+    Same2 ChrW(8217), "'"
+    Same2 ChrW(273), "d"
+    Same2 ChrW(322), "l"
+    Same2 ChrW(248), "o"
+    Same2 ChrW(383), "s"
+    Same2 ChrW(223), "ss"
+    Same2 ChrW(7838), ChrW(223)
+    Same2 ChrW(-223), "a"
+    Same2 ChrW(-223), ChrW(-191)
+    Same2 ChrW(160), " "
+    Same2 ChrW(453), ChrW(454)
+    Same2 ChrW(937), ChrW(8486)
+    Same2 ChrW(454), "dz" & ChrW(780)
+    Same2 ChrW(304), "i" & ChrW(775)
+    Same2 ChrW(457), "lj"
+    Same2 ChrW(197), "A" & ChrW(778)
+    Same2 ChrW(-10916), ChrW(4370) & ChrW(4449) & ChrW(4523)
+    Same2 ChrW(12288), " "
+    Same2 ChrW(12532), ChrW(12358) & ChrW(12443)
+    Same2 ChrW(12364), ChrW(12363) & ChrW(12441)
+    Same2 "~", ChrW(732)
+    Same2 ChrW(166), "|"
+    Same2 ChrW(700) & "n", ChrW(329)
+    Same2 ChrW(931), ChrW(962)
+    Same2 ChrW(920), ChrW(1012)
+    Same2 ChrW(946), ChrW(976)
+    Same2 ChrW(7835), ChrW(7777)
+    Same2 "", ChrW(8203)
+    Same2 "", ChrW(173)
+    Coll_Same = Done()
+End Function
+Public Function Coll_Keys() As String
+    Dim c As Collection, k As Variant, r As Variant
+    On Error Resume Next
+    For Each k In Array(5, 5&, 5#, 5!, CByte(5), CCur(5), CDec(5), True, False, 0, Null, Empty, #1/2/2000#, CVErr(5), Array(1), New Collection, "", " ")
+        Set c = New Collection: c.Add "x", k: P 0: P c.Count: c.Add "y", k: P 0: P c.Count: r = Empty: r = c("5"): P r
+        r = Empty: r = c(k): P r
+    Next
+    Set c = New Collection: c.Add 1, "": c.Add 2, 5: P 0: P c.Count: c.Add 2, 6&: P 0: P c.Count
+    Set c = New Collection: c.Add 1, "": c.Add 2, "a": c.Add 2, 7: P 0: P c.Count: c.Remove "": c.Add 2, 7: P 0: P c.Count: c.Add 2, 8: P 0: P c.Count
+    Set c = New Collection: c.Add 1, "Ä": c.Add 2, "ä": P 0: P c("ä"): c.Add 3, "ß": P c("SS"): P c(ChrW(7838)): c.Add 4, "a" & Chr(0) & "b": P c("a" & Chr(0) & "B"): P c("a"): c.Add 5, "a b": P c("a" & ChrW(160) & "b"): c.Add 6, ChrW(65313): P c("a"): P c(ChrW(65345)): P c("x" & "")
+    Coll_Keys = Done()
+End Function
+Public Function Coll_Walk() As String
+    Dim c As Collection, v As Variant, s As String, n As Long, w As Variant, i As Long
+    On Error Resume Next
+    Set c = Numbered(1, 2, 3, 4): For Each v In c: s = s & v: If v = 2 Then c.Remove "k3"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3, 4): For Each v In c: s = s & v: If v = 2 Then c.Remove "k3": c.Remove "k4"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9, After:=2
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9, Before:=3
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9, Before:=2
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 3 Then c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 3 Then c.Remove "k3"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 3 Then c.Remove "k3": c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Remove "k2": c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Remove "k3": c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 1 Then c.Remove "k2": c.Add 2, "k2", "k3"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: n = n + 1: If n < 3 Then c.Remove 1: c.Remove 1: c.Remove 1: c.Add 7: c.Add 8: c.Add 9
+    Next: P s: s = "": n = 0
+    Set c = Numbered(1, 2, 3): For Each v In c: For Each w In c: s = s & v & w & " ": If v = 1 And w = 1 Then c.Remove "k2"
+    Next: Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: For Each w In c: s = s & v & w & " ": If v = 1 And w = 1 Then c.Remove "k3"
+    Next: Next: P s: s = ""
+    Set c = Numbered(1, 2, 3, 4): For Each v In c: For Each w In c: s = s & v & w & " ": If v = 2 And w = 3 Then c.Remove "k3"
+    Next: Next: P s: s = ""
+    For Each v In Numbered(1, 2, 3): s = s & v: Next: P s: s = ""
+    Set c = New Collection: For i = 1 To 5: c.Add i: Next: For Each v In c: s = s & v: c.Add v * 10: If c.Count > 12 Then Exit For
+    Next: P s: s = ""
+    Coll_Walk = Done()
+End Function
+Public Function Coll_Late() As String
+    Dim c As Object, v As Variant, r As Variant
+    On Error Resume Next
+    Set c = New Collection: c.Add 5: c.Add Array(1, 2): c.Add New Collection, "c"
+    v = c: P TypeName(v)
+    r = Empty: r = c("c"): P r
+    r = Empty: r = c("c")(1): P r
+    r = Empty: r = c(1)(1): P r
+    r = Empty: r = c(2)(1): P r
+    r = Empty: r = c(2)(5): P r
+    c(2)(0) = 9: P 0: P c(2)(0)
+    Set r = c(1): P 0
+    Set r = c(2): P 0
+    Set r = c("c"): P TypeName(r)
+    r = Empty: r = c + 1: P r
+    r = Empty: r = c & "": P r
+    r = Empty: r = c("c") & "": P r
+    r = Empty: r = (c = 1): P r
+    r = Empty: r = IsObject(c("c")): P r
+    r = Empty: r = Len(c("c")): P r
+    r = Empty: r = c.Count(1): P r
+    r = Empty: r = c.Nope: P r
+    r = Empty: r = c.Item: P r
+    r = Empty: r = c.Item(1, 2): P r
+    r = Empty: r = c(1, 2): P r
+    r = Empty: r = c(): P r
+    r = Empty: r = c.Add(5): P r
+    r = Empty: r = c.Remove(1): P r: P c.Count
+    Coll_Late = Done()
+End Function
+Public Function Coll_Early() As String
+    Dim c As New Collection, v As Variant, r As Variant, d As Collection
+    On Error Resume Next
+    c.Add 5: c.Add Array(1, 2): c.Add New Collection, "c"
+    v = Empty: v = c("c"): P v
+    r = Empty: r = c("c")(1): P r
+    r = Empty: r = c(1)(1): P r
+    r = Empty: r = c(2)(1): P r
+    r = Empty: r = c(2)(5): P r
+    c(2)(0) = 9: P 0: P c(2)(0)
+    Set r = c(1): P 0
+    Set r = c(2): P 0
+    Set d = c(1): P 0
+    Set d = c(2): P 0
+    Set r = c("c"): P TypeName(r)
+    r = Empty: r = c("c") & "": P r
+    r = Empty: r = (c(1) = 5): P r
+    r = Empty: r = IsObject(c("c")): P r
+    r = Empty: r = Len(c("c")): P r
+    r = Empty: r = Len(c(1)): P r
+    c("c") = 5: P 0
+    c(2) = 5: P 0
+    Set c(2) = c: P 0
+    Set c("c") = c: P 0
+    c.Item(1) = 5: P 0
+    Coll_Early = Done()
 End Function
 
 ' ---- Scripting.Dictionary

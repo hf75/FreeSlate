@@ -18,7 +18,18 @@ public sealed partial class VbaCommand : ICheckCommand
     /// <summary>What a program of the questions may do: nothing but see the day on which Excel was asked.</summary>
     internal sealed class AskHost(DateTime now) : IVbaHost
     {
-        public VbaMemoryFiles Disk { get; } = new();
+        const string Temporary = @"C:\Temp";
+
+        public VbaMemoryFiles Disk { get; } = Made();
+
+        static VbaMemoryFiles Made()
+        {
+            var disk = new VbaMemoryFiles();
+            disk.CreateFolder(Temporary);
+            return disk;
+        }
+
+        public string? GetEnvironment(string name) => name.Equals("TEMP", StringComparison.OrdinalIgnoreCase) ? Temporary : null;
 
         public VbaFiles? Files => Disk;
         public DateTime Now { get; } = now;

@@ -128,7 +128,7 @@ sealed partial class Execution
             case Op.SetObject:
             {
                 ref var from = ref At(ref slots, constants, i.B);
-                CheckObject(from, i.C < 0 ? null : links[i.C]);
+                CheckObject(from, i.C < 0 ? null : links[i.C], i.D == 1);
                 Unsafe.Add(ref slots, i.A) = from;
                 goto next;
             }
@@ -768,7 +768,7 @@ sealed partial class Execution
             case Op.SetCounted:
             {
                 ref var from = ref At(ref slots, constants, i.B);
-                CheckObject(from, i.C < 0 ? null : links[i.C]);
+                CheckObject(from, i.C < 0 ? null : links[i.C], i.D == 1);
                 machine.Replace(ref Unsafe.Add(ref slots, i.A), from);
                 goto next;
             }
@@ -803,11 +803,12 @@ sealed partial class Execution
         spare = procedure.FrameSize - 1;
         {
             var target = (VbaObject?)At(ref slots, constants, i.B).o;
+            var isVariant = i.B < procedure.FirstTemp && !(i.Op == Op.Value && i.C == 2);
             i.B = spare;
             now.Pending = i;
             now.HasPending = true;
             now.Pc = pc;
-            if (StartDefault(target, now.Base + spare, i.Op == Op.Value && i.C == 2) == Step.Waits)
+            if (StartDefault(target, now.Base + spare, !isVariant) == Step.Waits)
                 return Halt.Waiting;
             goto enter;
         }
@@ -815,11 +816,12 @@ sealed partial class Execution
         spare = procedure.FrameSize - 2;
         {
             var target = (VbaObject?)At(ref slots, constants, i.C).o;
+            var isVariant = i.C < procedure.FirstTemp;
             i.C = spare;
             now.Pending = i;
             now.HasPending = true;
             now.Pc = pc;
-            if (StartDefault(target, now.Base + spare, false) == Step.Waits)
+            if (StartDefault(target, now.Base + spare, !isVariant) == Step.Waits)
                 return Halt.Waiting;
             goto enter;
         }
