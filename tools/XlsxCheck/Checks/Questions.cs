@@ -22,6 +22,8 @@ public enum StepKind
     Zoom,
     /// <summary>Iterative calculation: "100 0.001" (the most iterations, the largest change) turns it on, "off" off.</summary>
     Iterate,
+    /// <summary>The sheet's formulas calculated by the rules of Lotus 1-2-3: "on" or "off".</summary>
+    Lotus,
     /// <summary>How the cell's content lies in it: its horizontal alignment, an indent, shrunk to fit, wrapped, turned.</summary>
     Align,
     /// <summary>The cells of the range become one cell.</summary>
@@ -268,6 +270,12 @@ public sealed partial class Questions
                       && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var change) && change >= 0))
                     throw new FormatException($"Line {number}: iterative calculation is 'iterate 100 0.001' (the most iterations, the largest change) or 'iterate off'.");
                 (step.Kind, step.Text) = (StepKind.Iterate, string.Join(' ', parts));
+            }
+            else if (Keyword(line, "lotus") is { } lotus)
+            {
+                if (lotus is not ("on" or "off"))
+                    throw new FormatException($"Line {number}: the rules of Lotus 1-2-3 are 'lotus on' or 'lotus off'.");
+                (step.Kind, step.Text) = (StepKind.Lotus, lotus);
             }
             else if (Keyword(line, "name") is { } definition)
             {

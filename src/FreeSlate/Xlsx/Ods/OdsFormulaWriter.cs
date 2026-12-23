@@ -247,8 +247,7 @@ sealed class OdsFormulaWriter
                 last = "$" + Quoted(prefix.Last);
             if (prefix.Book is not (null or "0"))
             {
-                // Another workbook by the address the file has for it.
-                if (book.Links.Book(prefix.Book)?.Address?.Replace('\\', '/') is not { Length: > 0 } address)
+                if (book.LinkAddress(prefix.Book) is not { Length: > 0 } address)
                 {
                     unknown = true;
                     return;

@@ -1,0 +1,71 @@
+# 93880f2d02d1684f Excel 16.0.20625
+table Widths: 20000 rows
+column Widths[Index]: WholeNumber
+column Widths[M1]: WholeNumber
+column Widths[M2]: WholeNumber
+column Widths[M3]: WholeNumber
+column Widths[M4]: WholeNumber
+column Widths[M5]: WholeNumber
+column Widths[M6]: WholeNumber
+column Widths[M7]: WholeNumber
+column Widths[M8]: WholeNumber
+column Widths[M9]: WholeNumber
+column Widths[M10]: WholeNumber
+column Widths[M11]: WholeNumber
+column Widths[M12]: WholeNumber
+column Widths[M13]: WholeNumber
+column Widths[M14]: WholeNumber
+column Widths[H1]: WholeNumber
+column Widths[H2]: WholeNumber
+column Widths[H5]: WholeNumber
+column Widths[H9]: WholeNumber
+column Widths[H13]: WholeNumber
+column Widths[R10]: WholeNumber
+column Widths[R64]: WholeNumber
+column Widths[R100]: WholeNumber
+column Widths[R1000]: WholeNumber
+column Widths[R6000]: WholeNumber
+column Widths[Real]: DecimalNumber
+column Widths[Tens]: DecimalNumber
+column Widths[Cent]: DecimalNumber
+column Widths[Money]: Currency; format #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+column Widths[Rich]: Currency; format #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+column Widths[When]: Date; format General Date
+column Widths[Day]: Date; format General Date
+column Widths[Flag]: TrueFalse; format "TRUE";"TRUE";"FALSE"
+column Widths[Big]: WholeNumber
+values Widths[Index]: 38f3f6405f78da2c
+values Widths[M1]: 5e20fd047afe85d0
+values Widths[M2]: 544ff0b177446060
+values Widths[M3]: 79d2ebef493c9ce8
+values Widths[M4]: 680a1eb57087db28
+values Widths[M5]: 7178fb135af0ff09
+values Widths[M6]: 4620a79054aaa806
+values Widths[M7]: fa490ddc4dcb7ef2
+values Widths[M8]: c86c66a214167308
+values Widths[M9]: 80b0cd1d10df5dc0
+values Widths[M10]: 284e19bda74bce7a
+values Widths[M11]: c4a5a4d311772c05
+values Widths[M12]: f1918ecea762195c
+values Widths[M13]: b3ce30eddf5894b5
+values Widths[M14]: f2d489ed610c3134
+values Widths[H1]: 8d602ea374ba4ce0
+values Widths[H2]: 54a66c140e8f1c10
+values Widths[H5]: 6e88c9cfefc0ab73
+values Widths[H9]: 0ed5aa677dec7e1f
+values Widths[H13]: c55bfea9c9355172
+values Widths[R10]: 6e1c88e160ecea08
+values Widths[R64]: 71170ea40d4f5600
+values Widths[R100]: 4e71e67e8f3129e0
+values Widths[R1000]: 832ae0e829d3ae30
+values Widths[R6000]: 4b61745e740e47a0
+values Widths[Real]: 541e9b9bf193dd83
+values Widths[Tens]: 0168ae22944127d8
+values Widths[Cent]: 96262a643591ced0
+values Widths[Money]: 952244698566891c
+values Widths[Rich]: 6b714bcd66a63b4f
+values Widths[When]: 3baf511dd0a60dd2
+values Widths[Day]: 09e75b6d8d4a259f
+values Widths[Flag]: df389559a55b22f3
+values Widths[Big]: ab36c60b27ac843f
+values Widths: 1902dd2181e778fb

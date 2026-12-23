@@ -54,6 +54,11 @@ public sealed partial class Workbook
         public Dictionary<Worksheet, XElement>? Entries { get; init; }
         public Worksheet? Active { get; init; }
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
+        public required FreeSlate.Xlsx.Sharing.SharedState Shared { get; init; }
+        public required MacroState Macros { get; init; }
+
+        /// <summary>What is known of the links to other workbooks beside what their parts say.</summary>
+        public Dictionary<string, ExternalBook.Story>? Links { get; init; }
 
         /// <summary>What the sheets read so far hold beside their rows; a sheet read later is added then.</summary>
         public Dictionary<Worksheet, SheetContent> Contents { get; } = [];
@@ -63,7 +68,8 @@ public sealed partial class Workbook
         /// <summary>Whether the state is another one in nothing but what the window shows and what the calculation did.</summary>
         public bool Holds(State other)
         {
-            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets))
+            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets)
+                || Shared != other.Shared || !Macros.Same(other.Macros))
                 return false;
             foreach (var (sheet, content) in Contents)
             {
@@ -150,6 +156,7 @@ public sealed partial class Workbook
     internal State Take(State? before)
     {
         Keep();
+        WriteLinks();
         if (kept == null)
         {
             var root = new XElement(markup.Root!);
@@ -167,7 +174,8 @@ public sealed partial class Workbook
             Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
-            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged),
+            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared, Macros = TakeMacros(before?.Macros),
+            Links = links == null ? linkStories : links.Tell(),
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
             state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
@@ -181,6 +189,7 @@ public sealed partial class Workbook
     internal void Restore(State state, State? window = null)
     {
         var other = false;
+        linkStories = state.Links;
         var parts = Package.Restore(state.Package);
         if (parts.Count > 0)
         {
@@ -194,11 +203,19 @@ public sealed partial class Workbook
             }
             if (parts.Any(p => p.Contains("table", StringComparison.OrdinalIgnoreCase) || Package.ContentType(p).Contains("table+xml", StringComparison.OrdinalIgnoreCase)))
                 TablesChanged();
+            if (parts.Any(p => p.Contains("externalLink", StringComparison.OrdinalIgnoreCase)))
+            {
+                links = null;
+                other = true;
+            }
         }
         if (kept is not { } now || !ReferenceEquals(now.Root, state.Root))
         {
             other |= kept?.Quiet is not { } rest || !ReferenceEquals(rest, state.Rest) && !XNode.DeepEquals(rest, state.Rest);
             markup.Root!.ReplaceWith(new XElement(state.Root));
+            links = null;
+            date1904 = Setting("date1904", false);
+            displayed = CalculationSetting("fullPrecision") is "0" or "false";
             kept = (state.Root, state.Rest);
         }
         other |= Names.Restore(state.Names);
@@ -218,12 +235,16 @@ public sealed partial class Workbook
         (sheetEntries, activeSheet) = (state.Entries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), state.Active);
         foreach (var (sheet, content) in state.Contents)
         {
+            var lotus = sheet.LotusEvaluation;
             if (content.Restore(sheet, window?.Contents.GetValueOrDefault(sheet)))
                 other |= content.DataTables.Count > 0;
             sheet.MarkupChanged();
+            other |= sheet.LotusEvaluation != lotus;
             sheet.ValuesChanged();
         }
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
+        shared = state.Shared;
+        RestoreMacros(state.Macros, parts.Any(p => string.Equals(p, MacrosPart, StringComparison.OrdinalIgnoreCase)));
         if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
             ToFront(window.Front);
         Revision++;

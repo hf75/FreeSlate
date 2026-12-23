@@ -1,0 +1,33 @@
+# hash=7CF5BF82793E0EDA excel=16.0.20625 asked=2026-12-23
+== OpenedAtFirst
+nothing
+== Scheduled
+with5;still;later;
+== ScheduledSeen
+nothing
+== Unscheduled
+I0
+I0
+E1004
+I0
+I0
+E1004
+== SheetsActivated
+$!Activated
+$nothing
+$!Activated
+$nothing
+$nothing
+$!Entered
+$nothing
+$nothing
+== AutoMacros
+$auto open;
+$nothing
+$nothing
+== WithArguments
+$with7;
+$with8;
+== WindowsWatched
+$!Activated
+$nothing

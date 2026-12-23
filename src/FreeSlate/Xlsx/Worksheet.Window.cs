@@ -306,17 +306,18 @@ public sealed partial class Worksheet
     public StyleColor? TabColor
     {
         get => Stylesheet.ReadColor(SheetSections.Find(this, "sheetPr")?.Elements().FirstOrDefault(e => e.Name.LocalName == "tabColor"));
-        set => SheetSections.Change(this, "sheetPr", properties =>
+        set
         {
-            properties.Elements().Where(e => e.Name.LocalName == "tabColor").Remove();
-            if (value is not { Kind: not ColorKind.Automatic } color)
-                return;
-            SheetSections.Child(properties, "tabColor", PropertyOrder).ReplaceAttributes(Stylesheet.Written("tabColor", color)!.Attributes());
-        });
+            Refusals.Unshared(Workbook);
+            SheetSections.Change(this, "sheetPr", properties =>
+            {
+                properties.Elements().Where(e => e.Name.LocalName == "tabColor").Remove();
+                if (value is not { Kind: not ColorKind.Automatic } color)
+                    return;
+                SheetSections.Child(properties, "tabColor", PropertyOrder).ReplaceAttributes(Stylesheet.Written("tabColor", color)!.Attributes());
+            });
+        }
     }
-
-    /// <summary>The name macros call the sheet by, which stays when the sheet is renamed ("Sheet1"); null where the file gives none.</summary>
-    public string? CodeName => (string?)SheetSections.Find(this, "sheetPr")?.Attribute("codeName");
 
     /// <summary>
     /// Whether the sheet shows among the tabs. As in Excel a workbook keeps one sheet that does, and hiding the sheet in
@@ -340,7 +341,10 @@ public sealed partial class Worksheet
     /// <summary>Brings the sheet to the front of the workbook's window; one that is hidden cannot be there.</summary>
     public void Activate() => Workbook.ActiveSheet = this;
 
-    /// <summary>Says in the sheet's own view whether its tab is the one selected.</summary>
+    /// <summary>Whether the sheet's own view says that its tab is selected.</summary>
+    internal bool IsTabSelected => HasCells && SheetSections.Flag(ViewElement, "tabSelected", false);
+
+    /// <summary>Says in the sheet's own view whether its tab is one of those selected.</summary>
     internal void SelectTab(bool selected)
     {
         if (!HasCells || SheetSections.Flag(ViewElement, "tabSelected", false) == selected)

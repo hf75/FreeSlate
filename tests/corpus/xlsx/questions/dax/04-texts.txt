@@ -1,0 +1,117 @@
+# Which texts are the same to a model, and their order: letters in either case, accents, letters that are two, blanks, hyphens.
+model texts
+= "a" = "A"
+= "ä" = "Ä"
+= "a" = "ä"
+= "a" = "á"
+= "ss" = "ß"
+= "SS" = "ß"
+= "ae" = "æ"
+= "ae" = "ä"
+= "a" = "a "
+= " a" = "a"
+= "a  b" = "a b"
+= "co-op" = "coop"
+= "it's" = "its"
+= "i" = "I"
+= "ı" = "i"
+= "İ" = "i"
+= "ǆ" = "dž"
+= "ﬁ" = "fi"
+= "１" = "1"
+= "Ａ" = "A"
+= "ア" = "あ"
+= "ｱ" = "ア"
+= "²" = "2"
+= "½" = "1/2"
+= "é" = "é"
+= "a­b" = "ab"
+= "a‍b" = "ab"
+= "µ" = "μ"
+= "Σ" = "ς"
+= "σ" = "ς"
+= "þ" = "th"
+= "ø" = "o"
+= "đ" = "d"
+= "ł" = "l"
+= "ŉ" = "'n"
+= "€" = "E"
+= "–" = "-"
+= "-" = "−"
+= "'" = "’"
+= "a b" = "a b"
+= "" = ""
+= "" = " "
+= "a	b" = "a b"
+= "K" = "k"
+= "ẞ" = "ß"
+= "Å" = "Å"
+= "ñ" = "n"
+= "ё" = "е"
+= "й" = "и"
+= "٣" = "3"
+= "a" < "b"
+= "a" < "B"
+= "A" < "b"
+= "Z" < "a"
+= "ä" < "b"
+= "ä" < "a"
+= "z" < "ä"
+= "é" < "f"
+= "e" < "é"
+= "é" < "è"
+= "co-op" < "coop"
+= "co-op" < "coot"
+= "1" < "a"
+= "10" < "9"
+= "_" < "a"
+= "-" < "a"
+= " " < "a"
+= "" < "a"
+= "ß" < "st"
+= "ß" < "sr"
+= "a b" < "ab"
+= "ab" < "a b"
+= "a-b" < "ab"
+= "a-b" < "a b"
+= "A" < "a"
+= "$" < "1"
+= "(" < "1"
+= "ø" < "o"
+= "ø" < "p"
+= "æ" < "ad"
+= "æ" < "af"
+? Words ORDER BY Words[Word], Words[Id]
+? Words ORDER BY Words[Word] DESC, Words[Id]
+? VALUES(Words[Word])
+= COUNTROWS(VALUES(Words[Word]))
+= DISTINCTCOUNT(Words[Word])
+= MAX(Words[Word])
+= MIN(Words[Word])
+= MAXA(Words[Word])
+= COUNTROWS(FILTER(Words, Words[Word]="Straße"))
+= CALCULATE(COUNTROWS(Words), Words[Word]="Straße")
+= COUNTROWS(FILTER(Words, Words[Word]="strasse"))
+= CALCULATE(COUNTROWS(Words), Words[Word]="strasse")
+= COUNTROWS(FILTER(Words, Words[Word]="co-op"))
+= CALCULATE(COUNTROWS(Words), Words[Word]="co-op")
+= COUNTROWS(FILTER(Words, Words[Word]="apple"))
+= CALCULATE(COUNTROWS(Words), Words[Word]="apple")
+= COUNTROWS(FILTER(Words, Words[Word]="APPLE"))
+= CALCULATE(COUNTROWS(Words), Words[Word]="APPLE")
+= COUNTROWS(FILTER(Words, Words[Word]="äpfel"))
+= CALCULATE(COUNTROWS(Words), Words[Word]="äpfel")
+= COUNTROWS(FILTER(Words, Words[Word]=""))
+= CALCULATE(COUNTROWS(Words), Words[Word]="")
+= COUNTROWS(FILTER(Words, Words[Word]="a"))
+= CALCULATE(COUNTROWS(Words), Words[Word]="a")
+? SUMMARIZE(Words, Words[Word], "n", COUNTROWS(Words))
+? DISTINCT(Words[Word])
+? {"a","A","b"}
+? DISTINCT({"a","A","b"})
+? DISTINCT({"A","a","b"})
+? UNION({"a"},{"A"})
+? DISTINCT(UNION({"a"},{"A"}))
+? INTERSECT({"a","A"},{"A"})
+? EXCEPT({"a","b"},{"A"})
+? ADDCOLUMNS(Words, "u", UPPER(Words[Word]), "l", LOWER(Words[Word]), "n", LEN(Words[Word]), "c", UNICODE(Words[Word]))

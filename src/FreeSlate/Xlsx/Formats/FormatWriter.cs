@@ -4,10 +4,13 @@ using System.Text;
 namespace FreeSlate.Xlsx.Formats;
 
 /// <summary>Writes a value as one section of a number format shows it.</summary>
-struct FormatWriter(Culture culture)
+struct FormatWriter(Culture culture, Numerals? numerals = null)
 {
     readonly StringBuilder text = new(24);
     readonly Culture culture = culture;
+
+    /// <summary>The digits the format writes numbers in; null for the common ones.</summary>
+    readonly Numerals? numerals = numerals;
 
     /// <summary>Where the fill character repeats; -1 without one. Of several the last counts.</summary>
     public int FillAt = -1;
@@ -66,10 +69,22 @@ struct FormatWriter(Culture culture)
                 {
                     if (token.Kind != TokenKind.General)
                         Common(token);
-                    else if (GeneralNumber.Text(digits, generalCells, culture.DecimalSeparator) is { } general)
-                        text.Append(general);
-                    else
+                    else if (Numerals.WritesAll(section))
+                    {
+                        // All digits, as many as a text can have; a number with more is written the usual way and in the
+                        // common digits (measured: 1E-253 has 255 characters, 1E-254 is "1E-254").
+                        var all = GeneralNumber.All(digits, culture.DecimalSeparator);
+                        if (all.Length <= 255 && numerals != null)
+                            numerals.General(all, text);
+                        else
+                            text.Append(all.Length <= 255 ? all : GeneralNumber.Text(digits, GeneralNumber.MostCells, culture.DecimalSeparator));
+                    }
+                    else if (GeneralNumber.Text(digits, generalCells, culture.DecimalSeparator) is not { } general)
                         return false;
+                    else if (numerals != null)
+                        numerals.General(general, text);
+                    else
+                        text.Append(general);
                 }
                 return true;
             case SectionKind.Text:
@@ -103,9 +118,12 @@ struct FormatWriter(Culture culture)
         }
     }
 
+    /// <summary>A digit in the numerals of the format.</summary>
+    readonly void Put(char digit) => text.Append(numerals == null ? digit : numerals.Digit(digit));
+
     void Digit(char digit, int position, bool grouping)
     {
-        text.Append(digit);
+        Put(digit);
         NonZero |= digit != '0';
         if (grouping && position > 0 && position % 3 == 0)
             text.Append(culture.GroupSeparator);
@@ -164,7 +182,7 @@ struct FormatWriter(Culture culture)
                         case TokenRole.Decimal:
                             if (token.Kind == TokenKind.Zero || token.Count <= lastDecimal)
                             {
-                                text.Append(fraction[token.Count]);
+                                Put(fraction[token.Count]);
                                 NonZero |= fraction[token.Count] != '0';
                             }
                             else if (token.Kind == TokenKind.Question)
@@ -178,8 +196,10 @@ struct FormatWriter(Culture culture)
                             NonZero = nonZero;
                             break;
                         case TokenRole.ExponentDecimal:
-                            if (token.Kind != TokenKind.Hash)
-                                text.Append(token.Kind == TokenKind.Zero ? '0' : ' ');
+                            if (token.Kind == TokenKind.Zero)
+                                Put('0');
+                            else if (token.Kind == TokenKind.Question)
+                                text.Append(' ');
                             break;
                     }
                     break;
@@ -187,7 +207,8 @@ struct FormatWriter(Culture culture)
                     // Without a place for it the whole part stands before the point all the same.
                     if (token.Role != TokenRole.ExtraPoint && section.IntegerDigits == 0 && whole.Length > 0)
                     {
-                        text.Append(whole);
+                        foreach (var digit in whole)
+                            Put(digit);
                         NonZero = true;
                     }
                     text.Append(culture.DecimalSeparator);
@@ -306,6 +327,9 @@ struct FormatWriter(Culture culture)
             {
                 case TokenRole.Integer:
                     Whole(wholeText, section.IntegerDigits, token.Count, token.Kind, section.Grouping);
+                    // The zero a number sign shows here is a common digit whatever digits the code asks for (measured).
+                    if (numerals != null && token.Kind == TokenKind.Hash && whole.Length == 0 && wholeText.Length == 1 && text.Length > 0 && text[^1] == numerals.Digit('0'))
+                        text[^1] = '0';
                     continue;
                 case TokenRole.Numerator:
                     Whole(above, section.NumeratorDigits, token.Count, token.Kind, false);
@@ -315,13 +339,16 @@ struct FormatWriter(Culture culture)
                     continue;
                 case TokenRole.FixedDenominator:
                     if (token.Count < section.FixedLength - section.FixedZeros)
-                        text.Append(token.Kind == TokenKind.Zero ? "0" : token.Text);
+                        Put(token.Kind == TokenKind.Zero ? '0' : token.Text![0]);
                     else if (section.NumeratorQuestion)
                         text.Append(' ');
                     continue;
                 case TokenRole.Trailing:
                     // Digits behind the denominator have no digits to show (measured: "# #/#=#" shows 3/4 as "3/4=0").
-                    text.Append(token.Kind == TokenKind.Question ? ' ' : '0');
+                    if (token.Kind == TokenKind.Question)
+                        text.Append(' ');
+                    else
+                        Put('0');
                     continue;
             }
             switch (token.Kind)
@@ -384,17 +411,19 @@ struct FormatWriter(Culture culture)
         var left = digits.Length - used;
         if (places == 1 && left > 1)
         {
-            text.Append(digits, used, left);
-            used = digits.Length;
+            while (used < digits.Length)
+                Put(digits[used++]);
         }
         else if (kind == TokenKind.Question ? left > 0 : left >= places)
-            text.Append(digits[used++]);
-        else if (kind != TokenKind.Hash)
-            text.Append(kind == TokenKind.Zero ? '0' : ' ');
+            Put(digits[used++]);
+        else if (kind == TokenKind.Zero)
+            Put('0');
+        else if (kind == TokenKind.Question)
+            text.Append(' ');
     }
 
     /// <summary>How many of a denominator's parts a number is, rounded half away from zero on its fifteen digits.</summary>
-    static long Count(Digits15 part, long denominator)
+    internal static long Count(Digits15 part, long denominator)
     {
         if (part.IsZero || part.Point < -12)
             return 0;
@@ -408,7 +437,7 @@ struct FormatWriter(Culture culture)
     const double MostNumerator = 1e9;
 
     /// <summary>The last fraction of a number's continued fraction whose denominator is no more than a limit.</summary>
-    static (long Numerator, long Denominator) Approximate(double value, long limit)
+    internal static (long Numerator, long Denominator) Approximate(double value, long limit)
     {
         long h0 = 0, h1 = 1, k0 = 1, k1 = 0;
         for (var i = 0; i < 64; i++)
@@ -435,7 +464,8 @@ struct FormatWriter(Culture culture)
     /// dates, but a section that only counts hours, minutes or seconds on shows a negative number with its sign, and so
     /// does every section in a workbook that counts days from 1904 (measured: -1 is "-02.01.1904" there).
     /// </summary>
-    bool Date(FormatSection section, double value, bool date1904)
+    /// <param name="system">The section is the system's long date or time ([$-F800]).</param>
+    bool Date(FormatSection section, double value, bool date1904, bool system = false)
     {
         if (value < 0 && !section.ElapsedOnly && !date1904)
             return false;
@@ -448,8 +478,7 @@ struct FormatWriter(Culture culture)
         if (section.SystemDate || section.SystemTime)
         {
             // The system's long date or time, whatever else the section says.
-            var system = NumberFormat.Parse(section.SystemDate ? words.LongDate : words.LongTime);
-            return system.SystemSection is { } own && Date(own, value, date1904);
+            return NumberFormat.Parse(section.SystemDate ? words.LongDate : words.LongTime).SystemSection is { } own && Date(own, value, date1904, true);
         }
         var scale = section.SubSeconds switch { 0 => 1L, 1 => 10L, 2 => 100L, _ => 1000L };
         // Excel moves the time half of the last unit shown ahead, in days, and cuts what is below that unit (measured:
@@ -461,9 +490,39 @@ struct FormatWriter(Culture culture)
         var (seconds, part) = (rest / scale, rest % scale);
         if (day > DateSerial.LastDay && !section.ElapsedOnly)
             return false;
-        var calendar = (int)Math.Min(day, DateSerial.LastDay);
-        var (year, month, dayOfMonth) = DateSerial.ToDate(calendar, date1904);
-        var weekday = DateSerial.DayOfWeek(calendar, date1904);
+        var serial = (int)Math.Min(day, DateSerial.LastDay);
+        var (year, month, dayOfMonth) = DateSerial.ToDate(serial, date1904);
+        var weekday = DateSerial.DayOfWeek(serial, date1904);
+        // The Buddhist year counts from the common one, and in the calendars with days of their own from theirs; it is
+        // that year itself beside a tag, but for the Thai calendar's (measured: "bbbb" is 2569, "[$-411]bbbb" 2026,
+        // "[$-60401]bbbb" 1447).
+        var buddhist = (section.Language | section.Calendar | section.Digits) == 0 || section.Calendar == Calendars.Thai ? 543 : 0;
+        // The era counts beside Japanese and in Japan's calendar, whose years are the era's in every form.
+        var calendar = section.CalendarInUse;
+        var era = calendar == Calendars.Japanese || calendar == 0 && (section.Language & 0x3FF) == 0x11 ? Calendars.Era(year, month, dayOfMonth) : default;
+        var nameOfMonth = month - 1;
+        if (calendar > 1)
+        {
+            if (serial == 60 && !date1904 && Calendars.RefusesLeapDay(calendar))
+                return false;
+            names = Calendars.Names(calendar, section.Language, names, words.Names);
+            if (Calendars.HasOwnDays(calendar))
+            {
+                // Before March of 1900 Excel's numbers stand for days one later than from then on, as it has a 29th of
+                // February 1900; the day 0 is the first of January.
+                if (Calendars.Find(calendar, (date1904 ? new DateTime(1904, 1, 1) : new DateTime(1899, 12, serial < 60 ? 31 : 30)).AddDays(date1904 ? serial : Math.Max(serial, 1))) is not { } found)
+                    return false;
+                (year, month, dayOfMonth) = (found.Year, found.Month, found.Day);
+                nameOfMonth = Calendars.NameOf(found, names, section.Language);
+                // B2 has the true day of the week where Excel's is wrong (measured: 1 is a Monday by "B2dddd").
+                if (section.Calendar == 0 && !date1904 && serial < 60)
+                    weekday = Math.Max(serial, 1) % 7;
+            }
+            else if (serial == 0 && !date1904 && Calendars.RefusesLeapDay(calendar))
+                dayOfMonth = 1;
+        }
+        // The system's long date has the month in the form it has beside a day, where the language has one: "15 января 2026".
+        var months = system && Array.Exists(section.Tokens, t => t is { Kind: TokenKind.Day, Count: <= 2 }) ? names.MonthsOfDay : names.Months;
         var (hour, minute, second) = ((int)(seconds / 3600), (int)(seconds / 60 % 60), (int)(seconds % 60));
         var all = total / scale;
         // Behind another part of the date a count of time beyond its unit counts what Excel has left of the number by
@@ -478,26 +537,35 @@ struct FormatWriter(Culture culture)
             var counted = token.Kind is TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds;
             if (counted && behind)
             {
-                Padded(token.Kind == TokenKind.ElapsedHours ? leftAll / 3600 : token.Kind == TokenKind.ElapsedMinutes ? leftAll / 60 : leftAll, token.Count);
+                Padded(token.Kind == TokenKind.ElapsedHours ? leftAll / 3600 : token.Kind == TokenKind.ElapsedMinutes ? leftAll / 60 : leftAll, token.Count, true);
                 continue;
             }
             behind |= token.IsDate && !counted;
             switch (token.Kind)
             {
                 case TokenKind.Year:
-                    if (token.Count <= 2)
-                        Padded(year % 100, 2);
+                    // Taiwan's calendar has no years of its own in Excel, only all their digits.
+                    var shown = year + calendar switch { Calendars.Korean => 2333, Calendars.Thai => 543, _ => 0 };
+                    if (calendar == Calendars.Japanese)
+                        Padded(era.Year, 2);
+                    else if (token.Count <= 2 && calendar != Calendars.Taiwan)
+                        Padded(shown % 100, 2);
                     else
-                        Padded(year, 4);
+                        Padded(shown, 4);
                     break;
                 case TokenKind.EraYear:
-                    Padded(year, 4);
+                    if (era.Year == 0)
+                        Padded(year, 4);
+                    else if (era.Year == 1 && token.Count == 1 && section.FirstYearNamed && Array.Exists(section.Tokens, t => t.Kind == TokenKind.Era))
+                        text.Append('元');
+                    else
+                        Padded(era.Year, Math.Min(token.Count, 2));
                     break;
                 case TokenKind.Buddhist:
                     if (token.Count <= 2)
-                        Padded((year + 543) % 100, 2);
+                        Padded((year + buddhist) % 100, 2);
                     else
-                        Padded(year + 543, 4);
+                        Padded(year + buddhist, 4);
                     break;
                 case TokenKind.Month:
                     switch (token.Count)
@@ -506,13 +574,15 @@ struct FormatWriter(Culture culture)
                             Padded(month, token.Count);
                             break;
                         case 3:
-                            text.Append(names.ShortMonths[month - 1]);
+                            text.Append(Name(names.ShortMonths, nameOfMonth));
                             break;
                         case 5:
-                            text.Append(names.Months[month - 1].AsSpan(0, char.IsHighSurrogate(names.Months[month - 1][0]) ? 2 : 1));
+                            // The first letter; a blank for a month without a name, the whole name of a Hebrew one (measured).
+                            var name = Name(names.Months, nameOfMonth);
+                            text.Append(name.Length == 0 ? " " : names.Months.Length == 14 ? name : name[..(char.IsHighSurrogate(name[0]) ? 2 : 1)]);
                             break;
                         default:
-                            text.Append(names.Months[month - 1]);
+                            text.Append(Name(months, nameOfMonth));
                             break;
                     }
                     break;
@@ -534,28 +604,39 @@ struct FormatWriter(Culture culture)
                 case TokenKind.SubSecond:
                     text.Append(culture.DecimalSeparator);
                     var digits = part.ToString(CultureInfo.InvariantCulture).PadLeft(section.SubSeconds, '0');
-                    text.Append(digits.AsSpan(0, Math.Min(token.Count, digits.Length)));
+                    foreach (var digit in digits.AsSpan(0, Math.Min(token.Count, digits.Length)))
+                        Put(digit);
                     break;
                 case TokenKind.ElapsedHours:
-                    Padded(all / 3600, token.Count);
+                    Padded(all / 3600, token.Count, true);
                     break;
                 case TokenKind.ElapsedMinutes:
-                    Padded(all / 60, token.Count);
+                    Padded(all / 60, token.Count, true);
                     break;
                 case TokenKind.ElapsedSeconds:
-                    Padded(all, token.Count);
+                    Padded(all, token.Count, true);
                     break;
                 case TokenKind.AmPm:
-                    // AM/PM in the language's words, A/P in the letters the code wrote.
-                    if (token.Text!.Length == 5)
+                    // AM/PM in the language's words, and so A/P beside a tag; without one A/P in the letters the code
+                    // wrote (measured: "h a/p" shows "6 p", "[$-409]h a/p" "6 PM"). The Chinese words are the code's always.
+                    if (!char.IsAscii(token.Text![0]))
+                        text.Append(token.Text.AsSpan(hour < 12 ? 0 : 3, 2));
+                    else if (token.Text.Length == 5 || section.Language != 0)
                         text.Append(hour < 12 ? names.Am : names.Pm);
                     else
                         text.Append(token.Text[hour < 12 ? 0 : 2]);
                     break;
                 case TokenKind.Era:
+                    if (era.Year > 0)
+                        text.Append(token.Count == 1 ? era.Letter.ToString() : token.Count == 2 ? era.Name[..1] : era.Name);
+                    break;
+                case TokenKind.CalendarSwitch:
                     break;
                 case TokenKind.DateSeparator:
                     text.Append(words.DateSeparator);
+                    break;
+                case TokenKind.TimeSeparator:
+                    text.Append(words.TimeSeparator);
                     break;
                 default:
                     Common(token);
@@ -565,10 +646,18 @@ struct FormatWriter(Culture culture)
         return true;
     }
 
-    void Padded(long number, int digits)
+    static string Name(string[] names, int at) => at < names.Length ? names[at] : "";
+
+    /// <param name="counted">The number is a count of hours, minutes or seconds beyond their unit.</param>
+    readonly void Padded(long number, int digits, bool counted = false)
     {
         Span<char> buffer = stackalloc char[24];
         number.TryFormat(buffer, out var written, default, CultureInfo.InvariantCulture);
+        if (numerals != null)
+        {
+            numerals.Date(buffer[..written], digits, counted, text);
+            return;
+        }
         if (written < digits)
             text.Append('0', digits - written);
         text.Append(buffer[..written]);

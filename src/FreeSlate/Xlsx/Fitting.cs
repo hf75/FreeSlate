@@ -65,6 +65,9 @@ sealed partial class Fitting
     /// <summary>The height of a row of the workbook's default font, in pixels.</summary>
     public int DefaultRow { get; }
 
+    /// <summary>The height of a row without a cell, in pixels.</summary>
+    public int StandardRow => standard > 0 ? standard : DefaultRow;
+
     /// <summary>What a cell format means for the room a cell needs.</summary>
     sealed class Look
     {

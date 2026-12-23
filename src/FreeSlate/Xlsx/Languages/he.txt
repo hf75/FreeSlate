@@ -1,0 +1,6 @@
+# Hebrew.
+general=כללי|General
+colors=שחור|לבן|אדום|ירוק|כחול|צהוב|מגנטה|ציאן
+table=טבלה
+automatic=אוטומטי
+manual=ידני

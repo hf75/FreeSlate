@@ -1,0 +1,6 @@
+# Vietnamese.
+general=General|Tổng quát
+styles=đậm|nghiêng|nghiêng đậm,đậm nghiêng
+column=Cột
+automatic=Tự động
+manual=Thủ công

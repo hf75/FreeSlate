@@ -1,0 +1,18 @@
+# Names of columns and tables with every sign.
+query Names <<
+#table(type table [#"a.b" = text, #"a/b" = text, #"a\b" = text, #"a:b" = text, #"a*b" = text, #"a?b" = text, #"a""b" = text, #"a<b" = text, #"a>b" = text, #"a|b" = text, #"a b" = text, #"a[b]c" = text, #"a'b" = text, #"a$b" = text, #"a&b" = text, #"a%b" = text, #"a#b" = text, #"a_b" = text, #"a;b" = text, #"a,b" = text, #"a{b}c" = text, #"a(b)c" = text, #"a@b" = text, #"a§b" = text, #"a=b" = text, #"a+b" = text, #"a-b" = text, #"a~b" = text, #"a!b" = text, #"a^b" = text, #"a`b" = text, #"a´b" = text, #"äöü" = text, #"漢字" = text, #"😀" = text, #"CON" = text, #"a b " = text, #" a" = text, #"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" = text, #"1" = text, #"RowNumber" = text, #"Größe in m²" = text, #"line#(lf)break" = text], {{"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42"}})
+>>
+load Names
+query T & Ü (1) <<
+#table(type table [A = text, B = Int64.Type], {{"x", 1}, {"y", 2}})
+>>
+load T & Ü (1)
+table T.1\x <<
+A	B	line 1
+1	'x	1
+>>
+tomodel T.1\x
+measure Names|a-b (c)|1
+measure Names|Größe %|1
+measure Names|it's [so]|1
+measure Names|x;y="z"|1

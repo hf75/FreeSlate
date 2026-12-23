@@ -393,9 +393,7 @@ static partial class HeaderFooter
                     // "-" keeps the font's family and changes its style alone.
                     if (name is not ("-" or ""))
                         family = name;
-                    bold = style.Contains("Bold", StringComparison.OrdinalIgnoreCase) || style.Contains("Fett", StringComparison.OrdinalIgnoreCase);
-                    italic = style.Contains("Italic", StringComparison.OrdinalIgnoreCase) || style.Contains("Kursiv", StringComparison.OrdinalIgnoreCase)
-                             || style.Contains("Oblique", StringComparison.OrdinalIgnoreCase);
+                    (bold, italic) = job.Culture.Language.FontStyle(style);
                     break;
                 default:
                     if (char.IsAsciiDigit(next))
@@ -446,18 +444,15 @@ sealed class PrintJob(string fileName, string folder, DateTime printed, Culture 
     public int Pages { get; set; }
 
     /// <summary>The date as the system writes it short: 21.12.2026 in German, 12/21/2026 in English.</summary>
-    public string Date() => Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase)
-        ? $"{Two(Printed.Day)}.{Two(Printed.Month)}.{Printed.Year.ToString(CultureInfo.InvariantCulture)}"
-        : $"{Printed.Month.ToString(CultureInfo.InvariantCulture)}/{Printed.Day.ToString(CultureInfo.InvariantCulture)}/{Printed.Year.ToString(CultureInfo.InvariantCulture)}";
+    public string Date() => Shown(Culture.Words.BuiltIn[14]);
 
     /// <summary>The time as the system writes it short: 14:05 in German, 2:05 PM in English.</summary>
-    public string Time()
-    {
-        if (Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase))
-            return $"{Two(Printed.Hour)}:{Two(Printed.Minute)}";
-        var hour = Printed.Hour % 12 == 0 ? 12 : Printed.Hour % 12;
-        return $"{hour.ToString(CultureInfo.InvariantCulture)}:{Two(Printed.Minute)} {(Printed.Hour < 12 ? "AM" : "PM")}";
-    }
+    public string Time() => Shown(Culture.Words.ShortTime);
 
-    static string Two(int value) => value.ToString("00", CultureInfo.InvariantCulture);
+    string Shown(string code)
+    {
+        // The minutes that have begun, not rounded to: 14:05 until it is 14:06.
+        var minute = new DateTime(Printed.Year, Printed.Month, Printed.Day, Printed.Hour, Printed.Minute, 0);
+        return Formats.NumberFormat.Parse(code)!.Format(CellValue.From(minute.ToOADate()), Culture).Text;
+    }
 }
