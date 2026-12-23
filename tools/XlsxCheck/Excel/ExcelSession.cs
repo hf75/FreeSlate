@@ -8,8 +8,8 @@ namespace XlsxCheck.Excel;
 /// Late-bound COM automation of an installed Excel, without windows: an instance of its own that opens workbooks
 /// read-only, runs no macros, updates no links and calculates only when asked (manual mode), so that a workbook reads as
 /// it was saved. Only the Excel this session started, known by its window's process, is ever quit or ended, never one
-/// by its name; where workbooks this session did not open have found their way into it (a file opened from the
-/// Explorer may land in a running instance), it is shown and left to the user instead of quit.
+/// by its name; where workbooks of someone else have found their way into it (a file opened from the Explorer may land in a
+/// running instance), it is shown and left to the user instead of quit. It ends with this program, even if that is stopped.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class ExcelSession : IDisposable
@@ -19,10 +19,10 @@ public sealed class ExcelSession : IDisposable
 
     readonly dynamic app;
     readonly Process? process;
+    readonly ProcessLeash? leash;
 
     /// <summary>An empty workbook that stays open: Excel takes its calculation mode from the first workbook there is.</summary>
     readonly dynamic keeper;
-    readonly string keeperName;
 
     public ExcelSession()
     {
@@ -31,6 +31,7 @@ public sealed class ExcelSession : IDisposable
         app = Activator.CreateInstance(type)!;
         _ = GetWindowThreadProcessId(new IntPtr((int)app.Hwnd), out var id);
         try { process = id != 0 ? Process.GetProcessById((int)id) : null; } catch (ArgumentException) { }
+        leash = process == null ? null : new ProcessLeash(process);
         Version = $"{(string)app.Version}.{Convert.ToString(app.Build, System.Globalization.CultureInfo.InvariantCulture)}";
         app.Visible = false;
         app.DisplayAlerts = false;
@@ -41,7 +42,6 @@ public sealed class ExcelSession : IDisposable
         // Files opened from the Explorer go to an Excel of their own, not into this one (reset before it quits: Excel keeps the option).
         try { app.IgnoreRemoteRequests = true; } catch (COMException) { }
         keeper = app.Workbooks.Add();
-        keeperName = (string)keeper.FullName;
         app.Calculation = CalculationManual;
         app.CalculateBeforeSave = false;
     }
@@ -170,8 +170,19 @@ public sealed class ExcelSession : IDisposable
 
     readonly HashSet<string> opened = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Whether a workbook is someone else's: a file outside of the folders the checks work in, which this session did not open. New
+    /// workbooks, and those a step saved under another name, are the session's.
+    /// </summary>
+    static bool IsForeign(string name, HashSet<string> opened) => Path.IsPathRooted(name) && !opened.Contains(name) && !OwnFolders.Any(f => name.StartsWith(f, StringComparison.OrdinalIgnoreCase));
+
+    static readonly string[] OwnFolders =
+        [.. new[] { Path.GetTempPath(), Environment.CurrentDirectory, AppContext.BaseDirectory, Environment.GetEnvironmentVariable("FREESLATE_DATA") }
+            .Where(f => !string.IsNullOrEmpty(f)).Select(f => Path.TrimEndingDirectorySeparator(Path.GetFullPath(f!)) + Path.DirectorySeparatorChar)];
+
     public void Dispose()
     {
+        using var held = leash;
         if (Broken)
             return;
         var quit = Shutdown();
@@ -210,16 +221,17 @@ public sealed class ExcelSession : IDisposable
                 {
                     dynamic book = app.Workbooks[i];
                     var name = (string)book.FullName;
-                    if (opened.Contains(name) || name == keeperName)
-                        book.Close(SaveChanges: false);
-                    else
+                    if (IsForeign(name, opened))
                         foreign = true;
+                    else
+                        book.Close(SaveChanges: false);
                 }
                 try { app.IgnoreRemoteRequests = false; } catch (COMException e) when (!IsBusy(e)) { }
                 if (foreign)
                 {
-                    // Workbooks this session did not open: they are someone's, so is Excel from now on.
+                    // Excel is theirs from now on.
                     ours = false;
+                    leash?.LetGo();
                     app.ScreenUpdating = true;
                     app.DisplayAlerts = true;
                     app.Visible = true;
