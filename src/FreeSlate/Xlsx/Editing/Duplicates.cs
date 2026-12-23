@@ -69,13 +69,14 @@ static class Duplicates
     /// A number for each cell of a column, the same for those alike (measured): numbers with one value that show the
     /// same (1 as 1 and as 0 decimals, but not as 1.00, nor 1.4 shown as 1), texts the culture's order holds equal (capital and small letters are, "ß" and "ss" too), a logical value
     /// and its name, an error value and its English name, cells with nothing; a formula counts as its result, and an
-    /// empty text is not nothing.
+    /// empty text is not nothing. Entities, pictures and links are alike by their contents, never like a text (measured).
     /// </summary>
     static int[] Numbers(Worksheet sheet, RangeRef data, int column)
     {
         var culture = sheet.Workbook.Culture;
         var numbers = new Dictionary<(double, string), int>();
         var texts = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+        Dictionary<RichValue, int>? things = null;
         var result = new int[data.Rows];
         for (var i = 0; i < result.Length; i++)
         {
@@ -87,6 +88,15 @@ static class Duplicates
                 ref var number = ref CollectionsMarshal.GetValueRefOrAddDefault(numbers, (value.Number, sheet.Shown(value, data.Row + i, column, 1 << 15, 100)), out var known);
                 if (!known)
                     number = numbers.Count;
+                result[i] = number;
+                continue;
+            }
+            if (value.Kind == ValueKind.Error && value.Rich is { Kind: not RichKind.Error } rich)
+            {
+                // Behind the numbers, of which there are no more than rows.
+                ref var number = ref CollectionsMarshal.GetValueRefOrAddDefault(things ??= [], rich, out var known);
+                if (!known)
+                    number = result.Length + things.Count;
                 result[i] = number;
                 continue;
             }

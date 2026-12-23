@@ -222,6 +222,10 @@ public sealed partial class Worksheet
     /// <exception cref="FormatException">The text is no formula.</exception>
     internal string ForFile(string formula, int row, int column) => "=" + Typed(formula, row, column, _ => true, out _, Culture.EnUS);
 
+    /// <summary>A formula typed in the workbook's language, without its equals sign, as a file writes it; its at signs stay.</summary>
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    internal string AsTyped(string formula, int row, int column) => "=" + Typed("=" + formula, row, column, _ => true, out _);
+
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
     string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true)
     {

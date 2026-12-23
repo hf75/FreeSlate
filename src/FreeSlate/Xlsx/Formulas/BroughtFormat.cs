@@ -17,6 +17,9 @@ sealed class BroughtFormat
     string? code;
     int dates;
 
+    /// <summary>Whether what is read stands inside a function: a field brings nothing there (measured: =SUM(A5.Pop), =ROUND(A5.Pop,1)).</summary>
+    bool inside;
+
     BroughtFormat(Worksheet sheet, int row, int column) => (this.sheet, this.row, this.column) = (sheet, row, column);
 
     /// <summary>The format's code; null where the formula brings none.</summary>
@@ -75,22 +78,27 @@ sealed class BroughtFormat
         }
     }
 
-    /// <summary>The value a field is read from, as far as the formula tells: that of a reference's first cell, or a field of it.</summary>
+    /// <summary>
+    /// The value a field is read from, as far as the formula tells: that of a reference's first cell, or a field of it
+    /// (measured: (A5).Pop, INDEX(A1:A5,5).Pop and LET(x,A5,x.Pop) bring nothing).
+    /// </summary>
     RichValue? Of(Node node) => node switch
     {
-        ParenNode paren => Of(paren.Inner),
-        UnaryNode { Op: '@' } one => Of(one.Operand),
         RefNode { Sheet: null } reference when reference.Resolve(row, column) is var range => sheet[range.Row, range.Column].Rich,
-        FunctionNode function when FormulaParser.FieldOf(function) is var (value, name, _) => Of(value)?.Field(name).Rich,
+        FunctionNode function when Field(function) is var (value, name) => Of(value)?.Field(name).Rich,
         _ => null,
     };
 
+    /// <summary>The value and the name of a field a formula reads, with a dot or with the function FIELDVALUE.</summary>
+    static (Node Value, string Name)? Field(FunctionNode function) => FormulaParser.FieldOf(function) is var (value, name, _) ? (value, name)
+        : function.Arguments is [var held, TextNode field] && Calc.Functions.Plain(function.Name).Equals("FIELDVALUE", StringComparison.OrdinalIgnoreCase) ? (held, field.Value) : null;
+
     bool Read(FunctionNode function)
     {
-        // A field brings the format its entity shows it in (measured for =A1.Pop, =A1.Pop+1 and =A1:A2.Pop).
-        if (FormulaParser.FieldOf(function) is var (held, field, _))
+        // A field brings the format its entity shows it in (measured for =A1.Pop, =A1.Pop+1, =A1:A2.Pop and =FIELDVALUE(A1,"Pop")).
+        if (Field(function) is var (held, field))
         {
-            if (Of(held)?.FormatOf(field) is { } format && NumberFormat.TryParse(format, out _))
+            if (!inside && Of(held)?.FormatOf(field) is { } format && NumberFormat.TryParse(format, out _))
                 Met(format);
             return true;
         }
@@ -113,7 +121,7 @@ sealed class BroughtFormat
                 return true;
             case "SUM" or "AVERAGE" or "MEDIAN" or "MAX" or "MIN" or "ROUND" or "ROUNDUP" or "ROUNDDOWN" or "INT" or "TRUNC" or "MOD":
             {
-                var inner = new BroughtFormat(sheet, row, column);
+                var inner = new BroughtFormat(sheet, row, column) { inside = true };
                 var plain = false;
                 foreach (var argument in function.Arguments)
                     plain |= !inner.Read(argument);

@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx.Sorting;
 
@@ -11,10 +13,13 @@ namespace FreeSlate.Xlsx.Sorting;
 static class FilterColumns
 {
     /// <summary>
-    /// The extension Excel 16 keeps the date groups of a values filter in, a filter of rich values (MS-XLSX), without
-    /// them in the filter itself (measured).
+    /// The extension Excel 16 keeps filters by a field of rich values in ([MS-XLSX]) and the date groups of a values filter,
+    /// without them in the filter itself (measured).
     /// </summary>
     const string DateGroupsUri = "{1AD28BCE-077C-4C59-8B6E-1921CE8616D4}";
+
+    /// <summary>The extension for filters by a field as the specification names it; Excel writes <see cref="DateGroupsUri"/> (measured).</summary>
+    const string RichFilterUri = "{68452572-C921-441B-96FD-77FB3E787301}";
 
     static readonly XNamespace DateGroups = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2";
     const string DateGroupsPrefix = "xlrd2";
@@ -28,7 +33,7 @@ static class FilterColumns
     {
         var main = XNamespace.Get(sheet.MainNamespace);
         var column = new XElement(main + "filterColumn", new XAttribute("colId", colId.ToString(CultureInfo.InvariantCulture)));
-        var c = area.Column + colId;
+        var c = new Asked(sheet, area.Column + colId, criteria.Field);
         switch (criteria.Kind)
         {
             case ColumnFilterKind.Values:
@@ -42,7 +47,7 @@ static class FilterColumns
                     // Excel takes whole cells or percent, from one to 500 (measured: 0.5 and 501 are refused, 1.5 is 1,
                     // 101 percent and 500 percent are taken), of a column that has numbers.
                     var count = Math.Truncate(criteria.Count);
-                    if (!(count >= 1 && count <= MostTop) || Numbers(sheet, area, c).Count == 0)
+                    if (!(count >= 1 && count <= MostTop) || c.Numbers(area).Count == 0)
                         throw new InvalidOperationException(Filtering.Failed);
                     var top = new XElement(main + "top10");
                     if (criteria.Bottom)
@@ -54,7 +59,7 @@ static class FilterColumns
                     break;
                 }
             case ColumnFilterKind.Dynamic:
-                if (criteria.Dynamic is DynamicFilter.AboveAverage or DynamicFilter.BelowAverage && Numbers(sheet, area, c).Count == 0)
+                if (criteria.Dynamic is DynamicFilter.AboveAverage or DynamicFilter.BelowAverage && c.Numbers(area).Count == 0)
                     throw new InvalidOperationException(Filtering.Failed);
                 column.Add(new XElement(main + "dynamicFilter", new XAttribute("type", DynamicName(criteria.Dynamic))));
                 break;
@@ -67,6 +72,8 @@ static class FilterColumns
             default:
                 throw new NotSupportedException("Filtering by the icons of formats by condition is still to come.");
         }
+        if (criteria.Field != null)
+            OfField(column, criteria.Field);
         return column;
 
         XElement Values(Worksheet sheet, IReadOnlyList<string> values, bool blanks, IReadOnlyList<DateGroup> dates)
@@ -103,6 +110,67 @@ static class FilterColumns
                 new XElement(main + "ext", new XAttribute(XNamespace.Xmlns + DateGroupsPrefix, DateGroups.NamespaceName), new XAttribute("uri", DateGroupsUri),
                     new XElement(DateGroups + "filterColumn", inner)));
         }
+    }
+
+    /// <summary>
+    /// Makes a column's filter one by a field of rich values, as Excel 16 writes it (measured): in its extension, the field at
+    /// each condition; the empty cells kept are a value of their own there, and a single condition with wildcards stays a value
+    /// (val="*a*"). A condition &lt;&gt; and a period of dates name no field.
+    /// </summary>
+    static void OfField(XElement column, string field)
+    {
+        var filter = column.Elements().First();
+        if (filter.Name.LocalName == "extLst")
+            filter = filter.Descendants(DateGroups + "filters").First();
+        var asked = filter.Name.LocalName == "customFilters" ? filter.Elements().Where(e => (string?)e.Attribute("operator") == "notEqual" && (string?)e.Attribute("val") == " ") : [];
+        if (asked.Any() || filter.Name.LocalName == "dynamicFilter" && (string?)filter.Attribute("type") is not ("aboveAverage" or "belowAverage"))
+            return;
+        var key = new XAttribute("key", FieldKey(field));
+        XElement rich;
+        switch (filter.Name.LocalName)
+        {
+            case "filters":
+                rich = new XElement(DateGroups + "filters");
+                if (filter.Attribute("blank") != null)
+                    rich.Add(new XElement(DateGroups + "filter", key, new XAttribute("blank", "1")));
+                foreach (var item in filter.Elements())
+                    rich.Add(new XElement(DateGroups + item.Name.LocalName, item.Name.LocalName == "filter" ? [key, item.Attributes()] : new object[] { item.Attributes(), key }));
+                break;
+            case "customFilters" when filter.Elements().Take(2).Count() == 1 && filter.Elements().First() is var one && one.Attribute("operator") == null:
+                rich = new XElement(DateGroups + "filters", new XElement(DateGroups + "filter", key, one.Attributes()));
+                break;
+            case "customFilters":
+                rich = new XElement(DateGroups + "customFilters", filter.Attributes(), filter.Elements().Select(e => new XElement(DateGroups + "customFilter", e.Attributes(), key)));
+                break;
+            default:
+                rich = new XElement(DateGroups + filter.Name.LocalName, filter.Attributes(), key);
+                break;
+        }
+        var main = column.Name.Namespace;
+        column.RemoveNodes();
+        column.Add(new XElement(main + "extLst",
+            new XElement(main + "ext", new XAttribute("uri", DateGroupsUri), new XAttribute(XNamespace.Xmlns + DateGroupsPrefix, DateGroups.NamespaceName),
+                new XElement(DateGroups + "filterColumn", rich))));
+    }
+
+    /// <summary>A field's name as filters write it: one that begins with # as a step of a path with its length (#14##5#Mayor#3#Age, measured; [MS-XLSX] 2.6.177).</summary>
+    static string FieldKey(string name) => name.StartsWith('#') ? "#" + name.Length.ToString(CultureInfo.InvariantCulture) + "#" + name : name;
+
+    /// <summary>The names a key of a filter or a sort leads through: one, or those of a path, each with its length before it; none for a path that is broken.</summary>
+    internal static string[] FieldPath(string key)
+    {
+        if (!key.StartsWith('#'))
+            return [key];
+        var names = new List<string>();
+        for (var at = 0; at < key.Length && names.Count < RichValue.Deepest;)
+        {
+            var end = key[at] == '#' ? key.IndexOf('#', at + 1) : -1;
+            if (end < 0 || !int.TryParse(key.AsSpan(at + 1, end - at - 1), NumberStyles.None, CultureInfo.InvariantCulture, out var length) || length > key.Length - end - 1)
+                return [];
+            names.Add(key.Substring(end + 1, length));
+            at = end + 1 + length;
+        }
+        return [.. names];
     }
 
     static XElement Filters(XNamespace ns, IEnumerable<string> values, bool blanks)
@@ -241,16 +309,69 @@ static class FilterColumns
     /// <summary>A number as files write it: the shortest digits that read back the same.</summary>
     static string Number(double number) => number.ToString("R", CultureInfo.InvariantCulture);
 
-    /// <summary>The numbers of a column of the filter's data, row by row.</summary>
-    static List<double> Numbers(Worksheet sheet, RangeRef area, int column)
+    /// <summary>What a filter asks of the rows: the values of its column's cells, or a field of the entities in them.</summary>
+    readonly struct Asked(Worksheet sheet, int column, string? field)
     {
-        var numbers = new List<double>();
-        for (var r = area.Row + 1; r <= Filtering.Last(sheet, area); r++)
+        readonly string[]? path = field == null ? null : FieldPath(field);
+
+        public int Column => column;
+
+        /// <summary>
+        /// The value of a row: of a cell with an entity or a link its text; of a field its value, a text for an entity in it;
+        /// null where the cell's value has no such field.
+        /// </summary>
+        public CellValue? Value(int row)
         {
-            if (sheet[r, column] is { IsNumber: true } value)
-                numbers.Add(value.Number);
+            var culture = sheet.Workbook.Culture;
+            var value = sheet[row, column];
+            if (path == null)
+                return Shown(value, culture);
+            if (path.Length == 0)
+                return null;
+            foreach (var name in path)
+            {
+                if (value.Rich is not { } holder || !holder.HasField(name, exact: true))
+                    return null;
+                value = holder.Field(name);
+            }
+            return Shown(value, culture);
         }
-        return numbers;
+
+        static CellValue Shown(in CellValue value, Culture culture) => value.Rich is { } rich
+            ? rich.Picture != null ? CellValue.From(RichShown.Text(rich, culture, false)) : RichShown.Of(rich, culture)
+            : value;
+
+        /// <summary>The number format a row's value is shown in.</summary>
+        public NumberFormat Format(int row)
+        {
+            var culture = sheet.Workbook.Culture;
+            if (path == null)
+            {
+                var format = sheet.Style(row, column).NumberFormat(culture);
+                return format.IsGeneral && sheet[row, column].Rich?.ShownFormat is { } own ? own : format;
+            }
+            var value = sheet[row, column];
+            for (var i = 0; i < path.Length - 1; i++)
+                value = value.Rich?.Field(path[i]) ?? default;
+            if (value.Rich is not { } holder)
+                return NumberFormat.General;
+            return holder.FormatOf(path[^1]) is { } code && NumberFormat.TryParse(code, out var given) ? given : holder.Field(path[^1]).Rich?.ShownFormat ?? NumberFormat.General;
+        }
+
+        /// <summary>The numbers of the filter's data, row by row.</summary>
+        public List<double> Numbers(RangeRef area)
+        {
+            var numbers = new List<double>();
+            for (var r = area.Row + 1; r <= Filtering.Last(sheet, area); r++)
+            {
+                if (Value(r) is { IsNumber: true } value)
+                    numbers.Add(value.Number);
+            }
+            return numbers;
+        }
+
+        /// <summary>A row's date: a number its format shows as a date or a time.</summary>
+        public double? Date(int row) => Value(row) is { IsNumber: true } value && Format(row).IsDateTime ? value.Number : null;
     }
 
     static readonly string[] DynamicNames =
@@ -271,19 +392,19 @@ static class FilterColumns
     /// </summary>
     public static Func<int, bool>? Test(Worksheet sheet, RangeRef area, int column, XElement element)
     {
-        var book = sheet.Workbook;
+        var cells = new Asked(sheet, column, null);
         foreach (var child in element.Elements())
         {
             switch (child.Name.LocalName)
             {
                 case "filters":
-                    return ValuesTest(sheet, column, child);
+                    return ValuesTest(sheet, cells, child);
                 case "customFilters":
-                    return ConditionsTest(sheet, column, child);
+                    return ConditionsTest(sheet, cells, child);
                 case "top10":
-                    return TopTest(sheet, area, column, child);
+                    return TopTest(cells, area, child);
                 case "dynamicFilter":
-                    return DynamicTest(sheet, area, column, child);
+                    return DynamicTest(sheet, cells, area, child);
                 case "colorFilter":
                     return ColorTest(sheet, column, child);
                 case "iconFilter":
@@ -291,9 +412,8 @@ static class FilterColumns
                 case "extLst":
                     foreach (var ext in child.Elements().Where(e => e.Name.LocalName == "ext"))
                     {
-                        if ((string?)ext.Attribute("uri") == DateGroupsUri
-                            && ext.Elements().FirstOrDefault(e => e.Name.LocalName == "filterColumn")?.Elements().FirstOrDefault(e => e.Name.LocalName == "filters") is { } filters)
-                            return ValuesTest(sheet, column, filters);
+                        if ((string?)ext.Attribute("uri") is DateGroupsUri or RichFilterUri && ext.Elements().FirstOrDefault(e => e.Name.LocalName == "filterColumn")?.Elements().FirstOrDefault() is { } filter)
+                            return RichTest(sheet, area, column, filter);
                     }
                     break;
             }
@@ -301,40 +421,81 @@ static class FilterColumns
         return null;
     }
 
+    /// <summary>The test of a filter in Excel's extension: a field of the rich values where its conditions name one, else the cells.</summary>
+    static Func<int, bool>? RichTest(Worksheet sheet, RangeRef area, int column, XElement filter)
+    {
+        // The conditions of one filter may each name a field of its own ([MS-XLSX]); Excel's have the same (measured).
+        var keys = filter.DescendantsAndSelf().Where(e => e.Name.LocalName is "filter" or "customFilter" or "dateGroupItem" or "top10" or "dynamicFilter").Select(e => (string?)e.Attribute("key")).Distinct().ToList();
+        if (keys.Count > 1)
+        {
+            var tests = new List<Func<int, bool>>();
+            foreach (var key in keys)
+            {
+                var part = new XElement(filter);
+                part.Elements().Where(e => (string?)e.Attribute("key") != key).Remove();
+                if (RichTest(sheet, area, column, part) is { } test)
+                    tests.Add(test);
+            }
+            return (string?)filter.Attribute("and") is "1" or "true" ? row => tests.TrueForAll(t => t(row)) : row => tests.Exists(t => t(row));
+        }
+        var asked = new Asked(sheet, column, keys.Count > 0 ? keys[0] : null);
+        return filter.Name.LocalName switch
+        {
+            "filters" => ValuesTest(sheet, asked, filter),
+            "customFilters" => ConditionsTest(sheet, asked, filter),
+            "top10" => TopTest(asked, area, filter),
+            "dynamicFilter" => DynamicTest(sheet, asked, area, filter),
+            _ => null,
+        };
+    }
+
     /// <summary>
     /// A values filter: the cells shown as one of the values, in their number formats and the workbook's language,
     /// letters in either case alike (measured: 1,50 keeps 1.5 shown with 0.00 in German, WAHR keeps TRUE, 1.50 and TRUE
-    /// keep nothing there; apple keeps apple, not apple pie); empty cells where blank is set; dates in the groups.
+    /// keep nothing there; apple keeps apple, not apple pie); empty cells where blank is set; dates in the groups. The values
+    /// of a filter by a field are patterns with wildcards (*a* keeps Germany and France, measured), and blank keeps no cell
+    /// that has not the field.
     /// </summary>
-    static Func<int, bool> ValuesTest(Worksheet sheet, int column, XElement filters)
+    static Func<int, bool> ValuesTest(Worksheet sheet, Asked asked, XElement filters)
     {
         var book = sheet.Workbook;
         var culture = book.Culture;
         var blanks = (string?)filters.Attribute("blank") is "1" or "true";
         var values = new List<string>();
+        var patterns = new List<Wildcards>();
         var groups = new List<(int[] Parts, int Level)>();
         foreach (var child in filters.Elements())
         {
             if (child.Name.LocalName == "filter" && (string?)child.Attribute("val") is { } value)
-                values.Add(value);
+            {
+                if (child.Attribute("key") != null && value.AsSpan().IndexOfAny('*', '?') >= 0)
+                    patterns.Add(new Wildcards(value));
+                else
+                    values.Add(value);
+            }
+            else if (child.Name.LocalName == "filter" && (string?)child.Attribute("blank") is "1" or "true")
+                blanks = true;
             else if (child.Name.LocalName == "dateGroupItem" && Group(child) is { } group)
                 groups.Add(group);
         }
         return row =>
         {
-            var value = sheet[row, column];
+            if (asked.Value(row) is not { } value)
+                return false;
             if (value.IsEmpty || value.IsText && value.Text.Length == 0)
                 return blanks;
-            if (values.Count > 0)
+            if (values.Count > 0 || patterns.Count > 0)
             {
-                var shown = sheet.Style(row, column).NumberFormat(culture).Format(value, culture, book.Date1904).Text;
+                var shown = asked.Format(row).Format(value, culture, book.Date1904).Text;
                 foreach (var text in values)
                 {
                     if (text.Length == shown.Length && culture.SameStretch(text, shown))
                         return true;
                 }
+                if (patterns.Exists(p => p.Match(shown, culture)))
+                    return true;
             }
-            if (groups.Count > 0 && value.IsNumber && sheet.Style(row, column).NumberFormat(culture).IsDateTime && Parts(value.Number, book.Date1904) is { } parts)
+            if (groups.Count > 0 && value.IsNumber && asked.Format(row).IsDateTime && Parts(value.Number, book.Date1904) is { } parts)
             {
                 foreach (var (group, level) in groups)
                 {
@@ -391,10 +552,10 @@ static class FilterColumns
     /// keeps no text of digits); = and &lt;&gt; take wildcards and find texts alone (=1* keeps no number shown 1,50);
     /// &lt;&gt; keeps everything else, empty cells and errors too, but &lt;&gt; with a space keeps what is not empty.
     /// </summary>
-    static Func<int, bool> ConditionsTest(Worksheet sheet, int column, XElement filters)
+    static Func<int, bool> ConditionsTest(Worksheet sheet, Asked asked, XElement filters)
     {
         var test = ConditionsTest(sheet, filters);
-        return row => test(sheet[row, column]);
+        return row => asked.Value(row) is { } value && test(value);
     }
 
     /// <summary>The test a condition puts to values that stand in no cell, as the items of pivot fields; null for one that asks nothing.</summary>
@@ -494,9 +655,9 @@ static class FilterColumns
     /// the bottom 6 of 19 keep seven where two are 5; 10 percent of 19 keep one, 25 percent four). The last number kept
     /// is written as filterVal.
     /// </summary>
-    static Func<int, bool>? TopTest(Worksheet sheet, RangeRef area, int column, XElement top)
+    static Func<int, bool>? TopTest(Asked asked, RangeRef area, XElement top)
     {
-        var numbers = Numbers(sheet, area, column);
+        var numbers = asked.Numbers(area);
         var highest = (string?)top.Attribute("top") is not ("0" or "false");
         var percent = (string?)top.Attribute("percent") is "1" or "true";
         if (!double.TryParse((string?)top.Attribute("val"), NumberStyles.Float, CultureInfo.InvariantCulture, out var val) || numbers.Count == 0)
@@ -508,7 +669,7 @@ static class FilterColumns
         count = Math.Clamp(count, 1, numbers.Count);
         var last = numbers[count - 1];
         top.SetAttributeValue("filterVal", Number(last));
-        return row => sheet[row, column] is { IsNumber: true } value && (highest ? value.Number >= last : value.Number <= last);
+        return row => asked.Value(row) is { IsNumber: true } value && (highest ? value.Number >= last : value.Number <= last);
     }
 
     /// <summary>
@@ -517,7 +678,7 @@ static class FilterColumns
     /// clock; dates of a quarter or month of any year. A period keeps dates alone: numbers the cell's format shows as dates
     /// (measured: Q1 keeps no number shown as General).
     /// </summary>
-    static Func<int, bool>? DynamicTest(Worksheet sheet, RangeRef area, int column, XElement filter)
+    static Func<int, bool>? DynamicTest(Worksheet sheet, Asked asked, RangeRef area, XElement filter)
     {
         var book = sheet.Workbook;
         var type = (string?)filter.Attribute("type");
@@ -527,31 +688,27 @@ static class FilterColumns
         var kind = (DynamicFilter)index;
         if (kind is DynamicFilter.AboveAverage or DynamicFilter.BelowAverage)
         {
-            var numbers = Numbers(sheet, area, column);
+            var numbers = asked.Numbers(area);
             if (numbers.Count == 0)
                 return null;
             var average = numbers.Sum() / numbers.Count;
             filter.SetAttributeValue("val", Number(average));
             var above = kind == DynamicFilter.AboveAverage;
-            return row => sheet[row, column] is { IsNumber: true } value && (above ? value.Number > average : value.Number < average);
+            return row => asked.Value(row) is { IsNumber: true } value && (above ? value.Number > average : value.Number < average);
         }
         if (kind >= DynamicFilter.Quarter1)
         {
             filter.SetAttributeValue("val", null);
             filter.SetAttributeValue("maxVal", null);
             var (quarter, month) = kind <= DynamicFilter.Quarter4 ? (kind - DynamicFilter.Quarter1 + 1, 0) : (0, kind - DynamicFilter.January + 1);
-            return row => Date(sheet, row, column) is { } serial && Parts(serial, book.Date1904) is { } parts
+            return row => asked.Date(row) is { } serial && Parts(serial, book.Date1904) is { } parts
                 && (quarter > 0 ? (parts[1] - 1) / 3 + 1 == quarter : parts[1] == month);
         }
         var (from, to) = Period(book, kind);
         filter.SetAttributeValue("val", Number(from));
         filter.SetAttributeValue("maxVal", Number(to));
-        return row => Date(sheet, row, column) is { } serial && serial >= from && serial < to;
+        return row => asked.Date(row) is { } serial && serial >= from && serial < to;
     }
-
-    /// <summary>A cell's date: a number its format shows as a date or a time.</summary>
-    static double? Date(Worksheet sheet, int row, int column) =>
-        sheet[row, column] is { IsNumber: true } value && sheet.Style(row, column).NumberFormat(sheet.Workbook.Culture).IsDateTime ? value.Number : null;
 
     /// <summary>
     /// The days of a period counted from today, its first and the first after it (measured on Monday 2026-12-21: this

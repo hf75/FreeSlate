@@ -148,12 +148,11 @@ static class FormulaWriter
                 }
                 if (shown != null && FormulaParser.FieldOf(function) is var (held, field, bracketed))
                 {
-                    // A field, A1.Population: what no dot can stand behind gets parentheses, as it needs them to be typed.
-                    var closed = held is not (BinaryNode { Op: < BinaryOp.Union } or UnaryNode { Op: not '@' } or PostfixNode { Op: '%' } or NumberNode or NameNode)
-                        || held is NameNode parameter && parameter.Name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase);
-                    text.Append(closed ? "" : "(");
+                    // A field, A1.Population; that of a defined name always in brackets, and a calculation without parentheses, though
+                    // it needs them to be typed (measured, =A1+1.Name for _FV(A1+1,"Name")).
+                    bracketed |= held is NameNode named && !named.Name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase);
                     Write(text, held, row, column, shown, cuts);
-                    text.Append(closed ? "." : ").").Append(FormulaParser.FieldName(field, bracketed));
+                    text.Append('.').Append(FormulaParser.FieldName(field, bracketed));
                     break;
                 }
                 // A function of Excel's by its name in the culture, in capitals however it was written; any other name as it is.

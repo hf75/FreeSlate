@@ -1,3 +1,5 @@
+using FreeSlate.Xlsx.Formats;
+
 namespace FreeSlate.Xlsx
 {
     public sealed partial class Culture
@@ -53,6 +55,43 @@ namespace FreeSlate.Xlsx.Rich
                 ValueKind.Logical => culture.Logical(shown.Logical),
                 ValueKind.Error => culture.ErrorText(shown.Error),
                 _ => shown.Text,
+            };
+        }
+
+        /// <summary>
+        /// What Find looks for in the cell of a rich value (measured): the text it shows, a picture's alternative text, and of the
+        /// fields its card shows the names and the values: a number as its field shows it or, where contents are looked for, as it
+        /// is entered; the items of several values, the text of an entity but none of its own fields.
+        /// </summary>
+        public static IEnumerable<string> Words(RichValue rich, Culture culture, bool date1904, bool contents)
+        {
+            yield return Text(rich, culture, date1904);
+            if (contents && rich.Basic.Kind == ValueKind.Number)
+                yield return culture.General(rich.Basic.Number);
+            foreach (var field in rich.Fields)
+            {
+                if (!field.OnCard)
+                    continue;
+                yield return field.Name;
+                var format = !contents && field.NumberFormat is { } code && NumberFormat.TryParse(code, out var given) ? given : null;
+                if (field.Value.Rich is { Kind: RichKind.Array } several)
+                {
+                    for (var i = 0; i < several.Rows * several.Columns; i++)
+                        yield return Word(several[i / several.Columns, i % several.Columns], null);
+                }
+                else
+                    yield return Word(field.Value, format);
+            }
+
+            string Word(CellValue value, NumberFormat? format) => format != null && value.IsNumber && format.Format(value.Plain, culture, date1904) is { Overflow: false } shown ? shown.Text : Plain(value);
+
+            string Plain(CellValue value) => value.Rich is { } inner ? Text(inner, culture, date1904) : value.Kind switch
+            {
+                ValueKind.Number => culture.General(value.Number),
+                ValueKind.Logical => culture.Logical(value.Logical),
+                ValueKind.Error => culture.ErrorText(value.Error),
+                ValueKind.Text => value.Text,
+                _ => "",
             };
         }
 

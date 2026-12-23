@@ -308,14 +308,14 @@ static class TableEditor
     /// <summary>What a sort names of the table's rows of data, as they are now; columns that are gone leave it.</summary>
     static void Sorted(XElement sort, RangeRef data)
     {
-        foreach (var target in sort.Elements().Where(e => e.Name.LocalName == "sortCondition").Append(sort).ToList())
+        foreach (var target in SortMarkup.Conditions(sort).Append(sort).ToList())
         {
             if ((string?)target.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var range))
                 continue;
             if (target == sort)
                 target.SetAttributeValue("ref", data.ToMarkup());
             else if (range.Column < data.Column || range.LastColumn > data.LastColumn)
-                target.Remove();
+                SortMarkup.Remove(target);
             else
                 target.SetAttributeValue("ref", (range with { Row = data.Row, LastRow = data.LastRow }).ToMarkup());
         }

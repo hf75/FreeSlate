@@ -224,6 +224,9 @@ public sealed class RichValue : IEquatable<RichValue>
     /// <summary>Whether the value has a field of a name that formulas read.</summary>
     public bool HasField(string name) => Core.Place(name) >= 0;
 
+    /// <summary>Whether the value has a field of a name in just these letters, as sorts and filters ask for one (measured: "name" is no field of a value with one called Name there).</summary>
+    internal bool HasField(string name, bool exact) => Core is var core && core.Place(name) is >= 0 and var at && (!exact || core.Structure.Keys[at].Name == name);
+
     /// <summary>The number format a field is shown in, null for none and where there is no such field.</summary>
     internal string? FormatOf(string name) => Core is var core && core.Place(name) is >= 0 and var at ? core.Formats?.Of(core.Structure.Keys[at].Name) : null;
 
@@ -237,8 +240,8 @@ public sealed class RichValue : IEquatable<RichValue>
 
     readonly record struct PropertyFormats(PropertyBag Bag)
     {
-        public string? Self => Of("_Self");
-        public string? Of(string key) => (Bag[key] as RichStyle)?.NumberFormat;
+        public string? Self => (Bag["_Self"] as RichStyle)?.ShownFormat;
+        public string? Of(string key) => Bag[key] is RichStyle style ? style.NumberFormat ?? style.ShownFormat : null;
     }
 
     /// <summary>An item as the value of a cell; what no cell can hold is #UNKNOWN!, as Excel shows it (measured).</summary>
@@ -287,7 +290,7 @@ public sealed class RichValue : IEquatable<RichValue>
             throw new ArgumentException("The number is none a cell can hold.", nameof(number));
         if (!Xlsx.Formats.NumberFormat.TryParse(format, out _))
             throw new FormatException($"'{format}' is no number format.");
-        return new RichValue(RichStructure.FormattedNumber, [new PropertyBag(["_Self"], [new RichStyle(format)])], CellValue.From(number));
+        return new RichValue(RichStructure.FormattedNumber, [new PropertyBag(["_Self"], [new RichStyle(format, format)])], CellValue.From(number));
     }
 
     /// <summary>Several values in rows and columns, for the field of an entity: a formula that reads the field spills them.</summary>

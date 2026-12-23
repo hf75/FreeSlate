@@ -33,7 +33,7 @@ static class RichMaker
                 if (!Formats.NumberFormat.TryParse(format, out _))
                     throw new FormatException($"'{format}' is no number format.");
                 if (item is double)
-                    formats.Add((name, new RichStyle(format)));
+                    formats.Add((name, new RichStyle(format, format)));
             }
         }
         if (fields.Length > 1)

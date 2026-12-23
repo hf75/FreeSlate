@@ -79,7 +79,7 @@ sealed partial class RichParts
         readonly OpcPackage package = rich.package;
         readonly Dictionary<string, (string Name, XDocument Document)> open = new(StringComparer.Ordinal);
         readonly Dictionary<object, int> placed = new(ReferenceEqualityComparer.Instance);
-        readonly Dictionary<string, int> styles = new(StringComparer.Ordinal);
+        readonly Dictionary<(string?, string?), int> styles = [];
         readonly Dictionary<string, int> shapes = new(StringComparer.Ordinal);
 
         static readonly XNamespace First = Data, Second = Data2;
@@ -208,7 +208,7 @@ sealed partial class RichParts
         {
             switch (item)
             {
-                case RichStyle style: return ("i", [Number(Style(style.NumberFormat ?? "General"))]);
+                case RichStyle style: return ("i", [Number(Style(style))]);
                 case object[] many:
                 {
                     var items = System.Array.ConvertAll(many, BagItem);
@@ -238,12 +238,13 @@ sealed partial class RichParts
             return found;
         }
 
-        /// <summary>The number of a rich style with a number format, which counts the styles from one; it is added where no style says just that.</summary>
-        int Style(string format)
+        /// <summary>The number of a rich style with its number formats, which counts the styles from one; it is added where no style says just that.</summary>
+        int Style(RichStyle wanted)
         {
-            if (styles.TryGetValue(format, out var had))
+            var (format, shown) = (wanted.NumberFormat ?? (wanted.ShownFormat == null ? "General" : null), wanted.ShownFormat);
+            if (styles.TryGetValue((format, shown), out var had))
                 return had;
-            var root = Root("richStyles", "richStyles.xml", "application/vnd.ms-excel.richStyles+xml", () => new XElement(Second + "richStyleSheet",
+            var root = Root("richStyles", "richStyles.xml", "application/vnd.ms-excel.richStyles+xml", () => new XElement(Second + "richStyleSheet", new XAttribute(XNamespace.Xmlns + "x", Main.NamespaceName),
                 new XElement(Second + "richProperties", new XElement(Second + "rPr", new XAttribute("n", "NumberFormat"), new XAttribute("t", "s"))), new XElement(Second + "richStyles")));
             var space = root.Name.Namespace;
             XElement List(string name)
@@ -270,16 +271,33 @@ sealed partial class RichParts
                 properties.Add(new XElement(space + "rPr", new XAttribute("n", "NumberFormat"), new XAttribute("t", "s")));
                 property = names.Count;
             }
+            var look = shown == null ? -1 : Look(root, shown);
             var list = List("richStyles");
             var all = list.Elements(space + "rSty").ToList();
-            var at = all.FindIndex(s => s.Attribute("dxfid") == null && s.Elements().Count() == 1 && s.Elements(space + "rpv").FirstOrDefault() is { } only
-                && Integer(only.Attribute("i"), -1) == property && XString.Decode(only.Value) == format);
+            var at = all.FindIndex(s => Integer(s.Attribute("dxfid"), -1) == look && s.Elements().Count() == (format == null ? 0 : 1)
+                && (format == null || s.Elements(space + "rpv").FirstOrDefault() is { } only && Integer(only.Attribute("i"), -1) == property && XString.Decode(only.Value) == format));
             if (at < 0)
             {
-                list.Add(new XElement(space + "rSty", new XElement(space + "rpv", new XAttribute("i", property), Preserve(format), XString.Encode(format))));
+                list.Add(new XElement(space + "rSty", look < 0 ? null : new XAttribute("dxfid", look),
+                    format == null ? null : new XElement(space + "rpv", new XAttribute("i", property), Preserve(format), XString.Encode(format))));
                 at = all.Count;
             }
-            return styles[format] = at + 1;
+            return styles[(format, shown)] = at + 1;
+        }
+
+        /// <summary>The place of a look with nothing but a number format among those of the rich styles; it is added where there is none.</summary>
+        static int Look(XElement root, string format)
+        {
+            var looks = root.Element(root.Name.Namespace + "dxfs");
+            if (looks == null)
+                root.AddFirst(looks = new XElement(root.Name.Namespace + "dxfs"));
+            var all = Named(looks, "dxf").ToList();
+            var at = all.FindIndex(d => d.Elements().Count() == 1 && (string?)Named(d, "numFmt").FirstOrDefault()?.Attribute("formatCode") == format);
+            if (at >= 0)
+                return at;
+            looks.Add(new XElement(Main + "dxf", new XElement(Main + "numFmt", new XAttribute("numFmtId", 164 + all.Count), new XAttribute("formatCode", format))));
+            Count(looks, "dxf");
+            return all.Count;
         }
 
         // ---------------------------------------------------------------- pictures

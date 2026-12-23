@@ -60,12 +60,15 @@ public sealed class CellPicture
 
     (double, double)? size;
 
-    /// <summary>Whether two pictures are the same: the same file or address, shown in the same way and described alike (measured: UNIQUE tells pictures with different alternative texts apart).</summary>
+    /// <summary>
+    /// Whether two pictures are the same: the same file or address, shown in the same way and described alike, letters in
+    /// either case (measured: UNIQUE tells pictures with different alternative texts apart, but not "a" and "A").
+    /// </summary>
     internal bool Same(CellPicture? other)
     {
         if (ReferenceEquals(this, other))
             return true;
-        if (other == null || Address != other.Address || Description != other.Description || Sizing != other.Sizing || Height != other.Height || Width != other.Width)
+        if (other == null || Address != other.Address || !Description.Equals(other.Description, StringComparison.OrdinalIgnoreCase) || Sizing != other.Sizing || Height != other.Height || Width != other.Width)
             return false;
         if (Address != null)
             return true;
@@ -74,5 +77,5 @@ public sealed class CellPicture
         return (Data, other.Data) switch { (null, null) => true, ({ } a, { } b) => a.AsSpan().SequenceEqual(b), _ => false };
     }
 
-    internal int Hash() => HashCode.Combine(Address, Description, Sizing, Height, Width, Address == null ? Data?.Length ?? 0 : 0);
+    internal int Hash() => HashCode.Combine(Address, Description.GetHashCode(StringComparison.OrdinalIgnoreCase), Sizing, Height, Width, Address == null ? Data?.Length ?? 0 : 0);
 }

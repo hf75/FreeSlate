@@ -8,12 +8,14 @@ namespace FreeSlate.Xlsx.Formulas;
 /// <list type="bullet">
 /// <item>The dot binds less tightly than the colon and the at sign (A1:A4.Population is a field of each cell, @A1:A4.Population
 /// that of the formula's row) and tighter than all that calculates (-A1.Population, A1.Population%).</item>
-/// <item>Without brackets a field's name is letters and digits (A1.1a, A1.Größe); what goes on otherwise is a name as it was
-/// before there were fields: A1..Name, A1.a_b, A1.a? and A1.Name. are #NAME?. So is what stands where only a reference may:
-/// ROW(A1.Name), A1.Name:B2 and A1.Name#. A defined name does not take fields (Total.Population is a longer name),
-/// the names LET and LAMBDA give do.</item>
+/// <item>Without brackets a field's name is a letter or a digit, then letters, digits and underscores (A1.1a, A1.Größe, A1.a_b);
+/// what goes on otherwise is a name as it was before there were fields: A1..Name, A1._a, A1.a? and A1.Name. are #NAME?, and so
+/// is A1.R1C1 (but (A1).R1C1 is a field). So is what stands where only a reference may: ROW(A1.Name), A1.Name:B2 and A1.Name#.
+/// A defined name takes a field in brackets only (Capital.[Name]; Capital.Name is a longer name), the names LET and LAMBDA give
+/// take both.</item>
 /// <item>In brackets an apostrophe stands before each apostrophe and bracket of the name, [Quote''s] and [a'[b]; Excel refuses
 /// one before anything else and a bracket without one.</item>
+/// <item>The function of files is not typed: =_FV(A1,"Population") is refused.</item>
 /// </list>
 /// </summary>
 sealed partial class FormulaParser
@@ -30,6 +32,8 @@ sealed partial class FormulaParser
         if (syntax.Culture == null || names)
             return -1;
         var i = position;
+        // After a cell's word a field that reads like a cell with counted rows and columns makes the whole a name.
+        var cell = position > 0 && char.IsAsciiLetterOrDigit(text[position - 1]);
         do
         {
             i++;
@@ -41,9 +45,9 @@ sealed partial class FormulaParser
                 continue;
             }
             var start = i;
-            while (i < text.Length && char.IsLetterOrDigit(text[i]))
+            while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_' && i > start))
                 i++;
-            if (i == start || IsCounted(text.AsSpan(start, i - start)))
+            if (i == start || cell && IsCounted(text.AsSpan(start, i - start)))
                 return -1;
         }
         while (i < text.Length && text[i] == '.');
@@ -124,26 +128,29 @@ sealed partial class FormulaParser
     /// <summary>A name's fields in brackets, x.[First name]: the word read up to the bracket ends with the dot that belongs to them.</summary>
     bool EndsBeforeField(string word) => syntax.Culture != null && word.Length > 1 && word[^1] == '.' && word[^2] != '.' && Bracketed(at, null) >= 0;
 
-    /// <summary>The field of a value a function of files stands for, where it is written with a dot; null where it is a function like another.</summary>
+    /// <summary>
+    /// The field of a value a function of files stands for, where it is written with a dot; null where it is a function like
+    /// another. A name in a cell shows as none (=A1., measured), one that is calculated Excel does not show at all.
+    /// </summary>
     public static (Node Value, string Name, bool Bracketed)? FieldOf(FunctionNode function) =>
-        function.Name.Equals(Calc.Functions.FieldNotation, StringComparison.OrdinalIgnoreCase) && function.Arguments is [var value, TextNode name, ..]
-        && function.Arguments.Length <= 3 && function.Arguments is [_, _] or [_, _, LogicalNode or MissingNode]
-            ? (value, name.Value, function.Arguments is [_, _, LogicalNode { Value: true }]) : null;
+        function.Arguments is [var value, TextNode or RefNode, ..] && function.Arguments is [_, _] or [_, _, LogicalNode or NumberNode or MissingNode]
+        && Calc.Functions.Plain(function.Name).Equals(Calc.Functions.FieldNotation, StringComparison.OrdinalIgnoreCase)
+            ? (value, (function.Arguments[1] as TextNode)?.Value ?? "", function.Arguments is [_, _, LogicalNode { Value: true } or NumberNode { Value: not 0 }]) : null;
 
     /// <summary>Whether a field's name can be written without brackets.</summary>
     static bool IsBare(string name)
     {
-        foreach (var c in name)
+        for (var i = 0; i < name.Length; i++)
         {
-            if (!char.IsLetterOrDigit(c))
+            if (!char.IsLetterOrDigit(name[i]) && (i == 0 || name[i] != '_'))
                 return false;
         }
-        return name.Length > 0 && !IsCounted(name);
+        return name.Length > 0;
     }
 
     /// <summary>A field's name as it is written after its dot.</summary>
     public static string FieldName(string name, bool bracketed) =>
-        !bracketed && IsBare(name) ? name : "[" + name.Replace("'", "''").Replace("[", "'[").Replace("]", "']") + "]";
+        !bracketed && (name.Length == 0 || IsBare(name)) ? name : "[" + name.Replace("'", "''").Replace("[", "'[").Replace("]", "']") + "]";
 
     /// <summary>
     /// A name that LET or LAMBDA gave, with fields: x.Mayor.Age. The name is the longest beginning of the word that was given.

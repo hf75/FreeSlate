@@ -112,8 +112,16 @@ sealed class PropertyBag(string[] keys, object[] items)
     }
 }
 
-/// <summary>A style of rich values, of which the engine acts on the number format.</summary>
-sealed class RichStyle(string? numberFormat)
+/// <summary>
+/// A style of rich values, of which the engine acts on the number formats. Measured: a number that brings its format is shown in
+/// that of the look the style names (dxfid), and in General where only the style's property NumberFormat gives one; a formula that
+/// reads a field brings the property's into its cell.
+/// </summary>
+sealed class RichStyle(string? numberFormat, string? shownFormat)
 {
+    /// <summary>What the property NumberFormat says.</summary>
     public string? NumberFormat { get; } = numberFormat;
+
+    /// <summary>The number format of the look the style names.</summary>
+    public string? ShownFormat { get; } = shownFormat;
 }

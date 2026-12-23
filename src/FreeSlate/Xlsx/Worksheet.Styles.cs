@@ -340,9 +340,12 @@ public sealed partial class Worksheet
             return null;
         var culture = Workbook.Culture;
         var format = style.NumberFormat(culture);
-        // A number with a format of its own is shown in that where the cell has none (measured).
+        // A number with a format of its own is shown in that where the cell has none; the text of an entity or a link as it is,
+        // whatever the cell's format says of texts (measured, "x"@ and ;;;).
         if (value.Rich is { ShownFormat: { } own } && format.IsGeneral)
             format = own;
+        else if (value.Kind == ValueKind.Error && value.Rich is { Kind: not RichKind.Error })
+            return NumberFormat.General;
         if (value.Kind != ValueKind.Error && !Conditions.IsEmpty)
         {
             var effect = Conditions.At(row, column, value);

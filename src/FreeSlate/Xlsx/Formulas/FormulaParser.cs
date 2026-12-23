@@ -46,6 +46,9 @@ sealed partial class FormulaParser
     {
         if (syntax.Culture is not { } culture)
             return word;
+        // What files write for a field is typed with a dot (measured: =_FV(A1,"Name") is refused).
+        if (Calc.Functions.Plain(word).Equals(Calc.Functions.FieldNotation, StringComparison.OrdinalIgnoreCase))
+            throw Error("That function isn't valid.");
         var english = culture.EnglishFunction(word);
         if (!english.Equals(word, StringComparison.OrdinalIgnoreCase))
             return english;
@@ -610,7 +613,8 @@ sealed partial class FormulaParser
         i++;
         if (!ColumnAt(ref i, out var last, out var lastAbsolute))
             return null;
-        if (i < text.Length && (GoesOn(i) || text[i] is '(' or '!' or '$'))
+        // A field takes a dollar sign before the last column (measured: =$A:$A.Name is one, =A:A.Name a name after a colon).
+        if (i < text.Length && ((lastAbsolute ? GoesOn(i) : IsNameChar(text[i])) || text[i] is '(' or '!' or '$'))
             return null;
         at = i;
         return new RefNode

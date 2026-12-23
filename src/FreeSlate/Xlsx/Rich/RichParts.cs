@@ -244,8 +244,8 @@ sealed partial class RichParts
         }
 
         /// <summary>
-        /// The rich styles: each names properties by their places in the list of them, and a format among those of the part; the
-        /// engine acts on the number format, which either may give (measured: a format that is none is General).
+        /// The rich styles: each names properties by their places in the list of them, and a look among those of the part; the
+        /// engine acts on the number formats of both.
         /// </summary>
         List<RichStyle> ReadStyles()
         {
@@ -258,8 +258,8 @@ sealed partial class RichParts
             return sheet.Elements().FirstOrDefault(e => e.Name.LocalName == "richStyles") is not { } found ? []
                 : Named(found, "rSty").Select(style => new RichStyle(Named(style, "rpv")
                     .Where(v => Integer(v.Attribute("i"), -1) is var at && (uint)at < (uint)properties.Count && properties[at] == "NumberFormat")
-                    .Select(v => XString.Decode(v.Value)).FirstOrDefault()
-                    ?? (Integer(style.Attribute("dxfid"), -1) is var look && (uint)look < (uint)formats.Count ? formats[look] : null))).ToList();
+                    .Select(v => XString.Decode(v.Value)).FirstOrDefault(),
+                    Integer(style.Attribute("dxfid"), -1) is var look && (uint)look < (uint)formats.Count ? formats[look] : null)).ToList();
         }
     }
 
