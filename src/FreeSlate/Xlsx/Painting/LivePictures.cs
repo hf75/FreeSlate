@@ -4,6 +4,7 @@ using FreeSlate.Metafiles;
 using FreeSlate.Rendering;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
+using FreeSlate.Xlsx.Printing;
 
 namespace FreeSlate.Xlsx.Painting;
 
@@ -36,8 +37,9 @@ sealed class LiveNesting
 /// the objects over it, stretched into the picture's frame, on paper too. Measured in pictures of Excel's window: the
 /// image takes in the line before the first column and row, so that one in the range's own size is a pixel narrower than
 /// the cells; what has no fill is transparent; the gridlines are there where the window of the range's sheet shows them;
-/// letters are stretched with the rest; the marks of notes and the buttons of filters are in it. The file keeps the picture Excel painted last (an EMF), which it shows until a
-/// cell changes; here the cells are painted at once.
+/// letters are stretched with the rest; the marks of notes and the buttons of filters are in it. On paper it shows the cells
+/// as they print themselves, with the gridlines and headings the range's sheet prints. The file keeps the picture Excel
+/// painted last (an EMF), which it shows until a cell changes; here the cells are painted at once.
 /// </summary>
 static class LivePictures
 {
@@ -60,9 +62,10 @@ static class LivePictures
     /// </summary>
     /// <param name="cut">What is cut off the image at its left, top, right and bottom, as parts of its size.</param>
     /// <param name="keeps">Takes what keeps the pictures the items name.</param>
-    public static List<SceneItem>? Draw(Worksheet home, string reference, ObjectFrame frame, (double Left, double Top, double Right, double Bottom) cut, SvgPaint paint, LiveNesting? within, List<object> keeps)
+    /// <param name="paper">Whether the picture prints.</param>
+    public static List<SceneItem>? Draw(Worksheet home, string reference, ObjectFrame frame, (double Left, double Top, double Right, double Bottom) cut, SvgPaint paint, LiveNesting? within, List<object> keeps, bool paper)
     {
-        if (Cells(home, reference, paint, within, keeps) is not var (items, width, height))
+        if (Cells(home, reference, paint, within, keeps, paper) is not var (items, width, height))
             return null;
         var (wide, high) = (width * (1 - cut.Left - cut.Right), height * (1 - cut.Top - cut.Bottom));
         if (!(wide > 0 && high > 0))
@@ -77,10 +80,10 @@ static class LivePictures
     }
 
     /// <summary>The picture of cells a file keeps for programs that do not draw them, a metafile; null where they cannot be found or are none that are shown.</summary>
-    public static byte[]? Image(Worksheet home, string reference, LiveNesting? within = null)
+    public static byte[]? Image(Worksheet home, string reference, LiveNesting? within = null, bool paper = false)
     {
         var keeps = new List<object>();
-        if (Cells(home, reference, new SvgPaint(), within, keeps) is not var (items, width, height) || width < 1 || height < 1)
+        if (Cells(home, reference, new SvgPaint(), within, keeps, paper) is not var (items, width, height) || width < 1 || height < 1)
             return null;
         var image = MetafileWriter.Write(items, width * 0.75, height * 0.75);
         GC.KeepAlive(keeps);
@@ -92,13 +95,13 @@ static class LivePictures
     /// outline that is no rectangle, a shadow (that of its letters and lines, where it has no fill), a recolored image. It
     /// names the metafile of its cells itself. Null for a plain one, and where its cells cannot be drawn.
     /// </summary>
-    public static XElement? Dressed(Worksheet home, XElement picture, string reference, LiveNesting? within)
+    public static XElement? Dressed(Worksheet home, XElement picture, string reference, LiveNesting? within, bool paper)
     {
         var look = picture.Elements().FirstOrDefault(e => e.Name.LocalName == "spPr");
         var plain = look == null || !look.Elements(A + "custGeom").Any() && (string?)look.Element(A + "prstGeom")?.Attribute("prst") is null or "rect"
             && !look.Elements().Any(e => e.Name.LocalName is "effectLst" or "effectDag" && e.HasElements || e.Name.LocalName is "scene3d" or "sp3d");
         var blip = picture.Elements().FirstOrDefault(e => e.Name.LocalName == "blipFill")?.Element(A + "blip");
-        if (blip == null || plain && blip.Elements().All(e => e.Name.LocalName == "extLst") || Image(home, reference, within) is not { } image)
+        if (blip == null || plain && blip.Elements().All(e => e.Name.LocalName == "extLst") || Image(home, reference, within, paper) is not { } image)
             return null;
         var dressed = new XElement(picture);
         blip = dressed.Elements().First(e => e.Name.LocalName == "blipFill").Element(A + "blip")!;
@@ -108,8 +111,11 @@ static class LivePictures
         return dressed;
     }
 
-    /// <summary>The cells a picture shows as their window does, with the size they take there in pixels, the lines before the first of them included.</summary>
-    static (List<SceneItem> Items, double Width, double Height)? Cells(Worksheet home, string reference, SvgPaint paint, LiveNesting? within, List<object> keeps)
+    /// <summary>
+    /// The cells a picture shows as their window does, with the size they take there in pixels, the lines before the first of
+    /// them included; or as they print.
+    /// </summary>
+    static (List<SceneItem> Items, double Width, double Height)? Cells(Worksheet home, string reference, SvgPaint paint, LiveNesting? within, List<object> keeps, bool paper)
     {
         if (ControlCells.Find(home, reference) is not var (sheet, range))
             return null;
@@ -126,14 +132,22 @@ static class LivePictures
                 return null;
             if (rows.Lines.Length == 0 || columns.Lines.Length == 0)
                 return ([], 0, 0);
+            if (paper)
+            {
+                var printed = PagePainter.Picture(SheetPrint.ForPicture(sheet, nesting), paint, rows.Lines, columns.Lines, out var kept);
+                if (kept != null)
+                    keeps.Add(kept);
+                // In the pixels of a window, which the frame counts in.
+                return (printed.Items, printed.Width * Paper.Point / 0.75, printed.Height * Paper.Point / 0.75);
+            }
             var colors = new SheetWindowColors();
             var items = ScreenPainter.Paint(device, paint, colors, rows.Lines, columns.Lines, 1, 1, sheet.View.GridLines, out var cells);
             items.AddRange(WindowPainter.CellMarks(device, colors, rows, columns));
             items.AddRange(ScreenPainter.Objects(device, paint, rows, columns, out var objects));
-            foreach (var kept in (object?[])[cells, objects])
+            foreach (var one in (object?[])[cells, objects])
             {
-                if (kept != null)
-                    keeps.Add(kept);
+                if (one != null)
+                    keeps.Add(one);
             }
             return (items, columns.At[^1], rows.At[^1]);
         }

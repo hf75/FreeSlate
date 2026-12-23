@@ -44,6 +44,15 @@ sealed class SheetDrawings
         /// <summary>The cells a picture of cells shows; null for any other object.</summary>
         public string? Cells { get; init; } = LivePictures.Reference(Shape);
 
+        /// <summary>How far the object is turned, in degrees.</summary>
+        public double Turn => turn ??= Shape.Name.LocalName == "graphicFrame" ? 0 : ObjectFrame.Of(Shape).Turn;
+
+        double? turn;
+
+        /// <summary>What the object covers as it is turned, of one that stands in such a box: a corner may reach beyond that.</summary>
+        public (double Left, double Top, double Right, double Bottom) Covers(double left, double top, double right, double bottom) =>
+            Turn == 0 ? (left, top, right, bottom) : ObjectFrame.In((left, top, right - left, bottom - top), Turn, false, false).Covers;
+
         /// <summary>Whether the object shows cells, or a member of the group it is.</summary>
         public bool Live => live ??= Cells != null || Shape.Name.LocalName == "grpSp" && Shape.Descendants(LivePictures.A14 + "cameraTool").Any();
 
@@ -66,6 +75,9 @@ sealed class SheetDrawings
 
     readonly List<object> within = [];
     LiveNesting? nesting;
+
+    /// <summary>Whether the objects are drawn for paper, and whether for a window itself rather than for a picture in it.</summary>
+    bool paper, window;
 
     /// <summary>The anchored objects in the order they are drawn, the later over the earlier.</summary>
     public List<Anchor> Anchors { get; } = [];
@@ -100,7 +112,7 @@ sealed class SheetDrawings
         }
         if (document == null && kept.Count == 0)
             return null;
-        var drawings = new SheetDrawings(sheet, part) { nesting = device.Nesting };
+        var drawings = new SheetDrawings(sheet, part) { nesting = device.Nesting, paper = device.OnPaper, window = !device.OnPaper && device.Nesting == null };
         if (kept.Count > 0)
             drawings.Read(kept, device);
         if (document?.Root is not { } root)
@@ -160,8 +172,13 @@ sealed class SheetDrawings
         {
             if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, _) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
                 continue;
-            Anchors.Add(new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
-                (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id))
+            var placed = new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
+                (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id));
+            // A picture of the VML alone, a line to sign on, keeps its size on paper, where an embedded object goes with its
+            // cells (measured: 191.6 points of 192 beside columns that print by 7 percent wider).
+            if (device.OnPaper && one.Kind == KeptKind.Picture)
+                placed = placed with { Sized = true, Width = Along(from.Column, from.ColumnOffset, to.Column, to.ColumnOffset, device.ScreenWidth), Height = Along(from.Row, from.RowOffset, to.Row, to.RowOffset, device.ScreenHeight) };
+            Anchors.Add(placed with
             {
                 Kept = one,
                 Source = source,
@@ -170,6 +187,15 @@ sealed class SheetDrawings
                 Cells = one.Kind == KeptKind.Picture && one.Shape?.Field("FmlaPict")?.TrimStart('=') is { Length: > 0 } cells ? cells : null,
             });
         }
+    }
+
+    /// <summary>How far it is from a place in one column or row to one in another on the screen, in EMU.</summary>
+    static long Along(int first, long offset, int last, long lastOffset, Func<int, double> pixels)
+    {
+        var sum = Math.Min(lastOffset, pixels(last) * EmuPerPixel) - Math.Min(offset, pixels(first) * EmuPerPixel);
+        for (var i = first; i < last; i++)
+            sum += pixels(i) * EmuPerPixel;
+        return (long)Math.Max(0, sum);
     }
 
     /// <summary>A sized object's anchor, its last cell where its size ends from its first corner on the screen.</summary>
@@ -234,12 +260,12 @@ sealed class SheetDrawings
     /// <summary>A picture of cells in a frame in points: its fill, the cells, its line; null where the picture the file keeps is shown.</summary>
     List<SceneItem>? Cells(XElement picture, string cells, ObjectFrame frame, SvgPaint paint)
     {
-        if (LivePictures.Dressed(sheet, picture, cells, nesting) is { } dressed)
+        if (LivePictures.Dressed(sheet, picture, cells, nesting, paper) is { } dressed)
         {
             new ObjectFrame(0, 0, 0, 0, frame.Turn, frame.Across, frame.Down).Write(dressed);
             return Drawn(dressed, paint, frame.X, frame.Y, frame.Width, frame.Height);
         }
-        return LivePictures.Draw(sheet, cells, frame, LivePictures.Cut(picture), paint, nesting, within) is not { } live ? null
+        return LivePictures.Draw(sheet, cells, frame, LivePictures.Cut(picture), paint, nesting, within, paper) is not { } live ? null
             : [.. Bare(picture, frame, paint, line: false), .. live, .. Bare(picture, frame, paint, line: true)];
     }
 
@@ -361,7 +387,7 @@ sealed class SheetDrawings
         if (renderer is { } made && ReferenceEquals(made.Paint, paint))
             return made.Renderer;
         var package = book.Package;
-        presentation = new PresentationContext(package) { Word = true, Sheet = true };
+        presentation = new PresentationContext(package) { Word = true, Sheet = true, Blends = window };
         live.Clear();
         var workbookPart = package.FirstRelationship("/", "officeDocument")?.Target;
         var theme = workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink && package.Exists(themeLink.Target)

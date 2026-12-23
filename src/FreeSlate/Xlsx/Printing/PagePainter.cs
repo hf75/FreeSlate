@@ -52,6 +52,20 @@ sealed class PagePainter : SheetPainter
         return new PagePainter(page, job, rows, columns, left, top);
     }
 
+    /// <summary>
+    /// The cells a picture on a page shows, with the objects over them, as they print themselves: with the gridlines, the
+    /// headings and the frame their sheet prints. They begin at the corner of the scene; their size is in printer pixels.
+    /// </summary>
+    public static (List<SceneItem> Items, double Width, double Height) Picture(SheetPrint print, Html.SvgPaint paint, int[] rows, int[] columns, out object? keeps)
+    {
+        var page = new PrintPage(print, 0, new Span(rows[0], rows[^1], false), new Span(columns[0], columns[^1], false));
+        var painter = new PagePainter(page, new PrintJob("", "", default, print.Sheet.Workbook.Culture, paint), rows, columns, 0, 0);
+        painter.Cells();
+        painter.Around();
+        keeps = painter.keeps;
+        return (painter.items, painter.xs[^1], painter.ys[^1]);
+    }
+
     /// <summary>Print titles stand beside the page's own columns, of which they are no neighbours.</summary>
     protected override bool Apart => page.Columns.Titles;
 
@@ -79,6 +93,21 @@ sealed class PagePainter : SheetPainter
             HeaderFooter.Draw(page, job, items);
             return;
         }
+        Cells();
+        Around();
+        HeaderFooter.Draw(page, job, items);
+    }
+
+    void Around()
+    {
+        if (print.Settings.Headings)
+            Headings();
+        if (print.Framed)
+            Frame();
+    }
+
+    void Cells()
+    {
         Merges();
         Fills();
         Marks();
@@ -89,11 +118,6 @@ sealed class PagePainter : SheetPainter
             Gridlines();
         items.AddRange(borders);
         Drawings();
-        if (print.Settings.Headings)
-            Headings();
-        if (print.Framed)
-            Frame();
-        HeaderFooter.Draw(page, job, items);
     }
 
     /// <summary>
@@ -110,11 +134,10 @@ sealed class PagePainter : SheetPainter
         {
             var (x, y) = (print.Left + anchor.ColumnOffset / EmuPerPixel, print.Top + anchor.RowOffset / EmuPerPixel);
             var drawn = drawings.Render(anchor, paint, x * Pt, y * Pt, anchor.Width / EmuPerPixel * Pt, anchor.Height / EmuPerPixel * Pt);
-            if (drawn.Count == 0)
-                continue;
-            keeps ??= drawings.Pictures;
-            items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
+            if (drawn.Count > 0)
+                items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
         }
+        keeps = drawings.Pictures;
     }
 
     /// <summary>The row numbers and column letters, framed by lines of 8 pixels on the edges between them.</summary>

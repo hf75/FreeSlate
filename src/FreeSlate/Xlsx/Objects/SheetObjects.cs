@@ -307,8 +307,19 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
         if (Properties?.Elements().FirstOrDefault(e => e.Name.LocalName == "anchor") is { } anchor && DrawingEdits.Marker(anchor, "from") is { } from && DrawingEdits.Marker(anchor, "to") is { } to)
             return (new Corner(from), new Corner(to), !SheetSections.Flag(anchor, "moveWithCells", false) ? DrawingPlacement.Fixed : SheetSections.Flag(anchor, "sizeWithCells", false) ? DrawingPlacement.MoveAndSize : DrawingPlacement.Move);
         if (Shape?.Field("Anchor") is { } text && Numbers(text) is { } n)
-            return (new Corner(n[0], n[1] * Pixel, n[2], n[3] * Pixel), new Corner(n[4], n[5] * Pixel, n[6], n[7] * Pixel),
+        {
+            var (begin, end) = (new Corner(n[0], n[1] * Pixel, n[2], n[3] * Pixel), new Corner(n[4], n[5] * Pixel, n[6], n[7] * Pixel));
+            // A scroll bar of a dialog is as thick as those of Windows, whatever its file says (measured with twelve of 9 to 25.5
+            // points, all of which Excel read as 12.75).
+            if (Sheet.Kind == SheetKind.Dialog && ControlKind == Xlsx.ControlKind.ScrollBar)
+            {
+                var geometry = new DrawingEdits.Geometry(Sheet);
+                var ((left, top), (right, bottom)) = (geometry.Place(begin.Marker), geometry.Place(end.Marker));
+                end = new Corner(Shape.Flag("Horiz", false) ? geometry.Marker(right, top + 17 * Pixel) : geometry.Marker(left + 17 * Pixel, bottom));
+            }
+            return (begin, end,
                 Shape.Flag("MoveWithCells", false) ? DrawingPlacement.Fixed : Shape.Flag("SizeWithCells", false) ? DrawingPlacement.Move : DrawingPlacement.MoveAndSize);
+        }
         if (Drawn is { } drawn && DrawingEdits.Marker(drawn, "from") is { } first && DrawingEdits.Marker(drawn, "to") is { } last)
             return (new Corner(first), new Corner(last), (string?)drawn.Attribute("editAs") switch { "oneCell" => DrawingPlacement.Move, "absolute" => DrawingPlacement.Fixed, _ => DrawingPlacement.MoveAndSize });
         return null;

@@ -68,12 +68,16 @@ sealed class ScreenPainter : SheetPainter
         var (ys, xs) = (Array.ConvertAll(rows.At, y => (double)y), Array.ConvertAll(columns.At, x => (double)x));
         foreach (var anchor in drawings.Anchors)
         {
-            if (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1] || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1])
+            // A turned one may reach beyond the cells it is anchored by.
+            if (anchor.Turn == 0 && (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1] || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1]))
                 continue;
             // They begin on the lines before their cells.
             var (left, top, right, bottom) = Place(device, anchor, rows.Lines, ys, columns.Lines, xs, -1);
-            if (!double.IsNaN(left + top + right + bottom) && right >= left && bottom >= top)
-                yield return (anchor, left, top, right, bottom);
+            if (double.IsNaN(left + top + right + bottom) || right < left || bottom < top)
+                continue;
+            if (anchor.Turn != 0 && anchor.Covers(left, top, right, bottom) is var covers && (covers.Bottom < ys[0] || covers.Top > ys[^1] || covers.Right < xs[0] || covers.Left > xs[^1]))
+                continue;
+            yield return (anchor, left, top, right, bottom);
         }
     }
 

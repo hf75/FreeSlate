@@ -83,9 +83,10 @@ static class Ink
     /// </summary>
     /// <param name="sheet">
     /// Whether it lies on a sheet of Excel, which stretches the points both ways as soon as the box has another size than its
-    /// natural one in either, and multiplies a highlighter's color with what is under it (measured in Excel 16).
+    /// natural one in either (measured in Excel 16).
     /// </param>
-    public static List<SceneItem> Render(XDocument ink, double width, double height, bool sheet = false)
+    /// <param name="blends">Whether a highlighter's color is multiplied with what is under it (measured in Excel's window) rather than drawn half transparent.</param>
+    public static List<SceneItem> Render(XDocument ink, double width, double height, bool sheet = false, bool blends = false)
     {
         if (ink.Root is not { } root)
             return [];
@@ -104,8 +105,8 @@ static class Ink
         var (sx, sy) = (Scale(maxX - minX, width, keptX), Scale(maxY - minY, height, keptY));
         var (ox, oy) = (0.0, 0.0);
         var highlighter = traces.Any(t => t.Brush.Highlighter);
-        var half = highlighter && !sheet;
-        var blend = highlighter && sheet ? " style=\"mix-blend-mode:multiply\"" : "";
+        var half = highlighter && !blends;
+        var blend = highlighter && blends ? " style=\"mix-blend-mode:multiply\"" : "";
 
         var drawn = new List<SceneItem>();
         foreach (var (points, pressure, brush) in traces)

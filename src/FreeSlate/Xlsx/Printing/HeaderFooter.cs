@@ -425,7 +425,7 @@ static class HeaderFooter
 }
 
 /// <summary>What the pages of a print share: the file's name and folder, the time it prints at, the language of dates, the number of its pages.</summary>
-sealed class PrintJob(string fileName, string folder, DateTime printed, Culture culture)
+sealed class PrintJob(string fileName, string folder, DateTime printed, Culture culture, Html.SvgPaint? paint = null)
 {
     public string FileName { get; } = fileName;
     public string Folder { get; } = folder;
@@ -433,7 +433,7 @@ sealed class PrintJob(string fileName, string folder, DateTime printed, Culture 
     public Culture Culture { get; } = culture;
 
     /// <summary>The paint of fills that need definitions in HTML, one for all pages so that their ids differ.</summary>
-    public Html.SvgPaint Paint { get; } = new();
+    public Html.SvgPaint Paint { get; } = paint ?? new();
 
     /// <summary>The number of pages &amp;N says: all the print's, of all its sheets (h-lines' P01).</summary>
     public int Pages { get; set; }

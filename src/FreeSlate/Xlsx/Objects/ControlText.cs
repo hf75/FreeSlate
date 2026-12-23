@@ -418,6 +418,24 @@ static class LegacyColors
         Say(line?.Element(A + "solidFill"), "stroked", "strokecolor");
         if (line?.Element(A + "solidFill") != null && SheetSections.Number(line, "w") is { } width && width > 1)
             Put("strokeweight", width == 9525 ? null : (width / 12700).ToString("0.##", CultureInfo.InvariantCulture) + "pt");
+        var stroke = shape.Element?.Elements(LegacyDrawing.V + "stroke").FirstOrDefault();
+        var dash = line?.Element(A + "solidFill") == null ? null : ObjectLook.LegacyDash((string?)line.Element(A + "prstDash")?.Attribute("val"));
+        if (shape.Element is { } element && ObjectLook.DashName(dash) != ObjectLook.DashName((string?)stroke?.Attribute("dashstyle")))
+        {
+            if (stroke == null)
+            {
+                stroke = new XElement(LegacyDrawing.V + "stroke");
+                if (element.Element(LegacyDrawing.V + "fill") is { } fill)
+                    fill.AddAfterSelf(stroke);
+                else
+                    element.AddFirst(stroke);
+            }
+            stroke.SetAttributeValue("dashstyle", dash);
+            if (!stroke.HasAttributes)
+                stroke.Remove();
+            shape.Changed();
+            changed = true;
+        }
         return changed;
     }
 

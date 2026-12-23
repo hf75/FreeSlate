@@ -78,6 +78,17 @@ sealed class SheetPrint : SheetDevice
         Paginate(ranges, Scale, manualBreaks: !Settings.FitToPage, Pages);
     }
 
+    SheetPrint(Worksheet sheet, LiveNesting nesting)
+        : base(sheet)
+    {
+        Settings = PrintSettings.Read(sheet);
+        Metrics = new PrintMetrics(sheet.Workbook);
+        Nesting = nesting;
+    }
+
+    /// <summary>The printer for cells of a sheet that a picture on a page shows, in their own size; without pages.</summary>
+    public static SheetPrint ForPicture(Worksheet sheet, LiveNesting nesting) => new(sheet, nesting);
+
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)
     {

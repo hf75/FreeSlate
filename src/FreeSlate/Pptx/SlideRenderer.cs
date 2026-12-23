@@ -693,7 +693,12 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             text.Grid = textCamera == null && !solidBody && !(upright && turn != 0) && Math.Abs(textTurn) < 1e-9 ? Grid(slideMatrix) : null;
             var refitted = shapeId != null && uint.TryParse(shapeId, out var refit) && Refitting?.Contains(refit) == true ? refit : (uint?)null;
             text.Refit = refitted != null;
-            var textItems = text.Render(textChain, textGeometry, pw, flipH ^ flipV);
+            // On a sheet of Excel a text in a group that is turned over is no more mirrored than one in a shape that is, and
+            // it is turned back about the middle of its own room, which goes with the shape (measured with three shapes turned
+            // over in every way: the text of a homePlate whose point is at the left begins behind the point).
+            var mirrored = flipH ^ flipV ^ (slide.Presentation.Sheet && placement.Transform.A * placement.Transform.D < placement.Transform.B * placement.Transform.C);
+            var across = slide.Presentation.Sheet ? textGeometry.TextLeft + textGeometry.TextRight : pw;
+            var textItems = text.Render(textChain, textGeometry, across, mirrored);
             if (refitted is { } fitted && text.Fitted is { } fit)
                 Fitted[fitted] = fit with { Transform = xfrm };
             (text.Refit, text.Fitted) = (false, null);
@@ -702,7 +707,7 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             // Text the slide show restyles is drawn in each formatting too (not 3D text).
             if (textCamera == null && shapeId != null && textItems.Count > 0 && Restyled.TryGetValue(shapeId, out var formattings))
                 textItems = [new MarkupItem(TextVariants.Merge(HtmlScene.Markup(textItems),
-                    formattings.Select(f => (f.Key, HtmlScene.Markup(text.Render(textChain.With(f), textGeometry, pw, flipH ^ flipV)))).ToList(), textChain.Units)),
+                    formattings.Select(f => (f.Key, HtmlScene.Markup(text.Render(textChain.With(f), textGeometry, across, mirrored)))).ToList(), textChain.Units)),
                     .. PlacesOf(textItems)];
             text.Grid = null;
             if (upright && turn != 0 && textItems.Count > 0)
@@ -1718,7 +1723,7 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
         var (bx, by, bw, bh) = placement.Map(x, y, w, h, rotation);
         var matrix = placement.Transform.Then(LocalMatrix(bx, by, bw, bh, rotation, flipH, flipV));
         var (pw, ph) = (Units.ToPx(bw), Units.ToPx(bh));
-        var drawn = Ink.Render(ink, pw, ph, slide.Presentation.Sheet);
+        var drawn = Ink.Render(ink, pw, ph, slide.Presentation.Sheet, slide.Presentation.Blends);
         if (drawn.Count == 0)
             return;
         // The id lets animations reach the ink (p:inkTgt, or p:spTgt of the content part).

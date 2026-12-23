@@ -29,18 +29,22 @@ abstract partial class SheetPainter
         if (rows.Length == 0 || columns.Length == 0 || device.Drawings is not { } drawings)
             return;
         var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
+        var any = false;
         foreach (var anchor in drawings.Anchors)
         {
             var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
-            if (double.IsNaN(left + top + right + bottom) || right < pageLeft || left > pageRight || bottom < pageTop || top > pageBottom)
+            if (double.IsNaN(left + top + right + bottom) || anchor.Covers(left, top, right, bottom) is var covers && (covers.Right < pageLeft || covers.Left > pageRight || covers.Bottom < pageTop || covers.Top > pageBottom))
                 continue;
             var drawn = anchor.Kept is { Kind: KeptKind.Control } control ? ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom)
                 : drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
-            keeps ??= drawings.Pictures;
             items.Add(new ClipItem(pageLeft * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
+            any = true;
         }
+        // Only now all of them have been taken.
+        if (any)
+            keeps ??= drawings.Pictures;
     }
 
     /// <summary>Where an object lies among lines of rows and columns, in the device's pixels; NaN for an edge between print titles and a page's own cells.</summary>

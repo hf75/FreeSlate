@@ -511,7 +511,11 @@ sealed partial class ControlPainter
         var (edge, bar, last, begins, stop, first, shown, _, pitch, begin) = Plan(entries.Count);
         var drawn = new List<SceneItem>();
         // An open list without a bar has the room of the bar for its entries.
-        var (from, to) = (left + edge, opened != null && entries.Count <= shown ? right : bar - 1);
+        // On a dialog sheet they cover the darker line at the left.
+        var beside = InDialog ? 1 : edge;
+        if (InDialog && sunken)
+            Rect(left + 1, top + 2, 1, bottom - top - 2, White);
+        var (from, to) = (left + beside, opened != null && entries.Count <= shown ? right : bar - 1);
         for (var i = 0; i < shown && first + i < entries.Count; i++)
         {
             var (above, below) = (top + Round(begin + i * pitch), top + Round(begin + (i + 1) * pitch));
@@ -522,7 +526,7 @@ sealed partial class ControlPainter
                 var start = i == 0 ? top + edge : above;
                 drawn.Add(new RectItem(from * pt, start * pt, (to - from) * pt, (below - start) * pt, Chosen));
             }
-            Entry(entries[first + i], left + edge + Scaled(4), above, pitch, on ? White : null, drawn);
+            Entry(entries[first + i], left + beside + Scaled(4), above, pitch, on ? White : null, drawn);
         }
         items.Add(new ClipItem(from * pt, (top + 1) * pt, (to - from) * pt, (bottom - top - 1) * pt, drawn));
         if (opened != null && entries.Count <= shown)

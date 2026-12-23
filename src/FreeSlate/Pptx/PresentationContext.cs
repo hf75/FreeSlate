@@ -153,6 +153,9 @@ public sealed class PresentationContext : IDisposable
     /// <summary>Whether the drawings are those of a sheet of Excel, which draws ink otherwise than PowerPoint does (see Ink).</summary>
     public bool Sheet { get; init; }
 
+    /// <summary>Whether a highlighter's color is multiplied with what is under it, as Excel's window shows it; elsewhere it is drawn half transparent.</summary>
+    public bool Blends { get; init; }
+
     /// <summary>
     /// The pixels of the screen to a CSS pixel where drawings that take Word's defaults are shown in a window (Excel's,
     /// which puts the lines and boxes of charts on whole pixels as PowerPoint does, and draws outlines whole pixels

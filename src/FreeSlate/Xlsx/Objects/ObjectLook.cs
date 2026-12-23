@@ -15,12 +15,21 @@ sealed record ObjectLook(uint? Ground, uint? Line, double Width, string? Dash)
 {
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main", Xdr = DrawingMarkup.DrawingNamespace;
 
-    /// <summary>The dashes of the VML (ECMA-376 Part 4, 19.1.2.21) by the names the drawing has for them.</summary>
+    /// <summary>
+    /// The dashes of the VML (ECMA-376 Part 4, 19.1.2.21) by the names the drawing has for them, the ones Excel writes first
+    /// (measured with the lines of embedded files in each of the eight dashes its interface offers).
+    /// </summary>
     static readonly (string Legacy, string Name)[] Dashes =
     [
-        ("shortdash", "sysDash"), ("shortdot", "sysDot"), ("shortdashdot", "sysDashDot"), ("shortdashdotdot", "sysDashDotDot"), ("1 1", "sysDot"), ("dot", "dot"),
-        ("dash", "dash"), ("longdash", "lgDash"), ("dashdot", "dashDot"), ("longdashdot", "lgDashDot"), ("longdashdotdot", "lgDashDotDot"),
+        ("1 1", "sysDot"), ("dash", "dash"), ("dashDot", "dashDot"), ("longDash", "lgDash"), ("longDashDot", "lgDashDot"), ("longDashDotDot", "lgDashDotDot"),
+        ("shortDot", "sysDot"), ("shortDash", "sysDash"), ("shortDashDot", "sysDashDot"), ("shortDashDotDot", "sysDashDotDot"), ("dot", "dot"),
     ];
+
+    /// <summary>The name the drawing has for dashes of the VML; null for a line without any.</summary>
+    public static string? DashName(string? legacy) => Array.Find(Dashes, d => d.Legacy.Equals(legacy, StringComparison.OrdinalIgnoreCase)).Name;
+
+    /// <summary>What the VML says for dashes of the drawing; null for a line without any.</summary>
+    public static string? LegacyDash(string? name) => Array.Find(Dashes, d => d.Name == name).Legacy;
 
     /// <summary>The look of an object; null for one without ground and line, as ActiveX controls are, and for form controls, which have one of their own.</summary>
     public static ObjectLook? Of(KeptObject kept)
@@ -34,8 +43,7 @@ sealed record ObjectLook(uint? Ground, uint? Line, double Width, string? Dash)
         if (ground == null && line == null)
             return null;
         var width = (string?)shape.Attribute("strokeweight") is { } said && said.EndsWith("pt", StringComparison.Ordinal) && double.TryParse(said.AsSpan(0, said.Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out var points) && points is >= 0 and < 1600 ? points : 0.75;
-        var dash = (string?)stroke?.Attribute("dashstyle");
-        return new ObjectLook(ground, line, width, Array.Find(Dashes, d => d.Legacy.Equals(dash, StringComparison.OrdinalIgnoreCase)).Name);
+        return new ObjectLook(ground, line, width, DashName((string?)stroke?.Attribute("dashstyle")));
 
         uint Color(string? said, uint usual)
         {

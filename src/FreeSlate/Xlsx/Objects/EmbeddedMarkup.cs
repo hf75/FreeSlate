@@ -19,9 +19,18 @@ static class EmbeddedMarkup
 
     public const string LegacyType = "_x0000_t75";
 
-    /// <summary>The type the shapes of pictures name.</summary>
-    public const string LegacyTypeMarkup = "<v:shapetype id=\"_x0000_t75\" coordsize=\"21600,21600\" o:spt=\"75\"\r\n  o:preferrelative=\"t\" path=\"m,l,21600r21600,l21600,xe\" filled=\"f\" stroked=\"f\">\r\n  <v:stroke joinstyle=\"miter\"/>\r\n"
-        + "  <v:path o:extrusionok=\"f\" gradientshapeok=\"t\" o:connecttype=\"rect\"/>\r\n  <o:lock v:ext=\"edit\" aspectratio=\"t\"/>\r\n </v:shapetype>";
+    /// <summary>
+    /// The type the shapes of pictures name, whole as Excel writes it, with the frame that grows by the line drawn around
+    /// it: of a file with a shorter one under that name Excel counts a shape more than there are (measured; one without the
+    /// type is read well).
+    /// </summary>
+    public static readonly string LegacyTypeMarkup = "<v:shapetype id=\"_x0000_t75\" coordsize=\"21600,21600\" o:spt=\"75\"\r\n  o:preferrelative=\"t\" path=\"m@4@5l@4@11@9@11@9@5xe\" filled=\"f\" stroked=\"f\">\r\n  <v:stroke joinstyle=\"miter\"/>\r\n  <v:formulas>\r\n"
+        + string.Concat(new[]
+        {
+            "if lineDrawn pixelLineWidth 0", "sum @0 1 0", "sum 0 0 @1", "prod @2 1 2", "prod @3 21600 pixelWidth", "prod @3 21600 pixelHeight",
+            "sum @0 0 1", "prod @6 1 2", "prod @7 21600 pixelWidth", "sum @8 21600 0", "prod @7 21600 pixelHeight", "sum @10 21600 0",
+        }.Select(formula => $"   <v:f eqn=\"{formula}\"/>\r\n"))
+        + "  </v:formulas>\r\n  <v:path o:extrusionok=\"f\" gradientshapeok=\"t\" o:connecttype=\"rect\"/>\r\n  <o:lock v:ext=\"edit\" aspectratio=\"t\"/>\r\n </v:shapetype>";
 
     static string Int(long value) => value.ToString(CultureInfo.InvariantCulture);
 

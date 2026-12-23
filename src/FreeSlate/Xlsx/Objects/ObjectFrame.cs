@@ -18,6 +18,17 @@ readonly record struct ObjectFrame(double X, double Y, double Width, double Heig
     /// <summary>The box the object stands in as Excel anchors it: its own, turned by a quarter where it lies across.</summary>
     public (double X, double Y, double Width, double Height) Box => Lies(Turn) ? (X + (Width - Height) / 2, Y + (Height - Width) / 2, Height, Width) : (X, Y, Width, Height);
 
+    /// <summary>The edges of what the object covers as it is turned.</summary>
+    public (double Left, double Top, double Right, double Bottom) Covers
+    {
+        get
+        {
+            var (sin, cos) = Math.SinCos(Turn * Math.PI / 180);
+            var (x, y, across, down) = (X + Width / 2, Y + Height / 2, (Math.Abs(Width * cos) + Math.Abs(Height * sin)) / 2, (Math.Abs(Width * sin) + Math.Abs(Height * cos)) / 2);
+            return (x - across, y - down, x + across, y + down);
+        }
+    }
+
     /// <summary>The frame of an object that stands in such a box.</summary>
     public static ObjectFrame In((double X, double Y, double Width, double Height) box, double turn, bool across, bool down)
     {

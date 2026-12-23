@@ -1,6 +1,8 @@
 using System.Text;
 using FreeSlate;
+using FreeSlate.Drawing;
 using FreeSlate.Opc;
+using FreeSlate.Rendering;
 using FreeSlate.Xlsx;
 
 namespace XlsxCheck.Edits;
@@ -126,5 +128,39 @@ public sealed class LivePictureSteps : SmallSteps
             book.Sheets[0].Drawings[0].Delete();
             Is("deleted", "'My other'!$B$2:$C$3", book.Sheets[0].Drawings[0].Formula);
         }
+        Printed(Path.Combine(folder, "live-printed.xlsx"));
+    }
+
+    /// <summary>On paper the cells of a sheet with printed gridlines and headings come with them; the pictures beside such a picture last as long as their page.</summary>
+    void Printed(string path)
+    {
+        using (var book = Workbook.Create("Sheet", "Lined"))
+        {
+            var (sheet, lined) = (book.Sheets[0], book.Sheets[1]);
+            (lined["A1"], lined["B2"]) = ("inside", 5.0);
+            lined.PageSetup = lined.PageSetup with { GridLines = true, Headings = true };
+            sheet.AddLinkedPicture("Lined!$A$1:$C$3", 6, 6);
+            sheet.AddPicture(Dot, 6, 100, 60, 40);
+            book.Save(path);
+        }
+        var page = XlsxConverter.ToScenes(path)[0];
+        GC.Collect();
+        var (texts, pictures) = (new List<string>(), 0);
+        void Look(IEnumerable<SceneItem> items)
+        {
+            foreach (var item in items)
+            {
+                switch (item)
+                {
+                    case IHoldsItems holds: Look(holds.Items); break;
+                    case TextItem text: texts.Add(text.Text); break;
+                    case SvgTextItem text: texts.Add(text.Text); break;
+                    case ShapePathItem { Fill: PictureFill picture }: pictures += Pictures.Get(picture.Image) != null ? 1 : 0; break;
+                }
+            }
+        }
+        Look(page.Items);
+        Is("the printed picture has its sheet's headings", "1 2 3 A B C", string.Join(' ', texts.Where(t => t.Length == 1 && t != "5").Order(StringComparer.Ordinal)));
+        Is("the picture after it is there", 1, pictures);
     }
 }
