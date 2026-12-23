@@ -222,6 +222,7 @@ static partial class Functions
             RegisterBessel();
             RegisterUnits();
             RegisterSmoothing();
+            RegisterClosed();
             registered = true;
         }
     }

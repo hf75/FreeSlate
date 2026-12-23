@@ -394,7 +394,7 @@ struct FormatWriter(Culture culture)
     }
 
     /// <summary>How many of a denominator's parts a number is, rounded half away from zero on its fifteen digits.</summary>
-    static long Count(Digits15 part, long denominator)
+    internal static long Count(Digits15 part, long denominator)
     {
         if (part.IsZero || part.Point < -12)
             return 0;
@@ -408,7 +408,7 @@ struct FormatWriter(Culture culture)
     const double MostNumerator = 1e9;
 
     /// <summary>The last fraction of a number's continued fraction whose denominator is no more than a limit.</summary>
-    static (long Numerator, long Denominator) Approximate(double value, long limit)
+    internal static (long Numerator, long Denominator) Approximate(double value, long limit)
     {
         long h0 = 0, h1 = 1, k0 = 1, k1 = 0;
         for (var i = 0; i < 64; i++)

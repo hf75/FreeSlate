@@ -220,9 +220,22 @@ areas:
         status: partial
         strategy: >-
           The date system and the compatibility version are read and calculated with, and so is iterative calculation
-          (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice (Calculate,
-          Recalculate). Precision as displayed, the manual mode and the stamp of the engine that calculated last are
-          kept as they are and not acted on.
+          (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice: Calculate for everything,
+          Recalculate for what waits, Worksheet.Calculate for a sheet or a range, MarkForCalculation to let cells wait.
+          CalculationMode, CalculatesBeforeSaving, CalculatesOnOpening, CalculatesEverything and CalculationVersion read
+          and set what the file says, and NeedsCalculation tells whether something waits (Workbook.Modes.cs,
+          Calculator.Parts.cs). PrecisionAsDisplayed calculates with the numbers the cells show (ShownPrecision,
+          Workbook.Displayed.cs). Questions in make/24-calculation, steps in CalcSteps. Not done: a sheet calculated
+          alone leaves data tables as they are, where Excel calculates them; whether a new or renamed sheet lets
+          formulas wait is not told apart (Excel says no in manual mode, NeedsCalculation yes).
+        office: >-
+          Excel writes calcId 191029 and calculates every workbook anew on opening, whatever its file says, unless it is
+          one calculated by hand. Precision as displayed rounds with the decimals of the section for the number's sign,
+          halves away from zero, two more for each percent sign, three fewer for a comma of thousands; fractions become
+          the fraction shown, exponents keep their digits, General, dates, times and text formats fifteen digits.
+          Switched on, it rounds constants and results for good; later a constant is rounded whenever its cell gets
+          another value or format, a result when it is calculated next. In the mode without data tables these change
+          only with F9, a calculation of their sheet, or before saving.
 
       - id: workbook.views
         title: Workbook windows
@@ -232,7 +245,7 @@ areas:
         elements: [x:bookViews, x:workbookView]
         priority: P1
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
           The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties
           of Workbook; the place and size of windows are kept.
@@ -282,9 +295,23 @@ areas:
         difficulty: 3
         status: partial
         strategy: >-
-          ExternalLinks.cs reads the sheets, cell values and names a file keeps of other workbooks; formulas that
-          refer to them calculate with these values. Still to do: a cell the file keeps no value for (Excel gives
-          #REF!), whole columns of another workbook, and changing links through the API.
+          ExternalBook.cs holds what a file keeps of another workbook as sheets of their own, so that formulas read
+          them like any other, with whole columns, ranges of sheets, names and arrays; functions that need the workbook
+          itself refuse them as Excel's do (Functions/Closed.cs). LinkSources tells the files with their state,
+          UpdateLink takes the values anew, ChangeLink leads to another file, BreakLink turns formulas into their
+          values (Workbook.Links.cs, Editing/LinkEdits.cs). Formulas typed with a workbook's path or name make links;
+          LinkOpener is how the program gives the workbooks, the engine opens no file itself. Paths beside, above,
+          rooted, on other drives, shares and addresses are read and written (LinkPath.cs). Questions in make/24-links,
+          steps in LinkSteps, 183 formulas about closed workbooks held against Excel. Other than Excel: a sheet of which
+          the file keeps nothing is #REF! also to ROWS and COLUMNS, LinkSources tells a link only a name uses.
+        office: >-
+          A cell without a kept value is empty where the file keeps anything of its sheet, else #REF!. The file keeps
+          the cells formulas read, no others, beside the names of all sheets. SUMIF and its like, OFFSET and the
+          database functions are #VALUE!, INDIRECT and tables #REF!, ISFORMULA and SHEET #N/A. A link is written with the
+          way from the workbook's folder where the file lies in it or below, from the drive's root elsewhere on the
+          drive, else with the whole path; beside it stand the whole path (unless the file was not found) and the
+          relative way. Led to a file it has a link to already, two links become one; led to itself, formulas name the
+          workbook's own sheets. Breaking a link leaves names as they are and turns the series of charts into lists.
 
       - id: workbook.ddeOleLinks
         title: DDE and OLE links
@@ -293,7 +320,7 @@ areas:
                    x14:oleItem, x14:values]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Kept; the formulas keep the values the file has. See the connection seam.
 

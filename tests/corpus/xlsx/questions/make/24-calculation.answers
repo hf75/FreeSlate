@@ -1,0 +1,316 @@
+# Excel 16.0.20625
+== displayed: what is there is rounded	85DB56F06F7C
+sheet 1 Values
+Values: cell A1 filled number 2
+Values: cell A2 formula number '0.0'
+Values: cell A3 formula number '0.0'
+Values: cell A4 filled
+Values: cell A5 formula
+Values: cell A6 filled number '0.00,'
+Values: cell A7 filled number '0.0%'
+Values: cell A8 filled number '0.0E+00'
+Values: cell A9 filled number 12
+Values: cell A10 filled number '0;0.00'
+Values: cell A11 filled number 'yyyy\-mm\-dd'
+Values: cell A12 formula number 2
+calcPr fullPrecision=0
+value Values!A1 1.23
+value Values!A2 3.7 from A1*3
+value Values!A3 4.7 from A2+1
+value Values!A4 0.333333333333333
+value Values!A5 0.333333333333333 from 1/3
+value Values!A6 1234570
+value Values!A7 0.123
+value Values!A8 12000
+value Values!A9 0.2857142857142857
+value Values!A10 -2.35
+value Values!A11 45000.123456789
+value Values!A12 1291578.48 from SUM(A1:A11)
+== displayed: typed, formatted and calculated afterwards	367995106F9F
+sheet 1 Values
+Values: cell A1 filled number '0.0'
+Values: cell B1 filled number '0.0'
+Values: cell C1 filled number 1
+Values: cell A2 filled number '0.0'
+Values: cell B2 formula number '0.000'
+Values: cell C2 filled number 1
+Values: cell A3 formula number '0.0'
+Values: cell B3 filled
+Values: cell A4 formula number '0.0'
+calcPr fullPrecision=0
+value Values!A1 2.3
+value Values!B1 2.3
+value Values!C1 2
+value Values!A2 2.4
+value Values!B2 0.333 from 1/3
+value Values!C2 2
+value Values!A3 2.3 from A1+0.04
+value Values!B3 0.126
+value Values!A4 4.7 from A3+A2
+== displayed: switched off again	FD58795A25C8
+sheet 1 Values
+Values: cell A1 filled number '0.0'
+Values: cell A2 formula number '0.0'
+Values: cell A3 formula
+value Values!A1 1.3
+value Values!A2 0.43333333333333335 from A1/3
+value Values!A3 0.8666666666666667 from A2*2
+== displayed: a style of many cells	DED967BB54E4
+sheet 1 Values
+Values: cell A1 filled
+Values: cell A2 formula
+Values: cell A3 formula
+calcPr fullPrecision=0
+value Values!A1 1.23
+value Values!A2 2.46 from A1*2
+value Values!A3 3.69 from A1*3
+== displayed: spilled and entered as arrays	EE22DAD45929
+sheet 1 Values
+Values: cell A1 filled number '0.0'
+Values: cell B1 number '0.0'
+Values: cell C1 formula number '0.0'
+Values: cell A2 filled number '0.0'
+Values: cell B2 number '0.0'
+Values: cell C2 formula number '0.0'
+Values: cell A3 number '0.0'
+Values: cell B3 number '0.0'
+Values: cell C3 number '0.0'
+Values: cell A4 number '0.0'
+Values: cell B4 number '0.0'
+Values: cell C4 number '0.0'
+calcPr fullPrecision=0
+value Values!A1 1.3
+value Values!C1 1.4 from A1*1.1
+value Values!A2 2.4
+value Values!C2 2.6 from A2*1.1
+== by hand: a change waits	D9884DC71AE2
+sheet 1 Values
+sheet 2 Other
+Values: cell A1 filled
+Values: cell B1 formula
+Values: cell C1 formula
+calcPr calcCompleted=0
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 5
+value Values!B1 2 from A1+1
+value Values!C1 20 from B1*10
+== by hand: a sheet is calculated	0F17A283D175
+sheet 1 Values
+sheet 2 Other
+Values: cell A1 filled
+Values: cell B1 formula
+Other: cell A1 formula
+Other: cell A2 formula
+calcPr calcCompleted=0
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 5
+value Values!B1 2 from A1+1
+value Other!A1 4 from Values!B1*2
+value Other!A2 5 from A1+1
+== by hand: the first sheet and then the other	F88F55AA3B62
+sheet 1 Values
+sheet 2 Other
+Values: cell A1 filled
+Values: cell B1 formula
+Other: cell A1 formula
+Other: cell A2 formula
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 5
+value Values!B1 6 from A1+1
+value Other!A1 12 from Values!B1*2
+value Other!A2 13 from A1+1
+== by hand: a range is calculated	6E4A6AE79544
+sheet 1 Values
+Values: cell A1 filled
+Values: cell B1 formula
+Values: cell C1 formula
+Values: cell D1 formula
+Values: cell E1 formula
+calcPr calcCompleted=0
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 5
+value Values!B1 2 from A1+1
+value Values!C1 3 from B1+1
+value Values!D1 4 from C1+1
+value Values!E1 5 from D1+1
+== by hand: ranges one after the other	7421A84AC3BA
+sheet 1 Values
+Values: cell A1 filled
+Values: cell B1 formula
+Values: cell C1 formula
+Values: cell D1 formula
+calcPr calcCompleted=0
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 5
+value Values!B1 6 from A1+1
+value Values!C1 1 from B1+1
+value Values!D1 2 from C1+1
+== by hand: everything calculated	0DED07C981B0
+sheet 1 Values
+Values: cell A1 filled
+Values: cell B1 formula
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 5
+value Values!B1 6 from A1+1
+== by hand: before it is saved	C9AEDC97875F
+sheet 1 Values
+Values: cell A1 filled
+Values: cell B1 formula
+calcPr calcMode=manual
+value Values!A1 5
+value Values!B1 6 from A1+1
+== by hand and then by itself	3800ED36AFE2
+sheet 1 Values
+Values: cell A1 filled
+Values: cell B1 formula
+calcPr calcOnSave=0
+value Values!A1 5
+value Values!B1 6 from A1+1
+== but for data tables	A2D3DBF83F40
+sheet 1 Values
+Values: cell A1 filled
+Values: cell E1 formula
+Values: cell F1 formula
+Values: cell D2 filled
+Values: cell E2 formula
+Values: cell D3 filled
+Values: cell E3 filled
+calcPr calcMode=autoNoTable
+value Values!A1 2
+value Values!E1 20 from A1*10
+value Values!F1 31 from E3+1
+value Values!D2 1
+value Values!E2 10 from table A1
+value Values!D3 3
+value Values!E3 30
+== but for data tables: with formulas that read them	EB59739C7991
+sheet 1 Values
+Values: cell A1 filled
+Values: cell E1 formula
+Values: cell F1 formula
+Values: cell G1 formula
+Values: cell H1 formula
+Values: cell D2 filled
+Values: cell E2 formula
+Values: cell D3 filled
+Values: cell E3 filled
+calcPr calcMode=autoNoTable
+value Values!A1 2
+value Values!E1 20 from A1*10
+value Values!F1 31 from E3+1
+value Values!G1 62 from F1*2
+value Values!H1 12 from E2+A1
+value Values!D2 1
+value Values!E2 10 from table A1
+value Values!D3 3
+value Values!E3 30
+== but for data tables: a formula typed that reads one	354286501AF8
+sheet 1 Values
+Values: cell A1 filled
+Values: cell E1 formula
+Values: cell F1 formula
+Values: cell G1 formula
+Values: cell D2 filled
+Values: cell E2 formula
+Values: cell D3 filled
+Values: cell E3 filled
+calcPr calcMode=autoNoTable
+value Values!A1 1
+value Values!E1 10 from A1*10
+value Values!F1 31 from E3+1
+value Values!G1 62 from F1*2
+value Values!D2 1
+value Values!E2 10 from table A1
+value Values!D3 3
+value Values!E3 30
+== but for data tables: a new one	920B34182968
+sheet 1 Values
+Values: cell A1 filled
+Values: cell E1 formula
+Values: cell F1 formula
+Values: cell D2 filled
+Values: cell E2 formula
+Values: cell D3 filled
+Values: cell E3 filled
+calcPr calcMode=autoNoTable
+value Values!A1 1
+value Values!E1 10 from A1*10
+value Values!F1 21 from E3+1
+value Values!D2 1
+value Values!E2 10 from table A1
+value Values!D3 2
+value Values!E3 20
+== by hand: a new data table	B90E6038856D
+sheet 1 Values
+Values: cell A1 filled
+Values: cell E1 formula
+Values: cell F1 formula
+Values: cell D2 filled
+Values: cell E2 formula
+Values: cell D3 filled
+Values: cell E3 filled
+calcPr calcCompleted=0
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 1
+value Values!E1 10 from A1*10
+value Values!F1 1 from E3+1
+value Values!D2 1
+value Values!E2 0 from table A1
+value Values!D3 2
+value Values!E3 0
+== but for data tables: asked for	B75D742C2DB0
+sheet 1 Values
+Values: cell A1 filled
+Values: cell E1 formula
+Values: cell F1 formula
+Values: cell D2 filled
+Values: cell E2 formula
+Values: cell D3 filled
+Values: cell E3 filled
+calcPr calcMode=autoNoTable
+value Values!A1 1
+value Values!E1 10 from A1*10
+value Values!F1 31 from E3+1
+value Values!D2 1
+value Values!E2 10 from table A1
+value Values!D3 3
+value Values!E3 30
+== everything every time	C77DF8EF63A6
+sheet 1 Sheet1
+sheet 2 Sheet2
+calcPr forceFullCalc=1
+== what a workbook says of itself	EE96B39981BF
+sheet 1 Sheet1
+sheet 2 Sheet2
+workbookPr checkCompatibility=1
+workbookPr hidePivotFieldList=1
+workbookPr saveExternalLinkValues=0
+workbookPr showBorderUnselectedTables=0
+workbookPr showObjects=none
+workbookPr showPivotChartFilter=1
+workbookPr updateLinks=never
+fileRecoveryPr autoRecover=0
+== other choices	DCD5AEA4488C
+sheet 1 Sheet1
+sheet 2 Sheet2
+workbookPr showObjects=placeholders
+workbookPr updateLinks=always
+== chosen and taken back	3858B26D5039
+sheet 1 Sheet1
+sheet 2 Sheet2
+== days from 1904	CF41483B7FF9
+sheet 1 Values
+Values: cell A1 filled number 'yyyy\-mm\-dd'
+Values: cell A2 formula
+Values: cell A3 formula number 14
+workbookPr date1904=1
+value Values!A1 45000
+value Values!A2 2027 from YEAR(A1)
+value Values!A3 43889 from DATE(2024,2,29)

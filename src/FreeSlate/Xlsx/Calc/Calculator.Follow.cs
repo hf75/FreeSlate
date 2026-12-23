@@ -42,9 +42,11 @@ sealed partial class Calculator
     public void Recalculate()
     {
         var journal = Book.Keep();
-        if (journal.Pending == null || Stale || !settled || !marked || circles || Frozen || Book.Sheets.Any(s => s.HasCells && s.DataTables.Count > 0))
+        // Data tables that are calculated only when asked to are values like others.
+        var tables = Book.CalculationMode != CalculationMode.AutomaticExceptTables;
+        if (journal.Pending == null || Stale || !settled || !marked || circles || Frozen || Book.CalculatesEverything || tables && Book.Sheets.Any(s => s.HasCells && s.DataTables.Count > 0))
         {
-            CalculateAll();
+            CalculateAll(tables);
             journal.Pending ??= [];
             return;
         }
@@ -81,7 +83,7 @@ sealed partial class Calculator
             journal.Calculating = false;
         }
         if (!settled)
-            CalculateAll();
+            CalculateAll(tables);
     }
 
     /// <summary>The index of what formulas read, up to date with the changes so far.</summary>

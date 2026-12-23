@@ -105,7 +105,7 @@ public sealed partial class Workbook
         });
     }
 
-    /// <summary>What a program that opens the workbook does about its links to other workbooks (the engine itself opens no other file, see <see cref="UpdateLink(string, Workbook)"/>).</summary>
+    /// <summary>What a program that opens the workbook does about its links to other workbooks (the engine itself opens no other file, see <see cref="UpdateLink"/>).</summary>
     public LinkUpdate LinkUpdate
     {
         get => (string?)Settings?.Attribute("updateLinks") switch

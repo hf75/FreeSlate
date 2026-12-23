@@ -20,7 +20,7 @@ sealed class FormulaException(string message, int position) : Exception(message)
 /// it separates them. References are read relative to the cell the formula is written for (see RefNode). With a
 /// culture's syntax it reads a formula as a user of that language types it, into the parts of the file's English.
 /// </summary>
-sealed class FormulaParser
+sealed partial class FormulaParser
 {
     readonly string text;
     readonly int row, column;
@@ -793,6 +793,9 @@ sealed class FormulaParser
             at = quote + 1;
             if (at < text.Length && text[at] == '\'')
             {
+        // A table of another workbook: [1]!Sales[Amount].
+        if (at < text.Length && text[at] == '[')
+            return new TableRefNode(sheet.Text + "!" + name, Specifier(Brackets()));
                 name.Append('\'');
                 at++;
                 continue;
@@ -823,6 +826,9 @@ sealed class FormulaParser
             ? new SheetPrefix(written, book, name[..colon], name[(colon + 1)..])
             : new SheetPrefix(written, book, name.Length > 0 ? name : null, null);
     }
+
+    /// <summary>The parts of what stands before an exclamation mark, as it is written.</summary>
+    internal static SheetPrefix Prefix(string written) => Prefix(written, written is ['\'', .., '\''] ? written[1..^1].Replace("''", "'") : written);
 
     /// <summary>The brackets at the current place with all they hold, nested ones too; an apostrophe makes the next character an ordinary one.</summary>
     string Brackets()

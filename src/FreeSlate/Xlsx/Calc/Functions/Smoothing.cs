@@ -25,10 +25,9 @@ static partial class Functions
         {
             var target = a.Number(0);
             var confidence = a.Has(3) ? a.Number(3) : 0.95;
-            if (!Smooth(ref a, 1, 4, 5, out var timeline, out var model))
+            // A share no interval has is judged with the other choices, before the points are counted (measured: 1 with a single point is #NUM!, not #DIV/0!).
+            if (!Smooth(ref a, 1, 4, 5, out var timeline, out var model, confidence >= 0 && confidence < 1))
                 return a.Failure;
-            if (!(confidence >= 0 && confidence < 1))
-                return Value.BadNumber;
             // No interval for the last point itself nor a whole step and more before it; between the last two points there is none to see
             // (measured: #NUM! for 0, -1 and -1.25 steps, 0 for -0.25 and -0.75).
             var steps = timeline.StepsTo(target);
@@ -59,12 +58,12 @@ static partial class Functions
     }
 
     /// <summary>The values and times from an argument on, the length of the season given or found, and the model fitted to them.</summary>
-    static bool Smooth(ref Args a, int values, int season, int completion, out Timeline timeline, out SmoothingModel model)
+    static bool Smooth(ref Args a, int values, int season, int completion, out Timeline timeline, out SmoothingModel model, bool allowed = true)
     {
         (timeline, model) = (null!, null!);
         // Left out or left empty, the season is found; 1 asks for the same, 0 is no season.
         var length = a.Has(season) ? a.Number(season) : 1;
-        if (!ReadTimeline(ref a, values, completion, out timeline, length))
+        if (!ReadTimeline(ref a, values, completion, out timeline, length, allowed))
             return false;
         model = new SmoothingModel(timeline.Values, length == 1 ? SeasonFinder.Find(timeline.Values) : (int)length);
         return true;
@@ -76,7 +75,7 @@ static partial class Functions
     /// #N/A of the counts, that before the #NUM! of a season of -1, and that before an error among the values and the
     /// #DIV/0! of no points at all).
     /// </summary>
-    static bool ReadTimeline(ref Args a, int values, int completion, out Timeline timeline, double season = 1)
+    static bool ReadTimeline(ref Args a, int values, int completion, out Timeline timeline, double season = 1, bool allowed = true)
     {
         timeline = null!;
         var (fill, join) = (a.Has(completion) ? a.Number(completion) : 1, a.Has(completion + 1) ? a.Number(completion + 1) : 1);
@@ -93,7 +92,7 @@ static partial class Functions
             return !a.Fail(failure).IsError;
         if (ys.Count != ts.Count)
             return !a.Fail(Value.NA).IsError;
-        if (season != Math.Floor(season) || season is < 0 or > LongestSeason || fill is not (0 or 1) || join != Math.Floor(join) || join is < 1 or > 7)
+        if (!allowed || season != Math.Floor(season) || season is < 0 or > LongestSeason || fill is not (0 or 1) || join != Math.Floor(join) || join is < 1 or > 7)
             return !a.Fail(Value.BadNumber).IsError;
         // A pair with a text, a logical value or an empty cell on either side counts for nothing, headings too.
         var (y, t) = (new List<double>(), new List<double>());

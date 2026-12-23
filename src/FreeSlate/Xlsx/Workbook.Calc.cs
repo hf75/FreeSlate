@@ -253,7 +253,9 @@ public sealed partial class Workbook
     }
 
     /// <summary>The workbook part as it is to be saved, where its markup changed.</summary>
-    byte[] WorkbookPart()
+    byte[] WorkbookPart() => WorkbookPart(markup);
+
+    static byte[] WorkbookPart(XDocument markup)
     {
         using var buffer = new MemoryStream();
         using (var writer = System.Xml.XmlWriter.Create(buffer, new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false) }))

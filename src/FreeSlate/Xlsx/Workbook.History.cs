@@ -150,6 +150,7 @@ public sealed partial class Workbook
     internal State Take(State? before)
     {
         Keep();
+        WriteLinks();
         if (kept == null)
         {
             var root = new XElement(markup.Root!);
@@ -194,12 +195,19 @@ public sealed partial class Workbook
             }
             if (parts.Any(p => p.Contains("table", StringComparison.OrdinalIgnoreCase) || Package.ContentType(p).Contains("table+xml", StringComparison.OrdinalIgnoreCase)))
                 TablesChanged();
+            if (parts.Any(p => p.Contains("externalLink", StringComparison.OrdinalIgnoreCase)))
+            {
+                links = null;
+                other = true;
+            }
         }
         if (kept is not { } now || !ReferenceEquals(now.Root, state.Root))
         {
             other |= kept?.Quiet is not { } rest || !ReferenceEquals(rest, state.Rest) && !XNode.DeepEquals(rest, state.Rest);
             markup.Root!.ReplaceWith(new XElement(state.Root));
+            links = null;
             date1904 = Setting("date1904", false);
+            displayed = CalculationSetting("fullPrecision") is "0" or "false";
             kept = (state.Root, state.Rest);
         }
         other |= Names.Restore(state.Names);
