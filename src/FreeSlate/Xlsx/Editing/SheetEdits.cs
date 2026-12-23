@@ -288,7 +288,7 @@ static class SheetEdits
         {
             var document = package.ReadXml(part);
             var any = false;
-            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName == "worksheetSource"))
+            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName is "worksheetSource" or "rangeSet"))
             {
                 if ((string?)source.Attribute("sheet") is { } sheet && string.Equals(sheet, oldName, StringComparison.OrdinalIgnoreCase))
                 {

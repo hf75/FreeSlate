@@ -44,10 +44,11 @@ static class TableEditor
         foreach (var part in package.PartNames.Where(n => n.Contains("/pivotCache/pivotCacheDefinition", StringComparison.OrdinalIgnoreCase)).ToList())
         {
             var document = package.ReadXml(part);
-            if (document.Root!.Descendants().FirstOrDefault(e => e.Name.LocalName == "worksheetSource") is not { } source
-                || !string.Equals((string?)source.Attribute("name"), old, StringComparison.OrdinalIgnoreCase))
+            var sources = document.Root!.Descendants().Where(e => e.Name.LocalName is "worksheetSource" or "rangeSet" && string.Equals((string?)e.Attribute("name"), old, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (sources.Count == 0)
                 continue;
-            source.SetAttributeValue("name", name);
+            foreach (var source in sources)
+                source.SetAttributeValue("name", name);
             package.Replace(part, PackageParts.Bytes(document));
         }
         Done(table.Sheet);

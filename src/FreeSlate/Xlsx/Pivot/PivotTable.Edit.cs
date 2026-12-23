@@ -255,6 +255,19 @@ public sealed partial class PivotTable
         CheckCalculatedItems();
     }
 
+    /// <summary>
+    /// Lays out a table of consolidated ranges as Excel does at once: the names of the rows on the rows, those of the columns
+    /// on the columns, a filter for each item of the ranges, and the sum of the values, their count where some are no numbers.
+    /// </summary>
+    internal void Arrange() => Change(() =>
+    {
+        Place(0, PivotAxis.Row);
+        Place(1, PivotAxis.Column);
+        for (var page = 3; page < Cache.Fields.Count && Cache.Fields[page].IsDatabaseField; page++)
+            Place(page, PivotAxis.Page);
+        AddData(2, Cache.Fields[2].Items.All(i => i.Kind is PivotValueKind.Number or PivotValueKind.Missing) ? PivotFunction.Sum : PivotFunction.Count, null);
+    });
+
     /// <summary>The caption of a data field that gets another function: a name Excel gave follows, another one stays.</summary>
     internal string Renamed(string caption, string field, PivotFunction from, PivotFunction to, HashSet<string> taken)
     {

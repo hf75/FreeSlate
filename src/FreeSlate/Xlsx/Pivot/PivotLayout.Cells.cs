@@ -81,8 +81,7 @@ sealed partial class PivotLayout
             foreach (var (row, column, value, style) in cells)
                 Cell(row, column, value, style);
         }
-        else
-            Frame();
+        Frame();
         Definition();
         table.Write();
         PivotFormats.Lay(table);
@@ -142,27 +141,6 @@ sealed partial class PivotLayout
         if (button)
             index = Styles.EnsurePivotButton(index, true);
         return styles[key] = index;
-    }
-
-    /// <summary>
-    /// The place of a table with nothing in it yet: gray lines around it, and between its cells lines in the color of the
-    /// window, which hide the grid (measured with the empty tables of the corpus).
-    /// </summary>
-    void Frame()
-    {
-        var (gray, window) = (new BorderEdge(BorderStyle.Thin, StyleColor.FromRgb(0xABABAB)), new BorderEdge(BorderStyle.Thin, StyleColor.FromPalette(65)));
-        for (var row = Location.Row; row <= Location.LastRow; row++)
-        {
-            for (var column = Location.Column; column <= Location.LastColumn; column++)
-            {
-                var border = new Xlsx.Styles.CellBorder
-                {
-                    Left = column == Location.Column ? gray : window, Top = row == Location.Row ? gray : window,
-                    Right = column == Location.LastColumn ? gray : default, Bottom = row == Location.LastRow ? gray : default,
-                };
-                Cell(row, column, CellValue.Empty, Styles.EnsureBorders(0, border));
-            }
-        }
     }
 
     void Cell(int row, int column, CellValue value, int style = 0)

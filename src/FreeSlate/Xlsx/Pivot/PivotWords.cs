@@ -38,6 +38,12 @@ sealed class PivotWords
     /// <summary>The names of the fields grouping a date by years, quarters, months, days, hours, minutes and seconds.</summary>
     public required string[] Periods { get; init; }
 
+    /// <summary>The names of the fields of consolidated ranges: "Row", "Column", "Value" and, for each filter, "Page{0}".</summary>
+    public required string Row { get; init; }
+    public required string Column { get; init; }
+    public required string Value { get; init; }
+    public required string Page { get; init; }
+
     public static readonly PivotWords English = new()
     {
         RowLabels = "Row Labels",
@@ -55,6 +61,10 @@ sealed class PivotWords
         Quarter = "Qtr{0}",
         Group = "Group",
         Periods = ["Years", "Quarters", "Months", "Days", "Hours", "Minutes", "Seconds"],
+        Row = "Row",
+        Column = "Column",
+        Value = "Value",
+        Page = "Page{0}",
     };
 
     public static readonly PivotWords German = new()
@@ -74,6 +84,10 @@ sealed class PivotWords
         Quarter = "Qrtl{0}",
         Group = "Gruppe",
         Periods = ["Jahre", "Quartale", "Monate", "Tage", "Stunden", "Minuten", "Sekunden"],
+        Row = "Zeile",
+        Column = "Spalte",
+        Value = "Wert",
+        Page = "Seite{0}",
     };
 
     public static PivotWords For(Culture culture) => culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? German : English;

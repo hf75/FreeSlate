@@ -27,6 +27,7 @@ public static class PivotData
         ["gaps"] = Gaps,
         ["quarters"] = Quarters,
         ["calendar"] = Calendar,
+        ["forms"] = Forms,
     };
 
     /// <summary>A generator of numbers that gives the same series on every machine.</summary>
@@ -140,6 +141,38 @@ public static class PivotData
         var west = book.AddSheet(after: book.Sheets[^1]);
         west.Name = "West";
         Fill(west, [[null, "Jan", 2024d, new DateTime(2024, 5, 1)], ["Pens", "none", true, CellError.NotAvailable], [5d, 2.5, new DateTime(2023, 3, 15), 0d], [null, 1d, 2d, 3d], ["Pens", 8d, null, 9d], [true, 4d, 4d, 4d]]);
+        return book;
+    }
+
+    /// <summary>
+    /// Columns of dates, times and numbers under formats that say the same or something else of them: days, moments under a
+    /// format of days (those of kind b are whole days), days under one of moments, days with blank ones among them, prices,
+    /// parts, times, dates among numbers, and dates under two formats.
+    /// </summary>
+    static Workbook Forms()
+    {
+        var (book, sheet) = Book("Kind", "Day", "Moment", "Whole", "Gap", "Price", "Part", "Time", "Mixed", "Both", "N");
+        for (var r = 1; r <= 8; r++)
+        {
+            var day = Serial(new DateTime(2024, 2, 27).AddDays(r));
+            sheet.SetValue(r, 0, r % 2 == 0 ? "b" : "a");
+            void Put(int column, CellValue value, string format)
+            {
+                sheet.SetValue(r, column, value);
+                sheet.SetNumberFormat(r, column, format);
+            }
+            Put(1, day, "dd.mm.yyyy");
+            Put(2, day + (r % 2 == 0 ? 0 : r / 8.0), "dd.mm.yyyy");
+            Put(3, day, "yyyy-mm-dd hh:mm");
+            if (r != 3)
+                Put(4, day, "dd.mm.yyyy");
+            Put(5, r * 1000.25, "#,##0.00");
+            Put(6, r / 16.0, "0.0%");
+            Put(7, r / 24.0, "hh:mm");
+            Put(8, r < 4 ? r : day + (r == 5 ? 0.25 : 0), r < 4 ? "0" : "dd.mm.yyyy");
+            Put(9, day, r < 5 ? "dd.mm.yyyy" : "yyyy-mm-dd");
+            sheet.SetValue(r, 10, r);
+        }
         return book;
     }
 

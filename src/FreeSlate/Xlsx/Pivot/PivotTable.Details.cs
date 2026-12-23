@@ -50,39 +50,35 @@ public sealed partial class PivotTable
         var sheet = book.AddSheet(before: Sheet);
         try
         {
+            // The built-in formats of a date, and of one with a time.
+            const int day = 14, moment = 22;
             var formatted = new List<(int Column, string Code)>();
-            int? days = null, times = null;
+            var dates = false;
             for (var c = 0; c < fields.Count; c++)
             {
                 var field = fields[c];
                 sheet.SetPivotCell(0, c, CellValue.From(field.Name), 0);
-                // A column of dates has the format the cache knows for it, in the table's markup too; among other values
-                // only the dates have one (measured: "records with dates", "values of every type").
-                var style = 0;
-                if (field.NumberFormatId > 0 && records.Length > 0)
-                {
-                    style = styles.EnsureCellFormat(0, field.NumberFormatId);
-                    formatted.Add((c, styles.Code(field.NumberFormatId)));
-                }
+                // Of the formats of the source nothing is left: a field of dates alone is shown as dates, with their times
+                // where one has a time, and the table's markup says so too; among other values only the dates have the
+                // format (measured: "records with dates", "values of every type").
+                var (only, timed) = Dates(field);
+                var style = only && records.Length > 0 ? styles.EnsureCellFormat(0, timed ? moment : day) : 0;
+                if (style != 0)
+                    formatted.Add((c, styles.Code(timed ? moment : day)));
                 for (var r = 0; r < records.Length; r++)
                 {
                     var value = cache.Value(records[r], field.Index);
                     if (value.Kind == PivotValueKind.Missing)
                         continue;
-                    var (shown, own) = (value.ToCell(), style);
-                    if (style == 0 && value.Kind == PivotValueKind.Date)
-                    {
-                        // One with a time was not measured among values of other kinds: it is shown as in a column of such dates.
-                        own = shown.IsNumber && shown.Number != Math.Floor(shown.Number) ? times ??= styles.EnsureCellFormat(0, 22) : days ??= styles.EnsureCellFormat(0, 14);
-                    }
-                    sheet.SetPivotCell(r + 1, c, shown, own);
+                    dates |= value.Kind == PivotValueKind.Date;
+                    sheet.SetPivotCell(r + 1, c, value.ToCell(), value.Kind != PivotValueKind.Date || style != 0 ? style : styles.EnsureCellFormat(0, value.Number != Math.Floor(value.Number) ? moment : day));
                 }
             }
             var table = TableMaker.Make(sheet, new RangeRef(0, 0, records.Length, fields.Count - 1), null, headers: true);
             if (formatted.Count > 0)
                 Format(table, formatted);
             // Dates need wider columns: where there are any, all columns are fitted, none below what a column has anyway.
-            if (formatted.Count > 0 || days != null || times != null)
+            if (dates)
             {
                 var usual = sheet.DefaultPixels() + 1;
                 sheet.AutoFitColumns(table.Range, needed =>
@@ -100,6 +96,23 @@ public sealed partial class PivotTable
             book.DeleteSheet(sheet);
             throw;
         }
+    }
+
+    /// <summary>Whether all values of a field are dates, and whether one of them has a time.</summary>
+    (bool Only, bool Timed) Dates(PivotCacheField field)
+    {
+        var (only, timed) = (false, false);
+        for (var r = 0; r < Cache.RecordCount; r++)
+        {
+            var value = Cache.Value(r, field.Index);
+            if (value.Kind == PivotValueKind.Missing)
+                continue;
+            if (value.Kind != PivotValueKind.Date)
+                return (false, false);
+            only = true;
+            timed |= value.Number != Math.Floor(value.Number);
+        }
+        return (only, timed);
     }
 
     /// <summary>Has columns of a table say the number format of their data, by which rows added later are shown.</summary>

@@ -48,12 +48,14 @@ public sealed partial class Workbook
     {
         var part = SheetParts.Free(Package, "/xl/worksheets/sheet", ".xml");
         var main = markup.Root!.Name.NamespaceName;
-        // The margins above and below are those of the language: 0.75 inches, in German 2 cm (measured: make, p5).
+        // The margins above and below are those of the language: 0.75 inches, in German 2 cm; the columns are 8 digits wide,
+        // in German 10 (measured: make, p5).
         var margin = Culture.Words.PageMargin.ToString("0.######", CultureInfo.InvariantCulture);
+        var digits = Culture.Words.ColumnDigits is not 8 and var wide ? $" baseColWidth=\"{wide.ToString(CultureInfo.InvariantCulture)}\"" : "";
         var bytes = System.Text.Encoding.UTF8.GetBytes(
             "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
             + $"<worksheet xmlns=\"{main}\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
-            + "<dimension ref=\"A1\"/><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>"
+            + $"<dimension ref=\"A1\"/><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews><sheetFormatPr{digits} defaultRowHeight=\"15\"/>"
             + $"<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"{margin}\" bottom=\"{margin}\" header=\"0.3\" footer=\"0.3\"/></worksheet>");
         SheetsChanging();
         SheetParts.Add(Package, this.part, part, bytes, WorksheetType, WorksheetContent);

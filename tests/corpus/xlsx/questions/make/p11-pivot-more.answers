@@ -1,0 +1,1529 @@
+# Excel 16.0.20625
+== colors with tints	87E2E55BEEED
+sheet 1 P
+sheet 2 Shown
+theme dk2=E7E6E6
+theme lt2=44546A
+P: cell A1 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.799982/></patternFill></fill>
+P: cell B1 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.799982/></patternFill></fill>
+P: cell C1 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.799982/></patternFill></fill>
+P: cell D1 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.799982/></patternFill></fill>
+P: cell E1 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/></patternFill></fill>
+P: cell F1 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.799982/></patternFill></fill>
+P: cell G1 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.799982/></patternFill></fill>
+P: cell H1 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.799982/></patternFill></fill>
+P: cell I1 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.799982/></patternFill></fill>
+P: cell J1 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.799982/></patternFill></fill>
+P: cell A2 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.599994/></patternFill></fill>
+P: cell B2 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.599994/></patternFill></fill>
+P: cell C2 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.599994/></patternFill></fill>
+P: cell D2 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.599994/></patternFill></fill>
+P: cell E2 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.599994/></patternFill></fill>
+P: cell F2 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.599994/></patternFill></fill>
+P: cell G2 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.599994/></patternFill></fill>
+P: cell H2 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.599994/></patternFill></fill>
+P: cell I2 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.599994/></patternFill></fill>
+P: cell J2 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.599994/></patternFill></fill>
+P: cell A3 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.399976/></patternFill></fill>
+P: cell B3 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.399976/></patternFill></fill>
+P: cell C3 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.399976/></patternFill></fill>
+P: cell D3 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.399976/></patternFill></fill>
+P: cell E3 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.399976/></patternFill></fill>
+P: cell F3 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.399976/></patternFill></fill>
+P: cell G3 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.399976/></patternFill></fill>
+P: cell H3 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.399976/></patternFill></fill>
+P: cell I3 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.399976/></patternFill></fill>
+P: cell J3 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.399976/></patternFill></fill>
+P: cell A4 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.199988/></patternFill></fill>
+P: cell B4 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.199988/></patternFill></fill>
+P: cell C4 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.199988/></patternFill></fill>
+P: cell D4 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.199988/></patternFill></fill>
+P: cell E4 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.199988/></patternFill></fill>
+P: cell F4 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.199988/></patternFill></fill>
+P: cell G4 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.199988/></patternFill></fill>
+P: cell H4 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.199988/></patternFill></fill>
+P: cell I4 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.199988/></patternFill></fill>
+P: cell J4 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.199988/></patternFill></fill>
+P: cell A5 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.049989/></patternFill></fill>
+P: cell B5 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.049989/></patternFill></fill>
+P: cell C5 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.049989/></patternFill></fill>
+P: cell D5 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.049989/></patternFill></fill>
+P: cell E5 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.049989/></patternFill></fill>
+P: cell F5 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.049989/></patternFill></fill>
+P: cell G5 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.049989/></patternFill></fill>
+P: cell H5 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.049989/></patternFill></fill>
+P: cell I5 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.049989/></patternFill></fill>
+P: cell J5 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.049989/></patternFill></fill>
+P: cell A6 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.349986/></patternFill></fill>
+P: cell B6 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.349986/></patternFill></fill>
+P: cell C6 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.349986/></patternFill></fill>
+P: cell D6 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.349986/></patternFill></fill>
+P: cell E6 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.349986/></patternFill></fill>
+P: cell F6 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.349986/></patternFill></fill>
+P: cell G6 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.349986/></patternFill></fill>
+P: cell H6 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.349986/></patternFill></fill>
+P: cell I6 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.349986/></patternFill></fill>
+P: cell J6 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.349986/></patternFill></fill>
+P: cell A7 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.149998/></patternFill></fill>
+P: cell B7 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.149998/></patternFill></fill>
+P: cell C7 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.149998/></patternFill></fill>
+P: cell D7 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.149998/></patternFill></fill>
+P: cell E7 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.149998/></patternFill></fill>
+P: cell F7 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.149998/></patternFill></fill>
+P: cell G7 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.149998/></patternFill></fill>
+P: cell H7 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.149998/></patternFill></fill>
+P: cell I7 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.149998/></patternFill></fill>
+P: cell J7 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.149998/></patternFill></fill>
+P: cell A8 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.049989/></patternFill></fill>
+P: cell B8 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.049989/></patternFill></fill>
+P: cell C8 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.049989/></patternFill></fill>
+P: cell D8 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.049989/></patternFill></fill>
+P: cell E8 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.049989/></patternFill></fill>
+P: cell F8 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.049989/></patternFill></fill>
+P: cell G8 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.049989/></patternFill></fill>
+P: cell H8 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.049989/></patternFill></fill>
+P: cell I8 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.049989/></patternFill></fill>
+P: cell J8 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.049989/></patternFill></fill>
+P: cell A9 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.149998/></patternFill></fill>
+P: cell B9 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.149998/></patternFill></fill>
+P: cell C9 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.149998/></patternFill></fill>
+P: cell D9 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.149998/></patternFill></fill>
+P: cell E9 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.149998/></patternFill></fill>
+P: cell F9 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.149998/></patternFill></fill>
+P: cell G9 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.149998/></patternFill></fill>
+P: cell H9 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.149998/></patternFill></fill>
+P: cell I9 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.149998/></patternFill></fill>
+P: cell J9 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.149998/></patternFill></fill>
+P: cell A10 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.249977/></patternFill></fill>
+P: cell B10 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.249977/></patternFill></fill>
+P: cell C10 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.249977/></patternFill></fill>
+P: cell D10 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.249977/></patternFill></fill>
+P: cell E10 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.249977/></patternFill></fill>
+P: cell F10 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.249977/></patternFill></fill>
+P: cell G10 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.249977/></patternFill></fill>
+P: cell H10 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.249977/></patternFill></fill>
+P: cell I10 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.249977/></patternFill></fill>
+P: cell J10 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.249977/></patternFill></fill>
+P: cell A11 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.349986/></patternFill></fill>
+P: cell B11 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.349986/></patternFill></fill>
+P: cell C11 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.349986/></patternFill></fill>
+P: cell D11 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.349986/></patternFill></fill>
+P: cell E11 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.349986/></patternFill></fill>
+P: cell F11 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.349986/></patternFill></fill>
+P: cell G11 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.349986/></patternFill></fill>
+P: cell H11 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.349986/></patternFill></fill>
+P: cell I11 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.349986/></patternFill></fill>
+P: cell J11 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.349986/></patternFill></fill>
+P: cell A12 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.499985/></patternFill></fill>
+P: cell B12 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.499985/></patternFill></fill>
+P: cell C12 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.499985/></patternFill></fill>
+P: cell D12 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.499985/></patternFill></fill>
+P: cell E12 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.499985/></patternFill></fill>
+P: cell F12 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.499985/></patternFill></fill>
+P: cell G12 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.499985/></patternFill></fill>
+P: cell H12 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.499985/></patternFill></fill>
+P: cell I12 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.499985/></patternFill></fill>
+P: cell J12 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.499985/></patternFill></fill>
+Shown: cell A1 filled
+Shown: cell B1 filled
+Shown: cell C1 filled
+Shown: cell D1 filled
+Shown: cell E1 filled
+Shown: cell F1 filled
+Shown: cell G1 filled
+Shown: cell H1 filled
+Shown: cell I1 filled
+Shown: cell J1 filled
+Shown: cell A2 filled
+Shown: cell B2 filled
+Shown: cell C2 filled
+Shown: cell D2 filled
+Shown: cell E2 filled
+Shown: cell F2 filled
+Shown: cell G2 filled
+Shown: cell H2 filled
+Shown: cell I2 filled
+Shown: cell J2 filled
+Shown: cell A3 filled
+Shown: cell B3 filled
+Shown: cell C3 filled
+Shown: cell D3 filled
+Shown: cell E3 filled
+Shown: cell F3 filled
+Shown: cell G3 filled
+Shown: cell H3 filled
+Shown: cell I3 filled
+Shown: cell J3 filled
+Shown: cell A4 filled
+Shown: cell B4 filled
+Shown: cell C4 filled
+Shown: cell D4 filled
+Shown: cell E4 filled
+Shown: cell F4 filled
+Shown: cell G4 filled
+Shown: cell H4 filled
+Shown: cell I4 filled
+Shown: cell J4 filled
+Shown: cell A5 filled
+Shown: cell B5 filled
+Shown: cell C5 filled
+Shown: cell D5 filled
+Shown: cell E5 filled
+Shown: cell F5 filled
+Shown: cell G5 filled
+Shown: cell H5 filled
+Shown: cell I5 filled
+Shown: cell J5 filled
+Shown: cell A6 filled
+Shown: cell B6 filled
+Shown: cell C6 filled
+Shown: cell D6 filled
+Shown: cell E6 filled
+Shown: cell F6 filled
+Shown: cell G6 filled
+Shown: cell H6 filled
+Shown: cell I6 filled
+Shown: cell J6 filled
+Shown: cell A7 filled
+Shown: cell B7 filled
+Shown: cell C7 filled
+Shown: cell D7 filled
+Shown: cell E7 filled
+Shown: cell F7 filled
+Shown: cell G7 filled
+Shown: cell H7 filled
+Shown: cell I7 filled
+Shown: cell J7 filled
+Shown: cell A8 filled
+Shown: cell B8 filled
+Shown: cell C8 filled
+Shown: cell D8 filled
+Shown: cell E8 filled
+Shown: cell F8 filled
+Shown: cell G8 filled
+Shown: cell H8 filled
+Shown: cell I8 filled
+Shown: cell J8 filled
+Shown: cell A9 filled
+Shown: cell B9 filled
+Shown: cell C9 filled
+Shown: cell D9 filled
+Shown: cell E9 filled
+Shown: cell F9 filled
+Shown: cell G9 filled
+Shown: cell H9 filled
+Shown: cell I9 filled
+Shown: cell J9 filled
+Shown: cell A10 filled
+Shown: cell B10 filled
+Shown: cell C10 filled
+Shown: cell D10 filled
+Shown: cell E10 filled
+Shown: cell F10 filled
+Shown: cell G10 filled
+Shown: cell H10 filled
+Shown: cell I10 filled
+Shown: cell J10 filled
+Shown: cell A11 filled
+Shown: cell B11 filled
+Shown: cell C11 filled
+Shown: cell D11 filled
+Shown: cell E11 filled
+Shown: cell F11 filled
+Shown: cell G11 filled
+Shown: cell H11 filled
+Shown: cell I11 filled
+Shown: cell J11 filled
+Shown: cell A12 filled
+Shown: cell B12 filled
+Shown: cell C12 filled
+Shown: cell D12 filled
+Shown: cell E12 filled
+Shown: cell F12 filled
+Shown: cell G12 filled
+Shown: cell H12 filled
+Shown: cell I12 filled
+Shown: cell J12 filled
+Shown: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Shown: values 1: A1=FFFFFF | B1=CCCCCC | C1=D6DCE4 | D1=FAFAFA | E1=D9E1F2 | F1=FCE4D6 | G1=EDEDED | H1=FFF2CC | I1=DDEBF7 | J1=E2EFDA
+Shown: values 2: A2=FFFFFF | B2=999999 | C2=ACB9CA | D2=F4F4F4 | E2=B4C6E7 | F2=F8CBAD | G2=DBDBDB | H2=FFE699 | I2=BDD7EE | J2=C6E0B4
+Shown: values 3: A3=FFFFFF | B3=666666 | C3=8497B0 | D3=F0F0F0 | E3=8EA9DB | F3=F4B084 | G3=C9C9C9 | H3=FFD966 | I3=9BC2E6 | J3=A9D08E
+Shown: values 4: A4=FFFFFF | B4=333333 | C4=5F7492 | D4=EBEBEB | E4=698DCF | F4=F0975B | G4=B7B7B7 | H4=FFCC33 | I4=7BAEDD | J4=8CC168
+Shown: values 5: A5=FFFFFF | B5=0D0D0D | C5=4A5B73 | D5=E8E8E8 | E5=4B77C7 | F5=EE833C | G5=A9A9A9 | H5=FFC20D | I5=629FD7 | J5=76B64B
+Shown: values 6: A6=FFFFFF | B6=595959 | C6=7A8EA9 | D6=EFEFEF | E6=84A2D9 | F6=F3A978 | G6=C4C4C4 | H6=FFD659 | I6=93BDE3 | J6=A0CC84
+Shown: values 7: A7=FFFFFF | B7=262626 | C7=576C88 | D7=EAEAEA | E7=5F85CD | F7=EF8F50 | G7=B1B1B1 | H7=FFC926 | I7=73A9DB | J7=84BD5E
+Shown: values 8: A8=F2F2F2 | B8=000000 | C8=404F64 | D8=DCDADA | E8=3C69BD | F8=EC7424 | G8=9C9C9C | H8=F2B600 | I8=4E93D1 | J8=6AA444
+Shown: values 9: A9=D9D9D9 | B9=000000 | C9=394759 | D9=C5C2C2 | E9=355FAA | F9=DE6514 | G9=8B8B8B | H9=D9A300 | I9=3685CB | J9=5F923D
+Shown: values 10: A10=BFBFBF | B10=000000 | C10=333F4F | D10=AEAAAA | E10=305496 | F10=C65911 | G10=7B7B7B | H10=BF8F00 | I10=2F75B5 | J10=548235
+Shown: values 11: A11=A6A6A6 | B11=000000 | C11=2D3644 | D11=989494 | E11=284782 | F11=AA4D0F | G11=6A6A6A | H11=A67C00 | I11=28659B | J11=48702E
+Shown: values 12: A12=808080 | B12=000000 | C12=222B35 | D12=757171 | E12=203764 | F12=833C0C | G12=525252 | H12=806000 | I12=1F4E78 | J12=375623
+== other colors with tints	A56A64775244
+sheet 1 P
+sheet 2 Shown
+theme dk1=0B2A3C
+theme lt1=F3F1E0
+theme dk2=12E0C3
+theme lt2=7F3F00
+theme accent1=3355EE
+theme accent2=C80A5F
+theme accent3=808000
+theme accent4=00B050
+theme accent5=9900CC
+theme accent6=D9E021
+P: cell A1 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.799982/></patternFill></fill>
+P: cell B1 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.799982/></patternFill></fill>
+P: cell C1 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.799982/></patternFill></fill>
+P: cell D1 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.799982/></patternFill></fill>
+P: cell E1 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/></patternFill></fill>
+P: cell F1 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.799982/></patternFill></fill>
+P: cell G1 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.799982/></patternFill></fill>
+P: cell H1 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.799982/></patternFill></fill>
+P: cell I1 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.799982/></patternFill></fill>
+P: cell J1 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.799982/></patternFill></fill>
+P: cell A2 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.599994/></patternFill></fill>
+P: cell B2 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.599994/></patternFill></fill>
+P: cell C2 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.599994/></patternFill></fill>
+P: cell D2 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.599994/></patternFill></fill>
+P: cell E2 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.599994/></patternFill></fill>
+P: cell F2 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.599994/></patternFill></fill>
+P: cell G2 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.599994/></patternFill></fill>
+P: cell H2 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.599994/></patternFill></fill>
+P: cell I2 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.599994/></patternFill></fill>
+P: cell J2 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.599994/></patternFill></fill>
+P: cell A3 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.399976/></patternFill></fill>
+P: cell B3 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.399976/></patternFill></fill>
+P: cell C3 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.399976/></patternFill></fill>
+P: cell D3 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.399976/></patternFill></fill>
+P: cell E3 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.399976/></patternFill></fill>
+P: cell F3 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.399976/></patternFill></fill>
+P: cell G3 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.399976/></patternFill></fill>
+P: cell H3 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.399976/></patternFill></fill>
+P: cell I3 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.399976/></patternFill></fill>
+P: cell J3 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.399976/></patternFill></fill>
+P: cell A4 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.249977/></patternFill></fill>
+P: cell B4 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.249977/></patternFill></fill>
+P: cell C4 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.249977/></patternFill></fill>
+P: cell D4 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.249977/></patternFill></fill>
+P: cell E4 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.249977/></patternFill></fill>
+P: cell F4 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.249977/></patternFill></fill>
+P: cell G4 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.249977/></patternFill></fill>
+P: cell H4 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.249977/></patternFill></fill>
+P: cell I4 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.249977/></patternFill></fill>
+P: cell J4 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.249977/></patternFill></fill>
+P: cell A5 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.099979/></patternFill></fill>
+P: cell B5 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.099979/></patternFill></fill>
+P: cell C5 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.099979/></patternFill></fill>
+P: cell D5 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.099979/></patternFill></fill>
+P: cell E5 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.099979/></patternFill></fill>
+P: cell F5 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.099979/></patternFill></fill>
+P: cell G5 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.099979/></patternFill></fill>
+P: cell H5 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.099979/></patternFill></fill>
+P: cell I5 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.099979/></patternFill></fill>
+P: cell J5 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.099979/></patternFill></fill>
+P: cell A6 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.099979/></patternFill></fill>
+P: cell B6 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.099979/></patternFill></fill>
+P: cell C6 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.099979/></patternFill></fill>
+P: cell D6 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.099979/></patternFill></fill>
+P: cell E6 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.099979/></patternFill></fill>
+P: cell F6 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.099979/></patternFill></fill>
+P: cell G6 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.099979/></patternFill></fill>
+P: cell H6 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.099979/></patternFill></fill>
+P: cell I6 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.099979/></patternFill></fill>
+P: cell J6 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.099979/></patternFill></fill>
+P: cell A7 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.249977/></patternFill></fill>
+P: cell B7 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.249977/></patternFill></fill>
+P: cell C7 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.249977/></patternFill></fill>
+P: cell D7 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.249977/></patternFill></fill>
+P: cell E7 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.249977/></patternFill></fill>
+P: cell F7 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.249977/></patternFill></fill>
+P: cell G7 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.249977/></patternFill></fill>
+P: cell H7 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.249977/></patternFill></fill>
+P: cell I7 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.249977/></patternFill></fill>
+P: cell J7 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.249977/></patternFill></fill>
+P: cell A8 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.499985/></patternFill></fill>
+P: cell B8 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.499985/></patternFill></fill>
+P: cell C8 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.499985/></patternFill></fill>
+P: cell D8 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.499985/></patternFill></fill>
+P: cell E8 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.499985/></patternFill></fill>
+P: cell F8 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.499985/></patternFill></fill>
+P: cell G8 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.499985/></patternFill></fill>
+P: cell H8 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.499985/></patternFill></fill>
+P: cell I8 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.499985/></patternFill></fill>
+P: cell J8 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.499985/></patternFill></fill>
+P: cell A9 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.049959/></patternFill></fill>
+P: cell B9 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.049959/></patternFill></fill>
+P: cell C9 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.049959/></patternFill></fill>
+P: cell D9 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.049959/></patternFill></fill>
+P: cell E9 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.049959/></patternFill></fill>
+P: cell F9 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.049959/></patternFill></fill>
+P: cell G9 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.049959/></patternFill></fill>
+P: cell H9 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.049959/></patternFill></fill>
+P: cell I9 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.049959/></patternFill></fill>
+P: cell J9 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.049959/></patternFill></fill>
+P: cell A10 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.099948/></patternFill></fill>
+P: cell B10 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.099948/></patternFill></fill>
+P: cell C10 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.099948/></patternFill></fill>
+P: cell D10 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.099948/></patternFill></fill>
+P: cell E10 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.099948/></patternFill></fill>
+P: cell F10 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.099948/></patternFill></fill>
+P: cell G10 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.099948/></patternFill></fill>
+P: cell H10 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.099948/></patternFill></fill>
+P: cell I10 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.099948/></patternFill></fill>
+P: cell J10 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.099948/></patternFill></fill>
+P: cell A11 <fill><patternFill patternType=solid><fgColor theme=0 tint=0.799982/></patternFill></fill>
+P: cell B11 <fill><patternFill patternType=solid><fgColor theme=1 tint=0.799982/></patternFill></fill>
+P: cell C11 <fill><patternFill patternType=solid><fgColor theme=2 tint=0.799982/></patternFill></fill>
+P: cell D11 <fill><patternFill patternType=solid><fgColor theme=3 tint=0.799982/></patternFill></fill>
+P: cell E11 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/></patternFill></fill>
+P: cell F11 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.799982/></patternFill></fill>
+P: cell G11 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.799982/></patternFill></fill>
+P: cell H11 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.799982/></patternFill></fill>
+P: cell I11 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.799982/></patternFill></fill>
+P: cell J11 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.799982/></patternFill></fill>
+P: cell A12 <fill><patternFill patternType=solid><fgColor theme=0 tint=-0.749962/></patternFill></fill>
+P: cell B12 <fill><patternFill patternType=solid><fgColor theme=1 tint=-0.749962/></patternFill></fill>
+P: cell C12 <fill><patternFill patternType=solid><fgColor theme=2 tint=-0.749962/></patternFill></fill>
+P: cell D12 <fill><patternFill patternType=solid><fgColor theme=3 tint=-0.749962/></patternFill></fill>
+P: cell E12 <fill><patternFill patternType=solid><fgColor theme=4 tint=-0.749962/></patternFill></fill>
+P: cell F12 <fill><patternFill patternType=solid><fgColor theme=5 tint=-0.749962/></patternFill></fill>
+P: cell G12 <fill><patternFill patternType=solid><fgColor theme=6 tint=-0.749962/></patternFill></fill>
+P: cell H12 <fill><patternFill patternType=solid><fgColor theme=7 tint=-0.749962/></patternFill></fill>
+P: cell I12 <fill><patternFill patternType=solid><fgColor theme=8 tint=-0.749962/></patternFill></fill>
+P: cell J12 <fill><patternFill patternType=solid><fgColor theme=9 tint=-0.749962/></patternFill></fill>
+Shown: cell A1 filled
+Shown: cell B1 filled
+Shown: cell C1 filled
+Shown: cell D1 filled
+Shown: cell E1 filled
+Shown: cell F1 filled
+Shown: cell G1 filled
+Shown: cell H1 filled
+Shown: cell I1 filled
+Shown: cell J1 filled
+Shown: cell A2 filled
+Shown: cell B2 filled
+Shown: cell C2 filled
+Shown: cell D2 filled
+Shown: cell E2 filled
+Shown: cell F2 filled
+Shown: cell G2 filled
+Shown: cell H2 filled
+Shown: cell I2 filled
+Shown: cell J2 filled
+Shown: cell A3 filled
+Shown: cell B3 filled
+Shown: cell C3 filled
+Shown: cell D3 filled
+Shown: cell E3 filled
+Shown: cell F3 filled
+Shown: cell G3 filled
+Shown: cell H3 filled
+Shown: cell I3 filled
+Shown: cell J3 filled
+Shown: cell A4 filled
+Shown: cell B4 filled
+Shown: cell C4 filled
+Shown: cell D4 filled
+Shown: cell E4 filled
+Shown: cell F4 filled
+Shown: cell G4 filled
+Shown: cell H4 filled
+Shown: cell I4 filled
+Shown: cell J4 filled
+Shown: cell A5 filled
+Shown: cell B5 filled
+Shown: cell C5 filled
+Shown: cell D5 filled
+Shown: cell E5 filled
+Shown: cell F5 filled
+Shown: cell G5 filled
+Shown: cell H5 filled
+Shown: cell I5 filled
+Shown: cell J5 filled
+Shown: cell A6 filled
+Shown: cell B6 filled
+Shown: cell C6 filled
+Shown: cell D6 filled
+Shown: cell E6 filled
+Shown: cell F6 filled
+Shown: cell G6 filled
+Shown: cell H6 filled
+Shown: cell I6 filled
+Shown: cell J6 filled
+Shown: cell A7 filled
+Shown: cell B7 filled
+Shown: cell C7 filled
+Shown: cell D7 filled
+Shown: cell E7 filled
+Shown: cell F7 filled
+Shown: cell G7 filled
+Shown: cell H7 filled
+Shown: cell I7 filled
+Shown: cell J7 filled
+Shown: cell A8 filled
+Shown: cell B8 filled
+Shown: cell C8 filled
+Shown: cell D8 filled
+Shown: cell E8 filled
+Shown: cell F8 filled
+Shown: cell G8 filled
+Shown: cell H8 filled
+Shown: cell I8 filled
+Shown: cell J8 filled
+Shown: cell A9 filled
+Shown: cell B9 filled
+Shown: cell C9 filled
+Shown: cell D9 filled
+Shown: cell E9 filled
+Shown: cell F9 filled
+Shown: cell G9 filled
+Shown: cell H9 filled
+Shown: cell I9 filled
+Shown: cell J9 filled
+Shown: cell A10 filled
+Shown: cell B10 filled
+Shown: cell C10 filled
+Shown: cell D10 filled
+Shown: cell E10 filled
+Shown: cell F10 filled
+Shown: cell G10 filled
+Shown: cell H10 filled
+Shown: cell I10 filled
+Shown: cell J10 filled
+Shown: cell A11 filled
+Shown: cell B11 filled
+Shown: cell C11 filled
+Shown: cell D11 filled
+Shown: cell E11 filled
+Shown: cell F11 filled
+Shown: cell G11 filled
+Shown: cell H11 filled
+Shown: cell I11 filled
+Shown: cell J11 filled
+Shown: cell A12 filled
+Shown: cell B12 filled
+Shown: cell C12 filled
+Shown: cell D12 filled
+Shown: cell E12 filled
+Shown: cell F12 filled
+Shown: cell G12 filled
+Shown: cell H12 filled
+Shown: cell I12 filled
+Shown: cell J12 filled
+Shown: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Shown: values 1: A1=FDFDF9 | B1=B4DAF1 | C1=FFD9B3 | D1=CCFBF3 | E1=D6DCFC | F1=FCC5DD | G1=FFFFB3 | H1=BBFFDA | I1=F0C1FF | J1=F8F9D2
+Shown: values 2: A2=FBFAF2 | B2=6AB6E3 | C2=FFB366 | D2=9BF7E9 | E2=ACBAF9 | F2=FA8BBD | G2=FFFF66 | H2=79FFB6 | I2=E084FF | J2=F0F2A6
+Shown: values 3: A3=F8F7ED | B3=258FCF | C3=FF8C1A | D3=69F3DF | E3=8498F4 | F3=F7539C | G3=FFFF1A | H3=35FF91 | I3=D146FF | J3=E9EC79
+Shown: values 4: A4=F7F5E8 | B4=1C6997 | C4=DF7000 | D4=44F0D7 | E4=667EF2 | F4=F42884 | G4=DFDF00 | H4=04FF75 | I4=C61AFF | J4=E4E857
+Shown: values 5: A5=F4F2E3 | B5=114260 | C5=A65300 | D5=1FEDCE | E5=4664F0 | F5=E40C6D | G5=A6A600 | H5=00D05E | I5=AF00EA | J5=DEE236
+Shown: values 6: A6=E7E2BE | B6=0A2434 | C6=733900 | D6=10C9AD | E6=173DEC | F6=B40A56 | G6=737300 | H6=009D47 | I6=8900B7 | J6=C5C91D
+Shown: values 7: A7=D2CB8C | B7=071E2C | C7=603000 | D7=0EA78F | E7=1131C8 | F7=960747 | G7=606000 | H7=00843C | I7=730099 | J7=A5A817
+Shown: values 8: A8=A99E41 | B8=05141D | C8=402000 | D8=0A7061 | E8=0B2086 | F8=630530 | G8=404000 | H8=005727 | I8=4D0066 | J8=6D7010
+Shown: values 9: A9=F3F1E2 | B9=0E364E | C9=934900 | D9=13ECCB | E9=3D5BEF | F9=D70B66 | G9=939300 | H9=00BF56 | I9=A500DB | J9=DDE12B
+Shown: values 10: A10=E7E2BE | B10=0A2434 | C10=733900 | D10=10C9AD | E10=173DEC | F10=B40A56 | G10=737300 | H10=009D47 | I10=8900B7 | J10=C5C91D
+Shown: values 11: A11=FDFDF9 | B11=B4DAF1 | C11=FFD9B3 | D11=CCFBF3 | E11=D6DCFC | F11=FCC5DD | G11=FFFFB3 | H11=BBFFDA | I11=F0C1FF | J11=F8F9D2
+Shown: values 12: A12=544F21 | B12=020B0F | C12=201000 | D12=043730 | E12=051043 | F12=310217 | G12=202000 | H12=002B13 | I12=260033 | J12=373807
+== the average of the fields, gaps, shown	316959166FE6
+sheet 1 P
+sheet 2 Shown
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=8 customWidth=1 bestFit=1
+P: cols D:D width=7 customWidth=1 bestFit=1
+P: cols E:G width=8 customWidth=1 bestFit=1
+P: cols H:H width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell H4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell H5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell H6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cell H9 filled
+P: cf B5:G8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=aboveAverage/>
+Shown: cell A3 filled
+Shown: cell B3 filled
+Shown: cell C3 filled
+Shown: cell D3 filled
+Shown: cell E3 filled
+Shown: cell F3 filled
+Shown: cell G3 filled
+Shown: cell H3 filled
+Shown: cell A4 filled
+Shown: cell B4 filled
+Shown: cell C4 filled
+Shown: cell D4 filled
+Shown: cell E4 filled
+Shown: cell F4 filled
+Shown: cell G4 filled
+Shown: cell H4 filled
+Shown: cell C5 filled
+Shown: cell E5 filled
+Shown: cell F5 filled
+Shown: cell B6 filled
+Shown: cell C6 filled
+Shown: cell F6 filled
+Shown: cell G7 filled
+Shown: cell C8 filled
+Shown: cell E8 filled
+Shown: cell A9 filled
+Shown: cell B9 filled
+Shown: cell C9 filled
+Shown: cell D9 filled
+Shown: cell E9 filled
+Shown: cell F9 filled
+Shown: cell G9 filled
+Shown: cell H9 filled
+Shown: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:H9/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Shown: values 3: A3=D9E1F2 | B3=D9E1F2 | C3=D9E1F2 | D3=D9E1F2 | E3=D9E1F2 | F3=D9E1F2 | G3=D9E1F2 | H3=D9E1F2
+Shown: values 4: A4=D9E1F2 | B4=D9E1F2 | C4=D9E1F2 | D4=D9E1F2 | E4=D9E1F2 | F4=D9E1F2 | G4=D9E1F2 | H4=D9E1F2
+Shown: values 5: C5=FFFF00 | E5=FFFF00 | F5=FFFF00
+Shown: values 6: B6=FFFF00 | C6=FFFF00 | F6=FFFF00
+Shown: values 7: G7=FFFF00
+Shown: values 8: C8=FFFF00 | E8=FFFF00
+Shown: values 9: A9=D9E1F2 | B9=D9E1F2 | C9=D9E1F2 | D9=D9E1F2 | E9=D9E1F2 | F9=D9E1F2 | G9=D9E1F2 | H9=D9E1F2
+== the average of the values, gaps, shown	77EE6E7C6D35
+sheet 1 P
+sheet 2 Shown
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=8 customWidth=1 bestFit=1
+P: cols D:D width=7 customWidth=1 bestFit=1
+P: cols E:G width=8 customWidth=1 bestFit=1
+P: cols H:H width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell H4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell H5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell H6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cell H9 filled
+P: cf B5:H9 pivot <cfRule aboveAverage=0 look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=aboveAverage/>
+Shown: cell A3 filled
+Shown: cell B3 filled
+Shown: cell C3 filled
+Shown: cell D3 filled
+Shown: cell E3 filled
+Shown: cell F3 filled
+Shown: cell G3 filled
+Shown: cell H3 filled
+Shown: cell A4 filled
+Shown: cell B4 filled
+Shown: cell C4 filled
+Shown: cell D4 filled
+Shown: cell E4 filled
+Shown: cell F4 filled
+Shown: cell G4 filled
+Shown: cell H4 filled
+Shown: cell B5 filled
+Shown: cell C5 filled
+Shown: cell E5 filled
+Shown: cell F5 filled
+Shown: cell G5 filled
+Shown: cell B6 filled
+Shown: cell C6 filled
+Shown: cell D6 filled
+Shown: cell E6 filled
+Shown: cell F6 filled
+Shown: cell G6 filled
+Shown: cell B7 filled
+Shown: cell C7 filled
+Shown: cell D7 filled
+Shown: cell E7 filled
+Shown: cell F7 filled
+Shown: cell G7 filled
+Shown: cell B8 filled
+Shown: cell C8 filled
+Shown: cell E8 filled
+Shown: cell F8 filled
+Shown: cell G8 filled
+Shown: cell A9 filled
+Shown: cell B9 filled
+Shown: cell C9 filled
+Shown: cell D9 filled
+Shown: cell E9 filled
+Shown: cell F9 filled
+Shown: cell G9 filled
+Shown: cell H9 filled
+Shown: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:H9/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Shown: values 3: A3=D9E1F2 | B3=D9E1F2 | C3=D9E1F2 | D3=D9E1F2 | E3=D9E1F2 | F3=D9E1F2 | G3=D9E1F2 | H3=D9E1F2
+Shown: values 4: A4=D9E1F2 | B4=D9E1F2 | C4=D9E1F2 | D4=D9E1F2 | E4=D9E1F2 | F4=D9E1F2 | G4=D9E1F2 | H4=D9E1F2
+Shown: values 5: B5=FFFF00 | C5=FFFF00 | E5=FFFF00 | F5=FFFF00 | G5=FFFF00
+Shown: values 6: B6=FFFF00 | C6=FFFF00 | D6=FFFF00 | E6=FFFF00 | F6=FFFF00 | G6=FFFF00
+Shown: values 7: B7=FFFF00 | C7=FFFF00 | D7=FFFF00 | E7=FFFF00 | F7=FFFF00 | G7=FFFF00
+Shown: values 8: B8=FFFF00 | C8=FFFF00 | E8=FFFF00 | F8=FFFF00 | G8=FFFF00
+Shown: values 9: A9=D9E1F2 | B9=D9E1F2 | C9=D9E1F2 | D9=FFFF00 | E9=D9E1F2 | F9=D9E1F2 | G9=FFFF00 | H9=D9E1F2
+== the average of cells, gaps, shown	7417F94A9043
+sheet 1 P
+sheet 2 Shown
+P: <sheetView><selection activeCell=B5 sqref=B5:G8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=8 customWidth=1 bestFit=1
+P: cols D:D width=7 customWidth=1 bestFit=1
+P: cols E:G width=8 customWidth=1 bestFit=1
+P: cols H:H width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell H4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell H5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell H6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cell H9 filled
+P: cf B5:G8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=aboveAverage/>
+Shown: cell A3 filled
+Shown: cell B3 filled
+Shown: cell C3 filled
+Shown: cell D3 filled
+Shown: cell E3 filled
+Shown: cell F3 filled
+Shown: cell G3 filled
+Shown: cell H3 filled
+Shown: cell A4 filled
+Shown: cell B4 filled
+Shown: cell C4 filled
+Shown: cell D4 filled
+Shown: cell E4 filled
+Shown: cell F4 filled
+Shown: cell G4 filled
+Shown: cell H4 filled
+Shown: cell C5 filled
+Shown: cell E5 filled
+Shown: cell F5 filled
+Shown: cell B6 filled
+Shown: cell C6 filled
+Shown: cell F6 filled
+Shown: cell G7 filled
+Shown: cell C8 filled
+Shown: cell E8 filled
+Shown: cell A9 filled
+Shown: cell B9 filled
+Shown: cell C9 filled
+Shown: cell D9 filled
+Shown: cell E9 filled
+Shown: cell F9 filled
+Shown: cell G9 filled
+Shown: cell H9 filled
+Shown: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:H9/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2,3 2(selected=0):0,1,2,3,4,5
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+Shown: values 3: A3=D9E1F2 | B3=D9E1F2 | C3=D9E1F2 | D3=D9E1F2 | E3=D9E1F2 | F3=D9E1F2 | G3=D9E1F2 | H3=D9E1F2
+Shown: values 4: A4=D9E1F2 | B4=D9E1F2 | C4=D9E1F2 | D4=D9E1F2 | E4=D9E1F2 | F4=D9E1F2 | G4=D9E1F2 | H4=D9E1F2
+Shown: values 5: C5=FFFF00 | E5=FFFF00 | F5=FFFF00
+Shown: values 6: B6=FFFF00 | C6=FFFF00 | F6=FFFF00
+Shown: values 7: G7=FFFF00
+Shown: values 8: C8=FFFF00 | E8=FFFF00
+Shown: values 9: A9=D9E1F2 | B9=D9E1F2 | C9=D9E1F2 | D9=D9E1F2 | E9=D9E1F2 | F9=D9E1F2 | G9=D9E1F2 | H9=D9E1F2
+== a report cleared, all	92B9F22EC616
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+== a report with a filter cleared, all, without the filter	EDE2E9682B93
+refused clear-all A3:D8
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a report with a filter cleared, all	E40B07DA2D11
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+== a report with a filter cleared, all, with more	C62EC25C01F1
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+== a part of a report cleared, all	63FFD8F04E15
+refused clear-all A3:C8
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the filter of a report cleared, all	C4EE8B95E57C
+refused clear-all A1:B1
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== labels of a report cleared, all	082908BA8BB3
+refused clear-all A5:A6
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a report cleared, contents	FF82B9A9C517
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+== a report with a filter cleared, contents, without the filter	3915DE05FB37
+refused clear-contents A3:D8
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a report with a filter cleared, contents	800D9C9CE3D0
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+== a report with a filter cleared, contents, with more	A58E4988D184
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell F9 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== a part of a report cleared, contents	D7D155BC3C68
+refused clear-contents A3:C8
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the filter of a report cleared, contents	5492512F9A6D
+refused clear-contents A1:B1
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== labels of a report cleared, contents	A50C373A8957
+refused clear-contents A5:A6
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two reports cleared at once	5AF94EF7264E
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cols G:G width=22.425781 customWidth=1 bestFit=1
+P: cols H:H width=5 customWidth=1 bestFit=1
+== a report cleared, given formats	755909F73100
+sheet 1 P
+P: <sheetView><selection activeCell=A5 sqref=A5:D5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+== details of dates and numbers	3D0D10F959BA
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:K5/></sheetView>
+Tabelle1: cols A:B width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cols C:C width=15.140625 customWidth=1 bestFit=1
+Tabelle1: cols D:H width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cols I:I width=15.140625 customWidth=1 bestFit=1
+Tabelle1: cols J:K width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell G1 filled
+Tabelle1: cell H1 filled
+Tabelle1: cell I1 filled
+Tabelle1: cell J1 filled
+Tabelle1: cell K1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled number 14
+Tabelle1: cell C2 filled number 22
+Tabelle1: cell D2 filled number 14
+Tabelle1: cell E2 filled number 14
+Tabelle1: cell F2 filled
+Tabelle1: cell G2 filled
+Tabelle1: cell H2 filled number 21
+Tabelle1: cell I2 filled
+Tabelle1: cell J2 filled number 14
+Tabelle1: cell K2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled number 14
+Tabelle1: cell C3 filled number 22
+Tabelle1: cell D3 filled number 14
+Tabelle1: cell E3 filled number 14
+Tabelle1: cell F3 filled
+Tabelle1: cell G3 filled
+Tabelle1: cell H3 filled number 21
+Tabelle1: cell I3 filled number 14
+Tabelle1: cell J3 filled number 14
+Tabelle1: cell K3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled number 14
+Tabelle1: cell C4 filled number 22
+Tabelle1: cell D4 filled number 14
+Tabelle1: cell F4 filled
+Tabelle1: cell G4 filled
+Tabelle1: cell H4 filled number 21
+Tabelle1: cell I4 filled
+Tabelle1: cell J4 filled number 14
+Tabelle1: cell K4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled number 14
+Tabelle1: cell C5 filled number 22
+Tabelle1: cell D5 filled number 14
+Tabelle1: cell E5 filled number 14
+Tabelle1: cell F5 filled
+Tabelle1: cell G5 filled
+Tabelle1: cell H5 filled number 21
+Tabelle1: cell I5 filled number 22
+Tabelle1: cell J5 filled number 14
+Tabelle1: cell K5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=3 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:K5 totalsRowShown=0><autoFilter ref=A1:K5/><tableColumns><tableColumn id=1 name=Kind/><tableColumn dataDxfId=5 id=2 name=Day/><tableColumn dataDxfId=4 id=3 name=Moment/><tableColumn dataDxfId=3 id=4 name=Whole/><tableColumn dataDxfId=2 id=5 name=Gap/><tableColumn id=6 name=Price/><tableColumn id=7 name=Part/><tableColumn dataDxfId=1 id=8 name=Time/><tableColumn id=9 name=Mixed/><tableColumn dataDxfId=0 id=10 name=Both/><tableColumn id=11 name=N/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Kind" | "Day" | "Moment" | "Whole" | "Gap" | "Price" | "Part" | "Time" | "Mixed" | "Both" | "N"
+Tabelle1: values 2: "a" | 45350 | 45350.125 | 45350 | 45350 | 1000.25 | 0.0625 | 0.041666666666666664 | 1 | 45350 | 1
+Tabelle1: values 3: "a" | 45356 | 45356.875 | 45356 | 45356 | 7001.75 | 0.4375 | 0.2916666666666667 | 45356 | 45356 | 7
+Tabelle1: values 4: "a" | 45352 | 45352.375 | 45352 | 3000.75 | 0.1875 | 0.125 | 3 | 45352 | 3
+Tabelle1: values 5: "a" | 45354 | 45354.625 | 45354 | 45354 | 5001.25 | 0.3125 | 0.20833333333333334 | 45354.25 | 45354 | 5
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== details of whole days	2BAEDDADD743
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:K5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell G1 filled
+Tabelle1: cell H1 filled
+Tabelle1: cell I1 filled
+Tabelle1: cell J1 filled
+Tabelle1: cell K1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled number 14
+Tabelle1: cell C2 filled number 14
+Tabelle1: cell D2 filled number 14
+Tabelle1: cell E2 filled number 14
+Tabelle1: cell F2 filled
+Tabelle1: cell G2 filled
+Tabelle1: cell H2 filled number 21
+Tabelle1: cell I2 filled number 14
+Tabelle1: cell J2 filled number 14
+Tabelle1: cell K2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled number 14
+Tabelle1: cell C3 filled number 14
+Tabelle1: cell D3 filled number 14
+Tabelle1: cell E3 filled number 14
+Tabelle1: cell F3 filled
+Tabelle1: cell G3 filled
+Tabelle1: cell H3 filled number 21
+Tabelle1: cell I3 filled
+Tabelle1: cell J3 filled number 14
+Tabelle1: cell K3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled number 14
+Tabelle1: cell C4 filled number 14
+Tabelle1: cell D4 filled number 14
+Tabelle1: cell E4 filled number 14
+Tabelle1: cell F4 filled
+Tabelle1: cell G4 filled
+Tabelle1: cell H4 filled number 21
+Tabelle1: cell I4 filled number 14
+Tabelle1: cell J4 filled number 14
+Tabelle1: cell K4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled number 14
+Tabelle1: cell C5 filled number 14
+Tabelle1: cell D5 filled number 14
+Tabelle1: cell E5 filled number 14
+Tabelle1: cell F5 filled
+Tabelle1: cell G5 filled
+Tabelle1: cell H5 filled number 21
+Tabelle1: cell I5 filled number 14
+Tabelle1: cell J5 filled number 14
+Tabelle1: cell K5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=3 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:K5 totalsRowShown=0><autoFilter ref=A1:K5/><tableColumns><tableColumn id=1 name=Kind/><tableColumn dataDxfId=6 id=2 name=Day/><tableColumn dataDxfId=5 id=3 name=Moment/><tableColumn dataDxfId=4 id=4 name=Whole/><tableColumn dataDxfId=3 id=5 name=Gap/><tableColumn id=6 name=Price/><tableColumn id=7 name=Part/><tableColumn dataDxfId=2 id=8 name=Time/><tableColumn dataDxfId=1 id=9 name=Mixed/><tableColumn dataDxfId=0 id=10 name=Both/><tableColumn id=11 name=N/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Kind" | "Day" | "Moment" | "Whole" | "Gap" | "Price" | "Part" | "Time" | "Mixed" | "Both" | "N"
+Tabelle1: values 2: "b" | 45357 | 45357 | 45357 | 45357 | 8002 | 0.5 | 0.3333333333333333 | 45357 | 45357 | 8
+Tabelle1: values 3: "b" | 45351 | 45351 | 45351 | 45351 | 2000.5 | 0.125 | 0.08333333333333333 | 2 | 45351 | 2
+Tabelle1: values 4: "b" | 45355 | 45355 | 45355 | 45355 | 6001.5 | 0.375 | 0.25 | 45355 | 45355 | 6
+Tabelle1: values 5: "b" | 45353 | 45353 | 45353 | 45353 | 4001 | 0.25 | 0.16666666666666666 | 45353 | 45353 | 4
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== details of a consolidation	E1B4E869750F
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D4/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4.285156 customWidth=1 bestFit=1
+P: cols D:D width=4.570312 customWidth=1 bestFit=1
+P: cols E:E width=4.140625 customWidth=1 bestFit=1
+P: cols F:F width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell D7 filled
+P: cell F7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D4 totalsRowShown=0><autoFilter ref=A1:D4/><tableColumns><tableColumn id=1 name=Zeile/><tableColumn id=2 name=Spalte/><tableColumn id=3 name=Wert/><tableColumn id=4 name=Seite1/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Zeile" | "Spalte" | "Wert" | "Seite1"
+Tabelle1: values 2: "Ink" | "Jan" | 23 | "South"
+Tabelle1: values 3: "Ink" | "Jan" | 11 | "South"
+Tabelle1: values 4: "Ink" | "Jan" | 4 | "North"
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:F9 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== details of all of a consolidation	61A0C0B3F7A3
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D16/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled number 14
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled number 14
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled number 14
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled number 14
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled number 14
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell B16 filled number 14
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=E9 sqref=E9/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=3.855469 customWidth=1 bestFit=1
+P: cols D:D width=10.140625 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled number 14
+P: cell E4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D16 totalsRowShown=0><autoFilter ref=A1:D16/><tableColumns><tableColumn id=1 name=Zeile/><tableColumn id=2 name=Spalte/><tableColumn id=3 name=Wert/><tableColumn id=4 name=Seite1/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Zeile" | "Spalte" | "Wert" | "Seite1"
+Tabelle1: values 2: 5 | 2024 | 45000 | "West"
+Tabelle1: values 3: 5 | "Jan" | 2.5 | "West"
+Tabelle1: values 4: 5 | 45413 | 0 | "West"
+Tabelle1: values 5: "Pens" | 2024 | 1 | "West"
+Tabelle1: values 6: "Pens" | 2024 | "West"
+Tabelle1: values 7: "Pens" | "Jan" | "none" | "West"
+Tabelle1: values 8: "Pens" | "Jan" | 8 | "West"
+Tabelle1: values 9: "Pens" | 45413 | #N/A | "West"
+Tabelle1: values 10: "Pens" | 45413 | 9 | "West"
+Tabelle1: values 11: 1 | 2024 | 4 | "West"
+Tabelle1: values 12: 1 | "Jan" | 4 | "West"
+Tabelle1: values 13: 1 | 45413 | 4 | "West"
+Tabelle1: values 14: 2024 | 2 | "West"
+Tabelle1: values 15: "Jan" | 1 | "West"
+Tabelle1: values 16: 45413 | 3 | "West"
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:E9 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

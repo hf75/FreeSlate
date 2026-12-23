@@ -105,6 +105,9 @@ static class PivotConditions
 
     static void SetAreas(PivotTable table, XElement listed, IReadOnlyList<PivotArea> areas)
     {
+        // The attributes stand in the order Excel writes them in.
+        var attributes = new[] { "scope", "type", "priority", "id" }.Select(name => listed.Attribute(name)).OfType<XAttribute>().ToList();
+        listed.ReplaceAttributes(attributes);
         listed.Elements().Where(e => e.Name.LocalName == "pivotAreas").Remove();
         listed.AddFirst(new XElement(listed.Name.Namespace + "pivotAreas", new XAttribute("count", areas.Count), areas.Select(a => a.Write(table.Main))));
     }
@@ -424,9 +427,10 @@ static class PivotConditions
         var report = new PivotReport(table);
         // Of a rule given to many cells only the one stays that is asked for where it is to be for cells again (measured:
         // p4, "some values: selection": B5:C7, then the scope of B5 set to what it is, leaves B5).
-        SetAreas(table, listed, scope switch { PivotConditionScope.Fields => [report.ConditionFields(cell)], PivotConditionScope.Values => [report.ConditionData(cell)], _ => report.ConditionAreas(new RangeRef(cell)) });
+        var areas = scope switch { PivotConditionScope.Fields => [report.ConditionFields(cell)], PivotConditionScope.Values => [report.ConditionData(cell)], _ => report.ConditionAreas(new RangeRef(cell)) };
         listed.SetAttributeValue("scope", scope switch { PivotConditionScope.Fields => "field", PivotConditionScope.Values => "data", _ => null });
         listed.SetAttributeValue("type", groups switch { PivotConditionGroups.Rows => "row", PivotConditionGroups.Columns => "column", PivotConditionGroups.All => "all", _ => (string?)listed.Attribute("type") is null ? null : "all" });
+        SetAreas(table, listed, areas);
         table.Write();
         var cells = Areas(listed).SelectMany(report.Cells).ToList();
         Place(table.Sheet, rule => Is(listed, rule) ? cells : null);

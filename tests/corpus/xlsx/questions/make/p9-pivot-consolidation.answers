@@ -469,6 +469,9 @@ Values: pivot PivotTable1 <colFields><field x=1/></colFields>
 Values: pivot PivotTable1 <pageFields><pageField fld=3 hier=-1/><pageField fld=4 hier=-1/><pageField fld=5 hier=-1/><pageField fld=6 hier=-1/></pageFields>
 Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
 Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== two ranges, one without an item	11439BF37362
+refused pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5" "place P!A3"
+sheet 1 Values
 == two ranges, one with an empty item	414A5646FD2A
 sheet 1 Values
 Values: cols A:A width=22.425781 customWidth=1 bestFit=1
@@ -858,6 +861,15 @@ Values: pivot PivotTable1 <colFields><field x=1/></colFields>
 Values: pivot PivotTable1 <pageFields><pageField fld=3 hier=-1/></pageFields>
 Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
 Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
+== whole columns	AD45AB61FBB8
+refused pivot quarters "consolidate North!A:D North" "consolidate South!A:E South" "place P!A3"
+sheet 1 Values
+== a range of labels alone	6FC555962037
+refused pivot quarters "consolidate North!A1:A4 North" "place P!A3"
+sheet 1 Values
+== a range of headers alone	159CDF9EE757
+refused pivot quarters "consolidate North!A1:D1 North" "place P!A3"
+sheet 1 Values
 == names of ranges	E87734A61EF4
 sheet 1 Values
 name <definedName name=Upper>#REF!</definedName>

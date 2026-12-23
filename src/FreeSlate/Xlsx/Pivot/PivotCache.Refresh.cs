@@ -106,17 +106,21 @@ public sealed partial class PivotCache
             element.SetAttributeValue("name", PivotMarkup.Encode(source.Names[c]));
             element.SetAttributeValue("numFmtId", PivotMarkup.Text(source.Formats[c]));
             var column = source.Values[c];
-            var shares = before != null && (listed.Contains(before.Index) || before.Group != null);
+            var shares = source.Shared || before != null && (listed.Contains(before.Index) || before.Group != null);
             List<SharedItem>? shared = null;
             if (shares)
             {
                 var (made, index) = PivotItems.Share(column);
                 items[c] = index;
                 shared = [.. made.Select(v => new SharedItem(v))];
+            }
+            if (shares && before != null)
+            {
+                var made = shared!.Select(s => s.Value).ToList();
                 var places = new Dictionary<PivotValue, int>(PivotValueComparer.Instance);
                 for (var i = 0; i < made.Count; i++)
                     places[made[i]] = i;
-                var map = itemMap[before!.Index] = new int[before.Items.Count];
+                var map = itemMap[before.Index] = new int[before.Items.Count];
                 var calculated = new List<int>();
                 for (var i = 0; i < map.Length; i++)
                 {
@@ -127,7 +131,7 @@ public sealed partial class PivotCache
                     // Dates the source lost Excel forgets at once, whatever the cache's limit (p189 and the corpus).
                     else if (keepLost && onAxis.Contains(before.Index) && before.Items[i].Kind != PivotValueKind.Date)
                     {
-                        map[i] = places[before.Items[i]] = shared.Count;
+                        map[i] = places[before.Items[i]] = shared!.Count;
                         shared.Add(new SharedItem(before.Items[i], Lost: true));
                     }
                     else
@@ -135,11 +139,11 @@ public sealed partial class PivotCache
                 }
                 foreach (var i in calculated)
                 {
-                    map[i] = shared.Count;
+                    map[i] = shared!.Count;
                     shared.Add(new SharedItem(before.Items[i], Calculated: true));
                 }
             }
-            else
+            if (!shares)
             {
                 items[c] = new int[source.Count];
                 Array.Fill(items[c]!, -1);

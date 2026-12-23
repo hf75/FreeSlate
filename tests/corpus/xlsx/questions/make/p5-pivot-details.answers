@@ -2025,51 +2025,51 @@ P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
 Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D47 totalsRowShown=0><autoFilter ref=A1:D47/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
-Tabelle1: values 2: 45175.775694444441 | 45175 | "in" | 41
+Tabelle1: values 2: 45175.77569444444 | 45175 | "in" | 41
 Tabelle1: values 3: 45318.15625 | 45318 | "in" | 173
-Tabelle1: values 4: 44987.545138888891 | 44987 | "in" | 115
+Tabelle1: values 4: 44987.54513888889 | 44987 | "in" | 115
 Tabelle1: values 5: 45645.160416666666 | 45645 | "in" | 125
 Tabelle1: values 6: 45318.790972222225 | 45318 | "in" | 109
-Tabelle1: values 7: 45050.019444444442 | 45050 | "in" | 126
+Tabelle1: values 7: 45050.01944444444 | 45050 | "in" | 126
 Tabelle1: values 8: 44888.618055555555 | 44888 | "in" | 193
 Tabelle1: values 9: 45572.490277777775 | 45572 | "in" | 38
-Tabelle1: values 10: 45239.647916666669 | 45239 | "in" | 250
-Tabelle1: values 11: 45568.793749999997 | 45568 | "in" | 72
-Tabelle1: values 12: 45229.865972222222 | 45229 | "in" | 60
+Tabelle1: values 10: 45239.64791666667 | 45239 | "in" | 250
+Tabelle1: values 11: 45568.79375 | 45568 | "in" | 72
+Tabelle1: values 12: 45229.86597222222 | 45229 | "in" | 60
 Tabelle1: values 13: 45222.413194444445 | 45222 | "in" | 295
 Tabelle1: values 14: 44917.34375 | 44917 | "in" | 39
 Tabelle1: values 15: 45145.410416666666 | 45145 | "in" | 124
 Tabelle1: values 16: 45361.677777777775 | 45361 | "in" | 15
-Tabelle1: values 17: 45057.409722222219 | 45057 | "in" | 275
-Tabelle1: values 18: 45041.713194444441 | 45041 | "in" | 25
-Tabelle1: values 19: 45078.275694444441 | 45078 | "in" | 141
+Tabelle1: values 17: 45057.40972222222 | 45057 | "in" | 275
+Tabelle1: values 18: 45041.71319444444 | 45041 | "in" | 25
+Tabelle1: values 19: 45078.27569444444 | 45078 | "in" | 141
 Tabelle1: values 20: 45072.243055555555 | 45072 | "in" | 285
 Tabelle1: values 21: 44907.029861111114 | 44907 | "in" | 77
 Tabelle1: values 22: 45134.566666666666 | 45134 | "in" | 72
-Tabelle1: values 23: 45424.564583333333 | 45424 | "in" | 188
-Tabelle1: values 24: 45330.355555555558 | 45330 | "in" | 63
-Tabelle1: values 25: 45176.505555555559 | 45176 | "in" | 273
+Tabelle1: values 23: 45424.56458333333 | 45424 | "in" | 188
+Tabelle1: values 24: 45330.35555555556 | 45330 | "in" | 63
+Tabelle1: values 25: 45176.50555555556 | 45176 | "in" | 273
 Tabelle1: values 26: 45650.788194444445 | 45650 | "in" | 116
-Tabelle1: values 27: 44924.060416666667 | 44924 | "in" | 212
-Tabelle1: values 28: 44901.051388888889 | 44901 | "in" | 286
-Tabelle1: values 29: 45465.561805555553 | 45465 | "in" | 60
+Tabelle1: values 27: 44924.06041666667 | 44924 | "in" | 212
+Tabelle1: values 28: 44901.05138888889 | 44901 | "in" | 286
+Tabelle1: values 29: 45465.56180555555 | 45465 | "in" | 60
 Tabelle1: values 30: 44951.26666666667 | 44951 | "in" | 45
 Tabelle1: values 31: 45617.34652777778 | 45617 | "in" | 40
 Tabelle1: values 32: 45641.770833333336 | 45641 | "in" | 265
-Tabelle1: values 33: 45327.931944444441 | 45327 | "in" | 200
-Tabelle1: values 34: 45369.576388888891 | 45369 | "in" | 254
+Tabelle1: values 33: 45327.93194444444 | 45327 | "in" | 200
+Tabelle1: values 34: 45369.57638888889 | 45369 | "in" | 254
 Tabelle1: values 35: 45297.5625 | 45297 | "in" | 241
-Tabelle1: values 36: 45145.755555555559 | 45145 | "in" | 226
+Tabelle1: values 36: 45145.75555555556 | 45145 | "in" | 226
 Tabelle1: values 37: 44888.638194444444 | 44888 | "in" | 112
 Tabelle1: values 38: 45336.263194444444 | 45336 | "in" | 295
-Tabelle1: values 39: 44900.181250000001 | 44900 | "in" | 23
-Tabelle1: values 40: 44970.473611111112 | 44970 | "in" | 94
-Tabelle1: values 41: 44917.925000000003 | 44917 | "in" | 107
-Tabelle1: values 42: 45626.093055555553 | 45626 | "in" | 43
+Tabelle1: values 39: 44900.18125 | 44900 | "in" | 23
+Tabelle1: values 40: 44970.47361111111 | 44970 | "in" | 94
+Tabelle1: values 41: 44917.925 | 44917 | "in" | 107
+Tabelle1: values 42: 45626.09305555555 | 45626 | "in" | 43
 Tabelle1: values 43: 45515.291666666664 | 45515 | "in" | 268
-Tabelle1: values 44: 45206.098611111112 | 45206 | "in" | 4
+Tabelle1: values 44: 45206.09861111111 | 45206 | "in" | 4
 Tabelle1: values 45: 45034.376388888886 | 45034 | "in" | 104
-Tabelle1: values 46: 45287.087500000001 | 45287 | "in" | 155
+Tabelle1: values 46: 45287.0875 | 45287 | "in" | 155
 Tabelle1: values 47: 45127.71597222222 | 45127 | "in" | 282
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
@@ -2150,16 +2150,16 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D13 totalsRowShown=0><autoFilter ref=A1:D13/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
-Tabelle1: values 2: 44917.354861111111 | 44917 | "out" | 114
-Tabelle1: values 3: 44911.920138888891 | 44911 | "out" | 159
-Tabelle1: values 4: 44924.060416666667 | 44924 | "in" | 212
-Tabelle1: values 5: 44908.218055555553 | 44908 | "out" | 102
-Tabelle1: values 6: 44917.925000000003 | 44917 | "in" | 107
-Tabelle1: values 7: 44900.181250000001 | 44900 | "in" | 23
+Tabelle1: values 2: 44917.35486111111 | 44917 | "out" | 114
+Tabelle1: values 3: 44911.92013888889 | 44911 | "out" | 159
+Tabelle1: values 4: 44924.06041666667 | 44924 | "in" | 212
+Tabelle1: values 5: 44908.21805555555 | 44908 | "out" | 102
+Tabelle1: values 6: 44917.925 | 44917 | "in" | 107
+Tabelle1: values 7: 44900.18125 | 44900 | "in" | 23
 Tabelle1: values 8: 44888.618055555555 | 44888 | "in" | 193
 Tabelle1: values 9: 44888.638194444444 | 44888 | "in" | 112
-Tabelle1: values 10: 44901.051388888889 | 44901 | "in" | 286
-Tabelle1: values 11: 44897.574999999997 | 44897 | "out" | 248
+Tabelle1: values 10: 44901.05138888889 | 44901 | "in" | 286
+Tabelle1: values 11: 44897.575 | 44897 | "out" | 248
 Tabelle1: values 12: 44907.029861111114 | 44907 | "in" | 77
 Tabelle1: values 13: 44917.34375 | 44917 | "in" | 39
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
@@ -2360,7 +2360,7 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D20 totalsRowShown=0><autoFilter ref=A1:D20/><tableColumns><tableColumn id=1 name=Age/><tableColumn id=2 name=Score/><tableColumn id=3 name=Group/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Age" | "Score" | "Group" | "Amount"
-Tabelle1: values 2: 37 | 136.11000000000001 | "G4" | 156
+Tabelle1: values 2: 37 | 136.11 | "G4" | 156
 Tabelle1: values 3: 42 | 106.6 | "G1" | 180
 Tabelle1: values 4: 38 | -10.58 | "G2" | 52
 Tabelle1: values 5: 53 | -24.15 | "G1" | 358
@@ -2382,11 +2382,10 @@ Tabelle1: values 20: 43 | 66.88 | "G1" | 56
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-== grouped items	98ED7B91B117
-refused pivot sales "row Region" "value Amount sum T" "groupitems Region Both East West"
+== grouped items	75C757370B3C
 sheet 1 Tabelle1
 sheet 2 P
-Tabelle1: <sheetView><selection sqref=A1:F16/></sheetView>
+Tabelle1: <sheetView><selection sqref=A1:F28/></sheetView>
 Tabelle1: cols A:A width=11.570312 customWidth=1 bestFit=1
 Tabelle1: cols B:B width=11.855469 customWidth=1 bestFit=1
 Tabelle1: cols C:F width=11.570312 customWidth=1 bestFit=1
@@ -2486,6 +2485,78 @@ Tabelle1: cell C16 filled
 Tabelle1: cell D16 filled number 14
 Tabelle1: cell E16 filled
 Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled number 14
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled number 14
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled number 14
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled number 14
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled number 14
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled number 14
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled number 14
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled number 14
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled number 14
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: cell A26 filled
+Tabelle1: cell B26 filled
+Tabelle1: cell C26 filled
+Tabelle1: cell D26 filled number 14
+Tabelle1: cell E26 filled
+Tabelle1: cell F26 filled
+Tabelle1: cell A27 filled
+Tabelle1: cell B27 filled
+Tabelle1: cell C27 filled
+Tabelle1: cell D27 filled number 14
+Tabelle1: cell E27 filled
+Tabelle1: cell F27 filled
+Tabelle1: cell A28 filled
+Tabelle1: cell B28 filled
+Tabelle1: cell C28 filled
+Tabelle1: cell D28 filled number 14
+Tabelle1: cell E28 filled
+Tabelle1: cell F28 filled
 Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
 P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
 P: cols A:A width=22.425781 customWidth=1 bestFit=1
@@ -2494,36 +2565,53 @@ P: cell A3 filled
 P: cell B3 filled
 P: cell A4 filled <alignment horizontal=left/>
 P: cell B4 filled
-P: cell A5 filled <alignment horizontal=left/>
+P: cell A5 filled <alignment horizontal=left indent=1/>
 P: cell B5 filled
-P: cell A6 filled <alignment horizontal=left/>
+P: cell A6 filled <alignment horizontal=left indent=1/>
 P: cell B6 filled
 P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
-P: cell A8 filled <alignment horizontal=left/>
+P: cell A8 filled <alignment horizontal=left indent=1/>
 P: cell B8 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F16 totalsRowShown=0><autoFilter ref=A1:F16/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=0 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=0 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Region" | "Product" | "Rep" | "Date" | "Amount" | "Units"
-Tabelle1: values 2: "East" | "Bananas" | "Flo" | 45270 | 636.83000000000004 | 36
-Tabelle1: values 3: "East" | "Elderberries" | "Eve" | 44937 | 395.75 | 39
-Tabelle1: values 4: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
-Tabelle1: values 5: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
+Tabelle1: values 2: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
+Tabelle1: values 3: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
+Tabelle1: values 4: "East" | "Bananas" | "Flo" | 45270 | 636.83 | 36
+Tabelle1: values 5: "East" | "Elderberries" | "Eve" | 44937 | 395.75 | 39
 Tabelle1: values 6: "East" | "Dates" | "Dee" | 45072 | 446.51 | 46
-Tabelle1: values 7: "East" | "Dates" | "Ann" | 45036 | 520.20000000000005 | 34
+Tabelle1: values 7: "East" | "Dates" | "Ann" | 45036 | 520.2 | 34
 Tabelle1: values 8: "East" | "Bananas" | "Bob" | 45502 | 394.02 | 44
-Tabelle1: values 9: "East" | "Elderberries" | "Dee" | 45102 | 510.69 | 39
-Tabelle1: values 10: "East" | "Dates" | "Eve" | 45244 | 15.5 | 47
-Tabelle1: values 11: "East" | "Bananas" | "Eve" | 45584 | 790.32 | 2
-Tabelle1: values 12: "East" | "Bananas" | "Dee" | 45202 | 549.98 | 14
-Tabelle1: values 13: "East" | "Dates" | "Bob" | 45614 | 304.91000000000003 | 48
-Tabelle1: values 14: "East" | "Cherries" | "Bob" | 45027 | 410.99 | 29
-Tabelle1: values 15: "East" | "Dates" | "Dee" | 45067 | 300.13 | 18
-Tabelle1: values 16: "East" | "Apples" | "Eve" | 45361 | 863.68 | 31
+Tabelle1: values 9: "East" | "Dates" | "Dee" | 45067 | 300.13 | 18
+Tabelle1: values 10: "East" | "Elderberries" | "Dee" | 45102 | 510.69 | 39
+Tabelle1: values 11: "East" | "Dates" | "Eve" | 45244 | 15.5 | 47
+Tabelle1: values 12: "East" | "Bananas" | "Eve" | 45584 | 790.32 | 2
+Tabelle1: values 13: "East" | "Apples" | "Eve" | 45361 | 863.68 | 31
+Tabelle1: values 14: "East" | "Bananas" | "Dee" | 45202 | 549.98 | 14
+Tabelle1: values 15: "East" | "Dates" | "Bob" | 45614 | 304.91 | 48
+Tabelle1: values 16: "East" | "Cherries" | "Bob" | 45027 | 410.99 | 29
+Tabelle1: values 17: "West" | "Dates" | "Eve" | 45175 | 279.07 | 16
+Tabelle1: values 18: "West" | "Bananas" | "Ann" | 45160 | 210.6 | 10
+Tabelle1: values 19: "West" | "Dates" | "Bob" | 45195 | 480.3 | 8
+Tabelle1: values 20: "West" | "Cherries" | "Dee" | 45531 | 660.15 | 21
+Tabelle1: values 21: "West" | "Cherries" | "Flo" | 45260 | 102.36 | 34
+Tabelle1: values 22: "West" | "Cherries" | "Flo" | 45492 | 813.87 | 1
+Tabelle1: values 23: "West" | "Bananas" | "Dee" | 45601 | 581.93 | 49
+Tabelle1: values 24: "West" | "Apples" | "Ann" | 45041 | 66.38 | 26
+Tabelle1: values 25: "West" | "Bananas" | "Dee" | 45370 | 832.15 | 2
+Tabelle1: values 26: "West" | "Elderberries" | "Eve" | 45075 | 166.51 | 6
+Tabelle1: values 27: "West" | "Dates" | "Bob" | 45614 | 952.57 | 36
+Tabelle1: values 28: "West" | "Elderberries" | "Eve" | 45173 | 445.93 | 40
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B11/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-== a calculated field	5CCCEB5F37C7
-refused pivot "calcfield Double =N*2" "value Double sum D"
+== a calculated field	345BE19F9CD8
 sheet 1 Tabelle1
 sheet 2 P
 Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
@@ -2561,38 +2649,54 @@ Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 
 P: <sheetView><selection activeCell=C6 sqref=C6/></sheetView>
 P: cols A:A width=22.425781 customWidth=1 bestFit=1
 P: cols B:B width=23.710938 customWidth=1 bestFit=1
-P: cols C:C width=4 customWidth=1 bestFit=1
-P: cols D:D width=15.570312 customWidth=1 bestFit=1
-P: cell A3 filled
+P: cols C:E width=4 customWidth=1 bestFit=1
+P: cols F:G width=9.855469 customWidth=1 bestFit=1
 P: cell B3 filled
-P: cell A4 filled
 P: cell B4 filled
-P: cell C4 filled
 P: cell D4 filled
-P: cell A5 filled <alignment horizontal=left/>
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
 P: cell B5 filled
 P: cell C5 filled
 P: cell D5 filled
+P: cell E5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
 P: cell C6 filled
 P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
 P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell C7 filled
 P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
 Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
-Tabelle1: values 2: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
-Tabelle1: values 3: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
-Tabelle1: values 4: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
-Tabelle1: values 5: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:G9/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
 == a calculated item	C0FC855D134F
 sheet 1 Tabelle1
@@ -3700,4 +3804,2461 @@ Tabelle1: values 2: "a" | 4 | 8 | 12 | 16 | 20
 Tabelle1: values 3: "a" | 2 | 4 | 6 | 8 | 10
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== no records	1F8C3211FEBD
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F2/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 insertRow=1 name=Tabelle1 ref=A1:F2 totalsRowShown=0><autoFilter ref=A1:F2/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D13/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all records, sorted the other way	294872931613
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D8 sqref=D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 3: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 4: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 5: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 6: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 7: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 8: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 9: "Az" | "By" | "Cy" | "Dy" | 24 | 77
+Tabelle1: values 10: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 11: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 12: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 13: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 14: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 15: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 16: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 17: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 18: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 19: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 20: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 21: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 22: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 23: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 24: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 25: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all records, an item moved	198FD52DCF90
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D8 sqref=D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 3: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 4: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 5: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 6: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 7: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 8: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 9: "Az" | "By" | "Cy" | "Dy" | 24 | 77
+Tabelle1: values 10: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 11: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 12: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 13: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 14: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 15: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 16: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 17: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 18: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 19: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 20: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 21: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 22: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 23: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 24: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 25: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all records, dates grouped	6DE0DBFEBE3C
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D91/></sheetView>
+Tabelle1: cols A:A width=15.140625 customWidth=1 bestFit=1
+Tabelle1: cols B:D width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled number 22
+Tabelle1: cell B2 filled number 14
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled number 22
+Tabelle1: cell B3 filled number 14
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled number 22
+Tabelle1: cell B4 filled number 14
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell A5 filled number 22
+Tabelle1: cell B5 filled number 14
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell A6 filled number 22
+Tabelle1: cell B6 filled number 14
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell A7 filled number 22
+Tabelle1: cell B7 filled number 14
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell A8 filled number 22
+Tabelle1: cell B8 filled number 14
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell A9 filled number 22
+Tabelle1: cell B9 filled number 14
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell A10 filled number 22
+Tabelle1: cell B10 filled number 14
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell A11 filled number 22
+Tabelle1: cell B11 filled number 14
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell A12 filled number 22
+Tabelle1: cell B12 filled number 14
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell A13 filled number 22
+Tabelle1: cell B13 filled number 14
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell A14 filled number 22
+Tabelle1: cell B14 filled number 14
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell A15 filled number 22
+Tabelle1: cell B15 filled number 14
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell A16 filled number 22
+Tabelle1: cell B16 filled number 14
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell A17 filled number 22
+Tabelle1: cell B17 filled number 14
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell A18 filled number 22
+Tabelle1: cell B18 filled number 14
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell A19 filled number 22
+Tabelle1: cell B19 filled number 14
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell A20 filled number 22
+Tabelle1: cell B20 filled number 14
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell A21 filled number 22
+Tabelle1: cell B21 filled number 14
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell A22 filled number 22
+Tabelle1: cell B22 filled number 14
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell A23 filled number 22
+Tabelle1: cell B23 filled number 14
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell A24 filled number 22
+Tabelle1: cell B24 filled number 14
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell A25 filled number 22
+Tabelle1: cell B25 filled number 14
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell A26 filled number 22
+Tabelle1: cell B26 filled number 14
+Tabelle1: cell C26 filled
+Tabelle1: cell D26 filled
+Tabelle1: cell A27 filled number 22
+Tabelle1: cell B27 filled number 14
+Tabelle1: cell C27 filled
+Tabelle1: cell D27 filled
+Tabelle1: cell A28 filled number 22
+Tabelle1: cell B28 filled number 14
+Tabelle1: cell C28 filled
+Tabelle1: cell D28 filled
+Tabelle1: cell A29 filled number 22
+Tabelle1: cell B29 filled number 14
+Tabelle1: cell C29 filled
+Tabelle1: cell D29 filled
+Tabelle1: cell A30 filled number 22
+Tabelle1: cell B30 filled number 14
+Tabelle1: cell C30 filled
+Tabelle1: cell D30 filled
+Tabelle1: cell A31 filled number 22
+Tabelle1: cell B31 filled number 14
+Tabelle1: cell C31 filled
+Tabelle1: cell D31 filled
+Tabelle1: cell A32 filled number 22
+Tabelle1: cell B32 filled number 14
+Tabelle1: cell C32 filled
+Tabelle1: cell D32 filled
+Tabelle1: cell A33 filled number 22
+Tabelle1: cell B33 filled number 14
+Tabelle1: cell C33 filled
+Tabelle1: cell D33 filled
+Tabelle1: cell A34 filled number 22
+Tabelle1: cell B34 filled number 14
+Tabelle1: cell C34 filled
+Tabelle1: cell D34 filled
+Tabelle1: cell A35 filled number 22
+Tabelle1: cell B35 filled number 14
+Tabelle1: cell C35 filled
+Tabelle1: cell D35 filled
+Tabelle1: cell A36 filled number 22
+Tabelle1: cell B36 filled number 14
+Tabelle1: cell C36 filled
+Tabelle1: cell D36 filled
+Tabelle1: cell A37 filled number 22
+Tabelle1: cell B37 filled number 14
+Tabelle1: cell C37 filled
+Tabelle1: cell D37 filled
+Tabelle1: cell A38 filled number 22
+Tabelle1: cell B38 filled number 14
+Tabelle1: cell C38 filled
+Tabelle1: cell D38 filled
+Tabelle1: cell A39 filled number 22
+Tabelle1: cell B39 filled number 14
+Tabelle1: cell C39 filled
+Tabelle1: cell D39 filled
+Tabelle1: cell A40 filled number 22
+Tabelle1: cell B40 filled number 14
+Tabelle1: cell C40 filled
+Tabelle1: cell D40 filled
+Tabelle1: cell A41 filled number 22
+Tabelle1: cell B41 filled number 14
+Tabelle1: cell C41 filled
+Tabelle1: cell D41 filled
+Tabelle1: cell A42 filled number 22
+Tabelle1: cell B42 filled number 14
+Tabelle1: cell C42 filled
+Tabelle1: cell D42 filled
+Tabelle1: cell A43 filled number 22
+Tabelle1: cell B43 filled number 14
+Tabelle1: cell C43 filled
+Tabelle1: cell D43 filled
+Tabelle1: cell A44 filled number 22
+Tabelle1: cell B44 filled number 14
+Tabelle1: cell C44 filled
+Tabelle1: cell D44 filled
+Tabelle1: cell A45 filled number 22
+Tabelle1: cell B45 filled number 14
+Tabelle1: cell C45 filled
+Tabelle1: cell D45 filled
+Tabelle1: cell A46 filled number 22
+Tabelle1: cell B46 filled number 14
+Tabelle1: cell C46 filled
+Tabelle1: cell D46 filled
+Tabelle1: cell A47 filled number 22
+Tabelle1: cell B47 filled number 14
+Tabelle1: cell C47 filled
+Tabelle1: cell D47 filled
+Tabelle1: cell A48 filled number 22
+Tabelle1: cell B48 filled number 14
+Tabelle1: cell C48 filled
+Tabelle1: cell D48 filled
+Tabelle1: cell A49 filled number 22
+Tabelle1: cell B49 filled number 14
+Tabelle1: cell C49 filled
+Tabelle1: cell D49 filled
+Tabelle1: cell A50 filled number 22
+Tabelle1: cell B50 filled number 14
+Tabelle1: cell C50 filled
+Tabelle1: cell D50 filled
+Tabelle1: cell A51 filled number 22
+Tabelle1: cell B51 filled number 14
+Tabelle1: cell C51 filled
+Tabelle1: cell D51 filled
+Tabelle1: cell A52 filled number 22
+Tabelle1: cell B52 filled number 14
+Tabelle1: cell C52 filled
+Tabelle1: cell D52 filled
+Tabelle1: cell A53 filled number 22
+Tabelle1: cell B53 filled number 14
+Tabelle1: cell C53 filled
+Tabelle1: cell D53 filled
+Tabelle1: cell A54 filled number 22
+Tabelle1: cell B54 filled number 14
+Tabelle1: cell C54 filled
+Tabelle1: cell D54 filled
+Tabelle1: cell A55 filled number 22
+Tabelle1: cell B55 filled number 14
+Tabelle1: cell C55 filled
+Tabelle1: cell D55 filled
+Tabelle1: cell A56 filled number 22
+Tabelle1: cell B56 filled number 14
+Tabelle1: cell C56 filled
+Tabelle1: cell D56 filled
+Tabelle1: cell A57 filled number 22
+Tabelle1: cell B57 filled number 14
+Tabelle1: cell C57 filled
+Tabelle1: cell D57 filled
+Tabelle1: cell A58 filled number 22
+Tabelle1: cell B58 filled number 14
+Tabelle1: cell C58 filled
+Tabelle1: cell D58 filled
+Tabelle1: cell A59 filled number 22
+Tabelle1: cell B59 filled number 14
+Tabelle1: cell C59 filled
+Tabelle1: cell D59 filled
+Tabelle1: cell A60 filled number 22
+Tabelle1: cell B60 filled number 14
+Tabelle1: cell C60 filled
+Tabelle1: cell D60 filled
+Tabelle1: cell A61 filled number 22
+Tabelle1: cell B61 filled number 14
+Tabelle1: cell C61 filled
+Tabelle1: cell D61 filled
+Tabelle1: cell A62 filled number 22
+Tabelle1: cell B62 filled number 14
+Tabelle1: cell C62 filled
+Tabelle1: cell D62 filled
+Tabelle1: cell A63 filled number 22
+Tabelle1: cell B63 filled number 14
+Tabelle1: cell C63 filled
+Tabelle1: cell D63 filled
+Tabelle1: cell A64 filled number 22
+Tabelle1: cell B64 filled number 14
+Tabelle1: cell C64 filled
+Tabelle1: cell D64 filled
+Tabelle1: cell A65 filled number 22
+Tabelle1: cell B65 filled number 14
+Tabelle1: cell C65 filled
+Tabelle1: cell D65 filled
+Tabelle1: cell A66 filled number 22
+Tabelle1: cell B66 filled number 14
+Tabelle1: cell C66 filled
+Tabelle1: cell D66 filled
+Tabelle1: cell A67 filled number 22
+Tabelle1: cell B67 filled number 14
+Tabelle1: cell C67 filled
+Tabelle1: cell D67 filled
+Tabelle1: cell A68 filled number 22
+Tabelle1: cell B68 filled number 14
+Tabelle1: cell C68 filled
+Tabelle1: cell D68 filled
+Tabelle1: cell A69 filled number 22
+Tabelle1: cell B69 filled number 14
+Tabelle1: cell C69 filled
+Tabelle1: cell D69 filled
+Tabelle1: cell A70 filled number 22
+Tabelle1: cell B70 filled number 14
+Tabelle1: cell C70 filled
+Tabelle1: cell D70 filled
+Tabelle1: cell A71 filled number 22
+Tabelle1: cell B71 filled number 14
+Tabelle1: cell C71 filled
+Tabelle1: cell D71 filled
+Tabelle1: cell A72 filled number 22
+Tabelle1: cell B72 filled number 14
+Tabelle1: cell C72 filled
+Tabelle1: cell D72 filled
+Tabelle1: cell A73 filled number 22
+Tabelle1: cell B73 filled number 14
+Tabelle1: cell C73 filled
+Tabelle1: cell D73 filled
+Tabelle1: cell A74 filled number 22
+Tabelle1: cell B74 filled number 14
+Tabelle1: cell C74 filled
+Tabelle1: cell D74 filled
+Tabelle1: cell A75 filled number 22
+Tabelle1: cell B75 filled number 14
+Tabelle1: cell C75 filled
+Tabelle1: cell D75 filled
+Tabelle1: cell A76 filled number 22
+Tabelle1: cell B76 filled number 14
+Tabelle1: cell C76 filled
+Tabelle1: cell D76 filled
+Tabelle1: cell A77 filled number 22
+Tabelle1: cell B77 filled number 14
+Tabelle1: cell C77 filled
+Tabelle1: cell D77 filled
+Tabelle1: cell A78 filled number 22
+Tabelle1: cell B78 filled number 14
+Tabelle1: cell C78 filled
+Tabelle1: cell D78 filled
+Tabelle1: cell A79 filled number 22
+Tabelle1: cell B79 filled number 14
+Tabelle1: cell C79 filled
+Tabelle1: cell D79 filled
+Tabelle1: cell A80 filled number 22
+Tabelle1: cell B80 filled number 14
+Tabelle1: cell C80 filled
+Tabelle1: cell D80 filled
+Tabelle1: cell A81 filled number 22
+Tabelle1: cell B81 filled number 14
+Tabelle1: cell C81 filled
+Tabelle1: cell D81 filled
+Tabelle1: cell A82 filled number 22
+Tabelle1: cell B82 filled number 14
+Tabelle1: cell C82 filled
+Tabelle1: cell D82 filled
+Tabelle1: cell A83 filled number 22
+Tabelle1: cell B83 filled number 14
+Tabelle1: cell C83 filled
+Tabelle1: cell D83 filled
+Tabelle1: cell A84 filled number 22
+Tabelle1: cell B84 filled number 14
+Tabelle1: cell C84 filled
+Tabelle1: cell D84 filled
+Tabelle1: cell A85 filled number 22
+Tabelle1: cell B85 filled number 14
+Tabelle1: cell C85 filled
+Tabelle1: cell D85 filled
+Tabelle1: cell A86 filled number 22
+Tabelle1: cell B86 filled number 14
+Tabelle1: cell C86 filled
+Tabelle1: cell D86 filled
+Tabelle1: cell A87 filled number 22
+Tabelle1: cell B87 filled number 14
+Tabelle1: cell C87 filled
+Tabelle1: cell D87 filled
+Tabelle1: cell A88 filled number 22
+Tabelle1: cell B88 filled number 14
+Tabelle1: cell C88 filled
+Tabelle1: cell D88 filled
+Tabelle1: cell A89 filled number 22
+Tabelle1: cell B89 filled number 14
+Tabelle1: cell C89 filled
+Tabelle1: cell D89 filled
+Tabelle1: cell A90 filled number 22
+Tabelle1: cell B90 filled number 14
+Tabelle1: cell C90 filled
+Tabelle1: cell D90 filled
+Tabelle1: cell A91 filled number 22
+Tabelle1: cell B91 filled number 14
+Tabelle1: cell C91 filled
+Tabelle1: cell D91 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D9 sqref=D9/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D91 totalsRowShown=0><autoFilter ref=A1:D91/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
+Tabelle1: values 2: 44888.618055555555 | 44888 | "in" | 193
+Tabelle1: values 3: 44917.34375 | 44917 | "in" | 39
+Tabelle1: values 4: 44907.029861111114 | 44907 | "in" | 77
+Tabelle1: values 5: 44901.05138888889 | 44901 | "in" | 286
+Tabelle1: values 6: 44888.638194444444 | 44888 | "in" | 112
+Tabelle1: values 7: 44900.18125 | 44900 | "in" | 23
+Tabelle1: values 8: 44917.925 | 44917 | "in" | 107
+Tabelle1: values 9: 44924.06041666667 | 44924 | "in" | 212
+Tabelle1: values 10: 44897.575 | 44897 | "out" | 248
+Tabelle1: values 11: 44908.21805555555 | 44908 | "out" | 102
+Tabelle1: values 12: 44911.92013888889 | 44911 | "out" | 159
+Tabelle1: values 13: 44917.35486111111 | 44917 | "out" | 114
+Tabelle1: values 14: 45175.77569444444 | 45175 | "in" | 41
+Tabelle1: values 15: 45050.01944444444 | 45050 | "in" | 126
+Tabelle1: values 16: 45239.64791666667 | 45239 | "in" | 250
+Tabelle1: values 17: 45072.243055555555 | 45072 | "in" | 285
+Tabelle1: values 18: 45134.566666666666 | 45134 | "in" | 72
+Tabelle1: values 19: 45176.50555555556 | 45176 | "in" | 273
+Tabelle1: values 20: 44951.26666666667 | 44951 | "in" | 45
+Tabelle1: values 21: 44970.47361111111 | 44970 | "in" | 94
+Tabelle1: values 22: 45127.71597222222 | 45127 | "in" | 282
+Tabelle1: values 23: 45287.0875 | 45287 | "in" | 155
+Tabelle1: values 24: 45034.376388888886 | 45034 | "in" | 104
+Tabelle1: values 25: 45206.09861111111 | 45206 | "in" | 4
+Tabelle1: values 26: 45145.75555555556 | 45145 | "in" | 226
+Tabelle1: values 27: 45078.27569444444 | 45078 | "in" | 141
+Tabelle1: values 28: 45041.71319444444 | 45041 | "in" | 25
+Tabelle1: values 29: 45057.40972222222 | 45057 | "in" | 275
+Tabelle1: values 30: 45145.410416666666 | 45145 | "in" | 124
+Tabelle1: values 31: 45222.413194444445 | 45222 | "in" | 295
+Tabelle1: values 32: 45229.86597222222 | 45229 | "in" | 60
+Tabelle1: values 33: 44987.54513888889 | 44987 | "in" | 115
+Tabelle1: values 34: 44983.79305555556 | 44983 | "out" | 95
+Tabelle1: values 35: 45196.245833333334 | 45196 | "out" | 220
+Tabelle1: values 36: 45116.73263888889 | 45116 | "out" | 98
+Tabelle1: values 37: 45105.268055555556 | 45105 | "out" | 38
+Tabelle1: values 38: 45039.54513888889 | 45039 | "out" | 17
+Tabelle1: values 39: 45053.115277777775 | 45053 | "out" | 97
+Tabelle1: values 40: 45034.95972222222 | 45034 | "out" | 51
+Tabelle1: values 41: 45255.52569444444 | 45255 | "out" | 259
+Tabelle1: values 42: 45091.36597222222 | 45091 | "out" | 10
+Tabelle1: values 43: 45137.14444444444 | 45137 | "out" | 284
+Tabelle1: values 44: 45043.024305555555 | 45043 | "out" | 140
+Tabelle1: values 45: 45067.115277777775 | 45067 | "out" | 189
+Tabelle1: values 46: 45073.13888888889 | 45073 | "out" | 179
+Tabelle1: values 47: 44980.80069444444 | 44980 | "out" | 273
+Tabelle1: values 48: 44944.37152777778 | 44944 | "out" | 73
+Tabelle1: values 49: 45115.501388888886 | 45115 | "out" | 106
+Tabelle1: values 50: 45277.01875 | 45277 | "out" | 298
+Tabelle1: values 51: 44956.893055555556 | 44956 | "out" | 27
+Tabelle1: values 52: 45178.38888888889 | 45178 | "out" | 240
+Tabelle1: values 53: 45248.46388888889 | 45248 | "out" | 66
+Tabelle1: values 54: 45318.15625 | 45318 | "in" | 173
+Tabelle1: values 55: 45465.56180555555 | 45465 | "in" | 60
+Tabelle1: values 56: 45617.34652777778 | 45617 | "in" | 40
+Tabelle1: values 57: 45327.93194444444 | 45327 | "in" | 200
+Tabelle1: values 58: 45369.57638888889 | 45369 | "in" | 254
+Tabelle1: values 59: 45297.5625 | 45297 | "in" | 241
+Tabelle1: values 60: 45626.09305555555 | 45626 | "in" | 43
+Tabelle1: values 61: 45515.291666666664 | 45515 | "in" | 268
+Tabelle1: values 62: 45336.263194444444 | 45336 | "in" | 295
+Tabelle1: values 63: 45641.770833333336 | 45641 | "in" | 265
+Tabelle1: values 64: 45650.788194444445 | 45650 | "in" | 116
+Tabelle1: values 65: 45330.35555555556 | 45330 | "in" | 63
+Tabelle1: values 66: 45424.56458333333 | 45424 | "in" | 188
+Tabelle1: values 67: 45361.677777777775 | 45361 | "in" | 15
+Tabelle1: values 68: 45568.79375 | 45568 | "in" | 72
+Tabelle1: values 69: 45572.490277777775 | 45572 | "in" | 38
+Tabelle1: values 70: 45318.790972222225 | 45318 | "in" | 109
+Tabelle1: values 71: 45645.160416666666 | 45645 | "in" | 125
+Tabelle1: values 72: 45373.59861111111 | 45373 | "out" | 231
+Tabelle1: values 73: 45357.532638888886 | 45357 | "out" | 70
+Tabelle1: values 74: 45627.419444444444 | 45627 | "out" | 179
+Tabelle1: values 75: 45484.82013888889 | 45484 | "out" | 174
+Tabelle1: values 76: 45428.34305555555 | 45428 | "out" | 263
+Tabelle1: values 77: 45579.115277777775 | 45579 | "out" | 131
+Tabelle1: values 78: 45448.270833333336 | 45448 | "out" | 160
+Tabelle1: values 79: 45606.91111111111 | 45606 | "out" | 170
+Tabelle1: values 80: 45583.11111111111 | 45583 | "out" | 258
+Tabelle1: values 81: 45374.59027777778 | 45374 | "out" | 44
+Tabelle1: values 82: 45624.677777777775 | 45624 | "out" | 187
+Tabelle1: values 83: 45317.84652777778 | 45317 | "out" | 34
+Tabelle1: values 84: 45433.55069444444 | 45433 | "out" | 13
+Tabelle1: values 85: 45298.27777777778 | 45298 | "out" | 65
+Tabelle1: values 86: 45436.59652777778 | 45436 | "out" | 276
+Tabelle1: values 87: 45340.06527777778 | 45340 | "out" | 190
+Tabelle1: values 88: 45587.67847222222 | 45587 | "out" | 125
+Tabelle1: values 89: 45549.27291666667 | 45549 | "out" | 250
+Tabelle1: values 90: 45672.15416666667 | 45672 | "out" | 195
+Tabelle1: values 91: 45665.59027777778 | 45665 | "out" | 56
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all records, numbers grouped	41C3A82767CF
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D81/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell A26 filled
+Tabelle1: cell B26 filled
+Tabelle1: cell C26 filled
+Tabelle1: cell D26 filled
+Tabelle1: cell A27 filled
+Tabelle1: cell B27 filled
+Tabelle1: cell C27 filled
+Tabelle1: cell D27 filled
+Tabelle1: cell A28 filled
+Tabelle1: cell B28 filled
+Tabelle1: cell C28 filled
+Tabelle1: cell D28 filled
+Tabelle1: cell A29 filled
+Tabelle1: cell B29 filled
+Tabelle1: cell C29 filled
+Tabelle1: cell D29 filled
+Tabelle1: cell A30 filled
+Tabelle1: cell B30 filled
+Tabelle1: cell C30 filled
+Tabelle1: cell D30 filled
+Tabelle1: cell A31 filled
+Tabelle1: cell B31 filled
+Tabelle1: cell C31 filled
+Tabelle1: cell D31 filled
+Tabelle1: cell A32 filled
+Tabelle1: cell B32 filled
+Tabelle1: cell C32 filled
+Tabelle1: cell D32 filled
+Tabelle1: cell A33 filled
+Tabelle1: cell B33 filled
+Tabelle1: cell C33 filled
+Tabelle1: cell D33 filled
+Tabelle1: cell A34 filled
+Tabelle1: cell B34 filled
+Tabelle1: cell C34 filled
+Tabelle1: cell D34 filled
+Tabelle1: cell A35 filled
+Tabelle1: cell B35 filled
+Tabelle1: cell C35 filled
+Tabelle1: cell D35 filled
+Tabelle1: cell A36 filled
+Tabelle1: cell B36 filled
+Tabelle1: cell C36 filled
+Tabelle1: cell D36 filled
+Tabelle1: cell A37 filled
+Tabelle1: cell B37 filled
+Tabelle1: cell C37 filled
+Tabelle1: cell D37 filled
+Tabelle1: cell A38 filled
+Tabelle1: cell B38 filled
+Tabelle1: cell C38 filled
+Tabelle1: cell D38 filled
+Tabelle1: cell A39 filled
+Tabelle1: cell B39 filled
+Tabelle1: cell C39 filled
+Tabelle1: cell D39 filled
+Tabelle1: cell A40 filled
+Tabelle1: cell B40 filled
+Tabelle1: cell C40 filled
+Tabelle1: cell D40 filled
+Tabelle1: cell A41 filled
+Tabelle1: cell B41 filled
+Tabelle1: cell C41 filled
+Tabelle1: cell D41 filled
+Tabelle1: cell A42 filled
+Tabelle1: cell B42 filled
+Tabelle1: cell C42 filled
+Tabelle1: cell D42 filled
+Tabelle1: cell A43 filled
+Tabelle1: cell B43 filled
+Tabelle1: cell C43 filled
+Tabelle1: cell D43 filled
+Tabelle1: cell A44 filled
+Tabelle1: cell B44 filled
+Tabelle1: cell C44 filled
+Tabelle1: cell D44 filled
+Tabelle1: cell A45 filled
+Tabelle1: cell B45 filled
+Tabelle1: cell C45 filled
+Tabelle1: cell D45 filled
+Tabelle1: cell A46 filled
+Tabelle1: cell B46 filled
+Tabelle1: cell C46 filled
+Tabelle1: cell D46 filled
+Tabelle1: cell A47 filled
+Tabelle1: cell B47 filled
+Tabelle1: cell C47 filled
+Tabelle1: cell D47 filled
+Tabelle1: cell A48 filled
+Tabelle1: cell B48 filled
+Tabelle1: cell C48 filled
+Tabelle1: cell D48 filled
+Tabelle1: cell A49 filled
+Tabelle1: cell B49 filled
+Tabelle1: cell C49 filled
+Tabelle1: cell D49 filled
+Tabelle1: cell A50 filled
+Tabelle1: cell B50 filled
+Tabelle1: cell C50 filled
+Tabelle1: cell D50 filled
+Tabelle1: cell A51 filled
+Tabelle1: cell B51 filled
+Tabelle1: cell C51 filled
+Tabelle1: cell D51 filled
+Tabelle1: cell A52 filled
+Tabelle1: cell B52 filled
+Tabelle1: cell C52 filled
+Tabelle1: cell D52 filled
+Tabelle1: cell A53 filled
+Tabelle1: cell B53 filled
+Tabelle1: cell C53 filled
+Tabelle1: cell D53 filled
+Tabelle1: cell A54 filled
+Tabelle1: cell B54 filled
+Tabelle1: cell C54 filled
+Tabelle1: cell D54 filled
+Tabelle1: cell A55 filled
+Tabelle1: cell B55 filled
+Tabelle1: cell C55 filled
+Tabelle1: cell D55 filled
+Tabelle1: cell A56 filled
+Tabelle1: cell B56 filled
+Tabelle1: cell C56 filled
+Tabelle1: cell D56 filled
+Tabelle1: cell A57 filled
+Tabelle1: cell B57 filled
+Tabelle1: cell C57 filled
+Tabelle1: cell D57 filled
+Tabelle1: cell A58 filled
+Tabelle1: cell B58 filled
+Tabelle1: cell C58 filled
+Tabelle1: cell D58 filled
+Tabelle1: cell A59 filled
+Tabelle1: cell B59 filled
+Tabelle1: cell C59 filled
+Tabelle1: cell D59 filled
+Tabelle1: cell A60 filled
+Tabelle1: cell B60 filled
+Tabelle1: cell C60 filled
+Tabelle1: cell D60 filled
+Tabelle1: cell A61 filled
+Tabelle1: cell B61 filled
+Tabelle1: cell C61 filled
+Tabelle1: cell D61 filled
+Tabelle1: cell A62 filled
+Tabelle1: cell B62 filled
+Tabelle1: cell C62 filled
+Tabelle1: cell D62 filled
+Tabelle1: cell A63 filled
+Tabelle1: cell B63 filled
+Tabelle1: cell C63 filled
+Tabelle1: cell D63 filled
+Tabelle1: cell A64 filled
+Tabelle1: cell B64 filled
+Tabelle1: cell C64 filled
+Tabelle1: cell D64 filled
+Tabelle1: cell A65 filled
+Tabelle1: cell B65 filled
+Tabelle1: cell C65 filled
+Tabelle1: cell D65 filled
+Tabelle1: cell A66 filled
+Tabelle1: cell B66 filled
+Tabelle1: cell C66 filled
+Tabelle1: cell D66 filled
+Tabelle1: cell A67 filled
+Tabelle1: cell B67 filled
+Tabelle1: cell C67 filled
+Tabelle1: cell D67 filled
+Tabelle1: cell A68 filled
+Tabelle1: cell B68 filled
+Tabelle1: cell C68 filled
+Tabelle1: cell D68 filled
+Tabelle1: cell A69 filled
+Tabelle1: cell B69 filled
+Tabelle1: cell C69 filled
+Tabelle1: cell D69 filled
+Tabelle1: cell A70 filled
+Tabelle1: cell B70 filled
+Tabelle1: cell C70 filled
+Tabelle1: cell D70 filled
+Tabelle1: cell A71 filled
+Tabelle1: cell B71 filled
+Tabelle1: cell C71 filled
+Tabelle1: cell D71 filled
+Tabelle1: cell A72 filled
+Tabelle1: cell B72 filled
+Tabelle1: cell C72 filled
+Tabelle1: cell D72 filled
+Tabelle1: cell A73 filled
+Tabelle1: cell B73 filled
+Tabelle1: cell C73 filled
+Tabelle1: cell D73 filled
+Tabelle1: cell A74 filled
+Tabelle1: cell B74 filled
+Tabelle1: cell C74 filled
+Tabelle1: cell D74 filled
+Tabelle1: cell A75 filled
+Tabelle1: cell B75 filled
+Tabelle1: cell C75 filled
+Tabelle1: cell D75 filled
+Tabelle1: cell A76 filled
+Tabelle1: cell B76 filled
+Tabelle1: cell C76 filled
+Tabelle1: cell D76 filled
+Tabelle1: cell A77 filled
+Tabelle1: cell B77 filled
+Tabelle1: cell C77 filled
+Tabelle1: cell D77 filled
+Tabelle1: cell A78 filled
+Tabelle1: cell B78 filled
+Tabelle1: cell C78 filled
+Tabelle1: cell D78 filled
+Tabelle1: cell A79 filled
+Tabelle1: cell B79 filled
+Tabelle1: cell C79 filled
+Tabelle1: cell D79 filled
+Tabelle1: cell A80 filled
+Tabelle1: cell B80 filled
+Tabelle1: cell C80 filled
+Tabelle1: cell D80 filled
+Tabelle1: cell A81 filled
+Tabelle1: cell B81 filled
+Tabelle1: cell C81 filled
+Tabelle1: cell D81 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=6 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D81 totalsRowShown=0><autoFilter ref=A1:D81/><tableColumns><tableColumn id=1 name=Age/><tableColumn id=2 name=Score/><tableColumn id=3 name=Group/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Age" | "Score" | "Group" | "Amount"
+Tabelle1: values 2: 28 | -49.28 | "G2" | 141
+Tabelle1: values 3: 35 | 29.52 | "G4" | 53
+Tabelle1: values 4: 27 | 137.16 | "G2" | 482
+Tabelle1: values 5: 24 | 119.62 | "G3" | 343
+Tabelle1: values 6: 20 | -9.9 | "G4" | 32
+Tabelle1: values 7: 17 | 101.78 | "G3" | 67
+Tabelle1: values 8: 35 | 54.84 | "G3" | 247
+Tabelle1: values 9: 18 | -37.36 | "G4" | 193
+Tabelle1: values 10: 34 | -47.88 | "G1" | 492
+Tabelle1: values 11: 23 | 67.93 | "G3" | 360
+Tabelle1: values 12: 25 | -5.12 | "G3" | 217
+Tabelle1: values 13: 16 | 89.92 | "G1" | 18
+Tabelle1: values 14: 31 | -39.19 | "G4" | 84
+Tabelle1: values 15: 23 | 19.79 | "G2" | 319
+Tabelle1: values 16: 28 | 132.02 | "G2" | 231
+Tabelle1: values 17: 17 | 76.24 | "G2" | 283
+Tabelle1: values 18: 19 | -36.78 | "G1" | 268
+Tabelle1: values 19: 24 | 86.97 | "G2" | 371
+Tabelle1: values 20: 34 | 20.95 | "G1" | 210
+Tabelle1: values 21: 34 | 2.71 | "G1" | 251
+Tabelle1: values 22: 35 | 31.22 | "G1" | 397
+Tabelle1: values 23: 31 | 53.13 | "G3" | 362
+Tabelle1: values 24: 34 | 54.97 | "G1" | 86
+Tabelle1: values 25: 25 | 126.59 | "G2" | 103
+Tabelle1: values 26: 23 | 132.57 | "G1" | 287
+Tabelle1: values 27: 23 | 113.79 | "G1" | 249
+Tabelle1: values 28: 30 | 12.93 | "G4" | 433
+Tabelle1: values 29: 34 | -47.94 | "G4" | 35
+Tabelle1: values 30: 51 | 51.65 | "G1" | 267
+Tabelle1: values 31: 38 | -43.66 | "G1" | 202
+Tabelle1: values 32: 41 | 98.68 | "G3" | 244
+Tabelle1: values 33: 43 | 66.88 | "G1" | 56
+Tabelle1: values 34: 46 | 87.11 | "G3" | 329
+Tabelle1: values 35: 45 | 83.26 | "G3" | 242
+Tabelle1: values 36: 53 | 77.67 | "G4" | 405
+Tabelle1: values 37: 46 | 57.14 | "G2" | 129
+Tabelle1: values 38: 42 | -13.28 | "G3" | 142
+Tabelle1: values 39: 44 | 41.89 | "G2" | 186
+Tabelle1: values 40: 38 | 8.57 | "G3" | 194
+Tabelle1: values 41: 46 | 64.08 | "G2" | 53
+Tabelle1: values 42: 55 | 113.33 | "G1" | 239
+Tabelle1: values 43: 43 | 34.08 | "G3" | 313
+Tabelle1: values 44: 50 | 112.82 | "G4" | 294
+Tabelle1: values 45: 53 | -24.15 | "G1" | 358
+Tabelle1: values 46: 38 | -10.58 | "G2" | 52
+Tabelle1: values 47: 42 | 106.6 | "G1" | 180
+Tabelle1: values 48: 37 | 136.11 | "G4" | 156
+Tabelle1: values 49: 72 | -8.64 | "G1" | 387
+Tabelle1: values 50: 58 | 57.36 | "G4" | 6
+Tabelle1: values 51: 69 | -36.08 | "G4" | 423
+Tabelle1: values 52: 61 | 57.28 | "G3" | 394
+Tabelle1: values 53: 65 | 28.5 | "G4" | 272
+Tabelle1: values 54: 65 | 112.22 | "G3" | 61
+Tabelle1: values 55: 58 | -31.4 | "G2" | 240
+Tabelle1: values 56: 71 | 147.25 | "G4" | 78
+Tabelle1: values 57: 71 | 39.78 | "G2" | 297
+Tabelle1: values 58: 62 | 28.19 | "G4" | 147
+Tabelle1: values 59: 72 | 111.04 | "G4" | 4
+Tabelle1: values 60: 61 | -3.32 | "G2" | 424
+Tabelle1: values 61: 68 | 54.89 | "G3" | 74
+Tabelle1: values 62: 69 | 140.95 | "G2" | 21
+Tabelle1: values 63: 74 | 64.85 | "G1" | 237
+Tabelle1: values 64: 58 | 44.69 | "G3" | 495
+Tabelle1: values 65: 74 | -33.96 | "G2" | 315
+Tabelle1: values 66: 56 | -2.53 | "G4" | 460
+Tabelle1: values 67: 78 | -26.4 | "G4" | 105
+Tabelle1: values 68: 77 | 8.68 | "G4" | 416
+Tabelle1: values 69: 79 | 85.63 | "G4" | 247
+Tabelle1: values 70: 83 | 110.51 | "G1" | 330
+Tabelle1: values 71: 83 | -30.83 | "G3" | 110
+Tabelle1: values 72: 76 | 13.69 | "G1" | 222
+Tabelle1: values 73: 76 | 18.96 | "G3" | 261
+Tabelle1: values 74: 82 | -8.44 | "G2" | 334
+Tabelle1: values 75: 83 | 96.05 | "G4" | 100
+Tabelle1: values 76: 79 | -38.54 | "G4" | 362
+Tabelle1: values 77: 76 | -20.19 | "G1" | 309
+Tabelle1: values 78: 79 | -42.64 | "G1" | 91
+Tabelle1: values 79: 84 | 20.82 | "G3" | 201
+Tabelle1: values 80: 83 | 142.37 | "G4" | 276
+Tabelle1: values 81: 79 | -16.95 | "G2" | 396
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a group of items	75C757370B3C
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F28/></sheetView>
+Tabelle1: cols A:A width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cols B:B width=11.855469 customWidth=1 bestFit=1
+Tabelle1: cols C:F width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled number 14
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled number 14
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled number 14
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled number 14
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled number 14
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled number 14
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled number 14
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled number 14
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled number 14
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled number 14
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled number 14
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled number 14
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled number 14
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled number 14
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled number 14
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled number 14
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled number 14
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled number 14
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled number 14
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled number 14
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled number 14
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled number 14
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled number 14
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled number 14
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: cell A26 filled
+Tabelle1: cell B26 filled
+Tabelle1: cell C26 filled
+Tabelle1: cell D26 filled number 14
+Tabelle1: cell E26 filled
+Tabelle1: cell F26 filled
+Tabelle1: cell A27 filled
+Tabelle1: cell B27 filled
+Tabelle1: cell C27 filled
+Tabelle1: cell D27 filled number 14
+Tabelle1: cell E27 filled
+Tabelle1: cell F27 filled
+Tabelle1: cell A28 filled
+Tabelle1: cell B28 filled
+Tabelle1: cell C28 filled
+Tabelle1: cell D28 filled number 14
+Tabelle1: cell E28 filled
+Tabelle1: cell F28 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=0 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Region" | "Product" | "Rep" | "Date" | "Amount" | "Units"
+Tabelle1: values 2: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
+Tabelle1: values 3: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
+Tabelle1: values 4: "East" | "Bananas" | "Flo" | 45270 | 636.83 | 36
+Tabelle1: values 5: "East" | "Elderberries" | "Eve" | 44937 | 395.75 | 39
+Tabelle1: values 6: "East" | "Dates" | "Dee" | 45072 | 446.51 | 46
+Tabelle1: values 7: "East" | "Dates" | "Ann" | 45036 | 520.2 | 34
+Tabelle1: values 8: "East" | "Bananas" | "Bob" | 45502 | 394.02 | 44
+Tabelle1: values 9: "East" | "Dates" | "Dee" | 45067 | 300.13 | 18
+Tabelle1: values 10: "East" | "Elderberries" | "Dee" | 45102 | 510.69 | 39
+Tabelle1: values 11: "East" | "Dates" | "Eve" | 45244 | 15.5 | 47
+Tabelle1: values 12: "East" | "Bananas" | "Eve" | 45584 | 790.32 | 2
+Tabelle1: values 13: "East" | "Apples" | "Eve" | 45361 | 863.68 | 31
+Tabelle1: values 14: "East" | "Bananas" | "Dee" | 45202 | 549.98 | 14
+Tabelle1: values 15: "East" | "Dates" | "Bob" | 45614 | 304.91 | 48
+Tabelle1: values 16: "East" | "Cherries" | "Bob" | 45027 | 410.99 | 29
+Tabelle1: values 17: "West" | "Dates" | "Eve" | 45175 | 279.07 | 16
+Tabelle1: values 18: "West" | "Bananas" | "Ann" | 45160 | 210.6 | 10
+Tabelle1: values 19: "West" | "Dates" | "Bob" | 45195 | 480.3 | 8
+Tabelle1: values 20: "West" | "Cherries" | "Dee" | 45531 | 660.15 | 21
+Tabelle1: values 21: "West" | "Cherries" | "Flo" | 45260 | 102.36 | 34
+Tabelle1: values 22: "West" | "Cherries" | "Flo" | 45492 | 813.87 | 1
+Tabelle1: values 23: "West" | "Bananas" | "Dee" | 45601 | 581.93 | 49
+Tabelle1: values 24: "West" | "Apples" | "Ann" | 45041 | 66.38 | 26
+Tabelle1: values 25: "West" | "Bananas" | "Dee" | 45370 | 832.15 | 2
+Tabelle1: values 26: "West" | "Elderberries" | "Eve" | 45075 | 166.51 | 6
+Tabelle1: values 27: "West" | "Dates" | "Bob" | 45614 | 952.57 | 36
+Tabelle1: values 28: "West" | "Elderberries" | "Eve" | 45173 | 445.93 | 40
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B11/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all records of two data fields	F0E4639D44FB
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=F9 sqref=F9/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cols D:D width=4 customWidth=1 bestFit=1
+P: cols E:E width=5 customWidth=1 bestFit=1
+P: cols F:F width=9.855469 customWidth=1 bestFit=1
+P: cols G:G width=10.285156 customWidth=1 bestFit=1
+P: cell B3 filled
+P: cell B4 filled
+P: cell D4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 6: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 7: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 10: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 11: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 12: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 13: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 14: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 15: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 16: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 17: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 18: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 19: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 20: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 21: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 22: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 23: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 24: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 25: "Az" | "By" | "Cy" | "Dy" | 24 | 77
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== times	5855A9352A6B
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D4/></sheetView>
+Tabelle1: cols A:A width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cols B:B width=15.140625 customWidth=1 bestFit=1
+Tabelle1: cols C:D width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled number 21
+Tabelle1: cell B2 filled number 21
+Tabelle1: cell C2 filled number 14
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled number 21
+Tabelle1: cell B3 filled number 14
+Tabelle1: cell C3 filled number 14
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled number 21
+Tabelle1: cell B4 filled number 22
+Tabelle1: cell C4 filled number 14
+Tabelle1: cell D4 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=2 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:E width=5.570312 customWidth=1 bestFit=1
+P: cols F:F width=15.570312 customWidth=1 bestFit=1
+P: cell B3 filled
+P: cell B4 filled number 20
+P: cell C4 filled number 20
+P: cell D4 filled number 20
+P: cell E4 filled number 20
+P: cell F4 filled number 20
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D4 totalsRowShown=0><autoFilter ref=A1:D4/><tableColumns><tableColumn dataDxfId=1 id=1 name=Time/><tableColumn id=2 name=Span/><tableColumn dataDxfId=0 id=3 name=Early/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Time" | "Span" | "Early" | "Amount"
+Tabelle1: values 2: 0.25 | 0.5 | 120 | 12
+Tabelle1: values 3: 0.25 | 2 | 80 | 8
+Tabelle1: values 4: 0.25 | 1.25 | 40 | 4
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:F5/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a new item since	323B5DFD7829
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D9 sqref=D9/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 3: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 6: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 7: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 9: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 10: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 11: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 12: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 13: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 14: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 15: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 16: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 17: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 18: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 19: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 20: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 21: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 22: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 23: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 24: "Az" | "By" | "Cy" | "Dy" | 24 | 77
+Tabelle1: values 25: "Aa" | "Bx" | "Cx" | "Dx" | 1 | 100
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== several ranges	B1E99655B3C7
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Tabelle1
+sheet 2 Tabelle2
+sheet 3 P
+Tabelle1: <sheetView><selection sqref=A1:D2/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Tabelle2: <sheetView><selection sqref=A1:D26/></sheetView>
+Tabelle2: cell A1 filled
+Tabelle2: cell B1 filled
+Tabelle2: cell C1 filled
+Tabelle2: cell D1 filled
+Tabelle2: cell A2 filled
+Tabelle2: cell B2 filled
+Tabelle2: cell C2 filled
+Tabelle2: cell D2 filled
+Tabelle2: cell A3 filled
+Tabelle2: cell B3 filled
+Tabelle2: cell C3 filled
+Tabelle2: cell D3 filled
+Tabelle2: cell A4 filled
+Tabelle2: cell B4 filled
+Tabelle2: cell C4 filled
+Tabelle2: cell D4 filled
+Tabelle2: cell A5 filled
+Tabelle2: cell B5 filled
+Tabelle2: cell C5 filled
+Tabelle2: cell D5 filled
+Tabelle2: cell A6 filled
+Tabelle2: cell B6 filled
+Tabelle2: cell C6 filled
+Tabelle2: cell D6 filled
+Tabelle2: cell A7 filled
+Tabelle2: cell B7 filled
+Tabelle2: cell C7 filled
+Tabelle2: cell D7 filled
+Tabelle2: cell A8 filled
+Tabelle2: cell B8 filled
+Tabelle2: cell C8 filled
+Tabelle2: cell D8 filled
+Tabelle2: cell A9 filled
+Tabelle2: cell B9 filled
+Tabelle2: cell C9 filled
+Tabelle2: cell D9 filled
+Tabelle2: cell A10 filled
+Tabelle2: cell B10 filled
+Tabelle2: cell C10 filled
+Tabelle2: cell D10 filled
+Tabelle2: cell A11 filled
+Tabelle2: cell B11 filled
+Tabelle2: cell C11 filled
+Tabelle2: cell D11 filled
+Tabelle2: cell A12 filled
+Tabelle2: cell B12 filled
+Tabelle2: cell C12 filled
+Tabelle2: cell D12 filled
+Tabelle2: cell A13 filled
+Tabelle2: cell B13 filled
+Tabelle2: cell C13 filled
+Tabelle2: cell D13 filled
+Tabelle2: cell A14 filled
+Tabelle2: cell B14 filled
+Tabelle2: cell C14 filled
+Tabelle2: cell D14 filled
+Tabelle2: cell A15 filled
+Tabelle2: cell B15 filled
+Tabelle2: cell C15 filled
+Tabelle2: cell D15 filled
+Tabelle2: cell A16 filled
+Tabelle2: cell B16 filled
+Tabelle2: cell C16 filled
+Tabelle2: cell D16 filled
+Tabelle2: cell A17 filled
+Tabelle2: cell B17 filled
+Tabelle2: cell C17 filled
+Tabelle2: cell D17 filled
+Tabelle2: cell A18 filled
+Tabelle2: cell B18 filled
+Tabelle2: cell D18 filled
+Tabelle2: cell A19 filled
+Tabelle2: cell B19 filled
+Tabelle2: cell C19 filled
+Tabelle2: cell D19 filled
+Tabelle2: cell A20 filled
+Tabelle2: cell B20 filled
+Tabelle2: cell C20 filled
+Tabelle2: cell D20 filled
+Tabelle2: cell A21 filled
+Tabelle2: cell B21 filled
+Tabelle2: cell C21 filled
+Tabelle2: cell D21 filled
+Tabelle2: cell A22 filled
+Tabelle2: cell B22 filled
+Tabelle2: cell C22 filled
+Tabelle2: cell D22 filled
+Tabelle2: cell A23 filled
+Tabelle2: cell B23 filled
+Tabelle2: cell C23 filled
+Tabelle2: cell D23 filled
+Tabelle2: cell A24 filled
+Tabelle2: cell B24 filled
+Tabelle2: cell C24 filled
+Tabelle2: cell D24 filled
+Tabelle2: cell A25 filled
+Tabelle2: cell B25 filled
+Tabelle2: cell C25 filled
+Tabelle2: cell D25 filled
+Tabelle2: cell A26 filled
+Tabelle2: cell B26 filled
+Tabelle2: cell C26 filled
+Tabelle2: cell D26 filled
+Tabelle2: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=F9 sqref=F9/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4.285156 customWidth=1 bestFit=1
+P: cols D:D width=4.570312 customWidth=1 bestFit=1
+P: cols E:E width=4.140625 customWidth=1 bestFit=1
+P: cols F:F width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell D7 filled
+P: cell F7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D2 totalsRowShown=0><autoFilter ref=A1:D2/><tableColumns><tableColumn id=1 name=Zeile/><tableColumn id=2 name=Spalte/><tableColumn id=3 name=Wert/><tableColumn id=4 name=Seite1/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Zeile" | "Spalte" | "Wert" | "Seite1"
+Tabelle1: values 2: "Cards" | "Jan" | 15 | "South"
+Tabelle2: table <table displayName=Tabelle2 id=2 name=Tabelle2 ref=A1:D26 totalsRowShown=0><autoFilter ref=A1:D26/><tableColumns><tableColumn id=1 name=Zeile/><tableColumn id=2 name=Spalte/><tableColumn id=3 name=Wert/><tableColumn id=4 name=Seite1/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle2: values 1: "Zeile" | "Spalte" | "Wert" | "Seite1"
+Tabelle2: values 2: "Cards" | "Jan" | 15 | "South"
+Tabelle2: values 3: "Cards" | "Feb" | 14 | "South"
+Tabelle2: values 4: "Cards" | "Mar" | 17 | "South"
+Tabelle2: values 5: "Cards" | "Apr" | 16 | "South"
+Tabelle2: values 6: "Ink" | "Jan" | 4 | "North"
+Tabelle2: values 7: "Ink" | "Jan" | 11 | "South"
+Tabelle2: values 8: "Ink" | "Jan" | 23 | "South"
+Tabelle2: values 9: "Ink" | "Feb" | 5 | "North"
+Tabelle2: values 10: "Ink" | "Feb" | 10 | "South"
+Tabelle2: values 11: "Ink" | "Feb" | 22 | "South"
+Tabelle2: values 12: "Ink" | "Mar" | 6 | "North"
+Tabelle2: values 13: "Ink" | "Mar" | 13 | "South"
+Tabelle2: values 14: "Ink" | "Mar" | 25 | "South"
+Tabelle2: values 15: "Ink" | "Apr" | 12 | "South"
+Tabelle2: values 16: "Ink" | "Apr" | 24 | "South"
+Tabelle2: values 17: "Paper" | "Jan" | 7 | "North"
+Tabelle2: values 18: "Paper" | "Feb" | "North"
+Tabelle2: values 19: "Paper" | "Mar" | 9 | "North"
+Tabelle2: values 20: "Pens" | "Jan" | 1 | "North"
+Tabelle2: values 21: "Pens" | "Jan" | 19 | "South"
+Tabelle2: values 22: "Pens" | "Feb" | 2 | "North"
+Tabelle2: values 23: "Pens" | "Feb" | 18 | "South"
+Tabelle2: values 24: "Pens" | "Mar" | 3 | "North"
+Tabelle2: values 25: "Pens" | "Mar" | 21 | "South"
+Tabelle2: values 26: "Pens" | "Apr" | 20 | "South"
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:F9 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a label opened and closed	FB11F3D399E3
+refused label-details A8 false
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a label inside opened and closed	8FF8B7CED461
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left indent=2/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=2/>
+P: cell B8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left indent=2/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left indent=2/>
+P: cell B13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell A15 filled <alignment horizontal=left indent=1/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=1/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=2/>
+P: cell B17 filled
+P: cell A18 filled <alignment horizontal=left indent=2/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left/>
+P: cell B19 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B19/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a grand total opened	453CFDC6EE41
+refused label-details A8 false
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

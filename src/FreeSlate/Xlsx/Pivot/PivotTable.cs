@@ -383,7 +383,15 @@ public sealed partial class PivotTable
         {
             if (value != null && Workbook.Styles.TableStyle(value) == null)
                 throw new ArgumentException($"The workbook has no table style {value}.", nameof(value));
-            Restyle("name", value);
+            // A table without a style has lines of its own around its cells, which one with a style has not (measured: p10).
+            if (StyleName == null != (value == null) && CacheOrNull is { HasRecords: true })
+            {
+                if (Refusals.Protection(Sheet) != null)
+                    throw new InvalidOperationException(Refusals.Protected);
+                Change(() => PutStyle("name", value));
+            }
+            else
+                Restyle("name", value);
         }
     }
 
@@ -423,6 +431,13 @@ public sealed partial class PivotTable
     {
         if (Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
+        PutStyle(attribute, value);
+        Write();
+        Workbook.Revision++;
+    }
+
+    void PutStyle(string attribute, string? value)
+    {
         if (StyleInfo is not { } info)
         {
             info = new XElement(Main + "pivotTableStyleInfo", new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),
@@ -430,8 +445,6 @@ public sealed partial class PivotTable
             PivotMarkup.Replace(Root, "pivotTableStyleInfo", info, PivotMarkup.TableOrder);
         }
         info.SetAttributeValue(attribute, value);
-        Write();
-        Workbook.Revision++;
     }
 
     public override string ToString() => $"PivotTable {Name} {Sheet.Name}!{Location}";

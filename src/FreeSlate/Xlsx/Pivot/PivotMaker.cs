@@ -15,7 +15,7 @@ namespace FreeSlate.Xlsx.Pivot
         /// <summary>
         /// Adds a pivot table without fields yet: a new one is a place of three columns and 18 rows, as Excel shows it.
         /// </summary>
-        public static PivotTable Add(Worksheet sheet, CellRef cell, string? source, PivotCache? cache, string? name)
+        public static PivotTable Add(Worksheet sheet, CellRef cell, string? source, PivotCache? cache, string? name, IReadOnlyList<PivotRange>? ranges = null)
         {
             RangeEditor.Ready(sheet);
             if (Refusals.Protection(sheet) != null)
@@ -31,8 +31,10 @@ namespace FreeSlate.Xlsx.Pivot
             else
                 name = Numbered("PivotTable", book.PivotTables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
             var made = cache == null;
-            cache ??= AddCache(book, sheet, source!);
             var main = XNamespace.Get(sheet.MainNamespace);
+            cache ??= AddCache(book, main, ranges == null
+                ? new XElement(main + "cacheSource", new XAttribute("type", "worksheet"), Source(book, sheet, source!, main))
+                : new XElement(main + "cacheSource", new XAttribute("type", "consolidation"), PivotCache.ConsolidationOf(book, sheet, ranges, main)));
             var root = new XElement(main + "pivotTableDefinition",
                 new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute("cacheId", cache.Id),
                 new XAttribute("applyNumberFormats", "0"), new XAttribute("applyBorderFormats", "0"), new XAttribute("applyFontFormats", "0"),
@@ -57,6 +59,8 @@ namespace FreeSlate.Xlsx.Pivot
                 list.SetAttributeValue("count", cache.Fields.Count);
                 table.Write();
                 PivotLayout.Apply([(table, null)]);
+                if (cache.SourceKind == PivotSourceKind.Consolidation)
+                    table.Arrange();
             }
             catch
             {
@@ -105,15 +109,14 @@ namespace FreeSlate.Xlsx.Pivot
             return new XElement(main + "worksheetSource", new XAttribute("name", source));
         }
 
-        static PivotCache AddCache(Workbook book, Worksheet sheet, string source)
+        static PivotCache AddCache(Workbook book, XNamespace main, XElement source)
         {
             var package = book.Package;
-            var main = XNamespace.Get(sheet.MainNamespace);
             var root = new XElement(main + "pivotCacheDefinition", new XAttribute(XNamespace.Xmlns + "r", PivotCache.RelationshipsNamespace),
                 new XAttribute(XName.Get("id", PivotCache.RelationshipsNamespace), "rId1"),
                 new XAttribute("refreshedDate", "0"), new XAttribute("createdVersion", "8"), new XAttribute("refreshedVersion", "8"),
                 new XAttribute("minRefreshableVersion", "3"), new XAttribute("recordCount", "0"),
-                new XElement(main + "cacheSource", new XAttribute("type", "worksheet"), Source(book, sheet, source, main)),
+                source,
                 new XElement(main + "cacheFields", new XAttribute("count", "0")));
             var part = SheetParts.Free(package, "/xl/pivotCache/pivotCacheDefinition", ".xml");
             var relationship = SheetParts.Add(package, book.PartName, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotCacheDefinition"), Definition);
@@ -171,6 +174,22 @@ namespace FreeSlate.Xlsx
         {
             ArgumentNullException.ThrowIfNull(source);
             return PivotMaker.Add(this, CellRef.Parse(cell), source, null, name);
+        }
+
+        /// <summary>
+        /// Adds a pivot table that consolidates ranges: cross tables with the names of their rows in the first column and those
+        /// of their columns in the first row, whose values of the same names it sums, or counts where not all of them are
+        /// numbers. It stands there at once with a field for the names of the rows, one for those of the columns, and a filter
+        /// for each item the ranges have.
+        /// </summary>
+        /// <param name="cell">The cell the table begins in, "A3"; its filters stand above it.</param>
+        /// <param name="ranges">The ranges with their items: ("North!A1:D4", "North"), ("South!A1:E5", "South").</param>
+        /// <param name="name">The table's name; null for the next one free.</param>
+        /// <exception cref="InvalidOperationException">A range is not there, or something is in the way.</exception>
+        public PivotTable AddPivotTable(string cell, IReadOnlyList<PivotRange> ranges, string? name = null)
+        {
+            ArgumentNullException.ThrowIfNull(ranges);
+            return PivotMaker.Add(this, CellRef.Parse(cell), null, null, name, ranges);
         }
 
         /// <summary>Adds a pivot table that shares the records of others: a refresh of one refreshes all of them.</summary>

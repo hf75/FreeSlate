@@ -223,6 +223,7 @@ public static partial class PivotCheck
         string source = "";
         Worksheet? asked;
         int tables, questions;
+        readonly List<PivotRange> consolidated = [];
 
         internal PivotTable Table => table ?? throw new FormatException("no pivot table made yet");
 
@@ -246,6 +247,9 @@ public static partial class PivotCheck
                     source = step.Arg(0) is "table" or "name" ? step.Arg(1) : step.Arg(0);
                     cache = null;
                     break;
+                case "consolidate":
+                    consolidated.Add(new PivotRange(step.Arg(0), [.. step.Args[1..]]));
+                    break;
                 case "table" when step.Args.Length >= 2:
                     {
                         var (sheet, range) = Range(step.Arg(1));
@@ -268,8 +272,11 @@ public static partial class PivotCheck
                         tables++;
                         var own = step.Args.Length > 1 ? step.Arg(1) : "PivotTable" + tables.ToString(CultureInfo.InvariantCulture);
                         var cell = step.Arg(0)[(bang + 1)..];
-                        table = cache == null ? sheet.AddPivotTable(cell, source, own) : sheet.AddPivotTable(cell, cache, own);
+                        table = consolidated.Count > 0 ? sheet.AddPivotTable(cell, consolidated, own) : cache == null ? sheet.AddPivotTable(cell, source, own) : sheet.AddPivotTable(cell, cache, own);
                         cache = table.Cache;
+                        consolidated.Clear();
+                        if (cache.SourceKind == PivotSourceKind.Consolidation)
+                            break;
                         // Excel's object model makes tables without what its window sets for new ones.
                         table.Root.SetAttributeValue("outline", null);
                         table.Root.SetAttributeValue("outlineData", null);
@@ -490,7 +497,7 @@ public static partial class PivotCheck
                         case "DisplayFieldCaptions": Table.ShowHeaders = on; break;
                         case "MergeLabels": Table.MergeLabels = on; break;
                         case "ShowDrillIndicators": Table.ShowButtons = on; break;
-                        case "TableStyle2": Table.StyleName = value; break;
+                        case "TableStyle2": Table.StyleName = value == "" ? null : value; break;
                         default: throw new FormatException(step.Text);
                     }
                     break;

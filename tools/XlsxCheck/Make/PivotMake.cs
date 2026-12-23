@@ -24,6 +24,7 @@ namespace XlsxCheck.Make;
 /// pivot-shown                               the colors the cells of the table show, their conditional formats and all, on a sheet Shown
 /// pivot-shown A1:G9                         the colors these cells of the table's sheet show
 /// clear-all A3:D8                           cells cleared of all they have
+/// clear-contents A3:D8                      cells cleared of what stands in them
 /// border-all B5:C7 thin                     Range.Borders as a whole gets a style
 /// insert-rows 1:2                           rows inserted above these
 /// pivot-done                                the data's sheet deleted: what cells look like is told of the table's sheet alone
@@ -100,6 +101,9 @@ sealed class PivotMake : MakeWords
                 return true;
             case "clear-all":
                 sheet.ClearCells(RangeRef.Parse(line[0]));
+                return true;
+            case "clear-contents":
+                sheet.ClearCells(RangeRef.Parse(line[0]), CellClear.Contents);
                 return true;
             case "pivot-scope":
                 {
@@ -209,6 +213,9 @@ sealed class PivotMake : MakeWords
                 return true;
             case "clear-all":
                 Com.Call(Table("Range", line[0]), "Clear");
+                return true;
+            case "clear-contents":
+                Com.Call(Table("Range", line[0]), "ClearContents");
                 return true;
             case "pivot-shown":
                 {
@@ -395,11 +402,15 @@ sealed class PivotMake : MakeWords
                 var value = c.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value ?? string.Concat(c.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value));
                 if (places)
                     return $"{(string?)c.Attribute("r")}={int.Parse(value, System.Globalization.CultureInfo.InvariantCulture):X6}";
-                return (string?)c.Attribute("t") is "s" ? $"\"{texts[int.Parse(value, System.Globalization.CultureInfo.InvariantCulture)]}\"" : (string?)c.Attribute("t") is "inlineStr" or "str" ? $"\"{value}\"" : value;
+                return (string?)c.Attribute("t") is "s" ? $"\"{texts[int.Parse(value, System.Globalization.CultureInfo.InvariantCulture)]}\"" : (string?)c.Attribute("t") is "inlineStr" or "str" ? $"\"{value}\"" : Plain(value);
             });
             yield return $"values {(string?)row.Attribute("r")}: {string.Join(" | ", cells)}";
         }
     }
+
+    /// <summary>A number with as many digits as it takes: Excel writes some with all 17.</summary>
+    static string Plain(string value) => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number)
+        ? number.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : value;
 
     /// <summary>Lays one differential format over another.</summary>
     static void Over(XElement own, XElement look)
