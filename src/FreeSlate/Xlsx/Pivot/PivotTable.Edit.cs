@@ -103,7 +103,8 @@ public sealed partial class PivotTable
     /// <summary>Takes all fields off the table, with their filters: what is left is the place of an empty table.</summary>
     public void Clear() => Change(() =>
     {
-        foreach (var name in new[] { "rowFields", "rowItems", "colFields", "colItems", "pageFields", "dataFields", "formats", "conditionalFormats", "chartFormats", "filters" })
+        PivotConditions.Forget(this);
+        foreach (var name in new[] { "rowFields", "rowItems", "colFields", "colItems", "pageFields", "dataFields", "formats", "chartFormats", "filters" })
             Root.Element(Main + name)?.Remove();
         foreach (var field in Root.Element(Main + "pivotFields")!.Elements())
         {
@@ -392,6 +393,7 @@ public sealed partial class PivotTable
             throw new InvalidOperationException(Editing.Refusals.Protected);
         Sheet.Load();
         Sheet.ClearPivotCells(TableRange);
+        PivotConditions.Drop(this);
         PivotMaker.Take(this, cacheToo: true);
         Sheet.MarkupChanged();
         Workbook.Edited();

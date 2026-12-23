@@ -86,6 +86,7 @@ sealed partial class PivotLayout
         Definition();
         table.Write();
         PivotFormats.Lay(table);
+        PivotConditions.Lay(table);
         // Excel makes the table's columns as wide as they need whenever it lays the table out, unless told not to.
         if (table.AutoFit && Editing.Refusals.Protection(table.Sheet) == null)
             table.Sheet.AutoFitColumns(Taken, Together);

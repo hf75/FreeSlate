@@ -655,64 +655,67 @@ P: cell E14 filled
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-== the first field tabular alone	E5E8C0B024B6
-refused pivot cube "row A" "row B" "column C" "value N sum T" "set field A LayoutForm tabular"
+== the first field tabular alone	84D205F0FF78
 sheet 1 P
 P: cols A:A width=22.425781 customWidth=1 bestFit=1
-P: cols B:B width=23.710938 customWidth=1 bestFit=1
-P: cols C:C width=4 customWidth=1 bestFit=1
-P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cols B:B width=4.425781 customWidth=1 bestFit=1
+P: cols C:C width=23.710938 customWidth=1 bestFit=1
+P: cols D:D width=4 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
 P: cell A3 filled
-P: cell B3 filled
+P: cell C3 filled
 P: cell A4 filled
 P: cell B4 filled
 P: cell C4 filled
 P: cell D4 filled
+P: cell E4 filled
 P: cell A5 filled <alignment horizontal=left/>
-P: cell B5 filled
+P: cell B5 filled <alignment horizontal=left/>
 P: cell C5 filled
 P: cell D5 filled
-P: cell A6 filled <alignment horizontal=left indent=1/>
-P: cell B6 filled
+P: cell E5 filled
+P: cell B6 filled <alignment horizontal=left/>
 P: cell C6 filled
 P: cell D6 filled
-P: cell A7 filled <alignment horizontal=left indent=1/>
-P: cell B7 filled
+P: cell E6 filled
+P: cell A7 filled <alignment horizontal=left/>
 P: cell C7 filled
 P: cell D7 filled
+P: cell E7 filled
 P: cell A8 filled <alignment horizontal=left/>
-P: cell B8 filled
+P: cell B8 filled <alignment horizontal=left/>
 P: cell C8 filled
 P: cell D8 filled
-P: cell A9 filled <alignment horizontal=left indent=1/>
-P: cell B9 filled
+P: cell E8 filled
+P: cell B9 filled <alignment horizontal=left/>
 P: cell C9 filled
 P: cell D9 filled
-P: cell A10 filled <alignment horizontal=left indent=1/>
-P: cell B10 filled
+P: cell E9 filled
+P: cell A10 filled <alignment horizontal=left/>
 P: cell C10 filled
 P: cell D10 filled
+P: cell E10 filled
 P: cell A11 filled <alignment horizontal=left/>
-P: cell B11 filled
+P: cell B11 filled <alignment horizontal=left/>
 P: cell C11 filled
 P: cell D11 filled
-P: cell A12 filled <alignment horizontal=left indent=1/>
-P: cell B12 filled
+P: cell E11 filled
+P: cell B12 filled <alignment horizontal=left/>
 P: cell C12 filled
 P: cell D12 filled
-P: cell A13 filled <alignment horizontal=left indent=1/>
-P: cell B13 filled
+P: cell E12 filled
+P: cell A13 filled <alignment horizontal=left/>
 P: cell C13 filled
 P: cell D13 filled
+P: cell E13 filled
 P: cell A14 filled <alignment horizontal=left/>
-P: cell B14 filled
 P: cell C14 filled
 P: cell D14 filled
+P: cell E14 filled
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
-P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
-== the second field tabular alone	48480B535AB8
-refused pivot cube "row A" "row B" "column C" "value N sum T" "set field B LayoutForm tabular"
+== the second field tabular alone	B3E4BB9A41A9
 sheet 1 P
 P: cols A:A width=22.425781 customWidth=1 bestFit=1
 P: cols B:B width=23.710938 customWidth=1 bestFit=1

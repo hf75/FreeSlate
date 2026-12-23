@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using XlsxCheck.Checks;
+using XlsxCheck.Pivots;
 
 namespace XlsxCheck.Excel;
 
@@ -509,13 +510,9 @@ public static class PivotTruth
 
     static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
-    /// <summary>A property, or a method Excel's object model reads like one (PivotCaches(), DataFields()).</summary>
-    static object? Get(object? target, string name, params object[] args) => Invoke(target, name, BindingFlags.GetProperty | BindingFlags.InvokeMethod, args);
+    static object? Get(object? target, string name, params object[] args) => Com.Get(target, name, args);
 
-    static object? Call(object? target, string name, params object[] args) => Invoke(target, name, BindingFlags.InvokeMethod | BindingFlags.GetProperty, args);
-
-    static object? Invoke(object? target, string name, BindingFlags flags, object[] args) =>
-        Busy(() => target!.GetType().InvokeMember(name, flags, null, target, args, null, English, null));
+    static object? Call(object? target, string name, params object[] args) => Com.Call(target, name, args);
 
     /// <summary>A call to Excel, made again while Excel says it is busy (a pivot table refreshing), for up to a minute.</summary>
     static T Busy<T>(Func<T> call)
@@ -560,8 +557,7 @@ public static class PivotTruth
         }
     }
 
-    static void Set(object? target, string name, object value) =>
-        target!.GetType().InvokeMember(name, BindingFlags.SetProperty, null, target, [value], null, English, null);
+    static void Set(object? target, string name, object value) => Com.Set(target, name, value);
 
     /// <summary>The corpus's workbooks with pivot tables: refreshed by Excel, cache by cache, and saved.</summary>
     static int Corpus(List<string> filters, bool redo)

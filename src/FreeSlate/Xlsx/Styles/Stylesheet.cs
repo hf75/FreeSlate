@@ -109,38 +109,48 @@ public sealed partial class Stylesheet
         }
     }
 
-    /// <summary>A color made lighter (a tint above zero) or darker (below zero) the way Excel does it: by its lightness, hue and saturation kept.</summary>
+    /// <summary>
+    /// A color made lighter (a tint above zero) or darker (below zero) the way Excel does it: by its lightness, hue and
+    /// saturation kept. Excel counts all three in 240 whole steps and a tint in 32,767ths, so that 4472C4 with a tint of
+    /// 0.8 is D9E1F2 where the exact arithmetic of the formulas would make it DAE3F3 (measured with 126 colors and tints:
+    /// tests/corpus/xlsx/questions/make/p11, "colors with tints").
+    /// </summary>
     static uint Tinted(uint rgb, double tint)
     {
-        if (tint == 0)
+        const int Steps = 240, Whole = 32767;
+        if (tint == 0 || double.IsNaN(tint))
             return rgb;
-        double r = (rgb >> 16 & 0xFF) / 255.0, g = (rgb >> 8 & 0xFF) / 255.0, b = (rgb & 0xFF) / 255.0;
-        double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
-        double hue = 0, saturation = 0, lightness = (max + min) / 2;
-        if (max != min)
+        int r = (int)(rgb >> 16 & 0xFF), g = (int)(rgb >> 8 & 0xFF), b = (int)(rgb & 0xFF);
+        int max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b)), sum = max + min, spread = max - min;
+        var lightness = Nearest(sum * Steps, 510);
+        // What the tint leaves of the lightness, and what it adds: parts of a step are dropped.
+        var left = Whole - (int)(Math.Min(Math.Abs(tint), 1) * Whole + 1e-6);
+        var lit = lightness * left / Whole + (tint > 0 ? Steps - Steps * left / Whole : 0);
+        if (spread == 0)
         {
-            var delta = max - min;
-            saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-            hue = max == r ? (g - b) / delta + (g < b ? 6 : 0) : max == g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-            hue /= 6;
-        }
-        lightness = tint < 0 ? lightness * (1 + tint) : lightness * (1 - tint) + tint;
-        if (saturation == 0)
-        {
-            var gray = (uint)Math.Round(lightness * 255);
+            var gray = (uint)Nearest(lit * 255, Steps);
             return gray << 16 | gray << 8 | gray;
         }
-        var q = lightness < 0.5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation;
-        var p = 2 * lightness - q;
-        return Channel(p, q, hue + 1.0 / 3) << 16 | Channel(p, q, hue) << 8 | Channel(p, q, hue - 1.0 / 3);
+        var saturation = Nearest(spread * Steps, lightness <= Steps / 2 ? sum : 510 - sum);
+        // The hue: a third of the steps for each of red, green and blue, and how far the others lie apart.
+        const int Sixth = Steps / 6;
+        int Below(int channel) => Nearest((max - channel) * Sixth, spread);
+        var hue = r == max ? Below(b) - Below(g) : g == max ? 2 * Sixth + Below(r) - Below(b) : 4 * Sixth + Below(g) - Below(r);
+        var high = lit <= Steps / 2 ? Nearest(lit * (Steps + saturation), Steps) : lit + saturation - Nearest(lit * saturation, Steps);
+        var low = 2 * lit - high;
+        return Channel(hue + 2 * Sixth) << 16 | Channel(hue) << 8 | Channel(hue - 2 * Sixth);
 
-        static uint Channel(double p, double q, double t)
+        uint Channel(int at)
         {
-            if (t < 0) t += 1;
-            if (t > 1) t -= 1;
-            var value = t < 1.0 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2.0 / 3 ? p + (q - p) * (2.0 / 3 - t) * 6 : p;
-            return (uint)Math.Clamp(Math.Round(value * 255), 0, 255);
+            at = (at + Steps) % Steps;
+            var level = at < Sixth ? low + Nearest((high - low) * at, Sixth)
+                : at < 3 * Sixth ? high
+                : at < 4 * Sixth ? low + Nearest((high - low) * (4 * Sixth - at), Sixth)
+                : low;
+            return (uint)Math.Clamp(Nearest(level * 255, Steps), 0, 255);
         }
+
+        static int Nearest(int number, int by) => (2 * number + by) / (2 * by);
     }
 
     /// <summary>The code of a number format in the notation of files: the workbook's own, or the one Excel reports for a built-in format.</summary>

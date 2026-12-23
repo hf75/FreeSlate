@@ -20,7 +20,9 @@ namespace XlsxCheck.Make;
 /// pivot-format "A[Ax] 'Total N'" 0 fill=#FFFF00   the cells PivotSelect names by a mode get a look
 /// pivot-scope B5 data for=rows              the last conditional format of the cell is for all values of the data field
 /// pivot-details B5                          the records of a value on a sheet of their own
+/// label-details A5 false                    an item closed or opened by its label
 /// pivot-shown                               the colors the cells of the table show, their conditional formats and all, on a sheet Shown
+/// pivot-shown A1:G9                         the colors these cells of the table's sheet show
 /// clear-all A3:D8                           cells cleared of all they have
 /// border-all B5:C7 thin                     Range.Borders as a whole gets a style
 /// insert-rows 1:2                           rows inserted above these
@@ -99,12 +101,31 @@ sealed class PivotMake : MakeWords
             case "clear-all":
                 sheet.ClearCells(RangeRef.Parse(line[0]));
                 return true;
+            case "pivot-scope":
+                {
+                    // The last one of the rules of the cell, as Range.FormatConditions counts them.
+                    var table = sheet.PivotTables[0];
+                    var cell = CellRef.Parse(line[0]);
+                    var condition = table.Conditions.LastOrDefault(c => c.Areas.SelectMany(table.Ranges).Any(r => r.Contains(cell))) ?? throw new InvalidOperationException("The cell has no conditional format of the table.");
+                    var scope = line[1] switch { "selection" => PivotConditionScope.Cells, "fields" => PivotConditionScope.Fields, "data" => PivotConditionScope.Values, _ => throw new FormatException(line[1]) };
+                    // One after the other as in Excel, where the scope stays when the groups are refused.
+                    table.SetConditionScope(condition.Priority, scope);
+                    if (line.Get("for") is { } of)
+                        table.SetConditionScope(condition.Priority, scope, of switch { "all" => PivotConditionGroups.All, "rows" => PivotConditionGroups.Rows, "columns" => PivotConditionGroups.Columns, _ => throw new FormatException(of) });
+                    return true;
+                }
+            case "pivot-details":
+                book.Sheet("P")!.PivotTableAt(CellRef.Parse(line[0]).Row, CellRef.Parse(line[0]).Column)!.ShowDetails(line[0]);
+                return true;
+            case "label-details":
+                book.Sheet("P")!.PivotTableAt(CellRef.Parse(line[0]).Row, CellRef.Parse(line[0]).Column)!.ShowDetail(line[0], line[1] == "true");
+                return true;
             case "pivot-shown":
                 {
                     var from = book.Sheet("P")!;
                     var shown = book.AddSheet(after: book.Sheets[^1]);
                     shown.Name = Shown;
-                    var range = from.PivotTables[0].Location;
+                    var range = line.Words.Count > 0 ? RangeRef.Parse(line[0]) : from.PivotTables[0].Location;
                     for (var r = range.Row; r <= range.LastRow; r++)
                     {
                         for (var c = range.Column; c <= range.LastColumn; c++)
@@ -183,12 +204,15 @@ sealed class PivotMake : MakeWords
             case "pivot-details":
                 Com.Set(Table("Range", line[0]), "ShowDetail", true);
                 return true;
+            case "label-details":
+                Com.Set(Table("Range", line[0]), "ShowDetail", line[1] == "true");
+                return true;
             case "clear-all":
                 Com.Call(Table("Range", line[0]), "Clear");
                 return true;
             case "pivot-shown":
                 {
-                    var from = Com.Get(Player(book, () => new PivotTruth.Player(book)).Table, "TableRange1")!;
+                    var from = line.Words.Count > 0 ? Table("Range", line[0]) : Com.Get(Player(book, () => new PivotTruth.Player(book)).Table, "TableRange1")!;
                     var sheets = Com.Get(book, "Worksheets");
                     var shown = Com.Call(sheets, "Add", Type.Missing, Com.Get(sheets, "Item", (int)Com.Get(sheets, "Count")!)!)!;
                     Com.Set(shown, "Name", Shown);
@@ -362,8 +386,8 @@ sealed class PivotMake : MakeWords
     /// <param name="places">Whether each value stands behind its cell.</param>
     static IEnumerable<string> Values(ZipArchive file, Dictionary<string, MakeFacts.Relation> relations, XElement sheet, bool places = false)
     {
-        var texts = relations.Values.FirstOrDefault(r => r.Type.EndsWith("/sharedStrings", StringComparison.Ordinal)) is { } strings
-            ? MakeFacts.Xml(file, strings.Target)!.Elements().Select(si => string.Concat(si.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value))).ToList() : [];
+        var texts = relations.Values.FirstOrDefault(r => r.Type.EndsWith("/sharedStrings", StringComparison.Ordinal)).Target is { } strings
+            ? MakeFacts.Xml(file, strings)!.Elements().Select(si => string.Concat(si.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value))).ToList() : [];
         foreach (var row in sheet.Descendants().Where(e => e.Name.LocalName == "row"))
         {
             var cells = row.Elements().Where(e => e.Name.LocalName == "c").Select(c =>

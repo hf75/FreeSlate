@@ -75,17 +75,18 @@ sealed partial class PivotReport
     /// <param name="Whole">Whether the lines are all that the items of the first level have.</param>
     sealed record Group(bool Grand, List<Named> Names, bool TotalAlone = false, bool Whole = false);
 
-    void Values(List<PivotArea> parts, RangeRef part)
+    void Values(List<PivotArea> parts, RangeRef part, bool explicitly = false)
     {
         var across = Groups(columns, part.Column - data.Column, part.LastColumn - data.Column, headings: false);
         foreach (var down in Groups(rows, part.Row - data.Row, part.LastRow - data.Row, headings: Outlined))
         {
             foreach (var column in across)
-                parts.Add(Area(down, column));
+                parts.Add(Area(down, column, explicitly));
         }
     }
 
-    PivotArea Area(Group down, Group across)
+    /// <param name="explicitly">Whether all items of a field are named one by one, too, as conditional formats name them.</param>
+    PivotArea Area(Group down, Group across, bool explicitly = false)
     {
         // The first line of an item counts where the table's form is an outline: the innermost item on the rows is then the one chosen (b01, b12).
         var outline = Outlined && !down.Grand && down.Names.Count > 0;
@@ -97,7 +98,7 @@ sealed partial class PivotReport
                 var name = group.Names[i];
                 references.Add(new Reference
                 {
-                    Field = side.Fields[name.Level], Items = Listed(side, name), Selected = chosen && i == group.Names.Count - 1, Automatic = name.Automatic, Functions = name.Functions,
+                    Field = side.Fields[name.Level], Items = explicitly ? name.Items : Listed(side, name), Selected = chosen && i == group.Names.Count - 1, Automatic = name.Automatic, Functions = name.Functions,
                     WithItems = name.SumsUp && !group.TotalAlone && i == group.Names.Count - 1,
                 });
             }

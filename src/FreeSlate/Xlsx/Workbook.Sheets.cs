@@ -48,11 +48,13 @@ public sealed partial class Workbook
     {
         var part = SheetParts.Free(Package, "/xl/worksheets/sheet", ".xml");
         var main = markup.Root!.Name.NamespaceName;
+        // The margins above and below are those of the language: 0.75 inches, in German 2 cm (measured: make, p5).
+        var margin = Culture.Words.PageMargin.ToString("0.######", CultureInfo.InvariantCulture);
         var bytes = System.Text.Encoding.UTF8.GetBytes(
             "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
             + $"<worksheet xmlns=\"{main}\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
             + "<dimension ref=\"A1\"/><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>"
-            + "<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/></worksheet>");
+            + $"<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"{margin}\" bottom=\"{margin}\" header=\"0.3\" footer=\"0.3\"/></worksheet>");
         SheetsChanging();
         SheetParts.Add(Package, this.part, part, bytes, WorksheetType, WorksheetContent);
         var sheet = new Worksheet(this, name, SheetKind.Worksheet, SheetVisibility.Visible, part);

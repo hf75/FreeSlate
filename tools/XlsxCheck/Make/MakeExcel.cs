@@ -31,29 +31,36 @@ public static class MakeExcel
                 var blocks = MakeBlock.Read(script);
                 var answers = MakeAnswers.Load(script);
                 var version = "";
-                foreach (var block in blocks)
+                try
                 {
-                    if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
-                        continue;
-                    excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
-                    version = "Excel " + excel.Version;
-                    try
+                    foreach (var block in blocks)
                     {
-                        answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
-                        asked++;
-                    }
-                    catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
-                    {
-                        failed++;
-                        Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");
-                        if (excel.Broken)
-                            excel = null;
-                        else
-                            excel.CloseAll();
+                        if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
+                            continue;
+                        excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
+                        version = "Excel " + excel.Version;
+                        try
+                        {
+                            answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
+                            asked++;
+                        }
+                        catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
+                        {
+                            failed++;
+                            Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");
+                            if (excel.Broken)
+                                excel = null;
+                            else
+                                excel.CloseAll();
+                        }
                     }
                 }
-                if (version.Length > 0)
-                    MakeAnswers.Save(script, blocks, answers, version);
+                finally
+                {
+                    // What was answered stays, whatever stopped the rest.
+                    if (version.Length > 0)
+                        MakeAnswers.Save(script, blocks, answers, version);
+                }
             }
         }
         finally

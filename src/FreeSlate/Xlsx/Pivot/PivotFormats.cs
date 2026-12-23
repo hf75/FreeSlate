@@ -95,7 +95,7 @@ static partial class PivotFormats
     }
 
     /// <summary>Whether all fields a part of a table names stand on its axes or among its filters.</summary>
-    static bool On(PivotDefinition definition, PivotArea area) =>
+    internal static bool On(PivotDefinition definition, PivotArea area) =>
         area.References.All(r => r.Field == -2 || definition.RowFields.Contains(r.Field) || definition.ColumnFields.Contains(r.Field) || definition.PageFields.Exists(p => p.Field == r.Field));
 
     /// <summary>Writes how many formats the list of them has; an empty list goes.</summary>

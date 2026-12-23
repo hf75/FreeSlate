@@ -496,6 +496,7 @@ static partial class RangeEditor
         };
         if (kinds != 0)
         {
+            Pivot.PivotConditions.Cleared(sheet, range);
             var edit = new Overwrite(sheet, range);
             SheetMarkup.Rewrite(sheet, edit, new ReferenceRewriter(sheet.Workbook, edit), kinds);
             if (all && notes)
@@ -1066,6 +1067,8 @@ static partial class RangeEditor
         {
             var made = new XElement(piece.Element);
             made.SetAttributeValue("sqref", SheetMarkup.Sqref(piece.Ranges));
+            // Cells copied from a pivot table are cells of the sheet.
+            made.SetAttributeValue("pivot", null);
             var holders = SheetMarkup.Formulas(made);
             for (var i = 0; i < holders.Count && i < piece.Formulas.Length; i++)
             {
