@@ -51,6 +51,7 @@ public sealed partial class Workbook
     /// <summary>Something formulas read beside cells changed (names, sheets, tables, settings): the next calculation starts from the beginning.</summary>
     internal void Edited()
     {
+        changes++;
         if (calculator != null)
             calculator.Stale = true;
     }
@@ -58,6 +59,7 @@ public sealed partial class Workbook
     /// <summary>Cells changed, or what they show: a calculation that follows the changes finds them itself, another starts from the beginning.</summary>
     internal void Touched()
     {
+        changes++;
         if (calculator is { Follows: false })
             calculator.Stale = true;
     }
@@ -351,6 +353,7 @@ public sealed partial class Workbook
         }
         var created = Open(buffer.ToArray());
         created.New = true;
+        created.begunWith = sheetNames.Length;
         return created;
 
         static void Entry(ZipArchive zip, string name, string content)

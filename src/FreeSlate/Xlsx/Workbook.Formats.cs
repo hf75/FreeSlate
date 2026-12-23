@@ -73,7 +73,12 @@ namespace FreeSlate
         public void Save(string path, string? password = null)
         {
             ArgumentNullException.ThrowIfNull(path);
-            var bytes = Path.GetExtension(path).ToLowerInvariant() switch
+            File.WriteAllBytes(path, FileOf(Path.GetExtension(path).ToLowerInvariant(), password));
+            Saved = true;
+        }
+
+        /// <summary>The bytes of a file of the kind an ending says (".xlsx").</summary>
+        internal byte[] FileOf(string ending, string? password) => ending switch
             {
                 ".xlsx" => Encrypted(Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml", macros: false), password),
                 ".xltx" => Encrypted(Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml", macros: false), password),
@@ -86,8 +91,6 @@ namespace FreeSlate
                 ".ods" => ToArray(WorkbookFormat.OpenDocument, password),
                 _ => ToArray(password),
             };
-            File.WriteAllBytes(path, bytes);
-        }
 
         /// <summary>The workbook as the bytes of its file in Office Open XML, of the kind the workbook is of.</summary>
         /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
