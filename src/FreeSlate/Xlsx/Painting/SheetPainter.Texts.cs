@@ -237,8 +237,11 @@ abstract partial class SheetPainter
             indent = ButtonBeside(padding).Indent(label.Value, indent);
         else if (label != null && merged != null)
             shift = ButtonBeside(padding).Room;
-        // The icon of a data type takes the left of its cell, and the text has what is left of that.
-        var icon = ShowsIcon(cell, format) ? IconSize(font) : 0;
+        // The icon of a data type takes the left of its cell, and the text stands a padding right of it. A formula that is shown
+        // has no icon but that padding too, twice then (v-formulas: 5 pixels from the line at 100 percent instead of 3).
+        var formula = device.Formulas && cell.HasFormula;
+        var icon = !formula && HasIcon(cell, format) ? IconSize(font) : 0;
+        var twice = icon > 0 || formula && HasIcon(cell, null);
         if (icon > 0 && j >= 0)
             TypeIcon(i, format, cellLeft, rowTop, cellRight, rowBottom, merged != null);
         var vertical = alignment.Vertical;
@@ -305,7 +308,7 @@ abstract partial class SheetPainter
             HorizontalAlignment.CenterContinuous => cellLeft + shift + Half(cellRight - cellLeft - shift - width) + Inset - indent,
             HorizontalAlignment.Fill => cellLeft + padding + indent + icon,
             // An icon of an icon set stands before a text at the left (f-icons' I3), and one of a data type a padding more.
-            _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0) + (icon > 0 ? icon + padding - Inset : 0),
+            _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0) + icon + (twice ? padding - Inset : 0),
         };
         // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too; beside an icon
         // it is cut where a text at the left would begin.

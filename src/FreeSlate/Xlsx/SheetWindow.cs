@@ -100,6 +100,8 @@ public enum WindowPart
     ItemButton,
     /// <summary>The check box in a cell, of merged cells in the first: a click on it ticks it or takes the tick away (<see cref="Worksheet.Toggle(RangeRef)"/>).</summary>
     CheckBox,
+    /// <summary>The icon before the text of an entity, of merged cells in the first: a click on it opens the card with its fields (<see cref="Worksheet.RichValue(int, int)"/>).</summary>
+    DataTypeIcon,
     /// <summary>The frame of what is selected, by which the cells are moved.</summary>
     SelectionEdge,
     /// <summary>The small square at the frame's corner, by which the cells are continued.</summary>
@@ -406,6 +408,8 @@ public sealed partial class SheetWindow
             return new WindowHit(WindowPart.ItemButton, cell);
         if (BoxAt(at, cell, x, y) is { } box)
             return new WindowHit(WindowPart.CheckBox, box);
+        if (IconAt(at, cell, x, y) is { } entity)
+            return new WindowHit(WindowPart.DataTypeIcon, entity);
         return new WindowHit(WindowPart.Cell, cell);
     }
 
@@ -421,6 +425,16 @@ public sealed partial class SheetWindow
         var first = merged?.First ?? cell;
         return Bounds(merged ?? new RangeRef(cell)) is { } bounds && ScreenPainter.CheckBox(at.Device, paint, Colors, first, merged, bounds.X, bounds.Y) is { } box
             && x >= box.X && x < box.X + box.Side + 1 && y >= box.Y && y < box.Y + box.Side + 1 ? first : null;
+    }
+
+    /// <summary>The cell whose icon of a data type lies at a place, taken as wide as a check box is; null where none does.</summary>
+    CellRef? IconAt(WindowLayout at, CellRef cell, double x, double y)
+    {
+        var merged = Sheet.MergedRange(cell.Row, cell.Column);
+        var first = merged?.First ?? cell;
+        return Sheet[first.Row, first.Column].Rich != null && Bounds(merged ?? new RangeRef(cell)) is { } bounds
+            && ScreenPainter.TypeIcon(at.Device, paint, Colors, first, merged, bounds.X, bounds.Y) is { } icon
+            && x >= icon.X && x < icon.X + icon.Side + 1 && y >= icon.Y && y < icon.Y + icon.Side + 1 ? first : null;
     }
 
     /// <summary>What of the outlines lies at a place beside or above the headings.</summary>

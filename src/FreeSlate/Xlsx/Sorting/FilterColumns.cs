@@ -307,6 +307,9 @@ static class FilterColumns
     /// <summary>A number as files write it: the shortest digits that read back the same.</summary>
     static string Number(double number) => number.ToString("R", CultureInfo.InvariantCulture);
 
+    /// <summary>The text by which the values of a filter find a cell, without the blanks around it.</summary>
+    internal static string Shown(Worksheet sheet, int row, int column) => new Asked(sheet, column, null).Text(row)?.Trim(' ') ?? "";
+
     /// <summary>What a filter asks of the rows: the values of its column's cells, or a field of the entities in them.</summary>
     readonly struct Asked(Worksheet sheet, int column, string? field)
     {

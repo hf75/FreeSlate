@@ -17,6 +17,7 @@ sealed partial class RichValueSteps
     void Commanded()
     {
         Listed();
+        Sliced();
         Validated();
         Headed();
         Charted();
@@ -69,6 +70,27 @@ sealed partial class RichValueSteps
         var range = sheet.Subtotal(RangeRef.Parse("A1:B11"), 0, PivotFunction.Sum, [1]);
         Is("groups of subtotals", "Berlin Total 6|A flag Total 4|Picture Total 5|12.5 Total 21|A page Total 9|TRUE Total 10|Grand Total 55",
             string.Join('|', Enumerable.Range(0, range.Rows).Where(r => sheet.HasFormula(r, 1)).Select(r => $"{sheet.Text(r, 0)} {totals.Evaluate(sheet.Formula(r, 1)!)}")));
+    }
+
+    // A slicer has the items the filter of the column knows, those that stand for a rich value among the texts (Excel's order, asked).
+    void Sliced()
+    {
+        using var book = Workbook.Create("Sheet1");
+        var sheet = book.Sheets[0];
+        CellValue[] values = ["What", City("Berlin", 1), City("Paris", 1), City("Berlin", 2), "Berlin", RichValue.FromPicture(flag, "A flag"), RichValue.FromPicture(flag, ""), RichValue.Link("https://example.com/page", "A page"),
+            RichValue.Formatted(12.5, "0.000"), 12.5, RichValue.Annotated(42, ("Source", "typed")), 42, true, CellError.Value, CellError.NotAvailable, CellValue.Empty, CellValue.Empty, "berlin", City("Zug", 1)];
+        for (var i = 0; i < values.Length; i++)
+            sheet[i, 0] = values[i];
+        sheet.AddCheckBoxes("A13");
+        sheet.SetFormula("A16", "=_FV(A2,\"Nothing\")");
+        book.Calculate();
+        var cache = sheet.AddSlicer(sheet.AddTable("A1:A19"), "What", 200, 10).Cache;
+        Is("a slicer's items", "12.5|#FIELD!|12.500|42|A flag|A page|Berlin|Paris|Picture|Zug|TRUE|#VALUE!|#N/A|(blank)", string.Join('|', cache.Items.Select(i => i.Caption)));
+        foreach (var (chosen, wanted) in new[] { ("Berlin", "2 4 5 18"), ("A flag", "6"), ("Picture", "7"), ("12.500", "9"), ("12.5", "10"), ("42", "11 12"), ("#FIELD!", "16"), ("#VALUE!", "14") })
+        {
+            cache.Choose(chosen);
+            Is($"the rows of {chosen}", wanted, string.Join(' ', Enumerable.Range(1, 18).Where(r => !sheet.IsRowHidden(r)).Select(r => r + 1)));
+        }
     }
 
     void Validated()

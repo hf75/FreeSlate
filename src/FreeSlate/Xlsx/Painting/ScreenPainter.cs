@@ -154,6 +154,10 @@ sealed class ScreenPainter : SheetPainter
         return painter.BoxAt(0, 0, merged, painter.Format(0, 0) ?? device.Sheet.Style(cell.Row, cell.Column));
     }
 
+    /// <summary>Where the icon of a data type stands in a cell, as <see cref="CheckBox"/>; null where it shows none.</summary>
+    public static (double X, double Y, double Side)? TypeIcon(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, CellRef cell, RangeRef? merged, double left, double top) =>
+        device.Sheet[cell.Row, cell.Column].Rich == null ? null : new ScreenPainter(device, paint, colors, [cell.Row], [cell.Column], left - 1, top - 1).IconAt(0, 0, merged);
+
     (double X, double Y, int Size)? button;
 
     protected override void PivotButton(double x, double y, int size, bool closed, List<SceneItem> drawn)

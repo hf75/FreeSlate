@@ -15,8 +15,8 @@ abstract partial class SheetPainter
     List<(int First, int Last, int Style)>? columnFormats;
 
     /// <summary>
-    /// How far above a row's lower line the baseline stands that its texts aligned to the bottom share, and in a window the row's
-    /// number: as the largest font of the row needs it. All its cells count, those that hold nothing by their formats, and those the
+    /// How far above a row's lower line the baseline stands that its texts aligned to the bottom share, and the row's number:
+    /// as the largest font of the row needs it. All its cells count, those that hold nothing by their formats, and those the
     /// sheet does not have by the row's format or their columns' (measured: a format of 20 points for an empty cell, a hidden column
     /// or the whole row moves the texts of 8 points up; with one of 8 points for the whole row they stand lower than in
     /// General cells of 11). Cells aligned otherwise, turned ones and those merged over several rows do not count; where none does,

@@ -341,25 +341,46 @@ abstract partial class SheetPainter
 
     // ---------------------------------------------------------------- the icons of data types
 
-    /// <summary>Whether a cell shows the icon of a data type before its text.</summary>
-    bool ShowsIcon(in Cell cell, CellFormat format) => cell.Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } && format.Alignment.TextRotation == 0 && device.TypeIcons;
+    /// <summary>Whether a cell has the icon of a data type before its text, which turned texts have not.</summary>
+    bool HasIcon(in Cell cell, CellFormat? format) => cell.Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } && format is not { Alignment.TextRotation: not 0 } && device.TypeIcons;
 
     /// <summary>How far before a text at the left of its cell the icon of a data type begins.</summary>
     protected virtual int IconBefore => 2;
 
     /// <summary>
-    /// The icon of a data type at the left of its cell. It stands like a check box beside a single line of the cell's font: at the
-    /// top, in the middle or at the bottom, there also where the lines are spread over the cell and in merged cells. Excel has
-    /// icons for some kinds of data; all of them are drawn here as the one it has for the others, two layers.
+    /// The icon of a data type at the left of its cell. Excel has icons for some kinds of data; all of them are drawn here as
+    /// the one it has for the others, two layers.
     /// </summary>
     void TypeIcon(int i, CellFormat format, double left, double top, double right, double bottom, bool merged)
+    {
+        var (x, y, side) = IconAt(i, format, left, top, bottom, merged);
+        Shape(LayersPath(x, y, side), Color(format.Font.Color, Ink), side, left, top, right, bottom);
+    }
+
+    /// <summary>
+    /// Where the icon of a data type stands between the edges of its cell, and its side: like a check box beside a single line of
+    /// the cell's font, at the top, in the middle or at the bottom, there also where the lines are spread over the cell and in merged cells.
+    /// </summary>
+    (double X, double Y, double Side) IconAt(int i, CellFormat format, double left, double top, double bottom, bool merged)
     {
         var font = Level(format.Font);
         double side = device.FontPixels(font.Size);
         var vertical = !merged && format.Alignment.Vertical is VerticalAlignment.Top or VerticalAlignment.Center ? format.Alignment.Vertical : VerticalAlignment.Bottom;
-        var x = left + Padding(Lay(new RichTextRun("", font))) - IconBefore;
-        var y = BoxTop(vertical, font, top, bottom, merged ? null : RowGap(i), side);
-        Shape(LayersPath(x, y, side), Color(font.Color, Ink), side, left, top, right, bottom);
+        return (left + Padding(Lay(new RichTextRun("", font))) - IconBefore, BoxTop(vertical, font, top, bottom, merged ? null : RowGap(i), side), side);
+    }
+
+    /// <summary>The place of the icon of a cell of the page, in the device's pixels; null for one that shows none.</summary>
+    protected (double X, double Y, double Side)? IconAt(int i, int j, RangeRef? merged)
+    {
+        ref readonly var cell = ref sheet.Cells.Find(rows[i], columns[j]);
+        if (Unsafe.IsNullRef(in cell) || device.Formulas && cell.HasFormula)
+            return null;
+        var format = Format(i, j) ?? Style(rows[i], columns[j]);
+        if (!HasIcon(cell, format))
+            return null;
+        var lines = Lines(i, j, merged);
+        var ((left, _), (top, bottom)) = (Room(lines.Left, lines.Right), Room(lines.Top, lines.Bottom));
+        return IconAt(i, format, left, top, bottom, merged != null);
     }
 
     /// <summary>

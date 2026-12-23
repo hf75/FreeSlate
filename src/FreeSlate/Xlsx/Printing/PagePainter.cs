@@ -117,7 +117,10 @@ sealed class PagePainter : SheetPainter
         }
     }
 
-    /// <summary>The row numbers and column letters, framed by lines of 8 pixels on the edges between them.</summary>
+    /// <summary>
+    /// The row numbers and column letters, framed by lines of 8 pixels on the edges between them. A row's number stands on the
+    /// baseline its texts share, whether the cell with the largest letters is on the page or not (v-formulas).
+    /// </summary>
     void Headings()
     {
         var font = styles.DefaultFont;
@@ -138,7 +141,7 @@ sealed class PagePainter : SheetPainter
             if (i > 0)
                 Bar(left, ys[i] - 4, headingRight - left, 8);
             var label = (rows[i] + 1).ToString(CultureInfo.InvariantCulture);
-            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, vertical, line);
+            Label(label, left, headingRight, ys[i], ys[i + 1], ys[i + 1] - RowGap(i), widths, resolved, pixels);
         }
         for (var j = 0; j < columns.Length; j++)
         {
@@ -146,16 +149,14 @@ sealed class PagePainter : SheetPainter
                 continue;
             if (j > 0)
                 Bar(xs[j] - 4, top, 8, headingBottom - top);
-            Label(CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, vertical, line);
+            Label(CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, headingBottom - (line - vertical.Ascent - vertical.Leading - 3), widths, resolved, pixels);
         }
     }
 
-    void Label(string text, double from, double to, double rowTop, double rowBottom, FontWidths widths, ResolvedFont font, int pixels,
-        (int Ascent, int Descent, int Leading) vertical, int line)
+    void Label(string text, double from, double to, double rowTop, double rowBottom, double baseline, FontWidths widths, ResolvedFont font, int pixels)
     {
         var width = widths.Width(text);
         var x = from + Math.Floor((to - from - width) / 2) + 4;
-        var baseline = rowBottom - (line - vertical.Ascent - vertical.Leading - 3);
         var label = Text(text, x, baseline, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
         items.Add(new ClipItem(from * Pt, rowTop * Pt, (to - from) * Pt, (rowBottom - rowTop) * Pt, [label]));
     }

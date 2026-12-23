@@ -1762,7 +1762,8 @@ areas:
         status: partial
         strategy: >-
           Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the
-          attribute), as gaps or spanned, hidden cells left out unless shown, right to left. A date axis still spaces the
+          attribute), as gaps or spanned, texts, FALSE, errors and data types as zero, TRUE as 1, #N/A as a place a line
+          passes over (print/v-sparks), hidden cells left out unless shown, right to left. A date axis still spaces the
           values evenly. Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is
           not copied.
 
@@ -2021,9 +2022,10 @@ areas:
           to the parts of xl/richData (RichParts); CellValue.Rich and Worksheet.RichValue give a cell's. A program makes
           entities, linked texts, formatted numbers, values with fields of their own, arrays and pictures and assigns
           them to cells. Formulas pass them on and read their fields (A1.Population, FIELDVALUE); copying, filling,
-          sorting, filtering, finding, conditions, completion, validation, subtotals, headers of tables, charts, CSV,
-          OpenDocument and DataTypeToText treat them as Excel does. Checked by 1,570 questions on workbooks made by hand
-          after the specification (questions/rich) and 105 steps of `small rich`. Values of types unknown to the engine
+          sorting, filtering, slicers, finding, conditions, completion, validation, subtotals, headers of tables, charts,
+          sparklines, CSV, OpenDocument and DataTypeToText treat them as Excel does. Checked by 1,570 questions on
+          workbooks made by hand after the specification (questions/rich) and 117 steps of `small rich`. A window tells the
+          icon of an entity under a point (WindowPart.DataTypeIcon). Values of types unknown to the engine
           (Python objects) are kept and shown by their fallback. A pivot table takes them by their texts: its labels hold
           these, not the entities, and two entities of one text are one item.
         office: >-
@@ -2036,8 +2038,10 @@ areas:
           entities and links and the alternative texts of pictures and plot these as 0; subtotals group by the same
           texts, a number by the format of its cell alone; a header of a table becomes the text shown; a list of cells
           allows the entity itself, a list of words one called so. The advanced filter takes all of them, and #FIELD!
-          and #CALC!, for #VALUE!. Labels of a pivot table are the entities; its cache keeps names for them (Berlin2)
-          and its records in a part of their own (richPivotRecords); with #FIELD! in it Excel cannot save the workbook.
+          and #CALC!, for #VALUE!. A slicer has them among the texts, #FIELD! and formatted numbers too. A sheet that shows
+          its formulas draws no icon for those that give an entity. Labels of a pivot table are the entities; its cache
+          keeps names for them (Berlin2) and its records in a part of their own (richPivotRecords); with #FIELD! in it
+          Excel cannot save the workbook.
 
       - id: richvalue.types
         title: Rich value types and key flags

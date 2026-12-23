@@ -181,6 +181,21 @@ sealed partial class RichValueSteps : SmallSteps
         Is("not as a whole", "A6", string.Join(' ', sheet.FindAll("Berlin", new FindOptions { WholeCell = true })));
         sheet.Replace("Berlin", "Bonn");
         Is("replaced in the text alone", "Entity Berlin|Bonn", All(sheet, "A1", "A6"));
+
+        // The icon under the mouse: at the left of the cell, for its texts of 11 points 15 pixels wide.
+        sheet.SetFormula("B1", "=A1");
+        book.Calculate();
+        string Icons(SheetWindow window, string cell)
+        {
+            var bounds = window.Bounds(RangeRef.Parse(cell))!.Value;
+            return string.Concat(new[] { 0.5, 3.5, 17.5, 30.5 }.Select(x => window.HitTest(bounds.X + x, bounds.Y + 10) is { Part: WindowPart.DataTypeIcon } hit && hit.Cell == CellRef.Parse(cell) ? "i" : "."));
+        }
+        var window = new SheetWindow(sheet, 600, 300) { ShowSelection = false };
+        Is("the icons of entities under the mouse", ".ii. .ii. ....", string.Join(' ', Icons(window, "A1"), Icons(window, "B1"), Icons(window, "A4")));
+        sheet.View = sheet.View with { Formulas = true };
+        Is("a formula that is shown has none", ".ii. ....", string.Join(' ', Icons(window, "A1"), Icons(window, "B1")));
+        sheet.View = sheet.View with { Formulas = false, DataTypeIcons = false };
+        Is("nor do sheets that show none", ".... ....", string.Join(' ', Icons(window, "A1"), Icons(window, "B1")));
     }
 
     void Suggested()
