@@ -1,0 +1,169 @@
+# Checks a user has told Excel to ignore for some cells (the green corner's menu, "Ignore Error").
+# ignore RANGE n… and regard RANGE n…: cell by cell, n as XlErrorChecks numbers the checks.
+== a number as text
+typed A1 "'5"
+ignore A1 3
+== an error
+set A1 =1/0
+ignore A1 1
+== a text date
+typed A1 "'1.1.31"
+ignore A1 2
+== a formula unlike its neighbours
+set A1 =H1*2
+set A2 =H2*3
+set A3 =H3*2
+ignore A2 4
+== cells left out
+set A1:A5 7
+set A6 =SUM(A1:A3)
+ignore A6 5
+== an unlocked formula
+set A1 =1+1
+format A1 locked=0
+ignore A1 6
+== a reference to an empty cell
+set A1 =Z1
+ignore A1 7
+== a value a list does not allow
+set A1 9
+validate A1 list a,b
+ignore A1 8
+== a check of table columns outside a table
+set A1 9
+ignore A1 9
+== a misleading format
+set A1 =YEAR(B1)
+format A1 number=dd/mm/yyyy
+ignore A1 10
+== a check the cell does not fail
+set A1 5
+ignore A1 3
+== an empty cell
+ignore C3 1
+== every check of a cell
+typed A1 "'5"
+ignore A1 1 2 3 4 5 6 7 8 9 10
+== a column
+typed A1:A5 "'5"
+ignore A1:A5 3
+== a row
+typed A1:E1 "'5"
+ignore A1:E1 3
+== a block
+typed A1:C4 "'5"
+ignore A1:C4 3
+== cells apart
+typed A1:E5 "'5"
+ignore A1 3
+ignore C3 3
+ignore E5 3
+== a corner
+typed A1:D4 "'5"
+ignore A1:A4 3
+ignore B4:D4 3
+== two checks of a cell
+typed A1 "'5"
+ignore A1 3
+ignore A1 1
+== two checks, one after the other from the last
+typed A1 "'5"
+ignore A1 6
+ignore A1 1
+== two checks of areas that overlap
+typed A1:C6 "'5"
+ignore A1:A5 3
+ignore A3:C6 1
+== two checks of the same area
+typed A1:B3 "'5"
+ignore A1:B3 3
+ignore A1:B3 2
+== a cell regarded again
+typed A1:A5 "'5"
+ignore A1:A5 3
+regard A3 3
+== all regarded again
+typed A1:A5 "'5"
+ignore A1:A5 3
+regard A1:A5 3
+== one of two checks regarded again
+typed A1:A3 "'5"
+ignore A1:A3 3 1
+regard A1:A3 1
+== a column from below
+typed A1:A3 "'5"
+ignore A3 3
+ignore A2 3
+ignore A1 3
+== a row put in
+typed A1:A5 "'5"
+ignore A1:A5 3
+insert-rows 3:3
+== rows put in above
+typed A1:A5 "'5"
+ignore A1:A5 3
+insert-rows 1:2
+== rows taken out
+typed A1:A5 "'5"
+ignore A1:A5 3
+delete-rows 2:3
+== all rows taken out
+typed A1:A5 "'5"
+ignore A1:A5 3
+delete-rows 1:5
+== a column put in
+typed A1:C2 "'5"
+ignore A1:C2 3
+insert-columns B:B
+== copied
+typed A1 "'5"
+ignore A1 3
+copy-cells A1 C3
+== copied over
+typed A1:A3 "'5"
+ignore A1:A3 3
+set C1 7
+copy-cells C1 A2
+== moved
+typed A1:A3 "'5"
+ignore A1:A3 3
+move-cells A2 D5
+== moved over
+typed A1:A3 "'5"
+ignore A1:A3 3
+set C1 7
+move-cells C1 A2
+== filled down
+typed A1 "'5"
+ignore A1 3
+fill-down A1:A4
+== cleared
+typed A1:A3 "'5"
+ignore A1:A3 3
+clear A2
+== cleared of everything
+typed A1:A3 "'5"
+ignore A1:A3 3
+clear-all A2
+== another value
+typed A1:A3 "'5"
+ignore A1:A3 3
+set A2 7
+== another text
+typed A1:A3 "'5"
+ignore A1:A3 3
+typed A2 "'6"
+== sorted
+typed A1 "'3"
+typed A2 "'1"
+typed A3 "'2"
+ignore A1 3
+sort A1:A3
+== a sheet copied
+typed A1:A3 "'5"
+ignore A1:A3 3
+copy-sheet
+== on a protected sheet
+typed A1 "'5"
+protect
+ignore A1 3

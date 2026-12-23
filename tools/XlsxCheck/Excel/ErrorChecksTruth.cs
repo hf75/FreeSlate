@@ -1,0 +1,185 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Text;
+using XlsxCheck.Checks;
+
+namespace XlsxCheck.Excel;
+
+/// <summary>Has Excel fill the small sheets of tests/corpus/xlsx/questions/errorchecks and asks it which checks their cells fail.</summary>
+[SupportedOSPlatform("windows")]
+static class ErrorChecksTruth
+{
+    /// <summary>How many checks Excel has (XlErrorChecks).</summary>
+    const int Checks = 10;
+
+    /// <summary>No longer at a time than others may have to wait.</summary>
+    static readonly TimeSpan Longest = TimeSpan.FromSeconds(140);
+
+    public static int Run(List<string> files)
+    {
+        var read = files.Select(f => (File: f, Cases: ErrorChecksCheck.Read(f))).ToList();
+        var all = read.SelectMany(f => f.Cases).ToList();
+        for (var at = 0; at < all.Count;)
+        {
+            at = Turn.With(excel =>
+            {
+                var clock = Stopwatch.StartNew();
+                var next = at;
+                while (next < all.Count && clock.Elapsed < Longest)
+                    next = Ask(excel, all, next, Math.Min(all.Count, next + 100));
+                return next;
+            });
+            foreach (var (file, cases) in read)
+                ErrorChecksCheck.Write(file, cases);
+            Console.Error.WriteLine($"errorchecks: {at} of {all.Count} sheets asked");
+        }
+        return 0;
+    }
+
+    /// <summary>Some sheets in one workbook, behind a sheet "Other" with values to refer to.</summary>
+    static int Ask(ExcelSession excel, List<ErrorChecksCheck.Case> cases, int from, int to)
+    {
+        dynamic book = excel.Application.Workbooks.Add();
+        try
+        {
+            while ((int)book.Worksheets.Count > 1)
+                book.Worksheets[2].Delete();
+            dynamic last = book.Worksheets[1];
+            last.Name = "Other";
+            last.Range["A1:A5"].Value2 = 7;
+            for (var i = from; i < to; i++)
+            {
+                last = book.Worksheets.Add(Type.Missing, last);
+                last.Name = "T" + (i + 1);
+                cases[i].Answer = Ask(excel, book, last, cases[i]);
+            }
+        }
+        finally
+        {
+            ExcelSession.Close(book);
+        }
+        return to;
+    }
+
+    static string Ask(ExcelSession excel, dynamic book, dynamic sheet, ErrorChecksCheck.Case asked)
+    {
+        var refused = new StringBuilder();
+        foreach (var (cells, what, value) in asked.Steps)
+        {
+            try
+            {
+                Apply(book, sheet, cells, what, value);
+            }
+            catch (Exception e) when ((e is System.Reflection.TargetInvocationException ? e.InnerException : e) is COMException && !ExcelSession.IsBusy(e))
+            {
+                refused.Append("refused:").Append(cells).Append(' ');
+            }
+        }
+        sheet.Calculate();
+        var answer = new StringBuilder(refused.ToString());
+        foreach (dynamic cell in sheet.Range[asked.Asked].Cells)
+        {
+            dynamic errors = cell.Errors;
+            var failed = new List<int>();
+            for (var i = 1; i <= Checks; i++)
+            {
+                if ((bool)errors.Item[i].Value)
+                    failed.Add(i);
+            }
+            if (failed.Count > 0)
+                answer.Append((string)cell.Address[false, false]).Append(':').Append(string.Join(',', failed)).Append(' ');
+        }
+        return answer.ToString().TrimEnd();
+    }
+
+    static void Apply(dynamic book, dynamic sheet, string cells, string what, string value)
+    {
+        value = value.Replace("$here", "'" + (string)sheet.Name + "'");
+        if (what == "name")
+        {
+            ExcelSession.Call((object)book.Names, "Add", [("Name", cells), ("RefersTo", value)]);
+            return;
+        }
+        dynamic range = sheet.Range[cells];
+        switch (what)
+        {
+            case "":
+                if (value.StartsWith('='))
+                    ExcelSession.Set((object)range, "Formula2", value);
+                else
+                    ExcelSession.Set((object)range, "Value2", ErrorChecksCheck.Value(value));
+                break;
+            case "old":
+                ExcelSession.Set((object)range, "Formula", value);
+                break;
+            case "array":
+                ExcelSession.Set((object)range, "FormulaArray", value);
+                break;
+            case "typed":
+                range.FormulaLocal = value;
+                break;
+            case "number":
+                ExcelSession.Set((object)range, "NumberFormat", value);
+                break;
+            case "locked":
+                range.Locked = value == "1";
+                break;
+            case "hide":
+                if (char.IsAsciiDigit(cells[0]))
+                    range.EntireRow.Hidden = true;
+                else
+                    range.EntireColumn.Hidden = true;
+                break;
+            case "list":
+            case "valid":
+                {
+                    // Type, how it is refused, the operator, and the formulas in the user's language.
+                    var words = value.Split('|');
+                    string Local(string text)
+                    {
+                        if (!text.StartsWith('='))
+                            return what == "list" ? text.Replace(',', ';') : text.Replace('.', ',');
+                        dynamic spare = book.Worksheets["Other"].Range["XFD1048576"];
+                        ExcelSession.Set((object)spare, "Formula", text);
+                        var local = (string)spare.FormulaLocal;
+                        spare.Clear();
+                        return local;
+                    }
+                    if (what == "list")
+                        range.Validation.Add(3, 1, 1, Local(value));
+                    else
+                        range.Validation.Add(int.Parse(words[0]), 1, int.Parse(words[1]), Local(words[2]), words.Length > 3 ? Local(words[3]) : Type.Missing);
+                    break;
+                }
+            case "table":
+                {
+                    dynamic table = sheet.ListObjects.Add(1, range, Type.Missing, 1);
+                    if (value.Length > 0)
+                        table.Name = value;
+                    break;
+                }
+            case "merge":
+                range.Merge();
+                break;
+            case "protect":
+                sheet.Protect();
+                break;
+            case "clear":
+                range.ClearContents();
+                break;
+            case "delete":
+                range.Delete();
+                break;
+            case "insert":
+                range.Insert();
+                break;
+            case "ignore":
+                foreach (dynamic cell in range.Cells)
+                    cell.Errors.Item[int.Parse(value)].Ignore = true;
+                break;
+            default:
+                throw new InvalidOperationException("errorchecks: no word " + what);
+        }
+    }
+}

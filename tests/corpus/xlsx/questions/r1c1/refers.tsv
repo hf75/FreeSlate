@@ -1,0 +1,96 @@
+RefersTo	=A1
+RefersTo	=Data!A1
+RefersTo	=$A$1
+RefersTo	=Data!$A$1:$B$3
+RefersTo	=RC[1]
+RefersTo	5
+RefersTo	abc
+RefersTo	=Data!C30
+RefersTo	=D29
+RefersTo	='My Sheet'!A1
+RefersTo	=1:3
+RefersTo	=Total
+RefersTo	=Total:Data!A1
+RefersTo	-5
+RefersTo	1.5
+RefersTo	TRUE
+RefersTo	="x"
+RefersTo	a"b
+RefersTo	=1+1
+RefersTo	
+RefersToR1C1	=RC[1]
+RefersToR1C1	=A1
+RefersToR1C1	=RC
+RefersToR1C1Local	=Z1S1
+RefersToR1C1Local	=ZS(-1)
+RefersToR1C1Local	=SUMME(Z(-3)S:Z(-1)S)
+RefersToR1C1Local	=RC[-1]
+RefersToR1C1Local	=Data!Z(1)S
+RefersToR1C1Local	=ZS(-4)
+RefersToR1C1Local	=A1
+RefersToR1C1Local	=Z1
+RefersToR1C1Local	=S(1)
+RefersToR1C1Local	='My Sheet'!ZS
+RefersToR1C1Local	=Z(1)S(1):Z(2)S(2)
+RefersToR1C1Local	=ZS:Two!Z(1)S
+RefersToR1C1Local	=SUMME(ZS(1);Two!ZS(1))
+RefersToR1C1Local	=Z:Z
+RefersToR1C1Local	=S:S(1)
+RefersToR1C1Local	=ZEILE(Z)
+RefersToR1C1Local	=ZS(1)#
+RefersToR1C1Local	=@S
+RefersToR1C1Local	=LAMBDA(x;x+ZS(1))
+RefersToR1C1Local	=Sales[Qty]
+RefersToR1C1Local	5
+RefersToR1C1Local	1,5
+RefersToR1C1Local	abc
+RefersToR1C1Local	WAHR
+RefersToR1C1Local	#NV
+RefersToR1C1Local	=#NV
+RefersToR1C1Local	=Z1S1;Z2S2
+RefersToR1C1Local	=(Z1S1;Z2S2)
+RefersToR1C1Local	=SUMME(Data:Two!ZS)
+RefersToLocal	=$A$1
+RefersToLocal	=SUMME(A1:A3)
+RefersToLocal	=Z1S1
+RefersToLocal	=ZS(1)
+RefersToLocal	=R1C1
+RefersToLocal	=A1
+RefersToLocal	=B2:C3
+RefersToLocal	=XFD1048576
+RefersToLocal	=A:A
+RefersToLocal	=$A:$A
+RefersToLocal	=2:2
+RefersToLocal	=Two!A1
+RefersToLocal	=A1+Two!A1
+RefersToLocal	=ZEILE()
+RefersToLocal	=SUMME(Sales[Qty])
+RefersToLocal	5
+RefersToLocal	1,5
+RefersToLocal	-5
+RefersToLocal	5%
+RefersToLocal	abc
+RefersToLocal	WAHR
+RefersToLocal	1.5.2026
+RefersToLocal	#NV
+RefersToLocal	{1.2}
+RefersToLocal	={1.2;3.4}
+RefersToLocal	=A1#
+RefersToLocal	=@A1:A3
+RefersToLocal	=INDIREKT("A1")
+RefersToLocal	="A1"
+RefersToLocal	=LAMBDA(x;x+A1)
+RefersToLocal	=Unknown
+RefersToLocal	=Foo(A1)
+RefersToLocal	=Data!A1:B2 Data!B2:C3
+RefersToLocal	=A1:B2 B2:C3
+RefersToLocal	A1
+RefersToLocal	SUMME(1)
+RefersToLocal	+5
+RefersToLocal	+A1
+RefersToLocal	'abc
+RefersToLocal	 5
+RefersToLocal	 =5
+RefersToLocal	= 5
+RefersToLocal	1 1/2
+RefersToLocal	5 €
