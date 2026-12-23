@@ -100,7 +100,7 @@ public sealed partial class Stylesheet
         var list = timeline ? timelineStyles : slicerStyles;
         list.Add(style);
         list.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-        tableStyles.Add(new TableStyle(name) { ForTables = false, ForPivotTables = false });
+        tableStyles.Add(new TableStyle(name).Offered(false, false));
         ShareSlicerStyles();
         return style;
     }

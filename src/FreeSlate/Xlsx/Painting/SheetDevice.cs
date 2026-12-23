@@ -144,7 +144,7 @@ abstract class SheetDevice
     }
 
     /// <summary>The sheet's conditional formats as they are drawn.</summary>
-    public SheetConditions Conditions => conditions ??= SheetConditions.Read(Sheet);
+    public SheetConditions Conditions => conditions ??= Sheet.Conditions;
 
     /// <summary>The tables of the sheet whose styles format its cells.</summary>
     public SheetTables Tables => tables ??= Sheet.StyledTables;
