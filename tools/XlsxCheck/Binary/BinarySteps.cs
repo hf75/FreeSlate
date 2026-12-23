@@ -85,7 +85,25 @@ sealed class BinarySteps : SmallSteps
         Views();
         Histories();
         Models();
+        Leftovers();
         Scripts();
+    }
+
+    /// <summary>Folders and other entries of the archive that are no parts stay behind: Excel refuses a binary workbook that lists them.</summary>
+    void Leftovers()
+    {
+        using var file = new MemoryStream();
+        file.Write(Everything());
+        using (var archive = new System.IO.Compression.ZipArchive(file, System.IO.Compression.ZipArchiveMode.Update, leaveOpen: true))
+        {
+            archive.CreateEntry("xl/").ExternalAttributes = 16;
+            using var thrown = archive.CreateEntry("[trash]/0000.dat").Open();
+            thrown.WriteByte(1);
+        }
+        using var again = Back("a workbook with folders", file.ToArray());
+        Is("parts of no type", "", string.Join(' ', again.Package.PartNames.Where(p => !p.EndsWith(".rels", StringComparison.Ordinal) && again.Package.ContentType(p) == "application/octet-stream")));
+        using var package = OpcPackage.Open(again.ToArray(WorkbookFormat.Binary));
+        Is("entries that are no parts", "", string.Join(' ', package.PartNames.Where(p => p.EndsWith('/') || p.Contains("trash", StringComparison.Ordinal))));
     }
 
     /// <summary>What the format says, or leaves unsaid, otherwise than the markup though it is the same.</summary>

@@ -159,6 +159,12 @@ sealed class XlsbWriter
     void Convert(OpcPackage package, Dictionary<string, byte[]> sheets)
     {
         var names = package.PartNames.Where(p => !p.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) && p != OpcPackage.ContentTypesPart).ToList();
+        // Entries of the archive that are no parts (folders, what another program threw away) stay behind: Excel refuses a
+        // workbook whose list of types names them (measured with decimal-format.xlsx of Apache POI).
+        var related = names.Prepend("/").SelectMany(package.Relationships).Where(r => !r.External).Select(r => r.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in names.Where(p => !package.HasContentType(p) && !related.Contains(p)))
+            package.Remove(name);
+        names.RemoveAll(p => !package.Exists(p));
         var types = names.ToDictionary(p => p, package.ContentType, StringComparer.OrdinalIgnoreCase);
 
         // What a part is, its relationship says, and which sheet it belongs to; content types are wrong in files of some programs.
@@ -278,7 +284,17 @@ sealed class XlsbWriter
             return;
         try
         {
-            package.Replace(name, PackageParts.Bytes(package.ReadXml(name)));
+            var document = package.ReadXml(name);
+            // Excel knows the old drawings (Requires="v"): it takes what stands for them in a strict file, mostly nothing since
+            // the old drawing holds the shape, and refuses a binary workbook with the alternative (measured with
+            // universal-content-strict.xlsx of ClosedXML).
+            XNamespace mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+            foreach (var alternative in document.Descendants(mc + "AlternateContent").ToList())
+            {
+                if (alternative.Parent != null && alternative.Elements(mc + "Choice").FirstOrDefault(c => (string?)c.Attribute("Requires") == "v") is { } old)
+                    alternative.ReplaceWith(old.Nodes());
+            }
+            package.Replace(name, PackageParts.Bytes(document));
         }
         catch (XmlException)
         {

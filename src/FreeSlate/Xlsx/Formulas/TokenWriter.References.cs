@@ -37,11 +37,17 @@ sealed partial class TokenWriter
 
     (int Row, bool Relative) Row(RefNode node, int value, bool absolute, int whole) => node.Kind == RefKind.Columns
         ? (whole, false)
-        : (RefNode.At(value, absolute, row, Grid.Rows), !absolute);
+        : (Near(RefNode.At(value, absolute, row, Grid.Rows), absolute, Grid.Rows, LastRowXls + 1), !absolute);
 
     (int Column, bool Relative) Column(RefNode node, int value, bool absolute, int whole) => node.Kind == RefKind.Rows
         ? (whole, false)
-        : (RefNode.At(value, absolute, column, Grid.Columns), !absolute);
+        : (Near(RefNode.At(value, absolute, column, Grid.Columns), absolute, Grid.Columns, LastColumnXls + 1), !absolute);
+
+    /// <summary>
+    /// A relative coordinate of a name that lies before the first row or column stands at the far end of the grid, in .xls
+    /// at the end of the smaller one: $G1048576 becomes $G65536, XFD1 becomes IV1 (measured).
+    /// </summary>
+    int Near(int at, bool absolute, int all, int older) => xls && place == TokenPlace.Name && !absolute && at >= all - older ? at - (all - older) : at;
 
     /// <summary>The place of a prefix's sheets in the file's table; the place of lost sheets for ones there are not.</summary>
     int Sheets(SheetPrefix prefix) => tables.Sheets(prefix) is >= 0 and var known ? known : tables.LostSheet;
