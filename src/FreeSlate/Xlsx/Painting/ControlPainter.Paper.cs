@@ -5,16 +5,17 @@ using FreeSlate.Rendering;
 namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
-/// Form controls on paper, which Excel 16 draws otherwise than on the screen: every control in the same flat look, with
-/// thin lines, whatever its look on the screen is (measured in pages printed to PDF, where a control is a picture of 200
-/// pixels to the inch with its text over it; here it is drawn in lines). The signs of check boxes and option buttons are
-/// 13 pixels of the screen wide as there; a check box that is neither on nor off is gray; the chosen entry of a list
-/// stands in a frame; the bars of lists have a trough and a raised thumb, a scroll bar only a line across it where it
-/// stands; the arrows of a spinner and of a drop-down list are black on light gray.
+/// Form controls on paper, which Excel 16 draws otherwise than on the screen: every control but a spinner in the same flat
+/// look, with thin lines, whatever its look on the screen is (measured in pages printed to PDF, where a control is a
+/// picture of 200 pixels to the inch with its text over it; here it is drawn in lines). A button has round corners. The
+/// signs of check boxes and option buttons are 13 pixels of the screen wide as there; a check box that is neither on nor
+/// off is gray; the chosen entry of a list stands in a frame; the bars of lists have a trough and a raised thumb, a scroll
+/// bar only a line across it where it stands, and nothing where its arrows would be; the arrows of a spinner and of a
+/// drop-down list are black.
 /// </summary>
 sealed partial class ControlPainter
 {
-    static readonly RgbColor Trough = Rgb(0xC9C9C9), Between = Rgb(0x808080);
+    static readonly RgbColor Trough = Rgb(0xCBCBCB), Between = Rgb(0x808080), Rim = Rgb(0xADADAD);
 
     /// <summary>The items of a control on a page, whose edges lie at pixels of the printer.</summary>
     public static List<SceneItem> OnPaper(SheetDevice device, SheetControl control, double left, double top, double right, double bottom)
@@ -34,9 +35,7 @@ sealed partial class ControlPainter
         switch (control.Kind)
         {
             case ControlKind.Button:
-                Rect(left, top, right - left, bottom - top, Face);
-                Outline(left, top, right, bottom, Fine, Dark);
-                Texts(x0);
+                PrintButton();
                 break;
             case ControlKind.CheckBox or ControlKind.OptionButton:
                 PrintCheck();
@@ -62,10 +61,13 @@ sealed partial class ControlPainter
                 PrintBar();
                 break;
             case ControlKind.Spinner:
-                Rect(left, top, right - left, bottom - top, Face);
                 var half = (bottom - top) / 2.0;
-                Triangle(left, top, right - left, half, up: true);
-                Triangle(left, top + half, right - left, half, up: false);
+                Rect(left, top, right - left, bottom - top, control.ThreeD ? Face : White);
+                if (!control.ThreeD)
+                    Outline(left, top, right, bottom, Fine, Between);
+                Rect(left, top + half - Fine / 2, right - left, Fine, control.ThreeD ? Rgb(0xD9D9D9) : Between);
+                Arrow(left, top, right - left, half, up: true);
+                Arrow(left, top + half, right - left, half, up: false);
                 break;
         }
     }
@@ -91,11 +93,23 @@ sealed partial class ControlPainter
             + $"C{At(x - radius, y - bend)} {At(x - bend, y - radius)} {At(x, y - radius)}C{At(x + bend, y - radius)} {At(x + radius, y - bend)} {At(x + radius, y)}Z";
     }
 
-    void Triangle(double x, double y, double width, double height, bool up)
+    /// <summary>An arrow's head in the middle of a room: a triangle on a foot a quarter of it high.</summary>
+    void Arrow(double x, double y, double width, double height, bool up)
     {
-        var (wide, high) = (Math.Min(width, height) * 0.53, Math.Min(width, height) * 0.31);
-        var (middle, top) = (x + width / 2, y + (height - high) / 2);
-        Path(up ? $"M{At(middle - wide / 2, top + high)}L{At(middle, top)}L{At(middle + wide / 2, top + high)}Z" : $"M{At(middle - wide / 2, top)}L{At(middle + wide / 2, top)}L{At(middle, top + high)}Z", Black);
+        var (wide, high) = (Math.Min(width, height) * 0.51, Math.Min(width, height) * 0.33);
+        var (middle, top) = (x + width / 2, y + (height - high) / 2 + (up ? 0 : 0.03 * height));
+        var (tip, foot, shoulder) = up ? (top, top + high, top + 0.75 * high) : (top + high, top, top + 0.25 * high);
+        Path($"M{At(middle - wide / 2, foot)}L{At(middle - wide / 2, shoulder)}L{At(middle, tip)}L{At(middle + wide / 2, shoulder)}L{At(middle + wide / 2, foot)}Z", Black);
+    }
+
+    void PrintButton()
+    {
+        // The line's middle, and the corners' radius of 6 pixels of the screen.
+        var (inset, radius) = (Fine / 2, Math.Min(6 * zoom, Math.Min(right - left, bottom - top) / 2.0));
+        var (x, y, across, down, bend) = (left + inset, top + inset, right - inset, bottom - inset, radius * (1 - 0.5523));
+        Path($"M{At(x + radius, y)}L{At(across - radius, y)}C{At(across - bend, y)} {At(across, y + bend)} {At(across, y + radius)}L{At(across, down - radius)}C{At(across, down - bend)} {At(across - bend, down)} {At(across - radius, down)}"
+            + $"L{At(x + radius, down)}C{At(x + bend, down)} {At(x, down - bend)} {At(x, down - radius)}L{At(x, y + radius)}C{At(x, y + bend)} {At(x + bend, y)} {At(x + radius, y)}Z", White, Rim, Fine);
+        Texts(x0);
     }
 
     void PrintCheck()
@@ -106,14 +120,14 @@ sealed partial class ControlPainter
         if (control.Kind == ControlKind.CheckBox)
         {
             Rect(x, y, size, size, control.State == ControlState.Mixed ? Between : White);
-            Outline(x, y, x + size, y + size, Fine, Black);
+            Outline(x, y, x + size, y + size, 1.2 * Fine, Black);
             if (control.State == ControlState.On)
-                Path($"M{At(x + 0.25 * size, y + 0.52 * size)}L{At(x + 0.42 * size, y + 0.74 * size)}L{At(x + 0.7 * size, y + 0.23 * size)}", null, Black, 1.3 * Fine);
+                Path($"M{At(x + 0.31 * size, y + 0.56 * size)}L{At(x + 0.5 * size, y + 0.72 * size)}L{At(x + 0.72 * size, y + 0.32 * size)}", null, Black, 1.3 * Fine);
         }
         else
         {
             var (middle, center) = (x + size / 2, y + size / 2);
-            Path(Circle(middle, center, (size - Fine) / 2), White, Black, Fine);
+            Path(Circle(middle, center, (size - Fine) / 2), White, Black, 1.2 * Fine);
             if (control.State == ControlState.On)
                 Path(Circle(middle, center, size * 0.28), Black);
         }
@@ -122,7 +136,7 @@ sealed partial class ControlPainter
 
     void PrintGroup()
     {
-        var width = zoom;
+        var width = 1.2 * zoom;
         var (from, to) = (x0, x0);
         if (control.TextRuns.Count > 0)
         {
@@ -132,8 +146,8 @@ sealed partial class ControlPainter
                 run.Draw(0, run.Text.Length, at, y0 + 6.5 * zoom, drawn);
                 at += run.Width;
             }
-            (from, to) = (x0 + 8 * zoom, Math.Min(x1, at + 7 * zoom));
-            items.Add(new ClipItem(x0 * pt, (y0 - 16 * zoom) * pt, (x1 - x0) * pt, (y1 - y0 + 16 * zoom) * pt, drawn));
+            (from, to) = (x0 + 8 * zoom, Math.Min(x1, at + 6 * zoom));
+            items.AddRange(drawn);
         }
         Rect(x0, y0, from - x0, width, Black);
         Rect(to, y0, x1 - to, width, Black);
@@ -147,10 +161,13 @@ sealed partial class ControlPainter
         var entries = control.Items;
         var chosen = control.SelectedEntries.ToHashSet();
         var first = control.FirstEntry - 1;
-        var shown = Math.Max(1, (int)(((y1 - y0) / zoom - 2) / EntryHeight));
+        var shown = control.Kept.Lines((y1 - y0) / zoom);
         var (pitch, bar) = ((y1 - y0) / shown, x1 - Math.Min(22 * zoom, x1 - x0));
         Rect(x0, y0, x1 - x0, y1 - y0, White);
-        Outline(x0, y0, x1, y1, Fine, Black);
+        // Beside the bar the list has no frame.
+        Rect(x0, y0, bar - x0, Fine, Black);
+        Rect(x0, y1 - Fine, bar - x0, Fine, Black);
+        Rect(x0, y0, Fine, y1 - y0, Black);
         var drawn = new List<SceneItem>();
         for (var i = 0; i < shown && first + i < entries.Count; i++)
         {
@@ -170,7 +187,12 @@ sealed partial class ControlPainter
         var arrow = Math.Min(x1 - bar, (y1 - y0) / 2);
         Rect(bar, y0, x1 - bar, y1 - y0, Face);
         if (entries.Count <= shown)
+        {
+            // Without a thumb the bar is empty between the room of its arrows.
+            Rect(bar, y0 + arrow, x1 - bar, y1 - y0 - 2 * arrow, White);
+            Rect(x1 - Fine, y0 + arrow, Fine, y1 - y0 - 2 * arrow, Rim);
             return;
+        }
         var room = y1 - y0 - 2 * arrow;
         var length = room * shown / entries.Count;
         var at = y0 + arrow + (room - length) * first / (entries.Count - shown);
@@ -193,25 +215,38 @@ sealed partial class ControlPainter
             items.Add(new ClipItem(x0 * pt, y0 * pt, (button - x0) * pt, (y1 - y0) * pt, drawn));
         }
         Rect(button, y0 + Fine, x1 - Fine - button, y1 - y0 - 2 * Fine, Face);
-        Triangle(button, y0, x1 - button, y1 - y0, up: false);
+        Arrow(button, y0, x1 - button, y1 - y0, up: false);
     }
 
-    /// <summary>A bar without arrows, a raised line across it where it stands.</summary>
+    /// <summary>A bar between the squares its arrows would have, a raised line across it where it stands.</summary>
     void PrintBar()
     {
-        Rect(x0, y0, x1 - x0, y1 - y0, Trough);
         var (least, most) = (control.Minimum, control.Maximum);
         var share = most > least ? (double)(control.Value - least) / (most - least) : 0;
         if (control.Horizontal)
         {
-            var at = x0 + (x1 - x0 - 3 * Fine) * share;
-            Rect(at, y0, Fine, y1 - y0, White);
+            var arrow = Math.Min(y1 - y0, (x1 - x0) / 2);
+            var (start, room) = (x0 + arrow, x1 - x0 - 2 * arrow);
+            if (room <= 0)
+                return;
+            Rect(start, y0, room, y1 - y0, Trough);
+            Rect(start, y0, room, Fine, Rim);
+            Rect(start, y1 - Fine, room, Fine, Rim);
+            var at = start + (room - 3 * Fine) * share;
+            Rect(at, y0, 2 * Fine, y1 - y0, White);
             Rect(at + 2 * Fine, y0, Fine, y1 - y0, Between);
         }
         else
         {
-            var at = y0 + (y1 - y0 - 3 * Fine) * share;
-            Rect(x0, at, x1 - x0, Fine, White);
+            var arrow = Math.Min(x1 - x0, (y1 - y0) / 2);
+            var (start, room) = (y0 + arrow, y1 - y0 - 2 * arrow);
+            if (room <= 0)
+                return;
+            Rect(x0, start, x1 - x0, room, Trough);
+            Rect(x0, start, Fine, room, Rim);
+            Rect(x1 - Fine, start, Fine, room, Rim);
+            var at = start + (room - 3 * Fine) * share;
+            Rect(x0, at, x1 - x0, 2 * Fine, White);
             Rect(x0, at + 2 * Fine, x1 - x0, Fine, Between);
         }
     }

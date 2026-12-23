@@ -22,6 +22,9 @@ sealed record ObjectDraft(int Id, string Name, Corner From, Corner To, DrawingPl
 
     /// <summary>The text of a control that has one.</summary>
     public IReadOnlyList<RichTextRun>? Text { get; init; }
+
+    /// <summary>Whether a scroll bar lies: one that is made wider than high.</summary>
+    public bool Horizontal { get; init; }
 }
 
 /// <summary>
@@ -72,7 +75,7 @@ static class ControlMarkup
     }
 
     /// <summary>The hidden shape that keeps an object's place among those of the drawing, in the alternative it stands in.</summary>
-    public static XElement Place(ObjectDraft draft, string language)
+    public static XElement Place(ObjectDraft draft, Workbook book)
     {
         static string Markers(string name, Corner corner) => $"<xdr:{name}><xdr:col>{Int(corner.Column)}</xdr:col><xdr:colOff>{Int(corner.ColumnOffset)}</xdr:colOff><xdr:row>{Int(corner.Row)}</xdr:row><xdr:rowOff>{Int(corner.RowOffset)}</xdr:rowOff></xdr:{name}>";
         var markup = $"<mc:AlternateContent xmlns:mc=\"{Mc}\" xmlns:xdr=\"{DrawingMarkup.DrawingNamespace}\" xmlns:a=\"{Main}\"><mc:Choice xmlns:a14=\"{A14}\" Requires=\"a14\">"
@@ -84,7 +87,7 @@ static class ControlMarkup
         // The drawing declares these at its root.
         made.Attributes().Where(a => a.IsNamespaceDeclaration && a.Name.LocalName is "xdr" or "a").Remove();
         if (draft is { Kind: { } kind, Text: { } text })
-            ControlText.Write(DrawingAnchors.Of(new XElement("r", made)).First(), text, language, kind);
+            ControlText.Write(DrawingAnchors.Of(new XElement("r", made)).First(), text, book, kind);
         return made;
     }
 
@@ -98,7 +101,7 @@ static class ControlMarkup
         {
             Kind = kind, Prints = kept.Prints, Locked = kept.Locked, Description = (string?)kept.Properties?.Attribute("altText") ?? (string?)kept.Shape?.Element?.Attribute("alt") ?? "",
             Text = kept.Shape is { } shape && kind is { } control && ObjectNames.HasText(control) ? ControlText.Read(shape, kept.Sheet.Workbook) : null,
-        }, "en-US");
+        }, kept.Sheet.Workbook);
         var root = new XElement("r", place);
         var anchor = DrawingAnchors.Of(root).First();
         if (kept.Shape is { } said)
@@ -155,7 +158,7 @@ static class ControlMarkup
     }
 
     /// <summary>A control's settings as Excel writes those of a new one.</summary>
-    public static XDocument Settings(ControlKind kind)
+    public static XDocument Settings(ControlKind kind, bool horizontal)
     {
         var says = kind switch
         {
@@ -164,7 +167,7 @@ static class ControlMarkup
             ControlKind.GroupBox => " noThreeD=\"1\"",
             ControlKind.ListBox => " dx=\"22\" noThreeD=\"1\" sel=\"0\" val=\"0\"",
             ControlKind.DropDown => " dropStyle=\"combo\" dx=\"22\" noThreeD=\"1\" sel=\"0\" val=\"0\"",
-            ControlKind.ScrollBar => " dx=\"22\" max=\"100\" page=\"10\" val=\"0\"",
+            ControlKind.ScrollBar => $" dx=\"22\"{(horizontal ? " horiz=\"1\"" : "")} max=\"100\" page=\"10\" val=\"0\"",
             ControlKind.Spinner => " dx=\"22\" max=\"30000\" page=\"10\" val=\"0\"",
             _ => "",
         };
@@ -212,9 +215,9 @@ static class ControlMarkup
             ControlKind.Button => ["<x:TextHAlign>Center</x:TextHAlign>", "<x:TextVAlign>Center</x:TextVAlign>"],
             ControlKind.CheckBox or ControlKind.OptionButton => ["<x:AutoLine>False</x:AutoLine>", "<x:TextVAlign>Center</x:TextVAlign>", "<x:NoThreeD/>"],
             ControlKind.GroupBox => ["<x:NoThreeD/>"],
-            ControlKind.ListBox => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>0</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>1</x:Page>", "<x:Dx>22</x:Dx>", "<x:Sel>0</x:Sel>", "<x:NoThreeD2/>", "<x:SelType>Single</x:SelType>", "<x:LCT>Normal</x:LCT>"],
+            ControlKind.ListBox => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>0</x:Max>", "<x:Inc>1</x:Inc>", $"<x:Page>{Int(ControlSizes.Lines((bottom - top) / (double)Pixel))}</x:Page>", "<x:Dx>22</x:Dx>", "<x:Sel>0</x:Sel>", "<x:NoThreeD2/>", "<x:SelType>Single</x:SelType>", "<x:LCT>Normal</x:LCT>"],
             ControlKind.DropDown => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>0</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", "<x:Dx>22</x:Dx>", "<x:Sel>0</x:Sel>", "<x:NoThreeD2/>", "<x:SelType>Single</x:SelType>", "<x:LCT>Normal</x:LCT>", "<x:DropStyle>Combo</x:DropStyle>", "<x:DropLines>8</x:DropLines>"],
-            ControlKind.ScrollBar => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>100</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", "<x:Dx>22</x:Dx>"],
+            ControlKind.ScrollBar => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>100</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", .. draft.Horizontal ? ["<x:Horiz/>"] : Array.Empty<string>(), "<x:Dx>22</x:Dx>"],
             ControlKind.Spinner => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>30000</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", "<x:Dx>22</x:Dx>"],
             _ => Array.Empty<string>(),
         });

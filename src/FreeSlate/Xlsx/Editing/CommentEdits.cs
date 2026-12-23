@@ -353,6 +353,7 @@ static class ChartEdits
             if (changed)
                 package.Replace(part, PackageParts.Bytes(document));
         }
+        Objects.ObjectEdits.Formulas(book.Sheets, rewriter.Fixed);
     }
 }
 

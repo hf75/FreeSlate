@@ -30,13 +30,17 @@ static class ControlCells
     /// <summary>The most entries a list takes from cells: as many as its numbers reach.</summary>
     const int Most = 30000;
 
-    /// <summary>What the first cells of a range's rows show: the entries of a list, those beyond the last cell filled empty.</summary>
+    /// <summary>
+    /// What the first cells of a range's rows show, whatever the column's width: the entries of a list, those beyond the
+    /// last cell filled empty. A number without a format has eleven characters at most (measured: 123456789012 is
+    /// 1.23457E+11 in a list, however wide its column is).
+    /// </summary>
     public static List<string> Texts(Worksheet sheet, RangeRef range)
     {
         var texts = new List<string>();
         var last = sheet.UsedRange is { } used ? used.LastRow : -1;
         for (var row = range.Row; row <= range.LastRow && texts.Count < Most; row++)
-            texts.Add(row <= last ? sheet.Shown(sheet[row, range.Column], row, range.Column, 1 << 20, 100) : "");
+            texts.Add(row <= last ? sheet.Whole(sheet[row, range.Column], row, range.Column).Text : "");
         return texts;
     }
 }

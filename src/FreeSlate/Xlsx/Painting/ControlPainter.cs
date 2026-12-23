@@ -253,9 +253,6 @@ sealed partial class ControlPainter
 
     // ---------------------------------------------------------------- texts
 
-    /// <summary>What a text keeps from the control's sides and from its top and bottom, in pixels at 100 percent (27432 and 18288 EMU).</summary>
-    const double Beside = 2.88, Above = 1.92;
-
     /// <summary>
     /// The control's text, from a place on, broken into lines as wide as the whole control: beside the sign of a check box
     /// it reaches as much farther than the control's right edge. Lines that do not
@@ -270,8 +267,9 @@ sealed partial class ControlPainter
         if (runs.Count == 0)
             return;
         var laid = runs.Select(r => new Laid(this, r, outlines: true)).ToList();
-        var (begin, end, room) = (from + Beside * zoom, from + x1 - x0 - Beside * zoom, y1 - y0 - Above * zoom);
-        var lines = TextLines.Break([.. laid.Select(l => new TextSpan(l.Text, l.Widths, 0))], (int)Math.Max(1, (x1 - x0 - Beside * zoom) / laid[0].Unit));
+        var inset = ControlText.Insets(control.Kept.Anchor);
+        var (begin, end, room) = (from + inset.Left * zoom, from + x1 - x0 - inset.Right * zoom, y1 - y0 - (inset.Top + inset.Bottom) * zoom);
+        var lines = TextLines.Break([.. laid.Select(l => new TextSpan(l.Text, l.Widths, 0))], (int)Math.Max(1, (end - begin) / laid[0].Unit));
         var heights = lines.Select(line => (Above: Tallest(line, l => l.Ascent), Below: Tallest(line, l => l.Descent))).ToList();
         var (count, high) = (0, 0.0);
         while (count < lines.Count && (count == 0 || high + heights[count].Above + heights[count].Below <= room))
@@ -279,7 +277,7 @@ sealed partial class ControlPainter
             high += heights[count].Above + heights[count].Below;
             count++;
         }
-        var y = control.VerticalTextAlignment switch { VerticalAlignment.Center or VerticalAlignment.Distributed => (y0 + y1 - high) / 2, VerticalAlignment.Bottom => y1 - Above * zoom - high, _ => y0 + Above * zoom } + shift;
+        var y = control.VerticalTextAlignment switch { VerticalAlignment.Center or VerticalAlignment.Distributed => (y0 + y1 - high) / 2, VerticalAlignment.Bottom => y1 - inset.Bottom * zoom - high, _ => y0 + inset.Top * zoom } + shift;
         var drawn = new List<SceneItem>();
         for (var i = 0; i < count; i++)
         {
@@ -438,8 +436,8 @@ sealed partial class ControlPainter
             at += run.Width;
         }
         Title(left + Scaled(8), Math.Min(right, Round(at + 6.7 * zoom + 3.6)));
-        var over = Scaled(16);
-        items.Add(new ClipItem(left * pt, (top - over) * pt, (right - left) * pt, (bottom - top + over) * pt, drawn));
+        // A title longer than the box goes on beyond it.
+        items.AddRange(drawn);
 
         // The frame, whose upper line leaves out the title.
         void Title(int before, int after)
@@ -468,9 +466,6 @@ sealed partial class ControlPainter
 
     static readonly CellFont EntryFont = new() { Name = "Segoe UI", Size = 8 };
 
-    /// <summary>The height of an entry at 100 percent; a list is made as high as whole ones and 4 pixels.</summary>
-    const int EntryHeight = 13;
-
     /// <summary>
     /// The entries that fit into the height share it, each a little higher than at 13 pixels: six of a list 82 pixels
     /// high begin 2, 15, 28, 42, 55 and 68 pixels below its top.
@@ -492,10 +487,10 @@ sealed partial class ControlPainter
         var entries = control.Items;
         var chosen = control.SelectedEntries.ToHashSet();
         var first = control.FirstEntry - 1;
-        var shown = Math.Max(1, (int)(((y1 - y0) / zoom - 2) / EntryHeight));
+        var shown = control.Kept.Lines((y1 - y0) / zoom);
         // What the frame takes was measured at 75, 100, 130 and 200 percent: 3, 2, 3 and 4 pixels.
         var frame = Round(2 * zoom) + (zoom < 1 ? 1 : 0);
-        var (pitch, begin) = ((bottom - top - frame) / (double)shown, 1 + frame / 3.0);
+        var (pitch, begin) = ((bottom - top - frame) / (double)shown, 0.6 + frame / 2.0);
         var drawn = new List<SceneItem>();
         var (from, to) = (left + edge, bar - 1);
         for (var i = 0; i < shown && first + i < entries.Count; i++)
@@ -503,20 +498,24 @@ sealed partial class ControlPainter
             var (above, below) = (top + Round(begin + i * pitch), top + Round(begin + (i + 1) * pitch));
             var on = chosen.Contains(first + i + 1);
             if (on)
-                drawn.Add(new RectItem(from * pt, above * pt, (to - from) * pt, (below - above) * pt, Chosen));
+            {
+                // The first begins at the frame.
+                var start = i == 0 ? top + edge : above;
+                drawn.Add(new RectItem(from * pt, start * pt, (to - from) * pt, (below - start) * pt, Chosen));
+            }
             Entry(entries[first + i], left + edge + Scaled(4), above, pitch, on ? White : null, drawn);
         }
         items.Add(new ClipItem(from * pt, (top + 1) * pt, (to - from) * pt, (bottom - top - 1) * pt, drawn));
-        var (start, stop) = (top + edge, bottom - (sunken ? 1 : 0));
-        Rect(bar, start, last - bar, stop - start, Face);
+        var (begins, stop) = (top + edge, bottom - (sunken ? 1 : 0));
+        Rect(bar, begins, last - bar, stop - begins, Face);
         if (entries.Count > shown)
-            Knob(bar, start, last, stop, true, shown / (double)entries.Count, (double)first / (entries.Count - shown));
+            Knob(bar, begins, last, stop, true, shown / (double)entries.Count, (double)first / (entries.Count - shown));
         else
         {
             // Between the room of the arrows a bar without a thumb is a pixel narrower at both sides.
             var arrow = last - bar + 1;
-            Rect(bar, start + arrow, 1, stop - start - 2 * arrow, White);
-            Rect(last - 1, start + arrow, 1, stop - start - 2 * arrow, White);
+            Rect(bar, begins + arrow, 1, stop - begins - 2 * arrow, White);
+            Rect(last - 1, begins + arrow, 1, stop - begins - 2 * arrow, White);
         }
     }
 

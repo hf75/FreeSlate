@@ -51,15 +51,16 @@ public sealed partial class Worksheet
         var draft = new ObjectDraft(id, $"{ObjectNames.Control(kind)} {number.ToString(CultureInfo.InvariantCulture)}", from, to, kind is ControlKind.Button or ControlKind.Spinner or ControlKind.Label ? DrawingPlacement.MoveAndSize : DrawingPlacement.Move)
         {
             Kind = kind,
+            Horizontal = kind == ControlKind.ScrollBar && box.Width > box.Height,
             Prints = kind != ControlKind.Button,
             Description = ObjectNames.HasText(kind) ? $"{ObjectNames.ControlText(Workbook.Culture, kind)} {number.ToString(CultureInfo.InvariantCulture)}" : "",
         };
         if (ObjectNames.HasText(kind))
             draft = draft with { Text = [new RichTextRun(draft.Description, ControlText.Font(Workbook, kind))] };
-        var settings = SheetParts.Add(package, Part!, SheetParts.Free(package, "/xl/ctrlProps/ctrlProp", ".xml"), PackageParts.Bytes(ControlMarkup.Settings(kind)),
+        var settings = SheetParts.Add(package, Part!, SheetParts.Free(package, "/xl/ctrlProps/ctrlProp", ".xml"), PackageParts.Bytes(ControlMarkup.Settings(kind, draft.Horizontal)),
             OfficeRelationships + "/ctrlProp", "application/vnd.ms-excel.controlproperties+xml");
         var document = Workbook.Parts.Read(drawing);
-        document.Root!.Add(ControlMarkup.Place(draft, Workbook.Culture.Name));
+        document.Root!.Add(ControlMarkup.Place(draft, Workbook));
         Workbook.Parts.Write(drawing, document);
         legacy.Add(ControlMarkup.Legacy(draft, geometry, legacy.Shapes.Count + 1), ControlMarkup.LegacyType, ControlMarkup.LegacyTypeMarkup);
         legacy.Write();

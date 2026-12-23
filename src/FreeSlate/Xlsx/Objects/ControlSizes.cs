@@ -26,9 +26,29 @@ static class ControlSizes
                 break;
             case ControlKind.ListBox:
                 // Whole entries of 13 pixels and 4 for the frame, two at least; one narrower than 21 pixels becomes 33 wide.
-                (width, height) = (width < 21 ? 33 : width, 13 * Math.Max(2, (long)Math.Floor((height - 4) / 13.0 + 0.5)) + 4);
+                (width, height) = (width < 21 ? 33 : width, Whole(height));
                 break;
         }
         return (x * Pixel, y * Pixel, width * Pixel, height * Pixel);
+    }
+
+    static long Whole(long height) => Entry * Math.Max(2, (long)Math.Floor((height - 4) / (double)Entry + 0.5)) + 4;
+
+    /// <summary>The pixels an entry of a list box is high at 100 percent.</summary>
+    public const int Entry = 13;
+
+    /// <summary>How many entries a list box shows that is so many pixels high.</summary>
+    public static int Lines(double height) => Math.Max(1, (int)((height - 2) / Entry));
+
+    /// <summary>The box of a control that is given another size: the least one of its kind, a list box as high as whole entries.</summary>
+    public static (long X, long Y, long Width, long Height) Sized(ControlKind kind, (long X, long Y, long Width, long Height) box)
+    {
+        var (least, low) = kind switch
+        {
+            ControlKind.CheckBox or ControlKind.OptionButton => (32, 23), ControlKind.GroupBox => (32, 26), ControlKind.DropDown => (34, 21), ControlKind.ListBox => (34, 30), _ => (0, 0),
+        };
+        if (kind == ControlKind.ListBox)
+            box.Height = Whole((long)Math.Floor(box.Height / (double)Pixel + 0.5)) * Pixel;
+        return (box.X, box.Y, Math.Max(least * Pixel, box.Width), Math.Max(low * Pixel, box.Height));
     }
 }

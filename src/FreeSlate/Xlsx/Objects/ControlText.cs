@@ -74,8 +74,9 @@ static class ControlText
     /// Gives a control's shape in the drawing a text, each line a paragraph in the look the first one had. A control without
     /// a text has none there (measured: a group box whose title was emptied).
     /// </summary>
-    public static void Write(XElement anchor, IReadOnlyList<RichTextRun> runs, string language, ControlKind kind)
+    public static void Write(XElement anchor, IReadOnlyList<RichTextRun> runs, Workbook book, ControlKind kind)
     {
+        var language = book.Culture.Name;
         if (anchor.Elements(Xdr + "sp").FirstOrDefault() is not { } shape)
             return;
         var body = shape.Element(Xdr + "txBody");
@@ -87,6 +88,16 @@ static class ControlText
         if (body == null)
             shape.Add(body = ControlMarkup.Text(kind));
         var look = body.Element(A + "p")?.Element(A + "pPr");
+        if (body.Element(A + "bodyPr") is { } frame)
+        {
+            var (beside, above) = Margins(runs[0].Font, book);
+            foreach (var (name, margin) in new[] { ("lIns", beside), ("tIns", above), ("rIns", beside), ("bIns", above) })
+            {
+                // A side the text does not stand at has none.
+                if (SheetSections.Number(frame, name) is not 0)
+                    frame.SetAttributeValue(name, margin.ToString(CultureInfo.InvariantCulture));
+            }
+        }
         body.Elements(A + "p").Remove();
         var paragraph = new XElement(A + "p", look);
         body.Add(paragraph);
@@ -108,6 +119,33 @@ static class ControlText
         new XAttribute("u", font.Underline switch { UnderlineStyle.None => "none", UnderlineStyle.Double or UnderlineStyle.DoubleAccounting => "dbl", _ => "sng" }), new XAttribute("strike", font.Strike ? "sngStrike" : "noStrike"),
         new XAttribute("baseline", font.VerticalAlign switch { FontVerticalAlign.Superscript => "30000", FontVerticalAlign.Subscript => "-25000", _ => "0" }),
         ShapeColors.Fill(font.Color ?? StyleColor.FromRgb(0)), new XElement(A + "latin", new XAttribute("typeface", font.Name)), new XElement(A + "cs", new XAttribute("typeface", font.Name)));
+
+    /// <summary>
+    /// What a text in a font keeps from its control's sides, and from its top and bottom, in EMU. Measured in the files
+    /// Excel writes of buttons in Segoe UI, Arial and Times New Roman at 17 sizes from 6 to 48 points, by the fonts'
+    /// metrics in pixels at 96 to an inch: beside it, in hundredths of an inch, one more than a quarter of the widest digit
+    /// rounded up, three at least; above it, in two hundredths, the descent or the white above the capitals, whichever is
+    /// more (the internal leading), and two or the external leading, one below ten pixels, four at least: all but
+    /// none of the 51.
+    /// </summary>
+    static (long Beside, long Above) Margins(CellFont font, Workbook book)
+    {
+        var pixels = TextMeasurer.PixelsPerEm(font.Size);
+        var digit = book.TextMeasurer.Font(font.Name, font.Family, font.Size, font.Bold, font.Italic).DigitWidth;
+        var (ascent, descent, leading) = Printing.PrintMetrics.Vertical(Printing.PrintMetrics.Font(font.Name, font.Family, font.Bold, font.Italic).Data, pixels);
+        return (9144 * Math.Max(3, (digit + 3) / 4 + 1), 4572 * Math.Max(4, Math.Max(ascent + descent - pixels, descent) + (pixels < 10 ? 1 : Math.Max(2, leading))));
+    }
+
+    /// <summary>
+    /// What a text keeps from the left, the top, the right and the bottom of its control, in pixels at 100 percent: as its
+    /// shape in the drawing says it, where Excel writes what it uses.
+    /// </summary>
+    public static (double Left, double Top, double Right, double Bottom) Insets(XElement anchor)
+    {
+        var frame = Body(anchor)?.Element(A + "bodyPr");
+        double Inset(string name) => Math.Clamp(SheetSections.Number(frame, name) ?? 0, 0, 9525 * 100) / 9525;
+        return (Inset("lIns"), Inset("tIns"), Inset("rIns"), Inset("bIns"));
+    }
 
     /// <summary>Where a control's text stands in it.</summary>
     public static (HorizontalAlignment Horizontal, VerticalAlignment Vertical) Alignment(XElement anchor)
@@ -342,6 +380,38 @@ static class LegacyColors
             "navy" => StyleColor.FromRgb(0x000080), "olive" => StyleColor.FromRgb(0x808000), "purple" => StyleColor.FromRgb(0x800080), "teal" => StyleColor.FromRgb(0x008080), "silver" => StyleColor.FromRgb(0xC0C0C0), "gray" => StyleColor.FromRgb(0x808080),
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// Tells the VML the fill and the line a check box or an option button has in the drawing: Excel takes both from there
+    /// (measured: one filled in the drawing alone shows no fill). False where it says them already.
+    /// </summary>
+    public static bool Write(XElement anchor, LegacyShape shape, Workbook book)
+    {
+        if (anchor.Elements(Xdr + "sp").FirstOrDefault()?.Element(Xdr + "spPr") is not { } look)
+            return false;
+        var changed = false;
+        void Put(string name, string? value)
+        {
+            if ((string?)shape.Element?.Attribute(name) == value)
+                return;
+            shape.Put(name, value);
+            changed = true;
+        }
+        void Say(XElement? solid, string on, string color)
+        {
+            var given = solid != null && ShapeColors.Read(solid) is { } read ? book.Styles.Resolve(read) : null;
+            Put(on, given == null ? "f" : null);
+            var said = (string?)shape.Element?.Attribute(color);
+            if (given is { } rgb && (said == null || Read(said, book) is not { } known || book.Styles.Resolve(known) is not { } old || (old & 0xFFFFFF) != (rgb & 0xFFFFFF)))
+                Put(color, "#" + (rgb & 0xFFFFFF).ToString("x6", CultureInfo.InvariantCulture));
+        }
+        Say(look.Element(A + "solidFill"), "filled", "fillcolor");
+        var line = look.Element(A + "ln");
+        Say(line?.Element(A + "solidFill"), "stroked", "strokecolor");
+        if (line?.Element(A + "solidFill") != null && SheetSections.Number(line, "w") is { } width && width > 1)
+            Put("strokeweight", width == 9525 ? null : (width / 12700).ToString("0.##", CultureInfo.InvariantCulture) + "pt");
+        return changed;
     }
 
     /// <summary>Takes a check box's or option button's fill and line over from the VML, which says both by what is not switched off.</summary>

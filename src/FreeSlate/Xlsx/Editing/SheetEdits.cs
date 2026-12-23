@@ -260,7 +260,7 @@ static class SheetEdits
             book.NamesChanged();
     }
 
-    /// <summary>Rewrites the series formulas of the charts given (all of the workbook's where none are given).</summary>
+    /// <summary>Rewrites the series formulas of the charts given (all of the workbook's where none are given, and what its other objects name).</summary>
     public static void Charts(Workbook book, SheetRewriter rewriter, IEnumerable<string>? parts = null)
     {
         var package = book.Package;
@@ -278,6 +278,8 @@ static class SheetEdits
             if (any)
                 package.Replace(chart, PackageParts.Bytes(document));
         }
+        if (parts == null)
+            Objects.ObjectEdits.Formulas(book.Sheets, (parsed, _) => rewriter.Name(parsed));
     }
 
     /// <summary>Gives the sources of pivot caches on a renamed sheet its new name.</summary>
@@ -408,7 +410,7 @@ static class SheetParts
     }
 
     /// <summary>Relationships whose targets a copy of a sheet shares with the sheet rather than copying them.</summary>
-    static bool Shared(Relationship relationship) =>
+    internal static bool Shared(Relationship relationship) =>
         relationship.External || relationship.Is("image") || relationship.Is("pivotCacheDefinition") || relationship.Is("externalLink")
         || relationship.Is("slicerCache") || relationship.Is("timelineCache") || relationship.Is("oleObject") || relationship.Is("package")
         || relationship.Is("person");
@@ -452,6 +454,17 @@ static class SheetParts
             package.Replace(OpcPackage.RelationshipsPart(copies[part]), PackageParts.Bytes(relationships));
         }
         return copies;
+    }
+
+    /// <summary>Copies the part a relationship names, with the parts that names in turn, and has a part name the copy; the relationship's id.</summary>
+    public static string Copy(OpcPackage package, string source, Relationship relationship)
+    {
+        var (prefix, extension) = Numbered(relationship.Target);
+        var made = Free(package, prefix, extension);
+        package.Replace(made, package.ReadBytes(relationship.Target));
+        SetType(package, made, package.ContentType(relationship.Target));
+        CopyRelated(package, relationship.Target, made);
+        return Relate(package, source, made, relationship.Type);
     }
 
     /// <summary>A part's name without its number and extension ("/xl/drawings/drawing3.xml" is "/xl/drawings/drawing", ".xml").</summary>

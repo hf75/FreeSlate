@@ -165,7 +165,7 @@ public sealed class SheetControl
             {
                 foreach (var anchor in DrawingAnchors.Others(drawn).Prepend(drawn))
                 {
-                    ControlText.Write(anchor, written, Sheet.Workbook.Culture.Name, Kind);
+                    ControlText.Write(anchor, written, Sheet.Workbook, Kind);
                     ControlText.Align(anchor, align, vertical);
                 }
                 kept.Changed("drawing");
@@ -450,6 +450,7 @@ public sealed class SheetControl
                 Put("fmlaRange", range);
                 if (range != null)
                     ControlProperties.SetItems(kept, []);
+                Beyond(kept);
             });
         }
     }
@@ -484,7 +485,15 @@ public sealed class SheetControl
             Put("fmlaRange", null);
             ControlProperties.SetItems(kept, written);
             Put("sel", Int(Math.Min(chosen, written.Count)));
+            Beyond(kept);
         });
+    }
+
+    /// <summary>Notes in the VML how far the list goes on beyond what it shows, as Excel does: ten entries of a drop-down list.</summary>
+    void Beyond(KeptObject kept)
+    {
+        var shown = Kind == ControlKind.ListBox ? kept.Lines(Drawing.Height * 4 / 3) : 10;
+        kept.Shape?.Set("Max", Int(Math.Max(0, Count - shown)));
     }
 
     /// <summary>How many entries of a list box can be chosen.</summary>
@@ -624,9 +633,14 @@ public sealed class SheetControl
         Only("limits", ControlKind.ScrollBar, ControlKind.Spinner);
         ArgumentOutOfRangeException.ThrowIfNegative(value);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(value, Most);
+        var stood = Shown;
         Change(_ => Put(name, Int(value) == usual ? null : Int(value)));
-        var shown = Clamp(Number("val", 0));
+        // A bar that a new limit brings back stays there, and so does its cell (measured: 50 in the cell, a greatest
+        // number of 30 makes both 30, and 100 after it leaves them there).
+        var shown = Clamp(stood);
         Store(shown);
+        if (shown != stood)
+            Write(shown);
     }
 
     /// <summary>The least number a scroll bar or spinner goes to.</summary>

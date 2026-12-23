@@ -192,11 +192,7 @@ public sealed partial class Worksheet
         var part = MadeDrawing();
         var document = Workbook.Parts.Read(part);
         var root = document.Root!;
-        // The shapes that stand for controls have numbers of their own and are not counted (measured: Button 1 has the id
-        // 1025, the shape made after it goes on from the shape before).
-        var stand = DrawingAnchors.All(root).Where(a => SheetObjects.Stands(a) > 0).ToHashSet();
-        var ids = root.Descendants().Where(e => e.Name.LocalName == "cNvPr" && (stand.Count == 0 || !e.Ancestors().Any(stand.Contains))).Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max();
-        var id = Math.Max(2, ids + 1);
+        var id = NextShape(root);
         var geometry = new DrawingEdits.Geometry(this);
         var ns = root.Name.Namespace;
         // Adding a part of its own may give the drawing a relationship, but no other markup.
@@ -208,8 +204,18 @@ public sealed partial class Worksheet
         return new SheetDrawing(this, part, anchor);
     }
 
+    /// <summary>
+    /// The number the next object of a drawing gets. The shapes that stand for controls have numbers of their own and are
+    /// not counted (measured: Button 1 has the id 1025, the shape made after it goes on from the shape before).
+    /// </summary>
+    internal static int NextShape(XElement root)
+    {
+        var stand = DrawingAnchors.All(root).Where(a => SheetObjects.Stands(a) > 0).ToHashSet();
+        return Math.Max(2, root.Descendants().Where(e => e.Name.LocalName == "cNvPr" && (stand.Count == 0 || !e.Ancestors().Any(stand.Contains))).Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max() + 1);
+    }
+
     /// <summary>The sheet's drawing part, made where the sheet has none.</summary>
-    string MadeDrawing()
+    internal string MadeDrawing()
     {
         if (DrawingPart is { } part)
             return part;

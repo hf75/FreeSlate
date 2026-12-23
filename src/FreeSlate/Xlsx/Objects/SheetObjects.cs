@@ -115,15 +115,17 @@ sealed class SheetObjects
                 var ((left, top), (right, bottom)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
                 return (left, top, right, bottom);
             }
+            static bool Within((long Left, long Top, long Right, long Bottom) inner, (long Left, long Top, long Right, long Bottom) outer) =>
+                outer.Left <= inner.Left && outer.Top <= inner.Top && outer.Right >= inner.Right && outer.Bottom >= inner.Bottom;
             var boxes = all.Where(k => k.ControlKind == ControlKind.GroupBox).Select(k => (k.Id, Box: Box(k))).ToList();
             var groups = new Dictionary<int, List<int>>();
             var byBox = new Dictionary<int, List<int>>();
             foreach (var button in all.Where(k => k.ControlKind == ControlKind.OptionButton))
             {
                 var at = Box(button);
-                // Of boxes in one another the innermost.
-                var box = boxes.Where(b => b.Box.Left <= at.Left && b.Box.Top <= at.Top && b.Box.Right >= at.Right && b.Box.Bottom >= at.Bottom)
-                    .OrderBy(b => (double)(b.Box.Right - b.Box.Left) * (b.Box.Bottom - b.Box.Top)).Select(b => b.Id).FirstOrDefault();
+                // Of boxes in one another the inner one, of those that only overlap the one made first (measured).
+                var holding = boxes.Where(b => Within(at, b.Box)).ToList();
+                var box = holding.Find(b => !holding.Exists(o => o.Id != b.Id && o.Box != b.Box && Within(o.Box, b.Box))).Id;
                 if (!byBox.TryGetValue(box, out var group))
                     byBox[box] = group = [];
                 group.Add(button.Id);
@@ -190,6 +192,32 @@ sealed class SheetObjects
             if (entry?.Name.LocalName is "control" or "oleObject")
                 yield return entry;
         }
+    }
+
+    /// <summary>Writes the copies of objects that were changed back into the parts they stand in, each part once.</summary>
+    public static void Save(Worksheet sheet, IReadOnlyList<KeptObject> changed)
+    {
+        if (changed.Count == 0)
+            return;
+        var parts = sheet.Workbook.Parts;
+        var (drawing, legacy) = (false, (LegacyDrawing?)null);
+        var lists = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        foreach (var kept in changed)
+        {
+            if (kept.Took("settings") && kept.Link is { External: false } link && kept.Settings != null)
+                parts.Write(link.Target, parts.Read(link.Target));
+            drawing |= kept.Took("drawing") && kept.Drawn != null;
+            if (kept.Took("legacy"))
+                legacy ??= kept.Shape?.Drawing;
+            if (kept.Took("entry") && kept.Entry != null)
+                lists[kept.Kind == KeptKind.Embedded ? "oleObjects" : "controls"] = kept.Entry;
+        }
+        if (drawing && sheet.DrawingPart is { } part)
+            parts.Write(part, parts.Read(part));
+        legacy?.Write();
+        foreach (var (list, entry) in lists)
+            Write(sheet, list, entry);
+        sheet.Touch();
     }
 
     /// <summary>Writes the list an entry stands in back into the sheet.</summary>
@@ -397,6 +425,8 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
             shape.Set("MoveWithCells", placement == DrawingPlacement.Fixed ? [""] : null);
             shape.Set("SizeWithCells", placement == DrawingPlacement.MoveAndSize ? null : [""]);
             var ((left, top), (right, bottom)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
+            if (ControlKind == Xlsx.ControlKind.ListBox)
+                shape.Set("Page", ControlSizes.Lines((bottom - top) / (double)Pixel).ToString(CultureInfo.InvariantCulture));
             foreach (var (name, emu) in new[] { ("margin-left", left), ("margin-top", top), ("width", right - left), ("height", bottom - top) })
             {
                 if (shape.Style(name) != null)
@@ -416,24 +446,20 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
         }
     }
 
+    /// <summary>
+    /// How many entries a list box shows: Excel keeps it in the VML alone and stretches so many over the list's height,
+    /// whatever that is (measured: a list six entries high whose x:Page is 1 shows one, as high as all of it).
+    /// </summary>
+    public int Lines(double height) => int.TryParse(Shape?.Field("Page"), NumberStyles.None, CultureInfo.InvariantCulture, out var lines) && lines > 0 ? lines : ControlSizes.Lines(height);
+
     /// <summary>Notes that a copy was changed from elsewhere: entry, legacy, settings or drawing.</summary>
     public void Changed(string copy) => written.Add(copy);
 
     /// <summary>Writes the copies that were changed back into the parts they stand in.</summary>
-    public void Write()
-    {
-        var parts = Sheet.Workbook.Parts;
-        if (written.Contains("settings") && Link is { External: false } link && Settings != null)
-            parts.Write(link.Target, parts.Read(link.Target));
-        if (written.Contains("drawing") && Drawn != null && Sheet.DrawingPart is { } part)
-            parts.Write(part, parts.Read(part));
-        if (written.Contains("legacy"))
-            Shape?.Drawing.Write();
-        if (written.Contains("entry") && Entry != null)
-            SheetObjects.Write(Sheet, Kind == KeptKind.Embedded ? "oleObjects" : "controls", Entry);
-        written.Clear();
-        Sheet.Touch();
-    }
+    public void Write() => SheetObjects.Save(Sheet, [this]);
+
+    /// <summary>Whether a copy was changed, which is written now.</summary>
+    internal bool Took(string copy) => written.Remove(copy);
 }
 
 /// <summary>A corner of an object: the cell it lies in and how far into it, in EMU.</summary>

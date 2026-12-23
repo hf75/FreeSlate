@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate;
 
@@ -197,6 +198,8 @@ public sealed partial class Workbook
         }
         SheetEdits.Sheets(this, [copy], rewriter);
         SheetEdits.Charts(this, rewriter, copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+        ObjectEdits.Renumber(copy);
+        ObjectEdits.Formulas([copy], (parsed, _) => rewriter.Name(parsed));
         // The names of the sheet, and the workbook's that refer to it, to a table or to such names, belong to the copy
         // too, with all they say besides their formula; in them the names copied are named with the copy (measured: a
         // name of Sales[Qty] is copied along with any sheet, naming the copy's table where the sheet holds Sales; the

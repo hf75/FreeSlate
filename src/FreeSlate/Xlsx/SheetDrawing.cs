@@ -105,6 +105,8 @@ public sealed partial class SheetDrawing
         if (Kept is { } kept)
         {
             change();
+            if (kept is { ControlKind: ControlKind.CheckBox or ControlKind.OptionButton, Shape: { } shape } && LegacyColors.Write(kept.Anchor, shape, Sheet.Workbook))
+                kept.Changed("legacy");
             kept.Changed("drawing");
             kept.Write();
             return;
@@ -227,6 +229,11 @@ public sealed partial class SheetDrawing
         var (from, to) = (geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y)), geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height));
         if (Kept is { } kept)
         {
+            if (kept.ControlKind is { } kind && placement == Placement)
+            {
+                box = ControlSizes.Sized(kind, box);
+                to = geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height);
+            }
             kept.Seat(new Corner(from), new Corner(to), placement, geometry);
             return;
         }

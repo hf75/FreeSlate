@@ -21,7 +21,7 @@ sealed partial class LegacyDrawing
     const string Open = "<v:shape", Close = "</v:shape>";
 
     /// <summary>The shapes a block of ids has: Excel gives each sheet's drawing blocks of its own.</summary>
-    const int Block = 1024;
+    internal const int Block = 1024;
 
     readonly Workbook book;
 
@@ -130,9 +130,9 @@ sealed partial class LegacyDrawing
     }
 
     [GeneratedRegex(@"<o:idmap\b[^>]*\bdata\s*=\s*[""']([\d,\s]*)[""']")]
-    private static partial Regex IdMap();
+    internal static partial Regex IdMap();
 
-    static IEnumerable<int> Blocks(string text) =>
+    internal static IEnumerable<int> Blocks(string text) =>
         IdMap().Match(text) is { Success: true } map ? map.Groups[1].Value.Split(',').Select(b => int.TryParse(b.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var block) && block < int.MaxValue / Block - 1 ? block : 0).Where(b => b > 0) : [];
 
     /// <summary>The id a new shape gets: one more than the last of the drawing's, in its block or a new one.</summary>
@@ -161,6 +161,19 @@ sealed partial class LegacyDrawing
         var shape = new LegacyShape(this, markup);
         shapes.Add(shape);
         return shape;
+    }
+
+    /// <summary>The markup of a type the drawing's shapes name; null for one it does not hold.</summary>
+    public string? TypeMarkup(string id)
+    {
+        foreach (var text in between)
+        {
+            if (text.IndexOf($"id=\"{id}\"", StringComparison.Ordinal) is not (>= 0 and var at) || text.LastIndexOf("<v:shapetype", at, StringComparison.Ordinal) is not (>= 0 and var from))
+                continue;
+            const string end = "</v:shapetype>";
+            return text.IndexOf(end, at, StringComparison.Ordinal) is >= 0 and var to ? text[from..(to + end.Length)] : null;
+        }
+        return null;
     }
 
     /// <summary>Takes a shape out.</summary>
