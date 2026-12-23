@@ -7,8 +7,9 @@ pages by FreeSlate's own layout engine the way Word prints them. It is written i
 Linux and macOS, and does not depend on Office.
 
 Excel workbooks have an engine of their own: FreeSlate opens `.xlsx`, `.xlsm`, `.xlsb`, `.xls` and `.ods` files,
-calculates their formulas, shows and prints their sheets, and changes and saves them as Excel does. It is meant
-as the engine behind the window of a spreadsheet program; see [Working with workbooks](docs/workbooks.md).
+calculates their formulas, shows and prints their sheets, runs their macros and queries, and changes and saves them as
+Excel does. It is meant as the engine behind the window of a spreadsheet program; see
+[Working with workbooks](docs/workbooks.md) and [Macros, queries, data models](docs/macros-queries-models.md).
 
 The [PDF importer](docs/pdf.md) opens static PDF pages in the viewer and exposes them as vector scenes, self-contained
 HTML, text, glyph positions and document metadata. The engine includes its own PDF parser and interpreter.
@@ -91,15 +92,20 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 
 ### Workbooks
 
-- **Files**: Excel's own files, new and old, OpenDocument spreadsheets and text files are read; `.xlsx` and its kinds,
-  `.ods` and text files are written. What is not changed stays as it was, macros, queries and the data model included.
+- **Files**: Excel's own files, from Excel 2 of 1987 on, OpenDocument spreadsheets and text files are read; `.xlsx` and
+  its kinds, `.xlsb`, `.xls`, `.ods` and text files are written. What is not changed stays as it was.
 - **Calculation**: Excel's functions with dynamic arrays, `LET` and `LAMBDA`, tables, names, data tables, circular
   references and functions of a program's own; a change calculates only what depends on it.
-- **Sheets**: number formats in the user's language, cell and table styles, conditional formats, sparklines, charts,
-  pictures and shapes, pivot tables, notes and comments, drawn as a window of a program shows them and as Excel prints
-  them, with its page breaks, headers and footers.
-- **Editing**: what a user of Excel does, from typing, filling, sorting and filtering to tables, pivot tables, charts and
-  goal seek, each step with undo and redo.
+- **Sheets**: number formats in the user's language (36 languages), cell and table styles, conditional formats,
+  sparklines, charts, pictures and shapes, pivot tables with slicers and timelines, controls, notes and comments, pictures,
+  check boxes and data types in cells, drawn as a window of a program shows them, in Excel's three views, and as Excel
+  prints them, with its page breaks, headers and footers.
+- **Editing**: what a user of Excel does, from typing, filling, sorting and filtering to tables, pivot tables, charts,
+  goal seek and scenarios, each step with undo and redo; workbooks several people changed are merged with their history.
+- **Macros**: VBA runs in an interpreter of its own, with Excel's objects, events and dialogs, breakpoints and single
+  steps. A macro reaches nothing outside the workbook that the program around it does not allow.
+- **Queries and models**: Power Query's language M, connections and "Refresh All"; data models with measures in DAX,
+  cube functions and pivot tables that ask them.
 
 The feature catalogs ([PowerPoint](catalog/features/pptx.md), [Word](catalog/features/docx.md),
 [Excel](catalog/features/xlsx.md)) document every feature with the Office behavior that was measured for it.
@@ -292,7 +298,17 @@ book.Save("sales.xlsx");
 
 What a call does to a workbook is what Excel does for the same command, refusals included. The guide [Working with
 workbooks](docs/workbooks.md) goes through what a spreadsheet program needs, from typing to pivot tables, and tells what
-is missing. Macros, queries and the data model are not run; there are places to add them.
+is missing. [Macros, queries, data models](docs/macros-queries-models.md) does the same for what runs in a workbook:
+
+```csharp
+book.AddMacros().Add(FreeSlate.Vba.VbaModuleKind.Standard, "Module1", """
+    Function Greeting() As String
+        Range("A1").Font.Bold = True
+        Greeting = Application.Name & ": " & ActiveSheet.UsedRange.Address
+    End Function
+    """);
+Console.WriteLine(book.Macros!.Run("Greeting").ToText());         // Microsoft Excel: $A$1:$F$3
+```
 
 ### Editing as a word processor does
 
@@ -485,8 +501,9 @@ downloaded on demand and stay out of git.
   compute (their results, tables of contents), the rows and columns of tables, pictures, numbering and bullets, and
   sections; on slides masters and layouts, the text of charts and SmartArt, notes, comments, the rows and columns of
   tables, pictures, bullets and animations.
-- Workbooks: right-to-left sheets, controls, slicers and pictures in cells are kept but not shown, `.xlsb` and `.xls`
-  files are read but not written. The guide lists [what is missing](docs/workbooks.md#what-is-missing).
+- Workbooks: Python in Excel and functions that ask Microsoft's services keep their values and are not run. The guides
+  list what else is missing: [workbooks](docs/workbooks.md#what-is-missing),
+  [macros, queries, data models](docs/macros-queries-models.md#what-is-missing).
 - The viewer edits to try the editing out; it is not meant as an editor. The presenter shows presentations and does
   not edit them.
 
