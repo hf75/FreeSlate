@@ -578,7 +578,7 @@ sealed partial class PivotLayout
     string FieldCaption(int field) =>
         field < 0 ? definition.DataCaption : definition.Fields[field].Caption ?? (field < cacheFields.Count ? cacheFields[field].Caption : "");
 
-    string DataName(int d) => (uint)d >= (uint)dataCount ? "" : definition.DataFields[d] is { Name.Length: 0 } data ? FieldCaption(data.Field) : definition.DataFields[d].Name;
+    string DataName(int d) => (uint)d < (uint)dataCount ? definition.DataFields[d].Name : "";
 
     (CellValue Value, int Format) StepLabel(Step step) =>
         step.Node is { } node ? ItemLabel(node.Field, node.Place) : (DataName(step.Data), 0);
