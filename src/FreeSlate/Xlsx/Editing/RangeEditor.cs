@@ -679,6 +679,7 @@ static partial class RangeEditor
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
         sheet.Load();
+        sheet.Hold();
     }
 
     /// <summary>Locked cells of a protected sheet cannot be changed.</summary>

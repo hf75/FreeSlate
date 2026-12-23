@@ -119,7 +119,7 @@ public sealed partial class SheetDrawing
         Sheet.Workbook.Parts.Write(part, Sheet.Workbook.Parts.Read(part));
     }
 
-    public DrawingKind Kind => Kept?.Kind switch { KeptKind.Control => DrawingKind.Control, KeptKind.ActiveX => DrawingKind.ActiveX, KeptKind.Embedded => DrawingKind.Embedded, _ => ShapeKind };
+    public DrawingKind Kind => Kept?.Kind switch { KeptKind.Control => DrawingKind.Control, KeptKind.ActiveX => DrawingKind.ActiveX, KeptKind.Embedded => DrawingKind.Embedded, KeptKind.Picture => DrawingKind.Picture, _ => ShapeKind };
 
     DrawingKind ShapeKind => Shape.Name.LocalName switch
     {
@@ -245,7 +245,8 @@ public sealed partial class SheetDrawing
         {
             if (kept.ControlKind is { } kind && placement == Placement)
             {
-                box = ControlSizes.Sized(kind, box);
+                box = ControlSizes.Sized(kind, box, Box(geometry));
+                from = geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y));
                 to = geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height);
             }
             kept.Seat(new Corner(from), new Corner(to), placement, geometry);

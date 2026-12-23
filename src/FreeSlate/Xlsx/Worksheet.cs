@@ -109,6 +109,8 @@ public sealed partial class Worksheet
     /// <summary>A cell was given another content from outside the calculation: formulas that read it are to be calculated anew.</summary>
     void Edited()
     {
+        Load();
+        Hold();
         Touch();
         Workbook.Touched();
     }

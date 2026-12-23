@@ -117,6 +117,24 @@ public sealed class ControlSteps : SmallSteps
         sheet.Protect();
         Refused<InvalidOperationException>("a locked cell", () => Click(410, 145));
         Is("nothing changed", "4", sheet.Text(5, 0));
+
+        // The pixels of new controls and of ones given another size, as Excel answered.
+        var other = book.AddSheet("Pixels");
+        foreach (var (x, size, wanted) in new[] { (10.5, 60.0, "9.75 60"), (10.6, 60, "10.5 60"), (0.6, 60, "0.75 60"), (9.75, 31.5, "9.75 32.25"), (200, 40, "199.5 40.5"), (60.6, 40, "60.75 39.75"), (10.2, 30.5, "9.75 30") })
+        {
+            var drawing = other.AddControl(ControlKind.Button, x, x, size, size).Drawing;
+            Is($"at {x} of {size}", (wanted, wanted), (Where(drawing.Left, drawing.Width), Where(drawing.Top, drawing.Height)));
+        }
+        var sized = other.AddControl(ControlKind.Button, 100, 100, 60, 40).Drawing;
+        sized.Left = 100.1;
+        Is("moved between pixels", "100.1 60", Where(sized.Left, sized.Width));
+        sized.Width = 30.375;
+        Is("made wider then", "99.75 30", Where(sized.Left, sized.Width));
+        sized.Left = 100.1;
+        sized.Width = 30.4;
+        Is("and a little more", "99.75 30.75", Where(sized.Left, sized.Width));
+
+        static string Where(double at, double size) => FormattableString.Invariant($"{Math.Round(at, 3)} {Math.Round(size, 3)}");
     }
 }
 
@@ -261,6 +279,85 @@ public sealed class GroupSteps : SmallSteps
             Same("a rounded corner", "round,round,round", At(461, 321), At(466, 326), At(510, 350));
             Same("a frame", ",frame", At(650, 380), At(604, 380));
         }
+    }
+}
+
+/// <summary>Objects over columns and rows that are given other sizes, by how they are placed: Excel's places and sizes in columns of 60 and rows of 15 points.</summary>
+public sealed class ObjectPlaceSteps : SmallSteps
+{
+    public override string Name => "places";
+
+    public override void Run(string folder)
+    {
+        using var book = Workbook.Create("Sheet1");
+        book.Culture = Culture.DeDE;
+        var sheet = book.Sheets[0];
+        const double w = 60, h = 15;
+        Is("the size of a cell", (0.0, 0.0, w, h), (0.0, 0.0, sheet.AddShape("rect", 0, 0, w, h).Width, h));
+        var all = new List<(string Name, SheetDrawing Object)>();
+        foreach (var placement in (DrawingPlacement[])[DrawingPlacement.MoveAndSize, DrawingPlacement.Move, DrawingPlacement.Fixed])
+        {
+            foreach (var (name, x, wide) in new[] { ("quarter C to half D", 2.25, 1.25), ("half C to its end", 2.5, 0.5), ("D", 3.25, 0.5) })
+            {
+                var shape = sheet.AddShape("rect", x * w, x * h, wide * w, wide * h);
+                shape.Placement = placement;
+                all.Add(($"{placement} {name}", shape));
+            }
+        }
+        all.Add(("check box", sheet.AddControl(ControlKind.CheckBox, 2.25 * w, 2.25 * h, 1.25 * w, 1.25 * h).Drawing));
+        all.Add(("button", sheet.AddControl(ControlKind.Button, 2.25 * w, 2.25 * h, 1.25 * w, 1.25 * h).Drawing));
+        string Where(SheetDrawing d) => FormattableString.Invariant($"{Math.Round(d.Left / w, 4)}+{Math.Round(d.Width / w, 4)}, {Math.Round(d.Top / h, 4)}+{Math.Round(d.Height / h, 4)}");
+        var first = all.ToDictionary(o => o.Name, o => Where(o.Object));
+        void Tell(string what, params string[] moved)
+        {
+            var wanted = new Dictionary<string, string>(first);
+            foreach (var line in moved)
+                wanted[line[..line.IndexOf(':')]] = line[(line.IndexOf(':') + 2)..];
+            foreach (var (name, shape) in all)
+                Is($"{what}: {name}", wanted[name], Where(shape));
+        }
+        Is("a quarter", "2.25+1.25, 2.25+1.25", first["Move quarter C to half D"]);
+        var own = sheet.ColumnWidth(2);
+        sheet.SetColumnWidth("C", own * 2);
+        Tell("C wide", "MoveAndSize quarter C to half D: 2.25+2.1875, 2.25+1.25", "MoveAndSize half C to its end: 2.5+1.4375, 2.5+0.5", "MoveAndSize D: 4.1875+0.5, 3.25+0.5", "Move D: 4.1875+0.5, 3.25+0.5",
+            "button: 2.25+2.1875, 2.25+1.25");
+        sheet.SetColumnWidth("C", own);
+        Tell("as before");
+        sheet.SetColumnWidth("C", 1);
+        Tell("C tiny", "MoveAndSize quarter C to half D: 2.15+0.5, 2.25+1.25", "MoveAndSize half C to its end: 2.15+0, 2.5+0.5", "MoveAndSize D: 2.4+0.5, 3.25+0.5", "Move quarter C to half D: 2.15+1.25, 2.25+1.25",
+            "Move half C to its end: 2.15+0.5, 2.5+0.5", "Move D: 2.4+0.5, 3.25+0.5", "check box: 2.15+1.25, 2.25+1.25", "button: 2.15+0.5, 2.25+1.25");
+        sheet.SetColumnWidth("C", own);
+        Tell("as before again");
+        book.History.Begin("hidden");
+        sheet.HideColumns(2, 2);
+        Tell("C hidden", "MoveAndSize quarter C to half D: 2+0.5, 2.25+1.25", "MoveAndSize half C to its end: 2+0, 2.5+0.5", "MoveAndSize D: 2.25+0.5, 3.25+0.5", "Move quarter C to half D: 2+1.25, 2.25+1.25",
+            "Move half C to its end: 2+0.5, 2.5+0.5", "Move D: 2.25+0.5, 3.25+0.5", "check box: 2+1.25, 2.25+1.25", "button: 2+0.5, 2.25+1.25");
+        book.History.Undo();
+        Tell("undone");
+        book.History.Redo();
+        sheet.ShowColumns(2, 2);
+        Tell("shown");
+        sheet.SetColumnWidth("A", own * 2);
+        Tell("A wide", [.. all.Where(o => !o.Name.StartsWith("Fixed", StringComparison.Ordinal)).Select(o => (o.Name, At: first[o.Name].Split('+', 2)))
+            .Select(o => FormattableString.Invariant($"{o.Name}: {Math.Round(double.Parse(o.At[0], System.Globalization.CultureInfo.InvariantCulture) + 0.9375, 4)}+{o.At[1]}"))]);
+        sheet.SetColumnWidth("A", own);
+        sheet.SetRowHeight("3", 7.5);
+        Tell("row 3 half as high", "MoveAndSize quarter C to half D: 2.25+1.25, 2.25+0.75", "MoveAndSize half C to its end: 2.5+0.5, 2.5+0", "MoveAndSize D: 3.25+0.5, 2.75+0.5", "Move D: 3.25+0.5, 2.75+0.5", "button: 2.25+1.25, 2.25+0.75");
+        sheet.SetRowHeight("3", 15);
+        sheet.HideRows(2, 2);
+        Tell("row 3 hidden", "MoveAndSize quarter C to half D: 2.25+1.25, 2+0.5", "MoveAndSize half C to its end: 2.5+0.5, 2+0", "MoveAndSize D: 3.25+0.5, 2.25+0.5", "Move quarter C to half D: 2.25+1.25, 2+1.25",
+            "Move half C to its end: 2.5+0.5, 2+0.5", "Move D: 3.25+0.5, 2.25+0.5", "check box: 2.25+1.25, 2+1.25", "button: 2.25+1.25, 2+0.5");
+        sheet.ShowRows(2, 2);
+        Tell("shown again");
+        // A row that grows with what is written in it.
+        sheet.Format("C1", new FormatChange { FontSize = 40 });
+        Is("beneath a row that has grown", (first["Move D"].Split(", ")[0], 0.5), (Where(all[5].Object).Split(", ")[0], Math.Round(all[5].Object.Height / h, 4)));
+        Is("does not move", first["Fixed D"], Where(all[8].Object));
+        var path = Path.Combine(folder, "places.xlsx");
+        book.Save(path);
+        using var again = Workbook.Open(path);
+        again.Culture = Culture.DeDE;
+        Is("saved", string.Join("; ", all.Select(o => Where(o.Object))), string.Join("; ", again.Sheets[0].Drawings.Skip(1).Select(Where)));
     }
 }
 

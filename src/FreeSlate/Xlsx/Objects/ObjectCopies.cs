@@ -200,6 +200,9 @@ static partial class ObjectCopies
                     Seat(anchor, places[i].From, places[i].To);
             }
             Relate(book.Package, one.Part, drawing, whole, known);
+            // A picture of cells may come to look otherwise than the one it is a copy of. It has no copy in the VML drawing.
+            LinkedPictures.Separate(book.Package, drawing, whole);
+            whole.Descendants(Painting.LivePictures.A14 + "cameraTool").Attributes("spid").Remove();
             made.Add(whole);
         }
         // A connector stays connected to what is copied with it.

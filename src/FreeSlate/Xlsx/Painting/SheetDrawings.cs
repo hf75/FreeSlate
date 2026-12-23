@@ -5,6 +5,7 @@ using FreeSlate.Html;
 using FreeSlate.Opc;
 using FreeSlate.Pptx;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Printing;
 
@@ -37,8 +38,13 @@ sealed class SheetDrawings
         /// <summary>The part whose relationships the shape names, where that is not the drawing.</summary>
         public string? Source { get; init; }
 
-        /// <summary>The cells a picture of cells shows; null for any other object. Files of before 2010 have such a picture in the VML alone.</summary>
-        public string? Cells { get; } = LivePictures.Reference(Shape);
+        /// <summary>The cells a picture of cells shows; null for any other object.</summary>
+        public string? Cells { get; init; } = LivePictures.Reference(Shape);
+
+        /// <summary>Whether the object shows cells, or a member of the group it is.</summary>
+        public bool Live => live ??= Cells != null || Shape.Name.LocalName == "grpSp" && Shape.Descendants(LivePictures.A14 + "cameraTool").Any();
+
+        bool? live;
     }
 
     readonly Workbook book;
@@ -51,7 +57,7 @@ sealed class SheetDrawings
     readonly HashSet<string> live = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>What keeps the pictures the drawn objects name (see Rendering.Pictures), for the scenes that show them, those in pictures of cells with them.</summary>
-    public object? Pictures => Anchors.Exists(a => a.Cells != null) ? new[] { Taken, within } : Taken;
+    public object? Pictures => Anchors.Exists(a => a.Live) ? new[] { Taken, within } : Taken;
 
     object? Taken => presentation != null ? Rendering.Pictures.Taken(presentation) : null;
 
@@ -97,6 +103,7 @@ sealed class SheetDrawings
         if (document?.Root is not { } root)
             return drawings.Anchors.Count > 0 ? drawings : null;
         DrawingAnchors.Number(root);
+        DrawingAnchors.Settle(root);
         MarkupCompatibility.Process(document, chartEx: true);
         foreach (var anchor in root.Elements())
         {
@@ -150,7 +157,13 @@ sealed class SheetDrawings
             if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, _) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
                 continue;
             Anchors.Add(new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
-                (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id)) { Kept = one, Source = source });
+                (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id))
+            {
+                Kept = one,
+                Source = source,
+                // Files of before 2010 have a picture of cells in the VML alone.
+                Cells = one.Kind == KeptKind.Picture && one.Shape?.Field("FmlaPict")?.TrimStart('=') is { Length: > 0 } cells ? cells : null,
+            });
         }
     }
 
@@ -195,27 +208,98 @@ sealed class SheetDrawings
     /// </summary>
     public List<SceneItem> Render(Anchor anchor, SvgPaint paint, double x, double y, double width, double height)
     {
-        if (anchor.Cells is { } cells)
-        {
-            var own = ObjectFrame.Of(anchor.Shape);
-            if (LivePictures.Draw(sheet, cells, ObjectFrame.In((x, y, width, height), own.Turn, own.Across, own.Down), LivePictures.Cut(anchor.Shape), paint, nesting, within) is { } live)
-                return [.. Drawn(Bare(anchor.Shape, line: false), paint, x, y, width, height), .. live, .. Drawn(Bare(anchor.Shape, line: true), paint, x, y, width, height)];
-        }
-        var shape = new XElement(anchor.Shape);
-        LinkedTexts.Renew(shape, sheet);
-        return Drawn(shape, paint, x, y, width, height, anchor.Source);
+        // An object that lies across stands in a box as wide as it is high: that is what its anchor has (measured).
+        var own = anchor.Shape.Name.LocalName == "graphicFrame" ? default : ObjectFrame.Of(anchor.Shape);
+        var frame = ObjectFrame.In((x, y, width, height), own.Turn, own.Across, own.Down);
+        if (anchor.Cells is { } cells && Cells(anchor.Shape, cells, frame, paint) is { } live)
+            return live;
+        if (anchor is { Live: true, Cells: null })
+            return Grouped(anchor.Shape, frame, paint);
+        return Drawn(Renewed(anchor.Shape), paint, frame.X, frame.Y, frame.Width, frame.Height, anchor.Source);
     }
 
-    /// <summary>The fill of a picture's frame, or the line around it, as a shape of its own; null for a picture without.</summary>
-    static XElement? Bare(XElement picture, bool line)
+    /// <summary>A copy of a shape whose texts are what their cells show now.</summary>
+    XElement Renewed(XElement shape)
     {
-        if (picture.Element(Xdr + "spPr") is not { } look || (line ? look.Element(Ns.A + "ln") : look).Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal)) is not { Name.LocalName: not "noFill" })
-            return null;
+        var copy = new XElement(shape);
+        LinkedTexts.Renew(copy, sheet);
+        return copy;
+    }
+
+    /// <summary>A picture of cells in a frame in points: its fill, the cells, its line; null where the picture the file keeps is shown.</summary>
+    List<SceneItem>? Cells(XElement picture, string cells, ObjectFrame frame, SvgPaint paint) =>
+        LivePictures.Draw(sheet, cells, frame, LivePictures.Cut(picture), paint, nesting, within) is not { } live ? null
+            : [.. Bare(picture, frame, paint, line: false), .. live, .. Bare(picture, frame, paint, line: true)];
+
+    /// <summary>A group with pictures of cells in it: those are painted where the group has them, between what lies beneath and over them.</summary>
+    List<SceneItem> Grouped(XElement group, ObjectFrame frame, SvgPaint paint)
+    {
+        var (items, waiting) = (new List<SceneItem>(), new HashSet<int>());
+        var members = Members(group, frame, 0).ToList();
+        void Rest()
+        {
+            if (waiting.Count == 0)
+                return;
+            var copy = Renewed(group);
+            var held = Members(copy, frame, 0).ToList();
+            for (var i = 0; i < held.Count; i++)
+            {
+                if (!waiting.Contains(i))
+                    held[i].Shape.Remove();
+            }
+            items.AddRange(Drawn(copy, paint, frame.X, frame.Y, frame.Width, frame.Height));
+            waiting.Clear();
+        }
+        for (var i = 0; i < members.Count; i++)
+        {
+            var (shape, at) = members[i];
+            if (LivePictures.Reference(shape) is not { } cells || SheetSections.Flag(shape.Descendants(Xdr + "cNvPr").First(), "hidden", false) || Cells(shape, cells, at, paint) is not { } live)
+            {
+                waiting.Add(i);
+                continue;
+            }
+            Rest();
+            items.AddRange(live);
+        }
+        Rest();
+        return items;
+    }
+
+    /// <summary>What a group in a frame holds, those of the groups in it in their place, each with the frame it has.</summary>
+    static IEnumerable<(XElement Shape, ObjectFrame Frame)> Members(XElement group, ObjectFrame frame, int depth)
+    {
+        foreach (var member in SheetDrawing.Held(group))
+        {
+            var at = frame.Out(group, ObjectFrame.Of(member));
+            if (member.Name.LocalName != "grpSp" || depth > 50)
+                yield return (member, at);
+            else
+            {
+                foreach (var inner in Members(member, at, depth + 1))
+                    yield return inner;
+            }
+        }
+    }
+
+    /// <summary>The fill of a picture's frame, or the line around it; nothing for a picture without. A shadow is that of the first of them.</summary>
+    List<SceneItem> Bare(XElement picture, ObjectFrame frame, SvgPaint paint, bool line)
+    {
+        if (picture.Element(Xdr + "spPr") is not { } look || (line ? look.Element(Ns.A + "ln") : look)?.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal)) is not { Name.LocalName: not "noFill" })
+            return [];
         look = new XElement(look);
-        look.Elements().Where(e => line ? e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal) : e.Name.LocalName is "ln" or "effectLst" or "effectDag").Remove();
+        var filled = line && look.Elements().Any(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal) && e.Name.LocalName != "noFill");
+        look.Elements().Where(e => line ? e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal) || filled && e.Name.LocalName is "effectLst" or "effectDag" : e.Name.LocalName == "ln").Remove();
         if (line)
             look.Element(Ns.A + "ln")!.AddBeforeSelf(new XElement(Ns.A + "noFill"));
-        return new XElement(Xdr + "sp", new XElement(Xdr + "nvSpPr", new XElement(Xdr + "cNvPr", new XAttribute("id", "1"), new XAttribute("name", "")), new XElement(Xdr + "cNvSpPr")), look);
+        // As a picture still: the line of one lies around it (measured), that of a shape on its edge.
+        var shape = new XElement(Xdr + "pic", new XElement(Xdr + "nvPicPr", new XElement(Xdr + "cNvPr", new XAttribute("id", "1"), new XAttribute("name", "")), new XElement(Xdr + "cNvPicPr")), new XElement(Xdr + "blipFill"), look);
+        // Turned as the picture is, in a group with that.
+        (new ObjectFrame(0, 0, 0, 0, frame.Turn, frame.Across, frame.Down)).Write(shape);
+        var drawn = Drawn(shape, paint, frame.X, frame.Y, frame.Width, frame.Height);
+        // It has lost no image that would have to be told.
+        foreach (var box in drawn.OfType<BoxItem>())
+            box.Items.RemoveAll(i => i is MissingPictureItem);
+        return drawn;
     }
 
     /// <summary>The items of a shape of the drawing at a rectangle in points.</summary>

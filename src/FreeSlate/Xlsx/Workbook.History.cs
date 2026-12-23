@@ -150,6 +150,7 @@ public sealed partial class Workbook
     internal State Take(State? before)
     {
         Keep();
+        Settle();
         if (kept == null)
         {
             var root = new XElement(markup.Root!);

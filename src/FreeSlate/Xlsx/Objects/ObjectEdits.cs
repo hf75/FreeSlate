@@ -116,6 +116,7 @@ static partial class ObjectEdits
     public static void Renumber(Worksheet copy)
     {
         var package = copy.Workbook.Package;
+        LinkedPictures.Separate(copy);
         if (LegacyDrawing.PartOf(copy) is not { } part)
             return;
         var block = 1 + package.PartNames.Where(n => n.EndsWith(".vml", StringComparison.OrdinalIgnoreCase) && !n.Equals(part, StringComparison.OrdinalIgnoreCase))
@@ -150,13 +151,18 @@ static partial class ObjectEdits
             var changed = false;
             foreach (var named in document.Root!.Descendants().Where(e => e.Name.LocalName == "cNvPr"))
             {
-                if (named.Descendants().FirstOrDefault(e => e.Name.LocalName is "compatExt" or "cameraTool")?.Attribute("spid") is not { } spid || spid.Value.LastIndexOf('s') is not (>= 0 and var at))
+                if (named.Descendants().FirstOrDefault(e => e.Name.LocalName == "compatExt")?.Attribute("spid") is not { } spid || spid.Value.LastIndexOf('s') is not (>= 0 and var at))
                     continue;
                 var made = Given(spid.Value[(at + 1)..]);
                 if ((string?)named.Attribute("id") == spid.Value[(at + 1)..])
                     named.SetAttributeValue("id", made);
                 spid.Value = spid.Value[..(at + 1)] + made;
                 changed = true;
+            }
+            foreach (var spid in document.Root!.Descendants(Painting.LivePictures.A14 + "cameraTool").Attributes("spid"))
+            {
+                if (spid.Value.LastIndexOf('s') is >= 0 and var at)
+                    (spid.Value, changed) = (spid.Value[..(at + 1)] + Given(spid.Value[(at + 1)..]), true);
             }
             if (changed)
                 book.Parts.Write(drawing, document);

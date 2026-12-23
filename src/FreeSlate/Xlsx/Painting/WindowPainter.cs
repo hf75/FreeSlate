@@ -35,6 +35,17 @@ sealed class WindowPainter
         this.active = device.Sheet.MergedRange(active.Row, active.Column) ?? new RangeRef(active);
     }
 
+    /// <summary>For what lies in cells alone.</summary>
+    WindowPainter(ScreenDevice device, SheetWindowColors colors) => (at, this.device, this.colors, selection, items, pt) = (null!, device, colors, [], [], device.Point);
+
+    /// <summary>The buttons of filters in cells alone, for a picture of them.</summary>
+    public static List<SceneItem> FilterButtons(ScreenDevice device, SheetWindowColors colors, Track rows, Track columns)
+    {
+        var painter = new WindowPainter(device, colors);
+        painter.FilterButtons(rows, columns);
+        return painter.items;
+    }
+
     public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active, (int Id, ControlPart Part)? pressed = null)
     {
         var painter = new WindowPainter(scene, at, colors, selection, active);
@@ -130,6 +141,11 @@ sealed class WindowPainter
                 Rect(right - 1 - wide, top + i, wide, 1, thread ? colors.Comment : colors.Note);
             }
         }
+        FilterButtons(rows, columns);
+    }
+
+    void FilterButtons(Track rows, Track columns)
+    {
         foreach (var (key, filters) in device.FilterButtons)
         {
             var cell = Grid.Cell(key);
@@ -147,8 +163,9 @@ sealed class WindowPainter
     {
         var (x, y) = corner;
         var ground = Rgb(colors.Button);
+        // Each row of the shading reaches down to the end, so that nothing shows between them in a turned picture of the cells.
         for (var i = 1; i < ButtonSize - 1; i++)
-            Rect(x + 1, y + i, ButtonSize - 2, 1, Between(Between(ground, new RgbColor(1, 1, 1), 0.6), Between(ground, Rgb(colors.ButtonLine), 0.08), (i - 1) / (ButtonSize - 3.0)));
+            Rect(x + 1, y + i, ButtonSize - 2, ButtonSize - 1 - i, Between(Between(ground, new RgbColor(1, 1, 1), 0.6), Between(ground, Rgb(colors.ButtonLine), 0.08), (i - 1) / (ButtonSize - 3.0)));
         Frame(x, y, x + ButtonSize, y + ButtonSize, 1, colors.ButtonLine);
         if (!filters)
         {

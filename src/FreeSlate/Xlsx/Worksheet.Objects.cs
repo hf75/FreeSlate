@@ -12,6 +12,44 @@ namespace FreeSlate.Xlsx;
 public sealed partial class Worksheet
 {
     SheetObjects? kept;
+    ObjectPlaces? places;
+    bool placing;
+
+    /// <summary>Whether cells move beneath the objects just now, which go with them by rules of their own (see DrawingEdits).</summary>
+    internal bool Moving { get; set; }
+
+    /// <summary>Remembers how large the objects are, before columns and rows change for the first time (see ObjectPlaces).</summary>
+    internal void Hold()
+    {
+        if (places != null && places.Writes == Workbook.Parts.Writes || Moving)
+            return;
+        var first = places == null;
+        Place();
+        if (first)
+            Workbook.HoldPictures();
+    }
+
+    /// <summary>Brings the objects in step with the columns and rows as they are now, before somebody reads them.</summary>
+    internal void Settle()
+    {
+        if (places != null && !Moving && (places.Writes != Workbook.Parts.Writes || places.Revision != Workbook.Revision))
+            Place();
+    }
+
+    void Place()
+    {
+        if (placing)
+            return;
+        placing = true;
+        try
+        {
+            places = ObjectPlaces.InStep(this, places);
+        }
+        finally
+        {
+            placing = false;
+        }
+    }
 
     /// <summary>The controls and embedded objects of the sheet with their copies in its parts.</summary>
     internal SheetObjects Objects => kept = SheetObjects.Of(this, kept);

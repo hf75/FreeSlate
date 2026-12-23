@@ -100,7 +100,7 @@ sealed class ScreenPainter : SheetPainter
             if (shown.Count == 0)
                 continue;
             // The outlines of shapes run through the middle of the pixels where they are an odd number of pixels wide.
-            var middle = !chart && anchor.Cells == null && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
+            var middle = !chart && !anchor.Live && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
             drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left) * css / wide : 1, high > 0 ? (bottom - top) * css / high : 1)), shown));
         }
         keeps = drawn.Count > 0 ? device.Drawings!.Pictures : null;
@@ -115,9 +115,10 @@ sealed class ScreenPainter : SheetPainter
             return null;
         }
 
+        // A corner lies in its cell however small that is now.
         static double Along(int first, long offset, int last, long lastOffset, Func<int, double> size)
         {
-            var sum = SheetDrawings.Pixels(lastOffset) - SheetDrawings.Pixels(offset);
+            var sum = Math.Min(SheetDrawings.Pixels(lastOffset), size(last)) - Math.Min(SheetDrawings.Pixels(offset), size(first));
             for (var i = first; i < last; i++)
                 sum += size(i);
             return Math.Max(0, sum);

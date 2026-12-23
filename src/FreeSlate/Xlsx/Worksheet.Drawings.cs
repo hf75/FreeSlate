@@ -16,9 +16,15 @@ public sealed partial class Worksheet
     const string OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     const double EmuPerPoint = 12700;
 
-    /// <summary>The part of the sheet's drawing; null for a sheet without one.</summary>
-    internal string? DrawingPart =>
-        Part != null && Workbook.Package.FirstRelationship(Part, "drawing") is { External: false } relationship && Workbook.Package.Exists(relationship.Target) ? relationship.Target : null;
+    /// <summary>The part of the sheet's drawing, its objects where their cells have them now; null for a sheet without one.</summary>
+    internal string? DrawingPart
+    {
+        get
+        {
+            Settle();
+            return Part != null && Workbook.Package.FirstRelationship(Part, "drawing") is { External: false } relationship && Workbook.Package.Exists(relationship.Target) ? relationship.Target : null;
+        }
+    }
 
     /// <summary>The objects on the sheet, in the order they lie: the later over the earlier.</summary>
     public IReadOnlyList<SheetDrawing> Drawings
@@ -117,6 +123,32 @@ public sealed partial class Worksheet
 
     SheetDrawing AddPicture(byte[] picture, (long X, long Y, long Width, long Height) box) =>
         AddObject(box, "oneCell", ObjectNames.Picture(Workbook.Culture), (part, id, name) => DrawingMarkup.Picture(id, name, DrawingMarkup.AddPicture(Workbook.Package, part, picture), box));
+
+    /// <summary>
+    /// Puts a picture of cells on the sheet (Paste Special, Linked Picture): it shows what they look like now and whenever,
+    /// with the objects over them, as large as they are. The cells are named as in a formula: Data!A1:C5, or a defined name;
+    /// which they are is the picture's <see cref="SheetDrawing.Formula"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No cells of the workbook, more than a picture shows, or all hidden.</exception>
+    public SheetDrawing AddLinkedPicture(string cells, double left, double top)
+    {
+        ArgumentNullException.ThrowIfNull(cells);
+        var reference = cells.Trim().TrimStart('=').Trim();
+        SheetDrawing.Refer(this, reference);
+        if (ObjectPlaces.Size(this, reference) is not { Width: > 0, Height: > 0 } size || Painting.LivePictures.Image(this, reference) is not { } image)
+            throw new InvalidOperationException($"'{reference}' names no cells a picture could show.");
+        var (x, y, _, _) = Points(left, top, 0, 0);
+        var box = (x, y, size.Width, size.Height);
+        var picture = AddObject(box, "oneCell", ObjectNames.Picture(Workbook.Culture), (part, id, name) =>
+        {
+            var made = DrawingMarkup.Picture(id, name, DrawingMarkup.AddPicture(Workbook.Package, part, image, own: true), box);
+            LinkedPictures.Mark(made, reference);
+            return made;
+        });
+        picture.Edit(_ => picture.Newer());
+        Hold();
+        return picture;
+    }
 
     /// <summary>Puts a shape on the sheet, at a place and in a size given in points.</summary>
     /// <param name="preset">The shape by the name files give it (ECMA-376 Part 1, 20.1.10.56): rect, roundRect, ellipse, rightArrow, star5 and so on.</param>
@@ -240,6 +272,7 @@ public sealed partial class Worksheet
         var root = anchor.AncestorsAndSelf().Last();
         static IEnumerable<string> Named(IEnumerable<XElement> elements) => elements.SelectMany(e => e.DescendantsAndSelf()).SelectMany(e => e.Attributes()).Where(a => a.Name.NamespaceName == OfficeRelationships).Select(a => a.Value);
         var own = Named([anchor]).Distinct().ToList();
+        LinkedPictures.RemoveCopies(this, [anchor]);
         anchor.Remove();
         if (!root.HasElements)
         {

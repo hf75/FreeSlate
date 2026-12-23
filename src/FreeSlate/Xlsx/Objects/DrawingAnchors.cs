@@ -71,6 +71,24 @@ static class DrawingAnchors
         }
     }
 
+    /// <summary>
+    /// Puts what older versions of Excel have nothing for into the drawing itself, in the place of its alternative, whose
+    /// fallback is empty: the anchors of pictures of cells and of groups with form controls, such pictures in a group.
+    /// </summary>
+    public static void Settle(XElement root)
+    {
+        foreach (var alternate in root.Descendants(Alternate).ToList())
+        {
+            if (alternate.Parent is not { } parent || parent != root && parent.Name.LocalName != "grpSp" || alternate.Elements(MarkupCompatibility.Mc + "Fallback").Elements().Any()
+                || alternate.Elements(Choice).FirstOrDefault(c => c.HasElements) is not { } choice)
+                continue;
+            // Moved, not copied: the anchors keep the numbers they were given.
+            var held = choice.Elements().ToList();
+            held.ForEach(h => h.Remove());
+            alternate.ReplaceWith(held);
+        }
+    }
+
     /// <summary>The number Number gave an anchor; -1 for one without.</summary>
     public static int NumberOf(XElement anchor) => anchor.Annotation<Place>()?.Index ?? -1;
 

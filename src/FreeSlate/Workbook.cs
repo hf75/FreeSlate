@@ -134,6 +134,7 @@ public sealed partial class Workbook : IDisposable
     /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
     Dictionary<string, byte[]?> SavedParts()
     {
+        Settle();
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         metadata?.Begin();
         foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null))
@@ -157,6 +158,8 @@ public sealed partial class Workbook : IDisposable
         {
             foreach (var (drawing, renewed) in Xlsx.Objects.LinkedTexts.Stale(this))
                 parts[drawing] = PackageParts.Bytes(renewed);
+            foreach (var (image, renewed) in Xlsx.Objects.LinkedPictures.Stale(this))
+                parts[image] = renewed;
         }
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)

@@ -196,8 +196,11 @@ public sealed partial class SheetDrawing
         foreach (var shape in Held(Shape).ToList())
         {
             var frame = group.Out(Shape, ObjectFrame.Of(shape));
-            // What stands in an alternative within the group takes that with it.
+            // What stands in an alternative within the group takes that with it, but for one that has nothing for older
+            // versions (a picture of cells): there the anchor is what stands in it.
             var one = Alternative(shape);
+            if (!one.Elements(MarkupCompatibility.Mc + "Fallback").Elements().Any())
+                one = shape;
             var other = new XElement(one);
             foreach (var copy in one == shape ? [other] : other.Elements().SelectMany(b => b.Elements()).Where(IsObject))
                 frame.Write(copy, SpaceOf(copy));
@@ -220,18 +223,21 @@ public sealed partial class SheetDrawing
     }
 
     /// <summary>
-    /// An anchor that holds an object at a place. That of a control and of a picture of cells, and of a group with one in
-    /// it, stands in an alternative that versions before 2010 leave out: they have such an object from the VML.
+    /// An anchor that holds an object at a place. That of a control, of a group with one in it and of a picture of cells
+    /// stands in an alternative that versions before 2010 leave out: they have such an object from the VML.
     /// </summary>
     static XElement Anchored(XElement[] held, (long X, long Y, long Width, long Height) box, DrawingEdits.Geometry geometry, DrawingPlacement placement)
     {
         var anchor = new XElement(Xdr + "twoCellAnchor", placement switch { DrawingPlacement.Move => new XAttribute("editAs", "oneCell"), DrawingPlacement.Fixed => new XAttribute("editAs", "absolute"), _ => null },
             Corner("from", geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y))), Corner("to", geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height)), held, new XElement(Xdr + "clientData"));
-        return !held.Any(h => h.DescendantsAndSelf().Any(e => e.Name.LocalName is "compatExt" or "cameraTool")) ? anchor
-            : new XElement(MarkupCompatibility.Mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "mc", MarkupCompatibility.Mc.NamespaceName),
-                new XElement(MarkupCompatibility.Mc + "Choice", new XAttribute(XNamespace.Xmlns + "a14", "http://schemas.microsoft.com/office/drawing/2010/main"), new XAttribute("Requires", "a14"), anchor),
-                new XElement(MarkupCompatibility.Mc + "Fallback"));
+        return held.Any(h => Painting.LivePictures.Camera(h) != null || h.DescendantsAndSelf().Any(e => e.Name.LocalName == "compatExt")) ? Newer(anchor) : anchor;
     }
+
+    /// <summary>An alternative that has something for newer versions of Excel, and nothing for those before 2010.</summary>
+    internal static XElement Newer(XElement held) =>
+        new(MarkupCompatibility.Mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "mc", MarkupCompatibility.Mc.NamespaceName),
+            new XElement(MarkupCompatibility.Mc + "Choice", new XAttribute(XNamespace.Xmlns + "a14", Painting.LivePictures.A14.NamespaceName), new XAttribute("Requires", "a14"), held),
+            new XElement(MarkupCompatibility.Mc + "Fallback"));
 
     /// <summary>
     /// Makes a group of objects of a sheet: as large as the boxes they have before they are turned need together, in the
@@ -248,7 +254,8 @@ public sealed partial class SheetDrawing
             var copy = new XElement(one);
             foreach (var shape in IsObject(copy) ? [copy] : copy.Elements().SelectMany(b => b.Elements()).Where(IsObject))
                 frames[i].Write(shape, SpaceOf(shape));
-            members.Add(copy);
+            // In a group it is the picture of cells alone that older versions leave out.
+            members.Add(Painting.LivePictures.Camera(copy) != null ? Newer(copy) : copy);
         }
         var document = sheet.Workbook.Parts.Read(part);
         var root = document.Root!;

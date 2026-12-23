@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using FreeSlate.Html;
+using FreeSlate.Metafiles;
 using FreeSlate.Rendering;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
@@ -35,7 +36,7 @@ sealed class LiveNesting
 /// the objects over it, stretched into the picture's frame, on paper too. Measured in pictures of Excel's window: the
 /// image takes in the line before the first column and row, so that one in the range's own size is a pixel narrower than
 /// the cells; what has no fill is transparent; the gridlines are there where the window of the range's sheet shows them;
-/// letters are stretched with the rest. The file keeps the picture Excel painted last (an EMF), which it shows until a
+/// letters are stretched with the rest; the buttons of filters are in it. The file keeps the picture Excel painted last (an EMF), which it shows until a
 /// cell changes; here the cells are painted at once.
 /// </summary>
 static class LivePictures
@@ -44,7 +45,7 @@ static class LivePictures
     public static readonly XNamespace A14 = "http://schemas.microsoft.com/office/drawing/2010/main";
 
     /// <summary>A range that takes more pixels than this shows the picture the file keeps: whole columns, which nobody could make out.</summary>
-    const int Largest = 20000;
+    public const int Largest = 20000;
 
     /// <summary>What says that a picture shows cells (a14:cameraTool, [MS-ODRAWXML] 2.3.1.1); null for an ordinary one.</summary>
     public static XElement? Camera(XElement picture) => picture.Name.LocalName != "pic" ? null
@@ -61,6 +62,34 @@ static class LivePictures
     /// <param name="keeps">Takes what keeps the pictures the items name.</param>
     public static List<SceneItem>? Draw(Worksheet home, string reference, ObjectFrame frame, (double Left, double Top, double Right, double Bottom) cut, SvgPaint paint, LiveNesting? within, List<object> keeps)
     {
+        if (Cells(home, reference, paint, within, keeps) is not var (items, width, height))
+            return null;
+        var (wide, high) = (width * (1 - cut.Left - cut.Right), height * (1 - cut.Top - cut.Bottom));
+        if (!(wide > 0 && high > 0))
+            return [];
+        const double css = 96 / 72.0, pt = 0.75;
+        var place = Matrix.Translate((frame.X + frame.Width / 2) * css, (frame.Y + frame.Height / 2) * css);
+        if (frame.Turn != 0)
+            place = place.Then(Matrix.Rotate(frame.Turn));
+        place = place.Then(Matrix.Scale(frame.Width * css / wide * (frame.Across ? -1 : 1), frame.Height * css / high * (frame.Down ? -1 : 1)))
+            .Then(Matrix.Translate(-cut.Left * width - wide / 2, -cut.Top * height - high / 2));
+        return [new TransformItem(place, [new ClipItem(cut.Left * width * pt, cut.Top * height * pt, wide * pt, high * pt, items)])];
+    }
+
+    /// <summary>The picture of cells a file keeps for programs that do not draw them, a metafile; null where they cannot be found or are none that are shown.</summary>
+    public static byte[]? Image(Worksheet home, string reference)
+    {
+        var keeps = new List<object>();
+        if (Cells(home, reference, new SvgPaint(), null, keeps) is not var (items, width, height) || width < 1 || height < 1)
+            return null;
+        var image = MetafileWriter.Write(items, width * 0.75, height * 0.75);
+        GC.KeepAlive(keeps);
+        return image;
+    }
+
+    /// <summary>The cells a picture shows as their window does, with the size they take there in pixels, the lines before the first of them included.</summary>
+    static (List<SceneItem> Items, double Width, double Height)? Cells(Worksheet home, string reference, SvgPaint paint, LiveNesting? within, List<object> keeps)
+    {
         if (ControlCells.Find(home, reference) is not var (sheet, range))
             return null;
         var nesting = within ?? new LiveNesting();
@@ -75,25 +104,17 @@ static class LivePictures
             if (rows.At[^1] >= Largest || columns.At[^1] >= Largest)
                 return null;
             if (rows.Lines.Length == 0 || columns.Lines.Length == 0)
-                return [];
-            var items = ScreenPainter.Paint(device, paint, new SheetWindowColors(), rows.Lines, columns.Lines, 1, 1, sheet.View.GridLines, out var cells);
+                return ([], 0, 0);
+            var colors = new SheetWindowColors();
+            var items = ScreenPainter.Paint(device, paint, colors, rows.Lines, columns.Lines, 1, 1, sheet.View.GridLines, out var cells);
+            items.AddRange(WindowPainter.FilterButtons(device, colors, rows, columns));
             items.AddRange(ScreenPainter.Objects(device, paint, rows, columns, out var objects));
             foreach (var kept in (object?[])[cells, objects])
             {
                 if (kept != null)
                     keeps.Add(kept);
             }
-            var (width, height) = ((double)columns.At[^1], (double)rows.At[^1]);
-            var (wide, high) = (width * (1 - cut.Left - cut.Right), height * (1 - cut.Top - cut.Bottom));
-            if (!(wide > 0 && high > 0))
-                return [];
-            const double css = 96 / 72.0, pt = 0.75;
-            var place = Matrix.Translate((frame.X + frame.Width / 2) * css, (frame.Y + frame.Height / 2) * css);
-            if (frame.Turn != 0)
-                place = place.Then(Matrix.Rotate(frame.Turn));
-            place = place.Then(Matrix.Scale(frame.Width * css / wide * (frame.Across ? -1 : 1), frame.Height * css / high * (frame.Down ? -1 : 1)))
-                .Then(Matrix.Translate(-cut.Left * width - wide / 2, -cut.Top * height - high / 2));
-            return [new TransformItem(place, [new ClipItem(cut.Left * width * pt, cut.Top * height * pt, wide * pt, high * pt, items)])];
+            return (items, columns.At[^1], rows.At[^1]);
         }
         finally
         {

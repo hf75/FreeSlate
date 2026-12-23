@@ -31,6 +31,8 @@ sealed class DrawingEdits
     {
         var edits = new DrawingEdits(edit);
         var sheet = edit.Sheet;
+        sheet.Settle();
+        sheet.Moving = true;
         if (sheet.Part == null)
             return edits;
         var package = sheet.Workbook.Package;
@@ -63,8 +65,12 @@ sealed class DrawingEdits
     public void After()
     {
         Kept();
-        if (drawings.Count == 0)
-            return;
+        Drawn();
+        edit.Sheet.Moving = false;
+    }
+
+    void Drawn()
+    {
         var sheet = edit.Sheet;
         Geometry? geometry = null;
         foreach (var (part, document) in drawings)
@@ -214,7 +220,7 @@ sealed class DrawingEdits
         return ((int)Part("col"), Part("colOff"), (int)Part("row"), Part("rowOff"));
     }
 
-    static bool Set(XElement anchor, string name, (int Column, long ColumnOffset, int Row, long RowOffset) value)
+    internal static bool Set(XElement anchor, string name, (int Column, long ColumnOffset, int Row, long RowOffset) value)
     {
         var marker = anchor.Elements().FirstOrDefault(e => e.Name.LocalName == name);
         if (marker == null || Marker(anchor, name) == value)
@@ -252,10 +258,13 @@ sealed class DrawingEdits
                 rowTop.Add(rowTop[^1] + RowPixels(r) * PixelEmus);
         }
 
-        int RowPixels(int r)
+        int RowPixels(int r) => RowPixels(sheet, fitting, r);
+
+        /// <summary>The height of a row in pixels; a hidden one has none.</summary>
+        public static int RowPixels(Worksheet sheet, Fitting fitting, int r)
         {
             if (sheet.Cells.Row(r) is not { } row)
-                return defaultRow;
+                return fitting.Unlisted;
             if ((row.Flags & Cells.RowFlags.Hidden) != 0)
                 return 0;
             return double.IsNaN(row.Height) ? fitting.Row(r) : (int)Math.Round(row.Height * 4 / 3, MidpointRounding.AwayFromZero);
@@ -263,8 +272,13 @@ sealed class DrawingEdits
 
         long Top(int row) => row < rowTop.Count ? rowTop[row] : rowTop[^1] + (long)(row - rowTop.Count + 1) * defaultRow * PixelEmus;
 
-        public (long X, long Y) Place((int Column, long ColumnOffset, int Row, long RowOffset) marker) =>
-            (columnLeft[Math.Clamp(marker.Column, 0, Grid.Columns)] + marker.ColumnOffset, Top(Math.Clamp(marker.Row, 0, Grid.Rows)) + marker.RowOffset);
+        /// <summary>Where a corner lies: as far into its cell as its offset says, or as the cell reaches where that is smaller now (measured).</summary>
+        public (long X, long Y) Place((int Column, long ColumnOffset, int Row, long RowOffset) marker)
+        {
+            var (column, row) = (Math.Clamp(marker.Column, 0, Grid.Columns), Math.Clamp(marker.Row, 0, Grid.Rows));
+            var (left, top) = (columnLeft[column], Top(row));
+            return (column == Grid.Columns ? left : Math.Min(left + marker.ColumnOffset, columnLeft[column + 1]), row == Grid.Rows ? top : Math.Min(top + marker.RowOffset, Top(row + 1)));
+        }
 
         public (int Column, long ColumnOffset, int Row, long RowOffset) Marker(long x, long y)
         {

@@ -94,11 +94,12 @@ static class DrawingMarkup
     };
 
     /// <summary>A picture's part in a package, one the package has already where its bytes are the same, named by a relationship of a drawing: the relationship's id.</summary>
-    public static string AddPicture(OpcPackage package, string drawing, byte[] data)
+    /// <param name="own">Whether the picture gets a part of its own even so.</param>
+    public static string AddPicture(OpcPackage package, string drawing, byte[] data, bool own = false)
     {
         var (extension, type) = PictureType(data) ?? throw new ArgumentException("The bytes are no picture a workbook takes: PNG, JPEG, GIF, BMP, TIFF, EMF or WMF.", nameof(data));
         const string Kind = OfficeRelationships + "/image";
-        var part = package.PartNames.FirstOrDefault(n => n.StartsWith("/xl/media/", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(n).Equals(extension, StringComparison.OrdinalIgnoreCase) && package.ReadBytes(n).AsSpan().SequenceEqual(data));
+        var part = own ? null : package.PartNames.FirstOrDefault(n => n.StartsWith("/xl/media/", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(n).Equals(extension, StringComparison.OrdinalIgnoreCase) && package.ReadBytes(n).AsSpan().SequenceEqual(data));
         if (part == null)
         {
             part = SheetParts.Free(package, "/xl/media/image", extension);

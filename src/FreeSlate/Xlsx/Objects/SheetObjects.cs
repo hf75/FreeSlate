@@ -77,6 +77,12 @@ sealed class SheetObjects
         }
         if (sheet.DrawingPart is { } part && sheet.Workbook.Parts.Read(part).Root is { } drawn)
         {
+            // A picture of cells is one of the drawing, which has it all: the VML's is a copy for older versions.
+            if (made.Values.Any(k => k.Kind == KeptKind.Picture))
+            {
+                foreach (var camera in drawn.Descendants(Painting.LivePictures.A14 + "cameraTool"))
+                    made.Remove(Number((string?)camera.Attribute("spid")));
+            }
             foreach (var anchor in DrawingAnchors.Of(drawn))
             {
                 if (Stands(anchor) is var spid and > 0 && made.TryGetValue(spid, out var kept) && kept.Drawn == null)
@@ -166,12 +172,13 @@ sealed class SheetObjects
     /// <summary>The same of the shape itself, as one stands in a group.</summary>
     public static int StandsFor(XElement shape)
     {
-        if (shape.Name.LocalName is not ("sp" or "pic") || shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr") is not { } named
-            || (string?)named.Descendants().FirstOrDefault(e => e.Name.LocalName == "compatExt")?.Attribute("spid") is not { } spid)
-            return 0;
-        var at = spid.LastIndexOf('s');
-        return at >= 0 && int.TryParse(spid.AsSpan(at + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0;
+        return shape.Name.LocalName is "sp" or "pic" && shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr") is { } named
+            ? Number((string?)named.Descendants().FirstOrDefault(e => e.Name.LocalName == "compatExt")?.Attribute("spid")) : 0;
     }
+
+    /// <summary>The number in the id of a VML shape (_x0000_s1025); 0 for none.</summary>
+    public static int Number(string? spid) =>
+        spid?.LastIndexOf('s') is >= 0 and var at && int.TryParse(spid.AsSpan(at + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0;
 
     // ---------------------------------------------------------------- the lists in the sheet's markup
 

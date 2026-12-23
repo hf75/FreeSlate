@@ -1,24 +1,27 @@
 namespace FreeSlate.Xlsx.Objects;
 
 /// <summary>
-/// The size a new form control gets, as Excel 16 makes those of Shapes.AddFormControl (measured with 25 sizes of each
-/// kind and 7 places between pixels).
+/// The place and size a form control gets, as Excel 16 gives them (measured with 25 sizes of each kind, and with 43 places
+/// and 57 sizes between pixels on a button and on a check box): Shapes.AddFormControl takes whole points, halves to the
+/// even one (10.5 is 10, 31.5 is 32), and each edge lies on the pixel its place falls into. A control 10.6 points from the
+/// edge and 40 high reaches from the 14th pixel to the 68th.
 /// </summary>
 static class ControlSizes
 {
     const long Pixel = 9525;
 
-    /// <summary>
-    /// The pixel an edge lies on: that before it, and where it lies less than a quarter of a pixel behind one the pixel
-    /// before that (an edge at 10.5 points, 14 pixels, lies on the 13th).
-    /// </summary>
-    static long Edge(long emu) => Math.Max(0, (long)Math.Floor(emu / (double)Pixel - 0.25));
+    /// <summary>The pixel an edge falls into.</summary>
+    static long Edge(long emu) => Math.Max(0, emu / Pixel);
+
+    /// <summary>A length in whole points.</summary>
+    static long Points(long emu) => (long)Math.Round(emu / 12700.0, MidpointRounding.ToEven) * 12700;
 
     /// <summary>The box of a new control for the one asked for, in EMU.</summary>
     public static (long X, long Y, long Width, long Height) Of(ControlKind kind, (long X, long Y, long Width, long Height) box)
     {
-        var (x, y) = (Edge(box.X), Edge(box.Y));
-        var (width, height) = (Math.Max(0, Edge(box.X + box.Width) - x), Math.Max(0, Edge(box.Y + box.Height) - y));
+        var (left, top) = (Points(box.X), Points(box.Y));
+        var (x, y) = (Edge(left), Edge(top));
+        var (width, height) = (Math.Max(0, Edge(left + Points(box.Width)) - x), Math.Max(0, Edge(top + Points(box.Height)) - y));
         switch (kind)
         {
             case ControlKind.CheckBox or ControlKind.OptionButton or ControlKind.GroupBox:
@@ -40,9 +43,18 @@ static class ControlSizes
     /// <summary>How many entries a list box shows that is so many pixels high.</summary>
     public static int Lines(double height) => Math.Max(1, (int)((height - 2) / Entry));
 
-    /// <summary>The box of a control that is given another size: the least one of its kind, a list box as high as whole entries.</summary>
-    public static (long X, long Y, long Width, long Height) Sized(ControlKind kind, (long X, long Y, long Width, long Height) box)
+    /// <summary>
+    /// The box of a control that is given another place or size. A place is taken as it is; with another size both edges
+    /// come to lie on the pixels they fall into (one at 100.1 points made 30.4 wide lies at 99.75 and is 30.75 wide). A
+    /// control has at least the size of its kind, and a list box is as high as whole entries.
+    /// </summary>
+    public static (long X, long Y, long Width, long Height) Sized(ControlKind kind, (long X, long Y, long Width, long Height) box, (long X, long Y, long Width, long Height) before)
     {
+        static (long, long) Edges(long at, long size) => (Edge(at) * Pixel, (Edge(at + size) - Edge(at)) * Pixel);
+        if (box.Width != before.Width)
+            (box.X, box.Width) = Edges(box.X, box.Width);
+        if (box.Height != before.Height)
+            (box.Y, box.Height) = Edges(box.Y, box.Height);
         var (least, low) = kind switch
         {
             ControlKind.CheckBox or ControlKind.OptionButton => (32, 23), ControlKind.GroupBox => (32, 26), ControlKind.DropDown => (34, 21), ControlKind.ListBox => (34, 30), _ => (0, 0),
