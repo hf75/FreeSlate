@@ -192,7 +192,7 @@ sealed class SheetDrawings
         if (renderer is { } made && ReferenceEquals(made.Paint, paint))
             return made.Renderer;
         var package = book.Package;
-        presentation = new PresentationContext(package) { Word = true };
+        presentation = new PresentationContext(package) { Word = true, Excel = true, Culture = Language(book.Culture) };
         live.Clear();
         var workbookPart = package.FirstRelationship("/", "officeDocument")?.Target;
         var theme = workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink && package.Exists(themeLink.Target)
@@ -207,6 +207,20 @@ sealed class SheetDrawings
         var drawn = new SlideRenderer(new SlideContext(presentation, part, theme, colors), paint);
         renderer = (paint, drawn);
         return drawn;
+    }
+
+    /// <summary>The language of the words Excel puts into charts and of their numbers: the workbook's, as in its cells.</summary>
+    static CultureInfo Language(Culture culture)
+    {
+        try
+        {
+            return CultureInfo.GetCultureInfo(culture.Name);
+        }
+        catch (CultureNotFoundException)
+        {
+            // A runtime without language data.
+            return CultureInfo.CurrentCulture;
+        }
     }
 
     /// <summary>Gives the charts of an object the values of their cells (see ChartValues), each chart part once.</summary>

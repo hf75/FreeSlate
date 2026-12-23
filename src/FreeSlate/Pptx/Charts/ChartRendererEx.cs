@@ -103,6 +103,8 @@ public sealed partial class ChartRenderer
     /// </summary>
     Box ExOuterPlot(TitleLayout? title, LegendLayout? legend)
     {
+        if (Excel)
+            return ExcelOuterPlot(title, legend);
         double top = ExMargin, bottom = height - ExMargin, left = ExMargin, right = width - ExMargin;
         // Pareto charts, with their percentages on a second axis, keep 7.5 pt more on both sides (measured).
         if (ex?.VisibleSeries.Any(s => s.Layout == "paretoLine") == true)
@@ -258,6 +260,8 @@ public sealed partial class ChartRenderer
     /// </summary>
     string ExAxisLabels(AxisLayout layout, Box plot)
     {
+        if (Excel)
+            return ExcelAxisLabels(layout, plot);
         var svg = new StringBuilder();
         var style = layout.Style;
         var lineHeight = LineHeight(style);
@@ -313,7 +317,7 @@ public sealed partial class ChartRenderer
         // A row's height and the rows' pitch; Word's rows stand apart, PowerPoint's run on.
         var row = word ? Math.Max(lineHeight, WordExRow) : lineHeight + ExLegendRowExtra;
         var pitch = word ? row + WordExRowGap : row;
-        var gap = word ? WordExEntryGap : ExEntryGap * s;
+        var gap = Excel ? ExcelEntryGap : word ? WordExEntryGap : ExEntryGap * s;
         var widths = entries.Select(e => (word ? WordExKey + WordExKeyGap : (ExKey + ExKeyGap) * s) + Width(e.Text, style)).ToList();
         var position = ChartModel.Val(element, "legendPos") ?? "r";
         var align = (string?)ex?.Legend?.Attribute("align") ?? "ctr";
@@ -338,6 +342,8 @@ public sealed partial class ChartRenderer
             var columnWidth = 0.0;
             if (rowWidth > width * ExLegendShare && entries.Count > 1)
             {
+                if (Excel)
+                    gap = ExcelColumnGap;
                 columnWidth = widths.Max() + gap;
                 var fit = Math.Max(1, (int)Math.Floor((width * ExLegendShare + gap) / columnWidth));
                 var rowCount = (int)Math.Ceiling(entries.Count / (double)fit);
@@ -368,7 +374,7 @@ public sealed partial class ChartRenderer
             for (var i = 0; i < entries.Count; i++)
                 layout.Placed.Add((entries[i], 0, word ? pitch * i + row / 2 : pitch * (i + 0.5)));
             var areaTop = word ? titleLine : titleLine - ExLegendRowExtra / 2;
-            var x = position == "l" ? margin : width - margin - w;
+            var x = position == "l" ? margin + (Excel ? ExcelLeftKeys : 0) : width - margin - w;
             var ly = align switch
             {
                 "min" => areaTop,
@@ -397,7 +403,10 @@ public sealed partial class ChartRenderer
         var lineTop = rowCenter - LineHeight(style) / 2;
         var word = slide.Presentation.Word;
         var key = word ? WordExKey : ExKey * s;
-        var outline = entry.Outline is { Visible: true } o ? o with { WidthEmu = Math.Min(o.WidthEmu, 19050) } : null;
+        var outline = entry.Outline is { Visible: true } o ? o with { WidthEmu = Math.Min(o.WidthEmu, 19050) }
+            : Excel && ex!.Layout == "boxWhisker" ? ExcelBoxLine(entry.MarkerIndex)
+            // The keys of branches have the line of their parts.
+            : Excel && ex!.Layout is "treemap" or "sunburst" ? ExExplicitOutline(ex.VisibleSeries.First().Element.Element(Cx + "spPr")) ?? BranchLine : null;
         return Rect(new Box(left, word ? rowCenter - key / 2 : lineTop + 0.66 * s - key / 2, key, key), entry.Fill, outline, snap: false)
                + text.Label(entry.Text, style, left + (word ? WordExKey + WordExKeyGap : (ExKey + ExKeyGap) * s), lineTop + Ascent(style));
     }
@@ -644,6 +653,8 @@ public sealed partial class ChartRenderer
         {
             var rich = title.Element(Cx + "tx")?.Element(Cx + "rich");
             var text = title.Element(Cx + "tx")?.Element(Cx + "txData")?.Element(Cx + "v")?.Value;
+            if (Excel)
+                (rich, text) = (null, ExcelWords(title, culture.TwoLetterISOLanguageName == "de" ? "Achsentitel" : "Axis Title"));
             content.Add(C("title",
                 rich != null ? C("tx", new XElement(Ns.C + "rich", rich.Elements()))
                 : text != null ? C("tx", C("rich", new XElement(Ns.A + "bodyPr"), new XElement(Ns.A + "p", new XElement(Ns.A + "r", new XElement(Ns.A + "t", text)))))
@@ -739,7 +750,7 @@ public sealed partial class ChartRenderer
                     FrameFunnel(chart, primary, data, plotArea);
                     break;
                 case "clusteredColumn":
-                    FrameHistogram(chart, visible, plotArea, german);
+                    FrameHistogram(chart, visible, plotArea, deletedEntries, german);
                     break;
                 case "boxWhisker":
                     FrameBoxWhisker(chart, visible, plotArea, deletedEntries);
@@ -770,6 +781,8 @@ public sealed partial class ChartRenderer
             // Without text of its own the title reads "Chart Title" in Office's language.
             var text = title.Element(Cx + "tx")?.Element(Cx + "txData")?.Element(Cx + "v")?.Value;
             var rich = title.Element(Cx + "tx")?.Element(Cx + "rich");
+            if (Excel)
+                (rich, text) = (null, ExcelWords(title, german ? "Diagrammtitel" : "Chart Title"));
             classic.Add(C("title",
                 rich != null ? C("tx", new XElement(Ns.C + "rich", rich.Elements()))
                 : C("tx", C("rich", new XElement(Ns.A + "bodyPr"), new XElement(Ns.A + "p", new XElement(Ns.A + "r",
@@ -852,7 +865,8 @@ public sealed partial class ChartRenderer
             Series(4, "", categories, high, data.Format, Invisible(), C("marker", V("symbol", "none"))),
             V("marker", 0), V("axId", 1), V("axId", 2)));
         deletedEntries.AddRange([3, 4]);
-        plotArea.Add(Axis("catAx", 1, 2, "b", catAxis));
+        // Excel's names stand on a line at the plot's foot, also where bars go below zero, which has no line of its own.
+        plotArea.Add(Axis("catAx", 1, 2, "b", catAxis, crosses: Excel ? "min" : "autoZero"));
         plotArea.Add(Axis("valAx", 2, 1, "l", valAxis));
 
         exAxisPlot = (axes, plot) =>
@@ -862,6 +876,7 @@ public sealed partial class ChartRenderer
             var group = model.Groups.First(gr => gr.IsBar);
             var unit = DisplayUnit(value.Axis);
             var svg = new StringBuilder();
+            var over = new StringBuilder();
             var slotWidth = Math.Abs(category.Boundary(1) - category.Boundary(0));
             var barWidth = slotWidth / (1 + gap);
             var labels = series.Element.Element(Cx + "dataLabels");
@@ -890,6 +905,11 @@ public sealed partial class ChartRenderer
                 if (values.ElementAtOrDefault(index) is { } raw
                     && ResolveExDataLabel(labels, index, series.Name, categories[index], raw, data.Format, "outEnd", defaultShowValue: true, defaultShowCategory: false, displayUnit: unit) is { } dl)
                 {
+                    if (Excel)
+                    {
+                        over.Append(ExcelBarLabel(dl, box, to <= from, fill, plot));
+                        continue;
+                    }
                     var (w, h) = (Width(dl.Text, dl.Style), LineHeight(dl.Style));
                     var inside = dl.Pos is "ctr" or "inEnd" or "inBase";
                     var dlStyle = inside ? Contrasting(dl.Style, fill) : dl.Style;
@@ -906,7 +926,7 @@ public sealed partial class ChartRenderer
                     svg.Append(DrawExDataLabel(dl.Text, dlStyle, dl.SpPr, center - w / 2, y, baseline));
                 }
             }
-            return svg.ToString();
+            return svg.Append(over).ToString();
         };
     }
 
@@ -937,13 +957,14 @@ public sealed partial class ChartRenderer
             var category = axes.First(a => !a.Axis.IsValue);
             var group = model.Groups.First(gr => gr.IsBar);
             var svg = new StringBuilder();
-            var largest = values.Where(v => v != null).Select(v => Math.Abs(v!.Value)).DefaultIfEmpty(0).Max();
+            // Excel draws no bars for numbers of zero and less.
+            var largest = values.Where(v => v != null).Select(v => Excel ? v!.Value : Math.Abs(v!.Value)).DefaultIfEmpty(0).Max();
             var slot = Math.Abs(category.Boundary(1) - category.Boundary(0));
             var thickness = slot / (1 + gap);
             var labels = series.Element.Element(Cx + "dataLabels");
             var labelPos = (string?)labels?.Attribute("pos") ?? "ctr";
             var maxBarWidth = plot.W;
-            if (labels != null && labelPos is "outEnd" or "r" or "l")
+            if (!Excel && (labels != null && labelPos is "outEnd" or "r" or "l"))
             {
                 var maxOutW = 0.0;
                 for (var i = 0; i < n; i++)
@@ -958,7 +979,7 @@ public sealed partial class ChartRenderer
             var middle = plot.X + plot.W / 2;
             for (var i = 0; i < n; i++)
             {
-                if (values.ElementAtOrDefault(i) is not { } v || largest <= 0)
+                if (values.ElementAtOrDefault(i) is not { } v || largest <= 0 || Excel && v <= 0)
                     continue;
                 var length = Math.Abs(v) / largest * maxBarWidth;
                 var center = category.Center(i);
@@ -970,7 +991,15 @@ public sealed partial class ChartRenderer
                 {
                     var labelWidth = Width(dl.Text, dl.Style);
                     var h = LineHeight(dl.Style);
-                    if (dl.Pos is "outEnd" or "r")
+                    if (Excel)
+                    {
+                        // In the bar's middle wherever they are said to stand; those outside its end are shown, too, where
+                        // they do not fit into it.
+                        var fits = labelWidth <= length && h <= thickness;
+                        if (fits || dl.Pos == "outEnd")
+                            svg.Append(DrawExDataLabel(dl.Text, fits ? ExcelOn(dl.Style, fill) : dl.Style, dl.SpPr, middle - labelWidth / 2, center - h / 2));
+                    }
+                    else if (dl.Pos is "outEnd" or "r")
                     {
                         var x = Math.Min(plot.Right - labelWidth, leftX + length + 4);
                         svg.Append(DrawExDataLabel(dl.Text, dl.Style, dl.SpPr, x, center - h / 2, ExCenteredBaseline(dl.Style, center)));
@@ -1002,7 +1031,7 @@ public sealed partial class ChartRenderer
     /// smallest value (or the underflow bin's limit) up, closed on the right (intervalClosed r) or left; their
     /// labels read [a, b], (a, b] or ≤ a and &gt; b for the underflow and overflow bins.
     /// </summary>
-    void FrameHistogram(ChartExModel chart, List<ExSeries> visible, XElement plotArea, bool german)
+    void FrameHistogram(ChartExModel chart, List<ExSeries> visible, XElement plotArea, List<int> deletedEntries, bool german)
     {
         var series = visible.First(s => s.Layout == "clusteredColumn");
         var data = chart.Data.TryGetValue(series.DataId, out var d) ? d : new ExData();
@@ -1012,7 +1041,10 @@ public sealed partial class ChartRenderer
         List<double?> counts;
         var format = data.Format;
         if (binning != null)
+        {
             (categories, counts) = Bins(data.Values.Where(v => v != null).Select(v => v!.Value).ToList(), binning, format);
+            excelCounts = counts.DefaultIfEmpty(0).Max();
+        }
         else if (aggregation || data.Levels.Count > 0)
         {
             // Categories with their values summed (aggregation) or as they are.
@@ -1057,13 +1089,17 @@ public sealed partial class ChartRenderer
                 return mappedIdx >= 0 ? C("dPt", V("idx", mappedIdx), new XElement(Ns.C + "spPr", p.Element(Cx + "spPr")!.Elements())) : null;
             })
             .Where(e => e != null).ToArray();
+        // Excel's columns have no line of their own, PowerPoint's one in the ground's color.
         var barSpPr = series.Element.Element(Cx + "spPr") is { } sp
             ? new XElement(Ns.C + "spPr", sp.Elements())
+            : Excel ? new XElement(Ns.C + "spPr", new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill")))
             : new XElement(Ns.C + "spPr", new XElement(Ns.A + "ln", new XAttribute("w", 9525),
                 new XElement(Ns.A + "solidFill", new XElement(Ns.A + "schemeClr", new XAttribute("val", "bg1")))));
         var barExtras = new List<object?> { barSpPr };
         barExtras.AddRange(dataPoints);
-        if (dLbls != null)
+        if (Excel)
+            exAxisPlot = (axes, plot) => ExcelColumnLabels(series, axes, plot, categories, counts, orderMap, gap, binning != null ? "General" : format, binning != null);
+        else if (dLbls != null)
             barExtras.Add(dLbls);
         plotArea.Add(C("barChart", V("barDir", "col"), V("grouping", "clustered"), V("varyColors", 0),
             Series(0, series.Name ?? (german ? "Reihe 1" : "Series 1"), categories, counts, binning != null ? "General" : format, barExtras.ToArray()),
@@ -1072,6 +1108,9 @@ public sealed partial class ChartRenderer
         plotArea.Add(Axis("valAx", 2, 1, "l", valAxis));
         if (pareto != null)
         {
+            // Excel's legend leaves out what has no name, which the line has none of.
+            if (Excel && string.IsNullOrEmpty(pareto.Name))
+                deletedEntries.Add(1);
             var total = counts.Sum(c => Math.Abs(c ?? 0));
             var running = 0.0;
             var shares = counts.Select(c => (double?)((running += Math.Abs(c ?? 0)) / (total == 0 ? 1 : total))).ToList();
@@ -1131,11 +1170,14 @@ public sealed partial class ChartRenderer
             width = Math.Max(1, max - min);
         var binCount = Math.Max(1, (int)Math.Ceiling((max - min) / width - 1e-9));
         string F(double v) => NumberFormat.Format(v, format, culture);
+        // Excel puts a blank after the sign of the open bins, and ends the last one before an overflow bin at its limit
+        // ("[42, 50)" of bins 10 wide, "≥ 50").
+        var blank = Excel ? " " : "";
         var labels = new List<string>();
         var counts = new List<double?>();
         if (underflow != null)
         {
-            labels.Add((closedRight ? "≤" : "<") + F(underflow.Value));
+            labels.Add((closedRight ? "≤" : "<") + blank + F(underflow.Value));
             counts.Add(values.Count(v => closedRight ? v <= underflow : v < underflow));
         }
         for (var b = 0; b < binCount; b++)
@@ -1143,6 +1185,8 @@ public sealed partial class ChartRenderer
             var (lo, hi) = (AxisScale.Clean(min + b * width), AxisScale.Clean(min + (b + 1) * width));
             var first = b == 0 && underflow == null;
             var last = b == binCount - 1 && overflow == null;
+            if (Excel && overflow is { } limit)
+                hi = Math.Min(hi, limit);
             var open = closedRight ? (first ? "[" : "(") : "[";
             var close = closedRight ? "]" : (last ? "]" : ")");
             labels.Add($"{open}{F(lo)}, {F(hi)}{close}");
@@ -1152,7 +1196,7 @@ public sealed partial class ChartRenderer
         }
         if (overflow != null)
         {
-            labels.Add((closedRight ? ">" : "≥") + F(overflow.Value));
+            labels.Add((closedRight ? ">" : "≥") + blank + F(overflow.Value));
             counts.Add(values.Count(v => closedRight ? v > overflow : v >= overflow));
         }
         return (labels, counts);
@@ -1176,19 +1220,21 @@ public sealed partial class ChartRenderer
         if (boxSeries.Count == 0)
             boxSeries = visible;
         var names = new List<string>();
+        // Numbers without names are one box in Excel, called 1.
+        string NameOf(ExData d, int i) => Excel && d.Levels.Count == 0 ? "1" : d.Category(i);
         foreach (var s in boxSeries)
         {
             if (!chart.Data.TryGetValue(s.DataId, out var d))
                 continue;
             for (var i = 0; i < d.Count; i++)
             {
-                var name = d.Category(i);
+                var name = NameOf(d, i);
                 if (!names.Contains(name))
                     names.Add(name);
             }
         }
         var groups = boxSeries.Select(s => chart.Data.TryGetValue(s.DataId, out var d)
-            ? names.Select(name => Enumerable.Range(0, d.Count).Where(i => d.Category(i) == name && d.Values.ElementAtOrDefault(i) != null)
+            ? names.Select(name => Enumerable.Range(0, d.Count).Where(i => NameOf(d, i) == name && d.Values.ElementAtOrDefault(i) != null)
                 .Select(i => d.Values[i]!.Value).OrderBy(v => v).ToList()).ToList()
             : names.Select(_ => new List<double>()).ToList()).ToList();
         var empty = Enumerable.Repeat<double?>(null, names.Count).ToList();
@@ -1257,6 +1303,7 @@ public sealed partial class ChartRenderer
                 var defaultDark = new RgbColor(seriesColor.R * 0.8, seriesColor.G * 0.8, seriesColor.B * 0.8, seriesColor.A);
                 var seriesLine = ExExplicitOutline(exSeries.Element.Element(Cx + "spPr")) is { Visible: true } customLn
                     ? customLn
+                    : Excel ? ExcelBoxLine(k)
                     : new Outline(9525, new SolidFill(defaultDark), "solid", "flat", "miter", 8, "sng");
                 var labels = exSeries.Element.Element(Cx + "dataLabels");
                 var seriesFormat = chart.Data.TryGetValue(exSeries.DataId, out var sd) ? sd.Format : format;
@@ -1272,7 +1319,7 @@ public sealed partial class ChartRenderer
                     var ptColor = Fill.MainColor(fill) ?? seriesColor;
                     var line = ExExplicitOutline(exSeries.DataPoint(i)?.Element(Cx + "spPr")) is { Visible: true } ptLn
                         ? ptLn
-                        : ReferenceEquals(fill, seriesFill) ? seriesLine
+                        : Excel || ReferenceEquals(fill, seriesFill) ? seriesLine
                         : new Outline(9525, new SolidFill(new RgbColor(ptColor.R * 0.8, ptColor.G * 0.8, ptColor.B * 0.8, ptColor.A)), "solid", "flat", "miter", 8, "sng");
                     var start = Math.Min(category.Boundary(i), category.Boundary(i + 1));
                     var left = start + (Math.Abs(category.Boundary(i + 1) - category.Boundary(i)) - share) / 2 - line.WidthEmu / 12700 / 2 + 1.105 * boxWidth * k;
@@ -1301,10 +1348,14 @@ public sealed partial class ChartRenderer
                     }
                     if (Shown("nonoutliers", false))
                     {
-                        foreach (var o in box.Inside)
+                        foreach (var o in Excel ? box.Inside.Where(v => v != box.LowWhisker && v != box.HighWhisker) : [])
+                            svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2)}\"{paint.Fill(fill, 0, 0, defs)}{paint.Stroke(line, 0, 0, defs)}/>");
+                        foreach (var o in Excel ? [] : box.Inside)
                             svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2 + 0.5)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
                     }
-                    if (labels != null && ResolveExDataLabel(labels, i, exSeries.Name, names[i], box.Median, seriesFormat, "r", defaultShowValue: true, defaultShowCategory: false, displayUnit: unit) is { } dl)
+                    if (Excel)
+                        labelSvg.Append(ExcelBoxLabels(exSeries, i, names[i], box, Shown("meanMarker", true), Shown("outliers", true), Shown("nonoutliers", false), seriesFormat, value, plot, center, boxWidth / 2, capHalf));
+                    else if (labels != null && ResolveExDataLabel(labels, i, exSeries.Name, names[i], box.Median, seriesFormat, "r", defaultShowValue: true, defaultShowCategory: false, displayUnit: unit) is { } dl)
                     {
                         // Statistical data labels beside the box: High Whisker, Q3, Median, Mean (if shown), Q1, Low Whisker,
                         // and Outliers (if shown), deduplicated and nudged vertically to prevent overlap.
@@ -1372,6 +1423,9 @@ public sealed partial class ChartRenderer
         public int Depth { get; init; }
         public int Point { get; set; } = -1;
         public double Size { get; set; }
+
+        /// <summary>What a branch with others below it has itself (see ExcelHierarchy).</summary>
+        public double Own { get; set; }
         public int Branch { get; set; }
         public List<HierarchyNode> Children { get; } = [];
     }
@@ -1412,8 +1466,9 @@ public sealed partial class ChartRenderer
     /// <summary>A treemap or sunburst: no axes, a legend of the top-level branches (pie-style entries), the plot drawn here.</summary>
     void FrameHierarchy(ChartExModel chart, ExSeries series, ExData data, XElement plotArea)
     {
-        var root = Hierarchy(data);
-        var branches = root.Children.Select(c => c.Name).ToList();
+        var root = Excel ? ExcelHierarchy(data, chart.Layout == "sunburst") : Hierarchy(data);
+        // Where nothing has a name, Excel's legend says "Verzweigung1" and so on; the English word is not measured.
+        var branches = root.Children.Select(c => Excel && data.Levels.Count == 0 ? (culture.TwoLetterISOLanguageName == "de" ? "Verzweigung" : "Branch") + c.Name : c.Name).ToList();
         plotArea.Add(C("pieChart", V("varyColors", 1),
             Series(0, series.Name ?? "", branches, branches.Select(_ => (double?)1).ToList(), "General"),
             V("firstSliceAng", 0)));
@@ -1441,7 +1496,7 @@ public sealed partial class ChartRenderer
             }
             var defaultBorder = chartStyle?.Element(Ns.Cs + "dataPoint")?.Element(Ns.Cs + "spPr")?.Element(Ns.A + "ln") is { } styleLine
                 ? OutlineReader.Merge([(ResolvePlaceholder(styleLine), colors)])
-                : new Outline(19050, new SolidFill(RgbColor.White), "solid", "flat", "miter", 8, "sng");
+                : BranchLine;
             Outline NodeBorder(HierarchyNode node) =>
                 (node.Point >= 0 ? ExExplicitOutline(series.DataPoint(node.Point)?.Element(Cx + "spPr")) : null)
                 ?? ExExplicitOutline(series.Element.Element(Cx + "spPr"))
@@ -1460,6 +1515,15 @@ public sealed partial class ChartRenderer
                     return Style(new XElement(Ns.C + "txPr", ptTx.Elements()), "dataLabel");
                 return labelStyle;
             }
+            if (Excel)
+            {
+                // A branch says the series and its name as its cells do, but no value, in a sunburst only one of its own.
+                string? Text(HierarchyNode node) => ResolveExDataLabel(labels, node.Children.Count == 0 || sunburst ? node.Point : -1, series.Name, node.Name,
+                    node.Children.Count == 0 || sunburst && node.Point >= 0 ? node.Own : null, data.Format, "ctr", defaultShowValue: false, defaultShowCategory: true)?.Text;
+                return sunburst
+                    ? ExcelSunburst(root, plot, NodeFill, NodeBorder, Text, NodeLabelStyle)
+                    : ExcelTreemap(root, plot, NodeFill, NodeBorder, Text, NodeLabelStyle, labelStyle, ExcelCuts(labels?.Element(Cx + "txPr")), (string?)series.LayoutProperties?.Element(Cx + "parentLabelLayout")?.Attribute("val") ?? "overlapping");
+            }
             var showParentNames = labels != null && (string?)labels.Element(Cx + "visibility")?.Attribute("categoryName") is not ("0" or "false");
             return sunburst
                 ? Sunburst(root, plot, NodeFill, NodeBorder, LeafLabel, showParentNames, NodeLabelStyle, labelStyle)
@@ -1467,6 +1531,9 @@ public sealed partial class ChartRenderer
                     (string?)series.LayoutProperties?.Element(Cx + "parentLabelLayout")?.Attribute("val") ?? "overlapping");
         };
     }
+
+    /// <summary>The line of the parts of treemaps and sunbursts where no style says another.</summary>
+    static readonly Outline BranchLine = new(19050, new SolidFill(RgbColor.White), "solid", "flat", "miter", 8, "sng");
 
     /// <summary>The style part's placeholder color (phClr) as white: the outlines of treemaps and sunbursts.</summary>
     static XElement ResolvePlaceholder(XElement line)

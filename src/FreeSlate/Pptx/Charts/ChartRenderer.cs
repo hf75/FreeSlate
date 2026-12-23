@@ -371,6 +371,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var def = p?.Element(Ns.A + "pPr")?.Element(Ns.A + "defRPr");
         if (ex == null)
             return def;
+        if (Excel)
+            return ExcelLetters(txPr);
         // Office 2016 chart elements often put explicit text formatting (size, font, fill) on a:endParaRPr beside an
         // empty a:defRPr (measured: libreoffice/chart2/funnel-pp1 legend at 11.97 pt Calibri).
         if (def is { HasAttributes: false, HasElements: false } or null)
@@ -401,18 +403,24 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// </summary>
     List<XElement?> Layers(XElement? own, string styleElement, XElement defaults)
     {
+        // Excel's take none of the chart's, and no title is bold by itself.
+        if (Excel)
+            return [own, StyleLayer(styleElement), new XElement(defaults.Name, defaults.Attribute("sz"))];
         var chart = DefRPr(model.ChartSpace.Element(Ns.C + "txPr"));
         return ex != null ? [own, StyleLayer(styleElement), chart, defaults] : [own, chart, defaults];
     }
 
     /// <summary>Text style of a chart element: its own txPr, the chart's txPr, the style part, then 10 pt defaults.</summary>
-    TextStyle Style(XElement? txPr, string styleElement, double defaultSize = 10) =>
-        text.ChartStyle(Layers(DefRPr(txPr), styleElement, legacy != null
+    TextStyle Style(XElement? txPr, string styleElement, double defaultSize = 10)
+    {
+        var style = text.ChartStyle(Layers(DefRPr(txPr), styleElement, legacy != null
             ? LegacyText(styleElement, defaultSize)
             : new XElement(Ns.A + "defRPr", new XAttribute("sz", (int)(defaultSize * 100)))));
+        // Excel measures the texts of the newer kinds by the font's own advances.
+        return Excel ? style with { Unrounded = true } : style;
+    }
 
-    static double Width(string value, TextStyle style) =>
-        style.Font.Data.LayoutWidth(value, style.Size, style.Kerning, style.LetterSpacing);
+    static double Width(string value, TextStyle style) => style.Width(value, style.Kerning);
 
     static double LineHeight(TextStyle style) => (style.Font.Data.Ascent + style.Font.Data.Descent) * style.Size;
 
@@ -711,7 +719,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var lineHeight = LineHeight(style);
         var w = block.Width + 2 * TitlePaddingX;
         var h = Math.Max(1, layout.Lines.Count) * lineHeight + 2 * TitlePaddingY;
-        var box = new Box((width - w) / 2, ex != null ? ExTitleTop - TitlePaddingY : EdgeGap, w, h);
+        var exTop = (Excel ? ExcelTitleTop : ExTitleTop) - TitlePaddingY;
+        var box = new Box((width - w) / 2, ex != null ? exTop : EdgeGap, w, h);
         if (ex?.Title is { } exTitle)
         {
             var titlePos = (string?)exTitle.Attribute("pos") ?? "t";
@@ -732,11 +741,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 "b" => height - ExMargin - h,
                 "l" or "r" => titleAlign switch
                 {
-                    "min" => ExTitleTop - TitlePaddingY,
+                    "min" => exTop,
                     "max" => height - ExMargin - h,
                     _ => (height - h) / 2,
                 },
-                _ => ExTitleTop - TitlePaddingY,
+                _ => exTop,
             };
             if (exTitle.Element(ChartExModel.Cx + "offset") is { } off)
             {
@@ -1866,6 +1875,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // plot stand where they stand without the title).
         var table = BuildDataTable(groups, axes);
         var titles = new List<(AxisLayout Axis, AxisTitle Title)>();
+        var (untitled, bleed) = (outer, Excel ? ExcelNumberBleed : 0);
         foreach (var layout in axes)
         {
             if (BuildAxisTitle(layout.Axis) is not { } axisTitle)
@@ -1884,10 +1894,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             switch (layout.Axis.Position)
             {
                 case "l" when table != null: axisTitle.Box = b with { X = outer.X }; break;
-                case "l": axisTitle.Box = b with { X = outer.X }; outer = outer with { X = outer.X + room, W = Math.Max(1, outer.W - room) }; break;
-                case "r": axisTitle.Box = b with { X = outer.Right - b.W }; outer = outer with { W = Math.Max(1, outer.W - room) }; break;
-                case "t": axisTitle.Box = b with { Y = outer.Y }; outer = outer with { Y = outer.Y + room, H = Math.Max(1, outer.H - room) }; break;
-                default: axisTitle.Box = b with { Y = outer.Bottom - b.H }; outer = outer with { H = Math.Max(1, outer.H - room) }; break;
+                case "l": axisTitle.Box = b with { X = outer.X - bleed }; outer = outer with { X = outer.X + room, W = Math.Max(1, outer.W - room) }; break;
+                case "r": axisTitle.Box = b with { X = outer.Right - b.W + bleed }; outer = outer with { W = Math.Max(1, outer.W - room) }; break;
+                case "t": axisTitle.Box = b with { Y = outer.Y - bleed }; outer = outer with { Y = outer.Y + room, H = Math.Max(1, outer.H - room) }; break;
+                default: axisTitle.Box = b with { Y = outer.Bottom - b.H + bleed }; outer = outer with { H = Math.Max(1, outer.H - room) }; break;
             }
             titles.Add((layout, axisTitle));
         }
@@ -1897,7 +1907,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // Bubbles measure against the smaller side of the plot area before the axis labels take their room, plus
         // 11.49 pt (at 100 % the largest is 0.2307 m + 2.65 pt wide; see BubbleDiameter).
         bubbleReference = Math.Min(plot.W, plot.H) + 11.49;
-        for (var pass = 0; pass < 3; pass++)
+        if (Excel)
+            plot = ExcelPlot(untitled, outer, axes);
+        for (var pass = 0; pass < 3 && !Excel; pass++)
         {
             // A horizontal value axis divides the plot area's width before the labels beside it take their room, also
             // where the plot area is placed by hand (measured: bar charts with category labels of a third or half the
@@ -2623,7 +2635,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             : Math.Clamp((int)Math.Floor((divided ?? length) / Math.Max(1, extent)), 1, 10);
         // Histograms of Office 2016 charts end at the first major unit past their largest bin (measured: 24 on 0 … 25),
         // radar charts at the first one from their largest value (measured: 7.9 on 0 … 8, 9.6 on 0 … 10).
-        var headroom = ex?.Layout != "clusteredColumn" && !layout.Groups.Any(g => g.IsRadar);
+        var headroom = (ex?.Layout != "clusteredColumn" || Excel) && !layout.Groups.Any(g => g.IsRadar);
         layout.Scale = AxisScaling.Compute(min, max, layout.Axis, maxIntervals, percent, headroom);
 
         // Bubbles have to fit: every bubble's place grows into a span of the same share of the axis's range on either
