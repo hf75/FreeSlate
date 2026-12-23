@@ -32,4 +32,18 @@ public sealed partial class Worksheet
             width += ColumnPixels(c);
         return width;
     }
+
+    /// <summary>Whether no cell of a range holds a value or a formula.</summary>
+    internal bool IsBlank(RangeRef range)
+    {
+        for (var r = range.Row; r <= range.LastRow; r++)
+        {
+            for (var c = range.Column; c <= range.LastColumn; c++)
+            {
+                if (this[r, c].Kind != ValueKind.Empty || HasFormula(r, c))
+                    return false;
+            }
+        }
+        return true;
+    }
 }

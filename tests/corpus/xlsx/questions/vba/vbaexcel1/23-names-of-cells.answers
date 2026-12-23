@@ -1,0 +1,106 @@
+# hash=C81AC52880F2D425 excel=16.0.20625 asked=2026-12-23
+== GivenNames
+E1004
+E1004
+I0
+$beta
+Name
+$=Sheet1!$A$1
+B-1
+I0
+$alpha
+L2
+I0
+$alpha
+I0
+$block
+$alpha
+E1004
+I0
+B-1
+B-1
+I0
+B0
+I0
+$=Sheet!$E$1,Sheet!$G$1
+E1004
+E1004
+I0
+$=Sheet!$D$1
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+L7
+I0
+E1004
+== FoundNames
+I0
+E1004
+I0
+E1004
+I0
+$hid
+I0
+$whole
+$=Sheet!$K:$K
+I0
+$=Sheet!$20:$20
+I0
+$=Sheet!$1:$1048576
+I0
+I0
+I0
+$z.b
+L13
+I0
+I0
+B-1
+$z.b
+I0
+B-1
+B-1
+I0
+$Sheet!Print_Area
+== Lists
+I0
+I0
+I0
+I0
+I0
+$one|=Sheet!$A$1|=Sheet!$A$1
+$third|=5*2
+$Two|=Sheet!$B$1:$C$2
+$|
+Empty
+$K3:L5
+$
+B0
+I0
+I0
+I0
+I0
+I0
+I0
+I0
+I0
+B-1
+$_2nd =Sheet!$O$2:$O$4
+$A1_ =Sheet!$P$2:$P$4
+$first_one =Sheet!$N$2:$N$4
+$fourth =Sheet!$A$9
+$one =Sheet!$Q$2:$Q$4
+$row_a =Sheet!$N$2:$Q$2
+$row_b =Sheet!$N$3:$Q$3
+$third =5*2
+$Two =Sheet!$B$1:$C$2
+B-1
+I0
+I0
+L9
+E1004
+I0

@@ -304,9 +304,9 @@ static partial class RangeEditor
         if (objects)
             MoveDrawings(edit);
         PivotEdits.Rewrite(edit);
-        book.Moved(edit);
         XmlData.XmlBindings.Rewrite(edit);
         Sorting.NamedViewPart.Rewrite(edit);
+        book.Moved(edit);
         Done(book, edit.Sheets);
     }
 

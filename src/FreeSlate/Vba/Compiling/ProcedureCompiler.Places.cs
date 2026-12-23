@@ -280,8 +280,24 @@ sealed partial class ProcedureCompiler
             var place = Indexed(target, member, [new Argument(new LiteralExpression(member.NameStart, member.End, VbaValue.Text(member.Name)))]);
             return place;
         }
+        if (member.Bracketed && MayEvaluate(target.Type, member.Name))
+        {
+            var (from, slot) = (Temp(), Temp());
+            Emit(Op.Move, from, target.Slot);
+            Emit(Op.Evaluate, slot, from, Link(member.Name));
+            return Place.Of(new Operand(slot, DataType.Variant, true));
+        }
         return MemberOf(target, member, member.Name);
     }
+
+    /// <summary>Whether a name in brackets behind an object of a type may be a text the object makes something of: where it has no such member, or where only the running program knows.</summary>
+    static bool MayEvaluate(DataType type, string name) => type.IsVariant || type.IsObject && type.Class switch
+    {
+        null => true,
+        VbaType host => host.Evaluate != null && host.Find(name) == null,
+        ProgramModule own => own.BaseType?.Evaluate != null && own.BaseType.Find(name) == null && !own.Names.ContainsKey(name),
+        _ => false,
+    };
 
     /// <summary>What stands before a dot or a parenthesis: an object, a record or an array itself, not a copy.</summary>
     Operand ReadTarget(Expression expression) => Load(Locate(expression));

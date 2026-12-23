@@ -45,8 +45,21 @@ public interface IExcelHost : IVbaHost
     /// <param name="arguments">What the macro fills in.</param>
     ValueTask<bool> ShowDialog(ExcelApplication application, int dialog, IReadOnlyList<VbaValue> arguments) => new(false);
 
+    /// <summary>
+    /// A command of the program by the name ribbons have for it ("Copy", "FileSave"), which a macro wants done (CommandBars.ExecuteMso), or which the user chose from a menu macros show. Nothing happens here.
+    /// </summary>
+    ValueTask DoCommand(ExcelApplication application, string command) => default;
+
+    /// <summary>Shows a menu of macros (CommandBar.ShowPopup), at a place of the screen or where the pointer is; the program calls <see cref="ExcelApplication.ClickAsync(ExcelCommand)"/> for what the user chooses.</summary>
+    ValueTask ShowMenu(ExcelApplication application, ExcelCommandBar menu, double? x, double? y) => default;
+
     /// <summary>FollowHyperlink: opens an address outside of the workbooks that are open. False where the program does not, which is an error in the macro.</summary>
     ValueTask<bool> Follow(string address, string place, bool newWindow) => new(false);
+
+    /// <summary>A macro has ended Excel (Application.Quit): all workbooks are closed. A program may end now, or show that nothing is open.</summary>
+    void Quit(ExcelApplication application)
+    {
+    }
 }
 
 /// <summary>What Application.InputBox asks.</summary>

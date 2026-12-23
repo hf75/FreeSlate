@@ -43,8 +43,13 @@ sealed class MacroWorkbook
         Book.Culture = Culture.DeDE;
         Book.Clock = () => now;
         Book.FileName = Folder + @"\Questions.xlsm";
-        Application.Open(Book);
+        // Read-only as Excel had it.
+        Application.Open(Book, isReadOnly: true);
         Application.EnableMacros(Book);
+        // What the session that asks Excel sets (ExcelSession).
+        Application.ScreenUpdating = false;
+        foreach (var (name, value) in (ReadOnlySpan<(string, bool)>)[("AskToUpdateLinks", false), ("IgnoreRemoteRequests", true), ("CalculateBeforeSave", false), ("UserControl", false)])
+            Application.AsObject.Let(name, value);
     }
 
     public Host Surroundings { get; }
@@ -57,9 +62,20 @@ sealed class MacroWorkbook
     public string Run(string function)
     {
         Application.Machine(Book)!.StepLimit = 50_000_000;
-        Application.ActiveWorkbook = Book;
+        AsUsed();
         // A run that takes longer gives others their turn between its slices; one that does not end is stopped.
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         return Application.RunAsync(function, [], limit.Token).AsTask().GetAwaiter().GetResult().ToText();
+    }
+
+    /// <summary>The settings that are made before each question (MacroSession): what the function before it left behind does not count.</summary>
+    void AsUsed()
+    {
+        Application.EnableEvents = true;
+        Application.AsObject.Let("Calculation", -4105);
+        Application.AsObject.Let("ReferenceStyle", 1);
+        Application.StatusBar = null;
+        Application.DisplayAlerts = false;
+        Application.ActiveWorkbook = Book;
     }
 }

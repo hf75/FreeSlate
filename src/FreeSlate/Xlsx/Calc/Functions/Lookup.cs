@@ -475,6 +475,12 @@ static partial class Functions
         return best;
     }
 
+    /// <summary>
+    /// Whether a text is longer than MATCH, VLOOKUP, HLOOKUP, LOOKUP, SEARCH and the criteria of COUNTIF, SUMIF and their like take: 255 characters. Longer ones give #VALUE!, though the cell with the same
+    /// text is there; XMATCH, XLOOKUP and FIND take them (measured: tests/corpus/xlsx/questions/vba/vbaexcel1/21-further-parts).
+    /// </summary>
+    internal static bool IsTooLong(in Value looked) => looked.IsText && looked.Text.Length > 255;
+
     /// <summary>MATCH(value, row or column, mode): the place of a value, counted from one.</summary>
     static Value Match(ref Args a)
     {
@@ -494,6 +500,8 @@ static partial class Functions
             mode = a.Number(2);
         if (a.Failed)
             return a.Failure;
+        if (IsTooLong(lookup))
+            return Value.BadValue;
         if (!Table(a.E, a[1], out var block, out var failure))
             return failure;
         if (block.Rows > 1 && block.Columns > 1)
@@ -512,6 +520,8 @@ static partial class Functions
         var approximate = a.Bool(3, true);
         if (a.Failed)
             return a.Failure;
+        if (IsTooLong(lookup))
+            return Value.BadValue;
         if (!Table(a.E, a[1], out var block, out var failure))
             return failure;
         // The value is looked up first: where it is not found, a wrong column does not matter. By the rules of Lotus 1-2-3 a
@@ -572,6 +582,8 @@ static partial class Functions
     static Value Lookup(ref Args a)
     {
         ref readonly var lookup = ref a[0];
+        if (IsTooLong(lookup))
+            return Value.BadValue;
         if (!Block.From(a.E, a[1], out var block, out var failure))
             return failure;
         var vertical = block.Rows >= block.Columns;

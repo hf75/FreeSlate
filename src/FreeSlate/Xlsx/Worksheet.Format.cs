@@ -79,6 +79,7 @@ public sealed partial class Worksheet
         LineCells(range, sides, _ => line);
     }
 
+    /// <inheritdoc cref="LineCells(RangeRef, BorderSides, BorderStyle, StyleColor?)"/>
     void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line)
     {
         bool Has(BorderSides side) => (sides & side) != 0;

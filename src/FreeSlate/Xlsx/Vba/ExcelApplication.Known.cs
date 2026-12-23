@@ -104,6 +104,21 @@ public sealed partial class ExcelApplication
 
     static partial void MakeProject(Workbook book, ref VbaObject? project);
 
+    /// <summary>Application.VBE: the editor of macros as an object, whose projects are those of the open workbooks; it is refused as they are.</summary>
+    internal VbaValue Editor
+    {
+        get
+        {
+            if (!TrustsProjects)
+                throw ExcelErrors.Failed("Macros may not work on projects of macros here.");
+            VbaObject? editor = null;
+            MakeEditor(this, ref editor);
+            return editor ?? throw ExcelErrors.NotDone("VBE");
+        }
+    }
+
+    static partial void MakeEditor(ExcelApplication excel, ref VbaObject? editor);
+
     // ---- Links
 
     /// <summary>

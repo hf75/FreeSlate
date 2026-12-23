@@ -87,9 +87,6 @@ static partial class ExcelLibrary
         l.Add(PageBreaksObject.DescribedColumns);
         l.Add(PageBreakObject.DescribedRow);
         l.Add(PageBreakObject.DescribedColumn);
-        l.Add(EditRangesObject.Described);
-        l.Add(EditRangeObject.Described);
-        l.Add(UserAccessListObject.Described);
         l.Add(ScenariosObject.Described);
         l.Add(ScenarioObject.Described);
         l.Add(NamedViewsObject.Described);

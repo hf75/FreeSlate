@@ -20,6 +20,7 @@ sealed partial class RangeObject
         t.Method("BorderAround" + Around + ", [ThemeColor]) As Variant", (o, a) => o.Surround(a));
         t.Method("_BorderAround" + Around + ") As Variant", (o, a) => o.Surround(a));
 
+        t.Get("AllowEdit As Boolean", o => o.AllowsEdit);
         t.Property("MergeCells", o => o.Merged, (o, value) =>
         {
             if (value.IsNull)

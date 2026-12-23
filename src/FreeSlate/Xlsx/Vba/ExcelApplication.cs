@@ -84,6 +84,11 @@ public sealed partial class ExcelApplication
     /// <summary>The object macros know as Application.</summary>
     internal ApplicationObject Object { get; }
 
+    /// <summary>
+    /// The application as macros see it, for a program that wants to read or set what has no member of its own here: <c>AsObject.Call("MaxChange")</c>, <c>AsObject.Let("MaxChange", 0.01)</c>.
+    /// </summary>
+    public VbaObject AsObject => Object;
+
     /// <summary>The object whose members macros call without naming one: Range, ActiveSheet.</summary>
     internal GlobalObject Global { get; }
 
@@ -127,8 +132,13 @@ public sealed partial class ExcelApplication
             Format = book.FileName is { } path ? FormatOf(path) : book.Format switch { WorkbookFormat.Binary => 50, WorkbookFormat.Excel97 => 56, WorkbookFormat.OpenDocument => 60, _ => book.Macros != null ? 52 : 51 },
             LinkOpener = source => Source(book, source), IsReadOnly = isReadOnly,
         };
+        // The workbook opened first says when all are calculated.
+        if (opened.Count == 0)
+            Calculation = CalculationOf(book.CalculationMode);
         opened.Add(known);
         book.Application = this;
+        foreach (var list in customLists)
+            book.CustomLists.Add(list);
         book.LinkOpener ??= known.LinkOpener;
         book.Calculator.Macros = known.Functions = new FormulaFunctions(this, known);
         FunctionsChanged();

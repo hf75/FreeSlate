@@ -245,6 +245,9 @@ sealed partial class RangeObject
     }
 
     /// <summary>The cells of the used range a user may change on the protected sheet, row by row.</summary>
+    /// <summary>AllowEdit: whether the user may change all of the cells.</summary>
+    internal bool AllowsEdit => Areas.All(sheet.CanEdit);
+
     List<CellRef> Unlocked()
     {
         var open = new List<CellRef>();

@@ -13,16 +13,6 @@ sealed partial class RangeObject
     {
         // ---------------------------------------------------------------- names
 
-        // The name that stands for these cells and no others; where there are several the first of them.
-        t.Get("Name", o => o.Excel.NamesOf(o.Book).FirstOrDefault(o.IsOf) is { } name ? new NameObject(name) : throw ExcelErrors.CannotGet("Name", "Range"));
-        t.Let("Name", (o, _, value) =>
-        {
-            var (at, name) = NamesObject.Split(o.Book, value.IsText ? value.ToText() : throw ExcelErrors.Failed());
-            // As with Names.Add the name of the sheet in front is changed where that has one of its own.
-            var front = o.Book.ActiveSheet;
-            NameObject.Give(o.Book, name, o, false, false, at ?? (o.Book.Names.Find(name, front) is { Sheet: { } own } ? own : null));
-            return o.Excel.Affected(o.Book);
-        });
         t.Method("CreateNames([Top], [Left], [Bottom], [Right])", async (o, a) =>
         {
             var area = o.HasSeveral ? throw ExcelErrors.MethodFailed("CreateNames", "Range") : o.Area;
@@ -30,13 +20,6 @@ sealed partial class RangeObject
             var (top, left) = a.Has(0) || a.Has(1) || a.Has(2) || a.Has(3) ? (a.Flag(0, false), a.Flag(1, false)) : o.Labeled(area);
             o.Sheet.CreateNames(area, top, left, a.Flag(2, false), a.Flag(3, false));
             await o.Excel.Affected(o.Book);
-            return true;
-        });
-        t.Method("ListNames", async (o, _) =>
-        {
-            o.Excel.CheckEditable(o.Sheet, o.Areas);
-            if (o.Sheet.ListNames(o.Area.Row, o.Area.Column) is { } written)
-                await o.Excel.Changed(o.Sheet, written);
             return true;
         });
 
@@ -106,19 +89,6 @@ sealed partial class RangeObject
 
     /// <summary>Pictures in cells, check boxes and data types.</summary>
     static partial void AddRichValues(VbaTypeBuilder<RangeObject> t);
-
-    /// <summary>Whether a name stands for these cells.</summary>
-    bool IsOf(DefinedName name)
-    {
-        try
-        {
-            return !name.Hidden && new NameObject(name).Cells is { } cells && ReferenceEquals(cells.Sheet, Sheet) && cells.Areas.SequenceEqual(Areas);
-        }
-        catch (VbaException)
-        {
-            return false;
-        }
-    }
 
     /// <summary>The cells that are printed; several areas are no page of their own here.</summary>
     RangeRef? Printed => HasSeveral ? throw ExcelErrors.NotDone("Several areas are not printed together here") : Area;

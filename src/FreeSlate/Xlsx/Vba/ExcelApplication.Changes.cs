@@ -345,7 +345,8 @@ public sealed partial class ExcelApplication
         {
             if (!EnableEvents || known is not { AllowsMacros: true, Machine: { } machine } || !machine.Handles(name) || !machine.Handles(source, name))
                 continue;
-            running++;
+            if (running++ == 0 && calling == null)
+                KeepSettings();
             nested++;
             try
             {
@@ -360,6 +361,8 @@ public sealed partial class ExcelApplication
                 nested--;
                 Ended();
             }
+            if (IsQuitting && running == 0)
+                await LeaveAsync();
         }
     }
 

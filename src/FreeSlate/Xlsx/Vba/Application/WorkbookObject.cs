@@ -46,7 +46,14 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Method($"__SaveAs({Saving})", async (o, a) => await o.Excel.SaveAsAsync(a, o.Book));
         t.Method("SaveCopyAs([Filename])", (o, a) => o.Excel.SaveCopy(a, o.Book));
         t.Method("Close([SaveChanges], [Filename], [RouteWorkbook])", async (o, a) => { await o.Excel.CloseAsync(o.Book, a.Has(0) ? a.Flag(0, false) : null, a.Text(1) is { } name ? ExcelApplication.PathOf(a, name) : null); });
-        t.Method("RunAutoMacros(Which As XlRunAutoMacro)", async (o, a) => await o.Excel.RunAutoAsync(o.Book, a[0].ToInt32() switch { 1 => "Auto_Open", 2 => "Auto_Close", 3 => "Auto_Activate", 4 => "Auto_Deactivate", _ => throw ExcelErrors.MethodFailed("RunAutoMacros", "Workbook") }));
+        // Procedures called Auto_Activate and Auto_Deactivate are not run (measured): only old macro sheets have them.
+        t.Method("RunAutoMacros(Which As XlRunAutoMacro)", async (o, a) =>
+        {
+            if (a[0].ToInt32() is not (>= 1 and <= 4 and var which))
+                throw ExcelErrors.MethodFailed("RunAutoMacros", "Workbook");
+            if (which <= 2)
+                await o.Excel.RunAutoAsync(o.Book, which == 1 ? "Auto_Open" : "Auto_Close");
+        });
         t.Method("ChangeFileAccess(Mode As XlFileAccess, [WritePassword], [Notify])", (o, a) => o.Excel.SetReadOnly(o.Book, a[0].ToInt32() == 3));
         t.Get("IsInplace As Boolean", _ => false);
         t.Method("UpdateFromFile", _ => { });
@@ -66,6 +73,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Get("Windows As Windows", o => new WindowsObject(o.Excel, o.Book));
         t.Unsupported("NewWindow() As Window", OneWindow);
         t.Get("Names As Names", o => new NamesObject(o.Book));
+        t.Get("CustomViews As CustomViews", o => new CustomViewsObject(o.Book));
 
         // What is protected.
         t.Get("ProtectStructure As Boolean", o => o.Book.IsProtected);
@@ -107,6 +115,9 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
 
         t.Method("FollowHyperlink(Address As String, [SubAddress], [NewWindow], [AddHistory], [ExtraInfo], [Method], [HeaderInfo])", async (o, a) => await o.Excel.FollowAsync(o.Book, a[0].ToText(), a.Text(1) ?? "", a.Flag(2, false)));
         t.Get("CommandBars As CommandBars", _ => VbaValue.Nothing);
+        t.Get("SharedWorkspace As SharedWorkspace", _ => VbaValue.Nothing);
+        t.Get("SmartTagOptions As SmartTagOptions", _ => VbaValue.Nothing);
+        t.Get("WebOptions As WebOptions", o => new WebOptionsObject(o.Book));
 
         // What says what the file has, and changes nothing here.
         t.Kept("AutoUpdateFrequency As Long", 0);
@@ -153,14 +164,15 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Method("ToggleFormsDesign", _ => { });
         t.Method("RecheckSmartTags", _ => { });
         t.Harmless("UserControl, CaseSensitive, UseWholeCellCriteria, UseWildcards, ConnectionsDisabled, EnableConnections, PasswordEncryptionProvider, PasswordEncryptionAlgorithm, PasswordEncryptionKeyLength, "
-            + "PasswordEncryptionFileProperties, SetPasswordEncryptionOptions, Routed, CanCheckIn, AddToFavorites, ToggleFormsDesign, RecheckSmartTags, AutoUpdateSaveChanges, CommandBars");
+            + "PasswordEncryptionFileProperties, SetPasswordEncryptionOptions, Routed, CanCheckIn, AddToFavorites, ToggleFormsDesign, RecheckSmartTags, AutoUpdateSaveChanges, CommandBars, SharedWorkspace, SmartTagOptions");
         t.Method("ConvertComments", o => o.Book.ConvertNotes());
         t.Method("RemoveDocumentInformation(RemoveDocInfoType As XlRemoveDocInfoType)", (o, a) => o.Forget(a[0].ToInt32()));
 
-        t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, ServerPolicy, ServerViewableItems, SharedWorkspace, Sync, DocumentLibraryVersions, ContentTypeProperties, SensitivityLabel, "
+        t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, ServerPolicy, ServerViewableItems, Sync, DocumentLibraryVersions, ContentTypeProperties, SensitivityLabel, "
             + "PublishToDocs, LookUpInDocs, PublishToPBI, SmartDocument, Post", NoServer);
         t.Refused("ForwardMailer, Mailer, Reply, ReplyAll, NextLetter, Route, RoutingSlip, SendMail, SendMailer, SendFaxOverInternet, SendForReview, ReplyWithChanges, EndReview", NoMail);
-        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SmartTagOptions, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime", "is not done here");
+        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, PublishObjects, Permission, XmlNamespaces, DocumentInspectors, Research, CustomXMLParts, "
+            + "Signatures", "is not done here");
         AddSettings(t);
         AddSharing(t);
         AddCells(t);

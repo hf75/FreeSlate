@@ -11,7 +11,7 @@ public sealed class VbaMembersCommand : ICheckCommand
 {
     public string Name => "vba-members";
 
-    public string Help => "vba-members [type…] [--all]        the members of Excel's objects by type: working, harmless, refused, missing; --all names those that do not work";
+    public string Help => "vba-members [type…] [--all]        the members of Excel's objects by type: working, harmless, refused, missing; --all names those that do not work, and the types nobody has described";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -22,6 +22,7 @@ public sealed class VbaMembersCommand : ICheckCommand
             var said = library.Check();
             foreach (var line in said)
                 Console.WriteLine($"{library.Name}: {line}");
+            var bare = new List<string>();
             foreach (var type in library.Types.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase))
             {
                 if (words.Count > 0 && !words.Exists(w => type.Name.Equals(w, StringComparison.OrdinalIgnoreCase)))
@@ -30,6 +31,8 @@ public sealed class VbaMembersCommand : ICheckCommand
                 var by = members.ToLookup(m => m.Support);
                 var (works, harmless, refused, missing) = (by[VbaSupport.Works].Count(), by[VbaSupport.Harmless].Count(), by[VbaSupport.Refused].Count(), by[VbaSupport.Missing].Count());
                 all = (all.Types + 1, all.Members + members.Count, all.Works + works, all.Harmless + harmless, all.Refused + refused, all.Missing + missing, all.Events + type.Events.Count);
+                if (missing == members.Count && missing > 0)
+                    bare.Add($"{type.Name} ({missing})");
                 if (missing < members.Count || words.Count > 0)
                     Console.WriteLine($"{library.Name}.{type.Name}: {members.Count} members, {works} working, {harmless} harmless, {refused} refused, {missing} missing");
                 if (!options.Contains("--all") && words.Count == 0)
@@ -42,6 +45,8 @@ public sealed class VbaMembersCommand : ICheckCommand
                 if (lacking.Count > 0)
                     Console.WriteLine("  only read or only set here: " + string.Join(", ", lacking));
             }
+            if (options.Contains("--all") && words.Count == 0 && bare.Count > 0)
+                Console.WriteLine($"{library.Name}, not described: {string.Join(", ", bare)}");
         }
         Console.WriteLine($"vba-members: {all.Types} types, {all.Members} members, {all.Works} working, {all.Harmless} harmless, {all.Refused} refused, {all.Missing} missing");
         return 0;

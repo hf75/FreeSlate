@@ -4512,15 +4512,28 @@ areas:
           vba-files (148 projects of the collections, one of them damaged and refused, and 659 controls on sheets,
           pages and slides), small macros, small dialogs and vba-excel, where Excel opens, runs and saves what the
           engine wrote (1,902 answers, all as written). Signatures are judged and never made, and whether their signer
-          is trusted is not told; those of documents of Word 97 to 2003 are not read. What a macro host needs beside
-          the project: CodeName gives the names macros call the workbook and its sheets by; a function no
-          built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where
-          nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one
-          place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed.
-          SheetWindow.Release names the macro of the object that was clicked. The
-          events of the object model (open, change, calculate, click) are for the application to raise, which makes
-          the changes. The interpreter that runs the code is in src/FreeSlate/Vba (Syntax, Compiling, Runtime) and
-          the objects of Excel it knows in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and not run.
+          is trusted is not told; those of documents of Word 97 to 2003 are not read. Running: macros run where the
+          program lets them (Workbook.Macros.Enable, Run and RunAsync) or in an ExcelApplication, the program a macro
+          sees with all workbooks open in it. That opens, makes, saves and closes workbooks with their events, tells
+          macros what a user does (EnterAsync, ChangeAsync, SelectAsync, ActivateAsync, DoubleClickAsync, PressAsync,
+          and ClickAsync for the macro of an object, which SheetWindow.Release names), lists the macros with their keys, installs add-ins, runs what OnTime asks for
+          (RunDueAsync) and does what its own menus and bars hold. Whatever reaches beyond the workbooks goes through
+          IExcelHost, which refuses by default: whether macros of a file may run at all, questions, files, printing,
+          dialogs, links. A run is one step of the history. Functions of modules and add-ins calculate in formulas
+          with ranges, arrays, dates and errors, change nothing there and are calculated anew when what they read or
+          their code changes; other functions no built-in, name or LAMBDA answers go to those a host registers
+          (RegisterFunction), and where nobody answers the cell keeps the value the file gives it. The library knows
+          all types, members and enumerations of Excel, Office and the editor by their names, kinds and arguments
+          (src/FreeSlate/Resources), so that every program compiles that names them; what is not done raises error 445
+          with the member's name. Done are Application, WorksheetFunction, Workbooks, Workbook, Sheets, Worksheet,
+          Window, Names, properties of documents, CustomViews, Watches, AddIns, CommandBars, FileDialog,
+          AllowEditRanges and Range with its looks; the objects of styles, comments, tables, filters, drawings,
+          charts, pivot tables, queries and controls come with their own packages. The interpreter is in
+          src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba. Checked by
+          XlsxCheck vba (23 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1), vba-members
+          (what of the library is done), vba-corpus (what the programs of the collections use of it) and small
+          vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts, document
+          inspectors, dialog sheets, and Excel 4 macro sheets, which are kept and not run.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
           of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
@@ -4531,6 +4544,13 @@ areas:
           for every signature the file has, also for one that does not hold. Signatures of the third generation cover
           the identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for
           them, both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold.
+          Running: Auto_Open is not run for a workbook a macro opens. Before saving, closing or printing all
+          procedures of the event are asked, each told what those before it said. An error in a macro called by
+          Application.Run ends all macros, whatever its caller says On Error. ScreenUpdating and DisplayAlerts are as
+          before when a macro ends. MATCH, VLOOKUP, HLOOKUP, LOOKUP, SEARCH and the criteria of COUNTIF give #VALUE!
+          for texts of more than 255 characters; FIND, XMATCH and XLOOKUP take them. Evaluate takes 255 characters and
+          gives a row as an array of one dimension. A custom view is not made, shown or deleted while the workbook has
+          a table.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)

@@ -197,12 +197,7 @@ static class Sorter
         }
         if (size != null && merged != data.Count)
             throw new InvalidOperationException(MergedSizes);
-        if (Refusals.Protection(sheet) != null)
-        {
-            if (data.Count > 1 << 16)
-                throw new InvalidOperationException(Refusals.Protected);
-            RangeEditor.Locked(sheet, data);
-        }
+        RangeEditor.Locked(sheet, data);
         return size is { } block ? rows ? block.Rows : block.Columns : 1;
     }
 
