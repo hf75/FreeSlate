@@ -36,9 +36,12 @@ static class NamedViewPart
     static Relationship? Part(Worksheet sheet) => sheet.Part == null ? null
         : sheet.Workbook.Package.Relationships(sheet.Part).FirstOrDefault(r => r.Is("namedSheetView") && !r.External && sheet.Workbook.Package.Exists(r.Target));
 
-    /// <summary>The views in the file's order, which is that of their names.</summary>
+    /// <summary>The views in the order of their names, as Excel writes them.</summary>
     public static List<XElement> All(Worksheet sheet) =>
-        Part(sheet) is { } part ? [.. sheet.Workbook.Package.ReadXml(part.Target).Root!.Elements(Views + "namedSheetView").Where(v => IdOf(v).Length > 0)] : [];
+        Part(sheet) is { } part ? Sorted(sheet.Workbook, sheet.Workbook.Package.ReadXml(part.Target).Root!.Elements(Views + "namedSheetView").Where(v => IdOf(v).Length > 0)) : [];
+
+    static List<XElement> Sorted(Workbook book, IEnumerable<XElement> views) =>
+        [.. views.OrderBy(NameOf, Comparer<string>.Create((a, b) => book.Culture.Compare(a, b) is var order and not 0 ? order : string.CompareOrdinal(a, b)))];
 
     public static string IdOf(XElement view) => (string?)view.Attribute("id") ?? "";
 
@@ -68,8 +71,7 @@ static class NamedViewPart
         else
         {
             views.ForEach(v => v.Remove());
-            views.Sort((a, b) => book.Culture.Compare(NameOf(a), NameOf(b)) is var order and not 0 ? order : string.CompareOrdinal(NameOf(a), NameOf(b)));
-            root.AddFirst(views);
+            root.AddFirst(Sorted(book, views));
             var bytes = PackageParts.Bytes(document);
             if (part != null)
                 package.Replace(part.Target, bytes);
@@ -174,7 +176,7 @@ static class NamedViewPart
     public static IEnumerable<int> Columns(XElement own, Target target) =>
         own.Elements(Views + "columnFilter").Where(r => r.Elements(Views + "filter").Any(f => f.HasElements)).Select(r => Place(r, target)).OfType<int>().Distinct().Order();
 
-    /// <summary>The rows a view shows of a filter's range, in its order. A color it filters by is not looked at unless a workbook's format has it already.</summary>
+    /// <summary>The rows a view shows of a filter's range, in its order. A color it filters by becomes one of the workbook's formats.</summary>
     public static List<int> Rows(Worksheet sheet, XElement? own, Target target)
     {
         var filter = new XElement(XNamespace.Get(sheet.MainNamespace) + "autoFilter", new XAttribute("ref", target.Range.ToMarkup()));

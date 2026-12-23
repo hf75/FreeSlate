@@ -135,6 +135,9 @@ public sealed class MakeBlock
     /// <summary>Whether the block begins with a workbook that lies beside the scripts.</summary>
     public bool FromFile => Sheets is [var file] && file.EndsWith(".xlsx", StringComparison.Ordinal);
 
+    /// <summary>The workbook a block begins with, open.</summary>
+    public FreeSlate.Workbook Book() => FromFile ? FreeSlate.Workbook.Open(Base()) : FreeSlate.Workbook.Create([.. Sheets]);
+
     /// <summary>
     /// The workbook a block begins with, as the engine makes a new one, or one beside the scripts ("base views/views.xlsx"): both
     /// sides begin with the same file.
@@ -143,7 +146,7 @@ public sealed class MakeBlock
     {
         if (FromFile)
             return File.ReadAllBytes(Path.Combine(Repo.Corpus, "questions", "make", Sheets[0]));
-        using var book = FreeSlate.Workbook.Create([.. Sheets]);
+        using var book = Book();
         return book.ToArray();
     }
 }

@@ -18,7 +18,7 @@ public static class MakeEngine
     public static (List<string> Facts, byte[] File) Make(MakeBlock block)
     {
         var refused = new List<string>();
-        using var book = block.FromFile ? Workbook.Open(block.Base()) : Workbook.Create([.. block.Sheets]);
+        using var book = block.Book();
         book.Culture = Culture.DeDE;
         var sheet = book.Sheets[0];
         foreach (var line in block.Lines)
