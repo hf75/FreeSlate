@@ -490,16 +490,22 @@ static class DateLibrary
 
     // --- Durations ------------------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// A length in one unit: times the part of the unit a tick is, not by the ticks of the unit. The last digit tells
+    /// (measured: seven hours are 0.29166666666666663 days).
+    /// </summary>
+    internal static double Total(TimeSpan length, long unit) => length.Ticks * (1.0 / unit);
+
     static void Durations(LibraryBuilder to)
     {
         Part("Duration.Days", d => MNumber.Of(d.Days), "Int32.Type");
         Part("Duration.Hours", d => MNumber.Of(d.Hours), "Int32.Type");
         Part("Duration.Minutes", d => MNumber.Of(d.Minutes), "Int32.Type");
         Part("Duration.Seconds", Seconds);
-        Part("Duration.TotalDays", d => MNumber.Of(d.TotalDays));
-        Part("Duration.TotalHours", d => MNumber.Of(d.TotalHours));
-        Part("Duration.TotalMinutes", d => MNumber.Of(d.TotalMinutes));
-        Part("Duration.TotalSeconds", d => MNumber.Of(d.TotalSeconds));
+        Part("Duration.TotalDays", d => MNumber.Of(Total(d, TimeSpan.TicksPerDay)));
+        Part("Duration.TotalHours", d => MNumber.Of(Total(d, TimeSpan.TicksPerHour)));
+        Part("Duration.TotalMinutes", d => MNumber.Of(Total(d, TimeSpan.TicksPerMinute)));
+        Part("Duration.TotalSeconds", d => MNumber.Of(Total(d, TimeSpan.TicksPerSecond)));
         to.Function("Duration.ToRecord", "(duration as duration) as record", c =>
         {
             var length = ((MDuration)c[0]).Length;
