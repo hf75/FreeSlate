@@ -42,6 +42,9 @@ sealed class SheetDrawings
     /// <summary>What keeps the pictures the drawn objects name (see Rendering.Pictures), for the scenes that show them.</summary>
     public object? Pictures => presentation != null ? Rendering.Pictures.Taken(presentation) : null;
 
+    /// <summary>The slicers and timelines among the objects; null where there are none.</summary>
+    public Slicers.SlicerPanels? Panels { get; private init; }
+
     /// <summary>The anchored objects in the order they are drawn, the later over the earlier.</summary>
     public List<Anchor> Anchors { get; } = [];
 
@@ -69,8 +72,10 @@ sealed class SheetDrawings
         {
             return null;
         }
+        // What an alternative of a slicer says goes when the shape is taken that stands for it.
+        var panels = Slicers.SlicerPanels.Read(sheet, document);
         MarkupCompatibility.Process(document, chartEx: true);
-        var drawings = new SheetDrawings(sheet, relationship.Target);
+        var drawings = new SheetDrawings(sheet, relationship.Target) { Panels = panels };
         var index = -1;
         foreach (var anchor in document.Root?.Elements() ?? [])
         {
