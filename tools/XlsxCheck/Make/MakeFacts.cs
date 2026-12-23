@@ -502,7 +502,9 @@ public static class MakeFacts
     }
 
     /// <summary>An element as what it says: attributes by name without the defaults, elements without anything to say left out.</summary>
-    static string Canonical(XElement element, Formats? formats = null)
+    internal static string Canonical(XElement element) => Canonical(element, null);
+
+    static string Canonical(XElement element, Formats? formats)
     {
         var tag = element.Name.LocalName;
         if (tag == "AlternateContent" && element.Elements().FirstOrDefault(e => e.Name.LocalName == "Choice")?.Elements().FirstOrDefault() is { } choice)
@@ -551,9 +553,9 @@ public static class MakeFacts
         return inner.Length == 0 ? text.Append("/>").ToString() : text.Append('>').Append(inner).Append("</").Append(tag).Append('>').ToString();
     }
 
-    readonly record struct Relation(string Type, string Target, string Raw, bool External);
+    internal readonly record struct Relation(string Type, string Target, string Raw, bool External);
 
-    static Dictionary<string, Relation> Relations(ZipArchive zip, string part)
+    internal static Dictionary<string, Relation> Relations(ZipArchive zip, string part)
     {
         var folder = part[..(part.LastIndexOf('/') + 1)];
         var result = new Dictionary<string, Relation>(StringComparer.Ordinal);
@@ -572,7 +574,7 @@ public static class MakeFacts
     static ZipArchiveEntry? Entry(ZipArchive zip, string part) =>
         zip.GetEntry(part) ?? zip.Entries.FirstOrDefault(e => string.Equals(e.FullName, part, StringComparison.OrdinalIgnoreCase));
 
-    static XElement? Xml(ZipArchive zip, string part)
+    internal static XElement? Xml(ZipArchive zip, string part)
     {
         if (Entry(zip, part) is not { } entry)
             return null;

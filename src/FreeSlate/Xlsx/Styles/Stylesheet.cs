@@ -213,6 +213,7 @@ public sealed partial class Stylesheet
             sheet.tableStyles.Add(Styles.TableStyle.Read(style, sheet.differentialFormats));
         if (Child(root, "tableStyles") is { } tableStyles)
             (sheet.DefaultTableStyle, sheet.DefaultPivotStyle) = ((string?)tableStyles.Attribute("defaultTableStyle"), (string?)tableStyles.Attribute("defaultPivotStyle"));
+        sheet.ReadSlicerStyles(root);
         // The workbook's own palette: its colors in the order of their numbers.
         if (Child(Child(root, "colors"), "indexedColors") is { } palette)
         {

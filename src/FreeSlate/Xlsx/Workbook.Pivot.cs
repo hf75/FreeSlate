@@ -88,7 +88,7 @@ public sealed partial class Workbook
     {
         var root = markup.Root!;
         var main = root.Name.Namespace;
-        return root.Element(main + "pivotCaches")?.Elements(main + "pivotCache").FirstOrDefault(e => RelationshipId(e) == relationshipId);
+        return root.Element(main + "pivotCaches")?.Elements(main + "pivotCache").FirstOrDefault(e => RelationshipId(e) == relationshipId) ?? KeptCacheEntry(relationshipId);
     }
 
     /// <summary>The type of a relationship of the workbook's parts as the workbook part's namespace has it.</summary>
@@ -98,7 +98,8 @@ public sealed partial class Workbook
     /// Adds a pivot cache to the workbook's list of them, with the number tables name it by, and writes the workbook part
     /// into the package; the number given.
     /// </summary>
-    internal int AddPivotCacheEntry(string relationshipId)
+    /// <param name="given">The number of a cache that had one before; null for the next one free.</param>
+    internal int AddPivotCacheEntry(string relationshipId, string? given = null)
     {
         var root = markup.Root!;
         var main = root.Name.Namespace;
@@ -115,9 +116,10 @@ public sealed partial class Workbook
             else
                 root.Add(caches);
         }
-        var ids = caches.Elements(main + "pivotCache").Select(e => int.TryParse((string?)e.Attribute("cacheId"), out var id) ? id : 0).DefaultIfEmpty(0).Max();
+        // Those that slicers alone show have numbers, too.
+        var ids = root.Descendants(main + "pivotCache").Select(e => int.TryParse((string?)e.Attribute("cacheId"), out var id) ? id : 0).DefaultIfEmpty(0).Max();
         // Excel numbers new caches from where the last one ended; a first cache it gives a number of its own.
-        var number = ids + 1;
+        var number = int.TryParse(given, out var before) ? before : ids + 1;
         XNamespace relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
         caches.Add(new XElement(main + "pivotCache", new XAttribute("cacheId", number), new XAttribute(relationships + "id", relationshipId)));
         Package.Replace(part, WorkbookPart());
@@ -132,6 +134,8 @@ public sealed partial class Workbook
         root.Element(main + "pivotCaches")?.Elements(main + "pivotCache").Where(e => RelationshipId(e) == relationshipId).Remove();
         if (root.Element(main + "pivotCaches") is { HasElements: false } empty)
             empty.Remove();
+        if (KeptCacheEntry(relationshipId) != null)
+            ChangeExtensions(e => Xlsx.Slicers.SlicerParts.Unlist(e, relationshipId));
         Package.Replace(part, WorkbookPart());
     }
 }

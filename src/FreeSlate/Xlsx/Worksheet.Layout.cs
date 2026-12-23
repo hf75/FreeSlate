@@ -140,6 +140,7 @@ public sealed partial class Worksheet
         set
         {
             Formattable("formatColumns");
+            using var drawings = HeldDrawings.Of(this, null, 0);
             var pixels = WidthPixels(value);
             SheetSections.Defaults(this, e => e.SetAttributeValue("defaultColWidth", null));
             if (pixels != DefaultPixels())
@@ -316,6 +317,7 @@ public sealed partial class Worksheet
         if (rows is < 0 or > 8 || columns is < 0 or > 8)
             throw new ArgumentOutOfRangeException(rows is < 0 or > 8 ? nameof(rows) : nameof(columns), "An outline has eight levels.");
         Unprotected();
+        using var drawings = HeldDrawings.Of(this, 0, 0);
         if (rows > 0)
         {
             var (levels, below) = (RowLevels(), SummaryBelow);
@@ -389,6 +391,7 @@ public sealed partial class Worksheet
         var levels = RowLevels();
         if (Group(levels, row, SummaryBelow) is not { Count: > 0 } group)
             throw new InvalidOperationException($"Row {row + 1} stands for no group.");
+        using var drawings = HeldDrawings.Of(this, group.Min(), null);
         var below = SummaryBelow;
         var hidden = Within(group, levels, below, r => Cells.Row(r) is { } line && (line.Flags & RowFlags.Collapsed) != 0);
         foreach (var r in group)
@@ -407,6 +410,7 @@ public sealed partial class Worksheet
         var levels = ColumnLevels(list);
         if (Group(levels, column, SummaryRight) is not { Count: > 0 } group)
             throw new InvalidOperationException($"Column {new CellRef(0, column).ToString().TrimEnd('1')} stands for no group.");
+        using var drawings = HeldDrawings.Of(this, null, group.Min());
         var hidden = Within(group, levels, SummaryRight, c => list[c].Collapsed);
         var usual = DefaultWidth;
         foreach (var c in group)
@@ -660,6 +664,7 @@ public sealed partial class Worksheet
     void ChangeColumns(int first, int last, Func<ColumnLook, ColumnLook> change)
     {
         RangeEditor.Ready(this);
+        using var drawings = HeldDrawings.Of(this, null, first);
         var list = ColumnList.Read(this);
         list.Change(first, last, change);
         list.Write();
@@ -668,6 +673,7 @@ public sealed partial class Worksheet
     void ChangeRows(int first, int last, Action<OwnRow> change, bool keep = false)
     {
         RangeEditor.Ready(this);
+        using var drawings = HeldDrawings.Of(this, first, null);
         for (var r = first; r <= last; r++)
         {
             change(Cells.EnsureRow(r));

@@ -39,8 +39,9 @@ static class CellEditor
             if (each.HasCells && SheetMarkup.Rewrite(each, edit, rewriter))
                 each.Touch();
         }
-        TableEdits.Rewrite(edit, rewriter);
+        // The tables come after the drawings: a slicer goes with its column, a filter that is gone shows rows again.
         drawings.After();
+        TableEdits.Rewrite(edit, rewriter);
         CommentEdits.Rewrite(edit);
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
