@@ -9,6 +9,9 @@ public sealed class MakeLine
 {
     public int Number;
     public string Source = "";
+
+    /// <summary>The name of the script the line stands in ("23-errors").</summary>
+    public string Script = "";
     public string Op = "";
     public readonly List<string> Words = [];
     public readonly Dictionary<string, string> Named = new(StringComparer.Ordinal);
@@ -116,6 +119,7 @@ public sealed class MakeBlock
             if (blocks.Count == 0)
                 throw new FormatException($"{path}, line {number}: a block begins with '== name'.");
             var parsed = MakeLine.Parse(line, number);
+            parsed.Script = Path.GetFileNameWithoutExtension(path);
             if (parsed.Op == "base")
                 blocks[^1].Sheets.AddRange(parsed.Words);
             else
