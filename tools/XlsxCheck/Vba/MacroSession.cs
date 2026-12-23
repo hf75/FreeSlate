@@ -71,8 +71,17 @@ public static class MacroSession
             foreach (var function in functions)
             {
                 said = "";
-                if (inWorkbook)
-                    AsUsed(app, (dynamic)book);
+                try
+                {
+                    if (inWorkbook)
+                        AsUsed(app, (dynamic)book);
+                }
+                catch (COMException e) when (HasFallenOver(e) && answers.Count > 0)
+                {
+                    answers[^1] = "failed: Excel fell over";
+                    excel.End();
+                    break;
+                }
                 try
                 {
                     var answer = excel.Step(() => Convert.ToString((object?)app.Run($"'{name}'!{function}"), System.Globalization.CultureInfo.InvariantCulture) ?? "");

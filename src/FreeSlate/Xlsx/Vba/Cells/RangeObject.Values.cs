@@ -282,7 +282,7 @@ sealed partial class RangeObject
                             continue;
                         sheet.ClearCells(all, CellClear.Contents);
                     }
-                    if (isProtected && sheet.Style(r, c).Protection.Locked)
+                    if (isProtected && !sheet.CanEdit(r, c))
                     {
                         Refused = ExcelErrors.Failed("The cell is protected.");
                         continue;

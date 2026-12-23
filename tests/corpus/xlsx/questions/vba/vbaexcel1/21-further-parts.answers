@@ -1,0 +1,327 @@
+# hash=682F2FBA51A32AB5 excel=16.0.20625 asked=2026-12-23
+== ConvertedLater
+$=R[-2]C[-2]
+$=D4
+$=R[-1]C[-1]
+$=A1
+$=R[-2]C[-2]
+$=$A$1
+$R[-2]C[-2]
+$=R[-2]C1
+err 2015
+== LookedUpLater
+$Double
+D2
+$Variant()
+Variant()[D1;D3]
+$Variant()
+$Variant()
+L1
+D2
+$Variant()
+D2
+$Variant()
+Variant()[$ab;D20]
+$Variant()
+$2 2
+D20
+$Variant()
+Variant()[D3;err 2042]
+E13
+$Variant()
+Variant()[D1;D2]
+Variant()[D1;D1]
+== LongTexts
+$#WERT!
+$2
+$#WERT!
+$#WERT!
+$bbbbbbbbbbbb
+$#WERT!
+$#WERT!
+$1
+$aaaaaaaaaaaa
+$#WERT!
+$1
+$#WERT!
+$#WERT!
+$#WERT!
+$1
+$WAHR
+$WAHR
+$x
+$#WERT!
+$#WERT!
+== RowsOfFormulas
+Variant()[D2;D4;D6]
+L3
+$2 1
+$2 1
+Variant()[D1;D4]
+$Variant()
+$Variant()
+Variant()[D2;D4;D6]
+Variant()[$;D2;D3]
+$Variant()
+$Variant()
+$Double
+$Variant()
+$3 1
+Variant()[D1;D2;D3]
+D1,11111111111111E+254
+err 2015
+B-1
+== EmptyResults
+$Double
+$Double
+E438
+E438
+$Range
+$Range
+$Variant()
+E9
+$Variant()
+Variant()[D1;Empty;D3]
+Variant()[D1;D0]
+$Range
+$Range
+$Double
+== OtherSheets
+$Worksheet 3 1 Makro1
+E1004
+$$A$1
+D10,71
+L0
+$=SET.VALUE(B1,A1)
+$=WERT.FESTLEGEN(B1;A1)
+$=RETURN($A$1)
+$=WERT.FESTLEGEN(B1;A1)
+$Makro1
+$4 3 Makro3
+$3 2
+E1004
+B-1
+== BooksOfKinds
+L0
+$Makro# 1 3 Makro1 51
+L0
+$Makro# 1 4 Makro1
+L0
+$Diagramm# 1 Chart Diagramm1
+$Tabelle# 1 Tabelle1
+E1004
+B-1
+E1004
+B-1
+== EventsOfSheets
+$new Worksheet;deactivate Worksheet;
+$nothing
+$nothing
+$activate Worksheet;
+== EventsOfViews
+E9
+$nothing
+$nothing
+$select A1;
+$nothing
+L0
+E424
+$Workbook
+== ViewsWithTables
+L0
+E1004
+L1
+E1004
+E1004
+L1
+I0
+== AutoMacrosLater
+I0
+$auto close;
+I0
+$nothing
+I0
+$auto open;
+I0
+$nothing
+I0
+$nothing
+I0
+$nothing
+E1004
+== SmallParts
+$Benutzerdefinierte &XML-Daten
+$&Kopf- und Fußzeilen
+$Ausgeblendete Zeilen &und Spalten
+$Ausgeblendete &Arbeitsblätter
+$Nicht &sichtbarer Inhalt
+E9
+$Workbook
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+$
+$
+L0
+L0
+Empty
+$
+L0
+B-1
+E9
+$
+E9
+$Styles
+B0
+$Questions.xlsm
+$Questions.xlsm
+== InspectedParts
+$1 0 Wahr 0
+$2 0 Wahr 0
+$3 0 Wahr 0
+$4 0 Wahr 0
+$5 0 Wahr 0
+$1 1 Wahr
+$2 0 Wahr
+$3 1 Wahr
+$4 0 Wahr
+$5 0 Wahr
+== XmlOfProperties
+B-1
+L3
+$ns0
+B-1
+B0
+$First
+$/ns1:coreProperties[1]/ns0:title[1]
+I0
+$Second
+B-1
+B0
+$<CoverPageProperties xmlns="http://schemas.microsoft.com/office/2006/coverPageProps"><PublishDate/><Abstract/><CompanyAddress/><CompanyPhone/><CompanyFax/><CompanyEmail/></CoverPageProperties>
+L6
+== XmlLater
+L3
+$ns0=urn:own
+$ns1=urn:b
+$xml=http://www.w3.org/XML/1998/namespace
+$o=urn:own
+E5
+$
+I0
+$urn:other
+L4
+E9
+I0
+L4
+$8 #comment /ns0:own[1]/comment()[1] 
+$c
+$c
+$1 two /ns0:own[1]/ns1:two[1] urn:b
+$<b:two xmlns:b="urn:b" b:at="2">x&lt;y&gt;z</b:two>
+$x<y>z
+$7 do /ns0:own[1]/processing-instruction('do')[1] 
+$it
+$it
+$1 three /ns0:own[1]/ns0:three[1] urn:own
+$<three xmlns="urn:own"/>
+$
+L1
+$3 /ns0:own[1]/ns1:two[1]/text()[1] x<y>z x&lt;y&gt;z
+$/ns0:own[1]/ns1:two[1]/@ns1:at
+$urn:b
+$b:at="2"
+B0
+B-1
+L1
+$/ns0:own[1]/@one
+B0
+L9
+$/
+$CustomXMLPart
+$Workbook
+$CustomXMLNodes
+E9
+E9
+E-536602612
+$<b:two xmlns:b="urn:b" b:at="2">x&lt;y&gt;z</b:two>
+I0
+$<b:two xmlns:b="urn:b" b:at="2">part</b:two>
+I0
+$<b:two xmlns:b="urn:b" b:at="2">part<b:q xmlns:b="urn:b">1</b:q></b:two>
+E-536602613
+I0
+$<b:two xmlns:b="urn:b" b:at="2">part<p xmlns="urn:b">2</p><b:q xmlns:b="urn:b">1</b:q></b:two>
+I0
+$<b:two xmlns:b="urn:b" b:at="2"><r/><p xmlns="urn:b">2</p><b:q xmlns:b="urn:b">1</b:q></b:two>
+I0
+$<b:two xmlns:b="urn:b" b:at="2"><r/><p xmlns="urn:b">2</p><b:q xmlns:b="urn:b">1</b:q>text</b:two>
+I0
+$<b:two xmlns:b="urn:b" b:at="2"><r/><p xmlns="urn:b">2</p><b:q xmlns:b="urn:b">1</b:q>text<!--said--></b:two>
+E-536602618
+$<b:two xmlns:b="urn:b" b:at="2"><r/><p xmlns="urn:b">2</p><b:q xmlns:b="urn:b">1</b:q>text<!--said--></b:two>
+E13
+$<three xmlns="urn:own"/>
+L0
+E-2147467259
+E-2147467259
+$/
+L2
+L0
+I0
+L1
+E424
+E424
+E424
+L1
+E-2147024809
+$<own xmlns="urn:own" xmlns:b="urn:b" one="1"><!--c--><b:two b:at="2"><r xmlns=""/><p xmlns="urn:b">2</p><b:q xmlns:b="urn:b">1</b:q>text<!--said--></b:two><?do it?><three/></own>
+I0
+$<b:two xmlns:b="urn:b" b:at="2"><r/><p xmlns="urn:b">2</p><b:q xmlns:b="urn:b">1</b:q>text<!--said--></b:two>
+$/ns0:own[1]/ns1:two[1]
+== XmlOfLoaded
+$
+B-1
+E-2147467259
+B-1
+$<a/>
+$/a[1]
+L1
+$xml=http://www.w3.org/XML/1998/namespace
+E-536602616
+E-536602616
+E-2147467259
+E-2147467259
+I0
+$<?xml version="1.0" encoding="utf-16"?><c d="&quot;&amp;">&lt;</c>
+$<
+$"&
+$d="&quot;&amp;"
+L3
+E9
+== EditedLater
+I0
+E1004
+I0
+E1004
+E1004
+E1004
+E1004
+E1004
+$Free
+E1004
+E1004
+$Free
+I0
+I0
+B-1
+B0
+B0
+$$A$2:$B$4
+$$D$2:$E$4
+L1
+E1004
+I0

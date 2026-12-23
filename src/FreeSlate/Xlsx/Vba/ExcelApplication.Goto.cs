@@ -65,8 +65,12 @@ public sealed partial class ExcelApplication
     internal VbaValue Converted(VbaArguments a)
     {
         var from = Style(a[1]);
-        var to = a.Has(2) ? Style(a[2]) : from;
-        (bool, bool)? absolute = !a.Has(3) ? null : a[3].ToInt32() switch { 1 => (true, true), 2 => (true, false), 3 => (false, true), 4 => (false, false), _ => throw Refused() };
+        // Without the notation wanted it is that by numbers (measured).
+        var to = a.Has(2) ? Style(a[2]) : ReferenceStyle.R1C1;
+        // Another kind of notation than the two is A1, one of references than the four Error 2015 (measured).
+        if (a.Has(3) && a[3].ToInt32() is < 1 or > 4)
+            return VbaValue.Error(2015);
+        (bool, bool)? absolute = !a.Has(3) ? null : a[3].ToInt32() switch { 1 => (true, true), 2 => (true, false), 3 => (false, true), 4 => (false, false), _ => null };
         var cell = a.Has(4) ? a.Range(4) : Selection as RangeObject;
         var sheet = cell?.Sheet ?? active?.Sheets.FirstOrDefault(s => s.HasCells) ?? throw Refused();
         try
@@ -78,7 +82,7 @@ public sealed partial class ExcelApplication
             return VbaValue.Error(2015);
         }
 
-        static ReferenceStyle Style(VbaValue style) => style.ToInt32() switch { 1 => ReferenceStyle.A1, -4150 => ReferenceStyle.R1C1, _ => throw Refused() };
+        static ReferenceStyle Style(VbaValue style) => style.ToInt32() == -4150 ? ReferenceStyle.R1C1 : ReferenceStyle.A1;
 
         static VbaException Refused() => ExcelErrors.MethodFailed("ConvertFormula", "Application");
     }

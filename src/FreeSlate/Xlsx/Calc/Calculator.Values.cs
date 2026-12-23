@@ -48,10 +48,16 @@ sealed partial class Evaluator
             Push(name, arguments[i]);
             written[i] = new NameNode(null, name);
         }
-        var value = Eval(new FunctionNode(function.Name, written, "") { Bound = function }, State.Dynamic);
-        Pop(null);
-        TakesAnyBook = false;
-        return Unavailable ? default(Value?) : value;
+        try
+        {
+            var value = Eval(new FunctionNode(function.Name, written, "") { Bound = function }, State.Dynamic);
+            return Unavailable ? default(Value?) : value;
+        }
+        finally
+        {
+            Pop(null);
+            TakesAnyBook = false;
+        }
     }
 
     /// <summary>Whether functions that need the cells themselves take those of any workbook: they are handed over by whoever has it open.</summary>

@@ -77,6 +77,7 @@ sealed class ProtectionObject(Worksheet sheet) : SheetPart(sheet)
         Allows("AllowUsingPivotTables", SheetAllowances.PivotTables);
         // Of a sheet that is not protected all is False.
         void Allows(string name, SheetAllowances allowance) => t.Get(name + " As Boolean", o => o.Sheet.IsProtected && o.Sheet.Allowances.HasFlag(allowance));
+        t.Get("AllowEditRanges As AllowEditRanges", o => new AllowEditRangesObject(o.Sheet));
     });
 
     public override VbaType Type => Described;

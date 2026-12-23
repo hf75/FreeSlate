@@ -61,8 +61,18 @@ public sealed partial class ExcelApplication
     {
         if (text.StartsWith('='))
             text = text[1..];
-        // Several areas are one operand only in parentheses.
-        if (FormulaParser.TryParse(text.Contains(',') ? $"({text})" : text, 0, 0) is not { } parts)
+        // Several areas are one operand only in parentheses. Newer functions are named as users name them, not as files do (_xlfn.XLOOKUP).
+        text = text.Contains(',') ? $"({text})" : text;
+        try
+        {
+            if (text.Contains('('))
+                text = TypedFormula.Prefixed(text);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+        if (FormulaParser.TryParse(text, 0, 0) is not { } parts)
             return null;
         Settle(sheet.Workbook);
         var (before, failed) = (evaluating, failures);
@@ -95,7 +105,7 @@ public sealed partial class ExcelApplication
         if (value.IsReference)
             return CellsOf(value.Reference) is { } found ? found : VbaValue.Error(2023);
         if (!value.IsArray)
-            return CellValues.Of(value.ToCell());
+            return value.IsError && value.Error == CellError.Name && IsByNumbers(text) ? VbaValue.Error(2015) : CellValues.Of(value.ToCell());
         var array = value.Array;
         // One row is an array of one dimension: Evaluate("{1,2,3}")(3) is 3 (measured).
         if (array.Rows == 1)
@@ -108,6 +118,10 @@ public sealed partial class ExcelApplication
         }
         return CellValues.Of(values);
     }
+
+    /// <summary>Whether a text names a cell by numbers, "R3C2": it is no formula here, not an unknown name (measured).</summary>
+    static bool IsByNumbers(string text) =>
+        text.Length > 1 && text[0] is 'R' or 'r' && text.IndexOfAny(['C', 'c']) is > 0 and var column && text.AsSpan(1, column - 1).IndexOfAnyExceptInRange('0', '9') < 0 && text.AsSpan(column + 1).IndexOfAnyExceptInRange('0', '9') < 0;
 
     /// <summary>The cells all of some ranges have in common; Nothing where there are none.</summary>
     internal VbaValue Intersect(VbaArguments a)

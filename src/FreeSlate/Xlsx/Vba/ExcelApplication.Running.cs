@@ -175,7 +175,10 @@ public sealed partial class ExcelApplication
     /// <summary>Whether a macro runs.</summary>
     public bool IsRunning => running > 0;
 
-    bool alerted;
+    bool alerted, updated;
+
+    /// <summary>Keeps what the first run finds of the settings that are as before after it (both measured).</summary>
+    void KeepSettings() => (alerted, updated) = (DisplayAlerts, ScreenUpdating);
 
     /// <summary>
     /// A run begins. The first of them is a step of its own for the program that keeps steps (<see cref="Workbook.History"/>): it can take back what a macro did, which Excel cannot.
@@ -184,7 +187,7 @@ public sealed partial class ExcelApplication
     {
         if (running++ > 0 || calling != null)
             return;
-        alerted = DisplayAlerts;
+        KeepSettings();
         foreach (var known in opened)
             known.Book.History.Part(procedure);
     }
@@ -196,7 +199,7 @@ public sealed partial class ExcelApplication
             return;
         foreach (var known in opened.ToArray())
             Settle(known.Book);
-        ScreenUpdating = true;
+        ScreenUpdating = updated;
         DisplayAlerts |= alerted;
         KeptOf(Object.KeptBy).Remove("StatusBar");
     }
