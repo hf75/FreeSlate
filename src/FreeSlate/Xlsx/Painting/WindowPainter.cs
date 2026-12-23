@@ -114,15 +114,47 @@ sealed class WindowPainter
     /// <summary>The corner a filter's button in a cell begins at, from where the cell ends.</summary>
     public static (double X, double Y) FilterButton(double right, double bottom) => (right - 1 - ButtonSize, bottom - 2 - ButtonSize);
 
+    /// <summary>How many pixels the marks in the corners of cells are wide and high: 6, and as many as the zoom makes of them.</summary>
+    public static int MarkSize(ScreenDevice device) => (int)Math.Round(6 * device.Percent / 100, MidpointRounding.AwayFromZero);
+
+    /// <summary>The cells the green corner of a cell or of the merged cells around it stands in; null where there is none.</summary>
+    public static RangeRef? Marked(ScreenDevice device, int row, int column)
+    {
+        var range = device.Sheet.MergedRange(row, column) ?? new RangeRef(row, column, row, column);
+        return device.Sheet.Checks.Marks(range.Row, range.Column) != ErrorCheck.None ? range : null;
+    }
+
+    /// <summary>The green corners of cells that fail one of Excel's error checks: a triangle at their top left, its first row as wide as it is high.</summary>
+    void Errors(Track rows, Track columns)
+    {
+        var size = MarkSize(device);
+        for (var i = 0; i < rows.Lines.Length; i++)
+        {
+            if (rows.At[i + 1] == rows.At[i] || device.Sheet.Cells.Row(rows.Lines[i]) is not { } row || columns.Lines.Length == 0)
+                continue;
+            var at = row.Find(columns.Lines[0]);
+            for (at = at < 0 ? ~at : at; at < row.Count && row.Cells[at].Column is var column && column <= columns.Lines[^1]; at++)
+            {
+                var j = columns.First(column);
+                if (columns.Lines[j] != column || columns.At[j + 1] == columns.At[j] || Marked(device, rows.Lines[i], column) is not { } range || range.Column != column || range.Row != rows.Lines[i])
+                    continue;
+                for (var line = 0; line < size; line++)
+                    Rect(columns.At[j], rows.At[i] + line, size - line, 1, colors.Error);
+            }
+        }
+    }
+
     void Marks(Track rows, Track columns)
     {
+        if (device.Sheet.Workbook.BackgroundChecking)
+            Errors(rows, columns);
         foreach (var (key, thread) in device.Notes.Select(k => (k, false)).Concat(device.Threads.Select(k => (k, true))))
         {
             var cell = Grid.Cell(key);
             var range = device.Sheet.MergedRange(cell.Row, cell.Column) ?? new RangeRef(cell);
             if (columns.Span(range.Column, range.LastColumn) is not (_, var right) || rows.Span(range.Row, range.LastRow) is not (var top, _) || double.IsInfinity(right) || double.IsInfinity(top))
                 continue;
-            var size = (int)Math.Round(6 * device.Percent / 100, MidpointRounding.AwayFromZero);
+            var size = MarkSize(device);
             // A note's mark is a triangle, that of a thread a block without its lower left corner.
             for (var i = 0; i < size; i++)
             {

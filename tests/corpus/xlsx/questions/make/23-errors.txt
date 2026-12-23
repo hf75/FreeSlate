@@ -1,5 +1,6 @@
 # Checks a user has told Excel to ignore for some cells (the green corner's menu, "Ignore Error").
-# ignore RANGE n… and regard RANGE n…: cell by cell, n as XlErrorChecks numbers the checks.
+# ignore RANGE n… and regard RANGE n…: cell by cell, n as XlErrorChecks numbers the checks. Where two checks are ignored for
+# exactly the same cells, Excel writes none of them into the file (a fault of this version): no block asks for that.
 == a number as text
 typed A1 "'5"
 ignore A1 3
@@ -41,9 +42,6 @@ set A1 5
 ignore A1 3
 == an empty cell
 ignore C3 1
-== every check of a cell
-typed A1 "'5"
-ignore A1 1 2 3 4 5 6 7 8 9 10
 == a column
 typed A1:A5 "'5"
 ignore A1:A5 3
@@ -62,22 +60,10 @@ ignore E5 3
 typed A1:D4 "'5"
 ignore A1:A4 3
 ignore B4:D4 3
-== two checks of a cell
-typed A1 "'5"
-ignore A1 3
-ignore A1 1
-== two checks, one after the other from the last
-typed A1 "'5"
-ignore A1 6
-ignore A1 1
 == two checks of areas that overlap
 typed A1:C6 "'5"
 ignore A1:A5 3
 ignore A3:C6 1
-== two checks of the same area
-typed A1:B3 "'5"
-ignore A1:B3 3
-ignore A1:B3 2
 == a cell regarded again
 typed A1:A5 "'5"
 ignore A1:A5 3
@@ -167,3 +153,67 @@ copy-sheet
 typed A1 "'5"
 protect
 ignore A1 3
+== the same text again
+typed A1:A3 "'5"
+ignore A1:A3 3
+typed A2 "'5"
+== another format
+typed A1:A3 "'5"
+ignore A1:A3 3
+format A2 number=0.00
+== formats cleared
+typed A1:A3 "'5"
+ignore A1:A3 3
+clear-formats A2
+== another result
+set A1 0
+set B1 "=1/A1"
+set B2 "=1/A1"
+ignore B1:B2 1
+set A1 5
+== a row put in below
+typed A1:A5 "'5"
+ignore A1:A5 3
+insert-rows 6:6
+== cells put in, shifted down
+typed A1:D5 "'5"
+ignore A1:D5 3
+insert-cells B2:C3 down
+== cells put in, shifted right
+typed A1:D5 "'5"
+ignore A1:D5 3
+insert-cells B2:C3 right
+== cells taken out, shifted up
+typed A1:D5 "'5"
+ignore A1:D5 3
+delete-cells B2:C3 up
+== cells taken out, shifted left
+typed A1:D5 "'5"
+ignore A1:D5 3
+delete-cells B2:C3 left
+== a column taken out
+typed A1:D5 "'5"
+ignore A1:D5 3
+delete-columns B:B
+== moved as a whole
+typed A1:A3 "'5"
+ignore A1:A3 3
+move-cells A1:A3 C5
+== filled over
+typed A1:A4 "'5"
+ignore A1:A4 3
+fill-down A1:A4
+== sorted, the first row stays
+typed A1 "'1"
+typed A2 "'3"
+typed A3 "'2"
+ignore A1:A3 3
+sort A1:A3
+== merged
+typed A1:B2 "'5"
+ignore A1:B2 3
+merge A1:B2
+== two checks of cells that differ
+typed A1:A3 "'5"
+ignore A1:A3 3
+ignore A2 1

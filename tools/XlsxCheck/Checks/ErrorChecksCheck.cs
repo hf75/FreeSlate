@@ -29,7 +29,7 @@ public sealed class ErrorChecksCheck : ICheckCommand
     static string Folder => Path.Combine(Repo.Root, "tests", "corpus", "xlsx", "questions", "errorchecks");
 
     /// <summary>The verbs behind a range; anything else is what its cells hold.</summary>
-    static readonly string[] Verbs = ["old", "array", "typed", "number", "locked", "hide", "list", "valid", "table", "merge", "name", "protect", "clear", "delete", "insert", "ignore"];
+    static readonly string[] Verbs = ["old", "array", "typed", "number", "locked", "hide", "list", "valid", "noblank", "table", "merge", "name", "protect", "clear", "delete", "insert", "ignore"];
 
     internal static List<Case> Read(string path)
     {
@@ -83,7 +83,63 @@ public sealed class ErrorChecksCheck : ICheckCommand
             files = [.. Directory.GetFiles(Folder, "*.txt").Order(StringComparer.Ordinal)];
         if (asking)
             return OperatingSystem.IsWindows() ? ErrorChecksTruth.Run(files) : 1;
+        var lines = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        // For each check how many cells fail it in both, in Excel alone and in the engine alone.
+        var (both, excelOnly, engineOnly) = (new int[Checks + 1], new int[Checks + 1], new int[Checks + 1]);
+        var (sheets, alike) = (0, 0);
+        foreach (var file in files)
+        {
+            var asked = Read(file).Where(c => c.Answer != null).ToList();
+            var answers = asked.AsParallel().AsOrdered().WithDegreeOfParallelism(4).Select(ErrorChecksSheets.Ask).ToList();
+            for (var i = 0; i < asked.Count; i++)
+            {
+                var (excel, engine) = (Cells(asked[i].Answer!), Cells(answers[i]));
+                var otherwise = new List<string>();
+                foreach (var cell in excel.Keys.Union(engine.Keys))
+                {
+                    int[] theirs = excel.GetValueOrDefault(cell) ?? [], ours = engine.GetValueOrDefault(cell) ?? [];
+                    foreach (var check in theirs.Union(ours).Order())
+                    {
+                        var (said, found) = (theirs.Contains(check), ours.Contains(check));
+                        (said && found ? both : said ? excelOnly : engineOnly)[check]++;
+                        if (said != found)
+                            otherwise.Add($"{cell}:{(said ? "-" : "+")}{check}");
+                    }
+                }
+                sheets++;
+                if (otherwise.Count == 0)
+                    alike++;
+                else if (options.Contains("--verbose"))
+                    Console.WriteLine($"{Path.GetFileNameWithoutExtension(file)}: {asked[i].Name}: {string.Join(' ', otherwise)}");
+                lines[$"{Path.GetFileNameWithoutExtension(file)}: {asked[i].Name}"] = otherwise.Count == 0 ? $"ok {excel.Count}" : $"otherwise {string.Join(' ', otherwise.Take(20))}";
+            }
+        }
+        for (var check = 0; check <= Checks; check++)
+        {
+            if (both[check] + excelOnly[check] + engineOnly[check] > 0)
+                Console.WriteLine($"  {(check == 0 ? "refused" : "check " + check),-9} {both[check],6} cells as Excel, {excelOnly[check],4} in Excel alone, {engineOnly[check],4} in the engine alone");
+        }
+        Console.WriteLine($"errorchecks: {sheets} sheets, {alike} as Excel, {sheets - alike} otherwise");
+        Baseline.Update("errorchecks", lines);
         return 0;
+    }
+
+    /// <summary>How many checks Excel has (XlErrorChecks).</summary>
+    const int Checks = 10;
+
+    /// <summary>An answer by cells: "A1:3 C6:5,9"; a step that was refused stands as the check 0 of its cells.</summary>
+    static Dictionary<string, int[]> Cells(string answer)
+    {
+        var cells = new Dictionary<string, int[]>(StringComparer.Ordinal);
+        foreach (var word in answer.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var cut = word.LastIndexOf(':');
+            if (word.StartsWith("refused:", StringComparison.Ordinal))
+                cells[word] = [0];
+            else
+                cells[word[..cut]] = [.. word[(cut + 1)..].Split(',').Select(i => int.Parse(i, CultureInfo.InvariantCulture))];
+        }
+        return cells;
     }
 
     /// <summary>What a value of a case is: a number, a logical value, a text between quotes or behind an apostrophe.</summary>

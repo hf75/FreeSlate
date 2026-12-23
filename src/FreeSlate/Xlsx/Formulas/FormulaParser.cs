@@ -514,11 +514,13 @@ sealed partial class FormulaParser
     /// Whether a text can name something (a name, a table) in a workbook of a culture: a letter, an underscore or a
     /// backslash first, then letters, digits, points, underscores, backslashes and question marks, 255 at most; no
     /// reference to a cell in either notation (A1, R1C1, R, C, in German Z1S1, Z, S; see Culture.IsByNumbers) and no
-    /// logical value of the language (measured: a German Excel takes TRUE for a name and refuses WAHR).
+    /// logical value of the language (measured: a German Excel takes TRUE for a name and refuses WAHR). Refused as well
+    /// are a backslash with one more character (\a, \1; \ and \ab are names) and what begins as the prefixes files write
+    /// (_xlfn, _xlfn.x, _xlnm.Print_Area).
     /// </summary>
     public static bool IsName(string text, Culture culture)
     {
-        if (text.Length is 0 or > 255 || !IsNameStart(text[0]))
+        if (text.Length is 0 or > 255 || !IsNameStart(text[0]) || text is ['\\', _] || IsPrefixed(text))
             return false;
         foreach (var c in text)
         {
@@ -527,6 +529,14 @@ sealed partial class FormulaParser
         }
         return !CellRef.TryParse(text, out _) && !culture.IsByNumbers(text)
                && !text.Equals(culture.TrueText, StringComparison.OrdinalIgnoreCase) && !text.Equals(culture.FalseText, StringComparison.OrdinalIgnoreCase);
+    }
+
+    static bool IsPrefixed(string text)
+    {
+        if (!text.StartsWith("_xl", StringComparison.OrdinalIgnoreCase))
+            return false;
+        var end = text.IndexOf('.');
+        return (end < 0 ? text : text[..end]).ToLowerInvariant() is "_xlfn" or "_xlnm" or "_xlpm" or "_xlop" or "_xludf" or "_xleta" or "_xlws" or "_xlbgnm";
     }
 
     static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';

@@ -259,6 +259,23 @@ public sealed partial class Worksheet
         }
     }
 
+    /// <summary>The sheet's rules with their cells, read once for many cells.</summary>
+    internal sealed record RuleSet(List<(DataValidation Rule, List<RangeRef> Ranges, CellRef Origin)> Rules);
+
+    internal RuleSet ReadRules() =>
+        new([.. ValidationElements().Select(e => (ReadValidation(e.Element), e.Ranges, new CellRef(e.Ranges.Min(r => r.Row), e.Ranges.Min(r => r.Column))))]);
+
+    /// <summary><see cref="Accepts"/> with rules read before.</summary>
+    internal bool Passes(int row, int column, CellValue value, RuleSet rules)
+    {
+        foreach (var (rule, ranges, origin) in rules.Rules)
+        {
+            if (ranges.Exists(r => r.Contains(row, column)))
+                return Allows(rule, origin, row, column, value);
+        }
+        return true;
+    }
+
     bool Allows(DataValidation rule, CellRef origin, int row, int column, CellValue value)
     {
         if (rule.Kind == ValidationKind.Any)

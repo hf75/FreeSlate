@@ -50,6 +50,9 @@ public sealed record SheetWindowColors
     /// <summary>The mark of a cell with a thread of comments.</summary>
     public uint Comment { get; init; } = 0x7A3E9D;
 
+    /// <summary>The corner of a cell that fails one of Excel's error checks.</summary>
+    public uint Error { get; init; } = 0x008000;
+
     /// <summary>The numbers of the rows a filter has passed.</summary>
     public uint FilteredRow { get; init; } = 0x0000FF;
 
@@ -98,6 +101,8 @@ public enum WindowPart
     FilterButton,
     /// <summary>The button that opens or closes the item of a pivot table the cell is the label of.</summary>
     ItemButton,
+    /// <summary>The green corner of a cell that fails one of Excel's error checks; <see cref="Worksheet.ErrorMarks(int, int)"/> tells which.</summary>
+    ErrorMark,
     /// <summary>The frame of what is selected, by which the cells are moved.</summary>
     SelectionEdge,
     /// <summary>The small square at the frame's corner, by which the cells are continued.</summary>
@@ -388,6 +393,9 @@ public sealed class SheetWindow
             && ScreenPainter.PivotButton(at.Device, paint, Colors, cell.Row, cell.Column, label.X, label.Y) is { } sign
             && x >= sign.X && x < sign.X + sign.Size && y >= sign.Y && y < sign.Y + sign.Size)
             return new WindowHit(WindowPart.ItemButton, cell);
+        if (Sheet.Workbook.BackgroundChecking && WindowPainter.Marked(at.Device, cell.Row, cell.Column) is { } marked && Bounds(marked) is { } corner
+            && Math.Floor(x - corner.X) + Math.Floor(y - corner.Y) < WindowPainter.MarkSize(at.Device))
+            return new WindowHit(WindowPart.ErrorMark, marked.First);
         return new WindowHit(WindowPart.Cell, cell);
     }
 

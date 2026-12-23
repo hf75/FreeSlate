@@ -81,6 +81,8 @@ public sealed partial class NotationCheck : ICheckCommand
     {
         var book = Workbook.Create([.. Sheets, .. more]);
         book.Culture = Culture.Get("de-DE");
+        // Of the year the questions were asked in: a name given 1.5 is the first of May of it.
+        book.Clock = () => new DateTime(2026, 12, 23);
         var data = book.Sheets[0];
         for (var r = 0; r < 5; r++)
         {
@@ -208,13 +210,24 @@ public sealed partial class NotationCheck : ICheckCommand
             return fault;
         if (line.Length > 4)
         {
-            // What Excel itself reads otherwise than it wrote it.
-            Type(data, at, "Formula2R1C1", r1c1);
-            return Compare(line[4..], [Showing(data, at, "Formula2")]);
+            // What Excel itself reads otherwise than it wrote it, or refuses: LET(r,…) names a row there.
+            try
+            {
+                Type(data, at, "Formula2R1C1", r1c1);
+                return Compare(line[4..], [Showing(data, at, "Formula2")]);
+            }
+            catch (FormatException)
+            {
+                data[at] = CellValue.Empty;
+                return Compare(line[4..], ["refused"]);
+            }
         }
         foreach (var (way, text) in new[] { ("Formula2R1C1", r1c1), ("Formula2R1C1Local", line[3]) })
         {
             data[at] = CellValue.Empty;
+            // Excel refuses its own text in German where LET or LAMBDA name a value z or s (measured in typed.tsv).
+            if (way.EndsWith("Local", StringComparison.Ordinal) && GermanLetters().IsMatch(text))
+                continue;
             Type(data, at, way, text);
             if (data.Formula(at.Row, at.Column) is var again && again != file)
                 return $"{way} read again: {again} for {file}";
@@ -335,6 +348,9 @@ public sealed partial class NotationCheck : ICheckCommand
     /// <summary>Sheets, fixed cells, spills, whole columns and rows, names given by the formula, ranges between calls, areas and what two share.</summary>
     [GeneratedRegex(@"[!$#%^]|LET\(|LAMBDA\(|[(,][A-Z]+:[A-Z]+[,)]|[(,]\d+:\d+[,)]|\):|:[A-Z.]+\(|\(\(|[A-Z0-9] +[A-Z]|\)\(")]
     private static partial Regex Signs();
+
+    [GeneratedRegex(@"(LET|LAMBDA)\([^()]*(?<=[(;\[])[ZS](?=[;\]])", RegexOptions.IgnoreCase)]
+    private static partial Regex GermanLetters();
 
     [GeneratedRegex(@"\d+")]
     private static partial Regex Numbers();

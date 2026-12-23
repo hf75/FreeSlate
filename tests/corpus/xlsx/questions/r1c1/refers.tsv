@@ -1,96 +1,140 @@
-RefersTo	=A1
-RefersTo	=Data!A1
-RefersTo	=$A$1
-RefersTo	=Data!$A$1:$B$3
-RefersTo	=RC[1]
-RefersTo	5
-RefersTo	abc
-RefersTo	=Data!C30
-RefersTo	=D29
-RefersTo	='My Sheet'!A1
-RefersTo	=1:3
-RefersTo	=Total
-RefersTo	=Total:Data!A1
-RefersTo	-5
-RefersTo	1.5
-RefersTo	TRUE
-RefersTo	="x"
-RefersTo	a"b
-RefersTo	=1+1
-RefersTo	
-RefersToR1C1	=RC[1]
-RefersToR1C1	=A1
-RefersToR1C1	=RC
-RefersToR1C1Local	=Z1S1
-RefersToR1C1Local	=ZS(-1)
-RefersToR1C1Local	=SUMME(Z(-3)S:Z(-1)S)
-RefersToR1C1Local	=RC[-1]
-RefersToR1C1Local	=Data!Z(1)S
-RefersToR1C1Local	=ZS(-4)
-RefersToR1C1Local	=A1
-RefersToR1C1Local	=Z1
-RefersToR1C1Local	=S(1)
-RefersToR1C1Local	='My Sheet'!ZS
-RefersToR1C1Local	=Z(1)S(1):Z(2)S(2)
-RefersToR1C1Local	=ZS:Two!Z(1)S
-RefersToR1C1Local	=SUMME(ZS(1);Two!ZS(1))
-RefersToR1C1Local	=Z:Z
-RefersToR1C1Local	=S:S(1)
-RefersToR1C1Local	=ZEILE(Z)
-RefersToR1C1Local	=ZS(1)#
-RefersToR1C1Local	=@S
-RefersToR1C1Local	=LAMBDA(x;x+ZS(1))
-RefersToR1C1Local	=Sales[Qty]
-RefersToR1C1Local	5
-RefersToR1C1Local	1,5
-RefersToR1C1Local	abc
-RefersToR1C1Local	WAHR
-RefersToR1C1Local	#NV
-RefersToR1C1Local	=#NV
-RefersToR1C1Local	=Z1S1;Z2S2
-RefersToR1C1Local	=(Z1S1;Z2S2)
-RefersToR1C1Local	=SUMME(Data:Two!ZS)
-RefersToLocal	=$A$1
-RefersToLocal	=SUMME(A1:A3)
-RefersToLocal	=Z1S1
-RefersToLocal	=ZS(1)
-RefersToLocal	=R1C1
-RefersToLocal	=A1
-RefersToLocal	=B2:C3
-RefersToLocal	=XFD1048576
-RefersToLocal	=A:A
-RefersToLocal	=$A:$A
-RefersToLocal	=2:2
-RefersToLocal	=Two!A1
-RefersToLocal	=A1+Two!A1
-RefersToLocal	=ZEILE()
-RefersToLocal	=SUMME(Sales[Qty])
-RefersToLocal	5
-RefersToLocal	1,5
-RefersToLocal	-5
-RefersToLocal	5%
-RefersToLocal	abc
-RefersToLocal	WAHR
-RefersToLocal	1.5.2026
-RefersToLocal	#NV
-RefersToLocal	{1.2}
-RefersToLocal	={1.2;3.4}
-RefersToLocal	=A1#
-RefersToLocal	=@A1:A3
-RefersToLocal	=INDIREKT("A1")
-RefersToLocal	="A1"
-RefersToLocal	=LAMBDA(x;x+A1)
-RefersToLocal	=Unknown
-RefersToLocal	=Foo(A1)
-RefersToLocal	=Data!A1:B2 Data!B2:C3
-RefersToLocal	=A1:B2 B2:C3
-RefersToLocal	A1
-RefersToLocal	SUMME(1)
-RefersToLocal	+5
-RefersToLocal	+A1
-RefersToLocal	'abc
-RefersToLocal	 5
-RefersToLocal	 =5
-RefersToLocal	= 5
-RefersToLocal	1 1/2
-RefersToLocal	5 €
+RefersTo	=A1	=Data!D30	=Data!D30	=Data!RC	=Data!ZS	=Data!F40	=Data!F40	=Data!RC	=Data!ZS	=Data!A1	=Data!A1	=Data!RC	=Data!ZS
+RefersTo	=Data!A1	=Data!D30	=Data!D30	=Data!RC	=Data!ZS	=Data!F40	=Data!F40	=Data!RC	=Data!ZS	=Data!A1	=Data!A1	=Data!RC	=Data!ZS
+RefersTo	=$A$1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1
+RefersTo	=Data!$A$1:$B$3	=Data!$A$1:$B$3	=Data!$A$1:$B$3	=Data!R1C1:R3C2	=Data!Z1S1:Z3S2	=Data!$A$1:$B$3	=Data!$A$1:$B$3	=Data!R1C1:R3C2	=Data!Z1S1:Z3S2	=Data!$A$1:$B$3	=Data!$A$1:$B$3	=Data!R1C1:R3C2	=Data!Z1S1:Z3S2
+RefersTo	=RC[1]	refused
+RefersTo	5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersTo	abc	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"
+RefersTo	=Data!C30	=Data!F59	=Data!F59	=Data!R[29]C[2]	=Data!Z(29)S(2)	=Data!H69	=Data!H69	=Data!R[29]C[2]	=Data!Z(29)S(2)	=Data!C30	=Data!C30	=Data!R[29]C[2]	=Data!Z(29)S(2)
+RefersTo	=D29	=Data!G58	=Data!G58	=Data!R[28]C[3]	=Data!Z(28)S(3)	=Data!I68	=Data!I68	=Data!R[28]C[3]	=Data!Z(28)S(3)	=Data!D29	=Data!D29	=Data!R[28]C[3]	=Data!Z(28)S(3)
+RefersTo	='My Sheet'!A1	='My Sheet'!D30	='My Sheet'!D30	='My Sheet'!RC	='My Sheet'!ZS	='My Sheet'!F40	='My Sheet'!F40	='My Sheet'!RC	='My Sheet'!ZS	='My Sheet'!A1	='My Sheet'!A1	='My Sheet'!RC	='My Sheet'!ZS
+RefersTo	=1:3	=Data!30:32	=Data!30:32	=Data!R:R[2]	=Data!Z:Z(2)	=Data!40:42	=Data!40:42	=Data!R:R[2]	=Data!Z:Z(2)	=Data!1:3	=Data!1:3	=Data!R:R[2]	=Data!Z:Z(2)
+RefersTo	=Total	=Total	=Total	=Total	=Total	=Total	=Total	=Total	=Total	=Total	=Total	=Total	=Total
+RefersTo	=Total:Data!A1	=Total:Data!D30	=Total:Data!D30	=Total:Data!RC	=Total:Data!ZS	=Total:Data!F40	=Total:Data!F40	=Total:Data!RC	=Total:Data!ZS	=Total:Data!A1	=Total:Data!A1	=Total:Data!RC	=Total:Data!ZS
+RefersTo	-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5
+RefersTo	1.5	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143
+RefersTo	TRUE	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"	="TRUE"
+RefersTo	="x"	="x"	="x"	="x"	="x"	="x"	="x"	="x"	="x"	="x"	="x"	="x"	="x"
+RefersTo	a"b	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"	="a""b"
+RefersTo	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1	=1+1
+RefersTo		=	=	=	=	=	=	=	=	=	=	=	=
+RefersToR1C1	=RC[1]	refused
+RefersToR1C1	=A1	='A1'	='A1'	=A1	=A1	='A1'	='A1'	=A1	=A1	='A1'	='A1'	=A1	=A1
+RefersToR1C1	=RC	refused
+RefersToR1C1Local	=Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1
+RefersToR1C1Local	=ZS(-1)	=Data!C30	=Data!C30	=Data!RC[-1]	=Data!ZS(-1)	=Data!E40	=Data!E40	=Data!RC[-1]	=Data!ZS(-1)	=Data!XFD1	=Data!XFD1	=Data!RC[16383]	=Data!ZS(16383)
+RefersToR1C1Local	=SUMME(Z(-3)S:Z(-1)S)	=SUM(Data!D27:D29)	=SUMME(Data!D27:D29)	=SUM(Data!R[-3]C:R[-1]C)	=SUMME(Data!Z(-3)S:Z(-1)S)	=SUM(Data!F37:F39)	=SUMME(Data!F37:F39)	=SUM(Data!R[-3]C:R[-1]C)	=SUMME(Data!Z(-3)S:Z(-1)S)	=SUM(Data!A1048574:A1048576)	=SUMME(Data!A1048574:A1048576)	=SUM(Data!R[1048573]C:R[1048575]C)	=SUMME(Data!Z(1048573)S:Z(1048575)S)
+RefersToR1C1Local	=RC[-1]	refused
+RefersToR1C1Local	=Data!Z(1)S	=Data!D31	=Data!D31	=Data!R[1]C	=Data!Z(1)S	=Data!F41	=Data!F41	=Data!R[1]C	=Data!Z(1)S	=Data!A2	=Data!A2	=Data!R[1]C	=Data!Z(1)S
+RefersToR1C1Local	=ZS(-4)	=Data!XFD30	=Data!XFD30	=Data!RC[16380]	=Data!ZS(16380)	=Data!B40	=Data!B40	=Data!RC[-4]	=Data!ZS(-4)	=Data!XFA1	=Data!XFA1	=Data!RC[16380]	=Data!ZS(16380)
+RefersToR1C1Local	=A1	refused
+RefersToR1C1Local	=Z1	=Data!$1:$1	=Data!$1:$1	=Data!R1	=Data!Z1	=Data!$1:$1	=Data!$1:$1	=Data!R1	=Data!Z1	=Data!$1:$1	=Data!$1:$1	=Data!R1	=Data!Z1
+RefersToR1C1Local	=S(1)	=Data!E:E	=Data!E:E	=Data!C[1]	=Data!S(1)	=Data!G:G	=Data!G:G	=Data!C[1]	=Data!S(1)	=Data!B:B	=Data!B:B	=Data!C[1]	=Data!S(1)
+RefersToR1C1Local	='My Sheet'!ZS	='My Sheet'!D30	='My Sheet'!D30	='My Sheet'!RC	='My Sheet'!ZS	='My Sheet'!F40	='My Sheet'!F40	='My Sheet'!RC	='My Sheet'!ZS	='My Sheet'!A1	='My Sheet'!A1	='My Sheet'!RC	='My Sheet'!ZS
+RefersToR1C1Local	=Z(1)S(1):Z(2)S(2)	=Data!E31:F32	=Data!E31:F32	=Data!R[1]C[1]:R[2]C[2]	=Data!Z(1)S(1):Z(2)S(2)	=Data!G41:H42	=Data!G41:H42	=Data!R[1]C[1]:R[2]C[2]	=Data!Z(1)S(1):Z(2)S(2)	=Data!B2:C3	=Data!B2:C3	=Data!R[1]C[1]:R[2]C[2]	=Data!Z(1)S(1):Z(2)S(2)
+RefersToR1C1Local	=ZS:Two!Z(1)S	=Data!D30:Two!D31	=Data!D30:Two!D31	=Data!RC:Two!R[1]C	=Data!ZS:Two!Z(1)S	=Data!F40:Two!F41	=Data!F40:Two!F41	=Data!RC:Two!R[1]C	=Data!ZS:Two!Z(1)S	=Data!A1:Two!A2	=Data!A1:Two!A2	=Data!RC:Two!R[1]C	=Data!ZS:Two!Z(1)S
+RefersToR1C1Local	=SUMME(ZS(1);Two!ZS(1))	=SUM(Data!E30,Two!E30)	=SUMME(Data!E30;Two!E30)	=SUM(Data!RC[1],Two!RC[1])	=SUMME(Data!ZS(1);Two!ZS(1))	=SUM(Data!G40,Two!G40)	=SUMME(Data!G40;Two!G40)	=SUM(Data!RC[1],Two!RC[1])	=SUMME(Data!ZS(1);Two!ZS(1))	=SUM(Data!B1,Two!B1)	=SUMME(Data!B1;Two!B1)	=SUM(Data!RC[1],Two!RC[1])	=SUMME(Data!ZS(1);Two!ZS(1))
+RefersToR1C1Local	=Z:Z	=Data!30:30	=Data!30:30	=Data!R	=Data!Z	=Data!40:40	=Data!40:40	=Data!R	=Data!Z	=Data!1:1	=Data!1:1	=Data!R	=Data!Z
+RefersToR1C1Local	=S:S(1)	=Data!D:E	=Data!D:E	=Data!C:C[1]	=Data!S:S(1)	=Data!F:G	=Data!F:G	=Data!C:C[1]	=Data!S:S(1)	=Data!A:B	=Data!A:B	=Data!C:C[1]	=Data!S:S(1)
+RefersToR1C1Local	=ZEILE(Z)	=ROW(Data!30:30)	=ZEILE(Data!30:30)	=ROW(Data!R)	=ZEILE(Data!Z)	=ROW(Data!40:40)	=ZEILE(Data!40:40)	=ROW(Data!R)	=ZEILE(Data!Z)	=ROW(Data!1:1)	=ZEILE(Data!1:1)	=ROW(Data!R)	=ZEILE(Data!Z)
+RefersToR1C1Local	=ZS(1)#	=Data!E30#	=Data!E30#	=Data!RC[1]#	=Data!ZS(1)#	=Data!G40#	=Data!G40#	=Data!RC[1]#	=Data!ZS(1)#	=Data!B1#	=Data!B1#	=Data!RC[1]#	=Data!ZS(1)#
+RefersToR1C1Local	=@S	=@Data!D:D	=@Data!D:D	=@Data!C	=@Data!S	=@Data!F:F	=@Data!F:F	=@Data!C	=@Data!S	=@Data!A:A	=@Data!A:A	=@Data!C	=@Data!S
+RefersToR1C1Local	=LAMBDA(x;x+ZS(1))	=LAMBDA(x,x+Data!E30)	=LAMBDA(x;x+Data!E30)	=LAMBDA(x,x+Data!RC[1])	=LAMBDA(x;x+Data!ZS(1))	=LAMBDA(x,x+Data!G40)	=LAMBDA(x;x+Data!G40)	=LAMBDA(x,x+Data!RC[1])	=LAMBDA(x;x+Data!ZS(1))	=LAMBDA(x,x+Data!B1)	=LAMBDA(x;x+Data!B1)	=LAMBDA(x,x+Data!RC[1])	=LAMBDA(x;x+Data!ZS(1))
+RefersToR1C1Local	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]
+RefersToR1C1Local	5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersToR1C1Local	1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5
+RefersToR1C1Local	abc	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"
+RefersToR1C1Local	WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR
+RefersToR1C1Local	#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV
+RefersToR1C1Local	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV
+RefersToR1C1Local	=Z1S1;Z2S2	=Data!$A$1,Data!$B$2	=Data!$A$1;Data!$B$2	=Data!R1C1,Data!R2C2	=Data!Z1S1;Data!Z2S2	=Data!$A$1,Data!$B$2	=Data!$A$1;Data!$B$2	=Data!R1C1,Data!R2C2	=Data!Z1S1;Data!Z2S2	=Data!$A$1,Data!$B$2	=Data!$A$1;Data!$B$2	=Data!R1C1,Data!R2C2	=Data!Z1S1;Data!Z2S2
+RefersToR1C1Local	=(Z1S1;Z2S2)	=(Data!$A$1,Data!$B$2)	=(Data!$A$1;Data!$B$2)	=(Data!R1C1,Data!R2C2)	=(Data!Z1S1;Data!Z2S2)	=(Data!$A$1,Data!$B$2)	=(Data!$A$1;Data!$B$2)	=(Data!R1C1,Data!R2C2)	=(Data!Z1S1;Data!Z2S2)	=(Data!$A$1,Data!$B$2)	=(Data!$A$1;Data!$B$2)	=(Data!R1C1,Data!R2C2)	=(Data!Z1S1;Data!Z2S2)
+RefersToR1C1Local	=SUMME(Data:Two!ZS)	=SUM(Data:Two!D30)	=SUMME(Data:Two!D30)	=SUM(Data:Two!RC)	=SUMME(Data:Two!ZS)	=SUM(Data:Two!F40)	=SUMME(Data:Two!F40)	=SUM(Data:Two!RC)	=SUMME(Data:Two!ZS)	=SUM(Data:Two!A1)	=SUMME(Data:Two!A1)	=SUM(Data:Two!RC)	=SUMME(Data:Two!ZS)
+RefersToLocal	=$A$1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1
+RefersToLocal	=SUMME(A1:A3)	=SUM(Data!D30:D32)	=SUMME(Data!D30:D32)	=SUM(Data!RC:R[2]C)	=SUMME(Data!ZS:Z(2)S)	=SUM(Data!F40:F42)	=SUMME(Data!F40:F42)	=SUM(Data!RC:R[2]C)	=SUMME(Data!ZS:Z(2)S)	=SUM(Data!A1:A3)	=SUMME(Data!A1:A3)	=SUM(Data!RC:R[2]C)	=SUMME(Data!ZS:Z(2)S)
+RefersToLocal	=Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1
+RefersToLocal	=ZS(1)	=Data!E30	=Data!E30	=Data!RC[1]	=Data!ZS(1)	=Data!G40	=Data!G40	=Data!RC[1]	=Data!ZS(1)	=Data!B1	=Data!B1	=Data!RC[1]	=Data!ZS(1)
+RefersToLocal	=R1C1	refused
+RefersToLocal	=A1	=Data!D30	=Data!D30	=Data!RC	=Data!ZS	=Data!F40	=Data!F40	=Data!RC	=Data!ZS	=Data!A1	=Data!A1	=Data!RC	=Data!ZS
+RefersToLocal	=B2:C3	=Data!E31:F32	=Data!E31:F32	=Data!R[1]C[1]:R[2]C[2]	=Data!Z(1)S(1):Z(2)S(2)	=Data!G41:H42	=Data!G41:H42	=Data!R[1]C[1]:R[2]C[2]	=Data!Z(1)S(1):Z(2)S(2)	=Data!B2:C3	=Data!B2:C3	=Data!R[1]C[1]:R[2]C[2]	=Data!Z(1)S(1):Z(2)S(2)
+RefersToLocal	=XFD1048576	=Data!C29	=Data!C29	=Data!R[-1]C[-1]	=Data!Z(-1)S(-1)	=Data!E39	=Data!E39	=Data!R[-1]C[-1]	=Data!Z(-1)S(-1)	=Data!XFD1048576	=Data!XFD1048576	=Data!R[1048575]C[16383]	=Data!Z(1048575)S(16383)
+RefersToLocal	=A:A	=Data!D:D	=Data!D:D	=Data!C	=Data!S	=Data!F:F	=Data!F:F	=Data!C	=Data!S	=Data!A:A	=Data!A:A	=Data!C	=Data!S
+RefersToLocal	=$A:$A	=Data!$A:$A	=Data!$A:$A	=Data!C1	=Data!S1	=Data!$A:$A	=Data!$A:$A	=Data!C1	=Data!S1	=Data!$A:$A	=Data!$A:$A	=Data!C1	=Data!S1
+RefersToLocal	=2:2	=Data!31:31	=Data!31:31	=Data!R[1]	=Data!Z(1)	=Data!41:41	=Data!41:41	=Data!R[1]	=Data!Z(1)	=Data!2:2	=Data!2:2	=Data!R[1]	=Data!Z(1)
+RefersToLocal	=Two!A1	=Two!D30	=Two!D30	=Two!RC	=Two!ZS	=Two!F40	=Two!F40	=Two!RC	=Two!ZS	=Two!A1	=Two!A1	=Two!RC	=Two!ZS
+RefersToLocal	=A1+Two!A1	=Data!D30+Two!D30	=Data!D30+Two!D30	=Data!RC+Two!RC	=Data!ZS+Two!ZS	=Data!F40+Two!F40	=Data!F40+Two!F40	=Data!RC+Two!RC	=Data!ZS+Two!ZS	=Data!A1+Two!A1	=Data!A1+Two!A1	=Data!RC+Two!RC	=Data!ZS+Two!ZS
+RefersToLocal	=ZEILE()	=ROW()	=ZEILE()	=ROW()	=ZEILE()	=ROW()	=ZEILE()	=ROW()	=ZEILE()	=ROW()	=ZEILE()	=ROW()	=ZEILE()
+RefersToLocal	=SUMME(Sales[Qty])	=SUM(Sales[Qty])	=SUMME(Sales[Qty])	=SUM(Sales[Qty])	=SUMME(Sales[Qty])	=SUM(Sales[Qty])	=SUMME(Sales[Qty])	=SUM(Sales[Qty])	=SUMME(Sales[Qty])	=SUM(Sales[Qty])	=SUMME(Sales[Qty])	=SUM(Sales[Qty])	=SUMME(Sales[Qty])
+RefersToLocal	5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersToLocal	1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5
+RefersToLocal	-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5
+RefersToLocal	5%	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05
+RefersToLocal	abc	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"
+RefersToLocal	WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR	=TRUE	=WAHR
+RefersToLocal	1.5.2026	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143	=46143
+RefersToLocal	#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV	=#N/A	=#NV
+RefersToLocal	{1.2}	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"	="{1.2}"
+RefersToLocal	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}
+RefersToLocal	=A1#	=Data!D30#	=Data!D30#	=Data!RC#	=Data!ZS#	=Data!F40#	=Data!F40#	=Data!RC#	=Data!ZS#	=Data!A1#	=Data!A1#	=Data!RC#	=Data!ZS#
+RefersToLocal	=@A1:A3	=@Data!D30:D32	=@Data!D30:D32	=@Data!RC:R[2]C	=@Data!ZS:Z(2)S	=@Data!F40:F42	=@Data!F40:F42	=@Data!RC:R[2]C	=@Data!ZS:Z(2)S	=@Data!A1:A3	=@Data!A1:A3	=@Data!RC:R[2]C	=@Data!ZS:Z(2)S
+RefersToLocal	=INDIREKT("A1")	=INDIRECT("A1")	=INDIREKT("A1")	=INDIRECT("A1")	=INDIREKT("A1")	=INDIRECT("A1")	=INDIREKT("A1")	=INDIRECT("A1")	=INDIREKT("A1")	=INDIRECT("A1")	=INDIREKT("A1")	=INDIRECT("A1")	=INDIREKT("A1")
+RefersToLocal	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"
+RefersToLocal	=LAMBDA(x;x+A1)	=LAMBDA(x,x+Data!D30)	=LAMBDA(x;x+Data!D30)	=LAMBDA(x,x+Data!RC)	=LAMBDA(x;x+Data!ZS)	=LAMBDA(x,x+Data!F40)	=LAMBDA(x;x+Data!F40)	=LAMBDA(x,x+Data!RC)	=LAMBDA(x;x+Data!ZS)	=LAMBDA(x,x+Data!A1)	=LAMBDA(x;x+Data!A1)	=LAMBDA(x,x+Data!RC)	=LAMBDA(x;x+Data!ZS)
+RefersToLocal	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown
+RefersToLocal	=Foo(A1)	=Foo(Data!D30)	=Foo(Data!D30)	=Foo(Data!RC)	=Foo(Data!ZS)	=Foo(Data!F40)	=Foo(Data!F40)	=Foo(Data!RC)	=Foo(Data!ZS)	=Foo(Data!A1)	=Foo(Data!A1)	=Foo(Data!RC)	=Foo(Data!ZS)
+RefersToLocal	=Data!A1:B2 Data!B2:C3	=Data!D30:E31 Data!E31:F32	=Data!D30:E31 Data!E31:F32	=Data!RC:R[1]C[1] Data!R[1]C[1]:R[2]C[2]	=Data!ZS:Z(1)S(1) Data!Z(1)S(1):Z(2)S(2)	=Data!F40:G41 Data!G41:H42	=Data!F40:G41 Data!G41:H42	=Data!RC:R[1]C[1] Data!R[1]C[1]:R[2]C[2]	=Data!ZS:Z(1)S(1) Data!Z(1)S(1):Z(2)S(2)	=Data!A1:B2 Data!B2:C3	=Data!A1:B2 Data!B2:C3	=Data!RC:R[1]C[1] Data!R[1]C[1]:R[2]C[2]	=Data!ZS:Z(1)S(1) Data!Z(1)S(1):Z(2)S(2)
+RefersToLocal	=A1:B2 B2:C3	=Data!D30:E31 Data!E31:F32	=Data!D30:E31 Data!E31:F32	=Data!RC:R[1]C[1] Data!R[1]C[1]:R[2]C[2]	=Data!ZS:Z(1)S(1) Data!Z(1)S(1):Z(2)S(2)	=Data!F40:G41 Data!G41:H42	=Data!F40:G41 Data!G41:H42	=Data!RC:R[1]C[1] Data!R[1]C[1]:R[2]C[2]	=Data!ZS:Z(1)S(1) Data!Z(1)S(1):Z(2)S(2)	=Data!A1:B2 Data!B2:C3	=Data!A1:B2 Data!B2:C3	=Data!RC:R[1]C[1] Data!R[1]C[1]:R[2]C[2]	=Data!ZS:Z(1)S(1) Data!Z(1)S(1):Z(2)S(2)
+RefersToLocal	A1	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"	="A1"
+RefersToLocal	SUMME(1)	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"	="SUMME(1)"
+RefersToLocal	+5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersToLocal	+A1	refused
+RefersToLocal	'abc	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"	="'abc"
+RefersToLocal	 5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersToLocal	 =5	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"	=" =5"
+RefersToLocal	= 5	= 5	= 5	= 5	= 5	= 5	= 5	= 5	= 5	= 5	= 5	= 5	= 5
+RefersToLocal	1 1/2	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5
+RefersToLocal	5 €	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersToR1C1	=Data!R1C1	refused
+RefersToR1C1	=R1C1	refused
+RefersToR1C1	=Data!RC[1]	refused
+RefersToR1C1	=SUM(R1C1:R2C2)	refused
+RefersToR1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1
+RefersToR1C1	=Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1
+RefersToR1C1	=Data!ZS(1)	=Data!E30	=Data!E30	=Data!RC[1]	=Data!ZS(1)	=Data!G40	=Data!G40	=Data!RC[1]	=Data!ZS(1)	=Data!B1	=Data!B1	=Data!RC[1]	=Data!ZS(1)
+RefersToR1C1	=SUMME(Z1S1)	=SUM(Data!$A$1)	=SUMME(Data!$A$1)	=SUM(Data!R1C1)	=SUMME(Data!Z1S1)	=SUM(Data!$A$1)	=SUMME(Data!$A$1)	=SUM(Data!R1C1)	=SUMME(Data!Z1S1)	=SUM(Data!$A$1)	=SUMME(Data!$A$1)	=SUM(Data!R1C1)	=SUMME(Data!Z1S1)
+RefersToR1C1	=SUM(R1C1)	refused
+RefersToR1C1	=R1C1:R2C2	refused
+RefersToR1C1	=R[1]C	refused
+RefersToR1C1	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersToR1C1	=Data!R1C1:R2C2	refused
+RefersToR1C1	=R1	refused
+RefersToR1C1	=C1	refused
+RefersToLocal	-A1	refused
+RefersToLocal	-abc	=-abc	=-abc	=-abc	=-abc	=-abc	=-abc	=-abc	=-abc	=-abc	=-abc	=-abc	=-abc
+RefersToLocal	@A1	refused
+RefersToLocal	+abc	=+abc	=+abc	=+abc	=+abc	=+abc	=+abc	=+abc	=+abc	=+abc	=+abc	=+abc	=+abc
+RefersToLocal	(5)	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5
+RefersToLocal	5;6	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"	="5;6"
+RefersToLocal	1E5	=100000	=100000	=100000	=100000	=100000	=100000	=100000	=100000	=100000	=100000	=100000	=100000
+RefersToLocal	10:30	=0.4375	=0,4375	=0.4375	=0,4375	=0.4375	=0,4375	=0.4375	=0,4375	=0.4375	=0,4375	=0.4375	=0,4375
+RefersToLocal	1.1.2020	=43831	=43831	=43831	=43831	=43831	=43831	=43831	=43831	=43831	=43831	=43831	=43831
+RefersToLocal	5 kg	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"	="5 kg"
+RefersToLocal	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"
+RefersToLocal	-5%	=-0.05	=-0,05	=-0.05	=-0,05	=-0.05	=-0,05	=-0.05	=-0,05	=-0.05	=-0,05	=-0.05	=-0,05
+RefersToLocal	(A1)	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"	="(A1)"
+RefersToLocal	A1+1	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"	="A1+1"
+RefersToLocal	{1;2}	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"	="{1;2}"
+RefersToLocal	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}	={1;2}
+RefersToLocal	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}
+RefersToR1C1Local	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1
+RefersToR1C1Local	=Z(1)S	=Data!D31	=Data!D31	=Data!R[1]C	=Data!Z(1)S	=Data!F41	=Data!F41	=Data!R[1]C	=Data!Z(1)S	=Data!A2	=Data!A2	=Data!R[1]C	=Data!Z(1)S
+RefersToR1C1Local	=SUMME(Z1S1:Z2S2)	=SUM(Data!$A$1:$B$2)	=SUMME(Data!$A$1:$B$2)	=SUM(Data!R1C1:R2C2)	=SUMME(Data!Z1S1:Z2S2)	=SUM(Data!$A$1:$B$2)	=SUMME(Data!$A$1:$B$2)	=SUM(Data!R1C1:R2C2)	=SUMME(Data!Z1S1:Z2S2)	=SUM(Data!$A$1:$B$2)	=SUMME(Data!$A$1:$B$2)	=SUM(Data!R1C1:R2C2)	=SUMME(Data!Z1S1:Z2S2)
+RefersToR1C1Local	=S1	=Data!$A:$A	=Data!$A:$A	=Data!C1	=Data!S1	=Data!$A:$A	=Data!$A:$A	=Data!C1	=Data!S1	=Data!$A:$A	=Data!$A:$A	=Data!C1	=Data!S1
+RefersToR1C1Local	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5	=5
+RefersTo	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"	="abc"
+RefersTo	1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5	=1.5	=1,5
+RefersTo	5%	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05	=0.05	=0,05
+RefersTo	+A1	refused
+RefersTo	(5)	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5	=-5
+RefersTo	{1,2}	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"	="{1,2}"
+RefersTo	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}	={1.2}	={1,2}

@@ -465,6 +465,8 @@ public sealed partial class Worksheet
     /// <summary>Takes from a cell what ties it to others before it gets a new content: its formula, an array or a data table it begins.</summary>
     void Unlink(ref Cell cell, int row, int column)
     {
+        if (Ignoring.Count > 0)
+            Checking.IgnoredErrors.Renewed(this, new RangeRef(row, column, row, column));
         if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.TableAnchor)) != 0)
             Workbook.FormulasChanged = true;
         if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.Remove(Grid.Key(row, column), out var filling))

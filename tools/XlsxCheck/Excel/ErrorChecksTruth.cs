@@ -13,7 +13,7 @@ static class ErrorChecksTruth
     /// <summary>How many checks Excel has (XlErrorChecks).</summary>
     const int Checks = 10;
 
-    /// <summary>No longer at a time than others may have to wait.</summary>
+    /// <summary>No longer at a time than others may have to wait: no new sheet is begun after it.</summary>
     static readonly TimeSpan Longest = TimeSpan.FromSeconds(140);
 
     public static int Run(List<string> files)
@@ -27,7 +27,7 @@ static class ErrorChecksTruth
                 var clock = Stopwatch.StartNew();
                 var next = at;
                 while (next < all.Count && clock.Elapsed < Longest)
-                    next = Ask(excel, all, next, Math.Min(all.Count, next + 100));
+                    next = Ask(excel, all, next, Math.Min(all.Count, next + 100), clock);
                 return next;
             });
             foreach (var (file, cases) in read)
@@ -38,9 +38,10 @@ static class ErrorChecksTruth
     }
 
     /// <summary>Some sheets in one workbook, behind a sheet "Other" with values to refer to.</summary>
-    static int Ask(ExcelSession excel, List<ErrorChecksCheck.Case> cases, int from, int to)
+    static int Ask(ExcelSession excel, List<ErrorChecksCheck.Case> cases, int from, int to, Stopwatch clock)
     {
         dynamic book = excel.Application.Workbooks.Add();
+        var at = from;
         try
         {
             while ((int)book.Worksheets.Count > 1)
@@ -48,21 +49,28 @@ static class ErrorChecksTruth
             dynamic last = book.Worksheets[1];
             last.Name = "Other";
             last.Range["A1:A5"].Value2 = 7;
-            for (var i = from; i < to; i++)
+            for (; at < to && (at == from || clock.Elapsed < Longest); at++)
             {
                 last = book.Worksheets.Add(Type.Missing, last);
-                last.Name = "T" + (i + 1);
-                cases[i].Answer = Ask(excel, book, last, cases[i]);
+                last.Name = "T" + (at + 1);
+                try
+                {
+                    cases[at].Answer = Ask(book, last, cases[at]);
+                }
+                catch (COMException e) when (!ExcelSession.IsBusy(e))
+                {
+                    Console.Error.WriteLine($"errorchecks: {cases[at].Name}: {e.Message} {e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("ErrorChecksTruth", StringComparison.Ordinal))?.Trim()}");
+                }
             }
         }
         finally
         {
             ExcelSession.Close(book);
         }
-        return to;
+        return at;
     }
 
-    static string Ask(ExcelSession excel, dynamic book, dynamic sheet, ErrorChecksCheck.Case asked)
+    static string Ask(dynamic book, dynamic sheet, ErrorChecksCheck.Case asked)
     {
         var refused = new StringBuilder();
         foreach (var (cells, what, value) in asked.Steps)
@@ -76,19 +84,39 @@ static class ErrorChecksTruth
                 refused.Append("refused:").Append(cells).Append(' ');
             }
         }
-        sheet.Calculate();
-        var answer = new StringBuilder(refused.ToString());
-        foreach (dynamic cell in sheet.Range[asked.Asked].Cells)
+        try
         {
-            dynamic errors = cell.Errors;
-            var failed = new List<int>();
-            for (var i = 1; i <= Checks; i++)
+            sheet.Calculate();
+        }
+        catch (COMException)
+        {
+            // Excel calculates as it goes along; a protected sheet refuses to be calculated alone.
+        }
+        var answer = new StringBuilder(refused.ToString());
+        // Empty cells and numbers fail nothing outside of tables (measured in cells.txt), and each question takes its time.
+        var all = asked.Steps.Exists(s => s.What is "table" or "list" or "valid");
+        foreach (dynamic area in sheet.Range[asked.Asked].Areas)
+        {
+            object? formulas = ExcelSession.Get((object)area, "Formula"), values = ExcelSession.Get((object)area, "Value2");
+            for (var r = 1; r <= (int)area.Rows.Count; r++)
             {
-                if ((bool)errors.Item[i].Value)
-                    failed.Add(i);
+                for (var c = 1; c <= (int)area.Columns.Count; c++)
+                {
+                    var (formula, value) = ((formulas is object[,] f ? f[r, c] : formulas) as string, values is object[,] v ? v[r, c] : values);
+                    if (!all && value is not string && formula is not ['=', ..])
+                        continue;
+                    dynamic cell = area.Cells[r, c];
+                    dynamic errors = cell.Errors;
+                    var failed = new List<int>();
+                    for (var i = 1; i <= Checks; i++)
+                    {
+                        if ((bool)errors.Item[i].Value)
+                            failed.Add(i);
+                    }
+                    if (failed.Count > 0)
+                        answer.Append((string)cell.Address[false, false]).Append(':').Append(string.Join(',', failed)).Append(' ');
+                }
             }
-            if (failed.Count > 0)
-                answer.Append((string)cell.Address[false, false]).Append(':').Append(string.Join(',', failed)).Append(' ');
         }
         return answer.ToString().TrimEnd();
     }
@@ -152,6 +180,9 @@ static class ErrorChecksTruth
                         range.Validation.Add(int.Parse(words[0]), 1, int.Parse(words[1]), Local(words[2]), words.Length > 3 ? Local(words[3]) : Type.Missing);
                     break;
                 }
+            case "noblank":
+                range.Validation.IgnoreBlank = false;
+                break;
             case "table":
                 {
                     dynamic table = sheet.ListObjects.Add(1, range, Type.Missing, 1);

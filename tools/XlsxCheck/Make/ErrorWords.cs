@@ -40,6 +40,15 @@ sealed class ErrorWords : MakeWords
             case "insert-columns":
                 sheet.InsertColumns(RangeRef.Parse(line[0]).Column, RangeRef.Parse(line[0]).Columns);
                 return true;
+            case "delete-columns":
+                sheet.DeleteColumns(RangeRef.Parse(line[0]).Column, RangeRef.Parse(line[0]).Columns);
+                return true;
+            case "insert-cells":
+                sheet.InsertCells(line[0], line[1] == "down" ? CellShift.Down : CellShift.Right);
+                return true;
+            case "delete-cells":
+                sheet.DeleteCells(line[0], line[1] == "up" ? CellShift.Up : CellShift.Left);
+                return true;
             case "copy-cells":
                 sheet.CopyCells(line[0], line[1]);
                 return true;
@@ -56,7 +65,7 @@ sealed class ErrorWords : MakeWords
                 sheet.FillDown(line[0]);
                 return true;
             case "sort":
-                sheet.Sort(line[0], new SortField(RangeRef.Parse(line[0]).Column));
+                sheet.Sort(RangeRef.Parse(line[0]), [new SortField(RangeRef.Parse(line[0]).Column)], SortHeader.Guess);
                 return true;
             case "copy-sheet":
                 book.CopySheet(sheet, after: sheet);
@@ -102,6 +111,15 @@ sealed class ErrorWords : MakeWords
             case "insert-columns":
                 Range().EntireColumn.Insert();
                 return true;
+            case "delete-columns":
+                Range().EntireColumn.Delete();
+                return true;
+            case "insert-cells":
+                Range().Insert(line[1] == "down" ? -4121 : -4161);
+                return true;
+            case "delete-cells":
+                Range().Delete(line[1] == "up" ? -4162 : -4159);
+                return true;
             case "copy-cells":
                 Range().Copy(sheet.Range[line[1]]);
                 return true;
@@ -118,10 +136,11 @@ sealed class ErrorWords : MakeWords
                 Range().FillDown();
                 return true;
             case "sort":
-                Range().Sort(Range().Columns[1], 1);
+                Range().Sort(Key1: Range().Columns[1], Order1: 1, Header: 0);
                 return true;
             case "copy-sheet":
                 sheet.Copy(Type.Missing, sheet);
+                sheet.Activate();
                 return true;
             default:
                 return false;

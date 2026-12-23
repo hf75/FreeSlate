@@ -190,6 +190,9 @@ public sealed partial class Workbook
             copy.Load();
             Unselect(copy);
             SingleMerges(copy);
+            // Nothing is ignored for the cells of a copy (measured).
+            if (copy.Sections.RemoveAll(s => s.Name == "ignoredErrors") > 0)
+                copy.MarkupChanged();
             // Entries of the metadata that were made while the copy was written are not in the file: they are asked for anew.
             foreach (var (key, extra) in copy.Extras.Where(e => Metadata.IsAdded(e.Value.CellMetadata, e.Value.ValueMetadata)).ToList())
                 copy.Extras[key] = extra with { CellMetadata = 0, ValueMetadata = 0 };

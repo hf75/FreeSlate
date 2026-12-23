@@ -1,877 +1,907 @@
 # In English by numbers.
-Formula2R1C1	D30	=R1C1
-Formula2R1C1	D30	=r1c1
-Formula2R1C1	D30	=RC
-Formula2R1C1	D30	=rc
-Formula2R1C1	D30	=R[0]C[0]
-Formula2R1C1	D30	=R[1]C[-1]
-Formula2R1C1	D30	=R[+1]C[+1]
-Formula2R1C1	D30	=R[01]C[-01]
-Formula2R1C1	D30	=R[]C[]
-Formula2R1C1	D30	=R[1]C
-Formula2R1C1	D30	=RC[1]
-Formula2R1C1	D30	=R1C
-Formula2R1C1	D30	=RC1
-Formula2R1C1	D30	=R01C01
-Formula2R1C1	D30	=R1
-Formula2R1C1	D30	=R
-Formula2R1C1	D30	=C
-Formula2R1C1	D30	=C1
-Formula2R1C1	D30	=R[1]
-Formula2R1C1	D30	=C[1]
-Formula2R1C1	D30	=R[-1]
-Formula2R1C1	D30	=C[-1]
-Formula2R1C1	D30	=R1:R3
-Formula2R1C1	D30	=R[1]:R[3]
-Formula2R1C1	D30	=R3:R1
-Formula2R1C1	D30	=R[-2]:R3
-Formula2R1C1	D30	=C1:C3
-Formula2R1C1	D30	=C[1]:C[3]
-Formula2R1C1	D30	=C:C
-Formula2R1C1	D30	=R:R
-Formula2R1C1	D30	=C:C1
-Formula2R1C1	D30	=R:R[1]
-Formula2R1C1	D30	=SUM(R1:R3)
-Formula2R1C1	D30	=SUM(R)
-Formula2R1C1	D30	=SUM(C)
-Formula2R1C1	D30	=SUM(C[1])
-Formula2R1C1	D30	=SUM(R[1]:R[2])
-Formula2R1C1	D30	=SUM(C[1]:C[2])
-Formula2R1C1	D30	=R1C1:R3C3
-Formula2R1C1	D30	=R3C3:R1C1
-Formula2R1C1	D30	=R1C1:RC
-Formula2R1C1	D30	=R[-3]C:R[-1]C
-Formula2R1C1	D30	=SUM(R[-3]C:R[-1]C)
-Formula2R1C1	D30	=R1C1:R3
-Formula2R1C1	D30	=R1:C3
-Formula2R1C1	D30	=R1C1:C3
-Formula2R1C1	D30	=R1 C1
-Formula2R1C1	D30	=R1C1 R2C2
-Formula2R1C1	D30	=R1C1:R5C5 R2:R3
-Formula2R1C1	D30	=(R1C1,R2C2)
-Formula2R1C1	D30	=SUM((R1C1,R2C2))
-Formula2R1C1	D30	=SUM(R1C1,R2C2)
-Formula2R1C1	D30	=R1C1 :R3C3
-Formula2R1C1	D30	=R1C1: R3C3
-Formula2R1C1	D30	=R 1C1
-Formula2R1C1	D30	=R1 C 1
-Formula2R1C1	D30	=R[ 1 ]C
-Formula2R1C1	D30	=R[1 ]C
-Formula2R1C1	D30	=R[ 1]C
-Formula2R1C1	D30	=R[1.5]C
-Formula2R1C1	D30	=R[1,5]C
-Formula2R1C1	D30	=R[A1]C
-Formula2R1C1	D30	=R[--1]C
-Formula2R1C1	D30	=R[1]C[1]C
-Formula2R1C1	D30	=R1C1R1C1
-Formula2R1C1	D30	=R1C1C
-Formula2R1C1	D30	=RR
-Formula2R1C1	D30	=CC
-Formula2R1C1	D30	=CR
-Formula2R1C1	D30	=C1R1
-Formula2R1C1	D30	=R1048576C16384
-Formula2R1C1	D30	=R1048577C1
-Formula2R1C1	D30	=R1C16385
-Formula2R1C1	D30	=R0C0
-Formula2R1C1	D30	=R0C1
-Formula2R1C1	D30	=R1C0
-Formula2R1C1	D30	=C0
-Formula2R1C1	D30	=R0
-Formula2R1C1	D30	=R[1048575]C
-Formula2R1C1	D30	=R[1048576]C
-Formula2R1C1	D30	=R[-1048575]C
-Formula2R1C1	D30	=R[-1048576]C
-Formula2R1C1	D30	=RC[16383]
-Formula2R1C1	D30	=RC[16384]
-Formula2R1C1	D30	=RC[-16383]
-Formula2R1C1	D30	=RC[-16384]
-Formula2R1C1	D30	=R[-9]C
-Formula2R1C1	D30	=R[-10]C
-Formula2R1C1	D30	=R[-11]C
-Formula2R1C1	D30	=RC[-4]
-Formula2R1C1	D30	=R[1048570]C
-Formula2R1C1	D30	=SUM(R[-10]C:RC)
-Formula2R1C1	D30	=SUM(R[-11]C:R[-9]C)
-Formula2R1C1	D30	=Data!R1C1
-Formula2R1C1	D30	=Two!R1C1
-Formula2R1C1	D30	=Two!RC[1]
-Formula2R1C1	D30	=Two!R1C1:R2C2
-Formula2R1C1	D30	=Two!R1C1:Two!R2C2
-Formula2R1C1	D30	=Two!R1
-Formula2R1C1	D30	=Two!R
-Formula2R1C1	D30	=Two!C
-Formula2R1C1	D30	=Two!C1:C2
-Formula2R1C1	D30	=Two!R1:R2
-Formula2R1C1	D30	='My Sheet'!R[1]C
-Formula2R1C1	D30	=My Sheet!R1C1
-Formula2R1C1	D30	=SUM(Data:Two!R1C1)
-Formula2R1C1	D30	=SUM(Data:Two!R1C1:R2C2)
-Formula2R1C1	D30	=SUM('Data:My Sheet'!RC)
-Formula2R1C1	D30	=A1
-Formula2R1C1	D30	=$A$1
-Formula2R1C1	D30	=A1:B2
-Formula2R1C1	D30	=A:A
-Formula2R1C1	D30	=1:3
-Formula2R1C1	D30	=SUM(A1)
-Formula2R1C1	D30	=$1:$3
-Formula2R1C1	D30	=B
-Formula2R1C1	D30	=Total
-Formula2R1C1	D30	=Total*2
-Formula2R1C1	D30	=SUM(Total)
-Formula2R1C1	D30	=Unknown
-Formula2R1C1	D30	=R1C1x
-Formula2R1C1	D30	=R1C1_
-Formula2R1C1	D30	=R1C1.5
-Formula2R1C1	D30	=Rate
-Formula2R1C1	D30	=RCx
-Formula2R1C1	D30	=R1x
-Formula2R1C1	D30	=C1x
-Formula2R1C1	D30	=R_1
-Formula2R1C1	D30	=RC.A
-Formula2R1C1	D30	=R1C1048577
-Formula2R1C1	D30	=R1C99999
-Formula2R1C1	D30	=R2000000
-Formula2R1C1	D30	=ROW()
-Formula2R1C1	D30	=ROW(R5C5)
-Formula2R1C1	D30	=COLUMN(RC)
-Formula2R1C1	D30	=ROW(R)
-Formula2R1C1	D30	=COLUMN(C[2])
-Formula2R1C1	D30	=ROWS(R1:R3)
-Formula2R1C1	D30	=R(1)
-Formula2R1C1	D30	=C(1)
-Formula2R1C1	D30	=RC(1)
-Formula2R1C1	D30	=R1C1(1)
-Formula2R1C1	D30	=RC#
-Formula2R1C1	D30	=R1C1#
-Formula2R1C1	D30	=SUM(R1C1#)
-Formula2R1C1	D30	=@RC[1]:RC[3]
-Formula2R1C1	D30	=@R1
-Formula2R1C1	D30	=@C1
-Formula2R1C1	D30	=RC[1]%
-Formula2R1C1	D30	=-RC[1]
-Formula2R1C1	D30	=RC[1]^2
-Formula2R1C1	D30	=RC[1]*2
-Formula2R1C1	D30	=RC[1]&"R1C1"
-Formula2R1C1	D30	={1,2;3,4}
-Formula2R1C1	D30	=SUM({1,2;3,4}*RC[1])
-Formula2R1C1	D30	=SUM(Sales[Amount])
-Formula2R1C1	D30	=Sales[@Amount]
-Formula2R1C1	D30	=SUM(Sales[[#Headers],[Item]:[Qty]])
-Formula2R1C1	D30	=LET(x,1,x+1)
-Formula2R1C1	D30	=LET(r,1,r+1)
-Formula2R1C1	D30	=LET(c,1,c+1)
-Formula2R1C1	D30	=LET(rc,1,rc+1)
-Formula2R1C1	D30	=LET(z,1,z+1)
-Formula2R1C1	D30	=LET(s,1,s+1)
-Formula2R1C1	D30	=LET(a1,1,a1+1)
-Formula2R1C1	D30	=LAMBDA(x,x+1)(RC[1])
-Formula2R1C1	D30	=LAMBDA(r,r+1)(1)
-Formula2R1C1	D30	=INDIRECT("R1C1",FALSE)
-Formula2R1C1	D30	=OFFSET(RC,1,0)
-Formula2R1C1	D30	=IF(RC[1]>0,R1C1,"x")
-Formula2R1C1	D30	=SUMPRODUCT((R1C1:R5C1>2)*(R1C2:R5C2))
-Formula2R1C1	D30	=VLOOKUP(RC[-1],R1C1:R5C3,2,FALSE)
-Formula2R1C1	D30	=#REF!
-Formula2R1C1	D30	=#REF!R1C1
-Formula2R1C1	D30	=Two!#REF!
-Formula2R1C1	D30	=R1C1=R2C2
-Formula2R1C1	D30	=R1C1>=R2C2
-Formula2R1C1	D30	=R1C1+ R2C2
-Formula2R1C1	D30	= R1C1
-Formula2R1C1	D30	=(R1C1)
-Formula2R1C1	D30	=R1C1:R2C2:R3C3
-Formula2R1C1	D30	=R[1]C[1]:INDEX(R1C1:R5C5,2,2)
-Formula2R1C1	D30	=INDEX(R1C1:R5C5,2,2):RC[-1]
-Formula2R1C1	D30	=SUM(R1C1:R2C2 R1:R2)
-Formula2R1C1	D30	=SUM(C C1)
-Formula2R1C1	D30	=SUM(R R1)
-Formula2R1C1	D30	=R5:R5
-Formula2R1C1	D30	=C5:C5
-Formula2R1C1	D30	=R1:R1048576
-Formula2R1C1	D30	=C1:C16384
-Formula2R1C1	D30	=R1C1:R1048576C1
-Formula2R1C1	D30	=R1C1:R1C16384
-Formula2R1C1	D30	=R1C1:R1048576C16384
-Formula2R1C1	D30	=R[1]C:R[1048575]C
-Formula2R1C1	D30	=R1C1..R3C3
-Formula2R1C1	D30	=[@Amount]
-Formula2R1C1	D30	=R1C1:A5
-Formula2R1C1	D30	=A5:R1C1
-Formula2R1C1	D30	=Z1S1
-Formula2R1C1	D30	=ZS
-Formula2R1C1	D30	=MAP(R1C1:R3C1,LAMBDA(a,a*2))
-Formula2R1C1	D30	=SUM(R1C1:R3C1,Two!R1C1:R3C1)
-Formula2R1C1	D30	=IF(R,1,2)
-Formula2R1C1	D30	=SUM(R1:R2,C1:C2)
-Formula2R1C1	D30	=RC:RC
-Formula2R1C1	D30	=RC:RC[1]
-Formula2R1C1	D30	=R[1]C:RC
-Formula2R1C1	D30	=R1C:RC1
-Formula2R1C1	D30	=R5C5:R1C1
-Formula2R1C1	D30	=R[2]C5:R1C[1]
-Formula2R1C1	D30	=RC:C[2]
-Formula2R1C1	D30	=R[1]C1:C3
-Formula2R1C1	D30	=R1C1:C3:R5C5
-Formula2R1C1	D30	=R1C1:C
-Formula2R1C1	D30	=SUM(C1:R3C3)
-Formula2R1C1	D30	=R1C1:C[1]:R5C5
-Formula2R1C1	D30	=Two!R1C1:C3
-Formula2R1C1	D30	=R1C:C3
-Formula2R1C1	D30	=R1C1 :C3
-Formula2R1C1	D30	=R1C1: C3
-Formula2R1C1	D30	=(R1C1):C3
-Formula2R1C1	D30	=INDEX(R1C1:R5C5,1,1):C3
-Formula2R1C1	D30	=R1C1:R[2]
-Formula2R1C1	D30	=R1C1:R3C3:C5
-Formula2R1C1	D30	=C1:R1
-Formula2R1C1	D30	=C1:R1C1
-Formula2R1C1	D30	=C3:R2C1
-Formula2R1C1	D30	=R3:R1C1
-Formula2R1C1	D30	=R1:R3C3
-Formula2R1C1	D30	=RC0
-Formula2R1C1	D30	=RC16385
-Formula2R1C1	D30	=C16385
-Formula2R1C1	D30	=C16384
-Formula2R1C1	D30	=R1048576
-Formula2R1C1	D30	=R1048577
-Formula2R1C1	D30	=R[1]x
-Formula2R1C1	D30	=RC1x
-Formula2R1C1	D30	=R1Cx
-Formula2R1C1	D30	=RC[1]x
-Formula2R1C1	D30	=C[1]x
-Formula2R1C1	D30	=R[-]C
-Formula2R1C1	D30	=R[+]C
-Formula2R1C1	D30	=R[1]C[]
-Formula2R1C1	D30	=R[-0]C
-Formula2R1C1	D30	=R[0001]C
-Formula2R1C1	D30	=R[0000000001]C
-Formula2R1C1	D30	=R0001C01
-Formula2R1C1	D30	=R00000001C01
-Formula2R1C1	D30	=R1 :R3
-Formula2R1C1	D30	=R1: R3
-Formula2R1C1	D30	=C1 : C3
-Formula2R1C1	D30	=R1:R3:R5
-Formula2R1C1	D30	=R30:R
-Formula2R1C1	D30	=C4:C
-Formula2R1C1	D30	=R30C4:RC
-Formula2R1C1	D30	=R30C:RC
-Formula2R1C1	D30	=R:R30
-Formula2R1C1	D30	=Total:Unknown
-Formula2R1C1	D30	=x:y
-Formula2R1C1	D30	=abc:abcd
-Formula2R1C1	D30	=XFE:XFF
-Formula2R1C1	D30	=A:B1
-Formula2R1C1	D30	=Total:A
-Formula2R1C1	D30	=A:Total
-Formula2R1C1	D30	=A:B
-Formula2R1C1	D30	=A:C
-Formula2R1C1	D30	=C:A
-Formula2R1C1	D30	=A1:C
-Formula2R1C1	D30	=xyz:R1C1
-Formula2R1C1	D30	=R1C1:xyz
-Formula2R1C1	D30	=RC[1]:Total
-Formula2R1C1	D30	=Total:RC
-Formula2R1C1	D30	=RC !R1C1
-Formula2R1C1	D30	=R!R1C1
-Formula2R1C1	D30	=RC!R1C1
-Formula2R1C1	D30	=Two!RC:RC[1]
-Formula2R1C1	D30	=Two!R:R[1]
-Formula2R1C1	D30	=Two!C:C
-Formula2R1C1	D30	=Two!R1C1:RC
-Formula2R1C1	D30	=Two!A1
-Formula2R1C1	D30	=Two!Total
-Formula2R1C1	D30	=RC.Price
-Formula2R1C1	D30	=R.x
-Formula2R1C1	D30	=C.1
-Formula2R1C1	D30	=R1.x
-Formula2R1C1	D30	=R1C1.Price
-Formula2R1C1	D30	=SUM(R1C1:R3C1)R1
-Formula2R1C1	D30	=@RC
-Formula2R1C1	D30	=@C
-Formula2R1C1	D30	=@R
-Formula2R1C1	D30	=@Total
-Formula2R1C1	D30	=SUM(@C[1])
-Formula2R1C1	D30	=RC[1]#:RC[2]
-Formula2R1C1	D30	=+RC[1]
-Formula2R1C1	D30	=--RC[1]
-Formula2R1C1	D30	=RC[1]&RC[2]
-Formula2R1C1	D30	=RC[1]=RC[2]
-Formula2R1C1	D30	=RC[1],RC[2]
-Formula2R1C1	D30	=1RC
-Formula2R1C1	D30	=R1C1R
-Formula2R1C1	D30	=(R)(1)
-Formula2R1C1	D30	=R (1)
-Formula2R1C1	D30	=C (1)
-Formula2R1C1	D30	=RC (1)
-Formula2R1C1	D30	=ROW(R C)
-Formula2R1C1	D30	=ROW((R C))
-Formula2R1C1	D30	=SUM(R:R C:C)
-Formula2R1C1	D30	=r[1]c[1]
-Formula2R1C1	D30	=r1c1:R2c2
-Formula2R1C1	D30	=R[1048575]C[16383]
-Formula2R1C1	D30	=R[-1048575]C[-16383]
-Formula2R1C1	D30	=R[-29]C[-3]
-Formula2R1C1	D30	=R[-30]C[-4]
-Formula2R1C1	D30	=INDEX(C,3)
-Formula2R1C1	D30	=C[-1]:C[1]
-Formula2R1C1	D30	=C[1]:C[-1]
-Formula2R1C1	D30	=C[-1]:C1
-Formula2R1C1	D30	=C1:C[-1]
-Formula2R1C1	D30	=R[5]:R1
-Formula2R1C1	D30	=RC[-1]:R1C1
-Formula2R1C1	D30	=R1C[-1]:R[1]C1
-Formula2R1C1	D30	="R1C1"
-Formula2R1C1	D30	=TRUE
-Formula2R1C1	D30	=true
-Formula2R1C1	D30	=1E3*RC[1]
-Formula2R1C1	D30	=1.50*RC[1]
-Formula2R1C1	D30	=RC[1]*1%
-Formula2R1C1	D30	=foo(RC[1])
-Formula2R1C1	D30	=RC[1]:foo(1)
-Formula2R1C1	D30	=OFFSET(RC,1,1):RC
-Formula2R1C1	D30	=IF(1,RC,R1C1):R5C5
-Formula2R1C1	D30	=SUM(R1C1:R2C2,,RC[1])
-Formula2R1C1	D30	=(RC[1],RC[2],R1)
-Formula2R1C1	D30	=SUM(R2:R1)
-Formula2R1C1	D30	=SUM(C2:C1)
-Formula2R1C1	D30	=SUM(R1C2:R2C1)
-Formula2R1C1	D30	=SUM(R2C1:R1C2)
-Formula2R1C1	D30	=R1:R3C[1]
-Formula2R1C1	D30	=R1:R3C
-Formula2R1C1	D30	=C1 :C3
-Formula2R1C1	D30	=R[1]:R3C3
-Formula2R1C1	D30	=R1:R[3]C3
-Formula2R1C1	D30	=R1:R3C1:C3
-Formula2R1C1	D30	=R1C1:5
-Formula2R1C1	D30	=R1:R3C1
-Formula2R1C1	D30	=R1:R3C[1]:C[2]
-Formula2R1C1	D30	=Two!R1:R3C3
-Formula2R1C1	D30	=R1C1:C3C5
-Formula2R1C1	D30	=R1C1:C3x
-Formula2R1C1	D30	=SUM(R1C1:C3,2)
-Formula2R1C1	D30	=R1C1:C3:C5
-Formula2R1C1	D30	=R1:R3:R5C1
-Formula2R1C1	D30	=R1_
-Formula2R1C1	D30	=C1_
-Formula2R1C1	D30	=RC1_
-Formula2R1C1	D30	=R1C1:C3(1)
-Formula2R1C1	D30	=FOO1(2)
-Formula2R1C1	D30	=foo1(2)
-Formula2R1C1	D30	=A1(1)
-Formula2R1C1	D30	=LOG10(100)
-Formula2R1C1	D30	=ABC1:R1C1
-Formula2R1C1	D30	=XFD1
-Formula2R1C1	D30	=SUM(XFD1,RC)
-Formula2R1C1	D30	=Two!foo
-Formula2R1C1	D30	=Sales
-Formula2R1C1	D30	=SUM(Sales)
-Formula2R1C1	D30	=Sales[#All]
-Formula2R1C1	D30	=x\\y
-Formula2R1C1	D30	=\\a
-Formula2R1C1	D30	=R1C1:R[1]C[1]:R2
-Formula2R1C1	D30	=R2:R4:C2
-Formula2R1C1	D30	=RC:R3C3
-Formula2R1C1	D30	=R:R3C3
-Formula2R1C1	D30	=R:R3C
-Formula2R1C1	D30	=C:R3C3
-Formula2R1C1	D30	=C2:R3
-Formula2R1C1	D30	=C2:R3C
-Formula2R1C1	D30	=IF(R1C1,R:R,C:C)
-Formula2R1C1	D30	=IF(R1C1=1,R[1]C,)
-Formula2R1C1	D30	=SUM(RC[1]:R[2]C[2],R1:R2)
-Formula2R1C1	D30	=-RC[1]:R[1]C[1]
-Formula2R1C1	D30	=RC[1]:R[1]C[1]%
-Formula2R1C1	D30	=RC[1] RC[1]
-Formula2R1C1	D30	=RC[1]  RC[1]
+Formula2R1C1	D30	=R1C1	=$A$1	=$A$1	=R1C1	=Z1S1	1
+Formula2R1C1	D30	=r1c1	=$A$1	=$A$1	=R1C1	=Z1S1	1
+Formula2R1C1	D30	=RC	=D30	=D30	=RC	=ZS	0
+Formula2R1C1	D30	=rc	=D30	=D30	=RC	=ZS	0
+Formula2R1C1	D30	=R[0]C[0]	=D30	=D30	=RC	=ZS	0
+Formula2R1C1	D30	=R[1]C[-1]	=C31	=C31	=R[1]C[-1]	=Z(1)S(-1)	0
+Formula2R1C1	D30	=R[+1]C[+1]	=E31	=E31	=R[1]C[1]	=Z(1)S(1)	0
+Formula2R1C1	D30	=R[01]C[-01]	=C31	=C31	=R[1]C[-1]	=Z(1)S(-1)	0
+Formula2R1C1	D30	=R[]C[]	=D30	=D30	=RC	=ZS	0
+Formula2R1C1	D30	=R[1]C	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2R1C1	D30	=RC[1]	=E30	=E30	=RC[1]	=ZS(1)	0
+Formula2R1C1	D30	=R1C	=D$1	=D$1	=R1C	=Z1S	4
+Formula2R1C1	D30	=RC1	=$A30	=$A30	=RC1	=ZS1	0
+Formula2R1C1	D30	=R01C01	=$A$1	=$A$1	=R1C1	=Z1S1	1
+Formula2R1C1	D30	=R1	=$1:$1	=$1:$1	=R1	=Z1	#SPILL!
+Formula2R1C1	D30	=R	=30:30	=30:30	=R	=Z	#SPILL!
+Formula2R1C1	D30	=C	=D:D	=D:D	=C	=S	#SPILL!
+Formula2R1C1	D30	=C1	=$A:$A	=$A:$A	=C1	=S1	#SPILL!
+Formula2R1C1	D30	=R[1]	=31:31	=31:31	=R[1]	=Z(1)	#SPILL!
+Formula2R1C1	D30	=C[1]	=E:E	=E:E	=C[1]	=S(1)	#SPILL!
+Formula2R1C1	D30	=R[-1]	=29:29	=29:29	=R[-1]	=Z(-1)	#SPILL!
+Formula2R1C1	D30	=C[-1]	=C:C	=C:C	=C[-1]	=S(-1)	#SPILL!
+Formula2R1C1	D30	=R1:R3	=$1:$3	=$1:$3	=R1:R3	=Z1:Z3	#SPILL!
+Formula2R1C1	D30	=R[1]:R[3]	=31:33	=31:33	=R[1]:R[3]	=Z(1):Z(3)	#SPILL!
+Formula2R1C1	D30	=R3:R1	=$1:$3	=$1:$3	=R1:R3	=Z1:Z3	#SPILL!
+Formula2R1C1	D30	=R[-2]:R3	=$3:28	=$3:28	=R3:R[-2]	=Z3:Z(-2)	#SPILL!
+Formula2R1C1	D30	=C1:C3	=$A:$C	=$A:$C	=C1:C3	=S1:S3	#SPILL!
+Formula2R1C1	D30	=C[1]:C[3]	=E:G	=E:G	=C[1]:C[3]	=S(1):S(3)	#SPILL!
+Formula2R1C1	D30	=C:C	=D:D	=D:D	=C	=S	#SPILL!
+Formula2R1C1	D30	=R:R	=30:30	=30:30	=R	=Z	#SPILL!
+Formula2R1C1	D30	=C:C1	=$A:D	=$A:D	=C1:C	=S1:S	#SPILL!
+Formula2R1C1	D30	=R:R[1]	=30:31	=30:31	=R:R[1]	=Z:Z(1)	#SPILL!
+Formula2R1C1	D30	=SUM(R1:R3)	=SUM($1:$3)	=SUMME($1:$3)	=SUM(R1:R3)	=SUMME(Z1:Z3)	90
+Formula2R1C1	D30	=SUM(R)	=SUM(30:30)	=SUMME(30:30)	=SUM(R)	=SUMME(Z)	0
+Formula2R1C1	D30	=SUM(C)	=SUM(D:D)	=SUMME(D:D)	=SUM(C)	=SUMME(S)	60
+Formula2R1C1	D30	=SUM(C[1])	=SUM(E:E)	=SUMME(E:E)	=SUM(C[1])	=SUMME(S(1))	75
+Formula2R1C1	D30	=SUM(R[1]:R[2])	=SUM(31:32)	=SUMME(31:32)	=SUM(R[1]:R[2])	=SUMME(Z(1):Z(2))	0
+Formula2R1C1	D30	=SUM(C[1]:C[2])	=SUM(E:F)	=SUMME(E:F)	=SUM(C[1]:C[2])	=SUMME(S(1):S(2))	75
+Formula2R1C1	D30	=R1C1:R3C3	=$A$1:$C$3	=$A$1:$C$3	=R1C1:R3C3	=Z1S1:Z3S3	1
+Formula2R1C1	D30	=R3C3:R1C1	=$A$1:$C$3	=$A$1:$C$3	=R1C1:R3C3	=Z1S1:Z3S3	1
+Formula2R1C1	D30	=R1C1:RC	=$A$1:D30	=$A$1:D30	=R1C1:RC	=Z1S1:ZS	1
+Formula2R1C1	D30	=R[-3]C:R[-1]C	=D27:D29	=D27:D29	=R[-3]C:R[-1]C	=Z(-3)S:Z(-1)S	0
+Formula2R1C1	D30	=SUM(R[-3]C:R[-1]C)	=SUM(D27:D29)	=SUMME(D27:D29)	=SUM(R[-3]C:R[-1]C)	=SUMME(Z(-3)S:Z(-1)S)	0
+Formula2R1C1	D30	=R1C1:R3	=$A$1:$3:$3	=$A$1:$3:$3	=R1C1:R3	=Z1S1:Z3	#SPILL!
+Formula2R1C1	D30	=R1:C3	=$1:$1:$C:$C	=$1:$1:$C:$C	=R1:C3	=Z1:S3	0
+Formula2R1C1	D30	=R1C1:C3	=$A$1:$C$1	=$A$1:$C$1	=R1C1:R1C3	=Z1S1:Z1S3	1
+Formula2R1C1	D30	=R1 C1	=$1:$1 $A:$A	=$1:$1 $A:$A	=R1 C1	=Z1 S1	1
+Formula2R1C1	D30	=R1C1 R2C2	=$A$1 $B$2	=$A$1 $B$2	=R1C1 R2C2	=Z1S1 Z2S2	#NULL!
+Formula2R1C1	D30	=R1C1:R5C5 R2:R3	=$A$1:$E$5 $2:$3	=$A$1:$E$5 $2:$3	=R1C1:R5C5 R2:R3	=Z1S1:Z5S5 Z2:Z3	2
+Formula2R1C1	D30	=(R1C1,R2C2)	=($A$1,$B$2)	=($A$1;$B$2)	=(R1C1,R2C2)	=(Z1S1;Z2S2)	#VALUE!
+Formula2R1C1	D30	=SUM((R1C1,R2C2))	=SUM(($A$1,$B$2))	=SUMME(($A$1;$B$2))	=SUM((R1C1,R2C2))	=SUMME((Z1S1;Z2S2))	5
+Formula2R1C1	D30	=SUM(R1C1,R2C2)	=SUM($A$1,$B$2)	=SUMME($A$1;$B$2)	=SUM(R1C1,R2C2)	=SUMME(Z1S1;Z2S2)	5
+Formula2R1C1	D30	=R1C1 :R3C3	=$A$1:$C$3	=$A$1:$C$3	=R1C1:R3C3	=Z1S1:Z3S3	1
+Formula2R1C1	D30	=R1C1: R3C3	=$A$1:$C$3	=$A$1:$C$3	=R1C1:R3C3	=Z1S1:Z3S3	1
+Formula2R1C1	D30	=R 1C1	refused
+Formula2R1C1	D30	=R1 C 1	refused
+Formula2R1C1	D30	=R[ 1 ]C	refused
+Formula2R1C1	D30	=R[1 ]C	refused
+Formula2R1C1	D30	=R[ 1]C	refused
+Formula2R1C1	D30	=R[1.5]C	refused
+Formula2R1C1	D30	=R[1,5]C	refused
+Formula2R1C1	D30	=R[A1]C	refused
+Formula2R1C1	D30	=R[--1]C	refused
+Formula2R1C1	D30	=R[1]C[1]C	refused
+Formula2R1C1	D30	=R1C1R1C1	refused
+Formula2R1C1	D30	=R1C1C	refused
+Formula2R1C1	D30	=RR	=RR	=RR	=RR	=RR	#NAME?
+Formula2R1C1	D30	=CC	=CC	=CC	=CC	=CC	#NAME?
+Formula2R1C1	D30	=CR	=CR	=CR	=CR	=CR	#NAME?
+Formula2R1C1	D30	=C1R1	refused
+Formula2R1C1	D30	=R1048576C16384	=$XFD$1048576	=$XFD$1048576	=R1048576C16384	=Z1048576S16384	0
+Formula2R1C1	D30	=R1048577C1	=R1048577C1	=R1048577C1	=R1048577C1	=R1048577C1	#NAME?
+Formula2R1C1	D30	=R1C16385	refused
+Formula2R1C1	D30	=R0C0	=R0C0	=R0C0	=R0C0	=R0C0	#NAME?
+Formula2R1C1	D30	=R0C1	=R0C1	=R0C1	=R0C1	=R0C1	#NAME?
+Formula2R1C1	D30	=R1C0	refused
+Formula2R1C1	D30	=C0	=C0	=C0	=C0	=C0	#NAME?
+Formula2R1C1	D30	=R0	=R0	=R0	=R0	=R0	#NAME?
+Formula2R1C1	D30	=R[1048575]C	=D29	=D29	=R[-1]C	=Z(-1)S	0
+Formula2R1C1	D30	=R[1048576]C	refused
+Formula2R1C1	D30	=R[-1048575]C	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2R1C1	D30	=R[-1048576]C	refused
+Formula2R1C1	D30	=RC[16383]	=C30	=C30	=RC[-1]	=ZS(-1)	0
+Formula2R1C1	D30	=RC[16384]	refused
+Formula2R1C1	D30	=RC[-16383]	=E30	=E30	=RC[1]	=ZS(1)	0
+Formula2R1C1	D30	=RC[-16384]	refused
+Formula2R1C1	D30	=R[-9]C	=D21	=D21	=R[-9]C	=Z(-9)S	0
+Formula2R1C1	D30	=R[-10]C	=D20	=D20	=R[-10]C	=Z(-10)S	0
+Formula2R1C1	D30	=R[-11]C	=D19	=D19	=R[-11]C	=Z(-11)S	0
+Formula2R1C1	D30	=RC[-4]	=XFD30	=XFD30	=RC[16380]	=ZS(16380)	0
+Formula2R1C1	D30	=R[1048570]C	=D24	=D24	=R[-6]C	=Z(-6)S	0
+Formula2R1C1	D30	=SUM(R[-10]C:RC)	=SUM(D20:D30)	=SUMME(D20:D30)	=SUM(R[-10]C:RC)	=SUMME(Z(-10)S:ZS)	0
+Formula2R1C1	D30	=SUM(R[-11]C:R[-9]C)	=SUM(D19:D21)	=SUMME(D19:D21)	=SUM(R[-11]C:R[-9]C)	=SUMME(Z(-11)S:Z(-9)S)	0
+Formula2R1C1	D30	=Data!R1C1	=Data!$A$1	=Data!$A$1	=Data!R1C1	=Data!Z1S1	1
+Formula2R1C1	D30	=Two!R1C1	=Two!$A$1	=Two!$A$1	=Two!R1C1	=Two!Z1S1	0
+Formula2R1C1	D30	=Two!RC[1]	=Two!E30	=Two!E30	=Two!RC[1]	=Two!ZS(1)	0
+Formula2R1C1	D30	=Two!R1C1:R2C2	=Two!$A$1:$B$2	=Two!$A$1:$B$2	=Two!R1C1:R2C2	=Two!Z1S1:Z2S2	0
+Formula2R1C1	D30	=Two!R1C1:Two!R2C2	=Two!$A$1:Two!$B$2	=Two!$A$1:Two!$B$2	=Two!R1C1:Two!R2C2	=Two!Z1S1:Two!Z2S2	0
+Formula2R1C1	D30	=Two!R1	=Two!$1:$1	=Two!$1:$1	=Two!R1	=Two!Z1	#SPILL!
+Formula2R1C1	D30	=Two!R	=Two!30:30	=Two!30:30	=Two!R	=Two!Z	#SPILL!
+Formula2R1C1	D30	=Two!C	=Two!D:D	=Two!D:D	=Two!C	=Two!S	#SPILL!
+Formula2R1C1	D30	=Two!C1:C2	=Two!$A:$B	=Two!$A:$B	=Two!C1:C2	=Two!S1:S2	#SPILL!
+Formula2R1C1	D30	=Two!R1:R2	=Two!$1:$2	=Two!$1:$2	=Two!R1:R2	=Two!Z1:Z2	#SPILL!
+Formula2R1C1	D30	='My Sheet'!R[1]C	='My Sheet'!D31	='My Sheet'!D31	='My Sheet'!R[1]C	='My Sheet'!Z(1)S	0
+Formula2R1C1	D30	=My Sheet!R1C1	=My Sheet!$A$1	=My Sheet!$A$1	=My Sheet!R1C1	=My Sheet!Z1S1	#NAME?
+Formula2R1C1	D30	=SUM(Data:Two!R1C1)	=SUM(Data:Two!$A$1)	=SUMME(Data:Two!$A$1)	=SUM(Data:Two!R1C1)	=SUMME(Data:Two!Z1S1)	1
+Formula2R1C1	D30	=SUM(Data:Two!R1C1:R2C2)	=SUM(Data:Two!$A$1:$B$2)	=SUMME(Data:Two!$A$1:$B$2)	=SUM(Data:Two!R1C1:R2C2)	=SUMME(Data:Two!Z1S1:Z2S2)	9
+Formula2R1C1	D30	=SUM('Data:My Sheet'!RC)	=SUM('Data:My Sheet'!D30)	=SUMME('Data:My Sheet'!D30)	=SUM('Data:My Sheet'!RC)	=SUMME('Data:My Sheet'!ZS)	0
+Formula2R1C1	D30	=A1	='A1'	='A1'	=A1	=A1	#NAME?
+Formula2R1C1	D30	=$A$1	refused
+Formula2R1C1	D30	=A1:B2	='A1':'B2'	='A1':'B2'	=A1:B2	=A1:B2	#NAME?
+Formula2R1C1	D30	=A:A	=A:(A)	=A:(A)	=A:(A)	=A:(A)	#NAME?
+Formula2R1C1	D30	=1:3	refused
+Formula2R1C1	D30	=SUM(A1)	=SUM('A1')	=SUMME('A1')	=SUM(A1)	=SUMME(A1)	#NAME?
+Formula2R1C1	D30	=$1:$3	refused
+Formula2R1C1	D30	=B	=B	=B	=B	=B	#NAME?
+Formula2R1C1	D30	=Total	=Total	=Total	=Total	=Total	1
+Formula2R1C1	D30	=Total*2	=Total*2	=Total*2	=Total*2	=Total*2	2
+Formula2R1C1	D30	=SUM(Total)	=SUM(Total)	=SUMME(Total)	=SUM(Total)	=SUMME(Total)	15
+Formula2R1C1	D30	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	#NAME?
+Formula2R1C1	D30	=R1C1x	refused
+Formula2R1C1	D30	=R1C1_	refused
+Formula2R1C1	D30	=R1C1.5	=$A$1.5	=$A$1.5	=R1C1.5	=Z1S1.5	#FIELD!
+Formula2R1C1	D30	=Rate	=RATE	=ZINS	=RATE	=ZINS	#CALC!
+Formula2R1C1	D30	=RCx	=RCx	=RCx	=RCx	=RCx	#NAME?
+Formula2R1C1	D30	=R1x	refused
+Formula2R1C1	D30	=C1x	refused
+Formula2R1C1	D30	=R_1	=R_1	=R_1	=R_1	=R_1	#NAME?
+Formula2R1C1	D30	=RC.A	=RC.A	=RC.A	=RC.A	=RC.A	#NAME?
+Formula2R1C1	D30	=R1C1048577	refused
+Formula2R1C1	D30	=R1C99999	refused
+Formula2R1C1	D30	=R2000000	=R2000000	=R2000000	=R2000000	=R2000000	#NAME?
+Formula2R1C1	D30	=ROW()	=ROW()	=ZEILE()	=ROW()	=ZEILE()	30
+Formula2R1C1	D30	=ROW(R5C5)	=ROW($E$5)	=ZEILE($E$5)	=ROW(R5C5)	=ZEILE(Z5S5)	5
+Formula2R1C1	D30	=COLUMN(RC)	=COLUMN(D30)	=SPALTE(D30)	=COLUMN(RC)	=SPALTE(ZS)	4
+Formula2R1C1	D30	=ROW(R)	=ROW(30:30)	=ZEILE(30:30)	=ROW(R)	=ZEILE(Z)	30
+Formula2R1C1	D30	=COLUMN(C[2])	=COLUMN(F:F)	=SPALTE(F:F)	=COLUMN(C[2])	=SPALTE(S(2))	6
+Formula2R1C1	D30	=ROWS(R1:R3)	=ROWS($1:$3)	=ZEILEN($1:$3)	=ROWS(R1:R3)	=ZEILEN(Z1:Z3)	3
+Formula2R1C1	D30	=R(1)	=30:30(1)	=30:30(1)	=R(1)	=Z(1)	#REF!
+Formula2R1C1	D30	=C(1)	=D:D(1)	=D:D(1)	=C(1)	=S(1)	#REF!
+Formula2R1C1	D30	=RC(1)	=D30(1)	=D30(1)	=RC(1)	=ZS(1)	#REF!
+Formula2R1C1	D30	=R1C1(1)	=$A$1(1)	=$A$1(1)	=R1C1(1)	=Z1S1(1)	#REF!
+Formula2R1C1	D30	=RC#	=D30#	=D30#	=RC#	=ZS#	0
+Formula2R1C1	D30	=R1C1#	=$A$1#	=$A$1#	=R1C1#	=Z1S1#	#REF!
+Formula2R1C1	D30	=SUM(R1C1#)	=SUM($A$1#)	=SUMME($A$1#)	=SUM(R1C1#)	=SUMME(Z1S1#)	#REF!
+Formula2R1C1	D30	=@RC[1]:RC[3]	=@E30:G30	=@E30:G30	=@RC[1]:RC[3]	=@ZS(1):ZS(3)	#VALUE!
+Formula2R1C1	D30	=@R1	=@$1:$1	=@$1:$1	=@R1	=@Z1	4
+Formula2R1C1	D30	=@C1	=@$A:$A	=@$A:$A	=@C1	=@S1	0
+Formula2R1C1	D30	=RC[1]%	=E30%	=E30%	=RC[1]%	=ZS(1)%	0
+Formula2R1C1	D30	=-RC[1]	=-E30	=-E30	=-RC[1]	=-ZS(1)	0
+Formula2R1C1	D30	=RC[1]^2	=E30^2	=E30^2	=RC[1]^2	=ZS(1)^2	0
+Formula2R1C1	D30	=RC[1]*2	=E30*2	=E30*2	=RC[1]*2	=ZS(1)*2	0
+Formula2R1C1	D30	=RC[1]&"R1C1"	=E30&"R1C1"	=E30&"R1C1"	=RC[1]&"R1C1"	=ZS(1)&"R1C1"	R1C1
+Formula2R1C1	D30	={1,2;3,4}	={1,2;3,4}	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	1
+Formula2R1C1	D30	=SUM({1,2;3,4}*RC[1])	=SUM({1,2;3,4}*E30)	=SUMME({1.2;3.4}*E30)	=SUM({1,2;3,4}*RC[1])	=SUMME({1.2;3.4}*ZS(1))	0
+Formula2R1C1	D30	=SUM(Sales[Amount])	=SUM(Sales[Amount])	=SUMME(Sales[Amount])	=SUM(Sales[Amount])	=SUMME(Sales[Amount])	94
+Formula2R1C1	D30	=Sales[@Amount]	=Sales[@Amount]	=Sales[@Amount]	=Sales[@Amount]	=Sales[@Amount]	#VALUE!
+Formula2R1C1	D30	=SUM(Sales[[#Headers],[Item]:[Qty]])	=SUM(Sales[[#Headers],[Item]:[Qty]])	=SUMME(Sales[[#Kopfzeilen];[Item]:[Qty]])	=SUM(Sales[[#Headers],[Item]:[Qty]])	=SUMME(Sales[[#Kopfzeilen];[Item]:[Qty]])	0
+Formula2R1C1	D30	=LET(x,1,x+1)	=LET(x,1,x+1)	=LET(x;1;x+1)	=LET(x,1,x+1)	=LET(x;1;x+1)	2
+Formula2R1C1	D30	=LET(r,1,r+1)	refused
+Formula2R1C1	D30	=LET(c,1,c+1)	refused
+Formula2R1C1	D30	=LET(rc,1,rc+1)	refused
+Formula2R1C1	D30	=LET(z,1,z+1)	=LET(z,1,z+1)	=LET(z;1;z+1)	=LET(z,1,z+1)	=LET(z;1;z+1)	2
+Formula2R1C1	D30	=LET(s,1,s+1)	=LET(s,1,s+1)	=LET(s;1;s+1)	=LET(s,1,s+1)	=LET(s;1;s+1)	2
+Formula2R1C1	D30	=LET(a1,1,a1+1)	=LET(a1,1,a1+1)	=LET(a1;1;a1+1)	=LET(a1,1,a1+1)	=LET(a1;1;a1+1)	2
+Formula2R1C1	D30	=LAMBDA(x,x+1)(RC[1])	=LAMBDA(x,x+1)(E30)	=LAMBDA(x;x+1)(E30)	=LAMBDA(x,x+1)(RC[1])	=LAMBDA(x;x+1)(ZS(1))	1
+Formula2R1C1	D30	=LAMBDA(r,r+1)(1)	refused
+Formula2R1C1	D30	=INDIRECT("R1C1",FALSE)	=INDIRECT("R1C1",FALSE)	=INDIREKT("R1C1";FALSCH)	=INDIRECT("R1C1",FALSE)	=INDIREKT("R1C1";FALSCH)	#REF!
+Formula2R1C1	D30	=OFFSET(RC,1,0)	=OFFSET(D30,1,0)	=BEREICH.VERSCHIEBEN(D30;1;0)	=OFFSET(RC,1,0)	=BEREICH.VERSCHIEBEN(ZS;1;0)	0
+Formula2R1C1	D30	=IF(RC[1]>0,R1C1,"x")	=IF(E30>0,$A$1,"x")	=WENN(E30>0;$A$1;"x")	=IF(RC[1]>0,R1C1,"x")	=WENN(ZS(1)>0;Z1S1;"x")	x
+Formula2R1C1	D30	=SUMPRODUCT((R1C1:R5C1>2)*(R1C2:R5C2))	=SUMPRODUCT(($A$1:$A$5>2)*($B$1:$B$5))	=SUMMENPRODUKT(($A$1:$A$5>2)*($B$1:$B$5))	=SUMPRODUCT((R1C1:R5C1>2)*(R1C2:R5C2))	=SUMMENPRODUKT((Z1S1:Z5S1>2)*(Z1S2:Z5S2))	24
+Formula2R1C1	D30	=VLOOKUP(RC[-1],R1C1:R5C3,2,FALSE)	=VLOOKUP(C30,$A$1:$C$5,2,FALSE)	=SVERWEIS(C30;$A$1:$C$5;2;FALSCH)	=VLOOKUP(RC[-1],R1C1:R5C3,2,FALSE)	=SVERWEIS(ZS(-1);Z1S1:Z5S3;2;FALSCH)	#N/A
+Formula2R1C1	D30	=#REF!	=#REF!	=#BEZUG!	=#REF!	=#BEZUG!	#REF!
+Formula2R1C1	D30	=#REF!R1C1	refused
+Formula2R1C1	D30	=Two!#REF!	=Two!#REF!	=Two!#BEZUG!	=Two!#REF!	=Two!#BEZUG!	#REF!
+Formula2R1C1	D30	=R1C1=R2C2	=$A$1=$B$2	=$A$1=$B$2	=R1C1=R2C2	=Z1S1=Z2S2	FALSE
+Formula2R1C1	D30	=R1C1>=R2C2	=$A$1>=$B$2	=$A$1>=$B$2	=R1C1>=R2C2	=Z1S1>=Z2S2	FALSE
+Formula2R1C1	D30	=R1C1+ R2C2	=$A$1+ $B$2	=$A$1+ $B$2	=R1C1+ R2C2	=Z1S1+ Z2S2	5
+Formula2R1C1	D30	= R1C1	= $A$1	= $A$1	= R1C1	= Z1S1	1
+Formula2R1C1	D30	=(R1C1)	=($A$1)	=($A$1)	=(R1C1)	=(Z1S1)	1
+Formula2R1C1	D30	=R1C1:R2C2:R3C3	=$A$1:$B$2:$C$3	=$A$1:$B$2:$C$3	=R1C1:R2C2:R3C3	=Z1S1:Z2S2:Z3S3	1
+Formula2R1C1	D30	=R[1]C[1]:INDEX(R1C1:R5C5,2,2)	=E31:INDEX($A$1:$E$5,2,2)	=E31:INDEX($A$1:$E$5;2;2)	=R[1]C[1]:INDEX(R1C1:R5C5,2,2)	=Z(1)S(1):INDEX(Z1S1:Z5S5;2;2)	4
+Formula2R1C1	D30	=INDEX(R1C1:R5C5,2,2):RC[-1]	=INDEX($A$1:$E$5,2,2):C30	=INDEX($A$1:$E$5;2;2):C30	=INDEX(R1C1:R5C5,2,2):RC[-1]	=INDEX(Z1S1:Z5S5;2;2):ZS(-1)	4
+Formula2R1C1	D30	=SUM(R1C1:R2C2 R1:R2)	=SUM($A$1:$B$2 $1:$2)	=SUMME($A$1:$B$2 $1:$2)	=SUM(R1C1:R2C2 R1:R2)	=SUMME(Z1S1:Z2S2 Z1:Z2)	9
+Formula2R1C1	D30	=SUM(C C1)	=SUM(D:D $A:$A)	=SUMME(D:D $A:$A)	=SUM(C C1)	=SUMME(S S1)	#NULL!
+Formula2R1C1	D30	=SUM(R R1)	=SUM(30:30 $1:$1)	=SUMME(30:30 $1:$1)	=SUM(R R1)	=SUMME(Z Z1)	#NULL!
+Formula2R1C1	D30	=R5:R5	=$5:$5	=$5:$5	=R5	=Z5	#SPILL!
+Formula2R1C1	D30	=C5:C5	=$E:$E	=$E:$E	=C5	=S5	#SPILL!
+Formula2R1C1	D30	=R1:R1048576	=$1:$1048576	=$1:$1048576	=R1:R1048576	=Z1:Z1048576	0
+Formula2R1C1	D30	=C1:C16384	=$1:$1048576	=$1:$1048576	=R1:R1048576	=Z1:Z1048576	0
+Formula2R1C1	D30	=R1C1:R1048576C1	=$A:$A	=$A:$A	=C1	=S1	#SPILL!
+Formula2R1C1	D30	=R1C1:R1C16384	=$1:$1	=$1:$1	=R1	=Z1	#SPILL!
+Formula2R1C1	D30	=R1C1:R1048576C16384	=$1:$1048576	=$1:$1048576	=R1:R1048576	=Z1:Z1048576	0
+Formula2R1C1	D30	=R[1]C:R[1048575]C	=D29:D31	=D29:D31	=R[-1]C:R[1]C	=Z(-1)S:Z(1)S	0
+Formula2R1C1	D30	=R1C1..R3C3	refused
+Formula2R1C1	D30	=[@Amount]	refused
+Formula2R1C1	D30	=R1C1:A5	=$A$1:'A5'	=$A$1:'A5'	=R1C1:A5	=Z1S1:A5	#NAME?
+Formula2R1C1	D30	=A5:R1C1	='A5':$A$1	='A5':$A$1	=A5:R1C1	=A5:Z1S1	#NAME?
+Formula2R1C1	D30	=Z1S1	=Z1S1	='Z1S1'	=Z1S1	='Z1S1'	#NAME?
+Formula2R1C1	D30	=ZS	=ZS	='ZS'	=ZS	='ZS'	#NAME?
+Formula2R1C1	D30	=MAP(R1C1:R3C1,LAMBDA(a,a*2))	=MAP($A$1:$A$3,LAMBDA(a,a*2))	=MAP($A$1:$A$3;LAMBDA(a;a*2))	=MAP(R1C1:R3C1,LAMBDA(a,a*2))	=MAP(Z1S1:Z3S1;LAMBDA(a;a*2))	2
+Formula2R1C1	D30	=SUM(R1C1:R3C1,Two!R1C1:R3C1)	=SUM($A$1:$A$3,Two!$A$1:$A$3)	=SUMME($A$1:$A$3;Two!$A$1:$A$3)	=SUM(R1C1:R3C1,Two!R1C1:R3C1)	=SUMME(Z1S1:Z3S1;Two!Z1S1:Z3S1)	6
+Formula2R1C1	D30	=IF(R,1,2)	=IF(30:30,1,2)	=WENN(30:30;1;2)	=IF(R,1,2)	=WENN(Z;1;2)	#SPILL!
+Formula2R1C1	D30	=SUM(R1:R2,C1:C2)	=SUM($1:$2,$A:$B)	=SUMME($1:$2;$A:$B)	=SUM(R1:R2,C1:C2)	=SUMME(Z1:Z2;S1:S2)	90
+Formula2R1C1	D30	=RC:RC	=D30:D30	=D30:D30	=RC:RC	=ZS:ZS	0
+Formula2R1C1	D30	=RC:RC[1]	=D30:E30	=D30:E30	=RC:RC[1]	=ZS:ZS(1)	0
+Formula2R1C1	D30	=R[1]C:RC	=D30:D31	=D30:D31	=RC:R[1]C	=ZS:Z(1)S	0
+Formula2R1C1	D30	=R1C:RC1	=$A$1:D30	=$A$1:D30	=R1C1:RC	=Z1S1:ZS	1
+Formula2R1C1	D30	=R5C5:R1C1	=$A$1:$E$5	=$A$1:$E$5	=R1C1:R5C5	=Z1S1:Z5S5	1
+Formula2R1C1	D30	=R[2]C5:R1C[1]	=$E$1:E32	=$E$1:E32	=R1C5:R[2]C[1]	=Z1S5:Z(2)S(1)	5
+Formula2R1C1	D30	=RC:C[2]	=D30:F:F	=D30:F:F	=RC:C[2]	=ZS:S(2)	#SPILL!
+Formula2R1C1	D30	=R[1]C1:C3	=$A31:$C31	=$A31:$C31	=R[1]C1:R[1]C3	=Z(1)S1:Z(1)S3	0
+Formula2R1C1	D30	=R1C1:C3:R5C5	=$A$1:$C$1:$E$5	=$A$1:$C$1:$E$5	=R1C1:R1C3:R5C5	=Z1S1:Z1S3:Z5S5	1
+Formula2R1C1	D30	=R1C1:C	=$A$1:D:D	=$A$1:D:D	=R1C1:C	=Z1S1:S	#SPILL!
+Formula2R1C1	D30	=SUM(C1:R3C3)	=SUM($A:$A:$C$3)	=SUMME($A:$A:$C$3)	=SUM(C1:R3C3)	=SUMME(S1:Z3S3)	90
+Formula2R1C1	D30	=R1C1:C[1]:R5C5	=$A$1:E:E:$E$5	=$A$1:E:E:$E$5	=R1C1:C[1]:R5C5	=Z1S1:S(1):Z5S5	#SPILL!
+Formula2R1C1	D30	=Two!R1C1:C3	=Two!$A$1:$C$1	=Two!$A$1:$C$1	=Two!R1C1:R1C3	=Two!Z1S1:Z1S3	0
+Formula2R1C1	D30	=R1C:C3	=D$1:$C:$C	=D$1:$C:$C	=R1C:C3	=Z1S:S3	#SPILL!
+Formula2R1C1	D30	=R1C1 :C3	=$A$1 :$C:$C	=$A$1 :$C:$C	=R1C1 :C3	=Z1S1 :S3	#SPILL!
+Formula2R1C1	D30	=R1C1: C3	=$A$1 : $C:$C	=$A$1 : $C:$C	=R1C1 : C3	=Z1S1 : S3	#SPILL!
+Formula2R1C1	D30	=(R1C1):C3	=($A$1):$C:$C	=($A$1):$C:$C	=(R1C1):C3	=(Z1S1):S3	#SPILL!
+Formula2R1C1	D30	=INDEX(R1C1:R5C5,1,1):C3	=INDEX($A$1:$E$5,1,1):$C:$C	=INDEX($A$1:$E$5;1;1):$C:$C	=INDEX(R1C1:R5C5,1,1):C3	=INDEX(Z1S1:Z5S5;1;1):S3	#SPILL!
+Formula2R1C1	D30	=R1C1:R[2]	=$A$1:32:32	=$A$1:32:32	=R1C1:R[2]	=Z1S1:Z(2)	#SPILL!
+Formula2R1C1	D30	=R1C1:R3C3:C5	=$A$1:$C$3:$E$3	=$A$1:$C$3:$E$3	=R1C1:R3C3:R3C5	=Z1S1:Z3S3:Z3S5	1
+Formula2R1C1	D30	=C1:R1	=$A:$A:$1:$1	=$A:$A:$1:$1	=C1:R1	=S1:Z1	0
+Formula2R1C1	D30	=C1:R1C1	=$A:$A:$A$1	=$A:$A:$A$1	=C1:R1C1	=S1:Z1S1	#SPILL!
+Formula2R1C1	D30	=C3:R2C1	=$C:$C:$A$2	=$C:$C:$A$2	=C3:R2C1	=S3:Z2S1	#SPILL!
+Formula2R1C1	D30	=R3:R1C1	=$A$1:$A$3	=$A$1:$A$3	=R1C1:R3C1	=Z1S1:Z3S1	1
+Formula2R1C1	D30	=R1:R3C3	=$C$1:$C$3	=$C$1:$C$3	=R1C3:R3C3	=Z1S3:Z3S3	3
+Formula2R1C1	D30	=RC0	=RC0	=RC0	=RC0	=RC0	#NAME?
+Formula2R1C1	D30	=RC16385	='RC16385'	='RC16385'	=RC16385	=RC16385	#NAME?
+Formula2R1C1	D30	=C16385	='C16385'	='C16385'	=C16385	=C16385	#NAME?
+Formula2R1C1	D30	=C16384	=$XFD:$XFD	=$XFD:$XFD	=C16384	=S16384	#SPILL!
+Formula2R1C1	D30	=R1048576	=$1048576:$1048576	=$1048576:$1048576	=R1048576	=Z1048576	#SPILL!
+Formula2R1C1	D30	=R1048577	=R1048577	=R1048577	=R1048577	=R1048577	#NAME?
+Formula2R1C1	D30	=R[1]x	refused
+Formula2R1C1	D30	=RC1x	refused
+Formula2R1C1	D30	=R1Cx	refused
+Formula2R1C1	D30	=RC[1]x	refused
+Formula2R1C1	D30	=C[1]x	refused
+Formula2R1C1	D30	=R[-]C	=D30	=D30	=RC	=ZS	0
+Formula2R1C1	D30	=R[+]C	=D30	=D30	=RC	=ZS	0
+Formula2R1C1	D30	=R[1]C[]	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2R1C1	D30	=R[-0]C	=D30	=D30	=RC	=ZS	0
+Formula2R1C1	D30	=R[0001]C	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2R1C1	D30	=R[0000000001]C	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2R1C1	D30	=R0001C01	=$A$1	=$A$1	=R1C1	=Z1S1	1
+Formula2R1C1	D30	=R00000001C01	=$A$1	=$A$1	=R1C1	=Z1S1	1
+Formula2R1C1	D30	=R1 :R3	=$1:$3	=$1:$3	=R1:R3	=Z1:Z3	#SPILL!
+Formula2R1C1	D30	=R1: R3	=$1:$1: $3:$3	=$1:$1: $3:$3	=R1: R3	=Z1: Z3	#SPILL!
+Formula2R1C1	D30	=C1 : C3	=$A:$A : $C:$C	=$A:$A : $C:$C	=C1 : C3	=S1 : S3	#SPILL!
+Formula2R1C1	D30	=R1:R3:R5	=$1:$3:$5:$5	=$1:$3:$5:$5	=R1:R3:R5	=Z1:Z3:Z5	#SPILL!
+Formula2R1C1	D30	=R30:R	=$30:30	=$30:30	=R30:R	=Z30:Z	#SPILL!
+Formula2R1C1	D30	=C4:C	=$D:D	=$D:D	=C4:C	=S4:S	#SPILL!
+Formula2R1C1	D30	=R30C4:RC	=$D$30:D30	=$D$30:D30	=R30C4:RC	=Z30S4:ZS	0
+Formula2R1C1	D30	=R30C:RC	=D$30:D30	=D$30:D30	=R30C:RC	=Z30S:ZS	0
+Formula2R1C1	D30	=R:R30	=30:$30	=30:$30	=R:R30	=Z:Z30	#SPILL!
+Formula2R1C1	D30	=Total:Unknown	=Total:Unknown	=Total:Unknown	=Total:Unknown	=Total:Unknown	#NAME?
+Formula2R1C1	D30	=x:y	=x:(y)	=x:(y)	=x:(y)	=x:(y)	#NAME?
+Formula2R1C1	D30	=abc:abcd	=abc:abcd	=abc:abcd	=abc:abcd	=abc:abcd	#NAME?
+Formula2R1C1	D30	=XFE:XFF	=XFE:XFF	=XFE:XFF	=XFE:XFF	=XFE:XFF	#NAME?
+Formula2R1C1	D30	=A:B1	=A:'B1'	=A:'B1'	=A:B1	=A:B1	#NAME?
+Formula2R1C1	D30	=Total:A	=Total:(A)	=Total:(A)	=Total:(A)	=Total:(A)	#NAME?
+Formula2R1C1	D30	=A:Total	=A:Total	=A:Total	=A:Total	=A:Total	#NAME?
+Formula2R1C1	D30	=A:B	=A:(B)	=A:(B)	=A:(B)	=A:(B)	#NAME?
+Formula2R1C1	D30	=A:C	=A:D:D	=A:D:D	=A:C	=A:S	#NAME?
+Formula2R1C1	D30	=C:A	=D:D:A	=D:D:A	=C:A	=S:A	#NAME?
+Formula2R1C1	D30	=A1:C	='A1':D:D	='A1':D:D	=A1:C	=A1:S	#NAME?
+Formula2R1C1	D30	=xyz:R1C1	=xyz:$A$1	=xyz:$A$1	=xyz:R1C1	=xyz:Z1S1	#NAME?
+Formula2R1C1	D30	=R1C1:xyz	=$A$1:xyz	=$A$1:xyz	=R1C1:xyz	=Z1S1:xyz	#NAME?
+Formula2R1C1	D30	=RC[1]:Total	=E30:Total	=E30:Total	=RC[1]:Total	=ZS(1):Total	1
+Formula2R1C1	D30	=Total:RC	=Total:D30	=Total:D30	=Total:RC	=Total:ZS	1
+Formula2R1C1	D30	=RC !R1C1	refused
+Formula2R1C1	D30	=R!R1C1	='R'!$A$1	='R'!$A$1	='R'!R1C1	='R'!Z1S1	#REF!
+Formula2R1C1	D30	=RC!R1C1	='RC'!$A$1	='RC'!$A$1	='RC'!R1C1	='RC'!Z1S1	#REF!
+Formula2R1C1	D30	=Two!RC:RC[1]	=Two!D30:E30	=Two!D30:E30	=Two!RC:RC[1]	=Two!ZS:ZS(1)	0
+Formula2R1C1	D30	=Two!R:R[1]	=Two!30:31	=Two!30:31	=Two!R:R[1]	=Two!Z:Z(1)	#SPILL!
+Formula2R1C1	D30	=Two!C:C	=Two!D:D	=Two!D:D	=Two!C	=Two!S	#SPILL!
+Formula2R1C1	D30	=Two!R1C1:RC	=Two!$A$1:D30	=Two!$A$1:D30	=Two!R1C1:RC	=Two!Z1S1:ZS	0
+Formula2R1C1	D30	=Two!A1	=Two!'A1'	=Two!'A1'	=Two!A1	=Two!A1	#NAME?
+Formula2R1C1	D30	=Two!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	=Mappe6!Total	1
+Formula2R1C1	D30	=RC.Price	=RC.Price	=RC.Price	=RC.Price	=RC.Price	#NAME?
+Formula2R1C1	D30	=R.x	=R.x	=R.x	=R.x	=R.x	#NAME?
+Formula2R1C1	D30	=C.1	=C.1	=C.1	=C.1	=C.1	#NAME?
+Formula2R1C1	D30	=R1.x	=$1:$1.x	=$1:$1.x	=R1.x	=Z1.x	#SPILL!
+Formula2R1C1	D30	=R1C1.Price	=$A$1.Price	=$A$1.Price	=R1C1.Price	=Z1S1.Price	#FIELD!
+Formula2R1C1	D30	=SUM(R1C1:R3C1)R1	refused
+Formula2R1C1	D30	=@RC	=@D30	=@D30	=@RC	=@ZS	0
+Formula2R1C1	D30	=@C	=@D:D	=@D:D	=@C	=@S	0
+Formula2R1C1	D30	=@R	=@30:30	=@30:30	=@R	=@Z	0
+Formula2R1C1	D30	=@Total	=@Total	=@Total	=@Total	=@Total	#VALUE!
+Formula2R1C1	D30	=SUM(@C[1])	=SUM(@E:E)	=SUMME(@E:E)	=SUM(@C[1])	=SUMME(@S(1))	0
+Formula2R1C1	D30	=RC[1]#:RC[2]	=E30#:F30	=E30#:F30	=RC[1]#:RC[2]	=ZS(1)#:ZS(2)	#REF!
+Formula2R1C1	D30	=+RC[1]	=+E30	=+E30	=+RC[1]	=+ZS(1)	0
+Formula2R1C1	D30	=--RC[1]	=--E30	=--E30	=--RC[1]	=--ZS(1)	0
+Formula2R1C1	D30	=RC[1]&RC[2]	=E30&F30	=E30&F30	=RC[1]&RC[2]	=ZS(1)&ZS(2)	
+Formula2R1C1	D30	=RC[1]=RC[2]	=E30=F30	=E30=F30	=RC[1]=RC[2]	=ZS(1)=ZS(2)	TRUE
+Formula2R1C1	D30	=RC[1],RC[2]	=E30,F30	=E30;F30	=RC[1],RC[2]	=ZS(1);ZS(2)	#VALUE!
+Formula2R1C1	D30	=1RC	refused
+Formula2R1C1	D30	=R1C1R	refused
+Formula2R1C1	D30	=(R)(1)	=(30:30)(1)	=(30:30)(1)	=(R)(1)	=(Z)(1)	#REF!
+Formula2R1C1	D30	=R (1)	refused
+Formula2R1C1	D30	=C (1)	refused
+Formula2R1C1	D30	=RC (1)	refused
+Formula2R1C1	D30	=ROW(R C)	=ROW(30:30 D:D)	=ZEILE(30:30 D:D)	=ROW(R C)	=ZEILE(Z S)	30
+Formula2R1C1	D30	=ROW((R C))	=ROW((30:30 D:D))	=ZEILE((30:30 D:D))	=ROW((R C))	=ZEILE((Z S))	30
+Formula2R1C1	D30	=SUM(R:R C:C)	=SUM(30:30 D:D)	=SUMME(30:30 D:D)	=SUM(R C)	=SUMME(Z S)	0
+Formula2R1C1	D30	=r[1]c[1]	=E31	=E31	=R[1]C[1]	=Z(1)S(1)	0
+Formula2R1C1	D30	=r1c1:R2c2	=$A$1:$B$2	=$A$1:$B$2	=R1C1:R2C2	=Z1S1:Z2S2	1
+Formula2R1C1	D30	=R[1048575]C[16383]	=C29	=C29	=R[-1]C[-1]	=Z(-1)S(-1)	0
+Formula2R1C1	D30	=R[-1048575]C[-16383]	=E31	=E31	=R[1]C[1]	=Z(1)S(1)	0
+Formula2R1C1	D30	=R[-29]C[-3]	=A1	=A1	=R[-29]C[-3]	=Z(-29)S(-3)	1
+Formula2R1C1	D30	=R[-30]C[-4]	=XFD1048576	=XFD1048576	=R[1048546]C[16380]	=Z(1048546)S(16380)	0
+Formula2R1C1	D30	=INDEX(C,3)	=INDEX(D:D,3)	=INDEX(D:D;3)	=INDEX(C,3)	=INDEX(S;3)	12
+Formula2R1C1	D30	=C[-1]:C[1]	=C:E	=C:E	=C[-1]:C[1]	=S(-1):S(1)	#SPILL!
+Formula2R1C1	D30	=C[1]:C[-1]	=C:E	=C:E	=C[-1]:C[1]	=S(-1):S(1)	#SPILL!
+Formula2R1C1	D30	=C[-1]:C1	=$A:C	=$A:C	=C1:C[-1]	=S1:S(-1)	#SPILL!
+Formula2R1C1	D30	=C1:C[-1]	=$A:C	=$A:C	=C1:C[-1]	=S1:S(-1)	#SPILL!
+Formula2R1C1	D30	=R[5]:R1	=$1:35	=$1:35	=R1:R[5]	=Z1:Z(5)	#SPILL!
+Formula2R1C1	D30	=RC[-1]:R1C1	=$A$1:C30	=$A$1:C30	=R1C1:RC[-1]	=Z1S1:ZS(-1)	1
+Formula2R1C1	D30	=R1C[-1]:R[1]C1	=$A$1:C31	=$A$1:C31	=R1C1:R[1]C[-1]	=Z1S1:Z(1)S(-1)	1
+Formula2R1C1	D30	="R1C1"	="R1C1"	="R1C1"	="R1C1"	="R1C1"	R1C1
+Formula2R1C1	D30	=TRUE	=TRUE	=WAHR	=TRUE	=WAHR	TRUE
+Formula2R1C1	D30	=true	=TRUE	=WAHR	=TRUE	=WAHR	TRUE
+Formula2R1C1	D30	=1E3*RC[1]	=1000*E30	=1000*E30	=1000*RC[1]	=1000*ZS(1)	0
+Formula2R1C1	D30	=1.50*RC[1]	=1.5*E30	=1,5*E30	=1.5*RC[1]	=1,5*ZS(1)	0
+Formula2R1C1	D30	=RC[1]*1%	=E30*1%	=E30*1%	=RC[1]*1%	=ZS(1)*1%	0
+Formula2R1C1	D30	=foo(RC[1])	=foo(E30)	=foo(E30)	=foo(RC[1])	=foo(ZS(1))	#NAME?
+Formula2R1C1	D30	=RC[1]:foo(1)	=E30:foo(1)	=E30:foo(1)	=RC[1]:foo(1)	=ZS(1):foo(1)	#NAME?
+Formula2R1C1	D30	=OFFSET(RC,1,1):RC	=OFFSET(D30,1,1):D30	=BEREICH.VERSCHIEBEN(D30;1;1):D30	=OFFSET(RC,1,1):RC	=BEREICH.VERSCHIEBEN(ZS;1;1):ZS	0
+Formula2R1C1	D30	=IF(1,RC,R1C1):R5C5	=IF(1,D30,$A$1):$E$5	=WENN(1;D30;$A$1):$E$5	=IF(1,RC,R1C1):R5C5	=WENN(1;ZS;Z1S1):Z5S5	20
+Formula2R1C1	D30	=SUM(R1C1:R2C2,,RC[1])	=SUM($A$1:$B$2,,E30)	=SUMME($A$1:$B$2;;E30)	=SUM(R1C1:R2C2,,RC[1])	=SUMME(Z1S1:Z2S2;;ZS(1))	9
+Formula2R1C1	D30	=(RC[1],RC[2],R1)	=(E30,F30,$1:$1)	=(E30;F30;$1:$1)	=(RC[1],RC[2],R1)	=(ZS(1);ZS(2);Z1)	#VALUE!
+Formula2R1C1	D30	=SUM(R2:R1)	=SUM($1:$2)	=SUMME($1:$2)	=SUM(R1:R2)	=SUMME(Z1:Z2)	45
+Formula2R1C1	D30	=SUM(C2:C1)	=SUM($A:$B)	=SUMME($A:$B)	=SUM(C1:C2)	=SUMME(S1:S2)	45
+Formula2R1C1	D30	=SUM(R1C2:R2C1)	=SUM($A$1:$B$2)	=SUMME($A$1:$B$2)	=SUM(R1C1:R2C2)	=SUMME(Z1S1:Z2S2)	9
+Formula2R1C1	D30	=SUM(R2C1:R1C2)	=SUM($A$1:$B$2)	=SUMME($A$1:$B$2)	=SUM(R1C1:R2C2)	=SUMME(Z1S1:Z2S2)	9
+Formula2R1C1	D30	=R1:R3C[1]	=E$1:E$3	=E$1:E$3	=R1C[1]:R3C[1]	=Z1S(1):Z3S(1)	5
+Formula2R1C1	D30	=R1:R3C	=D$1:D$3	=D$1:D$3	=R1C:R3C	=Z1S:Z3S	4
+Formula2R1C1	D30	=C1 :C3	=$A:$C	=$A:$C	=C1:C3	=S1:S3	#SPILL!
+Formula2R1C1	D30	=R[1]:R3C3	=31:31:$C$3	=31:31:$C$3	=R[1]:R3C3	=Z(1):Z3S3	#SPILL!
+Formula2R1C1	D30	=R1:R[3]C3	=$1:$1:$C33	=$1:$1:$C33	=R1:R[3]C3	=Z1:Z(3)S3	#SPILL!
+Formula2R1C1	D30	=R1:R3C1:C3	=$A$1:$C$3	=$A$1:$C$3	=R1C1:R3C3	=Z1S1:Z3S3	1
+Formula2R1C1	D30	=R1C1:5	refused
+Formula2R1C1	D30	=R1:R3C1	=$A$1:$A$3	=$A$1:$A$3	=R1C1:R3C1	=Z1S1:Z3S1	1
+Formula2R1C1	D30	=R1:R3C[1]:C[2]	=E$1:E$3:F:F	=E$1:E$3:F:F	=R1C[1]:R3C[1]:C[2]	=Z1S(1):Z3S(1):S(2)	#SPILL!
+Formula2R1C1	D30	=Two!R1:R3C3	=Two!$C$1:$C$3	=Two!$C$1:$C$3	=Two!R1C3:R3C3	=Two!Z1S3:Z3S3	0
+Formula2R1C1	D30	=R1C1:C3C5	refused
+Formula2R1C1	D30	=R1C1:C3x	refused
+Formula2R1C1	D30	=SUM(R1C1:C3,2)	=SUM($A$1:$C$1,2)	=SUMME($A$1:$C$1;2)	=SUM(R1C1:R1C3,2)	=SUMME(Z1S1:Z1S3;2)	8
+Formula2R1C1	D30	=R1C1:C3:C5	=$A$1:$C$1:$E:$E	=$A$1:$C$1:$E:$E	=R1C1:R1C3:C5	=Z1S1:Z1S3:S5	#SPILL!
+Formula2R1C1	D30	=R1:R3:R5C1	=$1:$3:$A$5	=$1:$3:$A$5	=R1:R3:R5C1	=Z1:Z3:Z5S1	#SPILL!
+Formula2R1C1	D30	=R1_	refused
+Formula2R1C1	D30	=C1_	refused
+Formula2R1C1	D30	=RC1_	refused
+Formula2R1C1	D30	=R1C1:C3(1)	=$A$1:$C$1(1)	=$A$1:$C$1(1)	=R1C1:R1C3(1)	=Z1S1:Z1S3(1)	#REF!
+Formula2R1C1	D30	=FOO1(2)	='FOO1'(2)	='FOO1'(2)	=FOO1(2)	=FOO1(2)	#NAME?
+Formula2R1C1	D30	=foo1(2)	='FOO1'(2)	='FOO1'(2)	=FOO1(2)	=FOO1(2)	#NAME?
+Formula2R1C1	D30	=A1(1)	='A1'(1)	='A1'(1)	=A1(1)	=A1(1)	#NAME?
+Formula2R1C1	D30	=LOG10(100)	=LOG10(100)	=LOG10(100)	=LOG10(100)	=LOG10(100)	2
+Formula2R1C1	D30	=ABC1:R1C1	='ABC1':$A$1	='ABC1':$A$1	=ABC1:R1C1	=ABC1:Z1S1	#NAME?
+Formula2R1C1	D30	=XFD1	='XFD1'	='XFD1'	=XFD1	=XFD1	#NAME?
+Formula2R1C1	D30	=SUM(XFD1,RC)	=SUM('XFD1',D30)	=SUMME('XFD1';D30)	=SUM(XFD1,RC)	=SUMME(XFD1;ZS)	#NAME?
+Formula2R1C1	D30	=Two!foo	=Two!foo	=Two!foo	=Two!foo	=Two!foo	#NAME?
+Formula2R1C1	D30	=Sales	=Sales	=Sales	=Sales	=Sales	x11
+Formula2R1C1	D30	=SUM(Sales)	=SUM(Sales)	=SUMME(Sales)	=SUM(Sales)	=SUMME(Sales)	270
+Formula2R1C1	D30	=Sales[#All]	=Sales[#All]	=Sales[#Alle]	=Sales[#All]	=Sales[#Alle]	Item
+Formula2R1C1	D30	=x\\y	=x\\y	=x\\y	=x\\y	=x\\y	#NAME?
+Formula2R1C1	D30	=\\a	=\\a	=\\a	=\\a	=\\a	#NAME?
+Formula2R1C1	D30	=R1C1:R[1]C[1]:R2	=$A$1:E31:$2:$2	=$A$1:E31:$2:$2	=R1C1:R[1]C[1]:R2	=Z1S1:Z(1)S(1):Z2	#SPILL!
+Formula2R1C1	D30	=R2:R4:C2	=$2:$4:$B:$B	=$2:$4:$B:$B	=R2:R4:C2	=Z2:Z4:S2	0
+Formula2R1C1	D30	=RC:R3C3	=$C$3:D30	=$C$3:D30	=R3C3:RC	=Z3S3:ZS	9
+Formula2R1C1	D30	=R:R3C3	=30:30:$C$3	=30:30:$C$3	=R:R3C3	=Z:Z3S3	#SPILL!
+Formula2R1C1	D30	=R:R3C	=30:30:D$3	=30:30:D$3	=R:R3C	=Z:Z3S	#SPILL!
+Formula2R1C1	D30	=C:R3C3	=D:D:$C$3	=D:D:$C$3	=C:R3C3	=S:Z3S3	#SPILL!
+Formula2R1C1	D30	=C2:R3	=$B:$B:$3:$3	=$B:$B:$3:$3	=C2:R3	=S2:Z3	0
+Formula2R1C1	D30	=C2:R3C	=$B:$B:D$3	=$B:$B:D$3	=C2:R3C	=S2:Z3S	#SPILL!
+Formula2R1C1	D30	=IF(R1C1,R:R,C:C)	=IF($A$1,30:30,D:D)	=WENN($A$1;30:30;D:D)	=IF(R1C1,R,C)	=WENN(Z1S1;Z;S)	#SPILL!
+Formula2R1C1	D30	=IF(R1C1=1,R[1]C,)	=IF($A$1=1,D31,)	=WENN($A$1=1;D31;)	=IF(R1C1=1,R[1]C,)	=WENN(Z1S1=1;Z(1)S;)	0
+Formula2R1C1	D30	=SUM(RC[1]:R[2]C[2],R1:R2)	=SUM(E30:F32,$1:$2)	=SUMME(E30:F32;$1:$2)	=SUM(RC[1]:R[2]C[2],R1:R2)	=SUMME(ZS(1):Z(2)S(2);Z1:Z2)	45
+Formula2R1C1	D30	=-RC[1]:R[1]C[1]	=-E30:E31	=-E30:E31	=-RC[1]:R[1]C[1]	=-ZS(1):Z(1)S(1)	0
+Formula2R1C1	D30	=RC[1]:R[1]C[1]%	=E30:E31%	=E30:E31%	=RC[1]:R[1]C[1]%	=ZS(1):Z(1)S(1)%	0
+Formula2R1C1	D30	=RC[1] RC[1]	=E30 E30	=E30 E30	=RC[1] RC[1]	=ZS(1) ZS(1)	0
+Formula2R1C1	D30	=RC[1]  RC[1]	=E30  E30	=E30  E30	=RC[1]  RC[1]	=ZS(1)  ZS(1)	0
 # At other cells: beside the table, where distances go around the edges.
-Formula2R1C1	L12	=[@Amount]
-Formula2R1C1	L12	=Sales[@Amount]
-Formula2R1C1	L12	=RC[-1]
-Formula2R1C1	L12	=Sales[[#This Row],[Amount]]
-Formula2R1C1	L12	=SUM(Sales[@[Qty]:[Price]])*RC[-1]
-Formula2R1C1	AA1	=RC[-1]
-Formula2R1C1	AA1	=R[-1]C
-Formula2R1C1	AA1	=C[-1]
-Formula2R1C1	AA1	=R[-1]
-Formula2R1C1	AA1	=RC[1]:RC[-1]
-Formula2R1C1	AA1	=R[-1]C[-1]:R[1]C[1]
-Formula2R1C1	AA1	=R1C1
-Formula2R1C1	AA1	=C[-1]:C[1]
-Formula2R1C1	AA1	=R[-1]:R[1]
-Formula2R1C1	XFD40	=RC[1]
-Formula2R1C1	XFD40	=R[1]C
-Formula2R1C1	XFD40	=C[1]
-Formula2R1C1	XFD40	=R[1]
-Formula2R1C1	XFD40	=RC[1]:RC[-1]
-Formula2R1C1	XFD40	=R[-1]C[-1]:R[1]C[1]
-Formula2R1C1	XFD1048576	=RC[1]
-Formula2R1C1	XFD1048576	=R[1]C
-Formula2R1C1	XFD1048576	=C[1]
-Formula2R1C1	XFD1048576	=R[1]
-Formula2R1C1	XFD1048576	=RC[-1]
-Formula2R1C1	XFD1048576	=R[-1]C
-Formula2R1C1	XFD1048576	=C
-Formula2R1C1	XFD1048576	=R
-Formula2R1C1	XFD1048576	=RC
-Formula2R1C1	XFD1048576	=R1C1:RC
-Formula2R1C1	XFD1048576	=C:C[1]
-Formula2R1C1	XFD1048576	=R[1]:R
-Formula2R1C1	XFD1048576	=R[1]C[1]:RC
-Formula2R1C1	A1	=RC[-1]
-Formula2R1C1	A1	=R[-1]C
-Formula2R1C1	A1	=C[-1]
-Formula2R1C1	A1	=R[-1]
-Formula2R1C1	A1	=RC[-1]:RC
-Formula2R1C1	A1	=C
-Formula2R1C1	A1	=R
-Formula2R1C1	A1	=RC
-Formula2R1C1	A1	=RC:RC[-1]
-Formula2R1C1	A1	=R[-1]C[-1]:RC
+Formula2R1C1	L12	=[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	23
+Formula2R1C1	L12	=Sales[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	23
+Formula2R1C1	L12	=RC[-1]	=K12	=K12	=RC[-1]	=ZS(-1)	23
+Formula2R1C1	L12	=Sales[[#This Row],[Amount]]	=[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	23
+Formula2R1C1	L12	=SUM(Sales[@[Qty]:[Price]])*RC[-1]	=SUM(Sales[@[Qty]:[Price]])*K12	=SUMME(Sales[@[Qty]:[Price]])*K12	=SUM(Sales[@[Qty]:[Price]])*RC[-1]	=SUMME(Sales[@[Qty]:[Price]])*ZS(-1)	989
+Formula2R1C1	AA1	=RC[-1]	=Z1	=Z1	=RC[-1]	=ZS(-1)	0
+Formula2R1C1	AA1	=R[-1]C	=AA1048576	=AA1048576	=R[1048575]C	=Z(1048575)S	0
+Formula2R1C1	AA1	=C[-1]	=Z:Z	=Z:Z	=C[-1]	=S(-1)	0
+Formula2R1C1	AA1	=R[-1]	=1048576:1048576	=1048576:1048576	=R[1048575]	=Z(1048575)	#SPILL!
+Formula2R1C1	AA1	=RC[1]:RC[-1]	=Z1:AB1	=Z1:AB1	=RC[-1]:RC[1]	=ZS(-1):ZS(1)	0
+Formula2R1C1	AA1	=R[-1]C[-1]:R[1]C[1]	=Z2:AB1048576	=Z2:AB1048576	=R[1]C[-1]:R[1048575]C[1]	=Z(1)S(-1):Z(1048575)S(1)	0
+Formula2R1C1	AA1	=R1C1	=$A$1	=$A$1	=R1C1	=Z1S1	1
+Formula2R1C1	AA1	=C[-1]:C[1]	=Z:AB	=Z:AB	=C[-1]:C[1]	=S(-1):S(1)	0
+Formula2R1C1	AA1	=R[-1]:R[1]	=2:1048576	=2:1048576	=R[1]:R[1048575]	=Z(1):Z(1048575)	0
+Formula2R1C1	XFD40	=RC[1]	=A40	=A40	=RC[-16383]	=ZS(-16383)	0
+Formula2R1C1	XFD40	=R[1]C	=XFD41	=XFD41	=R[1]C	=Z(1)S	0
+Formula2R1C1	XFD40	=C[1]	=A:A	=A:A	=C[-16383]	=S(-16383)	#SPILL!
+Formula2R1C1	XFD40	=R[1]	=41:41	=41:41	=R[1]	=Z(1)	#SPILL!
+Formula2R1C1	XFD40	=RC[1]:RC[-1]	=A40:XFC40	=A40:XFC40	=RC[-16383]:RC[-1]	=ZS(-16383):ZS(-1)	#SPILL!
+Formula2R1C1	XFD40	=R[-1]C[-1]:R[1]C[1]	=A39:XFC41	=A39:XFC41	=R[-1]C[-16383]:R[1]C[-1]	=Z(-1)S(-16383):Z(1)S(-1)	#SPILL!
+Formula2R1C1	XFD1048576	=RC[1]	=A1048576	=A1048576	=RC[-16383]	=ZS(-16383)	0
+Formula2R1C1	XFD1048576	=R[1]C	=XFD1	=XFD1	=R[-1048575]C	=Z(-1048575)S	0
+Formula2R1C1	XFD1048576	=C[1]	=A:A	=A:A	=C[-16383]	=S(-16383)	#SPILL!
+Formula2R1C1	XFD1048576	=R[1]	=1:1	=1:1	=R[-1048575]	=Z(-1048575)	#SPILL!
+Formula2R1C1	XFD1048576	=RC[-1]	=XFC1048576	=XFC1048576	=RC[-1]	=ZS(-1)	0
+Formula2R1C1	XFD1048576	=R[-1]C	=XFD1048575	=XFD1048575	=R[-1]C	=Z(-1)S	0
+Formula2R1C1	XFD1048576	=C	=XFD:XFD	=XFD:XFD	=C	=S	#SPILL!
+Formula2R1C1	XFD1048576	=R	=1048576:1048576	=1048576:1048576	=R	=Z	#SPILL!
+Formula2R1C1	XFD1048576	=RC	=XFD1048576	=XFD1048576	=RC	=ZS	0
+Formula2R1C1	XFD1048576	=R1C1:RC	=$A$1:XFD1048576	=$A$1:XFD1048576	=R1C1:RC	=Z1S1:ZS	0
+Formula2R1C1	XFD1048576	=C:C[1]	=$1:$1048576	=$1:$1048576	=R1:R1048576	=Z1:Z1048576	0
+Formula2R1C1	XFD1048576	=R[1]:R	=1:1048576	=1:1048576	=R[-1048575]:R	=Z(-1048575):Z	0
+Formula2R1C1	XFD1048576	=R[1]C[1]:RC	=1:1048576	=1:1048576	=R[-1048575]:R	=Z(-1048575):Z	0
+Formula2R1C1	A1	=RC[-1]	=XFD1	=XFD1	=RC[16383]	=ZS(16383)	0
+Formula2R1C1	A1	=R[-1]C	=A1048576	=A1048576	=R[1048575]C	=Z(1048575)S	0
+Formula2R1C1	A1	=C[-1]	=XFD:XFD	=XFD:XFD	=C[16383]	=S(16383)	#SPILL!
+Formula2R1C1	A1	=R[-1]	=1048576:1048576	=1048576:1048576	=R[1048575]	=Z(1048575)	#SPILL!
+Formula2R1C1	A1	=RC[-1]:RC	=1:1	=1:1	=R	=Z	#SPILL!
+Formula2R1C1	A1	=C	=A:A	=A:A	=C	=S	#SPILL!
+Formula2R1C1	A1	=R	=1:1	=1:1	=R	=Z	#SPILL!
+Formula2R1C1	A1	=RC	=A1	=A1	=RC	=ZS	0
+Formula2R1C1	A1	=RC:RC[-1]	=1:1	=1:1	=R	=Z	#SPILL!
+Formula2R1C1	A1	=R[-1]C[-1]:RC	=1:1048576	=1:1048576	=R:R[1048575]	=Z:Z(1048575)	0
 # In German by numbers.
-Formula2R1C1Local	D30	=Z1S1
-Formula2R1C1Local	D30	=z1s1
-Formula2R1C1Local	D30	=ZS
-Formula2R1C1Local	D30	=Z(1)S(-1)
-Formula2R1C1Local	D30	=Z(+1)S(+1)
-Formula2R1C1Local	D30	=Z()S()
-Formula2R1C1Local	D30	=Z(1)S
-Formula2R1C1Local	D30	=ZS(1)
-Formula2R1C1Local	D30	=Z1S
-Formula2R1C1Local	D30	=ZS1
-Formula2R1C1Local	D30	=Z01S01
-Formula2R1C1Local	D30	=Z1
-Formula2R1C1Local	D30	=Z
-Formula2R1C1Local	D30	=S
-Formula2R1C1Local	D30	=S1
-Formula2R1C1Local	D30	=Z(1)
-Formula2R1C1Local	D30	=S(1)
-Formula2R1C1Local	D30	=Z(-1)
-Formula2R1C1Local	D30	=S(-1)
-Formula2R1C1Local	D30	=Z1:Z3
-Formula2R1C1Local	D30	=Z(1):Z(3)
-Formula2R1C1Local	D30	=S1:S3
-Formula2R1C1Local	D30	=S(1):S(3)
-Formula2R1C1Local	D30	=S:S
-Formula2R1C1Local	D30	=Z:Z
-Formula2R1C1Local	D30	=SUMME(Z1:Z3)
-Formula2R1C1Local	D30	=SUMME(Z)
-Formula2R1C1Local	D30	=SUMME(S)
-Formula2R1C1Local	D30	=SUMME(S(1))
-Formula2R1C1Local	D30	=SUMME(Z(1))
-Formula2R1C1Local	D30	=SUMME(Z(1):Z(2))
-Formula2R1C1Local	D30	=SUMME(S(1):S(2))
-Formula2R1C1Local	D30	=Z1S1:Z3S3
-Formula2R1C1Local	D30	=ZS(1):ZS(3)
-Formula2R1C1Local	D30	=SUMME(Z(-3)S:Z(-1)S)
-Formula2R1C1Local	D30	=Z1S1 Z2S2
-Formula2R1C1Local	D30	=(Z1S1;Z2S2)
-Formula2R1C1Local	D30	=SUMME((Z1S1;Z2S2))
-Formula2R1C1Local	D30	=Z (1)S
-Formula2R1C1Local	D30	=ZS (1)
-Formula2R1C1Local	D30	=Z( 1 )S
-Formula2R1C1Local	D30	=Z(1 )S
-Formula2R1C1Local	D30	=Z(1,5)S
-Formula2R1C1Local	D30	=Z[1]S[1]
-Formula2R1C1Local	D30	=Z[1]S
-Formula2R1C1Local	D30	=R1C1
-Formula2R1C1Local	D30	=RC
-Formula2R1C1Local	D30	=RC[1]
-Formula2R1C1Local	D30	=R[1]C[1]
-Formula2R1C1Local	D30	=R(1)C(1)
-Formula2R1C1Local	D30	=R
-Formula2R1C1Local	D30	=C
-Formula2R1C1Local	D30	=R1C
-Formula2R1C1Local	D30	=RC1
-Formula2R1C1Local	D30	=Z1C1
-Formula2R1C1Local	D30	=R1S1
-Formula2R1C1Local	D30	=Z1048577S1
-Formula2R1C1Local	D30	=Z1S16385
-Formula2R1C1Local	D30	=Z0S0
-Formula2R1C1Local	D30	=S0
-Formula2R1C1Local	D30	=Z(-10)S
-Formula2R1C1Local	D30	=ZS(-4)
-Formula2R1C1Local	D30	=Two!Z1S1
-Formula2R1C1Local	D30	=Two!ZS(1)
-Formula2R1C1Local	D30	=Two!S
-Formula2R1C1Local	D30	='My Sheet'!Z(1)S
-Formula2R1C1Local	D30	=SUMME(Data:Two!Z1S1)
-Formula2R1C1Local	D30	=A1
-Formula2R1C1Local	D30	=$A$1
-Formula2R1C1Local	D30	=A:A
-Formula2R1C1Local	D30	=1:3
-Formula2R1C1Local	D30	=Total
-Formula2R1C1Local	D30	=Unknown
-Formula2R1C1Local	D30	=Z1S1x
-Formula2R1C1Local	D30	=Zahl
-Formula2R1C1Local	D30	=Summe
-Formula2R1C1Local	D30	=ZSx
-Formula2R1C1Local	D30	=S1x
-Formula2R1C1Local	D30	=ZS#
-Formula2R1C1Local	D30	=Z1S1#
-Formula2R1C1Local	D30	=@ZS(1):ZS(3)
-Formula2R1C1Local	D30	=@Z1
-Formula2R1C1Local	D30	=ZS(1)%
-Formula2R1C1Local	D30	=-ZS(1)
-Formula2R1C1Local	D30	=ZS(1)^2
-Formula2R1C1Local	D30	=ZS(1)*2
-Formula2R1C1Local	D30	=ZS(1)&"Z1S1"
-Formula2R1C1Local	D30	={1.2;3.4}
-Formula2R1C1Local	D30	={1;2;3}
-Formula2R1C1Local	D30	={1.2.3}
-Formula2R1C1Local	D30	={1,5.2;3.4}
-Formula2R1C1Local	D30	={1\\2;3\\4}
-Formula2R1C1Local	D30	=SUMME({1.2;3.4}*ZS(1))
-Formula2R1C1Local	D30	=SUMME(Sales[Amount])
-Formula2R1C1Local	D30	=Sales[@Amount]
-Formula2R1C1Local	D30	=SUMME(Sales[[#Kopfzeilen];[Item]:[Qty]])
-Formula2R1C1Local	D30	=LET(x;1;x+1)
-Formula2R1C1Local	D30	=LET(z;1;z+1)
-Formula2R1C1Local	D30	=LET(s;1;s+1)
-Formula2R1C1Local	D30	=LET(r;1;r+1)
-Formula2R1C1Local	D30	=LET(c;1;c+1)
-Formula2R1C1Local	D30	=LAMBDA(z;z+1)(1)
-Formula2R1C1Local	D30	=LAMBDA(x;x+1)(ZS(1))
-Formula2R1C1Local	D30	=INDIREKT("Z1S1";FALSCH)
-Formula2R1C1Local	D30	=WENN(ZS(1)>0;Z1S1;"x")
-Formula2R1C1Local	D30	=ZEILE(Z(1))
-Formula2R1C1Local	D30	=SPALTE(S(2))
-Formula2R1C1Local	D30	=ZEILE(Z5S5)
-Formula2R1C1Local	D30	=ZEILE(ZS)
-Formula2R1C1Local	D30	=Z1S1(1)
-Formula2R1C1Local	D30	=ZS(1)(1)
-Formula2R1C1Local	D30	=Z(1)(1)
-Formula2R1C1Local	D30	=Z(1)S(1)(1)
-Formula2R1C1Local	D30	=Z(A1)S
-Formula2R1C1Local	D30	=Z(1;2)
-Formula2R1C1Local	D30	=Z(1)S(1)S(1)
-Formula2R1C1Local	D30	=#BEZUG!
-Formula2R1C1Local	D30	=#BEZUG!Z1S1
-Formula2R1C1Local	D30	=Z1:Z1048576
-Formula2R1C1Local	D30	=S1:S16384
-Formula2R1C1Local	D30	=Z1S1:Z1048576S1
-Formula2R1C1Local	D30	=Z1S1:Z1S16384
-Formula2R1C1Local	D30	=WENN(Z;1;2)
-Formula2R1C1Local	D30	=ODER(Z1S1:Z3S1>2;S(1)=1)
-Formula2R1C1Local	D30	=SVERWEIS(ZS(-1);Z1S1:Z5S3;2;FALSCH)
-Formula2R1C1Local	D30	=ZS(1)+ZS(2)
-Formula2R1C1Local	D30	=ZS(1):Z(3)S(1)
-Formula2R1C1Local	D30	=S(1)*2
-Formula2R1C1Local	D30	=Z(1)*2
-Formula2R1C1Local	D30	=-Z(1)
-Formula2R1C1Local	D30	=Z1S1..Z3S3
-Formula2R1C1Local	D30	=1,5*ZS(1)
-Formula2R1C1Local	D30	=ZS:ZS
-Formula2R1C1Local	D30	=Z1S1:S3
-Formula2R1C1Local	D30	=Z1:Z3S3
-Formula2R1C1Local	D30	=Z1:Z3S(1)
-Formula2R1C1Local	D30	=Z(1):Z3S3
-Formula2R1C1Local	D30	=ZS:S(2)
-Formula2R1C1Local	D30	=Z1S1 :S3
-Formula2R1C1Local	D30	=S1 :S3
-Formula2R1C1Local	D30	=XFD1
-Formula2R1C1Local	D30	=A1(1)
-Formula2R1C1Local	D30	=Summe(Z1S1:Z3S1)
-Formula2R1C1Local	D30	=LET(z1;1;z1)
-Formula2R1C1Local	D30	=LET(x1;1;x1)
-Formula2R1C1Local	D30	=LET(a1;1;a1)
-Formula2R1C1Local	D30	=Total:S
-Formula2R1C1Local	D30	=Total:Z
-Formula2R1C1Local	D30	=S:Total
-Formula2R1C1Local	D30	=ZS:Total
+Formula2R1C1Local	D30	=Z1S1	=$A$1	=$A$1	=R1C1	=Z1S1	0
+Formula2R1C1Local	D30	=z1s1	=$A$1	=$A$1	=R1C1	=Z1S1	0
+Formula2R1C1Local	D30	=ZS	=D30	=D30	=RC	=ZS	0
+Formula2R1C1Local	D30	=Z(1)S(-1)	=C31	=C31	=R[1]C[-1]	=Z(1)S(-1)	0
+Formula2R1C1Local	D30	=Z(+1)S(+1)	=E31	=E31	=R[1]C[1]	=Z(1)S(1)	0
+Formula2R1C1Local	D30	=Z()S()	=D30	=D30	=RC	=ZS	0
+Formula2R1C1Local	D30	=Z(1)S	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2R1C1Local	D30	=ZS(1)	=E30	=E30	=RC[1]	=ZS(1)	0
+Formula2R1C1Local	D30	=Z1S	=D$1	=D$1	=R1C	=Z1S	4
+Formula2R1C1Local	D30	=ZS1	=$A30	=$A30	=RC1	=ZS1	0
+Formula2R1C1Local	D30	=Z01S01	=$A$1	=$A$1	=R1C1	=Z1S1	0
+Formula2R1C1Local	D30	=Z1	=$1:$1	=$1:$1	=R1	=Z1	#SPILL!
+Formula2R1C1Local	D30	=Z	=30:30	=30:30	=R	=Z	#SPILL!
+Formula2R1C1Local	D30	=S	=D:D	=D:D	=C	=S	#SPILL!
+Formula2R1C1Local	D30	=S1	=$A:$A	=$A:$A	=C1	=S1	#SPILL!
+Formula2R1C1Local	D30	=Z(1)	=31:31	=31:31	=R[1]	=Z(1)	#SPILL!
+Formula2R1C1Local	D30	=S(1)	=E:E	=E:E	=C[1]	=S(1)	#SPILL!
+Formula2R1C1Local	D30	=Z(-1)	=29:29	=29:29	=R[-1]	=Z(-1)	#SPILL!
+Formula2R1C1Local	D30	=S(-1)	=C:C	=C:C	=C[-1]	=S(-1)	#SPILL!
+Formula2R1C1Local	D30	=Z1:Z3	=$1:$3	=$1:$3	=R1:R3	=Z1:Z3	#SPILL!
+Formula2R1C1Local	D30	=Z(1):Z(3)	=31:33	=31:33	=R[1]:R[3]	=Z(1):Z(3)	#SPILL!
+Formula2R1C1Local	D30	=S1:S3	=$A:$C	=$A:$C	=C1:C3	=S1:S3	#SPILL!
+Formula2R1C1Local	D30	=S(1):S(3)	=E:G	=E:G	=C[1]:C[3]	=S(1):S(3)	#SPILL!
+Formula2R1C1Local	D30	=S:S	=D:D	=D:D	=C	=S	#SPILL!
+Formula2R1C1Local	D30	=Z:Z	=30:30	=30:30	=R	=Z	#SPILL!
+Formula2R1C1Local	D30	=SUMME(Z1:Z3)	=SUM($1:$3)	=SUMME($1:$3)	=SUM(R1:R3)	=SUMME(Z1:Z3)	89
+Formula2R1C1Local	D30	=SUMME(Z)	=SUM(30:30)	=SUMME(30:30)	=SUM(R)	=SUMME(Z)	0
+Formula2R1C1Local	D30	=SUMME(S)	=SUM(D:D)	=SUMME(D:D)	=SUM(C)	=SUMME(S)	60
+Formula2R1C1Local	D30	=SUMME(S(1))	=SUM(E:E)	=SUMME(E:E)	=SUM(C[1])	=SUMME(S(1))	75
+Formula2R1C1Local	D30	=SUMME(Z(1))	=SUM(31:31)	=SUMME(31:31)	=SUM(R[1])	=SUMME(Z(1))	0
+Formula2R1C1Local	D30	=SUMME(Z(1):Z(2))	=SUM(31:32)	=SUMME(31:32)	=SUM(R[1]:R[2])	=SUMME(Z(1):Z(2))	0
+Formula2R1C1Local	D30	=SUMME(S(1):S(2))	=SUM(E:F)	=SUMME(E:F)	=SUM(C[1]:C[2])	=SUMME(S(1):S(2))	75
+Formula2R1C1Local	D30	=Z1S1:Z3S3	=$A$1:$C$3	=$A$1:$C$3	=R1C1:R3C3	=Z1S1:Z3S3	0
+Formula2R1C1Local	D30	=ZS(1):ZS(3)	=E30:G30	=E30:G30	=RC[1]:RC[3]	=ZS(1):ZS(3)	0
+Formula2R1C1Local	D30	=SUMME(Z(-3)S:Z(-1)S)	=SUM(D27:D29)	=SUMME(D27:D29)	=SUM(R[-3]C:R[-1]C)	=SUMME(Z(-3)S:Z(-1)S)	0
+Formula2R1C1Local	D30	=Z1S1 Z2S2	=$A$1 $B$2	=$A$1 $B$2	=R1C1 R2C2	=Z1S1 Z2S2	#NULL!
+Formula2R1C1Local	D30	=(Z1S1;Z2S2)	=($A$1,$B$2)	=($A$1;$B$2)	=(R1C1,R2C2)	=(Z1S1;Z2S2)	#VALUE!
+Formula2R1C1Local	D30	=SUMME((Z1S1;Z2S2))	=SUM(($A$1,$B$2))	=SUMME(($A$1;$B$2))	=SUM((R1C1,R2C2))	=SUMME((Z1S1;Z2S2))	4
+Formula2R1C1Local	D30	=Z (1)S	refused
+Formula2R1C1Local	D30	=ZS (1)	refused
+Formula2R1C1Local	D30	=Z( 1 )S	refused
+Formula2R1C1Local	D30	=Z(1 )S	refused
+Formula2R1C1Local	D30	=Z(1,5)S	refused
+Formula2R1C1Local	D30	=Z[1]S[1]	refused
+Formula2R1C1Local	D30	=Z[1]S	refused
+Formula2R1C1Local	D30	=R1C1	refused
+Formula2R1C1Local	D30	=RC	refused
+Formula2R1C1Local	D30	=RC[1]	refused
+Formula2R1C1Local	D30	=R[1]C[1]	refused
+Formula2R1C1Local	D30	=R(1)C(1)	refused
+Formula2R1C1Local	D30	=R	refused
+Formula2R1C1Local	D30	=C	refused
+Formula2R1C1Local	D30	=R1C	refused
+Formula2R1C1Local	D30	=RC1	refused
+Formula2R1C1Local	D30	=Z1C1	refused
+Formula2R1C1Local	D30	=R1S1	refused
+Formula2R1C1Local	D30	=Z1048577S1	=Z1048577S1	=Z1048577S1	=Z1048577S1	=Z1048577S1	#NAME?
+Formula2R1C1Local	D30	=Z1S16385	refused
+Formula2R1C1Local	D30	=Z0S0	=Z0S0	=Z0S0	=Z0S0	=Z0S0	#NAME?
+Formula2R1C1Local	D30	=S0	=S0	=S0	=S0	=S0	#NAME?
+Formula2R1C1Local	D30	=Z(-10)S	=D20	=D20	=R[-10]C	=Z(-10)S	0
+Formula2R1C1Local	D30	=ZS(-4)	=XFD30	=XFD30	=RC[16380]	=ZS(16380)	0
+Formula2R1C1Local	D30	=Two!Z1S1	=Two!$A$1	=Two!$A$1	=Two!R1C1	=Two!Z1S1	0
+Formula2R1C1Local	D30	=Two!ZS(1)	=Two!E30	=Two!E30	=Two!RC[1]	=Two!ZS(1)	0
+Formula2R1C1Local	D30	=Two!S	=Two!D:D	=Two!D:D	=Two!C	=Two!S	#SPILL!
+Formula2R1C1Local	D30	='My Sheet'!Z(1)S	='My Sheet'!D31	='My Sheet'!D31	='My Sheet'!R[1]C	='My Sheet'!Z(1)S	0
+Formula2R1C1Local	D30	=SUMME(Data:Two!Z1S1)	=SUM(Data:Two!$A$1)	=SUMME(Data:Two!$A$1)	=SUM(Data:Two!R1C1)	=SUMME(Data:Two!Z1S1)	0
+Formula2R1C1Local	D30	=A1	='A1'	='A1'	=A1	=A1	#NAME?
+Formula2R1C1Local	D30	=$A$1	refused
+Formula2R1C1Local	D30	=A:A	=A:(A)	=A:(A)	=A:(A)	=A:(A)	#NAME?
+Formula2R1C1Local	D30	=1:3	refused
+Formula2R1C1Local	D30	=Total	=Total	=Total	=Total	=Total	0
+Formula2R1C1Local	D30	=Unknown	=Unknown	=Unknown	=Unknown	=Unknown	#NAME?
+Formula2R1C1Local	D30	=Z1S1x	refused
+Formula2R1C1Local	D30	=Zahl	=Zahl	=Zahl	=Zahl	=Zahl	#NAME?
+Formula2R1C1Local	D30	=Summe	=SUM	=SUMME	=SUM	=SUMME	#CALC!
+Formula2R1C1Local	D30	=ZSx	=ZSx	=ZSx	=ZSx	=ZSx	#NAME?
+Formula2R1C1Local	D30	=S1x	refused
+Formula2R1C1Local	D30	=ZS#	=D30#	=D30#	=RC#	=ZS#	0
+Formula2R1C1Local	D30	=Z1S1#	=$A$1#	=$A$1#	=R1C1#	=Z1S1#	#REF!
+Formula2R1C1Local	D30	=@ZS(1):ZS(3)	=@E30:G30	=@E30:G30	=@RC[1]:RC[3]	=@ZS(1):ZS(3)	#VALUE!
+Formula2R1C1Local	D30	=@Z1	=@$1:$1	=@$1:$1	=@R1	=@Z1	4
+Formula2R1C1Local	D30	=ZS(1)%	=E30%	=E30%	=RC[1]%	=ZS(1)%	0
+Formula2R1C1Local	D30	=-ZS(1)	=-E30	=-E30	=-RC[1]	=-ZS(1)	0
+Formula2R1C1Local	D30	=ZS(1)^2	=E30^2	=E30^2	=RC[1]^2	=ZS(1)^2	0
+Formula2R1C1Local	D30	=ZS(1)*2	=E30*2	=E30*2	=RC[1]*2	=ZS(1)*2	0
+Formula2R1C1Local	D30	=ZS(1)&"Z1S1"	=E30&"Z1S1"	=E30&"Z1S1"	=RC[1]&"Z1S1"	=ZS(1)&"Z1S1"	Z1S1
+Formula2R1C1Local	D30	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	={1,2;3,4}	={1.2;3.4}	1
+Formula2R1C1Local	D30	={1;2;3}	={1;2;3}	={1;2;3}	={1;2;3}	={1;2;3}	1
+Formula2R1C1Local	D30	={1.2.3}	={1,2,3}	={1.2.3}	={1,2,3}	={1.2.3}	1
+Formula2R1C1Local	D30	={1,5.2;3.4}	={1.5,2;3,4}	={1,5.2;3.4}	={1.5,2;3,4}	={1,5.2;3.4}	1.5
+Formula2R1C1Local	D30	={1\\2;3\\4}	refused
+Formula2R1C1Local	D30	=SUMME({1.2;3.4}*ZS(1))	=SUM({1,2;3,4}*E30)	=SUMME({1.2;3.4}*E30)	=SUM({1,2;3,4}*RC[1])	=SUMME({1.2;3.4}*ZS(1))	0
+Formula2R1C1Local	D30	=SUMME(Sales[Amount])	=SUM(Sales[Amount])	=SUMME(Sales[Amount])	=SUM(Sales[Amount])	=SUMME(Sales[Amount])	94
+Formula2R1C1Local	D30	=Sales[@Amount]	=Sales[@Amount]	=Sales[@Amount]	=Sales[@Amount]	=Sales[@Amount]	#VALUE!
+Formula2R1C1Local	D30	=SUMME(Sales[[#Kopfzeilen];[Item]:[Qty]])	=SUM(Sales[[#Headers],[Item]:[Qty]])	=SUMME(Sales[[#Kopfzeilen];[Item]:[Qty]])	=SUM(Sales[[#Headers],[Item]:[Qty]])	=SUMME(Sales[[#Kopfzeilen];[Item]:[Qty]])	0
+Formula2R1C1Local	D30	=LET(x;1;x+1)	=LET(x,1,x+1)	=LET(x;1;x+1)	=LET(x,1,x+1)	=LET(x;1;x+1)	2
+Formula2R1C1Local	D30	=LET(z;1;z+1)	refused
+Formula2R1C1Local	D30	=LET(s;1;s+1)	refused
+Formula2R1C1Local	D30	=LET(r;1;r+1)	=LET(r,1,r+1)	=LET(r;1;r+1)	=LET(r,1,r+1)	=LET(r;1;r+1)	2
+Formula2R1C1Local	D30	=LET(c;1;c+1)	=LET(c,1,c+1)	=LET(c;1;c+1)	=LET(c,1,c+1)	=LET(c;1;c+1)	2
+Formula2R1C1Local	D30	=LAMBDA(z;z+1)(1)	refused
+Formula2R1C1Local	D30	=LAMBDA(x;x+1)(ZS(1))	=LAMBDA(x,x+1)(E30)	=LAMBDA(x;x+1)(E30)	=LAMBDA(x,x+1)(RC[1])	=LAMBDA(x;x+1)(ZS(1))	1
+Formula2R1C1Local	D30	=INDIREKT("Z1S1";FALSCH)	=INDIRECT("Z1S1",FALSE)	=INDIREKT("Z1S1";FALSCH)	=INDIRECT("Z1S1",FALSE)	=INDIREKT("Z1S1";FALSCH)	0
+Formula2R1C1Local	D30	=WENN(ZS(1)>0;Z1S1;"x")	=IF(E30>0,$A$1,"x")	=WENN(E30>0;$A$1;"x")	=IF(RC[1]>0,R1C1,"x")	=WENN(ZS(1)>0;Z1S1;"x")	x
+Formula2R1C1Local	D30	=ZEILE(Z(1))	=ROW(31:31)	=ZEILE(31:31)	=ROW(R[1])	=ZEILE(Z(1))	31
+Formula2R1C1Local	D30	=SPALTE(S(2))	=COLUMN(F:F)	=SPALTE(F:F)	=COLUMN(C[2])	=SPALTE(S(2))	6
+Formula2R1C1Local	D30	=ZEILE(Z5S5)	=ROW($E$5)	=ZEILE($E$5)	=ROW(R5C5)	=ZEILE(Z5S5)	5
+Formula2R1C1Local	D30	=ZEILE(ZS)	=ROW(D30)	=ZEILE(D30)	=ROW(RC)	=ZEILE(ZS)	30
+Formula2R1C1Local	D30	=Z1S1(1)	=$A$1(1)	=$A$1(1)	=R1C1(1)	=Z1S1(1)	#REF!
+Formula2R1C1Local	D30	=ZS(1)(1)	=E30(1)	=E30(1)	=RC[1](1)	=ZS(1)(1)	#REF!
+Formula2R1C1Local	D30	=Z(1)(1)	=31:31(1)	=31:31(1)	=R[1](1)	=Z(1)(1)	#REF!
+Formula2R1C1Local	D30	=Z(1)S(1)(1)	=E31(1)	=E31(1)	=R[1]C[1](1)	=Z(1)S(1)(1)	#REF!
+Formula2R1C1Local	D30	=Z(A1)S	refused
+Formula2R1C1Local	D30	=Z(1;2)	=30:30(1,2)	=30:30(1;2)	=R(1,2)	=Z(1;2)	#REF!
+Formula2R1C1Local	D30	=Z(1)S(1)S(1)	refused
+Formula2R1C1Local	D30	=#BEZUG!	=#REF!	=#BEZUG!	=#REF!	=#BEZUG!	#REF!
+Formula2R1C1Local	D30	=#BEZUG!Z1S1	refused
+Formula2R1C1Local	D30	=Z1:Z1048576	=$1:$1048576	=$1:$1048576	=R1:R1048576	=Z1:Z1048576	0
+Formula2R1C1Local	D30	=S1:S16384	=$1:$1048576	=$1:$1048576	=R1:R1048576	=Z1:Z1048576	0
+Formula2R1C1Local	D30	=Z1S1:Z1048576S1	=$A:$A	=$A:$A	=C1	=S1	#SPILL!
+Formula2R1C1Local	D30	=Z1S1:Z1S16384	=$1:$1	=$1:$1	=R1	=Z1	#SPILL!
+Formula2R1C1Local	D30	=WENN(Z;1;2)	=IF(30:30,1,2)	=WENN(30:30;1;2)	=IF(R,1,2)	=WENN(Z;1;2)	#SPILL!
+Formula2R1C1Local	D30	=ODER(Z1S1:Z3S1>2;S(1)=1)	=OR($A$1:$A$3>2,E:E=1)	=ODER($A$1:$A$3>2;E:E=1)	=OR(R1C1:R3C1>2,C[1]=1)	=ODER(Z1S1:Z3S1>2;S(1)=1)	TRUE
+Formula2R1C1Local	D30	=SVERWEIS(ZS(-1);Z1S1:Z5S3;2;FALSCH)	=VLOOKUP(C30,$A$1:$C$5,2,FALSE)	=SVERWEIS(C30;$A$1:$C$5;2;FALSCH)	=VLOOKUP(RC[-1],R1C1:R5C3,2,FALSE)	=SVERWEIS(ZS(-1);Z1S1:Z5S3;2;FALSCH)	#N/A
+Formula2R1C1Local	D30	=ZS(1)+ZS(2)	=E30+F30	=E30+F30	=RC[1]+RC[2]	=ZS(1)+ZS(2)	0
+Formula2R1C1Local	D30	=ZS(1):Z(3)S(1)	=E30:E33	=E30:E33	=RC[1]:R[3]C[1]	=ZS(1):Z(3)S(1)	0
+Formula2R1C1Local	D30	=S(1)*2	=E:E*2	=E:E*2	=C[1]*2	=S(1)*2	#SPILL!
+Formula2R1C1Local	D30	=Z(1)*2	=31:31*2	=31:31*2	=R[1]*2	=Z(1)*2	#SPILL!
+Formula2R1C1Local	D30	=-Z(1)	=-31:31	=-31:31	=-R[1]	=-Z(1)	#SPILL!
+Formula2R1C1Local	D30	=Z1S1..Z3S3	refused
+Formula2R1C1Local	D30	=1,5*ZS(1)	=1.5*E30	=1,5*E30	=1.5*RC[1]	=1,5*ZS(1)	0
+Formula2R1C1Local	D30	=ZS:ZS	=D30:D30	=D30:D30	=RC:RC	=ZS:ZS	0
+Formula2R1C1Local	D30	=Z1S1:S3	=$A$1:$C$1	=$A$1:$C$1	=R1C1:R1C3	=Z1S1:Z1S3	0
+Formula2R1C1Local	D30	=Z1:Z3S3	=$C$1:$C$3	=$C$1:$C$3	=R1C3:R3C3	=Z1S3:Z3S3	3
+Formula2R1C1Local	D30	=Z1:Z3S(1)	=E$1:E$3	=E$1:E$3	=R1C[1]:R3C[1]	=Z1S(1):Z3S(1)	5
+Formula2R1C1Local	D30	=Z(1):Z3S3	=31:31:$C$3	=31:31:$C$3	=R[1]:R3C3	=Z(1):Z3S3	#SPILL!
+Formula2R1C1Local	D30	=ZS:S(2)	=D30:F:F	=D30:F:F	=RC:C[2]	=ZS:S(2)	#SPILL!
+Formula2R1C1Local	D30	=Z1S1 :S3	=$A$1 :$C:$C	=$A$1 :$C:$C	=R1C1 :C3	=Z1S1 :S3	#SPILL!
+Formula2R1C1Local	D30	=S1 :S3	=$A:$C	=$A:$C	=C1:C3	=S1:S3	#SPILL!
+Formula2R1C1Local	D30	=XFD1	='XFD1'	='XFD1'	=XFD1	=XFD1	#NAME?
+Formula2R1C1Local	D30	=A1(1)	='A1'(1)	='A1'(1)	=A1(1)	=A1(1)	#NAME?
+Formula2R1C1Local	D30	=Summe(Z1S1:Z3S1)	=SUM($A$1:$A$3)	=SUMME($A$1:$A$3)	=SUM(R1C1:R3C1)	=SUMME(Z1S1:Z3S1)	5
+Formula2R1C1Local	D30	=LET(z1;1;z1)	refused
+Formula2R1C1Local	D30	=LET(x1;1;x1)	=LET(x1,1,x1)	=LET(x1;1;x1)	=LET(x1,1,x1)	=LET(x1;1;x1)	1
+Formula2R1C1Local	D30	=LET(a1;1;a1)	=LET(a1,1,a1)	=LET(a1;1;a1)	=LET(a1,1,a1)	=LET(a1;1;a1)	1
+Formula2R1C1Local	D30	=Total:S	=Total:D:D	=Total:D:D	=Total:C	=Total:S	#SPILL!
+Formula2R1C1Local	D30	=Total:Z	=Total:30:30	=Total:30:30	=Total:R	=Total:Z	#SPILL!
+Formula2R1C1Local	D30	=S:Total	=D:D:Total	=D:D:Total	=C:Total	=S:Total	#SPILL!
+Formula2R1C1Local	D30	=ZS:Total	=D30:Total	=D30:Total	=RC:Total	=ZS:Total	0
 # In German in A1: what A1 refuses is read by numbers.
-Formula2Local	D30	=Z1S1
-Formula2Local	D30	=Z
-Formula2Local	D30	=S
-Formula2Local	D30	=ZS
-Formula2Local	D30	=ZS(1)
-Formula2Local	D30	=SUMME(Z1S1:Z3S1)
-Formula2Local	D30	=A1+Z1S1
-Formula2Local	D30	=Z(1)S
-Formula2Local	D30	=Z:Z
-Formula2Local	D30	=S:S
-Formula2Local	D30	=Z1
-Formula2Local	D30	=Z1:Z3
-Formula2Local	D30	=R
-Formula2Local	D30	=C
-Formula2Local	D30	=RC
-Formula2Local	D30	=R1
-Formula2Local	D30	=R1C1
-Formula2Local	D30	=R1S1
-Formula2Local	D30	=Z1C1
-Formula2Local	D30	=RC1
-Formula2Local	D30	=R1C
-Formula2Local	D30	=RCx
-Formula2Local	D30	=ZSx
-Formula2Local	D30	=LET(z;1;z+1)
-Formula2Local	D30	=LET(r;1;r+1)
-Formula2Local	D30	=LAMBDA(c;c)(1)
-Formula2Local	D30	=Z1S1x
-Formula2Local	D30	=R1C1x
-Formula2Local	D30	='A1'
-Formula2Local	D30	='abc'
-Formula2Local	D30	='Total'
-Formula2Local	D30	='R1C1'
-Formula2Local	D30	='Z1S1'
-Formula2Local	D30	='ab c'
-Formula2Local	D30	=SUMME('A1')
-Formula2Local	D30	=x:y
-Formula2Local	D30	=x:(y)
-Formula2Local	D30	=S1
-Formula2Local	D30	=ZS1
-Formula2Local	D30	=Z1048577S1
-Formula2Local	D30	=S0
-Formula2Local	D30	=R0
-Formula2Local	D30	=C0
-Formula2Local	D30	=Z+1
-Formula2Local	D30	=SUMME(Z)
-Formula2Local	D30	=Z*2
-Formula2Local	D30	=Z1S1+1
-Formula2Local	D30	=A1(1)
-Formula2Local	D30	=$A$1(1)
-Formula2Local	D30	=30:30(1)
-Formula2Local	D30	=A:A(1)
-Formula2Local	D30	=A1:B2(1)
-Formula2Local	D30	=(A1)(1)
-Formula2Local	D30	=Total(1)
-Formula2Local	D30	=Total:Unknown
-Formula2Local	D30	=abc:abcd
-Formula2Local	D30	=XFE:XFF
-Formula2Local	D30	=x:Total
-Formula2Local	D30	=Total:x
-Formula2Local	D30	=a:b1
-Formula2Local	D30	=Z1:S3
-Formula2Local	D30	=ZS:ZS(2)
-Formula2Local	D30	=Z(1):Z(2)
-Formula2Local	D30	=SUMME(ZS(1);Z1S1)
-Formula2Local	D30	=SUMME(ZS(1);A1)
-Formula2Local	D30	=ZS(1)+Total
-Formula2Local	D30	=Z1S1+Z1
-Formula2Local	D30	=Z1S1+B2
-Formula2Local	D30	=ZS()
-Formula2Local	D30	=Z1S0
-Formula2Local	D30	=ZS16385
-Formula2Local	D30	=[@Item]
-Formula2Local	D30	=Two!Z1S1
-Formula2Local	D30	=Two!Z
-Formula2Local	D30	=Two!ZS
-Formula2Local	D30	=Two!R1C1
-Formula2Local	D30	=Two!RC
-Formula2Local	D30	=Data!Z1:Z1
-Formula2Local	D30	=rc[1]
-Formula2Local	D30	=Z(1)
-Formula2Local	D30	=S(1)
-Formula2Local	D30	=Zahl(1)
-Formula2Local	D30	=z(1)s(1)
-Formula2Local	D30	=Z1:Z(3)
-Formula2Local	D30	=Z1S1#
-Formula2Local	D30	=ZS(1)#
-Formula2Local	D30	=@ZS(1):ZS(3)
-Formula2Local	D30	=@Z
-Formula2Local	D30	=Sales[@Amount]+ZS
-Formula2Local	D30	=WENN(ZS(1)>0;A1;B1)
-Formula2Local	D30	=ZS(1)*A1
-Formula2Local	D30	=S(1)+S1
-Formula2Local	D30	=Zeile(Z)
-Formula2Local	D30	=Z(1
-Formula2Local	D30	=SUMME(Z(1)
-Formula2Local	D30	=SUMME(ZS(1)
-Formula2Local	D30	=R1C1+Z1S1
-Formula2Local	D30	=RC+1
-Formula2Local	D30	=R+1
-Formula2Local	D30	=R*Z1S1
-Formula2Local	D30	=RC1+ZS1
-Formula2Local	D30	=Total*ZS(-1)
-Formula2Local	D30	=Two!ZS(1)
-Formula2Local	D30	=Two!Z1S1:Z2S2
-Formula2Local	D30	='My Sheet'!Z(1)S
-Formula2Local	D30	=SUMME(Z1S1;Z2S2
+Formula2Local	D30	=Z1S1	=$A$1	=$A$1	=R1C1	=Z1S1	0
+Formula2Local	D30	=Z	=30:30	=30:30	=R	=Z	#SPILL!
+Formula2Local	D30	=S	=D:D	=D:D	=C	=S	#SPILL!
+Formula2Local	D30	=ZS	=D30	=D30	=RC	=ZS	0
+Formula2Local	D30	=ZS(1)	=E30	=E30	=RC[1]	=ZS(1)	0
+Formula2Local	D30	=SUMME(Z1S1:Z3S1)	=SUM($A$1:$A$3)	=SUMME($A$1:$A$3)	=SUM(R1C1:R3C1)	=SUMME(Z1S1:Z3S1)	5
+Formula2Local	D30	=A1+Z1S1	='A1'+$A$1	='A1'+$A$1	=A1+R1C1	=A1+Z1S1	#NAME?
+Formula2Local	D30	=Z(1)S	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2Local	D30	=Z:Z	=Z:Z	=Z:Z	=C[22]	=S(22)	#SPILL!
+Formula2Local	D30	=S:S	=S:S	=S:S	=C[15]	=S(15)	#SPILL!
+Formula2Local	D30	=Z1	=Z1	=Z1	=R[-29]C[22]	=Z(-29)S(22)	0
+Formula2Local	D30	=Z1:Z3	=Z1:Z3	=Z1:Z3	=R[-29]C[22]:R[-27]C[22]	=Z(-29)S(22):Z(-27)S(22)	0
+Formula2Local	D30	=R	refused
+Formula2Local	D30	=C	refused
+Formula2Local	D30	=RC	refused
+Formula2Local	D30	=R1	=R1	=R1	=R[-29]C[14]	=Z(-29)S(14)	0
+Formula2Local	D30	=R1C1	refused
+Formula2Local	D30	=R1S1	refused
+Formula2Local	D30	=Z1C1	refused
+Formula2Local	D30	=RC1	=RC1	=RC1	=R[-29]C[467]	=Z(-29)S(467)	0
+Formula2Local	D30	=R1C	refused
+Formula2Local	D30	=RCx	=RCx	=RCx	=RCx	=RCx	#NAME?
+Formula2Local	D30	=ZSx	=ZSx	=ZSx	=ZSx	=ZSx	#NAME?
+Formula2Local	D30	=LET(z;1;z+1)	=LET(z,1,z+1)	=LET(z;1;z+1)	=LET(z,1,z+1)	=LET(z;1;z+1)	2
+Formula2Local	D30	=LET(r;1;r+1)	=LET(r,1,r+1)	=LET(r;1;r+1)	=LET(r,1,r+1)	=LET(r;1;r+1)	2
+Formula2Local	D30	=LAMBDA(c;c)(1)	=LAMBDA(c,c)(1)	=LAMBDA(c;c)(1)	=LAMBDA(c,c)(1)	=LAMBDA(c;c)(1)	1
+Formula2Local	D30	=Z1S1x	refused
+Formula2Local	D30	=R1C1x	refused
+Formula2Local	D30	='A1'	refused
+Formula2Local	D30	='abc'	refused
+Formula2Local	D30	='Total'	refused
+Formula2Local	D30	='R1C1'	refused
+Formula2Local	D30	='Z1S1'	refused
+Formula2Local	D30	='ab c'	refused
+Formula2Local	D30	=SUMME('A1')	refused
+Formula2Local	D30	=x:y	=X:Y	=X:Y	=C[20]:C[21]	=S(20):S(21)	#SPILL!
+Formula2Local	D30	=x:(y)	=x:(y)	=x:(y)	=x:(y)	=x:(y)	#NAME?
+Formula2Local	D30	=S1	=S1	=S1	=R[-29]C[15]	=Z(-29)S(15)	0
+Formula2Local	D30	=ZS1	=ZS1	=ZS1	=R[-29]C[691]	=Z(-29)S(691)	0
+Formula2Local	D30	=Z1048577S1	=Z1048577S1	=Z1048577S1	=Z1048577S1	=Z1048577S1	#NAME?
+Formula2Local	D30	=S0	=S0	=S0	=S0	=S0	#NAME?
+Formula2Local	D30	=R0	=R0	=R0	=R0	=R0	#NAME?
+Formula2Local	D30	=C0	=C0	=C0	=C0	=C0	#NAME?
+Formula2Local	D30	=Z+1	=30:30+1	=30:30+1	=R+1	=Z+1	#SPILL!
+Formula2Local	D30	=SUMME(Z)	=SUM(30:30)	=SUMME(30:30)	=SUM(R)	=SUMME(Z)	0
+Formula2Local	D30	=Z*2	=30:30*2	=30:30*2	=R*2	=Z*2	#SPILL!
+Formula2Local	D30	=Z1S1+1	=$A$1+1	=$A$1+1	=R1C1+1	=Z1S1+1	1
+Formula2Local	D30	=A1(1)	=A1(1)	=A1(1)	=R[-29]C[-3](1)	=Z(-29)S(-3)(1)	#REF!
+Formula2Local	D30	=$A$1(1)	=$A$1(1)	=$A$1(1)	=R1C1(1)	=Z1S1(1)	#REF!
+Formula2Local	D30	=30:30(1)	=30:30(1)	=30:30(1)	=R(1)	=Z(1)	#REF!
+Formula2Local	D30	=A:A(1)	=A:A(1)	=A:A(1)	=C[-3](1)	=S(-3)(1)	#REF!
+Formula2Local	D30	=A1:B2(1)	=A1:B2(1)	=A1:B2(1)	=R[-29]C[-3]:R[-28]C[-2](1)	=Z(-29)S(-3):Z(-28)S(-2)(1)	#REF!
+Formula2Local	D30	=(A1)(1)	=(A1)(1)	=(A1)(1)	=(R[-29]C[-3])(1)	=(Z(-29)S(-3))(1)	#REF!
+Formula2Local	D30	=Total(1)	=Total(1)	=Total(1)	=Total(1)	=Total(1)	#REF!
+Formula2Local	D30	=Total:Unknown	=Total:Unknown	=Total:Unknown	=Total:Unknown	=Total:Unknown	#NAME?
+Formula2Local	D30	=abc:abcd	=abc:abcd	=abc:abcd	=abc:abcd	=abc:abcd	#NAME?
+Formula2Local	D30	=XFE:XFF	=XFE:XFF	=XFE:XFF	=XFE:XFF	=XFE:XFF	#NAME?
+Formula2Local	D30	=x:Total	=x:Total	=x:Total	=x:Total	=x:Total	#NAME?
+Formula2Local	D30	=Total:x	=Total:(x)	=Total:(x)	=Total:(x)	=Total:(x)	#NAME?
+Formula2Local	D30	=a:b1	=A:B1	=A:B1	=A:R[-29]C[-2]	=A:Z(-29)S(-2)	#NAME?
+Formula2Local	D30	=Z1:S3	=S1:Z3	=S1:Z3	=R[-29]C[15]:R[-27]C[22]	=Z(-29)S(15):Z(-27)S(22)	0
+Formula2Local	D30	=ZS:ZS(2)	=ZS:ZS(2)	=ZS:ZS(2)	=C[691](2)	=S(691)(2)	#REF!
+Formula2Local	D30	=Z(1):Z(2)	=31:32	=31:32	=R[1]:R[2]	=Z(1):Z(2)	#SPILL!
+Formula2Local	D30	=SUMME(ZS(1);Z1S1)	=SUM(E30,$A$1)	=SUMME(E30;$A$1)	=SUM(RC[1],R1C1)	=SUMME(ZS(1);Z1S1)	0
+Formula2Local	D30	=SUMME(ZS(1);A1)	=SUM(E30,'A1')	=SUMME(E30;'A1')	=SUM(RC[1],A1)	=SUMME(ZS(1);A1)	#NAME?
+Formula2Local	D30	=ZS(1)+Total	=E30+Total	=E30+Total	=RC[1]+Total	=ZS(1)+Total	0
+Formula2Local	D30	=Z1S1+Z1	=$A$1+$1:$1	=$A$1+$1:$1	=R1C1+R1	=Z1S1+Z1	#SPILL!
+Formula2Local	D30	=Z1S1+B2	=$A$1+'B2'	=$A$1+'B2'	=R1C1+B2	=Z1S1+B2	#NAME?
+Formula2Local	D30	=ZS()	=D30	=D30	=RC	=ZS	0
+Formula2Local	D30	=Z1S0	refused
+Formula2Local	D30	=ZS16385	=ZS16385	=ZS16385	=R[16355]C[691]	=Z(16355)S(691)	0
+Formula2Local	D30	=[@Item]	refused
+Formula2Local	D30	=Two!Z1S1	=Two!$A$1	=Two!$A$1	=Two!R1C1	=Two!Z1S1	0
+Formula2Local	D30	=Two!Z	=Two!30:30	=Two!30:30	=Two!R	=Two!Z	#SPILL!
+Formula2Local	D30	=Two!ZS	=Two!D30	=Two!D30	=Two!RC	=Two!ZS	0
+Formula2Local	D30	=Two!R1C1	refused
+Formula2Local	D30	=Two!RC	refused
+Formula2Local	D30	=Data!Z1:Z1	=Data!Z1:Z1	=Data!Z1:Z1	=Data!R[-29]C[22]:R[-29]C[22]	=Data!Z(-29)S(22):Z(-29)S(22)	0
+Formula2Local	D30	=rc[1]	refused
+Formula2Local	D30	=Z(1)	=31:31	=31:31	=R[1]	=Z(1)	#SPILL!
+Formula2Local	D30	=S(1)	=E:E	=E:E	=C[1]	=S(1)	#SPILL!
+Formula2Local	D30	=Zahl(1)	=Zahl(1)	=Zahl(1)	=Zahl(1)	=Zahl(1)	#NAME?
+Formula2Local	D30	=z(1)s(1)	=E31	=E31	=R[1]C[1]	=Z(1)S(1)	0
+Formula2Local	D30	=Z1:Z(3)	=$1:33	=$1:33	=R1:R[3]	=Z1:Z(3)	#SPILL!
+Formula2Local	D30	=Z1S1#	=$A$1#	=$A$1#	=R1C1#	=Z1S1#	#REF!
+Formula2Local	D30	=ZS(1)#	=E30#	=E30#	=RC[1]#	=ZS(1)#	#REF!
+Formula2Local	D30	=@ZS(1):ZS(3)	=@E30:G30	=@E30:G30	=@RC[1]:RC[3]	=@ZS(1):ZS(3)	#VALUE!
+Formula2Local	D30	=@Z	=@30:30	=@30:30	=@R	=@Z	0
+Formula2Local	D30	=Sales[@Amount]+ZS	=Sales[@Amount]+D30	=Sales[@Amount]+D30	=Sales[@Amount]+RC	=Sales[@Amount]+ZS	#VALUE!
+Formula2Local	D30	=WENN(ZS(1)>0;A1;B1)	=IF(E30>0,'A1','B1')	=WENN(E30>0;'A1';'B1')	=IF(RC[1]>0,A1,B1)	=WENN(ZS(1)>0;A1;B1)	#NAME?
+Formula2Local	D30	=ZS(1)*A1	=E30*'A1'	=E30*'A1'	=RC[1]*A1	=ZS(1)*A1	#NAME?
+Formula2Local	D30	=S(1)+S1	=E:E+$A:$A	=E:E+$A:$A	=C[1]+C1	=S(1)+S1	#SPILL!
+Formula2Local	D30	=Zeile(Z)	=ROW(30:30)	=ZEILE(30:30)	=ROW(R)	=ZEILE(Z)	30
+Formula2Local	D30	=Z(1	refused
+Formula2Local	D30	=SUMME(Z(1)	=SUM(31:31)	=SUMME(31:31)	=SUM(R[1])	=SUMME(Z(1))	0
+Formula2Local	D30	=SUMME(ZS(1)	=SUM(E30)	=SUMME(E30)	=SUM(RC[1])	=SUMME(ZS(1))	0
+Formula2Local	D30	=R1C1+Z1S1	refused
+Formula2Local	D30	=RC+1	refused
+Formula2Local	D30	=R+1	refused
+Formula2Local	D30	=R*Z1S1	refused
+Formula2Local	D30	=RC1+ZS1	=RC1+ZS1	=RC1+ZS1	=R[-29]C[467]+R[-29]C[691]	=Z(-29)S(467)+Z(-29)S(691)	0
+Formula2Local	D30	=Total*ZS(-1)	=Total*C30	=Total*C30	=Total*RC[-1]	=Total*ZS(-1)	0
+Formula2Local	D30	=Two!ZS(1)	=Two!E30	=Two!E30	=Two!RC[1]	=Two!ZS(1)	0
+Formula2Local	D30	=Two!Z1S1:Z2S2	=Two!$A$1:$B$2	=Two!$A$1:$B$2	=Two!R1C1:R2C2	=Two!Z1S1:Z2S2	0
+Formula2Local	D30	='My Sheet'!Z(1)S	='My Sheet'!D31	='My Sheet'!D31	='My Sheet'!R[1]C	='My Sheet'!Z(1)S	0
+Formula2Local	D30	=SUMME(Z1S1;Z2S2	=SUM($A$1,$B$2)	=SUMME($A$1;$B$2)	=SUM(R1C1,R2C2)	=SUMME(Z1S1;Z2S2)	4
 # In English in A1.
-Formula2	D30	=R
-Formula2	D30	=C
-Formula2	D30	=RC
-Formula2	D30	=R1C1
-Formula2	D30	=RC[1]
-Formula2	D30	=Z
-Formula2	D30	=S
-Formula2	D30	=ZS
-Formula2	D30	=Z1S1
-Formula2	D30	=R1S1
-Formula2	D30	=SUM(R1C1:R3C1)
-Formula2	D30	=A1+R1C1
-Formula2	D30	=R[1]C
-Formula2	D30	=R:R
-Formula2	D30	=LET(r,1,r+1)
-Formula2	D30	=LET(z,1,z+1)
-Formula2	D30	='A1'
-Formula2	D30	='R1C1'
-Formula2	D30	='abc'
-Formula2	D30	=RC1
-Formula2	D30	=R1C
-Formula2	D30	=RCx
-Formula2	D30	=R1C1x
-Formula2	D30	=R1048577C1
-Formula2	D30	=R0C0
-Formula2	D30	=C0
-Formula2	D30	=R0
-Formula2	D30	=SUM(R)
-Formula2	D30	=SUM(C)
-Formula2	D30	=R1:R3
-Formula2	D30	=C1:C3
-Formula2	D30	=x:y
-Formula2	D30	=R+1
-Formula2	D30	=A1(1)
-Formula2	D30	=$A$1(1)
-Formula2	D30	=30:30(1)
-Formula2	D30	=A:A(1)
-Formula2	D30	=A1:B2(1)
-Formula2	D30	=(A1)(1)
-Formula2	D30	=Total(1)
-Formula2	D30	=R(1)
-Formula2	D30	=C(1)
-Formula2	D30	=RC(1)
-Formula2	D30	=Z1C1
-Formula2	D30	=RS
-Formula2	D30	=R1S1x
-Formula2	D30	=C1R1
-Formula2	D30	=C1x
-Formula2	D30	=R1x
-Formula2	D30	=S1Z1
-Formula2	D30	=Two!R1C1
-Formula2	D30	=Two!RC
-Formula2	D30	=Two!R
-Formula2	D30	=Two!Z1S1
-Formula2	D30	=R1C1+R1
-Formula2	D30	=RC16385
-Formula2	D30	=R1C0
-Formula2	D30	=RC0
-Formula2	D30	=FOO1(2)
-Formula2	D30	=LOG10(100)
-Formula2	D30	=ABC1(2)
-Formula2	D30	=AB1:C3
-Formula2	D30	=A1 (1)
-Formula2	D30	=R1.5
-Formula2	D30	=A1.5
-Formula2	D30	=R1C1.5
-Formula2	D30	=R1_
-Formula2	D30	=C1_
-Formula2	D30	=A1_
-Formula2	D30	=\\a
-Formula2	D30	=\\ab
-Formula2	D30	=\\1
-Formula2	D30	=\\
-Formula2	D30	=\\a1
-Formula2	D30	=x\\y
-Formula2	D30	=RC1_
-Formula2	D30	=R[1]C[1]
-Formula2	D30	=R[1]
-Formula2	D30	=C[1]
-Formula2	D30	=RC[1]:RC[3]
-Formula2	D30	=Two!RC[1]
-Formula2	D30	=SUM(R1C1:R3C1)*A1
-Formula2	D30	=LAMBDA(r,r+1)(1)
-Formula2	D30	=LAMBDA(rc,rc)(1)
-Formula2	D30	=LET(r1,1,r1)
-Formula2	D30	=LET(r1c1,1,r1c1)
-Formula2	D30	=LET(r_1,1,r_1)
-Formula2	D30	=IF(R1C1=1,2,3)
-Formula2	D30	=OFFSET(R1C1,1,1)
-Formula2	D30	=SUM(C,R)
-Formula2	D30	=R1C1:B2
-Formula2	D30	=B2:R1C1
-Formula2	D30	=C5:R
-Formula2	D30	=C5:C
-Formula2	D30	=R5:C5
-Formula2	D30	=C5:RC
-Formula2	D30	=RC5:RC7
-Formula2	D30	=ZS1
-Formula2	D30	=Z1S1:B2
-Formula2	D30	="R1C1"&A1
-Formula2	D30	=Sales[Qty]
-Formula2	D30	=R1C1#
-Formula2	D30	=1R1C1
+Formula2	D30	=R	=30:30	=30:30	=R	=Z	#SPILL!
+Formula2	D30	=C	=D:D	=D:D	=C	=S	#SPILL!
+Formula2	D30	=RC	=D30	=D30	=RC	=ZS	0
+Formula2	D30	=R1C1	=$A$1	=$A$1	=R1C1	=Z1S1	0
+Formula2	D30	=RC[1]	=E30	=E30	=RC[1]	=ZS(1)	0
+Formula2	D30	=Z	=Z	='Z'	=Z	='Z'	#NAME?
+Formula2	D30	=S	=S	='S'	=S	='S'	#NAME?
+Formula2	D30	=ZS	=ZS	='ZS'	=ZS	='ZS'	#NAME?
+Formula2	D30	=Z1S1	=Z1S1	='Z1S1'	=Z1S1	='Z1S1'	#NAME?
+Formula2	D30	=R1S1	refused
+Formula2	D30	=SUM(R1C1:R3C1)	=SUM($A$1:$A$3)	=SUMME($A$1:$A$3)	=SUM(R1C1:R3C1)	=SUMME(Z1S1:Z3S1)	5
+Formula2	D30	=A1+R1C1	='A1'+$A$1	='A1'+$A$1	=A1+R1C1	=A1+Z1S1	#NAME?
+Formula2	D30	=R[1]C	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula2	D30	=R:R	=R:R	=R:R	=C[14]	=S(14)	#SPILL!
+Formula2	D30	=LET(r,1,r+1)	=LET(r,1,r+1)	=LET(r;1;r+1)	=LET(r,1,r+1)	=LET(r;1;r+1)	2
+Formula2	D30	=LET(z,1,z+1)	=LET(z,1,z+1)	=LET(z;1;z+1)	=LET(z,1,z+1)	=LET(z;1;z+1)	2
+Formula2	D30	='A1'	refused
+Formula2	D30	='R1C1'	refused
+Formula2	D30	='abc'	refused
+Formula2	D30	=RC1	=RC1	=RC1	=R[-29]C[467]	=Z(-29)S(467)	0
+Formula2	D30	=R1C	=D$1	=D$1	=R1C	=Z1S	4
+Formula2	D30	=RCx	=RCx	=RCx	=RCx	=RCx	#NAME?
+Formula2	D30	=R1C1x	refused
+Formula2	D30	=R1048577C1	=R1048577C1	=R1048577C1	=R1048577C1	=R1048577C1	#NAME?
+Formula2	D30	=R0C0	=R0C0	=R0C0	=R0C0	=R0C0	#NAME?
+Formula2	D30	=C0	=C0	=C0	=C0	=C0	#NAME?
+Formula2	D30	=R0	=R0	=R0	=R0	=R0	#NAME?
+Formula2	D30	=SUM(R)	=SUM(30:30)	=SUMME(30:30)	=SUM(R)	=SUMME(Z)	0
+Formula2	D30	=SUM(C)	=SUM(D:D)	=SUMME(D:D)	=SUM(C)	=SUMME(S)	60
+Formula2	D30	=R1:R3	=R1:R3	=R1:R3	=R[-29]C[14]:R[-27]C[14]	=Z(-29)S(14):Z(-27)S(14)	0
+Formula2	D30	=C1:C3	=C1:C3	=C1:C3	=R[-29]C[-1]:R[-27]C[-1]	=Z(-29)S(-1):Z(-27)S(-1)	3
+Formula2	D30	=x:y	=X:Y	=X:Y	=C[20]:C[21]	=S(20):S(21)	#SPILL!
+Formula2	D30	=R+1	=30:30+1	=30:30+1	=R+1	=Z+1	#SPILL!
+Formula2	D30	=A1(1)	=A1(1)	=A1(1)	=R[-29]C[-3](1)	=Z(-29)S(-3)(1)	#REF!
+Formula2	D30	=$A$1(1)	=$A$1(1)	=$A$1(1)	=R1C1(1)	=Z1S1(1)	#REF!
+Formula2	D30	=30:30(1)	=30:30(1)	=30:30(1)	=R(1)	=Z(1)	#REF!
+Formula2	D30	=A:A(1)	=A:A(1)	=A:A(1)	=C[-3](1)	=S(-3)(1)	#REF!
+Formula2	D30	=A1:B2(1)	=A1:B2(1)	=A1:B2(1)	=R[-29]C[-3]:R[-28]C[-2](1)	=Z(-29)S(-3):Z(-28)S(-2)(1)	#REF!
+Formula2	D30	=(A1)(1)	=(A1)(1)	=(A1)(1)	=(R[-29]C[-3])(1)	=(Z(-29)S(-3))(1)	#REF!
+Formula2	D30	=Total(1)	=Total(1)	=Total(1)	=Total(1)	=Total(1)	#REF!
+Formula2	D30	=R(1)	=30:30(1)	=30:30(1)	=R(1)	=Z(1)	#REF!
+Formula2	D30	=C(1)	=D:D(1)	=D:D(1)	=C(1)	=S(1)	#REF!
+Formula2	D30	=RC(1)	=D30(1)	=D30(1)	=RC(1)	=ZS(1)	#REF!
+Formula2	D30	=Z1C1	=Z1C1	='Z1C1'	=Z1C1	='Z1C1'	#NAME?
+Formula2	D30	=RS	=RS	=RS	=RS	=RS	#NAME?
+Formula2	D30	=R1S1x	refused
+Formula2	D30	=C1R1	refused
+Formula2	D30	=C1x	refused
+Formula2	D30	=R1x	refused
+Formula2	D30	=S1Z1	=S1Z1	='S1Z1'	=S1Z1	='S1Z1'	#NAME?
+Formula2	D30	=Two!R1C1	=Two!$A$1	=Two!$A$1	=Two!R1C1	=Two!Z1S1	0
+Formula2	D30	=Two!RC	=Two!D30	=Two!D30	=Two!RC	=Two!ZS	0
+Formula2	D30	=Two!R	=Two!30:30	=Two!30:30	=Two!R	=Two!Z	#SPILL!
+Formula2	D30	=Two!Z1S1	=Two!Z1S1	=Two!'Z1S1'	=Two!Z1S1	=Two!'Z1S1'	#NAME?
+Formula2	D30	=R1C1+R1	=$A$1+$1:$1	=$A$1+$1:$1	=R1C1+R1	=Z1S1+Z1	#SPILL!
+Formula2	D30	=RC16385	=RC16385	=RC16385	=R[16355]C[467]	=Z(16355)S(467)	0
+Formula2	D30	=R1C0	refused
+Formula2	D30	=RC0	=RC0	=RC0	=RC0	=RC0	#NAME?
+Formula2	D30	=FOO1(2)	=FOO1(2)	=FOO1(2)	=R[-29]C[4457](2)	=Z(-29)S(4457)(2)	#REF!
+Formula2	D30	=LOG10(100)	=LOG10(100)	=LOG10(100)	=LOG10(100)	=LOG10(100)	2
+Formula2	D30	=ABC1(2)	=ABC1(2)	=ABC1(2)	=R[-29]C[727](2)	=Z(-29)S(727)(2)	#REF!
+Formula2	D30	=AB1:C3	=C1:AB3	=C1:AB3	=R[-29]C[-1]:R[-27]C[24]	=Z(-29)S(-1):Z(-27)S(24)	3
+Formula2	D30	=A1 (1)	refused
+Formula2	D30	=R1.5	=R1.5	=R1.5	=R[-29]C[14].5	=Z(-29)S(14).5	#FIELD!
+Formula2	D30	=A1.5	=A1.5	=A1.5	=R[-29]C[-3].5	=Z(-29)S(-3).5	#FIELD!
+Formula2	D30	=R1C1.5	=$A$1.5	=$A$1.5	=R1C1.5	=Z1S1.5	#FIELD!
+Formula2	D30	=R1_	refused
+Formula2	D30	=C1_	refused
+Formula2	D30	=A1_	=A1_	=A1_	=A1_	=A1_	#NAME?
+Formula2	D30	=\\a	=\\a	=\\a	=\\a	=\\a	#NAME?
+Formula2	D30	=\\ab	=\\ab	=\\ab	=\\ab	=\\ab	#NAME?
+Formula2	D30	=\\1	=\\1	=\\1	=\\1	=\\1	#NAME?
+Formula2	D30	=\\	=\\	=\\	=\\	=\\	#NAME?
+Formula2	D30	=\\a1	=\\a1	=\\a1	=\\a1	=\\a1	#NAME?
+Formula2	D30	=x\\y	=x\\y	=x\\y	=x\\y	=x\\y	#NAME?
+Formula2	D30	=RC1_	refused
+Formula2	D30	=R[1]C[1]	=E31	=E31	=R[1]C[1]	=Z(1)S(1)	0
+Formula2	D30	=R[1]	=31:31	=31:31	=R[1]	=Z(1)	#SPILL!
+Formula2	D30	=C[1]	=E:E	=E:E	=C[1]	=S(1)	#SPILL!
+Formula2	D30	=RC[1]:RC[3]	=E30:G30	=E30:G30	=RC[1]:RC[3]	=ZS(1):ZS(3)	0
+Formula2	D30	=Two!RC[1]	=Two!E30	=Two!E30	=Two!RC[1]	=Two!ZS(1)	0
+Formula2	D30	=SUM(R1C1:R3C1)*A1	=SUM($A$1:$A$3)*'A1'	=SUMME($A$1:$A$3)*'A1'	=SUM(R1C1:R3C1)*A1	=SUMME(Z1S1:Z3S1)*A1	#NAME?
+Formula2	D30	=LAMBDA(r,r+1)(1)	=LAMBDA(r,r+1)(1)	=LAMBDA(r;r+1)(1)	=LAMBDA(r,r+1)(1)	=LAMBDA(r;r+1)(1)	2
+Formula2	D30	=LAMBDA(rc,rc)(1)	=LAMBDA(rc,rc)(1)	=LAMBDA(rc;rc)(1)	=LAMBDA(rc,rc)(1)	=LAMBDA(rc;rc)(1)	1
+Formula2	D30	=LET(r1,1,r1)	refused
+Formula2	D30	=LET(r1c1,1,r1c1)	=LET(r1c1,1,r1c1)	=LET(r1c1;1;r1c1)	=LET(r1c1,1,r1c1)	=LET(r1c1;1;r1c1)	1
+Formula2	D30	=LET(r_1,1,r_1)	=LET(r_1,1,r_1)	=LET(r_1;1;r_1)	=LET(r_1,1,r_1)	=LET(r_1;1;r_1)	1
+Formula2	D30	=IF(R1C1=1,2,3)	=IF($A$1=1,2,3)	=WENN($A$1=1;2;3)	=IF(R1C1=1,2,3)	=WENN(Z1S1=1;2;3)	3
+Formula2	D30	=OFFSET(R1C1,1,1)	=OFFSET($A$1,1,1)	=BEREICH.VERSCHIEBEN($A$1;1;1)	=OFFSET(R1C1,1,1)	=BEREICH.VERSCHIEBEN(Z1S1;1;1)	4
+Formula2	D30	=SUM(C,R)	=SUM(D:D,30:30)	=SUMME(D:D;30:30)	=SUM(C,R)	=SUMME(S;Z)	60
+Formula2	D30	=R1C1:B2	='R1C1':B2	='R1C1':B2	='R1C1':R[-28]C[-2]	='R1C1':Z(-28)S(-2)	#NAME?
+Formula2	D30	=B2:R1C1	='B2':$A$1	='B2':$A$1	=B2:R1C1	=B2:Z1S1	#NAME?
+Formula2	D30	=C5:R	=$E:$E:30:30	=$E:$E:30:30	=C5:R	=S5:Z	0
+Formula2	D30	=C5:C	=D:$E	=D:$E	=C:C5	=S:S5	#SPILL!
+Formula2	D30	=R5:C5	=C5:R5	=C5:R5	=R[-25]C[-1]:R[-25]C[14]	=Z(-25)S(-1):Z(-25)S(14)	15
+Formula2	D30	=C5:RC	=$E:$E:D30	=$E:$E:D30	=C5:RC	=S5:ZS	#SPILL!
+Formula2	D30	=RC5:RC7	=RC5:RC7	=RC5:RC7	=R[-25]C[467]:R[-23]C[467]	=Z(-25)S(467):Z(-23)S(467)	0
+Formula2	D30	=ZS1	=ZS1	=ZS1	=R[-29]C[691]	=Z(-29)S(691)	0
+Formula2	D30	=Z1S1:B2	=Z1S1:B2	='Z1S1':B2	=Z1S1:R[-28]C[-2]	='Z1S1':Z(-28)S(-2)	#NAME?
+Formula2	D30	="R1C1"&A1	="R1C1"&A1	="R1C1"&A1	="R1C1"&R[-29]C[-3]	="R1C1"&Z(-29)S(-3)	R1C1
+Formula2	D30	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	=Sales[Qty]	20
+Formula2	D30	=R1C1#	=$A$1#	=$A$1#	=R1C1#	=Z1S1#	#REF!
+Formula2	D30	=1R1C1	refused
 # Formulas of the older kind.
-FormulaR1C1	D30	=RC[1]:RC[3]
-FormulaR1C1	D30	=R1
-FormulaR1C1	D30	=R1C1:R3C1*2
-FormulaR1C1	D30	=@R1C1:R3C1
-FormulaR1C1	D30	=SUM(R1C1:R3C1*2)
-FormulaR1C1	D30	=R1C1
-FormulaR1C1	D30	=A1
-FormulaR1C1	D30	=RC
-FormulaR1C1	D30	=1+1
-FormulaR1C1	D30	=C
-FormulaR1C1	D30	=@C
-FormulaR1C1	D30	=Total
-FormulaR1C1	D30	=R1C1(1)
-FormulaR1C1	D30	=SUM(R1C1:R3C1)
-FormulaR1C1	D30	=IF(R1C1:R3C1,1,2)
-FormulaR1C1	D30	=RC[1]#
-FormulaR1C1	D30	=INDEX(R1C1:R5C5,,1)
-FormulaR1C1	D30	=Unknown
-FormulaR1C1	D30	=Two!A1
-FormulaR1C1Local	D30	=ZS(1):ZS(3)
-FormulaR1C1Local	D30	=Z1
-FormulaR1C1Local	D30	=Z1S1:Z3S1*2
-FormulaR1C1Local	D30	=@Z1S1:Z3S1
-FormulaR1C1Local	D30	=S
-FormulaR1C1Local	D30	=Total
-FormulaR1C1Local	D30	=Z1S1(1)
-FormulaR1C1Local	D30	=SUMME(Z1S1:Z3S1*2)
-Formula	D30	=R1C1
-Formula	D30	=RC[1]
-Formula	D30	=Z1S1
-Formula	D30	=ZS(1)
-Formula	D30	=R[1]C
-Formula	D30	=A1:A3
-Formula	D30	=R
-Formula	D30	=C
-Formula	D30	=A1(1)
-Formula	D30	=R1C1:R3C1
-Formula	D30	=Total(1)
-FormulaLocal	D30	=Z1S1
-FormulaLocal	D30	=ZS(1)
-FormulaLocal	D30	=Z
-FormulaLocal	D30	=A1(1)
-FormulaLocal	D30	=Total:Unknown
-FormulaLocal	D30	=Z(1)S
-FormulaLocal	D30	=S
-FormulaLocal	D30	=A1:A3
-FormulaLocal	D30	=Z1S1:Z3S1
-Formula2	D30	=A1..B2
-Formula2	D30	=SUM(A1..B2)
-Formula2	D30	=A1...B2
-Formula2	D30	=A1 .. B2
-Formula2	D30	=A1.. B2
-Formula2	D30	=A1 ..B2
-Formula2	D30	=A..B
-Formula2	D30	=1..3
-Formula2	D30	=$A$1..B2
-Formula2	D30	=$A1..B$2
-Formula2	D30	=Two!A1..B2
-Formula2	D30	=A1..Two!B2
-Formula2	D30	=A1..B
-Formula2	D30	=A1..XFE1
-Formula2	D30	=x..y
-Formula2	D30	=A1..B2..C3
-Formula2	D30	=A1..B2*2
-Formula2	D30	=B2..A1
-Formula2	D30	=A1..A1
-Formula2	D30	=A:A..B:B
-Formula2	D30	=A1:B2..C3
-Formula2	D30	=Two!#REF!
-Formula2	D30	=#REF!
-Formula2	D30	=IF(1,Two!#REF!,2)
-Formula2Local	D30	=A1..B2
-Formula2Local	D30	=SUMME(A1..B2)
-Formula2Local	D30	=A1..B2*2
-Formula2Local	D30	=Two!#REF!
-Formula2Local	D30	=Two!#BEZUG!
-Formula2Local	D30	=#BEZUG!
-Formula2Local	D30	=WENN(1;Two!#BEZUG!;2)
-Formula2Local	D30	=#BEZUG!A1
-Formula2Local	D30	=Two!#BEZUG!+1
-Formula2R1C1	D30	=R1C1..R2C2
-Formula2R1C1	D30	=Two!#REF!
-Formula2R1C1	D30	=IF(1,Two!#REF!,2)
-Formula2R1C1Local	D30	=Z1S1..Z2S2
-Formula2R1C1Local	D30	=Two!#BEZUG!
+FormulaR1C1	D30	=RC[1]:RC[3]	=@E30:G30	=@E30:G30	=@RC[1]:RC[3]	=@ZS(1):ZS(3)	#VALUE!
+FormulaR1C1	D30	=R1	=@$1:$1	=@$1:$1	=@R1	=@Z1	4
+FormulaR1C1	D30	=R1C1:R3C1*2	=@$A$1:$A$3*2	=@$A$1:$A$3*2	=@R1C1:R3C1*2	=@Z1S1:Z3S1*2	#VALUE!
+FormulaR1C1	D30	=@R1C1:R3C1	=@$A$1:$A$3	=@$A$1:$A$3	=@R1C1:R3C1	=@Z1S1:Z3S1	#VALUE!
+FormulaR1C1	D30	=SUM(R1C1:R3C1*2)	=SUM(@$A$1:$A$3*2)	=SUMME(@$A$1:$A$3*2)	=SUM(@R1C1:R3C1*2)	=SUMME(@Z1S1:Z3S1*2)	#VALUE!
+FormulaR1C1	D30	=R1C1	=$A$1	=$A$1	=R1C1	=Z1S1	0
+FormulaR1C1	D30	=A1	=@'A1'	=@'A1'	=@A1	=@A1	#NAME?
+FormulaR1C1	D30	=RC	=D30	=D30	=RC	=ZS	0
+FormulaR1C1	D30	=1+1	=1+1	=1+1	=1+1	=1+1	2
+FormulaR1C1	D30	=C	=@D:D	=@D:D	=@C	=@S	0
+FormulaR1C1	D30	=@C	=@D:D	=@D:D	=@C	=@S	0
+FormulaR1C1	D30	=Total	=@Total	=@Total	=@Total	=@Total	#VALUE!
+FormulaR1C1	D30	=R1C1(1)	=@$A$1(1)	=@$A$1(1)	=@R1C1(1)	=@Z1S1(1)	#REF!
+FormulaR1C1	D30	=SUM(R1C1:R3C1)	=SUM($A$1:$A$3)	=SUMME($A$1:$A$3)	=SUM(R1C1:R3C1)	=SUMME(Z1S1:Z3S1)	5
+FormulaR1C1	D30	=IF(R1C1:R3C1,1,2)	=IF(@$A$1:$A$3,1,2)	=WENN(@$A$1:$A$3;1;2)	=IF(@R1C1:R3C1,1,2)	=WENN(@Z1S1:Z3S1;1;2)	#VALUE!
+FormulaR1C1	D30	=RC[1]#	=@E30#	=@E30#	=@RC[1]#	=@ZS(1)#	#REF!
+FormulaR1C1	D30	=INDEX(R1C1:R5C5,,1)	=@INDEX($A$1:$E$5,,1)	=@INDEX($A$1:$E$5;;1)	=@INDEX(R1C1:R5C5,,1)	=@INDEX(Z1S1:Z5S5;;1)	#VALUE!
+FormulaR1C1	D30	=Unknown	=@Unknown	=@Unknown	=@Unknown	=@Unknown	#NAME?
+FormulaR1C1	D30	=Two!A1	=@Two!'A1'	=@Two!'A1'	=@Two!A1	=@Two!A1	#NAME?
+FormulaR1C1Local	D30	=ZS(1):ZS(3)	=@E30:G30	=@E30:G30	=@RC[1]:RC[3]	=@ZS(1):ZS(3)	#VALUE!
+FormulaR1C1Local	D30	=Z1	=@$1:$1	=@$1:$1	=@R1	=@Z1	4
+FormulaR1C1Local	D30	=Z1S1:Z3S1*2	=@$A$1:$A$3*2	=@$A$1:$A$3*2	=@R1C1:R3C1*2	=@Z1S1:Z3S1*2	#VALUE!
+FormulaR1C1Local	D30	=@Z1S1:Z3S1	=@$A$1:$A$3	=@$A$1:$A$3	=@R1C1:R3C1	=@Z1S1:Z3S1	#VALUE!
+FormulaR1C1Local	D30	=S	=@D:D	=@D:D	=@C	=@S	0
+FormulaR1C1Local	D30	=Total	=@Total	=@Total	=@Total	=@Total	#VALUE!
+FormulaR1C1Local	D30	=Z1S1(1)	=@$A$1(1)	=@$A$1(1)	=@R1C1(1)	=@Z1S1(1)	#REF!
+FormulaR1C1Local	D30	=SUMME(Z1S1:Z3S1*2)	=SUM(@$A$1:$A$3*2)	=SUMME(@$A$1:$A$3*2)	=SUM(@R1C1:R3C1*2)	=SUMME(@Z1S1:Z3S1*2)	#VALUE!
+Formula	D30	=R1C1	=$A$1	=$A$1	=R1C1	=Z1S1	0
+Formula	D30	=RC[1]	=E30	=E30	=RC[1]	=ZS(1)	0
+Formula	D30	=Z1S1	=@Z1S1	=@'Z1S1'	=@Z1S1	=@'Z1S1'	#NAME?
+Formula	D30	=ZS(1)	=@ZS(1)	=@'ZS'(1)	=@ZS(1)	=@'ZS'(1)	#NAME?
+Formula	D30	=R[1]C	=D31	=D31	=R[1]C	=Z(1)S	0
+Formula	D30	=A1:A3	=@A1:A3	=@A1:A3	=@R[-29]C[-3]:R[-27]C[-3]	=@Z(-29)S(-3):Z(-27)S(-3)	#VALUE!
+Formula	D30	=R	=@30:30	=@30:30	=@R	=@Z	0
+Formula	D30	=C	=@D:D	=@D:D	=@C	=@S	0
+Formula	D30	=A1(1)	=@A1(1)	=@A1(1)	=@R[-29]C[-3](1)	=@Z(-29)S(-3)(1)	#REF!
+Formula	D30	=R1C1:R3C1	=@$A$1:$A$3	=@$A$1:$A$3	=@R1C1:R3C1	=@Z1S1:Z3S1	#VALUE!
+Formula	D30	=Total(1)	=@Total(1)	=@Total(1)	=@Total(1)	=@Total(1)	#REF!
+FormulaLocal	D30	=Z1S1	=$A$1	=$A$1	=R1C1	=Z1S1	0
+FormulaLocal	D30	=ZS(1)	=E30	=E30	=RC[1]	=ZS(1)	0
+FormulaLocal	D30	=Z	=@30:30	=@30:30	=@R	=@Z	0
+FormulaLocal	D30	=A1(1)	=@A1(1)	=@A1(1)	=@R[-29]C[-3](1)	=@Z(-29)S(-3)(1)	#REF!
+FormulaLocal	D30	=Total:Unknown	=@Total:Unknown	=@Total:Unknown	=@Total:Unknown	=@Total:Unknown	#NAME?
+FormulaLocal	D30	=Z(1)S	=D31	=D31	=R[1]C	=Z(1)S	0
+FormulaLocal	D30	=S	=@D:D	=@D:D	=@C	=@S	0
+FormulaLocal	D30	=A1:A3	=@A1:A3	=@A1:A3	=@R[-29]C[-3]:R[-27]C[-3]	=@Z(-29)S(-3):Z(-27)S(-3)	#VALUE!
+FormulaLocal	D30	=Z1S1:Z3S1	=@$A$1:$A$3	=@$A$1:$A$3	=@R1C1:R3C1	=@Z1S1:Z3S1	#VALUE!
+Formula2	D30	=A1..B2	=A1:B2	=A1:B2	=R[-29]C[-3]:R[-28]C[-2]	=Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2	D30	=SUM(A1..B2)	=SUM(A1:B2)	=SUMME(A1:B2)	=SUM(R[-29]C[-3]:R[-28]C[-2])	=SUMME(Z(-29)S(-3):Z(-28)S(-2))	8
+Formula2	D30	=A1...B2	='A1...B2'	='A1...B2'	=A1...B2	=A1...B2	#NAME?
+Formula2	D30	=A1 .. B2	=A1:B2	=A1:B2	=R[-29]C[-3]:R[-28]C[-2]	=Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2	D30	=A1.. B2	=A1:B2	=A1:B2	=R[-29]C[-3]:R[-28]C[-2]	=Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2	D30	=A1 ..B2	=A1:B2	=A1:B2	=R[-29]C[-3]:R[-28]C[-2]	=Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2	D30	=A..B	=A..B	=A..B	=A..B	=A..B	#NAME?
+Formula2	D30	=1..3	refused
+Formula2	D30	=$A$1..B2	=$A$1:B2	=$A$1:B2	=R1C1:R[-28]C[-2]	=Z1S1:Z(-28)S(-2)	0
+Formula2	D30	=$A1..B$2	=$A1:B$2	=$A1:B$2	=R[-29]C1:R2C[-2]	=Z(-29)S1:Z2S(-2)	0
+Formula2	D30	=Two!A1..B2	=Two!A1:B2	=Two!A1:B2	=Two!R[-29]C[-3]:R[-28]C[-2]	=Two!Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2	D30	=A1..Two!B2	=[A1..Two]A1.!B2	=[A1..Two]A1.!B2	=[A1..Two]A1.!R[-28]C[-2]	=[A1..Two]A1.!Z(-28)S(-2)	#REF!
+Formula2	D30	=A1..B	=A1..B	=A1..B	=A1..B	=A1..B	#NAME?
+Formula2	D30	=A1..XFE1	=A1..XFE1	=A1..XFE1	=A1..XFE1	=A1..XFE1	#NAME?
+Formula2	D30	=x..y	=x..y	=x..y	=x..y	=x..y	#NAME?
+Formula2	D30	=A1..B2..C3	='A1..B2..C3'	='A1..B2..C3'	=A1..B2..C3	=A1..B2..C3	#NAME?
+Formula2	D30	=A1..B2*2	=A1:B2*2	=A1:B2*2	=R[-29]C[-3]:R[-28]C[-2]*2	=Z(-29)S(-3):Z(-28)S(-2)*2	0
+Formula2	D30	=B2..A1	=A1:B2	=A1:B2	=R[-29]C[-3]:R[-28]C[-2]	=Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2	D30	=A1..A1	=A1:A1	=A1:A1	=R[-29]C[-3]:R[-29]C[-3]	=Z(-29)S(-3):Z(-29)S(-3)	0
+Formula2	D30	=A:A..B:B	=A:A..B:B	=A:A..B:B	=A:A..B:B	=A:A..B:B	#NAME?
+Formula2	D30	=A1:B2..C3	='A1':'B2..C3'	='A1':'B2..C3'	=A1:B2..C3	=A1:B2..C3	#NAME?
+Formula2	D30	=Two!#REF!	=Two!#REF!	=Two!#BEZUG!	=Two!#REF!	=Two!#BEZUG!	#REF!
+Formula2	D30	=#REF!	=#REF!	=#BEZUG!	=#REF!	=#BEZUG!	#REF!
+Formula2	D30	=IF(1,Two!#REF!,2)	=IF(1,Two!#REF!,2)	=WENN(1;Two!#BEZUG!;2)	=IF(1,Two!#REF!,2)	=WENN(1;Two!#BEZUG!;2)	#REF!
+Formula2Local	D30	=A1..B2	=A1:B2	=A1:B2	=R[-29]C[-3]:R[-28]C[-2]	=Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2Local	D30	=SUMME(A1..B2)	=SUM(A1:B2)	=SUMME(A1:B2)	=SUM(R[-29]C[-3]:R[-28]C[-2])	=SUMME(Z(-29)S(-3):Z(-28)S(-2))	8
+Formula2Local	D30	=A1..B2*2	=A1:B2*2	=A1:B2*2	=R[-29]C[-3]:R[-28]C[-2]*2	=Z(-29)S(-3):Z(-28)S(-2)*2	0
+Formula2Local	D30	=Two!#REF!	refused
+Formula2Local	D30	=Two!#BEZUG!	=Two!#REF!	=Two!#BEZUG!	=Two!#REF!	=Two!#BEZUG!	#REF!
+Formula2Local	D30	=#BEZUG!	=#REF!	=#BEZUG!	=#REF!	=#BEZUG!	#REF!
+Formula2Local	D30	=WENN(1;Two!#BEZUG!;2)	=IF(1,Two!#REF!,2)	=WENN(1;Two!#BEZUG!;2)	=IF(1,Two!#REF!,2)	=WENN(1;Two!#BEZUG!;2)	#REF!
+Formula2Local	D30	=#BEZUG!A1	refused
+Formula2Local	D30	=Two!#BEZUG!+1	=Two!#REF!+1	=Two!#BEZUG!+1	=Two!#REF!+1	=Two!#BEZUG!+1	#REF!
+Formula2R1C1	D30	=R1C1..R2C2	refused
+Formula2R1C1	D30	=Two!#REF!	=Two!#REF!	=Two!#BEZUG!	=Two!#REF!	=Two!#BEZUG!	#REF!
+Formula2R1C1	D30	=IF(1,Two!#REF!,2)	=IF(1,Two!#REF!,2)	=WENN(1;Two!#BEZUG!;2)	=IF(1,Two!#REF!,2)	=WENN(1;Two!#BEZUG!;2)	#REF!
+Formula2R1C1Local	D30	=Z1S1..Z2S2	refused
+Formula2R1C1Local	D30	=Two!#BEZUG!	=Two!#REF!	=Two!#BEZUG!	=Two!#REF!	=Two!#BEZUG!	#REF!
+# Database functions with a name for the range.
+Formula2	D30	=DCOUNTA(Base,"Name",N4:N5)	refused
+Formula2	D30	=DSUM(Nix,1,A1:A2)	=DSUM(Nix,1,A1:A2)	=DBSUMME(Nix;1;A1:A2)	=DSUM(Nix,1,R[-29]C[-3]:R[-28]C[-3])	=DBSUMME(Nix;1;Z(-29)S(-3):Z(-28)S(-3))	#NAME?
+Formula2	D30	=DCOUNTA(Total,"Name",N4:N5)	=DCOUNTA(Total,"Name",N4:N5)	=DBANZAHL2(Total;"Name";N4:N5)	=DCOUNTA(Total,"Name",R[-26]C[10]:R[-25]C[10])	=DBANZAHL2(Total;"Name";Z(-26)S(10):Z(-25)S(10))	#VALUE!
+Formula2	D30	=DSUM(Total,1,A1:A2)	=DSUM(Total,1,A1:A2)	=DBSUMME(Total;1;A1:A2)	=DSUM(Total,1,R[-29]C[-3]:R[-28]C[-3])	=DBSUMME(Total;1;Z(-29)S(-3):Z(-28)S(-3))	14
+Formula2	D30	=DSUM(5,1,A1:A2)	refused
+# Two and more points between cells.
+Formula2	D30	=A1:B2:C3	=A1:B2:C3	=A1:B2:C3	=R[-29]C[-3]:R[-28]C[-2]:R[-27]C[-1]	=Z(-29)S(-3):Z(-28)S(-2):Z(-27)S(-1)	0
+Formula2	D30	=SUM(A1..B2,C3)	=SUM(A1:B2,C3)	=SUMME(A1:B2;C3)	=SUM(R[-29]C[-3]:R[-28]C[-2],R[-27]C[-1])	=SUMME(Z(-29)S(-3):Z(-28)S(-2);Z(-27)S(-1))	17
+Formula2	D30	=A1..B2:C3	=A1:B2:C3	=A1:B2:C3	=R[-29]C[-3]:R[-28]C[-2]:R[-27]C[-1]	=Z(-29)S(-3):Z(-28)S(-2):Z(-27)S(-1)	0
+Formula2	D30	=A1..B2C3	=A1..B2C3	=A1..B2C3	=A1..B2C3	=A1..B2C3	#NAME?
+Formula2	D30	=A1..B2x	=A1..B2x	=A1..B2x	=A1..B2x	=A1..B2x	#NAME?
+Formula2	D30	=A1..$B$2	=A1:$B$2	=A1:$B$2	=R[-29]C[-3]:R2C2	=Z(-29)S(-3):Z2S2	0
+Formula2	D30	=A1:B2..	='A1':B2..	='A1':B2..	=A1:B2..	=A1:B2..	#NAME?
+Formula2	D30	=A..A	=A..A	=A..A	=A..A	=A..A	#NAME?
+Formula2	D30	=1:1..2:2	refused
+Formula2	D30	=$A$1..$B$2	=$A$1:$B$2	=$A$1:$B$2	=R1C1:R2C2	=Z1S1:Z2S2	0
+Formula2	D30	=A1..b2	=A1:B2	=A1:B2	=R[-29]C[-3]:R[-28]C[-2]	=Z(-29)S(-3):Z(-28)S(-2)	0
+Formula2	D30	=A1. .B2	=A1..[B2]	=A1..[B2]	=A1..[B2]	=A1..[B2]	#FIELD!
+Formula2	D30	=Total..B2	=Total..B2	=Total..B2	=Total..B2	=Total..B2	#NAME?
+Formula2	D30	=A1..Total	=A1..Total	=A1..Total	=A1..Total	=A1..Total	#NAME?
+Formula2	D30	=XFE1..B2	=XFE1..B2	=XFE1..B2	=XFE1..B2	=XFE1..B2	#NAME?
+Formula2	D30	=A1..B2 C3	=A1:B2 C3	=A1:B2 C3	=R[-29]C[-3]:R[-28]C[-2] R[-27]C[-1]	=Z(-29)S(-3):Z(-28)S(-2) Z(-27)S(-1)	#NULL!
+Formula2	D30	=Two!A1..Two!B2	refused
+Formula2	D30	=A1..2	=A1..2	=A1..2	=A1..2	=A1..2	#NAME?
+Formula2	D30	=1..A1	refused
+Formula2	D30	=A1....B2	='A1....B2'	='A1....B2'	=A1....B2	=A1....B2	#NAME?
+Formula	D30	=A1..B2	=@A1:B2	=@A1:B2	=@R[-29]C[-3]:R[-28]C[-2]	=@Z(-29)S(-3):Z(-28)S(-2)	#VALUE!
+Formula	D30	=SUM(A1..B2)	=SUM(A1:B2)	=SUMME(A1:B2)	=SUM(R[-29]C[-3]:R[-28]C[-2])	=SUMME(Z(-29)S(-3):Z(-28)S(-2))	8
+FormulaLocal	D30	=SUMME(A1..B2)	=SUM(A1:B2)	=SUMME(A1:B2)	=SUM(R[-29]C[-3]:R[-28]C[-2])	=SUMME(Z(-29)S(-3):Z(-28)S(-2))	8

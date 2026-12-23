@@ -194,7 +194,8 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     /// <summary>
     /// Gives a name a formula as a user types it in Excel's name manager: in the workbook's language ("=SUMME($A$1:$A$9)"),
     /// relative references counted from the active cell, those without a sheet meant for the active one, whose name
-    /// Excel puts before them ("=SUMME(Data!$A$1:$A$9)"). A text that is no formula is a constant: a number or a text.
+    /// Excel puts before them ("=SUMME(Data!$A$1:$A$9)"). A text that is no formula is a constant, read as if it were
+    /// typed into a cell, in the workbook's language whatever that of the formula.
     /// </summary>
     /// <param name="active">The sheet on which the name is given.</param>
     /// <param name="at">The active cell.</param>
@@ -208,30 +209,47 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
         ArgumentNullException.ThrowIfNull(formula);
         ArgumentNullException.ThrowIfNull(active);
         CheckName(name);
-        return Put(name, formula.StartsWith('=') ? Typed(formula) : Constant(formula) ?? "\"" + formula.Replace("\"", "\"\"") + "\"", sheet);
+        return Put(name, formula.StartsWith('=') ? Typed(formula) : Constant(formula), sheet);
 
         string Typed(string text) =>
             FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture), at.Row, at.Column)), 0, 0);
 
-        // Measured: 5 is =5, abc is ="abc".
-        string? Constant(string text)
+        // Measured in German: 1.5 is =46143 (the first of May), 5% is =0.05, 1 1/2 is =1.5, WAHR is =TRUE and TRUE is
+        // ="TRUE", #NV is =#N/A, abc is ="abc", nothing is a formula of nothing, and +A1 is refused.
+        string Constant(string text)
         {
-            try
+            if (text.Length == 0)
+                return "";
+            var value = book.Culture.ReadEntry(text, book.Date1904, (book.Clock?.Invoke() ?? DateTime.Now).Year, true, out _);
+            return value.Kind switch
             {
-                return Typed(text) is var written && FormulaParser.TryParse(written, 0, 0)?.Root is NumberNode or LogicalNode or UnaryNode { Operand: NumberNode } ? written : null;
-            }
-            catch (FormatException)
-            {
-                return null;
-            }
+                ValueKind.Number => FormulaWriter.Number(value.Number, Culture.EnUS),
+                ValueKind.Logical => value.Logical ? "TRUE" : "FALSE",
+                ValueKind.Error => value.Error.Text(),
+                _ when text[0] is '+' or '-' => throw new FormatException($"'{text}' is neither a formula nor a value."),
+                _ => "\"" + text.Replace("\"", "\"\"") + "\"",
+            };
         }
     }
 
+    /// <summary>
+    /// Refuses what is no name, and the name of a table, which stands for the table in every formula. The names Excel
+    /// keeps for itself are taken as files write them (_xlnm.Print_Area), by which Excel gives them to no one.
+    /// </summary>
     void CheckName(string name)
     {
-        if (!FormulaParser.IsName(name, book.Culture) && !name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
+        if (!FormulaParser.IsName(name, book.Culture) && !(name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase) && Array.Exists(BuiltIn, b => name.AsSpan(6).Equals(b, StringComparison.OrdinalIgnoreCase))))
             throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
+        if (book.Tables[name] != null)
+            throw new ArgumentException($"'{name}' is the name of a table.", nameof(name));
     }
+
+    /// <summary>The names Excel has a use for itself (ECMA-376 part 1, 18.2.5).</summary>
+    static readonly string[] BuiltIn =
+    [
+        "Print_Area", "Print_Titles", "Criteria", "_FilterDatabase", "Extract", "Consolidate_Area", "Database", "Sheet_Title",
+        "Auto_Open", "Auto_Close", "Auto_Activate", "Auto_Deactivate", "Recorder", "Data_Form",
+    ];
 
     /// <summary>Gives a name a formula, whatever the name is.</summary>
     internal DefinedName Put(string name, string formula, Worksheet? sheet)
