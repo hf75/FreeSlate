@@ -103,4 +103,16 @@ abstract class TokenTables
 
     /// <summary>Whether a name of the workbook holds a LAMBDA, so that it can be called.</summary>
     public abstract bool MakesFunction(string name);
+
+    /// <summary>Whether the formulas belong to the history of a shared workbook, which know no more of what they cover than they say.</summary>
+    public virtual bool Logged => false;
+
+    /// <summary>
+    /// What a formula in the history of a shared workbook says behind its tokens for each of them that names sheets or
+    /// a name: the sheets by their identifiers, the name in words, as the tables the tokens count in are others with
+    /// every save. Null for formulas elsewhere, which say nothing there; nothing at all where a history cannot say it.
+    /// </summary>
+    /// <param name="sheets">The place in the table of sheets; -1 for a name that stands alone.</param>
+    /// <param name="name">The number of the name; 0 for cells.</param>
+    public virtual byte[]? Told(int sheets, int name) => null;
 }

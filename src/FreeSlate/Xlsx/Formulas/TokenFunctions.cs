@@ -50,7 +50,7 @@ sealed class TokenFunction
     /// <summary>Excel calculates the formula every time it calculates.</summary>
     public bool Volatile;
 
-    /// <summary>A function .xls files cannot call at all: Excel puts #VALUE! in place of the whole formula (LET, LAMBDA and what takes one).</summary>
+    /// <summary>A function .xls files cannot call at all: Excel puts #VALUE! in place of the whole formula (LET and LAMBDA, and so what takes one).</summary>
     public bool Unknown;
 
     public Gives Result = Gives.Reference;
@@ -157,7 +157,7 @@ sealed class TokenFunction
         if (upper == "ANCHORARRAY")
             made.Result = Gives.Spill;
         made.Form = upper switch { "IF" => Shape.If, "CHOOSE" => Shape.Choose, "IFERROR" => Shape.IfError, "SUM" => Shape.Sum, "SINGLE" => Shape.Single, _ => Shape.Plain };
-        made.Unknown = format == TokenFormat.Xls && upper is "LET" or "LAMBDA" or "MAP" or "REDUCE" or "SCAN" or "BYROW" or "BYCOL" or "MAKEARRAY";
+        made.Unknown = format == TokenFormat.Xls && upper is "LET" or "LAMBDA";
         // ISO.CEILING, NETWORKDAYS.INTL and WORKDAY.INTL stand without a mark in .xlsx files, though the binary formats have no number for them.
         return Numbered(made, marked ? plain : name, format, bare: !marked && function != null && TypedFormula.Stored(function.Name) == function.Name);
     }
@@ -181,8 +181,9 @@ sealed class TokenFunction
             made.Fixed = !made.Command && made.Least == made.Most;
             return made;
         }
-        // RTD has a number in the older format too, but Excel calls it by its name there.
-        var real = name.Equals("RTD", StringComparison.OrdinalIgnoreCase);
+        // RTD and the functions of the Thai Excel have numbers in the older format too, but Excel calls them by their names there.
+        var real = name.ToUpperInvariant() is "RTD" or "BAHTTEXT" or "THAIDAYOFWEEK" or "THAIDIGIT" or "THAIMONTHOFYEAR" or "THAINUMSOUND" or "THAINUMSTRING" or "THAISTRINGLENGTH"
+            or "ISTHAIDIGIT" or "ROUNDBAHTDOWN" or "ROUNDBAHTUP" or "THAIYEAR";
         if (!real && Xls.FunctionTable.Of(Xls.FunctionTable.Number(name)) is { } old)
         {
             made.Number = Xls.FunctionTable.Number(name);

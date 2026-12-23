@@ -196,7 +196,7 @@ public sealed class TokenCheck : ICheckCommand
                         }
                     case Xlsb.Brt.BeginConditionalFormatting:
                         data.Skip(8);
-                        first = Xlsb.SheetPart.First(data.Rest);
+                        first = Corner(ref data);
                         break;
                     case Xlsb.Brt.BeginCFRule:
                         {
@@ -217,8 +217,7 @@ public sealed class TokenCheck : ICheckCommand
                     case Xlsb.Brt.DVal:
                         {
                             var kind = data.U32() & 15;
-                            var (r, c) = Xlsb.SheetPart.First(data.Rest);
-                            Xlsb.SheetPart.Sqref(ref data);
+                            var (r, c) = Corner(ref data);
                             for (var i = 0; i < 4; i++)
                                 data.NullableText();
                             Take(ref data, kind == 3 ? TokenPlace.List : TokenPlace.Validation, r, c);
@@ -226,6 +225,21 @@ public sealed class TokenCheck : ICheckCommand
                             break;
                         }
                 }
+            }
+
+            // The first row and the first column of some areas, which the references of a rule count from.
+            static (int Row, int Column) Corner(ref Xlsb.Fields data)
+            {
+                var areas = data.Count(16);
+                var (row, column) = areas > 0 ? (int.MaxValue, int.MaxValue) : (0, 0);
+                for (; areas > 0; areas--)
+                {
+                    row = Math.Min(row, data.I32());
+                    data.Skip(4);
+                    column = Math.Min(column, data.I32());
+                    data.Skip(4);
+                }
+                return (row, column);
             }
 
             void Take(ref Xlsb.Fields data, TokenPlace place, int r, int c)

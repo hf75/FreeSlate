@@ -20,7 +20,7 @@ static class SheetReader
         using var reader = XmlReader.Create(new MemoryStream(bytes, false), XmlOut.Document);
         reader.MoveToContent();
         // A macro sheet has a root of its own (xm:macrosheet), and in it what other sheets have.
-        var main = reader.NamespaceURI == Macros && reader.LookupNamespace("") is { Length: > 0 } within ? within : reader.NamespaceURI;
+        var main = reader.NamespaceURI != Macros ? reader.NamespaceURI : reader.LookupNamespace("") is { Length: > 0 } within ? within : sheet.MainNamespace;
         sheet.MainNamespace = main;
         sheet.RootName = reader.Name;
         var start = new StringBuilder("<").Append(reader.Name);

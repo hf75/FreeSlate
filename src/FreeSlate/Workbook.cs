@@ -145,6 +145,12 @@ public sealed partial class Workbook : IDisposable
         var unused = SaveLinks(parts, renumber: cells);
         if (cells)
             SaveCells(parts);
+        else
+        {
+            // Dialog sheets have no cells: they are markup to a writer of another format as well.
+            foreach (var sheet in sheets.Where(s => s is { Changed: true, HasGrid: true, HasCells: false, Part: not null }))
+                parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
+        }
         var calculated = Calculated();
         if (WriteNames() | WriteSheets() | partChanged | calculated.Count > 0 | unused.Count > 0)
             parts[part] = WorkbookPart(unused, calculated);
@@ -164,8 +170,8 @@ public sealed partial class Workbook : IDisposable
         Xlsx.Charts.ChartCaches.Save(this, namesChanged, parts);
         SaveMacros(parts, macros);
         SaveModel(parts);
-        // A workbook nobody changed is saved as it came.
-        if (RemovesPersonalInformation && (parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
+        // A workbook nobody changed is saved as it came, but for one in another format.
+        if (RemovesPersonalInformation && (!cells || parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
             LeaveOutPeople(parts);
         return parts;
     }

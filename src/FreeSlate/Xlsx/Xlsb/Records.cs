@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using System.Text;
+using System.Runtime.InteropServices;
 
 namespace FreeSlate.Xlsx.Xlsb;
 
@@ -71,6 +71,14 @@ sealed class RecordReader(byte[] bytes)
         return true;
     }
 
+    /// <summary>Where the next record begins: what <see cref="Seek"/> takes to come back to it.</summary>
+    public int Next => at;
+
+    /// <summary>Whether the next record is of a type.</summary>
+    public bool Follows(int type) => type < 0x80
+        ? at < bytes.Length && bytes[at] == type
+        : at + 1 < bytes.Length && bytes[at] == (type & 0x7F | 0x80) && bytes[at + 1] == type >> 7;
+
     /// <summary>Goes back to a record's beginning (an <see cref="Offset"/>): the next Read reads it again.</summary>
     public void Seek(int offset) => at = Math.Clamp(offset, 0, bytes.Length);
 }
@@ -135,7 +143,7 @@ ref struct Fields(ReadOnlySpan<byte> data)
         var count = U32();
         if (count > (uint)Left / 2)
             throw Short();
-        return Encoding.Unicode.GetString(Take((int)count * 2));
+        return Wide.Read(Take((int)count * 2));
     }
 
     /// <summary>An XLNullableWideString: a text, or no text where its count is 0xFFFFFFFF.</summary>
@@ -150,5 +158,30 @@ ref struct Fields(ReadOnlySpan<byte> data)
     }
 
     /// <summary>A text whose characters are counted in a field before it of the given size (an LPWideString counts with two bytes).</summary>
-    public string Characters(int count) => count == 0 ? "" : Encoding.Unicode.GetString(Take(checked(count * 2)));
+    public string Characters(int count) => count == 0 ? "" : Wide.Read(Take(checked(count * 2)));
+}
+
+/// <summary>The characters of the records' texts, two bytes each, as they are: half of a pair stays where it stands alone.</summary>
+static class Wide
+{
+    public static string Read(ReadOnlySpan<byte> data)
+    {
+        if (BitConverter.IsLittleEndian)
+            return new string(MemoryMarshal.Cast<byte, char>(data));
+        var text = new char[data.Length / 2];
+        for (var i = 0; i < text.Length; i++)
+            text[i] = (char)BinaryPrimitives.ReadUInt16LittleEndian(data[(2 * i)..]);
+        return new string(text);
+    }
+
+    public static void Write(ReadOnlySpan<char> text, Span<byte> to)
+    {
+        if (BitConverter.IsLittleEndian)
+        {
+            MemoryMarshal.AsBytes(text).CopyTo(to);
+            return;
+        }
+        for (var i = 0; i < text.Length; i++)
+            BinaryPrimitives.WriteUInt16LittleEndian(to[(2 * i)..], text[i]);
+    }
 }

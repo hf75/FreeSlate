@@ -10,7 +10,7 @@ enum FormulaPlace
     /// <summary>A cell's formula, an array formula: every coordinate as it is, the dollar signs a matter of display.</summary>
     Cell,
 
-    /// <summary>A shared formula, a rule's formula: relative coordinates kept as distances from the cell (PtgRefN, PtgAreaN).</summary>
+    /// <summary>A shared formula, a rule's formula: relative coordinates kept as distances from the cell (PtgRefN, PtgAreaN, PtgRef3d too).</summary>
     Shared,
 
     /// <summary>A defined name: relative coordinates of 3-D references kept as distances, written as seen from A1.</summary>
@@ -140,7 +140,7 @@ static class FormulaReader
                                 else
                                     close = blanks + close;
                             }
-                            Push(Spaces() + name + "(" + string.Join(",", arguments) + close + ")");
+                            Push(Spaces() + Called(name) + "(" + string.Join(",", arguments) + close + ")");
                         }
                         else
                             Call(Functions.Name(number, command) ?? throw Damaged($"function {number}"), count);
@@ -149,7 +149,7 @@ static class FormulaReader
                 case 0x03:
                     {
                         var index = U32(rgce, ref i);
-                        Push(Spaces() + NameText(index));
+                        Push(Spaces() + (book.Logged ? Told(ref x, placed: false) : NameText(index)));
                         break;
                     }
                 case 0x04:
@@ -203,35 +203,35 @@ static class FormulaReader
                     {
                         var ixti = U16(rgce, ref i);
                         var index = U32(rgce, ref i);
-                        Push(Spaces() + ExternalName(ixti, index));
+                        Push(Spaces() + (book.Logged ? ToldElsewhere(ixti, ref x) : ExternalName(ixti, index)));
                         break;
                     }
                 case 0x1A:
                     {
                         var ixti = U16(rgce, ref i);
-                        var (r, c, rr, cr) = Location(rgce, ref i, relative: place == FormulaPlace.Name);
-                        Push(Spaces() + Prefix(ixti) + Cell(r, c, rr, cr));
+                        var (r, c, rr, cr) = Location(rgce, ref i, relative: place != FormulaPlace.Cell);
+                        Push(Spaces() + SheetsOf(ixti, ref x) + Cell(r, c, rr, cr));
                         break;
                     }
                 case 0x1B:
                     {
                         var ixti = U16(rgce, ref i);
-                        var area = Area(rgce, ref i, relative: place == FormulaPlace.Name);
-                        Push(Spaces() + Prefix(ixti) + AreaText(area));
+                        var area = Area(rgce, ref i, relative: place != FormulaPlace.Cell);
+                        Push(Spaces() + SheetsOf(ixti, ref x) + AreaText(area));
                         break;
                     }
                 case 0x1C:
                     {
                         var ixti = U16(rgce, ref i);
                         Skip(rgce, ref i, 6);
-                        Push(Spaces() + Lost(ixti));
+                        Push(Spaces() + Lost(ixti, ref x));
                         break;
                     }
                 case 0x1D:
                     {
                         var ixti = U16(rgce, ref i);
                         Skip(rgce, ref i, 12);
-                        Push(Spaces() + Lost(ixti));
+                        Push(Spaces() + Lost(ixti, ref x));
                         break;
                     }
                 default:
@@ -365,9 +365,12 @@ static class FormulaReader
                         break;
                     }
                 case 0x1D:
-                    Skip(rgce, ref i, 4);
-                    Push(Spaces() + "#REF!");
-                    break;
+                    {
+                        // A field or an item of a pivot cache.
+                        var number = U32(rgce, ref i);
+                        Push(Spaces() + (book.Named is { } named && number < named.Count ? named[(int)number] : "#REF!"));
+                        break;
+                    }
                 default:
                     throw Damaged($"token 0x18 0x{eptg:X2}");
             }
@@ -389,6 +392,16 @@ static class FormulaReader
                 return "#REF!";
             var xti = book.Xtis[ixti];
             var link = book.Links[xti.Link];
+            if (link.Kind == LinkKind.Same && index > 0 && index <= link.Names.Count)
+                return "!" + link.Names[(int)index - 1].Name;
+            if (link.Kind is LinkKind.Self or LinkKind.Same)
+            {
+                // One of this workbook's said with where it belongs: Sheet2!Rate, and [0]!Rate of the workbook itself.
+                if (index == 0 || index > book.Names.Count)
+                    return "#REF!";
+                var own = book.Names[(int)index - 1];
+                return (own.Scope >= 0 && own.Scope < book.Sheets.Count ? Culture.EnUS.SheetName(book.Sheets[own.Scope]) : "[0]") + "!" + own.Name;
+            }
             if (index == 0 || index > link.Names.Count)
                 return "#REF!";
             var name = link.Names[(int)index - 1];
@@ -400,7 +413,75 @@ static class FormulaReader
         }
 
         // Lost cells of a sheet; of a sheet that is lost too, Excel writes the mark once.
-        string Lost(int ixti) => Prefix(ixti) is var sheet && sheet == "#REF!" ? sheet : sheet + "#REF!";
+        string Lost(int ixti, ref Fields x) => SheetsOf(ixti, ref x) is var sheet && sheet == "#REF!" ? sheet : sheet + "#REF!";
+
+        // The sheets before a reference: by the table of the file, or in a history by what stands behind the formula.
+        string SheetsOf(int ixti, ref Fields x)
+        {
+            if (!book.Logged)
+                return Prefix(ixti);
+            var own = Here(ref x);
+            var first = Told(ref x, null);
+            var last = Told(ref x, first);
+            if (first == null || last == null)
+                return "#REF!";
+            return first.Length == 0 ? "!" : own ? Between("", first, last)
+                : ixti < book.Xtis.Count && book.Xtis[ixti].Link < book.Links.Count && book.Links[book.Xtis[ixti].Link] is { Kind: LinkKind.External } link
+                    ? Between("[" + link.Number.ToString(CultureInfo.InvariantCulture) + "]", first, last) : "#REF!";
+
+            // One sheet: by its identifier or its name, the one before once more, one that is gone, the one the formula is used on.
+            string? Told(ref Fields x, string? before) => x.U8() switch
+            {
+                0 => book.SheetIds.IndexOf(x.U16()) is >= 0 and var at ? book.Sheets[at] : null,
+                1 => Short(ref x),
+                2 => before,
+                4 => "",
+                _ => null,
+            };
+        }
+
+        // Whether what follows is about this workbook ("01 02") or one whose path stands there.
+        bool Here(ref Fields x)
+        {
+            var (count, wide) = (x.U8(), x.U8());
+            if (count == 1 && wide == 2)
+                return true;
+            Letters(ref x, count | wide << 8);
+            return false;
+        }
+
+        // The number of a name's sheet, FFFF for the workbook's, which of Excel's own it is, and what it is called.
+        string Told(ref Fields x, bool placed)
+        {
+            var scope = x.U16() is var sheet && sheet == 0xFFFF ? -1 : book.SheetIds.IndexOf(sheet);
+            var name = Word(ref x);
+            return scope >= 0 && (placed || scope != book.Sheet) ? Culture.EnUS.SheetName(book.Sheets[scope]) + "!" + name : placed ? "[0]!" + name : name;
+        }
+
+        string ToldElsewhere(int ixti, ref Fields x)
+        {
+            Here(ref x);
+            if (x.U8() == 0)
+                return Told(ref x, placed: true);
+            var (sheet, name) = (Short(ref x), Word(ref x));
+            var link = ixti < book.Xtis.Count && book.Xtis[ixti].Link < book.Links.Count ? book.Links[book.Xtis[ixti].Link] : null;
+            if (link is not { Kind: LinkKind.External })
+                return name;
+            var number = "[" + link.Number.ToString(CultureInfo.InvariantCulture) + "]";
+            return (sheet.Length > 0 ? Culture.EnUS.SheetName(number + sheet) : number) + "!" + name;
+        }
+
+        static string Word(ref Fields x)
+        {
+            var own = x.U8();
+            var name = Short(ref x);
+            return own > 0 && own < Formulas.FormulaTables.BuiltIn.Length ? "_xlnm." + Formulas.FormulaTables.BuiltIn[own] + name : name;
+        }
+
+        // A text whose characters take one byte each where all of them can (XLUnicodeString).
+        static string Short(ref Fields x) => Letters(ref x, x.U16());
+
+        static string Letters(ref Fields x, int count) => (x.U8() & 1) != 0 ? x.Characters(count) : Encoding.Latin1.GetString(x.Bytes(count));
 
         // The sheets a 3-D reference names, with the exclamation mark.
         string Prefix(int ixti)
@@ -412,15 +493,18 @@ static class FormulaReader
                 return "#REF!";
             var link = book.Links[xti.Link];
             var sheets = link.Kind == LinkKind.External ? link.Sheets : link.Kind == LinkKind.Self ? book.Sheets : null;
+            // The sheet a name is used on, whichever it is: !A1.
             if (sheets == null)
-                return "";
+                return link.Kind == LinkKind.Same ? "!" : "";
             if (xti.First < 0 || xti.First >= sheets.Count || xti.Last >= sheets.Count)
                 return "#REF!";
-            var book1 = link.Kind == LinkKind.External ? "[" + link.Number.ToString(CultureInfo.InvariantCulture) + "]" : "";
-            var first = sheets[xti.First];
-            if (xti.Last < 0 || xti.Last == xti.First)
+            return Between(link.Kind == LinkKind.External ? "[" + link.Number.ToString(CultureInfo.InvariantCulture) + "]" : "", sheets[xti.First], sheets[xti.Last < 0 ? xti.First : xti.Last]);
+        }
+
+        static string Between(string book1, string first, string last)
+        {
+            if (last == first)
                 return Culture.EnUS.SheetName(book1 + first) + "!";
-            var last = sheets[xti.Last];
             var plain = Culture.EnUS.SheetName(first) == first && Culture.EnUS.SheetName(last) == last
                         && Culture.EnUS.SheetName(book1 + first) == book1 + first;
             return plain ? book1 + first + ":" + last + "!" : "'" + (book1 + first).Replace("'", "''") + ":" + last.Replace("'", "''") + "'!";
@@ -573,11 +657,12 @@ static class FormulaReader
             var range = names is { Length: 2 };
             if (names != null)
                 items.Add(range ? "[" + Escape(names[0]) + "]:[" + Escape(names[1]) + "]" : "[" + Escape(names[0]) + "]");
-            // One item alone stands in the table's brackets themselves: Table1[#All], Table1[Amount].
+            // One item alone stands in the table's brackets themselves: Table1[#All], Table1[Amount]; a column whose name
+            // begins or ends with a blank in brackets of its own, Table1[[Amount ]] (measured with 34 names).
             if (items.Count == 0)
                 return table + "[]";
             if (items.Count == 1 && !range)
-                return table + items[0];
+                return names is [var only] && (only.StartsWith(' ') || only.EndsWith(' ')) ? table + "[" + items[0] + "]" : table + items[0];
             var inner = string.Join(commaSpace ? ", " : ",", items);
             return table + (bracketSpace ? "[ " + inner + " ]" : "[" + inner + "]");
         }
@@ -631,13 +716,31 @@ static class FormulaReader
         _ => Array.IndexOf(CellErrors.All, (CellError)code) >= 0 ? ((CellError)code).Text() : "#N/A",
     };
 
-    /// <summary>A number as formulas write it: the fewest digits that read back as the number, an exponent without leading zeros.</summary>
+    /// <summary>
+    /// The name of a function that is called by name, as formulas in markup write it: one of Excel's newer ones without
+    /// a mark where files give it none (ISO.CEILING, whose name here is _xlfn.ISO.CEILING), and somebody else's that has
+    /// the name of one of Excel's marked as such (_xludf.SUM, of a German Excel that was told =SUM(1;2); measured).
+    /// </summary>
+    static string Called(string name)
+    {
+        var plain = Calc.Functions.Plain(name);
+        if (!ReferenceEquals(plain, name))
+            return Calc.Functions.Find(plain) != null && Formulas.TypedFormula.Stored(plain) == plain ? plain : name;
+        return name.IndexOf('!') < 0 && (Calc.Functions.Find(name) != null || Functions.Number(name, command: false) >= 0) ? "_xludf." + name : name;
+    }
+
+    /// <summary>
+    /// A number as formulas write it: the fewest digits that read back as the number, written out where that takes no
+    /// more than twenty-one characters besides the sign (0.000000000000001), else with an exponent without leading zeros (1E-300).
+    /// </summary>
     public static string Number(double value)
     {
         var text = value.ToString("R", CultureInfo.InvariantCulture);
         var e = text.IndexOf('E');
         if (e < 0)
             return text;
+        if (value.ToString("0.####################", CultureInfo.InvariantCulture) is var plain && plain.Length <= (value < 0 ? 22 : 21) && double.Parse(plain, CultureInfo.InvariantCulture) == value)
+            return plain;
         var digits = e + 2;
         while (digits < text.Length - 1 && text[digits] == '0')
             digits++;
@@ -691,7 +794,7 @@ static class FormulaReader
     {
         if (i + count * 2 > rgce.Length)
             throw Damaged("cut short");
-        var text = Encoding.Unicode.GetString(rgce.Slice(i, count * 2));
+        var text = Wide.Read(rgce.Slice(i, count * 2));
         i += count * 2;
         return text;
     }

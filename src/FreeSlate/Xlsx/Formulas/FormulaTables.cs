@@ -110,8 +110,91 @@ sealed class FormulaTables : TokenTables
 
     Worksheet? Standing => current >= 0 ? book.Sheets[current] : null;
 
+    /// <summary>
+    /// The identifiers of the workbook's sheets while formulas of the history of a shared workbook are written, which
+    /// say with them what they name (see <see cref="Told"/>); null at all other times.
+    /// </summary>
+    public Func<Worksheet, int>? Identifiers;
+
+    public override bool Logged => Identifiers != null;
+
+    /// <summary>The names only the history's formulas know: they are told in words there and stay out of the file's own.</summary>
+    readonly List<Named> strangers = [];
+
+    /// <summary>Says which sheet the formulas of a history written next stand on, by its identifier.</summary>
+    public void Stand(int identifier) => Stand(book.Sheets.FirstOrDefault(s => Identifiers!(s) == identifier));
+
+    /// <summary>The names of Excel's own a formula of a history tells by a number ([MS-XLSB] 2.5.98.82).</summary>
+    public static readonly string[] BuiltIn =
+        ["", "Consolidate_Area", "Auto_Open", "Auto_Close", "Extract", "Database", "Criteria", "Print_Area", "Print_Titles", "Recorder", "Data_Form", "Auto_Activate", "Auto_Deactivate", "Sheet_Title", "_FilterDatabase"];
+
+    /// <summary>
+    /// The sheets of cells ([MS-XLSB] 2.5.98.80 RevExtern): "01 02", this workbook, then the first and the last sheet,
+    /// "00" and the identifier each, "02" for the same as before, "03" for one that is gone. A name (2.5.98.85
+    /// RevNameTabid): the identifier of its sheet, FFFF for the workbook's, which of Excel's own it is, what it is
+    /// called; "01 02 00" before it where the token names its sheet (2.5.98.83 RevName). Measured with fifteen
+    /// formulas; a history that names cells of other workbooks Excel does not save in this format.
+    /// </summary>
+    public override byte[]? Told(int sheets, int name)
+    {
+        if (Identifiers == null)
+            return null;
+        var told = new List<byte>();
+        if (sheets >= 0)
+        {
+            var (link, first, last) = Places[sheets];
+            if (Links[link].Kind != LinkKind.Own)
+                return [];
+            told.AddRange([1, 2]);
+            if (name != 0)
+                told.Add(0);
+            else if (first < 0)
+                told.AddRange([3, 2]);
+            else
+            {
+                Identifier(first);
+                if (last == first)
+                    told.Add(2);
+                else
+                    Identifier(last);
+            }
+
+            void Identifier(int sheet)
+            {
+                told.Add(0);
+                Short(Identifiers(book.Sheets[sheet]));
+            }
+        }
+        if (name == 0)
+            return [.. told];
+        var named = name > 0 ? Names[name - 1] : strangers[-name - 1];
+        Short(named.Scope >= 0 ? Identifiers(book.Sheets[named.Scope]) : 0xFFFF);
+        var called = named.Name;
+        var own = called.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase) ? Array.FindIndex(BuiltIn, 1, n => called.AsSpan(6).Equals(n, StringComparison.OrdinalIgnoreCase)) : -1;
+        told.Add((byte)Math.Max(own, 0));
+        if (own > 0)
+            called = "";
+        Short(called.Length);
+        var wide = called.AsSpan().IndexOfAnyExceptInRange('\0', '\u00FF') >= 0;
+        told.Add(wide ? (byte)1 : (byte)0);
+        foreach (var c in called)
+        {
+            told.Add((byte)c);
+            if (wide)
+                told.Add((byte)(c >> 8));
+        }
+        return [.. told];
+
+        void Short(int value) => told.AddRange([(byte)value, (byte)(value >> 8)]);
+    }
+
     int Add(Named name)
     {
+        if (Identifiers != null)
+        {
+            strangers.Add(name);
+            return -strangers.Count;
+        }
         Names.Add(name);
         names.TryAdd((name.Name, name.Scope), Names.Count);
         return Names.Count;

@@ -24,7 +24,8 @@ static class SheetWriter
         var bounds = sheet.Cells.Bounds();
         var wrote = false;
         // Where the part writes its elements with a prefix, the elements written here name their namespace themselves.
-        var own = sheet.RootName.Contains(':') ? " xmlns=\"" + XmlOut.Escape(sheet.MainNamespace, attribute: true) + "\"" : "";
+        var space = " xmlns=\"" + XmlOut.Escape(sheet.MainNamespace, attribute: true) + "\"";
+        var own = sheet.RootName.Contains(':') && !sheet.RootStart.Contains(space, StringComparison.Ordinal) ? space : "";
         foreach (var section in sheet.Sections)
         {
             switch (section.Name)

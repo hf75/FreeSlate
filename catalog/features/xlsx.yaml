@@ -68,14 +68,44 @@ areas:
           The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the
           content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm,
           .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats, whose records are not part of this catalog
-          (see `package.xls`).
+          (see `package.xlsb` and `package.xls`).
         priority: P0
         difficulty: 2
         status: done
         strategy: >-
           Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save).
           Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files;
-          .xls, .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+          .xls, .xlsb, .ods and text files are written, too. Parts the engine does not interpret are carried along
+          untouched.
+
+      - id: package.xlsb
+        title: Binary workbooks (.xlsb)
+        description: >-
+          Workbooks whose parts are streams of records instead of markup, with formulas as tokens; the same package
+          otherwise, whose drawings, charts, themes, properties and custom parts stay markup.
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Read and written by one description of the records for both ways (Xlsb/Shape, Exchange and Xlsb/Shapes: which
+          element stands for which records, field by field); cells, texts and styles are written from the sheets as a
+          stream (Xlsb/Write), everything else from the parts Save would write (SavedParts), formulas by
+          Formulas/TokenWriter, which writes the tokens of .xls as well. Workbook.Save("x.xlsb"),
+          ToArray(WorkbookFormat.Binary) and FileOf, with a password and with macros. All kinds of sheets, styles,
+          tables, rules of both generations, pivot tables with their records, slicers, timelines, connections, data
+          models, links, custom views, rich values, check boxes and the history of shared workbooks. Extensions Excel
+          does not know are left out, as Excel does, and so are the parts with the settings of form controls, which
+          the old drawing has. Left out as well: a few extensions of pivot caches and filters no file at hand has
+          (sources of caches, refreshing by itself, conditions of filters by rich values), and whether a user's view
+          shows the icons of data types; references to the sheet a name is used on (!A1) become #REF!; formulas of a
+          history that name other workbooks, which Excel cannot save itself.
+        office: >-
+          Held against Excel's own .xlsb of 300 workbooks of the projects and some hundred made for it: 665,962 records
+          the same, 9,027 of the same kind with other bytes (unused bits, identities, numbers Excel gives anew), and
+          the tokens of 37,945 of 37,955 formulas byte for byte. Of 2,266 workbooks written and read again 1,757 are
+          the same in everything and none loses what Excel keeps; 2,478 of 2,505 made by scripts. Excel opens all it was
+          given without repairing one (`XlsxCheck xlsbwrite back`, `made`, `records`, `excel`). A million cells take two
+          seconds.
 
       - id: package.xls
         title: Workbooks from before Excel 2007 (.xls)
@@ -4665,7 +4695,7 @@ areas:
           and a dialog has its controls with the properties VBA knows them by. A project nobody changed is written as
           it was; a changed one without its compiled form, which Excel makes anew, and without its signatures. The
           modules behind sheets go along when these are copied, moved to another workbook and deleted, and every
-          change is a step of the history. Saved in .xlsm, .xltm, .xlam and .xls, read out of .xlsb and .xls too, whose
+          change is a step of the history. Saved in .xlsm, .xltm, .xlam, .xlsb and .xls and read out of all of them; their
           writers find the project among the parts (SavedParts) and as the storage these files have (MacroStorage).
           Modules are exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes
           the projects of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck

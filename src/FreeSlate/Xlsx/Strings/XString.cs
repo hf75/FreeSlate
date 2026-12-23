@@ -98,6 +98,13 @@ static class XString
         return result.ToString();
     }
 
+    /// <summary>A text as an attribute has it: tabs and line breaks are escaped too, with small letters (_x000a_), since XML makes blanks of them.</summary>
+    public static string EncodeAttribute(string text)
+    {
+        text = Encode(text);
+        return text.Replace("_x000D_", "_x000d_").Replace("\n", "_x000a_").Replace("\t", "_x0009_");
+    }
+
     static void Escape(StringBuilder result, char c) =>
         result.Append("_x").Append(((int)c).ToString("X4", System.Globalization.CultureInfo.InvariantCulture)).Append('_');
 }

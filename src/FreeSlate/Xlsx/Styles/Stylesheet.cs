@@ -292,15 +292,20 @@ public sealed partial class Stylesheet
 
     static uint Hex(string? text) => uint.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value) ? value : 0;
 
+    /// <summary>
+    /// A color element. Where a program wrote several of its attributes, Excel takes the theme's color before the one by
+    /// red, green and blue, and that before the palette's and the automatic one (measured, in whatever order they stand:
+    /// theme="1" rgb="FFFF0000" is the text color of the theme).
+    /// </summary>
     internal static StyleColor? ReadColor(XElement? color)
     {
         if (color == null)
             return null;
         var tint = Number(color, "tint") ?? 0;
-        if ((string?)color.Attribute("rgb") is { } rgb)
-            return new StyleColor(ColorKind.Rgb, Hex(rgb), tint);
         if (Int(color, "theme") is { } themed)
             return new StyleColor(ColorKind.Theme, (uint)Math.Max(0, themed), tint);
+        if ((string?)color.Attribute("rgb") is { } rgb)
+            return new StyleColor(ColorKind.Rgb, Hex(rgb), tint);
         if (Int(color, "indexed") is { } number)
             return new StyleColor(ColorKind.Indexed, (uint)Math.Max(0, number), tint);
         return new StyleColor(ColorKind.Automatic, 0, tint);
@@ -319,11 +324,14 @@ public sealed partial class Stylesheet
     /// A font. One of the theme (scheme) has the name the theme gives for Latin text, whatever name the file wrote
     /// beside it: that is the font Excel shows, and the name beside it is what the writer's language made of the theme.
     /// </summary>
-    /// <param name="first">The workbook's first font, whose name and size a font has that says none (measured).</param>
+    /// <summary>
+    /// A font of the file. What it does not say of its name and its size is as in the first font of the file, and where
+    /// that is silent, too, 11 points of the font of the theme's texts (measured: Google's files name no size).
+    /// </summary>
     CellFont ReadFont(XElement font, CellFont? first = null) => new()
     {
         Name = ((string?)Child(font, "scheme")?.Attribute("val") switch { "major" => MajorFont, "minor" => MinorFont, _ => null })
-               ?? (string?)Child(font, "name")?.Attribute("val") ?? first?.Name ?? "Calibri",
+               ?? (string?)Child(font, "name")?.Attribute("val") ?? first?.Name ?? MinorFont ?? "Calibri",
         Size = Number(Child(font, "sz"), "val") ?? first?.Size ?? 11,
         Bold = On(Child(font, "b")),
         Italic = On(Child(font, "i")),

@@ -37,11 +37,17 @@ sealed partial class TokenWriter
 
     (int Row, bool Relative) Row(RefNode node, int value, bool absolute, int whole) => node.Kind == RefKind.Columns
         ? (whole, false)
-        : (RefNode.At(value, absolute, row, Grid.Rows), !absolute);
+        : (Near(RefNode.At(value, absolute, row, Grid.Rows), absolute, Grid.Rows, LastRowXls + 1), !absolute);
 
     (int Column, bool Relative) Column(RefNode node, int value, bool absolute, int whole) => node.Kind == RefKind.Rows
         ? (whole, false)
-        : (RefNode.At(value, absolute, column, Grid.Columns), !absolute);
+        : (Near(RefNode.At(value, absolute, column, Grid.Columns), absolute, Grid.Columns, LastColumnXls + 1), !absolute);
+
+    /// <summary>
+    /// A relative coordinate of a name that lies before the first row or column stands at the far end of the grid, in .xls
+    /// at the end of the smaller one: $G1048576 becomes $G65536, XFD1 becomes IV1 (measured).
+    /// </summary>
+    int Near(int at, bool absolute, int all, int older) => xls && place == TokenPlace.Name && !absolute && at >= all - older ? at - (all - older) : at;
 
     /// <summary>The place of a prefix's sheets in the file's table; the place of lost sheets for ones there are not.</summary>
     int Sheets(SheetPrefix prefix) => tables.Sheets(prefix) is >= 0 and var known ? known : tables.LostSheet;
@@ -117,6 +123,24 @@ sealed partial class TokenWriter
     {
         Shareable = false;
         Short((ushort)sheets);
+        Tell(sheets, 0);
+    }
+
+    /// <summary>In the history of a shared workbook: which sheets or which name a token means, behind the formula.</summary>
+    void Tell(int sheets, int name)
+    {
+        if (tables.Told(sheets, name) is not { } told)
+            return;
+        if (told.Length == 0)
+            throw new Unwritable("a history holds no formula that names another workbook");
+        told.CopyTo(ExtraRoom(told.Length));
+    }
+
+    /// <summary>The number of a name.</summary>
+    void Counted(int sheets, int name)
+    {
+        Long((uint)name);
+        Tell(sheets, name);
     }
 
     /// <summary>A reference to cells that are gone, on a sheet of the file's table or without one (-1).</summary>
@@ -185,15 +209,16 @@ sealed partial class TokenWriter
             return;
         }
         Class(0x23, cls);
-        Long((uint)tables.Name(node.Name, called: false));
+        Counted(-1, tables.Name(node.Name, called: false));
     }
 
     /// <summary>A name behind an entry of the table of sheets: of a sheet, another workbook or the add-in.</summary>
     void External(int sheets, int name, int cls)
     {
         Class(0x39, cls);
-        On(sheets);
-        Long((uint)name);
+        Shareable = false;
+        Short((ushort)sheets);
+        Counted(sheets, name);
     }
 
     // ----------------------------------------------------------------------------------------------------------------
@@ -317,6 +342,11 @@ sealed partial class TokenWriter
             covered = Covered.Unknown;
         if (covered == Covered.Unknown)
             Class(0x29, cls);
+        else if (tables.Logged)
+        {
+            Class(0x28, cls);
+            Room(4).Clear();
+        }
         else
         {
             // Several areas are no one value; and areas without a cell in common are none.

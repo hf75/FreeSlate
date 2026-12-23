@@ -1,520 +1,520 @@
 # Every function as .xlsx files hold it: its number or the name it is called by in the two formats.
-cell	ABS(1)		
-cell	ACCRINT(1,1,1,1,1,1)		
-cell	ACCRINTM(1,1,1,1)		
-cell	ACOS(1)		
-cell	ACOSH(1)		
-cell	_xlfn.ACOT(1)		
-cell	_xlfn.ACOTH(1)		
-cell	ADDRESS(1,1)		
-cell	_xlfn.AGGREGATE(1,1,1)		
-cell	AMORDEGRC(1,1,1,1,1,1)		
-cell	AMORLINC(1,1,1,1,1,1)		
-cell	AND(1)		
-cell	_xlfn.ARABIC(1)		
-cell	AREAS(A2)		
-cell	_xlfn.ARRAYTOTEXT(1)		
-cell	ASC(1)		
-cell	ASIN(1)		
-cell	ASINH(1)		
-cell	ATAN(1)		
-cell	ATAN2(1,1)		
-cell	ATANH(1)		
-cell	AVEDEV(1)		
-cell	AVERAGE(1)		
-cell	AVERAGEA(1)		
-cell	AVERAGEIF(A2,A2)		
-cell	AVERAGEIFS(A2,A2,A2)		
-cell	BAHTTEXT(1)		
-cell	_xlfn.BASE(1,1)		
-cell	BESSELI(1,1)		
-cell	BESSELJ(1,1)		
-cell	BESSELK(1,1)		
-cell	BESSELY(1,1)		
-cell	_xlfn.BETA.DIST(1,1,1,1)		
-cell	_xlfn.BETA.INV(1,1,1)		
-cell	BETADIST(1,1,1)		
-cell	BETAINV(1,1,1)		
-cell	BIN2DEC(1)		
-cell	BIN2HEX(1)		
-cell	BIN2OCT(1)		
-cell	_xlfn.BINOM.DIST(1,1,1,1)		
-cell	_xlfn.BINOM.DIST.RANGE(1,1,1)		
-cell	_xlfn.BINOM.INV(1,1,1)		
-cell	BINOMDIST(1,1,1,1)		
-cell	_xlfn.BITAND(1,1)		
-cell	_xlfn.BITLSHIFT(1,1)		
-cell	_xlfn.BITOR(1,1)		
-cell	_xlfn.BITRSHIFT(1,1)		
-cell	_xlfn.BITXOR(1,1)		
-cell	_xlfn.BYCOL(1)		
-cell	_xlfn.BYROW(1)		
-cell	CEILING(1,1)		
-cell	_xlfn.CEILING.MATH(1)		
-cell	_xlfn.CEILING.PRECISE(1,1)		
-cell	CELL(1)		
-cell	CHAR(1)		
-cell	CHIDIST(1,1)		
-cell	CHIINV(1,1)		
-cell	_xlfn.CHISQ.DIST(1,1,1)		
-cell	_xlfn.CHISQ.DIST.RT(1,1)		
-cell	_xlfn.CHISQ.INV(1,1)		
-cell	_xlfn.CHISQ.INV.RT(1,1)		
-cell	_xlfn.CHISQ.TEST(1,1)		
-cell	CHITEST(1,1)		
-cell	CHOOSE(1,1)		
-cell	_xlfn.CHOOSECOLS(1,1)		
-cell	_xlfn.CHOOSEROWS(1,1)		
-cell	CLEAN(1)		
-cell	CODE(1)		
-cell	COLUMN()		
-cell	COLUMNS(1)		
-cell	COMBIN(1,1)		
-cell	_xlfn.COMBINA(1,1)		
-cell	COMPLEX(1,1)		
-cell	_xlfn.CONCAT(1)		
-cell	CONCATENATE(1)		
-cell	CONFIDENCE(1,1,1)		
-cell	_xlfn.CONFIDENCE.NORM(1,1,1)		
-cell	_xlfn.CONFIDENCE.T(1,1,1)		
-cell	CONVERT(1,1,1)		
-cell	CORREL(1,1)		
-cell	COS(1)		
-cell	COSH(1)		
-cell	_xlfn.COT(1)		
-cell	_xlfn.COTH(1)		
-cell	COUNT(1)		
-cell	COUNTA(1)		
-cell	COUNTBLANK(A2)		
-cell	COUNTIF(A2,A2)		
-cell	COUNTIFS(A2,A2)		
-cell	COUPDAYBS(1,1,1)		
-cell	COUPDAYS(1,1,1)		
-cell	COUPDAYSNC(1,1,1)		
-cell	COUPNCD(1,1,1)		
-cell	COUPNUM(1,1,1)		
-cell	COUPPCD(1,1,1)		
-cell	COVAR(1,1)		
-cell	_xlfn.COVARIANCE.P(1,1)		
-cell	_xlfn.COVARIANCE.S(1,1)		
-cell	CRITBINOM(1,1,1)		
-cell	_xlfn.CSC(1)		
-cell	_xlfn.CSCH(1)		
-cell	CUMIPMT(1,1,1,1,1,1)		
-cell	CUMPRINC(1,1,1,1,1,1)		
-cell	DATE(1,1,1)		
-cell	DATEDIF(1,1,1)		
-cell	DATESTRING(1)		
-cell	DATEVALUE(1)		
-cell	DAVERAGE(A2,A2,A2)		
-cell	DAY(1)		
-cell	_xlfn.DAYS(1,1)		
-cell	DAYS360(1,1)		
-cell	DB(1,1,1,1)		
-cell	DBCS(1)		
-cell	DCOUNT(A2,A2,A2)		
-cell	DCOUNTA(A2,A2,A2)		
-cell	DDB(1,1,1,1)		
-cell	DEC2BIN(1)		
-cell	DEC2HEX(1)		
-cell	DEC2OCT(1)		
-cell	_xlfn.DECIMAL(1,1)		
-cell	DEGREES(1)		
-cell	DELTA(1)		
-cell	DEVSQ(1)		
-cell	DGET(A2,A2,A2)		
-cell	DISC(1,1,1,1)		
-cell	DMAX(A2,A2,A2)		
-cell	DMIN(A2,A2,A2)		
-cell	DOLLAR(1)		
-cell	DOLLARDE(1,1)		
-cell	DOLLARFR(1,1)		
-cell	DPRODUCT(A2,A2,A2)		
-cell	_xlfn.DROP(1,1)		
-cell	DSTDEV(A2,A2,A2)		
-cell	DSTDEVP(A2,A2,A2)		
-cell	DSUM(A2,A2,A2)		
-cell	DURATION(1,1,1,1,1)		
-cell	DVAR(A2,A2,A2)		
-cell	DVARP(A2,A2,A2)		
-cell	ECMA.CEILING(1,1)		
-cell	EDATE(1,1)		
-cell	EFFECT(1,1)		
-cell	_xlfn.ENCODEURL(1)		
-cell	EOMONTH(1,1)		
-cell	ERF(1)		
-cell	_xlfn.ERF.PRECISE(1)		
-cell	ERFC(1)		
-cell	_xlfn.ERFC.PRECISE(1)		
-cell	ERROR.TYPE(1)		
-cell	EVEN(1)		
-cell	EXACT(1,1)		
-cell	EXP(1)		
-cell	_xlfn.EXPAND(1,1)		
-cell	_xlfn.EXPON.DIST(1,1,1)		
-cell	EXPONDIST(1,1,1)		
-cell	_xlfn.F.DIST(1,1,1,1)		
-cell	_xlfn.F.DIST.RT(1,1,1)		
-cell	_xlfn.F.INV(1,1,1)		
-cell	_xlfn.F.INV.RT(1,1,1)		
-cell	_xlfn.F.TEST(1,1)		
-cell	FACT(1)		
-cell	FACTDOUBLE(1)		
-cell	FALSE()		
-cell	FDIST(1,1,1)		
-cell	_xlfn.FIELDVALUE(1,1)		
-cell	_xlfn._xlws.FILTER(1,1,1)		
-cell	FIND(1,1)		
-cell	FINDB(1,1)		
-cell	FINV(1,1,1)		
-cell	FISHER(1)		
-cell	FISHERINV(1)		
-cell	FIXED(1)		
-cell	FLOOR(1,1)		
-cell	_xlfn.FLOOR.MATH(1)		
-cell	_xlfn.FLOOR.PRECISE(1,1)		
-cell	FORECAST(1,1,1)		
-cell	_xlfn.FORECAST.ETS(1,1,1)		
-cell	_xlfn.FORECAST.ETS.CONFINT(1,1,1)		
-cell	_xlfn.FORECAST.ETS.SEASONALITY(1,1)		
-cell	_xlfn.FORECAST.ETS.STAT(1,1,1)		
-cell	_xlfn.FORECAST.LINEAR(1,1,1)		
-cell	_xlfn.FORMULATEXT(A2)		
-cell	FREQUENCY(1,1)		
-cell	FTEST(1,1)		
-cell	FV(1,1,1)		
-cell	FVSCHEDULE(1,1)		
-cell	_xlfn.GAMMA(1)		
-cell	_xlfn.GAMMA.DIST(1,1,1,1)		
-cell	_xlfn.GAMMA.INV(1,1,1)		
-cell	GAMMADIST(1,1,1,1)		
-cell	GAMMAINV(1,1,1)		
-cell	GAMMALN(1)		
-cell	_xlfn.GAMMALN.PRECISE(1)		
-cell	_xlfn.GAUSS(1)		
-cell	GCD(1)		
-cell	GEOMEAN(1)		
-cell	GESTEP(1)		
-cell	GETPIVOTDATA(1,1)		
-cell	_xlfn.GROUPBY(1,1,1)		
-cell	GROWTH(1)		
-cell	HARMEAN(1)		
-cell	HEX2BIN(1)		
-cell	HEX2DEC(1)		
-cell	HEX2OCT(1)		
-cell	HLOOKUP(1,1,1)		
-cell	HOUR(1)		
-cell	_xlfn.HSTACK(1)		
-cell	HYPERLINK(1)		
-cell	_xlfn.HYPGEOM.DIST(1,1,1,1,1)		
-cell	HYPGEOMDIST(1,1,1,1)		
-cell	IF(1,1)		
-cell	IFERROR(1,1)		
-cell	_xlfn.IFNA(1,1)		
-cell	_xlfn.IFS(1,1)		
-cell	IMABS(1)		
-cell	IMAGINARY(1)		
-cell	IMARGUMENT(1)		
-cell	IMCONJUGATE(1)		
-cell	IMCOS(1)		
-cell	_xlfn.IMCOSH(1)		
-cell	_xlfn.IMCOT(1)		
-cell	_xlfn.IMCSC(1)		
-cell	_xlfn.IMCSCH(1)		
-cell	IMDIV(1,1)		
-cell	IMEXP(1)		
-cell	IMLN(1)		
-cell	IMLOG10(1)		
-cell	IMLOG2(1)		
-cell	IMPOWER(1,1)		
-cell	IMPRODUCT(1)		
-cell	IMREAL(1)		
-cell	_xlfn.IMSEC(1)		
-cell	_xlfn.IMSECH(1)		
-cell	IMSIN(1)		
-cell	_xlfn.IMSINH(1)		
-cell	IMSQRT(1)		
-cell	IMSUB(1,1)		
-cell	IMSUM(1)		
-cell	_xlfn.IMTAN(1)		
-cell	INDEX(1,1)		
-cell	INDIRECT(1)		
-cell	INFO(1)		
-cell	INT(1)		
-cell	INTERCEPT(1,1)		
-cell	INTRATE(1,1,1,1)		
-cell	IPMT(1,1,1,1)		
-cell	IRR(1)		
-cell	ISBLANK(1)		
-cell	ISERR(1)		
-cell	ISERROR(1)		
-cell	ISEVEN(1)		
-cell	_xlfn.ISFORMULA(A2)		
-cell	ISLOGICAL(1)		
-cell	ISNA(1)		
-cell	ISNONTEXT(1)		
-cell	ISNUMBER(1)		
-cell	ISO.CEILING(1)		
-cell	ISODD(1)		
-cell	_xlfn.ISOMITTED(1)		
-cell	_xlfn.ISOWEEKNUM(1)		
-cell	ISPMT(1,1,1,1)		
-cell	ISREF(1)		
-cell	ISTEXT(1)		
-cell	ISTHAIDIGIT(1)		
-cell	KURT(1)		
-cell	_xlfn.LAMBDA(_xlpm.x,_xlpm.x)		
-cell	LARGE(1,1)		
-cell	LCM(1)		
-cell	LEFT(1)		
-cell	LEFTB(1)		
-cell	LEN(1)		
-cell	LENB(1)		
-cell	_xlfn.LET(_xlpm.x,1,_xlpm.x)		
-cell	LINEST(1)		
-cell	LN(1)		
-cell	LOG(1)		
-cell	LOG10(1)		
-cell	LOGEST(1)		
-cell	LOGINV(1,1,1)		
-cell	_xlfn.LOGNORM.DIST(1,1,1,1)		
-cell	_xlfn.LOGNORM.INV(1,1,1)		
-cell	LOGNORMDIST(1,1,1)		
-cell	LOOKUP(1,1)		
-cell	LOWER(1)		
-cell	_xlfn.MAKEARRAY(1,1,1)		
-cell	_xlfn.MAP(1,1,1)		
-cell	MATCH(1,1)		
-cell	MAX(1)		
-cell	MAXA(1)		
-cell	_xlfn.MAXIFS(A2,A2,A2)		
-cell	MDETERM(1)		
-cell	MDURATION(1,1,1,1,1)		
-cell	MEDIAN(1)		
-cell	MID(1,1,1)		
-cell	MIDB(1,1,1)		
-cell	MIN(1)		
-cell	MINA(1)		
-cell	_xlfn.MINIFS(A2,A2,A2)		
-cell	MINUTE(1)		
-cell	MINVERSE(1)		
-cell	MIRR(1,1,1)		
-cell	MMULT(1,1)		
-cell	MOD(1,1)		
-cell	MODE(1)		
-cell	_xlfn.MODE.MULT(1)		
-cell	_xlfn.MODE.SNGL(1)		
-cell	MONTH(1)		
-cell	MROUND(1,1)		
-cell	MULTINOMIAL(1)		
-cell	_xlfn.MUNIT(1)		
-cell	N(1)		
-cell	NA()		
-cell	_xlfn.NEGBINOM.DIST(1,1,1,1)		
-cell	NEGBINOMDIST(1,1,1)		
-cell	NETWORKDAYS(1,1)		
-cell	NETWORKDAYS.INTL(1,1)		
-cell	NOMINAL(1,1)		
-cell	_xlfn.NORM.DIST(1,1,1,1)		
-cell	_xlfn.NORM.INV(1,1,1)		
-cell	_xlfn.NORM.S.DIST(1,1)		
-cell	_xlfn.NORM.S.INV(1)		
-cell	NORMDIST(1,1,1,1)		
-cell	NORMINV(1,1,1)		
-cell	NORMSDIST(1)		
-cell	NORMSINV(1)		
-cell	NOT(1)		
-cell	NOW()		
-cell	NPER(1,1,1)		
-cell	NPV(1,1)		
-cell	NUMBERSTRING(1,1)		
-cell	_xlfn.NUMBERVALUE(1)		
-cell	OCT2BIN(1)		
-cell	OCT2DEC(1)		
-cell	OCT2HEX(1)		
-cell	ODD(1)		
-cell	ODDFPRICE(1,1,1,1,1,1,1,1)		
-cell	ODDFYIELD(1,1,1,1,1,1,1,1)		
-cell	ODDLPRICE(1,1,1,1,1,1,1)		
-cell	ODDLYIELD(1,1,1,1,1,1,1)		
-cell	OFFSET(A2,A2,A2)		
-cell	OR(1)		
-cell	_xlfn.PDURATION(1,1,1)		
-cell	PEARSON(1,1)		
-cell	PERCENTILE(1,1)		
-cell	_xlfn.PERCENTILE.EXC(1,1)		
-cell	_xlfn.PERCENTILE.INC(1,1)		
-cell	_xlfn.PERCENTOF(1,1)		
-cell	PERCENTRANK(1,1)		
-cell	_xlfn.PERCENTRANK.EXC(1,1)		
-cell	_xlfn.PERCENTRANK.INC(1,1)		
-cell	PERMUT(1,1)		
-cell	_xlfn.PERMUTATIONA(1,1)		
-cell	_xlfn.PHI(1)		
-cell	PHONETIC(A2)		
-cell	PI()		
-cell	_xlfn.PIVOTBY(1,1,1,1)		
-cell	PMT(1,1,1)		
-cell	POISSON(1,1,1)		
-cell	_xlfn.POISSON.DIST(1,1,1)		
-cell	POWER(1,1)		
-cell	PPMT(1,1,1,1)		
-cell	PRICE(1,1,1,1,1,1)		
-cell	PRICEDISC(1,1,1,1)		
-cell	PRICEMAT(1,1,1,1,1)		
-cell	PROB(1,1,1)		
-cell	PRODUCT(1)		
-cell	PROPER(1)		
-cell	PV(1,1,1)		
-cell	QUARTILE(1,1)		
-cell	_xlfn.QUARTILE.EXC(1,1)		
-cell	_xlfn.QUARTILE.INC(1,1)		
-cell	QUOTIENT(1,1)		
-cell	RADIANS(1)		
-cell	RAND()		
-cell	_xlfn.RANDARRAY()		
-cell	RANDBETWEEN(1,1)		
-cell	RANK(A2,A2)		
-cell	_xlfn.RANK.AVG(A2,A2)		
-cell	_xlfn.RANK.EQ(A2,A2)		
-cell	RATE(1,1,1)		
-cell	RECEIVED(1,1,1,1)		
-cell	_xlfn.REDUCE(1,1,1)		
-cell	_xlfn.REGEXEXTRACT(1,1)		
-cell	_xlfn.REGEXREPLACE(1,1,1)		
-cell	_xlfn.REGEXTEST(1,1)		
-cell	REPLACE(1,1,1,1)		
-cell	REPLACEB(1,1,1,1)		
-cell	REPT(1,1)		
-cell	RIGHT(1)		
-cell	RIGHTB(1)		
-cell	ROMAN(1)		
-cell	ROUND(1,1)		
-cell	ROUNDBAHTDOWN(1)		
-cell	ROUNDBAHTUP(1)		
-cell	ROUNDDOWN(1,1)		
-cell	ROUNDUP(1,1)		
-cell	ROW()		
-cell	ROWS(1)		
-cell	_xlfn.RRI(1,1,1)		
-cell	RSQ(1,1)		
-cell	_xlfn.SCAN(1,1,1)		
-cell	SEARCH(1,1)		
-cell	SEARCHB(1,1)		
-cell	_xlfn.SEC(1)		
-cell	_xlfn.SECH(1)		
-cell	SECOND(1)		
-cell	_xlfn.SEQUENCE(1)		
-cell	SERIESSUM(1,1,1,1)		
-cell	_xlfn.SHEET(1)		
-cell	_xlfn.SHEETS(1)		
-cell	SIGN(1)		
-cell	SIN(1)		
-cell	_xlfn.SINGLE(1)		
-cell	SINH(1)		
-cell	SKEW(1)		
-cell	_xlfn.SKEW.P(1)		
-cell	SLN(1,1,1)		
-cell	SLOPE(1,1)		
-cell	SMALL(1,1)		
-cell	_xlfn._xlws.SORT(1)		
-cell	_xlfn.SORTBY(1,1)		
-cell	SQRT(1)		
-cell	SQRTPI(1)		
-cell	STANDARDIZE(1,1,1)		
-cell	STDEV(1)		
-cell	_xlfn.STDEV.P(1)		
-cell	_xlfn.STDEV.S(1)		
-cell	STDEVA(1)		
-cell	STDEVP(1)		
-cell	STDEVPA(1)		
-cell	STEYX(1,1)		
-cell	SUBSTITUTE(1,1,1)		
-cell	SUBTOTAL(A2,A2)		
-cell	SUM(1)		
-cell	SUMIF(A2,A2)		
-cell	SUMIFS(A2,A2,A2)		
-cell	SUMPRODUCT(1)		
-cell	SUMSQ(1)		
-cell	SUMX2MY2(1,1)		
-cell	SUMX2PY2(1,1)		
-cell	SUMXMY2(1,1)		
-cell	_xlfn.SWITCH(1,1,1)		
-cell	SYD(1,1,1,1)		
-cell	T(1)		
-cell	_xlfn.T.DIST(1,1,1)		
-cell	_xlfn.T.DIST.2T(1,1)		
-cell	_xlfn.T.DIST.RT(1,1)		
-cell	_xlfn.T.INV(1,1)		
-cell	_xlfn.T.INV.2T(1,1)		
-cell	_xlfn.T.TEST(1,1,1,1)		
-cell	_xlfn.TAKE(1,1)		
-cell	TAN(1)		
-cell	TANH(1)		
-cell	TBILLEQ(1,1,1)		
-cell	TBILLPRICE(1,1,1)		
-cell	TBILLYIELD(1,1,1)		
-cell	TDIST(1,1,1)		
-cell	TEXT(1,1)		
-cell	_xlfn.TEXTAFTER(1,1)		
-cell	_xlfn.TEXTBEFORE(1,1)		
-cell	_xlfn.TEXTJOIN(1,1,1)		
-cell	_xlfn.TEXTSPLIT(1,1)		
-cell	THAIDAYOFWEEK(1)		
-cell	THAIDIGIT(1)		
-cell	THAIMONTHOFYEAR(1)		
-cell	THAINUMSOUND(1)		
-cell	THAINUMSTRING(1)		
-cell	THAISTRINGLENGTH(1)		
-cell	THAIYEAR(1)		
-cell	TIME(1,1,1)		
-cell	TIMEVALUE(1)		
-cell	TINV(1,1)		
-cell	_xlfn.TOCOL(1)		
-cell	TODAY()		
-cell	_xlfn.TOROW(1)		
-cell	TRANSPOSE(1)		
-cell	TREND(1)		
-cell	TRIM(1)		
-cell	TRIMMEAN(1,1)		
-cell	_xlfn.TRIMRANGE(1)		
-cell	TRUE()		
-cell	TRUNC(1)		
-cell	TTEST(1,1,1,1)		
-cell	TYPE(1)		
-cell	_xlfn.UNICHAR(1)		
-cell	_xlfn.UNICODE(1)		
-cell	_xlfn.UNIQUE(1)		
-cell	UPPER(1)		
-cell	USDOLLAR(1)		
-cell	VALUE(1)		
-cell	_xlfn.VALUETOTEXT(1)		
-cell	VAR(1)		
-cell	_xlfn.VAR.P(1)		
-cell	_xlfn.VAR.S(1)		
-cell	VARA(1)		
-cell	VARP(1)		
-cell	VARPA(1)		
-cell	VDB(1,1,1,1,1)		
-cell	VLOOKUP(1,1,1)		
-cell	_xlfn.VSTACK(1)		
-cell	WEEKDAY(1)		
-cell	WEEKNUM(1)		
-cell	WEIBULL(1,1,1,1)		
-cell	_xlfn.WEIBULL.DIST(1,1,1,1)		
-cell	WORKDAY(1,1)		
-cell	WORKDAY.INTL(1,1)		
-cell	_xlfn.WRAPCOLS(1,1)		
-cell	_xlfn.WRAPROWS(1,1)		
-cell	XIRR(1,1)		
-cell	_xlfn.XLOOKUP(1,1,1)		
-cell	_xlfn.XMATCH(1,1)		
-cell	XNPV(1,1,1)		
-cell	_xlfn.XOR(1)		
-cell	YEAR(1)		
-cell	YEARFRAC(1,1)		
-cell	YIELD(1,1,1,1,1,1)		
-cell	YIELDDISC(1,1,1,1)		
-cell	YIELDMAT(1,1,1,1,1)		
-cell	_xlfn.Z.TEST(1,1)		
-cell	ZTEST(1,1)		
+cell	ABS(1)	i1 FABS.v	=
+cell	ACCRINT(1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 VACCRINT/6.v	X(add-in ACCRINT).r i1 i1 i1 i1 i1 i1 V@/7.v
+cell	ACCRINTM(1,1,1,1)	i1 i1 i1 i1 VACCRINTM/4.v	X(add-in ACCRINTM).r i1 i1 i1 i1 V@/5.v
+cell	ACOS(1)	i1 FACOS.v	=
+cell	ACOSH(1)	i1 FACOSH.v	=
+cell	_xlfn.ACOT(1)	N<_xlfn.ACOT>.r i1 V@/2.v	=
+cell	_xlfn.ACOTH(1)	N<_xlfn.ACOTH>.r i1 V@/2.v	=
+cell	ADDRESS(1,1)	i1 i1 VADDRESS/2.v	=
+cell	_xlfn.AGGREGATE(1,1,1)	N<_xlfn.AGGREGATE>.r i1 i1 i1 V@/4.v	=
+cell	AMORDEGRC(1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 VAMORDEGRC/6.v	X(add-in AMORDEGRC).r i1 i1 i1 i1 i1 i1 V@/7.v
+cell	AMORLINC(1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 VAMORLINC/6.v	X(add-in AMORLINC).r i1 i1 i1 i1 i1 i1 V@/7.v
+cell	AND(1)	i1 VAND/1.v	=
+cell	_xlfn.ARABIC(1)	N<_xlfn.ARABIC>.r i1 V@/2.v	=
+cell	AREAS(A2)	A2.r FAREAS.v	=
+cell	_xlfn.ARRAYTOTEXT(1)	N<_xlfn.ARRAYTOTEXT>.r i1 V@/2.v	=
+cell	ASC(1)	i1 FASC.v	=
+cell	ASIN(1)	i1 FASIN.v	=
+cell	ASINH(1)	i1 FASINH.v	=
+cell	ATAN(1)	i1 FATAN.v	=
+cell	ATAN2(1,1)	i1 i1 FATAN2.v	=
+cell	ATANH(1)	i1 FATANH.v	=
+cell	AVEDEV(1)	i1 VAVEDEV/1.v	=
+cell	AVERAGE(1)	i1 VAVERAGE/1.v	=
+cell	AVERAGEA(1)	i1 VAVERAGEA/1.v	=
+cell	AVERAGEIF(A2,A2)	A2.r A2.v VAVERAGEIF/2.v	N<_xlfn.AVERAGEIF>.r A2.r A2.v V@/3.v
+cell	AVERAGEIFS(A2,A2,A2)	A2.r A2.r A2.v VAVERAGEIFS/3.v	N<_xlfn.AVERAGEIFS>.r A2.r A2.r A2.v V@/4.v
+cell	BAHTTEXT(1)	i1 FBAHTTEXT.v	N<_xlfn.BAHTTEXT>.r i1 V@/2.v
+cell	_xlfn.BASE(1,1)	N<_xlfn.BASE>.r i1 i1 V@/3.v	=
+cell	BESSELI(1,1)	i1 i1 FBESSELI.v	X(add-in BESSELI).r i1 i1 V@/3.v
+cell	BESSELJ(1,1)	i1 i1 FBESSELJ.v	X(add-in BESSELJ).r i1 i1 V@/3.v
+cell	BESSELK(1,1)	i1 i1 FBESSELK.v	X(add-in BESSELK).r i1 i1 V@/3.v
+cell	BESSELY(1,1)	i1 i1 FBESSELY.v	X(add-in BESSELY).r i1 i1 V@/3.v
+cell	_xlfn.BETA.DIST(1,1,1,1)	N<_xlfn.BETA.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	_xlfn.BETA.INV(1,1,1)	N<_xlfn.BETA.INV>.r i1 i1 i1 V@/4.v	=
+cell	BETADIST(1,1,1)	i1 i1 i1 VBETADIST/3.v	=
+cell	BETAINV(1,1,1)	i1 i1 i1 VBETAINV/3.v	=
+cell	BIN2DEC(1)	i1 FBIN2DEC.v	X(add-in BIN2DEC).r i1 V@/2.v
+cell	BIN2HEX(1)	i1 VBIN2HEX/1.v	X(add-in BIN2HEX).r i1 V@/2.v
+cell	BIN2OCT(1)	i1 VBIN2OCT/1.v	X(add-in BIN2OCT).r i1 V@/2.v
+cell	_xlfn.BINOM.DIST(1,1,1,1)	N<_xlfn.BINOM.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	_xlfn.BINOM.DIST.RANGE(1,1,1)	N<_xlfn.BINOM.DIST.RANGE>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.BINOM.INV(1,1,1)	N<_xlfn.BINOM.INV>.r i1 i1 i1 V@/4.v	=
+cell	BINOMDIST(1,1,1,1)	i1 i1 i1 i1 FBINOMDIST.v	=
+cell	_xlfn.BITAND(1,1)	N<_xlfn.BITAND>.r i1 i1 V@/3.v	=
+cell	_xlfn.BITLSHIFT(1,1)	N<_xlfn.BITLSHIFT>.r i1 i1 V@/3.v	=
+cell	_xlfn.BITOR(1,1)	N<_xlfn.BITOR>.r i1 i1 V@/3.v	=
+cell	_xlfn.BITRSHIFT(1,1)	N<_xlfn.BITRSHIFT>.r i1 i1 V@/3.v	=
+cell	_xlfn.BITXOR(1,1)	N<_xlfn.BITXOR>.r i1 i1 V@/3.v	=
+cell	_xlfn.BYCOL(1)	N<_xlfn.BYCOL>.r i1 V@/2.v	=
+cell	_xlfn.BYROW(1)	N<_xlfn.BYROW>.r i1 V@/2.v	=
+cell	CEILING(1,1)	i1 i1 FCEILING.v	=
+cell	_xlfn.CEILING.MATH(1)	N<_xlfn.CEILING.MATH>.r i1 V@/2.v	=
+cell	_xlfn.CEILING.PRECISE(1,1)	N<_xlfn.CEILING.PRECISE>.r i1 i1 V@/3.v	=
+cell	CELL(1)	semi i1 VCELL/1.v	=
+cell	CHAR(1)	i1 FCHAR.v	=
+cell	CHIDIST(1,1)	i1 i1 FCHIDIST.v	=
+cell	CHIINV(1,1)	i1 i1 FCHIINV.v	=
+cell	_xlfn.CHISQ.DIST(1,1,1)	N<_xlfn.CHISQ.DIST>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.CHISQ.DIST.RT(1,1)	N<_xlfn.CHISQ.DIST.RT>.r i1 i1 V@/3.v	=
+cell	_xlfn.CHISQ.INV(1,1)	N<_xlfn.CHISQ.INV>.r i1 i1 V@/3.v	=
+cell	_xlfn.CHISQ.INV.RT(1,1)	N<_xlfn.CHISQ.INV.RT>.r i1 i1 V@/3.v	=
+cell	_xlfn.CHISQ.TEST(1,1)	N<_xlfn.CHISQ.TEST>.r i1 i1 V@/3.v	=
+cell	CHITEST(1,1)	i1 i1 FCHITEST.v	=
+cell	CHOOSE(1,1)	i1 choose(4, 11) i1 goto(3) VCHOOSE/2.v	=
+cell	_xlfn.CHOOSECOLS(1,1)	N<_xlfn.CHOOSECOLS>.r i1 i1 V@/3.v	=
+cell	_xlfn.CHOOSEROWS(1,1)	N<_xlfn.CHOOSEROWS>.r i1 i1 V@/3.v	=
+cell	CLEAN(1)	i1 FCLEAN.v	=
+cell	CODE(1)	i1 FCODE.v	=
+cell	COLUMN()	VCOLUMN/0.v	=
+cell	COLUMNS(1)	i1 FCOLUMNS.v	=
+cell	COMBIN(1,1)	i1 i1 FCOMBIN.v	=
+cell	_xlfn.COMBINA(1,1)	N<_xlfn.COMBINA>.r i1 i1 V@/3.v	=
+cell	COMPLEX(1,1)	i1 i1 VCOMPLEX/2.v	X(add-in COMPLEX).r i1 i1 V@/3.v
+cell	_xlfn.CONCAT(1)	N<_xlfn.CONCAT>.r i1 V@/2.v	=
+cell	CONCATENATE(1)	i1 VCONCATENATE/1.v	=
+cell	CONFIDENCE(1,1,1)	i1 i1 i1 FCONFIDENCE.v	=
+cell	_xlfn.CONFIDENCE.NORM(1,1,1)	N<_xlfn.CONFIDENCE.NORM>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.CONFIDENCE.T(1,1,1)	N<_xlfn.CONFIDENCE.T>.r i1 i1 i1 V@/4.v	=
+cell	CONVERT(1,1,1)	i1 i1 i1 FCONVERT.v	X(add-in CONVERT).r i1 i1 i1 V@/4.v
+cell	CORREL(1,1)	i1 i1 FCORREL.v	=
+cell	COS(1)	i1 FCOS.v	=
+cell	COSH(1)	i1 FCOSH.v	=
+cell	_xlfn.COT(1)	N<_xlfn.COT>.r i1 V@/2.v	=
+cell	_xlfn.COTH(1)	N<_xlfn.COTH>.r i1 V@/2.v	=
+cell	COUNT(1)	i1 VCOUNT/1.v	=
+cell	COUNTA(1)	i1 VCOUNTA/1.v	=
+cell	COUNTBLANK(A2)	A2.r FCOUNTBLANK.v	=
+cell	COUNTIF(A2,A2)	A2.r A2.v FCOUNTIF.v	=
+cell	COUNTIFS(A2,A2)	A2.r A2.v VCOUNTIFS/2.v	N<_xlfn.COUNTIFS>.r A2.r A2.v V@/3.v
+cell	COUPDAYBS(1,1,1)	i1 i1 i1 VCOUPDAYBS/3.v	X(add-in COUPDAYBS).r i1 i1 i1 V@/4.v
+cell	COUPDAYS(1,1,1)	i1 i1 i1 VCOUPDAYS/3.v	X(add-in COUPDAYS).r i1 i1 i1 V@/4.v
+cell	COUPDAYSNC(1,1,1)	i1 i1 i1 VCOUPDAYSNC/3.v	X(add-in COUPDAYSNC).r i1 i1 i1 V@/4.v
+cell	COUPNCD(1,1,1)	i1 i1 i1 VCOUPNCD/3.v	X(add-in COUPNCD).r i1 i1 i1 V@/4.v
+cell	COUPNUM(1,1,1)	i1 i1 i1 VCOUPNUM/3.v	X(add-in COUPNUM).r i1 i1 i1 V@/4.v
+cell	COUPPCD(1,1,1)	i1 i1 i1 VCOUPPCD/3.v	X(add-in COUPPCD).r i1 i1 i1 V@/4.v
+cell	COVAR(1,1)	i1 i1 FCOVAR.v	=
+cell	_xlfn.COVARIANCE.P(1,1)	N<_xlfn.COVARIANCE.P>.r i1 i1 V@/3.v	=
+cell	_xlfn.COVARIANCE.S(1,1)	N<_xlfn.COVARIANCE.S>.r i1 i1 V@/3.v	=
+cell	CRITBINOM(1,1,1)	i1 i1 i1 FCRITBINOM.v	=
+cell	_xlfn.CSC(1)	N<_xlfn.CSC>.r i1 V@/2.v	=
+cell	_xlfn.CSCH(1)	N<_xlfn.CSCH>.r i1 V@/2.v	=
+cell	CUMIPMT(1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 FCUMIPMT.v	X(add-in CUMIPMT).r i1 i1 i1 i1 i1 i1 V@/7.v
+cell	CUMPRINC(1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 FCUMPRINC.v	X(add-in CUMPRINC).r i1 i1 i1 i1 i1 i1 V@/7.v
+cell	DATE(1,1,1)	i1 i1 i1 FDATE.v	=
+cell	DATEDIF(1,1,1)	i1 i1 i1 FDATEDIF.v	=
+cell	DATESTRING(1)	i1 FDATESTRING.v	=
+cell	DATEVALUE(1)	i1 FDATEVALUE.v	=
+cell	DAVERAGE(A2,A2,A2)	A2.r A2.r A2.r FDAVERAGE.v	=
+cell	DAY(1)	i1 FDAY.v	=
+cell	_xlfn.DAYS(1,1)	N<_xlfn.DAYS>.r i1 i1 V@/3.v	=
+cell	DAYS360(1,1)	i1 i1 VDAYS360/2.v	=
+cell	DB(1,1,1,1)	i1 i1 i1 i1 VDB/4.v	=
+cell	DBCS(1)	i1 FDBCS.v	=
+cell	DCOUNT(A2,A2,A2)	A2.r A2.r A2.r FDCOUNT.v	=
+cell	DCOUNTA(A2,A2,A2)	A2.r A2.r A2.r FDCOUNTA.v	=
+cell	DDB(1,1,1,1)	i1 i1 i1 i1 VDDB/4.v	=
+cell	DEC2BIN(1)	i1 VDEC2BIN/1.v	X(add-in DEC2BIN).r i1 V@/2.v
+cell	DEC2HEX(1)	i1 VDEC2HEX/1.v	X(add-in DEC2HEX).r i1 V@/2.v
+cell	DEC2OCT(1)	i1 VDEC2OCT/1.v	X(add-in DEC2OCT).r i1 V@/2.v
+cell	_xlfn.DECIMAL(1,1)	N<_xlfn.DECIMAL>.r i1 i1 V@/3.v	=
+cell	DEGREES(1)	i1 FDEGREES.v	=
+cell	DELTA(1)	i1 VDELTA/1.v	X(add-in DELTA).r i1 V@/2.v
+cell	DEVSQ(1)	i1 VDEVSQ/1.v	=
+cell	DGET(A2,A2,A2)	A2.r A2.r A2.r FDGET.v	=
+cell	DISC(1,1,1,1)	i1 i1 i1 i1 VDISC/4.v	X(add-in DISC).r i1 i1 i1 i1 V@/5.v
+cell	DMAX(A2,A2,A2)	A2.r A2.r A2.r FDMAX.v	=
+cell	DMIN(A2,A2,A2)	A2.r A2.r A2.r FDMIN.v	=
+cell	DOLLAR(1)	i1 VDOLLAR/1.v	=
+cell	DOLLARDE(1,1)	i1 i1 FDOLLARDE.v	X(add-in DOLLARDE).r i1 i1 V@/3.v
+cell	DOLLARFR(1,1)	i1 i1 FDOLLARFR.v	X(add-in DOLLARFR).r i1 i1 V@/3.v
+cell	DPRODUCT(A2,A2,A2)	A2.r A2.r A2.r FDPRODUCT.v	=
+cell	_xlfn.DROP(1,1)	N<_xlfn.DROP>.r i1 i1 V@/3.v	=
+cell	DSTDEV(A2,A2,A2)	A2.r A2.r A2.r FDSTDEV.v	=
+cell	DSTDEVP(A2,A2,A2)	A2.r A2.r A2.r FDSTDEVP.v	=
+cell	DSUM(A2,A2,A2)	A2.r A2.r A2.r FDSUM.v	=
+cell	DURATION(1,1,1,1,1)	i1 i1 i1 i1 i1 VDURATION/5.v	X(add-in DURATION).r i1 i1 i1 i1 i1 V@/6.v
+cell	DVAR(A2,A2,A2)	A2.r A2.r A2.r FDVAR.v	=
+cell	DVARP(A2,A2,A2)	A2.r A2.r A2.r FDVARP.v	=
+cell	ECMA.CEILING(1,1)	N<_xlfn.ECMA.CEILING>.r i1 i1 V@/3.v	=
+cell	EDATE(1,1)	i1 i1 FEDATE.v	X(add-in EDATE).r i1 i1 V@/3.v
+cell	EFFECT(1,1)	i1 i1 FEFFECT.v	X(add-in EFFECT).r i1 i1 V@/3.v
+cell	_xlfn.ENCODEURL(1)	N<_xlfn.ENCODEURL>.r i1 V@/2.v	=
+cell	EOMONTH(1,1)	i1 i1 FEOMONTH.v	X(add-in EOMONTH).r i1 i1 V@/3.v
+cell	ERF(1)	i1 VERF/1.v	X(add-in ERF).r i1 V@/2.v
+cell	_xlfn.ERF.PRECISE(1)	N<_xlfn.ERF.PRECISE>.r i1 V@/2.v	=
+cell	ERFC(1)	i1 FERFC.v	X(add-in ERFC).r i1 V@/2.v
+cell	_xlfn.ERFC.PRECISE(1)	N<_xlfn.ERFC.PRECISE>.r i1 V@/2.v	=
+cell	ERROR.TYPE(1)	i1 FERROR.TYPE.v	=
+cell	EVEN(1)	i1 FEVEN.v	=
+cell	EXACT(1,1)	i1 i1 FEXACT.v	=
+cell	EXP(1)	i1 FEXP.v	=
+cell	_xlfn.EXPAND(1,1)	N<_xlfn.EXPAND>.r i1 i1 V@/3.v	=
+cell	_xlfn.EXPON.DIST(1,1,1)	N<_xlfn.EXPON.DIST>.r i1 i1 i1 V@/4.v	=
+cell	EXPONDIST(1,1,1)	i1 i1 i1 FEXPONDIST.v	=
+cell	_xlfn.F.DIST(1,1,1,1)	N<_xlfn.F.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	_xlfn.F.DIST.RT(1,1,1)	N<_xlfn.F.DIST.RT>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.F.INV(1,1,1)	N<_xlfn.F.INV>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.F.INV.RT(1,1,1)	N<_xlfn.F.INV.RT>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.F.TEST(1,1)	N<_xlfn.F.TEST>.r i1 i1 V@/3.v	=
+cell	FACT(1)	i1 FFACT.v	=
+cell	FACTDOUBLE(1)	i1 FFACTDOUBLE.v	X(add-in FACTDOUBLE).r i1 V@/2.v
+cell	FALSE()	FFALSE.v	=
+cell	FDIST(1,1,1)	i1 i1 i1 FFDIST.v	=
+cell	_xlfn.FIELDVALUE(1,1)	N<_xlfn.FIELDVALUE>.r i1 i1 V@/3.v	=
+cell	_xlfn._xlws.FILTER(1,1,1)	N<_xlfn._xlws.FILTER>.r i1 i1 i1 V@/4.v	=
+cell	FIND(1,1)	i1 i1 VFIND/2.v	=
+cell	FINDB(1,1)	i1 i1 VFINDB/2.v	=
+cell	FINV(1,1,1)	i1 i1 i1 FFINV.v	=
+cell	FISHER(1)	i1 FFISHER.v	=
+cell	FISHERINV(1)	i1 FFISHERINV.v	=
+cell	FIXED(1)	i1 VFIXED/1.v	=
+cell	FLOOR(1,1)	i1 i1 FFLOOR.v	=
+cell	_xlfn.FLOOR.MATH(1)	N<_xlfn.FLOOR.MATH>.r i1 V@/2.v	=
+cell	_xlfn.FLOOR.PRECISE(1,1)	N<_xlfn.FLOOR.PRECISE>.r i1 i1 V@/3.v	=
+cell	FORECAST(1,1,1)	i1 i1 i1 FFORECAST.v	=
+cell	_xlfn.FORECAST.ETS(1,1,1)	N<_xlfn.FORECAST.ETS>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.FORECAST.ETS.CONFINT(1,1,1)	N<_xlfn.FORECAST.ETS.CONFINT>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.FORECAST.ETS.SEASONALITY(1,1)	N<_xlfn.FORECAST.ETS.SEASONALITY>.r i1 i1 V@/3.v	=
+cell	_xlfn.FORECAST.ETS.STAT(1,1,1)	N<_xlfn.FORECAST.ETS.STAT>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.FORECAST.LINEAR(1,1,1)	N<_xlfn.FORECAST.LINEAR>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.FORMULATEXT(A2)	semi N<_xlfn.FORMULATEXT>.r A2.r V@/2.v	=
+cell	FREQUENCY(1,1)	i1 i1 FFREQUENCY.v	=
+cell	FTEST(1,1)	i1 i1 FFTEST.v	=
+cell	FV(1,1,1)	i1 i1 i1 VFV/3.v	=
+cell	FVSCHEDULE(1,1)	i1 i1 FFVSCHEDULE.v	X(add-in FVSCHEDULE).r i1 i1 V@/3.v
+cell	_xlfn.GAMMA(1)	N<_xlfn.GAMMA>.r i1 V@/2.v	=
+cell	_xlfn.GAMMA.DIST(1,1,1,1)	N<_xlfn.GAMMA.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	_xlfn.GAMMA.INV(1,1,1)	N<_xlfn.GAMMA.INV>.r i1 i1 i1 V@/4.v	=
+cell	GAMMADIST(1,1,1,1)	i1 i1 i1 i1 FGAMMADIST.v	=
+cell	GAMMAINV(1,1,1)	i1 i1 i1 FGAMMAINV.v	=
+cell	GAMMALN(1)	i1 FGAMMALN.v	=
+cell	_xlfn.GAMMALN.PRECISE(1)	N<_xlfn.GAMMALN.PRECISE>.r i1 V@/2.v	=
+cell	_xlfn.GAUSS(1)	N<_xlfn.GAUSS>.r i1 V@/2.v	=
+cell	GCD(1)	i1 VGCD/1.v	X(add-in GCD).r i1 V@/2.v
+cell	GEOMEAN(1)	i1 VGEOMEAN/1.v	=
+cell	GESTEP(1)	i1 VGESTEP/1.v	X(add-in GESTEP).r i1 V@/2.v
+cell	GETPIVOTDATA(1,1)	i1 i1 VGETPIVOTDATA/2.v	=
+cell	_xlfn.GROUPBY(1,1,1)	N<_xlfn.GROUPBY>.r i1 i1 i1 V@/4.v	=
+cell	GROWTH(1)	i1 VGROWTH/1.v	=
+cell	HARMEAN(1)	i1 VHARMEAN/1.v	=
+cell	HEX2BIN(1)	i1 VHEX2BIN/1.v	X(add-in HEX2BIN).r i1 V@/2.v
+cell	HEX2DEC(1)	i1 FHEX2DEC.v	X(add-in HEX2DEC).r i1 V@/2.v
+cell	HEX2OCT(1)	i1 VHEX2OCT/1.v	X(add-in HEX2OCT).r i1 V@/2.v
+cell	HLOOKUP(1,1,1)	i1 i1 i1 VHLOOKUP/3.v	=
+cell	HOUR(1)	i1 FHOUR.v	=
+cell	_xlfn.HSTACK(1)	N<_xlfn.HSTACK>.r i1 V@/2.v	=
+cell	HYPERLINK(1)	i1 VHYPERLINK/1.v	=
+cell	_xlfn.HYPGEOM.DIST(1,1,1,1,1)	N<_xlfn.HYPGEOM.DIST>.r i1 i1 i1 i1 i1 V@/6.v	=
+cell	HYPGEOMDIST(1,1,1,1)	i1 i1 i1 i1 FHYPGEOMDIST.v	=
+cell	IF(1,1)	i1 if(7) i1 goto(3) VIF/2.v	=
+cell	IFERROR(1,1)	i1 iferr(3) i1 goto(2) FIFERROR.v	N<_xlfn.IFERROR>.r i1 i1 V@/3.v
+cell	_xlfn.IFNA(1,1)	N<_xlfn.IFNA>.r i1 i1 V@/3.v	=
+cell	_xlfn.IFS(1,1)	N<_xlfn.IFS>.r i1 i1 V@/3.v	=
+cell	IMABS(1)	i1 FIMABS.v	X(add-in IMABS).r i1 V@/2.v
+cell	IMAGINARY(1)	i1 FIMAGINARY.v	X(add-in IMAGINARY).r i1 V@/2.v
+cell	IMARGUMENT(1)	i1 FIMARGUMENT.v	X(add-in IMARGUMENT).r i1 V@/2.v
+cell	IMCONJUGATE(1)	i1 FIMCONJUGATE.v	X(add-in IMCONJUGATE).r i1 V@/2.v
+cell	IMCOS(1)	i1 FIMCOS.v	X(add-in IMCOS).r i1 V@/2.v
+cell	_xlfn.IMCOSH(1)	N<_xlfn.IMCOSH>.r i1 V@/2.v	=
+cell	_xlfn.IMCOT(1)	N<_xlfn.IMCOT>.r i1 V@/2.v	=
+cell	_xlfn.IMCSC(1)	N<_xlfn.IMCSC>.r i1 V@/2.v	=
+cell	_xlfn.IMCSCH(1)	N<_xlfn.IMCSCH>.r i1 V@/2.v	=
+cell	IMDIV(1,1)	i1 i1 FIMDIV.v	X(add-in IMDIV).r i1 i1 V@/3.v
+cell	IMEXP(1)	i1 FIMEXP.v	X(add-in IMEXP).r i1 V@/2.v
+cell	IMLN(1)	i1 FIMLN.v	X(add-in IMLN).r i1 V@/2.v
+cell	IMLOG10(1)	i1 FIMLOG10.v	X(add-in IMLOG10).r i1 V@/2.v
+cell	IMLOG2(1)	i1 FIMLOG2.v	X(add-in IMLOG2).r i1 V@/2.v
+cell	IMPOWER(1,1)	i1 i1 FIMPOWER.v	X(add-in IMPOWER).r i1 i1 V@/3.v
+cell	IMPRODUCT(1)	i1 VIMPRODUCT/1.v	X(add-in IMPRODUCT).r i1 V@/2.v
+cell	IMREAL(1)	i1 FIMREAL.v	X(add-in IMREAL).r i1 V@/2.v
+cell	_xlfn.IMSEC(1)	N<_xlfn.IMSEC>.r i1 V@/2.v	=
+cell	_xlfn.IMSECH(1)	N<_xlfn.IMSECH>.r i1 V@/2.v	=
+cell	IMSIN(1)	i1 FIMSIN.v	X(add-in IMSIN).r i1 V@/2.v
+cell	_xlfn.IMSINH(1)	N<_xlfn.IMSINH>.r i1 V@/2.v	=
+cell	IMSQRT(1)	i1 FIMSQRT.v	X(add-in IMSQRT).r i1 V@/2.v
+cell	IMSUB(1,1)	i1 i1 FIMSUB.v	X(add-in IMSUB).r i1 i1 V@/3.v
+cell	IMSUM(1)	i1 VIMSUM/1.v	X(add-in IMSUM).r i1 V@/2.v
+cell	_xlfn.IMTAN(1)	N<_xlfn.IMTAN>.r i1 V@/2.v	=
+cell	INDEX(1,1)	i1 i1 VINDEX/2.v	=
+cell	INDIRECT(1)	semi i1 VINDIRECT/1.v	=
+cell	INFO(1)	semi i1 FINFO.v	=
+cell	INT(1)	i1 FINT.v	=
+cell	INTERCEPT(1,1)	i1 i1 FINTERCEPT.v	=
+cell	INTRATE(1,1,1,1)	i1 i1 i1 i1 VINTRATE/4.v	X(add-in INTRATE).r i1 i1 i1 i1 V@/5.v
+cell	IPMT(1,1,1,1)	i1 i1 i1 i1 VIPMT/4.v	=
+cell	IRR(1)	i1 VIRR/1.v	=
+cell	ISBLANK(1)	i1 FISBLANK.v	=
+cell	ISERR(1)	i1 FISERR.v	=
+cell	ISERROR(1)	i1 FISERROR.v	=
+cell	ISEVEN(1)	i1 FISEVEN.v	X(add-in ISEVEN).r i1 V@/2.v
+cell	_xlfn.ISFORMULA(A2)	N<_xlfn.ISFORMULA>.r A2.r V@/2.v	=
+cell	ISLOGICAL(1)	i1 FISLOGICAL.v	=
+cell	ISNA(1)	i1 FISNA.v	=
+cell	ISNONTEXT(1)	i1 FISNONTEXT.v	=
+cell	ISNUMBER(1)	i1 FISNUMBER.v	=
+cell	ISO.CEILING(1)	N<_xlfn.ISO.CEILING>.r i1 V@/2.v	=
+cell	ISODD(1)	i1 FISODD.v	X(add-in ISODD).r i1 V@/2.v
+cell	_xlfn.ISOMITTED(1)	N<_xlfn.ISOMITTED>.r i1 V@/2.v	=
+cell	_xlfn.ISOWEEKNUM(1)	N<_xlfn.ISOWEEKNUM>.r i1 V@/2.v	=
+cell	ISPMT(1,1,1,1)	i1 i1 i1 i1 FISPMT.v	=
+cell	ISREF(1)	i1 FISREF.v	=
+cell	ISTEXT(1)	i1 FISTEXT.v	=
+cell	ISTHAIDIGIT(1)	i1 FISTHAIDIGIT.v	N<_xlfn.ISTHAIDIGIT>.r i1 V@/2.v
+cell	KURT(1)	i1 VKURT/1.v	=
+cell	_xlfn.LAMBDA(_xlpm.x,_xlpm.x)	N<_xlfn.LAMBDA>.r N<_xlpm.x>.r N<_xlpm.x>.r V@/3.v	err0f
+cell	LARGE(1,1)	i1 i1 FLARGE.v	=
+cell	LCM(1)	i1 VLCM/1.v	X(add-in LCM).r i1 V@/2.v
+cell	LEFT(1)	i1 VLEFT/1.v	=
+cell	LEFTB(1)	i1 VLEFTB/1.v	=
+cell	LEN(1)	i1 FLEN.v	=
+cell	LENB(1)	i1 FLENB.v	=
+cell	_xlfn.LET(_xlpm.x,1,_xlpm.x)	N<_xlfn.LET>.r N<_xlpm.x>.r i1 N<_xlpm.x>.r V@/4.v	err0f
+cell	LINEST(1)	i1 VLINEST/1.v	=
+cell	LN(1)	i1 FLN.v	=
+cell	LOG(1)	i1 VLOG/1.v	=
+cell	LOG10(1)	i1 FLOG10.v	=
+cell	LOGEST(1)	i1 VLOGEST/1.v	=
+cell	LOGINV(1,1,1)	i1 i1 i1 FLOGINV.v	=
+cell	_xlfn.LOGNORM.DIST(1,1,1,1)	N<_xlfn.LOGNORM.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	_xlfn.LOGNORM.INV(1,1,1)	N<_xlfn.LOGNORM.INV>.r i1 i1 i1 V@/4.v	=
+cell	LOGNORMDIST(1,1,1)	i1 i1 i1 FLOGNORMDIST.v	=
+cell	LOOKUP(1,1)	i1 i1 VLOOKUP/2.v	=
+cell	LOWER(1)	i1 FLOWER.v	=
+cell	_xlfn.MAKEARRAY(1,1,1)	N<_xlfn.MAKEARRAY>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.MAP(1,1,1)	N<_xlfn.MAP>.r i1 i1 i1 V@/4.v	=
+cell	MATCH(1,1)	i1 i1 VMATCH/2.v	=
+cell	MAX(1)	i1 VMAX/1.v	=
+cell	MAXA(1)	i1 VMAXA/1.v	=
+cell	_xlfn.MAXIFS(A2,A2,A2)	N<_xlfn.MAXIFS>.r A2.r A2.r A2.v V@/4.v	=
+cell	MDETERM(1)	i1 FMDETERM.v	=
+cell	MDURATION(1,1,1,1,1)	i1 i1 i1 i1 i1 VMDURATION/5.v	X(add-in MDURATION).r i1 i1 i1 i1 i1 V@/6.v
+cell	MEDIAN(1)	i1 VMEDIAN/1.v	=
+cell	MID(1,1,1)	i1 i1 i1 FMID.v	=
+cell	MIDB(1,1,1)	i1 i1 i1 FMIDB.v	=
+cell	MIN(1)	i1 VMIN/1.v	=
+cell	MINA(1)	i1 VMINA/1.v	=
+cell	_xlfn.MINIFS(A2,A2,A2)	N<_xlfn.MINIFS>.r A2.r A2.r A2.v V@/4.v	=
+cell	MINUTE(1)	i1 FMINUTE.v	=
+cell	MINVERSE(1)	i1 FMINVERSE.v	=
+cell	MIRR(1,1,1)	i1 i1 i1 FMIRR.v	=
+cell	MMULT(1,1)	i1 i1 FMMULT.v	=
+cell	MOD(1,1)	i1 i1 FMOD.v	=
+cell	MODE(1)	i1 VMODE/1.v	=
+cell	_xlfn.MODE.MULT(1)	N<_xlfn.MODE.MULT>.r i1 V@/2.v	=
+cell	_xlfn.MODE.SNGL(1)	N<_xlfn.MODE.SNGL>.r i1 V@/2.v	=
+cell	MONTH(1)	i1 FMONTH.v	=
+cell	MROUND(1,1)	i1 i1 FMROUND.v	X(add-in MROUND).r i1 i1 V@/3.v
+cell	MULTINOMIAL(1)	i1 VMULTINOMIAL/1.v	X(add-in MULTINOMIAL).r i1 V@/2.v
+cell	_xlfn.MUNIT(1)	N<_xlfn.MUNIT>.r i1 V@/2.v	=
+cell	N(1)	i1 FN.v	=
+cell	NA()	FNA.v	=
+cell	_xlfn.NEGBINOM.DIST(1,1,1,1)	N<_xlfn.NEGBINOM.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	NEGBINOMDIST(1,1,1)	i1 i1 i1 FNEGBINOMDIST.v	=
+cell	NETWORKDAYS(1,1)	i1 i1 VNETWORKDAYS/2.v	X(add-in NETWORKDAYS).r i1 i1 V@/3.v
+cell	NETWORKDAYS.INTL(1,1)	N<_xlfn.NETWORKDAYS.INTL>.r i1 i1 V@/3.v	=
+cell	NOMINAL(1,1)	i1 i1 FNOMINAL.v	X(add-in NOMINAL).r i1 i1 V@/3.v
+cell	_xlfn.NORM.DIST(1,1,1,1)	N<_xlfn.NORM.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	_xlfn.NORM.INV(1,1,1)	N<_xlfn.NORM.INV>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.NORM.S.DIST(1,1)	N<_xlfn.NORM.S.DIST>.r i1 i1 V@/3.v	=
+cell	_xlfn.NORM.S.INV(1)	N<_xlfn.NORM.S.INV>.r i1 V@/2.v	=
+cell	NORMDIST(1,1,1,1)	i1 i1 i1 i1 FNORMDIST.v	=
+cell	NORMINV(1,1,1)	i1 i1 i1 FNORMINV.v	=
+cell	NORMSDIST(1)	i1 FNORMSDIST.v	=
+cell	NORMSINV(1)	i1 FNORMSINV.v	=
+cell	NOT(1)	i1 FNOT.v	=
+cell	NOW()	semi FNOW.v	=
+cell	NPER(1,1,1)	i1 i1 i1 VNPER/3.v	=
+cell	NPV(1,1)	i1 i1 VNPV/2.v	=
+cell	NUMBERSTRING(1,1)	i1 i1 FNUMBERSTRING.v	=
+cell	_xlfn.NUMBERVALUE(1)	N<_xlfn.NUMBERVALUE>.r i1 V@/2.v	=
+cell	OCT2BIN(1)	i1 VOCT2BIN/1.v	X(add-in OCT2BIN).r i1 V@/2.v
+cell	OCT2DEC(1)	i1 FOCT2DEC.v	X(add-in OCT2DEC).r i1 V@/2.v
+cell	OCT2HEX(1)	i1 VOCT2HEX/1.v	X(add-in OCT2HEX).r i1 V@/2.v
+cell	ODD(1)	i1 FODD.v	=
+cell	ODDFPRICE(1,1,1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 i1 i1 VODDFPRICE/8.v	X(add-in ODDFPRICE).r i1 i1 i1 i1 i1 i1 i1 i1 V@/9.v
+cell	ODDFYIELD(1,1,1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 i1 i1 VODDFYIELD/8.v	X(add-in ODDFYIELD).r i1 i1 i1 i1 i1 i1 i1 i1 V@/9.v
+cell	ODDLPRICE(1,1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 i1 VODDLPRICE/7.v	X(add-in ODDLPRICE).r i1 i1 i1 i1 i1 i1 i1 V@/8.v
+cell	ODDLYIELD(1,1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 i1 VODDLYIELD/7.v	X(add-in ODDLYIELD).r i1 i1 i1 i1 i1 i1 i1 V@/8.v
+cell	OFFSET(A2,A2,A2)	semi A2.r A2.v A2.v VOFFSET/3.v	=
+cell	OR(1)	i1 VOR/1.v	=
+cell	_xlfn.PDURATION(1,1,1)	N<_xlfn.PDURATION>.r i1 i1 i1 V@/4.v	=
+cell	PEARSON(1,1)	i1 i1 FPEARSON.v	=
+cell	PERCENTILE(1,1)	i1 i1 FPERCENTILE.v	=
+cell	_xlfn.PERCENTILE.EXC(1,1)	N<_xlfn.PERCENTILE.EXC>.r i1 i1 V@/3.v	=
+cell	_xlfn.PERCENTILE.INC(1,1)	N<_xlfn.PERCENTILE.INC>.r i1 i1 V@/3.v	=
+cell	_xlfn.PERCENTOF(1,1)	N<_xlfn.PERCENTOF>.r i1 i1 V@/3.v	=
+cell	PERCENTRANK(1,1)	i1 i1 VPERCENTRANK/2.v	=
+cell	_xlfn.PERCENTRANK.EXC(1,1)	N<_xlfn.PERCENTRANK.EXC>.r i1 i1 V@/3.v	=
+cell	_xlfn.PERCENTRANK.INC(1,1)	N<_xlfn.PERCENTRANK.INC>.r i1 i1 V@/3.v	=
+cell	PERMUT(1,1)	i1 i1 FPERMUT.v	=
+cell	_xlfn.PERMUTATIONA(1,1)	N<_xlfn.PERMUTATIONA>.r i1 i1 V@/3.v	=
+cell	_xlfn.PHI(1)	N<_xlfn.PHI>.r i1 V@/2.v	=
+cell	PHONETIC(A2)	A2.r FPHONETIC.v	=
+cell	PI()	FPI.v	=
+cell	_xlfn.PIVOTBY(1,1,1,1)	N<_xlfn.PIVOTBY>.r i1 i1 i1 i1 V@/5.v	=
+cell	PMT(1,1,1)	i1 i1 i1 VPMT/3.v	=
+cell	POISSON(1,1,1)	i1 i1 i1 FPOISSON.v	=
+cell	_xlfn.POISSON.DIST(1,1,1)	N<_xlfn.POISSON.DIST>.r i1 i1 i1 V@/4.v	=
+cell	POWER(1,1)	i1 i1 FPOWER.v	=
+cell	PPMT(1,1,1,1)	i1 i1 i1 i1 VPPMT/4.v	=
+cell	PRICE(1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 VPRICE/6.v	X(add-in PRICE).r i1 i1 i1 i1 i1 i1 V@/7.v
+cell	PRICEDISC(1,1,1,1)	i1 i1 i1 i1 VPRICEDISC/4.v	X(add-in PRICEDISC).r i1 i1 i1 i1 V@/5.v
+cell	PRICEMAT(1,1,1,1,1)	i1 i1 i1 i1 i1 VPRICEMAT/5.v	X(add-in PRICEMAT).r i1 i1 i1 i1 i1 V@/6.v
+cell	PROB(1,1,1)	i1 i1 i1 VPROB/3.v	=
+cell	PRODUCT(1)	i1 VPRODUCT/1.v	=
+cell	PROPER(1)	i1 FPROPER.v	=
+cell	PV(1,1,1)	i1 i1 i1 VPV/3.v	=
+cell	QUARTILE(1,1)	i1 i1 FQUARTILE.v	=
+cell	_xlfn.QUARTILE.EXC(1,1)	N<_xlfn.QUARTILE.EXC>.r i1 i1 V@/3.v	=
+cell	_xlfn.QUARTILE.INC(1,1)	N<_xlfn.QUARTILE.INC>.r i1 i1 V@/3.v	=
+cell	QUOTIENT(1,1)	i1 i1 FQUOTIENT.v	X(add-in QUOTIENT).r i1 i1 V@/3.v
+cell	RADIANS(1)	i1 FRADIANS.v	=
+cell	RAND()	semi FRAND.v	=
+cell	_xlfn.RANDARRAY()	semi N<_xlfn.RANDARRAY>.r V@/1.v	=
+cell	RANDBETWEEN(1,1)	semi i1 i1 FRANDBETWEEN.v	semi X(add-in RANDBETWEEN).r i1 i1 V@/3.v
+cell	RANK(A2,A2)	A2.v A2.r VRANK/2.v	=
+cell	_xlfn.RANK.AVG(A2,A2)	N<_xlfn.RANK.AVG>.r A2.v A2.r V@/3.v	=
+cell	_xlfn.RANK.EQ(A2,A2)	N<_xlfn.RANK.EQ>.r A2.v A2.r V@/3.v	=
+cell	RATE(1,1,1)	i1 i1 i1 VRATE/3.v	=
+cell	RECEIVED(1,1,1,1)	i1 i1 i1 i1 VRECEIVED/4.v	X(add-in RECEIVED).r i1 i1 i1 i1 V@/5.v
+cell	_xlfn.REDUCE(1,1,1)	N<_xlfn.REDUCE>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.REGEXEXTRACT(1,1)	N<_xlfn.REGEXEXTRACT>.r i1 i1 V@/3.v	=
+cell	_xlfn.REGEXREPLACE(1,1,1)	N<_xlfn.REGEXREPLACE>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.REGEXTEST(1,1)	N<_xlfn.REGEXTEST>.r i1 i1 V@/3.v	=
+cell	REPLACE(1,1,1,1)	i1 i1 i1 i1 FREPLACE.v	=
+cell	REPLACEB(1,1,1,1)	i1 i1 i1 i1 FREPLACEB.v	=
+cell	REPT(1,1)	i1 i1 FREPT.v	=
+cell	RIGHT(1)	i1 VRIGHT/1.v	=
+cell	RIGHTB(1)	i1 VRIGHTB/1.v	=
+cell	ROMAN(1)	i1 VROMAN/1.v	=
+cell	ROUND(1,1)	i1 i1 FROUND.v	=
+cell	ROUNDBAHTDOWN(1)	i1 FROUNDBAHTDOWN.v	N<_xlfn.ROUNDBAHTDOWN>.r i1 V@/2.v
+cell	ROUNDBAHTUP(1)	i1 FROUNDBAHTUP.v	N<_xlfn.ROUNDBAHTUP>.r i1 V@/2.v
+cell	ROUNDDOWN(1,1)	i1 i1 FROUNDDOWN.v	=
+cell	ROUNDUP(1,1)	i1 i1 FROUNDUP.v	=
+cell	ROW()	VROW/0.v	=
+cell	ROWS(1)	i1 FROWS.v	=
+cell	_xlfn.RRI(1,1,1)	N<_xlfn.RRI>.r i1 i1 i1 V@/4.v	=
+cell	RSQ(1,1)	i1 i1 FRSQ.v	=
+cell	_xlfn.SCAN(1,1,1)	N<_xlfn.SCAN>.r i1 i1 i1 V@/4.v	=
+cell	SEARCH(1,1)	i1 i1 VSEARCH/2.v	=
+cell	SEARCHB(1,1)	i1 i1 VSEARCHB/2.v	=
+cell	_xlfn.SEC(1)	N<_xlfn.SEC>.r i1 V@/2.v	=
+cell	_xlfn.SECH(1)	N<_xlfn.SECH>.r i1 V@/2.v	=
+cell	SECOND(1)	i1 FSECOND.v	=
+cell	_xlfn.SEQUENCE(1)	N<_xlfn.SEQUENCE>.r i1 V@/2.v	=
+cell	SERIESSUM(1,1,1,1)	i1 i1 i1 i1 FSERIESSUM.v	X(add-in SERIESSUM).r i1 i1 i1 i1 V@/5.v
+cell	_xlfn.SHEET(1)	semi N<_xlfn.SHEET>.r i1 V@/2.v	=
+cell	_xlfn.SHEETS(1)	semi N<_xlfn.SHEETS>.r i1 V@/2.v	=
+cell	SIGN(1)	i1 FSIGN.v	=
+cell	SIN(1)	i1 FSIN.v	=
+cell	_xlfn.SINGLE(1)	N<_xlfn.SINGLE>.r i1 V@/2.v	=
+cell	SINH(1)	i1 FSINH.v	=
+cell	SKEW(1)	i1 VSKEW/1.v	=
+cell	_xlfn.SKEW.P(1)	N<_xlfn.SKEW.P>.r i1 V@/2.v	=
+cell	SLN(1,1,1)	i1 i1 i1 FSLN.v	=
+cell	SLOPE(1,1)	i1 i1 FSLOPE.v	=
+cell	SMALL(1,1)	i1 i1 FSMALL.v	=
+cell	_xlfn._xlws.SORT(1)	N<_xlfn._xlws.SORT>.r i1 V@/2.v	=
+cell	_xlfn.SORTBY(1,1)	N<_xlfn.SORTBY>.r i1 i1 V@/3.v	=
+cell	SQRT(1)	i1 FSQRT.v	=
+cell	SQRTPI(1)	i1 FSQRTPI.v	X(add-in SQRTPI).r i1 V@/2.v
+cell	STANDARDIZE(1,1,1)	i1 i1 i1 FSTANDARDIZE.v	=
+cell	STDEV(1)	i1 VSTDEV/1.v	=
+cell	_xlfn.STDEV.P(1)	N<_xlfn.STDEV.P>.r i1 V@/2.v	=
+cell	_xlfn.STDEV.S(1)	N<_xlfn.STDEV.S>.r i1 V@/2.v	=
+cell	STDEVA(1)	i1 VSTDEVA/1.v	=
+cell	STDEVP(1)	i1 VSTDEVP/1.v	=
+cell	STDEVPA(1)	i1 VSTDEVPA/1.v	=
+cell	STEYX(1,1)	i1 i1 FSTEYX.v	=
+cell	SUBSTITUTE(1,1,1)	i1 i1 i1 VSUBSTITUTE/3.v	=
+cell	SUBTOTAL(A2,A2)	A2.v A2.r VSUBTOTAL/2.v	=
+cell	SUM(1)	i1 sum	=
+cell	SUMIF(A2,A2)	A2.r A2.v VSUMIF/2.v	=
+cell	SUMIFS(A2,A2,A2)	A2.r A2.r A2.v VSUMIFS/3.v	N<_xlfn.SUMIFS>.r A2.r A2.r A2.v V@/4.v
+cell	SUMPRODUCT(1)	i1 VSUMPRODUCT/1.v	=
+cell	SUMSQ(1)	i1 VSUMSQ/1.v	=
+cell	SUMX2MY2(1,1)	i1 i1 FSUMX2MY2.v	=
+cell	SUMX2PY2(1,1)	i1 i1 FSUMX2PY2.v	=
+cell	SUMXMY2(1,1)	i1 i1 FSUMXMY2.v	=
+cell	_xlfn.SWITCH(1,1,1)	N<_xlfn.SWITCH>.r i1 i1 i1 V@/4.v	=
+cell	SYD(1,1,1,1)	i1 i1 i1 i1 FSYD.v	=
+cell	T(1)	i1 FT.v	=
+cell	_xlfn.T.DIST(1,1,1)	N<_xlfn.T.DIST>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.T.DIST.2T(1,1)	N<_xlfn.T.DIST.2T>.r i1 i1 V@/3.v	=
+cell	_xlfn.T.DIST.RT(1,1)	N<_xlfn.T.DIST.RT>.r i1 i1 V@/3.v	=
+cell	_xlfn.T.INV(1,1)	N<_xlfn.T.INV>.r i1 i1 V@/3.v	=
+cell	_xlfn.T.INV.2T(1,1)	N<_xlfn.T.INV.2T>.r i1 i1 V@/3.v	=
+cell	_xlfn.T.TEST(1,1,1,1)	N<_xlfn.T.TEST>.r i1 i1 i1 i1 V@/5.v	=
+cell	_xlfn.TAKE(1,1)	N<_xlfn.TAKE>.r i1 i1 V@/3.v	=
+cell	TAN(1)	i1 FTAN.v	=
+cell	TANH(1)	i1 FTANH.v	=
+cell	TBILLEQ(1,1,1)	i1 i1 i1 FTBILLEQ.v	X(add-in TBILLEQ).r i1 i1 i1 V@/4.v
+cell	TBILLPRICE(1,1,1)	i1 i1 i1 FTBILLPRICE.v	X(add-in TBILLPRICE).r i1 i1 i1 V@/4.v
+cell	TBILLYIELD(1,1,1)	i1 i1 i1 FTBILLYIELD.v	X(add-in TBILLYIELD).r i1 i1 i1 V@/4.v
+cell	TDIST(1,1,1)	i1 i1 i1 FTDIST.v	=
+cell	TEXT(1,1)	i1 i1 FTEXT.v	=
+cell	_xlfn.TEXTAFTER(1,1)	N<_xlfn.TEXTAFTER>.r i1 i1 V@/3.v	=
+cell	_xlfn.TEXTBEFORE(1,1)	N<_xlfn.TEXTBEFORE>.r i1 i1 V@/3.v	=
+cell	_xlfn.TEXTJOIN(1,1,1)	N<_xlfn.TEXTJOIN>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.TEXTSPLIT(1,1)	N<_xlfn.TEXTSPLIT>.r i1 i1 V@/3.v	=
+cell	THAIDAYOFWEEK(1)	i1 FTHAIDAYOFWEEK.v	N<_xlfn.THAIDAYOFWEEK>.r i1 V@/2.v
+cell	THAIDIGIT(1)	i1 FTHAIDIGIT.v	N<_xlfn.THAIDIGIT>.r i1 V@/2.v
+cell	THAIMONTHOFYEAR(1)	i1 FTHAIMONTHOFYEAR.v	N<_xlfn.THAIMONTHOFYEAR>.r i1 V@/2.v
+cell	THAINUMSOUND(1)	i1 FTHAINUMSOUND.v	N<_xlfn.THAINUMSOUND>.r i1 V@/2.v
+cell	THAINUMSTRING(1)	i1 FTHAINUMSTRING.v	N<_xlfn.THAINUMSTRING>.r i1 V@/2.v
+cell	THAISTRINGLENGTH(1)	i1 FTHAISTRINGLENGTH.v	N<_xlfn.THAISTRINGLENGTH>.r i1 V@/2.v
+cell	THAIYEAR(1)	i1 FTHAIYEAR.v	N<_xlfn.THAIYEAR>.r i1 V@/2.v
+cell	TIME(1,1,1)	i1 i1 i1 FTIME.v	=
+cell	TIMEVALUE(1)	i1 FTIMEVALUE.v	=
+cell	TINV(1,1)	i1 i1 FTINV.v	=
+cell	_xlfn.TOCOL(1)	N<_xlfn.TOCOL>.r i1 V@/2.v	=
+cell	TODAY()	semi FTODAY.v	=
+cell	_xlfn.TOROW(1)	N<_xlfn.TOROW>.r i1 V@/2.v	=
+cell	TRANSPOSE(1)	i1 FTRANSPOSE.v	=
+cell	TREND(1)	i1 VTREND/1.v	=
+cell	TRIM(1)	i1 FTRIM.v	=
+cell	TRIMMEAN(1,1)	i1 i1 FTRIMMEAN.v	=
+cell	_xlfn.TRIMRANGE(1)	N<_xlfn.TRIMRANGE>.r i1 V@/2.v	=
+cell	TRUE()	FTRUE.v	=
+cell	TRUNC(1)	i1 VTRUNC/1.v	=
+cell	TTEST(1,1,1,1)	i1 i1 i1 i1 FTTEST.v	=
+cell	TYPE(1)	i1 FTYPE.v	=
+cell	_xlfn.UNICHAR(1)	N<_xlfn.UNICHAR>.r i1 V@/2.v	=
+cell	_xlfn.UNICODE(1)	N<_xlfn.UNICODE>.r i1 V@/2.v	=
+cell	_xlfn.UNIQUE(1)	N<_xlfn.UNIQUE>.r i1 V@/2.v	=
+cell	UPPER(1)	i1 FUPPER.v	=
+cell	USDOLLAR(1)	i1 VUSDOLLAR/1.v	=
+cell	VALUE(1)	i1 FVALUE.v	=
+cell	_xlfn.VALUETOTEXT(1)	N<_xlfn.VALUETOTEXT>.r i1 V@/2.v	=
+cell	VAR(1)	i1 VVAR/1.v	=
+cell	_xlfn.VAR.P(1)	N<_xlfn.VAR.P>.r i1 V@/2.v	=
+cell	_xlfn.VAR.S(1)	N<_xlfn.VAR.S>.r i1 V@/2.v	=
+cell	VARA(1)	i1 VVARA/1.v	=
+cell	VARP(1)	i1 VVARP/1.v	=
+cell	VARPA(1)	i1 VVARPA/1.v	=
+cell	VDB(1,1,1,1,1)	i1 i1 i1 i1 i1 VVDB/5.v	=
+cell	VLOOKUP(1,1,1)	i1 i1 i1 VVLOOKUP/3.v	=
+cell	_xlfn.VSTACK(1)	N<_xlfn.VSTACK>.r i1 V@/2.v	=
+cell	WEEKDAY(1)	i1 VWEEKDAY/1.v	=
+cell	WEEKNUM(1)	i1 VWEEKNUM/1.v	X(add-in WEEKNUM).r i1 V@/2.v
+cell	WEIBULL(1,1,1,1)	i1 i1 i1 i1 FWEIBULL.v	=
+cell	_xlfn.WEIBULL.DIST(1,1,1,1)	N<_xlfn.WEIBULL.DIST>.r i1 i1 i1 i1 V@/5.v	=
+cell	WORKDAY(1,1)	i1 i1 VWORKDAY/2.v	X(add-in WORKDAY).r i1 i1 V@/3.v
+cell	WORKDAY.INTL(1,1)	N<_xlfn.WORKDAY.INTL>.r i1 i1 V@/3.v	=
+cell	_xlfn.WRAPCOLS(1,1)	N<_xlfn.WRAPCOLS>.r i1 i1 V@/3.v	=
+cell	_xlfn.WRAPROWS(1,1)	N<_xlfn.WRAPROWS>.r i1 i1 V@/3.v	=
+cell	XIRR(1,1)	i1 i1 VXIRR/2.v	X(add-in XIRR).r i1 i1 V@/3.v
+cell	_xlfn.XLOOKUP(1,1,1)	N<_xlfn.XLOOKUP>.r i1 i1 i1 V@/4.v	=
+cell	_xlfn.XMATCH(1,1)	N<_xlfn.XMATCH>.r i1 i1 V@/3.v	=
+cell	XNPV(1,1,1)	i1 i1 i1 FXNPV.v	X(add-in XNPV).r i1 i1 i1 V@/4.v
+cell	_xlfn.XOR(1)	N<_xlfn.XOR>.r i1 V@/2.v	=
+cell	YEAR(1)	i1 FYEAR.v	=
+cell	YEARFRAC(1,1)	i1 i1 VYEARFRAC/2.v	X(add-in YEARFRAC).r i1 i1 V@/3.v
+cell	YIELD(1,1,1,1,1,1)	i1 i1 i1 i1 i1 i1 VYIELD/6.v	X(add-in YIELD).r i1 i1 i1 i1 i1 i1 V@/7.v
+cell	YIELDDISC(1,1,1,1)	i1 i1 i1 i1 VYIELDDISC/4.v	X(add-in YIELDDISC).r i1 i1 i1 i1 V@/5.v
+cell	YIELDMAT(1,1,1,1,1)	i1 i1 i1 i1 i1 VYIELDMAT/5.v	X(add-in YIELDMAT).r i1 i1 i1 i1 i1 V@/6.v
+cell	_xlfn.Z.TEST(1,1)	N<_xlfn.Z.TEST>.r i1 i1 V@/3.v	=
+cell	ZTEST(1,1)	i1 i1 VZTEST/2.v	=

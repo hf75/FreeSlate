@@ -9,7 +9,10 @@ static class PivotFormula
     /// The formula with each item it names put as another text: an item stands behind its field's name in brackets, or
     /// alone; names of other characters stand between apostrophes. Null where the function given knows an item not.
     /// </summary>
-    public static string? Items(string formula, Func<string?, string, string?> item)
+    public static string? Items(string formula, Func<string?, string, string?> item) => Items(formula, (field, name, _) => item(field, name));
+
+    /// <summary>The same, where the function gets to know as well whether an item is given by its place or its distance: a number without apostrophes, Region[1] and Region[-1].</summary>
+    public static string? Items(string formula, Func<string?, string, bool, string?> item)
     {
         var text = new StringBuilder(formula.Length + 16);
         var i = 0;
@@ -29,8 +32,10 @@ static class PivotFormula
                 if (i < formula.Length && formula[i] == '[')
                 {
                     i++;
+                    var quoted = i < formula.Length && formula[i] == '\'';
                     var inner = Name(formula, ref i, bracket: true);
-                    if (i >= formula.Length || formula[i] != ']' || item(name, inner) is not { } found)
+                    var placed = !quoted && inner.TrimStart('+', '-') is { Length: > 0 and < 7 } digits && inner.Length - digits.Length < 2 && digits.All(char.IsAsciiDigit);
+                    if (i >= formula.Length || formula[i] != ']' || item(name, inner, placed) is not { } found)
                         return null;
                     i++;
                     text.Append(found);
@@ -41,10 +46,16 @@ static class PivotFormula
                     next++;
                 if (c != '\'' && (next < formula.Length && formula[next] == '(' || name.Equals("TRUE", StringComparison.OrdinalIgnoreCase) || name.Equals("FALSE", StringComparison.OrdinalIgnoreCase)))
                     text.Append(name);
-                else if (item(null, name) is { } alone)
+                else if (item(null, name, false) is { } alone)
                     text.Append(alone);
                 else
                     return null;
+            }
+            else if (c == '#' && errors.FirstOrDefault(e => string.CompareOrdinal(formula, i, e, 0, e.Length) == 0) is { } error)
+            {
+                // What an item left that is no more: #NAME?+Region[East].
+                text.Append(error);
+                i += error.Length;
             }
             else if (char.IsAsciiDigit(c) || c == '.')
             {
@@ -64,6 +75,8 @@ static class PivotFormula
         }
         return text.ToString();
     }
+
+    static readonly string[] errors = ["#NAME?", "#REF!", "#VALUE!", "#DIV/0!", "#N/A", "#NUM!", "#NULL!"];
 
     static string Name(string formula, ref int i, bool bracket)
     {

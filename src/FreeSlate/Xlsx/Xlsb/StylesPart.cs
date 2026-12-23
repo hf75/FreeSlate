@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Xlsb;
 
@@ -10,21 +11,21 @@ namespace FreeSlate.Xlsx.Xlsb;
 /// </summary>
 static class StylesPart
 {
-    static readonly string[] Patterns =
+    internal static readonly string[] Patterns =
     [
         "none", "solid", "mediumGray", "darkGray", "lightGray", "darkHorizontal", "darkVertical", "darkDown", "darkUp", "darkGrid",
         "darkTrellis", "lightHorizontal", "lightVertical", "lightDown", "lightUp", "lightGrid", "lightTrellis", "gray125", "gray0625",
     ];
 
-    static readonly string[] BorderStyles =
+    internal static readonly string[] BorderStyles =
     [
         "none", "thin", "medium", "dashed", "dotted", "thick", "double", "hair", "mediumDashed", "dashDot", "mediumDashDot", "dashDotDot",
         "mediumDashDotDot", "slantDashDot",
     ];
 
-    static readonly string[] Horizontal = ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"];
+    internal static readonly string[] Horizontal = ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"];
 
-    static readonly string[] Vertical = ["top", "center", "bottom", "justify", "distributed"];
+    internal static readonly string[] Vertical = ["top", "center", "bottom", "justify", "distributed"];
 
     internal static readonly string[] TableElements =
     [
@@ -35,13 +36,16 @@ static class StylesPart
         "thirdRowSubheading", "pageFieldLabels", "pageFieldValues",
     ];
 
-    static readonly string[] SlicerElements =
+    /// <summary>The parts of a slicer's style, and the number of the first of them: those of tables, slicers and timelines are numbered on.</summary>
+    internal const int FirstSlicerElement = 0x1C, FirstTimelineElement = 0x24;
+
+    internal static readonly string[] SlicerElements =
     [
-        "unselectedItemWithData", "selectedItemWithData", "unselectedItemWithNoData", "selectedItemWithNoData",
+        "unselectedItemWithData", "unselectedItemWithNoData", "selectedItemWithData", "selectedItemWithNoData",
         "hoveredUnselectedItemWithData", "hoveredSelectedItemWithData", "hoveredUnselectedItemWithNoData", "hoveredSelectedItemWithNoData",
     ];
 
-    static readonly string[] TimelineElements =
+    internal static readonly string[] TimelineElements =
     [
         "selectionLabel", "timeLevel", "periodLabel1", "periodLabel2", "selectedTimeBlock", "unselectedTimeBlock", "selectedTimeBlockSpace",
     ];
@@ -54,66 +58,49 @@ static class StylesPart
     {
         runFonts = [];
         var xml = new Markup();
-        xml.Start("styleSheet").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
-            .Attr("xmlns:mc", "http://schemas.openxmlformats.org/markup-compatibility/2006")
-            .Attr("mc:Ignorable", "x14ac x16r2 xr")
-            .Attr("xmlns:x14ac", "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac")
-            .Attr("xmlns:x16r2", "http://schemas.microsoft.com/office/spreadsheetml/2015/02/main")
-            .Attr("xmlns:xr", "http://schemas.microsoft.com/office/spreadsheetml/2014/revision");
+        xml.Start("styleSheet").Attr("xmlns", Exchange.Namespace("x")).Attr("xmlns:mc", Exchange.Namespace("mc")).Attr("mc:Ignorable", "x14ac x16r2 xr")
+            .Attr("xmlns:x14ac", Exchange.Namespace("x14ac")).Attr("xmlns:x16r2", Exchange.Namespace("x16r2")).Attr("xmlns:xr", Exchange.Namespace("xr"));
         var reader = new RecordReader(part);
-        var fonts = new List<string>();
-        var knownFonts = false;
-        var extensions = new List<string>();
-        StringBuilder? extension = null;
+        var fonts = Markup.Piece();
+        var known = false;
+        Markup? extensions = null;
         string? uid = null;
-        var styleXfs = false;
-        var depth = xml.Depth;
+        var (styleXfs, open) = (false, false);
         while (reader.Read())
         {
             var data = reader.Data;
+            // A format of cells is complete with the record behind it that is none of an extension.
+            if (open && reader.Type is not (Brt.FRTBegin or Brt.XfComplementId or Brt.FRTEnd))
+            {
+                xml.End();
+                open = false;
+            }
             switch (reader.Type)
             {
-                case Brt.BeginStyleSheet:
-                case Brt.EndStyleSheet:
-                case Brt.ACBegin:
-                case Brt.ACEnd:
-                case Brt.FRTBegin:
-                case Brt.FRTEnd:
-                case Brt.BeginStyleSheetExt14:
-                case Brt.EndStyleSheetExt14:
-                case Brt.BeginTimelineStylesheetExt15:
-                case Brt.EndTimelineStylesheetExt15:
-                case Brt.BeginColorPalette:
+                case Brt.BeginStyleSheet or Brt.EndStyleSheet or Brt.ACBegin or Brt.ACEnd or Brt.FRTBegin or Brt.FRTEnd:
+                case Brt.BeginStyleSheetExt14 or Brt.EndStyleSheetExt14 or Brt.BeginTimelineStylesheetExt15 or Brt.EndTimelineStylesheetExt15:
                     break;
                 case Brt.BeginFmts:
                     xml.Start("numFmts").Attr("count", data.U32());
                     break;
                 case Brt.Fmt:
-                    {
-                        var id = data.U16();
-                        xml.Start("numFmt").Attr("numFmtId", id).Escaped("formatCode", data.Text()).End();
-                        break;
-                    }
+                    xml.Start("numFmt").Attr("numFmtId", data.U16()).Escaped("formatCode", data.Text()).End();
+                    break;
                 case Brt.BeginFonts:
-                    fonts.Clear();
                     break;
                 case Brt.Font:
-                    {
-                        var (font, run) = Font(data);
-                        fonts.Add(font);
-                        runFonts.Add(run);
-                        break;
-                    }
+                    fonts.Start("font");
+                    Font(fonts, data, "name");
+                    fonts.End();
+                    var run = Markup.Piece();
+                    Font(run, data, "rFont");
+                    runFonts.Add(Encoding.UTF8.GetString(run.Written));
+                    break;
                 case Brt.KnownFonts:
-                    knownFonts = true;
+                    known = true;
                     break;
                 case Brt.EndFonts:
-                    xml.Start("fonts").Attr("count", fonts.Count);
-                    if (knownFonts)
-                        xml.Attr("x14ac:knownFonts", "1");
-                    foreach (var font in fonts)
-                        xml.Raw(font);
-                    xml.End();
+                    xml.Start("fonts").Attr("count", runFonts.Count).Attr("x14ac:knownFonts", known ? "1" : null).Raw(fonts.Written).End();
                     break;
                 case Brt.BeginFills:
                     xml.Start("fills").Attr("count", data.U32());
@@ -137,252 +124,144 @@ static class StylesPart
                     break;
                 case Brt.XF:
                     Xf(xml, data, styleXfs);
+                    open = true;
+                    break;
+                case Brt.XfComplementId when open:
+                    data.Skip(4);
+                    xml.Start("extLst").Start("ext").Attr("uri", CellControls.Uri).Attr("xmlns:xfpb", CellControls.Bags.NamespaceName)
+                        .Start("xfpb:xfComplement").Attr("i", data.U32()).End().End().End().End();
+                    open = false;
                     break;
                 case Brt.BeginStyles:
                     xml.Start("cellStyles").Attr("count", data.U32());
                     break;
                 case Brt.Uid:
-                    {
-                        var guid = new Guid(data.Bytes(16));
-                        uid = guid == Guid.Empty ? null : WorkbookPart.GuidText(guid);
-                        break;
-                    }
+                    uid = new Guid(data.Bytes(16)) is var guid && guid != Guid.Empty ? guid.ToString("B").ToUpperInvariant() : null;
+                    break;
                 case Brt.Style:
-                    {
-                        var xf = data.U32();
-                        var flags = data.U16();
-                        var builtin = data.U8();
-                        var level = data.U8();
-                        var name = data.Text();
-                        xml.Start("cellStyle").Escaped("name", name).Attr("xfId", xf);
-                        if ((flags & 1) != 0)
-                        {
-                            xml.Attr("builtinId", builtin);
-                            if (builtin is 1 or 2)
-                                xml.Attr("iLevel", level);
-                        }
-                        xml.Flag("hidden", (flags & 2) != 0).Flag("customBuiltin", (flags & 4) != 0).Attr("xr:uid", uid).End();
-                        uid = null;
-                        break;
-                    }
+                    Style(xml, data, uid);
+                    uid = null;
+                    break;
                 case Brt.BeginDXFs:
                     xml.Start("dxfs").Attr("count", data.U32());
                     break;
                 case Brt.DXF:
-                    data.Skip(2);
-                    Dxf(xml, ref data);
+                    xml.Start("dxf");
+                    DxfContent(xml, ref data);
+                    xml.End();
                     break;
                 case Brt.BeginTableStyles:
-                    {
-                        var count = data.U32();
-                        var list = data.NullableText();
-                        var pivot = data.NullableText();
-                        xml.Start("tableStyles").Attr("count", count).Escaped("defaultTableStyle", list).Escaped("defaultPivotStyle", pivot);
-                        break;
-                    }
+                    xml.Start("tableStyles").Attr("count", data.U32()).Escaped("defaultTableStyle", data.NullableText()).Escaped("defaultPivotStyle", data.NullableText());
+                    break;
                 case Brt.BeginTableStyle:
-                    {
-                        var flags = data.U16();
-                        var count = data.U32();
-                        var name = data.NullableText();
-                        xml.Start("tableStyle").Escaped("name", name);
-                        if ((flags & 2) == 0)
-                            xml.Attr("pivot", "0");
-                        if ((flags & 4) == 0)
-                            xml.Attr("table", "0");
-                        xml.Attr("count", count);
-                        if (uid != null)
-                            xml.Attr("xr9:uid", uid).Attr("xmlns:xr9", "http://schemas.microsoft.com/office/spreadsheetml/2016/revision9");
-                        uid = null;
-                        break;
-                    }
+                    var (flags, count) = (data.U16(), data.U32());
+                    xml.Start("tableStyle").Escaped("name", data.NullableText()).Flag("pivot", (flags & 2) != 0, true).Flag("table", (flags & 4) != 0, true).Attr("count", count);
+                    if (uid != null)
+                        xml.Attr("xr9:uid", uid).Attr("xmlns:xr9", Exchange.Namespace("xr9"));
+                    uid = null;
+                    break;
                 case Brt.TableStyleElement:
-                    {
-                        var type = data.I32();
-                        var size = data.U32();
-                        var dxf = data.U32();
-                        xml.Start("tableStyleElement").Attr("type", type >= 0 && type < TableElements.Length ? TableElements[type] : "wholeTable");
-                        if (size != 1)
-                            xml.Attr("size", size);
-                        xml.Attr("dxfId", dxf).End();
-                        break;
-                    }
-                case Brt.EndTableStyle:
-                case Brt.EndFmts:
-                case Brt.EndFills:
-                case Brt.EndBorders:
-                case Brt.EndCellStyleXFs:
-                case Brt.EndCellXFs:
-                case Brt.EndStyles:
-                case Brt.EndDXFs:
-                case Brt.EndTableStyles:
-                    xml.End();
+                    xml.Start("tableStyleElement").Attr("type", Listed(TableElements, data.I32())).Attr("size", data.U32(), 1u).Attr("dxfId", data.U32(), uint.MaxValue).End();
+                    break;
+                case Brt.BeginColorPalette:
+                    xml.Start("colors", quiet: true);
                     break;
                 case Brt.BeginIndexedColors:
-                    xml.Start("colors").Start("indexedColors");
+                    xml.Start("indexedColors");
                     break;
                 case Brt.IndexedColor:
-                    {
-                        var (r, g, b) = (data.U8(), data.U8(), data.U8());
-                        xml.Start("rgbColor").Attr("rgb", "FF" + r.ToString("X2", CultureInfo.InvariantCulture) + g.ToString("X2", CultureInfo.InvariantCulture) + b.ToString("X2", CultureInfo.InvariantCulture)).End();
-                        break;
-                    }
-                case Brt.EndIndexedColors:
-                    xml.End();
+                    xml.Start("rgbColor").Attr("rgb", Rgb(data.Bytes(4))).End();
                     break;
                 case Brt.BeginMRUColors:
-                    if (xml.Depth == depth)
-                        xml.Start("colors");
                     xml.Start("mruColors");
                     break;
                 case Brt.MRUColor:
                     Color(xml, "color", data.Bytes(8));
                     break;
-                case Brt.EndMRUColors:
+                case Brt.EndTableStyle or Brt.EndFmts or Brt.EndFills or Brt.EndBorders or Brt.EndCellStyleXFs or Brt.EndCellXFs or Brt.EndStyles or Brt.EndDXFs or Brt.EndTableStyles:
+                case Brt.EndIndexedColors or Brt.EndMRUColors or Brt.EndColorPalette when xml.Depth > 1:
                     xml.End();
                     break;
-                case Brt.EndColorPalette:
-                    if (xml.Depth > depth)
-                        xml.EndTo(depth);
+                case Brt.BeginDXF14s or Brt.BeginDXFs15:
+                    data.Skip(4);
+                    Extension(reader.Type == Brt.BeginDXF14s ? "x14:dxfs" : "x15:dxfs").Attr("count", data.U32());
                     break;
-                case Brt.BeginDXF14s:
-                    {
-                        data.Skip(4);
-                        extension = new StringBuilder("<ext uri=\"{46F421CA-312F-682f-3DD2-61675219B42D}\" xmlns:x14=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\"><x14:dxfs count=\"")
-                            .Append(data.U32().ToString(CultureInfo.InvariantCulture)).Append("\">");
-                        break;
-                    }
-                case Brt.DXF14:
-                    {
-                        data.Skip(6);
-                        var dxf = new Markup();
-                        Dxf(dxf, ref data, "x14:");
-                        extension?.Append(WorkbookPart.Fragment(dxf));
-                        break;
-                    }
-                case Brt.EndDXF14s:
-                    if (extension != null)
-                        extensions.Add(extension.Append("</x14:dxfs></ext>").ToString());
-                    extension = null;
-                    break;
-                case Brt.BeginDXFs15:
-                    {
-                        data.Skip(4);
-                        extension = new StringBuilder("<ext uri=\"{9260A510-F301-46a8-8635-F512D64BE5F5}\" xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"><x15:dxfs count=\"")
-                            .Append(data.U32().ToString(CultureInfo.InvariantCulture)).Append("\">");
-                        break;
-                    }
-                case Brt.DXF15:
-                    {
-                        data.Skip(6);
-                        var dxf = new Markup();
-                        Dxf(dxf, ref data, "x15:");
-                        extension?.Append(WorkbookPart.Fragment(dxf));
-                        break;
-                    }
-                case Brt.EndDXFs15:
-                    if (extension != null)
-                        extensions.Add(extension.Append("</x15:dxfs></ext>").ToString());
-                    extension = null;
+                case Brt.DXF14 or Brt.DXF15 when extensions != null:
+                    data.Skip(4);
+                    extensions.Start("dxf");
+                    DxfContent(extensions, ref data);
+                    extensions.End();
                     break;
                 case Brt.BeginSlicerStyles:
                     data.Skip(4);
-                    extension = new StringBuilder("<ext uri=\"{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}\" xmlns:x14=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\"><x14:slicerStyles defaultSlicerStyle=\"")
-                        .Append(XmlOut.Escape(data.Text(), attribute: true)).Append('"');
-                    break;
-                case Brt.BeginSlicerStyle:
-                    {
-                        data.Skip(4);
-                        Open(extension, "x14:slicerStyles");
-                        extension?.Append("<x14:slicerStyle name=\"").Append(XmlOut.Escape(data.NullableText() ?? "", attribute: true)).Append("\">");
-                        break;
-                    }
-                case Brt.BeginSlicerStyleElements:
-                    extension?.Append("<x14:slicerStyleElements>");
-                    break;
-                case Brt.SlicerStyleElement:
-                    {
-                        data.Skip(4);
-                        var type = data.I32();
-                        var dxf = data.U32();
-                        extension?.Append("<x14:slicerStyleElement type=\"").Append(type >= 0 && type < SlicerElements.Length ? SlicerElements[type] : "unselectedItemWithData")
-                            .Append("\" dxfId=\"").Append(dxf.ToString(CultureInfo.InvariantCulture)).Append("\"/>");
-                        break;
-                    }
-                case Brt.EndSlicerStyleElements:
-                    extension?.Append("</x14:slicerStyleElements>");
-                    break;
-                case Brt.EndSlicerStyle:
-                    extension?.Append("</x14:slicerStyle>");
-                    break;
-                case Brt.EndSlicerStyles:
-                    if (extension != null)
-                        extensions.Add(Close(extension, "x14:slicerStyles") + "</ext>");
-                    extension = null;
+                    Extension("x14:slicerStyles").Escaped("defaultSlicerStyle", data.Text());
                     break;
                 case Brt.BeginTimelineStyles:
                     data.Skip(4);
-                    extension = new StringBuilder("<ext uri=\"{9260A510-F301-46a8-8635-F512D64BE5F5}\" xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"><x15:timelineStyles defaultTimelineStyle=\"")
-                        .Append(XmlOut.Escape(data.Text(), attribute: true)).Append('"');
+                    Extension("x15:timelineStyles").Escaped("defaultTimelineStyle", data.Text());
                     break;
-                case Brt.BeginTimelineStyle:
-                    {
-                        data.Skip(4);
-                        Open(extension, "x15:timelineStyles");
-                        extension?.Append("<x15:timelineStyle name=\"").Append(XmlOut.Escape(data.NullableText() ?? "", attribute: true)).Append("\">");
-                        break;
-                    }
-                case Brt.BeginTimelineStyleElements:
-                    extension?.Append("<x15:timelineStyleElements>");
+                case Brt.BeginSlicerStyle or Brt.BeginTimelineStyle:
+                    data.Skip(4);
+                    extensions?.Start(reader.Type == Brt.BeginSlicerStyle ? "x14:slicerStyle" : "x15:timelineStyle").Escaped("name", data.NullableText() ?? "");
                     break;
-                case Brt.TimelineStyleElement:
-                    {
-                        data.Skip(4);
-                        var type = data.I32();
-                        var dxf = data.U32();
-                        extension?.Append("<x15:timelineStyleElement type=\"").Append(type >= 0 && type < TimelineElements.Length ? TimelineElements[type] : "selectionLabel")
-                            .Append("\" dxfId=\"").Append(dxf.ToString(CultureInfo.InvariantCulture)).Append("\"/>");
-                        break;
-                    }
-                case Brt.EndTimelineStyleElements:
-                    extension?.Append("</x15:timelineStyleElements>");
+                case Brt.BeginSlicerStyleElements or Brt.BeginTimelineStyleElements:
+                    extensions?.Start(reader.Type == Brt.BeginSlicerStyleElements ? "x14:slicerStyleElements" : "x15:timelineStyleElements");
                     break;
-                case Brt.EndTimelineStyle:
-                    extension?.Append("</x15:timelineStyle>");
+                case Brt.SlicerStyleElement or Brt.TimelineStyleElement:
+                    data.Skip(4);
+                    var slicer = reader.Type == Brt.SlicerStyleElement;
+                    extensions?.Start(slicer ? "x14:slicerStyleElement" : "x15:timelineStyleElement")
+                        .Attr("type", slicer ? Listed(SlicerElements, data.I32() - FirstSlicerElement) : Listed(TimelineElements, data.I32() - FirstTimelineElement)).Attr("dxfId", data.U32(), uint.MaxValue).End();
                     break;
-                case Brt.EndTimelineStyles:
-                    if (extension != null)
-                        extensions.Add(Close(extension, "x15:timelineStyles") + "</ext>");
-                    extension = null;
+                case Brt.EndSlicerStyleElements or Brt.EndSlicerStyle or Brt.EndTimelineStyleElements or Brt.EndTimelineStyle when extensions is { Depth: > 1 }:
+                    extensions.End();
+                    break;
+                case Brt.EndDXF14s or Brt.EndDXFs15 or Brt.EndSlicerStyles or Brt.EndTimelineStyles:
+                    extensions?.EndTo(1);
                     break;
                 default:
                     diagnostics.Skipped("styles", reader.Type);
                     break;
             }
         }
-        xml.EndTo(depth);
-        if (extensions.Count > 0)
-        {
-            xml.Start("extLst");
-            foreach (var e in extensions)
-                xml.Raw(e);
-            xml.End();
-        }
+        xml.EndTo(1);
+        if (extensions != null)
+            xml.Raw(extensions.ToArray());
         return xml.ToArray();
 
-        // The default style's element is written closed unless styles of its own follow.
-        static void Open(StringBuilder? extension, string element)
+        Markup Extension(string element) => (extensions ??= Markup.Piece().Start("extLst")).EndTo(1).Start("ext").Attr("uri", element switch
         {
-            if (extension != null && extension[^1] == '"')
-                extension.Append('>');
-        }
-
-        static string Close(StringBuilder extension, string element) =>
-            extension[^1] == '"' ? extension.Append("/>").ToString() : extension.Append("</").Append(element).Append('>').ToString();
+            "x14:dxfs" => "{46F421CA-312F-682f-3DD2-61675219B42D}",
+            "x15:dxfs" => "{A0A4C193-F2C1-4fcb-8827-314CF55A85BB}",
+            "x14:slicerStyles" => "{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}",
+            _ => "{9260A510-F301-46a8-8635-F512D64BE5F5}",
+        }).Attr("xmlns:" + element[..3], Exchange.Namespace(element[..3])).Start(element);
     }
 
-    /// <summary>A font's element, and the content of a run's properties for it.</summary>
-    static (string Font, string Run) Font(Fields data)
+    /// <summary>One of some names by its number; the first for a number none has.</summary>
+    static string Listed(string[] names, int number) => names[number >= 0 && number < names.Length ? number : 0];
+
+    /// <summary>A color of the palette, whose bytes are red, green, blue and how much of it covers what is under it.</summary>
+    static string Rgb(ReadOnlySpan<byte> color) => ((uint)color[3] << 24 | (uint)color[0] << 16 | (uint)color[1] << 8 | color[2]).ToString("X8", CultureInfo.InvariantCulture);
+
+    static void Style(Markup xml, Fields data, string? uid)
+    {
+        var xf = data.U32();
+        var flags = data.U16();
+        var builtin = data.U8();
+        var level = data.U8();
+        xml.Start("cellStyle").Escaped("name", data.Text()).Attr("xfId", xf);
+        if ((flags & 1) != 0)
+        {
+            xml.Attr("builtinId", builtin);
+            if (builtin is 1 or 2)
+                xml.Attr("iLevel", level);
+        }
+        xml.Flag("hidden", (flags & 2) != 0).Flag("customBuiltin", (flags & 4) != 0).Attr("xr:uid", uid).End();
+    }
+
+    /// <summary>What stands in the element of a font, or in the properties of a run, which call the font's name otherwise.</summary>
+    internal static void Font(Markup xml, Fields data, string called)
     {
         var height = data.U16();
         var flags = data.U16();
@@ -394,41 +273,34 @@ static class StylesPart
         data.Skip(1);
         var color = data.Bytes(8);
         var scheme = data.U8();
-        var name = data.Text();
-        var head = new StringBuilder();
-        if (weight >= 700)
-            head.Append("<b/>");
-        if ((flags & 2) != 0)
-            head.Append("<i/>");
-        if ((flags & 8) != 0)
-            head.Append("<strike/>");
-        if ((flags & 0x40) != 0)
-            head.Append("<condense/>");
-        if ((flags & 0x80) != 0)
-            head.Append("<extend/>");
-        if ((flags & 0x10) != 0)
-            head.Append("<outline/>");
-        if ((flags & 0x20) != 0)
-            head.Append("<shadow/>");
-        if (Underline(underline) is { } u)
-            head.Append(u == "single" ? "<u/>" : "<u val=\"" + u + "\"/>");
+        On("b", weight >= 700);
+        On("i", (flags & 2) != 0);
+        On("strike", (flags & 8) != 0);
+        On("condense", (flags & 0x40) != 0);
+        On("extend", (flags & 0x80) != 0);
+        On("outline", (flags & 0x10) != 0);
+        On("shadow", (flags & 0x20) != 0);
+        if (Underline(underline) is { } line)
+            xml.Start("u").Attr("val", line == "single" ? null : line).End();
         if (script is 1 or 2)
-            head.Append(script == 1 ? "<vertAlign val=\"superscript\"/>" : "<vertAlign val=\"subscript\"/>");
-        head.Append("<sz val=\"").Append(Number(height / 20.0)).Append("\"/>");
-        var colorMarkup = new Markup();
-        Color(colorMarkup, "color", color);
-        head.Append(WorkbookPart.Fragment(colorMarkup));
-        var tail = new StringBuilder();
+            xml.Element("vertAlign", "val", script == 1 ? "superscript" : "subscript");
+        xml.Element("sz", "val", Markup.Number(height / 20.0));
+        // A font without a color has the automatic one, which markup does not name.
+        if (color[0] >> 1 != 0)
+            Color(xml, "color", color);
+        xml.Start(called).Escaped("val", data.Text()).End();
         if (family != 0)
-            tail.Append("<family val=\"").Append(family.ToString(CultureInfo.InvariantCulture)).Append("\"/>");
+            xml.Element("family", "val", family);
         if (charset != 0)
-            tail.Append("<charset val=\"").Append(charset.ToString(CultureInfo.InvariantCulture)).Append("\"/>");
+            xml.Element("charset", "val", charset);
         if (scheme is 1 or 2)
-            tail.Append("<scheme val=\"").Append(scheme == 1 ? "major" : "minor").Append("\"/>");
-        var escaped = XmlOut.Escape(name, attribute: true);
-        var font = "<font>" + head + "<name val=\"" + escaped + "\"/>" + tail + "</font>";
-        var run = head + "<rFont val=\"" + escaped + "\"/>" + tail;
-        return (font, run);
+            xml.Element("scheme", "val", scheme == 1 ? "major" : "minor");
+
+        void On(string name, bool on)
+        {
+            if (on)
+                xml.Start(name).End();
+        }
     }
 
     static string? Underline(int value) => value switch
@@ -561,12 +433,13 @@ static class StylesPart
         var hidden = (flags & 0x2000) != 0;
         if (!locked || hidden)
             xml.Start("protection").Flag("locked", locked, true).Flag("hidden", hidden).End();
-        xml.End();
     }
 
-    /// <summary>A rule's formats (XFProps): font, number format, fill, alignment, border, protection, as dxf writes them.</summary>
-    internal static void Dxf(Markup xml, ref Fields data, string prefix = "")
+    /// <summary>What stands in a differential format (XFProps): font, number format, fill, alignment, border, protection.</summary>
+    internal static void DxfContent(Markup xml, ref Fields data)
     {
+        // Lines that are meant for each cell, not for all of them together, lack the bit before the properties.
+        var outline = (data.U16() & 0x8000) != 0;
         data.Skip(2);
         var count = data.U16();
         var props = new List<(int Type, byte[] Data)>(count);
@@ -578,7 +451,6 @@ static class StylesPart
                 throw new InvalidDataException("A format's property is cut short.");
             props.Add((type, data.Bytes(size - 4).ToArray()));
         }
-        xml.Start(prefix + "dxf");
         // Font.
         if (props.Exists(p => p.Type is 5 or >= 0x18 and <= 0x25))
         {
@@ -601,13 +473,13 @@ static class StylesPart
             if (Find(0x1B) is { } script)
                 xml.Element("vertAlign", "val", BinaryPrimitives.ReadUInt16LittleEndian(script) switch { 1 => "superscript", 2 => "subscript", _ => "baseline" });
             if (Find(0x24) is { } size)
-                xml.Element("sz", "val", Number(BinaryPrimitives.ReadUInt32LittleEndian(size) / 20.0));
+                xml.Element("sz", "val", Markup.Number(BinaryPrimitives.ReadUInt32LittleEndian(size) / 20.0));
             if (Find(5) is { } color)
                 PropColor(xml, "color", color);
             if (Find(0x18) is { } name && name.Length >= 2)
             {
                 var length = BinaryPrimitives.ReadUInt16LittleEndian(name);
-                xml.Element("name", "val", Encoding.Unicode.GetString(name, 2, Math.Min(length * 2, name.Length - 2)));
+                xml.Element("name", "val", Wide.Read(name.AsSpan(2, Math.Min(length * 2, name.Length - 2))));
             }
             if (Find(0x23) is { } family)
                 xml.Element("family", "val", family[0]);
@@ -624,7 +496,7 @@ static class StylesPart
             if (Find(0x26) is { } code && code.Length >= 2)
             {
                 var length = BinaryPrimitives.ReadUInt16LittleEndian(code);
-                var text = code.Length >= 2 + length * 2 ? Encoding.Unicode.GetString(code, 2, length * 2)
+                var text = code.Length >= 2 + length * 2 ? Wide.Read(code.AsSpan(2, length * 2))
                     : code.Length >= 3 + length ? Encoding.Latin1.GetString(code, 3, length) : "";
                 xml.Escaped("formatCode", text);
             }
@@ -700,6 +572,7 @@ static class StylesPart
                 xml.Attr("diagonalUp", up[0] != 0 ? "1" : "0");
             if (Find(0x0E) is { } down)
                 xml.Attr("diagonalDown", down[0] != 0 ? "1" : "0");
+            xml.Flag("outline", outline, true);
             Line(8, "left");
             Line(9, "right");
             Line(6, "top");
@@ -719,7 +592,6 @@ static class StylesPart
                 xml.Attr("hidden", hidden[0] != 0 ? "1" : "0");
             xml.End();
         }
-        xml.End();
 
         byte[]? Find(int type)
         {
@@ -744,6 +616,9 @@ static class StylesPart
             if (Find(type) is not { } d || d.Length < 10)
                 return;
             var style = BinaryPrimitives.ReadUInt16LittleEndian(d.AsSpan(8));
+            // Diagonal lines that are none are there only for the bits beside them.
+            if (type == 0x0A && style == 0 && d[0] >> 1 == 0)
+                return;
             xml.Start(name);
             if (style != 0)
                 xml.Attr("style", style < BorderStyles.Length ? BorderStyles[style] : "thin");
@@ -753,40 +628,26 @@ static class StylesPart
         }
     }
 
-    /// <summary>An XFPropColor: kind and index or tint, then red, green, blue and alpha.</summary>
+    /// <summary>An XFPropColor, whose bytes are those of any other.</summary>
     static void PropColor(Markup xml, string name, byte[] color)
     {
-        if (color.Length < 8)
-            return;
-        var kind = color[0] >> 1;
-        var tint = BinaryPrimitives.ReadInt16LittleEndian(color.AsSpan(2));
-        xml.Start(name);
-        switch (kind)
-        {
-            case 0:
-                xml.Attr("auto", "1");
-                break;
-            case 1:
-                xml.Attr("indexed", color[1]);
-                break;
-            case 3:
-                xml.Attr("theme", color[1]);
-                break;
-            default:
-                xml.Attr("rgb", Argb(color[7], color[4], color[5], color[6]));
-                break;
-        }
-        if (tint != 0)
-            xml.Attr("tint", Tint(tint));
-        xml.End();
+        if (color.Length >= 8)
+            Color(xml, name, color);
     }
 
     /// <summary>A BrtColor as an element of its own: automatic, indexed, theme or ARGB, with its tint.</summary>
     internal static void Color(Markup xml, string name, ReadOnlySpan<byte> color)
     {
+        xml.Start(name);
+        Color(xml, color);
+        xml.End();
+    }
+
+    /// <summary>A BrtColor as the attributes of the element that is open.</summary>
+    internal static void Color(Markup xml, ReadOnlySpan<byte> color)
+    {
         var kind = color[0] >> 1;
         var tint = BinaryPrimitives.ReadInt16LittleEndian(color[2..]);
-        xml.Start(name);
         switch (kind)
         {
             case 0:
@@ -804,14 +665,11 @@ static class StylesPart
         }
         if (tint != 0)
             xml.Attr("tint", Tint(tint));
-        xml.End();
     }
 
-    internal static string Argb(byte a, byte r, byte g, byte b) =>
+    static string Argb(byte a, byte r, byte g, byte b) =>
         a.ToString("X2", CultureInfo.InvariantCulture) + r.ToString("X2", CultureInfo.InvariantCulture) + g.ToString("X2", CultureInfo.InvariantCulture) + b.ToString("X2", CultureInfo.InvariantCulture);
 
     /// <summary>A tint kept in sixteen bits as the fraction the markup writes.</summary>
-    internal static string Tint(short value) => Number(value / 32767.0);
-
-    internal static string Number(double value) => Markup.Number(value);
+    static string Tint(short value) => Markup.Number(value / 32767.0);
 }

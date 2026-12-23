@@ -61,6 +61,9 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
 
     sealed class Unwritable(string message) : Exception(message);
 
+    /// <summary>The names that stand for a field or an item of a pivot cache, with its number among those the formula names; null for formulas elsewhere.</summary>
+    public Dictionary<string, int>? Places;
+
     /// <summary>A formula .xls cannot hold and Excel replaces by an error value.</summary>
     sealed class Beyond : Exception;
 
@@ -288,6 +291,14 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
                 break;
             case NameNode name:
                 Lead(node);
+                if (Places != null && Places.TryGetValue(name.Name, out var index))
+                {
+                    // PtgSxName: a field or an item of a pivot cache.
+                    Put(0x18);
+                    Put(0x1D);
+                    Long((uint)index);
+                    break;
+                }
                 Name(name, Referring(state, keep));
                 break;
             case TableRefNode table:
@@ -650,7 +661,7 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
         else
         {
             Class(0x23, 1);
-            Long((uint)tables.Name(function.Name, called: true));
+            Counted(-1, tables.Name(function.Name, called: true));
         }
         var size = count - at;
         // LAMBDA loses the blanks before the names of its parameters (measured), and keeps those before what it calculates.
