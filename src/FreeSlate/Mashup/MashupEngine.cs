@@ -1,0 +1,88 @@
+using FreeSlate.Mashup.Syntax;
+
+namespace FreeSlate.Mashup;
+
+/// <summary>
+/// Evaluates formulas in Power Query's language (M). Give it a text and it gives the value; what lies in the value
+/// (rows of a table, fields of a record) is worked out when somebody reads it, so errors come up there too.
+/// </summary>
+/// <remarks>One engine serves one run: it is made for a host and can be cancelled. It is not for several threads at once.</remarks>
+public sealed class MashupEngine
+{
+    readonly Dictionary<string, MValue> known = new(StringComparer.Ordinal);
+    MRecord? shared;
+
+    /// <param name="host">What the formulas are given from outside; null for nothing.</param>
+    /// <param name="cancellation">Ends the run: whatever is being worked out throws <see cref="OperationCanceledException"/>.</param>
+    public MashupEngine(IMashupHost? host = null, CancellationToken cancellation = default) => (Host, Cancellation) = (host ?? new Nobody(), cancellation);
+
+    sealed class Nobody : IMashupHost;
+
+    /// <summary>What the formulas are given from outside.</summary>
+    public IMashupHost Host { get; }
+
+    /// <summary>Whether the run is to end. Functions that go on without calling others look at it now and then.</summary>
+    public CancellationToken Cancellation { get; }
+
+    DateTimeOffset? now;
+
+    /// <summary>The moment the run looked at the clock first; it stays the same for all who ask (<c>DateTime.FixedLocalNow</c>).</summary>
+    internal DateTimeOffset Now => now ??= Host.Now;
+
+    string? activity;
+
+    /// <summary>What names this run apart from others (<c>Diagnostics.ActivityId</c>).</summary>
+    internal string Activity => activity ??= Guid.NewGuid().ToString();
+
+    MCulture? culture;
+
+    /// <summary>How numbers and dates are written where a formula names no region.</summary>
+    internal MCulture Culture => culture ??= MCulture.Find(Host.Region) ?? MCulture.Invariant;
+
+    /// <summary>All names of the library with their values (<c>#shared</c>), and those of the queries that were loaded.</summary>
+    public MRecord Shared => shared ??= Library.Record(this);
+
+    /// <summary>The value of an expression; its names mean what the library has.</summary>
+    /// <param name="formula">The text: "List.Sum({1, 2})", "let a = 1 in a + 1".</param>
+    /// <exception cref="MashupSyntaxException">The text is no expression, or names mean nothing.</exception>
+    /// <exception cref="MException">The expression has an error in place of a value.</exception>
+    public MValue Evaluate(string formula)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        return Evaluate(MashupParser.ReadExpression(formula), formula, Named);
+    }
+
+    /// <summary>The value of an expression whose names mean the fields of a record, and nothing else but these.</summary>
+    /// <param name="formula">The text.</param>
+    /// <param name="names">What its names mean.</param>
+    public MValue Evaluate(string formula, MRecord names)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        ArgumentNullException.ThrowIfNull(names);
+        // #shared means these names too, not those of the library (measured: Expression.Evaluate("#shared") is an empty record).
+        return Evaluate(MashupParser.ReadExpression(formula), formula, name => name == "#shared" ? names : names.Names.IndexOf(name) is var i && i >= 0 ? names[i] : Intrinsic(name));
+    }
+
+    MValue Evaluate(MashupExpression expression, string text, Func<string, MReference?> names)
+    {
+        var code = new Compiler(this, text, names, (_, _) => null).Compile(expression);
+        return DeepStack.IsLow ? DeepStack.Go(() => code.Evaluate(null), MException.TooDeep) : code.Evaluate(null);
+    }
+
+    /// <summary>What a name of the library means; null for one it does not have.</summary>
+    internal MReference? Named(string name)
+    {
+        if (known.TryGetValue(name, out var value))
+            return value;
+        return Intrinsic(name) ?? (Library.Find(this, name) is { } found ? known[name] = found : null);
+    }
+
+    /// <summary>What the names mean that formulas write with a number sign: they are there whatever other names are.</summary>
+    MReference? Intrinsic(string name) => name switch
+    {
+        "#shared" => MDelayed.Of(() => Shared),
+        "#sections" => MRecord.Empty,
+        _ when name.StartsWith('#') => known.TryGetValue(name, out var value) ? value : Library.Find(this, name) is { } found ? known[name] = found : null,
+        _ => null,
+    };
+}

@@ -1,0 +1,127 @@
+namespace FreeSlate.Opc;
+
+/// <summary>What is to be said of a signature on an Office file, in the order it is found out: what it signs, then who signed.</summary>
+public enum SignatureState
+{
+    /// <summary>The file says what it said when it was signed, and an authority the host trusts knows the signer.</summary>
+    Valid,
+
+    /// <summary>The file says what it said, but nobody the host trusts vouches for the signer: Excel's "recoverable error".</summary>
+    Untrusted,
+
+    /// <summary>The file says what it said, but the signer's certificate is past its time, or not yet good.</summary>
+    Expired,
+
+    /// <summary>Something that was signed is another one now, is gone, or was not signed at all: Excel's "invalid signature".</summary>
+    Changed,
+
+    /// <summary>The signature cannot be read or judged: no certificate, damaged XML, a method that is not known.</summary>
+    Unreadable,
+}
+
+/// <summary>What the signer declares by signing, as Excel offers it.</summary>
+public enum SignatureCommitment
+{
+    /// <summary>Nothing is said.</summary>
+    None,
+
+    /// <summary>"Created and approved this document".</summary>
+    CreatedAndApproved,
+
+    /// <summary>"Approved this document".</summary>
+    Approved,
+
+    /// <summary>"Created this document".</summary>
+    Created,
+
+    /// <summary>Something else, which <see cref="PackageSignature.CommitmentText"/> says.</summary>
+    Other,
+}
+
+/// <summary>
+/// Whom to trust when signatures are judged. The engine asks no service and no store of the machine: the host names the
+/// authorities, for instance those of its platform (X509Store on the desktop). What is on lists of revoked certificates
+/// is not looked up.
+/// </summary>
+public sealed record SignatureTrust
+{
+    /// <summary>The certificates of the authorities trusted at the root. A signer's own certificate may stand here too.</summary>
+    public IReadOnlyCollection<SignerCertificate> Roots { get; init; } = [];
+
+    /// <summary>Certificates between a signer's and a root's that may not travel with the signature.</summary>
+    public IReadOnlyCollection<SignerCertificate> Others { get; init; } = [];
+
+    /// <summary>The time the certificates have to be good at; now where it is not given.</summary>
+    public DateTimeOffset? Time { get; init; }
+}
+
+/// <summary>A place in a document kept for a signature: Insert &gt; Signature Line.</summary>
+public sealed record SignatureLine
+{
+    /// <summary>What a signature names the line by.</summary>
+    public required Guid Id { get; init; }
+
+    /// <summary>Who is to sign, with their title and address.</summary>
+    public string? Signer { get; init; }
+    public string? Title { get; init; }
+    public string? Address { get; init; }
+
+    /// <summary>What the signer is told before signing.</summary>
+    public string? Instructions { get; init; }
+
+    /// <summary>Whether the signer may add a comment, and whether the line shows the date of signing.</summary>
+    public bool AllowsComments { get; init; }
+    public bool ShowsDate { get; init; }
+
+    /// <summary>The part of the file the line stands in.</summary>
+    public required string Part { get; init; }
+}
+
+/// <summary>A digital signature on an Office file: who signed what and when, and whether it holds.</summary>
+public sealed class PackageSignature
+{
+    /// <summary>What is to be said of it; <see cref="Findings"/> tells why.</summary>
+    public required SignatureState State { get; init; }
+
+    /// <summary>Whether what was signed is in the file as it was signed, whoever the signer is.</summary>
+    public bool Holds => State is SignatureState.Valid or SignatureState.Untrusted or SignatureState.Expired;
+
+    /// <summary>What speaks against the signature, each in a sentence; empty for a valid one.</summary>
+    public IReadOnlyList<string> Findings { get; init; } = [];
+
+    /// <summary>The signer's certificate; null where the signature has none.</summary>
+    public SignerCertificate? Certificate { get; init; }
+
+    /// <summary>The signer's name as the certificate gives it.</summary>
+    public string? Signer => Certificate?.Name;
+
+    /// <summary>When the signer's machine said it was. No service vouches for it.</summary>
+    public DateTimeOffset? Time { get; init; }
+
+    /// <summary>What the signer wrote as the purpose of signing.</summary>
+    public string? Comment { get; init; }
+
+    public SignatureCommitment Commitment { get; init; }
+
+    /// <summary>What the signer declares, in the words of the file.</summary>
+    public string? CommitmentText { get; init; }
+
+    /// <summary>The part the signer has in the matter, as the signer put it ("Chair").</summary>
+    public string? Role { get; init; }
+
+    /// <summary>Where it was signed: town, state, postal code and country, as far as said.</summary>
+    public string? Place { get; init; }
+
+    /// <summary>The signature line this signs, named by <see cref="SignatureLine.Id"/>; null for a signature that shows nowhere.</summary>
+    public Guid? Line { get; init; }
+
+    /// <summary>The name the signer typed on the line, and the picture chosen in its place (its bytes as a file).</summary>
+    public string? Text { get; init; }
+    public ReadOnlyMemory<byte> Picture { get; init; }
+
+    /// <summary>The parts of the file the signature covers.</summary>
+    public IReadOnlyList<string> SignedParts { get; init; } = [];
+
+    /// <summary>The part of the file that is the signature.</summary>
+    public required string Part { get; init; }
+}

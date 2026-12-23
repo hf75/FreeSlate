@@ -1,0 +1,61 @@
+using System.Xml.Linq;
+
+namespace FreeSlate.Xlsx;
+
+// Where the window of the sheet is scrolled to.
+public sealed partial class Worksheet
+{
+    /// <summary>
+    /// The first cell of the part of the window that scrolls: the one in its upper left corner, behind rows and columns that are frozen or split off.
+    /// </summary>
+    public CellRef Scrolled => ScrolledCell;
+
+    /// <summary>
+    /// Scrolls the sheet so that a cell stands in the upper left corner of the part of the window that scrolls. Rows and columns that are frozen stay where they are: a cell among them brings
+    /// the first one behind them there.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">There is no such cell.</exception>
+    public void ScrollTo(CellRef cell)
+    {
+        Check(cell.Row, cell.Column);
+        if ((Pane(true) ?? Pane(false)) == null)
+        {
+            Workbook.Quietly(() => View = View with { TopLeft = cell });
+            return;
+        }
+        var corner = new CellRef(Math.Max(cell.Row, FrozenRows), Math.Max(cell.Column, FrozenColumns));
+        if (corner == ScrolledCell)
+            return;
+        Workbook.Quietly(() => ChangeView(view => view.Elements().First(e => e.Name.LocalName == "pane").SetAttributeValue("topLeftCell", corner.ToString())));
+    }
+
+    /// <summary>
+    /// Scrolls the panes of a divided window that lie above and to the left; a window that is not divided has none, and what is frozen is scrolled by nobody.
+    /// </summary>
+    internal void ScrollFirstPane(CellRef cell)
+    {
+        Check(cell.Row, cell.Column);
+        Workbook.Quietly(() => View = View with { TopLeft = cell });
+    }
+
+    /// <summary>The rows and columns whose first ones the window shows in the panes above and to the left; 0 for a window that is not divided there.</summary>
+    internal (int Rows, int Columns) Divided
+    {
+        get
+        {
+            if (Pane(true) != null)
+                return (FrozenRows, FrozenColumns);
+            var (down, across) = SplitPixels;
+            var first = View.TopLeft;
+            var (rows, columns) = (0, 0);
+            for (var height = 0.0; height + 0.5 < down && first.Row + rows < Grid.Rows; rows++)
+                height += RowHeight(first.Row + rows) * 4 / 3;
+            for (var width = 0.0; width + 0.5 < across && first.Column + columns < Grid.Columns; columns++)
+                width += IsColumnHidden(first.Column + columns) ? 0 : ColumnPixels(first.Column + columns);
+            return (rows, columns);
+        }
+    }
+
+    /// <summary>Whether rows or columns are frozen.</summary>
+    internal bool IsFrozen => Pane(true) != null;
+}

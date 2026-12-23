@@ -1,7 +1,7 @@
 namespace FreeSlate.Xlsx.Xls;
 
 /// <summary>The numbers of the records of a BIFF8 stream ([MS-XLS] 2.3) the reader and the writer know by name.</summary>
-static class Rt
+static partial class Rt
 {
     public const ushort Formula = 0x0006, Eof = 0x000A, CalcCount = 0x000C, CalcMode = 0x000D, CalcPrecision = 0x000E, CalcRefMode = 0x000F,
         CalcDelta = 0x0010, CalcIter = 0x0011, Protect = 0x0012, Password = 0x0013, Header = 0x0014, Footer = 0x0015,

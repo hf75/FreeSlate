@@ -555,7 +555,7 @@ static class Filtering
         if (on)
         {
             var attributes = element.Attributes().ToList();
-            string[] order = ["syncHorizontal", "syncVertical", "syncRef", "transitionEvaluation", "transitionEntry", "published", "codeName", "filterMode", "enableFormatConditionsCalculation"];
+            var order = Worksheet.SheetPropertyAttributes;
             element.ReplaceAttributes(attributes.OrderBy(a => a.IsNamespaceDeclaration ? -1 : Array.IndexOf(order, a.Name.LocalName) is var at and >= 0 ? at : order.Length));
         }
         var markup = element.ToString(SaveOptions.DisableFormatting);

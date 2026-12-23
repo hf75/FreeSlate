@@ -57,8 +57,9 @@ static class FormulaWriter
                 text.Append(shown == null ? logical.Text : shown.Logical(logical.Value));
                 break;
             case ErrorNode error:
-                if (shown != null && error.Text.StartsWith(error.Value.Text(), StringComparison.OrdinalIgnoreCase))
-                    text.Append(shown.ErrorText(error.Value)).Append(error.Text, error.Value.Text().Length, error.Text.Length - error.Value.Text().Length);
+                // A reference that lost its cells keeps its sheet: Data!#REF! is Data!#BEZUG! in German.
+                if (shown != null && error.Text.LastIndexOf(error.Value.Text(), StringComparison.OrdinalIgnoreCase) is >= 0 and var word)
+                    text.Append(error.Text, 0, word).Append(shown.ErrorText(error.Value)).Append(error.Text.AsSpan(word + error.Value.Text().Length));
                 else
                     text.Append(error.Text);
                 break;
@@ -147,9 +148,12 @@ static class FormulaWriter
                     break;
                 }
                 // A function of Excel's by its name in the culture, in capitals however it was written; any other name as it is.
-                text.Append(shown == null ? function.Name
-                    : Calc.Functions.Find(function.Name) is { } known ? shown.FunctionName(known.Name)
-                    : shown.FunctionName(Calc.Evaluator.Parameter(Calc.Functions.Plain(function.Name))));
+                if (shown != null && shown.IsByNumbers(function.Name))
+                    Between(text, function.Name);
+                else
+                    text.Append(shown == null ? function.Name
+                        : Calc.Functions.Find(function.Name) is { } known ? shown.FunctionName(known.Name)
+                        : shown.FunctionName(Calc.Evaluator.Parameter(Calc.Functions.Plain(function.Name))));
                 Arguments(text, function.Arguments, function.Gaps, function.CloseSpace, row, column, shown, cuts);
                 break;
             case CallNode call:
@@ -169,6 +173,10 @@ static class FormulaWriter
                 else if (name.Name.StartsWith("_xleta.", StringComparison.OrdinalIgnoreCase))
                     // A function given to another by its name alone, in the culture's language.
                     text.Append(shown.FunctionName(name.Name[7..]));
+                else if (shown.IsByNumbers(name.Name))
+                    Between(text, name.Name);
+                else if (name.Name.StartsWith(TypedFormula.CellName, StringComparison.OrdinalIgnoreCase) && shown.NeedsQuotes(name.Name.AsSpan(TypedFormula.CellName.Length)))
+                    Between(text, name.Name[TypedFormula.CellName.Length..]);
                 else
                     text.Append(Calc.Evaluator.Parameter(name.Name));
                 break;
@@ -182,6 +190,14 @@ static class FormulaWriter
                 throw new InvalidOperationException($"A formula part of an unknown kind: {node.GetType().Name}");
         }
     }
+
+    /// <summary>
+    /// A name between apostrophes, which would be rows or columns by their numbers in the culture's letters without them:
+    /// a name z is shown as ='z' in German, one of a sheet as Data!'z', a call as 'z'(1) (measured); so is one that is a
+    /// cell. Not what LET and LAMBDA name, which has a prefix where this is asked and stands as it is (=LET(z;1;z+1),
+    /// measured).
+    /// </summary>
+    static void Between(StringBuilder text, string name) => text.Append('\'').Append(name).Append('\'');
 
     static void Arguments(StringBuilder text, Node[] arguments, string[]? gaps, string close, int row, int column, Culture? shown, HashSet<Node>? cuts)
     {

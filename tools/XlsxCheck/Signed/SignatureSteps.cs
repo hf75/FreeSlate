@@ -1,0 +1,220 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using FreeSlate;
+using FreeSlate.Opc;
+
+namespace XlsxCheck.Signed;
+
+/// <summary>
+/// The digital signatures of files: that the engine judges the signed workbooks Excel was asked about as Excel does
+/// (questions/signatures.tsv), who is trusted, what saving does to signatures, and damaged and hostile ones.
+/// </summary>
+sealed class SignatureSteps : SmallSteps
+{
+    public override string Name => "signatures";
+
+    const string Sheet = "/xl/worksheets/sheet1.xml", First = "/_xmlsignatures/sig1.xml";
+
+    public override void Run(string folder)
+    {
+        AsExcel();
+        Said();
+        Trust();
+        Saving(folder);
+        Hostile();
+        Forms();
+    }
+
+    static IReadOnlyList<PackageSignature> Read(byte[] file, SignatureTrust? trust = null)
+    {
+        using var book = Workbook.Open(file);
+        return book.VerifySignatures(trust);
+    }
+
+    /// <summary>Each case of <see cref="SignatureCases"/> by the lines of Excel's answers.</summary>
+    void AsExcel()
+    {
+        var answers = File.ReadAllLines(SignatureTruth.PathOf).Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('\t')).ToLookup(f => f[0]);
+        foreach (var (name, file) in SignatureCases.All)
+        {
+            var wanted = answers[name].ToList();
+            if (wanted is [[_, "not opened", ..]])
+                continue;
+            var got = Read(file());
+            Is($"{name}: signatures", wanted.Count(f => f[1] != "unsigned"), got.Count);
+            foreach (var (answer, signature) in wanted.Where(f => f[1] != "unsigned").Zip(got))
+            {
+                string At(int field) => answer.ElementAtOrDefault(field) ?? "";
+                // Excel has a word of its own for a signature that leaves out something it has to cover; one without a
+                // certificate it calls changed.
+                var said = signature.State switch
+                {
+                    SignatureState.Unreadable => "modified error",
+                    SignatureState.Changed when signature.Findings.Any(f => f.EndsWith("is not signed.", StringComparison.Ordinal)) => "error untrusted",
+                    SignatureState.Changed => "modified untrusted",
+                    _ => "valid untrusted",
+                };
+                Is($"{name}: verdict ({string.Join(" ", signature.Findings)})", $"{At(1)} {At(2)}", said);
+                if (signature.Certificate == null)
+                    continue;
+                Is($"{name}: signer", At(3), signature.Signer);
+                Is($"{name}: issuer", At(4), signature.Certificate.IssuerName);
+                Is($"{name}: comment", At(6), signature.Comment ?? "");
+                if (signature.Holds)
+                    Is($"{name}: time", At(7).Contains("expired", StringComparison.Ordinal), signature.State == SignatureState.Expired);
+            }
+        }
+    }
+
+    void Said()
+    {
+        var second = Read(SignatureCases.All.First(c => c.Name == "twice").File())[1];
+        Is("said: comment", "seen", second.Comment);
+        Is("said: commitment", SignatureCommitment.Approved, second.Commitment);
+        Is("said: commitment in words", "A commitment", second.CommitmentText);
+        Is("said: role", "reviewer", second.Role);
+        Is("said: time", new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero), second.Time!.Value);
+        Is("said: subject", "CN=Ben Example, O=Example", second.Certificate!.Subject);
+        Is("said: parts", true, second.SignedParts.Contains(Sheet) && second.SignedParts.Contains("/_rels/.rels") && !second.SignedParts.Contains("/docProps/core.xml"));
+        var line = Guid.Parse("{8C0D5F3E-1A2B-4C3D-9E8F-001122334455}");
+        var signed = Read(SigningKit.Sign(SignatureCases.Plain(), new Signing { Signer = SignatureCases.Ann, Line = line, Text = "Ann E." }))[0];
+        Is("said: line", line, signed.Line ?? Guid.Empty);
+        Is("said: text on the line", "Ann E.", signed.Text);
+
+        using var lined = Workbook.Open(SignatureCases.Lined());
+        var place = lined.SignatureLines.Single();
+        Is("line: id", SignatureCases.Line, place.Id);
+        Is("line: signer", "Ann & Example, Chair, ann@example.com", $"{place.Signer}, {place.Title}, {place.Address}");
+        Is("line: instructions", "Read it first.", place.Instructions);
+        Is("line: comments", true, place.AllowsComments);
+    }
+
+    void Trust()
+    {
+        static SignerCertificate Of(X509Certificate2 certificate) => new(certificate.RawData);
+        static DateTime Day(int year) => new(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        foreach (var (key, hash) in new[] { ("rsa", "sha256"), ("rsa", "sha512"), ("p256", "sha256"), ("p384", "sha384"), ("p521", "sha512") })
+        {
+            var root = SigningKit.Certificate("CN=Root", key, authority: true, hash: hash);
+            var middle = SigningKit.Certificate("CN=Middle", key, root, authority: true, hash: hash);
+            var signer = SigningKit.Certificate("CN=Ann", key, middle, usage: X509KeyUsageFlags.DigitalSignature, hash: hash);
+            var file = SigningKit.Sign(SignatureCases.Plain(), new Signing { Signer = signer, Others = [middle] });
+            var alone = SigningKit.Sign(SignatureCases.Plain(), new Signing { Signer = signer });
+            SignatureState State(byte[] signed, SignatureTrust? trust) => Read(signed, trust)[0].State;
+            Is($"{key} {hash}: the root is trusted", SignatureState.Valid, State(file, new SignatureTrust { Roots = [Of(root)] }));
+            Is($"{key} {hash}: the signer is trusted", SignatureState.Valid, State(file, new SignatureTrust { Roots = [Of(signer)] }));
+            Is($"{key} {hash}: nobody is trusted", SignatureState.Untrusted, State(file, null));
+            Is($"{key} {hash}: another of the root's name", SignatureState.Untrusted, State(file, new SignatureTrust { Roots = [Of(SigningKit.Certificate("CN=Root", key, authority: true))] }));
+            Is($"{key} {hash}: one between is missing", SignatureState.Untrusted, State(alone, new SignatureTrust { Roots = [Of(root)] }));
+            Is($"{key} {hash}: the host brings it", SignatureState.Valid, State(alone, new SignatureTrust { Roots = [Of(root)], Others = [Of(middle)] }));
+            Is($"{key} {hash}: later", SignatureState.Expired, State(file, new SignatureTrust { Roots = [Of(root)], Time = Day(2046) }));
+            Is($"{key} {hash}: before", SignatureState.Expired, State(file, new SignatureTrust { Roots = [Of(root)], Time = Day(2019) }));
+        }
+        var trusted = SigningKit.Certificate("CN=Root", authority: true);
+        SignatureState By(X509Certificate2 between, SignatureTrust? trust = null) =>
+            Read(SigningKit.Sign(SignatureCases.Plain(), new Signing { Signer = SigningKit.Certificate("CN=Ann", issuer: between), Others = [between] }), trust ?? new SignatureTrust { Roots = [Of(trusted)] })[0].State;
+        Is("one between that is no authority", SignatureState.Untrusted, By(SigningKit.Certificate("CN=Middle", issuer: trusted)));
+        Is("one between that may not give certificates", SignatureState.Untrusted, By(SigningKit.Certificate("CN=Middle", issuer: trusted, authority: true, usage: X509KeyUsageFlags.DigitalSignature)));
+        Is("one between that is past its time", SignatureState.Untrusted, By(SigningKit.Certificate("CN=Middle", issuer: trusted, authority: true, from: Day(2020), to: Day(2021))));
+        Is("a key that may not sign", SignatureState.Untrusted,
+            Read(SigningKit.Sign(SignatureCases.Plain(), new Signing { Signer = SigningKit.Certificate("CN=Ann", issuer: trusted, usage: X509KeyUsageFlags.KeyEncipherment) }), new SignatureTrust { Roots = [Of(trusted)] })[0].State);
+    }
+
+    void Saving(string folder)
+    {
+        var signed = SignatureCases.All.First(c => c.Name == "twice").File();
+        using (var book = Workbook.Open(signed))
+        {
+            Is("a signed workbook says so", true, book.IsSigned);
+            using var same = new MemoryStream();
+            book.Save(same);
+            Is("saved unchanged it stays signed", "Untrusted Untrusted", States(same.ToArray()));
+            book.Save(Path.Combine(folder, "kept.xlsx"), "secret");
+            using (var locked = Workbook.Open(File.ReadAllBytes(Path.Combine(folder, "kept.xlsx")), "secret"))
+                Is("with a password too", 2, locked.VerifySignatures().Count);
+            book.Save(Path.Combine(folder, "kind.xltx"));
+            Is("not as a template, which is another kind of file", "", States(File.ReadAllBytes(Path.Combine(folder, "kind.xltx"))));
+            book.History.Begin("a change");
+            book.Sheets[0].SetValue(0, 0, 100);
+            Is("changed it is judged as it was opened", "Untrusted Untrusted", string.Join(' ', book.VerifySignatures().Select(s => s.State)));
+            var changed = book.ToArray();
+            Is("saved changed it is not signed", "", States(changed));
+            using (var package = OpcPackage.Open(changed))
+            {
+                Is("nothing of the signatures is left", "", string.Join(' ', package.PartNames.Where(n => n.Contains("signature", StringComparison.OrdinalIgnoreCase))));
+                Is("nor of their relationship and types", false, new[] { "/_rels/.rels", OpcPackage.ContentTypesPart }.Any(p => Encoding.UTF8.GetString(package.ReadBytes(p)).Contains("sig1.xml", StringComparison.Ordinal)
+                    || Encoding.UTF8.GetString(package.ReadBytes(p)).Contains("digital-signature/", StringComparison.Ordinal)));
+            }
+            book.History.Undo();
+            Is("undone it is signed again", "Untrusted Untrusted", States(book.ToArray()));
+            book.SetProperties(new DocumentProperties { Title = "Another" });
+            Is("other properties are a change", "", States(book.ToArray()));
+        }
+        using (var plain = Workbook.Open(SignatureCases.Plain()))
+            Is("an unsigned workbook says so", false, plain.IsSigned);
+
+        byte[] word;
+        using (var made = WordDocument.New("Calibri"))
+        using (var buffer = new MemoryStream())
+        {
+            made.Save(buffer);
+            word = SigningKit.Sign(buffer.ToArray(), new Signing { Signer = SignatureCases.Ann });
+        }
+        using (var document = WordDocument.Open(word))
+        using (var buffer = new MemoryStream())
+        {
+            document.Save(buffer);
+            using var again = WordDocument.Open(buffer.ToArray());
+            Is("a document keeps its signature", "True Untrusted", $"{document.IsSigned} {string.Join(' ', again.VerifySignatures().Select(s => s.State))}");
+        }
+
+        static string States(byte[] file) => string.Join(' ', Read(file).Select(s => s.State));
+    }
+
+    /// <summary>Files made to mislead or to keep a reader busy: judged at once, and never as good.</summary>
+    void Hostile()
+    {
+        var plain = SignatureCases.All.First(c => c.Name == "plain").File();
+        PackageSignature Judged(Func<string, string> change) => Read(SigningKit.Change(plain, SigningKit.Text(First, change)))[0];
+        var clock = Stopwatch.StartNew();
+        Is("a document type", SignatureState.Unreadable, Judged(x => x.Replace("<Signature ", "<!DOCTYPE x [<!ENTITY a \"b\">]><Signature ", StringComparison.Ordinal)).State);
+        Is("elements deep in each other", SignatureState.Unreadable, Judged(x => x.Replace("</Signature>", string.Concat(Enumerable.Repeat("<a>", 100_000)) + string.Concat(Enumerable.Repeat("</a>", 100_000)) + "</Signature>", StringComparison.Ordinal)).State);
+        Is("an object twice", SignatureState.Changed, Judged(x => x.Replace("</Signature>", "<Object Id=\"idPackageObject\"><Manifest/></Object></Signature>", StringComparison.Ordinal)).State);
+        Is("parts beyond number", SignatureState.Unreadable, Judged(x => x.Replace("</Manifest>", string.Concat(Enumerable.Repeat("<Reference URI=\"/xl/workbook.xml\"><DigestMethod Algorithm=\"http://www.w3.org/2000/09/xmldsig#sha1\"/><DigestValue>AAAA</DigestValue></Reference>", 120_000)) + "</Manifest>", StringComparison.Ordinal)).State);
+        Is("another kind of digest", SignatureState.Unreadable, Judged(x => x.Replace("http://www.w3.org/2001/04/xmlenc#sha256", "http://www.w3.org/2001/04/xmldsig-more#md5", StringComparison.Ordinal)).State);
+        Is("another transformation", SignatureState.Unreadable, Judged(x => x.Replace("http://schemas.openxmlformats.org/package/2006/RelationshipTransform", "http://www.w3.org/TR/1999/REC-xslt-19991116", StringComparison.Ordinal)).State);
+        Is("no certificate, but bytes", SignatureState.Unreadable, Judged(x => x.Replace("<X509Certificate>MII", "<X509Certificate>AAA", StringComparison.Ordinal)).State);
+        Is("all that at once", true, clock.Elapsed < TimeSpan.FromSeconds(20));
+
+        // An archive with two parts of one name: the engine reads the last, another program perhaps the first.
+        using var buffer = new MemoryStream();
+        buffer.Write(plain);
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Update, true))
+        {
+            using var entry = zip.CreateEntry(Sheet[1..]).Open();
+            using var package = OpcPackage.Open(plain);
+            entry.Write(package.ReadBytes(Sheet));
+        }
+        Is("two parts of one name", SignatureState.Changed, Read(buffer.ToArray())[0].State);
+    }
+
+    /// <summary>The canonical forms of a document that has something of everything, as another program (libxml2) makes them.</summary>
+    void Forms()
+    {
+        const string source = "<?xml version=\"1.0\"?>\n<!-- before -->\n<?pi  one ?>\n<a xmlns=\"u:a\" xmlns:b=\"u:b\" xmlns:c=\"u:c\" z=\"1\" b:y=\"2\" c:y=\"3\" y=\" a&#9;&#10;&quot;&lt;&gt;&amp;\" >"
+            + "<b:x xmlns:b=\"u:b2\" xmlns=\"\"><q/></b:x><!-- in --><c xmlns=\"u:a\" xml:lang=\"de\"> t&#13;<![CDATA[<&>]]>&gt;</c><d xmlns=\"\"/></a>\n<!-- after -->\n";
+        const string head = "<a xmlns=\"u:a\" xmlns:b=\"u:b\" xmlns:c=\"u:c\" y=\" a&#x9;&#xA;&quot;&lt;>&amp;\" z=\"1\" b:y=\"2\" c:y=\"3\">", tail = "<c xml:lang=\"de\"> t&#xD;&lt;&amp;&gt;&gt;</c><d xmlns=\"\"></d></a>";
+        var document = SignedMarkup.Read(Encoding.UTF8.GetBytes(source));
+        string Form(string method) => Encoding.UTF8.GetString(CanonicalXml.Of(document, method));
+        Is("inclusive", "<?pi one ?>\n" + head + "<b:x xmlns=\"\" xmlns:b=\"u:b2\"><q></q></b:x>" + tail, Form(CanonicalXml.Inclusive));
+        Is("inclusive with comments", "<!-- before -->\n<?pi one ?>\n" + head + "<b:x xmlns=\"\" xmlns:b=\"u:b2\"><q></q></b:x><!-- in -->" + tail + "\n<!-- after -->", Form(CanonicalXml.Inclusive + "#WithComments"));
+        Is("exclusive", "<?pi one ?>\n" + head + "<b:x xmlns:b=\"u:b2\"><q xmlns=\"\"></q></b:x>" + tail, Form("http://www.w3.org/2001/10/xml-exc-c14n#"));
+        var part = document.Root.Elements.First();
+        Is("a part, inclusive", "<b:x xmlns:b=\"u:b2\" xmlns:c=\"u:c\"><q></q></b:x>", Encoding.UTF8.GetString(CanonicalXml.Of(part)));
+        Is("a part, exclusive", "<b:x xmlns:b=\"u:b2\"><q></q></b:x>", Encoding.UTF8.GetString(CanonicalXml.Of(part, "http://www.w3.org/2001/10/xml-exc-c14n#")));
+        Is("a part, exclusive with a prefix listed", "<b:x xmlns:b=\"u:b2\" xmlns:c=\"u:c\"><q></q></b:x>", Encoding.UTF8.GetString(CanonicalXml.Of(part, "http://www.w3.org/2001/10/xml-exc-c14n#", ["c"])));
+    }
+}

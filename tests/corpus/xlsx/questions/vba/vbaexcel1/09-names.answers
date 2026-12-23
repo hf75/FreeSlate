@@ -1,0 +1,123 @@
+# hash=22C5B06546E3CE5E excel=16.0.20625 asked=2026-12-23
+== Made
+L0
+$NameTotal=Sheet1!$A$1:$B$2=Sheet1!$A$1:$B$21
+$$A$1:$B$2
+$=Sheet1!R1C1:R2C2
+$=Sheet1!$A$1:$B$2
+$=Sheet1!Z1S1:Z2S2
+$Total
+B-1
+$
+L-4142
+E1004
+E1004
+B-1
+$FalschFalsch
+$Total
+$Total
+$Total
+E1004
+E9
+E9
+$$A$1:$B$2
+L1
+== MadeOtherwise
+$=Sheet1!$A$1
+$=Sheet1!B2 =Sheet1!RC
+E1004
+$=5String
+$="abc"
+$=SUM(Sheet1!$A$1:$A$3)*2
+$=SUMME(Sheet1!$A$1:$A$3)*2
+E1004
+$=Sheet1!$C$3:$D$4
+$={1,2,3}
+B0
+$=TRUE
+E1004
+$=43832
+E1004
+E1004
+L10
+== NamesRefused
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+I0
+I0
+E1004
+I0
+E1004
+I0
+E1004
+E1004
+I0
+I0
+E1004
+E1004
+E1004
+I0
+I0
+L8
+== OfSheets
+$Sheet1!placeWorksheetSheet1
+$Other!place
+$Sheet1!place
+$211
+$$C$3$B$2
+$Other!second2
+$=Sheet1!$C$3
+$=Other!$B$2
+$=Other!$B$2
+$=Other!$B$2
+E9
+$='My other'!$B$2
+L1
+== Changed
+I0
+$second1
+$=second*28
+I0
+$=Sheet1!$A$20
+E1004
+$=Sheet1!$A$2
+I0
+$=714
+I0
+$=Sheet1!$C$3
+I0
+$about
+I0
+B0
+I0
+$second
+I0
+L0
+E424
+$=second*2err 2029
+E1004
+== SortedNames
+$_x,a.b,a_b,ab,ähnlich,Alpha,alpha10,alpha2,beta,Zeta,
+L9
+== RangeOfNames
+$=Sheet1!$B$2:$C$3
+$block
+E1004
+$$B$2:$C$3
+$$B$2
+E1004
+E1004
+D5
+$$B$2:$C$3
+D3
+$=Sheet1!$B$3:$C$4
+$=Sheet1!#REF!
+E1004
+== CreatedFromLabels
+I0
+$2One=Sheet1!$A$2=Sheet1!$B$2

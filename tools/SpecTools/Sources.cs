@@ -7,6 +7,8 @@ public static class Sources
 
     const string Ecma = "https://ecma-international.org/wp-content/uploads/";
     const string MsOpenSpecs = "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/";
+    const string MsWindowsSpecs = "https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/";
+    const string MsSqlSpecs = "https://sqlprotocoldocs-cgcjdngdb5dee9c6.b02.azurefd.net/";
 
     public static readonly Download[] Downloads =
     [
@@ -20,7 +22,14 @@ public static class Sources
         new(MsOpenSpecs + "MS-ODRAWXML/%5bMS-ODRAWXML%5d.pdf", "MS-ODRAWXML.pdf"),
         new(MsOpenSpecs + "MS-XLSX/%5bMS-XLSX%5d.pdf", "MS-XLSX.pdf"),
         new("https://raw.githubusercontent.com/dotnet/Open-XML-SDK/main/data/namespaces.json", "openxml-sdk-namespaces.json"),
+        // Older and binary files: workbooks, drawings, compound files with their properties, encryption.
+        Microsoft("MS-XLS", folder: "ms-xls/"), Microsoft("MS-XLSB", folder: "ms-xlsb/"), Microsoft("MS-CTXLS"), Microsoft("MS-ODRAW"), Microsoft("MS-OSHARED"), Microsoft("MS-OFFCRYPTO"),
+        Microsoft("MS-CFB", MsWindowsSpecs), Microsoft("MS-OLEPS", MsWindowsSpecs), Microsoft("MS-OLEDS", MsWindowsSpecs), Microsoft("MS-XCA", MsWindowsSpecs),
+        // Macros and dialogs, queries, the data model.
+        Microsoft("MS-OVBA"), Microsoft("MS-VBAL"), Microsoft("MS-OFORMS"), Microsoft("MS-CUSTOMUI"), Microsoft("MS-QDEFF"), Microsoft("MS-XLDM"), Microsoft("MS-SSAS", MsSqlSpecs), Microsoft("MS-SSAS-T", MsSqlSpecs),
     ];
+
+    static Download Microsoft(string name, string from = MsOpenSpecs, string folder = "") => new($"{from}{name}/%5b{name}%5d.pdf", $"{folder}{name}.pdf");
 
     /// <summary>Microsoft documents whose appendix contains full XML schemas of the Office extensions.</summary>
     public static readonly string[] MsSchemaDocs = ["MS-DOCX", "MS-PPTX", "MS-ODRAWXML", "MS-XLSX"];
