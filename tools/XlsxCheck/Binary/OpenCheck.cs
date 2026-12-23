@@ -18,6 +18,44 @@ namespace XlsxCheck.Binary;
 [SupportedOSPlatform("windows")]
 static class OpenCheck
 {
+    /// <summary>
+    /// Has Excel open the sample of `small`, a workbook the engine made with a little of everything, as .xlsx, as .xlsb and
+    /// as .xlsb with a password, and a workbook with macros as .xlsb: whether it says the same of all.
+    /// </summary>
+    public static int Sample(int show)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(XlsbBooks.Root, "sample")).FullName;
+        string Here(string name) => Path.Combine(folder, name);
+        File.WriteAllBytes(Here("sample.xlsx"), BinarySteps.Everything());
+        using (var book = Workbook.Open(Here("sample.xlsx")))
+        {
+            book.Save(Here("sample.xlsb"));
+            book.Save(Here("closed.xlsb"), "wide open");
+        }
+        List<(string, string)> files = [(Here("sample.xlsx"), Here("sample.xlsx.excel.xlsx")), (Here("sample.xlsb"), Here("sample.xlsb.excel.xlsx"))];
+        if (Path.Combine(FeatureBooks.Folder("macros"), "excel.xlsb") is var macros && File.Exists(macros))
+        {
+            using var book = Workbook.Open(File.ReadAllBytes(macros));
+            book.Save(Here("macros.xlsb"));
+            files.Add((Here("macros.xlsb"), Here("macros.xlsb.excel.xlsx")));
+        }
+        var answers = XlsbTruth.Open(files).Concat(XlsbTruth.Open([(Here("closed.xlsb"), Here("closed.xlsb.excel.xlsx"))], "wide open")).ToList();
+        foreach (var (file, answer) in answers)
+            Console.WriteLine($"  {Path.GetFileName(file)}: {JsonSerializer.Serialize(answer)}");
+        using var truth = OpcPackage.Open(File.ReadAllBytes(Here("sample.xlsx.excel.xlsx")));
+        var compare = new MarkupCompare(show) { Saved = true };
+        var alike = 0;
+        foreach (var name in new[] { "sample.xlsb", "closed.xlsb" })
+        {
+            using var answer = OpcPackage.Open(File.ReadAllBytes(Here(name + ".excel.xlsx")));
+            alike += compare.Packages(name, truth, answer, []) ? 1 : 0;
+        }
+        compare.Print(100);
+        var refused = answers.Count(a => a.Value.ContainsKey("error"));
+        Console.WriteLine($"xlsbwrite sample: {answers.Count} workbooks of the engine, {refused} refused, {alike} of 2 as Excel finds the .xlsx");
+        return refused;
+    }
+
     sealed record Asked(string Name, string Truth, string Ours, string Answer, string Note);
 
     public static int Run(List<(string Name, string Source, string Truth)> chosen, List<string> filters, int show, List<string> parts, bool ask, string folder)

@@ -79,7 +79,7 @@ sealed class BinarySteps : SmallSteps
     }
 
     /// <summary>A workbook with a little of everything the binary format has records for.</summary>
-    static byte[] Everything()
+    public static byte[] Everything()
     {
         using var book = Workbook.Create("Sales", "Notes", "Hidden");
         var (sheet, notes, hidden) = (book.Sheets[0], book.Sheets[1], book.Sheets[2]);

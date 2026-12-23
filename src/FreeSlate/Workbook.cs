@@ -152,8 +152,8 @@ public sealed partial class Workbook : IDisposable
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);
         SaveMacros(parts, macros);
-        // A workbook nobody changed is saved as it came.
-        if (RemovesPersonalInformation && (parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
+        // A workbook nobody changed is saved as it came, but for one in another format.
+        if (RemovesPersonalInformation && (!cells || parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
             LeaveOutPeople(parts);
         return parts;
     }

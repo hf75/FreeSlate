@@ -94,7 +94,7 @@ sealed class XlsbWriter
     {
         var sheets = Sheets();
         using var saved = new MemoryStream();
-        book.Package.Save(saved, parts);
+        book.Package.Save(saved, PackageSignatures.Settled(book.Package, parts));
         using var package = OpcPackage.Open(saved.ToArray());
         Convert(package, sheets);
         using var output = new MemoryStream();
