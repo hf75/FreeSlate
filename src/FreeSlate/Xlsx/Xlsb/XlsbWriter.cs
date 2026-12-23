@@ -286,8 +286,7 @@ sealed class XlsbWriter
         {
             var document = package.ReadXml(name);
             // Excel knows the old drawings (Requires="v"): it takes what stands for them in a strict file, mostly nothing since
-            // the old drawing holds the shape, and refuses a binary workbook with the alternative (measured with
-            // universal-content-strict.xlsx of ClosedXML).
+            // the old drawing holds the shape, and that alone is in the binary workbook it saves (measured).
             XNamespace mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
             foreach (var alternative in document.Descendants(mc + "AlternateContent").ToList())
             {

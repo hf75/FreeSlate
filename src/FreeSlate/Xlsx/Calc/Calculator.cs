@@ -205,9 +205,6 @@ sealed partial class Calculator
     /// <summary>Marks every formula of a sheet for calculation, and every cell an array formula fills.</summary>
     void Mark(Worksheet sheet)
     {
-        // The formulas of a sheet of Excel 4 macros are its commands: they stay what they were when they ran.
-        if (sheet.Kind == SheetKind.Macro)
-            return;
         var cells = sheet.Cells;
         for (var r = 0; r < cells.RowCount; r++)
         {

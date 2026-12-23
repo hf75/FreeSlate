@@ -306,7 +306,7 @@ sealed partial class Calculator
         // A data table reads its head and its input cells; what reads the table waits once that gives others results.
         if ((cell.Flags & CellFlags.TableAnchor) != 0)
             Tabled(sheet, false);
-        if (!cell.HasFormula || (cell.Flags & CellFlags.Dirty) != 0 || sheet.Kind == SheetKind.Macro)
+        if (!cell.HasFormula || (cell.Flags & CellFlags.Dirty) != 0)
             return;
         cell.Flags |= CellFlags.Dirty;
         waiting.Add((sheet, row, column));

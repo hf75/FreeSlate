@@ -86,8 +86,36 @@ sealed class BinarySteps : SmallSteps
         Histories();
         Models();
         Leftovers();
+        OldDrawings();
         Controls();
         Scripts();
+    }
+
+    /// <summary>A strict file refers to the old drawing of its notes in an alternative for those who know it; the binary file does plainly.</summary>
+    void OldDrawings()
+    {
+        using var book = Workbook.Create();
+        book.Sheets[0].SetNote("B2", "a note");
+        using var file = new MemoryStream();
+        file.Write(book.ToArray());
+        using (var archive = new System.IO.Compression.ZipArchive(file, System.IO.Compression.ZipArchiveMode.Update, leaveOpen: true))
+        {
+            var part = archive.GetEntry("xl/worksheets/sheet1.xml")!;
+            string markup;
+            using (var reader = new StreamReader(part.Open()))
+                markup = reader.ReadToEnd();
+            var at = markup.IndexOf("<legacyDrawing ", StringComparison.Ordinal);
+            var end = markup.IndexOf("/>", at, StringComparison.Ordinal) + 2;
+            markup = markup[..at] + "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:v=\"urn:schemas-microsoft-com:vml\"><mc:Choice Requires=\"v\">"
+                + markup[at..end] + "</mc:Choice></mc:AlternateContent>" + markup[end..];
+            part.Delete();
+            using var writer = new StreamWriter(archive.CreateEntry("xl/worksheets/sheet1.xml").Open());
+            writer.Write(markup);
+        }
+        using var strict = Workbook.Open(file.ToArray());
+        using var again = Workbook.Open(strict.ToArray(WorkbookFormat.Binary));
+        again.Sheets[0].Load();
+        Is("the old drawing of a strict file", "legacyDrawing", string.Join(' ', again.Sheets[0].Sections.Select(s => s.Name).Where(n => n is "legacyDrawing" or "AlternateContent")));
     }
 
     /// <summary>Controls of forms, on a sheet of cells and on a dialog sheet made here: the format holds them in the old drawing alone.</summary>

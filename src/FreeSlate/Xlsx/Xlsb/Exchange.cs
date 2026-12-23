@@ -135,6 +135,9 @@ sealed partial class Exchange
         ["x"] = "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
         ["xm"] = "http://schemas.microsoft.com/office/excel/2006/main",
         ["mc"] = "http://schemas.openxmlformats.org/markup-compatibility/2006",
+        // Only in the alternatives of strict files, which refer to the old drawings in no other way: <mc:Choice Requires="v">
+        // holds the legacyDrawing of a sheet, and without it Excel refuses a binary workbook with notes (measured).
+        ["v"] = "urn:schemas-microsoft-com:vml",
         ["xml"] = XNamespace.Xml,
     };
 
