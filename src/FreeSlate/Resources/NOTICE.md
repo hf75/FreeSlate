@@ -24,6 +24,11 @@ renderer then takes its definition from here.
 lazily by `Pptx/SmartArt/Library.cs`). SmartArt generation embeds these definitions verbatim along with a precomputed
 `dsp:drawing` part and presentation points so generated SmartArt diagrams are identical to Word's.
 
+`excelLibrary.txt`, `officeLibrary.txt` and `projectLibrary.txt` list what the object libraries of Excel, of Office and of
+VBA's editor have, so that macros written for them are understood: the names of types, members, parameters and constants, their
+kinds, and the constants' numbers, as the type libraries that come with Office 16 give them to every program that uses them. They
+hold no text of the documentation and no code. `VbaLibrary.Declares` describes the format.
+
 `cmykToRgb.bin` holds the colors PowerPoint shows for CMYK pictures without a color profile of their own: 9⁴ CMYK
 patches (levels 0, 32, … 255; RGB triplets, cyan varying slowest and black fastest) measured from PowerPoint's
 rendering of a patch chart by `dotnet run --project tools/Fidelity -- harvest-cmyk`.

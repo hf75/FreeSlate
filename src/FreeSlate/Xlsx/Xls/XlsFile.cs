@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using FreeSlate.Opc;
+using FreeSlate.Vba;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -32,13 +33,13 @@ static class XlsFile
     /// The project of the macros, a storage beside the workbook stream, as a file of its own, and its signatures, which are among the workbook's properties; null where there is none, and for a
     /// damaged one, without which the workbook is read.
     /// </summary>
-    static (byte[]? Project, IReadOnlyList<(Vba.VbaSignatureKind, byte[])> Signatures) Project(byte[] bytes)
+    static (byte[]? Project, IReadOnlyList<(VbaSignatureKind, byte[])> Signatures) Project(byte[] bytes)
     {
         try
         {
             var root = CompoundStorage.Read(bytes);
-            return root.Storage("_VBA_PROJECT_CUR") is { } project && Vba.VbaProject.Find(project) != null
-                ? (project.As(CompoundStorage.RootName).ToArray(), Vba.VbaProject.SignaturesOf(root.Stream(PropertySet.DocumentSummaryStream))) : (null, []);
+            return root.Storage("_VBA_PROJECT_CUR") is { } project && VbaProject.Find(project) != null
+                ? (project.As(CompoundStorage.RootName).ToArray(), VbaProject.SignaturesOf(root.Stream(PropertySet.DocumentSummaryStream))) : (null, []);
         }
         catch (InvalidDataException)
         {

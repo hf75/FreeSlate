@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using FreeSlate.Vba;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Xls;
@@ -122,7 +123,7 @@ sealed partial class XlsxParts
             var links = "";
             foreach (var (kind, bytes) in book.ProjectSignatures)
             {
-                var (name, type) = Vba.VbaProject.PartOf(kind);
+                var (name, type) = VbaProject.PartOf(kind);
                 Entry("xl/" + name + ".bin", bytes);
                 Override("/xl/" + name + ".bin", "application/vnd.ms-office." + name);
                 links += "<Relationship Id=\"rId" + ((int)kind + 1) + "\" Type=\"" + type + "\" Target=\"" + name + ".bin\"/>";

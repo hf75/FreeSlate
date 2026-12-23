@@ -50,15 +50,18 @@ public sealed partial class VbaCommand : ICheckCommand
     static (int Same, int Close, int Other) Compare(VbaQuestions file, Dictionary<string, string[]> answers, int shown)
     {
         var (same, close, other) = (0, 0, 0);
-        var machine = Machine(file.Modules, file.AskedOn);
+        var machine = file.InWorkbook ? null : Machine(file.Modules, file.AskedOn);
+        MacroWorkbook? book = null;
         foreach (var (module, function) in file.Functions)
         {
             var wanted = answers.GetValueOrDefault(function) ?? [];
             string[] got;
             try
             {
-                machine.StepLimit = 50_000_000;
-                got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function) : machine.Run(module + "." + function).ToText());
+                if (file.InWorkbook && (book == null || file.IsEachAlone))
+                    book = new MacroWorkbook(file.Modules, file.AskedOn);
+                machine?.StepLimit = 50_000_000;
+                got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function) : book != null ? book.Run(module + "." + function) : machine!.Run(module + "." + function).ToText());
             }
             catch (Exception e)
             {

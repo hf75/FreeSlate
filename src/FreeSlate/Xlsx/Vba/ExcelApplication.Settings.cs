@@ -1,0 +1,70 @@
+namespace FreeSlate.Xlsx;
+
+// The settings of the application that change what macros do, or what the program around them shows.
+public sealed partial class ExcelApplication
+{
+    /// <summary>
+    /// Whether the user sees what macros do while they do it. False is the wish of a macro to be quick: a program paints nothing until it is True again, which
+    /// it is when the last macro has ended, as in Excel.
+    /// </summary>
+    public bool ScreenUpdating
+    {
+        get => screenUpdating;
+        set => Set(ref screenUpdating, value, nameof(ScreenUpdating));
+    }
+
+    bool screenUpdating = true;
+
+    /// <summary>Whether Excel asks before it does something that cannot be undone or loses something; without it takes the answer it recommends.</summary>
+    public bool DisplayAlerts
+    {
+        get => displayAlerts;
+        set => Set(ref displayAlerts, value, nameof(DisplayAlerts));
+    }
+
+    bool displayAlerts = true;
+
+    /// <summary>Whether procedures of events are called.</summary>
+    public bool EnableEvents
+    {
+        get => enableEvents;
+        set => Set(ref enableEvents, value, nameof(EnableEvents));
+    }
+
+    bool enableEvents = true;
+
+    /// <summary>What a macro wrote into the status bar; null where Excel writes there itself.</summary>
+    public string? StatusBar
+    {
+        get => statusBar;
+        set => Set(ref statusBar, value, nameof(StatusBar));
+    }
+
+    string? statusBar;
+
+    /// <summary>The mouse pointer a macro wants, by the number of Excel's constants: -4143 for the one that depends on the place (xlDefault), 2 for the hourglass (xlWait).</summary>
+    public int Cursor
+    {
+        get => cursor;
+        set => Set(ref cursor, value, nameof(Cursor));
+    }
+
+    int cursor = -4143;
+
+    /// <summary>Whether the user may work with the sheets while macros run; what a macro sets to False it sets to True again itself.</summary>
+    public bool Interactive
+    {
+        get => interactive;
+        set => Set(ref interactive, value, nameof(Interactive));
+    }
+
+    bool interactive = true;
+
+    void Set<T>(ref T place, T value, string name)
+    {
+        if (EqualityComparer<T>.Default.Equals(place, value))
+            return;
+        place = value;
+        Host.SettingChanged(this, name);
+    }
+}
