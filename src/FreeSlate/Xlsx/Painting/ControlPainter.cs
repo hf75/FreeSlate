@@ -1,0 +1,637 @@
+using System.Globalization;
+using System.Text;
+using FreeSlate.Drawing;
+using FreeSlate.Rendering;
+using FreeSlate.Text;
+using FreeSlate.Xlsx.Drawings;
+using FreeSlate.Xlsx.Objects;
+using FreeSlate.Xlsx.Printing;
+using FreeSlate.Xlsx.Strings;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx.Painting;
+
+/// <summary>Which part of a control the mouse holds down.</summary>
+enum ControlPart
+{
+    None,
+    /// <summary>The control's face: a button's, the box of a check box, the button of a drop-down list.</summary>
+    Face,
+    /// <summary>The arrow at the upper or left end.</summary>
+    Back,
+    /// <summary>The arrow at the lower or right end.</summary>
+    Forth,
+    /// <summary>A scroll bar's trough before its thumb, and behind it.</summary>
+    PageBack,
+    PageForth,
+    Thumb,
+    /// <summary>An entry of a list.</summary>
+    Entry,
+}
+
+/// <summary>
+/// Draws form controls as Excel 16 draws them on the screen, measured in pictures of its window at 75, 100, 130 and 200
+/// percent: with lines of one pixel whatever the zoom, and signs of 12 or 13 pixels that are stretched with it. The signs
+/// are given below as rows of pixels. A control that is not enabled looks like any other.
+/// </summary>
+sealed partial class ControlPainter
+{
+    static readonly RgbColor White = new(1, 1, 1), Black = RgbColor.Black;
+    static readonly RgbColor Face = Rgb(0xF0F0F0), Shadow = Rgb(0xA0A0A0), Dark = Rgb(0x646464), Chosen = Rgb(0x0078D4), Border = Rgb(0x828790), Thumb = Rgb(0x858585), ThumbEdge = Rgb(0x929292), ThumbEnd = Rgb(0x939393);
+
+    static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);
+
+    readonly SheetDevice device;
+    readonly SheetControl control;
+    readonly ControlPart pressed;
+    readonly double zoom, pt;
+    readonly int left, top, right, bottom;
+    /// <summary>The edges as they lie between pixels, by which texts are placed.</summary>
+    readonly double x0, y0, x1, y1;
+    readonly List<SceneItem> items = [];
+
+    ControlPainter(SheetDevice device, SheetControl control, ControlPart pressed, double left, double top, double right, double bottom)
+    {
+        (this.device, this.control, this.pressed) = (device, control, pressed);
+        // On paper too the measures are pixels of the screen, so many of which are one of the printer's.
+        (zoom, pt) = (device.Percent / 100 * (device.OnPaper ? 0.75 / device.Point : 1), device.Point);
+        (x0, y0, x1, y1) = (left, top, right, bottom);
+        (this.left, this.top, this.right, this.bottom) = (Round(left), Round(top), Round(right), Round(bottom));
+    }
+
+    static int Round(double value) => (int)Math.Floor(value + 0.5);
+
+    int Scaled(double pixels) => Round(pixels * zoom);
+
+    /// <summary>The items of a control whose edges lie at pixels of a screen.</summary>
+    public static List<SceneItem> OnScreen(SheetDevice device, SheetControl control, double left, double top, double right, double bottom, ControlPart pressed = ControlPart.None)
+    {
+        var painter = new ControlPainter(device, control, pressed, left, top, right, bottom);
+        painter.Paint();
+        return painter.items;
+    }
+
+    void Paint()
+    {
+        if (right <= left || bottom <= top)
+            return;
+        switch (control.Kind)
+        {
+            case ControlKind.Button:
+                Button();
+                break;
+            case ControlKind.CheckBox or ControlKind.OptionButton:
+                Check();
+                break;
+            case ControlKind.GroupBox:
+                Group();
+                break;
+            case ControlKind.Label:
+                Texts(x0);
+                break;
+            case ControlKind.ListBox:
+                List();
+                break;
+            case ControlKind.DropDown:
+                Drop();
+                break;
+            case ControlKind.ScrollBar:
+                Bar(left, top, right, bottom);
+                break;
+            case ControlKind.Spinner:
+                Spinner();
+                break;
+            case ControlKind.EditBox:
+                Sunken(left, top, right, bottom, White);
+                Texts(x0 + 1);
+                break;
+        }
+    }
+
+    // ---------------------------------------------------------------- pixels
+
+    void Rect(double x, double y, double width, double height, RgbColor color)
+    {
+        if (width > 0 && height > 0)
+            items.Add(new RectItem(x * pt, y * pt, width * pt, height * pt, color));
+    }
+
+    /// <summary>A line of a pixel around a rectangle, its lower right corner a pixel of the line itself.</summary>
+    void Frame(int x0, int y0, int x1, int y1, RgbColor color) => Frame(x0, y0, x1, y1, color, color);
+
+    /// <summary>A line of a pixel around a rectangle, in one color above and at the left and in another below and at the right, which has the corners between them.</summary>
+    void Frame(int x0, int y0, int x1, int y1, RgbColor first, RgbColor last)
+    {
+        Rect(x0, y0, x1 - x0, 1, first);
+        Rect(x0, y0 + 1, 1, y1 - y0 - 1, first);
+        Rect(x0, y1, x1 - x0 + 1, 1, last);
+        Rect(x1, y0, 1, y1 - y0, last);
+    }
+
+    /// <summary>A sunken field: shadowed above and at the left, light below and at the right; its edges are inside the last row and column.</summary>
+    void Sunken(int x0, int y0, int x1, int y1, RgbColor ground)
+    {
+        Rect(x0, y0, x1 - x0, y1 - y0, ground);
+        Frame(x0, y0, x1 - 1, y1 - 1, Shadow, Face);
+        Rect(x0 + 1, y0 + 1, x1 - x0 - 2, 1, Dark);
+        Rect(x0 + 1, y0 + 1, 1, y1 - y0 - 2, Dark);
+    }
+
+    /// <summary>A raised plate, or one pushed in.</summary>
+    void Raised(int x0, int y0, int x1, int y1, bool down)
+    {
+        Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, Face);
+        if (down)
+        {
+            Frame(x0, y0, x1, y1, Dark, White);
+            Frame(x0 + 1, y0 + 1, x1 - 1, y1 - 1, Shadow, Face);
+            return;
+        }
+        Frame(x0, y0, x1, y1, White, Dark);
+        Frame(x0 + 1, y0 + 1, x1 - 1, y1 - 1, Face, Shadow);
+    }
+
+    /// <summary>The rows of a sign of 13 by 13 pixels for a flat check box: # is black, . the field in it.</summary>
+    static readonly string[] CheckBox =
+    [
+        "#############", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#############",
+    ];
+
+    /// <summary>One of 12 by 12 for a sunken check box: a for the shadow, e for the darker one, o for the light edge.</summary>
+    static readonly string[] SunkenCheckBox =
+    [
+        "aaaaaaaaaaaa", "aeeeeeeeeeeo", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "aooooooooooo",
+    ];
+
+    /// <summary>The mark in either, from its third row and column on.</summary>
+    static readonly string[] Mark = ["......#", ".....##", "#...###", "##.###.", "#####..", ".###...", "..#...."];
+
+    static readonly string[] OptionButton =
+    [
+        "    .###.    ", "  .##...##.  ", " .#.......#. ", " #.........# ", ".#.........#.", "#...........#", "#...........#", "#...........#", ".#.........#.", " #.........# ", " .#.......#. ", "  .##...##.  ", "    .###.    ",
+    ];
+
+    static readonly string[] SunkenOptionButton =
+    [
+        "    aaaa    ", "  aeeeeeea  ", " aea.....ea ", " ea.......a ", "ae.........a", "ae.........a", "ae.........a", "ae.........a", " e.........a", " ae.......a ", "  aa.....ao ", "    aaaaa   ",
+    ];
+
+    /// <summary>The dots of the two kinds.</summary>
+    static readonly string[] Dot = ["  ###  ", " ##### ", "#######", "#######", "#######", " ##### ", "  ###  "];
+
+    static readonly string[] SunkenDot = ["  aaa  ", " ##### ", "a#####a", "a#####a", "a#####a", " ##### ", "  aaa  "];
+
+    /// <summary>
+    /// A sign of pixels stretched to a size, as Windows stretches a bitmap: enlarged by repeating pixels, made smaller so
+    /// that black ones stay.
+    /// </summary>
+    void Sign(string[] rows, int x, int y, int size)
+    {
+        var from = rows.Length;
+        var paths = new Dictionary<char, StringBuilder>();
+        char At(int column, int row)
+        {
+            if (size >= from)
+                return rows[(int)((row + 0.5) * from / size)][(int)((column + 0.5) * from / size)];
+            var (r0, r1, c0, c1) = (row * from / size, Math.Max(row * from / size + 1, (row + 1) * from / size), column * from / size, Math.Max(column * from / size + 1, (column + 1) * from / size));
+            for (var r = r0; r < r1; r++)
+            {
+                for (var c = c0; c < c1; c++)
+                {
+                    if (rows[r][c] == '#')
+                        return '#';
+                }
+            }
+            return rows[r0][c0];
+        }
+        for (var row = 0; row < size; row++)
+        {
+            for (var column = 0; column < size;)
+            {
+                var c = At(column, row);
+                var end = column + 1;
+                while (end < size && At(end, row) == c)
+                    end++;
+                if (c != ' ')
+                {
+                    if (!paths.TryGetValue(c, out var path))
+                        paths[c] = path = new StringBuilder();
+                    path.Append(CultureInfo.InvariantCulture, $"M{(x + column) * pt:0.####} {(y + row) * pt:0.####}H{(x + end) * pt:0.####}V{(y + row + 1) * pt:0.####}H{(x + column) * pt:0.####}Z");
+                }
+                column = end;
+            }
+        }
+        items.Add(new PathsItem([.. paths.Select(p => new PathItem(p.Value.ToString(), p.Key switch { '#' => Black, 'a' => Shadow, 'e' => Dark, 'o' => Face, _ => White }, null, 0))]));
+    }
+
+    /// <summary>A sign with another laid into it from its third row and column on; a place that is empty in the second shows the first.</summary>
+    static string[] With(string[] sign, string[] mark, char empty)
+    {
+        var made = sign.Select(r => r.ToCharArray()).ToArray();
+        for (var r = 0; r < mark.Length; r++)
+        {
+            for (var c = 0; c < mark[r].Length; c++)
+            {
+                if (mark[r][c] != empty)
+                    made[r + 3][c + 3] = mark[r][c];
+            }
+        }
+        return [.. made.Select(r => new string(r))];
+    }
+
+    /// <summary>The checkered field of a check box that is neither on nor off.</summary>
+    static string[] Checkered(string[] sign, int from, int size)
+    {
+        var made = sign.Select(r => r.ToCharArray()).ToArray();
+        for (var r = 0; r < size; r++)
+        {
+            for (var c = 0; c < size; c++)
+                made[r + from][c + from] = (r + c) % 2 == 0 ? '#' : '.';
+        }
+        return [.. made.Select(r => new string(r))];
+    }
+
+    // ---------------------------------------------------------------- texts
+
+    /// <summary>What a text keeps from the control's sides and from its top and bottom, in pixels at 100 percent (27432 and 18288 EMU).</summary>
+    const double Beside = 2.88, Above = 1.92;
+
+    /// <summary>
+    /// The control's text, from a place on, broken into lines as wide as the whole control: beside the sign of a check box
+    /// it reaches as much farther than the control's right edge. Lines that do not
+    /// fit whole are left out, but for the first, and the others stand where they would without them (a check box 40
+    /// pixels high shows two of the four lines of its text, centered). The letters are as wide as their outlines are, not
+    /// fitted to pixels as in cells; the baselines lie on whole pixels. Excel sets the text of a label lower than at the
+    /// top of its box where the zoom is above 100 percent, by up to 7 pixels at 200, so that it cuts it: that is not done here.
+    /// </summary>
+    void Texts(double from, double shift = 0)
+    {
+        var runs = control.TextRuns;
+        if (runs.Count == 0)
+            return;
+        var laid = runs.Select(r => new Laid(this, r, outlines: true)).ToList();
+        var (begin, end, room) = (from + Beside * zoom, from + x1 - x0 - Beside * zoom, y1 - y0 - Above * zoom);
+        var lines = TextLines.Break([.. laid.Select(l => new TextSpan(l.Text, l.Widths, 0))], (int)Math.Max(1, (x1 - x0 - Beside * zoom) / laid[0].Unit));
+        var heights = lines.Select(line => (Above: Tallest(line, l => l.Ascent), Below: Tallest(line, l => l.Descent))).ToList();
+        var (count, high) = (0, 0.0);
+        while (count < lines.Count && (count == 0 || high + heights[count].Above + heights[count].Below <= room))
+        {
+            high += heights[count].Above + heights[count].Below;
+            count++;
+        }
+        var y = control.VerticalTextAlignment switch { VerticalAlignment.Center or VerticalAlignment.Distributed => (y0 + y1 - high) / 2, VerticalAlignment.Bottom => y1 - Above * zoom - high, _ => y0 + Above * zoom } + shift;
+        var drawn = new List<SceneItem>();
+        for (var i = 0; i < count; i++)
+        {
+            var width = lines[i].Width * laid[0].Unit;
+            var x = control.TextAlignment switch { HorizontalAlignment.Center or HorizontalAlignment.Distributed => (begin + end - width) / 2, HorizontalAlignment.Right => end - width, _ => begin } + shift;
+            var baseline = Baseline(y + heights[i].Above);
+            foreach (var piece in lines[i].Pieces)
+                laid[piece.Run].Draw(piece.Start, piece.Length, x + piece.X * laid[0].Unit, baseline, drawn);
+            y += heights[i].Above + heights[i].Below;
+        }
+        items.Add(new ClipItem(left * pt, top * pt, (right - left + 1 + from - x0) * pt, (bottom - top + 1) * pt, drawn));
+
+        double Tallest(TextLine line, Func<Laid, double> part) => line.Pieces.Count > 0 ? line.Pieces.Max(p => part(laid[p.Run])) : part(laid[Math.Max(0, line.Feed)]);
+    }
+
+    /// <summary>The pixel a baseline lies on that falls between two (measured in 24 texts at four zooms: a third of a pixel counts as a whole one).</summary>
+    static double Baseline(double y) => Math.Floor(y + 0.65);
+
+    /// <summary>A run of a text with its font as large as it is drawn.</summary>
+    sealed class Laid
+    {
+        readonly ControlPainter painter;
+        readonly CellFont look;
+        readonly ResolvedFont font;
+        readonly double size, raise;
+        readonly RgbColor color;
+
+        /// <param name="outlines">Whether the letters are as wide as their outlines, as in the texts of controls; else they are fitted to pixels, as in lists.</param>
+        public Laid(ControlPainter painter, RichTextRun run, bool outlines)
+        {
+            (this.painter, look, Text) = (painter, run.Font, run.Text);
+            var book = painter.device.Sheet.Workbook;
+            var name = PrintMetrics.FamilyOf(look, book.Styles);
+            font = PrintMetrics.Font(name, look.Family, look.Bold, look.Italic);
+            var small = look.VerticalAlign == FontVerticalAlign.Baseline ? 1 : 2.0 / 3;
+            var full = look.Size * 96 / 72 * painter.zoom;
+            if (outlines)
+            {
+                // Hundredths of a pixel at 100 percent.
+                (Unit, size) = (painter.zoom / 100, full * small);
+                Widths = book.TextMeasurer.Font(name, look.Family, look.Size * small * 100, look.Bold, look.Italic);
+                (Ascent, Descent) = (font.Data.Ascent * full, font.Data.Descent * full);
+            }
+            else
+            {
+                (Unit, size) = (1, painter.device.FontPixels(look.Size));
+                Widths = book.TextMeasurer.Font(name, look.Family, size * 0.75, look.Bold, look.Italic);
+                (Ascent, Descent) = font.Data.GdiMetrics((int)size);
+            }
+            raise = look.VerticalAlign switch { FontVerticalAlign.Superscript => full / 3, FontVerticalAlign.Subscript => -full / 6, _ => 0 };
+            color = look.Color is { } given && book.Styles.Resolve(given) is { } rgb ? Rgb(rgb) : Black;
+        }
+
+        public string Text { get; }
+
+        public FontWidths Widths { get; }
+
+        /// <summary>The pixels one of the widths' units is.</summary>
+        public double Unit { get; }
+
+        public double Ascent { get; }
+
+        public double Descent { get; }
+
+        public double Width => Widths.Width(Text) * Unit;
+
+        public void Draw(int start, int length, double x, double baseline, List<SceneItem> drawn, RgbColor? ink = null)
+        {
+            var text = Text.Substring(start, length);
+            var (pt, positions, at) = (painter.pt, new double[length + 1], 0);
+            for (var i = 0; i < length; i++)
+            {
+                positions[i] = at * Unit * pt;
+                if (char.IsHighSurrogate(text[i]) && i + 1 < length && char.IsLowSurrogate(text[i + 1]))
+                {
+                    positions[++i] = at * Unit * pt;
+                    at += Widths.Width(char.ConvertToUtf32(text[i - 1], text[i]));
+                }
+                else
+                    at += Widths.Width(text[i]);
+            }
+            positions[length] = at * Unit * pt;
+            drawn.Add(new TextItem(text, x * pt, positions, (baseline - raise) * pt, font.Data, size * pt, ink ?? color) { Bold = look.Bold, Italic = look.Italic, Width = positions[length], Features = SheetPainter.Plain });
+            var thick = Math.Max(1, Math.Round(font.Data.UnderlineThickness * size));
+            void Line(double y) => drawn.Add(new RectItem(x * pt, y * pt, positions[length], thick * pt, ink ?? color));
+            var under = baseline + Math.Max(1, Math.Round(font.Data.UnderlinePosition * size - thick / 2));
+            if (look.Underline != UnderlineStyle.None)
+                Line(under);
+            if (look.Underline is UnderlineStyle.Double or UnderlineStyle.DoubleAccounting)
+                Line(under + 2 * thick);
+            if (look.Strike)
+                Line(Math.Round(baseline - raise - size * 0.3));
+        }
+    }
+
+    // ---------------------------------------------------------------- the kinds
+
+    void Button()
+    {
+        var down = pressed == ControlPart.Face;
+        Raised(left, top, right, bottom, down);
+        Texts(x0, down ? 1 : 0);
+    }
+
+    /// <summary>The fill and the line of a check box or an option button.</summary>
+    void Ground()
+    {
+        var look = control.Drawing.Look;
+        if (look.Fill is { } fill && device.Sheet.Workbook.Styles.Resolve(fill) is { } ground)
+            Rect(left, top, right - left + 1, bottom - top + 1, Rgb(ground));
+        // The line runs around the control's pixels, as wide as it is at the zoom; a new control has one too thin to be seen.
+        if (look.LineColor is { } line && look.Lined && device.Sheet.Workbook.Styles.Resolve(line) is { } edge && look.LineWidth * 96 / 72 * zoom is >= 0.1 and var thick)
+        {
+            Rect(left - thick, top - thick, right - left + 1 + 2 * thick, thick, Rgb(edge));
+            Rect(left - thick, bottom + 1, right - left + 1 + 2 * thick, thick, Rgb(edge));
+            Rect(left - thick, top, thick, bottom - top + 1, Rgb(edge));
+            Rect(right + 1, top, thick, bottom - top + 1, Rgb(edge));
+        }
+    }
+
+    void Check()
+    {
+        Ground();
+        var sunken = control.ThreeD;
+        var check = control.Kind == ControlKind.CheckBox;
+        var sign = check ? sunken ? SunkenCheckBox : CheckBox : sunken ? SunkenOptionButton : OptionButton;
+        sign = control.State switch
+        {
+            ControlState.On => check ? With(sign, Mark, '.') : With(sign, sunken ? SunkenDot : Dot, ' '),
+            ControlState.Mixed => sunken ? Checkered(sign, 3, 7) : Checkered(sign, 1, 11),
+            _ => sign,
+        };
+        // The sign stands in the middle of the height at 100 percent, half a pixel lower, and is stretched from there.
+        Sign(sign, left + Scaled(5), top + Scaled((Round((y1 - y0) / zoom) - sign.Length + 1) / 2), Math.Max(3, Scaled(sign.Length)));
+        Texts(x0 + 19 * zoom);
+    }
+
+    /// <summary>
+    /// A frame with its title over the upper line, which leaves out some pixels before it and behind it. The places are
+    /// those measured at 100, 130 and 200 percent: the line ends 8, 10 and 16 pixels from the left, the title begins at
+    /// 12.6, 16.4 and 25.8, and the line goes on 10.3, 12.5 and 17.6 pixels behind it. The baseline of the title is 7
+    /// pixels below the line, 5 at 75 and 9 at 130 percent.
+    /// </summary>
+    void Group()
+    {
+        var laid = control.TextRuns.Select(r => new Laid(this, r, outlines: true)).ToList();
+        if (laid.Count == 0)
+        {
+            Title(left, left);
+            return;
+        }
+        var (at, drawn) = (x0 + 13.2 * zoom - 0.6, new List<SceneItem>());
+        foreach (var run in laid)
+        {
+            run.Draw(0, run.Text.Length, at, Baseline(y0 + 7 * zoom), drawn);
+            at += run.Width;
+        }
+        Title(left + Scaled(8), Math.Min(right, Round(at + 6.7 * zoom + 3.6)));
+        var over = Scaled(16);
+        items.Add(new ClipItem(left * pt, (top - over) * pt, (right - left) * pt, (bottom - top + over) * pt, drawn));
+
+        // The frame, whose upper line leaves out the title.
+        void Title(int before, int after)
+        {
+            if (control.ThreeD)
+            {
+                // Etched: a dark line with a light one beside it.
+                Edge(left + 1, top + 1, White);
+                Edge(left, top, Shadow);
+                return;
+            }
+            Edge(left, top, Black);
+
+            void Edge(int x0, int y0, RgbColor color)
+            {
+                var (x1, y1) = control.ThreeD ? (x0 + right - left - 1, y0 + bottom - top - 1) : (right, bottom);
+                if (before > left)
+                    Rect(x0, y0, before - left, 1, color);
+                Rect(after + x0 - left, y0, x1 - after - x0 + left + 1, 1, color);
+                Rect(x0, y0, 1, y1 - y0 + 1, color);
+                Rect(x1, y0, 1, y1 - y0 + 1, color);
+                Rect(x0, y1, x1 - x0 + 1, 1, color);
+            }
+        }
+    }
+
+    static readonly CellFont EntryFont = new() { Name = "Segoe UI", Size = 8 };
+
+    /// <summary>The height of an entry at 100 percent; a list is made as high as whole ones and 4 pixels.</summary>
+    const int EntryHeight = 13;
+
+    /// <summary>
+    /// The entries that fit into the height share it, each a little higher than at 13 pixels: six of a list 82 pixels
+    /// high begin 2, 15, 28, 42, 55 and 68 pixels below its top.
+    /// </summary>
+    void List()
+    {
+        var sunken = control.ThreeD;
+        if (sunken)
+            Sunken(left, top, right, bottom, White);
+        else
+        {
+            Rect(left, top, right - left + 1, bottom - top + 1, White);
+            Frame(left, top, right, bottom, Black);
+        }
+        var edge = sunken ? 2 : 1;
+        // The bar is as wide as the screen's at the zoom, inside the frame; a line of white stays before it.
+        var bar = right - Scaled(22) + (sunken ? 0 : 1);
+        var last = sunken ? right - 1 : right;
+        var entries = control.Items;
+        var chosen = control.SelectedEntries.ToHashSet();
+        var first = control.FirstEntry - 1;
+        var shown = Math.Max(1, (int)(((y1 - y0) / zoom - 2) / EntryHeight));
+        // What the frame takes was measured at 75, 100, 130 and 200 percent: 3, 2, 3 and 4 pixels.
+        var frame = Round(2 * zoom) + (zoom < 1 ? 1 : 0);
+        var (pitch, begin) = ((bottom - top - frame) / (double)shown, 1 + frame / 3.0);
+        var drawn = new List<SceneItem>();
+        var (from, to) = (left + edge, bar - 1);
+        for (var i = 0; i < shown && first + i < entries.Count; i++)
+        {
+            var (above, below) = (top + Round(begin + i * pitch), top + Round(begin + (i + 1) * pitch));
+            var on = chosen.Contains(first + i + 1);
+            if (on)
+                drawn.Add(new RectItem(from * pt, above * pt, (to - from) * pt, (below - above) * pt, Chosen));
+            Entry(entries[first + i], left + edge + Scaled(4), above, pitch, on ? White : null, drawn);
+        }
+        items.Add(new ClipItem(from * pt, (top + 1) * pt, (to - from) * pt, (bottom - top - 1) * pt, drawn));
+        var (start, stop) = (top + edge, bottom - (sunken ? 1 : 0));
+        Rect(bar, start, last - bar, stop - start, Face);
+        if (entries.Count > shown)
+            Knob(bar, start, last, stop, true, shown / (double)entries.Count, (double)first / (entries.Count - shown));
+        else
+        {
+            // Between the room of the arrows a bar without a thumb is a pixel narrower at both sides.
+            var arrow = last - bar + 1;
+            Rect(bar, start + arrow, 1, stop - start - 2 * arrow, White);
+            Rect(last - 1, start + arrow, 1, stop - start - 2 * arrow, White);
+        }
+    }
+
+    /// <summary>The text of an entry, in the middle of a height from a pixel on.</summary>
+    void Entry(string text, double x, double y, double height, RgbColor? ink, List<SceneItem> drawn)
+    {
+        if (text.Length == 0)
+            return;
+        var laid = new Laid(this, new RichTextRun(text, EntryFont), outlines: false);
+        laid.Draw(0, text.Length, x, y + Math.Floor((height - laid.Ascent - laid.Descent) / 2) + laid.Ascent, drawn, ink);
+    }
+
+    /// <summary>
+    /// The thumb of a bar: 14 pixels thinner than the bar and at least one, in its middle, between two arrows' room at its
+    /// ends, which Excel leaves empty.
+    /// </summary>
+    void Knob(int x0, int y0, int x1, int y1, bool upright, double part, double share)
+    {
+        var (thick, along) = upright ? (x1 - x0, y1 - y0) : (y1 - y0, x1 - x0);
+        var (wide, room) = (Math.Max(1, thick - 14), along - 2 * (thick + 1));
+        var length = Math.Max(9, (int)(room * part));
+        if (room < length)
+            return;
+        var (across, at) = ((thick - wide) / 2, thick + 1 + (int)((room - length) * Math.Clamp(share, 0, 1)));
+        if (upright)
+        {
+            Rect(x0 + across, y0 + at, wide, length, Thumb);
+            Rect(x0 + across, y0 + at, wide, 1, ThumbEdge);
+            Rect(x0 + across, y0 + at + length - 1, wide, 1, ThumbEdge);
+            Rect(x0 + across + wide - 1, y0 + at + length - 1, 1, 1, ThumbEnd);
+            return;
+        }
+        Rect(x0 + at, y0 + across, length, wide, Thumb);
+        Rect(x0 + at + length - 1, y0 + across, 1, wide, ThumbEnd);
+    }
+
+    void Bar(int x0, int y0, int x1, int y1)
+    {
+        var upright = !control.Horizontal;
+        if (upright)
+            Rect(x0 + 1, y0, x1 - x0, y1 - y0 + 1, Face);
+        else
+            Rect(x0, y0 + 1, x1 - x0 + 1, y1 - y0, Face);
+        var (least, most) = (control.Minimum, control.Maximum);
+        Knob(upright ? x0 + 1 : x0, upright ? y0 : y0 + 1, upright ? x1 + 1 : x1 + 1, upright ? y1 + 1 : y1 + 1, upright, 0, most > least ? (double)(control.Value - least) / (most - least) : 0);
+    }
+
+    /// <summary>The triangle of an arrow in a button.</summary>
+    void Arrow(int x0, int y0, int width, int height, bool up)
+    {
+        var rows = (Math.Min(width, height) + 3) / 4;
+        var x = x0 + (width - (2 * rows - 1)) / 2;
+        var y = y0 + (height - rows) / 2 + (up ? 0 : 1);
+        for (var i = 0; i < rows; i++)
+        {
+            var wide = 2 * (up ? i : rows - 1 - i) + 1;
+            Rect(x + rows - 1 - wide / 2, y + i, wide, 1, Black);
+        }
+    }
+
+    /// <summary>The raised plate with an arrow of a spinner and a drop-down list, or one pushed in.</summary>
+    void Plate(int x0, int y0, int x1, int y1, bool down)
+    {
+        Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, Face);
+        if (down)
+        {
+            Frame(x0, y0, x1, y1, Shadow);
+            return;
+        }
+        Frame(x0, y0, x1, y1, Face, Black);
+        Frame(x0 + 1, y0 + 1, x1 - 1, y1 - 1, White, Shadow);
+    }
+
+    void Spinner()
+    {
+        var (wide, high) = (right - left + 1, bottom - top + 1);
+        var upper = high / 2;
+        if (control.ThreeD)
+        {
+            Plate(left, top, right, top + upper - 1, pressed == ControlPart.Back);
+            Plate(left, top + upper, right, bottom, pressed == ControlPart.Forth);
+            Arrow(left, top, wide, upper, true);
+            Arrow(left, top + upper, wide, high - upper, false);
+            return;
+        }
+        // Flat: a frame with a line across its middle.
+        Frame(left, top, right, bottom, Black);
+        Rect(left, top + upper - 1, wide, 1, Black);
+        Arrow(left + 1, top + 1, wide - 2, upper - 2, true);
+        Arrow(left + 1, top + upper, wide - 2, high - upper - 1, false);
+    }
+
+    void Drop()
+    {
+        var sunken = control.ThreeD;
+        int x0, y0, x1, y1;
+        if (sunken)
+        {
+            Sunken(left, top, right, bottom, White);
+            (x0, y0, x1, y1) = (right - 1 - (bottom - top - 2), top + 1, right - 2, bottom - 2);
+        }
+        else
+        {
+            Rect(left, top, right - left + 1, bottom - top + 1, White);
+            Frame(left, top, right, bottom, Border);
+            (x0, y0, x1, y1) = (right - (bottom - top - 1), top + 1, right - 1, bottom - 1);
+        }
+        x0 = Math.Max(left + 1, x0);
+        if (control.Value is > 0 and var chosen && control.Items is var entries && chosen <= entries.Count)
+        {
+            var drawn = new List<SceneItem>();
+            Entry(entries[chosen - 1], left + (sunken ? 2 : 1) + Scaled(4), top + 1, bottom - top, null, drawn);
+            items.Add(new ClipItem((left + 1) * pt, (top + 1) * pt, (x0 - left - 1) * pt, (bottom - top - 1) * pt, drawn));
+        }
+        Plate(x0, y0, x1, y1, pressed == ControlPart.Face);
+        Arrow(x0, y0, x1 - x0 + 1, y1 - y0 + 1, false);
+    }
+}

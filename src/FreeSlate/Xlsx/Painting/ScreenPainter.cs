@@ -1,6 +1,7 @@
 using FreeSlate.Drawing;
 using FreeSlate.Html;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 
@@ -85,6 +86,11 @@ sealed class ScreenPainter : SheetPainter
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
         foreach (var (anchor, left, top, right, bottom) in Placed(device, rows, columns))
         {
+            if (anchor.Kept is { Kind: KeptKind.Control } control)
+            {
+                drawn.AddRange(ControlPainter.OnScreen(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom));
+                continue;
+            }
             // A chart is laid out anew for each zoom, its lines on whole pixels.
             var chart = anchor.Shape.Name.LocalName == "graphicFrame";
             var (wide, high) = chart ? ((right - left) / scale, (bottom - top) / scale)

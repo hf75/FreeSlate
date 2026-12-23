@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -14,8 +15,14 @@ public enum DrawingKind
     Shape,
     Connector,
     Group,
-    /// <summary>SmartArt, a slicer, an ink stroke or anything else a sheet can hold: it is kept, and can be moved.</summary>
+    /// <summary>SmartArt, a slicer or anything else a sheet can hold: it is kept, and can be moved.</summary>
     Other,
+    /// <summary>A form control: a button, a check box, a list and so on (<see cref="SheetDrawing.Control"/>).</summary>
+    Control,
+    /// <summary>An ActiveX control, shown by the picture the file keeps of it.</summary>
+    ActiveX,
+    /// <summary>A file of another program, embedded or linked, shown by the picture that program made of it.</summary>
+    Embedded,
 }
 
 /// <summary>What becomes of an object when the cells beneath it move or change their size.</summary>
@@ -32,7 +39,7 @@ public enum DrawingPlacement
 /// An object on a sheet: a picture, a chart, a shape. Places and sizes are in points (a pixel at 100 percent is three
 /// quarters of one), counted from the sheet's first corner.
 /// </summary>
-public sealed class SheetDrawing
+public sealed partial class SheetDrawing
 {
     static readonly XNamespace Xdr = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -44,16 +51,19 @@ public sealed class SheetDrawing
     readonly int nth;
     XElement anchor;
 
-    internal SheetDrawing(Worksheet sheet, string part, XElement anchor)
+    /// <param name="nth">How many objects before it have the same id, which some files give several.</param>
+    internal SheetDrawing(Worksheet sheet, string part, XElement anchor, int nth = 0)
     {
         Sheet = sheet;
         this.part = part;
         this.anchor = anchor;
+        this.nth = nth;
         id = Id(anchor);
-        nth = anchor.ElementsBeforeSelf().Count(e => Id(e) == id);
+        if (SheetObjects.Stands(anchor) is > 0 and var shape && sheet.Objects.Find(shape) != null)
+            stands = shape;
     }
 
-    static string Id(XElement anchor) => (string?)Properties(anchor)?.Attribute("id") ?? "";
+    internal static string Id(XElement anchor) => (string?)Properties(anchor)?.Attribute("id") ?? "";
 
     static XElement? Object(XElement anchor) => anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp" or "contentPart")
         // An object newer versions know stands beside what older ones show for it.
@@ -68,17 +78,19 @@ public sealed class SheetDrawing
     {
         get
         {
+            if (Kept is { } kept)
+                return kept.Anchor;
             if (Sheet.DrawingPart is not { } at || at != part)
                 throw new InvalidOperationException("The object was deleted.");
             var root = Sheet.Workbook.Parts.Read(part).Root!;
-            if (anchor.Parent != root)
-                anchor = root.Elements().Where(e => Id(e) == id).ElementAtOrDefault(nth) ?? throw new InvalidOperationException("The object was deleted.");
+            if (DrawingAnchors.Whole(anchor).Parent != root)
+                anchor = DrawingAnchors.Of(root).Where(e => Id(e) == id).ElementAtOrDefault(nth) ?? throw new InvalidOperationException("The object was deleted.");
             return anchor;
         }
     }
 
     /// <summary>Where the object stands among those of its sheet (Worksheet.Drawings).</summary>
-    internal int Index => Anchor.ElementsBeforeSelf().Count(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor");
+    internal int Index => Sheet.IndexOf(Anchor, stands);
 
     XElement Shape => Object(Anchor) ?? throw new InvalidOperationException("The object was deleted.");
 
@@ -90,11 +102,20 @@ public sealed class SheetDrawing
     void Change(Action change)
     {
         Sheet.Drawable();
+        if (Kept is { } kept)
+        {
+            change();
+            kept.Changed("drawing");
+            kept.Write();
+            return;
+        }
         change();
         Sheet.Workbook.Parts.Write(part, Sheet.Workbook.Parts.Read(part));
     }
 
-    public DrawingKind Kind => Shape.Name.LocalName switch
+    public DrawingKind Kind => Kept?.Kind switch { KeptKind.Control => DrawingKind.Control, KeptKind.ActiveX => DrawingKind.ActiveX, KeptKind.Embedded => DrawingKind.Embedded, _ => ShapeKind };
+
+    DrawingKind ShapeKind => Shape.Name.LocalName switch
     {
         "pic" => DrawingKind.Picture,
         "sp" => DrawingKind.Shape,
@@ -113,21 +134,38 @@ public sealed class SheetDrawing
         set
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(value);
-            Change(() => Named.SetAttributeValue("name", value));
+            Change(() =>
+            {
+                Named.SetAttributeValue("name", value);
+                Kept?.Rename(value);
+            });
         }
     }
 
     /// <summary>What a screen reader says in the object's place; empty for nothing.</summary>
     public string Description
     {
-        get => (string?)Named.Attribute("descr") ?? "";
-        set => Change(() => Named.SetAttributeValue("descr", string.IsNullOrEmpty(value) ? null : value));
+        get => Kept is { } kept ? kept.Description : (string?)Named.Attribute("descr") ?? "";
+        set => Change(() =>
+        {
+            var said = string.IsNullOrEmpty(value) ? null : value;
+            if (Kept is { } kept)
+                kept.Describe(said);
+            else
+                Named.SetAttributeValue("descr", said);
+        });
     }
 
     public bool Hidden
     {
-        get => SheetSections.Flag(Named, "hidden", false);
-        set => Change(() => SheetSections.Flag(Named, "hidden", value, false));
+        get => Kept is { } kept ? kept.Hidden : SheetSections.Flag(Named, "hidden", false);
+        set => Change(() =>
+        {
+            if (Kept is { } kept)
+                kept.Hide(value);
+            else
+                SheetSections.Flag(Named, "hidden", value, false);
+        });
     }
 
     XElement Client => Anchor.Element(Xdr + "clientData") ?? throw new InvalidOperationException("The object was deleted.");
@@ -135,20 +173,28 @@ public sealed class SheetDrawing
     /// <summary>Whether the object is printed with its sheet.</summary>
     public bool Prints
     {
-        get => SheetSections.Flag(Client, "fPrintsWithSheet", true);
-        set => Change(() => SheetSections.Flag(Client, "fPrintsWithSheet", value, true));
+        get => Kept?.Prints ?? SheetSections.Flag(Client, "fPrintsWithSheet", true);
+        set => Change(() =>
+        {
+            Kept?.Set("print", value ? null : "0", "PrintObject", value ? null : "False");
+            SheetSections.Flag(Client, "fPrintsWithSheet", value, true);
+        });
     }
 
     /// <summary>Whether the object cannot be changed while the sheet and its objects are protected.</summary>
     public bool Locked
     {
-        get => SheetSections.Flag(Client, "fLocksWithSheet", true);
-        set => Change(() => SheetSections.Flag(Client, "fLocksWithSheet", value, true));
+        get => Kept?.Locked ?? SheetSections.Flag(Client, "fLocksWithSheet", true);
+        set => Change(() =>
+        {
+            Kept?.Set("locked", value ? null : "0", "Locked", value ? null : "False");
+            SheetSections.Flag(Client, "fLocksWithSheet", value, true);
+        });
     }
 
     public DrawingPlacement Placement
     {
-        get => Anchor.Name.LocalName switch
+        get => Kept?.Corners() is { } kept ? kept.Placement : Anchor.Name.LocalName switch
         {
             "oneCellAnchor" => DrawingPlacement.Move,
             "absoluteAnchor" => DrawingPlacement.Fixed,
@@ -160,8 +206,9 @@ public sealed class SheetDrawing
     /// <summary>The object's place on the sheet in EMU: that of the box around it as it lies there turned.</summary>
     (long X, long Y, long Width, long Height) Box(DrawingEdits.Geometry geometry)
     {
-        var from = DrawingEdits.Marker(Anchor, "from");
-        var to = DrawingEdits.Marker(Anchor, "to");
+        var corners = Kept?.Corners();
+        var from = corners?.From.Marker ?? DrawingEdits.Marker(Anchor, "from");
+        var to = corners?.To.Marker ?? DrawingEdits.Marker(Anchor, "to");
         static long Number(XElement? element, string name) => (long)(SheetSections.Number(element, name) ?? 0);
         var ext = Anchor.Element(Xdr + "ext");
         var (x, y) = from is { } first ? geometry.Place(first) : (Number(Anchor.Element(Xdr + "pos"), "x"), Number(Anchor.Element(Xdr + "pos"), "y"));
@@ -177,12 +224,24 @@ public sealed class SheetDrawing
     void Seat((long X, long Y, long Width, long Height) box, DrawingPlacement placement)
     {
         var geometry = new DrawingEdits.Geometry(Sheet);
-        var old = Anchor;
+        var (from, to) = (geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y)), geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height));
+        if (Kept is { } kept)
+        {
+            kept.Seat(new Corner(from), new Corner(to), placement, geometry);
+            return;
+        }
+        // What older versions of Excel show in the object's place goes with it.
+        foreach (var other in DrawingAnchors.Others(Anchor))
+            Seat(other, from, to, placement);
+        anchor = Seat(Anchor, from, to, placement);
+    }
+
+    static XElement Seat(XElement old, (int, long, int, long) from, (int, long, int, long) to, DrawingPlacement placement)
+    {
         var made = new XElement(Xdr + "twoCellAnchor", placement switch { DrawingPlacement.Move => new XAttribute("editAs", "oneCell"), DrawingPlacement.Fixed => new XAttribute("editAs", "absolute"), _ => null },
-            Corner("from", geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y))), Corner("to", geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height)),
-            old.Elements().Where(e => e.Name.LocalName is not ("from" or "to" or "pos" or "ext")));
+            Corner("from", from), Corner("to", to), old.Elements().Where(e => e.Name.LocalName is not ("from" or "to" or "pos" or "ext")));
         old.ReplaceWith(made);
-        anchor = made;
+        return made;
     }
 
     internal static XElement Corner(string name, (int Column, long ColumnOffset, int Row, long RowOffset) marker)
@@ -192,7 +251,7 @@ public sealed class SheetDrawing
     }
 
     /// <summary>The transform of a picture, shape or connector; null for a frame or a group, which cannot be turned here.</summary>
-    XElement? Transform => Shape.Element(Xdr + "spPr")?.Element(A + "xfrm");
+    XElement? Transform => Kept != null ? null : Shape.Element(Xdr + "spPr")?.Element(A + "xfrm");
 
     /// <summary>Whether a turned object lies more across than along: Excel anchors the box it then stands in.</summary>
     static bool Across(double degrees) => ((degrees % 180 + 180) % 180) is >= 45 and < 135;
@@ -289,7 +348,13 @@ public sealed class SheetDrawing
     /// <summary>Lays the object over all others.</summary>
     public void BringToFront() => Change(() =>
     {
-        var (moved, root) = (Anchor, Anchor.Parent!);
+        if (Kept is { Drawn: null } kept)
+        {
+            kept.Raise(Sheet.Objects.All.Max(k => k.Level) + 1);
+            return;
+        }
+        var moved = DrawingAnchors.Whole(Anchor);
+        var root = moved.Parent!;
         moved.Remove();
         root.Add(moved);
     });
@@ -297,7 +362,13 @@ public sealed class SheetDrawing
     /// <summary>Lays the object beneath all others.</summary>
     public void SendToBack() => Change(() =>
     {
-        var (moved, root) = (Anchor, Anchor.Parent!);
+        if (Kept is { Drawn: null } kept)
+        {
+            kept.Raise(Sheet.Objects.All.Min(k => k.Level) - 1);
+            return;
+        }
+        var moved = DrawingAnchors.Whole(Anchor);
+        var root = moved.Parent!;
         moved.Remove();
         root.AddFirst(moved);
     });
@@ -306,7 +377,10 @@ public sealed class SheetDrawing
     public void Delete()
     {
         Sheet.Drawable();
-        Sheet.RemoveDrawing(part, Anchor);
+        if (Kept is { } kept)
+            Sheet.RemoveKept(kept);
+        else
+            Sheet.RemoveDrawing(part, Anchor);
     }
 
     /// <summary>The chart of an object that is one; null for others, and for the kinds of charts Excel 2016 brought.</summary>
@@ -372,9 +446,14 @@ public sealed class SheetDrawing
     /// <summary>The text in a shape, its paragraphs apart by line breaks; null for an object that has none.</summary>
     public string? Text
     {
-        get => Shape.Element(Xdr + "txBody") is { } body ? string.Join("\n", body.Elements(A + "p").Select(p => string.Concat(p.Elements().Select(e => e.Name.LocalName == "br" ? "\n" : e.Element(A + "t")?.Value ?? "")))) : null;
+        get => Control is { } control ? control.Text : Shape.Element(Xdr + "txBody") is { } body ? string.Join("\n", body.Elements(A + "p").Select(p => string.Concat(p.Elements().Select(e => e.Name.LocalName == "br" ? "\n" : e.Element(A + "t")?.Value ?? "")))) : null;
         set
         {
+            if (Control is { } control)
+            {
+                control.Text = value ?? "";
+                return;
+            }
             if (Kind != DrawingKind.Shape)
                 throw new InvalidOperationException("Only a shape has a text.");
             Change(() => Drawings.DrawingMarkup.Write(Shape, value ?? ""));
@@ -389,6 +468,11 @@ public sealed class SheetDrawing
 
     (int Row, int Column, double Left, double Top)? Corner(string name)
     {
+        if (Kept?.Corners() is { } kept)
+        {
+            var at = name == "from" ? kept.From : kept.To;
+            return (at.Row, at.Column, at.ColumnOffset / Emu, at.RowOffset / Emu);
+        }
         if (Anchor.Element(Xdr + name) is not { } corner)
             return null;
         double Number(string part) => double.TryParse(corner.Element(Xdr + part)?.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : 0;

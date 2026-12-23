@@ -1,0 +1,218 @@
+using System.Globalization;
+using FreeSlate.Drawing;
+using FreeSlate.Rendering;
+
+namespace FreeSlate.Xlsx.Painting;
+
+/// <summary>
+/// Form controls on paper, which Excel 16 draws otherwise than on the screen: every control in the same flat look, with
+/// thin lines, whatever its look on the screen is (measured in pages printed to PDF, where a control is a picture of 200
+/// pixels to the inch with its text over it; here it is drawn in lines). The signs of check boxes and option buttons are
+/// 13 pixels of the screen wide as there; a check box that is neither on nor off is gray; the chosen entry of a list
+/// stands in a frame; the bars of lists have a trough and a raised thumb, a scroll bar only a line across it where it
+/// stands; the arrows of a spinner and of a drop-down list are black on light gray.
+/// </summary>
+sealed partial class ControlPainter
+{
+    static readonly RgbColor Trough = Rgb(0xC9C9C9), Between = Rgb(0x808080);
+
+    /// <summary>The items of a control on a page, whose edges lie at pixels of the printer.</summary>
+    public static List<SceneItem> OnPaper(SheetDevice device, SheetControl control, double left, double top, double right, double bottom)
+    {
+        var painter = new ControlPainter(device, control, ControlPart.None, left, top, right, bottom);
+        painter.Print();
+        return painter.items;
+    }
+
+    /// <summary>A pixel of the pictures Excel prints, 200 to the inch, in the printer's.</summary>
+    double Fine => 0.36 / pt;
+
+    void Print()
+    {
+        if (right <= left || bottom <= top)
+            return;
+        switch (control.Kind)
+        {
+            case ControlKind.Button:
+                Rect(left, top, right - left, bottom - top, Face);
+                Outline(left, top, right, bottom, Fine, Dark);
+                Texts(x0);
+                break;
+            case ControlKind.CheckBox or ControlKind.OptionButton:
+                PrintCheck();
+                break;
+            case ControlKind.GroupBox:
+                PrintGroup();
+                break;
+            case ControlKind.Label:
+                Texts(x0);
+                break;
+            case ControlKind.EditBox:
+                Rect(left, top, right - left, bottom - top, White);
+                Outline(left, top, right, bottom, Fine, Black);
+                Texts(x0);
+                break;
+            case ControlKind.ListBox:
+                PrintList();
+                break;
+            case ControlKind.DropDown:
+                PrintDrop();
+                break;
+            case ControlKind.ScrollBar:
+                PrintBar();
+                break;
+            case ControlKind.Spinner:
+                Rect(left, top, right - left, bottom - top, Face);
+                var half = (bottom - top) / 2.0;
+                Triangle(left, top, right - left, half, up: true);
+                Triangle(left, top + half, right - left, half, up: false);
+                break;
+        }
+    }
+
+    /// <summary>A frame inside the edges of a rectangle.</summary>
+    void Outline(double x0, double y0, double x1, double y1, double width, RgbColor color)
+    {
+        Rect(x0, y0, x1 - x0, width, color);
+        Rect(x0, y1 - width, x1 - x0, width, color);
+        Rect(x0, y0 + width, width, y1 - y0 - 2 * width, color);
+        Rect(x1 - width, y0 + width, width, y1 - y0 - 2 * width, color);
+    }
+
+    string At(double x, double y) => string.Create(CultureInfo.InvariantCulture, $"{x * pt:0.###} {y * pt:0.###}");
+
+    void Path(string data, RgbColor? fill, RgbColor? stroke = null, double width = 0) => items.Add(new PathsItem([new PathItem(data, fill, stroke, width * pt)]));
+
+    /// <summary>A circle in four curves (the control points of a quarter 0.5523 of the radius from its ends).</summary>
+    string Circle(double x, double y, double radius)
+    {
+        var bend = radius * 0.5523;
+        return $"M{At(x + radius, y)}C{At(x + radius, y + bend)} {At(x + bend, y + radius)} {At(x, y + radius)}C{At(x - bend, y + radius)} {At(x - radius, y + bend)} {At(x - radius, y)}"
+            + $"C{At(x - radius, y - bend)} {At(x - bend, y - radius)} {At(x, y - radius)}C{At(x + bend, y - radius)} {At(x + radius, y - bend)} {At(x + radius, y)}Z";
+    }
+
+    void Triangle(double x, double y, double width, double height, bool up)
+    {
+        var (wide, high) = (Math.Min(width, height) * 0.53, Math.Min(width, height) * 0.31);
+        var (middle, top) = (x + width / 2, y + (height - high) / 2);
+        Path(up ? $"M{At(middle - wide / 2, top + high)}L{At(middle, top)}L{At(middle + wide / 2, top + high)}Z" : $"M{At(middle - wide / 2, top)}L{At(middle + wide / 2, top)}L{At(middle, top + high)}Z", Black);
+    }
+
+    void PrintCheck()
+    {
+        Ground();
+        var size = 13 * zoom;
+        var (x, y) = (x0 + 5 * zoom, (y0 + y1 - size) / 2);
+        if (control.Kind == ControlKind.CheckBox)
+        {
+            Rect(x, y, size, size, control.State == ControlState.Mixed ? Between : White);
+            Outline(x, y, x + size, y + size, Fine, Black);
+            if (control.State == ControlState.On)
+                Path($"M{At(x + 0.25 * size, y + 0.52 * size)}L{At(x + 0.42 * size, y + 0.74 * size)}L{At(x + 0.7 * size, y + 0.23 * size)}", null, Black, 1.3 * Fine);
+        }
+        else
+        {
+            var (middle, center) = (x + size / 2, y + size / 2);
+            Path(Circle(middle, center, (size - Fine) / 2), White, Black, Fine);
+            if (control.State == ControlState.On)
+                Path(Circle(middle, center, size * 0.28), Black);
+        }
+        Texts(x0 + 19 * zoom);
+    }
+
+    void PrintGroup()
+    {
+        var width = zoom;
+        var (from, to) = (x0, x0);
+        if (control.TextRuns.Count > 0)
+        {
+            var (at, drawn) = (x0 + 13 * zoom, new List<SceneItem>());
+            foreach (var run in control.TextRuns.Select(r => new Laid(this, r, outlines: true)))
+            {
+                run.Draw(0, run.Text.Length, at, y0 + 6.5 * zoom, drawn);
+                at += run.Width;
+            }
+            (from, to) = (x0 + 8 * zoom, Math.Min(x1, at + 7 * zoom));
+            items.Add(new ClipItem(x0 * pt, (y0 - 16 * zoom) * pt, (x1 - x0) * pt, (y1 - y0 + 16 * zoom) * pt, drawn));
+        }
+        Rect(x0, y0, from - x0, width, Black);
+        Rect(to, y0, x1 - to, width, Black);
+        Rect(x0, y1 - width, x1 - x0, width, Black);
+        Rect(x0, y0, width, y1 - y0, Black);
+        Rect(x1 - width, y0, width, y1 - y0, Black);
+    }
+
+    void PrintList()
+    {
+        var entries = control.Items;
+        var chosen = control.SelectedEntries.ToHashSet();
+        var first = control.FirstEntry - 1;
+        var shown = Math.Max(1, (int)(((y1 - y0) / zoom - 2) / EntryHeight));
+        var (pitch, bar) = ((y1 - y0) / shown, x1 - Math.Min(22 * zoom, x1 - x0));
+        Rect(x0, y0, x1 - x0, y1 - y0, White);
+        Outline(x0, y0, x1, y1, Fine, Black);
+        var drawn = new List<SceneItem>();
+        for (var i = 0; i < shown && first + i < entries.Count; i++)
+        {
+            var y = y0 + i * pitch;
+            var laid = new List<SceneItem>();
+            Entry(entries[first + i], x0 + 5 * zoom, y, pitch, null, laid);
+            if (chosen.Contains(first + i + 1))
+            {
+                // The frame leaves out the text's place.
+                var (thick, end) = (3 * Fine, laid is [TextItem { Width: var wide }, ..] ? x0 + 5 * zoom + wide / pt : x0 + 5 * zoom);
+                foreach (var (x, top, width, height) in new[] { (x0, y, thick, pitch), (bar - thick, y, thick, pitch), (x0, y, 4 * zoom, thick), (x0, y + pitch - thick, 4 * zoom, thick), (end, y, bar - end, thick), (end, y + pitch - thick, bar - end, thick) })
+                    drawn.Add(new RectItem(x * pt, top * pt, Math.Max(0, width) * pt, height * pt, Black));
+            }
+            drawn.AddRange(laid);
+        }
+        items.Add(new ClipItem(x0 * pt, y0 * pt, (bar - x0) * pt, (y1 - y0) * pt, drawn));
+        var arrow = Math.Min(x1 - bar, (y1 - y0) / 2);
+        Rect(bar, y0, x1 - bar, y1 - y0, Face);
+        if (entries.Count <= shown)
+            return;
+        var room = y1 - y0 - 2 * arrow;
+        var length = room * shown / entries.Count;
+        var at = y0 + arrow + (room - length) * first / (entries.Count - shown);
+        Rect(bar, y0 + arrow, x1 - bar, room, Trough);
+        Rect(bar, at, x1 - bar, length, Face);
+        Rect(bar, at + length - Fine, x1 - bar, Fine, Between);
+        Rect(x1 - Fine, at, Fine, length, Between);
+    }
+
+    void PrintDrop()
+    {
+        Rect(x0, y0, x1 - x0, y1 - y0, White);
+        Outline(x0, y0, x1, y1, Fine, Black);
+        var button = Math.Max(x0 + Fine, x1 - (y1 - y0));
+        var entries = control.Items;
+        if (control.Value is > 0 and var chosen && chosen <= entries.Count)
+        {
+            var drawn = new List<SceneItem>();
+            Entry(entries[chosen - 1], x0 + 5 * zoom, y0 + zoom, y1 - y0, null, drawn);
+            items.Add(new ClipItem(x0 * pt, y0 * pt, (button - x0) * pt, (y1 - y0) * pt, drawn));
+        }
+        Rect(button, y0 + Fine, x1 - Fine - button, y1 - y0 - 2 * Fine, Face);
+        Triangle(button, y0, x1 - button, y1 - y0, up: false);
+    }
+
+    /// <summary>A bar without arrows, a raised line across it where it stands.</summary>
+    void PrintBar()
+    {
+        Rect(x0, y0, x1 - x0, y1 - y0, Trough);
+        var (least, most) = (control.Minimum, control.Maximum);
+        var share = most > least ? (double)(control.Value - least) / (most - least) : 0;
+        if (control.Horizontal)
+        {
+            var at = x0 + (x1 - x0 - 3 * Fine) * share;
+            Rect(at, y0, Fine, y1 - y0, White);
+            Rect(at + 2 * Fine, y0, Fine, y1 - y0, Between);
+        }
+        else
+        {
+            var at = y0 + (y1 - y0 - 3 * Fine) * share;
+            Rect(x0, at, x1 - x0, Fine, White);
+            Rect(x0, at + 2 * Fine, x1 - x0, Fine, Between);
+        }
+    }
+}

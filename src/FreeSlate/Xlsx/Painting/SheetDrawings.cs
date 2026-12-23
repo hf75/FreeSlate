@@ -5,6 +5,7 @@ using FreeSlate.Html;
 using FreeSlate.Opc;
 using FreeSlate.Pptx;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Printing;
 
 namespace FreeSlate.Xlsx.Painting;
@@ -28,7 +29,14 @@ sealed class SheetDrawings
     /// Width by Height in EMU, wherever its cells print; its last cell is where that size ends on the screen.
     /// </summary>
     public sealed record Anchor(int Column, long ColumnOffset, int Row, long RowOffset, int ToColumn, long ToColumnOffset, int ToRow, long ToRowOffset,
-        bool Sized, long Width, long Height, XElement Shape, int Index = 0);
+        bool Sized, long Width, long Height, XElement Shape, int Index = 0)
+    {
+        /// <summary>The form control, ActiveX control or embedded object it is, which other parts of the sheet have too; null for others.</summary>
+        public KeptObject? Kept { get; init; }
+
+        /// <summary>The part whose relationships the shape names, where that is not the drawing.</summary>
+        public string? Source { get; init; }
+    }
 
     readonly Workbook book;
     readonly Worksheet sheet;
@@ -57,25 +65,37 @@ sealed class SheetDrawings
     {
         var sheet = device.Sheet;
         var package = sheet.Workbook.Package;
-        if (sheet.Part is not { } sheetPart || package.FirstRelationship(sheetPart, "drawing") is not { External: false } relationship
-            || !package.Exists(relationship.Target))
+        if (sheet.Part is not { } sheetPart)
             return null;
-        XDocument document;
-        try
+        var kept = sheet.Objects.All;
+        XDocument? document = null;
+        var part = "";
+        if (package.FirstRelationship(sheetPart, "drawing") is { External: false } relationship && package.Exists(relationship.Target))
         {
-            document = package.ReadXml(relationship.Target);
+            part = relationship.Target;
+            try
+            {
+                document = package.ReadXml(part);
+            }
+            catch (System.Xml.XmlException)
+            {
+            }
         }
-        catch (System.Xml.XmlException)
-        {
+        if (document == null && kept.Count == 0)
             return null;
-        }
+        var drawings = new SheetDrawings(sheet, part);
+        if (kept.Count > 0)
+            drawings.Read(kept, device);
+        if (document?.Root is not { } root)
+            return drawings.Anchors.Count > 0 ? drawings : null;
+        DrawingAnchors.Number(root);
         MarkupCompatibility.Process(document, chartEx: true);
-        var drawings = new SheetDrawings(sheet, relationship.Target);
-        var index = -1;
-        foreach (var anchor in document.Root?.Elements() ?? [])
+        foreach (var anchor in root.Elements())
         {
-            if (anchor.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor")
-                index++;
+            // The shapes that stand for controls and embedded objects have been read with those.
+            if (kept.Count > 0 && SheetObjects.Stands(anchor) is > 0 and var id && sheet.Objects.Find(id) != null)
+                continue;
+            var index = DrawingAnchors.NumberOf(anchor);
             var shape = anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp");
             if (shape == null || device.OnPaper && anchor.Element(Xdr + "clientData")?.Attribute("fPrintsWithSheet")?.Value is "0" or "false"
                 || shape.Descendants().FirstOrDefault(e => e.Name.LocalName == "cNvPr")?.Attribute("hidden")?.Value is "1" or "true")
@@ -107,7 +127,23 @@ sealed class SheetDrawings
             if (drawings.Anchors.Count > had)
                 drawings.Anchors[^1] = drawings.Anchors[^1] with { Index = index };
         }
+        if (kept.Count > 0)
+            drawings.Anchors.Sort((a, b) => a.Index.CompareTo(b.Index));
         return drawings.Anchors.Count > 0 ? drawings : null;
+    }
+
+    /// <summary>The controls and embedded objects of the sheet, each at its number among the sheet's objects.</summary>
+    void Read(IReadOnlyList<KeptObject> kept, SheetDevice device)
+    {
+        var drawn = sheet.DrawingPart is { } drawing && book.Parts.Read(drawing).Root is { } root ? DrawingAnchors.Of(root).ToList() : [];
+        var undrawn = sheet.Objects.Undrawn.Select(k => k.Id).ToList();
+        foreach (var one in kept)
+        {
+            if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, _) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
+                continue;
+            Anchors.Add(new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
+                one.Drawn is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id)) { Kept = one, Source = source });
+        }
     }
 
     /// <summary>A sized object's anchor, its last cell where its size ends from its first corner on the screen.</summary>
@@ -157,7 +193,7 @@ sealed class SheetDrawings
         {
             var drawn = Renderer(paint);
             Live(shape);
-            return drawn.RenderItems(shape, part);
+            return drawn.RenderItems(shape, anchor.Source ?? part);
         }
         catch (Exception e) when (e is InvalidDataException or System.Xml.XmlException or KeyNotFoundException or FormatException)
         {

@@ -1,4 +1,5 @@
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx.Painting;
 
@@ -33,7 +34,8 @@ abstract partial class SheetPainter
             var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
             if (double.IsNaN(left + top + right + bottom) || right < pageLeft || left > pageRight || bottom < pageTop || top > pageBottom)
                 continue;
-            var drawn = drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
+            var drawn = anchor.Kept is { Kind: KeptKind.Control } control ? ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom)
+                : drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
             keeps ??= drawings.Pictures;

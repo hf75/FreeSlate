@@ -5,6 +5,7 @@ using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
 
@@ -20,8 +21,26 @@ public sealed partial class Worksheet
         Part != null && Workbook.Package.FirstRelationship(Part, "drawing") is { External: false } relationship && Workbook.Package.Exists(relationship.Target) ? relationship.Target : null;
 
     /// <summary>The objects on the sheet, in the order they lie: the later over the earlier.</summary>
-    public IReadOnlyList<SheetDrawing> Drawings =>
-        DrawingPart is { } part ? [.. Workbook.Parts.Read(part).Root!.Elements().Where(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor").Select(e => new SheetDrawing(this, part, e))] : [];
+    public IReadOnlyList<SheetDrawing> Drawings
+    {
+        get
+        {
+            var all = new List<SheetDrawing>();
+            if (DrawingPart is { } part)
+            {
+                var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var anchor in DrawingAnchors.Of(Workbook.Parts.Read(part).Root!))
+                {
+                    var id = SheetDrawing.Id(anchor);
+                    var nth = seen.GetValueOrDefault(id);
+                    seen[id] = nth + 1;
+                    all.Add(new SheetDrawing(this, part, anchor, nth));
+                }
+            }
+            all.AddRange(Objects.Undrawn.Select(k => new SheetDrawing(this, k)));
+            return all;
+        }
+    }
 
     /// <summary>The charts on the sheet.</summary>
     public IEnumerable<Chart> Charts => Drawings.Select(d => d.Chart).OfType<Chart>();
@@ -170,16 +189,13 @@ public sealed partial class Worksheet
     SheetDrawing AddObject((long X, long Y, long Width, long Height) box, string? editAs, string kind, Func<string, int, string, XElement> make)
     {
         Drawable();
-        var part = DrawingPart;
-        if (part == null)
-        {
-            part = SheetParts.Free(Workbook.Package, "/xl/drawings/drawing", ".xml");
-            var relationship = SheetParts.Add(Workbook.Package, Part!, part, PackageParts.Bytes(DrawingMarkup.Empty()), OfficeRelationships + "/drawing", "application/vnd.openxmlformats-officedocument.drawing+xml");
-            SheetSections.Change(this, "drawing", element => element.SetAttributeValue(XName.Get("id", OfficeRelationships), relationship));
-        }
+        var part = MadeDrawing();
         var document = Workbook.Parts.Read(part);
         var root = document.Root!;
-        var ids = root.Descendants().Where(e => e.Name.LocalName == "cNvPr").Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max();
+        // The shapes that stand for controls have numbers of their own and are not counted (measured: Button 1 has the id
+        // 1025, the shape made after it goes on from the shape before).
+        var stand = DrawingAnchors.All(root).Where(a => SheetObjects.Stands(a) > 0).ToHashSet();
+        var ids = root.Descendants().Where(e => e.Name.LocalName == "cNvPr" && (stand.Count == 0 || !e.Ancestors().Any(stand.Contains))).Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max();
         var id = Math.Max(2, ids + 1);
         var geometry = new DrawingEdits.Geometry(this);
         var ns = root.Name.Namespace;
@@ -192,10 +208,30 @@ public sealed partial class Worksheet
         return new SheetDrawing(this, part, anchor);
     }
 
+    /// <summary>The sheet's drawing part, made where the sheet has none.</summary>
+    string MadeDrawing()
+    {
+        if (DrawingPart is { } part)
+            return part;
+        part = SheetParts.Free(Workbook.Package, "/xl/drawings/drawing", ".xml");
+        var relationship = SheetParts.Add(Workbook.Package, Part!, part, PackageParts.Bytes(DrawingMarkup.Empty()), OfficeRelationships + "/drawing", "application/vnd.openxmlformats-officedocument.drawing+xml");
+        SheetSections.Change(this, "drawing", element => element.SetAttributeValue(XName.Get("id", OfficeRelationships), relationship));
+        return part;
+    }
+
+    /// <summary>Where an object stands among the sheet's (Drawings), by its element or the number of the VML shape it goes with.</summary>
+    internal int IndexOf(XElement anchor, int shape)
+    {
+        var drawn = DrawingPart is { } part ? DrawingAnchors.Of(Workbook.Parts.Read(part).Root!).ToList() : [];
+        var at = drawn.IndexOf(anchor);
+        return at >= 0 ? at : drawn.Count + Objects.Undrawn.Select(k => k.Id).ToList().IndexOf(shape);
+    }
+
     /// <summary>Takes an object off the sheet, with the parts it alone names; the last one takes the drawing with it.</summary>
     internal void RemoveDrawing(string part, XElement anchor)
     {
         var package = Workbook.Package;
+        anchor = DrawingAnchors.Whole(anchor);
         var root = anchor.Parent!;
         static IEnumerable<string> Named(IEnumerable<XElement> elements) => elements.SelectMany(e => e.DescendantsAndSelf()).SelectMany(e => e.Attributes()).Where(a => a.Name.NamespaceName == OfficeRelationships).Select(a => a.Value);
         var own = Named([anchor]).Distinct().ToList();

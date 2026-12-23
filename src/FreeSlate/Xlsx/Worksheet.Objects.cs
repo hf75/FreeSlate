@@ -1,0 +1,122 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Drawings;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.IO;
+using FreeSlate.Xlsx.Objects;
+using FreeSlate.Xlsx.Strings;
+
+namespace FreeSlate.Xlsx;
+
+// Form controls, and what else a sheet keeps in several places at once: see Objects/SheetObjects.
+public sealed partial class Worksheet
+{
+    SheetObjects? kept;
+
+    /// <summary>The controls and embedded objects of the sheet with their copies in its parts.</summary>
+    internal SheetObjects Objects => kept = SheetObjects.Of(this, kept);
+
+    /// <summary>The form controls on the sheet, in the order they were made.</summary>
+    public IReadOnlyList<SheetControl> Controls => [.. Objects.All.Where(k => k.Kind == KeptKind.Control && k.ControlKind != null).Select(k => new SheetControl(this, k.Id))];
+
+    /// <summary>
+    /// Puts a form control on the sheet over all other objects (Shapes.AddFormControl), at a place and in a size given in
+    /// points. Its edges come to lie on whole pixels; a check box, an option button and a group box are at least 31 by 22
+    /// pixels, a list box is as high as whole entries are. The control is named by its kind and a number
+    /// (Check Box 2), and shows that in the culture's language; what it shows and is linked to is set on it. An edit box
+    /// stands on a dialog sheet only.
+    /// </summary>
+    public SheetControl AddControl(ControlKind kind, double left, double top, double width, double height)
+    {
+        if (kind is < ControlKind.Button or > ControlKind.EditBox)
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        if (kind == ControlKind.EditBox && Kind != SheetKind.Dialog)
+            throw new InvalidOperationException("An edit box stands on a dialog sheet only.");
+        var box = Points(left, top, width, height);
+        return new SheetControl(this, AddControl(kind, ControlSizes.Of(kind, box), null));
+    }
+
+    /// <summary>Makes a control in a box in EMU; its number.</summary>
+    internal int AddControl(ControlKind kind, (long X, long Y, long Width, long Height) box, KeptObject? like)
+    {
+        Drawable();
+        var geometry = new DrawingEdits.Geometry(this);
+        var (from, to) = (new Corner(geometry.Marker(box.X, box.Y)), new Corner(geometry.Marker(box.X + box.Width, box.Y + box.Height)));
+        var package = Workbook.Package;
+        // The parts first: a drawing of its own takes the block of ids the control is numbered in.
+        var drawing = MadeDrawing();
+        var legacy = LegacyDrawing.Make(this);
+        var id = legacy.NextId();
+        var number = id % 1024;
+        var draft = new ObjectDraft(id, $"{ObjectNames.Control(kind)} {number.ToString(CultureInfo.InvariantCulture)}", from, to, kind is ControlKind.Button or ControlKind.Spinner or ControlKind.Label ? DrawingPlacement.MoveAndSize : DrawingPlacement.Move)
+        {
+            Kind = kind,
+            Prints = kind != ControlKind.Button,
+            Description = ObjectNames.HasText(kind) ? $"{ObjectNames.ControlText(Workbook.Culture, kind)} {number.ToString(CultureInfo.InvariantCulture)}" : "",
+        };
+        if (ObjectNames.HasText(kind))
+            draft = draft with { Text = [new RichTextRun(draft.Description, ControlText.Font(Workbook, kind))] };
+        var settings = SheetParts.Add(package, Part!, SheetParts.Free(package, "/xl/ctrlProps/ctrlProp", ".xml"), PackageParts.Bytes(ControlMarkup.Settings(kind)),
+            OfficeRelationships + "/ctrlProp", "application/vnd.ms-excel.controlproperties+xml");
+        var document = Workbook.Parts.Read(drawing);
+        document.Root!.Add(ControlMarkup.Place(draft, Workbook.Culture.Name));
+        Workbook.Parts.Write(drawing, document);
+        legacy.Add(ControlMarkup.Legacy(draft, geometry, legacy.Shapes.Count + 1), ControlMarkup.LegacyType, ControlMarkup.LegacyTypeMarkup);
+        legacy.Write();
+        ControlMarkup.Enter(this, "controls", ControlMarkup.Entry(draft, settings, MainNamespace));
+        Workbook.Parts.Renewed();
+        MarkupChanged();
+        Touch();
+        return id;
+    }
+
+    /// <summary>Takes an object off the sheet out of every part that has a copy of it, with the parts it alone has.</summary>
+    internal void RemoveKept(KeptObject kept)
+    {
+        var package = Workbook.Package;
+        if (kept.Drawn is { } drawn)
+            RemoveDrawing(DrawingPart!, drawn);
+        if (kept.Entry is { } entry)
+        {
+            // The picture of an embedded object is named by its entry too.
+            var named = entry.DescendantsAndSelf().Attributes().Where(a => a.Name.NamespaceName == OfficeRelationships).Select(a => a.Value).Distinct().ToList();
+            var whole = entry.Parent is { } branch && branch.Name.LocalName is "Choice" or "Fallback" && branch.Parent is { } alternate && alternate.Parent != null ? alternate : entry;
+            var root = entry.AncestorsAndSelf().Last();
+            whole.Remove();
+            SheetObjects.Write(this, kept.Kind == KeptKind.Embedded ? "oleObjects" : "controls", root);
+            var left = Sections.Where(s => s.Markup != null).Select(s => s.Markup!).ToList();
+            foreach (var id in named.Where(i => !left.Exists(m => m.Contains($"\"{i}\"", StringComparison.Ordinal))))
+            {
+                if (package.Relationship(Part!, id) is not { } relationship)
+                    continue;
+                if (relationship.External)
+                    RangeEditor.Unrelate(package, Part!, id);
+                else
+                    SheetParts.Remove(package, Part!, relationship);
+            }
+        }
+        if (kept.Shape is { } shape)
+            RemoveShape(shape);
+        Touch();
+    }
+
+    /// <summary>Takes a shape out of the sheet's VML drawing, and with the last one the drawing.</summary>
+    internal void RemoveShape(LegacyShape shape)
+    {
+        var drawing = shape.Drawing;
+        drawing.Remove(shape);
+        if (drawing.Shapes.Count > 0)
+        {
+            drawing.Write();
+            return;
+        }
+        if (LegacyDrawing.Relationship(this) is not { } relationship)
+            return;
+        SheetParts.Remove(Workbook.Package, Part!, relationship);
+        Workbook.Parts.Renewed();
+        foreach (var section in Sections.Where(s => s.Name == "legacyDrawing").ToList())
+            Sections.Remove(section);
+        MarkupChanged();
+        Touch();
+    }
+}
