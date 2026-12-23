@@ -5,7 +5,7 @@ namespace FreeSlate.Vba;
 /// <summary>The font of a dialog or of a control in it. It is a value: a control gets another one as a whole (<c>button.Font = button.Font with { Bold = true }</c>).</summary>
 /// <param name="Name">The family, "Tahoma" for new controls.</param>
 /// <param name="Size">The size in points.</param>
-public sealed record VbaFont(string Name, double Size)
+public sealed record VbaControlFont(string Name, double Size)
 {
     /// <summary>How heavy it is: 400 is normal, 700 bold.</summary>
     public int Weight { get; init; } = 400;
@@ -29,12 +29,12 @@ public sealed record VbaFont(string Name, double Size)
     internal int Pitch { get; init; }
 
     /// <summary>The font of new dialogs and controls.</summary>
-    internal static readonly VbaFont Standard = new("Tahoma", 8.25) { Pitch = 2 };
+    internal static readonly VbaControlFont Standard = new("Tahoma", 8.25) { Pitch = 2 };
 
     /// <summary>What a control has where the file names no font.</summary>
     const string Unnamed = "MS Sans Serif";
 
-    internal static VbaFont Of(FormRecord look) => new(look.Text("FontName") is { Length: > 0 } name ? name : Unnamed, look.Number("FontHeight") / 20.0)
+    internal static VbaControlFont Of(FormRecord look) => new(look.Text("FontName") is { Length: > 0 } name ? name : Unnamed, look.Number("FontHeight") / 20.0)
     {
         Weight = look.Bit("FontEffects", 0) ? (int)Math.Max(700, look.Number("FontWeight")) : (int)look.Number("FontWeight"),
         Italic = look.Bit("FontEffects", 1), Underline = look.Bit("FontEffects", 2), Strikethrough = look.Bit("FontEffects", 3),

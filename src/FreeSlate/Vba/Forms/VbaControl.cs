@@ -42,7 +42,7 @@ public enum VbaControlKind
 /// A control of a dialog, or the dialog itself (<see cref="VbaForm"/>), as it was designed. What the properties window of Office's editor
 /// shows is told and set by the names and with the values a program in VBA knows: <c>control["TextAlign"] = 2</c>. Numbers of
 /// choices are <see cref="int"/>, so are colors (0x00BBGGRR, or 0x8000000F for the 15th of the system's); places and sizes are <see cref="double"/>,
-/// in points; a font is a <see cref="VbaFont"/>; a picture the bytes of its file.
+/// in points; a font is a <see cref="VbaControlFont"/>; a picture the bytes of its file.
 /// </summary>
 public partial class VbaControl
 {
@@ -186,9 +186,9 @@ public partial class VbaControl
     }
 
     /// <summary>The font of its texts; null for a control without any, and for a page.</summary>
-    public VbaFont? Font
+    public VbaControlFont? Font
     {
-        get => FormProperties.Find(Kind, nameof(Font))?.Get(this) as VbaFont;
+        get => FormProperties.Find(Kind, nameof(Font))?.Get(this) as VbaControlFont;
         set => this[nameof(Font)] = value;
     }
 

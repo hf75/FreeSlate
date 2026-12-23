@@ -124,7 +124,7 @@ static class FormProperties
         if (kind != Page)
         {
             // One that names none has the font of new controls.
-            yield return new("Font", c => c.Data.Font("Font", c.Encoding) ?? VbaFont.Standard, (c, v) => c.Data.SetFont("Font", AsFont(v), c.Encoding));
+            yield return new("Font", c => c.Data.Font("Font", c.Encoding) ?? VbaControlFont.Standard, (c, v) => c.Data.SetFont("Font", AsFont(v), c.Encoding));
             foreach (var property in Bordered())
                 yield return property;
         }
@@ -355,7 +355,7 @@ static class FormProperties
 
     static IEnumerable<FormProperty> Fonts()
     {
-        yield return new("Font", c => VbaFont.Of(c.Look!), (c, v) => (AsFont(v) ?? throw Refused("Font", null)).Put(c.Look!));
+        yield return new("Font", c => VbaControlFont.Of(c.Look!), (c, v) => (AsFont(v) ?? throw Refused("Font", null)).Put(c.Look!));
         yield return Part("FontName", f => f.Name, (f, v) => f with { Name = Text(v) });
         yield return Part("FontSize", f => f.Size, (f, v) => f with { Size = Real("FontSize", v) });
         yield return Part("FontWeight", f => f.Weight, (f, v) => f with { Weight = Within("FontWeight", v, 0, 1000) });
@@ -363,10 +363,10 @@ static class FormProperties
         yield return Part("FontItalic", f => f.Italic, (f, v) => f with { Italic = Yes("FontItalic", v) });
         yield return Part("FontUnderline", f => f.Underline, (f, v) => f with { Underline = Yes("FontUnderline", v) });
         yield return Part("FontStrikethru", f => f.Strikethrough, (f, v) => f with { Strikethrough = Yes("FontStrikethru", v) });
-        static FormProperty Part(string name, Func<VbaFont, object> get, Func<VbaFont, object?, VbaFont> with) => new(name, c => get(VbaFont.Of(c.Look!)), (c, v) => with(VbaFont.Of(c.Look!), v).Put(c.Look!));
+        static FormProperty Part(string name, Func<VbaControlFont, object> get, Func<VbaControlFont, object?, VbaControlFont> with) => new(name, c => get(VbaControlFont.Of(c.Look!)), (c, v) => with(VbaControlFont.Of(c.Look!), v).Put(c.Look!));
     }
 
-    static VbaFont? AsFont(object? value) => value as VbaFont ?? (value == null ? null : throw Refused("Font", value));
+    static VbaControlFont? AsFont(object? value) => value as VbaControlFont ?? (value == null ? null : throw Refused("Font", value));
 
     // ---------------------------------------------------------------- how properties are kept
 

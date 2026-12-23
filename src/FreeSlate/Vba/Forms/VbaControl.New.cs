@@ -326,7 +326,7 @@ public partial class VbaControl
             case VbaControlKind.Frame:
                 BeginHolder(216, 144);
                 (Holder!["SpecialEffect"], captioned) = (3L, true);
-                Holder.SetFont("Font", VbaFont.Standard, Encoding);
+                Holder.SetFont("Font", VbaControlFont.Standard, Encoding);
                 Designed(0x17FF3);
                 break;
             case VbaControlKind.MultiPage:
@@ -351,7 +351,7 @@ public partial class VbaControl
         if (IsMorph(Kind) || Kind == VbaControlKind.RefEdit)
             Data["Reserved"] = true;
         if (Look != null)
-            VbaFont.Standard.Put(Look);
+            VbaControlFont.Standard.Put(Look);
     }
 
     void BeginTabs()

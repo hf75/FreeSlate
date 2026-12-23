@@ -479,7 +479,7 @@ public sealed class MacroTruthCommand : ICheckCommand
                 null => property == "MouseIcon" || property == "Picture" ? "" : "Null",
                 bool yes => yes ? "True" : "False",
                 string text => text.Replace("\r", "\\r").Replace("\n", "\\n"),
-                VbaFont font => string.Create(CultureInfo.InvariantCulture, $"{font.Name}/{font.Size}/{font.Weight}/{(font.Bold ? 1 : 0)}{(font.Italic ? 1 : 0)}{(font.Underline ? 1 : 0)}{(font.Strikethrough ? 1 : 0)}/{font.Charset}"),
+                VbaControlFont font => string.Create(CultureInfo.InvariantCulture, $"{font.Name}/{font.Size}/{font.Weight}/{(font.Bold ? 1 : 0)}{(font.Italic ? 1 : 0)}{(font.Underline ? 1 : 0)}{(font.Strikethrough ? 1 : 0)}/{font.Charset}"),
                 byte[] => "picture",
                 IFormattable number => number.ToString(null, CultureInfo.InvariantCulture),
                 _ => mine.ToString()!,
@@ -506,7 +506,7 @@ public sealed class MacroTruthCommand : ICheckCommand
         {
             "Picture" => [Picture],
             "MouseIcon" => [Cursor()],
-            "Font" => [new VbaFont("Verdana", 12) { Bold = true, Italic = true, Underline = true, Strikethrough = true }],
+            "Font" => [new VbaControlFont("Verdana", 12) { Bold = true, Italic = true, Underline = true, Strikethrough = true }],
             "BackColor" => [0x00C0E0FF],
             "ForeColor" => [0x00802010],
             "BorderColor" => [0x000000FF],

@@ -328,20 +328,20 @@ sealed class FormRecord(FormLayout layout)
     }
 
     /// <summary>The font of a form, whose name is in the code page of the project; null where it has none of its own.</summary>
-    public VbaFont? Font(string name, Encoding encoding)
+    public VbaControlFont? Font(string name, Encoding encoding)
     {
         if (this[name] is not byte[] { Length: > 16 } thing)
             return null;
         var input = new VbaBytes(thing);
         if (input.Guid() == TextClass)
-            return VbaFont.Of(Read(FormLayouts.TextLook, input));
+            return VbaControlFont.Of(Read(FormLayouts.TextLook, input));
         var head = input.Next(10);
         var (charset, flags, weight, height) = (BinaryPrimitives.ReadInt16LittleEndian(head[1..]), head[3], BinaryPrimitives.ReadInt16LittleEndian(head[4..]), BinaryPrimitives.ReadUInt32LittleEndian(head[6..]));
         var face = encoding.GetString(input.Next(input.Next(1)[0]));
-        return new VbaFont(face, height / 10000.0) { Weight = weight == 0 ? 400 : weight, Italic = (flags & 2) != 0, Underline = (flags & 4) != 0, Strikethrough = (flags & 8) != 0, Charset = charset };
+        return new VbaControlFont(face, height / 10000.0) { Weight = weight == 0 ? 400 : weight, Italic = (flags & 2) != 0, Underline = (flags & 4) != 0, Strikethrough = (flags & 8) != 0, Charset = charset };
     }
 
-    public void SetFont(string name, VbaFont? font, Encoding encoding)
+    public void SetFont(string name, VbaControlFont? font, Encoding encoding)
     {
         if (font == null)
         {
