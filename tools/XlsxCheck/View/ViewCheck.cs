@@ -108,7 +108,8 @@ public static class ViewCheck
     {
         var (asked, lost) = (0, new List<string>());
         foreach (var drawing in window.Sheet.Drawings)
-            if (window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && Inside(place))
+            // In the middle of a group box lies what it holds, or the cells, as in the hole of a shape without a fill.
+            if (drawing.Control?.Kind != ControlKind.GroupBox && (drawing.Kind != DrawingKind.Shape || drawing.Look.Filled) && window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && Inside(place))
             {
                 asked++;
                 if (window.HitTest(place.X + place.Width / 2, place.Y + place.Height / 2) is var hit && hit.Part is WindowPart.Cell or WindowPart.None)

@@ -1,10 +1,12 @@
 using System.Buffers.Binary;
+using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Drawing.Geometry;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
 
@@ -15,23 +17,57 @@ public sealed partial class Worksheet
     const string OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     const double EmuPerPoint = 12700;
 
-    /// <summary>The part of the sheet's drawing; null for a sheet without one.</summary>
-    internal string? DrawingPart =>
-        Part != null && Workbook.Package.FirstRelationship(Part, "drawing") is { External: false } relationship && Workbook.Package.Exists(relationship.Target) ? relationship.Target : null;
+    /// <summary>The part of the sheet's drawing, its objects where their cells have them now; null for a sheet without one.</summary>
+    internal string? DrawingPart
+    {
+        get
+        {
+            Settle();
+            return Part != null && Workbook.Package.FirstRelationship(Part, "drawing") is { External: false } relationship && Workbook.Package.Exists(relationship.Target) ? relationship.Target : null;
+        }
+    }
 
     /// <summary>The objects on the sheet, in the order they lie: the later over the earlier.</summary>
-    public IReadOnlyList<SheetDrawing> Drawings =>
-        DrawingPart is { } part ? [.. Workbook.Parts.Read(part).Root!.Elements().Where(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor").Select(e => new SheetDrawing(this, part, e))] : [];
+    public IReadOnlyList<SheetDrawing> Drawings
+    {
+        get
+        {
+            var all = new List<SheetDrawing>();
+            // A drawing that is no XML shows nothing, and is kept.
+            if (DrawingPart is { } part && Workbook.Parts.Find(part)?.Root is { } root)
+            {
+                var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var anchor in DrawingAnchors.Of(root))
+                {
+                    var id = SheetDrawing.Id(anchor);
+                    var nth = seen.GetValueOrDefault(id);
+                    seen[id] = nth + 1;
+                    all.Add(new SheetDrawing(this, part, anchor, nth));
+                }
+            }
+            all.AddRange(Objects.Undrawn.Select(k => new SheetDrawing(this, k)));
+            return all;
+        }
+    }
 
-    /// <summary>The charts on the sheet.</summary>
-    public IEnumerable<Chart> Charts => Drawings.Select(d => d.Chart).OfType<Chart>();
+    /// <summary>The charts on the sheet, those in groups among them (measured: Excel's ChartObjects count them).</summary>
+    public IEnumerable<Chart> Charts => Drawings.SelectMany(d => d.Kind == DrawingKind.Group ? d.AllMembers : [d]).Select(d => d.Chart).OfType<Chart>();
+
+    /// <summary>Reads the sheet for a change to its objects, which dialog sheets have too.</summary>
+    internal void Reached()
+    {
+        if (Kind == SheetKind.Dialog)
+            Load();
+        else
+            RangeEditor.Ready(this);
+    }
 
     /// <summary>Refuses a change to an object where the sheet and its objects are protected.</summary>
     internal void Drawable()
     {
         // The chart of a sheet of its own can be changed, too.
         if (Kind != SheetKind.Chart)
-            RangeEditor.Ready(this);
+            Reached();
         Refusals.Unshared(Workbook);
         if (Refusals.Protection(this) is { } protection && SheetSections.Flag(protection, "objects", false))
             throw new InvalidOperationException(Refusals.Protected);
@@ -101,6 +137,58 @@ public sealed partial class Worksheet
 
     SheetDrawing AddPicture(byte[] picture, (long X, long Y, long Width, long Height) box) =>
         AddObject(box, "oneCell", ObjectNames.Picture(Workbook.Culture), (part, id, name) => DrawingMarkup.Picture(id, name, DrawingMarkup.AddPicture(Workbook.Package, part, picture), box));
+
+    /// <summary>
+    /// Puts a picture of cells on the sheet (Paste Special, Linked Picture): it shows what they look like now and whenever,
+    /// with the objects over them, as large as they are. The cells are named as in a formula: Data!A1:C5, or a defined name;
+    /// which they are is the picture's <see cref="SheetDrawing.Formula"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No cells of the workbook, more than a picture shows, or all hidden.</exception>
+    public SheetDrawing AddLinkedPicture(string cells, double left, double top)
+    {
+        ArgumentNullException.ThrowIfNull(cells);
+        var reference = cells.Trim().TrimStart('=').Trim();
+        SheetDrawing.Refer(this, reference);
+        if (ObjectPlaces.Size(this, reference) is not { Width: > 0, Height: > 0 } size || Painting.LivePictures.Image(this, reference) is not { } image)
+            throw new InvalidOperationException($"'{reference}' names no cells a picture could show.");
+        var (x, y, _, _) = Points(left, top, 0, 0);
+        var box = (x, y, size.Width, size.Height);
+        var picture = AddObject(box, "oneCell", ObjectNames.Picture(Workbook.Culture), (part, id, name) =>
+        {
+            var made = DrawingMarkup.Picture(id, name, DrawingMarkup.AddPicture(Workbook.Package, part, image, own: true), box);
+            LinkedPictures.Mark(made, reference);
+            return made;
+        });
+        picture.Edit(_ => picture.Newer());
+        Hold();
+        return picture;
+    }
+
+    /// <summary>
+    /// Puts handwriting on the sheet at a place in points: strokes of pens and highlighters in InkML, as Windows and other
+    /// systems give what was drawn on their screens. It is as large as it was written. Excel's ribbon draws it (Draw); its
+    /// interface has no command for it.
+    /// </summary>
+    /// <exception cref="ArgumentException">The bytes are no ink, or have no stroke.</exception>
+    /// <exception cref="InvalidOperationException">A protected sheet.</exception>
+    public SheetDrawing AddInk(byte[] ink, double left, double top)
+    {
+        ArgumentNullException.ThrowIfNull(ink);
+        XDocument read;
+        try
+        {
+            using var reader = XmlReader.Create(new MemoryStream(ink), new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore });
+            read = XDocument.Load(reader);
+        }
+        catch (XmlException e)
+        {
+            throw new ArgumentException("The bytes are no ink.", nameof(ink), e);
+        }
+        if (!Pptx.Ink.IsInk(read) || Pptx.Ink.Size(read) is not { Width: > 0, Height: > 0 } size)
+            throw new ArgumentException("The bytes are no ink, or there is no stroke in them.", nameof(ink));
+        var box = Points(left, top, size.Width * 0.75, size.Height * 0.75);
+        return AddObject(box, "oneCell", ObjectNames.Ink(Workbook.Culture), (part, id, name) => DrawingInk.Make(Workbook, part, ink, read, size, id, name, box));
+    }
 
     /// <summary>Puts a shape on the sheet, at a place and in a size given in points.</summary>
     /// <param name="preset">The shape by the name files give it (ECMA-376 Part 1, 20.1.10.56): rect, roundRect, ellipse, rightArrow, star5 and so on.</param>
@@ -176,17 +264,10 @@ public sealed partial class Worksheet
     SheetDrawing AddObject((long X, long Y, long Width, long Height) box, string? editAs, string kind, Func<string, int, string, XElement> make)
     {
         Drawable();
-        var part = DrawingPart;
-        if (part == null)
-        {
-            part = SheetParts.Free(Workbook.Package, "/xl/drawings/drawing", ".xml");
-            var relationship = SheetParts.Add(Workbook.Package, Part!, part, PackageParts.Bytes(DrawingMarkup.Empty()), OfficeRelationships + "/drawing", "application/vnd.openxmlformats-officedocument.drawing+xml");
-            SheetSections.Change(this, "drawing", element => element.SetAttributeValue(XName.Get("id", OfficeRelationships), relationship));
-        }
+        var part = MadeDrawing();
         var document = Workbook.Parts.Read(part);
         var root = document.Root!;
-        var ids = root.Descendants().Where(e => e.Name.LocalName == "cNvPr").Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max();
-        var id = Math.Max(2, ids + 1);
+        var id = NextShape(root);
         var geometry = new DrawingEdits.Geometry(this);
         var ns = root.Name.Namespace;
         // Adding a part of its own may give the drawing a relationship, but no other markup.
@@ -198,8 +279,37 @@ public sealed partial class Worksheet
         return new SheetDrawing(this, part, anchor);
     }
 
+    /// <summary>
+    /// The number the next object of a drawing gets. The shapes that stand for controls have numbers of their own and are
+    /// not counted (measured: Button 1 has the id 1025, the shape made after it goes on from the shape before).
+    /// </summary>
+    internal static int NextShape(XElement root) =>
+        Math.Max(2, root.Descendants().Where(e => e.Name.LocalName == "cNvPr" && e.Parent?.Parent is { } shape && SheetObjects.StandsFor(shape) == 0).Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max() + 1);
+
+    /// <summary>The sheet's drawing part, made where the sheet has none.</summary>
+    internal string MadeDrawing()
+    {
+        if (DrawingPart is { } part)
+            return part;
+        part = SheetParts.Free(Workbook.Package, "/xl/drawings/drawing", ".xml");
+        var relationship = SheetParts.Add(Workbook.Package, Part!, part, PackageParts.Bytes(DrawingMarkup.Empty()), OfficeRelationships + "/drawing", "application/vnd.openxmlformats-officedocument.drawing+xml");
+        SheetSections.Change(this, "drawing", element => element.SetAttributeValue(XName.Get("id", OfficeRelationships), relationship));
+        return part;
+    }
+
+    /// <summary>Where an object stands among the sheet's (Drawings), by its element or the number of the VML shape it goes with.</summary>
+    internal int IndexOf(XElement anchor, int shape)
+    {
+        var drawn = DrawingPart is { } part && Workbook.Parts.Find(part)?.Root is { } root ? DrawingAnchors.Of(root).ToList() : [];
+        var at = drawn.IndexOf(anchor);
+        return at >= 0 ? at : drawn.Count + Objects.Undrawn.Select(k => k.Id).ToList().IndexOf(shape);
+    }
+
     /// <summary>Takes an object off the sheet, with the parts it alone names; the last one takes the drawing with it.</summary>
-    internal void RemoveDrawing(string part, XElement anchor)
+    internal void RemoveDrawing(string part, XElement anchor) => RemoveMarkup(part, DrawingAnchors.Whole(anchor));
+
+    /// <summary>Takes an element out of a drawing, an object's anchor or a member of a group, with the parts it alone names.</summary>
+    internal void RemoveMarkup(string part, XElement anchor)
     {
         RemoveObject(part, anchor);
         // The hidden names by which a chart of a newer kind calls its cells go with it.
@@ -209,9 +319,10 @@ public sealed partial class Worksheet
     void RemoveObject(string part, XElement anchor)
     {
         var package = Workbook.Package;
-        var root = anchor.Parent!;
+        var root = anchor.AncestorsAndSelf().Last();
         static IEnumerable<string> Named(IEnumerable<XElement> elements) => elements.SelectMany(e => e.DescendantsAndSelf()).SelectMany(e => e.Attributes()).Where(a => a.Name.NamespaceName == OfficeRelationships).Select(a => a.Value);
         var own = Named([anchor]).Distinct().ToList();
+        LinkedPictures.RemoveCopies(this, [anchor]);
         anchor.Remove();
         if (!root.HasElements)
         {
