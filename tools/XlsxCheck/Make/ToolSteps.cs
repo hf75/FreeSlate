@@ -124,6 +124,7 @@ public sealed class ToolSteps : SmallSteps
         views["Beta"]!.Activate();
         Is("the view's rows", "2 4 5 7 8", Hidden(sheet));
         Is("the sheet's rows in the file", "3 5 6 8", Saved(book, 0));
+        Is("in files of other kinds", ("3 5 6 8", "3 5 6 8"), (Hidden(Workbook.Open(book.ToArray(WorkbookFormat.Excel97)).Sheets[0]), Hidden(Workbook.Open(book.ToOds()).Sheets[0])));
         sheet.ShowAllData();
         Is("nothing filtered in the view", "", Hidden(sheet));
         Is("the sheet's rows in the file still", "3 5 6 8", Saved(book, 0));
