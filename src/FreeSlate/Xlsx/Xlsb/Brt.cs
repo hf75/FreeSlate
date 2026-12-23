@@ -60,6 +60,7 @@ static class Brt
     public const int Str = 59;
     public const int ColInfo = 60;
     public const int CellRString = 62;
+    public const int CalcChainItem = 63;
     public const int DVal = 64;
     public const int SxvcellNum = 65;
     public const int SxvcellStr = 66;
@@ -462,6 +463,8 @@ static class Brt
     public const int VolErr = 525;
     public const int VolStr = 526;
     public const int VolBool = 527;
+    public const int BeginCalcChain = 528;
+    public const int EndCalcChain = 529;
     public const int BeginSortState = 530;
     public const int EndSortState = 531;
     public const int BeginSortCond = 532;
@@ -833,6 +836,9 @@ static class Brt
     public const int RevisionPtr = 3073;
     public const int BeginDynamicArrayPr = 4096;
     public const int EndDynamicArrayPr = 4097;
+    // Named otherwise in the specification (BeginSXView16, 1064); Excel writes these.
+    public const int BeginSXViewDefaults = 5000;
+    public const int EndSXViewDefaults = 5001;
     public const int BeginRichValueBlock = 5002;
     public const int EndRichValueBlock = 5003;
     public const int BeginRichFilters = 5081;
@@ -864,6 +870,7 @@ static class Brt
     public const int EndCacheVersionInfo = 5112;
     public const int PivotRequiredFeature = 5113;
     public const int PivotLastUsedFeature = 5114;
+    public const int XfComplementId = 5116;
     public const int ExternalCodeService = 5117;
     public const int ShowDataTypeIcons = 5127;
     public const int SXDIAggregation = 5130;

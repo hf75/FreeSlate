@@ -1,73 +1,35 @@
-using System.Globalization;
+using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Xlsb;
 
-/// <summary>The comments part ([MS-XLSB] 2.1.7.8) as the comments.xml Excel writes for it: authors, then each note with its text.</summary>
+/// <summary>The notes of a sheet ([MS-XLSB] 2.1.7.8) as the comments.xml Excel writes for them: the authors, then each note with its text. How they are written see <see cref="SmallRecords"/>.</summary>
 static class CommentsPart
 {
-    public static byte[] ToXml(byte[] part, IReadOnlyList<string> runFonts, Diagnostics diagnostics)
+    static readonly Shape Author = new("author", Brt.CommentAuthor, 0, x =>
     {
-        var xml = new Markup();
-        xml.Start("comments").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
-            .Attr("xmlns:mc", "http://schemas.openxmlformats.org/markup-compatibility/2006").Attr("mc:Ignorable", "xr")
-            .Attr("xmlns:xr", "http://schemas.microsoft.com/office/spreadsheetml/2014/revision");
-        var root = xml.Depth;
-        var reader = new RecordReader(part);
-        string? uid = null;
-        while (reader.Read())
-        {
-            var data = reader.Data;
-            switch (reader.Type)
-            {
-                case Brt.BeginComments:
-                case Brt.EndComments:
-                case Brt.ACBegin:
-                case Brt.ACEnd:
-                case Brt.FRTBegin:
-                case Brt.FRTEnd:
-                    break;
-                case Brt.Uid:
-                    {
-                        var guid = new Guid(data.Bytes(16));
-                        uid = guid == Guid.Empty ? null : WorkbookPart.GuidText(guid);
-                        break;
-                    }
-                case Brt.BeginCommentAuthors:
-                    xml.EndTo(root).Start("authors");
-                    break;
-                case Brt.CommentAuthor:
-                    xml.TextElement("author", data.Text());
-                    break;
-                case Brt.EndCommentAuthors:
-                case Brt.EndCommentList:
-                    xml.EndTo(root);
-                    break;
-                case Brt.BeginCommentList:
-                    xml.EndTo(root).Start("commentList");
-                    break;
-                case Brt.BeginComment:
-                    {
-                        var author = data.I32();
-                        var reference = SheetPart.Rfx(ref data);
-                        xml.EndTo(root + 1).Start("comment").Attr("ref", reference).Attr("authorId", author).Attr("shapeId", "0").Attr("xr:uid", uid);
-                        uid = null;
-                        break;
-                    }
-                case Brt.CommentText:
-                    xml.Start("text");
-                    StringsPart.RichText(xml, ref data, runFonts);
-                    xml.End();
-                    break;
-                case Brt.EndComment:
-                    xml.EndTo(root + 1);
-                    break;
-                default:
-                    diagnostics.Skipped("comments", reader.Type);
-                    break;
-            }
-        }
-        return xml.ToArray();
-    }
+        var name = x.Text(null);
+        x.Later(markup => markup.Text(Strings.XString.Encode(name)));
+    });
+
+    static readonly Shape Note = new("comment", Brt.BeginComment, Brt.EndComment, x =>
+    {
+        var author = x.U32(null);
+        x.Area("ref");
+        x.Markup.Attr("authorId", author).Attr("shapeId", 0);
+        x.Guid("guid");
+        // A note without a text has no record of one.
+        if (x.Reader!.Follows(Brt.EndComment))
+            x.Later(markup => markup.Start("text").End());
+    }, new Shape("text", Brt.CommentText, 0, x =>
+    {
+        var text = new Fields(x.Bytes(x.Left));
+        StringsPart.RichText(x.Markup, ref text, x.Context.RunFonts);
+    }))
+    { Marked = 0x1102 };
+
+    public static readonly Shape Root = new("comments", Brt.BeginComments, Brt.EndComments, null, new Shape("authors", Brt.BeginCommentAuthors, Brt.EndCommentAuthors, null, Author),
+        new Shape("commentList", Brt.BeginCommentList, Brt.EndCommentList, null, Note))
+    { Declares = "| xr" };
 }
 
 /// <summary>
@@ -77,16 +39,14 @@ static class CommentsPart
 /// </summary>
 static class CalcChainPart
 {
-    const int Item = 63;
-
     public static byte[] ToXml(byte[] part)
     {
         var xml = new Markup();
-        xml.Start("calcChain").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main");
+        xml.Start("calcChain").Attr("xmlns", Exchange.Namespace("x"));
         var reader = new RecordReader(part);
         while (reader.Read())
         {
-            if (reader.Type != Item)
+            if (reader.Type != Brt.CalcChainItem)
                 continue;
             var data = reader.Data;
             var sheet = data.I32();
@@ -100,14 +60,9 @@ static class CalcChainPart
     }
 }
 
-/// <summary>
-/// A table part ([MS-XLSB] 2.1.7.51) as the table.xml Excel writes for it: the table's range, names and formats, its
-/// filter, its columns with their totals and formulas, its style.
-/// </summary>
+/// <summary>What formulas name of a table ([MS-XLSB] 2.1.7.51); the rest of its part is read by <see cref="TableShapes.Table"/>.</summary>
 static class TablePart
 {
-    static readonly string[] Totals = ["none", "average", "count", "countNums", "max", "min", "sum", "stdDev", "var", "custom"];
-
     /// <summary>The table's id, name and columns, which structured references name.</summary>
     public static void Gather(byte[] part, Book book)
     {
@@ -142,165 +97,11 @@ static class TablePart
         if (name != null)
             book.Tables[id] = new TableShape(name, [.. columns]);
     }
-
-    public static byte[] ToXml(byte[] part, SheetContext context)
-    {
-        var xml = new Markup();
-        var reader = new RecordReader(part);
-        string? uid = null;
-        int firstRow = 0, firstColumn = 0, header = 1, column = 0;
-        var root = 0;
-        var depths = new Stack<int>();
-        while (reader.Read())
-        {
-            var data = reader.Data;
-            var type = reader.Type;
-            switch (type)
-            {
-                case Brt.ACBegin:
-                case Brt.ACEnd:
-                case Brt.FRTBegin:
-                case Brt.FRTEnd:
-                    break;
-                case Brt.Uid:
-                    {
-                        var guid = new Guid(data.Bytes(16));
-                        uid = guid == Guid.Empty ? null : WorkbookPart.GuidText(guid);
-                        break;
-                    }
-                case Brt.BeginList:
-                    {
-                        var (r1, r2, c1, c2) = (data.I32(), data.I32(), data.I32(), data.I32());
-                        var kind = data.U32();
-                        var id = data.U32();
-                        header = (int)data.U32();
-                        var totals = data.U32();
-                        var flags = data.U32();
-                        var dxfs = new uint[6];
-                        for (var i = 0; i < dxfs.Length; i++)
-                            dxfs[i] = data.U32();
-                        var connection = data.U32();
-                        var name = data.NullableText();
-                        var display = data.NullableText();
-                        var comment = data.NullableText();
-                        var headerStyle = data.NullableText();
-                        var dataStyle = data.NullableText();
-                        var totalsStyle = data.NullableText();
-                        (firstRow, firstColumn) = (r1, c1);
-                        xml.Start("table").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
-                            .Attr("xmlns:mc", "http://schemas.openxmlformats.org/markup-compatibility/2006").Attr("mc:Ignorable", "xr xr3")
-                            .Attr("xmlns:xr", "http://schemas.microsoft.com/office/spreadsheetml/2014/revision")
-                            .Attr("xmlns:xr3", "http://schemas.microsoft.com/office/spreadsheetml/2016/revision3")
-                            .Attr("id", id).Attr("xr:uid", uid).Escaped("name", name).Escaped("displayName", display)
-                            .Escaped("comment", string.IsNullOrEmpty(comment) ? null : comment).Attr("ref", WorkbookPart.Range(r1, c1, r2, c2));
-                        if (kind == 2)
-                            xml.Attr("tableType", "xml");
-                        else if (kind == 3)
-                            xml.Attr("tableType", "queryTable");
-                        xml.Attr("headerRowCount", header, 1).Flag("insertRow", (flags & 4) != 0).Flag("insertRowShift", (flags & 8) != 0)
-                            .Attr("totalsRowCount", totals, 0u).Flag("totalsRowShown", (flags & 1) != 0, true).Flag("published", (flags & 16) != 0);
-                        Dxf(xml, "headerRowDxfId", dxfs[0]);
-                        Dxf(xml, "dataDxfId", dxfs[1]);
-                        Dxf(xml, "totalsRowDxfId", dxfs[2]);
-                        Dxf(xml, "headerRowBorderDxfId", dxfs[4]);
-                        Dxf(xml, "tableBorderDxfId", dxfs[3]);
-                        Dxf(xml, "totalsRowBorderDxfId", dxfs[5]);
-                        xml.Escaped("headerRowCellStyle", headerStyle).Escaped("dataCellStyle", dataStyle).Escaped("totalsRowCellStyle", totalsStyle);
-                        if (connection != 0)
-                            xml.Attr("connectionId", connection);
-                        root = xml.Depth;
-                        uid = null;
-                        break;
-                    }
-                case Brt.BeginAFilter:
-                    depths.Push(xml.Depth);
-                    xml.Start("autoFilter").Attr("ref", SheetPart.Rfx(ref data)).Attr("xr:uid", uid);
-                    uid = null;
-                    break;
-                case Brt.EndAFilter:
-                case Brt.EndListCols:
-                case Brt.EndSortState:
-                case Brt.EndFilterColumn:
-                case Brt.EndFilters:
-                case Brt.EndCustomFilters:
-                    if (depths.Count > 0)
-                        xml.EndTo(depths.Pop());
-                    break;
-                case Brt.BeginListCols:
-                    depths.Push(xml.Depth);
-                    xml.Start("tableColumns").Attr("count", data.U32());
-                    break;
-                case Brt.BeginListCol:
-                    {
-                        var id = data.U32();
-                        var total = data.I32();
-                        var headerDxf = data.U32();
-                        var dataDxf = data.U32();
-                        var totalDxf = data.U32();
-                        var field = data.U32();
-                        var unique = data.NullableText();
-                        var caption = data.NullableText();
-                        var label = data.NullableText();
-                        var headerStyle = data.NullableText();
-                        var dataStyle = data.NullableText();
-                        var totalStyle = data.NullableText();
-                        xml.Start("tableColumn").Attr("id", id).Attr("xr3:uid", uid).Escaped("uniqueName", unique).Escaped("name", caption ?? "");
-                        if (total > 0 && total < Totals.Length)
-                            xml.Attr("totalsRowFunction", Totals[total]);
-                        else if (label != null)
-                            xml.Escaped("totalsRowLabel", label);
-                        if (field != 0)
-                            xml.Attr("queryTableFieldId", field);
-                        Dxf(xml, "headerRowDxfId", headerDxf);
-                        Dxf(xml, "dataDxfId", dataDxf);
-                        Dxf(xml, "totalsRowDxfId", totalDxf);
-                        xml.Escaped("headerRowCellStyle", headerStyle).Escaped("dataCellStyle", dataStyle).Escaped("totalsRowCellStyle", totalStyle);
-                        uid = null;
-                        break;
-                    }
-                case Brt.ListCCFmla:
-                case Brt.ListTrFmla:
-                    {
-                        var flags = data.U8();
-                        var text = SheetPart.Formula(ref data, context, firstRow + header, firstColumn + column, FormulaPlace.Cell);
-                        xml.Raw("<" + (type == Brt.ListCCFmla ? "calculatedColumnFormula" : "totalsRowFormula") + ((flags & 2) != 0 ? " array=\"1\">" : ">")
-                            + WorkbookPart.FormulaContent(text) + "</" + (type == Brt.ListCCFmla ? "calculatedColumnFormula" : "totalsRowFormula") + ">");
-                        break;
-                    }
-                case Brt.EndListCol:
-                    xml.EndTo(depths.Count > 0 ? depths.Peek() + 1 : root);
-                    column++;
-                    break;
-                case Brt.TableStyleClient:
-                    {
-                        var flags = data.U16();
-                        var name = data.NullableText();
-                        xml.EndTo(root).Start("tableStyleInfo").Escaped("name", name).Attr("showFirstColumn", (flags & 1) != 0 ? "1" : "0")
-                            .Attr("showLastColumn", (flags & 2) != 0 ? "1" : "0").Attr("showRowStripes", (flags & 4) != 0 ? "1" : "0")
-                            .Attr("showColumnStripes", (flags & 8) != 0 ? "1" : "0").End();
-                        break;
-                    }
-                case Brt.EndList:
-                    xml.EndTo(root);
-                    break;
-                default:
-                    context.Diagnostics.Skipped("table", type);
-                    break;
-            }
-        }
-        return xml.ToArray();
-    }
-
-    static void Dxf(Markup xml, string name, uint value)
-    {
-        if (value != uint.MaxValue)
-            xml.Attr(name, value);
-    }
 }
 
 /// <summary>
-/// An external link part ([MS-XLSB] 2.1.7.25) as the externalLink.xml Excel writes for it: the workbook it links to, its
-/// sheets and names, and the values of its cells the formulas use.
+/// What is kept of another workbook, or of a program that gives data ([MS-XLSB] 2.1.7.25), as the externalLink.xml Excel
+/// writes for it. How it is written see <see cref="SmallRecords"/>.
 /// </summary>
 static class ExternalLinkPart
 {
@@ -339,331 +140,161 @@ static class ExternalLinkPart
         }
     }
 
-    public static byte[] ToXml(byte[] part, Book book, Diagnostics diagnostics)
+    static bool Kind(RecordReader reader, int kind) => reader.Length >= 2 && reader.Bytes[0] == kind;
+
+    // ----------------------------------------------------------------------------------------------------------------
+    // Another workbook
+
+    /// <summary>What a name of another workbook stands for: a range of its sheets in one of four tokens, which have two bytes for a row and one for a column.</summary>
+    static string? Range(ReadOnlySpan<byte> tokens, List<string> sheets)
     {
-        var xml = new Markup();
-        xml.Start("externalLink").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
-            .Attr("xmlns:mc", "http://schemas.openxmlformats.org/markup-compatibility/2006").Attr("mc:Ignorable", "x14 xxl21")
-            .Attr("xmlns:x14", "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main")
-            .Attr("xmlns:xxl21", "http://schemas.microsoft.com/office/spreadsheetml/2021/extlinks2021");
-        var root = xml.Depth;
-        var reader = new RecordReader(part);
-        var sheets = new List<string>();
-        var names = new List<string>();
-        var book1 = -1;
-        var dataSet = -1;
-        var table = -1;
-        var row = -1;
-        while (reader.Read())
+        if (tokens.IsEmpty)
+            return null;
+        var data = new Fields(tokens);
+        var token = data.U8();
+        if (token is not (0x3A or 0x3B))
+            return "#REF!";
+        var (first, last) = (data.U16(), data.U16());
+        if (first >= sheets.Count || last >= sheets.Count)
+            return "#REF!";
+        var (row, bottom) = (data.U16(), 0);
+        if (token == 0x3B)
+            bottom = data.U16();
+        var column = data.U16();
+        var from = sheets[first] == sheets[last] ? sheets[first] : sheets[first] + ":" + sheets[last];
+        return "'" + from.Replace("'", "''") + "'!" + Cell(row, column) + (token == 0x3B ? ":" + Cell(bottom, data.U16()) : "");
+
+        static string Cell(int row, int column) =>
+            ((column & 0x4000) != 0 ? "" : "$") + CellRef.ColumnName(column & 0xFF) + ((column & 0x8000) != 0 ? "" : "$") + (row + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    static readonly Shape Names = new("definedNames", 0, 0, null, new Shape("definedName", Brt.SupNameStart, Brt.SupNameEnd, x => x.Text("name"),
+        new Shape("", Brt.SupNameFmla, 0, x =>
+        {
+            if (x.More(4) && x.I32(null) is > 0 and var size && Range(x.Bytes(size), x.Context.LinkSheets) is { } formula)
+                x.Markup.Escaped("refersTo", formula.StartsWith('#') ? formula : "=" + formula);
+        }),
+        new Shape("", Brt.SupNameBits, 0, x =>
+        {
+            x.Skip(2);
+            if (x.I32(null) is > 0 and var sheet)
+                x.Markup.Attr("sheetId", sheet - 1);
+        })));
+
+    static readonly Shape Values = new("sheetDataSet", 0, 0, null, new Shape("sheetData", Brt.ExternTableStart, Brt.ExternTableEnd) { Reading = ReadValues });
+
+    /// <summary>The values formulas used of a sheet, row by row.</summary>
+    static void ReadValues(RecordReader reader, Markup xml, ExchangeContext context)
+    {
+        var start = reader.Data;
+        var depth = xml.Depth;
+        xml.Start("sheetData").Attr("sheetId", start.U32()).Flag("refreshError", (start.U8() & 1) != 0);
+        var (row, metadata) = (-1, 0);
+        while (reader.Read() && reader.Type != Brt.ExternTableEnd)
         {
             var data = reader.Data;
             switch (reader.Type)
             {
-                case Brt.BeginSupBook:
-                    {
-                        var kind = data.U16();
-                        var first = data.NullableText();
-                        var second = data.Left >= 4 ? data.NullableText() : null;
-                        if (kind == 0)
-                        {
-                            xml.Start("externalBook").Attr("xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
-                                .Attr("r:id", first);
-                            book1 = xml.Depth;
-                        }
-                        else
-                        {
-                            // A DDE or OLE link: its service or class and its topic or document.
-                            xml.Start(kind == 1 ? "ddeLink" : "oleLink");
-                            if (kind == 1)
-                                xml.Attr("xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships").Escaped("ddeService", first).Escaped("ddeTopic", second);
-                            else
-                                xml.Attr("xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships").Attr("r:id", first).Escaped("progId", second);
-                        }
-                        break;
-                    }
-                case Brt.SupTabs:
-                    {
-                        var count = data.Count(4);
-                        xml.Start("sheetNames");
-                        for (var i = 0; i < count; i++)
-                        {
-                            var name = data.Text();
-                            sheets.Add(name);
-                            xml.Start("sheetName").Escaped("val", name).End();
-                        }
-                        xml.End();
-                        break;
-                    }
-                case Brt.SupNameStart:
-                    names.Add(data.Text());
-                    break;
-                case Brt.SupNameBits:
-                    break;
-                case Brt.SupNameFmla:
-                    break;
-                case Brt.ExternTableStart:
-                    {
-                        if (dataSet < 0)
-                        {
-                            if (names.Count > 0)
-                                WriteNames(xml, part, book, diagnostics);
-                            dataSet = xml.Depth;
-                            xml.Start("sheetDataSet");
-                        }
-                        xml.EndTo(dataSet + 1);
-                        var index = data.U32();
-                        var flags = data.U8();
-                        table = xml.Depth;
-                        xml.Start("sheetData").Attr("sheetId", index).Flag("refreshError", (flags & 1) != 0);
-                        break;
-                    }
                 case Brt.ExternRowHdr:
-                    if (table < 0)
-                        break;
-                    xml.EndTo(table + 1);
                     row = data.I32();
-                    xml.Start("row").Attr("r", row + 1);
+                    xml.EndTo(depth + 1).Start("row").Attr("r", row + 1);
                     break;
-                case Brt.ExternCellBlank:
-                case Brt.ExternCellReal:
-                case Brt.ExternCellBool:
-                case Brt.ExternCellError:
-                case Brt.ExternCellString:
+                case Brt.ExternValueMeta:
+                    metadata = data.I32();
+                    break;
+                case Brt.ExternCellBlank or Brt.ExternCellReal or Brt.ExternCellBool or Brt.ExternCellError or Brt.ExternCellString when row >= 0:
+                    xml.Start("cell").Attr("r", Exchange.Place(row, data.I32()).ToString());
+                    var (type, value) = reader.Type switch
                     {
-                        if (row < 0)
-                            break;
-                        var column = data.I32();
-                        xml.Start("cell").Attr("r", WorkbookPart.Range(row, column, row, column));
-                        switch (reader.Type)
-                        {
-                            case Brt.ExternCellReal:
-                                xml.Start("v").Text(SheetPart.Number(data.F64())).End();
-                                break;
-                            case Brt.ExternCellBool:
-                                xml.Attr("t", "b").Start("v").Text(data.U8() != 0 ? "1" : "0").End();
-                                break;
-                            case Brt.ExternCellError:
-                                xml.Attr("t", "e").Start("v").Text(FormulaReader.Error(data.U8())).End();
-                                break;
-                            case Brt.ExternCellString:
-                                xml.Attr("t", "str").TextElement("v", data.Text());
-                                break;
-                        }
-                        xml.End();
-                        break;
-                    }
-                case Brt.ExternTableEnd:
-                    if (table >= 0)
-                        xml.EndTo(table);
-                    table = row = -1;
-                    break;
-                case Brt.EndSupBook:
-                    if (dataSet < 0 && names.Count > 0 && book1 >= 0)
-                        WriteNames(xml, part, book, diagnostics);
-                    xml.EndTo(root);
-                    break;
-                case Brt.ACBegin:
-                case Brt.ACEnd:
-                case Brt.FRTBegin:
-                case Brt.FRTEnd:
-                case Brt.SupNameEnd:
+                        Brt.ExternCellReal => (null, Markup.Number(data.F64())),
+                        Brt.ExternCellBool => ("b", data.U8() != 0 ? "1" : "0"),
+                        Brt.ExternCellError => ("e", FormulaReader.Error(data.U8())),
+                        Brt.ExternCellString => ("str", data.Text()),
+                        _ => (null, null),
+                    };
+                    xml.Attr("t", type).Attr("vm", metadata, 0);
+                    if (value != null)
+                        xml.TextElement("v", value);
+                    xml.End();
+                    metadata = 0;
                     break;
                 default:
-                    diagnostics.Skipped("externalLink", reader.Type);
+                    context.Diagnostics.Skipped(context.Part, reader.Type);
                     break;
             }
         }
-        return xml.ToArray();
+        xml.EndTo(depth);
     }
 
-    /// <summary>The defined names of the linked workbook, each with its formula and the sheet it belongs to.</summary>
-    static void WriteNames(Markup xml, byte[] part, Book book, Diagnostics diagnostics)
+    static readonly Shape Workbook = new("externalBook", Brt.BeginSupBook, Brt.EndSupBook, x =>
     {
-        xml.Start("definedNames");
-        var reader = new RecordReader(part);
-        string? name = null;
-        var sheet = -1;
-        string? formula = null;
-        while (reader.Read())
+        x.Skip(2);
+        x.Context.LinkSheets.Clear();
+        x.Markup.Attr("xmlns:r", Exchange.Namespace("r"));
+        x.NullableText("r:id");
+    },
+        new Shape("xxl21:alternateUrls", Brt.ExternalLinksAlternateUrls, 0, x =>
         {
-            var data = reader.Data;
-            switch (reader.Type)
+            x.Text("driveId", "");
+            x.Text("itemId", "");
+            foreach (var kind in (ReadOnlySpan<string>)["xxl21:absoluteUrl", "xxl21:relativeUrl"])
             {
-                case Brt.SupNameStart:
-                    Flush();
-                    name = data.Text();
-                    sheet = -1;
-                    formula = null;
-                    break;
-                case Brt.SupNameBits:
-                    if (data.Left >= 7)
-                    {
-                        var bits = data.Bytes(7);
-                        sheet = BitConverter.ToInt32(bits[2..6]) - 1;
-                    }
-                    break;
-                case Brt.SupNameFmla:
-                    {
-                        var cb = data.Count();
-                        if (cb > 0)
-                        {
-                            var rgce = data.Bytes(cb);
-                            try
-                            {
-                                formula = "=" + FormulaReader.Read(rgce, [], book, 0, 0, FormulaPlace.Name);
-                            }
-                            catch (InvalidDataException e)
-                            {
-                                diagnostics.Note("externalLink", e.Message);
-                            }
-                        }
-                        break;
-                    }
+                var (element, id) = (kind, x.Text(null));
+                if (id.Length > 0)
+                    x.Later(markup => markup.Start(element).Escaped("r:id", id).End());
             }
-        }
-        Flush();
-        xml.End();
-
-        void Flush()
+        })
+        { Alone = 0x1106 },
+        new Shape("sheetNames", Brt.SupTabs, 0, x =>
         {
-            if (name == null)
-                return;
-            xml.Start("definedName").Escaped("name", name).Escaped("refersTo", formula);
-            if (sheet >= 0)
-                xml.Attr("sheetId", sheet);
-            xml.End();
-            name = null;
-        }
-    }
+            var count = x.U32(null);
+            for (var i = 0u; i < count && x.Left >= 4; i++)
+            {
+                var name = x.Text(null);
+                x.Context.LinkSheets.Add(name);
+                x.Later(markup => markup.Start("sheetName").Escaped("val", name).End());
+            }
+        }),
+        Names, Values)
+    { Meant = reader => Kind(reader, 0) };
 
-    internal static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
-}
+    // ----------------------------------------------------------------------------------------------------------------
+    // Programs that give data
 
-/// <summary>A chart sheet part ([MS-XLSB] 2.1.7.7) as the chartsheet.xml Excel writes for it: properties, views, protection, print settings, the drawing.</summary>
-static class ChartsheetPart
-{
-    public static byte[] ToXml(byte[] part, int index, Diagnostics diagnostics)
+    static Shape Value(int record, string? type, Func<Exchange, string> value) => new("value", record, 0, x =>
     {
-        var xml = new Markup();
-        xml.Start("chartsheet").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
-            .Attr("xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
-            .Attr("xmlns:mc", "http://schemas.openxmlformats.org/markup-compatibility/2006").Attr("mc:Ignorable", "xr xr3")
-            .Attr("xmlns:xr", "http://schemas.microsoft.com/office/spreadsheetml/2014/revision")
-            .Attr("xmlns:xr3", "http://schemas.microsoft.com/office/spreadsheetml/2016/revision3");
-        xml.Attr("xr:uid", SheetPart.SheetUid(part) ?? SheetPart.MadeUid(index));
-        var root = xml.Depth;
-        var reader = new RecordReader(part);
-        while (reader.Read())
+        var text = value(x);
+        x.Markup.Attr("t", type);
+        x.Later(markup => markup.TextElement("val", text));
+    });
+
+    /// <summary>The names a program gives data by, each with how it is kept and what it was last.</summary>
+    static Shape Items(string list, string item, string flags) => new(list, 0, 0, null, new Shape(item, Brt.SupNameStart, Brt.SupNameEnd, x => x.Text("name", "0"),
+        new Shape("", Brt.SupNameFmla),
+        new Shape("", Brt.SupNameBits, 0, x => x.Flags(7, flags)),
+        new Shape("values", Brt.SupNameValueStart, Brt.SupNameValueEnd, x =>
         {
-            var data = reader.Data;
-            switch (reader.Type)
-            {
-                case Brt.BeginSheet:
-                case Brt.EndSheet:
-                case Brt.ACBegin:
-                case Brt.ACEnd:
-                case Brt.Uid:
-                case Brt.FRTBegin:
-                case Brt.FRTEnd:
-                    break;
-                case Brt.CsProp:
-                    {
-                        var flags = data.U16();
-                        var color = data.Bytes(8).ToArray();
-                        var codeName = data.Left >= 4 ? data.Text() : "";
-                        var tab = !((color[0] >> 1) is 0 or 1 && color[1] == 64);
-                        if (!tab && (flags & 1) != 0 && codeName.Length == 0)
-                            break;
-                        xml.Start("sheetPr").Flag("published", (flags & 1) != 0, true).Escaped("codeName", codeName.Length > 0 ? codeName : null);
-                        if (tab)
-                            StylesPart.Color(xml, "tabColor", color);
-                        xml.End();
-                        break;
-                    }
-                case Brt.BeginCsViews:
-                    xml.EndTo(root).Start("sheetViews");
-                    break;
-                case Brt.BeginCsView:
-                    {
-                        var flags = data.U16();
-                        var scale = data.U32();
-                        var window = data.U32();
-                        xml.Start("sheetView").Flag("tabSelected", (flags & 1) != 0).Attr("zoomScale", scale, 100u).Attr("workbookViewId", window)
-                            .Flag("zoomToFit", (flags & 2) != 0).End();
-                        break;
-                    }
-                case Brt.EndCsViews:
-                    xml.EndTo(root);
-                    break;
-                case Brt.EndCsView:
-                    break;
-                case Brt.CsProtection:
-                    {
-                        var password = data.U16();
-                        var locked = data.U32();
-                        var objects = data.U32();
-                        if (locked == 0 && password == 0)
-                            break;
-                        xml.Start("sheetProtection");
-                        if (password != 0)
-                            xml.Attr("password", password.ToString("X4", System.Globalization.CultureInfo.InvariantCulture));
-                        xml.Flag("content", locked != 0).Flag("objects", objects == 0).End();
-                        break;
-                    }
-                case Brt.Margins:
-                    xml.Start("pageMargins").Attr("left", Markup.Margin(data.F64())).Attr("right", Markup.Margin(data.F64())).Attr("top", Markup.Margin(data.F64())).Attr("bottom", Markup.Margin(data.F64()))
-                        .Attr("header", Markup.Margin(data.F64())).Attr("footer", Markup.Margin(data.F64())).End();
-                    break;
-                case Brt.CsPageSetup:
-                    {
-                        var paper = data.U32();
-                        var horizontal = data.U32();
-                        var vertical = data.U32();
-                        var copies = data.U32();
-                        var first = data.I16();
-                        var flags = data.U16();
-                        var id = data.Left >= 4 ? data.NullableText() : null;
-                        xml.Start("pageSetup").Attr("paperSize", paper, 1u).Attr("firstPageNumber", first, 1);
-                        if ((flags & 8) == 0)
-                            xml.Attr("orientation", (flags & 1) != 0 ? "landscape" : "portrait");
-                        xml.Flag("blackAndWhite", (flags & 4) != 0).Flag("draft", (flags & 32) != 0).Flag("useFirstPageNumber", (flags & 16) != 0)
-                            .Attr("horizontalDpi", horizontal, 600u).Attr("verticalDpi", vertical, 600u).Attr("copies", copies, 1u)
-                            .Attr("r:id", string.IsNullOrEmpty(id) ? null : id).End();
-                        break;
-                    }
-                case Brt.BeginHeaderFooter:
-                    {
-                        var flags = data.U16();
-                        xml.Start("headerFooter").Flag("differentOddEven", (flags & 1) != 0).Flag("differentFirst", (flags & 2) != 0)
-                            .Flag("scaleWithDoc", (flags & 4) != 0, true).Flag("alignWithMargins", (flags & 8) != 0, true);
-                        foreach (var name in (string[])["oddHeader", "oddFooter", "evenHeader", "evenFooter", "firstHeader", "firstFooter"])
-                        {
-                            var text = data.Left >= 4 ? data.NullableText() : null;
-                            if (!string.IsNullOrEmpty(text))
-                                xml.TextElement(name, text);
-                        }
-                        xml.End();
-                        break;
-                    }
-                case Brt.EndHeaderFooter:
-                    break;
-                case Brt.Drawing:
-                    xml.Start("drawing").Attr("r:id", data.Text()).End();
-                    break;
-                case Brt.LegacyDrawing:
-                    xml.Start("legacyDrawing").Attr("r:id", data.Text()).End();
-                    break;
-                case Brt.LegacyDrawingHF:
-                    xml.Start("legacyDrawingHF").Attr("r:id", data.Text()).End();
-                    break;
-                case Brt.BkHim:
-                    xml.Start("picture").Attr("r:id", data.Text()).End();
-                    break;
-                default:
-                    diagnostics.Skipped("chartsheet", reader.Type);
-                    break;
-            }
-        }
-        return xml.ToArray();
-    }
+            x.I32("rows", 1);
+            x.I32("cols", 1);
+        }, Value(Brt.SupNameNum, null, x => Markup.Number(x.F64(null))), Value(Brt.SupNameSt, "str", x => x.Text(null)), Value(Brt.SupNameBool, "b", x => x.U8(null) != 0 ? "1" : "0"),
+            Value(Brt.SupNameErr, "e", x => FormulaReader.Error(x.U8(null))), new Shape("value", Brt.SupNameNil, 0, x => x.Markup.Attr("t", "nil")))));
+
+    static readonly Shape Dde = new("ddeLink", Brt.BeginSupBook, Brt.EndSupBook, x =>
+    {
+        x.Skip(2);
+        x.Text("ddeService");
+        x.Text("ddeTopic");
+    }, Items("ddeItems", "ddeItem", "- advise preferPic ole -28 -24"))
+    { Meant = reader => Kind(reader, 1) };
+
+    static readonly Shape Ole = new("oleLink", Brt.BeginSupBook, Brt.EndSupBook, x =>
+    {
+        x.Skip(2);
+        x.Markup.Attr("xmlns:r", Exchange.Namespace("r"));
+        x.Text("r:id");
+        x.Text("progId");
+    }, Items("oleItems", "oleItem", "- advise preferPic -2 icon -26 -24"))
+    { Meant = reader => Kind(reader, 2) };
+
+    public static readonly Shape Root = new("externalLink", 0, 0, null, Workbook, Dde, Ole) { Declares = "| x14 xxl21" };
 }

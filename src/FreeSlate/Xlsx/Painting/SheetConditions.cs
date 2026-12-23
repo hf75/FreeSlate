@@ -359,10 +359,10 @@ sealed partial class SheetConditions
     internal static StyleColor ReadColor(XElement color)
     {
         var tint = double.TryParse((string?)color.Attribute("tint"), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : 0;
-        if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value))
-            return new StyleColor(ColorKind.Rgb, value, tint);
         if (Whole((string?)color.Attribute("theme")) is { } theme)
             return new StyleColor(ColorKind.Theme, (uint)Math.Max(0, theme), tint);
+        if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value))
+            return new StyleColor(ColorKind.Rgb, value, tint);
         if (Whole((string?)color.Attribute("indexed")) is { } indexed)
             return new StyleColor(ColorKind.Indexed, (uint)Math.Max(0, indexed), tint);
         return new StyleColor(ColorKind.Automatic, 0, tint);

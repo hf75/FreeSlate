@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace FreeSlate.Xlsx.Xlsb;
 
 /// <summary>
@@ -11,17 +9,21 @@ static class StringsPart
     public static byte[] ToXml(byte[] part, IReadOnlyList<string> runFonts, Diagnostics diagnostics)
     {
         var xml = new Markup();
-        xml.Start("sst").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main");
+        xml.Start("sst").Attr("xmlns", Exchange.Namespace("x"));
         var reader = new RecordReader(part);
+        var begun = false;
         while (reader.Read())
         {
             var data = reader.Data;
             switch (reader.Type)
             {
                 case Brt.BeginSst:
-                    xml.Attr("count", data.U32()).Attr("uniqueCount", data.U32());
+                    if (!begun)
+                        xml.Attr("count", data.U32()).Attr("uniqueCount", data.U32());
+                    begun = true;
                     break;
                 case Brt.SSTItem:
+                    begun = true;
                     xml.Start("si");
                     RichText(xml, ref data, runFonts);
                     xml.End();
@@ -54,13 +56,16 @@ static class StringsPart
                 runs.Add((data.U16(), data.U16()));
         }
         string? phonetic = null;
-        var phonetics = new List<(int First, int Base, int Length, int Font, int Flags)>();
+        var phonetics = new List<(int First, int Base, int Length)>();
+        var look = (Font: 0, Kinds: 0);
         if ((flags & 2) != 0)
         {
+            // Font and look stand once behind the runs, whatever [MS-XLSB] 2.5.103 says of ten bytes for each.
             phonetic = data.Text();
-            var count = data.Count(10);
+            var count = data.Count(6);
             for (var i = 0; i < count; i++)
-                phonetics.Add((data.U16(), data.U16(), data.U16(), data.U16(), data.U16()));
+                phonetics.Add((data.U16(), data.U16(), data.U16()));
+            look = (data.U16(), data.U16());
         }
         if (runs.Count == 0)
             xml.TextElement("t", text);
@@ -84,7 +89,7 @@ static class StringsPart
             return;
         for (var i = 0; i < phonetics.Count; i++)
         {
-            var (first, at, length, _, _) = phonetics[i];
+            var (first, at, length) = phonetics[i];
             var next = i + 1 < phonetics.Count ? phonetics[i + 1].First : phonetic.Length;
             if (length == 0 && next <= first)
                 continue;
@@ -92,18 +97,14 @@ static class StringsPart
             var end = Math.Clamp(next, start, phonetic.Length);
             xml.Start("rPh").Attr("sb", at).Attr("eb", at + length).TextElement("t", phonetic[start..end]).End();
         }
-        if (phonetics.Count > 0)
-        {
-            var (_, _, _, font, kinds) = phonetics[0];
-            xml.Start("phoneticPr").Attr("fontId", font);
-            var type = kinds & 3;
-            var alignment = (kinds >> 2) & 3;
-            if (type != 1)
-                xml.Attr("type", type switch { 0 => "halfwidthKatakana", 2 => "Hiragana", _ => "noConversion" });
-            if (alignment != 1)
-                xml.Attr("alignment", alignment switch { 0 => "noControl", 2 => "center", _ => "distributed" });
-            xml.End();
-        }
+        xml.Start("phoneticPr").Attr("fontId", look.Font);
+        var type = look.Kinds & 3;
+        var alignment = (look.Kinds >> 2) & 3;
+        if (type != 1)
+            xml.Attr("type", type switch { 0 => "halfwidthKatakana", 2 => "Hiragana", _ => "noConversion" });
+        if (alignment != 1)
+            xml.Attr("alignment", alignment switch { 0 => "noControl", 2 => "center", _ => "distributed" });
+        xml.End();
     }
 
     /// <summary>The text of a RichStr alone.</summary>
@@ -116,10 +117,8 @@ static class StringsPart
         if ((flags & 2) != 0)
         {
             data.Text();
-            data.Skip(data.Count(10) * 10);
+            data.Skip(data.Count(6) * 6 + 4);
         }
         return text;
     }
-
-    internal static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

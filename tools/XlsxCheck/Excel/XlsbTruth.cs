@@ -94,28 +94,35 @@ public static class XlsbTruth
 
     /// <summary>
     /// Has Excel open a file and save it in a format; says what the window's caption was (where Excel repaired the file it
-    /// says so there) and how many sheets Excel found.
+    /// says so there), how many sheets Excel found and whether it found macros. A password opens the file and is not kept.
+    /// Some shared workbooks Excel neither saves nor closes any more, its own no more than others: the first of its
+    /// complaints is the answer, and "close" says of one it saved that this Excel is to be given up.
     /// </summary>
-    public static Dictionary<string, object?> SaveAs(ExcelSession excel, string source, string target, int format)
+    public static Dictionary<string, object?> SaveAs(ExcelSession excel, string source, string target, int format, string? password = null)
     {
         if (File.Exists(target))
             File.Delete(target);
         return excel.Step(() =>
         {
-            dynamic book = excel.Open(source);
+            dynamic book = excel.Open(source, password);
+            var facts = new Dictionary<string, object?>();
             try
             {
-                var facts = new Dictionary<string, object?>();
                 try { facts["caption"] = (string)book.Windows[1].Caption; }
                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
                 facts["sheets"] = (int)book.Sheets.Count;
-                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(target)), ("FileFormat", (object)format)]);
-                return facts;
+                facts["macros"] = (bool)book.HasVBProject;
+                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(target)), ("FileFormat", (object)format), .. password != null ? new (string, object?)[] { ("Password", "") } : []]);
             }
-            finally
+            catch (Exception)
             {
-                ExcelSession.Close(book);
+                try { ExcelSession.Close(book); }
+                catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
+                throw;
             }
+            try { ExcelSession.Close(book); }
+            catch (Exception e) when (!excel.Broken && e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { facts["close"] = e.Message; }
+            return facts;
         });
     }
 
@@ -142,8 +149,11 @@ public static class XlsbTruth
     public static bool Repaired(string? caption) =>
         caption != null && (caption.Contains("[Repaired]", StringComparison.OrdinalIgnoreCase) || caption.Contains("[Repariert]", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Has Excel open files the engine wrote and save each as .xlsx: what it says of each, by the file.</summary>
-    public static Dictionary<string, Dictionary<string, object?>> Open(List<(string Source, string Target)> files)
+    /// <summary>
+    /// Has Excel open files the engine wrote and save each as .xlsx: what it says of each, by the file. Where Excel breaks
+    /// off, another is asked once more: it does so with files it opens every other time.
+    /// </summary>
+    public static Dictionary<string, Dictionary<string, object?>> Open(List<(string Source, string Target)> files, string? password = null)
     {
         var answers = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
         foreach (var batch in files.Chunk(25))
@@ -156,24 +166,34 @@ public static class XlsbTruth
             {
                 foreach (var (source, target) in batch)
                 {
-                    excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(3) };
-                    var answer = new Dictionary<string, object?> { ["excel"] = excel.Version };
-                    try
+                    for (var again = 0; again < 2; again++)
                     {
-                        answer["open"] = SaveAs(excel, source, target, Xlsx);
-                    }
-                    catch (Exception e) when (e is not OutOfMemoryException)
-                    {
-                        answer["error"] = e.Message;
-                        if (excel.Broken)
-                            excel = null;
-                        else
+                        excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(3) };
+                        var answer = answers[source] = new Dictionary<string, object?> { ["excel"] = excel.Version };
+                        try
                         {
+                            var facts = SaveAs(excel, source, target, Xlsx, password);
+                            answer["open"] = facts;
+                            if (facts.ContainsKey("close"))
+                            {
+                                excel.Dispose();
+                                excel = null;
+                            }
+                            break;
+                        }
+                        catch (Exception e) when (e is not OutOfMemoryException)
+                        {
+                            answer["error"] = e.Message;
+                            if (excel.Broken)
+                            {
+                                excel = null;
+                                continue;
+                            }
                             try { excel.CloseAll(); }
                             catch (Exception) { excel.Dispose(); excel = null; }
+                            break;
                         }
                     }
-                    answers[source] = answer;
                 }
             }
             finally

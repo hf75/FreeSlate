@@ -255,7 +255,11 @@ public static class RoundtripCheck
         }
     }
 
-    internal static long SameSheet(Worksheet before, Worksheet after, List<string> notes)
+    /// <summary>
+    /// Holds a sheet against what became of it; without its markup where that is compared elsewhere. In records every row
+    /// has a height and every formula a value: a sheet read from them has these also where they were not said.
+    /// </summary>
+    internal static long SameSheet(Worksheet before, Worksheet after, List<string> notes, bool markup = true, bool records = false)
     {
         long cells = 0;
         var name = before.Name;
@@ -265,11 +269,13 @@ public static class RoundtripCheck
                 notes.Add($"{name}: {text}");
         }
 
-        if (before.RootStart != after.RootStart)
+        if (markup && before.RootStart != after.RootStart)
             Note($"root {ReadCheck.Short(before.RootStart)} -> {ReadCheck.Short(after.RootStart)}");
         var sections = before.Sections.Where(s => s.Name != "dimension").ToList();
         var sectionsAfter = after.Sections.Where(s => s.Name != "dimension").ToList();
-        if (sections.Count != sectionsAfter.Count)
+        if (!markup)
+            sections.Clear();
+        else if (sections.Count != sectionsAfter.Count)
             Note($"sections {string.Join(",", sections.Select(s => s.Name))} -> {string.Join(",", sectionsAfter.Select(s => s.Name))}");
         else
         {
@@ -280,6 +286,9 @@ public static class RoundtripCheck
             }
         }
 
+        var defaults = after.Sections.FirstOrDefault(s => s.Name == "sheetFormatPr")?.Markup ?? "";
+        var standard = System.Text.RegularExpressions.Regex.Match(defaults, " defaultRowHeight=\"([^\"]*)\"") is { Success: true } height
+            ? double.Parse(height.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : double.NaN;
         var named = new HashSet<long>();
         static bool Named(in Cell cell) => cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number is var error && error.Stored() != error.Text();
         var rows = Math.Max(before.Cells.RowCount, after.Cells.RowCount);
@@ -293,7 +302,9 @@ public static class RoundtripCheck
                 Note($"row {r + 1} {(a == null ? "appeared" : "is gone")}");
                 continue;
             }
-            if (!Same(a.Height, b.Height) || !Same(a.Descent, b.Descent) || a.Style != b.Style || a.Flags != b.Flags || a.OutlineLevel != b.OutlineLevel)
+            // Heights are twentieths of a point in records, and one that is the sheet's own is not said, unless the sheet sets it for its rows; which rows were fitted, their heights say.
+            var flags = markup ? ~RowFlags.None : ~RowFlags.Fitted;
+            if (!Same(a.Height, b.Height) && !(!markup && double.IsNaN(a.Height) && b.Height == standard && defaults.Contains(" customHeight=", StringComparison.Ordinal)) && !(records && (double.IsNaN(a.Height) || Math.Abs(a.Height - (double.IsNaN(b.Height) ? standard : b.Height)) <= 0.026)) || !Same(a.Descent, b.Descent) || a.Style != b.Style && !(records && (a.Flags & RowFlags.CustomFormat) == 0) || (a.Flags & flags) != (b.Flags & flags) || a.OutlineLevel != b.OutlineLevel)
                 Note($"row {r + 1}: height {a.Height}/{b.Height}, descent {a.Descent}/{b.Descent}, style {a.Style}/{b.Style}, flags {a.Flags}/{b.Flags}, level {a.OutlineLevel}/{b.OutlineLevel}");
             if (a.Count != b.Count)
             {
@@ -311,8 +322,20 @@ public static class RoundtripCheck
                     Note($"row {r + 1}: column {x.Column} -> {y.Column}");
                     break;
                 }
-                if (x.Kind != y.Kind || !x.Number.Equals(y.Number) && !(double.IsNaN(x.Number) && double.IsNaN(y.Number)))
+                // A formula without a result is marked as one calculated always in records, so that Excel works it out as it opens the file.
+                var unknown = records && x.Kind == ValueKind.Empty && (x.Formula != null || (x.Flags & CellFlags.ArrayPart) != 0);
+                if (unknown)
+                {
+                    if ((x.Formula == null) != (y.Formula == null))
+                        Note($"{place}: the formula is gone");
+                }
+                else if (x.Kind != y.Kind || !x.Number.Equals(y.Number) && !(double.IsNaN(x.Number) && double.IsNaN(y.Number)))
                     Note($"{place}: {x.Value} -> {y.Value}");
+                else if (x.Kind == ValueKind.Text && records && x.TextItem is RichText rich && y.TextItem is RichText read && rich.Text == read.Text)
+                {
+                    if (Binary.MarkupCompare.Difference(rich.Markup, read.Markup) is { } difference)
+                        Note($"{place}: runs of a text: {difference}");
+                }
                 else if (x.Kind == ValueKind.Text && !SameText(x.TextItem, y.TextItem))
                     Note($"{place}: text {ReadCheck.Short(x.TextItem?.ToString() ?? "")} -> {ReadCheck.Short(y.TextItem?.ToString() ?? "")}");
                 if (x.Rich != y.Rich)
@@ -320,6 +343,8 @@ public static class RoundtripCheck
                 if (x.Style != y.Style)
                     Note($"{place}: style {x.Style} -> {y.Style}");
                 var kept = CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor | CellFlags.Extra | CellFlags.Always;
+                if (unknown)
+                    kept &= ~CellFlags.Always;
                 // One of the newer errors is written with metadata that names it: the cell read back has what the cell written had not.
                 if (Named(in x) && (x.Flags & CellFlags.Extra) == 0)
                 {

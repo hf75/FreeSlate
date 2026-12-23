@@ -225,10 +225,10 @@ public sealed class RichText
     static StyleColor? RunColor(XElement color)
     {
         var tint = double.TryParse((string?)color.Attribute("tint"), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : 0;
-        if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
-            return new StyleColor(ColorKind.Rgb, value, tint);
         if ((string?)color.Attribute("theme") is { } theme && uint.TryParse(theme, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index))
             return new StyleColor(ColorKind.Theme, index, tint);
+        if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
+            return new StyleColor(ColorKind.Rgb, value, tint);
         if ((string?)color.Attribute("indexed") is { } indexed && uint.TryParse(indexed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
             return new StyleColor(ColorKind.Indexed, number, tint);
         return null;
