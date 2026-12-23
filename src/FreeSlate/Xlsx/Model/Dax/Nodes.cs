@@ -204,6 +204,13 @@ abstract class TableNode(Schema schema) : Node
     public abstract TableValue Evaluate(Frame frame, FilterContext filters);
 
     /// <summary>
+    /// The columns of the model by which the rows of a table taken whole were chosen: those of conditions, of an order of which the first are taken, of
+    /// the filters outside, and those that formulas of added columns read. Null where it is the rows themselves, as for a condition with a measure, or
+    /// where nothing is known. What a group of them filters goes by these (<see cref="RowGroups.Left"/>).
+    /// </summary>
+    public virtual ColumnSet? Chosen(Frame frame, FilterContext filters) => null;
+
+    /// <summary>
     /// For cells that differ by their filters which of them each row counts for, where the table is made of rows of one of the model and that can be
     /// told in one pass; null where it cannot.
     /// </summary>
@@ -283,6 +290,9 @@ sealed class Variable
     }
 
     public TableValue Table(Frame frame) => table ??= ((TableNode)node!).Evaluate(frame, filters!);
+
+    /// <summary>By what its rows were chosen.</summary>
+    public ColumnSet? Chosen(Frame frame) => ((TableNode)node!).Chosen(frame, filters!);
 }
 
 /// <summary>A formula of its own, with how many places it needs: a measure's, a query's.</summary>

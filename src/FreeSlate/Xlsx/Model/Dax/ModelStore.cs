@@ -86,6 +86,9 @@ sealed class ModelStore
 
     Program? program;
 
+    /// <summary>Whether a formula makes groups that remember by what their rows were chosen (SUMMARIZE, SUMMARIZECOLUMNS).</summary>
+    public bool Groups;
+
     public TableStore? this[string name] => named.GetValueOrDefault(name);
 
     public ColumnStore Column(ModelColumn column) =>

@@ -19,8 +19,9 @@ static partial class DaxFunctions
         all.Table("FILTER", "a table, b condition", (b, call) =>
         {
             var table = b.Table(call.Arguments[0]!);
-            var condition = b.Over(table.Schema, out var place, () => b.Condition(call.Arguments[1]!));
-            return new FilterNode(table, place, condition);
+            var place = 0;
+            var condition = b.Reading(() => b.Over(table.Schema, out place, () => b.Condition(call.Arguments[1]!)), out var asked);
+            return new FilterNode(table, place, condition, asked);
         });
         all.Table("VALUES", "a column", (b, call) => call.Arguments[0] is NameSyntax { Column: null } name && b.Table(name) is ModelTableNode table
             ? new ModelTableNode(table.Table, true) : new ValuesNode(b.Column(call.Arguments[0], "VALUES"), Reach.Seen));
@@ -282,7 +283,10 @@ sealed partial class Binder
             for (var part = 0; part < parts.Length; part++)
             {
                 if (IsAbove(parts[part], column.Table))
+                {
+                    read?.Add(column);
                     return new RelatedNode(scopes[i].Place, part, column);
+                }
             }
         }
         throw Wrong(scopes.Count == 0 ? "RELATED needs a row: it stands in a calculated column or in what a function does for each row of a table."
@@ -323,7 +327,10 @@ sealed partial class Binder
             if (at < 0)
                 continue;
             if (steps == 0 || first)
+            {
                 found = new ColumnNode(scope.Place, at, scope.Open?[at] ?? scope.Schema.Columns[at]);
+                Reads(found);
+            }
             if (steps-- == 0 && !first)
                 break;
         }
@@ -479,12 +486,7 @@ sealed class AllSelectedNode : TableNode
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
-        // Only what is said of the columns named here counts, also of the filters of all rows (measured: with one color chosen
-        // ALLSELECTED(Products[ProductKey]) has the keys of all products).
-        var speaks = Columns(filters);
-        if (transition != null)
-            filters = transition.Apply(frame, filters);
-        var outside = new FilterContext(filters.Store, [.. Shadow.Back(filters, [], speaks).Filters.Filters.Select(f => f.Only(speaks)).OfType<ContextFilter>()], filters.Switches);
+        var outside = Outside(frame, filters);
         if (table != null)
         {
             var rows = outside.Visible(table);
@@ -496,6 +498,20 @@ sealed class AllSelectedNode : TableNode
         var codes = ValuesNode.Codes(columns[0], seen, true);
         return new TableValue(codes.Length, [new CodeVector(columns[0], codes)], []);
     }
+
+    /// <summary>
+    /// The filters that count: only what is said of the columns named here, also of the filters of all rows (measured: with one color chosen
+    /// ALLSELECTED(Products[ProductKey]) has the keys of all products).
+    /// </summary>
+    FilterContext Outside(Frame frame, FilterContext filters)
+    {
+        var speaks = Columns(filters);
+        if (transition != null)
+            filters = transition.Apply(frame, filters);
+        return new FilterContext(filters.Store, [.. Shadow.Back(filters, [], speaks).Filters.Filters.Select(f => f.Only(speaks)).OfType<ContextFilter>()], filters.Switches);
+    }
+
+    public override ColumnSet Chosen(Frame frame, FilterContext filters) => new ColumnSet().AddAll(Outside(frame, filters).Filters.SelectMany(f => f.Reasons));
 
     /// <summary>The columns it speaks of.</summary>
     public ColumnSet Columns(FilterContext filters) => table != null ? new ColumnSet().Add(filters.Expand(table)) : new ColumnSet().AddAll(columns);

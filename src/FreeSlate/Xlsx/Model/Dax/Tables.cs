@@ -17,6 +17,8 @@ sealed class ModelTableNode : TableNode
         return TableValue.Of(Table, rows.List == null && !(blank && rows.Blank) ? null : rows.ToArray(blank));
     }
 
+    public override ColumnSet Chosen(Frame frame, FilterContext filters) => new ColumnSet().AddAll(filters.Filters.SelectMany(f => f.Reasons));
+
     public override Grouping? RowsFor(Block block) => blank ? null : block.GroupingOf(Table);
 
     public override BlockTable All(Block block)
@@ -91,12 +93,16 @@ sealed class FilterNode : TableNode
     readonly TableNode table;
     readonly int place;
     readonly ScalarNode condition;
+    readonly ColumnSet? asked;
 
-    public FilterNode(TableNode table, int place, ScalarNode condition) : base(table.Schema)
+    /// <param name="asked">The columns of the row the condition reads (<see cref="Binder.Reading"/>).</param>
+    public FilterNode(TableNode table, int place, ScalarNode condition, ColumnSet? asked) : base(table.Schema)
     {
-        (this.table, this.place, this.condition) = (Uses(table), place, Uses(condition));
+        (this.table, this.place, this.condition, this.asked) = (Uses(table), place, Uses(condition), asked);
         this.WithoutRow(place, table);
     }
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => asked == null ? null : table.Chosen(frame, filters)?.And(asked);
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -294,6 +300,8 @@ sealed class ValuesNode : TableNode
 /// <summary>ALL and ALLNOBLANKROW of several columns, or of a table.</summary>
 sealed class AllNode(Schema schema, ColumnStore[] columns, TableStore? table, bool blank) : TableNode(schema)
 {
+    public override ColumnSet Chosen(Frame frame, FilterContext filters) => new();
+
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
         if (table == null)
@@ -336,6 +344,8 @@ sealed class DistinctNode : TableNode
 
     public DistinctNode(TableNode table) : base(table.Schema) => this.table = Uses(table);
 
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => table.Chosen(frame, filters);
+
     public override TableValue Evaluate(Frame frame, FilterContext filters) => Of(table.Evaluate(frame, filters), frame.Run.Collation);
 
     public static TableValue Of(TableValue rows, Collation collation)
@@ -360,11 +370,13 @@ sealed class AddColumnsNode : TableNode
     readonly int place;
     readonly ScalarNode[] values;
     readonly bool only;
+    readonly ColumnSet? asked;
 
     /// <param name="only">Whether the table's own columns are left out: SELECTCOLUMNS.</param>
-    public AddColumnsNode(Schema schema, TableNode table, int place, ScalarNode[] values, bool only) : base(schema)
+    /// <param name="asked">The columns of the row the formulas read (<see cref="Binder.Reading"/>).</param>
+    public AddColumnsNode(Schema schema, TableNode table, int place, ScalarNode[] values, bool only, ColumnSet? asked = null) : base(schema)
     {
-        (this.table, this.place, this.values, this.only) = (Uses(table), place, values, only);
+        (this.table, this.place, this.values, this.only, this.asked) = (Uses(table), place, values, only, asked);
         foreach (var value in values)
             Uses(value);
         this.WithoutRow(place, table);
@@ -396,6 +408,8 @@ sealed class AddColumnsNode : TableNode
 
     TableValue Of(TableValue rows, Vector[] added) =>
         only ? new TableValue(rows.Count, added, []) : new TableValue(rows.Count, [.. rows.Columns, .. added], rows.Parts);
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => asked == null ? null : table.Chosen(frame, filters)?.And(asked);
 
     public override BlockTable All(Block block)
     {

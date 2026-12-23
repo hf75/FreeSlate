@@ -162,7 +162,7 @@ public sealed class DaxMix(int seed)
             }
             return Column(One("VALUES", "VALUES", "DISTINCT", "ALL", "ALLSELECTED"));
         }
-        switch (random.Next(12))
+        switch (random.Next(14))
         {
             case 0:
             case 1:
@@ -200,6 +200,14 @@ public sealed class DaxMix(int seed)
                     var (one, other) = (One(Columns), One(Columns));
                     return one.Name == other.Name ? ($"SUMMARIZE(Sales, {one.Name})", Of(one)) : ($"SUMMARIZE(Sales, {one.Name}, {other.Name})", Of(one).And(Of(other)));
                 }
+            case 11:
+            case 12:
+                {
+                    var (table, columns) = Rows(depth - 1, row);
+                    var (one, other) = (One(columns), One(columns));
+                    var name = Name();
+                    return ($"SUMMARIZE({table}, {one.Name}{(one.Name == other.Name ? "" : ", " + other.Name)}, \"{name}\", {Number(depth - 1, row)})", Of(one).And(new([$"[{name}]"], [])));
+                }
             case 9:
                 return ($"{One("DATESYTD", "DATESMTD", "SAMEPERIODLASTYEAR", "PREVIOUSMONTH", "LASTDATE", "NEXTYEAR")}(Dates[Date])", Row.None);
             case 10:
@@ -211,6 +219,24 @@ public sealed class DaxMix(int seed)
             default:
                 return Column(One("VALUES", "DISTINCT", "ALL"));
         }
+    }
+
+    /// <summary>Some rows of a table and the columns they can be grouped by: its own and those of tables they belong to.</summary>
+    (string Text, (string Name, bool IsText, string[] Values)[] Columns) Rows(int depth, Row row)
+    {
+        string[] reached = ["Products", "Categories", "Dates"];
+        var table = One("Sales", "Sales", "Sales", "Products", "Returns");
+        var own = Array.Find(Tables, t => t.Table == table).Row;
+        (string Name, bool IsText, string[] Values)[] columns = [.. Columns.Where(c => c.Name.Split('[')[0] is var from && (table == "Sales" || from != "Dates" || table == "Returns") && (from == table || table == "Sales" || reached.Contains(from)))];
+        var text = random.Next(7) switch
+        {
+            0 or 1 => $"FILTER({table}, {One(own.Numbers)} {One(">", "<=")} {One("3", "5", "10")})",
+            2 => $"FILTER({table}, {Truth(Math.Max(depth - 1, 0), own.And(row))})",
+            3 => $"CALCULATETABLE({table}{Filters(Math.Max(depth - 1, 0), row)})",
+            4 => One($"ALL({table})", $"ALLSELECTED({table})", $"TOPN(5, {table}, {One(own.Numbers)})"),
+            _ => table,
+        };
+        return (text, columns);
     }
 
     (string, Row) Column(string function)
@@ -277,8 +303,8 @@ public sealed class DaxMix(int seed)
                 return $"FILTER({Table(2, Row.None).Text}, {Truth(3, Row.None)})";
             default:
                 {
-                    var columns = Enumerable.Range(0, random.Next(1, 4)).Select(_ => One(Columns).Name).Distinct();
-                    var filter = random.Next(4) == 0 ? $", {Table(1, Row.None).Text}" : "";
+                    var columns = Enumerable.Range(0, random.Next(1, 4)).Select(_ => One(Columns).Name).Distinct().ToArray();
+                    var filter = string.Concat(Enumerable.Range(0, Math.Max(random.Next(5) - 2, 0)).Select(_ => ", " + (random.Next(2) == 0 ? Table(1, Row.None).Text : Rows(1, Row.None).Text)));
                     return $"SUMMARIZECOLUMNS({string.Join(", ", columns)}{filter}, \"x\", {Number(3, Row.None)}, \"y\", {One(Measures)})";
                 }
         }

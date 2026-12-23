@@ -179,7 +179,7 @@ sealed partial class Binder
             }
             var at = scope.Find(table, column);
             if (at >= 0)
-                return new ColumnNode(scope.Place, at, scope.Schema.Columns[at]);
+                return Reads(new ColumnNode(scope.Place, at, scope.Schema.Columns[at]));
         }
         if (Program.Find(column) is { } measure && (table == null || DataModel.Same(measure.Home.Name, table)))
         {
@@ -267,7 +267,39 @@ sealed partial class Binder
     public Transition? Transition()
     {
         var open = scopes.FindAll(s => !s.Filtered && s.Open == null);
-        return open.Count == 0 ? null : new Transition([.. open.Select(s => (s.Place, s.Schema))]);
+        if (open.Count == 0)
+            return null;
+        whole = true;
+        return new Transition([.. open.Select(s => (s.Place, s.Schema))]);
+    }
+
+    /// <summary>The columns of the model that rows were asked for since <see cref="Reading"/> began, and whether a row was looked at as a whole.</summary>
+    ColumnSet? read;
+    bool whole;
+
+    /// <summary>Makes something ready and tells which columns of the rows at hand it reads.</summary>
+    /// <param name="columns">Null where it looks at a row as a whole: a measure does, and every CALCULATE.</param>
+    public T Reading<T>(Func<T> make, out ColumnSet? columns)
+    {
+        var (readBefore, wholeBefore) = (read, whole);
+        (read, whole) = (new ColumnSet(), false);
+        try
+        {
+            var made = make();
+            columns = whole ? null : read;
+            return made;
+        }
+        finally
+        {
+            (read, whole) = (readBefore == null ? null : readBefore.And(read), whole || wholeBefore);
+        }
+    }
+
+    ColumnNode Reads(ColumnNode column)
+    {
+        if (column.Info.Source is { } source)
+            read?.Add(source);
+        return column;
     }
 
     /// <summary>Makes ready what is calculated under filters that the rows at hand have become: they are at hand no longer.</summary>

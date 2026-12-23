@@ -57,12 +57,43 @@ sealed class ColumnSet
 /// stands for every row (measured: ADDCOLUMNS(FILTER(VALUES(Products[Color]), Products[Color]<>"Red"), "a", CALCULATE([Total],
 /// ALLSELECTED(Products[Color]))) gives the total of all but the red ones).
 /// </summary>
-sealed class Shadow(Func<IReadOnlyList<ContextFilter>> make)
+class Shadow(Func<IReadOnlyList<ContextFilter>> make, ColumnSet? removed = null)
 {
-    IReadOnlyList<ContextFilter>? filters;
+    readonly Lazy<IReadOnlyList<ContextFilter>> made = new(make, false);
+
+    /// <summary>The columns whose filters were taken away or replaced since.</summary>
+    protected ColumnSet? Removed { get; private set; } = removed;
 
     /// <summary>What all rows together filter.</summary>
-    public IReadOnlyList<ContextFilter> Filters => filters ??= make();
+    public IReadOnlyList<ContextFilter> Filters => Removed == null ? made.Value : [.. made.Value.Select(f => f.Without(Removed)).OfType<ContextFilter>()];
+
+    /// <summary>
+    /// The same once a formula has set other filters of some columns: those stay when ALLSELECTED goes back (measured: over the pairs red of 2022 and
+    /// blue of 2023 CALCULATE(CALCULATE([Total], ALLSELECTED(Products[Color])), Dates[Year] = 2023) is the total of red and blue in 2023 for both).
+    /// </summary>
+    Shadow Without(ColumnSet columns)
+    {
+        var copy = (Shadow)MemberwiseClone();
+        copy.Removed = Removed == null ? columns : Removed.And(columns);
+        return copy;
+    }
+
+    /// <summary>What becomes of the shadows of some filters when columns are taken away from all of them: of one that several share one again.</summary>
+    public sealed class Changes(ColumnSet columns)
+    {
+        readonly List<(Shadow Before, Shadow After)> known = [];
+
+        public Shadow Of(Shadow shadow)
+        {
+            var at = known.FindIndex(k => ReferenceEquals(k.Before, shadow));
+            if (at < 0)
+            {
+                known.Add((shadow, shadow.Without(columns)));
+                at = known.Count - 1;
+            }
+            return known[at].After;
+        }
+    }
 
     /// <summary>
     /// The filters without what rows at hand say of some columns, and with what all rows gone over filter instead, as a whole: also of other columns
@@ -73,8 +104,17 @@ sealed class Shadow(Func<IReadOnlyList<ContextFilter>> make)
     public static (FilterContext Filters, Key[] Keys) Back(FilterContext filters, Key[] keys, ColumnSet columns)
     {
         var (left, keysLeft, shadows) = (new List<ContextFilter>(), new List<Key>(), new List<Shadow>());
+        var grouped = false;
         foreach (var filter in filters.Filters)
         {
+            if (filter.Shadow is GroupShadow group)
+            {
+                var back = group.Back(filter, columns);
+                if (back != null)
+                    left.Add(back);
+                grouped |= !ReferenceEquals(back, filter);
+                continue;
+            }
             var rest = filter.Shadow == null ? filter : filter.Without(columns);
             if (rest != null)
                 left.Add(rest);
@@ -83,13 +123,19 @@ sealed class Shadow(Func<IReadOnlyList<ContextFilter>> make)
         }
         foreach (var key in keys)
         {
+            if (key.Groups != null)
+            {
+                keysLeft.Add(key.Back(columns));
+                grouped |= !ReferenceEquals(keysLeft[^1], key);
+                continue;
+            }
             var rest = key.Shadow == null ? key : key.Without(columns);
             if (rest != null)
                 keysLeft.Add(rest);
             if (!ReferenceEquals(rest, key) && !shadows.Contains(key.Shadow!))
                 shadows.Add(key.Shadow!);
         }
-        if (shadows.Count == 0)
+        if (shadows.Count == 0 && !grouped)
             return (filters, keys);
         foreach (var shadow in shadows)
             left.AddRange(shadow.Filters);
@@ -110,8 +156,14 @@ abstract class ContextFilter
         return this;
     }
 
+    /// <summary>The same filter, seen as one of the rows of another shadow.</summary>
+    public ContextFilter Under(Shadow shadow) => ((ContextFilter)MemberwiseClone()).Of(shadow);
+
     /// <summary>The columns it says something of.</summary>
     public abstract IEnumerable<ColumnStore> Columns { get; }
+
+    /// <summary>The columns by which it chooses: for rows of a table those the condition asked for that chose them, as far as that is known.</summary>
+    public virtual IEnumerable<ColumnStore> Reasons => Columns;
 
     /// <summary>What is left of it without some columns; null where nothing is.</summary>
     public ContextFilter? Without(ColumnSet columns)
@@ -219,6 +271,11 @@ sealed class RowsFilter : ContextFilter
     public override IEnumerable<ColumnStore> Columns => expansion.Tables.SelectMany(t => t.Columns).Where(c => removed == null || !removed.Contains(c));
     public override bool IsEmpty => Rows.Total == 0;
 
+    /// <summary>The columns by which the rows were chosen; null where nothing is known of it, or it is the rows themselves.</summary>
+    public ColumnSet? Chosen { get; init; }
+
+    public override IEnumerable<ColumnStore> Reasons => Chosen == null ? Columns : Columns.Where(Chosen.Contains);
+
     protected override ContextFilter? Left(ColumnSet columns)
     {
         var (touched, left) = (false, false);
@@ -231,13 +288,15 @@ sealed class RowsFilter : ContextFilter
             if (touched && left)
                 break;
         }
-        return !touched ? this : !left ? null : new RowsFilter(Rows, expansion, removed == null ? columns : removed.And(columns));
+        return !touched ? this : !left ? null : new RowsFilter(Rows, expansion, removed == null ? columns : removed.And(columns)) { Chosen = Chosen };
     }
 
     /// <summary>
-    /// The rows of the table the filter lets through: those it was made of and all that are the same in the columns it still speaks of.
+    /// The rows of the table the filter lets through: those it was made of and all that are the same in the columns it still speaks of. The one for
+    /// keys without partner is among these where it is, blanks in all of them (measured: the products of no color with ALLEXCEPT(Products,
+    /// Products[Color]) have the sales of unknown products as well).
     /// </summary>
-    RowSet Seen
+    public RowSet Seen
     {
         get
         {
@@ -247,6 +306,7 @@ sealed class RowsFilter : ContextFilter
             if (removed == null ? table.Twins == null : Array.Exists(table.Columns, c => !removed.Contains(c) && c.IsKey))
                 return seen = Rows;
             int[] groups;
+            var blank = Rows.Blank;
             if (removed == null)
                 groups = table.Twins!;
             else
@@ -261,6 +321,8 @@ sealed class RowsFilter : ContextFilter
                     }
                 }
                 Tuples.Groups(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codes), table.Rows, out groups);
+                for (var i = 0; i < Rows.Count && !blank; i++)
+                    blank = codes.TrueForAll(c => c[Rows[i]] == 0);
             }
             var there = new bool[table.Rows];
             for (var i = 0; i < Rows.Count; i++)
@@ -271,7 +333,7 @@ sealed class RowsFilter : ContextFilter
                 if (there[groups[row]])
                     list[count++] = row;
             }
-            return seen = new RowSet(table, list, count, Rows.Blank);
+            return seen = new RowSet(table, list, count, blank);
         }
     }
 
@@ -354,6 +416,10 @@ sealed class CodeReader
         for (var i = 0; i < map.Length; i++)
             map[i] = column.Code(rows[i]);
     }
+
+    /// <summary>Reads what stands in an array for each row.</summary>
+    /// <param name="width">How many different numbers there can be.</param>
+    public CodeReader(TableStore table, int[] codes, int width) => (this.table, this.codes, this.width) = (table, codes, width);
 
     public CodeReader(Expansion from, TableStore other)
     {

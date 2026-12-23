@@ -69,6 +69,9 @@ sealed class Block
     /// <summary>Cells that differ by what they filter.</summary>
     public static Block Of(Frame frame, FilterContext filters, Key[] keys, int count) => new(frame, filters, count, keys, [], [], null, null);
 
+    /// <summary>The rows of a table that differ by what they filter too.</summary>
+    public static Block Of(Frame frame, FilterContext filters, Key[] keys, int place, int count) => new(frame, filters, count, keys, [(place, null)], [], null, null);
+
     ulong? affected;
 
     /// <summary>The tables whose rows left to see the keys make others for each element.</summary>
@@ -397,21 +400,24 @@ sealed class BlockTable(TableValue table, int[] starts, int[] of)
     }
 }
 
-/// <summary>What the elements of a block filter of one column, or of a table: each one value or one row.</summary>
+/// <summary>What the elements of a block filter of one column, of a table or by groups of rows: each one value, one row or one group.</summary>
 sealed class Key
 {
     public readonly ColumnStore? Column;
 
-    /// <summary>For each element the code of its value, or its row of the table.</summary>
+    /// <summary>For each element the code of its value, its row of the table or the number of its group.</summary>
     public readonly int[] Codes;
 
-    /// <summary>The table with all its rows belong to, whose rows the codes are; null for a column.</summary>
+    /// <summary>The table with all its rows belong to, whose rows the codes are; null for a column or groups.</summary>
     public readonly Expansion? Table;
 
-    /// <summary>Columns of the table that are not filtered any more.</summary>
+    /// <summary>The groups the codes are the numbers of; null for a column or a table.</summary>
+    public readonly GroupSet? Groups;
+
+    /// <summary>Columns that are not filtered any more; for groups all whose filters were taken away since.</summary>
     readonly ColumnSet? removed;
 
-    /// <summary>What ALLSELECTED puts in its place.</summary>
+    /// <summary>What ALLSELECTED puts in its place; groups know it themselves.</summary>
     public Shadow? Shadow { get; init; }
 
     bool? common;
@@ -428,7 +434,7 @@ sealed class Key
         foreach (var table in filters.Store.Tables)
         {
             var expansion = filters.Expand(table);
-            if (Column != null ? expansion.Reaches(Column.Table) : Array.Exists(Table!.Tables, expansion.Reaches))
+            if (Column != null ? expansion.Reaches(Column.Table) : Groups?.Touches(expansion) ?? Array.Exists(Table!.Tables, expansion.Reaches))
                 tables |= Node.Bit(table.Index);
         }
         return tables;
@@ -438,19 +444,37 @@ sealed class Key
 
     public Key(Expansion table, int[] rows, ColumnSet? removed = null) => (Table, Codes, this.removed) = (table, rows, removed);
 
-    /// <summary>Whether it says no more of its table than which row it is.</summary>
-    public bool IsWhole => removed == null;
+    public Key(GroupSet groups, int[] numbers, ColumnSet? removed = null) => (Groups, Codes, this.removed) = (groups, numbers, removed);
 
-    public IEnumerable<ColumnStore> Columns => Column != null ? [Column] : new RowsFilter(RowSet.Everything(Table!.Table), Table, removed).Columns;
+    /// <summary>Whether it still filters all it did at first.</summary>
+    public bool IsWhole => removed == null || Groups != null && !Groups.Columns.Any(removed.Contains);
 
-    public Key Take(int[] elements) => Column != null ? new Key(Column, Array.ConvertAll(elements, e => Codes[e])) { Shadow = Shadow }
-        : new Key(Table!, Array.ConvertAll(elements, e => Codes[e]), removed) { Shadow = Shadow };
+    public IEnumerable<ColumnStore> Columns => Column != null ? [Column]
+        : Groups == null ? new RowsFilter(RowSet.Everything(Table!.Table), Table, removed).Columns
+        : removed == null ? Groups.Columns : Groups.Columns.Where(c => !removed.Contains(c));
+
+    public Key Take(int[] elements) => With(Array.ConvertAll(elements, e => Codes[e]), Shadow);
+
+    /// <summary>The same as one of the rows of another shadow.</summary>
+    public Key Under(Shadow shadow) => With(Codes, shadow);
+
+    Key With(int[] codes, Shadow? shadow) => Column != null ? new Key(Column, codes) { Shadow = shadow }
+        : Groups != null ? new Key(Groups, codes, removed) : new Key(Table!, codes, removed) { Shadow = shadow };
+
+    /// <summary>Groups without the difference that some columns make: what ALLSELECTED goes back to.</summary>
+    public Key Back(ColumnSet columns)
+    {
+        var (set, of) = Groups!.Back(columns);
+        return of == null ? this : new Key(set, Array.ConvertAll(Codes, code => of[code]), removed);
+    }
 
     public ContextFilter FilterAt(int element)
     {
         var code = Codes[element];
         if (Column != null)
             return new CodesFilter(new CodeSet(Column, code < 0 ? [] : [code])).Of(Shadow);
+        if (Groups != null)
+            return Groups.FilterOf(code, removed)!;
         var table = Table!.Table;
         return new RowsFilter(code >= table.Rows ? new RowSet(table, [], 0, true) : new RowSet(table, [code], 1, false), Table, removed).Of(Shadow);
     }
@@ -460,6 +484,11 @@ sealed class Key
     {
         if (Column != null)
             return columns.Contains(Column) ? null : this;
+        if (Groups != null)
+        {
+            var all = removed == null ? columns : removed.And(columns);
+            return Groups.Columns.All(all.Contains) ? null : new Key(Groups, Codes, all);
+        }
         var filter = new RowsFilter(RowSet.Everything(Table!.Table), Table, removed);
         var left = filter.Without(columns);
         return left == null ? null : ReferenceEquals(left, filter) ? this : new Key(Table, Codes, removed == null ? columns : removed.And(columns)) { Shadow = Shadow };
@@ -518,6 +547,17 @@ sealed class Grouping
                     continue;
                 readers.Add(new CodeReader(expansion, key.Column));
                 widths.Add(key.Column.Values.Length);
+                codes.Add(key.Codes);
+                continue;
+            }
+            if (key.Groups != null)
+            {
+                if (!key.Groups.Touches(expansion))
+                    continue;
+                if (!key.IsWhole || key.Groups.Owners(expansion) is not { } owners)
+                    return null;
+                readers.Add(new CodeReader(table, owners, key.Groups.Count + 1));
+                widths.Add(key.Groups.Count + 1);
                 codes.Add(key.Codes);
                 continue;
             }

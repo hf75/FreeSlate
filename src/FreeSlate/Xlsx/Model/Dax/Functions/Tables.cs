@@ -8,10 +8,11 @@ static partial class DaxFunctions
         all.Table("ADDCOLUMNS", "a table, s name, a expression, ...2", (b, call) =>
         {
             var table = b.Table(call.Arguments[0]!);
-            var (names, values) = Named(b, call.Arguments.AsSpan(1), table.Schema, out var place);
+            var place = 0;
+            var (names, values) = b.Reading(() => Named(b, call.Arguments.AsSpan(1), table.Schema, out place), out var asked);
             var columns = names.Select((n, i) => Added(n, values[i], place, table.Schema));
             var schema = new Schema([.. table.Schema.Columns, .. columns], table.Schema.Parts);
-            return new AddColumnsNode(b.Distinct(schema, call, table.Schema.Columns.Length), table, place, values, false);
+            return new AddColumnsNode(b.Distinct(schema, call, table.Schema.Columns.Length), table, place, values, false, asked);
         });
         all.Table("SELECTCOLUMNS", "a table, a name, [a expression], ...", (b, call) => SelectColumns(b, call));
         all.Table("ROW", "s name, a expression, ...2", (b, call) =>
@@ -228,8 +229,9 @@ static partial class DaxFunctions
         var count = b.Scalar(call.Arguments[0]!, DaxType.Whole);
         var table = b.Table(call.Arguments[1]!);
         var keys = Keys(b, call, 2, true);
-        var values = b.Over(table.Schema, out var place, () => Array.ConvertAll(keys, k => b.Scalar(k.Key)));
-        return new TopNNode(count, table, place, [.. values.Select((v, i) => (v, keys[i].Descending))]);
+        var place = 0;
+        var values = b.Reading(() => b.Over(table.Schema, out place, () => Array.ConvertAll(keys, k => b.Scalar(k.Key))), out var asked);
+        return new TopNNode(count, table, place, [.. values.Select((v, i) => (v, keys[i].Descending))], asked);
     }
 
     static SampleNode Sample(Binder b, CallSyntax call)
@@ -477,10 +479,11 @@ sealed class TopNNode : TableNode
     readonly TableNode table;
     readonly int place;
     readonly (ScalarNode Value, bool Descending)[] keys;
+    readonly ColumnSet? asked;
 
-    public TopNNode(ScalarNode count, TableNode table, int place, (ScalarNode Value, bool Descending)[] keys) : base(table.Schema)
+    public TopNNode(ScalarNode count, TableNode table, int place, (ScalarNode Value, bool Descending)[] keys, ColumnSet? asked) : base(table.Schema)
     {
-        (this.count, this.table, this.place, this.keys) = (count, table, place, keys);
+        (this.count, this.table, this.place, this.keys, this.asked) = (count, table, place, keys, asked);
         foreach (var (value, _) in keys)
             Uses(value);
         this.WithoutRow(place, table);
@@ -505,6 +508,8 @@ sealed class TopNNode : TableNode
             last++;
         return rows.Take(order[..last]);
     }
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => asked == null ? null : table.Chosen(frame, filters)?.And(asked);
 }
 
 /// <summary>

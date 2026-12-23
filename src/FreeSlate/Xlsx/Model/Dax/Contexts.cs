@@ -98,10 +98,11 @@ sealed class Transition((int Place, Schema Schema)[] scopes)
         if (keys.Length == 0 || columns.IsEmpty)
             return keys;
         var left = new List<Key>(keys.Length);
+        Shadow.Changes? shadows = null;
         foreach (var key in keys)
         {
             if (key.Without(columns) is { } rest)
-                left.Add(rest);
+                left.Add(rest.Shadow == null ? rest : rest.Under((shadows ??= new Shadow.Changes(columns)).Of(rest.Shadow)));
         }
         return [.. left];
     }
@@ -125,6 +126,17 @@ sealed class ContextParts
     public readonly List<(Relation Relation, Direction? Direction)> Switches = [];
 
     public void Remove(ColumnSet columns) => Removed = Removed == null ? columns : Removed.And(columns);
+
+    /// <summary>What other arguments came to as well.</summary>
+    public void Add(ContextParts other)
+    {
+        Added.AddRange(other.Added);
+        Kept.AddRange(other.Kept);
+        Later.AddRange(other.Later);
+        Switches.AddRange(other.Switches);
+        if (other.Removed != null)
+            Remove(other.Removed);
+    }
 
     /// <summary>
     /// A filter on the days of a table of dates takes the place of every filter on that table: the first of May of a year means the same whatever
@@ -233,20 +245,28 @@ sealed class ConditionArgument : FilterArgument
 /// <summary>A table: a filter of the rows it has.</summary>
 sealed class TableArgument : FilterArgument
 {
-    readonly TableNode table;
+    public readonly TableNode Table;
 
     public TableArgument(TableNode table)
     {
-        this.table = Uses(table);
+        Table = Uses(table);
         // Rows of a table filter by all the rows they belong to.
         Follows |= table.Schema.Parts.Length > 0;
     }
 
-    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) =>
-        (Keeps ? parts.Kept : parts.Added).AddRange(Known(frame, filters, (f, c) => Of(table.Schema, table.Evaluate(f, c), c)));
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => Add(parts, Known(frame, filters, (f, c) =>
+    {
+        var rows = Table.Evaluate(f, c);
+        // By what rows were chosen is only asked where rows are put into groups.
+        return Of(Table.Schema, rows, c, f.Run.Store.Groups && Table.Schema.Parts.Length == 1 ? Table.Chosen(f, c) : null);
+    }));
+
+    /// <summary>Puts what the table filters to the others.</summary>
+    public void Add(ContextParts parts, IReadOnlyList<ContextFilter> made) => (Keeps ? parts.Kept : parts.Added).AddRange(made);
 
     /// <summary>What a table filters: all rows of the tables of the model it is made of, and the columns that come from the model.</summary>
-    public static IReadOnlyList<ContextFilter> Of(Schema schema, TableValue table, FilterContext filters)
+    /// <param name="chosen">The columns by which the rows of the model were chosen, where it is known (<see cref="TableNode.Chosen"/>).</param>
+    public static IReadOnlyList<ContextFilter> Of(Schema schema, TableValue table, FilterContext filters, ColumnSet? chosen = null)
     {
         var (columns, codes) = (new List<ColumnStore>(), new List<int[]>());
         for (var i = 0; i < schema.Columns.Length; i++)
@@ -264,7 +284,7 @@ sealed class TableArgument : FilterArgument
         if (schema.Parts.Length == 1)
         {
             var rows = RowSet.Of(table.Parts[0]);
-            var whole = new RowsFilter(rows, filters.Expand(rows.Table));
+            var whole = new RowsFilter(rows, filters.Expand(rows.Table)) { Chosen = chosen };
             return columns.Count == 0 ? [whole] : [whole, TuplesFilter.Of([.. columns], [.. codes], table.Count)];
         }
         return columns.Count == 0 ? [] : [TuplesFilter.Of([.. columns], [.. codes], table.Count)];
@@ -423,6 +443,8 @@ sealed class CalculateTableNode : TableNode
     public CalculateTableNode(ContextChange change, TableNode body) : base(body.Schema) => (this.change, this.body) = (Uses(change), Uses(body));
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) => body.Evaluate(frame, change.Apply(frame, filters));
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => body.Chosen(frame, change.Apply(frame, filters));
 
     public override BlockTable All(Block block) => block.Varies(this) && change.Apply(block) is { } inner ? body.All(inner) : base.All(block);
 }

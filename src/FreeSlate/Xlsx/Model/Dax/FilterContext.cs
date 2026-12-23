@@ -46,10 +46,16 @@ sealed class FilterContext
             }
         }
         var filters = new List<ContextFilter>(Filters.Length + added.Count + (kept?.Count ?? 0));
-        foreach (var filter in Filters)
+        if (without == null)
+            filters.AddRange(Filters);
+        else
         {
-            if ((without == null ? filter : filter.Without(without)) is { } left)
-                filters.Add(left);
+            Shadow.Changes? shadows = null;
+            foreach (var filter in Filters)
+            {
+                if (filter.Without(without) is { } left)
+                    filters.Add(left.Shadow == null ? left : left.Under((shadows ??= new Shadow.Changes(without)).Of(left.Shadow)));
+            }
         }
         filters.AddRange(added);
         if (kept != null)
@@ -71,13 +77,14 @@ sealed class FilterContext
         var conditions = new List<Condition>();
         foreach (var filter in Filters)
             filter.Restrict(expansion, this, conditions);
+        var others = Array.Exists(Filters, IsRule) ? new FilterContext(Store, Array.FindAll(Filters, f => !IsRule(f)), Switches) : this;
         foreach (var relation in expansion.Taken)
         {
             if (!ReferenceEquals(relation.From.Table, table))
                 break;
             if (without?.Contains(relation) ?? false)
                 continue;
-            var ones = without == null ? Visible(relation.To.Table) : See(relation.To.Table, without);
+            var ones = without == null ? others.Visible(relation.To.Table) : others.See(relation.To.Table, without);
             if (!ones.IsEverything)
                 conditions.Add(Belonging(relation, ones));
         }
@@ -94,6 +101,8 @@ sealed class FilterContext
             }
         }
         return Meet(table, conditions);
+
+        bool IsRule(ContextFilter filter) => filter is GroupFilter group && group.Rules(expansion, this);
     }
 
     /// <summary>The rows of a table that meet all conditions.</summary>

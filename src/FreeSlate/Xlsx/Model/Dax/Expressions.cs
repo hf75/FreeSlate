@@ -123,6 +123,12 @@ sealed class VariableTableNode : TableNode
         var own = shared ? frame.Run.Shared : frame;
         return own.Variables[place].Table(own);
     }
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters)
+    {
+        var own = shared ? frame.Run.Shared : frame;
+        return own.Variables[place].Chosen(own);
+    }
 }
 
 /// <summary>VAR … RETURN a value.</summary>
@@ -192,6 +198,9 @@ sealed class LetTableNode : TableNode
             frame.Variables[place] = new Variable(value, filters);
         return body.Evaluate(frame, filters);
     }
+
+    // Asked after the table itself was: the variables are there.
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => body.Chosen(frame, filters);
 
     /// <summary>What a part depends on that defines variables: all they and the body do, but not the variables themselves.</summary>
     internal static void Depend(Node node, (int Place, Node Value)[] variables, Node body)
