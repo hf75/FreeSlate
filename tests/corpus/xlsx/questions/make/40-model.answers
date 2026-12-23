@@ -27,6 +27,18 @@ model row Sales: "Tape" | ~ | 3.0
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:C4
+Data: table Sales <autoFilter ref=A1:C4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Color]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Color' | C 'Qty'
+Data: row 2 holds A 'Pens' | B 'Blue' | C 12
+Data: row 3 holds A 'Ink' | B 'Red' | C 7.5
+Data: row 4 holds A 'Tape' | C 3
 == a range	BA30EAEE5B0F
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1C4>Data!$A$1:$C$4</definedName>
@@ -55,6 +67,12 @@ model row Bereich: "Tape" | ~ | 3.0
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$C$4 kind 102 rangePr _xlcn.WorksheetConnection_DataA1C4
 model table Bereich by WorksheetConnection_Data!$A$1:$C$4
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$C$4 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1C4/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Color' | C 'Qty'
+Data: row 2 holds A 'Pens' | B 'Blue' | C 12
+Data: row 3 holds A 'Ink' | B 'Red' | C 7.5
+Data: row 4 holds A 'Tape' | C 3
 == several ranges	0CF077EAAC14
 sheet 1 Data
 sheet 2 More data
@@ -107,6 +125,15 @@ connection WorksheetConnection_'More data'!$B$3:$C$4 kind 102 rangePr _xlcn.Work
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
 model table Bereich 1 by WorksheetConnection_Data!$E$1:$F$3
 model table Bereich 2 by WorksheetConnection_'More data'!$B$3:$C$4
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$E$1:$F$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="Bereich 1"><rangePr sourceName=_xlcn.WorksheetConnection_DataE1F3/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name="WorksheetConnection_'More data'!$B$3:$C$4" refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="Bereich 2"><rangePr sourceName=_xlcn.WorksheetConnection_MoredataB3C4/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
+More data: row 3 holds B 'Region' | C 'Country'
+More data: row 4 holds B 'North' | C 'Norway'
 == a table named Range and a range	6713B1C5415B
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataE1F3>Data!$E$1:$F$3</definedName>
@@ -144,6 +171,17 @@ connection WorksheetConnection_Data!$E$1:$F$3 kind 102 rangePr _xlcn.WorksheetCo
 connection WorksheetConnection_Range kind 102 rangePr _xlcn.WorksheetConnection_Range
 model table Range by WorksheetConnection_Range
 model table Bereich by WorksheetConnection_Data!$E$1:$F$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$E$1:$F$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataE1F3/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Range refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Range><rangePr sourceName=_xlcn.WorksheetConnection_Range/></connection></ext></extLst></connection>
+Data: table Range A1:B3
+Data: table Range <autoFilter ref=A1:B3/>
+Data: table Range <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Range[Product]
+Data: table Range[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
 == a range and then a table named Range	2975A545FED4
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataE1F3>Data!$E$1:$F$3</definedName>
@@ -181,6 +219,17 @@ connection WorksheetConnection_Data!$E$1:$F$3 kind 102 rangePr _xlcn.WorksheetCo
 connection WorksheetConnection_Range kind 102 rangePr _xlcn.WorksheetConnection_Range
 model table Bereich by WorksheetConnection_Data!$E$1:$F$3
 model table Range by WorksheetConnection_Range
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$E$1:$F$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataE1F3/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Range refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Range><rangePr sourceName=_xlcn.WorksheetConnection_Range/></connection></ext></extLst></connection>
+Data: table Range A1:B3
+Data: table Range <autoFilter ref=A1:B3/>
+Data: table Range <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Range[Product]
+Data: table Range[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
 == a table twice	B242DB454D79
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -212,6 +261,17 @@ connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_
 connection WorksheetConnection_Sales1 kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
 model table Sales 1 by WorksheetConnection_Sales1
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales1 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="Sales 1"><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == a range twice	A9B493082596
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B3>Data!$A$1:$B$3</definedName>
@@ -243,6 +303,12 @@ connection WorksheetConnection_Data!$A$1:$B$3 kind 102 rangePr _xlcn.WorksheetCo
 connection WorksheetConnection_Data!$A$1:$B$31 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B31
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
 model table Bereich 1 by WorksheetConnection_Data!$A$1:$B$31
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$31 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="Bereich 1"><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B31/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == a header twice in a range	ADE0713E8A38
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1C2>Data!$A$1:$C$2</definedName>
@@ -264,6 +330,10 @@ model row Bereich: 1 | 2 | 3
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$C$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1C2
 model table Bereich by WorksheetConnection_Data!$A$1:$C$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$C$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1C2/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Text' | B 'text' | C 'Text'
+Data: row 2 holds A 1 | B 2 | C 3
 == headers that are numbers	9251784548D8
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1D2>Data!$A$1:$D$2</definedName>
@@ -289,6 +359,10 @@ model row Bereich: 1 | 2 | 3 | 4
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$D$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1D2
 model table Bereich by WorksheetConnection_Data!$A$1:$D$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$D$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1D2/></connection></ext></extLst></connection>
+Data: row 1 holds A 5 | B 12 | C -2 | D 1000
+Data: row 2 holds A 1 | B 2 | C 3 | D 4
 == a header with a fraction	0C9979DCA60D
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -302,6 +376,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 0.5
+Data: row 2 holds A 1
 == a header in percent	F110A86E5FD4
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -315,6 +393,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 0.5
+Data: row 2 holds A 1
 == a header with a long fraction	B1B2A3C07E85
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -328,6 +410,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 1234567.891
+Data: row 2 holds A 1
 == a header with a place that is nothing	479BA20F15C6
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -341,6 +427,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 5
+Data: row 2 holds A 1
 == a header with places in percent	D8FC9F9B06AD
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -354,6 +444,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 0.5
+Data: row 2 holds A 1
 == a header with an exponent	A2CD279576E1
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -367,6 +461,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 1234.5
+Data: row 2 holds A 1
 == a header with money	19A863729295
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -380,6 +478,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 5
+Data: row 2 holds A 1
 == a header that reads like a number	F44C48E77988
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -393,6 +495,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A '1234.5'
+Data: row 2 holds A 1
 == a header that reads like a number with thousands	A81021F69427
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -406,6 +512,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A '1,234.5'
+Data: row 2 holds A 1
 == a header with a comma	D5601D933C00
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -419,6 +529,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 'a,b'
+Data: row 2 holds A 1
 == a header with thousands and no point	82FBBAA6054C
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -432,6 +546,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A 1234567
+Data: row 2 holds A 1
 == a header with many digits	C7F369780DBC
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1C2>Data!$A$1:$C$2</definedName>
@@ -453,6 +571,10 @@ model row Bereich: 1 | 2 | 3
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$C$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1C2
 model table Bereich by WorksheetConnection_Data!$A$1:$C$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$C$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1C2/></connection></ext></extLst></connection>
+Data: row 1 holds A 1.234567890123E+13 | B 1E+20 | C 1.2345E-05
+Data: row 2 holds A 1 | B 2 | C 3
 == a header that a format hides	AA1F8262C101
 refused to-model Data!$A$1:$A$2
 sheet 1 Data
@@ -483,6 +605,10 @@ model row Bereich: 1 | 2 | 3 | 4
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$D$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1D2
 model table Bereich by WorksheetConnection_Data!$A$1:$D$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$D$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1D2/></connection></ext></extLst></connection>
+Data: row 1 holds A ' ' | B '  ' | C 'a' | D 'Measures'
+Data: row 2 holds A 1 | B 2 | C 3 | D 4
 == a table called Measures	973E3D597A40
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_A>A[]</definedName>
@@ -517,6 +643,22 @@ connection WorksheetConnection_A kind 102 rangePr _xlcn.WorksheetConnection_A
 connection WorksheetConnection_Measures kind 102 rangePr _xlcn.WorksheetConnection_Measures
 model table A by WorksheetConnection_Measures
 model table A 1 by WorksheetConnection_A
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_A refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="A 1"><rangePr sourceName=_xlcn.WorksheetConnection_A/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Measures refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=A><rangePr sourceName=_xlcn.WorksheetConnection_Measures/></connection></ext></extLst></connection>
+Data: table A D1:E2
+Data: table A <autoFilter ref=D1:E2/>
+Data: table A <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table A[A]
+Data: table A[B]
+Data: table Measures A1:B3
+Data: table Measures <autoFilter ref=A1:B3/>
+Data: table Measures <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Measures[Product]
+Data: table Measures[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | D 'A' | E 'B'
+Data: row 2 holds A 'Pens' | B 12 | D 1 | E 2
+Data: row 3 holds A 'Ink' | B 7
 == headers that are dates	3C4A5E0F8AAA
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1C2>Data!$A$1:$C$2</definedName>
@@ -538,6 +680,10 @@ model row Bereich: 1 | 2 | 3
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$C$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1C2
 model table Bereich by WorksheetConnection_Data!$A$1:$C$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$C$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1C2/></connection></ext></extLst></connection>
+Data: row 1 holds A 45296 | B 0.75 | C 45296.5
+Data: row 2 holds A 1 | B 2 | C 3
 == a logical header	3422CD1504E4
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -551,6 +697,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A TRUE
+Data: row 2 holds A 1
 == a header that is an error	62C6DB284846
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -564,6 +714,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A =NA() -> #N/A
+Data: row 2 holds A 1
 == a header of blanks	E6BFBC1A8AA6
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1A2>Data!$A$1:$A$2</definedName>
@@ -577,6 +731,10 @@ model row Bereich: 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$A$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1A2
 model table Bereich by WorksheetConnection_Data!$A$1:$A$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$A$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1A2/></connection></ext></extLst></connection>
+Data: row 1 holds A ' '
+Data: row 2 holds A 1
 == headers with signs	1132D5C2C747
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1J2>Data!$A$1:$J$2</definedName>
@@ -626,6 +784,10 @@ model row Bereich: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$J$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1J2
 model table Bereich by WorksheetConnection_Data!$A$1:$J$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$J$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1J2/></connection></ext></extLst></connection>
+Data: row 1 holds A 'two\nlines' | B 'a\tb' | C 'a[b]c' | D 'a;b' | E 'a.b' | F 'a!b' | G '  around  ' | H 'Column1' | I 'a\b' | J '#'
+Data: row 2 holds A 1 | B 2 | C 3 | D 4 | E 5 | F 6 | G 7 | H 8 | I 9 | J 10
 == headers with signs in a table	01EE971C921B
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Odd>Odd[]</definedName>
@@ -671,6 +833,22 @@ model row Odd: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Odd kind 102 rangePr _xlcn.WorksheetConnection_Odd
 model table Odd by WorksheetConnection_Odd
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Odd refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Odd><rangePr sourceName=_xlcn.WorksheetConnection_Odd/></connection></ext></extLst></connection>
+Data: table Odd A1:I2
+Data: table Odd <autoFilter ref=A1:I2/>
+Data: table Odd <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Odd[two_x000a_lines]
+Data: table Odd[a_x0009_b]
+Data: table Odd[a[b]c]
+Data: table Odd[a;b]
+Data: table Odd[a.b]
+Data: table Odd[a!b]
+Data: table Odd[  around  ]
+Data: table Odd[ ]
+Data: table Odd[a\b]
+Data: row 1 holds A 'two\nlines' | B 'a\tb' | C 'a[b]c' | D 'a;b' | E 'a.b' | F 'a!b' | G '  around  ' | H ' ' | I 'a\b'
+Data: row 2 holds A 1 | B 2 | C 3 | D 4 | E 5 | F 6 | G 7 | H 8 | I 9
 == a long header of a range	DF89F72EFE45
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B2>Data!$A$1:$B$2</definedName>
@@ -688,6 +866,10 @@ model row Bereich: 1 | 2
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$B$2 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B2
 model table Bereich by WorksheetConnection_Data!$A$1:$B$2
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$2 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B2/></connection></ext></extLst></connection>
+Data: row 1 holds A 'x0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789' | B 'x0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789x'
+Data: row 2 holds A 1 | B 2
 == a range of headers alone	83744A0B0F5D
 refused to-model Data!$A$1:$B$1
 sheet 1 Data
@@ -717,6 +899,14 @@ model row Sales: ~ | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B2 insertRow=1
+Data: table Sales <autoFilter ref=A1:B2/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
 == a table without headers	633C2E0469A2
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -736,6 +926,14 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A2:B3 headerRowCount=0
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == an empty range	6EDB2D9F0586
 refused to-model Data!$B$2:$C$4
 sheet 1 Data
@@ -761,6 +959,17 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B4 totalsRowCount=1
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product] totalsRowLabel=Ergebnis
+Data: table Sales[Qty] totalsRowFunction=sum
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
+Data: row 4 holds A 'Ergebnis' | B =SUBTOTAL(109,Sales[Qty]) -> 19
 == a table with filtered rows	88E92C2D5973
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -782,6 +991,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3><filterColumn colId=0><filters><filter val=Ink/></filters></filterColumn></autoFilter>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == out of the model	257E7D2F2331
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -809,6 +1028,21 @@ model row Products: "Pens" | "Blue"
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnection_Products
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Product]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
 == the last table out of the model	4376A54046B6
 sheet 1 Data
 Data: cell A1 filled
@@ -843,6 +1077,11 @@ model row Bereich 1: "Pens" | "Blue"
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$E$1:$F$3 kind 102 rangePr _xlcn.WorksheetConnection_DataE1F3
 model table Bereich 1 by WorksheetConnection_Data!$E$1:$F$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$E$1:$F$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="Bereich 1"><rangePr sourceName=_xlcn.WorksheetConnection_DataE1F3/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
 == other values	0040A263B22E
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -864,6 +1103,16 @@ model row Sales: "Tape" | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 13
+Data: row 3 holds A 'Tape' | B 7
 == other values without a refresh	ABACD8039B21
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -884,6 +1133,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 13
+Data: row 3 holds A 'Ink' | B 7
 == a refresh of all	B37A6680C38B
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataE1F3>Data!$E$1:$F$3</definedName>
@@ -921,6 +1180,17 @@ connection WorksheetConnection_Data!$E$1:$F$3 kind 102 rangePr _xlcn.WorksheetCo
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Bereich by WorksheetConnection_Data!$E$1:$F$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$E$1:$F$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataE1F3/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product' | F 'Color'
+Data: row 2 holds A 'Pens' | B 13 | E 'Pens' | F 'Green'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
 == more rows and columns	A55AA448BB15
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -949,6 +1219,18 @@ model row Sales: ~ | ~ | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:C5
+Data: table Sales <autoFilter ref=A1:C5/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1.25
+Data: row 3 holds A 'Ink' | B 7
+Data: row 4 holds A 'Tape' | B 1
 == a column renamed	9CEA1EFC21CF
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -975,6 +1257,17 @@ model row Sales: "Pens" | 12 | "Blue"
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Pieces]
+Data: table Sales[Color]
+Data: row 1 holds A 'Product' | B 'Pieces' | C 'Color'
+Data: row 2 holds A 'Pens' | B 12 | C 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | C 'Red'
 == a column taken out	3DB751391DCA
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -995,6 +1288,16 @@ model row Sales: "Pens" | "Blue"
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Color]
+Data: row 1 holds A 'Product' | B 'Color'
+Data: row 2 holds A 'Pens' | B 'Blue'
+Data: row 3 holds A 'Ink' | B 'Red'
 == columns in another order	E53B383CD74A
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -1020,6 +1323,17 @@ model row Sales: "Red" | "Ink" | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Color]
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Color' | B 'Product' | C 'Qty'
+Data: row 2 holds A 'Blue' | B 'Pens' | C 12
+Data: row 3 holds A 'Red' | B 'Ink' | C 7
 == a column in between	33B753754E7C
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -1045,6 +1359,17 @@ model row Sales: "Pens" | "Blue" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Color]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Color' | C 'Qty'
+Data: row 2 holds A 'Pens' | B 'Blue' | C 12
+Data: row 3 holds A 'Ink' | B 'Red' | C 7
 == a column renamed and moved	483EF42C4F16
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1088,6 +1413,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Color]
+Data: table Sales[Number]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Color' | B 'Number' | C 'Qty' | E 'Key' | F 'Name'
+Data: row 2 holds A 'Blue' | B 1 | C 12 | E 1 | F 'Pens'
+Data: row 3 holds A 'Red' | B 2 | C 7 | E 2 | F 'Ink'
 == two columns renamed	3A9864E867DD
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1131,6 +1473,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Number]
+Data: table Sales[Pieces]
+Data: table Sales[Color]
+Data: row 1 holds A 'Number' | B 'Pieces' | C 'Color' | E 'Key' | F 'Name'
+Data: row 2 holds A 1 | B 12 | C 'Blue' | E 1 | F 'Pens'
+Data: row 3 holds A 2 | B 7 | C 'Red' | E 2 | F 'Ink'
 == two columns renamed and in another order	AD8BEF5649D5
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1174,6 +1533,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Pieces]
+Data: table Sales[Number]
+Data: table Sales[Color]
+Data: row 1 holds A 'Pieces' | B 'Number' | C 'Color' | E 'Key' | F 'Name'
+Data: row 2 holds A 12 | B 1 | C 'Blue' | E 1 | F 'Pens'
+Data: row 3 holds A 7 | B 2 | C 'Red' | E 2 | F 'Ink'
 == a column renamed and one put before it	7405FD7B40F5
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1217,6 +1593,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[New]
+Data: table Sales[Number]
+Data: table Sales[Qty]
+Data: row 1 holds A 'New' | B 'Number' | C 'Qty' | E 'Key' | F 'Name'
+Data: row 2 holds A 1 | B 1 | C 12 | E 1 | F 'Pens'
+Data: row 3 holds A 1 | B 2 | C 7 | E 2 | F 'Ink'
 == a key taken out	707EE8B2A414
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1252,6 +1645,21 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: table Sales A1:A3
+Data: table Sales <autoFilter ref=A1:A3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Qty]
+Data: row 1 holds A 'Qty' | B 'Key' | E 'Key' | F 'Name'
+Data: row 2 holds A 12 | B 1 | E 1 | F 'Pens'
+Data: row 3 holds A 7 | B 2 | E 2 | F 'Ink'
 == a key taken out before others	9244C8BA3990
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1294,6 +1702,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Qty]
+Data: table Sales[Color]
+Data: table Sales[Tint]
+Data: row 1 holds A 'Qty' | B 'Color' | C 'Tint' | E 'Key' | F 'Name'
+Data: row 2 holds A 12 | B 'Blue' | C 'x' | E 1 | F 'Pens'
+Data: row 3 holds A 7 | B 'Red' | C 'y' | E 2 | F 'Ink'
 == a key renamed and of another type	683ACA42BAD4
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1331,6 +1756,22 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Number]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Number' | B 'Qty' | E 'Key' | F 'Name'
+Data: row 2 holds A 'a' | B 12 | E 1 | F 'Pens'
+Data: row 3 holds A 'b' | B 7 | E 2 | F 'Ink'
 == a column named like a measure	69AD091EEA6E
 refused refresh-model Sales
 sheet 1 Data
@@ -1356,6 +1797,17 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Total]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Total'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a column renamed as a measure is	C4DA5D50C6E7
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -1377,6 +1829,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[total]
+Data: row 1 holds A 'Product' | B 'total'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == a header that became empty beside another	A3D0005C7229
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataE1F3>Data!$E$1:$F$3</definedName>
@@ -1413,6 +1875,17 @@ connection WorksheetConnection_Data!$E$1:$F$3 kind 102 rangePr _xlcn.WorksheetCo
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Bereich by WorksheetConnection_Data!$E$1:$F$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$E$1:$F$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataE1F3/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product'
+Data: row 2 holds A 'Pens' | B 13 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
 == a column named like a measure beside another	119AA8F3FEC4
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -1451,6 +1924,22 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Product]
+Data: table Products[Total]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Product' | F 'Total'
+Data: row 2 holds A 'Pens' | B 13 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
 == calculated columns	AD983AA5C241
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1484,6 +1973,18 @@ model row Sales: "Tape" | 3 | 5 | 15 | 30
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C4
+Data: table Sales <autoFilter ref=A1:C4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
+Data: row 4 holds A 'Tape' | B 3 | C 5
 == a column renamed that a calculated one needs	8EA0109B5C03
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1511,6 +2012,17 @@ model row Sales: "Pens" | 12 | 1 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Pieces]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Pieces' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a column taken out that a calculated one needs	B7020ECBCA93
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1536,6 +2048,16 @@ model row Sales: "Pens" | 12 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a calculated column with an error	6DFF0AD922C2
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1563,6 +2085,17 @@ model row Sales: "Pens" | "none" | 1 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 'none' | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a calculated column with an error beside another table	D798384A6843
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products1>Products[]</definedName>
@@ -1607,6 +2140,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products1/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Product]
+Data: table Products[Color]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price' | E 'Product' | F 'Color'
+Data: row 2 holds A 'Pens' | B 'none' | C 1 | E 'Pens' | F 'Green'
+Data: row 3 holds A 'Ink' | B 7 | C 2 | E 'Ink' | F 'Red'
 == a column named like a calculated one	1D6F6B2A93FD
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1634,6 +2184,17 @@ model row Sales: "Pens" | 12 | 1 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Amount]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Amount' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a column named like a hierarchy	25A3CC72E83A
 refused refresh-model Sales
 sheet 1 Data
@@ -1661,6 +2222,17 @@ model row Sales: "Pens" | 12 | 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Path]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Path' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a column with a look renamed	B2AFE7A53518
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1686,6 +2258,17 @@ model row Sales: "Pens" | 12 | 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Town]
+Data: table Sales[Pieces]
+Data: table Sales[Price]
+Data: row 1 holds A 'Town' | B 'Pieces' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a column with a look of another type	DF2D83A07FF9
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1711,6 +2294,17 @@ model row Sales: 7 | "7" | 2
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 5 | B 'none' | C 1
+Data: row 3 holds A 7 | B 7 | C 2
 == a column that another is sorted by taken out	9C1453877F2C
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1734,6 +2328,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a column that another is sorted by with several values	DBDC8FB7F3BE
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1763,6 +2367,18 @@ model row Sales: "Pens" | 3 | 5
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C4
+Data: table Sales <autoFilter ref=A1:C4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
+Data: row 4 holds A 'Pens' | B 3 | C 5
 == a hierarchy whose columns are renamed	EF29F304A99F
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1789,6 +2405,17 @@ model row Sales: "Pens" | 12 | 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Article]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Article' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a hierarchy whose column is taken out	9EDC92B065C6
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1813,6 +2440,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a hierarchy all whose columns are taken out	D8DEDC8D41C4
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales1>Sales[]</definedName>
@@ -1836,6 +2473,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 12 | C 1
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a table of dates whose column is renamed	7ECE581D9D15
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days1>Days[]</definedName>
@@ -1856,6 +2503,16 @@ model row Days: 2024-01-06 00:00:00.000 | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
+Data: table Days A1:B3
+Data: table Days <autoFilter ref=A1:B3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Date] data<numFmt formatCode=yyyy\-mm\-dd/>
+Data: table Days[Qty]
+Data: row 1 holds A 'Date' | B 'Qty'
+Data: row 2 holds A 45296 | B 12
+Data: row 3 holds A 45297 | B 7
 == a table of dates whose column is taken out	65B90E8B2C93
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days1>Days[]</definedName>
@@ -1874,6 +2531,15 @@ model row Days: 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
+Data: table Days A1:A3
+Data: table Days <autoFilter ref=A1:A3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Qty]
+Data: row 1 holds A 'Qty' | B 'Day'
+Data: row 2 holds A 12 | B 45296
+Data: row 3 holds A 7 | B 45297
 == a table of dates that has a day twice	3F975D4C4874
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days1>Days[]</definedName>
@@ -1894,6 +2560,16 @@ model row Days: 2024-01-05 00:00:00.000 | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
+Data: table Days A1:B3
+Data: table Days <autoFilter ref=A1:B3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Day] data<numFmt formatCode=yyyy\-mm\-dd/>
+Data: table Days[Qty]
+Data: row 1 holds A 'Day' | B 'Qty'
+Data: row 2 holds A 45296 | B 12
+Data: row 3 holds A 45296 | B 7
 == a table of dates whose dates are texts	C62C675D3864
 refused refresh-model Days
 sheet 1 Data
@@ -1915,6 +2591,16 @@ model row Days: 2024-01-06 00:00:00.000 | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
+Data: table Days A1:B3
+Data: table Days <autoFilter ref=A1:B3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Day] data<numFmt formatCode=yyyy\-mm\-dd/>
+Data: table Days[Qty]
+Data: row 1 holds A 'Day' | B 'Qty'
+Data: row 2 holds A 45296 | B 12
+Data: row 3 holds A 'none' | B 7
 == a calculated key	AE0FD025AFE2
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Keys1>Keys[]</definedName>
@@ -1963,6 +2649,24 @@ connection WorksheetConnection_Keys kind 102 rangePr _xlcn.WorksheetConnection_K
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
 model table Keys by WorksheetConnection_Keys
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Keys refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Keys><rangePr sourceName=_xlcn.WorksheetConnection_Keys1/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Keys E1:F4
+Data: table Keys <autoFilter ref=E1:F4/>
+Data: table Keys <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Keys[Key]
+Data: table Keys[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price' | E 'Key' | F 'Name'
+Data: row 2 holds A 'Pens' | B 12 | C 1 | E 'P' | F 'Pens'
+Data: row 3 holds A 'Tape' | B 7 | C 2 | E 'I' | F 'Ink'
+Data: row 4 holds E 'T' | F 'Tape'
 == a calculated key with values twice	857C317C12DF
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Keys1>Keys[]</definedName>
@@ -2008,6 +2712,23 @@ connection WorksheetConnection_Keys kind 102 rangePr _xlcn.WorksheetConnection_K
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
 model table Keys by WorksheetConnection_Keys
+connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Keys refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Keys><rangePr sourceName=_xlcn.WorksheetConnection_Keys1/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
+Data: table Keys E1:F3
+Data: table Keys <autoFilter ref=E1:F3/>
+Data: table Keys <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Keys[Key]
+Data: table Keys[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price' | E 'Key' | F 'Name'
+Data: row 2 holds A 'Pens' | B 12 | C 1 | E 'P' | F 'Pens'
+Data: row 3 holds A 'Paper' | B 7 | C 2 | E 'I' | F 'Ink'
 == another type	B5114D0EB4AC
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -2034,6 +2755,17 @@ model row Sales: "Pens" | "none" | 1.5
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: table Sales[Price]
+Data: row 1 holds A 'Product' | B 'Qty' | C 'Price'
+Data: row 2 holds A 'Pens' | B 'none' | C 1.5
+Data: row 3 holds A 'Ink' | B 7 | C 2
 == a table with another name	C9F36F393486
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Orders[]</definedName>
@@ -2054,6 +2786,16 @@ model row Sales: "Pens" | 13
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Orders A1:B3
+Data: table Orders <autoFilter ref=A1:B3/>
+Data: table Orders <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Orders[Product]
+Data: table Orders[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 13
+Data: row 3 holds A 'Ink' | B 7
 == a table made a range	872CE8445946
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>[1]Data!$A$1:$B$3</definedName>
@@ -2076,6 +2818,11 @@ connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_
 model table Sales by WorksheetConnection_Sales
 link 1: xlPathMissing Book.xlsx
 link 1 sheets: Data
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 13
+Data: row 3 holds A 'Ink' | B 7
 == a table that is gone refreshed alone	0B7176166EFC
 refused refresh-model Sales
 sheet 1 Data
@@ -2091,6 +2838,8 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
 == a table deleted beside another	B48F0EB68EF2
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products</definedName>
@@ -2122,6 +2871,17 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 13
+Data: row 3 holds A 'Ink' | B 7
 == a table deleted	26298C249E51
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales</definedName>
@@ -2136,6 +2896,8 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
 == rows and columns put in before a range	A47C0F1E164A
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B3>Data!$B$3:$C$5</definedName>
@@ -2156,6 +2918,11 @@ model row Bereich: "Pens" | 13
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$B$3 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B3
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
+Data: row 3 holds B 'Product' | C 'Qty'
+Data: row 4 holds B 'Pens' | C 13
+Data: row 5 holds B 'Ink' | C 7
 == rows put into a range	42F82DF71E65
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B3>Data!$A$1:$B$4</definedName>
@@ -2178,6 +2945,12 @@ model row Bereich: "Tape" | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$B$3 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B3
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Tape'
+Data: row 4 holds A 'Ink' | B 7
 == a range's sheet renamed	E64956E6A4AC
 sheet 1 New name
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B3>'New name'!$A$1:$B$3</definedName>
@@ -2198,6 +2971,11 @@ model row Bereich: "Pens" | 13
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$B$3 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B3
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
+New name: row 1 holds A 'Product' | B 'Qty'
+New name: row 2 holds A 'Pens' | B 13
+New name: row 3 holds A 'Ink' | B 7
 == a range's rows deleted	8BA1C08CC138
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B4>Data!$A$1:$B$3</definedName>
@@ -2218,6 +2996,11 @@ model row Bereich: "Tape" | 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$B$4 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B4
 model table Bereich by WorksheetConnection_Data!$A$1:$B$4
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$4 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B4/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Tape' | B 1
 == a range deleted	520ED6D92D55
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B3>Data!$A$1:$B$3</definedName>
@@ -2232,6 +3015,8 @@ model row Bereich: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$B$3 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B3
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
 == a range's sheet deleted	549F81A6144D
 sheet 1 Other
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_DataA1B3>[1]Data!$A$1:$B$3</definedName>
@@ -2248,6 +3033,8 @@ connection WorksheetConnection_Data!$A$1:$B$3 kind 102 rangePr _xlcn.WorksheetCo
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
 link 1: externalLinkPath Book.xlsx
 link 1 sheets: Data
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
 == a table's sheet copied	FB40B63CAF7F
 sheet 1 Data
 sheet 2 Copy
@@ -2275,6 +3062,24 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
+Copy: table Sales3 A1:B3
+Copy: table Sales3 <autoFilter ref=A1:B3/>
+Copy: table Sales3 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Copy: table Sales3[Product]
+Copy: table Sales3[Qty]
+Copy: row 1 holds A 'Product' | B 'Qty'
+Copy: row 2 holds A 'Pens' | B 12
+Copy: row 3 holds A 'Ink' | B 7
 == a range's sheet copied	FCC74F54D9D3
 sheet 1 Data
 sheet 2 Copy
@@ -2302,6 +3107,14 @@ model row Bereich: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Data!$A$1:$B$3 kind 102 rangePr _xlcn.WorksheetConnection_DataA1B3
 model table Bereich by WorksheetConnection_Data!$A$1:$B$3
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Data!$A$1:$B$3 refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Bereich><rangePr sourceName=_xlcn.WorksheetConnection_DataA1B3/></connection></ext></extLst></connection>
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
+Copy: row 1 holds A 'Product' | B 'Qty'
+Copy: row 2 holds A 'Pens' | B 12
+Copy: row 3 holds A 'Ink' | B 7
 == relationships	02E8250BFABE
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Colors>Colors[]</definedName>
@@ -2361,6 +3174,29 @@ connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
 model table Colors by WorksheetConnection_Colors
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Colors refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Colors><rangePr sourceName=_xlcn.WorksheetConnection_Colors/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Colors H1:I3
+Data: table Colors <autoFilter ref=H1:I3/>
+Data: table Colors <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Colors[Color]
+Data: table Colors[Tint]
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B4
+Data: table Sales <autoFilter ref=A1:B4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color' | H 'Color' | I 'Tint'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue' | H 'Blue' | I 1
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red' | H 'Red' | I 2
+Data: row 4 holds A 'Pens' | B 1
 == a relationship the wrong way round	66626D2B4C77
 refused relate Products[Name] Sales[Product]
 sheet 1 Data
@@ -2402,6 +3238,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B4
+Data: table Sales <autoFilter ref=A1:B4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
+Data: row 4 holds A 'Pens' | B 1
 == a relationship of columns with values twice	DB4F73275DEC
 refused relate Sales[Product] Products[Name]
 sheet 1 Data
@@ -2446,6 +3299,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F4
+Data: table Products <autoFilter ref=E1:F4/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B4
+Data: table Sales <autoFilter ref=A1:B4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Ink' | F 'Red'
+Data: row 4 holds A 'Pens' | B 1 | E 'Ink' | F 'Black'
 == a relationship with a blank key	DD0FE3CDD5F6
 refused relate Sales[Product] Products[Name]
 sheet 1 Data
@@ -2485,6 +3355,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B4
+Data: table Sales <autoFilter ref=A1:B4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | F 'Red'
+Data: row 4 holds B 1
 == a relationship with several blank keys	F951D43E740B
 refused relate Sales[Product] Products[Name]
 sheet 1 Data
@@ -2526,6 +3413,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F4
+Data: table Products <autoFilter ref=E1:F4/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B4
+Data: table Sales <autoFilter ref=A1:B4/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | F 'Red'
+Data: row 4 holds B 1 | F 'Green'
 == a relationship of keys that differ in case	4A05616423D4
 refused relate Sales[Product] Products[Name]
 sheet 1 Data
@@ -2564,6 +3468,22 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'pens' | F 'Blue'
+Data: row 3 holds A 'pens' | B 7 | E 'PENS' | F 'Red'
 == a relationship of other types	A5C3B33F2FAB
 refused relate Sales[Key] Products[Key]
 refused relate Sales[Key] Colors[Key]
@@ -2620,6 +3540,28 @@ connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
 model table Colors by WorksheetConnection_Colors
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Colors refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Colors><rangePr sourceName=_xlcn.WorksheetConnection_Colors/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Colors H1:I3
+Data: table Colors <autoFilter ref=H1:I3/>
+Data: table Colors <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Colors[Key]
+Data: table Colors[Tint]
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Key]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Key' | B 'Qty' | E 'Key' | F 'Color' | H 'Key' | I 'Tint'
+Data: row 2 holds A 1 | B 12 | E 'a' | F 'Blue' | H 1.5 | I 1
+Data: row 3 holds A 2 | B 7 | E 'b' | F 'Red' | H 2 | I 2
 == a second relationship	3B1D8CD26459
 refused relate Sales[Shipped] Days[Day]
 refused relation-active Sales[Shipped] Days[Day] 1
@@ -2665,6 +3607,23 @@ connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_D
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Days E1:F3
+Data: table Days <autoFilter ref=E1:F3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Day]
+Data: table Days[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Ordered]
+Data: table Sales[Shipped]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Ordered' | B 'Shipped' | C 'Qty' | E 'Day' | F 'Name'
+Data: row 2 holds A 1 | B 2 | C 12 | E 1 | F 'One'
+Data: row 3 holds A 2 | B 2 | C 7 | E 2 | F 'Two'
 == a second relationship beside one that sleeps	5E0E0CE7A0B6
 refused relation-active Sales[Ordered] Days[Day] 1
 sheet 1 Data
@@ -2710,6 +3669,23 @@ connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_D
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Days E1:F3
+Data: table Days <autoFilter ref=E1:F3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Day]
+Data: table Days[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Ordered]
+Data: table Sales[Shipped]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Ordered' | B 'Shipped' | C 'Qty' | E 'Day' | F 'Name'
+Data: row 2 holds A 1 | B 2 | C 12 | E 1 | F 'One'
+Data: row 3 holds A 2 | B 2 | C 7 | E 2 | F 'Two'
 == two relationships that sleep	FC8C306AE53C
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days>Days[]</definedName>
@@ -2753,6 +3729,23 @@ connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_D
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Days E1:F3
+Data: table Days <autoFilter ref=E1:F3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Day]
+Data: table Days[Name]
+Data: table Sales A1:C3
+Data: table Sales <autoFilter ref=A1:C3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Ordered]
+Data: table Sales[Shipped]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Ordered' | B 'Shipped' | C 'Qty' | E 'Day' | F 'Name'
+Data: row 2 holds A 1 | B 2 | C 12 | E 1 | F 'One'
+Data: row 3 holds A 2 | B 2 | C 7 | E 2 | F 'Two'
 == tables that share two others	E9D06C0BBBCC
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Days>Days[]</definedName>
@@ -2828,6 +3821,34 @@ model table Sales by WorksheetConnection_Sales
 model table Orders by WorksheetConnection_Orders
 model table Days by WorksheetConnection_Days
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Orders refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Orders><rangePr sourceName=_xlcn.WorksheetConnection_Orders/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Days G1:H3
+Data: table Days <autoFilter ref=G1:H3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Key]
+Data: table Days[Name]
+Data: table Orders D1:E3
+Data: table Orders <autoFilter ref=D1:E3/>
+Data: table Orders <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Orders[Day]
+Data: table Orders[Product]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Day]
+Data: table Sales[Product]
+Data: table Products J1:K3
+Data: table Products <autoFilter ref=J1:K3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Name]
+Data: row 1 holds A 'Day' | B 'Product' | D 'Day' | E 'Product' | G 'Key' | H 'Name' | J 'Key' | K 'Name'
+Data: row 2 holds A 1 | B 1 | D 1 | E 1 | G 1 | H 'One' | J 1 | K 'One'
+Data: row 3 holds A 2 | B 2 | D 2 | E 2 | G 2 | H 'Two' | J 2 | K 'Two'
 == two ways over two tables	A723B47B76BF
 refused relate Right[Next] End[Key]
 sheet 1 Data
@@ -2903,6 +3924,34 @@ model table Sales by WorksheetConnection_Sales
 model table Left by WorksheetConnection_Left
 model table Right by WorksheetConnection_Right
 model table End by WorksheetConnection_End
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_End refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=End><rangePr sourceName=_xlcn.WorksheetConnection_End/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Left refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Left><rangePr sourceName=_xlcn.WorksheetConnection_Left/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Right refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Right><rangePr sourceName=_xlcn.WorksheetConnection_Right/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Right G1:H3
+Data: table Right <autoFilter ref=G1:H3/>
+Data: table Right <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Right[Key]
+Data: table Right[Next]
+Data: table Left D1:E3
+Data: table Left <autoFilter ref=D1:E3/>
+Data: table Left <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Left[Key]
+Data: table Left[Next]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[A]
+Data: table Sales[B]
+Data: table End J1:K3
+Data: table End <autoFilter ref=J1:K3/>
+Data: table End <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table End[Key]
+Data: table End[Name]
+Data: row 1 holds A 'A' | B 'B' | D 'Key' | E 'Next' | G 'Key' | H 'Next' | J 'Key' | K 'Name'
+Data: row 2 holds A 1 | B 1 | D 1 | E 1 | G 1 | H 1 | J 1 | K 'One'
+Data: row 3 holds A 2 | B 2 | D 2 | E 2 | G 2 | H 2 | J 2 | K 'Two'
 == the same relationship twice	C7BACDCF16D1
 refused relate Sales[Ordered] Days[Day]
 sheet 1 Data
@@ -2942,6 +3991,22 @@ connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_D
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Days by WorksheetConnection_Days
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Days E1:F3
+Data: table Days <autoFilter ref=E1:F3/>
+Data: table Days <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Days[Day]
+Data: table Days[Name]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Ordered]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Ordered' | B 'Qty' | E 'Day' | F 'Name'
+Data: row 2 holds A 1 | B 12 | E 1 | F 'One'
+Data: row 3 holds A 2 | B 7 | E 2 | F 'Two'
 == a relationship within a table	6AAABF1BB6A5
 refused relate Tree[Parent] Tree[Key]
 sheet 1 Data
@@ -2963,6 +4028,16 @@ model row Tree: 2 | 2
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Tree kind 102 rangePr _xlcn.WorksheetConnection_Tree
 model table Tree by WorksheetConnection_Tree
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Tree refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Tree><rangePr sourceName=_xlcn.WorksheetConnection_Tree/></connection></ext></extLst></connection>
+Data: table Tree A1:B3
+Data: table Tree <autoFilter ref=A1:B3/>
+Data: table Tree <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Tree[Key]
+Data: table Tree[Parent]
+Data: row 1 holds A 'Key' | B 'Parent'
+Data: row 2 holds A 1 | B 2
+Data: row 3 holds A 2 | B 2
 == relationships in a circle	7EECF8E53F63
 refused relate Three[A] One[B]
 sheet 1 Data
@@ -3020,6 +4095,28 @@ connection WorksheetConnection_Two kind 102 rangePr _xlcn.WorksheetConnection_Tw
 model table One by WorksheetConnection_One
 model table Two by WorksheetConnection_Two
 model table Three by WorksheetConnection_Three
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_One refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=One><rangePr sourceName=_xlcn.WorksheetConnection_One/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Three refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Three><rangePr sourceName=_xlcn.WorksheetConnection_Three/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Two refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Two><rangePr sourceName=_xlcn.WorksheetConnection_Two/></connection></ext></extLst></connection>
+Data: table Three G1:H3
+Data: table Three <autoFilter ref=G1:H3/>
+Data: table Three <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Three[A]
+Data: table Three[B]
+Data: table Two D1:E3
+Data: table Two <autoFilter ref=D1:E3/>
+Data: table Two <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Two[A]
+Data: table Two[B]
+Data: table One A1:B3
+Data: table One <autoFilter ref=A1:B3/>
+Data: table One <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table One[A]
+Data: table One[B]
+Data: row 1 holds A 'A' | B 'B' | D 'A' | E 'B' | G 'A' | H 'B'
+Data: row 2 holds A 1 | B 2 | D 1 | E 2 | G 1 | H 2
+Data: row 3 holds A 2 | B 1 | D 2 | E 1 | G 2 | H 1
 == relationships in a circle that sleep	CDA0028D4F36
 refused relate Three[A] One[B]
 sheet 1 Data
@@ -3077,6 +4174,28 @@ connection WorksheetConnection_Two kind 102 rangePr _xlcn.WorksheetConnection_Tw
 model table One by WorksheetConnection_One
 model table Two by WorksheetConnection_Two
 model table Three by WorksheetConnection_Three
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_One refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=One><rangePr sourceName=_xlcn.WorksheetConnection_One/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Three refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Three><rangePr sourceName=_xlcn.WorksheetConnection_Three/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Two refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Two><rangePr sourceName=_xlcn.WorksheetConnection_Two/></connection></ext></extLst></connection>
+Data: table Three G1:H3
+Data: table Three <autoFilter ref=G1:H3/>
+Data: table Three <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Three[A]
+Data: table Three[B]
+Data: table Two D1:E3
+Data: table Two <autoFilter ref=D1:E3/>
+Data: table Two <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Two[A]
+Data: table Two[B]
+Data: table One A1:B3
+Data: table One <autoFilter ref=A1:B3/>
+Data: table One <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table One[A]
+Data: table One[B]
+Data: row 1 holds A 'A' | B 'B' | D 'A' | E 'B' | G 'A' | H 'B'
+Data: row 2 holds A 1 | B 2 | D 1 | E 2 | G 1 | H 2
+Data: row 3 holds A 2 | B 1 | D 2 | E 1 | G 2 | H 1
 == two ways between tables	E92EF15F97BB
 refused relate One[B] Three[A]
 sheet 1 Data
@@ -3134,6 +4253,28 @@ connection WorksheetConnection_Two kind 102 rangePr _xlcn.WorksheetConnection_Tw
 model table One by WorksheetConnection_One
 model table Two by WorksheetConnection_Two
 model table Three by WorksheetConnection_Three
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_One refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=One><rangePr sourceName=_xlcn.WorksheetConnection_One/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Three refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Three><rangePr sourceName=_xlcn.WorksheetConnection_Three/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Two refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Two><rangePr sourceName=_xlcn.WorksheetConnection_Two/></connection></ext></extLst></connection>
+Data: table Three G1:H3
+Data: table Three <autoFilter ref=G1:H3/>
+Data: table Three <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Three[A]
+Data: table Three[B]
+Data: table Two D1:E3
+Data: table Two <autoFilter ref=D1:E3/>
+Data: table Two <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Two[A]
+Data: table Two[B]
+Data: table One A1:B3
+Data: table One <autoFilter ref=A1:B3/>
+Data: table One <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table One[A]
+Data: table One[B]
+Data: row 1 holds A 'A' | B 'B' | D 'A' | E 'B' | G 'A' | H 'B'
+Data: row 2 holds A 1 | B 2 | D 1 | E 2 | G 1 | H 2
+Data: row 3 holds A 2 | B 1 | D 2 | E 1 | G 2 | H 1
 == the way between tables made free and closed again	167E3D72C327
 refused relation-active One[A] Two[A] 1
 sheet 1 Data
@@ -3191,6 +4332,28 @@ connection WorksheetConnection_Two kind 102 rangePr _xlcn.WorksheetConnection_Tw
 model table One by WorksheetConnection_One
 model table Two by WorksheetConnection_Two
 model table Three by WorksheetConnection_Three
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_One refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=One><rangePr sourceName=_xlcn.WorksheetConnection_One/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Three refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Three><rangePr sourceName=_xlcn.WorksheetConnection_Three/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Two refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Two><rangePr sourceName=_xlcn.WorksheetConnection_Two/></connection></ext></extLst></connection>
+Data: table Three G1:H3
+Data: table Three <autoFilter ref=G1:H3/>
+Data: table Three <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Three[A]
+Data: table Three[B]
+Data: table Two D1:E3
+Data: table Two <autoFilter ref=D1:E3/>
+Data: table Two <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Two[A]
+Data: table Two[B]
+Data: table One A1:B3
+Data: table One <autoFilter ref=A1:B3/>
+Data: table One <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table One[A]
+Data: table One[B]
+Data: row 1 holds A 'A' | B 'B' | D 'A' | E 'B' | G 'A' | H 'B'
+Data: row 2 holds A 1 | B 2 | D 1 | E 2 | G 1 | H 2
+Data: row 3 holds A 2 | B 1 | D 2 | E 1 | G 2 | H 1
 == values twice in a key after a refresh	DE1201942E7E
 refused refresh-model Products
 sheet 1 Data
@@ -3230,6 +4393,22 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Pens' | F 'Green'
 == values twice in a key after a refresh of all	A5D853CA7EC9
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -3268,6 +4447,22 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 13 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | E 'Pens' | F 'Red'
 == a blank in a key after a refresh	526558C68FFD
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -3307,6 +4502,23 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F4
+Data: table Products <autoFilter ref=E1:F4/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Name]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty' | E 'Name' | F 'Color'
+Data: row 2 holds A 'Pens' | B 12 | E 'Pens' | F 'Blue'
+Data: row 3 holds A 'Ink' | B 7 | F 'Red'
+Data: row 4 holds F 'Grey'
 == another type of a key after a refresh	F0EBBDC246A9
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -3344,6 +4556,22 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Key]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Key]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Key' | B 'Qty' | E 'Key' | F 'Color'
+Data: row 2 holds A 1 | B 12 | E 1 | F 'Blue'
+Data: row 3 holds A 2 | B 7 | E 'two' | F 'Red'
 == a key's column gone after a refresh	6678B7082B95
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Products>Products[]</definedName>
@@ -3382,6 +4610,22 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products/></connection></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Products E1:F3
+Data: table Products <autoFilter ref=E1:F3/>
+Data: table Products <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Products[Number]
+Data: table Products[Color]
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Key]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Key' | B 'Qty' | E 'Number' | F 'Color'
+Data: row 2 holds A 1 | B 12 | E 1 | F 'Blue'
+Data: row 3 holds A 2 | B 7 | E 2 | F 'Red'
 == measures	59327D75468C
 refused measure Sales total "1"
 refused measure Sales Qty "1"
@@ -3407,6 +4651,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == a measure renamed	4B7BB0CCA28F
 refused measure-name Twice Qty
 refused measure-name Twice "All of it"
@@ -3431,6 +4685,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == a measure deleted	89D954F3AE41
 sheet 1 Data
 name <definedName hidden=1 name=_xlcn.WorksheetConnection_Sales>Sales[]</definedName>
@@ -3452,6 +4716,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == names of measures	DB5CA385DC71
 refused measure Sales "" "5"
 sheet 1 Data
@@ -3479,6 +4753,16 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7
 == formulas of measures	141CB09F6F25
 refused measure Sales One "SUM("
 refused measure Sales Three "[Three]+1"
@@ -3508,3 +4792,13 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales
 model table Sales by WorksheetConnection_Sales
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales/></connection></ext></extLst></connection>
+Data: table Sales A1:B3
+Data: table Sales <autoFilter ref=A1:B3/>
+Data: table Sales <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Data: table Sales[Product]
+Data: table Sales[Qty]
+Data: row 1 holds A 'Product' | B 'Qty'
+Data: row 2 holds A 'Pens' | B 12
+Data: row 3 holds A 'Ink' | B 7

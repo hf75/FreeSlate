@@ -270,6 +270,7 @@ sealed class ModelPivotSteps : SmallSteps
         book.History.Begin("Convert");
         table.ConvertToFormulas();
         Is("no table", 0, report.PivotTables.Count);
+        Is("the cells before they are calculated", shown, Text(report).Replace("  ", " ").Replace("  ", " "));
         book.Calculate();
         Is("the same cells", shown, Text(report).Replace("  ", " ").Replace("  ", " "));
         Is("a formula", "CUBEVALUE(\"ThisWorkbookDataModel\",$A$3,$A5,C$4)", report.Formula(4, 2)?.TrimStart('='));

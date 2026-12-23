@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Model;
 using FreeSlate.Xlsx.Pivot;
@@ -75,8 +76,14 @@ namespace FreeSlate.Xlsx.Pivot
                 if (!value.IsEmpty || style != 0)
                     sheet.SetPivotCell(row, column, value, style);
             }
+            var shown = texts.ToDictionary(t => (t.Row, t.Column), t => t.Value);
             foreach (var (row, column, text, _) in formulas)
+            {
                 sheet.PutFormula(row, column, text);
+                // The table had from the model what the formula gives: the cell shows it until the workbook calculates.
+                if (shown.TryGetValue((row, column), out var value) && !value.IsEmpty)
+                    sheet.Cells.Ensure(row, column).SetValue(value);
+            }
             book.Edited();
         }
 
