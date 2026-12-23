@@ -181,6 +181,8 @@ public sealed partial class ChartRenderer
         var outline = lines.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } ln
             ? OutlineReader.Merge([(ln, colors)])
             : new Outline(9525, new SolidFill(RgbColor.Black), "solid", "flat", "round", 8, "sng");
+        if (outline is not { Visible: true })
+            return "";
         var ends = new double?[group.Series.Count, category.Categories];
         for (var i = 0; i < category.Categories; i++)
         {

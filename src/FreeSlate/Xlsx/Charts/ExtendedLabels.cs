@@ -99,7 +99,7 @@ static class ExtendedLabels
             return;
         var letters = piece == "txPr";
         var made = series.Element(Cx + "dataLabels")!.Element(Cx + piece) is { } usual ? new XElement(usual)
-            : new XElement(Cx + piece, letters ? new object[] { ExtendedMarkup.TextBody(), new XElement(A + "lstStyle") } : null);
+            : new XElement(Cx + piece, letters ? new object[] { ExtendedMarkup.TextBody(), new XElement(A + "lstStyle") } : []);
         if (letters)
         {
             var line = made.Element(A + "p");

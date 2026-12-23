@@ -1523,7 +1523,7 @@ public sealed partial class ChartRenderer
         var branches = root.Children.Select(c => Excel && data.Levels.Count == 0 ? (culture.TwoLetterISOLanguageName == "de" ? "Verzweigung" : "Branch") + c.Name : c.Name).ToList();
         plotArea.Add(C("pieChart", V("varyColors", 1),
             Series(0, series.Name ?? "", branches, branches.Select(_ => (double?)1).ToList(), "General",
-                Excel ? root.Children.Select((c, i) => BranchLook(c) is { } look ? C("dPt", V("idx", i), look) : null).OfType<XElement>().ToArray() : null),
+                Excel ? root.Children.Select((c, i) => BranchLook(c) is { } look ? C("dPt", V("idx", i), look) : null).OfType<XElement>().ToArray() : []),
             V("firstSliceAng", 0)));
         var labels = series.Element.Element(Cx + "dataLabels");
         var sunburst = chart.Layout == "sunburst";
