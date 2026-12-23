@@ -1188,6 +1188,8 @@ sealed partial class XlsxParts
                     markup.Raw(" headings=\"1\"");
                 if (sheet.PrintGridlines)
                     markup.Raw(" gridLines=\"1\"");
+                if (sheet.PrintGridlines && !sheet.GridSet)
+                    markup.Raw(" gridLinesSet=\"0\"");
                 markup.Raw("/>");
             }
             var (header, footer) = (0.5, 0.5);
@@ -1215,7 +1217,8 @@ sealed partial class XlsxParts
         /// <summary>
         /// The page setup of the SETUP record, the attributes at their schema's defaults left out as Excel leaves them;
         /// what a printer gives (paper, scale, orientation, resolution, copies) only where the record says it has it,
-        /// with the printer's settings (the PLS record) as a part of their own (measured).
+        /// with the printer's settings (the PLS record) as a part of their own. Without a printer's settings Excel writes
+        /// nothing where the rest is as usual, else zeros for them (measured).
         /// </summary>
         void PageSetup(XmlOut markup, byte[] setup)
         {
@@ -1230,21 +1233,30 @@ sealed partial class XlsxParts
             var verticalResolution = (uint)(short)U16(14);
             var copies = U16(32);
             var noPrinter = (flags & 0x04) != 0;
+            if (noPrinter)
+            {
+                if (start == 1 && fitWidth == 1 && fitHeight == 1 && (flags & 0x0EB9) == 0)
+                    return;
+                (paper, scale, resolution, verticalResolution, copies) = (0, 0, 0, 0, 0);
+            }
             var attributes = new XmlOut();
-            if (!noPrinter && paper != 1)
+            if (paper != 1)
                 attributes.Attribute("paperSize", paper);
-            if (!noPrinter && scale != 100)
+            if (scale != 100)
                 attributes.Attribute("scale", scale);
-            if ((flags & 0x80) != 0 && start != 1)
-                attributes.Attribute("firstPageNumber", start);
+            // The number is written whether it is used or not (measured); a negative one as four bytes without a sign.
+            if (start != 1)
+                attributes.Attribute("firstPageNumber", (uint)start);
             if (fitWidth != 1)
                 attributes.Attribute("fitToWidth", fitWidth);
             if (fitHeight != 1)
                 attributes.Attribute("fitToHeight", fitHeight);
             if ((flags & 0x01) != 0)
                 attributes.Raw(" pageOrder=\"overThenDown\"");
-            if (!noPrinter && (flags & 0x40) == 0)
-                attributes.Raw((flags & 0x02) != 0 ? " orientation=\"portrait\"" : " orientation=\"landscape\"");
+            if (noPrinter || (flags & 0x40) == 0)
+                attributes.Raw(noPrinter || (flags & 0x02) != 0 ? " orientation=\"portrait\"" : " orientation=\"landscape\"");
+            if (noPrinter)
+                attributes.Raw(" usePrinterDefaults=\"0\"");
             if ((flags & 0x08) != 0)
                 attributes.Raw(" blackAndWhite=\"1\"");
             if ((flags & 0x10) != 0)
@@ -1260,11 +1272,11 @@ sealed partial class XlsxParts
                 attributes.Raw(" errors=\"dash\"");
             else if (errors == 3)
                 attributes.Raw(" errors=\"NA\"");
-            if (!noPrinter && resolution != 600)
+            if (resolution != 600)
                 attributes.Raw(" horizontalDpi=\"").Raw(resolution.ToString(CultureInfo.InvariantCulture)).Raw("\"");
-            if (!noPrinter && verticalResolution != 600)
+            if (verticalResolution != 600)
                 attributes.Raw(" verticalDpi=\"").Raw(verticalResolution.ToString(CultureInfo.InvariantCulture)).Raw("\"");
-            if (!noPrinter && copies != 1)
+            if (copies != 1)
                 attributes.Attribute("copies", copies);
             if (!noPrinter && sheet.PrinterSettings is { Length: > 0 } settings)
             {
@@ -1279,10 +1291,11 @@ sealed partial class XlsxParts
         /// <summary>
         /// The headers and footers: those of the HEADER and FOOTER records, and the HEADERFOOTER record's (the pages
         /// that differ, the first and the even ones, and whether they scale with the document and keep to the margins).
+        /// Without that record, as in every file older than Excel 2007, they do not keep to the margins (measured).
         /// </summary>
         void HeaderFooter(XmlOut markup)
         {
-            int flags = 0x0C;
+            int flags = 0x04;
             string? evenHeader = null, evenFooter = null, firstHeader = null, firstFooter = null;
             if (sheet.HeaderFooter is { Length: >= 38 } data && data.AsSpan(12, 16).IndexOfAnyExcept((byte)0) < 0)
             {
@@ -1293,7 +1306,7 @@ sealed partial class XlsxParts
                     var counts = new[] { record.U16(), record.U16(), record.U16(), record.U16() };
                     var texts = new string?[4];
                     for (var i = 0; i < 4; i++)
-                        texts[i] = counts[i] > 0 ? record.XLUnicodeStringNoCch(counts[i]) : null;
+                        texts[i] = counts[i] > 0 ? record.XLUnicodeString() : null;
                     (evenHeader, evenFooter, firstHeader, firstFooter) = (texts[0], texts[1], texts[2], texts[3]);
                 }
                 catch (InvalidDataException)
@@ -1302,9 +1315,9 @@ sealed partial class XlsxParts
             }
             var differentOddEven = (flags & 1) != 0;
             var differentFirst = (flags & 2) != 0;
-            var hasText = sheet.Header is { Length: > 0 } || sheet.Footer is { Length: > 0 } || differentOddEven && (evenHeader != null || evenFooter != null)
-                          || differentFirst && (firstHeader != null || firstFooter != null);
-            if (!hasText && (flags & 0x0F) == 0x0C)
+            var hasText = sheet.Header is { Length: > 0 } || sheet.Footer is { Length: > 0 } || evenHeader != null || evenFooter != null || firstHeader != null || firstFooter != null;
+            // A sheet without any record of its page's setup has no element for them.
+            if (!hasText && ((flags & 0x0F) == 0x0C || sheet.Header == null && sheet.Footer == null && sheet.Setup == null))
                 return;
             markup.Raw("<headerFooter");
             if (differentOddEven)
@@ -1318,31 +1331,37 @@ sealed partial class XlsxParts
             markup.Raw(">");
             void Text(string element, string? text)
             {
-                if (text is { Length: > 0 })
-                    markup.Raw("<").Raw(element).Raw(">").Text(XString.Encode(text)).Raw("</").Raw(element).Raw(">");
+                if (text is not { Length: > 0 })
+                    return;
+                text = text.Replace("\r\n", "\n").Replace('\r', '\n');
+                var space = char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]) ? " xml:space=\"preserve\"" : "";
+                markup.Raw("<").Raw(element).Raw(space).Raw(">").Text(XString.Encode(text)).Raw("</").Raw(element).Raw(">");
             }
             Text("oddHeader", sheet.Header);
             Text("oddFooter", sheet.Footer);
-            if (differentOddEven)
-            {
-                Text("evenHeader", evenHeader);
-                Text("evenFooter", evenFooter);
-            }
-            if (differentFirst)
-            {
-                Text("firstHeader", firstHeader);
-                Text("firstFooter", firstFooter);
-            }
+            // Those of other pages are written whether they are used or not (measured).
+            Text("evenHeader", evenHeader);
+            Text("evenFooter", evenFooter);
+            Text("firstHeader", firstHeader);
+            Text("firstFooter", firstFooter);
             markup.Raw("</headerFooter>");
         }
 
-        static void Breaks(XmlOut markup, string element, List<int> breaks, int max)
+        /// <summary>The breaks between pages, each with the columns or rows it goes through; one through all goes through all of today's.</summary>
+        static void Breaks(XmlOut markup, string element, List<(int At, int First, int Last)> breaks, int max)
         {
             if (breaks.Count == 0)
                 return;
             markup.Raw("<").Raw(element).Raw(" count=\"").Number(breaks.Count).Raw("\" manualBreakCount=\"").Number(breaks.Count).Raw("\">");
-            foreach (var at in breaks)
-                markup.Raw("<brk id=\"").Number(at).Raw("\" max=\"").Number(max).Raw("\" man=\"1\"/>");
+            foreach (var (at, first, last) in breaks)
+            {
+                markup.Raw("<brk id=\"").Number(at).Raw("\"");
+                if (first != 0)
+                    markup.Raw(" min=\"").Number(first).Raw("\"");
+                if (last != 0)
+                    markup.Raw(" max=\"").Number(last == (max + 1) / 64 - 1 || last == (max + 1) / 16 - 1 ? max : last).Raw("\"");
+                markup.Raw(" man=\"1\"/>");
+            }
             markup.Raw("</").Raw(element).Raw(">");
         }
 

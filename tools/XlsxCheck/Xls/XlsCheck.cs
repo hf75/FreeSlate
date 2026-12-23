@@ -532,7 +532,21 @@ public static class XlsCheck
                 if (name is "uid" or "dyDescent" || attribute.Name.NamespaceName.Contains("relationships", StringComparison.Ordinal) && name == "id" && element.Name.LocalName is "legacyDrawing" or "drawing")
                     continue;
                 if (attribute.Name.NamespaceName.Contains("relationships", StringComparison.Ordinal) && name == "id" && sheet.Part != null)
+                {
+                    // Excel counts the settings of printers in custom views as well: that there are some is what counts.
                     value = book.Package.Relationship(sheet.Part, value)?.Target ?? value;
+                    if (value.Contains("/printerSettings/", StringComparison.Ordinal))
+                        value = "printerSettings";
+                }
+                // What a file says nothing of has the margins of the country Excel runs in: 2 and 2.5 cm here, 0.75 and
+                // 1 inch elsewhere, which the engine takes.
+                else if (element.Name.LocalName == "pageMargins")
+                    value = (Number(value), name) switch
+                    {
+                        ("0.787401575", "left" or "right") => "0.75",
+                        ("0.984251969", "top" or "bottom") => "1",
+                        (var margin, _) => margin,
+                    };
                 else if (name == "dxfId" && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dxf))
                     value = DescribeDxf(book.Styles, dxf);
                 else

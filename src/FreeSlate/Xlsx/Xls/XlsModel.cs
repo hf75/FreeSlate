@@ -339,11 +339,12 @@ sealed class XlsSheet
 
     // Printing.
     public string? Header, Footer;
-    public bool HCenter, VCenter, PrintHeadings, PrintGridlines, GridSet;
+    public bool HCenter, VCenter, PrintHeadings, PrintGridlines, GridSet = true;
     public double? LeftMargin, RightMargin, TopMargin, BottomMargin;
     public byte[]? Setup;
     public byte[]? HeaderFooter;
-    public List<int> RowBreaks = [], ColumnBreaks = [];
+    /// <summary>The breaks between pages: the row or column a page begins at, the first and last column or row it goes through (-1 for all).</summary>
+    public List<(int At, int First, int Last)> RowBreaks = [], ColumnBreaks = [];
     public byte[]? PrinterSettings;
 
     // Protection.

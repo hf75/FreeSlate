@@ -884,6 +884,14 @@ sealed partial class XlsReader
                         // An embedded chart's substream.
                         owner.Skip();
                         break;
+                    case Rt.UserSViewBegin:
+                        // A user's own view of the sheet: its window and page setup are not the sheet's.
+                        while (stream.PeekType() != Rt.Eof && stream.Read(record, join: false))
+                        {
+                            if (record.Type == Rt.UserSViewEnd)
+                                break;
+                        }
+                        break;
                     case Rt.ExternSheet or Rt.ExternName or Rt.Xct when owner.Older:
                         owner.Global(owner.Known(record.Type));
                         break;
@@ -1182,10 +1190,10 @@ sealed partial class XlsReader
                         sheet.Gutters = true;
                         break;
                     case Rt.Header:
-                        sheet.Header = record.Length > 0 ? record.XLUnicodeStringOnceShort() : null;
+                        sheet.Header = record.Length > 0 ? record.XLUnicodeStringOnceShort() : "";
                         break;
                     case Rt.Footer:
-                        sheet.Footer = record.Length > 0 ? record.XLUnicodeStringOnceShort() : null;
+                        sheet.Footer = record.Length > 0 ? record.XLUnicodeStringOnceShort() : "";
                         break;
                     case Rt.HCenter:
                         sheet.HCenter = record.U16() == 1;
@@ -1221,7 +1229,8 @@ sealed partial class XlsReader
                         sheet.HeaderFooter = record.ToArray();
                         break;
                     case Rt.Pls:
-                        sheet.PrinterSettings = record.Length > 2 ? record.ToArray()[2..] : null;
+                        // Those of Windows begin with a zero; other numbers stand before what Macs or old drivers keep, which Excel drops (measured).
+                        sheet.PrinterSettings = record.Length > 2 && record.U16() == 0 ? record.ToArray()[2..] : null;
                         break;
                     case Rt.HorizontalPageBreaks:
                         PageBreaks(sheet.RowBreaks);
@@ -1324,15 +1333,12 @@ sealed partial class XlsReader
         }
 
         /// <summary>The rows or columns a page begins at: from BIFF8 on each with the columns or rows it goes through.</summary>
-        void PageBreaks(List<int> breaks)
+        void PageBreaks(List<(int, int, int)> breaks)
         {
             var size = owner.Older ? 2 : 6;
             var count = Math.Min((int)record.U16(), record.Remaining / size);
             for (var i = 0; i < count; i++)
-            {
-                breaks.Add(record.U16());
-                record.Skip(size - 2);
-            }
+                breaks.Add(owner.Older ? (record.U16(), 0, 65535) : (record.U16(), record.U16(), record.U16()));
         }
 
         XlsCell Cell()
