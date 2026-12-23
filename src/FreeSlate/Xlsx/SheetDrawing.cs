@@ -32,7 +32,7 @@ public enum DrawingPlacement
 /// An object on a sheet: a picture, a chart, a shape. Places and sizes are in points (a pixel at 100 percent is three
 /// quarters of one), counted from the sheet's first corner.
 /// </summary>
-public sealed class SheetDrawing
+public sealed partial class SheetDrawing
 {
     static readonly XNamespace Xdr = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";

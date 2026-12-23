@@ -1,0 +1,88 @@
+using FreeSlate.Vba;
+using FreeSlate.Xlsx.Shapes;
+
+namespace FreeSlate.Xlsx.Vba;
+
+/// <summary>
+/// Where the looks an object of a macro speaks of are said: one place for a shape or a piece of a chart, several for a ShapeRange or for letters that look different. What is read of several is the same of
+/// all, or the value that says "of several sorts"; what is set goes to all.
+/// </summary>
+/// <param name="book">The workbook.</param>
+/// <param name="find">The places as they are now; letters are cut out of their runs where they are about to be changed.</param>
+sealed class LookPlaces(Workbook book, Func<bool, IReadOnlyList<FormatPlace>> find)
+{
+    public LookPlaces(FormatPlace place) : this(place.Book, _ => [place])
+    {
+    }
+
+    public Workbook Book => book;
+
+    public IReadOnlyList<FormatPlace> Find(bool changes) => find(changes);
+}
+
+/// <summary>A fill, a line, a color: an object that tells and changes looks at some places, as part of the shape, the text or the chart they are of.</summary>
+abstract class LookPart(VbaObject owner, LookPlaces places) : BookPart(places.Book)
+{
+    /// <summary>What Excel gives for a number, a choice and a color of which there are several.</summary>
+    public const int MixedChoice = -2, MixedColor = int.MinValue;
+
+    public static readonly VbaValue MixedNumber = (float)int.MinValue;
+
+    protected VbaObject Owner => owner;
+
+    public LookPlaces Places => places;
+
+    public override VbaObject? Parent => owner;
+
+    /// <summary>What is the same at all places.</summary>
+    /// <param name="read">Reads it at one.</param>
+    /// <param name="mixed">What is told where it differs, or where there is no place at all.</param>
+    protected VbaValue Told(Func<FormatPlace, VbaValue> read, VbaValue mixed)
+    {
+        var found = places.Find(false);
+        if (found.Count == 0)
+            return mixed;
+        var first = read(found[0]);
+        for (var i = 1; i < found.Count; i++)
+        {
+            var other = read(found[i]);
+            if (other.Kind != first.Kind || other.ToDouble() != first.ToDouble())
+                return mixed;
+        }
+        return first;
+    }
+
+    /// <summary>A number, as a Single.</summary>
+    protected VbaValue Number(Func<FormatPlace, double?> read) => Told(p => read(p) is { } value ? (float)value : MixedNumber, MixedNumber);
+
+    protected VbaValue Choice(Func<FormatPlace, int> read) => Told(p => read(p), MixedChoice);
+
+    protected VbaValue Tri(Func<FormatPlace, bool?> read) => Told(p => read(p) is { } value ? value ? -1 : 0 : MixedChoice, MixedChoice);
+
+    protected void Each(Action<FormatPlace> change)
+    {
+        foreach (var place in places.Find(true))
+            change(place);
+    }
+
+    /// <summary>A number within limits.</summary>
+    protected static double Within(VbaValue value, double least, double most) => value.ToDouble() is var number && number >= least && number <= most ? number : throw DrawingErrors.Bad();
+
+    protected static int Whole(VbaValue value, int least, int most) => value.ToInt32() is var number && number >= least && number <= most ? number : throw DrawingErrors.Bad();
+
+    /// <summary>What a value of the kind MsoTriState means for something that is on or off.</summary>
+    public static bool Flag(VbaValue value) => value.Kind == VbaKind.Boolean ? value.ToBoolean() : value.ToInt32() switch { 0 => false, -1 or 1 => true, _ => throw DrawingErrors.Bad() };
+}
+
+/// <summary>The errors Office's drawing parts raise; a macro that calls a member of an object without its type learns them by the numbers of VBA (5, 70, 440).</summary>
+static class DrawingErrors
+{
+    /// <summary>The value, the name or the kind of the object is none the member can take.</summary>
+    public static VbaException Bad() => new(-2147024809, "The specified value is out of range.");
+
+    /// <summary>What was asked for cannot be done with the object.</summary>
+    public static VbaException Denied() => new(-2147024891, "Access is denied.");
+
+    /// <summary>The object has no such value now.</summary>
+    public static VbaException Failed() => new(-2147467259, "Method failed.");
+}

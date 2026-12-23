@@ -1,0 +1,278 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Drawing.Geometry;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Shapes;
+
+namespace FreeSlate.Xlsx;
+
+// What macros ask and change of shapes beside their places: the outline and its numbers, looks, texts, the order they lie in, what connectors hang on.
+public sealed partial class SheetDrawing
+{
+    /// <summary>Where the fill, the line and the effects are said.</summary>
+    internal FormatPlace Formats => new ShapePlace(Sheet.Workbook, () => Shape, Change);
+
+    /// <summary>Whether the object says a look of its own: a chart does not, whose area has one.</summary>
+    internal bool HasFormats => Shape.Elements().Any(e => e.Name.LocalName is "spPr" or "grpSpPr");
+
+    /// <summary>The number the drawing names the object by.</summary>
+    internal int Number => (int)Math.Clamp(Dml.Number(Named, "id", 0), int.MinValue, int.MaxValue);
+
+    /// <summary>The name of the preset shape; null for an outline of its own, and for what has none.</summary>
+    internal string? Preset => Shape.Elements().FirstOrDefault(e => e.Name.LocalName == "spPr")?.Element(A + "prstGeom") is { } geometry ? (string?)geometry.Attribute("prst") : null;
+
+    internal bool IsTextBox => Shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvSpPr") is { } box && SheetSections.Flag(box, "txBox", false);
+
+    /// <summary>The title a screen reader says before the description.</summary>
+    internal string Title
+    {
+        get => (string?)Named.Attribute("title") ?? "";
+        set => Change(() => Named.SetAttributeValue("title", string.IsNullOrEmpty(value) ? null : value));
+    }
+
+    const string DecorativeExtension = "{C183D7F6-B498-43B3-948B-1728B52AA6E4}";
+    static readonly XNamespace Decoration = "http://schemas.microsoft.com/office/drawing/2017/decorative";
+
+    /// <summary>Whether the object only decorates the sheet, so that screen readers pass over it.</summary>
+    internal bool Decorative
+    {
+        get => (string?)Dml.Extension(Named, DecorativeExtension)?.Attribute("val") is "1" or "true";
+        set => Change(() => Dml.Extend(Named, DecorativeExtension, value ? new XElement(Decoration + "decorative", new XAttribute(XNamespace.Xmlns + "adec", Decoration.NamespaceName), new XAttribute("val", "1")) : null,
+            ["hlinkClick", "hlinkHover", "extLst"]));
+    }
+
+    /// <summary>The element that says what cannot be done with the object, and what it is called for its kind.</summary>
+    (XElement? Holder, string Name) Locks
+    {
+        get
+        {
+            var holder = Shape.Elements().FirstOrDefault()?.Elements().Skip(1).FirstOrDefault();
+            return (holder, holder?.Name.LocalName switch { "cNvPicPr" => "picLocks", "cNvCxnSpPr" => "cxnSpLocks", "cNvGrpSpPr" => "grpSpLocks", "cNvGraphicFramePr" => "graphicFrameLocks", _ => "spLocks" });
+        }
+    }
+
+    /// <summary>Whether width and height keep their relation when one of them is changed.</summary>
+    internal bool KeepsRatio
+    {
+        get => Locks is ({ } holder, var name) && holder.Element(A + name) is { } locks && SheetSections.Flag(locks, "noChangeAspect", false);
+        set => Change(() =>
+        {
+            if (Locks is not ({ } holder, var name))
+                return;
+            var locks = holder.Element(A + name);
+            if (locks == null)
+            {
+                if (!value)
+                    return;
+                holder.AddFirst(locks = new XElement(A + name));
+            }
+            SheetSections.Flag(locks, "noChangeAspect", value, false);
+            if (!locks.HasAttributes && !locks.HasElements)
+                locks.Remove();
+        });
+    }
+
+    // ---- The outline
+
+    /// <summary>Gives a shape another outline, by the name files give it; its numbers are those the new one begins with.</summary>
+    internal void Reshape(string preset) => Change(() =>
+    {
+        if (Geometry is { } geometry)
+            geometry.ReplaceWith(new XElement(A + "prstGeom", new XAttribute("prst", preset), new XElement(A + "avLst")));
+    });
+
+    internal IReadOnlyList<double> Adjustments => ShapeOutline.Adjustments(Geometry);
+
+    internal void Adjust(int place, double value) => Change(() =>
+    {
+        if (Geometry is { } geometry)
+            ShapeOutline.Adjust(geometry, place, value);
+    });
+
+    /// <summary>The points of an outline of its own, on the sheet; empty for a preset shape.</summary>
+    internal List<OutlineNode> Nodes(out bool closed)
+    {
+        closed = false;
+        return Geometry is { } geometry ? ShapeOutline.Nodes(geometry, Left, Top, Width, Height, out closed) : [];
+    }
+
+    internal int NodeCount => ShapeOutline.Count(Geometry, Width, Height);
+
+    /// <summary>Gives the shape an outline of points on the sheet.</summary>
+    internal void Reshape(IReadOnlyList<OutlineNode> nodes, bool closed) => Change(() =>
+    {
+        var (geometry, left, top, width, height) = ShapeOutline.Make(nodes, closed);
+        Geometry?.ReplaceWith(geometry);
+        Move((long)Math.Round(left * Emu), (long)Math.Round(top * Emu), (long)Math.Round(width * Emu), (long)Math.Round(height * Emu), Rotation);
+    });
+
+    // ---- The order the objects lie in
+
+    /// <summary>Lays the object over the next one that lies over it, or beneath the next one beneath.</summary>
+    internal void Step(bool up) => Change(() =>
+    {
+        static bool IsAnchor(XElement e) => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor";
+        var moved = Anchor;
+        var beside = up ? moved.ElementsAfterSelf().FirstOrDefault(IsAnchor) : moved.ElementsBeforeSelf().LastOrDefault(IsAnchor);
+        if (beside == null)
+            return;
+        moved.Remove();
+        if (up)
+            beside.AddAfterSelf(moved);
+        else
+            beside.AddBeforeSelf(moved);
+    });
+
+    // ---- Texts
+
+    /// <summary>The text of a shape, to read and to change with all its looks.</summary>
+    internal DrawingText Words => new(Sheet.Workbook, () => Shape.Element(Xdr + "txBody"), () =>
+    {
+        if (Shape.Element(Xdr + "txBody") is { } there)
+            return there;
+        var body = new XElement(Xdr + "txBody", new XElement(A + "bodyPr", new XAttribute("vertOverflow", "clip"), new XAttribute("horzOverflow", "clip"), new XAttribute("rtlCol", "0"), new XAttribute("anchor", "t")),
+            new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "pPr", new XAttribute("algn", "l")), new XElement(A + "endParaRPr", new XAttribute("lang", "en-US"), new XAttribute("sz", "1100"))));
+        if (Shape.Element(Xdr + "style") is { } style)
+            style.AddAfterSelf(body);
+        else if (Shape.Element(Xdr + "spPr") is { } properties)
+            properties.AddAfterSelf(body);
+        else
+            Shape.Add(body);
+        return body;
+    }, Change, () => Shape.Element(Xdr + "style")?.Element(A + "fontRef"));
+
+    // ---- Styles
+
+    internal int StyleNumber
+    {
+        get => HasFormats ? ShapeStyles.Number(Shape) : 0;
+        set => Change(() => ShapeStyles.Apply(Shape, value));
+    }
+
+    internal void ApplyBackground(int number) => Change(() => ShapeStyles.ApplyBackground(Shape, number));
+
+    /// <summary>What another shape looks like, taken over: fill, line, effects, depth, style, and the look of the letters.</summary>
+    internal void TakeLook(ShapeModel look) => Change(() =>
+    {
+        if (Shape.Elements().FirstOrDefault(e => e.Name.LocalName == "spPr") is not { } own)
+            return;
+        own.Elements().Where(ShapeModel.IsLook).Remove();
+        foreach (var part in look.Properties)
+            Dml.Put(own, new XElement(part), Dml.ShapeOrder);
+        Shape.Element(Xdr + "style")?.Remove();
+        if (look.Style != null)
+            own.AddAfterSelf(new XElement(look.Style));
+        if (look.Letters == null || Kind != DrawingKind.Shape)
+            return;
+        var words = Words;
+        foreach (var piece in words.Pieces(0, words.Length))
+            DrawingText.MadeLook(piece).ReplaceWith(new XElement(DrawingText.Look(piece)!.Name, look.Letters.Attributes(), look.Letters.Elements()));
+        if (words.Frame is { } frame && look.Frame != null)
+            frame.ReplaceWith(new XElement(look.Frame));
+    });
+
+    internal ShapeModel Model => new(Shape);
+
+    // ---- Connectors
+
+    /// <summary>The places of the object connectors dock at, on the sheet in points.</summary>
+    internal IReadOnlyList<(double X, double Y, double Way)> Sites()
+    {
+        var geometry = Geometry ?? new XElement(A + "prstGeom", new XAttribute("prst", "rect"));
+        var (left, top, width, height) = (Left, Top, Width, Height);
+        var (across, down) = Flipped;
+        var turned = Rotation * Math.PI / 180;
+        return [.. ShapeOutline.Sites(geometry, width, height).Select(s =>
+        {
+            var (x, y) = ((across ? 0.5 - s.X : s.X - 0.5) * width, (down ? 0.5 - s.Y : s.Y - 0.5) * height);
+            return (left + width / 2 + x * Math.Cos(turned) - y * Math.Sin(turned), top + height / 2 + x * Math.Sin(turned) + y * Math.Cos(turned), s.Way + Rotation);
+        })];
+    }
+
+    XElement? Joint => Shape.Name.LocalName == "cxnSp" ? Shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvCxnSpPr") : null;
+
+    /// <summary>What a connector hangs on at one end: the number of the object and the place there, from 0; null where it is loose.</summary>
+    internal (int Number, int Site)? Tied(bool begins) =>
+        Joint?.Element(A + (begins ? "stCxn" : "endCxn")) is { } end ? ((int)Dml.Number(end, "id", 0), (int)Dml.Number(end, "idx", 0)) : null;
+
+    /// <summary>The two ends of a line or connector on the sheet, in points.</summary>
+    internal ((double X, double Y) Begin, (double X, double Y) End) Ends
+    {
+        get
+        {
+            var (left, top, width, height) = (Left, Top, Width, Height);
+            var (across, down) = Flipped;
+            var turned = Rotation * Math.PI / 180;
+            (double, double) At(double x, double y)
+            {
+                (x, y) = ((across ? 0.5 - x : x - 0.5) * width, (down ? 0.5 - y : y - 0.5) * height);
+                return (left + width / 2 + x * Math.Cos(turned) - y * Math.Sin(turned), top + height / 2 + x * Math.Sin(turned) + y * Math.Cos(turned));
+            }
+            return (At(0, 0), At(1, 1));
+        }
+    }
+
+    /// <summary>Hangs an end of a connector on an object, or lets it go with null; the line follows.</summary>
+    internal void Tie(bool begins, SheetDrawing? to, int site) => Change(() =>
+    {
+        if (Joint is not { } joint)
+            return;
+        var name = begins ? "stCxn" : "endCxn";
+        joint.Elements(A + name).Remove();
+        if (to == null)
+            return;
+        var made = new XElement(A + name, new XAttribute("id", to.Number.ToString(CultureInfo.InvariantCulture)), new XAttribute("idx", site.ToString(CultureInfo.InvariantCulture)));
+        if (begins && joint.Element(A + "endCxn") is { } other)
+            other.AddBeforeSelf(made);
+        else if ((joint.Element(A + "stCxn") ?? joint.Element(A + "cxnSpLocks")) is { } before)
+            before.AddAfterSelf(made);
+        else
+            joint.AddFirst(made);
+        var (from, end) = Ends;
+        var sites = to.Sites();
+        if (site < sites.Count)
+        {
+            var at = (sites[site].X, sites[site].Y);
+            Span(begins ? at : from, begins ? end : at);
+        }
+    });
+
+    /// <summary>Draws a line or connector from one place to another, in points.</summary>
+    internal void Span((double X, double Y) from, (double X, double Y) to) => Change(() =>
+    {
+        if (Transform is not { } transform)
+            return;
+        transform.SetAttributeValue("rot", null);
+        transform.SetAttributeValue("flipH", to.X < from.X ? "1" : null);
+        transform.SetAttributeValue("flipV", to.Y < from.Y ? "1" : null);
+        static long Whole(double value) => (long)Math.Round(value * Emu);
+        Move(Whole(Math.Min(from.X, to.X)), Whole(Math.Min(from.Y, to.Y)), Whole(Math.Abs(to.X - from.X)), Whole(Math.Abs(to.Y - from.Y)), 0);
+    });
+}
+
+/// <summary>What a shape looks like, apart from what it is: to give it to another, or to new ones.</summary>
+sealed class ShapeModel
+{
+    static readonly XNamespace A = Dml.A;
+
+    public ShapeModel(XElement shape)
+    {
+        XElement? Named(string name) => shape.Elements().FirstOrDefault(e => e.Name.LocalName == name);
+        Properties = [.. (Named("spPr")?.Elements().Where(IsLook) ?? []).Select(e => new XElement(e))];
+        Style = Named("style") is { } style ? new XElement(style) : null;
+        var body = Named("txBody");
+        Frame = body?.Element(A + "bodyPr") is { } frame ? new XElement(frame) : null;
+        var first = body?.Element(A + "p");
+        Letters = (first?.Elements(A + "r").FirstOrDefault()?.Element(A + "rPr") ?? first?.Element(A + "endParaRPr")) is { } letters ? new XElement(letters) : null;
+    }
+
+    public static bool IsLook(XElement element) => Dml.IsFill(element) || element.Name.LocalName is "ln" or "effectLst" or "effectDag" or "scene3d" or "sp3d" or "extLst";
+
+    public IReadOnlyList<XElement> Properties { get; }
+
+    public XElement? Style { get; }
+
+    public XElement? Frame { get; }
+
+    public XElement? Letters { get; }
+}
