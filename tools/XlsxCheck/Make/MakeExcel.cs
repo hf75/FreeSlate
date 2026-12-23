@@ -90,7 +90,7 @@ public static class MakeExcel
                     try
                     {
                         var (facts, file) = MakeEngine.Make(block);
-                        var kept = excel.Step(() => Again(excel, file, folder));
+                        var kept = excel.Step(() => Again(excel, file, folder, block.FitsRows));
                         kept.RemoveAll(OfSession);
                         var mine = facts.Where(f => !f.StartsWith("refused ", StringComparison.Ordinal) && !OfSession(f)).ToList();
                         results[name] = MakeCheck.Compare(name, MakeCheck.Compared(kept, block), MakeCheck.Compared(mine, block), verbose);
@@ -125,7 +125,7 @@ public static class MakeExcel
     static bool OfSession(string fact) =>
         fact is "calcPr calcCompleted=0" or "calcPr calcOnSave=0" or "calcPr calcMode=manual" || fact.StartsWith("link ", StringComparison.Ordinal) && fact.Contains(" misses ", StringComparison.Ordinal);
 
-    static List<string> Again(ExcelSession excel, byte[] file, string folder)
+    static List<string> Again(ExcelSession excel, byte[] file, string folder, bool heights)
     {
         var path = Path.Combine(folder, "Made.xlsx");
         var saved = Path.Combine(folder, "Saved.xlsx");
@@ -141,7 +141,7 @@ public static class MakeExcel
         {
             ExcelSession.Close(book);
         }
-        return MakeFacts.Read(File.ReadAllBytes(saved));
+        return MakeFacts.Read(File.ReadAllBytes(saved), heights);
     }
 
     static List<string> Ask(ExcelSession excel, MakeBlock block, string folder)
