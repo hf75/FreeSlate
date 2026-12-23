@@ -1,0 +1,879 @@
+# Refreshing tables and ranges: rows and columns that come and go, what lies beside and below, formats, rules and totals;
+# text files and pages. An apostrophe in a formula stands for a quotation mark (QueryWords).
+== more rows, cells put in
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull
+set B9 "below"
+set C9 "=SUM(B4:B6)"
+set E5 "beside"
+set H1 "=SUM(B4:B6)"
+set H2 "=SUM(B4:B9)"
+set H3 "=B9"
+set H4 "=SUM(B4:B5)"
+set H5 "=B6"
+set H6 "=SUM(B5:B6)"
+name Nums "=Sheet1!$B$4:$B$6"
+name Whole "=Sheet1!$B$3:$C$6"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+refill B3
+== fewer rows, cells taken out
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+fill B3 Pull
+set B11 "below"
+set H1 "=SUM(B4:B8)"
+set H2 "=B5"
+set H3 "=B8"
+set H4 "=B4"
+set H5 "=SUM(B7:B8)"
+name Nums "=Sheet1!$B$4:$B$8"
+rows Pull "A=number,B=text" "{7,'x'},{8,'y'}"
+refill B3
+== no rows, cells taken out
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull
+set B9 "below"
+set H1 "=SUM(B4:B6)"
+set H2 "=B4"
+set H3 "=B6"
+set H4 "=B5"
+rows Pull "A=number,B=text" ""
+refill B3
+== no rows and some again
+rows Pull "A=number,B=text" ""
+fill B3 Pull
+set B7 "below"
+set H1 "=SUM(B4:B4)"
+set H2 "=SUM(B4:B7)"
+set H3 "=B7"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+refill B3
+== one row and more
+rows Pull "A=number,B=text" "{1,'a'}"
+fill B3 Pull
+format B4 bold=1
+format C4 fill=#FFFF00
+border C4 bottom thin
+set H1 "=SUM(B4:B4)"
+set H2 "=B4"
+set H3 "=SUM(B3:B4)"
+set H4 "=SUM(B4:B6)"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+refill B3
+== more rows, whole rows put in
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull style=rows
+set E6 "beside the last"
+set B9 "below"
+set E9 "beside below"
+set H1 "=SUM(B4:B6)"
+set H2 "=SUM(B4:B9)"
+set H3 "=B6"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'},{6,'f'},{7,'g'}"
+refill B3
+== fewer rows, whole rows put in
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+fill B3 Pull style=rows
+set B11 "below"
+set H1 "=SUM(B4:B8)"
+set H2 "=B8"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+refill B3
+== more rows, cells written over
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull style=clear
+set B8 "below"
+set C8 "=1+1"
+set B10 "further below"
+set H1 "=SUM(B4:B6)"
+set H2 "=SUM(B4:B8)"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+refill B3
+== fewer rows, cells written over
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'}"
+fill B3 Pull style=clear
+set B10 "below"
+set H1 "=SUM(B4:B7)"
+set H2 "=B7"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+refill B3
+== a row of totals, more rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull
+totals Pull A=sum B=count
+set B10 "below"
+set H1 "=B7"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+refill B3
+== a row of totals, no rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull
+totals Pull A=sum
+rows Pull "A=number,B=text" ""
+refill B3
+== a row of totals, cells written over
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull style=clear
+totals Pull A=sum
+set B9 "below"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+refill B3
+== columns of the user's own
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull
+own-column Pull Twice formula="=Pull[[#This Row],[A]]*2"
+own-column Pull Note
+set E4 "n1"
+set E5 "n2"
+set E6 "n3"
+format E5 bold=1
+set H1 "=SUM(D4:D6)"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+refill B3
+== columns of the user's own among the others
+rows Pull "A=number,B=text,C=number" "{1,'a',10},{2,'b',20}"
+fill B3 Pull
+own-column Pull Left at=1
+own-column Pull Note at=3
+set B4 "l1"
+set D4 "n1"
+rows Pull "C=number,A=number" "{10,1},{20,2},{30,3}"
+refill B3
+== a column gone
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200},{3,30,300}"
+fill B3 Pull
+set F5 "beside"
+set C9 "below"
+set D9 "below C"
+set H1 "=SUM(B4:D6)"
+set H2 "=SUM(C4:C6)"
+set H3 "=SUM(Pull[B])"
+set H4 "=SUM(D4:D6)"
+set H5 "=F5"
+rows Pull "A=number,C=number" "{1,100},{2,200},{3,300}"
+refill B3
+== new columns
+set D5 "beside"
+set B9 "below"
+set D9 "beside below"
+format C9 bold=1
+rows Pull "A=number,B=number" "{1,10},{2,20},{3,30}"
+fill B3 Pull
+set H1 "=SUM(B4:C6)"
+set H2 "=D5"
+rows Pull "A=number,N=number,B=number,M=date" "{1,5,10,#date(2024,1,1)},{2,6,20,#date(2024,1,2)},{3,7,30,#date(2024,1,3)}"
+refill B3
+== columns in another order
+rows Pull "A=number,B=text,C=number,D=text" "{1,'a',10,'x'},{2,'b',20,'y'},{3,'c',30,'z'}"
+fill B3 Pull
+format C4 bold=1
+format D5 fill=#FFFF00
+set H1 "=SUM(B4:B6)"
+set H2 "=SUM(D4:D6)"
+set H3 "=SUM(Pull[C])"
+set H4 "=C5"
+rows Pull "C=number,D=text,A=number,B=text" "{10,'x',1,'a'},{20,'y',2,'b'},{30,'z',3,'c'}"
+refill B3
+== all columns others
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200}"
+fill B3 Pull
+own-column Pull Own
+set E4 "mine"
+set H1 "=SUM(B4:D5)"
+set H2 "=SUM(Pull[A])"
+rows Pull "X=number,Y=text" "{1,'a'},{2,'b'}"
+refill B3
+== a column gone and another one new, cells written over
+set D3 "beside"
+set E4 "further away"
+rows Pull "A=number,B=number" "{1,10},{2,20}"
+fill B3 Pull style=clear
+rows Pull "A=number,X=number,Y=number" "{1,5,6},{2,7,8}"
+refill B3
+== a column gone and one new among other cells, written over
+rows Pull "A=number,B=text,C=number" "{1,'a',10},{2,'b',20}"
+set B8 "below A"
+set C8 "below B"
+set D8 "below C"
+set E4 "beside"
+set E8 "below beside"
+fill B3 Pull style=clear
+rows Pull "A=number,N=text,C=number" "{1,'n',10},{2,'m',20}"
+refill B3
+== a column gone and two new among other cells, written over
+rows Pull "A=number,B=text,C=number" "{1,'a',10},{2,'b',20}"
+set B8 "below A"
+set C8 "below B"
+set D8 "below C"
+set E4 "beside"
+set E8 "below beside"
+set F4 "farther"
+set F8 "below farther"
+fill B3 Pull style=clear
+rows Pull "A=number,N=text,M=text,C=number" "{1,'n','x',10},{2,'m','y',20}"
+refill B3
+== a column gone among other cells, written over
+rows Pull "A=number,B=text,C=number" "{1,'a',10},{2,'b',20}"
+set B8 "below A"
+set C8 "below B"
+set D8 "below C"
+set E4 "beside"
+set E8 "below beside"
+fill B3 Pull style=clear
+rows Pull "A=number,C=number" "{1,10},{2,20}"
+refill B3
+== two columns gone and one new among other cells, written over
+rows Pull "A=number,B=text,C=number,D=number" "{1,'a',10,5},{2,'b',20,6}"
+set B8 "below A"
+set C8 "below B"
+set D8 "below C"
+set E8 "below D"
+set F4 "beside"
+set F8 "below beside"
+fill B3 Pull style=clear
+rows Pull "A=number,N=text,D=number" "{1,'n',5},{2,'m',6}"
+refill B3
+== the last column gone and one new among other cells, written over
+rows Pull "A=number,B=text,C=number" "{1,'a',10},{2,'b',20}"
+set B8 "below A"
+set C8 "below B"
+set D8 "below C"
+set E4 "beside"
+set E8 "below beside"
+fill B3 Pull style=clear
+rows Pull "A=number,B=text,N=number" "{1,'n',10},{2,'m',20}"
+refill B3
+== two columns gone and three new among other cells, written over
+rows Pull "A=number,B=text,C=number" "{1,'a',10},{2,'b',20}"
+set B8 "below A"
+set C8 "below B"
+set D8 "below C"
+set E4 "beside"
+set E8 "below beside"
+set F4 "farther"
+set F8 "below farther"
+fill B3 Pull style=clear
+rows Pull "A=number,N=text,M=text,O=number" "{1,'n','x',10},{2,'m','y',20}"
+refill B3
+== a column the user renamed, and one of the same letters
+rows Pull "A=number,B=number" "{1,10},{2,20}"
+fill B3 Pull
+table-column Pull B Mine
+set H1 "=SUM(Pull[Mine])"
+rows Pull "a=number,B=number" "{1,10},{2,20}"
+refill B3
+== a column the user took out
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200}"
+fill B3 Pull
+drop-column Pull B
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200},{3,30,300}"
+refill B3
+== an own column with the name of a new one
+rows Pull "A=number,B=number" "{1,10},{2,20}"
+fill B3 Pull
+own-column Pull N
+set D4 "mine"
+rows Pull "A=number,B=number,N=number" "{1,10,5},{2,20,6}"
+refill B3
+== columns not known again
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+noted
+rows Pull "C=date,B=text,A=number" "{#date(2024,1,1),'a',1},{#date(2024,1,2),'b',2}"
+refill B3
+== columns not known again, one more
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "D=date,A=number,B=text,C=date" "{#date(2024,2,1),1,'a',#date(2024,1,1)},{#date(2024,2,1),2,'b',#date(2024,1,2)}"
+refill B3
+== columns not known again, one less
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "B=text,C=date" "{'a',#date(2024,1,1)},{'b',#date(2024,1,2)}"
+refill B3
+== columns not known again, more rows
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "C=date,B=text,A=number" "{#date(2024,1,1),'a',1},{#date(2024,1,2),'b',2},{#date(2024,1,3),'c',3}"
+refill B3
+== columns not known again, a new one in the middle
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "A=number,B=text,D=datetime,C=date" "{1,'a',#datetime(2024,2,1,1,2,3),#date(2024,1,1)},{2,'b',#datetime(2024,2,1,1,2,3),#date(2024,1,2)}"
+refill B3
+== columns not known again, a new one in place of the last
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "A=number,B=text,D=datetime" "{1,'a',#datetime(2024,2,1,1,2,3)},{2,'b',#datetime(2024,2,1,1,2,3)}"
+refill B3
+== columns not known again, two new ones at first
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "P=time,Q=datetime,A=number,B=text,C=date" "{#time(1,2,3),#datetime(2024,2,1,1,2,3),1,'a',#date(2024,1,1)},{#time(1,2,3),#datetime(2024,2,1,1,2,3),2,'b',#date(2024,1,2)}"
+refill B3
+== columns not known again, two new ones at the end
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "A=number,B=text,C=date,P=time,Q=datetime" "{1,'a',#date(2024,1,1),#time(1,2,3),#datetime(2024,2,1,1,2,3)},{2,'b',#date(2024,1,2),#time(1,2,3),#datetime(2024,2,1,1,2,3)}"
+refill B3
+== columns not known again, other names, other types
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "P=time,Q=datetime,R=text" "{#time(1,2,3),#datetime(2024,2,1,1,2,3),'a'},{#time(1,2,3),#datetime(2024,2,1,1,2,3),'b'}"
+refill B3
+== columns not known again, fewer rows
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)}"
+refill B3
+== columns not known again, one less, more rows
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+noted
+rows Pull "B=text,C=date" "{'a',#date(2024,1,1)},{'b',#date(2024,1,2)},{'c',#date(2024,1,2)}"
+refill B3
+== columns not known again, one less, a column beside
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0
+format C4:C5 bold=1
+own-column Pull Mine
+set E4 5
+set H1 "=SUM(Pull[C])"
+noted
+rows Pull "B=text,C=date" "{'a',#date(2024,1,1)},{'b',#date(2024,1,2)}"
+refill B3
+== columns not known again, one more, cells written over
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-columns=0 style=clear
+format C4:C5 bold=1
+noted
+rows Pull "A=number,B=text,C=date,D=number" "{1,'a',#date(2024,1,1),7},{2,'b',#date(2024,1,2),8}"
+refill B3
+== sorted
+rows Pull "A=number,B=text" "{3,'a'},{1,'b'},{2,'a'}"
+fill B3 Pull
+own-column Pull Note
+set D4 "three"
+set D5 "one"
+set D6 "two"
+table-sort Pull A
+rows Pull "A=number,B=text" "{9,'a'},{1,'b'},{7,'a'},{5,'c'}"
+refill B3
+== filtered
+rows Pull "A=number,B=text" "{3,'a'},{1,'b'},{2,'a'}"
+fill B3 Pull
+table-filter Pull B a
+rows Pull "A=number,B=text" "{9,'a'},{1,'b'},{7,'a'},{5,'c'},{4,'a'}"
+refill B3
+== the column of the filter gone
+rows Pull "A=number,B=text" "{3,'a'},{1,'b'},{2,'a'}"
+fill B3 Pull
+table-filter Pull B a
+rows Pull "A=number" "{9},{1},{7}"
+refill B3
+== without headers
+rows Pull "A=number,B=text" "{3,'a'},{1,'b'}"
+fill B3 Pull
+headers Pull 0
+rows Pull "A=number,B=text,N=number" "{9,'a',1},{1,'b',2},{7,'a',3}"
+refill B3
+== a table in the way
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull
+set C8 "x"
+set D8 "y"
+set C9 1
+set D9 2
+table C8:D9 There
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+refill B3
+== a protected sheet
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull
+protect
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+refill B3
+== formats of some cells
+rows Pull "A=number,B=text,C=number" "{1,'a',1},{2,'b',2},{3,'c',3},{4,'d',4}"
+fill B3 Pull
+format B4 bold=1
+format B7 fill=#FFFF00
+format C5 italic=1
+format C6:C7 color=#FF0000
+rows Pull "A=number,B=text,C=number" "{1,'a',1},{2,'b',2},{3,'c',3},{4,'d',4},{5,'e',5},{6,'f',6}"
+refill B3
+== formats of whole columns
+rows Pull "A=number,B=text,C=number" "{1,'a',1},{2,'b',2},{3,'c',3}"
+fill B3 Pull
+format B4:B6 number=0.00
+format C4:C6 fill=#FFFF00 bold=1
+format D3:D6 italic=1
+rows Pull "A=number,B=text,C=number" "{1,'a',1},{2,'b',2},{3,'c',3},{4,'d',4},{5,'e',5}"
+refill B3
+== formats, fewer rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'}"
+fill B3 Pull
+format B5 bold=1
+format B7 fill=#FFFF00
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+refill B3
+== formats that are not kept, the first time
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull keep-formats=0
+width B:B 12
+== formats that are not kept
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull
+filling B3 keep-formats=0
+format B4 bold=1
+format C3 fill=#FFFF00
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+refill B3
+== formats that are not kept, more rows
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)},{3,'c',#date(2024,1,3)}"
+fill B3 Pull
+filling B3 keep-formats=0
+format B4 bold=1
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)},{3,'c',#date(2024,1,3)},{4,'d',#date(2024,1,4)}"
+refill B3
+width D:D 12
+== formats that are not kept, fewer rows
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)},{3,'c',#date(2024,1,3)}"
+fill B3 Pull
+filling B3 keep-formats=0
+format B4 bold=1
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+refill B3
+width D:D 12
+== formats that are not kept, twice
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)},{3,'c',#date(2024,1,3)}"
+fill B3 Pull keep-formats=0
+width B:B 12
+refill B3
+== formats that are not kept, another column
+rows Pull "A=number,B=text,C=date" "{1,'a',#date(2024,1,1)},{2,'b',#date(2024,1,2)}"
+fill B3 Pull
+filling B3 keep-formats=0
+rows Pull "A=number,B=text,C=date,D=date" "{1,'a',#date(2024,1,1),#date(2024,1,1)},{2,'b',#date(2024,1,2),#date(2024,1,1)}"
+refill B3
+== rules and validations, more rows
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200},{3,30,300}"
+fill B3 Pull
+condition B4:B6 cell greaterThan 1 fill=#FFFF00
+condition C4:C5 cell greaterThan 15 bold=1
+condition D6 cell greaterThan 1 fill=#00FF00
+validate B4:B6 whole between 1 9
+validate C6 whole between 1 99
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200},{3,30,300},{4,40,400},{5,50,500}"
+refill B3
+== rules and validations, fewer rows
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200},{3,30,300},{4,40,400}"
+fill B3 Pull
+condition B4:B7 cell greaterThan 1 fill=#FFFF00
+condition C5:C6 cell greaterThan 15 bold=1
+validate B4:B7 whole between 1 9
+validate C7 whole between 1 99
+rows Pull "A=number,B=number,C=number" "{1,10,100},{2,20,200}"
+refill B3
+== notes and links
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull
+note B4 "about one"
+note B6 "about three"
+link C4 url=https://example.com/
+link C9 url=https://example.com/below
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'}"
+refill B3
+== widths and heights
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull
+width C:C 30
+height 5:5 40
+rows Pull "A=number,B=text" "{1,'a longer text than before'},{2,'b'},{3,'c'}"
+refill B3
+== widths and heights that stay
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull fit=0
+width B:B 12
+width C:C 30
+height 5:5 40
+rows Pull "A=number,B=text" "{1,'a longer text than before'},{2,'b'},{3,'c'}"
+refill B3
+== rows of the user's own
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull
+own-row Pull at=2
+set B5 9
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+refill B3
+== numbers of the rows switched on
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull
+set B8 "below"
+refill B3 numbers=1
+== numbers of the rows, refreshed again
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull numbers=1
+width B:B 30
+width C:C 30
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+refill B3
+== numbers of the rows switched off
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull numbers=1
+set B8 "below"
+refill B3 numbers=0
+== not allowed to be refreshed
+rows Pull "A=number" "{1}"
+fill B3 Pull
+filling B3 allowed=0
+rows Pull "A=number" "{2}"
+refill B3
+refresh-connection Verbindung
+== everything at once
+set A1 "Q"
+set A2 1
+set A3 2
+table A1:A3 Source
+query First "Table.AddColumn(Excel.CurrentWorkbook(){[Name='Source']}[Content], 'R', each [Q] * 2, type number)"
+query Second "Table.AddColumn(Excel.CurrentWorkbook(){[Name='One']}[Content], 'S', each [R] * 10, type number)"
+fill C1 First name=One
+fill F1 Second name=Two
+set A2 5
+refresh-all
+== a connection by itself
+rows Pull "A=number" "{1}"
+rows Other "A=number" "{1}"
+fill B3 Pull
+fill D3 Other
+width D:D 12
+rows Pull "A=number" "{1},{2}"
+rows Other "A=number" "{1},{2}"
+refresh-connection Verbindung
+== a range, more rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'}"
+fill B3 Pull as=range
+set B9 "below"
+set E5 "beside"
+format B6 bold=1
+format C5 fill=#FFFF00
+set H1 "=SUM(B4:B6)"
+set H2 "=SUM(B4:B9)"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'},{5,'e'}"
+refill B3
+== a range, fewer rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'}"
+fill B3 Pull as=range
+set B9 "below"
+format B5 bold=1
+set H1 "=SUM(B4:B7)"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+refill B3
+== a range, no rows
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull as=range
+set B9 "below"
+rows Pull "A=number,B=text" ""
+refill B3
+== a range, whole rows put in
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull as=range style=rows
+set B7 "below"
+set E5 "beside"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'}"
+refill B3
+== a range, cells written over
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull as=range style=clear
+set B7 "below"
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'},{3,'c'},{4,'d'}"
+refill B3
+== a range, new columns
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull as=range
+set D4 "beside"
+set H1 "=SUM(B4:C5)"
+rows Pull "A=number,N=number,B=text" "{1,5,'a'},{2,6,'b'}"
+refill B3
+== a range, a column gone by its name
+rows Pull "A=number,B=text,C=number" "{1,'a',10},{2,'b',20}"
+fill B3 Pull as=range keep-columns=1
+set E4 "beside"
+set H1 "=SUM(D4:D5)"
+rows Pull "A=number,C=number" "{1,10},{2,20}"
+refill B3
+== a range, formulas beside it
+rows Pull "A=number,B=number" "{1,10},{2,20}"
+fill B3 Pull as=range formulas=1
+set D4 "=B4*C4"
+set E4 "=D4+1"
+set G4 "=B4"
+rows Pull "A=number,B=number" "{1,10},{2,20},{3,30},{4,40}"
+refill B3
+== a range, formulas beside it, fewer rows
+rows Pull "A=number,B=number" "{1,10},{2,20},{3,30},{4,40}"
+fill B3 Pull as=range formulas=1
+set D4 "=B4*C4"
+set D5 "=B5*C5"
+set D6 "=B6*C6"
+set D7 "=B7*C7"
+rows Pull "A=number,B=number" "{1,10},{2,20}"
+refill B3
+== a range, formats that are not kept
+rows Pull "A=number,B=text" "{1,'a'},{2,'b'}"
+fill B3 Pull as=range keep-formats=0
+format B4 bold=1
+format C3 fill=#FFFF00
+refill B3
+== a pivot table
+rows Pull "A=text,B=number" "{'x',1},{'y',2},{'x',3}"
+fill A3 Pull as=pivot name=Report rows=A data=B
+rows Pull "A=text,B=number" "{'x',1},{'z',5},{'x',3},{'y',2}"
+refresh-all
+== a text file
+file data.txt "Name;Qty;Price;Date\nPens;3;1,50;31.12.2024\n""Ink; blue"";4;1.234,56;1.2.24\n\nChalk;(5);5%;12:30"
+text B3 data.txt tab=0 semicolon=1
+== a text file refreshed
+file data.txt "a;1\nb;2"
+text B3 data.txt tab=0 semicolon=1
+set B8 "below"
+file data.txt "a;1\nb;2\nc;3\nd;4"
+refill B3
+== a text file with money
+file data.txt "€ 5\n€5\n5 €\n5€\n5,50 €\n€ 5,50\n-€ 5\n-5 €\n€ -5\n€-5\n(5 €)\n(€ 5)\n$ 5\n$5\n5 $\n£5\n5 £\n5 EUR\nEUR 5\n1.000 €\n€ 1.000\n5%\n5 %\n1/2\n1 1/2\n1E3\n1e3\n(5)\n12:30\n31.12.2024\n31.12.\nDez 24\nWAHR\nTRUE\n1.000\n1,5-\n5-\n"
+text B3 data.txt
+== a text file with fewer columns
+file data.txt "a;1;x\nb;2;y"
+text B3 data.txt tab=0 semicolon=1
+set B8 "below"
+file data.txt "a;1\nb;2"
+refill B3
+== types of its columns
+file data.txt "code\tday\tother\tleft out\n007\t31.12.2024\t12/31/2024\tx\n1e5\t2024-12-31\t1.2.03\ty\n\tnever\t5\tz"
+text B3 data.txt types=text,dmy,mdy,skip
+== fixed widths, from the second line
+file data.txt "a report\nPens   3    31.12.24\nChalk  12   01.01.25"
+text B3 data.txt widths=7,5 first=2
+== signs of numbers, and separators that count as one
+file data.txt "1,234.5  2.5 'a b'\n -3   4  c"
+text B3 data.txt tab=0 space=1 joined=1 quote=' decimal=. thousands=,
+== another separator, no quotation marks
+file data.txt "a|""b""|c\n1|2|3"
+text B3 data.txt tab=0 other=| quote=none
+== a file of another set of characters
+file data.txt "Größe;Straße\n1;2" charset=65001
+text B3 data.txt tab=0 semicolon=1 set=65001
+== a file of the marks of its characters
+file data.txt "Größe\tΩ\n1\t2" charset=1200 mark=1
+text B3 data.txt
+== two files
+file data.txt "1\n"
+file more.txt "2\n"
+text B3 data.txt
+text B6 more.txt
+text B9 data.txt
+== the tables of a page
+file page.html "<h1>Title</h1><table><tr><th>Name</th><th>Qty</th></tr><tr><td>Pens</td><td>3</td></tr><tr><td>Ink</td><td>1.234,50</td></tr></table><p>between</p><table id=second><tr><td>31.12.2024</td><td>5%</td></tr></table>"
+web B3 page.html
+== one table of a page by its name
+file page.html "<table><tr><td>one</td></tr></table><table id=second><tr><td>two</td><td>1/2</td></tr></table>"
+web B3 page.html tables=second
+== one table of a page by its number, dates as text
+file page.html "<table><tr><td>one</td></tr></table><table><tr><td>two</td><td>31.12.2024</td></tr></table>"
+web B3 page.html tables=2 dates-as-text=1
+== a whole page
+file page.html "<h1>Title</h1><p>One<br>two</p><p>Three</p><ul><li>first<li>second</ul><ol start=3><li>third</ol>after<hr><table><tr><td>cell</td></tr></table><pre>a  b\nc	d</pre>"
+web B3 page.html tables=none
+== a whole page without formats
+file page.html "<h1>Title</h1><p>One <b>bold</b></p><table border=1><tr><td bgcolor=yellow>cell</td><td>2</td></tr></table>"
+web B3 page.html tables=none formats=none
+== cells joined on a page
+file page.html "<table border=1><caption>Above</caption><tr><td colspan=2>wide</td><td rowspan=2 valign=top>high</td></tr><tr><td>a</td><td>b</td></tr></table>"
+web B3 page.html
+== cells joined on a page, fonts only
+file page.html "<table border=1><tr><td colspan=2 bgcolor=yellow>wide</td><td rowspan=2>high</td></tr><tr><td><b>a</b></td><td><i>b</i> c</td></tr></table>"
+web B3 page.html formats=rtf
+== a page, joined wider
+file page.html "<table><tr><td colspan=2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html
+== a page, joined over three
+file page.html "<table><tr><td colspan=3>a much wider text over three columns of a table</td></tr><tr><td>a</td><td>longer text</td><td>b</td></tr></table>"
+web B3 page.html
+== a page, joined over three, uneven
+file page.html "<table><tr><td colspan=3>a much wider text over three columns of a table!</td></tr><tr><td>a</td><td>longer text</td><td>bcd</td></tr></table>"
+web B3 page.html
+== a page, joined narrower
+file page.html "<table><tr><td colspan=2>ab</td></tr><tr><td>longer</td><td>texts</td></tr></table>"
+web B3 page.html
+== a page, joined alone
+file page.html "<table><tr><td colspan=2>wide text of one row</td></tr></table>"
+web B3 page.html
+== a page, joined overlapping
+file page.html "<table><tr><td colspan=2>a wide text at left</td><td>x</td></tr><tr><td>y</td><td colspan=2>another wide text at right</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+== a page, joined down
+file page.html "<table><tr><td rowspan=2>a long text over two rows</td><td>x</td></tr><tr><td>y</td></tr></table>"
+web B3 page.html
+== a page, joined with two lines
+file page.html "<table><tr><td colspan=2>one<br>two</td></tr><tr><td>a</td><td>b</td></tr></table>"
+web B3 page.html
+== a page, joined down with three lines
+file page.html "<table><tr><td rowspan=2>a<br>b<br>c</td><td>x</td></tr><tr><td>y</td></tr></table>"
+web B3 page.html
+== a page, joined very long
+file page.html "<table><tr><td colspan=2>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td></tr><tr><td>a</td><td>b</td></tr></table>"
+web B3 page.html
+== a page, very long
+file page.html "<table><tr><td>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td><td>a</td></tr></table>"
+web B3 page.html
+== a page, very long, joined down
+file page.html "<table><tr><td rowspan=2>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td><td>a</td></tr><tr><td>b</td></tr></table>"
+web B3 page.html
+== a page, joined, large
+file page.html "<table><tr><td colspan=2><font size=6>large</font></td></tr><tr><td>a</td><td>b</td></tr></table>"
+web B3 page.html
+== a page, joined, a heading
+file page.html "<table><tr><th colspan=2>a heading over two columns</th></tr><tr><td>a</td><td>b</td></tr></table>"
+web B3 page.html
+== a page, joined, no wrap
+file page.html "<table><tr><td colspan=2 nowrap>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html
+== a page, joined, fonts only
+file page.html "<table><tr><td colspan=2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html formats=rtf
+== a page, joined, no formats
+file page.html "<table><tr><td colspan=2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html formats=none
+== a page, joined both ways
+file page.html "<table><tr><td colspan=2 rowspan=2>a much wider text over two columns</td><td>x</td></tr><tr><td>y</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+== a page, joined and refreshed
+file page.html "<table><tr><td colspan=2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html
+width B:C 20
+height 3:3 40
+refill B3
+== a page with money
+file page.html "<table><tr><td>€ 5</td></tr><tr><td>€5</td></tr><tr><td>5 €</td></tr><tr><td>5€</td></tr><tr><td>5,50 €</td></tr><tr><td>€ 5,50</td></tr><tr><td>-€ 5</td></tr><tr><td>-5 €</td></tr><tr><td>€ -5</td></tr><tr><td>€-5</td></tr><tr><td>(5 €)</td></tr><tr><td>(€ 5)</td></tr><tr><td>$ 5</td></tr><tr><td>$5</td></tr><tr><td>5 $</td></tr><tr><td>£5</td></tr><tr><td>5 £</td></tr><tr><td>5 EUR</td></tr><tr><td>EUR 5</td></tr><tr><td>1.000 €</td></tr><tr><td>€ 1.000</td></tr><tr><td>5%</td></tr><tr><td>5 %</td></tr><tr><td>1/2</td></tr><tr><td>1 1/2</td></tr><tr><td>1E3</td></tr><tr><td>1e3</td></tr><tr><td>(5)</td></tr><tr><td>12:30</td></tr><tr><td>31.12.2024</td></tr><tr><td>31.12.</td></tr><tr><td>Dez 24</td></tr><tr><td>WAHR</td></tr><tr><td>TRUE</td></tr><tr><td>1.000</td></tr><tr><td>1,5-</td></tr><tr><td>5-</td></tr></table>"
+web B3 page.html
+== a page, numbers of Excel
+file page.html "<html xmlns:x=urn:schemas-microsoft-com:office:excel><table><tr><td x:num=7>seven</td><td x:num>8</td><td x:str>9</td><td x:str=0012>12</td><td x:fmla==1+1>2</td></tr></table></html>"
+web B3 page.html
+== a page, numbers of Excel, no name of the space
+file page.html "<table><tr><td x:num=7>seven</td><td x:num>8</td><td x:str>9</td><td x:str=0012>12</td><td x:fmla==1+1>2</td></tr></table>"
+web B3 page.html
+== a page, numbers of Excel, spaces of others
+file page.html "<html xmlns:o=urn:schemas-microsoft-com:office:office xmlns=http://www.w3.org/TR/REC-html40><table><tr><td x:num=7>seven</td><td x:num>8</td><td x:str>9</td><td x:str=0012>12</td><td x:fmla==1+1>2</td></tr></table></html>"
+web B3 page.html
+== a page, beside a large one
+file page.html "<table><tr><td colspan=2>wide</td><td><font size=6>large</font></td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+== a page, smaller than needed
+file page.html "<table><tr><td colspan=2>wide</td><td>x</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+height 3:3 10
+refill B3
+== a page, two rows, two lines
+file page.html "<table><tr><td rowspan=2 colspan=2>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td><td>x</td></tr><tr><td>y</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+== a page, two rows, many lines
+file page.html "<table><tr><td rowspan=2 colspan=2>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td><td>x</td></tr><tr><td>y</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+== a page, three rows, many lines
+file page.html "<table><tr><td rowspan=3 colspan=2>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td><td>x</td></tr><tr><td>y</td></tr><tr><td>z</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+== a page, nothing joined, a height
+file page.html "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>"
+web B3 page.html
+height 3:3 40
+height 4:4 10
+refill B3
+== a page, nothing joined, a height, no fitting
+file page.html "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>"
+web B3 page.html fit=0
+height 3:3 40
+height 4:4 10
+refill B3
+== a page, joined, refreshed twice
+file page.html "<table><tr><td colspan=2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html
+refill B3
+refill B3
+== a page, joined, no fitting
+file page.html "<table><tr><td colspan=2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html fit=0
+== a page, joined over a wide column
+file page.html "<table><tr><td colspan=2>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td></tr><tr><td>a</td><td>some words of a text that is far longer than a column is wide </td></tr></table>"
+web B3 page.html
+== a page, joined over a wide column, a little longer
+file page.html "<table><tr><td colspan=2>some words of a text that is far longer than a column is wide  and more</td></tr><tr><td>a</td><td>some words of a text that is far longer than a column is wide </td></tr></table>"
+web B3 page.html
+== a page, joined over a column of 300
+file page.html "<table><tr><td colspan=2>some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide some words of a text that is far longer than a column is wide </td></tr><tr><td>a</td><td>some words of a text that is far longer than a col</td></tr></table>"
+web B3 page.html
+== a page, a number joined
+file page.html "<table><tr><td colspan=2>12345678901</td></tr><tr><td>a</td><td>b</td></tr></table>"
+web B3 page.html
+== a page, joined alone, longer
+file page.html "<table><tr><td colspan=2>wide text of one row, and some more words</td></tr></table>"
+web B3 page.html
+== a page, two tables
+file page.html "<table><tr><td colspan=2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table><table><tr><td>z</td><td>y</td><td>x</td></tr><tr><td>w</td><td colspan=2>another much wider text over two columns</td></tr></table>"
+web B3 page.html
+== a page, joined in the second row first
+file page.html "<table><tr><td>a</td><td colspan=2>another much wider text over two columns</td></tr><tr><td colspan=2>a much wider text over two columns</td><td>c</td></tr><tr><td>a</td><td>b</td><td>c</td></tr></table>"
+web B3 page.html
+== a page, joined, bold and centred
+file page.html "<table><tr><td colspan=2 align=center><b>a much wider text over two columns</b></td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html
+== a page, joined and indented
+file page.html "<table><tr><td colspan=2 style=padding-left:20px;mso-char-indent-count:2>a much wider text over two columns</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html
+== a page, joined and turned
+file page.html "<table><tr><td colspan=2 style=mso-rotate:90>turned text</td></tr><tr><td>a</td><td>longer text</td></tr></table>"
+web B3 page.html
+== a page, another letter for the space
+file page.html "<html xmlns:y=urn:schemas-microsoft-com:office:excel><table><tr><td y:num=7>seven</td><td y:num>8</td><td y:str>9</td><td y:str=0012>12</td></tr></table></html>"
+web B3 page.html
+== a page, the space named by the table
+file page.html "<table xmlns:x=urn:schemas-microsoft-com:office:excel><tr><td x:num=7>seven</td><td x:num>8</td><td x:str>9</td><td x:str=0012>12</td></tr></table>"
+web B3 page.html
+== a page, a formula of the page
+file page.html "<html xmlns:x=urn:schemas-microsoft-com:office:excel><table><tr><td x:num>8</td><td x:num x:fmla==B3*1000+0.5>8000.5</td></tr></table></html>"
+web B3 page.html
+== paragraphs in a cell
+file page.html "<table><tr><td>1</td><td><p>one</p><p>two</p></td><td>a<br>b<br>c</td></tr><tr><td>2</td><td>x</td><td>y</td></tr></table>"
+web B3 page.html
+== a table in a cell
+file page.html "<table><tr><td>before<table><tr><td>a</td><td>b</td></tr></table>behind</td><td>beside</td></tr></table>"
+web B3 page.html
+== styles of a page
+file page.html "<style>td{color:blue} .n{text-align:right;mso-number-format:'0\.00'} #t{background:silver}</style><table id=t><tr><td class=n>5</td><td style='font-weight:bold;border:1px solid red'>x</td><td x:num=7>seven</td></tr></table>"
+web B3 page.html
+== links and signs
+file page.html "<table><tr><td><a href='https://example.com/a?b=1&amp;c=2'>one</a></td><td>&euro;&nbsp;5</td><td>a &lt; b</td><td>&#8364;</td></tr></table>"
+web B3 page.html
+== a page refreshed
+file page.html "<table><tr><td>a</td><td>1</td></tr></table>"
+web B3 page.html
+set B7 "below"
+file page.html "<table><tr><td>a</td><td>1</td></tr><tr><td>b</td><td>2</td></tr></table>"
+refill B3

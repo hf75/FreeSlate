@@ -47,6 +47,9 @@ public sealed record TextToColumnsOptions
 
     /// <summary>Whether a minus sign behind a number makes it negative ("5-").</summary>
     public bool TrailingMinus { get; init; } = true;
+
+    /// <summary>Whether the texts are those of a file or a page, where the euro before a number has a format of its own.</summary>
+    internal bool Read { get; init; }
 }
 
 // What Excel does with lists in cells beside sorting and filtering them: rows alike taken out, texts split into columns,

@@ -62,6 +62,9 @@ public sealed class MashupEngine
         shared = null;
     }
 
+    /// <summary>Gives a name of the library a value for this run: what only its surroundings can answer (<c>Excel.CurrentWorkbook</c>).</summary>
+    internal void Define(string name, MValue value) => known[name] = value;
+
     /// <summary>The value of a query of the sections that were loaded.</summary>
     /// <param name="name">Its name as it is meant: "Changed Orders".</param>
     /// <exception cref="MException">The query has an error in place of a value.</exception>

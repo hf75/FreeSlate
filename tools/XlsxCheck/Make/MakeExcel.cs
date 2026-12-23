@@ -23,6 +23,8 @@ public static class MakeExcel
         var (asked, failed) = (0, 0);
         using var turn = new ExcelTurn();
         turn.WaitOne();
+        // Long scripts are asked in several runs, so that others have their turns between them.
+        var (most, left, begun) = (int.TryParse(Environment.GetEnvironmentVariable("MAKE_SECONDS"), out var seconds) ? seconds : int.MaxValue, 0, clock.Elapsed);
         ExcelSession? excel = null;
         try
         {
@@ -37,6 +39,11 @@ public static class MakeExcel
                     {
                         if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
                             continue;
+                        if ((clock.Elapsed - begun).TotalSeconds > most)
+                        {
+                            left++;
+                            continue;
+                        }
                         excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
                         version = "Excel " + excel.Version;
                         try
@@ -44,7 +51,8 @@ public static class MakeExcel
                             answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
                             asked++;
                         }
-                        catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
+                        // Out of memory is a number Excel gives as others (a text file of one character), not a state of this program.
+                        catch (Exception e) when (e is COMException or OutOfMemoryException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
                         {
                             failed++;
                             Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");
@@ -69,7 +77,7 @@ public static class MakeExcel
             turn.Release();
             try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
-        Console.WriteLine($"make: {asked} blocks asked, {failed} failed; {clock.Elapsed.TotalSeconds:F0} s");
+        Console.WriteLine($"make: {asked} blocks asked, {failed} failed{(left > 0 ? $", {left} left" : "")}; {clock.Elapsed.TotalSeconds:F0} s");
         return failed == 0 ? 0 : 1;
     }
 
@@ -85,6 +93,7 @@ public static class MakeExcel
         var results = new SortedDictionary<string, string>(StringComparer.Ordinal);
         using var turn = new ExcelTurn();
         turn.WaitOne();
+        var (most, begun) = (int.TryParse(Environment.GetEnvironmentVariable("MAKE_SECONDS"), out var seconds) ? seconds : int.MaxValue, clock.Elapsed);
         ExcelSession? excel = null;
         try
         {
@@ -93,6 +102,15 @@ public static class MakeExcel
                 foreach (var block in MakeBlock.Read(script))
                 {
                     var name = $"{Path.GetFileNameWithoutExtension(script)}/{block.Name}";
+                    if ((clock.Elapsed - begun).TotalSeconds > most)
+                    {
+                        // Others have their turns between the portions of a long run.
+                        excel?.Dispose();
+                        excel = null;
+                        turn.Release();
+                        turn.WaitOne();
+                        begun = clock.Elapsed;
+                    }
                     excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
                     try
                     {

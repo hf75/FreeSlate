@@ -53,6 +53,13 @@ public sealed class MashupSteps : SmallSteps
         Is("a function that calls itself", "let factorial = (n) => if n = 0 then 1 else n * @factorial(n - 1), g = [f = 2, h = f] in factorial(5)", formula.Text);
         Refused<InvalidOperationException>("a name a parameter has", () => formula.RenameStep("factorial", "n"));
         Is("nothing was changed by that", 2, formula.Steps.Count);
+        Is("names with blanks at their ends", "#\" a\", #\"a \", a.b, #\"a.\"", string.Join(", ", new[] { " a", "a ", "a.b", "a." }.Select(MashupNames.Text)));
+        formula = MashupFormula.Parse("let a = 1, b = a + 1, c = b * a, d = c in d");
+        formula.MoveStep("c", 1);
+        Is("a step moved", "let a = 1, c = a * a, b = c + 1, d = b in d", formula.Text);
+        formula.MoveStep("c", 2);
+        Is("and back, on the step before it", "let a = 1, b = a + 1, c = b * b, d = c in d", formula.Text);
+        Refused<InvalidOperationException>("a step before the one it uses", () => formula.MoveStep("c", 0));
         Is("names in types", "T, Number.From", string.Join(", ", MashupFormula.Parse("type table [a = T, b = nullable number] meta [c = Number.From]").OuterNames));
     }
 
