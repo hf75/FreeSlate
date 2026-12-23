@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using FreeSlate.Opc;
+using FreeSlate.Vba;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -33,7 +34,7 @@ static class XlsFile
     {
         try
         {
-            return CompoundStorage.Read(bytes).Storage("_VBA_PROJECT_CUR") is { } project && Vba.VbaProject.Find(project) != null ? project.As(CompoundStorage.RootName).ToArray() : null;
+            return CompoundStorage.Read(bytes).Storage("_VBA_PROJECT_CUR") is { } project && VbaProject.Find(project) != null ? project.As(CompoundStorage.RootName).ToArray() : null;
         }
         catch (InvalidDataException)
         {
