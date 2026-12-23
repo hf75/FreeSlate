@@ -32,7 +32,7 @@ public static partial class OdsCheck
         var results = new ConcurrentDictionary<string, Written>();
         if (excel)
         {
-            using var turn = new Mutex(false, @"Local\FreeSlate-XlsxCheck-Excel");
+            using var turn = new ExcelTurn();
             turn.WaitOne();
             ExcelSession? session = null;
             try
@@ -61,7 +61,7 @@ public static partial class OdsCheck
             finally
             {
                 session?.Dispose();
-                turn.ReleaseMutex();
+                turn.Release();
             }
         }
         else
