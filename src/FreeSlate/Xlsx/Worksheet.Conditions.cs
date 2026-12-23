@@ -177,10 +177,17 @@ public sealed partial class Worksheet
         if (newer)
             return AddExtended(where, id => Newer(made, id, look, rule.Text is ['=', .. var text] ? text : null), pivot);
         if (pivot)
-            RangeEditor.Insert(this, "conditionalFormatting", new XElement(main + "conditionalFormatting", new XAttribute("pivot", "1"), new XAttribute("sqref", where), made).ToString(SaveOptions.DisableFormatting));
+            PutPivot(made, where);
         else
             PutRule(made, where);
         return null;
+    }
+
+    /// <summary>Puts a rule for values of a pivot table into the sheet's markup: it stands by itself, and is marked so.</summary>
+    void PutPivot(XElement made, string where)
+    {
+        XNamespace main = MainNamespace;
+        RangeEditor.Insert(this, "conditionalFormatting", new XElement(main + "conditionalFormatting", new XAttribute("pivot", "1"), new XAttribute("sqref", where), made).ToString(SaveOptions.DisableFormatting));
     }
 
     /// <summary>

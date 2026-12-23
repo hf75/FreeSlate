@@ -19,6 +19,7 @@ public sealed class RuleSteps : SmallSteps
     public override void Run(string folder)
     {
         OneByOne();
+        OfTables();
         Copied();
         Styles();
         Kept();
@@ -32,6 +33,50 @@ public sealed class RuleSteps : SmallSteps
     static string Lists(Worksheet sheet) => string.Join(" | ", sheet.Validations.Select(v => $"{string.Join(' ', v.Ranges)} {v.Rule.First}"));
 
     static Workbook Again(Workbook book) => Workbook.Open(book.ToArray());
+
+    /// <summary>The rules of a pivot table one by one, taken back and done again: the table names them by their places in the order (p34 asks Excel).</summary>
+    void OfTables()
+    {
+        using var book = Workbook.Create("Data", "Report");
+        var (data, sheet) = (book.Sheets[0], book.Sheets[1]);
+        for (var r = 0; r < 7; r++)
+            (data[r, 0], data[r, 1]) = r == 0 ? ((CellValue)"Town", (CellValue)"Units") : ($"Town {r % 3}", r);
+        var table = sheet.AddPivotTable("A3", "Data!A1:B7");
+        table.AddRowField("Town");
+        table.AddDataField("Units");
+        string All() => Rules(sheet) + " / " + string.Join(" | ", sheet.PivotTables[0].Conditions.OrderBy(c => c.Priority).Select(c => $"{c.Priority} {c.Rule.First}"));
+        sheet.AddConditionalFormat("B4:B6", ConditionalRule.Cell(ComparisonOperator.GreaterThan, 1) with { Look = Red });
+        sheet.AddConditionalFormat("B4:B5", ConditionalRule.Formula("Data!$A$1<>B4") with { Look = Red });
+        sheet.AddConditionalFormat("D1:D3", ConditionalRule.Cell(ComparisonOperator.GreaterThan, 3) with { Look = Red });
+        const string Given = "1 B4:B6 1 | 2 B4:B5 Data!$A$1<>B4 | 3 D1:D3 3 / 1 1 | 2 Data!$A$1<>B4";
+        Is("two rules of a pivot table and one of the sheet", Given, All());
+        List<string> states = [Given];
+        void Step(string what, string wanted, Action step)
+        {
+            book.History.Begin(what);
+            step();
+            Is(what, wanted, All());
+            states.Add(All());
+        }
+        ConditionalFormat At(int priority) => sheet.ConditionalRules.First(r => r.Priority == priority);
+        book.History.Clear();
+        Step("a table's rule behind the others", "2 B4:B5 Data!$A$1<>B4 | 3 D1:D3 3 | 4 B4:B6 1 / 2 Data!$A$1<>B4 | 4 1", () => sheet.MoveConditionalFormat(At(1), 9));
+        Step("one of the extensions to another value", "2 B6 Data!$A$1<>B6 | 3 D1:D3 3 | 4 B4:B6 1 / 2 Data!$A$1<>B6 | 4 1", () => sheet.SetConditionalRanges(At(2), "B6"));
+        Step("another rule in its place", "2 B6 7 | 3 D1:D3 3 | 4 B4:B6 1 / 2 7 | 4 1", () => sheet.ReplaceConditionalFormat(At(2), ConditionalRule.Cell(ComparisonOperator.LessThan, 7) with { Look = Red }));
+        Step("one gone", "2 B6 7 | 3 D1:D3 3 / 2 7", () => sheet.RemoveConditionalFormat(At(4)));
+        Refused<InvalidOperationException>("a table's rule beside the table", () => sheet.SetConditionalRanges(At(2), "D1:D3"));
+        Refused<InvalidOperationException>("a rule of the sheet for values of the table", () => sheet.SetConditionalRanges(At(3), "B4:B5"));
+        Is("nothing changed by what was refused", states[^1], All());
+        using (var read = Again(book))
+            Is("a table's rules written and read again", Rules(sheet), Rules(read.Sheets[1]));
+        for (var i = states.Count - 2; i >= 0; i--)
+        {
+            book.History.Undo();
+            Is($"taken back to {i}", states[i], All());
+        }
+        while (book.History.Redo()) { }
+        Is("done again", states[^1], All());
+    }
 
     void OneByOne()
     {
