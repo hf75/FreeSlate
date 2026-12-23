@@ -42,17 +42,11 @@ public static class CsvTruth
         }
         var temp = Path.Combine(Path.GetTempPath(), "FreeSlate-csv-" + Environment.ProcessId);
         Directory.CreateDirectory(temp);
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try
+        using var turn = new ExcelTurn();
+        if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
         {
-            if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
-            {
-                Console.Error.WriteLine("csvtruth: another run has held Excel for 20 minutes; try again.");
-                return 1;
-            }
-        }
-        catch (AbandonedMutexException)
-        {
+            Console.Error.WriteLine("csvtruth: another run has held Excel for 20 minutes; try again.");
+            return 1;
         }
         try
         {
@@ -103,7 +97,7 @@ public static class CsvTruth
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
             try { Directory.Delete(temp, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         return 0;

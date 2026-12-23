@@ -62,18 +62,12 @@ public static partial class Oracle
             Console.WriteLine($"oracle: {there} files answered before, nothing to ask");
             return 0;
         }
-        // One Excel at a time: sessions of several working trees ask in turn.
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try
+        // Runs of several working trees ask in turn.
+        using var turn = new ExcelTurn();
+        if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
         {
-            if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
-            {
-                Console.Error.WriteLine("oracle: another run has held Excel for 20 minutes; try again.");
-                return 1;
-            }
-        }
-        catch (AbandonedMutexException)
-        {
+            Console.Error.WriteLine("oracle: another run has held Excel for 20 minutes; try again.");
+            return 1;
         }
         var failed = 0;
         try
@@ -118,7 +112,7 @@ public static partial class Oracle
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
         }
         if (files.Count > 0)
             Console.WriteLine($"oracle: {work.Count(w => w.File != null) - failed} files answered, {there} answered before, {failed} failed");

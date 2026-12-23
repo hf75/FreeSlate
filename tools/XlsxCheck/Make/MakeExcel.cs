@@ -21,8 +21,8 @@ public static class MakeExcel
         Directory.CreateDirectory(folder);
         var clock = Stopwatch.StartNew();
         var (asked, failed) = (0, 0);
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try { turn.WaitOne(); } catch (AbandonedMutexException) { }
+        using var turn = new ExcelTurn();
+        turn.WaitOne();
         ExcelSession? excel = null;
         try
         {
@@ -59,7 +59,7 @@ public static class MakeExcel
         finally
         {
             excel?.Dispose();
-            turn.ReleaseMutex();
+            turn.Release();
             try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         Console.WriteLine($"make: {asked} blocks asked, {failed} failed; {clock.Elapsed.TotalSeconds:F0} s");
@@ -76,8 +76,8 @@ public static class MakeExcel
         Directory.CreateDirectory(folder);
         var clock = Stopwatch.StartNew();
         var results = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try { turn.WaitOne(); } catch (AbandonedMutexException) { }
+        using var turn = new ExcelTurn();
+        turn.WaitOne();
         ExcelSession? excel = null;
         try
         {
@@ -109,7 +109,7 @@ public static class MakeExcel
         finally
         {
             excel?.Dispose();
-            turn.ReleaseMutex();
+            turn.Release();
             try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         Console.WriteLine($"reopened: {results.Values.Count(r => r == "ok")} the same after Excel saved them, {results.Values.Count(r => r != "ok")} otherwise; {clock.Elapsed.TotalSeconds:F0} s");
