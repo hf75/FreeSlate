@@ -111,9 +111,20 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// A bar, a box or a cell: on paper with its edges where they are (measured: to the printer's 600 dots an inch), in a window
-    /// on whole pixels as the bars of the other charts, which is not measured.
+    /// on whole pixels, a bar on those that lie in it whole, so that a line of the ground shows between the columns of a
+    /// histogram (measured at 100 % with a waterfall, a funnel and a histogram; boxes and cells are not measured there).
     /// </summary>
-    string ExcelBar(Box box, Fill fill, Outline? outline) => Rect(box, fill, outline, snap: slide.Presentation.Screen != 0);
+    string ExcelBar(Box box, Fill fill, Outline? outline, bool cell = false) =>
+        Rect(slide.Presentation.Screen == 0 || cell ? box : InnerPixels(box), fill, outline, snap: slide.Presentation.Screen != 0);
+
+    /// <summary>The pixels of the window that lie in a box whole, one at least.</summary>
+    Box InnerPixels(Box box)
+    {
+        double First(double at, double origin) => (Math.Ceiling((origin + at * PxPerPt) * Dots - 1e-6) / Dots - origin) / PxPerPt;
+        double Last(double at, double origin) => (Math.Floor((origin + at * PxPerPt) * Dots + 1e-6) / Dots - origin) / PxPerPt;
+        var (x, y, pixel) = (First(box.X, originX), First(box.Y, originY), 1 / (Dots * PxPerPt));
+        return new Box(x, y, Math.Max(pixel, Last(box.Right, originX) - x), Math.Max(pixel, Last(box.Bottom, originY) - y));
+    }
 
     /// <summary>
     /// A column of a histogram. On paper its sides stand on whole pixels of 1/96 inch, counted from 3/8 pt before the chart's
@@ -699,7 +710,7 @@ public sealed partial class ChartRenderer
         var svg = new StringBuilder();
         var dressed = new StringBuilder();
         var names = new StringBuilder();
-        void Cell(HierarchyNode node, Box box, Fill fill) => (parts.Dressed(node) ? dressed : svg).Append(ExcelBar(box, fill, parts.Border(node)));
+        void Cell(HierarchyNode node, Box box, Fill fill) => (parts.Dressed(node) ? dressed : svg).Append(ExcelBar(box, fill, parts.Border(node), cell: true));
         void Lay(HierarchyNode node, Box box)
         {
             if (node.Children.Count == 0)

@@ -1342,7 +1342,7 @@ public sealed partial class ChartRenderer
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.HighWhisker), center + capHalf, value.Map(box.HighWhisker)));
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.LowWhisker), center + capHalf, value.Map(box.LowWhisker)));
                     var middle = new Box(left, Math.Min(y1, y3), boxWidth, Math.Abs(y3 - y1));
-                    svg.Append(Excel ? ExcelBar(middle, fill, line) : Rect(middle, fill, line, snap: true));
+                    svg.Append(Excel ? ExcelBar(middle, fill, line, cell: true) : Rect(middle, fill, line, snap: true));
                     svg.Append(GridLine(line, left, value.Map(box.Median), left + boxWidth, value.Map(box.Median)));
                     means.Add((center, value.Map(box.Mean)));
                     if (Shown("meanMarker", true))
