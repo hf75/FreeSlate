@@ -67,7 +67,8 @@ areas:
         description: >-
           The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the
           content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm,
-          .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats and not part of this catalog.
+          .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats, whose records are not part of this catalog
+          (see `package.xls`).
         priority: P0
         difficulty: 2
         status: done
@@ -75,6 +76,37 @@ areas:
           Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save).
           Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files;
           .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+
+      - id: package.xls
+        title: Workbooks from before Excel 2007 (.xls)
+        description: >-
+          The binary files of Excel 2 to 2003, opened like any other workbook: BIFF8 (Excel 97 to 2003), BIFF5 (Excel
+          5.0 and 95), and the single sheets and workbooks of Excel 2, 3 and 4 (BIFF2 to BIFF4), which are streams of
+          records without a compound file around them.
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          One reader for all versions (Xls/XlsReader, FormulaDecoder), which makes the parts of a package of them
+          (XlsxParts): cells, formulas with shared, array and table formulas, names and references to other sheets
+          and files, formats, the palette, sizes, views, page setup, code pages, protection and files encrypted with
+          XOR or RC4, filters, validations, conditional formats, links, macro sheets; drawings of Office Art and the
+          objects of Excel 5.0, notes, form controls, embedded objects and pictures (Xls/Drawings), charts and chart
+          sheets (Xls/Charts). `WorkbookFormat.OlderExcel` tells a file older than Excel 97; those are read, not
+          written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the
+          engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
+          and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, ActiveX controls
+          (kept as pictures), dialog sheets of Excel 5.0.
+        office: >-
+          Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
+          of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
+          839 are alike in every respect the check knows, 2,876,634 of 2,887,503 cells; of 291 workbooks Excel saved
+          for Excel 5.0 and 95 273 files and 110,300 of 110,317 cells. Drawings and charts, whose markup is compared
+          piece by piece: 708 of 879 anchors, 242 of 252 controls, 33 of 40 embedded objects and 74 of 138 charts
+          alike. Today's Excel opens no file of Excel 2, 3 and 4 (its file block, left as it is) but still hands out
+          sheets in these formats to programs that link to them: of 453 such sheets each 436 (Excel 4), 438 (Excel 3)
+          and of 459 443 (Excel 2) read alike. Workbooks of Excel 4 were made after the documentation, no file of
+          one was at hand.
 
       - id: package.mce
         title: Markup compatibility and extension lists

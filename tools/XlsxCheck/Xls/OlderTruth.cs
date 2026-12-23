@@ -122,8 +122,12 @@ public static class OlderTruth
                                 foreach (dynamic sheet in ((dynamic)book).Worksheets)
                                 {
                                     var (name, count) = ((string)sheet.Name, (int)sheet.Shapes.Count);
-                                    if (shapes.TryGetValue(name, out var held) && held != count)
-                                        problem += $" {name}: {count} shapes of {held}";
+                                    if (!shapes.TryGetValue(name, out var held) || held == count)
+                                        continue;
+                                    problem += $" {name}: {count} shapes of {held}";
+                                    // Excel sometimes counts more than it has.
+                                    foreach (dynamic shape in sheet.Shapes)
+                                        problem += $", {shape.Name}";
                                 }
                             });
                             if (problem.Length == 0)

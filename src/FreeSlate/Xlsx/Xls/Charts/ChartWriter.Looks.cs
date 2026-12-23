@@ -24,10 +24,16 @@ sealed partial class XlsxParts
             foreach (var record in node.All(ChartNode.ShapePropsStream))
             {
                 if (record.U16(12) == part)
-                    return Stale(node, part, record) ? null : Markup(record.Data, 20);
+                    return Stale(node, part, record) || Markup(record.Data, 20) is not { } markup || NamesPart(markup) ? null : markup;
             }
             return null;
         }
+
+        /// <summary>
+        /// Whether some markup names a picture by its relationship, which the stream does not have: the picture itself stands in
+        /// the older records (GelFrame), from which the look comes then, without the picture.
+        /// </summary>
+        static bool NamesPart(XElement markup) => markup.DescendantsAndSelf().Attributes().Any(a => a.Name.NamespaceName == OfficeRelationships);
 
         /// <summary>Whether the older records beside some markup say something else by now, and count. Fills of Office Art are not compared: their sums go over all they say.</summary>
         static bool Stale(ChartNode node, int part, ChartNode stream)

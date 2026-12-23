@@ -19,7 +19,7 @@ public sealed class OlderSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new[] { Oldest, Third, Fourth, () => FourthWorkbook(folder), () => Fifth(folder), Obfuscated, Damaged })
+        foreach (var steps in new[] { Oldest, Third, Fourth, () => FourthWorkbook(folder), () => Fifth(folder), () => Module(folder), Obfuscated, Damaged })
         {
             try
             {
@@ -285,6 +285,39 @@ public sealed class OlderSteps : SmallSteps
             .Add(0x023E, W(0x00B6, 0, 0, 0, 0)).Add(0x000A).ToArray();
         var length = Globals(0, 0).Length;
         return Globals(length, length + main.Length).Add(main).Add(data).ToArray();
+    }
+
+    /// <summary>
+    /// The records of a workbook whose second of three sheets is a module: later versions keep programs elsewhere and show
+    /// no such sheet, but the numbers of the sheets in formulas, names and windows count it.
+    /// </summary>
+    static byte[] WorkbookWithModule()
+    {
+        static Records Globals(int first, int second, int third)
+        {
+            byte[] cell = [0x3A, .. W(-1), .. Zeros(8), .. W(2, 2, 0), 1];
+            var records = Begin(0x05).Add(0x0042, W(1252)).Add(0x003D, W(0, 0, 9000, 6000, 0x38, 2, 1, 1, 600));
+            for (var i = 0; i < 4; i++)
+                records.Add(0x0031, W(200, 0, 0x7FFF, 400, 0), B(0, 0, 0, 0), T("Arial"));
+            return records.Add(0x00E0, W(0, 0, 0xFFF5, 0x0020, 0x20C0, 0, 0, 0)).Add(0x00E0, W(0, 0, 0x0001, 0x0020, 0x20C0, 0, 0, 0)).Add(0x0293, W(0x8000), B(0, 0xFF))
+                .Add(0x0085, I(first), W(0), T("Main")).Add(0x0085, I(second), B(0, 6), T("Module1")).Add(0x0085, I(third), W(0), T("Data"))
+                .Add(0x0018, W(0), B(0, 6), W(cell.Length, 3, 3), Zeros(4), "Weight"u8.ToArray(), cell).Add(0x000A);
+        }
+        byte[] other = [0x5A, .. W(-1), .. Zeros(8), .. W(2, 2, 0), 1];
+        var main = Begin(0x10).Add(0x0006, W(0, 0, 1), D(7), W(0), I(0), W(other.Length), other).Add(0x023E, W(0x00B6, 0, 0, 0, 0)).Add(0x000A).ToArray();
+        var module = Begin(0x06).Add(0x000A).ToArray();
+        var data = Begin(0x10).Add(0x0203, W(0, 1, 1), D(7)).Add(0x023E, W(0x06B6, 0, 0, 0, 0)).Add(0x000A).ToArray();
+        var length = Globals(0, 0, 0).Length;
+        return Globals(length, length + main.Length, length + main.Length + module.Length).Add(main).Add(module).Add(data).ToArray();
+    }
+
+    void Module(string folder)
+    {
+        var path = Path.Combine(folder, "module.xls");
+        File.WriteAllBytes(path, CompoundFileWriter.Write(("Book", WorkbookWithModule())));
+        using var book = Workbook.Open(path);
+        Is("Excel 5.0: a module is no sheet", ("Main, Data", "Data", "7 =Data!$B$1", "=Data!$B$1 on Data"),
+            (string.Join(", ", book.Sheets.Select(s => s.Name)), book.ActiveSheet.Name, Cells(book.Sheets[0], "A1"), string.Join(", ", book.Names.Select(n => n.Formula + " on " + n.Sheet?.Name))));
     }
 
     void Fifth(string folder)

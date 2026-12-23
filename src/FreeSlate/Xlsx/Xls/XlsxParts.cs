@@ -34,6 +34,13 @@ sealed partial class XlsxParts
     /// <summary>The number of each external workbook (SUPBOOK) among the package's external links, from one.</summary>
     readonly Dictionary<int, int> externalNumbers = [];
 
+    /// <summary>
+    /// The place of each sheet among the tabs of the workbook written, -1 for the modules of Excel 5.0 and 95: these kept
+    /// their programs on sheets of their own, which count among the numbers of sheets and which later versions do not show
+    /// (after the documentation: no file with modules was at hand to measure).
+    /// </summary>
+    readonly int[] tabs;
+
     XlsxParts(XlsBook book, ZipArchive zip)
     {
         this.book = book;
@@ -49,7 +56,14 @@ sealed partial class XlsxParts
                 externalNumbers[i] = ++number;
         }
         decoder = new FormulaDecoder(book, i => externalNumbers.TryGetValue(i, out var n) ? n : 0);
+
+        tabs = new int[book.Sheets.Count];
+        var modules = book.Sheets.All(s => s.Type == ModuleType);
+        for (var (i, tab) = (0, 0); i < tabs.Length; i++)
+            tabs[i] = modules || book.Sheets[i].Type != ModuleType ? tab++ : -1;
     }
+
+    const int ModuleType = 6;
 
     /// <summary>The number of the sheet a window shows: the one the file names, or the next one that is not hidden (measured).</summary>
     int Active(XlsWindow window)
@@ -57,10 +71,11 @@ sealed partial class XlsxParts
         var active = window.ActiveSheet >= 0 && window.ActiveSheet < book.Sheets.Count ? window.ActiveSheet : 0;
         for (var i = 0; i < book.Sheets.Count; i++)
         {
-            if (book.Sheets[(active + i) % book.Sheets.Count].State == 0)
-                return (active + i) % book.Sheets.Count;
+            var next = (active + i) % book.Sheets.Count;
+            if (book.Sheets[next].State == 0 && tabs[next] >= 0)
+                return next;
         }
-        return active;
+        return tabs.Length > 0 && tabs[active] < 0 ? Array.FindIndex(tabs, t => t >= 0) : active;
     }
 
     static bool IsDde(XlsSupBook supBook) => supBook.Sheets.Count == 0 && supBook.Names.Count > 0 && supBook.Names.All(n => n.IsDde || n.IsOle);
@@ -108,7 +123,7 @@ sealed partial class XlsxParts
         var sheetIds = new List<string>();
         var number = 0;
         for (var i = 0; i < book.Sheets.Count; i++)
-            sheetIds.Add(Sheet(book.Sheets[i], i, ref number));
+            sheetIds.Add(tabs[i] < 0 ? "" : Sheet(book.Sheets[i], i, ref number));
 
         var externalIds = new List<string>();
         foreach (var (supBook, external) in externalNumbers.OrderBy(e => e.Value))
@@ -217,10 +232,11 @@ sealed partial class XlsxParts
                 markup.Append(" autoFilterDateGrouping=\"0\"");
             if (window.TabRatio != 600)
                 markup.Append(" tabRatio=\"").Append(window.TabRatio).Append('"');
-            if (window.FirstSheet > 0 && window.FirstSheet < book.Sheets.Count)
-                markup.Append(" firstSheet=\"").Append(window.FirstSheet).Append('"');
-            if (Active(window) is > 0 and var active)
-                markup.Append(" activeTab=\"").Append(active).Append('"');
+            if (window.FirstSheet > 0 && window.FirstSheet < book.Sheets.Count && Array.FindIndex(tabs, window.FirstSheet, t => t >= 0) is > 0 and var leftmost
+                && tabs[leftmost] > 0)
+                markup.Append(" firstSheet=\"").Append(tabs[leftmost]).Append('"');
+            if (Active(window) is > 0 and var active && tabs[active] > 0)
+                markup.Append(" activeTab=\"").Append(tabs[active]).Append('"');
             markup.Append("/>");
         }
         markup.Append("</bookViews>");
@@ -229,7 +245,9 @@ sealed partial class XlsxParts
         for (var i = 0; i < book.Sheets.Count; i++)
         {
             var sheet = book.Sheets[i];
-            markup.Append("<sheet name=\"").Append(XmlOut.Escape(sheet.Name, attribute: true)).Append("\" sheetId=\"").Append(i + 1).Append('"');
+            if (tabs[i] < 0)
+                continue;
+            markup.Append("<sheet name=\"").Append(XmlOut.Escape(sheet.Name, attribute: true)).Append("\" sheetId=\"").Append(tabs[i] + 1).Append('"');
             if (sheet.State == 1)
                 markup.Append(" state=\"hidden\"");
             else if (sheet.State == 2)
@@ -258,6 +276,8 @@ sealed partial class XlsxParts
             if (name.Dropped)
                 continue;
             var sheet = name.Sheet > 0 && name.Sheet <= book.Sheets.Count ? name.Sheet - 1 : -1;
+            if (sheet >= 0 && tabs[sheet] < 0)
+                continue;
             // A formula that cannot be read (one that names no entry of the list of sheets) is #N/A; one that calls a
             // function of macro sheets goes with the name where the workbook has none (measured).
             var formula = decoder.Text(name.Formula, FormulaPlace.Name, Math.Max(sheet, 0), 0, 0) ?? "#N/A";
@@ -267,7 +287,7 @@ sealed partial class XlsxParts
             if (name.Comment is { Length: > 0 })
                 item.Append(" comment=\"").Append(XmlOut.Escape(name.Comment, attribute: true)).Append('"');
             if (sheet >= 0)
-                item.Append(" localSheetId=\"").Append(sheet).Append('"');
+                item.Append(" localSheetId=\"").Append(tabs[sheet]).Append('"');
             if (name.Hidden)
                 item.Append(" hidden=\"1\"");
             if (name.Macro)
