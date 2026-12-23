@@ -93,10 +93,4 @@ sealed partial class FormulaParser
         first.Space = space + first.Space;
         return new FunctionNode("NOT", [operand], "");
     }
-
-    /// <summary>
-    /// Whether two points at a place join the cell before them to one behind (A1..A3), as Excel takes them from every user;
-    /// what goes on behind the second cell is a name (A1..A2..B3).
-    /// </summary>
-    bool Points(int position) => syntax.Culture != null && position + 1 < text.Length && text[position] == '.' && text[position + 1] == '.' && CellAt(position + 2, out _, out _, out _, out _, points: false) >= 0;
 }

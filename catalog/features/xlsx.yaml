@@ -244,15 +244,22 @@ areas:
         status: done
         strategy: >-
           The date system and the compatibility version are read and calculated with, and so is iterative calculation
-          (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice: Calculate for everything,
-          Recalculate for what waits, Worksheet.Calculate for a sheet with its data tables or a range, MarkForCalculation
-          to let cells wait. CalculationMode, CalculatesBeforeSaving, CalculatesOnOpening, CalculatesEverything and
-          CalculationVersion read and set what the file says, and NeedsCalculation tells whether something waits
-          (Workbook.Modes.cs, Calculator.Parts.cs). Data tables are followed as formulas are: they are calculated where a
-          change reaches what they read. PrecisionAsDisplayed calculates with the numbers the cells show (ShownPrecision,
-          Workbook.Displayed.cs). Questions in make/24-calculation, steps in CalcSteps. Not done: whether a new or renamed
-          sheet lets formulas wait is not told apart (Excel says no in manual mode, NeedsCalculation yes).
+          (Iterate, MaxIterations, MaxChange). The reference style (refMode) is Workbook.ReferenceStyle: with R1C1,
+          formulas are shown and typed with cells named by numbers (FormulaLocal, Enter, Draft, names, conditions,
+          validations), and the headings of columns are numbers in windows and on pages. When to calculate is the
+          application's choice: Calculate for everything, Recalculate for what waits, Worksheet.Calculate for a sheet with
+          its data tables or a range, MarkForCalculation to let cells wait. CalculationMode, CalculatesBeforeSaving,
+          CalculatesOnOpening, CalculatesEverything and CalculationVersion read and set what the file says, and
+          NeedsCalculation tells whether something waits (Workbook.Modes.cs, Calculator.Parts.cs). Data tables are
+          followed as formulas are: they are calculated where a change reaches what they read. PrecisionAsDisplayed
+          calculates with the numbers the cells show (ShownPrecision, Workbook.Displayed.cs). Questions in
+          make/24-calculation, steps in CalcSteps. Not done: whether a new or renamed sheet lets formulas wait is not told
+          apart (Excel says no in manual mode, NeedsCalculation yes).
         office: >-
+          In a workbook with the reference style R1C1 the edit line, names and validations show cells by numbers;
+          Range.Formula and FormulaLocal answer in A1 all the same. FORMULATEXT, CELL("address") and INFO("origin")
+          follow the style, ADDRESS and INDIRECT read and write A1 as long as they are not told otherwise. Excel takes
+          the style of the first workbook it opens for all that follow.
           Excel writes calcId 191029 and calculates every workbook anew on opening, whatever its file says, unless it is
           one calculated by hand. Precision as displayed rounds with the decimals of the section for the number's sign,
           halves away from zero, two more for each percent sign, three fewer for a comma of thousands; fractions become
@@ -647,9 +654,26 @@ areas:
         elements: [x:ignoredErrors, x:ignoredError, x14:ignoredErrors, x14:ignoredError]
         priority: P3
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
-          Kept, the ranges following edits; the marks of the error checks themselves are not drawn yet.
+          Worksheet.ErrorChecks tells which of Excel's ten checks a cell fails, ErrorMarks which of them its green
+          corner stands for, NextError the next such cell; Workbook.ErrorChecks and BackgroundChecking are the
+          program's options, with Excel's defaults. IgnoreErrors writes the element, whose ranges follow edits and
+          lose cells that get another content. The rules are in Checking/CellChecks.cs, held against Range.Errors on
+          753 small sheets with 5,480 failed checks (`XlsxCheck errorchecks`: all as Excel but for six answers named
+          there), what ignoring does to the file in 54 blocks of `XlsxCheck made`. Only cells that are asked about are
+          looked at. The order in which NextError goes, row by row, is not measured: Excel's command is a dialog.
+        office: >-
+          Marked is a formula in error unless it calls NA() and gives #N/A; a text that is a date with a year of two
+          digits; a text that reads as a number; a formula whose cells named by numbers differ from both direct
+          neighbours in a row or a column, which are alike; a range in one column or row with a typed number directly
+          beyond a relative end that no other reference of the formula goes on to; a formula in an unlocked cell; one
+          that names an empty cell (off by default); in tables a value the validation refuses, headers included and
+          totals not, and a cell unlike its column's formula; a formula that is nothing but one cell and shows its
+          date or time in no such format, or a number as a date. Typing anything into a cell ends what is ignored for
+          it, another format does not; rows put into an ignored range split it. Two checks ignored for exactly the
+          same cells are lost: Excel 16 writes no element then (the engine writes both). A protected sheet shows no
+          corners.
 
       - id: sheet.customProperties
         title: Custom sheet properties
@@ -1166,7 +1190,9 @@ areas:
         status: done
         strategy: >-
           DataValidation and SetValidation for all kinds of rules, also for several ranges at once; Worksheet.Accepts
-          tells whether a value is allowed.
+          tells whether a value is allowed, as measured by Validation.Value: with blanks ignored every value passes
+          where the formula takes an empty cell as a value or names one, TRUE and FALSE lie above all numbers and
+          texts, a text is no number even where it reads as one.
 
       - id: validation.lists
         title: Drop-down lists
@@ -3333,15 +3359,32 @@ areas:
           constants, error literals and the prefixes newer functions carry in files.
         priority: P0
         difficulty: 4
-        status: partial
+        status: done
         strategy: >-
           Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as
           files store them and as Excel shows them in the user's language (German names and separators measured from
           Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`:
-          160,401 shown and 89,389 typed formulas as Excel's). R1C1 notation is read by INDIRECT only.
+          168,845 shown and 93,693 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
+          Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a
+          second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal,
+          names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and
+          styles; held against Excel on 8,664 questions, 5,000 of them formulas of all other questions put into R1C1
+          in both languages and back (`XlsxCheck r1c1`: 72 known to differ, named with their reasons in
+          questions/r1c1/known.tsv).
         office: >-
           Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+
-          -`, `&`, comparisons; all left-associative, the power too.
+          -`, `&`, comparisons; all left-associative, the power too. What is typed is read in A1 first; what that
+          refuses is read whole with cells named by numbers, in the letters and brackets of the language; so is a formula
+          whose LET or LAMBDA gives a name that is a cell's (`=LET(x1,1,x1+A1)`, where A1 is a name then). A distance
+          that leaves the sheet goes around its edge (RC[-4] in column D is RC[16380]). Whole rows and columns come of
+          corners only where both have a dollar sign or none (R1C1:R1048576C1 is C1, $A1:XFD$1 stays). R1, C, RC2 and
+          in German Z1S1 are refused as names in both styles; R0C0, R1048577 and RCx are names, and a formula in R1C1
+          may hold the name A1, shown as 'A1' in the other style. In files such names carry the prefix _xlnm. A sheet
+          whose name begins with a digit is typed without quotes too (`=2024!A1`, `=1.5!A1`, `=SUM(2024:2025!A1)`), but
+          not right behind a sign (`=-2024!A1`); so is one named as rows and columns are in the user's letters, but not
+          in English ones where the language has others (German takes `=Z1!A1`, refuses `=R1!A1`), nor as a logical
+          value of the language. Shown, a sheet stands between quotes where its name reads as something else in that
+          language and style ('Z'!A1 in German, Z!A1 in English; 'A1'!A1, by numbers A1!R1C1).
 
       - id: engine.references
         title: References
@@ -3367,9 +3410,28 @@ areas:
         status: done
         strategy: >-
           Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value of
-          a range, an array formula all of them. `XlsxCheck functions` holds 91,384 questions about functions,
+          a range, an array formula all of them. `XlsxCheck functions` holds 92,730 questions about functions,
           operators and conversions against Excel's answers and `XlsxCheck calc` the 148,226 formulas of the corpus;
           the few that differ are listed there.
+
+      - id: engine.evaluateSteps
+        title: Working a formula out step by step
+        description: >-
+          Showing how a formula comes to its result, one operation at a time, with the part that is next marked and its
+          value put in its place, and stepping into the cell a reference names (Excel's "Evaluate Formula").
+        priority: P2
+        difficulty: 3
+        status: done
+        strategy: >-
+          Worksheet.EvaluateSteps gives a FormulaEvaluation: the text as it stands, the place of the part that is
+          next, Evaluate with its value, StepIn with the cell it names. The steps are learned from one real run of the
+          evaluator (branches not taken are never steps, ranges stay references inside functions, arrays are shown as
+          constants, an empty cell as 0, cells of another workbook with its path and closed to StepIn). `XlsxCheck
+          steps` works out the 11,437 formulas of a choice of the corpus in 25,218 steps: the last one is the cell's
+          value, and 9,769 texts between, calculated as formulas, give the same.
+        office: >-
+          Excel offers this only in a dialog, which no program can ask: the order and the look of the steps follow its
+          help and the order of evaluation, not a measurement.
 
       - id: engine.dependencies
         title: Dependency tracking and recalculation
@@ -3655,8 +3717,14 @@ areas:
         strategy: >-
           SheetWindow draws any window of a sheet as a scene (SVG, Skia) and tells what lies under a point, measured
           in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and
-          filter buttons, formulas instead of values. Right-to-left sheets, the page views and the marks of error
-          checks are still to do.
+          filter buttons, formulas instead of values, the green corners of error checks. Right-to-left sheets and the
+          page views are still to do.
+        office: >-
+          The green corner of a failed check is 6 pixels large and as many as the zoom makes of them, in a narrow
+          column two less than it is wide; it lies over fills and the corner of a note, under texts and borders. In a
+          row above a line of medium width or more the texts at the bottom and the row's number stand a pixel higher
+          (as many as the zoom makes of it), texts of more lines two; the number stands on the baseline of the row's
+          texts, turned ones not counted.
 
       - id: engine.pagination
         title: Print pagination
@@ -3767,8 +3835,13 @@ areas:
           A German Excel takes no `=Z` and no name Z, S, R, C, ZS or Z1S1 for a workbook's cells. A workbook that has
           such a name shows it between apostrophes (`='z'*2`, `Data!'z'`, `'z'(1)`), and so what goes on behind a
           number (`'z2x'`, `'zs1x'`, `'z1s99999'`), but not ZA, Z0, Z1048577 or S99999X, which name no row and no
-          column. LET and LAMBDA may give any of them as they are (`=LET(z;1;z+1)`), but not R1, C1 or RC1, in any
-          language, nor a logical value of the language (measured: questions/languages/10).
+          column. It does not take these back as it shows them (typed, `='z'*2` is refused where nobody gave the name;
+          where a workbook has it, which a German Excel does not even open, the engine takes it), and `=z*2` is
+          `=30:30*2` in row 30. LET and LAMBDA may give any of them as they are (`=LET(z;1;z+1)`), but none that is a cell
+          by its numbers in the language it is typed in (R1, C1, RC1 in English, Z1, S1, ZS1 in German, which takes R1),
+          nor a logical value of the language (measured: questions/languages/10, questions/r1c1/typed.tsv). TRUE typed in
+          German is a name nobody has defined, and so are the English names of functions that have a German one
+          (`=SUM(1;2)` is #NAME? and stays SUM in every language); a file has the prefix _xludf. before such a function.
 
       - id: engine.fidelity
         title: Fidelity measurement
