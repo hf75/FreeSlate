@@ -20,7 +20,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Gives a cell a dynamic array formula and leaves the tables alone.</summary>
-    internal void PutDynamicFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
+    internal void PutDynamicFormula(int row, int column, string formula, ReferenceStyle? style = ReferenceStyle.A1)
     {
         PutFormula(row, column, formula, style);
         ref var cell = ref Cells.Edit(row, column);
@@ -43,12 +43,19 @@ public sealed partial class Worksheet
     public void SetArrayFormula(RangeRef range, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
         ArgumentNullException.ThrowIfNull(formula);
+        PutArrayFormula(range, formula, style);
+    }
+
+    /// <summary>Gives a range an array formula; without a style one that was read before, in the file's own notation.</summary>
+    void PutArrayFormula(RangeRef range, string formula, ReferenceStyle? style)
+    {
         Check(range.Row, range.Column);
         Check(range.LastRow, range.LastColumn);
         if (range.Count > 1 << 22)
             throw new ArgumentException("The range of an array formula is too large.", nameof(range));
         CheckTied(range);
-        formula = Notation.Read(formula, range.Row, range.Column, style);
+        if (style is { } given)
+            formula = Notation.Read(formula, range.Row, range.Column, given, name => Workbook.Names.Find(name, this) != null);
         // What the cells held makes way.
         for (var r = range.Row; r <= range.LastRow; r++)
         {
@@ -60,7 +67,7 @@ public sealed partial class Worksheet
                 held.Flags |= CellFlags.ArrayPart;
             }
         }
-        PutFormula(range.Row, range.Column, formula);
+        PutFormula(range.Row, range.Column, formula, null);
         ref var cell = ref Cells.Edit(range.Row, range.Column);
         cell.Flags |= CellFlags.ArrayAnchor;
         Arrays[Grid.Key(range.Row, range.Column)] = new ArrayFormula { Range = range };
@@ -108,9 +115,10 @@ public sealed partial class Worksheet
         // The older kind where Excel shows it as it was typed (the at signs it shows where one value is taken are
         // the user's) and where it works on no several values: SUMPRODUCT(A1:A3*2) is a dynamic array formula too.
         if (Older(plain, row, column, typed, out var several) && !several)
-            SetFormula(row, column, plain);
+            PutFormula(row, column, plain, null);
         else
-            SetDynamicFormula(row, column, dynamic);
+            PutDynamicFormula(row, column, dynamic, null);
+        TableEditor.Written(this, row, column);
         return style;
     }
 
@@ -166,7 +174,7 @@ public sealed partial class Worksheet
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(range.Row, range.Column);
-        SetArrayFormula(range, TypedForFile(formula, range.Row, range.Column, style ?? Workbook.ReferenceStyle, culture ?? Workbook.Culture));
+        PutArrayFormula(range, TypedForFile(formula, range.Row, range.Column, style ?? Workbook.ReferenceStyle, culture ?? Workbook.Culture), null);
     }
 
     /// <inheritdoc cref="SetArrayFormulaLocal(RangeRef, string, ReferenceStyle?, Culture?)"/>
@@ -278,7 +286,7 @@ public sealed partial class Worksheet
 
     /// <summary>A formula typed in the workbook's language, without its equals sign, as a file writes it; its at signs stay.</summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    internal string AsTyped(string formula, int row, int column) => "=" + Typed("=" + formula, row, column, _ => true, out _);
+    internal string AsTyped(string formula, int row, int column, ReferenceStyle style = ReferenceStyle.A1) => "=" + Typed("=" + formula, row, column, _ => true, out _, style: style);
 
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
     string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true, ReferenceStyle style = ReferenceStyle.A1)

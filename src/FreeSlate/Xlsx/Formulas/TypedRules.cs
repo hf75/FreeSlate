@@ -57,6 +57,61 @@ static class TypedRules
         }
     }
 
+    /// <summary>
+    /// Whether a field stands where only a reference may, beside a colon, a blank or a comma between references or in the
+    /// place of a function's reference: Excel does not take such a formula in A1 (see <see cref="FormulaParser"/> on fields).
+    /// </summary>
+    public static bool MisplacesField(Node root)
+    {
+        var waiting = new Stack<Node>();
+        waiting.Push(root);
+        while (waiting.TryPop(out var node))
+        {
+            switch (node)
+            {
+                case FunctionNode function:
+                    var known = Functions.Find(Functions.Plain(function.Name));
+                    for (var i = 0; i < function.Arguments.Length; i++)
+                    {
+                        if (known?.Class(i) is 'F' or 'G' && IsField(function.Arguments[i]))
+                            return true;
+                        waiting.Push(function.Arguments[i]);
+                    }
+                    break;
+                case CallNode call:
+                    waiting.Push(call.Target);
+                    foreach (var argument in call.Arguments)
+                        waiting.Push(argument);
+                    break;
+                case BinaryNode binary:
+                    if (binary.Op is BinaryOp.Union or BinaryOp.Intersect or BinaryOp.Range && (IsField(binary.Left) || IsField(binary.Right)))
+                        return true;
+                    waiting.Push(binary.Left);
+                    waiting.Push(binary.Right);
+                    break;
+                case UnaryNode unary:
+                    waiting.Push(unary.Operand);
+                    break;
+                case PostfixNode postfix:
+                    if (postfix.Op == '#' && IsField(postfix.Operand))
+                        return true;
+                    waiting.Push(postfix.Operand);
+                    break;
+                case ParenNode paren:
+                    waiting.Push(paren.Inner);
+                    break;
+            }
+        }
+        return false;
+
+        static bool IsField(Node node)
+        {
+            while (node is ParenNode paren)
+                node = paren.Inner;
+            return node is FunctionNode function && FormulaParser.FieldOf(function) != null;
+        }
+    }
+
     static void Function(FunctionNode function, Stack<Node> waiting)
     {
         var name = Functions.Plain(function.Name);
@@ -91,9 +146,6 @@ static class TypedRules
                 throw new FormulaException(count > known.Most ? TooMany : TooFew, 0);
             for (var i = 0; i < count; i++)
             {
-                // Where only a reference may stand, a cell with a field is a name (measured: =ROW(A1.Name) is #NAME?).
-                if (known.Class(i) is 'F' or 'G' && arguments[i] is FunctionNode { Word: { } word } field)
-                    arguments[i] = new NameNode(null, word) { Space = field.Space };
                 if (known.Class(i) is 'F' or 'G' && !IsReference(arguments[i]))
                     throw new FormulaException(Problem, 0);
             }

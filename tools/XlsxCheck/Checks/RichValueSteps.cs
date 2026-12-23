@@ -38,6 +38,7 @@ sealed partial class RichValueSteps : SmallSteps
         Suggested();
         Fitted();
         Commanded();
+        Noted();
     }
 
     void Made(string file)

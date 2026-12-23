@@ -10,13 +10,16 @@ namespace FreeSlate.Xlsx.Formulas;
 /// that of the formula's row) and tighter than all that calculates (-A1.Population, A1.Population%).</item>
 /// <item>Without brackets a field's name is a letter or a digit, then letters, digits and underscores (A1.1a, A1.Größe, A1.a_b);
 /// what goes on otherwise is a name as it was before there were fields: A1..Name, A1._a, A1.a? and A1.Name. are #NAME?, and so
-/// is A1.R1C1 (but (A1).R1C1 is a field). A function's name is one (CHI2.INV in Swedish), before other parentheses a field is
-/// what it is elsewhere (=A1.Name(1) is #VALUE!). So is what stands where only a reference may: ROW(A1.Name), A1.Name:B2 and A1.Name#.
-/// A defined name takes a field in brackets only (Capital.[Name]; Capital.Name is a longer name), the names LET and LAMBDA give
-/// take both.</item>
+/// is A1.R1C1, in German A1.Z1S1 (but (A1).R1C1 is a field). A function's name is one (CHI2.INV in Swedish), before other
+/// parentheses a field is what it is elsewhere (=A1.Name(1) is #VALUE!). A defined name takes a field in brackets only
+/// (Capital.[Name]; Capital.Name is a longer name), the names LET and LAMBDA give take both.</item>
+/// <item>A field is no reference: where only one may stand, A1 refuses it, and by numbers, as Excel reads then, A1 and A1.Name are
+/// names: =ROW(A1.Name), =A1.Name:B2 (B2 a name, too) and =A1.Name# are #NAME?.</item>
 /// <item>In brackets an apostrophe stands before each apostrophe and bracket of the name, [Quote''s] and [a'[b]; Excel refuses
 /// one before anything else and a bracket without one.</item>
 /// <item>The function of files is not typed: =_FV(A1,"Population") is refused.</item>
+/// <item>Behind cells named by numbers a field stands as behind others, whatever its name (=RC[-3].Population, =R1C1:R3C1.Name,
+/// =C1.Name of a whole column, =R1C1.R1C1); only =RC.Name, the row and the column of the formula's own cell, is a name.</item>
 /// </list>
 /// </summary>
 sealed partial class FormulaParser
@@ -30,11 +33,11 @@ sealed partial class FormulaParser
     /// </summary>
     int FieldsAt(int position)
     {
-        if (syntax.Culture == null || names)
+        if (!syntax.Fields || names)
             return -1;
         var i = position;
         // After a cell's word a field that reads like a cell with counted rows and columns makes the whole a name.
-        var cell = position > 0 && char.IsAsciiLetterOrDigit(text[position - 1]);
+        var cell = !syntax.ByNumbers && position > 0 && char.IsAsciiLetterOrDigit(text[position - 1]);
         do
         {
             i++;
@@ -48,27 +51,27 @@ sealed partial class FormulaParser
             var start = i;
             while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_' && i > start))
                 i++;
-            if (i == start || cell && IsCounted(text.AsSpan(start, i - start)))
+            if (i == start || cell && IsCounted(text.AsSpan(start, i - start), syntax.Letters))
                 return -1;
         }
         while (i < text.Length && text[i] == '.');
-        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '!' or '#' or ':'))
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] == '!'))
             return -1;
         return cell && i < text.Length && text[i] == '(' && IsFunction(WordBefore(position) + text[position..i]) ? -1 : i;
     }
 
     /// <summary>Whether a word names a function in the language of the formula: CHI2.INV( in Swedish, LOG10.LICZBY.ZESP( in Polish.</summary>
-    bool IsFunction(string word) => syntax.Culture is { } culture && Calc.Functions.Find(culture.EnglishFunction(word)) != null;
+    bool IsFunction(string word) => Calc.Functions.Find(syntax.Culture?.EnglishFunction(word) ?? word) != null;
 
-    /// <summary>Whether a word is a cell where rows and columns are counted, R1C1 (measured: A1.R1C1 is a name).</summary>
-    static bool IsCounted(ReadOnlySpan<char> word)
+    /// <summary>Whether a word is a cell where rows and columns are counted, R1C1 (measured: A1.R1C1 is a name; in German A1.Z1S1 is, and A1.R1C1 none).</summary>
+    static bool IsCounted(ReadOnlySpan<char> word, Culture letters)
     {
-        if (word[0] is not ('R' or 'r'))
+        if (char.ToUpperInvariant(word[0]) != letters.RowLetter)
             return false;
         var i = 1;
         while (i < word.Length && char.IsAsciiDigit(word[i]))
             i++;
-        return i > 1 && i + 1 < word.Length && word[i] is 'C' or 'c' && char.IsAsciiDigit(word[i + 1]);
+        return i > 1 && i + 1 < word.Length && char.ToUpperInvariant(word[i]) == letters.ColumnLetter && char.IsAsciiDigit(word[i + 1]);
     }
 
     /// <summary>The place behind the bracket that closes the one at a place, -1 where the name between them is none; the name itself.</summary>
@@ -132,7 +135,7 @@ sealed partial class FormulaParser
     }
 
     /// <summary>A name's fields in brackets, x.[First name]: the word read up to the bracket ends with the dot that belongs to them.</summary>
-    bool EndsBeforeField(string word) => syntax.Culture != null && word.Length > 1 && word[^1] == '.' && word[^2] != '.' && Bracketed(at, null) >= 0;
+    bool EndsBeforeField(string word) => syntax.Fields && word.Length > 1 && word[^1] == '.' && word[^2] != '.' && Bracketed(at, null) >= 0;
 
     /// <summary>
     /// The field of a value a function of files stands for, where it is written with a dot; null where it is a function like

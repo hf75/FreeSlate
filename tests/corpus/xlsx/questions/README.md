@@ -243,6 +243,7 @@ typed.tsv        member, cell, the text put into it; Formula2, Formula2Local, Fo
                  the cell has then, or "refused"
 sheets.tsv       the same in a workbook whose sheets have names that begin with a digit or read as something else (2024, R,
                  Z1S1, TRUE, A1), typed without quotes
+fields.tsv       the same for the fields of values, =A1.Name
 names.tsv        texts taken for names: the name, and "refused" or how Excel keeps it
 refers.tsv       formulas of names put in by each member of Name, as the four members show them from three active cells
 converted.tsv    Application.ConvertFormula: the formula, from and to which style, ToAbsolute, RelativeTo, the answer

@@ -65,7 +65,7 @@ public sealed partial class FormulaDraft
         CellValue[,] values;
         try
         {
-            values = sheet.Workbook.EvaluateArray(sheet.AsTyped(Text[tokens[first].Start..field.Start], row, column), sheet, row, column);
+            values = sheet.Workbook.EvaluateArray(sheet.AsTyped(Text[tokens[first].Start..field.Start], row, column, byNumbers ? ReferenceStyle.R1C1 : ReferenceStyle.A1), sheet, row, column);
         }
         catch (Exception e) when (e is FormatException or NotSupportedException or InvalidOperationException)
         {

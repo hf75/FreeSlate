@@ -1108,3 +1108,12 @@ R1C1	R1C1	R1C1	4	D30	R[-29]C[-3]
 =RC[1]:RC[-1]	R1C1	R1C1	1	XFD1048576	=R1048576C1:R1048576C16383
 =RC[1]:RC[-1]	R1C1	A1		B2	=A2:C2
 =RC[1]:RC[-1]	R1C1	R1C1	1	B2	=R2C1:R2C3
+=A1.Name	A1	R1C1		D30	=R[-29]C[-3].Name
+=A1.[Name]	A1	R1C1	1	D30	=R1C1.[Name]
+=A1.Name	A1	A1	1	D30	=$A$1.Name
+=R1C1.Name	R1C1	A1		D30	=$A$1.Name
+=RC[-3].Mayor.[First name]	R1C1	A1		D30	=A30.Mayor.[First name]
+=RC[-3].Name	R1C1	R1C1	1	D30	=R30C1.Name
+=A1.Name	R1C1	A1		D30	=A1.Name
+=ROW(A1.Name)	A1	R1C1		D30	refused
+=_FV(A1,"Name")	A1	R1C1		D30	refused

@@ -243,6 +243,9 @@ static class TypedFormula
                     return new ParenNode(Node(paren.Inner), paren.CloseSpace) { Space = paren.Space };
                 case FunctionNode { Word: { } word } field when defined(word, null):
                     return Node(new NameNode(null, word) { Space = field.Space });
+                case FunctionNode { Arguments: [NameNode { Sheet: null, Quoted: false } own, ..] } field when FormulaParser.FieldOf(field) != null && !Given(own.Name) && culture.IsByNumbers(own.Name) && !own.Name.AsSpan().ContainsAnyInRange('0', '9'):
+                    // The formula's own row or column is a name before a field (measured: =RC.[Name] is ='RC'.[Name] and #FIELD!).
+                    return field;
                 case FunctionNode function:
                     return Function(function);
                 case CallNode call:

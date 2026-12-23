@@ -41,7 +41,7 @@ sealed partial class FormulaParser
     bool cellGiven;
     int at;
 
-    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
+    const int Joined = 0, Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Field = 9, Intersect = 10, Range = 11, Area = 12;
 
     FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames = false)
     {
@@ -181,7 +181,7 @@ sealed partial class FormulaParser
             }
             if (c == '.' && left is not NumberNode && FieldsAt(at) is > 0 and var end)
             {
-                if (Union < min)
+                if (Field < min)
                 {
                     at = mark;
                     return left;
@@ -860,7 +860,8 @@ sealed partial class FormulaParser
                     return new FunctionNode(Calc.Functions.Find(called) != null ? called : Stored(called), arguments, close) { Gaps = gaps };
                 case '[' when EndsBeforeField(word):
                     at--;
-                    return new NameNode(null, Stored(word[..^1]));
+                    word = word[..^1];
+                    break;
                 case '[':
                     return new TableRefNode(word, Specifier(Brackets()));
             }
