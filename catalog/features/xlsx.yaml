@@ -1269,13 +1269,15 @@ areas:
           ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does
           (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that
           holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id. Rules one by one:
-          RemoveConditionalFormat, MoveConditionalFormat, SetConditionalRanges, ReplaceConditionalFormat (script
-          make/34-rules). Rules that name other sheets stand in the extensions and go along with copied cells.
+          RemoveConditionalFormat, MoveConditionalFormat, SetConditionalRanges, ReplaceConditionalFormat (scripts
+          make/34-rules and p34-pivot-rules). Rules that name other sheets stand in the extensions and go along with
+          copied cells.
         office: >-
           A rule that names another sheet, and one that looks for a text a formula gives, stands in the extensions
           alone, with its look in it; the name of its own sheet is dropped. A rule moved to a place gets that number,
           and those from it on count one more; one given other cells keeps its place, its formulas read from the new
-          first cell. Cells covered by a merge show what its first cell shows.
+          first cell. Cells covered by a merge show what its first cell shows. A rule of a pivot table goes to other
+          values of the table and to no cells beside it, one of the sheet to no values of a table.
 
       - id: conditional.conditions
         title: Cell value, formula, text and date rules
