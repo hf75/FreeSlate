@@ -1,0 +1,695 @@
+# What stronger binds than what, and what each operator makes of each kind of value.
+? 1 + 2 * 3
+? (1 + 2) * 3
+? 10 - 2 - 3
+? 100 / 10 / 5
+? 2 * 3 / 4
+? 1 = 1 = true
+? 1 = (1 = true)
+? 3 > 2 > 1
+? 3 > 2 = true
+? true = 3 > 2
+? 1 < 2 <> false
+? 1 = 1 and 2 = 2
+? true or false and false
+? (true or false) and false
+? false and error "a"
+? true and error "a"
+? true or error "a"
+? false or error "a"
+? null and error "a"
+? null or error "a"
+? null and false
+? null and true
+? null and null
+? false and null
+? true and null
+? null or true
+? null or false
+? null or null
+? true or null
+? false or null
+? 1 and true
+? true and 1
+? false and 1
+? "a" or true
+? true or 1
+? false or 1
+? null and 1
+? null or "a"
+? not 1
+? not null
+? not "a"
+? not 1 = 1
+? not (1 = 1)
+? not true = false
+? not true and false
+? not false or true
+? -1 + 2
+? - 2 * 3
+? -2 * -3
+? 1 ?? 2 = 3
+? null ?? 2 = 2
+? null ?? false or true
+? true or null ?? 1
+? false or null ?? 1
+? null ?? 1 + 1
+? null ?? null & "a"
+? "a" & null ?? "b"
+? 1 + null ?? 5
+? if null ?? true then 1 else 2
+? 1 + 1 is number
+? 1 is number and true
+? 1 is number is logical
+? 1 as number as number
+? 1 as number is number
+? 1 is number as logical
+? 1 + 1 as number
+? 1 as number + 1
+? 1 = 1 is logical
+? 1 = 1 as logical
+? not 1 is number
+? not (1 is number)
+? 1 is nullable number
+? null is nullable number
+? null is null
+? null is any
+? null is anynonnull
+? 1 is any
+? 1 is anynonnull
+? 1 is none
+? null is none
+? 1 is Int64.Type
+? 1 is (type number)
+? 1 is type number
+? 1 is type
+? type number is type
+? (type number) is type
+? 1 is {number}
+? 1 is nullable
+? {1} is list
+? [] is record
+? #table({"a"},{}) is table
+? (x) => x is function
+? ((x) => x) is function
+? #date(2024,1,1) is date
+? #date(2024,1,1) is datetime
+? #datetime(2024,1,1,0,0,0) is date
+? 1 as text
+? null as text
+? null as nullable text
+? "a" as number
+? {1} as record
+? 1 as any
+? null as anynonnull
+? 1 as none
+? 1 as logical
+? 1 meta [a=1] + 1
+? Value.Metadata(1 meta [a=1] meta [b=2])
+? Value.Metadata((1 meta [a=1]) meta [a=2])
+? Value.Metadata(-1 meta [a=1])
+? Value.Metadata(- 1 meta [a=1])
+? 2 * 3 meta [a=1]
+? Value.Metadata((2 * 3) meta [a=1])
+? "a" & "b" meta [a=1]
+? "a" meta [b = "x"] & "c"
+? 1 meta [a=1] = 1
+? {1 meta [a=1]} = {1}
+? 1 + 1.5
+? 1 + null
+? null + 1
+? null + null
+? null + "a"
+? "a" + null
+? 1 + "1"
+? "1" + "1"
+? 1 + true
+? true + true
+? 1 + {1}
+? {1} + {2}
+? [a=1] + [b=2]
+? 1 + #date(2024,1,1)
+? 1 - null
+? null - 1
+? null - "a"
+? null - #date(2024,1,1)
+? 1 * null
+? null * null
+? null * "a"
+? 1 / null
+? null / 0
+? null / "a"
+? 1 / 0
+? -1 / 0
+? 0 / 0
+? 0.0 / 0.0
+? 1.0 / 0.0
+? #infinity - #infinity
+? #infinity * 0
+? #infinity / #infinity
+? #nan + 1
+? 7 / 2
+? 1 / 3
+? 2 / 3
+? 1.1 * 1.1
+? 1.1 + 2.2
+? 0.1 * 3
+? 0.3 - 0.1
+? 1e308 * 10
+? -1e308 * 10
+? 1e-308 / 1e10
+? 1e-320 / 1e10
+? 9007199254740992 + 1
+? 9007199254740993 + 0
+? 9007199254740993 * 1
+? 12345678901234567890 + 1
+? 2147483647 + 1
+? 9223372036854775807 + 1
+? 0.12345678901234567890123 + 0
+? -9007199254740993
+? -(9007199254740993)
+? +9007199254740993
+? -0
+? 1 / -0
+? 1 / (0 * -1)
+? 1 / -0.0
+? 0.0 = -0.0
+? "a" & "b"
+? "a" & null
+? null & "a"
+? null & null
+? "a" & 1
+? 1 & "a"
+? 1 & 2
+? "" & ""
+? {1} & {2}
+? {1} & null
+? null & {1}
+? {} & {}
+? {1} & "a"
+? {error "a"} & {1}
+? [a=1] & [b=2]
+? [a=1,b=2] & [a=3]
+? [a=1,b=2] & [c=4,a=3]
+? [a=1] & null
+? null & [a=1]
+? [a=error "x"] & [b=1]
+? [a=1] & {1}
+? #table({"a","b"},{{1,2}}) & #table({"b","c"},{{3,4}})
+? #table({"a"},{{1}}) & null
+? #table(type table [a=number],{{1}}) & #table(type table [a=text],{{"x"}})
+? #table(type table [a=number],{{1}}) & #table(type table [a=number],{{2}})
+? #table(type table [a=number],{{1}}) & #table(type table [b=text],{{"x"}})
+? #date(2024,1,2) & #time(3,4,5)
+? #time(3,4,5) & #date(2024,1,2)
+? #date(2024,1,2) & null
+? null & #time(3,4,5)
+? #date(2024,1,2) & #duration(0,1,0,0)
+? #datetime(2024,1,2,3,4,5) & #time(1,1,1)
+? #binary({1}) & #binary({2})
+? true & false
+? 1 = 1.0
+? 1 = "1"
+? 1 = true
+? 1 = null
+? null = null
+? null = false
+? null <> null
+? 1 <> null
+? #nan = #nan
+? #nan <> #nan
+? {#nan} = {#nan}
+? "a" = "A"
+? "a" = "a"
+? "ß" = "ss"
+? "é" = "e#(0301)"
+? #date(2024,1,1) = #date(2024,1,1)
+? #date(2024,1,1) = #datetime(2024,1,1,0,0,0)
+? #datetimezone(2024,1,1,12,0,0,1,0) = #datetimezone(2024,1,1,11,0,0,0,0)
+? #datetimezone(2024,1,1,12,0,0,1,0) = #datetimezone(2024,1,1,12,0,0,0,0)
+? #duration(1,0,0,0) = #duration(0,24,0,0)
+? #time(24,0,0) = #time(0,0,0)
+? #binary({1,2}) = #binary({1,2})
+? #binary({1,2}) = #binary({1,3})
+? {1,2} = {1,2}
+? {1,2} = {2,1}
+? {1,2} = {1,2,3}
+? {} = {}
+? {null} = {null}
+? {{1}} = {{1}}
+? {1,"a"} = {1,"a"}
+? {error "a"} = {1}
+? {1, error "a"} = {2, error "a"}
+? {1} <> {1}
+? [a=1,b=2] = [b=2,a=1]
+? [a=1,b=2] = [a=1]
+? [] = []
+? [a=1] = [A=1]
+? [a=1] <> [a=1]
+? [a=error "x"] = [a=1]
+? #table({"a","b"},{{1,2}}) = #table({"a","b"},{{1,2}})
+? #table({"a","b"},{{1,2}}) = #table({"b","a"},{{2,1}})
+? #table({"a","b"},{{1,2}}) = #table({"a","c"},{{1,2}})
+? #table({"a"},{{1},{2}}) = #table({"a"},{{2},{1}})
+? #table(type table [a=number],{{1}}) = #table({"a"},{{1}})
+? let f = (x) => x in f = f
+? ((x) => x) = ((x) => x)
+? List.Count = List.Count
+? List.Count = List.Sum
+? type number = type number
+? type nullable number = type nullable number
+? type list = type {any}
+? type record = type [...]
+? let t = type {number} in t = t
+? type table = type table
+? type function = type function
+? 1 < 2
+? 2 < 1
+? 1 <= 1
+? 1 >= 2
+? "a" < "b"
+? "a" < "B"
+? "Z" < "a"
+? "a" < "ä"
+? "a" <= "a"
+? "" < "a"
+? "ab" < "abc"
+? "a" > "aa"
+? false < true
+? true < false
+? true >= true
+? null < 1
+? 1 < null
+? null <= null
+? null > "a"
+? null < null
+? null < {1}
+? {1} < null
+? 1 < "a"
+? "a" < 1
+? 1 < true
+? {1} < {2}
+? [a=1] < [a=2]
+? #nan < 1
+? #nan > 1
+? #nan <= #nan
+? 1 < #infinity
+? -#infinity < -1e308
+? #date(2024,1,1) < #date(2024,1,2)
+? #date(2024,1,1) < #datetime(2024,1,2,0,0,0)
+? #time(1,0,0) < #time(2,0,0)
+? #datetime(2024,1,1,1,0,0) < #datetime(2024,1,1,2,0,0)
+? #datetimezone(2024,1,1,12,0,0,2,0) < #datetimezone(2024,1,1,11,0,0,0,0)
+? #datetimezone(2024,1,1,12,0,0,1,0) <= #datetimezone(2024,1,1,11,0,0,0,0)
+? #duration(0,1,0,0) < #duration(0,0,61,0)
+? #binary({1}) < #binary({2})
+? #binary({1}) < #binary({1,0})
+? #binary({2}) < #binary({1,0})
+? type number < type text
+? List.Count < List.Sum
+? #table({"a"},{}) < #table({"a"},{})
+? #date(2024,1,31) + #duration(1,0,0,0)
+? #duration(1,0,0,0) + #date(2024,1,31)
+? #date(2024,1,31) + #duration(0,36,0,0)
+? #date(2024,1,31) - #duration(0,1,0,0)
+? #date(2024,1,31) - #duration(0,24,0,0)
+? #date(2024,1,31) - #duration(1,1,0,0)
+? #date(2024,1,31) - #date(2024,1,1)
+? #date(2024,1,1) - #date(2024,1,31)
+? #date(2024,1,31) - #datetime(2024,1,1,0,0,0)
+? #date(9999,12,31) + #duration(1,0,0,0)
+? #date(1,1,1) - #duration(1,0,0,0)
+? #date(2024,1,31) + #date(2024,1,31)
+? #date(2024,1,31) + null
+? null + #date(2024,1,31)
+? #date(2024,1,31) - null
+? null - #duration(1,0,0,0)
+? #date(2024,1,31) * 2
+? #datetime(2024,1,31,12,0,0) + #duration(0,12,0,1.5)
+? #datetime(2024,1,31,12,0,0) - #duration(31,0,0,0)
+? #datetime(2024,1,31,12,0,0) - #datetime(2024,1,1,0,0,0)
+? #datetimezone(2024,1,31,12,0,0,1,0) + #duration(0,12,0,0)
+? #datetimezone(2024,1,31,12,0,0,1,0) - #datetimezone(2024,1,31,12,0,0,0,0)
+? #time(23,0,0) + #duration(0,2,0,0)
+? #time(1,0,0) - #duration(0,2,0,0)
+? #time(8,0,0) + #duration(30,5,0,0)
+? #time(1,0,0) - #time(2,30,0)
+? #time(1,0,0) + #time(2,30,0)
+? #duration(2,1,0,15.1) + #duration(0,1,30,45.3)
+? #duration(1,2,30,0) - #duration(0,0,0,30.45)
+? #duration(2,1,0,15.1) * 2
+? 2 * #duration(2,1,0,15.1)
+? #duration(1,0,0,0) * 1.5
+? #duration(1,0,0,0) * #duration(1,0,0,0)
+? #duration(1,0,0,0) * null
+? null * #duration(1,0,0,0)
+? #duration(1,0,0,0) / 3
+? #duration(1,0,0,0) / #duration(0,1,0,0)
+? #duration(1,0,0,0) / 0
+? #duration(1,0,0,0) / #duration(0,0,0,0)
+? 1 / #duration(1,0,0,0)
+? #duration(1,0,0,0) / null
+? #duration(10675199,2,48,5.4775807) + #duration(0,0,0,1)
+? #duration(1,0,0,0) * 1e20
+? -#duration(1,2,3,4)
+? +#duration(1,2,3,4)
+? -#date(2024,1,1)
+? +#date(2024,1,1)
+? -"a"
+? +"a"
+? -null
+? +null
+? -true
+? -{1}
+? +true
+? {1,2}{0}
+? {1,2}{1.0}
+? {1,2}{1.5}
+? {1,2}{-1}
+? {1,2}{2}
+? {1,2}{2}?
+? {1,2}{-1}?
+? {1,2}{null}
+? {1,2}{"a"}
+? {1,2}{true}
+? null{0}
+? null{0}?
+? "abc"{0}
+? 1{0}
+? [a=1]{0}
+? {1, error "a", 3}{2}
+? {1, error "a", 3}{1}
+? {1, error "a", 3}{1}?
+? #table({"A","B"},{{0,1},{2,1}}){0}
+? #table({"A","B"},{{0,1},{2,1}}){2}
+? #table({"A","B"},{{0,1},{2,1}}){2}?
+? #table({"A","B"},{{0,1},{2,1}}){[A=2]}
+? #table({"A","B"},{{0,1},{2,1}}){[A=3]}
+? #table({"A","B"},{{0,1},{2,1}}){[A=3]}?
+? #table({"A","B"},{{0,1},{2,1}}){[B=1]}
+? #table({"A","B"},{{0,1},{2,1}}){[B=1]}?
+? #table({"A","B"},{{0,1},{2,1}}){[C=1]}
+? #table({"A","B"},{{0,1},{2,1}}){[C=1]}?
+? #table({"A","B"},{{0,1},{2,1}}){[A=2,B=1]}
+? #table({"A","B"},{{0,1},{2,1}}){[]}
+? #table({"A"},{{0}}){[]}
+? #table({"A","B"},{{0,1},{2,1}}){"A"}
+? {[a=1],[a=2]}{[a=2]}
+? #table({"A","B"},{{0,1},{2,1}})[A]
+? #table({"A","B"},{{0,1},{2,1}})[C]
+? #table({"A","B"},{{0,1},{2,1}})[C]?
+? #table({"A","B"},{{0,1},{2,1}})[[B]]
+? #table({"A","B"},{{0,1},{2,1}})[[B],[A]]
+? #table({"A","B"},{{0,1},{2,1}})[[B],[C]]
+? #table({"A","B"},{{0,1},{2,1}})[[B],[C]]?
+? #table({"A","B"},{{0,1},{2,1}})[[B],[B]]
+? null[a]
+? null[a]?
+? 1[a]
+? 1[a]?
+? {1}[a]
+? "a"[a]
+? null[[a]]
+? null[[a]]?
+? [a=1][a]?
+? [a=error "x"][a]
+? [a=error "x"][a]?
+? [a=error "x", b=1][b]
+? {[a=1]}[a]
+
+# Comparisons across kinds: which operand is told first.
+? 1 > "a"
+? 1 <= "a"
+? 1 >= "a"
+? "a" > 1
+? {1} > {2}
+? {1} <= {2}
+? {1} >= {2}
+? {1} > null
+? {1} <= null
+? {1} >= null
+? null > {1}
+? null <= {1}
+? null >= {1}
+? null > null
+? null >= null
+? [a=1] > 1
+? 1 > [a=1]
+? 1 < {1}
+? {1} < 1
+? #date(2024,1,1) > #time(1,1,1)
+? #date(2024,1,1) >= #date(2024,1,1)
+? type number > type number
+? type number <= type number
+? List.Count < List.Count
+? #nan >= 1
+? #nan >= #nan
+? #nan > #nan
+? #nan < #nan
+? 1 > #nan
+? -#infinity < #nan
+? #nan = null
+? null = #nan
+? 0 < -0.0
+? 0 <= -0.0
+
+# Equality of values that differ in how they are kept.
+? 0.1 + 0.2 = 0.3
+? 0.30000000000000004 = 0.1 + 0.2
+? 9007199254740993 < 9007199254740992
+? 9007199254740993 <> 9007199254740992
+? 0.1234567890123456789 = 0.1234567890123456788
+? 12345678901234567890 = 12345678901234567891
+? 12345678901234567890 < 12345678901234567891
+? {9007199254740993} = {9007199254740992}
+? 1 meta [a=1] = 1 meta [a=2]
+? "a" meta [a=1] = "a"
+? {1,2} = {1,2, error "x"}
+? {1,{2,[a={3}]}} = {1,{2,[a={3}]}}
+? [a=1,b={}] = [b={},a=1]
+? [a=1] = [b=1]
+? [a=null] = []
+? [a=null] = [b=null]
+? #table({"a"},{}) = #table({"b"},{})
+? #table({},{}) = #table({},{})
+? #table({"a"},{{1}}) = #table({"a"},{{1},{1}})
+? #table({"a"},{{1}}) = {[a=1]}
+? {1} = [a=1]
+? List.Transform({1,2}, each _) = {1,2}
+? #date(2024,1,1) = null
+? #datetimezone(2024,1,1,12,0,0,1,0) = #datetime(2024,1,1,12,0,0)
+? #duration(0,0,0,0) = #duration(0,0,0,0)
+? #duration(0,0,0,0) = 0
+? #time(0,0,0) = #duration(0,0,0,0)
+? #binary({}) = #binary({})
+? type text = type number
+? type any = type nullable anynonnull
+? type null = type nullable none
+? type none = type none
+? type nullable text = type nullable text
+? Int64.Type = Number.Type
+? Int64.Type = Int32.Type
+? type nullable Int64.Type = type nullable Int64.Type
+? Number.Type = type number
+? type function = type function () as any
+? let f = each _ in f = f
+? let f = each _, g = f in g = f
+? let f = each _ in f = (f meta [a=1])
+? let t = type {number} in t = (t meta [a=1])
+? let t = type [a=number] in {t} = {t}
+? let t = type [a=number] in (type nullable [a=number]) = (type nullable [a=number])
+
+# Joining records and tables.
+? [] & []
+? [a=1] & []
+? [] & [a=1]
+? [a=1,b=2,c=3] & [c=4,a=5,d=6]
+? ([a=1] meta [m=1]) & [b=2]
+? ({1} meta [m=1]) & {2}
+? ("a" meta [m=1]) & "b"
+? (1 meta [m=1]) + 1
+? -(1 meta [m=1])
+? +(1 meta [m=1])
+? not (true meta [m=1])
+? (1 meta [m=1]) ?? 2
+? null ?? (2 meta [m=1])
+? {error "a", 1} & {2}
+? List.Count({error "a"} & {error "b"})
+? #table({"a"},{{1}}) & #table({"a"},{})
+? #table({"a"},{}) & #table({"b"},{})
+? #table({"a"},{{1}}) & #table({"a"},{{error "x"}})
+? #table(type table [a=number],{{1}}) & #table(type table [a=nullable number],{{2}})
+? #table(type table [a=number],{{1}}) & #table({"a"},{{2}})
+? #table(type table [a=Int64.Type],{{1}}) & #table(type table [a=number],{{2}})
+? #table(type table [a=Int64.Type],{{1}}) & #table(type table [a=Int64.Type],{{2}})
+? #table(type table [a=Int64.Type],{{1}}) & #table(type table [a=Int32.Type],{{2}})
+? #table(type table [a=[x=number]],{}) & #table(type table [a=[y=number]],{})
+? #table(type table [a={number}],{}) & #table(type table [a={text}],{})
+? Value.Type([a=1] & [b=2])
+? Value.Type({1} & {2})
+? Value.Type(Value.ReplaceType({1}, type {number}) & Value.ReplaceType({2}, type {number}))
+? Value.Type(Value.ReplaceType([a=1], type [a=number]) & [b=2])
+? Value.Type([b=2] & Value.ReplaceType([a=1], type [a=number]))
+? Value.Type(Value.ReplaceType([a=1], type [a=number]) & [a=2])
+
+# Numbers at their borders.
+? 2147483647 + 1
+? 2147483647 * 2147483647
+? 4294967296 * 4294967296
+? 9007199254740991 + 2
+? 9223372036854775807 - 1
+? 1e15 + 0.3
+? 1e16 + 1
+? 1e17 * 3
+? 1e20 / 3
+? 1e18 / 7
+? 1e14 / 7
+? 5e-324 / 2
+? 1.7976931348623157e308 + 1e292
+? 1.5 * 2
+? 3 * 0.1
+? 0.1 + 0.7
+? 0.1 * 10
+? 100 * 1.1
+? 1 - 0.9
+? 4.35 * 100
+? 1.005 * 1000
+? 1 / 49 * 49
+? 123456789 * 987654321
+? 12345678901234567890 * 1
+? 12345678901234567890 - 12345678901234567889
+? 0.1234567890123456789 * 1
+? 0.1234567890123456789 - 0.1234567890123456788
+? -12345678901234567890
+? 7 / 0.1
+? 0 * -1
+? 0 / -1
+? -5 / 0
+? 1 / #infinity
+? -1 / #infinity
+? #infinity + 1
+? #infinity - 1e308
+? -#infinity
+? -#nan
+
+# Dates and lengths of time at their borders.
+? #date(2024,2,29) + #duration(366,0,0,0)
+? #date(2024,1,1) + #duration(-1,0,0,0)
+? #date(2024,1,1) - #duration(-1,0,0,0)
+? #date(9999,12,31) + #duration(0,23,59,59)
+? #date(1,1,1) - #duration(0,0,0,1)
+? #datetime(9999,12,31,23,59,59) + #duration(0,0,0,1)
+? #datetime(2024,1,1,0,0,0) + #duration(0,0,0,0.0000001)
+? #datetime(2024,1,1,0,0,0) - #duration(0,0,0,0.0000001)
+? #datetimezone(2024,1,1,0,0,0,0,0) - #datetime(2024,1,1,0,0,0)
+? #time(24,0,0) + #duration(0,0,0,0)
+? #time(24,0,0) + #duration(0,1,0,0)
+? #time(0,0,0) - #duration(0,0,0,1)
+? #time(24,0,0) - #time(0,0,0)
+? #duration(1,0,0,0) * 0.1
+? #duration(0,0,0,1) / 3
+? #duration(0,0,0,1) * (1/3)
+? #duration(0,0,0,0.0000001) * 0.4
+? #duration(0,0,0,0.0000001) * 0.5
+? #duration(0,0,0,0.0000001) * 0.6
+? #duration(0,0,0,0.0000001) * 1.5
+? #duration(0,0,0,0.0000001) * -0.5
+? #duration(1,0,0,0) * #nan
+? #duration(1,0,0,0) * #infinity
+? #duration(1,0,0,0) / #infinity
+? #duration(0,0,0,0) / 0
+? #duration(0,0,0,0) / #duration(0,0,0,0)
+? #duration(1,0,0,0) + 1
+? 1 + #duration(1,0,0,0)
+? #duration(1,0,0,0) - 1
+? #duration(1,0,0,0) + "a"
+? "a" - #date(2024,1,1)
+? #date(2024,1,1) + "a"
+? #time(1,0,0) + 1
+? #date(2024,1,1) - 1
+? #date(2024,1,1) & #date(2024,1,1)
+? #time(1,0,0) & #time(1,0,0)
+? #date(2024,1,1) & #time(24,0,0)
+? null & 1
+? 1 & null
+? null & true
+? null & #date(2024,1,1)
+? #time(1,0,0) & null
+? null & type number
+? null & #table({"a"},{})
+? type number & type number
+? (each _) & (each _)
+? not {1}
+? not #date(2024,1,1)
+? -type number
+
+# The type of what is joined
+? Value.Type(Value.ReplaceType({1}, type {number}) & {2})
+? Value.Type({2} & Value.ReplaceType({1}, type {number}))
+? Value.Type(Value.ReplaceType({1}, type {number}) & Value.ReplaceType({"a"}, type {text}))
+? Value.Type(Value.ReplaceType({1}, type {number}) & Value.ReplaceType({2}, type {nullable number}))
+? let t = type {number} in Value.Type(Value.ReplaceType({1}, t) & Value.ReplaceType({2}, t)) = t
+? Value.Type({} & Value.ReplaceType({1}, type {number}))
+? Value.Type(Value.ReplaceType({1}, type {number}) & {})
+? Value.Type(Value.ReplaceType({}, type {number}) & {1})
+? #table(type table [a=number],{}) & #table(type table [a=logical],{})
+? #table(type table [a=any],{}) & #table(type table [a=number],{})
+? #table(type table [a=anynonnull],{}) & #table(type table [a=number],{})
+? #table(type table [a=nullable number],{}) & #table(type table [a=text],{})
+? #table(type table [a=text],{}) & #table(type table [a=Guid.Type],{})
+? #table(type table [a=table [x=number]],{}) & #table(type table [a=table [y=number]],{})
+? #table(type table [a=table [x=number]],{}) & #table(type table [a=table [x=text]],{})
+? #table(type table [a=[x=number]],{}) & #table(type table [a=[x=text]],{})
+? #table(type table [a=[x=number, y=text]],{}) & #table(type table [a=[x=number]],{})
+? #table(type table [a=[x=number]],{}) & #table(type table [a=[x=number, ...]],{})
+? #table(type table [a=function (x as number) as text],{}) & #table(type table [a=function (y as number) as text],{})
+? #table(type table [a=function (x as number) as text],{}) & #table(type table [a=function (x as number) as number],{})
+? #table(type table [a={number}],{}) & #table(type table [a={number}],{})
+? #table(type table [a={number}],{}) & #table(type table [a=list],{})
+? #table(type table [a=number, b=text],{}) & #table(type table [b=text, a=number],{})
+? #table(type table [a=null],{}) & #table(type table [a=number],{})
+? #table(type table [a=none],{}) & #table(type table [a=number],{})
+? Type.TableKeys(Value.Type(Table.AddKey(#table({"a"},{{1}}), {"a"}, true) & #table({"a"},{{2}})))
+? Type.TableKeys(Value.Type(Table.AddKey(#table({"a"},{{1}}), {"a"}, true)[[a]]))
+
+# Tables without rows
+? #table({"a"},{}) = #table({"a","b"},{})
+? #table({"a"},{}) = #table({},{})
+? #table({"a"},{{1}}) = #table({"b"},{{1}})
+? #table({"a","b"},{{1,2}}) = #table({"a"},{{1}})
+? #table({},{{},{}}) = #table({},{{}})
+? #table({},{{},{}})
+
+# The end of the day
+? #time(24,0,0) < #time(23,0,0)
+? #time(24,0,0) > #time(23,0,0)
+? #time(24,0,0) - #duration(0,1,0,0)
+? Time.Hour(#time(24,0,0))
+? #time(1,0,0) - #time(24,0,0)
+? Value.Compare(#time(24,0,0), #time(1,0,0))
+
+# Digits of results
+? Value.Add(0.12345678901234567890123, 0, Precision.Decimal) + 0
+? Value.Add(0.1, 0.2, Precision.Decimal) + 0
+? Value.Add(12345678901234567890, 1, Precision.Decimal) + 0
+? 1e15 + 0.5
+? 1e15 + 0.2
+? 1e15 + 0.1
+? 1e15 + 0.7
+? 1e16 / 3
+? 123456789012345678 * 10
+? -4294967296 * 4294967296
+? 0.1 + 0.2 - 0.3
+? 1e-7 * 1
+? 1e-5 * 3
+? 5000000000000000.5 + 0
+? 4503599627370497.5 * 1
+? 4503599627370496.5 * 1
+? 1.0000000000000002 * 1
+? 2.2250738585072014e-308 * 1
+? 1e28 * 3
+? 1e28 * 8
+? 7e28 * 1
+? 0.5 + 0.0000000000000001
+? 2251799813685248.25 * 1
+? 2251799813685248.75 * 1

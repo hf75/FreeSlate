@@ -1,0 +1,861 @@
+{"excel":"16.0.20625","asked":"2026-12-23T11:26:01"}
+{"q":"Access.Database","a":"function (database as binary, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function]) as table"}
+{"q":"AccessControlEntry.ConditionContextType","a":"type [IdentityProvider = function () as any, User = [IdentityProvider = function () as any, Token = any], ActionArguments = list]"}
+{"q":"AccessControlEntry.ConditionToIdentities","a":"function (identityProvider as function () as any, condition as function (context as [IdentityProvider = function () as any, User = [IdentityProvider = function () as any, Token = any], ActionArguments = list]) as logical) as {[IdentityProvider = function () as any, Token = any]}"}
+{"q":"AccessControlEntry.Type","a":"type [AccessControlKind = number, Action = function, Condition = function (context as [IdentityProvider = function () as any, User = [IdentityProvider = function () as any, Token = any], ActionArguments = list]) as logical]"}
+{"q":"AccessControlKind.Allow","a":"1"}
+{"q":"AccessControlKind.Deny","a":"0"}
+{"q":"AccessControlKind.Type","a":"type number"}
+{"q":"Action.WithErrorContext","a":"function (action as anynonnull, context as text) as anynonnull"}
+{"q":"ActiveDirectory.Domains","a":"function (optional forestRootDomainName as nullable text) as table"}
+{"q":"AdoDotNet.DataSource","a":"function (providerName as text, connectionString as any, optional options as nullable [optional CommandTimeout = nullable duration, optional SqlCompatibleWindowsAuth = nullable logical, optional TypeMap = nullable list]) as table"}
+{"q":"AdoDotNet.Query","a":"function (providerName as text, connectionString as any, query as text, optional options as nullable [optional CommandTimeout = nullable duration, optional SqlCompatibleWindowsAuth = nullable logical]) as table"}
+{"q":"AdobeAnalytics.Cubes","a":"function (optional options as nullable [optional HierarchicalNavigation = nullable logical, optional MaxRetryCount = nullable Int32.Type, optional RetryInterval = nullable duration, optional Implementation = nullable text]) as table"}
+{"q":"AnalysisServices.Database","a":"function (server as text, database as text, optional options as nullable [optional Query = nullable text, optional TypedMeasureColumns = nullable logical, optional Culture = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional SubQueries = nullable number, optional Implementation = nullable text]) as table"}
+{"q":"AnalysisServices.Databases","a":"function (server as text, optional options as nullable [optional TypedMeasureColumns = nullable logical, optional Culture = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional SubQueries = nullable number, optional Implementation = nullable text]) as table"}
+{"q":"Any.Type","a":"type any"}
+{"q":"AzureDataExplorer.Contents","a":"function (cluster as text, optional database as nullable text, optional tableOrQuery as nullable text, optional options as nullable [optional MaxRows = number, optional MaxSize = number, optional NoTruncate = logical, optional AdditionalSetStatements = text]) as table"}
+{"q":"AzureDataExplorer.Databases","a":"function (cluster as text, optional options as nullable record) as list"}
+{"q":"AzureDataExplorer.KqlDatabase","a":"function (optional cluster as nullable text, optional database as nullable text, optional tableOrQuery as nullable text, optional options as nullable [optional MaxRows = number, optional MaxSize = number, optional NoTruncate = logical, optional AdditionalSetStatements = text]) as table"}
+{"q":"AzureStorage.BlobContents","a":"function (url as text, optional options as nullable [optional BlockSize = nullable number, optional RequestSize = nullable number, optional ConcurrentRequests = nullable number]) as binary"}
+{"q":"AzureStorage.Blobs","a":"function (account as text, optional options as nullable [optional BlockSize = nullable number, optional RequestSize = nullable number, optional ConcurrentRequests = nullable number]) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"AzureStorage.DataLake","a":"function (endpoint as text, optional options as nullable [optional BlockSize = nullable number, optional RequestSize = nullable number, optional ConcurrentRequests = nullable number, optional HierarchicalNavigation = nullable logical]) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"AzureStorage.DataLakeContents","a":"function (url as text, optional options as nullable [optional BlockSize = nullable number, optional RequestSize = nullable number, optional ConcurrentRequests = nullable number]) as binary"}
+{"q":"AzureStorage.Tables","a":"function (account as text, optional options as nullable [optional Timeout = nullable duration]) as table"}
+{"q":"Binary.ApproximateLength","a":"function (binary as nullable binary) as nullable number"}
+{"q":"Binary.Buffer","a":"function (binary as nullable binary) as nullable binary"}
+{"q":"Binary.Combine","a":"function (binaries as list) as binary"}
+{"q":"Binary.Compress","a":"function (binary as nullable binary, compressionType as number) as nullable binary"}
+{"q":"Binary.Decompress","a":"function (binary as nullable binary, compressionType as number) as nullable binary"}
+{"q":"Binary.From","a":"function (value as any, optional encoding as nullable number) as nullable binary"}
+{"q":"Binary.FromList","a":"function (list as list) as binary"}
+{"q":"Binary.FromText","a":"function (text as nullable text, optional encoding as nullable number) as nullable binary"}
+{"q":"Binary.InferContentType","a":"function (source as binary) as record"}
+{"q":"Binary.Length","a":"function (binary as nullable binary) as nullable Int32.Type"}
+{"q":"Binary.Range","a":"function (binary as binary, offset as Int32.Type, optional count as nullable Int32.Type) as binary"}
+{"q":"Binary.Split","a":"function (binary as binary, pageSize as Int64.Type) as list"}
+{"q":"Binary.ToList","a":"function (binary as binary) as list"}
+{"q":"Binary.ToText","a":"function (binary as nullable binary, optional encoding as nullable number) as nullable text"}
+{"q":"Binary.Type","a":"type binary"}
+{"q":"Binary.View","a":"function (binary as nullable binary, handlers as record) as binary"}
+{"q":"Binary.ViewError","a":"function (errorRecord as record) as record"}
+{"q":"Binary.ViewFunction","a":"function (function as function) as function"}
+{"q":"BinaryEncoding.Base64","a":"0"}
+{"q":"BinaryEncoding.Hex","a":"1"}
+{"q":"BinaryEncoding.Type","a":"type number"}
+{"q":"BinaryFormat.7BitEncodedSignedInteger","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.7BitEncodedUnsignedInteger","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Binary","a":"function (optional length as any) as function"}
+{"q":"BinaryFormat.Byte","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.ByteOrder","a":"function (binaryFormat as function, byteOrder as number) as function"}
+{"q":"BinaryFormat.Choice","a":"function (binaryFormat as function, chooseFunction as function, optional type as nullable type, optional combineFunction as nullable function) as function"}
+{"q":"BinaryFormat.Decimal","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Double","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Group","a":"function (binaryFormat as function, group as list, optional extra as nullable function, optional lastKey as any) as function"}
+{"q":"BinaryFormat.Length","a":"function (binaryFormat as function, length as any) as function"}
+{"q":"BinaryFormat.List","a":"function (binaryFormat as function, optional countOrCondition as any) as function"}
+{"q":"BinaryFormat.Null","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Record","a":"function (record as record) as function"}
+{"q":"BinaryFormat.SignedInteger16","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.SignedInteger32","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.SignedInteger64","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Single","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.Text","a":"function (length as any, optional encoding as nullable number) as function"}
+{"q":"BinaryFormat.Transform","a":"function (binaryFormat as function, function as function) as function"}
+{"q":"BinaryFormat.UnsignedInteger16","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.UnsignedInteger32","a":"function (binary as binary) as any"}
+{"q":"BinaryFormat.UnsignedInteger64","a":"function (binary as binary) as any"}
+{"q":"BinaryOccurrence.Optional","a":"0"}
+{"q":"BinaryOccurrence.Repeating","a":"2"}
+{"q":"BinaryOccurrence.Required","a":"1"}
+{"q":"BinaryOccurrence.Type","a":"type number"}
+{"q":"BufferMode.Delayed","a":"2"}
+{"q":"BufferMode.Eager","a":"1"}
+{"q":"BufferMode.Type","a":"type number"}
+{"q":"Byte.From","a":"function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Byte.Type"}
+{"q":"Byte.Type","a":"type Byte.Type"}
+{"q":"ByteOrder.BigEndian","a":"1"}
+{"q":"ByteOrder.LittleEndian","a":"0"}
+{"q":"ByteOrder.Type","a":"type number"}
+{"q":"Certificate.Type","a":"type text"}
+{"q":"Character.FromNumber","a":"function (number as nullable number) as nullable Character.Type"}
+{"q":"Character.ToNumber","a":"function (character as nullable Character.Type) as nullable number"}
+{"q":"Character.Type","a":"type Character.Type"}
+{"q":"Combiner.CombineTextByDelimiter","a":"function (delimiter as text, optional quoteStyle as nullable number) as function"}
+{"q":"Combiner.CombineTextByEachDelimiter","a":"function (delimiters as list, optional quoteStyle as nullable number) as function"}
+{"q":"Combiner.CombineTextByLengths","a":"function (lengths as list, optional template as nullable text) as function"}
+{"q":"Combiner.CombineTextByPositions","a":"function (positions as list, optional template as nullable text) as function"}
+{"q":"Combiner.CombineTextByRanges","a":"function (ranges as list, optional template as nullable text) as function"}
+{"q":"CommonDataService.Database","a":"function (optional server as nullable text, optional options as nullable [optional CreateNavigationProperties = nullable logical, ...]) as table"}
+{"q":"Comparer.Equals","a":"function (comparer as function, x as any, y as any) as logical"}
+{"q":"Comparer.FromCulture","a":"function (culture as text, optional ignoreCase as nullable logical) as function"}
+{"q":"Comparer.Ordinal","a":"function (x as any, y as any) as number"}
+{"q":"Comparer.OrdinalIgnoreCase","a":"function (x as any, y as any) as number"}
+{"q":"Compression.Brotli","a":"3"}
+{"q":"Compression.Deflate","a":"1"}
+{"q":"Compression.GZip","a":"0"}
+{"q":"Compression.LZ4","a":"4"}
+{"q":"Compression.None","a":"-1"}
+{"q":"Compression.Snappy","a":"2"}
+{"q":"Compression.Type","a":"type number"}
+{"q":"Compression.Zstandard","a":"5"}
+{"q":"Csv.Document","a":"function (source as any, optional columns as any, optional delimiter as any, optional extraValues as nullable number, optional encoding as nullable number) as table"}
+{"q":"CsvStyle.QuoteAfterDelimiter","a":"0"}
+{"q":"CsvStyle.QuoteAlways","a":"1"}
+{"q":"CsvStyle.Type","a":"type number"}
+{"q":"Cube.AddAndExpandDimensionColumn","a":"function (cube as table, dimensionSelector as any, attributeNames as {text}, optional newColumnNames as any) as table"}
+{"q":"Cube.AddMeasureColumn","a":"function (cube as table, column as text, measureSelector as any) as table"}
+{"q":"Cube.ApplyParameter","a":"function (cube as table, parameter as any, optional arguments as nullable list) as table"}
+{"q":"Cube.AttributeMemberId","a":"function (attribute as any) as any"}
+{"q":"Cube.AttributeMemberProperty","a":"function (attribute as any, propertyName as text) as any"}
+{"q":"Cube.CollapseAndRemoveColumns","a":"function (cube as table, columnNames as {text}) as table"}
+{"q":"Cube.Dimensions","a":"function (cube as table) as table"}
+{"q":"Cube.DisplayFolders","a":"function (cube as table) as table"}
+{"q":"Cube.MeasureProperties","a":"function (cube as table) as table"}
+{"q":"Cube.MeasureProperty","a":"function (measure as any, propertyName as text) as any"}
+{"q":"Cube.Measures","a":"function (cube as any) as table"}
+{"q":"Cube.Parameters","a":"function (cube as table) as table"}
+{"q":"Cube.Properties","a":"function (cube as table) as table"}
+{"q":"Cube.PropertyKey","a":"function (property as any) as any"}
+{"q":"Cube.ReplaceDimensions","a":"function (cube as table, dimensions as any) as table"}
+{"q":"Cube.Transform","a":"function (cube as table, transforms as list) as table"}
+{"q":"Culture.Current","a":"\"de-DE\""}
+{"q":"Currency.From","a":"function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Currency.Type"}
+{"q":"Currency.Type","a":"type Currency.Type"}
+{"q":"DB2.Database","a":"function (server as text, database as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical, optional Implementation = nullable text, optional BinaryCodePage = nullable Int32.Type, optional PackageCollection = nullable text, optional UseDb2ConnectGateway = nullable logical]) as table"}
+{"q":"DataLake.Contents","a":"function (url as text, optional options as nullable [optional PageSize = number]) as table"}
+{"q":"DataLake.Files","a":"function (url as text, optional options as nullable record) as table"}
+{"q":"Date.AddDays","a":"function (dateTime as any, numberOfDays as number) as any"}
+{"q":"Date.AddMonths","a":"function (dateTime as any, numberOfMonths as number) as any"}
+{"q":"Date.AddQuarters","a":"function (dateTime as any, numberOfQuarters as number) as any"}
+{"q":"Date.AddWeeks","a":"function (dateTime as any, numberOfWeeks as number) as any"}
+{"q":"Date.AddYears","a":"function (dateTime as any, numberOfYears as number) as any"}
+{"q":"Date.Day","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"Date.DayOfWeek","a":"function (dateTime as any, optional firstDayOfWeek as nullable number) as nullable number"}
+{"q":"Date.DayOfWeekName","a":"function (date as any, optional culture as nullable text) as nullable text"}
+{"q":"Date.DayOfYear","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"Date.DaysInMonth","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"Date.EndOfDay","a":"function (dateTime as any) as any"}
+{"q":"Date.EndOfMonth","a":"function (dateTime as any) as any"}
+{"q":"Date.EndOfQuarter","a":"function (dateTime as any) as any"}
+{"q":"Date.EndOfWeek","a":"function (dateTime as any, optional firstDayOfWeek as nullable number) as any"}
+{"q":"Date.EndOfYear","a":"function (dateTime as any) as any"}
+{"q":"Date.From","a":"function (value as any, optional culture as nullable text) as nullable date"}
+{"q":"Date.FromText","a":"function (text as nullable text, optional options as any) as nullable date"}
+{"q":"Date.IsInCurrentDay","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInCurrentMonth","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInCurrentQuarter","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInCurrentWeek","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInCurrentYear","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInNextDay","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInNextMonth","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInNextNDays","a":"function (dateTime as any, days as number) as nullable logical"}
+{"q":"Date.IsInNextNMonths","a":"function (dateTime as any, months as number) as nullable logical"}
+{"q":"Date.IsInNextNQuarters","a":"function (dateTime as any, quarters as number) as nullable logical"}
+{"q":"Date.IsInNextNWeeks","a":"function (dateTime as any, weeks as number) as nullable logical"}
+{"q":"Date.IsInNextNYears","a":"function (dateTime as any, years as number) as nullable logical"}
+{"q":"Date.IsInNextQuarter","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInNextWeek","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInNextYear","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInPreviousDay","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInPreviousMonth","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInPreviousNDays","a":"function (dateTime as any, days as number) as nullable logical"}
+{"q":"Date.IsInPreviousNMonths","a":"function (dateTime as any, months as number) as nullable logical"}
+{"q":"Date.IsInPreviousNQuarters","a":"function (dateTime as any, quarters as number) as nullable logical"}
+{"q":"Date.IsInPreviousNWeeks","a":"function (dateTime as any, weeks as number) as nullable logical"}
+{"q":"Date.IsInPreviousNYears","a":"function (dateTime as any, years as number) as nullable logical"}
+{"q":"Date.IsInPreviousQuarter","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInPreviousWeek","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInPreviousYear","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsInYearToDate","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.IsLeapYear","a":"function (dateTime as any) as nullable logical"}
+{"q":"Date.Month","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"Date.MonthName","a":"function (date as any, optional culture as nullable text) as nullable text"}
+{"q":"Date.QuarterOfYear","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"Date.StartOfDay","a":"function (dateTime as any) as any"}
+{"q":"Date.StartOfMonth","a":"function (dateTime as any) as any"}
+{"q":"Date.StartOfQuarter","a":"function (dateTime as any) as any"}
+{"q":"Date.StartOfWeek","a":"function (dateTime as any, optional firstDayOfWeek as nullable number) as any"}
+{"q":"Date.StartOfYear","a":"function (dateTime as any) as any"}
+{"q":"Date.ToRecord","a":"function (date as date) as record"}
+{"q":"Date.ToText","a":"function (date as nullable date, optional options as any, optional culture as nullable text) as nullable text"}
+{"q":"Date.Type","a":"type date"}
+{"q":"Date.WeekOfMonth","a":"function (dateTime as any, optional firstDayOfWeek as nullable number) as nullable Int32.Type"}
+{"q":"Date.WeekOfYear","a":"function (dateTime as any, optional firstDayOfWeek as nullable number) as nullable Int32.Type"}
+{"q":"Date.Year","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"DateTime.AddZone","a":"function (dateTime as nullable datetime, timezoneHours as number, optional timezoneMinutes as nullable number) as nullable datetimezone"}
+{"q":"DateTime.Date","a":"function (dateTime as any) as nullable date"}
+{"q":"DateTime.FixedLocalNow","a":"function () as datetime"}
+{"q":"DateTime.From","a":"function (value as any, optional culture as nullable text) as nullable datetime"}
+{"q":"DateTime.FromFileTime","a":"function (fileTime as nullable number) as nullable datetime"}
+{"q":"DateTime.FromText","a":"function (text as nullable text, optional options as any) as nullable datetime"}
+{"q":"DateTime.IsInCurrentHour","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInCurrentMinute","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInCurrentSecond","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInNextHour","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInNextMinute","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInNextNHours","a":"function (dateTime as any, hours as number) as nullable logical"}
+{"q":"DateTime.IsInNextNMinutes","a":"function (dateTime as any, minutes as number) as nullable logical"}
+{"q":"DateTime.IsInNextNSeconds","a":"function (dateTime as any, seconds as number) as nullable logical"}
+{"q":"DateTime.IsInNextSecond","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInPreviousHour","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInPreviousMinute","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.IsInPreviousNHours","a":"function (dateTime as any, hours as number) as nullable logical"}
+{"q":"DateTime.IsInPreviousNMinutes","a":"function (dateTime as any, minutes as number) as nullable logical"}
+{"q":"DateTime.IsInPreviousNSeconds","a":"function (dateTime as any, seconds as number) as nullable logical"}
+{"q":"DateTime.IsInPreviousSecond","a":"function (dateTime as any) as nullable logical"}
+{"q":"DateTime.LocalNow","a":"function () as datetime"}
+{"q":"DateTime.Time","a":"function (dateTime as any) as nullable time"}
+{"q":"DateTime.ToRecord","a":"function (dateTime as datetime) as record"}
+{"q":"DateTime.ToText","a":"function (dateTime as nullable datetime, optional options as any, optional culture as nullable text) as nullable text"}
+{"q":"DateTime.Type","a":"type datetime"}
+{"q":"DateTimeZone.FixedLocalNow","a":"function () as datetimezone"}
+{"q":"DateTimeZone.FixedUtcNow","a":"function () as datetimezone"}
+{"q":"DateTimeZone.From","a":"function (value as any, optional culture as nullable text) as nullable datetimezone"}
+{"q":"DateTimeZone.FromFileTime","a":"function (fileTime as nullable number) as nullable datetimezone"}
+{"q":"DateTimeZone.FromText","a":"function (text as nullable text, optional options as any) as nullable datetimezone"}
+{"q":"DateTimeZone.LocalNow","a":"function () as datetimezone"}
+{"q":"DateTimeZone.RemoveZone","a":"function (dateTimeZone as nullable datetimezone) as nullable datetime"}
+{"q":"DateTimeZone.SwitchZone","a":"function (dateTimeZone as nullable datetimezone, timezoneHours as number, optional timezoneMinutes as nullable number) as nullable datetimezone"}
+{"q":"DateTimeZone.ToLocal","a":"function (dateTimeZone as nullable datetimezone) as nullable datetimezone"}
+{"q":"DateTimeZone.ToRecord","a":"function (dateTimeZone as datetimezone) as record"}
+{"q":"DateTimeZone.ToText","a":"function (dateTimeZone as nullable datetimezone, optional options as any, optional culture as nullable text) as nullable text"}
+{"q":"DateTimeZone.ToUtc","a":"function (dateTimeZone as nullable datetimezone) as nullable datetimezone"}
+{"q":"DateTimeZone.Type","a":"type datetimezone"}
+{"q":"DateTimeZone.UtcNow","a":"function () as datetimezone"}
+{"q":"DateTimeZone.ZoneHours","a":"function (dateTimeZone as nullable datetimezone) as nullable Int32.Type"}
+{"q":"DateTimeZone.ZoneMinutes","a":"function (dateTimeZone as nullable datetimezone) as nullable Int32.Type"}
+{"q":"Day.Friday","a":"5"}
+{"q":"Day.Monday","a":"1"}
+{"q":"Day.Saturday","a":"6"}
+{"q":"Day.Sunday","a":"0"}
+{"q":"Day.Thursday","a":"4"}
+{"q":"Day.Tuesday","a":"2"}
+{"q":"Day.Type","a":"type number"}
+{"q":"Day.Wednesday","a":"3"}
+{"q":"Decimal.From","a":"function (value as any, optional culture as nullable text) as nullable Decimal.Type"}
+{"q":"Decimal.Type","a":"type Decimal.Type"}
+{"q":"Diagnostics.ActivityId","a":"function () as nullable text"}
+{"q":"Diagnostics.CorrelationId","a":"function () as nullable text"}
+{"q":"Diagnostics.Trace","a":"function (traceLevel as number, message as anynonnull, value as any, optional delayed as nullable logical) as any"}
+{"q":"DirectQueryCapabilities.From","a":"function (value as any) as table [Name = any, Value = any]"}
+{"q":"Double.From","a":"function (value as any, optional culture as nullable text) as nullable Double.Type"}
+{"q":"Double.Type","a":"type Double.Type"}
+{"q":"Duration.Days","a":"function (duration as nullable duration) as nullable Int32.Type"}
+{"q":"Duration.From","a":"function (value as any) as nullable duration"}
+{"q":"Duration.FromText","a":"function (text as nullable text) as nullable duration"}
+{"q":"Duration.Hours","a":"function (duration as nullable duration) as nullable Int32.Type"}
+{"q":"Duration.Minutes","a":"function (duration as nullable duration) as nullable Int32.Type"}
+{"q":"Duration.Seconds","a":"function (duration as nullable duration) as nullable number"}
+{"q":"Duration.ToRecord","a":"function (duration as duration) as record"}
+{"q":"Duration.ToText","a":"function (duration as nullable duration, optional format as nullable text) as nullable text"}
+{"q":"Duration.TotalDays","a":"function (duration as nullable duration) as nullable number"}
+{"q":"Duration.TotalHours","a":"function (duration as nullable duration) as nullable number"}
+{"q":"Duration.TotalMinutes","a":"function (duration as nullable duration) as nullable number"}
+{"q":"Duration.TotalSeconds","a":"function (duration as nullable duration) as nullable number"}
+{"q":"Duration.Type","a":"type duration"}
+{"q":"Embedded.Value","a":"function (value as any, path as text) as any"}
+{"q":"Error.Record","a":"function (reason as text, optional message as nullable text, optional detail as any, optional parameters as nullable list, optional errorCode as nullable text) as record"}
+{"q":"Excel.CurrentWorkbook","a":"function () as table"}
+{"q":"Excel.RichDocument","a":"null"}
+{"q":"Excel.ShapeTable","a":"function (table as table, optional options as nullable [optional MaxDepth = nullable Int32.Type, optional AllowedTypeNames = nullable {text}, optional ApiVersion = nullable text]) as any"}
+{"q":"Excel.Workbook","a":"function (workbook as binary, optional useHeaders as any, optional delayTypes as nullable logical) as table"}
+{"q":"Exchange.Contents","a":"function (optional mailboxAddress as nullable text) as table"}
+{"q":"Expression.Constant","a":"function (value as any) as text"}
+{"q":"Expression.Evaluate","a":"function (document as text, optional environment as nullable record) as any"}
+{"q":"Expression.Identifier","a":"function (name as text) as text"}
+{"q":"ExtraValues.Error","a":"1"}
+{"q":"ExtraValues.Ignore","a":"2"}
+{"q":"ExtraValues.List","a":"0"}
+{"q":"ExtraValues.Type","a":"type number"}
+{"q":"Fabric.Warehouse","a":"function (optional options as nullable [optional HierarchicalNavigation = logical]) as table"}
+{"q":"File.Contents","a":"function (path as text, optional options as nullable [optional PreserveLastAccessTimes = nullable logical]) as binary"}
+{"q":"Folder.Contents","a":"function (path as text, optional options as nullable [optional PreserveLastAccessTimes = nullable logical]) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"Folder.Files","a":"function (path as text, optional options as nullable [optional PreserveLastAccessTimes = nullable logical]) as table [Content = binary, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key \"Folder Path\"+Name"}
+{"q":"Function.From","a":"function (functionType as type, function as function) as function"}
+{"q":"Function.Invoke","a":"function (function as function, args as list) as any"}
+{"q":"Function.InvokeAfter","a":"function (function as function, delay as duration) as any"}
+{"q":"Function.InvokeWithErrorContext","a":"function (function as function, context as text) as any"}
+{"q":"Function.IsDataSource","a":"function (function as function) as logical"}
+{"q":"Function.ScalarVector","a":"function (scalarFunctionType as type, vectorFunction as function) as function"}
+{"q":"Function.Type","a":"type function"}
+{"q":"Geography.FromWellKnownText","a":"function (input as nullable text) as nullable [Kind = text, optional SRID = number, ...]"}
+{"q":"Geography.ToWellKnownText","a":"function (input as nullable [Kind = text, optional SRID = number, ...], optional omitSRID as nullable logical) as nullable text"}
+{"q":"GeographyPoint.From","a":"function (longitude as Double.Type, latitude as Double.Type, optional z as nullable number, optional m as nullable number, optional srid as nullable Int32.Type) as [Kind = text, Longitude = number, Latitude = number, optional Z = number, optional M = number, optional SRID = number]"}
+{"q":"Geometry.FromWellKnownText","a":"function (input as nullable text) as nullable [Kind = text, ...]"}
+{"q":"Geometry.ToWellKnownText","a":"function (input as nullable [Kind = text, ...], optional omitSRID as nullable logical) as nullable text"}
+{"q":"GeometryPoint.From","a":"function (x as Double.Type, y as Double.Type, optional z as nullable number, optional m as nullable number, optional srid as nullable Int32.Type) as [Kind = text, X = number, Y = number, optional Z = number, optional M = number, optional SRID = number]"}
+{"q":"Graph.Nodes","a":"function (graph as record) as list"}
+{"q":"GroupKind.Global","a":"1"}
+{"q":"GroupKind.Local","a":"0"}
+{"q":"GroupKind.Type","a":"type number"}
+{"q":"Guid.From","a":"function (value as nullable text) as nullable Guid.Type"}
+{"q":"Guid.Type","a":"type Guid.Type"}
+{"q":"HdInsight.Containers","a":"function (account as text) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"HdInsight.Contents","a":"function (account as text) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"HdInsight.Files","a":"function (account as text, containerName as text) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"Hdfs.Contents","a":"function (url as text) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"Hdfs.Files","a":"function (url as text) as table [Content = binary, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key \"Folder Path\"+Name"}
+{"q":"Html.Table","a":"function (html as any, columnNameSelectorPairs as list, optional options as nullable [optional RowSelector = nullable text]) as table"}
+{"q":"Identity.From","a":"function (identityProvider as function () as any, value as any) as [IdentityProvider = function () as any, Token = any]"}
+{"q":"Identity.IsMemberOf","a":"function (identity as [IdentityProvider = function () as any, Token = any], collection as [IdentityProvider = function () as any, Token = any]) as logical"}
+{"q":"Identity.Type","a":"type [IdentityProvider = function () as any, Token = any]"}
+{"q":"IdentityProvider.Default","a":"function () as any"}
+{"q":"IdentityProvider.Type","a":"type function () as any"}
+{"q":"Informix.Database","a":"function (server as text, database as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical]) as table"}
+{"q":"Int16.From","a":"function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Int16.Type"}
+{"q":"Int16.Type","a":"type Int16.Type"}
+{"q":"Int32.From","a":"function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Int32.Type"}
+{"q":"Int32.Type","a":"type Int32.Type"}
+{"q":"Int64.From","a":"function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Int64.Type"}
+{"q":"Int64.Type","a":"type Int64.Type"}
+{"q":"Int8.From","a":"function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Int8.Type"}
+{"q":"Int8.Type","a":"type Int8.Type"}
+{"q":"ItemExpression.From","a":"function (function as function) as record"}
+{"q":"ItemExpression.Item","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"JoinAlgorithm.Dynamic","a":"0"}
+{"q":"JoinAlgorithm.LeftHash","a":"3"}
+{"q":"JoinAlgorithm.LeftIndex","a":"5"}
+{"q":"JoinAlgorithm.PairwiseHash","a":"1"}
+{"q":"JoinAlgorithm.RightHash","a":"4"}
+{"q":"JoinAlgorithm.RightIndex","a":"6"}
+{"q":"JoinAlgorithm.SortMerge","a":"2"}
+{"q":"JoinAlgorithm.Type","a":"type number"}
+{"q":"JoinKind.FullOuter","a":"3"}
+{"q":"JoinKind.Inner","a":"0"}
+{"q":"JoinKind.LeftAnti","a":"4"}
+{"q":"JoinKind.LeftOuter","a":"1"}
+{"q":"JoinKind.LeftSemi","a":"6"}
+{"q":"JoinKind.RightAnti","a":"5"}
+{"q":"JoinKind.RightOuter","a":"2"}
+{"q":"JoinKind.RightSemi","a":"7"}
+{"q":"JoinKind.Type","a":"type number"}
+{"q":"JoinSide.Left","a":"0"}
+{"q":"JoinSide.Right","a":"1"}
+{"q":"JoinSide.Type","a":"type number"}
+{"q":"Json.Document","a":"function (jsonText as any, optional encoding as nullable number) as any"}
+{"q":"Json.FromValue","a":"function (value as any, optional encoding as nullable number) as binary"}
+{"q":"Json.SchemaFromType","a":"function (type as type, optional options as nullable [optional SchemaVersion = nullable text, optional MaxDepth = nullable Int32.Type]) as record"}
+{"q":"Kusto.Contents","a":"function (cluster as text, optional database as nullable text, optional tableOrQuery as nullable text, optional options as nullable [optional MaxRows = number, optional MaxSize = number, optional NoTruncate = logical, optional AdditionalSetStatements = text]) as table"}
+{"q":"Kusto.Databases","a":"function (cluster as text, optional options as nullable record) as list"}
+{"q":"Lakehouse.Contents","a":"function (optional options as nullable [optional HierarchicalNavigation = logical, optional EnableVorder = logical, optional OutputMetadataRefresh = logical]) as table"}
+{"q":"LimitClauseKind.AnsiSql2008","a":"4"}
+{"q":"LimitClauseKind.Limit","a":"3"}
+{"q":"LimitClauseKind.LimitOffset","a":"2"}
+{"q":"LimitClauseKind.None","a":"0"}
+{"q":"LimitClauseKind.Top","a":"1"}
+{"q":"LimitClauseKind.Type","a":"type number"}
+{"q":"Lines.FromBinary","a":"function (binary as binary, optional quoteStyle as any, optional includeLineSeparators as nullable logical, optional encoding as nullable number) as list"}
+{"q":"Lines.FromText","a":"function (text as text, optional quoteStyle as any, optional includeLineSeparators as nullable logical) as list"}
+{"q":"Lines.ToBinary","a":"function (lines as list, optional lineSeparator as nullable text, optional encoding as nullable number, optional includeByteOrderMark as nullable logical) as binary"}
+{"q":"Lines.ToText","a":"function (lines as list, optional lineSeparator as nullable text) as text"}
+{"q":"List.Accumulate","a":"function (list as list, seed as any, accumulator as function) as any"}
+{"q":"List.AllTrue","a":"function (list as list) as logical"}
+{"q":"List.Alternate","a":"function (list as list, count as number, optional repeatInterval as nullable number, optional offset as nullable number) as list"}
+{"q":"List.AnyTrue","a":"function (list as list) as logical"}
+{"q":"List.Average","a":"function (list as list, optional precision as nullable number) as any"}
+{"q":"List.Buffer","a":"function (list as list) as list"}
+{"q":"List.Combine","a":"function (lists as list) as list"}
+{"q":"List.ConformToPageReader","a":"function (list as list, optional options as nullable record) as table"}
+{"q":"List.Contains","a":"function (list as list, value as any, optional equationCriteria as any) as logical"}
+{"q":"List.ContainsAll","a":"function (list as list, values as list, optional equationCriteria as any) as logical"}
+{"q":"List.ContainsAny","a":"function (list as list, values as list, optional equationCriteria as any) as logical"}
+{"q":"List.Count","a":"function (list as list) as number"}
+{"q":"List.Covariance","a":"function (numberList1 as list, numberList2 as list) as nullable number"}
+{"q":"List.DateTimeZones","a":"function (start as datetimezone, count as number, step as duration) as list"}
+{"q":"List.DateTimes","a":"function (start as datetime, count as number, step as duration) as list"}
+{"q":"List.Dates","a":"function (start as date, count as number, step as duration) as list"}
+{"q":"List.Difference","a":"function (list1 as list, list2 as list, optional equationCriteria as any) as list"}
+{"q":"List.Distinct","a":"function (list as list, optional equationCriteria as any) as list"}
+{"q":"List.Durations","a":"function (start as duration, count as number, step as duration) as list"}
+{"q":"List.FindText","a":"function (list as list, text as text) as list"}
+{"q":"List.First","a":"function (list as list, optional defaultValue as any) as any"}
+{"q":"List.FirstN","a":"function (list as list, countOrCondition as any) as any"}
+{"q":"List.Generate","a":"function (initial as function, condition as function, next as function, optional selector as nullable function) as list"}
+{"q":"List.InsertRange","a":"function (list as list, index as number, values as list) as list"}
+{"q":"List.Intersect","a":"function (lists as list, optional equationCriteria as any) as list"}
+{"q":"List.IsDistinct","a":"function (list as list, optional equationCriteria as any) as logical"}
+{"q":"List.IsEmpty","a":"function (list as list) as logical"}
+{"q":"List.Last","a":"function (list as list, optional defaultValue as any) as any"}
+{"q":"List.LastN","a":"function (list as list, optional countOrCondition as any) as any"}
+{"q":"List.MatchesAll","a":"function (list as list, condition as function) as logical"}
+{"q":"List.MatchesAny","a":"function (list as list, condition as function) as logical"}
+{"q":"List.Max","a":"function (list as list, optional default as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as any"}
+{"q":"List.MaxN","a":"function (list as list, countOrCondition as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as list"}
+{"q":"List.Median","a":"function (list as list, optional comparisonCriteria as any) as any"}
+{"q":"List.Min","a":"function (list as list, optional default as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as any"}
+{"q":"List.MinN","a":"function (list as list, countOrCondition as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as list"}
+{"q":"List.Mode","a":"function (list as list, optional equationCriteria as any) as any"}
+{"q":"List.Modes","a":"function (list as list, optional equationCriteria as any) as list"}
+{"q":"List.NonNullCount","a":"function (list as list) as number"}
+{"q":"List.Numbers","a":"function (start as number, count as number, optional increment as nullable number) as list"}
+{"q":"List.Percentile","a":"function (list as list, percentiles as any, optional options as nullable [optional PercentileMode = nullable number, optional Precision = nullable number]) as any"}
+{"q":"List.PositionOf","a":"function (list as list, value as any, optional occurrence as nullable number, optional equationCriteria as any) as any"}
+{"q":"List.PositionOfAny","a":"function (list as list, values as list, optional occurrence as nullable number, optional equationCriteria as any) as any"}
+{"q":"List.Positions","a":"function (list as list) as list"}
+{"q":"List.Product","a":"function (numbersList as list, optional precision as nullable number) as nullable number"}
+{"q":"List.Random","a":"function (count as number, optional seed as nullable number) as list"}
+{"q":"List.Range","a":"function (list as list, offset as number, optional count as nullable number) as list"}
+{"q":"List.RemoveFirstN","a":"function (list as list, optional countOrCondition as any) as list"}
+{"q":"List.RemoveItems","a":"function (list1 as list, list2 as list) as list"}
+{"q":"List.RemoveLastN","a":"function (list as list, optional countOrCondition as any) as list"}
+{"q":"List.RemoveMatchingItems","a":"function (list1 as list, list2 as list, optional equationCriteria as any) as list"}
+{"q":"List.RemoveNulls","a":"function (list as list) as list"}
+{"q":"List.RemoveRange","a":"function (list as list, index as number, optional count as nullable number) as list"}
+{"q":"List.Repeat","a":"function (list as list, count as number) as list"}
+{"q":"List.ReplaceMatchingItems","a":"function (list as list, replacements as list, optional equationCriteria as any) as list"}
+{"q":"List.ReplaceRange","a":"function (list as list, index as number, count as number, replaceWith as list) as list"}
+{"q":"List.ReplaceValue","a":"function (list as list, oldValue as any, newValue as any, replacer as function) as list"}
+{"q":"List.Reverse","a":"function (list as list) as list"}
+{"q":"List.Select","a":"function (list as list, selection as function) as list"}
+{"q":"List.Single","a":"function (list as list) as any"}
+{"q":"List.SingleOrDefault","a":"function (list as list, optional default as any) as any"}
+{"q":"List.Skip","a":"function (list as list, optional countOrCondition as any) as list"}
+{"q":"List.Sort","a":"function (list as list, optional comparisonCriteria as any) as list"}
+{"q":"List.Split","a":"function (list as list, pageSize as Int32.Type) as list"}
+{"q":"List.StandardDeviation","a":"function (numbersList as list) as nullable number"}
+{"q":"List.Sum","a":"function (list as list, optional precision as nullable number) as any"}
+{"q":"List.Times","a":"function (start as time, count as number, step as duration) as list"}
+{"q":"List.Transform","a":"function (list as list, transform as function) as list"}
+{"q":"List.TransformMany","a":"function (list as list, collectionTransform as function, resultTransform as function) as list"}
+{"q":"List.Type","a":"type list"}
+{"q":"List.Union","a":"function (lists as list, optional equationCriteria as any) as list"}
+{"q":"List.Zip","a":"function (lists as list) as list"}
+{"q":"Logical.From","a":"function (value as any) as nullable logical"}
+{"q":"Logical.FromText","a":"function (text as nullable text) as nullable logical"}
+{"q":"Logical.ToText","a":"function (logicalValue as nullable logical) as nullable text"}
+{"q":"Logical.Type","a":"type logical"}
+{"q":"MicrosoftGraphMail.Contents","a":"function (optional options as nullable [optional HierarchicalNavigation = logical, optional ColumnView = text]) as table"}
+{"q":"MissingField.Error","a":"0"}
+{"q":"MissingField.Ignore","a":"1"}
+{"q":"MissingField.Type","a":"type number"}
+{"q":"MissingField.UseNull","a":"2"}
+{"q":"Module.Versions","a":"function () as record"}
+{"q":"MySQL.Database","a":"function (server as text, database as text, optional options as nullable [optional Encoding = nullable number, optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional TreatTinyAsBoolean = nullable logical, optional OldGuids = nullable logical, optional ReturnSingleDatabase = nullable logical, optional HierarchicalNavigation = nullable logical]) as table"}
+{"q":"None.Type","a":"type none"}
+{"q":"Null.Type","a":"type null"}
+{"q":"Number.Abs","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Acos","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Asin","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Atan","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Atan2","a":"function (y as nullable number, x as nullable number) as nullable number"}
+{"q":"Number.BitwiseAnd","a":"function (number1 as nullable number, number2 as nullable number) as nullable number"}
+{"q":"Number.BitwiseNot","a":"function (number as any) as any"}
+{"q":"Number.BitwiseOr","a":"function (number1 as nullable number, number2 as nullable number) as nullable number"}
+{"q":"Number.BitwiseShiftLeft","a":"function (number1 as nullable number, number2 as nullable number) as nullable number"}
+{"q":"Number.BitwiseShiftRight","a":"function (number1 as nullable number, number2 as nullable number) as nullable number"}
+{"q":"Number.BitwiseXor","a":"function (number1 as nullable number, number2 as nullable number) as nullable number"}
+{"q":"Number.Combinations","a":"function (setSize as nullable number, combinationSize as nullable number) as nullable number"}
+{"q":"Number.Cos","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Cosh","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.E","a":"2.7182818284590451"}
+{"q":"Number.Epsilon","a":"4.9406564584124654E-324"}
+{"q":"Number.Exp","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Factorial","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.From","a":"function (value as any, optional culture as nullable text) as nullable number"}
+{"q":"Number.FromText","a":"function (text as nullable text, optional culture as nullable text) as nullable number"}
+{"q":"Number.IntegerDivide","a":"function (number1 as nullable number, number2 as nullable number, optional precision as nullable number) as nullable number"}
+{"q":"Number.IsEven","a":"function (number as number) as logical"}
+{"q":"Number.IsNaN","a":"function (number as number) as logical"}
+{"q":"Number.IsOdd","a":"function (number as number) as logical"}
+{"q":"Number.Ln","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Log","a":"function (number as nullable number, optional base as nullable number) as nullable number"}
+{"q":"Number.Log10","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Mod","a":"function (number as nullable number, divisor as nullable number, optional precision as nullable number) as nullable number"}
+{"q":"Number.NaN","a":"#nan"}
+{"q":"Number.NegativeInfinity","a":"-#infinity"}
+{"q":"Number.PI","a":"3.1415926535897931"}
+{"q":"Number.Permutations","a":"function (setSize as nullable number, permutationSize as nullable number) as nullable number"}
+{"q":"Number.PositiveInfinity","a":"#infinity"}
+{"q":"Number.Power","a":"function (number as nullable number, power as nullable number) as nullable number"}
+{"q":"Number.Random","a":"function () as number"}
+{"q":"Number.RandomBetween","a":"function (bottom as number, top as number) as number"}
+{"q":"Number.Round","a":"function (number as nullable number, optional digits as nullable number, optional roundingMode as nullable number) as nullable number"}
+{"q":"Number.RoundAwayFromZero","a":"function (number as nullable number, optional digits as nullable number) as nullable number"}
+{"q":"Number.RoundDown","a":"function (number as nullable number, optional digits as nullable number) as nullable number"}
+{"q":"Number.RoundTowardZero","a":"function (number as nullable number, optional digits as nullable number) as nullable number"}
+{"q":"Number.RoundUp","a":"function (number as nullable number, optional digits as nullable number) as nullable number"}
+{"q":"Number.Sign","a":"function (number as nullable number) as nullable Int32.Type"}
+{"q":"Number.Sin","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Sinh","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Sqrt","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Tan","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.Tanh","a":"function (number as nullable number) as nullable number"}
+{"q":"Number.ToText","a":"function (number as nullable number, optional format as nullable text, optional culture as nullable text) as nullable text"}
+{"q":"Number.Type","a":"type number"}
+{"q":"OData.Feed","a":"function (serviceUri as text, optional headers as nullable record, optional options as any) as any"}
+{"q":"ODataOmitValues.Nulls","a":"\"nulls\""}
+{"q":"ODataOmitValues.Type","a":"type text"}
+{"q":"Occurrence.All","a":"2"}
+{"q":"Occurrence.First","a":"0"}
+{"q":"Occurrence.Last","a":"1"}
+{"q":"Occurrence.Optional","a":"0"}
+{"q":"Occurrence.Repeating","a":"2"}
+{"q":"Occurrence.Required","a":"1"}
+{"q":"Occurrence.Type","a":"type number"}
+{"q":"Odbc.DataSource","a":"function (connectionString as any, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional HierarchicalNavigation = nullable logical, optional ConnectionTimeout = nullable duration, optional CommandTimeout = nullable duration, optional SqlCompatibleWindowsAuth = nullable logical, optional TableTypes = any]) as table"}
+{"q":"Odbc.InferOptions","a":"function (connectionString as any) as record"}
+{"q":"Odbc.Query","a":"function (connectionString as any, query as text, optional options as nullable [optional ConnectionTimeout = nullable duration, optional CommandTimeout = nullable duration, optional SqlCompatibleWindowsAuth = nullable logical]) as table"}
+{"q":"Office.InferChartPropertiesGenerator","a":"null"}
+{"q":"OleDb.DataSource","a":"function (connectionString as any, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional HierarchicalNavigation = nullable logical, optional ConnectionTimeout = nullable duration, optional CommandTimeout = nullable duration, optional SqlCompatibleWindowsAuth = nullable logical]) as table"}
+{"q":"OleDb.Query","a":"function (connectionString as any, query as text, optional options as nullable [optional ConnectionTimeout = nullable duration, optional CommandTimeout = nullable duration, optional SqlCompatibleWindowsAuth = nullable logical]) as table"}
+{"q":"OneLake.Contents","a":"function (path as text, optional options as nullable record) as table"}
+{"q":"OneLake.SqlAnalytics","a":"function (workspace as text, database as text, artifactType as text, optional options as nullable record) as table"}
+{"q":"Oracle.Database","a":"function (server as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical]) as table"}
+{"q":"Order.Ascending","a":"0"}
+{"q":"Order.Descending","a":"1"}
+{"q":"Order.Type","a":"type number"}
+{"q":"Password.Type","a":"type Password.Type"}
+{"q":"Pdf.Tables","a":"function (pdf as binary, optional options as nullable [optional Implementation = nullable text, optional StartPage = nullable Int32.Type, optional EndPage = nullable Int32.Type, optional MultiPageTables = nullable logical, optional EnforceBorderLines = nullable logical]) as table [Id = text, Name = text, Kind = text, Data = table] key Id"}
+{"q":"Percentage.From","a":"function (value as any, optional culture as nullable text) as nullable Percentage.Type"}
+{"q":"Percentage.Type","a":"type Percentage.Type"}
+{"q":"PercentileMode.ExcelExc","a":"2"}
+{"q":"PercentileMode.ExcelInc","a":"1"}
+{"q":"PercentileMode.SqlCont","a":"4"}
+{"q":"PercentileMode.SqlDisc","a":"3"}
+{"q":"PercentileMode.Type","a":"type number"}
+{"q":"PostgreSQL.Database","a":"function (server as text, database as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical, optional EnableBulkInsert = nullable logical]) as table"}
+{"q":"PowerPlatform.Dataflows","a":"function (optional options as nullable record) as table"}
+{"q":"PowerPoint.Presentation","a":"null"}
+{"q":"Precision.Decimal","a":"1"}
+{"q":"Precision.Double","a":"0"}
+{"q":"Precision.Type","a":"type number"}
+{"q":"Progress.DataSourceProgress","a":"function () as any"}
+{"q":"QuoteStyle.Csv","a":"1"}
+{"q":"QuoteStyle.None","a":"0"}
+{"q":"QuoteStyle.Type","a":"type number"}
+{"q":"RData.FromBinary","a":"function (stream as binary) as any"}
+{"q":"RankKind.Competition","a":"0"}
+{"q":"RankKind.Dense","a":"1"}
+{"q":"RankKind.Ordinal","a":"2"}
+{"q":"RankKind.Type","a":"type number"}
+{"q":"Record.AddField","a":"function (record as record, fieldName as text, value as any, optional delayed as nullable logical) as record"}
+{"q":"Record.Combine","a":"function (records as list) as record"}
+{"q":"Record.Field","a":"function (record as record, field as text) as any"}
+{"q":"Record.FieldCount","a":"function (record as record) as Int32.Type"}
+{"q":"Record.FieldNames","a":"function (record as record) as list"}
+{"q":"Record.FieldOrDefault","a":"function (record as nullable record, field as text, optional defaultValue as any) as any"}
+{"q":"Record.FieldValues","a":"function (record as record) as list"}
+{"q":"Record.FromList","a":"function (list as list, fields as any) as record"}
+{"q":"Record.FromTable","a":"function (table as table) as record"}
+{"q":"Record.HasFields","a":"function (record as record, fields as any) as logical"}
+{"q":"Record.RemoveFields","a":"function (record as record, fields as any, optional missingField as nullable number) as record"}
+{"q":"Record.RenameFields","a":"function (record as record, renames as list, optional missingField as nullable number) as record"}
+{"q":"Record.ReorderFields","a":"function (record as record, fieldOrder as list, optional missingField as nullable number) as record"}
+{"q":"Record.SelectFields","a":"function (record as record, fields as any, optional missingField as nullable number) as record"}
+{"q":"Record.ToList","a":"function (record as record) as list"}
+{"q":"Record.ToTable","a":"function (record as record) as table"}
+{"q":"Record.TransformFields","a":"function (record as record, transformOperations as list, optional missingField as nullable number) as record"}
+{"q":"Record.Type","a":"type record"}
+{"q":"RelativePosition.FromEnd","a":"1"}
+{"q":"RelativePosition.FromStart","a":"0"}
+{"q":"RelativePosition.Type","a":"type number"}
+{"q":"Replacer.ReplaceText","a":"function (text as nullable text, old as text, new as text) as nullable text"}
+{"q":"Replacer.ReplaceValue","a":"function (value as any, old as any, new as any) as any"}
+{"q":"Resource.Access","a":"function (resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any"}
+{"q":"RoundingMode.AwayFromZero","a":"2"}
+{"q":"RoundingMode.Down","a":"1"}
+{"q":"RoundingMode.ToEven","a":"4"}
+{"q":"RoundingMode.TowardZero","a":"3"}
+{"q":"RoundingMode.Type","a":"type number"}
+{"q":"RoundingMode.Up","a":"0"}
+{"q":"RowExpression.Column","a":"function (columnName as text) as record"}
+{"q":"RowExpression.From","a":"function (function as function) as record"}
+{"q":"RowExpression.Row","a":"[Kind = \"Invocation\", Function = [Kind = \"Constant\", Value = function () as any], Arguments = {}]"}
+{"q":"Salesforce.Data","a":"function (optional loginUrl as any, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional ApiVersion = nullable number, optional Timeout = nullable duration]) as table"}
+{"q":"Salesforce.Reports","a":"function (optional loginUrl as nullable text, optional options as nullable [optional ApiVersion = nullable number, optional Timeout = nullable duration]) as table"}
+{"q":"SapBusinessWarehouse.Cubes","a":"function (server as text, systemNumberOrSystemId as text, clientId as text, optional optionsOrLogonGroup as any, optional options as nullable [optional Culture = nullable text, optional LanguageCode = nullable text, optional Query = nullable text, optional ScaleMeasures = nullable logical, optional EnableStructures = nullable logical, optional Implementation = nullable text, optional ExecutionMode = nullable number, optional BatchSize = nullable Int32.Type]) as table"}
+{"q":"SapBusinessWarehouseExecutionMode.BasXml","a":"64"}
+{"q":"SapBusinessWarehouseExecutionMode.BasXmlGzip","a":"65"}
+{"q":"SapBusinessWarehouseExecutionMode.DataStream","a":"66"}
+{"q":"SapBusinessWarehouseExecutionMode.Type","a":"type number"}
+{"q":"SapHana.Database","a":"function (server as text, optional options as nullable [optional Query = nullable text, optional Distribution = nullable Int32.Type, optional Implementation = nullable text, optional EnableColumnBinding = nullable logical, optional ConnectionTimeout = nullable duration, optional CommandTimeout = nullable duration]) as table"}
+{"q":"SapHanaDistribution.All","a":"3"}
+{"q":"SapHanaDistribution.Connection","a":"1"}
+{"q":"SapHanaDistribution.Off","a":"0"}
+{"q":"SapHanaDistribution.Statement","a":"2"}
+{"q":"SapHanaDistribution.Type","a":"type number"}
+{"q":"SapHanaRangeOperator.Equals","a":"4"}
+{"q":"SapHanaRangeOperator.GreaterThan","a":"0"}
+{"q":"SapHanaRangeOperator.GreaterThanOrEquals","a":"2"}
+{"q":"SapHanaRangeOperator.LessThan","a":"1"}
+{"q":"SapHanaRangeOperator.LessThanOrEquals","a":"3"}
+{"q":"SapHanaRangeOperator.NotEquals","a":"5"}
+{"q":"SapHanaRangeOperator.Type","a":"type number"}
+{"q":"SharePoint.Contents","a":"function (url as text, optional options as nullable [optional ApiVersion = any, optional Implementation = nullable text]) as table [Content = any, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key Name"}
+{"q":"SharePoint.Files","a":"function (url as text, optional options as nullable [optional ApiVersion = any]) as table [Content = binary, Name = text, Extension = text, \"Date accessed\" = nullable datetime, \"Date modified\" = nullable datetime, \"Date created\" = nullable datetime, Attributes = nullable record, \"Folder Path\" = text] key \"Folder Path\"+Name"}
+{"q":"SharePoint.Tables","a":"function (url as text, optional options as nullable [optional ApiVersion = any, optional Implementation = nullable text, ViewMode = text, optional DisableAppendNoteColumns = nullable logical]) as table"}
+{"q":"Single.From","a":"function (value as any, optional culture as nullable text) as nullable Single.Type"}
+{"q":"Single.Type","a":"type Single.Type"}
+{"q":"Soda.Feed","a":"function (url as text) as table"}
+{"q":"Splitter.SplitByNothing","a":"function () as function"}
+{"q":"Splitter.SplitTextByAnyDelimiter","a":"function (delimiters as list, optional quoteStyle as nullable number, optional startAtEnd as nullable logical) as function"}
+{"q":"Splitter.SplitTextByCharacterTransition","a":"function (before as anynonnull, after as anynonnull) as function"}
+{"q":"Splitter.SplitTextByDelimiter","a":"function (delimiter as text, optional quoteStyle as nullable number, optional csvStyle as nullable number) as function"}
+{"q":"Splitter.SplitTextByEachDelimiter","a":"function (delimiters as list, optional quoteStyle as nullable number, optional startAtEnd as nullable logical) as function"}
+{"q":"Splitter.SplitTextByLengths","a":"function (lengths as list, optional startAtEnd as nullable logical) as function"}
+{"q":"Splitter.SplitTextByPositions","a":"function (positions as list, optional startAtEnd as nullable logical) as function"}
+{"q":"Splitter.SplitTextByRanges","a":"function (ranges as list, optional startAtEnd as nullable logical) as function"}
+{"q":"Splitter.SplitTextByRepeatedLengths","a":"function (length as number, optional startAtEnd as nullable logical) as function"}
+{"q":"Splitter.SplitTextByWhitespace","a":"function (optional quoteStyle as nullable number) as function"}
+{"q":"Sql.Database","a":"function (server as text, database as text, optional options as nullable [optional Query = nullable text, optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional MaxDegreeOfParallelism = nullable Int32.Type, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional EnableBulkInsert = nullable logical, optional HierarchicalNavigation = nullable logical, optional MultiSubnetFailover = nullable logical, optional UnsafeTypeConversions = nullable logical, optional ContextInfo = nullable binary, optional OmitSRID = nullable binary, optional EnableCrossDatabaseFolding = nullable logical]) as table"}
+{"q":"Sql.Databases","a":"function (server as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional MaxDegreeOfParallelism = nullable Int32.Type, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional EnableBulkInsert = nullable logical, optional HierarchicalNavigation = nullable logical, optional MultiSubnetFailover = nullable logical, optional UnsafeTypeConversions = nullable logical, optional ContextInfo = nullable binary, optional OmitSRID = nullable binary, optional EnableCrossDatabaseFolding = nullable logical]) as table"}
+{"q":"SqlExpression.SchemaFrom","a":"function (schema as any) as any"}
+{"q":"SqlExpression.ToExpression","a":"function (sql as text, environment as record) as text"}
+{"q":"Sybase.Database","a":"function (server as text, database as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical]) as table"}
+{"q":"Table.AddColumn","a":"function (table as table, newColumnName as text, columnGenerator as function, optional columnType as nullable type) as table"}
+{"q":"Table.AddFuzzyClusterColumn","a":"function (table as table, columnName as text, newColumnName as text, optional options as nullable [optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table"}
+{"q":"Table.AddIndexColumn","a":"function (table as table, newColumnName as text, optional initialValue as nullable number, optional increment as nullable number, optional columnType as nullable type) as table"}
+{"q":"Table.AddJoinColumn","a":"function (table1 as table, key1 as any, table2 as any, key2 as any, newColumnName as text) as table"}
+{"q":"Table.AddKey","a":"function (table as table, columns as {text}, isPrimary as logical) as table"}
+{"q":"Table.AddRankColumn","a":"function (table as table, newColumnName as text, comparisonCriteria as any, optional options as nullable [optional RankKind = nullable number]) as table"}
+{"q":"Table.AggregateTableColumn","a":"function (table as table, column as text, aggregations as list) as table"}
+{"q":"Table.AlternateRows","a":"function (table as table, offset as number, skip as number, take as number) as table"}
+{"q":"Table.ApproximateRowCount","a":"function (table as table) as number"}
+{"q":"Table.Buffer","a":"function (table as table, optional options as nullable [optional BufferMode = nullable number]) as table"}
+{"q":"Table.ClearDown","a":"function (table as table, columns as list) as table"}
+{"q":"Table.Column","a":"function (table as table, column as text) as list"}
+{"q":"Table.ColumnCount","a":"function (table as table) as number"}
+{"q":"Table.ColumnNames","a":"function (table as table) as list"}
+{"q":"Table.ColumnsOfType","a":"function (table as table, listOfTypes as list) as list"}
+{"q":"Table.Combine","a":"function (tables as list, optional columns as any) as table"}
+{"q":"Table.CombineColumns","a":"function (table as table, sourceColumns as list, combiner as function, column as text) as table"}
+{"q":"Table.CombineColumnsToRecord","a":"function (table as table, newColumnName as text, sourceColumns as list, optional options as nullable record) as table"}
+{"q":"Table.ConformToPageReader","a":"function (table as table, shapingFunction as function) as table"}
+{"q":"Table.Contains","a":"function (table as table, row as record, optional equationCriteria as any) as logical"}
+{"q":"Table.ContainsAll","a":"function (table as table, rows as list, optional equationCriteria as any) as logical"}
+{"q":"Table.ContainsAny","a":"function (table as table, rows as list, optional equationCriteria as any) as logical"}
+{"q":"Table.DemoteHeaders","a":"function (table as table) as table"}
+{"q":"Table.Distinct","a":"function (table as table, optional equationCriteria as any) as table"}
+{"q":"Table.DuplicateColumn","a":"function (table as table, columnName as text, newColumnName as text, optional columnType as nullable type) as table"}
+{"q":"Table.ExpandListColumn","a":"function (table as table, column as text) as table"}
+{"q":"Table.ExpandRecordColumn","a":"function (table as table, column as text, fieldNames as list, optional newColumnNames as nullable list) as table"}
+{"q":"Table.ExpandTableColumn","a":"function (table as table, column as text, columnNames as list, optional newColumnNames as nullable list) as table"}
+{"q":"Table.FillDown","a":"function (table as table, columns as list) as table"}
+{"q":"Table.FillUp","a":"function (table as table, columns as list) as table"}
+{"q":"Table.FilterWithDataTable","a":"function (table as table, dataTableIdentifier as text) as any"}
+{"q":"Table.FindText","a":"function (table as table, text as text) as table"}
+{"q":"Table.First","a":"function (table as table, optional default as any) as any"}
+{"q":"Table.FirstN","a":"function (table as table, countOrCondition as any) as table"}
+{"q":"Table.FirstValue","a":"function (table as table, optional default as any) as any"}
+{"q":"Table.FromColumns","a":"function (lists as list, optional columns as any) as table"}
+{"q":"Table.FromList","a":"function (list as list, optional splitter as nullable function, optional columns as any, optional default as any, optional extraValues as nullable number) as table"}
+{"q":"Table.FromPartitions","a":"function (partitionColumn as text, partitions as list, optional partitionColumnType as nullable type) as table"}
+{"q":"Table.FromRecords","a":"function (records as list, optional columns as any, optional missingField as nullable number) as table"}
+{"q":"Table.FromRows","a":"function (rows as list, optional columns as any) as table"}
+{"q":"Table.FromValue","a":"function (value as any, optional options as nullable record) as table"}
+{"q":"Table.FuzzyGroup","a":"function (table as table, key as any, aggregatedColumns as list, optional options as nullable [optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table"}
+{"q":"Table.FuzzyJoin","a":"function (table1 as table, key1 as any, table2 as table, key2 as any, optional joinKind as nullable number, optional joinOptions as nullable [optional ConcurrentRequests = nullable number, optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional NumberOfMatches = nullable number, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table"}
+{"q":"Table.FuzzyNestedJoin","a":"function (table1 as table, key1 as any, table2 as table, key2 as any, newColumnName as text, optional joinKind as nullable number, optional joinOptions as nullable [optional ConcurrentRequests = nullable number, optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional NumberOfMatches = nullable number, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table"}
+{"q":"Table.Group","a":"function (table as table, key as any, aggregatedColumns as list, optional groupKind as nullable number, optional comparer as nullable function) as table"}
+{"q":"Table.HasColumns","a":"function (table as table, columns as any) as logical"}
+{"q":"Table.InsertRows","a":"function (table as table, offset as number, rows as list) as table"}
+{"q":"Table.IsDistinct","a":"function (table as table, optional comparisonCriteria as any) as logical"}
+{"q":"Table.IsEmpty","a":"function (table as table) as logical"}
+{"q":"Table.Join","a":"function (table1 as table, key1 as any, table2 as table, key2 as any, optional joinKind as nullable number, optional joinAlgorithm as nullable number, optional keyEqualityComparers as nullable list) as table"}
+{"q":"Table.Keys","a":"function (table as table) as list"}
+{"q":"Table.Last","a":"function (table as table, optional default as any) as any"}
+{"q":"Table.LastN","a":"function (table as table, countOrCondition as any) as table"}
+{"q":"Table.MatchesAllRows","a":"function (table as table, condition as function) as logical"}
+{"q":"Table.MatchesAnyRows","a":"function (table as table, condition as function) as logical"}
+{"q":"Table.Max","a":"function (table as table, comparisonCriteria as any, optional default as any) as any"}
+{"q":"Table.MaxN","a":"function (table as table, comparisonCriteria as any, countOrCondition as any) as table"}
+{"q":"Table.Min","a":"function (table as table, comparisonCriteria as any, optional default as any) as any"}
+{"q":"Table.MinN","a":"function (table as table, comparisonCriteria as any, countOrCondition as any) as table"}
+{"q":"Table.NestedJoin","a":"function (table1 as table, key1 as any, table2 as any, key2 as any, newColumnName as text, optional joinKind as nullable number, optional keyEqualityComparers as nullable list) as table"}
+{"q":"Table.Partition","a":"function (table as table, column as text, groups as number, hash as function) as list"}
+{"q":"Table.PartitionKey","a":"function (table as table) as nullable list"}
+{"q":"Table.PartitionValues","a":"function (table as table) as table"}
+{"q":"Table.Pivot","a":"function (table as table, pivotValues as {text}, attributeColumn as text, valueColumn as text, optional aggregationFunction as nullable function) as table"}
+{"q":"Table.PositionOf","a":"function (table as table, row as record, optional occurrence as any, optional equationCriteria as any) as any"}
+{"q":"Table.PositionOfAny","a":"function (table as table, rows as list, optional occurrence as nullable number, optional equationCriteria as any) as any"}
+{"q":"Table.PrefixColumns","a":"function (table as table, prefix as text) as table"}
+{"q":"Table.Profile","a":"function (table as table, optional additionalAggregates as nullable list) as table"}
+{"q":"Table.PromoteHeaders","a":"function (table as table, optional options as nullable record) as table"}
+{"q":"Table.Range","a":"function (table as table, offset as number, optional count as nullable number) as table"}
+{"q":"Table.RemoveColumns","a":"function (table as table, columns as any, optional missingField as nullable number) as table"}
+{"q":"Table.RemoveFirstN","a":"function (table as table, optional countOrCondition as any) as table"}
+{"q":"Table.RemoveLastN","a":"function (table as table, optional countOrCondition as any) as table"}
+{"q":"Table.RemoveMatchingRows","a":"function (table as table, rows as list, optional equationCriteria as any) as table"}
+{"q":"Table.RemoveRows","a":"function (table as table, offset as number, optional count as nullable number) as table"}
+{"q":"Table.RemoveRowsWithErrors","a":"function (table as table, optional columns as nullable list) as table"}
+{"q":"Table.RenameColumns","a":"function (table as table, renames as list, optional missingField as nullable number) as table"}
+{"q":"Table.ReorderColumns","a":"function (table as table, columnOrder as list, optional missingField as nullable number) as table"}
+{"q":"Table.Repeat","a":"function (table as table, count as number) as table"}
+{"q":"Table.ReplaceErrorValues","a":"function (table as table, errorReplacement as list) as table"}
+{"q":"Table.ReplaceKeys","a":"function (table as table, keys as list) as table"}
+{"q":"Table.ReplaceMatchingRows","a":"function (table as table, replacements as list, optional equationCriteria as any) as table"}
+{"q":"Table.ReplacePartitionKey","a":"function (table as table, partitionKey as nullable list) as table"}
+{"q":"Table.ReplaceRelationshipIdentity","a":"function (value as any, identity as text) as any"}
+{"q":"Table.ReplaceRows","a":"function (table as table, offset as number, count as number, rows as list) as table"}
+{"q":"Table.ReplaceValue","a":"function (table as table, oldValue as any, newValue as any, replacer as function, columnsToSearch as list) as table"}
+{"q":"Table.ReverseRows","a":"function (table as table) as table"}
+{"q":"Table.RowCount","a":"function (table as table) as number"}
+{"q":"Table.Schema","a":"function (table as table) as table"}
+{"q":"Table.SelectColumns","a":"function (table as table, columns as any, optional missingField as nullable number) as table"}
+{"q":"Table.SelectRows","a":"function (table as table, condition as function) as table"}
+{"q":"Table.SelectRowsWithErrors","a":"function (table as table, optional columns as nullable list) as table"}
+{"q":"Table.SingleRow","a":"function (table as table) as record"}
+{"q":"Table.Skip","a":"function (table as table, optional countOrCondition as any) as table"}
+{"q":"Table.Sort","a":"function (table as table, comparisonCriteria as any) as table"}
+{"q":"Table.Split","a":"function (table as table, pageSize as Int32.Type) as list"}
+{"q":"Table.SplitAt","a":"function (table as table, count as Int64.Type) as list"}
+{"q":"Table.SplitColumn","a":"function (table as table, sourceColumn as text, splitter as function, optional columnNamesOrNumber as any, optional default as any, optional extraColumns as any) as table"}
+{"q":"Table.StopFolding","a":"function (table as table) as table"}
+{"q":"Table.ToColumns","a":"function (table as table) as list"}
+{"q":"Table.ToList","a":"function (table as table, optional combiner as nullable function) as list"}
+{"q":"Table.ToRecords","a":"function (table as table) as list"}
+{"q":"Table.ToRows","a":"function (table as table) as list"}
+{"q":"Table.TransformColumnNames","a":"function (table as table, nameGenerator as function, optional options as nullable record) as table"}
+{"q":"Table.TransformColumnTypes","a":"function (table as table, typeTransformations as list, optional culture as any) as table"}
+{"q":"Table.TransformColumns","a":"function (table as table, transformOperations as list, optional defaultTransformation as nullable function, optional missingField as nullable number) as table"}
+{"q":"Table.TransformRows","a":"function (table as table, transform as function) as list"}
+{"q":"Table.Transpose","a":"function (table as table, optional columns as any) as table"}
+{"q":"Table.Type","a":"type table"}
+{"q":"Table.Unpivot","a":"function (table as table, pivotColumns as {text}, attributeColumn as text, valueColumn as text) as table"}
+{"q":"Table.UnpivotOtherColumns","a":"function (table as table, pivotColumns as {text}, attributeColumn as text, valueColumn as text) as table"}
+{"q":"Table.View","a":"function (table as nullable table, handlers as record) as table"}
+{"q":"Table.ViewError","a":"function (errorRecord as record) as record"}
+{"q":"Table.ViewFunction","a":"function (function as function) as function"}
+{"q":"Table.WithErrorContext","a":"function (value as any, context as text) as any"}
+{"q":"Tables.GetRelationships","a":"function (tables as table, optional dataColumn as nullable text) as table"}
+{"q":"Teradata.Database","a":"function (server as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical]) as table"}
+{"q":"Text.AfterDelimiter","a":"function (text as nullable text, delimiter as text, optional index as any) as any"}
+{"q":"Text.At","a":"function (text as nullable text, index as number) as nullable Character.Type"}
+{"q":"Text.BeforeDelimiter","a":"function (text as nullable text, delimiter as text, optional index as any) as any"}
+{"q":"Text.BetweenDelimiters","a":"function (text as nullable text, startDelimiter as text, endDelimiter as text, optional startIndex as any, optional endIndex as any) as any"}
+{"q":"Text.Clean","a":"function (text as nullable text) as nullable text"}
+{"q":"Text.Combine","a":"function (texts as list, optional separator as nullable text) as text"}
+{"q":"Text.Contains","a":"function (text as nullable text, substring as text, optional comparer as nullable function) as nullable logical"}
+{"q":"Text.End","a":"function (text as nullable text, count as number) as nullable text"}
+{"q":"Text.EndsWith","a":"function (text as nullable text, substring as text, optional comparer as nullable function) as nullable logical"}
+{"q":"Text.Format","a":"function (formatString as text, arguments as any, optional culture as nullable text) as text"}
+{"q":"Text.From","a":"function (value as any, optional culture as nullable text) as nullable text"}
+{"q":"Text.FromBinary","a":"function (binary as nullable binary, optional encoding as nullable number) as nullable text"}
+{"q":"Text.InferNumberType","a":"function (text as text, optional culture as nullable text) as type"}
+{"q":"Text.Insert","a":"function (text as nullable text, offset as number, newText as text) as nullable text"}
+{"q":"Text.Length","a":"function (text as nullable text) as nullable Int32.Type"}
+{"q":"Text.Lower","a":"function (text as nullable text, optional culture as nullable text) as nullable text"}
+{"q":"Text.Middle","a":"function (text as nullable text, start as number, optional count as nullable number) as nullable text"}
+{"q":"Text.NewGuid","a":"function () as Guid.Type"}
+{"q":"Text.PadEnd","a":"function (text as nullable text, count as number, optional character as nullable Character.Type) as nullable text"}
+{"q":"Text.PadStart","a":"function (text as nullable text, count as number, optional character as nullable Character.Type) as nullable text"}
+{"q":"Text.PositionOf","a":"function (text as text, substring as text, optional occurrence as nullable number, optional comparer as nullable function) as any"}
+{"q":"Text.PositionOfAny","a":"function (text as text, characters as list, optional occurrence as nullable number) as any"}
+{"q":"Text.Proper","a":"function (text as nullable text, optional culture as nullable text) as nullable text"}
+{"q":"Text.Range","a":"function (text as nullable text, offset as number, optional count as nullable number) as nullable text"}
+{"q":"Text.Remove","a":"function (text as nullable text, removeChars as any) as nullable text"}
+{"q":"Text.RemoveRange","a":"function (text as nullable text, offset as number, optional count as nullable number) as nullable text"}
+{"q":"Text.Repeat","a":"function (text as nullable text, count as number) as nullable text"}
+{"q":"Text.Replace","a":"function (text as nullable text, old as text, new as text) as nullable text"}
+{"q":"Text.ReplaceRange","a":"function (text as nullable text, offset as number, count as number, newText as text) as nullable text"}
+{"q":"Text.Reverse","a":"function (text as nullable text) as nullable text"}
+{"q":"Text.Select","a":"function (text as nullable text, selectChars as any) as nullable text"}
+{"q":"Text.Split","a":"function (text as text, separator as text) as list"}
+{"q":"Text.SplitAny","a":"function (text as text, separators as text) as list"}
+{"q":"Text.Start","a":"function (text as nullable text, count as number) as nullable text"}
+{"q":"Text.StartsWith","a":"function (text as nullable text, substring as text, optional comparer as nullable function) as nullable logical"}
+{"q":"Text.ToBinary","a":"function (text as nullable text, optional encoding as nullable number, optional includeByteOrderMark as nullable logical) as nullable binary"}
+{"q":"Text.ToList","a":"function (text as text) as list"}
+{"q":"Text.Trim","a":"function (text as nullable text, optional trim as any) as nullable text"}
+{"q":"Text.TrimEnd","a":"function (text as nullable text, optional trim as any) as nullable text"}
+{"q":"Text.TrimStart","a":"function (text as nullable text, optional trim as any) as nullable text"}
+{"q":"Text.Type","a":"type text"}
+{"q":"Text.Upper","a":"function (text as nullable text, optional culture as nullable text) as nullable text"}
+{"q":"TextEncoding.Ascii","a":"20127"}
+{"q":"TextEncoding.BigEndianUnicode","a":"1201"}
+{"q":"TextEncoding.Type","a":"type number"}
+{"q":"TextEncoding.Unicode","a":"1200"}
+{"q":"TextEncoding.Utf16","a":"1200"}
+{"q":"TextEncoding.Utf8","a":"65001"}
+{"q":"TextEncoding.Windows","a":"1252"}
+{"q":"Time.EndOfHour","a":"function (dateTime as any) as any"}
+{"q":"Time.From","a":"function (value as any, optional culture as nullable text) as nullable time"}
+{"q":"Time.FromText","a":"function (text as nullable text, optional options as any) as nullable time"}
+{"q":"Time.Hour","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"Time.Minute","a":"function (dateTime as any) as nullable Int32.Type"}
+{"q":"Time.Second","a":"function (dateTime as any) as nullable number"}
+{"q":"Time.StartOfHour","a":"function (dateTime as any) as any"}
+{"q":"Time.ToRecord","a":"function (time as time) as record"}
+{"q":"Time.ToText","a":"function (time as nullable time, optional options as any, optional culture as nullable text) as nullable text"}
+{"q":"Time.Type","a":"type time"}
+{"q":"TimeZone.Current","a":"\"W. Europe Standard Time\""}
+{"q":"TraceLevel.Critical","a":"1"}
+{"q":"TraceLevel.Error","a":"2"}
+{"q":"TraceLevel.Information","a":"8"}
+{"q":"TraceLevel.Type","a":"type number"}
+{"q":"TraceLevel.Verbose","a":"16"}
+{"q":"TraceLevel.Warning","a":"4"}
+{"q":"Type.AddTableKey","a":"function (table as type, columns as {text}, isPrimary as logical) as type"}
+{"q":"Type.ClosedRecord","a":"function (type as type) as type"}
+{"q":"Type.Facets","a":"function (type as type) as [NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]"}
+{"q":"Type.ForFunction","a":"function (signature as record, min as number) as type"}
+{"q":"Type.ForRecord","a":"function (fields as record, open as logical) as type"}
+{"q":"Type.FunctionParameters","a":"function (type as type) as record"}
+{"q":"Type.FunctionRequiredParameters","a":"function (type as type) as Int32.Type"}
+{"q":"Type.FunctionReturn","a":"function (type as type) as type"}
+{"q":"Type.Is","a":"function (type1 as type, type2 as type) as logical"}
+{"q":"Type.IsNullable","a":"function (type as type) as logical"}
+{"q":"Type.IsOpenRecord","a":"function (type as type) as logical"}
+{"q":"Type.ListItem","a":"function (type as type) as type"}
+{"q":"Type.NonNullable","a":"function (type as type) as type"}
+{"q":"Type.OpenRecord","a":"function (type as type) as type"}
+{"q":"Type.RecordFields","a":"function (type as type) as record"}
+{"q":"Type.ReplaceFacets","a":"function (type as type, facets as record) as type"}
+{"q":"Type.ReplaceTableKeys","a":"function (tableType as type, keys as list) as type"}
+{"q":"Type.ReplaceTablePartitionKey","a":"function (tableType as type, partitionKey as nullable list) as type"}
+{"q":"Type.TableColumn","a":"function (tableType as type, column as text) as type"}
+{"q":"Type.TableKeys","a":"function (tableType as type) as list"}
+{"q":"Type.TablePartitionKey","a":"function (tableType as type) as nullable list"}
+{"q":"Type.TableRow","a":"function (table as type) as type"}
+{"q":"Type.TableSchema","a":"function (tableType as type) as table"}
+{"q":"Type.Type","a":"type type"}
+{"q":"Type.Union","a":"function (types as list) as type"}
+{"q":"Uri.BuildQueryString","a":"function (query as record) as text"}
+{"q":"Uri.Combine","a":"function (baseUri as text, relativeUri as text) as text"}
+{"q":"Uri.EscapeDataString","a":"function (data as text) as text"}
+{"q":"Uri.Parts","a":"function (absoluteUri as text) as [Scheme = text, Host = text, Port = number, Path = text, Query = record, Fragment = text, UserName = text, Password = text]"}
+{"q":"Uri.Type","a":"type Uri.Type"}
+{"q":"Value.Add","a":"function (value1 as any, value2 as any, optional precision as nullable number) as any"}
+{"q":"Value.Alternates","a":"function (alternates as list) as any"}
+{"q":"Value.As","a":"function (value as any, type as type) as any"}
+{"q":"Value.Compare","a":"function (value1 as any, value2 as any, optional precision as nullable number) as number"}
+{"q":"Value.Divide","a":"function (value1 as any, value2 as any, optional precision as nullable number) as any"}
+{"q":"Value.Equals","a":"function (value1 as any, value2 as any, optional precision as nullable number) as logical"}
+{"q":"Value.Expression","a":"function (value as any) as nullable record"}
+{"q":"Value.Firewall","a":"function (key as text) as any"}
+{"q":"Value.FromText","a":"function (text as any, optional culture as nullable text) as any"}
+{"q":"Value.Is","a":"function (value as any, type as type) as logical"}
+{"q":"Value.Lineage","a":"function (value as any) as any"}
+{"q":"Value.Metadata","a":"function (value as any) as any"}
+{"q":"Value.Multiply","a":"function (value1 as any, value2 as any, optional precision as nullable number) as any"}
+{"q":"Value.NativeQuery","a":"function (target as any, query as text, optional parameters as any, optional options as nullable record) as any"}
+{"q":"Value.NullableEquals","a":"function (value1 as any, value2 as any, optional precision as nullable number) as nullable logical"}
+{"q":"Value.Optimize","a":"function (value as any) as any"}
+{"q":"Value.RemoveMetadata","a":"function (value as any, optional metaValue as any) as any"}
+{"q":"Value.ReplaceMetadata","a":"function (value as any, metaValue as any) as any"}
+{"q":"Value.ReplaceType","a":"function (value as any, type as type) as any"}
+{"q":"Value.ResourceExpression","a":"function (value as any) as any"}
+{"q":"Value.Subtract","a":"function (value1 as any, value2 as any, optional precision as nullable number) as any"}
+{"q":"Value.Traits","a":"function (value as any) as table"}
+{"q":"Value.Type","a":"function (value as any) as type"}
+{"q":"Value.VersionIdentity","a":"function (value as any) as any"}
+{"q":"Value.Versions","a":"function (value as any) as table"}
+{"q":"Value.ViewError","a":"function (errorRecord as record) as record"}
+{"q":"Value.ViewFunction","a":"function (function as function) as function"}
+{"q":"Variable.Value","a":"function (identifier as text) as any"}
+{"q":"Variable.ValueOrDefault","a":"function (identifier as text, optional defaultValue as any) as any"}
+{"q":"Web.BrowserContents","a":"function (url as text, optional options as nullable [optional ApiKeyName = nullable text, optional WaitFor = nullable [optional Selector = nullable text, optional Timeout = nullable duration]]) as text"}
+{"q":"Web.Contents","a":"function (url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text, optional Content = nullable binary]) as binary"}
+{"q":"Web.Headers","a":"function (url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text]) as record"}
+{"q":"Web.Page","a":"function (html as any) as table"}
+{"q":"WebAction.Request","a":"function (method as text, url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text, optional Content = nullable binary]) as anynonnull"}
+{"q":"WebMethod.Delete","a":"\"DELETE\""}
+{"q":"WebMethod.Get","a":"\"GET\""}
+{"q":"WebMethod.Head","a":"\"HEAD\""}
+{"q":"WebMethod.Patch","a":"\"PATCH\""}
+{"q":"WebMethod.Post","a":"\"POST\""}
+{"q":"WebMethod.Put","a":"\"PUT\""}
+{"q":"WebMethod.Type","a":"type text"}
+{"q":"Xml.Document","a":"function (contents as any, optional encoding as nullable number) as table"}
+{"q":"Xml.Tables","a":"function (contents as any, optional options as nullable record, optional encoding as nullable number) as table"}

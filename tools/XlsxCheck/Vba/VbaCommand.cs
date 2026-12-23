@@ -1,0 +1,138 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using FreeSlate.Vba;
+using FreeSlate.Xlsx;
+
+namespace XlsxCheck.Vba;
+
+/// <summary>
+/// Has the engine's machine answer the questions about VBA and compares what it says with Excel's answers, line by line. Numbers found by coming nearer
+/// step by step may differ in their last digits: those are counted for themselves.
+/// </summary>
+public sealed partial class VbaCommand : ICheckCommand
+{
+    public string Name => "vba";
+
+    public string Help => "vba [file…] [--all] [--slow]        the answers of the engine's machine for VBA beside Excel's (questions/vba); --all shows every difference";
+
+    /// <summary>What a program of the questions may do: nothing but see the day on which Excel was asked.</summary>
+    internal sealed class AskHost(DateTime now) : IVbaHost
+    {
+        public VbaMemoryFiles Disk { get; } = new();
+
+        public VbaFiles? Files => Disk;
+        public DateTime Now { get; } = now;
+        public List<string> Printed { get; } = [];
+
+        public void Print(string text, bool endsLine) => Printed.Add(text);
+    }
+
+    public int Run(List<string> words, List<string> options)
+    {
+        var (same, close, other, missing) = (0, 0, 0, 0);
+        foreach (var file in VbaQuestions.All(words))
+        {
+            if (file.Answers() is not { } answers)
+            {
+                Console.WriteLine($"{file.Name}: Excel was not asked yet, or the questions changed since");
+                missing += file.Functions.Count;
+                continue;
+            }
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var (s, c, o) = Compare(file, answers, options.Contains("--all") ? int.MaxValue : words.Count > 0 ? 40 : 6);
+            (same, close, other) = (same + s, close + c, other + o);
+            Console.WriteLine($"{file.Name}: {s} as Excel, {c} close, {o} otherwise, {clock.Elapsed.TotalSeconds:0.0} s");
+        }
+        Console.WriteLine($"vba: {same} answers as Excel, {close} close, {other} otherwise, {missing} not asked");
+        return other > 0 ? 1 : 0;
+    }
+
+    static (int Same, int Close, int Other) Compare(VbaQuestions file, Dictionary<string, string[]> answers, int shown)
+    {
+        var (same, close, other) = (0, 0, 0);
+        var machine = Machine(file.Modules, file.AskedOn);
+        foreach (var (module, function) in file.Functions)
+        {
+            var wanted = answers.GetValueOrDefault(function) ?? [];
+            string[] got;
+            try
+            {
+                machine.StepLimit = 50_000_000;
+                got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function) : machine.Run(module + "." + function).ToText());
+            }
+            catch (Exception e)
+            {
+                got = ["failed: " + e.GetType().Name + ": " + e.Message + (e is VbaException { Places.Count: > 0 } v ? " at " + v.Places[0] : "")];
+                if (e is not (VbaException or VbaCompileException or OperationCanceledException))
+                    Console.WriteLine(e.ToString());
+            }
+            var asked = Asked(file, module, function);
+            for (var i = 0; i < Math.Max(wanted.Length, got.Length); i++)
+            {
+                var (excel, ours) = (i < wanted.Length ? wanted[i] : "(nothing)", i < got.Length ? got[i] : "(nothing)");
+                // A line of a table: its cells one by one.
+                var (cells, mine) = (excel.Split(" | "), ours.Split(" | "));
+                if (cells.Length != mine.Length)
+                    (cells, mine) = ([excel], [ours]);
+                for (var j = 0; j < cells.Length; j++)
+                {
+                    if (cells[j] == mine[j])
+                        same++;
+                    else if (IsClose(cells[j], mine[j]))
+                        close++;
+                    else if (other++ < shown)
+                        Console.WriteLine($"  {function} {i + 1}{(j > 0 ? $" {cells[0]} {(j <= wanted.Length ? wanted[j - 1].Split(" | ")[0] : "")}" : "")}: Excel {cells[j]}, ours {mine[j]}{(asked.Count == wanted.Length ? "    " + asked[i] : "")}");
+                }
+            }
+        }
+        return (same, close, other);
+    }
+
+    internal static VbaMachine Machine(IEnumerable<(string Name, string Source)> modules, DateTime now)
+    {
+        var project = new VbaProject();
+        foreach (var (name, source) in modules)
+            project.Add(source.StartsWith(MacroBook.ClassHead, StringComparison.Ordinal) ? VbaModuleKind.Class : VbaModuleKind.Standard, name, source);
+        return new VbaMachine(project, new AskHost(now), Culture.DeDE);
+    }
+
+    /// <summary>What a module of one's own says when it does not compile: the first error's text, as far as Excel's words are known.</summary>
+    static string Compiled(VbaQuestions file, string module, string function)
+    {
+        var machine = Machine(file.Modules.Where(m => m.Name == module || m.Name == "Helpers"), file.AskedOn);
+        try
+        {
+            return machine.Run(module + "." + function).ToText();
+        }
+        catch (VbaCompileException e)
+        {
+            return "failed: " + e.Errors[0].Code;
+        }
+    }
+
+    /// <summary>The lines of a function that note one answer each.</summary>
+    static List<string> Asked(VbaQuestions file, string module, string function)
+    {
+        var source = file.Modules.Find(m => m.Name == module).Source;
+        var head = Regex.Match(source, @"Function " + function + @"\(\)[^\n]*\n(.*?)\nEnd Function", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        return [.. head.Groups[1].Value.Split('\n').Where(l => Noted().IsMatch(l)).Select(l => l.Trim())];
+    }
+
+    [GeneratedRegex(@"(^|: |Then )\s*P ")]
+    private static partial Regex Noted();
+
+    static bool IsClose(string a, string b)
+    {
+        if (a.Length < 2 || b.Length < 2 || a[0] != b[0] || a[0] is not ('D' or 'S' or 'T'))
+            return false;
+        return Number(a) is { } x && Number(b) is { } y && Math.Abs(x - y) <= 1e-9 * Math.Max(Math.Abs(x), Math.Abs(y));
+
+        static double? Number(string text)
+        {
+            var end = text.IndexOf('=');
+            if (end > 0 && long.TryParse(text.AsSpan(end + 1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var bits))
+                return BitConverter.Int64BitsToDouble(bits);
+            return double.TryParse((end > 0 ? text[1..end] : text[1..]).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
+        }
+    }
+}
