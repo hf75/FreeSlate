@@ -41,9 +41,9 @@ public sealed class CustomLists : Collection<IReadOnlyList<string>>
     /// <summary>The days and months of a language and, where it is another, of English.</summary>
     internal static IEnumerable<string[]> BuiltIn(Culture culture)
     {
-        var own = FormatWords.Of(culture).Names;
+        var own = culture.Words.Names;
         // In English the week begins on Sunday, elsewhere on Monday.
-        var english = culture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+        var english = culture.RegionName.StartsWith("en", StringComparison.OrdinalIgnoreCase);
         foreach (var names in english ? new[] { own } : [own, DateNames.English])
         {
             yield return english ? names.ShortDays : [.. names.ShortDays[1..], names.ShortDays[0]];

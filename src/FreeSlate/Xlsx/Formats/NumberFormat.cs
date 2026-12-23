@@ -331,7 +331,8 @@ public sealed class NumberFormat
         if (Choose(value) is not var (section, absolute))
             return Hashes;
         var minus = value < 0 && !absolute;
-        var writer = new FormatWriter(culture);
+        var numerals = (numeric[0].Digits | numeric[0].Spelling) == 0 ? null : Numerals.Of(numeric[0], culture);
+        var writer = new FormatWriter(culture, numerals);
         if (!writer.Number(section, value, date1904, generalCells))
             return Hashes;
         // A negative number that shows as nothing but zeros is shown as the same number above zero would be.
@@ -341,7 +342,7 @@ public sealed class NumberFormat
                 return Hashes;
             section = again;
             minus = false;
-            writer = new FormatWriter(culture);
+            writer = new FormatWriter(culture, numerals);
             if (!writer.Number(section, -value, date1904, generalCells))
                 return Hashes;
         }

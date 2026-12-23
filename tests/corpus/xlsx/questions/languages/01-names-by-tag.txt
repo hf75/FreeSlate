@@ -1,0 +1,821 @@
+# The names of months and days and the halves of the day, by the language a tag of a format code names.
+
+# af-ZA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-436]MMMM","[$-436]T MMMM","[$-436]MMM","[$-436]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-436]TTTT","[$-436]TTT"})
+? =TEXT({0.25,0.75},"[$-436]hh:mm AM/PM")
+
+# ar-AE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3801]MMMM","[$-3801]T MMMM","[$-3801]MMM","[$-3801]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3801]TTTT","[$-3801]TTT"})
+? =TEXT({0.25,0.75},"[$-3801]hh:mm AM/PM")
+
+# ar-BH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3C01]MMMM","[$-3C01]T MMMM","[$-3C01]MMM","[$-3C01]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3C01]TTTT","[$-3C01]TTT"})
+? =TEXT({0.25,0.75},"[$-3C01]hh:mm AM/PM")
+
+# ar-DZ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1401]MMMM","[$-1401]T MMMM","[$-1401]MMM","[$-1401]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1401]TTTT","[$-1401]TTT"})
+? =TEXT({0.25,0.75},"[$-1401]hh:mm AM/PM")
+
+# ar-EG
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-C01]MMMM","[$-C01]T MMMM","[$-C01]MMM","[$-C01]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-C01]TTTT","[$-C01]TTT"})
+? =TEXT({0.25,0.75},"[$-C01]hh:mm AM/PM")
+
+# ar-IQ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-801]MMMM","[$-801]T MMMM","[$-801]MMM","[$-801]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-801]TTTT","[$-801]TTT"})
+? =TEXT({0.25,0.75},"[$-801]hh:mm AM/PM")
+
+# ar-JO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2C01]MMMM","[$-2C01]T MMMM","[$-2C01]MMM","[$-2C01]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2C01]TTTT","[$-2C01]TTT"})
+? =TEXT({0.25,0.75},"[$-2C01]hh:mm AM/PM")
+
+# ar-KW
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3401]MMMM","[$-3401]T MMMM","[$-3401]MMM","[$-3401]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3401]TTTT","[$-3401]TTT"})
+? =TEXT({0.25,0.75},"[$-3401]hh:mm AM/PM")
+
+# ar-LB
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3001]MMMM","[$-3001]T MMMM","[$-3001]MMM","[$-3001]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3001]TTTT","[$-3001]TTT"})
+? =TEXT({0.25,0.75},"[$-3001]hh:mm AM/PM")
+
+# ar-LY
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1001]MMMM","[$-1001]T MMMM","[$-1001]MMM","[$-1001]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1001]TTTT","[$-1001]TTT"})
+? =TEXT({0.25,0.75},"[$-1001]hh:mm AM/PM")
+
+# ar-MA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1801]MMMM","[$-1801]T MMMM","[$-1801]MMM","[$-1801]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1801]TTTT","[$-1801]TTT"})
+? =TEXT({0.25,0.75},"[$-1801]hh:mm AM/PM")
+
+# ar-OM
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2001]MMMM","[$-2001]T MMMM","[$-2001]MMM","[$-2001]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2001]TTTT","[$-2001]TTT"})
+? =TEXT({0.25,0.75},"[$-2001]hh:mm AM/PM")
+
+# ar-QA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-4001]MMMM","[$-4001]T MMMM","[$-4001]MMM","[$-4001]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-4001]TTTT","[$-4001]TTT"})
+? =TEXT({0.25,0.75},"[$-4001]hh:mm AM/PM")
+
+# ar-SA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-401]MMMM","[$-401]T MMMM","[$-401]MMM","[$-401]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-401]TTTT","[$-401]TTT"})
+? =TEXT({0.25,0.75},"[$-401]hh:mm AM/PM")
+
+# ar-SY
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2801]MMMM","[$-2801]T MMMM","[$-2801]MMM","[$-2801]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2801]TTTT","[$-2801]TTT"})
+? =TEXT({0.25,0.75},"[$-2801]hh:mm AM/PM")
+
+# ar-TN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1C01]MMMM","[$-1C01]T MMMM","[$-1C01]MMM","[$-1C01]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1C01]TTTT","[$-1C01]TTT"})
+? =TEXT({0.25,0.75},"[$-1C01]hh:mm AM/PM")
+
+# ar-YE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2401]MMMM","[$-2401]T MMMM","[$-2401]MMM","[$-2401]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2401]TTTT","[$-2401]TTT"})
+? =TEXT({0.25,0.75},"[$-2401]hh:mm AM/PM")
+
+# az-Latn-AZ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-42C]MMMM","[$-42C]T MMMM","[$-42C]MMM","[$-42C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-42C]TTTT","[$-42C]TTT"})
+? =TEXT({0.25,0.75},"[$-42C]hh:mm AM/PM")
+
+# be-BY
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-423]MMMM","[$-423]T MMMM","[$-423]MMM","[$-423]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-423]TTTT","[$-423]TTT"})
+? =TEXT({0.25,0.75},"[$-423]hh:mm AM/PM")
+
+# bg-BG
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-402]MMMM","[$-402]T MMMM","[$-402]MMM","[$-402]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-402]TTTT","[$-402]TTT"})
+? =TEXT({0.25,0.75},"[$-402]hh:mm AM/PM")
+
+# bn-BD
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-845]MMMM","[$-845]T MMMM","[$-845]MMM","[$-845]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-845]TTTT","[$-845]TTT"})
+? =TEXT({0.25,0.75},"[$-845]hh:mm AM/PM")
+
+# bn-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-445]MMMM","[$-445]T MMMM","[$-445]MMM","[$-445]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-445]TTTT","[$-445]TTT"})
+? =TEXT({0.25,0.75},"[$-445]hh:mm AM/PM")
+
+# bs-Cyrl-BA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-201A]MMMM","[$-201A]T MMMM","[$-201A]MMM","[$-201A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-201A]TTTT","[$-201A]TTT"})
+? =TEXT({0.25,0.75},"[$-201A]hh:mm AM/PM")
+
+# bs-Latn-BA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-141A]MMMM","[$-141A]T MMMM","[$-141A]MMM","[$-141A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-141A]TTTT","[$-141A]TTT"})
+? =TEXT({0.25,0.75},"[$-141A]hh:mm AM/PM")
+
+# ca-ES
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-403]MMMM","[$-403]T MMMM","[$-403]MMM","[$-403]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-403]TTTT","[$-403]TTT"})
+? =TEXT({0.25,0.75},"[$-403]hh:mm AM/PM")
+
+# ca-ES-valencia
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-803]MMMM","[$-803]T MMMM","[$-803]MMM","[$-803]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-803]TTTT","[$-803]TTT"})
+? =TEXT({0.25,0.75},"[$-803]hh:mm AM/PM")
+
+# cs-CZ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-405]MMMM","[$-405]T MMMM","[$-405]MMM","[$-405]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-405]TTTT","[$-405]TTT"})
+? =TEXT({0.25,0.75},"[$-405]hh:mm AM/PM")
+
+# cy-GB
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-452]MMMM","[$-452]T MMMM","[$-452]MMM","[$-452]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-452]TTTT","[$-452]TTT"})
+? =TEXT({0.25,0.75},"[$-452]hh:mm AM/PM")
+
+# da-DK
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-406]MMMM","[$-406]T MMMM","[$-406]MMM","[$-406]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-406]TTTT","[$-406]TTT"})
+? =TEXT({0.25,0.75},"[$-406]hh:mm AM/PM")
+
+# de-AT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-C07]MMMM","[$-C07]T MMMM","[$-C07]MMM","[$-C07]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-C07]TTTT","[$-C07]TTT"})
+? =TEXT({0.25,0.75},"[$-C07]hh:mm AM/PM")
+
+# de-CH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-807]MMMM","[$-807]T MMMM","[$-807]MMM","[$-807]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-807]TTTT","[$-807]TTT"})
+? =TEXT({0.25,0.75},"[$-807]hh:mm AM/PM")
+
+# de-DE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-407]MMMM","[$-407]T MMMM","[$-407]MMM","[$-407]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-407]TTTT","[$-407]TTT"})
+? =TEXT({0.25,0.75},"[$-407]hh:mm AM/PM")
+
+# de-LI
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1407]MMMM","[$-1407]T MMMM","[$-1407]MMM","[$-1407]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1407]TTTT","[$-1407]TTT"})
+? =TEXT({0.25,0.75},"[$-1407]hh:mm AM/PM")
+
+# de-LU
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1007]MMMM","[$-1007]T MMMM","[$-1007]MMM","[$-1007]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1007]TTTT","[$-1007]TTT"})
+? =TEXT({0.25,0.75},"[$-1007]hh:mm AM/PM")
+
+# el-GR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-408]MMMM","[$-408]T MMMM","[$-408]MMM","[$-408]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-408]TTTT","[$-408]TTT"})
+? =TEXT({0.25,0.75},"[$-408]hh:mm AM/PM")
+
+# en-029
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2409]MMMM","[$-2409]T MMMM","[$-2409]MMM","[$-2409]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2409]TTTT","[$-2409]TTT"})
+? =TEXT({0.25,0.75},"[$-2409]hh:mm AM/PM")
+
+# en-AE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-4C09]MMMM","[$-4C09]T MMMM","[$-4C09]MMM","[$-4C09]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-4C09]TTTT","[$-4C09]TTT"})
+? =TEXT({0.25,0.75},"[$-4C09]hh:mm AM/PM")
+
+# en-AU
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-C09]MMMM","[$-C09]T MMMM","[$-C09]MMM","[$-C09]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-C09]TTTT","[$-C09]TTT"})
+? =TEXT({0.25,0.75},"[$-C09]hh:mm AM/PM")
+
+# en-BZ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2809]MMMM","[$-2809]T MMMM","[$-2809]MMM","[$-2809]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2809]TTTT","[$-2809]TTT"})
+? =TEXT({0.25,0.75},"[$-2809]hh:mm AM/PM")
+
+# en-CA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1009]MMMM","[$-1009]T MMMM","[$-1009]MMM","[$-1009]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1009]TTTT","[$-1009]TTT"})
+? =TEXT({0.25,0.75},"[$-1009]hh:mm AM/PM")
+
+# en-GB
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-809]MMMM","[$-809]T MMMM","[$-809]MMM","[$-809]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-809]TTTT","[$-809]TTT"})
+? =TEXT({0.25,0.75},"[$-809]hh:mm AM/PM")
+
+# en-HK
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3C09]MMMM","[$-3C09]T MMMM","[$-3C09]MMM","[$-3C09]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3C09]TTTT","[$-3C09]TTT"})
+? =TEXT({0.25,0.75},"[$-3C09]hh:mm AM/PM")
+
+# en-ID
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3809]MMMM","[$-3809]T MMMM","[$-3809]MMM","[$-3809]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3809]TTTT","[$-3809]TTT"})
+? =TEXT({0.25,0.75},"[$-3809]hh:mm AM/PM")
+
+# en-IE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1809]MMMM","[$-1809]T MMMM","[$-1809]MMM","[$-1809]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1809]TTTT","[$-1809]TTT"})
+? =TEXT({0.25,0.75},"[$-1809]hh:mm AM/PM")
+
+# en-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-4009]MMMM","[$-4009]T MMMM","[$-4009]MMM","[$-4009]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-4009]TTTT","[$-4009]TTT"})
+? =TEXT({0.25,0.75},"[$-4009]hh:mm AM/PM")
+
+# en-JM
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2009]MMMM","[$-2009]T MMMM","[$-2009]MMM","[$-2009]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2009]TTTT","[$-2009]TTT"})
+? =TEXT({0.25,0.75},"[$-2009]hh:mm AM/PM")
+
+# en-MY
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-4409]MMMM","[$-4409]T MMMM","[$-4409]MMM","[$-4409]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-4409]TTTT","[$-4409]TTT"})
+? =TEXT({0.25,0.75},"[$-4409]hh:mm AM/PM")
+
+# en-NZ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1409]MMMM","[$-1409]T MMMM","[$-1409]MMM","[$-1409]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1409]TTTT","[$-1409]TTT"})
+? =TEXT({0.25,0.75},"[$-1409]hh:mm AM/PM")
+
+# en-PH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3409]MMMM","[$-3409]T MMMM","[$-3409]MMM","[$-3409]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3409]TTTT","[$-3409]TTT"})
+? =TEXT({0.25,0.75},"[$-3409]hh:mm AM/PM")
+
+# en-SG
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-4809]MMMM","[$-4809]T MMMM","[$-4809]MMM","[$-4809]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-4809]TTTT","[$-4809]TTT"})
+? =TEXT({0.25,0.75},"[$-4809]hh:mm AM/PM")
+
+# en-TT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2C09]MMMM","[$-2C09]T MMMM","[$-2C09]MMM","[$-2C09]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2C09]TTTT","[$-2C09]TTT"})
+? =TEXT({0.25,0.75},"[$-2C09]hh:mm AM/PM")
+
+# en-US
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-409]MMMM","[$-409]T MMMM","[$-409]MMM","[$-409]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-409]TTTT","[$-409]TTT"})
+? =TEXT({0.25,0.75},"[$-409]hh:mm AM/PM")
+
+# en-ZA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1C09]MMMM","[$-1C09]T MMMM","[$-1C09]MMM","[$-1C09]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1C09]TTTT","[$-1C09]TTT"})
+? =TEXT({0.25,0.75},"[$-1C09]hh:mm AM/PM")
+
+# en-ZW
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3009]MMMM","[$-3009]T MMMM","[$-3009]MMM","[$-3009]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3009]TTTT","[$-3009]TTT"})
+? =TEXT({0.25,0.75},"[$-3009]hh:mm AM/PM")
+
+# es-419
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-580A]MMMM","[$-580A]T MMMM","[$-580A]MMM","[$-580A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-580A]TTTT","[$-580A]TTT"})
+? =TEXT({0.25,0.75},"[$-580A]hh:mm AM/PM")
+
+# es-AR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2C0A]MMMM","[$-2C0A]T MMMM","[$-2C0A]MMM","[$-2C0A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2C0A]TTTT","[$-2C0A]TTT"})
+? =TEXT({0.25,0.75},"[$-2C0A]hh:mm AM/PM")
+
+# es-BO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-400A]MMMM","[$-400A]T MMMM","[$-400A]MMM","[$-400A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-400A]TTTT","[$-400A]TTT"})
+? =TEXT({0.25,0.75},"[$-400A]hh:mm AM/PM")
+
+# es-CL
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-340A]MMMM","[$-340A]T MMMM","[$-340A]MMM","[$-340A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-340A]TTTT","[$-340A]TTT"})
+? =TEXT({0.25,0.75},"[$-340A]hh:mm AM/PM")
+
+# es-CO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-240A]MMMM","[$-240A]T MMMM","[$-240A]MMM","[$-240A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-240A]TTTT","[$-240A]TTT"})
+? =TEXT({0.25,0.75},"[$-240A]hh:mm AM/PM")
+
+# es-CR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-140A]MMMM","[$-140A]T MMMM","[$-140A]MMM","[$-140A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-140A]TTTT","[$-140A]TTT"})
+? =TEXT({0.25,0.75},"[$-140A]hh:mm AM/PM")
+
+# es-CU
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-5C0A]MMMM","[$-5C0A]T MMMM","[$-5C0A]MMM","[$-5C0A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-5C0A]TTTT","[$-5C0A]TTT"})
+? =TEXT({0.25,0.75},"[$-5C0A]hh:mm AM/PM")
+
+# es-DO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1C0A]MMMM","[$-1C0A]T MMMM","[$-1C0A]MMM","[$-1C0A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1C0A]TTTT","[$-1C0A]TTT"})
+? =TEXT({0.25,0.75},"[$-1C0A]hh:mm AM/PM")
+
+# es-EC
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-300A]MMMM","[$-300A]T MMMM","[$-300A]MMM","[$-300A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-300A]TTTT","[$-300A]TTT"})
+? =TEXT({0.25,0.75},"[$-300A]hh:mm AM/PM")
+
+# es-ES
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-C0A]MMMM","[$-C0A]T MMMM","[$-C0A]MMM","[$-C0A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-C0A]TTTT","[$-C0A]TTT"})
+? =TEXT({0.25,0.75},"[$-C0A]hh:mm AM/PM")
+
+# es-GT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-100A]MMMM","[$-100A]T MMMM","[$-100A]MMM","[$-100A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-100A]TTTT","[$-100A]TTT"})
+? =TEXT({0.25,0.75},"[$-100A]hh:mm AM/PM")
+
+# es-HN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-480A]MMMM","[$-480A]T MMMM","[$-480A]MMM","[$-480A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-480A]TTTT","[$-480A]TTT"})
+? =TEXT({0.25,0.75},"[$-480A]hh:mm AM/PM")
+
+# es-MX
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-80A]MMMM","[$-80A]T MMMM","[$-80A]MMM","[$-80A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-80A]TTTT","[$-80A]TTT"})
+? =TEXT({0.25,0.75},"[$-80A]hh:mm AM/PM")
+
+# es-NI
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-4C0A]MMMM","[$-4C0A]T MMMM","[$-4C0A]MMM","[$-4C0A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-4C0A]TTTT","[$-4C0A]TTT"})
+? =TEXT({0.25,0.75},"[$-4C0A]hh:mm AM/PM")
+
+# es-PA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-180A]MMMM","[$-180A]T MMMM","[$-180A]MMM","[$-180A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-180A]TTTT","[$-180A]TTT"})
+? =TEXT({0.25,0.75},"[$-180A]hh:mm AM/PM")
+
+# es-PE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-280A]MMMM","[$-280A]T MMMM","[$-280A]MMM","[$-280A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-280A]TTTT","[$-280A]TTT"})
+? =TEXT({0.25,0.75},"[$-280A]hh:mm AM/PM")
+
+# es-PR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-500A]MMMM","[$-500A]T MMMM","[$-500A]MMM","[$-500A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-500A]TTTT","[$-500A]TTT"})
+? =TEXT({0.25,0.75},"[$-500A]hh:mm AM/PM")
+
+# es-PY
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3C0A]MMMM","[$-3C0A]T MMMM","[$-3C0A]MMM","[$-3C0A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3C0A]TTTT","[$-3C0A]TTT"})
+? =TEXT({0.25,0.75},"[$-3C0A]hh:mm AM/PM")
+
+# es-SV
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-440A]MMMM","[$-440A]T MMMM","[$-440A]MMM","[$-440A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-440A]TTTT","[$-440A]TTT"})
+? =TEXT({0.25,0.75},"[$-440A]hh:mm AM/PM")
+
+# es-US
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-540A]MMMM","[$-540A]T MMMM","[$-540A]MMM","[$-540A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-540A]TTTT","[$-540A]TTT"})
+? =TEXT({0.25,0.75},"[$-540A]hh:mm AM/PM")
+
+# es-UY
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-380A]MMMM","[$-380A]T MMMM","[$-380A]MMM","[$-380A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-380A]TTTT","[$-380A]TTT"})
+? =TEXT({0.25,0.75},"[$-380A]hh:mm AM/PM")
+
+# es-VE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-200A]MMMM","[$-200A]T MMMM","[$-200A]MMM","[$-200A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-200A]TTTT","[$-200A]TTT"})
+? =TEXT({0.25,0.75},"[$-200A]hh:mm AM/PM")
+
+# et-EE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-425]MMMM","[$-425]T MMMM","[$-425]MMM","[$-425]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-425]TTTT","[$-425]TTT"})
+? =TEXT({0.25,0.75},"[$-425]hh:mm AM/PM")
+
+# eu-ES
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-42D]MMMM","[$-42D]T MMMM","[$-42D]MMM","[$-42D]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-42D]TTTT","[$-42D]TTT"})
+? =TEXT({0.25,0.75},"[$-42D]hh:mm AM/PM")
+
+# fa-IR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-429]MMMM","[$-429]T MMMM","[$-429]MMM","[$-429]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-429]TTTT","[$-429]TTT"})
+? =TEXT({0.25,0.75},"[$-429]hh:mm AM/PM")
+
+# fi-FI
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-40B]MMMM","[$-40B]T MMMM","[$-40B]MMM","[$-40B]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-40B]TTTT","[$-40B]TTT"})
+? =TEXT({0.25,0.75},"[$-40B]hh:mm AM/PM")
+
+# fil-PH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-464]MMMM","[$-464]T MMMM","[$-464]MMM","[$-464]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-464]TTTT","[$-464]TTT"})
+? =TEXT({0.25,0.75},"[$-464]hh:mm AM/PM")
+
+# fr-029
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1C0C]MMMM","[$-1C0C]T MMMM","[$-1C0C]MMM","[$-1C0C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1C0C]TTTT","[$-1C0C]TTT"})
+? =TEXT({0.25,0.75},"[$-1C0C]hh:mm AM/PM")
+
+# fr-BE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-80C]MMMM","[$-80C]T MMMM","[$-80C]MMM","[$-80C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-80C]TTTT","[$-80C]TTT"})
+? =TEXT({0.25,0.75},"[$-80C]hh:mm AM/PM")
+
+# fr-CA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-C0C]MMMM","[$-C0C]T MMMM","[$-C0C]MMM","[$-C0C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-C0C]TTTT","[$-C0C]TTT"})
+? =TEXT({0.25,0.75},"[$-C0C]hh:mm AM/PM")
+
+# fr-CD
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-240C]MMMM","[$-240C]T MMMM","[$-240C]MMM","[$-240C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-240C]TTTT","[$-240C]TTT"})
+? =TEXT({0.25,0.75},"[$-240C]hh:mm AM/PM")
+
+# fr-CH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-100C]MMMM","[$-100C]T MMMM","[$-100C]MMM","[$-100C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-100C]TTTT","[$-100C]TTT"})
+? =TEXT({0.25,0.75},"[$-100C]hh:mm AM/PM")
+
+# fr-CI
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-300C]MMMM","[$-300C]T MMMM","[$-300C]MMM","[$-300C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-300C]TTTT","[$-300C]TTT"})
+? =TEXT({0.25,0.75},"[$-300C]hh:mm AM/PM")
+
+# fr-CM
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2C0C]MMMM","[$-2C0C]T MMMM","[$-2C0C]MMM","[$-2C0C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2C0C]TTTT","[$-2C0C]TTT"})
+? =TEXT({0.25,0.75},"[$-2C0C]hh:mm AM/PM")
+
+# fr-FR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-40C]MMMM","[$-40C]T MMMM","[$-40C]MMM","[$-40C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-40C]TTTT","[$-40C]TTT"})
+? =TEXT({0.25,0.75},"[$-40C]hh:mm AM/PM")
+
+# fr-HT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-3C0C]MMMM","[$-3C0C]T MMMM","[$-3C0C]MMM","[$-3C0C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-3C0C]TTTT","[$-3C0C]TTT"})
+? =TEXT({0.25,0.75},"[$-3C0C]hh:mm AM/PM")
+
+# fr-LU
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-140C]MMMM","[$-140C]T MMMM","[$-140C]MMM","[$-140C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-140C]TTTT","[$-140C]TTT"})
+? =TEXT({0.25,0.75},"[$-140C]hh:mm AM/PM")
+
+# fr-MA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-380C]MMMM","[$-380C]T MMMM","[$-380C]MMM","[$-380C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-380C]TTTT","[$-380C]TTT"})
+? =TEXT({0.25,0.75},"[$-380C]hh:mm AM/PM")
+
+# fr-MC
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-180C]MMMM","[$-180C]T MMMM","[$-180C]MMM","[$-180C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-180C]TTTT","[$-180C]TTT"})
+? =TEXT({0.25,0.75},"[$-180C]hh:mm AM/PM")
+
+# fr-ML
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-340C]MMMM","[$-340C]T MMMM","[$-340C]MMM","[$-340C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-340C]TTTT","[$-340C]TTT"})
+? =TEXT({0.25,0.75},"[$-340C]hh:mm AM/PM")
+
+# fr-RE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-200C]MMMM","[$-200C]T MMMM","[$-200C]MMM","[$-200C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-200C]TTTT","[$-200C]TTT"})
+? =TEXT({0.25,0.75},"[$-200C]hh:mm AM/PM")
+
+# fr-SN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-280C]MMMM","[$-280C]T MMMM","[$-280C]MMM","[$-280C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-280C]TTTT","[$-280C]TTT"})
+? =TEXT({0.25,0.75},"[$-280C]hh:mm AM/PM")
+
+# ga-IE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-83C]MMMM","[$-83C]T MMMM","[$-83C]MMM","[$-83C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-83C]TTTT","[$-83C]TTT"})
+? =TEXT({0.25,0.75},"[$-83C]hh:mm AM/PM")
+
+# gl-ES
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-456]MMMM","[$-456]T MMMM","[$-456]MMM","[$-456]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-456]TTTT","[$-456]TTT"})
+? =TEXT({0.25,0.75},"[$-456]hh:mm AM/PM")
+
+# gu-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-447]MMMM","[$-447]T MMMM","[$-447]MMM","[$-447]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-447]TTTT","[$-447]TTT"})
+? =TEXT({0.25,0.75},"[$-447]hh:mm AM/PM")
+
+# he-IL
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-40D]MMMM","[$-40D]T MMMM","[$-40D]MMM","[$-40D]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-40D]TTTT","[$-40D]TTT"})
+? =TEXT({0.25,0.75},"[$-40D]hh:mm AM/PM")
+
+# hi-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-439]MMMM","[$-439]T MMMM","[$-439]MMM","[$-439]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-439]TTTT","[$-439]TTT"})
+? =TEXT({0.25,0.75},"[$-439]hh:mm AM/PM")
+
+# hr-BA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-101A]MMMM","[$-101A]T MMMM","[$-101A]MMM","[$-101A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-101A]TTTT","[$-101A]TTT"})
+? =TEXT({0.25,0.75},"[$-101A]hh:mm AM/PM")
+
+# hr-HR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-41A]MMMM","[$-41A]T MMMM","[$-41A]MMM","[$-41A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-41A]TTTT","[$-41A]TTT"})
+? =TEXT({0.25,0.75},"[$-41A]hh:mm AM/PM")
+
+# hu-HU
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-40E]MMMM","[$-40E]T MMMM","[$-40E]MMM","[$-40E]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-40E]TTTT","[$-40E]TTT"})
+? =TEXT({0.25,0.75},"[$-40E]hh:mm AM/PM")
+
+# hy-AM
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-42B]MMMM","[$-42B]T MMMM","[$-42B]MMM","[$-42B]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-42B]TTTT","[$-42B]TTT"})
+? =TEXT({0.25,0.75},"[$-42B]hh:mm AM/PM")
+
+# id-ID
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-421]MMMM","[$-421]T MMMM","[$-421]MMM","[$-421]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-421]TTTT","[$-421]TTT"})
+? =TEXT({0.25,0.75},"[$-421]hh:mm AM/PM")
+
+# is-IS
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-40F]MMMM","[$-40F]T MMMM","[$-40F]MMM","[$-40F]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-40F]TTTT","[$-40F]TTT"})
+? =TEXT({0.25,0.75},"[$-40F]hh:mm AM/PM")
+
+# it-CH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-810]MMMM","[$-810]T MMMM","[$-810]MMM","[$-810]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-810]TTTT","[$-810]TTT"})
+? =TEXT({0.25,0.75},"[$-810]hh:mm AM/PM")
+
+# it-IT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-410]MMMM","[$-410]T MMMM","[$-410]MMM","[$-410]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-410]TTTT","[$-410]TTT"})
+? =TEXT({0.25,0.75},"[$-410]hh:mm AM/PM")
+
+# ja-JP
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-411]MMMM","[$-411]T MMMM","[$-411]MMM","[$-411]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-411]TTTT","[$-411]TTT"})
+? =TEXT({0.25,0.75},"[$-411]hh:mm AM/PM")
+
+# ka-GE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-437]MMMM","[$-437]T MMMM","[$-437]MMM","[$-437]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-437]TTTT","[$-437]TTT"})
+? =TEXT({0.25,0.75},"[$-437]hh:mm AM/PM")
+
+# kk-KZ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-43F]MMMM","[$-43F]T MMMM","[$-43F]MMM","[$-43F]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-43F]TTTT","[$-43F]TTT"})
+? =TEXT({0.25,0.75},"[$-43F]hh:mm AM/PM")
+
+# km-KH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-453]MMMM","[$-453]T MMMM","[$-453]MMM","[$-453]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-453]TTTT","[$-453]TTT"})
+? =TEXT({0.25,0.75},"[$-453]hh:mm AM/PM")
+
+# kn-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-44B]MMMM","[$-44B]T MMMM","[$-44B]MMM","[$-44B]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-44B]TTTT","[$-44B]TTT"})
+? =TEXT({0.25,0.75},"[$-44B]hh:mm AM/PM")
+
+# ko-KR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-412]MMMM","[$-412]T MMMM","[$-412]MMM","[$-412]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-412]TTTT","[$-412]TTT"})
+? =TEXT({0.25,0.75},"[$-412]hh:mm AM/PM")
+
+# lb-LU
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-46E]MMMM","[$-46E]T MMMM","[$-46E]MMM","[$-46E]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-46E]TTTT","[$-46E]TTT"})
+? =TEXT({0.25,0.75},"[$-46E]hh:mm AM/PM")
+
+# lo-LA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-454]MMMM","[$-454]T MMMM","[$-454]MMM","[$-454]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-454]TTTT","[$-454]TTT"})
+? =TEXT({0.25,0.75},"[$-454]hh:mm AM/PM")
+
+# lt-LT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-427]MMMM","[$-427]T MMMM","[$-427]MMM","[$-427]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-427]TTTT","[$-427]TTT"})
+? =TEXT({0.25,0.75},"[$-427]hh:mm AM/PM")
+
+# lv-LV
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-426]MMMM","[$-426]T MMMM","[$-426]MMM","[$-426]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-426]TTTT","[$-426]TTT"})
+? =TEXT({0.25,0.75},"[$-426]hh:mm AM/PM")
+
+# mk-MK
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-42F]MMMM","[$-42F]T MMMM","[$-42F]MMM","[$-42F]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-42F]TTTT","[$-42F]TTT"})
+? =TEXT({0.25,0.75},"[$-42F]hh:mm AM/PM")
+
+# ml-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-44C]MMMM","[$-44C]T MMMM","[$-44C]MMM","[$-44C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-44C]TTTT","[$-44C]TTT"})
+? =TEXT({0.25,0.75},"[$-44C]hh:mm AM/PM")
+
+# mn-MN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-450]MMMM","[$-450]T MMMM","[$-450]MMM","[$-450]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-450]TTTT","[$-450]TTT"})
+? =TEXT({0.25,0.75},"[$-450]hh:mm AM/PM")
+
+# mr-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-44E]MMMM","[$-44E]T MMMM","[$-44E]MMM","[$-44E]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-44E]TTTT","[$-44E]TTT"})
+? =TEXT({0.25,0.75},"[$-44E]hh:mm AM/PM")
+
+# ms-BN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-83E]MMMM","[$-83E]T MMMM","[$-83E]MMM","[$-83E]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-83E]TTTT","[$-83E]TTT"})
+? =TEXT({0.25,0.75},"[$-83E]hh:mm AM/PM")
+
+# ms-MY
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-43E]MMMM","[$-43E]T MMMM","[$-43E]MMM","[$-43E]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-43E]TTTT","[$-43E]TTT"})
+? =TEXT({0.25,0.75},"[$-43E]hh:mm AM/PM")
+
+# mt-MT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-43A]MMMM","[$-43A]T MMMM","[$-43A]MMM","[$-43A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-43A]TTTT","[$-43A]TTT"})
+? =TEXT({0.25,0.75},"[$-43A]hh:mm AM/PM")
+
+# nb-NO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-414]MMMM","[$-414]T MMMM","[$-414]MMM","[$-414]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-414]TTTT","[$-414]TTT"})
+? =TEXT({0.25,0.75},"[$-414]hh:mm AM/PM")
+
+# ne-NP
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-461]MMMM","[$-461]T MMMM","[$-461]MMM","[$-461]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-461]TTTT","[$-461]TTT"})
+? =TEXT({0.25,0.75},"[$-461]hh:mm AM/PM")
+
+# nl-BE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-813]MMMM","[$-813]T MMMM","[$-813]MMM","[$-813]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-813]TTTT","[$-813]TTT"})
+? =TEXT({0.25,0.75},"[$-813]hh:mm AM/PM")
+
+# nl-NL
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-413]MMMM","[$-413]T MMMM","[$-413]MMM","[$-413]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-413]TTTT","[$-413]TTT"})
+? =TEXT({0.25,0.75},"[$-413]hh:mm AM/PM")
+
+# nn-NO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-814]MMMM","[$-814]T MMMM","[$-814]MMM","[$-814]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-814]TTTT","[$-814]TTT"})
+? =TEXT({0.25,0.75},"[$-814]hh:mm AM/PM")
+
+# pa-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-446]MMMM","[$-446]T MMMM","[$-446]MMM","[$-446]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-446]TTTT","[$-446]TTT"})
+? =TEXT({0.25,0.75},"[$-446]hh:mm AM/PM")
+
+# pl-PL
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-415]MMMM","[$-415]T MMMM","[$-415]MMM","[$-415]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-415]TTTT","[$-415]TTT"})
+? =TEXT({0.25,0.75},"[$-415]hh:mm AM/PM")
+
+# pt-BR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-416]MMMM","[$-416]T MMMM","[$-416]MMM","[$-416]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-416]TTTT","[$-416]TTT"})
+? =TEXT({0.25,0.75},"[$-416]hh:mm AM/PM")
+
+# pt-PT
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-816]MMMM","[$-816]T MMMM","[$-816]MMM","[$-816]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-816]TTTT","[$-816]TTT"})
+? =TEXT({0.25,0.75},"[$-816]hh:mm AM/PM")
+
+# ro-MD
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-818]MMMM","[$-818]T MMMM","[$-818]MMM","[$-818]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-818]TTTT","[$-818]TTT"})
+? =TEXT({0.25,0.75},"[$-818]hh:mm AM/PM")
+
+# ro-RO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-418]MMMM","[$-418]T MMMM","[$-418]MMM","[$-418]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-418]TTTT","[$-418]TTT"})
+? =TEXT({0.25,0.75},"[$-418]hh:mm AM/PM")
+
+# ru-MD
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-819]MMMM","[$-819]T MMMM","[$-819]MMM","[$-819]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-819]TTTT","[$-819]TTT"})
+? =TEXT({0.25,0.75},"[$-819]hh:mm AM/PM")
+
+# ru-RU
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-419]MMMM","[$-419]T MMMM","[$-419]MMM","[$-419]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-419]TTTT","[$-419]TTT"})
+? =TEXT({0.25,0.75},"[$-419]hh:mm AM/PM")
+
+# sk-SK
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-41B]MMMM","[$-41B]T MMMM","[$-41B]MMM","[$-41B]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-41B]TTTT","[$-41B]TTT"})
+? =TEXT({0.25,0.75},"[$-41B]hh:mm AM/PM")
+
+# sl-SI
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-424]MMMM","[$-424]T MMMM","[$-424]MMM","[$-424]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-424]TTTT","[$-424]TTT"})
+? =TEXT({0.25,0.75},"[$-424]hh:mm AM/PM")
+
+# sq-AL
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-41C]MMMM","[$-41C]T MMMM","[$-41C]MMM","[$-41C]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-41C]TTTT","[$-41C]TTT"})
+? =TEXT({0.25,0.75},"[$-41C]hh:mm AM/PM")
+
+# sr-Cyrl-BA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1C1A]MMMM","[$-1C1A]T MMMM","[$-1C1A]MMM","[$-1C1A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1C1A]TTTT","[$-1C1A]TTT"})
+? =TEXT({0.25,0.75},"[$-1C1A]hh:mm AM/PM")
+
+# sr-Cyrl-ME
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-301A]MMMM","[$-301A]T MMMM","[$-301A]MMM","[$-301A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-301A]TTTT","[$-301A]TTT"})
+? =TEXT({0.25,0.75},"[$-301A]hh:mm AM/PM")
+
+# sr-Cyrl-RS
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-281A]MMMM","[$-281A]T MMMM","[$-281A]MMM","[$-281A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-281A]TTTT","[$-281A]TTT"})
+? =TEXT({0.25,0.75},"[$-281A]hh:mm AM/PM")
+
+# sr-Latn-BA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-181A]MMMM","[$-181A]T MMMM","[$-181A]MMM","[$-181A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-181A]TTTT","[$-181A]TTT"})
+? =TEXT({0.25,0.75},"[$-181A]hh:mm AM/PM")
+
+# sr-Latn-ME
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-2C1A]MMMM","[$-2C1A]T MMMM","[$-2C1A]MMM","[$-2C1A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-2C1A]TTTT","[$-2C1A]TTT"})
+? =TEXT({0.25,0.75},"[$-2C1A]hh:mm AM/PM")
+
+# sr-Latn-RS
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-241A]MMMM","[$-241A]T MMMM","[$-241A]MMM","[$-241A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-241A]TTTT","[$-241A]TTT"})
+? =TEXT({0.25,0.75},"[$-241A]hh:mm AM/PM")
+
+# sv-FI
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-81D]MMMM","[$-81D]T MMMM","[$-81D]MMM","[$-81D]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-81D]TTTT","[$-81D]TTT"})
+? =TEXT({0.25,0.75},"[$-81D]hh:mm AM/PM")
+
+# sv-SE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-41D]MMMM","[$-41D]T MMMM","[$-41D]MMM","[$-41D]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-41D]TTTT","[$-41D]TTT"})
+? =TEXT({0.25,0.75},"[$-41D]hh:mm AM/PM")
+
+# sw-KE
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-441]MMMM","[$-441]T MMMM","[$-441]MMM","[$-441]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-441]TTTT","[$-441]TTT"})
+? =TEXT({0.25,0.75},"[$-441]hh:mm AM/PM")
+
+# ta-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-449]MMMM","[$-449]T MMMM","[$-449]MMM","[$-449]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-449]TTTT","[$-449]TTT"})
+? =TEXT({0.25,0.75},"[$-449]hh:mm AM/PM")
+
+# te-IN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-44A]MMMM","[$-44A]T MMMM","[$-44A]MMM","[$-44A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-44A]TTTT","[$-44A]TTT"})
+? =TEXT({0.25,0.75},"[$-44A]hh:mm AM/PM")
+
+# th-TH
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-41E]MMMM","[$-41E]T MMMM","[$-41E]MMM","[$-41E]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-41E]TTTT","[$-41E]TTT"})
+? =TEXT({0.25,0.75},"[$-41E]hh:mm AM/PM")
+
+# tr-TR
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-41F]MMMM","[$-41F]T MMMM","[$-41F]MMM","[$-41F]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-41F]TTTT","[$-41F]TTT"})
+? =TEXT({0.25,0.75},"[$-41F]hh:mm AM/PM")
+
+# uk-UA
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-422]MMMM","[$-422]T MMMM","[$-422]MMM","[$-422]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-422]TTTT","[$-422]TTT"})
+? =TEXT({0.25,0.75},"[$-422]hh:mm AM/PM")
+
+# ur-PK
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-420]MMMM","[$-420]T MMMM","[$-420]MMM","[$-420]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-420]TTTT","[$-420]TTT"})
+? =TEXT({0.25,0.75},"[$-420]hh:mm AM/PM")
+
+# uz-Latn-UZ
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-443]MMMM","[$-443]T MMMM","[$-443]MMM","[$-443]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-443]TTTT","[$-443]TTT"})
+? =TEXT({0.25,0.75},"[$-443]hh:mm AM/PM")
+
+# vi-VN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-42A]MMMM","[$-42A]T MMMM","[$-42A]MMM","[$-42A]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-42A]TTTT","[$-42A]TTT"})
+? =TEXT({0.25,0.75},"[$-42A]hh:mm AM/PM")
+
+# zh-CN
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-804]MMMM","[$-804]T MMMM","[$-804]MMM","[$-804]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-804]TTTT","[$-804]TTT"})
+? =TEXT({0.25,0.75},"[$-804]hh:mm AM/PM")
+
+# zh-HK
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-C04]MMMM","[$-C04]T MMMM","[$-C04]MMM","[$-C04]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-C04]TTTT","[$-C04]TTT"})
+? =TEXT({0.25,0.75},"[$-C04]hh:mm AM/PM")
+
+# zh-MO
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1404]MMMM","[$-1404]T MMMM","[$-1404]MMM","[$-1404]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1404]TTTT","[$-1404]TTT"})
+? =TEXT({0.25,0.75},"[$-1404]hh:mm AM/PM")
+
+# zh-SG
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-1004]MMMM","[$-1004]T MMMM","[$-1004]MMM","[$-1004]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-1004]TTTT","[$-1004]TTT"})
+? =TEXT({0.25,0.75},"[$-1004]hh:mm AM/PM")
+
+# zh-TW
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-404]MMMM","[$-404]T MMMM","[$-404]MMM","[$-404]T MMM"})
+? =TEXT(SEQUENCE(7,1,DATE(2026,2,1)),{"[$-404]TTTT","[$-404]TTT"})
+? =TEXT({0.25,0.75},"[$-404]hh:mm AM/PM")
