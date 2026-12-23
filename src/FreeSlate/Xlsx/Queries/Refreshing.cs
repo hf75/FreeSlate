@@ -27,7 +27,7 @@ static class Refreshing
         if (!connection.Exists)
             return [];
         if (fetched.Error is { } error)
-            fetched.Query?.Failed(error, fetched.Time);
+            fetched.Query?.Failed(fetched);
         return [.. Tables(connection).Where(t => t.RefreshAllowed).ToList().Select(t => Fill(t, fetched)), .. Caches(connection).ToList().Select(c => Fill(c, fetched))];
     }
 

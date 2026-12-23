@@ -39,8 +39,6 @@ sealed class Fetched
 /// </summary>
 static class Fetching
 {
-    const string NoEvaluator = "Nothing calculates the workbook's queries: Workbook.Queries.Evaluator is not set.";
-
     public static async ValueTask<Fetched> Fetch(WorkbookConnection connection, CancellationToken cancel)
     {
         var book = connection.Workbook;
@@ -61,18 +59,18 @@ static class Fetching
     public static async ValueTask<Fetched> Fetch(Query query, WorkbookConnection? connection, bool cells, CancellationToken cancel)
     {
         var book = query.Workbook;
+        SourceTable? table = null;
         try
         {
-            var evaluator = book.Queries.Evaluator ?? throw new InvalidOperationException(NoEvaluator);
             var before = new Dictionary<string, SourceType>(StringComparer.Ordinal);
             foreach (var column in query.LastColumns)
                 before[column.Name] = column.Type;
-            var table = await evaluator.Evaluate(book, query.Name, cancel).ConfigureAwait(true);
+            table = await book.Queries.Evaluator.Evaluate(book, query.Name, cancel).ConfigureAwait(true);
             return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Cells = cells ? SourceCells.Of(table, Grid.Rows, cancel) : null, Before = before, Time = Now(book) };
         }
         catch (Exception e) when (!Cancelled(e, cancel))
         {
-            return new Fetched { Workbook = book, Connection = connection, Query = query, Error = e.Message, Time = Now(book) };
+            return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Error = e.Message, Time = Now(book) };
         }
     }
 

@@ -33,17 +33,17 @@ public sealed record QueryParameter(string Value, string Type = "Any", bool Requ
         if (meta < 1 || !tokens[meta + 1].Is("["))
             return null;
         var fields = new Dictionary<string, (int From, int To)>(StringComparer.Ordinal);
-        for (var i = meta + 2; tokens[i].Kind == MKind.Name && tokens[i + 1].Is("=");)
+        for (var i = meta + 2; tokens[i].Kind == MTokenKind.Name && tokens[i + 1].Is("=");)
         {
             var (field, from) = (tokens[i].Value, i + 2);
-            for (i = from, depth = 0; tokens[i].Kind != MKind.End && (depth > 0 || !tokens[i].Is(",") && !tokens[i].Is("]")); i++)
+            for (i = from, depth = 0; tokens[i].Kind != MTokenKind.End && (depth > 0 || !tokens[i].Is(",") && !tokens[i].Is("]")); i++)
             {
                 if (tokens[i].Is("(") || tokens[i].Is("[") || tokens[i].Is("{"))
                     depth++;
                 else if (tokens[i].Is(")") || tokens[i].Is("]") || tokens[i].Is("}"))
                     depth--;
             }
-            if (tokens[i].Kind == MKind.End || i == from)
+            if (tokens[i].Kind == MTokenKind.End || i == from)
                 return null;
             fields.TryAdd(field, (from, i));
             if (tokens[i].Is(","))
@@ -70,8 +70,8 @@ public sealed record QueryParameter(string Value, string Type = "Any", bool Requ
                     inside--;
             }
         }
-        return new QueryParameter(formula[tokens[0].Start..tokens[meta - 1].End], fields.TryGetValue("Type", out var type) && tokens[type.From].Kind == MKind.Text ? tokens[type.From].Value : "Any",
-            Text("IsParameterQueryRequired") == "true", values, fields.TryGetValue("ExpressionIdentifier", out var other) && tokens[other.From].Kind == MKind.Name ? tokens[other.From].Value : null, Text("DefaultValue"));
+        return new QueryParameter(formula[tokens[0].Start..tokens[meta - 1].End], fields.TryGetValue("Type", out var type) && tokens[type.From].Kind == MTokenKind.Text ? tokens[type.From].Value : "Any",
+            Text("IsParameterQueryRequired") == "true", values, fields.TryGetValue("ExpressionIdentifier", out var other) && tokens[other.From].Kind == MTokenKind.Name ? tokens[other.From].Value : null, Text("DefaultValue"));
 
         string? Text(string field) => fields.TryGetValue(field, out var place) ? formula[tokens[place.From].Start..tokens[place.To - 1].End] : null;
     }

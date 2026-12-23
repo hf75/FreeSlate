@@ -32,7 +32,7 @@ static class Loading
             book.History.Begin(begun);
         if (fetched.Error is { } error)
         {
-            query.Failed(error, fetched.Time);
+            query.Failed(fetched);
             throw new InvalidOperationException(error);
         }
         if (place.Kind == LoadPlace.Kinds.Model)
@@ -101,6 +101,7 @@ static class Loading
                 filled = book.QueryTableParts.Add(sheet.Part!, QueryTables.FreeName(sheet), connection, headers: true, pane: false);
                 if (connection.Web is { Formats: not WebFormats.None })
                     filled.KeepFormats = false;
+                place.Settings?.Invoke(filled);
                 cut = Refreshing.Put(filled, fetched, place.Cell);
                 Refreshing.Told(fetched, filled, cut);
                 break;
@@ -108,6 +109,7 @@ static class Loading
                 var table = TableEditor.Placed(sheet, place.Kind == LoadPlace.Kinds.NewSheet ? new CellRef(0, 0) : place.Cell, place.Name ?? name, Rows(fetched));
                 table.StyleName = TableStyle;
                 filled = book.QueryTableParts.Add(table.Part, QueryTables.FreeName(sheet), connection, headers: true, pane);
+                place.Settings?.Invoke(filled);
                 cut = TableEditor.Refresh(filled, Rows(fetched), fetched.Before, first: true);
                 Refreshing.Told(fetched, filled, cut);
                 break;

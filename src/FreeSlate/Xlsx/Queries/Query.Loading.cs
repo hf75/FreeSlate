@@ -81,7 +81,7 @@ public sealed partial class Query
     /// <summary>The numbers the types of columns have in a query's data, measured with a column of each.</summary>
     static readonly Dictionary<byte, SourceType> Codes = new()
     {
-        [0] = SourceType.Any, [1] = SourceType.Logical, [3] = SourceType.WholeNumber, [4] = SourceType.Percentage, [5] = SourceType.Number, [6] = SourceType.Text, [7] = SourceType.DateTime,
+        [0] = SourceType.Any, [1] = SourceType.Logical, [3] = SourceType.WholeNumber, [4] = SourceType.Decimal, [5] = SourceType.Number, [6] = SourceType.Text, [7] = SourceType.DateTime,
         [8] = SourceType.DateTimeZone, [9] = SourceType.Date, [0x0A] = SourceType.Time, [0x0B] = SourceType.Duration, [0x0D] = SourceType.WholeNumber, [0x11] = SourceType.Currency,
     };
 
@@ -115,11 +115,14 @@ public sealed partial class Query
         data.SetText(name, "FillStatus", "Complete");
     });
 
-    /// <summary>Writes down that the query ended in an error; what the last load brought is still said (measured).</summary>
-    internal void Failed(string error, DateTime time) => Change(mashup =>
+    /// <summary>
+    /// Writes down that the query gave no rows, an error or something no sheet shows, such as a function; what the last load
+    /// brought is still said (measured).
+    /// </summary>
+    internal void Failed(Fetched fetched) => Change(mashup =>
     {
-        var data = mashup.Metadata;
-        data.SetText(name, "ResultType", "Exception");
+        var (data, error, time) = (mashup.Metadata, fetched.Error!, fetched.Time);
+        data.SetText(name, "ResultType", fetched.Table is { Result: QueryResult.Function } ? "Function" : "Exception");
         data[name, "FillCount"] = "l0";
         data[name, "FillErrorCount"] = "l0";
         data.SetText(name, "FillErrorCode", "Unknown");

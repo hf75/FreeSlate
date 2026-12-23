@@ -5,7 +5,8 @@ public sealed class LoadPlace
 {
     internal enum Kinds { NewSheet, Table, Range, PivotTable, ConnectionOnly, Model }
 
-    LoadPlace(Kinds kind, Worksheet? sheet = null, CellRef cell = default, string? name = null) => (Kind, Sheet, Cell, Name) = (kind, sheet, cell, name);
+    LoadPlace(Kinds kind, Worksheet? sheet = null, CellRef cell = default, string? name = null, Action<QueryTable>? settings = null) =>
+        (Kind, Sheet, Cell, Name, Settings) = (kind, sheet, cell, name, settings);
 
     internal Kinds Kind { get; }
 
@@ -15,6 +16,14 @@ public sealed class LoadPlace
     internal CellRef Cell { get; }
 
     internal string? Name { get; }
+
+    internal Action<QueryTable>? Settings { get; }
+
+    /// <summary>
+    /// The same place with something set on its table or range before the rows come, as the button Properties of Excel's
+    /// dialog "Import Data" does: <c>LoadPlace.Range(sheet, cell).With(t => t.Headers = false)</c>.
+    /// </summary>
+    public LoadPlace With(Action<QueryTable> settings) => new(Kind, Sheet, Cell, Name, settings);
 
     /// <summary>A table on a sheet of its own, named like the query and put before the one in front, as Excel loads a query.</summary>
     public static LoadPlace NewSheet { get; } = new(Kinds.NewSheet);

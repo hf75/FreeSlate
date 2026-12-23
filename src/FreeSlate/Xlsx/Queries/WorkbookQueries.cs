@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
+using FreeSlate.Mashup;
 using FreeSlate.Xlsx.Editing;
 
 namespace FreeSlate.Xlsx.Queries;
@@ -128,10 +130,30 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
     /// </summary>
     public string? Section => Current?.Section.Text;
 
+    IQueryEvaluator? evaluator;
+    IMashupHost? host;
+
+    /// <summary>What calculates the queries: the engine's own evaluator of M, or what a program puts in its place; null for the own one again.</summary>
+    [AllowNull]
+    public IQueryEvaluator Evaluator
+    {
+        get => evaluator ??= new MashupEvaluator();
+        set => evaluator = value;
+    }
+
     /// <summary>
-    /// What calculates the queries. The engine itself has none until a program gives it one; refreshing a query without says so.
+    /// What the engine's own evaluator gives the queries from outside: a <see cref="QueryHost"/>, or what a program puts in its
+    /// place so that queries find files, pages and databases; null for the usual one again.
     /// </summary>
-    public IQueryEvaluator? Evaluator { get; set; }
+    [AllowNull]
+    public IMashupHost Host
+    {
+        get => host ??= new QueryHost(book);
+        set => host = value;
+    }
+
+    /// <summary>The region by which the queries read and write numbers and dates where they name none ("en-US").</summary>
+    internal string Region => Current?.Culture is { Length: > 0 } said ? said : book.Culture.Name;
 
     /// <summary>
     /// Whether what several sources give may be combined whatever their levels of privacy ("Ignore the Privacy Levels", Excel's

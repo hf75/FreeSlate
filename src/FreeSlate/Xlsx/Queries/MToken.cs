@@ -4,7 +4,7 @@ using System.Text;
 namespace FreeSlate.Xlsx.Queries;
 
 /// <summary>What a piece of a text in the language M is.</summary>
-enum MKind : byte
+enum MTokenKind : byte
 {
     /// <summary>A name: Source, Int64.Type, #"Changed Type".</summary>
     Name,
@@ -21,11 +21,11 @@ enum MKind : byte
 
 /// <summary>A piece of a text in the language M: where it stands and what it says.</summary>
 /// <param name="Value">A name as it is meant (#"Changed Type" is Changed Type), a text without its quotes, anything else as it is written.</param>
-readonly record struct MToken(MKind Kind, int Start, int Length, string Value)
+readonly record struct MToken(MTokenKind Kind, int Start, int Length, string Value)
 {
     public int End => Start + Length;
 
-    public bool Is(string sign) => Kind is MKind.Sign or MKind.Keyword && Value == sign;
+    public bool Is(string sign) => Kind is MTokenKind.Sign or MTokenKind.Keyword && Value == sign;
 }
 
 /// <summary>
@@ -79,7 +79,7 @@ static class MLexer
             }
             if (at >= text.Length)
             {
-                tokens.Add(new MToken(MKind.End, text.Length, 0, ""));
+                tokens.Add(new MToken(MTokenKind.End, text.Length, 0, ""));
                 return tokens;
             }
             var start = at;
@@ -88,7 +88,7 @@ static class MLexer
             {
                 if (Quoted(text, ref at) is not { } said)
                     return null;
-                tokens.Add(new MToken(MKind.Text, start, at - start, said));
+                tokens.Add(new MToken(MTokenKind.Text, start, at - start, said));
             }
             else if (first == '#')
             {
@@ -99,14 +99,14 @@ static class MLexer
                     at++;
                     if (Quoted(text, ref at) is not { } said)
                         return null;
-                    tokens.Add(new MToken(MKind.Name, start, at - start, said));
+                    tokens.Add(new MToken(MTokenKind.Name, start, at - start, said));
                 }
                 else if (text[at + 1] == '!' && at + 2 < text.Length && text[at + 2] == '"')
                 {
                     at += 2;
                     if (Quoted(text, ref at) is not { } said)
                         return null;
-                    tokens.Add(new MToken(MKind.Literal, start, at - start, said));
+                    tokens.Add(new MToken(MTokenKind.Literal, start, at - start, said));
                 }
                 else
                 {
@@ -116,13 +116,13 @@ static class MLexer
                     var word = text[start..at];
                     if (!hashed.Contains(word))
                         return null;
-                    tokens.Add(new MToken(MKind.Keyword, start, at - start, word));
+                    tokens.Add(new MToken(MTokenKind.Keyword, start, at - start, word));
                 }
             }
             else if (char.IsAsciiDigit(first) || first == '.' && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
             {
                 at = Number(text, at);
-                tokens.Add(new MToken(MKind.Literal, start, at - start, text[start..at]));
+                tokens.Add(new MToken(MTokenKind.Literal, start, at - start, text[start..at]));
             }
             else if (Begins(text, at, out var length))
             {
@@ -137,7 +137,7 @@ static class MLexer
                         break;
                 }
                 var word = text[start..at];
-                tokens.Add(new MToken(keywords.Contains(word) ? MKind.Keyword : MKind.Name, start, at - start, word));
+                tokens.Add(new MToken(keywords.Contains(word) ? MTokenKind.Keyword : MTokenKind.Name, start, at - start, word));
             }
             else
             {
@@ -145,7 +145,7 @@ static class MLexer
                 if (sign == null)
                     return null;
                 at += sign.Length;
-                tokens.Add(new MToken(MKind.Sign, start, sign.Length, sign));
+                tokens.Add(new MToken(MTokenKind.Sign, start, sign.Length, sign));
             }
         }
     }

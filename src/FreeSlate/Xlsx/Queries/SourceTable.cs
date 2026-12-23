@@ -8,7 +8,8 @@ public enum SourceType : byte
     Text,
     Number,
     WholeNumber,
-    Percentage,
+    /// <summary>A number kept with its decimal digits, percentages among them, which Excel's files do not tell apart.</summary>
+    Decimal,
     Currency,
     Logical,
     Date,

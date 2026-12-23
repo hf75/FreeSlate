@@ -112,6 +112,23 @@ public sealed partial class Query
         }
     }
 
+    /// <summary>
+    /// The queries whose names the formula uses, each once and in the formula's order, as Excel's "Query Dependencies" draws
+    /// them; none where the formula is no text in M.
+    /// </summary>
+    public IReadOnlyList<Query> Uses
+    {
+        get
+        {
+            var formula = Formula;
+            var names = MNames.Read(formula)?.Uses.Where(u => u.Declared is MNames.Outside or MNames.Member).Select(u => u.Token.Value).Distinct(StringComparer.Ordinal) ?? [];
+            return [.. names.Select(n => queries.FirstOrDefault(q => q.Known == n)).OfType<Query>()];
+        }
+    }
+
+    /// <summary>The queries whose formulas use this one.</summary>
+    public IReadOnlyList<Query> UsedBy => [.. queries.Where(q => q.Uses.Contains(this))];
+
     /// <summary>What the query is for; empty where nobody said.</summary>
     public string Description
     {

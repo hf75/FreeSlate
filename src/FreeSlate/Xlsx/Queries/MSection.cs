@@ -31,20 +31,20 @@ sealed class MSection
             return null;
         var at = 0;
         Attributes();
-        if (!tokens[at].Is("section") || tokens[at + 1].Kind != MKind.Name || !tokens[at + 2].Is(";"))
+        if (!tokens[at].Is("section") || tokens[at + 1].Kind != MTokenKind.Name || !tokens[at + 2].Is(";"))
             return null;
         at += 2;
         var (head, start) = (tokens[at].End, tokens[at].End);
         at++;
         var members = new List<Member>();
-        while (tokens[at].Kind != MKind.End)
+        while (tokens[at].Kind != MTokenKind.End)
         {
             var opens = tokens[at].Start;
             var attributes = Attributes();
             var begin = tokens[at].Start;
             if (tokens[at].Is("shared"))
                 at++;
-            if (tokens[at].Kind != MKind.Name || !tokens[at + 1].Is("="))
+            if (tokens[at].Kind != MTokenKind.Name || !tokens[at + 1].Is("="))
                 return null;
             var name = tokens[at];
             // Comments before the formula's first word belong to it too.
@@ -54,9 +54,9 @@ sealed class MSection
             at += 2;
             var first = at;
             // Nothing within a formula ends with a semicolon: the next one ends the member.
-            while (tokens[at].Kind != MKind.End && !tokens[at].Is(";"))
+            while (tokens[at].Kind != MTokenKind.End && !tokens[at].Is(";"))
                 at++;
-            if (tokens[at].Kind == MKind.End || at == first)
+            if (tokens[at].Kind == MTokenKind.End || at == first)
                 return null;
             var end = tokens[at].Start;
             while (end > formula && char.IsWhiteSpace(text[end - 1]))
@@ -73,7 +73,7 @@ sealed class MSection
             if (!tokens[at].Is("["))
                 return null;
             var depth = 0;
-            while (tokens[at].Kind != MKind.End)
+            while (tokens[at].Kind != MTokenKind.End)
             {
                 var token = tokens[at++];
                 if (token.Is("[") || token.Is("{"))
@@ -103,7 +103,7 @@ sealed class MSection
     public string Formula(int member)
     {
         var said = Text[Members[member].FormulaStart..Members[member].FormulaEnd];
-        return said.StartsWith("#!", StringComparison.Ordinal) && MLexer.Read(said, out _) is [{ Kind: MKind.Literal } literal, { Kind: MKind.End }] ? literal.Value : said.Trim();
+        return said.StartsWith("#!", StringComparison.Ordinal) && MLexer.Read(said, out _) is [{ Kind: MTokenKind.Literal } literal, { Kind: MTokenKind.End }] ? literal.Value : said.Trim();
     }
 
     /// <summary>What a member's Description says, the one field Excel writes before a query; null where there is none.</summary>
@@ -116,7 +116,7 @@ sealed class MSection
             return null;
         for (var i = 1; i + 2 < tokens.Count; i++)
         {
-            if (tokens[i] is { Kind: MKind.Name, Value: "Description" } && tokens[i + 1].Is("=") && tokens[i + 2].Kind == MKind.Text && (tokens[i - 1].Is("[") || tokens[i - 1].Is(",")))
+            if (tokens[i] is { Kind: MTokenKind.Name, Value: "Description" } && tokens[i + 1].Is("=") && tokens[i + 2].Kind == MTokenKind.Text && (tokens[i - 1].Is("[") || tokens[i - 1].Is(",")))
                 return (tokens[i] with { Start = start + tokens[i].Start }, tokens[i + 2] with { Start = start + tokens[i + 2].Start });
         }
         return null;

@@ -50,7 +50,7 @@ sealed class MNames
         try
         {
             names.Expression(0, outer: true);
-            return names.Now.Kind == MKind.End ? names : null;
+            return names.Now.Kind == MTokenKind.End ? names : null;
         }
         catch (FormatException)
         {
@@ -102,7 +102,7 @@ sealed class MNames
                 Take();
                 Primitive();
             }
-            if (Now is { Kind: MKind.Name, Value: "catch" } && Next.Is("("))
+            if (Now is { Kind: MTokenKind.Name, Value: "catch" } && Next.Is("("))
                 Take();
             else if (!Operator())
                 return;
@@ -112,7 +112,7 @@ sealed class MNames
     /// <summary>Goes past an operator between two values, if there is one.</summary>
     bool Operator()
     {
-        if (Now.Kind == MKind.Keyword && Now.Value is "and" or "or" or "meta" or "otherwise" || Now.Kind == MKind.Sign && Now.Value is "+" or "-" or "*" or "/" or "&" or "=" or "<>" or "<" or ">" or "<=" or ">=" or "??")
+        if (Now.Kind == MTokenKind.Keyword && Now.Value is "and" or "or" or "meta" or "otherwise" || Now.Kind == MTokenKind.Sign && Now.Value is "+" or "-" or "*" or "/" or "&" or "=" or "<>" or "<" or ">" or "<=" or ">=" or "??")
         {
             Take();
             return true;
@@ -123,9 +123,9 @@ sealed class MNames
     /// <summary>A type behind as and is: one of the language's own, or none that is null too.</summary>
     void Primitive()
     {
-        if (Now is { Kind: MKind.Name, Value: "nullable" })
+        if (Now is { Kind: MTokenKind.Name, Value: "nullable" })
             Take();
-        if (Now.Kind is not (MKind.Name or MKind.Keyword))
+        if (Now.Kind is not (MTokenKind.Name or MTokenKind.Keyword))
             throw new FormatException("A type is missing.");
         Take();
     }
@@ -136,12 +136,12 @@ sealed class MNames
         var token = Now;
         switch (token.Kind)
         {
-            case MKind.Literal or MKind.Text:
+            case MTokenKind.Literal or MTokenKind.Text:
                 Take();
                 break;
-            case MKind.Name:
+            case MTokenKind.Name:
                 Take();
-                if (Now.Is("!") && Next.Kind == MKind.Name)
+                if (Now.Is("!") && Next.Kind == MTokenKind.Name)
                 {
                     Take();
                     Uses.Add(new Use { Token = Take(), Declared = Member });
@@ -149,7 +149,7 @@ sealed class MNames
                 else
                     Uses.Add(new Use { Token = token, Declared = Outside });
                 break;
-            case MKind.Keyword:
+            case MTokenKind.Keyword:
                 switch (token.Value)
                 {
                     case "each" or "error" or "try" or "not":
@@ -176,7 +176,7 @@ sealed class MNames
                         throw new FormatException($"'{token.Value}' is no value.");
                 }
                 break;
-            case MKind.Sign:
+            case MTokenKind.Sign:
                 switch (token.Value)
                 {
                     case "+" or "-":
@@ -184,7 +184,7 @@ sealed class MNames
                         return true;
                     case "@":
                         Take();
-                        if (Now.Kind != MKind.Name)
+                        if (Now.Kind != MTokenKind.Name)
                             throw new FormatException("A name is missing.");
                         Uses.Add(new Use { Token = Take(), Declared = Outside, Inclusive = true });
                         break;
@@ -192,7 +192,7 @@ sealed class MNames
                         if (BeginsFunction())
                         {
                             Function(depth);
-                            IsFunction |= outer && Now.Kind == MKind.End;
+                            IsFunction |= outer && Now.Kind == MTokenKind.End;
                             return false;
                         }
                         Take();
@@ -223,7 +223,7 @@ sealed class MNames
     /// <summary>What is asked of a value: a function called, an item, a field.</summary>
     void After(int depth)
     {
-        while (Now.Kind == MKind.Sign)
+        while (Now.Kind == MTokenKind.Sign)
         {
             switch (Now.Value)
             {
@@ -312,7 +312,7 @@ sealed class MNames
     MToken FieldName()
     {
         var (first, count, last) = (Now, 0, Now);
-        while (Now.Kind is MKind.Name or MKind.Keyword or MKind.Literal)
+        while (Now.Kind is MTokenKind.Name or MTokenKind.Keyword or MTokenKind.Literal)
         {
             last = Take();
             count++;
@@ -328,7 +328,7 @@ sealed class MNames
         var depth = 0;
         for (var i = at; i < tokens.Count; i++)
         {
-            if (tokens[i].Kind != MKind.Sign)
+            if (tokens[i].Kind != MTokenKind.Sign)
                 continue;
             if (tokens[i].Value is "(" or "[" or "{")
                 depth++;
@@ -341,7 +341,7 @@ sealed class MNames
                     return false;
                 // (x) as number => x, but (x) as number alone is a value held to be of a type.
                 i += 2;
-                if (i < tokens.Count && tokens[i] is { Kind: MKind.Name, Value: "nullable" })
+                if (i < tokens.Count && tokens[i] is { Kind: MTokenKind.Name, Value: "nullable" })
                     i++;
                 return i + 1 < tokens.Count && tokens[i + 1].Is("=>");
             }
@@ -355,9 +355,9 @@ sealed class MNames
         var parameters = new List<(MToken, int, int)>();
         while (!Now.Is(")"))
         {
-            if (Now is { Kind: MKind.Name, Value: "optional" } && Next.Kind == MKind.Name)
+            if (Now is { Kind: MTokenKind.Name, Value: "optional" } && Next.Kind == MTokenKind.Name)
                 Take();
-            if (Now.Kind != MKind.Name)
+            if (Now.Kind != MTokenKind.Name)
                 throw new FormatException("The name of a parameter is missing.");
             parameters.Add((Take(), -1, -1));
             if (Taken("as"))
@@ -380,7 +380,7 @@ sealed class MNames
         var (from, variables, places) = (Uses.Count, new List<(MToken, int, int)>(), new List<MVariable>());
         while (true)
         {
-            if (Now.Kind != MKind.Name)
+            if (Now.Kind != MTokenKind.Name)
                 throw new FormatException("The name of a variable is missing.");
             var name = Take();
             Expect("=");
@@ -395,7 +395,7 @@ sealed class MNames
         var result = Now.Start;
         Expression(depth + 1);
         Resolve(from, variables);
-        if (outer && Now.Kind == MKind.End)
+        if (outer && Now.Kind == MTokenKind.End)
             (Variables, Result) = (places, (result, tokens[at - 1].End));
     }
 
@@ -428,7 +428,7 @@ sealed class MNames
     {
         if (depth > Deepest)
             throw new FormatException("The type has too many levels.");
-        while (Now is { Kind: MKind.Name, Value: "nullable" })
+        while (Now is { Kind: MTokenKind.Name, Value: "nullable" })
             Take();
         if (Now.Is("{"))
         {
@@ -442,22 +442,22 @@ sealed class MNames
             Rows(depth);
             return;
         }
-        if (Now is { Kind: MKind.Name, Value: "table" })
+        if (Now is { Kind: MTokenKind.Name, Value: "table" })
         {
             Take();
             if (Now.Is("["))
                 Rows(depth);
-            else if (Now.Kind == MKind.Name || Now.Is("(") || Now.Is("@"))
+            else if (Now.Kind == MTokenKind.Name || Now.Is("(") || Now.Is("@"))
                 Value(depth, false);
             return;
         }
-        if (Now is { Kind: MKind.Name, Value: "function" } && Next.Is("("))
+        if (Now is { Kind: MTokenKind.Name, Value: "function" } && Next.Is("("))
         {
             Take();
             Take();
             while (!Now.Is(")"))
             {
-                if (Now is { Kind: MKind.Name, Value: "optional" } && Next.Kind == MKind.Name)
+                if (Now is { Kind: MTokenKind.Name, Value: "optional" } && Next.Kind == MTokenKind.Name)
                     Take();
                 Take();
                 if (Taken("as"))
@@ -470,7 +470,7 @@ sealed class MNames
             Type(depth + 1);
             return;
         }
-        if (Now.Kind == MKind.Name && primitives.Contains(Now.Value) || Now.Kind == MKind.Keyword && Now.Value is "null" or "type")
+        if (Now.Kind == MTokenKind.Name && primitives.Contains(Now.Value) || Now.Kind == MTokenKind.Keyword && Now.Value is "null" or "type")
         {
             Take();
             return;
@@ -494,7 +494,7 @@ sealed class MNames
         {
             if (Taken("..."))
                 break;
-            if (Now is { Kind: MKind.Name, Value: "optional" } && Next.Kind is MKind.Name or MKind.Keyword)
+            if (Now is { Kind: MTokenKind.Name, Value: "optional" } && Next.Kind is MTokenKind.Name or MTokenKind.Keyword)
                 Take();
             FieldName();
             if (Taken("="))

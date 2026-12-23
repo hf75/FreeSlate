@@ -25,7 +25,7 @@ public sealed partial class QueryTable
         if (options?.Step is { } step)
             Workbook.History.Begin(step);
         if (fetched.Error is { } error)
-            fetched.Query?.Failed(error, fetched.Time);
+            fetched.Query?.Failed(fetched);
         var result = Refreshing.Fill(this, fetched);
         return result.Error == null ? result : throw new InvalidOperationException(result.Error);
     }

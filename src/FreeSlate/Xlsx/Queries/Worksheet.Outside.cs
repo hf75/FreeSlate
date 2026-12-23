@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
+using FreeSlate.Xlsx.Queries;
 
 namespace FreeSlate.Xlsx;
 
@@ -10,6 +11,12 @@ namespace FreeSlate.Xlsx;
 public sealed partial class Worksheet
 {
     static readonly XNamespace Relating = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+    /// <summary>
+    /// The places of the sheet that are filled from outside: tables (<see cref="Table.QueryTable"/>) and plain ranges, which
+    /// Excel made before there were tables and makes still of text files and pages.
+    /// </summary>
+    public IReadOnlyList<QueryTable> QueryTables => [.. Workbook.QueryTableParts.All.Where(q => ReferenceEquals(q.Sheet, this))];
 
     /// <summary>Makes a column as wide as something in it needs, or as wide as the sheet's others where that is more than they are.</summary>
     internal void FitColumn(int column, int pixels)
