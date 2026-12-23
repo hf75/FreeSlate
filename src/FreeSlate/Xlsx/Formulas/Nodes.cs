@@ -110,6 +110,9 @@ sealed class FunctionNode(string name, Node[] arguments, string closeSpace) : No
     /// <summary>The whitespace between each argument and the comma after it, null where there is none.</summary>
     public string[]? Gaps;
 
+    /// <summary>Whether the name was typed between apostrophes (see <see cref="NameNode.Quoted"/>).</summary>
+    public bool Quoted { get; init; }
+
     /// <summary>What the calculation found the name to be (set when the formula is first calculated).</summary>
     internal object? Bound;
 }
@@ -192,6 +195,10 @@ sealed class NameNode(SheetPrefix? sheet, string name) : Node
 {
     public readonly SheetPrefix? Sheet = sheet;
     public readonly string Name = name;
+
+    /// <summary>Whether it was typed between apostrophes, as a name is shown that would be a row or a column by its number without them (='z' in German).</summary>
+    public bool Quoted { get; init; }
+
     internal object? Bound;
     internal int BoundVersion = -1;
 }
@@ -212,4 +219,7 @@ sealed class ParsedFormula(Node root, string trailing)
 {
     public readonly Node Root = root;
     public readonly string Trailing = trailing;
+
+    /// <summary>Whether its cells were read as names, because LET or LAMBDA gives a name that is a cell's (see <see cref="FormulaParser"/>).</summary>
+    public bool CellsAreNames { get; init; }
 }

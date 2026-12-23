@@ -214,7 +214,7 @@ static partial class Functions
         if (calc.TryNumber(text, out _))
             return false;
         var culture = calc.Culture;
-        if (string.Equals(text, culture.TrueText, StringComparison.OrdinalIgnoreCase) || string.Equals(text, culture.FalseText, StringComparison.OrdinalIgnoreCase))
+        if (culture.IsTrue(text) || culture.IsFalse(text))
             return false;
         if (text.Length > 0 && text[0] == '#')
         {
@@ -240,7 +240,7 @@ static partial class Functions
         return value.Kind switch
         {
             Kind.Number or Kind.Logical => !Arithmetic.IsNothing(value.Number),
-            Kind.Text => string.Equals(value.Text, e.Culture.TrueText, StringComparison.OrdinalIgnoreCase),
+            Kind.Text => e.Culture.IsTrue(value.Text),
             _ => false,
         };
     }

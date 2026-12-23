@@ -78,7 +78,9 @@ static class FormatLexer
                     tokens.Add(new FormatToken { Kind = TokenKind.Percent, Raw = "%" });
                     break;
                 case '/':
-                    tokens.Add(new FormatToken { Kind = TokenKind.Slash, Text = "/", Raw = "/" });
+                    // Where numbers have a slash before their decimals, as in Persian, one between places for digits or
+                    // behind seconds is that one ("0/00", "ss/0") and one beside question marks a fraction's; not measured.
+                    tokens.Add(new FormatToken { Kind = notation.Decimal == '/' && Decimals(code, i, notation) ? TokenKind.Point : TokenKind.Slash, Text = "/", Raw = "/" });
                     break;
                 case '@':
                     tokens.Add(new FormatToken { Kind = TokenKind.At, Raw = "@" });
@@ -86,7 +88,7 @@ static class FormatLexer
                 default:
                     if (c == notation.Decimal)
                         tokens.Add(new FormatToken { Kind = TokenKind.Point, Text = c.ToString(), Raw = c.ToString() });
-                    else if (c == notation.Group)
+                    else if (c == notation.Group || notation.BlankGroups && Culture.IsBlank(c) && Groups(code, i, tokens))
                         tokens.Add(new FormatToken { Kind = TokenKind.Comma, Text = c.ToString(), Raw = c.ToString() });
                     else if (notation.Currency.Length > 0 && string.CompareOrdinal(code, i, notation.Currency, 0, notation.Currency.Length) == 0)
                     {
@@ -95,7 +97,14 @@ static class FormatLexer
                         i += notation.Currency.Length;
                         continue;
                     }
-                    else if (char.IsAsciiLetter(c))
+                    else if (c == HalfOfDay[0] && string.CompareOrdinal(code, i, HalfOfDay, 0, HalfOfDay.Length) == 0)
+                    {
+                        // The Chinese words for the halves of a day are known in every language (measured).
+                        tokens.Add(new FormatToken { Kind = TokenKind.AmPm, Text = HalfOfDay, Raw = HalfOfDay });
+                        i += HalfOfDay.Length;
+                        continue;
+                    }
+                    else if (char.IsAsciiLetter(c) || c > 0x7F && (notation.IsDateLetter(c) || notation.GeneralAt(code.AsSpan(i)) > 0))
                     {
                         var taken = Letters(code, i, tokens, notation);
                         if (taken == 0)
@@ -118,16 +127,38 @@ static class FormatLexer
         return sections.ToArray();
     }
 
+    const string HalfOfDay = "上午/下午";
+
+    /// <summary>Whether a separator stands where decimals begin: between places for digits that are no question marks, or behind seconds.</summary>
+    static bool Decimals(string code, int at, Notation notation) =>
+        at > 0 && at + 1 < code.Length && code[at + 1] is '0' or '#' && (code[at - 1] is '0' or '#' || char.ToLowerInvariant(code[at - 1]) == notation.Second);
+
+    /// <summary>
+    /// Whether a blank typed in a notation that groups thousands by a blank that does not break stands for that one:
+    /// right behind a place for a digit, with another place behind it, the end of the section or a text in quotes
+    /// ("# ##0", and "0 " or "0 \"k€\"", which divide by a thousand); before anything else it is a blank ("# ##0,00 €").
+    /// After Microsoft's French and Portuguese articles on TEXT; not measured.
+    /// </summary>
+    static bool Groups(string code, int at, List<FormatToken> tokens)
+    {
+        if (tokens.Count == 0 || !tokens[^1].IsDigit && tokens[^1].Kind != TokenKind.Comma)
+            return false;
+        var next = at + 1;
+        while (next < code.Length && Culture.IsBlank(code[next]))
+            next++;
+        return next == code.Length || code[next] is '0' or '#' or '?' or ';' or '"';
+    }
+
     /// <summary>Reads what begins with a letter: a word, a date token, or a letter that shows as it is. The count of characters taken; 0 where Excel refuses the letter.</summary>
     static int Letters(string code, int at, List<FormatToken> tokens, Notation notation)
     {
         var c = code[at];
         var lower = char.ToLowerInvariant(c);
         var rest = code.AsSpan(at);
-        if (rest.StartsWith(notation.General, StringComparison.OrdinalIgnoreCase))
+        if (notation.GeneralAt(rest) is > 0 and var word)
         {
             tokens.Add(new FormatToken { Kind = TokenKind.General, Raw = notation.General });
-            return notation.General.Length;
+            return word;
         }
         if (lower == 'a')
         {
@@ -180,6 +211,12 @@ static class FormatLexer
                 case 'g' or 'G':
                     kind = TokenKind.Era;
                     break;
+                case 'b' or 'B' when run == 1 && at + 1 < code.Length && code[at + 1] is '1' or '2':
+                    // Nothing but brackets stands before it.
+                    if (tokens.Exists(t => t.Kind != TokenKind.CalendarSwitch && t.Raw[0] != '['))
+                        return 0;
+                    tokens.Add(new FormatToken { Kind = TokenKind.CalendarSwitch, Raw = "B" + code[at + 1] });
+                    return 2;
                 case 'b':
                     kind = TokenKind.Buddhist;
                     break;
@@ -219,11 +256,11 @@ static class FormatLexer
             return true;
         }
         var first = char.ToLowerInvariant(content[0]);
-        if (first is 'h' or 'm' or 's' && content.All(c => char.ToLowerInvariant(c) == first))
+        if ((first == notation.Hour || first == notation.Minute || first == notation.Second) && content.All(c => char.ToLowerInvariant(c) == first))
         {
             tokens.Add(new FormatToken
             {
-                Kind = first == 'h' ? TokenKind.ElapsedHours : first == 'm' ? TokenKind.ElapsedMinutes : TokenKind.ElapsedSeconds,
+                Kind = first == notation.Hour ? TokenKind.ElapsedHours : first == notation.Minute ? TokenKind.ElapsedMinutes : TokenKind.ElapsedSeconds,
                 Count = content.Length, Raw = raw,
             });
             return true;
@@ -292,9 +329,13 @@ static class FormatLexer
             (section.Color, section.ColorNumbered) = (color, numbered);
             return true;
         }
-        // How numbers are spelled in East Asian languages: taken, not acted on.
+        // How numbers are spelled in East Asian languages.
         if (content.Length == 6 && content.StartsWith("DBNum", StringComparison.OrdinalIgnoreCase) && content[5] is >= '1' and <= '4')
         {
+            // Once in a section (measured).
+            if (section.Spelling != 0)
+                return false;
+            section.Spelling = content[5] - '0';
             tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = "", Raw = "[DBNum" + content[5] + "]" });
             return true;
         }
@@ -302,8 +343,10 @@ static class FormatLexer
     }
 
     /// <summary>
-    /// Takes the language of a tag: a number in hexadecimal, or a name as newer files write it. The number of a tag
-    /// that was a name; null for a tag that was a number already or a name the engine does not know.
+    /// Takes the language of a tag: a number in hexadecimal, or a name as newer files write it, which may have the digits
+    /// and the calendar behind a comma ("ar-SA,206" is 2060401, ",D00" D000000; of a longer number the last four digits
+    /// count; measured). The number of a tag that was a name; null for a tag that was a number already or a name the
+    /// engine does not know.
     /// </summary>
     static uint? Language(string tag, FormatSection section)
     {
@@ -324,11 +367,29 @@ static class FormatLexer
             else if (number == 0xF400)
                 section.SystemTime = true;
             else
-                section.Language = (int)(number & 0xFFFF);
+                Take(number);
             return null;
         }
-        section.Language = LanguageNames.Number(tag);
-        return section.Language == 0 ? null : (uint)section.Language;
+        // The form of dates in which the first year of an era has its own sign; what follows the comma there does nothing.
+        if (tag.StartsWith("ja-JP-x-gannen", StringComparison.OrdinalIgnoreCase))
+        {
+            (section.Language, section.FirstYearNamed) = (0x411, true);
+            return null;
+        }
+        var comma = tag.IndexOf(',');
+        var language = LanguageDates.Number(comma < 0 ? tag : tag[..comma]);
+        if (comma >= 0 && tag.Length - comma is > 1 and <= 9 && uint.TryParse(tag.AsSpan(comma + 1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var upper) && (comma == 0 || language != 0))
+            number = (upper & 0xFFFF) << 16 | (uint)language;
+        else
+            number = (uint)language;
+        Take(number);
+        return number == 0 ? null : number;
+
+        void Take(uint number)
+        {
+            section.Language = (int)(number & 0xFFFF);
+            (section.Calendar, section.Digits) = ((int)(number >> 16 & 0x7F), (int)(number >> 24));
+        }
     }
 
     /// <summary>Says what a section is and prepares it for showing values; false for a section Excel does not take.</summary>
@@ -455,10 +516,13 @@ static class FormatLexer
                         others++;
                         break;
                     }
-                    result.Add(Separator(token, notation));
+                    result.Add(Separator(token, tokens, result, i, notation));
                     break;
                 case TokenKind.Comma or TokenKind.Slash:
-                    result.Add(Separator(token, notation));
+                    result.Add(Separator(token, tokens, result, i, notation));
+                    break;
+                case TokenKind.Literal when token.Raw.Length == 1 && (token.Raw[0] == ':' || elapsed + others > 0 && (token.Raw[0] == notation.DateSeparator || token.Raw[0] == notation.TimeSeparator)):
+                    result.Add(Separator(token, tokens, result, i, notation));
                     break;
                 case TokenKind.Zero or TokenKind.Hash or TokenKind.Question:
                     return false;
@@ -478,6 +542,7 @@ static class FormatLexer
         // One count of time beyond its unit at most, and none with the half of the day.
         if (elapsed > 1 || elapsed == 1 && section.TwelveHours || elapsed == 1 && !Elapse(result, ref others))
             return false;
+        section.Hijri = result.Find(t => t.Kind == TokenKind.CalendarSwitch || t.Raw.StartsWith("[$", StringComparison.Ordinal)).Raw is "B2";
         section.HasElapsed = elapsed == 1;
         section.ElapsedOnly = elapsed == 1 && others == 0;
         section.Tokens = result.ToArray();
@@ -525,9 +590,20 @@ static class FormatLexer
         };
     }
 
-    /// <summary>A point, comma or slash of a date code: the date separator where it is the notation's character for it, else itself.</summary>
-    static FormatToken Separator(FormatToken token, Notation notation) =>
-        token.Raw[0] == notation.DateSeparator ? token with { Kind = TokenKind.DateSeparator } : token with { Kind = TokenKind.Literal, Text = token.Raw };
+    /// <summary>
+    /// A sign of a date code that may stand for one of the separators: a colon, and between two parts of a time the
+    /// notation's own sign for it, is the time separator, the notation's sign for the date separator is that one, and any
+    /// other shows as it is.
+    /// </summary>
+    static FormatToken Separator(FormatToken token, List<FormatToken> tokens, List<FormatToken> before, int i, Notation notation)
+    {
+        var sign = token.Raw[0];
+        if (sign == ':' || sign == notation.TimeSeparator && before.Count > 0 && IsTime(before[^1].Kind) && i + 1 < tokens.Count && IsTime(tokens[i + 1].Kind))
+            return token with { Kind = TokenKind.TimeSeparator };
+        return sign == notation.DateSeparator ? token with { Kind = TokenKind.DateSeparator } : token with { Kind = TokenKind.Literal, Text = token.Raw };
+
+        static bool IsTime(TokenKind kind) => kind is TokenKind.Hour or TokenKind.Minute or TokenKind.Second or TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds;
+    }
 
     static bool FinishNumber(FormatSection section, List<FormatToken> tokens, Notation notation)
     {
@@ -563,6 +639,8 @@ static class FormatLexer
             }
             section.HasDigits |= tokens[i].IsDigit;
         }
+        if (section.HasDigits && tokens.Exists(t => t.Kind == TokenKind.CalendarSwitch))
+            return false;
         // A fraction has no decimals and no exponent.
         if (slash >= 0 && (point >= 0 || exponent >= 0))
             return false;
@@ -720,38 +798,4 @@ static class FormatLexer
 
     /// <summary>A digit other than zero written as it is: it begins a denominator the code names (?/8).</summary>
     static bool IsWrittenDigit(in FormatToken token) => token is { Kind: TokenKind.Literal, Text: [>= '1' and <= '9'], Raw.Length: 1 };
-}
-
-/// <summary>The numbers of the languages format codes name: [$-409] is English (United States).</summary>
-static class LanguageNames
-{
-    static readonly (string Name, int Number)[] Known =
-    [
-        ("en-US", 0x409), ("en-GB", 0x809), ("de-DE", 0x407), ("de-AT", 0xC07), ("de-CH", 0x807), ("fr-FR", 0x40C), ("it-IT", 0x410),
-        ("es-ES", 0xC0A), ("nl-NL", 0x413), ("pt-BR", 0x416), ("pt-PT", 0x816), ("ru-RU", 0x419), ("ja-JP", 0x411), ("zh-CN", 0x804),
-        ("zh-TW", 0x404), ("ko-KR", 0x412), ("pl-PL", 0x415), ("sv-SE", 0x41D), ("da-DK", 0x406), ("nb-NO", 0x414), ("fi-FI", 0x40B),
-        ("cs-CZ", 0x405), ("hu-HU", 0x40E), ("tr-TR", 0x41F), ("el-GR", 0x408), ("th-TH", 0x41E),
-    ];
-
-    /// <summary>The number of a language by its name ("en-US"); 0 for names the engine does not know.</summary>
-    public static int Number(string name)
-    {
-        foreach (var (known, number) in Known)
-        {
-            if (known.Equals(name, StringComparison.OrdinalIgnoreCase))
-                return number;
-        }
-        return 0;
-    }
-
-    /// <summary>The name of a language by its number; null for numbers the engine does not know.</summary>
-    public static string? Name(int number)
-    {
-        foreach (var (known, value) in Known)
-        {
-            if (value == number)
-                return known;
-        }
-        return null;
-    }
 }

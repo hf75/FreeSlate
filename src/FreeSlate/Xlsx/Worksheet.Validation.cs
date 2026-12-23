@@ -301,7 +301,7 @@ public sealed partial class Worksheet
                 {
                     { Kind: ValueKind.Logical } => said.Logical,
                     { Kind: ValueKind.Number } => said.Number != 0,
-                    { Kind: ValueKind.Text } => said.Text.Equals(Workbook.Culture.TrueText, StringComparison.OrdinalIgnoreCase),
+                    { Kind: ValueKind.Text } => Workbook.Culture.IsTrue(said.Text),
                     _ => false,
                 };
             default:

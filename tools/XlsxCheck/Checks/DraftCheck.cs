@@ -71,9 +71,12 @@ public static class DraftCheck
         return faults.IsEmpty ? 0 : 1;
     }
 
-    static string? Fault(Worksheet sheet, int row, int column, string text, Culture culture, ref int pieces)
+    internal static string? Fault(Worksheet sheet, int row, int column, string text, Culture culture, ref int pieces)
     {
-        if (FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(culture, sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1)) is not { } parsed)
+        // What A1 refuses is read by numbers: where LET or LAMBDA gives a name that is a cell's.
+        var byNumbers = sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1;
+        if ((FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(culture, byNumbers))
+             ?? (byNumbers ? null : FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(culture, true)))) is not { } parsed)
             return null;
         var draft = sheet.Draft(row, column, text);
         Interlocked.Add(ref pieces, draft.Tokens.Count);

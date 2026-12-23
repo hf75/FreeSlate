@@ -51,6 +51,8 @@ typed	Formula2	D30	=A1.B2
 typed	Formula2	D30	=A1.B2.C3
 typed	Formula2	D30	=AA1.x
 typed	Formula2	D30	=R1.R1
+typed	Formula2	D30	=IFERROR(r1c.x,5)
+typed	Formula2Local	D30	=WENNFEHLER(z1s.x;5)
 # A word that is one of R1C1 before a colon, two points in what stands before a sheet or behind a colon: in A1 Excel
 # reads these as names of one kind or another, the engine as cells.
 typed	Formula2	D30	=R1C1:B2

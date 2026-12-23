@@ -54,19 +54,6 @@ static class TypedRules
                     or CellError.Number or CellError.NotAvailable or CellError.GettingData) }:
                     throw new FormulaException(Problem, 0);
             }
-            if (node is FunctionNode { Arguments.Length: > 1 } given && Functions.Plain(given.Name) is var plain
-                && (plain.Equals("LET", StringComparison.OrdinalIgnoreCase) || plain.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase)))
-            {
-                var let = plain.Equals("LET", StringComparison.OrdinalIgnoreCase);
-                for (var i = 0; i < given.Arguments.Length - 1; i += let ? 2 : 1)
-                {
-                    // A cell gives no name. Where it is one of A1, the formula is read by numbers instead, where A1 is a
-                    // name and every other cell of it one too (measured: =LET(A1,2,SUM(A1,B2)) is =LET(A1,2,SUM(A1,'B2'))
-                    // and #NAME?; =LET(A1,2,$A$1) and =LET(r1,1,r1) are refused, by numbers they are none either).
-                    if (given.Arguments[i] is RefNode)
-                        throw new FormulaException(Problem, 0);
-                }
-            }
         }
     }
 
@@ -261,13 +248,8 @@ static class TypedRules
         }
     }
 
-    /// <summary>A name a parameter or a name of LET is given by: a name, or a cell's (measured: LET(A1,2,3) is 3); null for anything else.</summary>
-    static string? Named(Node node) => node switch
-    {
-        NameNode { Sheet: null } name => name.Name,
-        RefNode { Sheet: null, Kind: RefKind.Cell, RowAbsolute1: false, ColumnAbsolute1: false } cell => $"{cell.Row1}|{cell.Column1}",
-        _ => null,
-    };
+    /// <summary>A name a parameter or a name of LET is given by; null for anything else, cells too (see <see cref="FormulaParser"/> for names that are cells).</summary>
+    static string? Named(Node node) => node is NameNode { Sheet: null } name ? name.Name : null;
 
     /// <summary>
     /// Whether a part of a formula can be a reference, where a function wants one (measured, classes/entry01 and

@@ -7,7 +7,7 @@ public sealed partial class Culture
     /// Whether a word cannot be a name because it reads as rows and columns by numbers, in English or in the culture's
     /// letters (measured in a German Excel, questions/r1c1/names): R, C, RC, R1C, Z, ZS, Z1S1, and whatever begins as a
     /// row or a column with its number: R1x, C1R1, R1S1, Z1S1_, R1C16385. Names are RCx, CR, RS, R0, RC0, R1048577C1,
-    /// and R1.5, where a point follows a row or a column alone.
+    /// and R1.5 and RC1.5, where a point follows the first number (not R1C.x: =IFERROR(z1s.x,5) is shown with 'z1s.x').
     /// </summary>
     internal bool IsByNumbers(ReadOnlySpan<char> word) => IsByNumbers(word, 'R', 'C') || ReadsByNumbers(word);
 
@@ -30,7 +30,7 @@ public sealed partial class Culture
             return false;
         if (at == word.Length)
             return true;
-        return (row == Line.Number || column == Line.Number) && (word[at] != '.' || row == Line.Number && column == Line.Number);
+        return (row == Line.Number || column == Line.Number) && (word[at] != '.' || row == Line.Number && column != Line.None);
 
         static Line Read(ReadOnlySpan<char> word, ref int at, char letter, int size)
         {

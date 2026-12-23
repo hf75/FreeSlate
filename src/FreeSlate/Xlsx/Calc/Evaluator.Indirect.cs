@@ -139,7 +139,7 @@ sealed partial class Evaluator
                 return false;
         }
         var culture = Book.Culture;
-        return !name.Equals(culture.TrueText, StringComparison.OrdinalIgnoreCase) && !name.Equals(culture.FalseText, StringComparison.OrdinalIgnoreCase);
+        return !culture.IsTrue(name) && !culture.IsFalse(name);
     }
 
     /// <summary>

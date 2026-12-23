@@ -1,0 +1,27 @@
+# The names of months and days in the calendars that have months of their own, as Excel 16 shows them for a tag's
+# number (measured with TEXT). Between tabs: the calendar and the languages in hexadecimal (0 for all without a line of
+# their own, a language without a country for all its countries), the months, the days from Sunday on, their short names.
+# Without days they are the language's own.
+6	0	Muharram|Safar|Rabi' Awwal|Rabi' Thani|Jamada El Oula|Jamada El Thaniah|Rajab|Sha'ban|Ramadan|Shawwal|Thoul Ki'dah|Thoul Hijjah	AlAhad|AlEthnien|AthThulatha|AlArbia'a|AlKhamis|AlJumaa|AsSabt
+6	1 5F	محرم|صفر|ربيع الأول|ربيع الثاني|جمادى الأولى|جمادى الثانية|رجب|شعبان|رمضان|شوال|ذو القعدة|ذو الحجة
+6	1401 C01 1001	محرم|صفر|ربيع الأول|ربيع الآخرة|جمادى الأولى|جمادى الآخرة|رجب|شعبان|رمضان|شوال|ذو القعدة|ذو الحجة
+6	48C	محرّم|صفر|ربيع الأوّل|ربيع الثاني|جمادى الأول|جمادى الثاني|رجب|شعبان|رمضان|شوّال|ذو القعدة|ذو الحجّة
+6	480	مۇھەررەم|سەپەر|رەبىئۇلئەۋۋەل|رەبىئۇلئاخىر|جەمادىيەلئەۋۋەل|جەمادىيەلئاخىر|رەجەب|شەئبان|رامىزان|شەۋۋال|زۇلقەئدە|زۇلھەججە
+6	C	Mouharam|Safar|Rabi' Aoual|Rabi' Thani|Jamada El Oula|Jamada El Thaniah|Rajab|Chaaban|Ramadan|Chaoual|Zoul Ki'dah|Zoul Hijjah
+6	29	محرم|صفر|ربیع الاول|ربیع الثانی|جمادی الاول|جمادی الثانی|رجب|شعبان|رمضان|شوال|ذی القعده|ذی الحجه
+6	20	محرّم|صفر|ربیع الأوّل|ربیع الثانی|جمادى الأول|جمادى الثانی|رجب|شعبان|رمضان|شوّال|ذو القعد|ذو الحجّ
+6	1F	Muharrem|Safer|Rebiyülevvel|Rebiyülahir|Cemaziyelevvel|Cemaziyelahir|Recep|Şaban|Ramazan|Şevval|Zilkade|Zilhicce
+6	21	Muharam|Safar|Rabiulawal|Rabiulakhir|Jumadilawal|Jumadilakhir|Rajab|Syakban|Ramadan|Syawal|Zulkaidah|Zulhijah
+6	3E	Muharram|Safar|Rabiul Awal|Rabiul Akhir|Jamadil Awal|Jamadil Akhir|Rejab|Syaaban|Ramadhan|Syawal|Zulkaedah|Zulhijjah
+8	0	Tishrei|Cheshvan|Kislev|Tevet|Shvat|Adar|AdarI|AdarII|Nisan|Iyar|Sivan|Tamuz|Av|Elul	Yom Rishon|Yom Sheni|Yom Shlishi|Yom Revi'i|Yom Chamishi|Yom Shishi|Shabat
+8	D 1	תשרי|חשון|כסלו|טבת|שבט|אדר|אדר א|אדר ב|ניסן|אייר|סיון|תמוז|אב|אלול	יום ראשון|יום שני|יום שלישי|יום רביעי|יום חמישי|יום שישי|שבת	א|ב|ג|ד|ה|ו|ש
+E	0	正月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月	日曜日|月曜日|火曜日|水曜日|木曜日|金曜日|土曜日	日|月|火|水|木|金|土
+F	0	正月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月	星期日|星期一|星期二|星期三|星期四|星期五|星期六	周日|周一|周二|周三|周四|周五|周六
+F	404	一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月	星期日|星期一|星期二|星期三|星期四|星期五|星期六	周日|周一|周二|周三|周四|周五|周六
+10	0	Chaitra|Vaisakha|Jyaistha|Asadha|Sravana|Bhadra|Asvina|Karthika|Agrahayana|Pausa|Magha|Phalguna	Ravivara|Somavara|Mangalvara|Budhavara|Guruvara|Sukravara|Sanivara	Ravi|Som|Mangal|Budh|Guru|Sukra|Sani
+10	39 1	चैत्र|वैशाख|ज्येष्ट|आषाढ़|श्रावण|भाद्र|आश्वीन|क़ार्तीक|अग्रहायन|पौसा|माघ|फल्गुण	रविवार|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार
+16	0	فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند	یکشنبه|دوشنبه|سه شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه
+16	9	Farvardin|Ordibehesht|Khordād|Tir|Mordād|Shahrivar|Mehr|Ᾱban|Ᾱzar|Day|Bahmān|Esfand	Yekshanbeh|Doshanbeh|Seshanbeh|Chahārshanbeh|Panjshanbeh|Jom'eh|shanbeh
+16	C	Fàrvàrdine|ordibéhécht|khordad|tir|mordàd|shàhŕivàr|méhr|aban|azàr|déy|bàhmàn|ésfànd	Yékchanbé|Dochànbé|Séchànbe|Chaharchanbé|Pànjchànbé|Jomé|Chànbe
+16	29	فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند
+16	8C	حمل|ثور|جوزا|سرطان|اسد|سنبله|میزان|عقرب|قوس|جدی|دلو|حوت	یکشنبه|دوشنبه|سه‌ شنبه|چهار شنبه|پنجشنبه|جمعه|شنبه
