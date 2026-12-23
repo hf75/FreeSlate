@@ -79,12 +79,12 @@ public sealed partial class SheetDrawing
             {
                 if (Kept is { } kept)
                 {
-                    var macro = MacroNames.Write(value, kept.Macro, Sheet.Workbook);
+                    var macro = MacroNames.Write(value, kept.Macro, Sheet.Workbook, control: true);
                     kept.Set("macro", macro.Length > 0 ? macro : null, "FmlaMacro", macro.Length > 0 ? macro : null);
                     return;
                 }
                 foreach (var shape in Shape.Name.LocalName == "grpSp" ? Shape.Descendants().Where(e => e.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame" or "contentPart").Select(Calling).ToList() : [Calling(Shape)])
-                    shape.SetAttributeValue("macro", MacroNames.Write(value, (string?)shape.Attribute("macro"), Sheet.Workbook));
+                    shape.SetAttributeValue("macro", MacroNames.Write(value, (string?)shape.Attribute("macro"), Sheet.Workbook, control: false));
             });
         }
     }

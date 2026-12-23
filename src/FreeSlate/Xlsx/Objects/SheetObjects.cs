@@ -437,6 +437,16 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
             written.Add("entry");
         }
         Shape?.Set(legacy, said == null ? null : [said]);
+        // What calls a macro is a button to those who read the VML, and takes a click anywhere on its ground.
+        if (attribute == "macro" && Shape is { } shape)
+        {
+            shape.Put(LegacyDrawing.O + "button", value == null ? null : "t");
+            if (ControlKind != Xlsx.ControlKind.Button && shape.Element?.Element(LegacyDrawing.V + "fill") is { } ground)
+            {
+                ground.SetAttributeValue(LegacyDrawing.O + "detectmouseclick", value == null ? null : "t");
+                shape.Changed();
+            }
+        }
         written.Add("legacy");
     }
 

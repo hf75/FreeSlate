@@ -35,7 +35,7 @@ public static class MakeFacts
     ];
 
     /// <summary>Elements that say nothing by themselves.</summary>
-    static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "cNvPicPr", "cNvGraphicFramePr"];
+    static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "grpSpLocks", "cNvPicPr", "cNvGraphicFramePr"];
 
     /// <summary>The attributes no two writers give alike and that change nothing.</summary>
     static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable"];
@@ -460,7 +460,9 @@ public static class MakeFacts
     }
 
     /// <summary>An element as what it says: attributes by name without the defaults, elements without anything to say left out.</summary>
-    static string Canonical(XElement element, Formats? formats = null)
+    internal static string Canonical(XElement element) => Canonical(element, null);
+
+    static string Canonical(XElement element, Formats? formats)
     {
         var tag = element.Name.LocalName;
         if (tag == "AlternateContent" && element.Elements().FirstOrDefault(e => e.Name.LocalName == "Choice")?.Elements().FirstOrDefault() is { } choice)

@@ -174,7 +174,7 @@ public sealed partial class SheetControl
             }
             if (kept.Shape is { } shape)
             {
-                ControlText.Write(shape, written, align);
+                ControlText.Write(shape, written, align, Kind == ControlKind.Button && Sheet.Kind != SheetKind.Dialog);
                 kept.Changed("legacy");
             }
         });
@@ -215,7 +215,7 @@ public sealed partial class SheetControl
                 // The VML says nothing of what is usual: left and at the top.
                 shape.Set("TextHAlign", horizontal == HorizontalAlignment.Left ? null : [horizontal.ToString()]);
                 shape.Set("TextVAlign", vertical == VerticalAlignment.Top ? null : [vertical.ToString()]);
-                ControlText.Write(shape, runs, horizontal);
+                ControlText.Write(shape, runs, horizontal, Kind == ControlKind.Button && Sheet.Kind != SheetKind.Dialog);
                 kept.Changed("legacy");
             }
         });

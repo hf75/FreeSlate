@@ -102,7 +102,11 @@ public sealed partial class Worksheet
         var geometry = new DrawingEdits.Geometry(this);
         var (from, to) = (new Corner(geometry.Marker(box.X, box.Y)), new Corner(geometry.Marker(box.X + box.Width, box.Y + box.Height)));
         if (Kind == SheetKind.Dialog)
-            return DialogMarkup.Add(this, kind, from, to, geometry, kind == ControlKind.ScrollBar && box.Width > box.Height);
+        {
+            var made = DialogMarkup.Add(this, kind, from, to, geometry, kind == ControlKind.ScrollBar && box.Width > box.Height);
+            MarkGroups(kind);
+            return made;
+        }
         var package = Workbook.Package;
         // The parts first: a drawing of its own takes the block of ids the control is numbered in.
         var drawing = MadeDrawing();
@@ -114,10 +118,9 @@ public sealed partial class Worksheet
             Kind = kind,
             Horizontal = kind == ControlKind.ScrollBar && box.Width > box.Height,
             Prints = kind != ControlKind.Button,
-            Description = ObjectNames.HasText(kind) ? $"{ObjectNames.ControlText(Workbook.Culture, kind)} {number.ToString(CultureInfo.InvariantCulture)}" : "",
         };
         if (ObjectNames.HasText(kind))
-            draft = draft with { Text = [new RichTextRun(draft.Description, ControlText.Font(Workbook, kind))] };
+            draft = draft with { Text = [new RichTextRun($"{ObjectNames.ControlText(Workbook.Culture, kind)} {number.ToString(CultureInfo.InvariantCulture)}", ControlText.Font(Workbook, kind))] };
         var settings = SheetParts.Add(package, Part!, SheetParts.Free(package, "/xl/ctrlProps/ctrlProp", ".xml"), PackageParts.Bytes(ControlMarkup.Settings(kind, draft.Horizontal)),
             OfficeRelationships + "/ctrlProp", "application/vnd.ms-excel.controlproperties+xml");
         var document = Workbook.Parts.Read(drawing);
@@ -129,13 +132,36 @@ public sealed partial class Worksheet
         Workbook.Parts.Renewed();
         MarkupChanged();
         Touch();
+        MarkGroups(kind);
         return id;
+    }
+
+    /// <summary>
+    /// Has the first option button of each group say that it is the first, and no other (firstButton, x:FirstButton), as
+    /// Excel writes it, after an option button or a group box came, went or moved.
+    /// </summary>
+    internal void MarkGroups(ControlKind? changed)
+    {
+        if (changed is not (ControlKind.OptionButton or ControlKind.GroupBox))
+            return;
+        var objects = Objects;
+        var marked = new List<KeptObject>();
+        foreach (var button in objects.All.Where(k => k.ControlKind == ControlKind.OptionButton))
+        {
+            var first = objects.Group(button.Id)[0] == button.Id;
+            if (ControlProperties.Flag(button, ControlKind.OptionButton, "firstButton") == first)
+                continue;
+            ControlProperties.Set(button, ControlKind.OptionButton, "firstButton", first ? "1" : null);
+            marked.Add(button);
+        }
+        SheetObjects.Save(this, marked);
     }
 
     /// <summary>Takes an object off the sheet out of every part that has a copy of it, with the parts it alone has.</summary>
     internal void RemoveKept(KeptObject kept)
     {
         var package = Workbook.Package;
+        var kind = kept.ControlKind;
         if (kept.Drawn is { } drawn)
             RemoveDrawing(DrawingPart!, drawn);
         if (kept.Entry is { } entry)
@@ -160,6 +186,7 @@ public sealed partial class Worksheet
         if (kept.Shape is { } shape)
             RemoveShape(shape);
         Touch();
+        MarkGroups(kind);
     }
 
     /// <summary>Takes a shape out of the sheet's VML drawing, and with the last one the drawing.</summary>

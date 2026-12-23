@@ -210,7 +210,7 @@ static class ControlMarkup
         var text = draft.Text != null;
         var (look, fill) = kind switch
         {
-            ControlKind.Button => ((draft.InDialog ? "" : " o:button=\"t\"") + " fillcolor=\"buttonFace [67]\"", "<v:fill color2=\"buttonFace [67]\" o:detectmouseclick=\"t\"/>"),
+            ControlKind.Button => (" fillcolor=\"buttonFace [67]\"", "<v:fill color2=\"buttonFace [67]\" o:detectmouseclick=\"t\"/>"),
             ControlKind.CheckBox or ControlKind.OptionButton => (" filled=\"f\" fillcolor=\"windowText [64]\" stroked=\"f\" strokecolor=\"window [65]\" strokeweight=\"3e-5mm\"", "<v:fill color2=\"window [65]\"/>" + (draft.InDialog ? "" : "\r\n  <v:path shadowok=\"t\" strokeok=\"t\" fillok=\"t\"/>")),
             ControlKind.GroupBox or ControlKind.ListBox or ControlKind.EditBox or ControlKind.Dialog => (" fillcolor=\"window [65]\" strokecolor=\"windowText [64]\"", "<v:fill color2=\"window [65]\"/>"),
             ControlKind.DropDown or ControlKind.Label => (" filled=\"f\" fillcolor=\"windowText [64]\" strokecolor=\"windowText [64]\"", "<v:fill color2=\"window [65]\"/>"),
@@ -234,7 +234,8 @@ static class ControlMarkup
             ControlKind.CheckBox or ControlKind.OptionButton => ["<x:AutoLine>False</x:AutoLine>", "<x:TextVAlign>Center</x:TextVAlign>", "<x:NoThreeD/>"],
             ControlKind.GroupBox => ["<x:NoThreeD/>"],
             ControlKind.ListBox => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>0</x:Max>", "<x:Inc>1</x:Inc>", $"<x:Page>{Int(ControlSizes.Lines((bottom - top) / (double)Pixel))}</x:Page>", "<x:Dx>22</x:Dx>", "<x:Sel>0</x:Sel>", "<x:NoThreeD2/>", "<x:SelType>Single</x:SelType>", "<x:LCT>Normal</x:LCT>"],
-            ControlKind.DropDown => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>0</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", "<x:Dx>22</x:Dx>", "<x:Sel>0</x:Sel>", "<x:NoThreeD2/>", "<x:SelType>Single</x:SelType>", "<x:LCT>Normal</x:LCT>", "<x:DropStyle>Combo</x:DropStyle>", "<x:DropLines>8</x:DropLines>"],
+            // The bar of a drop-down list is that of any scroll bar until the list has entries.
+            ControlKind.DropDown => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>100</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", "<x:Dx>22</x:Dx>", "<x:Sel>0</x:Sel>", "<x:NoThreeD2/>", "<x:SelType>Single</x:SelType>", "<x:LCT>Normal</x:LCT>", "<x:DropStyle>Combo</x:DropStyle>", "<x:DropLines>8</x:DropLines>"],
             ControlKind.ScrollBar => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>100</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", .. draft.Horizontal ? ["<x:Horiz/>"] : Array.Empty<string>(), "<x:Dx>22</x:Dx>"],
             ControlKind.Spinner => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>30000</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", "<x:Dx>22</x:Dx>"],
             _ => Array.Empty<string>(),
@@ -246,7 +247,7 @@ static class ControlMarkup
         return $"<v:shape id=\"_x0000_s{Int(draft.Id)}\" type=\"#{LegacyType}\"{(draft.Description.Length > 0 ? $" alt=\"{Escape(draft.Description)}\"" : "")} style='position:absolute;margin-left:{Number(left / 12700.0)}pt;margin-top:{Number(top / 12700.0)}pt;"
             + $"width:{Number((right - left) / 12700.0)}pt;height:{Number((bottom - top) / 12700.0)}pt;z-index:{Int(order)}{(text ? ";mso-wrap-style:tight" : "")}'{look} o:insetmode=\"auto\">"
             + $"{(fill.Length > 0 ? "\r\n  " + fill : "")}\r\n  <o:lock v:ext=\"edit\" rotation=\"t\"{(text ? "" : " text=\"t\"")}/>"
-            + $"{(text ? "\r\n  <v:textbox style='mso-direction-alt:auto' o:singleclick=\"f\">\r\n   " + ControlText.Legacy(draft.Text!, kind == ControlKind.Button ? "center" : "left") + "\r\n  </v:textbox>" : "")}"
+            + $"{(text ? "\r\n  <v:textbox style='mso-direction-alt:auto' o:singleclick=\"f\">\r\n   " + ControlText.Legacy(draft.Text!, kind == ControlKind.Button ? "center" : "left", kind == ControlKind.Button && !draft.InDialog) + "\r\n  </v:textbox>" : "")}"
             + $"\r\n  <x:ClientData ObjectType=\"{ControlProperties.Legacy(kind)}\">\r\n   {string.Join("\r\n   ", client)}\r\n  </x:ClientData>\r\n </v:shape>";
     }
 }

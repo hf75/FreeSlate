@@ -248,7 +248,8 @@ in Excel's name). The later ones make sparklines, change the theme, change the d
 it, set document properties, and give cells formats and fonts their column has no room for. Those numbered 24 say how a
 workbook is calculated and what it says of itself, link it to other workbooks (which stand in a folder of their own while
 Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `Make/CalcWords.cs`, `Make/LinkWords.cs` and
-`Make/LotusWords.cs`.
+`Make/LotusWords.cs`. Script 25 makes and sets form controls, 26 groups objects, takes texts from cells and gives objects macros
+and links (`Make/ControlWords.cs`).
 
 ## Pivot tables
 

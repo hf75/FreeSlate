@@ -84,9 +84,11 @@ static class ControlProperties
             "editVal" => char.ToUpperInvariant(value[0]) + value[1..],
             _ => value,
         };
-        // A list says in the VML also that it takes a single choice.
+        // A list says in the VML also that it takes a single choice, and nothing of entries of which none is chosen.
         if (name == "seltype" && value == null)
             said = "Single";
+        if (name == "multiSel" && value == "")
+            said = null;
         kept.Shape?.Set(LegacyName(kind, name), said == null ? null : [said]);
         kept.Changed("legacy");
     }

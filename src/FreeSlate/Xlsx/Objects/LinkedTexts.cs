@@ -60,7 +60,8 @@ static class LinkedTexts
 
     /// <summary>
     /// Links a shape to a cell: its text becomes one paragraph in the alignment it had, in the font the cell has now, which
-    /// is the shape's own from then on (measured: a cell made bold later leaves the shape as it is).
+    /// is the shape's own from then on (measured: a cell made bold later leaves the shape as it is). The end of the paragraph
+    /// keeps the look the last letters had.
     /// </summary>
     public static void Link(XElement shape, Worksheet home, string reference, (Worksheet Sheet, RangeRef Range) cells)
     {
@@ -70,22 +71,33 @@ static class LinkedTexts
             DrawingMarkup.Write(shape, "");
             body = shape.Element(Xdr + "txBody")!;
         }
-        var first = body.Element(A + "p");
-        var (look, end) = (first?.Element(A + "pPr"), first?.Element(A + "endParaRPr"));
+        var look = body.Element(A + "p")?.Element(A + "pPr");
+        var end = End(body.Elements(A + "p").LastOrDefault());
         body.Elements(A + "p").Remove();
         body.Add(new XElement(A + "p", look, new XElement(A + "fld", new XAttribute("id", "{" + Guid.NewGuid().ToString("D").ToUpperInvariant() + "}"), new XAttribute("type", "TxLink"),
             Look(Font(cells.Sheet, cells.Range.Row, cells.Range.Column), home.Workbook), new XElement(A + "t", Text(cells.Sheet, cells.Range.Row, cells.Range.Column))), end));
         shape.SetAttributeValue("textlink", reference);
     }
 
-    /// <summary>Makes a shape's text its own: what it shows now stays.</summary>
+    /// <summary>
+    /// Makes a shape's text its own: what it shows now stays, in the look the shape's text had before it was linked (measured
+    /// with shapes that had the usual one; of another Excel keeps next to nothing, here it comes back as well).
+    /// </summary>
     public static void Unlink(XElement shape, Worksheet home)
     {
         Renew(shape, home);
         foreach (var field in Fields(shape).ToList())
-            field.ReplaceWith(new XElement(A + "r", field.Element(A + "rPr"), field.Element(A + "t")));
+        {
+            var end = field.Parent!.Element(A + "endParaRPr");
+            field.ReplaceWith(new XElement(A + "r", end == null ? field.Element(A + "rPr") : new XElement(A + "rPr", end.Attributes(), end.Elements()), field.Element(A + "t")));
+            end?.Remove();
+        }
         shape.SetAttributeValue("textlink", "");
     }
+
+    /// <summary>The look at a paragraph's end: the one it says, else that of its last letters.</summary>
+    static XElement? End(XElement? paragraph) => paragraph?.Element(A + "endParaRPr")
+        ?? (paragraph?.Elements().LastOrDefault(e => e.Element(A + "rPr") != null)?.Element(A + "rPr") is { } last ? new XElement(A + "endParaRPr", last.Attributes(), last.Elements()) : null);
 
     /// <summary>The font a cell's text begins in.</summary>
     public static CellFont Font(Worksheet sheet, int row, int column) => sheet.TextRuns(row, column) is [var first, ..] ? first.Font : sheet.Style(row, column).Font;
@@ -97,8 +109,28 @@ static class LinkedTexts
         return new(A + "rPr", new XAttribute("lang", "en-US"), new XAttribute("sz", ((int)Math.Round(font.Size * 100)).ToString(CultureInfo.InvariantCulture)), new XAttribute("b", font.Bold ? "1" : "0"), new XAttribute("i", font.Italic ? "1" : "0"),
             new XAttribute("u", font.Underline switch { UnderlineStyle.None => "none", UnderlineStyle.Double or UnderlineStyle.DoubleAccounting => "dbl", _ => "sng" }), new XAttribute("strike", font.Strike ? "sngStrike" : "noStrike"),
             font.VerticalAlign == FontVerticalAlign.Baseline ? null : new XAttribute("baseline", font.VerticalAlign == FontVerticalAlign.Superscript ? "30000" : "-25000"),
-            ShapeColors.Fill(StyleColor.FromRgb(font.Color is { } color ? book.Styles.Resolve(color) ?? 0 : 0)), new XElement(A + "latin", new XAttribute("typeface", name)),
-            font.Scheme == FontScheme.None ? new XElement(A + "cs", new XAttribute("typeface", name)) : null);
+            ShapeColors.Fill(StyleColor.FromRgb(font.Color is { } color ? book.Styles.Resolve(color) ?? 0 : 0)), Named(name));
+    }
+
+    /// <summary>
+    /// A font as Excel names it in a drawing for a text it takes from cells or controls: for the scripts of Europe, and for
+    /// those of East Asia and the complex ones where the font has letters of such (measured with 32 fonts; others are taken
+    /// for fonts without).
+    /// </summary>
+    public static IEnumerable<XElement> Named(string font)
+    {
+        var (asian, complex) = font switch
+        {
+            "Calibri" or "Calibri Light" or "Tahoma" or "Nirmala UI" or "Ebrima" => (true, true),
+            "Cambria" or "Verdana" or "MS Gothic" or "SimSun" or "Malgun Gothic" or "Yu Gothic" or "Microsoft YaHei" => (true, false),
+            "Arial" or "Times New Roman" or "Courier New" or "Segoe UI" or "Leelawadee UI" => (false, true),
+            _ => (false, false),
+        };
+        yield return new XElement(A + "latin", new XAttribute("typeface", font));
+        if (asian)
+            yield return new XElement(A + "ea", new XAttribute("typeface", font));
+        if (complex)
+            yield return new XElement(A + "cs", new XAttribute("typeface", font));
     }
 
     /// <summary>

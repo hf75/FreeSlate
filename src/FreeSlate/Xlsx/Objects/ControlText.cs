@@ -121,7 +121,7 @@ static class ControlText
         new XAttribute("b", font.Bold ? "1" : "0"), new XAttribute("i", font.Italic ? "1" : "0"),
         new XAttribute("u", font.Underline switch { UnderlineStyle.None => "none", UnderlineStyle.Double or UnderlineStyle.DoubleAccounting => "dbl", _ => "sng" }), new XAttribute("strike", font.Strike ? "sngStrike" : "noStrike"),
         new XAttribute("baseline", font.VerticalAlign switch { FontVerticalAlign.Superscript => "30000", FontVerticalAlign.Subscript => "-25000", _ => "0" }),
-        ShapeColors.Fill(font.Color ?? StyleColor.FromRgb(0)), new XElement(A + "latin", new XAttribute("typeface", font.Name)), new XElement(A + "cs", new XAttribute("typeface", font.Name)));
+        ShapeColors.Fill(font.Color ?? StyleColor.FromRgb(0)), LinkedTexts.Named(font.Name));
 
     /// <summary>
     /// What a text in a font keeps from its control's sides, and from its top and bottom, in EMU. Measured in the files
@@ -289,14 +289,17 @@ static class ControlText
         return made.ToString();
     }
 
-    /// <summary>A text as the VML's text box has it.</summary>
-    public static string Legacy(IReadOnlyList<RichTextRun> runs, string align)
+    /// <summary>
+    /// A text as the VML's text box has it. A letter without a color of its own is black on a button of a sheet, whose
+    /// font is that of the cells, and in the color of the system's windows on all other controls (measured).
+    /// </summary>
+    public static string Legacy(IReadOnlyList<RichTextRun> runs, string align, bool black)
     {
         var made = new StringBuilder($"<div style='text-align:{align}'>");
         foreach (var run in runs)
         {
             var font = run.Font;
-            var color = font.Color is { } c && ShapeColors.Color(c) is { } said && (string?)said.Attribute("val") is { Length: 6 } rgb && said.Name.LocalName == "srgbClr" ? "#" + rgb.ToLowerInvariant() : "auto";
+            var color = font.Color is { } c && ShapeColors.Color(c) is { } said && (string?)said.Attribute("val") is { Length: 6 } rgb && said.Name.LocalName == "srgbClr" ? "#" + rgb.ToLowerInvariant() : black ? "#000000" : "auto";
             made.Append(CultureInfo.InvariantCulture, $"<font face=\"{LegacyDrawing.Escaped(font.Name, true)}\" size=\"{(int)Math.Round(font.Size * 20)}\" color=\"{color}\">");
             var ends = new Stack<string>();
             foreach (var (on, tag) in new[] { (font.Bold, "b"), (font.Italic, "i"), (font.Underline != UnderlineStyle.None, "u"), (font.Strike, "s"), (font.VerticalAlign == FontVerticalAlign.Superscript, "sup"), (font.VerticalAlign == FontVerticalAlign.Subscript, "sub") })
@@ -338,9 +341,9 @@ static class ControlText
     }
 
     /// <summary>Gives a control's shape in the VML a text.</summary>
-    public static void Write(LegacyShape shape, IReadOnlyList<RichTextRun> runs, HorizontalAlignment horizontal)
+    public static void Write(LegacyShape shape, IReadOnlyList<RichTextRun> runs, HorizontalAlignment horizontal, bool black)
     {
-        if (shape.Element is not { } element || shape.Drawing.Parse($"<v:shape>{Legacy(runs, horizontal switch { HorizontalAlignment.Center => "center", HorizontalAlignment.Right => "right", HorizontalAlignment.Justify or HorizontalAlignment.Distributed => "justify", _ => "left" })}</v:shape>") is not { } made)
+        if (shape.Element is not { } element || shape.Drawing.Parse($"<v:shape>{Legacy(runs, horizontal switch { HorizontalAlignment.Center => "center", HorizontalAlignment.Right => "right", HorizontalAlignment.Justify or HorizontalAlignment.Distributed => "justify", _ => "left" }, black)}</v:shape>") is not { } made)
             return;
         var box = element.Elements(LegacyDrawing.V + "textbox").FirstOrDefault();
         if (box == null)

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Rendering;
@@ -90,6 +91,30 @@ sealed class DialogSteps : SmallSteps
         Is("made again", 6, book.Sheets[1].Controls.Count);
         book.DeleteSheet(book.Sheets[1]);
         Is("deleted", 1, book.Sheets.Count);
+
+        // The first option button of each group says so in the file, as Excel writes it.
+        book.History.Begin("option buttons");
+        var form = book.AddDialogSheet();
+        var one = form.AddControl(ControlKind.OptionButton, 80, 50, 90, 18);
+        var two = form.AddControl(ControlKind.OptionButton, 80, 70, 90, 18);
+        form.AddControl(ControlKind.GroupBox, 180, 45, 80, 60);
+        var within = form.AddControl(ControlKind.OptionButton, 185, 60, 60, 18);
+        two.LinkedCell = "Data!$D$1";
+        two.Click();
+        within.Click();
+        Is("option buttons of two groups", "Off On On 2", $"{one.State} {two.State} {within.State} {data["D1"]}");
+        string Marked()
+        {
+            using var saved = new MemoryStream();
+            book.Save(saved);
+            var file = OpcPackage.Open(saved.ToArray());
+            var drawing = XDocument.Parse(Encoding.UTF8.GetString(file.ReadBytes(file.PartNames.First(p => p.EndsWith(".vml", StringComparison.Ordinal)))));
+            return string.Join(", ", drawing.Descendants().Where(e => e.Name.LocalName == "FirstButton").Select(e => (string?)e.Parent!.Parent!.Attribute("id")));
+        }
+        Is("the first of each", "_x0000_s1028, _x0000_s1031", Marked());
+        one.Drawing.Delete();
+        Is("without the first", "_x0000_s1029, _x0000_s1031", Marked());
+        book.History.Undo();
 
         Macros(Path.Combine(folder, "macrosheet.xlsm"));
     }

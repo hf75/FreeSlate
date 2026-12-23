@@ -118,6 +118,7 @@ public sealed partial class SheetDrawing
                 kept.Changed("legacy");
             kept.Changed("drawing");
             kept.Write();
+            Sheet.MarkGroups(kept.ControlKind);
             return;
         }
         change();
@@ -195,8 +196,11 @@ public sealed partial class SheetDrawing
         get => Kept?.Prints ?? SheetSections.Flag(Client, "fPrintsWithSheet", true);
         set => Change(() =>
         {
-            Kept?.Set("print", value ? null : "0", "PrintObject", value ? null : "False");
-            SheetSections.Flag(Client, "fPrintsWithSheet", value, true);
+            // The hidden shape of a control in the drawing goes on saying what it did (measured).
+            if (Kept is { } kept)
+                kept.Set("print", value ? null : "0", "PrintObject", value ? null : "False");
+            else
+                SheetSections.Flag(Client, "fPrintsWithSheet", value, true);
         });
     }
 
@@ -210,8 +214,10 @@ public sealed partial class SheetDrawing
                 throw new InvalidOperationException("A member of a group is locked with its group.");
             Change(() =>
             {
-                Kept?.Set("locked", value ? null : "0", "Locked", value ? null : "False");
-                SheetSections.Flag(Client, "fLocksWithSheet", value, true);
+                if (Kept is { } kept)
+                    kept.Set("locked", value ? null : "0", "Locked", value ? null : "False");
+                else
+                    SheetSections.Flag(Client, "fLocksWithSheet", value, true);
             });
         }
     }
