@@ -45,6 +45,12 @@ public sealed class DaxException : InvalidOperationException
     /// <summary>The measure, column or table in whose formula the place is, as it is written ("[Total]"); null for the text that was given.</summary>
     public string? Object { get; private set; }
 
+    /// <summary>
+    /// Whether it may be the fault of one row or cell alone: where many are calculated at once, each is then looked at by itself. All kinds but a
+    /// limit that is passed are, also those no formula can catch: a row another part of the formula leaves out does not have them.
+    /// </summary>
+    internal bool IsOfOne => Error != DaxError.Limit;
+
     /// <summary>Says where it happened, for a reason that was found without a place; the innermost place stays.</summary>
     internal DaxException At(int position, int length)
     {

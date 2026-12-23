@@ -252,7 +252,7 @@ sealed partial class Binder
             if (columns.Length == 0)
                 throw Wrong("A condition among the filters needs a column that it filters.", syntax);
             // An aggregation in it, Sales[Qty] > MAX(Budget[Planned]), came with newer engines.
-            Program.Newer |= condition.UsesFilters;
+            Program.Newer |= condition.Reads != 0;
             if (columns.Length > 1)
             {
                 // The engine in Excel takes one column; newer ones several of one table.
@@ -336,7 +336,7 @@ sealed class FiltersNode : TableNode
 {
     readonly ColumnStore column;
 
-    public FiltersNode(ColumnStore column) : base(new Schema([ColumnInfo.Of(column)])) => (this.column, UsesFilters) = (column, true);
+    public FiltersNode(ColumnStore column) : base(new Schema([ColumnInfo.Of(column)])) => (this.column, Reads) = (column, Bit(column.Table.Index));
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -367,7 +367,7 @@ sealed class SelectedValueNode : ScalarNode
     readonly ScalarNode? otherwise;
 
     public SelectedValueNode(ColumnStore column, ScalarNode? otherwise) : base(otherwise == null ? column.Type : DaxTypes.Common(column.Type, otherwise.Type)) =>
-        (this.column, this.otherwise, Format, UsesFilters) = (column, Uses(otherwise), column.Model?.Format ?? "", true);
+        (this.column, this.otherwise, Format, Reads) = (column, Uses(otherwise), column.Model?.Format ?? "", (otherwise?.Reads ?? 0) | Bit(column.Table.Index));
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -472,7 +472,7 @@ sealed class AllSelectedNode : TableNode
 
     public AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] columns, Transition? transition) : base(schema)
     {
-        (this.table, this.columns, this.transition, UsesFilters) = (table, columns, transition, true);
+        (this.table, this.columns, this.transition, Reads, Selects) = (table, columns, transition, Everything, true);
         if (transition != null)
             Rows = transition.Rows;
     }
@@ -502,8 +502,12 @@ sealed class AllSelectedNode : TableNode
 }
 
 /// <summary>ALLSELECTED among the filters of CALCULATE, which looks at what the rows at hand have become (see <see cref="ContextChange"/>).</summary>
-sealed class SelectedArgument(AllSelectedNode? columns) : FilterArgument
+sealed class SelectedArgument : FilterArgument
 {
+    readonly AllSelectedNode? columns;
+
+    public SelectedArgument(AllSelectedNode? columns) => (this.columns, Reads, Selects) = (columns, Everything, true);
+
     /// <summary>The columns it speaks of: without any named all.</summary>
     public ColumnSet Speaks(FilterContext filters) => columns?.Columns(filters) ?? ColumnSet.All;
 
@@ -513,8 +517,12 @@ sealed class SelectedArgument(AllSelectedNode? columns) : FilterArgument
 }
 
 /// <summary>ALLCROSSFILTERED: every filter that reaches a table goes, also those on other tables.</summary>
-sealed class CrossedArgument(TableStore table) : FilterArgument
+sealed class CrossedArgument : FilterArgument
 {
+    readonly TableStore table;
+
+    public CrossedArgument(TableStore table) => (this.table, Follows) = (table, true);
+
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {
         var all = new ColumnSet().Add(filters.Expand(table));

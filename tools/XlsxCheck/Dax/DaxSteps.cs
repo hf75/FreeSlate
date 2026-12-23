@@ -17,6 +17,7 @@ public sealed class DaxSteps : SmallSteps
         Groups(model);
         Filters(model);
         Calculated();
+        AtOnce(model);
         Limits(model);
     }
 
@@ -177,6 +178,17 @@ public sealed class DaxSteps : SmallSteps
     }
 
     static string Values(ModelColumn column) => string.Join("; ", Enumerable.Range(0, column.Data.Count).Select(row => column.Data[row].ToString()));
+
+    /// <summary>What is calculated for many rows and cells at once is what each gives alone.</summary>
+    void AtOnce(DataModel model)
+    {
+        // A variable that is read where its values are only just being calculated.
+        Is("variables", "1-1a; 2-2a; 3-3a", string.Join("; ", Rows(model.Evaluate("""
+            EVALUATE SELECTCOLUMNS(FILTER(Products, Products[ProductKey] <= 3), "x",
+                VAR a = Products[ProductKey] & "a" VAR b = Products[ProductKey] & "-" RETURN COALESCE(b, "") & a)
+            """)).Order(StringComparer.Ordinal)));
+        Is("formulas put together by chance", (150, 0), new DaxMix(7).Run(150, model, Console.WriteLine) is var (asked, _, apart) ? (Math.Max(asked, 150), apart) : default);
+    }
 
     /// <summary>A run ends when somebody says so, or when it goes too far.</summary>
     void Limits(DataModel model)

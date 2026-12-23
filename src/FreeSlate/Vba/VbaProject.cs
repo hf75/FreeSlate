@@ -42,6 +42,8 @@ public sealed partial class VbaProject
         ArgumentNullException.ThrowIfNull(code);
         var module = new VbaModule(this, kind, Checked(name, null), code);
         modules.Add(module);
+        if (kind == VbaModuleKind.Form)
+            RefersToForms();
         return module;
     }
 
