@@ -230,6 +230,7 @@ static partial class RangeEditor
         // Tables the block holds whole go with it, unless they land on another table: then they are gone.
         var tables = book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && range.Contains(t.Range)).ToList();
         var edit = new BlockMove(sheet, range, target, destination);
+        book.Sharing(edit);
         var landing = book.Tables.Any(t => ReferenceEquals(t.Sheet, target) && !tables.Contains(t) && t.Range.Intersects(edit.Destination));
         var gone = landing ? tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase) : [];
 

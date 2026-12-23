@@ -34,6 +34,7 @@ static class TableMaker
         if (Refusals.Protection(sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
         var book = sheet.Workbook;
+        Refusals.Unshared(book);
         if (name != null)
             CheckName(book, name);
         // A table has a row of data at least: a header alone gets an empty one below it.

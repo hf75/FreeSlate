@@ -95,6 +95,7 @@ public sealed partial class Worksheet
         foreach (var range in ranges)
             Checked(range);
         Unprotected();
+        Refusals.Unshared(Workbook);
         var at = new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
         if (rule.Fault() is { } fault)
             throw new ArgumentException(fault, nameof(rule));
@@ -163,6 +164,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Unprotected();
+        Refusals.Unshared(Workbook);
         CutValidations(range);
         MarkupChanged();
         Touch();

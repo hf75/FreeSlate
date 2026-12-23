@@ -60,8 +60,8 @@ sealed class SignatureTruth : ICheckCommand
         var (same, other, unopened) = (0, 0, 0);
         while (signed.Count > 0)
         {
-            using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-            try { turn.WaitOne(); } catch (AbandonedMutexException) { }
+            using var turn = new ExcelTurn();
+            turn.WaitOne();
             ExcelSession? excel = null;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             try
@@ -84,7 +84,7 @@ sealed class SignatureTruth : ICheckCommand
             finally
             {
                 excel?.Dispose();
-                turn.ReleaseMutex();
+                turn.Release();
             }
         }
         try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -167,8 +167,8 @@ sealed class SignatureTruth : ICheckCommand
         var version = "";
         while (waiting.Count > 0)
         {
-            using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-            try { turn.WaitOne(); } catch (AbandonedMutexException) { }
+            using var turn = new ExcelTurn();
+            turn.WaitOne();
             ExcelSession? excel = null;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             try
@@ -217,7 +217,7 @@ sealed class SignatureTruth : ICheckCommand
             finally
             {
                 excel?.Dispose();
-                turn.ReleaseMutex();
+                turn.Release();
             }
         }
         try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -232,8 +232,8 @@ sealed class SignatureTruth : ICheckCommand
         Directory.CreateDirectory(folder);
         var cases = SignatureCases.All.Where(c => words.Count == 0 || words.Contains(c.Name)).Select(c => (c.Name, File: c.File())).ToList();
         var lines = new List<string>();
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try { turn.WaitOne(); } catch (AbandonedMutexException) { }
+        using var turn = new ExcelTurn();
+        turn.WaitOne();
         ExcelSession? excel = null;
         try
         {
@@ -269,7 +269,7 @@ sealed class SignatureTruth : ICheckCommand
         finally
         {
             excel?.Dispose();
-            turn.ReleaseMutex();
+            turn.Release();
             try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         foreach (var line in lines)

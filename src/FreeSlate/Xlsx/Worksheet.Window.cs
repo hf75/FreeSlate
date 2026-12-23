@@ -306,13 +306,17 @@ public sealed partial class Worksheet
     public StyleColor? TabColor
     {
         get => Stylesheet.ReadColor(SheetSections.Find(this, "sheetPr")?.Elements().FirstOrDefault(e => e.Name.LocalName == "tabColor"));
-        set => SheetSections.Change(this, "sheetPr", properties =>
+        set
         {
-            properties.Elements().Where(e => e.Name.LocalName == "tabColor").Remove();
-            if (value is not { Kind: not ColorKind.Automatic } color)
-                return;
-            SheetSections.Child(properties, "tabColor", PropertyOrder).ReplaceAttributes(Stylesheet.Written("tabColor", color)!.Attributes());
-        });
+            Refusals.Unshared(Workbook);
+            SheetSections.Change(this, "sheetPr", properties =>
+            {
+                properties.Elements().Where(e => e.Name.LocalName == "tabColor").Remove();
+                if (value is not { Kind: not ColorKind.Automatic } color)
+                    return;
+                SheetSections.Child(properties, "tabColor", PropertyOrder).ReplaceAttributes(Stylesheet.Written("tabColor", color)!.Attributes());
+            });
+        }
     }
 
     /// <summary>The name macros call the sheet by, which stays when the sheet is renamed ("Sheet1"); null where the file gives none.</summary>

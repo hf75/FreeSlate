@@ -234,6 +234,15 @@ it, set document properties, and give cells formats and fonts their column has n
 against them in five parts: the model it reads, the cells it lays out, refreshing, making the same tables through the
 public interface, and `GETPIVOTDATA`.
 
+## Digital signatures
+
+`signatures.tsv` holds what Excel says of workbooks the checks make and sign themselves (`Signed/SignatureCases`), each with
+something of its own: another hash or kind of key, a part changed, added or left out, a certificate that has run out. A line is
+a signature: the case, the verdicts on the content and on the certificate, who signed, who gave the certificate, the text on the
+line, the comment. `signatures-links.tsv` holds which relationships have to be signed: the type, the part that has one, the
+verdict with it signed and with it left out. `XlsxCheck signatures-truth [case…]` and `XlsxCheck signatures-truth links` ask
+Excel; `XlsxCheck small signatures` holds the engine against the answers.
+
 ## Pages and pictures of the screen
 
 The workbooks in `../print` are printed by Excel into PDF files (`XlsxCheck print-reference`), those in `../view` shown in

@@ -40,6 +40,7 @@ public sealed partial class Worksheet
         foreach (var range in ranges)
             Checked(range);
         Formattable("formatCells");
+        Refusals.Unshared(Workbook);
         var (at, where) = (new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column)), string.Join(' ', ranges.Select(r => r.ToMarkup())));
         if (rule.Fault() is { } fault)
             throw new ArgumentException(fault, nameof(rule));
@@ -283,6 +284,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Formattable("formatCells");
+        Refusals.Unshared(Workbook);
         var edit = new Overwrite(this, range);
         SheetMarkup.Rewrite(this, edit, new ReferenceRewriter(Workbook, edit), SheetMarkup.Kinds.Conditions);
         MarkupChanged();

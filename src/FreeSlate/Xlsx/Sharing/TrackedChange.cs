@@ -27,20 +27,17 @@ public enum TrackedChangeKind
     Note,
 }
 
-/// <summary>What became of a change beside its being made.</summary>
+/// <summary>What a change did to another one.</summary>
 public enum TrackedChangeOutcome
 {
-    /// <summary>It was made and stands.</summary>
+    /// <summary>Nothing: it was made by itself.</summary>
     None,
 
     /// <summary>It takes back another change that was rejected.</summary>
     Undoing,
 
-    /// <summary>Two people changed the same cells, and this change was kept.</summary>
+    /// <summary>Two people had changed the same cells, and this change was kept instead of the other one.</summary>
     Won,
-
-    /// <summary>Two people changed the same cells, and this change was not kept.</summary>
-    Lost,
 }
 
 /// <summary>What a cell held before a change or after it: a value or a formula, as the workbook's language writes formulas.</summary>
@@ -72,11 +69,14 @@ public sealed record TrackedChange
     /// <summary>What was done, in Excel's words ("Cell Change").</summary>
     public required string Change { get; init; }
 
-    /// <summary>The sheet; null where the workbook has it no longer.</summary>
+    /// <summary>The sheet; null where the workbook has it no longer, and for a name of the workbook.</summary>
     public Worksheet? Sheet { get; init; }
 
-    /// <summary>The cells, where they are now; for cells that were moved, where they went. Null where they are gone, or for a change of no cells.</summary>
-    public RangeRef? Range { get; init; }
+    /// <summary>The names the list gives for the sheet: two where cells were moved from one to another ("Data, More"), none for a name of the workbook, where Excel gives the file's.</summary>
+    public string SheetNames { get; init; } = "";
+
+    /// <summary>The cells, where they are now; for cells that were moved, where they went. None where they are gone, or for a change of no cells.</summary>
+    public IReadOnlyList<RangeRef> Ranges { get; init; } = [];
 
     /// <summary>Where moved cells came from.</summary>
     public RangeRef? From { get; init; }
@@ -93,13 +93,24 @@ public sealed record TrackedChange
     public string Old { get; init; } = "";
     public string New { get; init; } = "";
 
+    /// <summary>What the change did to another one, and Excel's word for it ("Action Type"): "Won", "Undo", or nothing.</summary>
     public TrackedChangeOutcome Outcome { get; init; }
+    public string Result { get; init; } = "";
 
-    /// <summary>The number of the change this one takes back or won against ("Losing Action").</summary>
-    public int? Losing { get; init; }
+    /// <summary>The numbers of the changes this one takes back or won against ("Losing Action").</summary>
+    public IReadOnlyList<int> Losing { get; init; } = [];
 
     /// <summary>Whether the change was accepted or rejected already.</summary>
     public bool Reviewed { get; init; }
+}
+
+/// <summary>A user who has a shared workbook open.</summary>
+/// <param name="Name">The user's name.</param>
+/// <param name="Since">When they opened it, by the clock of their machine.</param>
+public sealed record SharedUser(string Name, DateTime Since)
+{
+    /// <summary>The number Excel gave the session: a user may have the workbook open twice.</summary>
+    internal string Id { get; init; } = "";
 }
 
 /// <summary>Which tracked changes are meant: the When, Who and Where of Excel's Highlight Changes. Empty, all of them are.</summary>

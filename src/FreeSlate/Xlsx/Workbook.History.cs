@@ -54,6 +54,7 @@ public sealed partial class Workbook
         public Dictionary<Worksheet, XElement>? Entries { get; init; }
         public Worksheet? Active { get; init; }
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
+        public required FreeSlate.Xlsx.Sharing.SharedState Shared { get; init; }
 
         /// <summary>What the sheets read so far hold beside their rows; a sheet read later is added then.</summary>
         public Dictionary<Worksheet, SheetContent> Contents { get; } = [];
@@ -63,7 +64,7 @@ public sealed partial class Workbook
         /// <summary>Whether the state is another one in nothing but what the window shows and what the calculation did.</summary>
         public bool Holds(State other)
         {
-            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets))
+            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets) || Shared != other.Shared)
                 return false;
             foreach (var (sheet, content) in Contents)
             {
@@ -167,7 +168,7 @@ public sealed partial class Workbook
             Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
-            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged),
+            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared,
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
             state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
@@ -224,6 +225,7 @@ public sealed partial class Workbook
             sheet.ValuesChanged();
         }
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
+        shared = state.Shared;
         if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
             ToFront(window.Front);
         Revision++;

@@ -299,6 +299,12 @@ static partial class PackageSignatures
                 changed.Add($"{name} is of another kind than when it was signed.");
                 return null;
             }
+            // Entries of the archive that are no parts, folders for one, cannot be signed (questions/signatures.tsv, folders).
+            if (package.ContentType(name).Length == 0)
+            {
+                changed.Add($"{name} was signed and is no part of the file.");
+                return null;
+            }
             if (transforms.Find(t => t["Algorithm"] == RelationshipTransform) is { } selected)
             {
                 var (ids, types) = Named(selected);
@@ -408,12 +414,30 @@ static partial class PackageSignatures
 
         static bool Needed(Relationship link)
         {
-            if (link.Is("extended-properties") || link.Is("extendedProperties") || link.Is("custom-properties") || link.Is("customProperties") || link.Is("customXml") || link.Is("revisionHeaders") || link.Is("usernames"))
-                return false;
-            return link.Type.StartsWith("http://schemas.openxmlformats.org/officeDocument/", StringComparison.Ordinal)
-                || link.Type.StartsWith("http://purl.oclc.org/ooxml/officeDocument/", StringComparison.Ordinal)
-                || link.Type.StartsWith("http://schemas.microsoft.com/office/", StringComparison.Ordinal);
+            foreach (var standard in (ReadOnlySpan<string>)["http://schemas.openxmlformats.org/officeDocument/2006/relationships/", "http://purl.oclc.org/ooxml/officeDocument/relationships/"])
+            {
+                if (link.Type.StartsWith(standard, StringComparison.Ordinal))
+                    return Kinds.Contains(link.Type[standard.Length..]);
+            }
+            return link.Type.StartsWith("http://schemas.microsoft.com/office/", StringComparison.Ordinal);
         }
+
+        /// <summary>
+        /// The kinds of relationships of ECMA-376 Part 1 (11.3, 12.3, 13.3, 14.2 and 15.2) and of Office beside it, without those
+        /// that may stay unsigned. One of the standard's namespace that nobody defined may be added to a signed workbook (measured:
+        /// officeDocument/2006/relationships/somethingElse); of Microsoft's own every one counts, those of later versions too.
+        /// </summary>
+        static readonly HashSet<string> Kinds =
+        [
+            "aFChunk", "attachedTemplate", "audio", "calcChain", "chart", "chartUserShapes", "chartsheet", "commentAuthors", "comments", "connections",
+            "control", "ctrlProp", "customProperty", "customXmlProps", "diagramColors", "diagramData", "diagramLayout", "diagramQuickStyle", "dialogsheet",
+            "drawing", "endnotes", "externalLink", "externalLinkPath", "font", "fontTable", "footer", "footnotes", "frame", "glossaryDocument", "handoutMaster",
+            "header", "htmlPubSaveAs", "hyperlink", "image", "mailMergeHeaderSource", "mailMergeRecipientData", "mailMergeSource", "notesMaster", "notesSlide",
+            "numbering", "officeDocument", "oleObject", "package", "pivotCacheDefinition", "pivotCacheRecords", "pivotTable", "powerPivotData", "presProps",
+            "printerSettings", "queryTable", "recipientData", "revisionLog", "settings", "sharedStrings", "sheetMetadata", "slide", "slideLayout", "slideMaster",
+            "slideUpdateInfo", "slideUpdateUrl", "styles", "subDocument", "table", "tableSingleCells", "tableStyles", "tags", "theme", "themeOverride", "transform",
+            "video", "viewProps", "vmlDrawing", "volatileDependencies", "webSettings", "worksheet", "xmlMaps",
+        ];
 
         /// <summary>
         /// What is to be said of the signer: the certificate has to be good at the time, and one the host trusts has to have given

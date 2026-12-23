@@ -60,6 +60,14 @@ public sealed class OpcPackage : IDisposable
     /// <summary>The package as it was opened, whatever was changed in it since; it closes with this one.</summary>
     internal OpcPackage Opened() => replaced.Count == 0 && removed.Count == 0 ? this : new OpcPackage(this);
 
+    /// <summary>A package that says now what this one says, to be changed by itself; it closes with this one.</summary>
+    internal OpcPackage Copy()
+    {
+        var copy = new OpcPackage(this);
+        copy.Restore(Changes);
+        return copy;
+    }
+
     /// <summary>Whether the package had a part when it was opened.</summary>
     internal bool Had(string partName) => entries.ContainsKey(partName);
 

@@ -17,8 +17,14 @@ changed-theme	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
 changed-properties	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
 changed-link	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
 changed-type	not opened	Die Open-Eigenschaft des Workbooks-Objektes kann nicht zugeordnet werden.
+changed-kind	not opened	Die Datei 'changed-kind.xlsx' kann von Excel nicht geöffnet werden, da das Dateiformat oder die Dateierweiterung ungültig ist. Überprüfen Sie, ob die Datei beschädigt ist und ob die Dateierweiterung dem Dateiformat entspricht.
 added-part	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
 added-link	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+added-unknown	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+added-other	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+added-settings	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+added-sheet-xml	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+added-properties	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 unsigned-theme	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 unsigned-sheet	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 unsigned-book	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
@@ -55,3 +61,12 @@ twice-between	valid	untrusted	Ben Example	Ben Example	Ben Example	seen	untrusted
 no-signature	unsigned
 no-xml	modified	error			Unbekannter Signierer
 comments	valid	untrusted	Ann Example	Ann Example	Ann Example	Zustimmung & <Freigabe>	untrusted
+folders	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+no-type	not opened	Die Open-Eigenschaft des Workbooks-Objektes kann nicht zugeordnet werden.
+marked-links	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+absolute-links	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+main-by-default	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+links-by-number	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+line	unsigned
+line-signed	valid	untrusted	Ann Example	Ann Example	Ann E.	for a check	untrusted
+line-of-none	valid	untrusted	Ann Example	Ann Example	Ann E.	for a check	untrusted

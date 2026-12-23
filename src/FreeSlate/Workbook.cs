@@ -130,7 +130,7 @@ public sealed partial class Workbook : IDisposable
     }
 
     /// <summary>Writes the workbook's file, in Office Open XML and of the kind the workbook is of, to a stream.</summary>
-    public void Save(Stream output) => Package.Save(output, PackageSignatures.Settled(Package, SavedParts()));
+    public void Save(Stream output) => Package.Save(output, PackageSignatures.Settled(Package, WithHistory(SavedParts())));
 
     /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
     Dictionary<string, byte[]?> SavedParts()

@@ -94,7 +94,7 @@ namespace FreeSlate
         /// <summary>The bytes of the file with another content type of its main part, which tells the kind of file, and without the macros where they do not go with it.</summary>
         byte[] Bytes(string? type, bool macros = true)
         {
-            var parts = SavedParts();
+            var parts = WithHistory(SavedParts());
             if (type != null && !string.Equals(type, Package.ContentType(part), StringComparison.OrdinalIgnoreCase))
                 PackageParts.Retype(Package, parts, part, type);
             if (!macros && Package.FirstRelationship(part, "vbaProject") is { External: false } project)

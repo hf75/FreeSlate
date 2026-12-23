@@ -82,6 +82,13 @@ sealed class SignatureSteps : SmallSteps
         var signed = Read(SigningKit.Sign(SignatureCases.Plain(), new Signing { Signer = SignatureCases.Ann, Line = line, Text = "Ann E." }))[0];
         Is("said: line", line, signed.Line ?? Guid.Empty);
         Is("said: text on the line", "Ann E.", signed.Text);
+
+        using var lined = Workbook.Open(SignatureCases.Lined());
+        var place = lined.SignatureLines.Single();
+        Is("line: id", SignatureCases.Line, place.Id);
+        Is("line: signer", "Ann & Example, Chair, ann@example.com", $"{place.Signer}, {place.Title}, {place.Address}");
+        Is("line: instructions", "Read it first.", place.Instructions);
+        Is("line: comments", true, place.AllowsComments);
     }
 
     void Trust()
