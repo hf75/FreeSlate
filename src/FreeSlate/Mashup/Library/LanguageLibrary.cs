@@ -76,10 +76,9 @@ static class LanguageLibrary
 
     static MDateTimeZone MomentWithZone(Call call)
     {
-        var offset = new TimeSpan(call.Whole(6), call.Whole(7), 0);
         try
         {
-            return new MDateTimeZone(new DateTimeOffset(Moment(call), offset));
+            return new MDateTimeZone(new DateTimeOffset(Moment(call), new TimeSpan(call.Whole(6), call.Whole(7), 0)));
         }
         catch (ArgumentException)
         {
@@ -99,13 +98,10 @@ static class LanguageLibrary
     /// <summary>#binary: bytes by their numbers, or as a text in base 64.</summary>
     static MValue Bytes(Call call) => call[0] switch
     {
-        MList list => new MBinary([.. list.Values.Select(Byte)]),
+        MList list => new MBinary(BinaryLibrary.OfNumbers(list, call.Engine.Cancellation)),
         MText text => new MBinary(BinaryLibrary.OfBase64(text) ?? throw MException.Expression("The text is not in base 64.", text)),
         _ => throw MException.Format("Bytes are given as a list of numbers or a text.", call[0]),
     };
-
-    static byte Byte(MValue value) => value is not MNumber number ? throw MException.NotOfType(value, MType.Number)
-        : number.TryWhole(out var whole) && whole is >= 0 and <= 255 ? (byte)whole : throw MException.Expression("A byte is a whole number from 0 to 255.", value);
 
     /// <summary>
     /// #table: columns by their names, their number or a type, and the rows as lists of cells. A row that is an error, no list
@@ -120,7 +116,7 @@ static class LanguageLibrary
             MType { Base: MTypeBase.Table } => MTableType.Unknown,
             MList names => MTableType.OfAny(MKeys.Of([.. names.Values.Select(n => n is MText text ? text.Text : throw MException.Expression("The names of columns are texts.", names))])),
             MNumber => MTableType.OfAny(Numbered(call.Whole(0))),
-            MNull => MTableType.OfAny(Numbered(rows.Items.FirstOrDefault()?.Value is MList first ? (int)first.Count : 0)),
+            MNull => MTableType.OfAny(Numbered(rows.Items.FirstOrDefault()?.Value is MList first ? first.Count : 0)),
             _ => throw MException.Expression("Columns are given by a list of their names, their number or the type of a table.", call[0]),
         };
         var columns = layout.Columns;
@@ -146,8 +142,9 @@ static class LanguageLibrary
         }
     }
 
-    /// <summary>The names columns get that have none: Column1, Column2.</summary>
-    internal static MKeys Numbered(int count) => MKeys.Unique([.. Enumerable.Range(1, Math.Max(count, 0)).Select(i => "Column" + i.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
+    /// <summary>The names columns get that have none: Column1, Column2. There are no more than a million, where a formula may ask for any number.</summary>
+    internal static MKeys Numbered(long count) => count > 1_000_000 ? throw MException.Expression("A table cannot have so many columns.", MNumber.Of(count))
+        : MKeys.Unique([.. Enumerable.Range(1, (int)Math.Max(count, 0)).Select(i => "Column" + i.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
 
     // --- Expressions ----------------------------------------------------------------------------------------------
 

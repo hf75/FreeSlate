@@ -174,5 +174,14 @@ public sealed class MashupSteps : SmallSteps
         Refused<OperationCanceledException>("a run is cancelled", () => new MashupEngine(null, time.Token).Evaluate("List.Count(List.Generate(() => 0, each true, each _ + 1))"));
         using var other = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
         Refused<OperationCanceledException>("a run in one function is cancelled", () => new MashupEngine(null, other.Token).Evaluate("List.Sum(List.Repeat({1}, 2000000000))"));
+        // What a few letters ask for may be more than there is memory.
+        Refused<MException>("a list too long to be held", () => Value("List.Sort({1..2147483647})"));
+        Refused<MException>("a text too long", () => Value("Text.Repeat(\"abc\", 2000000000)"));
+        Refused<MException>("a text doubled too often", () => Value("List.Accumulate({1..40}, \"a\", (s, x) => s & s)"));
+        Refused<MException>("a table with too many columns", () => Value("#table(2147483647, {})"));
+        // What a format leaves out is that of the host's clock, not of the machine's.
+        MValue Then(string formula) => new MashupEngine(new Clock()).Evaluate(formula);
+        Is("a day without a year", "2024-02-29", ((MText)Then("Date.ToText(Date.FromText(\"1/3\", [Format = \"d/M\", Culture = \"en-US\"]) - #duration(1, 0, 0, 0), \"yyyy-MM-dd\")")).Text);
+        Is("a time without a day", "2024-01-02 10:12", ((MText)Then("DateTime.ToText(DateTime.FromText(\"10:12\", [Format = \"HH:mm\"]), \"yyyy-MM-dd HH:mm\")")).Text);
     }
 }

@@ -15,8 +15,8 @@ static class JsonSchema
 
     const string DayPattern = @"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T";
 
-    /// <summary>How deep types may lie in one another where nobody says, and where somebody asks for more (neither is measured).</summary>
-    const int Usual = 64, Deepest = 1000;
+    /// <summary>How deep types may lie in one another where nobody says (measured: six lists around a number are taken, seven are not), and where somebody asks for more (decided, not measured: 300 are taken).</summary>
+    const int Usual = 5, Deepest = 1000;
 
     public static MRecord Of(MType type, MRecord? options)
     {

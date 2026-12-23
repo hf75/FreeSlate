@@ -506,3 +506,19 @@ fun := type function (a as number, optional b as text) as logical
 ? let t = type {number}, u = type {nullable number} in {Type.Union({t, u}) = t, Type.Union({t, u}) = u, Type.Union({u, t}) = t, Type.Union({u, t}) = u}
 ? let t = type table [x = number], u = type table [x = number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}
 ? let t = type function (a as number) as text, u = type function (b as number) as text in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}
+
+# --- Unions of the types of functions and tables, once more.
+? Type.Union({type function (a as number, optional b as text) as text, type function (a as number) as any})
+? Type.Union({type function (a as number, optional b as text) as number, type function (a as number) as text})
+? Type.Union({type function (a as number) as text, type function (optional b as number, optional c as text) as text})
+? Type.Union({type function (a as number, b as text) as text, type function (c as number, optional d as text) as text})
+? Type.Union({type function (a as number, b as text, c as text) as text, type function (a as number, d as text, e as text) as text})
+? Type.Union({type function (p1 as number, b as text, c as text) as text, type function (p1 as text, d as text, e as text) as text})
+? Type.Union({type function (a as number, p2 as text) as text, type function (a as number) as text})
+? Type.Union({type function (a as number, p1 as text) as text, type function (a as number) as text})
+? Type.Union({type function (p1 as number, b as number) as text, type function (p1 as text, c as text) as text})
+? let t = type table [x = number], u = type table [x = nullable number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u, Type.Union({u, t}) = t, Type.Union({u, t}) = u}
+? let t = type table [x = number, y = text], u = type table [y = text, x = number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u, Type.Union({t, u})}
+? let t = Type.AddTableKey(type table [x = number], {"x"}, true), u = type table [x = number] in {Type.Union({t, u}) = t, Type.Union({u, t}) = t, Type.TableKeys(Type.Union({t, u})), Type.TableKeys(Type.Union({u, t}))}
+? let t = Type.AddTableKey(type table [x = number], {"x"}, true) in {Type.Union({t, t}) = t, Type.TableKeys(Type.Union({t, t}))}
+? Type.TableKeys(Type.Union({Type.AddTableKey(type table [x = number], {"x"}, true), Type.AddTableKey(type table [x = nullable number], {"x"}, true)}))

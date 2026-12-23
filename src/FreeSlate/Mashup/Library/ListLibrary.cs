@@ -759,11 +759,22 @@ static class ListLibrary
         to.Function("List.ConformToPageReader", "(list as list, optional options as nullable record) as table", c =>
         {
             // A table with a table for each item, the form pages of a source have: tables as they are, a record as rows of
-            // its fields, a list as rows of its items, all else in one row.
+            // its fields, a list as rows of its items, all else in one row. A function gives the page: it is called with
+            // the one before, null for the first, or with nothing where it takes nothing (measured: {1, (x) => x, () => 5}).
             var (list, layout) = (c.List(0), MTableType.OfAny(MKeys.Of("Result")));
             if (c[1] is MRecord { Count: > 0 } options)
                 throw MException.Expression($"There is no option \"{options.Names[0]}\" for pages.");
-            return MTable.Stream(layout, () => list.Values.Select(value => new MRecord(layout.Columns, Page(value))));
+            return MTable.Stream(layout, Pages);
+
+            IEnumerable<MRecord> Pages()
+            {
+                MValue before = MNull.Value;
+                foreach (var value in list.Values)
+                {
+                    before = Page(value is not MFunction next ? value : next.Signature.Names.Count == 0 ? next.Invoke() : next.Invoke(before));
+                    yield return new MRecord(layout.Columns, before);
+                }
+            }
 
             static MTable Page(MValue value)
             {
@@ -777,7 +788,7 @@ static class ListLibrary
                         var rows = MTableType.OfAny(MKeys.Of("Value"));
                         return MTable.Stream(rows, () => items.Items.Select(item => new MRecord(rows.Columns, item)));
                     default:
-                        var page = MTableType.Of(MRecordType.Of(MKeys.Of("Value"), [MType.OfKind(value.Kind)]));
+                        var page = MTableType.Of(MRecordType.Of(MKeys.Of("Value"), [value.Type]));
                         return MTable.Of(page, [new MRecord(page.Columns, value)]);
                 }
             }

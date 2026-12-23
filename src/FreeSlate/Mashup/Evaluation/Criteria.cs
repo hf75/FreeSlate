@@ -163,9 +163,10 @@ sealed class Equation
 /// the first counts most.
 /// </summary>
 /// <remarks>
-/// All measured: 0 is ascending and everything else in its place descending (5, true, "a"), but null is no direction; to
-/// an empty list all values are the same; a direction alone is an order of its own in an inner list ({{1}}) and an error
-/// in the outer one; two functions of one parameter are two keys in the outer list, in an inner one the second compares.
+/// All measured: 0 and null are ascending, any other number descending, and alone every other value is so too (true, "a",
+/// in an inner list even another list: {{{1}}}); to an empty list all values are the same; an inner list with one part
+/// says what that part says alone ({{1}}, {{(x, y) => …}}), in one with more the first gives the key; a direction in the
+/// outer list is an error; two functions of one parameter are two keys in the outer list, in an inner one the second compares.
 /// </remarks>
 sealed class Ordering
 {
@@ -185,21 +186,24 @@ sealed class Ordering
 
     readonly Rule[] rules;
 
-    public static Ordering Of(MValue criteria) => criteria switch
+    public static Ordering Of(MValue criteria) => new(criteria switch
     {
-        MNull => new([default]),
-        MFunction function => new([Of(function, false)]),
-        MList list => new(Read(list)),
-        _ => new([new Rule(null, null, Descends(criteria))]),
-    };
+        MList list => Read(list),
+        _ => [Alone(criteria)],
+    });
 
-    /// <summary>Alone a function of exactly one parameter gives a key; all others are asked to compare.</summary>
-    static Rule Of(MFunction function, bool descends) => function.Signature.Names.Count == 1 ? new Rule(function, null, descends) : new Rule(null, function, descends);
+    /// <summary>What says the order alone: a function of exactly one parameter gives a key, any other compares, all else is a direction.</summary>
+    static Rule Alone(MValue criterion) => criterion switch
+    {
+        MFunction { Signature.Names.Count: 1 } key => new Rule(key, null, false),
+        MFunction comparer => new Rule(null, comparer, false),
+        _ => new Rule(null, null, criterion is not (MNull or MNumber { Double: 0 })),
+    };
 
     static Rule[] Read(MList list)
     {
         MValue[] parts = [.. list.Values];
-        if (parts is [MFunction, var second, ..] && (IsDirection(second) || second is MFunction { Signature.Names.Count: not 1 }))
+        if (parts is [MFunction, MNumber or MFunction { Signature.Names.Count: not 1 }, ..])
             return [One(parts, list)];
         return Array.ConvertAll(parts, part => part switch
         {
@@ -212,20 +216,15 @@ sealed class Ordering
     /// <summary>One thing the order goes by: a function that gives the key, a direction and a comparer of keys. What stands behind these is passed over (measured).</summary>
     static Rule One(MValue[] parts, MList list)
     {
-        var at = 0;
-        if (parts.Length == 0)
-            throw MException.Expression("A list that says how values are ordered holds a function or a direction.", list);
-        var key = parts[0] as MFunction;
-        at += key == null ? 0 : 1;
-        var descends = false;
-        if (at < parts.Length && IsDirection(parts[at]))
-            descends = Descends(parts[at++]);
-        return new Rule(key, at == parts.Length ? null : parts[at] as MFunction ?? throw MException.NotOfType(parts[at], MType.Function), descends);
+        if (parts.Length < 2)
+            return parts.Length == 1 ? Alone(parts[0]) : throw MException.Expression("A list that says how values are ordered holds a function or a direction.", list);
+        var key = Function(parts[0]);
+        var direction = parts[1] as MNumber;
+        var at = direction == null ? 1 : 2;
+        return new Rule(key, at == parts.Length ? null : Function(parts[at]), direction is { Double: not 0 });
+
+        static MFunction Function(MValue part) => part as MFunction ?? throw MException.NotOfType(part, MType.Function);
     }
-
-    static bool IsDirection(MValue part) => part is not (MFunction or MList or MNull);
-
-    static bool Descends(MValue direction) => direction is not (MNull or MNumber { Double: 0 });
 
     /// <summary>What a comparer said: a whole number below, equal to or above zero.</summary>
     static int Said(MValue order) => order is MNumber ? Math.Sign(Call.Whole(order)) : throw MException.NotOfType(order, MType.Number);

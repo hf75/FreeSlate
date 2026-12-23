@@ -216,7 +216,8 @@ public class MType : MValue
                 (MListType x, MListType y) => Joined(x.Item, y.Item) is var item && item.Same(x.Item) ? x : item.Same(y.Item) ? y : MListType.Of(item),
                 (MRecordType x, MRecordType y) => MRecordType.Union(x, y),
                 // Tables have no columns that may be missing: only those with the same ones have more in common than to be tables.
-                (MTableType x, MTableType y) when x.Columns.Count == y.Columns.Count && x.Columns.All(y.Columns.Contains) => MTableType.Of(MRecordType.Union(x.Row, y.Row)),
+                (MTableType x, MTableType y) when x.Columns.Count == y.Columns.Count && x.Columns.All(y.Columns.Contains) =>
+                    MRecordType.Union(x.Row, y.Row) is var row && ReferenceEquals(row, y.Row) ? y : ReferenceEquals(row, x.Row) ? x : MTableType.Of(row),
                 (MFunctionType x, MFunctionType y) => MFunctionType.Union(x, y),
                 (MFunctionType x, not MFunctionType) => x,
                 (not MFunctionType, MFunctionType y) => y,
@@ -405,27 +406,39 @@ public sealed class MFunctionType : MType
     public MType Result { get; }
 
     /// <summary>
-    /// What two functions have in common. A name both have in a place stays, others give way to p0, p1, …; a parameter only
-    /// one has stays where it may be left out, else nothing is known of it but that it may. Where nothing else comes out it
-    /// is one of the two, the second before the first (all measured, questions/m/types.txt).
+    /// What two functions have in common. One that takes all the other takes is the union itself, the second before the
+    /// first. Else a name both have in a place stays, others give way to p0, p1, … as far as neither has these, and of a
+    /// parameter only one has nothing is known but that it may be left out (all measured, questions/m/types.txt).
     /// </summary>
     internal static MFunctionType Union(MFunctionType a, MFunctionType b)
     {
-        var (names, types) = (new List<string>(), new List<MType>());
+        var result = Joined(a.Result, b.Result);
+        var shared = new MType[Math.Min(a.Names.Count, b.Names.Count)];
+        for (var i = 0; i < shared.Length; i++)
+            shared[i] = Joined(a.Types[i], b.Types[i]);
+        if (Covers(b, a))
+            return b;
+        if (Covers(a, b))
+            return a;
+        var names = new List<string>();
+        var types = new List<MType>(shared);
         for (var i = 0; i < Math.Max(a.Names.Count, b.Names.Count); i++)
         {
-            var only = i >= a.Names.Count ? b : i >= b.Names.Count ? a : null;
-            var keeps = only == null ? a.Names[i] == b.Names[i] : i >= only.Required;
-            types.Add(only == null ? Joined(a.Types[i], b.Types[i]) : keeps ? only.Types[i] : Any);
-            var (name, number) = (keeps ? (only ?? b).Names[i] : "p" + i.ToString(CultureInfo.InvariantCulture), i);
-            // Somebody may have called another one so.
-            while (names.Contains(name))
-                name = "p" + (++number).ToString(CultureInfo.InvariantCulture);
+            if (i >= shared.Length)
+                types.Add(Any);
+            var (name, number) = (i < shared.Length && a.Names[i] == b.Names[i] ? a.Names[i] : null, i);
+            while (name == null || names.Contains(name))
+            {
+                name = "p" + (number++).ToString(CultureInfo.InvariantCulture);
+                if (a.Names.Contains(name) || b.Names.Contains(name))
+                    name = null;
+            }
             names.Add(name);
         }
-        var (required, result) = (Math.Min(a.Required, b.Required), Joined(a.Result, b.Result));
-        return Is(b) ? b : Is(a) ? a : new MFunctionType(MKeys.Unique([.. names]), types, required, result);
+        return new MFunctionType(MKeys.Unique([.. names]), types, Math.Min(a.Required, b.Required), result);
 
-        bool Is(MFunctionType one) => one.Names.Count == names.Count && one.Required == required && one.Result.Same(result) && one.Types.Zip(types).All(t => t.First.Same(t.Second));
+        // What is left of the one's parameters may be left out where it asks for no more than the other.
+        bool Covers(MFunctionType one, MFunctionType other) => one.Names.Count >= other.Names.Count && one.Required <= other.Required && one.Result.Same(result)
+            && shared.Zip(one.Types).All(t => t.First.Same(t.Second));
     }
 }

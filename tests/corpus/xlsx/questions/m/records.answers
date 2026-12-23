@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T14:33:03"}
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:43"}
 {"q":"Record.FieldCount(r)","a":"3"}
 {"q":"Record.FieldCount([])","a":"0"}
 {"q":"Record.FieldCount(null)","a":"error Expression.Error | [Value = null, Type = type record]"}
@@ -676,3 +676,15 @@
 {"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, SRID = null])","a":"error DataFormat.Error | [Kind = \"POINT\", X = 1, Y = 2, SRID = null]"}
 {"q":"GeographyPoint.From(\"1\", 2)","a":"error Expression.Error | [Value = \"1\", Type = type Double.Type]"}
 {"q":"GeographyPoint.From(1, 2, null, null, 5.5)","a":"error Expression.Error | 5.5"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}])","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}])","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}])","a":"\"SRID=6;GEOMETRYCOLLECTION(POINT(1 2), POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POLYGON\", Rings = {}])","a":"\"POLYGON EMPTY\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"LINESTRING\"]}])","a":"error Expression.Error | [Kind = \"LINESTRING\"]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1e20, Y = 1e-7])","a":"\"POINT(1E+20 1E-07)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2]}])","a":"\"SRID=4;GEOMETRYCOLLECTION(POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 4]}])","a":"\"SRID=4;GEOMETRYCOLLECTION(POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}]}])","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 3, SRID = 5]}])","a":"\"SRID=5;LINESTRING(1 2, 1 3)\""}
+{"q":"Geography.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", Longitude = 1, Latitude = 2, SRID = 4326], [Kind = \"POINT\", Longitude = 1, Latitude = 2]}])","a":"\"SRID=4326;GEOMETRYCOLLECTION(POINT(1 2), POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}], true)","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}]"}

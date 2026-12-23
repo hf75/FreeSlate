@@ -103,8 +103,25 @@ sealed class LetCode(Code[] steps, Code result) : Code
         return result.Evaluate(inner);
     }
 
-    /// <summary>Steps have no words, not even those that depend on nothing, but for one that is all there is to it: let x = 1 in x (measured).</summary>
-    public override MReference? Describe(Frame? frame) => steps.Length == 1 && result is NameCode { Depth: 0 } ? steps[0].Constant : null;
+    /// <summary>
+    /// Steps have words only where each is known on its own and the result is one of them or known as well (measured: let
+    /// x = 1 + 1, y = 2 in x is told; x + 1 as the result is not, nor y = x or y = 1 + "a" as another step).
+    /// </summary>
+    public override MReference? Describe(Frame? frame)
+    {
+        // A tree in the place of every step tells who looks at one.
+        var slots = new MReference[steps.Length];
+        Array.Fill(slots, Tree.Item);
+        var inner = new Frame(frame, slots);
+        var values = new MValue[steps.Length];
+        for (var i = 0; i < steps.Length; i++)
+        {
+            if (steps[i].Sees(inner, 0) || steps[i].Describe(inner) is not MValue value)
+                return null;
+            values[i] = value;
+        }
+        return result is NameCode { Depth: 0 } name ? values[name.Slot] : result.Sees(inner, 0) ? null : result.Describe(inner) as MValue;
+    }
 
     public override bool Sees(Frame? frame, int inner) => result.Sees(frame, inner + 1) || Array.Exists(steps, s => s.Sees(frame, inner + 1));
 }
@@ -280,9 +297,17 @@ sealed class CallCode(Code function, Code[] arguments) : Code
     {
         if (function.Describe(frame) is not { } called)
             return null;
-        // Two functions are told by what they do with the items of a list that stands in the formula.
-        if (called is LibraryFunction { Name: "List.Sum" or "Text.Combine" } row && arguments is [ListCode list] && list.Sees(frame, 0))
-            return list.DescribeItems(frame) is not { } items ? null : row.Name == "List.Sum" ? Tree.Sum(items) : Tree.Joined(items);
+        // Three functions are told by what they do with the items of a list that stands in the formula.
+        if (called is LibraryFunction { Name: "List.Sum" or "List.Product" or "Text.Combine" } row && arguments.Length is 1 or 2 && arguments[0] is ListCode list && list.Sees(frame, 0))
+        {
+            var second = arguments.Length == 2 ? arguments[1].Describe(frame) : MNull.Value;
+            if (second == null || list.DescribeItems(frame) is not { } items)
+                return null;
+            if (row.Name == "Text.Combine")
+                return second is MText or MNull ? Tree.Joined(items, second as MText) : null;
+            var isProduct = row.Name == "List.Product";
+            return Tree.Reckoned(items, isProduct, arguments.Length == 1 ? null : (a, b) => Tree.Invocation(row.Other(isProduct ? "Value.Multiply" : "Value.Add"), [a, b, second]));
+        }
         var pieces = new MReference[arguments.Length];
         for (var i = 0; i < pieces.Length; i++)
         {

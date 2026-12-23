@@ -32,7 +32,7 @@ static class BinaryLibrary
         to.Function("Binary.FromText", "(text as nullable text, optional encoding as nullable number) as nullable binary", c => c[0] is MText text ? new MBinary(Read(text, c, 1)) : MNull.Value);
         to.Function("Binary.ToText", "(binary as nullable binary, optional encoding as nullable number) as nullable text", c =>
             !c.Has(0) ? MNull.Value : MText.Of(IsHex(c, 1) ? Convert.ToHexStringLower(c.Bytes(0)) : Convert.ToBase64String(c.Bytes(0))));
-        to.Function("Binary.FromList", "(list as list) as binary", c => new MBinary([.. c.List(0).Values.Select(Byte)]));
+        to.Function("Binary.FromList", "(list as list) as binary", c => new MBinary(OfNumbers(c.List(0), c.Engine.Cancellation)));
         to.Function("Binary.ToList", "(binary as binary) as list", c => MList.Of([.. c.Bytes(0).Select(b => MNumber.Of(b))]));
         to.Function("Binary.Range", "(binary as binary, offset as Int32.Type, optional count as nullable Int32.Type) as binary", c =>
         {
@@ -58,7 +58,22 @@ static class BinaryLibrary
 
     static int Count(Call call, int parameter) => call.Whole(parameter) is var count && count >= 0 ? count : throw MException.Expression("The number must not be negative.", call[parameter]);
 
-    internal static byte Byte(MValue value) => (value as MNumber ?? throw MException.NotOfType(value, MType.Number)).TryWhole(out var whole) && whole is >= 0 and <= 255 ? (byte)whole
+    /// <summary>Bytes by their numbers.</summary>
+    internal static byte[] OfNumbers(MList list, CancellationToken cancel)
+    {
+        var bytes = new List<byte>(list.TryCount(out var count) && count <= Largest ? (int)count : 0);
+        foreach (var value in list.Values)
+        {
+            if ((bytes.Count & 0xFFF) == 0xFFF)
+                cancel.ThrowIfCancellationRequested();
+            if (bytes.Count == Largest || count > Largest)
+                throw MException.Expression("There are more than a gigabyte of bytes.");
+            bytes.Add(Byte(value));
+        }
+        return [.. bytes];
+    }
+
+    static byte Byte(MValue value) => (value as MNumber ?? throw MException.NotOfType(value, MType.Number)).TryWhole(out var whole) && whole is >= 0 and <= 255 ? (byte)whole
         : throw MException.Expression("A byte is a whole number from 0 to 255.", value);
 
     static bool IsHex(Call call, int parameter) => call.Whole(parameter, 0) switch
@@ -99,7 +114,7 @@ static class BinaryLibrary
 
     // --- Packed bytes ---------------------------------------------------------------------------------------------
 
-    /// <summary>What bytes unpack to at most: a few of them can stand for gigabytes.</summary>
+    /// <summary>What bytes unpack to at most, and how many a list may give: a few letters can stand for gigabytes.</summary>
     const int Largest = 1 << 30;
 
     static byte[] Packed(byte[] bytes, Call call)

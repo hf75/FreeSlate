@@ -107,7 +107,15 @@ public sealed class MashupEngine
     MValue Run(MashupExpression expression, string text, Func<string, bool, MReference?> names, Func<string, string, MReference?> members, bool isMember)
     {
         var code = new Compiler(this, text, names, members, isMember).Compile(expression);
-        return DeepStack.IsLow ? DeepStack.Go(() => code.Evaluate(null), MException.TooDeep) : code.Evaluate(null);
+        try
+        {
+            return DeepStack.IsLow ? DeepStack.Go(() => code.Evaluate(null), MException.TooDeep) : code.Evaluate(null);
+        }
+        catch (OutOfMemoryException)
+        {
+            // A text or a list got too long: a few letters do that ("a" doubled forty times).
+            throw MException.NoMemory();
+        }
     }
 
     /// <summary>What a name means that no formula defines: a query, or a member of the library; null for none.</summary>

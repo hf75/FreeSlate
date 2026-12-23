@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T14:32:00"}
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:41"}
 {"q":"Date.From(dt)","a":"date 2024-02-29"}
 {"q":"Date.From(dz)","a":"date 2024-02-29"}
 {"q":"Date.From(d)","a":"date 2024-02-29"}
@@ -435,7 +435,7 @@
 {"q":"DateTime.FromText(\"Fri, 31 Dec 2010 01:30:25 GMT\", \"en-US\")","a":"datetime 2010-12-31 02:30:25"}
 {"q":"DateTime.FromText(\"2010-12-31T24:00:00\")","a":"error DataFormat.Error | \"2010-12-31T24:00:00\""}
 {"q":"DateTime.FromText(\"2010-12-31T25:00:00\")","a":"error DataFormat.Error | \"2010-12-31T25:00:00\""}
-{"q":"DateTime.FromText(\"01:30\")","a":"datetime 2026-12-23 01:30:00"}
+{"q":"DateTime.FromText(\"01:30\") = DateTime.Date(DateTime.LocalNow()) & #time(1, 30, 0)","a":"true"}
 {"q":"DateTime.FromText(\"\")","a":"null"}
 {"q":"DateTime.FromText(null)","a":"null"}
 {"q":"DateTime.FromText(\"abc\")","a":"error DataFormat.Error | \"abc\""}
@@ -594,10 +594,10 @@
 {"q":"Time.ToText(#time(15,5,7), \"hh tt\")","a":"\"03 \""}
 {"q":"Time.ToText(#time(15,5,7), \"hh tt\", \"en-US\")","a":"\"03 PM\""}
 {"q":"Time.ToText(#time(0,5,7), \"hh tt\", \"en-US\")","a":"\"12 AM\""}
-{"q":"Date.FromText(\"1/2\", [Culture = \"en-US\"])","a":"date 2026-01-02"}
-{"q":"Date.FromText(\"1.2\")","a":"date 2026-02-01"}
-{"q":"Date.FromText(\"Jan 5\", [Culture = \"en-US\"])","a":"date 2026-01-05"}
-{"q":"Date.FromText(\"5 January\", [Culture = \"en-US\"])","a":"date 2026-01-05"}
+{"q":"Date.FromText(\"1/2\", [Culture = \"en-US\"]) = #date(Date.Year(DateTime.LocalNow()), 1, 2)","a":"true"}
+{"q":"Date.FromText(\"1.2\") = #date(Date.Year(DateTime.LocalNow()), 2, 1)","a":"true"}
+{"q":"Date.FromText(\"Jan 5\", [Culture = \"en-US\"]) = #date(Date.Year(DateTime.LocalNow()), 1, 5)","a":"true"}
+{"q":"Date.FromText(\"5 January\", [Culture = \"en-US\"]) = #date(Date.Year(DateTime.LocalNow()), 1, 5)","a":"true"}
 {"q":"Date.FromText(\"January 2024\", [Culture = \"en-US\"])","a":"date 2024-01-01"}
 {"q":"Date.FromText(\"31.12.2010 00:00\")","a":"error DataFormat.Error | \"31.12.2010 00:00\""}
 {"q":"Date.FromText(\"31.12.2010 05:00\")","a":"error DataFormat.Error | \"31.12.2010 05:00\""}
@@ -613,7 +613,7 @@
 {"q":"DateTime.FromText(\"2024-01-02T03:04:05+00:00\")","a":"datetime 2024-01-02 04:04:05"}
 {"q":"DateTime.FromText(\"2024-01-02T03:04:05Z\")","a":"datetime 2024-01-02 04:04:05"}
 {"q":"DateTime.FromText(\"2024-01-02\")","a":"datetime 2024-01-02 00:00:00"}
-{"q":"DateTime.FromText(\"03:04\")","a":"datetime 2026-12-23 03:04:00"}
+{"q":"DateTime.FromText(\"03:04\") = DateTime.Date(DateTime.LocalNow()) & #time(3, 4, 0)","a":"true"}
 {"q":"DateTimeZone.FromText(\"2024-01-02T03:04:05\")","a":"datetimezone 2024-01-02 03:04:05+01:00"}
 {"q":"DateTimeZone.FromText(\"2024-01-02\")","a":"datetimezone 2024-01-02 00:00:00+01:00"}
 {"q":"Date.FromText(\"2024/01/02\", [Culture = \"ja-JP\"])","a":"date 2024-01-02"}
@@ -663,3 +663,47 @@
 {"q":"Number.From(#time(7, 0, 0))","a":"0.29166666666666663"}
 {"q":"#duration(0, 7, 0, 0) / #duration(1, 0, 0, 0)","a":"0.29166666666666669"}
 {"q":"#duration(5, 4, 3, 2) / #duration(0, 1, 0, 0)","a":"124.05055555555556"}
+{"q":"Date.FromText(\"1/1/72\", \"th-TH\")","a":"date 2029-01-01"}
+{"q":"Date.FromText(\"1/1/73\", \"th-TH\")","a":"date 2030-01-01"}
+{"q":"Date.FromText(\"10/1/1\", \"fa-IR\")","a":"date 2022-03-30"}
+{"q":"Date.FromText(\"11/1/1\", \"fa-IR\")","a":"date 2022-03-31"}
+{"q":"Date.FromText(\"1/1/51\", \"ar-SA\")","a":"date 2029-05-14"}
+{"q":"Date.FromText(\"1/1/52\", \"ar-SA\")","a":"date 1933-04-25"}
+{"q":"Date.FromText(\"1403/02/31\", \"fa-IR\")","a":"date 2024-05-20"}
+{"q":"Date.FromText(\"1403/07/31\", \"fa-IR\")","a":"error DataFormat.Error | \"1403/07/31\""}
+{"q":"Date.FromText(\"31/2/2567\", \"th-TH\")","a":"error DataFormat.Error | \"31/2/2567\""}
+{"q":"Date.FromText(\"31 اردیبهشت 1403\", \"fa-IR\")","a":"date 2024-05-20"}
+{"q":"Date.FromText(\"1445/09/01\", \"ar-SA\")","a":"date 2024-03-11"}
+{"q":"Date.FromText(\"1 رمضان 1445\", \"ar-SA\")","a":"error DataFormat.Error | \"1 رمضان 1445\""}
+{"q":"DateTime.FromText(\"1403/01/01 12:30:15.5\", \"fa-IR\")","a":"datetime 2024-03-20 12:30:15.5"}
+{"q":"DateTime.FromText(\"1/3/2567 1:30 PM\", \"th-TH\")","a":"datetime 2024-03-01 13:30:00"}
+{"q":"DateTime.Time(DateTime.FromText(\"12:30\", \"fa-IR\"))","a":"time 12:30:00"}
+{"q":"Time.FromText(\"12:30\", \"ar-SA\")","a":"time 12:30:00"}
+{"q":"DateTimeZone.FromText(\"1403/01/01 12:30 +03:30\", \"fa-IR\")","a":"datetimezone 2024-03-20 12:30:00+03:30"}
+{"q":"Date.FromText(\"1403-02-31\", [Format = \"yyyy-MM-dd\", Culture = \"fa-IR\"])","a":"date 2024-05-20"}
+{"q":"Date.FromText(\"31/09/45\", [Format = \"dd/MM/yy\", Culture = \"ar-SA\"])","a":"error DataFormat.Error | [Input = \"31/09/45\", Format = \"dd/MM/yy\", Culture = \"ar-SA\"]"}
+{"q":"Date.FromText(\"29/09/45\", [Format = \"dd/MM/yy\", Culture = \"ar-SA\"])","a":"date 2024-04-08"}
+{"q":"Date.FromText(\"1 มีนาคม 2567\", [Format = \"d MMMM yyyy\", Culture = \"th-TH\"])","a":"date 2024-03-01"}
+{"q":"Date.FromText(\"1 มี.ค. 2567\", [Format = \"d MMM yyyy\", Culture = \"th-TH\"])","a":"date 2024-03-01"}
+{"q":"Date.FromText(\"1 มี.ค. 2567\", \"th-TH\")","a":"date 2024-03-01"}
+{"q":"Date.FromText(\"1403/1/1\", [Format = \"d\", Culture = \"fa-IR\"])","a":"error DataFormat.Error | [Input = \"1403/1/1\", Format = \"d\", Culture = \"fa-IR\"]"}
+{"q":"Date.Month(Date.FromText(\"05.03\", [Format = \"dd.MM\", Culture = \"de-DE\"]))","a":"3"}
+{"q":"Date.Year(Date.FromText(\"05.03\", [Format = \"dd.MM\", Culture = \"de-DE\"])) = Date.Year(DateTime.LocalNow())","a":"true"}
+{"q":"Date.Day(Date.FromText(\"March\", [Format = \"MMMM\", Culture = \"en-US\"]))","a":"1"}
+{"q":"Date.Month(Date.FromText(\"17\", [Format = \"dd\", Culture = \"en-US\"]))","a":"1"}
+{"q":"Date.FromText(\"2024\", [Format = \"yyyy\", Culture = \"en-US\"])","a":"date 2024-01-01"}
+{"q":"DateTime.Time(DateTime.FromText(\"10:12\", [Format = \"HH:mm\"]))","a":"time 10:12:00"}
+{"q":"Date.From(DateTime.FromText(\"10:12\", [Format = \"HH:mm\"])) = Date.From(DateTime.LocalNow())","a":"true"}
+{"q":"List.Transform({\"en-US\", \"de-DE\", \"ja-JP\", \"th-TH\", \"fa-IR\", \"ar-SA\"}, (c) => List.Count(List.Select({0..99}, (n) => Date.Year(Date.FromText(two(n) & \"/01/01\", [Format = \"yy/MM/dd\", Culture = c])) >= 2000)))","a":"{50, 50, 50, 50, 51, 31}"}
+{"q":"List.Transform({\"en-US\", \"de-DE\", \"th-TH\", \"ar-SA\"}, (c) => List.Count(List.Select({0..99}, (n) => Date.Year(Date.FromText(\"1/1/\" & two(n), c)) >= 2000)))","a":"{50, 50, 50, 31}"}
+{"q":"List.Transform({0, 29, 30, 48, 49, 50, 71, 72, 73, 91, 92, 93, 99}, (n) => Date.Year(Date.FromText(\"1/1/\" & two(n), \"th-TH\")))","a":"{1957, 1986, 1987, 2005, 2006, 2007, 2028, 2029, 2030, 2048, 2049, 1950, 1956}"}
+{"q":"List.Transform({0, 27, 28, 29, 49, 50, 99}, (n) => Date.Year(Date.FromText(\"1/1/\" & two(n), \"en-US\")))","a":"{2000, 2027, 2028, 2029, 2049, 1950, 1999}"}
+{"q":"List.Transform({0, 9, 10, 11, 12, 27, 28, 29, 50, 99}, (n) => Date.Year(Date.FromText(two(n) & \"/06/06\", [Format = \"yy/MM/dd\", Culture = \"fa-IR\"])))","a":"{2021, 2030, 2031, 2032, 2033, 2048, 2049, 2050, 1971, 2020}"}
+{"q":"List.Transform({0..11}, (m) => let d = Date.AddMonths(#date(2023, 7, 25), m), t = Date.ToText(d, [Format = \"d MMMM yyyy\", Culture = \"ar-SA\"]), r = try Date.FromText(t, \"ar-SA\") in if r[HasError] then t else r[Value] = d)","a":"{\"7 محرم 1445\", \"9 صفر 1445\", true, true, \"11 جمادى\\u00A0الأولى 1445\", \"12 جمادى\\u00A0الثانية 1445\", true, true, \"15 رمضان 1445\", true, true, true}"}
+{"q":"List.Transform({0..11}, (m) => let d = Date.AddMonths(#date(2023, 7, 25), m), t = Date.ToText(d, [Format = \"d MMMM yyyy\", Culture = \"ar-SA\"]), r = try Date.FromText(t, [Format = \"d MMMM yyyy\", Culture = \"ar-SA\"]) in if r[HasError] then t else r[Value] = d)","a":"{true, true, true, true, true, true, true, true, true, true, true, true}"}
+{"q":"List.Transform({0..11}, (m) => let d = Date.AddMonths(#date(2023, 7, 25), m), t = Date.ToText(d, [Format = \"d MMM yyyy\", Culture = \"ar-SA\"]), r = try Date.FromText(t, \"ar-SA\") in if r[HasError] then t else r[Value] = d)","a":"{\"7 محرم 1445\", \"9 صفر 1445\", true, true, \"11 جمادى\\u00A0الأولى 1445\", \"12 جمادى\\u00A0الثانية 1445\", true, true, \"15 رمضان 1445\", true, true, true}"}
+{"q":"List.Transform({0..11}, (m) => let d = Date.AddMonths(#date(2023, 7, 25), m), t = Date.ToText(d, [Format = \"d MMMM yyyy\", Culture = \"fa-IR\"]), r = try Date.FromText(t, \"fa-IR\") in if r[HasError] then t else r[Value] = d)","a":"{true, true, true, true, true, true, true, true, true, true, true, true}"}
+{"q":"List.Transform({0..11}, (m) => let d = Date.AddMonths(#date(2023, 7, 25), m), t = Date.ToText(d, [Format = \"d MMMM yyyy\", Culture = \"th-TH\"]), r = try Date.FromText(t, \"th-TH\") in if r[HasError] then t else r[Value] = d)","a":"{true, true, true, true, true, true, true, true, true, true, true, true}"}
+{"q":"List.Transform({0..11}, (m) => let d = Date.AddMonths(#date(2023, 7, 25), m), t = Date.ToText(d, [Format = \"d MMMM yyyy\", Culture = \"ar-EG\"]), r = try Date.FromText(t, \"ar-EG\") in if r[HasError] then t else r[Value] = d)","a":"{true, true, \"25 سبتمبر 2023\", true, \"25 نوفمبر 2023\", \"25 ديسمبر 2023\", true, true, \"25 مارس 2024\", true, \"25 مايو 2024\", true}"}
+{"q":"List.Transform({\"ar-SA\", \"ar-EG\", \"fa-IR\", \"th-TH\", \"he-IL\", \"hi-IN\", \"ja-JP\", \"zh-TW\", \"ru-RU\"}, (c) => let t = Date.ToText(#date(2024, 3, 11), \"D\", c), r = try Date.FromText(t, c) in if r[HasError] then t else r[Value])","a":"{date 2024-03-11, date 2024-03-11, date 2024-03-11, date 2024-03-11, date 2024-03-11, date 2024-03-11, date 2024-03-11, date 2024-03-11, date 2024-03-11}"}
+{"q":"List.Transform({\"ar-SA\", \"ar-EG\", \"fa-IR\", \"th-TH\", \"he-IL\", \"hi-IN\", \"ja-JP\", \"zh-TW\", \"ru-RU\"}, (c) => let t = Date.ToText(#date(2024, 3, 11), \"MMMM\", c) in t)","a":"{\"رمضان\", \"مارس\", \"اسفند\", \"มีนาคม\", \"מרץ\", \"मार्च\", \"3月\", \"三月\", \"Март\"}"}

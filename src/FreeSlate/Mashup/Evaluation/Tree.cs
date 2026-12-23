@@ -44,39 +44,63 @@ sealed class Tree(MRecord record) : MReference
     public static Tree Field(MReference target, string name) => new(new MRecord(Fields, MText.Of("FieldAccess"), MText.Of(name), Of(target)));
 
     /// <summary>
-    /// The sum of items as <c>List.Sum</c> makes it: null where all are null, else those are left out (measured with one
-    /// item that is known and one that is not, and with two of these).
+    /// The sum of items as <c>List.Sum</c> makes it, the product as <c>List.Product</c>: null where all are null, else
+    /// those are left out, which 0 or 1 does. Nulls that are known are not told of, and with a number that is known it
+    /// cannot be null; known neighbours are reckoned up first (all measured: _, 1, 2 makes _ + 3; 1, _, 2 is not put together).
     /// </summary>
-    public static MReference Sum(MReference[] items)
+    /// <param name="items">The items.</param>
+    /// <param name="isProduct">Whether they are multiplied.</param>
+    /// <param name="call">What makes a call of two pieces, where a precision is given (measured: with null too).</param>
+    public static MReference Reckoned(MReference[] items, bool isProduct, Func<MReference, MReference, MReference>? call)
     {
-        var (none, sum) = (IsNull(items[0]), Counted(items[0]));
-        foreach (var item in items.AsSpan(1))
-        {
-            none = none is MLogical { IsTrue: false } ? none : Both("And", none, IsNull(item), (a, b) => MLogical.Of(((MLogical)a).IsTrue && ((MLogical)b).IsTrue));
-            sum = Both("Add", sum, Counted(item), MOperators.Add);
-        }
-        return none is MLogical known ? known.IsTrue ? MNull.Value : sum : If(none, MNull.Value, sum);
-
-        static MReference IsNull(MReference item) => item is MValue value ? MLogical.Of(value.IsNull) : (MReference)Binary("Equals", item, MNull.Value);
-
-        static MReference Counted(MReference item) => item is MValue value ? value.IsNull ? MNumber.Of(0) : value : (MReference)If(IsNull(item), MNumber.Of(0), item);
+        items = Array.FindAll(items, i => i is not MNull);
+        if (items.Length == 0)
+            return MNull.Value;
+        var pieces = Merged(items.Select(i => i is MValue ? i : If(Binary("Equals", i, MNull.Value), MNumber.Of(isProduct ? 1 : 0), i)), isProduct ? MOperators.Multiply : MOperators.Add);
+        var all = pieces.Aggregate((a, b) => call != null ? call(a, b) : Binary(isProduct ? "Multiply" : "Add", a, b));
+        return Array.Exists(items, i => i is MValue) ? all
+            : If(items.Select(i => (MReference)Binary("Equals", i, MNull.Value)).Aggregate((a, b) => Binary("And", a, b)), MNull.Value, all);
     }
 
-    /// <summary>Texts in a row as <c>Text.Combine</c> puts them together: nothing stands for null.</summary>
-    public static MReference Joined(MReference[] items)
+    /// <summary>
+    /// Texts in a row as <c>Text.Combine</c> puts them together, the last two first. Nothing stands for null, and a
+    /// separator behind a text only where another follows (measured with "a", _, _ and a comma: behind "a" it stands where
+    /// one of the two is there, behind the first of them where both are).
+    /// </summary>
+    public static MReference Joined(MReference[] items, MText? separator)
     {
-        MReference? all = null;
-        foreach (var item in items)
+        var pieces = new List<MReference>();
+        MReference follows = MLogical.Of(false);
+        for (var i = items.Length - 1; i >= 0; i--)
         {
-            var text = item is MValue value ? value.IsNull ? MText.Of("") : value : (MReference)If(Binary("NotEquals", item, MNull.Value), item, MText.Of(""));
-            all = all == null ? text : Both("Concatenate", all, text, MOperators.Combine);
+            var isThere = items[i] is MValue known ? MLogical.Of(!known.IsNull) : (MReference)Binary("NotEquals", items[i], MNull.Value);
+            if (separator != null && Junction("And", isThere, follows, false) is var needed and not MLogical { IsTrue: false })
+                pieces.Insert(0, Where(needed, separator));
+            pieces.Insert(0, Where(isThere, items[i]));
+            follows = Junction("Or", isThere, follows, true);
         }
-        return all ?? MText.Of("");
+        return pieces.Count == 0 ? MText.Of("") : Enumerable.Reverse(Merged(pieces, MOperators.Combine)).Aggregate((all, piece) => Binary("Concatenate", piece, all));
+
+        static MReference Where(MReference condition, MReference piece) => condition is MLogical { IsTrue: var known } ? known ? piece : MText.Of("") : If(condition, piece, MText.Of(""));
+
+        // What is known is not told of: it settles the matter or leaves it to the other.
+        static MReference Junction(string op, MReference left, MReference right, bool settles) =>
+            left is MLogical { IsTrue: var a } ? a == settles ? left : right : right is MLogical { IsTrue: var b } ? b == settles ? right : left : Binary(op, left, right);
     }
 
-    /// <summary>What an operator makes of two pieces; it is worked out where both are known.</summary>
-    static MReference Both(string op, MReference left, MReference right, Func<MValue, MValue, MValue> operation) =>
-        left is MValue a && right is MValue b && Worked(() => operation(a, b)) is { } value ? value : Binary(op, left, right);
+    /// <summary>Pieces in a row, with known neighbours put together where that is possible.</summary>
+    static List<MReference> Merged(IEnumerable<MReference> pieces, Func<MValue, MValue, MValue> operation)
+    {
+        var merged = new List<MReference>();
+        foreach (var piece in pieces)
+        {
+            if (piece is MValue next && merged is [.., MValue last] && Worked(() => operation(last, next)) is { } both)
+                merged[^1] = both;
+            else
+                merged.Add(piece);
+        }
+        return merged;
+    }
 
     public static Tree Invocation(MReference function, MReference[] arguments) =>
         new(new MRecord(Invocations, MText.Of("Invocation"), Of(function), MList.Of([.. arguments.Select(Of)])));

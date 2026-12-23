@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T14:33:03"}
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:42"}
 {"q":"List.Count({1,2,3})","a":"3"}
 {"q":"List.Count({})","a":"0"}
 {"q":"List.Count(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
@@ -680,3 +680,44 @@
 {"q":"List.ConformToPageReader({[a = {1}, b = [c = 1]]})","a":"table [Result = any] {{table [Name = text, Value = any] {{\"a\", {1}}, {\"b\", [c = 1]}}}}"}
 {"q":"List.ConformToPageReader({error \"x\"})","a":"error Expression.Error | x | null"}
 {"q":"List.ConformToPageReader({Value.ReplaceType({1}, type {number})})","a":"table [Result = any] {{table [Value = any] {{1}}}}"}
+{"q":"List.Sort(six, {{1, (x, y) => Value.Compare(y{1}, x{1})}})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Sort(six, {{1, (x) => x{1}}})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Sort(six, {{0, (x) => x{1}}})","a":"error Expression.Error | [Value = 0, Type = type function]"}
+{"q":"List.Sort(six, {{(x, y) => Value.Compare(y{0}, x{0})}})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0})})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1, (x, y) => Value.Compare(y, x), 0}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, (x) => -x{1}})","a":"{{0, 3}, {0, 0}, {1, 4}, {1, 1}, {2, 5}, {2, 2}}"}
+{"q":"List.Sort(six, {(x) => x{0}, \"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type function]"}
+{"q":"List.Sort(six, {(x) => x{0}, false})","a":"error Expression.Error | [Value = false, Type = type function]"}
+{"q":"List.Sort({1}, each error \"x\")","a":"{1}"}
+{"q":"List.Sort({1, 2}, each if _ = 1 then error \"a\" else error \"b\")","a":"error Expression.Error | a | null"}
+{"q":"List.Sort({1, 2, 3}, each if _ = 1 then error \"a\" else if _ = 2 then error \"b\" else error \"c\")","a":"error Expression.Error | a | null"}
+{"q":"List.Sort({1, 2, 3, 4}, each if _ = 1 then error \"a\" else if _ = 2 then error \"b\" else error \"c\")","a":"error Expression.Error | b | null"}
+{"q":"List.Sort({1, 2}, {each _, each error \"x\"})","a":"{1, 2}"}
+{"q":"List.Sort({1, 1}, {each _, each error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.ConformToPageReader({1, each _ + 1, each _ * 10})","a":"error Expression.Error | [Operator = \"+\", Left = table [Value = number] {{1}}, Right = 1]"}
+{"q":"List.ConformToPageReader({1, (x) => x, 5})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = number] {{1}}}, {table [Value = number] {{5}}}}"}
+{"q":"List.Modes({{#nan}, {#nan}, 1})","a":"failed: 0x800A03EC"}
+{"q":"List.Mode({#nan, #nan, 1})","a":"#nan"}
+{"q":"List.Union({{#nan, 1}, {1, 1}})","a":"{1, 1}"}
+{"q":"List.Distinct({{#nan}, {#nan}})","a":"{{#nan}, {#nan}}"}
+{"q":"List.Sort({2, 3, 1}, {{\"a\"}})","a":"{3, 2, 1}"}
+{"q":"List.Sort({2, 3, 1}, {{true}})","a":"{3, 2, 1}"}
+{"q":"List.Sort({2, 3, 1}, {{null}})","a":"{1, 2, 3}"}
+{"q":"List.Sort({2, 3, 1}, {{0}})","a":"{1, 2, 3}"}
+{"q":"List.Sort({2, 3, 1}, {{{1}}})","a":"{3, 2, 1}"}
+{"q":"List.Sort(six, {{(x) => x{0}, \"a\"}})","a":"error Expression.Error | [Value = \"a\", Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, true}})","a":"error Expression.Error | [Value = true, Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, {1}}})","a":"error Expression.Error | [Value = {1}, Type = type function]"}
+{"q":"List.Sort(six, {{{(x) => x{0}, 1}}})","a":"error Expression.Error | [Operator = \"<\", Left = {1, 1}, Right = {0, 0}]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 0.5}})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 0.5})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.ConformToPageReader({(x) => x})","a":"table [Result = any] {{table [Value = null] {{null}}}}"}
+{"q":"List.ConformToPageReader({() => 1})","a":"table [Result = any] {{table [Value = number] {{1}}}}"}
+{"q":"List.ConformToPageReader({1, () => 2})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = number] {{2}}}}"}
+{"q":"List.ConformToPageReader({1, (x) => 2, (x) => x})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = number] {{2}}}, {table [Value = number] {{2}}}}"}
+{"q":"List.ConformToPageReader({1, (x) => null, (x) => x})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = null] {{null}}}, {table [Value = null] {{null}}}}"}
+{"q":"List.ConformToPageReader({(x) => (y) => 1})","a":"table [Result = any] {{table [Value = function (y as any) as any] {{function (y as any) as any}}}}"}
+{"q":"List.ConformToPageReader({1, (x) => [a = 1], (x) => x{0}})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Name = text, Value = any] {{\"a\", 1}}}, {table [Name = text, Value = any] {{\"Name\", \"a\"}, {\"Value\", 1}}}}"}
+{"q":"List.ConformToPageReader({{1, 2}, (x) => Table.RowCount(x)})","a":"table [Result = any] {{table [Value = any] {{1}, {2}}}, {table [Value = number] {{2}}}}"}
+{"q":"List.ConformToPageReader({null, true, \"a\"})","a":"table [Result = any] {{table [Value = null] {{null}}}, {table [Value = logical] {{true}}}, {table [Value = text] {{\"a\"}}}}"}

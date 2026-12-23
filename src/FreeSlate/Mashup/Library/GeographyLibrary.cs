@@ -214,7 +214,7 @@ static class GeographyLibrary
     /// <summary>A number with fifteen digits at most (measured).</summary>
     static string Written(MNumber number) => number.Double.ToString("G15", CultureInfo.InvariantCulture);
 
-    /// <summary>Writes a shape; false for a record that is none. The first system of coordinates told by it or its parts is that of the whole.</summary>
+    /// <summary>Writes a shape; false for a record that is none. The system of coordinates told by it or by its parts is that of the whole; the shape in which two are told is none (measured).</summary>
     static bool Write(StringBuilder text, MRecord shape, Space space, bool named, int depth, ref MNumber? system)
     {
         if (depth > Deepest || shape.Find("Kind") is not MText word)
@@ -223,7 +223,7 @@ static class GeographyLibrary
         {
             if (told is not MNumber number || !number.TryWhole(out _))
                 return false;
-            system ??= number;
+            system = number;
         }
         var kind = word.Text.ToUpperInvariant();
         if (kind == "FULLGLOBE" && space == Earth)
@@ -254,12 +254,16 @@ static class GeographyLibrary
         var first = true;
         foreach (var item in parts.Values)
         {
+            MNumber? other = null;
             text.Append(first ? "(" : ", ");
             var brackets = kind == "MULTIPOINT";
             text.Append(brackets ? "(" : "");
             if (item is not MRecord inner || part != null && !part.Equals((inner.Find("Kind") as MText)?.Text, StringComparison.OrdinalIgnoreCase)
-                || !Write(text, inner, space, part == null, depth + 1, ref system) || kind == "POLYGON" && !IsRing(inner))
+                || !Write(text, inner, space, part == null, depth + 1, ref other) || kind == "POLYGON" && !IsRing(inner))
                 return false;
+            if (system != null && other != null && !MOperators.Equal(system, other))
+                throw NoShape(shape);
+            system ??= other;
             text.Append(brackets ? ")" : "");
             first = false;
         }

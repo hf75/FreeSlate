@@ -130,9 +130,9 @@ sealed class MCulture
         };
         Calendar? calendar = fields[0][2] switch
         {
-            // The last year two digits can mean: without it the calendars ask the system.
-            'P' => new PersianCalendar { TwoDigitYearMax = 1410 },
-            'T' => new ThaiBuddhistCalendar { TwoDigitYearMax = 2572 },
+            // The last year two digits can mean, as measured: without it the calendars ask the system.
+            'P' => new PersianCalendar { TwoDigitYearMax = 1429 },
+            'T' => new ThaiBuddhistCalendar { TwoDigitYearMax = 2592 },
             'U' => new UmAlQuraCalendar { TwoDigitYearMax = 1451 },
             _ => null,
         };
