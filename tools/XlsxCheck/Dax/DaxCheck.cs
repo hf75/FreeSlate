@@ -22,7 +22,7 @@ public static class DaxCheck
         Other,
     }
 
-    /// <param name="twice">Whether every question is also calculated one row and one cell at a time, which has to give the same.</param>
+    /// <param name="twice">Whether every question is also calculated in other ways (<see cref="Ways"/>), which has to give the same.</param>
     public static int Run(List<DaxQuestions> files, bool list, bool twice)
     {
         var (books, models) = (new Dictionary<string, DaxBook>(), new Dictionary<string, DataModel>());
@@ -48,11 +48,13 @@ public static class DaxCheck
                     continue;
                 }
                 var got = Ask(model, question, out var newer, out var reason);
-                if (twice && Ask(model, question, out _, out var other, new DaxOptions { OneByOne = true }) is var single && single != got)
+                foreach (var (way, options) in twice ? Ways : [])
                 {
+                    if (Ask(model, question, out _, out var other, options) is var single && Same(single, got))
+                        continue;
                     apart++;
                     var (one, all) = Difference(single, got);
-                    Console.WriteLine($"{name} {question.Line}: {Shortened(question.Text)}\n    one by one {Shortened(one)}   {other}\n    at once    {Shortened(all)}   {reason}");
+                    Console.WriteLine($"{name} {question.Line}: {Shortened(question.Text)}\n    {way} {Shortened(one)}   {other}\n    at once    {Shortened(all)}   {reason}");
                 }
                 var verdict = Compare(question, wanted, got);
                 if (verdict == Verdict.Other && newer && wanted.StartsWith("error", StringComparison.Ordinal))
@@ -72,10 +74,24 @@ public static class DaxCheck
         }
         Console.WriteLine($"DAX: {totals[0] + totals[1]} of {totals.Sum() - totals[2]} as Excel, {totals[1]} of them close, {totals[3]} otherwise; {totals[2]} newer than Excel's engine ({watch.ElapsedMilliseconds} ms)");
         if (twice)
-            Console.WriteLine($"{apart} otherwise where each row and cell is calculated by itself");
+            Console.WriteLine($"{apart} otherwise where each row and cell is calculated by itself, or a few cells at a time");
         else
             Baseline.Update("dax", lines);
         return totals[3] == 0 && apart == 0 ? 0 : 2;
+    }
+
+    /// <summary>Other ways to calculate that have to give the same: one row and one cell after the other, and the cells of a grouping some at a time.</summary>
+    internal static readonly (string Name, DaxOptions Options)[] Ways = [("one by one", new() { OneByOne = true }), ("few cells ", new() { MostCells = 4 })];
+
+    /// <summary>Whether two results are the same but for the order of their rows.</summary>
+    internal static bool Same(string one, string other)
+    {
+        if (one == other)
+            return true;
+        if (!one.StartsWith('{') || !other.StartsWith('{'))
+            return false;
+        var (a, b) = (DaxAnswer.Parse(one), DaxAnswer.Parse(other));
+        return a.Columns.SequenceEqual(b.Columns) && a.Rows.Select(r => string.Join("; ", r)).Order(StringComparer.Ordinal).SequenceEqual(b.Rows.Select(r => string.Join("; ", r)).Order(StringComparer.Ordinal));
     }
 
     static string Shortened(string text) => text.Length <= 480 ? text : text[..480] + "…";

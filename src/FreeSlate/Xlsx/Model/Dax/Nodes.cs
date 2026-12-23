@@ -123,6 +123,9 @@ abstract class Node
         Changes |= node.Changes;
     }
 
+    /// <summary>What the part rests on, for cells that differ by what they filter; null where nothing is known of it.</summary>
+    public virtual Origin? From(Origins all) => null;
+
     /// <summary>Says where in the formula something went wrong, for a reason found without a place.</summary>
     protected DaxException Placed(DaxException e) => End > Start ? e.At(Start, End - Start) : e;
 }

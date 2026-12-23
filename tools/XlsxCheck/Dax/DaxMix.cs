@@ -379,30 +379,34 @@ public sealed class DaxMix(int seed)
         }
     }
 
-    /// <summary>Calculates formulas both ways and names those where the results differ.</summary>
+    /// <summary>Calculates formulas in all ways (<see cref="DaxCheck.Ways"/>) and names those where the results differ.</summary>
+    /// <param name="seconds">How long one may take; those that take longer count for nothing.</param>
     /// <returns>How many were calculated, how many of them gave an error, and how many differed.</returns>
-    public (int Asked, int Errors, int Apart) Run(int count, DataModel model, Action<string> tell)
+    public (int Asked, int Errors, int Apart) Run(int count, DataModel model, Action<string> tell, double seconds = 4)
     {
         var (asked, errors, apart) = (0, 0, 0);
         for (var i = 0; i < count; i++)
         {
             var query = Next();
             var watch = Stopwatch.StartNew();
-            if (Ask(false) is not { } many || Ask(true) is not { } single)
+            if (Ask(new DaxOptions()) is not { } many)
                 continue;
             asked++;
             errors += many.StartsWith("error", StringComparison.Ordinal) ? 1 : 0;
-            if (many == single)
-                continue;
-            apart++;
-            tell($"{query}\n    one by one {single}\n    at once    {many}");
-
-            string? Ask(bool single)
+            foreach (var (way, options) in DaxCheck.Ways)
             {
-                using var end = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+                if (Ask(options) is not { } other || DaxCheck.Same(other, many))
+                    continue;
+                apart++;
+                tell($"{query}\n    {way} {other}\n    at once    {many}");
+            }
+
+            string? Ask(DaxOptions options)
+            {
+                using var end = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
                 try
                 {
-                    return DaxCheck.Line(model.Evaluate("EVALUATE " + query, null, new DaxOptions { OneByOne = single, Cancellation = end.Token }), false);
+                    return DaxCheck.Line(model.Evaluate("EVALUATE " + query, null, new DaxOptions { OneByOne = options.OneByOne, MostCells = options.MostCells, Cancellation = end.Token }), false);
                 }
                 catch (DaxException e)
                 {

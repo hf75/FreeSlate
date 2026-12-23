@@ -29,6 +29,8 @@ sealed class ModelTableNode : TableNode
         var (starts, places) = Tuples.Sorted(grouping.GroupOf, grouping.Count);
         return new BlockTable(TableValue.Of(Table, Array.ConvertAll(places, p => grouping.Rows[p]), block.Filters), [.. starts, places.Length], Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
     }
+
+    public override Origin? From(Origins all) => all.At(Table);
 }
 
 /// <summary>One value from a table of one column: the only one there is, a blank where there is none.</summary>
@@ -48,6 +50,8 @@ sealed class OnlyValueNode : ScalarNode
             _ => throw Placed(new DaxException(DaxError.Value, "A table of several rows stands where one value is expected.")),
         };
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { } rows ? rows with { IsWithin = false } : null;
 }
 
 /// <summary>A table written out: { (1, "a"), (2, "b") }.</summary>
@@ -79,6 +83,8 @@ sealed class WrittenNode : TableNode
         }
         return new TableValue(rows.Length, columns, []);
     }
+
+    public override Origin? From(Origins all) => Origins.Open([.. rows.SelectMany(r => r).Select(all.Of)]);
 }
 
 /// <summary>A table whose rows are known when the formula is read: DATATABLE.</summary>
@@ -176,6 +182,15 @@ sealed class FilterNode : TableNode
             return null;
         }
     }
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        var met = all.Over(place, rows, condition);
+        // Nothing is left of an empty table, and nothing where the condition holds for no row.
+        var none = met is { Without: { } holds } && !Conversion.Logical(holds, all.Run).Logical ? met with { Without = default(ModelValue) } : null;
+        return (all.Least(rows, none) ?? Origins.Open(rows, met)) is { } origin ? origin with { IsWithin = rows is { IsWithin: true } } : null;
+    }
 }
 
 /// <summary>Which rows of a column's table give the values of VALUES, DISTINCT and their kin.</summary>
@@ -258,6 +273,8 @@ sealed class ValuesNode : TableNode
             starts[group + 1] += starts[group];
         return new BlockTable(new TableValue(codes.Length, [new CodeVector(Column, codes)], []), starts, Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
     }
+
+    public override Origin? From(Origins all) => all.At(Column.Table);
 
     /// <summary>The codes some rows have in a column, each once, in the order of their first rows in the table.</summary>
     /// <param name="blank">Whether the row for keys without partner counts.</param>
@@ -368,6 +385,8 @@ sealed class DistinctNode : TableNode
         }
         return rows.Take(firsts);
     }
+
+    public override Origin? From(Origins all) => all.Of(table);
 }
 
 /// <summary>ADDCOLUMNS and SELECTCOLUMNS: for each row of a table values of formulas, with the table's own columns before them or without.</summary>
@@ -440,6 +459,12 @@ sealed class AddColumnsNode : TableNode
         });
         return new BlockTable(Of(own.Table.Take(rows), added), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
     }
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        return rows is not { IsBlank: false } ? rows : Origins.Open([rows, .. values.Select(v => all.Over(place, rows, v))]) is { } origin ? origin with { IsWithin = rows.IsWithin } : null;
+    }
 }
 
 /// <summary>ROW: one row of values.</summary>
@@ -456,6 +481,8 @@ sealed class RowNode : TableNode
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) =>
         new(1, Array.ConvertAll(values, v => (Vector)new ValueVector([v.Evaluate(frame, filters)])), []);
+
+    public override Origin? From(Origins all) => Origins.Open(Array.ConvertAll(values, all.Of));
 }
 
 /// <summary>CROSSJOIN: every row of the first table with every row of the next.</summary>
@@ -488,6 +515,12 @@ sealed class CrossJoinNode : TableNode
                 (first[at], second[at]) = (l, r);
         }
         return left.Take(first).With(right.Take(second));
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var parts = Array.ConvertAll(tables, all.Of);
+        return (all.Least(parts) ?? Origins.Open(parts)) is { } origin ? origin with { IsWithin = Array.TrueForAll(parts, p => p is { IsWithin: true }) } : null;
     }
 }
 
@@ -532,6 +565,13 @@ sealed class GenerateNode : TableNode
                 made.Add(found);
         }
         return rows.Take([.. first]).With(Joined(other.Schema, made, frame.Run.Collation));
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        var made = all.Over(place, rows, other);
+        return (all.Least(rows, this.all ? null : made) ?? Origins.Open(rows, made)) is { } origin ? origin with { IsWithin = rows is { IsWithin: true } && made is { IsWithin: true } } : null;
     }
 
     /// <summary>A row of blanks.</summary>
@@ -627,6 +667,12 @@ sealed class UnionNode : TableNode
             values[row] = Conversion.To(vector[row], common, run);
         return new ValueVector(values);
     }
+
+    public override Origin? From(Origins all)
+    {
+        var parts = Array.ConvertAll(tables, all.Of);
+        return Origins.Open(parts) is not { } origin ? null : Array.TrueForAll(parts, p => p!.IsBlank) ? origin with { Without = default(ModelValue), IsWithin = Array.TrueForAll(parts, p => p!.IsWithin) } : origin;
+    }
 }
 
 /// <summary>INTERSECT and EXCEPT: the rows of a table that another has too, or has not.</summary>
@@ -650,6 +696,12 @@ sealed class MeetNode : TableNode
                 kept.Add(row);
         }
         return kept.Count == rows.Count ? rows : rows.Take([.. kept]);
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var (rows, others) = (all.Of(table), all.Of(other));
+        return (all.Least(rows, both ? others : null) ?? Origins.Open(rows, others)) is { } origin ? origin with { IsWithin = rows is { IsWithin: true } } : null;
     }
 }
 

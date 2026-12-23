@@ -20,6 +20,7 @@ public sealed class DaxSteps : SmallSteps
         Pieces(model);
         Names();
         AtOnce(model);
+        Large();
         Limits(model);
     }
 
@@ -216,6 +217,9 @@ public sealed class DaxSteps : SmallSteps
         var share = sales.AddMeasure("Share", "VAR Amount = [Total] RETURN DIVIDE(Amount, CALCULATE([Total], ALL(Goods)))");
         var best = model.AddTable("Best", "TOPN(1, SELECTCOLUMNS(Goods, \"Price\", Goods[Price] * 2, \"n\", [Price]), [Price])");
         Is("the goal", ("100", "-1"), (model.Calculate("[_Total Goal]").ToString(), model.Calculate("[_Total Status]").ToString()));
+        total.Kpi.Target = "10 * 5";
+        Is("another goal", ("50", "1"), (model.Calculate("[_Total Goal]").ToString(), model.Calculate("[_Total Status]").ToString()));
+        total.Kpi.Target = "100";
         Is("needs", "Goods; Price; Total", string.Join("; ", model.Uses(amount).Concat(model.Uses(share)).Select(Name).Except(["Pieces"]).Distinct().Order(StringComparer.Ordinal)));
         Is("needed by", "Total; Share", string.Join("; ", model.UsedBy(total).Select(Name)));
         Is("the column by", "Amount; Best", string.Join("; ", model.UsedBy(price).Select(Name).Order(StringComparer.Ordinal)));
@@ -255,7 +259,46 @@ public sealed class DaxSteps : SmallSteps
             EVALUATE SELECTCOLUMNS(FILTER(Products, Products[ProductKey] <= 3), "x",
                 VAR a = Products[ProductKey] & "a" VAR b = Products[ProductKey] & "-" RETURN COALESCE(b, "") & a)
             """)).Order(StringComparer.Ordinal)));
-        Is("formulas put together by chance", (150, 0), new DaxMix(7).Run(150, model, Console.WriteLine) is var (asked, _, apart) ? (Math.Max(asked, 150), apart) : default);
+        Is("formulas put together by chance", (150, 0), new DaxMix(7).Run(150, model, Console.WriteLine, 0.3) is var (asked, _, apart) ? (Math.Max(asked, 150), apart) : default);
+    }
+
+    /// <summary>Of three tables of 500 rows each only the few of 125 million cells that have something are calculated, and nothing of them is lost.</summary>
+    void Large()
+    {
+        const int Many = 500;
+        var model = new DataModel();
+        var sales = model.AddTable("Sales");
+        sales.AddColumn("Pieces", ModelData.From(ModelType.WholeNumber, Enumerable.Range(0, 6 * Many).Select(i => ModelValue.Of(i % 7L))));
+        foreach (var (name, step) in new[] { ("A", 0), ("B", 3), ("C", 11) })
+        {
+            // The last key is that of no row.
+            var keys = Enumerable.Range(0, 6 * Many).Select(i => ModelValue.Of((long)(i + i / Many * step) % (Many + 1)));
+            model.Relate(sales.AddColumn(name, ModelData.From(ModelType.WholeNumber, keys)),
+                model.AddTable(name).AddColumn("Key", ModelData.From(ModelType.WholeNumber, Enumerable.Range(0, Many).Select(i => ModelValue.Of((long)i)))));
+        }
+        sales.AddMeasure("Pieces sold", "SUM(Sales[Pieces])");
+        var asked = sales.Rows;
+        var cells = Enumerable.Range(0, asked).Select(i => (sales["A"]!.Data[i], sales["B"]!.Data[i], sales["C"]!.Data[i])).Distinct().Count();
+        var made = model.Evaluate("EVALUATE SUMMARIZECOLUMNS(A[Key], B[Key], C[Key], \"n\", COUNTROWS(Sales), \"part\", DIVIDE([Pieces sold], CALCULATE([Pieces sold], ALL(A))))");
+        Is("cells with something", (cells, (long)asked), (made.Rows, Enumerable.Range(0, made.Rows).Sum(r => made[r, 3].Whole)));
+        ModelColumn[] columns = [model["A"]!["Key"]!, model["B"]!["Key"]!, model["C"]!["Key"]!];
+        Is("the same as a pivot table", (cells, (long)asked), model.Group(columns, ["COUNTROWS(Sales)", "[Pieces sold]"]) is var group ? (group.Rows, Enumerable.Range(0, group.Rows).Sum(r => group[r, 3].Whole)) : default);
+        var few = new DaxOptions { MostRows = 200_000 };
+        Is("columns alone have all cells", DaxError.Limit, Limit(() => model.Group(columns, [], null, few)));
+        Is("and so has what is no blank without sales", DaxError.Limit, Limit(() => model.Evaluate("EVALUATE SUMMARIZECOLUMNS(A[Key], B[Key], C[Key], \"n\", COUNTROWS(Sales) + 0)", null, few)));
+
+        static DaxError? Limit(Action act)
+        {
+            try
+            {
+                act();
+                return null;
+            }
+            catch (DaxException e)
+            {
+                return e.Error;
+            }
+        }
     }
 
     /// <summary>A run ends when somebody says so, or when it goes too far.</summary>

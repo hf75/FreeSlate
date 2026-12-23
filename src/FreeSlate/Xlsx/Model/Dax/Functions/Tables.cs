@@ -632,6 +632,12 @@ sealed class TopNNode : TableNode
     }
 
     public override ColumnSet? Chosen(Frame frame, FilterContext filters) => asked == null ? null : table.Chosen(frame, filters)?.And(asked);
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        return rows is not { IsBlank: false } ? rows : Origins.Open([rows, all.Of(count), .. keys.Select(k => all.Over(place, rows, k))]) is { } origin ? origin with { IsWithin = rows.IsWithin } : null;
+    }
 }
 
 /// <summary>
@@ -986,6 +992,13 @@ sealed class NonBlankNode : TableNode
         }
         return new BlockTable(all.Table.Take([.. kept]), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
     }
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        var given = all.Over(place, rows, value);
+        return (all.Least(rows, given) ?? Origins.Open(rows, given)) is { } origin ? origin with { IsWithin = rows is { IsWithin: true } } : null;
+    }
 }
 
 /// <summary>FIRSTNONBLANKVALUE and LASTNONBLANKVALUE: what the formula gives there.</summary>
@@ -1012,6 +1025,8 @@ sealed class NonBlankValueNode : ScalarNode
         for (var i = 0; i < block.Count; i++)
             values[i] = found[all.Of[i]];
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { } rows ? rows with { IsWithin = false } : null;
 }
 
 /// <summary>ISEMPTY.</summary>
@@ -1034,6 +1049,8 @@ sealed class IsEmptyNode : ScalarNode
         for (var i = 0; i < counts.Length; i++)
             values[i] = ModelValue.Of(counts[i] == 0);
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { } rows ? rows with { Without = rows.IsBlank ? ModelValue.Of(true) : (ModelValue?)null, IsWithin = false } : null;
 }
 
 /// <summary>CONTAINS: whether a row of a table has given values in some columns, those of tables its rows belong to among them.</summary>

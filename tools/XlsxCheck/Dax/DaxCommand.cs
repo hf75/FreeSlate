@@ -39,7 +39,7 @@ public sealed class DaxCommand : ICheckCommand
                 return 0;
             }
             var (asked, errors, apart) = mix.Run(count, DaxBook.Read("star").Build(), Console.WriteLine);
-            Console.WriteLine($"{asked} formulas put together by chance, {errors} of them errors; {apart} otherwise where each row and cell is calculated by itself");
+            Console.WriteLine($"{asked} formulas put together by chance, {errors} of them errors; {apart} otherwise where each row and cell is calculated by itself, or a few cells at a time");
             return apart == 0 ? 0 : 2;
         }
         if (words.FirstOrDefault() == "rename")

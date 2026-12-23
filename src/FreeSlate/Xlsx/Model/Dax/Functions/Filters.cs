@@ -382,6 +382,8 @@ sealed class SelectedValueNode : ScalarNode
         var codes = ValuesNode.Codes(column, filters.Visible(column.Table), true);
         return Conversion.To(codes.Length == 1 ? column.Values[codes[0]] : otherwise?.Evaluate(frame, filters) ?? default, Type == DaxType.Variant ? DaxType.Variant : Type, frame.Run);
     }
+
+    public override Origin? From(Origins all) => all.Made([all.At(column.Table), otherwise == null ? new Origin([], default(ModelValue)) : all.Of(otherwise)], v => Conversion.To(v[1], Type, all.Run));
 }
 
 /// <summary>TREATAS: a table whose columns stand for others of the model, without the rows whose values these do not have.</summary>
@@ -408,6 +410,8 @@ sealed class TreatAsNode : TableNode
         }
         return new TableValue(codes[0].Count, [.. columns.Select((c, i) => new CodeVector(c, [.. codes[i]]))], []);
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { } rows ? rows with { IsWithin = false } : null;
 }
 
 /// <summary>LOOKUPVALUE: the value of a column in the rows of its table where other columns have given values, whatever is filtered.</summary>
@@ -491,7 +495,7 @@ sealed class AllSelectedNode : TableNode
     }
 
     /// <summary>The columns of a table and of all its rows can belong to, by whatever relationships.</summary>
-    static ColumnSet Above(TableStore table)
+    public static ColumnSet Above(TableStore table)
     {
         var (columns, tables) = (new ColumnSet(), new List<TableStore> { table });
         for (var i = 0; i < tables.Count; i++)
@@ -545,6 +549,8 @@ sealed class SeenColumnsNode : TableNode
     public SeenColumnsNode(Schema schema, ColumnStore[] columns) : base(schema) => (this.columns, Reads) = (columns, Bit(columns[0].Table.Index));
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) => AllNode.Distinct(columns, filters.Visible(columns[0].Table), true);
+
+    public override Origin? From(Origins all) => all.At(columns[0].Table);
 }
 
 /// <summary>ALLSELECTED among the filters of CALCULATE, which looks at what the rows at hand have become (see <see cref="ContextChange"/>).</summary>
@@ -557,6 +563,8 @@ sealed class SelectedArgument : FilterArgument
     /// <summary>The columns it speaks of: without any named all.</summary>
     public ColumnSet Speaks(FilterContext filters) => columns?.Columns(filters) ?? ColumnSet.All;
 
+    public override ColumnSet Frees(Origins all) => Speaks(all.Filters);
+
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {
     }
@@ -568,6 +576,8 @@ sealed class CrossedArgument : FilterArgument
     readonly TableStore table;
 
     public CrossedArgument(TableStore table) => (this.table, Follows) = (table, true);
+
+    public override ColumnSet Frees(Origins all) => ColumnSet.All;
 
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {

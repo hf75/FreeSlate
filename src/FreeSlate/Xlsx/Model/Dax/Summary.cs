@@ -427,6 +427,8 @@ sealed class SummarizeNode : TableNode
             codes[row] = vector.Code(row);
         return new CodeVector(source, codes);
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { IsBlank: true } rows ? rows : null;
 }
 
 /// <summary>CURRENTGROUP: the rows of the group a formula of GROUPBY is calculated for.</summary>
@@ -483,6 +485,8 @@ sealed class GroupByNode : TableNode
         }
         return new TableValue(count, [.. columns, .. results.Select(r => ValueVector.Of(r, frame.Run.Collation))], []);
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { IsBlank: true } rows ? rows : null;
 }
 
 /// <summary>Columns of a SUMMARIZECOLUMNS that stand together: one alone, or the steps of a ROLLUPADDISSUBTOTAL.</summary>
@@ -617,21 +621,30 @@ sealed class SummarizeColumnsNode : TableNode
                 (seen, under) = (parts.Apply(seen), parts.Apply(under));
             }
         }
-        var cells = Cells.Of([.. columns], context, listed, frame.Run, sets);
         // ALLSELECTED goes back to the filters outside, which are common to all cells.
         var outside = new Shadow(() => loose);
-        var block = Block.Of(frame, under, [.. keys.Select(k => new Key(k.Set, cells.Groups[k.At])),
-            .. Enumerable.Range(0, columns.Count).Where(i => !covered.Contains(columns[i])).Select(i => new Key(columns[i], cells.Codes[i]) { Shadow = outside })], cells.Count);
-        var results = Array.ConvertAll(values, v => v.Values(block));
         // Rows where every formula gives a blank are left out; without formulas, or with none but those of IGNORE, all stay (measured).
-        var kept = new List<int>(cells.Count);
         var asked = Enumerable.Range(0, values.Length).Where(i => !ignored[i]).ToArray();
-        for (var row = 0; row < cells.Count; row++)
+        ColumnStore[] cellsBy = [.. columns];
+        var (codes, results, count) = (Array.ConvertAll(cellsBy, _ => new List<int[]>()), Array.ConvertAll(values, _ => new List<ModelValue[]>()), 0);
+        foreach (var cells in Cells.Of(cellsBy, context, listed, frame.Run, sets, asked.Length == 0 ? null : () => Origins.Of(frame, seen, cellsBy, asked.Select(i => values[i])), seen))
         {
-            if (asked.Length == 0 || Array.Exists(asked, i => !results[i][row].IsBlank))
-                kept.Add(row);
+            var block = Block.Of(frame, under, [.. keys.Select(k => new Key(k.Set, cells.Groups[k.At])),
+                .. Enumerable.Range(0, columns.Count).Where(i => !covered.Contains(columns[i])).Select(i => new Key(columns[i], cells.Codes[i]) { Shadow = outside })], cells.Count);
+            var given = Array.ConvertAll(values, v => v.Values(block));
+            var kept = new List<int>(cells.Count);
+            for (var row = 0; row < cells.Count; row++)
+            {
+                if (asked.Length == 0 || Array.Exists(asked, i => !given[i][row].IsBlank))
+                    kept.Add(row);
+            }
+            int[] places = [.. kept];
+            count = frame.Run.Fits((long)count + places.Length);
+            for (var i = 0; i < codes.Length; i++)
+                codes[i].Add(Array.ConvertAll(places, p => cells.Codes[i][p]));
+            for (var i = 0; i < results.Length; i++)
+                results[i].Add(Array.ConvertAll(places, p => given[i][p]));
         }
-        int[] places = [.. kept];
         var (made, flags) = (new List<Vector>(), new List<Vector>());
         var next = 0;
         for (var i = 0; i < blocks.Length; i++)
@@ -645,8 +658,7 @@ sealed class SummarizeColumnsNode : TableNode
                         made.Add(RolledVector.Instance);
                         continue;
                     }
-                    var codes = cells.Codes[next++];
-                    made.Add(new CodeVector(column, Array.ConvertAll(places, p => codes[p])));
+                    made.Add(new CodeVector(column, Cells.Whole(codes[next++])));
                 }
                 if (blocks[i].Names.Length > level)
                     flags.Add(new ConstantVector(ModelValue.Of(level >= depth[i])));
@@ -654,8 +666,8 @@ sealed class SummarizeColumnsNode : TableNode
         }
         made.AddRange(flags);
         foreach (var result in results)
-            made.Add(new ValueVector(Array.ConvertAll(places, p => result[p])));
-        return new TableValue(places.Length, [.. made], []);
+            made.Add(new ValueVector(Cells.Whole(result)));
+        return new TableValue(count, [.. made], []);
     }
 }
 
@@ -679,27 +691,104 @@ sealed class Cells
 
     Cells(ColumnStore[] columns, int[]?[] codes, int[]?[] groups, int count) => (this.columns, this.codes, this.groups, Count) = (columns, codes, groups, count);
 
+    /// <summary>All cells at once.</summary>
     /// <param name="context">What is filtered outside.</param>
     /// <param name="filters">The filters of the call.</param>
+    public static Cells Of(ColumnStore[] columns, FilterContext context, ContextParts filters, Run run) =>
+        Parts(new Cells(columns, new int[columns.Length][], [], 1), Lists(columns, context, filters, run, []), 0, int.MaxValue, run).First();
+
+    /// <summary>
+    /// The cells in parts, so that of very many not all have to stand there at once; and without those where what is asked for is a blank for sure,
+    /// where there would be many more.
+    /// </summary>
     /// <param name="sets">Groups by some of the columns: what does not stand together in one of them does not here.</param>
-    public static Cells Of(ColumnStore[] columns, FilterContext context, ContextParts filters, Run run, List<GroupSet>? sets = null)
+    /// <param name="grounds">Gives what the formulas rest on that are blank without it (<see cref="Origins"/>); null where every cell is wanted.</param>
+    /// <param name="seen">All that is filtered for every cell.</param>
+    public static IEnumerable<Cells> Of(ColumnStore[] columns, FilterContext context, ContextParts filters, Run run, List<GroupSet> sets, Func<Ground[]?>? grounds, FilterContext seen)
     {
-        var made = new Cells(columns, new int[columns.Length][], new int[sets?.Count ?? 0][], 1);
-        for (var i = 0; i < made.groups.Length; i++)
+        var lists = Lists(columns, context, filters, run, sets);
+        var start = new Cells(columns, new int[columns.Length][], new int[sets.Count][], 1);
+        var (most, all) = (run.Options.MostCells, lists.Aggregate(1.0, (count, list) => count * list.Count));
+        if (all <= most || grounds?.Invoke() is not { } some || Found(columns, some, sets, seen) is not { } found || found.Sum(f => lists.Aggregate((double)f.Count, (count, list) => f.Shares(list) ? count : count * list.Count)) > all / 2)
         {
-            var set = sets![i];
-            var numbers = new int[set.Count];
-            for (var group = 0; group < numbers.Length; group++)
-                numbers[group] = group;
-            made = made.With(Array.ConvertAll(columns, c => set.By.Contains(c) ? set.Codes(c) : null), [.. made.groups.Select((_, at) => at == i ? numbers : null)], set.Count, run);
+            foreach (var part in Parts(start, lists, 0, most, run))
+                yield return part;
+            yield break;
+        }
+        for (var i = 0; i < found.Count; i++)
+        {
+            foreach (var part in Parts(found[i], lists, 0, most, run))
+                yield return found.Take(i).Aggregate(part, (cells, before) => cells.Except(before));
+        }
+    }
+
+    /// <summary>What makes the cells, each with each: the groups of the sets, and for each table the values its columns have together in one of its rows.</summary>
+    static List<Cells> Lists(ColumnStore[] columns, FilterContext context, ContextParts filters, Run run, List<GroupSet> sets)
+    {
+        var lists = new List<Cells>();
+        for (var i = 0; i < sets.Count; i++)
+        {
+            var (set, groups) = (sets[i], new int[sets.Count][]);
+            groups[i] = [.. Enumerable.Range(0, set.Count)];
+            lists.Add(new Cells(columns, Array.ConvertAll(columns, c => set.By.Contains(c) ? set.Codes(c) : null), groups, set.Count));
         }
         foreach (var table in columns.Select(c => c.Table).Distinct())
         {
             var own = Array.FindAll(columns, c => ReferenceEquals(c.Table, table));
             var rows = AllNode.Distinct(own, Listed(table, context, filters), true);
-            made = made.With(Array.ConvertAll(columns, c => Array.IndexOf(own, c) is >= 0 and var at ? rows.Columns[at].Codes(rows.Count, run.Collation) : null), new int[made.groups.Length][], rows.Count, run);
+            lists.Add(new Cells(columns, Array.ConvertAll(columns, c => Array.IndexOf(own, c) is >= 0 and var at ? rows.Columns[at].Codes(rows.Count, run.Collation) : null), new int[sets.Count][], rows.Count));
         }
-        return made;
+        return lists;
+    }
+
+    /// <summary>Puts lists to some cells, and where that makes too many of them to the first ones, then to the next.</summary>
+    static IEnumerable<Cells> Parts(Cells made, List<Cells> lists, int at, int most, Run run)
+    {
+        if (at == lists.Count)
+        {
+            run.Step();
+            yield return made;
+            yield break;
+        }
+        var list = lists[at];
+        var step = made.Shares(list) || (long)made.Count * list.Count <= most ? Math.Max(made.Count, 1) : Math.Max(1, most / list.Count);
+        for (var from = 0; from == 0 || from < made.Count; from += step)
+        {
+            foreach (var part in Parts((step >= made.Count ? made : made.Take([.. Enumerable.Range(from, Math.Min(step, made.Count - from))])).With(list, run), lists, at + 1, most, run))
+                yield return part;
+        }
+    }
+
+    /// <summary>For each ground the values its rows have together in the columns whose filters count for it; null where these leave out nothing.</summary>
+    static List<Cells>? Found(ColumnStore[] columns, Ground[] grounds, List<GroupSet> sets, FilterContext seen)
+    {
+        var found = new List<Cells>();
+        foreach (var ground in grounds)
+        {
+            // What is left of a group once some of its columns are freed is a matter of its own (GroupFilter).
+            if (!ground.Freed.IsEmpty && sets.Exists(s => s.Columns.Any(ground.Freed.Contains)))
+                return null;
+            var context = seen.With(ground.Switches);
+            var rows = (ground.Freed.IsEmpty ? context : context.With([], ground.Freed)).Visible(ground.Table).ToArray(true);
+            if (rows.Length > 0 && !Array.Exists(columns, ground.Binds))
+                return null;
+            var codes = Array.ConvertAll(columns, c =>
+            {
+                if (!ground.Binds(c))
+                    return null;
+                var reader = new CodeReader(ground.Expansion, c);
+                return Array.ConvertAll(rows, row => reader[row]);
+            });
+            var count = Tuples.Groups([.. codes.OfType<int[]>()], rows.Length, out var groupOf);
+            var (firsts, at) = (new int[count], 0);
+            for (var row = 0; at < count; row++)
+            {
+                if (groupOf[row] == at)
+                    firsts[at++] = row;
+            }
+            found.Add(new Cells(columns, codes, new int[sets.Count][], rows.Length).Take(firsts));
+        }
+        return found;
     }
 
     /// <summary>
@@ -719,12 +808,43 @@ sealed class Cells
         return parts.Apply(context).Visible(table);
     }
 
-    /// <summary>Puts other rows to these, each to each; where both have a column only those that are the same in it.</summary>
-    Cells With(int[]?[] more, int[]?[] moreGroups, int count, Run run)
+    /// <summary>The columns of which others have values too.</summary>
+    IEnumerable<int> Shared(Cells other) => Enumerable.Range(0, columns.Length).Where(i => codes[i] != null && other.codes[i] != null);
+
+    bool Shares(Cells other) => Shared(other).Any();
+
+    Cells Take(int[] rows)
     {
-        var shared = Enumerable.Range(0, columns.Length).Where(i => codes[i] != null && more[i] != null);
-        var (mine, others) = Tuples.Joined([.. shared.Select(i => (codes[i]!, more[i]!, columns[i].Values.Length))], Count, count, run);
-        return new Cells(columns, Both(codes, more), Both(groups, moreGroups), mine.Length);
+        return new Cells(columns, Array.ConvertAll(codes, Taken), Array.ConvertAll(groups, Taken), rows.Length);
+
+        int[]? Taken(int[]? all) => all == null ? null : Array.ConvertAll(rows, row => all[row]);
+    }
+
+    /// <summary>The cells without those that have what one of some others has in the columns of these.</summary>
+    Cells Except(Cells others)
+    {
+        int[] shared = [.. Shared(others)];
+        var index = new TupleIndex(Array.ConvertAll(shared, i => others.codes[i]!), Array.ConvertAll(shared, i => columns[i].Values.Length), others.Count);
+        var kept = new List<int>();
+        for (var row = 0; row < Count; row++)
+        {
+            var id = index.Count == 0 ? -1 : 0;
+            for (var i = 0; i < shared.Length; i++)
+                id = index.Next(i, id, codes[shared[i]]![row]);
+            if (id < 0)
+                kept.Add(row);
+        }
+        return kept.Count == Count ? this : Take([.. kept]);
+    }
+
+    /// <summary>Several arrays as one.</summary>
+    public static T[] Whole<T>(List<T[]> parts) => parts.Count == 1 ? parts[0] : [.. parts.SelectMany(p => p)];
+
+    /// <summary>Puts other rows to these, each to each; where both have a column only those that are the same in it.</summary>
+    Cells With(Cells more, Run run)
+    {
+        var (mine, others) = Tuples.Joined([.. Shared(more).Select(i => (codes[i]!, more.codes[i]!, columns[i].Values.Length))], Count, more.Count, run);
+        return new Cells(columns, Both(codes, more.codes), Both(groups, more.groups), mine.Length);
 
         int[]?[] Both(int[]?[] first, int[]?[] second)
         {

@@ -10,6 +10,17 @@ abstract class Aggregation
     /// <exception cref="DaxException">Values of the type cannot be taken together so.</exception>
     public abstract DaxType Type(DaxType values);
 
+    /// <summary>Whether blanks make no difference: of nothing but blanks the result is that of no rows at all.</summary>
+    public virtual bool SkipsBlanks => true;
+
+    /// <summary>The result of no rows at all.</summary>
+    public ModelValue OfNothing(DaxType type, Run run)
+    {
+        var results = new ModelValue[1];
+        Make(default, default, results, type, run);
+        return results[0];
+    }
+
     /// <summary>The results of the groups.</summary>
     /// <param name="values">For each row its value.</param>
     /// <param name="groups">For each row its group, below zero for none; null for all in the first.</param>
@@ -374,6 +385,8 @@ sealed class CountAggregation(Counted counted, bool several = false) : Aggregati
 {
     public override DaxType Type(DaxType values) => counted == Counted.Numbers && values is DaxType.Logical or DaxType.Binary ? throw Unfit("COUNT", values) : DaxType.Whole;
 
+    public override bool SkipsBlanks => counted is not (Counted.Blanks or Counted.Different);
+
     public override void Make(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, ModelValue[] results, DaxType type, Run run) =>
         Results(Counts(values, groups, results.Length, run), results);
 
@@ -593,6 +606,8 @@ sealed class AggregateNode : ScalarNode
             || !aggregation.Fill(column, grouping, values, Type, block.Frame.Run))
             base.Fill(block, values);
     }
+
+    public override Origin? From(Origins all) => all.Made([all.At(column.Table)], _ => aggregation.OfNothing(Type, all.Run));
 }
 
 /// <summary>COUNTROWS.</summary>
@@ -618,6 +633,8 @@ sealed class CountRowsNode : ScalarNode
         for (var i = 0; i < counts.Length; i++)
             values[i] = counts[i] == 0 ? default : ModelValue.Of(counts[i]);
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { } rows ? rows with { IsWithin = false } : null;
 
     /// <summary>How many rows a table has for each element of a block; null where that is best looked at for each alone.</summary>
     public static long[]? Counts(TableNode table, Block block)
@@ -712,5 +729,13 @@ sealed class IterateNode : ScalarNode
         }
         for (var i = 0; of != null && i < of.Length; i++)
             values[i] = own[of[i]];
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        var each = all.Over(place, rows, value);
+        // Without a row, or with a blank for every row, it is what it is of nothing.
+        return all.Least(rows, aggregation.SkipsBlanks ? each : null) is { } nothing ? all.Made([nothing], _ => aggregation.OfNothing(Type, all.Run)) : Origins.Open(rows, each);
     }
 }

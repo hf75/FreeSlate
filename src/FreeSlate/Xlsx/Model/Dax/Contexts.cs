@@ -48,6 +48,12 @@ sealed class Transition(Transition.Row[] scopes)
     }
 
     /// <summary>
+    /// The columns whose filters outside may go for the rows at hand. Rows that are none but those these filters leave to see take none away: what they
+    /// say themselves is as much at least.
+    /// </summary>
+    public ColumnSet Frees(Origins all) => scopes.Where(s => !s.Keeps && !all.IsWithin(s.Place)).Aggregate(ColumnSet.None, (some, scope) => some.And(FilterArgument.Filtered(scope.Schema)));
+
+    /// <summary>
     /// The places of the rows, as bits: of those that make a difference. One does not where rows further in filter all its columns anew (for every
     /// customer the rank among all customers), or where what is calculated does not see them.
     /// </summary>
@@ -293,6 +299,24 @@ abstract class FilterArgument : Node
     /// <summary>How many rows or values one element can have at most, where what the argument filters is a set of these; zero where it is not.</summary>
     public virtual int Most => 0;
 
+    /// <summary>All columns whose filters outside may go: more than <see cref="Replaced"/>, which has those that go for sure.</summary>
+    public abstract ColumnSet Frees(Origins all);
+
+    /// <summary>The columns of the model that the rows of a table filter, with all of a table of dates whose days are among them.</summary>
+    public static ColumnSet Filtered(Schema schema) => schema.Parts.Aggregate(Days(schema.Columns.Where(c => c.Part < 0).Select(c => c.Source).OfType<ColumnStore>()), (some, table) => some.And(AllSelectedNode.Above(table)));
+
+    protected static ColumnSet Days(IEnumerable<ColumnStore> columns)
+    {
+        var all = new ColumnSet();
+        foreach (var column in columns)
+        {
+            all.Add(column);
+            if (column.IsDateKey)
+                all.Add(column.Table);
+        }
+        return all;
+    }
+
     /// <summary>What it filters for each element of a block, as sets, and for each element the number of its own; null where each has to be asked for by itself.</summary>
     public virtual (FilterSets Sets, int[] Of)? Sets(Block block) => null;
 
@@ -325,6 +349,8 @@ sealed class ConditionArgument : FilterArgument
     public override ColumnSet Replaced => Keeps ? ColumnSet.None : new ColumnSet().AddAll(columns);
 
     public override int Most => columns.Length == 1 ? columns[0].Values.Length : columns[0].Table.Rows;
+
+    public override ColumnSet Frees(Origins all) => Keeps ? ColumnSet.None : Days(columns);
 
     public override (FilterSets, int[])? Sets(Block block)
     {
@@ -376,6 +402,9 @@ sealed class TableArgument : FilterArgument
 
     // A table that a formula says other relationships of may belong to others than now: only its own columns are sure.
     public override ColumnSet Replaced => Keeps ? ColumnSet.None : new ColumnSet().AddAll(Table.Schema.Columns.Select(c => c.Source).OfType<ColumnStore>());
+
+    // Of rows that the filters outside leave to see each has what these ask for.
+    public override ColumnSet Frees(Origins all) => Keeps || all.Of(Table) is { IsWithin: true } ? ColumnSet.None : Filtered(Table.Schema);
 
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => Add(parts, Known(frame, filters, (f, c) =>
     {
@@ -475,23 +504,26 @@ sealed class RemovingArgument : FilterArgument
 
     public override ColumnSet Replaced => table != null ? new ColumnSet().AddAll(table.Columns.Except(columns)) : columns.Length == 0 ? ColumnSet.All : new ColumnSet().AddAll(columns);
 
-    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
+    public override ColumnSet Frees(Origins all) => Freed(all.Filters);
+
+    ColumnSet Freed(FilterContext filters)
     {
         if (table == null)
-        {
-            parts.Remove(columns.Length == 0 ? ColumnSet.All : new ColumnSet().AddAll(columns));
-            return;
-        }
-        var all = new ColumnSet().Add(filters.Expand(table));
+            return Replaced;
+        var freed = new ColumnSet().Add(filters.Expand(table));
         foreach (var column in columns)
-            all.Remove(column);
-        parts.Remove(all);
+            freed.Remove(column);
+        return freed;
     }
+
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => parts.Remove(Freed(filters));
 }
 
 /// <summary>USERELATIONSHIP and CROSSFILTER.</summary>
 sealed class SwitchArgument(Relation relation, Direction? direction) : FilterArgument
 {
+    public override ColumnSet Frees(Origins all) => ColumnSet.None;
+
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => parts.Switches.Add((relation, direction));
 }
 
@@ -533,6 +565,22 @@ sealed class ContextChange
 
     /// <summary>Whether it leaves the filters as they are.</summary>
     public bool IsNothing => transition == null && arguments.Length == 0;
+
+    /// <summary>What a part of a formula rests on that calculates another under the changed filters.</summary>
+    /// <param name="inside">The other part.</param>
+    public Origin? From(Origins all, Node inside)
+    {
+        var (frees, parts) = (arguments.Aggregate(transition?.Frees(all) ?? ColumnSet.None, (some, argument) => some.And(argument.Frees(all))), new ContextParts());
+        foreach (var argument in arguments)
+        {
+            if (argument is SwitchArgument)
+                argument.AddTo(parts, null!, all.Filters);
+        }
+        // Rows of a table that were read by other relationships than the formula sees now say nothing sure of the tables these lead to.
+        if (parts.Switches.Count > 0 && Array.Exists(arguments, a => a is TableArgument { Table.Schema.Parts.Length: > 0 }))
+            frees = ColumnSet.All;
+        return all.Under(parts.Apply(all.Filters), frees, inside);
+    }
 
     /// <summary>Whether it says something of relationships.</summary>
     public bool IsSwitching => Array.Exists(arguments, a => a is SwitchArgument);
@@ -717,6 +765,8 @@ sealed class CalculateNode : ScalarNode
         }))
             base.Fill(block, values);
     }
+
+    public override Origin? From(Origins all) => change.From(all, body);
 }
 
 /// <summary>CALCULATETABLE: a table under other filters.</summary>
@@ -739,6 +789,8 @@ sealed class CalculateTableNode : TableNode
     /// Dates[Year], …) ALL(Dates) leaves each year the sales shipped in it).
     /// </summary>
     public override ColumnSet? Chosen(Frame frame, FilterContext filters) => change.IsSwitching ? null : body.Chosen(frame, change.Apply(frame, filters));
+
+    public override Origin? From(Origins all) => change.From(all, body);
 
     public override BlockTable All(Block block)
     {
@@ -818,6 +870,8 @@ sealed class MeasureNode : ScalarNode
             throw e.In(body.Name);
         }
     }
+
+    public override Origin? From(Origins all) => all.Under(body, transition?.Frees(all) ?? ColumnSet.None);
 }
 
 /// <summary>The rows of a table a formula goes over.</summary>
