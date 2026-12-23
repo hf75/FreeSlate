@@ -1,0 +1,249 @@
+# Macros, queries, data models
+
+Workbooks hold more than cells: macros in VBA with their dialogs, queries in Power Query's language M, a data model with
+measures in DAX. The engine reads and writes all three, and runs them itself, without Excel. This guide goes on where
+[Working with workbooks](workbooks.md) ends. The samples belong together.
+
+None of it reaches anything outside the workbook by itself. Files, addresses, databases, messages, programs and printers
+go through interfaces your program answers (`IVbaHost`, `IExcelHost`, `IConnectionSource`, `ICubeProvider`); what it does
+not answer is refused.
+
+- [Macros](#macros)
+- [Events](#events)
+- [Dialogs](#dialogs)
+- [An editor for macros](#an-editor-for-macros)
+- [Queries](#queries)
+- [Files, addresses, databases](#files-addresses-databases)
+- [The language M alone](#the-language-m-alone)
+- [Data models](#data-models)
+- [DAX](#dax)
+- [How it is checked](#how-it-is-checked)
+- [What is missing](#what-is-missing)
+
+## Macros
+
+`book.Macros` is the workbook's VBA project: modules with the code the editor shows, dialogs with their controls,
+references, protection and signatures. `AddMacros` begins one. The module behind a sheet goes along when the sheet is
+copied or deleted, and what nobody changes is saved byte for byte.
+
+```csharp
+using FreeSlate;
+using FreeSlate.Mashup;
+using FreeSlate.Vba;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Model;
+using FreeSlate.Xlsx.Queries;
+
+using var book = Workbook.Create("Data", "Report");
+var data = book.Sheet("Data")!;
+var macros = book.AddMacros();
+macros.Add(VbaModuleKind.Standard, "Lists", """
+    Sub Report()
+        Range("A1:B4").Value = [{"Town","Sum";"Ulm",3;"Bonn",7;"Kiel",5}]
+        ActiveSheet.ListObjects.Add(xlSrcRange, Range("A1:B4"), , xlYes).Range.AutoFilter Field:=2, Criteria1:=">4"
+        Range("B2:B4").FormatConditions.Add(xlCellValue, xlGreater, "=6").Font.Bold = True
+    End Sub
+
+    Function Tax(ByVal amount As Double) As Double
+        Tax = amount * 0.19
+    End Function
+    """);
+macros.Run("Report");                                   // changes the workbook it belongs to
+Console.WriteLine($"{data.Tables.Count()} table, row 2 hidden: {data.IsRowHidden(1)}");   // 1 table, row 2 hidden: True
+Console.WriteLine(macros.Run("Tax", 200).ToText());     // 38
+```
+
+Macros see Excel's objects: ranges, formats, tables, filters, shapes, charts, pivot tables, queries, windows and the page
+setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history.
+
+## Events
+
+`ExcelApplication` is the program a macro sees, with all workbooks open in it. Tell it what the user does, and the
+procedures for it run. Macros of a file run only where the program allows it.
+
+```csharp
+var desk = new Desk();                                  // answers what reaches beyond the workbook: see below
+var excel = new ExcelApplication(desk);                 // without a host all of that is refused
+excel.Open(book);
+excel.EnableMacros(book);
+var report = book.Sheet("Report")!;
+macros[report.CodeName!]!.Code = """
+    Private Sub Worksheet_Change(ByVal Target As Range)
+        If Target.Column = 1 Then Target.Offset(0, 1).Value = UCase(Target.Text)
+    End Sub
+    """;
+await excel.EnterAsync(report, new CellRef(0, 0), "north");
+await excel.EnterAsync(report, new CellRef(0, 2), "=Tax(200)");     // macros calculate in cells, too
+Console.WriteLine($"{report["B1"].Text} {report["C1"].Number}");    // NORTH 38
+```
+
+`SelectAsync`, `ActivateAsync`, `DoubleClickAsync`, `SaveAsync`, `CloseAsync` and their like raise the events of what they
+do; `ClickAsync` runs the macro of an object, `PressAsync` that of a key, `RunDueAsync` what `OnTime` asked for. A macro that
+does not end is stopped by a `CancellationToken` or `StepLimit`.
+
+## Dialogs
+
+Dialogs run and are drawn. The host gets a `FormWindow`: draw its `Render` at each `Changed`, and pass on the mouse and the
+keys. The macro waits until a modal dialog is closed. `ControlsOf` gives the ActiveX controls of a sheet the same way.
+
+```csharp
+var ask = macros.Add(VbaModuleKind.Form, "Ask", """
+    Private Sub Go_Click()
+        Sheets("Report").Range("A3") = Who.Text
+        Unload Me
+    End Sub
+    """).Form!;
+ask.Add(VbaControlKind.TextBox, "Who");
+ask.Add(VbaControlKind.CommandButton, "Go")["Default"] = true;
+macros.Add(VbaModuleKind.Standard, "Orders", "Sub Order()\r\n  Ask.Show\r\nEnd Sub");
+
+var run = excel.RunAsync("Orders.Order");               // waits for the dialog
+await desk.Shown!.TextAsync("Anna");
+await desk.Shown.KeyAsync(13);                          // Enter pushes the default button
+await run;
+Console.WriteLine($"{desk.Shown.IsOpen} {report["A3"]}");   // False Anna
+
+class Desk : IExcelHost
+{
+    public FormWindow? Shown;
+    public void ShowForm(FormWindow window) => Shown = window;
+}
+```
+
+`IExcelHost` also has the messages, questions, files, printing and links of macros, each with an answer that refuses.
+
+## An editor for macros
+
+`Compile` tells every mistake with its place. `VbaMachine` stops at breakpoints and goes on in single steps, with the calls,
+their variables and lines evaluated where it stands (`VbaPause`); `VbaEditor` colors a line, writes it as Office's editor
+does when it is left, and suggests what may follow a dot. A machine runs without a workbook, too.
+
+```csharp
+var project = new VbaProject("Sample");
+project.Add(VbaModuleKind.Standard, "Module1", """
+    Function Total(ParamArray parts()) As Double
+        Dim part
+        For Each part In parts: Total = Total + part: Next
+    End Function
+    Sub Wrong()
+        Totl = Totals(1)
+    End Sub
+    """);
+var machine = new VbaMachine(project);
+foreach (var mistake in machine.Compile())
+    Console.WriteLine($"{mistake.Module}, line {mistake.Line + 1}");   // Module1, line 6
+Console.WriteLine(machine.Run("Total", 1200, 34.5).ToText());       // 1234.5
+```
+
+## Queries
+
+`book.Queries` holds the queries of Power Query, `Load` puts the rows of one into a table, a range, a pivot table or the
+data model, and `book.Refresh()` is "Refresh All". Columns, formats, sorts and filters the user added stay.
+
+```csharp
+var orders = book.AddSheet("Orders");
+orders.PasteText("A1", "Item\tCount\nPens\t40\nInk\t2");
+orders.AddTable("A1:B3", "Orders");
+var query = book.Queries.Add("Large", """
+    let Source = Excel.CurrentWorkbook(){[Name="Orders"]}[Content],
+        Kept = Table.SelectRows(Source, each [Count] > 10)
+    in  Kept
+    """);
+var table = query.Load(LoadPlace.Table(orders, "D1")).Table!;
+orders.Enter("A4", "Paper");
+orders.Enter("B4", "12");
+var result = book.Refresh()[0];
+Console.WriteLine($"{table.Range}: {result.Rows} rows, the last {orders["D3"].Text}");   // D1:E3: 2 rows, the last Paper
+query.Steps["Kept"].Formula = "Table.SelectRows(Source, each [Count] < 10)";
+Console.WriteLine($"{table.Refresh().Rows}: {orders["D2"].Text}");  // 1: Ink
+```
+
+## Files, addresses, databases
+
+Queries and connections read what a program adds to `book.Connections.Sources`; everything else is refused.
+
+```csharp
+book.Connections.Sources.Add(new Files());
+var sums = book.AddSheet("Sums");
+book.Queries.Add("Sales", """
+    let Source = Table.PromoteHeaders(Csv.Document(File.Contents("C:\data\sales.csv"), [Delimiter=";"])),
+        Typed = Table.TransformColumnTypes(Source, {{"Amount", type number}})
+    in  Table.Group(Typed, {"Region"}, {{"Sum", each List.Sum([Amount]), type number}})
+    """).Load(LoadPlace.Table(sums, "A1"));
+Console.WriteLine($"{sums["A2"].Text}: {sums["B2"].Number}");       // North: 15
+
+class Files : IConnectionSource                         // what the workbook may reach
+{
+    public ValueTask<SourceTable?> Read(ConnectionRequest asked, CancellationToken cancel) => new((SourceTable?)null);
+    public ValueTask<byte[]?> Fetch(ConnectionRequest asked, CancellationToken cancel) =>
+        new(asked.ConnectionString == @"C:\data\sales.csv" ? "Region;Amount\nNorth;10\nSouth;20\nNorth;5"u8.ToArray() : null);
+}
+```
+
+`Read` answers with the rows of a database, `Fetch` with the bytes of a file or a page.
+
+## The language M alone
+
+Formulas are read, changed and evaluated without a workbook, too. A step is added as Excel's editor does it, and the rest
+of the text stays as it was.
+
+```csharp
+var section = MashupSection.Parse("""
+    section Section1;
+    shared Goods = {[Item = "Pen", Price = 1.23, Count = 10], [Item = "Ink", Price = 9.5, Count = 2]};
+    shared Worth = let Sums = List.Transform(Goods, each [Price] * [Count]), Total = List.Sum(Sums) in Total;
+    """);
+var worth = MashupFormula.Parse(section.Formula("Worth")!);
+worth.AddStep("Rounded", "Number.Round(Total)");
+section.SetFormula("Worth", worth.Text);
+var engine = new MashupEngine();
+engine.Load(section);
+Console.WriteLine($"{engine.ValueOf("Worth")} by {string.Join(", ", worth.Steps.Select(s => s.Name))}");   // 31 by Sums, Total, Rounded
+```
+
+## Data models
+
+`book.Model` is the workbook's data model. Tables, ranges and queries go into it, relationships join them, and pivot tables,
+slicers and cube functions ask it. `book.Refresh()` fills it anew and calculates.
+
+```csharp
+var (colors, view) = (book.AddSheet("Colors"), book.AddSheet("View"));
+colors.PasteText("A1", "Color\tAmount\nRed\t10\nBlue\t20\nRed\t5");
+book.Model.AddTable(colors.AddTable("A1:B4", "Sold")).AddMeasure("Total", "SUM(Sold[Amount])");
+var pivot = view.AddPivotTable("A3", book.Model, "ByColor");
+pivot.AddRowField("Sold[Color]");
+pivot.AddDataField("[Total]");
+view.Enter("D3", "=CUBEVALUE(\"ThisWorkbookDataModel\",\"[Measures].[Total]\",\"[Sold].[Color].&[Red]\")");
+colors.Enter("B2", "100");
+book.Refresh();
+Console.WriteLine($"{view.Text("A5")} {view.Text("B5")}, {view.Text("D3")}");   // Red 105, 105
+```
+
+Cube functions and pivot tables of a server ask `book.CubeProvider`, which is yours.
+
+## DAX
+
+A model calculates measures under filters, calculated columns and tables, and whole queries (`Evaluate`). `Group` and
+`Cells` give many values in one pass; an error stands in its cell. A model needs no workbook.
+
+```csharp
+var model = new DataModel();
+var goods = model.AddTable("Goods");
+goods.AddColumn("Name", ModelData.From(ModelType.Text, ["Pen", "Cup"]));
+goods.AddColumn("Price", ModelData.From(ModelType.DecimalNumber, [1.5, 4.0]));
+var sales = model.AddTable("Sales");
+sales.AddColumn("Name", ModelData.From(ModelType.Text, ["Pen", "Cup", "Pen"]));
+sales.AddColumn("Pieces", ModelData.From(ModelType.WholeNumber, [10, 3, 6]));
+model.Relate(sales["Name"]!, goods["Name"]!);
+sales.AddMeasure("Total", "SUMX(Sales, Sales[Pieces] * RELATED(Goods[Price]))").Format = "0.00";
+sales.AddMeasure("Share", "DIVIDE([Total], CALCULATE([Total], ALL(Goods)))").Format = "0 %";
+var shares = model.Group([goods["Name"]!], ["[Total]", "[Share]"]);
+Console.WriteLine($"{shares.Text(1, 0)}: {shares.Text(1, 1)}, {shares.Text(1, 2)}");   // Pen: 24.00, 67 %
+```
+
+## How it is checked
+
+The macro language, the dialogs, M and DAX were each asked thousands of questions in Excel; the questions and Excel's
+answers lie in [tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md).
+
+## What is missing
