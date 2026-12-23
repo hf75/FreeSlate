@@ -83,16 +83,18 @@ static class TableMaker
             bare ? null : filter ?? new XElement(main + "autoFilter", new XAttribute("ref", area.ToMarkup())),
             new XElement(main + "tableColumns", new XAttribute("count", names.Length),
                 names.Select((column, i) => new XElement(main + "tableColumn", new XAttribute("id", i + 1), new XAttribute("name", RangeTables.Markup(column))))),
-            new XElement(main + "tableStyleInfo", new XAttribute("name", "TableStyleMedium2"), new XAttribute("showFirstColumn", "0"),
+            new XElement(main + "tableStyleInfo", book.DefaultTableStyle is { } style ? new XAttribute("name", style) : null, new XAttribute("showFirstColumn", "0"),
                 new XAttribute("showLastColumn", "0"), new XAttribute("showRowStripes", "1"), new XAttribute("showColumnStripes", "0")));
         var part = SheetParts.Free(package, "/xl/tables/table", ".xml");
         var relationship = SheetParts.Add(package, sheet.Part!, part, PackageParts.Bytes(new XDocument(root)), TableType, TableContentType);
         RangeEditor.AddTablePart(sheet, relationship);
         book.NewTable(part);
+        book.HighestTable = id;
         book.TablesChanged();
         sheet.MarkupChanged();
         sheet.Touch();
         book.FormulasChanged = true;
+        TableLooks.Made(book.Tables[name]!);
         book.Edited();
         return book.Tables[name]!;
     }
@@ -118,13 +120,17 @@ static class TableMaker
         return names;
     }
 
-    /// <summary>The id a new table gets: one more than the highest of the workbook's tables, and of the cells bound to XML maps, which are counted with them.</summary>
+    /// <summary>
+    /// The id a new table gets: one more than the highest of the workbook's tables, of the cells bound to XML maps, which are
+    /// counted with them, and of the tables made before that are gone (measured: make p13, "sheets numbered: details, deleted,
+    /// details, listed": Tabelle2, though Tabelle1 went with its sheet).
+    /// </summary>
     internal static int NextId(Workbook book)
     {
         var package = book.Package;
         return 1 + book.Tables.Select(t => t.Part).Where(p => p != null && package.Exists(p))
             .Select(p => int.TryParse((string?)package.ReadXml(p!).Root!.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0)
-            .Append(XmlData.XmlBindings.HighestCell(book)).Max();
+            .Append(XmlData.XmlBindings.HighestCell(book)).Append(book.HighestTable).Max();
     }
 
     /// <summary>The name Excel gives a new table: its word for tables in the workbook's language and a number, its id where that is free.</summary>

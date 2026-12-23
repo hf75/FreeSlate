@@ -47,6 +47,9 @@ public sealed class FunctionDescription
 
     public FunctionCategory Category { get; }
 
+    /// <summary>The application's own group a function of its is listed in; null for one of Excel's groups, which <see cref="Category"/> tells.</summary>
+    public string? Group { get; internal init; }
+
     /// <summary>Whether Excel offers the function in its lists; it calculates some others where they are typed (DATEDIF).</summary>
     public bool IsListed { get; }
 

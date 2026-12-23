@@ -8,6 +8,7 @@ public sealed partial class Workbook
 {
     readonly Dictionary<string, PivotCache> pivotCaches = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, PivotTable> pivotTables = new(StringComparer.OrdinalIgnoreCase);
+    readonly HashSet<string> laidOutPivots = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The name of the workbook part.</summary>
     internal string PartName => part;
@@ -47,16 +48,44 @@ public sealed partial class Workbook
 
     /// <summary>
     /// Refreshes every pivot cache whose source is in the workbook, and lays out the pivot tables that summarize them;
-    /// those of other sources stay as they are.
+    /// those of other sources stay as they are, and so do those that are not to be refreshed (<see cref="PivotCache.AllowRefresh"/>).
     /// </summary>
     /// <exception cref="InvalidOperationException">A cache could not be refreshed (<see cref="PivotCache.Refresh()"/>); those before it are.</exception>
     public void RefreshPivotTables()
     {
         foreach (var cache in PivotCaches)
         {
-            if (cache.SourceKind is PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name)
+            if (cache.AllowRefresh && (cache.SourceKind is PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name || cache.SourceKind == PivotSourceKind.Consolidation && !cache.HasRangesOutside))
                 cache.Refresh();
         }
+    }
+
+    /// <summary>
+    /// Adds an empty worksheet before another for a command that makes several: it is named like something, with a number in
+    /// brackets where another sheet has that name, and else as new sheets are. Each takes one of their numbers, whatever it
+    /// is called (measured: make p12, "a sheet for each item, names of all kinds": Tabelle4 for the third one).
+    /// </summary>
+    internal Worksheet AddSheet(string? name, Worksheet before)
+    {
+        var index = Place(before, null, false);
+        CheckStructure();
+        var own = NextName(SheetWord());
+        return Add(!IsSheetName(name) ? own : Sheet(name) == null ? name : CopyName(name), index);
+    }
+
+    /// <summary>
+    /// Adds the sheet for the records behind a value before another. It gets the smallest number no sheet has, also one that
+    /// was given before, and takes none from the sheets made by other commands (measured: make p13, "sheets numbered:
+    /// details, deleted, details, listed": Tabelle1 once more, then Tabelle2).
+    /// </summary>
+    internal Worksheet AddDetailsSheet(Worksheet before)
+    {
+        var index = Place(before, null, false);
+        CheckStructure();
+        var (word, number) = (SheetWord(), 1);
+        while (Sheet(word + PivotMarkup.Text(number)) != null)
+            number++;
+        return Add(word + PivotMarkup.Text(number), index);
     }
 
     internal PivotCache CacheOf(string cachePart)
@@ -79,6 +108,11 @@ public sealed partial class Workbook
         pivotCaches.Remove(gone);
         pivotTables.Remove(gone);
     }
+
+    /// <summary>Notes that a pivot table was laid out since the workbook was opened, from when on it gives its sheet the print titles it asks for.</summary>
+    internal void LaidOut(PivotTable table) => laidOutPivots.Add(table.Part);
+
+    internal bool WasLaidOut(PivotTable table) => laidOutPivots.Contains(table.Part);
 
     static string? RelationshipId(XElement element) =>
         element.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;

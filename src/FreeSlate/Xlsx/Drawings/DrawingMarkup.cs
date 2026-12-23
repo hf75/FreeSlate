@@ -31,7 +31,7 @@ static class DrawingMarkup
 
     public static XElement Chart(int id, string name, string relationship) => Parse(
         $"<xdr:graphicFrame macro=\"\"><xdr:nvGraphicFramePr>{Named(id, name)}<xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></xdr:xfrm><a:graphic>"
-        + $"<a:graphicData uri=\"{Charts.ChartMarkup.C}\"><c:chart xmlns:c=\"{Charts.ChartMarkup.C}\" r:id=\"{relationship}\"/></a:graphicData></a:graphic></xdr:graphicFrame>");
+        + $"<a:graphicData uri=\"{Charts.ChartMarkup.C}\"><c:chart xmlns:c=\"{Charts.ChartMarkup.C}\" xmlns:r=\"{OfficeRelationships}\" r:id=\"{relationship}\"/></a:graphicData></a:graphic></xdr:graphicFrame>");
 
     static string Reference(string name, string index, string color) => $"<a:{name} idx=\"{index}\">{color}</a:{name}>";
 

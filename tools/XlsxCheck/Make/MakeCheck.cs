@@ -26,14 +26,20 @@ public static partial class MakeCheck
         foreach (var script in Scripts(filters))
         {
             var answers = MakeAnswers.Load(script);
-            foreach (var block in MakeBlock.Read(script).Where(b => !b.EngineOnly))
+            // Those no answer is held against are made only to be looked at.
+            foreach (var block in MakeBlock.Read(script).Where(b => keep != null || !b.EngineOnly))
             {
                 var name = $"{Path.GetFileNameWithoutExtension(script)}/{block.Name}";
                 if (!answers.TryGetValue(block.Name, out var answer) || answer.Hash != block.Hash)
                 {
-                    unasked++;
-                    Console.WriteLine($"  {name}: Excel was not asked yet (XlsxCheck make {Path.GetFileNameWithoutExtension(script)})");
-                    continue;
+                    answer = null;
+                    if (!block.EngineOnly)
+                    {
+                        unasked++;
+                        Console.WriteLine($"  {name}: Excel was not asked yet (XlsxCheck make {Path.GetFileNameWithoutExtension(script)})");
+                    }
+                    if (keep == null)
+                        continue;
                 }
                 List<string> mine;
                 try
@@ -49,6 +55,15 @@ public static partial class MakeCheck
                     if (verbose)
                         Console.WriteLine(e);
                 }
+                if (answer == null)
+                {
+                    foreach (var refused in mine.Where(f => f.StartsWith("refused ", StringComparison.Ordinal) || f.StartsWith("failed", StringComparison.Ordinal)))
+                        Console.WriteLine($"  {name}: {refused}");
+                    continue;
+                }
+                // Answers from before the extensions of charts were looked at say nothing of them.
+                if (!answer.Facts.Exists(f => f.StartsWith("kept ", StringComparison.Ordinal)))
+                    mine.RemoveAll(f => f.StartsWith("kept ", StringComparison.Ordinal));
                 results[name] = Compare(name, Compared(answer.Facts, block), Compared(mine, block), verbose);
                 _ = results[name] == "ok" ? same++ : different++;
             }
@@ -77,12 +92,16 @@ public static partial class MakeCheck
     public static List<string> Compared(List<string> facts, MakeBlock block)
     {
         var selects = block.Lines.Exists(l => l.Op is "select" or "freeze" or "unfreeze" || l.Op == "view" && (l.Has("split-row") || l.Has("split-column")));
+        var changes = block.Lines.Exists(l => l.Op == "calculate");
         var list = new List<string>();
         foreach (var fact in facts)
         {
             if (fact.StartsWith("bookview firstSheet=", StringComparison.Ordinal))
                 continue;
             var said = selects ? fact : Selection().Replace(fact, "");
+            // The text a chart of a newer kind keeps beside a cell stays the old one in an Excel without a window; the engine's says what the cell does.
+            if (changes && said.StartsWith("newer", StringComparison.Ordinal))
+                said = Beside().Replace(said, "$1");
             if (!said.EndsWith("<sheetView></sheetView>", StringComparison.Ordinal))
                 list.Add(said);
         }
@@ -106,4 +125,7 @@ public static partial class MakeCheck
 
     [GeneratedRegex("<selection[^>]*/>")]
     private static partial Regex Selection();
+
+    [GeneratedRegex("(<txData><f[^>]*>[^<]*</f>)(<v>[^<]*</v>|<v/>)")]
+    private static partial Regex Beside();
 }

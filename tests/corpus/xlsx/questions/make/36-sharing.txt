@@ -1,0 +1,27 @@
+# How a file is shared: reading recommended, writing reserved, marked as final (OwnWords).
+== nothing said
+base Own
+== reading recommended
+base Own
+share recommended=1
+== recommended and no more
+base Own
+share recommended=1
+share recommended=0
+== writing for those who know the password
+base Own
+share password=abc
+== both
+base Own
+share password=abc recommended=1
+== the password taken away
+base Own
+share password=abc recommended=1
+share password=""
+== final
+base Own
+final
+== final no more
+base Own
+final
+final no

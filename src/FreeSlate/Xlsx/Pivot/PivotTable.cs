@@ -17,9 +17,21 @@ public sealed partial class PivotTable
         Part = part;
     }
 
+    /// <summary>The sheet the table stands on; for a table without a sheet (<see cref="Workbook.SheetlessPivotTables"/>) one of its own that shows its cells and is none of the workbook's.</summary>
     public Worksheet Sheet { get; }
 
+    /// <summary>Whether the table stands on a sheet of the workbook.</summary>
+    public bool OnSheet => Sheet.Sheetless == null;
+
     public Workbook Workbook => Sheet.Workbook;
+
+    KeptAnswers? kept;
+
+    /// <summary>
+    /// What gives the table its items and values where its cache keeps no records: what the workbook is told to ask
+    /// (<see cref="Workbook.PivotAnswers"/>), else what a table without a sheet keeps in its part; null for a table of records.
+    /// </summary>
+    internal PivotAnswers? Answers => Workbook.PivotAnswers?.Invoke(this) ?? (OnSheet || Cache.HasRecords ? null : kept ??= new KeptAnswers(this));
 
     internal string Part { get; }
 
@@ -143,7 +155,7 @@ public sealed partial class PivotTable
     internal void Changed() => definition = null;
 
     /// <summary>Lays the table out anew from its definition and its cache, as Excel's refresh does once it has read the source.</summary>
-    internal void Layout() => PivotLayout.Apply([(this, TableRange)]);
+    internal void Layout() => PivotLayout.Apply([(this, Filled)]);
 
     /// <summary>What the definition says, read once for each state of it.</summary>
     internal PivotDefinition Definition
@@ -212,6 +224,23 @@ public sealed partial class PivotTable
             return new RangeRef(new CellRef(top, location.Column), new CellRef(location.LastRow, right));
         }
     }
+
+    /// <summary>The cells of the filters above the table: of each its name and what it shows.</summary>
+    internal IEnumerable<RangeRef> FilterCells
+    {
+        get
+        {
+            var (definition, place) = (Definition, TableRange);
+            for (var i = 0; i < definition.PageFields.Count && definition.RowPageCount > 0; i++)
+            {
+                var (down, across) = definition.FilterPlace(i);
+                yield return new RangeRef(place.Row + down, place.Column + 3 * across, place.Row + down, place.Column + 3 * across + 1);
+            }
+        }
+    }
+
+    /// <summary>All cells the table fills: its own and those of its filters. What stands beside the filters, or between them and the table, is the sheet's.</summary>
+    internal List<RangeRef> Filled => [Location, .. FilterCells];
 
     /// <summary>The rows of the header above the labels and values, counted from the table's first row (location firstHeaderRow).</summary>
     public int FirstHeaderRow => Definition.FirstHeaderRow;
@@ -384,7 +413,15 @@ public sealed partial class PivotTable
         {
             if (value != null && Workbook.Styles.TableStyle(value) == null)
                 throw new ArgumentException($"The workbook has no table style {value}.", nameof(value));
-            Restyle("name", value);
+            // A table without a style has lines of its own around its cells, which one with a style has not (measured: p10).
+            if (StyleName == null != (value == null) && CacheOrNull is { HasRecords: true })
+            {
+                if (Refusals.Protection(Sheet) != null)
+                    throw new InvalidOperationException(Refusals.Protected);
+                Change(() => PutStyle("name", value));
+            }
+            else
+                Restyle("name", value);
         }
     }
 
@@ -424,6 +461,21 @@ public sealed partial class PivotTable
     {
         if (Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
+        PutStyle(attribute, value);
+        Write();
+        Workbook.Revision++;
+    }
+
+    /// <summary>Gives the table another style where its own was deleted, on a protected sheet too.</summary>
+    internal void Restyle(string name)
+    {
+        PutStyle("name", name.Length > 0 ? name : null);
+        Write();
+        Workbook.Revision++;
+    }
+
+    void PutStyle(string attribute, string? value)
+    {
         if (StyleInfo is not { } info)
         {
             info = new XElement(Main + "pivotTableStyleInfo", new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),
@@ -431,8 +483,6 @@ public sealed partial class PivotTable
             PivotMarkup.Replace(Root, "pivotTableStyleInfo", info, PivotMarkup.TableOrder);
         }
         info.SetAttributeValue(attribute, value);
-        Write();
-        Workbook.Revision++;
     }
 
     public override string ToString() => $"PivotTable {Name} {Sheet.Name}!{Location}";
