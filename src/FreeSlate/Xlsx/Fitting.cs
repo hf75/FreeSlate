@@ -22,12 +22,12 @@ namespace FreeSlate.Xlsx;
 /// with their font. Cells merged with cells beside them count one line, cells merged with cells below nothing.</item>
 /// <item>A thick or double line between two rows makes both a pixel higher, a line of medium width the row above it.</item>
 /// <item>A text turned by an angle counts with the box around its line, a text turned upright with its length, stacked
-/// letters a line for each.</item>
+/// letters a line for each; what becomes of those that wrap stands in Fitting.Turned.</item>
 /// <item>Excel fits a row again whenever one of its cells changes, and every row a file does not mark as set by hand when
 /// it opens the file, whether the file gives it a height or not.</item>
 /// </list>
 /// </summary>
-sealed class Fitting
+sealed partial class Fitting
 {
     /// <summary>The widest column and the highest row there are, in pixels.</summary>
     const int WidestColumn = 1790, HighestRow = 546;
@@ -75,6 +75,8 @@ sealed class Fitting
         public int Above, Below;
         /// <summary>How far its text is turned, in degrees from 1 to 90; 255 for stacked letters, 0 for a text lying as usual.</summary>
         public int Angle;
+        /// <summary>Whether a turned text falls instead of rising.</summary>
+        public bool Falls;
         public bool Wraps;
         /// <summary>Whether what the cell holds may make it higher than a line of its font.</summary>
         public bool Shapes => Wraps || Angle != 0;
@@ -126,8 +128,10 @@ sealed class Fitting
             Above = up,
             Below = down,
             Angle = alignment.TextRotation switch { Stacked => Stacked, > 90 and <= 180 => alignment.TextRotation - 90, > 0 and <= 90 => alignment.TextRotation, _ => 0 },
-            Wraps = alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
-                || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed,
+            Falls = alignment.TextRotation is > 90 and <= 180,
+            // A text that fills its cell does not wrap, whatever else its format says.
+            Wraps = alignment.Horizontal != HorizontalAlignment.Fill && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
+                || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed),
             Bottom = alignment.Vertical == VerticalAlignment.Bottom,
             Over = EdgeOf(format.Border.Top),
             Under = EdgeOf(format.Border.Bottom),
@@ -166,11 +170,33 @@ sealed class Fitting
     FontWidths Widths(CellFont font) =>
         book.TextMeasurer.Shown(font.Name, font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3, font.Bold, font.Italic, zoom, font.Family);
 
+    /// <summary>
+    /// The spans of a text in one format: one, or where its font lacks some of its characters one for each piece in the font
+    /// that has them, the last with the lean of the cell's font where that is slanted.
+    /// </summary>
+    IEnumerable<TextSpan> Spans(string text, CellFont font, FontWidths widths)
+    {
+        if (MissingGlyphs.None(text))
+            return [new TextSpan(text, widths, widths.Lean)];
+        var size = font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3;
+        var pixels = TextMeasurer.PixelsPerEm(size * zoom / 100);
+        var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data;
+        if (MissingGlyphs.Pieces(text, data, font.Bold, font.Italic) is not { } pieces)
+            return [new TextSpan(text, widths, widths.Lean, ShapedWidths.Of(text, data, widths, pixels))];
+        return pieces.Select((piece, k) =>
+        {
+            var part = text.Substring(piece.Start, piece.Length);
+            var own = piece.Family is { } family ? book.TextMeasurer.Shown(family, size, font.Bold, font.Italic, zoom, font.Family) : widths;
+            var face = piece.Family is { } other ? PrintMetrics.Font(other, font.Family, font.Bold, font.Italic).Data : data;
+            return new TextSpan(part, own, k == pieces.Count - 1 ? widths.Lean : 0, ShapedWidths.Of(part, face, own, pixels));
+        });
+    }
+
     /// <summary>A cell's text as it stands whole, in the fonts of its runs, with what it needs beyond its characters' widths.</summary>
-    readonly record struct Content(List<TextSpan> Spans, List<(int Above, int Below)> Reach, int Extra, bool Wraps)
+    readonly record struct Content(List<TextSpan> Spans, List<(int Above, int Below)> Reach, int Extra, bool Wraps, bool Whole)
     {
         /// <summary>The pixels of a text on one line, a slanted font's lean twice.</summary>
-        public int Width => Spans.Sum(s => s.Widths.Width(s.Text) + 2 * s.Lean) + Extra;
+        public int Width => Spans.Sum(s => s.Width + 2 * s.Lean) + Extra;
 
         /// <summary>How far one line of the text reaches above the baseline and below it.</summary>
         public (int Above, int Below) Line => (Reach.Max(r => r.Above), Reach.Max(r => r.Below));
@@ -180,18 +206,12 @@ sealed class Fitting
         {
             if (Reach.Count == 1)
                 return (Reach[0].Above + (lines.Count - 1) * (Reach[0].Above + Reach[0].Below), Reach[0].Below);
-            var (height, below, before) = (0, 0, 0);
-            foreach (var line in lines)
+            var (height, below) = (0, 0);
+            for (var k = 0; k < lines.Count; k++)
             {
                 var (up, down) = (0, 0);
-                foreach (var run in line.Pieces.Select(p => p.Run).Append(line.Feed))
-                {
-                    if (run >= 0)
-                        (up, down, before) = (Math.Max(up, Reach[run].Above), Math.Max(down, Reach[run].Below), run);
-                }
-                // An empty last line has the font of the line feed before it.
-                if (up + down == 0)
-                    (up, down) = Reach[before];
+                foreach (var run in TextLines.Runs(lines, k))
+                    (up, down) = (Math.Max(up, Reach[run].Above), Math.Max(down, Reach[run].Below));
                 (height, below) = (height + up + down, down);
             }
             return (height - below, below);
@@ -208,13 +228,14 @@ sealed class Fitting
         var font = look.Format.Font;
         if (value.Kind == ValueKind.Text && sheet.RichText(row, column) is { } rich && rich.Text == text && rich.Runs(font) is { Count: > 0 } runs)
         {
-            var spans = new List<TextSpan>();
+            var (spans, reach) = (new List<TextSpan>(), new List<(int Above, int Below)>());
             foreach (var run in runs)
             {
-                var widths = Widths(run.Font);
-                spans.Add(new TextSpan(run.Text, widths, widths.Lean));
+                spans.AddRange(Spans(run.Text, run.Font, Widths(run.Font)));
+                while (reach.Count < spans.Count)
+                    reach.Add(Line(run.Font));
             }
-            return new Content(spans, runs.Select(r => Line(r.Font)).ToList(), 0, true);
+            return new Content(spans, reach, 0, true, Whole(text, look));
         }
         var own = Widths(font);
         var extra = 0;
@@ -222,8 +243,12 @@ sealed class Fitting
             extra = text.Length * own.DigitWidth - own.Width(text);
         foreach (var blank in shown.Blanks)
             extra += own.Width(blank) - own.Width(' ');
-        return new Content([new TextSpan(text, own, own.Lean)], [(look.Above, look.Below)], extra, value.Kind == ValueKind.Text);
+        var pieces = Spans(text, font, own).ToList();
+        return new Content(pieces, Enumerable.Repeat((look.Above, look.Below), pieces.Count).ToList(), extra, value.Kind == ValueKind.Text, Whole(text, look));
     }
+
+    /// <summary>Whether the spaces a line of a text breaks after have to fit on it: on a sheet from right to left, and where the text does not simply go from left to right.</summary>
+    bool Whole(string text, Look look) => sheet.View.RightToLeft || !ReadingOrder.IsPlain(text, look.Format.Alignment);
 
     /// <summary>The room at both sides of a cell's text and the pixel of its grid line: a quarter of the widest digit at each side, rounded up.</summary>
     internal static int Margin(int digit) => 2 * Side(digit) + 1;
@@ -234,7 +259,7 @@ sealed class Fitting
     static int Held(int width, int digit) => width + Margin(digit) + Math.Max(2, width / 35);
 
     /// <summary>The lines of a text that wraps in a room of so many pixels, a text of one line where the room is none.</summary>
-    static List<TextLine> Lines(in Content content, int room) => TextLines.Break(content.Spans, room > 0 ? room : int.MaxValue);
+    static List<TextLine> Lines(in Content content, int room) => TextLines.Break(content.Spans, room > 0 ? room : int.MaxValue, content.Whole);
 
     static int Round(double value) => (int)Math.Floor(value + 0.5);
 
@@ -295,26 +320,18 @@ sealed class Fitting
             || ContentOf(row, column, cell, look) is not { } content)
             return 0;
         var digit = Widths(look.Format.Font).DigitWidth;
+        if (look.Angle != 0 && look.Wraps && content.Wraps)
+            return TurnedColumn(content, look, row, digit);
         var (above, below) = Zoomed(content.Line);
         if (look.Angle == Stacked)
             return Held(above + below - 2, digit);
-        var indent = look.Angle == 0 ? sheet.Indent(alignment, zoom) : 0;
+        // Distributed lines keep their indent at both sides (texts).
+        var indent = look.Angle == 0 ? sheet.Indent(alignment, zoom) * (alignment.Horizontal == HorizontalAlignment.Distributed ? 2 : 1) : 0;
         if (look.Angle == 0 && (tables ??= sheet.StyledTables).Labels.Find(row, column) is { } label)
             indent = (pivotButton ??= PivotButton.OnScreen(sheet, zoom)).Beside((digit + 3) / 4).Indent(label, indent);
         var width = content.Width;
         if (look.Wraps && content.Wraps)
-        {
-            // A text turned upright wraps at the row's height, where the row has one set.
-            var room = look.Angle switch
-            {
-                0 => Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - indent,
-                90 when sheet.Cells.Row(row) is { } own && (own.Flags & RowFlags.CustomHeight) != 0 => (int)Math.Round(own.Height * zoom / 75, MidpointRounding.AwayFromZero) - Held(0, digit),
-                _ => 0,
-            };
-            var lines = Lines(content, room);
-            width = lines.Max(l => l.Width);
-            (above, below) = Zoomed(content.Stacked(lines));
-        }
+            width = Longest(Lines(content, Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - sheet.Indent(alignment, zoom) * (BothSides(alignment.Horizontal) ? 2 : 1)));
         if (look.Angle == 90)
             return Held(above + below - 1, digit);
         if (look.Angle > 0)
@@ -364,17 +381,7 @@ sealed class Fitting
             else
                 whole = Math.Max(whole, look.Above + look.Below);
         }
-        // Cells the sheet does not list have the format of their row or their column.
-        if (line != null && (line.Flags & RowFlags.CustomFormat) != 0)
-            Plain(LookOf(line.Style));
-        else
-        {
-            foreach (var (first, last, look) in TallColumns)
-            {
-                if (line == null || Listed(line, first, last) <= last - first)
-                    Plain(look);
-            }
-        }
+        Others(line, Plain);
         for (var k = 0; line != null && k < line.Count; k++)
         {
             ref readonly var cell = ref line.Cells[k];
@@ -394,18 +401,25 @@ sealed class Fitting
             }
             var (a, b) = content.Line;
             var digit = Widths(look.Format.Font).DigitWidth;
+            if (look.Angle != 0 && look.Wraps && content.Wraps && range == null)
+            {
+                whole = Math.Max(whole, TurnedRow(content, look, cell.Column, digit));
+                continue;
+            }
             if (look.Angle == Stacked)
             {
                 whole = Math.Max(whole, content.Spans.Sum(s => s.Text.EnumerateRunes().Count()) * (a + b) + 2);
                 continue;
             }
             var width = content.Width;
+            var guides = look.Angle == 0 ? Guides(row, cell) : 0;
             if (look.Wraps && content.Wraps && range == null)
             {
-                var lines = Lines(content, look.Angle == 0 ? sheet.OwnPixels(cell.Column) - Held(0, digit) - sheet.Indent(look.Format.Alignment, 100) : 0);
-                width = lines.Max(l => l.Width);
+                var lines = Lines(content, RoomOf(cell.Column, look.Format.Alignment, digit));
                 (a, b) = content.Stacked(lines);
+                guides *= lines.Count;
             }
+            a += guides;
             if (look.Angle == 90)
                 whole = Math.Max(whole, Held(width, digit));
             else if (look.Angle > 0)
@@ -422,6 +436,74 @@ sealed class Fitting
         // row when a line is drawn, and a file's row that is not marked gets no room for the lines its cells have.
         var marks = line?.Flags ?? RowFlags.None;
         return Math.Min(Math.Max(up + down, whole) + ((marks & RowFlags.ThickTop) != 0 ? 1 : 0) + ((marks & RowFlags.ThickBottom) != 0 ? 1 : 0), HighestRow);
+    }
+
+    /// <summary>The room for the lines of a text that wraps in a column, at 100 percent.</summary>
+    int RoomOf(int column, CellAlignment alignment, int digit) =>
+        sheet.OwnPixels(column) - Held(0, digit) - sheet.Indent(alignment, 100) * (BothSides(alignment.Horizontal) ? 2 : 1);
+
+    /// <summary>Whether the lines of a text that wraps keep its indent at both sides: those that are centred or reach from side to side do (r-align).</summary>
+    public static bool BothSides(HorizontalAlignment horizontal) =>
+        horizontal is HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous or HorizontalAlignment.Justify or HorizontalAlignment.Distributed;
+
+    /// <summary>What a line of a cell's phonetic guides takes over each line of its text, where the workbook shows them.</summary>
+    int Guides(int row, in Cell cell)
+    {
+        if (!book.DrawsPhonetics || cell.HasFormula || cell.TextItem is not Strings.RichText text || !sheet.ShowsPhonetic(row, cell.Column)
+            || Strings.PhoneticGuide.Of(text, styles.Fonts) is not { } guide)
+            return 0;
+        var (up, down) = Line(guide.Font ?? (styles.Fonts.Count > 0 ? styles.Fonts[0] : styles.DefaultFont));
+        return up + down;
+    }
+
+    /// <summary>The looks of a row's cells the sheet does not list, those of the row or of its columns, as far as they may need more than the default font.</summary>
+    void Others(Row? line, Action<Look> count)
+    {
+        if (line != null && (line.Flags & RowFlags.CustomFormat) != 0)
+        {
+            count(LookOf(line.Style));
+            return;
+        }
+        foreach (var (first, last, look) in TallColumns)
+        {
+            if (line == null || Listed(line, first, last) <= last - first)
+                count(look);
+        }
+    }
+
+    /// <summary>
+    /// How far the cells of a row reach below the baseline their texts at the bottom share, in pixels at 100 percent (see
+    /// PrintMetrics.ScreenLine): the furthest of all that are aligned to the bottom, empty ones and those the sheet does not
+    /// list among them, the default font at the least; not of turned texts nor of cells merged with cells below them, of a
+    /// text that wraps its last line's (gaps).
+    /// </summary>
+    /// <param name="lowered">Takes the fonts of the lowered letters in texts of several fonts among them.</param>
+    public int Below(int row, List<CellFont>? lowered = null)
+    {
+        var line = sheet.Cells.Row(row);
+        var down = below;
+        Others(line, look => down = look.Bottom ? Math.Max(down, look.Below) : down);
+        for (var k = 0; line != null && k < line.Count; k++)
+        {
+            ref readonly var cell = ref line.Cells[k];
+            var look = LookOf(row, cell);
+            if (!look.Bottom || look.Angle != 0 && cell.Kind != ValueKind.Empty)
+                continue;
+            var range = Merged(row, cell.Column);
+            if (range is { } r && r.LastRow > r.Row)
+                continue;
+            var reach = look.Below;
+
+            if (cell.Kind == ValueKind.Text && cell.TextItem is Strings.RichText rich && ContentOf(row, cell.Column, cell, look) is { } content)
+            {
+                lowered?.AddRange(rich.Runs(look.Format.Font).Select(r => r.Font).Where(f => f.VerticalAlign == FontVerticalAlign.Subscript));
+                reach = look.Wraps && content.Wraps && range == null
+                    ? content.Stacked(Lines(content, RoomOf(cell.Column, look.Format.Alignment, Widths(look.Format.Font).DigitWidth))).Below
+                    : content.Line.Below;
+            }
+            down = Math.Max(down, reach);
+        }
+        return down;
     }
 
     readonly Dictionary<int, (Edge Over, Edge Under)> edges = [];

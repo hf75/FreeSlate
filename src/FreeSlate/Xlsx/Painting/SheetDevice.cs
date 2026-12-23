@@ -65,10 +65,29 @@ abstract class SheetDevice
     public abstract int LineHeight(CellFont font);
 
     /// <summary>
+    /// How far above its bottom the texts of a row that are aligned to the bottom have their baseline, so that the letters
+    /// of the cell reaching furthest below it have room (gaps).
+    /// </summary>
+    public abstract int RowGap(int row);
+
+    /// <summary>
+    /// The height of a line of texts in some fonts as a cell's lines are apart, how much of it lies below the baseline, and
+    /// how much of it does at the bottom of a cell.
+    /// </summary>
+    public abstract (int Height, int Below, int Last) LineOf(IEnumerable<CellFont> fonts);
+
+    /// <summary>How much more accounting underlines take below the baseline of a font of so many pixels: 20 at 11 points on the printer (c-fonts).</summary>
+    protected static int Accounting(CellFont font, int pixels) => font.Underline is UnderlineStyle.SingleAccounting or UnderlineStyle.DoubleAccounting
+        ? (int)Math.Round(pixels * 20 / 92.0, MidpointRounding.AwayFromZero) : 0;
+
+    /// <summary>
     /// The height of a line of a font in the size it is drawn, where <see cref="LineHeight"/> is what a zoom makes of that
-    /// at 100 percent; the characters of stacked texts are so far apart.
+    /// at 100 percent.
     /// </summary>
     public virtual int ZoomedLine(CellFont font) => LineHeight(font);
+
+    /// <summary>The line of a character of a stacked text, as <see cref="LineOf"/> tells those of others: that of the font in the size it is drawn.</summary>
+    public abstract (int Height, int Below, int Last) StackedLine(CellFont font);
 
     /// <summary>How far a step of an indent moves a text: three blanks of the default font.</summary>
     public virtual int IndentStep
@@ -79,6 +98,9 @@ abstract class SheetDevice
             return 3 * Widths(FontName, font.Family, FontPixels(font.Size), false, false).Width(' ');
         }
     }
+
+    /// <summary>How far a step of an indent moves a turned text.</summary>
+    public virtual int TurnedIndentStep => IndentStep;
 
     /// <summary>The text a cell shows, fitted to its column as it is drawn.</summary>
     public virtual string Text(int row, int column) => Sheet.Text(row, column, 100);
@@ -91,6 +113,9 @@ abstract class SheetDevice
 
     /// <summary>The height in pixels of the screen at 100 percent of a row that has none of its own: what its cells need.</summary>
     protected int Fitted(int row) => fitting.Row(row);
+
+    /// <summary>How far a row's cells reach below their baseline in pixels of the screen at 100 percent; and the fonts of lowered letters in texts of several.</summary>
+    protected int Below(int row, List<CellFont>? lowered = null) => fitting.Below(row, lowered);
 
     /// <summary>Whether the sheet shows its formulas in place of what they give.</summary>
     public bool Formulas { get; }
