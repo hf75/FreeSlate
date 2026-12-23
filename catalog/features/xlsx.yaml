@@ -126,8 +126,10 @@ areas:
           written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the
           engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
           and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the
-          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts, ActiveX controls (kept
-          as pictures). What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
+          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts. ActiveX controls are
+          read from the stream all of them share, or a storage of their own, as the parts of a package
+          (Xls/Drawings/XlsxParts.ActiveX), so that programs and macros know them (see `control.activeX`); one in a
+          group is drawn with it. What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
           filters and sorts by color, scenarios, consolidation, custom views, pivot tables with their caches,
           connections and queries, maps of XML, web publishing, properties, macros. Written as files of Excel 97 to 2003
           (Xls/Write; BookWriter the workbook, SheetRecords a sheet, a part of the class for each feature): everything
@@ -168,8 +170,9 @@ areas:
           sheet, DrawingStore the pictures and numbers of all; Xls/Write/Charts, ChartRecords a chart). What the format
           cannot say of a shape stands beside it as a package (metroBlob), of a chart in the records later versions leave
           for each other, so that they find it again; SmartArt becomes the shapes it is drawn with, with the original
-          beside them. The newer charts are left out, as Excel does; comments with answers become notes. Pictures only:
-          ActiveX controls whose properties are texts, linked objects, packages of a kind the format does not take, and
+          beside them. The newer charts are left out, as Excel does; comments with answers become notes. ActiveX
+          controls stand in the stream of all controls, those too whose properties a package has as texts, with their
+          pictures, cells and names. Pictures only: linked objects, packages of a kind the format does not take, and
           all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older
           versions do not see and what is lost.
         office: >-
@@ -178,7 +181,9 @@ areas:
           workbook (600 of them): all 679 charts are there, 564 of them alike in their whole markup, all 12 chart sheets, 63
           connectors, 21 groups, 7 pieces of SmartArt, 103 form controls and 24 embedded files, 5,728 shapes for 5,732 and
           340 pictures for 348. Of 35 windows of Excel with both files of 31 workbooks 32 are alike in every tile, 14,841
-          of 14,861 tiles (`xlsdraw shoot`). Not measured, as this Excel starts none: ActiveX controls. Read again by
+          of 14,861 tiles (`xlsdraw shoot`). Files with ActiveX controls it opens without repairing them and gives back
+          with the same controls (`XlsxCheck activex ask`), though it starts none: a stream without the bit [MS-OFORMS]
+          calls reserved makes it refuse the file. Read again by
           the engine 7,961 of 8,573 objects and notes are as before (`xlsdraw back`); most of the others are slicers,
           timelines and connectors, which come back as shapes. Checked without Excel by `XlsxCheck small xlsdraw`.
 

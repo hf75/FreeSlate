@@ -90,7 +90,7 @@ sealed partial class XlsxParts
                         anchors.Append(Anchored(corners, shape, ChartFrame(shapes.Named(shape), relationships.Add(OfficeRelationships + "/chart", "../charts/" + chart, false))));
                     continue;
                 }
-                if (role is Role.Control or Role.Embedded)
+                if (role is Role.Control or Role.Embedded or Role.ActiveX)
                 {
                     if (shape.Anchor is { } place && !sheet.Dialog)
                         anchors.Append("<mc:AlternateContent><mc:Choice Requires=\"a14\">").Append(Anchored(place, shape, shapes.Hidden(shape))).Append("</mc:Choice><mc:Fallback/></mc:AlternateContent>");

@@ -106,9 +106,12 @@ public partial class VbaControl
                     written.Set(Contents, WriteOwn());
                 return written.Same(storage) && (string?)root.Attribute(Links + "id") is { } link ? linked(link) : written.ToArray();
             default:
-                return [.. ClassId.ToByteArray(), .. WriteOwn()];
+                return ToStream();
         }
     }
+
+    /// <summary>The control as a file has one that stands alone and holds no others: its class, and the stream of its properties.</summary>
+    internal byte[] ToStream() => [.. ClassId.ToByteArray(), .. WriteOwn()];
 
     // ---------------------------------------------------------------- properties as texts
 
@@ -139,6 +142,8 @@ public partial class VbaControl
         }
         if (IsMorph(Kind))
         {
+            // What the list leaves out: as a stream without it Excel refuses the whole .xls file the control stands in (measured).
+            Data[Unsaid] = true;
             foreach (var width in List(Entry(root, Widths)).Take((int)Data.Number("ColumnInfoCount")))
                 Columns.Add(new FormRecord(FormLayouts.Column) { ["Width"] = Number(width) });
         }
