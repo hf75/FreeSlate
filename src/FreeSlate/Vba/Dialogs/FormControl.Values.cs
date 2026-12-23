@@ -99,10 +99,12 @@ sealed partial class FormControl
             return;
         if (Kind == VbaControlKind.OptionButton && to == true && Holder != null)
         {
-            foreach (var other in Holder.Controls.Where(c => c != this && c.Kind == VbaControlKind.OptionButton && c.state == true && c.GroupName.Equals(GroupName, StringComparison.OrdinalIgnoreCase)).ToList())
+            foreach (var other in Holder.Controls.Where(c => c != this && IsBeside(c) && c.state == true).ToList())
             {
                 other.state = false;
                 other.Changed();
+                // It is not updated when it is left (measured); the cell it is bound to is told with the update of the button that was turned on.
+                other.IsChanged = false;
                 await other.RaiseAsync("Change");
             }
         }
@@ -112,6 +114,9 @@ sealed partial class FormControl
         if (Kind != VbaControlKind.OptionButton || to == true)
             await RaiseAsync("Click");
     }
+
+    /// <summary>Whether an option button is one of the same group.</summary>
+    bool IsBeside(FormControl other) => other.Kind == VbaControlKind.OptionButton && other.GroupName.Equals(GroupName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The value is another one: the control is drawn again, and updated later.</summary>
     internal void Changed()
@@ -131,11 +136,18 @@ sealed partial class FormControl
         if (!IsChanged)
             return true;
         await WriteCellAsync();
+        if (Kind == VbaControlKind.OptionButton && state == true && Holder != null)
+        {
+            foreach (var other in Holder.Controls.Where(c => c != this && IsBeside(c) && c.state == false).ToList())
+                await other.WriteCellAsync();
+        }
         var cancel = new ReturnValue(ReturnValue.OfBoolean, false);
         await RaiseAsync("BeforeUpdate", cancel);
         if (cancel.IsTrue)
             return false;
         IsChanged = false;
+        if (Edit != null)
+            Edit.Kept = Edit.Text;
         await RaiseAsync("AfterUpdate");
         return true;
     }
@@ -143,6 +155,12 @@ sealed partial class FormControl
     /// <summary>Leaves the control: the update, then Exit, which may refuse too.</summary>
     internal async ValueTask<bool> LeaveAsync()
     {
+        if (Rows is { IsMatchRequired: true, IsMatch: false } && Edit is { Text.Length: > 0 } && Site.Machine is { } machine)
+        {
+            // Measured: a box says "Invalid property value", and the control keeps the focus.
+            await machine.Host.ShowMessage(new VbaMessage(FormErrors.Refused().Message, 0, "Microsoft Forms"));
+            return false;
+        }
         if (!await UpdateAsync())
             return false;
         var cancel = new ReturnValue(ReturnValue.OfBoolean, false);
@@ -181,6 +199,8 @@ sealed partial class FormControl
             isReading = false;
         }
         IsChanged = false;
+        if (Edit != null)
+            Edit.Kept = Edit.Text;
     }
 
     bool isReading;

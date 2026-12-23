@@ -23,8 +23,8 @@ sealed partial class Dialog : IFormSite
         Root.Caption = design["Caption"] as string ?? "";
         (StartUpPosition, ShowsModal) = ((int)design["StartUpPosition"]!, design["ShowModal"] is not false);
         (IsRightToLeft, HasHelpButton, HasHelp) = (design["RightToLeft"] is true, design["WhatsThisButton"] is true, design["WhatsThisHelp"] is true);
-        // The file has the place of the inside, the program the one of the window: measured, 0 and 0 are told as -3.75 and -1.5.
-        (Left, Top) = (FormControl.Points(FormControl.Measure(design.Left)) - 3.75, FormControl.Points(FormControl.Measure(design.Top)) - 1.5);
+        // The file has the place of the inside, the program the one of the window; only a dialog placed by hand keeps what was designed (measured: -3.75 and -1.5).
+        (Left, Top) = StartUpPosition == 0 ? (FormControl.Points(FormControl.Measure(design.Left)) - 3.75, FormControl.Points(FormControl.Measure(design.Top)) - 1.5) : (-3.75, -1.5);
         Remember();
         Window = new FormWindow(this);
         all.Loaded.Add(this);
@@ -70,7 +70,8 @@ sealed partial class Dialog : IFormSite
             try
             {
                 control.Rows?.Read();
-                if (control.CellSource.Length > 0 && Cells != null)
+                // A list box chooses the row of its cell only when it is shown or cells change (measured: ListIndex is -1 in Initialize).
+                if (control.CellSource.Length > 0 && Cells != null && control is not { Rows: not null, Edit: null })
                     control.ReadCellAsync(Cells.Read(control.CellSource)).GetAwaiter().GetResult();
             }
             catch (VbaException)
@@ -146,13 +147,13 @@ sealed partial class Dialog : IFormSite
     // ---------------------------------------------------------------- coming and going
 
     /// <summary>
-    /// Shows the dialog: at once its first control gets the focus and holders are told to lay themselves out; Activate comes with the next event the program
+    /// Shows the dialog: at once its first control gets the focus; Layout and Activate come with the next events the program
     /// lets in, for a modal one at once, for others with DoEvents or when the program ends (measured). A modal one is waited for.
     /// </summary>
     internal async ValueTask ShowAsync(VbaValue mode)
     {
         if (!IsLoaded)
-            throw EndedEarly ? VbaErrors.Raise(VbaErrors.ObjectNotSet) : FormErrors.Raise(FormErrors.Gone);
+            throw FormErrors.Raise(FormErrors.Gone);
         var isModal = mode.IsMissing ? ShowsModal : all.Machine.Region.ToLong(mode) switch { 0 => false, 1 => true, _ => throw VbaErrors.Invalid() };
         if (IsVisible)
         {
@@ -163,19 +164,31 @@ sealed partial class Dialog : IFormSite
         if (!isModal && all.Modal != null)
             throw VbaErrors.Raise(401);
         // The host may refuse to show anything: then nothing happened.
-        Window.Begin(isModal);
+        IsModal = isModal;
         all.Machine.Host.ShowForm(Window);
-        (IsVisible, IsModal, all.Front) = (true, isModal, this);
+        (IsVisible, all.Front) = (true, this);
+        foreach (var list in Root.All.Where(c => c is { Rows: not null, Edit: null }))
+            list.Seen();
+        if (!wasShown && IsBound)
+            await ReadCellsAsync();
         if (Root.Active == null)
             await EnterFirstAsync();
         if (!wasShown)
-        {
-            wasShown = true;
-            await LayoutAsync();
-        }
+            all.Post(BeginAsync);
+        wasShown = true;
         all.Post(ActivateAsync);
         if (isModal)
             await all.WaitAsync(this);
+    }
+
+    /// <summary>What comes with the first events once the dialog is seen: its holders are laid out, then what the program gave the active control before counts as updated (measured).</summary>
+    async ValueTask BeginAsync()
+    {
+        if (!IsVisible)
+            return;
+        await LayoutAsync();
+        if (Focus is { IsChanged: true } first)
+            await first.UpdateAsync();
     }
 
     async ValueTask LayoutAsync()
@@ -225,6 +238,7 @@ sealed partial class Dialog : IFormSite
             await Root.RaiseAsync("QueryClose", arguments);
             if (all.Machine.Region.ToLong(arguments[0]) != 0)
                 return;
+            await CloseListAsync();
             if (Root.Active is { } active)
                 await active.LeaveAsync();
             foreach (var holder in Root.All.Where(c => c is { View: not null, Active: not null }).ToList())
@@ -239,8 +253,9 @@ sealed partial class Dialog : IFormSite
         var instance = Instance;
         EndedEarly = instance != null && all.Machine.IsBeginning(instance);
         Close();
+        // Unloaded by its own Initialize it hears no Terminate (measured).
         if (instance != null)
-            await all.Machine.EndAsync(instance);
+            await all.Machine.EndAsync(instance, !EndedEarly);
         Drop();
     }
 

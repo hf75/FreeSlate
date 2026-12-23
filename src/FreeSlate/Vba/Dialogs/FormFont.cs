@@ -33,11 +33,12 @@ sealed class FormFont
     /// <summary>The height of a line.</summary>
     internal int Height => Ascent + Descent;
 
-    internal static FormFont Of(FormControl control) => Of(control.Font, FormSizes.ZoomOf(control));
+    /// <summary>The font of a control in its own pixels: a zoom enlarges what is laid out with it.</summary>
+    internal static FormFont Of(FormControl control) => Of(control.Font);
 
-    internal static FormFont Of(VbaFont font, int zoom = 100)
+    internal static FormFont Of(VbaFont font)
     {
-        var pixels = Math.Clamp((int)Math.Round(font.Size * zoom / 100 * 96 / 72, MidpointRounding.AwayFromZero), 1, 2000);
+        var pixels = Math.Clamp((int)Math.Round(font.Size * 96 / 72, MidpointRounding.AwayFromZero), 1, 2000);
         return known.GetOrAdd((font.Name, pixels, font.IsBold, font.IsItalic), key => new FormFont(key.Name, key.Pixels, key.Bold, key.Italic));
     }
 

@@ -48,8 +48,8 @@ sealed class FormView(FormControl owner)
     {
         1 => at - FormControl.Measure(4),
         2 => at + FormControl.Measure(4),
-        3 => at - FormSizes.MeasureOf(seen),
-        4 => at + FormSizes.MeasureOf(seen),
+        3 => at - seen,
+        4 => at + seen,
         5 => 0,
         6 => all,
         _ => at,
@@ -58,8 +58,8 @@ sealed class FormView(FormControl owner)
     /// <summary>Its controls are others or stand otherwise.</summary>
     internal void Arranged() => owner.Show();
 
-    /// <summary>The size of the inside in pixels: without the border and without scroll bars that are shown (see FormSizes).</summary>
-    internal (int Width, int Height) Inside => FormSizes.Inside(owner);
+    /// <summary>The size of the inside in hundredths of a millimeter: without the border and without scroll bars that are shown (see FormSizes).</summary>
+    internal (int Width, int Height) Inside => FormSizes.InsideMeasure(owner);
 
     /// <summary>
     /// Scrolls to a place, as far as there is something to scroll: the Scroll event tells what was asked for and lets the program change how far it goes
@@ -68,8 +68,8 @@ sealed class FormView(FormControl owner)
     internal async ValueTask ScrollAsync(int left, int top, int actionX, int actionY)
     {
         var (width, height) = Inside;
-        left = Math.Clamp(left, 0, Math.Max(0, ScrollWidth - FormSizes.MeasureOf(width)));
-        top = Math.Clamp(top, 0, Math.Max(0, ScrollHeight - FormSizes.MeasureOf(height)));
+        left = Math.Clamp(left, 0, Math.Max(0, ScrollWidth - width));
+        top = Math.Clamp(top, 0, Math.Max(0, ScrollHeight - height));
         var (dx, dy) = (FormControl.Points(left - ScrollLeft), FormControl.Points(top - ScrollTop));
         if (dx == 0 && dy == 0)
             return;

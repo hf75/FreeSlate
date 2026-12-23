@@ -1,0 +1,463 @@
+# hash=57E8AB0CD8B31DD4 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== Tabbing
+ T2 K1 O1 O2 G1 L1 D1 D2 S1 N1 B1 Bd Bc F1.Fi P1 P1.Pi Y1 T1 T2 K1 O1 O2 G1 L1 |  G1 O2 O1 K1 T2 T1 Y1 P1.Pi P1.Pi F1.Fi Bc Bd B1 N1 S1 D2 D1 L1 G1 O2 O1 K1 T2 T1
+== TextKeys
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+> x
+T1 KeyDown 88 0
+T1 KeyPress 120
+T1 Change x
+T1 KeyUp 88 0
+> Tab
+T1 KeyDown 9 0
+T1 BeforeUpdate no x
+T1 AfterUpdate x
+T1 Exit no x
+T2 Enter
+T2 KeyUp 9 0
+> +Tab
+T2 KeyDown 9 1
+T2 Exit no 
+T1 Enter
+T1 KeyUp 9 1
+> Enter
+T1 KeyDown 13 0
+T1 Exit no x
+Bd Enter
+Bd Click
+Bd KeyUp 13 0
+> Esc
+Bd KeyDown 27 0
+Bd Exit no
+Bc Enter
+Bc Click
+Bc KeyUp 27 0
+> %c
+Bc KeyDown 67 4
+Bc Exit no
+K1 Enter
+K1 Change yes
+K1 Click yes
+K1 BeforeUpdate no yes
+K1 AfterUpdate yes
+K1 KeyUp 67 4
+K1
+> %b
+K1 KeyDown 66 4
+K1 Exit no yes
+B1 Enter
+B1 Click
+B1 KeyUp 66 4
+B1
+> %l
+B1 KeyDown 76 4
+B1 Exit no
+F1 Enter
+Fi Enter
+Fi KeyUp 76 4
+F1.Fi
+> F5
+Fi KeyDown 116 0
+Fi KeyUp 116 0
+> ^a
+Fi KeyDown 65 2
+Fi KeyUp 65 2
+> Down
+Fi KeyDown 40 0
+F1 Exit no
+P1 Enter
+P1 KeyUp 40 0
+P1
+> Left
+P1 KeyDown 37 0
+P1 Change 1
+P1 Layout 1
+P1 KeyUp 37 0
+UserForm QueryClose 0 1
+P1 Exit no 1
+Fi Exit no 
+UserForm Terminate
+== CheckKeys
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+K1 Enter
+> Space
+K1 KeyDown 32 0
+K1 KeyPress 32
+K1 KeyUp 32 0
+K1 Change yes
+K1 Click yes
+K1 BeforeUpdate no yes
+K1 AfterUpdate yes
+> Space
+K1 KeyDown 32 0
+K1 KeyPress 32
+K1 KeyUp 32 0
+K1 Change no
+K1 Click no
+K1 BeforeUpdate no no
+K1 AfterUpdate no
+> Enter
+K1 KeyDown 13 0
+K1 Exit no no
+Bd Enter
+Bd Click
+Bd KeyUp 13 0
+> x
+Bd KeyDown 88 0
+Bd KeyPress 120
+Bd KeyUp 88 0
+> Down
+Bd KeyDown 40 0
+Bd Exit no
+Bc Enter
+Bc KeyUp 40 0
+Bc
+Bc Exit no
+O1 Enter
+> Space
+O1 KeyDown 32 0
+O1 KeyPress 32
+O1 KeyUp 32 0
+O1 Change yes
+O1 Click yes
+O1 BeforeUpdate no yes
+O1 AfterUpdate yes
+> Down
+O1 KeyDown 40 0
+O1 Exit no yes
+O2 Enter
+O2 KeyUp 40 0
+O1 Change no
+O2 Change yes
+O2 Click yes
+O2 BeforeUpdate no yes
+O2 AfterUpdate yes
+O2
+> Up
+O2 KeyDown 38 0
+O2 Exit no yes
+O1 Enter
+O1 KeyUp 38 0
+O2 Change no
+O1 Change yes
+O1 Click yes
+O1 BeforeUpdate no yes
+O1 AfterUpdate yes
+O1
+> Tab
+O1 KeyDown 9 0
+O1 Exit no yes
+O2 Enter
+O2 KeyUp 9 0
+O2
+O2 Exit no no
+G1 Enter
+> Space
+G1 KeyDown 32 0
+G1 KeyPress 32
+G1 KeyUp 32 0
+G1 Change yes
+G1 Click yes
+G1 BeforeUpdate no yes
+G1 AfterUpdate yes
+> Enter
+G1 KeyDown 13 0
+G1 Exit no yes
+Bd Enter
+Bd Click
+Bd KeyUp 13 0
+UserForm QueryClose 0 1
+Bd Exit no
+UserForm Terminate
+== ListKeys
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+L1 Enter
+> Down
+L1 KeyDown 40 0
+L1 Change 1
+L1 Click 1
+L1 BeforeUpdate no 1
+L1 AfterUpdate 1
+L1 KeyUp 40 0
+> Down
+L1 KeyDown 40 0
+L1 Change 2
+L1 Click 2
+L1 BeforeUpdate no 2
+L1 AfterUpdate 2
+L1 KeyUp 40 0
+> End
+L1 KeyDown 35 0
+L1 Change 4
+L1 Click 4
+L1 BeforeUpdate no 4
+L1 AfterUpdate 4
+L1 KeyUp 35 0
+> Home
+L1 KeyDown 36 0
+L1 Change 0
+L1 Click 0
+L1 BeforeUpdate no 0
+L1 AfterUpdate 0
+L1 KeyUp 36 0
+> c
+L1 KeyDown 67 0
+L1 KeyPress 99
+L1 Change 2
+L1 Click 2
+L1 BeforeUpdate no 2
+L1 AfterUpdate 2
+L1 KeyUp 67 0
+> PgDn
+L1 KeyDown 34 0
+L1 Change 4
+L1 Click 4
+L1 BeforeUpdate no 4
+L1 AfterUpdate 4
+L1 KeyUp 34 0
+> Space
+L1 KeyDown 32 0
+L1 KeyPress 32
+L1 KeyUp 32 0
+> Enter
+L1 KeyDown 13 0
+L1 Exit no 4
+Bd Enter
+Bd Click
+Bd KeyUp 13 0
+> Tab
+Bd KeyDown 9 0
+Bd Exit no
+Bc Enter
+Bc KeyUp 9 0
+Bc
+> t
+Bc KeyDown 84 0
+Bc KeyPress 116
+Bc KeyUp 84 0
+> h
+Bc KeyDown 72 0
+Bc KeyPress 104
+Bc KeyUp 72 0
+> Down
+Bc KeyDown 40 0
+Bc KeyUp 40 0
+> Up
+Bc KeyDown 38 0
+Bc Exit no
+Bd Enter
+Bd KeyUp 38 0
+> %Down
+Bd KeyDown 40 4
+Bd KeyUp 40 4
+> Down
+Bd KeyDown 40 0
+Bd Exit no
+Bc Enter
+Bc KeyUp 40 0
+> Enter
+Bc KeyDown 13 0
+Bc Click
+Bc KeyUp 13 0
+> Tab
+Bc KeyDown 9 0
+Bc Exit no
+F1 Enter
+Fi Enter
+Fi KeyUp 9 0
+F1.Fi
+> o
+Fi KeyDown 79 0
+Fi KeyPress 111
+Fi Change o
+Fi KeyUp 79 0
+> Down
+Fi KeyDown 40 0
+F1 Exit no
+P1 Enter
+Fi BeforeUpdate no o
+Fi AfterUpdate o
+P1 KeyUp 40 0
+> F4
+P1 KeyDown 115 0
+P1 KeyUp 115 0
+> Down
+P1 KeyDown 40 0
+P1 KeyUp 40 0
+> Esc
+P1 KeyDown 27 0
+P1 Exit no 0
+Bc Enter
+Bc Click
+Bc KeyUp 27 0
+> Tab
+Bc KeyDown 9 0
+Bc Exit no
+F1 Enter
+Fi KeyUp 9 0
+UserForm QueryClose 0 1
+F1 Exit no
+Fi Exit no o
+UserForm Terminate
+== BarKeys
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+S1 Enter
+> Right
+S1 KeyDown 39 0
+S1 Change 1
+S1 KeyUp 39 0
+> Down
+S1 KeyDown 40 0
+S1 Change 2
+S1 KeyUp 40 0
+> PgDn
+S1 KeyDown 34 0
+S1 Change 3
+S1 KeyUp 34 0
+> End
+S1 KeyDown 35 0
+S1 Change 100
+S1 KeyUp 35 0
+> Home
+S1 KeyDown 36 0
+S1 Change 0
+S1 KeyUp 36 0
+> Left
+S1 KeyDown 37 0
+S1 KeyUp 37 0
+> Tab
+S1 KeyDown 9 0
+S1 BeforeUpdate no 0
+S1 AfterUpdate 0
+S1 Exit no 0
+N1 Enter
+N1 KeyUp 9 0
+N1
+> Up
+N1 KeyDown 38 0
+N1 Change 1
+N1 SpinUp
+N1 KeyUp 38 0
+> Up
+N1 KeyDown 38 0
+N1 Change 2
+N1 SpinUp
+N1 KeyUp 38 0
+> Down
+N1 KeyDown 40 0
+N1 Change 1
+N1 SpinDown
+N1 KeyUp 40 0
+> Right
+N1 KeyDown 39 0
+N1 Change 0
+N1 SpinDown
+N1 KeyUp 39 0
+> Tab
+N1 KeyDown 9 0
+N1 BeforeUpdate no 0
+N1 AfterUpdate 0
+N1 Exit no 0
+B1 Enter
+B1 KeyUp 9 0
+B1
+UserForm QueryClose 0 1
+B1 Exit no
+UserForm Terminate
+== ButtonKeys
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+B1 Enter
+> Space
+B1 KeyDown 32 0
+B1 KeyPress 32
+B1 KeyUp 32 0
+B1 Click
+> Enter
+B1 KeyDown 13 0
+B1 Click
+B1 KeyUp 13 0
+> Esc
+B1 KeyDown 27 0
+B1 Exit no
+Bc Enter
+Bc Click
+Bc KeyUp 27 0
+> x
+Bc KeyDown 88 0
+Bc KeyPress 120
+Bc KeyUp 88 0
+> Right
+Bc KeyDown 39 0
+Bc Exit no
+P1 Enter
+P1 KeyUp 39 0
+P1
+> Right
+P1 KeyDown 39 0
+P1 Change 1
+P1 Layout 1
+P1 KeyUp 39 0
+1
+> ^Tab
+P1 KeyDown 9 2
+P1 Change 0
+P1 Layout 0
+P1 KeyUp 9 2
+0
+> Tab
+P1 KeyDown 9 0
+Pi Enter
+Pi KeyUp 9 0
+P1.Pi
+P1 Exit no 0
+Y1 Enter
+> Right
+Y1 KeyDown 39 0
+Y1 Change 1
+Y1 KeyUp 39 0
+1
+> Left
+Y1 KeyDown 37 0
+Y1 Change 0
+Y1 KeyUp 37 0
+0
+UserForm QueryClose 0 1
+Y1 Exit no 0
+Pi Exit no
+UserForm Terminate

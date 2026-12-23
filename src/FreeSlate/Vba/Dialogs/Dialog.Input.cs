@@ -6,12 +6,6 @@ sealed partial class Dialog
 {
     internal bool IsLayingOut { get; private set; }
 
-    internal void CloseList()
-    {
-    }
-
-    internal ValueTask OpenListAsync(FormControl control) => default;
-
     // ---------------------------------------------------------------- the window as programs size it
 
     internal double OuterWidth => FormControl.Points(Root.Width) + FrameWidth;

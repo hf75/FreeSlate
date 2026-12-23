@@ -14,16 +14,18 @@ Public Sub L(ParamArray what() As Variant)
     log = log & vbLf
 End Sub
 
-' A value as text: numbers with two digits at most, truth as 1 and 0.
-Private Function S(ByVal v As Variant) As String
+' A value as text, the same in every language: numbers with two digits at most and a point, truth as yes and no.
+Public Function S(ByVal v As Variant) As String
     If IsNull(v) Then
         S = "Null"
     ElseIf IsEmpty(v) Then
         S = "Empty"
     ElseIf VarType(v) = vbBoolean Then
         S = IIf(v, "yes", "no")
-    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Then
-        S = CStr(Int(v * 100 + 0.5) / 100)
+    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Or VarType(v) = vbCurrency Then
+        S = Trim$(Str$(Int(v * 100 + 0.5) / 100))
+    ElseIf VarType(v) = vbDate Then
+        S = Format$(v, "yyyy\-mm\-dd")
     ElseIf IsArray(v) Then
         S = "array"
     Else
@@ -123,13 +125,12 @@ Private Sub Fill()
     Application.EnableEvents = False
     Sheet1.Cells.ClearContents
     Sheet1.Range("A1").Value = 12.5
-    Sheet1.Range("A1").NumberFormat = "0.00"
     Sheet1.Range("A2").Value = True
     Sheet1.Range("A3").Value = "b"
     Sheet1.Range("A4").Value = 7
     Sheet1.Range("A5").Value = 3
-    Sheet1.Range("C1:C4").Value = Application.Transpose(Array("a", "b", "c", "d"))
-    Sheet1.Range("D1:D4").Value = Application.Transpose(Array(1, 2, 3, 4))
+    Sheet1.Range("C1").Value = "a": Sheet1.Range("C2").Value = "b": Sheet1.Range("C3").Value = "c": Sheet1.Range("C4").Value = "d"
+    Sheet1.Range("D1").Value = 1: Sheet1.Range("D2").Value = 2: Sheet1.Range("D3").Value = 3: Sheet1.Range("D4").Value = 4
     Application.EnableEvents = True
 End Sub
 
@@ -183,8 +184,10 @@ End Function
 
 Public Function ByKeys() As String
     Fill
+    Bound.L1.ControlSource = ""
     Bound.Show vbModeless
     DoEvents
+    Bound.L1.ControlSource = "Sheet1!A3"
     L "typed"
     Hands.Types "3,5"
     Cells_

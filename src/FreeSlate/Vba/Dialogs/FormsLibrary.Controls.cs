@@ -166,7 +166,7 @@ static partial class FormsLibrary
         Shown(t, "TextAlign As fmTextAlign", o => o.TextAlign, (o, v) => o.TextAlign = FormControl.Among(v, 1, 2, 3));
         Fit(t, "IntegralHeight As Boolean", o => o.Rows!.IsIntegral, (o, v) => o.Rows!.IsIntegral = v);
         Shown(t, "MultiSelect As fmMultiSelect", o => o.Rows!.MultiSelect, (o, v) => o.Rows!.SetMultiSelect(FormControl.UpTo(v, 2)));
-        t.Get("Selected(pvargIndex) As Boolean", (o, a) => o.Rows!.IsSelected(o.Rows.Row(a.Region.ToLong(a[0]))));
+        t.Get("Selected(pvargIndex) As Boolean", (o, a) => o.Rows!.IsSelected(a.Region.ToLong(a[0])));
         t.Let("Selected(pvargIndex) As Boolean", (o, a, v) => o.Rows!.SelectAsync(a.Region.ToLong(a[0]), v));
         Later(t, "Value As Variant", o => o.Value, (o, v) => o.SetValueAsync(v));
         Later(t, "Text As String", o => o.Rows!.Text, (o, v) => o.Rows!.SetTextAsync(v));
@@ -219,9 +219,15 @@ static partial class FormsLibrary
         static void Of(VbaTypeBuilder<FormControl> t, string signature, Func<FormControl, VbaValue> get, Action<FormControl, VbaValue> let) => Shown(t, signature,
             o => o.Kind == VbaControlKind.ToggleButton ? throw FormErrors.Raise(FormErrors.NotReadable) : get(o), (o, v) =>
             {
-                if (o.Kind == VbaControlKind.ToggleButton)
-                    throw FormErrors.Raise(FormErrors.NotSettable);
-                let(o, v);
+                if (o.Kind != VbaControlKind.ToggleButton)
+                {
+                    let(o, v);
+                    return;
+                }
+                // What is no number, or no text, is refused before (measured).
+                if (!signature.EndsWith("String", StringComparison.Ordinal))
+                    o.Region.ToLong(v);
+                throw FormErrors.Raise(FormErrors.NotSettable);
             });
     }
 
@@ -268,6 +274,7 @@ static partial class FormsLibrary
         Tabbed(t);
         t.Get("Tabs As Tabs", o => new TabsObject(o));
         t.Get("SelectedItem As Tab", o => o.Tabs!.Front);
+        Pointed(t);
         t.Get("ClientLeft As Single", o => FormControl.Single(FormSizes.PointsOf(FormSizes.ClientOf(o).X)));
         t.Get("ClientTop As Single", o => FormControl.Single(FormSizes.PointsOf(FormSizes.ClientOf(o).Y)));
         t.Get("ClientWidth As Single", o => FormControl.Single(FormSizes.PointsOf(FormSizes.ClientOf(o).Width)));
@@ -289,6 +296,8 @@ static partial class FormsLibrary
         t.Event("Scroll(ByVal Index As Long, ByVal ActionX As fmScrollAction, ByVal ActionY As fmScrollAction, ByVal RequestDx As Single, ByVal RequestDy As Single, ByVal ActualDx As ReturnSingle, ByVal ActualDy As ReturnSingle)");
         t.Event("Zoom(ByVal Index As Long, Percent As Integer)");
         Indexed(t);
+        // "MultiPage1.Page2": its pages are found by their names.
+        t.Extensible();
         t.Inherits(Control);
     });
 
@@ -328,9 +337,9 @@ static partial class FormsLibrary
     static void Bordered(VbaTypeBuilder<FormControl> t)
     {
         Shown(t, "BorderColor As Long", o => o.BorderColor, (o, v) => o.BorderColor = FormControl.Color(v));
-        // A line and an effect exclude each other: setting one takes the other away (measured).
-        Fit(t, "BorderStyle As fmBorderStyle", o => o.BorderStyle, (o, v) => (o.BorderStyle, o.SpecialEffect) = (FormControl.UpTo(v, 1), v.bits != 0 ? 0 : o.SpecialEffect));
-        Fit(t, "SpecialEffect As fmSpecialEffect", o => o.SpecialEffect, (o, v) => (o.SpecialEffect, o.BorderStyle) = (FormControl.Among(v, 0, 1, 2, 3, 6), v.bits != 0 ? 0 : o.BorderStyle));
+        // A line and an effect exclude each other: setting one takes the other away (measured). The size stays as it is, also of one that sizes itself (measured).
+        Shown(t, "BorderStyle As fmBorderStyle", o => o.BorderStyle, (o, v) => o.SetBorder(FormControl.UpTo(v, 1), v.bits != 0 ? 0 : o.SpecialEffect));
+        Shown(t, "SpecialEffect As fmSpecialEffect", o => o.SpecialEffect, (o, v) => o.SetBorder(v.bits != 0 ? 0 : o.BorderStyle, FormControl.Among(v, 0, 1, 2, 3, 6)));
     }
 
     static void Captioned(VbaTypeBuilder<FormControl> t) => Fit(t, "Caption As String", o => o.Caption, (o, v) => o.Caption = v);
@@ -340,18 +349,21 @@ static partial class FormsLibrary
     static void Fonts(VbaTypeBuilder<FormControl> t)
     {
         t.Get("Font As Font", o => o.Font);
-        t.Let("Font As Font", (o, v) => o.TakeFont(v));
         t.Set("Font As Font", (o, v) => o.TakeFont(v));
+        // "Label1.Font = "Arial"" is no way to its name (measured).
+        t.Let("Font As Font", (_, _) => throw VbaErrors.Raise(VbaErrors.NoSuchMember));
         t.Property("FontName As String", o => o.Font.Name, (o, v) => o.ChangeFont(f => f.Name = v));
-        t.Property("FontSize As Currency", o => (decimal)o.Font.Size, (o, v) => o.ChangeFont(f => f.Size = v.Number >= 0 ? v.Number : throw FormErrors.Refused()));
+        t.Property("FontSize As Currency", o => Money(o.Font.Size), (o, v) => o.ChangeFont(f => f.Size = o.Region.ToDouble(v) is >= 0 and var size ? size : throw FormErrors.Refused()));
         t.Property("FontBold As Boolean", o => o.Font.IsBold, (o, v) => o.ChangeFont(f => f.IsBold = v));
         t.Property("FontItalic As Boolean", o => o.Font.IsItalic, (o, v) => o.ChangeFont(f => f.IsItalic = v));
         t.Property("FontUnderline As Boolean", o => o.Font.IsUnderlined, (o, v) => o.ChangeFont(f => f.IsUnderlined = v));
         t.Property("FontStrikethru As Boolean", o => o.Font.IsStruckThrough, (o, v) => o.ChangeFont(f => f.IsStruckThrough = v));
-        t.Property("FontWeight As Integer", o => VbaValue.Integer((short)o.Font.Weight), (o, v) => o.ChangeFont(f => f.Weight = FormControl.UpTo(v, short.MaxValue)));
+        t.Property("FontWeight As Integer", o => VbaValue.Integer((short)o.Font.Weight), (o, v) => o.ChangeFont(f => f.Weight = FormControl.UpTo(o.Region.ToInteger(v), short.MaxValue)));
         t.Hide("FontName, FontSize, FontBold, FontItalic, FontUnderline, FontStrikethru, FontWeight");
         Shown(t, "ForeColor As Long", o => o.ForeColor, (o, v) => o.ForeColor = FormControl.Color(v));
     }
+
+    static VbaValue Money(double size) => VbaValue.Currency((long)Math.Round(size * 10000));
 
     static void Common(VbaTypeBuilder<FormControl> t) => Later(t, "Enabled As Boolean", o => o.IsEnabled, (o, v) => o.SetEnabledAsync(v));
 
@@ -431,7 +443,7 @@ static partial class FormsLibrary
     static void Listed(VbaTypeBuilder<FormControl> t)
     {
         t.Property("BoundColumn As Variant", o => o.Rows!.BoundColumn, (o, v) => o.Rows!.BoundColumn = Number(o, v, 0));
-        t.Property("TextColumn As Variant", o => o.Rows!.TextColumn, (o, v) => o.Rows!.TextColumn = Number(o, v, -1));
+        t.Property("TextColumn As Variant", o => o.Rows!.TextColumn, (o, v) => o.Rows!.SetTextColumn(Number(o, v, -1)));
         Shown(t, "ColumnCount As Long", o => o.Rows!.ColumnCount, (o, v) => o.Rows!.ColumnCount = v >= -1 ? (int)v : throw FormErrors.Refused());
         Shown(t, "ColumnHeads As Boolean", o => o.Rows!.HasHeads, (o, v) => o.Rows!.SetHeads(v));
         Shown(t, "ColumnWidths As String", o => o.Rows!.ToldWidths, (o, v) => o.Rows!.Widths = FormRows.Parse(v, o.Region));
@@ -449,7 +461,7 @@ static partial class FormsLibrary
             else
                 await o.Rows!.FillAsync(v, false);
         });
-        t.Get("Column([pvargColumn], [pvargIndex])", (o, a) => a.Has(0) ? o.Rows!.Get(a.Has(1) ? a.Region.ToLong(a[1]) : o.Rows.Index, a.Region.ToLong(a[0]), a.Has(1)) : o.Rows!.All(true));
+        t.Get("Column([pvargColumn], [pvargIndex])", (o, a) => a.Has(0) ? o.Rows!.Get(a.Has(1) ? a.Region.ToLong(a[1]) : o.Rows.Index, a.Region.ToLong(a[0])) : o.Rows!.All(true));
         t.Let("Column([pvargColumn], [pvargIndex])", async (o, a, v) =>
         {
             if (a.Has(0))

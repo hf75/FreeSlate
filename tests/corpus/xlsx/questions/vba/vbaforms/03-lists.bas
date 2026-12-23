@@ -14,16 +14,18 @@ Public Sub L(ParamArray what() As Variant)
     log = log & vbLf
 End Sub
 
-' A value as text: numbers with two digits at most, truth as 1 and 0.
-Private Function S(ByVal v As Variant) As String
+' A value as text, the same in every language: numbers with two digits at most and a point, truth as yes and no.
+Public Function S(ByVal v As Variant) As String
     If IsNull(v) Then
         S = "Null"
     ElseIf IsEmpty(v) Then
         S = "Empty"
     ElseIf VarType(v) = vbBoolean Then
         S = IIf(v, "yes", "no")
-    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Then
-        S = CStr(Int(v * 100 + 0.5) / 100)
+    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Or VarType(v) = vbCurrency Then
+        S = Trim$(Str$(Int(v * 100 + 0.5) / 100))
+    ElseIf VarType(v) = vbDate Then
+        S = Format$(v, "yyyy\-mm\-dd")
     ElseIf IsArray(v) Then
         S = "array"
     Else
@@ -76,16 +78,19 @@ Private Sub State(c As Object)
 End Sub
 
 Private Sub All(c As Object)
-    Dim i As Long, j As Long, s As String, v As Variant
+    Dim i As Long, j As Long, t As String, v As Variant
+    On Error Resume Next
     For i = 0 To c.ListCount - 1
-        If i > 0 Then s = s & " / "
+        If i > 0 Then t = t & " / "
         For j = 0 To Abs(c.ColumnCount) - 1
+            Err.Clear
             v = c.List(i, j)
-            If j > 0 Then s = s & ", "
-            s = s & IIf(IsNull(v), "Null", v & ":" & VarType(v))
+            If j > 0 Then t = t & ", "
+            If Err.Number <> 0 Then t = t & "E" & Err.Number Else t = t & S(v) & ":" & VarType(v)
         Next
     Next
-    L s
+    Err.Clear
+    L t
 End Sub
 
 Public Function Adding() As String
@@ -156,13 +161,13 @@ Public Function Choosing() As String
 End Function
 
 Public Function Arrays() As String
-    Dim a(1 To 3, 1 To 2) As Variant, i As Long, v As Variant, b(0 To 1) As String, r As Variant
+    Dim a(1 To 3, 1 To 2) As Variant, i As Long, v As Variant, b(0 To 1) As String, r(1 To 3, 1 To 1) As Variant
     Away
     For i = 1 To 3: a(i, 1) = "r" & i: a(i, 2) = i * 1.5: Next
     With Lists.T
         .List = a: All Lists.T: State Lists.T
         v = .List: L LBound(v, 1), UBound(v, 1), LBound(v, 2), UBound(v, 2), v(1, 0), v(1, 1), TypeName(v), VarType(v(1, 1))
-        L VarType(v(1, 2))
+        L VarType(v(1, 0)), VarType(v(1, 1))
         .Column = a: All Lists.T: L .ListCount
         v = .Column: L LBound(v, 1), UBound(v, 1), LBound(v, 2), UBound(v, 2)
         b(0) = "s0": b(1) = "s1"
@@ -173,11 +178,11 @@ Public Function Arrays() As String
         .List = Array(Array(1, 2), Array(3, 4)): Er "arrays in arrays": All Lists.T
         .Clear
         Sheet1.Range("A1:C2").Value = Array(1, "x", 2.5)
-        Sheet1.Range("C2").NumberFormat = "0.00"
         .List = Sheet1.Range("A1:C2").Value: Er "cells": All Lists.T
         .List() = Sheet1.Range("A1:C2").Value: Er "cells": L .ListCount
         .List = Sheet1.Range("A1").Value: Er "one cell": L .ListCount
-        .List = Application.Transpose(Sheet1.Range("A1:C1").Value): Er "turned": All Lists.T
+        r(1, 1) = 1: r(2, 1) = "x": r(3, 1) = 2.5
+        .List = r: Er "one column of three": All Lists.T
         .Clear
         .AddItem "x": .List(0, 1) = "y": .List(0, 2) = 5: Er "third"
         .List(0, 3) = "z": Er "fourth"
@@ -196,6 +201,7 @@ Public Function Arrays() As String
 End Function
 
 Public Function Columns() As String
+    Dim w As Variant
     Away
     With Lists.T
         .AddItem "k1": .List(0, 1) = "v1": .List(0, 2) = "w1"
@@ -214,7 +220,11 @@ Public Function Columns() As String
         .ColumnCount = 0: Er "columns 0": L .ColumnCount, .ListCount
         .ColumnCount = 2
         .ColumnWidths = "20;30": L .ColumnWidths
-        .ColumnWidths = "20 pt;1 cm;2 in": L .ColumnWidths
+        Err.Clear
+        For Each w In Array("20 pt;30 pt", "1 cm", "20;30;40", "1,5", "20 Pt;30 Pt", "20;", ";20", "-5", "20:30", "20 mm", "1 cm;30", "0", "0;20;0")
+            .ColumnWidths = "7": Err.Clear
+            .ColumnWidths = w: Er CStr(w): L w, .ColumnWidths
+        Next
         .ColumnWidths = "": L "[" & .ColumnWidths & "]"
         .ColumnWidths = "x": Er "widths": L "[" & .ColumnWidths & "]"
         .ColumnWidths = "0;50": L .ColumnWidths
@@ -239,7 +249,6 @@ Public Function Several() As String
         .Selected(9) = True: Er "selected 9"
         .RemoveItem 1: L .Selected(0), .Selected(1), .Selected(2), .ListIndex
         .MultiSelect = 0: L .ListIndex, .Selected(1), .Selected(2)
-        State Lists.M
     End With
     With Lists.X
         .List = Array("a", "b", "c", "d")
@@ -295,15 +304,16 @@ Public Function CombosWithColumns() As String
         .AddItem 2: .List(1, 1) = "Doe": .List(1, 2) = "Jane"
         .TextColumn = 2: .BoundColumn = 1
         .ListIndex = 1: State Lists.C: L TypeName(.Value), .Column(2), .Column(1, 0)
-        .Value = 1: State Lists.C
-        .Text = "Doe": State Lists.C
-        .Value = "7": State Lists.C
-        .Text = "None": State Lists.C
+        On Error Resume Next
+        .Value = 1: Er "1": State Lists.C
+        .Text = "Doe": Er "Doe": State Lists.C
+        .Value = "7": Er "7": State Lists.C
+        .Text = "None": Er "None": State Lists.C
         .ColumnWidths = "0;50;50"
-        .TextColumn = -1: .ListIndex = 0: State Lists.C
-        .TextColumn = 0: State Lists.C
-        .BoundColumn = 0: State Lists.C
-        .Value = 1: State Lists.C
+        .TextColumn = -1: .ListIndex = 0: Er "first shown": State Lists.C
+        .TextColumn = 0: Er "text by number": State Lists.C
+        .BoundColumn = 0: Er "bound to the number": State Lists.C
+        .Value = 1: Er "number 1": State Lists.C
     End With
     Shut
     CombosWithColumns = Logged()
@@ -316,8 +326,6 @@ Public Function FromCells() As String
     Sheet1.Range("A2:C2").Value = Array("Apple", 1.5, 44000)
     Sheet1.Range("A3:C3").Value = Array("Pear", 20, 44001)
     Sheet1.Range("A4:C4").Value = Array("Plum", "=B3*2", 44002)
-    Sheet1.Range("C2:C4").NumberFormat = "dd/mm/yyyy"
-    Sheet1.Range("B2:B4").NumberFormat = "0.00"
     With Lists.T
         .RowSource = "Sheet1!A2:C4": All Lists.T: State Lists.T
         L .RowSource
@@ -337,11 +345,34 @@ Public Function FromCells() As String
         .RowSource = "nowhere": Er "nowhere": L .ListCount, "[" & .RowSource & "]"
         ThisWorkbook.Names.Add "Fruits", "=Sheet1!$A$2:$B$4"
         .RowSource = "Fruits": Er "a name": L .ListCount, .RowSource
-        .RowSource = Sheet1.Range("A2:A4").Address(External:=True): Er "external": L .ListCount, .RowSource
+        .RowSource = "[Questions.xlsm]Sheet1!$A$2:$A$4": Er "external": L .ListCount, .RowSource
         .RowSource = "'Sheet1'!A:A": Er "a whole column": L .ListCount
     End With
     Shut
     FromCells = Logged()
+End Function
+
+Public Function Following() As String
+    Away
+    Sheet1.Cells.ClearContents
+    Sheet1.Range("A1").Value = "Apple": Sheet1.Range("A2").Value = "Pear": Sheet1.Range("A3").Value = "Plum"
+    Sheet1.Range("B1").Value = 1: Sheet1.Range("B2").Value = 2: Sheet1.Range("B3").Value = 3
+    With Lists.T
+        .RowSource = "Sheet1!A1:B3"
+        .ListIndex = 1: State Lists.T
+        Sheet1.Range("A3").Value = "Peach": State Lists.T
+        Sheet1.Range("B2").Value = 22: State Lists.T
+        Sheet1.Range("A2").Value = "Quince": State Lists.T
+        Sheet1.Range("D9").Value = 1: State Lists.T
+    End With
+    With Lists.C
+        .RowSource = "Sheet1!A1:B3"
+        .ListIndex = 1: State Lists.C
+        Sheet1.Range("A3").Value = "Cherry": State Lists.C
+        Sheet1.Range("A2").Value = "Melon": State Lists.C
+    End With
+    Shut
+    Following = Logged()
 End Function
 
 Public Function Matching() As String

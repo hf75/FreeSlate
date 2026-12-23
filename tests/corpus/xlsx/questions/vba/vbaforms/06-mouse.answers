@@ -1,0 +1,291 @@
+# hash=4040035A077D0DBD excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== Clicks
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+T2 Enter
+> T2
+T2 MouseDown 1 0
+T2 MouseUp 1 0
+T2 Exit no 
+K1 Enter
+> K1
+K1 MouseDown 1 0
+K1 MouseUp 1 0
+K1 Change yes
+K1 Click yes
+K1 BeforeUpdate no yes
+K1 AfterUpdate yes
+> K1
+K1 MouseDown 1 0
+K1 MouseUp 1 0
+K1 Change no
+K1 Click no
+K1 BeforeUpdate no no
+K1 AfterUpdate no
+K1 Exit no no
+O1 Enter
+> O1
+O1 MouseDown 1 0
+O1 MouseUp 1 0
+O1 Change yes
+O1 Click yes
+O1 BeforeUpdate no yes
+O1 AfterUpdate yes
+O1 Exit no yes
+O2 Enter
+> O2
+O2 MouseDown 1 0
+O2 MouseUp 1 0
+O1 Change no
+O2 Change yes
+O2 Click yes
+O2 BeforeUpdate no yes
+O2 AfterUpdate yes
+> O2
+O2 MouseDown 1 0
+O2 MouseUp 1 0
+O2 Exit no yes
+G1 Enter
+> G1
+G1 MouseDown 1 0
+G1 MouseUp 1 0
+G1 Change yes
+G1 Click yes
+G1 BeforeUpdate no yes
+G1 AfterUpdate yes
+G1 Exit no yes
+B1 Enter
+> B1
+B1 MouseDown 1 0
+B1 MouseUp 1 0
+B1 Click
+B1 Exit no
+Bd Enter
+> Bd
+Bd MouseDown 1 0
+Bd MouseUp 1 0
+Bd Click
+> Lb
+Lb MouseDown 1 0
+Lb MouseUp 1 0
+Lb Click
+> I1
+I1 MouseDown 1 0
+I1 MouseUp 1 0
+I1 Click
+> the dialog
+UserForm MouseDown 1 0
+UserForm MouseUp 1 0
+UserForm Click
+UserForm QueryClose 0 1
+Bd Exit no
+UserForm Terminate
+== Doubles
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+> B1
+T1 Exit no 
+B1 Enter
+B1 MouseDown 1 0
+B1 MouseUp 1 0
+B1 Click
+B1 DblClick no
+B1 MouseUp 1 0
+> T1
+B1 Exit no
+T1 Enter
+T1 MouseDown 1 0
+T1 MouseUp 1 0
+T1 DblClick no
+T1 MouseUp 1 0
+> K1
+T1 Exit no 
+K1 Enter
+K1 MouseDown 1 0
+K1 MouseUp 1 0
+K1 Change yes
+K1 Click yes
+K1 BeforeUpdate no yes
+K1 AfterUpdate yes
+K1 DblClick no
+K1 MouseUp 1 0
+K1 Change no
+K1 Click no
+K1 BeforeUpdate no no
+K1 AfterUpdate no
+> Lb
+Lb MouseDown 1 0
+Lb MouseUp 1 0
+Lb Click
+Lb DblClick no
+Lb MouseUp 1 0
+> I1
+I1 MouseDown 1 0
+I1 MouseUp 1 0
+I1 Click
+I1 DblClick no
+I1 MouseUp 1 0
+> the dialog
+UserForm MouseDown 1 0
+UserForm MouseUp 1 0
+UserForm Click
+UserForm DblClick no
+UserForm MouseUp 1 0
+UserForm QueryClose 0 1
+K1 Exit no no
+UserForm Terminate
+== Bars
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+S1 Enter
+> S1
+S1 Change 1
+> S1
+S1 Change 2
+> S1
+S1 Change 3
+> S1
+S1 Change 2
+> pull
+2
+S1 Scroll
+S1 Scroll
+S1 Change 58
+58
+S1 BeforeUpdate no 58
+S1 AfterUpdate 58
+S1 Exit no 58
+N1 Enter
+> N1
+N1 Change 1
+N1 SpinUp
+> N1
+N1 Change 0
+N1 SpinDown
+UserForm QueryClose 0 1
+N1 BeforeUpdate no 0
+N1 AfterUpdate 0
+N1 Exit no 0
+UserForm Terminate
+== Lists
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+D1 Enter
+> D1
+D1 MouseDown 1 0
+D1 DropButtonClick
+D1 MouseUp 1 0
+D1 Exit no 
+D2 Enter
+D1 DropButtonClick
+> D2
+D2 MouseDown 1 0
+D2 DropButtonClick
+D2 MouseUp 1 0
+UserForm QueryClose 0 1
+D2 DropButtonClick
+D2 Exit no 
+UserForm Terminate
+== PagesAndTabs
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+T1 Exit no 
+Y1 Enter
+> Y1
+Y1 MouseDown 1 1 0
+Y1 Change 1
+Y1 MouseUp 1 1 0
+Y1 Click 1 1
+1
+> Y1
+Y1 MouseDown 1 1 0
+Y1 MouseUp 1 1 0
+Y1 Click 1 1
+1
+> Y1
+Y1 MouseDown 0 1 0
+Y1 Change 0
+Y1 MouseUp 0 1 0
+Y1 Click 0 0
+0
+> Y1
+Y1 MouseDown -1 1 0
+Y1 MouseUp -1 1 0
+0
+Y1
+UserForm QueryClose 0 1
+Y1 Exit no 0
+UserForm Terminate
+== ButtonsOfTheMouse
+UserForm Initialize
+T1 Enter
+P1 Layout 0
+UserForm Layout
+F1 Layout
+UserForm Activate
+---
+> right
+T1 Exit no 
+B1 Enter
+B1 MouseDown 2 0
+B1 MouseUp 2 0
+> middle
+B1 MouseDown 4 0
+B1 MouseUp 4 0
+> with Shift
+B1 MouseDown 1 1
+B1 MouseUp 1 1
+B1 Click
+> with Ctrl
+B1 Exit no
+T1 Enter
+T1 MouseDown 1 2
+T1 MouseUp 1 2
+T1 Exit no 
+T2 Enter
+> right on text
+T2 MouseDown 2 0
+T2 MouseDown 2 0
+T2 MouseUp 2 0
+> let go outside
+T2 Exit no 
+B1 Enter
+B1 MouseDown 1 0
+B1 MouseUp 1 0
+> back inside
+B1 MouseDown 1 0
+B1 MouseUp 1 0
+B1 Click
+UserForm QueryClose 0 1
+B1 Exit no
+UserForm Terminate

@@ -25,6 +25,12 @@ sealed class FormText(FormControl owner)
     /// <summary>Where the caret would like to stand while it goes up and down; -1 for where it is.</summary>
     internal int WishedX = -1;
 
+    /// <summary>Whether the caret, standing where a broken line ends and the next begins, belongs to the end of the line above (measured: End goes there, and Home back).</summary>
+    bool isLineEnd;
+
+    /// <summary>The text when the control was last updated, which Esc brings back (measured).</summary>
+    internal string Kept = "";
+
     string text = "";
     readonly List<(string Text, int Anchor, int Caret)> before = [], undone = [];
     bool isTyping;
@@ -41,7 +47,7 @@ sealed class FormText(FormControl owner)
         (AutoWordSelect, HidesSelection, HasSelectionMargin, IsIntegral) = (from.Yes("AutoWordSelect", true), from.Yes("HideSelection", true), from.Yes("SelectionMargin", true), from.Yes("IntegralHeight", true));
         (MaxLength, ScrollBars, PasswordSign) = (from.Number("MaxLength"), from.Number("ScrollBars"), from.Text("PasswordChar"));
         (DropButtonStyle, ShowDropButtonWhen) = (from.Number("DropButtonStyle", 1), from.Number("ShowDropButtonWhen", owner.Kind == VbaControlKind.ComboBox ? 2 : 0));
-        text = from.Text("Text");
+        text = Kept = from.Text("Text");
     }
 
     // ---------------------------------------------------------------- how programs count
@@ -90,6 +96,7 @@ sealed class FormText(FormControl owner)
     internal void Take(string value, int anchor, int caret)
     {
         text = value;
+        isLineEnd = false;
         (Anchor, Caret, WishedX) = (Math.Clamp(anchor, 0, text.Length), Math.Clamp(caret, 0, text.Length), -1);
         lines = null;
         owner.Fitted();
@@ -167,9 +174,10 @@ sealed class FormText(FormControl owner)
     // ---------------------------------------------------------------- the caret
 
     /// <summary>Puts the caret at a place, and with it the end of the selection or both ends.</summary>
-    internal void Go(int to, bool extends, bool keepsWish = false)
+    internal void Go(int to, bool extends, bool keepsWish = false, bool isLineEnd = false)
     {
         isTyping = false;
+        this.isLineEnd = isLineEnd;
         Caret = Math.Clamp(to, 0, text.Length);
         if (!extends)
             Anchor = Caret;
@@ -179,8 +187,34 @@ sealed class FormText(FormControl owner)
         owner.Show();
     }
 
+    /// <summary>The line the caret stands in.</summary>
+    internal int CaretLine => LineOf(Caret) is var line && isLineEnd && line > 0 && Lines[line].Start == Caret && Lines[line - 1].End == Caret ? line - 1 : line;
+
+    /// <summary>How far the caret stands from the beginning of its line.</summary>
+    internal int CaretX => XIn(CaretLine, Caret);
+
+    /// <summary>The caret goes up or down by lines and stays, as far as the lines are long enough, as far to the right as it was at first.</summary>
+    internal void GoLines(int step, bool extends)
+    {
+        var line = CaretLine;
+        var wish = WishedX < 0 ? CaretX : WishedX;
+        var to = Math.Clamp(line + step, 0, Lines.Count - 1);
+        if (to != line)
+        {
+            var index = IndexAt(to, wish);
+            Go(index, extends, true, index > Lines[to].Start && index == Lines[to].End);
+        }
+        else if (!extends)
+            Go(Caret, false, true, isLineEnd);
+        WishedX = wish;
+    }
+
+    /// <summary>How many lines are seen at once.</summary>
+    internal int LinesSeen => Math.Max(1, FormSizes.TextOf(owner).Height / FormFont.Of(owner).Height);
+
     internal void Select(int start, int end)
     {
+        isLineEnd = false;
         (Anchor, Caret, WishedX, isTyping) = (Math.Clamp(start, 0, text.Length), Math.Clamp(end, 0, text.Length), -1, false);
         Reveal();
         owner.Show();
@@ -197,7 +231,7 @@ sealed class FormText(FormControl owner)
     internal void GoToLine(int line) => Go(line >= 0 && line < Lines.Count ? Lines[line].Start : throw FormErrors.Refused(), false);
 
     /// <summary>CurX: the caret goes to the place in its line that is so many hundredths of a millimeter from the left.</summary>
-    internal void GoToX(int measure) => Go(IndexAt(LineOf(Caret), FormSizes.PixelsOf(Math.Max(0, measure))), false);
+    internal void GoToX(int measure) => Go(IndexAt(CaretLine, FormSizes.PixelsOf(Math.Max(0, measure))), false);
 
     /// <summary>The place a step of a word leads to: before the word, or before the next one.</summary>
     internal int Word(int from, bool forward)
@@ -237,7 +271,7 @@ sealed class FormText(FormControl owner)
     // ---------------------------------------------------------------- lines
 
     List<FormLine>? lines;
-    (int Width, string Font, double Size, int Weight, bool Wraps, int Zoom) broken;
+    (int Width, string Font, double Size, int Weight, bool Wraps) broken;
 
     /// <summary>The lines the text is shown in: broken at their ends, and where a line has no room for a word.</summary>
     internal IReadOnlyList<FormLine> Lines
@@ -245,7 +279,7 @@ sealed class FormText(FormControl owner)
         get
         {
             var room = IsMultiLine && owner.WordWrap ? FormSizes.TextOf(owner).Width : int.MaxValue;
-            var key = (room, owner.Font.Name, owner.Font.Size, owner.Font.Weight, IsMultiLine, FormSizes.ZoomOf(owner));
+            var key = (room, owner.Font.Name, owner.Font.Size, owner.Font.Weight, IsMultiLine);
             if (lines == null || key != broken)
                 (lines, broken) = (IsMultiLine ? FormFont.Of(owner).Break(text, room) : [new FormLine(0, text.Length)], key);
             return lines;
@@ -265,10 +299,23 @@ sealed class FormText(FormControl owner)
     /// <summary>What is shown of a piece of the text: signs in place of the letters where there is one for a password.</summary>
     internal string Shown(int start, int length) => PasswordSign.Length > 0 ? new string(PasswordSign[0], Math.Min(length, text.Length - start)) : text.Substring(start, length);
 
-    internal int XOf(int index)
+    internal int XOf(int index) => XIn(LineOf(index), index);
+
+    /// <summary>How far a place in the text is from the beginning of a line it is in.</summary>
+    internal int XIn(int number, int index) => Lines[number] is var line ? FormFont.Of(owner).Width(Shown(line.Start, Math.Clamp(index - line.Start, 0, line.Length))) : 0;
+
+    int WidthOf(int number) => Lines[number] is var line ? FormFont.Of(owner).Width(Shown(line.Start, line.Length)) : 0;
+
+    /// <summary>The width of the longest line.</summary>
+    internal int Widest => Enumerable.Range(0, Lines.Count).Max(WidthOf);
+
+    /// <summary>How far a line begins from the left of the room for the text: 0 but for one that stands in the middle or at the right (TextAlign).</summary>
+    internal int Offset(int line)
     {
-        var line = Lines[LineOf(index)];
-        return FormFont.Of(owner).Width(Shown(line.Start, Math.Clamp(index - line.Start, 0, line.Length)));
+        if (owner.TextAlign == 1)
+            return 0;
+        var spare = Math.Max(0, FormSizes.TextOf(owner).Width - WidthOf(line));
+        return owner.TextAlign == 2 ? spare / 2 : spare;
     }
 
     /// <summary>The place in a line that is nearest to a distance from its beginning.</summary>
@@ -296,8 +343,8 @@ sealed class FormText(FormControl owner)
         var font = FormFont.Of(owner);
         if (IsMultiLine)
         {
-            var rows = Math.Max(1, area.Height / font.Height);
-            var line = LineOf(Caret);
+            var rows = LinesSeen;
+            var line = CaretLine;
             FirstLine = Math.Clamp(Math.Clamp(FirstLine, line - rows + 1, line), 0, Math.Max(0, Lines.Count - 1));
             if (owner.WordWrap)
             {
@@ -305,7 +352,7 @@ sealed class FormText(FormControl owner)
                 return;
             }
         }
-        var x = XOf(Caret);
+        var x = CaretX;
         if (font.Width(Shown(0, IsMultiLine ? 0 : text.Length)) < area.Width && !IsMultiLine)
             ScrollX = 0;
         else if (x < ScrollX)

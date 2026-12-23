@@ -27,6 +27,23 @@ sealed class MacroWorkbook
         public void Print(string text, bool endsLine) => Printed.Add(text);
 
         public string? GetEnvironment(string name) => name.ToUpperInvariant() is "TEMP" or "TMP" ? Folder : null;
+
+        /// <summary>The dialogs programs show, and what presses keys and the mouse on them.</summary>
+        public DialogHands Hands { get; } = new();
+
+        public void ShowForm(FormWindow window) => Hands.Show(window);
+
+        public ValueTask<VbaValue> CallDeclared(VbaDeclaration declaration, VbaArguments arguments) => new(Hands.Call(declaration.Name, arguments));
+
+        string clipboard = "";
+
+        public ValueTask<string?> ReadClipboard() => new(clipboard);
+
+        public ValueTask WriteClipboard(string text)
+        {
+            clipboard = text;
+            return default;
+        }
     }
 
     public MacroWorkbook(IEnumerable<(string Name, string Source)> modules, DateTime now)
@@ -57,6 +74,10 @@ sealed class MacroWorkbook
         Application.Machine(Book)!.StepLimit = 50_000_000;
         Application.ActiveWorkbook = Book;
         var run = Application.RunAsync(function);
-        return run.IsCompleted ? run.GetAwaiter().GetResult().ToText() : throw new InvalidOperationException("The host answers at once.");
+        if (run.IsCompleted)
+            return run.GetAwaiter().GetResult().ToText();
+        // Under load a long run lets others work in between; one that waits for the user never ends.
+        var task = run.AsTask();
+        return task.Wait(TimeSpan.FromSeconds(20)) ? task.Result.ToText() : throw new InvalidOperationException("The host answers at once.");
     }
 }

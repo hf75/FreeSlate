@@ -7,21 +7,76 @@ sealed class FormTab(FormTabs strip) : VbaObject
     {
         t.Property("Caption As String", o => o.Caption, (o, v) => o.Set(() => o.Caption = v));
         t.Property("ControlTipText As String", o => o.Tip, (o, v) => o.Tip = v);
-        t.Property("Enabled As Boolean", o => o.IsEnabled, (o, v) => o.Set(() => o.IsEnabled = v));
+        t.Property("Enabled As Boolean", o => o.IsUsable, (o, v) => o.Set(() => o.IsUsable = v));
         t.Property("Index As Long", o => o.strip.Items.IndexOf(o), (o, v) => o.strip.Move(o, v));
         t.Property("Name As String", o => o.Name, (o, v) => o.Name = v);
         t.Property("Tag As String", o => o.Tag, (o, v) => o.Tag = v);
-        t.Property("Visible As Boolean", o => o.IsVisible, (o, v) => o.Set(() => o.IsVisible = v));
+        t.Property("Visible As Boolean", o => o.IsShown, (o, v) => o.Set(() => o.IsShown = v));
         t.Property("Accelerator As String", o => o.Accelerator, (o, v) => o.Set(() => o.Accelerator = FormControl.Letter(v)));
         t.Default("Caption");
     });
 
     internal readonly FormTabs strip = strip;
-    internal string Name = "", Caption = "", Tip = "", Tag = "", Accelerator = "";
-    internal bool IsVisible = true, IsEnabled = true;
+    string name = "", caption = "", tip = "", tag = "", accelerator = "";
+    bool isVisible = true, isEnabled = true;
+    FormControl? page;
 
-    /// <summary>The page of the tab; null for a tab strip.</summary>
-    internal FormControl? Page;
+    /// <summary>The page of the tab, which then has its name, its text and the rest; null for a tab strip.</summary>
+    internal FormControl? Page
+    {
+        get => page;
+        set
+        {
+            if (value != null)
+            {
+                (value.Name, value.Caption, value.Tip, value.Tag, value.Accelerator) = (Name, Caption, Tip, Tag, Accelerator);
+                (value.IsVisible, value.IsEnabled) = (IsShown, IsUsable);
+            }
+            page = value;
+        }
+    }
+
+    internal string Name
+    {
+        get => page?.Name ?? name;
+        set => name = page != null ? page.Name = value : value;
+    }
+
+    internal string Caption
+    {
+        get => page?.Caption ?? caption;
+        set => caption = page != null ? page.Caption = value : value;
+    }
+
+    internal string Tip
+    {
+        get => page?.Tip ?? tip;
+        set => tip = page != null ? page.Tip = value : value;
+    }
+
+    internal string Tag
+    {
+        get => page?.Tag ?? tag;
+        set => tag = page != null ? page.Tag = value : value;
+    }
+
+    internal string Accelerator
+    {
+        get => page?.Accelerator ?? accelerator;
+        set => accelerator = page != null ? page.Accelerator = value : value;
+    }
+
+    internal bool IsShown
+    {
+        get => page?.IsVisible ?? isVisible;
+        set => isVisible = page != null ? page.IsVisible = value : value;
+    }
+
+    internal bool IsUsable
+    {
+        get => page?.IsEnabled ?? isEnabled;
+        set => isEnabled = page != null ? page.IsEnabled = value : value;
+    }
 
     public override VbaType Type => Described;
 
@@ -65,7 +120,7 @@ sealed class FormTabs(FormControl owner)
         {
             Items.Add(new FormTab(this)
             {
-                Name = tab.Name, Caption = tab.Caption, Tip = tab.ControlTipText, Tag = tab.Tag, Accelerator = tab.Accelerator, IsVisible = tab.Visible, IsEnabled = tab.Enabled,
+                Name = tab.Name, Caption = tab.Caption, Tip = tab.ControlTipText, Tag = tab.Tag, Accelerator = tab.Accelerator, IsShown = tab.Visible, IsUsable = tab.Enabled,
             });
         }
         Front = from.Number("Value", -1) is var front && front >= 0 && front < Items.Count ? Items[front] : null;
@@ -92,7 +147,7 @@ sealed class FormTabs(FormControl owner)
         for (var i = 1; i < Items.Count; i++)
         {
             var tab = Items[((Index + step * i) % Items.Count + Items.Count) % Items.Count];
-            if (tab is { IsVisible: true, IsEnabled: true })
+            if (tab is { IsShown: true, IsUsable: true })
                 return tab;
         }
         return null;

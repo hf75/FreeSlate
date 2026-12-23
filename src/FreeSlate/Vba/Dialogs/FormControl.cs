@@ -53,7 +53,8 @@ sealed partial class FormControl : VbaObject
     {
         (Site, Kind) = (site, kind);
         Type = type ?? FormsLibrary.TypeOf(kind);
-        Font = new VbaFont { Name = "Tahoma" };
+        // Measured: TypeName tells the font of a dialog and a frame as "Font", that of others as "IFont".
+        Font = new VbaFont { Name = "Tahoma", Told = kind is VbaControlKind.Form or VbaControlKind.Frame ? null : "IFont" };
         Listen(Font);
         switch (kind)
         {
@@ -101,6 +102,8 @@ sealed partial class FormControl : VbaObject
     internal FormTab? Tab { get; set; }
 
     public override VbaType Type { get; }
+
+    internal override VbaObject? Inside(string name) => Tabs != null ? Controls.Find(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) : View != null ? Find(name) : null;
 
     public override string TypeName => Kind == VbaControlKind.Form ? "UserForm" : Type.Name;
 
@@ -152,6 +155,15 @@ sealed partial class FormControl : VbaObject
 
     /// <summary>Place and size in hundredths of a millimeter.</summary>
     internal int X, Y, Width, Height;
+
+    /// <summary>
+    /// The size a list box of whole rows and a control that sizes itself go by. A program may give them another, which they tell and, once the dialog is shown, have
+    /// (measured: before that a change of the font goes back to the size they had).
+    /// </summary>
+    internal int OwnWidth, OwnHeight;
+
+    /// <summary>Whether a list box took a height of whole rows: from then on it goes by that one, not by those a program sets before the dialog is shown (measured).</summary>
+    internal bool IsFitted;
 
     /// <summary>Place and size before the last change of its place.</summary>
     internal (int X, int Y, int Width, int Height) Before;
@@ -248,7 +260,7 @@ sealed partial class FormControl : VbaObject
         Before = (X, Y, Width, Height);
         (X, Y, Width, Height) = (x, y, width, height);
         if (isResized)
-            Fitted();
+            Resized();
         if (Kind == VbaControlKind.Form)
         {
             Dialog!.Placed(isResized);
@@ -258,6 +270,21 @@ sealed partial class FormControl : VbaObject
         }
         Show();
     }
+
+    /// <summary>
+    /// It has another size: a list box of whole rows takes the height of those that fit in as soon as the dialog is shown. One that sizes itself stays as it was told until its
+    /// text changes (measured).
+    /// </summary>
+    void Resized()
+    {
+        if (Rows != null && Edit == null ? !IsFitted || Dialog is not { IsVisible: false } : !AutoSize)
+            (OwnWidth, OwnHeight) = (Width, Height);
+        if (Rows is { IsIntegral: true } && Edit == null && Dialog is not { IsVisible: false })
+            FormSizes.Fit(this);
+    }
+
+    /// <summary>The dialog of a list box is shown: from now on it is as large as it was told.</summary>
+    internal void Seen() => Resized();
 
     /// <summary>Something of it changed that is seen.</summary>
     internal void Show()

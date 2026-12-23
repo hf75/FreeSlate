@@ -29,15 +29,6 @@ sealed partial class FormControl
         FontChanged("");
     }
 
-    /// <summary>"Label1.Font = …": another font, or the name of one.</summary>
-    internal void TakeFont(VbaValue value)
-    {
-        if (value.As<VbaFont>() is { } font)
-            SetFont(font);
-        else
-            ChangeFont(f => f.Name = Region.ToText(value));
-    }
-
     /// <summary>The control that holds it: the dialog's object, a frame, a page; the multipage of a page.</summary>
     internal VbaObject? ParentObject => Holder is { Kind: VbaControlKind.Form } ? (Holder.Dialog?.Instance as VbaObject ?? Holder) : Holder ?? Site.Outside;
 
@@ -57,8 +48,6 @@ sealed partial class FormControl
         if (Dialog is { } dialog && dialog.Root.All.Any(c => c != this && c.Kind != VbaControlKind.Page && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) && name.Length > 0)
             throw FormErrors.Raise(FormErrors.BadArgument);
         Name = name;
-        if (Tab != null)
-            Tab.Name = name;
     }
 
     /// <summary>The button the Enter key means: there is one, the last that was told so.</summary>
@@ -89,8 +78,6 @@ sealed partial class FormControl
         if (value == IsVisible)
             return;
         IsVisible = value;
-        if (Tab != null)
-            Tab.IsVisible = value;
         Show();
         if (!value && Dialog is { } dialog)
             await dialog.LoseAsync(this);
@@ -101,8 +88,6 @@ sealed partial class FormControl
         if (value == IsEnabled)
             return;
         IsEnabled = value;
-        if (Tab != null)
-            Tab.IsEnabled = value;
         Show();
         if (!value && Kind != VbaControlKind.Form && Dialog is { } dialog)
             await dialog.LoseAsync(this);
@@ -148,12 +133,12 @@ sealed partial class FormControl
             VbaControlKind.TabStrip or VbaControlKind.MultiPage => (144, 108),
             _ => (72.0, 18.0),
         };
-        (control.Width, control.Height) = (Measure(width), Measure(height));
+        (control.Width, control.Height) = (control.OwnWidth, control.OwnHeight) = (Measure(width), Measure(height));
         if (control.Edit != null || control.Rows != null || kind is VbaControlKind.CheckBox or VbaControlKind.OptionButton)
             (control.SpecialEffect, control.BackColor, control.ForeColor) = kind is VbaControlKind.CheckBox or VbaControlKind.OptionButton ? (2, ButtonFace, ButtonText) : (2, WindowColor, WindowText);
         if (kind is VbaControlKind.CommandButton or VbaControlKind.ToggleButton)
             control.TextAlign = 2;
-        control.WordWrap = kind is VbaControlKind.Label or VbaControlKind.TextBox or VbaControlKind.RefEdit or VbaControlKind.CheckBox or VbaControlKind.OptionButton;
+        control.WordWrap = kind is VbaControlKind.Label or VbaControlKind.TextBox or VbaControlKind.RefEdit or VbaControlKind.CheckBox or VbaControlKind.OptionButton or VbaControlKind.ToggleButton;
         if (kind == VbaControlKind.Image)
             control.BorderStyle = 1;
         if (kind is VbaControlKind.ScrollBar or VbaControlKind.SpinButton)
@@ -161,7 +146,7 @@ sealed partial class FormControl
         if (kind == VbaControlKind.Frame)
             (control.SpecialEffect, control.BorderColor) = (3, ButtonText);
         if (kind == VbaControlKind.ComboBox)
-            control.Edit!.ShowDropButtonWhen = 2;
+            (control.Edit!.ShowDropButtonWhen, control.Rows!.MatchEntry) = (2, 1);
         if (holder.Dialog is { } dialog)
             control.Number = dialog.NextNumber();
         if (control.Tabs is { } tabs)

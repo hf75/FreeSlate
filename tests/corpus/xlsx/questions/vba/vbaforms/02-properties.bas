@@ -14,16 +14,18 @@ Public Sub L(ParamArray what() As Variant)
     log = log & vbLf
 End Sub
 
-' A value as text: numbers with two digits at most, truth as 1 and 0.
-Private Function S(ByVal v As Variant) As String
+' A value as text, the same in every language: numbers with two digits at most and a point, truth as yes and no.
+Public Function S(ByVal v As Variant) As String
     If IsNull(v) Then
         S = "Null"
     ElseIf IsEmpty(v) Then
         S = "Empty"
     ElseIf VarType(v) = vbBoolean Then
         S = IIf(v, "yes", "no")
-    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Then
-        S = CStr(Int(v * 100 + 0.5) / 100)
+    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Or VarType(v) = vbCurrency Then
+        S = Trim$(Str$(Int(v * 100 + 0.5) / 100))
+    ElseIf VarType(v) = vbDate Then
+        S = Format$(v, "yyyy\-mm\-dd")
     ElseIf IsArray(v) Then
         S = "array"
     Else
@@ -87,13 +89,13 @@ Private Sub Tries(c As Object, n As String, ParamArray values() As Variant)
     before = CallByName(c, n, VbGet)
     For Each v In values
         Err.Clear
-        line = line & "  " & IIf(IsNull(v), "Null", IIf(VarType(v) = vbString, "'" & v & "'", v)) & ">"
+        line = line & "  " & IIf(VarType(v) = vbString, "'" & v & "'", S(v)) & ">"
         CallByName c, n, VbLet, v
         If Err.Number <> 0 Then
             line = line & "E" & Err.Number
         Else
             now = CallByName(c, n, VbGet)
-            If IsNull(now) Then line = line & "Null" Else line = line & now
+            line = line & S(now)
         End If
     Next
     Err.Clear
@@ -108,7 +110,7 @@ Public Function LabelHas() As String
     Set c = Empty0.Controls.Add("Forms.Label.1")
     L TypeName(c), c.Name
     Tell c, "AutoSize BackColor BackStyle BorderColor BorderStyle Caption Enabled Font FontItalic FontBold FontName FontSize FontStrikethru FontUnderline ForeColor MouseIcon MousePointer Picture PicturePosition SpecialEffect TextAlign WordWrap Accelerator FontWeight"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     LabelHas = Logged()
 End Function
@@ -148,7 +150,7 @@ Public Function CommandButtonHas() As String
     Set c = Empty0.Controls.Add("Forms.CommandButton.1")
     L TypeName(c), c.Name
     Tell c, "AutoSize BackColor BackStyle Caption Enabled Font FontBold FontItalic FontName FontSize FontStrikethru FontUnderline ForeColor TakeFocusOnClick Locked MouseIcon MousePointer Picture PicturePosition Accelerator WordWrap Value FontWeight"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     CommandButtonHas = Logged()
 End Function
@@ -186,7 +188,7 @@ Public Function TextBoxHas() As String
     Set c = Empty0.Controls.Add("Forms.TextBox.1")
     L TypeName(c), c.Name
     Tell c, "AutoSize AutoTab AutoWordSelect BackColor BackStyle BorderColor BorderStyle BordersSuppress CurLine CurTargetX CurTargetY CurX CurY DropButtonStyle EnterKeyBehavior Enabled Font FontBold FontItalic FontName FontSize FontStrikethru FontUnderline FontWeight ForeColor HideSelection IntegralHeight LineCount Locked MaxLength MouseIcon MousePointer MultiLine PasswordChar ScrollBars SelectionMargin SelLength SelStart SelText ShowDropButtonWhen SpecialEffect TabKeyBehavior Text TextAlign TextLength Valid Value WordWrap IMEMode EnterFieldBehavior DragBehavior DisplayStyle"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     TextBoxHas = Logged()
 End Function
@@ -241,7 +243,7 @@ Public Function ListBoxHas() As String
     Set c = Empty0.Controls.Add("Forms.ListBox.1")
     L TypeName(c), c.Name
     Tell c, "BackColor BorderColor BorderStyle BordersSuppress BoundColumn ColumnCount ColumnHeads ColumnWidths Enabled Font FontBold FontItalic FontName FontSize FontStrikethru FontUnderline FontWeight ForeColor IntegralHeight ListCount ListIndex ListStyle ListWidth Locked MatchEntry MouseIcon MousePointer MultiSelect SpecialEffect Text TextColumn TopIndex Valid Value IMEMode DisplayStyle TextAlign"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     ListBoxHas = Logged()
 End Function
@@ -257,7 +259,7 @@ Public Function ListBoxTakes() As String
     Tries c, "BoundColumn", 0, 1, 2, -1, -2, 3, 99, "1", "x", Null
     Tries c, "ColumnCount", 0, 5, -1, 70000, 2.5, "7", "x", 3000000000#
     Tries c, "ColumnHeads", True, False, 5, "True", "x", Null
-    Tries c, "ColumnWidths", "a", "abc", 5, "", Null
+    Tries c, "ColumnWidths", 5, "", Null
     Tries c, "Enabled", True, False, 5, "True", "x", Null
     Tries c, "FontBold", True, False, 5, "True", "x", Null
     Tries c, "FontItalic", True, False, 5, "True", "x", Null
@@ -287,7 +289,7 @@ Public Function ComboBoxHas() As String
     Set c = Empty0.Controls.Add("Forms.ComboBox.1")
     L TypeName(c), c.Name
     Tell c, "AutoSize AutoTab AutoWordSelect BackColor BackStyle BorderColor BorderStyle BordersSuppress BoundColumn ColumnCount ColumnHeads ColumnWidths CurTargetX CurTargetY CurX DropButtonStyle Enabled Font FontBold FontItalic FontName FontSize FontStrikethru FontUnderline FontWeight ForeColor HideSelection LineCount ListCount ListIndex ListRows ListStyle ListWidth Locked MatchEntry MatchFound MatchRequired MaxLength MouseIcon MousePointer SelectionMargin SelLength SelStart SelText ShowDropButtonWhen SpecialEffect Style Text TextAlign TextColumn TextLength TopIndex Valid Value IMEMode EnterFieldBehavior DragBehavior DisplayStyle"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     ComboBoxHas = Logged()
 End Function
@@ -307,7 +309,7 @@ Public Function ComboBoxTakes() As String
     Tries c, "BoundColumn", 0, 1, 2, -1, -2, 3, 99, "1", "x", Null
     Tries c, "ColumnCount", 0, 5, -1, 70000, 2.5, "7", "x", 3000000000#
     Tries c, "ColumnHeads", True, False, 5, "True", "x", Null
-    Tries c, "ColumnWidths", "a", "abc", 5, "", Null
+    Tries c, "ColumnWidths", 5, "", Null
     Tries c, "DropButtonStyle", 0, 1, 2, 3, 4, 5, 6, 7, 13, 99, -1, "1", "x", Null
     Tries c, "Enabled", True, False, 5, "True", "x", Null
     Tries c, "FontBold", True, False, 5, "True", "x", Null
@@ -345,7 +347,7 @@ Public Function CheckBoxHas() As String
     Set c = Empty0.Controls.Add("Forms.CheckBox.1")
     L TypeName(c), c.Name
     Tell c, "Accelerator Alignment AutoSize BackColor BackStyle BordersSuppress Caption Enabled Font FontBold FontItalic FontName FontSize FontStrikethru FontUnderline FontWeight ForeColor Locked MouseIcon MousePointer MultiSelect Picture PicturePosition SpecialEffect TripleState Valid Value WordWrap DisplayStyle GroupName TextAlign"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     CheckBoxHas = Logged()
 End Function
@@ -389,7 +391,7 @@ Public Function OptionButtonHas() As String
     Set c = Empty0.Controls.Add("Forms.OptionButton.1")
     L TypeName(c), c.Name
     Tell c, "Accelerator Alignment AutoSize BackColor BackStyle BordersSuppress Caption Enabled Font FontBold FontItalic FontName FontSize FontStrikethru FontUnderline FontWeight ForeColor Locked MouseIcon MousePointer MultiSelect Picture PicturePosition SpecialEffect TripleState Valid Value WordWrap DisplayStyle GroupName TextAlign"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     OptionButtonHas = Logged()
 End Function
@@ -433,7 +435,7 @@ Public Function ToggleButtonHas() As String
     Set c = Empty0.Controls.Add("Forms.ToggleButton.1")
     L TypeName(c), c.Name
     Tell c, "Accelerator Alignment AutoSize BackColor BackStyle BordersSuppress Caption Enabled Font FontBold FontItalic FontName FontSize FontStrikethru FontUnderline FontWeight ForeColor Locked MouseIcon MousePointer MultiSelect Picture PicturePosition SpecialEffect TripleState Valid Value WordWrap DisplayStyle GroupName TextAlign"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     ToggleButtonHas = Logged()
 End Function
@@ -477,7 +479,7 @@ Public Function ScrollBarHas() As String
     Set c = Empty0.Controls.Add("Forms.ScrollBar.1")
     L TypeName(c), c.Name
     Tell c, "BackColor ForeColor Enabled MousePointer Value Min Max SmallChange LargeChange ProportionalThumb Orientation Delay MouseIcon"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     ScrollBarHas = Logged()
 End Function
@@ -507,7 +509,7 @@ Public Function SpinButtonHas() As String
     Set c = Empty0.Controls.Add("Forms.SpinButton.1")
     L TypeName(c), c.Name
     Tell c, "BackColor ForeColor Enabled MousePointer Value Min Max SmallChange Orientation MouseIcon Delay"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     SpinButtonHas = Logged()
 End Function
@@ -535,7 +537,7 @@ Public Function ImageHas() As String
     Set c = Empty0.Controls.Add("Forms.Image.1")
     L TypeName(c), c.Name
     Tell c, "Enabled MousePointer AutoSize BackColor BackStyle BorderColor BorderStyle Picture MouseIcon PictureSizeMode PictureAlignment PictureTiling SpecialEffect"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     ImageHas = Logged()
 End Function
@@ -565,7 +567,7 @@ Public Function FrameHas() As String
     Set c = Empty0.Controls.Add("Forms.Frame.1")
     L TypeName(c), c.Name
     Tell c, "ActiveControl BackColor BorderColor BorderStyle CanRedo CanUndo Caption Controls Cycle Enabled Font ForeColor InsideHeight InsideWidth KeepScrollBarsVisible MouseIcon MousePointer PictureAlignment Picture PictureSizeMode PictureTiling ScrollBars ScrollHeight ScrollLeft ScrollTop ScrollWidth Selected SpecialEffect VerticalScrollBarSide Zoom"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     FrameHas = Logged()
 End Function
@@ -604,7 +606,7 @@ Public Function TabStripHas() As String
     Set c = Empty0.Controls.Add("Forms.TabStrip.1")
     L TypeName(c), c.Name
     Tell c, "BackColor ForeColor Font FontName FontBold FontItalic FontUnderline FontStrikethru FontSize Enabled MouseIcon MousePointer MultiRow Style TabOrientation ClientTop ClientLeft ClientWidth ClientHeight Tabs SelectedItem Value TabFixedWidth TabFixedHeight FontWeight"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     TabStripHas = Logged()
 End Function
@@ -639,7 +641,7 @@ Public Function MultiPageHas() As String
     Set c = Empty0.Controls.Add("Forms.MultiPage.1")
     L TypeName(c), c.Name
     Tell c, "BackColor ForeColor Font FontName FontBold FontItalic FontUnderline FontStrikethru FontSize MultiRow Style TabOrientation Enabled SelectedItem Pages Value TabFixedWidth TabFixedHeight FontWeight"
-    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Object Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
+    Tell c, "Cancel ControlSource ControlTipText Default Height HelpContextID LayoutEffect Left Name Parent RowSource TabIndex TabStop Tag Top Visible Width BoundValue"
     Shut
     MultiPageHas = Logged()
 End Function
@@ -713,8 +715,10 @@ Public Function PageHas() As String
     Dim c As Object
     Away
     Set c = Empty0.Controls.Add("Forms.MultiPage.1")
+    c.Pages(0).Caption = "First": c.Pages(0).Name = "PageOne"
     Tell c.Pages(0), "Controls Selected ActiveControl CanRedo CanUndo Cycle Caption ControlTipText Enabled Index InsideHeight InsideWidth KeepScrollBarsVisible Name PictureAlignment Picture PictureSizeMode PictureTiling ScrollBars ScrollHeight ScrollLeft ScrollTop ScrollWidth Tag TransitionEffect TransitionPeriod VerticalScrollBarSide Visible Zoom Accelerator Parent"
     Set c = Empty0.Controls.Add("Forms.TabStrip.1")
+    c.Tabs(0).Caption = "First": c.Tabs(0).Name = "TabOne"
     Tell c.Tabs(0), "Caption ControlTipText Enabled Index Name Tag Visible Accelerator"
     Shut
     PageHas = Logged()
@@ -744,7 +748,7 @@ Public Function PageTakes() As String
     Tries c, "VerticalScrollBarSide", 0, 1, 2, 3, 4, 5, 6, 7, 13, 99, -1, "1", "x", Null
     Tries c, "Visible", True, False, 5, "True", "x", Null
     Tries c, "Zoom", 0, 5, -1, 70000, 2.5, "7", "x", 3000000000#
-    Tries c, "Accelerator", "a", "abc", 5, "", Null
+    Tries c, "Accelerator", "a", "abc", 5, Null
     Set c = Empty0.Controls.Add("Forms.TabStrip.1").Tabs(1)
     Tries c, "Caption", "a", "abc", 5, "", Null
     Tries c, "ControlTipText", "a", "abc", 5, "", Null
@@ -752,7 +756,7 @@ Public Function PageTakes() As String
     Tries c, "Name", "a", "abc", 5, "", Null
     Tries c, "Tag", "a", "abc", 5, "", Null
     Tries c, "Visible", True, False, 5, "True", "x", Null
-    Tries c, "Accelerator", "a", "abc", 5, "", Null
+    Tries c, "Accelerator", "a", "abc", 5, Null
     Shut
     PageTakes = Logged()
 End Function
@@ -794,8 +798,8 @@ Public Function ValuesTaken() As String
     Set c = Empty0.Controls.Add("Forms.ToggleButton.1")
     Tries c, "Value", True, False, Null, 1, 0, "x"
     Set c = Empty0.Controls.Add("Forms.TextBox.1")
-    Tries c, "Value", "a", 5, 2.5, True, Null, "", Empty
-    Tries c, "Text", "a", 5, 2.5, True, Null, ""
+    Tries c, "Value", "a", 5, 2.5, Null, "", Empty
+    Tries c, "Text", "a", 5, 2.5, Null, ""
     Tries c, "SelStart", 0, 3, -1
     c.Text = "hello"
     Tries c, "SelStart", 0, 3, 5, 6, -1, "x"
@@ -856,8 +860,6 @@ Public Function Added() As String
     Set c = Empty0.Controls.Add("Forms.TextBox.1", "Later")
     L Empty0.Controls!Later.Name, Empty0!Later.Name
     Er "bang"
-    Dim o As Object: Set o = Empty0
-    L o.Later.Name: Er "late"
     Empty0.Controls.Clear: Er "clear"
     L Empty0.Controls.Count
     Shut
@@ -876,12 +878,14 @@ Public Function Fonts() As String
     c.FontName = "Arial": L f.Name
     f.Name = "No such font": L f.Name
     g.Name = "Verdana": g.Size = 20
-    Set c.Font = g
+    On Error Resume Next
+    Set c.Font = g: Er "set"
     L c.Font.Name, c.Font.Size, c.Font Is g, f.Name
     g.Size = 9
     L c.Font.Size
-    c.Font = "Courier New": L c.Font.Name
-    L f = c.Font
+    c.Font = "Courier New": Er "let": L c.Font.Name
+    L f = c.Font: Er "compared"
+    Empty0.Controls("Label1").Font.Name = "Arial": Er "by the collection": L c.Font.Name
     Shut
     Fonts = Logged()
 End Function

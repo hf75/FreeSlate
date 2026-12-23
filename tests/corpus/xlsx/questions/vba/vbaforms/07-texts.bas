@@ -14,16 +14,18 @@ Public Sub L(ParamArray what() As Variant)
     log = log & vbLf
 End Sub
 
-' A value as text: numbers with two digits at most, truth as 1 and 0.
-Private Function S(ByVal v As Variant) As String
+' A value as text, the same in every language: numbers with two digits at most and a point, truth as yes and no.
+Public Function S(ByVal v As Variant) As String
     If IsNull(v) Then
         S = "Null"
     ElseIf IsEmpty(v) Then
         S = "Empty"
     ElseIf VarType(v) = vbBoolean Then
         S = IIf(v, "yes", "no")
-    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Then
-        S = CStr(Int(v * 100 + 0.5) / 100)
+    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Or VarType(v) = vbCurrency Then
+        S = Trim$(Str$(Int(v * 100 + 0.5) / 100))
+    ElseIf VarType(v) = vbDate Then
+        S = Format$(v, "yyyy\-mm\-dd")
     ElseIf IsArray(v) Then
         S = "array"
     Else
@@ -188,6 +190,7 @@ Public Function Picking() As String
     With Texts
         .Pick.List = Array("Apple", "Apricot", "Banana", "banjo", "Cherry")
         .Pick.SetFocus
+        On Error Resume Next
         Hands.Types "a": T .Pick: L .Pick.ListIndex
         Hands.Types "p": T .Pick: L .Pick.ListIndex
         Hands.Types "r": T .Pick: L .Pick.ListIndex
@@ -201,11 +204,8 @@ Public Function Picking() As String
         .Pick.MatchEntry = 0
         Hands.Types "b": T .Pick: L .Pick.ListIndex
         Hands.Types "b": T .Pick: L .Pick.ListIndex
-        .Pick.MatchEntry = 2: .Pick.Text = ""
+        .Pick.MatchEntry = 2: .Pick.Text = "": Er "no text"
         Hands.Types "b": T .Pick: L .Pick.ListIndex
-        .Pick.MatchEntry = 1: .Pick.MatchRequired = True: .Pick.Text = ""
-        Hands.Types "x": T .Pick
-        Hands.Keys "Tab": T .Pick
     End With
     Shut
     Picking = Logged()

@@ -14,16 +14,18 @@ Public Sub L(ParamArray what() As Variant)
     log = log & vbLf
 End Sub
 
-' A value as text: numbers with two digits at most, truth as 1 and 0.
-Private Function S(ByVal v As Variant) As String
+' A value as text, the same in every language: numbers with two digits at most and a point, truth as yes and no.
+Public Function S(ByVal v As Variant) As String
     If IsNull(v) Then
         S = "Null"
     ElseIf IsEmpty(v) Then
         S = "Empty"
     ElseIf VarType(v) = vbBoolean Then
         S = IIf(v, "yes", "no")
-    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Then
-        S = CStr(Int(v * 100 + 0.5) / 100)
+    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Or VarType(v) = vbCurrency Then
+        S = Trim$(Str$(Int(v * 100 + 0.5) / 100))
+    ElseIf VarType(v) = vbDate Then
+        S = Format$(v, "yyyy\-mm\-dd")
     ElseIf IsArray(v) Then
         S = "array"
     Else
@@ -849,6 +851,16 @@ Private Sub Start()
     L Logged() & "---"
 End Sub
 
+' The first page of a dialog that was never shown.
+Public Function PageByCode() As String
+    Begin
+    L Logged() & "---"
+    All.P1.Value = 1
+    L "back": All.P1.Value = 0
+    Shut
+    PageByCode = Logged()
+End Function
+
 Public Function ByCode() As String
     Begin
     L Logged() & "---"
@@ -886,7 +898,6 @@ Public Function ByCode() As String
         L "max": .S1.Max = 3
         L "spin": .N1.Value = 5
         L "button": .B1.Value = True
-        L "page": .P1.Value = 1
         L "tab": .Y1.Value = 1
         L "caption": .B1.Caption = "x": .Caption = "Y"
         L "add control": .Controls.Add "Forms.Label.1", "New1"

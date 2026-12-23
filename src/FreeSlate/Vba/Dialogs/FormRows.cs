@@ -66,14 +66,15 @@ sealed class FormRows(FormControl owner)
     // ---------------------------------------------------------------- widths of columns
 
     /// <summary>
-    /// The widths of columns as the property takes them: "20;30", "1 cm;;2 in". Measured: "a" is refused with a type mismatch; what comes back is cut to hundredths of
-    /// a millimeter and rounded to twentieths of a point ("50" as "49.95 pt").
+    /// The widths of columns as the property takes them: "20;30", "1 cm;;2 in". Measured: "a" and "20 mm" are refused with a type mismatch; what comes back is cut to hundredths of
+    /// a millimeter and rounded to twentieths of a point ("50" as "49.95 Pt").
     /// </summary>
     internal static int[] Parse(string text, VbaRegion region)
     {
         if (text.Length == 0)
             return [];
-        var pieces = text.Split(';');
+        // What is empty at the end is left out (measured: "20;" is "20 Pt").
+        var pieces = text.TrimEnd(';').Split(';');
         var widths = new int[pieces.Length];
         for (var i = 0; i < pieces.Length; i++)
         {
@@ -86,7 +87,7 @@ sealed class FormRows(FormControl owner)
             var end = piece.Length;
             while (end > 0 && (char.IsLetter(piece[end - 1]) || piece[end - 1] is '"' or ' '))
                 end--;
-            var inch = piece[end..].Trim().ToLowerInvariant() switch { "" or "pt" => 72.0, "in" or "\"" => 1.0, "cm" => 2.54, "mm" => 25.4, "twips" => 1440, _ => throw FormErrors.Raise(FormErrors.BadType) };
+            var inch = piece[end..].Trim().ToLowerInvariant() switch { "" or "pt" => 72.0, "in" or "\"" => 1.0, "cm" => 2.54, _ => throw FormErrors.Raise(FormErrors.BadType) };
             if (!region.TryParseDouble(piece[..end], out var number) && !double.TryParse(piece[..end], NumberStyles.Float, CultureInfo.InvariantCulture, out number) || !double.IsFinite(number))
                 throw FormErrors.Raise(FormErrors.BadType);
             widths[i] = number < 0 ? -1 : (int)Math.Min(number / inch * 2540 + 1e-6, 1 << 24);
@@ -94,10 +95,10 @@ sealed class FormRows(FormControl owner)
         return widths;
     }
 
-    /// <summary>A width as the properties tell it: "49.95 pt", with the comma of the region.</summary>
-    internal string Told(int measure) => measure < 0 ? "" : owner.Region.ToText(VbaValue.Double(FormControl.Points(measure))) + " pt";
+    /// <summary>A width as the properties tell it: "49.95 Pt", with the comma of the region.</summary>
+    internal string Told(int measure) => measure < 0 ? "" : owner.Region.ToText(VbaValue.Double(FormControl.Points(measure))) + " Pt";
 
-    /// <summary>The width of the dropped list: "0 pt" for that of the box.</summary>
+    /// <summary>The width of the dropped list: "0 Pt" for that of the box.</summary>
     internal string ToldListWidth => Told(ListWidth);
 
     internal void SetListWidth(VbaValue value)
@@ -138,12 +139,11 @@ sealed class FormRows(FormControl owner)
         // Any number below 0 is behind the last (measured with -1).
         if (index < 0)
             index = Items.Count;
-        if (Items.Count == 0)
-            Width = Columns;
         var row = new Item(Nulls(Width));
         Items.Insert(index, row);
         if (Index >= index)
             Index++;
+        Begun();
         owner.Show();
         if (!item.IsMissing)
             row.Cells[0] = Kept(item);
@@ -187,11 +187,16 @@ sealed class FormRows(FormControl owner)
 
     internal async ValueTask ClearAsync()
     {
+        // Refused for rows from cells, but no row is chosen any more (measured).
         if (IsBound)
+        {
+            Index = -1;
             throw FormErrors.Raise(FormErrors.BoundTo);
+        }
         var had = Index >= 0;
         Items.Clear();
-        (Index, Top, Width) = (-1, 0, Columns);
+        // The columns stay as many as they were (measured: a list given as an array of one column has one after Clear and AddItem).
+        (Index, Top) = (-1, 0);
         owner.Show();
         if (IsCombo)
         {
@@ -215,7 +220,7 @@ sealed class FormRows(FormControl owner)
         var rows = new List<Item>();
         var width = 1;
         if (values.AsArray is not { } array)
-            throw FormErrors.Raise(FormErrors.BadType);
+            throw FormErrors.Raise(FormErrors.BadIndex);
         if (array.Rank > 2)
             throw FormErrors.Raise(FormErrors.BadArgument);
         if (array.Rank == 2)
@@ -245,15 +250,23 @@ sealed class FormRows(FormControl owner)
         (Width, Top) = (width, 0);
         var had = Index;
         Index = -1;
+        Begun();
         owner.Show();
-        if (had >= 0 && !IsCombo)
+        if (had >= 0 && !IsCombo && MultiSelect == 0)
         {
             owner.Changed();
             await owner.RaiseAsync("Change");
         }
     }
 
-    static VbaValue Given(VbaValue value) => value.IsEmpty ? "" : value.IsArray || value.IsMissing ? VbaValue.Null : value;
+    static VbaValue Given(VbaValue value) => value.IsEmpty ? "" : value.IsMissing ? VbaValue.Null : value;
+
+    /// <summary>In a list where several rows can be chosen the dotted line stands on the first from the beginning (measured: ListIndex 0).</summary>
+    void Begun()
+    {
+        if (MultiSelect != 0 && Index < 0 && Items.Count > 0)
+            Index = 0;
+    }
 
     /// <summary>The rows the cells of RowSource have now; nothing is chosen any more where they changed.</summary>
     internal void Read()
@@ -271,6 +284,7 @@ sealed class FormRows(FormControl owner)
                 (row.Cells[c], row.Shown[c]) = given[r, c];
             Items.Add(row);
         }
+        Begun();
         owner.Show();
     }
 
@@ -286,8 +300,14 @@ sealed class FormRows(FormControl owner)
             for (var c = 0; isSame && c < Width; c++)
                 isSame = Items[r].Shown![c] == given[r, c].Shown && Items[r].Cells[c].kind == given[r, c].Value.kind && Items[r].Cells[c].bits == given[r, c].Value.bits;
         }
-        if (!isSame)
-            Read();
+        if (isSame)
+            return;
+        // The row that is chosen stays the one at its place, whatever is in it now (measured), and a combo box shows its new text.
+        var (index, top) = (Index, Top);
+        Read();
+        (Index, Top) = (index < Items.Count ? index : -1, Math.Min(top, Math.Max(0, Items.Count - 1)));
+        if (IsCombo && Index >= 0 && TextOfRow(Index) is var text && text != owner.Edit!.Text)
+            owner.Edit.Take(text, text.Length, text.Length);
     }
 
     internal void SetSource(string source)
@@ -319,11 +339,8 @@ sealed class FormRows(FormControl owner)
 
     Item At(int row) => row >= 0 && row < Items.Count ? Items[row] : throw FormErrors.Raise(FormErrors.BadIndex);
 
-    internal VbaValue Get(int row, int column, bool isNamed = true)
+    internal VbaValue Get(int row, int column)
     {
-        // Column with the column alone means the row that is chosen: Null where none is.
-        if (!isNamed && row < 0)
-            return VbaValue.Null;
         var cells = At(row).Cells;
         return column >= 0 && column < cells.Length ? cells[column] : throw FormErrors.Raise(FormErrors.BadArgument);
     }
@@ -334,7 +351,7 @@ sealed class FormRows(FormControl owner)
             throw FormErrors.Raise(FormErrors.Bound);
         var cells = At(row).Cells;
         if (column < 0 || column >= cells.Length)
-            throw FormErrors.Raise(FormErrors.BadArgument);
+            throw FormErrors.Refused();
         cells[column] = value.IsNull ? value : Kept(value);
         owner.Show();
     }
@@ -401,13 +418,13 @@ sealed class FormRows(FormControl owner)
         foreach (var row in Items)
             row.IsSelected = false;
         Index = value == 0 ? -1 : Index;
+        Begun();
     }
 
+    /// <summary>The first row to be shown, as far as the list can be scrolled (measured: 99 of 3 rows raises no error).</summary>
     internal void SetTop(int row)
     {
-        if (row < 0 || row >= Items.Count)
-            throw FormErrors.Refused();
-        Top = row;
+        Top = Math.Max(0, row);
         Scrolled();
     }
 
@@ -440,9 +457,14 @@ sealed class FormRows(FormControl owner)
 
     internal ValueTask SetValueAsync(VbaValue value)
     {
-        if (MultiSelect != 0)
-            throw FormErrors.Refused();
         var text = owner.Written(value);
+        if (MultiSelect != 0)
+        {
+            // Refused, though the dotted line goes there (measured).
+            if (Find(text, false) is >= 0 and var found)
+                MoveTo(found);
+            throw FormErrors.Refused();
+        }
         if (text.Length == 0)
             return GoAsync(-1);
         return Find(text, false) is >= 0 and var row ? GoAsync(row) : throw FormErrors.Refused();
@@ -468,8 +490,53 @@ sealed class FormRows(FormControl owner)
         if (Items[row].IsSelected == selected)
             return;
         Items[row].IsSelected = selected;
-        owner.Changed();
+        anchor = row;
+        owner.Show();
         await owner.RaiseAsync("Change");
+    }
+
+    /// <summary>The row from which on Shift chooses; -1 for none yet.</summary>
+    int anchor = -1;
+
+    /// <summary>The dotted line goes to a row, which is not chosen by that.</summary>
+    internal void MoveTo(int row)
+    {
+        Index = row;
+        Reveal();
+        owner.Show();
+    }
+
+    /// <summary>
+    /// The user goes to a row where several can be chosen (MultiSelect 2): it alone is chosen, all from the one before with Shift, one more or less with Ctrl. Change is raised, and as nothing is
+    /// bound to such a list no update follows when it is left (measured).
+    /// </summary>
+    internal async ValueTask ExtendAsync(int row, bool extends, bool toggles)
+    {
+        if (!extends || anchor < 0)
+            anchor = row;
+        var (from, to) = (Math.Min(anchor, row), Math.Max(anchor, row));
+        var isOther = false;
+        for (var i = 0; i < Items.Count; i++)
+        {
+            var isSelected = toggles && !extends ? Items[i].IsSelected != (i == row) : i >= from && i <= to || toggles && Items[i].IsSelected;
+            isOther |= isSelected != Items[i].IsSelected;
+            Items[i].IsSelected = isSelected;
+        }
+        MoveTo(row);
+        if (isOther)
+            await owner.RaiseAsync("Change");
+    }
+
+    /// <summary>The first row from one on, round at the end, whose text begins with letters; -1 for none. Capitals do not count.</summary>
+    internal int Beginning(string letters, int from)
+    {
+        for (var i = 0; i < Items.Count; i++)
+        {
+            var row = (from + i) % Items.Count;
+            if (TextOfRow(row).StartsWith(letters, StringComparison.OrdinalIgnoreCase))
+                return row;
+        }
+        return -1;
     }
 
     // ---------------------------------------------------------------- combo boxes
@@ -480,11 +547,21 @@ sealed class FormRows(FormControl owner)
         get
         {
             var text = owner.Edit!.Text;
-            if (Index < 0 || Index >= Items.Count)
+            if (BoundColumn == ShownColumn)
                 return text;
-            var shown = TextColumn < 0 ? FirstShown + 1 : TextColumn;
-            return BoundColumn == shown ? text : InColumn(Index, BoundColumn, 0);
+            return Index < 0 || Index >= Items.Count ? text.Length == 0 ? "" : VbaValue.Null : InColumn(Index, BoundColumn, 0);
         }
+    }
+
+    /// <summary>The column the text comes from, counted from 1 as BoundColumn does.</summary>
+    int ShownColumn => TextColumn < 0 ? FirstShown + 1 : TextColumn;
+
+    /// <summary>Another column gives the text: a combo box shows it for the row it has (measured).</summary>
+    internal void SetTextColumn(int column)
+    {
+        TextColumn = column;
+        if (IsCombo && Index >= 0 && Index < Items.Count && TextOfRow(Index) is var text && text != owner.Edit!.Text)
+            owner.Edit.Take(text, text.Length, text.Length);
     }
 
     internal ValueTask SetComboValueAsync(VbaValue value) => SetComboTextAsync(owner.Written(value), false);
@@ -496,12 +573,12 @@ sealed class FormRows(FormControl owner)
     async ValueTask SetComboTextAsync(string text, bool byText)
     {
         var row = text.Length == 0 ? -1 : Find(text, byText);
-        if (row < 0 && text.Length > 0 && Style == 2)
+        // A value nothing would show cannot be had either: where another column is bound than the one the text comes from (measured).
+        if (row < 0 && text.Length > 0 && (Style == 2 || !byText && BoundColumn != ShownColumn))
             throw FormErrors.Refused();
         if (row >= 0)
         {
-            var shown = TextColumn < 0 ? FirstShown + 1 : TextColumn;
-            await ChooseAsync(row, byText || BoundColumn == shown ? text : null);
+            await ChooseAsync(row, byText || BoundColumn == ShownColumn ? text : null);
             return;
         }
         if (Index >= 0)
@@ -518,7 +595,7 @@ sealed class FormRows(FormControl owner)
     }
 
     /// <summary>Chooses a row of a combo box, whose text it becomes: Change, and Click where there is one.</summary>
-    internal async ValueTask ChooseAsync(int row, string? text = null)
+    internal async ValueTask ChooseAsync(int row, string? text = null, bool isClicked = true)
     {
         text ??= row < 0 ? "" : TextOfRow(row);
         if (row == Index && text == owner.Edit!.Text)
@@ -527,8 +604,18 @@ sealed class FormRows(FormControl owner)
         Reveal();
         owner.Edit!.Take(text, text.Length, text.Length);
         await owner.RaiseAsync("Change");
-        if (row >= 0)
+        if (row >= 0 && isClicked)
             await owner.RaiseAsync("Click");
+    }
+
+    /// <summary>The user wrote a text into the box: the row that has it is the chosen one, without a Click.</summary>
+    internal async ValueTask WriteAsync(string text, int anchor, int caret)
+    {
+        var isOther = text != owner.Edit!.Text;
+        Index = text.Length == 0 ? -1 : Find(text, true);
+        owner.Edit.Take(text, anchor, caret);
+        if (isOther)
+            await owner.RaiseAsync("Change");
     }
 
     /// <summary>Whether the text of a combo box is one of its rows'.</summary>

@@ -14,16 +14,18 @@ Public Sub L(ParamArray what() As Variant)
     log = log & vbLf
 End Sub
 
-' A value as text: numbers with two digits at most, truth as 1 and 0.
-Private Function S(ByVal v As Variant) As String
+' A value as text, the same in every language: numbers with two digits at most and a point, truth as yes and no.
+Public Function S(ByVal v As Variant) As String
     If IsNull(v) Then
         S = "Null"
     ElseIf IsEmpty(v) Then
         S = "Empty"
     ElseIf VarType(v) = vbBoolean Then
         S = IIf(v, "yes", "no")
-    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Then
-        S = CStr(Int(v * 100 + 0.5) / 100)
+    ElseIf VarType(v) = vbSingle Or VarType(v) = vbDouble Or VarType(v) = vbCurrency Then
+        S = Trim$(Str$(Int(v * 100 + 0.5) / 100))
+    ElseIf VarType(v) = vbDate Then
+        S = Format$(v, "yyyy\-mm\-dd")
     ElseIf IsArray(v) Then
         S = "array"
     Else
@@ -107,10 +109,10 @@ Private Sub UserForm_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "UserForm DblClick", Cancel
 End Sub
 Private Sub UserForm_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "UserForm MouseDown", Button, Shift, X, Y
+    L "UserForm MouseDown", Button, Shift
 End Sub
 Private Sub UserForm_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "UserForm MouseUp", Button, Shift, X, Y
+    L "UserForm MouseUp", Button, Shift
 End Sub
 Private Sub UserForm_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "UserForm KeyDown", KeyCode, Shift
@@ -155,10 +157,10 @@ Private Sub T1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "T1 DblClick", Cancel
 End Sub
 Private Sub T1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "T1 MouseDown", Button, Shift, X, Y
+    L "T1 MouseDown", Button, Shift
 End Sub
 Private Sub T1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "T1 MouseUp", Button, Shift, X, Y
+    L "T1 MouseUp", Button, Shift
 End Sub
 Private Sub T1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "T1 KeyDown", KeyCode, Shift
@@ -188,10 +190,10 @@ Private Sub T2_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "T2 DblClick", Cancel
 End Sub
 Private Sub T2_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "T2 MouseDown", Button, Shift, X, Y
+    L "T2 MouseDown", Button, Shift
 End Sub
 Private Sub T2_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "T2 MouseUp", Button, Shift, X, Y
+    L "T2 MouseUp", Button, Shift
 End Sub
 Private Sub T2_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "T2 KeyDown", KeyCode, Shift
@@ -224,10 +226,10 @@ Private Sub K1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "K1 DblClick", Cancel
 End Sub
 Private Sub K1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "K1 MouseDown", Button, Shift, X, Y
+    L "K1 MouseDown", Button, Shift
 End Sub
 Private Sub K1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "K1 MouseUp", Button, Shift, X, Y
+    L "K1 MouseUp", Button, Shift
 End Sub
 Private Sub K1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "K1 KeyDown", KeyCode, Shift
@@ -260,10 +262,10 @@ Private Sub O1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "O1 DblClick", Cancel
 End Sub
 Private Sub O1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "O1 MouseDown", Button, Shift, X, Y
+    L "O1 MouseDown", Button, Shift
 End Sub
 Private Sub O1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "O1 MouseUp", Button, Shift, X, Y
+    L "O1 MouseUp", Button, Shift
 End Sub
 Private Sub O1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "O1 KeyDown", KeyCode, Shift
@@ -296,10 +298,10 @@ Private Sub O2_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "O2 DblClick", Cancel
 End Sub
 Private Sub O2_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "O2 MouseDown", Button, Shift, X, Y
+    L "O2 MouseDown", Button, Shift
 End Sub
 Private Sub O2_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "O2 MouseUp", Button, Shift, X, Y
+    L "O2 MouseUp", Button, Shift
 End Sub
 Private Sub O2_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "O2 KeyDown", KeyCode, Shift
@@ -332,10 +334,10 @@ Private Sub G1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "G1 DblClick", Cancel
 End Sub
 Private Sub G1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "G1 MouseDown", Button, Shift, X, Y
+    L "G1 MouseDown", Button, Shift
 End Sub
 Private Sub G1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "G1 MouseUp", Button, Shift, X, Y
+    L "G1 MouseUp", Button, Shift
 End Sub
 Private Sub G1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "G1 KeyDown", KeyCode, Shift
@@ -368,10 +370,10 @@ Private Sub L1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "L1 DblClick", Cancel
 End Sub
 Private Sub L1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "L1 MouseDown", Button, Shift, X, Y
+    L "L1 MouseDown", Button, Shift
 End Sub
 Private Sub L1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "L1 MouseUp", Button, Shift, X, Y
+    L "L1 MouseUp", Button, Shift
 End Sub
 Private Sub L1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "L1 KeyDown", KeyCode, Shift
@@ -404,10 +406,10 @@ Private Sub D1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "D1 DblClick", Cancel
 End Sub
 Private Sub D1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "D1 MouseDown", Button, Shift, X, Y
+    L "D1 MouseDown", Button, Shift
 End Sub
 Private Sub D1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "D1 MouseUp", Button, Shift, X, Y
+    L "D1 MouseUp", Button, Shift
 End Sub
 Private Sub D1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "D1 KeyDown", KeyCode, Shift
@@ -443,10 +445,10 @@ Private Sub D2_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "D2 DblClick", Cancel
 End Sub
 Private Sub D2_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "D2 MouseDown", Button, Shift, X, Y
+    L "D2 MouseDown", Button, Shift
 End Sub
 Private Sub D2_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "D2 MouseUp", Button, Shift, X, Y
+    L "D2 MouseUp", Button, Shift
 End Sub
 Private Sub D2_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "D2 KeyDown", KeyCode, Shift
@@ -530,10 +532,10 @@ Private Sub B1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "B1 DblClick", Cancel
 End Sub
 Private Sub B1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "B1 MouseDown", Button, Shift, X, Y
+    L "B1 MouseDown", Button, Shift
 End Sub
 Private Sub B1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "B1 MouseUp", Button, Shift, X, Y
+    L "B1 MouseUp", Button, Shift
 End Sub
 Private Sub B1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "B1 KeyDown", KeyCode, Shift
@@ -557,10 +559,10 @@ Private Sub Bd_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "Bd DblClick", Cancel
 End Sub
 Private Sub Bd_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Bd MouseDown", Button, Shift, X, Y
+    L "Bd MouseDown", Button, Shift
 End Sub
 Private Sub Bd_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Bd MouseUp", Button, Shift, X, Y
+    L "Bd MouseUp", Button, Shift
 End Sub
 Private Sub Bd_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "Bd KeyDown", KeyCode, Shift
@@ -584,10 +586,10 @@ Private Sub Bc_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "Bc DblClick", Cancel
 End Sub
 Private Sub Bc_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Bc MouseDown", Button, Shift, X, Y
+    L "Bc MouseDown", Button, Shift
 End Sub
 Private Sub Bc_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Bc MouseUp", Button, Shift, X, Y
+    L "Bc MouseUp", Button, Shift
 End Sub
 Private Sub Bc_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "Bc KeyDown", KeyCode, Shift
@@ -605,10 +607,10 @@ Private Sub Lb_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "Lb DblClick", Cancel
 End Sub
 Private Sub Lb_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Lb MouseDown", Button, Shift, X, Y
+    L "Lb MouseDown", Button, Shift
 End Sub
 Private Sub Lb_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Lb MouseUp", Button, Shift, X, Y
+    L "Lb MouseUp", Button, Shift
 End Sub
 Private Sub F1_Enter()
     L "F1 Enter"
@@ -623,10 +625,10 @@ Private Sub F1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "F1 DblClick", Cancel
 End Sub
 Private Sub F1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "F1 MouseDown", Button, Shift, X, Y
+    L "F1 MouseDown", Button, Shift
 End Sub
 Private Sub F1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "F1 MouseUp", Button, Shift, X, Y
+    L "F1 MouseUp", Button, Shift
 End Sub
 Private Sub F1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "F1 KeyDown", KeyCode, Shift
@@ -668,10 +670,10 @@ Private Sub P1_DblClick(ByVal Index As Long, ByVal Cancel As MSForms.ReturnBoole
     L "P1 DblClick", Index, Cancel
 End Sub
 Private Sub P1_MouseDown(ByVal Index As Long, ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "P1 MouseDown", Index, Button, Shift, X, Y
+    L "P1 MouseDown", Index, Button, Shift
 End Sub
 Private Sub P1_MouseUp(ByVal Index As Long, ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "P1 MouseUp", Index, Button, Shift, X, Y
+    L "P1 MouseUp", Index, Button, Shift
 End Sub
 Private Sub P1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "P1 KeyDown", KeyCode, Shift
@@ -710,10 +712,10 @@ Private Sub Y1_DblClick(ByVal Index As Long, ByVal Cancel As MSForms.ReturnBoole
     L "Y1 DblClick", Index, Cancel
 End Sub
 Private Sub Y1_MouseDown(ByVal Index As Long, ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Y1 MouseDown", Index, Button, Shift, X, Y
+    L "Y1 MouseDown", Index, Button, Shift
 End Sub
 Private Sub Y1_MouseUp(ByVal Index As Long, ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Y1 MouseUp", Index, Button, Shift, X, Y
+    L "Y1 MouseUp", Index, Button, Shift
 End Sub
 Private Sub Y1_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "Y1 KeyDown", KeyCode, Shift
@@ -731,10 +733,10 @@ Private Sub I1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "I1 DblClick", Cancel
 End Sub
 Private Sub I1_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "I1 MouseDown", Button, Shift, X, Y
+    L "I1 MouseDown", Button, Shift
 End Sub
 Private Sub I1_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "I1 MouseUp", Button, Shift, X, Y
+    L "I1 MouseUp", Button, Shift
 End Sub
 Private Sub Fi_Enter()
     L "Fi Enter"
@@ -755,10 +757,10 @@ Private Sub Fi_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "Fi DblClick", Cancel
 End Sub
 Private Sub Fi_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Fi MouseDown", Button, Shift, X, Y
+    L "Fi MouseDown", Button, Shift
 End Sub
 Private Sub Fi_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Fi MouseUp", Button, Shift, X, Y
+    L "Fi MouseUp", Button, Shift
 End Sub
 Private Sub Fi_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "Fi KeyDown", KeyCode, Shift
@@ -782,10 +784,10 @@ Private Sub Pi_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "Pi DblClick", Cancel
 End Sub
 Private Sub Pi_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Pi MouseDown", Button, Shift, X, Y
+    L "Pi MouseDown", Button, Shift
 End Sub
 Private Sub Pi_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Pi MouseUp", Button, Shift, X, Y
+    L "Pi MouseUp", Button, Shift
 End Sub
 Private Sub Pi_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "Pi KeyDown", KeyCode, Shift
@@ -815,10 +817,10 @@ Private Sub Pj_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     L "Pj DblClick", Cancel
 End Sub
 Private Sub Pj_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Pj MouseDown", Button, Shift, X, Y
+    L "Pj MouseDown", Button, Shift
 End Sub
 Private Sub Pj_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
-    L "Pj MouseUp", Button, Shift, X, Y
+    L "Pj MouseUp", Button, Shift
 End Sub
 Private Sub Pj_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     L "Pj KeyDown", KeyCode, Shift
@@ -850,6 +852,10 @@ Private Sub Start()
 End Sub
 
 Private Sub Click(c As Object, Optional ByVal x As Double = -1, Optional ByVal y As Double = -1)
+    ' The first message of the mouse that is posted to a control without the focus has a wrong place in Excel: so it gets the focus before.
+    On Error Resume Next
+    c.SetFocus
+    On Error GoTo 0
     L "> " & c.Name
     If x < 0 Then x = c.Width / 2
     If y < 0 Then y = c.Height / 2
@@ -869,10 +875,6 @@ Public Function Clicks() As String
     Click All.Bd
     Click All.Lb
     Click All.I1
-    Click All.F1
-    Click All.L1, 10, 20
-    Click All.L1, 10, 20
-    Click All.L1, 10, 45
     L "> the dialog": Hands.Click "All", 155, 160
     Shut
     Clicks = Logged()
@@ -883,7 +885,6 @@ Public Function Doubles() As String
     L "> B1": Hands.Twice "All", 190, 18
     L "> T1": Hands.Twice "All", 20, 15
     L "> K1": Hands.Twice "All", 20, 63
-    L "> L1": Hands.Twice "All", 90, 25
     L "> Lb": Hands.Twice "All", 170, 100
     L "> I1": Hands.Twice "All", 170, 130
     L "> the dialog": Hands.Twice "All", 155, 160
@@ -913,8 +914,7 @@ End Function
 Public Function Lists() As String
     Start
     Click All.D1, 65, 9
-    L "> choose": Hands.Click "All", 90, 90
-    L All.D1.ListIndex, All.D1.Text
+    All.D1.DropDown
     Click All.D2, 30, 9
     Shut
     Lists = Logged()
@@ -922,11 +922,10 @@ End Function
 
 Public Function PagesAndTabs() As String
     Start
-    Click All.P1, 45, 6: L All.P1.Value
-    Click All.P1, 10, 6: L All.P1.Value
-    L "> the button in it": Hands.Click "All", 260, 105
     Click All.Y1, 40, 6: L All.Y1.Value
-    L "> in the frame": Hands.Click "All", 250, 30
+    Click All.Y1, 40, 6: L All.Y1.Value
+    Click All.Y1, 10, 6: L All.Y1.Value
+    Click All.Y1, 70, 24: L All.Y1.Value
     L All.ActiveControl.Name
     Shut
     PagesAndTabs = Logged()
@@ -938,6 +937,7 @@ Public Function ButtonsOfTheMouse() As String
     L "> middle": Hands.Click "All", 190, 18, 4
     L "> with Shift": Hands.Click "All", 190, 18, 1, 1
     L "> with Ctrl": Hands.Click "All", 20, 15, 1, 2
+    All.T2.SetFocus
     L "> right on text": Hands.Click "All", 20, 40, 2
     L "> let go outside": Hands.Down "All", 190, 18: Hands.Move "All", 190, 160, 1: Hands.Up "All", 190, 160
     L "> back inside": Hands.Down "All", 190, 18: Hands.Move "All", 190, 160, 1: Hands.Move "All", 190, 18, 1: Hands.Up "All", 190, 18

@@ -310,7 +310,13 @@ public sealed partial class VbaMachine
         var call = found.Find(kinds) ?? throw VbaErrors.Raise(hasValue ? VbaErrors.CannotSetProperty : VbaErrors.NoSuchMember);
         var arranged = found.Arrange(hasValue && arguments.Length > 0 ? arguments.AsSpan(0, arguments.Length - 1) : arguments, hasValue ? 1 : 0);
         if (hasValue && arguments.Length > 0)
-            arranged[^1] = arguments[^1];
+        {
+            // Null is no number and no text for a member called by its name: error 13, not 94 (measured).
+            var type = found.Result;
+            var value = arguments[^1];
+            arranged[^1] = type.IsVariant || type.IsObject || type.IsArray || type.IsRecord || value.IsObject ? value
+                : value.IsNull ? throw VbaErrors.Mismatch() : Region.Convert(value, type.Kind);
+        }
         return call.Invoke(target, new VbaArguments(this, arranged, 0, arranged.Length), out var result, out var waiting) ? new(result) : waiting;
     }
 

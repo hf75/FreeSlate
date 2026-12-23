@@ -8,6 +8,9 @@ public sealed partial class ExcelApplication
 {
     static partial void AddForms(VbaMachine machine, Workbook book) => machine.Cells = new CellBinder(book);
 
+    /// <summary>The open workbook with a name.</summary>
+    internal Workbook? Named(string name) => opened.Find(o => string.Equals(NameOf(o.Book), name, StringComparison.OrdinalIgnoreCase))?.Book;
+
     /// <summary>Whether a dialog that is loaded has a control bound to cells: only then a change of cells has to be looked at.</summary>
     bool HasBoundControls => opened.Exists(o => o.Machine is { HasDialogs: true } machine && machine.Dialogs.Loaded.Exists(d => d.IsBound));
 

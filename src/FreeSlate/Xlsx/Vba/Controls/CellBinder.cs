@@ -1,5 +1,6 @@
 using FreeSlate.Vba;
 using FreeSlate.Vba.Dialogs;
+using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Vba;
 
 namespace FreeSlate.Xlsx;
@@ -14,9 +15,19 @@ sealed class CellBinder(Workbook book) : ICellBinder
     /// </summary>
     RangeObject Of(string source)
     {
-        var application = Application;
-        var sheet = (application.ActiveWorkbook ?? book).ActiveSheet is { HasCells: true } front ? front : book.Sheets.FirstOrDefault(s => s.HasCells);
-        return sheet != null && application.CellsOf(sheet, source.StartsWith('=') ? source[1..] : source) is { Areas.Count: 1 } cells ? cells : throw FormErrors.Refused();
+        source = source.TrimStart('=');
+        var from = Application.ActiveWorkbook ?? book;
+        // "[Book1.xlsx]Sheet1!A1", as Address with External gives it.
+        if (source.IndexOf('[') is var open and (0 or 1) && source.IndexOf(']') is > 0 and var close)
+        {
+            from = Application.Named(source[(open + 1)..close]) ?? throw FormErrors.Refused();
+            source = source[..open] + source[(close + 1)..];
+        }
+        var sheet = from.ActiveSheet is { HasCells: true } front ? front : from.Sheets.FirstOrDefault(s => s.HasCells);
+        if (sheet != null && RangeRef.TryParse(source, out var plain))
+            return new RangeObject(sheet, plain);
+        return sheet != null && FormulaParser.TryParse(source, 0, 0) is { } parts && sheet.Workbook.Calculator.Refer(parts, sheet, 0, 0) is { } cells
+            && ExcelApplication.CellsOf(cells) is { Areas.Count: 1 } found ? found : throw FormErrors.Refused();
     }
 
     RangeObject One(string source) => Of(source) is { Areas: [{ IsSingleCell: true }] } cell ? cell : throw FormErrors.Refused();

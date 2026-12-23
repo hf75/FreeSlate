@@ -23,7 +23,9 @@ sealed partial class Dialog
     /// Gives a control the focus: on each level the active control is left and the next one entered. False where a program refused to leave, or went elsewhere
     /// meanwhile.
     /// </summary>
-    internal async ValueTask<bool> FocusAsync(FormControl target)
+    /// <param name="target">The control that gets it, or a frame whose control does.</param>
+    /// <param name="byKey">Whether a key leads there: then the text of a box is selected as a whole (measured; not by SetFocus and when the dialog is shown).</param>
+    internal async ValueTask<bool> FocusAsync(FormControl target, bool byKey = false)
     {
         while (target is { Kind: VbaControlKind.Frame } && (target.Active is { IsReachable: true } active ? active : FirstIn(target)) is { } inner)
             target = inner;
@@ -60,18 +62,35 @@ sealed partial class Dialog
         // The tabs of a multipage have the keys though a control of its page is still active.
         var before = Focus;
         Focus = target;
-        CloseList();
+        // The list of a combo box closes when the next control has the focus already (measured).
+        if (Dropped != target)
+            await CloseListAsync();
         before?.Show();
         target.Show();
-        Entered(target);
+        sought = "";
+        // A box may keep what was selected in it before (EnterFieldBehavior).
+        if (byKey && target.Edit is { } edit && target.EnterFieldBehavior == 0)
+            edit.Select(0, edit.Text.Length);
+        // In a list where several rows can be chosen one has the dotted line from then on (measured: ListIndex is 0).
+        if (target.Rows is { MultiSelect: not 0, Index: < 0, Items.Count: > 0 } rows)
+            rows.MoveTo(0);
+        await RevealAsync(target);
         return true;
     }
 
-    /// <summary>What entering does to a text: it is selected as a whole, unless the control remembers what was (EnterFieldBehavior).</summary>
-    static void Entered(FormControl control)
+    /// <summary>What holds the control is scrolled as far as it takes to see it whole (measured).</summary>
+    static async ValueTask RevealAsync(FormControl control)
     {
-        if (control.Edit is { } edit && control.EnterFieldBehavior == 0 && edit.Start == edit.End)
-            edit.Select(0, edit.IsMultiLine ? 0 : edit.Text.Length);
+        for (var c = control; c.Holder is { } holder; c = holder)
+        {
+            if (holder.View is not { } view || view.ScrollWidth == 0 && view.ScrollHeight == 0)
+                continue;
+            var (width, height) = view.Inside;
+            var left = Math.Min(Math.Max(view.ScrollLeft, c.X + c.Width - width), c.X);
+            var top = Math.Min(Math.Max(view.ScrollTop, c.Y + c.Height - height), c.Y);
+            if ((left, top) != (view.ScrollLeft, view.ScrollTop))
+                await view.ScrollAsync(left, top, 8, 8);
+        }
     }
 
     /// <summary>SetFocus: error 2110 for a control that cannot have it.</summary>

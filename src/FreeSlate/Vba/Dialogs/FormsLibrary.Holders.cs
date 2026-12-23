@@ -17,8 +17,8 @@ static partial class FormsLibrary
         t.Property("Cycle As fmCycle", o => o.View!.Cycle, (o, v) => o.View!.Cycle = FormControl.Among(v, 0, 2));
         Fit(t, "Caption As String", o => o.Caption, (o, v) => o.Caption = v);
         Later(t, "Enabled As Boolean", o => o.IsEnabled, (o, v) => o.SetEnabledAsync(v));
-        t.Get("InsideHeight As Single", o => FormControl.Single(FormSizes.PointsOf(o.View!.Inside.Height)));
-        t.Get("InsideWidth As Single", o => FormControl.Single(FormSizes.PointsOf(o.View!.Inside.Width)));
+        t.Get("InsideHeight As Single", o => FormControl.Single(FormControl.Points(o.View!.Inside.Height)));
+        t.Get("InsideWidth As Single", o => FormControl.Single(FormControl.Points(o.View!.Inside.Width)));
         Placed(t);
         Shown(t, "ScrollBars As fmScrollBars", o => o.View!.ScrollBars, (o, v) => o.View!.ScrollBars = Bars(o, v, 3));
         Shown(t, "KeepScrollBarsVisible As fmScrollBars", o => o.View!.KeepScrollBarsVisible, (o, v) => o.View!.KeepScrollBarsVisible = Bars(o, v, 3));
@@ -34,8 +34,9 @@ static partial class FormsLibrary
         t.Property("SnapToGrid As fmMode", o => o.View!.SnapToGrid, (o, v) => o.View!.SnapToGrid = FormControl.Among(v, -2, -1, 0));
         t.Property("GridX As Single", o => FormControl.Single(o.View!.GridX), (o, v) => o.View!.GridX = v);
         t.Property("GridY As Single", o => FormControl.Single(o.View!.GridY), (o, v) => o.View!.GridY = v);
-        // These work on what is selected in a dialog that is being designed: in one that runs there is nothing, and nothing happens.
-        t.Harmless("Copy, Cut, Paste");
+        t.Method("Copy()", (o, _) => o.Dialog is { Focus: { } control } dialog ? dialog.CopyAsync(control) : default);
+        t.Method("Cut()", (o, _) => o.Dialog is { Focus: { Edit: { } text } control } dialog ? dialog.CutAsync(control, text) : default);
+        t.Method("Paste()", (o, _) => o.Dialog is { Focus: { } control } dialog ? dialog.PasteAsync(control) : default);
         t.Method("UndoAction()", (o, _) => o.Dialog?.Focus?.Edit?.UndoAsync() ?? default);
         t.Method("RedoAction()", (o, _) => o.Dialog?.Focus?.Edit?.RedoAsync() ?? default);
         t.Method("Repaint()", o => o.Show());
@@ -53,7 +54,6 @@ static partial class FormsLibrary
         Shown(t, "BackColor As Long", o => o.BackColor, (o, v) => o.BackColor = FormControl.Color(v));
         Bordered(t);
         t.Get("Font As Font", o => o.Font);
-        t.Let("Font As Font", (o, v) => o.TakeFont(v));
         t.Set("Font As Font", (o, v) => o.TakeFont(v));
         Shown(t, "ForeColor As Long", o => o.ForeColor, (o, v) => o.ForeColor = FormControl.Color(v));
         Pointed(t);
@@ -120,6 +120,7 @@ static partial class FormsLibrary
         {
             a.Host.PrintForm(Alive(o).Window);
         }, "Prints the dialog as it stands on the screen.");
+        t.Method("WhatsThisMode()", _ => { });
         t.Harmless("WhatsThisMode");
 
         Held(t);
@@ -133,7 +134,7 @@ static partial class FormsLibrary
     });
 
     /// <summary>The dialog of a form; a program that holds one that is unloaded is told that it is gone (measured).</summary>
-    static Dialog Alive(FormControl form) => form.Dialog is { IsLoaded: true } dialog ? dialog : throw FormErrors.Raise(FormErrors.Gone);
+    static Dialog Alive(FormControl form) => form.Dialog is { IsLoaded: true } dialog ? dialog : throw (form.Dialog is { EndedEarly: true } ? VbaErrors.Raise(VbaErrors.ObjectNotSet) : FormErrors.Raise(FormErrors.Gone));
 }
 
 /// <summary>The controls of a dialog, a frame or a page; the dialog's are all, those in frames and pages too.</summary>
@@ -155,6 +156,7 @@ sealed class ControlsObject(FormControl? holder) : VbaObject
             foreach (var control in o.All)
                 await control.PlaceAsync(control.X + FormControl.Measure(a[0]), control.Y + FormControl.Measure(a[1]), control.Width, control.Height);
         });
+        t.Method("SelectAll()", _ => { });
         t.Harmless("SelectAll");
         t.Hide("SelectAll");
         t.Default("Item");

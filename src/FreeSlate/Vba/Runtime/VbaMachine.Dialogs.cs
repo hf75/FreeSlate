@@ -30,10 +30,18 @@ public sealed partial class VbaMachine
             if (attached.TryGetValue(module.Name, out var there) && there.Type.Library != FormsLibrary.Library)
                 continue;
             var type = FormsLibrary.TypeOf(module.Name, module.Form);
-            attached[module.Name] = new Attached(type, null, machine => new Dialog(machine.Dialogs, module.Form ?? throw VbaErrors.Raise(VbaErrors.CannotCreate), type, machine.Cells).Root);
+            attached[module.Name] = new Attached(type, null, machine => Loaded(machine, module.Form, type));
         }
         if (has && !libraries.Exists(l => l.Name.Equals(FormsLibrary.Library.Name, StringComparison.OrdinalIgnoreCase)))
             libraries.Add(FormsLibrary.Library);
+    }
+
+    /// <summary>A dialog as it was designed, with what the cells have that its controls are bound to.</summary>
+    static FormControl Loaded(VbaMachine machine, VbaForm? design, VbaType type)
+    {
+        var dialog = new Dialog(machine.Dialogs, design ?? throw VbaErrors.Raise(VbaErrors.CannotCreate), type, machine.Cells);
+        dialog.Bind();
+        return dialog.Root;
     }
 
     /// <summary>The object of a form's class a host's object belongs to.</summary>
@@ -46,12 +54,12 @@ public sealed partial class VbaMachine
     /// Ends an object of a form's class though variables may still hold it, as Unload does: its Terminate runs, and its variables are as at the beginning
     /// (measured: a program that still holds the dialog reads them empty).
     /// </summary>
-    internal async ValueTask EndAsync(VbaInstance gone)
+    internal async ValueTask EndAsync(VbaInstance gone, bool isTold)
     {
         if (gone.IsTerminated)
             return;
         gone.IsTerminated = true;
-        if (gone.Class.Terminate is { } last)
+        if (isTold && gone.Class.Terminate is { } last)
             await FinishAsync(Begin(last, gone, []));
         Terminate(gone);
         for (var i = 0; i < gone.Fields.Length; i++)

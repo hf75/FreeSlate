@@ -7,7 +7,7 @@ static class StandardOle
 {
     public static readonly VbaLibrary Library = new("stdole", l =>
     {
-        l.Add(VbaFont.Described, VbaPicture.Described, Alias("StdFont", VbaFont.Described, () => new VbaFont()), Alias("StdPicture", VbaPicture.Described, () => new VbaPicture([])), Alias("IFontDisp", VbaFont.Described, null),
+        l.Add(VbaFont.Described, VbaPicture.Described, Alias("StdFont", VbaFont.Described, VbaFont.Whole), Alias("StdPicture", VbaPicture.Described, () => new VbaPicture([])), Alias("IFontDisp", VbaFont.Described, null),
             Alias("IPictureDisp", VbaPicture.Described, null), VbaType.Module("StdFunctions", DescribeFunctions));
         l.Enum("OLE_TRISTATE", "Unchecked = 0, Checked, Gray");
         l.Enum("LoadPictureConstants", "Default = 0, Monochrome, VgaColor, Color = 4");

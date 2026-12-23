@@ -35,13 +35,22 @@ sealed partial class FormControl
         Show();
     }
 
-    /// <summary>Takes another font: "Set Label1.Font = Label2.Font" shares it from then on, "Label1.Font = "Arial"" changes its name.</summary>
-    internal void SetFont(VbaFont font)
+    internal void SetBorder(int style, int effect)
     {
-        Font.Changed -= FontChanged;
-        Font = font;
-        Listen(font);
-        FontChanged("");
+        (BorderStyle, SpecialEffect) = (style, effect);
+        if (Rows != null && Edit == null)
+            (OwnWidth, OwnHeight, IsFitted) = (Width, Height, false);
+    }
+
+    /// <summary>Takes another font: "Set Label1.Font = f" makes its own font like the other, which stay two (measured: changing f later changes nothing here).</summary>
+    internal void TakeFont(VbaValue value)
+    {
+        var font = value.As<VbaFont>() ?? throw VbaErrors.Mismatch();
+        ChangeFont(own =>
+        {
+            (own.Name, own.Size, own.Weight, own.Charset) = (font.Name, font.Size, font.Weight, font.Charset);
+            (own.IsItalic, own.IsUnderlined, own.IsStruckThrough) = (font.IsItalic, font.IsUnderlined, font.IsStruckThrough);
+        });
     }
 
     /// <summary>The letter that goes to it together with Alt, as the property gives it: the first of a text.</summary>
@@ -79,6 +88,7 @@ sealed partial class FormControl
         (Tag, HelpTopic) = (from.Text("Tag"), from.Number("HelpContextID"));
         (Width, Height) = design.Kind == VbaControlKind.Other ? (0, 0) : design.Extent;
         Before = (X, Y, Width, Height);
+        (OwnWidth, OwnHeight) = (Width, Height);
         IsVisible = Kind == VbaControlKind.Form || design.Visible;
         IsEnabled = design.Enabled;
         (BackColor, ForeColor, BorderColor) = (from.Number("BackColor", BackColor), from.Number("ForeColor", ForeColor), from.Number("BorderColor", BorderColor));
@@ -112,6 +122,8 @@ sealed partial class FormControl
             if (Site is Dialog dialog)
                 control.Number = dialog.NextNumber();
             control.Begin(inner);
+            if (control.Tab != null)
+                control.Tab.Page = control;
         }
     }
 
