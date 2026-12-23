@@ -1,0 +1,168 @@
+# hash=23288A3D07FC05F7 excel=16.0.20625 asked=2026-12-23
+== Made
+Name $Rectangle 1, Left D10, Top D10, Width D50, Height D20, Index L1, Text $, Caption $, Placement L1, Locked B-1, PrintObject B-1, Visible B-1, Enabled E1004, ZOrder L1, OnAction $, Shadow B0, RoundedCorners B0, HorizontalAlignment L-4131, VerticalAlignment L-4160, Orientation L-4128, AutoSize E1004, Formula $, LockedText B-1
+$Rectangle
+$Oval | $Oval 2 | D70 | D50
+$Line | $Straight Connector 3 | D130 | D50 | D20
+ArrowHeadStyle L-4142, ArrowHeadLength L-4138, ArrowHeadWidth L-4138
+$Arc | $Arc 4 | D240 | D240
+$TextBox | $TextBox 5 | D250 | D50
+$Some words | $Some words | $Some words | L10
+D14 | B-1 | B0
+L-4108
+L-4107
+B-1
+L15785160
+L65535 | L6
+L460809
+L-4138
+L-4115
+S1,35
+L7
+L-4142 | L0
+L-4142 | L0
+== Counted
+$Group 23 | L6 | L-2 | $GroupObject
+$Rounded Rectangle 3 | L1 | L5 | $Rectangle
+$Isosceles Triangle 4 | L1 | L7 | $Rectangle
+$Arc 5 | L1 | L25 | $Arc
+$Right Arrow 6 | L1 | L33 | $Rectangle
+$Flowchart: Process 7 | L1 | L61 | $Rectangle
+$Rectangular Callout 8 | L1 | L105 | $Rectangle
+$Line Callout 1 9 | L2 | L109 | $Rectangle
+$Straight Connector 10 | L1 | L183 | $Rectangle
+$5-Point Star 11 | L1 | L92 | $Rectangle
+$Block Arc 12 | L1 | L20 | $Arc
+$TextBox 13 | L17 | L1 | $TextBox
+$TextBox 14 | L17 | L1 | $TextBox
+$Straight Connector 15 | L9 | L-2 | $Line
+$Straight Arrow Connector 16 | L1 | L-2 | $Line
+$Elbow Connector 17 | L1 | L-2 | $Rectangle
+$Curved Connector 18 | L1 | L-2 | $Rectangle
+$Freeform 19 | L5 | L138 | $Drawing
+$Freeform 20 | L5 | L138 | $Drawing
+$Rectangle 21 | L1 | L1 | $Rectangle
+$Chart 22 | L3 | L-2 | $ChartObject
+Rectangles 2
+Ovals 0
+Arcs 2
+Lines 2
+TextBoxes 2
+Pictures 0
+GroupObjects 1
+Drawings 2
+Buttons 0
+CheckBoxes 0
+DrawingObjects 21
+ChartObjects 1
+OLEObjects 0
+Labels 0
+$Rectangles
+$Rectangle
+$Rounded Rectangle 3
+E1004
+$Isosceles Triangle 4
+$Rectangle
+$TextBox
+L2
+B0
+E1004
+L0
+L0
+== Buttons1
+$Button | $Button 1 | D9,75 | D9,75 | D80,25 | D24,75 | $Schaltfläche 1 | $
+$Press
+$Press it
+$Now
+$Questions.xlsm!Act
+$btn
+B-1
+D12
+L8
+L0
+L-2
+L1
+$Now
+$Button
+$Now
+$Now
+$CheckBox | $Check Box 2 | $Kontrollkästchen 2 | L-4146
+D1
+$C3
+B-1
+B0
+L-4146
+B-1
+L1
+== Controls1
+L0 | $Button 1 | L8 | L0 | $Button | S9,75 | S45 | S30
+Value E438, Max E438, Min E438, SmallChange E438, LargeChange E438, LinkedCell E438, ListFillRange E438, ListCount E438, ListIndex E438, DropDownLines E438, MultiSelect E438, PrintObject B0, Enabled B-1, LockedText B-1
+L1 | $Check Box 2 | L8 | L1 | $CheckBox | S60 | S45 | S30
+Value L-4146, Max E438, Min E438, SmallChange E438, LargeChange E438, LinkedCell $, ListFillRange E438, ListCount E438, ListIndex E438, DropDownLines E438, MultiSelect E438, PrintObject B-1, Enabled B-1, LockedText B-1
+L2 | $Drop Down 3 | L8 | L2 | $DropDown | S109,5 | S45 | S30
+Value D0, Max E438, Min E438, SmallChange E438, LargeChange E438, LinkedCell $, ListFillRange $, ListCount D0, ListIndex D0, DropDownLines D8, MultiSelect E1004, PrintObject B-1, Enabled B-1, LockedText E438
+E1004
+L4 | $Group Box 4 | L8 | L4 | $GroupBox | S210 | S45 | S30
+Value E438, Max E438, Min E438, SmallChange E438, LargeChange E438, LinkedCell E438, ListFillRange E438, ListCount E438, ListIndex E438, DropDownLines E438, MultiSelect E438, PrintObject B-1, Enabled B-1, LockedText B-1
+L5 | $Label 5 | L8 | L5 | $Label | S259,5 | S45 | S30
+Value E438, Max E438, Min E438, SmallChange E438, LargeChange E438, LinkedCell E438, ListFillRange E438, ListCount E438, ListIndex E438, DropDownLines E438, MultiSelect E438, PrintObject B-1, Enabled B-1, LockedText B-1
+L6 | $List Box 6 | L8 | L6 | $ListBox | S309,75 | S45 | S32,25
+Value D0, Max E438, Min E438, SmallChange E438, LargeChange E438, LinkedCell $, ListFillRange $, ListCount D0, ListIndex D0, DropDownLines E438, MultiSelect L-4142, PrintObject B-1, Enabled B-1, LockedText E438
+L7 | $Option Button 7 | L8 | L7 | $OptionButton | S360 | S45 | S30
+Value L-4146, Max E438, Min E438, SmallChange E438, LargeChange E438, LinkedCell $, ListFillRange E438, ListCount E438, ListIndex E438, DropDownLines E438, MultiSelect E438, PrintObject B-1, Enabled B-1, LockedText B-1
+L8 | $Scroll Bar 8 | L8 | L8 | $ScrollBar | S409,5 | S45 | S30
+Value D0, Max D100, Min D0, SmallChange D1, LargeChange D10, LinkedCell $, ListFillRange E438, ListCount E438, ListIndex E438, DropDownLines E438, MultiSelect E438, PrintObject B-1, Enabled B-1, LockedText E438
+L9 | $Spinner 9 | L8 | L9 | $Spinner | S459,75 | S45 | S30
+Value D0, Max D30000, Min D0, SmallChange D1, LargeChange E438, LinkedCell $, ListFillRange E438, ListCount E438, ListIndex E438, DropDownLines E438, MultiSelect E438, PrintObject B-1, Enabled B-1, LockedText E438
+L4
+$two
+L3
+D3
+D3 | $blue | $red | $green | D0 | D0
+D2 | $red
+D2 | $red
+D2 | $y
+D0
+L3
+B0 | B-1
+D5 | D50 | D2 | D7 | D20 | D20
+D50
+== Framed
+E1004
+B0
+E1004
+E1004
+B-1
+S50,6246 | S20,8315
+Name $Arial, Size D16, Bold B-1, Italic B-1, Underline L2, Color L255, ColorIndex L3, Strikethrough B-1, Superscript B-1, Subscript B0, FontStyle $Bold Italic, ThemeColor E1004, TintAndShade S0, ThemeFont L0
+Name $, Size D16, Bold B0, Italic B0, Underline L2, Color L-2147483648, ColorIndex E440, Strikethrough B-1, Superscript B-1, Subscript B0, FontStyle $Regular
+Name $Aptos Narrow, Size D11, Bold B0, Italic B0, Underline L-4142, Color L16777215, ColorIndex L2
+L16711680
+L-1 | L-1
+$in it
+$in !!
+$in !!
+$n 
+L5
+== Themes
+$OfficeTheme
+L12
+L1 | $0 | L1
+L2 | $FFFFFF | L2
+L3 | $41280E | L3
+L4 | $E8E8E8 | L4
+L5 | $826015 | L5
+L6 | $3271E9 | L6
+L7 | $246B19 | L7
+L8 | $D59E0F | L8
+L9 | $932BA0 | L9
+L10 | $2EA74E | L10
+L11 | $867846 | L11
+L12 | $7D6096 | L12
+E-2147024809
+L1971210
+$ThemeColor
+$Aptos Display | $Aptos Narrow | L3 | $ThemeFonts | $ThemeFont
+$Verdana
+$ThemeEffectScheme
+$Verdana

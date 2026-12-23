@@ -294,7 +294,7 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
         }
     }
 
-    /// <summary>Where runs of letters that look alike lie among some characters.</summary>
+    /// <summary>Where runs of letters that look alike lie among some characters; one goes on over the end of a paragraph (measured).</summary>
     public IReadOnlyList<(int Start, int Length)> Runs(int start, int length)
     {
         var found = new List<(int Start, int Length)>();
@@ -308,7 +308,7 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
                 var (from, to) = (Math.Max(at, start), Math.Min(end, start + length));
                 if (from < to)
                 {
-                    if (before != null && before.Parent == paragraph && Alike(before, piece))
+                    if (before != null && Alike(before, piece))
                         found[^1] = (found[^1].Start, to - found[^1].Start);
                     else
                         found.Add((from, to - from));
@@ -385,7 +385,7 @@ sealed class LetterPlace(DrawingText text, XElement piece) : FormatPlace(text.Bo
             var theme = Colors.Theme;
             return said switch
             {
-                null or "" => (string?)text.Letters?.Attribute("idx") == "major" ? theme.MajorLatin : theme.MinorLatin,
+                null => (string?)text.Letters?.Attribute("idx") == "major" ? theme.MajorLatin : theme.MinorLatin,
                 "+mn-lt" => theme.MinorLatin,
                 "+mj-lt" => theme.MajorLatin,
                 _ => said,

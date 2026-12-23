@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Drawings;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx;
@@ -49,6 +50,28 @@ public sealed partial class Worksheet
             made.Element(Xdr + "txBody")!.Element(Dm + "bodyPr")!.Add(new XElement(Dm + "spAutoFit"));
             return made;
         });
+    }
+
+    /// <summary>The corner of a cell on the sheet, in points.</summary>
+    internal (double Left, double Top) CornerOf(CellRef cell)
+    {
+        var (x, y, _, _) = Area(new RangeRef(cell), new DrawingEdits.Geometry(this));
+        return (x / EmuPerPoint, y / EmuPerPoint);
+    }
+
+    /// <summary>
+    /// Gives a new picture the number behind its own and the name for it: Excel uses up a number for each picture a macro brings from a file (measured: the first one is "Picture 2" with the number 3).
+    /// </summary>
+    internal SheetDrawing Renumber(SheetDrawing picture)
+    {
+        picture.Edit(e =>
+        {
+            var named = e.Elements().First().Elements().First(p => p.Name.LocalName == "cNvPr");
+            var number = (int)Dml.Number(named, "id", 0) + 1;
+            named.SetAttributeValue("id", number.ToString(CultureInfo.InvariantCulture));
+            named.SetAttributeValue("name", string.Create(CultureInfo.InvariantCulture, $"{ObjectNames.Picture(Workbook.Culture)} {number - 1}"));
+        });
+        return Drawings[^1];
     }
 
     /// <summary>Puts a shape with an outline of points on the sheet; one that is not closed looks like a line.</summary>

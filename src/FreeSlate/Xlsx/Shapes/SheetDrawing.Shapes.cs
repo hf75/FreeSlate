@@ -15,6 +15,21 @@ public sealed partial class SheetDrawing
     /// <summary>Whether the object says a look of its own: a chart does not, whose area has one.</summary>
     internal bool HasFormats => Shape.Elements().Any(e => e.Name.LocalName is "spPr" or "grpSpPr");
 
+    /// <summary>The object's element in the drawing, to be read only.</summary>
+    internal XElement Markup => Shape;
+
+    /// <summary>Makes several changes of the object at once.</summary>
+    internal void Together(Action change) => Change(change);
+
+    const string Graphics = "graphicData";
+
+    /// <summary>What a frame holds that is no chart, by the address files name it by.</summary>
+    string? Held => Shape.Name.LocalName == "graphicFrame" ? (string?)Shape.Descendants(A + Graphics).FirstOrDefault()?.Attribute("uri") : null;
+
+    internal bool IsSmartArt => Held?.EndsWith("/diagram", StringComparison.Ordinal) == true;
+
+    internal bool IsSlicer => Held?.EndsWith("/slicer", StringComparison.Ordinal) == true || Held?.EndsWith("/timeslicer", StringComparison.Ordinal) == true;
+
     /// <summary>The number the drawing names the object by.</summary>
     internal int Number => (int)Math.Clamp(Dml.Number(Named, "id", 0), int.MinValue, int.MaxValue);
 
@@ -50,6 +65,48 @@ public sealed partial class SheetDrawing
             return (holder, holder?.Name.LocalName switch { "cNvPicPr" => "picLocks", "cNvCxnSpPr" => "cxnSpLocks", "cNvGrpSpPr" => "grpSpLocks", "cNvGraphicFramePr" => "graphicFrameLocks", _ => "spLocks" });
         }
     }
+
+    /// <summary>The cells the first and the last corner of the object lie in; one that ends with a cell reaches into the next (measured: over C4:E8 it goes to F9).</summary>
+    internal (CellRef First, CellRef Last) Corners
+    {
+        get
+        {
+            var geometry = new DrawingEdits.Geometry(Sheet);
+            var box = Box(geometry);
+            var (from, to) = (geometry.Marker(box.X, box.Y), geometry.Marker(box.X + box.Width, box.Y + box.Height));
+            return (new CellRef(from.Row, from.Column), new CellRef(to.Row, to.Column));
+        }
+    }
+
+    /// <summary>Mirrors the object across, or down; one that is turned is turned the other way then, as its mirror image is (measured).</summary>
+    internal void Mirror(bool down) => Change(() =>
+    {
+        if (Transform is not { } transform)
+            return;
+        var name = down ? "flipV" : "flipH";
+        transform.SetAttributeValue(name, SheetSections.Flag(transform, name, false) ? null : "1");
+        if (Rotation is not 0 and var turned)
+        {
+            var (x, y, width, height) = Now;
+            Move(x, y, width, height, 360 - turned);
+        }
+    });
+
+    /// <summary>How the object is shown without colors (ECMA-376 Part 1, 20.1.10.10), by its number for macros; 1 where nothing is said.</summary>
+    internal int ColorlessWay
+    {
+        get => Math.Max(1, Array.IndexOf(Colorless, (string?)Looks?.Attribute("bwMode") ?? "auto"));
+        set => Change(() => Looks?.SetAttributeValue("bwMode", value == 1 ? null : Colorless[value]));
+    }
+
+    internal static readonly string[] Colorless = ["clr", "auto", "gray", "ltGray", "invGray", "grayWhite", "blackGray", "blackWhite", "black", "white", "hidden"];
+
+    XElement? Looks => Shape.Elements().FirstOrDefault(e => e.Name.LocalName is "spPr" or "grpSpPr");
+
+    /// <summary>Whether the outline has two ends that can carry arrowheads: a line, an arc, a bracket, an outline of its own that is not closed.</summary>
+    internal bool HasEnds => Kind == DrawingKind.Connector || (Preset is { } preset ? preset is "line" or "lineInv" or "arc" || preset.EndsWith("Bracket", StringComparison.Ordinal) || preset.EndsWith("Brace", StringComparison.Ordinal)
+        || preset.EndsWith("Pair", StringComparison.Ordinal) || preset.Contains("allout", StringComparison.Ordinal) && !preset.StartsWith("wedge", StringComparison.Ordinal)
+        : Geometry is { } geometry && !geometry.Descendants(A + "close").Any());
 
     /// <summary>Whether width and height keep their relation when one of them is changed.</summary>
     internal bool KeepsRatio
@@ -235,6 +292,27 @@ public sealed partial class SheetDrawing
             var at = (sites[site].X, sites[site].Y);
             Span(begins ? at : from, begins ? end : at);
         }
+    });
+
+    /// <summary>
+    /// Draws a bent or curved connector from one place to another that leaves the first one to the right (0), down (1), left (2) or up (3): its outline begins to the right, so its box is turned.
+    /// </summary>
+    internal void Lead((double X, double Y) from, (double X, double Y) to, int way) => Change(() =>
+    {
+        if (Transform is not { } transform)
+            return;
+        // Seen in the turned box, where the way out is to the right.
+        var turned = way * Math.PI / 2;
+        var (dx, dy) = (to.X - from.X, to.Y - from.Y);
+        var (along, across) = (dx * Math.Cos(turned) + dy * Math.Sin(turned), dy * Math.Cos(turned) - dx * Math.Sin(turned));
+        var (width, height) = (Math.Abs(along), Math.Abs(across));
+        var middle = ((from.X + to.X) / 2, (from.Y + to.Y) / 2);
+        // A box that is turned upside down is written turned the other way and mirrored: Excel keeps the turn as it is and mirrors what goes back.
+        transform.SetAttributeValue("rot", null);
+        transform.SetAttributeValue("flipH", along < 0 ? "1" : null);
+        transform.SetAttributeValue("flipV", across < 0 ? "1" : null);
+        static long Whole(double value) => (long)Math.Round(value * Emu);
+        Move(Whole(middle.Item1 - width / 2), Whole(middle.Item2 - height / 2), Whole(width), Whole(height), way * 90);
     });
 
     /// <summary>Draws a line or connector from one place to another, in points.</summary>
