@@ -163,7 +163,42 @@ sealed partial class QueryTables
             Left(connection);
     }
 
-    /// <summary>Takes the plain ranges away whose cells are all emptied, and what filled them.</summary>
+    /// <summary>The plain ranges that lie in a block of cells.</summary>
+    public List<QueryTable> Within(Worksheet sheet, RangeRef block) => None ? [] : [.. All.Where(q => q.Table == null && ReferenceEquals(q.Sheet, sheet) && q.Range is { } range && block.Contains(range))];
+
+    /// <summary>
+    /// Has plain ranges belong to the sheet their cells were moved to, and the names of these with them (measured by cutting
+    /// one out). Where the other sheet has the name for another range it gets the next one, which is not measured.
+    /// </summary>
+    public void Moved(List<QueryTable> ranges, Worksheet to)
+    {
+        foreach (var one in ranges)
+        {
+            var (package, from, name, hidden) = (book.Package, one.Sheet, CellsName(one.Name), false);
+            if (from.Part == null || to.Part == null || package.Relationships(from.Part).FirstOrDefault(r => r.Is("queryTable") && string.Equals(r.Target, one.Part, StringComparison.OrdinalIgnoreCase)) is not { } relationship)
+                continue;
+            RangeRef? cells = null;
+            foreach (var known in book.Names.Where(n => ReferenceEquals(n.Sheet, from) && string.Equals(n.Name, name, StringComparison.OrdinalIgnoreCase)).ToList())
+            {
+                (cells, hidden) = (Places.Read(book, known.Text, from)?.Range, known.Hidden);
+                book.Names.Remove(name, from);
+            }
+            var taken = All.Any(q => ReferenceEquals(q.Sheet, to) && string.Equals(CellsName(q.Name), name, StringComparison.OrdinalIgnoreCase));
+            var free = taken ? FreeName(to) : null;
+            RangeEditor.Unrelate(package, from.Part, relationship.Id);
+            RangeEditor.AddRelationship(package, to.Part, RelationshipType, SheetParts.Relative(to.Part, one.Part), false);
+            seen = default;
+            if (All.Length > 0 && free != null)
+                one.Change(root => root.SetAttributeValue("name", XString.Encode(free)));
+            if (cells is { } range)
+                one.Cells(range, hidden);
+        }
+    }
+
+    /// <summary>
+    /// Takes the plain ranges away whose contents are all taken out, and what filled them. (Measured: not where their formats
+    /// go as well, which leaves a query table over empty cells.)
+    /// </summary>
     public void Emptied(Worksheet sheet, RangeRef cells)
     {
         if (None)

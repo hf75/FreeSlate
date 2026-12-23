@@ -1,3 +1,5 @@
+using FreeSlate.Xlsx.Editing;
+
 namespace FreeSlate.Xlsx.Queries;
 
 /// <summary>What fills a plain range of a sheet: the rows of a table from outside, the lines of a text file, the cells of a page.</summary>
@@ -24,8 +26,8 @@ abstract class RangeSource
     /// <summary>Writes one of its columns alone, where others lie between them.</summary>
     public virtual void WriteColumn(Worksheet sheet, int source, int row, int column, int rows) => throw new NotSupportedException();
 
-    /// <summary>Makes the columns of the range as wide as what they hold needs: whole columns, whatever stands above and below.</summary>
-    public virtual void Fit(Worksheet sheet, RangeRef range) => sheet.AutoFitColumns(range.Column, range.LastColumn);
+    /// <summary>Makes the columns of the range as wide as what it holds needs, and what stands right below it.</summary>
+    public virtual void Fit(Worksheet sheet, RangeRef range) => sheet.AutoFitColumns(TableEditor.Fitted(range));
 }
 
 /// <summary>The rows of a table from outside for a plain range.</summary>

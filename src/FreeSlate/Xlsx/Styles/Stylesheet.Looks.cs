@@ -6,14 +6,15 @@ namespace FreeSlate.Xlsx.Styles;
 public sealed partial class Stylesheet
 {
     /// <summary>The content of a differential format that makes a change: what stands inside dxf, without a prefix (measured: a bold or italic font says of both whether it is).</summary>
-    internal static string Differential(FormatChange change, Stylesheet styles)
+    /// <param name="whole">Whether a bold font also says that it is not italic, and the other way round; the formats of a table's columns do not (measured).</param>
+    internal static string Differential(FormatChange change, Stylesheet styles, bool whole = true)
     {
         var parts = new List<XElement>();
         if ((change.Parts & FormatParts.Font) != 0)
         {
-            var either = change.Bold != null || change.Italic != null;
+            var either = whole && (change.Bold != null || change.Italic != null);
             static XElement On(string name, bool on) => on ? new XElement(name) : new XElement(name, new XAttribute("val", "0"));
-            var font = new XElement("font", either ? On("b", change.Bold ?? false) : null, either ? On("i", change.Italic ?? false) : null, change.Strike is { } strike ? On("strike", strike) : null,
+            var font = new XElement("font", change.Bold is { } bold ? On("b", bold) : either ? On("b", false) : null, change.Italic is { } italic ? On("i", italic) : either ? On("i", false) : null, change.Strike is { } strike ? On("strike", strike) : null,
                 change.Underline is { } underline ? underline == UnderlineStyle.Single ? new XElement("u") : new XElement("u", new XAttribute("val", UnderlineNames[(int)underline])) : null,
                 change.VerticalAlign is { } vertical ? new XElement("vertAlign", new XAttribute("val", vertical switch { FontVerticalAlign.Superscript => "superscript", FontVerticalAlign.Subscript => "subscript", _ => "baseline" })) : null,
                 change.FontSize is { } size ? new XElement("sz", new XAttribute("val", Number(size))) : null, Written("color", change.FontColor), change.FontName is { } name ? new XElement("name", new XAttribute("val", name)) : null);

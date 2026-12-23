@@ -240,6 +240,7 @@ static partial class RangeEditor
         var pieces = away ? Pieces(sheet, range, edit.Down, edit.Right) : [];
         var notes = away ? CommentEdits.Notes(sheet, range) : [];
         var sparklines = away ? RangeSparklines.Of(sheet, range) : [];
+        var filled = away ? book.QueryTableParts.Within(sheet, range) : [];
 
         // Cells that leave their table keep its looks where all of them come from it (measured).
         if (book.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range != range && t.Range.Contains(range) && !(ReferenceEquals(sheet, target) && t.Range.Intersects(edit.Destination))))
@@ -263,6 +264,7 @@ static partial class RangeEditor
             AddMerges(target, merges);
             AddLinks(sheet, target, links, edit.Down, edit.Right);
             AddPieces(target, pieces);
+            book.QueryTableParts.Moved(filled, target);
         }
         if (gone.Count > 0)
         {
@@ -458,7 +460,7 @@ static partial class RangeEditor
         Locked(sheet, range);
         Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
         Overwrite(sheet, range, what);
-        if (what != CellClear.Formats)
+        if (what == CellClear.Contents)
             sheet.Workbook.QueryTableParts.Emptied(sheet, range);
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
