@@ -51,8 +51,8 @@ sealed class BiffStream(byte[] data)
             length = (ushort)Math.Min(length, data.Length - at);
             if (BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(Position)) == ContinueFrt)
             {
-                // The data of a ContinueFrt record follows a header of its own (FrtHeader, 12 bytes).
-                var header = Math.Min(12, (int)length);
+                // The data of a ContinueFrt record follows a header of its own ([MS-XLS] 2.4.60, FrtHeaderOld, 4 bytes).
+                var header = Math.Min(4, (int)length);
                 at += header;
                 length -= (ushort)header;
             }

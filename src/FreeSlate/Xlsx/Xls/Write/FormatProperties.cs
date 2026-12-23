@@ -9,10 +9,15 @@ namespace FreeSlate.Xlsx.Xls;
 /// The parts of a format one by one, as the records of Excel 2007 and later list them ([MS-XLS] 2.5.288 XFProps): what a
 /// differential format sets, and what a named style's format has in colors.
 /// </summary>
-sealed class FormatProperties(Stylesheet styles)
+/// <param name="styles">The workbook's formats, for its colors.</param>
+/// <param name="numbered">The number a differential format's number format has in the file, from the number and the code of the workbook.</param>
+sealed class FormatProperties(Stylesheet styles, Func<int, string?, int>? numbered = null)
 {
     readonly BiffWriter data = new();
     int count;
+
+    /// <summary>How many parts there are.</summary>
+    public int Count => count;
 
     static XElement? Child(XElement? parent, string name) => parent?.Elements().FirstOrDefault(e => e.Name.LocalName == name);
 
@@ -161,8 +166,10 @@ sealed class FormatProperties(Stylesheet styles)
         }
         if (Child(format, "numFmt") is { } number)
         {
-            Pair(0x29, Whole((string?)number.Attribute("numFmtId")));
-            if ((string?)number.Attribute("formatCode") is { } code)
+            var code = (string?)number.Attribute("formatCode");
+            var id = Whole((string?)number.Attribute("numFmtId"));
+            Pair(0x29, numbered?.Invoke(id, code) ?? id);
+            if (code != null)
                 Wide(0x26, code);
         }
         if (Child(format, "protection") is { } protection)
@@ -188,16 +195,23 @@ sealed class FormatProperties(Stylesheet styles)
     /// </summary>
     public FormatProperties Colors(CellFormat format)
     {
+        static bool IsExact(StyleColor? color) => color is { Kind: ColorKind.Rgb or ColorKind.Theme };
+        static bool Shown(BorderEdge edge) => edge.Style != BorderStyle.None && IsExact(edge.Color);
         void Exact(int type, StyleColor? color)
         {
-            if (color is { Kind: ColorKind.Rgb or ColorKind.Theme })
+            if (IsExact(color))
                 Color(type, color);
         }
         void Line(int type, BorderEdge edge)
         {
-            if (edge.Style != BorderStyle.None && edge.Color is { Kind: ColorKind.Rgb or ColorKind.Theme })
+            if (Shown(edge))
                 Edge(type, edge);
         }
+        // That the font is one of the theme's is told only beside colors (measured with styles that have none).
+        var border = format.Border;
+        var colored = format is { ApplyFill: true, Fill.Pattern: not FillPattern.None } && (IsExact(format.Fill.Foreground) || IsExact(format.Fill.Background))
+            || format.ApplyFont && IsExact(format.Font.Color)
+            || format.ApplyBorder && (Shown(border.Top) || Shown(border.Bottom) || Shown(border.Left) || Shown(border.Right) || (border.DiagonalUp || border.DiagonalDown) && Shown(border.Diagonal));
         if (format is { ApplyFill: true, Fill.Pattern: not FillPattern.None })
         {
             Exact(1, format.Fill.Foreground);
@@ -206,17 +220,17 @@ sealed class FormatProperties(Stylesheet styles)
         if (format.ApplyFont)
         {
             Exact(5, format.Font.Color);
-            if (format.Font.Scheme != FontScheme.None)
+            if (colored && format.Font.Scheme != FontScheme.None)
                 Byte(0x25, (int)format.Font.Scheme);
         }
         if (format.ApplyBorder)
         {
-            Line(6, format.Border.Top);
-            Line(7, format.Border.Bottom);
-            Line(8, format.Border.Left);
-            Line(9, format.Border.Right);
-            if (format.Border.DiagonalUp || format.Border.DiagonalDown)
-                Line(0xA, format.Border.Diagonal);
+            Line(6, border.Top);
+            Line(7, border.Bottom);
+            Line(8, border.Left);
+            Line(9, border.Right);
+            if (border.DiagonalUp || border.DiagonalDown)
+                Line(0xA, border.Diagonal);
         }
         return this;
     }

@@ -247,7 +247,8 @@ sealed partial class XlsReader
                 if (record.Length >= 8)
                 {
                     record.Skip(4);
-                    book.RecalcId = record.I32();
+                    // The bits above the number say which formulas the calculation knew (measured).
+                    book.RecalcId = record.I32() & 0x3FFFF;
                 }
                 break;
             case Rt.Uncalced:
@@ -387,6 +388,7 @@ sealed partial class XlsReader
         var fill = record.U16();
         xf.PatternColor = fill & 0x7F;
         xf.BackgroundColor = (fill >> 7) & 0x7F;
+        xf.Button = !xf.Style && (fill & 0x4000) != 0;
         return xf;
     }
 
