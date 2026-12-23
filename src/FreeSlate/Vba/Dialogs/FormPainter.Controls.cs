@@ -10,6 +10,12 @@ sealed partial class FormPainter
     /// <summary>A dialog, a frame or a page: its ground and picture, its border with the caption of a frame in the upper line, its scroll bars and its controls.</summary>
     void Holder(FormControl control)
     {
+        // The controls of a sheet stand on what the sheet shows.
+        if (control.Kind == VbaControlKind.Form && dialog?.Document != null)
+        {
+            Inner(control);
+            return;
+        }
         Rect(left, top, width, height, control.Kind == VbaControlKind.Page ? FormColors.Face : FormColors.Of(control.BackColor));
         var (inside, border) = (FormSizes.Inside(control), FormSizes.BorderOf(control));
         if (control.Picture != null)

@@ -92,6 +92,13 @@ public sealed partial class VbaMachine
         program = null;
     }
 
+    /// <summary>The same with a type that has more members than the object's own: the controls that stand on a sheet.</summary>
+    internal void Attach(string module, VbaObject document, VbaType type)
+    {
+        attached[module] = new Attached(type, document, null);
+        program = null;
+    }
+
     /// <summary>
     /// Says what stands behind a form's module: the type with the form's members and its controls, and how such an object is made for each
     /// form a program opens.

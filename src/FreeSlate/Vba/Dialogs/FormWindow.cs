@@ -141,6 +141,12 @@ public sealed class FormWindow
         return Dialog.DoAsync(() => Dialog.TextAsync(text));
     }
 
+    /// <summary>
+    /// The user goes on elsewhere, with the cells of a sheet: the control that has the keys is left (LostFocus). For the controls of a sheet; a dialog has the keys until
+    /// it is closed.
+    /// </summary>
+    public ValueTask LeaveAsync() => Dialog.Document == null ? default : Dialog.DoAsync(Dialog.GoAwayAsync);
+
     /// <summary>The user closes the window by its cross: the macro may refuse (QueryClose); <see cref="IsOpen"/> tells.</summary>
     public ValueTask CloseAsync() => Dialog.DoAsync(() => Dialog.UnloadAsync(0));
 

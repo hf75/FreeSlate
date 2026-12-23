@@ -35,7 +35,7 @@ sealed partial class Dialog : IFormSite
 
     public ICellBinder? Cells { get; }
 
-    public VbaObject? Outside => null;
+    public VbaObject? Outside => Document;
 
     internal DialogStack Stack => all;
 
@@ -131,7 +131,12 @@ sealed partial class Dialog : IFormSite
                 return;
             (arguments, control) = ([strip.Controls.IndexOf(control), .. arguments], strip);
         }
-        if (control == Root)
+        if (Document is { } document)
+        {
+            if (control != Root)
+                await TellAsync(document, control, name, arguments);
+        }
+        else if (control == Root)
             await all.Machine.RaiseAsync(Root, name, arguments);
         else if (!control.IsDesigned)
         {
@@ -142,7 +147,12 @@ sealed partial class Dialog : IFormSite
             await all.Machine.RaiseAsync(Root, control.Name, OfHolder.Contains(name) ? Nobody.Instance : control, name, arguments);
     }
 
-    public void Changed(FormControl control) => Window.Touch(control);
+    public void Changed(FormControl control)
+    {
+        if (Document != null)
+            Touched.Add(control);
+        Window.Touch(control);
+    }
 
     // ---------------------------------------------------------------- coming and going
 

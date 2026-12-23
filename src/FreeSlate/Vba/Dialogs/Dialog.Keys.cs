@@ -58,6 +58,9 @@ sealed partial class Dialog
             return;
         switch (key)
         {
+            // On a sheet these are the control's alone.
+            case FormKeys.Tab or FormKeys.Return or FormKeys.Escape or FormKeys.Left or FormKeys.Right or FormKeys.Up or FormKeys.Down when Document != null:
+                break;
             case FormKeys.Tab when ctrl && Focus is { } inside && Around(inside) is { } strip:
                 if (strip.Tabs!.Next(shift ? -1 : 1) is { } next)
                     await strip.Tabs.GoAsync(next);

@@ -30,7 +30,7 @@ sealed partial class FormControl
     }
 
     /// <summary>The control that holds it: the dialog's object, a frame, a page; the multipage of a page.</summary>
-    internal VbaObject? ParentObject => Holder is { Kind: VbaControlKind.Form } ? (Holder.Dialog?.Instance as VbaObject ?? Holder) : Holder ?? Site.Outside;
+    internal VbaObject? ParentObject => Holder is { Kind: VbaControlKind.Form } ? (Holder.Dialog?.Document ?? Holder.Dialog?.Instance as VbaObject ?? Holder) : Holder ?? Site.Outside;
 
     /// <summary>The value a control stands for: that of its default member (measured for every kind).</summary>
     internal VbaValue BoundValue => Kind switch
