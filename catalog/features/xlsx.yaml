@@ -2363,10 +2363,11 @@ areas:
           sorting, filtering, slicers, finding, conditions, completion, validation, subtotals, headers of tables, charts,
           sparklines, CSV, OpenDocument and DataTypeToText treat them as Excel does. Checked by 1,773 questions on
           workbooks made by hand after the specification (questions/rich: 1,771 as Excel), 526 on fields behind cells
-          named by numbers (questions/r1c1/fields.tsv) and 143 steps of `small rich`. A window tells the
+          named by numbers (questions/r1c1/fields.tsv) and 145 steps of `small rich`. A window tells the
           icon of an entity under a point (WindowPart.DataTypeIcon). Values of types unknown to the engine
           (Python objects) are kept and shown by their fallback. A pivot table takes them by their texts: its labels hold
-          these, not the entities, and two entities of one text are one item.
+          these, not the entities, and two entities of one text are one item. An .xls file holds none of them:
+          Workbook.CompatibilityIssues names the cells.
         office: >-
           To formulas an entity, a picture and a link are #VALUE! (error 2015 through COM) for all but the functions
           that pass values on; a number, a text or a logical value with fields is what it is without. Two are equal by
