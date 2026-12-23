@@ -85,7 +85,7 @@ public sealed partial class PivotField
     /// <summary>The field's caption in the table: its own where it has one, else its name. No other field and no data field has the same.</summary>
     public string Caption
     {
-        get => IsValues ? Table.Definition.DataCaption : Definition?.Caption ?? SourceName;
+        get => IsValues ? Table.Definition.DataCaption : Definition?.Caption ?? CacheField?.Caption ?? SourceName;
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -211,11 +211,21 @@ public sealed partial class PivotField
     /// <summary>Whether several items can be chosen in the field's filter above the table. Switched off, the filter shows all items.</summary>
     public bool MultipleItems
     {
-        get => Definition?.MultipleItemSelectionAllowed ?? false;
+        get => Meaning is { } of ? ModelView.Read(Table, ModelFields.Of(Table.Workbook)).Pages.Exists(p => p.Entry == of.Entry && p.Several) : Definition?.MultipleItemSelectionAllowed ?? false;
         set
         {
             if (value == MultipleItems)
                 return;
+            if (Table.IsOnModel)
+            {
+                Change(_ =>
+                {
+                    var (entry, level) = Meaning!.Value;
+                    Table.Choose(entry, level, [], except: false);
+                    Table.HierarchyElement(entry).SetAttributeValue("multipleItemSelectionAllowed", value ? "1" : null);
+                });
+                return;
+            }
             Change(e =>
             {
                 e.SetAttributeValue("multipleItemSelectionAllowed", value ? "1" : null);
@@ -236,11 +246,16 @@ public sealed partial class PivotField
     /// <exception cref="ArgumentException">The field has no item of the name.</exception>
     public string? ChosenItem
     {
-        get => ChosenPlace is >= 0 and var place && place < Definition!.Items.Count ? new PivotItem(this, place).Name : null;
+        get => Table.IsOnModel ? ChosenMember : ChosenPlace is >= 0 and var place && place < Definition!.Items.Count ? new PivotItem(this, place).Name : null;
         set
         {
             if (Orientation != PivotAxis.Page)
                 throw new InvalidOperationException("The field is no filter above the table.");
+            if (Table.IsOnModel)
+            {
+                ChosenMember = value;
+                return;
+            }
             var place = value == null ? -1 : (Item(value) ?? throw new ArgumentException($"The field {Caption} has no item {value}.", nameof(value))).Place;
             Change(e =>
             {
@@ -255,6 +270,13 @@ public sealed partial class PivotField
     /// <summary>Shows all items again: those hidden one by one, and those a filter keeps away.</summary>
     public void ClearFilters() => Change(e =>
     {
+        if (Meaning is { } of)
+        {
+            Table.Choose(of.Entry, of.Level, [], except: false);
+            foreach (var field in ModelRenewal.Join(Table.Cache, of.Entry))
+                Table.RemoveFilters(field, _ => true);
+            return;
+        }
         foreach (var item in Definition!.Items)
             item.Element!.SetAttributeValue("h", null);
         Table.PageElement(Index)?.SetAttributeValue("item", null);
@@ -264,6 +286,11 @@ public sealed partial class PivotField
     /// <summary>Opens or closes all items of the field: whether they show what lies inside them.</summary>
     public void ShowDetail(bool show) => Change(_ =>
     {
+        if (Table.IsOnModel)
+        {
+            ShowModelDetail(show);
+            return;
+        }
         foreach (var item in Definition!.Items.Where(i => i.Type == "data"))
             item.Element!.SetAttributeValue("sd", show ? null : "0");
     });
@@ -341,6 +368,11 @@ public sealed partial class PivotItem
         {
             if (value == Visible)
                 return;
+            if (Field.Table.IsOnModel)
+            {
+                ShowMember(value);
+                return;
+            }
             if (!value && Field.Items.Count(i => i.Visible) == 1)
                 throw new InvalidOperationException("A pivot field shows at least one of its items.");
             Change(e => e.SetAttributeValue("h", value ? null : "1"));
@@ -350,8 +382,14 @@ public sealed partial class PivotItem
     /// <summary>Whether the item shows the items of the fields inside it; closed, it stands for all of them.</summary>
     public bool ShowDetail
     {
-        get => Definition.ShowDetail;
-        set => Change(e => e.SetAttributeValue("sd", value ? null : "0"));
+        get => Field.Table.IsOnModel ? Field.ModelDetail(Definition) : Definition.ShowDetail;
+        set => Change(e =>
+        {
+            if (Field.Table.IsOnModel)
+                Field.ShowModelDetail(Place, value);
+            else
+                e.SetAttributeValue("sd", value ? null : "0");
+        });
     }
 
     /// <summary>The item's caption in place of its value; null for none.</summary>
@@ -424,6 +462,13 @@ public sealed partial class PivotDataField
             var definition = Definition;
             if (value == definition.Function)
                 return;
+            if (Table.IsOnModel)
+            {
+                Table.Summarize(Index, value);
+                return;
+            }
+            if (value == PivotFunction.DistinctCount)
+                throw new InvalidOperationException("Different values are counted in PivotTable reports on the data model alone.");
             if (Table.Cache.Fields[definition.Field].IsCalculated)
                 throw new InvalidOperationException("A calculated field is always a sum.");
             var taken = Table.Definition.DataFields.Where(d => d != definition).Select(d => d.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);

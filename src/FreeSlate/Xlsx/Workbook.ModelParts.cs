@@ -9,6 +9,9 @@ public sealed partial class Workbook
     /// <exception cref="InvalidDataException">It is damaged.</exception>
     internal DataModel? ReadModel() => ModelParts.Read(Package, part, markup.Root!, Names);
 
+    /// <summary>The table ("Sales[]") or range ("Data!$A$1:$C$4") of the workbook that fills a table of the model now; null where none does.</summary>
+    internal string? ModelPlace(ModelTable table) => ModelParts.Place(Package, part, Names, table);
+
     /// <summary>
     /// Puts a data model into the package, or takes it out: its part, the list of its tables in the workbook part, the connections that fill
     /// them, the hidden names of the ranges and tables that are in it. Nothing is written where it says what the file says.
@@ -17,6 +20,7 @@ public sealed partial class Workbook
     internal void WriteModel(DataModel? model)
     {
         partChanged |= ModelParts.Write(Package, part, markup.Root!, Names, model);
+        this.model = null;
         Edited();
     }
 }

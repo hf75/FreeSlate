@@ -69,13 +69,14 @@ static class SlicerFrames
 
     /// <summary>A slicer's entry in the sheet's part.</summary>
     /// <param name="height">The height of an item in points.</param>
-    public static XElement Slicer(string name, SlicerCache cache, string caption, double height)
+    /// <param name="level">The level of an OLAP hierarchy it shows.</param>
+    public static XElement Slicer(string name, SlicerCache cache, string caption, double height, int level)
     {
         var element = new XElement(X14 + "slicer", new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute(Xr10 + "uid", SlicerParts.NewUid()), new XAttribute("cache", PivotMarkup.Encode(cache.Name)));
         if (caption.Length > 0)
             element.SetAttributeValue("caption", PivotMarkup.Encode(caption));
         if (cache.IsOlap)
-            element.SetAttributeValue("level", PivotMarkup.Text(cache.Slicers.FirstOrDefault()?.Level ?? 1));
+            element.SetAttributeValue("level", PivotMarkup.Text(level));
         element.SetAttributeValue("rowHeight", PivotMarkup.Text((int)Math.Round(height * 12700)));
         return element;
     }

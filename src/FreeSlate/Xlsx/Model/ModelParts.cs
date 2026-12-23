@@ -64,7 +64,7 @@ static class ModelParts
             if (KindOf(connection) != Worksheet)
             {
                 // Excel calls the connections of its queries "Query - Sales", in the user's language: "Abfrage - Sales".
-                table.SourceKind = table.Source is { Length: > 0 } source && name.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase) && Extension(connection)?.HasElements != true
+                table.SourceKind = table.Source is { Length: > 0 } source && name.TrimEnd("0123456789".ToCharArray()) is var plain && (name.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase) || plain.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase)) && Extension(connection)?.HasElements != true
                     ? ModelSourceKind.Query : ModelSourceKind.External;
                 continue;
             }
@@ -85,8 +85,45 @@ static class ModelParts
     /// <exception cref="InvalidOperationException">Excel would not take the model.</exception>
     public static bool Write(OpcPackage package, string workbook, XElement root, DefinedNames names, DataModel? model)
     {
-        var main = root.Name.Namespace;
+        var changed = Settle(package, workbook, root, names, model);
+        if (model == null)
+        {
+            if (package.FirstRelationship(workbook, Kind) is { External: false } relationship)
+                SheetParts.Remove(package, workbook, relationship);
+            return changed;
+        }
+        var bytes = ModelFile.Write(model);
+        if (PartOf(package, workbook) is not { } part)
+            SheetParts.Add(package, workbook, "/xl/model/item.data", bytes, Relationships + Kind, ContentType);
+        else if (!package.ReadBytes(part).AsSpan().SequenceEqual(bytes))
+            package.Replace(part, bytes);
+        return changed;
+    }
+
+    /// <summary>Puts the model itself among the parts to be saved, or takes it out, as <see cref="Write"/> puts it into the package.</summary>
+    /// <param name="parts">The parts that differ from the file's.</param>
+    /// <exception cref="InvalidOperationException">Excel would not take the model.</exception>
+    public static void Save(OpcPackage package, Dictionary<string, byte[]?> parts, string workbook, DataModel? model)
+    {
         var part = PartOf(package, workbook);
+        if (model == null)
+        {
+            if (part != null)
+                PackageParts.Remove(package, parts, workbook, package.FirstRelationship(workbook, Kind)!);
+            return;
+        }
+        if (part == null)
+            PackageParts.Add(package, parts, workbook, part = "/xl/model/item.data", Kind, ContentType);
+        parts[part] = ModelFile.Write(model);
+    }
+
+    /// <summary>
+    /// Brings what the workbook says of the model in step with it, but for the model's own part: the list of its tables, the connections, the names.
+    /// </summary>
+    /// <returns>Whether the workbook part says something else than before.</returns>
+    public static bool Settle(OpcPackage package, string workbook, XElement root, DefinedNames names, DataModel? model)
+    {
+        var main = root.Name.Namespace;
         var before = List(root)?.Element(X15 + "modelTables")?.Elements(X15 + "modelTable").ToList() ?? [];
         var document = Connections(package, workbook) ?? new XDocument(new XElement(main + "connections"));
         var connections = document.Root!;
@@ -94,16 +131,8 @@ static class ModelParts
         // The model knows the connections of its queries by name.
         foreach (var table in model?.Tables ?? [])
             Name(table, connections);
-        var bytes = model == null ? null : ModelFile.Write(model);
-        if (bytes == null)
-        {
-            if (package.FirstRelationship(workbook, Kind) is { External: false } relationship)
-                SheetParts.Remove(package, workbook, relationship);
-        }
-        else if (part == null)
-            SheetParts.Add(package, workbook, "/xl/model/item.data", bytes, Relationships + Kind, ContentType);
-        else if (!package.ReadBytes(part).AsSpan().SequenceEqual(bytes))
-            package.Replace(part, bytes);
+        if (model != null)
+            Storage.ModelIds.Give(model);
 
         foreach (var gone in before)
         {
@@ -127,7 +156,8 @@ static class ModelParts
         {
             if (!connections.Elements(main + "connection").Any(IsModel))
                 connections.Add(Connection(main, connections, ModelConnection, 5, X15 + "connection", "", [new XAttribute("keepAlive", 1)],
-                    [new XAttribute("description", "Data Model"), new XAttribute("background", 1)],
+                    // In the language of the program that makes it (measured in German; other languages are not known here).
+                    [new XAttribute("description", model.Book?.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) == true ? "Datenmodell" : "Data Model"), new XAttribute("background", 1)],
                     [new XElement(main + "dbPr", new XAttribute("connection", "Data Model Connection"), new XAttribute("command", "Model"), new XAttribute("commandType", 1)),
                         new XElement(main + "olapPr", new XAttribute("sendLocale", 1), new XAttribute("rowDrillCount", 1000))]));
             foreach (var table in model.Tables)
@@ -200,15 +230,51 @@ static class ModelParts
             return;
         }
         var source = table.Source ?? table.Name;
-        // "WorksheetConnection_Data!$A$1:$C$4" becomes the name "_xlcn.WorksheetConnection_DataA1C41": what a name cannot have is left out, and a number
-        // added. A table's name has nothing a name cannot have: "WorksheetConnection_T.1\x" is "_xlcn.WorksheetConnection_T.1\x".
+        // "WorksheetConnection_Data!$A$1:$C$4" becomes the name "_xlcn.WorksheetConnection_DataA1C4": what a name cannot have is left out. A table's name
+        // has nothing a name cannot have: "WorksheetConnection_T.1\x" is "_xlcn.WorksheetConnection_T.1\x".
         var plain = string.Concat(name.Where(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\'));
         var range = "_xlcn." + plain;
-        for (var number = 1; names[range] != null || number == 1 && plain != name; number++)
+        for (var number = 1; names[range] != null; number++)
             range = $"_xlcn.{plain}{number}";
         names.Put(range, source.Contains('!') ? source : source + "[]", null).Hidden = true;
         connections.Add(Connection(main, connections, name, Worksheet, X15 + "connection", filled, [], [], [], new XElement(X15 + "rangePr", new XAttribute("sourceName", range))));
     }
+
+    /// <summary>Whether a name is one of the hidden ones by which connections of the model find their table or range.</summary>
+    public static bool IsPlace(DefinedName name) => name.Hidden && name.Name.StartsWith("_xlcn.", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What a file says for a hidden name. Excel does not open a workbook in which it is an error, as #REF! is once the table or range is deleted
+    /// (measured). It writes the name of a deleted table then ("Sales"), and says at a refresh that it is not there; here a deleted range has a name
+    /// that is nowhere too ("DataA1B3" for Data!$A$1:$B$3). Where another table has the name by now, it stands for that one.
+    /// </summary>
+    public static string Written(Workbook book, DefinedName name)
+    {
+        const string prefix = "_xlcn.WorksheetConnection_";
+        if (!name.Text.Contains("#REF!", StringComparison.Ordinal))
+            return name.Text;
+        var gone = name.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name.Name[prefix.Length..] : name.Name;
+        return book.Tables[gone] == null ? gone : gone + "[]";
+    }
+
+    /// <summary>
+    /// Lets the hidden names of a table that is about to be a range stand for that range, with the row of the headers and without that of the
+    /// totals. Excel writes a link of the workbook to itself there ("[1]Data!$A$1:$B$3"), and finds the rows no more; here a refresh goes on.
+    /// </summary>
+    public static void Follow(DefinedNames names, Table table)
+    {
+        var range = table.Range with { LastRow = table.Range.LastRow - table.TotalsRows };
+        foreach (var name in names.Where(n => IsPlace(n) && string.Equals(n.Text, table.Name + "[]", StringComparison.OrdinalIgnoreCase)).ToList())
+            names.Put(name.Name, DataModel.PlaceOf(table.Sheet, range), name.Sheet).Hidden = true;
+    }
+
+    /// <summary>
+    /// The table ("Sales[]") or the range ("Data!$A$1:$C$4") of the workbook that fills a table of the model, as its hidden name says now: names
+    /// follow what happens to sheets and tables. Null where the table has no such name.
+    /// </summary>
+    public static string? Place(OpcPackage package, string workbook, DefinedNames names, ModelTable table) =>
+        table.Connection is { } name && Connections(package, workbook)?.Root is { } connections && Find(connections, name) is { } connection
+            && (string?)Extension(connection)?.Element(X15 + "rangePr")?.Attribute("sourceName") is { } range ? names[range]?.Text : null;
 
     /// <summary>What the connection of a query is called.</summary>
     public static string QueryConnection(string query) => "Query - " + query;
@@ -297,6 +363,11 @@ static class ModelParts
         var main = connection.Name.Namespace;
         return connection.Element(main + "extLst")?.Elements(main + "ext").Elements(X15 + "connection").FirstOrDefault();
     }
+
+    /// <summary>The number of the connection to the model itself, by which pivot caches name it; null where the workbook has none.</summary>
+    public static int? ModelConnectionId(OpcPackage package, string workbook) =>
+        Connections(package, workbook)?.Root is { } root && root.Elements(root.Name.Namespace + "connection").FirstOrDefault(IsModel) is { } connection
+            && int.TryParse((string?)connection.Attribute("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null;
 
     /// <summary>Whether a connection is the one to the model itself.</summary>
     static bool IsModel(XElement connection) => (string?)Extension(connection)?.Attribute("model") is "1" or "true";

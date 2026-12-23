@@ -72,6 +72,6 @@ sealed partial class PivotLayout
     static CellValue Asked(FilterDefinition filter, PivotValue value) =>
         value.Kind == PivotValueKind.Date && WholeDays(filter.Criteria) ? Math.Floor(value.Number) : value.ToCell();
 
-    static bool WholeDays(XElement? criteria) =>
+    internal static bool WholeDays(XElement? criteria) =>
         criteria?.Ancestors().FirstOrDefault(a => a.Name.LocalName == "filter").Child("extLst").Children("ext").Any(e => e.Child("pivotFilter") is { } own && PivotMarkup.Flag(own, "useWholeDay", false)) ?? false;
 }

@@ -38,5 +38,25 @@ static class ModelIds
         return result;
     }
 
+    /// <summary>Gives the tables that have no number yet theirs: the workbook names them by it, before the model is written.</summary>
+    public static void Give(DataModel model)
+    {
+        // The case of letters does not tell files apart.
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var table in model.Tables)
+        {
+            if (table.Id is { } known && !taken.Add(known))
+                table.Id = null;
+        }
+        foreach (var table in model.Tables)
+        {
+            // The number of a table a query fills is its name and one of its own: "Sales_0b1f…".
+            var asked = table is { SourceKind: ModelSourceKind.Query, Source.Length: > 0 };
+            table.Id ??= asked ? $"{For(table.Name, [])}_{Guid.NewGuid():D}" : For(table.Name, taken);
+            if (asked)
+                table.DataSourceId ??= Guid.NewGuid().ToString("D");
+        }
+    }
+
     static bool IsDevice(string id) => id.ToUpperInvariant() is "CON" or "PRN" or "AUX" or "NUL" or ['C', 'O', 'M', >= '0' and <= '9'] or ['L', 'P', 'T', >= '0' and <= '9'];
 }

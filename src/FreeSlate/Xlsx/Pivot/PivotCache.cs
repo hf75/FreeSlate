@@ -86,7 +86,7 @@ public sealed partial class PivotCache
         if (document.Root?.Name.LocalName != "pivotCacheDefinition")
             throw new InvalidDataException($"The part {Part} is no pivot cache definition.");
         read = bytes;
-        fields = null;
+        (fields, onModel) = (null, null);
         if (RecordsPart == null)
             (records, recordsRead) = (Unsaved.TryGetValue(bytes, out var held) ? held : null, null);
     }

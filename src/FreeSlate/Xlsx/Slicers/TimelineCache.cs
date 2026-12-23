@@ -46,6 +46,21 @@ public sealed partial class TimelineCache
 
     XElement? State => Root.Child("state");
 
+    /// <summary>Whether the filter is one of dates of the workbook's data model.</summary>
+    internal bool IsOnModel => Workbook.HasModel && PivotCache is { IsOnModel: true };
+
+    /// <summary>The column of the model whose dates it filters; null where the model has it no more, and for other filters.</summary>
+    internal ModelEntry? Entry => IsOnModel && ModelFields.Of(Workbook)[SourceName] is { IsMeasure: false } entry ? entry : null;
+
+    /// <summary>What the filter lets through as a set, which its name stands for in cube functions (measured by what ConvertToFormulas writes).</summary>
+    internal string AsSet => Period is not var (first, last) ? $"{{{SourceName}.[All]}}"
+        : $"Filter({{{SourceName}.Levels(1).Members}}, ({SourceName}.CurrentMember.MemberValue>=CDate(\"{Iso(first)}\") AND {SourceName}.CurrentMember.MemberValue<CDate(\"{Iso(last.AddDays(1))}\")))";
+
+    static string Iso(DateTime day) => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The place of its field among those of a pivot table's cache; -1 where the cache has none.</summary>
+    int FieldOf(PivotTable table) => SlicerSync.IndexOf(table.Cache.Fields, Entry is { } entry ? entry.Field(1) : SourceName);
+
     /// <summary>The number of the pivot cache, as the file gives it.</summary>
     internal uint? CacheId => State is { } state ? PivotMarkup.UInt(state, "pivotCacheId") : null;
 

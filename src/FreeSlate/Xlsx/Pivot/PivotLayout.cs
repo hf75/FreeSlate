@@ -146,6 +146,7 @@ sealed partial class PivotLayout
     /// <param name="tables">The tables, each with the cells it filled before; null for a new one.</param>
     public static void Apply(IReadOnlyList<(PivotTable Table, List<RangeRef>? Before)> tables)
     {
+        ModelRenewal.Run([.. tables.Select(t => t.Table)]);
         var layouts = new List<(PivotLayout Layout, List<RangeRef>? Before)>(tables.Count);
         foreach (var (table, before) in tables)
         {
@@ -337,6 +338,8 @@ sealed partial class PivotLayout
     {
         while (level < axis.Fields.Count && axis.Fields[level] < 0)
             level++;
+        if (answers != null && level < axis.Fields.Count)
+            level = answers.Next(axis.Rows, node, axis.Fields, level);
         if (level >= axis.Fields.Count)
             return;
         var field = axis.Fields[level];
@@ -385,7 +388,7 @@ sealed partial class PivotLayout
 
         void Put(int place, Node child)
         {
-            child.Collapsed = !definitionField.Items[place].ShowDetail && level < axis.LastReal;
+            child.Collapsed = level < axis.LastReal && (answers?.Closed(axis.Rows, child) ?? !definitionField.Items[place].ShowDetail);
             node.Children.Add(child);
             if (nodes > MaxNodes)
                 throw new InvalidOperationException($"The pivot table {definition.Name} has more items than a sheet has room for.");
@@ -517,6 +520,16 @@ sealed partial class PivotLayout
     {
         if (level >= axis.Fields.Count)
             return;
+        if (axis.Fields[level] >= 0 && node.Children.Count > 0 && node.Children[0].Level > level)
+        {
+            // The levels of a closed member's hierarchy, before those of the next one that is inside it, are of no item.
+            var skipped = 0;
+            for (; axis.Fields[level] >= 0 && level < node.Children[0].Level; level++, skipped++)
+                path.Add(new Step(null, -1));
+            Walk(axis, node, level, path, data);
+            path.RemoveRange(path.Count - skipped, skipped);
+            return;
+        }
         if (axis.Fields[level] == -2)
         {
             // Nothing below the data fields: no field after them, or an item collapsed.

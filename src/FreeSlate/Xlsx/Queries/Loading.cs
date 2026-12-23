@@ -54,7 +54,7 @@ static class Loading
     {
         var book = connection.Workbook;
         if (place.Kind == LoadPlace.Kinds.Model)
-            throw new NotSupportedException(ModelLoading.NotYet);
+            throw new NotSupportedException("Only queries load into the data model: make one of the connection.");
         if (place.Kind == LoadPlace.Kinds.ConnectionOnly)
             throw new InvalidOperationException("A connection is one already.");
         options?.Progress?.Report(connection);
@@ -169,15 +169,4 @@ static class Loading
         }
         query.OnlyConnected();
     }
-}
-
-/// <summary>
-/// The place for loading into the workbook's data model: it belongs to the model (Xlsx/Model), whose tables are made of the
-/// rows a connection answered (<see cref="Fetched.Table"/>).
-/// </summary>
-static class ModelLoading
-{
-    internal const string NotYet = "Loading into the data model is not there yet.";
-
-    public static RefreshResult Load(Query query, Fetched fetched) => throw new NotSupportedException(NotYet);
 }

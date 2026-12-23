@@ -1,0 +1,97 @@
+# Which coordinate goes before which: hierarchies that share columns, what a tuple says and what stands around it, the filters of WHERE and of an inner query.
+model shop
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].&[Red]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Kinds].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Kinds].[Colour].&[Red]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Color].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Kinds].[Colour].&[Red]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Product].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Kinds].[Product].&[Apple]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Color].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Kinds].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Kinds].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Color].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Kinds].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Product].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Product].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Kinds].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].&[Red]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Product].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Product].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Products].[Kinds].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Products].[Color].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Products].[Kinds].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Products].[Product].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Products].[Product].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Products].[Color].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Products].[Color].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Products].[Product].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Products].[Product].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Products].[Kinds].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Calendar].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Dates].[Year].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Calendar].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Dates].[Quarter].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Calendar].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Dates].[Year].Members*[Dates].[Quarter].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Year].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Dates].[Calendar].[Quarter].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Quarter].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Dates].[Calendar].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Date].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, [Dates].[Year].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Year].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, Head([Dates].[Date].Members,3) ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS [Dates].[Calendar].CurrentMember.UniqueName SELECT {[Measures].[x]} ON COLUMNS, Head([Dates].[Date].Members,3) ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE [Products].[Color].&[Red]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM (SELECT {[Products].[Color].&[Red],[Products].[Color].&[Blue]} ON COLUMNS FROM [Model])
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].&[Yellow]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].&[Yellow]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE [Products].[Color].&[Red]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Color].&[Yellow]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM (SELECT {[Products].[Color].&[Red],[Products].[Color].&[Blue]} ON COLUMNS FROM [Model])
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Kinds].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Product].&[Kite]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Products].[Product].&[Kite]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE [Products].[Color].&[Red]
+! WITH MEMBER [Measures].[x] AS ([Measures].[Total],[Dates].[Year].[All]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE {([Products].[Color].&[Blue],[Dates].[Year].&[2022]),([Products].[Color].&[Red],[Dates].[Year].&[2023])}
+! WITH MEMBER [Measures].[x] AS Count([Products].[Color].[Color].Members) SELECT {[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS Count(Existing [Products].[Color].[Color].Members) SELECT {[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS Count(Existing [Products].[Product].[Product].Members) SELECT {[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS Count(Existing [Products].[Product].[Product].Members) SELECT {[Measures].[x]} ON COLUMNS FROM (SELECT {[Products].[Color].&[Red],[Products].[Color].&[Blue]} ON COLUMNS FROM [Model])
+! WITH MEMBER [Measures].[x] AS Sum([Products].[Color].[Color].Members,[Measures].[Total]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM [Model] WHERE {[Products].[Color].&[Red],[Products].[Color].&[Blue]}
+! WITH MEMBER [Measures].[x] AS Sum([Products].[Color].[Color].Members,[Measures].[Total]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS FROM (SELECT {[Products].[Color].&[Red],[Products].[Color].&[Blue]} ON COLUMNS FROM [Model])
+! WITH MEMBER [Measures].[x] AS Sum([Products].[Product].[Product].Members,[Measures].[Total]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Color].Members ON ROWS FROM [Model]
+! WITH MEMBER [Measures].[x] AS Sum([Products].[Color].&[Red].Siblings,[Measures].[Total]) SELECT {[Measures].[Total],[Measures].[x]} ON COLUMNS, [Products].[Color].Members ON ROWS FROM [Model]
+! SELECT {[Measures].[Total]} ON COLUMNS, Head([Products].[Color].[Color].Members,1) ON ROWS FROM (SELECT {[Products].[Color].&[Red],[Products].[Color].&[Blue]} ON COLUMNS FROM [Model])
+! SELECT {[Measures].[Total]} ON COLUMNS, Head([Products].[Color].[Color].Members,1) ON ROWS FROM [Model] WHERE [Products].[Product].&[Apple]
+! SELECT {[Measures].[Total]} ON COLUMNS, TopCount([Products].[Color].[Color].Members,1,[Measures].[Total]) ON ROWS FROM (SELECT {[Products].[Color].&[Brown],[Products].[Color].&[Blue]} ON COLUMNS FROM [Model])
+! SELECT {[Measures].[Total]} ON COLUMNS, TopCount([Products].[Product].[Product].Members,1,[Measures].[Orders]) ON ROWS FROM [Model] WHERE {[Products].[Color].&[Brown],[Products].[Color].&[Blue]}
+! WITH SET [s] AS Head([Products].[Color].[Color].Members,1) SELECT {[Measures].[Total]} ON COLUMNS, [s] ON ROWS FROM (SELECT {[Products].[Color].&[Red],[Products].[Color].&[Blue]} ON COLUMNS FROM [Model])
+! WITH SET [s] AS Head([Products].[Color].[Color].Members,1) SELECT {[Measures].[Total]} ON COLUMNS, [s] ON ROWS FROM [Model] WHERE [Products].[Product].&[Apple]
+! SELECT {[Measures].[Total]} ON COLUMNS, {[Products].[Color].&[Red].PrevMember,[Products].[Color].&[Red].NextMember} ON ROWS FROM (SELECT {[Products].[Color].&[Blue],[Products].[Color].&[Red],[Products].[Color].&[Yellow]} ON COLUMNS FROM [Model])
+! WITH MEMBER [Measures].[x] AS [Products].[Color].CurrentMember.PrevMember.Name SELECT {[Measures].[x]} ON COLUMNS, [Products].[Color].[Color].Members ON ROWS FROM (SELECT {[Products].[Color].&[Blue],[Products].[Color].&[Red],[Products].[Color].&[Yellow]} ON COLUMNS FROM [Model])
+! WITH MEMBER [Measures].[x] AS Rank([Products].[Color].CurrentMember,[Products].[Color].[Color].Members) SELECT {[Measures].[x]} ON COLUMNS, [Products].[Color].[Color].Members ON ROWS FROM (SELECT {[Products].[Color].&[Blue],[Products].[Color].&[Red],[Products].[Color].&[Yellow]} ON COLUMNS FROM [Model])
+! WITH MEMBER [Measures].[x] AS [Products].[Color].CurrentMember.Children.Count SELECT {[Measures].[x]} ON COLUMNS, {[Products].[Color].[All]} ON ROWS FROM (SELECT {[Products].[Color].&[Blue],[Products].[Color].&[Red],[Products].[Color].&[Yellow]} ON COLUMNS FROM [Model])
+! SELECT {[Measures].[Total]} ON COLUMNS, [Products].[Color].[All].Children ON ROWS FROM (SELECT {[Products].[Color].&[Blue],[Products].[Color].&[Red],[Products].[Color].&[Yellow]} ON COLUMNS FROM [Model])
+= ([Measures].[Plan],[Products].[Color].&[Red],[Products].[Kinds].[Colour].&[Blue])
+= ([Measures].[Plan],[Products].[Color].&[Red],[Products].[Product].&[Saw])
+= ([Measures].[Plan],[Products].[Color].&[Red])
+= ([Measures].[Orders],[Products].[Color].&[Red],[Products].[Product].&[Saw])
+= ([Measures].[__XL_Count Products],[Products].[Color].&[Red],[Products].[Product].&[Saw])
+= (([Measures].[Total],[Products].[Color].&[Red]),[Dates].[Year].&[2023])
+= Sum({[Dates].[Year].&[2023]},([Measures].[Total],[Dates].[Calendar].[Year].&[2022]))
+= Sum({[Dates].[Calendar].[Year].&[2023].&[Q1]},([Measures].[Total],[Dates].[Year].&[2022]))
+= Sum({[Dates].[Calendar].[Year].&[2023].&[Q1]},([Measures].[Total],[Dates].[Quarter].&[Q2]))
+= Sum({[Dates].[Calendar].[Year].&[2023].&[Q1]},([Measures].[Total],[Dates].[Calendar].[Year].&[2022]))
+= Sum({[Dates].[Calendar].[Year].&[2023].&[Q1]},([Measures].[Total],[Dates].[Year].[All]))
+= Sum({[Dates].[Calendar].[Year].&[2023].&[Q1]},([Measures].[Total],[Dates].[Quarter].[All]))
+= Sum({[Dates].[Calendar].[Year].&[2023].&[Q1]},([Measures].[Total],[Dates].[Calendar].Parent))
+= Sum({[Dates].[Calendar].[Year].&[2023].&[Q1]},([Measures].[Total],[Dates].[Calendar].CurrentMember.Parent))
+= Sum({[Dates].[Date].&[2023-01-05T00:00:00]},([Measures].[Total],[Dates].[Year].&[2022]))
+= Sum({[Dates].[Date].&[2023-01-05T00:00:00]},([Measures].[Total],[Dates].[Year].[All]))
+= Sum({[Dates].[Date].&[2023-01-05T00:00:00]},([Measures].[Total],[Dates].[Date].[All]))
+= Sum({[Dates].[Year].&[2023]},([Measures].[Total],[Dates].[Date].&[2022-01-05T00:00:00]))
+= Aggregate({[Products].[Color].&[Red],[Products].[Color].&[Blue]})
+= Weekday(CDate("2023-03-05"),2)
+= Weekday(CDate("2023-03-06"))
+= Round(1.005,2)
+= Round(2.345,2)
+= Round(0.5)
+= Round(1.5)
+= [Products].[Color].&[Red].Properties("Member_Type")
+= [Products].[Color].[All].Properties("MEMBER_TYPE")
+= [Measures].[Total].Properties("MEMBER_TYPE")
+= [Products].[Color].[All].Properties("PARENT_COUNT")
+= [Products].[Color].[All].Properties("LEVEL_NUMBER")
+= [Products].[Color].[All].Properties("PARENT_UNIQUE_NAME")
+= [Products].[Color].[All].Properties("Key0")
+= [Products].[Color].[All].Properties("MEMBER_VALUE")
+= [Products].[Kinds].[Product].&[Apple].Properties("PARENT_LEVEL")
+= [Products].[Kinds].[Product].&[Apple].Properties("Key1")
+= [Dates].[Calendar].[Year].&[2023].&[Q1].Properties("Key0")
+= [Dates].[Calendar].[Year].&[2023].&[Q1].Properties("CHILDREN_CARDINALITY")
+= [Dates].[Year].&[2023].Properties("MEMBER_VALUE")
+= [Dates].[Year].&[2023].Properties("MEMBER_VALUE",TYPED)
+= [Dates].[Year].&[2023].Properties("Key0",TYPED)
+= [Dates].[Year].&[2023].Member_Key+1
+= [Dates].[Year].&[2023].Member_Value+1
+= [Dates].[Year].&[2023].Name+1

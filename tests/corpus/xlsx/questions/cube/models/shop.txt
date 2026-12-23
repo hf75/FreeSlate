@@ -1,0 +1,30 @@
+# The shop of the questions in DAX, with what a model has for field lists: hierarchies, an order for months, formats.
+base star
+column Sales[Net] = Sales[Amount]*(1-Sales[Discount])
+column Products[Label] = Products[Product]&" ("&Products[Color]&")"
+sort Dates[Month] by MonthNo
+sort Regions[Region] by Order
+hierarchy Dates[Calendar] = Year, Quarter, Month
+hierarchy Products[Kinds] = Color as Colour, Product
+hierarchy Regions[Places] = Country, Region
+dates Dates[Date]
+format Sales[Total] = #,0.00
+format Sales[Orders] = 0
+format Dates[Date] = Short Date
+format Products[Price] = #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+measure Sales[Net total] = SUM(Sales[Net])
+measure Sales[Share] = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+format Sales[Share] = 0.0%;-0.0%;0.0%
+measure Sales[Last order] = MAX(Sales[OrderDate])
+format Sales[Last order] = Short Date
+measure Sales[Best customer] = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+measure Sales[Any] = [Total]>1000
+measure Sales[Wrong] = 1+"a"
+implicit Sales[Sum of Qty] = SUM('Sales'[Qty])
+hide Products[CategoryKey]
+hide Sales[Pieces sold]
+hide Budget
+measure Sales[Seen] = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+measure Sales[Scope] = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+measure Sales[Chosen] = CALCULATE([Total],ALLSELECTED())
+measure Sales[Chosen colors] = CALCULATE([Total],ALLSELECTED(Products[Color]))

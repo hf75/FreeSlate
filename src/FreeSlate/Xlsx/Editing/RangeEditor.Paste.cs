@@ -206,7 +206,7 @@ static partial class RangeEditor
             for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
             {
                 var cell = row.Cells[i];
-                var copy = new Cell { Style = cell.Style, Column = cell.Column, Kind = cell.Kind, Number = cell.Number, Item = (object?)cell.Rich ?? (cell.Kind == ValueKind.Text ? sheet[r, cell.Column].Text : null) };
+                var copy = new Cell { Style = cell.Style, Column = cell.Column, Kind = cell.Kind, Number = cell.Number, Item = cell.Rich ?? cell.Cube ?? (object?)(cell.Kind == ValueKind.Text ? sheet[r, cell.Column].Text : null) };
                 list.Add(new Placed { Row = r, Column = cell.Column, Cell = copy });
             }
         }
@@ -345,7 +345,7 @@ static partial class RangeEditor
             _ => CellValue.Empty,
         };
 
-        static string Shared(Cell cell) => cell.TextItem switch { string text => text, RichText rich => rich.Text, _ => "" };
+        static string Shared(Cell cell) => cell.TextItem switch { string text => text, RichText rich => rich.Text, _ => cell.Cube?.Text ?? "" };
 
         (string? Formula, double Number)? Term(Cell cell, CellValue value, int r, int c)
         {
