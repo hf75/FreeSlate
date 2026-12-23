@@ -14,7 +14,7 @@ static class Hyperlinks
     static readonly Guid UrlMoniker = new("79EAC9E0-BAF9-11CE-8C82-00AA004BA90B");
     static readonly Guid FileMoniker = new("00000303-0000-0000-C000-000000000046");
 
-    const uint HasMoniker = 0x01, IsAbsolute = 0x02, HasLocation = 0x08, HasDisplayName = 0x10, HasGuid = 0x20,
+    const uint HasMoniker = 0x01, HasLocation = 0x08, HasDisplayName = 0x10, HasGuid = 0x20,
         HasCreationTime = 0x40, HasFrameName = 0x80, MonikerSavedAsString = 0x100;
 
     /// <summary>Reads the hyperlink object after the record's range into the link.</summary>
@@ -35,7 +35,7 @@ static class Hyperlinks
             if ((flags & MonikerSavedAsString) != 0)
                 link.Target = HyperlinkString(record);
             else
-                link.Target = Moniker(record, (flags & IsAbsolute) != 0);
+                link.Target = Moniker(record);
             link.External = link.Target != null;
         }
         if ((flags & HasLocation) != 0)
@@ -64,7 +64,7 @@ static class Hyperlinks
     }
 
     /// <summary>A moniker ([MS-OSHARED] 2.3.7.2): a URL, or a file's path with the folders up it starts with.</summary>
-    static string? Moniker(BiffRecord record, bool absolute)
+    static string? Moniker(BiffRecord record)
     {
         var clsid = new Guid(record.Bytes(16));
         if (clsid == UrlMoniker)
@@ -72,11 +72,7 @@ static class Hyperlinks
             var length = record.U32();
             if (length > record.Remaining)
                 throw new InvalidDataException("A URL moniker is longer than its record.");
-            var start = record.Position;
-            var bytes = record.Bytes((int)length);
-            var url = Utf16(bytes);
-            _ = start;
-            return url;
+            return Utf16(record.Bytes((int)length));
         }
         if (clsid == FileMoniker)
         {
@@ -85,7 +81,7 @@ static class Hyperlinks
             if (ansiLength > record.Remaining)
                 throw new InvalidDataException("A file moniker is longer than its record.");
             var ansi = record.Bytes((int)ansiLength);
-            var path = Encoding.Latin1.GetString(ansi).TrimEnd('\0');
+            var path = CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetString(ansi).TrimEnd('\0');
             record.Skip(2 + 2 + 16 + 4);
             var unicodeSize = record.U32();
             if (unicodeSize > 0 && unicodeSize <= record.Remaining)
@@ -95,10 +91,12 @@ static class Hyperlinks
                 if (bytes <= record.Remaining)
                     path = Utf16(record.Bytes((int)bytes));
             }
+            // A path from the drive on is a URL of a file (measured: file:///D:\Test.xlsx).
+            if (path.Length > 2 && path[1] == ':' && char.IsAsciiLetter(path[0]))
+                return "file:///" + path;
             var prefix = new StringBuilder();
             for (var i = 0; i < up && i < 64; i++)
                 prefix.Append("..\\");
-            _ = absolute;
             return prefix + path;
         }
         // Another kind of moniker (composite, item): its target is not followed.
