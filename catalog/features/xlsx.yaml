@@ -217,7 +217,7 @@ areas:
         elements: [x:calcPr, x:sheetCalcPr, xcalcf:calcFeatures, xcalcf:feature]
         priority: P0
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           The date system and the compatibility version are read and calculated with, and so is iterative calculation
           (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice: Calculate for everything,
@@ -267,7 +267,7 @@ areas:
         elements: [x:workbookProtection]
         priority: P2
         difficulty: 2
-        status: done
+        status: partial
         strategy: >-
           Workbook.Protect and Unprotect with a password; the operations on sheets refuse what Excel refuses then.
 
@@ -293,7 +293,7 @@ areas:
                    xxlnp:externalLinksPr, xxl21:alternateUrls, xxl21:absoluteUrl, xxl21:relativeUrl]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           ExternalBook.cs holds what a file keeps of another workbook as sheets of their own, so that formulas read
           them like any other, with whole columns, ranges of sheets, names and arrays; functions that need the workbook
@@ -342,7 +342,7 @@ areas:
                    x:cellSmartTagPr]
         priority: P3
         difficulty: 1
-        status: done
+        status: partial
         strategy: >-
           Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
@@ -459,8 +459,25 @@ areas:
         difficulty: 1
         status: partial
         strategy: >-
-          Tab color and where summary lines stand are read and set. The transition options for Lotus 1-2-3 formulas
-          are kept and not acted on.
+          Tab color and where summary lines stand are read and set. The options for Lotus 1-2-3 are
+          Worksheet.LotusEvaluation (Calc/Evaluator.Lotus.cs, Calc/Functions/Lotus.cs) and Worksheet.LotusEntry
+          (Editing/LotusEntry.cs, Formulas/FormulaParser.Lotus.cs), as measured with the questions in
+          tests/corpus/xlsx/questions/lotus and the script make/24-lotus.txt. @PMT, @RATE, @PV, @FV, @NPER, @SLN, @SYD and
+          @DDB stay texts: Excel ends when the first two are typed, the others were not asked for.
+        office: >-
+          `transitionEvaluation` holds for the formulas of its sheet, whatever they read. A text is 0 where a number is
+          asked for ("5"+1 is 1) and FALSE where a logical value is; a number, a logical value or an empty cell where a
+          text is asked for is #VALUE! (1&"a", LEN(5)); two texts are compared as texts, every other pair as numbers
+          (""=0 and TRUE=1 are TRUE). SUM, SUMSQ, PRODUCT, AVEDEV, DEVSQ, GEOMEAN, STDEVP, VARP, NPV, MIRR, ZTEST and
+          FREQUENCY count the texts and logical values of ranges and arrays, MEDIAN, LARGE, SMALL, RANK, PERCENTILE,
+          QUARTILE, TRIMMEAN, IRR, SKEW, KURT, HARMEAN, AND, OR and XOR those of ranges alone. MOD has the sign of its
+          first number, DATE takes no month 13 and no day the month has not. VLOOKUP and HLOOKUP find a text only as it
+          is written, capitals too, give its place counted from 0 for column 1, and #VALUE! for what is not there; numbers
+          are looked for from the first value on. In criteria "~x" is "not x", and a formula under the name of a field is
+          calculated for every record. With `transitionEntry` a typed formula may begin with + or with @ and a function,
+          reads A1..A3, #AND#, #OR# and #NOT#, gets one added to the places Lotus counts from 0 (@MID, @REPLACE, @CHOOSE,
+          @VLOOKUP, @HLOOKUP, @INDEX with the column before the row, the fields of @DSUM and its kin), and the names of
+          cells of its own sheet become these cells; 1/2/2020 and 10:30 are texts.
 
       - id: sheet.protection
         title: Sheet protection
@@ -485,7 +502,7 @@ areas:
         elements: [x:pageMargins, x:pageSetup, x:printOptions, x:pageSetUpPr]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page
           order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print).

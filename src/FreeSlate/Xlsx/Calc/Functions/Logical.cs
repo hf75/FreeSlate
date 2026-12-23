@@ -228,7 +228,7 @@ static partial class Functions
                     return candidate;
                 if (candidate.Kind == Kind.Number && Arithmetic.IsNothing(candidate.Number))
                     candidate = Value.Zero;
-                if (Operators.Same(value, candidate, e.Culture))
+                if (e.Same(value, candidate))
                     return Branch(e, written[2 + 2 * i], state, rootSlot);
             }
             if (plain)
@@ -252,7 +252,7 @@ static partial class Functions
             {
                 if (items[k].IsError)
                     return items[k];
-                if (Operators.Same(items[0], items[k], e.Culture))
+                if (e.Same(items[0], items[k]))
                     return items[k + 1];
             }
             return items[^1];
@@ -350,7 +350,9 @@ static partial class Functions
                     tally.Add(false);
                     break;
                 case Kind.Text:
-                    if (string.Equals(value.Text, tally.Culture.TrueText, StringComparison.OrdinalIgnoreCase))
+                    if (a.E.Lotus)
+                        tally.Add(false);
+                    else if (string.Equals(value.Text, tally.Culture.TrueText, StringComparison.OrdinalIgnoreCase))
                         tally.Add(true);
                     else if (string.Equals(value.Text, tally.Culture.FalseText, StringComparison.OrdinalIgnoreCase))
                         tally.Add(false);

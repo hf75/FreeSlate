@@ -31,6 +31,8 @@ B3:E8 datatable A1,B1            a data table over the range (what-if analysis),
 iterate 100 0.001                iterative calculation on, with the most iterations and the smallest change; "iterate
                                  off" turns it off. Excel calculates after every cell it is given, every question and
                                  every question emptied, and for a sheet added and named; the replay does as often
+lotus on                         the sheet's formulas calculated by the rules of Lotus 1-2-3; "lotus off" as Excel's
+                                 own again
 
 ? =SUM(A1:A3)                    a question: the formula at a free cell of the current sheet
 ?legacy =A1:A3*2                 the same as a formula of older files

@@ -20,9 +20,9 @@ static class TypedFormula
     /// are closed, as Excel closes them where a user types the formula; not where it reads one from a file.
     /// </summary>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true)
+    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool lotus = false)
     {
-        var syntax = Syntax.Typed(culture);
+        var syntax = Syntax.Typed(culture, lotus);
         for (var added = 0; ; added++)
         {
             try

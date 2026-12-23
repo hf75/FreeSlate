@@ -458,7 +458,8 @@ static partial class Functions
         switch (value.Kind)
         {
             case Kind.Number:
-                into.Add(value.Number);
+            case Kind.Text or Kind.Logical when e.Lotus:
+                into.Add(Evaluator.Counted(value).Number);
                 return true;
             case Kind.Error:
                 failure = value;
@@ -496,6 +497,9 @@ static partial class Functions
                             var cells = item.Reference;
                             item = cells.IsSimple ? e.Calc.Read(cells.Sheet, cells.Range.Row, cells.Range.Column) : e.One(item);
                         }
+                        // By the rules of Lotus 1-2-3 the texts and logical values of the data count, those of the bins do not (measured).
+                        if (!bins)
+                            item = e.CountedItem(item);
                         if (item.IsNumber)
                             into.Add(item.Number);
                         else if (item.IsError && !bins)

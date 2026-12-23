@@ -223,6 +223,7 @@ static partial class Functions
             RegisterUnits();
             RegisterSmoothing();
             RegisterClosed();
+            RegisterLotus();
             registered = true;
         }
     }

@@ -275,6 +275,9 @@ public static class FunctionsCheck
                         (book.MaxIterations, book.MaxChange) = (int.Parse(parts[0], CultureInfo.InvariantCulture), double.Parse(parts[1], CultureInfo.InvariantCulture));
                     break;
                 }
+            case StepKind.Lotus:
+                sheet.LotusEvaluation = step.Text == "on";
+                break;
             case StepKind.Value:
                 {
                     var cell = CellRef.Parse(step.Target);

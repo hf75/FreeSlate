@@ -304,8 +304,12 @@ sealed partial class Evaluator
                         continue;
                     }
                 }
-                if (row.Cells[i].Kind != ValueKind.Empty && !visit(ref state, Calculator.ValueOf(in row.Cells[i])))
-                    return false;
+                if (row.Cells[i].Kind != ValueKind.Empty)
+                {
+                    var value = Calculator.ValueOf(in row.Cells[i]);
+                    if (!visit(ref state, cellsCount ? Counted(value) : value))
+                        return false;
+                }
                 i++;
             }
         }
@@ -342,6 +346,9 @@ sealed partial class Evaluator
 
         /// <summary>The numbers are gathered to be put in order (MEDIAN, LARGE): among the items of an array there is no place for a range.</summary>
         Listed = 8,
+
+        /// <summary>Of the texts and logical values <see cref="All"/> counts those in arrays do not count.</summary>
+        NotItems = 16,
     }
 
     struct Walk<T>
@@ -386,20 +393,21 @@ sealed partial class Evaluator
                 walk.Take(ref walk.State, value.Number);
                 return true;
             case Kind.Logical:
-                if (direct || (walk.How & Counting.All) != 0)
+                if (direct || itemsCount || (walk.How & (Counting.All | Counting.NotItems)) == Counting.All)
                     walk.Take(ref walk.State, value.Number);
                 return true;
             case Kind.Text:
                 if (direct)
                 {
-                    if (!Calc.TryNumber(value.Text, out var number))
+                    var number = 0.0;
+                    if (!Lotus && !Calc.TryNumber(value.Text, out number))
                     {
                         walk.Failure = Value.BadValue;
                         return false;
                     }
                     walk.Take(ref walk.State, number);
                 }
-                else if ((walk.How & Counting.All) != 0)
+                else if (itemsCount || (walk.How & (Counting.All | Counting.NotItems)) == Counting.All)
                     walk.Take(ref walk.State, 0);
                 return true;
             case Kind.Missing:
