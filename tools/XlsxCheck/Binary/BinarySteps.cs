@@ -87,8 +87,24 @@ sealed class BinarySteps : SmallSteps
         Models();
         Leftovers();
         OldDrawings();
+        CheckBoxes();
         Controls();
         Scripts();
+    }
+
+    /// <summary>Check boxes in cells: a cell format names a bag of properties, in records only Excel tells of.</summary>
+    void CheckBoxes()
+    {
+        using var book = Workbook.Create();
+        var sheet = book.Sheets[0];
+        sheet["B2"] = true;
+        sheet.AddCheckBoxes("B2:B4");
+        using var again = Back("check boxes", book.ToArray());
+        Is("check boxes in a binary workbook", "None CheckBox CheckBox CheckBox None",
+            string.Join(' ', new[] { "B1", "B2", "B3", "B4", "B5" }.Select(c => again.Sheets[0].Style(c).Control)));
+        again.Sheets[0].RemoveCheckBoxes("B3:B4");
+        using var once = Workbook.Open(again.ToArray(WorkbookFormat.Binary));
+        Is("check boxes after a change", "None CheckBox None None", string.Join(' ', new[] { "B1", "B2", "B3", "B4" }.Select(c => once.Sheets[0].Style(c).Control)));
     }
 
     /// <summary>A strict file refers to the old drawing of its notes in an alternative for those who know it; the binary file does plainly.</summary>

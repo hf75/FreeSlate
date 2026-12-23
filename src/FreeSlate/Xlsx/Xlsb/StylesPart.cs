@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Xlsb;
 
@@ -64,10 +65,16 @@ static class StylesPart
         var known = false;
         Markup? extensions = null;
         string? uid = null;
-        var styleXfs = false;
+        var (styleXfs, open) = (false, false);
         while (reader.Read())
         {
             var data = reader.Data;
+            // A format of cells is complete with the record behind it that is none of an extension.
+            if (open && reader.Type is not (Brt.FRTBegin or Brt.XfComplementId or Brt.FRTEnd))
+            {
+                xml.End();
+                open = false;
+            }
             switch (reader.Type)
             {
                 case Brt.BeginStyleSheet or Brt.EndStyleSheet or Brt.ACBegin or Brt.ACEnd or Brt.FRTBegin or Brt.FRTEnd:
@@ -117,6 +124,13 @@ static class StylesPart
                     break;
                 case Brt.XF:
                     Xf(xml, data, styleXfs);
+                    open = true;
+                    break;
+                case Brt.XfComplementId when open:
+                    data.Skip(4);
+                    xml.Start("extLst").Start("ext").Attr("uri", CellControls.Uri).Attr("xmlns:xfpb", CellControls.Bags.NamespaceName)
+                        .Start("xfpb:xfComplement").Attr("i", data.U32()).End().End().End().End();
+                    open = false;
                     break;
                 case Brt.BeginStyles:
                     xml.Start("cellStyles").Attr("count", data.U32());
@@ -419,7 +433,6 @@ static class StylesPart
         var hidden = (flags & 0x2000) != 0;
         if (!locked || hidden)
             xml.Start("protection").Flag("locked", locked, true).Flag("hidden", hidden).End();
-        xml.End();
     }
 
     /// <summary>What stands in a differential format (XFProps): font, number format, fill, alignment, border, protection.</summary>

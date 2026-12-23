@@ -137,10 +137,12 @@ sealed partial class SheetRecords
         var c = (int)cell.Column;
         var extra = (cell.Flags & CellFlags.Extra) != 0 ? sheet.Extras.GetValueOrDefault(Grid.Key(r, c)) : null;
         var (cm, vm) = (extra?.CellMetadata ?? 0, extra?.ValueMetadata ?? 0);
-        // As in markup: that a formula is a dynamic array and which of the newer errors a value is stands in the workbook's metadata.
+        // As in markup: that a formula is a dynamic array, which rich value a cell holds and which of the newer errors a value is stands in the workbook's metadata.
         if (cm == 0 && (cell.Flags & CellFlags.ArrayAnchor) != 0 && sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) is { Dynamic: true })
             cm = sheet.Workbook.Metadata.DynamicArray();
-        if (vm == 0 && cell.Kind == ValueKind.Error)
+        if (cell.Rich is { } rich)
+            vm = sheet.Workbook.Metadata.NumberOf(rich);
+        else if (vm == 0 && cell.Kind == ValueKind.Error)
             vm = sheet.Workbook.Metadata.ErrorValue((CellError)(byte)cell.Number);
         var table = (cell.Flags & CellFlags.TableAnchor) != 0 ? sheet.DataTables.GetValueOrDefault(Grid.Key(r, c)) : null;
         if (table != null)

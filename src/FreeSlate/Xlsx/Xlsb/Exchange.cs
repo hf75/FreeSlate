@@ -132,6 +132,7 @@ sealed partial class Exchange
         ["xlecs"] = "http://schemas.microsoft.com/office/spreadsheetml/2023/externalCodeService",
         ["xxpvi"] = "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo",
         ["xlpdsc"] = "http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean",
+        ["xlsdti"] = "http://schemas.microsoft.com/office/spreadsheetml/2023/showDataTypeIcons",
         ["x"] = "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
         ["xm"] = "http://schemas.microsoft.com/office/excel/2006/main",
         ["mc"] = "http://schemas.openxmlformats.org/markup-compatibility/2006",

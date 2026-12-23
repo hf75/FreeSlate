@@ -235,6 +235,16 @@ sealed class StyleRecords
         for (var i = 0; i < Applied.Length; i++)
             apply |= Flag(format, Applied[i], style) != style ? 1 << i : 0;
         records.U16(apply).End();
+        // The bag of properties that makes the cell a check box. The specification names the record only; its version and
+        // length are measured. That the number stands behind the four bytes such records begin with is taken from the
+        // others: Excel lists equal bags once, so that it is 0 in every file with check boxes.
+        if (Items(Child(format, "extLst"), "ext").FirstOrDefault(e => string.Equals(Text(e, "uri"), CellControls.Uri, StringComparison.OrdinalIgnoreCase)) is { } extension
+            && Whole(Child(extension, "xfComplement"), "i", -1) is >= 0 and var bag)
+        {
+            records.Begin(Brt.FRTBegin).I32(0x20042).End();
+            records.Begin(Brt.XfComplementId).I32(0).I32(bag).End();
+            records.Empty(Brt.FRTEnd);
+        }
     }
 
     void Style(XElement style)

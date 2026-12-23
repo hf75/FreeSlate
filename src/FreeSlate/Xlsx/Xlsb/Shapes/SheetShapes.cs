@@ -98,6 +98,12 @@ static class SheetShapes
         x.NullableText("r:id");
     }, PivotAreas.Area);
 
+    /// <summary>
+    /// Whether a view shows the icons of data types beside the texts of entities. Excel writes the one byte alone, without
+    /// the four bytes the specification has before it (measured).
+    /// </summary>
+    static readonly Shape Icons = new Shape("xlsdti:showDataTypeIcons", Brt.ShowDataTypeIcons, 0, x => x.U8("visible", 1)).Of(0x20045, "{77bfe23e-c014-4d31-8a63-9c772dbf06b6}");
+
     static readonly Shape View = new("sheetView", Brt.BeginWsView, Brt.EndWsView, x =>
     {
         x.Flags(2, "windowProtection showFormulas !showGridLines !showRowColHeaders !showZeros rightToLeft tabSelected !showRuler !showOutlineSymbols !defaultGridColor ^!showWhiteSpace -5");
@@ -111,7 +117,7 @@ static class SheetShapes
         x.U16("zoomScaleSheetLayoutView", x.Attribute("view") == "pageBreakPreview" && zoom != 100 ? zoom : 0);
         x.U16("zoomScalePageLayoutView", x.Attribute("view") == "pageLayout" ? zoom : 0);
         x.U32("workbookViewId", null);
-    }, Pane, Selection, PivotSelection)
+    }, Pane, Selection, PivotSelection, Icons)
     {
         Marked = 0x1002, Mark = "xr2:uid", Complete = Selected,
     };

@@ -870,6 +870,7 @@ static class Brt
     public const int EndCacheVersionInfo = 5112;
     public const int PivotRequiredFeature = 5113;
     public const int PivotLastUsedFeature = 5114;
+    public const int XfComplementId = 5116;
     public const int ExternalCodeService = 5117;
     public const int ShowDataTypeIcons = 5127;
     public const int SXDIAggregation = 5130;
