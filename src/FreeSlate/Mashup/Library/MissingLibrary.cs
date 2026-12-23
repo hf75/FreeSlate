@@ -98,7 +98,6 @@ static class MissingLibrary
         HdInsight.Files(account as text, containerName as text) as table [Content = any, Name = text, Extension = text, #"Date accessed" = nullable datetime, #"Date modified" = nullable datetime, #"Date created" = nullable datetime, Attributes = nullable record, #"Folder Path" = text] key Name
         Hdfs.Contents(url as text) as table [Content = any, Name = text, Extension = text, #"Date accessed" = nullable datetime, #"Date modified" = nullable datetime, #"Date created" = nullable datetime, Attributes = nullable record, #"Folder Path" = text] key Name
         Hdfs.Files(url as text) as table [Content = binary, Name = text, Extension = text, #"Date accessed" = nullable datetime, #"Date modified" = nullable datetime, #"Date created" = nullable datetime, Attributes = nullable record, #"Folder Path" = text] key #"Folder Path"+Name
-        Html.Table(html as any, columnNameSelectorPairs as list, optional options as nullable [optional RowSelector = nullable text]) as table
         Identity.From(identityProvider as function () as any, value as any) as [IdentityProvider = function () as any, Token = any]
         Identity.IsMemberOf(identity as [IdentityProvider = function () as any, Token = any], collection as [IdentityProvider = function () as any, Token = any]) as logical
         IdentityProvider.Default() as any
@@ -145,7 +144,6 @@ static class MissingLibrary
         Web.BrowserContents(url as text, optional options as nullable [optional ApiKeyName = nullable text, optional WaitFor = nullable [optional Selector = nullable text, optional Timeout = nullable duration]]) as text
         Web.Contents(url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text, optional Content = nullable binary]) as binary
         Web.Headers(url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text]) as record
-        Web.Page(html as any) as table
         WebAction.Request(method as text, url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text, optional Content = nullable binary]) as anynonnull
         """;
 }

@@ -1,0 +1,177 @@
+{"excel":"16.0.20625","asked":"2026-12-23T17:08:06"}
+{"q":"Html.Table(\"<div class=\"\"name\"\">Jo</div><span>Manager</span>\", {{\"Name\", \".name\"}, {\"Title\", \"span\"}}, [RowSelector=\".name\"])","a":"table [Name = nullable text, Title = nullable text] {{\"Jo\", \"Manager\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<a href=\"\"/test.html\"\">Test</a>\", {{\"Link\", \"a\", each [Attributes][href]}})","a":"table [Link = any] {{\"/test.html\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"h1\"}})","a":"table [c = nullable text] {{\"Hello\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"One\"}, {\"Two bold\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"p\"}, {\"d\", \"li\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(h, {{\"c\", \"h1\"}, {\"d\", \"li\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(h, {{\"c\", \"q\"}})","a":"table [c = nullable text] {} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {})","a":"table [] {} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"li\"}}, [RowSelector = \"li\"])","a":"table [c = nullable text] {{\"a\"}, {\"b\"}, {\"c\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"b\"}}, [RowSelector = \"p\"])","a":"table [c = nullable text] {{null}, {\"bold\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \":nth-child(1)\"}}, [RowSelector = \"li\"])","a":"table [c = nullable text] {{\"a\"}, {null}, {null}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"li\"}}, [RowSelector = \"ul\"])","a":"table [c = nullable text] {{\"a\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"li\"}}, [RowSelector = \"q\"])","a":"table [c = nullable text] {} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(tb, {{\"N\", \"td:nth-child(1)\"}, {\"V\", \"td:nth-child(2)\"}}, [RowSelector = \"tr\"])","a":"table [N = nullable text, V = nullable text] {{null, null}, {\"a\", \"1\"}, {\"b\", \"2\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(tb, {{\"N\", \"td:nth-child(1)\"}, {\"V\", \"td:nth-child(2)\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(tb, {{\"N\", \"TR > :nth-child(1)\"}, {\"V\", \"TR > :nth-child(2)\"}}, [RowSelector = \"TR\"])","a":"table [N = nullable text, V = nullable text] {{\"N\", \"V\"}, {\"a\", \"1\"}, {\"b\", \"2\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"List.Transform({\"p\", \"P\", \"*\", \"#top\", \".big\", \".red\", \".big.red\", \".BIG\", \"h1.big\", \"p.x\", \"p:not(.x)\", \"ul li\", \"ul > li\", \"body > li\", \"h1 + p\", \"h1 ~ p\", \"p + p\", \"p, li\", \"[class]\", \"[class=on]\", \"[class='on']\", \"[class=\"\"big red\"\"]\", \"[class~=red]\", \"[class^=big]\", \"[class$=red]\", \"[class*=ig]\", \"[data-v]\", \"a[href]\", \"a[href='/t.html']\", \"[data-v='5']\", \"[class|=on]\"}, each try s(_) otherwise \"error\")","a":"{<{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {\"THelloOneTwo boldabcLink\", \"T\", \"T\", \"HelloOneTwo boldabcLink\", \"Hello\", \"One\", \"Two bold\", \"bold\", \"abc\", \"a\", \"b\", \"c\", \"Link\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Two bold\"}, <{nullable text}> {\"One\"}, <{nullable text}> {\"a\", \"b\", \"c\"}, <{nullable text}> {\"a\", \"b\", \"c\"}, <{nullable text}> {}, <{nullable text}> {\"One\"}, <{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {\"Two bold\"}, <{nullable text}> {\"One\", \"Two bold\", \"a\", \"b\", \"c\"}, <{nullable text}> {\"Hello\", \"Two bold\", \"b\"}, <{nullable text}> {\"b\"}, <{nullable text}> {\"b\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Hello\"}, <{nullable text}> {\"Link\"}, <{nullable text}> {\"Link\"}, <{nullable text}> {\"Link\"}, <{nullable text}> {\"Link\"}, <{nullable text}> {\"b\"}}"}
+{"q":"List.Transform({\"li:first-child\", \"li:last-child\", \"li:nth-child(2)\", \"li:nth-child(odd)\", \"li:nth-child(even)\", \"li:nth-child(2n+1)\", \"li:nth-child(n+2)\", \"li:nth-child(-n+2)\", \"li:nth-last-child(1)\", \"p:first-of-type\", \"p:last-of-type\", \"p:nth-of-type(2)\", \"b:only-child\", \"p:only-of-type\", \":root\", \":empty\", \"p:has(b)\", \"p:contains('Two')\", \"p:contains(Two)\", \"li:eq(1)\", \"p:first\", \"li:not(:first-child)\", \"li:not(.on):not(:last-child)\", \":link\", \"a:hover\", \"p::first-line\", \"*:nth-last-of-type(1)\", \":header\", \":text\", \":checked\"}, each try s(_) otherwise \"error\")","a":"{<{nullable text}> {\"a\"}, <{nullable text}> {\"c\"}, <{nullable text}> {\"b\"}, <{nullable text}> {\"a\", \"c\"}, <{nullable text}> {\"b\"}, <{nullable text}> {\"a\", \"c\"}, <{nullable text}> {\"b\", \"c\"}, <{nullable text}> {\"a\", \"b\"}, <{nullable text}> {\"c\"}, <{nullable text}> {\"One\"}, <{nullable text}> {\"Two bold\"}, <{nullable text}> {\"Two bold\"}, <{nullable text}> {\"bold\"}, <{nullable text}> {}, <{nullable text}> {\"THelloOneTwo boldabcLink\"}, <{nullable text}> {}, <{nullable text}> {\"Two bold\"}, <{nullable text}> {\"Two bold\"}, <{nullable text}> {\"Two bold\"}, \"error\", \"error\", <{nullable text}> {\"b\", \"c\"}, <{nullable text}> {\"a\"}, <{nullable text}> {\"Link\"}, <{nullable text}> {}, <{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {\"T\", \"T\", \"HelloOneTwo boldabcLink\", \"Hello\", \"Two bold\", \"bold\", \"abc\", \"c\", \"Link\"}, \"error\", \"error\", <{nullable text}> {}}"}
+{"q":"List.Transform({\"\", \" \", \">\", \"p >\", \"> p\", \"p >> li\", \"p,\", \",p\", \"p li\", \"..x\", \"#\", \".\", \"[\", \"[class\", \"[class=\", \"p:foo\", \"p:nth-child()\", \"p:nth-child(x)\", \"p:nth-child(0)\", \"1\", \"p 1\", \"\\70\", \"p/*c*/\", \"li#(tab).on\", \"li#(lf)\", \"@x\", \"!p\", \"p:not()\", \"li:nth-child( 2 )\", \"li:nth-child(2N + 1)\", \"LI:FIRST-CHILD\"}, each try s(_) otherwise \"error\")","a":"{\"error\", <{nullable text}> {\"THelloOneTwo boldabcLink\", \"T\", \"T\", \"HelloOneTwo boldabcLink\", \"Hello\", \"One\", \"Two bold\", \"bold\", \"abc\", \"a\", \"b\", \"c\", \"Link\"}, \"error\", \"error\", <{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {}, \"error\", <{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {}, \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", <{nullable text}> {}, \"error\", \"error\", <{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {\"One\", \"Two bold\"}, <{nullable text}> {}, <{nullable text}> {\"a\", \"b\", \"c\"}, \"error\", \"error\", <{nullable text}> {}, <{nullable text}> {\"b\"}, \"error\", <{nullable text}> {\"a\"}}"}
+{"q":"s(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"s(\"p >\")","a":"error Expression.Error | \"p >\""}
+{"q":"s(\"p:foo\")","a":"error Expression.Error | \"p:foo\""}
+{"q":"Html.Table(h, {{\"c\", \"a\", each _}})","a":"table [c = any] {{[TagName = \"A\", TextContent = \"Link\", Attributes = [href = \"/t.html\", \"data-v\" = \"5\"]]}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"a\", each [TextContent]}})","a":"table [c = any] {{\"Link\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"a\", each Record.FieldNames(_)}})","a":"table [c = any] {{<{text}> {\"TagName\", \"TextContent\", \"Attributes\"}}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"h1\", each [Attributes]}})","a":"table [c = any] {{[id = \"top\", class = \"big red\"]}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"a\", each [Attributes][foo]}})","a":"error Expression.Error | [href = \"/t.html\", \"data-v\" = \"5\"]"}
+{"q":"Html.Table(h, {{\"c\", \"a\", each [Attributes][foo]?}})","a":"table [c = any] {{null}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"a\", each 1}})","a":"table [c = any] {{1}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"a\", each error \"x\"}})","a":"error Expression.Error | x | null"}
+{"q":"Html.Table(h, {{\"c\", \"a\", 5}})","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"Html.Table(h, {{\"c\", \"a\", null}})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"Html.Table(h, {{\"c\"}})","a":"error Expression.Error | {\"c\"}"}
+{"q":"Html.Table(h, {{\"c\", null}})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Html.Table(h, {{null, \"a\"}})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Html.Table(h, {\"c\", \"a\"})","a":"error Expression.Error | [Value = \"c\", Type = type list]"}
+{"q":"Html.Table(h, {{\"c\", \"a\"}, {\"c\", \"p\"}})","a":"error Expression.Error | [Name = \"c\", Value = null]"}
+{"q":"Html.Table(h, {{\"c\", \"a\"}}, [Foo = 1])","a":"error Expression.Error | null"}
+{"q":"Html.Table(h, {{\"c\", \"a\"}}, [RowSelector = null])","a":"table [c = nullable text] {{\"Link\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"a\"}}, [RowSelector = 1])","a":"error Expression.Error | null"}
+{"q":"Html.Table(h, {{\"c\", \"a\"}}, [])","a":"table [c = nullable text] {{\"Link\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"\", {{\"c\", \"a\"}})","a":"table [c = nullable text] {} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(null, {{\"c\", \"a\"}})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Html.Table(1, {{\"c\", \"a\"}})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Html.Table(Text.ToBinary(h), {{\"c\", \"a\"}})","a":"table [c = nullable text] {{\"Link\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"plain\", {{\"c\", \"body\"}})","a":"table [c = nullable text] {{\"plain\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Value.Type(Html.Table(h, {{\"c\", \"a\"}}))","a":"type table [c = nullable text]"}
+{"q":"Html.Table(h, {{\"c\", \"html\"}})","a":"table [c = nullable text] {{\"THelloOneTwo boldabcLink\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"body\"}})","a":"table [c = nullable text] {{\"HelloOneTwo boldabcLink\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(h, {{\"c\", \"title\"}})","a":"table [c = nullable text] {{\"T\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<p>  a  #(lf) b </p><p>a<br>b</p><p>a&nbsp;b&amp;c &#65; &euro;</p><p>a<script>x</script><style>y</style>b</p><p><!-- c -->d</p><pre> a  b </pre>\", {{\"c\", \"p, pre\"}})","a":"table [c = nullable text] {{\"a  \\n b\"}, {\"ab\"}, {\"a\\u00A0b&c A €\"}, {\"ab\"}, {\"d\"}, {\"a  b\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<p>one<p>two<div>three</div>four\", {{\"c\", \"p\"}, {\"d\", \"div\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(\"<ul><li>a<li>b</ul>\", {{\"c\", \"li\"}})","a":"table [c = nullable text] {{\"a\"}, {\"b\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<table><td>a<td>b<tr><td>c</table>\", {{\"c\", \"td\"}, {\"d\", \"tr\"}, {\"e\", \"tbody\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(\"<b><i>x</b>y</i>\", {{\"c\", \"i\"}, {\"d\", \"b\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(\"<div><p>a</div>b</p>\", {{\"c\", \"p\"}, {\"d\", \"div\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(\"<input value=5 checked disabled=''><img src=a.png>\", {{\"c\", \"input\", each [Attributes]}, {\"d\", \"img\", each [Attributes]}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(\"<a HREF=\"\"X\"\" Class=\"\"Y\"\">q</a>\", {{\"c\", \"a\", each [Attributes]}, {\"d\", \".Y\"}, {\"e\", \".y\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(\"<p>a</p\", {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"a\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<p>a < b</p>\", {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"a < b\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<P>a</P><x-y>z</x-y>\", {{\"c\", \"p\"}, {\"d\", \"x-y\"}})","a":"error Expression.Error | null"}
+{"q":"Html.Table(\"<select><option>a<option>b</select><textarea><b>x</b></textarea>\", {{\"c\", \"option\"}, {\"d\", \"textarea\"}, {\"e\", \"textarea b\"}})","a":"error Expression.Error | null"}
+{"q":"row(r1, \"div\", \"i\")","a":"<{nullable text}> {\"1\", \"2\"}"}
+{"q":"row(r1, \".n\", \"i\")","a":"<{nullable text}> {\"1\", \"2\"}"}
+{"q":"row(r1, \".n\", \"div\")","a":"<{nullable text}> {\"B2\", null}"}
+{"q":"row(r1, \".n\", \"b\")","a":"<{nullable text}> {\"A\", \"B\"}"}
+{"q":"row(r1, \"i\", \"b\")","a":"<{nullable text}> {\"B\", null}"}
+{"q":"row(r1, \"b, i\", \"i\")","a":"<{nullable text}> {null, \"1\", null, \"2\"}"}
+{"q":"row(r1, \"body\", \"b\")","a":"<{nullable text}> {\"A\"}"}
+{"q":"row(r1, \"body\", \"i:last-child\")","a":"<{nullable text}> {\"1\"}"}
+{"q":"row(r1, \"div\", \"div > i\")","a":"<{nullable text}> {\"1\", \"2\"}"}
+{"q":"row(r1, \"div\", \"body > div > i\")","a":"<{nullable text}> {\"1\", \"2\"}"}
+{"q":"row(r1, \"div\", \"> i\")","a":"<{nullable text}> {\"1\", \"2\"}"}
+{"q":"row(r1, \"div\", \"> :nth-child(2)\")","a":"<{nullable text}> {\"1\", \"B2\"}"}
+{"q":"row(r1, \"div\", \":nth-child(2)\")","a":"<{nullable text}> {\"1\", \"B2\"}"}
+{"q":"row(r1, \"div\", \":first-child\")","a":"<{nullable text}> {\"A1\", \"B\"}"}
+{"q":"row(r1, \"div\", \"*\")","a":"<{nullable text}> {\"A1\", \"B2\"}"}
+{"q":"row(r1, \"div\", \"div + div\")","a":"<{nullable text}> {null, \"B2\"}"}
+{"q":"row(r1, \"div\", \"div:nth-child(2) i\")","a":"<{nullable text}> {null, \"2\"}"}
+{"q":"row(r2, \"b\", \"i\")","a":"<{nullable text}> {\"1\", null}"}
+{"q":"row(r2, \"b\", \"u\")","a":"<{nullable text}> {null, \"z\"}"}
+{"q":"row(r2, \"i\", \"b\")","a":"<{nullable text}> {\"A\", null, \"B\"}"}
+{"q":"row(r2, \"i\", \"u\")","a":"<{nullable text}> {null, null, \"z\"}"}
+{"q":"row(r2, \"i\", \"body\")","a":"<{nullable text}> {null, null, null}"}
+{"q":"row(r2, \"b\", \"b + i\")","a":"<{nullable text}> {\"1\", null}"}
+{"q":"row(r2, \"b\", \"i + i\")","a":"<{nullable text}> {\"2\", null}"}
+{"q":"row(r3, \".r\", \"i\")","a":"<{nullable text}> {null, \"x\"}"}
+{"q":"row(r3, \".r\", \".r\")","a":"<{nullable text}> {\"12xy\", \"2x\"}"}
+{"q":"row(r3, \".r\", \".r .r\")","a":"<{nullable text}> {null, \"2x\"}"}
+{"q":"row(r4, \"h2\", \"p\")","a":"<{nullable text}> {\"a\", \"c\"}"}
+{"q":"row(r4, \"section\", \"p\")","a":"<{nullable text}> {\"a\", \"c\"}"}
+{"q":"row(r4, \"section\", \"p:nth-child(3)\")","a":"<{nullable text}> {\"b\", \"c\"}"}
+{"q":"row(r4, \"p\", \"h2\")","a":"<{nullable text}> {null, \"T2\", null}"}
+{"q":"row(r4, \"html\", \"p\")","a":"<{nullable text}> {\"a\"}"}
+{"q":"row(r4, \"*\", \"p\")","a":"<{nullable text}> {null, null, null, null, null, \"a\", \"b\", null, null, \"c\"}"}
+{"q":"row(r4, \"h2, p\", \"h2 + p\")","a":"<{nullable text}> {null, \"a\", null, null, null}"}
+{"q":"Html.Table(r4, {{\"c\", \"h2\"}, {\"d\", \"p\"}, {\"e\", \"p + p\"}}, [RowSelector = \"section\"])","a":"table [c = nullable text, d = nullable text, e = nullable text] {{\"T1\", \"a\", \"b\"}, {\"T2\", \"c\", null}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(r4, {{\"c\", \"h2\", each [TagName]}, {\"d\", \"p\", each [TextContent]}, {\"e\", \"q\", each 1}}, [RowSelector = \"section\"])","a":"table [c = any, d = any, e = any] {{\"H2\", \"a\", null}, {\"H2\", \"c\", null}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(r4, {{\"c\", \"h2\", each error \"x\"}, {\"d\", \"p\"}}, [RowSelector = \"section\"])","a":"error Expression.Error | x | null"}
+{"q":"Html.Table(r4, {{\"c\", \"h2\"}}, [RowSelector = \"p >\"])","a":"error Expression.Error | \"p >\""}
+{"q":"Html.Table(r4, {{\"c\", \"h2\"}}, [RowSelector = \"\"])","a":"error Expression.Error | \"\""}
+{"q":"Html.Table(r4, {}, [RowSelector = \"h2\"])","a":"table [] {{}, {}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(r4, {{\"c\", \"q\", each 1}})","a":"table [c = any] {} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(r4, {{\"c\", \"h2\", each [TextContent], \"more\"}})","a":"table [c = any] {{\"T1\"}, {\"T2\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(r4, {{\"c\", \"h2\", (a, b) => 1}})","a":"error Expression.Error | [Pattern = null, Arguments = {[TagName = \"H2\", TextContent = \"T1\", Attributes = []]}]"}
+{"q":"Html.Table(r4, {{\"c\", \"h2\", () => 1}})","a":"error Expression.Error | [Pattern = null, Arguments = {[TagName = \"H2\", TextContent = \"T1\", Attributes = []]}]"}
+{"q":"s2(\" a \")","a":"{\"a\", \" a \"}"}
+{"q":"s2(\"&nbsp;a&nbsp;\")","a":"{\"a\", \"\\u00A0a\\u00A0\"}"}
+{"q":"s2(\"&#8195;a&#8203;\")","a":"{\"a\\u200B\", \"\\u2003a\\u200B\"}"}
+{"q":"s2(\"#(lf)#(tab)a#(cr)#(lf)b#(cr)c#(lf)\")","a":"{\"a\\nb\\nc\", \"\\n\\ta\\nb\\nc\\n\"}"}
+{"q":"s2(\"a<br>b<br/>c\")","a":"{\"abc\", \"abc\"}"}
+{"q":"s2(\"a<b>b</b> <i>c</i>\")","a":"{\"ab c\", \"ab c\"}"}
+{"q":"s2(\"a<script>x</script>b<style>y</style>c<noscript>z</noscript>d<template>w</template>e\")","a":"{\"abczde\", \"axbyczde\"}"}
+{"q":"s2(\"a<textarea>  x </textarea>b<select><option>1</option><option>2</option></select>\")","a":"{\"a  x b12\", \"a  x b12\"}"}
+{"q":"s2(\"a<!-- c -->b<![CDATA[d]]>e<?x y?>f</>g</ h>i<!x>j\")","a":"{\"abefgij\", \"abefgij\"}"}
+{"q":"s2(\"a<ul><li>1</li><li>2</li></ul>b\")","a":"{\"a\", \"a\"}"}
+{"q":"s2(\"a<div>1</div>b\")","a":"{\"a\", \"a\"}"}
+{"q":"s2(\"a<table><tr><td>1</td><td>2</td></tr></table>b\")","a":"{\"a12b\", \"a12b\"}"}
+{"q":"s2(\"a<svg><title>t</title><path/>x</svg>b<math><mi>y</mi></math>\")","a":"{\"atxby\", \"atxby\"}"}
+{"q":"s2(\"a<iframe>x</iframe>b<object>y</object>c<video>z</video><noembed>n</noembed><xmp><b>q</b></xmp>\")","a":"{\"axbyczn\", \"axbyczn\"}"}
+{"q":"s2(\"&lt;&gt;&amp;&quot;&apos;&copy;&copy &copyx &euro &euro; &Euro; &hellip;&nbsp;&foo; &#x41;&#65;&#x80;&#0;&#128;&#1114112; &AMP; &ampx &NotEqualTilde; &fjlig;\")","a":"{\"<>&\\\"'©© ©x &euro € &Euro; \\u2026\\u00A0&foo; AA€\\uFFFD€\\uFFFD & &x ≂̸ fj\", \"<>&\\\"'©© ©x &euro € &Euro; \\u2026\\u00A0&foo; AA€\\uFFFD€\\uFFFD & &x ≂̸ fj\"}"}
+{"q":"s2(\"a &#xD; &#10; b\")","a":"{\"a \\r \\n b\", \"a \\r \\n b\"}"}
+{"q":"s2(\"\")","a":"{\"\", \"\"}"}
+{"q":"s2(\"<b hidden>h</b><i style='display:none'>n</i>x\")","a":"{\"hnx\", \"hnx\"}"}
+{"q":"Html.Table(\"<a title='a&copy=1&copy;2&copyx&amp;y' href=x&y=1>q</a>\", {{\"c\", \"a\", each [Attributes]}})","a":"table [c = any] {{[title = \"a&copy=1©2&copyx&y\", href = \"x&y=1\"]}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<input value=5 checked disabled='' VALUE=6 a/b c = 'd e' x=y/>\", {{\"c\", \"input\", each [Attributes]}})","a":"table [c = any] {{[value = \"5\", checked = \"\", disabled = \"\", a = \"\", b = \"\", c = \"d e\", x = \"y/\"]}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<input value=5><input>\", {{\"c\", \"input\"}})","a":"table [c = nullable text] {{\"\"}, {\"\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<img src=a.png alt=x>\", {{\"c\", \"img\", each _}})","a":"table [c = any] {{[TagName = \"IMG\", TextContent = \"\", Attributes = [src = \"a.png\", alt = \"x\"]]}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<svg viewBox='0 0 1 1'><linearGradient/><a xlink:href='u'/></svg>\", {{\"c\", \"svg, svg *\", each _}})","a":"table [c = any] {{[TagName = \"svg\", TextContent = \"\", Attributes = [viewBox = \"0 0 1 1\"]]}, {[TagName = \"linearGradient\", TextContent = \"\", Attributes = []]}, {[TagName = \"a\", TextContent = \"\", Attributes = [href = \"u\"]]}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(\"<P ID=x>q</P>\", {{\"c\", \"p\", each _}})","a":"table [c = any] {{[TagName = \"P\", TextContent = \"q\", Attributes = [id = \"x\"]]}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"tree(\"<b><i>x</b>y</i>\")","a":"{\"HTML:xy\", \"HEAD:\", \"BODY:xy\", \"B:x\", \"I:x\", \"I:y\"}"}
+{"q":"tree(\"<div><p>a</div>b</p>\")","a":"{\"HTML:ab\", \"HEAD:\", \"BODY:ab\", \"DIV:a\", \"P:a\", \"P:\"}"}
+{"q":"tree(\"<p>one<p>two<div>three</div>four\")","a":"{\"HTML:onetwothreefour\", \"HEAD:\", \"BODY:onetwothreefour\", \"P:one\", \"P:two\", \"DIV:three\"}"}
+{"q":"tree(\"<table><td>a<td>b<tr><td>c</table>\")","a":"{\"HTML:abc\", \"HEAD:\", \"BODY:abc\", \"TABLE:abc\", \"TBODY:abc\", \"TR:ab\", \"TD:a\", \"TD:b\", \"TR:c\", \"TD:c\"}"}
+{"q":"tree(\"<table>x<tr><td>1</td>y</tr><b>z</b></table>\")","a":"{\"HTML:xyz1\", \"HEAD:\", \"BODY:xyz1\", \"B:z\", \"TABLE:1\", \"TBODY:1\", \"TR:1\", \"TD:1\"}"}
+{"q":"tree(\"<select><option>a<option>b</select><textarea><b>x</b></textarea>\")","a":"{\"HTML:ab<b>x</b>\", \"HEAD:\", \"BODY:ab<b>x</b>\", \"SELECT:ab\", \"OPTION:a\", \"OPTION:b\", \"TEXTAREA:<b>x</b>\"}"}
+{"q":"tree(\"<a href=1>x<a href=2>y</a>z</a>\")","a":"{\"HTML:xyz\", \"HEAD:\", \"BODY:xyz\", \"A:x\", \"A:y\"}"}
+{"q":"tree(\"<b>1<p>2</b>3</p>4\")","a":"{\"HTML:1234\", \"HEAD:\", \"BODY:1234\", \"B:1\", \"P:23\", \"B:2\"}"}
+{"q":"tree(\"<li>a<li>b</li><dd>c<dt>d\")","a":"{\"HTML:abcd\", \"HEAD:\", \"BODY:abcd\", \"LI:a\", \"LI:b\", \"DD:c\", \"DT:d\"}"}
+{"q":"tree(\"<h1>a<h2>b</h1>c\")","a":"{\"HTML:abc\", \"HEAD:\", \"BODY:abc\", \"H1:a\", \"H2:b\"}"}
+{"q":"tree(\"<p>a<table><tr><td>b</table>c\")","a":"{\"HTML:abc\", \"HEAD:\", \"BODY:abc\", \"P:abc\", \"TABLE:b\", \"TBODY:b\", \"TR:b\", \"TD:b\"}"}
+{"q":"tree(\"<!DOCTYPE html><p>a<table><tr><td>b</table>c\")","a":"{\"HTML:abc\", \"HEAD:\", \"BODY:abc\", \"P:a\", \"TABLE:b\", \"TBODY:b\", \"TR:b\", \"TD:b\"}"}
+{"q":"tree(\"<head><title>t</title><p>a</head>b\")","a":"{\"HTML:tab\", \"HEAD:t\", \"TITLE:t\", \"BODY:ab\", \"P:ab\"}"}
+{"q":"tree(\"<title>t</title><meta charset=utf-8><link><script>s</script>x\")","a":"{\"HTML:tsx\", \"HEAD:ts\", \"TITLE:t\", \"META:\", \"LINK:\", \"SCRIPT:s\", \"BODY:x\"}"}
+{"q":"tree(\"x</body>y</html>z\")","a":"{\"HTML:xyz\", \"HEAD:\", \"BODY:xyz\"}"}
+{"q":"tree(\"<frameset><frame></frameset>\")","a":"{\"HTML:\", \"HEAD:\", \"FRAMESET:\", \"FRAME:\"}"}
+{"q":"tree(\"<form>a<form>b</form>c</form>\")","a":"{\"HTML:abc\", \"HEAD:\", \"BODY:abc\", \"FORM:ab\"}"}
+{"q":"tree(\"<button>a<button>b\")","a":"{\"HTML:ab\", \"HEAD:\", \"BODY:ab\", \"BUTTON:a\", \"BUTTON:b\"}"}
+{"q":"tree(\"<table><caption>c<col><tbody><tr><th>h<tfoot><tr><td>f\")","a":"{\"HTML:chf\", \"HEAD:\", \"BODY:chf\", \"TABLE:chf\", \"CAPTION:c\", \"COLGROUP:\", \"COL:\", \"TBODY:h\", \"TR:h\", \"TH:h\", \"TFOOT:f\", \"TR:f\", \"TD:f\"}"}
+{"q":"tree(\"<table><tr><td><table><tr><td>in</table>x</table>y\")","a":"{\"HTML:inxy\", \"HEAD:\", \"BODY:inxy\", \"TABLE:inx\", \"TBODY:inx\", \"TR:inx\", \"TD:inx\", \"TABLE:in\", \"TBODY:in\", \"TR:in\", \"TD:in\"}"}
+{"q":"tree(\"<noscript><b>x</b></noscript>\")","a":"{\"HTML:x\", \"HEAD:\", \"NOSCRIPT:\", \"BODY:x\", \"B:x\"}"}
+{"q":"tree(\"<template><b>x</b></template>\")","a":"{\"HTML:\", \"HEAD:\", \"TEMPLATE:\", \"BODY:\"}"}
+{"q":"tree(\"<plaintext><b>x\")","a":"{\"HTML:<b>x\", \"HEAD:\", \"BODY:<b>x\", \"PLAINTEXT:<b>x\"}"}
+{"q":"tree(\"<svg><b>x</b><desc><p>y</p></desc></svg>z\")","a":"{\"HTML:xyz\", \"HEAD:\", \"BODY:xyz\", \"svg:\", \"B:x\", \"DESC:y\", \"P:y\"}"}
+{"q":"tree(\"<br/>x</br>y</p>z\")","a":"{\"HTML:xyz\", \"HEAD:\", \"BODY:xyz\", \"BR:\", \"BR:\", \"P:\"}"}
+{"q":"tree(\"<nobr>a<nobr>b\")","a":"{\"HTML:ab\", \"HEAD:\", \"BODY:ab\", \"NOBR:a\", \"NOBR:b\"}"}
+{"q":"tree(\"<image src=a>\")","a":"{\"HTML:\", \"HEAD:\", \"BODY:\", \"IMG:\"}"}
+{"q":"tree(\"<p/>a<div/>b\")","a":"{\"HTML:ab\", \"HEAD:\", \"BODY:ab\", \"P:a\", \"DIV:b\"}"}
+{"q":"tree(\"<b><b><b><b>x</b></b></b></b><p>y\")","a":"{\"HTML:xy\", \"HEAD:\", \"BODY:xy\", \"B:x\", \"B:x\", \"B:x\", \"B:x\", \"P:y\"}"}
+{"q":"tree(\"<ruby>a<rt>b<rp>c</ruby>\")","a":"{\"HTML:abc\", \"HEAD:\", \"BODY:abc\", \"RUBY:abc\", \"RT:b\", \"RP:c\"}"}
+{"q":"tree(\"<option>a<optgroup>b<option>c\")","a":"{\"HTML:abc\", \"HEAD:\", \"BODY:abc\", \"OPTION:a\", \"OPTGROUP:bc\", \"OPTION:c\"}"}
+{"q":"tree(\"<table><form><tr><td><input></table>\")","a":"{\"HTML:\", \"HEAD:\", \"BODY:\", \"TABLE:\", \"FORM:\", \"TBODY:\", \"TR:\", \"TD:\", \"INPUT:\"}"}
+{"q":"List.Transform({\"p:nth-child(2n + 1)\", \"p:nth-child(+1)\", \"p:nth-child(-1)\", \"p:nth-child(n)\", \"p:nth-child(-n)\", \"p:nth-child(+n)\", \"p:nth-child(odd )\", \"p:nth-child(ODD)\", \"p:nth-child(2n+1 of .c)\", \"p:nth-child(1, 2)\", \"p:nth-child(2n-1)\", \"p:nth-child(2n - 1)\", \"p:nth-child(2n+ 1)\", \"p:nth-child(2n 1)\", \"p:nth-child(2 n)\", \"p:nth-child(02)\", \"p:nth-child(1.5)\", \"p:nth-child(-2n+3)\", \"p:nth-child(0n+2)\", \"p:nth-child(3n)\", \"p:nth-last-child(n+7)\", \"p:nth-of-type(2n)\", \"p:nth-last-of-type(2)\", \"p:nth-column(1)\"}, q)","a":"{\"error\", {\"p1\"}, {}, {\"p1\", \"p2\", \"p3\"}, {}, {\"p1\", \"p2\", \"p3\"}, {\"p1\", \"p3\"}, {\"p1\", \"p3\"}, {\"p2\"}, \"error\", {\"p1\", \"p3\"}, \"error\", \"error\", {\"p1\", \"p3\"}, \"error\", {\"p2\"}, \"error\", {\"p1\", \"p3\"}, {\"p2\"}, {\"p3\"}, {\"p1\"}, {\"p2\"}, {\"p2\"}, {}}"}
+{"q":"List.Transform({\"p:only-child\", \"b:only-of-type\", \":enabled\", \":disabled\", \":checked\", \":unchecked\", \":link\", \":visited\", \":active\", \":focus\", \":hover\", \":target\", \":lang(en)\", \":lang(de)\", \":default\", \":indeterminate\", \":optional\", \":required\", \":read-only\", \":read-write\", \":valid\", \":invalid\", \":in-range\", \":out-of-range\", \":any-link\", \":scope\", \":host\", \":first\", \":odd\", \":parent\", \":visible\", \":hidden\", \":dir(ltr)\", \":placeholder-shown\", \":fullscreen\"}, q)","a":"{{}, {\"B\"}, {\"INPUT\"}, {\"INPUT\"}, {\"INPUT\"}, {}, {}, {}, {}, {}, {}, {}, {\"d1\", \"p1\", \"p2\", \"B\", \"p3\", \"BR\", \"INPUT\", \"INPUT\", \"A\"}, {\"HTML\", \"HEAD\", \"BODY\"}, {}, {}, {\"INPUT\", \"INPUT\"}, {}, {\"HTML\", \"HEAD\", \"BODY\", \"d1\", \"p1\", \"p2\", \"B\", \"p3\", \"BR\", \"INPUT\", \"A\"}, {\"INPUT\"}, {\"INPUT\"}, {\"INPUT\"}, {\"INPUT\", \"INPUT\"}, {}, {}, {\"HTML\"}, \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", {}, {}, \"error\"}"}
+{"q":"List.Transform({\":not(p)\", \"p:not(p)\", \"p:not(#p1, #p2)\", \"p:not(div p)\", \"p:not(:not(.c))\", \"p:is(#p1, #p2)\", \"p:matches(#p1)\", \"p:where(#p1)\", \"p:any(#p1)\", \"p:has(> b)\", \"div:has(p + p)\", \"p:has(b, i)\", \"p:has(+ p)\", \":has(b)\", \"p:contains(3)\", \"p:contains(\"\"3\"\")\", \"p:contains()\", \"p:contains(2 3)\", \":not(p:contains(3)):not(div):not(b)\", \"p:nth-child(2):not(.x)\", \"p:NOT(.c)\"}, q)","a":"{{\"HTML\", \"HEAD\", \"BODY\", \"d1\", \"B\", \"BR\", \"INPUT\", \"INPUT\", \"A\"}, {}, {\"p3\"}, {}, \"error\", \"error\", {\"p1\"}, \"error\", \"error\", {\"p2\"}, {\"d1\"}, {\"p2\"}, {}, {\"HTML\", \"BODY\", \"d1\", \"p2\"}, \"error\", {\"p2\"}, \"error\", \"error\", \"error\", {\"p2\"}, {\"p1\", \"p3\"}}"}
+{"q":"List.Transform({\"[id=p1]\", \"[id='p1']\", \"[ id = p1 ]\", \"[id=P1]\", \"[id=P1 i]\", \"[ID=p1]\", \"[id!=p1]\", \"[id^=p]\", \"[id$='1']\", \"[id*='']\", \"[id^='']\", \"[class~='']\", \"[class~=a]\", \"[class~='a b']\", \"[class|=a]\", \"[lang|=en]\", \"[data-x='1 2']\", \"[data-x=1 2]\", \"[data-x=1]\", \"[type=text]\", \"[*|id=p1]\", \"[|id=p1]\", \"[id=p1][id]\", \"[id=p1]p\", \"[id=\"\"p1\"\" ]\", \"[id=p-1]\", \"[id=#p1]\", \"[]\", \"[=p1]\", \"[title='T'']\"}, q)","a":"{{\"p1\"}, {\"p1\"}, {\"p1\"}, {}, {\"p1\"}, {\"p1\"}, {\"HTML\", \"HEAD\", \"BODY\", \"d1\", \"p2\", \"B\", \"p3\", \"BR\", \"INPUT\", \"INPUT\", \"A\"}, {\"p1\", \"p2\", \"p3\"}, {\"d1\", \"p1\"}, {}, {}, {}, {\"d1\"}, {}, {}, {\"d1\"}, {\"d1\"}, \"error\", {}, {\"INPUT\"}, {\"p1\"}, {\"p1\"}, {\"p1\"}, {\"p1\"}, {\"p1\"}, {}, \"error\", \"error\", \"error\", \"error\"}"}
+{"q":"List.Transform({\"div#d1.a.b\", \"div.a.b#d1\", \".a.c\", \"#p1#p2\", \"p#p1\", \"*#p1\", \"*.c\", \"div *\", \"div p b\", \"div > p > b\", \"div>p>b\", \"div  >  p\", \"p~p\", \"p + p ~ p\", \"p ~ b\", \"#p1 + #p2\", \"#p1 ~ #p3\", \"#p3 + br\", \"p b, p#p1\", \"p,p\", \"b, p\", \"p , b\", \"p||b\", \"p|b\", \"*|p\", \"|p\", \"svg|p\", \"div p:first-child + p\", \"p::after\", \"p::foo\", \"p:before\", \"::selection\", \"p:first-letter\", \":first-line\"}, q)","a":"{{\"d1\"}, {\"d1\"}, {}, {}, {\"p1\"}, {\"p1\"}, {\"p2\"}, {\"p1\", \"p2\", \"B\", \"p3\", \"BR\", \"INPUT\", \"INPUT\", \"A\"}, {\"B\"}, {\"B\"}, {\"B\"}, {\"p1\", \"p2\", \"p3\"}, {\"p2\", \"p3\"}, {\"p3\"}, {}, {\"p2\"}, {\"p3\"}, {\"BR\"}, {\"p1\", \"B\"}, {\"p1\", \"p2\", \"p3\"}, {\"p1\", \"p2\", \"B\", \"p3\"}, {\"p1\", \"p2\", \"B\", \"p3\"}, \"error\", {}, {\"p1\", \"p2\", \"p3\"}, {\"p1\", \"p2\", \"p3\"}, {}, {\"p2\"}, {}, \"error\", {}, {}, {\"p1\", \"p2\", \"p3\"}, {\"p1\", \"p2\", \"B\", \"p3\", \"A\"}}"}
+{"q":"List.Transform({\"#p\\31\", \"#\\70 1\", \".\\63\", \"p.\\000063\", \"#p1/**/\", \"/* x */ p\", \"p/**/b\", \"p /* > */ b\", \"#-x\", \"#1\", \".1\", \".-1\", \"#p1.\", \"p#\", \"é\", \"_x\", \"-p\", \"p$\", \"p&b\", \"p=b\", \"p'b'\", \"(p)\", \"p(1)\", \"p{}\", \"p;\", \"p!\", \"%\", \"p*\", \"**\", \"*p\", \"p.c*\", \"div p{\", \"\\\", \"p\\\"}, q)","a":"{{\"p1\"}, {\"p1\"}, {\"p2\"}, {\"p2\"}, {\"p1\"}, {\"p1\", \"p2\", \"p3\"}, {}, {\"B\"}, \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", {}, {}, {}, \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", \"error\", {\"p1\", \"p2\", \"p3\"}, {\"HTML\", \"HEAD\", \"BODY\", \"d1\", \"p1\", \"p2\", \"B\", \"p3\", \"BR\", \"INPUT\", \"INPUT\", \"A\"}, {\"p1\", \"p2\", \"p3\"}, {\"p2\"}, \"error\", \"error\", \"error\"}"}
+{"q":"Html.Table(#binary({0xEF, 0xBB, 0xBF, 0x3C, 0x70, 0x3E, 0xC3, 0xA4}), {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"ä\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(#binary({0x3C, 0x70, 0x3E, 0xE4, 0x80}), {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"\\uFFFD\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(Binary.Combine({Text.ToBinary(\"<meta charset=windows-1252><p>\"), #binary({0xE4, 0x80})}), {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"\\uFFFD\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(Binary.Combine({Text.ToBinary(\"<meta charset=utf-8><p>\"), #binary({0xC3, 0xA4})}), {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"ä\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(Binary.Combine({Text.ToBinary(\"<p>\"), #binary({0xC3, 0xA4})}), {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"ä\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(Text.ToBinary(\"<p>ä\", 1200), {{\"c\", \"p\"}})","a":"table [c = nullable text] {} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"Html.Table(Text.ToBinary(\"<p>ä\", 1200, true), {{\"c\", \"p\"}})","a":"table [c = nullable text] {{\"ä\"}} meta [ShouldInferTableType = null, FirstRowMayContainHeaders = null]"}
+{"q":"List.Transform({\":first-child\", \":last-child\", \":only-child\", \":nth-child(1)\", \":nth-last-child(1)\", \":first-of-type\", \":last-of-type\", \":only-of-type\", \":nth-of-type(1)\", \":nth-last-of-type(1)\", \"*:nth-child(n)\", \":not(:first-child)\"}, each try Table.Column(Html.Table(\"<title>t</title><p>x</p>\", {{\"c\", _, each [TagName]}}), \"c\") otherwise \"error\")","a":"{{\"HEAD\", \"TITLE\", \"P\"}, {\"TITLE\", \"BODY\", \"P\"}, {\"TITLE\", \"P\"}, {\"HEAD\", \"TITLE\", \"P\"}, {\"TITLE\", \"BODY\", \"P\"}, {\"HEAD\", \"TITLE\", \"BODY\", \"P\"}, {\"HEAD\", \"TITLE\", \"BODY\", \"P\"}, {\"HEAD\", \"TITLE\", \"BODY\", \"P\"}, {\"HEAD\", \"TITLE\", \"BODY\", \"P\"}, {\"HEAD\", \"TITLE\", \"BODY\", \"P\"}, {\"HEAD\", \"TITLE\", \"BODY\", \"P\"}, {\"HTML\", \"BODY\"}}"}

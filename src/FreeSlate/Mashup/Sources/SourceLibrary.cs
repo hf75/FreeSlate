@@ -7,5 +7,7 @@ static class SourceLibrary
     {
         CsvSource.Add(to);
         XmlSource.Add(to);
+        HtmlSource.Add(to);
+        PageSource.Add(to);
     }
 }
