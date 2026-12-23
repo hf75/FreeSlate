@@ -80,7 +80,9 @@ static class FormParts
         {
             var list = FormSizes.ListOf(control);
             var (hasAcross, hasDown) = isDropped ? (false, FormSizes.DroppedOf(control).HasBar) : FormSizes.ListBarsOf(control);
-            return (hasDown ? Beside(new(list.Right, list.Y, size, list.Height), false, rows.Seen, rows.Items.Count, rows.Top) : null,
+            // Beside the headings the bar goes on (measured).
+            var heads = isDropped ? 0 : FormSizes.HeadsOf(control);
+            return (hasDown ? Beside(new(list.Right, list.Y - heads, size, list.Height + heads), false, rows.Seen, rows.Items.Count, rows.Top) : null,
                 hasAcross ? Beside(new(list.X, list.Bottom, list.Width, size), true, list.Width, FormSizes.WidthOfRows(control), rows.ScrollX) : null);
         }
         if (control.Edit is { } edit)

@@ -337,8 +337,9 @@ End Function
 
 Public Function LookLists() As String
     Away
-    Sheet1.Range("A1:B1").Value = Array("Name", "Number")
-    Sheet1.Range("A2:B6").Value = Application.Transpose(Array(Array("Apple", "Pear", "Plum", "Quince", "Cherry"), Array(1, 2.5, 30, 400, 5000)))
+    Dim i As Long, texts As Variant, numbers As Variant
+    texts = Array("Name", "Apple", "Pear", "Plum", "Quince", "Cherry"): numbers = Array("Number", 1, 2.5, 30, 400, 5000)
+    For i = 0 To 5: Sheet1.Cells(i + 1, 1).Value = texts(i): Sheet1.Cells(i + 1, 2).Value = numbers(i): Next
     With Lists
         Fill .L1, 9: .L1.ListIndex = 1
         Fill .L2, 3: .L2.ListIndex = 1

@@ -165,6 +165,9 @@ sealed partial class FormControl : VbaObject
     /// <summary>Whether a list box took a height of whole rows: from then on it goes by that one, not by those a program sets before the dialog is shown (measured).</summary>
     internal bool IsFitted;
 
+    /// <summary>The size it took then.</summary>
+    internal (int Width, int Height) FittedSize;
+
     /// <summary>Place and size before the last change of its place.</summary>
     internal (int X, int Y, int Width, int Height) Before;
 
@@ -284,7 +287,12 @@ sealed partial class FormControl : VbaObject
     }
 
     /// <summary>The dialog of a list box is shown: from now on it is as large as it was told.</summary>
-    internal void Seen() => Resized();
+    internal void Seen()
+    {
+        // What it took itself is no size it was told.
+        if (!IsFitted || FittedSize != (Width, Height))
+            Resized();
+    }
 
     /// <summary>Something of it changed that is seen.</summary>
     internal void Show()

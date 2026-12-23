@@ -31,7 +31,15 @@ static class FormTabsLayout
         var tabs = control.Tabs!;
         var font = FormFont.Of(control);
         if (IsBeside(tabs))
-            return tabs.FixedWidth > 0 ? FormSizes.PixelsOf(tabs.FixedWidth) : 4 * font.Height + 2;
+        {
+            if (tabs.FixedWidth > 0)
+                return FormSizes.PixelsOf(tabs.FixedWidth);
+            // Measured: 54 pixels with lines of 13 pixels, 90 with 23, and as wide as the longest caption where that is wider.
+            var widest = 0;
+            foreach (var tab in tabs.Items)
+                widest = tab.IsShown ? Math.Max(widest, font.Width(tab.Caption)) : widest;
+            return Math.Max((int)Math.Round(3.6 * font.Height + 7.2), widest);
+        }
         return tabs.FixedHeight > 0 ? FormSizes.PixelsOf(tabs.FixedHeight) : font.Height + (tabs.Style == 1 ? 8 : 4);
     }
 
@@ -128,10 +136,10 @@ static class FormTabsLayout
         const int size = FormSizes.Bar;
         return control.Tabs!.Orientation switch
         {
-            1 => (new(width - 2 - 2 * size, height - head, size, size), new(width - 2 - size, height - head, size, size)),
-            2 => (new(head - size, height - 2 - 2 * size, size, size), new(head - size, height - 2 - size, size, size)),
-            3 => (new(width - head, height - 2 - 2 * size, size, size), new(width - head, height - 2 - size, size, size)),
-            _ => (new(width - 2 - 2 * size, head - size, size, size), new(width - 2 - size, head - size, size, size)),
+            1 => (new(width - 2 * size, height - head, size, size), new(width - size, height - head, size, size)),
+            2 => (new(head - size, height - 2 * size, size, size), new(head - size, height - size, size, size)),
+            3 => (new(width - head, height - 2 * size, size, size), new(width - head, height - size, size, size)),
+            _ => (new(width - 2 * size, head - size, size, size), new(width - size, head - size, size, size)),
         };
     }
 }

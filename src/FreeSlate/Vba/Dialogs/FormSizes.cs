@@ -64,8 +64,8 @@ static class FormSizes
             var client = ClientOf(owner);
             return new(Rounded(x), Rounded(y), Rounded(client.Width * scale), Rounded(client.Height * scale));
         }
-        var (left, top) = (Rounded(x), Rounded(y));
-        return new(left, top, Math.Max(0, Rounded(x + Exact(control.Width) * scale) - left), Math.Max(0, Rounded(y + Exact(control.Height) * scale) - top));
+        var (left, top) = (Edge(control, x), Edge(control, y));
+        return new(left, top, Math.Max(0, Edge(control, x + Exact(control.Width) * scale) - left), Math.Max(0, Edge(control, y + Exact(control.Height) * scale) - top));
     }
 
     /// <summary>
@@ -85,11 +85,17 @@ static class FormSizes
         return (area.Width, area.Height);
     }
 
+    /// <summary>
+    /// The pixel an edge of a control stands at: labels and pictures, which have no window of their own, reach to the next whole pixel, others are rounded (measured: a label at
+    /// 118 points begins at pixel 158, one that ends at 112 points ends at 150; a check box at 46 points begins at 61).
+    /// </summary>
+    static int Edge(FormControl control, double pixels) => control.Kind is VbaControlKind.Label or VbaControlKind.Image ? (int)Math.Ceiling(Math.Clamp(pixels, -1e8, 1e8) - 0.02) : Rounded(pixels);
+
     /// <summary>A place in the window in the pixels of a control, as it would be without a zoom.</summary>
     internal static (int X, int Y) Own(FormControl control, int x, int y)
     {
         var (left, top, scale) = Placed(control);
-        return scale == 1 ? (x - Rounded(left), y - Rounded(top)) : ((int)Math.Floor((x + 0.5 - left) / scale), (int)Math.Floor((y + 0.5 - top) / scale));
+        return scale == 1 ? (x - Edge(control, left), y - Edge(control, top)) : ((int)Math.Floor((x + 0.5 - left) / scale), (int)Math.Floor((y + 0.5 - top) / scale));
     }
 
     // ---------------------------------------------------------------- borders and insides
@@ -165,12 +171,12 @@ static class FormSizes
     /// <summary>What lies beside a text in all: 12 pixels with the margin to select lines in, 4 without (measured by the widths of boxes that size themselves).</summary>
     static int BesideText(FormControl control) => control.Edit!.HasSelectionMargin ? TextMargin + 2 * TextEdge : 2 * TextEdge;
 
-    /// <summary>The room of the text in a text box or a combo box, in the control's own pixels.</summary>
+    /// <summary>The room of the text in a text box or a combo box, in the control's own pixels: it begins 9 pixels behind the border, without a SelectionMargin one (measured).</summary>
     internal static FormArea TextOf(FormControl control)
     {
         var (width, height) = SizeOf(control);
         var border = BorderOf(control);
-        var margin = control.Edit!.HasSelectionMargin ? TextMargin : TextEdge;
+        var margin = control.Edit!.HasSelectionMargin ? TextMargin + 1 : 1;
         var right = HasDropButton(control) ? Bar : 0;
         var (across, down) = TextBarsOf(control);
         return new(border + margin, border + TextTop, Math.Max(1, width - 2 * border - BesideText(control) - right - (down ? Bar : 0)), Math.Max(1, height - 2 * border - 2 * TextTop - (across ? Bar : 0)));
@@ -285,15 +291,15 @@ static class FormSizes
     internal static int WidthOfRows(FormControl control) => ColumnsOf(control).Sum() + SignsOf(control);
 
     /// <summary>
-    /// The list a combo box drops: as wide as the box without its border and a line around it, or as ListWidth says, right below the box; and whether it has a scroll
-    /// bar (measured: a box of 96 pixels has a list of 96, one of 120 pixels said a list of 160).
+    /// The list a combo box drops: two pixels wider than the box, or than ListWidth says, with a line around it, right below the box; and whether it has a scroll bar
+    /// (measured: a box of 96 pixels has a list of 98, one with a ListWidth of 160 pixels one of 162).
     /// </summary>
     internal static ((int Width, int Height) Size, bool HasBar) DroppedOf(FormControl control)
     {
         var rows = control.Rows!;
         var width = rows.ListWidth > 0 ? PixelsOf(rows.ListWidth) : SizeOf(control).Width;
         var seen = RowsSeen(control);
-        return ((Math.Max(width, 20), seen * RowOf(control) + HeadsOf(control) + 2), rows.Items.Count > seen);
+        return ((Math.Max(width, 20) + 2, seen * RowOf(control) + HeadsOf(control) + 2), rows.Items.Count > seen);
     }
 
     /// <summary>The place of the dropped list in the window.</summary>
@@ -361,6 +367,7 @@ static class FormSizes
             (control.Width, control.Height, control.IsFitted) = (control.OwnWidth, control.OwnHeight, true);
             if (ListBarsOf(control).Across)
                 control.Height += MeasureOf(Bar);
+            control.FittedSize = (control.Width, control.Height);
         }
         else if (control.IsFitted)
             (control.Width, control.Height, control.IsFitted) = (control.OwnWidth, control.OwnHeight, false);

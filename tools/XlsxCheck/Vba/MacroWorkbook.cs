@@ -76,8 +76,9 @@ sealed class MacroWorkbook
         var run = Application.RunAsync(function);
         // Under load a long run lets others work in between; one that waits for the user never ends.
         var task = run.AsTask();
-        if (!task.Wait(TimeSpan.FromSeconds(20)))
+        if (!task.IsCompleted && !Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(20))).ContinueWith(_ => task.IsCompleted, TaskScheduler.Default).GetAwaiter().GetResult())
             throw new InvalidOperationException("The host answers at once.");
+        var answer = task.GetAwaiter().GetResult();
         // What a procedure raised that a key or a click had called.
         if (Surroundings.Hands.Failures is { Count: > 0 } failures)
         {
@@ -85,6 +86,6 @@ sealed class MacroWorkbook
             failures.Clear();
             throw new InvalidOperationException("A dialog: " + first.Message, first);
         }
-        return task.Result.ToText();
+        return answer.ToText();
     }
 }

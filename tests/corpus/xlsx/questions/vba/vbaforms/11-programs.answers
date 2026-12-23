@@ -1,4 +1,4 @@
-# hash=C575B45CF79044B9 excel=16.0.20625 asked=2026-12-23
+# hash=7A856AFEE47FD9A8 excel=16.0.20625 asked=2026-12-23
 == Logged
 
 == SignsIn
@@ -13,7 +13,7 @@ no ann openx
 [] [] l no [] Item
 [Milk] [0] l no [No amount] Amount
 [Milk] [3] l no [] Unit
-[Milk] [3] pieces yes [] Paid
+[Milk] [3] pieces no [] Paid
 [] [] kg no [Told] Item
 0
  Sugar 1.52 l yes

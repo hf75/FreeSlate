@@ -17,6 +17,9 @@ public enum FormMouseButton
     Left = 1, Right = 2, Middle = 4,
 }
 
+/// <summary>The place of the line that blinks before the next letter typed, in points from the left top of a dialog's inside.</summary>
+public readonly record struct FormCaret(double Left, double Top, double Height);
+
 /// <summary>
 /// The window of a dialog that a macro shows (UserForm.Show). The host of the program gets it by <see cref="IVbaHost.ShowForm"/>, opens a window of its own with the
 /// title and the size given here, draws <see cref="Render"/> into it whenever <see cref="Changed"/> is raised, and passes the mouse and the keys on. The
@@ -70,6 +73,12 @@ public sealed class FormWindow
     /// <summary>The inside of the dialog as drawing commands, as Office draws it.</summary>
     /// <param name="scale">1 for its size at 96 pixels per inch; everything grows with it.</param>
     public PageScene Render(double scale = 1) => FormPainter.Render(Dialog, scale);
+
+    /// <summary>
+    /// Where the next letter is typed, in points: the program lets a line of this height blink there, which <see cref="Render"/> leaves out. Null where no text has the
+    /// keys, where some of it is selected, or where the place is scrolled out of sight.
+    /// </summary>
+    public FormCaret? Caret => FormPainter.CaretOf(Dialog);
 
     /// <summary>The list a combo box has dropped, which may stand out over the edge of the window; null where none is open.</summary>
     public FormList? List => Dialog.Dropped is { } control ? new FormList(this, control) : null;

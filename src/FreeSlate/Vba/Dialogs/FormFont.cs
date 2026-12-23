@@ -30,15 +30,22 @@ sealed class FormFont
     internal int Ascent { get; }
     internal int Descent { get; }
 
+    /// <summary>How far below the baseline a line under the text stands, and how thick it is: as the font says (measured: a pixel for "Tahoma" of 11, two for "Arial" of 16).</summary>
+    internal int LineBelow => Math.Max(1, (int)Math.Round(Face.Data.UnderlinePosition * Pixels, MidpointRounding.AwayFromZero));
+
+    internal int LineThickness => Math.Max(1, (int)Math.Round(Face.Data.UnderlineThickness * Pixels, MidpointRounding.AwayFromZero));
+
     /// <summary>The height of a line.</summary>
     internal int Height => Ascent + Descent;
 
     /// <summary>The font of a control in its own pixels: a zoom enlarges what is laid out with it.</summary>
     internal static FormFont Of(FormControl control) => Of(control.Font);
 
-    internal static FormFont Of(VbaFont font)
+    /// <param name="font">The font as programs know it.</param>
+    /// <param name="zoom">How much larger it is drawn.</param>
+    internal static FormFont Of(VbaFont font, double zoom = 1)
     {
-        var pixels = Math.Clamp((int)Math.Round(font.Size * 96 / 72, MidpointRounding.AwayFromZero), 1, 2000);
+        var pixels = Math.Clamp((int)Math.Round(font.Size * zoom * 96 / 72, MidpointRounding.AwayFromZero), 1, 2000);
         return known.GetOrAdd((font.Name, pixels, font.IsBold, font.IsItalic), key => new FormFont(key.Name, key.Pixels, key.Bold, key.Italic));
     }
 

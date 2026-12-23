@@ -386,7 +386,9 @@ sealed partial class Dialog
             return;
         control.Rows.ReadAgain();
         (Dropped, DroppedRow) = (control, control.Rows.Index);
-        control.Rows.Reveal();
+        // The row that is chosen stands at the top as far as there are rows below (measured).
+        control.Rows.Top = Math.Max(0, control.Rows.Index);
+        control.Rows.Scrolled();
         Window.Touch(control);
     }
 

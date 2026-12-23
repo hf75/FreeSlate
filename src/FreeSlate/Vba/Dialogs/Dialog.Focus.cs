@@ -146,8 +146,14 @@ sealed partial class Dialog
             {
                 if (!control.TabStop)
                     continue;
+                var isEmpty = true;
                 foreach (var inner in Stops(control))
+                {
+                    isEmpty = false;
                     yield return inner;
+                }
+                if (isEmpty)
+                    yield return control;
                 continue;
             }
             // A multipage without tabs too (measured: it has the keys when the dialog is shown, and no control of its page is active).

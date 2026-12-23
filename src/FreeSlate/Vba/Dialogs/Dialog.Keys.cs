@@ -84,7 +84,8 @@ sealed partial class Dialog
                 // Letters with Ctrl are told as the signs 1 to 26.
                 await PressedAsync(Focus, (char)(key - 'A' + 1));
                 break;
-            case FormKeys.Left or FormKeys.Right or FormKeys.Up or FormKeys.Down when Focus is { } from && Neighbor(from, key) is { } beside:
+            // A frame that has the keys itself keeps them (measured).
+            case FormKeys.Left or FormKeys.Right or FormKeys.Up or FormKeys.Down when Focus is { Kind: not VbaControlKind.Frame } from && Neighbor(from, key) is { } beside:
                 if (await FocusAsync(beside) && from.Kind == VbaControlKind.OptionButton && Focus is { Kind: VbaControlKind.OptionButton } option)
                     arrivedAt = option;
                 break;

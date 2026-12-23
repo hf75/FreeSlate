@@ -99,7 +99,7 @@ sealed partial class FormControl
             return;
         if (Kind == VbaControlKind.OptionButton && to == true && Holder != null)
         {
-            foreach (var other in Holder.Controls.Where(c => c != this && IsBeside(c) && c.state == true).ToList())
+            foreach (var other in Holder.Controls.Where(c => c != this && IsBeside(c) && c.state != false).ToList())
             {
                 other.state = false;
                 other.Changed();
