@@ -53,6 +53,7 @@ static class ModelReader
             table.Id = id;
             table.Description = dimension.Text("Description");
             table.Hidden = shownAs.Text("Visible") == "false";
+            table.Formula = dimension.Annotation(Definitions.TableFormula)?.Value is { Length: > 0 } formula ? formula : null;
             var storage = new StoredTable
             {
                 Id = id,

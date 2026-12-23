@@ -195,7 +195,7 @@ sealed partial class ModelWriter
         {
             if (rowNumbers != null)
                 Forget(rowNumbers);
-            columns.Insert(table.Query ? 0 : columns.Count, written.RowNumbers(table.RowNumber, rows, model.Language));
+            columns.Insert(storage == null ? RowNumberPlace(table, null, "") : columns.Count, written.RowNumbers(table.RowNumber, rows, model.Language));
         }
         foreach (var column in known.Values)
             Forget(column);

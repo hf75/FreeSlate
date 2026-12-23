@@ -16,8 +16,7 @@ public sealed partial class Workbook
     /// <exception cref="InvalidOperationException">Excel would not take the model.</exception>
     internal void WriteModel(DataModel? model)
     {
-        ModelParts.Write(Package, part, markup.Root!, Names, model);
-        partChanged = true;
+        partChanged |= ModelParts.Write(Package, part, markup.Root!, Names, model);
         Edited();
     }
 }

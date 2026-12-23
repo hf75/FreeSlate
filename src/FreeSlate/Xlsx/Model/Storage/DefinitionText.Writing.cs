@@ -6,7 +6,7 @@ namespace FreeSlate.Xlsx.Model.Storage;
 
 static partial class DefinitionText
 {
-    static readonly XmlWriterSettings Bare = new() { OmitXmlDeclaration = true, CheckCharacters = false, Encoding = new UTF8Encoding(false), NewLineHandling = NewLineHandling.None };
+    static readonly XmlWriterSettings Bare = new() { OmitXmlDeclaration = true, CheckCharacters = false, Encoding = new UTF8Encoding(false), NewLineHandling = NewLineHandling.Entitize };
 
     /// <summary>The bytes of a definition's file.</summary>
     public static byte[] ToFile(XElement definition)

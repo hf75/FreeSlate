@@ -325,6 +325,10 @@ public sealed class ModelMeasure
 }
 
 /// <summary>What a key figure adds to its measure: the goal, how good the value is compared with it, and the picture that shows this.</summary>
+/// <remarks>
+/// Those of files that Power Pivot wrote are kept as it wrote them. For one made here Excel finds measures in the workbook that no list shows, called
+/// "_Revenue Goal", "_Revenue Status" and "_Revenue Trend"; that they belong to the measure Revenue only this engine reads from it.
+/// </remarks>
 public sealed class ModelKpi
 {
     /// <summary>The goal: a formula in DAX, or a number written as one.</summary>

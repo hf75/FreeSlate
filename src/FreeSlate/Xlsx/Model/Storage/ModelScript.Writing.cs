@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 
@@ -5,6 +6,16 @@ namespace FreeSlate.Xlsx.Model.Storage;
 
 static partial class ModelScript
 {
+    /// <summary>
+    /// The note that makes the measures of a command a key figure: which of goal, state and trend follow the measure in this order, and the names of
+    /// the pictures ("Goal Status|Three Traffic Lights Rimmed|"). Excel does not open a model with a statement CREATE KPI,
+    /// whatever else says of the figure what Power Pivot may say of it (measured in some hundred forms: "the given key was not present in the
+    /// dictionary"); without the statement it opens the model, with goal, state and trend as measures nobody sees. Statements of files stay.
+    /// </summary>
+    const string KeyFigure = "FreeSlate.KeyFigure";
+
+    const string Goal = "Goal", Status = "Status", Trend = "Trend";
+
     const string Line = "----------------------------------------------------------", ByUser = "-- PowerPivot measures command (do not modify manually) --", ByExcel = "-- Excel measure command (do not modify manually) --";
 
     /// <summary>
@@ -32,16 +43,25 @@ static partial class ModelScript
                 changed.Add((measure, was));
         }
 
+        // The key figures among those that are gone or change, and the measures for their goals, states and trends.
+        var figures = new Dictionary<string, Indicator>(StringComparer.OrdinalIgnoreCase);
+        var helpers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (gone.Values.Any(m => m.Kpi != null))
+        {
+            foreach (var figure in Created(script).Indicators.Where(i => gone.ContainsKey(i.Name) && figures.TryAdd(i.Name, i)))
+            {
+                foreach (var part in (string[])[figure.Goal, figure.Status, figure.Trend])
+                {
+                    if (Indicator.IsHelper(part) && !before.ContainsKey(part))
+                        helpers[part] = figure.Name;
+                }
+            }
+        }
+
         // Take out what creates measures that are gone or change; a command stands where the first of its statements stood.
         var places = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
         if (gone.Count > 0)
         {
-            var helpers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var measure in gone.Values.Where(m => m.Kpi != null))
-            {
-                foreach (var part in Helpers(measure.Name))
-                    helpers[part] = measure.Name;
-            }
             foreach (var command in commands.Elements().ToList())
             {
                 var text = command.Text("Text");
@@ -67,9 +87,12 @@ static partial class ModelScript
                     command.AddAnnotation(places); // it goes, as soon as others have taken its place
             }
         }
+        var written = new Dictionary<ModelMeasure, List<Part>>();
         foreach (var (measure, was) in changed)
         {
-            var command = Command(measure);
+            var figure = was == null ? null : figures.GetValueOrDefault(was.Name);
+            var own = was == null || figure?.Statement == null ? null : Parts(measure, was, figure, helpers);
+            var command = Command(measure, written[measure] = own ?? Parts(measure), figure?.Statement, own != null);
             if (was != null && places.TryGetValue(was.Name, out var place))
                 place.AddBeforeSelf(command);
             else
@@ -84,15 +107,25 @@ static partial class ModelScript
         // How they are shown.
         var known = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
         foreach (var look in looks.Elements())
-            known.TryAdd(Reference(look.Text("CalculationReference")), look);
+            known.TryAdd(Shown(look), look);
         foreach (var (measure, was) in kept)
             Show(known.GetValueOrDefault(measure.Name) ?? Add(), measure, was);
         foreach (var (name, measure) in gone)
         {
-            foreach (var part in measure.Kpi == null ? [] : Helpers(name))
-                known.GetValueOrDefault(part)?.Remove();
-            if (!changed.Exists(c => c.Was == measure))
-                known.GetValueOrDefault(name)?.Remove();
+            var now = changed.Find(c => c.Was == measure).Measure;
+            if (now == null)
+                Forget(name);
+            if (measure.Kpi == null)
+                continue;
+            foreach (var part in helpers.Where(h => DataModel.Same(h.Value, name)).Select(h => h.Key))
+            {
+                if (now == null || !written[now].Exists(p => DataModel.Same(p.Name, part)))
+                    Forget(part);
+            }
+            if (now?.Kpi == null)
+                Forget($"{KeyFigures}.{name}");
+            else if (now.Name != name && known.GetValueOrDefault($"{KeyFigures}.{name}") is { } figure)
+                figure.Put("CalculationReference", $"{KeyFigures}.{ScriptText.Quote(now.Name, '[', ']')}");
         }
         foreach (var (measure, was) in changed)
         {
@@ -103,8 +136,20 @@ static partial class ModelScript
                 look = null;
             }
             Show(look ?? Add(), measure, look == null ? null : was);
-            foreach (var (part, _) in Parts(measure).Where(p => p.Name != measure.Name))
-                ShowHelper(Add(), part, part == Helpers(measure.Name)[0] ? measure.Kpi!.TargetFormat : "");
+            foreach (var part in written[measure].Skip(1))
+            {
+                var format = part.Kind == Goal ? measure.Kpi!.TargetFormat : "";
+                if (!known.TryGetValue(part.Name, out var shown))
+                    ShowHelper(Add(), part.Name, format);
+                else if (part.Kind == Goal && format != was?.Kpi?.TargetFormat)
+                    ShowHelper(shown, part.Name, format);
+            }
+        }
+
+        void Forget(string name)
+        {
+            if (known.Remove(name, out var look))
+                look.Remove();
         }
 
         XElement Add()
@@ -131,9 +176,6 @@ static partial class ModelScript
     static bool Same(ModelKpi? a, ModelKpi? b) => a == null ? b == null : b != null && a.Target == b.Target && a.Status == b.Status && a.Trend == b.Trend
         && a.StatusPicture == b.StatusPicture && a.TrendPicture == b.TrendPicture && a.TargetFormat == b.TargetFormat;
 
-    /// <summary>What the measures for the goal, the state and the trend of a key figure are called.</summary>
-    static string[] Helpers(string name) => [$"_{name} Goal", $"_{name} Status", $"_{name} Trend"];
-
     /// <summary>The measure a statement creates, or that of the key figure it creates; null for other statements.</summary>
     static string? Created(string statement)
     {
@@ -143,23 +185,56 @@ static partial class ModelScript
         return measures.Count > 0 ? measures[0].Name : indicators.Count > 0 ? indicators[0].Name : null;
     }
 
-    /// <summary>A measure and those that belong to it as a key figure, with their formulas.</summary>
-    static List<(string Name, string Formula)> Parts(ModelMeasure measure)
+    /// <summary>A measure as a command creates it: the user's own, or one for the goal, the state or the trend of a key figure.</summary>
+    /// <param name="Kind">What it says of the key figure; empty for the measure itself.</param>
+    sealed record Part(string Kind, string Name, string Formula);
+
+    /// <summary>The same for a measure whose statement in the file is to stay: null where that would not say any more what the model says.</summary>
+    static List<Part>? Parts(ModelMeasure measure, ModelMeasure was, Indicator figure, Dictionary<string, string> helpers)
     {
-        var parts = new List<(string, string)> { (measure.Name, measure.Formula) };
+        if (measure.Kpi is not { } kpi || was.Kpi is not { } old || measure.Name != was.Name || measure.Table.Name != was.Table.Name
+            || (kpi.StatusPicture, kpi.TrendPicture) != (old.StatusPicture, old.TrendPicture))
+            return null;
+        var parts = new List<Part> { new("", measure.Name, measure.Formula) };
+        return Add(Goal, figure.Goal, kpi.Target, old.Target) && Add(Status, figure.Status, kpi.Status, old.Status) && Add(Trend, figure.Trend, kpi.Trend, old.Trend) ? parts : null;
+
+        bool Add(string kind, string name, string formula, string before)
+        {
+            if (!helpers.ContainsKey(name) || formula.Trim().Length == 0)
+                return formula == before;
+            parts.Add(new Part(kind, name, formula));
+            return true;
+        }
+    }
+
+    /// <summary>A measure and those that belong to it as a key figure, with their formulas.</summary>
+    static List<Part> Parts(ModelMeasure measure)
+    {
+        var parts = new List<Part> { new("", measure.Name, measure.Formula) };
         if (measure.Kpi is { } kpi)
         {
-            var names = Helpers(measure.Name);
-            parts.Add((names[0], kpi.Target));
-            parts.Add((names[1], kpi.Status));
-            parts.Add((names[2], kpi.Trend));
-            parts.RemoveAll(p => p.Item2.Trim().Length == 0);
+            foreach (var (kind, formula) in ((string, string)[])[(Goal, kpi.Target), (Status, kpi.Status), (Trend, kpi.Trend)])
+            {
+                if (formula.Trim().Length > 0)
+                    parts.Add(new Part(kind, Free($"_{measure.Name} {kind}"), formula));
+            }
         }
         return parts;
+
+        string Free(string name)
+        {
+            var free = name;
+            for (var i = 2; measure.Table.Model.Measure(free) != null || measure.Table[free] != null; i++)
+                free = string.Create(CultureInfo.InvariantCulture, $"{name} {i}");
+            return free;
+        }
     }
 
     /// <summary>The command that creates a measure, as Excel writes it.</summary>
-    static XElement Command(ModelMeasure measure)
+    /// <param name="parts">The measure, and those that belong to it as a key figure.</param>
+    /// <param name="figure">The statement of the file that made the measure a key figure; null where there was none.</param>
+    /// <param name="stays">Whether that statement says what the model says.</param>
+    static XElement Command(ModelMeasure measure, List<Part> parts, string? figure, bool stays)
     {
         var text = new StringBuilder();
         if (measure.Implicit)
@@ -168,8 +243,7 @@ static partial class ModelScript
             text.Append(Line).Append('\n').Append(ByUser).Append('\n').Append(Line);
         text.Append("\n\n\n");
         var table = ScriptText.Quote(measure.Table.Name, '\'', '\'');
-        var parts = Parts(measure);
-        foreach (var (name, formula) in parts)
+        foreach (var (_, name, formula) in parts)
         {
             string closed;
             try
@@ -182,19 +256,18 @@ static partial class ModelScript
             }
             text.Append("CREATE MEASURE ").Append(measure.Implicit ? "[Model]." : "").Append(table).Append(ScriptText.Quote(name, '[', ']')).Append('=').Append(closed).Append(";\n");
         }
-        if (measure.Kpi is { } kpi)
+        if (stays)
+            text.Append(figure).Append(";\n");
+        else if (measure.Kpi is { } kpi && figure != null)
         {
             var name = ScriptText.Quote(measure.Name, '[', ']');
             text.Append("CREATE KPI CURRENTCUBE.").Append(name).Append(" AS Measures.").Append(name).Append(", ASSOCIATED_MEASURE_GROUP = ").Append(table);
-            var names = Helpers(measure.Name);
-            for (var i = 0; i < names.Length; i++)
+            foreach (var part in parts.Skip(1))
+                text.Append(", ").Append(part.Kind.ToUpperInvariant()).Append(" = Measures.").Append(ScriptText.Quote(part.Name, '[', ']'));
+            foreach (var (kind, picture) in ((string, string)[])[(Status, kpi.StatusPicture), (Trend, kpi.TrendPicture)])
             {
-                if (parts.Exists(p => p.Name == names[i]))
-                    text.Append(", ").Append(i switch { 0 => "GOAL", 1 => "STATUS", _ => "TREND" }).Append(" = Measures.").Append(ScriptText.Quote(names[i], '[', ']'));
-                if (i == 1 && kpi.StatusPicture.Length > 0)
-                    text.Append(", STATUS_GRAPHIC = ").Append(ScriptText.Quote(kpi.StatusPicture, '\'', '\''));
-                if (i == 2 && kpi.TrendPicture.Length > 0)
-                    text.Append(", TREND_GRAPHIC = ").Append(ScriptText.Quote(kpi.TrendPicture, '\'', '\''));
+                if (picture.Length > 0)
+                    text.Append(", ").Append(kind.ToUpperInvariant()).Append("_GRAPHIC = ").Append(ScriptText.Quote(picture, '\'', '\''));
             }
             text.Append(";\n");
         }
@@ -216,6 +289,8 @@ static partial class ModelScript
         }
         notes.Add(Definitions.Note("FullName", measure.Name));
         notes.Add(Definitions.Note("Table", measure.Table.Name));
+        if (measure.Kpi is { } own && figure == null)
+            notes.Add(Definitions.Note(KeyFigure, $"{string.Join(' ', parts.Skip(1).Select(p => p.Kind))}|{own.StatusPicture}|{own.TrendPicture}"));
         command.Add(notes);
         return command;
     }
@@ -245,13 +320,16 @@ static partial class ModelScript
             look.Put("Description", measure.Description);
         if ((was?.Hidden ?? false) != measure.Hidden)
         {
+            // Excel writes "Visible" anew by its own note as soon as it adds a measure: without the note a hidden one is seen again.
             look.Child("Visible")?.Remove();
             if (measure.Hidden)
                 look.Put("Visible", "false", "Description");
+            if (look.Child("Annotations") != null)
+                look.Note("IsPrivate", measure.Hidden ? "True" : "False", LastOfLook);
         }
         if (was == null && measure.Implicit)
         {
-            Notes(look, "Implicit");
+            Notes(look, "Implicit", measure.Hidden);
             look.Add(Definitions.New("ddl300:VisualizationProperties", Definitions.New("ddl300:IsSimpleMeasure", "true")));
         }
         if (was == null || was.Format != measure.Format)
@@ -260,18 +338,18 @@ static partial class ModelScript
                 look.Put("FormatString", ScriptText.Quote(measure.Format, '\'', '\''));
             if (!measure.Implicit)
             {
-                Notes(look);
+                Notes(look, "User", measure.Hidden);
                 look.Note("Format", ModelFormats.Kept(measure.Format), LastOfLook);
             }
         }
     }
 
-    static void Notes(XElement look, string type = "User")
+    static void Notes(XElement look, string type, bool hidden)
     {
         if (look.Child("Annotations") != null)
             return;
         look.Note("Type", type, LastOfLook);
-        look.Note("IsPrivate", "False", LastOfLook);
+        look.Note("IsPrivate", hidden ? "True" : "False", LastOfLook);
     }
 
     /// <summary>The goal, the state and the trend of a key figure are measures nobody sees.</summary>
@@ -280,7 +358,7 @@ static partial class ModelScript
         look.Put("CalculationReference", ScriptText.Quote(name, '[', ']'));
         look.Put("Visible", "false", "Description");
         look.Put("FormatString", ScriptText.Quote(format, '\'', '\''));
-        Notes(look);
+        Notes(look, "User", true);
         look.Note("Format", ModelFormats.Kept(format), LastOfLook);
     }
 }
