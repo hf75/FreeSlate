@@ -100,6 +100,9 @@ sealed partial class Execution
     /// <summary>Rounds of loops and calls until <see cref="Look"/> looks around, and how many it gave out the last time.</summary>
     int budget = Quantum, given = Quantum;
     const int Quantum = 1000;
+
+    /// <summary>With the instruction for "&amp;": what it makes goes back to where the first text came from, see <see cref="GrownText"/>.</summary>
+    internal const int Growing = 2048;
     long sliceEnd = long.MaxValue;
 
     /// <summary>What the host answers later, and where it goes.</summary>
@@ -231,12 +234,15 @@ sealed partial class Execution
     /// <summary>Gives everything up: the run was stopped or an exception of the host's goes through it.</summary>
     public void Abort() => Unwind(floor);
 
+    /// <summary>Whether others are to have a turn now.</summary>
+    public bool IsSliceOver => sliceEnd != long.MaxValue && Stopwatch.GetTimestamp() >= sliceEnd;
+
     /// <summary>Looks around: whether somebody wants it to stop, whether the slice is over.</summary>
     bool Look()
     {
         machine.Count(given - Math.Max(budget, 0));
         given = budget = machine.LeftSteps < Quantum ? (int)machine.LeftSteps : Quantum;
-        return sliceEnd != long.MaxValue && Stopwatch.GetTimestamp() >= sliceEnd;
+        return IsSliceOver;
     }
 
     // ---- Frames

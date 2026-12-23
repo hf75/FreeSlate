@@ -31,6 +31,9 @@ sealed class Procedure
     /// <summary>What is wrong with it: a procedure with errors is refused when it is called.</summary>
     public List<VbaCompileError> Errors { get; } = [];
 
+    /// <summary>Other modules it needs, and the statement that names each first: what is wrong with their declarations stops it as well.</summary>
+    public Dictionary<ProgramModule, int> Uses { get; } = [];
+
     public Instruction[] Code = [];
 
     /// <summary>What instructions name by a number: constants, and procedures, members, types, variables of modules.</summary>
@@ -73,6 +76,9 @@ sealed class Procedure
 
     /// <summary>The variables a debugger shows.</summary>
     public VariableSymbol[] Variables { get; set; } = [];
+
+    /// <summary>The constants declared in it.</summary>
+    public ConstantSymbol[] LocalConstants { get; set; } = [];
 
     /// <summary>The first slot of the values of expressions: nothing is in them where a statement begins.</summary>
     public int FirstTemp { get; set; }

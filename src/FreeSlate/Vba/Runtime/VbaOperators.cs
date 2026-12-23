@@ -378,17 +378,19 @@ static class VbaOperators
     public static object? Join(object? a, object? b)
     {
         if (a is not OddText && b is not OddText)
-            return string.Concat((string?)a, (string?)b);
+            return string.Concat(OddText.Of(a), OddText.Of(b));
         byte[] bytes = [.. OddText.Bytes(a), .. OddText.Bytes(b)];
         return OddText.From(bytes);
     }
 
-    public static VbaValue Concatenate(in VbaValue a, in VbaValue b, VbaRegion region)
+    /// <summary>What "&amp;" makes of two values that are not both texts.</summary>
+    /// <param name="grows">Whether the result goes where the first came from: see <see cref="GrownText"/>.</param>
+    public static VbaValue Concatenate(in VbaValue a, in VbaValue b, VbaRegion region, bool grows = false)
     {
         if (a.kind == VbaKind.Null && b.kind == VbaKind.Null)
             return VbaValue.Null;
         var left = Characters(a, region);
-        return VbaValue.RawText(Join(left, Characters(b, region)));
+        return VbaValue.RawText(grows ? GrownText.Join(left, Characters(b, region)) : Join(left, Characters(b, region)));
     }
 
     /// <summary>An operand of "&amp;" and Like as a text: Null as none. Nothing is an object that is not there, while the operators of numbers call it a type mismatch.</summary>
@@ -440,12 +442,15 @@ static class VbaOperators
     /// <summary>The order of two texts. Of one that ends in half a character the last byte counts as one.</summary>
     public static int Order(object? a, object? b, VbaRegion region, bool text)
     {
+        // Whether a text is empty is known without its characters.
+        if (b is GrownText or PiecedText && OddText.Length(a) == 0 || a is GrownText or PiecedText && OddText.Length(b) == 0)
+            return OddText.Length(a).CompareTo(OddText.Length(b));
         var order = region.Compare(OddText.Of(a), OddText.Of(b), text);
         if (a is not OddText && b is not OddText || text && order != 0)
             return order;
         return string.CompareOrdinal(Whole(a), Whole(b));
 
-        static string Whole(object? text) => text is OddText odd ? odd.Characters + (char)odd.Last : (string?)text ?? "";
+        static string Whole(object? text) => text is OddText odd ? odd.Characters + (char)odd.Last : OddText.Of(text);
     }
 
     /// <summary>The order of two values that are neither Null nor errors nor objects.</summary>

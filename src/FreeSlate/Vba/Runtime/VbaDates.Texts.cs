@@ -75,7 +75,7 @@ static partial class VbaDates
     /// <summary>
     /// A text as a date, a time or both, in either order with blanks between, as DateValue and IsDate read it. The parts of a date stand between any of ". / - ,"
     /// and blanks, in the order of the region or any other that makes a date of them ("2.13.2003" is February 13); months may have their names in the region's
-    /// language, whole or from three letters on ("1. Dez 2003"). A time has colons, or AM or PM behind or before it.
+    /// language, whole or from three letters on ("1. Dez 2003"). A time has colons, or AM or PM behind or before it. In English a point is as good as a colon and stands in no date.
     /// </summary>
     public static bool TryRead(string text, VbaRegion region, out double date)
     {
@@ -85,14 +85,15 @@ static partial class VbaDates
             span = span[..zero];
         Span<int> numbers = stackalloc int[3];
         var (count, named, time, at) = (0, -1, double.NaN, 0);
+        var hasPoints = !region.Culture.DayFirst;
         while (true)
         {
             Skip(span, ref at);
             if (at >= span.Length)
                 break;
-            if (IsTime(span, at))
+            if (IsTime(span, at, hasPoints))
             {
-                if (!double.IsNaN(time) || !ReadTimeOfDay(span, ref at, out time) || at < span.Length && !char.IsWhiteSpace(span[at]))
+                if (!double.IsNaN(time) || !ReadTimeOfDay(span, ref at, hasPoints, out time) || at < span.Length && !char.IsWhiteSpace(span[at]))
                     return false;
                 if (count == 0)
                     continue;
@@ -124,9 +125,10 @@ static partial class VbaDates
             Skip(span, ref at);
             if (at < span.Length && span[at] is '.' or '/' or '-' or ',')
             {
-                at++;
+                if (span[at++] == '.' && hasPoints)
+                    return false;
                 Skip(span, ref at);
-                if (at >= span.Length || !char.IsLetterOrDigit(span[at]) || IsTime(span, at))
+                if (at >= span.Length || !char.IsLetterOrDigit(span[at]) || IsTime(span, at, hasPoints))
                     return false;
             }
         }
@@ -163,13 +165,14 @@ static partial class VbaDates
     }
 
     /// <summary>Whether a time begins here: digits with a colon behind them, or with AM or PM, or one of these before digits.</summary>
-    static bool IsTime(ReadOnlySpan<char> text, int at)
+    static bool IsTime(ReadOnlySpan<char> text, int at, bool hasPoints)
     {
         if (IsAmPm(text[at..], out _, out var length))
         {
             at += length;
             Skip(text, ref at);
-            return at < text.Length && char.IsAsciiDigit(text[at]);
+            // "PM 3" is a time in German, not in English (measured).
+            return at < text.Length && char.IsAsciiDigit(text[at]) && (!hasPoints || IsTime(text, at, hasPoints));
         }
         var from = at;
         while (at < text.Length && char.IsAsciiDigit(text[at]))
@@ -177,10 +180,10 @@ static partial class VbaDates
         if (at == from)
             return false;
         Skip(text, ref at);
-        return at < text.Length && (text[at] == ':' || IsAmPm(text[at..], out _, out _));
+        return at < text.Length && (text[at] == ':' || hasPoints && text[at] == '.' || IsAmPm(text[at..], out _, out _));
     }
 
-    static bool ReadTimeOfDay(ReadOnlySpan<char> text, ref int at, out double time)
+    static bool ReadTimeOfDay(ReadOnlySpan<char> text, ref int at, bool hasPoints, out double time)
     {
         time = 0;
         var named = IsAmPm(text[at..], out var afternoon, out var length);
@@ -196,7 +199,7 @@ static partial class VbaDates
                 return false;
             var next = at;
             Skip(text, ref next);
-            if (next >= text.Length || text[next] != ':')
+            if (next >= text.Length || text[next] != ':' && !(hasPoints && text[next] == '.'))
                 break;
             at = next + 1;
             Skip(text, ref at);

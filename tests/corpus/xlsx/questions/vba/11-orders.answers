@@ -1,0 +1,313 @@
+# hash=8F32557F055C95E3 excel=16.0.20625 asked=2026-12-23
+== OrderTextName C5968D4A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextNext 427FEE56
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextOpen F8C21C69
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextJump 96E9B2DF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextTwice 334382F5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextType 8CD12966
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextCall FCCCC525
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextArgs C7220113
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextConst 2EE91597
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextRange C2851B3F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextSet B7A76770
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderTextExit D3B6CB8E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderNameText FE3473E1
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameNext 888A3E7C
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameOpen 88C3FABD
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameJump 00581CC1
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameTwice D583B8E8
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameType 3DB071C2
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameCall 7DC1CAAC
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameArgs 4BA67079
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameConst 47569800
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameRange CB1DEC35
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameSet B71F44A6
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNameExit C1160606
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderNextText 5375D7D5
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextName 8C3C5A79
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextOpen E3E02FEF
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextJump F1012115
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextTwice 4A0A9A25
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextType 8F8871AA
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextCall CC6C4653
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextArgs E28083C9
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextConst F3C4434A
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextRange 019AE62D
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextSet E4E46FFF
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderNextExit D95A5353
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderOpenText 8EFE47D6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderOpenName 9416CF5F
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderOpenNext 7765E160
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderOpenJump 8EB16213
+failed: Fehler beim Kompilieren: Do ohne Loop
+== OrderOpenTwice 4329CB36
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderOpenType 696E788B
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderOpenCall 1ADA07C6
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderOpenArgs 5C75673A
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderOpenConst 795FFACC
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderOpenRange DC6CB1A3
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderOpenSet 00623103
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderOpenExit 76254EA6
+failed: Fehler beim Kompilieren: Do ohne Loop
+== OrderJumpText A8281EBF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== OrderJumpName 31133C9A
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== OrderJumpNext 6EC50088
+failed: Fehler beim Kompilieren: Next ohne For
+== OrderJumpOpen BBE81E73
+failed: Fehler beim Kompilieren: Do ohne Loop
+== OrderJumpTwice 0110B2C5
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderJumpType C86D3690
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderJumpCall D0563541
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderJumpArgs CCDEC144
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderJumpConst CE870B67
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderJumpRange F36507D7
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderJumpSet 95F7E7E1
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderJumpExit 3CB2F125
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderTwiceText 99466C50
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceName 63FBA5C9
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceNext B8E69F5B
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceOpen D39330E3
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceJump CE3A6113
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceType 6FB28679
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceCall 34F5D947
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceArgs 2A7B517C
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceConst 14660E6A
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceRange 51047197
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceSet D5424139
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTwiceExit 2AD46F59
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== OrderTypeText B32C6B22
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeName 1387268A
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeNext 445F4892
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeOpen 530B4ED3
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeJump 31C0585B
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeTwice B0EB6D73
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeCall 5701B8F9
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeArgs 2B171E8C
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeConst F9F9FCE9
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeRange D10B2EA6
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeSet A53FA889
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderTypeExit F3C0DD2B
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== OrderCallText 1B86427C
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallName B577CEB1
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallNext 0567B652
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallOpen 7EDDC775
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallJump 43CA11A8
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallTwice D59B7826
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallType 783BAF64
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallArgs 3F9C284A
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallConst CD2A3D87
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallRange 9CE9434C
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallSet BD50D6A6
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderCallExit 17340FE1
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== OrderArgsText 03AA7E80
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsName C974BD42
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsNext 27979995
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsOpen DD0789F4
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsJump 7DC8F2C6
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsTwice C8E8D2EF
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsType 8BD20B29
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsCall AEA69003
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsConst 0D53FBAE
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsRange 4872221F
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsSet 9A092B69
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderArgsExit 95DE6D69
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== OrderConstText 240533E7
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstName 078B925C
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstNext B1E1037D
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstOpen 8C1C2C2B
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstJump A3A8FD9E
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstTwice 5D7D89B4
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstType 24C4A4FD
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstCall DFBF4B4A
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstArgs E9AB7072
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstRange D90482A7
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstSet 21853B6C
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderConstExit 1CF21EEA
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== OrderRangeText BEF6AE91
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeName BC2D22A3
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeNext 28F83B20
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeOpen 1797DF1B
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeJump 0C7158F4
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeTwice 5F29939F
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeType 1D51206D
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeCall 0BF784CE
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeArgs 1C4CCDFA
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeConst DF179CE8
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeSet DAD4E381
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderRangeExit E2D19920
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== OrderSetText 1B6270A3
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetName FAC45AA2
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetNext 6609AC89
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetOpen D4B102D7
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetJump 67BE4784
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetTwice 7FBD910F
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetType 500963F3
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetCall 035117B4
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetArgs B90F5078
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetConst FFABF683
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetRange 15E2E49D
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderSetExit 8BED35E0
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== OrderExitText 2E5C33F8
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitName B36D7196
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitNext 06330D60
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitOpen FF2465A5
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitJump B51396B5
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitTwice CBB41B46
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitType AB554439
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitCall 7170DB2C
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitArgs CCD7D02D
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitConst 38883ABE
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitRange B7BDB4AB
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== OrderExitSet 6F6797BD
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop

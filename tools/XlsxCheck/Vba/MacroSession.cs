@@ -77,7 +77,7 @@ public static class MacroSession
                     if (inWorkbook)
                         AsUsed(app, (dynamic)book);
                 }
-                catch (COMException e) when (HasFallenOver(e) && answers.Count > 0)
+                catch (COMException e) when (HasFallen(e) && answers.Count > 0)
                 {
                     answers[^1] = "failed: Excel fell over";
                     excel.End();
@@ -91,7 +91,7 @@ public static class MacroSession
                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
                 {
                     answers.Add("failed: " + (said.Length > 0 ? said : e.Message));
-                    if (HasFallenOver(e))
+                    if (HasFallen(e))
                         excel.End();
                     if (excel.Broken)
                         break;
@@ -102,7 +102,7 @@ public static class MacroSession
                     if (inWorkbook && !excel.Broken)
                         CloseOthers(app, name, there);
                 }
-                catch (COMException e) when (HasFallenOver(e))
+                catch (COMException e) when (HasFallen(e))
                 {
                     // It did so after the function had ended: by what that left behind.
                     answers[^1] = "failed: Excel fell over";
@@ -116,14 +116,22 @@ public static class MacroSession
         {
             if (!excel.Broken)
             {
-                if (inWorkbook)
+                try
                 {
-                    app.EnableEvents = false;
-                    app.Calculation = -4135;
+                    if (inWorkbook)
+                    {
+                        app.EnableEvents = false;
+                        app.Calculation = -4135;
+                    }
+                    app.AutomationSecurity = NoMacros;
+                    if (book != null)
+                        ExcelSession.Close(book);
                 }
-                app.AutomationSecurity = NoMacros;
-                if (book != null)
-                    ExcelSession.Close(book);
+                catch (COMException e) when (HasFallen(e))
+                {
+                    // It gave its answer and fell over behind it.
+                    excel.End();
+                }
             }
             Directory.Delete(own, recursive: true);
         }
@@ -141,7 +149,7 @@ public static class MacroSession
     }
 
     /// <summary>Whether Excel fell over: nobody answers a call any more.</summary>
-    static bool HasFallenOver(Exception e) => (uint)e.HResult is 0x800706BE or 0x800706BA or 0x8007071A or 0x80010108 or 0x80010105;
+    static bool HasFallen(Exception e) => (uint)e.HResult is 0x800706BE or 0x800706BA or 0x8007071A or 0x80010108 or 0x80010105;
 
     /// <summary>Closes what a function left open: workbooks nobody opened by the session would keep its Excel alive.</summary>
     static void CloseOthers(dynamic app, string name, int there)

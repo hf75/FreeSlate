@@ -125,6 +125,10 @@ enum Op : ushort
     /// <summary>A = Not B, -B; D 1 where B is of a declared type.</summary>
     Not, Negate,
 
+    /// <summary>Not of an array: -1 where it has no elements yet, any other number where it has.</summary>
+    NotArray,
+
+
     /// <summary>A = whether B and C are one object.</summary>
     Is,
 

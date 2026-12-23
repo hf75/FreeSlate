@@ -11,7 +11,7 @@ static partial class VbaStandard
         {
             if (!a.Has(0) || Text(a, 0) is not { Length: > 0 } drive)
                 return a.Machine.Files.Folder();
-            var letter = char.ToUpperInvariant(drive[0]);
+            var letter = OpenFiles.Letter(drive);
             return a.Machine.Files.System.Drives.Any(d => char.ToUpperInvariant(d[0]) == letter) ? a.Machine.Files.Folder(letter) : throw VbaErrors.Raise(VbaErrors.DeviceUnavailable);
         }, "The current folder of a drive.");
         m.Function("Dir([PathName], [Attributes As VbFileAttribute = vbNormal]) As String", a => a.Has(0) ? a.Machine.Files.Search(Text(a, 0), Long(a, 1)) : a.Machine.Files.Next(), "The first file that fits a pattern; without one, the next.");
@@ -28,17 +28,32 @@ static partial class VbaStandard
         m.Sub("FileCopy(Source As String, Destination As String)", a =>
         {
             var files = a.Machine.Files;
-            var (from, to) = (files.Whole(Text(a, 0)), files.Whole(Text(a, 1)));
-            if (files.System.Find(from) is not { IsFolder: false })
+            var (source, target) = (Text(a, 0), Text(a, 1));
+            if (source.Length == 0 || target.Length == 0)
+                throw VbaErrors.Raise(VbaErrors.PathAccess);
+            if (source.AsSpan().Trim(' ').Length == 0)
                 throw VbaErrors.Raise(VbaErrors.FileNotFound);
-            if (files.IsOpen(from) || files.IsOpen(to))
+            var (from, to) = (files.Whole(source), files.Whole(target));
+            var there = files.System.Find(from) ?? throw VbaErrors.Raise(files.HasFolder(from) ? VbaErrors.FileNotFound : VbaErrors.PathNotFound);
+            if (from.Equals(to, StringComparison.OrdinalIgnoreCase))
                 throw VbaErrors.Raise(VbaErrors.PermissionDenied);
+            // A file that is read may be copied.
+            if (files.Find(from) is { Mode: not Syntax.VbaWord.Input } || files.IsOpen(to))
+                throw VbaErrors.Raise(VbaErrors.FileOpen);
+            if (target[^1] is '\\' or '/' || !files.HasFolder(to))
+                throw VbaErrors.Raise(VbaErrors.PathNotFound);
+            if (there.IsFolder || files.System.Find(to) is { } other && (other.IsFolder || (other.Attributes & FileAttributes.ReadOnly) != 0))
+                throw VbaErrors.Raise(VbaErrors.PathAccess);
             files.System.Copy(from, to);
         }, "Copies a file.");
-        m.Function("FileDateTime(PathName As String)", a => VbaValue.Date(There(a).Modified), "When a file was last changed.");
-        m.Function("FileLen(PathName As String) As Long", a => unchecked((int)There(a).Length), "The bytes of a file.");
-        m.Function("FreeFile([RangeNumber]) As Integer", a => VbaValue.Integer((short)a.Machine.Files.Free(Long(a, 0) is var range and (0 or 1) ? range : throw VbaErrors.Invalid())), "A number no file is open with.");
-        m.Function("GetAttr(PathName As String) As VbFileAttribute", a => (int)There(a).Attributes & 0x37 | (There(a).IsFolder ? 16 : 0), "Whether a file is read-only, hidden, a folder …");
+        m.Function("FileDateTime(PathName As String)", a => VbaValue.Date(There(a, VbaErrors.InvalidCall, out _).Modified), "When a file was last changed.");
+        m.Function("FileLen(PathName As String) As Long", a => unchecked((int)(There(a, VbaErrors.InvalidCall, out var whole).Length is var length && a.Machine.Files.Find(whole) is { } open ? open.FirstLength : length)), "The bytes of a file; of one that is open, those it had before.");
+        m.Function("FreeFile([RangeNumber]) As Integer", a => VbaValue.Integer((short)a.Machine.Files.Free(Long(a, 0))), "A number no file is open with.");
+        m.Function("GetAttr(PathName As String) As VbFileAttribute", a =>
+        {
+            var there = There(a, VbaErrors.PathNotFound, out _);
+            return (int)there.Attributes & 0x37 | (there.IsFolder ? 16 : 0);
+        }, "Whether a file is read-only, hidden, a folder …");
         m.Sub("Kill(PathName)", a =>
         {
             var files = a.Machine.Files;
@@ -46,11 +61,13 @@ static partial class VbaStandard
             var last = path.AsSpan().LastIndexOfAny("\\/:");
             if (path.AsSpan(last + 1).IndexOfAny("*?") < 0)
             {
-                Delete(files.Whole(path));
+                Delete(path.Length == 0 || path[^1] is '\\' or '/' ? "" : files.Known(path) ?? "");
                 return;
             }
-            var folder = files.Whole(last < 0 ? "." : path[..(last + 1)]);
-            var names = files.System.List(folder).Where(i => !i.IsFolder && FilePaths.Fits(i.Name, path[(last + 1)..])).ToList();
+            var folder = files.Known(last < 0 ? "." : path[..(last + 1)]);
+            if (folder == null || files.System.Find(folder) is not { IsFolder: true })
+                throw VbaErrors.Raise(VbaErrors.FileNotFound);
+            var names = files.Fitting(folder, path[(last + 1)..]).Where(i => !i.IsFolder).ToList();
             if (names.Count == 0)
                 throw VbaErrors.Raise(VbaErrors.FileNotFound);
             foreach (var file in names)
@@ -58,10 +75,12 @@ static partial class VbaStandard
 
             void Delete(string whole)
             {
-                if (files.System.Find(whole) is not { IsFolder: false })
+                if (whole.Length == 0 || files.System.Find(whole) is not { IsFolder: false } there)
                     throw VbaErrors.Raise(VbaErrors.FileNotFound);
                 if (files.IsOpen(whole))
-                    throw VbaErrors.Raise(VbaErrors.PermissionDenied);
+                    throw VbaErrors.Raise(VbaErrors.FileOpen);
+                if ((there.Attributes & FileAttributes.ReadOnly) != 0)
+                    throw VbaErrors.Raise(VbaErrors.PathAccess);
                 files.System.Delete(whole);
             }
         }, "Deletes files.");
@@ -70,19 +89,22 @@ static partial class VbaStandard
         m.Sub("MkDir(Path As String)", a =>
         {
             var files = a.Machine.Files;
-            var whole = files.Whole(Text(a, 0));
+            var whole = Folder(a);
             if (files.System.Find(whole) != null)
                 throw VbaErrors.Raise(VbaErrors.PathAccess);
+            if (!files.HasFolder(whole))
+                throw VbaErrors.Raise(VbaErrors.PathNotFound);
             files.System.CreateFolder(whole);
         }, "Makes a folder.");
         m.Sub("Reset", a => a.Machine.Files.CloseAll(), "Closes all files.");
         m.Sub("RmDir(Path As String)", a =>
         {
             var files = a.Machine.Files;
-            var whole = files.Whole(Text(a, 0));
+            var whole = Folder(a);
             if (files.System.Find(whole) is not { IsFolder: true })
                 throw VbaErrors.Raise(VbaErrors.PathNotFound);
-            if (files.System.List(whole).Count > 0)
+            // Neither one with something in it, nor a drive, nor the current one of a program.
+            if (whole.Length <= 3 || files.System.List(whole).Count > 0 || files.Folder(whole[1] == ':' ? whole[0] : '\0').Equals(whole, StringComparison.OrdinalIgnoreCase))
                 throw VbaErrors.Raise(VbaErrors.PathAccess);
             files.System.Delete(whole);
         }, "Removes an empty folder.");
@@ -92,19 +114,47 @@ static partial class VbaStandard
             var attributes = Long(a, 1);
             if ((attributes & ~0x27) != 0)
                 throw VbaErrors.Invalid();
-            There(a);
-            a.Machine.Files.System.SetAttributes(a.Machine.Files.Whole(Text(a, 0)), attributes == 0 ? FileAttributes.Normal : (FileAttributes)attributes);
+            NoSigns(Text(a, 0));
+            var whole = a.Machine.Files.Known(Text(a, 0)) ?? "";
+            if (whole.Length == 0 || a.Machine.Files.System.Find(whole) is not { } there || !there.IsFolder && Text(a, 0)[^1] is '\\' or '/')
+                throw VbaErrors.Raise(VbaErrors.FileNotFound);
+            a.Machine.Files.System.SetAttributes(whole, attributes == 0 ? FileAttributes.Normal : (FileAttributes)attributes);
         }, "Makes a file read-only, hidden …");
     }
 
     static OpenFile File(in VbaArguments a, int index = 0) => a.Machine.Files[(int)a[index].bits];
 
-    static VbaFileInfo There(in VbaArguments a) => a.Machine.Files.System.Find(a.Machine.Files.Whole(Text(a, 0))) ?? throw VbaErrors.Raise(VbaErrors.FileNotFound);
+    /// <summary>Error 52 for a path with signs that stand for others, 53 for none at all.</summary>
+    internal static void NoSigns(string path)
+    {
+        if (path.AsSpan().IndexOfAny("*?") >= 0)
+            throw VbaErrors.Raise(VbaErrors.BadFileName);
+        if (path.AsSpan().Trim(' ').Length == 0)
+            throw VbaErrors.Raise(VbaErrors.FileNotFound);
+    }
+
+    /// <summary>The file a path names; error 53 where there is none, 76 where its folder is missing, 5 for what is no path.</summary>
+    /// <param name="a">The arguments; the path is the first.</param>
+    /// <param name="inFile">The error where the path leads through a file; GetAttr, which has 76 there, knows folders too.</param>
+    /// <param name="whole">The whole path.</param>
+    static VbaFileInfo There(in VbaArguments a, int inFile, out string whole)
+    {
+        var (files, path) = (a.Machine.Files, Text(a, 0));
+        NoSigns(path);
+        var isFolder = path[^1] is '\\' or '/';
+        if (isFolder && inFile == VbaErrors.InvalidCall)
+            throw VbaErrors.Raise(VbaErrors.FileNotFound);
+        whole = files.Known(path) ?? throw VbaErrors.Invalid();
+        var there = files.System.Find(whole) ?? throw VbaErrors.Raise(files.HasFolder(whole) ? VbaErrors.FileNotFound : files.System.Find(whole[..whole.LastIndexOf('\\')]) != null ? inFile : VbaErrors.PathNotFound);
+        return isFolder && !there.IsFolder ? throw VbaErrors.Invalid() : there;
+    }
+
+    /// <summary>The folder a statement names: error 76 for what is no path.</summary>
+    static string Folder(in VbaArguments a) => Text(a, 0) is var path && path.AsSpan().Trim(' ').Length == 0 ? throw VbaErrors.Raise(VbaErrors.PathNotFound) : a.Machine.Files.Whole(path, VbaErrors.PathNotFound);
 
     /// <summary>What Office's object browser hides: Array, Input, and the addresses of variables, which there are none of here.</summary>
     static void DescribeHidden(VbaModuleBuilder m)
     {
-        DescribeForms(m);
         m.Function("Array(ParamArray ArgList() As Any)", a => VbaArray.Of(System.Array.ConvertAll(a.From(0), v => VbaRecord.CopyOf(v))), "An array with the values given.");
         m.Function("LBound(ArrayName As Any, [Dimension As Long = 1]) As Long", a => Dimension(a).Lower(Long(a, 1) - 1), "The lower bound of a dimension of an array.");
         m.Function("UBound(ArrayName As Any, [Dimension As Long = 1]) As Long", a => Dimension(a).Upper(Long(a, 1) - 1), "The upper bound of a dimension of an array.");

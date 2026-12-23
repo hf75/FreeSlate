@@ -84,7 +84,10 @@ static class VbaErrors
     public const string HelpFile = "VbLR6.chm";
 
     /// <summary>The topic of an error in that file.</summary>
-    public static int Topic(int number, bool isDescribed) => number < 0 ? 1000440 : isDescribed || Texts.ContainsKey(number) ? 1000000 + number : 1000095;
+    public static int Topic(int number, bool isDescribed) => number < 0 ? 1000440 : isDescribed || Texts.ContainsKey(number) ? 1000000 + number : NoTopic;
+
+    /// <summary>The topic for errors that are none of the language's, those of a library's objects for example.</summary>
+    public const int NoTopic = 1000095;
 
     /// <summary>What says the same for every number the library has no words for.</summary>
     public const string Undefined = "Application-defined or object-defined error";

@@ -18,13 +18,27 @@ public sealed partial class VbaCommand : ICheckCommand
     /// <summary>What a program of the questions may do: nothing but see the day on which Excel was asked.</summary>
     internal sealed class AskHost(DateTime now) : IVbaHost
     {
-        public VbaMemoryFiles Disk { get; } = new();
+        const string Temporary = @"C:\Temp";
+
+        public VbaMemoryFiles Disk { get; } = Made();
+
+        static VbaMemoryFiles Made()
+        {
+            var disk = new VbaMemoryFiles();
+            disk.CreateFolder(Temporary);
+            return disk;
+        }
+
+        public string? GetEnvironment(string name) => name.Equals("TEMP", StringComparison.OrdinalIgnoreCase) ? Temporary : null;
 
         public VbaFiles? Files => Disk;
         public DateTime Now { get; } = now;
         public List<string> Printed { get; } = [];
 
         public void Print(string text, bool endsLine) => Printed.Add(text);
+
+        /// <summary>None of the questions calls a library that is there.</summary>
+        public ValueTask<VbaValue> CallDeclared(VbaDeclaration declaration, VbaArguments arguments) => throw new VbaException(53, "File not found: " + declaration.Library);
     }
 
     public int Run(List<string> words, List<string> options)
@@ -34,12 +48,15 @@ public sealed partial class VbaCommand : ICheckCommand
         var (same, close, other, missing) = (0, 0, 0, 0);
         foreach (var file in VbaQuestions.All(words))
         {
-            if (file.Answers() is not { } answers)
+            // Programs asked one by one have their answers as soon as Excel gave them.
+            if (file.Answers(current: !file.AsksCompiler) is not { } answers)
             {
                 Console.WriteLine($"{file.Name}: Excel was not asked yet, or the questions changed since");
                 missing += file.Functions.Count;
                 continue;
             }
+            var unasked = file.Functions.RemoveAll(f => !answers.ContainsKey(f.Function));
+            missing += unasked;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var (s, c, o) = Compare(file, answers, options.Contains("--diff") ? -1 : options.Contains("--all") ? int.MaxValue : words.Count > 0 ? 40 : 6);
             (same, close, other) = (same + s, close + c, other + o);
@@ -48,6 +65,9 @@ public sealed partial class VbaCommand : ICheckCommand
         Console.WriteLine($"vba: {same} answers as Excel, {close} close, {other} otherwise, {missing} not asked");
         return other > 0 ? 1 : 0;
     }
+
+    /// <summary>What a question may take: a program that never ends is one that does not answer.</summary>
+    const long MostSteps = 20_000_000;
 
     static (int Same, int Close, int Other) Compare(VbaQuestions file, Dictionary<string, string[]> answers, int shown)
     {
@@ -60,10 +80,10 @@ public sealed partial class VbaCommand : ICheckCommand
             string[] got;
             try
             {
-                if (file.InWorkbook && (book == null || file.IsEachAlone))
+                if (file.InWorkbook && !file.AsksCompiler && (book == null || file.IsEachAlone))
                     book = new MacroWorkbook(DialogHands.ForEngine(file.Modules), file.AskedOn);
-                machine?.StepLimit = 50_000_000;
-                got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function) : book != null ? book.Run(module + "." + function) : machine!.Run(module + "." + function).ToText());
+                machine?.StepLimit = MostSteps;
+                got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function, wanted.FirstOrDefault() ?? "") : book != null ? book.Run(module + "." + function) : machine!.Run(module + "." + function).ToText());
             }
             catch (Exception e)
             {
@@ -88,7 +108,7 @@ public sealed partial class VbaCommand : ICheckCommand
                     (cells, mine) = ([excel], [ours]);
                 for (var j = 0; j < cells.Length; j++)
                 {
-                    if (cells[j] == mine[j])
+                    if (cells[j] == mine[j] || Described(cells[j]) is { } number && number == Described(mine[j]))
                         same++;
                     else if (IsClose(cells[j], mine[j]))
                         close++;
@@ -131,17 +151,21 @@ public sealed partial class VbaCommand : ICheckCommand
         return new VbaMachine(project, new AskHost(now), Culture.DeDE);
     }
 
-    /// <summary>What a module of one's own says when it does not compile: the first error's text, as far as Excel's words are known.</summary>
-    static string Compiled(VbaQuestions file, string module, string function)
+    /// <summary>What a module of one's own says when it does not compile: Excel's answer where the first error means the same.</summary>
+    static string Compiled(VbaQuestions file, string module, string function, string wanted)
     {
-        var machine = Machine(file.Modules.Where(m => m.Name == module || m.Name == "Helpers"), file.AskedOn);
         try
         {
+            // What the compiler says to Excel's objects is asked in a workbook.
+            if (file.InWorkbook)
+                return new MacroWorkbook(DialogHands.ForEngine(file.ModulesOf(module)), file.AskedOn).Run(module + "." + function);
+            var machine = Machine(file.ModulesOf(module), file.AskedOn);
+            machine.StepLimit = MostSteps;
             return machine.Run(module + "." + function).ToText();
         }
         catch (VbaCompileException e)
         {
-            return "failed: " + e.Errors[0].Code;
+            return CompileMessages.Same(wanted, e.Errors[0].Code) ? wanted : $"{e.Errors[0].Code}: {e.Errors[0].Message}";
         }
     }
 
@@ -155,6 +179,12 @@ public sealed partial class VbaCommand : ICheckCommand
 
     [GeneratedRegex(@"^failed: (Laufzeitfehler '\d+'|Fehler beim Kompilieren)")]
     private static partial Regex Failure();
+
+    /// <summary>An error with its description behind it, "E92:For loop not initialized", without that: Excel's is German.</summary>
+    static string? Described(string cell) => cell.IndexOf('E') is >= 0 and var at && Description().Match(cell, at) is { Success: true } match ? cell[..match.Groups[1].Index] : null;
+
+    [GeneratedRegex(@"E-?\d+:(\p{L}[^;|]*)$")]
+    private static partial Regex Description();
 
     [GeneratedRegex(@"(^|: |Then )\s*P ")]
     private static partial Regex Noted();

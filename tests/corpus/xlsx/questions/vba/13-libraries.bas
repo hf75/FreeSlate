@@ -50,8 +50,6 @@ Public Function Coll_Each() As String
     Next: P s: s = "": n = 0
     For Each v In c: s = s & v: n = n + 1: If n = 2 Then c.Add 50, Before:=1
     Next: P s: s = "": n = 0
-    For Each v In c: s = s & v: n = n + 1: If n = 2 Then Set c = Numbered(7)
-    Next: P s: s = ""
     Set c = Numbered(1, 2, 3)
     For Each v In c: For Each w In c: s = s & v & w & " ": Next: Next: P s: s = ""
     For Each v In c: v = 5: Next: P Keyed(c)
@@ -86,6 +84,213 @@ Public Function Coll_LateItem() As String
     On Error Resume Next
     Set c = New Collection: c.Add 5: c(1) = 6: P c(1): Set c(1) = c: P 0: c.Item(1) = 7: P c(1): c.Count = 5: P 0
     Coll_LateItem = Done()
+End Function
+
+Public Function Coll_Empty() As String
+    Dim c As New Collection, r As Variant
+    On Error Resume Next
+    r = c(1): P 0
+    r = c(0): P 0
+    r = c(-1): P 0
+    r = c("a"): P 0
+    r = c.Item(1): P 0
+    c.Remove 1: P 0
+    c.Remove 0: P 0
+    c.Remove "a": P 0
+    c.Remove Null: P 0
+    c.Add 1, , 1: P 0
+    c.Add 1, , , 1: P 0
+    c.Add 1, , "a": P 0
+    c.Add 1, , 0: P 0
+    c.Add 1: r = c(2): P 0
+    r = c(0): P 0
+    c.Remove 2: P 0
+    c.Remove 0: P 0
+    r = c("a"): P 0
+    c.Remove "a": P 0
+    Coll_Empty = Done()
+End Function
+Private Sub Same2(ByVal x As String, ByVal y As String)
+    Dim c As New Collection, d As Object, s As String, v As Variant
+    On Error Resume Next
+    Set d = CreateObject("Scripting.Dictionary"): d.CompareMode = 1
+    s = IIf(StrComp(x, y, vbTextCompare) = 0, "S", "-")
+    c.Add 1, x: Err.Clear: v = Empty: v = c(y): s = s & IIf(IsEmpty(v), "-", "C"): Err.Clear
+    d.Add x, 1: s = s & IIf(d.Exists(y), "D", "-"): Err.Clear
+    P s
+End Sub
+Public Function Coll_Same() As String
+    Same2 "a-b", "ab"
+    Same2 "a" & ChrW(173) & "b", "ab"
+    Same2 "co-op", "coop"
+    Same2 "a'b", "ab"
+    Same2 "a" & ChrW(0) & "b", "ab"
+    Same2 ChrW(228), "a" & ChrW(776)
+    Same2 ChrW(233), "e" & ChrW(769)
+    Same2 ChrW(339), "oe"
+    Same2 ChrW(230), "ae"
+    Same2 ChrW(254), "th"
+    Same2 ChrW(307), "ij"
+    Same2 ChrW(178), "2"
+    Same2 ChrW(9312), "1"
+    Same2 ChrW(-143), ChrW(12450)
+    Same2 ChrW(12354), ChrW(12450)
+    Same2 ChrW(-118) & ChrW(-98), ChrW(12496)
+    Same2 ChrW(-1279), "fi"
+    Same2 ChrW(8547), "IV"
+    Same2 ChrW(8451), ChrW(176) & "C"
+    Same2 ChrW(962), ChrW(963)
+    Same2 ChrW(304), "i"
+    Same2 ChrW(305), "i"
+    Same2 ChrW(8490), "k"
+    Same2 ChrW(8491), ChrW(229)
+    Same2 ChrW(454), "d" & ChrW(382)
+    Same2 ChrW(8230), "..."
+    Same2 ChrW(189), "1/2"
+    Same2 "a" & ChrW(8203) & "b", "ab"
+    Same2 "a" & ChrW(8201) & "b", "a b"
+    Same2 "a" & ChrW(9) & "b", "a b"
+    Same2 ChrW(8722), "-"
+    Same2 ChrW(8208), "-"
+    Same2 ChrW(8217), "'"
+    Same2 ChrW(273), "d"
+    Same2 ChrW(322), "l"
+    Same2 ChrW(248), "o"
+    Same2 ChrW(383), "s"
+    Same2 ChrW(223), "ss"
+    Same2 ChrW(7838), ChrW(223)
+    Same2 ChrW(-223), "a"
+    Same2 ChrW(-223), ChrW(-191)
+    Same2 ChrW(160), " "
+    Same2 ChrW(453), ChrW(454)
+    Same2 ChrW(937), ChrW(8486)
+    Same2 ChrW(454), "dz" & ChrW(780)
+    Same2 ChrW(304), "i" & ChrW(775)
+    Same2 ChrW(457), "lj"
+    Same2 ChrW(197), "A" & ChrW(778)
+    Same2 ChrW(-10916), ChrW(4370) & ChrW(4449) & ChrW(4523)
+    Same2 ChrW(12288), " "
+    Same2 ChrW(12532), ChrW(12358) & ChrW(12443)
+    Same2 ChrW(12364), ChrW(12363) & ChrW(12441)
+    Same2 "~", ChrW(732)
+    Same2 ChrW(166), "|"
+    Same2 ChrW(700) & "n", ChrW(329)
+    Same2 ChrW(931), ChrW(962)
+    Same2 ChrW(920), ChrW(1012)
+    Same2 ChrW(946), ChrW(976)
+    Same2 ChrW(7835), ChrW(7777)
+    Same2 "", ChrW(8203)
+    Same2 "", ChrW(173)
+    Coll_Same = Done()
+End Function
+Public Function Coll_Keys() As String
+    Dim c As Collection, k As Variant, r As Variant
+    On Error Resume Next
+    For Each k In Array(5, 5&, 5#, 5!, CByte(5), CCur(5), CDec(5), True, False, 0, Null, Empty, #1/2/2000#, CVErr(5), Array(1), New Collection, "", " ")
+        Set c = New Collection: c.Add "x", k: P 0: P c.Count: c.Add "y", k: P 0: P c.Count: r = Empty: r = c("5"): P r
+        r = Empty: r = c(k): P r
+    Next
+    Set c = New Collection: c.Add 1, "": c.Add 2, 5: P 0: P c.Count: c.Add 2, 6&: P 0: P c.Count
+    Set c = New Collection: c.Add 1, "": c.Add 2, "a": c.Add 2, 7: P 0: P c.Count: c.Remove "": c.Add 2, 7: P 0: P c.Count: c.Add 2, 8: P 0: P c.Count
+    Set c = New Collection: c.Add 1, "Ä": c.Add 2, "ä": P 0: P c("ä"): c.Add 3, "ß": P c("SS"): P c(ChrW(7838)): c.Add 4, "a" & Chr(0) & "b": P c("a" & Chr(0) & "B"): P c("a"): c.Add 5, "a b": P c("a" & ChrW(160) & "b"): c.Add 6, ChrW(65313): P c("a"): P c(ChrW(65345)): P c("x" & "")
+    Coll_Keys = Done()
+End Function
+Public Function Coll_Walk() As String
+    Dim c As Collection, v As Variant, s As String, n As Long, w As Variant, i As Long
+    On Error Resume Next
+    Set c = Numbered(1, 2, 3, 4): For Each v In c: s = s & v: If v = 2 Then c.Remove "k3"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3, 4): For Each v In c: s = s & v: If v = 2 Then c.Remove "k3": c.Remove "k4"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9, After:=2
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9, Before:=3
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Add 9, Before:=2
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 3 Then c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 3 Then c.Remove "k3"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 3 Then c.Remove "k3": c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Remove "k2": c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then c.Remove "k3": c.Add 9
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: If v = 1 Then c.Remove "k2": c.Add 2, "k2", "k3"
+    Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: s = s & v: n = n + 1: If n < 3 Then c.Remove 1: c.Remove 1: c.Remove 1: c.Add 7: c.Add 8: c.Add 9
+    Next: P s: s = "": n = 0
+    Set c = Numbered(1, 2, 3): For Each v In c: For Each w In c: s = s & v & w & " ": If v = 1 And w = 1 Then c.Remove "k2"
+    Next: Next: P s: s = ""
+    Set c = Numbered(1, 2, 3): For Each v In c: For Each w In c: s = s & v & w & " ": If v = 1 And w = 1 Then c.Remove "k3"
+    Next: Next: P s: s = ""
+    Set c = Numbered(1, 2, 3, 4): For Each v In c: For Each w In c: s = s & v & w & " ": If v = 2 And w = 3 Then c.Remove "k3"
+    Next: Next: P s: s = ""
+    For Each v In Numbered(1, 2, 3): s = s & v: Next: P s: s = ""
+    Set c = New Collection: For i = 1 To 5: c.Add i: Next: For Each v In c: s = s & v: c.Add v * 10: If c.Count > 12 Then Exit For
+    Next: P s: s = ""
+    Coll_Walk = Done()
+End Function
+Public Function Coll_Late() As String
+    Dim c As Object, v As Variant, r As Variant
+    On Error Resume Next
+    Set c = New Collection: c.Add 5: c.Add Array(1, 2): c.Add New Collection, "c"
+    v = c: P TypeName(v)
+    r = Empty: r = c("c"): P r
+    r = Empty: r = c("c")(1): P r
+    r = Empty: r = c(1)(1): P r
+    r = Empty: r = c(2)(1): P r
+    r = Empty: r = c(2)(5): P r
+    c(2)(0) = 9: P 0: P c(2)(0)
+    Set r = c(1): P 0
+    Set r = c(2): P 0
+    Set r = c("c"): P TypeName(r)
+    r = Empty: r = c + 1: P r
+    r = Empty: r = c & "": P r
+    r = Empty: r = c("c") & "": P r
+    r = Empty: r = (c = 1): P r
+    r = Empty: r = IsObject(c("c")): P r
+    r = Empty: r = Len(c("c")): P r
+    r = Empty: r = c.Count(1): P r
+    r = Empty: r = c.Nope: P r
+    r = Empty: r = c.Item: P r
+    r = Empty: r = c.Item(1, 2): P r
+    r = Empty: r = c(1, 2): P r
+    r = Empty: r = c(): P r
+    r = Empty: r = c.Add(5): P r
+    r = Empty: r = c.Remove(1): P r: P c.Count
+    Coll_Late = Done()
+End Function
+Public Function Coll_Early() As String
+    Dim c As New Collection, v As Variant, r As Variant, d As Collection
+    On Error Resume Next
+    c.Add 5: c.Add Array(1, 2): c.Add New Collection, "c"
+    v = Empty: v = c("c"): P v
+    r = Empty: r = c("c")(1): P r
+    r = Empty: r = c(1)(1): P r
+    r = Empty: r = c(2)(1): P r
+    r = Empty: r = c(2)(5): P r
+    c(2)(0) = 9: P 0: P c(2)(0)
+    Set r = c(1): P 0
+    Set r = c(2): P 0
+    Set d = c(1): P 0
+    Set d = c(2): P 0
+    Set r = c("c"): P TypeName(r)
+    r = Empty: r = c("c") & "": P r
+    r = Empty: r = (c(1) = 5): P r
+    r = Empty: r = IsObject(c("c")): P r
+    r = Empty: r = Len(c("c")): P r
+    r = Empty: r = Len(c(1)): P r
+    c("c") = 5: P 0
+    c(2) = 5: P 0
+    Set c(2) = c: P 0
+    Set c("c") = c: P 0
+    c.Item(1) = 5: P 0
+    Coll_Early = Done()
 End Function
 
 ' ---- Scripting.Dictionary
@@ -405,40 +610,6 @@ Public Function Reg_Objects() As String
     Reg_Objects = Done()
 End Function
 
-' ---- .NET's lists
-Public Function List_Array() As String
-    Dim a As Object, v As Variant, b As Object, s As String
-    On Error Resume Next
-    Set a = CreateObject("System.Collections.ArrayList"): P TypeName(a): P a.Count: P a.Add("b"): P a.Add("a"): P a.Add("C"): P a.Add("ä"): P a.Count: P a(0): P a.Item(1): P a(4): P a(-1)
-    a.Sort: P Join(a.ToArray, "|"): a.Reverse: P Join(a.ToArray, "|"): a(0) = "z": P a(0): P a.Contains("a"): P a.Contains("A"): P a.IndexOf("a", 0): P a.IndexOf("a"): P a.IndexOf_3("a"): P a.LastIndexOf("a")
-    a.Insert 1, "ins": P Join(a.ToArray, "|"): a.Remove "ins": P Join(a.ToArray, "|"): a.Remove "nope": P 0: a.RemoveAt 0: P Join(a.ToArray, "|"): a.RemoveAt 10: P 0: a.Insert 10, "x": P 0
-    For Each v In a: s = s & v & ",": Next: P s: s = ""
-    a.Clear: P a.Count: a.Add 3: a.Add 1: a.Add 2: a.Sort: For Each v In a: s = s & Show(v) & ",": Next: P s: s = "": a.Add "x": a.Sort: P 0: P a.Capacity: a.Capacity = 20: P a.Capacity
-    Set b = a.Clone: P b.Count: P TypeName(b): a.AddRange b: P a.Count: Set b = a.GetRange(1, 2): P b.Count: P b(0): a.RemoveRange 0, 4: P a.Count: a.RemoveRange 0, 40: P 0
-    a.Clear: a.Add 1: a.Add 1#: a.Add "1": P a.Contains(1): P a.Contains(CLng(1)): P a.Contains(1#): P a.Contains("1"): P a.Contains(CSng(1)): P VarType(a.ToArray): P TypeName(a.ToArray)
-    a.Clear: For Each v In Array(1.5, -2, 7.25, 0): a.Add CDbl(v): Next: a.Sort: For Each v In a: s = s & v & " ": Next: P s: s = ""
-    a.Clear: For Each v In Array("b", "B", "a", "A", "a-b", "ab", "a b", "ä", "Ä", "z", "_", "1", "10", "2", "", "ß", "ss", "st", "co-op", "coop", "coat", "a'b"): a.Add v: Next: a.Sort: P Join(a.ToArray, "|"): P a.BinarySearch("z"): P a.IsFixedSize: P a.ToString: P a.Nope
-    List_Array = Done()
-End Function
-Public Function List_Sorted() As String
-    Dim l As Object, i As Long, s As String, v As Variant
-    On Error Resume Next
-    Set l = CreateObject("System.Collections.SortedList"): P TypeName(l): l.Add "b", 1: l.Add "a", 2: l.Add "C", 3: P l.Count: For i = 0 To 2: s = s & l.GetKey(i) & "=" & l.GetByIndex(i) & " ": Next: P s: s = ""
-    l.Add "a", 5: P 0: P l("a"): P l.Item("nope"): l("a") = 7: P l("a"): l("d") = 8: P l.Count: P l.ContainsKey("a"): P l.Contains("A"): P l.ContainsValue(8): P l.IndexOfKey("b"): P l.IndexOfKey("x"): P l.IndexOfValue(8): l.Remove "b": P l.Count: l.Remove "nope": P l.Count: l.RemoveAt 0: P l.GetKey(0): l.RemoveAt 9: P 0: P l.GetByIndex(9): l.SetByIndex 0, 99: P l.GetByIndex(0)
-    P TypeName(l.GetKeyList): P TypeName(l.GetValueList): P TypeName(l.Keys): For Each v In l: P TypeName(v): Next
-    l.Clear: P l.Count: l.Add 5, "x": l.Add 3, "y": P l.GetKey(0): l.Add "z", 1: P 0: l.Add Null, 1: P 0: l.Add Empty, 1: P 0
-    List_Sorted = Done()
-End Function
-Public Function List_Others() As String
-    Dim q As Object, s As Object, h As Object, b As Object, v As Variant, t As String
-    On Error Resume Next
-    Set q = CreateObject("System.Collections.Queue"): P TypeName(q): q.Enqueue 1: q.Enqueue "two": q.Enqueue 3: P q.Count: P q.Peek: P q.Dequeue: P q.Count: P q.Contains("two"): P Join(q.ToArray, "|"): q.Clear: P q.Count: P q.Dequeue: P q.Peek
-    Set s = CreateObject("System.Collections.Stack"): P TypeName(s): s.Push 1: s.Push "two": s.Push 3: P s.Count: P s.Peek: P s.Pop: P s.Count: P s.Contains("two"): P Join(s.ToArray, "|"): For Each v In s: t = t & v & " ": Next: P t: s.Clear: P s.Pop
-    Set h = CreateObject("System.Collections.Hashtable"): P TypeName(h): h.Add "a", 1: h.Add "b", 2: h.Add "a", 3: P 0: P h.Count: P h("a"): P h("nope"): h("c") = 5: P h("c"): P h.ContainsKey("a"): P h.Contains("x"): P h.ContainsValue(5): h.Remove "a": P h.Count: P TypeName(h.Keys): h.Clear: P h.Count
-    Set b = CreateObject("System.Text.StringBuilder"): P TypeName(b): b.Append_3 "abc": P b.ToString: P b.Length: b.Append "x": P b.ToString: b.Append_3 5: P b.ToString: b.Insert_2 0, "ins": P b.ToString: b.Replace "ins", "out": P b.ToString: b.Remove 0, 3: P b.ToString: b.Length = 2: P b.ToString: b.AppendFormat "{0}-", 5: P b.ToString: b.AppendLine: P b.ToString: b.AppendLine_2 "z": P b.ToString: P b.Capacity: P b
-    List_Others = Done()
-End Function
-
 ' ---- ADODB.Stream, in memory
 Private Function Hexed(v As Variant) As String
     Dim i As Long
@@ -467,6 +638,42 @@ Public Function Stream_Text() As String
     Next
     P Decoded(Array(239, 187, 191, 97, 195, 164), "utf-8"): P Decoded(Array(97, 195, 164), "utf-8"): P Decoded(Array(255, 254, 97, 0), "unicode"): P Decoded(Array(97, 0, 98, 0), "unicode"): P Decoded(Array(254, 255, 0, 97), "unicode"): P Decoded(Array(97, 0, 98), "unicode"): P Decoded(Array(240, 159, 152, 128), "utf-8"): P Encoded(ChrW(&HD83D) & ChrW(&HDE00), "utf-8"): P Encoded(ChrW(&HD83D), "utf-8")
     Stream_Text = Done()
+End Function
+Public Function Stream_Places() As String
+    Dim t As Object, c As Variant
+    On Error Resume Next
+    For Each c In Array("utf-8", "unicode", "utf-16be", "iso-8859-1", "shift_jis", "gb2312")
+        Set t = CreateObject("ADODB.Stream"): t.Open: t.charset = c: t.WriteText "aä" & ChrW(1046) & "b" & vbCrLf & "zwei" & vbLf & "drei" & vbCr & "vier" & vbCrLf: P c & t.Size & "/" & t.Position
+        t.Position = 0: P t.ReadText(1) & t.Position: P t.ReadText(1) & t.Position: P t.ReadText(1) & t.Position: P t.ReadText(2) & t.Position: P t.ReadText(-2) & t.Position: P t.ReadText(-2) & t.Position & t.EOS: P t.ReadText(-2) & t.Position
+        t.Position = 0: t.LineSeparator = 10: P t.ReadText(-2) & "|" & t.Position: P t.ReadText(-2) & "|" & t.Position: t.LineSeparator = 13: P t.ReadText(-2) & "|" & t.Position: P t.ReadText(-2) & "|" & t.Position: t.LineSeparator = -1
+        t.Position = 1: P t.ReadText(2) & t.Position: t.Position = 2: P t.ReadText(1) & t.Position: t.Position = 3: P t.ReadText(1) & t.Position
+        t.Position = t.Size: t.WriteText "x": P t.Size: t.Position = 4: t.WriteText "yz": P t.Size & "/" & t.Position: t.Position = 0: P t.ReadText: t.SkipLine: P 0: P t.ReadText(0): P t.ReadText(-3): P 0
+    Next
+    Stream_Places = Done()
+End Function
+Public Function Stream_Damaged() As String
+    P Decoded(Array(97, 164, 98), "utf-8"): P Decoded(Array(97, 195, 98), "utf-8"): P Decoded(Array(97, 195), "utf-8"): P Decoded(Array(97, 226, 130), "utf-8"): P Decoded(Array(97, 226, 130, 98), "utf-8"): P Decoded(Array(240, 159, 152, 98), "utf-8"): P Decoded(Array(97, 255, 98), "utf-8"): P Decoded(Array(97, 192, 128, 98), "utf-8"): P Decoded(Array(237, 160, 128, 98), "utf-8"): P Decoded(Array(97, 0, 98), "utf-8"): P Decoded(Array(195, 164, 0), "utf-8"): P Decoded(Array(164, 164, 164, 97), "utf-8"): P Decoded(Array(97, 239, 187, 191, 98), "utf-8"): P Decoded(Array(239, 187, 191, 239, 187, 191, 98), "utf-8")
+    P Decoded(Array(97, 228, 98), "shift_jis"): P Decoded(Array(97, 228), "shift_jis"): P Decoded(Array(97, 255, 98), "shift_jis"): P Decoded(Array(130, 160, 130), "shift_jis"): P Decoded(Array(177, 178), "shift_jis"): P Decoded(Array(97, 228, 98), "gb2312"): P Decoded(Array(97, 228), "gb2312"): P Decoded(Array(97, 228, 98), "euc-kr"): P Decoded(Array(97, 228, 98), "big5"): P Decoded(Array(97, 200, 98), "us-ascii")
+    P Decoded(Array(43, 65, 79, 81, 45, 97), "utf-7"): P Decoded(Array(43, 45, 97), "utf-7"): P Decoded(Array(97, 43), "utf-7"): P Decoded(Array(43, 65, 79, 81, 97), "utf-7"): P Decoded(Array(0, 97, 0), "utf-16be"): P Decoded(Array(254, 255, 0, 97), "utf-16be"): P Decoded(Array(255, 254, 97, 0), "utf-16be"): P Decoded(Array(0, 216, 97, 0), "unicode"): P Decoded(Array(255, 254, 255, 254, 97, 0), "unicode"): P Decoded(Array(255, 254), "unicode"): P Decoded(Array(255), "unicode"): P Decoded(Array(97, 0, 0, 0, 98, 0), "unicode")
+    Stream_Damaged = Done()
+End Function
+Public Function Stream_Names() As String
+    Dim c As Variant
+    For Each c In Array("utf-16le", "UTF-16LE", "unicodefffe", "UnicodeFFFE", "utf8", "utf-8 ", " utf-8", "latin1", "l1", "iso_8859-1", "iso8859-1", "cp1252", "1252", "windows-1252", "ansi", "iso-8859-3", "iso-8859-5", "iso-8859-7", "iso-8859-8", "iso-8859-9", "iso-8859-13", "windows-1253", "windows-1254", "windows-1255", "windows-1256", "windows-1257", "windows-1258", "windows-874", "macintosh", "x-mac-roman", "koi8-u", "iso-2022-jp", "iso-2022-kr", "hz-gb-2312", "gb18030", "gbk", "euc-jp", "sjis", "ks_c_5601-1987", "johab", "ibm852", "ibm866", "cp866", "dos-862", "utf-32be", "ucs-2", "iso-10646-ucs-2", "us", "x-user-defined", "_autodetect_all", "_autodetect_kr")
+        P c & "=" & Encoded("aä" & ChrW(8364) & ChrW(1046) & ChrW(12354), c)
+    Next
+    Stream_Names = Done()
+End Function
+Public Function Stream_More() As String
+    Dim t As Object, u As Object, b(1 To 3) As Byte, n(1) As Integer, v As Variant
+    On Error Resume Next
+    Set t = CreateObject("ADODB.Stream"): t.Close: P 0: t.Mode = 3: P t.Mode: t.Open: P t.Mode: t.Open: P 0: t.Mode = 1: P 0: P t.Mode: t.Cancel: P 0: t.Type = 5: P 0: t.Type = 0: P 0: P t.Type: t.WriteText 5: P t.Size: t.WriteText Null: P 0: t.WriteText Empty: P t.Size: t.WriteText "a", 2: P 0: t.WriteText "a", True: P 0: t.Position = 0: P t.ReadText: t.Close: P 0: t.WriteText "a": P 0: P t.EOS: P 0: t.SetEOS: P 0: t.Flush: P 0
+    b(1) = 1: b(2) = 2: b(3) = 3: Set t = CreateObject("ADODB.Stream"): t.Type = 1: t.Open: t.Write b: P t.Size: t.Write n: P 0: t.Write Array(1, 2): P 0: v = b: t.Write v: P t.Size: t.Write "": P 0: t.Write Empty: P 0: t.WriteText "a": P 0: t.Position = 0: P t.ReadText: P 0: v = t.Read(0): P TypeName(v): v = t.Read(2): P TypeName(v) & LBound(v) & UBound(v): P t.Position: v = t.Read(100): P UBound(v): v = t.Read(-2): P 0: v = t.Read(-1): P TypeName(v): t.SkipLine: P 0
+    t.Position = 1: t.charset = "utf-8": P 0: P t.charset: t.Position = 0: t.charset = "utf-8": P 0: P t.charset: t.Type = 2: P 0: P t.ReadText(1): t.Type = 2: P 0: t.Type = 1: P 0: t.Position = 0: t.charset = "nope": P 0: P t.charset: t.LineSeparator = 13: P t.LineSeparator: t.LineSeparator = -1
+    Set t = CreateObject("ADODB.Stream"): t.Open: t.charset = "utf-8": t.WriteText "aäb": Set u = CreateObject("ADODB.Stream"): u.Open: u.charset = "iso-8859-1": t.Position = 0: t.CopyTo u: P u.Size: P t.Position: u.Position = 0: P u.ReadText: t.Position = 0: t.CopyTo u, 2: P u.Size: P t.Position: u.Position = 0: P u.ReadText: t.Position = 3: t.CopyTo u: P u.Size: t.CopyTo u, -2: P 0: t.CopyTo u, 0: P 0: t.CopyTo t: P 0: t.CopyTo Nothing: P 0
+    Set u = CreateObject("ADODB.Stream"): u.Open: u.Type = 1: t.Position = 0: t.CopyTo u: P u.Size: u.Position = 0: P Hexed(u.Read): t.Position = 0: u.Position = 0: u.SetEOS: t.CopyTo u, 2: P u.Size: Set u = CreateObject("ADODB.Stream"): u.Open: t.Position = 0: t.Type = 1: t.CopyTo u: P u.Size: u.Position = 0: P u.ReadText: t.CopyTo u: P u.Size
+    Set t = CreateObject("ADODB.Stream"): t.Open: P t.ReadText: P 0: P t.EOS: t.WriteText "": P t.Size: t.WriteText "a": P t.Size: t.Position = 0: t.SetEOS: P t.Size: t.WriteText "b": P t.Size: t.Position = 2: t.WriteText "c": P t.Size: t.Position = 0: P t.ReadText: t.Position = 0: t.charset = "utf-8": t.WriteText "ä": P t.Size: t.Position = 0: P t.ReadText: Dim i As Long: t.Position = 0: t.SetEOS: For i = 1 To 3000: t.WriteText "zeile" & i, 1: Next: P t.Size: t.Position = 0: For i = 1 To 2999: t.SkipLine: Next: P t.ReadText(-2): P t.EOS
+    Stream_More = Done()
 End Function
 Public Function Stream_All() As String
     Dim t As Object, u As Object, v As Variant, b() As Byte

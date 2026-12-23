@@ -8,6 +8,7 @@ sealed class VbaInstance : VbaObject
     internal VbaInstance(ProgramModule type, VbaMachine machine)
     {
         (Class, Machine) = (type, machine);
+        machine.PrepareStatics(type);
         Fields = [.. type.Initial];
         for (var i = 0; i < Fields.Length; i++)
         {

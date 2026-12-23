@@ -128,7 +128,7 @@ sealed partial class Execution
             case Op.SetObject:
             {
                 ref var from = ref At(ref slots, constants, i.B);
-                CheckObject(from, i.C < 0 ? null : links[i.C]);
+                CheckObject(from, i.C < 0 ? null : links[i.C], i.D);
                 Unsafe.Add(ref slots, i.A) = from;
                 goto next;
             }
@@ -175,7 +175,11 @@ sealed partial class Execution
                 var made = InstanceOf(Unsafe.Add(ref slots, i.B));
                 if (made.Class == links[i.D])
                 {
-                    Unsafe.Add(ref slots, i.A) = made.Fields[i.C];
+                    ref var to = ref Unsafe.Add(ref slots, i.A);
+                    to = made.Fields[i.C];
+                    // To others the variable is a property: an array in it is a copy, and what is put into that is lost ("c.List(1) = 5").
+                    if (to.kind == VbaKind.Array)
+                        to.high = 1;
                     goto next;
                 }
                 now.Pc = pc;
@@ -474,7 +478,7 @@ sealed partial class Execution
                     goto resolveFirst;
                 if (y.kind == VbaKind.Object && y.o != null)
                     goto resolveSecond;
-                Unsafe.Add(ref slots, i.A) = x.kind == VbaKind.String && y.kind == VbaKind.String ? VbaValue.RawText(VbaOperators.Join(x.o, y.o)) : VbaOperators.Concatenate(x, y, region);
+                Unsafe.Add(ref slots, i.A) = x.kind == VbaKind.String && y.kind == VbaKind.String ? VbaValue.RawText((i.D & Growing) != 0 ? GrownText.Join(x.o, y.o) : VbaOperators.Join(x.o, y.o)) : VbaOperators.Concatenate(x, y, region, (i.D & Growing) != 0);
                 goto next;
             }
             case Op.Not:
@@ -488,6 +492,9 @@ sealed partial class Execution
                     Unsafe.Add(ref slots, i.A) = VbaOperators.Not(x, region);
                 goto next;
             }
+            case Op.NotArray:
+                Unsafe.Add(ref slots, i.A) = NotOf(At(ref slots, constants, i.B));
+                goto next;
             case Op.Negate:
             {
                 ref var x = ref At(ref slots, constants, i.B);
@@ -768,7 +775,7 @@ sealed partial class Execution
             case Op.SetCounted:
             {
                 ref var from = ref At(ref slots, constants, i.B);
-                CheckObject(from, i.C < 0 ? null : links[i.C]);
+                CheckObject(from, i.C < 0 ? null : links[i.C], i.D);
                 machine.Replace(ref Unsafe.Add(ref slots, i.A), from);
                 goto next;
             }
@@ -803,11 +810,12 @@ sealed partial class Execution
         spare = procedure.FrameSize - 1;
         {
             var target = (VbaObject?)At(ref slots, constants, i.B).o;
+            var isVariant = i.B < procedure.FirstTemp && !(i.Op == Op.Value && i.C == 2);
             i.B = spare;
             now.Pending = i;
             now.HasPending = true;
             now.Pc = pc;
-            if (StartDefault(target, now.Base + spare, i.Op == Op.Value && i.C == 2) == Step.Waits)
+            if (StartDefault(target, now.Base + spare, !isVariant) == Step.Waits)
                 return Halt.Waiting;
             goto enter;
         }
@@ -815,11 +823,12 @@ sealed partial class Execution
         spare = procedure.FrameSize - 2;
         {
             var target = (VbaObject?)At(ref slots, constants, i.C).o;
+            var isVariant = i.C < procedure.FirstTemp;
             i.C = spare;
             now.Pending = i;
             now.HasPending = true;
             now.Pc = pc;
-            if (StartDefault(target, now.Base + spare, false) == Step.Waits)
+            if (StartDefault(target, now.Base + spare, !isVariant) == Step.Waits)
                 return Halt.Waiting;
             goto enter;
         }

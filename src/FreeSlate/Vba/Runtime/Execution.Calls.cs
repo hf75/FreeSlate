@@ -16,11 +16,18 @@ sealed partial class Execution
 
     static VbaInstance InstanceOf(in VbaValue value) => ObjectOf(value) as VbaInstance ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember);
 
-    /// <summary>Set: the value has to be an object, or Nothing, and one of the class the variable is declared with.</summary>
-    static void CheckObject(in VbaValue value, object? type)
+    /// <summary>Set: the value has to be an object, or Nothing, and one of the class the variable is declared with. A value for a Variant is error 13, for an object's variable error 424.</summary>
+    /// <param name="value">What Set gives.</param>
+    /// <param name="type">The class it has to be of, null for any.</param>
+    /// <param name="target">What it is for: 0 a variable declared as an object, 1 a Variant, 2 what With keeps, which may be anything.</param>
+    static void CheckObject(in VbaValue value, object? type, int target)
     {
         if (value.kind != VbaKind.Object)
-            throw VbaErrors.Raise(VbaErrors.ObjectRequired);
+        {
+            if (target == 2)
+                return;
+            throw VbaErrors.Raise(target == 1 ? VbaErrors.TypeMismatch : VbaErrors.ObjectRequired);
+        }
         if (type != null && value.o != null && !VbaType.Fits(value, DataType.Of((IObjectType)type)))
             throw VbaErrors.Mismatch();
     }
@@ -32,10 +39,17 @@ sealed partial class Execution
         return ReferenceEquals(a.o, b.o) || a.o is VbaObject x && b.o is VbaObject y && Equals(x.Identity, y.Identity);
     }
 
+    /// <summary>
+    /// What Not makes of an array: Excel turns the bits of its address around, which is 0 as long as the array has no elements. Programs ask with "Not Not a" whether it has some, so the number
+    /// stands for nothing else here either.
+    /// </summary>
+    static VbaValue NotOf(in VbaValue array) => VbaValue.LongLong(array.o is VbaArray { Rank: > 0 } made ? ~(0x10000L + (uint)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(made)) : -1);
+
     static bool IsOf(in VbaValue value, object? type)
     {
+        // A number, a text or an array in a Variant is of no class; only Nothing cannot be asked (measured).
         if (value.kind != VbaKind.Object)
-            throw VbaErrors.Raise(VbaErrors.ObjectRequired);
+            return false;
         if (value.o == null)
             throw VbaErrors.Raise(VbaErrors.ObjectNotSet);
         return type == null || VbaType.Fits(value, DataType.Of((IObjectType)type));
@@ -93,7 +107,7 @@ sealed partial class Execution
 
     /// <summary>
     /// Asks an object for what it is worth: what its default member gives comes into a place of the stack. A default member that needs arguments, as Item of a
-    /// Collection does, is error 450 for a variable declared as an object, and for one in a Variant error 438.
+    /// Collection does, is error 450 for a variable declared as an object and for what a call gave, and for an object in a Variant error 438.
     /// </summary>
     Step StartDefault(VbaObject? target, int slot, bool isDeclared)
     {
@@ -159,6 +173,9 @@ sealed partial class Execution
         }
         ref var place = ref stack.Slots[slot];
         place = result.kind == member.Result.Kind ? result : Fitted(result, member.Result);
+        // The array may be the object's own: whoever puts something into it here puts it into a copy.
+        if (place.kind == VbaKind.Array && target != null)
+            place.high = 1;
         return true;
     }
 
@@ -264,6 +281,9 @@ sealed partial class Execution
         var isReadable = (member.Kinds & (VbaMemberKinds.Get | VbaMemberKinds.Method)) != 0;
         if (hasValue)
         {
+            // Nothing is no text and no number.
+            if (kinds == VbaMemberKinds.Let && (member.Kinds & VbaMemberKinds.Let) != 0 && member.Result is { IsObject: false, IsVariant: false } && Dereferenced(stack.Slots[slot + First + indices]).IsNothing)
+                throw VbaErrors.Mismatch();
             if (AsksForValue(call, i, slot + First + indices, out var step))
                 return step;
             // "c = 5" for a Collection: its default member cannot take that.
@@ -295,10 +315,11 @@ sealed partial class Execution
         var arranged = Arranged(member, call, stack.Slots.AsSpan(slot + First, indices), hasValue ? 1 : 0);
         if (hasValue)
         {
-            arranged[^1] = Dereferenced(stack.Slots[slot + First + indices]);
+            var given = Dereferenced(stack.Slots[slot + First + indices]);
             // An object of the host's that is found by name takes Null for no number and no text: error 13, not 94 (measured: "control.Width = Null").
-            if (arranged[^1].kind == VbaKind.Null && member.Result is { IsVariant: false, IsObject: false })
+            if (given.kind == VbaKind.Null && member.Result is { IsVariant: false, IsObject: false })
                 throw VbaErrors.Mismatch();
+            arranged[^1] = FitPlain(given, member.Result);
         }
         return InvokeArranged(member, kinds, target, slot, arranged) ? Step.Done : Step.Waits;
     }
@@ -346,9 +367,19 @@ sealed partial class Execution
         if (value.kind == VbaKind.Reference && (parameter.IsByRef || parameter.IsParamArray))
             return value;
         var plain = Dereferenced(value);
-        if (plain.kind == VbaKind.Object && plain.o != null && !parameter.Type.IsObject && !parameter.Type.IsVariant && !parameter.IsParamArray)
-            plain = ((VbaObject)plain.o).GetDefault();
-        return VbaTypeMember.Fit(plain, parameter);
+        return VbaTypeMember.Fit(parameter.IsParamArray ? plain : FitPlain(plain, parameter.Type), parameter);
+    }
+
+    /// <summary>
+    /// A value for a parameter or a property of the host's, given by a late call, as the type that has wants it: Null, Nothing and an object without a default member are error 13
+    /// here, where an early call says 94, 91 and 438.
+    /// </summary>
+    static VbaValue FitPlain(in VbaValue value, DataType type)
+    {
+        if (type.IsVariant || type.IsObject || type.IsArray || type.IsRecord || value.kind == type.Kind)
+            return value;
+        var plain = value.kind == VbaKind.Object ? value.AsObject is { HasDefault: true } o ? o.GetDefault() : throw VbaErrors.Mismatch() : value;
+        return plain.IsNull ? throw VbaErrors.Mismatch() : VbaRegion.Current.Convert(plain, type.Kind);
     }
 
     /// <summary>Calls a procedure of the program by its name, or reads or sets a public variable of an object.</summary>
@@ -433,7 +464,7 @@ sealed partial class Execution
             throw VbaErrors.Mismatch();
         if (type.IsObject)
         {
-            CheckObject(value, type.Class);
+            CheckObject(value, type.Class, 0);
             stored = value;
         }
         else if (type.IsVariant)
@@ -531,10 +562,11 @@ sealed partial class Execution
         var hasValue = GivesValue(call.Kinds);
         var indices = hasValue ? i.D - 1 : i.D;
         // What a member without parameters gave (C is 1) is no variable: not even an array takes the arguments then ("o.Items(1)" is an error where "o.Items()(1)" is none).
-        // "a!b" (2) is for objects alone.
-        if (i.C == 1 && holder is { kind: not VbaKind.Object } or { o: null })
+        // "a!b" (2) is for objects alone. What a call gave (3) takes a value where it is an object. With 4 an element of an array is wanted as a place.
+        var from = i.C & 3;
+        if (from == 1 && holder is { kind: not VbaKind.Object } or { o: null })
             throw VbaErrors.Raise(holder.kind == VbaKind.Object ? VbaErrors.NoSuchMember : NoIndices);
-        if (i.C == 2 && holder.kind != VbaKind.Object)
+        if (holder.kind != VbaKind.Object && (from == 2 || from == 3 && hasValue && indices == 0))
             throw VbaErrors.Raise(VbaErrors.ObjectRequired);
         switch (holder.kind)
         {
@@ -553,12 +585,15 @@ sealed partial class Execution
                 var position = array.Position(positions);
                 if (!hasValue)
                 {
-                    stack.Slots[slot] = array.Get(position);
+                    stack.Slots[slot] = (i.C & 4) != 0 && holder.high == 0 ? array.Refer(position) : array.Get(position);
                     return Step.Done;
                 }
                 var value = Dereferenced(stack.Slots[slot + First + indices]);
                 if (call.Kinds == VbaMemberKinds.Set && value.kind != VbaKind.Object)
                     throw VbaErrors.Raise(VbaErrors.ObjectRequired);
+                // An array an object gave is a copy to a program: what is put into it is lost ("c(2)(0) = 9" for a Collection).
+                if (holder.high != 0)
+                    return Step.Done;
                 if (value.kind == VbaKind.Array)
                     value = VbaValue.Array(((VbaArray)value.o!).Copy());
                 if (machine.Counts)
@@ -620,7 +655,8 @@ sealed partial class Execution
                 stack.Slots[slot] = VbaValue.Object(new ArrayWalk((VbaArray)group.o!));
                 return;
             case VbaKind.Object:
-                var target = (VbaObject?)group.o ?? throw VbaErrors.Raise(VbaErrors.ObjectNotSet);
+                // Nothing in a variable is one error, Nothing that a function gave another (measured).
+                var target = (VbaObject?)group.o ?? throw VbaErrors.Raise(isTemporary ? VbaErrors.ObjectRequired : VbaErrors.ObjectNotSet);
                 if (target is VbaInstance made)
                 {
                     if (made.Class.Enumerator is { } group2 && (group2.Get ?? group2.Call) is { Required: 0 } procedure)

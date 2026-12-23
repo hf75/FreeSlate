@@ -44,11 +44,23 @@ sealed partial class Execution
     {
         var there = frames[frame];
         var variables = new List<VbaVariable>();
+        var module = there.Procedure.Module;
+        var me = stack.Slots[there.Base + Me].AsObject as VbaInstance;
+        if (there.Procedure.IsFunction)
+            Add(there.Procedure.Name, there.Procedure.Result, 0);
         foreach (var variable in there.Procedure.Variables)
         {
-            var place = there.Base + variable.Index;
-            var type = variable.Type;
-            variables.Add(new VbaVariable(variable.Name, type.Name, Get, type.IsArray || type.IsRecord || type.IsObject ? null : value =>
+            // What a procedure keeps between its calls lies with the variables of its object or its module.
+            if (variable.StaticIn != null)
+                variables.Add(VbaVariable.In(variable.Name, variable.Type, module.IsClass && me != null ? me.Fields : module.Values, variable.Index));
+            else
+                Add(variable.Name, variable.Type, variable.Index);
+        }
+
+        void Add(string name, DataType type, int slot)
+        {
+            var place = there.Base + slot;
+            variables.Add(new VbaVariable(name, type.Name, Get, type.IsArray || type.IsRecord || type.IsObject ? null : value =>
             {
                 var fitted = VbaVariable.Fitted(type, value);
                 if (stack.Slots[place].kind == VbaKind.Reference)
@@ -63,8 +75,7 @@ sealed partial class Execution
                 return value.kind == VbaKind.Reference ? ByReference.Load(value) : value;
             }
         }
-        var module = there.Procedure.Module;
-        var me = stack.Slots[there.Base + Me].AsObject as VbaInstance;
+
         if (module.IsClass && me != null)
             variables.Add(new VbaVariable("Me", module.Name, () => VbaValue.Object(me), null));
         else

@@ -88,7 +88,7 @@ public abstract class VbaObject
     public void Let(string member, VbaValue value, params ReadOnlySpan<VbaValue> arguments) => Type.Need(member, VbaMemberKinds.Let | VbaMemberKinds.Set).Call(this, null, VbaMemberKinds.Let | VbaMemberKinds.Set, [.. arguments, value]);
 
     /// <summary>Whether it has a default member.</summary>
-    internal virtual bool HasDefault => Type.Default != null;
+    internal virtual bool HasDefault => Type.Default is { } member && !Array.Exists(member.ParameterList, static p => !p.IsOptional && !p.IsParamArray);
 
     /// <summary>What an object holds under a name of its own, which its type does not know: a page of a multipage, a control a program added to a dialog.</summary>
     internal virtual VbaObject? Inside(string name) => null;

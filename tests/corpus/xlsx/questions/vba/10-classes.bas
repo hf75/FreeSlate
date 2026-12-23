@@ -435,6 +435,30 @@ Public Function Error_InInitialize() As String
     Error_InInitialize = Done()
 End Function
 
+Private Function Three(ByVal a As Variant, ByVal b As Variant, ByVal c As Variant) As Collection
+    Set Three = New Collection
+    Three.Add a: Three.Add b: Three.Add c
+End Function
+' A loop does not keep the collection of a variable.
+Public Function Life_Loop() As String
+    Dim c As Collection, d As Collection, v As Variant, s As String, t As Thing
+    On Error Resume Next
+    Set c = Three(1, 2, 3): For Each v In c: s = s & v: Set c = Nothing
+    Next: P s: s = ""
+    Set c = Three(1, 2, 3): For Each v In c: s = s & v: Set c = Three(4, 5, 6)
+    Next: P s: s = ""
+    Set c = Three(1, 2, 3): Set d = c: For Each v In c: s = s & v: Set c = Nothing
+    Next: P s: s = ""
+    Set c = Three(1, 2, 3): For Each v In c: s = s & v: If v = 2 Then Set c = Three(4, 5, 6)
+    Next: P s: s = ""
+    Set c = Three(New Thing, New Thing, New Thing): For Each v In c: Note "v" & v.Number: Set c = Nothing: Note "x"
+    Next: Note "y": Set v = Nothing: P Went()
+    Set c = Three(New Thing, New Thing, New Thing): For Each t In c: Note "t" & t.Number: c.Remove 1: Note "x"
+    Next: Note "y": Set c = Nothing: Set t = Nothing: P Went()
+    For Each v In Three(1, 2, 3): s = s & v: Next: P s
+    Life_Loop = Done()
+End Function
+
 ' ---- Members
 Private Sub ChangeL(l As Long)
     l = l + 1

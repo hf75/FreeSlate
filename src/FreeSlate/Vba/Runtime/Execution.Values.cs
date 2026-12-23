@@ -236,13 +236,13 @@ sealed partial class Execution
             text = VbaValue.RawText(OddText.From(target));
             return;
         }
-        var (there, put) = (text.Characters, value.Characters);
-        var count = Most(there.Length, put.Length, length);
-        text = VbaValue.RawText(string.Concat(there.AsSpan(0, (int)start), put.AsSpan(0, count), there.AsSpan((int)start + count)));
+        var put = value.Characters;
+        var count = Most(OddText.Length(text.o), put.Length, length);
+        text = VbaValue.RawText(PiecedText.Change(text.o, (int)start, put.AsSpan(0, count)));
 
         int Most(int there, int given, in VbaValue length)
         {
-            if (start < 0 || start >= there && !(start == 0 && there == 0) || !length.IsMissing && length.bits < 0)
+            if (start < 0 || start >= there || !length.IsMissing && length.bits < 0)
                 throw VbaErrors.Invalid();
             var most = Math.Min(there - start, given);
             return (int)(length.IsMissing ? most : Math.Min(most, length.bits));
@@ -252,7 +252,7 @@ sealed partial class Execution
     /// <summary>LSet and RSet: a text filled with blanks to the length another has.</summary>
     static void Align(ref VbaValue text, in VbaValue value, bool right)
     {
-        var length = text.Characters.Length;
+        var length = OddText.Length(text.o);
         var put = value.Characters;
         text = VbaValue.RawText(put.Length >= length ? put[..length] : right ? put.PadLeft(length) : put.PadRight(length));
     }

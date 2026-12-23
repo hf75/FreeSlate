@@ -1,0 +1,19 @@
+# hash=7C1F1AB4011F3453 excel=16.0.20625 asked=2026-12-23
+== Tab_Column0
+ 
+== Tab_Moved
+a  b
+== Tab_Behind
+a  b
+== Tab_Several
+         |       |1234567        |12345678       |
+== Tab_Continued
+a      bc      d       e
+== Tab_Letters
+ä        ß       €          
+== Tab_Quotes
+"        "      
+== Tab_Constant
+     x       |13
+== Tab_Case
+other
