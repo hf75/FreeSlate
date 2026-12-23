@@ -4,9 +4,9 @@ namespace FreeSlate.Mashup;
 static class RecordLibrary
 {
     /// <summary>What becomes of a field that is not there (<c>MissingField.Type</c>).</summary>
-    enum Missing { Error, Ignore, UseNull }
+    internal enum Missing { Error, Ignore, UseNull }
 
-    static Missing MissingOf(Call call, int parameter) => call.Whole(parameter, 0) switch
+    internal static Missing MissingOf(Call call, int parameter) => call.Whole(parameter, 0) switch
     {
         0 => Missing.Error,
         1 => Missing.Ignore,
@@ -183,7 +183,8 @@ static class RecordLibrary
         _ => throw MException.Expression("Names are given as a text or a list of texts.", value),
     };
 
-    static void Once(List<string> names)
+    /// <summary>Sees to it that no name comes twice.</summary>
+    internal static void Once(List<string> names)
     {
         for (var i = 1; i < names.Count; i++)
         {

@@ -1,0 +1,200 @@
+{"excel":"16.0.20625","asked":"2026-12-23T20:39:08"}
+{"q":"List.Sort(List.Select(Record.FieldNames(#shared), each let f = Record.Field(#shared, _) in f is function and Function.IsDataSource(f)))","a":"{\"ActiveDirectory.Domains\", \"AdoDotNet.DataSource\", \"AdoDotNet.Query\", \"AdobeAnalytics.Cubes\", \"AnalysisServices.Database\", \"AnalysisServices.Databases\", \"AzureDataExplorer.Contents\", \"AzureDataExplorer.Databases\", \"AzureDataExplorer.KqlDatabase\", \"AzureStorage.BlobContents\", \"AzureStorage.Blobs\", \"AzureStorage.DataLake\", \"AzureStorage.DataLakeContents\", \"AzureStorage.Tables\", \"CommonDataService.Database\", \"DB2.Database\", \"DataLake.Contents\", \"DataLake.Files\", \"Excel.CurrentWorkbook\", \"Exchange.Contents\", \"Fabric.Warehouse\", \"File.Contents\", \"Folder.Contents\", \"Folder.Files\", \"HdInsight.Containers\", \"HdInsight.Contents\", \"HdInsight.Files\", \"Hdfs.Contents\", \"Hdfs.Files\", \"Informix.Database\", \"Kusto.Contents\", \"Kusto.Databases\", \"Lakehouse.Contents\", \"MicrosoftGraphMail.Contents\", \"MySQL.Database\", \"OData.Feed\", \"Odbc.DataSource\", \"Odbc.InferOptions\", \"Odbc.Query\", \"OleDb.DataSource\", \"OleDb.Query\", \"OneLake.Contents\", \"OneLake.SqlAnalytics\", \"Oracle.Database\", \"PostgreSQL.Database\", \"PowerPlatform.Dataflows\", \"Resource.Access\", \"Salesforce.Data\", \"Salesforce.Reports\", \"SapBusinessWarehouse.Cubes\", \"SapHana.Database\", \"SharePoint.Contents\", \"SharePoint.Files\", \"SharePoint.Tables\", \"Soda.Feed\", \"Sql.Database\", \"Sql.Databases\", \"Sybase.Database\", \"Teradata.Database\", \"Web.BrowserContents\", \"Web.Contents\", \"Web.Headers\", \"WebAction.Request\"}"}
+{"q":"Function.IsDataSource(null)","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"Function.IsDataSource(() => 1)","a":"false"}
+{"q":"Cube.Dimensions(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Measures(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.MeasureProperties(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Properties(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Parameters(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.DisplayFolders(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.AddAndExpandDimensionColumn(t, \"d\", {\"a\"}, \"n\")","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.AddMeasureColumn(t, \"m\", \"a\")","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.CollapseAndRemoveColumns(t, {\"a\"})","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.ApplyParameter(t, \"p\", {1})","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.ReplaceDimensions(t, t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Transform(t, {})","a":"table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Transform(t, {{Cube.AddMeasureColumn, \"m\", \"a\"}})","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.AttributeMemberId(1)","a":"null"}
+{"q":"Cube.AttributeMemberId(null)","a":"null"}
+{"q":"Cube.AttributeMemberProperty(1, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.AttributeMemberProperty(null, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.MeasureProperty(1, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.MeasureProperty(null, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.PropertyKey(1)","a":"error Expression.Error | null"}
+{"q":"Cube.PropertyKey(null)","a":"error Expression.Error | null"}
+{"q":"Cube.Dimensions(null)","a":"error Expression.Error | [Value = null, Type = type table]"}
+{"q":"IdentityProvider.Default","a":"function () as any"}
+{"q":"IdentityProvider.Default()","a":"error Expression.Error | null"}
+{"q":"Identity.From(IdentityProvider.Default, \"a\")","a":"<[IdentityProvider = function () as any, Token = any]> [IdentityProvider = function () as any, Token = \"a\"]"}
+{"q":"Identity.From(IdentityProvider.Default, null)","a":"<[IdentityProvider = function () as any, Token = any]> [IdentityProvider = function () as any, Token = null]"}
+{"q":"Identity.From(() => 1, \"a\")","a":"error Expression.Error | function () as any"}
+{"q":"Identity.From(null, \"a\")","a":"error Expression.Error | [Value = null, Type = type function () as any]"}
+{"q":"Identity.IsMemberOf(Identity.From(() => 1, \"a\"), Identity.From(() => 1, \"a\"))","a":"error Expression.Error | function () as any"}
+{"q":"Identity.IsMemberOf([IdentityProvider = () => 1, Token = 1], [IdentityProvider = () => 1, Token = 1])","a":"error Expression.Error | null"}
+{"q":"Identity.IsMemberOf([a = 1], [a = 1])","a":"error Expression.Error | null"}
+{"q":"AccessControlEntry.ConditionToIdentities(() => 1, (context) => true)","a":"error Expression.Error | null"}
+{"q":"AccessControlEntry.ConditionToIdentities(IdentityProvider.Default, (context) => true)","a":"error Expression.Error | null"}
+{"q":"AccessControlEntry.ConditionToIdentities(() => 1, (context) => false)","a":"error Expression.Error | null"}
+{"q":"Value.Firewall(\"a\")","a":"failed: 0x800A03EC"}
+{"q":"Value.Firewall(\"Section1/Answers\")","a":"failed: 0x800A03EC"}
+{"q":"Value.Firewall(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Resource.Access(\"a\")","a":"error DataSource.Error | function (resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any"}
+{"q":"Resource.Access(null)","a":"error DataSource.Error | function (resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any"}
+{"q":"Resource.Access([Kind = \"Web\", Path = \"a\"])","a":"error DataSource.Error | function (resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any"}
+{"q":"DirectQueryCapabilities.From(null)","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From({})","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From([a = 1])","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From(t)","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From(1)","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From(\"a\")","a":"table [Name = any, Value = any] {}"}
+{"q":"SqlExpression.SchemaFrom(t)","a":"error Expression.Error | \"NativeDefaultExpression\""}
+{"q":"SqlExpression.SchemaFrom(n)","a":"error Expression.Error | \"NativeDefaultExpression\""}
+{"q":"SqlExpression.SchemaFrom(Value.Type(n))","a":"error Expression.Error | [Value = type table [a = number, b = text], Type = type table]"}
+{"q":"SqlExpression.SchemaFrom([n = n])","a":"error Expression.Error | [Value = [n = table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}], Type = type table]"}
+{"q":"SqlExpression.SchemaFrom([n = Value.Type(n)])","a":"error Expression.Error | [Value = [n = type table [a = number, b = text]], Type = type table]"}
+{"q":"SqlExpression.SchemaFrom(1)","a":"error Expression.Error | [Value = 1, Type = type table]"}
+{"q":"SqlExpression.SchemaFrom(null)","a":"error Expression.Error | [Value = null, Type = type table]"}
+{"q":"SqlExpression.ToExpression(\"select 1\", [])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1258 = Table.FromRows({{}}, {}),\\r\\n    t1262 = Table.AddColumn(t1258, \\\"f93f84353d9e41de95c05c6e5c213415..1\\\", (t1259) => 1, Int64.Type),\\r\\n    t1263 = Table.SelectColumns(t1262, {\\\"f93f84353d9e41de95c05c6e5c213415..1\\\"})\\r\\nin\\r\\n    t1263, {{\\\"f93f84353d9e41de95c05c6e5c213415..1\\\", \\\"f93f84353d9e41de95c05c6e5c213415.1\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"select a from n\", [n = n])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1605 = Table.PrefixColumns(environment[n], \\\"n\\\"),\\r\\n    t1608 = Table.SelectColumns(t1605, {\\\"n.a\\\"})\\r\\nin\\r\\n    t1608, {{\\\"n.a\\\", \\\"a\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"select a from n\", [n = SqlExpression.SchemaFrom(n)])","a":"error Expression.Error | \"NativeDefaultExpression\""}
+{"q":"SqlExpression.ToExpression(\"select a, b from n where a > 1 order by b\", [n = n])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1611 = Table.PrefixColumns(environment[n], \\\"n\\\"),\\r\\n    t1613 = Table.SelectRows(t1611, (t1612) => t1612[n.a] > 1),\\r\\n    t1617 = Table.Sort(t1613, {{(t1616) => t1616[n.b], Order.Ascending}}),\\r\\n    t1618 = Table.SelectColumns(t1617, {\\\"n.a\\\", \\\"n.b\\\"})\\r\\nin\\r\\n    t1618, {{\\\"n.a\\\", \\\"a\\\"}, {\\\"n.b\\\", \\\"b\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"select b, sum(a) as s from n group by b\", [n = n])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1620 = Table.PrefixColumns(environment[n], \\\"n\\\"),\\r\\n    t1625 = Table.Group(t1620, {\\\"n.b\\\"}, {{\\\"s\\\", (t1621) => List.Sum(t1621[n.a])}}),\\r\\n    t1626 = Table.SelectColumns(t1625, {\\\"n.b\\\", \\\"s\\\"})\\r\\nin\\r\\n    t1626, {{\\\"n.b\\\", \\\"b\\\"}, {\\\"s\\\", \\\"s\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"nonsense\", [n = n])","a":"error Expression.Error | \"nonsense\""}
+{"q":"RData.FromBinary(#binary({}))","a":"error DataFormat.Error | null"}
+{"q":"RData.FromBinary(#binary({1, 2, 3}))","a":"error DataFormat.Error | null"}
+{"q":"Excel.ShapeTable(t)","a":"table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Excel.ShapeTable(n)","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}"}
+{"q":"Excel.ShapeTable(n, [])","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}"}
+{"q":"Excel.ShapeTable(n, [MaxDepth = 1])","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}"}
+{"q":"Excel.ShapeTable(n, [ApiVersion = \"1\"])","a":"error Expression.Error | [DataSourceName = \"Excel.ShapeTable\", ApiVersion = {\"ExcelDesktop.0\", \"ExcelOnline.0\"}]"}
+{"q":"Excel.ShapeTable(n, [Other = \"1\"])","a":"error Expression.Error | null"}
+{"q":"Excel.ShapeTable(#table({\"l\"}, {{{1, 2}}, {[c = 1]}, {n}}))","a":"table [l = any] {{\"[List]\"}, {\"[Record]\"}, {\"[Table]\"}}"}
+{"q":"Excel.ShapeTable(#table({\"l\"}, {{{1, 2}}, {[c = 1]}, {n}}), [MaxDepth = 0])","a":"table [l = any] {{\"[List]\"}, {\"[Record]\"}, {\"[Table]\"}}"}
+{"q":"Excel.ShapeTable(#table({\"l\"}, {{#binary({1})}, {type text}, {() => 1}, {error \"e\"}, {#date(2024, 1, 2)}, {#duration(1, 0, 0, 0)}}))","a":"table [l = any] {{\"[Binary]\"}, {\"[Type]\"}, {\"[Function]\"}, {error Expression.Error | e | null}, {date 2024-01-02}, {duration 1.00:00:00}}"}
+{"q":"Value.Type(Excel.ShapeTable(n))","a":"type table [a = number, b = text]"}
+{"q":"Excel.RichDocument","a":"null"}
+{"q":"Web.Contents(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Web.Contents(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Web.Contents(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"Web.Contents(\"a\")","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Contents(\"a/b\")","a":"error DataSource.Error | \"a/b\""}
+{"q":"Web.Contents(\"ftp://localhost/a\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"file:///c:/a\")","a":"error DataSource.Error | \"file:///c:/a\""}
+{"q":"Web.Contents(\"http://\")","a":"error DataFormat.Error | \"http://\""}
+{"q":"Web.Contents(\"a\", [])","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Contents(\"a\", [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Web.Contents(\"a\", [Query = 1])","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Contents(\"a\", [Headers = 1])","a":"error Expression.Error | [Value = 1, Type = type record]"}
+{"q":"Web.Contents(\"a\", [Timeout = 1])","a":"error Expression.Error | [Value = 1, Type = type duration]"}
+{"q":"Web.Contents(\"a\", [RelativePath = 1])","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Web.Contents(\"a\", [Content = \"text\"])","a":"error Expression.Error | [Value = \"text\", Type = type binary]"}
+{"q":"Web.Contents(\"a\", [IsRetry = 1])","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"Web.Contents(\"a\", [ManualStatusHandling = 404])","a":"error Expression.Error | [Value = 404, Type = type list]"}
+{"q":"Web.Contents(\"a\", 1)","a":"error Expression.Error | [Value = 1, Type = type nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text, optional Content = nullable binary]]"}
+{"q":"Web.Headers(\"a\")","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Headers(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Web.Headers(\"a\", [Content = #binary({})])","a":"error Expression.Error | binary "}
+{"q":"Web.BrowserContents(\"a\")","a":"error DataSource.Error | [Url = \"https://a/\", HttpStatusCode = 0, ErrorCode = \"HostNameNotResolved\"]"}
+{"q":"Web.BrowserContents(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Web.BrowserContents(\"a\", [Other = 1])","a":"error DataSource.Error | 1"}
+{"q":"OData.Feed(\"a\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text]> [DataSourceKind = \"OData\", DataSourcePath = \"http://a/\"]"}
+{"q":"OData.Feed(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"OData.Feed(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"OData.Feed(\"a\", null, [Other = 1])","a":"error Expression.Error | null"}
+{"q":"OData.Feed(\"a\", 1)","a":"error Expression.Error | [Value = 1, Type = type nullable record]"}
+{"q":"OData.Feed(\"a\", null, 1)","a":"error Expression.Error | 1"}
+{"q":"OData.Feed(\"a\", [a = 1], [Headers = [a = \"1\"]])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}))","a":"error DataSource.Error | null"}
+{"q":"Pdf.Tables(#binary({1, 2, 3}))","a":"error DataSource.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [Implementation = \"9\"])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [StartPage = 0])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [StartPage = 2, EndPage = 1])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [MultiPageTables = 1])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(null)","a":"error Expression.Error | [Value = null, Type = type binary]"}
+{"q":"Pdf.Tables(\"a\")","a":"error Expression.Error | [Value = \"a\", Type = type binary]"}
+{"q":"(try Web.Contents(\"ftp://localhost/a\"))[HasError]","a":"false"}
+{"q":"(try Web.Contents(\"a\"))[HasError]","a":"false"}
+{"q":"Value.Is(Web.Contents(\"a\"), type binary)","a":"true"}
+{"q":"(try Binary.Length(Web.Contents(\"ftp://localhost/a\")))[HasError]","a":"true"}
+{"q":"(try Web.Headers(\"ftp://localhost/a\"))[HasError]","a":"true"}
+{"q":"Web.Headers(\"ftp://localhost/a\")","a":"error Expression.Error | \"ftp://localhost/a\""}
+{"q":"Web.Contents(\"ftp://localhost\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/\", Url = \"ftp://localhost/\"]"}
+{"q":"Web.Contents(\"ftp://localhost/\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/\", Url = \"ftp://localhost/\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a/\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a/\", Url = \"ftp://localhost/a/\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a b\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a%20b\", Url = \"ftp://localhost/a%20b\"]"}
+{"q":"Web.Contents(\"ftp://LOCALHOST:21/A#c\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/A#c\", Url = \"ftp://localhost/A#c\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a?b=c\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a%3Fb=c\", Url = \"ftp://localhost/a%3Fb=c\"]"}
+{"q":"Web.Contents(\" ftp://localhost/a \")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a/../b\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/b\", Url = \"ftp://localhost/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"/b\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a/\", [RelativePath = \"b\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a/\", Url = \"ftp://localhost/a/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a/\", [RelativePath = \"/b\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a/\", Url = \"ftp://localhost/a/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost\", [RelativePath = \"b\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/\", Url = \"ftp://localhost/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"../b\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b?c=d\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b%3Fc=d\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b c/ä\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b%20c/%C3%A4\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"ftp://other/b\"])","a":"error DataFormat.Error | \"ftp://other/b\""}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = null])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Query = [a = \"1\", b = \"2 3&4=5+6\"]])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a%3Fa=1&b=2%203%264%3D5%2B6\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Query = [a = {\"1\", \"2\"}]])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a%3Fa=1&a=2\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Query = [a = {}]])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Query = [a = null]])","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Query = [a = 1]])","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Query = []])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Query = 1])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b\", Query = [c = \"d\"]])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b%3Fc=d\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Headers = [a = 1]])","a":"error Expression.Error | \"ftp://localhost/a\""}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Headers = [a = null]])","a":"error Expression.Error | \"ftp://localhost/a\""}
+{"q":"Web.Contents(\"ftp://localhost/a\", [ManualStatusHandling = {\"a\"}])","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [ExcludedFromCacheKey = {1}])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Content = #binary({1})])","a":"error Expression.Error | \"ftp://localhost/a\""}
+{"q":"Web.Contents(\"ftp://localhost/a\", [Timeout = #duration(0, 0, 0, 1)])","a":"error Expression.Error | \"ftp://localhost/a\""}
+{"q":"Web.Contents(\"ftp://localhost/a\", [ApiKeyName = \"k\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [IsRetry = true])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"WebAction.Request(\"GET\", \"ftp://localhost/a\")","a":"error Expression.Error | \"ftp://localhost/a\""}
+{"q":"Progress.DataSourceProgress()","a":"table [\"Data Source Type\" = any, \"Data Source\" = any, \"Rows Read\" = any, \"Rows Written\" = any, \"Bytes Read\" = any, \"Bytes Written\" = any] {{\"Ftp\", \"localhost\", 0, 0, 0, 0}}"}
+{"q":"Graph.Nodes([])","a":"error Expression.Error | []"}
+{"q":"Graph.Nodes([a = 1])","a":"error Expression.Error | [a = 1]"}
+{"q":"Graph.Nodes([Nodes = {1, 2}])","a":"error Expression.Error | [Nodes = {1, 2}]"}
+{"q":"(try Web.Contents(\"\"))[HasError]","a":"true"}
+{"q":"(try Web.Contents(\"a\", [Other = 1]))[HasError]","a":"true"}
+{"q":"(try Web.Contents(\"a\", [Headers = 1]))[HasError]","a":"true"}
+{"q":"(try Web.Contents(\"ftp://localhost/a\", [Headers = [b = \"1\"]]))[HasError]","a":"true"}
+{"q":"(try Web.Contents(\"ftp://localhost/a\", [RelativePath = \"ftp://b\"]))[HasError]","a":"true"}
+{"q":"(try Web.Contents(\"ftp://localhost/a\", [Query = [a = 1]]))[HasError]","a":"true"}
+{"q":"(try Web.Contents(\"ftp://localhost/a\", [ManualStatusHandling = {\"a\"}]))[HasError]","a":"true"}
+{"q":"Record.FieldNames(Value.Metadata(Web.Contents(\"ftp://localhost/a\")))","a":"<{text}> {\"Content.Type\", \"Content.Uri\", \"Content.Name\", \"Headers\", \"Request.Options\", \"Response.Status\"}"}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a/b%20c.txt\"))[Content.Name]","a":"\"localhost\""}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a/\"))[Content.Name]","a":"\"localhost\""}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost\"))[Content.Name]","a":"\"localhost\""}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b.csv\"]))[Content.Uri]()","a":"\"ftp://localhost/a/b.csv\""}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a\"))[Content.Type]","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a\"))[Request.Options]","a":"null"}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a\", [IsRetry = true]))[Request.Options]","a":"[IsRetry = true]"}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a\"))[Response.Status]","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Value.Metadata(Web.Contents(\"ftp://localhost/a\"))[Headers]","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"//other/b\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b/../../c\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/c\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b#c\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a\", [RelativePath = \"b%20c%2Fd\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a/b%20c%2Fd\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a#b\", [RelativePath = \"c\"])","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a#b\", Url = \"ftp://localhost/a/c#b\"]"}
+{"q":"Web.Contents(\"ftp://localhost/a b\", [RelativePath = \"c:d\"])","a":"error DataFormat.Error | \"c:d\""}
+{"q":"Web.Contents(\"ftp://user:word@localhost/a\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://user:word@localhost/a\", Url = \"ftp://user:word@localhost/a\"]"}
+{"q":"Graph.Nodes(Value.Lineage(1))","a":"{null}"}
+{"q":"Graph.Nodes([Name = \"a\", Value = 1, To = {}])","a":"{1}"}
+{"q":"Graph.Nodes([Name = \"a\", Value = 1, To = {[Name = \"b\", Value = 2, To = {}], [Name = \"c\", Value = 3, To = {}]}])","a":"{1, 2, 3}"}
+{"q":"let b = [Name = \"b\", Value = 2, To = {}] in Graph.Nodes([Name = \"a\", Value = 1, To = {b, b, [Name = \"c\", Value = 3, To = {b}]}])","a":"{1, 2, 3}"}
+{"q":"Graph.Nodes([Name = \"a\"])","a":"error Expression.Error | [Name = \"a\"]"}
+{"q":"Graph.Nodes([Name = \"a\", Value = 1])","a":"error Expression.Error | [Name = \"a\", Value = 1]"}
+{"q":"Graph.Nodes([Name = 1, Value = 1, To = {}])","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Graph.Nodes([Name = \"a\", Value = 1, To = 1])","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Graph.Nodes([Name = \"a\", Value = 1, To = {1}])","a":"error Expression.Error | [Value = 1, Type = type record]"}
+{"q": "Web.Headers(\"%WEB%/answer?text=a&type=text/plain&header=Accept-Ranges:v0&header=Access-Control-Allow-Origin:v1&header=Age:v2&header=Allow:v3&header=Cache-Control:v4&header=Content-Disposition:v5&header=Content-Encoding-X:v6&header=Content-Language:v7&header=Content-Location:v8&header=Content-MD5:v9&header=Content-Range:v10&header=ETag:v12&header=Link:v15&header=Location:v16&header=Pragma:v17&header=Proxy-Authenticate:v18&header=Retry-After:v19&header=Server:v20&header=Set-Cookie:v21&header=Trailer:v22&header=Upgrade:v23&header=Vary:v24&header=Via:v25&header=Warning:v26&header=WWW-Authenticate:v27&header=X-Powered-By:v28&header=X-Next:v29&header=X-RateLimit-Remaining:v30&header=x-ms-continuation:v31&header=OData-Version:v32&header=DataServiceVersion:v33&header=Request-Id:v34&header=Total-Count:v35&header=X-Total-Count:v36&header=Preference-Applied:v37&header=NextLink:v38&header=next-page:v39&header=Date:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Expires:Mon,%2001%20Jan%202024%2000:00:00%20GMT&header=Last-Modified:Mon,%2001%20Jan%202024%2000:00:00%20GMT\")", "a": "[\"Accept-Ranges\" = \"v0\", Age = \"v2\", Allow = \"v3\", \"Cache-Control\" = \"v4\", \"Content-Language\" = \"v7\", \"Content-Location\" = \"v8\", \"Content-Range\" = \"v10\", \"Content-Type\" = \"text/plain\", Date = \"Mon, 01 Jan 2024 00:00:00 GMT\", ETag = \"v12\", Expires = \"Mon, 01 Jan 2024 00:00:00 GMT\", Location = \"v16\", \"Proxy-Authenticate\" = \"v18\", Server = \"v20\", Vary = \"v24\", Warning = \"v26\", \"WWW-Authenticate\" = \"v27\", \"accept-ranges\" = \"v0\", age = \"v2\", allow = \"v3\", \"cache-control\" = \"v4\", \"content-language\" = \"v7\", \"content-location\" = \"v8\", \"content-range\" = \"v10\", \"content-type\" = \"text/plain\", date = \"Mon, 01 Jan 2024 00:00:00 GMT\", etag = \"v12\", expires = \"Mon, 01 Jan 2024 00:00:00 GMT\", location = \"v16\", \"proxy-authenticate\" = \"v18\", server = \"v20\", vary = \"v24\", warning = \"v26\", \"www-authenticate\" = \"v27\"] meta [Response.Status = 200]"}
+{"q": "OData.Feed(\"%WEB%/odata/Things\")", "a": "table [Id = Int32.Type] key Id {{1}, {2}}"}
+{"q": "OData.Feed(\"%WEB%/odata/Customers(1)/Name\")", "a": "\"Ann\""}
+{"q": "OData.Feed(\"%WEB%/odata/Total\")", "a": "12.5"}
+{"q": "OData.Feed(\"%WEB%/odata/nothing\")", "a": "error DataSource.NotFound | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"OData\" meta [Is.Pii = false], DataSourcePath = \"%WEB%/odata/nothing\", Url = \"%WEB%/odata/nothing\"]"}

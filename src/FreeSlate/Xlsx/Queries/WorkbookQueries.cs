@@ -143,8 +143,9 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
     }
 
     /// <summary>
-    /// What the engine's own evaluator gives the queries from outside: a <see cref="QueryHost"/>, or what a program puts in its
-    /// place so that queries find files, pages and databases; null for the usual one again.
+    /// What the engine's own evaluator gives the queries from outside: a <see cref="QueryHost"/>, which has files, pages and
+    /// databases from the sources of the connections (<see cref="WorkbookConnections.Sources"/>), or what a program puts in its
+    /// place; null for the usual one again.
     /// </summary>
     [AllowNull]
     public IMashupHost Host
