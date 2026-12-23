@@ -1,0 +1,356 @@
+# Which later changes are rejected with one, and where it goes: Ann's change and Ben's after it, and what is left when hers,
+# his, or all are rejected. Where the engine gives a reference back that Excel leaves without its cells, a line with ! says so.
+
+== cell, moved over
+by Ann
+set A5 500
+by Ben
+move A9 A5
+? reject who=Ann
+
+== cell, moved on
+by Ann
+set A1 10
+by Ben
+move A1 D1
+? list
+? reject who=Ann
+? reject who=Ben
+
+== cell, column gone
+by Ann
+set A5 500
+by Ben
+delete A:A
+? list
+? reject who=Ann
+# An area lost whole stays lost in Excel, the engine finds it again.
+! cell Data!C3\t=SUM(A4:A6)
+
+== cell, row gone
+by Ann
+set A1 10
+set B2 "u"
+by Ben
+delete 1:1
+? list
+? reject who=Ann
+? reject who=Ben
+
+== rows, more rows and cells in them
+by Ann
+insert 5:6
+by Ben
+insert 6:6
+set A5 "v"
+set A6 "w"
+? list
+? reject who=Ann
+? reject who=Ben
+
+== row, gone again
+by Ann
+insert 5:5
+by Ben
+delete 5:5
+? list
+? reject who=Ann
+? reject who=Ben
+
+== row, moved into
+by Ann
+insert 5:5
+by Ben
+move A9 A5
+? reject who=Ann
+
+== row, moved out
+by Ann
+insert 5:5
+set A5 1
+by Ben
+move A5 F9
+? reject who=Ann
+
+== rows, one gone
+by Ann
+insert 5:6
+by Ben
+delete 6:6
+? list
+? reject who=Ann
+
+== rows, gone across
+by Ann
+insert 5:6
+by Ben
+delete 4:5
+? reject who=Ann
+
+== row, row before
+by Ann
+insert 5:5
+by Ben
+insert 5:5
+? list
+? reject who=Ann
+
+== row, column
+by Ann
+insert 5:5
+by Ben
+insert B:B
+? reject who=Ann
+
+== row, moved across
+by Ann
+insert 5:5
+by Ben
+move A4:A6 F4
+? reject who=Ann
+
+== move, both filled
+by Ann
+move B1:B2 F1
+by Ben
+set B1 "y"
+set F1 "x"
+? list
+? reject who=Ann
+? reject who=Ben
+
+== move, row between
+by Ann
+move A5:A6 F5
+by Ben
+insert 6:6
+? list
+? reject who=Ann
+
+== move, row gone
+by Ann
+move A5:A6 F5
+by Ben
+delete 6:6
+? reject who=Ann
+# An area that lost an edge stays without it in Excel, the engine gives it back.
+! cell Data!C3\t=SUM(A4:A6)
+
+== move, target gone
+by Ann
+move A5:A6 F5
+by Ben
+delete F:F
+? reject who=Ann
+
+== move, source gone
+by Ann
+move A5:A6 F5
+by Ben
+delete A:A
+? reject who=Ann
+# An area lost whole stays lost in Excel, the engine finds it again.
+! cell Data!C3\t=SUM(A4:A6)
+
+== move, moved on
+by Ann
+move A5 F5
+by Ben
+move F5 H5
+? list
+? reject who=Ann
+
+== move, source filled
+by Ann
+move A5 F5
+by Ben
+move B5 A5
+? reject who=Ann
+
+== move, both gone
+by Ann
+move A5 F5
+by Ben
+delete 5:5
+? reject who=Ann
+
+== move, written over
+by Ann
+move B1 B3
+by Ben
+set A3 33
+? reject who=Ann
+? reject
+
+== move to the other sheet
+by Ann
+move A5:B5 C3 to=More
+by Ben
+sheet More
+insert 2:2
+# See "cells moved to the other sheet" in 01.
+! - log   <undo index="0" exp="ref" ref3D="1"
+? list
+? reject who=Ann
+# Excel lets the formula name the cell below the one that is back.
+! cell More!A1\t=Data!A5+1
+? reject who=Ben
+
+== move to the other sheet, both filled
+by Ann
+move A5 B5 to=More
+by Ben
+set A5 1
+sheet More
+set B5 9
+# See "cells moved to the other sheet" in 01.
+! - log   <undo index="0" exp="ref" ref3D="1"
+? reject who=Ann
+
+== row gone, more changes
+by Ann
+delete 5:5
+by Ben
+insert 5:5
+set A4 44
+set A5 55
+? list
+? reject who=Ann
+? reject who=Ben
+
+== row gone, next gone
+by Ann
+delete 5:5
+by Ben
+delete 5:5
+? list
+? reject who=Ann
+
+== row gone, gone around
+by Ann
+delete 5:5
+by Ben
+delete 4:5
+? list
+? reject who=Ann
+# Excel gives the references the row that was taken out first though theirs is another one; the engine gives them their own.
+! cell Data!C2\t=A4*2
+! cell More!A1\t=Data!A4+1
+
+== row gone, moved across
+by Ann
+delete 5:5
+by Ben
+move A4:A6 F4
+? reject who=Ann
+
+== formula, row gone
+by Ann
+set C2 =A6*3
+by Ben
+delete 5:5
+? list
+? reject who=Ann
+? reject who=Ben
+
+== sheet, renamed and filled
+by Ann
+add-sheet Third
+set A1 1
+set B1 1
+by Ben
+open
+rename Third Fourth
+sheet Fourth
+set A1 2
+? list
+? reject who=Ann
+? reject who=Ben
+
+== sheet renamed twice
+by Ann
+rename More Others
+by Ben
+rename Others Again
+? list
+? reject who=Ann
+? reject who=Ben
+
+== name, changed twice
+name Total =Data!$A$1:$A$5
+by Ann
+name Total =1
+by Ben
+name Total =2
+? list
+? reject who=Ann
+? reject who=Ben
+
+== name, row gone
+name Total =Data!$A$1:$A$5
+by Ann
+name Total =Data!$A$5:$A$6
+by Ben
+delete 5:5
+? reject who=Ann
+
+== name new, used
+by Ann
+name Fresh =Data!$A$2
+by Ben
+set C4 =Fresh*2
+? reject who=Ann
+
+== name gone, new again
+name Total =Data!$A$1:$A$5
+by Ann
+delete-name Total
+by Ben
+name Total =Data!$A$2
+? list
+? reject who=Ann
+
+== names and what they lost
+name Total =Data!$A$1:$A$5
+name Five =Data!$A$5
+by Ann
+delete 5:5
+? reject
+# Excel does not give names their cells again.
+! cell name Five\t=Data!$A$5
+! cell name Total\t=Data!$A$1:$A$5
+
+== columns, cells in them
+by Ann
+insert B:C
+by Ben
+delete A:A
+set A2 "v"
+? list
+? reject who=Ann
+? reject who=Ben
+# An area lost whole stays lost in Excel, the engine finds it again.
+! cell Data!E3\t=SUM(A4:A6)
+
+== three, chosen
+by Ann
+set A5 50
+set A6 60
+by Ben
+set A5 500
+by Ann
+set A5 5000
+? reject who=Ben
+
+== a rename and names among cells
+by Ann
+rename More Other
+insert 3:3
+move A8 D8
+set A1 100
+set A2 200
+name Fresh =Data!$A$2
+name Later =Other!$A$1
+rename Other Others
+? list
+? reject

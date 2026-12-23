@@ -65,6 +65,9 @@ public abstract class MakeWords
     /// <summary>Does it with Excel, on the application, the workbook and the sheet of its object model.</summary>
     public abstract bool Excel(dynamic app, dynamic book, dynamic sheet, MakeLine line);
 
+    /// <summary>What the engine's workbook of a block is given before it is saved, as Excel does it by itself then.</summary>
+    public virtual void Finish(Workbook book) { }
+
     /// <summary>
     /// What a saved workbook says beyond what <see cref="MakeFacts"/> tells of every one. Only where the scripts of these words
     /// are concerned: the answers kept for the others do not have such lines.

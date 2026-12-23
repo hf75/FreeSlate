@@ -58,6 +58,8 @@ sealed class Dependencies
                         Add(sheet, r, cell.Column, cell.Formula!);
                 }
             }
+            foreach (var table in sheet.DataTables.Values)
+                Add(sheet, table);
         }
         built = used;
     }
@@ -143,6 +145,23 @@ sealed class Dependencies
             }
             if (around is { } area)
                 Read(Of(area.Sheet), area.Range, reader);
+        }
+    }
+
+    /// <summary>Adds what a data table reads: the values and formulas at its head and side, and the cells these values are put into.</summary>
+    public void Add(Worksheet sheet, DataTable table)
+    {
+        var (readers, range) = (Of(sheet), table.Range);
+        var reader = (long)readers.Number << 34 | Grid.Key(range.Row, range.Column);
+        if (range.Row > 0)
+            Read(readers, new RangeRef(range.Row - 1, range.Column, range.Row - 1, range.LastColumn), reader);
+        // With two input cells the formula stands in the corner.
+        if (range.Column > 0)
+            Read(readers, new RangeRef(table.TwoDimensional && range.Row > 0 ? range.Row - 1 : range.Row, range.Column - 1, range.LastRow, range.Column - 1), reader);
+        foreach (var input in (string?[])[table.Input1, table.Input2])
+        {
+            if (input != null && CellRef.TryParse(input, out var at) && at.IsValid)
+                Read(readers, new RangeRef(at.Row, at.Column, at.Row, at.Column), reader);
         }
     }
 

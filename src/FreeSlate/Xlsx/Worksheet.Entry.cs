@@ -75,6 +75,8 @@ public sealed partial class Worksheet
         var culture = Workbook.Culture;
         var format = Style(row, column);
         var kind = EntryKind(format, culture);
+        if (Editing.LotusEntry.Begins(text) && LotusEntry && TakeLotus(row, column, text))
+            return;
         if (text.Length > 1 && text[0] == '=')
         {
             SetFormulaLocal(row, column, text);
@@ -90,12 +92,33 @@ public sealed partial class Worksheet
         var dates = kind is FormatKind.General or FormatKind.Text || format.NumberFormat(culture).IsDateTime;
         var year = (Workbook.Clock?.Invoke() ?? DateTime.Now).Year;
         var value = culture.ReadEntry(text, Workbook.Date1904, year, dates, out var shape);
+        // Where formulas are typed as Lotus 1-2-3 had them, 1/2/2020 and 10:30 are no dates and times but texts, and so is +1,000 (measured).
+        if ((text[0] == '+' || Brought(shape) is FormatKind.Date or FormatKind.Time) && LotusEntry)
+            (value, shape) = (CellValue.From(text), EntryShape.None);
         SetValue(row, column, value);
         if (culture.EntryFormat(shape) is not { } code)
             return;
         var brought = Brought(shape);
         if (kind is FormatKind.General or FormatKind.Text || kind >= FormatKind.Currency && brought >= FormatKind.Currency && brought != kind)
             PutNumberFormat(row, column, code);
+    }
+
+    /// <summary>Takes a formula typed as Lotus 1-2-3 had them (<see cref="LotusEntry"/>); false for a text that is none.</summary>
+    /// <exception cref="FormatException">The text begins with an equals sign and is no formula.</exception>
+    bool TakeLotus(int row, int column, string text)
+    {
+        if (Editing.LotusEntry.Read(this, row, column, text) is not { } formula)
+            return text[0] == '=' ? throw new FormatException($"'{text}' is no formula Excel takes.") : false;
+        try
+        {
+            SetFormulaLocal(row, column, formula);
+        }
+        catch (FormatException) when (text[0] != '=')
+        {
+            return false;
+        }
+        TakeFormat(row, column, formula);
+        return true;
     }
 
     /// <summary>

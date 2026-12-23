@@ -83,6 +83,13 @@ static class GeneralNumber
         return plain;
     }
 
+    /// <summary>A number's size with all its digits and no exponent, as General writes it beside [DBNum1].</summary>
+    public static string All(Digits15 number, char decimalSeparator)
+    {
+        number.Round(Math.Max(0, number.Digits.Length - number.Point), out var whole, out var fraction);
+        return (whole.Length == 0 ? "0" : whole) + (fraction.Length > 0 ? decimalSeparator + fraction : "");
+    }
+
     /// <summary>
     /// The shortest form: the whole part alone, rounded, where it has no more digits than a single digit with its
     /// exponent has characters, and that digit with the exponent else.

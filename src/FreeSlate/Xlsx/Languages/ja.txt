@@ -1,0 +1,14 @@
+# Japanese.
+# From no article: general, styles, #All, #Data, #Headers, #Totals, #This Row.
+general=G/標準|標準|General
+colors=黒|白|赤|緑|青|黄|紫|水
+styles=太字|斜体|太字 斜体
+table=テーブル
+column=列
+automatic=自動
+manual=手動
+#All=#すべて
+#Data=#データ
+#Headers=#見出し
+#Totals=#集計
+#This Row=#この行

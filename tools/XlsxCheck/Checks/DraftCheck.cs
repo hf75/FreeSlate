@@ -70,7 +70,7 @@ public static class DraftCheck
         return faults.IsEmpty ? 0 : 1;
     }
 
-    static string? Fault(Worksheet sheet, int row, int column, string text, Culture culture, ref int pieces)
+    internal static string? Fault(Worksheet sheet, int row, int column, string text, Culture culture, ref int pieces)
     {
         if (FormulaParser.TryParse(text[1..], row, column, Syntax.Typed(culture)) is not { } parsed)
             return null;

@@ -34,6 +34,7 @@ static class TableMaker
         if (Refusals.Protection(sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
         var book = sheet.Workbook;
+        Refusals.Unshared(book);
         if (name != null)
             CheckName(book, name);
         // A table has a row of data at least: a header alone gets an empty one below it.
@@ -129,7 +130,7 @@ static class TableMaker
     /// <summary>The name Excel gives a new table: its word for tables in the workbook's language and a number, its id where that is free.</summary>
     static string FreeName(Workbook book, int id)
     {
-        var word = book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Tabelle" : "Table";
+        var word = book.Culture.Language.Table;
         for (var n = id; ; n++)
         {
             var name = word + n.ToString(CultureInfo.InvariantCulture);
