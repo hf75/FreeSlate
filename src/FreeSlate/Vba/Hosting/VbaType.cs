@@ -160,6 +160,19 @@ public sealed class VbaType : IObjectType
     /// <summary>Other types a program takes its objects for (TypeOf, Set), though they have none of their members from there.</summary>
     internal List<VbaType>? standsFor;
 
+    /// <summary>
+    /// Further descriptions with this name: objects of several classes that are one type to programs, as the Font of cells and that of a title. Variables of the type take them all,
+    /// and what a program calls by this description is called by that of the object at hand (<see cref="Own"/>).
+    /// </summary>
+    internal List<VbaType>? others;
+
+    /// <summary>This description and the others of its name.</summary>
+    internal IEnumerable<VbaType> All => others == null ? [this] : [this, .. others];
+
+    /// <summary>The member of an object that a program means by a member of its type: the same, or that of the description the object has.</summary>
+    internal static VbaTypeMember Own(VbaTypeMember member, VbaObject? target) =>
+        member.DeclaringType.others == null || target?.Type is not { } type || ReferenceEquals(type, member.DeclaringType) ? member : type.Find(member.Name) ?? member;
+
     DataType? IObjectType.DataType { get; set; }
 
     internal bool CanEnumerate

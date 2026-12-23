@@ -93,27 +93,5 @@ sealed partial class ApplicationObject
         t.Get("ReplaceFormat As CellFormat", o => new CellFormatObject(o.Excel, o.Excel.ReplaceFormat, false));
         // Whatever it is set to ends it.
         t.Property("CutCopyMode As XlCutCopyMode", o => o.Excel.Clipping switch { null => 0, { IsCut: true } => 2, _ => 1 }, (o, _) => o.Excel.Clip(null));
-        t.Method("ConvertFormula(Formula, FromReferenceStyle As XlReferenceStyle, [ToReferenceStyle], [ToAbsolute], [RelativeTo])", (o, a) => o.Converted(a));
-    }
-
-    static readonly Choices<ReferenceStyle> Notations = new((ReferenceStyle.A1, 1), (ReferenceStyle.R1C1, -4150));
-
-    /// <summary>A formula with its cells named the other way, or with absolute or relative references. What is no formula, and one of 255 characters and more, gives #VALUE! (measured).</summary>
-    VbaValue Converted(VbaArguments a)
-    {
-        var text = a[0].ToText();
-        var from = Notations.Get(a[1], "FromReferenceStyle", "Application");
-        var to = a.Has(2) ? Notations.Get(a[2], "ToReferenceStyle", "Application") : from;
-        (bool, bool)? absolute = !a.Has(3) ? null : a[3].ToInt32() switch { 1 => (true, true), 2 => (true, false), 3 => (false, true), 4 => (false, false), _ => throw ExcelErrors.MethodFailed("ConvertFormula", "Application") };
-        if ((a.RangeOrNull(4) ?? Excel.ActiveCell) is not { } cells)
-            throw ExcelErrors.MethodFailed("ConvertFormula", "Application");
-        try
-        {
-            return text.Length < 255 ? cells.Sheet.ConvertFormula(text, from, to, cells.Area.First, absolute) : VbaValue.Error(2015);
-        }
-        catch (FormatException)
-        {
-            return VbaValue.Error(2015);
-        }
     }
 }

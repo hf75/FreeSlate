@@ -11,7 +11,6 @@ static partial class ExcelLibrary
         l.Add(ControlFormatObject.Described);
         l.Add(OleFormatObject.Described);
         l.Add(LinkFormatObject.Described);
-        l.Add(ShapeLinkObject.Described);
         l.Add(ShapesObject.Described);
         l.Add(ShapeObject.Described);
         l.Add(ShapeRangeObject.Described);

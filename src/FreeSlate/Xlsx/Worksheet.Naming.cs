@@ -65,7 +65,7 @@ public sealed partial class Worksheet
     string? Label(int row, int column)
     {
         var text = Text(row, column).Trim();
-        if (text.Length == 0 || this[row, column].Kind is ValueKind.Error or ValueKind.Logical)
+        if (text.Length == 0 || this[row, column].Kind != ValueKind.Text)
             return null;
         var name = new StringBuilder(text.Length + 1);
         foreach (var c in text)
@@ -74,8 +74,9 @@ public sealed partial class Worksheet
             name.Insert(0, '_');
         if (name.Length > 255)
             name.Length = 255;
+        // What would be a cell gets its line at the end: "A1_".
         if (!FormulaParser.IsName(name.ToString(), Workbook.Culture))
-            name.Insert(0, '_');
+            name.Append('_');
         return FormulaParser.IsName(name.ToString(), Workbook.Culture) ? name.ToString() : null;
     }
 

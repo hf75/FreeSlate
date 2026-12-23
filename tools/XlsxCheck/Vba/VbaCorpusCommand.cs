@@ -131,7 +131,7 @@ public sealed class VbaCorpusCommand : ICheckCommand
     static Dictionary<string, VbaSupport> Names()
     {
         var names = new Dictionary<string, VbaSupport>(StringComparer.OrdinalIgnoreCase);
-        foreach (var member in new[] { ExcelLibrary.Library, OfficeLibrary.Library, ProjectLibrary.Library }.SelectMany(l => l.Types).SelectMany(t => t.Members))
+        foreach (var member in new[] { ExcelLibrary.Library, OfficeLibrary.Library, ProjectLibrary.Library }.SelectMany(l => l.Types).SelectMany(t => t.All).SelectMany(t => t.Members))
         {
             if (!names.TryGetValue(member.Name, out var known) || member.Support < known)
                 names[member.Name] = member.Support;
