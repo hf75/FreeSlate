@@ -982,7 +982,11 @@ static class TableEditor
             Say(column, TotalsFunction.None, null, null);
     });
 
-    /// <summary>Gives a formula typed into one cell of a column to all of its data, where the others are empty or have the column's own.</summary>
+    /// <summary>
+    /// Gives a formula typed into one cell of a column to all of its data, where the others are empty or have the
+    /// column's own; not one that would name cells beyond the sheet's edge in one of them (measured: =A3*2 typed into
+    /// the seventh row of a table that begins in the first stays that cell's).
+    /// </summary>
     static void FillColumn(Table table, int index, int row)
     {
         var (sheet, at) = (table.Sheet, table.Range.Column + index);
@@ -999,9 +1003,13 @@ static class TableEditor
                 return;
         }
         var formula = new Formula(typed.TrimStart('='), row, at);
+        if (FormulaText.Parts(formula) is { } parts && new Checking.CheckedFormula(parts).References.Exists(r => Leaves(r.Cells.Row1, r.Cells.RowAbsolute1) || Leaves(r.Cells.Row2, r.Cells.RowAbsolute2)))
+            return;
         Calculate(table, index, FormulaText.At(formula, first, at), dynamic);
         Fill(sheet, formula, dynamic, first, last, empty: false);
         Done(sheet);
+
+        bool Leaves(int distance, bool stays) => !stays && (first + distance < 0 || last + distance >= Grid.Rows);
     }
 
     // ---------------------------------------------------------------- the part

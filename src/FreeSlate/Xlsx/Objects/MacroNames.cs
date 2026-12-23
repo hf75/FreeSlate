@@ -36,16 +36,16 @@ static class MacroNames
         if (name.Length == 0 || name.Length > 2 && name[0] == '\'' && name[^1] == '\'')
             return name;
         var mark = name[0] == '\'' ? name.IndexOf("'!", 1, StringComparison.Ordinal) + 1 : name.IndexOf('!');
-        if (mark > 0 && FormulaParser.IsName(name[(mark + 1)..]))
+        if (mark > 0 && FormulaParser.IsName(name[(mark + 1)..], book.Culture))
         {
             var file = name[0] == '\'' ? name[1..(mark - 1)].Replace("''", "'", StringComparison.Ordinal) : name[..mark];
             if (file.Length > 0 && file.AsSpan().IndexOfAny("[]!") < 0)
                 return book.LinkedMacro(file, name[(mark + 1)..]);
         }
-        else if (FormulaParser.IsName(name))
+        else if (FormulaParser.IsName(name, book.Culture))
             // Where the workbook has macros its own are named so.
             return had?.StartsWith("[0]!", StringComparison.Ordinal) == true || string.IsNullOrEmpty(had) && book.HasProject ? "[0]!" + name : name;
-        else if (!control && mark <= 0 && name.Length <= 255 && FormulaParser.TryParse(name, 0, 0) is { } parts && Mentions.Of(parts).Names.TrueForAll(FormulaParser.IsName))
+        else if (!control && mark <= 0 && name.Length <= 255 && FormulaParser.TryParse(name, 0, 0) is { } parts && Mentions.Of(parts).Names.TrueForAll(n => FormulaParser.IsName(n, book.Culture)))
         {
             try
             {

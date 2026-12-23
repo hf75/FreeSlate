@@ -432,6 +432,7 @@ static partial class RangeEditor
     internal static void Overwrite(Worksheet sheet, RangeRef range, CellClear what, bool erase = false, bool notes = true)
     {
         var all = what == CellClear.All;
+        Checking.IgnoredErrors.Renewed(sheet, range);
         if (erase)
             Erase(sheet, range);
         else
@@ -479,6 +480,7 @@ static partial class RangeEditor
     /// <summary>Takes the values and formulas of cells away, with the arrays and data tables they hold; the cells keep their formats.</summary>
     internal static void Contents(Worksheet sheet, RangeRef range)
     {
+        Checking.IgnoredErrors.Renewed(sheet, range);
         var cells = sheet.Cells;
         var dynamic = sheet.Arrays.Where(a => a.Value.Dynamic && range.Contains(Grid.Cell(a.Key))).Select(a => a.Value.Range).ToList();
         for (var r = range.Row; r <= Math.Min(range.LastRow, cells.RowCount - 1); r++)
