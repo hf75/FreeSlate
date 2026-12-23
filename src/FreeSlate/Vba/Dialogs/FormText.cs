@@ -48,6 +48,8 @@ sealed class FormText(FormControl owner)
         (MaxLength, ScrollBars, PasswordSign) = (from.Number("MaxLength"), from.Number("ScrollBars"), from.Text("PasswordChar"));
         (DropButtonStyle, ShowDropButtonWhen) = (from.Number("DropButtonStyle", 1), from.Number("ShowDropButtonWhen", owner.Kind == VbaControlKind.ComboBox ? 2 : 0));
         text = Kept = from.Text("Text");
+        // The caret stands behind a text from the designer too (measured).
+        Anchor = Caret = text.Length;
     }
 
     // ---------------------------------------------------------------- how programs count
@@ -134,7 +136,13 @@ sealed class FormText(FormControl owner)
         if (from == end)
             return;
         Remember(false);
-        Take(text.Remove(from, end - from), from, from);
+        var rest = text.Remove(from, end - from);
+        if (owner.Rows is { } rows)
+        {
+            await rows.WriteAsync(rest, from, from);
+            return;
+        }
+        Take(rest, from, from);
         await owner.RaiseAsync("Change");
     }
 

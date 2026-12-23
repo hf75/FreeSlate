@@ -74,10 +74,17 @@ sealed class MacroWorkbook
         Application.Machine(Book)!.StepLimit = 50_000_000;
         Application.ActiveWorkbook = Book;
         var run = Application.RunAsync(function);
-        if (run.IsCompleted)
-            return run.GetAwaiter().GetResult().ToText();
         // Under load a long run lets others work in between; one that waits for the user never ends.
         var task = run.AsTask();
-        return task.Wait(TimeSpan.FromSeconds(20)) ? task.Result.ToText() : throw new InvalidOperationException("The host answers at once.");
+        if (!task.Wait(TimeSpan.FromSeconds(20)))
+            throw new InvalidOperationException("The host answers at once.");
+        // What a procedure raised that a key or a click had called.
+        if (Surroundings.Hands.Failures is { Count: > 0 } failures)
+        {
+            var first = failures[0];
+            failures.Clear();
+            throw new InvalidOperationException("A dialog: " + first.Message, first);
+        }
+        return task.Result.ToText();
     }
 }

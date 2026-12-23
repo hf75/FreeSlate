@@ -24,8 +24,11 @@ sealed partial class Dialog
     /// meanwhile.
     /// </summary>
     /// <param name="target">The control that gets it, or a frame whose control does.</param>
-    /// <param name="byKey">Whether a key leads there: then the text of a box is selected as a whole (measured; not by SetFocus and when the dialog is shown).</param>
-    internal async ValueTask<bool> FocusAsync(FormControl target, bool byKey = false)
+    /// <param name="byKey">
+    /// Whether the Tab key or a letter leads there: then the text of a box is selected as a whole (measured; not by the arrow keys, SetFocus and when the dialog is shown).
+    /// </param>
+    /// <param name="byProgram">Whether a program does it: what it wrote into the control before counts as updated with the next events (measured), else it is not told.</param>
+    internal async ValueTask<bool> FocusAsync(FormControl target, bool byKey = false, bool byProgram = false)
     {
         while (target is { Kind: VbaControlKind.Frame } && (target.Active is { IsReachable: true } active ? active : FirstIn(target)) is { } inner)
             target = inner;
@@ -71,12 +74,21 @@ sealed partial class Dialog
         // A box may keep what was selected in it before (EnterFieldBehavior).
         if (byKey && target.Edit is { } edit && target.EnterFieldBehavior == 0)
             edit.Select(0, edit.Text.Length);
+        if (target.IsChanged && wasShown)
+        {
+            if (byProgram)
+                all.Post(() => IsVisible && Focus == target ? Ignored(target.UpdateAsync()) : default);
+            else
+                target.IsChanged = false;
+        }
         // In a list where several rows can be chosen one has the dotted line from then on (measured: ListIndex is 0).
         if (target.Rows is { MultiSelect: not 0, Index: < 0, Items.Count: > 0 } rows)
             rows.MoveTo(0);
         await RevealAsync(target);
         return true;
     }
+
+    static async ValueTask Ignored(ValueTask<bool> task) => await task;
 
     /// <summary>What holds the control is scrolled as far as it takes to see it whole (measured).</summary>
     static async ValueTask RevealAsync(FormControl control)
@@ -98,13 +110,24 @@ sealed partial class Dialog
     {
         if (!control.TakesFocus || !control.IsReachable)
             throw FormErrors.Raise(FormErrors.CannotFocus);
-        await FocusAsync(control);
+        await FocusAsync(control, byProgram: true);
     }
 
     async ValueTask EnterFirstAsync()
     {
         if (FirstIn(Root) is { } first)
             await FocusAsync(first);
+    }
+
+    /// <summary>A program turns to another page before the dialog is shown: where nothing else is active yet, the first control of the page is from then on (measured).</summary>
+    internal async ValueTask EnterPageAsync(FormControl strip)
+    {
+        for (var c = strip; c.Holder is { } holder; c = holder)
+        {
+            if (holder.Active is { } active && active != c && c.Kind != VbaControlKind.Page)
+                return;
+        }
+        await FocusAsync(strip.Tabs!.FrontPage is { } page && FirstIn(page) is { } first ? first : strip);
     }
 
     static FormControl? FirstIn(FormControl holder) => Stops(holder).FirstOrDefault();
@@ -127,7 +150,8 @@ sealed partial class Dialog
                     yield return inner;
                 continue;
             }
-            if (control.TabStop && control.Tabs?.Style != 2)
+            // A multipage without tabs too (measured: it has the keys when the dialog is shown, and no control of its page is active).
+            if (control.TabStop)
                 yield return control;
             if (control.Tabs?.FrontPage is not { IsVisible: true, IsEnabled: true } page)
                 continue;

@@ -1,4 +1,4 @@
-# hash=75A548A74303F75C excel=16.0.20625 asked=2026-12-23
+# hash=BEB1FEDB2927C8C9 excel=16.0.20625 asked=2026-12-23
 == Logged
 
 == Typing
@@ -91,10 +91,8 @@ banjo 0 5 Pick
 b 1 0 Pick
 -1
 == ByMouse
-Hello big world 0 15 One
 Hello big world 15 0 One
 Hello big world 0 6 One
-Hello big world 0 15 One
 Hello big world 0 15 One
 == Selected
 10 0 

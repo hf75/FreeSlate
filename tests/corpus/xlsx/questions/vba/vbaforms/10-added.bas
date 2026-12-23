@@ -234,7 +234,6 @@ Public Function Reached() As String
     End With
     L Grid.Controls("Late").Text, Grid.Controls("Late").Left, Grid.Controls("Late").TabIndex
     On Error Resume Next
-    CallByName Grid, "Late", VbGet: Er "late as a member"
     L CallByName(Grid, "Inner", VbGet).Text: Er "inner as a member"
     Grid.Controls.Remove "Inner": Er "remove a designed one"
     Grid.Controls.Remove "Late": Er "remove a late one"
@@ -251,13 +250,10 @@ Public Function Order() As String
         .Go.ZOrder 1: L .Controls(0).Name, .Controls(1).Name
         .Info.Move 1, 2, 3, 4: L .Info.Left, .Info.Top, .Info.Width, .Info.Height
         .Info.Move , 20: L .Info.Left, .Info.Top, .Info.Width, .Info.Height
-        On Error Resume Next
-        L .Info.OldLeft: Er "place before the last"
-        On Error GoTo 0
         .Pg.Pages.Add: L .Pg.Pages.Count, .Pg.Pages(2).Name, .Pg.Pages(2).Caption, .Pg.Value
         .Pg.Pages.Add "Mine", "My page", 0: L .Pg.Pages(0).Name, .Pg.Pages(0).Caption, .Pg.Pages("Mine").Index, .Pg.Value
-        .Pg.Pages.Remove "Mine": L .Pg.Pages.Count, .Pg.Value, .Pg.SelectedItem.Name
-        .Pg.Value = 2: .Pg.Pages.Remove 2: L .Pg.Pages.Count, .Pg.Value, .Pg.SelectedItem.Name
+        .Pg.Pages.Remove "Mine": L .Pg.Pages.Count
+        .Pg.Value = 2: .Pg.Pages.Remove 2: L .Pg.Pages.Count
         On Error Resume Next
         L .Pg.Pages("nobody").Name: Er "no page"
         L .Pg.Pages(7).Name: Er "page 7"

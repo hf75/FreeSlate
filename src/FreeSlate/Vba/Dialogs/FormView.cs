@@ -40,7 +40,7 @@ sealed class FormView(FormControl owner)
         if (actionX is < 0 or > 6 || actionY is < 0 or > 6)
             throw VbaErrors.Invalid();
         var (width, height) = Inside;
-        return ScrollAsync(Gone(actionX, ScrollLeft, width, ScrollWidth), Gone(actionY, ScrollTop, height, ScrollHeight), actionX, actionY);
+        return ScrollAsync(Gone(actionX, ScrollLeft, width, ScrollWidth), Gone(actionY, ScrollTop, height, ScrollHeight), actionX, actionY, true);
     }
 
     /// <summary>Where a step leads: a line is 4 points (measured), a page the size of what is seen.</summary>
@@ -65,16 +65,21 @@ sealed class FormView(FormControl owner)
     /// Scrolls to a place, as far as there is something to scroll: the Scroll event tells what was asked for and lets the program change how far it goes
     /// (measured: a program that sets ScrollTop raises it with action 8, that of a property).
     /// </summary>
-    internal async ValueTask ScrollAsync(int left, int top, int actionX, int actionY)
+    /// <param name="isAsked">Whether it is the method Scroll: that tells both directions as they were asked for, though one leads nowhere (measured).</param>
+    internal async ValueTask ScrollAsync(int left, int top, int actionX, int actionY, bool isAsked = false)
     {
         var (width, height) = Inside;
+        var (askedX, askedY) = (FormControl.Points(left - ScrollLeft), FormControl.Points(top - ScrollTop));
         left = Math.Clamp(left, 0, Math.Max(0, ScrollWidth - width));
         top = Math.Clamp(top, 0, Math.Max(0, ScrollHeight - height));
         var (dx, dy) = (FormControl.Points(left - ScrollLeft), FormControl.Points(top - ScrollTop));
         if (dx == 0 && dy == 0)
             return;
         var (goesX, goesY) = (new ReturnValue(ReturnValue.OfSingle, FormControl.Single(dx)), new ReturnValue(ReturnValue.OfSingle, FormControl.Single(dy)));
-        await owner.RaiseAsync("Scroll", dx == 0 ? 0 : actionX, dy == 0 ? 0 : actionY, FormControl.Single(dx), FormControl.Single(dy), goesX, goesY);
+        if (isAsked)
+            await owner.RaiseAsync("Scroll", actionX, actionY, FormControl.Single(askedX), FormControl.Single(askedY), goesX, goesY);
+        else
+            await owner.RaiseAsync("Scroll", dx == 0 ? 0 : actionX, dy == 0 ? 0 : actionY, FormControl.Single(dx), FormControl.Single(dy), goesX, goesY);
         ScrollLeft += FormControl.Measure(goesX.Value.Number);
         ScrollTop += FormControl.Measure(goesY.Value.Number);
         owner.Show();

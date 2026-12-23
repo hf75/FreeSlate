@@ -76,6 +76,8 @@ static partial class FormsLibrary
         Framed(t);
         Held(t);
         t.Inherits(Control);
+        // Measured, as with the other calls of StandsFor: a frame and a multipage are taken for a UserForm, an option button and a toggle button for a CheckBox, a page for a Control.
+        t.StandsFor(UserForm);
     });
 
     static readonly VbaType Page = VbaType.Of<FormControl>("Page", t =>
@@ -90,6 +92,7 @@ static partial class FormsLibrary
         t.Property("TransitionEffect As fmTransitionEffect", o => o.View!.TransitionEffect, (o, v) => o.View!.TransitionEffect = FormControl.UpTo(v, 12));
         t.Property("TransitionPeriod As Long", o => o.View!.TransitionPeriod, (o, v) => o.View!.TransitionPeriod = FormControl.UpTo(v, 10000));
         t.Get("Parent As Object", o => o.ParentObject);
+        t.StandsFor(Control);
     });
 
     static readonly VbaType UserForm = VbaType.Of<FormControl>("UserForm", t =>
@@ -195,11 +198,11 @@ sealed class ControlsObject(FormControl? holder) : VbaObject
         return control;
     }
 
-    /// <summary>Takes a control out: only one that was put in while the program runs (error -2147467259... for a designed one, as MSForms refuses it).</summary>
+    /// <summary>Takes a control out: only one that was put in while the program runs (measured: error 444 for a designed one).</summary>
     async ValueTask RemoveAsync(FormControl control)
     {
         if (control.IsDesigned)
-            throw FormErrors.Raise(FormErrors.BoundTo);
+            throw VbaErrors.Raise(444);
         if (control.Dialog is { } dialog)
             await dialog.RemoveAsync(control);
     }
@@ -211,7 +214,8 @@ sealed class PagesObject(FormControl owner) : VbaObject
     internal static readonly VbaType Described = VbaType.Of<PagesObject>("Pages", t =>
     {
         t.Get("Count As Long", o => o.Strip.Items.Count);
-        t.Get("Item(varg) As Page", (o, a) => o.Strip.At(a[0], a.Region).Page);
+        // Measured: a page there is not raises 5, not the error of a control or a tab there is not.
+        t.Get("Item(varg) As Page", (o, a) => (o.Strip.Has(a[0], a.Region) ?? throw VbaErrors.Invalid()).Page);
         t.Method("Add([bstrName], [bstrCaption], [lIndex]) As Page", (o, a) => o.Strip.Add(a).Page);
         t.Method("Remove(varg)", (o, a) => o.Strip.RemoveAsync(o.Strip.At(a[0], a.Region)));
         t.Method("Clear()", async (o, _) =>

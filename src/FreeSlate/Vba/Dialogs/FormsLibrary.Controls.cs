@@ -215,6 +215,9 @@ static partial class FormsLibrary
         Touched(t);
         Typed(t);
         t.Inherits(Control);
+        // Measured: "TypeOf c Is MSForms.CheckBox" is true for option buttons and toggle buttons too.
+        if (style != 4)
+            t.StandsFor(CheckBox);
 
         static void Of(VbaTypeBuilder<FormControl> t, string signature, Func<FormControl, VbaValue> get, Action<FormControl, VbaValue> let) => Shown(t, signature,
             o => o.Kind == VbaControlKind.ToggleButton ? throw FormErrors.Raise(FormErrors.NotReadable) : get(o), (o, v) =>
@@ -275,10 +278,10 @@ static partial class FormsLibrary
         t.Get("Tabs As Tabs", o => new TabsObject(o));
         t.Get("SelectedItem As Tab", o => o.Tabs!.Front);
         Pointed(t);
-        t.Get("ClientLeft As Single", o => FormControl.Single(FormSizes.PointsOf(FormSizes.ClientOf(o).X)));
-        t.Get("ClientTop As Single", o => FormControl.Single(FormSizes.PointsOf(FormSizes.ClientOf(o).Y)));
-        t.Get("ClientWidth As Single", o => FormControl.Single(FormSizes.PointsOf(FormSizes.ClientOf(o).Width)));
-        t.Get("ClientHeight As Single", o => FormControl.Single(FormSizes.PointsOf(FormSizes.ClientOf(o).Height)));
+        t.Get("ClientLeft As Single", o => FormControl.Single(FormControl.Points(FormSizes.ClientMeasure(o).X)));
+        t.Get("ClientTop As Single", o => FormControl.Single(FormControl.Points(FormSizes.ClientMeasure(o).Y)));
+        t.Get("ClientWidth As Single", o => FormControl.Single(FormControl.Points(FormSizes.ClientMeasure(o).Width)));
+        t.Get("ClientHeight As Single", o => FormControl.Single(FormControl.Points(FormSizes.ClientMeasure(o).Height)));
         t.Default("Tabs");
         Indexed(t);
         t.Inherits(Control);
@@ -299,6 +302,7 @@ static partial class FormsLibrary
         // "MultiPage1.Page2": its pages are found by their names.
         t.Extensible();
         t.Inherits(Control);
+        t.StandsFor(UserForm);
     });
 
     // ---------------------------------------------------------------- groups of members
@@ -414,7 +418,7 @@ static partial class FormsLibrary
         Shown(t, "HideSelection As Boolean", o => o.Edit!.HidesSelection, (o, v) => o.Edit!.HidesSelection = v);
         t.Property("IMEMode As fmIMEMode", o => o.ImeMode, (o, v) => o.ImeMode = FormControl.UpTo(v, 12));
         t.Property("MaxLength As Long", o => o.Edit!.MaxLength, (o, v) => o.Edit!.MaxLength = FormControl.UpTo(v, int.MaxValue));
-        Shown(t, "SelectionMargin As Boolean", o => o.Edit!.HasSelectionMargin, (o, v) => o.Edit!.HasSelectionMargin = v);
+        Fit(t, "SelectionMargin As Boolean", o => o.Edit!.HasSelectionMargin, (o, v) => o.Edit!.HasSelectionMargin = v);
         t.Get("LineCount As Long", o => WithFocus(o).Lines.Count);
         t.Property("CurX As Long", o => FormSizes.MeasureOf(WithFocus(o).XOf(o.Edit!.Caret)), (o, v) => WithFocus(o).GoToX(v));
         t.Property("CurY As Long", o => FormSizes.MeasureOf(WithFocus(o).LineOf(o.Edit!.Caret) * FormFont.Of(o).Height), (_, _) => { });
@@ -449,9 +453,9 @@ static partial class FormsLibrary
         Shown(t, "ColumnWidths As String", o => o.Rows!.ToldWidths, (o, v) => o.Rows!.Widths = FormRows.Parse(v, o.Region));
         t.Get("ListCount As Long", o => o.Rows!.Items.Count);
         Later(t, "ListIndex As Variant", o => o.Rows!.Index, (o, v) => o.Rows!.SetIndexAsync(Number(o, v, -1)));
-        Shown(t, "ListStyle As fmListStyle", o => o.Rows!.ListStyle, (o, v) => o.Rows!.ListStyle = FormControl.UpTo(v, 1));
+        Fit(t, "ListStyle As fmListStyle", o => o.Rows!.ListStyle, (o, v) => o.Rows!.ListStyle = FormControl.UpTo(v, 1));
         Shown(t, "ListWidth As Variant", o => o.Rows!.ToldListWidth, (o, v) => o.Rows!.SetListWidth(v));
-        t.Property("MatchEntry As fmMatchEntry", o => o.Rows!.MatchEntry, (o, v) => o.Rows!.MatchEntry = FormControl.UpTo(v, 2));
+        Later(t, "MatchEntry As fmMatchEntry", o => o.Rows!.MatchEntry, (o, v) => o.Rows!.SetMatchEntryAsync(FormControl.UpTo(v, 2)));
         Shown(t, "TopIndex As Variant", o => o.Rows!.Items.Count == 0 ? -1 : o.Rows.Top, (o, v) => o.Rows!.SetTop(Number(o, v, -1)));
         t.Get("List([pvargIndex], [pvargColumn])", (o, a) => a.Has(0) ? o.Rows!.Get(a.Region.ToLong(a[0]), a.Has(1) ? a.Region.ToLong(a[1]) : 0) : o.Rows!.All(false));
         t.Let("List([pvargIndex], [pvargColumn])", async (o, a, v) =>

@@ -135,7 +135,8 @@ End Sub
 
 Private Sub Add_Click()
     Dim r As Long
-    r = Sheet1.Cells(Sheet1.Rows.Count, 1).End(xlUp).Row + 1
+    r = 1
+    Do Until Sheet1.Cells(r, 4).Value = "": r = r + 1: Loop
     Sheet1.Cells(r, 1).Value = Item.Text
     Sheet1.Cells(r, 2).Value = Val(Amount.Text)
     Sheet1.Cells(r, 3).Value = Unit.Value
@@ -317,15 +318,16 @@ Public Function Enters() As String
     Sheet1.Cells.Clear
     Entry.Show vbModeless
     DoEvents
+    Hands.Keys "Tab +Tab"
     Hands.Types "sugar": Hands.Keys "Tab": Fields
     Hands.Types "a1.5.2": Fields
     Hands.Keys "Tab Down Tab Space": Fields
     Hands.Keys "%a": Fields
     Hands.Types "milk": Hands.Keys "Tab": Hands.Types "0": Hands.Keys "Tab": Fields
     Hands.Keys "Back": Hands.Types "3": Hands.Keys "Tab": Fields
-    Hands.Keys "Down Down": Fields
+    Hands.Keys "Down Tab": Fields
     Hands.Keys "Tab Tab Space": Fields
-    Hands.Keys "Esc"
+    Unload Entry
     L UserForms.Count
     For r = 1 To 3
         s = ""
@@ -380,8 +382,10 @@ Public Function Steps_() As String
     Away
     f.Show vbModeless
     DoEvents
-    L f.Previous.Enabled, f.Following.Caption, f.Pages1.Value
-    Hands.Keys "Down": L f.Small.Value, f.Large.Value
+    L f.Previous.Enabled, f.Following.Caption, f.Pages1.Value, f.ActiveControl.Name, f.Pages1.SelectedItem.ActiveControl Is Nothing
+    Hands.Keys "Down": L f.Small.Value, f.Large.Value, f.ActiveControl.Name, f.Pages1.SelectedItem.ActiveControl Is Nothing
+    f.Small.SetFocus: Hands.Keys "Down": L f.Small.Value, f.Large.Value, f.ActiveControl.Name
+    f.Small.Value = True
     Hands.Keys "Enter": L f.Previous.Enabled, f.Following.Caption, f.Pages1.Value, f.Count.Text
     f.Spin.Value = 4: L f.Count.Text
     f.Count.Text = "9": L f.Spin.Value

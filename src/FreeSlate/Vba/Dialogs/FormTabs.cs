@@ -29,7 +29,8 @@ sealed class FormTab(FormTabs strip) : VbaObject
         {
             if (value != null)
             {
-                (value.Name, value.Caption, value.Tip, value.Tag, value.Accelerator) = (Name, Caption, Tip, Tag, Accelerator);
+                // A page from the designer has a name of its own beside that of its tab, which nobody sees.
+                (value.Name, value.Caption, value.Tip, value.Tag, value.Accelerator) = (value.Name.Length > 0 ? value.Name : Name, Caption, Tip, Tag, Accelerator);
                 (value.IsVisible, value.IsEnabled) = (IsShown, IsUsable);
             }
             page = value;
@@ -136,6 +137,8 @@ sealed class FormTabs(FormControl owner)
             return;
         Front = tab;
         Owner.Show();
+        if (tab?.Page != null && Owner.Dialog is { IsVisible: false } dialog)
+            await dialog.EnterPageAsync(Owner);
         await Owner.RaiseAsync("Change");
         if (Front?.Page is { } page && Owner.Dialog is { IsVisible: true })
             await page.RaiseAsync("Layout");
@@ -179,13 +182,15 @@ sealed class FormTabs(FormControl owner)
     }
 
     /// <summary>A tab by its name or its number.</summary>
-    internal FormTab At(VbaValue key, VbaRegion region)
+    internal FormTab At(VbaValue key, VbaRegion region) => Has(key, region) ?? throw FormErrors.Raise(FormErrors.BadArgument);
+
+    internal FormTab? Has(VbaValue key, VbaRegion region)
     {
         if (key.AsObject is { } given)
             key = given is FormControl { Tab: { } own } ? own.Name : given.GetDefault();
         if (key.kind == VbaKind.String)
-            return Items.Find(t => t.Name.Equals(key.Characters, StringComparison.OrdinalIgnoreCase)) ?? throw FormErrors.Raise(FormErrors.BadArgument);
-        return region.ToLong(key) is var i && i >= 0 && i < Items.Count ? Items[i] : throw FormErrors.Raise(FormErrors.BadArgument);
+            return Items.Find(t => t.Name.Equals(key.Characters, StringComparison.OrdinalIgnoreCase));
+        return region.ToLong(key) is var i && i >= 0 && i < Items.Count ? Items[i] : null;
     }
 
     /// <summary>The size of all tabs: less than 4 points means each its own, below nothing and beyond 32767 is refused (measured: 3 reads 0, -5 and 100000 raise 380).</summary>

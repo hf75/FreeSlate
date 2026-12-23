@@ -307,9 +307,6 @@ sealed partial class Dialog
             case FormPart.Thumb or FormPart.ThumbAcross when control.Bar is { } bar && bar.Value != startValue:
                 await control.RaiseAsync("Change");
                 break;
-            case FormPart.None when control.Tabs != null && !wasDoubled:
-                await RaiseClickAsync(control, "Click", -1);
-                break;
         }
     }
 

@@ -119,8 +119,8 @@ sealed class DialogHands
         if (Front is not { } window)
             return;
         Do(window.KeyAsync(key, modifiers));
-        // What Windows makes a letter of: the space bar and single letters without Ctrl and Alt.
-        if ((modifiers & (FormModifiers.Control | FormModifiers.Alt)) == 0 && (word.Length == 1 || key == 32))
+        // What Windows makes a letter of: the space bar, with Ctrl too, and single letters without Ctrl and Alt.
+        if ((modifiers & FormModifiers.Alt) == 0 && (key == 32 || word.Length == 1 && (modifiers & FormModifiers.Control) == 0))
             Do(window.TextAsync(key == 32 ? " " : word));
         Do((Front ?? window).KeyUpAsync(key, modifiers));
     }

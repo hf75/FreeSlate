@@ -1,4 +1,4 @@
-# hash=4040035A077D0DBD excel=16.0.20625 asked=2026-12-23
+# hash=2B48DCAD5FF87CBC excel=16.0.20625 asked=2026-12-23
 == Logged
 
 == Clicks
@@ -271,14 +271,8 @@ B1 Exit no
 T1 Enter
 T1 MouseDown 1 2
 T1 MouseUp 1 2
-T1 Exit no 
-T2 Enter
-> right on text
-T2 MouseDown 2 0
-T2 MouseDown 2 0
-T2 MouseUp 2 0
 > let go outside
-T2 Exit no 
+T1 Exit no 
 B1 Enter
 B1 MouseDown 1 0
 B1 MouseUp 1 0

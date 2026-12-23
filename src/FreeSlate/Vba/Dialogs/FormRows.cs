@@ -266,6 +266,9 @@ sealed class FormRows(FormControl owner)
     {
         if (MultiSelect != 0 && Index < 0 && Items.Count > 0)
             Index = 0;
+        // Its height becomes that of whole rows when it gets some (measured).
+        if (!IsCombo && IsIntegral && !owner.IsFitted)
+            owner.Fitted();
     }
 
     /// <summary>The rows the cells of RowSource have now; nothing is chosen any more where they changed.</summary>
@@ -612,10 +615,20 @@ sealed class FormRows(FormControl owner)
     internal async ValueTask WriteAsync(string text, int anchor, int caret)
     {
         var isOther = text != owner.Edit!.Text;
-        Index = text.Length == 0 ? -1 : Find(text, true);
+        // Without a search for rows the text is that of a row only where it is the same letter by letter (measured: "banana" is not "Banana" then).
+        Index = text.Length == 0 ? -1 : Find(text, true) is var row && row >= 0 && MatchEntry == 2 && TextOfRow(row) != text ? -1 : row;
         owner.Edit.Take(text, anchor, caret);
         if (isOther)
             await owner.RaiseAsync("Change");
+    }
+
+    /// <summary>Another way to look for rows: a combo box with a chosen one raises Change (measured).</summary>
+    internal ValueTask SetMatchEntryAsync(int value)
+    {
+        if (value == MatchEntry)
+            return default;
+        MatchEntry = value;
+        return IsCombo && Index >= 0 ? owner.RaiseAsync("Change") : default;
     }
 
     /// <summary>Whether the text of a combo box is one of its rows'.</summary>

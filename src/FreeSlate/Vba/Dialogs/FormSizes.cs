@@ -133,14 +133,16 @@ static class FormSizes
     /// <summary>The same in hundredths of a millimeter, as InsideWidth and InsideHeight tell it: half pixels of a frame's caption count.</summary>
     internal static (int Width, int Height) InsideMeasure(FormControl holder)
     {
-        if (holder.Kind == VbaControlKind.Page)
-        {
-            var inside = Inside(holder);
-            return (MeasureOf(inside.Width), MeasureOf(inside.Height));
-        }
         var (across, down) = BarsOf(holder);
+        var bars = (Down: down ? MeasureOf(Bar) : 0, Across: across ? MeasureOf(Bar) : 0);
+        if (holder is { Kind: VbaControlKind.Page, Holder: { } owner })
+        {
+            var client = ClientMeasure(owner);
+            return (Math.Max(0, client.Width - bars.Down), Math.Max(0, client.Height - bars.Across));
+        }
+        // Each side of the border is rounded for itself (measured: a line all around takes 52 hundredths of a millimeter, not 53).
         var border = BorderOf(holder);
-        return (Math.Max(0, holder.Width - MeasureOf(2 * border + (down ? Bar : 0))), Math.Max(0, holder.Height - MeasureOf(TopOf(holder) + border + (across ? Bar : 0))));
+        return (Math.Max(0, holder.Width - 2 * MeasureOf(border) - bars.Down), Math.Max(0, holder.Height - 2 * MeasureOf(border) - MeasureOf(TopOf(holder) - border) - bars.Across));
     }
 
     /// <summary>The scroll bars a holder shows: those it has, always where KeepScrollBarsVisible says so, else as long as there is something to scroll.</summary>
@@ -319,6 +321,21 @@ static class FormSizes
         };
     }
 
+    /// <summary>The same in hundredths of a millimeter, as programs are told it: the control's own size less the border on both sides and the tabs.</summary>
+    internal static (int X, int Y, int Width, int Height) ClientMeasure(FormControl control)
+    {
+        var edge = MeasureOf(2);
+        var head = control.Tabs!.Style == 2 ? edge : MeasureOf(FormTabsLayout.HeadOf(control)) + edge;
+        var (across, down) = (Math.Max(0, control.Width - edge), Math.Max(0, control.Height - edge));
+        return control.Tabs.Orientation switch
+        {
+            1 => (edge, edge, Math.Max(0, across - edge), Math.Max(0, down - head)),
+            2 => (head, edge, Math.Max(0, across - head), Math.Max(0, down - edge)),
+            3 => (edge, edge, Math.Max(0, across - head), Math.Max(0, down - edge)),
+            _ => (edge, head, Math.Max(0, across - edge), Math.Max(0, down - head)),
+        };
+    }
+
     // ---------------------------------------------------------------- sizes that follow
 
     /// <summary>
@@ -331,16 +348,16 @@ static class FormSizes
         if (control.AutoSize && !(control.Rows != null && control.Edit == null))
         {
             var (width, height) = Wanted(control);
-            (control.Width, control.Height) = (MeasureOf(width), MeasureOf(height));
-            // Where lines are broken, the width a program gave stays the room they are broken in (measured: a button of 72 points with a larger font breaks as in 72).
-            (control.OwnWidth, control.OwnHeight) = (control.WordWrap && control.Edit is not { IsMultiLine: false } ? control.OwnWidth : control.Width, control.Height);
+            // The next lines are broken in the width this gives, not in one a program set meanwhile (measured: a label that has shrunk to a short word breaks a long text into its letters).
+            (control.OwnWidth, control.OwnHeight) = (MeasureOf(width), MeasureOf(height));
+            (control.Width, control.Height) = (control.OwnWidth, control.OwnHeight);
         }
         else if (control.Rows is { IsIntegral: true } && control.Edit == null)
         {
             var (border, row) = (BorderOf(control), Math.Max(1, RowOf(control)));
             var rows = Math.Max(1, (PixelsOf(control.OwnHeight) - 2 * border) / row);
             // The border counts for a little more than its pixels: measured, 6 rows of 13 pixels in a line are told as 60.15 points, 7 in a sunken edge as 71.45.
-            control.OwnHeight = MeasureOf(rows * row) + (border == 0 ? 0 : border == 1 ? 58 : 112);
+            control.OwnHeight = MeasureOf(rows * row) + (border == 0 ? 0 : border == 1 ? 58 : 113);
             (control.Width, control.Height, control.IsFitted) = (control.OwnWidth, control.OwnHeight, true);
             if (ListBarsOf(control).Across)
                 control.Height += MeasureOf(Bar);
@@ -369,7 +386,7 @@ static class FormSizes
         }
         var (extraX, extraY, taken) = control.Kind switch
         {
-            VbaControlKind.CommandButton or VbaControlKind.ToggleButton => (17, 16, 17),
+            VbaControlKind.CommandButton or VbaControlKind.ToggleButton => (17, 16, 12),
             VbaControlKind.CheckBox or VbaControlKind.OptionButton => (27, 10, 18),
             _ => (2 * border + 1, 2 * border, 2 * border),
         };

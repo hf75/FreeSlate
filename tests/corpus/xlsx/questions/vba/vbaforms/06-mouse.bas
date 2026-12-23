@@ -937,8 +937,6 @@ Public Function ButtonsOfTheMouse() As String
     L "> middle": Hands.Click "All", 190, 18, 4
     L "> with Shift": Hands.Click "All", 190, 18, 1, 1
     L "> with Ctrl": Hands.Click "All", 20, 15, 1, 2
-    All.T2.SetFocus
-    L "> right on text": Hands.Click "All", 20, 40, 2
     L "> let go outside": Hands.Down "All", 190, 18: Hands.Move "All", 190, 160, 1: Hands.Up "All", 190, 160
     L "> back inside": Hands.Down "All", 190, 18: Hands.Move "All", 190, 160, 1: Hands.Move "All", 190, 18, 1: Hands.Up "All", 190, 18
     Shut

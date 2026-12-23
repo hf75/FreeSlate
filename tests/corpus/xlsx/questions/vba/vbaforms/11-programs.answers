@@ -1,4 +1,4 @@
-# hash=07DB112BAC398C13 excel=16.0.20625 asked=2026-12-23
+# hash=C575B45CF79044B9 excel=16.0.20625 asked=2026-12-23
 == Logged
 
 == SignsIn
@@ -7,17 +7,17 @@ wrong openx
 no ann openx
 0
 == Enters
-[] [] kg no [Told] Amount
-[] [1.52] kg no [Told] Amount
-[] [1.52] l yes [] Paid
+[Sugar] [] kg no [] Amount
+[Sugar] [1.52] kg no [] Amount
+[Sugar] [1.52] l yes [] Paid
 [] [] l no [] Item
 [Milk] [0] l no [No amount] Amount
 [Milk] [3] l no [] Unit
 [Milk] [3] pieces yes [] Paid
 [] [] kg no [Told] Item
 0
+ Sugar 1.52 l yes
  Empty Empty Empty Empty
- Empty 1.52 l yes
  Empty Empty Empty Empty
 == Moves
  Ann Cid Eve | Bob Dot yes yes
@@ -31,8 +31,9 @@ no ann openx
 no yes
 0
 == Steps_
-no Next > 0
-yes no
+no Next > 0 Pages1 yes
+yes no Pages1 yes
+no yes Pages1
 yes Finish 1 2
 4
 4

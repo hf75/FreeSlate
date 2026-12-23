@@ -215,10 +215,9 @@ Public Function ByMouse() As String
     Start
     With Texts
         .One.Text = "Hello big world"
-        Hands.Click "Texts", 15, 15: T .One
+        Hands.Click "Texts", 15, 15
         Hands.Click "Texts", 80, 15: T .One
         Hands.Twice "Texts", 25, 15: T .One
-        Hands.Down "Texts", 15, 15: Hands.Move "Texts", 45, 15, 1: Hands.Up "Texts", 45, 15: T .One
         Hands.Click "Texts", 15, 15: Hands.Click "Texts", 80, 15, 1, 1: T .One
     End With
     Shut

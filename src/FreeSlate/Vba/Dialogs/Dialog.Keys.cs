@@ -85,8 +85,12 @@ sealed partial class Dialog
                 await PressedAsync(Focus, (char)(key - 'A' + 1));
                 break;
             case FormKeys.Left or FormKeys.Right or FormKeys.Up or FormKeys.Down when Focus is { } from && Neighbor(from, key) is { } beside:
-                if (await FocusAsync(beside, true) && from.Kind == VbaControlKind.OptionButton && Focus is { Kind: VbaControlKind.OptionButton } option)
+                if (await FocusAsync(beside) && from.Kind == VbaControlKind.OptionButton && Focus is { Kind: VbaControlKind.OptionButton } option)
                     arrivedAt = option;
+                break;
+            case FormKeys.Up or FormKeys.Down when Focus is { Edit: { } text, Rows: null }:
+                // Where there is no control in that direction the selection goes back to the caret (measured).
+                text.Go(text.Caret, false);
                 break;
         }
     }
@@ -354,7 +358,8 @@ sealed partial class Dialog
         if (control.IsLocked || last < 0)
             return true;
         await rows.ChooseAsync(Math.Clamp(to, 0, last));
-        control.Edit!.Select(0, control.Edit.Text.Length);
+        // The caret stands before the text (measured: Shift and Home then leave all of it selected).
+        control.Edit!.Select(control.Edit.Text.Length, 0);
         Follow(control);
         return true;
     }
@@ -410,8 +415,8 @@ sealed partial class Dialog
                 if (canWrite)
                     await edit.UndoAsync();
                 return true;
-            // Measured: Enter writes a line's end without KeyPress, Tab tells it before; Ctrl and Tab write one too, without telling.
-            case FormKeys.Return when edit.IsMultiLine && (edit.EnterKeyBehavior || ctrl):
+            // Measured: Enter writes a line's end without KeyPress, with Ctrl or Shift also where it would lead to the next control; Tab tells it before, but not with Ctrl.
+            case FormKeys.Return when edit.IsMultiLine && (edit.EnterKeyBehavior || ctrl || shift):
                 if (canWrite)
                     await edit.WriteAsync("\r\n", false);
                 return true;
@@ -562,7 +567,8 @@ sealed partial class Dialog
         {
             var whole = rows.TextOfRow(row);
             await rows.ChooseAsync(row, whole, at > 1);
-            edit.Select(Math.Min(at, whole.Length), whole.Length);
+            // The caret stands behind what was typed, the other end of the selection at the end (measured: Shift and Home then take the whole text).
+            edit.Select(whole.Length, Math.Min(at, whole.Length));
         }
         Follow(control);
     }

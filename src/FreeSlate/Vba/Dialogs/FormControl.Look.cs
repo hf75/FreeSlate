@@ -40,6 +40,9 @@ sealed partial class FormControl
         (BorderStyle, SpecialEffect) = (style, effect);
         if (Rows != null && Edit == null)
             (OwnWidth, OwnHeight, IsFitted) = (Width, Height, false);
+        // A label with a line around it grows by the line, with an effect it does not (measured).
+        if (Kind == VbaControlKind.Label && style != 0)
+            Fitted();
     }
 
     /// <summary>Takes another font: "Set Label1.Font = f" makes its own font like the other, which stay two (measured: changing f later changes nothing here).</summary>
