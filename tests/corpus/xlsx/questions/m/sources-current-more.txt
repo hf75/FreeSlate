@@ -1,0 +1,21 @@
+# The workbook the query stands in, with more formats, dates and ranges.
+! more.xlsx
+w := Table.SelectRows(Excel.CurrentWorkbook(), each not Text.Contains([Name], "Answers") and not Text.StartsWith([Name], "Tabelle_"))
+c := (n) => Excel.CurrentWorkbook(){[Name = n]}[Content]
+? w[Name]
+? c("Formats")
+? c("Numbers")
+? c("Heads")
+? c("Rows"){0}[[Column1], [Column2], [Column3], [Column4], [Column5], [Column6]]
+? Table.ColumnCount(c("Rows"))
+? Table.RowCount(c("Rows"))
+? c("Beyond")
+? c("Before")
+? c("Under")
+? c("Block!Written")
+? c("NoRows")
+? c("Whole")
+? c("First")
+? c("Second")
+? c("First"){0}
+? Table.SelectRows(c("Second"), each [h3] > 3)

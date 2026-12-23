@@ -375,9 +375,15 @@ public sealed class MTableType : MType
     /// <summary>What a database would say of the table (<c>Type.ReplaceTablePartitionKey</c>); null for nothing.</summary>
     internal MValue? PartitionKey { get; private init; }
 
-    internal MTableType WithKeys(IReadOnlyList<MTableKey> keys) => new(Row, keys) { PartitionKey = PartitionKey };
+    /// <summary>The values that tell the parts of the table apart, where it was made of parts (<c>Table.FromPartitions</c>).</summary>
+    internal MTable? PartitionValues { get; private init; }
 
-    internal MTableType WithPartitionKey(MValue? key) => new(Row, Keys) { PartitionKey = key };
+    /// <summary>Without these values, which only the steps know that Excel puts into another order.</summary>
+    internal MTableType WithoutPartitionValues => PartitionValues == null ? this : WithPartitionKey(PartitionKey);
+
+    internal MTableType WithKeys(IReadOnlyList<MTableKey> keys) => new(Row, keys) { PartitionKey = PartitionKey, PartitionValues = PartitionValues };
+
+    internal MTableType WithPartitionKey(MValue? key, MTable? values = null) => new(Row, Keys) { PartitionKey = key, PartitionValues = values };
 }
 
 /// <summary>The type of functions with certain parameters.</summary>

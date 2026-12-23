@@ -1,0 +1,174 @@
+{"excel":"16.0.20625","asked":"2026-12-23T16:03:06"}
+{"q":"fq","a":"table [id = number, name = text, p = any, q = any] {{1, \"one\", 1, \"x\"}, {2, \"two\", 1, \"x\"}, {3, \"three\", 1, \"x\"}, {2, \"zwei\", 1, \"x\"}, {1, \"one\", 2, \"x\"}, {2, \"two\", 2, \"x\"}, {3, \"three\", 2, \"x\"}, {2, \"zwei\", 2, \"x\"}, {1, \"one\", 3, \"y\"}, {2, \"two\", 3, \"y\"}, {3, \"three\", 3, \"y\"}, {2, \"zwei\", 3, \"y\"}}"}
+{"q":"Table.PartitionKey(fq)","a":"{\"q\"}"}
+{"q":"Table.PartitionValues(fq)","a":"table [p = any, q = any] {{1, \"x\"}, {2, \"x\"}, {3, \"y\"}}"}
+{"q":"Table.PartitionValues(Table.SelectRows(fp, each [p] = 2))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.SelectRows(fp, each [id] = 2))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionKey(Table.SelectRows(fp, each [p] = 2))","a":"{\"p\"}"}
+{"q":"Table.PartitionValues(Table.FirstN(fp, 1))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionKey(Table.FirstN(fp, 1))","a":"{\"p\"}"}
+{"q":"Table.PartitionValues(Table.SelectColumns(fp, {\"p\"}))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.SelectColumns(fp, {\"id\"}))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.RenameColumns(fp, {\"p\", \"z\"}))","a":"table [z = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.RenameColumns(fp, {\"id\", \"z\"}))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.AddColumn(fp, \"z\", each 1))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.TransformColumns(fp, {\"id\", each 1}))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.TransformColumns(fp, {\"p\", each 1}))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.Sort(fp, \"id\"))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.Buffer(fp))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.Distinct(fp, \"id\"))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.ReplacePartitionKey(fp, null))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.ReplacePartitionKey(fp, {\"id\"}))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.AddKey(fp, {\"id\"}, true))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(fp & fp)","a":"table [p = any] {{1}, {2}, {1}, {2}}"}
+{"q":"Table.PartitionKey(fp & fp)","a":"{\"p\"}"}
+{"q":"Table.PartitionKey(Table.Combine({fp, fp}))","a":"{\"p\"}"}
+{"q":"Table.PartitionKey(Table.Sort(fp, \"id\"))","a":"{\"p\"}"}
+{"q":"Table.PartitionKey(Table.AddColumn(fp, \"z\", each 1))","a":"{\"p\"}"}
+{"q":"Table.PartitionKey(Table.TransformColumns(fp, {\"p\", each 1}))","a":"null"}
+{"q":"Table.PartitionKey(Table.TransformColumns(fp, {\"id\", each 1}))","a":"{\"p\"}"}
+{"q":"Table.PartitionKey(Table.Buffer(fp))","a":"{\"p\"}"}
+{"q":"Table.PartitionKey(Table.NestedJoin(fp, \"id\", b, \"key\", \"n\"))","a":"{\"p\"}"}
+{"q":"Table.PartitionKey(Table.Join(fp, \"id\", b, \"key\"))","a":"{\"p\"}"}
+{"q":"Table.FromPartitions(\"p\", {{{1, 2}, a}})","a":"table [id = number, name = text, p = any] {{1, \"one\", {1, 2}}, {2, \"two\", {1, 2}}, {3, \"three\", {1, 2}}, {2, \"zwei\", {1, 2}}}"}
+{"q":"Table.PartitionValues(Table.FromPartitions(\"p\", {{{1, 2}, a}}))","a":"table [p = any] {{{1, 2}}}"}
+{"q":"Table.FromPartitions(\"p\", {{null, a}, {error \"x\", a}})","a":"error Expression.Error | x | null"}
+{"q":"Table.FromPartitions(\"p\", {{1, a, 5}})","a":"error Expression.Error | {1, table [id = number, name = text] {{1, \"one\"}, {2, \"two\"}, {3, \"three\"}, {2, \"zwei\"}}, 5}"}
+{"q":"Table.FromPartitions(\"p\", {{1, Table.AddKey(a, {\"id\"}, true)}})","a":"table [id = number, name = text, p = any] {{1, \"one\", 1}, {2, \"two\", 1}, {3, \"three\", 1}, {2, \"zwei\", 1}}"}
+{"q":"Table.PartitionValues(Table.FromPartitions(\"p\", {{1, a}, {1, a}}, type number))","a":"error Expression.Error | {1, table [id = number, name = text] {{1, \"one\"}, {2, \"two\"}, {3, \"three\"}, {2, \"zwei\"}}}"}
+{"q":"Table.Partition(a, \"id\", 2.5, each _)","a":"{table [id = number, name = text] {}, table [id = number, name = text] {{1, \"one\"}}, table [id = number, name = text] {{2, \"two\"}, {2, \"zwei\"}}}"}
+{"q":"Table.Partition(a, \"id\", 2, each if _ = 1 then error \"x\" else _)","a":"{error Expression.Error | x | null, error Expression.Error | x | null}"}
+{"q":"Table.ReplacePartitionKey(a, {})","a":"table [id = number, name = text] {{1, \"one\"}, {2, \"two\"}, {3, \"three\"}, {2, \"zwei\"}}"}
+{"q":"Table.PartitionKey(Table.ReplacePartitionKey(a, {}))","a":"null"}
+{"q":"Table.PartitionKey(Table.ReplacePartitionKey(a, {\"id\", \"id\"}))","a":"{\"id\", \"id\"}"}
+{"q":"Table.ReplacePartitionKey(a, {1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.Group(a, {\"id\"}, {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => error Text.Combine(Record.FieldNames(x), \"+\"))","a":"error Expression.Error | null"}
+{"q":"Table.Group(a, {\"id\", \"name\"}, {{\"n\", Table.RowCount}}, GroupKind.Local, (x, y) => error Text.Combine(Record.FieldNames(x), \"+\"))","a":"error Expression.Error | null"}
+{"q":"Table.Group(a, {}, {{\"n\", Table.RowCount}}, GroupKind.Local, (x, y) => error Text.Combine(Record.FieldNames(x), \"+\"))","a":"error Expression.Error | null"}
+{"q":"Table.Group(a, {}, {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => 0)","a":"table [n = number] key  {{4}}"}
+{"q":"Table.Group(a, {}, {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => 1)","a":"table [n = number] key  {{1}, {1}, {1}, {1}}"}
+{"q":"Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, GroupKind.Global, (x) => 1)","a":"error Expression.Error | [Pattern = null, Arguments = {2, 1}]"}
+{"q":"Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => true)","a":"error Expression.Error | [Value = true, Type = type number]"}
+{"q":"Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => 0.5)","a":"error Expression.Error | 0.5"}
+{"q":"Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, GroupKind.Global, Value.Compare)","a":"table [id = number, n = number] key id {{1, 1}, {2, 2}, {3, 1}}"}
+{"q":"Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, GroupKind.Global, Value.Equals)","a":"error Expression.Error | [Value = false, Type = type number]"}
+{"q":"Table.Group(a, \"name\", {{\"n\", Table.RowCount}}, GroupKind.Global, Comparer.FromCulture(\"en-US\", true))","a":"table [name = text, n = number] key name {{\"one\", 1}, {\"two\", 1}, {\"three\", 1}, {\"zwei\", 1}}"}
+{"q":"Table.Group(a, \"name\", {{\"n\", Table.RowCount}}, GroupKind.Global, Comparer.Ordinal)","a":"table [name = text, n = number] key name {{\"one\", 1}, {\"two\", 1}, {\"three\", 1}, {\"zwei\", 1}}"}
+{"q":"Table.Group(a, \"id\", {{\"n\", 5}})","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"Table.Group(a, \"id\", {{5, each 1}})","a":"error Expression.Error | [Value = 5, Type = type text]"}
+{"q":"Table.Group(a, \"id\", {5})","a":"error Expression.Error | [Value = 5, Type = type list]"}
+{"q":"Table.Group(a, \"id\", {{\"n\", each 1, 5}})","a":"error Expression.Error | [Value = 5, Type = type type]"}
+{"q":"Table.Group(a, \"id\", {{\"n\", each 1, null}})","a":"error Expression.Error | [Value = null, Type = type type]"}
+{"q":"Table.Group(a, \"id\", {{\"n\", each 1, type nullable number}, null})","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.ColumnNames(Table.Group(#table({\"id\"}, {error \"x\"}), \"id\", {{\"n\", each 1}}))","a":"<{text}> {\"id\", \"n\"}"}
+{"q":"Table.RowCount(Table.Group(#table({\"id\"}, {{error \"x\"}}), \"id\", {{\"n\", each 1}}))","a":"error Expression.Error | x | null"}
+{"q":"List.Transform({0 .. 4}, (n) => try Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, n) otherwise \"none\")","a":"{table [id = number, n = number] {{1, 1}, {2, 1}, {3, 1}, {2, 1}}, table [id = number, n = number] key id {{1, 1}, {2, 2}, {3, 1}}, \"none\", \"none\", \"none\"}"}
+{"q":"Table.Pivot(Table.Sort(#table({\"k\", \"v\"}, {{\"a\", 3}, {\"a\", 1}, {\"a\", 2}}), \"v\"), {\"a\"}, \"k\", \"v\", each _)","a":"table [a = any] {{{3, 1, 2}}}"}
+{"q":"Table.Pivot(Table.Sort(#table({\"r\", \"k\", \"v\"}, List.Transform({0 .. 9}, each {1, \"a\", Number.Mod(_ * 7, 10)})), \"v\"), {\"a\"}, \"k\", \"v\", each _)","a":"table [r = any, a = any] {{1, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}}}"}
+{"q":"Table.Pivot(#table({\"r\", \"k\", \"v\"}, List.Transform({0 .. 9}, each {1, \"a\", Number.Mod(_ * 7, 10)})), {\"a\"}, \"k\", \"v\", each _)","a":"table [r = any, a = any] {{1, {0, 7, 4, 1, 8, 5, 2, 9, 6, 3}}}"}
+{"q":"Table.Pivot(#table({\"k\", \"r\", \"v\"}, {{\"a\", 1, 5}, {\"b\", 1, 6}}), {\"a\", \"b\"}, \"k\", \"k\")","a":"table [r = any, v = any, a = any, b = any] {{1, 5, \"a\", null}, {1, 6, null, \"b\"}}"}
+{"q":"Table.Pivot(#table({\"r\", \"s\", \"k\", \"v\"}, {{\"a\", 1, \"a\", 5}, {\"b\", 1, \"b\", 6}}), {\"a\", \"b\"}, \"k\", \"k\")","a":"table [r = any, s = any, v = any, a = any, b = any] {{\"a\", 1, 5, \"a\", null}, {\"b\", 1, 6, null, \"b\"}}"}
+{"q":"Table.NestedJoin(Table.AddKey(a, {\"id\"}, true), \"id\", b, \"key\", \"new\", JoinKind.Inner)","a":"table [id = number, name = text, new = table [key = number, price = number]] key id {{1, \"one\", table [key = number, price = number] {{1, 10}}}, {2, \"two\", table [key = number, price = number] {{2, 20}, {2, 21}}}, {2, \"zwei\", table [key = number, price = number] {{2, 20}, {2, 21}}}}"}
+{"q":"Table.NestedJoin(Table.AddKey(a, {\"name\"}, true), \"id\", b, \"key\", \"new\", JoinKind.LeftAnti)","a":"table [id = number, name = text, new = table [key = number, price = number]] {{3, \"three\", table [key = nullable number, price = nullable number] {{null, null}}}}"}
+{"q":"Table.NestedJoin(Table.AddKey(a, {\"id\"}, true), \"id\", b, \"key\", \"new\", JoinKind.LeftSemi)","a":"table [id = number, name = text, new = table [key = number, price = number]] key id {{1, \"one\", table [key = nullable number, price = nullable number] {{null, null}}}, {2, \"two\", table [key = nullable number, price = nullable number] {{null, null}}}, {2, \"zwei\", table [key = nullable number, price = nullable number] {{null, null}}}}"}
+{"q":"Table.NestedJoin(Table.AddKey(a, {\"id\"}, true), \"id\", b, \"key\", \"new\", JoinKind.FullOuter)","a":"table [id = number, name = text, new = table [key = number, price = number]] {{1, \"one\", table [key = nullable number, price = nullable number] {{1, 10}}}, {2, \"two\", table [key = nullable number, price = nullable number] {{2, 20}, {2, 21}}}, {2, \"zwei\", table [key = nullable number, price = nullable number] {{2, 20}, {2, 21}}}, {null, null, table [key = nullable number, price = nullable number] {{4, 40}}}, {3, \"three\", table [key = nullable number, price = nullable number] {{null, null}}}}"}
+{"q":"Table.AggregateTableColumn(Table.NestedJoin(Table.AddKey(a, {\"id\"}, true), \"id\", b, \"key\", \"new\"), \"new\", {{\"price\", List.Sum, \"sum\"}})","a":"table [id = number, name = text, sum = any] key id+name {{1, \"one\", 10}, {2, \"two\", 41}, {2, \"zwei\", 41}, {3, \"three\", null}}"}
+{"q":"Table.AggregateTableColumn(Table.AddKey(Table.NestedJoin(a, \"id\", b, \"key\", \"new\"), {\"new\"}, true), \"new\", {{\"price\", List.Sum, \"sum\"}})","a":"table [id = number, name = text, sum = any] key id+name {{1, \"one\", 10}, {2, \"two\", 41}, {3, \"three\", null}, {2, \"zwei\", 41}}"}
+{"q":"Table.Join(Table.AddKey(a, {\"id\"}, true), \"id\", Table.AddKey(b, {\"price\"}, true), \"key\")","a":"table [id = number, name = text, key = number, price = number] key price {{1, \"one\", 1, 10}, {2, \"two\", 2, 20}, {2, \"two\", 2, 21}, {2, \"zwei\", 2, 20}, {2, \"zwei\", 2, 21}}"}
+{"q":"Table.Join(Table.AddKey(a, {\"name\"}, true), \"id\", Table.AddKey(b, {\"key\"}, true), \"key\")","a":"table [id = number, name = text, key = number, price = number] key name {{1, \"one\", 1, 10}, {2, \"two\", 2, 20}, {2, \"two\", 2, 21}, {2, \"zwei\", 2, 20}, {2, \"zwei\", 2, 21}}"}
+{"q":"Table.Join(a, \"id\", Table.AddKey(b, {\"key\"}, true), \"key\")","a":"table [id = number, name = text, key = number, price = number] {{1, \"one\", 1, 10}, {2, \"two\", 2, 20}, {2, \"two\", 2, 21}, {2, \"zwei\", 2, 20}, {2, \"zwei\", 2, 21}}"}
+{"q":"Table.Join(Table.AddKey(a, {\"id\"}, false), \"id\", Table.AddKey(b, {\"key\"}, false), \"key\")","a":"table [id = number, name = text, key = number, price = number] unique key unique id {{1, \"one\", 1, 10}, {2, \"two\", 2, 20}, {2, \"two\", 2, 21}, {2, \"zwei\", 2, 20}, {2, \"zwei\", 2, 21}}"}
+{"q":"Table.ExpandRecordColumn(#table({\"r\"}, {{[a = 1, b = 2]}}), \"r\", {\"a\", \"a\"}, {\"x\", \"y\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.ExpandTableColumn(#table({\"r\"}, {{#table({\"a\"}, {{1}, {2}})}}), \"r\", {\"a\", \"a\"}, {\"x\", \"y\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"r1[a]","a":"{1, error Expression.Error | null, 3}"}
+{"q":"r2[a]","a":"error Expression.Error | null"}
+{"q":"Table.Column(r1, \"a\")","a":"{1, error Expression.Error | null, 3}"}
+{"q":"List.Count(r1[a])","a":"3"}
+{"q":"List.Count(r2[a])","a":"2"}
+{"q":"List.Count(r3[a])","a":"2"}
+{"q":"List.Count(List.FirstN(r3[a], 300))","a":"2"}
+{"q":"List.Count(List.FirstN(r2[a], 300))","a":"error Expression.Error | null"}
+{"q":"Table.TransformColumns(r1, {\"a\", each 5})","a":"table [a = any] {{5}, {error Expression.Error | null}, {5}}"}
+{"q":"Table.TransformColumns(r2, {\"a\", each 5})","a":"error Expression.Error | null"}
+{"q":"Table.RowCount(Table.TransformColumns(r3, {\"a\", each 5}))","a":"2"}
+{"q":"Table.RowCount(Table.FirstN(Table.TransformColumns(r3, {\"a\", each 5}), 300))","a":"2"}
+{"q":"Table.RowCount(Table.FirstN(Table.TransformColumns(r1, {\"a\", each 5}), 300))","a":"3"}
+{"q":"Table.RowCount(Table.FirstN(Table.TransformColumns(r2, {\"a\", each 5}), 300))","a":"error Expression.Error | null"}
+{"q":"List.Count(Table.ToColumns(r1){0})","a":"3"}
+{"q":"Table.ToColumns(r1)","a":"{{1, error Expression.Error | null, 3}}"}
+{"q":"Table.ToColumns(r3)","a":"{{1, error Expression.Error | null}}"}
+{"q":"Tables.GetRelationships(nav)","a":"error Expression.Error | \"dataColumn\""}
+{"q":"Tables.GetRelationships(nav, \"Data\")","a":"table [Table = any, Columns = any, OtherTable = any, OtherColumns = any] {}"}
+{"q":"Tables.GetRelationships(rel, \"Data\")","a":"table [Table = any, Columns = any, OtherTable = any, OtherColumns = any] {}"}
+{"q":"Tables.GetRelationships(Table.NestedJoin(a, \"id\", b, \"key\", \"Data\"), \"Data\")","a":"error Expression.Error | null"}
+{"q":"Table.ReplaceRelationshipIdentity(a, \"x\")","a":"table [id = number, name = text] {{1, \"one\"}, {2, \"two\"}, {3, \"three\"}, {2, \"zwei\"}}"}
+{"q":"Table.ReplaceRelationshipIdentity(5, \"x\")","a":"5"}
+{"q":"Value.Metadata(Table.ReplaceRelationshipIdentity(a, \"x\"))","a":"[]"}
+{"q":"Value.Metadata(Value.Type(Table.ReplaceRelationshipIdentity(a, \"x\")))","a":"[]"}
+{"q":"List.Transform({each [i] > -1 and [w] <> 7 and [i] < 9 and [v] > 2, each [i] < 77 and [i] > -1 and [w] <> 7 and [i] < 9 and [v] > 2, each [i] < 77 and [i] > -1 and [w] <> 7 and [i] < 9 and [w] <> 8, each [i] <> 55 and [w] <> 7 and [i] < 9 and [v] > 2 and [w] <> 8 and [i] <> 66}, (c) => order(Table.SelectRows(x, c)))","a":"{\"3,5,4,6,7,8,9\", \"3,5,4,6,7,8,9\", \"0,1,2,3,4,5,6,7,8,9\", \"3,4,5,6,7,8,9\"}"}
+{"q":"List.Transform({each [i] > -1 and ([w] <> 7 and ([i] < 9 and ([v] > 2 and ([i] < 77 and [w] <> 8)))), each [i] > -1 and ([w] <> 7 and ([i] < 9 and ([v] > 2 and ([w] <> 8 and [i] < 77))))}, (c) => order(Table.SelectRows(x, c)))","a":"{\"3,4,5,6,7,8,9\", \"3,5,4,6,7,8,9\"}"}
+{"q":"Table.SelectRows(x, each [i] = 0 and (if [i] <> 0 then error \"x\" else true) and [w] = 0)","a":"table [i = any, v = any, w = any] {{0, 0, 0}, {0, 5, 0}}"}
+{"q":"Table.SelectRows(l(10, f), each [i] = 0 and (if [i] <> 0 then error \"x\" else true))","a":"table [i = any, v = any] {{0, 0}, {0, 5}}"}
+{"q":"Table.RowCount(Table.SelectRows(x, each [w] = 0 and (if [i] <> 0 then error \"x\" else true)))","a":"2"}
+{"q":"Table.RowCount(Table.SelectRows(x, each (if [i] <> 0 then error \"x\" else true) and [w] = 0))","a":"error Expression.Error | x | null"}
+{"q":"Table.RowCount(Table.SelectRows(x, each [i] = 0 and [w] = 0 and (if [i] <> 0 then error \"x\" else true)))","a":"2"}
+{"q":"Table.Group(a, {\"id\"}, {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => error [Reason = \"r\", Detail = {x, y}])","a":"error r | {[id = 2, name = \"two\"], [id = 1, name = \"one\"]}"}
+{"q":"Table.Group(a, {\"id\"}, {{\"n\", Table.RowCount}}, GroupKind.Local, (x, y) => error [Reason = \"r\", Detail = {x, y}])","a":"error r | {[id = 1], [id = 2]}"}
+{"q":"Table.Group(a, \"id\", {{\"n\", Table.RowCount}}, GroupKind.Local, (x, y) => error [Reason = \"r\", Detail = {x, y}])","a":"error r | {1, 2}"}
+{"q":"Table.Group(a, {\"id\", \"name\"}, {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => error [Reason = \"r\", Detail = {x, y}])","a":"error r | {[id = 2, name = \"two\"], [id = 1, name = \"one\"]}"}
+{"q":"Table.Group(a, {\"id\", \"name\"}, {{\"n\", Table.RowCount}}, GroupKind.Local, (x, y) => error [Reason = \"r\", Detail = {x, y}])","a":"error r | {[id = 1, name = \"one\"], [id = 2, name = \"two\"]}"}
+{"q":"Table.Group(a, {}, {{\"n\", Table.RowCount}}, GroupKind.Local, (x, y) => error [Reason = \"r\", Detail = {x, y}])","a":"error r | {[], []}"}
+{"q":"Table.Group(a, {}, {{\"n\", Table.RowCount}}, GroupKind.Global, (x, y) => error [Reason = \"r\", Detail = {x, y}])","a":"error r | {[id = 2, name = \"two\"], [id = 1, name = \"one\"]}"}
+{"q":"List.Transform({0 .. 7}, (k) => Table.Keys(Table.NestedJoin(Table.AddKey(a, {\"id\"}, true), \"id\", b, \"key\", \"new\", k)))","a":"{{[Columns = {\"id\"}, Primary = true]}, {[Columns = {\"id\"}, Primary = true]}, {}, {}, {}, {}, {[Columns = {\"id\"}, Primary = true]}, {}}"}
+{"q":"List.Transform({0 .. 7}, (k) => Table.Keys(Table.NestedJoin(Table.AddKey(a, {\"name\"}, true), \"id\", b, \"key\", \"new\", k)))","a":"{{[Columns = {\"name\"}, Primary = true]}, {[Columns = {\"name\"}, Primary = true]}, {}, {}, {}, {}, {[Columns = {\"name\"}, Primary = true]}, {}}"}
+{"q":"List.Transform({0 .. 7}, (k) => Table.Keys(Table.NestedJoin(Table.AddKey(a, {\"id\"}, true), \"id\", Table.AddKey(b, {\"key\"}, true), \"key\", \"new\", k)))","a":"{{[Columns = {\"id\"}, Primary = true]}, {[Columns = {\"id\"}, Primary = true]}, {}, {}, {}, {}, {[Columns = {\"id\"}, Primary = true]}, {}}"}
+{"q":"List.Transform({0 .. 7}, (k) => Table.Keys(Table.NestedJoin(Table.AddKey(a, {\"id\"}, false), \"id\", b, \"key\", \"new\", k)))","a":"{{[Columns = {\"id\"}, Primary = false]}, {[Columns = {\"id\"}, Primary = false]}, {}, {}, {}, {}, {[Columns = {\"id\"}, Primary = false]}, {}}"}
+{"q":"List.Transform({0 .. 7}, (k) => Table.PartitionKey(Table.NestedJoin(fp, \"id\", b, \"key\", \"new\", k)))","a":"{{\"p\"}, {\"p\"}, null, null, {\"p\"}, null, {\"p\"}, null}"}
+{"q":"List.Transform({0 .. 7}, (k) => Table.PartitionKey(Table.Join(fp, \"id\", b, \"key\", k)))","a":"{{\"p\"}, {\"p\"}, null, null, {\"p\"}, null, {\"p\"}, null}"}
+{"q":"List.Transform({0 .. 7}, (k) => Table.PartitionKey(Table.Join(b, \"key\", fp, \"id\", k)))","a":"{{\"p\"}, null, {\"p\"}, null, null, {\"p\"}, null, {\"p\"}}"}
+{"q":"Table.PartitionValues(Table.Join(fp, \"id\", b, \"key\"))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.NestedJoin(fp, \"id\", b, \"key\", \"new\"))","a":"table [] {{}}"}
+{"q":"Table.PartitionKey(fp & a)","a":"null"}
+{"q":"Table.PartitionValues(fp & a)","a":"table [p = any] {{1}, {2}, {null}}"}
+{"q":"Table.PartitionValues(fp & Table.FromPartitions(\"p\", {{7, a}}))","a":"table [p = any] {{1}, {2}, {7}}"}
+{"q":"Table.PartitionValues(Table.FromPartitions(\"q\", {{\"x\", fp}, {\"y\", a}}))","a":"table [p = any, q = any] {{1, \"x\"}, {2, \"x\"}, {null, \"y\"}}"}
+{"q":"Table.PartitionValues(Table.ReplaceKeys(fp, {}))","a":"table [] {{}}"}
+{"q":"Table.PartitionKey(Table.ReplaceKeys(fp, {}))","a":"{\"p\"}"}
+{"q":"Table.PartitionValues(Table.Skip(fp, 1))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.ReverseRows(fp))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.AlternateRows(fp, 1, 1, 1))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.RemoveRowsWithErrors(fp))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.ReplaceValue(fp, 1, 2, Replacer.ReplaceValue, {\"p\"}))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.DuplicateColumn(fp, \"p\", \"z\"))","a":"table [p = any] {{1}, {2}}"}
+{"q":"Table.PartitionValues(Table.TransformColumnTypes(fp, {\"p\", type text}))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.AddIndexColumn(fp, \"z\"))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.StopFolding(fp))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.FirstN(fp, each true))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Table.FillDown(fp, {\"p\"}))","a":"table [] {{}}"}
+{"q":"Table.PartitionValues(Value.ReplaceType(fp, type table [id = number, name = text, p = any]))","a":"table [] {{}}"}
+{"q":"Percentage.From(#datetime(2020, 1, 2, 3, 4, 5))","a":"43832.1278356482"}
+{"q":"Percentage.From(#duration(1, 2, 3, 4))","a":"1.08546296296296"}
+{"q":"Percentage.From(1/3)","a":"0.333333333333333"}
+{"q":"Percentage.From(\"33,333333333333333333%\")","a":"0.33333333333333333333"}
+{"q":"Number.From(#duration(1, 2, 3, 4))","a":"1.0854629629629629"}
+{"q":"Duration.TotalDays(#duration(1, 2, 3, 4))","a":"1.0854629629629629"}
+{"q":"Duration.TotalHours(#duration(1, 2, 3, 4))","a":"26.051111111111108"}
+{"q":"Number.From(#duration(0, 0, 0, 1))","a":"1.1574074074074073E-05"}
+{"q":"List.Transform({1 .. 40}, each Number.From(#duration(_, 7, _, 11)))","a":"{1.2924884259259259, 2.2931828703703703, 3.2938773148148148, 4.2945717592592594, 5.2952662037037035, 6.2959606481481476, 7.2966550925925926, 8.2973495370370358, 9.2980439814814808, 10.298738425925926, 11.299432870370369, 12.300127314814814, 13.300821759259259, 14.301516203703702, 15.302210648148147, 16.302905092592592, 17.303599537037037, 18.304293981481482, 19.304988425925924, 20.305682870370369, 21.306377314814814, 22.307071759259259, 23.307766203703704, 24.308460648148149, 25.30915509259259, 26.309849537037035, 27.31054398148148, 28.311238425925925, 29.31193287037037, 30.312627314814815, 31.313321759259257, 32.314016203703702, 33.31471064814815, 34.315405092592592, 35.316099537037033, 36.316793981481482, 37.317488425925923, 38.318182870370372, 39.318877314814813, 40.319571759259254}"}
+{"q":"List.Transform({1 .. 40}, each Duration.TotalDays(#duration(_, 7, _, 11)))","a":"{1.2924884259259259, 2.2931828703703703, 3.2938773148148148, 4.2945717592592594, 5.2952662037037035, 6.2959606481481476, 7.2966550925925926, 8.2973495370370358, 9.2980439814814808, 10.298738425925926, 11.299432870370369, 12.300127314814814, 13.300821759259259, 14.301516203703702, 15.302210648148147, 16.302905092592592, 17.303599537037037, 18.304293981481482, 19.304988425925924, 20.305682870370369, 21.306377314814814, 22.307071759259259, 23.307766203703704, 24.308460648148149, 25.30915509259259, 26.309849537037035, 27.31054398148148, 28.311238425925925, 29.31193287037037, 30.312627314814815, 31.313321759259257, 32.314016203703702, 33.31471064814815, 34.315405092592592, 35.316099537037033, 36.316793981481482, 37.317488425925923, 38.318182870370372, 39.318877314814813, 40.319571759259254}"}
+{"q":"List.Transform({1 .. 40}, each Duration.TotalHours(#duration(_, 7, _, 11)))","a":"{31.019722222222221, 55.036388888888887, 79.053055555555559, 103.06972222222221, 127.08638888888888, 151.10305555555556, 175.11972222222221, 199.13638888888889, 223.15305555555554, 247.16972222222222, 271.18638888888887, 295.20305555555552, 319.21972222222223, 343.23638888888888, 367.25305555555553, 391.26972222222219, 415.28638888888889, 439.30305555555555, 463.3197222222222, 487.33638888888885, 511.35305555555556, 535.36972222222221, 559.38638888888886, 583.40305555555551, 607.41972222222216, 631.43638888888881, 655.45305555555558, 679.46972222222223, 703.48638888888888, 727.50305555555553, 751.51972222222219, 775.53638888888884, 799.55305555555549, 823.56972222222214, 847.58638888888891, 871.60305555555556, 895.61972222222221, 919.63638888888886, 943.65305555555551, 967.66972222222216}"}
+{"q":"List.Transform({1 .. 40}, each Duration.TotalMinutes(#duration(_, 7, _, 11.7)))","a":"{1861.1949999999999, 3302.1950000000002, 4743.1949999999997, 6184.1949999999997, 7625.1949999999997, 9066.1949999999997, 10507.195, 11948.195, 13389.195, 14830.195, 16271.195, 17712.195, 19153.195, 20594.195, 22035.195, 23476.195, 24917.195, 26358.195, 27799.195, 29240.195, 30681.195, 32122.195, 33563.195, 35004.195, 36445.195, 37886.195, 39327.195, 40768.195, 42209.195, 43650.195, 45091.195, 46532.195, 47973.195, 49414.195, 50855.195, 52296.195, 53737.195, 55178.195, 56619.195, 58060.195}"}
+{"q":"List.Transform({1 .. 40}, each Duration.TotalSeconds(#duration(_, 7, _, 11.7)))","a":"{111671.7, 198131.69999999998, 284591.70000000001, 371051.70000000001, 457511.69999999995, 543971.69999999995, 630431.69999999995, 716891.69999999995, 803351.69999999995, 889811.69999999995, 976271.69999999995, 1062731.7, 1149191.7, 1235651.7, 1322111.7, 1408571.7, 1495031.7, 1581491.7, 1667951.7, 1754411.7, 1840871.7, 1927331.7, 2013791.7, 2100251.6999999997, 2186711.6999999997, 2273171.6999999997, 2359631.6999999997, 2446091.6999999997, 2532551.6999999997, 2619011.6999999997, 2705471.6999999997, 2791931.6999999997, 2878391.6999999997, 2964851.6999999997, 3051311.6999999997, 3137771.6999999997, 3224231.6999999997, 3310691.6999999997, 3397151.6999999997, 3483611.6999999997}"}
+{"q":"List.Transform({1 .. 40}, each Number.From(#time(7, _, 11.7)))","a":"{0.29249652777777779, 0.29319097222222223, 0.29388541666666668, 0.29457986111111112, 0.29527430555555556, 0.29596875, 0.29666319444444444, 0.29735763888888889, 0.29805208333333333, 0.29874652777777777, 0.29944097222222221, 0.30013541666666665, 0.3008298611111111, 0.30152430555555554, 0.30221874999999998, 0.30291319444444442, 0.30360763888888886, 0.30430208333333331, 0.30499652777777775, 0.30569097222222219, 0.30638541666666663, 0.30707986111111107, 0.30777430555555552, 0.30846875000000001, 0.30916319444444446, 0.3098576388888889, 0.31055208333333334, 0.31124652777777778, 0.31194097222222222, 0.31263541666666667, 0.31332986111111111, 0.31402430555555555, 0.31471874999999999, 0.31541319444444443, 0.31610763888888888, 0.31680208333333332, 0.31749652777777776, 0.3181909722222222, 0.31888541666666664, 0.31957986111111109}"}
+{"q":"List.Transform({1 .. 40}, each Number.From(#datetime(2020, 1, 1, 7, _, 11.7)))","a":"{43831.292496527778, 43831.293190972225, 43831.293885416664, 43831.294579861111, 43831.295274305558, 43831.295968749997, 43831.296663194444, 43831.29735763889, 43831.29805208333, 43831.298746527777, 43831.299440972223, 43831.30013541667, 43831.300829861109, 43831.301524305556, 43831.302218750003, 43831.302913194442, 43831.303607638889, 43831.304302083336, 43831.304996527775, 43831.305690972222, 43831.306385416668, 43831.307079861108, 43831.307774305555, 43831.308468750001, 43831.309163194448, 43831.309857638887, 43831.310552083334, 43831.311246527781, 43831.31194097222, 43831.312635416667, 43831.313329861114, 43831.314024305553, 43831.31471875, 43831.315413194447, 43831.316107638886, 43831.316802083333, 43831.317496527779, 43831.318190972219, 43831.318885416666, 43831.319579861112}"}
+{"q":"Currency.From(0.00005)","a":"-0"}
+{"q":"Currency.From(0.00001)","a":"0"}
+{"q":"Currency.From(0)","a":"0"}
+{"q":"Currency.From(-0.00001)","a":"-0"}
+{"q":"Currency.From(\"0,00001\")","a":"0"}
+{"q":"{Decimal.From(0.0), Decimal.From(-0.0), Currency.From(0.00004) * 1, Number.Round(0.00001, 4)}","a":"{0, 0, 0, 0}"}
+{"q":"Percentage.From(0.1 + 0.2)","a":"0.3"}
+{"q":"Percentage.From(1e20)","a":"100000000000000000000"}
+{"q":"Percentage.From(1e300)","a":"error Expression.Error | 1.0000000000000001E+300"}
+{"q":"Table.TransformColumnTypes(#table({\"v\"}, {{1/3}, {0.1 + 0.2}, {1e20}, {1e300}, {\"33%\"}, {\"1e300\"}, {#nan}, {#infinity}}), {\"v\", Percentage.Type})","a":"table [v = nullable Percentage.Type] {{0.333333333333333}, {0.3}, {100000000000000000000}, {error Expression.Error | 1.0000000000000001E+300}, {0.33}, {error Expression.Error | 1.0000000000000001E+300}, {error Expression.Error | #nan}, {error Expression.Error | #infinity}}"}
