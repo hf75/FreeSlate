@@ -26,7 +26,8 @@ public static class MacroSession
     /// Whether they are about Excel's objects: events are raised and formulas calculated as for a user, the workbook is called "Questions.xlsm", and what a
     /// function leaves open is closed behind it.
     /// </param>
-    public static List<string> Run(ExcelSession excel, string folder, (string Name, string Source)[] modules, IReadOnlyList<string> functions, bool inWorkbook = false)
+    /// <param name="after">Called after each function with its name and the number of Excel's process: dialogs it left open are there to be looked at.</param>
+    public static List<string> Run(ExcelSession excel, string folder, (string Name, string Source)[] modules, IReadOnlyList<string> functions, bool inWorkbook = false, Action<string, uint>? after = null)
     {
         if (!OwnDesktop.IsHere)
             throw new InvalidOperationException("Programs in VBA run on a desktop of their own.");
@@ -97,6 +98,7 @@ public static class MacroSession
                 }
                 try
                 {
+                    after?.Invoke(function, process);
                     if (inWorkbook && !excel.Broken)
                         CloseOthers(app, name, there);
                 }

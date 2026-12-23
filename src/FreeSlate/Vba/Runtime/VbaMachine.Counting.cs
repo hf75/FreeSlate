@@ -126,8 +126,10 @@ public sealed partial class VbaMachine
             gone.Fields[i] = value.kind == VbaKind.Object ? VbaValue.Nothing : value;
             Drop(value);
         }
-        if (gone.Base != null)
-            forms.Remove(gone.Base.Identity);
+        if (gone.Base == null)
+            return;
+        forms.Remove(gone.Base.Identity);
+        (gone.Base as Dialogs.FormControl)?.Dialog?.Drop();
     }
 
     /// <summary>What a class's default property gives, for a host that needs a plain value at once.</summary>

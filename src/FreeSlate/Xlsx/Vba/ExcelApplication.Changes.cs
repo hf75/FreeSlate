@@ -20,7 +20,7 @@ public sealed partial class ExcelApplication
     {
         clipping = null;
         Pend(sheet, target);
-        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.CalculationFirst);
+        return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), Order.CalculationFirst);
     }
 
     /// <summary>Cells of a sheet were cleared, taken out or filled by a command.</summary>
@@ -30,7 +30,7 @@ public sealed partial class ExcelApplication
     {
         clipping = null;
         Pend(sheet, target);
-        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeWithin);
+        return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeWithin);
     }
 
     /// <summary>Cells of a sheet were inserted, copied to, moved or replaced by a command.</summary>
@@ -40,7 +40,7 @@ public sealed partial class ExcelApplication
     {
         clipping = null;
         Pend(sheet, target);
-        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeFirst);
+        return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeFirst);
     }
 
     /// <summary>The same for a command that did so in several places, each an event of its own, or that seems to select cells after it.</summary>
@@ -53,6 +53,8 @@ public sealed partial class ExcelApplication
             return;
         foreach (var (sheet, target) in places)
             Pend(sheet, target);
+        if (HasBoundControls)
+            await ReadBoundAsync();
         if (Watched().Changes)
         {
             foreach (var (sheet, target) in places)
@@ -72,6 +74,8 @@ public sealed partial class ExcelApplication
     {
         clipping = null;
         Pend(sheet, [target]);
+        if (HasBoundControls)
+            await ReadBoundAsync();
         if (CalculatesItself && Watched().Calculations)
             await CalculateAsync(ReadBy(sheet.Workbook), false, Tell);
         else
@@ -96,11 +100,14 @@ public sealed partial class ExcelApplication
     internal ValueTask Affected(Workbook book)
     {
         Pend(book);
-        return Watched().Calculations ? CalculatedAsync(book) : default;
+        return HasBoundControls ? AffectedBoundAsync(book) : Watched().Calculations ? CalculatedAsync(book) : default;
     }
 
     async ValueTask ChangedAsync(Worksheet sheet, RangeRef[] target, Order order)
     {
+        // The controls of dialogs that are bound to cells have the new values before anybody hears of the change.
+        if (HasBoundControls)
+            await ReadBoundAsync();
         if (order == Order.CalculationFirst)
             await CalculatedAsync(sheet.Workbook);
         else if (order == Order.ChangeWithin && CalculatesItself)

@@ -94,6 +94,13 @@ public sealed partial class VbaMachine
         program = null;
     }
 
+    /// <summary>The same with a type that has more members than the object's own: the controls that stand on a sheet.</summary>
+    internal void Attach(string module, VbaObject document, VbaType type)
+    {
+        attached[module] = new Attached(type, document, null);
+        program = null;
+    }
+
     /// <summary>
     /// Says what stands behind a form's module: the type with the form's members and its controls, and how such an object is made for each
     /// form a program opens.
@@ -120,6 +127,7 @@ public sealed partial class VbaMachine
             }
             if (!all.Exists(l => l.Name.Equals("stdole", StringComparison.OrdinalIgnoreCase)))
                 all.Add(StandardOle.Library);
+            AddForms(all);
             var made = new Program(Project, all);
             documents.Clear();
             foreach (var (name, what) in attached)
@@ -194,6 +202,7 @@ public sealed partial class VbaMachine
         candidates.Clear();
         listeners.Clear();
         forms.Clear();
+        dialogs?.Forget();
         Files.CloseAll();
         Error.Clear();
     }
@@ -310,7 +319,13 @@ public sealed partial class VbaMachine
         var call = found.Find(kinds) ?? throw VbaErrors.Raise(hasValue ? VbaErrors.CannotSetProperty : VbaErrors.NoSuchMember);
         var arranged = found.Arrange(hasValue && arguments.Length > 0 ? arguments.AsSpan(0, arguments.Length - 1) : arguments, hasValue ? 1 : 0);
         if (hasValue && arguments.Length > 0)
-            arranged[^1] = arguments[^1];
+        {
+            // Null is no number and no text for a member called by its name: error 13, not 94 (measured).
+            var type = found.Result;
+            var value = arguments[^1];
+            arranged[^1] = type.IsVariant || type.IsObject || type.IsArray || type.IsRecord || value.IsObject ? value
+                : value.IsNull ? throw VbaErrors.Mismatch() : Region.Convert(value, type.Kind);
+        }
         var given = new VbaArguments(this, arranged, 0, arranged.Length);
         if (Guard is { } guard && !guard.Allows(found, kinds, given))
             return default;
@@ -442,6 +457,9 @@ public sealed partial class VbaMachine
                 switch (run.Execute())
                 {
                     case Halt.Done:
+                        Ended(run);
+                        if (dialogs?.IdleAsync() is { IsCompleted: false })
+                            throw new InvalidOperationException("The host answers later: the program has to be run by RunAsync.");
                         return run.Result;
                     case Halt.Waiting:
                         var task = run.Waiting;
@@ -497,6 +515,9 @@ public sealed partial class VbaMachine
                 switch (run.Execute((long)(Slice * System.Diagnostics.Stopwatch.Frequency)))
                 {
                     case Halt.Done:
+                        Ended(run);
+                        if (dialogs != null)
+                            await dialogs.IdleAsync();
                         return run.Result;
                     case Halt.Sliced:
                         await Task.Yield();
@@ -552,7 +573,11 @@ public sealed partial class VbaMachine
     public long StepLimit { get; set; }
 
     /// <summary>Stops all that runs, soon, whatever it does; handlers of the program are not asked. May be called from any thread.</summary>
-    public void Stop() => stopping = true;
+    public void Stop()
+    {
+        stopping = true;
+        dialogs?.Stopped();
+    }
 
     /// <summary>
     /// Raises error 18, "User interrupt occurred", in the program that runs, which may handle it: what Ctrl+Break does where a program asked for that

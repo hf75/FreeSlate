@@ -44,7 +44,10 @@ public sealed partial class ExcelApplication
         {
             // Somebody changed the text of a module: it is read again, once nothing of it runs any more.
             if (there.IsRunning || there.IsCurrent)
+            {
+                KnowControls(there, known.Book);
                 return there;
+            }
             there.Reset();
             machine = there;
         }
@@ -55,7 +58,6 @@ public sealed partial class ExcelApplication
             machine.Add(OfficeLibrary.Library);
             if (project.References.Any(r => r.Name.Equals("VBIDE", StringComparison.OrdinalIgnoreCase)))
                 machine.Add(ProjectLibrary.Library);
-            AddForms(machine, known.Book);
         }
         if (known.Book.CodeName is { } name && project[name] != null)
             machine.Attach(name, new WorkbookObject(known.Book));
@@ -64,6 +66,7 @@ public sealed partial class ExcelApplication
             if (sheet.CodeName is { } code && project[code] != null)
                 machine.Attach(code, ObjectOf(sheet));
         }
+        AddForms(machine, known.Book);
         return known.Machine = machine;
     }
 
@@ -197,6 +200,7 @@ public sealed partial class ExcelApplication
     {
         if (--running > 0 || calling != null)
             return;
+        KeepControls();
         foreach (var known in opened.ToArray())
             Settle(known.Book);
         ScreenUpdating = updated;
