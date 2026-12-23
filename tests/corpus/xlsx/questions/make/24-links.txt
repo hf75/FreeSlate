@@ -1,0 +1,171 @@
+# Links to other workbooks: typing them, what the file keeps of the others, leading a link elsewhere, giving it up.
+== one cell
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20" "One!B1=text" "Two!A1=7"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+sources A5
+== a range, a text, a logical value, an error, an empty cell
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20" "One!A3=30" "One!B1=text" "One!B2=TRUE" "One!B3==1/0" "Two!A1=7"
+refer A1 "=SUM('{}[Rates.xlsx]One'!A1:A3)"
+refer A2 "='{}[Rates.xlsx]One'!B1&""!"""
+refer A3 "='{}[Rates.xlsx]One'!B2"
+refer A4 "='{}[Rates.xlsx]One'!B3"
+refer A5 "='{}[Rates.xlsx]One'!C9"
+refer A6 "=COUNTA('{}[Rates.xlsx]One'!A1:C9)"
+== whole columns, and sheets with a blank in their name
+base Values
+other "My Rates.xlsx" "First Sheet!A1=1" "First Sheet!A9=2" "First Sheet!C5=4" "Two!A1=7"
+refer A1 "=SUM('{}[My Rates.xlsx]First Sheet'!A:A)"
+refer A2 "=SUM('{}[My Rates.xlsx]First Sheet'!5:5)"
+refer A3 "='{}[My Rates.xlsx]Two'!A1"
+== several sheets at once
+base Values
+other Rates.xlsx "One!A1=10" "Two!A1=7" "Three!A1=5"
+refer A1 "=SUM('{}[Rates.xlsx]One:Three'!A1)"
+== a name
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20" "One!A3=30" "Total:=One!$A$1:$A$3" "Rate:=0.19"
+refer A1 "=SUM('{}Rates.xlsx'!Total)"
+refer A2 "='{}Rates.xlsx'!Rate"
+refer A3 "='{}Rates.xlsx'!Nowhere"
+== two workbooks
+base Values
+other Rates.xlsx "One!A1=10"
+other Fees.xlsx "One!A1=3"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+refer A2 "='{}[Fees.xlsx]One'!A1"
+refer A3 "='{}[Rates.xlsx]One'!A1*'{}[Fees.xlsx]One'!A1"
+sources A5
+== a workbook that is not there
+base Values
+refer A1 "='{}[Gone.xlsx]One'!A1"
+refer A2 "=IFERROR('{}[Gone.xlsx]One'!A1,""none"")"
+sources A5
+== an array and a spill
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20" "One!A3=30"
+refer-array A1:A3 "='{}[Rates.xlsx]One'!A1:A3*2"
+== the names of this workbook
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20"
+refer-name Rate "='{}[Rates.xlsx]One'!$A$2"
+put A1 =Rate+1
+== the values brought over anew
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+put A2 =A1*2
+other Rates.xlsx "One!A1=11"
+update-link Rates.xlsx
+== led to another file
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20"
+other Fees.xlsx "One!A1=3" "Two!A1=4"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+refer A2 "=SUM('{}[Rates.xlsx]One'!A1:A2)"
+change-link Rates.xlsx Fees.xlsx
+sources A5
+== led to a file with a link already
+base Values
+other Rates.xlsx "One!A1=10"
+other Fees.xlsx "One!A1=3" "One!A2=5"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+refer A2 "='{}[Fees.xlsx]One'!A2"
+change-link Rates.xlsx Fees.xlsx
+sources A5
+== led to a file that is not there
+base Values
+other Rates.xlsx "One!A1=10"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+change-link Rates.xlsx Gone.xlsx
+sources A5
+== led by hand
+base Values
+other Rates.xlsx "One!A1=10"
+other Fees.xlsx "One!A1=3"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+put A2 =A1+1
+book mode=manual before-saving=0
+change-link Rates.xlsx Fees.xlsx
+== given up
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20" "One!A3=30"
+other Fees.xlsx "One!A1=3"
+refer A1 "='{}[Rates.xlsx]One'!A1*2"
+refer A2 "='{}[Fees.xlsx]One'!A1"
+refer A3 "='{}[Rates.xlsx]One'!A1+'{}[Fees.xlsx]One'!A1"
+refer-array C1:C3 "='{}[Rates.xlsx]One'!A1:A3+1"
+put A4 =A1+A2
+break-link Rates.xlsx
+sources A5
+== given up: names keep it
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20"
+refer-name Rate "='{}[Rates.xlsx]One'!$A$2"
+put A1 =Rate+1
+refer A2 "='{}[Rates.xlsx]One'!A2"
+break-link Rates.xlsx
+== none of that name
+base Values
+other Rates.xlsx "One!A1=10"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+break-link Fees.xlsx
+update-link Fees.xlsx
+change-link Fees.xlsx Rates.xlsx
+== without the values of others
+base Values
+other Rates.xlsx "One!A1=10"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+book link-values=0
+== copied
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20" "One!A3=30" "One!B1=5"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+copy-to A1 A2:A3
+copy-to A1 B1
+== brought over by hand
+base Values
+other Rates.xlsx "One!A1=10"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+put A2 =A1+1
+other Rates.xlsx "One!A1=11"
+book mode=manual before-saving=0
+update-link Rates.xlsx
+== led by hand and calculated
+base Values
+other Rates.xlsx "One!A1=10"
+other Fees.xlsx "One!A1=3"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+put A2 =A1+1
+book mode=manual before-saving=0
+change-link Rates.xlsx Fees.xlsx
+calculate
+== a sheet's name with signs
+base Values
+other Rates.xlsx "It's 5 % #1!A1=10" "B!A1=2"
+refer A1 "='{}[Rates.xlsx]It''s 5 % #1'!A1"
+refer A2 "=SUM('{}[Rates.xlsx]It''s 5 % #1:B'!A1)"
+== what needs the workbook itself
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20" "One!A3=30"
+refer A1 "=SUMIF('{}[Rates.xlsx]One'!A1:A3,"">10"")"
+refer A2 "=SUM(OFFSET('{}[Rates.xlsx]One'!A1,1,0))"
+refer A3 "=SUMPRODUCT(--('{}[Rates.xlsx]One'!A1:A3>10))"
+refer A4 "=INDEX('{}[Rates.xlsx]One'!A1:A3,2)"
+refer A5 "=VLOOKUP(20,'{}[Rates.xlsx]One'!A1:B3,1,FALSE)"
+refer A6 "=MATCH(30,'{}[Rates.xlsx]One'!A:A,0)"
+== a formula typed anew
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+refer A1 "='{}[Rates.xlsx]One'!A2"
+sources A5
+== nothing left that needs it
+base Values
+other Rates.xlsx "One!A1=10" "One!A2=20"
+other Fees.xlsx "One!A1=3"
+refer A1 "='{}[Rates.xlsx]One'!A1"
+refer A2 "='{}[Fees.xlsx]One'!A1"
+put A1 5
+sources A5

@@ -1,0 +1,176 @@
+# Formulas typed as Lotus 1-2-3 had them (Transition formula entry): what Excel makes of each text, taken through its object model.
+== what begins a formula
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "+A1+B1" "-A1" "+5" "+""a""&""b""" "+A1" "A1"
+typed G7 "A1+1" "5+3" "(A1+B1)" "1+@SUM(A1..A3)" "+@SUM(A1..A3)" "-@SUM(A1..A3)"
+typed G13 "+ A1" " +A1" "+-A1" "++A1" "+(A1+B1)*2" "+A1=1"
+typed G19 "+1+2" "+.5*A1" "$A$1" "@sum(a1..a3)" "+a1+b1" "=A1"
+typed G25 "=5" "+A1 " "+A1%" "@SUM(A1..A3)*2" "@SUM(A1..A3)=6"
+== what is none
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "+" "@" "+A1+" "+x" "@SUM(A1..A3" "@SUM"
+typed G7 "@SUM(A1..A3))" "#A1" "/A1" """abc" "^abc" "\-"
+typed G13 "'abc" "(5)" "5%" ".5+1" "+A1 B1"
+typed G19 "@A1" "@5" "@""a""" "@(A1)" "+@A1"
+== functions
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "@PI" "@PI*2" "@NA" "@TRUE" "@FALSE" "@RAND*0"
+typed G7 "@TODAY-@TODAY" "@NOW*0" "@PI()" "@ABS(-5)" "@LN(1)" "@AVG(A1..A3)"
+typed G13 "@STD(A1..A3)" "@UNKNOWN(1)" "@AVERAGE(A1..A3)" "@STDEV(A1..A3)" "@ROWS(A1..B3)" "@COLS(A1..B3)"
+typed G19 "@COLUMNS(A1..B3)" "@SUMIF(A1..A3,2,B1..B3)" "@S(A1)" "@N(A1)" "@CELL(""address"",A1)" "@DATE(99,1,2)"
+typed G25 "@DATEVALUE(""1/2/1999"")" "@TODAY+1-@TODAY" "=PI()" "+SUM(A1:A3)" "+@SUM(A1:A3,B1)"
+typed G31 "@ERR" "@PI*0+@SUM(A1..A3)" "@NOW-@NOW" "@ISNUMBER(A1)" "@IFERROR(1/0,2)"
+== counted from zero
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "@VLOOKUP(1,A1..B3,1)" "@VLOOKUP(1,A1..B3,B1-3)" "@VLOOKUP(1,A1..B3,A1)" "@VLOOKUP(1,A1..B3,0)" "@VLOOKUP(1,A1..B3,-1)" "@VLOOKUP(1,A1..B3,1,0)"
+typed G7 "@HLOOKUP(1,A1..B3,1)" "@HLOOKUP(1,A1..B3,A1+1)" "@INDEX(A1..B3,0,1)" "@INDEX(A1..B3,A1,A1*2)" "@CHOOSE(0,1,2)"
+typed G13 "@CHOOSE(A1,1,2)" "@MID(""abc"",1,1)" "@MID(""abc"",A1,1)" "@MID(""abc"",1.5,1)" "@MID(""abc"",A1=1,1)" "@MID(""abc"",-A1,1)"
+typed G19 "@MID(""abc"",A1&""1"",1)" "@MID(""abc"",(A1),1)" "@MID(""abc"",A1%,1)" "@MID(""abc"",0,1)" "@MID(""abc"",@MID(""123"",0,1),1)" "@REPLACE(""abc"",1,1,""x"")"
+typed G25 "@FIND(""a"",""ba"",0)" "@FIND(""a"",""ba"",A1-1)" "@FIND(""a"",""ba"")" "@SEARCH(""a"",""ba"",0)" "@YEAR(5)" "@YEAR(A1)+1"
+typed G31 "@VALUE(""5"")" "@IRR(0.1,A1..A3)" "@IRR(A1..A3)" "=MID(""abc"",1,1)" "+MID(""abc"",1,1)"
+typed G37 "=@MID(""abc"",1,1)" "@LEFT(""abc"",1)" "@RIGHT(""abc"",1)" "@MONTH(45)" "@DAY(45)" "@OFFSET(A1..A1,1,1)"
+typed G43 "@INDIRECT(""A1"")" "@MATCH(2,A1..A3,0)" "@LOOKUP(2,A1..A3,B1..B3)" "@LARGE(A1..A3,1)" "@WEEKDAY(5)" "@ADDRESS(1,1)"
+typed G49 "@SUBSTITUTE(""aa"",""a"",""b"",1)" "@CODE(""a"")" "@CHAR(65)" "@ROUND(1.55,1)" "@MOD(-3,2)" "@FREQUENCY(A1..A3,2)"
+== databases
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "@DSUM(A1..B3,0,D1..D2)" "@DSUM(A1..B3,""k"",D1..D2)" "@DSUM(A1..B3,A1,D1..D2)" "@DCOUNT(A1..B3,1,D1..D2)" "@DCOUNTA(A1..B3,1,D1..D2)" "@DMAX(A1..B3,1,D1..D2)"
+typed G7 "@DMIN(A1..B3,1,D1..D2)" "@DAVERAGE(A1..B3,1,D1..D2)" "@DPRODUCT(A1..B3,1,D1..D2)" "@DSTDEV(A1..B3,1,D1..D2)" "@DSTDEVP(A1..B3,1,D1..D2)" "@DVAR(A1..B3,1,D1..D2)"
+typed G13 "@DVARP(A1..B3,1,D1..D2)" "@DGET(A1..B3,1,D1..D2)" "@DAVG(A1..B3,1,D1..D2)" "@DSTD(A1..B3,1,D1..D2)"
+== and, or, not
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "+A1=1#AND#B1=4" "+A1=1#AND#B1=4#AND#A2=2" "+A1=1#OR#B1=4#AND#A2=2" "+A1=1#AND#B1=4#OR#A2=2" "+A1=1#OR#B1=4#OR#A2=2" "@IF(#NOT#A1,1,2)"
+typed G7 "@IF(#NOT#A1=1,1,2)" "@IF(#NOT#A1=1#AND#B1=4,1,2)" "@IF(#NOT##NOT#A1,1,2)" "+#NOT#A1" "#NOT#A1" "@IF(A1=1#AND#(B1=4#OR#A2=2),1,2)"
+typed G13 "=A1=1#AND#B1=4" "+(A1=1)#AND#(B1=4)" "+A1+1#AND#B1" "+A1#and#B1" "+""a#AND#b""" "+A1<>2#AND#B1"
+typed G19 "=#NOT#A1" "@NOT(A1)" "+1#AND#1" "(A1=1)#AND#(B1=4)" "+A1#AND#"
+typed G24 "=IF(A1>0#AND#B1<3,1,2)" "=(A1#OR#B1)+1" "=A1=1#AND#NOT(B1)" "=A1#XOR#B1"
+== names
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+name one =Values!$B$1
+name rng =Values!$A$1:$A$3
+name k =5
+name f =Values!$A$1+1
+name far =Other!$A$1:$A$2
+name mixed =Values!$B2
+name whole =Values!$A:$A
+name rows1 =Values!$1:$2
+local-name local =Values!$A$2
+lotus entry=1
+typed G1 "+one" "=one" "=one+rng" "@SUM(rng)" "+$one" "@SUM($rng)"
+typed G7 "+k" "+k+1" "+f" "+far" "@SUM(far)" "=ONE*2"
+typed G13 "=mixed" "=SUM(one,rng)" "+local" "=local" "=one%" "=-one"
+typed G19 "=one^2" "=SUM(one:rng)" "@SUM(one..rng)" "=SUM(rng B1:B3)" "=SUM(gone)"
+typed G25 "=one&""x""" "=SUM(Values!rng)" "=whole" "=rows1" "=SUM(rng,Other!$A$1)" "=f+one"
+== operators and references
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "+A1^2" "+-A1^2" "=-A1^2" "=-2^2" "+2^-1" "+A1&B1"
+typed G7 "+A1<>B1" "@SUM(A1..B2)" "@SUM(A1..$B$2)" "@SUM(Values!A1..A3)"
+typed G13 "@SUM(Values!A1..Values!A3)" "+Other!A1" "@SUM(A1..A3 A2..B2)" "@SUM((A1..A2,B1))" "+A1>=B1" "+A1--B1"
+typed G19 "=SUM(A1..A3)" "=SUM(A1 .. A3)" "@SUM({1,2})" "+{1,2}" "@SUM(1:2)"
+typed G25 "@SUM(A..B)*0" "+""5""+1" "+1E2" "+1.50" "+""a""""b""" "=A1*(B1+1)"
+== at signs
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+name one =Values!$B$1
+lotus entry=1
+typed G1 "=@PI*0" "=@PI()*0" "=@A1" "=@one" "=1+@MID(""123"",1,1)" "=@SUM(A1..A3)+@SUM(B1..B3)"
+typed G7 "+@MID(""abc"",1,1)" "+LEN(@MID(""123"",1,2))" "+SUM(PI*0,1)" "+PI" "@IF(A1=1,@TRUE,@FALSE)"
+typed G13 "@IF(A1=1,TRUE,FALSE)" "+@TODAY*0" "=@TODAY()*0" "@TODAY()*0" "@SUM (A1..A3)" "@ SUM(A1..A3)"
+typed G19 "@SUM( A1..A3 , B1 )" "@MID( ""abc"" , 1 , 1 )" "@YEAR( 5 )" "@IF(A1=1,,2)" "@SUM(A1..A3,)"
+== one more
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+name one =Values!$B$1
+lotus entry=1
+typed G1 "@MID(""abc"",A1+B1,1)" "@MID(""abc"",1+A1,1)" "@MID(""abc"",A1-1,1)" "@MID(""abc"",A1+1-1,1)" "@MID(""abc"",1-A1,1)" "@MID(""abc"",A1/1,1)"
+typed G7 "@MID(""abc"",-1,1)" "@MID(""abc"",A1^2,1)" "@MID(""abc"",one-3,1)" "@MID(""abc"",""1"",1)" "@MID(""abc"",TRUE,1)" "@MID(""abc"",#N/A,1)"
+typed G13 "@MID(""abc"",A1--1,1)" "@MID(""abc"",{0,1},1)" "@MID(""abc"",0.5,1)" "@MID(""abc"",-0.5,1)"
+typed G19 "@MID(""abc"",A1>0#AND#B1>0,1)" "@MID(""abc"",A1-1.0,1)" "@MID(""abc"",A1-2,1)" "@MID(""abc"",A1+0,1)" "@MID(""abc"",(A1-1),1)" "@MID(""abc"",A1*2-1,1)"
+typed G25 "@MID(""abc"",-1+A1,1)" "@MID(""abc"",A1- 1,1)" "@MID(""abc"",A1 -1,1)" "@MID(""abc"",--1,1)" "@MID(""abc"",-A1-1,1)" "@MID(""abc"",1%,1)"
+typed G31 "@MID(""abc"",SUM(A1,A2),1)" "@MID(""abc"",A1..A2,1)"
+== unions and intersections
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "@SUM(A1:A3 A2:B2)" "@SUM((A1:A2,B1))" "+SUM(A1..A3 A2..B2)" "=SUM(A1..A3 A2..B2)" "=SUM((A1..A2,B1))" "+SUM((A1:A2,B1))"
+typed G7 "@SUM(A1..A3 A2:B2)" "@SUM((A1..A2))" "@SUM(A1..A2,(B1))" "+(A1..A2)" "=SUM(A1..B2:C3)"
+== numbers and dates as ever
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "1/2/2020" "5-3" "10:30" "1,000" "5e2" "TRUE"
+typed G7 "-5" "+5.5" "#N/A" "+1/2" "+1,000" "+TRUE"
+typed G13 "+10:30" "+1/2/2020" "-5%" "1 1/2" "+-5"
+typed G19 "+5%" "+ 5" "=5" "+0" "+007" "@TRUE"
+== functions without parentheses
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "+1+@PI*0" "+1*@PI" "@SUM(@TRUE,1)" "@SUM(1+@TRUE,1)" "+(@PI*0)" "+(@PI)"
+typed G7 "+-@PI*0" "=1+@PI" "=1+@PI*1" "@SUM(1,@TRUE)*0" "@TRUE-@TRUE*1" "@IF(@TRUE,1,2)"
+typed G13 "@IF(@TRUE=1,1,2)" "@PI%" "+@TRUE+1+@TRUE" "@NOT(@TRUE)" "@TRUE#AND#A1" "+A1#AND#@TRUE"
+typed G19 "+A1#AND#@TRUE#AND#A2" "+ @PI*0" "=@TRUE*0+@TRUE" "@PI+@SUM(A1..A3)*2" "@NOW*0+@NOW*0" "+A1+@PI"
+== several at signs
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "@SUM(A1..A3)+@AVERAGE(B1..B3)" "@ROUND(@SUM(A1..A3)/@COUNT(A1..A3),1)" "@AVERAGE(A1..A3)-@SUM(A1..A3)*2" "=@SUM(A1..A3)-@COUNT(A1..A3)" "@IF(@SUM(A1..A3)>5#AND#@COUNT(A1..A3)=3,@SUM(A1..A3),0)" "+SUM(A1:A3)+@AVERAGE(B1..B3)"
+typed G7 "@SUM(A1..A3)+AVERAGE(B1:B3)" "@LEFT(@RIGHT(""abc"",2),1)&""x""" "@SUM(A1..A3)>@SUM(B1..B3)"
+== capitals and blanks
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "@Max(B1..B3)" "@Sum(A1..A3)" "@sum(A1..A3)+1" "@sum(A1..A3)+A1" "+a1..a3" "@SUM(A1 + B1)"
+typed G7 "@SUM(A1..A3, B1)+ 1" "@LEFT(""a b"",2)" "@IF(A1 = 1, ""a b"", 2)" "@SUM(SUM(A1:A3 A2:B2))" "+SUM(@SUM(A1:A3 A2:B2))" "@SUM(A1..A3 )"
+typed G13 "@SUM(SUM((A1,B1)))" "@SUM( (A1) )" "@SUM(A1..A3)  " "@SUM(A1..A3) + 1" "+ @SUM(A1..A3)" "@SUM(A1..A3)*@SUM(B1..B3)"
+typed G19 "@IF(A1=1,SUM(A1, B1),2)" "@SUM(A1..A3)+SUM(A1:A3 A2:B2)" "+A1=1 #AND# B1=4" "+A1 = 1" "+ #NOT# A1" "+A1#AND#SUM(A1:A3 A2:B2)"
+typed G25 "+SUM(A1:A3) + 1" "+SUM( A1:A3 , B1 )" "+A1 #OR# B1" "+A1..A3" "+SUM(A1 ..A3)" "+SUM((A1..A2,B1))"
+== dates typed
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+lotus entry=1
+typed G1 "5-Jan" "Jan-99" "2:30 PM" "1/2" "2020-01-02" "1/2/2020 10:30"
+typed G7 "Jan 5, 2020" "10:30:15" "(5%)" "5 %" "1E2"
+typed G13 "January 2020" "1,234.50"
+== options that do not matter to it
+base Values Other
+data A1 "1|4" "2|5" "3|6"
+data D1 "k|q" "1|2"
+name one =Values!$B$1
+lotus entry=1
+typed G1 "+A1" "@PI" "=one"
+lotus entry=0
+typed H1 "+A1" "@PI" "=one" "=SUM(A1..A3)" "=A1#AND#B1"
+lotus entry=1 evaluation=1
+typed I1 "+""5""+1" "@SUM(rng)" "=one"
+lotus entry=0 evaluation=0

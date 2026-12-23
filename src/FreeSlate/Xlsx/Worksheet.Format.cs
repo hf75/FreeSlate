@@ -258,6 +258,7 @@ public sealed partial class Worksheet
             Cells.Ensure(r, c).Style = style;
         Refit(range.Row, range.LastRow, made.Any(m => Fitting.Wide(Workbook.Styles.CellFormat(m.Key)) || Fitting.Wide(Workbook.Styles.CellFormat(m.Value))));
         Bare(range);
+        Round(range);
         TableEditor.Formatted(this, range, said);
         Touch();
     }
