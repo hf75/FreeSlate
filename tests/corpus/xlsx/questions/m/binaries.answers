@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T12:42:44"}
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:35"}
 {"q":"Binary.Length(#binary({1,2,3}))","a":"3"}
 {"q":"Binary.Length(#binary({}))","a":"0"}
 {"q":"Binary.Length(null)","a":"null"}
@@ -466,3 +466,191 @@
 {"q":"Binary.InferContentType(#binary({0, 1, 2}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001, Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 1, 1, 1, 1}, {\"W\", 1, 1, 1, 1, 1}}]"}
 {"q":"Binary.InferContentType(#binary({65, 0, 66}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200, Csv.PotentialDelimiters = table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 1, 1}, {\",\", 1, 1, 1, 1, 1}, {\"\\t\", 0, 1, 1, 1, 1}, {\"\\t\", 1, 1, 1, 1, 1}, {\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}, {\":\", 0, 1, 1, 1, 1}, {\":\", 1, 1, 1, 1, 1}, {\"|\", 0, 1, 1, 1, 1}, {\"|\", 1, 1, 1, 1, 1}, {\"\\u0001\", 0, 1, 1, 1, 1}, {\"\\u0001\", 1, 1, 1, 1, 1}, {\"W\", 0, 1, 1, 1, 1}, {\"W\", 1, 1, 1, 1, 1}}]"}
 {"q":"Binary.InferContentType(null)","a":"error Expression.Error | [Value = null, Type = type binary]"}
+{"q":"BinaryFormat.Decimal(#binary({0,1,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,15}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Decimal(#binary({128,2,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0}))","a":"64"}
+{"q":"BinaryFormat.Decimal(#binary({0,0,0,0, 0,0,0,1, 0,0,0,2, 0,0,0,3}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Decimal, ByteOrder.LittleEndian)(#binary({15,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0}))","a":"1.5"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Decimal, ByteOrder.LittleEndian)(#binary({3,0,0,0, 2,0,0,0, 1,0,0,0, 0,0,0,0}))","a":"18446744082299486211"}
+{"q":"BinaryFormat.Decimal(#binary({0,29,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,15}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Decimal(#binary({0,1,0,1, 0,0,0,0, 0,0,0,0, 0,0,0,15}))","a":"error DataFormat.Error | null"}
+{"q":"List.FirstN(BinaryFormat.List(BinaryFormat.Null)(#binary({})), 2)","a":"{null, null}"}
+{"q":"List.FirstN(BinaryFormat.List(BinaryFormat.Null)(#binary({1})), 2)","a":"{null, null}"}
+{"q":"List.Count(BinaryFormat.List(BinaryFormat.Byte)(#binary({1, 2, 3})))","a":"3"}
+{"q":"List.FirstN(BinaryFormat.List(BinaryFormat.UnsignedInteger16)(#binary({1, 2, 3})), 1)","a":"{258}"}
+{"q":"BinaryFormat.List(BinaryFormat.UnsignedInteger16)(#binary({1, 2, 3}))","a":"error DataFormat.Error | null"}
+{"q":"BinaryFormat.Record([a = BinaryFormat.List(BinaryFormat.Byte, 2), b = BinaryFormat.Byte])(#binary({1, 2, 3}))","a":"[a = {1, 2}, b = 3]"}
+{"q":"Json.Document(\"{1a:1}\")","a":"[1a = 1]"}
+{"q":"Json.Document(\"{1.5:1}\")","a":"error DataFormat.Error | [Value = \".\", Position = 2]"}
+{"q":"Json.Document(\"{:1}\")","a":"error DataFormat.Error | [Value = \":\", Position = 1]"}
+{"q":"cut(\"a;b;c#(lf)1;;#(lf)\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 3, 2, 2}, {\";\", 1, 3, 3, 2, 2}}"}
+{"q":"cut(\";;#(lf);;#(lf)\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 3, 2, 2}, {\";\", 1, 3, 3, 2, 2}}"}
+{"q":"cut(\"a;b#(lf);#(lf)1;2\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 3, 3}, {\";\", 1, 2, 2, 3, 3}}"}
+{"q":"cut(\"#(lf)#(lf)\", \";\")","a":"error Expression.Error | [Content.Type = null]"}
+{"q":"cut(\"a;b#(lf)1;2;3\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 2, 2, 1}, {\";\", 1, 3, 2, 2, 1}}"}
+{"q":"cut(\"a;b;#(lf)1;2;#(lf)\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 3, 2, 2}, {\";\", 1, 3, 3, 2, 2}}"}
+{"q":"cut(\";a#(lf);b#(lf)\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 2, 2}, {\";\", 1, 2, 2, 2, 2}}"}
+{"q":"cut(\"a;\"\"b#(lf)c\"\";d#(lf)1;2;3\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 2, 3, 2}, {\";\", 1, 3, 3, 2, 2}}"}
+{"q":"cut(\"a;\"\"b;c\"\"#(lf)1;2\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 2, 2}, {\";\", 1, 2, 2, 2, 2}}"}
+{"q":"cut(\"a;b;c;d#(lf)1#(lf)2#(lf)3;4\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 4, 1, 4, 2}, {\";\", 1, 4, 1, 4, 2}}"}
+{"q":"cut(\"a; ;b#(lf) ; ;1\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 3, 2, 2}, {\";\", 1, 3, 3, 2, 2}}"}
+{"q":"cut(\"a b  c#(lf)1 2 3\", \"W\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\"W\", 0, 3, 3, 2, 2}, {\"W\", 1, 3, 3, 2, 2}}"}
+{"q":"cut(\" a b #(lf) c d \", \"W\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\"W\", 0, 4, 4, 2, 2}, {\"W\", 1, 4, 4, 2, 2}}"}
+{"q":"cut(\"a#(tab)b c\", \"W\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\"W\", 0, 3, 3, 1, 1}, {\"W\", 1, 3, 3, 1, 1}}"}
+{"q":"cut(\"a#(cr)b#(cr)c\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 1, 1, 3, 3}, {\";\", 1, 1, 1, 3, 3}}"}
+{"q":"cut(\"a;b#(cr,lf)1;2#(cr,lf)\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 2, 2}, {\";\", 1, 2, 2, 2, 2}}"}
+{"q":"cut(Text.Repeat(\"a;b#(lf)\", 50), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 50, 50}, {\";\", 1, 2, 2, 50, 50}}"}
+{"q":"cut(Text.Repeat(\"a;b#(lf)\", 1000), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1000, 1000}, {\";\", 1, 2, 2, 1000, 1000}}"}
+{"q":"cut(Text.Repeat(\"a;b;c;d;e;f;g;h#(lf)\", 5000), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 8, 8, 4095, 4095}, {\";\", 1, 8, 8, 4095, 4095}}"}
+{"q":"cut(Text.ToBinary(\"a;b\", TextEncoding.Unicode, true), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"cut(Text.ToBinary(\"a;b\", TextEncoding.Utf8, true), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"kinds(\"a\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"\")","a":"[Content.Type = null]"}
+{"q":"kinds(\" \")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"#(lf)\")","a":"[Content.Type = null]"}
+{"q":"kinds(\"%PDF-1.4#(lf)%\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"<?xml version=\"\"1.0\"\"?><a/>\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"<html><body>a</body></html>\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"<a/>\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"GIF89a\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"BM\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"{\\rtf1 a}\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"[1, 2]\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"section Section1; shared A = 1;\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(Text.ToBinary(\"a;b\", TextEncoding.Unicode, true))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200]"}
+{"q":"kinds(Text.ToBinary(\"a;b\", TextEncoding.Unicode, false))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200]"}
+{"q":"kinds(Text.ToBinary(\"a;b\", TextEncoding.BigEndianUnicode, true))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1201]"}
+{"q":"kinds(Text.ToBinary(\"a;b\", TextEncoding.BigEndianUnicode, false))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(Text.ToBinary(\"a;b\", TextEncoding.Utf8, true))","a":"[Content.Type = \"text/csv\", Content.Encoding = 65001]"}
+{"q":"kinds(Text.ToBinary(\"ä;ö\", TextEncoding.Utf8))","a":"[Content.Type = \"text/csv\", Content.Encoding = 65001]"}
+{"q":"kinds(Text.ToBinary(\"ä;ö\", 1252))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({37, 80, 68, 70}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({31, 139, 8, 0}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({208, 207, 17, 224, 161, 177, 26, 225}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({80, 75}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({80, 75, 3}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({80, 75, 3, 4, 20, 0}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({80, 75, 5, 6}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({137, 80, 78, 71}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({137, 80, 78, 71, 13, 10, 26, 10}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({255, 216, 255, 224}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({0, 0, 0, 0}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({1, 2, 3, 4}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({65, 0, 66, 0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200]"}
+{"q":"kinds(#binary({0, 65, 0, 66}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({65, 66, 0, 67}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({255, 254}))","a":"[Content.Type = null, Content.Encoding = 1200]"}
+{"q":"kinds(#binary({254, 255}))","a":"[Content.Type = null, Content.Encoding = 1201]"}
+{"q":"kinds(#binary({239, 187, 191}))","a":"[Content.Type = null, Content.Encoding = 65001]"}
+{"q":"kinds(Binary.Compress(Text.ToBinary(\"abc\"), Compression.GZip))","a":"[Content.Type = null]"}
+{"q":"kinds(Binary.Compress(Text.ToBinary(\"abc\"), Compression.Deflate))","a":"[Content.Type = null]"}
+{"q":"cut(\"a;b;c#(lf)1;2\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 3, 2, 1}, {\";\", 1, 3, 3, 2, 1}}"}
+{"q":"cut(\"a;b;c#(lf)1;2#(lf)1#(lf)2\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 1, 4, 2}, {\";\", 1, 3, 1, 4, 2}}"}
+{"q":"cut(\"a;b;c#(lf)1#(lf)1;2;3#(lf)4\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 3, 4, 2}, {\";\", 1, 3, 3, 4, 2}}"}
+{"q":"cut(\"a#(lf)1;2;3#(lf)1;2\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 1, 3, 1}, {\";\", 1, 3, 1, 3, 1}}"}
+{"q":"cut(Text.ToBinary(\"a;b\", TextEncoding.BigEndianUnicode, false), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 1, 1, 1, 1}, {\";\", 1, 1, 1, 1, 1}}"}
+{"q":"cut(Text.ToBinary(\"a;b\", TextEncoding.Unicode, false), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"cut(Text.Repeat(\"a;b;c;d;e;f;g;h#(lf)\", 4096), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 8, 8, 4095, 4095}, {\";\", 1, 8, 8, 4095, 4095}}"}
+{"q":"cut(Text.Repeat(\"a;b;c;d;e;f;g;h#(lf)\", 4096) & \"a\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 8, 8, 4095, 4095}, {\";\", 1, 8, 8, 4095, 4095}}"}
+{"q":"cut(Text.Repeat(\"a;b;c;d;e;f;g#(cr,lf)\", 5000), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 7, 7, 4369, 4369}, {\";\", 1, 7, 7, 4369, 4369}}"}
+{"q":"cut(\"a;b#(lf)   #(lf)1;2\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 3, 2}, {\";\", 1, 2, 2, 3, 2}}"}
+{"q":"cut(\"a;b#(lf)#(tab)#(lf)1;2\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 3, 2}, {\";\", 1, 2, 2, 3, 2}}"}
+{"q":"cut(\"   #(lf)a b\", \"W\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\"W\", 0, 2, 2, 2, 2}, {\"W\", 1, 2, 2, 2, 2}}"}
+{"q":"cut(\"a,b#(lf)c\", \",\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 2, 2, 2, 1}, {\",\", 1, 2, 2, 2, 1}}"}
+{"q":"cut(\"\"\"a,b\"\"#(lf)\"\"c\"\"\", \",\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\",\", 0, 1, 1, 2, 2}, {\",\", 1, 1, 1, 2, 2}}"}
+{"q":"cut(\"a\"\"b;c\"\"d;e\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 3, 3, 1, 1}, {\";\", 1, 3, 3, 1, 1}}"}
+{"q":"kinds(#binary({0, 0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({0, 65, 0, 0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({65, 0, 0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({65, 0, 0, 0}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({65, 0, 1, 0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200]"}
+{"q":"kinds(#binary({0, 1}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({1, 0}))","a":"[Content.Type = null, Content.Encoding = 1200]"}
+{"q":"kinds(#binary({65, 66, 67, 0}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({9, 65}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({11, 65}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({12, 65}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({27, 65}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({26}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({127, 65}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({7, 65}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({65, 1}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({0, 65, 66}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({65, 0, 66, 67}))","a":"[Content.Type = null]"}
+{"q":"kinds(#binary({255, 254, 10, 0}))","a":"[Content.Type = null, Content.Encoding = 1200]"}
+{"q":"kinds(#binary({255, 254, 65, 0, 1, 0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200]"}
+{"q":"kinds(#binary({239, 187, 191, 1}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 65001]"}
+{"q":"kinds(#binary({195, 164}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({195, 40}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({195}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({65, 195}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({226, 130, 172}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({240, 159, 152, 128}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 65001]"}
+{"q":"kinds(#binary({237, 160, 128}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(#binary({255, 254, 0, 0, 65, 0, 0, 0}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12000]"}
+{"q":"kinds(#binary({0, 0, 254, 255, 0, 0, 0, 65}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 12001]"}
+{"q":"kinds(#binary({43, 47, 118, 56}))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(\"a  b#(lf)c  d#(lf)\")","a":"[Content.Type = \"text/csv\"]"}
+{"q":"Record.FieldNames(Binary.InferContentType(Text.ToBinary(\"aaa  bb   c#(lf)1    22   33#(lf)\")))","a":"<{text}> {\"Content.Type\", \"Csv.PotentialDelimiters\"}"}
+{"q":"Record.FieldNames(Binary.InferContentType(Text.ToBinary(\"a#(cr)#(cr)\")))","a":"<{text}> {\"Content.Type\", \"Csv.PotentialDelimiters\"}"}
+{"q":"Binary.View(null, [GetLength = () => 3])","a":"error Expression.Error | [GetLength = function () as any]"}
+{"q":"Binary.Length(Binary.View(null, [GetStream = () => Text.ToBinary(\"abc\")]))","a":"3"}
+{"q":"Binary.View(null, [GetStream = () => error \"x\"])","a":"error Expression.Error | x | null"}
+{"q":"Binary.View(#binary({1, 2}), [GetStream = () => error \"x\"])","a":"error Expression.Error | x | null"}
+{"q":"Binary.View(#binary({1, 2}), [GetStream = () => 5])","a":"error Expression.Error | [Value = 5, Type = type binary]"}
+{"q":"Binary.Length(Binary.View(#binary({1, 2}), [GetLength = () => \"a\"]))","a":"2"}
+{"q":"Binary.Length(Binary.View(#binary({1, 2}), [GetLength = 5]))","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"Binary.Length(Binary.View(#binary({1, 2}), [GetLength = (x) => 5]))","a":"2"}
+{"q":"Binary.Length(Binary.View(#binary({1, 2}), [Foo = 1]))","a":"2"}
+{"q":"Binary.Range(Binary.View(#binary({1, 2, 3}), [OnRange = (o, c) => error \"x\"]), 1, 1)","a":"binary 02"}
+{"q":"Binary.Range(Binary.View(#binary({1, 2, 3}), [GetStream = () => #binary({7, 8, 9})]), 1, 1)","a":"binary 02"}
+{"q":"Binary.Range(Binary.View(#binary({1, 2, 3}), [OnRange = (o, c) => Binary.FromList({o, if c = null then 99 else c})]), 1)","a":"binary 0163"}
+{"q":"Binary.Buffer(Binary.View(#binary({1, 2, 3}), [GetLength = () => 5]))","a":"binary 010203"}
+{"q":"Binary.Length(Binary.Buffer(Binary.View(#binary({1, 2, 3}), [GetLength = () => 5])))","a":"3"}
+{"q":"Binary.View(#binary({1}), []) = #binary({1})","a":"true"}
+{"q":"Text.FromBinary(Binary.View(null, [GetStream = () => Text.ToBinary(\"abc\")]))","a":"\"abc\""}
+{"q":"Binary.ViewError([Reason = \"a\", Message = \"b\"])","a":"[Reason = \"a\", Message = \"b\"]"}
+{"q":"Binary.ViewError([])","a":"error Expression.Error | []"}
+{"q":"Binary.ViewFunction(5)","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"List.Select({0..31}, (b) => kinds(#binary({65, b, 66}))[Content.Type] <> null)","a":"{0, 1, 9, 10, 11, 13}"}
+{"q":"List.Select({0..31}, (b) => kinds(#binary({b, 65, 66}))[Content.Type] <> null)","a":"{0, 1, 9, 10, 11, 13}"}
+{"q":"List.Select({0..31}, (b) => kinds(#binary({65, 66, 67, 68, 69, b, 70, 71}))[Content.Type] <> null)","a":"{1, 9, 10, 11, 13}"}
+{"q":"List.Select({127..255}, (b) => kinds(#binary({65, b, 66}))[Content.Type] = null)","a":"{}"}
+{"q":"List.Transform({0..8}, (n) => Record.FieldOrDefault(kinds(Text.ToBinary(Text.Repeat(\"a\", n) & \"ä\")), \"Content.Encoding\"))","a":"{null, null, null, null, null, null, null, null, null}"}
+{"q":"List.Transform({0..8}, (n) => Record.FieldOrDefault(kinds(Text.ToBinary(\"ä\" & Text.Repeat(\"a\", n))), \"Content.Encoding\"))","a":"{null, null, 65001, 65001, 65001, 65001, 65001, 65001, 65001}"}
+{"q":"List.Transform({0..8}, (n) => Record.FieldOrDefault(kinds(Text.ToBinary(Text.Repeat(\"a\", n) & \"€\")), \"Content.Encoding\"))","a":"{null, null, null, null, null, null, null, null, null}"}
+{"q":"List.Transform({1..6}, (n) => Record.FieldOrDefault(kinds(Text.ToBinary(Text.Repeat(\"ä\", n))), \"Content.Encoding\"))","a":"{null, 65001, 65001, 65001, 65001, 65001}"}
+{"q":"List.Transform({0..8}, (n) => Record.FieldOrDefault(kinds(Binary.Combine({Text.ToBinary(Text.Repeat(\"ä\", n)), #binary({228})})), \"Content.Encoding\"))","a":"{null, null, 65001, 65001, 65001, 65001, 65001, 65001, 65001}"}
+{"q":"List.Transform({0..8}, (n) => Record.FieldOrDefault(kinds(Binary.Combine({Text.ToBinary(Text.Repeat(\"ä\", n)), #binary({228, 65, 66})})), \"Content.Encoding\"))","a":"{null, 65001, 65001, 65001, 65001, 65001, 65001, 65001, 65001}"}
+{"q":"kinds(Text.ToBinary(Text.Repeat(\"a\", 65535) & \"ä\"))","a":"[Content.Type = null]"}
+{"q":"kinds(Text.ToBinary(Text.Repeat(\"a\", 70000) & \"ä\"))","a":"[Content.Type = null]"}
+{"q":"List.Transform({1..9}, (n) => kinds(#binary(List.FirstN(List.Repeat({65, 0}, 5), n))))","a":"{[Content.Type = \"text/csv\"], [Content.Type = null, Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200]}"}
+{"q":"List.Transform({1..9}, (n) => kinds(#binary(List.FirstN(List.Repeat({0, 65}, 5), n))))","a":"{[Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001]}"}
+{"q":"List.Transform({0..10}, (n) => kinds(#binary(List.Repeat({65, 0}, n) & {66, 67})))","a":"{[Content.Type = \"text/csv\"], [Content.Type = null], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200]}"}
+{"q":"List.Transform({0..10}, (n) => kinds(#binary({66, 67} & List.Repeat({65, 0}, n))))","a":"{[Content.Type = \"text/csv\"], [Content.Type = null], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200]}"}
+{"q":"List.Transform({0..10}, (n) => kinds(#binary(List.Repeat({0, 65}, n) & {66, 67})))","a":"{[Content.Type = \"text/csv\"], [Content.Type = null], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001]}"}
+{"q":"List.Transform({0..10}, (n) => kinds(#binary({66, 67} & List.Repeat({0, 65}, n))))","a":"{[Content.Type = \"text/csv\"], [Content.Type = null], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001]}"}
+{"q":"kinds(Text.ToBinary(\"a€b\", TextEncoding.Unicode))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200]"}
+{"q":"kinds(Text.ToBinary(\"日本語\", TextEncoding.Unicode))","a":"[Content.Type = \"text/csv\"]"}
+{"q":"kinds(Text.ToBinary(\"日本語 abc\", TextEncoding.Unicode))","a":"[Content.Type = \"text/csv\", Content.Encoding = 1200]"}
+{"q":"List.Transform({{2, 0}, {1, 0, 1, 0}, {1, 0, 65, 0}, {2, 0, 65, 0}, {65, 0, 2, 0}, {65, 0, 0, 0, 65, 0}, {65, 0, 65, 0, 0, 0}, {10, 0}, {10, 0, 65, 0}}, (b) => kinds(#binary(b)))","a":"{[Content.Type = null, Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = null], [Content.Type = null], [Content.Type = null], [Content.Type = null, Content.Encoding = 1200], [Content.Type = \"text/csv\", Content.Encoding = 1200]}"}
+{"q":"List.Transform({{255, 254, 1, 0}, {255, 254, 65, 0, 2, 0}, {254, 255, 0, 1}, {239, 187, 191, 2}, {239, 187, 191, 65, 2}}, (b) => kinds(#binary(b)))","a":"{[Content.Type = \"text/csv\", Content.Encoding = 1200], [Content.Type = null], [Content.Type = \"text/csv\", Content.Encoding = 1201], [Content.Type = null], [Content.Type = null]}"}
+{"q":"List.Transform({{1}, {1, 1}, {65, 2}, {0, 2}, {0, 65, 0, 2}, {0, 0, 65}, {0, 0, 0}, {0, 65, 0, 0, 0, 65}}, (b) => kinds(#binary(b)))","a":"{[Content.Type = \"text/csv\"], [Content.Type = \"text/csv\"], [Content.Type = null], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001]}"}
+{"q":"List.Transform({{65, 0, 0, 0, 0, 0}, {1, 0, 0, 0, 0, 0, 0, 0}, {65, 0, 0, 0, 0, 65}, {0, 0, 0, 65}, {0, 0, 0, 2}, {0, 0, 0, 10}, {0, 0, 0, 65, 0, 0, 0, 59, 0, 0, 0, 66}, {65, 0, 0, 0, 59, 0, 0, 0, 66, 0, 0, 0}}, (b) => kinds(#binary(b)))","a":"{[Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = null], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = null], [Content.Type = null, Content.Encoding = 12001], [Content.Type = \"text/csv\", Content.Encoding = 12001], [Content.Type = null]}"}
+{"q":"cut(#binary({0, 0, 0, 65, 0, 0, 0, 59, 0, 0, 0, 66}), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"cut(Text.ToBinary(\";a;b\", TextEncoding.Unicode, false), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"cut(\"ä;ö;ü\", \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"cut(#binary({255, 254, 0, 0, 65, 0, 0, 0, 59, 0, 0, 0, 66, 0, 0, 0}), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"cut(#binary({0, 0, 254, 255, 0, 0, 0, 65, 0, 0, 0, 59, 0, 0, 0, 66}), \";\")","a":"table [PotentialDelimiter = any, QuoteStyle = any, MaxColumns = any, NonEmptyColumns = any, MaxRows = any, NonEmptyRows = any] {{\";\", 0, 2, 2, 1, 1}, {\";\", 1, 2, 2, 1, 1}}"}
+{"q":"kinds(#binary({195, 164, 10, 10}))","a":"[Content.Type = null, Content.Encoding = 65001]"}
+{"q":"kinds(#binary({195, 164, 2, 65}))","a":"[Content.Type = \"text/csv\", Content.Encoding = 65001]"}
+{"q":"List.Select({128..255}, (b) => enc({b, 164, 65, 65}) = 65001)","a":"{194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223}"}
+{"q":"List.Select({0..255}, (b) => enc({195, b, 65, 65}) = 65001)","a":"{128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191}"}
+{"q":"List.Select({128..255}, (b) => enc({b, 164, 164, 65}) = 65001)","a":"{194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 238, 239}"}
+{"q":"List.Select({128..255}, (b) => enc({b, 164, 164, 164}) = 65001)","a":"{194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 238, 239, 240, 241, 242, 243}"}
+{"q":"List.Select({0..255}, (b) => enc({224, b, 164, 65}) = 65001)","a":"{160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191}"}
+{"q":"List.Select({0..255}, (b) => enc({237, b, 164, 65}) = 65001)","a":"{128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159}"}
+{"q":"List.Select({0..255}, (b) => enc({240, b, 164, 164}) = 65001)","a":"{144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191}"}
+{"q":"List.Select({0..255}, (b) => enc({244, b, 164, 164}) = 65001)","a":"{128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143}"}
+{"q":"List.Transform({{228, 65, 66, 195, 164, 65, 65}, {255, 195, 164, 65, 65}, {164, 195, 164, 65, 65}, {195, 195, 164, 65, 65}, {195, 164, 255, 255, 255}, {65, 65, 195, 164, 65, 65}, {65, 195, 164, 65, 65}, {195, 164, 65, 65, 228, 65, 66, 67, 68}}, enc)","a":"{null, null, null, null, 65001, 65001, 65001, null}"}
+{"q":"List.Transform({{65, 65, 226, 130, 172, 65}, {226, 130, 172, 65, 65}, {65, 240, 159, 152, 128}, {240, 159, 152, 65, 65}, {226, 130, 65, 65, 65}, {195, 164, 195, 40}, {195, 40, 195, 164, 65, 65}}, enc)","a":"{65001, 65001, 65001, null, null, 65001, null}"}
