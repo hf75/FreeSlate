@@ -742,7 +742,7 @@ abstract partial class SheetPainter
                 if (format.Alignment.TextRotation != 0)
                     continue;
                 if (cell.Kind == ValueKind.Text && sheet.RichText(row, cell.Column) is { } rich)
-                    gap = Math.Max(gap, RunsGap(rich.Runs(format.Font)));
+                    gap = Math.Max(gap, RunsGap(rich.Runs(format.Font, styles.DefaultFont)));
                 else
                     gap = Math.Max(gap, Gap(format.Font));
             }
@@ -756,7 +756,7 @@ abstract partial class SheetPainter
     {
         if (sheet.RichText(row, column) is { } rich && rich.Text == text)
         {
-            var runs = rich.Runs(font);
+            var runs = rich.Runs(font, styles.DefaultFont);
             if (runs.Count > 0)
                 return runs;
         }

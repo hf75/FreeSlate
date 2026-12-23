@@ -11,7 +11,7 @@ namespace XlsxCheck.Xls;
 /// The records of an .xls file as they are compared with those of another file of the same workbook: what a record names by a
 /// number of its file (a font, a format, a text) told by what it is, and places in the file left out.
 /// </summary>
-sealed class XlsRecords
+sealed partial class XlsRecords
 {
     public sealed record Entry(int Type, byte[] Data);
 
@@ -149,7 +149,7 @@ sealed class XlsRecords
                         var number = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(6));
                         var text = (uint)number < (uint)book.Strings.Count ? book.Strings[number] : null;
                         Put(U16(data, 2), "LabelSst", text == null ? "?" : text.Text + string.Concat((text.Runs ?? []).Select(r => $" [{r.At}: {Font(r.Font)}]"))
-                            + (text.Phonetic == null ? "" : " {" + Convert.ToHexString(text.Phonetic) + "}"), U16(data, 4));
+                            + (text.Phonetic is { Length: >= 6 } said ? " {" + Font(U16(said, 4)) + " " + Convert.ToHexString(said.AsSpan(6)) + "}" : ""), U16(data, 4));
                         break;
                     }
                 case 0x0006:
@@ -300,6 +300,8 @@ sealed class XlsRecords
                 return $"{Math.Round(U16(data, 0) / 300.0)} {Math.Round(U16(data, 2) / 300.0)} {Convert.ToHexString(data.AsSpan(4))}";
             case 0x00E5:
                 return string.Join(" ", Enumerable.Range(0, U16(data, 0)).Select(i => Convert.ToHexString(data.AsSpan(2 + 8 * i, 8))).Order(StringComparer.Ordinal));
+            case 0x00EF:
+                return $"{Font(U16(data, 0))} {Convert.ToHexString(data.AsSpan(2))}";
             case 0x088D:
                 return Convert.ToHexString(data.AsSpan(12));
             case 0x0896:
@@ -322,9 +324,11 @@ sealed class XlsRecords
     {
         var counts = new Dictionary<int, int>();
         var differential = records.Where(r => r.Type == 0x088D).Select(r => Convert.ToHexString(r.Data.AsSpan(12))).ToList();
+        foreach (var fact in Conditions(records))
+            yield return fact;
         foreach (var entry in records)
         {
-            if (Data(entry) is not { } text)
+            if (entry.Type is 0x01B0 or 0x01B1 or 0x0879 or 0x087A or 0x087B || Data(entry) is not { } text)
                 continue;
             var number = counts[entry.Type] = counts.GetValueOrDefault(entry.Type) + 1;
             if (entry.Type == 0x088D)

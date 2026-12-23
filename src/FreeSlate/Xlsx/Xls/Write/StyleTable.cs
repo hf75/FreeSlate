@@ -66,7 +66,7 @@ sealed partial class StyleTable
         // never four, so that those after them count from five.
         for (var i = 0; i < 4; i++)
             fonts.Add(FontRecord(normal));
-        fontPlaces[Convert.ToHexString(fonts[0])] = 0;
+        fontPlaces[FontKey(normal, fonts[0])] = 0;
         knownFonts[normal] = 0;
 
         var all = styles.NamedStyles;
@@ -100,6 +100,7 @@ sealed partial class StyleTable
             xfs.Add(new Xf(style.Format, true, NoParent));
         }
         var formatsOfCells = styles.CellFormats;
+        var made = new Dictionary<Parts, int>();
         cells = new int[Math.Max(1, formatsOfCells.Count)];
         for (var i = 0; i < cells.Length; i++)
         {
@@ -108,11 +109,14 @@ sealed partial class StyleTable
             if (i == 0)
             {
                 xfs[Default] = xf;
+                made.Add(Of(xf), Default);
                 cells[0] = Default;
             }
+            else if (made.TryGetValue(Of(xf), out var same))
+                cells[i] = same;
             else if (xfs.Count < MostFormats)
             {
-                cells[i] = xfs.Count;
+                made.Add(Of(xf), cells[i] = xfs.Count);
                 xfs.Add(xf);
             }
             else
@@ -127,6 +131,32 @@ sealed partial class StyleTable
 
     /// <summary>The number of the XF record of a cell format by its place among the workbook's cell formats.</summary>
     public int Cell(int style) => (uint)style < (uint)cells.Length ? cells[style] : Default;
+
+    /// <summary>What makes a format of cells one of its own; Excel writes formats of the same parts once (measured), those with another entry for the same font apart.</summary>
+    readonly record struct Parts(string Number, int FontId, CellFont Font, CellFill Fill, Styles.CellBorder Border, CellAlignment Alignment, CellProtection Protection, int Parent, int Used, bool Quoted, bool Button);
+
+    Parts Of(in Xf xf)
+    {
+        var format = xf.Format;
+        return new Parts(Number(format), format.FontId, format.Font, format.Fill, format.Border, format.Alignment, format.Protection, xf.Parent, Used(format), format.QuotePrefix, format.PivotButton);
+    }
+
+    /// <summary>A number format by its code, those all versions and languages have by their number.</summary>
+    string Number(CellFormat format) => styles.NumberFormats.TryGetValue(format.NumberFormatId, out var code) && Common(code) is var common ? common is { } known ? "#" + known : code : "#" + format.NumberFormatId;
+
+    /// <summary>
+    /// The parts a format of cells calls its own: those that are not as its style has them, whatever the .xlsx says, and
+    /// those it is to have and the style leaves out (as Excel writes them).
+    /// </summary>
+    int Used(CellFormat format)
+    {
+        var used = Applied(format);
+        if ((uint)format.NamedFormatIndex >= (uint)styles.NamedFormats.Count)
+            return used;
+        var parent = styles.NamedFormats[format.NamedFormatIndex];
+        return used & ~Applied(parent) | (Number(format) != Number(parent) ? 4 : 0) | (format.FontId != parent.FontId || !format.Font.Equals(parent.Font) ? 8 : 0) | (!format.Alignment.Equals(parent.Alignment) ? 0x10 : 0)
+            | (!format.Border.Equals(parent.Border) ? 0x20 : 0) | (!format.Fill.Equals(parent.Fill) ? 0x40 : 0) | (!format.Protection.Equals(parent.Protection) ? 0x80 : 0);
+    }
 
     /// <summary>The place of a named style among the file's; -1 for one it does not have.</summary>
     public int StyleIndex(string name) => named.FindIndex(n => string.Equals(n.Style.Name, name, StringComparison.OrdinalIgnoreCase));
@@ -148,7 +178,9 @@ sealed partial class StyleTable
         if (knownFonts.TryGetValue(font, out var number))
             return number;
         var record = FontRecord(font);
-        var key = Convert.ToHexString(record);
+        // Fonts that differ only in what their record cannot say, the exact color and the theme's font, are two: what a
+        // format's extension says of its font holds for all formats with that font.
+        var key = FontKey(font, record);
         if (!fontPlaces.TryGetValue(key, out var place))
         {
             place = fonts.Count;
@@ -157,6 +189,9 @@ sealed partial class StyleTable
         }
         return knownFonts[font] = place < 4 ? place : place + 1;
     }
+
+    static string FontKey(CellFont font, byte[] record) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Convert.ToHexString(record)} {(int)font.Scheme} {(int)(font.Color?.Kind ?? 0)} {font.Color?.Value} {font.Color?.Tint}");
 
     /// <summary>The color of a font by its number: of the palette's colors the nearest, 7FFF for that of the system's text.</summary>
     int FontColor(StyleColor? color) => color switch
@@ -209,16 +244,18 @@ sealed partial class StyleTable
         return free;
     }
 
+    /// <summary>The place of a number format in the list Excel keeps of them (<see cref="FormatPlaces"/>); that of the general one for a number that has none.</summary>
+    public int FormatPlace(int id)
+    {
+        var own = id < 164 ? -1 : formats.Where(f => f.Id >= 164).ToList().FindIndex(f => f.Id == id);
+        return own >= 0 ? FormatPlaces.Own + own : Math.Max(0, FormatPlaces.Place(id));
+    }
+
     // ------------------------------------------------------------------------------------------------------------
     // Cell formats
 
-    /// <summary>A tint in the steps files count it in, cut off as Excel does (0.4 as 13,106 of 32,767).</summary>
-    public static int Tint(double tint)
-    {
-        var steps = Math.Clamp(tint, -1, 1) * 32767;
-        var whole = Math.Round(steps);
-        return (int)(Math.Abs(steps - whole) < 1e-6 ? whole : Math.Truncate(steps));
-    }
+    /// <summary>A tint in the steps files count it in, cut off as Excel does (0.4 as 13,106 of 32,767, 0.799981688894314 as 26,212).</summary>
+    public static int Tint(double tint) => (int)(Math.Clamp(tint, -1, 1) * 32767);
 
     /// <summary>A color by its number: of the palette, or 64 and 65 for the system's text and ground.</summary>
     int Index(StyleColor? color, int none) => color switch
@@ -244,15 +281,8 @@ sealed partial class StyleTable
         output.U8((int)alignment.Horizontal | (alignment.WrapText ? 8 : 0) | (int)alignment.Vertical << 4 | (alignment.JustifyLastLine ? 0x80 : 0));
         output.U8(alignment.TextRotation is >= 0 and <= 180 or 255 ? alignment.TextRotation : 0);
         output.U8(Math.Clamp(alignment.Indent, 0, 15) | (alignment.ShrinkToFit ? 0x10 : 0) | (alignment.ReadingOrder & 3) << 6);
-        var used = Applied(format);
-        // A style's format says which parts the style leaves out, a cell's which are its own: those that are not as its style
-        // has them, whatever the .xlsx says, and those it is to have and the style leaves out (as Excel writes them).
-        if (xf.Style)
-            used = ~used & 0xFC;
-        else if ((uint)format.NamedFormatIndex < (uint)styles.NamedFormats.Count && styles.NamedFormats[format.NamedFormatIndex] is var parent)
-            used = used & ~Applied(parent) | (NumberFormat(format.NumberFormatId) != NumberFormat(parent.NumberFormatId) ? 4 : 0) | (!format.Font.Equals(parent.Font) ? 8 : 0)
-                | (!alignment.Equals(parent.Alignment) ? 0x10 : 0) | (!border.Equals(parent.Border) ? 0x20 : 0) | (!fill.Equals(parent.Fill) ? 0x40 : 0) | (!protection.Equals(parent.Protection) ? 0x80 : 0);
-        output.U8(used);
+        // A style's format says which parts the style leaves out, a cell's which are its own.
+        output.U8(xf.Style ? ~Applied(format) & 0xFC : Used(format));
         static int Line(BorderEdge edge) => (int)edge.Style & 0xF;
         var diagonal = border.DiagonalUp || border.DiagonalDown ? border.Diagonal : default;
         // Beside lines, the edges without one have the color of the system's text.
@@ -461,9 +491,13 @@ sealed partial class StyleTable
             output.Begin(Rt.Style).U16(xf | 0x8000).U8(id).U8(level).End();
         else
             output.Begin(Rt.Style).U16(xf).Text(name).End();
+        // Of a style of the user's the record has said everything where its format has no more to say (measured).
+        var colors = new FormatProperties(styles).Colors(xfs[xf].Format);
+        if (!builtin && !style.Hidden && colors.Count == 0)
+            return;
         output.BeginFuture(Rt.StyleExt).U8((builtin ? 1 : 0) | (style.Hidden ? 2 : 0) | (builtin && style.CustomBuiltin ? 4 : 0));
         output.U8(builtin ? Category(id) : 0).U8(builtin ? id : 0xFF).U8(builtin ? level : 0xFF).WideText(name);
-        new FormatProperties(styles).Colors(xfs[xf].Format).Write(output);
+        colors.Write(output);
         output.End();
     }
 
@@ -479,7 +513,8 @@ sealed partial class StyleTable
     void TableStyles(BiffWriter output)
     {
         var list = part?.Elements().FirstOrDefault(e => e.Name.LocalName == "tableStyles");
-        var own = list?.Elements().Where(e => e.Name.LocalName == "tableStyle" && (string?)e.Attribute("name") is { Length: > 0 and <= 255 }).ToList() ?? [];
+        // One of the name of a style of Excel's stands for that style and is none of the workbook's (measured).
+        var own = list?.Elements().Where(e => e.Name.LocalName == "tableStyle" && (string?)e.Attribute("name") is { Length: > 0 and <= 255 } name && !IsExcels(name)).ToList() ?? [];
         // Excel counts its own styles, 144 of them, with the workbook's.
         // A usual style no style has the name of is none (measured).
         string Usual(string attribute, string usual) => list == null ? usual : (string?)list.Attribute(attribute) is { } name && (IsExcels(name) || own.Exists(s => string.Equals((string?)s.Attribute("name"), name, StringComparison.OrdinalIgnoreCase))) ? name : "";

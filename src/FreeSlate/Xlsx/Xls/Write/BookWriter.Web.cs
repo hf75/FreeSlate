@@ -35,28 +35,25 @@ sealed partial class BookWriter
     /// <param name="range">Its cells, where it is a range.</param>
     static void WebPage(BiffWriter to, System.Xml.Linq.XElement item, int kind, RangeRef? range)
     {
-        const int LastOfCells = 4, Longest = 255, Again = 2, OneFile = 8;
-        var file = Text(item, "destinationFile") ?? "";
+        const int LastOfCells = 4, Longest = 255, Again = 2;
         var texts = new BiffWriter();
-        // The texts are counted together with the last word, and each has an even size.
         texts.Begin(Rt.WebPub);
         if (kind > LastOfCells)
             Put(Text(item, "sourceObject"));
-        Put(file);
+        Put(Text(item, "destinationFile"));
         Put(Text(item, "divId"));
         Put(Text(item, "title"));
-        texts.U16(0);
         var size = texts.Size;
         texts.End();
-        var archive = file.EndsWith(".mht", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".mhtml", StringComparison.OrdinalIgnoreCase);
         to.Begin(Rt.WebPub);
         if (range is { } cells)
             to.Header(Rt.WebPub, cells);
         else
             to.Header(Rt.WebPub);
-        to.U8(kind).U8(0).U16((Flag(item, "autoRepublish") ? Again : 0) | (archive ? OneFile : 0)).U16(0).U16(0);
-        to.I32(Whole(item, "id") ?? 0).I32(size).Bytes(texts.Written[4..]).End();
+        to.U8(kind).U8(0).U16(Flag(item, "autoRepublish") ? Again : 0).U16(0).U16(0);
+        to.I32(Whole(item, "id") ?? 0).I32(size).Bytes(texts.Written[4..]).U16(0).End();
 
+        // Each text has an even size.
         void Put(string? text)
         {
             var said = XString.Decode(text ?? "");

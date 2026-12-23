@@ -77,8 +77,11 @@ sealed partial class LaterParts
                 var changing = new CellRef[Math.Min((int)cells, record.Remaining / 4)];
                 for (var i = 0; i < changing.Length; i++)
                     changing[i] = new CellRef(record.U16(), record.U16());
-                all.Add(With(Element("scenario", ("name", name), ("locked", locked ? true : null), ("hidden", hidden ? true : null), ("count", changing.Length), ("user", Given(user)), ("comment", Given(comment))),
-                    changing.Select(c => Element("inputCells", ("r", c.ToString()), ("val", record.XLUnicodeString()))).ToArray<object>()));
+                var values = Array.ConvertAll(changing, _ => record.XLUnicodeString());
+                // How the numbers are shown, by their places in Excel's list (measured; the specification calls the words unused).
+                var formats = Array.ConvertAll(changing, _ => record.Remaining >= 2 ? owner.FormatAt(record.U16()) : 0);
+                all.Add(With(Element("scenario", ("name", name), ("locked", locked ? true : null), ("hidden", hidden ? true : null), ("count", changing.Length), ("user", string.IsNullOrWhiteSpace(user) ? null : user), ("comment", Given(comment))),
+                    changing.Select((c, i) => Element("inputCells", ("r", c.ToString()), ("val", values[i]), ("numFmtId", Unless(formats[i], 0)))).ToArray<object>()));
             }
             if (all.HasElements)
                 Put(all);

@@ -81,7 +81,7 @@ sealed partial class BookWriter
             var name = Cut(Words(query, "name"), 254);
             var shown = $"{sheet.Name}!{name}";
             var connection = owner.Connection(Whole(query, "connectionId"), shown);
-            owner.links.Hidden(sheet, QueryName(query)!, range);
+            owner.links.Hidden(sheet, QueryName(query)!, range, shared: true);
             var grow = Text(query, "growShrinkType");
             // A table with columns of formulas goes on with them for new rows (measured).
             var filled = Children(Child(table, "tableColumns"), "tableColumn").Any(c => Child(c, "calculatedColumnFormula") != null);

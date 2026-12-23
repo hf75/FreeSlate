@@ -165,9 +165,23 @@ sealed class FormulaTables : TokenTables
     {
         if (prefix.Book is null or "0")
             return own;
-        return int.TryParse(prefix.Book, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number >= 1
-            ? Links.Find(l => l.Kind == LinkKind.Other && l.Number == number)
-            : null;
+        if (!int.TryParse(prefix.Book, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+            number = ByFile(prefix.Book);
+        return number >= 1 ? Links.Find(l => l.Kind == LinkKind.Other && l.Number == number) : null;
+    }
+
+    /// <summary>
+    /// The number of the link to a workbook a formula names by its file: other programs write [rates.xlsx]Data!A1 where Excel
+    /// has [1]Data!A1, and Excel finds the link by the name (measured). 0 where none leads there.
+    /// </summary>
+    int ByFile(string file)
+    {
+        for (var i = 0; i < book.Links.Count; i++)
+        {
+            if (book.Links.Books[i] is { Kind: LinkSourceKind.Workbook } link && LinkPath.Split(LinkPath.Shown(link.Address, null)).File.Equals(file, StringComparison.OrdinalIgnoreCase))
+                return i + 1;
+        }
+        return 0;
     }
 
     /// <summary>The place of a sheet of another workbook, which is added where the file does not know it.</summary>

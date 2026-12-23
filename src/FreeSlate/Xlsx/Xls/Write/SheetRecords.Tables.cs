@@ -107,10 +107,11 @@ sealed partial class BookWriter
             var (total, data) = (Format(Text(column, "totalsRowDxfId")), Format(Text(column, "dataDxfId")));
             var style = headers ? null : Text(column, "headerRowCellStyle");
             var mapping = source == 2 ? Child(column, "xmlColumnPr") : null;
-            Output.I32(Whole(column, "id", 1) ?? index + 1).I32(0).I32(mapping != null ? XmlKind(mapping) : 0).I32(function).I32(total.Length).I32(-1);
+            int Style(string which) => Text(column, which) is { } name ? owner.styles.StyleIndex(XString.Decode(name)) : -1;
+            Output.I32(Whole(column, "id", 1) ?? index + 1).I32(0).I32(mapping != null ? XmlKind(mapping) : 0).I32(function).I32(total.Length).I32(Style("totalsRowCellStyle"));
             Output.I32((filter != null ? 1 : 0) | (Flag(filtered, "hiddenButton") || !Flag(filtered, "showButton", true) ? 2 : 0) | (mapping != null ? 4 : 0) | (formula != null ? 0x80 : 0)
                 | (formula != null && Flag(Child(column, "totalsRowFormula"), "array") ? 0x100 : 0) | (style != null ? 0x200 : 0) | (label != null ? 0x400 : 0) | (Child(column, "calculatedColumnFormula") != null ? 0x800 : 0));
-            Output.I32(data.Length).I32(-1).Text(Cut(XString.Decode(Text(column, "uniqueName") ?? "0"), 255)).Text(Cut(XString.Decode(Text(column, "name") ?? ""), 255));
+            Output.I32(data.Length).I32(Style("dataCellStyle")).Text(Cut(XString.Decode(Text(column, "uniqueName") ?? "0"), 255)).Text(Cut(XString.Decode(Text(column, "name") ?? ""), 255));
             Output.Bytes(total).Bytes(data);
             if (filter != null)
             {
@@ -141,15 +142,15 @@ sealed partial class BookWriter
         }
 
         /// <summary>A differential format of the workbook as tables hold it; nothing for none.</summary>
-        byte[] Format(string? number, bool border = false)
+        byte[] Format(string? number)
         {
             if (!int.TryParse(number, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var at) || Differential(at) is not { } markup)
                 return [];
             var output = new BiffWriter();
             new DifferentialFormat(markup, owner.styles).Write(output, counted: false);
             var bytes = output.ToArray();
-            // A mark those of the edges do not have (measured; the specification says nothing of it).
-            if (!border)
+            // Whether its edges are those of all the cells together, not of each: the markup says only where they are not.
+            if (Text(Child(markup, "border"), "outline") is not ("0" or "false"))
                 bytes[4] |= 4;
             return bytes;
         }
@@ -158,7 +159,7 @@ sealed partial class BookWriter
         void TableFormats(XElement table, int number)
         {
             var (header, data, total) = (Format(Text(table, "headerRowDxfId")), Format(Text(table, "dataDxfId")), Format(Text(table, "totalsRowDxfId")));
-            var (border, headerBorder, totalBorder) = (Format(Text(table, "tableBorderDxfId"), true), Format(Text(table, "headerRowBorderDxfId"), true), Format(Text(table, "totalsRowBorderDxfId"), true));
+            var (border, headerBorder, totalBorder) = (Format(Text(table, "tableBorderDxfId")), Format(Text(table, "headerRowBorderDxfId")), Format(Text(table, "totalsRowBorderDxfId")));
             var styles = new[] { "headerRowCellStyle", "dataCellStyle", "totalsRowCellStyle" }.Select(n => Text(table, n) is { } name ? (Name: XString.Decode(name), Index: owner.styles.StyleIndex(XString.Decode(name))) : (Name: "", Index: -1)).ToArray();
             Output.BeginFuture(Rt.List12).U16(0).I32(number);
             Output.I32(header.Length).I32(styles[0].Index).I32(data.Length).I32(styles[1].Index).I32(total.Length).I32(styles[2].Index);

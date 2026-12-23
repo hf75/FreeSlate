@@ -41,6 +41,9 @@ sealed partial class LaterParts
         return formatPlaces[markup] = formatCount++;
     }
 
+    /// <summary>The number of the number format at a place of Excel's list (<see cref="FormatPlaces"/>).</summary>
+    int FormatAt(int place) => place < FormatPlaces.Own ? Math.Max(0, FormatPlaces.Number(place)) : book.FormatOrder.Where(id => id >= 164).ElementAtOrDefault(place - FormatPlaces.Own);
+
     /// <summary>The place of a format the file names by its number among the DXF records; null for one it does not have.</summary>
     int? Numbered(uint number) => number < fileFormats.Count ? fileFormats[(int)number] : null;
 

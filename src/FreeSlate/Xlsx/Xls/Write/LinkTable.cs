@@ -336,10 +336,14 @@ sealed class LinkTable
     }
 
     /// <summary>A hidden name for a range of a sheet, where the workbook lacks it: the format says nowhere else what range a filter or a query is about.</summary>
-    public void Hidden(Worksheet sheet, string name, in RangeRef range)
+    /// <param name="sheet">The sheet with the range.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="range">The range.</param>
+    /// <param name="shared">Whether one of the whole workbook serves, too: each sheet has a filter of its own.</param>
+    public void Hidden(Worksheet sheet, string name, in RangeRef range, bool shared)
     {
         var scope = book.IndexOf(sheet);
-        if (Tables.Names.Exists(n => (n.Scope == scope || n.Scope < 0) && n.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        if (Tables.Names.Exists(n => (n.Scope == scope || shared && n.Scope < 0) && n.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             return;
         var text = string.Create(CultureInfo.InvariantCulture, $"{Culture.EnUS.SheetName(sheet.Name)}!${CellRef.ColumnName(range.Column)}${range.Row + 1}:${CellRef.ColumnName(range.LastColumn)}${range.LastRow + 1}");
         Tables.Names.Add(new FormulaTables.Named(name, scope, new DefinedName(name, sheet, text) { Hidden = true }, FormulaTables.NameKind.Defined));

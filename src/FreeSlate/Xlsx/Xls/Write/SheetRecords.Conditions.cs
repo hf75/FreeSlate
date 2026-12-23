@@ -318,8 +318,8 @@ sealed partial class BookWriter
             var (cells, rank, bottom) = (Reference(range), Rank(rule).ToString(CultureInfo.InvariantCulture), Flag(rule, "bottom"));
             var (pick, end, sign) = bottom ? ("SMALL", "MIN", ">=") : ("LARGE", "MAX", "<=");
             return Flag(rule, "percent")
-                ? $"IF(INT(COUNT({cells})*{rank}%)>0,{pick}({cells},INT(COUNT({cells})*{rank}%)),{end}({cells})){sign}{cell}"
-                : $"{pick}(({cells}),MIN({rank},COUNT({cells}))){sign}{cell}";
+                ? $"IF(INT(COUNT({cells})*{rank}%)>0,{pick}({cells},INT(COUNT({cells})*{rank}%)),{end}( {cells})){sign}{cell}"
+                : $"{pick}(({cells}),MIN( {rank},COUNT({cells}))){sign}{cell}";
         }
 
         /// <summary>Above or below the average, or so many deviations from it.</summary>
@@ -435,8 +435,9 @@ sealed partial class BookWriter
             var values = Children(bar, "cfvo").ToList();
             if (values.Count != 2)
                 return false;
-            // How long the shortest and the longest are: what Excel 2010 says of it in the rule's extension Excel leaves out here.
-            var (shortest, longest) = (Whole(bar, "minLength", 0, 100) ?? 10, Whole(bar, "maxLength", 0, 100) ?? 90);
+            // How long the shortest and the longest are; what Excel 2010 says of the bar beside the rule goes before.
+            var later = LaterBar(bar!.Parent);
+            var (shortest, longest) = (Whole(later ?? bar, "minLength", 0, 100) ?? 10, Whole(later ?? bar, "maxLength", 0, 100) ?? 90);
             var size = output.Length;
             // The second bit says that the number is not shown (measured; the specification has it the other way round).
             output.U16(0).U8(0).U8(Flag(bar, "showValue", true) ? 0 : 2).U8(shortest).U8(longest);
@@ -451,6 +452,28 @@ sealed partial class BookWriter
             }
             output.PutU16(size, total);
             return true;
+        }
+
+        /// <summary>What Excel 2010 says of the data bars of ordinary rules, by the names that tie the two.</summary>
+        Dictionary<string, XElement>? laterBars;
+
+        XElement? LaterBar(XElement? rule)
+        {
+            if (BookWriter.Extension(rule, "{B025F937-C7B1-47D3-B67F-A62EFF666E3E}")?.Value.Trim() is not { Length: > 0 } name)
+                return null;
+            if (laterBars == null)
+            {
+                laterBars = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
+                foreach (var section in Children(Child(SheetExtension(LaterRules), "conditionalFormattings"), "conditionalFormatting"))
+                {
+                    foreach (var each in Children(section, "cfRule"))
+                    {
+                        if (Text(each, "id") is { } id && Child(each, "dataBar") is { } bar)
+                            laterBars.TryAdd(id, bar);
+                    }
+                }
+            }
+            return laterBars.GetValueOrDefault(name);
         }
 
         bool Icons(BiffWriter output, XElement? icons, RuleBlock block)

@@ -16,6 +16,9 @@ sealed class FormatProperties(Stylesheet styles, Func<int, string?, int>? number
     readonly BiffWriter data = new();
     int count;
 
+    /// <summary>How many parts there are.</summary>
+    public int Count => count;
+
     static XElement? Child(XElement? parent, string name) => parent?.Elements().FirstOrDefault(e => e.Name.LocalName == name);
 
     static string? Value(XElement? element) => (string?)element?.Attribute("val");
@@ -192,16 +195,23 @@ sealed class FormatProperties(Stylesheet styles, Func<int, string?, int>? number
     /// </summary>
     public FormatProperties Colors(CellFormat format)
     {
+        static bool IsExact(StyleColor? color) => color is { Kind: ColorKind.Rgb or ColorKind.Theme };
+        static bool Shown(BorderEdge edge) => edge.Style != BorderStyle.None && IsExact(edge.Color);
         void Exact(int type, StyleColor? color)
         {
-            if (color is { Kind: ColorKind.Rgb or ColorKind.Theme })
+            if (IsExact(color))
                 Color(type, color);
         }
         void Line(int type, BorderEdge edge)
         {
-            if (edge.Style != BorderStyle.None && edge.Color is { Kind: ColorKind.Rgb or ColorKind.Theme })
+            if (Shown(edge))
                 Edge(type, edge);
         }
+        // That the font is one of the theme's is told only beside colors (measured with styles that have none).
+        var border = format.Border;
+        var colored = format is { ApplyFill: true, Fill.Pattern: not FillPattern.None } && (IsExact(format.Fill.Foreground) || IsExact(format.Fill.Background))
+            || format.ApplyFont && IsExact(format.Font.Color)
+            || format.ApplyBorder && (Shown(border.Top) || Shown(border.Bottom) || Shown(border.Left) || Shown(border.Right) || (border.DiagonalUp || border.DiagonalDown) && Shown(border.Diagonal));
         if (format is { ApplyFill: true, Fill.Pattern: not FillPattern.None })
         {
             Exact(1, format.Fill.Foreground);
@@ -210,17 +220,17 @@ sealed class FormatProperties(Stylesheet styles, Func<int, string?, int>? number
         if (format.ApplyFont)
         {
             Exact(5, format.Font.Color);
-            if (format.Font.Scheme != FontScheme.None)
+            if (colored && format.Font.Scheme != FontScheme.None)
                 Byte(0x25, (int)format.Font.Scheme);
         }
         if (format.ApplyBorder)
         {
-            Line(6, format.Border.Top);
-            Line(7, format.Border.Bottom);
-            Line(8, format.Border.Left);
-            Line(9, format.Border.Right);
-            if (format.Border.DiagonalUp || format.Border.DiagonalDown)
-                Line(0xA, format.Border.Diagonal);
+            Line(6, border.Top);
+            Line(7, border.Bottom);
+            Line(8, border.Left);
+            Line(9, border.Right);
+            if (border.DiagonalUp || border.DiagonalDown)
+                Line(0xA, border.Diagonal);
         }
         return this;
     }

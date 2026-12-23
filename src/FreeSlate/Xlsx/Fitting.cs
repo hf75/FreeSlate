@@ -206,7 +206,7 @@ sealed class Fitting
         if (text.Length == 0)
             return null;
         var font = look.Format.Font;
-        if (value.Kind == ValueKind.Text && sheet.RichText(row, column) is { } rich && rich.Text == text && rich.Runs(font) is { Count: > 0 } runs)
+        if (value.Kind == ValueKind.Text && sheet.RichText(row, column) is { } rich && rich.Text == text && rich.Runs(font, sheet.Workbook.Styles.DefaultFont) is { Count: > 0 } runs)
         {
             var spans = new List<TextSpan>();
             foreach (var run in runs)

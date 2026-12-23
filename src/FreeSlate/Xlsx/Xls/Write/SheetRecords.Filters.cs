@@ -42,7 +42,7 @@ sealed partial class BookWriter
         void Filters()
         {
             if (Filtered is { } filtered)
-                owner.links.Hidden(sheet, Sorting.Filtering.DatabaseName, filtered);
+                owner.links.Hidden(sheet, Sorting.Filtering.DatabaseName, filtered, shared: false);
             if (Section("sortState") is { } sort)
                 SortRecords(sort, SortOfCells, 0);
             if (OwnFilter is not var (filter, range))

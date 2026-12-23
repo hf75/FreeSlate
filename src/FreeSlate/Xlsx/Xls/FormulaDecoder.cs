@@ -734,7 +734,9 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             if (external.Sheet > 0 && external.Sheet <= supBook.Sheets.Count)
                 return new NameNode(Prefix(number, supBook.Sheets[external.Sheet - 1], null), external.Name);
             _ = first;
-            return new NameNode(new SheetPrefix("[" + number + "]", number, null, null), external.Name);
+            // The data of another program may have names that stand between apostrophes: [1]!'!OLE_LINK1'.
+            var plain = !supBook.Path.Contains('\u0003') || external.Name.Length > 0 && !char.IsAsciiDigit(external.Name[0]) && external.Name.All(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '?' or '\\');
+            return new NameNode(new SheetPrefix("[" + number + "]", number, null, null), external.Name) { Quoted = !plain };
         }
 
         // ------------------------------------------------------------------------------------------------------------
