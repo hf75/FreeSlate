@@ -272,7 +272,10 @@ public sealed partial class Workbook
         }
     }
 
-    /// <summary>Takes out the signatures of the project, which hold for the one that was signed alone (Excel drops them too), or all the project's part names.</summary>
+    /// <summary>
+    /// Takes out the signatures of the project, or all parts it names. They hold for the project that was signed alone: Excel drops them where it changes, also with
+    /// a sheet that has a module and is copied or deleted, and keeps them where only the workbook does, by other cells, another name of a sheet, a sheet more (measured).
+    /// </summary>
     void DropSignatures(Dictionary<string, byte[]?> parts, string project, bool all)
     {
         var own = Package.Relationships(project).ToList();
