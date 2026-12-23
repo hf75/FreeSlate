@@ -158,7 +158,14 @@ sealed partial class FormControl
         if (Rows is { IsMatchRequired: true, IsMatch: false } && Edit is { Text.Length: > 0 } && Site.Machine is { } machine)
         {
             // Measured: a box says "Invalid property value", and the control keeps the focus.
-            await machine.Host.ShowMessage(new VbaMessage(FormErrors.Refused().Message, 0, "Microsoft Forms"));
+            try
+            {
+                await machine.Host.ShowMessage(new VbaMessage(FormErrors.Refused().Message, 0, "Microsoft Forms"));
+            }
+            catch (VbaException)
+            {
+                // A host that shows no messages: no macro asked for this one, and none has to hear of it.
+            }
             return false;
         }
         if (!await UpdateAsync())
