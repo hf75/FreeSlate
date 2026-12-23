@@ -29,7 +29,7 @@ public sealed partial class Workbook
             SheetEdits.Sheets(this, copies.Values, rewriter);
             SheetEdits.Names(this, Names.Where(n => n.Sheet is { } own && copies.ContainsValue(own)), rewriter);
             foreach (var copy in copies.Values.Where(c => c.Part != null))
-                SheetEdits.Charts(this, rewriter, SheetParts.Reachable(Package, copy.Part!, null).Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+                SheetEdits.Charts(this, rewriter, SheetParts.Reachable(Package, copy.Part!, null));
             Edited();
         }
         return [.. copies.Values];
