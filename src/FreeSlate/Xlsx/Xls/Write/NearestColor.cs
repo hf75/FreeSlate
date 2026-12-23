@@ -43,6 +43,9 @@ sealed class NearestColor
         }
     }
 
+    /// <summary>How many of the colors asked for so far the palette does not have.</summary>
+    public int Inexact => known.Count(c => palette[c.Value] != c.Key);
+
     int Find(uint rgb)
     {
         var same = Array.IndexOf(palette, rgb, 8);

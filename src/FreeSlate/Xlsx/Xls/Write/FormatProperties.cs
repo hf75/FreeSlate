@@ -9,7 +9,9 @@ namespace FreeSlate.Xlsx.Xls;
 /// The parts of a format one by one, as the records of Excel 2007 and later list them ([MS-XLS] 2.5.288 XFProps): what a
 /// differential format sets, and what a named style's format has in colors.
 /// </summary>
-sealed class FormatProperties(Stylesheet styles)
+/// <param name="styles">The workbook's formats, for its colors.</param>
+/// <param name="numbered">The number a differential format's number format has in the file, from the number and the code of the workbook.</param>
+sealed class FormatProperties(Stylesheet styles, Func<int, string?, int>? numbered = null)
 {
     readonly BiffWriter data = new();
     int count;
@@ -161,8 +163,10 @@ sealed class FormatProperties(Stylesheet styles)
         }
         if (Child(format, "numFmt") is { } number)
         {
-            Pair(0x29, Whole((string?)number.Attribute("numFmtId")));
-            if ((string?)number.Attribute("formatCode") is { } code)
+            var code = (string?)number.Attribute("formatCode");
+            var id = Whole((string?)number.Attribute("numFmtId"));
+            Pair(0x29, numbered?.Invoke(id, code) ?? id);
+            if (code != null)
                 Wide(0x26, code);
         }
         if (Child(format, "protection") is { } protection)

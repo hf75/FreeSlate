@@ -36,9 +36,10 @@ sealed partial class BookWriter
     /// <summary>The differential formats of the workbook, by their numbers.</summary>
     readonly List<XElement> Differential;
 
-    public BookWriter(Workbook book, string? password, bool template)
+    /// <param name="report">Where what the format cannot hold is told; null to write only.</param>
+    public BookWriter(Workbook book, string? password, bool template, CompatibilityReport? report = null)
     {
-        (this.book, this.password, this.template) = (book, password, template);
+        (this.book, this.password, this.template, this.report) = (book, password, template, report);
         parts = book.SavedParts(cells: false);
         root = Root(book.Part) ?? throw new InvalidDataException("The workbook has no part of its own.");
         var formats = Related(book.Part, "styles") is { } name ? Root(name) : null;
@@ -115,6 +116,7 @@ sealed partial class BookWriter
             sheet.Write();
         }
         Globals();
+        BookLosses();
         var length = output.Length;
         foreach (var sheet in sheets)
         {

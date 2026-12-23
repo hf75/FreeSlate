@@ -52,6 +52,7 @@ sealed partial class TokenWriter
             sheets = tables.OwnSheet;
         if (xls && (r > LastRowXls || c > LastColumnXls || place == TokenPlace.Value && (rowRelative || columnRelative)))
         {
+            Clipped |= r > LastRowXls || c > LastColumnXls;
             Lost(sheets, 1, area: false);
             return;
         }
@@ -78,6 +79,7 @@ sealed partial class TokenWriter
                 c2 = LastColumnXls;
             if (r2 > LastRowXls || c2 > LastColumnXls || place == TokenPlace.Value && (r1Relative || c1Relative || r2Relative || c2Relative))
             {
+                Clipped |= r2 > LastRowXls || c2 > LastColumnXls;
                 Lost(sheets, 1, area: true);
                 return;
             }

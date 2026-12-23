@@ -76,6 +76,7 @@ sealed partial class BookWriter
 
         void Worksheet()
         {
+            Losses();
             var bounds = Used();
             Beginning(Output, sheet.Kind == SheetKind.Macro ? 0x40 : 0x10);
             if (Flag(Child(owner.root, "calcPr"), "fullCalcOnLoad"))

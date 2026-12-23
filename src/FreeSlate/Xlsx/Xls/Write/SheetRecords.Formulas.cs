@@ -40,6 +40,9 @@ sealed partial class BookWriter
             /// <summary>The tokens; null where each cell has the formula for itself.</summary>
             public byte[]? Tokens;
 
+            /// <summary>What of the formula is lost.</summary>
+            public FormulaLoss Losses;
+
             /// <summary>How many cells are written.</summary>
             public int Written;
 
@@ -66,14 +69,25 @@ sealed partial class BookWriter
             foreach (var (key, array) in sheet.Arrays)
             {
                 var (row, column) = Grid.Cell(key);
-                if (Within(array.Range) != array.Range || sheet.Cells.Row(row) is not { } cells || cells.Find(column) is not (>= 0 and var at) || cells.Cells[at].Formula is not { } formula)
-                    continue;
-                if (FormulaText.Parts(formula) is { } parts && owner.Encode(parts, TokenPlace.Array, Index, row, column) is { } tokens)
-                    fills[key] = new Fill(array.Range, tokens, null, array.Always || (cells.Cells[at].Flags & CellFlags.Always) != 0);
+                if (Within(array.Range) != array.Range)
+                    Lost(CompatibilityProblem.CellsBeyondSheet, CompatibilityLoss.Content, array.Range);
+                else if (sheet.Cells.Row(row) is { } cells && cells.Find(column) is >= 0 and var at && cells.Cells[at].Formula is { } formula)
+                {
+                    if (FormulaText.Parts(formula) is { } parts && owner.Encode(parts, TokenPlace.Array, Index, row, column) is { } tokens)
+                    {
+                        fills[key] = new Fill(array.Range, tokens, null, array.Always || (cells.Cells[at].Flags & CellFlags.Always) != 0);
+                        if (array.Dynamic)
+                            Lost(CompatibilityProblem.SpillingFormulas, CompatibilityLoss.Content, array.Range);
+                    }
+                    else
+                        Lost(CompatibilityProblem.Formulas, CompatibilityLoss.Content, array.Range);
+                }
             }
             foreach (var (key, table) in sheet.DataTables)
             {
-                if (Within(table.Range) == table.Range)
+                if (Within(table.Range) != table.Range)
+                    Lost(CompatibilityProblem.CellsBeyondSheet, CompatibilityLoss.Content, table.Range);
+                else
                     fills[key] = new Fill(table.Range, new FormulaTokens([], []), table, table.Always);
             }
             wide = [.. fills.Values.Where(f => !f.Range.IsSingleCell).OrderBy(f => f.Range.Row)];
@@ -190,11 +204,18 @@ sealed partial class BookWriter
                     if (share.Written == 1)
                         Output.Begin(Rt.ShrFmla).U16(share.Row).U16(share.LastRow).U8(share.FirstColumn).U8(share.LastColumn).U8(0).U8(share.Uses).U16(tokens.Length).Bytes(tokens).End();
                     Said(in cell);
+                    if (owner.report != null)
+                        owner.Lost(share.Losses, sheet, new RangeRef(new CellRef(r, cell.Column)));
                     return true;
                 }
             }
             if (FormulaText.Parts(formula) is not { } parts || !owner.Write(parts, TokenPlace.Cell, Index, r, cell.Column))
+            {
+                Lost(CompatibilityProblem.Formulas, CompatibilityLoss.Content, new RangeRef(new CellRef(r, cell.Column)));
                 return false;
+            }
+            if (owner.report != null)
+                owner.Lost(owner.Losses(parts), sheet, new RangeRef(new CellRef(r, cell.Column)));
             Head(r, in cell, 0);
             Output.U16(owner.tokens.Tokens.Length).Bytes(owner.tokens.Tokens).Bytes(owner.tokens.Extra).End();
             Said(in cell);
@@ -221,11 +242,14 @@ sealed partial class BookWriter
                     || reference.Kind != RefKind.Cell && (!Rows(reference.Row2, reference.RowAbsolute2) || !Columns(reference.Column2, reference.ColumnAbsolute2)))
                     return null;
             }
-            return owner.Write(parts, TokenPlace.Shared, Index, share.Row, share.Column) && owner.tokens is { Shareable: true, Replaced: false, Extra.Length: 0 } ? owner.tokens.Tokens.ToArray() : null;
+            if (!owner.Write(parts, TokenPlace.Shared, Index, share.Row, share.Column) || owner.tokens is not { Shareable: true, Replaced: false, Extra.Length: 0 })
+                return null;
+            share.Losses = owner.Losses(parts);
+            return owner.tokens.Tokens.ToArray();
         }
 
         /// <summary>All parts of a formula.</summary>
-        static IEnumerable<Node> Nodes(Node root)
+        public static IEnumerable<Node> Nodes(Node root)
         {
             var stack = new Stack<Node>();
             stack.Push(root);

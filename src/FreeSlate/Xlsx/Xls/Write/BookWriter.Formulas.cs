@@ -27,8 +27,13 @@ sealed partial class BookWriter
     }
 
     /// <summary>A formula as tokens to be kept; null where the format has none for it.</summary>
-    FormulaTokens? Encode(ParsedFormula formula, TokenPlace place, int sheet, int row, int column) =>
-        Write(formula, place, sheet, row, column) ? new(tokens.Tokens.ToArray(), tokens.Extra.ToArray()) : null;
+    FormulaTokens? Encode(ParsedFormula formula, TokenPlace place, int sheet, int row, int column)
+    {
+        if (!Write(formula, place, sheet, row, column))
+            return null;
+        Lost(Losses(formula), sheet < 0 ? null : book.Sheets[sheet], place == TokenPlace.Name ? null : new RangeRef(new CellRef(row, column)));
+        return new(tokens.Tokens.ToArray(), tokens.Extra.ToArray());
+    }
 
     /// <summary>A formula, without the equals sign, as tokens; null where it cannot be read as well.</summary>
     FormulaTokens? Encode(string text, TokenPlace place, int sheet, int row, int column) =>

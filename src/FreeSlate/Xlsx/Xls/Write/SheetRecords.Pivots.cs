@@ -33,7 +33,7 @@ sealed partial class BookWriter
 
         void Pivots()
         {
-            if (sheet.Part == null || owner.Pivots.Count == 0)
+            if (sheet.Part == null)
                 return;
             foreach (var relationship in sheet.Workbook.Package.Relationships(sheet.Part))
             {
@@ -46,12 +46,16 @@ sealed partial class BookWriter
         {
             var location = Child(table, "location");
             var cache = owner.Pivots.FindIndex(p => p.Id == Whole(table, "cacheId"));
-            if (cache < 0 || !RangeRef.TryParse(Text(location, "ref") ?? "", out var cells) || cells.LastRow >= BookWriter.Rows || cells.LastColumn >= BookWriter.Columns)
-                return;
-            var data = owner.Pivots[cache];
             var fields = Children(Child(table, "pivotFields"), "pivotField").ToList();
-            if (fields.Count != data.Fields.Count)
+            if (!RangeRef.TryParse(Text(location, "ref") ?? "", out var cells) || Within(cells) != cells || cache < 0 || fields.Count != owner.Pivots[cache].Fields.Count)
+            {
+                Lost(CompatibilityProblem.PivotTables, CompatibilityLoss.Content, cells);
                 return;
+            }
+            var data = owner.Pivots[cache];
+            var ranked = table.Descendants().Count(e => e.Name.LocalName == "dataField" && e.Attribute("pivotShowAs") != null);
+            if (ranked > 0)
+                Lost(CompatibilityProblem.PivotCalculations, CompatibilityLoss.Content, cells, ranked);
             // The fields of an axis, -2 for the place of several data fields.
             int[] Axis(string list, string item, string field) => [.. Children(Child(table, list), item).Select(f => Whole(f, field, -2, fields.Count - 1) ?? 0)];
             var (rows, columns) = (Axis("rowFields", "field", "x"), Axis("colFields", "field", "x"));

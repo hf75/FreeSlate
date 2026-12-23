@@ -21,6 +21,9 @@ sealed partial class StyleTable
     /// <summary>A format names its style with twelve bits, all of them set in a style's own.</summary>
     const int NoParent = 0xFFF;
 
+    /// <summary>The place of a workbook's first own number format in the list Excel keeps, behind the built-in ones.</summary>
+    const int OwnFormats = 36;
+
     /// <summary>The cell formats a file can number.</summary>
     const int MostFormats = 65_000;
 
@@ -130,6 +133,11 @@ sealed partial class StyleTable
 
     /// <summary>The place of a named style among the file's; -1 for one it does not have.</summary>
     public int StyleIndex(string name) => named.FindIndex(n => string.Equals(n.Style.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>How many formats the file has, how many of those of cells have a gradient, and how many colors it asked for the palette has not.</summary>
+    public int Count => xfs.Count;
+    public int Gradients => xfs.Count(x => !x.Style && x.Format.Fill.Gradient != null);
+    public int InexactColors => nearest.Inexact;
 
     /// <summary>The index, in the palette, of the color nearest to one of red, green and blue.</summary>
     public int Nearest(uint rgb) => nearest[rgb];
@@ -386,10 +394,23 @@ sealed partial class StyleTable
         foreach (var (xf, count, properties) in extensions)
             output.BeginFuture(Rt.XfExt).U16(0).U16(xf).U16(0).U16(count).Bytes(properties).End();
         var differential = part?.Elements().FirstOrDefault(e => e.Name.LocalName == "dxfs")?.Elements().Where(e => e.Name.LocalName == "dxf") ?? [];
+        // Differential formats name a number format by its place in Excel's own list: 36 built-in ones, then those of the
+        // workbook (measured: 36 for the one numbered 164). Office refuses files with numbers there that no format has.
+        var places = new Dictionary<string, int>();
+        foreach (var (_, code) in formats)
+            places.TryAdd(code, OwnFormats + places.Count);
+        int Place(int id, string? code)
+        {
+            if (code == null || id is >= 0 and < OwnFormats)
+                return Math.Clamp(id, 0, 163);
+            if (!places.TryGetValue(code, out var place))
+                places[code] = place = OwnFormats + places.Count;
+            return Math.Min(place, 163);
+        }
         foreach (var format in differential)
         {
             output.BeginFuture(Rt.Dxf).U16(3);
-            new FormatProperties(styles).Of(format).Write(output);
+            new FormatProperties(styles, Place).Of(format).Write(output);
             output.End();
         }
         foreach (var (style, xf) in named)

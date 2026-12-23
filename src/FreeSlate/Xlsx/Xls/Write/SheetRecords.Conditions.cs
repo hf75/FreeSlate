@@ -46,11 +46,21 @@ sealed partial class BookWriter
                 {
                     var format = new DifferentialFormat(Format(rule), owner.styles);
                     if (Formulas(rule, block) is not var (first, second, elsewhere))
+                    {
+                        Lost(CompatibilityProblem.ConditionalFormats, CompatibilityLoss.Content, block.Ranges[0]);
                         continue;
+                    }
                     // Older versions have no number formats here, and Excel gives the first ten of several ranges no formula.
                     var later = count < MostOldRules && first.Parsed.Length > 0 && !format.HasNumber ? null : new BiffWriter();
-                    if (later != null && !LaterRule(later, rule, block, first, second, format))
-                        continue;
+                    if (later != null)
+                    {
+                        if (!LaterRule(later, rule, block, first, second, format))
+                        {
+                            Lost(CompatibilityProblem.ConditionalFormats, CompatibilityLoss.Content, block.Ranges[0]);
+                            continue;
+                        }
+                        Lost(CompatibilityProblem.LaterConditionalFormats, CompatibilityLoss.OtherPrograms, block.Ranges[0]);
+                    }
                     busy |= elsewhere;
                     count += later == null ? 1 : 0;
                     written.Add((rule, first, second, format, later));
@@ -129,6 +139,8 @@ sealed partial class BookWriter
                 var own = Children(section, "cfRule").Where(r => r.Attribute("priority") != null).ToList();
                 if (own.Count > 0)
                     Add(Child(section, "sqref")?.Value ?? "", own);
+                else
+                    Lost(CompatibilityProblem.ConditionalFormats, CompatibilityLoss.Look, Ranges(Child(section, "sqref")?.Value) is { Count: > 0 } cells ? cells[0] : null);
             }
             foreach (var block in blocks.Values)
             {
@@ -222,7 +234,7 @@ sealed partial class BookWriter
                 "duplicateValues" => [Counted(block.Ranges, cell, ">1")],
                 "uniqueValues" => [Counted(block.Ranges, cell, "=1")],
                 // The formulas of Excel 2010's rules have another name; behind that of a text rule stands the text it looks for.
-                _ => rule.Elements().Where(e => e.Name.LocalName is "formula" or "f").Select(f => XString.Decode(f.Value)).Take(type == "cellIs" ? 2 : 1).ToList(),
+                _ => rule.Elements().Where(e => e.Name.LocalName is "formula" or "f" && e.Value.Length > 0).Select(f => XString.Decode(f.Value)).Take(type == "cellIs" ? 2 : 1).ToList(),
             };
             if (texts.Count == 0)
                 return null;

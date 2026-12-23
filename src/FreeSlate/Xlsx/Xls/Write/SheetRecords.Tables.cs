@@ -40,6 +40,7 @@ sealed partial class BookWriter
             {
                 Head();
                 TableRecords(table, range);
+                Lost(CompatibilityProblem.Tables, CompatibilityLoss.OtherPrograms, range);
             }
             foreach (var (cell, range) in MappedCells())
             {

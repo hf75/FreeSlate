@@ -46,7 +46,11 @@ sealed partial class BookWriter
             if (Section("sortState") is { } sort)
                 SortRecords(sort, SortOfCells, 0);
             if (OwnFilter is not var (filter, range))
+            {
+                if (Section("autoFilter") is { } lost)
+                    Lost(CompatibilityProblem.CellsBeyondSheet, CompatibilityLoss.Content, RangeRef.TryParse(Text(lost, "ref") ?? "", out var cells) ? cells : null);
                 return;
+            }
             if (Children(filter, "filterColumn").Any(c => c.HasElements))
                 Output.Record(Rt.FilterMode);
             Output.Record(Rt.AutoFilterInfo, range.LastColumn - range.Column + 1);
@@ -246,6 +250,8 @@ sealed partial class BookWriter
         void LaterFilter(XElement column, int entry, in ColumnFilter filter, in RangeRef range, int? table, Guid view)
         {
             var (kind, conditions, dates, _, by, custom, _) = filter;
+            if (view == default)
+                Lost(CompatibilityProblem.LaterFilters, CompatibilityLoss.OtherPrograms, new RangeRef(new CellRef(range.Row, Math.Min(range.LastColumn, range.Column + entry))));
             Output.BeginFuture(Rt.AutoFilter12, range).U16(entry).I32(Flag(column, "hiddenButton") || !Flag(column, "showButton", true) ? 1 : 0).I32(by).I32(custom);
             Output.I32(by == 0 ? conditions.Count : 0).I32(by == 0 ? dates.Count : 0).U16(table == null ? 8 : 0).U32(0).U32(table is { } id ? (uint)id : 0xFFFFFFFF);
             Guid16(Output, view);
@@ -297,6 +303,9 @@ sealed partial class BookWriter
                 .Select(c => (Markup: c, Range: RangeRef.TryParse(Text(c, "ref") ?? "", out var cells) ? Within(cells) : null)).Where(c => c.Range != null).ToList();
             if (conditions.Count == 0)
                 return;
+            // Older versions sort by three columns, and by their values alone.
+            if (conditions.Count > 3 || conditions.Exists(c => Text(c.Markup, "sortBy") is "cellColor" or "fontColor" or "icon"))
+                Lost(CompatibilityProblem.LaterFilters, CompatibilityLoss.OtherPrograms, range);
             void Long(in RangeRef cells) => Output.I32(cells.Row).I32(cells.LastRow).I32(cells.Column).I32(cells.LastColumn);
             Output.BeginFuture(Rt.SortData).U16((Flag(sort, "columnSort") ? 1 : 0) | (Flag(sort, "caseSensitive") ? 2 : 0) | (Text(sort, "sortMethod") == "stroke" ? 4 : 0) | scope << 3);
             Long(range);
