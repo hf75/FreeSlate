@@ -7,9 +7,9 @@ namespace XlsxCheck.Checks;
 
 /// <summary>
 /// Reads the formulas of the corpus as a user types them, in English and in German, with cells named by letters and by
-/// numbers, piece by piece, and holds the pieces against what the parser makes of the whole formula: they cover the text, every parenthesis has its partner,
-/// the functions are as many, and the cells named are the same. Half of a formula has to be read too, and the four
-/// ways of the dollar signs name the same cells.
+/// numbers, piece by piece, and holds the pieces against what the parser makes of the whole formula: they cover the
+/// text, every parenthesis has its partner, the functions are as many, and the cells named are the same. Half of a
+/// formula has to be read too, and the four ways of the dollar signs name the same cells.
 /// </summary>
 public static class DraftCheck
 {

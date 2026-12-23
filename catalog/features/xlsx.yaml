@@ -3195,17 +3195,18 @@ areas:
           Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as
           files store them and as Excel shows them in the user's language (German names and separators measured from
           Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`:
-          160,405 shown and 89,389 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
+          162,970 shown and 90,677 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
           Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a
           second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal,
           names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and
-          styles; held against Excel on 7,881 questions, 5,000 of them formulas of all other questions put into R1C1
-          in both languages and back (`XlsxCheck r1c1`: 45 known to differ, named with their reasons in
+          styles; held against Excel on 7,950 questions, 5,000 of them formulas of all other questions put into R1C1
+          in both languages and back (`XlsxCheck r1c1`: 47 known to differ, named with their reasons in
           questions/r1c1/known.tsv).
         office: >-
           Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+
           -`, `&`, comparisons; all left-associative, the power too. What is typed is read in A1 first; what that
-          refuses is read whole with cells named by numbers, in the letters and brackets of the language. A distance
+          refuses is read whole with cells named by numbers, in the letters and brackets of the language; so is a formula
+          whose LET or LAMBDA gives a name that is a cell's (`=LET(x1,1,x1+A1)`, where A1 is a name then). A distance
           that leaves the sheet goes around its edge (RC[-4] in column D is RC[16380]). Whole rows and columns come of
           corners only where both have a dollar sign or none (R1C1:R1048576C1 is C1, $A1:XFD$1 stays). R1, C, RC2 and
           in German Z1S1 are refused as names in both styles; R0C0, R1048577 and RCx are names, and a formula in R1C1
@@ -3235,7 +3236,7 @@ areas:
         status: done
         strategy: >-
           Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value of
-          a range, an array formula all of them. `XlsxCheck functions` holds 91,384 questions about functions,
+          a range, an array formula all of them. `XlsxCheck functions` holds 92,730 questions about functions,
           operators and conversions against Excel's answers and `XlsxCheck calc` the 148,226 formulas of the corpus;
           the few that differ are listed there.
 

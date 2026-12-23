@@ -69,8 +69,8 @@ public sealed partial class Culture
     /// A number may have blanks around it, a date or a time only after it. A fraction alone ("1/2") is a date in
     /// cells of the general format or one of dates and times, a fraction in others. What reads as nothing else is
     /// the text as typed. The shape tells the format the notation brings; an exponent beyond what Excel keeps brings
-    /// the scientific format to the text it stays. Digits of other scripts are read as they are; the formats they bring
-    /// in Excel to be shown so again ([$-2000401]0 for "\u0665") are none the engine shows anything by, and it brings none.
+    /// the scientific format to the text it stays. Digits of other scripts are read as what they are; the format Excel
+    /// gives a cell then to show them so again ([$-2000401]0 for "\u0665") is not brought here.
     /// </summary>
     /// <param name="file">
     /// Whether the text is read from a text file, as Excel opens a CSV file: the currency counts only where the culture

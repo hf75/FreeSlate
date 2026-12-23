@@ -245,12 +245,14 @@ static class TypedFormula
                     return Function(function);
                 case CallNode call:
                     return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
+                case NameNode { Quoted: true } name when CellRef.TryParse(name.Name, out _) || !defined(name.Name, name.Sheet?.First):
+                    throw Numbers(name.Name);
                 case NameNode { Sheet: null, Quoted: false } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
                 case NameNode { Sheet: null } name when CellRef.TryParse(name.Name, out _):
                     // A cell beside a name of LET's that is one too: a name, with the prefix of Excel's own (measured).
                     return new NameNode(null, FormulaParser.CellPrefix + name.Name) { Space = name.Space };
-                case NameNode name when name.Quoted ? !defined(name.Name, name.Sheet?.First) : culture.IsByNumbers(Unmarked(name.Name)):
+                case NameNode { Quoted: false } name when culture.IsByNumbers(Unmarked(name.Name)):
                     throw Numbers(Unmarked(name.Name));
                 case NameNode { Sheet: null } name when table(name.Name) is { } alone:
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
