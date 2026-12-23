@@ -25,11 +25,12 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
     public static ChartCut Of(Worksheet sheet, List<int> rows, List<int> columns, ChartKind kind, bool? byRows)
     {
         var (m, n) = (rows.Count, columns.Count);
-        Sort At(int r, int c) => sheet[rows[r], columns[c]].Kind switch
+        Sort At(int r, int c) => sheet[rows[r], columns[c]] switch
         {
-            ValueKind.Empty => Sort.Nothing,
-            ValueKind.Text => Sort.Text,
-            ValueKind.Number when sheet.Style(rows[r], columns[c]).NumberFormat(sheet.Workbook.Culture).IsDateTime => Sort.Date,
+            { Kind: ValueKind.Empty } => Sort.Nothing,
+            // An entity, a link and a picture name what stands beside them as a text does (measured).
+            { Kind: ValueKind.Text } or { Kind: ValueKind.Error, Rich: { Kind: not RichKind.Error } } => Sort.Text,
+            { Kind: ValueKind.Number } when sheet.Style(rows[r], columns[c]).NumberFormat(sheet.Workbook.Culture).IsDateTime => Sort.Date,
             _ => Sort.Value,
         };
         if (kind is ChartKind.Bubble or ChartKind.Bubble3D)

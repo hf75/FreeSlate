@@ -1,4 +1,5 @@
 using System.Text;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx.Calc;
 
@@ -27,7 +28,7 @@ static partial class Functions
             if (strict < 0)
                 return Value.BadValue;
             var value = a[0].IsReference ? a.E.One(a[0]) : a[0];
-            var text = ValueAsText(a.E.Culture, value, strict == 1);
+            var text = ValueAsText(a.E.Culture, a.E.Calc.Date1904, value, strict == 1);
             return text.Length > Operators.LongestText ? Value.BadCalculation : text;
         }, FunctionFlags.TakesErrors);
         Set("ARRAYTOTEXT", static (ref Args a) => ArrayAsText(ref a));
@@ -351,9 +352,12 @@ static partial class Functions
 
     /// <summary>
     /// A value written as text: a number as a formula writes it, a logical value and an error by their names in the
-    /// workbook's language, an empty cell as nothing; strictly, a text in quotation marks with those inside doubled.
+    /// workbook's language, an empty cell as nothing; strictly, a text in quotation marks with those inside doubled. A
+    /// rich value is the text a cell shows for it, a number with its own format in that format, a picture its alternative
+    /// text; strictly that text stands in quotation marks whatever it is of (measured: "42" for 42 with a field).
     /// </summary>
-    static string ValueAsText(Culture culture, in Value value, bool strict) => value.Kind switch
+    static string ValueAsText(Culture culture, bool date1904, in Value value, bool strict) => value.Rich is { } rich
+        ? RichShown.Text(rich, culture, date1904) is var shown && strict ? "\"" + shown.Replace("\"", "\"\"") + "\"" : shown : value.Kind switch
     {
         Kind.Number => culture.General(value.Number),
         Kind.Logical => culture.Logical(value.Logical),
@@ -407,7 +411,7 @@ static partial class Functions
                 var item = array[r, c];
                 if (item.IsReference || item.IsArray)
                     return Value.BadCalculation;
-                result.Append(ValueAsText(culture, item, strict == 1));
+                result.Append(ValueAsText(culture, a.E.Calc.Date1904, item, strict == 1));
                 if (result.Length > Operators.LongestText)
                     return Value.BadCalculation;
             }

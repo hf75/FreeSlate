@@ -161,9 +161,10 @@ sealed class SheetSparklines
     }
 
     /// <summary>
-    /// A sparkline's values, one for each of its cells, the first first (the last first from right to left): a number,
-    /// or null for a cell that holds none (zero where empty cells show zero). Cells of hidden rows and columns are left
-    /// out unless the group shows them.
+    /// A sparkline's values, one for each of its cells, the first first (the last first from right to left): a number, null
+    /// for an empty cell (zero where such cells show zero), and NaN for #N/A, a place without a value that a line passes
+    /// whatever empty cells show. All else counts as in a chart: TRUE and a check box with a tick 1, texts, FALSE, other
+    /// errors, entities, links and pictures zero (v-sparks). Cells of hidden rows and columns are left out unless the group shows them.
     /// </summary>
     public double?[] Values(Sparkline line)
     {
@@ -187,7 +188,14 @@ sealed class SheetSparklines
                 if (!group.ShowHidden && sheet.ColumnPixels(column) == 0)
                     continue;
                 var value = sheet[row, column];
-                values.Add(value.Kind == ValueKind.Number ? value.Number : group.Blanks == Blanks.Zero ? 0 : null);
+                values.Add(value.Kind switch
+                {
+                    ValueKind.Number => value.Number,
+                    ValueKind.Empty => group.Blanks == Blanks.Zero ? 0 : null,
+                    ValueKind.Logical => value.Logical ? 1 : 0,
+                    ValueKind.Error when value.Error == CellError.NotAvailable => double.NaN,
+                    _ => 0,
+                });
             }
         }
         if (group.RightToLeft)
@@ -231,7 +239,7 @@ sealed class SheetSparklines
         (double Low, double High)? extent = null;
         foreach (var value in values)
         {
-            if (value is { } v)
+            if (value is { } v && !double.IsNaN(v))
                 extent = extent is { } e ? (Math.Min(e.Low, v), Math.Max(e.High, v)) : (v, v);
         }
         return extent;

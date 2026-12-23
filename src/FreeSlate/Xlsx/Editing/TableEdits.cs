@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Sorting;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -103,10 +104,10 @@ static class TableEdits
                 if (fate == Fate.Moved)
                     filter.SetAttributeValue("ref", (table.TotalsRows > 0 ? range with { LastRow = range.LastRow - 1 } : range).ToMarkup());
                 foreach (var sort in filter.Elements(main + "sortState"))
-                    touched |= Sort(sort, main, sheet, edit);
+                    touched |= Sort(sort, sheet, edit);
             }
             foreach (var sort in root.Elements(main + "sortState"))
-                touched |= Sort(sort, main, sheet, edit);
+                touched |= Sort(sort, sheet, edit);
             // The totals' formulas name the cells they named, wherever the row is; a calculated column's is written for
             // the first row of data, and read by a row that stays: the first may have gone, or have come only now.
             var (first, stays) = (range.Row + table.HeaderRows, Stays(table, edit));
@@ -259,10 +260,10 @@ static class TableEdits
         }
     }
 
-    static bool Sort(XElement sort, XNamespace main, Worksheet sheet, CellEdit edit)
+    static bool Sort(XElement sort, Worksheet sheet, CellEdit edit)
     {
         var changed = false;
-        foreach (var target in new[] { sort }.Concat(sort.Elements(main + "sortCondition")).ToList())
+        foreach (var target in new[] { sort }.Concat(SortMarkup.Conditions(sort)).ToList())
         {
             if ((string?)target.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var range))
                 continue;
@@ -274,7 +275,7 @@ static class TableEdits
                     changed = true;
                     break;
                 case Fate.Lost when target != sort:
-                    target.Remove();
+                    SortMarkup.Remove(target);
                     changed = true;
                     break;
             }

@@ -217,8 +217,8 @@ public static class UndoCheck
         foreach (var name in wanted.Keys.Union(given.Keys, StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal))
         {
             var (a, b) = (wanted.GetValueOrDefault(name), given.GetValueOrDefault(name));
-            // What the errors of arrays without room need in the file stays when they are gone.
-            if (a == b || a == null && name.Contains("richData", StringComparison.OrdinalIgnoreCase))
+            // What the errors of arrays without room need in the file stays when they are gone, and what the formats of check boxes name, as these do.
+            if (a == b || a == null && (name.Contains("richData", StringComparison.OrdinalIgnoreCase) || name.Contains("featurePropertyBag", StringComparison.OrdinalIgnoreCase)))
                 continue;
             if (a == null || b == null)
                 return $"{name} is {(a == null ? "there" : "gone")}";
@@ -230,9 +230,9 @@ public static class UndoCheck
             }
             if (name.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) || name.Equals("[Content_Types].xml", StringComparison.OrdinalIgnoreCase))
             {
-                // In any order; the shared texts may have come since.
+                // In any order; the shared texts may have come since, and the parts that stay.
                 var (x, y) = (Lines(a), Lines(b));
-                if (x.SetEquals(y) || y.IsProperSupersetOf(x) && y.Except(x).All(l => l.Contains("sharedStrings", StringComparison.Ordinal) || l.Contains("ichValue", StringComparison.OrdinalIgnoreCase)))
+                if (x.SetEquals(y) || y.IsProperSupersetOf(x) && y.Except(x).All(Since))
                     continue;
                 return $"{name}: {string.Join(" ", x.Except(y).Take(2).Select(l => "-" + l).Concat(y.Except(x).Take(2).Select(l => "+" + l)))}";
             }
@@ -244,7 +244,16 @@ public static class UndoCheck
         }
         return null;
 
-        static HashSet<string> Lines(string text) => XElement.Parse(text).Elements().Select(e => e.ToString(SaveOptions.DisableFormatting)).ToHashSet(StringComparer.Ordinal);
+        static bool Since(string line) => line.Contains("sharedStrings", StringComparison.Ordinal) || line.Contains("ichValue", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("featurePropertyBag", StringComparison.OrdinalIgnoreCase);
+
+        // The relationships of parts that came since are numbered in the order these came.
+        static HashSet<string> Lines(string text) => XElement.Parse(text).Elements().Select(e =>
+        {
+            if (Since(e.ToString(SaveOptions.DisableFormatting)))
+                e.Attribute("Id")?.Remove();
+            return e.ToString(SaveOptions.DisableFormatting);
+        }).ToHashSet(StringComparer.Ordinal);
     }
 
     /// <summary>Whether a part of numbered entries still has the entries it had, with others behind them.</summary>

@@ -315,6 +315,8 @@ public static class RoundtripCheck
                     Note($"{place}: {x.Value} -> {y.Value}");
                 else if (x.Kind == ValueKind.Text && !SameText(x.TextItem, y.TextItem))
                     Note($"{place}: text {ReadCheck.Short(x.TextItem?.ToString() ?? "")} -> {ReadCheck.Short(y.TextItem?.ToString() ?? "")}");
+                if (x.Rich != y.Rich)
+                    Note($"{place}: rich value {x.Rich} -> {y.Rich}");
                 if (x.Style != y.Style)
                     Note($"{place}: style {x.Style} -> {y.Style}");
                 var kept = CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor | CellFlags.Extra | CellFlags.Always;
