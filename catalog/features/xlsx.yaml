@@ -1919,9 +1919,9 @@ areas:
           sorts and filters anew, fits widths and carries what refers to the cells along; all in one step of the
           history, or none of it where Excel refuses. Held against Excel by the 147 blocks of 46-refreshing and 80 of
           45-queries (`XlsxCheck make`), all alike; Excel opens and saves these files without a loss (`XlsxCheck
-          reopened`) and refreshes them as the engine does (`XlsxCheck queries excel`, 120 of 127: in the others dates are
-          fitted as bare numbers, see below). A hundred thousand rows of five columns load in 5 s and refresh in 3 s.
-          Otherwise than in Excel: a column of the user's own right beside is not written over where columns are not
+          reopened`) and refreshes them as the engine does (`XlsxCheck queries excel`, 121 of 127: in the others dates
+          are fitted as bare numbers, see below). A hundred thousand rows of five columns load in 5 s and refresh in 3
+          s. Otherwise than in Excel: a column of the user's own right beside is not written over where columns are not
           known again and the source has one more; names a deleted range leaves as #REF! go; a table that could not be
           loaded leaves nothing; fonts of formats by condition do not count in fitted widths; what slicers do when the
           columns they filter are replaced was not measured.
@@ -4419,12 +4419,12 @@ areas:
           In the workbook: Workbook.Queries (src/FreeSlate/Xlsx/Queries) reads and writes the part with the queries
           ([MS-QDEFF]: package, permissions, metadata, bindings) and keeps it byte for byte where nothing changes. Add,
           Rename, Delete, Formula, Description, Steps, Parameter, groups, what the last load brought (LastResult,
-          LastRows, LastErrors, LastColumns, LastLoaded). Query.Load is "Load To": a table, a plain range, a pivot table,
-          only a connection; Refresh runs the queries through MashupEngine, over the workbook's own tables and names
-          (Excel.CurrentWorkbook) as they stood before the refresh. Workbook.Queries.Evaluator takes another evaluator.
-          Checked by 45-queries and 46-refreshing of `XlsxCheck make`, `XlsxCheck small queries` and `small refreshing`,
-          `XlsxCheck queries excel`, in which Excel lists and refreshes the queries of the engine's files, and `XlsxCheck
-          queries --damage`. Left: loading into the data model.
+          LastRows, LastErrors, LastColumns, LastLoaded). Query.Load is "Load To": a table, a plain range, a pivot
+          table, only a connection; Refresh runs the queries through MashupEngine, over the workbook's own tables and
+          names (Excel.CurrentWorkbook) as they stood before the refresh. Workbook.Queries.Evaluator takes another
+          evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck make`, `XlsxCheck small queries` and `small
+          refreshing`, `XlsxCheck queries excel`, in which Excel lists and refreshes the queries of the engine's files,
+          and `XlsxCheck queries --damage`. Left: loading into the data model.
         office: >-
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
@@ -4438,12 +4438,12 @@ areas:
           that repeat a character are that character ("a", U+30FC equals "aa"). Binary.InferContentType takes what is
           shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001.
           In files: one formula that is no M, or a member that is there twice, makes Excel list no query at all.
-          Renaming a query carries along the formulas that use it and is refused where a step of that name would hide it.
-          The bindings that prove the permissions are made by the user's Windows: Excel sets the levels of privacy back
-          for files of other programs. A new query is put on a sheet of its own before the one in front, at A1, in a
-          table named like the query. A value that does not fit the type of its column is an error, an empty cell that counts
-          among the errors; columns of lists, records, tables, functions, types and binaries are left out. "Refresh All"
-          works out all queries over the workbook as it was, and then puts them down.
+          Renaming a query carries along the formulas that use it and is refused where a step of that name would hide
+          it. The bindings that prove the permissions are made by the user's Windows: Excel sets the levels of privacy
+          back for files of other programs. A new query is put on a sheet of its own before the one in front, at A1, in
+          a table named like the query. A value that does not fit the type of its column is an error, an empty cell that
+          counts among the errors; columns of lists, records, tables, functions, types and binaries are left out.
+          "Refresh All" works out all queries over the workbook as it was, and then puts them down.
 
       - id: engine.seam.dataModel
         title: Data model and DAX (seam)
