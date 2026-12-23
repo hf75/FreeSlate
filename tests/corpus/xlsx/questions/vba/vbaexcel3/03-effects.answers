@@ -1,0 +1,425 @@
+# hash=80321C66572DE605 excel=16.0.20625 asked=2026-12-23
+== Shadows
+Visible L0, Type L-2, Style L-2, Blur S5, OffsetX S2,08, OffsetY S2,08, Transparency S-2,147484E+09, Size S100, Obscured L0, RotateWithShape L0
+RGB L-2147483648, Type L-2, ObjectThemeColor L-2
+Visible L-1, Type L-2, Style L2, Blur S5, OffsetX S2,08, OffsetY S2,08, Transparency S0, Size S100, Obscured L0, RotateWithShape L0
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L-2, Style L2, Blur S4, OffsetX S5, OffsetY S-3, Transparency S0,4, Size S105, Obscured L0, RotateWithShape L0
+RGB L1971210, Type L1, ObjectThemeColor L0
+Visible L-1, Type L-2, Style L2, Blur S4, OffsetX S7, OffsetY S-1, Transparency S0,4, Size S105, Obscured L0, RotateWithShape L0
+RGB L1971210, Type L1, ObjectThemeColor L0
+Visible L0, Type L-2, Style L2, Blur S4, OffsetX S7, OffsetY S-1, Transparency S0,4, Size S105, Obscured L0, RotateWithShape L0
+RGB L1971210, Type L1, ObjectThemeColor L0
+Visible L0, Type L-2, Style L2, Blur S4, OffsetX S3, OffsetY S-1, Transparency S0,4, Size S105, Obscured L0, RotateWithShape L0
+RGB L1971210, Type L1, ObjectThemeColor L0
+Visible L0, Type L-2, Style L1, Blur S0, OffsetX S0, OffsetY S0, Transparency S0, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+L-1
+L-2
+== ShadowTypes
+Visible L-1, Type L1, Style E5, Blur S5, OffsetX S-6, OffsetY S-6, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L2, Style E5, Blur S5, OffsetX S6, OffsetY S-6, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L3, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L4, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L5, Style E5, Blur S5, OffsetX S-6, OffsetY S6, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L6, Style E5, Blur S5, OffsetX S6, OffsetY S6, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L7, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L8, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L9, Style E5, Blur S5, OffsetX S-6, OffsetY S-6, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L10, Style E5, Blur S5, OffsetX S-6, OffsetY S-6, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L11, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L12, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L13, Style E5, Blur S5, OffsetX S-3, OffsetY S-3, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L14, Style E5, Blur S5, OffsetX S2, OffsetY S2, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L15, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L16, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L17, Style E5, Blur S5, OffsetX S1, OffsetY S1, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L18, Style E5, Blur S5, OffsetX S-1, OffsetY S-1, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L19, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L20, Style E5, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L21, Style L2, Blur S4, OffsetX S2,1213, OffsetY S2,1213, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L22, Style L2, Blur S4, OffsetX S0, OffsetY S3, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L23, Style L2, Blur S4, OffsetX S-2,1213, OffsetY S2,1213, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L24, Style L2, Blur S4, OffsetX S3, OffsetY S0, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L25, Style L2, Blur S5, OffsetX S0, OffsetY S0, Transparency S0,6, Size S102, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L26, Style L2, Blur S4, OffsetX S-3, OffsetY S0, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L27, Style L2, Blur S4, OffsetX S2,1213, OffsetY S-2,1213, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L28, Style L2, Blur S4, OffsetX S0, OffsetY S-3, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L29, Style L2, Blur S4, OffsetX S-2,1213, OffsetY S-2,1213, Transparency S0,6, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L30, Style L1, Blur S5, OffsetX S-2,8284, OffsetY S-2,8284, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L31, Style L1, Blur S5, OffsetX S0, OffsetY S-4, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L32, Style L1, Blur S5, OffsetX S2,8284, OffsetY S-2,8284, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L33, Style L1, Blur S5, OffsetX S-4, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L34, Style L1, Blur S9, OffsetX S0, OffsetY S0, Transparency S0, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L35, Style L1, Blur S5, OffsetX S4, OffsetY S0, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L36, Style L1, Blur S5, OffsetX S-2,8284, OffsetY S2,8284, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L37, Style L1, Blur S5, OffsetX S0, OffsetY S4, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L38, Style L1, Blur S5, OffsetX S2,8284, OffsetY S2,8284, Transparency S0,5, Size S100, Obscured L0, RotateWithShape L-2
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L39, Style L2, Blur S6, OffsetX S0, OffsetY S0, Transparency S0,8, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L40, Style L2, Blur S6, OffsetX S0, OffsetY S0, Transparency S0,8, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L41, Style L2, Blur S12, OffsetX S0, OffsetY S25, Transparency S0,85, Size S90, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L42, Style L2, Blur S6, OffsetX S-0,7071, OffsetY S0,7071, Transparency S0,8, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+Visible L-1, Type L43, Style L2, Blur S6, OffsetX S0,7071, OffsetY S0,7071, Transparency S0,8, Size S100, Obscured L0, RotateWithShape L-1
+RGB L0, Type L1, ObjectThemeColor L0
+== Glows
+Radius S0, Transparency S-2,147484E+09
+RGB L-2147483648, Type L-2, ObjectThemeColor L-2
+Radius S8, Transparency S0,6
+RGB L51455, Type L1, ObjectThemeColor L0
+RGB L2386713, Type L2, ObjectThemeColor L7
+Radius S0, Transparency S-2,147484E+09
+E-2147024809
+E-2147024809
+S0
+Type L0, Radius S0
+Type L0, Radius S0
+Type L1, Radius S1
+Type L2, Radius S2,5
+Type L3, Radius S5
+Type L4, Radius S10
+Type L5, Radius S25
+Type L6, Radius S50
+!-2147024809
+7 E-2147024809
+Type L0, Radius S7
+Type L3, Radius S5
+== Reflections
+Type L0, Transparency S-2,147484E+09, Size S100, Offset S-2,147484E+09, Blur S0
+Type L0, Transparency S-2,147484E+09, Size S100, Offset S-2,147484E+09, Blur S0
+Type L1, Transparency S0,48, Size S35, Offset S0, Blur S0,5
+Type L2, Transparency S0,5, Size S55, Offset S0, Blur S0,5
+Type L3, Transparency S0,5, Size S90, Offset S0, Blur S0,5
+Type L4, Transparency S0,5, Size S38,5, Offset S4, Blur S0,5
+Type L5, Transparency S0,5, Size S55,5, Offset S4, Blur S0,5
+Type L6, Transparency S0,5, Size S90, Offset S4, Blur S0,5
+Type L7, Transparency S0,5, Size S40, Offset S8, Blur S0,5
+Type L8, Transparency S0,5, Size S55,5, Offset S8, Blur S0,5
+Type L9, Transparency S0,5, Size S92, Offset S8, Blur S0,5
+!-2147024809
+10 E-2147024809
+Type L-2, Transparency S0,25, Size S40, Offset S3, Blur S2
+Type L0, Transparency S-2,147484E+09, Size S100, Offset S-2,147484E+09, Blur S0
+== Depths
+Visible L0, Depth S36, RotationX S0, RotationY S0, RotationZ S0, Perspective L-2, FieldOfView S45, Z S-2,147484E+09, PresetCamera L-2, PresetLighting L-2, LightAngle S0, PresetMaterial L-2
+BevelTopType L1, BevelTopInset S0, BevelTopDepth S0, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S0, ExtrusionColorType L1, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L-2, PresetLightingDirection L-2, PresetLightingSoftness L-2
+RGB L0, Type L-2
+RGB L16777215, Type L-2
+Visible L-1, Depth S0, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45, Z S0, PresetCamera L19, PresetLighting L13, LightAngle S0, PresetMaterial L8
+BevelTopType L3, BevelTopInset S6, BevelTopDepth S6, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S0, ExtrusionColorType L1, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L5, PresetLightingDirection L2, PresetLightingSoftness L-2
+RGB L0, Type L-2
+RGB L16777215, Type L-2
+Visible L-1, Depth S0, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45, Z S0, PresetCamera L19, PresetLighting L13, LightAngle S0, PresetMaterial L8
+BevelTopType L3, BevelTopInset S10, BevelTopDepth S5, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S0, ExtrusionColorType L1, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L5, PresetLightingDirection L2, PresetLightingSoftness L-2
+RGB L0, Type L-2
+RGB L16777215, Type L-2
+Visible L-1, Depth S30, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45, Z S0, PresetCamera L19, PresetLighting L13, LightAngle S0, PresetMaterial L8
+BevelTopType L3, BevelTopInset S10, BevelTopDepth S5, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S0, ExtrusionColorType L1, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L5, PresetLightingDirection L2, PresetLightingSoftness L-2
+RGB L0, Type L-2
+RGB L16777215, Type L-2
+Visible L-1, Depth S30, RotationX S20, RotationY S-30, RotationZ S10, Perspective L0, FieldOfView S45, Z S0, PresetCamera L19, PresetLighting L13, LightAngle S0, PresetMaterial L8
+BevelTopType L3, BevelTopInset S10, BevelTopDepth S5, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S0, ExtrusionColorType L1, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L5, PresetLightingDirection L2, PresetLightingSoftness L-2
+RGB L0, Type L-2
+RGB L16777215, Type L-2
+Visible L-1, Depth S30, RotationX S20, RotationY S-30, RotationZ S10, Perspective L0, FieldOfView S45, Z S12, PresetCamera L19, PresetLighting L15, LightAngle S40, PresetMaterial L7
+BevelTopType L3, BevelTopInset S10, BevelTopDepth S5, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S2, ExtrusionColorType L2, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L5, PresetLightingDirection L-2, PresetLightingSoftness L-2
+RGB L66051, Type L1
+RGB L197121, Type L1
+S25 | S-25 | S15
+S10,7405 | S-31,4516 | S20,9048
+S0 | S0 | S0
+Visible L0, Depth S36, RotationX S0, RotationY S0, RotationZ S0, Perspective L-2, FieldOfView S45, Z S-2,147484E+09, PresetCamera L-2, PresetLighting L-2, LightAngle S0, PresetMaterial L-2
+BevelTopType L1, BevelTopInset S0, BevelTopDepth S0, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S0, ExtrusionColorType L1, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L-2, PresetLightingDirection L-2, PresetLightingSoftness L-2
+RGB L0, Type L-2
+RGB L16777215, Type L-2
+Visible L-1, Depth S30, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45, Z S12, PresetCamera L19, PresetLighting L15, LightAngle S40, PresetMaterial L7
+BevelTopType L3, BevelTopInset S10, BevelTopDepth S5, BevelBottomType L1, BevelBottomInset S0, BevelBottomDepth S0, ContourWidth S2, ExtrusionColorType L2, ProjectText L-1
+PresetThreeDFormat L-2, PresetExtrusionDirection L5, PresetLightingDirection L-2, PresetLightingSoftness L-2
+RGB L66051, Type L1
+RGB L197121, Type L1
+== Cameras
+PresetCamera L1, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L2, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L3, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L4, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L5, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L6, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L7, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L8, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L9, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L10, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L11, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L12, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L13, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L14, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L15, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L16, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L17, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L18, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S65
+PresetCamera L19, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L20, RotationX S45,2809, RotationY S-35,3963, RotationZ S-60,1624, Perspective L0, FieldOfView S45
+PresetCamera L21, RotationX S-45,2809, RotationY S-35,3963, RotationZ S60,1624, Perspective L0, FieldOfView S45
+PresetCamera L22, RotationX S-45,2809, RotationY S35,3963, RotationZ S-60,1624, Perspective L0, FieldOfView S45
+PresetCamera L23, RotationX S45,2809, RotationY S35,3963, RotationZ S60,1624, Perspective L0, FieldOfView S45
+PresetCamera L24, RotationX S-45, RotationY S-35, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L25, RotationX S-45, RotationY S35, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L26, RotationX S45, RotationY S35, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L27, RotationX S45, RotationY S-35, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L28, RotationX S-64, RotationY S18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L29, RotationX S26, RotationY S18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L30, RotationX S53,4543, RotationY S-58,7381, RotationZ S-57,6425, Perspective L0, FieldOfView S45
+PresetCamera L31, RotationX S-26, RotationY S18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L32, RotationX S64, RotationY S18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L33, RotationX S-53,4542, RotationY S-58,7381, RotationZ S57,6425, Perspective L0, FieldOfView S45
+PresetCamera L34, RotationX S-64, RotationY S-18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L35, RotationX S26, RotationY S-18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L36, RotationX S53,4543, RotationY S58,7381, RotationZ S57,6426, Perspective L0, FieldOfView S45
+PresetCamera L37, RotationX S-26, RotationY S-18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L38, RotationX S64, RotationY S-18, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L39, RotationX S-53,4542, RotationY S58,7381, RotationZ S-57,6425, Perspective L0, FieldOfView S45
+PresetCamera L40, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L41, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L42, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L43, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L44, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L45, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L46, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L47, RotationX S0, RotationY S0, RotationZ S0, Perspective L0, FieldOfView S45
+PresetCamera L48, RotationX S0, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S45
+PresetCamera L49, RotationX S-20, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S45
+PresetCamera L50, RotationX S20, RotationY S0, RotationZ S0, Perspective L-1, FieldOfView S45
+PresetCamera L51, RotationX S0, RotationY S-20, RotationZ S0, Perspective L-1, FieldOfView S45
+PresetCamera L52, RotationX S0, RotationY S20, RotationZ S0, Perspective L-1, FieldOfView S45
+PresetCamera L53, RotationX S-14,3376, RotationY S39,3065, RotationZ S18,8762, Perspective L-1, FieldOfView S45
+PresetCamera L54, RotationX S14,3376, RotationY S39,3065, RotationZ S-18,8762, Perspective L-1, FieldOfView S45
+PresetCamera L55, RotationX S-43,9389, RotationY S10,3964, RotationZ S3,5535, Perspective L-1, FieldOfView S45
+PresetCamera L56, RotationX S43,9389, RotationY S10,3964, RotationZ S-3,5535, Perspective L-1, FieldOfView S45
+PresetCamera L57, RotationX S-14,293, RotationY S-11,0163, RotationZ S-2,6268, Perspective L-1, FieldOfView S45
+PresetCamera L58, RotationX S14,2931, RotationY S-11,0163, RotationZ S2,6268, Perspective L-1, FieldOfView S45
+PresetCamera L59, RotationX S-34,4607, RotationY S8,1224, RotationZ S2,9086, Perspective L-1, FieldOfView S80
+PresetCamera L60, RotationX S34,4607, RotationY S8,1224, RotationZ S-2,9086, Perspective L-1, FieldOfView S80
+PresetCamera L61, RotationX S0, RotationY S-50,4399, RotationZ S0, Perspective L-1, FieldOfView S45
+PresetCamera L62, RotationX S0, RotationY S-35,156, RotationZ S0, Perspective L-1, FieldOfView S45
+== Bevels
+BevelTopType L1, BevelTopInset S0, BevelTopDepth S0, Visible L0
+BevelTopType L2, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L3, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L4, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L5, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L6, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L7, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L8, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L9, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L10, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L11, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L12, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+BevelTopType L13, BevelTopInset S6, BevelTopDepth S6, Visible L-1
+L1
+L2
+L3
+L4
+L5
+L6
+L7
+L8
+L9
+L10
+L11
+L12
+L13
+L14
+L15
+PresetLighting L1, LightAngle S0, PresetLightingDirection L5, PresetLightingSoftness L3
+PresetLighting L2, LightAngle S0, PresetLightingDirection L1, PresetLightingSoftness L3
+PresetLighting L3, LightAngle S0, PresetLightingDirection L4, PresetLightingSoftness L3
+PresetLighting L4, LightAngle S0, PresetLightingDirection L7, PresetLightingSoftness L3
+PresetLighting L5, LightAngle S0, PresetLightingDirection L5, PresetLightingSoftness L2
+PresetLighting L6, LightAngle S0, PresetLightingDirection L1, PresetLightingSoftness L2
+PresetLighting L7, LightAngle S0, PresetLightingDirection L4, PresetLightingSoftness L2
+PresetLighting L8, LightAngle S0, PresetLightingDirection L7, PresetLightingSoftness L2
+PresetLighting L9, LightAngle S0, PresetLightingDirection L5, PresetLightingSoftness L1
+PresetLighting L10, LightAngle S0, PresetLightingDirection L1, PresetLightingSoftness L1
+PresetLighting L11, LightAngle S0, PresetLightingDirection L4, PresetLightingSoftness L1
+PresetLighting L12, LightAngle S0, PresetLightingDirection L7, PresetLightingSoftness L1
+PresetLighting L13, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L14, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L15, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L16, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L17, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L18, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L19, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L20, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L21, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L22, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L23, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L24, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L25, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L26, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetLighting L27, LightAngle S0, PresetLightingDirection L2, PresetLightingSoftness L-2
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S0, RotationY S0, Perspective L0, PresetCamera L3
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S0, RotationY S0, Perspective L0, PresetCamera L1
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S0, RotationY S0, Perspective L0, PresetCamera L7
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S0, RotationY S0, Perspective L0, PresetCamera L3
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S-25, RotationY S-25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S25, RotationY S-25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L17
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L16
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S-25, RotationY S25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S36, RotationX S25, RotationY S25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L12
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L11
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S-25, RotationY S-25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S25, RotationY S-25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L17
+PresetThreeDFormat L-2, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L16
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S-25, RotationY S25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S72, RotationX S25, RotationY S25, Perspective L-1, PresetCamera L48
+PresetThreeDFormat L-2, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L12
+PresetThreeDFormat L-2, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L11
+PresetExtrusionDirection L1, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L18
+PresetExtrusionDirection L2, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L17
+PresetExtrusionDirection L3, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L16
+PresetExtrusionDirection L4, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L15
+PresetExtrusionDirection L5, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L14
+PresetExtrusionDirection L6, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L13
+PresetExtrusionDirection L7, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L12
+PresetExtrusionDirection L8, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L11
+PresetExtrusionDirection L9, Visible L-1, Depth S9600, RotationX S0, RotationY S0, Perspective L-1, PresetCamera L10
+== ShapeStyles
+L1 | L1 | L-1 | L16777215 | L2 | L-1 | L0 | S1,5 | L0 | L0
+L2 | L1 | L-1 | L16777215 | L2 | L-1 | L8544277 | S1,5 | L0 | L0
+L3 | L1 | L-1 | L16777215 | L2 | L-1 | L3305961 | S1,5 | L0 | L0
+L4 | L1 | L-1 | L16777215 | L2 | L-1 | L2386713 | S1,5 | L0 | L0
+L5 | L1 | L-1 | L16777215 | L2 | L-1 | L13999631 | S1,5 | L0 | L0
+L6 | L1 | L-1 | L16777215 | L2 | L-1 | L9644960 | S1,5 | L0 | L0
+L7 | L1 | L-1 | L16777215 | L2 | L-1 | L3057486 | S1,5 | L0 | L0
+L8 | L1 | L-1 | L0 | L1 | L-1 | L0 | S1,5 | L0 | L16777215
+L9 | L1 | L-1 | L8544277 | L5 | L-1 | L3351556 | S1,5 | L0 | L16777215
+L10 | L1 | L-1 | L3305961 | L6 | L-1 | L994402 | S1,5 | L0 | L16777215
+L11 | L1 | L-1 | L2386713 | L7 | L-1 | L600325 | S1,5 | L0 | L16777215
+L12 | L1 | L-1 | L13999631 | L8 | L-1 | L5849090 | S1,5 | L0 | L16777215
+L13 | L1 | L-1 | L9644960 | L9 | L-1 | L3869761 | S1,5 | L0 | L16777215
+L14 | L1 | L-1 | L3057486 | L10 | L-1 | L869404 | S1,5 | L0 | L16777215
+L15 | L1 | L-1 | L0 | L1 | L-1 | L16777215 | S2 | L0 | L16777215
+L16 | L1 | L-1 | L8544277 | L5 | L-1 | L16777215 | S2 | L0 | L16777215
+L17 | L1 | L-1 | L3305961 | L6 | L-1 | L16777215 | S2 | L0 | L16777215
+L18 | L1 | L-1 | L2386713 | L7 | L-1 | L16777215 | S2 | L0 | L16777215
+L19 | L1 | L-1 | L13999631 | L8 | L-1 | L16777215 | S2 | L0 | L16777215
+L20 | L1 | L-1 | L9644960 | L9 | L-1 | L16777215 | S2 | L0 | L16777215
+L21 | L1 | L-1 | L3057486 | L10 | L-1 | L16777215 | S2 | L0 | L16777215
+L22 | L3 | L-1 | L10197915 | L1 | L-1 | L0 | S1 | L0 | L0
+L23 | L3 | L-1 | L12562332 | L5 | L-1 | L8544277 | S1 | L0 | L0
+L24 | L3 | L-1 | L10795253 | L6 | L-1 | L3305961 | S1 | L0 | L0
+L25 | L3 | L-1 | L10400925 | L7 | L-1 | L2386713 | S1 | L0 | L0
+L26 | L3 | L-1 | L16109468 | L8 | L-1 | L13999631 | S1 | L0 | L0
+L27 | L3 | L-1 | L13148112 | L9 | L-1 | L9644960 | S1 | L0 | L0
+L28 | L3 | L-1 | L10540456 | L10 | L-1 | L3057486 | S1 | L0 | L0
+L29 | L3 | L-1 | L4539717 | L1 | L-1 | L0 | S1 | L0 | L16777215
+L30 | L3 | L-1 | L9532489 | L5 | L-1 | L8544277 | S1 | L0 | L16777215
+L31 | L3 | L-1 | L5669613 | L6 | L-1 | L3305961 | S1 | L0 | L16777215
+L32 | L3 | L-1 | L5144138 | L7 | L-1 | L2386713 | S1 | L0 | L16777215
+L33 | L3 | L-1 | L14658119 | L8 | L-1 | L13999631 | S1 | L0 | L16777215
+L34 | L3 | L-1 | L10506668 | L9 | L-1 | L9644960 | S1 | L0 | L16777215
+L35 | L3 | L-1 | L5419878 | L10 | L-1 | L3057486 | S1 | L0 | L16777215
+L36 | L3 | L-1 | L4539717 | L1 | L0 | L16777215 | S-2,147484E+09 | L-1 | L16777215
+L37 | L3 | L-1 | L9532489 | L5 | L0 | L16777215 | S-2,147484E+09 | L-1 | L16777215
+L38 | L3 | L-1 | L5669613 | L6 | L0 | L16777215 | S-2,147484E+09 | L-1 | L16777215
+L39 | L3 | L-1 | L5144138 | L7 | L0 | L16777215 | S-2,147484E+09 | L-1 | L16777215
+L40 | L3 | L-1 | L14658119 | L8 | L0 | L16777215 | S-2,147484E+09 | L-1 | L16777215
+L41 | L3 | L-1 | L10506668 | L9 | L0 | L16777215 | S-2,147484E+09 | L-1 | L16777215
+L42 | L3 | L-1 | L5419878 | L10 | L0 | L16777215 | S-2,147484E+09 | L-1 | L16777215
+L43 | L-2 | L0 | L16777215 | L0 | L0 | L16777215 | S-2,147484E+09 | L0 | L0
+L44 | L-2 | L0 | L16777215 | L0 | L0 | L16777215 | S-2,147484E+09 | L0 | L8544277
+L45 | L-2 | L0 | L16777215 | L0 | L0 | L16777215 | S-2,147484E+09 | L0 | L3305961
+L46 | L-2 | L0 | L16777215 | L0 | L0 | L16777215 | S-2,147484E+09 | L0 | L2386713
+L47 | L-2 | L0 | L16777215 | L0 | L0 | L16777215 | S-2,147484E+09 | L0 | L13999631
+L48 | L-2 | L0 | L16777215 | L0 | L0 | L16777215 | S-2,147484E+09 | L0 | L9644960
+L49 | L-2 | L0 | L16777215 | L0 | L0 | L16777215 | S-2,147484E+09 | L0 | L3057486
+L50 | L-2 | L0 | L16777215 | L0 | L-1 | L0 | S0,75 | L0 | L0
+L51 | L-2 | L0 | L16777215 | L0 | L-1 | L8544277 | S0,75 | L0 | L8544277
+L52 | L-2 | L0 | L16777215 | L0 | L-1 | L3305961 | S0,75 | L0 | L3305961
+L53 | L-2 | L0 | L16777215 | L0 | L-1 | L2386713 | S0,75 | L0 | L2386713
+L54 | L-2 | L0 | L16777215 | L0 | L-1 | L13999631 | S0,75 | L0 | L13999631
+L55 | L-2 | L0 | L16777215 | L0 | L-1 | L9644960 | S0,75 | L0 | L9644960
+L56 | L-2 | L0 | L16777215 | L0 | L-1 | L3057486 | S0,75 | L0 | L3057486
+L57 | L1 | L-1 | L0 | L1 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L58 | L1 | L-1 | L8544277 | L5 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L59 | L1 | L-1 | L3305961 | L6 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L60 | L1 | L-1 | L2386713 | L7 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L61 | L1 | L-1 | L13999631 | L8 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L62 | L1 | L-1 | L9644960 | L9 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L63 | L1 | L-1 | L3057486 | L10 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L64 | L1 | L-1 | L0 | L1 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L65 | L1 | L-1 | L8544277 | L5 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L66 | L1 | L-1 | L3305961 | L6 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L67 | L1 | L-1 | L2386713 | L7 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L68 | L1 | L-1 | L13999631 | L8 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L69 | L1 | L-1 | L9644960 | L9 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L70 | L1 | L-1 | L3057486 | L10 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L71 | L3 | L-1 | L0 | L1 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L72 | L3 | L-1 | L5718030 | L5 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L73 | L3 | L-1 | L1197995 | L6 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L74 | L3 | L-1 | L1591313 | L7 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L75 | L3 | L-1 | L9398794 | L8 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L76 | L3 | L-1 | L6430059 | L9 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L77 | L3 | L-1 | L2060340 | L10 | L0 | L16777215 | S-2,147484E+09 | L0 | L16777215
+L0 | L1 | L16777215
+L0 | L1 | L15263976
+L0 | L1 | L4270094
+L0 | L1 | L0
+L0 | L1 | L16777215
+L0 | L1 | L15329769
+L0 | L1 | L6375738
+L0 | L1 | L4144959
+L0 | L3 | L16777215
+L0 | L3 | L15527148
+L0 | L3 | L6771785
+L0 | L3 | L5000268

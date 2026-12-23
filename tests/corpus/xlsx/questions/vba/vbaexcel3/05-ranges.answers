@@ -1,0 +1,146 @@
+# hash=D6FB262213F0A05F excel=16.0.20625 asked=2026-12-23
+== Several
+L3
+$ShapeRange
+$Worksheet
+$Rectangle 1
+$Oval 2
+$Isosceles Triangle 3
+$Oval 2
+$Oval 2
+E-2147352565
+Name E70, Type L1, AutoShapeType L-2, Left S-2,147484E+09, Top S-2,147484E+09, Width S-2,147484E+09, Height S-2,147484E+09, Rotation S0, Visible L-1, LockAspectRatio L0, ZOrderPosition E70, ID E70, HasChart L0, Connector L0
+L197121
+L197121
+L-2147483648
+S3
+$Rectangle 1 | S100 | S10 | S50 | S29
+$Oval 2 | S100 | S20 | S50 | S28
+$Isosceles Triangle 3 | S100 | S30 | S50 | S27
+$Rounded Rectangle 4 | S190 | S40 | S44 | S26
+$Right Arrow 5 | S250 | S50 | S45 | S25
+S10
+E-2147024891
+$Rectangle 1
+$Oval 2
+$Same
+E1004
+$Same
+L0
+L2
+== Aligned
+$Rectangle 1 | S10 | S10 | S41 | S29
+$Oval 2 | S10 | S20 | S42 | S28
+$Isosceles Triangle 3 | S10 | S30 | S43 | S27
+$Rounded Rectangle 4 | S10 | S40 | S44 | S26
+$Right Arrow 5 | S10 | S50 | S45 | S25
+$Rectangle 1 | S132 | S10 | S41 | S29
+$Oval 2 | S131,5 | S20 | S42 | S28
+$Isosceles Triangle 3 | S131 | S30 | S43 | S27
+$Rounded Rectangle 4 | S130,5 | S40 | S44 | S26
+$Right Arrow 5 | S130 | S50 | S45 | S25
+$Rectangle 1 | S254 | S10 | S41 | S29
+$Oval 2 | S253 | S20 | S42 | S28
+$Isosceles Triangle 3 | S252 | S30 | S43 | S27
+$Rounded Rectangle 4 | S251 | S40 | S44 | S26
+$Right Arrow 5 | S250 | S50 | S45 | S25
+$Rectangle 1 | S10 | S10 | S41 | S29
+$Oval 2 | S70 | S10 | S42 | S28
+$Isosceles Triangle 3 | S130 | S10 | S43 | S27
+$Rounded Rectangle 4 | S190 | S10 | S44 | S26
+$Right Arrow 5 | S250 | S10 | S45 | S25
+$Rectangle 1 | S10 | S28 | S41 | S29
+$Oval 2 | S70 | S28,5 | S42 | S28
+$Isosceles Triangle 3 | S130 | S29 | S43 | S27
+$Rounded Rectangle 4 | S190 | S29,5 | S44 | S26
+$Right Arrow 5 | S250 | S30 | S45 | S25
+$Rectangle 1 | S10 | S46 | S41 | S29
+$Oval 2 | S70 | S47 | S42 | S28
+$Isosceles Triangle 3 | S130 | S48 | S43 | S27
+$Rounded Rectangle 4 | S190 | S49 | S44 | S26
+$Right Arrow 5 | S250 | S50 | S45 | S25
+$Rectangle 1 | S0 | S10 | S41 | S29
+$Oval 2 | S61 | S20 | S42 | S28
+$Isosceles Triangle 3 | S123 | S30 | S43 | S27
+$Rounded Rectangle 4 | S186 | S40 | S44 | S26
+$Right Arrow 5 | S250 | S50 | S45 | S25
+$Rectangle 1 | S0 | S10 | S41 | S29
+$Oval 2 | S70 | S21,5 | S42 | S28
+$Isosceles Triangle 3 | S130 | S32 | S43 | S27
+$Rounded Rectangle 4 | S190 | S41,5 | S44 | S26
+$Right Arrow 5 | S250 | S50 | S45 | S25
+E-2147024809
+E-2147024809
+== Grouped
+Name $Group 6, Type L6, AutoShapeType L-2, Left S10, Top S10, Width S163, Height S47, ZOrderPosition L1, ID L7, Rotation S0, LockAspectRatio L0, Child L0
+L3
+L3
+$GroupShapes
+$Rectangle 1 | S10 | S10 | S41 | S29 | L2 | L-1 | $Group 6
+$Oval 2 | S70 | S20 | S42 | S28 | L3 | L-1 | $Group 6
+$Isosceles Triangle 3 | S130 | S30 | S43 | S27 | L4 | L-1 | $Group 6
+$Oval 2
+$Oval 2
+$Oval 2
+$Group 6
+$Rounded Rectangle 4
+$Right Arrow 5
+$Rectangle 1 | S100 | S10 | S82 | S29
+$Oval 2 | S220 | S20 | S84 | S28
+$Isosceles Triangle 3 | S340 | S30 | S86 | S27
+S0 | S426
+L0
+L460293
+L3
+L5
+$Rectangle 1
+$Oval 2
+$Isosceles Triangle 3
+$Rounded Rectangle 4
+$Right Arrow 5
+$Group 7
+E1004
+E1004
+$Group 8
+L3
+== Selected
+$Range
+$Rectangle
+$Rectangle 1
+L1
+$Rectangle 1
+L65793
+S55
+$DrawingObjects
+L2
+L2
+$Rectangle
+L1
+$DrawingObjects
+L5
+$Range
+$DrawingObjects
+L2
+L3
+$Range
+$TextBox
+$Typed
+$Typed
+$Line
+$Rectangle
+$Oval
+$Arc
+$Rectangle
+$GroupObject
+$ChartArea
+$Chart
+$Data Diagramm 13
+$Nothing
+== Recorded
+$Rounded Rectangle 1 | S84,75 | S54 | S180 | S45 | $Start
+L49407 | L6440976 | S1,5
+$Aptos Narrow | L16777215 | L2
+E1004
+$Rounded Rectangle 1
+Visible L-1, Type L21, Blur S4, OffsetX S2,1213, OffsetY S2,1213, Transparency S0,6
+L0

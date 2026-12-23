@@ -1,0 +1,263 @@
+# hash=F5E7725151DEF5FB excel=16.0.20625 asked=2026-12-23
+== Made
+L0
+Name $Rectangle 1, Type L1, AutoShapeType L1, Left S10, Top S20, Width S100, Height S50, ID L2, ZOrderPosition L1
+Name $Oval 2, Type L1, AutoShapeType L9, Left S150, Top S20, Width S60, Height S60, ID L3, ZOrderPosition L2
+Name $TextBox 3, Type L17, AutoShapeType L1, Left S250, Top S20, Width S80, Height S30, ID L4, ZOrderPosition L3
+Name $Straight Connector 4, Type L9, AutoShapeType L-2, Left S10, Top S60, Width S190, Height S40, ID L5, ZOrderPosition L4
+Name $Elbow Connector 5, Type L1, AutoShapeType L-2, Left S100, Top S100, Width S100, Height S100, ID L6, ZOrderPosition L5
+Name $TextBox 6, Type L17, AutoShapeType L1, Left S250, Top S100, Width S80, Height S30, ID L7, ZOrderPosition L6
+L6
+== Names
+$Rectangle 1
+$Rounded Rectangle 2
+$Oval 3
+$Isosceles Triangle 4
+$Right Arrow 5
+$5-Point Star 6
+$Can 7
+$Heart 8
+$Rectangular Callout 9
+$Flowchart: Process 10
+$Straight Connector 11
+$Cloud 12
+L2
+L2
+L2
+E-2147024809
+E-2147024809
+E-2147024809
+$Mine
+$Mine
+$Mine
+L2
+$Rechteck 77
+E-2147024809
+$Rechteck
+$Ellipse 5 a
+$Oval 8
+E-2147024809
+!-2147024809
+$Oval 8
+L10
+$Rectangle 13
+== Collection
+$Rectangle 1
+$Oval 2
+$TextBox 3
+$Shapes
+$Worksheet
+$Worksheet
+$Data
+$Shape
+$Oval 2
+$TextBox 3
+B-1
+B-1
+$Oval 2
+E-2147024809
+L1
+L2
+$Oval 2
+E1004
+L3
+L0
+== Places
+S10,3 | S20,7 | S100,55 | S50,25
+A2 | B5
+S100 | S200 | S100,55 | S50,25
+B14 | D17
+S100 | S199,9999 | S33,3 | S77,7
+S0 | S33,3
+S0 | S77,7
+S0 | S0
+S0 | S0
+S25 | S12,5
+S0 | S12,5
+S120 | S45 | S180 | S75
+C4 | F9
+S360 | S150
+S72 | S30
+S120 | S36 | S15
+S37,5 | S36 | S30
+S52,5 | S36 | S15
+E-2147024809
+S52,5 | S36 | S15
+== Turning
+S30 | S100 | S100 | S80 | S40
+S90 | S100 | S100 | S80 | S40
+C6 | C11
+S30
+S315
+S5,5
+L-1 | L0 | S0
+L-1 | L-1 | S0
+L0 | L-1 | S0
+E-2147024809
+L-1 | L-1 | S50 | S20 | S50 | S80
+== Order
+A1 B2 C3 D4 E5 
+A1 C2 D3 E4 B5 
+E1 A2 C3 D4 B5 
+E1 C2 A3 D4 B5 
+E1 C2 D3 A4 B5 
+E1 C2 D3 A4 B5 
+E1 C2 D3 A4 B5 
+L4
+$E
+== Deleted
+L1
+E424
+E424
+E424
+L1
+$Rectangle 2
+Name $Rectangle 3, Left S22, Top S22, Width S50, Height S50, ZOrderPosition L2
+$Shape
+$Own
+L4
+== Wrong
+E1004
+E1004
+S0 | S0 | S50 | S50
+E1004
+S0 | S0 | S50 | S50
+S10 | S10 | S0 | S0
+E1004
+$Rectangle 2
+E1004
+$Rectangle 2
+E438
+E-2147024809
+E1004
+E-2147024809
+E-2147024809
+E438
+E438
+E438
+E-2147024809
+E1004
+E1004
+E-2147024809
+L5
+E-2147024891
+E1004
+$Rectangle 1
+$Rectangle
+E13
+E5
+== About
+Name $Rectangle 1, Type L1, AutoShapeType L1, Visible L-1, LockAspectRatio L0, Placement L1, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L0, ConnectionSiteCount L4, Child L0, HasChart L0, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L9, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E438, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E5, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices Empty, TopLeftCell D3, BottomRightCell D3, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+Name $TextBox 2, Type L17, AutoShapeType L1, Visible L-1, LockAspectRatio L0, Placement L1, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L0, ConnectionSiteCount L4, Child L0, HasChart L0, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L0, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E438, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E5, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices Empty, TopLeftCell D3, BottomRightCell Empty, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+Name $Straight Connector 3, Type L9, AutoShapeType L-2, Visible L-1, LockAspectRatio L0, Placement L1, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L-1, ConnectionSiteCount L2, Child L0, HasChart L0, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L10009, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E5, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E5, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices E440, TopLeftCell Empty, BottomRightCell Empty, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+Name $Straight Arrow Connector 4, Type L1, AutoShapeType L-2, Visible L-1, LockAspectRatio L0, Placement L1, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L-1, ConnectionSiteCount L0, Child L0, HasChart L0, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L10009, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E5, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E5, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices E440, TopLeftCell Empty, BottomRightCell Empty, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+Name $Elbow Connector 5, Type L1, AutoShapeType L-2, Visible L-1, LockAspectRatio L0, Placement L1, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L-1, ConnectionSiteCount L0, Child L0, HasChart L0, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L10009, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E5, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E5, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices E440, TopLeftCell Empty, BottomRightCell Empty, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+Name $Rounded Rectangle 6, Type L1, AutoShapeType L5, Visible L-1, LockAspectRatio L0, Placement L1, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L0, ConnectionSiteCount L4, Child L0, HasChart L0, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L9, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E438, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E5, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices Empty, TopLeftCell Empty, BottomRightCell Empty, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+Name $Chart 7, Type L3, AutoShapeType L-2, Visible L-1, LockAspectRatio L0, Placement L1, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L0, ConnectionSiteCount L4, Child L0, HasChart L-1, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L0, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E5, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E438, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices E440, TopLeftCell D3, BottomRightCell Empty, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+Name $TextBox 8, Type L17, AutoShapeType L1, Visible L-1, LockAspectRatio L0, Placement L2, Locked B-1, OnAction $, AlternativeText $, Title $
+Rotation S0, HorizontalFlip L0, VerticalFlip L0, Connector L0, ConnectionSiteCount L4, Child L0, HasChart L0, HasSmartArt L0, BlackWhiteMode L1
+ShapeStyle L0, BackgroundStyle L0, Decorative L0, GraphicStyle L0, Hyperlink E1004, ControlFormat E438, Fill E438, Line E438, Shadow E438, Glow E438, SoftEdge E438, Reflection E438
+ThreeD E438, TextFrame E438, TextFrame2 E438, TextEffect E438, PictureFormat E438, Adjustments E450, Callout E438, Nodes E450, GroupItems E1004, ConnectorFormat E438, OLEFormat E438, LinkFormat E438
+Chart E5, SmartArt E5, ParentGroup E1004, FormControlType E1004, Vertices Empty, TopLeftCell Empty, BottomRightCell Empty, DrawingObject E438, Model3D E438, HasDiagram E445, HasDiagramNode E445
+== Settings
+L0
+L-1
+L0
+L-1
+L0
+L-1
+L3
+L2
+L1
+E1004
+L1
+B0
+$What it is
+$A title
+$
+$Act
+$
+L9
+$Oval 1
+E-2147024809
+L9
+L-1
+L2
+L10
+L-1
+== Adjusted
+Rounded Rectangle 1 1
+S0,1667
+Right Arrow 2 2
+S0,5
+S0,5
+Can 3 1
+S0,25
+5-Point Star 4 3
+S0,191
+S1,0515
+S1,1056
+Rectangular Callout 5 2
+S-0,2083
+S0,625
+Block Arc 6 3
+S180
+S0
+S0,25
+Line Callout 1 7 4
+S0,1875
+S-0,0833
+S1,125
+S-0,3833
+Smiley Face 8 1
+S0,0465
+Arc 9 2
+S-90
+S0
+Bent Arrow 10 4
+S0,25
+S0,25
+S0,25
+S0,4375
+Hexagon 11 2
+S0,25
+S1,1547
+Pie 12 2
+S0
+S-90
+S0,4
+S3
+S-1
+E5
+E-2147024809
+S30
+S-160
+S160
