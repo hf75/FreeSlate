@@ -1,0 +1,133 @@
+# Scenarios: sets of values for cells (XlsxCheck make 30-scenarios asks Excel, XlsxCheck made holds the engine against it).
+
+== add
+set A1 "Price"
+set B1 100
+set A2 "Rate"
+set B2 0.1
+format B2 number="0%"
+set B3 46053
+format B3 number="dd/mm/yyyy"
+set B4 "text"
+set B5 TRUE
+set B6 =B1*2
+scenario "Base" B1:B7
+scenario "Best" B1:B2,D3 200 0.25 "31.12.2026" comment="The best\nof all"
+scenario "Few" B1:B3 1 2
+scenario "Hidden" D1 "5%" hidden=1
+scenario "Open" D1 1234567.891 locked=0
+scenario "Small" D1:D4 1E-10 0.333333333333333 -5 1E+30 comment=""
+scenario "Twice" D1,D1:D2 1 2 3
+scenario "best" D1 1
+scenario "Formula" D1 "=B1"
+
+== change
+set B1 100
+set B2 0.1
+format B2 number="0%"
+set B4 7
+scenario "Best" B1:B2 200 0.25
+scenario "Worst" B1:B2 50 0.5 comment="Mine"
+scenario-change "Best" B1:B2 210
+scenario-change "Best" B1:B3
+scenario-change "worst" B4,B1 8
+scenario-change "None" B1 1
+scenario "Third" B1 3
+scenario-delete "Best"
+scenario-delete "None"
+
+== show
+set B1 100
+set B2 0.1
+format B2 number="0%"
+set B3 =B1*(1+B2)
+set B5 =B1+1
+scenario "Numbers" B1:B2 200 0.25
+scenario "Typed" C1:C8 "5%" "31.12.2026" "1.000" "12:30" "WAHR" "'7" "1,5" "1/2"
+scenario "Texts" B1,B5 "abc" "x y"
+scenario-show "Typed"
+scenario-show "Numbers"
+scenario-show "Texts"
+
+== edits
+scenario "Cells" B2:B4,D4 1 2 3 4
+scenario "One" B3 5
+scenario "Far" F9:G9 6 7
+insert-lines 1:1
+insert-lines C:C
+delete-lines 4:4
+move-cells G9:H9 G20
+move-cells B3 Z1
+
+== merge
+base Data Other Empty
+set B1 1
+scenario "Best" B1 1
+scenario "Own" B2 2
+sheet Other
+scenario "Best" B1 3
+scenario "Mine" C1:C2 4 5 locked=0 hidden=1 comment="Mine"
+sheet Data
+scenario-merge Other
+scenario-merge Other
+scenario-merge Empty
+
+== protected
+set B1 1
+scenario "Locked" B1 1
+scenario "Open" B1 2 locked=0
+protect
+scenario "New" B1 3
+scenario-change "Locked" B1 4
+scenario-change "Open" B1 5
+scenario-delete "Locked"
+scenario-delete "Open"
+scenario-show "Locked"
+
+== report
+base Model Other
+set A1 "Price"
+set B1 100
+set B2 0.1
+format B2 number="0%"
+set B3 46053
+format B3 number="dd/mm/yyyy"
+set B4 "text"
+set B5 TRUE
+set B6 =B1*2
+set B7 =B1*(1+B2)
+name Price =Model!$B$1
+name Total =Model!$B$7
+scenario "Worst" B1:B2 50 0.3
+scenario "Best" B1:B3 200 0.05 46100 comment="The best\nof all"
+scenario "Third one with a long name" B4,B5 "other" FALSE comment="A comment that is rather long, longer than the column is wide, to see how it breaks" hidden=1
+scenario-summary B6:B7,D2
+
+== report without results
+base Model Other
+set B1 100
+format B1 number="dd/mm/yyyy"
+format C2 number="0%"
+set D4 5
+format E9 number="h:mm"
+scenario "Order" D4,C2 5 "5%"
+scenario "Blank" B1 ""
+scenario "Dates" B1,E9 "31.12.2026" "12:30"
+scenario-summary
+scenario-summary D4
+
+== report of names
+base Model Other
+set B1 1
+set B2 2
+set B3 3
+name Zeta =Model!$B$1
+name Alpha =Model!$B$1
+name Both =Model!$B$1:$B$2
+name Relative =Model!B3
+name Calc =Model!$B$2*1
+scenario "One" B1:B3 4 5 6
+scenario-summary B1:B3
+
+== no scenarios
+scenario-summary B1

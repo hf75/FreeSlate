@@ -929,7 +929,7 @@ public static partial class SkiaScene
             // The glyphs' places before the run's scale (w:w) applies about its start: the positions hold the scale
             // already, the glyphs' own advances do not.
             var places = new double[glyphs.Length];
-            if (!text.RightToLeft)
+            if (!text.RightToLeft || text.Placed)
             {
                 var (cluster, x, inCluster) = (-1, 0.0, 0.0);
                 for (var i = 0; i < glyphs.Length; i++)

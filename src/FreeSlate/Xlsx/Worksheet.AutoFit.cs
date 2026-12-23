@@ -28,7 +28,10 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Makes the columns of a range as wide as the contents of the range's cells need.</summary>
-    public void AutoFitColumns(RangeRef range)
+    public void AutoFitColumns(RangeRef range) => AutoFitColumns(range, int.MaxValue);
+
+    /// <param name="widest">How many pixels a column gets at most.</param>
+    internal void AutoFitColumns(RangeRef range, int widest)
     {
         Checked(range);
         Formattable("formatColumns");
@@ -37,7 +40,7 @@ public sealed partial class Worksheet
         for (var i = 0; i < needed.Length; i++)
         {
             if (needed[i] > 0)
-                ChangeColumns(range.Column + i, range.Column + i, look => look with { Width = FileWidth(needed[i]), Custom = true, BestFit = true, Hidden = false });
+                ChangeColumns(range.Column + i, range.Column + i, look => look with { Width = FileWidth(Math.Min(needed[i], widest)), Custom = true, BestFit = true, Hidden = false });
         }
     }
 
