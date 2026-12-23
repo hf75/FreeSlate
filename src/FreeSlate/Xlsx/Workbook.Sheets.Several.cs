@@ -163,6 +163,7 @@ public sealed partial class Workbook
     /// <summary>Takes sheets out that nothing refers to any more.</summary>
     void Discard(IReadOnlyCollection<Worksheet> gone)
     {
+        var filling = gone.SelectMany(QueryTableParts.Filling).Distinct().ToList();
         foreach (var name in Names.Where(n => n.Sheet is { } own && gone.Contains(own)).ToList())
             Names.Remove(name.Name, name.Sheet);
         SheetsChanging();
@@ -176,6 +177,8 @@ public sealed partial class Workbook
         ExtendedNames.Sweep(this);
         TablesChanged();
         SheetsChanged();
+        FreeSlate.Xlsx.Queries.QueryTables.Left(filling);
+        QueryTableParts.Reports();
     }
 
     /// <summary>
@@ -385,6 +388,9 @@ public sealed partial class Workbook
         foreach (var sheet in made.Where(s => s.HasCells))
         {
             sheet.Load();
+            // The entries of the metadata made while it was written are asked for anew when the workbook is saved.
+            foreach (var (key, extra) in sheet.Extras.Where(e => Metadata.IsAdded(e.Value.CellMetadata, e.Value.ValueMetadata)).ToList())
+                sheet.Extras[key] = extra with { CellMetadata = 0, ValueMetadata = 0 };
             sheet.Touch();
         }
         TakeNames(from, places);

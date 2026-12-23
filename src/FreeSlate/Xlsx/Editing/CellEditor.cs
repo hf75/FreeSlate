@@ -225,8 +225,8 @@ static class CellEditor
     /// <summary>
     /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
     /// above), or of the one behind them where that is asked for: the formats of its cells, and of a row its format and
-    /// height, of a column its width and format. Cells that become
-    /// check boxes this way hold FALSE, as those Excel makes by its command (measured, also for the rows and columns of a table).
+    /// height, of a column its width and format. Cells that become check boxes this way hold FALSE, as those Excel makes
+    /// by its command (measured, also for the rows and columns of a table).
     /// </summary>
     internal static void Formats(LineEdit edit)
     {

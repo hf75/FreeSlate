@@ -96,9 +96,9 @@ public static class MacroSession
                     if (excel.Broken)
                         break;
                 }
-                after?.Invoke(function, process);
                 try
                 {
+                    after?.Invoke(function, process);
                     if (inWorkbook && !excel.Broken)
                         CloseOthers(app, name, there);
                 }

@@ -4677,7 +4677,7 @@ areas:
           src/FreeSlate/Xlsx/Vba. Checked by XlsxCheck vba (51 modules with Excel's answers in
           tests/corpus/xlsx/questions/vba/vbaexcel1 and vbaexcel2), vba-members (what of the library is done),
           vba-corpus (what the programs of the collections use of it) and small vba-excel. Missing: the editor's objects
-          (VBProject and what is in it), custom XML parts, document inspectors, dialog sheets, Range.ApplyNames,
+          (VBProject and what is in it), custom XML parts, document inspectors, Range.ApplyNames,
           Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the auditing toolbar, pictures of headers,
           styles for slicers and timelines, and Excel 4 macro sheets, which are kept and not run. Dialogs run: the
           library of Microsoft Forms with its 29 classes (1,034 members, three of them refused), the controls as they
