@@ -10,11 +10,11 @@ namespace XlsxCheck.Checks;
 /// <summary>
 /// The engine's pivot tables held against Excel's (XlsxCheck pivot [part] [filter…]). The parts, in the order they were
 /// built: model (the corpus's pivot tables read, kept byte for byte, written anew and read back the same), layout,
-/// refresh, api and getpivotdata.
+/// refresh, api, getpivotdata and looks.
 /// </summary>
 public static partial class PivotCheck
 {
-    static readonly string[] Parts = ["model", "layout", "refresh", "api", "getpivotdata"];
+    static readonly string[] Parts = ["model", "layout", "refresh", "api", "getpivotdata", "looks"];
 
     /// <summary>Where the engine's results go for Excel to open them (pivottruth saved).</summary>
     static string Results => Path.Combine(Repo.Artifacts, "pivot", "engine");
@@ -34,6 +34,7 @@ public static partial class PivotCheck
                 "layout" => Layout(filters, verbose),
                 "refresh" => Refresh(filters, verbose),
                 "api" => Api(filters, verbose),
+                "looks" => Looks(filters, verbose),
                 _ => GetPivotData(filters),
             };
         }

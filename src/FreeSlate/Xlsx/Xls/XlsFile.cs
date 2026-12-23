@@ -5,10 +5,11 @@ using FreeSlate.Vba;
 namespace FreeSlate.Xlsx.Xls;
 
 /// <summary>
-/// An Excel 97-2003 file: a compound file ([MS-CFB]) whose stream "Workbook" holds the workbook's records. Before the
-/// compound file is read, its structures are checked for what a damaged or hostile file could make of them (chains
-/// of sectors that run in circles or outside the file, a table larger than the file), so reading it ends in an
-/// <see cref="InvalidDataException"/> and never in a loop or in memory beyond the file's size.
+/// An .xls file. That of Excel 97 to 2003 is a compound file ([MS-CFB]) whose stream "Workbook" holds the workbook's
+/// records, that of Excel 5.0 and 95 one with a stream "Book"; a file of Excel 2, 3 or 4 is the stream of records
+/// itself. Before a compound file is read, its structures are checked for what a damaged or hostile file could make of
+/// them (chains of sectors that run in circles or outside the file, a table larger than the file), so reading it ends
+/// in an <see cref="InvalidDataException"/> and never in a loop or in memory beyond the file's size.
 /// </summary>
 static class XlsFile
 {
@@ -16,28 +17,45 @@ static class XlsFile
     const uint Special = 0xFFFFFFFA;
 
     /// <summary>The workbook of an .xls file: its stream read, decrypted with the password where it is encrypted.</summary>
-    /// <exception cref="InvalidDataException">The file is no Excel 97-2003 workbook, or it is damaged.</exception>
+    /// <param name="sheetName">The name of the sheet of a file that is a single sheet (Excel 2, 3 and 4), which the file does not say.</param>
+    /// <exception cref="InvalidDataException">The file is no .xls workbook, or it is damaged.</exception>
     /// <exception cref="PasswordException">The workbook is encrypted and the password does not open it.</exception>
-    public static XlsBook Read(byte[] bytes, string? password)
+    public static XlsBook Read(byte[] bytes, string? password, string sheetName = "Sheet1")
     {
-        var stream = Stream(bytes, out var name);
-        if (name == "Book")
-            throw new InvalidDataException("The file is an Excel 5.0/95 workbook (BIFF5), which the reader does not take.");
-        stream = XlsCrypto.Decrypt(stream, password);
-        var book = XlsReader.Read(stream);
-        (book.Project, book.ProjectSignatures) = Project(bytes);
+        if (IsRecords(bytes))
+            return XlsReader.Read(XlsCrypto.Decrypt(bytes, password), sheetName);
+        var book = XlsReader.Read(XlsCrypto.Decrypt(Stream(bytes, out _), password), sheetName);
+        var root = new Lazy<CompoundStorage?>(() => Storages(bytes));
+        book.Storage = name => root.Value?.Storage(name);
+        if (book.Version >= 0x0600 && root.Value is { } storages)
+            (book.Project, book.ProjectSignatures) = Project(storages);
         return book;
     }
 
     /// <summary>
-    /// The project of the macros, a storage beside the workbook stream, as a file of its own, and its signatures, which are among the workbook's properties; null where there is none, and for a
-    /// damaged one, without which the workbook is read.
+    /// The storages beside the workbook's stream: the project of the macros, the objects of other programs. Null for a
+    /// damaged file, whose workbook is read without them.
     /// </summary>
-    static (byte[]? Project, IReadOnlyList<(VbaSignatureKind, byte[])> Signatures) Project(byte[] bytes)
+    static CompoundStorage? Storages(byte[] bytes)
     {
         try
         {
-            var root = CompoundStorage.Read(bytes);
+            return CompoundStorage.Read(bytes);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The project of the macros, a storage beside the workbook stream, as a file of its own, and its signatures, which are
+    /// among the workbook's properties; null where there is none, and for a damaged one, without which the workbook is read.
+    /// </summary>
+    static (byte[]? Project, IReadOnlyList<(VbaSignatureKind, byte[])> Signatures) Project(CompoundStorage root)
+    {
+        try
+        {
             return root.Storage("_VBA_PROJECT_CUR") is { } project && VbaProject.Find(project) != null
                 ? (project.As(CompoundStorage.RootName).ToArray(), VbaProject.SignaturesOf(root.Stream(PropertySet.DocumentSummaryStream))) : (null, []);
         }
@@ -47,7 +65,13 @@ static class XlsFile
         }
     }
 
-    /// <summary>The workbook stream of a compound file: "Workbook" (Excel 97 and later) or "Book" (Excel 5.0 and 95).</summary>
+    /// <summary>Whether a file is a stream of records itself, without a compound file around it: a BOF record begins it.</summary>
+    public static bool IsRecords(ReadOnlySpan<byte> bytes) => bytes is [0x09, 0x00 or 0x02 or 0x04 or 0x08, >= 4 and <= 32, 0x00, ..];
+
+    /// <summary>
+    /// The workbook stream of a compound file: "Workbook" (Excel 97 and later) or "Book" (Excel 5.0 and 95). It lies in the
+    /// file's root; storages inside it hold embedded workbooks and charts, whose streams have the same names.
+    /// </summary>
     public static byte[] Stream(byte[] bytes, out string name)
     {
         if (!CompoundFile.IsCompoundFile(bytes))
@@ -56,10 +80,10 @@ static class XlsFile
         var file = new CompoundFile(bytes);
         foreach (var candidate in new[] { "Workbook", "Book" })
         {
-            if (file.Streams.Any(s => s.Equals(candidate, StringComparison.OrdinalIgnoreCase)))
+            if (file.ReadRoot(candidate) is { } stream)
             {
                 name = candidate;
-                return file.Read(candidate) ?? throw new InvalidDataException("The workbook stream cannot be read.");
+                return stream;
             }
         }
         throw new InvalidDataException("The file is no Excel workbook: its compound file has no workbook stream.");

@@ -24,9 +24,20 @@ public sealed record FormatChange
     public UnderlineStyle? Underline { get; init; }
     public FontVerticalAlign? VerticalAlign { get; init; }
 
-    /// <summary>Letters drawn as outlines, or with a shadow behind them: files keep it, Excel for Windows shows neither.</summary>
-    public bool? Outline { get; init; }
-    public bool? Shadow { get; init; }
+    /// <summary>
+    /// Whether the letters are outlined or cast a shadow, are set closer or wider. Excel for Windows keeps these four for
+    /// Excel for the Macintosh and shows none of them, on the screen as little as on paper.
+    /// </summary>
+    public bool? FontOutline { get; init; }
+
+    /// <inheritdoc cref="FontOutline"/>
+    public bool? FontShadow { get; init; }
+
+    /// <inheritdoc cref="FontOutline"/>
+    public bool? FontCondense { get; init; }
+
+    /// <inheritdoc cref="FontOutline"/>
+    public bool? FontExtend { get; init; }
 
     /// <summary>The text's color; <see cref="StyleColor.Automatic"/> takes a color away.</summary>
     public StyleColor? FontColor { get; init; }
@@ -62,7 +73,8 @@ public sealed record FormatChange
     /// <summary>The parts of a format the change touches.</summary>
     internal FormatParts Parts =>
         (NumberFormat != null ? FormatParts.Number : 0)
-        | (FontName != null || FontScheme != null || FontSize != null || Bold != null || Italic != null || Strike != null || Underline != null || VerticalAlign != null || Outline != null || Shadow != null || FontColor != null ? FormatParts.Font : 0)
+        | (FontName != null || FontScheme != null || FontSize != null || Bold != null || Italic != null || Strike != null || Underline != null || VerticalAlign != null || FontColor != null
+            || FontOutline != null || FontShadow != null || FontCondense != null || FontExtend != null ? FormatParts.Font : 0)
         | (Fill != null ? FormatParts.Fill : 0) | (Border != null ? FormatParts.Border : 0)
         | (Horizontal != null || Vertical != null || WrapText != null || ShrinkToFit != null || Indent != null || TextRotation != null || ReadingOrder != null || JustifyLastLine != null ? FormatParts.Alignment : 0)
         | (Locked != null || FormulaHidden != null ? FormatParts.Protection : 0);

@@ -41,6 +41,7 @@ public sealed partial class Worksheet
             {
                 FontName = font.Name, FontScheme = font.Scheme, FontSize = font.Size, Bold = font.Bold, Italic = font.Italic, Strike = font.Strike,
                 Underline = font.Underline, VerticalAlign = font.VerticalAlign, FontColor = font.Color ?? new StyleColor(ColorKind.Automatic, 0),
+                FontOutline = font.Outline, FontShadow = font.Shadow, FontCondense = font.Condense, FontExtend = font.Extend,
             };
             Restyle(new RangeRef(row, column, row, column), index => Workbook.Styles.EnsureChanged(index, change));
         }

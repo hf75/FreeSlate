@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Pivot;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -23,6 +24,13 @@ public sealed partial class Worksheet
         Formattable("formatCells");
         if (change.Parts == FormatParts.None)
             return;
+        PivotFormats.Given(this, range, change);
+        FormatCells(range, change);
+    }
+
+    /// <summary>Changes the formats of cells, without a word to the pivot tables they may belong to.</summary>
+    internal void FormatCells(RangeRef range, FormatChange change)
+    {
         // Pieces of texts in a font of their own take the change, too.
         var texts = (change.Parts & FormatParts.Font) != 0 ? RichTexts(range) : [];
         Restyle(range, index => Workbook.Styles.EnsureChanged(index, change));
@@ -46,14 +54,34 @@ public sealed partial class Worksheet
     /// </summary>
     public void SetBorder(RangeRef range, BorderSides sides, BorderStyle style, StyleColor? color = null)
     {
-        var line = style == BorderStyle.None ? default : new BorderEdge(style, color is { Kind: not ColorKind.Automatic } given ? given : new StyleColor(ColorKind.Indexed, 64));
-        SetBorder(range, sides, _ => line);
+        Formattable("formatCells");
+        LineCells(range, sides, style, color);
+        if (sides != BorderSides.None)
+            PivotFormats.Given(this, range, new FormatChange(), PivotFormats.Lines(sides, Line(style, color)));
     }
 
     /// <summary>Changes the lines of a range's cells, each by what it is; the neighbours' lines at the same edges go.</summary>
     internal void SetBorder(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line)
     {
         Formattable("formatCells");
+        LineCells(range, sides, line);
+        if (sides != BorderSides.None)
+            PivotFormats.Given(this, range, new FormatChange(), PivotFormats.Lines(sides, line(default)));
+    }
+
+    internal static BorderEdge Line(BorderStyle style, StyleColor? color) =>
+        style == BorderStyle.None ? default : new BorderEdge(style, color is { Kind: not ColorKind.Automatic } given ? given : new StyleColor(ColorKind.Indexed, 64));
+
+    /// <summary>Gives cells lines, without a word to the pivot tables they may belong to.</summary>
+    internal void LineCells(RangeRef range, BorderSides sides, BorderStyle style, StyleColor? color)
+    {
+        var line = Line(style, color);
+        LineCells(range, sides, _ => line);
+    }
+
+    /// <inheritdoc cref="LineCells(RangeRef, BorderSides, BorderStyle, StyleColor?)"/>
+    void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line)
+    {
         bool Has(BorderSides side) => (sides & side) != 0;
         // The rows and columns at the edges of the range, and those within. A whole column has no upper edge, a whole row no left one.
         foreach (var (top, bottom, first, last) in Bands(range.Row, range.LastRow, range.IsWholeColumns))
@@ -140,6 +168,10 @@ public sealed partial class Worksheet
         foreach (var (row, column, runs) in texts)
             PutRuns(row, column, [.. runs.Select(run => run with { Font = Workbook.Styles.CellFormat(StyleIndex(row, column)).Font })]);
         Widen(range);
+        PivotFormats.Given(this, range, Workbook.Styles.Change(style), whole: true);
+        // Cells of a pivot table get the look of the style, but not the style itself (measured: make p1, "a style").
+        foreach (var part in PivotFormats.Kept(this, range))
+            Restyle(part, Workbook.Styles.Unnamed, lines: false);
     }
 
     public void SetNamedStyle(string ranges, string name)
@@ -155,7 +187,7 @@ public sealed partial class Worksheet
         return Workbook.Styles.NamedStyles.FirstOrDefault(s => s.FormatIndex == index)?.Name ?? "Normal";
     }
 
-    static List<RangeRef> Ranges(string ranges)
+    internal static List<RangeRef> Ranges(string ranges)
     {
         ArgumentNullException.ThrowIfNull(ranges);
         var list = new List<RangeRef>();

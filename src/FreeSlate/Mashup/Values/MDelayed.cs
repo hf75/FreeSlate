@@ -45,6 +45,10 @@ public abstract class MDelayed : MReference
         {
             result = failure = error;
         }
+        catch (OutOfMemoryException)
+        {
+            result = failure = MException.NoMemory();
+        }
         finally
         {
             // What ended otherwise, by a cancelled run for one, is as if it had not begun.

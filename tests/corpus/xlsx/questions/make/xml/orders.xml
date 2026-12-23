@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<orders year="2026"><shop>Corner</shop><opened>1999-05-01</opened>
+  <order no="1"><day>2026-01-31</day><amount>12.50</amount><paid>true</paid><note>first of all</note><line><item>Pens</item><count>3</count></line><line><item>Ink</item></line></order>
+  <order no="2"><day>2026-02-01</day><amount>7</amount><paid>false</paid></order>
+  <order no="3"><day>2026-02-14</day><amount>-0.75</amount><note>007</note><line><item>Paper</item><count>10</count></line></order>
+</orders>

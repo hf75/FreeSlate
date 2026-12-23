@@ -40,6 +40,9 @@ sealed class PrintMetrics
 
     readonly Workbook book;
 
+    /// <summary>What the default font takes below its baseline on the screen, with the line there and the 2 pixels it keeps, and on the printer, with the 8 pixels of a row beside its font.</summary>
+    readonly int screenBelow, printerBelow;
+
     public PrintMetrics(Workbook book)
     {
         this.book = book;
@@ -52,7 +55,26 @@ sealed class PrintMetrics
         PrinterRow = PrinterLine(data, PrinterSize(font.Size));
         var (above, below) = ScreenLine(data, TextMeasurer.PixelsPerEm(font.Size));
         ScreenRow = above + below;
+        var (ascent, descent, _) = Vertical(data, PrinterSize(font.Size));
+        (screenBelow, printerBelow) = (below + 3, descent + 8 + Math.Max(0, ascent - PrinterSize(font.Size)));
     }
+
+    /// <summary>
+    /// How far above its bottom a row has the baseline its texts share on the printer at 100 percent, of how far its cells
+    /// reach below it on the screen (see <see cref="ScreenLine(FontData, int)"/>): 4 pixels for the line there, and those
+    /// pixels of the screen and 2 more, grown as what the default font takes below its baseline: 30 pixels for Calibri at
+    /// 11 points, 37 where Segoe UI of that size stands in the row. So measured for each of 17 default fonts with 17 others.
+    /// </summary>
+    public int Baseline(int below) => 4 + (2 * (below + 2) * printerBelow + screenBelow) / (2 * screenBelow);
+
+    /// <summary>The baseline of a row whose cells have the default font, as the headings have it too (c-linescale).</summary>
+    public int DefaultBaseline => Baseline(screenBelow - 3);
+
+    /// <summary>
+    /// A distance of a baseline from the bottom of its row where a sheet prints smaller or larger: with 4 pixels more it is
+    /// scaled, and then has them less: 30 pixels are 13 at 50 percent and 51 at 163 (p-scale50, p-scale163, c-linescale).
+    /// </summary>
+    public static int ScaledBaseline(int gap, double percent) => Scaled(gap + 4, percent) - 4;
 
     /// <summary>A font's size in whole printer pixels.</summary>
     public static int PrinterSize(double points) => Math.Max(1, (int)Math.Round(points * Paper.Dpi / 72, MidpointRounding.AwayFromZero));

@@ -70,14 +70,14 @@ abstract partial class SheetPainter
     /// </summary>
     void SeveralSign((double Left, double Top, double Size) at, bool pressed, (SignColors Colors, RgbColor Ground) of)
     {
-        var (x, y, scale) = (at.Left, at.Top, at.Size / 16);
+        var (x, y, scale) = (flow.X(at.Left, at.Size), at.Top, at.Size / 16);
         var paths = new List<PathItem>();
         if (pressed)
         {
             var (left, top, wide, high) = (Math.Round(x - 2.5 * scale), Math.Round(y - 5 * scale), Math.Round(21 * scale), Math.Round(23 * scale));
             DrawingStop Stop(double place, uint color) => new(place, Over((color, 0.75), of.Ground));
             // Read from its 23 rows at 100 percent: three light ones at the top, then evenly paler down to the last.
-            Shape(new DrawingGradient([Stop(0.065, 0xFBEDB1), Stop(0.11, 0xF9E581), Stop(0.152, 0xF8E167), Stop(0.94, 0xFCF5EC)], 90, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true), left, top, wide, high);
+            Shape(new DrawingGradient([Stop(0.065, 0xFBEDB1), Stop(0.11, 0xF9E581), Stop(0.152, 0xF8E167), Stop(0.94, 0xFCF5EC)], 90, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true), flow.X(left, wide), top, wide, high);
             paths.Add(new PathItem(Path(left, top, 1, true, (1, 0.5), (wide - 1, 0.5), (wide - 0.5, 1), (wide - 0.5, high - 1), (wide - 1, high - 0.5), (1, high - 0.5), (0.5, high - 1), (0.5, 1)), null, Rgb(0x999999), Pt));
         }
         var ink = Rgb(pressed ? OnLight.Line : of.Colors.Line);
@@ -107,7 +107,7 @@ abstract partial class SheetPainter
     /// <summary>The sign of the button that clears a slicer's filter: a funnel with a red cross; pale where nothing is filtered.</summary>
     void ClearSign((double Left, double Top, double Size) at, bool filtered, (SignColors Colors, RgbColor Ground) of)
     {
-        var (x, y, scale) = (at.Left, at.Top, at.Size / 16);
+        var (x, y, scale) = (flow.X(at.Left, at.Size), at.Top, at.Size / 16);
         var (colors, ground) = of;
         var (line, cross) = filtered ? (Rgb(colors.Line), Rgb(colors.Cross)) : (Over(colors.PaleLine, ground), Over(colors.PaleCross, ground));
         RgbColor? inside = filtered ? colors.Inside is { } own ? Rgb(own) : null : colors.PaleInside is { } pale ? Over(pale, ground) : null;
@@ -148,7 +148,7 @@ abstract partial class SheetPainter
     /// <summary>The sign of the button that clears a timeline's filter: a small filled funnel with a cross, in the same colors on every ground.</summary>
     void ClearFunnel((double Left, double Top, double Size) at, bool filtered)
     {
-        var (x, y, scale) = (at.Left, at.Top, at.Size / 15);
+        var (x, y, scale) = (flow.X(at.Left, at.Size), at.Top, at.Size / 15);
         var (funnel, cross) = filtered ? (Rgb(0x727272), Rgb(0xD65532)) : (Rgb(0xB8B8B8), Rgb(0xB7B7B7));
         items.Add(new PathsItem(
         [

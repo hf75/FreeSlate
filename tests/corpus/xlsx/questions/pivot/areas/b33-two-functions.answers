@@ -1,0 +1,59 @@
+# 16.0.20625
+# 20D7F79C25A6FAC9
+== cells A5
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0
+== cells B5
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0
+== cells A6
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(selected=0):0 1:0
+== cells B6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(selected=0):0 1:0 2(selected=0):0
+== cells A7
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(selected=0):0 1:1
+== cells B7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(selected=0):0 1:1 2(selected=0):0
+== cells A8
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(sumSubtotal):0
+== cells B8
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(sumSubtotal):0 2(selected=0):0
+== cells A9
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(countASubtotal):0
+== cells B9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(countASubtotal):0 2(selected=0):0
+== cells B8:D9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(sumSubtotal,countASubtotal):0
+== cells A8:A9
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(sumSubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(countASubtotal):0
+== cells B7:D8
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(selected=0):0 1:1
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(sumSubtotal):0
+== cells B7:D9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(selected=0):0 1:1
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(sumSubtotal,countASubtotal):0
+== cells A7:A8
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(sumSubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(selected=0):0 1:1
+== cells A7:A9
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(sumSubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(countASubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(selected=0):0 1:1
+== cells B5:D9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(selected=0):0 1:*
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(sumSubtotal,countASubtotal):0
+== cells A5:A9
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(sumSubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(countASubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(selected=0):0 1:*
+== cells A8:D9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(sumSubtotal,countASubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(sumSubtotal):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(countASubtotal):0
+== cells B9:D10
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0(countASubtotal):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1
+== cells A9:A10
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:1
+format dataOnly=0 labelOnly=1 fieldPosition=0 0(countASubtotal):0

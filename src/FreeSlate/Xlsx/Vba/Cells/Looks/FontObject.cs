@@ -11,8 +11,8 @@ sealed class FontObject(LookTarget target) : BookPart(target.Book)
         Switch(t, "Bold", l => l.Bold, on => new FormatChange { Bold = on });
         Switch(t, "Italic", l => l.Italic, on => new FormatChange { Italic = on });
         Switch(t, "Strikethrough", l => l.Strike, on => new FormatChange { Strike = on });
-        Switch(t, "OutlineFont", l => l.Outline, on => new FormatChange { Outline = on });
-        Switch(t, "Shadow", l => l.Shadow, on => new FormatChange { Shadow = on });
+        Switch(t, "OutlineFont", l => l.Outline, on => new FormatChange { FontOutline = on });
+        Switch(t, "Shadow", l => l.Shadow, on => new FormatChange { FontShadow = on });
         Switch(t, "Superscript", l => l.VerticalAlign is { } align ? align == FontVerticalAlign.Superscript : null, on => new FormatChange { VerticalAlign = on ? FontVerticalAlign.Superscript : FontVerticalAlign.Baseline });
         Switch(t, "Subscript", l => l.VerticalAlign is { } align ? align == FontVerticalAlign.Subscript : null, on => new FormatChange { VerticalAlign = on ? FontVerticalAlign.Subscript : FontVerticalAlign.Baseline });
         t.Hide("OutlineFont");
