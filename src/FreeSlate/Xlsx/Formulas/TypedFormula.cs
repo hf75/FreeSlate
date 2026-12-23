@@ -118,6 +118,9 @@ static class TypedFormula
     /// <summary>The prefix files write before the names LET and LAMBDA give.</summary>
     const string Parameter = "_xlpm.";
 
+    /// <summary>The prefix files write before a cell that is read as a name (=LET(x1,1,x1+A1) is kept as LET(_xlpm.x1,1,_xlpm.x1+_xlnm.A1)).</summary>
+    internal const string CellName = "_xlnm.";
+
     /// <summary>The prefix files write before a parameter of LAMBDA that may be left out, typed in brackets ([b]).</summary>
     const string Optional = "_xlop.";
 
@@ -216,13 +219,16 @@ static class TypedFormula
                     return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
                 case NameNode { Sheet: null } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
-                case NameNode name when culture.IsByNumbers(name.Name):
+                case NameNode { Sheet: null } name when CellRef.TryParse(name.Name, out _):
+                    // A cell beside a name of LET's that is one too: a name, with the prefix of Excel's own (measured).
+                    return new NameNode(null, CellName + name.Name) { Space = name.Space };
+                case NameNode { Quoted: false } name when culture.IsByNumbers(name.Name):
                     throw new FormulaException($"'{name.Name}' is no name but rows or columns by their numbers", 0);
                 case NameNode { Sheet: null } name when table(name.Name) is { } alone:
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
                 case TableRefNode reference:
                     return Reference(reference);
-                case NameNode { Sheet: null } name when !defined(name.Name) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):
+                case NameNode { Sheet: null, Quoted: false } name when !defined(name.Name) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):
                     return new NameNode(null, Eta + function.Name) { Space = name.Space };
                 default:
                     return node;

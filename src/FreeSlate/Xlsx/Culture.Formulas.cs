@@ -119,11 +119,38 @@ public sealed partial class Culture
     }
 
     /// <summary>
-    /// Whether a word is a row or a column by its number, or both, in the culture's letters (Z, Z1, S, ZS1 in German):
-    /// no name typed into a formula but one that LET or LAMBDA gives there (measured: a German Excel takes no =Z, but
-    /// =LET(z;1;z+1), =LET(z1s1;1;z1s1) and =LAMBDA(r;r+1)(2)).
+    /// Whether a word reads as rows and columns by their numbers in the culture's letters (in German Z, S, ZS, Z1S1): such
+    /// a word is no name in a formula, where it is typed Excel refuses it (=Z in German), where a formula has it as a name
+    /// it is shown between apostrophes (='z'). Only LET and LAMBDA may give one (=LET(z;1;z+1)). Measured: the letters alone
+    /// (Z, S, ZS, not ZA) or a number there is behind one of them, whatever follows it (Z2X, ZS1X, Z1S99999, not Z2.A,
+    /// which is a field of a cell's), where it is one of a row or a column (not Z0, Z0S1, Z1048577 or S99999X).
     /// </summary>
-    internal bool IsByNumbers(ReadOnlySpan<char> word) => ByNumbers(word, RowLetter, ColumnLetter);
+    internal bool IsByNumbers(ReadOnlySpan<char> word)
+    {
+        var at = 0;
+        if (at < word.Length && char.ToUpperInvariant(word[at]) == RowLetter)
+        {
+            at++;
+            if (Numbered(word, ref at, Grid.Rows) is { } row)
+                return row;
+        }
+        if (at < word.Length && char.ToUpperInvariant(word[at]) == ColumnLetter)
+        {
+            at++;
+            if (Numbered(word, ref at, Grid.Columns) is { } column)
+                return column;
+        }
+        return at > 0 && at == word.Length;
+
+        // Whether the digits at a place, if there are any, are the number of a row or a column.
+        static bool? Numbered(ReadOnlySpan<char> word, ref int at, int most)
+        {
+            var (start, number) = (at, 0);
+            while (at < word.Length && char.IsAsciiDigit(word[at]))
+                number = Math.Min(number * 10 + (word[at++] - '0'), Grid.Rows + 1);
+            return at == start ? null : number > 0 && number <= most && (at == word.Length || word[at] != '.');
+        }
+    }
 
     /// <summary>R, R1, C, C1, RC, R1C, RC1, R1C1.</summary>
     static bool ByNumbers(ReadOnlySpan<char> word, char row, char column)
@@ -146,6 +173,9 @@ public sealed partial class Culture
         }
         return any && at == word.Length;
     }
+
+    /// <summary>Whether a formula shows a name between apostrophes: one that is a cell without them, or rows and columns by their numbers.</summary>
+    internal bool NeedsQuotes(ReadOnlySpan<char> name) => IsByNumbers(name) || CellRef.TryParse(name, out _) && !name.Contains('$');
 
     /// <summary>Whether a word reads as something else than a name: a logical value, a cell (A1), or rows and columns by numbers (R1C1, in the culture's letters too).</summary>
     bool Reserved(ReadOnlySpan<char> word)

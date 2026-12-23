@@ -56,10 +56,11 @@ The folders: `core` holds what the calculation itself does (values, operators, r
 functions the engine began with), `classes` what each function does with a range, an array or a missing argument
 where it expects one value, `names` the German names of the functions and the signs of the language, `formats`
 what cells show (below), `languages` what number formats make of tags that name a language, a calendar or digits
-(`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`), `info` what `CELL` and `INFO` tell of cells and of Excel (its files use the lines about
-formats, alignment and protection below, which the engine's check gives its cells too). Questions about the machine
-do not belong here: their answers name the one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`),
-not the answer, and `CELL("filename")` only of a workbook that was never saved.
+(`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`) and which names `LET` may give, `info` what `CELL` and
+`INFO` tell of cells and of Excel (its files use the lines about formats, alignment and protection below, which the
+engine's check gives its cells too). Questions about the machine do not belong here: their answers name the one who
+asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of a
+workbook that was never saved.
 
 ## Questions about formats
 

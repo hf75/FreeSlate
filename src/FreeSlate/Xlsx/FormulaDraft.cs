@@ -374,6 +374,50 @@ public sealed class FormulaDraft
             else
                 Add(FormulaTokenKind.Unknown, start, ++at);
         }
+        if (GivesCell())
+        {
+            // Where LET or LAMBDA gives a name that is a cell's, every cell of the formula is a name (see FormulaParser).
+            for (var i = 0; i < tokens.Count; i++)
+            {
+                if (tokens[i] is { Kind: FormulaTokenKind.Reference } cell && Text.AsSpan(cell.Start, cell.Length) is var cells && cells.IndexOfAny("$!") < 0
+                    && cells.IndexOf(':') is var colon && CellRef.TryParse(colon < 0 ? cells : cells[..colon], out _))
+                    tokens[i] = cell with { Kind = FormulaTokenKind.Name, Range = null };
+            }
+        }
+    }
+
+    /// <summary>Whether LET or LAMBDA gives a name that is a cell's, which it does where a separator follows it: =LET(x1,1,x1+1).</summary>
+    bool GivesCell()
+    {
+        for (var i = 0; i + 2 < tokens.Count; i++)
+        {
+            if (tokens[i].Kind != FormulaTokenKind.Function)
+                continue;
+            var name = culture.EnglishFunction(Text.Substring(tokens[i].Start, tokens[i].Length));
+            var step = name.Equals("LET", StringComparison.OrdinalIgnoreCase) ? 2 : name.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            if (step == 0)
+                continue;
+            // The arguments that are one piece, a cell or a cell in brackets.
+            var (depth, argument, pieces, given) = (0, 0, 0, false);
+            for (var j = i + 2; j < tokens.Count && depth >= 0; j++)
+            {
+                var piece = tokens[j];
+                if (piece.Kind == FormulaTokenKind.Separator && depth == 0)
+                {
+                    if (given && pieces == 1 && argument % step == 0)
+                        return true;
+                    (argument, pieces, given) = (argument + 1, 0, false);
+                }
+                else if (piece.Kind != FormulaTokenKind.Space)
+                {
+                    pieces++;
+                    depth += piece.Kind == FormulaTokenKind.Open ? 1 : piece.Kind == FormulaTokenKind.Close ? -1 : 0;
+                    var written = Text.AsSpan(piece.Start, piece.Length);
+                    given = !written.Contains('$') && CellRef.TryParse(written is ['[', .. var inner, ']'] ? inner : written, out _);
+                }
+            }
+        }
+        return false;
     }
 
     /// <summary>The place behind the closing one of two marks; the mark doubled is one of the text.</summary>
@@ -526,6 +570,12 @@ public sealed class FormulaDraft
         while (at < Text.Length && (char.IsLetterOrDigit(Text[at]) || Text[at] is '_' or '.' or '\\' or '?'))
             at++;
         var name = Text[first..at];
+        if (name.Length == 0 && first < Text.Length && Text[first] == '\'' && Quoted(first, '\'') is var closed && closed > first + 2 && Text[closed - 1] == '\''
+            && culture.NeedsQuotes(Text.AsSpan(first + 1, closed - first - 2)))
+        {
+            // A name that would be a cell, or rows or columns by their numbers, without its apostrophes (='z' in German).
+            (name, at) = (Text[(first + 1)..(closed - 1)], closed);
+        }
         var book = sheet.Workbook;
         if (at < Text.Length && Text[at] == '[' && (name.Length > 0 || start == at))
         {

@@ -254,6 +254,28 @@ static class Languages
             }
         }
 
+        // Names that read as rows and columns by their numbers in the language's letters: shown between apostrophes, taken
+        // with them only, but where LET gives them.
+        var (r, c, pieces) = (language.RowLetter, language.ColumnLetter, 0);
+        foreach (var name in new[] { $"{r}", $"{c}", $"{r}{c}", $"{r}1{c}", $"{r}{c}2x", $"{r}2x", $"{c}2_" })
+        {
+            var formula = $"=SUM({name},Sheet1!{name},1)";
+            sheet.SetFormula("D1", formula);
+            var shown = sheet.FormulaLocal("D1")!;
+            if (shown != $"={language.FunctionName("SUM")}('{name}'{culture.ListSeparator}Sheet1!'{name}'{culture.ListSeparator}1)")
+                yield return $"{formula} is shown as {shown}";
+            else if (Typed(shown) is var typed && typed != formula)
+                yield return $"{shown} is typed as {typed ?? "no formula"}";
+            else if (DraftCheck.Fault(sheet, 1, 3, shown, culture, ref pieces) is { } fault)
+                yield return $"{shown} typed piece by piece: {fault}";
+            else if (Typed(shown.Replace("'", "")) is { } bare)
+                yield return $"{shown} is typed without its apostrophes, as {bare}";
+            var given = $"={language.FunctionName("LET")}({name}{culture.ListSeparator}1{culture.ListSeparator}{name})";
+            if (name.Length < 3 && (Typed(given) is not { } let || !let.EndsWith($"(_xlpm.{name},1,_xlpm.{name})", StringComparison.Ordinal)))
+                yield return $"{given} is not taken";
+        }
+        sheet.ClearCells("D1");
+
         // Cells named by numbers.
         var place = $"{language.RowLetter}{language.OffsetOpen}1{language.OffsetClose}{language.ColumnLetter}2";
         if (Value($"={language.FunctionName("ROW")}({language.FunctionName("INDIRECT")}(\"{place}\"{culture.ListSeparator}{culture.FalseText}))") is var row && row.ToString() != "10")

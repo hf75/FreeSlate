@@ -3241,6 +3241,11 @@ areas:
         strategy: >-
           LET, LAMBDA with its optional parameters and ISOMITTED, names that hold a LAMBDA, recursion, and
           MAP, REDUCE, SCAN, BYROW, BYCOL and MAKEARRAY, held against Excel's answers.
+        office: >-
+          A name given may be a cell's: `=LET(x1,1,x1+1)` is 2. Every cell of the formula is a name then, within and
+          beside LET: `=LET(x1,A1,x1)` is #NAME?, kept as `LET(_xlpm.x1,_xlnm.A1,_xlpm.x1)` and shown as
+          `=LET(x1,'A1',x1)`; with `$A$1` in it Excel refuses the formula (measured: questions/stored.tsv and
+          questions/classes/entry05).
 
       - id: engine.functions.math
         title: Math and trigonometry functions
@@ -3561,11 +3566,12 @@ areas:
         status: partial
         strategy: >-
           `Culture.Get(name)`, or `Culture.Get(language, region)` for an Excel that speaks one language on a Windows
-          set to another region (which of the two gives what cannot be measured with one installation). The region (Languages/regions.txt: 338 of them, from Windows' own data) gives
-          separators, the currency, dates and times, names of months and days, the built-in formats and the notation of
-          codes; the language (Languages/Language.cs and a small text for each) gives the names of functions, error and
-          logical values, the parts of tables, the letters of R1C1, the separators in arrays, the words of CELL, INFO
-          and of font styles in headers. German is measured from Excel (519 names). French, Spanish, Italian, both
+          set to another region (which of the two gives what cannot be measured with one installation). The region
+          (Languages/regions.txt: 338 of them, from Windows' own data) gives separators, the currency, dates and times,
+          names of months and days, the built-in formats and the notation of codes; the language
+          (Languages/Language.cs and a small text for each) gives the names of functions, error and logical values, the
+          parts of tables, the letters of R1C1, the separators in arrays, the words of CELL, INFO and of font styles in
+          headers. German is measured from Excel (519 names). French, Spanish, Italian, both
           Portugueses, Dutch, Danish, Swedish, Norwegian, Finnish, Polish, Czech, Hungarian, Turkish and Russian have
           their names from Microsoft's articles, tied to the English ones by the articles' addresses; the same method
           gives 506 of 510 German names right. Where two sources differ, one name is written and both are read
@@ -3575,10 +3581,13 @@ areas:
           `XlsxCheck languages` shows all recorded formulas in all 36 languages and types them again, and tells names
           that collide; `small languages` does it with one formula for every function and the dates of all regions.
           Left: a name in doubt stays English (listed at the head of each text); the words of sheets, tables and
-          error values that came after 2019 rest on single mentions.
+          error values that came after 2019 rest on single mentions; Excel's own names (Print_Area) are English.
         office: >-
-          A German Excel takes no `=Z` and no name Z, S, R, C, ZS or Z1S1, but LET and LAMBDA may give them
-          (`=LET(z;1;z+1)`); a name that is a cell (R1) or a logical value of the language is refused there too.
+          A German Excel takes no `=Z` and no name Z, S, R, C, ZS or Z1S1 for a workbook's cells. A workbook that has
+          such a name shows it between apostrophes (`='z'*2`, `Data!'z'`, `'z'(1)`), and so what goes on behind a
+          number (`'z2x'`, `'zs1x'`, `'z1s99999'`), but not ZA, Z0, Z1048577 or S99999X, which name no row and no
+          column. LET and LAMBDA may give any of them as they are (`=LET(z;1;z+1)`), but not R1, C1 or RC1, in any
+          language, nor a logical value of the language (measured: questions/languages/10).
 
       - id: engine.fidelity
         title: Fidelity measurement
