@@ -461,8 +461,13 @@ static partial class RangeEditor
     {
         Ready(sheet);
         Locked(sheet, range);
-        Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
+        // Pivot tables all of whose cells are cleared of their contents, their filters among them, are taken away.
+        var reports = what == CellClear.Formats ? [] : sheet.PivotTables.Where(t => range.Contains(t.TableRange)).ToList();
+        Refuse(sheet, range, merges: true, contents: what != CellClear.Formats, reports);
+        reports.ForEach(r => r.Remove());
         Overwrite(sheet, range, what);
+        if (what != CellClear.Contents)
+            Pivot.PivotFormats.Cleared(sheet, range);
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);
@@ -515,6 +520,7 @@ static partial class RangeEditor
         };
         if (kinds != 0)
         {
+            Pivot.PivotConditions.Cleared(sheet, range);
             var edit = new Overwrite(sheet, range);
             SheetMarkup.Rewrite(sheet, edit, new ReferenceRewriter(sheet.Workbook, edit), kinds);
             if (all && notes)
@@ -761,9 +767,10 @@ static partial class RangeEditor
 
     /// <summary>
     /// What cannot be taken from cells in part: a merged range, and of their contents an array formula or a data table;
-    /// nor can cells of a pivot table.
+    /// nor can cells of a pivot table, or those of its filters.
     /// </summary>
-    internal static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents)
+    /// <param name="whole">The pivot tables that are taken as a whole.</param>
+    internal static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents, List<Pivot.PivotTable>? whole = null)
     {
         if (merges && Merges(sheet).Any(m => Partly(range, m)))
             throw new InvalidOperationException(Refusals.Merged);
@@ -779,8 +786,11 @@ static partial class RangeEditor
             if (Partly(range, table.Range))
                 throw new InvalidOperationException(Refusals.DataTable);
         }
-        if (Refusals.PivotTables(sheet).Any(range.Intersects))
-            throw new InvalidOperationException(Refusals.Pivot);
+        foreach (var report in sheet.PivotTables)
+        {
+            if (whole?.Contains(report) != true && (range.Intersects(report.Location) || report.FilterCells.Any(range.Intersects)))
+                throw new InvalidOperationException(Refusals.Pivot);
+        }
     }
 
     /// <summary>Whether a range takes some cells of another and not all of them.</summary>
@@ -1082,6 +1092,8 @@ static partial class RangeEditor
         {
             var made = new XElement(piece.Element);
             made.SetAttributeValue("sqref", SheetMarkup.Sqref(piece.Ranges));
+            // Cells copied from a pivot table are cells of the sheet.
+            made.SetAttributeValue("pivot", null);
             var holders = SheetMarkup.Formulas(made);
             for (var i = 0; i < holders.Count && i < piece.Formulas.Length; i++)
             {

@@ -93,6 +93,10 @@ sealed partial class PivotLayout
     readonly PivotCache cache;
     readonly IReadOnlyList<PivotCacheField> cacheFields;
     readonly PivotRecords records;
+
+    /// <summary>What gives the items and values of a table without records; null where the layout makes them of the records.</summary>
+    readonly PivotAnswers? answers;
+
     readonly Workbook book;
     readonly PivotWords words;
     readonly int dataCount;
@@ -112,7 +116,8 @@ sealed partial class PivotLayout
         onlyCounts = definition.DataFields.All(d => d.Function is PivotFunction.Count or PivotFunction.CountNumbers);
         cache = table.Cache;
         cacheFields = cache.Fields;
-        records = cache.Records;
+        answers = table.Answers;
+        records = answers != null ? PivotRecords.Empty(cacheFields.Count) : cache.Records;
         book = table.Workbook;
         words = PivotWords.For(book.Culture);
         dataCount = definition.DataFields.Count;
@@ -120,8 +125,12 @@ sealed partial class PivotLayout
             throw new InvalidDataException($"The pivot table {definition.Name} has more fields than its cache.");
         places = new int[]?[definition.Fields.Count];
         ReadItemFormulas();
-        Included = Filter();
-        FilterValues();
+        Included = [];
+        if (answers == null)
+        {
+            Included = Filter();
+            FilterValues();
+        }
         Rows = MakeAxis(rows: true);
         Columns = MakeAxis(rows: false);
     }
@@ -134,10 +143,10 @@ sealed partial class PivotLayout
     /// sheets and the definitions. All of them are worked out, and what lies in their way is looked for, before the first
     /// cell changes.
     /// </summary>
-    /// <param name="tables">The tables, each with the cells it took before; null for a new one.</param>
-    public static void Apply(IReadOnlyList<(PivotTable Table, RangeRef? Before)> tables)
+    /// <param name="tables">The tables, each with the cells it filled before; null for a new one.</param>
+    public static void Apply(IReadOnlyList<(PivotTable Table, List<RangeRef>? Before)> tables)
     {
-        var layouts = new List<(PivotLayout Layout, RangeRef? Before)>(tables.Count);
+        var layouts = new List<(PivotLayout Layout, List<RangeRef>? Before)>(tables.Count);
         foreach (var (table, before) in tables)
         {
             table.Sheet.Load();
@@ -159,22 +168,31 @@ sealed partial class PivotLayout
                 if (taken.Intersects(range))
                     throw new InvalidOperationException(Overlap);
             }
-            if (before is { } same && same.Contains(range))
+            var filled = layout.Filled;
+            if (before != null && filled.TrueForAll(f => before.Exists(b => b.Contains(f))))
                 continue;
-            if (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Intersects(range)))
+            if (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && filled.Exists(t.Range.Intersects)))
                 throw new InvalidOperationException("A PivotTable report cannot overlap a table.");
-            if (sheet.Arrays.Values.Any(a => a.Range.Intersects(range)))
+            if (sheet.Arrays.Values.Any(a => filled.Exists(a.Range.Intersects)))
                 throw new InvalidOperationException(Editing.Refusals.Array);
-            if (sheet.MergedRanges.Any(m => m.Intersects(range)))
+            // What is merged in the table itself are its own labels.
+            if (sheet.MergedRanges.Any(m => filled.Exists(m.Intersects) && before?.Exists(b => b.Contains(m)) != true))
                 throw new InvalidOperationException(Editing.Refusals.Merged);
         }
         foreach (var (layout, before) in layouts)
         {
-            if (before is { } range)
-                layout.table.Sheet.ClearPivotCells(range);
+            if (before == null)
+                continue;
+            var sheet = layout.table.Sheet;
+            if (sheet.MergedRanges.Count > 0)
+                Editing.RangeEditor.Unmerge(sheet, m => before.Exists(b => b.Contains(m)));
+            before.ForEach(sheet.ClearPivotCells);
         }
         foreach (var (layout, _) in layouts)
+        {
             layout.Write();
+            layout.table.Workbook.LaidOut(layout.table);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -323,6 +341,15 @@ sealed partial class PivotLayout
             return;
         var field = axis.Fields[level];
         var definitionField = definition.Fields[field];
+        if (answers != null)
+        {
+            foreach (var place in answers.Items(axis.Rows, node, field))
+            {
+                if ((uint)place < (uint)definitionField.Items.Count)
+                    Put(place, new Node { Field = field, Place = place, Level = level, Parent = node, Id = nodes++ });
+            }
+            return;
+        }
         var fieldPlaces = Places(field);
         var children = new Dictionary<int, Node>();
         foreach (var r in node.Records)
@@ -351,15 +378,20 @@ sealed partial class PivotLayout
                     continue;
                 child = new Node { Field = field, Place = p, Level = level, Parent = node, Id = nodes++ };
             }
-            child.Collapsed = !item.ShowDetail && level < axis.LastReal;
+            Put(p, child);
+        }
+        if (definitionField.SortByData >= 0 && definitionField.SortType != "manual" && definitionField.SortByData < dataCount)
+            SortByValue(node, definitionField.SortByData, definitionField.SortType == "descending");
+
+        void Put(int place, Node child)
+        {
+            child.Collapsed = !definitionField.Items[place].ShowDetail && level < axis.LastReal;
             node.Children.Add(child);
             if (nodes > MaxNodes)
                 throw new InvalidOperationException($"The pivot table {definition.Name} has more items than a sheet has room for.");
             if (!child.Collapsed)
                 Grow(axis, child, level + 1);
         }
-        if (definitionField.SortByData >= 0 && definitionField.SortType != "manual" && definitionField.SortByData < dataCount)
-            SortByValue(node, definitionField.SortByData, definitionField.SortType == "descending");
     }
 
     const int MaxNodes = 4_000_000;
@@ -432,7 +464,7 @@ sealed partial class PivotLayout
     void Blocks(Axis axis)
     {
         var level = axis.Fields.Count - 1;
-        if (axis.LastReal != level || axis.Fields.Count(f => f >= 0) < 2 || definition.Fields[axis.Fields[level]].Subtotals is not { Count: > 0 } functions || Closed(axis.Root))
+        if (answers != null || axis.LastReal != level || axis.Fields.Count(f => f >= 0) < 2 || definition.Fields[axis.Fields[level]].Subtotals is not { Count: > 0 } functions || Closed(axis.Root))
             return;
         var all = new Node { Id = nodes++ };
         all.Records.AddRange(axis.Root.Records);

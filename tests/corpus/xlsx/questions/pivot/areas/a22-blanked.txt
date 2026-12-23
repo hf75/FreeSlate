@@ -1,0 +1,16 @@
+# What an area takes away that blanks cells (action "blank"), after a fill of all of the table.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+column C
+value N sum "Total N"
+
+blank 0:1
+blank dataOnly=0 0:1
+blank dataOnly=0 outline=0 0:1
+blank dataOnly=0 labelOnly=1 0:1
+blank type=all dataOnly=0 outline=0
+blank outline=0 collapsedLevelsAreSubtotals=1
+blank grandRow=1 outline=0
