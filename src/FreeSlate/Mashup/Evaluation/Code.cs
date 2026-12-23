@@ -336,21 +336,22 @@ sealed class TryCode(Code value, Code? otherwise, Code? handler) : Code
 
     public override MValue Evaluate(Frame? frame)
     {
-        MValue result;
+        MRecord error;
         try
         {
-            result = value.Evaluate(frame);
+            var result = value.Evaluate(frame);
+            return otherwise != null || handler != null ? result : new MRecord(Good, MLogical.False, result);
         }
-        catch (MException error)
+        catch (MException wrong) when (!wrong.EndsRun)
         {
-            if (otherwise != null)
-                return otherwise.Evaluate(frame);
-            if (handler == null)
-                return new MRecord(Bad, MLogical.True, error.Error);
-            var function = (MFunction)handler.Evaluate(frame);
-            return function.Signature.Names.Count == 0 ? function.Invoke() : function.Invoke(error.Error);
+            error = wrong.Error;
         }
-        return otherwise != null || handler != null ? result : new MRecord(Good, MLogical.False, result);
+        if (otherwise != null)
+            return otherwise.Evaluate(frame);
+        if (handler == null)
+            return new MRecord(Bad, MLogical.True, error);
+        var function = (MFunction)handler.Evaluate(frame);
+        return function.Signature.Names.Count == 0 ? function.Invoke() : function.Invoke(error);
     }
 }
 

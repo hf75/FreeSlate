@@ -33,6 +33,7 @@ public abstract class MDelayed : MReference
         if (ReferenceEquals(result, Working))
             throw MException.Cyclic();
         result = Working;
+        MException failure;
         try
         {
             var value = DeepStack.IsLow ? DeepStack.Go(Work, MException.TooDeep) : Work();
@@ -42,9 +43,7 @@ public abstract class MDelayed : MReference
         }
         catch (MException error)
         {
-            result = error;
-            Forget();
-            throw;
+            result = failure = error;
         }
         finally
         {
@@ -52,6 +51,10 @@ public abstract class MDelayed : MReference
             if (ReferenceEquals(result, Working))
                 result = null;
         }
+        // Not from within the handler: what is thrown there keeps the stack it was thrown on, and an error that comes up
+        // through thousands of values would need it all once more.
+        Forget();
+        throw failure;
     }
 
     /// <summary>Works the value out.</summary>

@@ -11,10 +11,10 @@ namespace FreeSlate.Mashup;
 static class DeepStack
 {
     /// <summary>What each further thread is given. Systems set only so much memory aside as is used.</summary>
-    const int Size = 64 << 20;
+    const int Size = 16 << 20;
 
     /// <summary>How many threads one piece of work may go through.</summary>
-    const int MostThreads = 12;
+    const int MostThreads = 2;
 
     [ThreadStatic]
     static int threads;

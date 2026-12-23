@@ -91,6 +91,38 @@ sealed class MashupLexer(string text)
         Position = i;
     }
 
+    /// <summary>Whether a text ends in a comment that goes on to the end of its line: what is put behind it needs a line of its own.</summary>
+    public static bool EndsInComment(string text)
+    {
+        var lexer = new MashupLexer(text);
+        var end = 0;
+        try
+        {
+            for (lexer.Read(); lexer.Kind != Token.End; lexer.Read())
+                end = lexer.End;
+        }
+        catch (MashupSyntaxException)
+        {
+            // Names in brackets are read in another way; a line too many does no harm.
+            return true;
+        }
+        while (end < text.Length)
+        {
+            if (text[end] != '/')
+                end++;
+            else if (text[end + 1] == '*')
+                end = text.IndexOf("*/", end + 2, StringComparison.Ordinal) + 2;
+            else
+            {
+                while (end < text.Length && !IsNewLine(text[end]))
+                    end++;
+                if (end == text.Length)
+                    return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>Reads the next token.</summary>
     public void Read()
     {

@@ -30,8 +30,11 @@ public sealed class MException : Exception
     internal static MRecord RecordOf(MReference reason, MReference message, MReference detail, MReference format, MReference parameters, MReference code) =>
         new(Keys, [reason, message, detail, format, parameters, code], Types);
 
-    /// <summary>The same error to be raised once more.</summary>
-    internal MException Again() => new(Reason, Message, Detail, Error);
+    /// <summary>
+    /// Whether the formula cannot catch the error with try: functions that call each other without end would do nothing
+    /// but call on. Excel's evaluation ends with such an error too.
+    /// </summary>
+    internal bool EndsRun { get; private init; }
 
     // --- The errors the language itself raises -------------------------------------------------------------------
 
@@ -61,5 +64,5 @@ public sealed class MException : Exception
 
     internal static MException Cyclic() => Expression("A value was needed to work out itself.");
 
-    internal static MException TooDeep() => Expression("The functions call each other too deeply.");
+    internal static MException TooDeep() => new(ExpressionError, "The functions call each other too deeply.") { EndsRun = true };
 }
