@@ -1,0 +1,13 @@
+# Lithuanian.
+general=Bendras|Bendrasis|General
+colors=Juoda|Balta|Raudona|Žalia|Mėlyna|Geltona|Purpurinė|Žydra
+sheet=Lapas
+book=Knyga
+table=Lentelė
+automatic=Automatinis
+manual=Neautomatinis
+#All=#Visi
+#Data=#Duomenys
+#Headers=#Antraštės
+#Totals=#Bendrosios sumos
+#This Row=#Ši eilutė

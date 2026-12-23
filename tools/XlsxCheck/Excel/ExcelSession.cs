@@ -77,6 +77,16 @@ public sealed class ExcelSession : IDisposable
     }
 
     /// <summary>
+    /// Ends the Excel this session started at once, where it stands in something it would not come back from (a program that does not compile):
+    /// the call that waits for it fails, and the session is <see cref="Broken"/>.
+    /// </summary>
+    public void End()
+    {
+        Broken = true;
+        try { process?.Kill(); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+    }
+
+    /// <summary>
     /// Opens a workbook read-only as it was saved: no links updated, no repair of a damaged file, no password asked for.
     /// <paramref name="local"/> opens a text file in the notation of the user's language, as a file opened from the
     /// Explorer is, instead of the English one code gets.

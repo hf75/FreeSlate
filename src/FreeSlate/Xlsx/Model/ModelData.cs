@@ -28,6 +28,11 @@ public sealed class ModelData
     /// <summary>The distinct values: a blank first, whether a row has one or not, then the others in the order in which the rows bring them.</summary>
     public ReadOnlySpan<ModelValue> Distinct => distinct;
 
+    /// <summary>The same as arrays, for those who only read them.</summary>
+    internal int[] CodeArray => codes;
+
+    internal ModelValue[] DistinctArray => distinct;
+
     /// <summary>Whether a row has no value.</summary>
     public bool HasBlank => codes.AsSpan().Contains(0);
 

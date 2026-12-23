@@ -318,9 +318,9 @@ static partial class Functions
         if (a.E.Calc.TryNumber(text, out var number))
             return number;
         var culture = a.E.Culture;
-        if (string.Equals(text, culture.TrueText, StringComparison.OrdinalIgnoreCase))
+        if (culture.IsTrue(text))
             return true;
-        if (string.Equals(text, culture.FalseText, StringComparison.OrdinalIgnoreCase))
+        if (culture.IsFalse(text))
             return false;
         return text;
     }

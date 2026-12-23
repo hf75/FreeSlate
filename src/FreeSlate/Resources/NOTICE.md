@@ -24,9 +24,19 @@ renderer then takes its definition from here.
 lazily by `Pptx/SmartArt/Library.cs`). SmartArt generation embeds these definitions verbatim along with a precomputed
 `dsp:drawing` part and presentation points so generated SmartArt diagrams are identical to Word's.
 
+`excelLibrary.txt`, `officeLibrary.txt` and `projectLibrary.txt` list what the object libraries of Excel, of Office and of
+VBA's editor have, so that macros written for them are understood: the names of types, members, parameters and constants, their
+kinds, and the constants' numbers, as the type libraries that come with Office 16 give them to every program that uses them. They
+hold no text of the documentation and no code. `VbaLibrary.Declares` describes the format.
+
 `cmykToRgb.bin` holds the colors PowerPoint shows for CMYK pictures without a color profile of their own: 9⁴ CMYK
 patches (levels 0, 32, … 255; RGB triplets, cyan varying slowest and black fastest) measured from PowerPoint's
 rendering of a patch chart by `dotnet run --project tools/Fidelity -- harvest-cmyk`.
+
+`mashupRegions.bin` holds how 605 regions write numbers, amounts of money, percentages, dates and times, and the names
+they have for months and days (compressed text, one region a line; read by `Mashup/Formats/MCulture.cs`). It was
+measured: Excel's Power Query was asked to write the same numbers and dates for each region, and the patterns were
+worked out that write them so.
 
 `hyph-de.gz`, `hyph-en-us.gz` and `hyph-en-gb.gz` hold the hyphenation patterns and exceptions of the hyph-utf8
 package (<https://github.com/hyphenation/tex-hyphen>), converted to one line of patterns and one of exceptions and

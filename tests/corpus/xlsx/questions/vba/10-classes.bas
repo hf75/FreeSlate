@@ -1,0 +1,474 @@
+' Classes: when objects begin and end, members and their arguments, default members, interfaces, events, calls by name.
+'== Questions
+Option Explicit
+Public Type Rec1
+    a As Long
+End Type
+Public trail As String
+Public numbered As Long
+
+Public Sub Note(ByVal s As String)
+    trail = trail & s & " "
+End Sub
+Private Function Went() As String
+    Went = "$" & trail & "/" & Err.Number
+    trail = ""
+    Err.Clear
+End Function
+
+' ---- When objects begin and end
+Private Sub LocalOnes()
+    Dim a As Thing, b As Thing, c As Variant
+    Set b = New Thing: Set a = New Thing: Set c = New Thing
+    Note "end"
+End Sub
+Private Function Given() As Thing
+    Set Given = New Thing
+    Note "given"
+End Function
+Private Sub Taken(ByVal t As Thing)
+    Note "taken" & t.Number
+End Sub
+Private Sub TakenRef(t As Thing)
+    Set t = New Thing
+    Note "changed"
+End Sub
+Private Sub AutoOne()
+    Dim a As New Thing
+    Note "before"
+    Note "use" & a.Number
+    Set a = Nothing
+    Note "nothing"
+    Note "again" & a.Number
+    Note IIf(a Is Nothing, "none", "one")
+End Sub
+Private Sub Raising()
+    Dim a As Thing
+    Set a = New Thing
+    Err.Raise 1000
+End Sub
+Public Function Life_All() As String
+    Dim a As Thing, b As Thing, v As Variant, l(2) As Thing, c As Collection, h As Holder, i As Long
+    On Error Resume Next
+    numbered = 0
+    Set a = New Thing: Set a = Nothing: P Went()
+    Set a = New Thing: Set a = New Thing: Note "x": Set a = Nothing: P Went()
+    Set a = New Thing: Set b = a: Set a = Nothing: Note "x": Set b = Nothing: P Went()
+    LocalOnes: P Went()
+    Given: P Went()
+    Note "n" & Given().Number: P Went()
+    Set a = Given(): Note "x": Set a = Nothing: P Went()
+    Taken New Thing: P Went()
+    Set a = New Thing: TakenRef a: Note "x": Set a = Nothing: P Went()
+    AutoOne: P Went()
+    Raising: P Went()
+    With New Thing
+        Note "with" & .Number
+    End With
+    Note "x": P Went()
+    Set l(0) = New Thing: Set l(1) = New Thing: Set l(2) = New Thing: Erase l: P Went()
+    Set v = New Thing: v = 5: P Went()
+    v = Array(New Thing, New Thing): Note "x": v = Empty: P Went()
+    Set c = New Collection: c.Add New Thing: c.Add New Thing: Note "x": c.Remove 1: Note "y": Set c = Nothing: P Went()
+    Set h = New Holder: Set h.Child = New Thing: Note "x": Set h = Nothing: P Went()
+    Set h = New Holder: Set h.Child = New Thing: Set a = h.Child: Set h = Nothing: Note "x": Set a = Nothing: P Went()
+    Set a = New Thing: Set v = a: Set a = Nothing: Note "x": Set v = Nothing: P Went()
+    For i = 1 To 2: Set a = New Thing: Next: Set a = Nothing: P Went()
+    Set a = New Thing: Set a = a: Note "x": Set a = Nothing: P Went()
+    For Each v In Array(New Thing, New Thing): Note "e" & v.Number: Next: Note "x": Set v = Nothing: P Went()
+    P TypeName(New Thing): P Went()
+    Life_All = Done()
+End Function
+
+' ---- Members
+Private Sub ChangeL(l As Long)
+    l = l + 1
+End Sub
+Private Sub ChangeV(v As Variant)
+    v = "changed"
+End Sub
+Private Function AsText(ByVal s As String) As String
+    AsText = "<" & s & ">"
+End Function
+Private Function AsVariant(v As Variant) As String
+    AsVariant = TypeName(v)
+End Function
+Private Function AsLong(ByVal l As Long) As Long
+    AsLong = l * 2
+End Function
+Public Function Member_All() As String
+    Dim t As Thing, o As Object, v As Variant, r As Variant, b As Box, i As Long
+    On Error Resume Next
+    Set t = New Thing: Set o = t: trail = ""
+    t.Number = 5: ChangeL t.Number: P t.Number: ChangeV t.Number: P t.Number
+    t.Open1 = 7: ChangeL t.Open1: P t.Open1: ChangeV t.Open1: P t.Open1
+    ChangeV t.Anything: P t.Anything
+    t.Number = "12": P t.Number: t.Number = "x": P t.Number: t.Open1 = "x": P t.Open1: t.Open1 = "13": P t.Open1
+    P o.Number: o.Number = 6: P t.Number: o.Open1 = 8: P t.Open1: o.Open1 = "x": P t.Open1
+    r = Empty: r = o.Nope: P r
+    o.Nope = 5: P 0
+    r = Empty: r = o.Hidden: P r
+    r = Empty: r = o.Hidden2(): P r
+    r = Empty: r = o.Friendly(): P r
+    P t.Friendly()
+    o.ReadOnly = 5: P 0
+    r = Empty: r = o.WriteOnly: P r
+    r = Empty: r = o.Add2(1): P r
+    r = Empty: r = o.Add2(1, 2, 3): P r
+    r = Empty: r = o.Add2(1, 2): P r
+    r = Empty: r = o.Add2(b:=1, a:=2): P r
+    r = Empty: r = o.Add2(a:=1, c:=2): P r
+    r = Empty: r = o.Add2("x", 2): P r
+    r = Empty: r = o.Number(1): P r
+    r = Empty: r = o.DoIt: P r
+    o.DoIt 5: P 0
+    r = Empty: r = o.DoIt(5): P r
+    r = Empty: r = o.Items(1): P r
+    r = Empty: r = t.Items(1): P r
+    r = Empty: r = t.Items()(1): P r
+    r = Empty: r = t.Record1().a: P r
+    r = Empty: r = t.Counted: P r: r = t.Counted: P r
+    Set b = New Box
+    b(1) = "one": b.Item(2) = "two": P b(1): P b.Item(2): P b(3): P b!key: b!key = 5: P b!key: P b("key")
+    Set o = b
+    o(1) = "uno": P o(1): P o!key: P o.Item(2): o.Item(2) = 9: P o.Item(2)
+    Set v = b: v(1) = "ein": P v(1)
+    For Each r In b: Note r: Next: P Went()
+    For Each r In o: Note r: Next: P Went()
+    Set b.Thing1 = t: P b.Thing1.Number: Set b.Thing1 = Nothing: P b.Thing1 Is Nothing: b.Thing1.Number = 5: P 0
+    Set b.Either = t: P Went(): b.Either = 5: P Went()
+    P b.Many(1, 2, 3): P b.Many(): P b.Prop2(1, 2): b.Prop2(1, 2) = 3: P Went(): b.Prop2(1) = 3: P Went()
+    Member_All = Done()
+End Function
+Public Function Member_OfNew() As String
+    P (New Thing).Counted
+    Member_OfNew = Done()
+End Function
+Public Function Member_NewIs() As String
+    If New Thing Is Nothing Then P "no" Else P "yes"
+    Member_NewIs = Done()
+End Function
+Public Function Member_NoDefault() As String
+    Dim t As Thing, b As Box, r As Variant
+    On Error Resume Next
+    Set t = New Thing: Set b = New Box: trail = ""
+    b.Either = t: P Went()
+    r = t: P r
+    P t & "x"
+    r = Empty: r = t + 1: P r
+    r = Empty: r = (t = 1): P r
+    Member_NoDefault = Done()
+End Function
+Public Function Member_LetForSet() As String
+    Dim t As Thing, b As Box
+    On Error Resume Next
+    Set t = New Thing: Set b = New Box
+    b.Thing1 = t: P 0
+    Member_LetForSet = Done()
+End Function
+Public Function Default_Len() As String
+    Dim d As Deft
+    Set d = New Deft: d = 12
+    P Len(d)
+    Default_Len = Done()
+End Function
+Public Function Default_LenLate() As String
+    Dim o As Object, v As Variant
+    On Error Resume Next
+    Set o = New Deft: o = 12: Set v = o
+    P Len(v): P Len(o)
+    Default_LenLate = Done()
+End Function
+Public Function Default_All() As String
+    Dim d As Deft, o As Object, v As Variant, r As Variant, s As String, l As Long, d2 As Deft, c As New Collection
+    On Error Resume Next
+    Set d = New Deft: Set o = d: Set v = d
+    d = 5: P d.Value: P d: P d + 1: P d & "x": P d = 5: P -d: P Not d: P o: P o + 1: P v + 1: P v = 5
+    o = 6: P d.Value: v = 7: P v: P d.Value
+    Set v = d: s = d: P s: s = v: P s: l = d: P l: d = "abc": l = d: P l: P s & d
+    r = d: P r: r = Array(d): P TypeName(r(0)): P r(0) & "!"
+    P AsText(d): P AsVariant(d): d = 21: P AsLong(d): P AsLong(o): P AsLong(v): ChangeL (d): P d.Value: ChangeV d: P d.Value: P TypeName(d)
+    Set d = New Deft: d = 12: Set o = d: Set v = d
+    P CStr(d): P Left(d, 1): P IsNumeric(d): P IsEmpty(d): P IsNull(d): P IsDate(d): P IsError(d): P IsArray(d): P IsObject(d): P VarType(d): P VarType(o): P TypeName(d): P Abs(d): P Str(d): P Val(d): P Format(d, "0.0"): P Hex(d): P Sgn(d): P Int(d): P Round(d, 1): P CInt(d): P CVar(d): P TypeName(CVar(d)): P IIf(True, d, 1): P TypeName(IIf(True, d, 1)): P TypeName(Choose(1, d)): P Asc(d): P InStr(d, "2"): P Mid(d, 2): P UCase(d): P Trim(d): P StrComp(d, "12"): P Replace(d, "1", "3"): P Year(d): P Join(Array(d, d), "-"): P IsMissing(d)
+    P TypeName(d.Value): P d < 13: P d > d: P d = d: P d Is d: P d Like "1*": P d ^ 2: P d Mod 5: P d \ 5
+    If d Then P 1 Else P 2
+    Select Case d
+        Case 12: P "12"
+        Case Else: P "else"
+    End Select
+    For l = d To d + 2: Next: P l
+    c.Add d: P TypeName(c(1)): P c(1) + 1: c.Add d.Value: P TypeName(c(2))
+    Set d2 = d: P d2 Is d: d2 = 99: P d: Set d2 = Nothing: d2 = 5: P 0: r = Empty: r = d2: P r
+    Default_All = Done()
+End Function
+
+' ---- Interfaces
+Public Function Interface_All() As String
+    Dim s As Shape, c As Circle, o As Object, r As Variant
+    On Error Resume Next
+    Set c = New Circle: Set s = c: c.Radius = 2
+    P s.Area: P s.Name: s.Width = 5: P s.Width: P Went(): P s Is c: P TypeName(s): P TypeOf s Is Circle: P TypeOf s Is Shape: P TypeOf c Is Shape: P TypeOf s Is Thing: P TypeOf s Is Object
+    Set o = s: P TypeName(o): r = Empty: r = o.Area: P r: r = Empty: r = o.Radius: P r: r = Empty: r = o.Shape_Area: P r
+    Set s = New Thing: P s Is c
+    Set s = Nothing: Set s = o: P s.Area: Set c = s: P c.Radius
+    s.Scale2 3: P c.Radius: P s.Scale2(2)
+    Set s = New Shape: P s.Area: P TypeName(s): P TypeOf s Is Circle
+    Set c = s: P c.Radius
+    Interface_All = Done()
+End Function
+
+' ---- Events
+Public Function Event_All() As String
+    Dim src As Source1, k As Sink, k2 As Sink, n As Long
+    On Error Resume Next
+    Set src = New Source1: Set k = New Sink: k.Name = "k": Set k.Watched = src: src.Fire 1: P Went()
+    P src.Cancelled: src.Fire 5: P src.Cancelled: P Went()
+    Set k2 = New Sink: k2.Name = "k2": Set k2.Watched = src: src.Fire 2: P Went()
+    src.Fire 100: P src.Cancelled: P Went()
+    Set k2 = Nothing: src.Fire 3: P Went()
+    Set k.Watched = Nothing: src.Fire 4: P Went()
+    Set k.Watched = src: src.Fire -1: P Went()
+    src.Fire -2: P Went()
+    src.Plain: P Went()
+    k.Watched.Fire 7: P Went()
+    Set k.Watched = New Source1: src.Fire 8: P Went()
+    k.Watched.Fire 9: P Went()
+    Event_All = Done()
+End Function
+
+' ---- Calls by name
+Public Function Name_All() As String
+    Dim t As Thing, b As Box, r As Variant, d As New Deft
+    On Error Resume Next
+    Set t = New Thing: Set b = New Box: trail = ""
+    r = Empty: r = CallByName(t, "Add2", VbMethod, 1, 2): P r
+    r = Empty: r = CallByName(t, "add2", VbMethod, "3", 4): P r
+    CallByName t, "Number", VbLet, 9: P t.Number
+    r = Empty: r = CallByName(t, "Number", VbGet): P r
+    r = Empty: r = CallByName(t, "Number", VbMethod): P r
+    r = Empty: r = CallByName(t, "Add2", VbGet, 1, 2): P r
+    r = Empty: r = CallByName(t, "Number", VbGet Or VbMethod): P r
+    CallByName t, "Open1", VbLet, 3: P t.Open1
+    r = Empty: r = CallByName(t, "Open1", VbGet): P r
+    CallByName b, "Thing1", VbSet, t: P b.Thing1 Is t
+    CallByName b, "Either", VbLet, 5: P Went()
+    CallByName b, "Item", VbLet, 1, "x": P b(1)
+    r = Empty: r = CallByName(t, "Nope", VbMethod): P r
+    r = Empty: r = CallByName(t, "Hidden", VbGet): P r
+    r = Empty: r = CallByName(t, "Add2", VbMethod, 1): P r
+    r = Empty: r = CallByName(t, "Add2", VbMethod, 1, 2, 3): P r
+    r = Empty: r = CallByName(t, "DoIt", VbMethod): P r
+    r = Empty: r = CallByName(Nothing, "DoIt", VbMethod): P r
+    r = Empty: r = CallByName(t, "", VbMethod): P r
+    r = Empty: r = CallByName(t, "Number", 3): P r
+    r = Empty: r = CallByName(t, "Number", 0): P r
+    r = Empty: r = CallByName(t, "Number", 16): P r
+    Name_All = Done()
+End Function
+
+' ---- Objects nothing is known of, of Excel and of the language
+Public Function Late_All() As String
+    Dim o As Object, r As Variant, c As Object
+    On Error Resume Next
+    Set o = Application: Set c = New Collection
+    o.Version = 5: P 0
+    r = Empty: r = o.Nope: P r
+    o.Nope = 5: P 0
+    o.Nope 5: P 0
+    r = Empty: r = o.Name(1): P r
+    r = Empty: r = o.Range(): P r
+    r = Empty: r = o.Union(1): P r
+    r = Empty: r = o.Names.Count(5): P r
+    r = Empty: r = c.Count: P r
+    c.Count = 5: P 0
+    c.Nope: P 0
+    r = Empty: r = c.Count(1): P r
+    c.Add: P 0
+    c.Add 1, 2, 3, 4, 5: P 0
+    c.Add Itm:=5: P 0
+    c.Add Item:=5, Key:="k": P c("k")
+    r = Empty: r = c.Item: P r
+    r = Empty: r = c.Item(1, 2): P r
+    r = Empty: r = c(1): P r
+    r = Empty: r = c.Item("k"): P r
+    r = Empty: r = c!k: P r
+    r = Empty: r = c.Add(5): P r
+    r = Empty: r = c.Remove(1): P r
+    Set c = Nothing: r = Empty: r = c.Count: P r
+    r = Empty: r = Err.Nope: P r
+    Late_All = Done()
+End Function
+'== Thing class
+Option Explicit
+Private mine As Long
+Private times As Long
+Public Open1 As Long
+Public Anything As Variant
+Private Hidden As Long
+Private Sub Class_Initialize()
+    numbered = numbered + 1
+    mine = numbered
+    Note "I" & mine
+End Sub
+Private Sub Class_Terminate()
+    Note "T" & mine
+End Sub
+Public Property Get Number() As Long
+    Number = mine
+End Property
+Public Property Let Number(ByVal n As Long)
+    mine = n
+End Property
+Private Function Hidden2() As Long
+    Hidden2 = 5
+End Function
+Friend Function Friendly() As Long
+    Friendly = 6
+End Function
+Public Property Get ReadOnly() As Long
+    ReadOnly = 1
+End Property
+Public Property Let WriteOnly(ByVal n As Long)
+End Property
+Public Function Add2(ByVal a As Long, ByVal b As Long) As Long
+    Add2 = a * 10 + b
+End Function
+Public Sub DoIt()
+End Sub
+Public Function Items() As Variant
+    Items = Array(5, 6, 7)
+End Function
+Friend Function Record1() As Rec1
+    Record1.a = 8
+End Function
+Public Function Counted() As Long
+    Static n As Long
+    n = n + 1
+    Counted = n
+End Function
+'== Holder class
+Option Explicit
+Public Child As Thing
+Private Sub Class_Initialize()
+    Note "HI"
+End Sub
+Private Sub Class_Terminate()
+    Note "HT"
+End Sub
+'== Box class
+Option Explicit
+Private kept As New Collection
+Private one As Thing
+Public Property Get Item(ByVal key As Variant) As Variant
+Attribute Item.VB_UserMemId = 0
+    On Error Resume Next
+    Item = "none"
+    Item = kept(CStr(key))
+End Property
+Public Property Let Item(ByVal key As Variant, ByVal v As Variant)
+    On Error Resume Next
+    kept.Remove CStr(key)
+    kept.Add v, CStr(key)
+End Property
+Public Function NewEnum() As IUnknown
+Attribute NewEnum.VB_UserMemId = -4
+Attribute NewEnum.VB_MemberFlags = "40"
+    Set NewEnum = kept.[_NewEnum]
+End Function
+Public Property Get Thing1() As Thing
+    Set Thing1 = one
+End Property
+Public Property Set Thing1(ByVal t As Thing)
+    Set one = t
+End Property
+Public Property Let Either(ByVal v As Variant)
+    Note "let" & TypeName(v)
+End Property
+Public Property Set Either(ByVal v As Variant)
+    Note "set" & TypeName(v)
+End Property
+Public Property Get Prop2(ByVal a As Long, Optional ByVal b As Long = 7) As Long
+    Prop2 = a * 10 + b
+End Property
+Public Property Let Prop2(ByVal a As Long, Optional ByVal b As Long = 7, ByVal v As Long)
+    Note "prop2 " & a & b & v
+End Property
+Public Function Many(ParamArray p() As Variant) As Long
+    Many = UBound(p) + 1
+End Function
+'== Deft class
+Option Explicit
+Private v As Variant
+Public Property Get Value() As Variant
+Attribute Value.VB_UserMemId = 0
+    Value = v
+End Property
+Public Property Let Value(ByVal x As Variant)
+Attribute Value.VB_UserMemId = 0
+    v = x
+End Property
+'== Shape class
+Option Explicit
+Public Width As Long
+Public Function Area() As Double
+    Area = -1
+End Function
+Public Property Get Name() As String
+End Property
+Public Function Scale2(ByVal by As Double) As Double
+End Function
+'== Circle class
+Option Explicit
+Implements Shape
+Public Radius As Double
+Private wide As Long
+Private Function Shape_Area() As Double
+    Shape_Area = Radius * Radius * 3
+End Function
+Private Property Get Shape_Name() As String
+    Shape_Name = "circle"
+End Property
+Private Function Shape_Scale2(ByVal by As Double) As Double
+    Radius = Radius * by
+    Shape_Scale2 = Radius
+End Function
+Private Property Get Shape_Width() As Long
+    Note "getwidth"
+    Shape_Width = wide
+End Property
+Private Property Let Shape_Width(ByVal RHS As Long)
+    Note "letwidth"
+    wide = RHS + 1
+End Property
+'== Source1 class
+Option Explicit
+Public Event Changed(ByVal n As Long, Cancel As Boolean)
+Public Event Plain()
+Public Cancelled As Boolean
+Public Sub Fire(ByVal n As Long)
+    Dim c As Boolean
+    RaiseEvent Changed(n, c)
+    Cancelled = c
+    Note "fired" & n
+End Sub
+Public Sub Plain()
+    RaiseEvent Plain
+End Sub
+'== Sink class
+Option Explicit
+Public WithEvents Watched As Source1
+Public Name As String
+Private Sub Watched_Changed(ByVal n As Long, Cancel As Boolean)
+    Note Name & ":" & n & IIf(Cancel, "c", "")
+    If n = 5 Or n = 100 And Name = "k" Then Cancel = True
+    If n = -1 Then Err.Raise 1234
+    If n = -2 Then
+        On Error Resume Next
+        Err.Raise 1235
+        Note "err" & Err.Number
+        Watched.Fire -3
+    End If
+End Sub
+Private Sub Watched_Plain()
+    Note Name & ":plain"
+End Sub

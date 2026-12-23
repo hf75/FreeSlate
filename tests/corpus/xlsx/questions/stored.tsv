@@ -50,7 +50,7 @@ BYCOL	_xlfn.BYCOL(1)	t=array ref=A50 cm=1
 BYROW	_xlfn.BYROW(1)	t=array ref=A51 cm=1
 CEILING	CEILING(1,1)	t=- ref=- cm=-
 CEILING.MATH	_xlfn.CEILING.MATH(1)	t=- ref=- cm=-
-CEILING.PRECISE	_xlfn.CEILING.PRECISE(1,1)	t=- ref=- cm=-
+CEILING.PRECISE	_xlfn.CEILING.PRECISE(1)	t=- ref=- cm=-
 CELL	CELL(1)	t=array ref=A55 cm=1
 CHAR	CHAR(1)	t=- ref=- cm=-
 CHIDIST	CHIDIST(1,1)	t=- ref=- cm=-
@@ -162,7 +162,8 @@ FACTDOUBLE	FACTDOUBLE(1)	t=- ref=- cm=-
 FALSE	FALSE()	t=- ref=- cm=-
 FDIST	FDIST(1,1,1)	t=- ref=- cm=-
 FIELDVALUE	_xlfn.FIELDVALUE(1,1)	t=array ref=A165 cm=1
-FILTER	_xlfn._xlws.FILTER(1,1,1)	t=array ref=A166 cm=1
+FILTER	_xlfn._xlws.FILTER(1,1)	t=array ref=A166 cm=1
+FILTERXML	_xlfn.FILTERXML(1,1)	t=array ref=A167 cm=1
 FIND	FIND(1,1)	t=- ref=- cm=-
 FINDB	FINDB(1,1)	t=- ref=- cm=-
 FINV	FINV(1,1,1)	t=- ref=- cm=-
@@ -171,7 +172,7 @@ FISHERINV	FISHERINV(1)	t=- ref=- cm=-
 FIXED	FIXED(1)	t=- ref=- cm=-
 FLOOR	FLOOR(1,1)	t=- ref=- cm=-
 FLOOR.MATH	_xlfn.FLOOR.MATH(1)	t=- ref=- cm=-
-FLOOR.PRECISE	_xlfn.FLOOR.PRECISE(1,1)	t=- ref=- cm=-
+FLOOR.PRECISE	_xlfn.FLOOR.PRECISE(1)	t=- ref=- cm=-
 FORECAST	FORECAST(1,1,1)	t=- ref=- cm=-
 FORECAST.ETS	_xlfn.FORECAST.ETS(1,1,1)	t=- ref=- cm=-
 FORECAST.ETS.CONFINT	_xlfn.FORECAST.ETS.CONFINT(1,1,1)	t=- ref=- cm=-
@@ -179,7 +180,7 @@ FORECAST.ETS.SEASONALITY	_xlfn.FORECAST.ETS.SEASONALITY(1,1)	t=- ref=- cm=-
 FORECAST.ETS.STAT	_xlfn.FORECAST.ETS.STAT(1,1,1)	t=- ref=- cm=-
 FORECAST.LINEAR	_xlfn.FORECAST.LINEAR(1,1,1)	t=- ref=- cm=-
 FORMULATEXT	_xlfn.FORMULATEXT(A2)	t=- ref=- cm=-
-FREQUENCY	FREQUENCY(1,1)	t=array ref=A183 cm=1
+FREQUENCY	FREQUENCY(1,1)	t=array ref=A184 cm=1
 FTEST	FTEST(1,1)	t=- ref=- cm=-
 FV	FV(1,1,1)	t=- ref=- cm=-
 FVSCHEDULE	FVSCHEDULE(1,1)	t=- ref=- cm=-
@@ -195,22 +196,22 @@ GCD	GCD(1)	t=- ref=- cm=-
 GEOMEAN	GEOMEAN(1)	t=- ref=- cm=-
 GESTEP	GESTEP(1)	t=- ref=- cm=-
 GETPIVOTDATA	GETPIVOTDATA(1,1)	t=- ref=- cm=-
-GROUPBY	_xlfn.GROUPBY(1,1,1)	t=array ref=A199 cm=1
-GROWTH	GROWTH(1)	t=array ref=A200 cm=1
+GROUPBY	_xlfn.GROUPBY(1,1,1)	t=array ref=A200 cm=1
+GROWTH	GROWTH(1)	t=array ref=A201 cm=1
 HARMEAN	HARMEAN(1)	t=- ref=- cm=-
 HEX2BIN	HEX2BIN(1)	t=- ref=- cm=-
 HEX2DEC	HEX2DEC(1)	t=- ref=- cm=-
 HEX2OCT	HEX2OCT(1)	t=- ref=- cm=-
 HLOOKUP	HLOOKUP(1,1,1)	t=- ref=- cm=-
 HOUR	HOUR(1)	t=- ref=- cm=-
-HSTACK	_xlfn.HSTACK(1)	t=array ref=A207 cm=1
+HSTACK	_xlfn.HSTACK(1)	t=array ref=A208 cm=1
 HYPERLINK	HYPERLINK(1)	t=- ref=- cm=-
 HYPGEOM.DIST	_xlfn.HYPGEOM.DIST(1,1,1,1,1)	t=- ref=- cm=-
 HYPGEOMDIST	HYPGEOMDIST(1,1,1,1)	t=- ref=- cm=-
 IF	IF(1,1)	t=- ref=- cm=-
 IFERROR	IFERROR(1,1)	t=- ref=- cm=-
 IFNA	_xlfn.IFNA(1,1)	t=- ref=- cm=-
-IFS	_xlfn.IFS(1,1)	t=array ref=A214 cm=1
+IFS	_xlfn.IFS(1,1)	t=array ref=A215 cm=1
 IMABS	IMABS(1)	t=- ref=- cm=-
 IMAGINARY	IMAGINARY(1)	t=- ref=- cm=-
 IMARGUMENT	IMARGUMENT(1)	t=- ref=- cm=-
@@ -237,7 +238,7 @@ IMSUB	IMSUB(1,1)	t=- ref=- cm=-
 IMSUM	IMSUM(1)	t=- ref=- cm=-
 IMTAN	_xlfn.IMTAN(1)	t=- ref=- cm=-
 INDEX	INDEX(1,1)	t=- ref=- cm=-
-INDIRECT	INDIRECT(1)	t=array ref=A241 cm=1
+INDIRECT	INDIRECT(1)	t=array ref=A242 cm=1
 INFO	INFO(1)	t=- ref=- cm=-
 INT	INT(1)	t=- ref=- cm=-
 INTERCEPT	INTERCEPT(1,1)	t=- ref=- cm=-
@@ -270,19 +271,19 @@ LEFTB	LEFTB(1)	t=- ref=- cm=-
 LEN	LEN(1)	t=- ref=- cm=-
 LENB	LENB(1)	t=- ref=- cm=-
 LET	_xlfn.LET(_xlpm.x,1,_xlpm.x)	t=- ref=- cm=-
-LINEST	LINEST(1)	t=array ref=A274:B274 cm=1
+LINEST	LINEST(1)	t=array ref=A275:B275 cm=1
 LN	LN(1)	t=- ref=- cm=-
 LOG	LOG(1)	t=- ref=- cm=-
 LOG10	LOG10(1)	t=- ref=- cm=-
-LOGEST	LOGEST(1)	t=array ref=A278:B278 cm=1
+LOGEST	LOGEST(1)	t=array ref=A279:B279 cm=1
 LOGINV	LOGINV(1,1,1)	t=- ref=- cm=-
 LOGNORM.DIST	_xlfn.LOGNORM.DIST(1,1,1,1)	t=- ref=- cm=-
 LOGNORM.INV	_xlfn.LOGNORM.INV(1,1,1)	t=- ref=- cm=-
 LOGNORMDIST	LOGNORMDIST(1,1,1)	t=- ref=- cm=-
 LOOKUP	LOOKUP(1,1)	t=- ref=- cm=-
 LOWER	LOWER(1)	t=- ref=- cm=-
-MAKEARRAY	_xlfn.MAKEARRAY(1,1,1)	t=array ref=A285 cm=1
-MAP	_xlfn.MAP(1,1,1)	t=array ref=A286 cm=1
+MAKEARRAY	_xlfn.MAKEARRAY(1,1,1)	t=array ref=A286 cm=1
+MAP	_xlfn.MAP(1,1)	t=array ref=A287 cm=1
 MATCH	MATCH(1,1)	t=- ref=- cm=-
 MAX	MAX(1)	t=- ref=- cm=-
 MAXA	MAXA(1)	t=- ref=- cm=-
@@ -296,17 +297,17 @@ MIN	MIN(1)	t=- ref=- cm=-
 MINA	MINA(1)	t=- ref=- cm=-
 MINIFS	_xlfn.MINIFS(A2,A2,A2)	t=- ref=- cm=-
 MINUTE	MINUTE(1)	t=- ref=- cm=-
-MINVERSE	MINVERSE(1)	t=array ref=A300 cm=1
+MINVERSE	MINVERSE(1)	t=array ref=A301 cm=1
 MIRR	MIRR(1,1,1)	t=- ref=- cm=-
-MMULT	MMULT(1,1)	t=array ref=A302 cm=1
+MMULT	MMULT(1,1)	t=array ref=A303 cm=1
 MOD	MOD(1,1)	t=- ref=- cm=-
 MODE	MODE(1)	t=- ref=- cm=-
-MODE.MULT	_xlfn.MODE.MULT(1)	t=array ref=A305 cm=1
+MODE.MULT	_xlfn.MODE.MULT(1)	t=array ref=A306 cm=1
 MODE.SNGL	_xlfn.MODE.SNGL(1)	t=- ref=- cm=-
 MONTH	MONTH(1)	t=- ref=- cm=-
 MROUND	MROUND(1,1)	t=- ref=- cm=-
 MULTINOMIAL	MULTINOMIAL(1)	t=- ref=- cm=-
-MUNIT	_xlfn.MUNIT(1)	t=array ref=A310 cm=1
+MUNIT	_xlfn.MUNIT(1)	t=array ref=A311 cm=1
 N	N(1)	t=- ref=- cm=-
 NA	NA()	t=- ref=- cm=-
 NEGBINOM.DIST	_xlfn.NEGBINOM.DIST(1,1,1,1)	t=- ref=- cm=-
@@ -352,7 +353,7 @@ PERMUTATIONA	_xlfn.PERMUTATIONA(1,1)	t=- ref=- cm=-
 PHI	_xlfn.PHI(1)	t=- ref=- cm=-
 PHONETIC	PHONETIC(A2)	t=- ref=- cm=-
 PI	PI()	t=- ref=- cm=-
-PIVOTBY	_xlfn.PIVOTBY(1,1,1,1)	t=array ref=A356 cm=1
+PIVOTBY	_xlfn.PIVOTBY(1,1,1,1)	t=array ref=A357 cm=1
 PMT	PMT(1,1,1)	t=- ref=- cm=-
 POISSON	POISSON(1,1,1)	t=- ref=- cm=-
 POISSON.DIST	_xlfn.POISSON.DIST(1,1,1)	t=- ref=- cm=-
@@ -371,15 +372,15 @@ QUARTILE.INC	_xlfn.QUARTILE.INC(1,1)	t=- ref=- cm=-
 QUOTIENT	QUOTIENT(1,1)	t=- ref=- cm=-
 RADIANS	RADIANS(1)	t=- ref=- cm=-
 RAND	RAND()	t=- ref=- cm=-
-RANDARRAY	_xlfn.RANDARRAY()	t=array ref=A375 cm=1
+RANDARRAY	_xlfn.RANDARRAY()	t=array ref=A376 cm=1
 RANDBETWEEN	RANDBETWEEN(1,1)	t=- ref=- cm=-
 RANK	RANK(A2,A2)	t=- ref=- cm=-
 RANK.AVG	_xlfn.RANK.AVG(A2,A2)	t=- ref=- cm=-
 RANK.EQ	_xlfn.RANK.EQ(A2,A2)	t=- ref=- cm=-
 RATE	RATE(1,1,1)	t=- ref=- cm=-
 RECEIVED	RECEIVED(1,1,1,1)	t=- ref=- cm=-
-REDUCE	_xlfn.REDUCE(1,1,1)	t=array ref=A382 cm=1
-REGEXEXTRACT	_xlfn.REGEXEXTRACT(1,1)	t=array ref=A383 cm=1
+REDUCE	_xlfn.REDUCE(1,1,1)	t=array ref=A383 cm=1
+REGEXEXTRACT	_xlfn.REGEXEXTRACT(1,1)	t=array ref=A384 cm=1
 REGEXREPLACE	_xlfn.REGEXREPLACE(1,1,1)	t=- ref=- cm=-
 REGEXTEST	_xlfn.REGEXTEST(1,1)	t=- ref=- cm=-
 REPLACE	REPLACE(1,1,1,1)	t=- ref=- cm=-
@@ -397,16 +398,16 @@ ROW	ROW()	t=- ref=- cm=-
 ROWS	ROWS(1)	t=- ref=- cm=-
 RRI	_xlfn.RRI(1,1,1)	t=- ref=- cm=-
 RSQ	RSQ(1,1)	t=- ref=- cm=-
-SCAN	_xlfn.SCAN(1,1,1)	t=array ref=A401 cm=1
+SCAN	_xlfn.SCAN(1,1,1)	t=array ref=A402 cm=1
 SEARCH	SEARCH(1,1)	t=- ref=- cm=-
 SEARCHB	SEARCHB(1,1)	t=- ref=- cm=-
 SEC	_xlfn.SEC(1)	t=- ref=- cm=-
 SECH	_xlfn.SECH(1)	t=- ref=- cm=-
 SECOND	SECOND(1)	t=- ref=- cm=-
-SEQUENCE	_xlfn.SEQUENCE(1)	t=array ref=A407 cm=1
+SEQUENCE	_xlfn.SEQUENCE(1)	t=array ref=A408 cm=1
 SERIESSUM	SERIESSUM(1,1,1,1)	t=- ref=- cm=-
-SHEET	_xlfn.SHEET(1)	t=- ref=- cm=-
-SHEETS	_xlfn.SHEETS(1)	t=- ref=- cm=-
+SHEET	_xlfn.SHEET()	t=- ref=- cm=-
+SHEETS	_xlfn.SHEETS()	t=- ref=- cm=-
 SIGN	SIGN(1)	t=- ref=- cm=-
 SIN	SIN(1)	t=- ref=- cm=-
 SINGLE	_xlfn.SINGLE(1)	t=- ref=- cm=-
@@ -416,8 +417,8 @@ SKEW.P	_xlfn.SKEW.P(1)	t=- ref=- cm=-
 SLN	SLN(1,1,1)	t=- ref=- cm=-
 SLOPE	SLOPE(1,1)	t=- ref=- cm=-
 SMALL	SMALL(1,1)	t=- ref=- cm=-
-SORT	_xlfn._xlws.SORT(1)	t=array ref=A420 cm=1
-SORTBY	_xlfn.SORTBY(1,1)	t=array ref=A421 cm=1
+SORT	_xlfn._xlws.SORT(1)	t=array ref=A421 cm=1
+SORTBY	_xlfn.SORTBY(1,1)	t=array ref=A422 cm=1
 SQRT	SQRT(1)	t=- ref=- cm=-
 SQRTPI	SQRTPI(1)	t=- ref=- cm=-
 STANDARDIZE	STANDARDIZE(1,1,1)	t=- ref=- cm=-
@@ -438,7 +439,7 @@ SUMSQ	SUMSQ(1)	t=- ref=- cm=-
 SUMX2MY2	SUMX2MY2(1,1)	t=- ref=- cm=-
 SUMX2PY2	SUMX2PY2(1,1)	t=- ref=- cm=-
 SUMXMY2	SUMXMY2(1,1)	t=- ref=- cm=-
-SWITCH	_xlfn.SWITCH(1,1,1)	t=array ref=A442 cm=1
+SWITCH	_xlfn.SWITCH(1,1,1)	t=array ref=A443 cm=1
 SYD	SYD(1,1,1,1)	t=- ref=- cm=-
 T	T(1)	t=- ref=- cm=-
 T.DIST	_xlfn.T.DIST(1,1,1)	t=- ref=- cm=-
@@ -447,7 +448,7 @@ T.DIST.RT	_xlfn.T.DIST.RT(1,1)	t=- ref=- cm=-
 T.INV	_xlfn.T.INV(1,1)	t=- ref=- cm=-
 T.INV.2T	_xlfn.T.INV.2T(1,1)	t=- ref=- cm=-
 T.TEST	_xlfn.T.TEST(1,1,1,1)	t=- ref=- cm=-
-TAKE	_xlfn.TAKE(1,1)	t=array ref=A451 cm=1
+TAKE	_xlfn.TAKE(1,1)	t=array ref=A452 cm=1
 TAN	TAN(1)	t=- ref=- cm=-
 TANH	TANH(1)	t=- ref=- cm=-
 TBILLEQ	TBILLEQ(1,1,1)	t=- ref=- cm=-
@@ -458,7 +459,7 @@ TEXT	TEXT(1,1)	t=- ref=- cm=-
 TEXTAFTER	_xlfn.TEXTAFTER(1,1)	t=- ref=- cm=-
 TEXTBEFORE	_xlfn.TEXTBEFORE(1,1)	t=- ref=- cm=-
 TEXTJOIN	_xlfn.TEXTJOIN(1,1,1)	t=- ref=- cm=-
-TEXTSPLIT	_xlfn.TEXTSPLIT(1,1)	t=array ref=A462:B462 cm=1
+TEXTSPLIT	_xlfn.TEXTSPLIT(1,1)	t=array ref=A463:B463 cm=1
 THAIDAYOFWEEK	THAIDAYOFWEEK(1)	t=- ref=- cm=-
 THAIDIGIT	THAIDIGIT(1)	t=- ref=- cm=-
 THAIMONTHOFYEAR	THAIMONTHOFYEAR(1)	t=- ref=- cm=-
@@ -469,21 +470,21 @@ THAIYEAR	THAIYEAR(1)	t=- ref=- cm=-
 TIME	TIME(1,1,1)	t=- ref=- cm=-
 TIMEVALUE	TIMEVALUE(1)	t=- ref=- cm=-
 TINV	TINV(1,1)	t=- ref=- cm=-
-TOCOL	_xlfn.TOCOL(1)	t=array ref=A473 cm=1
+TOCOL	_xlfn.TOCOL(1)	t=array ref=A474 cm=1
 TODAY	TODAY()	t=- ref=- cm=-
-TOROW	_xlfn.TOROW(1)	t=array ref=A475 cm=1
-TRANSPOSE	TRANSPOSE(1)	t=array ref=A476 cm=1
-TREND	TREND(1)	t=array ref=A477 cm=1
+TOROW	_xlfn.TOROW(1)	t=array ref=A476 cm=1
+TRANSPOSE	TRANSPOSE(1)	t=array ref=A477 cm=1
+TREND	TREND(1)	t=array ref=A478 cm=1
 TRIM	TRIM(1)	t=- ref=- cm=-
 TRIMMEAN	TRIMMEAN(1,1)	t=- ref=- cm=-
-TRIMRANGE	_xlfn.TRIMRANGE(1)	t=array ref=A480 cm=1
+TRIMRANGE	_xlfn.TRIMRANGE(1)	t=array ref=A481 cm=1
 TRUE	TRUE()	t=- ref=- cm=-
 TRUNC	TRUNC(1)	t=- ref=- cm=-
 TTEST	TTEST(1,1,1,1)	t=- ref=- cm=-
 TYPE	TYPE(1)	t=- ref=- cm=-
 UNICHAR	_xlfn.UNICHAR(1)	t=- ref=- cm=-
 UNICODE	_xlfn.UNICODE(1)	t=- ref=- cm=-
-UNIQUE	_xlfn.UNIQUE(1)	t=array ref=A487 cm=1
+UNIQUE	_xlfn.UNIQUE(1)	t=array ref=A488 cm=1
 UPPER	UPPER(1)	t=- ref=- cm=-
 USDOLLAR	USDOLLAR(1)	t=- ref=- cm=-
 VALUE	VALUE(1)	t=- ref=- cm=-
@@ -496,15 +497,15 @@ VARP	VARP(1)	t=- ref=- cm=-
 VARPA	VARPA(1)	t=- ref=- cm=-
 VDB	VDB(1,1,1,1,1)	t=- ref=- cm=-
 VLOOKUP	VLOOKUP(1,1,1)	t=- ref=- cm=-
-VSTACK	_xlfn.VSTACK(1)	t=array ref=A500 cm=1
+VSTACK	_xlfn.VSTACK(1)	t=array ref=A501 cm=1
 WEEKDAY	WEEKDAY(1)	t=- ref=- cm=-
 WEEKNUM	WEEKNUM(1)	t=- ref=- cm=-
 WEIBULL	WEIBULL(1,1,1,1)	t=- ref=- cm=-
 WEIBULL.DIST	_xlfn.WEIBULL.DIST(1,1,1,1)	t=- ref=- cm=-
 WORKDAY	WORKDAY(1,1)	t=- ref=- cm=-
 WORKDAY.INTL	WORKDAY.INTL(1,1)	t=- ref=- cm=-
-WRAPCOLS	_xlfn.WRAPCOLS(1,1)	t=array ref=A507 cm=1
-WRAPROWS	_xlfn.WRAPROWS(1,1)	t=array ref=A508 cm=1
+WRAPCOLS	_xlfn.WRAPCOLS(1,1)	t=array ref=A508 cm=1
+WRAPROWS	_xlfn.WRAPROWS(1,1)	t=array ref=A509 cm=1
 XIRR	XIRR(1,1)	t=- ref=- cm=-
 XLOOKUP	_xlfn.XLOOKUP(1,1,1)	t=- ref=- cm=-
 XMATCH	_xlfn.XMATCH(1,1)	t=- ref=- cm=-
@@ -520,83 +521,101 @@ ZTEST	ZTEST(1,1)	t=- ref=- cm=-
 typed	=@A1:A3	A1:A3	t=- ref=- cm=-
 typed	=@A1	_xlfn.SINGLE(A1)	t=- ref=- cm=-
 typed	=SUM(@A1:A3)	SUM(_xlfn.SINGLE(A1:A3))	t=- ref=- cm=-
-typed	=A1:A3	A1:A3	t=array ref=A525 cm=1
+typed	=A1:A3	A1:A3	t=array ref=A526 cm=1
 typed	=SUM(A1:A3)	SUM(A1:A3)	t=- ref=- cm=-
-typed	=SUM(A1:A3*2)	SUM(A1:A3*2)	t=array ref=A527 cm=1
-typed	=A1:A3*2	A1:A3*2	t=array ref=A528 cm=1
-typed	=SEQUENCE(3)	_xlfn.SEQUENCE(3)	t=array ref=A529 cm=1
+typed	=SUM(A1:A3*2)	SUM(A1:A3*2)	t=array ref=A528 cm=1
+typed	=A1:A3*2	A1:A3*2	t=array ref=A529 cm=1
+typed	=SEQUENCE(3)	_xlfn.SEQUENCE(3)	t=array ref=A530 cm=1
 typed	=@SEQUENCE(3)	_xlfn.SEQUENCE(3)	t=- ref=- cm=-
-typed	=A1#	_xlfn.ANCHORARRAY(A1)	t=array ref=A531 cm=1
+typed	=A1#	_xlfn.ANCHORARRAY(A1)	t=array ref=A532 cm=1
 typed	=SUM(A1#)	SUM(_xlfn.ANCHORARRAY(A1))	t=- ref=- cm=-
 typed	=@A1#	_xlfn.ANCHORARRAY(A1)	t=- ref=- cm=-
-typed	={1,2,3}	{1,2,3}	t=array ref=A534:C534 cm=1
+typed	={1,2,3}	{1,2,3}	t=array ref=A535:C535 cm=1
 typed	=@{1,2,3}	{1,2,3}	t=- ref=- cm=-
 typed	=INDEX(A1:A3,2)	INDEX(A1:A3,2)	t=- ref=- cm=-
 typed	=@INDEX(A1:A3,2)	_xlfn.SINGLE(INDEX(A1:A3,2))	t=- ref=- cm=-
-typed	=ABS(A1:A3)	ABS(A1:A3)	t=array ref=A538 cm=1
+typed	=ABS(A1:A3)	ABS(A1:A3)	t=array ref=A539 cm=1
 typed	=ABS(@A1:A3)	ABS(A1:A3)	t=- ref=- cm=-
-typed	=GROUPBY(A1:A2,B1:B2,SUM)	_xlfn.GROUPBY(A1:A2,B1:B2,_xleta.SUM)	t=array ref=A540 cm=1
-typed	=MAP(A1:A2,ABS)	_xlfn.MAP(A1:A2,_xleta.ABS)	t=array ref=A541 cm=1
-typed	=BYROW(A1:B2,SUM)	_xlfn.BYROW(A1:B2,_xleta.SUM)	t=array ref=A542 cm=1
-typed	=LAMBDA(x,x+1)(2)	_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1)(2)	t=array ref=A543 cm=1
-typed	=LET(f,LAMBDA(x,x+1),f(2))	_xlfn.LET(_xlpm.f,_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1),_xlpm.f(2))	t=array ref=A544 cm=1
+typed	=GROUPBY(A1:A2,B1:B2,SUM)	_xlfn.GROUPBY(A1:A2,B1:B2,_xleta.SUM)	t=array ref=A541 cm=1
+typed	=MAP(A1:A2,ABS)	_xlfn.MAP(A1:A2,_xleta.ABS)	t=array ref=A542 cm=1
+typed	=BYROW(A1:B2,SUM)	_xlfn.BYROW(A1:B2,_xleta.SUM)	t=array ref=A543 cm=1
+typed	=LAMBDA(x,x+1)(2)	_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1)(2)	t=array ref=A544 cm=1
+typed	=LET(f,LAMBDA(x,x+1),f(2))	_xlfn.LET(_xlpm.f,_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1),_xlpm.f(2))	t=array ref=A545 cm=1
 typed	=ROW()	ROW()	t=- ref=- cm=-
-typed	=ROW(A1:A3)	ROW(A1:A3)	t=array ref=A546 cm=1
+typed	=ROW(A1:A3)	ROW(A1:A3)	t=array ref=A547 cm=1
 typed	=@ROW(A1:A3)	ROW(A1:A3)	t=- ref=- cm=-
-typed	=IF(A1:A3>1,1,0)	IF(A1:A3>1,1,0)	t=array ref=A548 cm=1
-typed	=SUMPRODUCT(A1:A3*2)	SUMPRODUCT(A1:A3*2)	t=array ref=A549 cm=1
-typed	=VLOOKUP(A1:A3,A1:B3,2,FALSE)	VLOOKUP(A1:A3,A1:B3,2,FALSE)	t=array ref=A550 cm=1
-typed	=INDIRECT("A1")	INDIRECT("A1")	t=array ref=A551 cm=1
-typed	=OFFSET(A1,0,0,3)	OFFSET(A1,0,0,3)	t=array ref=A552 cm=1
+typed	=IF(A1:A3>1,1,0)	IF(A1:A3>1,1,0)	t=array ref=A549 cm=1
+typed	=SUMPRODUCT(A1:A3*2)	SUMPRODUCT(A1:A3*2)	t=array ref=A550 cm=1
+typed	=VLOOKUP(A1:A3,A1:B3,2,FALSE)	VLOOKUP(A1:A3,A1:B3,2,FALSE)	t=array ref=A551 cm=1
+typed	=INDIRECT("A1")	INDIRECT("A1")	t=array ref=A552 cm=1
+typed	=OFFSET(A1,0,0,3)	OFFSET(A1,0,0,3)	t=array ref=A553 cm=1
 typed	=@OFFSET(A1,0,0,3)	OFFSET(A1,0,0,3)	t=- ref=- cm=-
 typed	=TODAY()	TODAY()	t=- ref=- cm=-
 typed	=RAND()	RAND()	t=- ref=- cm=-
 typed	=SUMPRODUCT(A1:A3)	SUMPRODUCT(A1:A3)	t=- ref=- cm=-
 typed	=SUMPRODUCT(A1:A3,B1:B3)	SUMPRODUCT(A1:A3,B1:B3)	t=- ref=- cm=-
-typed	=SUMPRODUCT(A1:A3*B1:B3)	SUMPRODUCT(A1:A3*B1:B3)	t=array ref=A558 cm=1
-typed	=SUMPRODUCT((A1:A3>1)*1)	SUMPRODUCT((A1:A3>1)*1)	t=array ref=A559 cm=1
-typed	=SUMPRODUCT(ABS(A1:A3))	SUMPRODUCT(ABS(A1:A3))	t=array ref=A560 cm=1
-typed	=SUM({1,2}*2)	SUM({1,2}*2)	t=array ref=A561 cm=1
-typed	=SUMPRODUCT({1,2}*2)	SUMPRODUCT({1,2}*2)	t=array ref=A562 cm=1
+typed	=SUMPRODUCT(A1:A3*B1:B3)	SUMPRODUCT(A1:A3*B1:B3)	t=array ref=A559 cm=1
+typed	=SUMPRODUCT((A1:A3>1)*1)	SUMPRODUCT((A1:A3>1)*1)	t=array ref=A560 cm=1
+typed	=SUMPRODUCT(ABS(A1:A3))	SUMPRODUCT(ABS(A1:A3))	t=array ref=A561 cm=1
+typed	=SUM({1,2}*2)	SUM({1,2}*2)	t=array ref=A562 cm=1
+typed	=SUMPRODUCT({1,2}*2)	SUMPRODUCT({1,2}*2)	t=array ref=A563 cm=1
 typed	=SUM({1,2})	SUM({1,2})	t=- ref=- cm=-
-typed	={1,2}*2	{1,2}*2	t=array ref=A564:B564 cm=1
-typed	=INDEX(A1:A3*2,1)	INDEX(A1:A3*2,1)	t=array ref=A565 cm=1
-typed	=MAX(A1:A3*2)	MAX(A1:A3*2)	t=array ref=A566 cm=1
-typed	=MATCH(1,A1:A3*1,0)	MATCH(1,A1:A3*1,0)	t=array ref=A567 cm=1
-typed	=LOOKUP(1,A1:A3*1)	LOOKUP(1,A1:A3*1)	t=array ref=A568 cm=1
+typed	={1,2}*2	{1,2}*2	t=array ref=A565:B565 cm=1
+typed	=INDEX(A1:A3*2,1)	INDEX(A1:A3*2,1)	t=array ref=A566 cm=1
+typed	=MAX(A1:A3*2)	MAX(A1:A3*2)	t=array ref=A567 cm=1
+typed	=MATCH(1,A1:A3*1,0)	MATCH(1,A1:A3*1,0)	t=array ref=A568 cm=1
+typed	=LOOKUP(1,A1:A3*1)	LOOKUP(1,A1:A3*1)	t=array ref=A569 cm=1
 typed	=COUNTIF(A1:A3,">1")	COUNTIF(A1:A3,">1")	t=- ref=- cm=-
-typed	=AND(A1:A3>1)	AND(A1:A3>1)	t=array ref=A570 cm=1
+typed	=AND(A1:A3>1)	AND(A1:A3>1)	t=array ref=A571 cm=1
 typed	=TEXTJOIN(",",1,A1:A3)	_xlfn.TEXTJOIN(",",1,A1:A3)	t=- ref=- cm=-
 typed	=CONCAT(A1:A3)	_xlfn.CONCAT(A1:A3)	t=- ref=- cm=-
-typed	=MMULT(A1:B2,A1:B2)	MMULT(A1:B2,A1:B2)	t=array ref=A573 cm=1
-typed	=TRANSPOSE(A1:A3)	TRANSPOSE(A1:A3)	t=array ref=A574:C574 cm=1
+typed	=MMULT(A1:B2,A1:B2)	MMULT(A1:B2,A1:B2)	t=array ref=A574 cm=1
+typed	=TRANSPOSE(A1:A3)	TRANSPOSE(A1:A3)	t=array ref=A575:C575 cm=1
 typed	=SUM(INDEX(A1:A3,0))	SUM(INDEX(A1:A3,0))	t=- ref=- cm=-
 typed	=N(A1:A3)	N(A1:A3)	t=- ref=- cm=-
 typed	=ROWS(A1:A3)	ROWS(A1:A3)	t=- ref=- cm=-
-typed	=SUM(ROW(A1:A3))	SUM(ROW(A1:A3))	t=array ref=A578 cm=1
-typed	=SUM(LEN(A1:A3))	SUM(LEN(A1:A3))	t=array ref=A579 cm=1
-typed	=SUMPRODUCT(LEN(A1:A3))	SUMPRODUCT(LEN(A1:A3))	t=array ref=A580 cm=1
-typed	=AVERAGE(IF(A1:A3>1,A1:A3))	AVERAGE(IF(A1:A3>1,A1:A3))	t=array ref=A581 cm=1
-typed	=FREQUENCY(A1:A3,B1:B3)	FREQUENCY(A1:A3,B1:B3)	t=array ref=A582 cm=1
-typed	=INDEX(LINEST(A1:A3),1)	INDEX(LINEST(A1:A3),1)	t=array ref=A583 cm=1
-typed	=1+{1,2}	1+{1,2}	t=array ref=A584:B584 cm=1
-typed	=SUM(1+{1,2})	SUM(1+{1,2})	t=array ref=A585 cm=1
-typed	=SUMPRODUCT(1+{1,2})	SUMPRODUCT(1+{1,2})	t=array ref=A586 cm=1
-typed	=MAX(INDEX(A1:A3*2,0))	MAX(INDEX(A1:A3*2,0))	t=array ref=A587 cm=1
-typed	=SUMPRODUCT(--(A1:A3>1))	SUMPRODUCT(--(A1:A3>1))	t=array ref=A588 cm=1
-typed	=COUNT(A1:A3*1)	COUNT(A1:A3*1)	t=array ref=A589 cm=1
+typed	=SUM(ROW(A1:A3))	SUM(ROW(A1:A3))	t=array ref=A579 cm=1
+typed	=SUM(LEN(A1:A3))	SUM(LEN(A1:A3))	t=array ref=A580 cm=1
+typed	=SUMPRODUCT(LEN(A1:A3))	SUMPRODUCT(LEN(A1:A3))	t=array ref=A581 cm=1
+typed	=AVERAGE(IF(A1:A3>1,A1:A3))	AVERAGE(IF(A1:A3>1,A1:A3))	t=array ref=A582 cm=1
+typed	=FREQUENCY(A1:A3,B1:B3)	FREQUENCY(A1:A3,B1:B3)	t=array ref=A583 cm=1
+typed	=INDEX(LINEST(A1:A3),1)	INDEX(LINEST(A1:A3),1)	t=array ref=A584 cm=1
+typed	=1+{1,2}	1+{1,2}	t=array ref=A585:B585 cm=1
+typed	=SUM(1+{1,2})	SUM(1+{1,2})	t=array ref=A586 cm=1
+typed	=SUMPRODUCT(1+{1,2})	SUMPRODUCT(1+{1,2})	t=array ref=A587 cm=1
+typed	=MAX(INDEX(A1:A3*2,0))	MAX(INDEX(A1:A3*2,0))	t=array ref=A588 cm=1
+typed	=SUMPRODUCT(--(A1:A3>1))	SUMPRODUCT(--(A1:A3>1))	t=array ref=A589 cm=1
+typed	=COUNT(A1:A3*1)	COUNT(A1:A3*1)	t=array ref=A590 cm=1
 typed	=SUM(A1:A3,B1:B3)	SUM(A1:A3,B1:B3)	t=- ref=- cm=-
-typed	=MIN(IF(A1:A3,1))	MIN(IF(A1:A3,1))	t=array ref=A591 cm=1
+typed	=MIN(IF(A1:A3,1))	MIN(IF(A1:A3,1))	t=array ref=A592 cm=1
 typed	=SUMIFS(A1:A3,B1:B3,">1")	SUMIFS(A1:A3,B1:B3,">1")	t=- ref=- cm=-
-typed	=SUMPRODUCT(SUMIF(A1:A3,B1:B3))	SUMPRODUCT(SUMIF(A1:A3,B1:B3))	t=array ref=A593 cm=1
+typed	=SUMPRODUCT(SUMIF(A1:A3,B1:B3))	SUMPRODUCT(SUMIF(A1:A3,B1:B3))	t=array ref=A594 cm=1
 typed	=XLOOKUP(1,A1:A3,B1:B3)	_xlfn.XLOOKUP(1,A1:A3,B1:B3)	t=- ref=- cm=-
-typed	=XLOOKUP(A1:A2,A1:A3,B1:B3)	_xlfn.XLOOKUP(A1:A2,A1:A3,B1:B3)	t=array ref=A595 cm=1
-typed	=INDEX(A1:B3,1,0)	INDEX(A1:B3,1,0)	t=array ref=A596:B596 cm=1
-typed	=INDEX(A1:B3,0,1)	INDEX(A1:B3,0,1)	t=array ref=A597 cm=1
+typed	=XLOOKUP(A1:A2,A1:A3,B1:B3)	_xlfn.XLOOKUP(A1:A2,A1:A3,B1:B3)	t=array ref=A596 cm=1
+typed	=INDEX(A1:B3,1,0)	INDEX(A1:B3,1,0)	t=array ref=A597:B597 cm=1
+typed	=INDEX(A1:B3,0,1)	INDEX(A1:B3,0,1)	t=array ref=A598 cm=1
 typed	=SUM(INDEX(A1:B3,0,1))	SUM(INDEX(A1:B3,0,1))	t=- ref=- cm=-
-typed	=AGGREGATE(14,6,A1:A3/(B1:B3>1),1)	_xlfn.AGGREGATE(14,6,A1:A3/(B1:B3>1),1)	t=array ref=A599 cm=1
-typed	=SUMPRODUCT(MAX(A1:A3*2))	SUMPRODUCT(MAX(A1:A3*2))	t=array ref=A600 cm=1
-typed	=PRODUCT(A1:A3*2)	PRODUCT(A1:A3*2)	t=array ref=A601 cm=1
+typed	=AGGREGATE(14,6,A1:A3/(B1:B3>1),1)	_xlfn.AGGREGATE(14,6,A1:A3/(B1:B3>1),1)	t=array ref=A600 cm=1
+typed	=SUMPRODUCT(MAX(A1:A3*2))	SUMPRODUCT(MAX(A1:A3*2))	t=array ref=A601 cm=1
+typed	=PRODUCT(A1:A3*2)	PRODUCT(A1:A3*2)	t=array ref=A602 cm=1
 typed	=IFERROR(A1/B1,0)	IFERROR(A1/B1,0)	t=- ref=- cm=-
-typed	=IFERROR(A1:A3,0)	IFERROR(A1:A3,0)	t=array ref=A603 cm=1
-typed	=SUM(IFERROR(A1:A3,0))	SUM(IFERROR(A1:A3,0))	t=array ref=A604 cm=1
+typed	=IFERROR(A1:A3,0)	IFERROR(A1:A3,0)	t=array ref=A604 cm=1
+typed	=SUM(IFERROR(A1:A3,0))	SUM(IFERROR(A1:A3,0))	t=array ref=A605 cm=1
+typed	=LET(x1,1,x1+1)	_xlfn.LET(_xlpm.x1,1,_xlpm.x1+1)	t=- ref=- cm=-
+typed	=LET(x1,1,x2,2,x1+x2)	_xlfn.LET(_xlpm.x1,1,_xlpm.x2,2,_xlpm.x1+_xlpm.x2)	t=- ref=- cm=-
+typed	=LET(X1,1,x1+1)	_xlfn.LET(_xlpm.X1,1,_xlpm.X1+1)	t=- ref=- cm=-
+typed	=LET(x1,A1,x2,A2,x2-x1)	_xlfn.LET(_xlpm.x1,_xlnm.A1,_xlpm.x2,_xlnm.A2,_xlpm.x2-_xlpm.x1)	t=array ref=A609 cm=1
+typed	=LET(x1,A1:A3,SUM(x1))	_xlfn.LET(_xlpm.x1,_xlnm.A1:_xlnm.A3,SUM(_xlpm.x1))	t=- ref=- cm=-
+typed	=LET(a1,2,SUM(a1,b2))	_xlfn.LET(_xlpm.a1,2,SUM(_xlpm.a1,_xlnm.b2))	t=- ref=- cm=-
+typed	=LET(a1,2,SUM(a1,b2:b3))	_xlfn.LET(_xlpm.a1,2,SUM(_xlpm.a1,_xlnm.b2:_xlnm.b3))	t=- ref=- cm=-
+typed	=LET(x1,1,x1)+x1	_xlfn.LET(_xlpm.x1,1,_xlpm.x1)+_xlnm.x1	t=array ref=A613 cm=1
+typed	=B9+LET(x1,1,x1)	_xlnm.B9+_xlfn.LET(_xlpm.x1,1,_xlpm.x1)	t=array ref=A614 cm=1
+typed	=LET(x1,1,LET(y1,2,x1+y1+z1))	_xlfn.LET(_xlpm.x1,1,_xlfn.LET(_xlpm.y1,2,_xlpm.x1+_xlpm.y1+_xlnm.z1))	t=array ref=A615 cm=1
+typed	=LET(x,1,x+y2)	_xlfn.LET(_xlpm.x,1,_xlpm.x+Y2)	t=- ref=- cm=-
+typed	=LAMBDA(x1,x1+1)(2)	_xlfn.LAMBDA(_xlpm.x1,_xlpm.x1+1)(2)	t=array ref=A617 cm=1
+typed	=LAMBDA(x1,[y1],x1)(2)	_xlfn.LAMBDA(_xlpm.x1,_xlop.y1,_xlpm.x1)(2)	t=array ref=A618 cm=1
+typed	=LAMBDA(x1,y1,x1*y1)(A1,A2)	_xlfn.LAMBDA(_xlpm.x1,_xlpm.y1,_xlpm.x1*_xlpm.y1)(_xlnm.A1,_xlnm.A2)	t=array ref=A619 cm=1
+typed	=LAMBDA([x1],1)(2)	_xlfn.LAMBDA(_xlop.x1,1)(2)	t=array ref=A620 cm=1
+typed	=LET(f1,LAMBDA(x1,x1+1),f1(2))	_xlfn.LET(_xlpm.f1,_xlfn.LAMBDA(_xlpm.x1,_xlpm.x1+1),_xlpm.f1(2))	t=array ref=A621 cm=1
+typed	=LET(z,1,z+1)	_xlfn.LET(_xlpm.z,1,_xlpm.z+1)	t=- ref=- cm=-
+typed	=LET(r,1,c,2,r+c)	_xlfn.LET(_xlpm.r,1,_xlpm.c,2,_xlpm.r+_xlpm.c)	t=- ref=- cm=-

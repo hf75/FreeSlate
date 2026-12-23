@@ -1,0 +1,28 @@
+# the flag of the genitive and other bits of a tag, tags by name
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-FC19]T MMMM","[$-FC19]MMMM","[$-F419]T MMMM","[$-F419]MMMM","[$-FC22]T MMMM","[$-FC22]MMMM","[$-F422]T MMMM"})
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-FC15]T MMMM","[$-FC05]T MMMM","[$-FC23]T MMMM","[$-FC27]T MMMM","[$-FC1B]T MMMM","[$-F415]T MMMM","[$-F405]T MMMM"})
+? =TEXT(DATE(2026,SEQUENCE(12),15),{"[$-419]MMMM JJJJ","[$-419]T. MMMM JJJJ","[$-419]TT.MMMM","[$-419]MMMM T","[$-415]MMMM T","[$-415]TTTT, T MMMM","[$-415]MMMM TTTT","[$-419]T \x MMMM"})
+? =TEXT(DATE(2026,3,15),{"[$-fr-FR]MMMM","[$-fr-CA]MMM","[$-fr]MMMM","[$-ru-RU]T MMMM","[$-xx-YY]MMMM","[$-1000]MMMM","[$-7F]MMMM","[$-800]MMMM","[$-400]MMMM"})
+? =TEXT(DATE(2026,3,15),{"[$-10C]MMMM","[$-C]MMMM","[$-19]MMMM","[$-FFFF]MMMM","[$-1010409]MMMM","[$-107041E]T MMMM JJJJ","[$-2010000]T MMMM JJJJ","[$-D000409]T MMMM JJJJ"})
+? =TEXT(DATE(2026,3,15),{"[$-41E]T/M/JJJJ","[$-41E]T/M/bbbb","[$-401]T/M/JJJJ","[$-1970000]T/M/JJJJ","[$-411]JJJJ","[$-411]ggge","[$-411]TTTT","[$-411]aaaa","[$-411]aaa","[$-411]MMM","[$-804]TTTT","[$-804]aaaa","[$-804]MMMM","[$-412]MMMM"})
+? =TEXT(DATE(2026,3,15),{"[$-40C]MMMMM","[$-419]MMMMM","[$-411]MMMMM","[$-40D]MMMMM","[$-401]MMMMM","[$-41E]MMMMM"})
+? =TEXT(0.75,{"hh:mm AM/PM","[$-411]hh:mm AM/PM","[$-411]hh:mm A/P","[$-40E]hh:mm AM/PM","[$-408]hh:mm AM/PM","[$-412]AM/PM h:mm","上午/下午hh:mm","[$-404]上午/下午hh:mm","[$-804]上午/下午h:mm","午前/午後h:mm","[$-411]午前/午後h:mm","[$-412]오전/오후 h:mm"})
+? =INFO("release")
+A1 = 46096.75
+A2 = 46096.75
+A3 = 46096.75
+A4 = 46096.75
+A5 = 46096.75
+A6 = 46096.75
+A1 tryformat 上午/下午h"時"mm"分"
+A2 tryformat [$-404]上午/下午h"時"mm"分"
+A3 tryformat yyyy"年"m"月"d"日"
+A4 tryformat [$-FC19]d mmmm yyyy
+A5 tryformat [$-419]d mmmm yyyy;@
+A6 tryformat [$-411]ggge"年"m"月"d"日"
+? =A1
+? =A2
+? =A3
+? =A4
+? =A5
+? =A6
