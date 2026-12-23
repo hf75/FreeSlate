@@ -128,6 +128,9 @@ sealed partial class StyleTable
     /// <summary>The number of the XF record of a cell format by its place among the workbook's cell formats.</summary>
     public int Cell(int style) => (uint)style < (uint)cells.Length ? cells[style] : Default;
 
+    /// <summary>The place of a named style among the file's; -1 for one it does not have.</summary>
+    public int StyleIndex(string name) => named.FindIndex(n => string.Equals(n.Style.Name, name, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>The index, in the palette, of the color nearest to one of red, green and blue.</summary>
     public int Nearest(uint rgb) => nearest[rgb];
 

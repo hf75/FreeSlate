@@ -376,6 +376,16 @@ sealed class LinkTable
         return Short(encoded);
     }
 
+    /// <summary>The path of another workbook with a sheet of it, as ranges and names say where they are from: the file's name in brackets, the sheet's behind it.</summary>
+    public static string Encoded(string target, string? sheet)
+    {
+        if (sheet is not { Length: > 0 })
+            return Encoded(target);
+        var path = Plain(target);
+        var file = path.LastIndexOfAny(['\\', '/']) + 1;
+        return Encoded(path[..file] + "[" + path[file..] + "]" + sheet);
+    }
+
     // ------------------------------------------------------------------------------------------------------------
     // The records
 

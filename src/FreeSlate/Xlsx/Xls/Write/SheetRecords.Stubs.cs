@@ -11,7 +11,5 @@ sealed partial class BookWriter
         bool FormulaCell(int row, in Cell cell) => false;
 
         void Pivots() { }
-        void Consolidation() { }
-        void Tables() { }
     }
 }

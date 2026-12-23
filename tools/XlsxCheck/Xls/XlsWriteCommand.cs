@@ -292,6 +292,7 @@ sealed class XlsWriteCommand : ICheckCommand
                                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
                                 try { book.CheckCompatibility = false; } catch (COMException) { }
                                 ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(to)), ("FileFormat", to.EndsWith(".xls", StringComparison.Ordinal) ? XlsTruth.Excel8 : XlsTruth.OpenXmlWorkbook), .. password == null ? [] : new (string, object)[] { ("Password", password) }]);
+                                session.WaitReady();
                                 return said;
                             }
                             finally
@@ -307,8 +308,20 @@ sealed class XlsWriteCommand : ICheckCommand
                         Console.WriteLine($"  {Path.GetFileName(from)}: failed: {(e.InnerException ?? e).Message}");
                         if (excel is { Broken: true })
                             excel = null;
-                        else
-                            excel?.CloseAll();
+                        else if (excel != null)
+                        {
+                            // One that takes no calls any more (busy with pivot tables it refreshes) gives way to a new one.
+                            try
+                            {
+                                excel.WaitReady();
+                                excel.CloseAll();
+                            }
+                            catch (Exception still) when (ExcelSession.IsBusy(still))
+                            {
+                                excel.Dispose();
+                                excel = null;
+                            }
+                        }
                     }
                 }
             }

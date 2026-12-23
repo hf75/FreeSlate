@@ -88,7 +88,7 @@ sealed partial class BookWriter
                 {
                     Output.Record(Rt.AutoFilterInfo, range.LastColumn - range.Column + 1);
                     foreach (var one in Children(filter, "filterColumn"))
-                        FilterRecords(one, range, null, number);
+                        FilterRecords(one, range, number);
                 }
                 Output.Record(Rt.UserSViewEnd, 1);
             }

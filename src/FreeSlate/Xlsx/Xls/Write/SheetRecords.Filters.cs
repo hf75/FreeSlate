@@ -49,7 +49,7 @@ sealed partial class BookWriter
                 Output.Record(Rt.FilterMode);
             Output.Record(Rt.AutoFilterInfo, range.LastColumn - range.Column + 1);
             foreach (var column in Children(filter, "filterColumn"))
-                FilterRecords(column, range, null, default);
+                FilterRecords(column, range, default);
             if (Child(filter, "sortState") is { } order)
                 SortRecords(order, SortOfFilter, 0);
         }
@@ -145,21 +145,28 @@ sealed partial class BookWriter
         /// <summary>The number of a set of icons; -1 for none and for the sets that came with Excel 2010, which the format does not know.</summary>
         static int IconSet(string? name) => name == null ? 3 : Array.IndexOf(IconSets, name);
 
-        /// <summary>
-        /// What one column of a filter lets through: two conditions at most in the record of Excel 97, everything else in
-        /// one of later versions, before which an empty one of the old kind stands.
-        /// </summary>
-        /// <param name="column">The filterColumn element.</param>
-        /// <param name="range">The range of the filter.</param>
-        /// <param name="table">The number of the table the filter belongs to; null for the sheet's.</param>
-        /// <param name="view">The number of the custom view that keeps the filter; none for the sheet as it is.</param>
-        void FilterRecords(XElement column, in RangeRef range, int? table, Guid view)
+        /// <summary>What a column of a filter lets through, as the records say it.</summary>
+        /// <param name="Kind">The element that says it.</param>
+        /// <param name="Conditions">What the cells are compared with.</param>
+        /// <param name="Dates">The years, months … of a list.</param>
+        /// <param name="Join">1 where one of two conditions is enough.</param>
+        /// <param name="By">0 for values, 1 and 2 for the color of the cell and its text, 3 for an icon.</param>
+        /// <param name="Custom">The number of a kind that depends on the day or the average.</param>
+        /// <param name="First">Whether it is the first or last of the values.</param>
+        readonly record struct ColumnFilter(XElement Kind, List<Condition> Conditions, List<XElement> Dates, int Join, int By, int Custom, bool First)
         {
-            if (Whole(column, "colId") is not { } entry || entry > range.LastColumn - range.Column || column.Elements().FirstOrDefault(e => e.Name.LocalName != "extLst") is not { } kind)
-                return;
+            /// <summary>Whether the record of Excel 97 says it all: two conditions at most, or the first or last values.</summary>
+            public bool Plain => First || Custom == 0 && By == 0 && Dates.Count == 0 && Conditions.Count <= 2;
+        }
+
+        /// <summary>Reads what a column of a filter lets through; null for everything.</summary>
+        static ColumnFilter? Read(XElement? column)
+        {
+            if (column?.Elements().FirstOrDefault(e => e.Name.LocalName != "extLst") is not { } kind)
+                return null;
             var conditions = new List<Condition>();
             var dates = new List<XElement>();
-            var (join, filter, custom) = (1, 0, 0);
+            var (join, by, custom, first) = (1, 0, 0, false);
             switch (kind.Name.LocalName)
             {
                 case "filters":
@@ -174,55 +181,73 @@ sealed partial class BookWriter
                     join = Flag(kind, "and") ? 0 : 1;
                     break;
                 case "top10":
-                    var (count, top) = (Whole(kind, "val", 1, 500) ?? 10, Flag(kind, "top", true));
-                    if (table == null)
-                    {
-                        Output.Begin(Rt.AutoFilter).U16(entry).U16(0x10 | (top ? 0x20 : 0) | (Flag(kind, "percent") ? 0x40 : 0) | count << 7);
-                        if (Number(kind, "filterVal") is { } last)
-                            Output.U8(4).U8(top ? 6 : 3).F64(last);
-                        else
-                            Output.Zeros(10);
-                        Output.Zeros(10).End();
-                    }
-                    return;
+                    (join, first) = (0, true);
+                    if (Number(kind, "filterVal") is { } last)
+                        conditions.Add(new Condition(4, Flag(kind, "top", true) ? 6 : 3, last));
+                    break;
                 case "dynamicFilter":
                     (join, custom) = (0, Dynamic(Text(kind, "type")));
                     if (custom == 0)
-                        return;
+                        return null;
                     if (Number(kind, "val") is { } value)
                         conditions.Add(new Condition(4, custom == 1 ? 4 : custom == 2 ? 1 : 6, value));
                     if (custom > 2 && Number(kind, "maxVal") is { } end)
                         conditions.Add(new Condition(4, 1, end));
                     break;
                 case "colorFilter":
-                    (join, filter) = (0, Flag(kind, "cellColor", true) ? 1 : 2);
+                    (join, by) = (0, Flag(kind, "cellColor", true) ? 1 : 2);
                     break;
                 case "iconFilter":
-                    (join, filter) = (0, 3);
+                    (join, by) = (0, 3);
                     break;
                 default:
-                    return;
+                    return null;
             }
-            var plain = custom == 0 && filter == 0 && dates.Count == 0 && conditions.Count <= 2;
-            if (plain && conditions.Count == 0)
+            var filter = new ColumnFilter(kind, conditions, dates, join, by, custom, first);
+            return filter.Plain && !first && conditions.Count == 0 ? null : filter;
+        }
+
+        /// <summary>A filter as the record of Excel 97 has it ([MS-XLS] 2.4.31 AutoFilter): empty where only a later version's record can say it.</summary>
+        static void OldFilter(BiffWriter output, int entry, in ColumnFilter filter)
+        {
+            output.U16(entry);
+            var (first, second) = filter.Plain ? (filter.Conditions.ElementAtOrDefault(0), filter.Conditions.ElementAtOrDefault(1)) : default;
+            if (filter.First)
+                output.U16(0x10 | (Flag(filter.Kind, "top", true) ? 0x20 : 0) | (Flag(filter.Kind, "percent") ? 0x40 : 0) | (Whole(filter.Kind, "val", 1, 500) ?? 10) << 7);
+            else
+                output.U16(filter.Join | (first.Simple ? 4 : 0) | (second.Simple ? 8 : 0));
+            first.Write(output, false);
+            second.Write(output, false);
+            first.WriteText(output);
+            second.WriteText(output);
+        }
+
+        /// <summary>
+        /// The filter of a column of the sheet's: two conditions at most in the record of Excel 97, everything else in one of
+        /// later versions, before which an empty one of the old kind stands.
+        /// </summary>
+        /// <param name="column">The filterColumn element.</param>
+        /// <param name="range">The range of the filter.</param>
+        /// <param name="view">The number of the custom view that keeps the filter; none for the sheet as it is.</param>
+        void FilterRecords(XElement column, in RangeRef range, Guid view)
+        {
+            if (Whole(column, "colId") is not { } entry || entry > range.LastColumn - range.Column || Read(column) is not { } filter)
                 return;
-            if (table == null)
-            {
-                Output.Begin(Rt.AutoFilter).U16(entry);
-                var (first, second) = plain ? (conditions[0], conditions.Count > 1 ? conditions[1] : default) : default;
-                Output.U16(join | (first.Simple ? 4 : 0) | (second.Simple ? 8 : 0));
-                first.Write(Output, false);
-                second.Write(Output, false);
-                first.WriteText(Output);
-                second.WriteText(Output);
-                Output.End();
-                if (plain)
-                    return;
-            }
-            Output.BeginFuture(Rt.AutoFilter12, range).U16(entry).I32(Flag(column, "hiddenButton") || !Flag(column, "showButton", true) ? 1 : 0).I32(filter).I32(custom);
-            Output.I32(filter == 0 ? conditions.Count : 0).I32(filter == 0 ? dates.Count : 0).U16(table == null ? 8 : 0).U32(0).U32(table is { } id ? (uint)id : 0xFFFFFFFF);
+            Output.Begin(Rt.AutoFilter);
+            OldFilter(Output, entry, filter);
+            Output.End();
+            if (!filter.Plain)
+                LaterFilter(column, entry, filter, range, null, view);
+        }
+
+        /// <summary>What only later versions know of a filter ([MS-XLS] 2.4.32 AutoFilter12): lists, dates, colors, icons, kinds that depend on the day.</summary>
+        void LaterFilter(XElement column, int entry, in ColumnFilter filter, in RangeRef range, int? table, Guid view)
+        {
+            var (kind, conditions, dates, _, by, custom, _) = filter;
+            Output.BeginFuture(Rt.AutoFilter12, range).U16(entry).I32(Flag(column, "hiddenButton") || !Flag(column, "showButton", true) ? 1 : 0).I32(by).I32(custom);
+            Output.I32(by == 0 ? conditions.Count : 0).I32(by == 0 ? dates.Count : 0).U16(table == null ? 8 : 0).U32(0).U32(table is { } id ? (uint)id : 0xFFFFFFFF);
             Guid16(Output, view);
-            switch (filter)
+            switch (by)
             {
                 case 1 or 2:
                     new DifferentialFormat(Differential(Whole(kind, "dxfId")), owner.styles).Write(Output, counted: false);
@@ -233,7 +258,7 @@ sealed partial class BookWriter
                     break;
             }
             Output.End();
-            if (filter != 0)
+            if (by != 0)
                 return;
             foreach (var condition in conditions)
             {

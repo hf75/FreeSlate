@@ -12,7 +12,7 @@ namespace FreeSlate.Xlsx.Xls;
 /// BOUNDSHEET8 records stay plain while the key stream runs on over them. Without a password Excel's default one is
 /// tried, with which Excel encrypts workbooks whose structure a password protects. XOR obfuscation is not taken.
 /// </summary>
-static class XlsCrypto
+static partial class XlsCrypto
 {
     const string DefaultPassword = "VelvetSweatshop";
 
@@ -103,26 +103,11 @@ static class XlsCrypto
     {
         if (body.Length < 6 + 48)
             throw new InvalidDataException("The workbook's FILEPASS record is cut short.");
-        var salt = body.AsSpan(6, 16);
-        var first = Md5(Encoding.Unicode.GetBytes(password));
-        var buffer = new byte[21 * 16];
-        for (var i = 0; i < 16; i++)
-        {
-            first.AsSpan(0, 5).CopyTo(buffer.AsSpan(i * 21));
-            salt.CopyTo(buffer.AsSpan(i * 21 + 5));
-        }
-        var spun = Md5(buffer)[..5];
-        byte[] Key(int block)
-        {
-            var input = new byte[9];
-            spun.CopyTo(input, 0);
-            BinaryPrimitives.WriteInt32LittleEndian(input.AsSpan(5), block);
-            return Md5(input);
-        }
-        var cipher = new Rc4(Key(0));
+        var key = Rc4Key(body.AsSpan(6, 16), password);
+        var cipher = new Rc4(key(0));
         var verifier = cipher.Transform(body.AsSpan(22, 16));
         var hash = cipher.Transform(body.AsSpan(38, 16));
-        return Md5(verifier).AsSpan().SequenceEqual(hash) ? Key : null;
+        return Md5(verifier).AsSpan().SequenceEqual(hash) ? key : null;
     }
 
     /// <summary>
@@ -145,19 +130,11 @@ static class XlsCrypto
         var saltSize = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(verifierAt));
         if (saltSize != 16)
             throw new InvalidDataException("The workbook's encryption verifier is damaged.");
-        var salt = body.AsSpan(verifierAt + 4, 16).ToArray();
-        var hashed = SHA1.HashData([.. salt, .. Encoding.Unicode.GetBytes(password)]);
-        byte[] Key(int block)
-        {
-            var hash = SHA1.HashData([.. hashed, (byte)block, (byte)(block >> 8), (byte)(block >> 16), (byte)(block >> 24)]);
-            var key = new byte[keyBits == 40 ? 16 : keyBits / 8];
-            hash.AsSpan(0, keyBits / 8).CopyTo(key);
-            return key;
-        }
-        var cipher = new Rc4(Key(0));
+        var key = CryptoApiKey(body.AsSpan(verifierAt + 4, 16), password, keyBits);
+        var cipher = new Rc4(key(0));
         var verifier = cipher.Transform(body.AsSpan(verifierAt + 20, 16));
         var verifierHash = cipher.Transform(body.AsSpan(verifierAt + 40, 20));
-        return SHA1.HashData(verifier).AsSpan().SequenceEqual(verifierHash) ? Key : null;
+        return SHA1.HashData(verifier).AsSpan().SequenceEqual(verifierHash) ? key : null;
     }
 
     /// <summary>The RC4 stream cipher.</summary>

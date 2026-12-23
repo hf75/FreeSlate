@@ -36,64 +36,59 @@ sealed partial class BookWriter
         /// </summary>
         void Conditions()
         {
-            var bars = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
-            var blocks = RuleBlocks(bars);
+            var blocks = RuleBlocks();
             var more = new BiffWriter();
             var number = 0;
             foreach (var block in blocks)
             {
-                var old = new List<(XElement Rule, FormulaTokens First, FormulaTokens Second, DifferentialFormat Format)>();
-                var later = new List<BiffWriter>();
-                var busy = false;
+                var (written, count, busy) = (new List<(XElement Rule, FormulaTokens First, FormulaTokens Second, DifferentialFormat Format, BiffWriter? Later)>(), 0, false);
                 foreach (var rule in block.Rules)
                 {
                     var format = new DifferentialFormat(Format(rule), owner.styles);
                     if (Formulas(rule, block) is not var (first, second, elsewhere))
                         continue;
-                    busy |= elsewhere;
                     // Older versions have no number formats here, and Excel gives the first ten of several ranges no formula.
-                    if (old.Count < MostOldRules && first.Parsed.Length > 0 && !format.HasNumber)
-                        old.Add((rule, first, second, format));
-                    else
-                    {
-                        var output = new BiffWriter();
-                        if (LaterRule(output, rule, block, first, second, format, bars))
-                            later.Add(output);
-                    }
+                    var later = count < MostOldRules && first.Parsed.Length > 0 && !format.HasNumber ? null : new BiffWriter();
+                    if (later != null && !LaterRule(later, rule, block, first, second, format))
+                        continue;
+                    busy |= elsewhere;
+                    count += later == null ? 1 : 0;
+                    written.Add((rule, first, second, format, later));
                 }
-                if (old.Count + later.Count == 0)
+                if (written.Count == 0)
                     continue;
                 number++;
                 const int Most = 1000;
-                if (old.Count > 0)
+                if (count > 0)
                 {
                     Output.Begin(Rt.CondFmt);
-                    Head(old.Count);
+                    Head(count);
                     Output.End();
-                    for (var i = 0; i < old.Count; i++)
+                    var place = 0;
+                    foreach (var (rule, first, second, format, later) in written)
                     {
-                        var (rule, first, second, format) = old[i];
+                        if (later != null)
+                        {
+                            Extended(1).U16(number).End();
+                            more.Append(later.Written);
+                            continue;
+                        }
                         var (kind, comparison) = Compared(rule);
                         Output.Begin(Rt.Cf).U8(kind).U8(comparison).U16(first.Parsed.Length).U16(second.Parsed?.Length ?? 0).Bytes(format.Plain).Bytes(first.Parsed).Bytes(second.Parsed).End();
-                        Extended(0).U16(number).U16(i).U8(comparison).U8(Template(rule)).U16(Priority(rule)).U8(1 | (Flag(rule, "stopIfTrue") ? 2 : 0)).U8(format.HasMore ? 1 : 0);
+                        Extended(0).U16(number).U16(place++).U8(comparison).U8(Template(rule)).U16(Priority(rule)).U8(1 | (Flag(rule, "stopIfTrue") ? 2 : 0)).U8(format.HasMore ? 1 : 0);
                         if (format.HasMore)
                             format.Write(more);
                         Parameters(more, rule);
                         more.End();
                     }
-                    foreach (var rule in later)
-                    {
-                        Extended(1).U16(number).End();
-                        more.Append(rule.Written);
-                    }
                 }
                 else
                 {
                     Output.BeginFuture(Rt.CondFmt12, Around(block.Ranges));
-                    Head(later.Count);
+                    Head(written.Count);
                     Output.End();
-                    foreach (var rule in later)
-                        Output.Append(rule.Written);
+                    foreach (var rule in written)
+                        Output.Append(rule.Later!.Written);
                 }
                 // Whether a change of other cells changes what the rules find, so that they are worked out again.
                 void Head(int rules)
@@ -113,7 +108,7 @@ sealed partial class BookWriter
         static RangeRef Around(List<RangeRef> ranges) => new(ranges.Min(r => r.Row), ranges.Min(r => r.Column), ranges.Max(r => r.LastRow), ranges.Max(r => r.LastColumn));
 
         /// <summary>The rules by the ranges they are for, in the order Excel writes them: by the first column, then the first row of the first range; the rules of a range by their priority.</summary>
-        List<RuleBlock> RuleBlocks(Dictionary<string, XElement> bars)
+        List<RuleBlock> RuleBlocks()
         {
             var blocks = new Dictionary<string, RuleBlock>();
             void Add(string cells, IEnumerable<XElement> rules)
@@ -130,15 +125,8 @@ sealed partial class BookWriter
                 Add(Text(section, "sqref") ?? "", Children(section, "cfRule"));
             foreach (var section in Children(Child(SheetExtension(LaterRules), "conditionalFormattings"), "conditionalFormatting"))
             {
-                var own = new List<XElement>();
-                foreach (var rule in Children(section, "cfRule"))
-                {
-                    // One without a priority says more of a data bar among the ordinary rules.
-                    if (rule.Attribute("priority") != null)
-                        own.Add(rule);
-                    else if (Text(rule, "id") is { } id && Child(rule, "dataBar") is { } bar)
-                        bars[id] = bar;
-                }
+                // One without a priority says more of a data bar among the ordinary rules, for which the format has no place.
+                var own = Children(section, "cfRule").Where(r => r.Attribute("priority") != null).ToList();
                 if (own.Count > 0)
                     Add(Child(section, "sqref")?.Value ?? "", own);
             }
@@ -338,7 +326,7 @@ sealed partial class BookWriter
         // Rules of later versions
 
         /// <summary>A rule as only later versions read it ([MS-XLS] 2.4.43 CF12); false for one the format has no place for.</summary>
-        bool LaterRule(BiffWriter output, XElement rule, RuleBlock block, FormulaTokens first, FormulaTokens second, DifferentialFormat format, Dictionary<string, XElement> bars)
+        bool LaterRule(BiffWriter output, XElement rule, RuleBlock block, FormulaTokens first, FormulaTokens second, DifferentialFormat format)
         {
             var type = Text(rule, "type");
             var (kind, comparison) = type switch { "colorScale" => (3, 0), "dataBar" => (4, 0), "iconSet" => (6, 0), _ => Compared(rule) };
@@ -349,7 +337,7 @@ sealed partial class BookWriter
             switch (kind)
             {
                 case 3 when !Scale(more, Child(rule, "colorScale"), block):
-                case 4 when !Bar(more, rule, block, bars):
+                case 4 when !Bar(more, Child(rule, "dataBar"), block):
                 case 6 when !Icons(more, Child(rule, "iconSet"), block):
                     return false;
                 case 5:
@@ -363,7 +351,11 @@ sealed partial class BookWriter
                 format.Write(output);
             output.Bytes(first.Parsed).Bytes(second.Parsed).U16(0).U8(1 | (kind is not (3 or 4 or 6) && Flag(rule, "stopIfTrue") ? 2 : 0));
             output.U16(Priority(rule)).U16(Template(rule));
-            Parameters(output, rule);
+            // What a rule for the first ten says stands behind it, not among the parameters of its kind.
+            if (kind == 5)
+                output.U8(16).Zeros(16);
+            else
+                Parameters(output, rule);
             output.Bytes(more.Written).End();
             return true;
         }
@@ -423,16 +415,13 @@ sealed partial class BookWriter
             return true;
         }
 
-        bool Bar(BiffWriter output, XElement rule, RuleBlock block, Dictionary<string, XElement> bars)
+        bool Bar(BiffWriter output, XElement? bar, RuleBlock block)
         {
-            var bar = Child(rule, "dataBar");
             var values = Children(bar, "cfvo").ToList();
             if (values.Count != 2)
                 return false;
-            // How long the shortest and the longest are, Excel 2010 says in the rule's extension.
-            var id = rule.Descendants().FirstOrDefault(e => e.Name.LocalName == "id")?.Value;
-            var more = id != null && bars.TryGetValue(id, out var extension) ? extension : null;
-            var (shortest, longest) = (Whole(more, "minLength", 0, 100) ?? Whole(bar, "minLength", 0, 100) ?? 10, Whole(more, "maxLength", 0, 100) ?? Whole(bar, "maxLength", 0, 100) ?? 90);
+            // How long the shortest and the longest are: what Excel 2010 says of it in the rule's extension Excel leaves out here.
+            var (shortest, longest) = (Whole(bar, "minLength", 0, 100) ?? 10, Whole(bar, "maxLength", 0, 100) ?? 90);
             var size = output.Length;
             // The second bit says that the number is not shown (measured; the specification has it the other way round).
             output.U16(0).U8(0).U8(Flag(bar, "showValue", true) ? 0 : 2).U8(shortest).U8(longest);

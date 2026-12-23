@@ -128,13 +128,7 @@ sealed partial class BookWriter
             sheet.Output.Written.CopyTo(stream.AsSpan(at));
             at += sheet.Output.Length;
         }
-        return CompoundFileWriter.Write([.. Streams(stream)]);
-    }
-
-    /// <summary>The streams of the compound file.</summary>
-    List<(string Path, byte[] Data)> Streams(byte[] workbook)
-    {
-        var streams = new List<(string Path, byte[] Data)> { ("Workbook", workbook) };
-        return streams;
+        seal?.Encrypt(stream, whole: false);
+        return File(stream);
     }
 }

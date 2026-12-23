@@ -17,6 +17,7 @@ sealed partial class BookWriter
     {
         var properties = Child(root, "workbookPr");
         Beginning(output, 0x0005);
+        Encryption();
         if (template)
             output.Record(Rt.Template);
         output.Record(Rt.InterfaceHdr, Unicode);
