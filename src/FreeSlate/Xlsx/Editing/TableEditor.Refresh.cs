@@ -86,7 +86,7 @@ static partial class TableEditor
             one.Kept = looks[i];
             one.Look = book.Styles.EnsureChanged(0, looks[i]);
         }
-        var (more, fewer) = (source.Rows.Count > (table.IsEmpty ? 0 : last - from + 1), Math.Max(source.Rows.Count, 1) < last - from + 1);
+        var more = source.Rows.Count > (table.IsEmpty ? 0 : last - from + 1);
         Rows(table, source.Rows.Count, first ? RefreshStyle.Overwrite : query.Style);
         var headings = Headings(source.Columns);
         Rename(table, Enumerable.Range(0, filling.Count).Where(i => filling[i].Filled).ToDictionary(i => i, i => filling[i].Numbers ? RowNumbers : headings[filling[i].Source]));
@@ -101,7 +101,7 @@ static partial class TableEditor
         // the first and the last, whatever rows the sort puts there).
         SortAgain(table);
         Formats(query, table, filling, source, before, more);
-        Describe(query, table, filling, source, moved, fewer);
+        Describe(query, table, filling, source, moved);
         if (query.FitColumns)
         {
             var range = table.Range;
@@ -521,15 +521,57 @@ static partial class TableEditor
 
     /// <summary>
     /// The formats the data of a table's columns have as a whole, which the table's part keeps: what was given to all cells of
-    /// a column at once, lines excepted. Cells that were given theirs one by one leave no trace there, even where all of them
-    /// have it (measured: three green cells are followed by plain ones, three made green together by green ones).
+    /// a column at once, lines excepted, or what a refresh found in most of its last rows (<see cref="Most"/>). Cells that were
+    /// given theirs one by one leave no trace there until then, even where all of them have it (measured: rows a refresh adds
+    /// to three cells made green one by one are plain, those it adds to three made green together are green).
     /// </summary>
     static List<FormatChange> Kept(Table table)
     {
         var styles = table.Sheet.Workbook.Styles;
         return Columns(table.Sheet.Workbook.Package.ReadXml(table.Part).Root!).ConvertAll(c =>
-            int.TryParse((string?)c.Attribute("dataDxfId"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id < styles.DifferentialFormats.Count
-                ? Stylesheet.Changes(styles.DifferentialFormats[id]) with { Border = null } : new FormatChange());
+        {
+            if (!int.TryParse((string?)c.Attribute("dataDxfId"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id >= styles.DifferentialFormats.Count)
+                return new FormatChange();
+            var said = styles.DifferentialFormats[id];
+            var change = Stylesheet.Changes(said) with { Border = null };
+            return said.Alignment is not { } way ? change : change with
+            {
+                Horizontal = way.Horizontal, Vertical = way.Vertical, WrapText = way.WrapText, ShrinkToFit = way.ShrinkToFit, Indent = way.Indent, TextRotation = way.TextRotation,
+            };
+        });
+    }
+
+    /// <summary>
+    /// What the data of a column look like once it was refreshed: every part of a format that at least three of the last five
+    /// rows share, as Excel goes on with the formats of a list; the others stay as they were known (measured with columns of 2
+    /// to 9 rows: bold in rows 2 to 7 of 9 is the column's, in rows 1 to 6 it is not; two rows alone say nothing).
+    /// </summary>
+    static FormatChange Most(Stylesheet styles, IEnumerable<int> formats, FormatChange kept)
+    {
+        var (last, plain) = (formats.Select(styles.CellFormat).ToList(), styles.CellFormat(0));
+        T? One<T>(Func<CellFormat, T> part, T? known) where T : class => last.Select(part).GroupBy(p => p).FirstOrDefault(g => g.Count() > 2) is not { } most ? known : Equals(most.Key, part(plain)) ? null : most.Key;
+        T? Value<T>(Func<CellFormat, T> part, T? known) where T : struct => last.Select(part).GroupBy(p => p).FirstOrDefault(g => g.Count() > 2) is not { } most ? known : Equals(most.Key, part(plain)) ? null : most.Key;
+        return new FormatChange
+        {
+            NumberFormat = One(f => f.NumberFormatCode, kept.NumberFormat),
+            FontName = One(f => f.Font.Name, kept.FontName),
+            FontSize = Value(f => f.Font.Size, kept.FontSize),
+            Bold = Value(f => f.Font.Bold, kept.Bold),
+            Italic = Value(f => f.Font.Italic, kept.Italic),
+            Strike = Value(f => f.Font.Strike, kept.Strike),
+            Underline = Value(f => f.Font.Underline, kept.Underline),
+            VerticalAlign = Value(f => f.Font.VerticalAlign, kept.VerticalAlign),
+            FontColor = last.Select(f => f.Font.Color).GroupBy(c => c).FirstOrDefault(g => g.Count() > 2) is not { } color ? kept.FontColor : color.Key == plain.Font.Color ? null : color.Key ?? StyleColor.Automatic,
+            Fill = One(f => f.Fill, kept.Fill),
+            Horizontal = Value(f => f.Alignment.Horizontal, kept.Horizontal),
+            Vertical = Value(f => f.Alignment.Vertical, kept.Vertical),
+            WrapText = Value(f => f.Alignment.WrapText, kept.WrapText),
+            ShrinkToFit = Value(f => f.Alignment.ShrinkToFit, kept.ShrinkToFit),
+            Indent = Value(f => f.Alignment.Indent, kept.Indent),
+            TextRotation = Value(f => f.Alignment.TextRotation, kept.TextRotation),
+            Locked = Value(f => f.Protection.Locked, kept.Locked),
+            FormulaHidden = Value(f => f.Protection.Hidden, kept.FormulaHidden),
+        };
     }
 
     /// <summary>
@@ -640,8 +682,7 @@ static partial class TableEditor
 
     /// <summary>Writes down what fills the table's columns, in its part and in the query table's, and names the cells.</summary>
     /// <param name="moved">How many columns were moved, which took numbers for it.</param>
-    /// <param name="fewer">Whether rows went: what the others have in common is the column's format from then on (measured).</param>
-    static void Describe(QueryTable query, Table table, List<Filling> filling, SourceCells source, int moved, bool fewer)
+    static void Describe(QueryTable query, Table table, List<Filling> filling, SourceCells source, int moved)
     {
         var (sheet, styles) = (table.Sheet, table.Sheet.Workbook.Styles);
         var (first, last) = table.DataRows;
@@ -669,9 +710,8 @@ static partial class TableEditor
                 element.SetAttributeValue("uniqueName", id);
                 element.SetAttributeValue("queryTableFieldId", field.Id);
                 var type = one.Source >= 0 ? source.Columns[one.Source].Type : (SourceType?)null;
-                var look = fewer ? Common(styles, [.. Enumerable.Range(first, last - first + 1).Select(r => sheet.FormatIndex(r, table.Range.Column + i)).Distinct()]) : one.Kept;
-                if (one.Number is { } number && (number != "General" || !one.New) && !fewer)
-                    look = look with { NumberFormat = number };
+                var formats = Enumerable.Range(Math.Max(first, last - 4), Math.Min(last - first + 1, 5)).Select(r => sheet.FormatIndex(r, table.Range.Column + i));
+                var look = Most(styles, formats, one.Number is { } number && (number != "General" || !one.New) ? one.Kept with { NumberFormat = number } : one.Kept);
                 if (type == SourceType.Text && look.NumberFormat == null)
                     look = look with { NumberFormat = "General" };
                 Keep(element, anew ? new FormatChange() : look, styles);
