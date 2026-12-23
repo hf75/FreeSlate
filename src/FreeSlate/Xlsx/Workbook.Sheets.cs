@@ -182,6 +182,7 @@ public sealed partial class Workbook
         var type = Package.Relationships(this.part).First(r => string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)).Type;
         SheetParts.Add(Package, this.part, part, bytes, type, Package.ContentType(sheet.Part));
         var copies = SheetParts.CopyRelated(Package, sheet.Part, part);
+        Xlsx.XmlData.XmlBindings.Renumber(this, part, copies);
         var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part);
         var tables = CopyTables(sheet, copies);
         foreach (var copied in copies.Values)
@@ -259,8 +260,7 @@ public sealed partial class Workbook
         }
         var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var names = Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = Tables.Select(t => t.Part).Where(p => p != null && Package.Exists(p))
-            .Select(p => int.TryParse((string?)Package.ReadXml(p!).Root!.Attribute("id"), out var n) ? n : 0).DefaultIfEmpty(0).Max();
+        var id = Math.Max(TableMaker.NextId(this), Xlsx.XmlData.XmlBindings.HighestCell(Package, copies[sheet.Part!]) + 1) - 1;
         foreach (var (original, made) in copies.Where(c => c.Key.Contains("/tables/", StringComparison.OrdinalIgnoreCase))
                      .OrderBy(c => listed.IndexOf(c.Key) is >= 0 and var at ? at : int.MaxValue))
         {

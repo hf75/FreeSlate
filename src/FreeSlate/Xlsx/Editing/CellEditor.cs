@@ -43,6 +43,7 @@ static class CellEditor
         CommentEdits.Rewrite(edit);
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
+        XmlData.XmlBindings.Rewrite(edit);
         sheet.MarkupChanged();
         sheet.Touch();
         book.FormulasChanged = true;

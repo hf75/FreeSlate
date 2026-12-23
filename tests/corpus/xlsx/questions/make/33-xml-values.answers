@@ -1,0 +1,2057 @@
+# Excel 16.0.20625
+== widths kept	9B2A885C1D34
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols B:B width=30.710938 customWidth=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: value B1 'Corner'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 TRUE
+Data: value E6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value D7 FALSE
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value E8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== widths	265BF560FDAE
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:I3/></sheetView>
+Data: cols B:B width=4.285156 customWidth=1 bestFit=1
+Data: cols C:C width=9.570312 customWidth=1 bestFit=1
+Data: cols D:D width=12.425781 customWidth=1 bestFit=1
+Data: cols E:E width=19.285156 customWidth=1 bestFit=1
+Data: cols F:F width=29 customWidth=1 bestFit=1
+Data: cols G:G width=10 customWidth=1 bestFit=1
+Data: cols H:H width=20.710938 customWidth=1
+Data: cols I:I width=12 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell G2 filled
+Data: cell H2 filled
+Data: cell I2 filled
+Data: cell B3 filled number 49
+Data: cell C3 filled number 49
+Data: cell D3 filled number 49
+Data: cell E3 filled number 49
+Data: cell F3 filled number 49
+Data: cell G3 filled
+Data: cell H3 filled number 22
+Data: cell I3 filled
+Data: cell B4 filled number 49
+Data: cell C4 filled number 49
+Data: cell D4 filled number 49
+Data: cell E4 filled number 49
+Data: cell F4 filled number 49
+Data: cell G4 filled
+Data: cell H4 filled number 22
+Data: cell I4 filled
+Data: value B2 'a'
+Data: value C2 'b'
+Data: value D2 'c'
+Data: value E2 'd'
+Data: value F2 'e'
+Data: value G2 'f'
+Data: value H2 'g'
+Data: value I2 'h'
+Data: value B3 'x'
+Data: value C3 'ten chars.'
+Data: value D3 'thirteen char'
+Data: value E3 'twenty characters xx'
+Data: value F3 'a text of thirty-four characters..'
+Data: value G3 123456789
+Data: value H3 46053.4375
+Data: value I3 0.123456789012
+Data: value B4 'y'
+Data: value C4 'a'
+Data: value D4 'b'
+Data: value E4 'c'
+Data: value F4 'd'
+Data: value G4 1
+Data: value H4 46054.4375
+Data: value I4 1
+xml namespaces 
+xml map 1 "w_Zuordnung" root=w schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /w  nillable=true
+xml schema Schema1: /w/r  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /w/r/a string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/b string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/c string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/d string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/e string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/f integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/g dateTime form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/h double form=unqualified minOccurs=0 nillable=true
+Data: table 1 Tabelle1 B2:I4 type=xml waits= filter=B2:I4 
+Data: Tabelle1 column "a" unique=a map=1 /w/r/a string
+Data: Tabelle1 column "b" unique=b map=1 /w/r/b string
+Data: Tabelle1 column "c" unique=c map=1 /w/r/c string
+Data: Tabelle1 column "d" unique=d map=1 /w/r/d string
+Data: Tabelle1 column "e" unique=e map=1 /w/r/e string
+Data: Tabelle1 column "f" unique=f map=1 /w/r/f integer
+Data: Tabelle1 column "g" unique=g map=1 /w/r/g dateTime
+Data: Tabelle1 column "h" unique=h map=1 /w/r/h double
+== widths again	4A2536E792B5
+sheet 1 Data
+sheet 2 Second
+Data: cols A:A width=4.285156 customWidth=1 bestFit=1
+Data: cols B:B width=9.570312 customWidth=1 bestFit=1
+Data: cols C:C width=12.425781 customWidth=1 bestFit=1
+Data: cols D:D width=19.285156 customWidth=1 bestFit=1
+Data: cols E:E width=29 customWidth=1 bestFit=1
+Data: cols F:F width=10 customWidth=1 bestFit=1
+Data: cols G:G width=15.140625 customWidth=1 bestFit=1
+Data: cols H:H width=12 customWidth=1 bestFit=1
+Data: cell A1 filled number 49
+Data: cell B1 filled number 49
+Data: cell C1 filled number 49
+Data: cell D1 filled number 49
+Data: cell E1 filled number 49
+Data: cell F1 filled
+Data: cell G1 filled number 22
+Data: cell H1 filled
+Data: cell A2 filled number 49
+Data: cell B2 filled number 49
+Data: cell C2 filled number 49
+Data: cell D2 filled number 49
+Data: cell E2 filled number 49
+Data: cell F2 filled
+Data: cell G2 filled number 22
+Data: cell H2 filled
+Data: cell A3 filled number 49
+Data: cell B3 filled number 49
+Data: cell C3 filled number 49
+Data: cell D3 filled number 49
+Data: cell E3 filled number 49
+Data: cell F3 filled
+Data: cell G3 filled number 22
+Data: cell H3 filled
+Data: value A1 'a'
+Data: value B1 'b'
+Data: value C1 'c'
+Data: value D1 'd'
+Data: value E1 'e'
+Data: value F1 'f'
+Data: value G1 'g'
+Data: value H1 'h'
+Data: value A2 'x'
+Data: value B2 'ten chars.'
+Data: value C2 'thirteen char'
+Data: value D2 'twenty characters xx'
+Data: value E2 'a text of thirty-four characters..'
+Data: value F2 123456789
+Data: value G2 46053.4375
+Data: value H2 0.123456789012
+Data: value A3 'y'
+Data: value B3 'a'
+Data: value C3 'b'
+Data: value D3 'c'
+Data: value E3 'd'
+Data: value F3 1
+Data: value G3 46054.4375
+Data: value H3 1
+xml namespaces 
+xml map 1 "w_Zuordnung" root=w schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /w  nillable=true
+xml schema Schema1: /w/r  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /w/r/a string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/b string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/c string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/d string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/e string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/f integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/g dateTime form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/h double form=unqualified minOccurs=0 nillable=true
+Data: table 1 Tabelle1 A1:H3 type=xml waits= filter=A1:H3 
+Data: Tabelle1 column "a" unique=a map=1 /w/r/a string
+Data: Tabelle1 column "b" unique=b map=1 /w/r/b string
+Data: Tabelle1 column "c" unique=c map=1 /w/r/c string
+Data: Tabelle1 column "d" unique=d map=1 /w/r/d string
+Data: Tabelle1 column "e" unique=e map=1 /w/r/e string
+Data: Tabelle1 column "f" unique=f map=1 /w/r/f integer
+Data: Tabelle1 column "g" unique=g map=1 /w/r/g dateTime
+Data: Tabelle1 column "h" unique=h map=1 /w/r/h double
+== nested	92D3A81E40A1
+sheet 1 Data
+sheet 2 Second
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=7.425781 customWidth=1 bestFit=1
+Data: cols C:C width=8.570312 customWidth=1 bestFit=1
+Data: cols D:D width=7.710938 customWidth=1 bestFit=1
+Data: cell A1 filled
+Data: cell B1 filled number 49
+Data: cell C1 filled
+Data: cell D1 filled number 49
+Data: cell H1 filled
+Data: cell A2 filled
+Data: cell B2 filled number 49
+Data: cell C2 filled
+Data: cell D2 filled number 49
+Data: cell A3 filled
+Data: cell B3 filled number 49
+Data: cell D3 filled number 49
+Data: cell A4 filled
+Data: cell B4 number 49
+Data: cell D4 filled number 49
+Data: cell A5 filled
+Data: cell B5 filled number 49
+Data: cell C5 filled
+Data: cell D5 filled number 49
+Data: value A1 'No'
+Data: value B1 'Item'
+Data: value C1 'Count'
+Data: value D1 'Shop'
+Data: value H1 'success'
+Data: value A2 1
+Data: value B2 'Pens'
+Data: value C2 3
+Data: value D2 'Corner'
+Data: value A3 1
+Data: value B3 'Ink'
+Data: value D3 'Corner'
+Data: value A4 2
+Data: value D4 'Corner'
+Data: value A5 3
+Data: value B5 'Paper'
+Data: value C5 10
+Data: value D5 'Corner'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 1 Tabelle1 A1:D5 type=xml waits= filter=A1:D5 
+Data: Tabelle1 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle1 column "Item" unique=item map=1 /orders/order/line/item string
+Data: Tabelle1 column "Count" unique=count map=1 /orders/order/line/count integer
+Data: Tabelle1 column "Shop" unique=shop map=1 /orders/shop string
+== sparse rows	D66D74E6B131
+sheet 1 Data
+sheet 2 Second
+Data: cols A:A width=7.570312 customWidth=1 bestFit=1
+Data: cols B:B width=9.425781 customWidth=1 bestFit=1
+Data: cell A1 filled
+Data: cell B1 filled number 49
+Data: cell D1 filled
+Data: cell B2 number 49
+Data: cell D2 filled
+Data: cell B3 number 49
+Data: cell D3 filled
+Data: cell A4 filled
+Data: cell B4 filled number 49
+Data: cell A5 filled
+Data: cell B5 number 49
+Data: cell B6 filled number 49
+Data: cell B7 filled number 49
+Data: cell B8 filled number 49
+Data: cell B9 filled number 49
+Data: cell B10 filled number 49
+Data: cell B11 filled number 49
+Data: value A1 'Paid'
+Data: value B1 'Note'
+Data: value D1 'validation failed'
+Data: value D2 'success'
+Data: value D3 'success'
+Data: value A4 TRUE
+Data: value B4 'first of all'
+Data: value A5 FALSE
+Data: value B6 '007'
+Data: value B7 'n1'
+Data: value B8 'n2'
+Data: value B9 'n3'
+Data: value B10 'n4'
+Data: value B11 'n5'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 1 Tabelle1 A1:B11 type=xml waits= filter=A1:B11 
+Data: Tabelle1 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle1 column "Note" unique=note map=1 /orders/order/note string
+== types	283E0BE3B9E0
+sheet 1 Data
+sheet 2 Second
+style [8]: font<u/><color theme=10/>
+Data: <sheetView><selection activeCell=B60 sqref=B60/></sheetView>
+Data: cols B:B width=15.140625 customWidth=1 bestFit=1
+Data: cell A1 filled
+Data: cell B1 filled number 49 font<u/><color theme=10/> style [8]
+Data: cell D1 filled
+Data: cell A2 filled
+Data: cell B2 filled number 49
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell A6 filled
+Data: cell B6 filled number 22
+Data: cell A7 filled
+Data: cell B7 filled
+Data: cell A8 filled
+Data: cell B8 filled
+Data: cell A9 filled
+Data: cell B9 filled number 49
+Data: cell A10 filled
+Data: cell B10 filled
+Data: cell A11 filled
+Data: cell B11 filled number 1
+Data: cell A12 filled
+Data: cell B12 filled number 1
+Data: cell A13 filled
+Data: cell B13 filled number 16
+Data: cell A14 filled
+Data: cell B14 filled number 1
+Data: cell A15 filled
+Data: cell B15 filled number 17
+Data: cell A16 filled
+Data: cell B16 filled number 49
+Data: cell A17 filled
+Data: cell B17 filled
+Data: cell A18 filled
+Data: cell B18 filled
+Data: cell A19 filled
+Data: cell B19 filled
+Data: cell A20 filled
+Data: cell B20 filled number 49
+Data: cell A21 filled
+Data: cell B21 filled
+Data: cell A22 filled
+Data: cell B22 filled number 49
+Data: cell A23 filled
+Data: cell B23 filled number 49
+Data: cell A24 filled
+Data: cell B24 filled
+Data: cell A25 filled
+Data: cell B25 filled number 49
+Data: cell A26 filled
+Data: cell B26 filled
+Data: cell A27 filled
+Data: cell B27 filled
+Data: cell A28 filled
+Data: cell B28 filled number 49
+Data: cell A29 filled
+Data: cell B29 filled
+Data: cell A30 filled
+Data: cell B30 filled number 49
+Data: cell A31 filled
+Data: cell B31 filled
+Data: cell A32 filled
+Data: cell B32 filled number 49
+Data: cell A33 filled
+Data: cell B33 filled number 21
+Data: cell A34 filled
+Data: cell B34 filled number 49
+Data: cell A35 filled
+Data: cell B35 filled
+Data: cell A36 filled
+Data: cell B36 filled
+Data: cell A37 filled
+Data: cell B37 filled
+Data: cell A38 filled
+Data: cell B38 filled
+Data: cell A39 filled
+Data: cell B39 filled number 49
+Data: cell A40 filled
+Data: cell B40 filled number 49
+Data: cell A41 filled
+Data: cell B41 filled number 49
+Data: cell A42 filled
+Data: cell B42 filled
+Data: cell A43 filled
+Data: cell B43 filled
+Data: cell A44 filled
+Data: cell B44 filled
+Data: cell A45 filled
+Data: cell B45 filled number 49
+Data: cell A60 filled
+Data: cell B60 filled number 49
+Data: <hyperlink ref=B1/> => http://a.b/c
+Data: value A1 'anyURI'
+Data: value B1 'http://a.b/c'
+Data: value D1 'success'
+Data: value A2 'base64Binary'
+Data: value B2 'QUJD'
+Data: value A3 'boolean'
+Data: value B3 TRUE
+Data: value A4 'byte'
+Data: value B4 -5
+Data: value A5 'date'
+Data: value B5 46053
+Data: value A6 'dateTime'
+Data: value B6 46053.4375
+Data: value A7 'decimal'
+Data: value B7 12.5
+Data: value A8 'double'
+Data: value B8 1500
+Data: value A9 'duration'
+Data: value B9 'P1D'
+Data: value A10 'float'
+Data: value B10 0.1
+Data: value A11 'gDay'
+Data: value B11 15
+Data: value A12 'gMonth'
+Data: value B12 '--04'
+Data: value A13 'gMonthDay'
+Data: value B13 106
+Data: value A14 'gYear'
+Data: value B14 2026
+Data: value A15 'gYearMonth'
+Data: value B15 46113
+Data: value A16 'hexBinary'
+Data: value B16 '0A1B'
+Data: value A17 'ID'
+Data: value B17 'a1'
+Data: value A18 'int'
+Data: value B18 42
+Data: value A19 'integer'
+Data: value B19 1.23456789012E+17
+Data: value A20 'language'
+Data: value B20 'de'
+Data: value A21 'long'
+Data: value B21 1.23456789012E+12
+Data: value A22 'Name'
+Data: value B22 'n'
+Data: value A23 'NCName'
+Data: value B23 'nc'
+Data: value A24 'negativeInteger'
+Data: value B24 -3
+Data: value A25 'NMTOKEN'
+Data: value B25 '12'
+Data: value A26 'nonNegativeInteger'
+Data: value B26 4
+Data: value A27 'nonPositiveInteger'
+Data: value B27 0
+Data: value A28 'normalizedString'
+Data: value B28 'a  b'
+Data: value A29 'positiveInteger'
+Data: value B29 77
+Data: value A30 'QName'
+Data: value B30 'q'
+Data: value A31 'short'
+Data: value B31 -300
+Data: value A32 'string'
+Data: value B32 '=1+1'
+Data: value A33 'time'
+Data: value B33 0.4375
+Data: value A34 'token'
+Data: value B34 't  k'
+Data: value A35 'unsignedByte'
+Data: value B35 200
+Data: value A36 'unsignedInt'
+Data: value B36 4000000000
+Data: value A37 'unsignedLong'
+Data: value B37 1.84467440737E+19
+Data: value A38 'unsignedShort'
+Data: value B38 65535
+Data: value A39 'anyType'
+Data: value B39 '12'
+Data: value A40 'anySimpleType'
+Data: value B40 '13'
+Data: value A41 'colour'
+Data: value B41 'red'
+Data: value A42 'price'
+Data: value B42 9.9
+Data: value A43 'many'
+Data: value B43 '1 2 3'
+Data: value A44 'either'
+Data: value B44 5
+Data: value A45 'bare'
+Data: value B45 '14'
+Data: value A60 'cur'
+Data: value B60 'EUR'
+xml namespaces 
+xml map 1 "t_Zuordnung" root=t schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: xml cell B1 name=1 map=1 /t/anyURI anyURI
+Data: xml cell B2 name=1 map=1 /t/base64Binary base64Binary
+Data: xml cell B3 name=1 map=1 /t/boolean boolean
+Data: xml cell B4 name=1 map=1 /t/byte byte
+Data: xml cell B5 name=1 map=1 /t/date date
+Data: xml cell B6 name=1 map=1 /t/dateTime dateTime
+Data: xml cell B7 name=1 map=1 /t/decimal decimal
+Data: xml cell B8 name=1 map=1 /t/double double
+Data: xml cell B9 name=1 map=1 /t/duration duration
+Data: xml cell B10 name=1 map=1 /t/float float
+Data: xml cell B11 name=1 map=1 /t/gDay gDay
+Data: xml cell B12 name=1 map=1 /t/gMonth gMonth
+Data: xml cell B13 name=1 map=1 /t/gMonthDay gMonthDay
+Data: xml cell B14 name=1 map=1 /t/gYear gYear
+Data: xml cell B15 name=1 map=1 /t/gYearMonth gYearMonth
+Data: xml cell B16 name=1 map=1 /t/hexBinary hexBinary
+Data: xml cell B17 name=1 map=1 /t/ID ID
+Data: xml cell B18 name=1 map=1 /t/int int
+Data: xml cell B19 name=1 map=1 /t/integer integer
+Data: xml cell B20 name=1 map=1 /t/language language
+Data: xml cell B21 name=1 map=1 /t/long long
+Data: xml cell B22 name=1 map=1 /t/Name Name
+Data: xml cell B23 name=1 map=1 /t/NCName NCName
+Data: xml cell B24 name=1 map=1 /t/negativeInteger negativeInteger
+Data: xml cell B25 name=1 map=1 /t/NMTOKEN NMTOKEN
+Data: xml cell B26 name=1 map=1 /t/nonNegativeInteger nonNegativeInteger
+Data: xml cell B27 name=1 map=1 /t/nonPositiveInteger nonPositiveInteger
+Data: xml cell B28 name=1 map=1 /t/normalizedString normalizedString
+Data: xml cell B29 name=1 map=1 /t/positiveInteger positiveInteger
+Data: xml cell B30 name=1 map=1 /t/QName QName
+Data: xml cell B31 name=1 map=1 /t/short short
+Data: xml cell B32 name=1 map=1 /t/string string
+Data: xml cell B33 name=1 map=1 /t/time time
+Data: xml cell B34 name=1 map=1 /t/token token
+Data: xml cell B35 name=1 map=1 /t/unsignedByte unsignedByte
+Data: xml cell B36 name=1 map=1 /t/unsignedInt unsignedInt
+Data: xml cell B37 name=1 map=1 /t/unsignedLong unsignedLong
+Data: xml cell B38 name=1 map=1 /t/unsignedShort unsignedShort
+Data: xml cell B39 name=1 map=1 /t/anyType anyType
+Data: xml cell B40 name=1 map=1 /t/anySimpleType anyType
+Data: xml cell B41 name=1 map=1 /t/colour string
+Data: xml cell B42 name=1 map=1 /t/price decimal
+Data: xml cell B43 name=1 map=1 /t/many int
+Data: xml cell B44 name=1 map=1 /t/either int
+Data: xml cell B45 name=1 map=1 /t/bare anyType
+Data: xml cell B60 name=1 map=1 /t/price/@cur string
+== hard values	E2A5FB819A5B
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B60 sqref=B60/></sheetView>
+Data: cols B:B width=21.425781 customWidth=1 bestFit=1
+Data: cell A1 filled
+Data: cell B1 number 49
+Data: cell D1 filled
+Data: cell A2 filled
+Data: cell B2 number 49
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell A6 filled
+Data: cell B6 filled number 22
+Data: cell A7 filled
+Data: cell B7 filled
+Data: cell A8 filled
+Data: cell B8 filled
+Data: cell A9 filled
+Data: cell B9 number 49
+Data: cell A10 filled
+Data: cell B10 filled
+Data: cell A11 filled
+Data: cell B11 filled number 1
+Data: cell A12 filled
+Data: cell B12 filled number 1
+Data: cell A13 filled
+Data: cell B13 filled number 16
+Data: cell A14 filled
+Data: cell B14 filled number 1
+Data: cell A15 filled
+Data: cell B15 filled number 17
+Data: cell A16 filled
+Data: cell B16 number 49
+Data: cell A17 filled
+Data: cell A18 filled
+Data: cell B18 filled
+Data: cell A19 filled
+Data: cell B19 filled
+Data: cell A20 filled
+Data: cell B20 number 49
+Data: cell A21 filled
+Data: cell A22 filled
+Data: cell B22 number 49
+Data: cell A23 filled
+Data: cell B23 number 49
+Data: cell A24 filled
+Data: cell B24 filled
+Data: cell A25 filled
+Data: cell B25 number 49
+Data: cell A26 filled
+Data: cell A27 filled
+Data: cell A28 filled
+Data: cell B28 number 49
+Data: cell A29 filled
+Data: cell A30 filled
+Data: cell B30 number 49
+Data: cell A31 filled
+Data: cell A32 filled
+Data: cell B32 number 49
+Data: cell A33 filled
+Data: cell B33 filled number 21
+Data: cell A34 filled
+Data: cell B34 number 49
+Data: cell A35 filled
+Data: cell B35 filled
+Data: cell A36 filled
+Data: cell B36 filled
+Data: cell A37 filled
+Data: cell A38 filled
+Data: cell A39 filled
+Data: cell B39 filled number 49
+Data: cell A40 filled
+Data: cell B40 filled number 49
+Data: cell A41 filled
+Data: cell B41 filled number 49
+Data: cell A42 filled
+Data: cell B42 filled
+Data: cell A43 filled
+Data: cell A44 filled
+Data: cell A45 filled
+Data: cell B45 filled number 49
+Data: cell A60 filled
+Data: cell B60 filled number 49
+Data: value A1 'anyURI'
+Data: value D1 'validation failed'
+Data: value A2 'base64Binary'
+Data: value A3 'boolean'
+Data: value B3 1
+Data: value A4 'byte'
+Data: value B4 300
+Data: value A5 'date'
+Data: value B5 '2026-01-31Z'
+Data: value A6 'dateTime'
+Data: value B6 '2026-01-31T10:30:15.25'
+Data: value A7 'decimal'
+Data: value B7 1.5
+Data: value A8 'double'
+Data: value B8 'INF'
+Data: value A9 'duration'
+Data: value A10 'float'
+Data: value B10 '1e400'
+Data: value A11 'gDay'
+Data: value B11 '15'
+Data: value A12 'gMonth'
+Data: value B12 4
+Data: value A13 'gMonthDay'
+Data: value B13 60
+Data: value A14 'gYear'
+Data: value B14 99
+Data: value A15 'gYearMonth'
+Data: value B15 '1899-12'
+Data: value A16 'hexBinary'
+Data: value A17 'ID'
+Data: value A18 'int'
+Data: value B18 12.5
+Data: value A19 'integer'
+Data: value B19 1000
+Data: value A20 'language'
+Data: value A21 'long'
+Data: value A22 'Name'
+Data: value A23 'NCName'
+Data: value A24 'negativeInteger'
+Data: value B24 5
+Data: value A25 'NMTOKEN'
+Data: value A26 'nonNegativeInteger'
+Data: value A27 'nonPositiveInteger'
+Data: value A28 'normalizedString'
+Data: value A29 'positiveInteger'
+Data: value A30 'QName'
+Data: value A31 'short'
+Data: value A32 'string'
+Data: value A33 'time'
+Data: value B33 '10:30:15.5'
+Data: value A34 'token'
+Data: value A35 'unsignedByte'
+Data: value B35 -1
+Data: value A36 'unsignedInt'
+Data: value B36 '1,5'
+Data: value A37 'unsignedLong'
+Data: value A38 'unsignedShort'
+Data: value A39 'anyType'
+Data: value B39 '2026-01-31'
+Data: value A40 'anySimpleType'
+Data: value B40 'true'
+Data: value A41 'colour'
+Data: value B41 'green'
+Data: value A42 'price'
+Data: value B42 -1
+Data: value A43 'many'
+Data: value A44 'either'
+Data: value A45 'bare'
+Data: value B45 '=1+1'
+Data: value A60 'cur'
+Data: value B60 'EUR'
+xml namespaces 
+xml map 1 "t_Zuordnung" root=t schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: xml cell B1 name=1 map=1 /t/anyURI anyURI
+Data: xml cell B2 name=1 map=1 /t/base64Binary base64Binary
+Data: xml cell B3 name=1 map=1 /t/boolean boolean
+Data: xml cell B4 name=1 map=1 /t/byte byte
+Data: xml cell B5 name=1 map=1 /t/date date
+Data: xml cell B6 name=1 map=1 /t/dateTime dateTime
+Data: xml cell B7 name=1 map=1 /t/decimal decimal
+Data: xml cell B8 name=1 map=1 /t/double double
+Data: xml cell B9 name=1 map=1 /t/duration duration
+Data: xml cell B10 name=1 map=1 /t/float float
+Data: xml cell B11 name=1 map=1 /t/gDay gDay
+Data: xml cell B12 name=1 map=1 /t/gMonth gMonth
+Data: xml cell B13 name=1 map=1 /t/gMonthDay gMonthDay
+Data: xml cell B14 name=1 map=1 /t/gYear gYear
+Data: xml cell B15 name=1 map=1 /t/gYearMonth gYearMonth
+Data: xml cell B16 name=1 map=1 /t/hexBinary hexBinary
+Data: xml cell B17 name=1 map=1 /t/ID ID
+Data: xml cell B18 name=1 map=1 /t/int int
+Data: xml cell B19 name=1 map=1 /t/integer integer
+Data: xml cell B20 name=1 map=1 /t/language language
+Data: xml cell B21 name=1 map=1 /t/long long
+Data: xml cell B22 name=1 map=1 /t/Name Name
+Data: xml cell B23 name=1 map=1 /t/NCName NCName
+Data: xml cell B24 name=1 map=1 /t/negativeInteger negativeInteger
+Data: xml cell B25 name=1 map=1 /t/NMTOKEN NMTOKEN
+Data: xml cell B26 name=1 map=1 /t/nonNegativeInteger nonNegativeInteger
+Data: xml cell B27 name=1 map=1 /t/nonPositiveInteger nonPositiveInteger
+Data: xml cell B28 name=1 map=1 /t/normalizedString normalizedString
+Data: xml cell B29 name=1 map=1 /t/positiveInteger positiveInteger
+Data: xml cell B30 name=1 map=1 /t/QName QName
+Data: xml cell B31 name=1 map=1 /t/short short
+Data: xml cell B32 name=1 map=1 /t/string string
+Data: xml cell B33 name=1 map=1 /t/time time
+Data: xml cell B34 name=1 map=1 /t/token token
+Data: xml cell B35 name=1 map=1 /t/unsignedByte unsignedByte
+Data: xml cell B36 name=1 map=1 /t/unsignedInt unsignedInt
+Data: xml cell B37 name=1 map=1 /t/unsignedLong unsignedLong
+Data: xml cell B38 name=1 map=1 /t/unsignedShort unsignedShort
+Data: xml cell B39 name=1 map=1 /t/anyType anyType
+Data: xml cell B40 name=1 map=1 /t/anySimpleType anyType
+Data: xml cell B41 name=1 map=1 /t/colour string
+Data: xml cell B42 name=1 map=1 /t/price decimal
+Data: xml cell B43 name=1 map=1 /t/many int
+Data: xml cell B44 name=1 map=1 /t/either int
+Data: xml cell B45 name=1 map=1 /t/bare anyType
+Data: xml cell B60 name=1 map=1 /t/price/@cur string
+== hard values 2	B829B778C4B8
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B60 sqref=B60/></sheetView>
+Data: cols B:B width=15.140625 customWidth=1 bestFit=1
+Data: cell A1 filled
+Data: cell B1 number 49
+Data: cell D1 filled
+Data: cell A2 filled
+Data: cell B2 number 49
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell A4 filled
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell A6 filled
+Data: cell B6 filled number 22
+Data: cell A7 filled
+Data: cell B7 filled
+Data: cell A8 filled
+Data: cell B8 filled
+Data: cell A9 filled
+Data: cell B9 number 49
+Data: cell A10 filled
+Data: cell B10 filled
+Data: cell A11 filled
+Data: cell B11 number 1
+Data: cell A12 filled
+Data: cell B12 number 1
+Data: cell A13 filled
+Data: cell B13 number 16
+Data: cell A14 filled
+Data: cell B14 filled number 1
+Data: cell A15 filled
+Data: cell B15 filled number 17
+Data: cell A16 filled
+Data: cell B16 number 49
+Data: cell A17 filled
+Data: cell A18 filled
+Data: cell B18 filled
+Data: cell A19 filled
+Data: cell A20 filled
+Data: cell B20 number 49
+Data: cell A21 filled
+Data: cell A22 filled
+Data: cell B22 number 49
+Data: cell A23 filled
+Data: cell B23 number 49
+Data: cell A24 filled
+Data: cell A25 filled
+Data: cell B25 number 49
+Data: cell A26 filled
+Data: cell A27 filled
+Data: cell A28 filled
+Data: cell B28 number 49
+Data: cell A29 filled
+Data: cell A30 filled
+Data: cell B30 number 49
+Data: cell A31 filled
+Data: cell A32 filled
+Data: cell B32 filled number 49 <alignment wrapText=1/>
+Data: cell A33 filled
+Data: cell B33 number 21
+Data: cell A34 filled
+Data: cell B34 number 49
+Data: cell A35 filled
+Data: cell A36 filled
+Data: cell A37 filled
+Data: cell A38 filled
+Data: cell A39 filled
+Data: cell B39 filled number 49
+Data: cell A40 filled
+Data: cell B40 number 49
+Data: cell A41 filled
+Data: cell B41 number 49
+Data: cell A42 filled
+Data: cell A43 filled
+Data: cell A44 filled
+Data: cell A45 filled
+Data: cell B45 number 49
+Data: cell A60 filled
+Data: cell B60 number 49
+Data: value A1 'anyURI'
+Data: value D1 'validation failed'
+Data: value A2 'base64Binary'
+Data: value A3 'boolean'
+Data: value B3 'TRUE'
+Data: value A4 'byte'
+Data: value A5 'date'
+Data: value B5 1
+Data: value A6 'dateTime'
+Data: value B6 46054
+Data: value A7 'decimal'
+Data: value B7 0.5
+Data: value A8 'double'
+Data: value B8 'NaN'
+Data: value A9 'duration'
+Data: value A10 'float'
+Data: value B10 0
+Data: value A11 'gDay'
+Data: value A12 'gMonth'
+Data: value A13 'gMonthDay'
+Data: value A14 'gYear'
+Data: value B14 '2026Z'
+Data: value A15 'gYearMonth'
+Data: value B15 '2026-13'
+Data: value A16 'hexBinary'
+Data: value A17 'ID'
+Data: value A18 'int'
+Data: value B18 7
+Data: value A19 'integer'
+Data: value A20 'language'
+Data: value A21 'long'
+Data: value A22 'Name'
+Data: value A23 'NCName'
+Data: value A24 'negativeInteger'
+Data: value A25 'NMTOKEN'
+Data: value A26 'nonNegativeInteger'
+Data: value A27 'nonPositiveInteger'
+Data: value A28 'normalizedString'
+Data: value A29 'positiveInteger'
+Data: value A30 'QName'
+Data: value A31 'short'
+Data: value A32 'string'
+Data: value B32 'x	y\nz'
+Data: value A33 'time'
+Data: value A34 'token'
+Data: value A35 'unsignedByte'
+Data: value A36 'unsignedInt'
+Data: value A37 'unsignedLong'
+Data: value A38 'unsignedShort'
+Data: value A39 'anyType'
+Data: value B39 'a'
+Data: value A40 'anySimpleType'
+Data: value A41 'colour'
+Data: value A42 'price'
+Data: value A43 'many'
+Data: value A44 'either'
+Data: value A45 'bare'
+Data: value A60 'cur'
+xml namespaces 
+xml map 1 "t_Zuordnung" root=t schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: xml cell B1 name=1 map=1 /t/anyURI anyURI
+Data: xml cell B2 name=1 map=1 /t/base64Binary base64Binary
+Data: xml cell B3 name=1 map=1 /t/boolean boolean
+Data: xml cell B4 name=1 map=1 /t/byte byte
+Data: xml cell B5 name=1 map=1 /t/date date
+Data: xml cell B6 name=1 map=1 /t/dateTime dateTime
+Data: xml cell B7 name=1 map=1 /t/decimal decimal
+Data: xml cell B8 name=1 map=1 /t/double double
+Data: xml cell B9 name=1 map=1 /t/duration duration
+Data: xml cell B10 name=1 map=1 /t/float float
+Data: xml cell B11 name=1 map=1 /t/gDay gDay
+Data: xml cell B12 name=1 map=1 /t/gMonth gMonth
+Data: xml cell B13 name=1 map=1 /t/gMonthDay gMonthDay
+Data: xml cell B14 name=1 map=1 /t/gYear gYear
+Data: xml cell B15 name=1 map=1 /t/gYearMonth gYearMonth
+Data: xml cell B16 name=1 map=1 /t/hexBinary hexBinary
+Data: xml cell B17 name=1 map=1 /t/ID ID
+Data: xml cell B18 name=1 map=1 /t/int int
+Data: xml cell B19 name=1 map=1 /t/integer integer
+Data: xml cell B20 name=1 map=1 /t/language language
+Data: xml cell B21 name=1 map=1 /t/long long
+Data: xml cell B22 name=1 map=1 /t/Name Name
+Data: xml cell B23 name=1 map=1 /t/NCName NCName
+Data: xml cell B24 name=1 map=1 /t/negativeInteger negativeInteger
+Data: xml cell B25 name=1 map=1 /t/NMTOKEN NMTOKEN
+Data: xml cell B26 name=1 map=1 /t/nonNegativeInteger nonNegativeInteger
+Data: xml cell B27 name=1 map=1 /t/nonPositiveInteger nonPositiveInteger
+Data: xml cell B28 name=1 map=1 /t/normalizedString normalizedString
+Data: xml cell B29 name=1 map=1 /t/positiveInteger positiveInteger
+Data: xml cell B30 name=1 map=1 /t/QName QName
+Data: xml cell B31 name=1 map=1 /t/short short
+Data: xml cell B32 name=1 map=1 /t/string string
+Data: xml cell B33 name=1 map=1 /t/time time
+Data: xml cell B34 name=1 map=1 /t/token token
+Data: xml cell B35 name=1 map=1 /t/unsignedByte unsignedByte
+Data: xml cell B36 name=1 map=1 /t/unsignedInt unsignedInt
+Data: xml cell B37 name=1 map=1 /t/unsignedLong unsignedLong
+Data: xml cell B38 name=1 map=1 /t/unsignedShort unsignedShort
+Data: xml cell B39 name=1 map=1 /t/anyType anyType
+Data: xml cell B40 name=1 map=1 /t/anySimpleType anyType
+Data: xml cell B41 name=1 map=1 /t/colour string
+Data: xml cell B42 name=1 map=1 /t/price decimal
+Data: xml cell B43 name=1 map=1 /t/many int
+Data: xml cell B44 name=1 map=1 /t/either int
+Data: xml cell B45 name=1 map=1 /t/bare anyType
+Data: xml cell B60 name=1 map=1 /t/price/@cur string
+== hard values 3	E573ED1C5D78
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B60 sqref=B60/></sheetView>
+Data: cols B:B width=15.140625 customWidth=1 bestFit=1
+Data: cell A1 filled
+Data: cell B1 number 49
+Data: cell D1 filled
+Data: cell A2 filled
+Data: cell B2 number 49
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell A4 filled
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell A6 filled
+Data: cell B6 filled number 22
+Data: cell A7 filled
+Data: cell B7 filled
+Data: cell A8 filled
+Data: cell B8 filled
+Data: cell A9 filled
+Data: cell B9 number 49
+Data: cell A10 filled
+Data: cell B10 filled
+Data: cell A11 filled
+Data: cell B11 number 1
+Data: cell A12 filled
+Data: cell B12 number 1
+Data: cell A13 filled
+Data: cell B13 number 16
+Data: cell A14 filled
+Data: cell B14 filled number 1
+Data: cell A15 filled
+Data: cell B15 number 17
+Data: cell A16 filled
+Data: cell B16 number 49
+Data: cell A17 filled
+Data: cell A18 filled
+Data: cell B18 filled
+Data: cell A19 filled
+Data: cell B19 filled
+Data: cell A20 filled
+Data: cell B20 number 49
+Data: cell A21 filled
+Data: cell A22 filled
+Data: cell B22 number 49
+Data: cell A23 filled
+Data: cell B23 number 49
+Data: cell A24 filled
+Data: cell A25 filled
+Data: cell B25 number 49
+Data: cell A26 filled
+Data: cell A27 filled
+Data: cell A28 filled
+Data: cell B28 number 49
+Data: cell A29 filled
+Data: cell A30 filled
+Data: cell B30 number 49
+Data: cell A31 filled
+Data: cell A32 filled
+Data: cell B32 number 49
+Data: cell A33 filled
+Data: cell B33 filled number 21
+Data: cell A34 filled
+Data: cell B34 number 49
+Data: cell A35 filled
+Data: cell A36 filled
+Data: cell A37 filled
+Data: cell A38 filled
+Data: cell A39 filled
+Data: cell B39 number 49
+Data: cell A40 filled
+Data: cell B40 number 49
+Data: cell A41 filled
+Data: cell B41 number 49
+Data: cell A42 filled
+Data: cell A43 filled
+Data: cell A44 filled
+Data: cell A45 filled
+Data: cell B45 number 49
+Data: cell A60 filled
+Data: cell B60 number 49
+Data: value A1 'anyURI'
+Data: value D1 'validation failed'
+Data: value A2 'base64Binary'
+Data: value A3 'boolean'
+Data: value B3 0
+Data: value A4 'byte'
+Data: value A5 'date'
+Data: value B5 '1899-12-31'
+Data: value A6 'dateTime'
+Data: value B6 1
+Data: value A7 'decimal'
+Data: value B7 1
+Data: value A8 'double'
+Data: value B8 '1,5'
+Data: value A9 'duration'
+Data: value A10 'float'
+Data: value B10 12345678.9
+Data: value A11 'gDay'
+Data: value A12 'gMonth'
+Data: value A13 'gMonthDay'
+Data: value A14 'gYear'
+Data: value B14 12026
+Data: value A15 'gYearMonth'
+Data: value A16 'hexBinary'
+Data: value A17 'ID'
+Data: value A18 'int'
+Data: value B18 7
+Data: value A19 'integer'
+Data: value B19 0
+Data: value A20 'language'
+Data: value A21 'long'
+Data: value A22 'Name'
+Data: value A23 'NCName'
+Data: value A24 'negativeInteger'
+Data: value A25 'NMTOKEN'
+Data: value A26 'nonNegativeInteger'
+Data: value A27 'nonPositiveInteger'
+Data: value A28 'normalizedString'
+Data: value A29 'positiveInteger'
+Data: value A30 'QName'
+Data: value A31 'short'
+Data: value A32 'string'
+Data: value A33 'time'
+Data: value B33 '10:30:00Z'
+Data: value A34 'token'
+Data: value A35 'unsignedByte'
+Data: value A36 'unsignedInt'
+Data: value A37 'unsignedLong'
+Data: value A38 'unsignedShort'
+Data: value A39 'anyType'
+Data: value A40 'anySimpleType'
+Data: value A41 'colour'
+Data: value A42 'price'
+Data: value A43 'many'
+Data: value A44 'either'
+Data: value A45 'bare'
+Data: value A60 'cur'
+xml namespaces 
+xml map 1 "t_Zuordnung" root=t schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: xml cell B1 name=1 map=1 /t/anyURI anyURI
+Data: xml cell B2 name=1 map=1 /t/base64Binary base64Binary
+Data: xml cell B3 name=1 map=1 /t/boolean boolean
+Data: xml cell B4 name=1 map=1 /t/byte byte
+Data: xml cell B5 name=1 map=1 /t/date date
+Data: xml cell B6 name=1 map=1 /t/dateTime dateTime
+Data: xml cell B7 name=1 map=1 /t/decimal decimal
+Data: xml cell B8 name=1 map=1 /t/double double
+Data: xml cell B9 name=1 map=1 /t/duration duration
+Data: xml cell B10 name=1 map=1 /t/float float
+Data: xml cell B11 name=1 map=1 /t/gDay gDay
+Data: xml cell B12 name=1 map=1 /t/gMonth gMonth
+Data: xml cell B13 name=1 map=1 /t/gMonthDay gMonthDay
+Data: xml cell B14 name=1 map=1 /t/gYear gYear
+Data: xml cell B15 name=1 map=1 /t/gYearMonth gYearMonth
+Data: xml cell B16 name=1 map=1 /t/hexBinary hexBinary
+Data: xml cell B17 name=1 map=1 /t/ID ID
+Data: xml cell B18 name=1 map=1 /t/int int
+Data: xml cell B19 name=1 map=1 /t/integer integer
+Data: xml cell B20 name=1 map=1 /t/language language
+Data: xml cell B21 name=1 map=1 /t/long long
+Data: xml cell B22 name=1 map=1 /t/Name Name
+Data: xml cell B23 name=1 map=1 /t/NCName NCName
+Data: xml cell B24 name=1 map=1 /t/negativeInteger negativeInteger
+Data: xml cell B25 name=1 map=1 /t/NMTOKEN NMTOKEN
+Data: xml cell B26 name=1 map=1 /t/nonNegativeInteger nonNegativeInteger
+Data: xml cell B27 name=1 map=1 /t/nonPositiveInteger nonPositiveInteger
+Data: xml cell B28 name=1 map=1 /t/normalizedString normalizedString
+Data: xml cell B29 name=1 map=1 /t/positiveInteger positiveInteger
+Data: xml cell B30 name=1 map=1 /t/QName QName
+Data: xml cell B31 name=1 map=1 /t/short short
+Data: xml cell B32 name=1 map=1 /t/string string
+Data: xml cell B33 name=1 map=1 /t/time time
+Data: xml cell B34 name=1 map=1 /t/token token
+Data: xml cell B35 name=1 map=1 /t/unsignedByte unsignedByte
+Data: xml cell B36 name=1 map=1 /t/unsignedInt unsignedInt
+Data: xml cell B37 name=1 map=1 /t/unsignedLong unsignedLong
+Data: xml cell B38 name=1 map=1 /t/unsignedShort unsignedShort
+Data: xml cell B39 name=1 map=1 /t/anyType anyType
+Data: xml cell B40 name=1 map=1 /t/anySimpleType anyType
+Data: xml cell B41 name=1 map=1 /t/colour string
+Data: xml cell B42 name=1 map=1 /t/price decimal
+Data: xml cell B43 name=1 map=1 /t/many int
+Data: xml cell B44 name=1 map=1 /t/either int
+Data: xml cell B45 name=1 map=1 /t/bare anyType
+Data: xml cell B60 name=1 map=1 /t/price/@cur string
+== odd unknown	F7A2B6318352
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 number 49
+Data: value B1 'Corner'
+Data: value H1 'validation failed'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 1
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== odd missing	DED7F42382DC
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=7 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 number 14
+Data: cell C6 filled
+Data: cell E6 number 49
+Data: value B1 'Corner'
+Data: value H1 'validation failed'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value C6 1
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== odd required	AD34CC40A050
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 number 49
+Data: value B1 'Corner'
+Data: value H1 'validation failed'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value B6 46053
+Data: value C6 1
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== odd order	26D25FFD3171
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 number 49
+Data: value B1 'Corner'
+Data: value H1 'validation failed'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 1
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== odd twice	644CF46D86F2
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 number 49
+Data: value B1 'Corner'
+Data: value H1 'validation failed'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 1
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== odd value	99BE7FA665EE
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=9.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 number 49
+Data: value B1 'Corner'
+Data: value H1 'validation failed'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 'x'
+Data: value B6 'D'
+Data: value C6 'a lot'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== odd empty	D362101DE32D
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=7 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 number 14
+Data: cell E6 number 49
+Data: value B1 'Corner'
+Data: value H1 'validation failed'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== odd root	F27C76E99937
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=6.570312 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 number 49
+Data: cell H1 filled
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: value H1 'validation failed'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== spaces	99F6FD661AD0
+sheet 1 Data
+sheet 2 Second
+Data: cols A:A width=7.855469 customWidth=1 bestFit=1
+Data: cols B:B width=7.285156 customWidth=1 bestFit=1
+Data: cols C:C width=7.710938 customWidth=1 bestFit=1
+Data: cell A1 number 49
+Data: cell H1 filled
+Data: cell H2 filled
+Data: cell A3 filled number 49
+Data: cell B3 filled number 49
+Data: cell C3 filled
+Data: value H1 'success'
+Data: value H2 'validation failed'
+Data: value A3 'Code'
+Data: value B3 'Title'
+Data: value C3 'Price'
+xml namespaces xmlns:ns1='urn:shop'
+xml map 1 "shop_Zuordnung" root=shop schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 urn:shop
+Data: table 2 Tabelle2 A3:C4 type=xml waits=1 filter=A3:C4 
+Data: Tabelle2 column "Code" unique=code map=1 /ns1:shop/ns1:item/@code string
+Data: Tabelle2 column "Title" unique=ns1:title map=1 /ns1:shop/ns1:item/ns1:title string
+Data: Tabelle2 column "Price" unique=ns1:price map=1 /ns1:shop/ns1:item/ns1:price decimal
+Data: xml cell A1 name=1 map=1 /ns1:shop/ns1:name string
+== maps	5F27C6291190
+refused xml-bind A1 /shop/name
+refused xml-bind A3 /orders/shop map=orders_Zuordnung1
+refused xml-bind A4 /t map=Kinds
+refused xml-bind A6 /shop/name
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=A6 sqref=A6/></sheetView>
+Data: cell A1 number 49
+Data: cell A2 number 49
+Data: cell A5 number 49
+xml namespaces xmlns:ns1='urn:shop'
+xml map 3 "Kinds" root=t schema=Schema3 AutoFit PreserveSortAFLayout PreserveFormat
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml map 2 "orders_Zuordnung1" root=orders schema=Schema2 AutoFit PreserveSortAFLayout PreserveFormat
+xml map 4 "shop_Zuordnung" root=shop schema=Schema4 ShowImportExportValidationErrors Append
+xml schema Schema1 
+xml schema Schema2 
+xml schema Schema3 
+xml schema Schema4 urn:shop
+Data: xml cell A1 name=1 map=1 /orders/shop string
+Data: xml cell A2 name=1 map=2 /orders/shop string
+Data: xml cell A5 name=1 map=3 /t/int int
+== new nested	C98C7AA6378A
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:D3/></sheetView>
+Data: cols B:B width=8.285156 customWidth=1 bestFit=1
+Data: cols C:C width=7.570312 customWidth=1 bestFit=1
+Data: cols D:D width=7.425781 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell B3 filled number 49
+Data: cell C3 filled
+Data: cell D3 filled
+Data: cell B4 filled number 49
+Data: cell C4 filled
+Data: cell D4 filled
+Data: cell B5 filled number 49
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell B6 filled number 49
+Data: cell C6 filled
+Data: value B2 'name'
+Data: value C2 'floor'
+Data: value D2 'item'
+Data: value B3 'A'
+Data: value C3 1
+Data: value D3 1
+Data: value B4 'A'
+Data: value C4 1
+Data: value D4 2
+Data: value B5 'B'
+Data: value C5 2
+Data: value D5 3
+Data: value B6 'C'
+Data: value C6 1
+xml namespaces 
+xml map 1 "shop_Zuordnung" root=shop schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /shop  nillable=true
+xml schema Schema1: /shop/dept  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /shop/dept/item integer form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /shop/dept/@name string form=unqualified
+xml schema Schema1: /shop/dept/@floor integer form=unqualified
+Data: table 1 Tabelle1 B2:D6 type=xml waits= filter=B2:D6 
+Data: Tabelle1 column "name" unique=name map=1 /shop/dept/@name string
+Data: Tabelle1 column "floor" unique=floor map=1 /shop/dept/@floor integer
+Data: Tabelle1 column "item" unique=item map=1 /shop/dept/item integer
+== new lists	311E8DB3786D
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:E3/></sheetView>
+Data: cols B:B width=7.140625 customWidth=1 bestFit=1
+Data: cols C:D width=4.285156 customWidth=1 bestFit=1
+Data: cols E:E width=4.425781 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell B3 filled number 49
+Data: cell C3 filled
+Data: cell D3 number 49
+Data: cell E3 number 49
+Data: cell B4 filled number 49
+Data: cell C4 filled
+Data: cell D4 number 49
+Data: cell E4 number 49
+Data: cell B5 filled number 49
+Data: cell D5 filled number 49
+Data: cell E5 number 49
+Data: cell B6 filled number 49
+Data: cell D6 filled number 49
+Data: cell E6 number 49
+Data: cell B7 filled number 49
+Data: cell D7 filled number 49
+Data: cell E7 number 49
+Data: cell B8 filled number 49
+Data: cell D8 number 49
+Data: cell E8 filled number 49
+Data: value B2 'kind'
+Data: value C2 'x'
+Data: value D2 'y'
+Data: value E2 'z'
+Data: value B3 'k'
+Data: value C3 1
+Data: value B4 'k'
+Data: value C4 2
+Data: value B5 'k'
+Data: value D5 'a'
+Data: value B6 'k'
+Data: value D6 'b'
+Data: value B7 'k'
+Data: value D7 'c'
+Data: value B8 'k'
+Data: value E8 'end'
+xml namespaces 
+xml map 1 "all_Zuordnung" root=all schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /all  nillable=true
+xml schema Schema1: /all/x integer form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /all/y string form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /all/z string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /all/@kind string form=unqualified
+Data: table 1 Tabelle1 B2:E8 type=xml waits= filter=B2:E8 
+Data: Tabelle1 column "kind" unique=kind map=1 /all/@kind string
+Data: Tabelle1 column "x" unique=x map=1 /all/x integer
+Data: Tabelle1 column "y" unique=y map=1 /all/y string
+Data: Tabelle1 column "z" unique=z map=1 /all/z string
+== new card	F53602EFFFBA
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=G2 sqref=G2/></sheetView>
+Data: cols B:B width=2 customWidth=1 bestFit=1
+Data: cols C:C width=4.570312 customWidth=1 bestFit=1
+Data: cols D:D width=10.140625 customWidth=1 bestFit=1
+Data: cols E:E width=15.140625 customWidth=1 bestFit=1
+Data: cols F:F width=4 customWidth=1 bestFit=1
+Data: cols G:G width=4.425781 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled number 49
+Data: cell D2 filled number 14
+Data: cell E2 filled number 22
+Data: cell F2 filled
+Data: cell G2 filled number 49
+Data: value B2 7
+Data: value C2 'Ann'
+Data: value D2 29254
+Data: value E2 46053.4375
+Data: value F2 1.5
+Data: value G2 'EUR'
+xml namespaces 
+xml map 1 "card_Zuordnung" root=card schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /card  nillable=true
+xml schema Schema1: /card/first string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /card/born date form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /card/at dateTime form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /card/price  form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /card/price text double
+xml schema Schema1: /card/price/@cur string form=unqualified
+xml schema Schema1: /card/@id integer form=unqualified
+Data: xml cell B2 name=id map=1 /card/@id integer
+Data: xml cell C2 name=first map=1 /card/first string
+Data: xml cell D2 name=born map=1 /card/born date
+Data: xml cell E2 name=at map=1 /card/at dateTime
+Data: xml cell F2 name=price map=1 /card/price double
+Data: xml cell G2 name=cur map=1 /card/price/@cur string
+== new prices	DFD7379A2100
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:E3/></sheetView>
+Data: cols B:B width=7.710938 customWidth=1 bestFit=1
+Data: cols C:C width=6 customWidth=1 bestFit=1
+Data: cols D:D width=8.285156 customWidth=1 bestFit=1
+Data: cols E:E width=9.285156 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell B3 filled
+Data: cell C3 filled number 49
+Data: cell D3 filled number 49
+Data: cell E3 number 49
+Data: cell B4 filled
+Data: cell C4 filled number 49
+Data: cell D4 filled number 49
+Data: cell E4 filled number 49
+Data: value B2 'price'
+Data: value C2 'cur'
+Data: value D2 'name'
+Data: value E2 'name2'
+Data: value B3 1.5
+Data: value C3 'EUR'
+Data: value D3 'Pen'
+Data: value B4 2
+Data: value C4 'USD'
+Data: value D4 'Ink'
+Data: value E4 'cap'
+xml namespaces 
+xml map 1 "shop_Zuordnung" root=shop schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /shop  nillable=true
+xml schema Schema1: /shop/item  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /shop/item/price  form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /shop/item/price text double
+xml schema Schema1: /shop/item/price/@cur string form=unqualified
+xml schema Schema1: /shop/item/name string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /shop/item/part  form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /shop/item/part/name string form=unqualified minOccurs=0 nillable=true
+Data: table 1 Tabelle1 B2:E4 type=xml waits= filter=B2:E4 
+Data: Tabelle1 column "price" unique=price map=1 /shop/item/price double
+Data: Tabelle1 column "cur" unique=cur map=1 /shop/item/price/@cur string
+Data: Tabelle1 column "name" unique=name map=1 /shop/item/name string
+Data: Tabelle1 column "name2" unique=name map=1 /shop/item/part/name string
+== new kinds	A0D8FF15899B
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:P3/></sheetView>
+Data: cols B:B width=4.285156 customWidth=1 bestFit=1
+Data: cols C:C width=4.425781 customWidth=1 bestFit=1
+Data: cols D:D width=4.140625 customWidth=1 bestFit=1
+Data: cols E:E width=10.140625 customWidth=1 bestFit=1
+Data: cols F:F width=7.570312 customWidth=1 bestFit=1
+Data: cols G:G width=8.140625 customWidth=1 bestFit=1
+Data: cols H:H width=15.140625 customWidth=1 bestFit=1
+Data: cols I:I width=4.425781 customWidth=1 bestFit=1
+Data: cols J:J width=7 customWidth=1 bestFit=1
+Data: cols K:K width=3.855469 customWidth=1 bestFit=1
+Data: cols L:L width=4.285156 customWidth=1 bestFit=1
+Data: cols M:M width=3.855469 customWidth=1 bestFit=1
+Data: cols N:N width=6.570312 customWidth=1 bestFit=1
+Data: cols O:O width=12 customWidth=1 bestFit=1
+Data: cols P:P width=4.425781 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell F2 filled
+Data: cell G2 filled
+Data: cell H2 filled
+Data: cell I2 filled
+Data: cell J2 filled
+Data: cell K2 filled
+Data: cell L2 filled
+Data: cell M2 filled
+Data: cell N2 filled
+Data: cell O2 filled
+Data: cell P2 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell D3 filled
+Data: cell E3 filled number 14
+Data: cell F3 filled
+Data: cell G3 filled number 21
+Data: cell H3 filled number 22
+Data: cell I3 filled number 49
+Data: cell J3 filled
+Data: cell K3 number 49
+Data: cell L3 filled number 49
+Data: cell M3 filled
+Data: cell N3 filled
+Data: cell O3 filled
+Data: cell P3 filled number 49
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell D4 filled
+Data: cell E4 filled number 14
+Data: cell F4 filled
+Data: cell G4 filled number 21
+Data: cell H4 filled number 22
+Data: cell I4 filled number 49
+Data: cell J4 filled
+Data: cell K4 filled number 49
+Data: cell L4 number 49
+Data: cell M4 filled
+Data: cell N4 filled
+Data: cell O4 filled
+Data: cell P4 filled number 49
+Data: value B2 'a'
+Data: value C2 'b'
+Data: value D2 'c'
+Data: value E2 'd'
+Data: value F2 'e'
+Data: value G2 'f'
+Data: value H2 'g'
+Data: value I2 'h'
+Data: value J2 'i'
+Data: value K2 'j'
+Data: value L2 'k'
+Data: value M2 'l'
+Data: value N2 'm'
+Data: value O2 'n'
+Data: value P2 'o'
+Data: value B3 1
+Data: value C3 1
+Data: value D3 1
+Data: value E3 46053
+Data: value F3 TRUE
+Data: value G3 0.4375
+Data: value H3 46053.4375
+Data: value I3 'x'
+Data: value J3 100000
+Data: value L3 '5'
+Data: value M3 1
+Data: value N3 1
+Data: value O3 1.23456789012E+19
+Data: value P3 '.5'
+Data: value B4 2
+Data: value C4 2
+Data: value D4 2
+Data: value E4 46081
+Data: value F4 FALSE
+Data: value G4 0.458333333333
+Data: value H4 46054.4375
+Data: value I4 '2'
+Data: value J4 2
+Data: value K4 '5'
+Data: value M4 -1
+Data: value N4 TRUE
+Data: value O4 1
+Data: value P4 '1'
+xml namespaces 
+xml map 1 "t_Zuordnung" root=t schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /t  nillable=true
+xml schema Schema1: /t/r  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /t/r/a integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/b integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/c double form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/d date form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/e boolean form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/f time form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/g dateTime form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/h string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/i double form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/j string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/k string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/l integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/m boolean form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/n integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /t/r/o string form=unqualified minOccurs=0 nillable=true
+Data: table 1 Tabelle1 B2:P4 type=xml waits= filter=B2:P4 
+Data: Tabelle1 column "a" unique=a map=1 /t/r/a integer
+Data: Tabelle1 column "b" unique=b map=1 /t/r/b integer
+Data: Tabelle1 column "c" unique=c map=1 /t/r/c double
+Data: Tabelle1 column "d" unique=d map=1 /t/r/d date
+Data: Tabelle1 column "e" unique=e map=1 /t/r/e boolean
+Data: Tabelle1 column "f" unique=f map=1 /t/r/f time
+Data: Tabelle1 column "g" unique=g map=1 /t/r/g dateTime
+Data: Tabelle1 column "h" unique=h map=1 /t/r/h string
+Data: Tabelle1 column "i" unique=i map=1 /t/r/i double
+Data: Tabelle1 column "j" unique=j map=1 /t/r/j string
+Data: Tabelle1 column "k" unique=k map=1 /t/r/k string
+Data: Tabelle1 column "l" unique=l map=1 /t/r/l integer
+Data: Tabelle1 column "m" unique=m map=1 /t/r/m boolean
+Data: Tabelle1 column "n" unique=n map=1 /t/r/n integer
+Data: Tabelle1 column "o" unique=o map=1 /t/r/o string
+== new late	A24091F4E94D
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:D3/></sheetView>
+Data: cols B:B width=4.285156 customWidth=1 bestFit=1
+Data: cols C:C width=4.140625 customWidth=1 bestFit=1
+Data: cols D:D width=4.425781 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell D4 filled
+Data: cell D5 filled
+Data: value B2 'a'
+Data: value C2 'c'
+Data: value D2 'b'
+Data: value B3 1
+Data: value C3 2
+Data: value B4 3
+Data: value C4 5
+Data: value D4 4
+Data: value D5 6
+xml namespaces 
+xml map 1 "w_Zuordnung" root=w schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /w  nillable=true
+xml schema Schema1: /w/r  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /w/r/a integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/c integer form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/b integer form=unqualified minOccurs=0 nillable=true
+Data: table 1 Tabelle1 B2:D5 type=xml waits= filter=B2:D5 
+Data: Tabelle1 column "a" unique=a map=1 /w/r/a integer
+Data: Tabelle1 column "c" unique=c map=1 /w/r/c integer
+Data: Tabelle1 column "b" unique=b map=1 /w/r/b integer
+== new links	0EDEE4ABBF92
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:C3/></sheetView>
+Data: cols B:B width=15 customWidth=1 bestFit=1
+Data: cols C:C width=12.710938 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell B3 filled number 49
+Data: cell C3 filled number 49
+Data: cell B4 filled number 49
+Data: cell C4 filled number 49
+Data: value B2 'a'
+Data: value C2 'b'
+Data: value B3 'http://a.b/c'
+Data: value C3 'mailto:a@b.c'
+Data: value B4 'see http://a.b/c'
+Data: value C4 'x'
+xml namespaces 
+xml map 1 "w_Zuordnung" root=w schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /w  nillable=true
+xml schema Schema1: /w/r  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /w/r/a string form=unqualified minOccurs=0 nillable=true
+xml schema Schema1: /w/r/b string form=unqualified minOccurs=0 nillable=true
+Data: table 1 Tabelle1 B2:C4 type=xml waits= filter=B2:C4 
+Data: Tabelle1 column "a" unique=a map=1 /w/r/a string
+Data: Tabelle1 column "b" unique=b map=1 /w/r/b string
+== new and again	5D1000C16778
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:D3/></sheetView>
+Data: cols B:B width=8.285156 customWidth=1 bestFit=1
+Data: cols C:C width=7.570312 customWidth=1 bestFit=1
+Data: cols D:D width=7.425781 customWidth=1 bestFit=1
+Data: cell H1 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell B3 filled number 49
+Data: cell C3 filled
+Data: cell D3 filled
+Data: cell B4 filled number 49
+Data: cell C4 filled
+Data: cell D4 filled
+Data: cell B5 filled number 49
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell B6 filled number 49
+Data: cell C6 filled
+Data: cell B7 filled number 49
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell B8 filled number 49
+Data: cell C8 filled
+Data: cell D8 filled
+Data: cell B9 filled number 49
+Data: cell C9 filled
+Data: cell D9 filled
+Data: cell B10 filled number 49
+Data: cell C10 filled
+Data: value H1 'success'
+Data: value B2 'name'
+Data: value C2 'floor'
+Data: value D2 'item'
+Data: value B3 'A'
+Data: value C3 1
+Data: value D3 1
+Data: value B4 'A'
+Data: value C4 1
+Data: value D4 2
+Data: value B5 'B'
+Data: value C5 2
+Data: value D5 3
+Data: value B6 'C'
+Data: value C6 1
+Data: value B7 'A'
+Data: value C7 1
+Data: value D7 1
+Data: value B8 'A'
+Data: value C8 1
+Data: value D8 2
+Data: value B9 'B'
+Data: value C9 2
+Data: value D9 3
+Data: value B10 'C'
+Data: value C10 1
+xml namespaces 
+xml map 1 "shop_Zuordnung" root=shop schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+xml schema Schema1: /shop  nillable=true
+xml schema Schema1: /shop/dept  form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /shop/dept/item integer form=unqualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /shop/dept/@name string form=unqualified
+xml schema Schema1: /shop/dept/@floor integer form=unqualified
+Data: table 1 Tabelle1 B2:D10 type=xml waits= filter=B2:D10 
+Data: Tabelle1 column "name" unique=name map=1 /shop/dept/@name string
+Data: Tabelle1 column "floor" unique=floor map=1 /shop/dept/@floor integer
+Data: Tabelle1 column "item" unique=item map=1 /shop/dept/item integer
+== new spaces	EB07A156DFF7
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B2 sqref=B2:E3/></sheetView>
+Data: cols B:B width=11.855469 customWidth=1 bestFit=1
+Data: cols C:C width=7.570312 customWidth=1 bestFit=1
+Data: cols D:D width=10.570312 customWidth=1 bestFit=1
+Data: cols E:E width=11.285156 customWidth=1 bestFit=1
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+Data: cell B3 filled number 49
+Data: cell C3 filled
+Data: cell D3 filled number 49
+Data: cell E3 filled
+Data: cell B4 filled number 49
+Data: cell C4 filled
+Data: cell D4 filled number 49
+Data: cell E4 filled
+Data: value B2 'ns1:name'
+Data: value C2 'code'
+Data: value D2 'ns1:title'
+Data: value E2 'ns1:price'
+Data: value B3 'Corner'
+Data: value C3 1
+Data: value D3 'Pen'
+Data: value E3 1.5
+Data: value B4 'Corner'
+Data: value C4 2
+Data: value D4 'Ink'
+Data: value E4 12
+xml namespaces xmlns:ns1='urn:shop'
+xml map 1 "shop_Zuordnung" root=shop schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 urn:shop
+xml schema Schema1: /shop  nillable=true
+xml schema Schema1: /shop/name string form=qualified minOccurs=0 nillable=true
+xml schema Schema1: /shop/item  form=qualified maxOccurs=unbounded minOccurs=0 nillable=true
+xml schema Schema1: /shop/item/title string form=qualified minOccurs=0 nillable=true
+xml schema Schema1: /shop/item/price double form=qualified minOccurs=0 nillable=true
+xml schema Schema1: /shop/item/@code integer form=unqualified
+Data: table 1 Tabelle1 B2:E4 type=xml waits= filter=B2:E4 
+Data: Tabelle1 column "ns1:name" unique=ns1:name map=1 /ns1:shop/ns1:name string
+Data: Tabelle1 column "code" unique=code map=1 /ns1:shop/ns1:item/@code integer
+Data: Tabelle1 column "ns1:title" unique=ns1:title map=1 /ns1:shop/ns1:item/ns1:title string
+Data: Tabelle1 column "ns1:price" unique=ns1:price map=1 /ns1:shop/ns1:item/ns1:price double

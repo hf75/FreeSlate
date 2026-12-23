@@ -1,0 +1,583 @@
+# XML maps: made from schemas and documents, bound to cells and tables, filled from documents (tools/XlsxCheck/Make/ToolWords.Xml.cs).
+# The files stand in the folder xml.
+
+== bound
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+
+== bound one by one
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+xml-bind A6 /orders/order/@no repeat=1
+xml-bind B6 /orders/order/day repeat=1
+xml-bind C6 /orders/order/note repeat=1
+xml-bind E6 /orders/order/amount
+xml-bind E7 /orders/order/paid repeat=0
+xml-bind E8 /orders/order/line/item repeat=1
+xml-import orders.xml say=H1
+
+== filled
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml say=H1
+
+== fewer
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+xml-import one.xml say=H1
+
+== none
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+xml-import none.xml say=H1
+
+== none and again
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+xml-import none.xml
+xml-import five.xml say=H1
+
+== appended
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+xml-import one.xml overwrite=0 say=H1
+xml-set append=1
+xml-import five.xml say=H2
+xml-import one.xml overwrite=1 say=H3
+
+== below
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+rows A8 "below" / "more"
+rows C10 7
+rows F7 "beside" / "beside 8" / "beside 9"
+set G1 =A8&A9
+xml-import orders.xml
+
+== below and back
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+rows A8 "below" / "more"
+rows F7 "beside" / "beside 8" / "beside 9"
+xml-import five.xml
+xml-import one.xml
+
+== own columns
+base Data Second
+sheet Data
+xml-map orders.xsd
+rows A1 "No" "Own" "Amount" "Twice" "Note"
+make-table A1:E2
+xml-bind A2 /orders/order/@no
+xml-bind C2 /orders/order/amount
+xml-bind E2 /orders/order/note
+set D2 =C2*2
+set B2 "mine"
+xml-import orders.xml
+set B3 "second"
+xml-import five.xml
+xml-import one.xml
+
+== formats kept
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+format B1 fill=#FFFF00
+format B6 number="yyyy-mm-dd" bold=1
+format C6 number="0.00"
+format E5:E6 fill=#DDEBF7
+format D6 number="0"
+xml-import orders.xml
+
+== formats not kept
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+format B1 fill=#FFFF00
+format B6 number="yyyy-mm-dd" bold=1
+format C6 number="0.00"
+format E5:E6 fill=#DDEBF7
+format D6 number="0"
+xml-set format=0
+xml-import orders.xml
+
+== filter
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+filter-table A5 3 7
+xml-import five.xml
+
+== filter not kept
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-set filter=0
+xml-import orders.xml
+filter-table A5 3 7
+xml-import five.xml
+
+== totals
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+show-totals A5 1
+xml-import orders.xml
+xml-import one.xml
+xml-import five.xml overwrite=0
+
+== map deleted
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+xml-map types.xsd
+xml-bind H5 /t/int
+xml-delete-map orders_Zuordnung
+
+== unbound
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+xml-unbind B1
+xml-unbind C6
+xml-import one.xml
+
+== rebound
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-unbind C5
+xml-bind D6 /orders/order/amount
+xml-import orders.xml
+
+== edits
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+insert-lines 1:2
+insert-lines B:B
+move-cells C3 H9
+xml-import one.xml say=K1
+
+== edits 2
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+delete-lines 2:2
+move-cells B1 A1 Second
+delete-lines C:C
+xml-import one.xml say=K1
+
+== columns put in
+base Data Second
+sheet Data
+xml-map orders.xsd
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+insert-lines B:B
+
+== columns put in left
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+rows C5 "No" "Day"
+make-table C5:D6
+xml-bind C5 /orders/order/@no
+xml-bind D6 /orders/order/day
+xml-import orders.xml
+insert-lines B:B
+insert-lines A:A
+
+== columns taken out
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+delete-lines D:D
+
+== filter again
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import five.xml
+filter-table A5 1 3 4
+xml-import five.xml
+
+== filter grows
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import one.xml
+filter-table A5 1 9
+xml-import five.xml
+
+== filter shrinks
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import five.xml
+filter-table A5 1 1 9
+xml-import one.xml
+
+== sheets filled
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+copy-sheet Data
+sheet Data
+xml-import one.xml say=H1
+
+== range copied
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+copy-cells A5:E8 H5
+copy-cells B1:B3 H1
+
+== tables above
+base Data Second
+sheet Data
+rows B1 "a" "b"
+make-table B1:C2
+rows A5 "a" "b" "c" "d" "e"
+make-table A5:E6
+insert-lines B:B
+insert-lines C:C
+delete-lines C:C
+delete-lines B:B
+insert-lines D:D
+delete-lines E:E
+delete-lines 1:3
+
+== tables beside
+base Data Second
+sheet Data
+rows A1 "a" "b"
+make-table A1:B6
+rows D3 "a" "b"
+make-table D3:E6
+insert-lines 5:5
+insert-lines 3:3
+delete-lines 5:5
+insert-lines 1:1
+delete-lines 3:3
+delete-lines 1:12
+
+== sheets
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+xml-import orders.xml
+copy-sheet Data
+rename-sheet "Copy"
+
+== sheet gone
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+sheet Second
+xml-bind A1 /orders/order/@no repeat=1
+sheet Data
+xml-import orders.xml
+delete-sheet Second
+xml-import one.xml say=H1
+
+== protected
+base Data Second
+sheet Data
+xml-map orders.xsd
+xml-bind B1 /orders/shop
+xml-bind B2 /orders/@year
+xml-bind B3 /orders/opened
+rows A5 "No" "Day" "Amount" "Paid" "Note"
+make-table A5:E6
+xml-bind A5 /orders/order/@no
+xml-bind B6 /orders/order/day
+xml-bind C6 /orders/order/amount
+xml-bind D6 /orders/order/paid
+xml-bind E6 /orders/order/note
+protect
+xml-import orders.xml say=H1

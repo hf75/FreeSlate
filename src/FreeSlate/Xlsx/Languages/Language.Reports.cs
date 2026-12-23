@@ -25,6 +25,9 @@ sealed partial class Language
     static readonly ScenarioWords germanScenarios = new("Erstellt von {0} am {1}", "Modifiziert von {0} am {1}", "Szenariobericht", "PivotTable-Szenario", "Aktuelle Werte:", "Veränderbare Zellen:", "Ergebniszellen:",
         ["Hinweis: Die Aktuelle Wertespalte repräsentiert die Werte der veränderbaren", "Zellen zum Zeitpunkt, als der Szenariobericht erstellt wurde. Veränderbare Zellen", "für Szenarien sind in grau hervorgehoben."], "von", "Erg.");
 
+    /// <summary>What Excel calls a new XML map after its root element: orders_Map, orders_Zuordnung (measured); the other languages say it in English.</summary>
+    public string XmlMapName(string root) => root + (Name == "de" ? "_Zuordnung" : "_Map");
+
     /// <summary>What Excel says of scenarios.</summary>
     public ScenarioWords Scenarios => Name == "de" ? germanScenarios : englishScenarios;
 }

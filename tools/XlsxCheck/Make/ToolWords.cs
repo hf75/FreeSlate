@@ -58,7 +58,7 @@ public sealed partial class ToolWords : MakeWords
                 sheet.Scenarios.CreateSummary([.. line.Words.SelectMany(w => Ranges(w))]);
                 return true;
         }
-        return Edited(book, sheet, line) || Consolidated(book, sheet, line) || Viewed(book, sheet, line);
+        return Edited(book, sheet, line) || Consolidated(book, sheet, line) || Viewed(book, sheet, line) || Mapped(book, sheet, line);
     }
 
     /// <summary>
@@ -199,6 +199,9 @@ public sealed partial class ToolWords : MakeWords
             case "move-cells":
                 sheet.MoveCells(line[0], line.Words.Count > 2 ? book.Sheet(line[2])! : sheet, line[1]);
                 return true;
+            case "copy-cells":
+                sheet.CopyCells(line[0], line[1]);
+                return true;
             case "rename-sheet":
                 book.RenameSheet(sheet, line[0]);
                 return true;
@@ -229,6 +232,9 @@ public sealed partial class ToolWords : MakeWords
                     sheet.Range[line[0]].Cut(target.Range[line[1]]);
                     return true;
                 }
+            case "copy-cells":
+                sheet.Range[line[0]].Copy(sheet.Range[line[1]]);
+                return true;
             case "rename-sheet":
                 sheet.Name = line[0];
                 return true;
@@ -302,7 +308,7 @@ public sealed partial class ToolWords : MakeWords
                      ("TopRow", line.Flag("top") ?? false), ("LeftColumn", line.Flag("left") ?? false), ("CreateLinks", line.Flag("links") ?? false)]));
                 return true;
         }
-        return EditedExcel(book, sheet, line) || ViewedExcel(book, sheet, line);
+        return EditedExcel(book, sheet, line) || ViewedExcel(book, sheet, line) || MappedExcel(book, sheet, line);
     }
 
     // ---------------------------------------------------------------- what the files say
@@ -337,8 +343,9 @@ public sealed partial class ToolWords : MakeWords
         var facts = new List<string>();
         foreach (var (name, root) in sheets)
             facts.AddRange(Children(root, "scenarios").SelectMany(ScenarioFacts).Select(f => $"{name}: {f}"));
-        if (facts.Count > 0 || sheets.Any(s => s.Root.Elements().Any(e => e.Name.LocalName is "dataConsolidate")))
+        if (facts.Count > 0 || sheets.Any(s => s.Root.Elements().Any(e => e.Name.LocalName is "dataConsolidate")) || file.GetEntry("xl/xmlMaps.xml") != null)
             facts.AddRange(Cells(file, sheets));
+        facts.AddRange(XmlFacts(file, sheets, Children(Children(book, "sheets").First(), "sheet").ToDictionary(s => (string)s.Attribute("name")!, s => targets[(string)s.Attributes().First(a => a.Name.LocalName == "id")])));
         facts.AddRange(ViewFacts(book, sheets));
         return facts;
     }
