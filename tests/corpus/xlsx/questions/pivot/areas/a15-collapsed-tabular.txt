@@ -1,0 +1,95 @@
+# Three fields on the rows in tabular form, an item of the first and one of the second closed.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+row C
+column D
+value N sum "Total N"
+layout tabular
+collapse A Ay
+collapse B By
+
+area type=origin dataOnly=0 labelOnly=1 outline=0
+area type=topRight dataOnly=0 labelOnly=1 outline=0
+area dataOnly=0 labelOnly=1 grandRow=1 outline=0
+area dataOnly=0 grandRow=1 outline=0
+area dataOnly=0 labelOnly=1 grandCol=1 outline=0
+area dataOnly=0 grandCol=1 outline=0
+area type=all dataOnly=0 labelOnly=1 outline=0
+area outline=0 collapsedLevelsAreSubtotals=1
+area dataOnly=0 labelOnly=1 0:1
+area dataOnly=0 0:1
+area 0:1
+area 0:*
+area collapsedLevelsAreSubtotals=1 0:1
+area 0(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 0(defaultSubtotal):1
+area dataOnly=0 0(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 0:1
+area dataOnly=0 outline=0 0:1
+area outline=0 0:1
+area outline=0 0:*
+area outline=0 collapsedLevelsAreSubtotals=1 0:1
+area outline=0 0(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):1
+area dataOnly=0 outline=0 0(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 1:1
+area dataOnly=0 1:1
+area 1:1
+area 1:*
+area collapsedLevelsAreSubtotals=1 1:1
+area 1(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 1(defaultSubtotal):1
+area dataOnly=0 1(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 1:1
+area dataOnly=0 outline=0 1:1
+area outline=0 1:1
+area outline=0 1:*
+area outline=0 collapsedLevelsAreSubtotals=1 1:1
+area outline=0 1(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 1(defaultSubtotal):1
+area dataOnly=0 outline=0 1(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 1:0
+area dataOnly=0 1:0
+area 1:0
+area collapsedLevelsAreSubtotals=1 1:0
+area 1(defaultSubtotal):0
+area dataOnly=0 labelOnly=1 1(defaultSubtotal):0
+area dataOnly=0 1(defaultSubtotal):0
+area dataOnly=0 labelOnly=1 outline=0 1:0
+area dataOnly=0 outline=0 1:0
+area outline=0 1:0
+area outline=0 collapsedLevelsAreSubtotals=1 1:0
+area outline=0 1(defaultSubtotal):0
+area dataOnly=0 labelOnly=1 outline=0 1(defaultSubtotal):0
+area dataOnly=0 outline=0 1(defaultSubtotal):0
+area dataOnly=0 labelOnly=1 2:1
+area dataOnly=0 2:1
+area 2:1
+area 2:*
+area collapsedLevelsAreSubtotals=1 2:1
+area 2(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 2(defaultSubtotal):1
+area dataOnly=0 2(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 2:1
+area dataOnly=0 outline=0 2:1
+area outline=0 2:1
+area outline=0 2:*
+area outline=0 collapsedLevelsAreSubtotals=1 2:1
+area outline=0 2(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 2(defaultSubtotal):1
+area dataOnly=0 outline=0 2(defaultSubtotal):1
+area outline=0 0(selected=0):1 1(defaultSubtotal):0
+area outline=0 0:1 1(selected=0,defaultSubtotal):0
+area dataOnly=0 outline=0 0:1 1(selected=0,defaultSubtotal):0
+area outline=0 0:1 1(selected=0):0
+area dataOnly=0 outline=0 0:1 1(selected=0):0
+area dataOnly=0 labelOnly=1 outline=0 0:1 1(selected=0):0
+area dataOnly=0 labelOnly=1 0:1 1(selected=0):0
+area dataOnly=0 labelOnly=1 outline=0 0:1 1:0
+area dataOnly=0 outline=0 0:1 1:0
+area dataOnly=0 labelOnly=1 0:1 1:0
+area dataOnly=0 0:1 1:0
+area dataOnly=0 labelOnly=1 outline=0 0(selected=0):1 2:0

@@ -457,6 +457,12 @@ public sealed partial class Stylesheet
             Border = Child(format, "border") is { } border ? ReadBorder(border) : null,
             Alignment = ReadAlignment(Child(format, "alignment")),
             Protection = ReadProtection(Child(format, "protection")),
+            Scheme = Child(font, "scheme") == null ? null : ReadFont(font!).Scheme,
+            VerticalAlign = Child(font, "vertAlign") == null ? null : ReadFont(font!).VerticalAlign,
+            NamesPattern = Child(Child(format, "fill"), "patternFill")?.Attribute("patternType") != null,
+            Lines = Lines(Child(format, "border")),
+            EachCell = (string?)Child(format, "border")?.Attribute("outline") is "0" or "false",
+            Rest = Named(Child(format, "alignment"), Child(format, "protection")),
         };
 
         bool? Said(string name) => Child(font, name) is { } flag ? On(flag) : null;

@@ -1,0 +1,91 @@
+# 16.0.20625
+# 90C359461145B976
+== cells A5
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 0:0
+== cells B5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:0
+== cells C5
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):0
+== cells D5
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):1
+== cells E5
+format field=1 grandCol=1 outline=0 axis=axisRow fieldPosition=1 0(selected=0):0 1(selected=0):0
+== cells A6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0:0
+== cells B6
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:1
+== cells C6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):0
+== cells D6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):1
+== cells E6
+format field=1 grandCol=1 outline=0 axis=axisRow fieldPosition=1 0(selected=0):0 1(selected=0):1
+== cells A7
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):0
+== cells B7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0(defaultSubtotal):0
+== cells C7
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0):0
+== cells D7
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0):1
+== cells E7
+format field=0 grandCol=1 outline=0 axis=axisRow fieldPosition=0 0(selected=0,defaultSubtotal):0
+== cells A8
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 0:1
+== cells B8
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):1 1:0
+== cells C8
+format outline=0 fieldPosition=0 0(selected=0):1 1(selected=0):0 2(selected=0):0
+== cells D8
+format outline=0 fieldPosition=0 0(selected=0):1 1(selected=0):0 2(selected=0):1
+== cells E8
+format field=1 grandCol=1 outline=0 axis=axisRow fieldPosition=1 0(selected=0):1 1(selected=0):0
+== cells A5:A6
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+== cells A5:A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):0
+== cells A5:B6
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+== cells A5:E7
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+== cells A6:E6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:1
+== cells A5:A14
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:1
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:2
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):2
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 offset=A256 fieldPosition=0
+== pick "A[Ax]" 0
+selected A5:A6,C5:E6
+fills A5:A6,C5:E6
+format dataOnly=0 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 1
+selected A5:A6
+fills A5:A6
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 2
+selected C5:E6
+fills C5:E6
+format outline=0 fieldPosition=0 0:0
+== pick "Bx" 0
+selected B5:E5,B8:E8,B11:E11
+fills B5:E5,B8:E8,B11:E11
+format dataOnly=0 outline=0 fieldPosition=0 1:0
+== pick "Bx" 1
+selected B5,B8,B11
+fills B5,B8,B11
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 1:0
+== pick "Bx" 2
+selected C5:E5,C8:E8,C11:E11
+fills C5:E5,C8:E8,C11:E11
+format outline=0 fieldPosition=0 1:0
