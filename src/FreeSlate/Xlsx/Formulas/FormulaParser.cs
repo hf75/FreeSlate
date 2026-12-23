@@ -104,9 +104,16 @@ sealed partial class FormulaParser
         return at == start ? "" : text[start..at];
     }
 
-    /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep): what is read is walked by code that calls itself.</summary>
+    /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep), percent signs and calls follow one another: what is read is walked by code that calls itself.</summary>
     const int Deepest = 256;
     int depth;
+
+    /// <summary>
+    /// How many operators a formula may have. Excel holds a formula in 16,384 bytes (its specifications say), and each
+    /// operator takes one of them; a file that says more was not made by it.
+    /// </summary>
+    const int Most = 1 << 14;
+    int operators;
 
     Node Expression(int min, bool union)
     {
@@ -125,6 +132,7 @@ sealed partial class FormulaParser
     Node Operators(int min, bool union)
     {
         var left = Prefix();
+        var signs = 0;
         while (true)
         {
             var mark = at;
@@ -142,6 +150,9 @@ sealed partial class FormulaParser
                     at = mark;
                     return left;
                 }
+                if (++signs > Deepest)
+                    throw Error("The formula nests too deeply");
+                Counted();
                 at++;
                 left = new PostfixNode(left, '%', space);
                 continue;
@@ -193,6 +204,12 @@ sealed partial class FormulaParser
         }
     }
 
+    void Counted()
+    {
+        if (++operators > Most)
+            throw Error("The formula is too long");
+    }
+
     /// <summary>Whether a character can begin a value: after a blank it makes the blank the intersection operator.</summary>
     static bool StartsOperand(char c) => char.IsLetter(c) || c is '$' or '_' or '\\' or '\'' or '[' or '(' or '#' or '@' || char.IsAsciiDigit(c);
 
@@ -212,6 +229,7 @@ sealed partial class FormulaParser
             (first.Row2, first.Column2, first.RowAbsolute2, first.ColumnAbsolute2) = (last.Row1, last.Column1, last.RowAbsolute1, last.ColumnAbsolute1);
             return first;
         }
+        Counted();
         return new BinaryNode(op, left, right, space);
     }
 
@@ -236,6 +254,7 @@ sealed partial class FormulaParser
     /// <summary>What may follow a value directly: the hash of a spilled range, and arguments that call it.</summary>
     Node Postfixes(Node node)
     {
+        var calls = 0;
         while (at < text.Length)
         {
             if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0)
@@ -245,6 +264,8 @@ sealed partial class FormulaParser
             }
             else if (text[at] == '(' && node is ParenNode or FunctionNode or CallNode or RefNode)
             {
+                if (++calls > Deepest)
+                    throw Error("The formula nests too deeply");
                 at++;
                 var arguments = Arguments(out var close, out var gaps);
                 node = new CallNode(node, arguments, close) { Gaps = gaps };

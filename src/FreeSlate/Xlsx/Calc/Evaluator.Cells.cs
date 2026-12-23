@@ -19,10 +19,8 @@ sealed partial class Evaluator
     }
 
     /// <summary>The reference operators: the colon (the rectangle around both), the comma (all cells of both), the blank (the cells both have).</summary>
-    Value Join(BinaryNode node, State state)
+    static Value Join(BinaryOp op, in Value left, in Value right)
     {
-        var left = Operand(node.Left, 'F', state);
-        var right = Operand(node.Right, 'F', state);
         if (left.IsError)
             return left;
         if (right.IsError)
@@ -30,7 +28,7 @@ sealed partial class Evaluator
         if (!left.IsReference || !right.IsReference)
             return Value.BadValue;
         var (a, b) = (left.Reference, right.Reference);
-        switch (node.Op)
+        switch (op)
         {
             case BinaryOp.Range:
                 {

@@ -86,6 +86,9 @@ sealed class BinaryNode(BinaryOp op, Node left, Node right, string opSpace) : No
 
     /// <summary>The whitespace before the operator; for the intersection it is the operator.</summary>
     public readonly string OpSpace = opSpace;
+
+    /// <summary>Whether the operator joins references (the colon, the comma, the blank); every other one works out a value.</summary>
+    public bool Joins => Op is BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect;
 }
 
 sealed class ParenNode(Node inner, string closeSpace) : Node

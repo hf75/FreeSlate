@@ -472,6 +472,11 @@ static partial class Functions
     /// <summary>Whether a part of a formula calls SUBTOTAL or AGGREGATE, or has a part that does.</summary>
     static bool Calls(Node node)
     {
+        for (; node is BinaryNode binary; node = binary.Left)
+        {
+            if (Calls(binary.Right))
+                return true;
+        }
         switch (node)
         {
             case FunctionNode function:
@@ -493,8 +498,6 @@ static partial class Functions
                         return true;
                 }
                 return false;
-            case BinaryNode binary:
-                return Calls(binary.Left) || Calls(binary.Right);
             case UnaryNode unary:
                 return Calls(unary.Operand);
             case PostfixNode postfix:

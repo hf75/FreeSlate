@@ -109,15 +109,21 @@ sealed partial class Evaluator
     {
         return name.Parts is { } parts && Cells(parts.Root, depth);
 
-        bool Cells(Node node, int depth) => node switch
+        bool Cells(Node node, int depth)
         {
-            RefNode => true,
-            ParenNode paren => Cells(paren.Inner, depth),
-            BinaryNode { Op: BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect } binary => Cells(binary.Left, depth) && Cells(binary.Right, depth),
-            NameNode { Sheet: null } other => depth < 8 && (Book.Names.Find(other.Name, name.Sheet) ?? Book.Names.Find(other.Name, null)) is { } next && StandsForCells(next, depth + 1),
-            TableRefNode => true,
-            _ => false,
-        };
+            for (; node is BinaryNode { Joins: true } join; node = join.Left)
+            {
+                if (!Cells(join.Right, depth))
+                    return false;
+            }
+            return node switch
+            {
+                RefNode or TableRefNode => true,
+                ParenNode paren => Cells(paren.Inner, depth),
+                NameNode { Sheet: null } other => depth < 8 && (Book.Names.Find(other.Name, name.Sheet) ?? Book.Names.Find(other.Name, null)) is { } next && StandsForCells(next, depth + 1),
+                _ => false,
+            };
+        }
     }
 
     /// <summary>A sheet's name that may stand before the exclamation mark without apostrophes: a word of letters, digits, underscores and periods that is no logical value.</summary>
