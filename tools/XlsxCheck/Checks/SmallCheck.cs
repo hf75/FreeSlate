@@ -393,7 +393,8 @@ static class SmallCheck
             sheet.SetValue(r, 1, (double)r);
             sheet.SetValue(r, 2, "text " + r);
         }
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        // The time of the processor and not of the clock: other work on the machine does not count.
+        var before = Environment.CpuUsage.TotalTime;
         Is("the cells around one of a long list", "B2:C200001", sheet.CurrentRegion(100_000, 1).ToString());
         Is("the end of a long list", "B200001", sheet.Jump(5, 1, Direction.Down).ToString());
         Is("back from below it", "B200001", sheet.Jump(Grid.Rows - 1, 1, Direction.Up).ToString());
@@ -402,6 +403,6 @@ static class SmallCheck
         for (var r = 0; r < 100; r++)
             sheet.Enter(r, 4, "12/24/2026 12:30");
         Is("a hundred entries beside a long list", "12/24/2026 12:30", sheet.Text(99, 4));
-        Is("in no more than two seconds", true, watch.Elapsed.TotalSeconds < 2);
+        Is("in no more than two seconds", true, (Environment.CpuUsage.TotalTime - before).TotalSeconds < 2);
     }
 }

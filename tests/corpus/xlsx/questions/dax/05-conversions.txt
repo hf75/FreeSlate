@@ -1,0 +1,324 @@
+# From one type to another: what a text is as a number, a date or a logical value, how values read as text, where numbers overflow.
+model types
+= "1,5"+0
+= "1.5"+0
+= "1.234,5"+0
+= "1.234"+0
+= "1,234.5"+0
+= "1e3"+0
+= "1E-3"+0
+= " 7 "+0
+= "+7"+0
+= "-7"+0
+= "7-"+0
+= "(7)"+0
+= "7%"+0
+= "7 %"+0
+= "50%"+0
+= "7 €"+0
+= "$7"+0
+= "€7"+0
+= "0x10"+0
+= "1/2"+0
+= "1 1/2"+0
+= "TRUE"+0
+= "WAHR"+0
+= "31.01.2024"+0
+= "2024-01-31"+0
+= "1/31/2024"+0
+= "31/1/2024"+0
+= "12:30"+0
+= "31.01.2024 12:30"+0
+= "31. Januar 2024"+0
+= "Januar 2024"+0
+= "Jan 2024"+0
+= "1.2."+0
+= "1.2"+0
+= "1.2.3"+0
+= "1,2,3"+0
+= "1 000"+0
+= "."+0
+= ","+0
+= ",5"+0
+= ".5"+0
+= "5,"+0
+= "5."+0
+= "-,5"+0
+= "1e"+0
+= "Infinity"+0
+= "NaN"+0
+= "1e308"+0
+= "1e309"+0
+= "99999999999999999999"+0
+= "9223372036854775807"+0
+= " "+0
+= "a7"+0
+= "7a"+0
+= "7	"+0
+= VALUE("1,5")
+= VALUE("1.5")
+= VALUE("1.234,5")
+= VALUE("31.01.2024")
+= VALUE("12:30")
+= VALUE("50%")
+= VALUE("7 €")
+= VALUE("")
+= VALUE(" ")
+= VALUE("a")
+= VALUE(BLANK())
+= VALUE(TRUE())
+= VALUE(5)
+= VALUE(1.5)
+= VALUE(CURRENCY(1.5))
+= VALUE(DATE(2024,1,31))
+= VALUE("TRUE")
+= VALUE("1e3")
+= VALUE("7")
+= "TRUE" && TRUE()
+= "true" && TRUE()
+= "WAHR" && TRUE()
+= "FALSE" && TRUE()
+= "falsch" || FALSE()
+= "0" || FALSE()
+= "1" || FALSE()
+= "0,5" || FALSE()
+= "yes" || FALSE()
+= TRUE() && ""
+= TRUE() && BLANK()
+= FALSE() || ""
+= FALSE() || BLANK()
+= NOT ""
+= NOT BLANK()
+= NOT 5
+= NOT 0
+= NOT "7"
+= NOT "a"
+= NOT DATE(2024,1,31)
+= IF("", 1, 2)
+= IF("a", 1, 2)
+= IF("TRUE", 1, 2)
+= IF("1", 1, 2)
+= IF("0", 1, 2)
+= IF(BLANK(), 1, 2)
+= IF(0, 1, 2)
+= IF(0.4, 1, 2)
+= IF(-1, 1, 2)
+= IF(DATE(2024,1,31), 1, 2)
+= IF(CURRENCY(0), 1, 2)
+= BLANK() = 0
+= BLANK() = FALSE()
+= BLANK() = ""
+= BLANK() = 0.0
+= BLANK() = CURRENCY(0)
+= BLANK() = DATE(1899,12,30)
+= BLANK() < 0
+= BLANK() > -1
+= BLANK() <= 0
+= BLANK() >= 0
+= BLANK() < ""
+= BLANK() < "a"
+= BLANK() < TRUE()
+= BLANK() < FALSE()
+= BLANK() > FALSE()
+= 0 = BLANK()
+= "" = BLANK()
+= 0^0
+= 0^-1
+= (-8)^(1/3)
+= (-1)^0.5
+= 0/0
+= 1/0
+= -1/0
+= 1/0 - 1/0
+= 1/0 + 1
+= 1/0 > 1e308
+= 1/0 = 1/0
+= -(1/0)
+= ABS(1/0)
+= INT(1/0)
+= ROUND(1/0,2)
+= IFERROR(1/0,5)
+= IFERROR(0/0,5)
+= ISERROR(1/0)
+= ISERROR(0/0)
+= ISERROR(VALUE("a"))
+= ISNUMBER(1/0)
+= FORMAT(1/0,"0.00")
+= 1/0 & ""
+= -1/0 & ""
+= 0/0 & ""
+= SQRT(-1)
+= LN(0)
+= 1e308*10
+= 1e308*10 & ""
+= 1e308+1e308
+= -1e308-1e308
+= 1e-308/1e10
+= 9223372036854775807+1
+= -9223372036854775807-1
+= -9223372036854775807-2
+= 9223372036854775807*2
+= 4611686018427387904*2
+= 3037000500*3037000500
+= 3037000499*3037000499
+= 9223372036854775807+1.0
+= 9223372036854775807*1.0
+= SUMX({9223372036854775807,1},[Value])
+= SUMX({9223372036854775807,1,-1},[Value])
+= PRODUCTX({9223372036854775807,2},[Value])
+= CURRENCY(922337203685477.5807)
+= CURRENCY(922337203685477.58)
+= CURRENCY(922337203685478)
+= CURRENCY(-922337203685477.58)
+= CURRENCY(922337203685477)+CURRENCY(1)
+= CURRENCY(922337203685477)*2
+= CURRENCY(900000000000000)*CURRENCY(900000000000000)
+= CURRENCY(1.00005)
+= CURRENCY(1.00015)
+= CURRENCY(1.00025)
+= CURRENCY(-1.00005)
+= CURRENCY(-1.00015)
+= CURRENCY(0.00004)
+= CURRENCY("1,5")
+= CURRENCY("a")
+= CURRENCY(BLANK())
+= CURRENCY(TRUE())
+= CURRENCY(DATE(2024,1,31))
+= CURRENCY(1)/3
+= CURRENCY(2)/3
+= CURRENCY(-2)/3
+= CURRENCY(1)/CURRENCY(3)
+= 1/CURRENCY(3)
+= CURRENCY(1.0001)*CURRENCY(1.0001)
+= CURRENCY(1.0001)*1.0001
+= CURRENCY(1.0001)*3
+= CURRENCY(0.0001)*0.5
+= CURRENCY(0.0003)*0.5
+= CURRENCY(0.0005)/2
+= CURRENCY(1.5)^2
+= CURRENCY(1.5)+0.00001
+= CURRENCY(1.5)-CURRENCY(0.5)
+= DATE(2024,1,31)+0.5
+= DATE(2024,1,31)-DATE(2024,1,1)
+= DATE(2024,1,31)*1
+= DATE(9999,12,31)+1
+= DATE(1899,12,30)-1
+= DATE(100,1,1)
+= DATE(1899,12,30)-1000000
+= DATE(9999,12,31)+0.99999
+= DATE(2024,1,31)&""
+= DATE(2024,1,31)+0.5&""
+= TIME(12,30,0)&""
+= DATE(1899,12,30)&""
+= DATE(1899,12,30)+0.5&""
+= 0.1+0.2
+= 0.1+0.2&""
+= 0.1+0.2=0.3
+= 1/3&""
+= 2/3&""
+= 1e15&""
+= 1e16&""
+= 1e20&""
+= 123456789012345678&""
+= 1234567890.123456789&""
+= 1e-5&""
+= 1e-4&""
+= 0.0001234&""
+= 1e100&""
+= 100000000000000000000.0&""
+= 123456789012345.678&""
+= 1.0&""
+= -1.5&""
+= 0.0&""
+= CURRENCY(1.5)&""
+= CURRENCY(1234567.8912)&""
+= CURRENCY(-0.5)&""
+= CURRENCY(2)&""
+= TRUE()&""
+= FALSE()&""
+= BLANK()&""
+= BLANK()&BLANK()
+= ISBLANK(BLANK()&BLANK())
+= ISBLANK(""&BLANK())
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"l",T[Log]), "and", TRUE() && [l], "or", FALSE() || [l], "not", NOT [l], "both", [l] && [l], "if", IF([l],1,2))
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Int]), "a", [x]+1, "b", [x]*2, "c", [x]*0, "d", 1/[x], "e", [x]/2, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "j", [x]^2, "k", [x]^0)
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Dec]), "a", [x]+1, "b", [x]*2, "c", [x]*0, "e", [x]/2, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "j", [x]^2, "k", [x]^0)
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Cur]), "a", [x]+1, "b", [x]*2, "c", [x]*0, "e", [x]/2, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "j", [x]*[x], "k", [x]/3)
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Dat]), "a", [x]+1, "b", [x]*2, "e", [x]-1, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "k", YEAR([x]))
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Txt]), "f", [x]="", "g", [x]=BLANK(), "h", [x]&"!", "b", ISBLANK([x]), "n", IFERROR([x]+1,-1), "l", LEN([x]), "c", [x]<"b")
+= IF(TRUE(),1,"a")
+= IF(FALSE(),1,"a")
+= IF(TRUE(),1,2.5)
+= IF(TRUE(),1,CURRENCY(2))
+= IF(TRUE(),1,DATE(2024,1,31))
+= IF(TRUE(),1,TRUE())
+= IF(TRUE(),1,BLANK())
+= IF(TRUE(),"a",TRUE())
+= IF(TRUE(),TRUE(),1)
+= IF(TRUE(),1.5,DATE(2024,1,31))
+= IF(TRUE(),CURRENCY(1),2.5)
+= IF(TRUE(),DATE(2024,1,31),1)
+= IF(TRUE(),BLANK(),"a")
+= IF(TRUE(),BLANK(),1.5)
+= IF(TRUE(),1)
+= IF(FALSE(),1.5)
+= IF(FALSE(),"a")
+= IF(FALSE(),TRUE())
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Txt]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Dec]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Cur]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Dat]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Log]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Dec],T[Cur]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Dec],T[Dat]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Txt],T[Log]))
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Txt],T[Dat]))
+= IF(TRUE(),1,"a")+1
+= IF(TRUE(),"a",1)&"b"
+= IF(TRUE(),1,"a")="a"
+= IF(TRUE(),1,"a")=1
+= IF(TRUE(),1,"a")<"a"
+= SWITCH(2,1,"a",2,"b","c")
+= SWITCH(3,1,"a",2,"b","c")
+= SWITCH(3,1,"a",2,"b")
+= SWITCH("B","a",1,"b",2)
+= SWITCH(TRUE(),1=2,"a",1=1,"b")
+= SWITCH(1,1.0,"a","b")
+= SWITCH(BLANK(),0,"zero",BLANK(),"blank")
+= SWITCH(0,BLANK(),"blank",0,"zero")
+= SWITCH(1,1,"a",2,3)
+= SWITCH(1,1,1,2,2.5)
+= SWITCH(1,"1","a","b")
+= SWITCH(1)
+= SWITCH(1,2)
+= SWITCH(1,2,3)
+= IFERROR(1,2)
+= IFERROR(1,2.5)
+= IFERROR(1,"a")
+= IFERROR(VALUE("a"),"b")
+= IFERROR(VALUE("a"),1)
+= IFERROR(VALUE("a"),BLANK())
+= IFERROR(VALUES(T[Int]),7)
+= ISERROR(VALUES(T[Int]))
+= AND(TRUE(),"a")
+= OR(TRUE(),"a")
+= AND(1,1)
+= AND("7",TRUE())
+= NOT("a")
+= DIVIDE(1,0)
+= DIVIDE(1,2)
+= DIVIDE(1,0,5)
+= DIVIDE(1,0,"a")
+= DIVIDE(BLANK(),2)
+= DIVIDE(1,BLANK())
+= DIVIDE(1,BLANK(),0)
+= DIVIDE(0,0)
+= DIVIDE(BLANK(),BLANK(),1)
+= DIVIDE(CURRENCY(1),3)
+= DIVIDE(1,CURRENCY(3))
+= DIVIDE(CURRENCY(1),CURRENCY(3))
+= DIVIDE("7","2")
+= DIVIDE("a",2)
+= DIVIDE(DATE(2024,1,31),2)
+= DIVIDE(1,2,3)
+= DIVIDE(CURRENCY(1),0,2.5)

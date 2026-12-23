@@ -64,27 +64,40 @@ public enum SuggestionKind
 public readonly record struct FormulaSuggestion(SuggestionKind Kind, string Text, FunctionDescription? Function = null);
 
 /// <summary>
-/// A formula while it is typed into a cell, in the language of the workbook, finished or not: its pieces and the cells
-/// they name, the function and argument at the caret, what a word begun could become, and the changes a formula bar
-/// makes for the user. A draft does not change; what changes the text gives another.
+/// A formula while it is typed into a cell, in the language of the workbook and with cells named the way it shows them
+/// (<see cref="Workbook.ReferenceStyle"/>), finished or not: its pieces and the cells they name, the function and
+/// argument at the caret, what a word begun could become, and the changes a formula bar makes for the user. A draft does
+/// not change; what changes the text gives another.
 /// <code>
 /// var draft = sheet.Draft("C1", "=SUM(A1:A3,ro");
 /// draft.PlaceAt(13);          // SUM, its second argument
 /// draft.Suggest(13);          // ROMAN, ROUND, ROUNDDOWN …
 /// </code>
 /// </summary>
-public sealed class FormulaDraft
+public sealed partial class FormulaDraft
 {
     readonly Worksheet sheet;
     readonly int row, column;
     readonly Culture culture;
+
+    /// <summary>Whether cells are named by numbers (R1C1), as the workbook shows them or this formula has to be read.</summary>
+    readonly bool byNumbers;
     readonly List<FormulaToken> tokens = [];
 
     internal FormulaDraft(Worksheet sheet, int row, int column, string text)
     {
         (this.sheet, this.row, this.column, Text, culture) = (sheet, row, column, text, sheet.Workbook.Culture);
+        byNumbers = sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1;
         if (text.Length > 0 && text[0] is '=' or '+' or '-')
             Scan();
+        if (!byNumbers && GivesCell())
+        {
+            // Where LET or LAMBDA gives a name that is a cell's, Excel reads the whole of the formula by numbers, and every
+            // cell of it is a name (see FormulaParser).
+            byNumbers = true;
+            tokens.Clear();
+            Scan();
+        }
     }
 
     public string Text { get; }
@@ -169,7 +182,7 @@ public sealed class FormulaDraft
 
         void Offer(SuggestionKind kind, string text, FunctionDescription? function = null)
         {
-            if (text.StartsWith(word, StringComparison.OrdinalIgnoreCase))
+            if (culture.Language.Begins(text, word))
                 list.Add(new FormulaSuggestion(kind, text, function));
         }
     }
@@ -193,7 +206,7 @@ public sealed class FormulaDraft
 
     /// <summary>
     /// Changes the dollar signs of the reference at a caret to the next of the four ways, as Excel's F4 does: A1, $A$1,
-    /// A$1, $A1; both ends of a range alike.
+    /// A$1, $A1; both ends of a range alike. By numbers these are RC[1], R30C5, R30C[1], RC5.
     /// </summary>
     /// <param name="caret">Where the caret stands afterwards: behind the reference.</param>
     public FormulaDraft CycleAbsolute(int position, out int caret)
@@ -205,6 +218,13 @@ public sealed class FormulaDraft
         var token = tokens[at];
         var written = Text.AsSpan(token.Start, token.Length);
         var first = written.LastIndexOf('!') + 1;
+        if (byNumbers)
+        {
+            if (Cycled(token.Start + first) is not { } cycled)
+                return this;
+            caret = token.Start + first + cycled.Length;
+            return With(token.Start + first, token.End, cycled);
+        }
         var ends = written[first..].ToString().Split(':');
         // Whole columns and whole rows have one sign to give.
         var letters = ends[0].Any(char.IsLetter);
@@ -247,7 +267,9 @@ public sealed class FormulaDraft
         var (start, end) = (position, position);
         if (TokenAt(position) is { Kind: FormulaTokenKind.Reference or FormulaTokenKind.Table } token && token.End == position)
             (start, end) = (token.Start, token.End);
-        var text = tables && InTable(cells) is { } part ? part : (cells.Sheet == sheet ? "" : culture.SheetName(cells.Sheet.Name) + "!") + cells.Range;
+        var text = tables && InTable(cells) is { } part ? part
+            : (cells.Sheet == sheet ? "" : culture.SheetName(cells.Sheet.Name, byNumbers) + "!")
+              + (byNumbers ? cells.Range.Address(false, false, ReferenceStyle.R1C1, new CellRef(row, column), culture) : cells.Range.ToString());
         caret = start + text.Length;
         return With(start, end, text);
     }
@@ -357,7 +379,8 @@ public sealed class FormulaDraft
             }
             else if (braces > 0 ? c == culture.ArrayColumnSeparator || c == culture.ArrayRowSeparator : c == culture.ListSeparator)
                 Add(FormulaTokenKind.Separator, start, ++at);
-            else if (Cells(start, out at, out var range))
+            // Where rows of an array are separated by colons, as in Russian, {1:2} holds two numbers and not two rows of the sheet.
+            else if (!(braces > 0 && culture.ArrayRowSeparator == ':') && Cells(start, out at, out var range))
                 Add(FormulaTokenKind.Reference, start, at, range);
             else if (Number(start, out at))
                 Add(FormulaTokenKind.Number, start, at);
@@ -373,6 +396,40 @@ public sealed class FormulaDraft
             else
                 Add(FormulaTokenKind.Unknown, start, ++at);
         }
+    }
+
+    /// <summary>Whether LET or LAMBDA gives a name that is a cell's, which it does where a separator follows it: =LET(x1,1,x1+1).</summary>
+    bool GivesCell()
+    {
+        for (var i = 0; i + 2 < tokens.Count; i++)
+        {
+            if (tokens[i].Kind != FormulaTokenKind.Function)
+                continue;
+            var name = culture.EnglishFunction(Text.Substring(tokens[i].Start, tokens[i].Length));
+            var step = name.Equals("LET", StringComparison.OrdinalIgnoreCase) ? 2 : name.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            if (step == 0)
+                continue;
+            // The arguments that are one piece, a cell or a cell in brackets.
+            var (depth, argument, pieces, given) = (0, 0, 0, false);
+            for (var j = i + 2; j < tokens.Count && depth >= 0; j++)
+            {
+                var piece = tokens[j];
+                if (piece.Kind == FormulaTokenKind.Separator && depth == 0)
+                {
+                    if (given && pieces == 1 && argument % step == 0)
+                        return true;
+                    (argument, pieces, given) = (argument + 1, 0, false);
+                }
+                else if (piece.Kind != FormulaTokenKind.Space)
+                {
+                    pieces++;
+                    depth += piece.Kind == FormulaTokenKind.Open ? 1 : piece.Kind == FormulaTokenKind.Close ? -1 : 0;
+                    var written = Text.AsSpan(piece.Start, piece.Length);
+                    given = !written.Contains('$') && CellRef.TryParse(written is ['[', .. var inner, ']'] ? inner : written, out _);
+                }
+            }
+        }
+        return false;
     }
 
     /// <summary>The place behind the closing one of two marks; the mark doubled is one of the text.</summary>
@@ -393,14 +450,10 @@ public sealed class FormulaDraft
     /// <summary>An error value by its name, or the sign for the cells a formula fills (A1#).</summary>
     void Hash(int start, out int at)
     {
-        foreach (var error in CellErrors.All)
+        if (culture.Language.ErrorAt(Text.AsSpan(start), out _) is > 0 and var length)
         {
-            var name = culture.ErrorText(error);
-            if (Text.AsSpan(start).StartsWith(name, StringComparison.OrdinalIgnoreCase))
-            {
-                Add(FormulaTokenKind.Error, start, at = start + name.Length);
-                return;
-            }
+            Add(FormulaTokenKind.Error, start, at = start + length);
+            return;
         }
         at = start + 1;
         if (tokens[^1].Kind is FormulaTokenKind.Reference or FormulaTokenKind.Name or FormulaTokenKind.Close)
@@ -477,10 +530,20 @@ public sealed class FormulaDraft
         range = null;
         end = start;
         var first = Prefix(start, out var named);
+        if (byNumbers)
+        {
+            if (Numbers(first, out var behind) is not { } cells)
+                return false;
+            end = behind;
+            range = named != null ? new SheetRange(named, cells.Resolve(row, column)) : null;
+            return true;
+        }
         if (End(first) is not { } one)
             return false;
         var last = one;
-        if (one.At < Text.Length && Text[one.At] == ':' && End(one.At + 1) is { } two && (two.Row >= 0, two.Column >= 0) == (one.Row >= 0, one.Column >= 0))
+        // The sign of the cells a formula fills belongs to the cell before it alone: F5:F7# are two references.
+        if (one.At < Text.Length && Text[one.At] == ':' && End(one.At + 1) is { } two && (two.Row >= 0, two.Column >= 0) == (one.Row >= 0, one.Column >= 0)
+            && !(two.At < Text.Length && Text[two.At] == '#' && two is { Row: >= 0, Column: >= 0 }))
             last = two;
         else if (one.Row < 0 || one.Column < 0)
             return false;
@@ -529,6 +592,12 @@ public sealed class FormulaDraft
         while (at < Text.Length && (char.IsLetterOrDigit(Text[at]) || Text[at] is '_' or '.' or '\\' or '?'))
             at++;
         var name = Text[first..at];
+        if (name.Length == 0 && first < Text.Length && Text[first] == '\'' && Quoted(first, '\'') is var closed && closed > first + 2 && Text[closed - 1] == '\''
+            && culture.ReadsByNumbers(Text.AsSpan(first + 1, closed - first - 2)))
+        {
+            // A name that would be rows or columns by their numbers without its apostrophes (='z' in German).
+            (name, at) = (Text[(first + 1)..(closed - 1)], closed);
+        }
         var book = sheet.Workbook;
         if (at < Text.Length && Text[at] == '[' && (name.Length > 0 || start == at))
         {
@@ -549,7 +618,7 @@ public sealed class FormulaDraft
         {
             // Cells that are gone (Data!#REF!).
             var gone = culture.ErrorText(CellError.Reference);
-            if (first > start && Text.AsSpan(first).StartsWith(gone, StringComparison.OrdinalIgnoreCase))
+            if (first > start && culture.Language.Begins(Text.AsSpan(first), gone))
             {
                 Add(FormulaTokenKind.Error, start, at = first + gone.Length);
                 return;
@@ -560,7 +629,7 @@ public sealed class FormulaDraft
         }
         else if (at < Text.Length && Text[at] == '(')
             Add(FormulaTokenKind.Function, start, at);
-        else if (first == start && (name.Equals(culture.TrueText, StringComparison.OrdinalIgnoreCase) || name.Equals(culture.FalseText, StringComparison.OrdinalIgnoreCase)))
+        else if (first == start && (culture.IsTrue(name) || culture.IsFalse(name)))
             Add(FormulaTokenKind.Logical, start, at);
         else if (first == start && book.Names.Find(name, sheet) == null && book.Tables[name] is { } table)
             Add(FormulaTokenKind.Table, start, at, new SheetRange(table.Sheet, table.DataRange));

@@ -1,0 +1,3882 @@
+# What the object library of Office has: names, parameters and numbers, as VbaLibrary.Declares reads them (see NOTICE.md).
+enum MsoLineDashStyle msoLineDashStyleMixed = -2, msoLineSolid = 1, msoLineSquareDot, msoLineRoundDot, msoLineDash, msoLineDashDot, msoLineDashDotDot, msoLineLongDash, msoLineLongDashDot, msoLineLongDashDotDot, msoLineSysDash, msoLineSysDot, msoLineSysDashDot
+enum MsoLineStyle msoLineStyleMixed = -2, msoLineSingle = 1, msoLineThinThin, msoLineThinThick, msoLineThickThin, msoLineThickBetweenThin
+enum MsoArrowheadStyle msoArrowheadStyleMixed = -2, msoArrowheadNone = 1, msoArrowheadTriangle, msoArrowheadOpen, msoArrowheadStealth, msoArrowheadDiamond, msoArrowheadOval
+enum MsoArrowheadWidth msoArrowheadWidthMixed = -2, msoArrowheadNarrow = 1, msoArrowheadWidthMedium, msoArrowheadWide
+enum MsoArrowheadLength msoArrowheadLengthMixed = -2, msoArrowheadShort = 1, msoArrowheadLengthMedium, msoArrowheadLong
+enum MsoFillType msoFillMixed = -2, msoFillSolid = 1, msoFillPatterned, msoFillGradient, msoFillTextured, msoFillBackground, msoFillPicture
+enum MsoGradientStyle msoGradientMixed = -2, msoGradientHorizontal = 1, msoGradientVertical, msoGradientDiagonalUp, msoGradientDiagonalDown, msoGradientFromCorner, msoGradientFromTitle, msoGradientFromCenter
+enum MsoGradientColorType msoGradientColorMixed = -2, msoGradientOneColor = 1, msoGradientTwoColors, msoGradientPresetColors, msoGradientMultiColor
+enum MsoTextureType msoTextureTypeMixed = -2, msoTexturePreset = 1, msoTextureUserDefined
+enum MsoPresetTexture msoPresetTextureMixed = -2, msoTexturePapyrus = 1, msoTextureCanvas, msoTextureDenim, msoTextureWovenMat, msoTextureWaterDroplets, msoTexturePaperBag, msoTextureFishFossil, msoTextureSand, msoTextureGreenMarble, msoTextureWhiteMarble, msoTextureBrownMarble, msoTextureGranite, msoTextureNewsprint, msoTextureRecycledPaper, msoTextureParchment, msoTextureStationery, msoTextureBlueTissuePaper, msoTexturePinkTissuePaper, msoTexturePurpleMesh, msoTextureBouquet, msoTextureCork, msoTextureWalnut, msoTextureOak, msoTextureMediumWood
+enum MsoPatternType msoPatternMixed = -2, msoPattern5Percent = 1, msoPattern10Percent, msoPattern20Percent, msoPattern25Percent, msoPattern30Percent, msoPattern40Percent, msoPattern50Percent, msoPattern60Percent, msoPattern70Percent, msoPattern75Percent, msoPattern80Percent, msoPattern90Percent, msoPatternDarkHorizontal, msoPatternDarkVertical, msoPatternDarkDownwardDiagonal, msoPatternDarkUpwardDiagonal, msoPatternSmallCheckerBoard, msoPatternTrellis, msoPatternLightHorizontal, msoPatternLightVertical, msoPatternLightDownwardDiagonal, msoPatternLightUpwardDiagonal, msoPatternSmallGrid, msoPatternDottedDiamond, msoPatternWideDownwardDiagonal, msoPatternWideUpwardDiagonal, msoPatternDashedUpwardDiagonal, msoPatternDashedDownwardDiagonal, msoPatternNarrowVertical, msoPatternNarrowHorizontal, msoPatternDashedVertical, msoPatternDashedHorizontal, msoPatternLargeConfetti, msoPatternLargeGrid, msoPatternHorizontalBrick, msoPatternLargeCheckerBoard, msoPatternSmallConfetti, msoPatternZigZag, msoPatternSolidDiamond, msoPatternDiagonalBrick, msoPatternOutlinedDiamond, msoPatternPlaid, msoPatternSphere, msoPatternWeave, msoPatternDottedGrid, msoPatternDivot, msoPatternShingle, msoPatternWave, msoPatternHorizontal, msoPatternVertical, msoPatternCross, msoPatternDownwardDiagonal, msoPatternUpwardDiagonal, msoPatternDiagonalCross
+enum MsoPresetGradientType msoPresetGradientMixed = -2, msoGradientEarlySunset = 1, msoGradientLateSunset, msoGradientNightfall, msoGradientDaybreak, msoGradientHorizon, msoGradientDesert, msoGradientOcean, msoGradientCalmWater, msoGradientFire, msoGradientFog, msoGradientMoss, msoGradientPeacock, msoGradientWheat, msoGradientParchment, msoGradientMahogany, msoGradientRainbow, msoGradientRainbowII, msoGradientGold, msoGradientGoldII, msoGradientBrass, msoGradientChrome, msoGradientChromeII, msoGradientSilver, msoGradientSapphire
+enum MsoShadowType msoShadowMixed = -2, msoShadow1 = 1, msoShadow2, msoShadow3, msoShadow4, msoShadow5, msoShadow6, msoShadow7, msoShadow8, msoShadow9, msoShadow10, msoShadow11, msoShadow12, msoShadow13, msoShadow14, msoShadow15, msoShadow16, msoShadow17, msoShadow18, msoShadow19, msoShadow20, msoShadow21, msoShadow22, msoShadow23, msoShadow24, msoShadow25, msoShadow26, msoShadow27, msoShadow28, msoShadow29, msoShadow30, msoShadow31, msoShadow32, msoShadow33, msoShadow34, msoShadow35, msoShadow36, msoShadow37, msoShadow38, msoShadow39, msoShadow40, msoShadow41, msoShadow42, msoShadow43
+enum MsoPresetTextEffect msoTextEffectMixed = -2, msoTextEffect1 = 0, msoTextEffect2, msoTextEffect3, msoTextEffect4, msoTextEffect5, msoTextEffect6, msoTextEffect7, msoTextEffect8, msoTextEffect9, msoTextEffect10, msoTextEffect11, msoTextEffect12, msoTextEffect13, msoTextEffect14, msoTextEffect15, msoTextEffect16, msoTextEffect17, msoTextEffect18, msoTextEffect19, msoTextEffect20, msoTextEffect21, msoTextEffect22, msoTextEffect23, msoTextEffect24, msoTextEffect25, msoTextEffect26, msoTextEffect27, msoTextEffect28, msoTextEffect29, msoTextEffect30, msoTextEffect31, msoTextEffect32, msoTextEffect33, msoTextEffect34, msoTextEffect35, msoTextEffect36, msoTextEffect37, msoTextEffect38, msoTextEffect39, msoTextEffect40, msoTextEffect41, msoTextEffect42, msoTextEffect43, msoTextEffect44, msoTextEffect45, msoTextEffect46, msoTextEffect47, msoTextEffect48, msoTextEffect49, msoTextEffect50
+enum MsoPresetTextEffectShape msoTextEffectShapeMixed = -2, msoTextEffectShapePlainText = 1, msoTextEffectShapeStop, msoTextEffectShapeTriangleUp, msoTextEffectShapeTriangleDown, msoTextEffectShapeChevronUp, msoTextEffectShapeChevronDown, msoTextEffectShapeRingInside, msoTextEffectShapeRingOutside, msoTextEffectShapeArchUpCurve, msoTextEffectShapeArchDownCurve, msoTextEffectShapeCircleCurve, msoTextEffectShapeButtonCurve, msoTextEffectShapeArchUpPour, msoTextEffectShapeArchDownPour, msoTextEffectShapeCirclePour, msoTextEffectShapeButtonPour, msoTextEffectShapeCurveUp, msoTextEffectShapeCurveDown, msoTextEffectShapeCanUp, msoTextEffectShapeCanDown, msoTextEffectShapeWave1, msoTextEffectShapeWave2, msoTextEffectShapeDoubleWave1, msoTextEffectShapeDoubleWave2, msoTextEffectShapeInflate, msoTextEffectShapeDeflate, msoTextEffectShapeInflateBottom, msoTextEffectShapeDeflateBottom, msoTextEffectShapeInflateTop, msoTextEffectShapeDeflateTop, msoTextEffectShapeDeflateInflate, msoTextEffectShapeDeflateInflateDeflate, msoTextEffectShapeFadeRight, msoTextEffectShapeFadeLeft, msoTextEffectShapeFadeUp, msoTextEffectShapeFadeDown, msoTextEffectShapeSlantUp, msoTextEffectShapeSlantDown, msoTextEffectShapeCascadeUp, msoTextEffectShapeCascadeDown
+enum MsoTextEffectAlignment msoTextEffectAlignmentMixed = -2, msoTextEffectAlignmentLeft = 1, msoTextEffectAlignmentCentered, msoTextEffectAlignmentRight, msoTextEffectAlignmentLetterJustify, msoTextEffectAlignmentWordJustify, msoTextEffectAlignmentStretchJustify
+enum MsoPresetLightingDirection msoPresetLightingDirectionMixed = -2, msoLightingTopLeft = 1, msoLightingTop, msoLightingTopRight, msoLightingLeft, msoLightingNone, msoLightingRight, msoLightingBottomLeft, msoLightingBottom, msoLightingBottomRight
+enum MsoPresetLightingSoftness msoPresetLightingSoftnessMixed = -2, msoLightingDim = 1, msoLightingNormal, msoLightingBright
+enum MsoPresetMaterial msoPresetMaterialMixed = -2, msoMaterialMatte = 1, msoMaterialPlastic, msoMaterialMetal, msoMaterialWireFrame, msoMaterialMatte2, msoMaterialPlastic2, msoMaterialMetal2, msoMaterialWarmMatte, msoMaterialTranslucentPowder, msoMaterialPowder, msoMaterialDarkEdge, msoMaterialSoftEdge, msoMaterialClear, msoMaterialFlat, msoMaterialSoftMetal
+enum MsoPresetExtrusionDirection msoPresetExtrusionDirectionMixed = -2, msoExtrusionBottomRight = 1, msoExtrusionBottom, msoExtrusionBottomLeft, msoExtrusionRight, msoExtrusionNone, msoExtrusionLeft, msoExtrusionTopRight, msoExtrusionTop, msoExtrusionTopLeft
+enum MsoPresetThreeDFormat msoPresetThreeDFormatMixed = -2, msoThreeD1 = 1, msoThreeD2, msoThreeD3, msoThreeD4, msoThreeD5, msoThreeD6, msoThreeD7, msoThreeD8, msoThreeD9, msoThreeD10, msoThreeD11, msoThreeD12, msoThreeD13, msoThreeD14, msoThreeD15, msoThreeD16, msoThreeD17, msoThreeD18, msoThreeD19, msoThreeD20
+enum MsoExtrusionColorType msoExtrusionColorTypeMixed = -2, msoExtrusionColorAutomatic = 1, msoExtrusionColorCustom
+enum MsoAlignCmd msoAlignLefts = 0, msoAlignCenters, msoAlignRights, msoAlignTops, msoAlignMiddles, msoAlignBottoms
+enum MsoDistributeCmd msoDistributeHorizontally = 0, msoDistributeVertically
+enum MsoConnectorType msoConnectorTypeMixed = -2, msoConnectorStraight = 1, msoConnectorElbow, msoConnectorCurve
+enum MsoHorizontalAnchor msoHorizontalAnchorMixed = -2, msoAnchorNone = 1, msoAnchorCenter
+enum MsoVerticalAnchor msoVerticalAnchorMixed = -2, msoAnchorTop = 1, msoAnchorTopBaseline, msoAnchorMiddle, msoAnchorBottom, msoAnchorBottomBaseLine
+enum MsoOrientation msoOrientationMixed = -2, msoOrientationHorizontal = 1, msoOrientationVertical
+enum MsoZOrderCmd msoBringToFront = 0, msoSendToBack, msoBringForward, msoSendBackward, msoBringInFrontOfText, msoSendBehindText
+enum MsoSegmentType msoSegmentLine = 0, msoSegmentCurve
+enum MsoEditingType msoEditingAuto = 0, msoEditingCorner, msoEditingSmooth, msoEditingSymmetric
+enum MsoAutoShapeType msoShapeMixed = -2, msoShapeRectangle = 1, msoShapeParallelogram, msoShapeTrapezoid, msoShapeDiamond, msoShapeRoundedRectangle, msoShapeOctagon, msoShapeIsoscelesTriangle, msoShapeRightTriangle, msoShapeOval, msoShapeHexagon, msoShapeCross, msoShapeRegularPentagon, msoShapeCan, msoShapeCube, msoShapeBevel, msoShapeFoldedCorner, msoShapeSmileyFace, msoShapeDonut, msoShapeNoSymbol, msoShapeBlockArc, msoShapeHeart, msoShapeLightningBolt, msoShapeSun, msoShapeMoon, msoShapeArc, msoShapeDoubleBracket, msoShapeDoubleBrace, msoShapePlaque, msoShapeLeftBracket, msoShapeRightBracket, msoShapeLeftBrace, msoShapeRightBrace, msoShapeRightArrow, msoShapeLeftArrow, msoShapeUpArrow, msoShapeDownArrow, msoShapeLeftRightArrow, msoShapeUpDownArrow, msoShapeQuadArrow, msoShapeLeftRightUpArrow, msoShapeBentArrow, msoShapeUTurnArrow, msoShapeLeftUpArrow, msoShapeBentUpArrow, msoShapeCurvedRightArrow, msoShapeCurvedLeftArrow, msoShapeCurvedUpArrow, msoShapeCurvedDownArrow, msoShapeStripedRightArrow, msoShapeNotchedRightArrow, msoShapePentagon, msoShapeChevron, msoShapeRightArrowCallout, msoShapeLeftArrowCallout, msoShapeUpArrowCallout, msoShapeDownArrowCallout, msoShapeLeftRightArrowCallout, msoShapeUpDownArrowCallout, msoShapeQuadArrowCallout, msoShapeCircularArrow, msoShapeFlowchartProcess, msoShapeFlowchartAlternateProcess, msoShapeFlowchartDecision, msoShapeFlowchartData, msoShapeFlowchartPredefinedProcess, msoShapeFlowchartInternalStorage, msoShapeFlowchartDocument, msoShapeFlowchartMultidocument, msoShapeFlowchartTerminator, msoShapeFlowchartPreparation, msoShapeFlowchartManualInput, msoShapeFlowchartManualOperation, msoShapeFlowchartConnector, msoShapeFlowchartOffpageConnector, msoShapeFlowchartCard, msoShapeFlowchartPunchedTape, msoShapeFlowchartSummingJunction, msoShapeFlowchartOr, msoShapeFlowchartCollate, msoShapeFlowchartSort, msoShapeFlowchartExtract, msoShapeFlowchartMerge, msoShapeFlowchartStoredData, msoShapeFlowchartDelay, msoShapeFlowchartSequentialAccessStorage, msoShapeFlowchartMagneticDisk, msoShapeFlowchartDirectAccessStorage, msoShapeFlowchartDisplay, msoShapeExplosion1, msoShapeExplosion2, msoShape4pointStar, msoShape5pointStar, msoShape8pointStar, msoShape16pointStar, msoShape24pointStar, msoShape32pointStar, msoShapeUpRibbon, msoShapeDownRibbon, msoShapeCurvedUpRibbon, msoShapeCurvedDownRibbon, msoShapeVerticalScroll, msoShapeHorizontalScroll, msoShapeWave, msoShapeDoubleWave, msoShapeRectangularCallout, msoShapeRoundedRectangularCallout, msoShapeOvalCallout, msoShapeCloudCallout, msoShapeLineCallout1, msoShapeLineCallout2, msoShapeLineCallout3, msoShapeLineCallout4, msoShapeLineCallout1AccentBar, msoShapeLineCallout2AccentBar, msoShapeLineCallout3AccentBar, msoShapeLineCallout4AccentBar, msoShapeLineCallout1NoBorder, msoShapeLineCallout2NoBorder, msoShapeLineCallout3NoBorder, msoShapeLineCallout4NoBorder, msoShapeLineCallout1BorderandAccentBar, msoShapeLineCallout2BorderandAccentBar, msoShapeLineCallout3BorderandAccentBar, msoShapeLineCallout4BorderandAccentBar, msoShapeActionButtonCustom, msoShapeActionButtonHome, msoShapeActionButtonHelp, msoShapeActionButtonInformation, msoShapeActionButtonBackorPrevious, msoShapeActionButtonForwardorNext, msoShapeActionButtonBeginning, msoShapeActionButtonEnd, msoShapeActionButtonReturn, msoShapeActionButtonDocument, msoShapeActionButtonSound, msoShapeActionButtonMovie, msoShapeBalloon, msoShapeNotPrimitive, msoShapeFlowchartOfflineStorage, msoShapeLeftRightRibbon, msoShapeDiagonalStripe, msoShapePie, msoShapeNonIsoscelesTrapezoid, msoShapeDecagon, msoShapeHeptagon, msoShapeDodecagon, msoShape6pointStar, msoShape7pointStar, msoShape10pointStar, msoShape12pointStar, msoShapeRound1Rectangle, msoShapeRound2SameRectangle, msoShapeRound2DiagRectangle, msoShapeSnipRoundRectangle, msoShapeSnip1Rectangle, msoShapeSnip2SameRectangle, msoShapeSnip2DiagRectangle, msoShapeFrame, msoShapeHalfFrame, msoShapeTear, msoShapeChord, msoShapeCorner, msoShapeMathPlus, msoShapeMathMinus, msoShapeMathMultiply, msoShapeMathDivide, msoShapeMathEqual, msoShapeMathNotEqual, msoShapeCornerTabs, msoShapeSquareTabs, msoShapePlaqueTabs, msoShapeGear6, msoShapeGear9, msoShapeFunnel, msoShapePieWedge, msoShapeLeftCircularArrow, msoShapeLeftRightCircularArrow, msoShapeSwooshArrow, msoShapeCloud, msoShapeChartX, msoShapeChartStar, msoShapeChartPlus, msoShapeLineInverse
+enum MsoShapeType msoShapeTypeMixed = -2, msoAutoShape = 1, msoCallout, msoChart, msoComment, msoFreeform, msoGroup, msoEmbeddedOLEObject, msoFormControl, msoLine, msoLinkedOLEObject, msoLinkedPicture, msoOLEControlObject, msoPicture, msoPlaceholder, msoTextEffect, msoMedia, msoTextBox, msoScriptAnchor, msoTable, msoCanvas, msoDiagram, msoInk, msoInkComment, msoSmartArt, msoSlicer, msoWebVideo, msoContentApp, msoGraphic, msoLinkedGraphic, mso3DModel, msoLinked3DModel
+enum MsoFlipCmd msoFlipHorizontal = 0, msoFlipVertical
+enum MsoTriState msoTrue = -1, msoFalse, msoCTrue, msoTriStateToggle = -3, msoTriStateMixed
+enum MsoColorType msoColorTypeMixed = -2, msoColorTypeRGB = 1, msoColorTypeScheme, msoColorTypeCMYK, msoColorTypeCMS, msoColorTypeInk
+enum MsoPictureColorType msoPictureMixed = -2, msoPictureAutomatic = 1, msoPictureGrayscale, msoPictureBlackAndWhite, msoPictureWatermark
+enum MsoCalloutAngleType msoCalloutAngleMixed = -2, msoCalloutAngleAutomatic = 1, msoCalloutAngle30, msoCalloutAngle45, msoCalloutAngle60, msoCalloutAngle90
+enum MsoCalloutDropType msoCalloutDropMixed = -2, msoCalloutDropCustom = 1, msoCalloutDropTop, msoCalloutDropCenter, msoCalloutDropBottom
+enum MsoCalloutType msoCalloutMixed = -2, msoCalloutOne = 1, msoCalloutTwo, msoCalloutThree, msoCalloutFour
+enum MsoBlackWhiteMode msoBlackWhiteMixed = -2, msoBlackWhiteAutomatic = 1, msoBlackWhiteGrayScale, msoBlackWhiteLightGrayScale, msoBlackWhiteInverseGrayScale, msoBlackWhiteGrayOutline, msoBlackWhiteBlackTextAndLine, msoBlackWhiteHighContrast, msoBlackWhiteBlack, msoBlackWhiteWhite, msoBlackWhiteDontShow
+enum MsoMixedType msoIntegerMixed = 32768, msoSingleMixed = -2147483648
+enum MsoTextOrientation msoTextOrientationMixed = -2, msoTextOrientationHorizontal = 1, msoTextOrientationUpward, msoTextOrientationDownward, msoTextOrientationVerticalFarEast, msoTextOrientationVertical, msoTextOrientationHorizontalRotatedFarEast
+enum MsoScaleFrom msoScaleFromTopLeft = 0, msoScaleFromMiddle, msoScaleFromBottomRight
+enum MsoBarPosition msoBarLeft = 0, msoBarTop, msoBarRight, msoBarBottom, msoBarFloating, msoBarPopup, msoBarMenuBar
+enum MsoBarProtection msoBarNoProtection = 0, msoBarNoCustomize, msoBarNoResize, msoBarNoMove = 4, msoBarNoChangeVisible = 8, msoBarNoChangeDock = 16, msoBarNoVerticalDock = 32, msoBarNoHorizontalDock = 64
+enum MsoBarType msoBarTypeNormal = 0, msoBarTypeMenuBar, msoBarTypePopup
+enum MsoControlType msoControlCustom = 0, msoControlButton, msoControlEdit, msoControlDropdown, msoControlComboBox, msoControlButtonDropdown, msoControlSplitDropdown, msoControlOCXDropdown, msoControlGenericDropdown, msoControlGraphicDropdown, msoControlPopup, msoControlGraphicPopup, msoControlButtonPopup, msoControlSplitButtonPopup, msoControlSplitButtonMRUPopup, msoControlLabel, msoControlExpandingGrid, msoControlSplitExpandingGrid, msoControlGrid, msoControlGauge, msoControlGraphicCombo, msoControlPane, msoControlActiveX, msoControlSpinner, msoControlLabelEx, msoControlWorkPane, msoControlAutoCompleteCombo
+enum MsoButtonState msoButtonUp = 0, msoButtonDown = -1, msoButtonMixed = 2
+enum MsoControlOLEUsage msoControlOLEUsageNeither = 0, msoControlOLEUsageServer, msoControlOLEUsageClient, msoControlOLEUsageBoth
+enum MsoButtonStyleHidden msoButtonWrapText = 4, msoButtonTextBelow = 8
+enum MsoButtonStyle msoButtonAutomatic = 0, msoButtonIcon, msoButtonCaption, msoButtonIconAndCaption, msoButtonIconAndWrapCaption = 7, msoButtonIconAndCaptionBelow = 11, msoButtonWrapCaption = 14, msoButtonIconAndWrapCaptionBelow
+enum MsoComboStyle msoComboNormal = 0, msoComboLabel
+enum MsoOLEMenuGroup msoOLEMenuGroupNone = -1, msoOLEMenuGroupFile, msoOLEMenuGroupEdit, msoOLEMenuGroupContainer, msoOLEMenuGroupObject, msoOLEMenuGroupWindow, msoOLEMenuGroupHelp
+enum MsoMenuAnimation msoMenuAnimationNone = 0, msoMenuAnimationRandom, msoMenuAnimationUnfold, msoMenuAnimationSlide
+enum MsoBarRow msoBarRowFirst = 0, msoBarRowLast = -1
+enum MsoCommandBarButtonHyperlinkType msoCommandBarButtonHyperlinkNone = 0, msoCommandBarButtonHyperlinkOpen, msoCommandBarButtonHyperlinkInsertPicture
+enum MsoHyperlinkType msoHyperlinkRange = 0, msoHyperlinkShape, msoHyperlinkInlineShape
+enum MsoExtraInfoMethod msoMethodGet = 0, msoMethodPost
+enum MsoAnimationType msoAnimationIdle = 1, msoAnimationGreeting, msoAnimationGoodbye, msoAnimationBeginSpeaking, msoAnimationRestPose, msoAnimationCharacterSuccessMajor, msoAnimationGetAttentionMajor = 11, msoAnimationGetAttentionMinor, msoAnimationSearching, msoAnimationPrinting = 18, msoAnimationGestureRight, msoAnimationWritingNotingSomething = 22, msoAnimationWorkingAtSomething, msoAnimationThinking, msoAnimationSendingMail, msoAnimationListensToComputer, msoAnimationDisappear = 31, msoAnimationAppear, msoAnimationGetArtsy = 100, msoAnimationGetTechy, msoAnimationGetWizardy, msoAnimationCheckingSomething, msoAnimationLookDown, msoAnimationLookDownLeft, msoAnimationLookDownRight, msoAnimationLookLeft, msoAnimationLookRight, msoAnimationLookUp, msoAnimationLookUpLeft, msoAnimationLookUpRight, msoAnimationSaving, msoAnimationGestureDown, msoAnimationGestureLeft, msoAnimationGestureUp, msoAnimationEmptyTrash
+enum MsoButtonSetType msoButtonSetNone = 0, msoButtonSetOK, msoButtonSetCancel, msoButtonSetOkCancel, msoButtonSetYesNo, msoButtonSetYesNoCancel, msoButtonSetBackClose, msoButtonSetNextClose, msoButtonSetBackNextClose, msoButtonSetRetryCancel, msoButtonSetAbortRetryIgnore, msoButtonSetSearchClose, msoButtonSetBackNextSnooze, msoButtonSetTipsOptionsClose, msoButtonSetYesAllNoCancel
+enum MsoIconType msoIconNone = 0, msoIconAlert = 2, msoIconTip, msoIconAlertInfo, msoIconAlertWarning, msoIconAlertQuery, msoIconAlertCritical
+enum MsoBalloonType msoBalloonTypeButtons = 0, msoBalloonTypeBullets, msoBalloonTypeNumbers
+enum MsoModeType msoModeModal = 0, msoModeAutoDown, msoModeModeless
+enum MsoBalloonErrorType msoBalloonErrorNone = 0, msoBalloonErrorOther, msoBalloonErrorTooBig, msoBalloonErrorOutOfMemory, msoBalloonErrorBadPictureRef, msoBalloonErrorBadReference, msoBalloonErrorButtonlessModal, msoBalloonErrorButtonModeless, msoBalloonErrorBadCharacter, msoBalloonErrorCOMFailure, msoBalloonErrorCharNotTopmostForModal, msoBalloonErrorTooManyControls
+enum MsoWizardActType msoWizardActInactive = 0, msoWizardActActive, msoWizardActSuspend, msoWizardActResume
+enum MsoWizardMsgType msoWizardMsgLocalStateOn = 1, msoWizardMsgLocalStateOff, msoWizardMsgShowHelp, msoWizardMsgSuspending, msoWizardMsgResuming
+enum MsoBalloonButtonType msoBalloonButtonYesToAll = -15, msoBalloonButtonOptions, msoBalloonButtonTips, msoBalloonButtonClose, msoBalloonButtonSnooze, msoBalloonButtonSearch, msoBalloonButtonIgnore, msoBalloonButtonAbort, msoBalloonButtonRetry, msoBalloonButtonNext, msoBalloonButtonBack, msoBalloonButtonNo, msoBalloonButtonYes, msoBalloonButtonCancel, msoBalloonButtonOK, msoBalloonButtonNull
+enum DocProperties offPropertyTypeNumber = 1, offPropertyTypeBoolean, offPropertyTypeDate, offPropertyTypeString, offPropertyTypeFloat
+enum MsoDocProperties msoPropertyTypeNumber = 1, msoPropertyTypeBoolean, msoPropertyTypeDate, msoPropertyTypeString, msoPropertyTypeFloat
+enum MsoAppLanguageID msoLanguageIDInstall = 1, msoLanguageIDUI, msoLanguageIDHelp, msoLanguageIDExeMode, msoLanguageIDUIPrevious
+enum MsoFarEastLineBreakLanguageID MsoFarEastLineBreakLanguageJapanese = 1041, MsoFarEastLineBreakLanguageKorean, MsoFarEastLineBreakLanguageSimplifiedChinese = 2052, MsoFarEastLineBreakLanguageTraditionalChinese = 1028
+enum MsoFeatureInstall msoFeatureInstallNone = 0, msoFeatureInstallOnDemand, msoFeatureInstallOnDemandWithUI
+enum MsoScriptLanguage msoScriptLanguageJava = 1, msoScriptLanguageVisualBasic, msoScriptLanguageASP, msoScriptLanguageOther
+enum MsoScriptLocation msoScriptLocationInHead = 1, msoScriptLocationInBody
+enum MsoFileFindOptions msoOptionsNew = 1, msoOptionsAdd, msoOptionsWithin
+enum MsoFileFindView msoViewFileInfo = 1, msoViewPreview, msoViewSummaryInfo
+enum MsoFileFindSortBy msoFileFindSortbyAuthor = 1, msoFileFindSortbyDateCreated, msoFileFindSortbyLastSavedBy, msoFileFindSortbyDateSaved, msoFileFindSortbyFileName, msoFileFindSortbySize, msoFileFindSortbyTitle
+enum MsoFileFindListBy msoListbyName = 1, msoListbyTitle
+enum MsoLastModified msoLastModifiedYesterday = 1, msoLastModifiedToday, msoLastModifiedLastWeek, msoLastModifiedThisWeek, msoLastModifiedLastMonth, msoLastModifiedThisMonth, msoLastModifiedAnyTime
+enum MsoSortBy msoSortByFileName = 1, msoSortBySize, msoSortByFileType, msoSortByLastModified, msoSortByNone
+enum MsoSortOrder msoSortOrderAscending = 1, msoSortOrderDescending
+enum MsoConnector msoConnectorAnd = 1, msoConnectorOr
+enum MsoCondition msoConditionFileTypeAllFiles = 1, msoConditionFileTypeOfficeFiles, msoConditionFileTypeWordDocuments, msoConditionFileTypeExcelWorkbooks, msoConditionFileTypePowerPointPresentations, msoConditionFileTypeBinders, msoConditionFileTypeDatabases, msoConditionFileTypeTemplates, msoConditionIncludes, msoConditionIncludesPhrase, msoConditionBeginsWith, msoConditionEndsWith, msoConditionIncludesNearEachOther, msoConditionIsExactly, msoConditionIsNot, msoConditionYesterday, msoConditionToday, msoConditionTomorrow, msoConditionLastWeek, msoConditionThisWeek, msoConditionNextWeek, msoConditionLastMonth, msoConditionThisMonth, msoConditionNextMonth, msoConditionAnytime, msoConditionAnytimeBetween, msoConditionOn, msoConditionOnOrAfter, msoConditionOnOrBefore, msoConditionInTheNext, msoConditionInTheLast, msoConditionEquals, msoConditionDoesNotEqual, msoConditionAnyNumberBetween, msoConditionAtMost, msoConditionAtLeast, msoConditionMoreThan, msoConditionLessThan, msoConditionIsYes, msoConditionIsNo, msoConditionIncludesFormsOf, msoConditionFreeText, msoConditionFileTypeOutlookItems, msoConditionFileTypeMailItem, msoConditionFileTypeCalendarItem, msoConditionFileTypeContactItem, msoConditionFileTypeNoteItem, msoConditionFileTypeJournalItem, msoConditionFileTypeTaskItem, msoConditionFileTypePhotoDrawFiles, msoConditionFileTypeDataConnectionFiles, msoConditionFileTypePublisherFiles, msoConditionFileTypeProjectFiles, msoConditionFileTypeDocumentImagingFiles, msoConditionFileTypeVisioFiles, msoConditionFileTypeDesignerFiles, msoConditionFileTypeWebPages, msoConditionEqualsLow, msoConditionEqualsNormal, msoConditionEqualsHigh, msoConditionNotEqualToLow, msoConditionNotEqualToNormal, msoConditionNotEqualToHigh, msoConditionEqualsNotStarted, msoConditionEqualsInProgress, msoConditionEqualsCompleted, msoConditionEqualsWaitingForSomeoneElse, msoConditionEqualsDeferred, msoConditionNotEqualToNotStarted, msoConditionNotEqualToInProgress, msoConditionNotEqualToCompleted, msoConditionNotEqualToWaitingForSomeoneElse, msoConditionNotEqualToDeferred
+enum MsoFileType msoFileTypeAllFiles = 1, msoFileTypeOfficeFiles, msoFileTypeWordDocuments, msoFileTypeExcelWorkbooks, msoFileTypePowerPointPresentations, msoFileTypeBinders, msoFileTypeDatabases, msoFileTypeTemplates, msoFileTypeOutlookItems, msoFileTypeMailItem, msoFileTypeCalendarItem, msoFileTypeContactItem, msoFileTypeNoteItem, msoFileTypeJournalItem, msoFileTypeTaskItem, msoFileTypePhotoDrawFiles, msoFileTypeDataConnectionFiles, msoFileTypePublisherFiles, msoFileTypeProjectFiles, msoFileTypeDocumentImagingFiles, msoFileTypeVisioFiles, msoFileTypeDesignerFiles, msoFileTypeWebPages
+enum MsoLanguageID msoLanguageIDMixed = -2, msoLanguageIDNone = 0, msoLanguageIDNoProofing = 1024, msoLanguageIDAfrikaans = 1078, msoLanguageIDAlbanian = 1052, msoLanguageIDAmharic = 1118, msoLanguageIDArabicAlgeria = 5121, msoLanguageIDArabicBahrain = 15361, msoLanguageIDArabicEgypt = 3073, msoLanguageIDArabicIraq = 2049, msoLanguageIDArabicJordan = 11265, msoLanguageIDArabicKuwait = 13313, msoLanguageIDArabicLebanon = 12289, msoLanguageIDArabicLibya = 4097, msoLanguageIDArabicMorocco = 6145, msoLanguageIDArabicOman = 8193, msoLanguageIDArabicQatar = 16385, msoLanguageIDArabic = 1025, msoLanguageIDArabicSyria = 10241, msoLanguageIDArabicTunisia = 7169, msoLanguageIDArabicUAE = 14337, msoLanguageIDArabicYemen = 9217, msoLanguageIDArmenian = 1067, msoLanguageIDAssamese = 1101, msoLanguageIDAzeriCyrillic = 2092, msoLanguageIDAzeriLatin = 1068, msoLanguageIDBasque, msoLanguageIDByelorussian = 1059, msoLanguageIDBengali = 1093, msoLanguageIDBosnian = 4122, msoLanguageIDBosnianBosniaHerzegovinaCyrillic = 8218, msoLanguageIDBosnianBosniaHerzegovinaLatin = 5146, msoLanguageIDBulgarian = 1026, msoLanguageIDBurmese = 1109, msoLanguageIDCatalan = 1027, msoLanguageIDChineseHongKongSAR = 3076, msoLanguageIDChineseMacaoSAR = 5124, msoLanguageIDSimplifiedChinese = 2052, msoLanguageIDChineseSingapore = 4100, msoLanguageIDTraditionalChinese = 1028, msoLanguageIDCherokee = 1116, msoLanguageIDCroatian = 1050, msoLanguageIDCzech = 1029, msoLanguageIDDanish, msoLanguageIDDivehi = 1125, msoLanguageIDBelgianDutch = 2067, msoLanguageIDDutch = 1043, msoLanguageIDDzongkhaBhutan = 2129, msoLanguageIDEdo = 1126, msoLanguageIDEnglishAUS = 3081, msoLanguageIDEnglishBelize = 10249, msoLanguageIDEnglishCanadian = 4105, msoLanguageIDEnglishCaribbean = 9225, msoLanguageIDEnglishIndonesia = 14345, msoLanguageIDEnglishIreland = 6153, msoLanguageIDEnglishJamaica = 8201, msoLanguageIDEnglishNewZealand = 5129, msoLanguageIDEnglishPhilippines = 13321, msoLanguageIDEnglishSouthAfrica = 7177, msoLanguageIDEnglishTrinidadTobago = 11273, msoLanguageIDEnglishUK = 2057, msoLanguageIDEnglishUS = 1033, msoLanguageIDEnglishZimbabwe = 12297, msoLanguageIDEstonian = 1061, msoLanguageIDFaeroese = 1080, msoLanguageIDFarsi = 1065, msoLanguageIDFilipino = 1124, msoLanguageIDFinnish = 1035, msoLanguageIDBelgianFrench = 2060, msoLanguageIDFrenchCameroon = 11276, msoLanguageIDFrenchCanadian = 3084, msoLanguageIDFrenchCotedIvoire = 12300, msoLanguageIDFrench = 1036, msoLanguageIDFrenchHaiti = 15372, msoLanguageIDFrenchLuxembourg = 5132, msoLanguageIDFrenchMali = 13324, msoLanguageIDFrenchMonaco = 6156, msoLanguageIDFrenchMorocco = 14348, msoLanguageIDFrenchReunion = 8204, msoLanguageIDFrenchSenegal = 10252, msoLanguageIDSwissFrench = 4108, msoLanguageIDFrenchWestIndies = 7180, msoLanguageIDFrenchZaire = 9228, msoLanguageIDFrenchCongoDRC = 9228, msoLanguageIDFrisianNetherlands = 1122, msoLanguageIDFulfulde = 1127, msoLanguageIDGaelicIreland = 2108, msoLanguageIDGaelicScotland = 1084, msoLanguageIDGalician = 1110, msoLanguageIDGeorgian = 1079, msoLanguageIDGermanAustria = 3079, msoLanguageIDGerman = 1031, msoLanguageIDGermanLiechtenstein = 5127, msoLanguageIDGermanLuxembourg = 4103, msoLanguageIDSwissGerman = 2055, msoLanguageIDGreek = 1032, msoLanguageIDGuarani = 1140, msoLanguageIDGujarati = 1095, msoLanguageIDHausa = 1128, msoLanguageIDHawaiian = 1141, msoLanguageIDHebrew = 1037, msoLanguageIDHindi = 1081, msoLanguageIDHungarian = 1038, msoLanguageIDIbibio = 1129, msoLanguageIDIcelandic = 1039, msoLanguageIDIgbo = 1136, msoLanguageIDIndonesian = 1057, msoLanguageIDInuktitut = 1117, msoLanguageIDItalian = 1040, msoLanguageIDSwissItalian = 2064, msoLanguageIDJapanese = 1041, msoLanguageIDKannada = 1099, msoLanguageIDKanuri = 1137, msoLanguageIDKashmiri = 1120, msoLanguageIDKashmiriDevanagari = 2144, msoLanguageIDKazakh = 1087, msoLanguageIDKhmer = 1107, msoLanguageIDKirghiz = 1088, msoLanguageIDKonkani = 1111, msoLanguageIDKorean = 1042, msoLanguageIDKyrgyz = 1088, msoLanguageIDLatin = 1142, msoLanguageIDLao = 1108, msoLanguageIDLatvian = 1062, msoLanguageIDLithuanian, msoLanguageIDMacedonian = 1071, msoLanguageIDMacedonianFYROM = 1071, msoLanguageIDMalaysian = 1086, msoLanguageIDMalayBruneiDarussalam = 2110, msoLanguageIDMalayalam = 1100, msoLanguageIDMaltese = 1082, msoLanguageIDManipuri = 1112, msoLanguageIDMaori = 1153, msoLanguageIDMarathi = 1102, msoLanguageIDMongolian = 1104, msoLanguageIDNepali = 1121, msoLanguageIDNorwegianBokmol = 1044, msoLanguageIDNorwegianNynorsk = 2068, msoLanguageIDOriya = 1096, msoLanguageIDOromo = 1138, msoLanguageIDPashto = 1123, msoLanguageIDPolish = 1045, msoLanguageIDBrazilianPortuguese, msoLanguageIDPortuguese = 2070, msoLanguageIDPunjabi = 1094, msoLanguageIDQuechuaBolivia = 1131, msoLanguageIDQuechuaEcuador = 2155, msoLanguageIDQuechuaPeru = 3179, msoLanguageIDRhaetoRomanic = 1047, msoLanguageIDRomanianMoldova = 2072, msoLanguageIDRomanian = 1048, msoLanguageIDRussianMoldova = 2073, msoLanguageIDRussian = 1049, msoLanguageIDSamiLappish = 1083, msoLanguageIDSanskrit = 1103, msoLanguageIDSepedi = 1132, msoLanguageIDSerbianBosniaHerzegovinaCyrillic = 7194, msoLanguageIDSerbianBosniaHerzegovinaLatin = 6170, msoLanguageIDSerbianCyrillic = 3098, msoLanguageIDSerbianLatin = 2074, msoLanguageIDSesotho = 1072, msoLanguageIDSindhi = 1113, msoLanguageIDSindhiPakistan = 2137, msoLanguageIDSinhalese = 1115, msoLanguageIDSlovak = 1051, msoLanguageIDSlovenian = 1060, msoLanguageIDSomali = 1143, msoLanguageIDSorbian = 1070, msoLanguageIDSpanishArgentina = 11274, msoLanguageIDSpanishBolivia = 16394, msoLanguageIDSpanishChile = 13322, msoLanguageIDSpanishColombia = 9226, msoLanguageIDSpanishCostaRica = 5130, msoLanguageIDSpanishDominicanRepublic = 7178, msoLanguageIDSpanishEcuador = 12298, msoLanguageIDSpanishElSalvador = 17418, msoLanguageIDSpanishGuatemala = 4106, msoLanguageIDSpanishHonduras = 18442, msoLanguageIDMexicanSpanish = 2058, msoLanguageIDSpanishNicaragua = 19466, msoLanguageIDSpanishPanama = 6154, msoLanguageIDSpanishParaguay = 15370, msoLanguageIDSpanishPeru = 10250, msoLanguageIDSpanishPuertoRico = 20490, msoLanguageIDSpanishModernSort = 3082, msoLanguageIDSpanish = 1034, msoLanguageIDSpanishUruguay = 14346, msoLanguageIDSpanishVenezuela = 8202, msoLanguageIDSutu = 1072, msoLanguageIDSwahili = 1089, msoLanguageIDSwedishFinland = 2077, msoLanguageIDSwedish = 1053, msoLanguageIDSyriac = 1114, msoLanguageIDTajik = 1064, msoLanguageIDTamil = 1097, msoLanguageIDTamazight = 1119, msoLanguageIDTamazightLatin = 2143, msoLanguageIDTatar = 1092, msoLanguageIDTelugu = 1098, msoLanguageIDThai = 1054, msoLanguageIDTibetan = 1105, msoLanguageIDTigrignaEthiopic = 1139, msoLanguageIDTigrignaEritrea = 2163, msoLanguageIDTsonga = 1073, msoLanguageIDTswana, msoLanguageIDTurkish = 1055, msoLanguageIDTurkmen = 1090, msoLanguageIDUkrainian = 1058, msoLanguageIDUrdu = 1056, msoLanguageIDUzbekCyrillic = 2115, msoLanguageIDUzbekLatin = 1091, msoLanguageIDVenda = 1075, msoLanguageIDVietnamese = 1066, msoLanguageIDWelsh = 1106, msoLanguageIDXhosa = 1076, msoLanguageIDYi = 1144, msoLanguageIDYiddish = 1085, msoLanguageIDYoruba = 1130, msoLanguageIDZulu = 1077
+enum MsoScreenSize msoScreenSize544x376 = 0, msoScreenSize640x480, msoScreenSize720x512, msoScreenSize800x600, msoScreenSize1024x768, msoScreenSize1152x882, msoScreenSize1152x900, msoScreenSize1280x1024, msoScreenSize1600x1200, msoScreenSize1800x1440, msoScreenSize1920x1200
+enum MsoCharacterSet msoCharacterSetArabic = 1, msoCharacterSetCyrillic, msoCharacterSetEnglishWesternEuropeanOtherLatinScript, msoCharacterSetGreek, msoCharacterSetHebrew, msoCharacterSetJapanese, msoCharacterSetKorean, msoCharacterSetMultilingualUnicode, msoCharacterSetSimplifiedChinese, msoCharacterSetThai, msoCharacterSetTraditionalChinese, msoCharacterSetVietnamese
+enum MsoEncoding msoEncodingThai = 874, msoEncodingJapaneseShiftJIS = 932, msoEncodingSimplifiedChineseGBK = 936, msoEncodingKorean = 949, msoEncodingTraditionalChineseBig5, msoEncodingUnicodeLittleEndian = 1200, msoEncodingUnicodeBigEndian, msoEncodingCentralEuropean = 1250, msoEncodingCyrillic, msoEncodingWestern, msoEncodingGreek, msoEncodingTurkish, msoEncodingHebrew, msoEncodingArabic, msoEncodingBaltic, msoEncodingVietnamese, msoEncodingAutoDetect = 50001, msoEncodingJapaneseAutoDetect = 50932, msoEncodingSimplifiedChineseAutoDetect = 50936, msoEncodingKoreanAutoDetect = 50949, msoEncodingTraditionalChineseAutoDetect, msoEncodingCyrillicAutoDetect = 51251, msoEncodingGreekAutoDetect = 51253, msoEncodingArabicAutoDetect = 51256, msoEncodingISO88591Latin1 = 28591, msoEncodingISO88592CentralEurope, msoEncodingISO88593Latin3, msoEncodingISO88594Baltic, msoEncodingISO88595Cyrillic, msoEncodingISO88596Arabic, msoEncodingISO88597Greek, msoEncodingISO88598Hebrew, msoEncodingISO88599Turkish, msoEncodingISO885915Latin9 = 28605, msoEncodingISO88598HebrewLogical = 38598, msoEncodingISO2022JPNoHalfwidthKatakana = 50220, msoEncodingISO2022JPJISX02021984, msoEncodingISO2022JPJISX02011989, msoEncodingISO2022KR = 50225, msoEncodingISO2022CNTraditionalChinese = 50227, msoEncodingISO2022CNSimplifiedChinese = 50229, msoEncodingMacRoman = 10000, msoEncodingMacJapanese, msoEncodingMacTraditionalChineseBig5, msoEncodingMacKorean, msoEncodingMacArabic, msoEncodingMacHebrew, msoEncodingMacGreek1, msoEncodingMacCyrillic, msoEncodingMacSimplifiedChineseGB2312, msoEncodingMacRomania = 10010, msoEncodingMacUkraine = 10017, msoEncodingMacLatin2 = 10029, msoEncodingMacIcelandic = 10079, msoEncodingMacTurkish = 10081, msoEncodingMacCroatia, msoEncodingEBCDICUSCanada = 37, msoEncodingEBCDICInternational = 500, msoEncodingEBCDICMultilingualROECELatin2 = 870, msoEncodingEBCDICGreekModern = 875, msoEncodingEBCDICTurkishLatin5 = 1026, msoEncodingEBCDICGermany = 20273, msoEncodingEBCDICDenmarkNorway = 20277, msoEncodingEBCDICFinlandSweden, msoEncodingEBCDICItaly = 20280, msoEncodingEBCDICLatinAmericaSpain = 20284, msoEncodingEBCDICUnitedKingdom, msoEncodingEBCDICJapaneseKatakanaExtended = 20290, msoEncodingEBCDICFrance = 20297, msoEncodingEBCDICArabic = 20420, msoEncodingEBCDICGreek = 20423, msoEncodingEBCDICHebrew, msoEncodingEBCDICKoreanExtended = 20833, msoEncodingEBCDICThai = 20838, msoEncodingEBCDICIcelandic = 20871, msoEncodingEBCDICTurkish = 20905, msoEncodingEBCDICRussian = 20880, msoEncodingEBCDICSerbianBulgarian = 21025, msoEncodingEBCDICJapaneseKatakanaExtendedAndJapanese = 50930, msoEncodingEBCDICUSCanadaAndJapanese, msoEncodingEBCDICKoreanExtendedAndKorean = 50933, msoEncodingEBCDICSimplifiedChineseExtendedAndSimplifiedChinese = 50935, msoEncodingEBCDICUSCanadaAndTraditionalChinese = 50937, msoEncodingEBCDICJapaneseLatinExtendedAndJapanese = 50939, msoEncodingOEMUnitedStates = 437, msoEncodingOEMGreek437G = 737, msoEncodingOEMBaltic = 775, msoEncodingOEMMultilingualLatinI = 850, msoEncodingOEMMultilingualLatinII = 852, msoEncodingOEMCyrillic = 855, msoEncodingOEMTurkish = 857, msoEncodingOEMPortuguese = 860, msoEncodingOEMIcelandic, msoEncodingOEMHebrew, msoEncodingOEMCanadianFrench, msoEncodingOEMArabic, msoEncodingOEMNordic, msoEncodingOEMCyrillicII, msoEncodingOEMModernGreek = 869, msoEncodingEUCJapanese = 51932, msoEncodingEUCChineseSimplifiedChinese = 51936, msoEncodingEUCKorean = 51949, msoEncodingEUCTaiwaneseTraditionalChinese, msoEncodingISCIIDevanagari = 57002, msoEncodingISCIIBengali, msoEncodingISCIITamil, msoEncodingISCIITelugu, msoEncodingISCIIAssamese, msoEncodingISCIIOriya, msoEncodingISCIIKannada, msoEncodingISCIIMalayalam, msoEncodingISCIIGujarati, msoEncodingISCIIPunjabi, msoEncodingArabicASMO = 708, msoEncodingArabicTransparentASMO = 720, msoEncodingKoreanJohab = 1361, msoEncodingTaiwanCNS = 20000, msoEncodingTaiwanTCA, msoEncodingTaiwanEten, msoEncodingTaiwanIBM5550, msoEncodingTaiwanTeleText, msoEncodingTaiwanWang, msoEncodingIA5IRV = 20105, msoEncodingIA5German, msoEncodingIA5Swedish, msoEncodingIA5Norwegian, msoEncodingUSASCII = 20127, msoEncodingT61 = 20261, msoEncodingISO6937NonSpacingAccent = 20269, msoEncodingKOI8R = 20866, msoEncodingExtAlphaLowercase = 21027, msoEncodingKOI8U = 21866, msoEncodingEuropa3 = 29001, msoEncodingHZGBSimplifiedChinese = 52936, msoEncodingSimplifiedChineseGB18030 = 54936, msoEncodingUTF7 = 65000, msoEncodingUTF8
+enum MsoHTMLProjectOpen msoHTMLProjectOpenSourceView = 1, msoHTMLProjectOpenTextView
+enum MsoHTMLProjectState msoHTMLProjectStateDocumentLocked = 1, msoHTMLProjectStateProjectLocked, msoHTMLProjectStateDocumentProjectUnlocked
+enum MsoFileDialogType msoFileDialogOpen = 1, msoFileDialogSaveAs, msoFileDialogFilePicker, msoFileDialogFolderPicker
+enum MsoFileDialogView msoFileDialogViewList = 1, msoFileDialogViewDetails, msoFileDialogViewProperties, msoFileDialogViewPreview, msoFileDialogViewThumbnail, msoFileDialogViewLargeIcons, msoFileDialogViewSmallIcons, msoFileDialogViewWebView, msoFileDialogViewTiles
+enum MsoAutomationSecurity msoAutomationSecurityLow = 1, msoAutomationSecurityByUI, msoAutomationSecurityForceDisable
+enum MailFormat mfPlainText = 1, mfHTML, mfRTF
+enum MsoAlertButtonType msoAlertButtonOK = 0, msoAlertButtonOKCancel, msoAlertButtonAbortRetryIgnore, msoAlertButtonYesNoCancel, msoAlertButtonYesNo, msoAlertButtonRetryCancel, msoAlertButtonYesAllNoCancel
+enum MsoAlertIconType msoAlertIconNoIcon = 0, msoAlertIconCritical, msoAlertIconQuery, msoAlertIconWarning, msoAlertIconInfo
+enum MsoAlertDefaultType msoAlertDefaultFirst = 0, msoAlertDefaultSecond, msoAlertDefaultThird, msoAlertDefaultFourth, msoAlertDefaultFifth
+enum MsoAlertCancelType msoAlertCancelDefault = -1, msoAlertCancelFirst, msoAlertCancelSecond, msoAlertCancelThird, msoAlertCancelFourth, msoAlertCancelFifth
+enum MsoSearchIn msoSearchInMyComputer = 0, msoSearchInOutlook, msoSearchInMyNetworkPlaces, msoSearchInCustom
+enum MsoTargetBrowser msoTargetBrowserV3 = 0, msoTargetBrowserV4, msoTargetBrowserIE4, msoTargetBrowserIE5, msoTargetBrowserIE6
+enum MsoOrgChartOrientation msoOrgChartOrientationMixed = -2, msoOrgChartOrientationVertical = 1
+enum MsoOrgChartLayoutType msoOrgChartLayoutMixed = -2, msoOrgChartLayoutStandard = 1, msoOrgChartLayoutBothHanging, msoOrgChartLayoutLeftHanging, msoOrgChartLayoutRightHanging, msoOrgChartLayoutDefault
+enum MsoRelativeNodePosition msoBeforeNode = 1, msoAfterNode, msoBeforeFirstSibling, msoAfterLastSibling
+enum MsoDiagramType msoDiagramMixed = -2, msoDiagramOrgChart = 1, msoDiagramCycle, msoDiagramRadial, msoDiagramPyramid, msoDiagramVenn, msoDiagramTarget
+enum MsoDiagramNodeType msoDiagramNode = 1, msoDiagramAssistant
+enum MsoMoveRow msoMoveRowFirst = -4, msoMoveRowPrev, msoMoveRowNext, msoMoveRowNbr
+enum MsoFilterComparison msoFilterComparisonEqual = 0, msoFilterComparisonNotEqual, msoFilterComparisonLessThan, msoFilterComparisonGreaterThan, msoFilterComparisonLessThanEqual, msoFilterComparisonGreaterThanEqual, msoFilterComparisonIsBlank, msoFilterComparisonIsNotBlank, msoFilterComparisonContains, msoFilterComparisonNotContains
+enum MsoFilterConjunction msoFilterConjunctionAnd = 0, msoFilterConjunctionOr
+enum MsoFileNewSection msoOpenDocument = 0, msoNew, msoNewfromExistingFile, msoNewfromTemplate, msoBottomSection
+enum MsoFileNewAction msoEditFile = 0, msoCreateNewFile, msoOpenFile
+enum MsoLanguageIDHidden msoLanguageIDChineseHongKong = 3076, msoLanguageIDChineseMacao = 5124, msoLanguageIDEnglishTrinidad = 11273
+enum MsoSharedWorkspaceTaskStatus msoSharedWorkspaceTaskStatusNotStarted = 1, msoSharedWorkspaceTaskStatusInProgress, msoSharedWorkspaceTaskStatusCompleted, msoSharedWorkspaceTaskStatusDeferred, msoSharedWorkspaceTaskStatusWaiting
+enum MsoSharedWorkspaceTaskPriority msoSharedWorkspaceTaskPriorityHigh = 1, msoSharedWorkspaceTaskPriorityNormal, msoSharedWorkspaceTaskPriorityLow
+enum MsoSyncVersionType msoSyncVersionLastViewed = 0, msoSyncVersionServer
+enum MsoSyncConflictResolutionType msoSyncConflictClientWins = 0, msoSyncConflictServerWins, msoSyncConflictMerge
+enum MsoSyncCompareType msoSyncCompareAndMerge = 0, msoSyncCompareSideBySide
+enum MsoSyncAvailableType msoSyncAvailableNone = 0, msoSyncAvailableOffline, msoSyncAvailableAnywhere
+enum MsoSyncEventType msoSyncEventDownloadInitiated = 0, msoSyncEventDownloadSucceeded, msoSyncEventDownloadFailed, msoSyncEventUploadInitiated, msoSyncEventUploadSucceeded, msoSyncEventUploadFailed, msoSyncEventDownloadNoChange, msoSyncEventOffline
+enum MsoSyncErrorType msoSyncErrorNone = 0, msoSyncErrorUnauthorizedUser, msoSyncErrorCouldNotConnect, msoSyncErrorOutOfSpace, msoSyncErrorFileNotFound, msoSyncErrorFileTooLarge, msoSyncErrorFileInUse, msoSyncErrorVirusUpload, msoSyncErrorVirusDownload, msoSyncErrorUnknownUpload, msoSyncErrorUnknownDownload, msoSyncErrorCouldNotOpen, msoSyncErrorCouldNotUpdate, msoSyncErrorCouldNotCompare, msoSyncErrorCouldNotResolve, msoSyncErrorNoNetwork, msoSyncErrorUnknown
+enum MsoSyncStatusType msoSyncStatusNoSharedWorkspace = 0, msoSyncStatusNotRoaming = 0, msoSyncStatusLatest, msoSyncStatusNewerAvailable, msoSyncStatusLocalChanges, msoSyncStatusConflict, msoSyncStatusSuspended, msoSyncStatusError
+enum MsoPermission msoPermissionView = 1, msoPermissionRead = 1, msoPermissionEdit, msoPermissionSave = 4, msoPermissionExtract = 8, msoPermissionChange = 15, msoPermissionPrint, msoPermissionObjModel = 32, msoPermissionFullControl = 64, msoPermissionAllCommon = 127
+enum MsoMetaPropertyType msoMetaPropertyTypeUnknown = 0, msoMetaPropertyTypeBoolean, msoMetaPropertyTypeChoice, msoMetaPropertyTypeCalculated, msoMetaPropertyTypeComputed, msoMetaPropertyTypeCurrency, msoMetaPropertyTypeDateTime, msoMetaPropertyTypeFillInChoice, msoMetaPropertyTypeGuid, msoMetaPropertyTypeInteger, msoMetaPropertyTypeLookup, msoMetaPropertyTypeMultiChoiceLookup, msoMetaPropertyTypeMultiChoice, msoMetaPropertyTypeMultiChoiceFillIn, msoMetaPropertyTypeNote, msoMetaPropertyTypeNumber, msoMetaPropertyTypeText, msoMetaPropertyTypeUrl, msoMetaPropertyTypeUser, msoMetaPropertyTypeUserMulti, msoMetaPropertyTypeBusinessData, msoMetaPropertyTypeBusinessDataSecondary, msoMetaPropertyTypeMax
+enum MsoSignatureSubset msoSignatureSubsetSignaturesAllSigs = 0, msoSignatureSubsetSignaturesNonVisible, msoSignatureSubsetSignatureLines, msoSignatureSubsetSignatureLinesSigned, msoSignatureSubsetSignatureLinesUnsigned, msoSignatureSubsetAll
+enum MsoDocInspectorStatus msoDocInspectorStatusDocOk = 0, msoDocInspectorStatusIssueFound, msoDocInspectorStatusError
+enum SignatureDetail sigdetLocalSigningTime = 0, sigdetApplicationName, sigdetApplicationVersion, sigdetOfficeVersion, sigdetWindowsVersion, sigdetNumberOfMonitors, sigdetHorizResolution, sigdetVertResolution, sigdetColorDepth, sigdetSignedData, sigdetDocPreviewImg, sigdetIPFormHash, sigdetIPCurrentView, sigdetSignatureType, sigdetHashAlgorithm, sigdetShouldShowViewWarning, sigdetDelSuggSigner, sigdetDelSuggSignerSet, sigdetDelSuggSignerLine2, sigdetDelSuggSignerLine2Set, sigdetDelSuggSignerEmail, sigdetDelSuggSignerEmailSet
+enum CertificateDetail certdetAvailable = 0, certdetSubject, certdetIssuer, certdetExpirationDate, certdetThumbprint
+enum ContentVerificationResults contverresError = 0, contverresVerifying, contverresUnverified, contverresValid, contverresModified
+enum CertificateVerificationResults certverresError = 0, certverresVerifying, certverresUnverified, certverresValid, certverresInvalid, certverresExpired, certverresRevoked, certverresUntrusted
+enum SignatureLineImage siglnimgSoftwareRequired = 0, siglnimgUnsigned, siglnimgSignedValid, siglnimgSignedInvalid, siglnimgSigned
+enum SignatureProviderDetail sigprovdetUrl = 0, sigprovdetHashAlgorithm, sigprovdetUIOnly, sigprovdetUseOfficeUI, sigprovdetUseOfficeStampUI
+enum SignatureType sigtypeUnknown = 0, sigtypeNonVisible, sigtypeSignatureLine, sigtypeMax
+enum MsoCustomXMLNodeType msoCustomXMLNodeElement = 1, msoCustomXMLNodeAttribute, msoCustomXMLNodeText, msoCustomXMLNodeCData, msoCustomXMLNodeProcessingInstruction = 7, msoCustomXMLNodeComment, msoCustomXMLNodeDocument
+enum MsoCustomXMLValidationErrorType msoCustomXMLValidationErrorSchemaGenerated = 0, msoCustomXMLValidationErrorAutomaticallyCleared, msoCustomXMLValidationErrorManual
+enum MsoTextureAlignment msoTextureAlignmentMixed = -2, msoTextureTopLeft = 0, msoTextureTop, msoTextureTopRight, msoTextureLeft, msoTextureCenter, msoTextureRight, msoTextureBottomLeft, msoTextureBottom, msoTextureBottomRight
+enum MsoSoftEdgeType msoSoftEdgeTypeMixed = -2, msoSoftEdgeTypeNone = 0, msoSoftEdgeType1, msoSoftEdgeType2, msoSoftEdgeType3, msoSoftEdgeType4, msoSoftEdgeType5, msoSoftEdgeType6
+enum MsoReflectionType msoReflectionTypeMixed = -2, msoReflectionTypeNone = 0, msoReflectionType1, msoReflectionType2, msoReflectionType3, msoReflectionType4, msoReflectionType5, msoReflectionType6, msoReflectionType7, msoReflectionType8, msoReflectionType9
+enum MsoPresetCamera msoPresetCameraMixed = -2, msoCameraLegacyObliqueTopLeft = 1, msoCameraLegacyObliqueTop, msoCameraLegacyObliqueTopRight, msoCameraLegacyObliqueLeft, msoCameraLegacyObliqueFront, msoCameraLegacyObliqueRight, msoCameraLegacyObliqueBottomLeft, msoCameraLegacyObliqueBottom, msoCameraLegacyObliqueBottomRight, msoCameraLegacyPerspectiveTopLeft, msoCameraLegacyPerspectiveTop, msoCameraLegacyPerspectiveTopRight, msoCameraLegacyPerspectiveLeft, msoCameraLegacyPerspectiveFront, msoCameraLegacyPerspectiveRight, msoCameraLegacyPerspectiveBottomLeft, msoCameraLegacyPerspectiveBottom, msoCameraLegacyPerspectiveBottomRight, msoCameraOrthographicFront, msoCameraIsometricTopUp, msoCameraIsometricTopDown, msoCameraIsometricBottomUp, msoCameraIsometricBottomDown, msoCameraIsometricLeftUp, msoCameraIsometricLeftDown, msoCameraIsometricRightUp, msoCameraIsometricRightDown, msoCameraIsometricOffAxis1Left, msoCameraIsometricOffAxis1Right, msoCameraIsometricOffAxis1Top, msoCameraIsometricOffAxis2Left, msoCameraIsometricOffAxis2Right, msoCameraIsometricOffAxis2Top, msoCameraIsometricOffAxis3Left, msoCameraIsometricOffAxis3Right, msoCameraIsometricOffAxis3Bottom, msoCameraIsometricOffAxis4Left, msoCameraIsometricOffAxis4Right, msoCameraIsometricOffAxis4Bottom, msoCameraObliqueTopLeft, msoCameraObliqueTop, msoCameraObliqueTopRight, msoCameraObliqueLeft, msoCameraObliqueRight, msoCameraObliqueBottomLeft, msoCameraObliqueBottom, msoCameraObliqueBottomRight, msoCameraPerspectiveFront, msoCameraPerspectiveLeft, msoCameraPerspectiveRight, msoCameraPerspectiveAbove, msoCameraPerspectiveBelow, msoCameraPerspectiveAboveLeftFacing, msoCameraPerspectiveAboveRightFacing, msoCameraPerspectiveContrastingLeftFacing, msoCameraPerspectiveContrastingRightFacing, msoCameraPerspectiveHeroicLeftFacing, msoCameraPerspectiveHeroicRightFacing, msoCameraPerspectiveHeroicExtremeLeftFacing, msoCameraPerspectiveHeroicExtremeRightFacing, msoCameraPerspectiveRelaxed, msoCameraPerspectiveRelaxedModerately
+enum MsoBevelType msoBevelTypeMixed = -2, msoBevelNone = 1, msoBevelRelaxedInset, msoBevelCircle, msoBevelSlope, msoBevelCross, msoBevelAngle, msoBevelSoftRound, msoBevelConvex, msoBevelCoolSlant, msoBevelDivot, msoBevelRiblet, msoBevelHardEdge, msoBevelArtDeco
+enum MsoLightRigType msoLightRigMixed = -2, msoLightRigLegacyFlat1 = 1, msoLightRigLegacyFlat2, msoLightRigLegacyFlat3, msoLightRigLegacyFlat4, msoLightRigLegacyNormal1, msoLightRigLegacyNormal2, msoLightRigLegacyNormal3, msoLightRigLegacyNormal4, msoLightRigLegacyHarsh1, msoLightRigLegacyHarsh2, msoLightRigLegacyHarsh3, msoLightRigLegacyHarsh4, msoLightRigThreePoint, msoLightRigBalanced, msoLightRigSoft, msoLightRigHarsh, msoLightRigFlood, msoLightRigContrasting, msoLightRigMorning, msoLightRigSunrise, msoLightRigSunset, msoLightRigChilly, msoLightRigFreezing, msoLightRigFlat, msoLightRigTwoPoint, msoLightRigGlow, msoLightRigBrightRoom
+enum MsoParagraphAlignment msoAlignMixed = -2, msoAlignLeft = 1, msoAlignCenter, msoAlignRight, msoAlignJustify, msoAlignDistribute, msoAlignThaiDistribute, msoAlignJustifyLow
+enum MsoTextStrike msoStrikeMixed = -2, msoNoStrike = 0, msoSingleStrike, msoDoubleStrike
+enum MsoTextCaps msoCapsMixed = -2, msoNoCaps = 0, msoSmallCaps, msoAllCaps
+enum MsoTextUnderlineType msoUnderlineMixed = -2, msoNoUnderline = 0, msoUnderlineWords, msoUnderlineSingleLine, msoUnderlineDoubleLine, msoUnderlineHeavyLine, msoUnderlineDottedLine, msoUnderlineDottedHeavyLine, msoUnderlineDashLine, msoUnderlineDashHeavyLine, msoUnderlineDashLongLine, msoUnderlineDashLongHeavyLine, msoUnderlineDotDashLine, msoUnderlineDotDashHeavyLine, msoUnderlineDotDotDashLine, msoUnderlineDotDotDashHeavyLine, msoUnderlineWavyLine, msoUnderlineWavyHeavyLine, msoUnderlineWavyDoubleLine
+enum MsoTextTabAlign msoTabAlignMixed = -2, msoTabAlignLeft = 0, msoTabAlignCenter, msoTabAlignRight, msoTabAlignDecimal
+enum MsoTextCharWrap msoCharWrapMixed = -2, msoNoCharWrap = 0, msoStandardCharWrap, msoStrictCharWrap, msoCustomCharWrap
+enum MsoTextFontAlign msoFontAlignMixed = -2, msoFontAlignAuto = 0, msoFontAlignTop, msoFontAlignCenter, msoFontAlignBaseline, msoFontAlignBottom
+enum MsoAutoSize msoAutoSizeMixed = -2, msoAutoSizeNone = 0, msoAutoSizeShapeToFitText, msoAutoSizeTextToFitShape
+enum MsoPathFormat msoPathTypeMixed = -2, msoPathTypeNone = 0, msoPathType1, msoPathType2, msoPathType3, msoPathType4
+enum MsoWarpFormat msoWarpFormatMixed = -2, msoWarpFormat1 = 0, msoWarpFormat2, msoWarpFormat3, msoWarpFormat4, msoWarpFormat5, msoWarpFormat6, msoWarpFormat7, msoWarpFormat8, msoWarpFormat9, msoWarpFormat10, msoWarpFormat11, msoWarpFormat12, msoWarpFormat13, msoWarpFormat14, msoWarpFormat15, msoWarpFormat16, msoWarpFormat17, msoWarpFormat18, msoWarpFormat19, msoWarpFormat20, msoWarpFormat21, msoWarpFormat22, msoWarpFormat23, msoWarpFormat24, msoWarpFormat25, msoWarpFormat26, msoWarpFormat27, msoWarpFormat28, msoWarpFormat29, msoWarpFormat30, msoWarpFormat31, msoWarpFormat32, msoWarpFormat33, msoWarpFormat34, msoWarpFormat35, msoWarpFormat36, msoWarpFormat37
+enum MsoTextChangeCase msoCaseSentence = 1, msoCaseLower, msoCaseUpper, msoCaseTitle, msoCaseToggle
+enum MsoDateTimeFormat msoDateTimeFormatMixed = -2, msoDateTimeMdyy = 1, msoDateTimeddddMMMMddyyyy, msoDateTimedMMMMyyyy, msoDateTimeMMMMdyyyy, msoDateTimedMMMyy, msoDateTimeMMMMyy, msoDateTimeMMyy, msoDateTimeMMddyyHmm, msoDateTimeMMddyyhmmAMPM, msoDateTimeHmm, msoDateTimeHmmss, msoDateTimehmmAMPM, msoDateTimehmmssAMPM, msoDateTimeFigureOut
+enum MsoThemeColorSchemeIndex msoThemeDark1 = 1, msoThemeLight1, msoThemeDark2, msoThemeLight2, msoThemeAccent1, msoThemeAccent2, msoThemeAccent3, msoThemeAccent4, msoThemeAccent5, msoThemeAccent6, msoThemeHyperlink, msoThemeFollowedHyperlink
+enum MsoThemeColorIndex msoThemeColorMixed = -2, msoNotThemeColor = 0, msoThemeColorDark1, msoThemeColorLight1, msoThemeColorDark2, msoThemeColorLight2, msoThemeColorAccent1, msoThemeColorAccent2, msoThemeColorAccent3, msoThemeColorAccent4, msoThemeColorAccent5, msoThemeColorAccent6, msoThemeColorHyperlink, msoThemeColorFollowedHyperlink, msoThemeColorText1, msoThemeColorBackground1, msoThemeColorText2, msoThemeColorBackground2
+enum MsoFontLanguageIndex msoThemeLatin = 1, msoThemeComplexScript, msoThemeEastAsian
+enum MsoShapeStyleIndex msoShapeStyleMixed = -2, msoShapeStyleNotAPreset = 0, msoShapeStylePreset1, msoShapeStylePreset2, msoShapeStylePreset3, msoShapeStylePreset4, msoShapeStylePreset5, msoShapeStylePreset6, msoShapeStylePreset7, msoShapeStylePreset8, msoShapeStylePreset9, msoShapeStylePreset10, msoShapeStylePreset11, msoShapeStylePreset12, msoShapeStylePreset13, msoShapeStylePreset14, msoShapeStylePreset15, msoShapeStylePreset16, msoShapeStylePreset17, msoShapeStylePreset18, msoShapeStylePreset19, msoShapeStylePreset20, msoShapeStylePreset21, msoShapeStylePreset22, msoShapeStylePreset23, msoShapeStylePreset24, msoShapeStylePreset25, msoShapeStylePreset26, msoShapeStylePreset27, msoShapeStylePreset28, msoShapeStylePreset29, msoShapeStylePreset30, msoShapeStylePreset31, msoShapeStylePreset32, msoShapeStylePreset33, msoShapeStylePreset34, msoShapeStylePreset35, msoShapeStylePreset36, msoShapeStylePreset37, msoShapeStylePreset38, msoShapeStylePreset39, msoShapeStylePreset40, msoShapeStylePreset41, msoShapeStylePreset42, msoShapeStylePreset43, msoShapeStylePreset44, msoShapeStylePreset45, msoShapeStylePreset46, msoShapeStylePreset47, msoShapeStylePreset48, msoShapeStylePreset49, msoShapeStylePreset50, msoShapeStylePreset51, msoShapeStylePreset52, msoShapeStylePreset53, msoShapeStylePreset54, msoShapeStylePreset55, msoShapeStylePreset56, msoShapeStylePreset57, msoShapeStylePreset58, msoShapeStylePreset59, msoShapeStylePreset60, msoShapeStylePreset61, msoShapeStylePreset62, msoShapeStylePreset63, msoShapeStylePreset64, msoShapeStylePreset65, msoShapeStylePreset66, msoShapeStylePreset67, msoShapeStylePreset68, msoShapeStylePreset69, msoShapeStylePreset70, msoShapeStylePreset71, msoShapeStylePreset72, msoShapeStylePreset73, msoShapeStylePreset74, msoShapeStylePreset75, msoShapeStylePreset76, msoShapeStylePreset77, msoLineStylePreset1 = 10001, msoLineStylePreset2, msoLineStylePreset3, msoLineStylePreset4, msoLineStylePreset5, msoLineStylePreset6, msoLineStylePreset7, msoLineStylePreset8, msoLineStylePreset9, msoLineStylePreset10, msoLineStylePreset11, msoLineStylePreset12, msoLineStylePreset13, msoLineStylePreset14, msoLineStylePreset15, msoLineStylePreset16, msoLineStylePreset17, msoLineStylePreset18, msoLineStylePreset19, msoLineStylePreset20, msoLineStylePreset21, msoLineStylePreset22, msoLineStylePreset23, msoLineStylePreset24, msoLineStylePreset25, msoLineStylePreset26, msoLineStylePreset27, msoLineStylePreset28, msoLineStylePreset29, msoLineStylePreset30, msoLineStylePreset31, msoLineStylePreset32, msoLineStylePreset33, msoLineStylePreset34, msoLineStylePreset35, msoLineStylePreset36, msoLineStylePreset37, msoLineStylePreset38, msoLineStylePreset39, msoLineStylePreset40, msoLineStylePreset41, msoLineStylePreset42
+enum MsoBackgroundStyleIndex msoBackgroundStyleMixed = -2, msoBackgroundStyleNotAPreset = 0, msoBackgroundStylePreset1, msoBackgroundStylePreset2, msoBackgroundStylePreset3, msoBackgroundStylePreset4, msoBackgroundStylePreset5, msoBackgroundStylePreset6, msoBackgroundStylePreset7, msoBackgroundStylePreset8, msoBackgroundStylePreset9, msoBackgroundStylePreset10, msoBackgroundStylePreset11, msoBackgroundStylePreset12
+enum MsoCTPDockPosition msoCTPDockPositionLeft = 0, msoCTPDockPositionTop, msoCTPDockPositionRight, msoCTPDockPositionBottom, msoCTPDockPositionFloating
+enum MsoCTPDockPositionRestrict msoCTPDockPositionRestrictNone = 0, msoCTPDockPositionRestrictNoChange, msoCTPDockPositionRestrictNoHorizontal, msoCTPDockPositionRestrictNoVertical
+enum RibbonControlSize RibbonControlSizeRegular = 0, RibbonControlSizeLarge
+enum MsoShadowStyle msoShadowStyleMixed = -2, msoShadowStyleInnerShadow = 1, msoShadowStyleOuterShadow
+enum MsoTextDirection msoTextDirectionMixed = -2, msoTextDirectionLeftToRight = 1, msoTextDirectionRightToLeft
+enum XlChartType xlColumnClustered = 51, xlColumnStacked, xlColumnStacked100, xl3DColumnClustered, xl3DColumnStacked, xl3DColumnStacked100, xlBarClustered, xlBarStacked, xlBarStacked100, xl3DBarClustered, xl3DBarStacked, xl3DBarStacked100, xlLineStacked, xlLineStacked100, xlLineMarkers, xlLineMarkersStacked, xlLineMarkersStacked100, xlPieOfPie, xlPieExploded, xl3DPieExploded, xlBarOfPie, xlXYScatterSmooth, xlXYScatterSmoothNoMarkers, xlXYScatterLines, xlXYScatterLinesNoMarkers, xlAreaStacked, xlAreaStacked100, xl3DAreaStacked, xl3DAreaStacked100, xlDoughnutExploded, xlRadarMarkers, xlRadarFilled, xlSurface, xlSurfaceWireframe, xlSurfaceTopView, xlSurfaceTopViewWireframe, xlBubble = 15, xlBubble3DEffect = 87, xlStockHLC, xlStockOHLC, xlStockVHLC, xlStockVOHLC, xlCylinderColClustered, xlCylinderColStacked, xlCylinderColStacked100, xlCylinderBarClustered, xlCylinderBarStacked, xlCylinderBarStacked100, xlCylinderCol, xlConeColClustered, xlConeColStacked, xlConeColStacked100, xlConeBarClustered, xlConeBarStacked, xlConeBarStacked100, xlConeCol, xlPyramidColClustered, xlPyramidColStacked, xlPyramidColStacked100, xlPyramidBarClustered, xlPyramidBarStacked, xlPyramidBarStacked100, xlPyramidCol, xl3DColumn = -4100, xlLine = 4, xl3DLine = -4101, xl3DPie = -4102, xlPie = 5, xlXYScatter = -4169, xl3DArea = -4098, xlArea = 1, xlDoughnut = -4120, xlRadar = -4151, xlCombo = -4152, xlComboColumnClusteredLine = 113, xlComboColumnClusteredLineSecondaryAxis, xlComboAreaStackedColumnClustered, xlOtherCombinations, xlSuggestedChart = -2, xlTreemap = 117, xlHistogram, xlWaterfall, xlSunburst, xlBoxwhisker, xlPareto, xlFunnel, xlColumnClusteredEx, xlColumnStackedEx, xlColumnStacked100Ex, xlLineEx, xlLineStackedEx, xlLineStacked100Ex, xlPieEx, xlDoughnutEx, xlBarClusteredEx, xlBarStackedEx, xlBarStacked100Ex, xlAreaEx, xlAreaStackedEx, xlAreaStacked100Ex, xlXYScatterEx, xlBubbleEx, xlRegionMap
+enum XlChartSplitType xlSplitByPosition = 1, xlSplitByPercentValue = 3, xlSplitByCustomSplit, xlSplitByValue = 2
+enum XlSizeRepresents xlSizeIsWidth = 2, xlSizeIsArea = 1
+enum XlAxisGroup xlPrimary = 1, xlSecondary
+enum XlConstants xlAutomatic = -4105, xlCombination = -4111, xlCustom = -4114, xlBar = 2, xlColumn, xl3DBar = -4099, xl3DSurface = -4103, xlDefaultAutoFormat = -1, xlNone = -4142, xlAbove = 0, xlBelow, xlBoth = 1, xlBottom = -4107, xlCenter = -4108, xlChecker = 9, xlCircle = 8, xlCorner = 2, xlCrissCross = 16, xlCross = 4, xlDiamond = 2, xlDistributed = -4117, xlFill = 5, xlFixedValue = 1, xlGeneral = 1, xlGray16 = 17, xlGray25 = -4124, xlGray50 = -4125, xlGray75 = -4126, xlGray8 = 18, xlGrid = 15, xlHigh = -4127, xlInside = 2, xlJustify = -4130, xlLeft = -4131, xlLightDown = 13, xlLightHorizontal = 11, xlLightUp = 14, xlLightVertical = 12, xlLow = -4134, xlMaximum = 2, xlMinimum = 4, xlMinusValues = 3, xlNextToAxis, xlOpaque = 3, xlOutside = 3, xlPercent = 2, xlPlus = 9, xlPlusValues = 2, xlRight = -4152, xlScale = 3, xlSemiGray75 = 10, xlShowLabel = 4, xlShowLabelAndPercent, xlShowPercent = 3, xlShowValue = 2, xlSingle = 2, xlSolid = 1, xlSquare = 1, xlStar = 5, xlStError = 4, xlTop = -4160, xlTransparent = 2, xlTriangle
+enum XlReadingOrder xlContext = -5002, xlLTR = -5003, xlRTL = -5004
+enum XlBorderWeight xlHairline = 1, xlMedium = -4138, xlThick = 4, xlThin = 2
+enum XlLegendPosition xlLegendPositionBottom = -4107, xlLegendPositionCorner = 2, xlLegendPositionLeft = -4131, xlLegendPositionRight = -4152, xlLegendPositionTop = -4160, xlLegendPositionCustom = -4161
+enum XlUnderlineStyle xlUnderlineStyleDouble = -4119, xlUnderlineStyleDoubleAccounting = 5, xlUnderlineStyleNone = -4142, xlUnderlineStyleSingle = 2, xlUnderlineStyleSingleAccounting = 4
+enum XlColorIndex xlColorIndexAutomatic = -4105, xlColorIndexNone = -4142
+enum XlMarkerStyle xlMarkerStyleAutomatic = -4105, xlMarkerStyleCircle = 8, xlMarkerStyleDash = -4115, xlMarkerStyleDiamond = 2, xlMarkerStyleDot = -4118, xlMarkerStyleNone = -4142, xlMarkerStylePicture = -4147, xlMarkerStylePlus = 9, xlMarkerStyleSquare = 1, xlMarkerStyleStar = 5, xlMarkerStyleTriangle = 3, xlMarkerStyleX = -4168
+enum XlRowCol xlColumns = 2, xlRows = 1
+enum XlDataLabelsType xlDataLabelsShowNone = -4142, xlDataLabelsShowValue = 2, xlDataLabelsShowPercent, xlDataLabelsShowLabel, xlDataLabelsShowLabelAndPercent, xlDataLabelsShowBubbleSizes
+enum XlErrorBarInclude xlErrorBarIncludeBoth = 1, xlErrorBarIncludeMinusValues = 3, xlErrorBarIncludeNone = -4142, xlErrorBarIncludePlusValues = 2
+enum XlErrorBarType xlErrorBarTypeCustom = -4114, xlErrorBarTypeFixedValue = 1, xlErrorBarTypePercent, xlErrorBarTypeStDev = -4155, xlErrorBarTypeStError = 4
+enum XlErrorBarDirection xlChartX = -4168, xlChartY = 1
+enum XlChartPictureType xlStackScale = 3, xlStack = 2, xlStretch = 1
+enum XlChartItem xlDataLabel = 0, xlChartArea = 2, xlSeries, xlChartTitle, xlWalls, xlCorners, xlDataTable, xlTrendline, xlErrorBars, xlXErrorBars, xlYErrorBars, xlLegendEntry, xlLegendKey, xlShape, xlMajorGridlines, xlMinorGridlines, xlAxisTitle, xlUpBars, xlPlotArea, xlDownBars, xlAxis, xlSeriesLines, xlFloor, xlLegend, xlHiLoLines, xlDropLines, xlRadarAxisLabels, xlNothing, xlLeaderLines, xlDisplayUnitLabel, xlPivotChartFieldButton, xlPivotChartDropZone, xlPivotChartExpandEntireFieldButton, xlPivotChartCollapseEntireFieldButton
+enum XlBarShape xlBox = 0, xlPyramidToPoint, xlPyramidToMax, xlCylinder, xlConeToPoint, xlConeToMax
+enum XlEndStyleCap xlCap = 1, xlNoCap
+enum XlTrendlineType xlExponential = 5, xlLinear = -4132, xlLogarithmic = -4133, xlMovingAvg = 6, xlPolynomial = 3, xlPower
+enum XlAxisType xlCategory = 1, xlSeriesAxis = 3, xlValue = 2
+enum XlAxisCrosses xlAxisCrossesAutomatic = -4105, xlAxisCrossesCustom = -4114, xlAxisCrossesMaximum = 2, xlAxisCrossesMinimum = 4
+enum XlTickMark xlTickMarkCross = 4, xlTickMarkInside = 2, xlTickMarkNone = -4142, xlTickMarkOutside = 3
+enum XlScaleType xlScaleLinear = -4132, xlScaleLogarithmic = -4133
+enum XlTickLabelPosition xlTickLabelPositionHigh = -4127, xlTickLabelPositionLow = -4134, xlTickLabelPositionNextToAxis = 4, xlTickLabelPositionNone = -4142
+enum XlTimeUnit xlDays = 0, xlMonths, xlYears
+enum XlCategoryType xlCategoryScale = 2, xlTimeScale, xlAutomaticScale = -4105
+enum XlDisplayUnit xlHundreds = -2, xlThousands = -3, xlTenThousands = -4, xlHundredThousands = -5, xlMillions = -6, xlTenMillions = -7, xlHundredMillions = -8, xlThousandMillions = -9, xlMillionMillions = -10, xlDisplayUnitCustom = -4114, xlDisplayUnitNone = -4142
+enum XlChartOrientation xlDownward = -4170, xlHorizontal = -4128, xlUpward = -4171, xlVertical = -4166
+enum XlTickLabelOrientation xlTickLabelOrientationAutomatic = -4105, xlTickLabelOrientationDownward = -4170, xlTickLabelOrientationHorizontal = -4128, xlTickLabelOrientationUpward = -4171, xlTickLabelOrientationVertical = -4166
+enum XlDisplayBlanksAs xlInterpolated = 3, xlNotPlotted = 1, xlZero
+enum XlDataLabelPosition xlLabelPositionCenter = -4108, xlLabelPositionAbove = 0, xlLabelPositionBelow, xlLabelPositionLeft = -4131, xlLabelPositionRight = -4152, xlLabelPositionOutsideEnd = 2, xlLabelPositionInsideEnd, xlLabelPositionInsideBase, xlLabelPositionBestFit, xlLabelPositionMixed, xlLabelPositionCustom
+enum XlPivotFieldOrientation xlColumnField = 2, xlDataField = 4, xlHidden = 0, xlPageField = 3, xlRowField = 1
+enum XlHAlign xlHAlignCenter = -4108, xlHAlignCenterAcrossSelection = 7, xlHAlignDistributed = -4117, xlHAlignFill = 5, xlHAlignGeneral = 1, xlHAlignJustify = -4130, xlHAlignLeft = -4131, xlHAlignRight = -4152
+enum XlVAlign xlVAlignBottom = -4107, xlVAlignCenter = -4108, xlVAlignDistributed = -4117, xlVAlignJustify = -4130, xlVAlignTop = -4160
+enum XlChartElementPosition xlChartElementPositionAutomatic = -4105, xlChartElementPositionCustom = -4114
+enum MsoChartElementType msoElementChartTitleNone = 0, msoElementChartTitleCenteredOverlay, msoElementChartTitleAboveChart, msoElementLegendNone = 100, msoElementLegendRight, msoElementLegendTop, msoElementLegendLeft, msoElementLegendBottom, msoElementLegendRightOverlay, msoElementLegendLeftOverlay, msoElementDataLabelNone = 200, msoElementDataLabelShow, msoElementDataLabelCenter, msoElementDataLabelInsideEnd, msoElementDataLabelInsideBase, msoElementDataLabelOutSideEnd, msoElementDataLabelLeft, msoElementDataLabelRight, msoElementDataLabelTop, msoElementDataLabelBottom, msoElementDataLabelBestFit, msoElementDataLabelCallout, msoElementPrimaryCategoryAxisTitleNone = 300, msoElementPrimaryCategoryAxisTitleAdjacentToAxis, msoElementPrimaryCategoryAxisTitleBelowAxis, msoElementPrimaryCategoryAxisTitleRotated, msoElementPrimaryCategoryAxisTitleVertical, msoElementPrimaryCategoryAxisTitleHorizontal, msoElementPrimaryValueAxisTitleNone, msoElementPrimaryValueAxisTitleAdjacentToAxis = 306, msoElementPrimaryValueAxisTitleBelowAxis = 308, msoElementPrimaryValueAxisTitleRotated, msoElementPrimaryValueAxisTitleVertical, msoElementPrimaryValueAxisTitleHorizontal, msoElementSecondaryCategoryAxisTitleNone, msoElementSecondaryCategoryAxisTitleAdjacentToAxis, msoElementSecondaryCategoryAxisTitleBelowAxis, msoElementSecondaryCategoryAxisTitleRotated, msoElementSecondaryCategoryAxisTitleVertical, msoElementSecondaryCategoryAxisTitleHorizontal, msoElementSecondaryValueAxisTitleNone, msoElementSecondaryValueAxisTitleAdjacentToAxis, msoElementSecondaryValueAxisTitleBelowAxis, msoElementSecondaryValueAxisTitleRotated, msoElementSecondaryValueAxisTitleVertical, msoElementSecondaryValueAxisTitleHorizontal, msoElementSeriesAxisTitleNone, msoElementSeriesAxisTitleRotated, msoElementSeriesAxisTitleVertical, msoElementSeriesAxisTitleHorizontal, msoElementPrimaryValueGridLinesNone, msoElementPrimaryValueGridLinesMinor, msoElementPrimaryValueGridLinesMajor, msoElementPrimaryValueGridLinesMinorMajor, msoElementPrimaryCategoryGridLinesNone, msoElementPrimaryCategoryGridLinesMinor, msoElementPrimaryCategoryGridLinesMajor, msoElementPrimaryCategoryGridLinesMinorMajor, msoElementSecondaryValueGridLinesNone, msoElementSecondaryValueGridLinesMinor, msoElementSecondaryValueGridLinesMajor, msoElementSecondaryValueGridLinesMinorMajor, msoElementSecondaryCategoryGridLinesNone, msoElementSecondaryCategoryGridLinesMinor, msoElementSecondaryCategoryGridLinesMajor, msoElementSecondaryCategoryGridLinesMinorMajor, msoElementSeriesAxisGridLinesNone, msoElementSeriesAxisGridLinesMinor, msoElementSeriesAxisGridLinesMajor, msoElementSeriesAxisGridLinesMinorMajor, msoElementPrimaryCategoryAxisNone, msoElementPrimaryCategoryAxisShow, msoElementPrimaryCategoryAxisWithoutLabels, msoElementPrimaryCategoryAxisReverse, msoElementPrimaryValueAxisNone, msoElementPrimaryValueAxisShow, msoElementPrimaryValueAxisThousands, msoElementPrimaryValueAxisMillions, msoElementPrimaryValueAxisBillions, msoElementPrimaryValueAxisLogScale, msoElementSecondaryCategoryAxisNone, msoElementSecondaryCategoryAxisShow, msoElementSecondaryCategoryAxisWithoutLabels, msoElementSecondaryCategoryAxisReverse, msoElementSecondaryValueAxisNone, msoElementSecondaryValueAxisShow, msoElementSecondaryValueAxisThousands, msoElementSecondaryValueAxisMillions, msoElementSecondaryValueAxisBillions, msoElementSecondaryValueAxisLogScale, msoElementSeriesAxisNone, msoElementSeriesAxisShow, msoElementSeriesAxisWithoutLabeling, msoElementSeriesAxisReverse, msoElementPrimaryCategoryAxisThousands, msoElementPrimaryCategoryAxisMillions, msoElementPrimaryCategoryAxisBillions, msoElementPrimaryCategoryAxisLogScale, msoElementSecondaryCategoryAxisThousands, msoElementSecondaryCategoryAxisMillions, msoElementSecondaryCategoryAxisBillions, msoElementSecondaryCategoryAxisLogScale, msoElementDataTableNone = 500, msoElementDataTableShow, msoElementDataTableWithLegendKeys, msoElementTrendlineNone = 600, msoElementTrendlineAddLinear, msoElementTrendlineAddExponential, msoElementTrendlineAddLinearForecast, msoElementTrendlineAddTwoPeriodMovingAverage, msoElementErrorBarNone = 700, msoElementErrorBarStandardError, msoElementErrorBarPercentage, msoElementErrorBarStandardDeviation, msoElementLineNone = 800, msoElementLineDropLine, msoElementLineHiLoLine, msoElementLineSeriesLine, msoElementLineDropHiLoLine, msoElementUpDownBarsNone = 900, msoElementUpDownBarsShow, msoElementPlotAreaNone = 1000, msoElementPlotAreaShow, msoElementChartWallNone = 1100, msoElementChartWallShow, msoElementChartFloorNone = 1200, msoElementChartFloorShow
+enum MsoBulletType msoBulletMixed = -2, msoBulletNone = 0, msoBulletUnnumbered, msoBulletNumbered, msoBulletPicture
+enum MsoNumberedBulletStyle msoBulletStyleMixed = -2, msoBulletAlphaLCPeriod = 0, msoBulletAlphaUCPeriod, msoBulletArabicParenRight, msoBulletArabicPeriod, msoBulletRomanLCParenBoth, msoBulletRomanLCParenRight, msoBulletRomanLCPeriod, msoBulletRomanUCPeriod, msoBulletAlphaLCParenBoth, msoBulletAlphaLCParenRight, msoBulletAlphaUCParenBoth, msoBulletAlphaUCParenRight, msoBulletArabicParenBoth, msoBulletArabicPlain, msoBulletRomanUCParenBoth, msoBulletRomanUCParenRight, msoBulletSimpChinPlain, msoBulletSimpChinPeriod, msoBulletCircleNumDBPlain, msoBulletCircleNumWDWhitePlain, msoBulletCircleNumWDBlackPlain, msoBulletTradChinPlain, msoBulletTradChinPeriod, msoBulletArabicAlphaDash, msoBulletArabicAbjadDash, msoBulletHebrewAlphaDash, msoBulletKanjiKoreanPlain, msoBulletKanjiKoreanPeriod, msoBulletArabicDBPlain, msoBulletArabicDBPeriod, msoBulletThaiAlphaPeriod, msoBulletThaiAlphaParenRight, msoBulletThaiAlphaParenBoth, msoBulletThaiNumPeriod, msoBulletThaiNumParenRight, msoBulletThaiNumParenBoth, msoBulletHindiAlphaPeriod, msoBulletHindiNumPeriod, msoBulletKanjiSimpChinDBPeriod, msoBulletHindiNumParenRight, msoBulletHindiAlpha1Period
+enum MsoTabStopType msoTabStopMixed = -2, msoTabStopLeft = 1, msoTabStopCenter, msoTabStopRight, msoTabStopDecimal
+enum MsoBaselineAlignment msoBaselineAlignMixed = -2, msoBaselineAlignBaseline = 1, msoBaselineAlignTop, msoBaselineAlignCenter, msoBaselineAlignFarEast50, msoBaselineAlignAuto
+enum EncryptionProviderDetail encprovdetUrl = 0, encprovdetAlgorithm, encprovdetBlockCipher, encprovdetCipherBlockSize, encprovdetCipherMode
+enum EncryptionCipherMode cipherModeECB = 0, cipherModeCBC
+enum MsoClipboardFormat msoClipboardFormatMixed = -2, msoClipboardFormatNative = 1, msoClipboardFormatHTML, msoClipboardFormatRTF, msoClipboardFormatPlainText
+enum MsoBlogCategorySupport msoBlogNoCategories = 0, msoBlogOneCategory, msoBlogMultipleCategories
+enum MsoBlogImageType msoblogImageTypeJPEG = 1, msoblogImageTypeGIF, msoblogImageTypePNG
+enum XlPieSliceLocation xlHorizontalCoordinate = 1, xlVerticalCoordinate
+enum XlPieSliceIndex xlOuterCounterClockwisePoint = 1, xlOuterCenterPoint, xlOuterClockwisePoint, xlMidClockwiseRadiusPoint, xlCenterPoint, xlMidCounterClockwiseRadiusPoint, xlInnerClockwisePoint, xlInnerCenterPoint, xlInnerCounterClockwisePoint
+enum MsoSmartArtNodePosition msoSmartArtNodeDefault = 1, msoSmartArtNodeAfter, msoSmartArtNodeBefore, msoSmartArtNodeAbove, msoSmartArtNodeBelow
+enum MsoSmartArtNodeType msoSmartArtNodeTypeDefault = 1, msoSmartArtNodeTypeAssistant
+enum MsoPickerField msoPickerFieldUnknown = 0, msoPickerFieldDateTime, msoPickerFieldNumber, msoPickerFieldText, msoPickerFieldUser, msoPickerFieldMax
+enum MsoContactCardAddressType msoContactCardAddressTypeUnknown = 0, msoContactCardAddressTypeOutlook, msoContactCardAddressTypeSMTP, msoContactCardAddressTypeIM
+enum MsoContactCardType msoContactCardTypeEnterpriseContact = 0, msoContactCardTypePersonalContact, msoContactCardTypeUnknownContact, msoContactCardTypeEnterpriseGroup, msoContactCardTypePersonalDistributionList
+enum MsoPictureEffectType msoEffectNone = 0, msoEffectBackgroundRemoval, msoEffectBlur, msoEffectBrightnessContrast, msoEffectCement, msoEffectCrisscrossEtching, msoEffectChalkSketch, msoEffectColorTemperature, msoEffectCutout, msoEffectFilmGrain, msoEffectGlass, msoEffectGlowDiffused, msoEffectGlowEdges, msoEffectLightScreen, msoEffectLineDrawing, msoEffectMarker, msoEffectMosiaicBubbles, msoEffectPaintBrush, msoEffectPaintStrokes, msoEffectPastelsSmooth, msoEffectPencilGrayscale, msoEffectPencilSketch, msoEffectPhotocopy, msoEffectPlasticWrap, msoEffectSaturation, msoEffectSharpenSoften, msoEffectTexturizer, msoEffectWatercolorSponge
+enum MsoIodGroup msoIodGroupPIAs = 0, msoIodGroupVSTOR35Mgd, msoIodGroupVSTOR40Mgd
+enum BackstageGroupStyle BackstageGroupStyleNormal = 0, BackstageGroupStyleWarning, BackstageGroupStyleError
+enum MsoFileValidationMode msoFileValidationDefault = 0, msoFileValidationSkip
+enum MsoContactCardStyle msoContactCardHover = 0, msoContactCardFull
+enum MsoMergeCmd msoMergeUnion = 1, msoMergeCombine, msoMergeIntersect, msoMergeSubtract, msoMergeFragment
+enum MsoLineCapStyle msoLineCapMixed = -2, msoLineCapSquare = 1, msoLineCapRound, msoLineCapFlat
+enum MsoLineJoinStyle msoLineJoinMixed = -2, msoLineJoinRound = 1, msoLineJoinBevel, msoLineJoinMiter
+enum MsoLineFillType msoLineFillMixed = -2, msoLineFillNone = 0, msoLineFillSolid, msoLineFillPatterned, msoLineFillGradient, msoLineFillTextured, msoLineFillBackground, msoLineFillPicture
+enum MsoChartFieldType msoChartFieldBubbleSize = 1, msoChartFieldCategoryName, msoChartFieldPercentage, msoChartFieldSeriesName, msoChartFieldValue, msoChartFieldFormula, msoChartFieldRange
+enum MsoBroadcastState NoBroadcast = 0, BroadcastStarted, BroadcastPaused
+enum MsoBroadcastCapabilities BroadcastCapFileSizeLimited = 1, BroadcastCapSupportsMeetingNotes, BroadcastCapSupportsUpdateDoc = 4
+enum MsoPictureCompress msoPictureCompressDocDefault = -1, msoPictureCompressFalse, msoPictureCompressTrue
+enum XlCategoryLabelLevel xlCategoryLabelLevelNone = -3, xlCategoryLabelLevelCustom, xlCategoryLabelLevelAll
+enum XlSeriesNameLevel xlSeriesNameLevelNone = -3, xlSeriesNameLevelCustom, xlSeriesNameLevelAll
+enum XlParentDataLabelOptions xlParentDataLabelOptionsNone = 0, xlParentDataLabelOptionsBanner, xlParentDataLabelOptionsOverlapping
+enum XlBinsType xlBinsTypeAutomatic = 0, xlBinsTypeCategorical, xlBinsTypeManual, xlBinsTypeBinSize, xlBinsTypeBinCount
+enum XlCategorySortOrder xlIndexAscending = 0, xlIndexDescending, xlCategoryAscending, xlCategoryDescending
+enum XlValueSortOrder xlValueNone = 0, xlValueAscending, xlValueDescending
+enum XlGeoProjectionType xlGeoProjectionTypeAutomatic = 0, xlGeoProjectionTypeMercator, xlGeoProjectionTypeMiller, xlGeoProjectionTypeAlbers, xlGeoProjectionTypeRobinson
+enum XlGeoMappingLevel xlGeoMappingLevelAutomatic = 0, xlGeoMappingLevelDataOnly, xlGeoMappingLevelPostalCode, xlGeoMappingLevelCounty, xlGeoMappingLevelState, xlGeoMappingLevelCountryRegion, xlGeoMappingLevelCountryRegionList, xlGeoMappingLevelWorld
+enum XlRegionLabelOptions xlRegionLabelOptionsNone = 0, xlRegionLabelOptionsBestFitOnly, xlRegionLabelOptionsShowAll
+enum XlSeriesColorGradientStyle xlSeriesColorGradientStyleSequential = 0, xlSeriesColorGradientStyleDiverging
+enum XlGradientStopPositionType xlGradientStopPositionTypeExtremeValue = 0, xlGradientStopPositionTypeNumber, xlGradientStopPositionTypePercent
+enum MsoGraphicStyleIndex msoGraphicStyleMixed = -2, msoGraphicStyleNotAPreset = 0, msoGraphicStylePreset1, msoGraphicStylePreset2, msoGraphicStylePreset3, msoGraphicStylePreset4, msoGraphicStylePreset5, msoGraphicStylePreset6, msoGraphicStylePreset7, msoGraphicStylePreset8, msoGraphicStylePreset9, msoGraphicStylePreset10, msoGraphicStylePreset11, msoGraphicStylePreset12, msoGraphicStylePreset13, msoGraphicStylePreset14, msoGraphicStylePreset15, msoGraphicStylePreset16, msoGraphicStylePreset17, msoGraphicStylePreset18, msoGraphicStylePreset19, msoGraphicStylePreset20, msoGraphicStylePreset21, msoGraphicStylePreset22, msoGraphicStylePreset23, msoGraphicStylePreset24, msoGraphicStylePreset25, msoGraphicStylePreset26, msoGraphicStylePreset27, msoGraphicStylePreset28
+enum MsoTextRangeInsertPosition msoMsoTextRangeInsertBefore = 0, msoMsoTextRangeInsertAfter
+enum MsoPictureType msoPictureTypeDefault = -2, msoPictureTypePNG = 0, msoPictureTypeBMP, msoPictureTypeGIF, msoPictureTypeJPG, msoPictureTypePDF
+enum MsoTelemetryConsentLevel msoTelemetryConsentLevelUnset = 0, msoTelemetryConsentLevelBasic, msoTelemetryConsentLevelFull, msoTelemetryConsentLevelZero, msoTelemetryConsentLevelDefault
+enum MsoPrivacyOptionSetting msoUserContentEnabled = 0, msoDownloadContentEnabled, msoControllerConnectedServicesEnabled, msoDisconnectedState
+enum MsoAssignmentMethod NOT_SET = -1, STANDARD, PRIVILEGED, AUTO
+enum MsoSensitivityLabelError msoNoError = 0, msoUserNotSignedIn
+type _CommandBarActiveX
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+ g Application As Object
+ g Creator As Long
+ gl BeginGroup As Boolean
+ g BuiltIn As Boolean
+ gl Caption As String
+ gh Control As Object
+ m Copy([Bar], [Before]) As CommandBarControl
+ m Delete([Temporary])
+ gl DescriptionText As String
+ gl Enabled As Boolean
+ m Execute
+ gl Height As Long
+ gl HelpContextId As Long
+ gl HelpFile As String
+ g Id As Long
+ g Index As Long
+ gh InstanceId As Long
+ m Move([Bar], [Before]) As CommandBarControl
+ g Left As Long
+ gl OLEUsage As MsoControlOLEUsage
+ gl OnAction As String
+ g Parent As CommandBar
+ gl Parameter As String
+ gl Priority As Long
+ m Reset
+ m SetFocus
+ gl Tag As String
+ gl TooltipText As String
+ g Top As Long
+ g Type As MsoControlType
+ gl Visible As Boolean
+ gl Width As Long
+ g IsPriorityDropped As Boolean
+ mh Reserved1
+ mh Reserved2
+ mh Reserved3
+ mh Reserved4
+ mh Reserved5
+ mh Reserved6
+ mh Reserved7
+ gl ControlCLSID As String
+ g QueryControlInterface(bstrIid As String) As Object
+ m SetInnerObjectFactory(pUnk As Object)
+ m EnsureControl
+ l InitWith
+ gh InstanceIdPtr
+type _IMsoDispObj hidden
+ g Application As Object
+ g Creator As Long
+type _IMsoOleAccDispObj hidden
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+ g Application As Object
+ g Creator As Long
+type Adjustments hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ gld Item(Index As Long) As Single
+type AnswerWizard hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Files As AnswerWizardFiles
+ m ClearFileList
+ m ResetFileList
+type AnswerWizardFiles hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gd Item(Index As Long) As String
+ g Count As Long
+ m Add(FileName As String)
+ m Delete(FileName As String)
+type Assistant hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m Move(xLeft As Long, yTop As Long)
+ lg Top As Long
+ lg Left As Long
+ m Help
+ m StartWizard(On As Boolean, Callback As String, PrivateX As Long, [Animation], [CustomTeaser], [Top], [Left], [Bottom], [Right]) As Long
+ m EndWizard(WizardID As Long, varfSuccess As Boolean, [Animation])
+ m ActivateWizard(WizardID As Long, act As MsoWizardActType, [Animation])
+ m ResetTips
+ g NewBalloon As Balloon
+ g BalloonError As MsoBalloonErrorType
+ gl Visible As Boolean
+ gl Animation As MsoAnimationType
+ gl Reduced As Boolean
+ lg AssistWithHelp As Boolean
+ lg AssistWithWizards As Boolean
+ lg AssistWithAlerts As Boolean
+ lg MoveWhenInTheWay As Boolean
+ lg Sounds As Boolean
+ lg FeatureTips As Boolean
+ lg MouseTips As Boolean
+ lg KeyboardShortcutTips As Boolean
+ lg HighPriorityTips As Boolean
+ lg TipOfDay As Boolean
+ lg GuessHelp As Boolean
+ lg SearchWhenProgramming As Boolean
+ gd Item As String
+ gl FileName As String
+ g Name As String
+ gl On As Boolean
+ m DoAlert(bstrAlertTitle As String, bstrAlertText As String, alb As MsoAlertButtonType, alc As MsoAlertIconType, ald As MsoAlertDefaultType, alq As MsoAlertCancelType, varfSysAlert As Boolean) As Long
+type Axes hidden
+ g Count As Long
+ g Item(Type As XlAxisType, [AxisGroup As XlAxisGroup = 1]) As IMsoAxis
+ g _NewEnum As Object
+ g Application As Object
+ g Creator As Long
+ gd _Default(Type As XlAxisType, [AxisGroup As XlAxisGroup = 1]) As IMsoAxis
+ g Parent As Object
+type Balloon hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Checkboxes As Object
+ g Labels As Object
+ lg BalloonType As MsoBalloonType
+ lg Icon As MsoIconType
+ lg Heading As String
+ lg Text As String
+ lg Mode As MsoModeType
+ lg Animation As MsoAnimationType
+ lg Button As MsoButtonSetType
+ lg Callback As String
+ lg Private As Long
+ m SetAvoidRectangle(Left As Long, Top As Long, Right As Long, Bottom As Long)
+ g Name As String
+ m Show As MsoBalloonButtonType
+ m Close
+type BalloonCheckbox hidden
+ g Application As Object
+ g Creator As Long
+ gd Item As String
+ g Name As String
+ g Parent As Object
+ lg Checked As Boolean
+ lg Text As String
+type BalloonCheckboxes hidden
+ g Application As Object
+ g Creator As Long
+ g Name As String
+ g Parent As Object
+ gd Item(Index As Long) As Object
+ gl Count As Long
+ gn _NewEnum As Object
+type BalloonLabel hidden
+ g Application As Object
+ g Creator As Long
+ gd Item As String
+ g Name As String
+ g Parent As Object
+ lg Text As String
+type BalloonLabels hidden
+ g Application As Object
+ g Creator As Long
+ g Name As String
+ g Parent As Object
+ gd Item(Index As Long) As Object
+ gl Count As Long
+ gn _NewEnum As Object
+type BulletFormat2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl Character As Long
+ g Font As Font2
+ g Number As Long
+ m Picture(FileName As String)
+ gl RelativeSize As Single
+ gl StartValue As Long
+ gl Style As MsoNumberedBulletStyle
+ gl Type As MsoBulletType
+ gl UseTextColor As MsoTriState
+ gl UseTextFont As MsoTriState
+ gl Visible As MsoTriState
+type CalloutFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m AutomaticLength
+ m CustomDrop(Drop As Single)
+ m CustomLength(Length As Single)
+ m PresetDrop(DropType As MsoCalloutDropType)
+ gl Accent As MsoTriState
+ gl Angle As MsoCalloutAngleType
+ gl AutoAttach As MsoTriState
+ g AutoLength As MsoTriState
+ gl Border As MsoTriState
+ g Drop As Single
+ g DropType As MsoCalloutDropType
+ gl Gap As Single
+ g Length As Single
+ gl Type As MsoCalloutType
+type CanvasShapes hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Item(Index) As Shape
+ gn _NewEnum As Object
+ m AddCallout(Type As MsoCalloutType, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m AddConnector(Type As MsoConnectorType, BeginX As Single, BeginY As Single, EndX As Single, EndY As Single) As Shape
+ m AddCurve(SafeArrayOfPoints) As Shape
+ m AddLabel(Orientation As MsoTextOrientation, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m AddLine(BeginX As Single, BeginY As Single, EndX As Single, EndY As Single) As Shape
+ m AddPicture(FileName As String, LinkToFile As MsoTriState, SaveWithDocument As MsoTriState, Left As Single, Top As Single, [Width As Single = -1], [Height As Single = -1]) As Shape
+ m AddPolyline(SafeArrayOfPoints) As Shape
+ m AddShape(Type As MsoAutoShapeType, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m AddTextEffect(PresetTextEffect As MsoPresetTextEffect, Text As String, FontName As String, FontSize As Single, FontBold As MsoTriState, FontItalic As MsoTriState, Left As Single, Top As Single) As Shape
+ m AddTextbox(Orientation As MsoTextOrientation, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m BuildFreeform(EditingType As MsoEditingType, X1 As Single, Y1 As Single) As FreeformBuilder
+ m Range(Index) As ShapeRange
+ m SelectAll
+ g Background As Shape
+type CategoryCollection hidden open
+ g Parent As Object
+ g Count As Long
+ m Item(Index) As IMsoCategory
+ g Application As Object
+ g Creator As Long
+ gd _Default(Index) As IMsoCategory
+type ChartColorFormat hidden open
+ g Parent As Object
+ gl SchemeColor As Long
+ gl RGB As Long
+ gd _Default As Long
+ g Type As Long
+ g Application As Object
+ g Creator As Long
+type ChartFillFormat hidden
+ m OneColorGradient(Style As Long, Variant As Long, Degree As Single)
+ m TwoColorGradient(Style As Long, Variant As Long)
+ m PresetTextured(PresetTexture As Long)
+ m Solid
+ m Patterned(Pattern As Long)
+ m UserPicture(PictureFile, PictureFormat, PictureStackUnit, PicturePlacement)
+ m UserTextured(TextureFile As String)
+ m PresetGradient(Style As Long, Variant As Long, PresetGradientType As Long)
+ g BackColor As ChartColorFormat
+ g ForeColor As ChartColorFormat
+ g GradientColorType As Long
+ g GradientDegree As Single
+ g GradientStyle As Long
+ g GradientVariant As Long
+ g Pattern As Long
+ g PresetGradientType As Long
+ g PresetTexture As Long
+ g TextureName As String
+ g TextureType As Long
+ g Type As Long
+ lg Visible As Long
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+type ChartFont hidden
+ lg Background As Variant
+ lg Bold As Variant
+ lg Color As Variant
+ lg ColorIndex As Variant
+ lg FontStyle As Variant
+ lg Italic As Variant
+ lg Name As Variant
+ lg OutlineFont As Variant
+ lg Shadow As Variant
+ lg Size As Variant
+ lg StrikeThrough As Variant
+ lg Subscript As Variant
+ lg Superscript As Variant
+ lg Underline As Variant
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+type ChartGroups hidden
+ g Parent As Object
+ g Count As Long
+ m Item(Index) As IMsoChartGroup
+ mn _NewEnum As Object
+ g Application As Object
+ g Creator As Long
+type ChartPoint hidden open
+ g Parent As Object
+ mh _ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines]) As Variant
+ g Border As IMsoBorder
+ m ClearFormats As Variant
+ m Copy As Variant
+ g DataLabel As IMsoDataLabel
+ m Delete As Variant
+ gl Explosion As Long
+ gl HasDataLabel As Boolean
+ g Interior As IMsoInterior
+ gl InvertIfNegative As Boolean
+ gl MarkerBackgroundColor As Long
+ gl MarkerBackgroundColorIndex As XlColorIndex
+ gl MarkerForegroundColor As Long
+ gl MarkerForegroundColorIndex As XlColorIndex
+ gl MarkerSize As Long
+ gl MarkerStyle As XlMarkerStyle
+ m Paste As Variant
+ gl PictureType As XlChartPictureType
+ gl PictureUnit As Double
+ m Select As Variant
+ gl ApplyPictToSides As Boolean
+ gl ApplyPictToFront As Boolean
+ gl ApplyPictToEnd As Boolean
+ gl Shadow As Boolean
+ gl SecondaryPlot As Boolean
+ g Fill As ChartFillFormat
+ m ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines], [ShowSeriesName], [ShowCategoryName], [ShowValue], [ShowPercentage], [ShowBubbleSize], [Separator]) As Variant
+ gl Has3DEffect As Boolean
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ gl PictureUnit2 As Double
+ g Name As String
+ g Height As Double
+ g Width As Double
+ g Left As Double
+ g Top As Double
+ m PieSliceLocation(loc As XlPieSliceLocation, [Index As XlPieSliceIndex = 2]) As Double
+ gl IsTotal As Boolean
+ m SetProperty(bstrId As String, Value) As Long
+ m GetProperty(bstrId As String) As Variant
+type ColorFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gld RGB As MsoRGBType
+ gl SchemeColor As Long
+ g Type As MsoColorType
+ gl TintAndShade As Single
+ gl ObjectThemeColor As MsoThemeColorIndex
+ gl Brightness As Single
+type COMAddIn
+ g Application As Object
+ g Creator As Long
+ gld Description As String
+ g ProgId As String
+ g Guid As String
+ gl Connect As Boolean
+ gl Object As Object
+ g Parent As Object
+type COMAddIns
+ g Application As Object
+ g Creator As Long
+ md Item(Index) As COMAddIn
+ g Count As Long
+ m Update
+ g Parent As Object
+ mh SetAppModal(varfModal As Boolean)
+type CommandBar
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+ g Application As Object
+ g Creator As Long
+ g BuiltIn As Boolean
+ gl Context As String
+ g Controls As CommandBarControls
+ m Delete
+ gl Enabled As Boolean
+ m FindControl([Type], [Id], [Tag], [Visible], [Recursive]) As CommandBarControl
+ gl Height As Long
+ g Index As Long
+ gh InstanceId As Long
+ gl Left As Long
+ gl Name As String
+ gl NameLocal As String
+ g Parent As Object
+ gl Position As MsoBarPosition
+ gl RowIndex As Long
+ gl Protection As MsoBarProtection
+ m Reset
+ m ShowPopup([x], [y])
+ gl Top As Long
+ g Type As MsoBarType
+ gl Visible As Boolean
+ gl Width As Long
+ gl AdaptiveMenu As Boolean
+ gh Id As Long
+ gh InstanceIdPtr
+type CommandBarButton
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+ g Application As Object
+ g Creator As Long
+ gl BeginGroup As Boolean
+ g BuiltIn As Boolean
+ gl Caption As String
+ gh Control As Object
+ m Copy([Bar], [Before]) As CommandBarControl
+ m Delete([Temporary])
+ gl DescriptionText As String
+ gl Enabled As Boolean
+ m Execute
+ gl Height As Long
+ gl HelpContextId As Long
+ gl HelpFile As String
+ g Id As Long
+ g Index As Long
+ gh InstanceId As Long
+ m Move([Bar], [Before]) As CommandBarControl
+ g Left As Long
+ gl OLEUsage As MsoControlOLEUsage
+ gl OnAction As String
+ g Parent As CommandBar
+ gl Parameter As String
+ gl Priority As Long
+ m Reset
+ m SetFocus
+ gl Tag As String
+ gl TooltipText As String
+ g Top As Long
+ g Type As MsoControlType
+ gl Visible As Boolean
+ gl Width As Long
+ g IsPriorityDropped As Boolean
+ mh Reserved1
+ mh Reserved2
+ mh Reserved3
+ mh Reserved4
+ mh Reserved5
+ mh Reserved6
+ mh Reserved7
+ gl BuiltInFace As Boolean
+ m CopyFace
+ gl FaceId As Long
+ m PasteFace
+ gl ShortcutText As String
+ gl State As MsoButtonState
+ gl Style As MsoButtonStyle
+ gl HyperlinkType As MsoCommandBarButtonHyperlinkType
+ gl Picture As IPictureDisp
+ gl Mask As IPictureDisp
+ gh InstanceIdPtr
+ e Click(Ctrl As CommandBarButton, ByRef CancelDefault As Boolean)
+type CommandBarComboBox
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+ g Application As Object
+ g Creator As Long
+ gl BeginGroup As Boolean
+ g BuiltIn As Boolean
+ gl Caption As String
+ gh Control As Object
+ m Copy([Bar], [Before]) As CommandBarControl
+ m Delete([Temporary])
+ gl DescriptionText As String
+ gl Enabled As Boolean
+ m Execute
+ gl Height As Long
+ gl HelpContextId As Long
+ gl HelpFile As String
+ g Id As Long
+ g Index As Long
+ gh InstanceId As Long
+ m Move([Bar], [Before]) As CommandBarControl
+ g Left As Long
+ gl OLEUsage As MsoControlOLEUsage
+ gl OnAction As String
+ g Parent As CommandBar
+ gl Parameter As String
+ gl Priority As Long
+ m Reset
+ m SetFocus
+ gl Tag As String
+ gl TooltipText As String
+ g Top As Long
+ g Type As MsoControlType
+ gl Visible As Boolean
+ gl Width As Long
+ g IsPriorityDropped As Boolean
+ mh Reserved1
+ mh Reserved2
+ mh Reserved3
+ mh Reserved4
+ mh Reserved5
+ mh Reserved6
+ mh Reserved7
+ m AddItem(Text As String, [Index])
+ m Clear
+ gl DropDownLines As Long
+ gl DropDownWidth As Long
+ gl List(Index As Long) As String
+ g ListCount As Long
+ gl ListHeaderCount As Long
+ gl ListIndex As Long
+ m RemoveItem(Index As Long)
+ gl Style As MsoComboStyle
+ gl Text As String
+ gh InstanceIdPtr
+ e Change(Ctrl As CommandBarComboBox)
+type CommandBarControl open
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+ g Application As Object
+ g Creator As Long
+ gl BeginGroup As Boolean
+ g BuiltIn As Boolean
+ gl Caption As String
+ gh Control As Object
+ m Copy([Bar], [Before]) As CommandBarControl
+ m Delete([Temporary])
+ gl DescriptionText As String
+ gl Enabled As Boolean
+ m Execute
+ gl Height As Long
+ gl HelpContextId As Long
+ gl HelpFile As String
+ g Id As Long
+ g Index As Long
+ gh InstanceId As Long
+ m Move([Bar], [Before]) As CommandBarControl
+ g Left As Long
+ gl OLEUsage As MsoControlOLEUsage
+ gl OnAction As String
+ g Parent As CommandBar
+ gl Parameter As String
+ gl Priority As Long
+ m Reset
+ m SetFocus
+ gl Tag As String
+ gl TooltipText As String
+ g Top As Long
+ g Type As MsoControlType
+ gl Visible As Boolean
+ gl Width As Long
+ g IsPriorityDropped As Boolean
+ mh Reserved1
+ mh Reserved2
+ mh Reserved3
+ mh Reserved4
+ mh Reserved5
+ mh Reserved6
+ mh Reserved7
+type CommandBarControls
+ g Application As Object
+ g Creator As Long
+ m Add([Type], [Id], [Parameter], [Before], [Temporary]) As CommandBarControl
+ g Count As Long
+ gd Item(Index) As CommandBarControl
+ gn _NewEnum As Object
+ g Parent As CommandBar
+type CommandBarPopup
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+ g Application As Object
+ g Creator As Long
+ gl BeginGroup As Boolean
+ g BuiltIn As Boolean
+ gl Caption As String
+ gh Control As Object
+ m Copy([Bar], [Before]) As CommandBarControl
+ m Delete([Temporary])
+ gl DescriptionText As String
+ gl Enabled As Boolean
+ m Execute
+ gl Height As Long
+ gl HelpContextId As Long
+ gl HelpFile As String
+ g Id As Long
+ g Index As Long
+ gh InstanceId As Long
+ m Move([Bar], [Before]) As CommandBarControl
+ g Left As Long
+ gl OLEUsage As MsoControlOLEUsage
+ gl OnAction As String
+ g Parent As CommandBar
+ gl Parameter As String
+ gl Priority As Long
+ m Reset
+ m SetFocus
+ gl Tag As String
+ gl TooltipText As String
+ g Top As Long
+ g Type As MsoControlType
+ gl Visible As Boolean
+ gl Width As Long
+ g IsPriorityDropped As Boolean
+ mh Reserved1
+ mh Reserved2
+ mh Reserved3
+ mh Reserved4
+ mh Reserved5
+ mh Reserved6
+ mh Reserved7
+ g CommandBar As CommandBar
+ g Controls As CommandBarControls
+ gl OLEMenuGroup As MsoOLEMenuGroup
+ gh InstanceIdPtr
+type CommandBars
+ g Application As Object
+ g Creator As Long
+ g ActionControl As CommandBarControl
+ g ActiveMenuBar As CommandBar
+ m Add([Name], [Position], [MenuBar], [Temporary]) As CommandBar
+ g Count As Long
+ gl DisplayTooltips As Boolean
+ gl DisplayKeysInTooltips As Boolean
+ m FindControl([Type], [Id], [Tag], [Visible]) As CommandBarControl
+ gd Item(Index) As CommandBar
+ gl LargeButtons As Boolean
+ gl MenuAnimationStyle As MsoMenuAnimation
+ gn _NewEnum As Object
+ g Parent As Object
+ m ReleaseFocus
+ gh IdsString(ids As Long, ByRef pbstrName As String) As Long
+ gh TmcGetName(tmc As Long, ByRef pbstrName As String) As Long
+ gl AdaptiveMenus As Boolean
+ m FindControls([Type], [Id], [Tag], [Visible]) As CommandBarControls
+ mh AddEx([TbidOrName], [Position], [MenuBar], [Temporary], [TbtrProtection]) As CommandBar
+ gl DisplayFonts As Boolean
+ gl DisableCustomize As Boolean
+ gl DisableAskAQuestionDropdown As Boolean
+ m ExecuteMso(idMso As String)
+ m GetEnabledMso(idMso As String) As Boolean
+ m GetVisibleMso(idMso As String) As Boolean
+ m GetPressedMso(idMso As String) As Boolean
+ m GetLabelMso(idMso As String) As String
+ m GetScreentipMso(idMso As String) As String
+ m GetSupertipMso(idMso As String) As String
+ m GetImageMso(idMso As String, Width As Long, Height As Long) As IPictureDisp
+ m CommitRenderingTransaction(hwnd As Long)
+ e OnUpdate
+type ConnectorFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m BeginConnect(ConnectedShape As Shape, ConnectionSite As Long)
+ m BeginDisconnect
+ m EndConnect(ConnectedShape As Shape, ConnectionSite As Long)
+ m EndDisconnect
+ g BeginConnected As MsoTriState
+ g BeginConnectedShape As Shape
+ g BeginConnectionSite As Long
+ g EndConnected As MsoTriState
+ g EndConnectedShape As Shape
+ g EndConnectionSite As Long
+ gl Type As MsoConnectorType
+type ContactCard
+ g Application As Object
+ g Creator As Long
+ m Close
+ m Show(CardStyle As MsoContactCardStyle, RectangleLeft As Long, RectangleRight As Long, RectangleTop As Long, RectangleBottom As Long, HorizontalPosition As Long, [ShowWithDelay As Boolean = False])
+type Crop
+ g Application As Object
+ g Creator As Long
+ gld PictureOffsetX As Single
+ gl PictureOffsetY As Single
+ gl PictureWidth As Single
+ gl PictureHeight As Single
+ gl ShapeLeft As Single
+ gl ShapeTop As Single
+ gl ShapeWidth As Single
+ gl ShapeHeight As Single
+type CustomTaskPane
+ gd Title As String
+ g Application As Object
+ g Window As Object
+ gl Visible As Boolean
+ g ContentControl As Object
+ gl Height As Long
+ gl Width As Long
+ gl DockPosition As MsoCTPDockPosition
+ gl DockPositionRestrict As MsoCTPDockPositionRestrict
+ m Delete
+ e VisibleStateChange(CustomTaskPaneInst As CustomTaskPane)
+ e DockPositionStateChange(CustomTaskPaneInst As CustomTaskPane)
+type CustomXMLNode
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Attributes As CustomXMLNodes
+ g BaseName As String
+ g ChildNodes As CustomXMLNodes
+ g FirstChild As CustomXMLNode
+ g LastChild As CustomXMLNode
+ g NamespaceURI As String
+ g NextSibling As CustomXMLNode
+ g NodeType As MsoCustomXMLNodeType
+ gl NodeValue As String
+ g OwnerDocument As Object
+ g OwnerPart As CustomXMLPart
+ g PreviousSibling As CustomXMLNode
+ g ParentNode As CustomXMLNode
+ gl Text As String
+ g XPath As String
+ g XML As String
+ m AppendChildNode([Name As String = ""], [NamespaceURI As String = ""], [NodeType As MsoCustomXMLNodeType = 1], [NodeValue As String = ""])
+ m AppendChildSubtree(XML As String)
+ m Delete
+ m HasChildNodes As Boolean
+ m InsertNodeBefore([Name As String = ""], [NamespaceURI As String = ""], [NodeType As MsoCustomXMLNodeType = 1], [NodeValue As String = ""], [NextSibling As CustomXMLNode = 0])
+ m InsertSubtreeBefore(XML As String, [NextSibling As CustomXMLNode = 0])
+ m RemoveChild(Child As CustomXMLNode)
+ m ReplaceChildNode(OldNode As CustomXMLNode, [Name As String = ""], [NamespaceURI As String = ""], [NodeType As MsoCustomXMLNodeType = 1], [NodeValue As String = ""])
+ m ReplaceChildSubtree(XML As String, OldNode As CustomXMLNode)
+ m SelectNodes(XPath As String) As CustomXMLNodes
+ m SelectSingleNode(XPath As String) As CustomXMLNode
+type CustomXMLNodes
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ gd Item(Index As Long) As CustomXMLNode
+ gn _NewEnum As Object
+type CustomXMLPart
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g DocumentElement As CustomXMLNode
+ g Id As String
+ g NamespaceURI As String
+ gl SchemaCollection As CustomXMLSchemaCollection
+ g NamespaceManager As CustomXMLPrefixMappings
+ g XML As String
+ m AddNode(Parent As CustomXMLNode, [Name As String = ""], [NamespaceURI As String = ""], [NextSibling As CustomXMLNode = 0], [NodeType As MsoCustomXMLNodeType = 1], [NodeValue As String = ""])
+ m Delete
+ m Load(FilePath As String) As Boolean
+ m LoadXML(XML As String) As Boolean
+ m SelectNodes(XPath As String) As CustomXMLNodes
+ m SelectSingleNode(XPath As String) As CustomXMLNode
+ g Errors As CustomXMLValidationErrors
+ g BuiltIn As Boolean
+ e NodeAfterInsert(NewNode As CustomXMLNode, InUndoRedo As Boolean)
+ e NodeAfterDelete(OldNode As CustomXMLNode, OldParentNode As CustomXMLNode, OldNextSibling As CustomXMLNode, InUndoRedo As Boolean)
+ e NodeAfterReplace(OldNode As CustomXMLNode, NewNode As CustomXMLNode, InUndoRedo As Boolean)
+type CustomXMLParts
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ gd Item(Index) As CustomXMLPart
+ m Add([XML As String = ""], [SchemaCollection]) As CustomXMLPart
+ m SelectByID(Id As String) As CustomXMLPart
+ m SelectByNamespace(NamespaceURI As String) As CustomXMLParts
+ gn _NewEnum As Object
+ e PartAfterAdd(NewPart As CustomXMLPart)
+ e PartBeforeDelete(OldPart As CustomXMLPart)
+ e PartAfterLoad(Part As CustomXMLPart)
+type CustomXMLPrefixMapping
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Prefix As String
+ g NamespaceURI As String
+type CustomXMLPrefixMappings
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ gd Item(Index) As CustomXMLPrefixMapping
+ m AddNamespace(Prefix As String, NamespaceURI As String)
+ m LookupNamespace(Prefix As String) As String
+ m LookupPrefix(NamespaceURI As String) As String
+ gn _NewEnum As Object
+type CustomXMLSchema
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Location As String
+ g NamespaceURI As String
+ m Delete
+ m Reload
+type CustomXMLSchemaCollection
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ gd Item(Index) As CustomXMLSchema
+ g NamespaceURI(Index As Long) As String
+ m Add([NamespaceURI As String = ""], [Alias As String = ""], [FileName As String = ""], [InstallForAllUsers As Boolean = False]) As CustomXMLSchema
+ m AddCollection(SchemaCollection As CustomXMLSchemaCollection)
+ m Validate As Boolean
+ gn _NewEnum As Object
+type CustomXMLValidationError
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Name As String
+ g Node As CustomXMLNode
+ g Text As String
+ g Type As MsoCustomXMLValidationErrorType
+ m Delete
+ g ErrorCode As Long
+type CustomXMLValidationErrors
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ gd Item(Index As Long) As CustomXMLValidationError
+ m Add(Node As CustomXMLNode, ErrorName As String, [ErrorText As String = ""], [ClearedOnUpdate As Boolean = True])
+ gn _NewEnum As Object
+type DataPrivacyOptions
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m GetPrivacyOptionSetting(PrivacyOption As MsoPrivacyOptionSetting) As Boolean
+ g SendTelemetryOption As MsoTelemetryConsentLevel
+type DiagramNode hidden
+ g Application As Object
+ g Creator As Long
+ m AddNode([Pos As MsoRelativeNodePosition = 2], [NodeType As MsoDiagramNodeType = 1]) As DiagramNode
+ m Delete
+ m MoveNode(TargetNode As DiagramNode, Pos As MsoRelativeNodePosition)
+ m ReplaceNode(TargetNode As DiagramNode)
+ m SwapNode(TargetNode As DiagramNode, [SwapChildren As Boolean = True])
+ m CloneNode(CopyChildren As Boolean, TargetNode As DiagramNode, [Pos As MsoRelativeNodePosition = 2]) As DiagramNode
+ m TransferChildren(ReceivingNode As DiagramNode)
+ m NextNode As DiagramNode
+ m PrevNode As DiagramNode
+ g Parent As Object
+ g Children As DiagramNodeChildren
+ g Shape As Shape
+ g Root As DiagramNode
+ g Diagram As IMsoDiagram
+ gl Layout As MsoOrgChartLayoutType
+ g TextShape As Shape
+type DiagramNodeChildren hidden
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ md Item(Index) As DiagramNode
+ m AddNode([Index = -1], [NodeType As MsoDiagramNodeType = 1]) As DiagramNode
+ m SelectAll
+ g Parent As Object
+ g Count As Long
+ g FirstChild As DiagramNode
+ g LastChild As DiagramNode
+type DiagramNodes hidden
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ md Item(Index) As DiagramNode
+ m SelectAll
+ g Parent As Object
+ g Count As Long
+type DocumentInspector
+ g Application As Object
+ g Creator As Long
+ gd Name As String
+ g Description As String
+ m Inspect(ByRef Status As MsoDocInspectorStatus, ByRef Results As String)
+ m Fix(ByRef Status As MsoDocInspectorStatus, ByRef Results As String)
+ g Parent As Object
+type DocumentInspectors
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ gd Item(Index As Long) As DocumentInspector
+ g Count As Long
+ g Parent As Object
+type DocumentLibraryVersion
+ g Application As Object
+ g Creator As Long
+ gd Modified
+ g Index As Long
+ g Parent As Object
+ g ModifiedBy As String
+ g Comments As String
+ m Delete
+ m Open As Object
+ m Restore As Object
+type DocumentLibraryVersions
+ g Application As Object
+ g Creator As Long
+ gd Item(lIndex As Long) As DocumentLibraryVersion
+ g Count As Long
+ g Parent As Object
+ g IsVersioningEnabled As Boolean
+ gn _NewEnum As Object
+type DocumentProperties open
+ g Parent As Object
+ gd Item(Index) As DocumentProperty
+ g Count As Long
+ m Add(Name As String, LinkToContent As Boolean, [Type], [Value], [LinkSource]) As DocumentProperty
+ gn _NewEnum As Object
+ g Application As Object
+ g Creator As Long
+type DocumentProperty open
+ g Parent As Object
+ m Delete As Long
+ gl Name As String
+ gld Value
+ gl Type As MsoDocProperties
+ gl LinkToContent As Boolean
+ gl LinkSource As String
+ g Application As Object
+ g Creator As Long
+type EffectParameter
+ g Application As Object
+ g Creator As Long
+ gd Name As String
+ gl Value
+type EffectParameters
+ g Application As Object
+ g Creator As Long
+ gd Item(Index) As EffectParameter
+ g Count As Long
+ gn _NewEnum As Object
+type EncryptionProvider open
+ m GetProviderDetail(encprovdet As EncryptionProviderDetail) As Variant
+ m NewSession(ParentWindow As Object) As Long
+ m Authenticate(ParentWindow As Object, EncryptionData As Object, ByRef PermissionsMask As Long) As Long
+ m CloneSession(SessionHandle As Long) As Long
+ m EndSession(SessionHandle As Long)
+ m Save(SessionHandle As Long, EncryptionData As Object) As Long
+ m EncryptStream(SessionHandle As Long, StreamName As String, UnencryptedStream As Object, EncryptedStream As Object)
+ m DecryptStream(SessionHandle As Long, StreamName As String, EncryptedStream As Object, UnencryptedStream As Object)
+ m ShowSettings(SessionHandle As Long, ParentWindow As Object, ReadOnly As Boolean, ByRef Remove As Boolean)
+type FileDialog
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Filters As FileDialogFilters
+ gl FilterIndex As Long
+ gl Title As String
+ gl ButtonName As String
+ gl AllowMultiSelect As Boolean
+ gl InitialView As MsoFileDialogView
+ gl InitialFileName As String
+ g SelectedItems As FileDialogSelectedItems
+ g DialogType As MsoFileDialogType
+ gd Item As String
+ m Show As Long
+ m Execute
+type FileDialogFilter
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Extensions As String
+ g Description As String
+type FileDialogFilters
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gn _NewEnum As Object
+ g Count As Long
+ md Item(Index As Long) As FileDialogFilter
+ m Delete([filter])
+ m Clear
+ m Add(Description As String, Extensions As String, [Position]) As FileDialogFilter
+type FileDialogSelectedItems
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gn _NewEnum As Object
+ g Count As Long
+ md Item(Index As Long) As String
+type FileSearch hidden open
+ g Application As Object
+ g Creator As Long
+ gl SearchSubFolders As Boolean
+ gl MatchTextExactly As Boolean
+ gl MatchAllWordForms As Boolean
+ gl FileName As String
+ gl FileType As MsoFileType
+ gl LastModified As MsoLastModified
+ gl TextOrProperty As String
+ gl LookIn As String
+ m Execute([SortBy As MsoSortBy = 1], [SortOrder As MsoSortOrder = 1], [AlwaysAccurate As Boolean = True]) As Long
+ m NewSearch
+ g FoundFiles As FoundFiles
+ g PropertyTests As PropertyTests
+ g SearchScopes As SearchScopes
+ g SearchFolders As SearchFolders
+ g FileTypes As FileTypes
+ m RefreshScopes
+type FileTypes open
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As MsoFileType
+ g Count As Long
+ m Add(FileType As MsoFileType)
+ m Remove(Index As Long)
+ gn _NewEnum As Object
+type FillFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m Background
+ m OneColorGradient(Style As MsoGradientStyle, Variant As Long, Degree As Single)
+ m Patterned(Pattern As MsoPatternType)
+ m PresetGradient(Style As MsoGradientStyle, Variant As Long, PresetGradientType As MsoPresetGradientType)
+ m PresetTextured(PresetTexture As MsoPresetTexture)
+ m Solid
+ m TwoColorGradient(Style As MsoGradientStyle, Variant As Long)
+ m UserPicture(PictureFile As String)
+ m UserTextured(TextureFile As String)
+ gl BackColor As ColorFormat
+ gl ForeColor As ColorFormat
+ g GradientColorType As MsoGradientColorType
+ g GradientDegree As Single
+ g GradientStyle As MsoGradientStyle
+ g GradientVariant As Long
+ g Pattern As MsoPatternType
+ g PresetGradientType As MsoPresetGradientType
+ g PresetTexture As MsoPresetTexture
+ g TextureName As String
+ g TextureType As MsoTextureType
+ gl Transparency As Single
+ g Type As MsoFillType
+ gl Visible As MsoTriState
+ g GradientStops As GradientStops
+ gl TextureOffsetX As Single
+ gl TextureOffsetY As Single
+ gl TextureAlignment As MsoTextureAlignment
+ gl TextureHorizontalScale As Single
+ gl TextureVerticalScale As Single
+ gl TextureTile As MsoTriState
+ gl RotateWithObject As MsoTriState
+ g PictureEffects As PictureEffects
+ gl GradientAngle As Single
+type Font2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl Bold As MsoTriState
+ gl Italic As MsoTriState
+ gl Strike As MsoTextStrike
+ gl Caps As MsoTextCaps
+ gl AutorotateNumbers As MsoTriState
+ gl BaselineOffset As Single
+ gl Kerning As Single
+ gl Size As Single
+ gl Spacing As Single
+ gl UnderlineStyle As MsoTextUnderlineType
+ gl Allcaps As MsoTriState
+ gl DoubleStrikeThrough As MsoTriState
+ gl Equalize As MsoTriState
+ g Fill As FillFormat
+ g Glow As GlowFormat
+ g Reflection As ReflectionFormat
+ g Line As LineFormat
+ g Shadow As ShadowFormat
+ g Highlight As ColorFormat
+ g UnderlineColor As ColorFormat
+ gl Smallcaps As MsoTriState
+ gl SoftEdgeFormat As MsoSoftEdgeType
+ gl StrikeThrough As MsoTriState
+ gl Subscript As MsoTriState
+ gl Superscript As MsoTriState
+ gl WordArtformat As MsoPresetTextEffect
+ g Embeddable As MsoTriState
+ g Embedded As MsoTriState
+ gl Name As String
+ gl NameAscii As String
+ gl NameComplexScript As String
+ gl NameFarEast As String
+ gl NameOther As String
+type FoundFiles hidden open
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As String
+ g Count As Long
+ gn _NewEnum As Object
+type FreeformBuilder hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m AddNodes(SegmentType As MsoSegmentType, EditingType As MsoEditingType, X1 As Single, Y1 As Single, [X2 As Single = 0], [Y2 As Single = 0], [X3 As Single = 0], [Y3 As Single = 0])
+ m ConvertToShape As Shape
+type FullSeriesCollection hidden open
+ g Parent As Object
+ g Count As Long
+ m Item(Index) As IMsoSeries
+ mn _NewEnum As Object
+ g Application As Object
+ g Creator As Long
+ gd _Default(Index) As IMsoSeries
+type GlowFormat
+ g Application As Object
+ g Creator As Long
+ gl Radius As Single
+ g Color As ColorFormat
+ gl Transparency As Single
+type GradientStop
+ g Application As Object
+ g Creator As Long
+ g Color As ColorFormat
+ gl Position As Single
+ gl Transparency As Single
+type GradientStops
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As GradientStop
+ g Count As Long
+ gn _NewEnum As Object
+ m Delete([Index As Long = -1])
+ m Insert(RGB As MsoRGBType, Position As Single, [Transparency As Single = 0], [Index As Long = -1])
+ m Insert2(RGB As MsoRGBType, Position As Single, [Transparency As Single = 0], [Index As Long = -1], [Brightness As Single = 0])
+type GridLines hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m Delete As Variant
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type GroupShapes hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Item(Index) As Shape
+ gn _NewEnum As Object
+ m Range(Index) As ShapeRange
+type HTMLProject hidden
+ g Application As Object
+ g Creator As Long
+ gd State As MsoHTMLProjectState
+ m RefreshProject([Refresh As Boolean = True])
+ m RefreshDocument([Refresh As Boolean = True])
+ g HTMLProjectItems As HTMLProjectItems
+ g Parent As Object
+ m Open([OpenKind As MsoHTMLProjectOpen = 0])
+type HTMLProjectItem hidden
+ g Application As Object
+ g Creator As Long
+ gd Name As String
+ g IsOpen As Boolean
+ m LoadFromFile(FileName As String)
+ m Open([OpenKind As MsoHTMLProjectOpen = 0])
+ m SaveCopyAs(FileName As String)
+ gl Text As String
+ g Parent As Object
+type HTMLProjectItems hidden
+ g Application As Object
+ g Creator As Long
+ md Item(Index) As HTMLProjectItem
+ g Count As Long
+ g Parent As Object
+type IAccessible hidden open
+ gh accParent As Object
+ gh accChildCount As Long
+ gh accChild(varChild) As Object
+ glh accName([varChild]) As String
+ glh accValue([varChild]) As String
+ gh accDescription([varChild]) As String
+ gh accRole([varChild])
+ gh accState([varChild])
+ gh accHelp([varChild]) As String
+ gh accHelpTopic(ByRef pszHelpFile As String, [varChild]) As Long
+ gh accKeyboardShortcut([varChild]) As String
+ gh accFocus
+ gh accSelection
+ gh accDefaultAction([varChild]) As String
+ mh accSelect(flagsSelect As Long, [varChild])
+ mh accLocation(ByRef pxLeft As Long, ByRef pyTop As Long, ByRef pcxWidth As Long, ByRef pcyHeight As Long, [varChild])
+ mh accNavigate(navDir As Long, [varStart]) As Variant
+ mh accHitTest(xLeft As Long, yTop As Long) As Variant
+ mh accDoDefaultAction([varChild])
+type IAssistance
+ m ShowHelp([HelpId As String = ""], [Scope As String = ""])
+ m SearchHelp(Query As String, [Scope As String = ""])
+ m SetDefaultContext(HelpId As String)
+ m ClearDefaultContext(HelpId As String)
+type IBlogExtensibility
+ m BlogProviderProperties(ByRef BlogProvider As String, ByRef FriendlyName As String, ByRef CategorySupport As MsoBlogCategorySupport, ByRef Padding As Boolean)
+ m SetupBlogAccount(Account As String, ParentWindow As Long, Document As Object, NewAccount As Boolean, ByRef ShowPictureUI As Boolean)
+ m GetUserBlogs(Account As String, ParentWindow As Long, Document As Object, ByRef BlogNames As String(), ByRef BlogIDs As String(), ByRef BlogURLs As String())
+ m GetRecentPosts(Account As String, ParentWindow As Long, Document As Object, ByRef PostTitles As String(), ByRef PostDates As String(), ByRef PostIDs As String())
+ m Open(Account As String, PostID As String, ParentWindow As Long, ByRef xHTML As String, ByRef Title As String, ByRef DatePosted As String, ByRef Categories As String())
+ m PublishPost(Account As String, ParentWindow As Long, Document As Object, xHTML As String, Title As String, DateTime As String, Categories As String(), Draft As Boolean, ByRef PostID As String, ByRef PublishMessage As String)
+ m RepublishPost(Account As String, ParentWindow As Long, Document As Object, PostID As String, xHTML As String, Title As String, DateTime As String, Categories As String(), Draft As Boolean, ByRef PublishMessage As String)
+ m GetCategories(Account As String, ParentWindow As Long, Document As Object, ByRef Categories As String())
+type IBlogPictureExtensibility
+ m BlogPictureProviderProperties(ByRef BlogPictureProvider As String, ByRef FriendlyName As String)
+ m CreatePictureAccount(Account As String, BlogProvider As String, ParentWindow As Long, Document As Object)
+ m PublishPicture(Account As String, ParentWindow As Long, Document As Object, Image As Object, ByRef PictureURI As String, ImageType As Long)
+type ICommandBarButtonEvents hidden
+ m Click(Ctrl As CommandBarButton, ByRef CancelDefault As Boolean)
+type ICommandBarComboBoxEvents hidden
+ m Change(Ctrl As CommandBarComboBox)
+type ICommandBarsEvents hidden
+ m OnUpdate
+type IConverter open
+ m HrInitConverter(pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
+ m HrUninitConverter(pcuic As IConverterUICallback) As Long
+ m HrImport(bstrSourcePath As String, bstrDestPath As String, pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
+ m HrExport(bstrSourcePath As String, bstrDestPath As String, bstrClass As String, pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
+ m HrGetFormat(bstrPath As String, ByRef pbstrClass As String, pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
+ m HrGetErrorString(hrErr As Long, ByRef pbstrErrorMsg As String, pcap As IConverterApplicationPreferences) As Long
+type IConverterApplicationPreferences open
+ m HrGetLcid(ByRef plcid As Long) As Long
+ m HrGetHwnd(ByRef phwnd As Long) As Long
+ m HrGetApplication(ByRef pbstrApplication As String) As Long
+ m HrCheckFormat(ByRef pFormat As Long) As Long
+type IConverterPreferences open
+ m HrGetMacroEnabled(ByRef pfMacroEnabled As Long) As Long
+ m HrCheckFormat(ByRef pFormat As Long) As Long
+ m HrGetLossySave(ByRef pfLossySave As Long) As Long
+type IConverterUICallback open
+ m HrReportProgress(uPercentComplete As Long) As Long
+ m HrMessageBox(bstrText As String, bstrCaption As String, uType As Long, ByRef pidResult As Long) As Long
+ m HrInputBox(bstrText As String, bstrCaption As String, ByRef pbstrInput As String, fPassword As Long) As Long
+type ICTPFactory
+ m CreateCTP(CTPAxID As String, CTPTitle As String, [CTPParentWindow]) As CustomTaskPane
+type ICustomTaskPaneConsumer
+ m CTPFactoryAvailable(CTPFactoryInst As ICTPFactory)
+type ICustomXMLPartEvents hidden
+ m NodeAfterInsert(NewNode As CustomXMLNode, InUndoRedo As Boolean)
+ m NodeAfterDelete(OldNode As CustomXMLNode, OldParentNode As CustomXMLNode, OldNextSibling As CustomXMLNode, InUndoRedo As Boolean)
+ m NodeAfterReplace(OldNode As CustomXMLNode, NewNode As CustomXMLNode, InUndoRedo As Boolean)
+type ICustomXMLPartsEvents hidden
+ m PartAfterAdd(NewPart As CustomXMLPart)
+ m PartBeforeDelete(OldPart As CustomXMLPart)
+ m PartAfterLoad(Part As CustomXMLPart)
+type IFind hidden
+ gld SearchPath As String
+ gl Name As String
+ gl SubDir As Boolean
+ gl Title As String
+ gl Author As String
+ gl Keywords As String
+ gl Subject As String
+ gl Options As MsoFileFindOptions
+ gl MatchCase As Boolean
+ gl Text As String
+ gl PatternMatch As Boolean
+ gl DateSavedFrom
+ gl DateSavedTo
+ gl SavedBy As String
+ gl DateCreatedFrom
+ gl DateCreatedTo
+ gl View As MsoFileFindView
+ gl SortBy As MsoFileFindSortBy
+ gl ListBy As MsoFileFindListBy
+ gl SelectedFile As Long
+ g Results As IFoundFiles
+ m Show As Long
+ m Execute
+ m Load(bstrQueryName As String)
+ m Save(bstrQueryName As String)
+ m Delete(bstrQueryName As String)
+ gl FileType As Long
+type ILicAgent hidden
+ m Initialize(dwBPC As Long, dwMode As Long, bstrLicSource As String) As Long
+ m GetFirstName As String
+ m SetFirstName(bstrNewVal As String)
+ m GetLastName As String
+ m SetLastName(bstrNewVal As String)
+ m GetOrgName As String
+ m SetOrgName(bstrNewVal As String)
+ m GetEmail As String
+ m SetEmail(bstrNewVal As String)
+ m GetPhone As String
+ m SetPhone(bstrNewVal As String)
+ m GetAddress1 As String
+ m SetAddress1(bstrNewVal As String)
+ m GetCity As String
+ m SetCity(bstrNewVal As String)
+ m GetState As String
+ m SetState(bstrNewVal As String)
+ m GetCountryCode As String
+ m SetCountryCode(bstrNewVal As String)
+ m GetCountryDesc As String
+ m SetCountryDesc(bstrNewVal As String)
+ m GetZip As String
+ m SetZip(bstrNewVal As String)
+ m GetIsoLanguage As Long
+ m SetIsoLanguage(dwNewVal As Long)
+ m GetMSUpdate As String
+ m SetMSUpdate(bstrNewVal As String)
+ m GetMSOffer As String
+ m SetMSOffer(bstrNewVal As String)
+ m GetOtherOffer As String
+ m SetOtherOffer(bstrNewVal As String)
+ m GetAddress2 As String
+ m SetAddress2(bstrNewVal As String)
+ m CheckSystemClock As Long
+ m GetExistingExpiryDate As Date
+ m GetNewExpiryDate As Date
+ m GetBillingFirstName As String
+ m SetBillingFirstName(bstrNewVal As String)
+ m GetBillingLastName As String
+ m SetBillingLastName(bstrNewVal As String)
+ m GetBillingPhone As String
+ m SetBillingPhone(bstrNewVal As String)
+ m GetBillingAddress1 As String
+ m SetBillingAddress1(bstrNewVal As String)
+ m GetBillingAddress2 As String
+ m SetBillingAddress2(bstrNewVal As String)
+ m GetBillingCity As String
+ m SetBillingCity(bstrNewVal As String)
+ m GetBillingState As String
+ m SetBillingState(bstrNewVal As String)
+ m GetBillingCountryCode As String
+ m SetBillingCountryCode(bstrNewVal As String)
+ m GetBillingZip As String
+ m SetBillingZip(bstrNewVal As String)
+ m SaveBillingInfo(bSave As Long) As Long
+ m IsCCRenewalCountry(bstrCountryCode As String) As Long
+ m GetVATLabel(bstrCountryCode As String) As String
+ m GetCCRenewalExpiryDate As Date
+ m SetVATNumber(bstrVATNumber As String)
+ m SetCreditCardType(bstrCCCode As String)
+ m SetCreditCardNumber(bstrCCNumber As String)
+ m SetCreditCardExpiryYear(dwCCYear As Long)
+ m SetCreditCardExpiryMonth(dwCCMonth As Long)
+ m GetCreditCardCount As Long
+ m GetCreditCardCode(dwIndex As Long) As String
+ m GetCreditCardName(dwIndex As Long) As String
+ m GetVATNumber As String
+ m GetCreditCardType As String
+ m GetCreditCardNumber As String
+ m GetCreditCardExpiryYear As Long
+ m GetCreditCardExpiryMonth As Long
+ m GetDisconnectOption As Long
+ m SetDisconnectOption(bNewVal As Long)
+ m AsyncProcessHandshakeRequest(bReviseCustInfo As Long)
+ m AsyncProcessNewLicenseRequest
+ m AsyncProcessReissueLicenseRequest
+ m AsyncProcessRetailRenewalLicenseRequest
+ m AsyncProcessReviseCustInfoRequest
+ m AsyncProcessCCRenewalPriceRequest
+ m AsyncProcessCCRenewalLicenseRequest
+ m GetAsyncProcessReturnCode As Long
+ m IsUpgradeAvailable As Long
+ m WantUpgrade(bWantUpgrade As Long)
+ m AsyncProcessDroppedLicenseRequest
+ m GenerateInstallationId As String
+ m DepositConfirmationId(bstrVal As String) As Long
+ m VerifyCheckDigits(bstrCIDIID As String) As Long
+ m GetCurrentExpiryDate As Date
+ m CancelAsyncProcessRequest(bIsLicenseRequest As Long)
+ m GetCurrencyDescription(dwCurrencyIndex As Long) As String
+ m GetPriceItemCount As Long
+ m GetPriceItemLabel(dwIndex As Long) As String
+ m GetPriceItemValue(dwCurrencyIndex As Long, dwIndex As Long) As String
+ m GetInvoiceText As String
+ m GetBackendErrorMsg As String
+ m GetCurrencyOption As Long
+ m SetCurrencyOption(dwCurrencyOption As Long)
+ m GetEndOfLifeHtmlText As String
+ m DisplaySSLCert As Long
+type ILicValidator hidden
+ g Products
+ gl Selection As Long
+type ILicWizExternal hidden
+ m PrintHtmlDocument(punkHtmlDoc As Object)
+ m InvokeDateTimeApplet
+ m FormatDate(date As Date, [pFormat As String = ""]) As String
+ m ShowHelp([pvarId])
+ m Terminate
+ m DisableVORWReminder(BPC As Long)
+ m SaveReceipt(bstrReceipt As String) As String
+ m OpenInDefaultBrowser(bstrUrl As String)
+ m MsoAlert(bstrText As String, bstrButtons As String, bstrIcon As String) As Long
+ m DepositPidKey(bstrKey As String, fMORW As Long) As Long
+ m WriteLog(bstrMessage As String)
+ m ResignDpc(bstrProductCode As String)
+ m ResetPID
+ m SetDialogSize(dx As Long, dy As Long)
+ m VerifyClock(lMode As Long) As Long
+ m SortSelectOptions(pdispSelect As Object)
+ m InternetDisconnect
+ m GetConnectedState As Long
+ g Context As Long
+ g Validator As Object
+ g LicAgent As Object
+ g CountryInfo As String
+ l WizardVisible
+ l WizardTitle
+ g AnimationEnabled As Long
+ l CurrentHelpId
+ g OfficeOnTheWebUrl As String
+type IMsoAxis hidden
+ gl AxisBetweenCategories As Boolean
+ g AxisGroup As XlAxisGroup
+ g AxisTitle As IMsoAxisTitle
+ gl CategoryNames
+ gl Crosses As XlAxisCrosses
+ gl CrossesAt As Double
+ m Delete As Variant
+ gl HasMajorGridlines As Boolean
+ gl HasMinorGridlines As Boolean
+ gl HasTitle As Boolean
+ g MajorGridlines As GridLines
+ gl MajorTickMark As XlTickMark
+ gl MajorUnit As Double
+ gl LogBase As Double
+ gl TickLabelSpacingIsAuto As Boolean
+ gl MajorUnitIsAuto As Boolean
+ gl MaximumScale As Double
+ gl MaximumScaleIsAuto As Boolean
+ gl MinimumScale As Double
+ gl MinimumScaleIsAuto As Boolean
+ g MinorGridlines As GridLines
+ gl MinorTickMark As XlTickMark
+ gl MinorUnit As Double
+ gl MinorUnitIsAuto As Boolean
+ gl ReversePlotOrder As Boolean
+ gl ScaleType As XlScaleType
+ m Select As Variant
+ gl TickLabelPosition As XlTickLabelPosition
+ g TickLabels As IMsoTickLabels
+ gl TickLabelSpacing As Long
+ gl TickMarkSpacing As Long
+ gl Type As XlAxisType
+ gl BaseUnit As XlTimeUnit
+ gl BaseUnitIsAuto As Boolean
+ gl MajorUnitScale As XlTimeUnit
+ gl MinorUnitScale As XlTimeUnit
+ gl CategoryType As XlCategoryType
+ g Left As Double
+ g Top As Double
+ g Width As Double
+ g Height As Double
+ gl DisplayUnit As XlDisplayUnit
+ gl DisplayUnitCustom As Double
+ gl HasDisplayUnitLabel As Boolean
+ g DisplayUnitLabel As IMsoDisplayUnitLabel
+ g Border As IMsoBorder
+ g Name As String
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ lg CategorySortOrder As XlCategorySortOrder
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoAxisTitle hidden
+ lg Caption As String
+ g Characters([Start], [Length]) As IMsoCharacters
+ g Font As ChartFont
+ lg HorizontalAlignment As Variant
+ gl Left As Double
+ lg Orientation As Variant
+ gl Shadow As Boolean
+ lg Text As String
+ gl Top As Double
+ lg VerticalAlignment As Variant
+ gl ReadingOrder As Long
+ lg AutoScaleFont As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ m Delete As Variant
+ g Border As IMsoBorder
+ g Name As String
+ g Parent As Object
+ m Select As Variant
+ gl IncludeInLayout As Boolean
+ gl Position As XlChartElementPosition
+ g Format As IMsoChartFormat
+ g Height As Double
+ g Application As Object
+ g Creator As Long
+ g Width As Double
+ lg Formula As String
+ lg FormulaR1C1 As String
+ lg FormulaLocal As String
+ lg FormulaR1C1Local As String
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoBorder hidden
+ lg Color As Variant
+ lg ColorIndex As Variant
+ lg LineStyle As Variant
+ lg Weight As Variant
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+type IMsoCategory hidden open
+ g Parent As Object
+ g Name As String
+ gl IsFiltered As Boolean
+type IMsoCharacters hidden
+ g Parent As Object
+ gl Caption As String
+ g Count As Long
+ m Delete As Variant
+ g Font As ChartFont
+ m Insert(bstr As String) As Variant
+ gl Text As String
+ gl PhoneticCharacters As String
+ g Application As Object
+ g Creator As Long
+type IMsoChart hidden
+ g Parent As Object
+ lg HasTitle As Boolean
+ g ChartTitle As IMsoChartTitle
+ gl DepthPercent As Long
+ gl Elevation As Long
+ gl GapDepth As Long
+ gl HeightPercent As Long
+ gl Perspective As Long
+ gl RightAngleAxes
+ gl Rotation
+ lg DisplayBlanksAs As XlDisplayBlanksAs
+ g ChartGroups([pvarIndex], [varIgallery]) As Object
+ m SeriesCollection([Index]) As Object
+ mh _ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines])
+ glh SubType As Long
+ glh Type As Long
+ gh Corners As IMsoCorners
+ m ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines], [ShowSeriesName], [ShowCategoryName], [ShowValue], [ShowPercentage], [ShowBubbleSize], [Separator])
+ gl ChartType As XlChartType
+ gl HasDataTable As Boolean
+ m ApplyCustomType(ChartType As XlChartType, [TypeName])
+ m GetChartElement(x As Long, y As Long, ByRef ElementID As Long, ByRef Arg1 As Long, ByRef Arg2 As Long)
+ m SetSourceData(Source As String, [PlotBy])
+ gl PlotBy As XlRowCol
+ gl HasLegend As Boolean
+ g Legend As IMsoLegend
+ m Axes([Type], [AxisGroup As XlAxisGroup = 1]) As Object
+ lg HasAxis([axisType], [AxisGroup]) As Variant
+ g Walls([fBackWall As Boolean = True]) As IMsoWalls
+ g Floor As IMsoFloor
+ g PlotArea As IMsoPlotArea
+ gl PlotVisibleOnly As Boolean
+ g ChartArea As IMsoChartArea
+ m AutoFormat(rGallery As Long, [varFormat])
+ gl AutoScaling As Boolean
+ m ChartWizard([varSource], [varGallery], [varFormat], [varPlotBy], [varCategoryLabels], [varSeriesLabels], [varHasLegend], [varTitle], [varCategoryTitle], [varValueTitle], [varExtraTitle])
+ m CopyPicture([Appearance As Long = 1], [Format As Long = -4147], [Size As Long = 2])
+ g DataTable As IMsoDataTable
+ gl BarShape As XlBarShape
+ m Export(bstr As String, [varFilterName], [varInteractive]) As Boolean
+ m SetDefaultChart(varName)
+ m ApplyChartTemplate(bstrFileName As String)
+ m SaveChartTemplate(bstrFileName As String)
+ g SideWall As IMsoWalls
+ g BackWall As IMsoWalls
+ gl ChartStyle
+ m ClearToMatchStyle
+ g PivotLayout As Object
+ glh HasPivotFields As Boolean
+ m RefreshPivotTable
+ lg ShowDataLabelsOverMaximum As Boolean
+ m ApplyLayout(Layout As Long, [varChartType])
+ m Refresh
+ m SetElement(RHS As MsoChartElementType)
+ g ChartData As IMsoChartData
+ g Format As IMsoChartFormat
+ g Shapes As Shapes
+ g Application As Object
+ g Creator As Long
+ gh Area3DGroup As IMsoChartGroup
+ mh AreaGroups([Index]) As Object
+ gh Bar3DGroup As IMsoChartGroup
+ mh BarGroups([Index]) As Object
+ gh Column3DGroup As IMsoChartGroup
+ mh ColumnGroups([Index]) As Object
+ gh Line3DGroup As IMsoChartGroup
+ mh LineGroups([Index]) As Object
+ gh Pie3DGroup As IMsoChartGroup
+ mh PieGroups([Index]) As Object
+ mh DoughnutGroups([Index]) As Object
+ mh RadarGroups([Index]) As Object
+ gh SurfaceGroup As IMsoChartGroup
+ mh XYGroups([Index]) As Object
+ m Delete As Variant
+ m Copy As Variant
+ m Select([Replace]) As Variant
+ gl ShowReportFilterFieldButtons As Boolean
+ gl ShowLegendFieldButtons As Boolean
+ gl ShowAxisFieldButtons As Boolean
+ gl ShowValueFieldButtons As Boolean
+ gl ShowAllFieldButtons As Boolean
+ m FullSeriesCollection([Index]) As Object
+ lg CategoryLabelLevel As XlCategoryLabelLevel
+ lg SeriesNameLevel As XlSeriesNameLevel
+ gh HasHiddenContent As Boolean
+ mh DeleteHiddenContent
+ gl ChartColor
+ m ClearToMatchColorStyle
+ gl ShowExpandCollapseEntireFieldButtons As Boolean
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+ gl DisplayValueNotAvailableAsBlank As Boolean
+type IMsoChartArea hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m Clear As Variant
+ m ClearContents As Variant
+ m Copy As Variant
+ g Font As ChartFont
+ gl Shadow As Boolean
+ m ClearFormats As Variant
+ gl Height As Double
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl Left As Double
+ gl Top As Double
+ gl Width As Double
+ gl AutoScaleFont
+ g Format As IMsoChartFormat
+ gl RoundedCorners As Boolean
+ g Application As Object
+ g Creator As Long
+type IMsoChartData hidden
+ g Workbook As Object
+ m Activate
+ g IsLinked As Boolean
+ m BreakLink
+ m ActivateChartDataWindow
+type IMsoChartFormat hidden
+ g Fill As FillFormat
+ g Glow As GlowFormat
+ g Line As LineFormat
+ g Parent As Object
+ g PictureFormat As PictureFormat
+ g Shadow As ShadowFormat
+ g SoftEdge As SoftEdgeFormat
+ g TextFrame2 As TextFrame2
+ g ThreeD As ThreeDFormat
+ g Application As Object
+ g Creator As Long
+ g Adjustments As Adjustments
+ gl AutoShapeType As MsoAutoShapeType
+type IMsoChartGroup hidden
+ lg AxisGroup As Long
+ lg DoughnutHoleSize As Long
+ g DownBars As IMsoDownBars
+ g DropLines As IMsoDropLines
+ lg FirstSliceAngle As Long
+ lg GapWidth As Long
+ lg HasDropLines As Boolean
+ lg HasHiLoLines As Boolean
+ lg HasRadarAxisLabels As Boolean
+ lg HasSeriesLines As Boolean
+ lg HasUpDownBars As Boolean
+ g HiLoLines As IMsoHiLoLines
+ g Index As Long
+ lg Overlap As Long
+ g RadarAxisLabels As Object
+ m SeriesCollection([Index]) As Object
+ g SeriesLines As IMsoSeriesLines
+ lgh SubType As Long
+ lgh Type As Long
+ g UpBars As IMsoUpBars
+ lg VaryByCategories As Boolean
+ gl SizeRepresents As XlSizeRepresents
+ lg BubbleScale As Long
+ lg ShowNegativeBubbles As Boolean
+ lg SplitType As XlChartSplitType
+ gl SplitValue
+ gl SecondPlotSize As Long
+ gl Has3DShading As Boolean
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m CategoryCollection([Index]) As Object
+ m FullCategoryCollection([Index]) As Object
+ gl BinsType As XlBinsType
+ gl BinWidthValue As Double
+ gl BinsCountValue As Long
+ gl BinsOverflowEnabled As Boolean
+ gl BinsOverflowValue As Double
+ gl BinsUnderflowEnabled As Boolean
+ gl BinsUnderflowValue As Double
+type IMsoChartTitle hidden
+ lg Caption As String
+ g Characters([Start], [Length]) As IMsoCharacters
+ g Font As ChartFont
+ lg HorizontalAlignment As Variant
+ gl Left As Double
+ lg Orientation As Variant
+ gl Shadow As Boolean
+ lg Text As String
+ gl Top As Double
+ lg VerticalAlignment As Variant
+ gl ReadingOrder As Long
+ lg AutoScaleFont As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ m Delete As Variant
+ g Border As IMsoBorder
+ g Name As String
+ g Parent As Object
+ m Select As Variant
+ gl IncludeInLayout As Boolean
+ gl Position As XlChartElementPosition
+ g Format As IMsoChartFormat
+ g Height As Double
+ g Application As Object
+ g Creator As Long
+ g Width As Double
+ lg Formula As String
+ lg FormulaR1C1 As String
+ lg FormulaLocal As String
+ lg FormulaR1C1Local As String
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoContactCard
+ g Application As Object
+ g Creator As Long
+ g Address As String
+ g AddressType As MsoContactCardAddressType
+ g CardType As MsoContactCardType
+ g Parent As Object
+type IMsoCorners hidden
+ g Parent As Object
+ g Name As String
+ m Select As Variant
+ g Application As Object
+ g Creator As Long
+type IMsoDataLabel hidden open
+ g Parent As Object
+ g Name As String
+ m Select As Variant
+ g Border As IMsoBorder
+ m Delete As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl Caption As String
+ g Characters([Start], [Length]) As IMsoCharacters
+ g Font As ChartFont
+ gl HorizontalAlignment
+ gl Left As Double
+ gl Orientation
+ gl Shadow As Boolean
+ gl Text As String
+ gl Top As Double
+ gl VerticalAlignment
+ gl ReadingOrder As Long
+ gl AutoScaleFont
+ gl AutoText As Boolean
+ gl NumberFormat As String
+ gl NumberFormatLinked As Boolean
+ gl NumberFormatLocal
+ gl ShowLegendKey As Boolean
+ gl Type
+ gl Position As XlDataLabelPosition
+ gl ShowSeriesName As Boolean
+ gl ShowCategoryName As Boolean
+ gl ShowValue As Boolean
+ gl ShowPercentage As Boolean
+ gl ShowBubbleSize As Boolean
+ gl Separator
+ g Format As IMsoChartFormat
+ gh _Height As Double
+ g Application As Object
+ g Creator As Long
+ gh _Width As Double
+ lg Formula As String
+ lg FormulaR1C1 As String
+ lg FormulaLocal As String
+ lg FormulaR1C1Local As String
+ gl ShowRange As Boolean
+ gl Height As Double
+ gl Width As Double
+ m SetProperty(bstrId As String, Value) As Long
+ m GetProperty(bstrId As String) As Variant
+type IMsoDataLabels hidden open
+ g Parent As Object
+ g Name As String
+ m Select As Variant
+ g Border As IMsoBorder
+ m Delete As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ g Characters([Start], [Length]) As IMsoCharacters
+ g Font As ChartFont
+ gl HorizontalAlignment
+ gl Orientation
+ gl Shadow As Boolean
+ gl VerticalAlignment
+ gl ReadingOrder As Long
+ gl AutoScaleFont
+ gl AutoText As Boolean
+ gl NumberFormat As String
+ gl NumberFormatLinked As Boolean
+ gl NumberFormatLocal
+ gl ShowLegendKey As Boolean
+ gl Type
+ gl Position As XlDataLabelPosition
+ gl ShowSeriesName As Boolean
+ gl ShowCategoryName As Boolean
+ gl ShowValue As Boolean
+ gl ShowPercentage As Boolean
+ gl ShowBubbleSize As Boolean
+ gl Separator
+ g Count As Long
+ m Item(Index) As IMsoDataLabel
+ mn _NewEnum As Object
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ gd _Default(Index) As IMsoDataLabel
+ m Propagate(Index) As Long
+ gl ShowRange As Boolean
+ m SetProperty(bstrId As String, Value) As Long
+ m GetProperty(bstrId As String) As Variant
+type IMsoDataTable hidden
+ lg ShowLegendKey As Boolean
+ lg HasBorderHorizontal As Boolean
+ lg HasBorderVertical As Boolean
+ lg HasBorderOutline As Boolean
+ g Border As IMsoBorder
+ g Font As ChartFont
+ m Select
+ m Delete
+ g Parent As Object
+ gl AutoScaleFont
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+type IMsoDiagram hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Nodes As DiagramNodes
+ g Type As MsoDiagramType
+ gl AutoLayout As MsoTriState
+ gl Reverse As MsoTriState
+ gl AutoFormat As MsoTriState
+ m Convert(Type As MsoDiagramType)
+ m FitText
+type IMsoDispCagNotifySink hidden
+ m InsertClip(pClipMoniker As Object, pItemMoniker As Object)
+ m WindowIsClosing
+type IMsoDisplayUnitLabel hidden
+ lg Caption As String
+ g Characters([Start], [Length]) As IMsoCharacters
+ g Font As ChartFont
+ lg HorizontalAlignment As Variant
+ gl Left As Double
+ lg Orientation As Variant
+ gl Shadow As Boolean
+ lg Text As String
+ gl Top As Double
+ lg VerticalAlignment As Variant
+ gl ReadingOrder As Long
+ lg AutoScaleFont As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ m Delete As Variant
+ g Border As IMsoBorder
+ g Name As String
+ g Parent As Object
+ m Select As Variant
+ gl IncludeInLayout As Boolean
+ gl Position As XlChartElementPosition
+ g Format As IMsoChartFormat
+ g Height As Double
+ g Application As Object
+ g Creator As Long
+ g Width As Double
+ lg Formula As String
+ lg FormulaR1C1 As String
+ lg FormulaLocal As String
+ lg FormulaR1C1Local As String
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoDownBars hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m Delete As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoDropLines hidden
+ g Name As String
+ m Select
+ g Parent As Object
+ g Border As IMsoBorder
+ m Delete
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+type IMsoErrorBars hidden open
+ g Parent As Object
+ g Name As String
+ m Select As Variant
+ g Border As IMsoBorder
+ m Delete As Variant
+ m ClearFormats As Variant
+ gl EndStyle As XlEndStyleCap
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ m SetProperty(bstrId As String, Value) As Long
+ m GetProperty(bstrId As String) As Variant
+type IMsoEServicesDialog hidden
+ m Close([ApplyWebComponentChanges As Boolean = False])
+ m AddTrustedDomain(Domain As String)
+ g ApplicationName As String
+ g Application As Object
+ g WebComponent As Object
+ g ClipArt As Object
+type IMsoFloor hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m ClearFormats As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl PictureType
+ m Paste
+ gl Thickness As Long
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+type IMsoHiLoLines hidden
+ g Parent As Object
+ g Name As String
+ m Select
+ g Border As IMsoBorder
+ m Delete
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+type IMsoHyperlinks
+type IMsoInterior hidden
+ lg Color As Variant
+ lg ColorIndex As Variant
+ lg InvertIfNegative As Variant
+ lg Pattern As Variant
+ lg PatternColor As Variant
+ lg PatternColorIndex As Variant
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+type IMsoLeaderLines hidden
+ m Select
+ g Border As IMsoBorder
+ m Delete
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+type IMsoLegend hidden
+ g Parent As Object
+ g Name As String
+ m Select As Variant
+ g Border As IMsoBorder
+ m Delete As Variant
+ g Font As ChartFont
+ m LegendEntries([Index]) As Object
+ gl Position As XlLegendPosition
+ gl Shadow As Boolean
+ m Clear As Variant
+ gl Height As Double
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl Left As Double
+ gl Top As Double
+ gl Width As Double
+ gl AutoScaleFont
+ gl IncludeInLayout As Boolean
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoLegendKey hidden open
+ g Parent As Object
+ g Border As IMsoBorder
+ m ClearFormats As Variant
+ m Delete As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl InvertIfNegative As Boolean
+ gl MarkerBackgroundColor As Long
+ gl MarkerBackgroundColorIndex As XlColorIndex
+ gl MarkerForegroundColor As Long
+ gl MarkerForegroundColorIndex As XlColorIndex
+ gl MarkerSize As Long
+ gl MarkerStyle As XlMarkerStyle
+ gl PictureType As Long
+ gl PictureUnit As Double
+ m Select As Variant
+ gl Smooth As Boolean
+ g Left As Double
+ g Top As Double
+ g Width As Double
+ g Height As Double
+ gl Shadow As Boolean
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ gl PictureUnit2 As Double
+type IMsoPlotArea hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m ClearFormats As Variant
+ gl Height As Double
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl Left As Double
+ gl Top As Double
+ gl Width As Double
+ gl InsideLeft As Double
+ gl InsideTop As Double
+ gl InsideWidth As Double
+ gl InsideHeight As Double
+ gl Position As XlChartElementPosition
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoSeries hidden open
+ g Parent As Object
+ mh _ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines]) As Variant
+ gl AxisGroup As XlAxisGroup
+ g Border As IMsoBorder
+ m ClearFormats As Variant
+ m Copy As Variant
+ m DataLabels([Index]) As Object
+ m Delete As Variant
+ m ErrorBar(Direction As XlErrorBarDirection, Include As XlErrorBarInclude, Type As XlErrorBarType, [Amount], [MinusValues]) As Variant
+ g ErrorBars As IMsoErrorBars
+ gl Explosion As Long
+ gl Formula As String
+ gl FormulaLocal As String
+ gl FormulaR1C1 As String
+ gl FormulaR1C1Local As String
+ gl HasDataLabels As Boolean
+ gl HasErrorBars As Boolean
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl InvertIfNegative As Boolean
+ gl MarkerBackgroundColor As Long
+ gl MarkerBackgroundColorIndex As XlColorIndex
+ gl MarkerForegroundColor As Long
+ gl MarkerForegroundColorIndex As XlColorIndex
+ gl MarkerSize As Long
+ gl MarkerStyle As XlMarkerStyle
+ gl Name As String
+ m Paste As Variant
+ gl PictureType As XlChartPictureType
+ gl PictureUnit As Double
+ gl PlotOrder As Long
+ m Points([Index]) As Object
+ m Select As Variant
+ gl Smooth As Boolean
+ m Trendlines([Index]) As Object
+ gl Type As Long
+ gl ChartType As XlChartType
+ m ApplyCustomType(ChartType As XlChartType) As Long
+ gl Values
+ gl XValues
+ gl BubbleSizes
+ gl BarShape As XlBarShape
+ gl ApplyPictToSides As Boolean
+ gl ApplyPictToFront As Boolean
+ gl ApplyPictToEnd As Boolean
+ gl Has3DEffect As Boolean
+ gl Shadow As Boolean
+ gl HasLeaderLines As Boolean
+ g LeaderLines As IMsoLeaderLines
+ m ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines], [ShowSeriesName], [ShowCategoryName], [ShowValue], [ShowPercentage], [ShowBubbleSize], [Separator]) As Variant
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ gl PictureUnit2 As Double
+ g PlotColorIndex As Long
+ gl InvertColor As Long
+ gl InvertColorIndex As XlColorIndex
+ gl IsFiltered As Boolean
+ gl ParentDataLabelOption As XlParentDataLabelOptions
+ gl QuartileCalculationInclusiveMedian As Boolean
+ gl ValueSortOrder As XlValueSortOrder
+ gl GeoProjectionType As XlGeoProjectionType
+ gl GeoMappingLevel As XlGeoMappingLevel
+ gl RegionLabelOption As XlRegionLabelOptions
+ gl SeriesColorGradientStyle As XlSeriesColorGradientStyle
+ g SeriesColorMinGradientStop As SeriesGradientStopData
+ g SeriesColorMidGradientStop As SeriesGradientStopData
+ g SeriesColorMaxGradientStop As SeriesGradientStopData
+ m SetProperty(bstrId As String, Value) As Long
+ m GetProperty(bstrId As String) As Variant
+type IMsoSeriesLines hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m Delete As Variant
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoTickLabels hidden
+ g Parent As Object
+ m Delete As Variant
+ g Font As ChartFont
+ g Name As String
+ gl NumberFormat As String
+ gl NumberFormatLinked As Boolean
+ gl NumberFormatLocal
+ gl Orientation As XlTickLabelOrientation
+ m Select As Variant
+ gl ReadingOrder As Long
+ gl AutoScaleFont
+ g Depth As Long
+ gl Offset As Long
+ gl Alignment As Long
+ gl MultiLevel As Boolean
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+type IMsoTrendline hidden open
+ g Parent As Object
+ gl Backward As Double
+ g Border As IMsoBorder
+ m ClearFormats As Variant
+ g DataLabel As IMsoDataLabel
+ m Delete As Variant
+ gl DisplayEquation As Boolean
+ gl DisplayRSquared As Boolean
+ gl Forward As Double
+ g Index As Long
+ gl Intercept As Double
+ gl InterceptIsAuto As Boolean
+ gl Name As String
+ gl NameIsAuto As Boolean
+ gl Order As Long
+ gl Period As Long
+ m Select As Variant
+ gl Type As XlTrendlineType
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ gl Backward2 As Double
+ gl Forward2 As Double
+ m SetProperty(bstrId As String, Value) As Long
+ m GetProperty(bstrId As String) As Variant
+type IMsoUpBars hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m Delete As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+ m SetProperty(bstrId As String, Value)
+ m GetProperty(bstrId As String) As Variant
+type IMsoWalls hidden
+ g Name As String
+ m Select As Variant
+ g Parent As Object
+ g Border As IMsoBorder
+ m ClearFormats As Variant
+ g Interior As IMsoInterior
+ g Fill As ChartFillFormat
+ gl PictureType
+ m Paste
+ gl PictureUnit
+ gl Thickness As Long
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+type IRibbonControl open
+ g Id As String
+ g Context As Object
+ g Tag As String
+type IRibbonExtensibility open
+ m GetCustomUI(RibbonID As String) As String
+type IRibbonUI open
+ m Invalidate
+ m InvalidateControl(ControlID As String)
+ m InvalidateControlMso(ControlID As String)
+ m ActivateTab(ControlID As String)
+ m ActivateTabMso(ControlID As String)
+ m ActivateTabQ(ControlID As String, Namespace As String)
+type ISensitivityLabelEvents hidden
+ m LabelChanged(OldLabelInfo As LabelInfo, NewLabelInfo As LabelInfo, HResult As Long, Context As Object)
+type LabelInfo
+ g Application As Object
+ g Creator As Long
+ gld LabelId As String
+ gl LabelName As String
+ gl AssignmentMethod As MsoAssignmentMethod
+ gl Justification As String
+ gl IsEnabled As Boolean
+ gl SetDate As String
+ gl SiteId As String
+ gl ActionId As String
+ gl ContentBits As Long
+type LanguageSettings
+ g Application As Object
+ g Creator As Long
+ g LanguageID(Id As MsoAppLanguageID) As Long
+ g LanguagePreferredForEditing(lid As MsoLanguageID) As Boolean
+ g Parent As Object
+type LegendEntries hidden open
+ g Parent As Object
+ g Count As Long
+ m Item(Index) As LegendEntry
+ mn _NewEnum As Object
+ g Application As Object
+ g Creator As Long
+ gd _Default(Index) As LegendEntry
+type LegendEntry hidden open
+ g Parent As Object
+ m Delete As Variant
+ g Font As ChartFont
+ g Index As Long
+ g LegendKey As IMsoLegendKey
+ m Select As Variant
+ gl AutoScaleFont
+ g Left As Double
+ g Top As Double
+ g Width As Double
+ g Height As Double
+ g Format As IMsoChartFormat
+ g Application As Object
+ g Creator As Long
+type LineFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl BackColor As ColorFormat
+ gl BeginArrowheadLength As MsoArrowheadLength
+ gl BeginArrowheadStyle As MsoArrowheadStyle
+ gl BeginArrowheadWidth As MsoArrowheadWidth
+ gl DashStyle As MsoLineDashStyle
+ gl EndArrowheadLength As MsoArrowheadLength
+ gl EndArrowheadStyle As MsoArrowheadStyle
+ gl EndArrowheadWidth As MsoArrowheadWidth
+ gl ForeColor As ColorFormat
+ gl Pattern As MsoPatternType
+ gl Style As MsoLineStyle
+ gl Transparency As Single
+ gl Visible As MsoTriState
+ gl Weight As Single
+ gl InsetPen As MsoTriState
+type MetaProperties
+ g Application As Object
+ g Creator As Long
+ gd Item(Index) As MetaProperty
+ m GetItemByInternalName(InternalName As String) As MetaProperty
+ g Count As Long
+ m Validate As String
+ gh ValidationError As String
+ g Parent As Object
+ g SchemaXml As String
+ gn _NewEnum As Object
+type MetaProperty
+ g Application As Object
+ g Creator As Long
+ gld Value
+ g Name As String
+ g Id As String
+ g IsReadOnly As Boolean
+ g IsRequired As Boolean
+ g Type As MsoMetaPropertyType
+ m Validate As String
+ gh ValidationError As String
+ g Parent As Object
+type Model3DFormat
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl AutoFit As MsoTriState
+ gl RotationX As Single
+ gl RotationY As Single
+ gl RotationZ As Single
+ gl FieldOfView As Single
+ gl CameraPositionX As Single
+ gl CameraPositionY As Single
+ gl CameraPositionZ As Single
+ gl LookAtPointX As Single
+ gl LookAtPointY As Single
+ gl LookAtPointZ As Single
+ m ResetModel([ResetSize As Boolean = False])
+ m IncrementRotationX(Increment As Single)
+ m IncrementRotationY(Increment As Single)
+ m IncrementRotationZ(Increment As Single)
+type MsoDebugOptions hidden
+ g Application As Object
+ g Creator As Long
+ glh FeatureReports As Long
+ gl OutputToDebugger As Boolean
+ gl OutputToFile As Boolean
+ gl OutputToMessageBox As Boolean
+ g UnitTestManager As Object
+ m AddIgnoredAssertTag(bstrTagToIgnore As String)
+ m RemoveIgnoredAssertTag(bstrTagToIgnore As String)
+type MsoDebugOptions_UT hidden open
+ g Application As Object
+ g Creator As Long
+ gd Name As String
+ g CollectionName As String
+ m Run As MsoDebugOptions_UTRunResult
+type MsoDebugOptions_UTManager hidden open
+ g Application As Object
+ g Creator As Long
+ gd UnitTests As MsoDebugOptions_UTs
+ m NotifyStartOfTestSuiteRun
+ m NotifyEndOfTestSuiteRun
+ gl ReportErrors As Boolean
+type MsoDebugOptions_UTRunResult hidden open
+ g Application As Object
+ g Creator As Long
+ gd Passed As Boolean
+ g ErrorString As String
+type MsoDebugOptions_UTs hidden open
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As MsoDebugOptions_UT
+ g Count As Long
+ gn _NewEnum As Object
+ m GetUnitTestsInCollection(bstrCollectionName As String) As MsoDebugOptions_UTs
+ m GetUnitTest(bstrCollectionName As String, bstrUnitTestName As String) As MsoDebugOptions_UT
+ m GetMatchingUnitTestsInCollection(bstrCollectionName As String, bstrUnitTestNameFilter As String) As MsoDebugOptions_UTs
+type MsoEnvelope
+ gl Introduction As String
+ g Item As Object
+ g Parent As Object
+ g CommandBars As Object
+ e EnvelopeShow
+ e EnvelopeHide
+type NewFile
+ g Application As Object
+ g Creator As Long
+ m Add(FileName As String, [Section], [DisplayName], [Action]) As Boolean
+ m Remove(FileName As String, [Section], [DisplayName], [Action]) As Boolean
+type ODSOColumn
+ g Application As Object
+ g Creator As Long
+ g Index As Long
+ g Name As String
+ g Parent As Object
+ g Value As String
+type ODSOColumns
+ g Application As Object
+ g Creator As Long
+ g Count As Long
+ g Parent As Object
+ m Item(varIndex) As Object
+type ODSOFilter
+ g Application As Object
+ g Creator As Long
+ g Index As Long
+ g Parent As Object
+ gl Column As String
+ gl Comparison As MsoFilterComparison
+ gl CompareTo As String
+ gl Conjunction As MsoFilterConjunction
+type ODSOFilters
+ g Application As Object
+ g Creator As Long
+ g Count As Long
+ g Parent As Object
+ m Item(Index As Long) As Object
+ m Add(Column As String, Comparison As MsoFilterComparison, Conjunction As MsoFilterConjunction, [bstrCompareTo As String = ""], [DeferUpdate As Boolean = False])
+ m Delete(Index As Long, [DeferUpdate As Boolean = False])
+type OfficeDataSourceObject
+ gl ConnectString As String
+ gl Table As String
+ gl DataSource As String
+ g Columns As Object
+ g RowCount As Long
+ g Filters As Object
+ m Move(MsoMoveRow As MsoMoveRow, [RowNbr As Long = 1]) As Long
+ m Open([bstrSrc As String = ""], [bstrConnect As String = ""], [bstrTable As String = ""], [fOpenExclusive As Long = 0], [fNeverPrompt As Long = 1])
+ m SetSortOrder(SortField1 As String, [SortAscending1 As Boolean = True], [SortField2 As String = ""], [SortAscending2 As Boolean = True], [SortField3 As String = ""], [SortAscending3 As Boolean = True])
+ m ApplyFilter
+type OfficeTheme open
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g ThemeColorScheme As ThemeColorScheme
+ g ThemeFontScheme As ThemeFontScheme
+ g ThemeEffectScheme As ThemeEffectScheme
+type ParagraphFormat2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl Alignment As MsoParagraphAlignment
+ gl BaselineAlignment As MsoBaselineAlignment
+ g Bullet As BulletFormat2
+ gl FarEastLineBreakLevel As MsoTriState
+ gl FirstLineIndent As Single
+ gl HangingPunctuation As MsoTriState
+ gl IndentLevel As Long
+ gl LeftIndent As Single
+ gl LineRuleAfter As MsoTriState
+ gl LineRuleBefore As MsoTriState
+ gl LineRuleWithin As MsoTriState
+ gl RightIndent As Single
+ gl SpaceAfter As Single
+ gl SpaceBefore As Single
+ gl SpaceWithin As Single
+ g TabStops As TabStops2
+ gl TextDirection As MsoTextDirection
+ gl WordWrap As MsoTriState
+type Permission
+ g Application As Object
+ g Creator As Long
+ gd Item(Index) As UserPermission
+ g Count As Long
+ gl EnableTrustedBrowser As Boolean
+ m Add(UserId As String, [Permission], [ExpirationDate]) As UserPermission
+ m ApplyPolicy(FileName As String)
+ g Parent As Object
+ m RemoveAll
+ gl Enabled As Boolean
+ gl RequestPermissionURL As String
+ g PolicyName As String
+ g PolicyDescription As String
+ gl StoreLicenses As Boolean
+ gl DocumentAuthor As String
+ g PermissionFromPolicy As Boolean
+ gn _NewEnum As Object
+ gl DoubleKeyEncryptionUrl As String
+ gl SensitivityLabelId As String
+type PickerDialog
+ g Application As Object
+ g Creator As Long
+ gl DataHandlerId As String
+ gl Title As String
+ g Properties As PickerProperties
+ m CreatePickerResults As PickerResults
+ m Show([IsMultiSelect As Boolean = True], [ExistingResults As PickerResults = 0]) As PickerResults
+ m Resolve(TokenText As String, duplicateDlgMode As Long) As PickerResults
+type PickerField
+ g Application As Object
+ g Creator As Long
+ g Name As String
+ g Type As MsoPickerField
+ g IsHidden As Boolean
+type PickerFields
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As PickerField
+ g Count As Long
+ gn _NewEnum As Object
+type PickerProperties
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As PickerProperty
+ g Count As Long
+ m Add(Id As String, Value As String, Type As MsoPickerField) As PickerProperty
+ m Remove(Id As String)
+ gn _NewEnum As Object
+type PickerProperty
+ g Application As Object
+ g Creator As Long
+ g Id As String
+ g Value
+ g Type As MsoPickerField
+type PickerResult
+ g Application As Object
+ g Creator As Long
+ g Id As String
+ gl DisplayName As String
+ gl Type As String
+ gl SIPId As String
+ gl ItemData
+ gl SubItems
+ g DuplicateResults
+ gl Fields As PickerFields
+type PickerResults
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As PickerResult
+ g Count As Long
+ m Add(Id As String, DisplayName As String, Type As String, [SIPId As String = ""], [ItemData], [SubItems]) As PickerResult
+ gn _NewEnum As Object
+type PictureEffect
+ g Application As Object
+ g Creator As Long
+ gd Type As MsoPictureEffectType
+ lg Position As Long
+ m Delete
+ g EffectParameters As EffectParameters
+ lg Visible As MsoTriState
+type PictureEffects
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As PictureEffect
+ g Count As Long
+ gn _NewEnum As Object
+ m Insert(EffectType As MsoPictureEffectType, [Position As Long = -1]) As PictureEffect
+ m Delete([Index As Long = -1])
+type PictureFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m IncrementBrightness(Increment As Single)
+ m IncrementContrast(Increment As Single)
+ gl Brightness As Single
+ gl ColorType As MsoPictureColorType
+ gl Contrast As Single
+ gl CropBottom As Single
+ gl CropLeft As Single
+ gl CropRight As Single
+ gl CropTop As Single
+ gl TransparencyColor As MsoRGBType
+ gl TransparentBackground As MsoTriState
+ g Crop As Crop
+type Points hidden open
+ g Parent As Object
+ g Count As Long
+ m Item(Index As Long) As ChartPoint
+ mn _NewEnum As Object
+ g Application As Object
+ g Creator As Long
+ gd _Default(Index As Long) As ChartPoint
+type PolicyItem
+ g Application As Object
+ g Creator As Long
+ gd Id As String
+ g Name As String
+ g Description As String
+ g Data As String
+ g Parent As Object
+type PropertyTest hidden
+ g Application As Object
+ g Creator As Long
+ gd Name As String
+ g Condition As MsoCondition
+ g Value
+ g SecondValue
+ g Connector As MsoConnector
+type PropertyTests hidden open
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As PropertyTest
+ g Count As Long
+ m Add(Name As String, Condition As MsoCondition, [Value], [SecondValue], [Connector As MsoConnector = 1])
+ m Remove(Index As Long)
+ gn _NewEnum As Object
+type ReflectionFormat
+ g Application As Object
+ g Creator As Long
+ gl Type As MsoReflectionType
+ gl Transparency As Single
+ gl Size As Single
+ gl Offset As Single
+ gl Blur As Single
+type Ruler2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Levels As RulerLevels2
+ g TabStops As TabStops2
+type RulerLevel2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl FirstMargin As Single
+ gl LeftMargin As Single
+type RulerLevels2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Item(Index) As RulerLevel2
+ gn _NewEnum As Object
+type ScopeFolder open
+ g Application As Object
+ g Creator As Long
+ gd Name As String
+ g Path As String
+ g ScopeFolders As ScopeFolders
+ m AddToSearchFolders
+type ScopeFolders open
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As ScopeFolder
+ g Count As Long
+ gn _NewEnum As Object
+type Script hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl Extended As String
+ gl Id As String
+ gl Language As MsoScriptLanguage
+ g Location As MsoScriptLocation
+ m Delete
+ g Shape As Object
+ gld ScriptText As String
+type Scripts hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ gn _NewEnum As Object
+ md Item(Index) As Script
+ m Add([Anchor As Object = ""], [Location As MsoScriptLocation = 2], [Language As MsoScriptLanguage = 2], [Id As String = ""], [Extended As String = ""], [ScriptText As String = ""]) As Script
+ m Delete
+type SearchFolders open
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As ScopeFolder
+ g Count As Long
+ m Add(ScopeFolder As ScopeFolder)
+ m Remove(Index As Long)
+ gn _NewEnum As Object
+type SearchScope open
+ g Application As Object
+ g Creator As Long
+ gd Type As MsoSearchIn
+ g ScopeFolder As ScopeFolder
+type SearchScopes open
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As SearchScope
+ g Count As Long
+ gn _NewEnum As Object
+type SensitivityLabel
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m GetLabel As LabelInfo
+ m SetLabel(LabelInfo As LabelInfo, Context As Object)
+ m CreateLabelInfo As LabelInfo
+ gh SensitivityLabelError As MsoSensitivityLabelError
+ e LabelChanged(OldLabelInfo As LabelInfo, NewLabelInfo As LabelInfo, HResult As Long, Context As Object)
+type SensitivityLabelInitInfo
+ g Application As Object
+ g Creator As Long
+ gld UserId As String
+ gl SensitivityLabelsPolicyXml As String
+type SensitivityLabelPolicy
+ g Application As Object
+ g Creator As Long
+ md BeginInitialize As String
+ m CompleteInitialize(SensitivityLabelInitInfo As SensitivityLabelInitInfo)
+ m CreateSensitivityLabelInitInfo As SensitivityLabelInitInfo
+ gh SensitivityLabelError As MsoSensitivityLabelError
+type SeriesCollection hidden open
+ g Parent As Object
+ m Add(Source, [Rowcol As XlRowCol = 2], [SeriesLabels], [CategoryLabels], [Replace]) As IMsoSeries
+ g Count As Long
+ m Extend(Source, [Rowcol], [CategoryLabels]) As Variant
+ m Item(Index) As IMsoSeries
+ mn _NewEnum As Object
+ m Paste([Rowcol As XlRowCol = 2], [SeriesLabels], [CategoryLabels], [Replace], [NewSeries]) As Variant
+ m NewSeries As IMsoSeries
+ g Application As Object
+ g Creator As Long
+ gd _Default(Index) As IMsoSeries
+type SeriesGradientStopColorFormat hidden open
+ g Parent As Object
+ gl TintAndShade As Single
+ gl ObjectThemeColor As MsoThemeColorIndex
+ gl RGB As MsoRGBType
+ gl Transparency As Single
+ g Type(RHS As MsoColorType) As Long
+type SeriesGradientStopData hidden open
+ g Parent As Object
+ g StopColor As SeriesGradientStopColorFormat
+ gl StopPositionType As XlGradientStopPositionType
+ gl StopValue As String
+type ServerPolicy
+ g Application As Object
+ g Creator As Long
+ gd Item(Index) As PolicyItem
+ g Id As String
+ g Name As String
+ g Description As String
+ g Statement As String
+ g Count As Long
+ g BlockPreview As Boolean
+ g Parent As Object
+type ShadowFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m IncrementOffsetX(Increment As Single)
+ m IncrementOffsetY(Increment As Single)
+ gl ForeColor As ColorFormat
+ gl Obscured As MsoTriState
+ gl OffsetX As Single
+ gl OffsetY As Single
+ gl Transparency As Single
+ gl Type As MsoShadowType
+ gl Visible As MsoTriState
+ gl Style As MsoShadowStyle
+ gl Blur As Single
+ gl Size As Single
+ gl RotateWithShape As MsoTriState
+type Shape hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m Apply
+ m Delete
+ m Duplicate As Shape
+ m Flip(FlipCmd As MsoFlipCmd)
+ m IncrementLeft(Increment As Single)
+ m IncrementRotation(Increment As Single)
+ m IncrementTop(Increment As Single)
+ m PickUp
+ m RerouteConnections
+ m ScaleHeight(Factor As Single, RelativeToOriginalSize As MsoTriState, [fScale As MsoScaleFrom = 0])
+ m ScaleWidth(Factor As Single, RelativeToOriginalSize As MsoTriState, [fScale As MsoScaleFrom = 0])
+ m Select([Replace])
+ m SetShapesDefaultProperties
+ m Ungroup As ShapeRange
+ m ZOrder(ZOrderCmd As MsoZOrderCmd)
+ g Adjustments As Adjustments
+ gl AutoShapeType As MsoAutoShapeType
+ gl BlackWhiteMode As MsoBlackWhiteMode
+ g Callout As CalloutFormat
+ g ConnectionSiteCount As Long
+ g Connector As MsoTriState
+ g ConnectorFormat As ConnectorFormat
+ g Fill As FillFormat
+ g GroupItems As GroupShapes
+ gl Height As Single
+ g HorizontalFlip As MsoTriState
+ gl Left As Single
+ g Line As LineFormat
+ gl LockAspectRatio As MsoTriState
+ gl Name As String
+ g Nodes As ShapeNodes
+ gl Rotation As Single
+ g PictureFormat As PictureFormat
+ g Shadow As ShadowFormat
+ g TextEffect As TextEffectFormat
+ g TextFrame As TextFrame
+ g ThreeD As ThreeDFormat
+ gl Top As Single
+ g Type As MsoShapeType
+ g VerticalFlip As MsoTriState
+ g Vertices
+ gl Visible As MsoTriState
+ gl Width As Single
+ g ZOrderPosition As Long
+ gh Script As Script
+ gl AlternativeText As String
+ gh HasDiagram As MsoTriState
+ gh Diagram As IMsoDiagram
+ gh HasDiagramNode As MsoTriState
+ gh DiagramNode As DiagramNode
+ g Child As MsoTriState
+ g ParentGroup As Shape
+ gh CanvasItems As CanvasShapes
+ g Id As Long
+ mh CanvasCropLeft(Increment As Single)
+ mh CanvasCropTop(Increment As Single)
+ mh CanvasCropRight(Increment As Single)
+ mh CanvasCropBottom(Increment As Single)
+ lh RTF
+ g TextFrame2 As TextFrame2
+ m Cut
+ m Copy
+ g HasChart As MsoTriState
+ g Chart As IMsoChart
+ gl ShapeStyle As MsoShapeStyleIndex
+ gl BackgroundStyle As MsoBackgroundStyleIndex
+ g SoftEdge As SoftEdgeFormat
+ g Glow As GlowFormat
+ g Reflection As ReflectionFormat
+ g HasSmartArt As MsoTriState
+ g SmartArt As SmartArt
+ m ConvertTextToSmartArt(Layout As SmartArtLayout)
+ gl Title As String
+ gl GraphicStyle As MsoGraphicStyleIndex
+ m SaveAsPicture(PictureType As MsoPictureType, FileName As String, FSaveShapesIndividually As Boolean)
+ g Model3D As Model3DFormat
+ gl Decorative As MsoTriState
+ gl Locked As MsoTriState
+type ShapeNode hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g EditingType As MsoEditingType
+ g Points
+ g SegmentType As MsoSegmentType
+type ShapeNodes hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Item(Index) As ShapeNode
+ gn _NewEnum As Object
+ m Delete(Index As Long)
+ m Insert(Index As Long, SegmentType As MsoSegmentType, EditingType As MsoEditingType, X1 As Single, Y1 As Single, [X2 As Single = 0], [Y2 As Single = 0], [X3 As Single = 0], [Y3 As Single = 0])
+ m SetEditingType(Index As Long, EditingType As MsoEditingType)
+ m SetPosition(Index As Long, X1 As Single, Y1 As Single)
+ m SetSegmentType(Index As Long, SegmentType As MsoSegmentType)
+type ShapeRange hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Item(Index) As Shape
+ gn _NewEnum As Object
+ m Align(AlignCmd As MsoAlignCmd, RelativeTo As MsoTriState)
+ m Apply
+ m Delete
+ m Distribute(DistributeCmd As MsoDistributeCmd, RelativeTo As MsoTriState)
+ m Duplicate As ShapeRange
+ m Flip(FlipCmd As MsoFlipCmd)
+ m IncrementLeft(Increment As Single)
+ m IncrementRotation(Increment As Single)
+ m IncrementTop(Increment As Single)
+ m Group As Shape
+ m PickUp
+ m Regroup As Shape
+ m RerouteConnections
+ m ScaleHeight(Factor As Single, RelativeToOriginalSize As MsoTriState, [fScale As MsoScaleFrom = 0])
+ m ScaleWidth(Factor As Single, RelativeToOriginalSize As MsoTriState, [fScale As MsoScaleFrom = 0])
+ m Select([Replace])
+ m SetShapesDefaultProperties
+ m Ungroup As ShapeRange
+ m ZOrder(ZOrderCmd As MsoZOrderCmd)
+ g Adjustments As Adjustments
+ gl AutoShapeType As MsoAutoShapeType
+ gl BlackWhiteMode As MsoBlackWhiteMode
+ g Callout As CalloutFormat
+ g ConnectionSiteCount As Long
+ g Connector As MsoTriState
+ g ConnectorFormat As ConnectorFormat
+ g Fill As FillFormat
+ g GroupItems As GroupShapes
+ gl Height As Single
+ g HorizontalFlip As MsoTriState
+ gl Left As Single
+ g Line As LineFormat
+ gl LockAspectRatio As MsoTriState
+ gl Name As String
+ g Nodes As ShapeNodes
+ gl Rotation As Single
+ g PictureFormat As PictureFormat
+ g Shadow As ShadowFormat
+ g TextEffect As TextEffectFormat
+ g TextFrame As TextFrame
+ g ThreeD As ThreeDFormat
+ gl Top As Single
+ g Type As MsoShapeType
+ g VerticalFlip As MsoTriState
+ g Vertices
+ gl Visible As MsoTriState
+ gl Width As Single
+ g ZOrderPosition As Long
+ g Script As Script
+ gl AlternativeText As String
+ gh HasDiagram As MsoTriState
+ gh Diagram As IMsoDiagram
+ gh HasDiagramNode As MsoTriState
+ gh DiagramNode As DiagramNode
+ g Child As MsoTriState
+ g ParentGroup As Shape
+ gh CanvasItems As CanvasShapes
+ g Id As Long
+ mh CanvasCropLeft(Increment As Single)
+ mh CanvasCropTop(Increment As Single)
+ mh CanvasCropRight(Increment As Single)
+ mh CanvasCropBottom(Increment As Single)
+ lh RTF
+ g TextFrame2 As TextFrame2
+ m Cut
+ m Copy
+ g HasChart As MsoTriState
+ g Chart As IMsoChart
+ gl ShapeStyle As MsoShapeStyleIndex
+ gl BackgroundStyle As MsoBackgroundStyleIndex
+ g SoftEdge As SoftEdgeFormat
+ g Glow As GlowFormat
+ g Reflection As ReflectionFormat
+ gl Title As String
+ m MergeShapes(MergeCmd As MsoMergeCmd, [PrimaryShape As Shape = 0])
+ gl GraphicStyle As MsoGraphicStyleIndex
+ m SaveAsPicture(PictureType As MsoPictureType, FileName As String, FSaveShapesIndividually As Boolean)
+ g Model3D As Model3DFormat
+ gl Decorative As MsoTriState
+ gl Locked As MsoTriState
+type Shapes hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Item(Index) As Shape
+ gn _NewEnum As Object
+ m AddCallout(Type As MsoCalloutType, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m AddConnector(Type As MsoConnectorType, BeginX As Single, BeginY As Single, EndX As Single, EndY As Single) As Shape
+ m AddCurve(SafeArrayOfPoints) As Shape
+ m AddLabel(Orientation As MsoTextOrientation, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m AddLine(BeginX As Single, BeginY As Single, EndX As Single, EndY As Single) As Shape
+ m AddPicture(FileName As String, LinkToFile As MsoTriState, SaveWithDocument As MsoTriState, Left As Single, Top As Single, [Width As Single = -1], [Height As Single = -1]) As Shape
+ m AddPolyline(SafeArrayOfPoints) As Shape
+ m AddShape(Type As MsoAutoShapeType, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m AddTextEffect(PresetTextEffect As MsoPresetTextEffect, Text As String, FontName As String, FontSize As Single, FontBold As MsoTriState, FontItalic As MsoTriState, Left As Single, Top As Single) As Shape
+ m AddTextbox(Orientation As MsoTextOrientation, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m BuildFreeform(EditingType As MsoEditingType, X1 As Single, Y1 As Single) As FreeformBuilder
+ m Range(Index) As ShapeRange
+ m SelectAll
+ g Background As Shape
+ g Default As Shape
+ mh AddDiagram(Type As MsoDiagramType, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ mh AddCanvas(Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ mh AddChart([Type As XlChartType = -1], [Left As Single = -1], [Top As Single = -1], [Width As Single = -1], [Height As Single = -1]) As Shape
+ mh AddTable(NumRows As Long, NumColumns As Long, Left As Single, Top As Single, Width As Single, Height As Single) As Shape
+ m AddSmartArt(Layout As SmartArtLayout, [Left As Single = -1], [Top As Single = -1], [Width As Single = -1], [Height As Single = -1]) As Shape
+ m AddChart2([Style As Long = -1], [Type As XlChartType = -1], [Left As Single = -1], [Top As Single = -1], [Width As Single = -1], [Height As Single = -1], [NewLayout As Boolean = True]) As Shape
+ m AddPicture2(FileName As String, LinkToFile As MsoTriState, SaveWithDocument As MsoTriState, Left As Single, Top As Single, [Width As Single = -1], [Height As Single = -1], [Compress As MsoPictureCompress = -1]) As Shape
+ m Add3DModel(FileName As String, LinkToFile As MsoTriState, SaveWithDocument As MsoTriState, Left As Single, Top As Single, [Width As Single = -1], [Height As Single = -1]) As Shape
+type SharedWorkspace
+ g Application As Object
+ g Creator As Long
+ gld Name As String
+ g Members As SharedWorkspaceMembers
+ g Tasks As SharedWorkspaceTasks
+ g Files As SharedWorkspaceFiles
+ g Folders As SharedWorkspaceFolders
+ g Links As SharedWorkspaceLinks
+ m Refresh
+ m CreateNew([URL], [Name])
+ m Delete
+ g Parent As Object
+ g URL As String
+ g Connected As Boolean
+ g LastRefreshed
+ gl SourceURL As String
+ m RemoveDocument
+ m Disconnect
+type SharedWorkspaceFile
+ g Application As Object
+ g Creator As Long
+ gd URL As String
+ g CreatedBy As String
+ g CreatedDate
+ g ModifiedBy As String
+ g ModifiedDate
+ m Delete
+ g Parent As Object
+type SharedWorkspaceFiles
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ gd Item(Index As Long) As SharedWorkspaceFile
+ g Count As Long
+ m Add(FileName As String, [ParentFolder], [OverwriteIfFileAlreadyExists], [KeepInSync]) As SharedWorkspaceFile
+ g Parent As Object
+ g ItemCountExceeded As Boolean
+type SharedWorkspaceFolder
+ g Application As Object
+ g Creator As Long
+ gd FolderName As String
+ m Delete([DeleteEventIfFolderContainsFiles])
+ g Parent As Object
+type SharedWorkspaceFolders
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ gd Item(Index As Long) As SharedWorkspaceFolder
+ g Count As Long
+ m Add(FolderName As String, [ParentFolder]) As SharedWorkspaceFolder
+ g Parent As Object
+ g ItemCountExceeded As Boolean
+type SharedWorkspaceLink
+ g Application As Object
+ g Creator As Long
+ gld URL As String
+ gl Description As String
+ gl Notes As String
+ g CreatedBy As String
+ g CreatedDate
+ g ModifiedBy As String
+ g ModifiedDate
+ m Save
+ m Delete
+ g Parent As Object
+type SharedWorkspaceLinks
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ gd Item(Index As Long) As SharedWorkspaceLink
+ g Count As Long
+ m Add(URL As String, [Description], [Notes]) As SharedWorkspaceLink
+ g Parent As Object
+ g ItemCountExceeded As Boolean
+type SharedWorkspaceMember
+ g Application As Object
+ g Creator As Long
+ gd DomainName As String
+ g Name As String
+ g Email As String
+ m Delete
+ gh Id As String
+ g Parent As Object
+type SharedWorkspaceMembers
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ gd Item(Index As Long) As SharedWorkspaceMember
+ g Count As Long
+ m Add(Email As String, DomainName As String, DisplayName As String, [Role]) As SharedWorkspaceMember
+ g Parent As Object
+ g ItemCountExceeded As Boolean
+type SharedWorkspaceTask
+ g Application As Object
+ g Creator As Long
+ gld Title As String
+ gl AssignedTo As String
+ gl Status As MsoSharedWorkspaceTaskStatus
+ gl Priority As MsoSharedWorkspaceTaskPriority
+ gl Description As String
+ gl DueDate
+ g CreatedBy As String
+ g CreatedDate
+ g ModifiedBy As String
+ g ModifiedDate
+ m Save
+ m Delete
+ g Parent As Object
+type SharedWorkspaceTasks
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As SharedWorkspaceTask
+ g Count As Long
+ m Add(Title As String, [Status], [Priority], [Assignee], [Description], [DueDate]) As SharedWorkspaceTask
+ g Parent As Object
+ g ItemCountExceeded As Boolean
+ gn _NewEnum As Object
+type Signature
+ g Application As Object
+ g Creator As Long
+ gh Signer As String
+ gh Issuer As String
+ gh ExpireDate
+ gh IsValid As Boolean
+ glh AttachCertificate As Boolean
+ m Delete
+ g Parent As Object
+ gh IsCertificateExpired As Boolean
+ gh IsCertificateRevoked As Boolean
+ gh SignDate
+ g IsSigned As Boolean
+ m Sign([varSigImg], [varDelSuggSigner], [varDelSuggSignerLine2], [varDelSuggSignerEmail])
+ g Details As SignatureInfo
+ m ShowDetails
+ g CanSetup As Boolean
+ g Setup As SignatureSetup
+ g IsSignatureLine As Boolean
+ g SignatureLineShape As Object
+ g SortHint As Long
+type SignatureInfo open
+ g Application As Object
+ g Creator As Long
+ g ReadOnly As Boolean
+ g SignatureProvider As String
+ gl SignatureText As String
+ gl SignatureImage As IPictureDisp
+ gl SignatureComment As String
+ m GetSignatureDetail(sigdet As SignatureDetail) As Variant
+ m GetCertificateDetail(certdet As CertificateDetail) As Variant
+ g ContentVerificationResults As ContentVerificationResults
+ g CertificateVerificationResults As CertificateVerificationResults
+ g IsValid As Boolean
+ g IsCertificateExpired As Boolean
+ g IsCertificateRevoked As Boolean
+ g IsCertificateUntrusted As Boolean
+ m ShowSignatureCertificate(ParentWindow As Object)
+ m SelectSignatureCertificate(ParentWindow As Object)
+ m SelectCertificateDetailByThumbprint(bstrThumbprint As String)
+type SignatureProvider open
+ m GenerateSignatureLineImage(siglnimg As SignatureLineImage, psigsetup As SignatureSetup, psiginfo As SignatureInfo, XmlDsigStream As Object) As IPictureDisp
+ m ShowSignatureSetup(ParentWindow As Object, psigsetup As SignatureSetup)
+ m ShowSigningCeremony(ParentWindow As Object, psigsetup As SignatureSetup, psiginfo As SignatureInfo)
+ m SignXmlDsig(QueryContinue As Object, psigsetup As SignatureSetup, psiginfo As SignatureInfo, XmlDsigStream As Object)
+ m NotifySignatureAdded(ParentWindow As Object, psigsetup As SignatureSetup, psiginfo As SignatureInfo)
+ m VerifyXmlDsig(QueryContinue As Object, psigsetup As SignatureSetup, psiginfo As SignatureInfo, XmlDsigStream As Object, ByRef pcontverres As ContentVerificationResults, ByRef pcertverres As CertificateVerificationResults)
+ m ShowSignatureDetails(ParentWindow As Object, psigsetup As SignatureSetup, psiginfo As SignatureInfo, XmlDsigStream As Object, ByRef pcontverres As ContentVerificationResults, ByRef pcertverres As CertificateVerificationResults)
+ m GetProviderDetail(sigprovdet As SignatureProviderDetail) As Variant
+ m HashStream(QueryContinue As Object, Stream As Object) As Byte()
+type SignatureSet
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ g Count As Long
+ gd Item(iSig As Long) As Signature
+ mh Add As Signature
+ mh Commit
+ g Parent As Object
+ m AddNonVisibleSignature([varSigProv]) As Signature
+ g CanAddSignatureLine As Boolean
+ m AddSignatureLine([varSigProv]) As Signature
+ gl Subset As MsoSignatureSubset
+ l ShowSignaturesPane
+type SignatureSetup
+ g Application As Object
+ g Creator As Long
+ g ReadOnly As Boolean
+ g Id As String
+ g SignatureProvider As String
+ gl SuggestedSigner As String
+ gl SuggestedSignerLine2 As String
+ gl SuggestedSignerEmail As String
+ gl SigningInstructions As String
+ gl AllowComments As Boolean
+ gl ShowSignDate As Boolean
+ gl AdditionalXml As String
+type SmartArt
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g AllNodes As SmartArtNodes
+ g Nodes As SmartArtNodes
+ gl Layout As SmartArtLayout
+ gl QuickStyle As SmartArtQuickStyle
+ gl Color As SmartArtColor
+ gl Reverse As MsoTriState
+ m Reset
+type SmartArtColor
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Id As String
+ g Name As String
+ g Description As String
+ g Category As String
+type SmartArtColors
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ md Item(Index) As SmartArtColor
+ g Parent As Object
+ g Count As Long
+type SmartArtLayout
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Id As String
+ g Name As String
+ g Description As String
+ g Category As String
+type SmartArtLayouts
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ md Item(Index) As SmartArtLayout
+ g Parent As Object
+ g Count As Long
+type SmartArtNode
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m AddNode([Position As MsoSmartArtNodePosition = 1], [Type As MsoSmartArtNodeType = 1]) As SmartArtNode
+ m Delete
+ m Promote
+ m Demote
+ gl OrgChartLayout As MsoOrgChartLayoutType
+ g Shapes As ShapeRange
+ g TextFrame2 As TextFrame2
+ m Larger
+ m Smaller
+ g Level As Long
+ g Hidden As MsoTriState
+ g Nodes As SmartArtNodes
+ g ParentNode As SmartArtNode
+ g Type As MsoSmartArtNodeType
+ m ReorderUp
+ m ReorderDown
+type SmartArtNodes
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ md Item(Index) As SmartArtNode
+ g Parent As Object
+ g Count As Long
+ m Add As SmartArtNode
+type SmartArtQuickStyle
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Id As String
+ g Name As String
+ g Description As String
+ g Category As String
+type SmartArtQuickStyles
+ g Application As Object
+ g Creator As Long
+ gn _NewEnum As Object
+ md Item(Index) As SmartArtQuickStyle
+ g Parent As Object
+ g Count As Long
+type SmartDocument
+ g Application As Object
+ g Creator As Long
+ gl SolutionID As String
+ gl SolutionURL As String
+ m PickSolution([ConsiderAllSchemas As Boolean = False])
+ m RefreshPane
+type SoftEdgeFormat
+ g Application As Object
+ g Creator As Long
+ gl Type As MsoSoftEdgeType
+ gl Radius As Single
+type Sync
+ g Application As Object
+ g Creator As Long
+ gd Status As MsoSyncStatusType
+ g WorkspaceLastChangedBy As String
+ g LastSyncTime
+ g ErrorType As MsoSyncErrorType
+ m GetUpdate
+ m PutUpdate
+ m OpenVersion(SyncVersionType As MsoSyncVersionType)
+ m ResolveConflict(SyncConflictResolution As MsoSyncConflictResolutionType)
+ m Unsuspend
+ g Parent As Object
+type TabStop2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m Clear
+ gl Position As Single
+ gl Type As MsoTabStopType
+type TabStops2
+ g Application As Object
+ g Creator As Long
+ md Item(Index) As TabStop2
+ g Parent As Object
+ m Add(Type As MsoTabStopType, Position As Single) As TabStop2
+ g Count As Long
+ gl DefaultSpacing As Single
+ gn _NewEnum As Object
+type TextColumn2
+ g Application As Object
+ g Creator As Long
+ gl Number As Long
+ gl Spacing As Single
+ gl TextDirection As MsoTextDirection
+type TextEffectFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m ToggleVerticalText
+ gl Alignment As MsoTextEffectAlignment
+ gl FontBold As MsoTriState
+ gl FontItalic As MsoTriState
+ gl FontName As String
+ gl FontSize As Single
+ gl KernedPairs As MsoTriState
+ gl NormalizedHeight As MsoTriState
+ gl PresetShape As MsoPresetTextEffectShape
+ gl PresetTextEffect As MsoPresetTextEffect
+ gl RotatedChars As MsoTriState
+ gl Text As String
+ gl Tracking As Single
+type TextFrame hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl MarginBottom As Single
+ gl MarginLeft As Single
+ gl MarginRight As Single
+ gl MarginTop As Single
+ gl Orientation As MsoTextOrientation
+type TextFrame2
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ gl MarginBottom As Single
+ gl MarginLeft As Single
+ gl MarginRight As Single
+ gl MarginTop As Single
+ gl Orientation As MsoTextOrientation
+ gl HorizontalAnchor As MsoHorizontalAnchor
+ gl VerticalAnchor As MsoVerticalAnchor
+ gl PathFormat As MsoPathFormat
+ gl WarpFormat As MsoWarpFormat
+ gl WordArtformat As MsoPresetTextEffect
+ gl WordWrap As MsoTriState
+ gl AutoSize As MsoAutoSize
+ g ThreeD As ThreeDFormat
+ g HasText As MsoTriState
+ g TextRange As TextRange2
+ g Column As TextColumn2
+ g Ruler As Ruler2
+ m DeleteText
+ gl NoTextRotation As MsoTriState
+type TextRange2
+ g Application As Object
+ g Creator As Long
+ gld Text As String
+ g Count As Long
+ m Item(Index) As TextRange2
+ gn _NewEnum As Object
+ g Parent As Object
+ g Paragraphs([Start As Long = -1], [Length As Long = -1]) As TextRange2
+ g Sentences([Start As Long = -1], [Length As Long = -1]) As TextRange2
+ g Words([Start As Long = -1], [Length As Long = -1]) As TextRange2
+ g Characters([Start As Long = -1], [Length As Long = -1]) As TextRange2
+ g Lines([Start As Long = -1], [Length As Long = -1]) As TextRange2
+ g Runs([Start As Long = -1], [Length As Long = -1]) As TextRange2
+ g ParagraphFormat As ParagraphFormat2
+ g Font As Font2
+ g Length As Long
+ g Start As Long
+ g BoundLeft As Single
+ g BoundTop As Single
+ g BoundWidth As Single
+ g BoundHeight As Single
+ m TrimText As TextRange2
+ m InsertAfter([NewText As String = ""]) As TextRange2
+ m InsertBefore([NewText As String = ""]) As TextRange2
+ m InsertSymbol(FontName As String, CharNumber As Long, [Unicode As MsoTriState = 0]) As TextRange2
+ m Select
+ m Cut
+ m Copy
+ m Delete
+ m Paste As TextRange2
+ m PasteSpecial(Format As MsoClipboardFormat) As TextRange2
+ m ChangeCase(Type As MsoTextChangeCase)
+ m AddPeriods
+ m RemovePeriods
+ m Find(FindWhat As String, [After As Long = 0], [MatchCase As MsoTriState = 0], [WholeWords As MsoTriState = 0]) As TextRange2
+ m Replace(FindWhat As String, ReplaceWhat As String, [After As Long = 0], [MatchCase As MsoTriState = 0], [WholeWords As MsoTriState = 0]) As TextRange2
+ m RotatedBounds(ByRef X1 As Single, ByRef Y1 As Single, ByRef X2 As Single, ByRef Y2 As Single, ByRef X3 As Single, ByRef Y3 As Single, ByRef x4 As Single, ByRef y4 As Single)
+ gl LanguageID As MsoLanguageID
+ m RtlRun
+ m LtrRun
+ g MathZones([Start As Long = -1], [Length As Long = -1]) As TextRange2
+ m InsertChartField(ChartFieldType As MsoChartFieldType, [Formula As String = ""], [Position As Long = -1]) As TextRange2
+type ThemeColor open
+ g Application As Object
+ g Creator As Long
+ gld RGB As MsoRGBType
+ g Parent As Object
+ g ThemeColorSchemeIndex As MsoThemeColorSchemeIndex
+type ThemeColorScheme open
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Colors(Index As MsoThemeColorSchemeIndex) As ThemeColor
+ gn _NewEnum As Object
+ m Load(FileName As String)
+ m Save(FileName As String)
+ m GetCustomColor(Name As String) As MsoRGBType
+type ThemeEffectScheme open
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m Load(FileName As String)
+type ThemeFont open
+ g Application As Object
+ g Creator As Long
+ gld Name As String
+ g Parent As Object
+type ThemeFonts open
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ g Count As Long
+ md Item(Index As MsoFontLanguageIndex) As ThemeFont
+ gn _NewEnum As Object
+type ThemeFontScheme open
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m Load(FileName As String)
+ m Save(FileName As String)
+ g MinorFont As ThemeFonts
+ g MajorFont As ThemeFonts
+type ThreeDFormat hidden
+ g Application As Object
+ g Creator As Long
+ g Parent As Object
+ m IncrementRotationX(Increment As Single)
+ m IncrementRotationY(Increment As Single)
+ m ResetRotation
+ m SetThreeDFormat(PresetThreeDFormat As MsoPresetThreeDFormat)
+ m SetExtrusionDirection(PresetExtrusionDirection As MsoPresetExtrusionDirection)
+ gl Depth As Single
+ g ExtrusionColor As ColorFormat
+ gl ExtrusionColorType As MsoExtrusionColorType
+ gl Perspective As MsoTriState
+ g PresetExtrusionDirection As MsoPresetExtrusionDirection
+ gl PresetLightingDirection As MsoPresetLightingDirection
+ gl PresetLightingSoftness As MsoPresetLightingSoftness
+ gl PresetMaterial As MsoPresetMaterial
+ g PresetThreeDFormat As MsoPresetThreeDFormat
+ gl RotationX As Single
+ gl RotationY As Single
+ gl Visible As MsoTriState
+ m SetPresetCamera(PresetCamera As MsoPresetCamera)
+ m IncrementRotationZ(Increment As Single)
+ m IncrementRotationHorizontal(Increment As Single)
+ m IncrementRotationVertical(Increment As Single)
+ gl PresetLighting As MsoLightRigType
+ gl Z As Single
+ gl BevelTopType As MsoBevelType
+ gl BevelTopInset As Single
+ gl BevelTopDepth As Single
+ gl BevelBottomType As MsoBevelType
+ gl BevelBottomInset As Single
+ gl BevelBottomDepth As Single
+ g PresetCamera As MsoPresetCamera
+ gl RotationZ As Single
+ gl ContourWidth As Single
+ g ContourColor As ColorFormat
+ gl FieldOfView As Single
+ gl ProjectText As MsoTriState
+ gl LightAngle As Single
+type Trendlines hidden open
+ g Parent As Object
+ m Add([Type As XlTrendlineType = -4132], [Order], [Period], [Forward], [Backward], [Intercept], [DisplayEquation], [DisplayRSquared], [Name]) As IMsoTrendline
+ g Count As Long
+ m Item([Index]) As IMsoTrendline
+ mn _NewEnum As Object
+ g Application As Object
+ g Creator As Long
+ gd _Default([Index]) As IMsoTrendline
+type UserPermission
+ g Application As Object
+ g Creator As Long
+ gd UserId As String
+ gl Permission As Long
+ gl ExpirationDate
+ g Parent As Object
+ m Remove
+type WebComponent hidden
+ g Shape As Object
+ gl URL As String
+ gl HTML As String
+ gl Name As String
+ gl Width As Long
+ gl Height As Long
+ m SetPlaceHolderGraphic(PlaceHolderGraphic As String)
+ m Commit
+ m Revert
+type WebComponentFormat hidden
+ g Application As Object
+ g Parent As Object
+ gl URL As String
+ gl HTML As String
+ gl Name As String
+ gl Width As Long
+ gl Height As Long
+ gl PreviewGraphic As String
+ m LaunchPropertiesWindow
+type WebComponentProperties hidden
+ g Shape As Object
+ gl Name As String
+ gl URL As String
+ gl HTML As String
+ gl PreviewGraphic As String
+ gl PreviewHTML As String
+ gl Width As Long
+ gl Height As Long
+ gl Tag As String
+type WebComponentWindowExternal hidden
+ g InterfaceVersion As Long
+ g ApplicationName As String
+ g ApplicationVersion As Long
+ g Application As Object
+ m CloseWindow
+ g WebComponent As WebComponent
+type WebPageFont
+ g Application As Object
+ g Creator As Long
+ gl ProportionalFont As String
+ gl ProportionalFontSize As Single
+ gl FixedWidthFont As String
+ gl FixedWidthFontSize As Single
+type WebPageFonts
+ g Application As Object
+ g Creator As Long
+ g Count As Long
+ gd Item(Index As MsoCharacterSet) As WebPageFont
+ gn _NewEnum As Object
+type WorkflowTask
+ g Application As Object
+ g Creator As Long
+ g Id As String
+ g ListID As String
+ g WorkflowID As String
+ g Name As String
+ g Description As String
+ g AssignedTo As String
+ g CreatedBy As String
+ g DueDate As Date
+ g CreatedDate As Date
+ m Show As Long
+type WorkflowTasks
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As WorkflowTask
+ g Count As Long
+ gn _NewEnum As Object
+type WorkflowTemplate
+ g Application As Object
+ g Creator As Long
+ g Id As String
+ g Name As String
+ g Description As String
+ g DocumentLibraryName As String
+ g DocumentLibraryURL As String
+ m Show As Long
+type WorkflowTemplates
+ g Application As Object
+ g Creator As Long
+ gd Item(Index As Long) As WorkflowTemplate
+ g Count As Long
+ gn _NewEnum As Object

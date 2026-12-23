@@ -1,0 +1,186 @@
+# Rows and columns that were taken out at one place after the other, and where each goes when it comes back; formulas that are
+# gone or others by then; and where cells of a sheet that was added stand in the log.
+
+== rows gone, the one above later
+by Ann
+delete 5:5
+delete 4:4
+? list
+? reject
+# Excel leaves the references without the rows that are back, but for one edge; so it does in the next blocks. The engine gives each what it had.
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== rows gone by two, the one above later
+by Ann
+delete 5:5
+by Ben
+delete 4:4
+? reject who=Ann
+! cell Data!C2\t=A4*2
+! cell More!A1\t=Data!A4+1
+? reject who=Ben
+! cell Data!C3\t=SUM(A4:A5)
+? reject who=Ben ; reject
+! cell Data!C3\t=SUM(A4:A5)
+! cell Data!C3\t=SUM(A4:A6)
+
+== a cell, then rows gone, the one above later
+by Ann
+set A1 10
+by Ben
+delete 5:5
+delete 4:4
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== rows gone around one
+by Ann
+delete 5:5
+by Ben
+delete 4:5
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+? reject who=Ben
+! cell Data!C3\t=SUM(A4:A5)
+
+== rows gone and put in at their place
+by Ann
+delete 5:5
+by Ben
+insert 5:5
+by Ann
+delete 6:6
+? list
+? reject who=Ann
+! cell Data!C3\t=SUM(A4:A7)
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== rows with formulas gone together
+set D4 =A5*2
+set D5 =A6+A4
+set D6 =SUM(A4:A6)
+by Ann
+delete 4:6
+? reject
+# The formula of D4 names A5, which is not back yet as row 4 comes back: the engine logs it so, and has it name A5 again later.
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell Data!D4\t=A5*2
+! cell Data!D5\t=A6+A4
+! cell Data!D6\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+! - log   <rcc rId="0" sId="1"><nc r="D4">
+! + log   <rcc rId="0" sId="1"><nc r="D4"><f>#REF!*2</f></nc></rcc>
+
+== columns gone, the one before later
+by Ann
+delete B:B
+delete A:A
+? list
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+
+== formula, row gone, cleared since
+by Ann
+delete 5:5
+by Ben
+clear C2
+? reject who=Ann
+? reject
+
+== formula, row gone, another since
+by Ann
+delete 5:5
+by Ben
+set C2 =A1*4
+? reject who=Ann
+? reject
+
+== rows gone at both ends
+by Ann
+delete 6:6
+delete 4:4
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== rows gone at both ends and inside
+set D5 =SUM(A4:A6)
+by Ann
+delete 5:5
+delete 5:5
+delete 4:4
+? reject
+# As row 5 comes back neither edge of the area is there.
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell Data!D5\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+! - log   <rcc rId="0" sId="1"><nc r="D4">
+! + log   <rcc rId="0" sId="1"><nc r="D4"><f>SUM(#REF!)</f></nc></rcc>
+
+== a formula changed, its row gone, another put in
+set D5 =A1*2+A9
+by Ann
+set D5 7
+by Ben
+delete 5:5
+by Ann
+insert 2:2
+? reject who=Ben
+? reject
+
+== a formula changed, the row it names gone
+set D2 =A5*3
+by Ann
+set D2 7
+by Ben
+delete 5:5
+? reject who=Ann
+? reject
+# Excel forgets what the formula named that it put back while the row was gone.
+! cell Data!D2\t=A5*3
+
+== a formula changed in a row that goes with the one it names
+set D4 =A6*2
+by Ann
+set D4 =A7*3
+by Ben
+delete 6:6
+delete 4:4
+? reject who=Ben
+! cell Data!C3\t=SUM(A4:A6)
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+! cell Data!D4\t=A6*2
+
+== a row gone, a cell above changed, its row gone
+by Ann
+delete 5:5
+set A4 40
+set D4 =A3*2
+by Ben
+delete 4:4
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== a new sheet among other changes
+by Ann
+add-sheet Third
+sheet Data
+insert 9:9
+set A1 1000
+set A2 2000
+set B9 1
+sheet Third
+set A1 "first"
+set A2 "second"
+rename More Other
+? list

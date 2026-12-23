@@ -1,0 +1,95 @@
+{"excel":"16.0.20625","asked":"2026-12-23T14:17:55"}
+{"q":"One","a":"1"}
+{"q":"Two","a":"2"}
+{"q":"Letter & \"b\"","a":"\"ab\""}
+{"q":"One + Two","a":"3"}
+{"q":"Numbers","a":"{1, 2, 3}"}
+{"q":"Rows","a":"table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Rows{1}[b]","a":"4"}
+{"q":"Factorial(5)","a":"120"}
+{"q":"#\"With blank\"","a":"3"}
+{"q":"let One = 5 in One + Two","a":"7"}
+{"q":"[One = 5, b = One]","a":"[One = 5, b = 5]"}
+{"q":"(One) => One + 1","a":"function (One as any) as any"}
+{"q":"((One) => One + 1)(9)","a":"10"}
+{"q":"{One, Two}{1}","a":"2"}
+{"q":"each One","a":"function (_ as any) as any"}
+{"q":"@One","a":"1"}
+{"q":"@Factorial(4)","a":"24"}
+{"q":"@nothing","a":"error Expression.Error | null"}
+{"q":"Section1!One","a":"1"}
+{"q":"Section1!Two + 1","a":"3"}
+{"q":"Section1!#\"With blank\"","a":"3"}
+{"q":"#\"Section1\"!One","a":"1"}
+{"q":"Section1 ! One","a":"1"}
+{"q":"Section2!One","a":"failed: Die Auswertung hat zu einem Stapelüberlauf geführt und kann nicht fortgesetzt werden."}
+{"q":"Section1!Nothing","a":"failed: Die Auswertung hat zu einem Stapelüberlauf geführt und kann nicht fortgesetzt werden."}
+{"q":"section1!One","a":"failed: Die Auswertung hat zu einem Stapelüberlauf geführt und kann nicht fortgesetzt werden."}
+{"q":"let One = 5 in Section1!One","a":"1"}
+{"q":"UsesSection","a":"3"}
+{"q":"Section1","a":"error Expression.Error | null"}
+{"q":"Section1[One]","a":"error Expression.Error | null"}
+{"q":"Fails","a":"error Expression.Error | null"}
+{"q":"try Fails","a":"[HasError = true, Error = (error Expression.Error | null)]"}
+{"q":"try Fails otherwise 1","a":"1"}
+{"q":"Unknown","a":"error Expression.Error | null"}
+{"q":"try Unknown","a":"[HasError = true, Error = (error Expression.Error | null)]"}
+{"q":"(try Unknown)[Error][Detail]","a":"null"}
+{"q":"(try Unknown)[Error][Reason]","a":"\"Expression.Error\""}
+{"q":"UnknownPart","a":"[a = error Expression.Error | null, b = 1]"}
+{"q":"UnknownPart[b]","a":"1"}
+{"q":"if true then 1 else Unknown","a":"1"}
+{"q":"{1, Unknown}{0}","a":"1"}
+{"q":"{1, nothing}{0}","a":"1"}
+{"q":"nothing","a":"error Expression.Error | null"}
+{"q":"nothing + alsonothing","a":"error Expression.Error | null"}
+{"q":"let a = nothing in 1","a":"1"}
+{"q":"Itself","a":"error Expression.Error | null"}
+{"q":"try Itself","a":"[HasError = true, Error = (error Expression.Error | null)]"}
+{"q":"Round","a":"error Expression.Error | null"}
+{"q":"try Round otherwise 0","a":"0"}
+{"q":"FactorialPlain(3)","a":"6"}
+{"q":"let Itself = 1 in Itself","a":"1"}
+{"q":"Described","a":"7 meta [IsParameterQuery = true, Type = \"Number\"]"}
+{"q":"Described + 1","a":"8"}
+{"q":"Value.Metadata(Described)","a":"[IsParameterQuery = true, Type = \"Number\"]"}
+{"q":"Value.Metadata(Section1!Described)","a":"[IsParameterQuery = true, Type = \"Number\"]"}
+{"q":"Value.Metadata(#shared[Described])","a":"[IsParameterQuery = true, Type = \"Number\"]"}
+{"q":"Value.Metadata(One)","a":"[]"}
+{"q":"Value.Metadata(Factorial)","a":"[]"}
+{"q":"#shared[One]","a":"1"}
+{"q":"#shared[Section1]?","a":"null"}
+{"q":"#shared[Answers] is table","a":"true"}
+{"q":"Record.HasFields(#shared, {\"One\", \"Two\", \"Unknown\", \"Answers\", \"Question 1\", \"Text.Combine\"})","a":"true"}
+{"q":"Record.HasFields(#shared, \"#shared\")","a":"false"}
+{"q":"List.Count(Record.FieldNames(#shared)) - List.Count(Record.FieldNames(#sections[Section1]))","a":"860"}
+{"q":"Value.Type(#shared) = type record","a":"false"}
+{"q":"List.IsDistinct(Record.FieldNames(#shared))","a":"true"}
+{"q":"#sections[Section1][One]","a":"1"}
+{"q":"Record.FieldNames(#sections)","a":"<{text}> {\"Section1\"}"}
+{"q":"Value.Type(#sections)","a":"type [Section1 = any]"}
+{"q":"List.FirstN(Record.FieldNames(#sections[Section1]), 3)","a":"<{text}> {\"Answers\", \"One\", \"Two\"}"}
+{"q":"Record.HasFields(#sections[Section1], {\"One\", \"Unknown\", \"Answers\"})","a":"true"}
+{"q":"#sections[Section1][Unknown]","a":"error Expression.Error | null"}
+{"q":"#sections[Section1][Factorial](3)","a":"6"}
+{"q":"#sections[Section2]?","a":"null"}
+{"q":"#shared[Unknown]","a":"error Expression.Error | null"}
+{"q":"#shared[Fails]","a":"error Expression.Error | null"}
+{"q":"Record.Field(#shared, \"With blank\")","a":"3"}
+{"q":"Expression.Evaluate(\"One\")","a":"error Expression.Error | at 0:0:0:3"}
+{"q":"Expression.Evaluate(\"One\", #shared)","a":"1"}
+{"q":"Expression.Evaluate(\"One + Two\", [One = 10, Two = 20])","a":"30"}
+{"q":"Expression.Evaluate(\"Section1!One\")","a":"error Expression.Error | at 0:0:0:12"}
+{"q":"Expression.Evaluate(\"Section1!One\", #shared)","a":"error Expression.Error | at 0:0:0:12"}
+{"q":"Expression.Evaluate(\"Section1!One\", #sections)","a":"error Expression.Error | at 0:0:0:12"}
+{"q":"Expression.Evaluate(\"#sections\")","a":"[]"}
+{"q":"Record.FieldNames(Expression.Evaluate(\"#sections\", #shared))","a":"<{text}> {}"}
+{"q":"Expression.Evaluate(\"#shared[One]\", #shared)","a":"1"}
+{"q":"Expression.Evaluate(\"Unknown\", #shared)","a":"error Expression.Error | null"}
+{"q":"Expression.Evaluate(\"Factorial(3)\", #shared)","a":"6"}
+{"q":"Factorial = Factorial","a":"true"}
+{"q":"Factorial = Section1!Factorial","a":"false"}
+{"q":"#shared[Factorial] = Factorial","a":"true"}
+{"q":"Value.Type(One)","a":"type number"}
+{"q":"Value.Type(Factorial)","a":"type function (n as any) as any"}
+{"q":"Value.Type(Rows)","a":"type table [a = any, b = any]"}

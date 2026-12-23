@@ -1,0 +1,5263 @@
+# Formulas unlike those beside them (check 4): what counts as a neighbour, and when two are alike.
+# "down", "across" and "around" name what stands there: S, X and Y three formulas, t a text, 5 a number, a point nothing.
+
+== down SSSSX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down SSSXS
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:4,7 B6:7
+
+== down SSSXX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down SSSX.
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7
+
+== down SSS.X
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B6:7
+
+== down SSXSS
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:4,7 B5:7 B6:7
+
+== down SSXSX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:4,7 B5:4,7 B6:7
+
+== down SSXS.
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:7 B4:4,7 B5:7
+
+== down SSXXS
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down SSXXX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*3
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down SSXX.
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7
+
+== down SSX.S
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B6:7
+
+== down SSX.X
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B6:7
+
+== down SSX..
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+? B2:B6
+> B2:7 B3:7 B4:7
+
+== down SS.SX
+B2 =$Z2*2
+B3 =$Z3*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down SS.XS
+B2 =$Z2*2
+B3 =$Z3*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down SS.XX
+B2 =$Z2*2
+B3 =$Z3*2
+B5 =$Z5*3
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down SS.X.
+B2 =$Z2*2
+B3 =$Z3*2
+B5 =$Z5*3
+? B2:B6
+> B2:7 B3:7 B5:7
+
+== down SS..X
+B2 =$Z2*2
+B3 =$Z3*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B6:7
+
+== down SXSSS
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:4,7 B4:7 B5:7 B6:7
+
+== down SXSSX
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:4,7 B4:7 B5:7 B6:7
+
+== down SXSS.
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:4,7 B4:7 B5:7
+
+== down SXSXS
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:4,7 B4:4,7 B5:4,7 B6:7
+
+== down SXSXX
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:4,7 B4:4,7 B5:7 B6:7
+
+== down SXSX.
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*3
+? B2:B6
+> B2:7 B3:4,7 B4:4,7 B5:7
+
+== down SXS.S
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:4,7 B4:7 B6:7
+
+== down SXS.X
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:4,7 B4:7 B6:7
+
+== down SXS..
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+? B2:B6
+> B2:7 B3:4,7 B4:7
+
+== down SXXSS
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down SXXSX
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:4,7 B6:7
+
+== down SXXS.
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*3
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7
+
+== down SXXXS
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*3
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down SXX.S
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B6:7
+
+== down SX.SS
+B2 =$Z2*2
+B3 =$Z3*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down SX.SX
+B2 =$Z2*2
+B3 =$Z3*3
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down SX.S.
+B2 =$Z2*2
+B3 =$Z3*3
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:7 B5:7
+
+== down SX.XS
+B2 =$Z2*2
+B3 =$Z3*3
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down SX..S
+B2 =$Z2*2
+B3 =$Z3*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B6:7
+
+== down S.SSX
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B4:7 B5:7 B6:7
+
+== down S.SXS
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B5:4,7 B6:7
+
+== down S.SXX
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*3
+? B2:B6
+> B2:7 B4:7 B5:7 B6:7
+
+== down S.SX.
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*3
+? B2:B6
+> B2:7 B4:7 B5:7
+
+== down S.S.X
+B2 =$Z2*2
+B4 =$Z4*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B4:7 B6:7
+
+== down S.XSS
+B2 =$Z2*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B5:7 B6:7
+
+== down S.XSX
+B2 =$Z2*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B4:7 B5:4,7 B6:7
+
+== down S.XS.
+B2 =$Z2*2
+B4 =$Z4*3
+B5 =$Z5*2
+? B2:B6
+> B2:7 B4:7 B5:7
+
+== down S.XXS
+B2 =$Z2*2
+B4 =$Z4*3
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B5:7 B6:7
+
+== down S.X.S
+B2 =$Z2*2
+B4 =$Z4*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B6:7
+
+== down S..SX
+B2 =$Z2*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B5:7 B6:7
+
+== down S..XS
+B2 =$Z2*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B5:7 B6:7
+
+== down XSSSS
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down XSSSX
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down XSSS.
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7
+
+== down XSSXS
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:4,7 B6:7
+
+== down XSSXX
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down XSSX.
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7
+
+== down XSS.S
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B6:7
+
+== down XSS.X
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B6:7
+
+== down XSS..
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*2
+? B2:B6
+> B2:7 B3:7 B4:7
+
+== down XSXSS
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:4,7 B4:4,7 B5:7 B6:7
+
+== down XSXSX
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:4,7 B4:4,7 B5:4,7 B6:7
+
+== down XSXS.
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:4,7 B4:4,7 B5:7
+
+== down XSXXS
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:4,7 B4:7 B5:7 B6:7
+
+== down XSX.S
+B2 =$Z2*3
+B3 =$Z3*2
+B4 =$Z4*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:4,7 B4:7 B6:7
+
+== down XS.SS
+B2 =$Z2*3
+B3 =$Z3*2
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down XS.SX
+B2 =$Z2*3
+B3 =$Z3*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down XS.S.
+B2 =$Z2*3
+B3 =$Z3*2
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:7 B5:7
+
+== down XS.XS
+B2 =$Z2*3
+B3 =$Z3*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down XS..S
+B2 =$Z2*3
+B3 =$Z3*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B6:7
+
+== down XXSSS
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down XXSSX
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down XXSS.
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7
+
+== down XXSXS
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:4,7 B5:4,7 B6:7
+
+== down XXS.S
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B6:7
+
+== down XXXSS
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down XX.SS
+B2 =$Z2*3
+B3 =$Z3*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B3:7 B5:7 B6:7
+
+== down X.SSS
+B2 =$Z2*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B5:7 B6:7
+
+== down X.SSX
+B2 =$Z2*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B6
+> B2:7 B4:7 B5:7 B6:7
+
+== down X.SS.
+B2 =$Z2*3
+B4 =$Z4*2
+B5 =$Z5*2
+? B2:B6
+> B2:7 B4:7 B5:7
+
+== down X.SXS
+B2 =$Z2*3
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B5:4,7 B6:7
+
+== down X.S.S
+B2 =$Z2*3
+B4 =$Z4*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B6:7
+
+== down X.XSS
+B2 =$Z2*3
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B4:7 B5:7 B6:7
+
+== down X..SS
+B2 =$Z2*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B6
+> B2:7 B5:7 B6:7
+
+== down ..XSS5
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+B7 5
+? B2:B7
+> B4:7 B5:7 B6:7
+
+== down .5S.SX
+B3 5
+B4 =$Z4*2
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B4:7 B6:7 B7:7
+
+== down .SS.XS
+B3 =$Z3*2
+B4 =$Z4*2
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B3:7 B4:7 B6:7 B7:7
+
+== down .SSXSS
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B3:7 B4:7 B5:4,7 B6:7 B7:7
+
+== down .SSXXt
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*3
+B7 abc
+? B2:B7
+> B3:7 B4:7 B5:7 B6:7
+
+== down .SSYtX
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5+1
+B6 abc
+B7 =$Z7*3
+? B2:B7
+> B3:7 B4:7 B5:7 B7:7
+
+== down .SXS..
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+? B2:B7
+> B3:7 B4:4,7 B5:7
+
+== down .SXtSY
+B3 =$Z3*2
+B4 =$Z4*3
+B5 abc
+B6 =$Z6*2
+B7 =$Z7+1
+? B2:B7
+> B3:7 B4:7 B6:7 B7:7
+
+== down .X..SS
+B3 =$Z3*3
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B3:7 B6:7 B7:7
+
+== down .XYSSY
+B3 =$Z3*3
+B4 =$Z4+1
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7+1
+? B2:B7
+> B3:7 B4:7 B5:7 B6:7 B7:7
+
+== down .tSSSX
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B4:7 B5:7 B6:7 B7:7
+
+== down .tXSS5
+B3 abc
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+B7 5
+? B2:B7
+> B4:7 B5:7 B6:7
+
+== down .tYSXS
+B3 abc
+B4 =$Z4+1
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B4:7 B5:7 B6:4,7 B7:7
+
+== down 55SSSX
+B2 5
+B3 5
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B4:7 B5:7 B6:7 B7:7
+
+== down 5S5XSX
+B2 5
+B3 =$Z3*2
+B4 5
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B3:7 B5:7 B6:4,7 B7:7
+
+== down 5SSXS5
+B2 5
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+B7 5
+? B2:B7
+> B3:7 B4:7 B5:4,7 B6:7
+
+== down 5StSXX
+B2 5
+B3 =$Z3*2
+B4 abc
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*3
+? B2:B7
+> B3:7 B5:7 B6:7 B7:7
+
+== down 5StSXY
+B2 5
+B3 =$Z3*2
+B4 abc
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7+1
+? B2:B7
+> B3:7 B5:7 B6:7 B7:7
+
+== down 5YX.SS
+B2 5
+B3 =$Z3+1
+B4 =$Z4*3
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B3:7 B4:7 B6:7 B7:7
+
+== down 5tStXS
+B2 5
+B3 abc
+B4 =$Z4*2
+B5 abc
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B4:7 B6:7 B7:7
+
+== down S..XYS
+B2 =$Z2*2
+B5 =$Z5*3
+B6 =$Z6+1
+B7 =$Z7*2
+? B2:B7
+> B2:7 B5:7 B6:7 B7:7
+
+== down S.5SXY
+B2 =$Z2*2
+B4 5
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7+1
+? B2:B7
+> B2:7 B5:7 B6:7 B7:7
+
+== down S.5X5S
+B2 =$Z2*2
+B4 5
+B5 =$Z5*3
+B6 5
+B7 =$Z7*2
+? B2:B7
+> B2:7 B5:7 B7:7
+
+== down S.SSXS
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:4,7 B7:7
+
+== down S.SSXY
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7+1
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7 B7:7
+
+== down S.SXSt
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+B7 abc
+? B2:B7
+> B2:7 B4:7 B5:4,7 B6:7
+
+== down S.SXY5
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6+1
+B7 5
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7
+
+== down S.SYX5
+B2 =$Z2*2
+B4 =$Z4*2
+B5 =$Z5+1
+B6 =$Z6*3
+B7 5
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7
+
+== down S.tXSS
+B2 =$Z2*2
+B4 abc
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B5:7 B6:7 B7:7
+
+== down S5.S.X
+B2 =$Z2*2
+B3 5
+B5 =$Z5*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B5:7 B7:7
+
+== down S5.S5X
+B2 =$Z2*2
+B3 5
+B5 =$Z5*2
+B6 5
+B7 =$Z7*3
+? B2:B7
+> B2:7 B5:7 B7:7
+
+== down S5.SXS
+B2 =$Z2*2
+B3 5
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B5:7 B6:4,7 B7:7
+
+== down S5SYX.
+B2 =$Z2*2
+B3 5
+B4 =$Z4*2
+B5 =$Z5+1
+B6 =$Z6*3
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7
+
+== down S5YSXS
+B2 =$Z2*2
+B3 5
+B4 =$Z4+1
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:4,7 B7:7
+
+== down S5YtXS
+B2 =$Z2*2
+B3 5
+B4 =$Z4+1
+B5 abc
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B6:7 B7:7
+
+== down S5tStX
+B2 =$Z2*2
+B3 5
+B4 abc
+B5 =$Z5*2
+B6 abc
+B7 =$Z7*3
+? B2:B7
+> B2:7 B5:7 B7:7
+
+== down SS..SX
+B2 =$Z2*2
+B3 =$Z3*2
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B6:7 B7:7
+
+== down SS5StX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 5
+B5 =$Z5*2
+B6 abc
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B5:7 B7:7
+
+== down SS5Xt.
+B2 =$Z2*2
+B3 =$Z3*2
+B4 5
+B5 =$Z5*3
+B6 abc
+? B2:B7
+> B2:7 B3:7 B5:7
+
+== down SS5tX.
+B2 =$Z2*2
+B3 =$Z3*2
+B4 5
+B5 abc
+B6 =$Z6*3
+? B2:B7
+> B2:7 B3:7 B6:7
+
+== down SSSSXX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7 B6:7 B7:7
+
+== down SSSStX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*2
+B6 abc
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7 B7:7
+
+== down SSSX.S
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7 B7:7
+
+== down SSSX55
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 5
+B7 5
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7
+
+== down SSSXSY
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:7 B4:7 B5:4,7 B6:7 B7:7
+
+== down SSX.tS
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B6 abc
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B4:7 B7:7
+
+== down SSX5YX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 5
+B6 =$Z6+1
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B4:7 B6:7 B7:7
+
+== down SSX5tY
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 5
+B6 abc
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:7 B4:7 B7:7
+
+== down SSXSXt
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*3
+B7 abc
+? B2:B7
+> B2:7 B3:7 B4:4,7 B5:4,7 B6:7
+
+== down SSXXSY
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7 B6:7 B7:7
+
+== down SSXXSt
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*3
+B6 =$Z6*2
+B7 abc
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7 B6:7
+
+== down SSXtSt
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4*3
+B5 abc
+B6 =$Z6*2
+B7 abc
+? B2:B7
+> B2:7 B3:7 B4:7 B6:7
+
+== down SSY5XX
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4+1
+B5 5
+B6 =$Z6*3
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B4:7 B6:7 B7:7
+
+== down SSYS.X
+B2 =$Z2*2
+B3 =$Z3*2
+B4 =$Z4+1
+B5 =$Z5*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B4:4,7 B5:7 B7:7
+
+== down SSt5XS
+B2 =$Z2*2
+B3 =$Z3*2
+B4 abc
+B5 5
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B6:7 B7:7
+
+== down SStXSS
+B2 =$Z2*2
+B3 =$Z3*2
+B4 abc
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7 B7:7
+
+== down SX.SSX
+B2 =$Z2*2
+B3 =$Z3*3
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7 B7:7
+
+== down SX.YS5
+B2 =$Z2*2
+B3 =$Z3*3
+B5 =$Z5+1
+B6 =$Z6*2
+B7 5
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7
+
+== down SX5..S
+B2 =$Z2*2
+B3 =$Z3*3
+B4 5
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B7:7
+
+== down SX5SSY
+B2 =$Z2*2
+B3 =$Z3*3
+B4 5
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7 B7:7
+
+== down SXS..t
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B7 abc
+? B2:B7
+> B2:7 B3:4,7 B4:7
+
+== down SXS.XX
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B6 =$Z6*3
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:4,7 B4:7 B6:7 B7:7
+
+== down SXSS55
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 5
+B7 5
+? B2:B7
+> B2:7 B3:4,7 B4:7 B5:7
+
+== down SXSSX.
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+? B2:B7
+> B2:7 B3:4,7 B4:7 B5:7 B6:7
+
+== down SXSSXt
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+B7 abc
+? B2:B7
+> B2:7 B3:4,7 B4:7 B5:7 B6:7
+
+== down SXSStY
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 abc
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:4,7 B4:7 B5:7 B7:7
+
+== down SXSX.Y
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*3
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:4,7 B4:4,7 B5:7 B7:7
+
+== down SXSXS.
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B7
+> B2:7 B3:4,7 B4:4,7 B5:4,7 B6:7
+
+== down SXSt.S
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 abc
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:4,7 B4:7 B7:7
+
+== down SXSt5X
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 abc
+B6 5
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:4,7 B4:7 B7:7
+
+== down SXStSX
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*2
+B5 abc
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:4,7 B4:7 B6:7 B7:7
+
+== down SXX55S
+B2 =$Z2*2
+B3 =$Z3*3
+B4 =$Z4*3
+B5 5
+B6 5
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B4:7 B7:7
+
+== down SXt.SS
+B2 =$Z2*2
+B3 =$Z3*3
+B4 abc
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B6:7 B7:7
+
+== down SXtStX
+B2 =$Z2*2
+B3 =$Z3*3
+B4 abc
+B5 =$Z5*2
+B6 abc
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B5:7 B7:7
+
+== down SXtYSS
+B2 =$Z2*2
+B3 =$Z3*3
+B4 abc
+B5 =$Z5+1
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7 B7:7
+
+== down SY5XtS
+B2 =$Z2*2
+B3 =$Z3+1
+B4 5
+B5 =$Z5*3
+B6 abc
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B5:7 B7:7
+
+== down St.S.X
+B2 =$Z2*2
+B3 abc
+B5 =$Z5*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B5:7 B7:7
+
+== down StSXSX
+B2 =$Z2*2
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B4:7 B5:4,7 B6:4,7 B7:7
+
+== down StXS.5
+B2 =$Z2*2
+B3 abc
+B4 =$Z4*3
+B5 =$Z5*2
+B7 5
+? B2:B7
+> B2:7 B4:7 B5:7
+
+== down StYXtS
+B2 =$Z2*2
+B3 abc
+B4 =$Z4+1
+B5 =$Z5*3
+B6 abc
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B7:7
+
+== down X..SS.
+B2 =$Z2*3
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B7
+> B2:7 B5:7 B6:7
+
+== down X55SSS
+B2 =$Z2*3
+B3 5
+B4 5
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B5:7 B6:7 B7:7
+
+== down X5XS.S
+B2 =$Z2*3
+B3 5
+B4 =$Z4*3
+B5 =$Z5*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B7:7
+
+== down X5XSSS
+B2 =$Z2*3
+B3 5
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7 B7:7
+
+== down X5YSXS
+B2 =$Z2*3
+B3 5
+B4 =$Z4+1
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:4,7 B7:7
+
+== down XS.SSS
+B2 =$Z2*3
+B3 =$Z3*2
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7 B7:7
+
+== down XS.XYS
+B2 =$Z2*3
+B3 =$Z3*2
+B5 =$Z5*3
+B6 =$Z6+1
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7 B7:7
+
+== down XS.tSY
+B2 =$Z2*3
+B3 =$Z3*2
+B5 abc
+B6 =$Z6*2
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:7 B6:7 B7:7
+
+== down XS5SSX
+B2 =$Z2*3
+B3 =$Z3*2
+B4 5
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7 B7:7
+
+== down XS5tSY
+B2 =$Z2*3
+B3 =$Z3*2
+B4 5
+B5 abc
+B6 =$Z6*2
+B7 =$Z7+1
+? B2:B7
+> B2:7 B3:7 B6:7 B7:7
+
+== down XSt.5S
+B2 =$Z2*3
+B3 =$Z3*2
+B4 abc
+B6 5
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B7:7
+
+== down XStS55
+B2 =$Z2*3
+B3 =$Z3*2
+B4 abc
+B5 =$Z5*2
+B6 5
+B7 5
+? B2:B7
+> B2:7 B3:7 B5:7
+
+== down XStXS5
+B2 =$Z2*3
+B3 =$Z3*2
+B4 abc
+B5 =$Z5*3
+B6 =$Z6*2
+B7 5
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7
+
+== down XStt5S
+B2 =$Z2*3
+B3 =$Z3*2
+B4 abc
+B5 abc
+B6 5
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B7:7
+
+== down XXS.tS
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*2
+B6 abc
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B4:7 B7:7
+
+== down XXSStt
+B2 =$Z2*3
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 abc
+B7 abc
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7
+
+== down XtSS5.
+B2 =$Z2*3
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*2
+B6 5
+? B2:B7
+> B2:7 B4:7 B5:7
+
+== down XtSSSS
+B2 =$Z2*3
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7 B7:7
+
+== down XtSSSX
+B2 =$Z2*3
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*2
+B7 =$Z7*3
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7 B7:7
+
+== down XtSSXS
+B2 =$Z2*3
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*2
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:4,7 B7:7
+
+== down XtYYSS
+B2 =$Z2*3
+B3 abc
+B4 =$Z4+1
+B5 =$Z5+1
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7 B7:7
+
+== down XttStS
+B2 =$Z2*3
+B3 abc
+B4 abc
+B5 =$Z5*2
+B6 abc
+B7 =$Z7*2
+? B2:B7
+> B2:7 B5:7 B7:7
+
+== down Y5StXS
+B2 =$Z2+1
+B3 5
+B4 =$Z4*2
+B5 abc
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B6:7 B7:7
+
+== down YS.SX5
+B2 =$Z2+1
+B3 =$Z3*2
+B5 =$Z5*2
+B6 =$Z6*3
+B7 5
+? B2:B7
+> B2:7 B3:7 B5:7 B6:7
+
+== down YS55XS
+B2 =$Z2+1
+B3 =$Z3*2
+B4 5
+B5 5
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B6:7 B7:7
+
+== down YSX.S5
+B2 =$Z2+1
+B3 =$Z3*2
+B4 =$Z4*3
+B6 =$Z6*2
+B7 5
+? B2:B7
+> B2:7 B3:7 B4:7 B6:7
+
+== down YSXSSt
+B2 =$Z2+1
+B3 =$Z3*2
+B4 =$Z4*3
+B5 =$Z5*2
+B6 =$Z6*2
+B7 abc
+? B2:B7
+> B2:7 B3:7 B4:4,7 B5:7 B6:7
+
+== down YSYXSS
+B2 =$Z2+1
+B3 =$Z3*2
+B4 =$Z4+1
+B5 =$Z5*3
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:4,7 B4:7 B5:7 B6:7 B7:7
+
+== down YSYXYS
+B2 =$Z2+1
+B3 =$Z3*2
+B4 =$Z4+1
+B5 =$Z5*3
+B6 =$Z6+1
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:4,7 B4:7 B5:4,7 B6:7 B7:7
+
+== down YXSStS
+B2 =$Z2+1
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*2
+B6 abc
+B7 =$Z7*2
+? B2:B7
+> B2:7 B3:7 B4:7 B5:7 B7:7
+
+== down YtSXYS
+B2 =$Z2+1
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6+1
+B7 =$Z7*2
+? B2:B7
+> B2:7 B4:7 B5:7 B6:7 B7:7
+
+== down t.SX.S
+B2 abc
+B4 =$Z4*2
+B5 =$Z5*3
+B7 =$Z7*2
+? B2:B7
+> B4:7 B5:7 B7:7
+
+== down t.SXS.
+B2 abc
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+? B2:B7
+> B4:7 B5:4,7 B6:7
+
+== down t.SXSt
+B2 abc
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+B7 abc
+? B2:B7
+> B4:7 B5:4,7 B6:7
+
+== down t5SXSt
+B2 abc
+B3 5
+B4 =$Z4*2
+B5 =$Z5*3
+B6 =$Z6*2
+B7 abc
+? B2:B7
+> B4:7 B5:4,7 B6:7
+
+== down tSYtXS
+B2 abc
+B3 =$Z3*2
+B4 =$Z4+1
+B5 abc
+B6 =$Z6*3
+B7 =$Z7*2
+? B2:B7
+> B3:7 B4:7 B6:7 B7:7
+
+== down tXS5SS
+B2 abc
+B3 =$Z3*3
+B4 =$Z4*2
+B5 5
+B6 =$Z6*2
+B7 =$Z7*2
+? B2:B7
+> B3:7 B4:7 B6:7 B7:7
+
+== down tXSX.S
+B2 abc
+B3 =$Z3*3
+B4 =$Z4*2
+B5 =$Z5*3
+B7 =$Z7*2
+? B2:B7
+> B3:7 B4:4,7 B5:7 B7:7
+
+== down tXYSS.
+B2 abc
+B3 =$Z3*3
+B4 =$Z4+1
+B5 =$Z5*2
+B6 =$Z6*2
+? B2:B7
+> B3:7 B4:7 B5:7 B6:7
+
+== down ttSX.S
+B2 abc
+B3 abc
+B4 =$Z4*2
+B5 =$Z5*3
+B7 =$Z7*2
+? B2:B7
+> B4:7 B5:7 B7:7
+
+== across .SS.5X
+C2 =C$20*2
+D2 =D$20*2
+F2 5
+G2 =G$20*3
+? B2:G2
+> C2:7 D2:7 G2:7
+
+== across .SS5XS
+C2 =C$20*2
+D2 =D$20*2
+E2 5
+F2 =F$20*3
+G2 =G$20*2
+? B2:G2
+> C2:7 D2:7 F2:7 G2:7
+
+== across .SSXSS
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20*3
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> C2:7 D2:7 E2:4,7 F2:7 G2:7
+
+== across .SSXXS
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20*3
+F2 =F$20*3
+G2 =G$20*2
+? B2:G2
+> C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across .SSXY5
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20*3
+F2 =F$20+1
+G2 5
+? B2:G2
+> C2:7 D2:7 E2:7 F2:7
+
+== across .SYSSX
+C2 =C$20*2
+D2 =D$20+1
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> C2:7 D2:4,7 E2:7 F2:7 G2:7
+
+== across 5.X5SS
+B2 5
+D2 =D$20*3
+E2 5
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> D2:7 F2:7 G2:7
+
+== across 5S.SXS
+B2 5
+C2 =C$20*2
+E2 =E$20*2
+F2 =F$20*3
+G2 =G$20*2
+? B2:G2
+> C2:7 E2:7 F2:4,7 G2:7
+
+== across 5SS.X5
+B2 5
+C2 =C$20*2
+D2 =D$20*2
+F2 =F$20*3
+G2 5
+? B2:G2
+> C2:7 D2:7 F2:7
+
+== across 5SX.SX
+B2 5
+C2 =C$20*2
+D2 =D$20*3
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> C2:7 D2:7 F2:7 G2:7
+
+== across 5SXS5S
+B2 5
+C2 =C$20*2
+D2 =D$20*3
+E2 =E$20*2
+F2 5
+G2 =G$20*2
+? B2:G2
+> C2:7 D2:4,7 E2:7 G2:7
+
+== across 5SXSYS
+B2 5
+C2 =C$20*2
+D2 =D$20*3
+E2 =E$20*2
+F2 =F$20+1
+G2 =G$20*2
+? B2:G2
+> C2:7 D2:4,7 E2:7 F2:4,7 G2:7
+
+== across 5SXXSY
+B2 5
+C2 =C$20*2
+D2 =D$20*3
+E2 =E$20*3
+F2 =F$20*2
+G2 =G$20+1
+? B2:G2
+> C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across 5X5S.S
+B2 5
+C2 =C$20*3
+D2 5
+E2 =E$20*2
+G2 =G$20*2
+? B2:G2
+> C2:7 E2:7 G2:7
+
+== across 5XS5SS
+B2 5
+C2 =C$20*3
+D2 =D$20*2
+E2 5
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> C2:7 D2:7 F2:7 G2:7
+
+== across 5XSSSX
+B2 5
+C2 =C$20*3
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across 5YXSXS
+B2 5
+C2 =C$20+1
+D2 =D$20*3
+E2 =E$20*2
+F2 =F$20*3
+G2 =G$20*2
+? B2:G2
+> C2:7 D2:7 E2:4,7 F2:4,7 G2:7
+
+== across S.S5SX
+B2 =B$20*2
+D2 =D$20*2
+E2 5
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> B2:7 D2:7 F2:7 G2:7
+
+== across S55SSX
+B2 =B$20*2
+C2 5
+D2 5
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> B2:7 E2:7 F2:7 G2:7
+
+== across S5SSSX
+B2 =B$20*2
+C2 5
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> B2:7 D2:7 E2:7 F2:7 G2:7
+
+== across S5SXSS
+B2 =B$20*2
+C2 5
+D2 =D$20*2
+E2 =E$20*3
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:4,7 F2:7 G2:7
+
+== across S5SYXS
+B2 =B$20*2
+C2 5
+D2 =D$20*2
+E2 =E$20+1
+F2 =F$20*3
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:7 F2:7 G2:7
+
+== across S5XS5.
+B2 =B$20*2
+C2 5
+D2 =D$20*3
+E2 =E$20*2
+F2 5
+? B2:G2
+> B2:7 D2:7 E2:7
+
+== across S5XSXS
+B2 =B$20*2
+C2 5
+D2 =D$20*3
+E2 =E$20*2
+F2 =F$20*3
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:4,7 F2:4,7 G2:7
+
+== across S5XYSS
+B2 =B$20*2
+C2 5
+D2 =D$20*3
+E2 =E$20+1
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:7 F2:7 G2:7
+
+== across SS.SX.
+B2 =B$20*2
+C2 =C$20*2
+E2 =E$20*2
+F2 =F$20*3
+? B2:G2
+> B2:7 C2:7 E2:7 F2:7
+
+== across SS.X.S
+B2 =B$20*2
+C2 =C$20*2
+E2 =E$20*3
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 E2:7 G2:7
+
+== across SS5XS5
+B2 =B$20*2
+C2 =C$20*2
+D2 5
+E2 =E$20*3
+F2 =F$20*2
+G2 5
+? B2:G2
+> B2:7 C2:7 E2:7 F2:7
+
+== across SS5YXY
+B2 =B$20*2
+C2 =C$20*2
+D2 5
+E2 =E$20+1
+F2 =F$20*3
+G2 =G$20+1
+? B2:G2
+> B2:7 C2:7 E2:7 F2:4,7 G2:7
+
+== across SSS5XX
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*2
+E2 5
+F2 =F$20*3
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across SSSSYX
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20+1
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across SSSXS.
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20*3
+F2 =F$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 E2:4,7 F2:7
+
+== across SSSXYY
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20*3
+F2 =F$20+1
+G2 =G$20+1
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across SSSY5X
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20+1
+F2 5
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 G2:7
+
+== across SSX.SS
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*3
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across SSX5SS
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*3
+E2 5
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across SSXSSY
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20*3
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20+1
+? B2:G2
+> B2:7 C2:7 D2:4,7 E2:7 F2:7 G2:7
+
+== across SSY5X5
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20+1
+E2 5
+F2 =F$20*3
+G2 5
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7
+
+== across SSYYSX
+B2 =B$20*2
+C2 =C$20*2
+D2 =D$20+1
+E2 =E$20+1
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across SX..YS
+B2 =B$20*2
+C2 =C$20*3
+F2 =F$20+1
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 F2:7 G2:7
+
+== across SX.SS5
+B2 =B$20*2
+C2 =C$20*3
+E2 =E$20*2
+F2 =F$20*2
+G2 5
+? B2:G2
+> B2:7 C2:7 E2:7 F2:7
+
+== across SX.SSS
+B2 =B$20*2
+C2 =C$20*3
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 E2:7 F2:7 G2:7
+
+== across SXS.SS
+B2 =B$20*2
+C2 =C$20*3
+D2 =D$20*2
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:4,7 D2:7 F2:7 G2:7
+
+== across SXSSX5
+B2 =B$20*2
+C2 =C$20*3
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*3
+G2 5
+? B2:G2
+> B2:7 C2:4,7 D2:7 E2:7 F2:7
+
+== across SXSX.5
+B2 =B$20*2
+C2 =C$20*3
+D2 =D$20*2
+E2 =E$20*3
+G2 5
+? B2:G2
+> B2:7 C2:4,7 D2:4,7 E2:7
+
+== across SXSX.X
+B2 =B$20*2
+C2 =C$20*3
+D2 =D$20*2
+E2 =E$20*3
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:4,7 D2:4,7 E2:7 G2:7
+
+== across SY5SX.
+B2 =B$20*2
+C2 =C$20+1
+D2 5
+E2 =E$20*2
+F2 =F$20*3
+? B2:G2
+> B2:7 C2:7 E2:7 F2:7
+
+== across SYSXSS
+B2 =B$20*2
+C2 =C$20+1
+D2 =D$20*2
+E2 =E$20*3
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:4,7 D2:7 E2:4,7 F2:7 G2:7
+
+== across SYSYX.
+B2 =B$20*2
+C2 =C$20+1
+D2 =D$20*2
+E2 =E$20+1
+F2 =F$20*3
+? B2:G2
+> B2:7 C2:4,7 D2:4,7 E2:7 F2:7
+
+== across SYX5YS
+B2 =B$20*2
+C2 =C$20+1
+D2 =D$20*3
+E2 5
+F2 =F$20+1
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across SYXYS5
+B2 =B$20*2
+C2 =C$20+1
+D2 =D$20*3
+E2 =E$20+1
+F2 =F$20*2
+G2 5
+? B2:G2
+> B2:7 C2:7 D2:4,7 E2:7 F2:7
+
+== across SYYSXX
+B2 =B$20*2
+C2 =C$20+1
+D2 =D$20+1
+E2 =E$20*2
+F2 =F$20*3
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across X.S.SY
+B2 =B$20*3
+D2 =D$20*2
+F2 =F$20*2
+G2 =G$20+1
+? B2:G2
+> B2:7 D2:7 F2:7 G2:7
+
+== across X.SYSS
+B2 =B$20*3
+D2 =D$20*2
+E2 =E$20+1
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:4,7 F2:7 G2:7
+
+== across X.XSS.
+B2 =B$20*3
+D2 =D$20*3
+E2 =E$20*2
+F2 =F$20*2
+? B2:G2
+> B2:7 D2:7 E2:7 F2:7
+
+== across X5SS5S
+B2 =B$20*3
+C2 5
+D2 =D$20*2
+E2 =E$20*2
+F2 5
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:7 G2:7
+
+== across X5SSX.
+B2 =B$20*3
+C2 5
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*3
+? B2:G2
+> B2:7 D2:7 E2:7 F2:7
+
+== across X5X5SS
+B2 =B$20*3
+C2 5
+D2 =D$20*3
+E2 5
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 F2:7 G2:7
+
+== across XS.SS.
+B2 =B$20*3
+C2 =C$20*2
+E2 =E$20*2
+F2 =F$20*2
+? B2:G2
+> B2:7 C2:7 E2:7 F2:7
+
+== across XS5S.S
+B2 =B$20*3
+C2 =C$20*2
+D2 5
+E2 =E$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 E2:7 G2:7
+
+== across XS5SYS
+B2 =B$20*3
+C2 =C$20*2
+D2 5
+E2 =E$20*2
+F2 =F$20+1
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 E2:7 F2:4,7 G2:7
+
+== across XSS.X5
+B2 =B$20*3
+C2 =C$20*2
+D2 =D$20*2
+F2 =F$20*3
+G2 5
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7
+
+== across XSS.XX
+B2 =B$20*3
+C2 =C$20*2
+D2 =D$20*2
+F2 =F$20*3
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across XSSSSX
+B2 =B$20*3
+C2 =C$20*2
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across XXSSSS
+B2 =B$20*3
+C2 =C$20*3
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across XXX.SS
+B2 =B$20*3
+C2 =C$20*3
+D2 =D$20*3
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across XYS.SS
+B2 =B$20*3
+C2 =C$20+1
+D2 =D$20*2
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across XYSS.5
+B2 =B$20*3
+C2 =C$20+1
+D2 =D$20*2
+E2 =E$20*2
+G2 5
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7
+
+== across XYSSXX
+B2 =B$20*3
+C2 =C$20+1
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*3
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== across Y.SYXS
+B2 =B$20+1
+D2 =D$20*2
+E2 =E$20+1
+F2 =F$20*3
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:7 F2:7 G2:7
+
+== across Y.XS5S
+B2 =B$20+1
+D2 =D$20*3
+E2 =E$20*2
+F2 5
+G2 =G$20*2
+? B2:G2
+> B2:7 D2:7 E2:7 G2:7
+
+== across YS5X5S
+B2 =B$20+1
+C2 =C$20*2
+D2 5
+E2 =E$20*3
+F2 5
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 E2:7 G2:7
+
+== across YSS..X
+B2 =B$20+1
+C2 =C$20*2
+D2 =D$20*2
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 G2:7
+
+== across YSS5SX
+B2 =B$20+1
+C2 =C$20*2
+D2 =D$20*2
+E2 5
+F2 =F$20*2
+G2 =G$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7 G2:7
+
+== across YSS5X.
+B2 =B$20+1
+C2 =C$20*2
+D2 =D$20*2
+E2 5
+F2 =F$20*3
+? B2:G2
+> B2:7 C2:7 D2:7 F2:7
+
+== across YSXSYS
+B2 =B$20+1
+C2 =C$20*2
+D2 =D$20*3
+E2 =E$20*2
+F2 =F$20+1
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:4,7 E2:7 F2:4,7 G2:7
+
+== across YXSSS5
+B2 =B$20+1
+C2 =C$20*3
+D2 =D$20*2
+E2 =E$20*2
+F2 =F$20*2
+G2 5
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7
+
+== across YXSX5S
+B2 =B$20+1
+C2 =C$20*3
+D2 =D$20*2
+E2 =E$20*3
+F2 5
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:4,7 E2:7 G2:7
+
+== across YXYSS5
+B2 =B$20+1
+C2 =C$20*3
+D2 =D$20+1
+E2 =E$20*2
+F2 =F$20*2
+G2 5
+? B2:G2
+> B2:7 C2:4,7 D2:7 E2:7 F2:7
+
+== across YYXSSS
+B2 =B$20+1
+C2 =C$20+1
+D2 =D$20*3
+E2 =E$20*2
+F2 =F$20*2
+G2 =G$20*2
+? B2:G2
+> B2:7 C2:7 D2:7 E2:7 F2:7 G2:7
+
+== around SSSS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SSSX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around SSSY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around SSS.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SSXS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SSXX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around SSXY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around SSX.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+? C3
+> C3:4,7
+
+== around SSYS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SSYX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around SSYY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around SSY.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+? C3
+> C3:4,7
+
+== around SS.S
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SS.X
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around SS.Y
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around SS..
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SXSS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SXSX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SXSY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around SXS.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around SXXS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around SXXX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SXXY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around SXX.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around SXYS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around SXYX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SXYY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around SXY.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around SX.S
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around SX.X
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SX.Y
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around SX..
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1*3
+? C3
+> C3:7
+
+== around SYSS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around SYSX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SYSY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around SYS.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around SYXS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around SYXX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SYXY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around SYX.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around SYYS
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around SYYX
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SYYY
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around SYY.
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around SY.S
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around SY.X
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around SY.Y
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around SY..
+B3 =$Z$1*2
+C3 =$Z$1*3
+D3 =$Z$1+1
+? C3
+> C3:7
+
+== around S.SS
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around S.SX
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around S.SY
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around S.S.
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around S.XS
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around S.XX
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around S.XY
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around S.X.
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around S.YS
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around S.YX
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around S.YY
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around S.Y.
+B3 =$Z$1*2
+C3 =$Z$1*3
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around S..S
+B3 =$Z$1*2
+C3 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around S..X
+B3 =$Z$1*2
+C3 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around S..Y
+B3 =$Z$1*2
+C3 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XSSS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around XSSX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XSSY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XSS.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around XSXS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XSXX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XSXY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XSX.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around XSYS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XSYX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XSYY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around XSY.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around XS.S
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XS.X
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XS.Y
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XS..
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*2
+? C3
+> C3:7
+
+== around XXSS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around XXSX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XXSY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XXS.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around XXXS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XXXX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XXXY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XXX.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around XXYS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XXYX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XXYY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around XXY.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around XX.S
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XX.X
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XX.Y
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XX..
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1*3
+? C3
+> C3:7
+
+== around XYSS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around XYSX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XYSY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XYS.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around XYXS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XYXX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XYXY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XYX.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around XYYS
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XYYX
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XYYY
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around XYY.
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around XY.S
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around XY.X
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around XY.Y
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around XY..
+B3 =$Z$1*3
+C3 =$Z$1*3
+D3 =$Z$1+1
+? C3
+> C3:7
+
+== around X.SS
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around X.SX
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around X.SY
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around X.S.
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around X.XS
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around X.XX
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around X.XY
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around X.X.
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around X.YS
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around X.YX
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around X.YY
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around X.Y.
+B3 =$Z$1*3
+C3 =$Z$1*3
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around X..S
+B3 =$Z$1*3
+C3 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around X..X
+B3 =$Z$1*3
+C3 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around X..Y
+B3 =$Z$1*3
+C3 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around YSSS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around YSSX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YSSY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around YSS.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around YSXS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around YSXX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YSXY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around YSX.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around YSYS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around YSYX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YSYY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around YSY.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around YS.S
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around YS.X
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YS.Y
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around YS..
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*2
+? C3
+> C3:7
+
+== around YXSS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around YXSX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YXSY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around YXS.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around YXXS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around YXXX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YXXY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around YXX.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around YXYS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around YXYX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YXYY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around YXY.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around YX.S
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around YX.X
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around YX.Y
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around YX..
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1*3
+? C3
+> C3:7
+
+== around YYSS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around YYSX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around YYSY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around YYS.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+? C3
+> C3:4,7
+
+== around YYXS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around YYXX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around YYXY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around YYX.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+? C3
+> C3:4,7
+
+== around YYYS
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around YYYX
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around YYYY
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around YYY.
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+? C3
+> C3:4,7
+
+== around YY.S
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around YY.X
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:4,7
+
+== around YY.Y
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around YY..
+B3 =$Z$1+1
+C3 =$Z$1*3
+D3 =$Z$1+1
+? C3
+> C3:4,7
+
+== around Y.SS
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around Y.SX
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around Y.SY
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around Y.S.
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around Y.XS
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around Y.XX
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around Y.XY
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around Y.X.
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around Y.YS
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around Y.YX
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around Y.YY
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around Y.Y.
+B3 =$Z$1+1
+C3 =$Z$1*3
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around Y..S
+B3 =$Z$1+1
+C3 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around Y..X
+B3 =$Z$1+1
+C3 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around Y..Y
+B3 =$Z$1+1
+C3 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .SSS
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around .SSX
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .SSY
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .SS.
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around .SXS
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .SXX
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .SXY
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .SX.
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around .SYS
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .SYX
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .SYY
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around .SY.
+C3 =$Z$1*3
+D3 =$Z$1*2
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around .S.S
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .S.X
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .S.Y
+C3 =$Z$1*3
+D3 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .XSS
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around .XSX
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .XSY
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .XS.
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around .XXS
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .XXX
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .XXY
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .XX.
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around .XYS
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .XYX
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .XYY
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around .XY.
+C3 =$Z$1*3
+D3 =$Z$1*3
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around .X.S
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .X.X
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .X.Y
+C3 =$Z$1*3
+D3 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .YSS
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around .YSX
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .YSY
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .YS.
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*2
+? C3
+> C3:7
+
+== around .YXS
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .YXX
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .YXY
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around .YX.
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1*3
+? C3
+> C3:7
+
+== around .YYS
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .YYX
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .YYY
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== around .YY.
+C3 =$Z$1*3
+D3 =$Z$1+1
+C2 =$Z$1+1
+? C3
+> C3:7
+
+== around .Y.S
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around .Y.X
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around .Y.Y
+C3 =$Z$1*3
+D3 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around ..SS
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*2
+? C3
+> C3:4,7
+
+== around ..SX
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around ..SY
+C3 =$Z$1*3
+C2 =$Z$1*2
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around ..XS
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around ..XX
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around ..XY
+C3 =$Z$1*3
+C2 =$Z$1*3
+C4 =$Z$1+1
+? C3
+> C3:7
+
+== around ..YS
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*2
+? C3
+> C3:7
+
+== around ..YX
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1*3
+? C3
+> C3:7
+
+== around ..YY
+C3 =$Z$1*3
+C2 =$Z$1+1
+C4 =$Z$1+1
+? C3
+> C3:4,7
+
+== three: plain
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 =H5*3
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: blanks
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 =H5 * 2
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: neighbours with other blanks
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 =H5*3
+C6 = H6*2
+? C4:C6
+>
+
+== three: parentheses
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 =(H5*2)
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: another number
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 =H5*2.5
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: absolute
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 =$H$5*2
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: absolute neighbours
+H1:H40 5
+G1:G40 6
+C4 =$H$1*2
+C5 =H5*2
+C6 =$H$1*2
+? C4:C6
+> C5:4
+
+== three: all alike absolute
+H1:H40 5
+G1:G40 6
+C4 =$H$1*2
+C5 =$H$1*2
+C6 =$H$1*2
+? C4:C6
+>
+
+== three: absolute to its own row
+H1:H40 5
+G1:G40 6
+C4 =$H$4*2
+C5 =$H$5*2
+C6 =$H$6*2
+? C4:C6
+>
+
+== three: own row absolute, middle relative
+H1:H40 5
+G1:G40 6
+C4 =$H$4*2
+C5 =H5*2
+C6 =$H$4*2
+? C4:C6
+> C5:4
+
+== three: constants alike
+H1:H40 5
+G1:G40 6
+C4 =5
+C5 =6
+C6 =5
+? C4:C6
+> C5:4
+
+== three: constants unlike
+H1:H40 5
+G1:G40 6
+C4 =5
+C5 =6
+C6 =7
+? C4:C6
+>
+
+== three: constants, middle a reference
+H1:H40 5
+G1:G40 6
+C4 =5
+C5 =H5
+C6 =5
+? C4:C6
+> C5:4
+
+== three: without references
+H1:H40 5
+G1:G40 6
+C4 =TODAY()
+C5 =NOW()
+C6 =TODAY()
+? C4:C6
+> C5:4
+
+== three: without references 2
+H1:H40 5
+G1:G40 6
+C4 =PI()
+C5 =PI()*2
+C6 =PI()
+? C4:C6
+> C5:4
+
+== three: text
+H1:H40 5
+G1:G40 6
+C4 ="a"
+C5 ="b"
+C6 ="a"
+? C4:C6
+> C5:4
+
+== three: a number between
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 5
+C6 =H6*2
+? C4:C6
+>
+
+== three: a text between
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C5 "x"
+C6 =H6*2
+? C4:C6
+>
+
+== three: nothing between
+H1:H40 5
+G1:G40 6
+C4 =H4*2
+C6 =H6*2
+? C4:C6
+>
+
+== three: numbers around
+H1:H40 5
+G1:G40 6
+C4 5
+C5 =H5*2
+C6 5
+? C4:C6
+>
+
+== three: another function
+H1:H40 5
+G1:G40 6
+C4 =SUM(G4:H4)
+C5 =MAX(G5:H5)
+C6 =SUM(G6:H6)
+? C4:C6
+> C5:4
+
+== three: another range
+H1:H40 5
+G1:G40 6
+C4 =SUM(G4:H4)
+C5 =SUM(G5:G5)
+C6 =SUM(G6:H6)
+? C4:C6
+> C5:4
+
+== three: another cell
+H1:H40 5
+G1:G40 6
+C4 =G4
+C5 =H5
+C6 =G6
+? C4:C6
+> C5:4
+
+== three: another row
+H1:H40 5
+G1:G40 6
+C4 =G4
+C5 =G4
+C6 =G6
+? C4:C6
+> C5:4
+
+== three: another sheet
+H1:H40 5
+G1:G40 6
+C4 =Other!A1
+C5 =Other!A2
+C6 =Other!A1
+? C4:C6
+> C5:4
+
+== three: own sheet named
+H1:H40 5
+G1:G40 6
+C4 =H4
+C5 =$here!H5
+C6 =H6
+? C4:C6
+> C5:4
+
+== three: case of a name
+H1:H40 5
+G1:G40 6
+ec_x name =$here!$H$1
+C4 =ec_x+1
+C5 =EC_X+1
+C6 =ec_x+1
+? C4:C6
+>
+
+== three: a name and what it stands for
+H1:H40 5
+G1:G40 6
+ec_y name =$here!$H$1
+C4 =ec_y+1
+C5 =$H$1+1
+C6 =ec_y+1
+? C4:C6
+> C5:4
+
+== three: errors
+H1:H40 5
+G1:G40 6
+C4 =1/0
+C5 =H5*2
+C6 =1/0
+? C4:C6
+> C4:1 C5:4 C6:1
+
+== three: unlocked
+H1:H40 5
+G1:G40 6
+C5 locked 0
+C4 =H4*2
+C5 =H5*3
+C6 =H6*2
+? C4:C6
+> C5:4,6
+
+== three: hidden above
+H1:H40 5
+G1:G40 6
+4:4 hide
+C4 =H4*2
+C5 =H5*3
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: hidden itself
+H1:H40 5
+G1:G40 6
+5:5 hide
+C4 =H4*2
+C5 =H5*3
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: hidden below
+H1:H40 5
+G1:G40 6
+6:6 hide
+C4 =H4*2
+C5 =H5*3
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: hidden column
+H1:H40 5
+G1:G40 6
+C:C hide
+C4 =H4*2
+C5 =H5*3
+C6 =H6*2
+? C4:C6
+> C5:4
+
+== three: at the top
+H1:H40 5
+G1:G40 6
+C1 =H1*2
+C2 =H2*3
+C3 =H3*2
+? C1:C3
+> C2:4
+
+== two at the top of the sheet
+H1:H9 5
+C1 =H1*2
+C2 =H2*3
+C3 =H3*3
+E1 =H1*3
+E2 =H2*2
+E3 =H3*2
+? C1:E3
+>
+
+== three at the first column
+H1:H9 5
+A3 =H3*2
+A4 =H4*3
+A5 =H5*2
+? A3:A5
+> A4:4
+
+== older and newer
+H1:H9 5
+C3 old =H3*2
+C4 old =H4*3
+C5 old =H5*2
+E3 old =H3*2
+E4 =H4*3
+E5 =H5*2
+? C3:E5
+> C4:4 E4:4
+
+== arrays between
+H1:H9 5
+C3 =H3*2
+C4 array =H4*2
+C5 =H5*2
+E3 array =H3*2
+E4 =H4*3
+E5 array =H5*2
+G3 =H3*2
+G4 array =H4*3
+G5 =H5*2
+? C3:G5
+> E4:4 G4:4
+
+== an array of a range between
+H1:H9 5
+C3 =H3*2
+C4:C5 array =H4:H5*3
+C6 =H6*2
+E3:E4 array =H3:H4*2
+E5 =H5*3
+E6:E7 array =H6:H7*2
+? C3:E7
+>
+
+== spills around
+H1:H9 5
+C3 =H3:H4*2
+C5 =H5*3
+C6 =H6:H7*2
+E3 =H3:H5*2
+E6 =H6*2
+E7 =H7*3
+E8 =H8*2
+? C3:E8
+> E7:4
+
+== merged
+H1:H9 5
+C3 =H3*2
+C4 =H4*3
+C5 =H5*2
+C4:D4 merge
+E3 =H3*2
+E4 =H4*3
+E6 =H6*2
+E4:E5 merge
+? C3:E6
+>
+
+== in a row
+H1:P1 5
+H3 =H1*2
+I3 =I1*3
+J3 =J1*2
+L3 =L1*2
+M3 =M1*3
+N3 =N1*3
+O3 =O1*2
+? H3:O3
+> I3:4
+
+== conditional result alike
+H1:H9 5
+C3 =IF(H3>1,1,2)
+C4 =IF(H4>2,1,2)
+C5 =IF(H5>1,1,2)
+? C3:C5
+> C4:4
+
+== merged cells beside
+H1:H40 5
+C3 =H3*2
+C3:D3 merge
+C4 =H4*3
+C5 =H5*2
+C8 =H8*2
+C9 =H9*3
+C9:D9 merge
+C10 =H10*2
+C10:D10 merge
+C8:D8 merge
+C13 =H13*2
+C14 =H14*3
+C14:D14 merge
+C15 =H15*2
+C18 =H18*2
+C19 =H19*3
+C20 =H20*2
+C20:C21 merge
+C24 =H24*2
+C24:C25 merge
+C26 =H26*3
+C27 =H27*2
+C31:C32 merge
+C30 =H30*2
+C31 =H31*3
+C33 =H33*2
+? C1:D34
+> C4:4 C19:4
+
+== merged cells in a row
+C1:N1 5
+C3 =C1*2
+D3 =D1*3
+E3 =E1*2
+D3:D4 merge
+G3 =G1*2
+H3 =H1*3
+H3:I3 merge
+J3 =J1*2
+L3 =L1*2
+L3:L4 merge
+M3 =M1*3
+N3 =N1*2
+? C3:N4
+> M3:4
+
+== unlike above and like beside
+H1:H9 5
+C3 =$H$1*2
+C4 =$H$1*3
+C5 =$H$1*2
+B4 =$H$1*3
+D4 =$H$1*3
+F3 =$H$1*2
+F4 =$H$1*3
+F5 =$H$1*2
+E4 =$H$1*3
+? B3:F5
+> C4:4 F4:4
+
+== in upper and lower case
+C3 ="a"
+C4 ="A"
+C5 ="a"
+D3 =TRUE
+D4 =FALSE
+D5 =TRUE
+E3 =Other!A1
+E4 =OTHER!A1
+E5 =other!A1
+F3 =sum(1,2)
+F4 =SUM(1,2)
+F5 =Sum(1,2)
+G3 =1
+G4 =1.0
+G5 =1
+H3 =1E3
+H4 =1000
+H5 =1E3
+? C3:H5
+> C4:4 D4:4
+
+== three beside each other: other sheets and names
+H1:H40 5
+ec_o name =$here!$H$1
+J3 =Other!A1
+J4 =Other!A2
+J5 =Other!A3
+L3 =Other!A1
+L4 =Other!A1*2
+L5 =Other!A2
+N3 =Other!A1
+N4 =Other!A2*2
+N5 =Other!A1
+P3 =Other!$A$1
+P4 =Other!$A$2
+P5 =Other!$A$1
+R3 =Other!A1*2
+R4 =Other!A2*3
+R5 =Other!A3*2
+T3 =Other!A1
+T4 =Other!A2*2
+T5 =Other!A3
+V3 =H3+Other!$A$1
+V4 =H4*Other!$A$1
+V5 =H5+Other!$A$1
+X3 =H3+Other!A1
+X4 =H4+Other!A2
+X5 =H5+Other!A1
+Z3 =SUM(Other!A1:A2)
+Z4 =SUM(Other!A2:A3)
+Z5 =SUM(Other!A1:A2)
+AB3 =SUM(Other!A1:A2)
+AB4 =SUM(Other!A2:A3)*2
+AB5 =SUM(Other!A3:A4)
+AD3 =$here!H3
+AD4 =$here!H4*2
+AD5 =$here!H5
+AF3 =$here!H3
+AF4 =$here!H4
+AF5 =$here!H3
+AH3 =Other!A:A
+AH4 =Other!B:B
+AH5 =Other!A:A
+AJ3 =SUM(Other:$here!H3)
+AJ4 =SUM(Other:$here!H4)
+AJ5 =SUM(Other:$here!H3)
+AL3 =#REF!+H3
+AL4 =H4
+AL5 =#REF!+H5
+AN3 =ec_o
+AN4 =ec_o*2
+AN5 =ec_o
+AP3 =EC_O+1
+AP4 =ec_o+1
+AP5 =Ec_o+1
+AR3 =H3+ec_o
+AR4 =H4+EC_O
+AR5 =H5+ec_o
+AT3 =H3
+AT4 =Other!A1
+AT5 =H5
+AV3 =H3&"a"
+AV4 =H4&"A"
+AV5 =H5&"a"
+AX3 =Other!A1
+AX4 =H4
+AX5 =Other!A1
+AZ3 =Other!A1
+AZ4 =H4
+AZ5 =Other!A3
+BB3 =$here!H3
+BB4 =H4
+BB5 =$here!H5
+BD3 =H3
+BD4 =$here!H4
+BD5 =H5
+? A3:BF5
+> Z3:5 AB3:5 AH3:1,7 AJ3:1 AL3:1 N4:4 P4:4 V4:4 X4:4 Z4:4,5 AB4:5 AF4:4 AH4:1,4,7 AJ4:1,4 AL4:4 AN4:4 AT4:4 AV4:4 AX4:4 BD4:4 Z5:5 AB5:5 AH5:1,7 AJ5:1 AL5:1
+
+== three beside each other in a row: other sheets
+A1:Z1 5
+A2:Z2 6
+A5 =Other!A1
+B5 =Other!B1
+C5 =Other!A1
+A7 =Other!A1
+B7 =Other!B1*2
+C7 =Other!C1
+A9 =Other!$A1
+B9 =Other!$A1*2
+C9 =Other!$A1
+A11 =A1+Other!$A$1
+B11 =B1*Other!$A$1
+C11 =C1+Other!$A$1
+A13 =A1
+B13 =B1*2
+C13 =C1
+? A5:D15
+> B5:4,7 B7:7 C7:7 B9:4 B11:4 B13:4
+
+== names that stand for formulas
+A2:A9 5
+ec_sum name =SUM($here!$A$2:$A$8)
+ec_na name =NA()
+ec_na2 name =IF(1,NA())
+ec_div name =1/0
+ec_text name ="1.1.31"
+ec_whole name =SUM($here!$A$2:$A$9)
+C1 =ec_sum
+C3 =ec_na
+C5 =ec_na+1
+C7 =ec_na2
+C9 =ec_div
+C11 =ec_text
+C13 =ec_whole
+C15 =IF(1,ec_na)
+C17 =NA()+ec_na
+E1 =ec_sum+SUM(A2:A8)
+? C1:E17
+> E1:5 C3:1 C5:1 C7:1 C9:1 C15:1
+
+== three beside each other: what is unlike
+H1:H40 5
+J3 =Other!A1
+J4 =Other!$A$1
+J5 =Other!A1
+L3 =Other!A1
+L4 =Other!$A1
+L5 =Other!A1
+N3 =Other!A1
+N4 =T1
+N5 =Other!A1
+P3 =H3*Other!A1
+P4 =H4*Other!A1
+P5 =H5*Other!A2
+R3 =H3*Other!A1
+R4 =H4*Other!A2
+R5 =H5*Other!A1
+T3 =SUM(H3:H5)
+T4 =sum(H4:H6)
+T5 =SUM(H5:H7)
+V3 =H3+H3
+V4 =H4 + H4
+V5 =H5+H5
+X3 =H3
+X4 =+H4
+X5 =H5
+Z3 =H3
+Z4 =(H4)
+Z5 =H5
+AB3 =H3
+AB4 =H4*1
+AB5 =H5
+AD3 =ROW()
+AD4 =ROW()
+AD5 =ROW()+1
+AF3 =1+1
+AF4 =2
+AF5 =1+1
+AH3 ="a"
+AH4 ="b"
+AH5 ="a"
+AJ3 =TRUE
+AJ4 =FALSE
+AJ5 =TRUE
+AL3 ={1}
+AL4 ={2}
+AL5 ={1}
+AN3 =H3#
+AN4 =H4#
+AN5 =H5#
+AP3 =@H3
+AP4 =H4
+AP5 =@H5
+? J3:AR5
+> T3:5 AN3:1 J4:4 L4:4 N4:4,7 R4:4 T4:5 V4:4 X4:4 Z4:4 AB4:4 AF4:4 AH4:4 AJ4:4 AN4:1 AP4:4 T5:5 AN5:1
+
+== three beside each other: constants of several values
+H1:H9 5
+J3 =SUM({1,2})
+J4 =SUM({3;4;5})
+J5 =SUM({1,2})
+L3 ={1}
+L4 ={2}*1
+L5 ={1}
+N3 =SUM({1,2})
+N4 =SUM({"a","b"})
+N5 =SUM({1,2})
+P3 =SUM(1,2)
+P4 =SUM(1,3)
+P5 =SUM(1,2)
+R3 =COUNT({1,2},H3)
+R4 =COUNT({5},H4)
+R5 =COUNT({1,2},H5)
+T3 =COUNT({1,2},H3)
+T4 =COUNT({1,2},H4,1)
+T5 =COUNT({1,2},H5)
+? J3:T5
+> P4:4
+
+== three beside each other: an array of constants on both sides
+H1:H9 5
+J3 =SUM({1,2})
+J4 =H4
+J5 =SUM({1,2})
+L3 =H3
+L4 =SUM({1,2})
+L5 =H5
+N3 =SUM({1,2})
+N4 =1+1
+N5 =SUM({1,2})
+P3 =COUNT({1},H3)
+P4 =COUNT(H4)
+P5 =COUNT({1},H5)
+? J3:P5
+> L4:4
+
+== three beside each other: arrays of constants, more
+H1:H9 5
+J3 =H3
+J4 =SUM({1,2},H4)
+J5 =H5
+L3 =H3
+L4 =H4*{1}
+L5 =H5
+N3 =SUM({1,2})
+N4 =5+1
+N5 =SUM({1,2})
+P3 =H3+H4
+P4 ={1}
+P5 =H5+H6
+R3:T3 =SUM({1,2})
+R5 =H5
+S5 =SUM({1,2})
+T5 =J5
+V3 =1+1
+V4 =SUM({1,2})
+V5 =1+1
+? J3:V5
+> J4:4 L4:4 P4:4 V4:4 S5:4

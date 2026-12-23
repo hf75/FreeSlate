@@ -36,12 +36,14 @@
     <EmbeddedResource Include="Resources\*.xml" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.js" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.bin" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\*.txt" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\catalog\format\pdf\xfa.tsv" LogicalName="PdfXfa.tsv" />
     <EmbeddedResource Include="..\..\catalog\format\pdf\developer-prefixes.json" LogicalName="PdfDeveloperPrefixes.json" />
     <None Include="..\..\catalog\format\pdf\Arlington-LICENSE.txt" Link="Pdf\Arlington-LICENSE.txt"
           CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="notices/" />
     <EmbeddedResource Include="Resources\*.json" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\hyph-*.gz" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Xlsx\Languages\*.txt" LogicalName="xlsx-%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -11,7 +11,7 @@ public sealed partial class Worksheet
 {
     /// <summary>
     /// Takes a text as a user types it into a cell of Excel in the workbook's language and confirms it. A formula
-    /// ("=SUMME(A1:A3)") is taken as <see cref="SetFormulaLocal(int, int, string)"/> takes it. A number may be written
+    /// ("=SUMME(A1:A3)") is taken as <see cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/> takes it. A number may be written
     /// with separators of thousands, a percent sign, the currency, an exponent, as a fraction ("1 1/2"), a date or a
     /// time ("1.5.2026", "Mai 2026", "12:30"); the culture's logical values and the error values of old are those. An
     /// apostrophe in front keeps the rest a text, and the cell's format keeps the apostrophe's mark. A cell of the
@@ -75,10 +75,11 @@ public sealed partial class Worksheet
         var culture = Workbook.Culture;
         var format = Style(row, column);
         var kind = EntryKind(format, culture);
+        if (Editing.LotusEntry.Begins(text) && LotusEntry && TakeLotus(row, column, text))
+            return;
         if (text.Length > 1 && text[0] == '=')
         {
-            SetFormulaLocal(row, column, text);
-            TakeFormat(row, column, text);
+            TakeFormat(row, column, text, SetTyped(row, column, text, Workbook.ReferenceStyle, culture));
             return;
         }
         if (text.Length == 0)
@@ -90,6 +91,9 @@ public sealed partial class Worksheet
         var dates = kind is FormatKind.General or FormatKind.Text || format.NumberFormat(culture).IsDateTime;
         var year = (Workbook.Clock?.Invoke() ?? DateTime.Now).Year;
         var value = culture.ReadEntry(text, Workbook.Date1904, year, dates, out var shape);
+        // Where formulas are typed as Lotus 1-2-3 had them, 1/2/2020 and 10:30 are no dates and times but texts, and so is +1,000 (measured).
+        if ((text[0] == '+' || Brought(shape) is FormatKind.Date or FormatKind.Time) && LotusEntry)
+            (value, shape) = (CellValue.From(text), EntryShape.None);
         SetValue(row, column, value);
         if (culture.EntryFormat(shape) is not { } code)
             return;
@@ -98,15 +102,35 @@ public sealed partial class Worksheet
             PutNumberFormat(row, column, code);
     }
 
+    /// <summary>Takes a formula typed as Lotus 1-2-3 had them (<see cref="LotusEntry"/>); false for a text that is none.</summary>
+    /// <exception cref="FormatException">The text begins with an equals sign and is no formula.</exception>
+    bool TakeLotus(int row, int column, string text)
+    {
+        if (Editing.LotusEntry.Read(this, row, column, text) is not { } formula)
+            return text[0] == '=' ? throw new FormatException($"'{text}' is no formula Excel takes.") : false;
+        // Cells are named by letters here, however the workbook shows them (not measured).
+        ReferenceStyle style;
+        try
+        {
+            style = SetTyped(row, column, formula, ReferenceStyle.A1, Workbook.Culture);
+        }
+        catch (FormatException) when (text[0] != '=')
+        {
+            return false;
+        }
+        TakeFormat(row, column, formula, style);
+        return true;
+    }
+
     /// <summary>
     /// Gives a cell the number format a formula typed into it brings along (<see cref="BroughtFormat"/>), where the
     /// cell's own is the general one or one of Excel's built-in formats for another kind of number (measured); and the
     /// look of a link where the formula makes one.
     /// </summary>
-    void TakeFormat(int row, int column, string formula)
+    void TakeFormat(int row, int column, string formula, ReferenceStyle style)
     {
         var culture = Workbook.Culture;
-        var root = TypedFormula.Read(formula, row, column, culture, true).Root;
+        var root = TypedFormula.Read(formula, row, column, culture, true, style == ReferenceStyle.R1C1).Root;
         if (BroughtFormat.IsLink(root) && Workbook.Styles.EnsureNamedStyle("Hyperlink", culture) is { } link)
             Restyle(new RangeRef(row, column, row, column), index => Workbook.Styles.EnsureNamed(index, link));
         if (BroughtFormat.Of(this, row, column, root) is not { } code)
@@ -167,8 +191,10 @@ public sealed partial class Worksheet
     static FormatKind EntryKind(string code, Culture culture)
     {
         var id = NumberFormat.BuiltInId(code);
-        if (id < 0 && culture.Words.BuiltInCode(NumberFormat.ToLocal(code, culture)) is { } american)
-            id = NumberFormat.BuiltInId(american);
+        // The formats of money are Excel's with the sign of the culture, too; a date written as the culture writes it
+        // (dd.mm.yyyy in German) is the user's own.
+        if (id < 0 && culture.Words.BuiltInCode(NumberFormat.ToLocal(code, culture)) is { } american && NumberFormat.BuiltInId(american) is (>= 5 and <= 8 or >= 41 and <= 44) and var money)
+            id = money;
         return id switch
         {
             0 => FormatKind.General,
@@ -190,11 +216,11 @@ public sealed partial class Worksheet
         if (EntryKind(code, culture) is not FormatKind.Fixed and var kind)
             return kind;
         var format = NumberFormat.Parse(code);
-        return format.IsDateTime ? BroughtFormat.IsDate(code) ? FormatKind.Date : FormatKind.Time
+        return format.IsDateTime && format.NumberSections[0].ShowsDate ? BroughtFormat.IsDate(code) ? FormatKind.Date : FormatKind.Time
             : format.IsText ? FormatKind.Text
-            : BroughtFormat.Holds(code, "%") ? FormatKind.Percent
-            : BroughtFormat.Holds(code, "Ee") ? FormatKind.Scientific
-            : BroughtFormat.Holds(code, "/") ? FormatKind.Fraction
+            : format.Has(TokenKind.Percent) ? FormatKind.Percent
+            : format.Has(TokenKind.Exponent) ? FormatKind.Scientific
+            : format.Has(TokenKind.Slash) ? FormatKind.Fraction
             : FormatKind.Fixed;
     }
 

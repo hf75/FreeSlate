@@ -20,7 +20,11 @@ sealed class VbaText
     /// <summary>The fields it hides: who protected the project (CMG), the password (DPB), whether the project is visible (GC).</summary>
     public string Protection = "", Password = "", Visible = "";
 
-    public string HelpFile = "", Program = "", Name = "", Description = "", HelpContext = "0";
+    /// <summary>
+    /// The help file and the description, which also the directory has: where the text tells them, Excel takes these (measured); null where it does not.
+    /// </summary>
+    public string? HelpFile, Description;
+    public string Program = "", Name = "", HelpContext = "0";
     public string? Compatible = "393222000";
     public readonly List<string> Extenders = [Extender];
     public readonly Dictionary<string, string> Windows = new(StringComparer.OrdinalIgnoreCase);
@@ -53,7 +57,7 @@ sealed class VbaText
 
     void Take(string key, string value)
     {
-        var text = VbaSource.Unquoted(value);
+        var text = Untold(value);
         switch (key.ToUpperInvariant())
         {
             case "ID": Id = text; break;
@@ -90,14 +94,14 @@ sealed class VbaText
             }
             Line($"{kind}={name}{rest}");
         }
-        if (HelpFile.Length > 0)
+        if (HelpFile is { Length: > 0 })
             Line($"HelpFile={VbaSource.Quoted(HelpFile)}");
         if (Program.Length > 0)
             Line($"ExeName32={VbaSource.Quoted(Program)}");
         Line($"Name={VbaSource.Quoted(Name)}");
         Line($"HelpContextID={VbaSource.Quoted(HelpContext)}");
-        if (Description.Length > 0)
-            Line($"Description={VbaSource.Quoted(Description.ReplaceLineEndings(" "))}");
+        if (Description is { Length: > 0 })
+            Line($"Description=\"{Description.ReplaceLineEndings(" ")}\"");
         if (Compatible != null)
             Line($"VersionCompatible32={VbaSource.Quoted(Compatible)}");
         Line($"CMG={VbaSource.Quoted(Protection)}");
@@ -115,4 +119,7 @@ sealed class VbaText
 
         void Line(string line) => text.Append(line).Append("\r\n");
     }
+
+    /// <summary>A value without the quotation marks around it. Those inside stand for themselves and are not doubled (measured: Description="a "b" c").</summary>
+    static string Untold(string value) => value.Length > 1 && value[0] == '"' && value[^1] == '"' ? value[1..^1] : value;
 }

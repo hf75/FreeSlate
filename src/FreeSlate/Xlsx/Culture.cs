@@ -9,24 +9,34 @@ namespace FreeSlate.Xlsx;
 /// text reads as a number or a date ("1,5" is one and a half in German and no number in English), and the order of
 /// texts. Excel takes all this from the user's settings, so the same workbook calculates differently on two machines;
 /// the engine takes it from <see cref="FreeSlate.Workbook.Culture"/>, English (United States) unless told otherwise.
+/// <para>
+/// Excel takes the words from its own language (the names of functions, error values, logical values) and the rest from
+/// the region Windows is set to (separators, the currency, how dates and times are written, the names of months, the
+/// notation of number formats). <see cref="Get(string)"/> gives both for one name, <see cref="Get(string, string)"/>
+/// each for a name of its own.
+/// </para>
 /// </summary>
 public sealed partial class Culture
 {
-    Culture(string name, char decimalSeparator, char groupSeparator, char listSeparator, string trueText, string falseText, string currency, bool dayFirst, string[] months, string[] shortMonths)
+    Culture(string name, string regionName, Language language, char decimalSeparator, char groupSeparator, char listSeparator, string currency, bool dayFirst, string[] months, string[] shortMonths)
     {
         DayFirst = dayFirst;
         Months = months;
         ShortMonths = shortMonths;
         Name = name;
+        RegionName = regionName;
+        Language = language;
         DecimalSeparator = decimalSeparator;
         GroupSeparator = groupSeparator;
+        blankGroups = IsBlank(groupSeparator);
         ListSeparator = listSeparator;
-        TrueText = trueText;
-        FalseText = falseText;
+        // Where the language separates the columns of an array by the region's decimal separator, a backslash stands in
+        // (documented as the alternate array separator; not measured).
+        ArrayColumnSeparator = language.ArrayColumns == decimalSeparator ? '\\' : language.ArrayColumns;
         CurrencySymbol = currency;
         try
         {
-            compare = CultureInfo.GetCultureInfo(name).CompareInfo;
+            compare = CultureInfo.GetCultureInfo(regionName).CompareInfo;
         }
         catch (CultureNotFoundException)
         {
@@ -35,8 +45,24 @@ public sealed partial class Culture
         }
     }
 
-    /// <summary>The culture's name as the web names it: "en-US", "de-DE".</summary>
+    /// <summary>The culture of a region's settings and a language's words.</summary>
+    Culture(string name, Region region, Language language)
+        : this(name, region.Name, language, region.Decimal, region.Group, region.List, region.Currency, region.DayFirst, region.Names.Months, region.Names.ShortMonths)
+    {
+        Region = region;
+    }
+
+    /// <summary>The culture's name as the web names it: "en-US", "de-DE"; that of its language where the region is another.</summary>
     public string Name { get; }
+
+    /// <summary>The name of the region whose separators, currency, dates and notation of formats the culture has: "de-CH".</summary>
+    public string RegionName { get; }
+
+    /// <summary>What Windows says of the region; null for the two regions measured from Excel, English (United States) and German (Germany).</summary>
+    internal Region? Region { get; }
+
+    /// <summary>The words of the culture's language.</summary>
+    internal Language Language { get; }
 
     /// <summary>What separates a number's whole part from its fraction.</summary>
     public char DecimalSeparator { get; }
@@ -44,55 +70,89 @@ public sealed partial class Culture
     /// <summary>What groups the digits of a large number by thousands.</summary>
     public char GroupSeparator { get; }
 
+    readonly bool blankGroups;
+
+    /// <summary>
+    /// Whether a typed character groups thousands: the culture's separator, and every blank where that is one: a French
+    /// Excel shows a narrow blank no keyboard has (not measured).
+    /// </summary>
+    internal bool Groups(char c) => c == GroupSeparator || blankGroups && IsBlank(c);
+
     /// <summary>What separates the arguments of a function as the user types them.</summary>
     public char ListSeparator { get; }
 
     /// <summary>The logical values as texts: what TRUE and FALSE become where a formula joins them to a text.</summary>
-    public string TrueText { get; }
+    public string TrueText => Language.True;
 
-    public string FalseText { get; }
+    public string FalseText => Language.False;
+
+    /// <summary>Whether a typed word is the culture's logical value, whatever the case of its letters.</summary>
+    internal bool IsTrue(ReadOnlySpan<char> word) => Language.Same(word, Language.True);
+
+    internal bool IsFalse(ReadOnlySpan<char> word) => Language.Same(word, Language.False);
 
     public string CurrencySymbol { get; }
 
     /// <summary>English (United States): the notation files use.</summary>
-    public static Culture EnUS { get; } = new("en-US", '.', ',', ',', "TRUE", "FALSE", "$", false,
+    public static Culture EnUS { get; } = new("en-US", "en-US", Language.English, '.', ',', ',', "$", false,
         ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
         ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
 
     /// <summary>German (Germany).</summary>
-    public static Culture DeDE { get; } = new("de-DE", ',', '.', ';', "WAHR", "FALSCH", "€", true,
+    public static Culture DeDE { get; } = new("de-DE", "de-DE", Language.German, ',', '.', ';', "€", true,
         ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
         ["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"])
     {
-        ArrayColumnSeparator = '.',
-        RowLetter = 'Z',
-        ColumnLetter = 'S',
-        OffsetOpen = '(',
-        OffsetClose = ')',
-        TableAll = "#Alle",
-        TableData = "#Daten",
-        TableHeaders = "#Kopfzeilen",
-        TableTotals = "#Ergebnisse",
-        TableThisRow = "#Diese Zeile",
-        FunctionNames = GermanFunctions(),
         ParameterNames = GermanParameters(),
-        ErrorNames =
-        [
-            (CellError.Value, "#WERT!"), (CellError.Reference, "#BEZUG!"), (CellError.Number, "#ZAHL!"), (CellError.NotAvailable, "#NV"),
-            (CellError.GettingData, "#DATEN_ABRUFEN"), (CellError.Spill, "#ÜBERLAUF!"), (CellError.Field, "#FELD!"),
-            // Measured: a cell shows #CALC! under its English name. The names of the errors no cell can be made to
-            // show here are the ones the conditions of COUNTIF know as names of errors (they compare with no cell);
-            // "#KALK!" and "#UNBEKANNT!" are texts like any other there, so those two errors keep their English names.
-            (CellError.Connect, "#VERBINDEN!"), (CellError.Blocked, "#BLOCKIERT!"), (CellError.Busy, "#BESCHÄFTIGT!"),
-        ],
     };
 
-    /// <summary>The culture of a name ("de-DE", "de"); English (United States) for names the engine has no data for.</summary>
+    static readonly Dictionary<(string, string), Culture> known = [];
+
+    /// <summary>
+    /// The culture of a name ("fr-CA", "fr"): the words of the language and what Windows says of the region. A region
+    /// unknown here is the main one of its language (<see cref="Regions"/> names those there are); English (United
+    /// States) for a language the engine has no data for.
+    /// </summary>
     public static Culture Get(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? DeDE : EnUS;
+        return Get(name, name);
     }
+
+    /// <summary>The culture of an Excel that speaks one language where Windows is set to the region of another: Get("en-US", "de-DE") calls SUM what it writes with a decimal comma.</summary>
+    /// <param name="language">The name of the language, with a country or without: "en-US", "pt-BR", "fr".</param>
+    /// <param name="region">The name of the region: "de-DE", "fr-CA".</param>
+    public static Culture Get(string language, string region)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        ArgumentNullException.ThrowIfNull(region);
+        // The two everyone starts with, without the table of regions.
+        if (Measured(language) is { } one && ReferenceEquals(one, Measured(region)))
+            return one;
+        var name = (Region.Nearest(language) ?? Region.Of("en-US")!).Name;
+        var settings = Region.Nearest(region) ?? Region.Of("en-US")!;
+        if (name == settings.Name && Measured(name) is { } own)
+            return own;
+        lock (known)
+        {
+            if (!known.TryGetValue((name, settings.Name), out var culture))
+                known[(name, settings.Name)] = culture = new Culture(name, settings, Language.Of(name));
+            return culture;
+        }
+
+        static Culture? Measured(string name) => name.ToLowerInvariant() switch
+        {
+            "en" or "en-us" => EnUS,
+            "de" or "de-de" => DeDE,
+            _ => null,
+        };
+    }
+
+    /// <summary>The names of the regions the engine has data for, the main one of each language before its others: "en-US", "de-DE", "fr-CA".</summary>
+    public static IReadOnlyList<string> Regions => Region.All;
+
+    /// <summary>Whether a character is a blank a language groups thousands by: the plain one, the one that does not break, its narrow form.</summary>
+    internal static bool IsBlank(char c) => c is ' ' or '\u00A0' or '\u202F';
 
     readonly CompareInfo compare;
 
@@ -172,8 +232,9 @@ public sealed partial class Culture
             return false;
         // What begins with a letter other than a month's name or the currency is no number: the common case, decided fast.
         var first = span[0];
-        if (char.IsLetter(first) && !IsMonthStart(first) && !span.StartsWith(CurrencySymbol, StringComparison.Ordinal))
+        if (char.IsLetter(first) && !IsMonthStart(first) && !span.StartsWith(CurrencySymbol, StringComparison.Ordinal) && !HalfFirst)
             return false;
+        span = OwnDigits(span);
         if (TryParsePlain(span, out number) || TryParseFraction(span, out number))
             return true;
         // A date or a time begins the text: after a blank it is none, though a number is one (" 5" + 1 is 6).
@@ -188,7 +249,35 @@ public sealed partial class Culture
     {
         number = 0;
         var span = text.AsSpan().Trim(' ');
-        return span.Length is > 0 and <= 255 && TryParseDate(span, date1904, year, out number);
+        return span.Length is > 0 and <= 255 && TryParseDate(OwnDigits(span), date1904, year, out number);
+    }
+
+    /// <summary>The zeros of the scripts whose digits Excel reads: Arabic (two), Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam, Thai, Lao, Tibetan, Burmese, Khmer, Mongolian.</summary>
+    const string Zeros = "\u0660\u06F0\u0966\u09E6\u0A66\u0AE6\u0B66\u0BE6\u0C66\u0CE6\u0D66\u0E50\u0ED0\u0F20\u1040\u17E0\u1810";
+
+    /// <summary>
+    /// A text with the digits of other scripts as 0 to 9, which is how Excel reads them wherever a text is a number,
+    /// also mixed ("1\u0665" is 15; measured script by script: those of N'Ko, the wide ones of East Asian text and
+    /// raised or lowered ones are no digits).
+    /// </summary>
+    static ReadOnlySpan<char> OwnDigits(ReadOnlySpan<char> text)
+    {
+        var at = text.IndexOfAnyInRange('\u0660', '\u1819');
+        if (at < 0)
+            return text;
+        var own = text.ToArray();
+        for (; at < own.Length; at++)
+        {
+            foreach (var zero in Zeros)
+            {
+                if (own[at] - zero is >= 0 and <= 9)
+                {
+                    own[at] = (char)('0' + own[at] - zero);
+                    break;
+                }
+            }
+        }
+        return own;
     }
 
     /// <summary>The smallest number Excel keeps; what reads as less is zero.</summary>
@@ -318,7 +407,7 @@ public sealed partial class Culture
                 else if (!seenDecimal)
                     shift++;
             }
-            else if (c == GroupSeparator && !seenDecimal)
+            else if (!seenDecimal && Groups(c))
             {
                 // A group separator stands after a digit that counts and before at least three more: "0.123" is no number in German.
                 if (digits == 0 || count == 0 || grouped && sinceGroup < 3)
@@ -405,58 +494,60 @@ public sealed partial class Culture
         return before == Words.CurrencyAfter ? EntryShape.None : decimals ? EntryShape.CurrencyDecimals : EntryShape.Currency;
     }
 
-    bool TryParseFraction(ReadOnlySpan<char> text, out double number) => TryParseFraction(text, out number, out _);
+    bool TryParseFraction(ReadOnlySpan<char> text, out double number) => TryParseFraction(text, alone: false, out number, out _);
 
     /// <summary>
-    /// A whole number and a fraction with a blank between, "1 1/2", the whole number with separators of thousands or
-    /// without; a percent sign or the currency may follow. Typed into a cell it brings a fraction's format, of two
-    /// digits where the fraction is below ten or more ("1 1/16"), or a percentage's with decimals (measured).
+    /// A whole number and a fraction with one blank between, "1 1/2", the whole number with separators of thousands or
+    /// without; the marks around it are those of other numbers ("+1 1/2", "€ -1 1/2", "% 1 1/2", "(1 1/2) €"), and
+    /// neither part of the fraction is above 32767 nor has more than five digits. Typed into a cell it brings a
+    /// fraction's format, of two digits where the fraction is below ten or more ("1 1/16"), or a percentage's with
+    /// decimals (measured).
     /// </summary>
-    bool TryParseFraction(ReadOnlySpan<char> text, out double number, out EntryShape shape)
+    bool TryParseFraction(ReadOnlySpan<char> text, bool alone, out double number, out EntryShape shape)
     {
         number = 0;
         shape = EntryShape.None;
+        if (text.Length > 255 || !text.Contains('/'))
+            return false;
+        var (negative, signed, money, percent) = (false, false, false, false);
+        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+            return false;
         // In parentheses the whole is negative: "(1 1/2)".
-        if (text.Length > 2 && text[0] == '(' && text[^1] == ')' && text[1] != '(' && text[1] != '-')
+        if (text.Length > 2 && text[0] == '(' && text[^1] == ')')
         {
-            if (!TryParseFraction(text[1..^1], out number, out shape))
+            if (signed)
                 return false;
-            number = -number;
-            return true;
+            (negative, signed) = (true, true);
+            text = text[1..^1];
+            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+                return false;
         }
         var slash = text.IndexOf('/');
-        var blank = text.IndexOf(' ');
-        if (slash < 0 || blank < 0 || blank > slash)
+        // Where blanks group thousands, the last one before the fraction parts it from the whole number: "1 000 1/2".
+        var blank = alone || slash < 0 ? -1 : blankGroups ? text[..slash].LastIndexOf(' ') : text.IndexOf(' ');
+        var whole = 0.0;
+        if (percent && money || slash < 0 || !alone && (blank < 0 || blank > slash || !Whole(text[..blank], this, out whole))
+            || !Part(text[(blank + 1)..slash], out var above) || !Part(text[(slash + 1)..], out var divisor) || divisor == 0 || alone && above == 0)
             return false;
-        var negative = text[0] == '-';
-        var whole = text[(negative ? 1 : 0)..blank];
-        var above = text[(blank + 1)..slash];
-        var below = text[(slash + 1)..];
-        var percent = false;
-        if (below.Length > 0 && below[^1] == '%')
-        {
-            percent = true;
-            below = below[..^1].TrimEnd(' ');
-        }
-        else if (below.EndsWith(CurrencySymbol, StringComparison.Ordinal) && Words.CurrencyAfter)
-            below = below[..^CurrencySymbol.Length].TrimEnd(' ');
-        if (!Whole(whole, GroupSeparator, out var wholeValue) || !Digits(above) || !Digits(below))
-            return false;
-        var divisor = double.Parse(below, NumberStyles.None, CultureInfo.InvariantCulture);
-        if (divisor == 0)
-            return false;
-        number = wholeValue + double.Parse(above, NumberStyles.None, CultureInfo.InvariantCulture) / divisor;
+        number = whole + above / divisor;
         if (percent)
             number /= 100;
-        if (negative)
+        if (negative && number != 0)
             number = -number;
         shape = percent ? EntryShape.PercentDecimals : divisor >= 10 ? EntryShape.FractionWide : EntryShape.Fraction;
         return true;
 
-        static bool Digits(ReadOnlySpan<char> part) => part.Length is > 0 and <= 15 && !part.ContainsAnyExceptInRange('0', '9');
+        static bool Part(ReadOnlySpan<char> part, out double value)
+        {
+            value = 0;
+            if (part.Length is 0 or > 5 || part.ContainsAnyExceptInRange('0', '9'))
+                return false;
+            value = double.Parse(part, NumberStyles.None, CultureInfo.InvariantCulture);
+            return value <= short.MaxValue;
+        }
 
-        // Digits, with a separator of thousands before three or more of them ("1.000 1/2").
-        static bool Whole(ReadOnlySpan<char> part, char group, out double value)
+        // Digits, with a separator of thousands before three or more of them ("1.000 1/2"); the first fifteen count.
+        static bool Whole(ReadOnlySpan<char> part, Culture culture, out double value)
         {
             value = 0;
             Span<char> digits = stackalloc char[part.Length];
@@ -468,46 +559,26 @@ public sealed partial class Culture
                     digits[count++] = c;
                     since++;
                 }
-                else if (c == group && count > 0 && (!grouped || since >= 3))
+                else if (culture.Groups(c) && count > 0 && (!grouped || since >= 3))
                     (since, grouped) = (0, true);
                 else
                     return false;
             }
-            if (count is 0 or > 15 || grouped && since < 3)
+            if (count == 0 || grouped && since < 3)
                 return false;
-            value = double.Parse(digits[..count], NumberStyles.None, CultureInfo.InvariantCulture);
+            digits = digits[..count].TrimStart('0');
+            if (digits.Length > 15)
+                digits[15..].Fill('0');
+            value = digits.Length == 0 ? 0 : double.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
             return true;
         }
     }
 
     /// <summary>
-    /// A fraction alone, "1/2", as a cell takes it whose format is no date, time or general one (there it is a date):
-    /// a minus may stand before it, a percent sign after it.
+    /// A fraction alone, "1/2", as a cell takes it whose format makes no date of it: with the same marks and limits,
+    /// except that nothing above the stroke is none ("0/5" is a text, "1 0/5" is 1).
     /// </summary>
-    static bool TryParseSlash(ReadOnlySpan<char> text, out double number, out EntryShape shape)
-    {
-        (number, shape) = (0, EntryShape.None);
-        var negative = text.Length > 0 && text[0] == '-';
-        if (negative)
-            text = text[1..];
-        var percent = text.Length > 0 && text[^1] == '%';
-        if (percent)
-            text = text[..^1].TrimEnd(' ');
-        var slash = text.IndexOf('/');
-        if (slash <= 0 || slash > 15 || text.Length - slash - 1 is <= 0 or > 15
-            || text[..slash].ContainsAnyExceptInRange('0', '9') || text[(slash + 1)..].ContainsAnyExceptInRange('0', '9'))
-            return false;
-        var divisor = double.Parse(text[(slash + 1)..], NumberStyles.None, CultureInfo.InvariantCulture);
-        if (divisor == 0)
-            return false;
-        number = double.Parse(text[..slash], NumberStyles.None, CultureInfo.InvariantCulture) / divisor;
-        if (percent)
-            number /= 100;
-        if (negative)
-            number = -number;
-        shape = percent ? EntryShape.PercentDecimals : divisor >= 10 ? EntryShape.FractionWide : EntryShape.Fraction;
-        return true;
-    }
+    bool TryParseSlash(ReadOnlySpan<char> text, out double number, out EntryShape shape) => TryParseFraction(text, alone: true, out number, out shape);
 
     /// <summary>
     /// Whether two texts are the same where formulas compare them (the = of a formula, the condition of COUNTIF, what
@@ -584,22 +655,26 @@ public sealed partial class Culture
 
     /// <summary>Letters that are two, and a sign that is another (measured one by one, with = against what they are).</summary>
     static readonly System.Buffers.SearchValues<char> joined =
-        System.Buffers.SearchValues.Create("ßẞæÆœŒĳĲǆǅǄǉǈǇǌǋǊǳǲǱþÞﬀﬁﬂﬃﬄﬅﬆꜳꜲȸ㎏\u2024\u02C6");
+        System.Buffers.SearchValues.Create("ßẞæÆœŒĳĲǆǅǄǉǈǇǌǋǊǳǲǱþÞﬀﬁﬂﬃﬄﬅﬆꜳꜲȸ㎏㎜㎝㎞ヿゟーｰゝゞヽヾ\u2024\u02C6");
 
     /// <summary>
     /// A text as it is compared: without the characters that count for nothing, the letters that stand for two
-    /// written out ("ß" is "ss", "æ" is "ae", "þ" is "th", "ﬁ" is "fi").
+    /// written out ("ß" is "ss", "æ" is "ae", "þ" is "th", "ﬁ" is "fi") and those of Arabic without their forms.
     /// </summary>
-    static string Written(string text)
+    /// <param name="text">The text.</param>
+    /// <param name="own">Which of æ and þ stay, being letters with a place in the region's alphabet (<see cref="OwnLetters"/>).</param>
+    internal static string Written(string text, (bool Ash, bool Thorn) own = default)
     {
         var span = text.AsSpan();
-        if (span.IndexOfAny(joined) < 0 && span.IndexOfAny(ignored) < 0)
+        if (span.IndexOfAny(joined) < 0 && span.IndexOfAny(ignored) < 0 && !span.ContainsAnyInRange('\uFB50', '\uFEFC'))
             return text;
         var written = new System.Text.StringBuilder(text.Length + 4);
         foreach (var c in text)
         {
             switch (c)
             {
+                case 'æ' or 'Æ' when own.Ash: written.Append(c); break;
+                case 'þ' or 'Þ' when own.Thorn: written.Append(c); break;
                 case 'ß': written.Append("ss"); break;
                 case 'ẞ': written.Append("SS"); break;
                 case 'æ': written.Append("ae"); break;
@@ -633,10 +708,18 @@ public sealed partial class Culture
                 case 'Ꜳ': written.Append("AA"); break;
                 case 'ȸ': written.Append("db"); break;
                 case '㎏': written.Append("kg"); break;
+                case '㎜': written.Append("mm"); break;
+                case '㎝': written.Append("cm"); break;
+                case '㎞': written.Append("km"); break;
+                case 'ー' or 'ｰ' or 'ゝ' or 'ゞ' or 'ヽ' or 'ヾ' when IsRepeated(written): written.Append(written[^1]); break;
+                case 'ヿ': written.Append("コト"); break;
+                case 'ゟ': written.Append("より"); break;
                 case '\u2024': written.Append('.'); break;
                 case '\u02C6': written.Append('^'); break;
                 default:
-                    if (!ignored.Contains(c))
+                    if (OfForm(c) is { } letters)
+                        written.Append(letters);
+                    else if (!ignored.Contains(c))
                         written.Append(c);
                     break;
             }
@@ -655,15 +738,23 @@ public sealed partial class Culture
     /// All of it measured against Excel (tests/corpus/xlsx/questions/core/11, 28 to 30); the order of the characters
     /// that are neither letters nor digits nor measured signs is the system's here and Windows' own there.
     /// </summary>
-    internal int Compare(string a, string b)
+    internal int Compare(string a, string b) => Compare(compare, a, b, false, !UsualOrder);
+
+    /// <summary>
+    /// The same by the words of any region, and with the case of letters counting too where that is asked for, as the
+    /// comparers of Power Query do: between texts that are the same without it the small letter comes first. A region
+    /// with letters of its own (ch in Czech, aa in Danish) has them where its alphabet has them.
+    /// </summary>
+    internal static int Compare(CompareInfo compare, string a, string b, bool matchCase, bool hasOwnLetters = false)
     {
         if (a.Length == 0 || b.Length == 0)
             return a.Length.CompareTo(b.Length);
-        if (Simple(a) && Simple(b))
-            return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
-        (a, b) = (Written(a), Written(b));
+        if (!hasOwnLetters && Simple(a) && Simple(b))
+            return string.Compare(a, b, StringComparison.OrdinalIgnoreCase) is var simple && simple != 0 || !matchCase ? simple : string.CompareOrdinal(b, a);
+        var own = OwnLetters(compare);
+        (a, b) = (Written(a, own), Written(b, own));
         var (plainA, plainB) = (Plain(a), Plain(b));
-        var order = compare.Compare(Ordered(plainA), Ordered(plainB), CompareOptions.IgnoreCase);
+        var order = ByAlphabet(compare, Ordered(plainA), Ordered(plainB));
         if (order != 0)
             return order;
         // Alike but for the case of their letters, as far as the system's order with the case left out tells: with
@@ -672,17 +763,25 @@ public sealed partial class Culture
         if (!string.Equals(plainA, plainB, StringComparison.Ordinal))
         {
             // Letters written in two ways (a letter with its accent, or the accent after the letter) are the same.
-            var (oneA, oneB) = (Casing.Folded(Composed(plainA)), Casing.Folded(Composed(plainB)));
-            order = compare.Compare(oneA, oneB, CompareOptions.None);
+            var (oneA, oneB) = (Folded(Composed(plainA)), Folded(Composed(plainB)));
+            order = Alphabet(compare).Compare(oneA, oneB, CompareOptions.None);
             if (order != 0)
                 return order;
             // What the system's order passes over altogether (control characters, the blank without width) is
             // something to Excel: a text with such a character comes after the same text without it.
             if (!string.Equals(oneA, oneB, StringComparison.Ordinal))
                 return oneA.Length != oneB.Length ? oneA.Length.CompareTo(oneB.Length) : string.CompareOrdinal(oneA, oneB);
+            if (matchCase && ByCases(compare, Composed(plainA), Composed(plainB)) is var cased && cased != 0)
+                return cased;
         }
         return ReferenceEquals(plainA, a) && ReferenceEquals(plainB, b) ? 0 : Marks(a, b);
     }
+
+    /// <summary>What all texts share that are the same to <see cref="Compare(string, string)"/>, to find them by.</summary>
+    internal static string Key(string text) => Folded(Composed(Plain(Written(text))));
+
+    /// <summary>The same with hyphens and apostrophes in it, by the letters a region has, and with the case of letters where that counts: what a search looks for.</summary>
+    internal static string Letters(CompareInfo compare, string text, bool ignoreCase) => Composed(Written(text, OwnLetters(compare))) is var letters && ignoreCase ? Folded(letters) : letters;
 
     static string Composed(string text)
     {
@@ -697,13 +796,40 @@ public sealed partial class Culture
         }
     }
 
-    /// <summary>Letters of the Latin alphabet without accents, digits and blanks: their order by character is the alphabet's.</summary>
+    /// <summary>Letters of the Latin alphabet without accents, digits and blanks: their order by character is the alphabet's where <see cref="UsualOrder"/> says so.</summary>
     static bool Simple(string text)
     {
         foreach (var c in text)
         {
             if (!(char.IsAsciiLetterOrDigit(c) || c == ' '))
                 return false;
+        }
+        return true;
+    }
+
+    bool? usualOrder;
+
+    /// <summary>
+    /// Whether the region orders the letters of the Latin alphabet as English does. Czech has "ch" behind "h", Danish "aa"
+    /// behind "z", Estonian "z" behind "s": there even plain texts go by the region's alphabet, which Windows has it from
+    /// and Excel asks (not measured).
+    /// </summary>
+    bool UsualOrder => usualOrder ??= Region == null || IsUsual(compare);
+
+    static bool IsUsual(CompareInfo region)
+    {
+        var compare = Alphabet(region);
+        // Every pair of letters has to stand behind the one before it: "cg", "ch", "ci".
+        Span<char> before = ['a', 'a'], pair = ['a', 'a'];
+        for (var first = 'a'; first <= 'z'; first++)
+        {
+            for (var second = 'a'; second <= 'z'; second++)
+            {
+                (pair[0], pair[1]) = (first, second);
+                if (!(first == 'a' && second == 'a') && compare.Compare(before, pair, CompareOptions.IgnoreCase) >= 0)
+                    return false;
+                pair.CopyTo(before);
+            }
         }
         return true;
     }
@@ -782,19 +908,30 @@ public sealed partial class Culture
 
     /// <summary>
     /// Characters Excel orders among the digits or after them (measured): the fractions by their value, between 0
-    /// and 1 (⅛ before ¼ before ⅓ before ½), the sign of infinity after 9. Each stands as a digit followed by the
-    /// character the system orders last, and for a fraction the digits of its value.
+    /// and 1 (⅛ before ¼ before ⅓ before ½), the sign of infinity after 9 and behind it the Roman numbers, before all
+    /// letters. Each stands as a digit followed by the character the system orders last, and for a fraction the digits
+    /// of its value.
     /// </summary>
-    static readonly Dictionary<char, string> numbered = new()
+    static readonly Dictionary<char, string> numbered = Numbered();
+
+    static Dictionary<char, string> Numbered()
     {
-        ['\u215B'] = "0\uFFFF125", ['\u00BC'] = "0\uFFFF25", ['\u2153'] = "0\uFFFF333333", ['\u00BD'] = "0\uFFFF5",
-        ['\u00BE'] = "0\uFFFF75", ['\u221E'] = "9\uFFFF",
-    };
+        var numbers = new Dictionary<char, string>()
+        {
+            ['\u215B'] = "0\uFFFF125", ['\u00BC'] = "0\uFFFF25", ['\u2153'] = "0\uFFFF333333", ['\u00BD'] = "0\uFFFF5",
+            ['\u00BE'] = "0\uFFFF75", ['\u221E'] = "9\uFFFF",
+        };
+        // Signs that are letters to Excel with a place of their own: № is behind all that begins with n, ㎡ beside m2.
+        (numbers['№'], numbers['℡'], numbers['™'], numbers['㎡'], numbers['㎥']) = ("n\uFFFF", "t\uFFFF", "t\uFFFF\uFFFF", "m2", "m3");
+        for (var i = 0; i < 16; i++)
+            numbers[(char)('Ⅰ' + i)] = numbers[(char)('ⅰ' + i)] = "9\uFFFF" + (char)('a' + i);
+        return numbers;
+    }
 
     /// <summary>Each sign of <see cref="SignOrder"/> and the character that stands for it where texts are first compared.</summary>
     static readonly Dictionary<char, char> signs = Signs();
 
-    static readonly System.Buffers.SearchValues<char> signed = System.Buffers.SearchValues.Create(string.Concat(SignOrder) + "\u215B\u00BC\u2153\u00BD\u00BE\u221E");
+    static readonly System.Buffers.SearchValues<char> signed = System.Buffers.SearchValues.Create(string.Concat(SignOrder) + string.Concat(numbered.Keys));
 
     static Dictionary<char, char> Signs()
     {
