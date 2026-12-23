@@ -321,9 +321,19 @@ areas:
         elements: [x:fileSharing, x:fileVersion, x:fileRecoveryPr, xlwcv:version, x15ac:absPath]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          ReadOnlyRecommended, ReserveWriting with a password and the name of who keeps the file, CheckWriting for
+          hashes of every kind, IsFinal, SavedWith (program, version, build) and WasRepaired; the program asks before
+          it lets the user edit, the engine refuses nothing (Workbook.WriteReservation.cs). Script make/36-sharing,
+          steps in RuleSteps. The compatibility version and the path are kept.
+        office: >-
+          A password is written as SHA-512 with 100,000 rounds; MD5, SHA-1, SHA-256, SHA-384 and SHA-512 are read, with
+          and without a salt, and the old hash of 16 bits in either case. Where a file has both kinds the newer one
+          counts; one of a kind Excel does not know (RIPEMD-160) makes every password wrong. A recommendation alone is
+          DocSecurity 2 in the file's properties. A workbook marked as final has the property _MarkAsFinal and says so
+          in its status, in the user's language; both go when it is final no more. An empty password given to SaveAs
+          takes the reservation away.
 
       - id: workbook.externalLinks
         title: Links to other workbooks
@@ -373,9 +383,17 @@ areas:
         elements: [x:functionGroups, x:functionGroup]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved.
+          Workbook.FunctionGroups names the workbook's own groups, DefinedName.FunctionGroup the one a function of a
+          macro sheet is in; functions the application registers are listed in one of Excel's groups or in one of its
+          own (RegisterFunction, FunctionDescription.Group). Excel shows groups for functions of macro sheets alone,
+          and the list itself is kept as it is.
+        office: >-
+          Excel's groups have the numbers 0 (All) to 19 (Azure Machine Learning), 17 being Compatibility and 18 Web;
+          the workbook's own follow the number the file gives for Excel's, 16 where it gives none. Without the list
+          every number means All. Excel 16 writes no own groups any more: it saves their functions as user defined (14)
+          and leaves the list out. A name marked as a function makes a file without macros unreadable to it.
 
       - id: workbook.smartTags
         title: Smart tags
@@ -988,11 +1006,18 @@ areas:
         elements: [x:tableStyles, x:tableStyle, x:tableStyleElement]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           The styles of tables and pivot tables are drawn from the built-in ones, taken from presetTableStyles.xml of
-          ECMA-376 Part 1, and from the workbook's own (measured, tests/corpus/xlsx/print). Making own styles through
-          the API is still to do.
+          ECMA-376 Part 1, and from the workbook's own. AddTableStyle makes one, empty or as a copy, TableStyle.Format
+          gives each of the 28 parts its format and SetStripeSize the stripes their sizes, DefaultTableStyle and
+          DefaultPivotStyle say what new ones get, DeleteTableStyle takes one away (Workbook.TableStyles.cs). Script
+          make/35-table-styles, print/c-ownstyles.
+        office: >-
+          Parts take fills, font styles, colors and lines, no typeface, size or diagonal; stripes are 1 to 9 rows or
+          columns. A deleted style leaves its tables with the workbook's usual one, and where it was the usual one that
+          is TableStyleMedium2 or PivotStyleLight16 again. In pivot tables rows of subtotals and items lie over the
+          columns of subtotals. Excel takes the name of one of its own styles for a new one, which the engine refuses.
 
       - id: style.colors
         title: Indexed, theme and custom colors
@@ -1207,9 +1232,16 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16
-          does (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule
-          that holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id.
+          ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does
+          (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that
+          holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id. Rules one by one:
+          RemoveConditionalFormat, MoveConditionalFormat, SetConditionalRanges, ReplaceConditionalFormat (script
+          make/34-rules). Rules that name other sheets stand in the extensions and go along with copied cells.
+        office: >-
+          A rule that names another sheet, and one that looks for a text a formula gives, stands in the extensions
+          alone, with its look in it; the name of its own sheet is dropped. A rule moved to a place gets that number,
+          and those from it on count one more; one given other cells keeps its place, its formulas read from the new
+          first cell. Cells covered by a merge show what its first cell shows.
 
       - id: conditional.conditions
         title: Cell value, formula, text and date rules
@@ -1232,11 +1264,17 @@ areas:
         elements: [x:cfRule, x14:cfRule]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate
-          values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are
-          not yet counted as Excel counts them.
+          values, decided once for drawing, printing, filters and DisplayFormat (Painting/SheetConditions.cs,
+          CountedValues.cs) and held against Range.DisplayFormat (questions/conditions). A window of 50 rows over
+          100,000 cells is there after 8 to 36 ms, with patterns among the texts after 130 ms.
+        office: >-
+          Duplicates are what COUNTIF finds of a cell's value: numbers to 15 digits together with texts that read as
+          numbers, texts in either case, * and ? and ~ in a text as patterns, texts of more than 255 characters whole,
+          errors by their kind, logical values apart from their names; empty texts count as one text, empty cells not
+          at all. Percent of small ranges round down, one at least.
 
       - id: conditional.colorScales
         title: Color scales
@@ -1273,9 +1311,12 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/
-          ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without
-          their values and icons mixed from several sets print too.
+          The specifications name the sets but contain no artwork, so the icons are drawn anew
+          (Xlsx/Printing/ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed
+          sets, sets without their values and icons mixed from several sets print too. IconSetLook.Picks mixes icons
+          and "no icon" through the interface.
+        office: >-
+          Picked icons stand in the extensions alone, each with its set and number; a mixed set cannot be reversed.
 
   - id: validation
     title: Data validation
@@ -1345,11 +1386,17 @@ areas:
                    x:colorFilter, x:iconFilter, x14:customFilters, x14:customFilter, x14:filter, x14:iconFilter]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           ColumnFilter: values, dates by year to second, comparisons with wildcards, top and bottom, above average,
-          periods, cell and font colors; AdvancedFilter with a criteria range. Filtering by the icons of conditional
-          formats is still to do.
+          periods, cell and font colors, icons and "no icon" (WithIcon, WithoutIcon); AdvancedFilter with a criteria range. Questions
+          in questions/filter.
+        office: >-
+          Filters by color go by what conditional formats show over a cell's own format, color scales among them, not
+          by the colors of number formats and table styles. An icon is one set's and number's, as it is shown: reversed
+          sets count by the picture, picked icons by the set they were picked from, and the first icon rule that holds
+          decides. No icon is written without its number; sets of Excel 2010 stand in alternate content. Pivot tables
+          cannot be filtered so.
 
       - id: filter.sortState
         title: Sort state
@@ -1359,10 +1406,13 @@ areas:
         elements: [x:sortState, x:sortCondition, x14:sortCondition]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Worksheet.Sort by values, colors, custom lists and with case, and the state it writes. Sorting by the icons
-          of conditional formats is still to do.
+          Worksheet.Sort by values, colors, icons (SortOn.Icon), custom lists and with case, and the state it
+          writes. Questions in questions/sort.
+        office: >-
+          Sorts by color and icon go by what is shown, as filters do. With an icon of the sets of Excel 2010 all
+          conditions stand in the newer markup; an icon no cell shows leaves the order and is written all the same.
 
       - id: filter.richValues
         title: Filters and sorts on rich value fields
@@ -1399,7 +1449,13 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Table.StyleName and the switches for stripes and columns, drawn as Excel draws them.
+          Table.StyleName and the switches for stripes and columns, drawn as Excel draws them. Formats a table keeps
+          for its data, headers and totals (Editing/TableLooks.cs) are noted when whole columns get them and given to
+          rows, columns and totals that come later (script make/35-table-styles).
+        office: >-
+          A table notes what the cells of a column have in common when the whole column is given a format, or when it
+          is made of formatted cells; where cells differ in something the earlier note of it stays. A new row takes the
+          row above and lays the note over it; a total that is no count takes the column's number format.
 
       - id: table.formulas
         title: Calculated columns and totals
